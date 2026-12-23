@@ -217,6 +217,12 @@ test.afterEach(async () => {
   await rm(base, { recursive: true, force: true })
 })
 
+/** Vuelve a pedir todo: acá la PC no avisa que cambió `estado.md`, y la app pudo haberlo leído antes. */
+async function verLoNuevo() {
+  await pagina.reload()
+  await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
+}
+
 test('lo citado a la vista: las maquetas por su nombre y los sitios con su vista previa (T-250)', async () => {
   const alfa = ruta('Alfa')
   await mkdir(join(alfa, 'docs', 'diseno', 'pantallas'), { recursive: true })
@@ -241,6 +247,7 @@ test('lo citado a la vista: las maquetas por su nombre y los sitios con su vista
 ## Próximo paso`,
     ),
   )
+  await verLoNuevo()
   await pagina
     .getByRole('navigation', { name: 'Secciones' })
     .getByRole('button', { name: /Bandeja/ })
@@ -301,6 +308,7 @@ Ninguno.
 ## Próximo paso`,
     ),
   )
+  await verLoNuevo()
   await pagina
     .getByRole('navigation', { name: 'Secciones' })
     .getByRole('button', { name: /Bandeja/ })
@@ -353,6 +361,7 @@ test('la prueba que pasó por el evaluador trae solo tus casillas (D-356)', asyn
 ## Próximo paso`,
     ),
   )
+  await verLoNuevo()
   await pagina
     .getByRole('navigation', { name: 'Secciones' })
     .getByRole('button', { name: /Bandeja/ })

@@ -21,7 +21,7 @@ Primero lo que te frena lejos de la PC y ya tiene su parte hecha del lado de la 
 | Bandeja | Contestar con fotos, corregir, aprobar provisionalmente y ver las maquetas citadas. Faltan las preguntas en pausa |
 | Conversación | Seguirla con su formato, escribir con fotos, cola, Detener, Continuar, una nueva, elegir el modelo, ver el uso, seguir una anterior y la de un frente en paralelo. Falta mandar archivos (T-8) |
 | Chat general | La misma conversación, con todo lo del chat de un proyecto menos Continuar |
-| Ideas | Anotar con foto, ver la lista, abrirlas, decidirlas y comentarlas. Faltan corregir, borrar, mover y hablar de una |
+| Ideas | Anotar con foto, compartir desde otra app, ver la lista, abrirlas, decidirlas y comentarlas. Faltan corregir, borrar, mover y hablar de una |
 | Diseño | Ver las maquetas y sus versiones. Faltan comentar, elegir una versión y el Sistema |
 | Novedades | Lo de hoy y los 7 días anteriores, en Pendientes › Avance solo. Faltan los armados de tus apps |
 | Frentes | Ver la lista y el camino de cada uno, y contestar sus preguntas. Falta cambiar el orden y qué frentes avanzan solos |
@@ -29,4 +29,4 @@ Primero lo que te frena lejos de la PC y ya tiene su parte hecha del lado de la 
 | Apps | Solo en el celular: instalar y poner al día las de tus proyectos |
 
 ## Lo que queda en la PC
-Git, Archivos, Scripts, Skills, Plugins, Biblioteca, la Tienda y Ajustes: son para la pantalla grande o actúan sobre la PC (`definicion.md` › Won't). Revisión también: los comentarios con F8 nacen en la PC. Enlaces se mira junto con compartir desde otras apps (T-9), que es por donde llegarían.
+Git, Archivos, Scripts, Skills, Plugins, Biblioteca, la Tienda y Ajustes: son para la pantalla grande o actúan sobre la PC (`definicion.md` › Won't). Revisión también: los comentarios con F8 nacen en la PC. Un enlace llega a Enlaces al compartirlo desde otra app (AN-I17); la sección se mira en la PC.

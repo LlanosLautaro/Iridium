@@ -14,6 +14,7 @@ import {
 } from '@playwright/test'
 import {
   abrir,
+  adb,
   adelante,
   apagar,
   captura,
@@ -47,6 +48,8 @@ test.beforeAll(async () => {
     join(docs, 'estado.md'),
     '# Estado\n\n## Hito actual\n7 — Construcción — en curso\n\n## Preguntas abiertas\n- **Q-1 — ¿La galería va así?**\n  Tipo: decisión\n  Decide: cómo se ve la galería (`diseno/pantallas/galeria.html`).\n  Opciones:\n  A) Así (recomendada: entra más) — sigo\n  B) De otra forma — la rehago\n\n## Próximo paso\nSeguir.\n',
   )
+  await writeFile(join(docs, 'README.md'), '# Docs\n\n**Framework:** 2026-12-01\n')
+  await writeFile(join(docs, 'trabajo.md'), '# Trabajo\n')
   await writeFile(
     join(docs, 'diseno', 'pantallas', 'galeria.html'),
     '<!doctype html><meta charset="utf-8"><title>Galería</title><body style="font:24px sans-serif"><h1>Galería</h1><p>Una grilla de fotos</p>',
@@ -78,6 +81,13 @@ test.afterAll(async () => {
   for (const d of [raiz, datos])
     if (d) await rm(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
+
+/** Lo que hace Android al elegir Iridium en el menú Compartir de otra app; `su shell`, porque root no presta fotos. */
+const enviar = (que: string) =>
+  adb(
+    'shell',
+    `su shell am start -a android.intent.action.SEND ${que} --grant-read-uri-permission -n ${PAQUETE}/.MainActivity`,
+  )
 
 test.describe.configure({ mode: 'serial' })
 
@@ -132,6 +142,8 @@ test('el chat general: le escribe a la PC, y Atrás va del reloj al chat y a Pro
   await expect(win.getByText('Una idea del celular').first()).toBeVisible()
   await pagina.getByRole('button', { name: 'Conversaciones anteriores' }).click()
   await expect(pagina.getByText('Conversaciones', { exact: true })).toBeVisible()
+  // Un gesto en el mismo instante en que cambia la pantalla a veces se pierde en el emulador (1 de cada 11).
+  await pagina.waitForTimeout(600)
   await gestoAtras()
   await expect(pagina.getByLabel('Mensaje para la IA')).toBeVisible()
   await gestoAtras()
@@ -154,11 +166,97 @@ test('un enlace del chat abre el navegador del teléfono', async () => {
   await expect.poll(adelante).toContain(PAQUETE)
 })
 
-test('una foto de la cámara llega a la PC con la respuesta', async () => {
-  while (await pagina.getByRole('button', { name: 'Volver' }).count()) {
+/** Vuelve a la primera pantalla de la app. */
+async function alInicio() {
+  while (await pagina.getByRole('button', { name: /^(Volver|Cerrar sin guardar)$/ }).count()) {
     await gestoAtras()
     await pagina.waitForTimeout(500)
   }
+}
+
+test('compartir una foto con Iridium desde otra app abre Anotar y llega a la PC', async () => {
+  await alInicio()
+  // Una foto del teléfono, prestada como la presta su galería.
+  await captura('test-results/telefono-para-compartir.png')
+  await adb('push', 'test-results/telefono-para-compartir.png', '/sdcard/Pictures/cuaderno.png')
+  await adb('shell', 'content call --method scan_volume --uri content://media --arg external_primary')
+  const fila = await adb(
+    'shell',
+    'content query --uri content://media/external/images/media --projection _id --where "_display_name=\'cuaderno.png\'"',
+  )
+  const foto = `content://media/external/images/media/${/_id=(\d+)/.exec(fila)?.[1]}`
+  await enviar(`-t image/png -d ${foto} --eu android.intent.extra.STREAM ${foto}`)
+  await expect(pagina.getByRole('heading', { name: 'Anotar una idea' })).toBeVisible()
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible({ timeout: 20_000 })
+  await pagina.getByLabel('La idea').fill('Como en el cuaderno')
+  await pagina.getByLabel('Dónde').selectOption({ label: 'Alfa' })
+  await captura('test-results/telefono-compartir-foto.png')
+  await pagina.getByRole('button', { name: 'Guardar la idea' }).click()
+  const docs = join(raiz, 'Alfa', 'docs')
+  await expect
+    .poll(() => readFile(join(docs, 'trabajo.md'), 'utf8').catch(() => ''), { timeout: 20_000 })
+    .toContain('Como en el cuaderno')
+  expect(await readdir(join(docs, 'ideas', 'T-1'))).toHaveLength(1)
+  // Lo copiado para leerla no queda en el teléfono.
+  expect(await adb('shell', `ls /data/data/${PAQUETE}/cache/compartido`)).toBe('')
+})
+
+test('un archivo de Iridium o por su ruta no se lee aunque otra app lo pida', async () => {
+  for (const uri of [
+    `file:///data/data/${PAQUETE}/shared_prefs/CapacitorStorage.xml`,
+    `content://${PAQUETE}.fileprovider/my_cache_images/x.png`,
+  ]) {
+    await enviar(`-t image/png --eu android.intent.extra.STREAM ${uri}`)
+    await expect(pagina.getByText('Algo de lo que compartiste no se pudo abrir')).toBeVisible()
+    await expect(pagina.getByRole('img', { name: 'Foto 1' })).toHaveCount(0)
+    await gestoAtras()
+    await expect(pagina.getByRole('heading', { name: 'Anotar una idea' })).toHaveCount(0)
+  }
+})
+
+test('Iridium está en el menú Compartir, y con la app cerrada un enlace abre Anotar una sola vez', async () => {
+  const quienes = await adb(
+    'shell',
+    'cmd package query-activities --brief -a android.intent.action.SEND -t text/plain',
+  )
+  expect(quienes).toContain(PAQUETE)
+  await telefono.close()
+  await adb('shell', 'am', 'force-stop', PAQUETE)
+  await enviar("-t text/plain --es android.intent.extra.TEXT 'https://ejemplo.org/guia'")
+  ;({ telefono, pagina } = await conectar())
+  await expect(pagina.getByLabel('La idea')).toHaveValue('https://ejemplo.org/guia', { timeout: 20_000 })
+  await expect(pagina.getByLabel('Dónde').locator('option:checked')).toHaveText('Alfa')
+  await captura('test-results/telefono-compartir-enlace.png')
+  await pagina.getByRole('button', { name: 'Guardar la idea' }).click()
+  await expect(pagina.getByText('para revisar')).toBeVisible({ timeout: 20_000 })
+  // Atrás deja la app. Si Android la saca de la memoria, al abrirla de nuevo no vuelve a ofrecer lo mismo, y otra cosa
+  // compartida sí llega.
+  await gestoAtras()
+  await expect.poll(adelante).not.toContain(PAQUETE)
+  await telefono.close()
+  await expect
+    .poll(
+      async () => {
+        await adb('shell', 'am', 'kill', PAQUETE)
+        return adb('shell', `pidof ${PAQUETE} || true`)
+      },
+      { timeout: 20_000 },
+    )
+    .toBe('')
+  await adb(
+    'shell',
+    `am start -f 0x10200000 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${PAQUETE}/.MainActivity`,
+  )
+  ;({ telefono, pagina } = await conectar())
+  await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible({ timeout: 20_000 })
+  await pagina.waitForTimeout(1500)
+  await expect(pagina.getByRole('heading', { name: 'Anotar una idea' })).toHaveCount(0)
+  await enviar("-t text/plain --es android.intent.extra.TEXT 'https://ejemplo.org/guia'")
+  await expect(pagina.getByLabel('La idea')).toHaveValue('https://ejemplo.org/guia')
+})
+
+test('una foto de la cámara llega a la PC con la respuesta', async () => {
+  await alInicio()
   await pagina.getByRole('button', { name: /Bandeja/ }).click()
   await pagina.getByText('¿La galería va así?').click()
   await pagina.getByRole('radio').first().click()

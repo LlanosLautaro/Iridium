@@ -9,7 +9,9 @@
 // Un proyecto abierto cambia la barra de abajo por la suya (T-274, D-355): Pendientes, Chat, Ideas y Diseño.
 // Los avisos (AN-I3, D-360): Proyectos los ofrece hasta activarlos o decir «Ahora no»; activados, la app le dice al
 // servicio de Android con quién hablar cada vez que cambia el vínculo, y un aviso tocado abre su pregunta, su proyecto
-// o Apps.
+// o Apps. Lo que comparte otra app (AN-I17) abre Anotar con eso puesto, encima de lo que haya.
+
+import { comoIdea } from '@iridium/src/compartido/anotado'
 import type {
   AnteriorCelular,
   AppDeProyecto,
@@ -73,6 +75,7 @@ import {
   type IdeaDecidida,
   leerCola,
 } from './cola'
+import { Compartir, type ParaAnotar, paraAnotar } from './compartir'
 import { contarError, mandarErrores, usarVersion, usarVinculo } from './errores'
 import { unaALaVez } from './escucha'
 import type { FotoLista } from './fotos'
@@ -90,7 +93,7 @@ import {
 } from './guardado'
 import { decisionesDe, sumarDecision } from './idea-abierta'
 import { Abajo, AbajoProyecto, type Pestana, type SeccionProyecto } from './pantallas/Abajo'
-import { Anotar } from './pantallas/Anotar'
+import { Anotar, type BorradorAnotar } from './pantallas/Anotar'
 import { Anteriores, Leida } from './pantallas/Anteriores'
 import { AppNueva, type EstadoActualizacion } from './pantallas/AppNueva'
 import { Apps, type ProgresoApp } from './pantallas/Apps'
@@ -101,6 +104,7 @@ import type { HojaChat } from './pantallas/ControlesChat'
 import { Conversacion } from './pantallas/Conversacion'
 import { Diseno, type ImagenMaqueta, Maqueta, Visor } from './pantallas/Diseno'
 import { Emparejar } from './pantallas/Emparejar'
+import { olvidarFotos } from './pantallas/Fotos'
 import { CaminoFrente, Frentes, olvidarLugar } from './pantallas/Frentes'
 import { type AccionDeIdea, IdeaAbierta } from './pantallas/IdeaAbierta'
 import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
@@ -135,7 +139,8 @@ type Capa =
   | { tipo: 'camino'; clave: string; nombre: string }
   /** Una maqueta que cita la pregunta de abajo, entera (T-320). */
   | { tipo: 'citada'; archivo: string }
-  | { tipo: 'anotar'; lugar: string }
+  /** Anotar una idea; `id`, su borrador: otra app puede compartir algo con uno ya abierto (AN-I17). */
+  | { tipo: 'anotar'; id: string }
   /** Una idea entera (T-320): su renglón de la lista, para el título mientras llega; `no-esta`, la PC ya no la tiene. */
   | {
       tipo: 'idea'
@@ -240,6 +245,10 @@ export function App() {
   const [avisosNegado, setAvisosNegado] = useState(false)
   const [avisosOcupado, setAvisosOcupado] = useState(false)
   const [tocado, setTocado] = useState<AbreAviso | null>(null)
+  /** Lo que compartieron otras apps y todavía no se abrió, en orden (AN-I17). */
+  const [compartidos, setCompartidos] = useState<ParaAnotar[]>([])
+  /** Lo escrito en cada Anotar abierto. */
+  const borradores = useRef(new Map<string, BorradorAnotar>())
   const appsAhora = useRef({ apps, progresoApps })
   appsAhora.current = { apps, progresoApps }
   const vinculo = estado.tipo === 'emparejado' ? estado.vinculo : null
@@ -272,9 +281,11 @@ export function App() {
     document.addEventListener('visibilitychange', alVolver)
     // Un aviso tocado: lo que abre se atiende cuando haya con quién hablar.
     const escucha = Avisos.addListener('abrir', (a) => setTocado(a))
+    const compartir = Compartir.addListener('recibido', (c) => setCompartidos((ya) => [...ya, paraAnotar(c)]))
     return () => {
       document.removeEventListener('visibilitychange', alVolver)
       void escucha.then((h) => h.remove())
+      void compartir.then((h) => h.remove())
     }
   }, [])
 
@@ -553,6 +564,38 @@ export function App() {
     setCapas((cs) => [...cs, c])
   }
   const volver = () => history.back()
+  const abrirAnotar = (lugar: string, compartido?: ParaAnotar) => {
+    const id = nuevoIdPedido()
+    borradores.current.set(id, {
+      primero: lugar,
+      lugar,
+      texto: compartido?.texto ?? '',
+      compartido: compartido !== undefined,
+      aviso: compartido?.aviso ?? null,
+      porSumar: compartido?.fotos ?? [],
+    })
+    abrirCapa({ tipo: 'anotar', id })
+  }
+  // Lo escrito en un Anotar que se cerró (guardado, o con Atrás) no hace falta más.
+  useEffect(() => {
+    const abiertos = new Set(capas.flatMap((c) => (c.tipo === 'anotar' ? [c.id] : [])))
+    for (const id of borradores.current.keys())
+      if (!abiertos.has(id)) {
+        borradores.current.delete(id)
+        olvidarFotos(`anotar:${id}`)
+      }
+  }, [capas])
+
+  // Lo compartido desde otra app abre Anotar cuando hay con quién hablar y se sabe qué proyectos hay (los últimos
+  // vistos alcanzan); sin haber visto ninguno y sin la PC, queda suelta.
+  const sabeProyectos = proyectos !== null || sinPc !== null
+  // biome-ignore lint/correctness/useExhaustiveDependencies: abre con lo que se ve en el momento.
+  useEffect(() => {
+    const primeroEnLlegar = compartidos[0]
+    if (!primeroEnLlegar || !vinculo || !sabeProyectos) return
+    setCompartidos((ya) => ya.slice(1))
+    void leerUltimoLugar().then((l) => abrirAnotar(l ?? opciones[0]?.id ?? SUELTAS, primeroEnLlegar))
+  }, [compartidos, vinculo, sabeProyectos])
   /** Vuelve varias capas de una: la historia avisa una sola vez, y ese aviso saca la última. */
   const volverDe = (n: number) => {
     setCapas((cs) => cs.slice(0, cs.length - (n - 1)))
@@ -1055,7 +1098,9 @@ export function App() {
     if (vinculo) void actualizar(vinculo)
   }
 
-  const anotar = async (donde: string, texto: string, fotos: FotoLista[]) => {
+  const anotar = async (donde: string, escrito: string, fotos: FotoLista[], compartido: boolean) => {
+    // La PC no guarda un enlace con fotos: con una, es una idea que lo nombra.
+    const texto = fotos.length ? comoIdea(escrito) : escrito
     const id = nuevoIdPedido()
     const p = donde === SUELTAS ? null : (proyectos?.find((x) => x.id === donde) ?? null)
     await agregarACola({
@@ -1074,6 +1119,11 @@ export function App() {
     void guardarUltimoLugar(donde)
     setLugarIdeas(donde)
     setCola(await leerCola())
+    if (compartido) {
+      void Compartir.avisar({ texto: p ? `Anotado en ${p.nombre}` : 'Anotado en Sueltas' }).catch(() => {})
+      // Sin nada abierto debajo, se ve en la lista; si había algo, se vuelve a eso.
+      if (ahora.current.capas.length === 1) setPestana('ideas')
+    }
     volver()
     if (vinculo) void actualizar(vinculo)
   }
@@ -1294,6 +1344,7 @@ export function App() {
   if (estado.tipo === 'emparejar')
     return (
       <Emparejar
+        hayCompartido={compartidos.length > 0}
         alEmparejar={(v) => {
           void guardarVinculo(v).then(() => setEstado({ tipo: 'emparejado', vinculo: v }))
         }}
@@ -1378,13 +1429,16 @@ export function App() {
       />
     )
   }
-  if (arriba?.tipo === 'anotar')
+  const borrador = arriba?.tipo === 'anotar' ? borradores.current.get(arriba.id) : undefined
+  if (arriba?.tipo === 'anotar' && borrador)
     return (
       <Anotar
-        opciones={lugares(proyectos ?? [], arriba.lugar)}
-        inicial={arriba.lugar}
+        key={arriba.id}
+        opciones={lugares(proyectos ?? [], borrador.primero)}
+        claveFotos={`anotar:${arriba.id}`}
+        borrador={borrador}
         alCerrar={volver}
-        alGuardar={(l, t, f) => void anotar(l, t, f)}
+        alGuardar={(l, t, f) => void anotar(l, t, f, borrador.compartido)}
       />
     )
   /** El chat de un proyecto o, con `frente`, el de ese frente en paralelo (T-320): la misma pantalla. */
@@ -1566,7 +1620,7 @@ export function App() {
             sinPc={sinPc}
             cargando={cargando}
             alElegir={() => {}}
-            alAnotar={() => abrirCapa({ tipo: 'anotar', lugar: id })}
+            alAnotar={() => abrirAnotar(id)}
             alReintentar={reintentar}
             alDescartar={(x) => void sacar(x)}
             alAbrir={(i) => void abrirIdea(id, i)}
@@ -1695,7 +1749,7 @@ export function App() {
             setLugarIdeas(l)
             void guardarUltimoLugar(l)
           }}
-          alAnotar={() => lugar && abrirCapa({ tipo: 'anotar', lugar })}
+          alAnotar={() => lugar && abrirAnotar(lugar)}
           alAbrir={(i) => lugar && void abrirIdea(lugar, i)}
           alReintentar={reintentar}
           alDescartar={(id) => void sacar(id)}

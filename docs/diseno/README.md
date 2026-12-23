@@ -107,6 +107,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Bandeja | El celular | pantallas/movil-bandeja.html | 2026-12-21 00:00 |
 | Una pregunta con maquetas y fotos | El celular | pantallas/movil-pregunta.html | 2026-12-23 06:21 |
 | Ideas | El celular | pantallas/movil-ideas.html | 2026-12-21 00:00 |
+| Compartir desde otra app | El celular | pantallas/movil-compartir.html | 2026-12-23 18:00 |
 | Una idea | El celular | pantallas/movil-idea.html | 2026-12-23 03:00 |
 | La conversación de un proyecto | El celular | pantallas/movil-chat.html | 2026-12-23 07:36 |
 | El modelo, el uso y seguir otra conversación | El celular | pantallas/movil-chat-ia.html | 2026-12-23 07:36 |

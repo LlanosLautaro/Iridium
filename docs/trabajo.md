@@ -41,10 +41,11 @@ Estado: pendiente · Frente: Android · Fecha: 2026-10-21 · Origen: `00-idea.md
 APKs, archivos, textos, notificaciones; quizás instalar desde la PC. Should: del celular a la PC y la misma pieza para otro proyecto y otra app (C-41, C-42).
 
 ## T-9 — Iridium en el celular (Android)
-Estado: pendiente · Frente: Android · Idea: IA · Fecha: 2026-10-21 · Origen: `00-idea.md`, Q-30
+Estado: hecho · Frente: Android · Idea: IA · Fecha: 2026-10-21 · Origen: `00-idea.md`, Q-30
 Pasada a frente el 2026-12-02 (D-234): el celular es el frente Android; Linux sigue aparte como T-167.
 Evaluada el 2026-11-25: Linux es mediano (Electron arma para Linux, pero hay que revisar lo que hoy es de Windows: el instalador, las rutas con variables, la consola de abajo y Usar la PC) y necesita una PC con Linux para probarlo. El celular es otra app que habla con la PC: grande, va con el Puente (T-8). Necesita que digas si alguna de las dos te sirve hoy.
 Linux sale casi gratis porque Electron es multiplataforma; el celular es otra app: pantalla chica y Claude Code no corre ahí, así que hablaría con la PC.
+Hecho el 2026-12-23: la app del celular está en uso y le habla a tu PC; lo último fue compartir con Iridium desde otras apps. Registrarla ante Google sigue en T-331, y lo que falta del celular, en su ruta.
 
 ## T-10 — Las ideas técnicas del hito 0
 Estado: hecho · Fecha: 2026-10-21 · Origen: `00-idea.md`
@@ -1739,3 +1740,11 @@ Hecho el 2026-12-23: el teléfono emulado se prendía de una forma que en Window
 Estado: hecho · Fecha: 2026-12-23 · Origen: TP-I3 · Tamaño: chico, sola
 Al borrar una mascota propia en Ajustes, Escape deja de cerrar el cuadro. Lo marca `tests/e2e/ms2-mascota-propia.spec.ts` (línea 168), que ya fallaba antes de TP-I3, también corrida sola: probablemente se pierde el foco con el botón que desaparece.
 Hecho el 2026-12-23: Escape cierra Ajustes aunque el foco haya quedado fuera de la ventana, en cualquiera de sus secciones, no solo al borrar una mascota.
+
+## T-330 — Usar el conector de Blender desde un proyecto
+Estado: nueva · Idea: pedido · Fecha: 2026-12-23
+Un juego necesita modelos 3D. El usuario instaló Blender y su conector en la app de escritorio de Claude, pero las conversaciones de Iridium no lo ven. Haría falta que Iridium permita prender para un proyecto un conector ya instalado en la app de Claude. No es urgente: mientras tanto se usa un Blender portable sin ventana.
+
+## T-331 — Registrar la app de Android
+Estado: pendiente · Frente: Android · Fecha: 2026-12-23 · Origen: T-9
+Cuando la verificación de Android llegue a Argentina («en 2027», sin fecha por país), la app instalada por fuera de Google Play necesita estar registrada para instalarse y ponerse al día como hoy. Es gratis y sin documento, con la cuenta de Google del usuario, así que ese paso es suyo. El detalle, en `modulos/android/investigacion.md` › La verificación de Android.

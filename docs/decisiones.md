@@ -318,6 +318,7 @@
 | D-398 | 2026-12-23 | Frentes, framework y control | 10 | Ningún frente queda quieto sin que alguien vuelva a mirar por qué | vigente |
 | D-399 | 2026-12-23 | Biblioteca | PL-I13 | La parte de juegos son ocho entradas por tema, solo para juegos, con lo que ya se midió y diciendo lo que no se probó | vigente |
 | D-400 | 2026-12-23 | Revisión | 10 | Una app Tauri con datos privados elige qué manda F8 y puede apagarlo | vigente |
+| D-401 | 2026-12-23 | Android | AN-I17 | Lo que se comparte desde otra app abre Anotar ya lleno, y nada se guarda hasta tocar Guardar la idea | vigente |
 
 ---
 
@@ -7042,3 +7043,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Ante la duda no sale nada privado: un Iridium viejo que no conoce las opciones mandaría el texto igual.
 
 **Consecuencias:** El archivo de Rust pasa a la versión 2: las apps que ya tienen F8 siguen andando sin cambiar nada, y la que quiera las opciones lo vuelve a copiar. El selector, la dirección de la página y los componentes se mandan igual, como en Electron. Lo escrito a medias en la tarjeta queda en la ventana hasta cerrarla. Pruebas: `tests/e2e/d320-tauri.spec.ts`, con la app Tauri de prueba abierta fuera de la vista.
+
+## D-401 — Lo que se comparte desde otra app abre Anotar ya lleno, y nada se guarda hasta tocar Guardar la idea
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Android
+- **Hito o paso:** AN-I17
+- **Estado:** vigente
+
+**Contexto:** T-9 y `modulos/android/definicion.md` › Should: mandar a un proyecto una foto, un enlace o un texto desde otra app del celular. Faltaba decidir qué pasa al elegir Iridium en el menú Compartir y a dónde va un enlace, que desde D-377 vive en Enlaces.
+
+**Opciones consideradas:**
+1. Abrir Anotar con lo compartido puesto (elegida): se elige el proyecto y se puede sumar una línea; son dos toques más
+2. Guardarlo solo en el último proyecto, sin abrir nada: es lo más rápido, pero cae en el proyecto equivocado sin que se note
+3. Mostrar cada proyecto como un destino en el menú de Android: ahorra elegirlo adentro, pero Android muestra pocos y cambia su orden
+
+**Decisión:** La opción 1, con la pantalla Anotar que ya existe y el último proyecto usado primero. Un enlace solo queda para revisar en ese proyecto, igual que al pegarlo en Ideas de la PC, y Anotar lo dice antes de guardar; con una foto es una idea que lo nombra. Al guardar, un cartel de Android dice dónde quedó. Van textos, enlaces y hasta cinco fotos; los demás archivos son de T-8.
+
+**Motivo:** Elegir el proyecto es lo único que Iridium no puede adivinar, y la misma pantalla y la misma cola En espera sirven sin nada nuevo que aprender.
+
+**Consecuencias:** La regla que dice si lo escrito es una idea o un enlace es una sola para la PC y el celular (`compartido/anotado.ts`). Lo que llega de otra app es de afuera: solo se leen fotos prestadas, nunca un archivo por su ruta ni lo que guarda Iridium. Otra cosa compartida encima de una idea a medio escribir no la pierde.

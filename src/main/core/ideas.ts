@@ -1,6 +1,7 @@
 // La sección Ideas (frente Ideas, D-128 a D-130; `modulos/ideas/diseno-tecnico.md`): de los `T-n` de `trabajo.md` a
 // la lista, y los cambios que hace Iridium en el texto de `trabajo.md`. Reglas puras: reciben y devuelven texto.
 
+import { limpiarTitulo } from '../../compartido/anotado'
 import { esDireccion } from '../../compartido/enlaces'
 import {
   type DeQuienIdea,
@@ -16,6 +17,7 @@ import type { Estado } from './estados'
 import { type ItemTrabajo, leerTrabajo } from './trabajo'
 import { partirLineas } from './visor/lineas'
 
+export { type Anotado, leerAnotado, limpiarTitulo } from '../../compartido/anotado'
 // Lo que también usa la pantalla vive en `compartido/ideas.ts`.
 export { contarPorFiltro, entraEnFiltro, nombreDeEnlace } from '../../compartido/ideas'
 
@@ -65,47 +67,6 @@ export function ideasDe(
   return ideas.sort(
     (a, b) => (b.fecha ?? '').localeCompare(a.fecha ?? '') || numero(b.codigo) - numero(a.codigo),
   )
-}
-
-/** Lo que se escribió en el campo de arriba (ID-1, ID-4). */
-export type Anotado =
-  | { tipo: 'idea'; titulo: string; nota: string }
-  | { tipo: 'enlace'; url: string; descripcion: string }
-
-const DIRECCION = /^<?(https?:\/\/[^\s<>]+?)>?$/i
-/** La dirección al empezar y, en el mismo renglón, lo que se escribió después. */
-const DIRECCION_Y_NOTA = /^<?(https?:\/\/[^\s<>]+?)>?\s+(\S.*)$/i
-
-/**
- * Una línea que es solo una dirección, o empezar con ella, si es la única dirección de lo escrito, lo vuelve un enlace
- * para revisar (lo demás es su descripción, que va a su nota en Enlaces). Una frase que la nombra es una idea. Si no, la primera línea es el título y el resto, la nota. null si no hay nada.
- */
-export function leerAnotado(texto: string): Anotado | null {
-  const lineas = partirLineas(texto.trim()).map((l) => l.trimEnd())
-  if (!lineas.join('').trim()) return null
-  const sola = lineas.findIndex((l) => DIRECCION.test(l.trim()))
-  const direcciones = (texto.match(/https?:\/\//gi) ?? []).length
-  if (sola >= 0 && direcciones === 1) {
-    const url = DIRECCION.exec(lineas[sola]?.trim() ?? '')?.[1] ?? ''
-    const descripcion = lineas
-      .filter((_, n) => n !== sola)
-      .join('\n')
-      .trim()
-    return { tipo: 'enlace', url, descripcion }
-  }
-  const [primera = '', ...resto] = lineas
-  const alEmpezar = direcciones === 1 ? DIRECCION_Y_NOTA.exec(primera) : null
-  if (alEmpezar?.[1])
-    return { tipo: 'enlace', url: alEmpezar[1], descripcion: [alEmpezar[2], ...resto].join('\n').trim() }
-  return { tipo: 'idea', titulo: limpiarTitulo(primera), nota: resto.join('\n').trim() }
-}
-
-/** Un título que no rompe la línea `## T-n — título`: sin saltos ni `#` al principio, con los espacios juntos. */
-export function limpiarTitulo(texto: string): string {
-  return texto
-    .replace(/\s+/g, ' ')
-    .replace(/^[#\s]+/, '')
-    .trim()
 }
 
 /** Un valor de la línea de datos (`De: Alfa`): en una línea, sin el separador ` · ` ni las marcas de Markdown. */

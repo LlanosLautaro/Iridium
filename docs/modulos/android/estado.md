@@ -3,7 +3,7 @@
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
 **Última actualización:** 2026-12-23
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/idea-celular.test.ts` · `tests/e2e/idea-movil.spec.ts` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/t250-citado-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts` · `tools/telefono.ts` · `tests/telefono/` · `playwright.telefono.config.ts` · `tests/frentes-celular.test.ts` · `tests/e2e/frentes-movil.spec.ts`
+**Toca:** `src/main/puente/` · `src/compartido/anotado.ts` · `movil/src/compartir.ts` · `movil/src/compartido.ts` · `tests/compartir-celular.test.ts` · `tests/e2e/compartir-movil.spec.ts` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/idea-celular.test.ts` · `tests/e2e/idea-movil.spec.ts` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/t250-citado-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts` · `tools/telefono.ts` · `tests/telefono/` · `playwright.telefono.config.ts` · `tests/frentes-celular.test.ts` · `tests/e2e/frentes-movil.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -114,8 +114,10 @@
 - [x] El chat general en el celular (T-320, AN-I16, D-397)
 - [ ] Mirar en tu celular el chat general (Q-562, chico)
 - [ ] Leer los documentos y comentar una maqueta desde el celular (T-320, Q-554, grande)
-- [ ] Compartir con Iridium desde otras apps: una foto, un enlace o un texto llega como idea a un proyecto (T-9, grande, sola)
+- [x] Compartir con Iridium desde otras apps: una foto, un enlace o un texto llega como idea a un proyecto (T-9, AN-I17, D-401)
+- [ ] Probar en tu celular compartir algo con Iridium (Q-566, chico)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
+- [ ] Registrar la app con tu cuenta de Google (T-331, chico, depende; cuando la verificación de Android llegue a Argentina, en 2027)
 - [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543, chico)
 - [ ] Hablar con Claude y manejar Iridium por voz, si la prueba anda y decides abrir la PC a internet (T-310, Q-543, grande)
 
@@ -143,8 +145,27 @@
 | AN-I14 | El modelo elegido se ve enseguida, y «Tu PC no responde» sin salir de más (T-324) | hecho (comprobada por otra IA; 0.21.2) |
 | AN-I15 | Los frentes de un proyecto con su camino, para mirar (T-320, D-396) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-561; 0.22.1) |
 | AN-I16 | El chat general en el celular (T-320, D-397) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-562; 0.23.1) |
+| AN-I17 | Compartir con Iridium desde otras apps: una foto, un enlace o un texto (T-9, D-401) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-566; 0.24.0) |
 
 ## Log de iteraciones
+### AN-I17, compartir con Iridium desde otras apps — 2026-12-23 (avance solo, T-9)
+- **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-compartir.html`):
+  1. En Android, al compartir una foto, un enlace o un texto desde otra app, Iridium está entre las opciones.
+  2. Elegirla abre Anotar una idea con lo compartido ya puesto, con la app cerrada o abierta, y se elige en qué proyecto va (el último usado, primero). Nada se guarda hasta tocar Guardar la idea.
+  3. Una foto llega a la PC con su idea, achicada como las de la Galería. Varias juntas también, hasta cinco; si eran más, lo dice.
+  4. Un texto llega como idea; si la otra app le puso un título, ese es el título de la idea y el texto, su nota.
+  5. Un enlace solo queda para revisar en el proyecto elegido, igual que al pegarlo en Ideas de la PC, y Anotar lo dice antes de guardar. Con una foto es una idea que lo nombra, no un error.
+  6. Sin la PC, lo compartido se guarda igual: queda En espera y sale una sola vez cuando vuelve.
+  7. Compartir otra cosa con una idea a medio escribir no la pierde: al guardar o cerrar la nueva, la de antes sigue ahí con lo escrito y sus fotos. Lo mismo con una pregunta o el chat.
+  8. Sin emparejar, la app lo dice y, apenas se empareja, abre Anotar con lo compartido.
+  9. Lo que no se puede abrir (una foto rota, un tipo que no va) se dice en Anotar, sin romper la app.
+  10. Volver a abrir Iridium desde las apps recientes no trae de nuevo lo que ya se guardó o se cerró. Al terminar, Atrás vuelve a la app desde donde se compartió.
+  11. *(tu mundo)* En tu celular, desde las apps que usas, compartir algo te resulta más rápido que anotarlo a mano.
+- **Hecho:** el pedido de Android (`CompartirPlugin.java`, `MainActivity.java`), lo que llega vuelto lo escrito en Anotar (`compartir.ts`, `compartido.ts`) y un borrador por cada Anotar abierto (`App.tsx`). Si lo escrito es una idea o un enlace lo decide la misma regla que en la PC, que pasó a `src/compartido/anotado.ts`. Vale también para lo anotado a mano: un enlace con una foto ya no se rechaza. App 0.24.0.
+- **Pruebas:** `compartir-celular.test.ts`, `compartir-movil.spec.ts` y tres más en el teléfono emulado. `pnpm test` entero: 2767 pasan. Con la app abierta, las 53 del celular y 22 de la PC, bien; las 9 del teléfono, con el APK final. De paso, tres pruebas de `an2-movil` y una del teléfono dejaron de depender de quién llega primero.
+- **Aprendido:** Capacitor llama a `onNewIntent` mientras se crea, con el pedido con el que se abrió la app: sin mirarlo, lo que ya se atendió vuelve cuando Android la saca de la memoria. Se corrigió también para un aviso tocado.
+- **Comprobado:** `evidencia/AN-I17.md`, por otra IA, en dos vueltas: 9 de 11 (el 11 es tu prueba, Q-566). En la primera, lo ya guardado reaparecía si Android sacaba la app de la memoria: arreglado y vuelto a mirar. El 4 (el título de la otra app) falló en las dos, por casos distintos; el último, un título que termina en dos puntos, se corrigió después con su prueba automática, sin otra vuelta.
+
 ### AN-I16, el chat general — 2026-12-23 (avance solo, T-320)
 - **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-general.html`):
   1. En Proyectos, arriba de la lista y separada de ella, la fila «Chat general» abre la conversación; si la IA trabaja ahí, la fila dice «Trabajando».
@@ -406,5 +427,5 @@
 (ninguna)
 
 ## Próximo paso
-Con tu respuesta a Q-549 se construye la grabación de ideas habladas, y con Q-554, leer los documentos y comentar una maqueta desde el celular. Mientras tanto va solo compartir con Iridium desde otras apps (T-9), que ya está en la definición. Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-561 y Q-562) y la prueba de la voz (Q-543).
+Con tu respuesta a Q-549 se construye la grabación de ideas habladas, y con Q-554, leer los documentos y comentar una maqueta desde el celular. Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-561, Q-562 y Q-566) y la prueba de la voz (Q-543).
 **Leer antes:** `paridad.md` › Qué falta, en orden; `diseno-tecnico.md`.

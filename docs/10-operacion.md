@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, los frentes quietos (D-398):** (movido de `estado.md` el 2026-12-23) Agentes esperaba diez pruebas más y ya había quince: nadie volvía a mirar. Ahora la revisión del avance solo vuelve a mirar cada semana los frentes sin nada que vaya solo ni una pregunta, y el control marca tres huecos más. Al repasar los demás, dos esperas ya habían pasado: la parte de juegos de la Biblioteca, hecha hoy, y lo último de Paridad, que descartaste en Q-564: alcanza con lo que hay.
+
 **2026-12-23, el chat general, desde el celular (avance solo, T-320, D-397):** (movido de `estado.md` el 2026-12-23) arriba de la lista de Proyectos, la misma conversación que en la PC está al lado de la grilla. Comprobado por otra IA en el Android emulado; app 0.23.1, la miras en Q-562. De paso, un turno cortado en ese chat ya no te manda a un Continuar que ahí no existe, tampoco en la PC.
 
 **2026-12-23, la consola que aparecía al probar Android (T-328):** (movido de `estado.md` el 2026-12-23) ya no se ve; el teléfono emulado se prende escondido del todo.

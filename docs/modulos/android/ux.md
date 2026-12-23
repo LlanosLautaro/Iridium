@@ -67,6 +67,13 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 - **Una idea abierta** (`movil-idea`, T-320, D-389): tocar un renglón la abre entera: la nota con su formato y sus fotos (una alta se ve hasta media pantalla y se agranda al tocarla), lo que recomienda la IA, los comentarios y, abajo fijos, Rechazar y Aprobar. El mismo otra vez la deja sin evaluar. Rechazada, ofrece decir por qué, sin abrir el teclado. Una hecha se lee y se comenta. Lo escrito y no mandado queda en el celular. Si cambió en la PC mientras tanto, queda lo de la PC y se dice. Un enlace para revisar no se abre así.
 - Estados: anotar con foto · la lista · sin la PC (En espera) · una idea sin evaluar · rechazada · aprobada y comentada sin la PC.
 
+### Compartir desde otra app (`movil-compartir`, T-9)
+- Propósito: mandar a un proyecto algo que estás viendo en otra app, sin copiarlo. En el menú Compartir de Android, Iridium abre Anotar con la foto, el enlace o el texto ya puestos; se elige dónde (el último usado, primero) y Guardar la idea.
+- **Un enlace solo** queda para revisar en ese proyecto, y Anotar lo dice antes de guardar; con una foto es una idea que lo nombra. El título que mandó la otra app es el de la idea.
+- Al guardar, un cartel de Android dice dónde quedó («Anotado en Alfa») y se ve en Ideas; Atrás vuelve a la otra app. Si Iridium estaba en algo (una pregunta, el chat, otra idea a medio escribir), se vuelve a eso con lo escrito.
+- Lo que no entra se dice ahí mismo: más de cinco fotos, una que no se pudo abrir, un texto muy largo. Sin emparejar, lo compartido espera a que emparejes.
+- Estados: fotos, más de las que entran · un enlace · sin emparejar.
+
 ### Grabar una idea hablada (`movil-grabar`, `movil-grabada`, T-298)
 - Propósito: hablar un rato largo, sin escribir, y que la IA lo lea. Se entra con **Grabar**, al lado de Anotar, en Ideas y en las Ideas de un proyecto; empieza a grabar al abrir.
 - **Grabando:** dónde va (el último elegido), el tiempo, el nivel de tu voz (si no se mueve, no te escucha), **Pausar** y **Terminar**. Sigue con la pantalla apagada o en otra app, con un aviso fijo de Android que vuelve a la grabación; la flecha de volver tampoco la corta.

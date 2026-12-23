@@ -181,6 +181,12 @@ Sin ntfy ni nada de afuera (D-360 reemplaza lo que proponía D-255): la app de I
 2. `POST` llama a `cambiarEstadoIdea`, `motivoDeRechazo` o `comentarIdea`. Un estado lleva `visto`, el que tenía la idea al decidir: si la PC tiene otro, contesta 409 `cambio` y no escribe; si ya está como se pide, vale como hecho. Un comentario igual al último sin responder no se repite. Contesta la idea como quedó, sin fotos.
 3. En la app todo pasa por la cola (`cola.ts`, tipo `decision`). `idea-abierta.ts` muestra la idea con lo que espera y junta las decisiones: la última reemplaza a la anterior, y volver a como estaba no manda nada.
 
+### Compartir desde otra app (T-9, AN-I17)
+1. `AndroidManifest.xml` ofrece `MainActivity` para `SEND` (texto o imagen) y `SEND_MULTIPLE` (imágenes). `CompartirPlugin.java` manda el evento `recibido` con el texto, el asunto y una clave por foto (hasta cinco). El pedido con que se abrió la app se atiende una vez: si Android la rehace, o Capacitor lo repite al crearse, no cuenta (`MainActivity.java`).
+2. La página pide cada foto (`leer`): se copia a la memoria temporal, se achica como las de la galería y se borra (`soltar`). Solo se leen `content://` de otras apps, de tipo imagen y hasta 60 MB; nunca una ruta ni el proveedor propio.
+3. `compartido.ts` arma lo escrito y los avisos. `App.tsx` guarda un borrador por cada Anotar abierto (`borradores`), así pueden estar uno encima de otro. Espera a que haya vínculo y se sepa qué proyectos hay.
+4. Si es una idea o un enlace lo dice `leerAnotado` (`src/compartido/anotado.ts`), la misma regla de la PC; `comoIdea` vuelve idea un enlace con fotos. Guardar pasa por la cola de siempre.
+
 ### El avance solo (T-320, D-392)
 1. `GET /proyectos/:id` suma `avance` (si el interruptor del proyecto está prendido y si lo está el general de la PC) y `antes` (los pasos de los 7 días anteriores enteros, de `Arranque`; `ArchivoArranques` guarda desde el comienzo del séptimo). Sin ellos (una Iridium de antes, un proyecto sin framework) no hay interruptor ni Frenar.
 2. `prender` y `apagar` escriben la misma preferencia que Ajustes › Este proyecto, y la ventana cambia con `avanceApagadoCambio`. Al revés, guardar esa preferencia en la PC le avisa al celular por los eventos.

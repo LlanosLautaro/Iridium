@@ -7,6 +7,10 @@ import { achicarFoto, type FotoLista } from '../fotos'
 
 /** Las elegidas y sin mandar, por pantalla: pesan mucho para guardarlas con cada cambio. */
 const sinMandar = new Map<string, FotoLista[]>()
+export const olvidarFotos = (clave: string) => void sinMandar.delete(clave)
+
+/** Una foto elegida, o cómo traerla (la que comparte otra app); null si no se pudo. */
+type FotoPorSumar = Blob | (() => Promise<Blob | null>)
 
 export interface FotosElegidas {
   fotos: FotoLista[]
@@ -14,7 +18,7 @@ export interface FotosElegidas {
   /** Lo que no se pudo sumar, para decirlo. */
   aviso: string | null
   llenas: boolean
-  sumar: (lista: FileList | null) => Promise<void>
+  sumar: (lista: Iterable<FotoPorSumar> | null) => Promise<void>
   sacar: (i: number) => void
   vaciar: () => void
 }
@@ -30,15 +34,17 @@ export function useFotos(clave: string | null, cada: string): FotosElegidas {
     else sinMandar.delete(clave)
   }, [clave, fotos])
 
-  const sumar = async (lista: FileList | null) => {
-    if (!lista?.length) return
-    const elegidas = Array.from(lista)
+  const sumar = async (lista: Iterable<FotoPorSumar> | null) => {
+    const elegidas = Array.from(lista ?? [])
+    if (!elegidas.length) return
     setAchicando(true)
     setAviso(null)
     const nuevas: FotoLista[] = []
     let malas = 0
+    const deOtraApp = elegidas.some((a) => typeof a === 'function')
     for (const a of elegidas) {
-      const f = await achicarFoto(a)
+      const archivo = typeof a === 'function' ? await a() : a
+      const f = archivo && (await achicarFoto(archivo))
       if (f) nuevas.push(f)
       else malas++
     }
@@ -47,7 +53,9 @@ export function useFotos(clave: string | null, cada: string): FotosElegidas {
       if (todas.length > MAXIMO_FOTOS) setAviso(`Van hasta ${MAXIMO_FOTOS} fotos por ${cada}.`)
       return todas.slice(0, MAXIMO_FOTOS)
     })
-    if (malas)
+    if (malas && deOtraApp)
+      setAviso('Algo de lo que compartiste no se pudo abrir: van textos, enlaces y fotos.')
+    else if (malas)
       setAviso(malas === 1 ? 'Una de las fotos no se pudo abrir.' : `${malas} fotos no se pudieron abrir.`)
     setAchicando(false)
   }

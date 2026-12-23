@@ -36,7 +36,14 @@ const MENSAJES: Record<Motivo, { titulo: string; texto: string }> = {
   frenado: { titulo: 'Demasiados intentos', texto: 'Espera un minuto y vuelve a intentarlo.' },
 }
 
-export function Emparejar({ alEmparejar }: { alEmparejar: (v: Vinculo) => void }) {
+export function Emparejar({
+  hayCompartido,
+  alEmparejar,
+}: {
+  /** Otra app compartió algo (AN-I17): espera a que haya una PC. */
+  hayCompartido: boolean
+  alEmparejar: (v: Vinculo) => void
+}) {
   const [vista, setVista] = useState<'inicio' | 'escribir'>('inicio')
   const [codigo, setCodigo] = useState('')
   const [direccion, setDireccion] = useState('')
@@ -140,6 +147,7 @@ export function Emparejar({ alEmparejar }: { alEmparejar: (v: Vinculo) => void }
             <li>Escanea el código o escríbelo aquí</li>
           </ol>
           <p className="gris">El celular tiene que estar en la misma Wi-Fi que la PC.</p>
+          {hayCompartido && <p>Lo que compartiste te espera: al emparejar, eliges en qué proyecto va.</p>}
           {aviso}
         </div>
         <div className="acciones-cel">

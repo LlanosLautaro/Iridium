@@ -9,6 +9,8 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
+    private boolean creada = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // La app se pone al día desde la PC (AN-I4).
@@ -19,6 +21,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CifradoPlugin.class);
         // Los avisos al celular (AN-I3).
         registerPlugin(AvisosPlugin.class);
+        // Compartir con Iridium desde otra app (AN-I17).
+        registerPlugin(CompartirPlugin.class);
         super.onCreate(savedInstanceState);
         // Los pedidos de la página aceptan solo el certificado de la PC emparejada.
         getBridge().setWebViewClient(new ClienteWeb(getBridge()));
@@ -37,14 +41,21 @@ public class MainActivity extends BridgeActivity {
                     }
                 }
             );
-        // La app se abrió tocando un aviso.
-        AvisosPlugin.recibir(getIntent());
+        creada = true;
+        // La app se abrió tocando un aviso o compartiendo algo desde otra app. Si Android la había sacado de la memoria
+        // y la rehace (desde las recientes o con su ícono), el pedido es el mismo de antes: ya se atendió.
+        if (savedInstanceState == null) recibir(getIntent());
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        // Un aviso tocado con la app ya abierta.
+        // Capacitor llama acá también mientras se crea, con el pedido con el que se abrió: de ese se ocupa `onCreate`.
+        if (creada) recibir(intent);
+    }
+
+    private static void recibir(Intent intent) {
         AvisosPlugin.recibir(intent);
+        CompartirPlugin.recibir(intent);
     }
 }
