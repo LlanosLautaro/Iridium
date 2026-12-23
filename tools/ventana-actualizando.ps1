@@ -37,7 +37,15 @@ $exe = Join-Path $Carpeta 'Iridium.exe'
 
 function Anotar([string]$texto) {
   if (-not $Registro) { return }
-  try { Add-Content -LiteralPath $Registro -Value "$(Get-Date -Format 'HH:mm:ss.fff')  $texto" -Encoding utf8 } catch { }
+  # Compartido y con reintentos: `Add-Content` perdía el renglón si alguien leía el registro en ese momento (T-326).
+  $renglon = [Text.Encoding]::UTF8.GetBytes("$(Get-Date -Format 'HH:mm:ss.fff')  $texto`r`n")
+  for ($i = 0; $i -lt 10; $i++) {
+    try {
+      $archivo = New-Object IO.FileStream($Registro, [IO.FileMode]::Append, [IO.FileAccess]::Write, [IO.FileShare]::ReadWrite)
+      try { $archivo.Write($renglon, 0, $renglon.Length) } finally { $archivo.Dispose() }
+      return
+    } catch { Start-Sleep -Milliseconds 20 }
+  }
 }
 
 # Lo que se cuente como una falla de la ventana no frena nada: se anota y se cierra (la versión entra igual).

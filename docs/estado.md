@@ -57,7 +57,7 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
-**2026-12-23, la prueba que fallaba con la PC cargada (avance solo, T-326):** la ventanita «Actualizando Iridium…» anda bien; lo que fallaba era su prueba, que no la esperaba. Arreglada; en la app no cambia nada.
+**2026-12-23, la prueba que fallaba con la PC cargada (avance solo, T-326):** la ventanita «Actualizando Iridium…» anda bien; fallaba su prueba, que no la esperaba, y su registro perdía renglones. Las dos cosas, arregladas. Quedan otras pruebas que fallan solo con todas a la vez (T-327, va sola).
 **2026-12-23, el tamaño del contexto es siempre el cierto (avance solo, T-325 y D-394):** con Haiku 5.5 son 400k y no 1M, así que un chat nuevo le conviene mucho antes de lo que decía el círculo. Opus y Sonnet siguen en 1M. Medido con la IA de verdad; llega con la próxima versión, sin prueba tuya.
 **2026-12-23, el modelo elegido en el celular se ve enseguida (avance solo, T-324):** y «Tu PC no responde» ya no sale de más. Comprobado por otra IA; app 0.21.2, sin prueba tuya.
 **2026-12-23, un celular emulado para el evaluador (D-393):** lo del celular ahora lo comprueba otra IA en un Android de verdad dentro de tu PC, sin ventana. En su primer uso mostró que el gesto Atrás cerraba la app desde cualquier pantalla: arreglado en la 0.21.1.
