@@ -60,6 +60,7 @@ let celular: Celular
 let puerto: number
 let clave: string
 let pendientes: Pendientes
+let conPegar = true
 
 /** El borrador vacío, como lo manda el celular (sin imágenes). */
 const borradorVacio = (puntos: number) => {
@@ -109,6 +110,7 @@ const crear = () =>
     }),
     preguntas: (r) => pendientes.proyecto(r),
     responder: (r, p) => pendientes.responder(r, p),
+    ...(conPegar ? { pegar: (r, c, f) => pendientes.pegarImagen(r, c, f.mime, f.base64) } : {}),
     ideas: (r) => ideasDeProyecto(r ?? lugarDeSueltas(ideasSueltas)),
     anotar: (r, escrito, imagenes) =>
       anotarIdea(r ?? lugarDeSueltas(ideasSueltas), escrito, new Date('2026-12-06T12:00:00'), imagenes),
@@ -322,6 +324,79 @@ describe('contestar desde el celular', () => {
       sinClave: true,
     })
     expect(sinClave.status).toBe(401)
+  })
+})
+
+describe('una respuesta con fotos (T-320)', () => {
+  const foto = { mime: 'image/png', base64: PNG }
+  const carpeta = () => join(ruta('Alfa'), 'docs', 'respuestas', 'Q-7')
+  const fotosEnDisco = () => readdir(carpeta()).catch(() => [])
+  const archivo = () => readFile(join(ruta('Alfa'), 'docs', 'respuestas', 'Q-7.md'), 'utf8')
+  const leer = async () => (await (await pedir(`/api/preguntas/${alfa()}/Q-7`)).json()) as PreguntaEntera
+  const con = (pedido: string, huella: string, o: Record<string, unknown> = {}) => ({
+    pedido,
+    huella,
+    borrador: { ...borradorVacio(0), opcion: 'B' },
+    ...o,
+  })
+
+  it('quedan en la carpeta de la respuesta, como las pegadas en la PC', async () => {
+    expect((await leer()).puedeFotos).toBe(true)
+    const r = await responder(alfa(), 'Q-7', con('pedido-f001', '', { fotos: [foto, foto] }))
+    expect(r).toMatchObject({ status: 200, datos: { tipo: 'guardada', pregunta: { imagenes: 2 } } })
+    const fotos = await fotosEnDisco()
+    expect(fotos).toHaveLength(2)
+    for (const f of fotos) expect(await archivo()).toContain(`](Q-7/${f})`)
+  })
+
+  it('corregirla conserva las que tenía, suma las nuevas, y las quita solo si se pide', async () => {
+    await responder(alfa(), 'Q-7', con('pedido-f002', '', { fotos: [foto] }))
+    // Una app de antes corrige sin decir nada de las imágenes.
+    await responder(alfa(), 'Q-7', con('pedido-f003', (await leer()).huella))
+    expect((await leer()).imagenes).toBe(1)
+    await responder(alfa(), 'Q-7', con('pedido-f004', (await leer()).huella, { fotos: [foto] }))
+    expect((await leer()).imagenes).toBe(2)
+    const sin = con('pedido-f005', (await leer()).huella, { sinLasDeAntes: true, fotos: [foto] })
+    await responder(alfa(), 'Q-7', sin)
+    expect((await leer()).imagenes).toBe(1)
+  })
+
+  it('el mismo envío con la PC cerrada en el medio no repite las fotos; si cambió en la PC, no deja ninguna', async () => {
+    const cuerpo = con('pedido-f006', '', { fotos: [foto] })
+    await responder(alfa(), 'Q-7', cuerpo)
+    await celular.cerrar()
+    celular = crear()
+    await celular.arrancar()
+    puerto = (celular as unknown as { servidor: { puerto: number } }).servidor.puerto
+    expect(await responder(alfa(), 'Q-7', cuerpo)).toMatchObject({ datos: { tipo: 'guardada' } })
+    expect(await fotosEnDisco()).toHaveLength(1)
+    const otra = con('pedido-f007', '', { fotos: [foto], borrador: { ...borradorVacio(0), opcion: 'A' } })
+    expect(await responder(alfa(), 'Q-7', otra)).toMatchObject({ datos: { motivo: 'ya-respondida' } })
+    expect(await fotosEnDisco()).toHaveLength(1)
+  })
+
+  it('si en la PC quedó lo mismo sin las fotos, no se da por guardada', async () => {
+    await responder(alfa(), 'Q-7', con('pedido-f008', ''))
+    const r = await responder(alfa(), 'Q-7', con('pedido-f009', '', { fotos: [foto] }))
+    expect(r.datos).toEqual({ tipo: 'no', motivo: 'ya-respondida' })
+  })
+
+  it('una PC que no las recibe no las ofrece ni las pierde en silencio; más de cinco no entran', async () => {
+    const seis = con('pedido-f010', '', { fotos: Array.from({ length: 6 }, () => foto) })
+    expect((await pedir(`/api/preguntas/${alfa()}/Q-7/respuesta`, { cuerpo: seis })).status).toBe(400)
+    await celular.cerrar()
+    conPegar = false
+    try {
+      celular = crear()
+      await celular.arrancar()
+    } finally {
+      conPegar = true
+    }
+    puerto = (celular as unknown as { servidor: { puerto: number } }).servidor.puerto
+    expect(await leer()).not.toHaveProperty('puedeFotos')
+    const r = await responder(alfa(), 'Q-7', con('pedido-f011', '', { fotos: [foto] }))
+    expect(r.datos).toMatchObject({ tipo: 'no', motivo: 'error' })
+    expect((await leer()).estado).toBe('sin-responder')
   })
 })
 

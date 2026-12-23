@@ -90,7 +90,7 @@ import { Apps, type ProgresoApp } from './pantallas/Apps'
 import { OfrecerAvisos, PieAvisos } from './pantallas/Avisos'
 import { Bandeja } from './pantallas/Bandeja'
 import { Conversacion } from './pantallas/Conversacion'
-import { Diseno, type ImagenMaqueta, Maqueta } from './pantallas/Diseno'
+import { Diseno, type ImagenMaqueta, Maqueta, Visor } from './pantallas/Diseno'
 import { Emparejar } from './pantallas/Emparejar'
 import { type AccionDeIdea, IdeaAbierta } from './pantallas/IdeaAbierta'
 import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
@@ -115,6 +115,8 @@ type Capa =
       diseno: DisenoCelular | null | 'vieja'
     }
   | { tipo: 'pregunta'; q: PreguntaEntera }
+  /** Una maqueta que cita la pregunta de abajo, entera (T-320). */
+  | { tipo: 'citada'; archivo: string }
   | { tipo: 'anotar'; lugar: string }
   /** Una idea entera (T-320): su renglón de la lista, para el título mientras llega; `no-esta`, la PC ya no la tiene. */
   | {
@@ -756,7 +758,8 @@ export function App() {
     }
   }
 
-  const abrirPregunta = async (proyectoId: string, q: PreguntaCelular) => {
+  /** Abre una pregunta; `alNoEstar`, si ya no espera respuesta (la IA la procesó). */
+  const abrirPregunta = async (proyectoId: string, q: PreguntaCelular, alNoEstar = () => {}) => {
     const entera = bandeja?.find((x) => x.proyecto.id === proyectoId && x.codigo === q.codigo)
     if (entera) return abrirCapa({ tipo: 'pregunta', q: entera })
     if (!vinculo) return
@@ -764,6 +767,7 @@ export function App() {
       abrirCapa({ tipo: 'pregunta', q: (await pedirPregunta(vinculo, proyectoId, q.codigo)).datos })
     } catch (e) {
       if (e instanceof NoEmparejado) await quitado()
+      else if (e instanceof Rechazado && e.estado === 404) alNoEstar()
       else {
         if (!(e instanceof SinPc)) void contarError('abrir una pregunta', e)
         setSinPc((s) => s ?? 0)
@@ -771,7 +775,37 @@ export function App() {
     }
   }
 
-  const responder = async (q: PreguntaEntera, b: BorradorCelular, provisional: boolean) => {
+  /** Abre entera una maqueta que cita la pregunta (T-320), o pasa a otra de las que cita. */
+  const verCitada = (q: PreguntaEntera, archivo: string) => {
+    const abierta = ahora.current.capas.at(-1)?.tipo === 'citada'
+    if (abierta) setCapas((cs) => cs.map((x) => (x.tipo === 'citada' ? { ...x, archivo } : x)))
+    else {
+      // Se vuelve a pedir: pudo cambiar desde la última vez.
+      pedidasMaq.current.delete(`${q.proyecto.id}:entera:${archivo}`)
+      abrirCapa({ tipo: 'citada', archivo })
+    }
+    void traerImagen(q.proyecto.id, archivo, 'entera')
+  }
+
+  // Una maqueta abierta sin la PC se pide sola cuando la PC vuelve.
+  const hayPc = sinPc === null
+  // biome-ignore lint/correctness/useExhaustiveDependencies: solo al volver la PC; pide la que se ve en ese momento.
+  useEffect(() => {
+    if (!hayPc) return
+    const top = ahora.current.capas.at(-1)
+    const debajo = ahora.current.capas.at(-2)
+    if (top?.tipo === 'maqueta') void traerImagen(top.fila.id, top.version ?? top.maqueta.archivo, 'entera')
+    else if (top?.tipo === 'citada' && debajo?.tipo === 'pregunta')
+      void traerImagen(debajo.q.proyecto.id, top.archivo, 'entera')
+  }, [hayPc])
+
+  const responder = async (
+    q: PreguntaEntera,
+    b: BorradorCelular,
+    provisional: boolean,
+    fotos: FotoLista[],
+    sinLasDeAntes: boolean,
+  ) => {
     const id = nuevoIdPedido()
     await agregarACola({
       id,
@@ -781,7 +815,14 @@ export function App() {
       codigo: q.codigo,
       pregunta: q.pregunta,
       tipoPregunta: q.tipo,
-      pedido: { pedido: id, huella: q.huella, borrador: b, ...(provisional ? { provisional: true } : {}) },
+      pedido: {
+        pedido: id,
+        huella: q.huella,
+        borrador: b,
+        ...(provisional ? { provisional: true } : {}),
+        ...(fotos.length ? { fotos: fotos.map(({ mime, base64 }) => ({ mime, base64 })) } : {}),
+        ...(sinLasDeAntes ? { sinLasDeAntes } : {}),
+      },
     })
     await guardarBorrador(`${q.proyecto.id}:${q.codigo}`, null)
     setCola(await leerCola())
@@ -1040,18 +1081,59 @@ export function App() {
       (e) => e.tipo === 'respuesta' && e.proyecto.id === proyectoId && e.codigo === codigo && !e.problema,
     )
 
-  if (arriba?.tipo === 'pregunta')
-    return (
-      <Pregunta
-        q={arriba.q}
-        enEspera={enCola(arriba.q.proyecto.id, arriba.q.codigo)}
-        sinPc={sinPc}
-        cargando={cargando}
-        alVolver={volver}
-        alReintentar={reintentar}
-        alEnviar={(b, provisional) => void responder(arriba.q, b, provisional)}
-      />
+  const debajo = arriba?.tipo === 'citada' ? capas.at(-2) : arriba
+  if (debajo?.tipo === 'pregunta') {
+    const { q } = debajo
+    const id = q.proyecto.id
+    const citada = arriba?.tipo === 'citada' ? arriba.archivo : null
+    const maquetas = (q.citado?.maquetas ?? []).flatMap(({ archivo, nombre }) =>
+      archivo ? [{ archivo, nombre }] : [],
     )
+    // La pregunta sigue puesta debajo de la maqueta: al volver está en el mismo lugar y con lo escrito.
+    return (
+      <div className="con-visor">
+        <div className="debajo" inert={citada !== null}>
+          <Pregunta
+            key={`${id}:${q.codigo}`}
+            q={q}
+            enEspera={enCola(id, q.codigo)}
+            sinPc={sinPc}
+            cargando={cargando}
+            alVolver={volver}
+            alReintentar={reintentar}
+            alEnviar={(b, provisional, fotos, sinLasDeAntes) =>
+              void responder(q, b, provisional, fotos, sinLasDeAntes)
+            }
+            imagenes={(archivo) => imagenesMaq[`${id}:mini:${archivo}`]}
+            alVerMaqueta={(archivo) => void traerImagen(id, archivo, 'mini')}
+            alAbrirMaqueta={(archivo) => verCitada(q, archivo)}
+          />
+        </div>
+        {citada !== null && (
+          <div className="encima">
+            <Visor
+              nombre={maquetas.find((m) => m.archivo === citada)?.nombre ?? citada}
+              linea={`${q.proyecto.nombre} · ${q.codigo}`}
+              volverA="Volver a la pregunta"
+              nota={null}
+              otras={maquetas}
+              elegida={citada}
+              imagen={imagenesMaq[`${id}:entera:${citada}`]}
+              sinPc={sinPc}
+              cargando={cargando}
+              conAbajo={false}
+              alVolver={volver}
+              alReintentar={() => {
+                void traerImagen(id, citada, 'entera')
+                reintentar()
+              }}
+              alElegir={(archivo) => verCitada(q, archivo)}
+            />
+          </div>
+        )}
+      </div>
+    )
+  }
   if (arriba?.tipo === 'idea') {
     const { lugar: donde, fila } = arriba
     return (
@@ -1137,6 +1219,7 @@ export function App() {
       } else if (seccion === 'chat')
         pantalla = (
           <Conversacion
+            key={id}
             fila={fila}
             datos={proyecto.conv}
             sinPc={sinPc}
@@ -1158,6 +1241,11 @@ export function App() {
             alSacar={(cola) => void conversar(id, { accion: 'sacar', cola })}
             alMandarCola={() => void conversar(id, { accion: 'mandar-cola' })}
             alAnteriores={() => void abrirAnteriores(fila)}
+            alAbrirPregunta={(codigo) =>
+              void abrirPregunta(id, { codigo } as PreguntaCelular, () =>
+                setErrorConv(`${codigo} ya no espera tu respuesta.`),
+              )
+            }
           />
         )
       else if (seccion === 'ideas')

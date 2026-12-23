@@ -80,7 +80,7 @@ Todo bajo `https://<pc>.<tu-red>.ts.net/api/`, con `Authorization: Bearer <clave
 | `POST /emparejar` (código y nombre del celular) → la clave | La app, una vez |
 | `GET /proyectos` · `GET /proyectos/:id` | Proyectos y un proyecto |
 | `GET /bandeja` · `GET /preguntas/:id/:codigo` | La Bandeja y una pregunta |
-| `POST /preguntas/:id/:codigo/respuesta` | Enviar una respuesta (decisión, prueba o provisional) |
+| `POST /preguntas/:id/:codigo/respuesta` | Enviar una respuesta (decisión, prueba o provisional), con hasta 5 fotos (T-320) |
 | `GET /ideas/:id` · `POST /ideas` (texto, dónde y fotos) | Ideas |
 | `GET /ideas/:id/:codigo` · `POST /ideas/:id/:codigo` (el estado con el que tenía, el porqué de un rechazo o un comentario; T-320) | Una idea abierta |
 | `GET /eventos` (SSE) | La app abierta: «cambió tal proyecto» o «la Bandeja», para volver a pedir solo eso |
@@ -115,6 +115,10 @@ No usa plugins.
 1. La app abre en Proyectos con lo último visto y pide `GET /proyectos`; con la PC en menos de 5 s (criterio de la definición). Abierta, escucha `GET /eventos` y vuelve a pedir solo lo que cambió.
 2. Enviar una respuesta llama a `responder` como la pantalla de la PC: la Bandeja de la PC la muestra respondida y la IA la procesa igual.
 3. Anotar una idea manda el texto y las fotos (achicadas en el celular a 2000 px y JPEG; hasta 5 por idea y 5 MB cada una) a `anotarIdea`.
+
+### Una pregunta con maquetas y fotos (T-320)
+1. Lo citado (`citadoCelular`) lleva el `archivo` de cada maqueta que existe; la app la pide dibujada como en Diseño. `puedeFotos` dice que la PC recibe fotos e `imagenes`, cuántas tiene ya la respuesta: una PC de antes no manda ninguno y la app no lo ofrece.
+2. `POST …/respuesta` suma `fotos` y `sinLasDeAntes`. Las fotos se guardan con `Pendientes.pegarImagen` solo si la `huella` coincide; las que ya tenía se conservan salvo `sinLasDeAntes`. Un reintento con lo mismo vale como guardado si la PC ya tiene al menos esas fotos.
 
 ### Sin la PC
 1. Un pedido que no llega en 5 s marca «Tu PC no responde» con la hora de lo que se ve.
@@ -160,7 +164,7 @@ Sin ntfy ni nada de afuera (D-360 reemplaza lo que proponía D-255): la app de I
 - **Si no aparece:** un router con aislamiento de clientes o que filtre la difusión no deja encontrarla; queda escribir la dirección.
 
 ### La conversación de un proyecto (T-267, D-349)
-1. La app abre la conversación desde un proyecto y la pide (`GET /api/conversaciones/:id`) cada 2 s mientras se ve y la IA trabaja, cada 6 s quieta y cada 15 s sin la PC. La PC la arma con `Conversaciones.abrir` (`app/celular.ts` › `conversacionCelular`): el estado (trabajando desde tu último mensaje, terminada, con error o sin conversación), las últimas 80 entradas en texto (los pasos en una línea, el último en vivo; las fotos de un mensaje se cuentan), el contexto en tokens, con qué IA va y la cola del celular. El control y el aviso de lo que llegó no viajan.
+1. La app abre la conversación desde un proyecto y la pide (`GET /api/conversaciones/:id`) cada 2 s mientras se ve y la IA trabaja, cada 6 s quieta y cada 15 s sin la PC. La PC la arma con `Conversaciones.abrir` (`app/celular.ts` › `conversacionCelular`): el estado (trabajando desde tu último mensaje, terminada, con error o sin conversación), las últimas 80 entradas (el texto de la IA con su `html`, el mismo de la ventana pasado por `htmlParaCelular`: los sitios recuperan su dirección y lo que lleva a un documento queda en texto, T-320; los pasos en una línea, el último en vivo; las fotos de un mensaje se cuentan), el contexto en tokens, con qué IA va y la cola del celular. El control y el aviso de lo que llegó no viajan.
 2. `POST` con `enviar`: las fotos se guardan como pegadas (`Fotos.guardarPegada`) y el mensaje va por `Conversaciones.seguir`, como desde la ventana; vacío es Continuar. Con la IA trabajando no entra en su turno: queda en la cola del celular en la PC (`puente/celular.ts`, en memoria, por proyecto). Con `nueva` (T-320) empieza otra conversación: con la IA trabajando no sale ni va a la cola, y antes de abrirla la PC saca el modelo elegido para la anterior y se lo avisa a la ventana (`ajustesIaCambio`). La PC dice que sabe hacerlo con `puedeNueva`; una de antes no lo manda y el botón no aparece.
 3. Cada cambio de la conversación pasa por `Celular.alCambioConversacion`: al terminar bien un turno, sale lo de la cola, todo junto en un mensaje; si se cortó (Detener o un error), la cola queda frenada hasta `mandar-cola` o lo próximo que se mande. `detener` llama a `Conversaciones.detener`.
 4. Una Iridium sin la conversación contesta 404 y la app dice que hay que actualizarla. Sin la PC no se escribe (`ux.md` › La conversación de un proyecto).

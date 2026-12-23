@@ -19,6 +19,7 @@ import type {
   PedidoSeguir,
   TarjetaProyecto,
 } from '../../src/compartido/puente'
+import { htmlDeMensaje } from '../../src/main/core/sesiones'
 import { archivoCelular } from '../../src/main/infra/celular'
 import { redFalsa } from '../../src/main/infra/red-local'
 import { Celular } from '../../src/main/puente/celular'
@@ -320,6 +321,86 @@ test('trabajando: los pasos en vivo, lo escrito en cola sale solo al terminar; t
   // Trabajando otra vez: Detener la frena.
   await pagina.getByRole('button', { name: 'Detener' }).click()
   await expect.poll(() => conv.detenidas).toBe(1)
+})
+
+test('lo que escribe la IA, con su formato; tocar una pregunta que dejó la abre (T-320)', async () => {
+  const md = `## Lo que hice
+Pasaron **208** paquetes, con \`migrar.ts\`. Mira [la guía](https://ejemplo.org/guia).
+
+- uno
+- dos
+
+| Paquetes | Cuántos | De dónde vienen | Qué falta mirar en cada uno |
+|---|---|---|---|
+| Migrados | 208 | \`docs/paquetes/viejos/formato-anterior\` | nada |
+
+\`\`\`
+pnpm test --run tests/una-prueba-con-un-nombre-bastante-largo.test.ts
+\`\`\``
+  conv.terminar('Listo.')
+  conv.entradas = [
+    { tipo: 'ia', id: 'f1', html: htmlDeMensaje(md), cuando: Date.now() },
+    {
+      tipo: 'ia',
+      id: 'f3',
+      html: '<p>Está en <code><a href="#" data-doc="docs/estado.md" data-ancla="">docs/estado.md</a></code>.</p>',
+      cuando: Date.now(),
+    },
+    {
+      tipo: 'preguntas',
+      id: 'f2',
+      preguntas: [
+        {
+          codigo: 'Q-42',
+          pregunta: 'Compara dos paquetes',
+          tipo: 'prueba',
+          frena: false,
+          enPausa: false,
+          frente: null,
+        },
+      ],
+    },
+  ]
+  await emparejarYEntrar()
+  const texto = pagina.locator('.mensaje-ia .texto-doc').first()
+  // Un documento que nombra la IA no parece un enlace: el celular todavía no los abre.
+  const nombra = pagina.locator('.mensaje-ia .texto-doc', { hasText: 'Está en' })
+  await expect(nombra.locator('code')).toHaveText('docs/estado.md')
+  await expect(nombra.locator('a')).toHaveCount(0)
+  await expect(texto.locator('strong')).toHaveText('208')
+  await expect(texto.locator('h2')).toHaveText('Lo que hice')
+  await expect(texto.locator('li')).toHaveCount(2)
+  await expect(texto.locator('td')).toHaveCount(4)
+  // La lista lleva sus viñetas y la última columna no queda de una letra de ancho.
+  await expect(texto.locator('ul')).toHaveCSS('list-style-type', 'disc')
+  expect((await texto.locator('td').last().boundingBox())?.width ?? 0).toBeGreaterThan(120)
+  // Nada ensancha la pantalla: lo ancho se corre adentro.
+  const anchos = await pagina.evaluate(() => {
+    const h = document.querySelector('.hilo') as HTMLElement
+    const t = document.querySelector('.texto-doc table') as HTMLElement
+    return { hilo: h.scrollWidth - h.clientWidth, tabla: t.scrollWidth - t.clientWidth }
+  })
+  expect(anchos.hilo).toBe(0)
+  expect(anchos.tabla).toBeGreaterThan(0)
+  await pagina.screenshot({ path: 'test-results/an10-chat.png' })
+  // Un enlace sale al navegador; la app queda donde estaba.
+  await pagina.context().route('https://ejemplo.org/**', (r) => r.fulfill({ body: 'guía' }))
+  const [afuera] = await Promise.all([
+    pagina.context().waitForEvent('page'),
+    texto.getByRole('link', { name: 'la guía' }).click(),
+  ])
+  expect(afuera.url()).toBe('https://ejemplo.org/guia')
+  await afuera.close()
+
+  // Ya no está entre las preguntas: lo dice, sin creer que la PC no responde.
+  await pagina.getByLabel('Mensaje para la IA').fill('Lo miro y te digo')
+  await pagina.getByRole('button', { name: /Te dejó Q-42/ }).click()
+  await expect(pagina.getByText('Q-42 ya no espera tu respuesta.')).toBeVisible()
+  await expect(pagina.getByText('Tu PC no responde')).toHaveCount(0)
+  // Lo escrito sigue al ir al reloj y volver.
+  await pagina.getByRole('button', { name: 'Conversaciones anteriores' }).click()
+  await pagina.getByRole('button', { name: 'Volver' }).click()
+  await expect(pagina.getByLabel('Mensaje para la IA')).toHaveValue('Lo miro y te digo')
 })
 
 test('un chat nuevo (T-320): en blanco sin mandar nada, volver a la de antes, y empieza con lo que mandes', async () => {

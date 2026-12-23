@@ -365,6 +365,7 @@ export const enviarRespuesta = (v: Vinculo, id: string, codigo: string, p: Pedid
     v,
     `/api/preguntas/${encodeURIComponent(id)}/${encodeURIComponent(codigo)}/respuesta`,
     p,
+    p.fotos?.length ? ESPERA_FOTOS_MS : ESPERA_MS,
   )
 export const enviarIdea = (v: Vinculo, p: PedidoIdea) =>
   enviar<ResultadoIdeaCelular>(v, '/api/ideas', p, p.fotos.length ? ESPERA_FOTOS_MS : ESPERA_MS)

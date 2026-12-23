@@ -974,6 +974,8 @@ export function registrarPuente(s: Servicios): Puente {
         preguntas: (ruta) => pendientes.proyecto(ruta),
         // Contestar y anotar desde el celular es lo mismo que desde la Bandeja y desde Ideas (AN-I2).
         responder: (ruta, p) => pendientes.responder(ruta, p),
+        // Una foto en una respuesta queda como una imagen pegada en la Bandeja (T-320).
+        pegar: (ruta, codigo, f) => pendientes.pegarImagen(ruta, codigo, f.mime, f.base64),
         ideas: async (ruta) => {
           const l = await lugarDelCelular(ruta)
           return l ? ideasConEnlaces(l, s.nombresPedidos) : { tipo: 'ok', ideas: [] }

@@ -7,19 +7,19 @@
 Primero lo que te frena lejos de la PC y ya tiene su parte hecha del lado de la PC. Cada número es un paso de la ruta (`estado.md` › Ruta).
 
 1. **Ideas enteras. Hecho el 2026-12-23 (AN-I9, app 0.18.0).** Se leen con sus fotos y lo que recomienda la IA, y se aprueban, se rechazan o se comentan. Corregirlas, borrarlas, moverlas y hablar de una siguen en la PC.
-2. **Preguntas y chat completos.** Las maquetas que cita una pregunta salen solo con su nombre, aunque en Diseño ya se ven: falta abrirlas ahí mismo. Una respuesta no lleva fotos. Lo que escribe la IA llega sin negritas, tablas ni enlaces. Las preguntas que deja al terminar no se tocan.
+2. **Preguntas y chat completos. Hecho el 2026-12-23 (AN-I10, app 0.19.0).** Las maquetas que cita una pregunta se abren ahí mismo, una respuesta lleva fotos, y el chat se lee con su formato y abre las preguntas que dejó la IA.
 3. **El chat con sus controles.** Falta elegir el modelo y el esfuerzo, ver cuánto queda de uso, seguir una conversación anterior (hoy solo se lee) y ver la de un frente que trabaja en paralelo.
 4. **Lo que avanza solo.** Falta frenar un paso, prender o apagar el avance de un proyecto, y ver los días anteriores: hoy se ve solo lo de hoy.
 5. **Frentes, para mirar.** Falta el camino de cada frente: lo hecho, lo que sigue y qué espera.
 6. **El chat general.** Falta la conversación que está al lado de la grilla, para lo que no es de un proyecto.
-7. **Leer los documentos y comentar una maqueta.** La definición los dejó en la PC; espera tu respuesta.
+7. **Leer los documentos y comentar una maqueta.** La definición los dejó en la PC; espera tu respuesta. Si los suma, los documentos que nombra la IA en el chat vuelven a ser enlaces.
 
 ## Cómo está cada parte
 | En la PC | En el celular |
 |---|---|
 | Proyectos | La lista con su estado, sus preguntas y si trabaja. No están los archivados, cambiar el estado ni Nuevo proyecto |
-| Bandeja | Contestar, corregir y aprobar provisionalmente. Faltan las fotos, las maquetas a la vista y las preguntas en pausa |
-| Conversación | Seguirla, escribir con fotos, cola, Detener, Continuar y una nueva. Falta lo de los pasos 2 y 3, y mandar archivos (T-8) |
+| Bandeja | Contestar con fotos, corregir, aprobar provisionalmente y ver las maquetas citadas. Faltan las preguntas en pausa |
+| Conversación | Seguirla con su formato, escribir con fotos, cola, Detener, Continuar y una nueva. Falta lo del paso 3, y mandar archivos (T-8) |
 | Ideas | Anotar con foto, ver la lista, abrirlas, decidirlas y comentarlas. Faltan corregir, borrar, mover y hablar de una |
 | Diseño | Ver las maquetas y sus versiones. Faltan comentar, elegir una versión y el Sistema |
 | Novedades | Lo de hoy, en «Avanzó solo». Faltan los días anteriores |

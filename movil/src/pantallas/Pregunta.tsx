@@ -2,7 +2,8 @@
 // decide» (D-325); «Mostrar detalles» con el contexto; y la respuesta, con lo mismo que en la PC: las opciones con la recomendada, Otro
 // y una nota (cada opción con lo que cambia); las casillas de una prueba con su nota, y Aprobar provisionalmente. El botón de abajo queda fijo. Lo
 // escrito y no mandado se guarda en el celular al volver. Lo que cita y se mira (T-250), entre los detalles y la
-// respuesta: las maquetas por su nombre y los sitios con su vista previa. Lo que ya comprobó otra IA no se muestra
+// respuesta: las maquetas con su miniatura, que se abren enteras ahí mismo, y los sitios con su vista previa. La
+// respuesta puede llevar fotos (T-320). Lo que ya comprobó otra IA no se muestra
 // (D-356): una prueba con `Comprobado:` trae solo las casillas del usuario.
 import type {
   BorradorCelular,
@@ -13,7 +14,10 @@ import type {
 import { OTRO, puedeEnviar } from '@iridium/src/compartido/respuestas'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { useEffect, useRef, useState } from 'react'
+import type { FotoLista } from '../fotos'
 import { guardarBorrador, leerBorrador } from '../guardado'
+import { type ImagenMaqueta, Mini } from './Diseno'
+import { AgregarFotos, Miniaturas, useFotos } from './Fotos'
 import { SinPc } from './SinPc'
 
 /** El borrador vacío con tantas casillas como la pregunta. */
@@ -36,7 +40,7 @@ function inicial(q: PreguntaEntera, local: BorradorCelular | null): BorradorCelu
 }
 
 /**
- * Lo citado a la vista en el celular (T-222, T-250): las maquetas de Diseño por su nombre (vivas, solo en la PC) y los
+ * Lo citado a la vista en el celular (T-222, T-250): las maquetas de Diseño, que se tocan para verlas (T-320), y los
  * sitios con la Vista previa de un enlace (PZ-17); tocar un sitio lo abre en el navegador del celular.
  */
 /**
@@ -72,25 +76,79 @@ function LoQueSeDecide({ s }: { s: SeDecideCelular }) {
   )
 }
 
-function LoCitado({ c }: { c: CitadoCelular }) {
+function MaquetaCitada({
+  nombre,
+  archivo,
+  imagen,
+  hayPc,
+  alVer,
+  alAbrir,
+}: {
+  nombre: string
+  archivo: string
+  imagen: ImagenMaqueta
+  hayPc: boolean
+  alVer: (archivo: string) => void
+  alAbrir: (archivo: string) => void
+}) {
+  // Su miniatura se pide al abrir la pregunta y, si la PC no estaba, cuando vuelve.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: se pide por archivo, no con cada vuelta.
+  useEffect(() => {
+    if (hayPc) alVer(archivo)
+  }, [archivo, hayPc])
+  return (
+    <button type="button" className="maq" onClick={() => alAbrir(archivo)}>
+      <Mini alta={false} imagen={imagen} />
+      <span className="cuerpo-m">{nombre}</span>
+      <Icono nombre="chev" />
+    </button>
+  )
+}
+
+function LoCitado({
+  c,
+  imagenes,
+  hayPc,
+  alVer,
+  alAbrir,
+}: {
+  c: CitadoCelular
+  imagenes: (archivo: string) => ImagenMaqueta
+  hayPc: boolean
+  alVer: (archivo: string) => void
+  alAbrir: (archivo: string) => void
+}) {
   return (
     <div className="citado-q citado-cel">
       {c.maquetas.length > 0 && (
         <ul className="maquetas-cel" aria-label="Maquetas citadas">
           {c.maquetas.map((m) => (
-            <li key={`${m.falta}-${m.nombre}`} className={m.falta ? 'falta' : undefined}>
-              <span className="maqueta-cel" aria-hidden="true">
-                <Icono nombre="diseno" />
-              </span>
-              {m.falta ? (
-                <span className="nombre-maqueta-cel">
-                  No se encontró la maqueta: puede que haya cambiado de nombre
-                </span>
+            <li key={`${m.falta}-${m.archivo ?? m.nombre}`} className={m.archivo ? 'se-abre' : undefined}>
+              {m.archivo ? (
+                <MaquetaCitada
+                  nombre={m.nombre}
+                  archivo={m.archivo}
+                  imagen={imagenes(m.archivo)}
+                  hayPc={hayPc}
+                  alVer={alVer}
+                  alAbrir={alAbrir}
+                />
               ) : (
-                <span className="nombre-maqueta-cel">
-                  <strong>{m.nombre}</strong>
-                  <span className="donde">Maqueta · se ve viva en Diseño, en la PC</span>
-                </span>
+                <>
+                  <span className="maqueta-cel" aria-hidden="true">
+                    <Icono nombre="diseno" />
+                  </span>
+                  {m.falta ? (
+                    <span className="nombre-maqueta-cel falta">
+                      No se encontró la maqueta: puede que haya cambiado de nombre
+                    </span>
+                  ) : (
+                    <span className="nombre-maqueta-cel">
+                      <strong>{m.nombre}</strong>
+                      <span className="donde">Para verla aquí, actualiza Iridium en la PC</span>
+                    </span>
+                  )}
+                </>
               )}
             </li>
           ))}
@@ -130,6 +188,9 @@ export function Pregunta({
   alVolver,
   alReintentar,
   alEnviar,
+  imagenes,
+  alVerMaqueta,
+  alAbrirMaqueta,
 }: {
   q: PreguntaEntera
   /** Ya va una respuesta suya en la cola. */
@@ -138,11 +199,19 @@ export function Pregunta({
   cargando: boolean
   alVolver: () => void
   alReintentar: () => void
-  alEnviar: (b: BorradorCelular, provisional: boolean) => void
+  /** `sinLasDeAntes`: se quitaron las imágenes que ya tenía la respuesta. */
+  alEnviar: (b: BorradorCelular, provisional: boolean, fotos: FotoLista[], sinLasDeAntes: boolean) => void
+  /** La miniatura de una maqueta citada, si ya llegó. */
+  imagenes: (archivo: string) => ImagenMaqueta
+  alVerMaqueta: (archivo: string) => void
+  alAbrirMaqueta: (archivo: string) => void
 }) {
   const [b, setB] = useState<BorradorCelular | null>(null)
   const [detalles, setDetalles] = useState(false)
   const clave = `${q.proyecto.id}:${q.codigo}`
+  const f = useFotos(`pregunta:${clave}`, 'respuesta')
+  const [sinLasDeAntes, setSinLasDeAntes] = useState(false)
+  const deAntes = sinLasDeAntes ? 0 : (q.imagenes ?? 0)
   const ultimo = useRef<BorradorCelular | null>(null)
   ultimo.current = b
 
@@ -161,11 +230,15 @@ export function Pregunta({
 
   const cambiar = (c: Partial<BorradorCelular>) => setB((x) => (x ? { ...x, ...c } : x))
   const esPrueba = q.puntos.length > 0
-  const listo = b !== null && puedeEnviar(b, q)
+  // Como en la PC: donde alcanza con escribir algo, alcanza con una imagen.
+  const conFotos = Array.from({ length: f.fotos.length + deAntes }, () => '')
+  const listo = b !== null && !f.achicando && puedeEnviar({ ...b, imagenes: conFotos }, q)
   const enviar = (provisional: boolean) => {
     if (!b) return
     ultimo.current = null
-    alEnviar(b, provisional)
+    const { fotos } = f
+    f.vaciar()
+    alEnviar(b, provisional, fotos, sinLasDeAntes)
   }
 
   return (
@@ -206,7 +279,15 @@ export function Pregunta({
           )}
           {detalles && <p className="contexto">{q.contexto}</p>}
         </div>
-        {q.citado && <LoCitado c={q.citado} />}
+        {q.citado && (
+          <LoCitado
+            c={q.citado}
+            imagenes={imagenes}
+            hayPc={sinPc === null}
+            alVer={alVerMaqueta}
+            alAbrir={alAbrirMaqueta}
+          />
+        )}
         {(enEspera || q.estado === 'respondida') && (
           <div className="recuadro" role="status">
             <Icono nombre={enEspera ? 'reloj' : 'info'} />
@@ -300,15 +381,47 @@ export function Pregunta({
             />
           </label>
         )}
+        {b && (q.puedeFotos || deAntes > 0) && (
+          <div className="fotos-resp">
+            {deAntes > 0 && (
+              <div className="ya-estan">
+                <Icono nombre="imagen" />
+                <span>
+                  {deAntes === 1 ? 'Ya tiene 1 imagen de antes' : `Ya tiene ${deAntes} imágenes de antes`}
+                </span>
+                {q.puedeFotos && (
+                  <button
+                    type="button"
+                    className="boton sin-fondo chico"
+                    onClick={() => setSinLasDeAntes(true)}
+                  >
+                    {deAntes === 1 ? 'Quitarla' : 'Quitarlas'}
+                  </button>
+                )}
+              </div>
+            )}
+            {q.puedeFotos && (
+              <>
+                <Miniaturas f={f} sacar="Quitar la foto" />
+                <AgregarFotos f={f} />
+              </>
+            )}
+          </div>
+        )}
       </div>
       <div className="pie-cel">
         {esPrueba && (
-          <button type="button" className="boton secundario" disabled={!b} onClick={() => enviar(true)}>
+          <button
+            type="button"
+            className="boton secundario"
+            disabled={!b || f.achicando}
+            onClick={() => enviar(true)}
+          >
             Aprobar provisionalmente
           </button>
         )}
         <button type="button" className="boton principal" disabled={!listo} onClick={() => enviar(false)}>
-          Enviar
+          {f.achicando ? 'Preparando las fotos…' : 'Enviar'}
         </button>
       </div>
     </div>

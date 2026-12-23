@@ -10,9 +10,11 @@ import {
   type ProyectoCelular,
 } from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
-import { useEffect, useRef, useState } from 'react'
+import { type MouseEvent, useEffect, useRef, useState } from 'react'
 import { horaDe } from '../celular'
-import { achicarFoto, type FotoLista } from '../fotos'
+import { useEscrito } from '../escrito'
+import type { FotoLista } from '../fotos'
+import { Miniaturas, Selectores, useFotos } from './Fotos'
 import { SinPc } from './SinPc'
 
 /** «42 mil tokens», «900 tokens». */
@@ -47,10 +49,37 @@ export function enBloques(entradas: EntradaCelular[]): EntradaCelular[][] {
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 
-function DeLaIa({ e, enVivo }: { e: EntradaCelular; enVivo: boolean }) {
+/** Los enlaces de la IA se abren en el navegador del celular: la app nunca navega. */
+function abrirEnlace(e: MouseEvent) {
+  const a = (e.target as Element).closest('a')
+  if (!a) return
+  e.preventDefault()
+  const adonde = a.getAttribute('href') ?? '' // tal cual: `a.href` volvería `http://localhost/#` un `#`
+  if (/^https?:/i.test(adonde)) window.open(adonde, '_blank', 'noopener')
+}
+
+function DeLaIa({
+  e,
+  enVivo,
+  alAbrirPregunta,
+}: {
+  e: EntradaCelular
+  enVivo: boolean
+  alAbrirPregunta: ((codigo: string) => void) | undefined
+}) {
   switch (e.tipo) {
     case 'ia':
-      return <p className="texto-ia">{e.texto}</p>
+      return e.html ? (
+        // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: el clic es de sus enlaces.
+        <div
+          className="texto-doc conversacion"
+          onClick={abrirEnlace}
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: lo arma markdown-it en la PC, sin HTML crudo.
+          dangerouslySetInnerHTML={{ __html: e.html }}
+        />
+      ) : (
+        <p className="texto-ia">{e.texto}</p>
+      )
     case 'paso':
       return (
         <span className={e.vivo && enVivo ? 'paso vivo' : 'paso'}>
@@ -65,7 +94,18 @@ function DeLaIa({ e, enVivo }: { e: EntradaCelular; enVivo: boolean }) {
         <ul className="dejo">
           {e.preguntas.map((q) => (
             <li key={q.codigo}>
-              Te dejó <b>{q.codigo}</b> — {q.pregunta}
+              {alAbrirPregunta ? (
+                <button type="button" className="dejo-q" onClick={() => alAbrirPregunta(q.codigo)}>
+                  <span>
+                    Te dejó <b>{q.codigo}</b> — {q.pregunta}
+                  </span>
+                  <Icono nombre="chev" />
+                </button>
+              ) : (
+                <>
+                  Te dejó <b>{q.codigo}</b> — {q.pregunta}
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -80,10 +120,13 @@ export function Entradas({
   entradas,
   quien,
   enVivo,
+  alAbrirPregunta,
 }: {
   entradas: EntradaCelular[]
   quien: string
   enVivo: boolean
+  /** Tocar una pregunta que dejó la IA la abre; sin esto (una conversación anterior), solo se lee. */
+  alAbrirPregunta?: (codigo: string) => void
 }) {
   return (
     <>
@@ -111,7 +154,7 @@ export function Entradas({
           <div key={primera.id} className="mensaje-ia">
             <div className="quien">{quien}</div>
             {b.map((e) => (
-              <DeLaIa key={e.id} e={e} enVivo={enVivo} />
+              <DeLaIa key={e.id} e={e} enVivo={enVivo} alAbrirPregunta={alAbrirPregunta} />
             ))}
           </div>
         )
@@ -135,6 +178,7 @@ export function Conversacion({
   alSacar,
   alMandarCola,
   alAnteriores,
+  alAbrirPregunta,
 }: {
   fila: ProyectoCelular
   /** null mientras llega la primera vez; `vieja`, la Iridium de la PC todavía no ofrece la conversación. */
@@ -156,10 +200,14 @@ export function Conversacion({
   alMandarCola: () => void
   /** El reloj: las conversaciones anteriores del proyecto, para leerlas. */
   alAnteriores: () => void
+  /** Una pregunta que dejó la IA, para contestarla. */
+  alAbrirPregunta: (codigo: string) => void
 }) {
-  const [texto, setTexto] = useState('')
-  const [fotos, setFotos] = useState<FotoLista[]>([])
-  const [achicando, setAchicando] = useState(false)
+  // Lo escrito y no mandado sigue ahí al volver de una pregunta, del reloj o de otra sección (T-320).
+  const [escrito, setEscrito] = useEscrito(`chat:${fila.id}`)
+  const texto = escrito ?? ''
+  const f = useFotos(`chat:${fila.id}`, 'mensaje')
+  const { fotos, achicando } = f
   const [aviso, setAviso] = useState<string | null>(null)
   const [pidioNueva, setPidioNueva] = useState(false)
   const [, setTic] = useState(0)
@@ -192,27 +240,6 @@ export function Conversacion({
     return () => clearInterval(reloj)
   }, [c?.estado])
 
-  const sumar = async (lista: FileList | null) => {
-    if (!lista?.length) return
-    setAchicando(true)
-    setAviso(null)
-    const nuevas: FotoLista[] = []
-    let malas = 0
-    for (const a of Array.from(lista)) {
-      const f = await achicarFoto(a)
-      if (f) nuevas.push(f)
-      else malas++
-    }
-    setFotos((ya) => {
-      const todas = [...ya, ...nuevas]
-      if (todas.length > MAXIMO_FOTOS) setAviso(`Van hasta ${MAXIMO_FOTOS} fotos por mensaje.`)
-      return todas.slice(0, MAXIMO_FOTOS)
-    })
-    if (malas)
-      setAviso(malas === 1 ? 'Una de las fotos no se pudo abrir.' : `${malas} fotos no se pudieron abrir.`)
-    setAchicando(false)
-  }
-
   const apagado = sinPc !== null || !c
   const trabaja = c?.estado === 'trabajando'
   // Sin la PC, lo que se ve es de antes: nada late.
@@ -232,8 +259,8 @@ export function Conversacion({
   const mandar = async () => {
     if (await alEnviar(texto, fotos, enBlanco)) {
       setPidioNueva(false)
-      setTexto('')
-      setFotos([])
+      setEscrito(null)
+      f.vaciar()
       setAviso(null)
     }
   }
@@ -308,7 +335,9 @@ export function Conversacion({
           </div>
         )}
         {!enBlanco && c?.hayAnteriores && <span className="anteriores">Lo anterior se lee en la PC</span>}
-        {c && !enBlanco && <Entradas entradas={c.entradas} quien={c.quien} enVivo={enVivo} />}
+        {c && !enBlanco && (
+          <Entradas entradas={c.entradas} quien={c.quien} enVivo={enVivo} alAbrirPregunta={alAbrirPregunta} />
+        )}
       </div>
       {c && c.cola.length > 0 && (
         <div className="cola-cel">
@@ -345,25 +374,9 @@ export function Conversacion({
           )}
         </div>
       )}
-      {(error || aviso) && <p className="nota-conv">{error ?? aviso}</p>}
+      {(error || aviso || f.aviso) && <p className="nota-conv">{error ?? aviso ?? f.aviso}</p>}
       <div className={apagado ? 'compositor apagado' : 'compositor'}>
-        {fotos.length > 0 && (
-          <div className="fotos">
-            {fotos.map((f, i) => (
-              <span key={f.vista.slice(-40) + String(i)} className="foto">
-                <img src={f.vista} alt={`Foto ${i + 1}`} />
-                <button
-                  type="button"
-                  className="quitar"
-                  aria-label="Sacar la foto"
-                  onClick={() => setFotos((ya) => ya.filter((_, j) => j !== i))}
-                >
-                  <Icono nombre="x" />
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
+        <Miniaturas f={f} sacar="Sacar la foto" />
         <textarea
           ref={cuadro}
           rows={1}
@@ -379,7 +392,7 @@ export function Conversacion({
           }
           disabled={apagado}
           value={texto}
-          onChange={(e) => setTexto(e.target.value)}
+          onChange={(e) => setEscrito(e.target.value)}
         />
         <div className="pie-comp">
           {!apagado && (
@@ -433,30 +446,7 @@ export function Conversacion({
             </button>
           )}
         </div>
-        <input
-          ref={camara}
-          type="file"
-          accept="image/*"
-          capture="environment"
-          hidden
-          aria-label="Sacar una foto"
-          onChange={(e) => {
-            void sumar(e.target.files)
-            e.target.value = ''
-          }}
-        />
-        <input
-          ref={galeria}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          aria-label="Elegir fotos"
-          onChange={(e) => {
-            void sumar(e.target.files)
-            e.target.value = ''
-          }}
-        />
+        <Selectores f={f} camara={camara} galeria={galeria} />
       </div>
     </div>
   )

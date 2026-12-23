@@ -107,6 +107,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 **2026-12-23, comentar un plugin con F8 (T-300, D-387):** los plugins con pantalla suman **Comentar**: señalas algo, escribes qué cambiar y le llega a la IA de ese proyecto, como con las maquetas. Llega con la próxima versión. Para que un plugin también guarde cambios en el proyecto, como mover un nodo de una pizarra, elige en Q-552.
 Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-09, movido acá para que `estado.md` quepa en una pantalla. El detalle de cada cosa está en el `estado.md` de su frente.
 
+**2026-12-23, los enlaces por ver en cada tarjeta y ordenar las etiquetas (T-317):** (movido de `estado.md` el 2026-12-23) la tarjeta de un proyecto dice «3 enlaces por ver» y un clic los abre. En Enlaces, el lápiz al lado de las etiquetas deja renombrar una o juntar dos en todos los enlaces. Llega con la próxima versión.
+
 **2026-12-22, «Predeterminado» dice el modelo de verdad (T-304):** (movido de `estado.md` el 2026-12-23) si no eliges modelo, Iridium nombra el que tienes guardado en Claude Code, no el que recomienda. Además, cambiar solo el esfuerzo en una conversación abierta podía pasarla al recomendado; ya no. Hoy los dos son Opus 5.6, así que no vas a ver diferencia. Llega con la próxima versión.
 
 **2026-12-22, grabar ideas habladas (T-298):** (movido de `estado.md` el 2026-12-23) se puede sin nube: tu PC pasó a texto 10 minutos de voces en 21 segundos, con unas 6 palabras mal de cada 100. Las pantallas del celular están dibujadas; dime en Q-549 si la construyo así.

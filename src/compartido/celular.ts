@@ -175,11 +175,15 @@ export interface PreguntaEntera extends PreguntaCelular {
   seDecide?: SeDecideCelular
   /** Lo que cita y se mira (T-250): las maquetas por su nombre y los sitios con su vista previa; falta si nada. */
   citado?: CitadoCelular
+  /** Cuántas imágenes tiene ya la respuesta (pegadas en la PC o mandadas antes, T-320); falta si ninguna. */
+  imagenes?: number
+  /** La PC sabe recibir fotos en una respuesta (T-320); una de antes no lo dice y no se ofrecen. */
+  puedeFotos?: true
 }
 
 /**
- * Lo citado a la vista en el celular (T-222, T-250): las maquetas de Diseño por su nombre, sin la miniatura (la maqueta
- * viva queda para la PC), y los sitios con la vista previa que la PC ya bajó y guardó. Los diagramas no van.
+ * Lo citado a la vista en el celular (T-222, T-250): las maquetas de Diseño por su nombre y su archivo, con el que se
+ * pide su imagen (T-320), y los sitios con la vista previa que la PC ya bajó y guardó. Los diagramas no van.
  */
 /**
  * Lo que se aprueba en una pregunta (T-161, R-119), para el celular: el documento o la sección que cita `Decide:`, en
@@ -196,8 +200,11 @@ export interface SeDecideCelular {
 }
 
 export interface CitadoCelular {
-  /** `falta`: la ruta citada ya no está en `docs/diseno/`. */
-  maquetas: { nombre: string; falta: boolean }[]
+  /**
+   * `falta`: la ruta citada ya no está en `docs/diseno/`. `archivo`: relativo a esa carpeta, para verla (T-320); sin él
+   * (falta, o una PC de antes) queda solo el nombre.
+   */
+  maquetas: { nombre: string; falta: boolean; archivo?: string }[]
   sitios: SitioCelular[]
 }
 
@@ -218,28 +225,7 @@ export interface BandejaCelular {
 /** Un identificador que arma la app para cada envío: si llega dos veces, la PC lo hace una (`diseno-tecnico.md`). */
 export const IdPedido = z.string().regex(/^[\w-]{8,64}$/)
 
-/** `POST /api/preguntas/:id/:codigo/respuesta`. */
-export const PedidoRespuesta = z
-  .object({
-    pedido: IdPedido,
-    huella: z.string().max(64),
-    borrador: BorradorCelular,
-    /** Aprobar provisionalmente una prueba (D-230). */
-    provisional: z.boolean().optional(),
-  })
-  .strict()
-export type PedidoRespuesta = z.infer<typeof PedidoRespuesta>
-
-/**
- * Lo que contesta la PC a una respuesta: guardada (con la pregunta como quedó) o por qué no. `ya-respondida`: alguien
- * la contestó en la PC desde que el celular la leyó; `ya-procesada`: la IA ya la procesó; `no-esta`: ya no está entre
- * las preguntas abiertas.
- */
-export type ResultadoRespuesta =
-  | { tipo: 'guardada'; pregunta: PreguntaEntera }
-  | { tipo: 'no'; motivo: 'ya-respondida' | 'ya-procesada' | 'no-esta' | 'error'; mensaje?: string }
-
-/** Las fotos de una idea: achicadas en el celular (2000 px, JPEG); hasta 5 y 5 MB cada una. */
+/** Las fotos de una idea, un mensaje o una respuesta: achicadas en el celular (2000 px, JPEG); hasta 5 y 5 MB cada una. */
 export const MAXIMO_FOTOS = 5
 export const MAXIMO_FOTO_BYTES = 5 * 1024 * 1024
 export const FotoCelular = z
@@ -252,6 +238,31 @@ export const FotoCelular = z
   })
   .strict()
 export type FotoCelular = z.infer<typeof FotoCelular>
+
+/** `POST /api/preguntas/:id/:codigo/respuesta`. */
+export const PedidoRespuesta = z
+  .object({
+    pedido: IdPedido,
+    huella: z.string().max(64),
+    borrador: BorradorCelular,
+    /** Aprobar provisionalmente una prueba (D-230). */
+    provisional: z.boolean().optional(),
+    /** Las fotos que se suman a la respuesta (T-320). */
+    fotos: z.array(FotoCelular).max(MAXIMO_FOTOS).optional(),
+    /** Quitar las imágenes que ya tenía; sin esto, siguen. */
+    sinLasDeAntes: z.boolean().optional(),
+  })
+  .strict()
+export type PedidoRespuesta = z.infer<typeof PedidoRespuesta>
+
+/**
+ * Lo que contesta la PC a una respuesta: guardada (con la pregunta como quedó) o por qué no. `ya-respondida`: alguien
+ * la contestó en la PC desde que el celular la leyó; `ya-procesada`: la IA ya la procesó; `no-esta`: ya no está entre
+ * las preguntas abiertas.
+ */
+export type ResultadoRespuesta =
+  | { tipo: 'guardada'; pregunta: PreguntaEntera }
+  | { tipo: 'no'; motivo: 'ya-respondida' | 'ya-procesada' | 'no-esta' | 'error'; mensaje?: string }
 
 /** `POST /api/ideas`: lo escrito y sus fotos, en un proyecto (su id) o suelta (null, las ideas del inicio). */
 export const PedidoIdea = z
@@ -486,7 +497,8 @@ export const GRUPO_BUSCAR = '224.0.0.167'
  */
 export type EntradaCelular =
   | { tipo: 'yo'; id: string; texto: string; cuando: number | null; fotos: number; archivos: number }
-  | { tipo: 'ia'; id: string; texto: string; cuando: number | null }
+  /** `html`: lo mismo con su formato (T-320), el HTML seguro de la PC; una de antes manda solo el texto. */
+  | { tipo: 'ia'; id: string; texto: string; html?: string; cuando: number | null }
   /** Un paso de la IA («Leyó docs/estado.md»); `vivo`, el que hace ahora. */
   | { tipo: 'paso'; id: string; accion: string; objeto: string | null; vivo: boolean }
   /** Lo que la PC dice en la conversación: la detuviste, un error, sin sesión, sin uso. */

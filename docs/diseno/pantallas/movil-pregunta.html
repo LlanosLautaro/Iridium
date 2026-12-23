@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Una pregunta con maquetas y fotos</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* Una pregunta que cita maquetas (T-320, AN-I10): se ven con su miniatura y se abren ahí mismo, enteras, para pasar de
+     una a otra y volver a contestar. Debajo de la nota, fotos de la cámara o la galería, como al anotar una idea. */
+  .cab-preg { display: flex; flex-direction: column; gap: var(--esp-2); }
+  .cab-preg .linea { display: flex; gap: var(--esp-2); align-items: baseline; font: var(--estilo-meta); color: var(--texto-3); }
+  .cab-preg h2 { margin: 0; font: var(--estilo-titulo); }
+  .maquetas-cel { display: flex; flex-direction: column; border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: var(--tarjeta); }
+  .maq { display: flex; gap: var(--esp-3); align-items: center; padding: var(--esp-2) var(--esp-3); min-height: var(--alto-fila); color: inherit; text-decoration: none; }
+  .maq + .maq { border-top: 1px solid var(--borde-suave); }
+  .maq .cuerpo-m { flex: 1; min-width: 0; }
+  .maq > .ic { color: var(--texto-3); width: 16px; height: 16px; }
+  .mini-pantalla { width: 72px; height: 45px; flex: none; border-radius: var(--radio-control); border: 1px solid var(--borde); background: var(--elevado); display: grid; grid-template-columns: 22% 1fr; gap: 3px; padding: 4px; box-sizing: border-box; }
+  .mini-pantalla i, .mini-pantalla b { border-radius: 2px; background: var(--borde-fuerte); }
+  .mini-pantalla b { background: var(--borde); }
+  .opciones-cel .opcion { padding: var(--esp-2) 0; }
+  .opciones-cel .opcion + .opcion { border-top: 1px solid var(--borde-suave); }
+  .estrella { color: var(--recomendada); }
+  .foto { width: 72px; height: 72px; flex: none; border-radius: var(--radio-bloque); border: 1px solid var(--borde); background: var(--borde-fuerte); position: relative; }
+  .foto .quitar { position: absolute; top: var(--esp-1); right: var(--esp-1); width: 28px; height: 28px; border-radius: var(--radio-pildora); background: var(--velo); border: 0; color: var(--texto); display: grid; place-items: center; }
+  .foto .quitar .ic { width: 14px; height: 14px; }
+  .agregar { display: flex; gap: var(--esp-2); }
+  .agregar .boton { flex: 1; justify-content: center; }
+  .ya-estan { display: flex; align-items: center; gap: var(--esp-2); font: var(--estilo-meta); color: var(--texto-2); }
+  .ya-estan span { flex: 1; }
+  .ya-estan .ic { width: 16px; height: 16px; }
+  .fotos-resp { display: flex; flex-direction: column; gap: var(--esp-3); }
+  .nombre-conv { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .nombre-conv b { font: var(--estilo-titulo); }
+  .nombre-conv span { font: var(--estilo-meta); color: var(--texto-3); }
+  .visor-maq { flex: 1; min-height: 0; margin: var(--esp-2) var(--esp-3) 0; border: 1px solid var(--borde-fuerte); border-radius: var(--radio-control); background: var(--elevado); }
+  .visor-maq .hoja { height: 205px; display: grid; grid-template-columns: 22% 1fr; gap: var(--esp-2); padding: var(--esp-3); box-sizing: border-box; background: var(--fondo); }
+  .visor-maq .hoja i, .visor-maq .hoja b { border-radius: var(--radio-control); background: var(--borde); }
+  .visor-maq .hoja b { background: var(--tarjeta); }
+  .ayuda-maq { align-self: center; padding-top: var(--esp-2); font: var(--estilo-meta); color: var(--texto-3); }
+  .filtros-maq { margin: var(--esp-2) 0 0; padding: 0 var(--esp-4) var(--esp-4); }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel" id="citadas">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-bandeja.html" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="cab-preg">
+        <span class="linea"><span class="cuenta">Q-43</span><span>decisión</span></span>
+        <h2>¿Los paquetes se ven en lista o en grilla?</h2>
+      </div>
+      <div class="maquetas-cel">
+        <a class="maq" href="#abierta"><span class="mini-pantalla"><i></i><b></b></span><span class="cuerpo-m">Paquetes, en lista</span><i data-ic="derecha"></i></a>
+        <a class="maq" href="#abierta"><span class="mini-pantalla"><i></i><b></b></span><span class="cuerpo-m">Paquetes, en grilla</span><i data-ic="derecha"></i></a>
+      </div>
+      <div class="opciones opciones-cel">
+        <label class="opcion"><input type="radio" name="q43"><span>A) En lista <span class="estrella">★</span></span></label>
+        <label class="opcion"><input type="radio" name="q43" checked><span>B) En grilla</span></label>
+        <label class="opcion"><input type="radio" name="q43"><span>Otro</span></label>
+      </div>
+    </div>
+    <div class="pie-cel"><button class="boton principal">Enviar</button></div>
+  </div>
+  <figcaption>Las maquetas que cita, con su miniatura</figcaption>
+</figure>
+
+<figure class="estado-cel" id="abierta">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#citadas" aria-label="Volver a la pregunta"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>Paquetes, en grilla</b><span>Alfa · Q-43</span></span>
+    </header>
+    <div class="visor-maq"><div class="hoja"><i></i><b></b></div></div>
+    <span class="ayuda-maq">Acerca con dos dedos</span>
+    <div class="filtros filtros-cel filtros-maq">
+      <button class="filtro">Paquetes, en lista</button>
+      <button class="filtro elegido">Paquetes, en grilla</button>
+    </div>
+  </div>
+  <figcaption>Una abierta: pasas a la otra sin volver</figcaption>
+</figure>
+
+<figure class="estado-cel" id="fotos">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-bandeja.html" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Beta</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="cab-preg">
+        <span class="linea"><span class="cuenta">Q-88</span><span>prueba</span></span>
+        <h2>Prueba la vista de etiquetas en tu celular</h2>
+      </div>
+      <label class="casilla"><input type="checkbox"><span>La lista entra en la pantalla sin cortarse</span></label>
+      <div class="fotos-resp">
+        <label class="etiqueta-campo">Nota
+          <textarea class="area">Se corta así, mira la foto</textarea>
+        </label>
+        <div class="ya-estan"><i data-ic="imagen"></i><span>Ya tiene 1 imagen de antes</span><button class="boton sin-fondo chico">Quitarla</button></div>
+        <span class="foto"><button class="quitar" aria-label="Quitar la foto"><i data-ic="cerrar"></i></button></span>
+        <div class="agregar">
+          <button class="boton secundario"><i data-ic="camara"></i>Cámara</button>
+          <button class="boton secundario"><i data-ic="imagen"></i>Galería</button>
+        </div>
+      </div>
+    </div>
+    <div class="pie-cel"><button class="boton secundario">Aprobar provisionalmente</button><button class="boton principal">Enviar</button></div>
+  </div>
+  <figcaption>La respuesta lleva fotos</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

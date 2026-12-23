@@ -20,14 +20,14 @@ export function lineaEnLaApp(enLaApp: string | null): string {
 export type ImagenMaqueta = string | null | undefined
 
 /** La miniatura: la imagen de la PC cuando llega; mientras, el dibujo de una pantalla. */
-function Mini({ m, imagen }: { m: MaquetaCelular; imagen: ImagenMaqueta }) {
-  const clase = m.alta ? 'mini-pantalla alta' : 'mini-pantalla'
+export function Mini({ alta, imagen }: { alta: boolean; imagen: ImagenMaqueta }) {
+  const clase = alta ? 'mini-pantalla alta' : 'mini-pantalla'
   if (imagen) return <img className={`${clase} con-imagen`} src={imagen} alt="" />
   return (
     <span className={clase} aria-hidden="true">
       <i />
       <b />
-      {m.alta && <i />}
+      {alta && <i />}
     </span>
   )
 }
@@ -67,7 +67,7 @@ function FilaMaqueta({
   const linea = m.rota ? `No se puede mostrar: ${m.rota}` : lineaEnLaApp(m.enLaApp)
   return (
     <button ref={yo} type="button" className="maq" onClick={alAbrir} disabled={m.rota !== null}>
-      <Mini m={m} imagen={imagen} />
+      <Mini alta={m.alta} imagen={imagen} />
       <span className="cuerpo-m">
         <span>{m.nombre}</span>
         <span className={m.enLaApp && !m.rota ? 'linea verde' : 'linea'}>{linea}</span>
@@ -168,36 +168,46 @@ function dosDedos(t: Toques, caja: DOMRect) {
 }
 
 /** Una maqueta abierta: la imagen entera a lo ancho; se acerca con dos dedos (o dos toques) y se recorre arrastrando. */
-export function Maqueta({
-  m,
-  seccion,
-  version,
+export function Visor({
+  nombre,
+  linea,
+  volverA,
+  nota,
+  otras,
+  elegida,
   imagen,
   sinPc,
   cargando,
+  conAbajo,
   alVolver,
   alReintentar,
-  alVersion,
+  alElegir,
 }: {
-  m: MaquetaCelular
-  seccion: string
-  /** El archivo de la versión que se ve; null, la de ahora. */
-  version: string | null
+  nombre: string
+  linea: string
+  /** Cómo se llama la flecha: «Volver a Diseño», «Volver a la pregunta». */
+  volverA: string
+  nota: string | null
+  /** Las que se eligen abajo (sus versiones, o las otras que cita la pregunta), con la que se ve; con una, nada. */
+  otras: { archivo: string; nombre: string }[]
+  elegida: string
   imagen: ImagenMaqueta
   sinPc: number | null
   cargando: boolean
+  /** Debajo está la barra del proyecto. */
+  conAbajo: boolean
   alVolver: () => void
   alReintentar: () => void
-  alVersion: (archivo: string | null) => void
+  alElegir: (archivo: string) => void
 }) {
   const [escala, setEscala] = useState(1)
   const visor = useRef<HTMLDivElement>(null)
   const gesto = useRef<{ distancia: number; escala: number } | null>(null)
   const toque = useRef(0)
 
-  // Otra versión empieza sin acercar.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: vuelve a 1 al cambiar de versión.
-  useEffect(() => setEscala(1), [version])
+  // Otra empieza sin acercar.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: vuelve a 1 al cambiar de maqueta.
+  useEffect(() => setEscala(1), [elegida])
 
   /** Cambia la escala dejando quieto el punto (x, y) del visor que está bajo los dedos. */
   const escalar = (nueva: number, x: number, y: number) => {
@@ -241,24 +251,15 @@ export function Maqueta({
     if (d && g.distancia > 0) escalar(g.escala * (d.distancia / g.distancia), d.x, d.y)
   }
 
-  const versiones = m.versiones
-  const deVersion = versiones.find((x) => x.archivo === version)
   return (
-    <div className="pantalla con-abajo">
+    <div className={conAbajo ? 'pantalla con-abajo' : 'pantalla'}>
       <header className="cab-cel">
-        <button
-          type="button"
-          className="boton solo-icono volver"
-          aria-label="Volver a Diseño"
-          onClick={alVolver}
-        >
+        <button type="button" className="boton solo-icono volver" aria-label={volverA} onClick={alVolver}>
           <Icono nombre="izquierda" />
         </button>
         <span className="nombre-conv">
-          <b>{m.nombre}</b>
-          <span>
-            {seccion} · {lineaEnLaApp(m.enLaApp).toLowerCase()}
-          </span>
+          <b>{nombre}</b>
+          <span>{linea}</span>
         </span>
       </header>
       {sinPc !== null && imagen === undefined && (
@@ -278,7 +279,7 @@ export function Maqueta({
         {imagen ? (
           <img
             src={imagen}
-            alt={`La maqueta ${m.nombre}`}
+            alt={`La maqueta ${nombre}`}
             style={{ width: `${escala * 100}%` }}
             draggable={false}
           />
@@ -295,28 +296,60 @@ export function Maqueta({
       {imagen && (
         <span className="ayuda-maq">{escala > 1 ? 'Dos toques: entera' : 'Acerca con dos dedos'}</span>
       )}
-      {deVersion?.descripcion && <p className="nota-maq">«{deVersion.descripcion}»</p>}
-      {versiones.length > 0 && (
+      {nota && <p className="nota-maq">{nota}</p>}
+      {otras.length > 1 && (
         <div className="filtros filtros-cel versiones-maq">
-          <button
-            type="button"
-            className={version === null ? 'filtro elegido' : 'filtro'}
-            onClick={() => alVersion(null)}
-          >
-            La de ahora
-          </button>
-          {versiones.map((x) => (
+          {otras.map((x) => (
             <button
               key={x.archivo}
               type="button"
-              className={version === x.archivo ? 'filtro elegido' : 'filtro'}
-              onClick={() => alVersion(x.archivo)}
+              className={elegida === x.archivo ? 'filtro elegido' : 'filtro'}
+              aria-pressed={elegida === x.archivo}
+              onClick={() => alElegir(x.archivo)}
             >
-              Versión {x.letra}
+              {x.nombre}
             </button>
           ))}
         </div>
       )}
     </div>
+  )
+}
+
+/** Una maqueta de Diseño abierta, con sus versiones abajo. */
+export function Maqueta({
+  m,
+  seccion,
+  version,
+  alVersion,
+  ...visor
+}: {
+  m: MaquetaCelular
+  seccion: string
+  /** El archivo de la versión que se ve; null, la de ahora. */
+  version: string | null
+  imagen: ImagenMaqueta
+  sinPc: number | null
+  cargando: boolean
+  alVolver: () => void
+  alReintentar: () => void
+  alVersion: (archivo: string | null) => void
+}) {
+  const descripcion = m.versiones.find((x) => x.archivo === version)?.descripcion
+  return (
+    <Visor
+      {...visor}
+      nombre={m.nombre}
+      linea={`${seccion} · ${lineaEnLaApp(m.enLaApp).toLowerCase()}`}
+      volverA="Volver a Diseño"
+      nota={descripcion ? `«${descripcion}»` : null}
+      otras={[
+        { archivo: m.archivo, nombre: 'La de ahora' },
+        ...m.versiones.map((x) => ({ archivo: x.archivo, nombre: `Versión ${x.letra}` })),
+      ]}
+      elegida={version ?? m.archivo}
+      conAbajo
+      alElegir={(a) => alVersion(a === m.archivo ? null : a)}
+    />
   )
 }

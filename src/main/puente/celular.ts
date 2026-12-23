@@ -32,6 +32,7 @@ import type {
   PedidoError,
   PedidoIdea,
   PedidoRespuesta,
+  PreguntaEntera,
   ResultadoConversacion,
   ResultadoDecidirIdea,
   ResultadoErrorCelular,
@@ -49,6 +50,7 @@ import type {
   ResultadoIdea,
 } from '../../compartido/ideas'
 import { comentariosDe } from '../../compartido/ideas'
+import type { ImagenPegada } from '../../compartido/notas'
 import type {
   CambioConversacion,
   ConversacionAnterior,
@@ -202,6 +204,8 @@ export interface DependenciasCelular {
   preguntas: (ruta: string) => Promise<PendientesProyecto>
   /** Contestar como la Bandeja de la PC (`Pendientes.responder`). */
   responder: (ruta: string, p: PedidoResponder) => Promise<ResultadoResponder>
+  /** Guarda una foto de una respuesta (`Pendientes.pegarImagen`, T-320); sin esto, el celular no las ofrece. */
+  pegar?: (ruta: string, codigo: string, f: FotoCelular) => Promise<ImagenPegada>
   /** Las ideas de un proyecto; null, las sueltas del inicio. */
   ideas: (ruta: string | null) => Promise<IdeasDeProyecto>
   /** Anotar como Ideas de la PC (`anotarIdea`, con el número de Iridium); null, suelta. */
@@ -820,6 +824,10 @@ export class Celular {
     }
   }
 
+  /** Le dice al celular que una respuesta puede llevar fotos (T-320). */
+  private readonly conFotos = (q: PreguntaEntera): PreguntaEntera =>
+    this.d.pegar ? { ...q, puedeFotos: true } : q
+
   private async responder(
     id: string,
     codigo: string,
@@ -827,9 +835,22 @@ export class Celular {
   ): Promise<ResultadoRespuesta | null> {
     const t = await this.tarjeta(id)
     if (!t) return null
+    const fotos = p.fotos ?? []
+    const leidas = await this.d.preguntas(t.ruta)
+    const q = leidas.tipo === 'ok' ? leidas.pendientes.find((x) => x.codigo === codigo) : undefined
+    const imagenes = p.sinLasDeAntes ? [] : [...(q?.borrador.imagenes ?? [])]
+    // Si la respuesta cambió desde que el celular la leyó, no se va a guardar: sus fotos tampoco.
+    if (fotos.length > 0 && q?.huella === p.huella) {
+      if (!this.d.pegar) return { tipo: 'no', motivo: 'error', mensaje: 'esta Iridium no recibe fotos' }
+      for (const f of fotos) {
+        const g = await this.d.pegar(t.ruta, codigo, f)
+        if (g.tipo === 'error') return { tipo: 'no', motivo: 'error', mensaje: g.mensaje }
+        imagenes.push(g.ruta)
+      }
+    }
     const r = await this.d.responder(t.ruta, {
       codigo,
-      borrador: { ...p.borrador, imagenes: [] },
+      borrador: { ...p.borrador, imagenes },
       huella: p.huella,
       forzar: false,
       provisional: p.provisional === true,
@@ -847,9 +868,13 @@ export class Celular {
         }
       case 'cambio': {
         // Si lo guardado es lo mismo que manda, es este envío que ya había llegado (la PC se cerró en el medio).
-        const q = preguntaEntera(t, r.pendiente)
-        if (q.estado === 'respondida' && mismoBorrador(q.borrador, p.borrador))
-          return { tipo: 'guardada', pregunta: q }
+        const enPc = preguntaEntera(t, r.pendiente)
+        if (
+          enPc.estado === 'respondida' &&
+          mismoBorrador(enPc.borrador, p.borrador) &&
+          (enPc.imagenes ?? 0) >= fotos.length
+        )
+          return { tipo: 'guardada', pregunta: enPc }
         return { tipo: 'no', motivo: 'ya-respondida' }
       }
       case 'procesada':
@@ -1243,13 +1268,15 @@ export class Celular {
             : []
         const leidas = await Promise.all(con.map(async (t) => ({ t, p: await this.d.preguntas(t.ruta) })))
         const vistas = await this.vistas(leidas.map((x) => x.p))
-        return { preguntas: ordenBandeja(leidas.flatMap(({ t, p }) => preguntasEnteras(t, p, vistas))) }
+        const todas = leidas.flatMap(({ t, p }) => preguntasEnteras(t, p, vistas))
+        return { preguntas: ordenBandeja(todas).map(this.conFotos) }
       },
       pregunta: async (id, codigo) => {
         const t = await this.tarjeta(id)
         if (!t) return null
         const p = await this.d.preguntas(t.ruta)
-        return preguntasEnteras(t, p, await this.vistas([p])).find((q) => q.codigo === codigo) ?? null
+        const q = preguntasEnteras(t, p, await this.vistas([p])).find((x) => x.codigo === codigo)
+        return q ? this.conFotos(q) : null
       },
       responder: (id, codigo, p) => this.unaVez(p.pedido, () => this.responder(id, codigo, p)),
       ideas: (id) => this.listaDeIdeas(id),

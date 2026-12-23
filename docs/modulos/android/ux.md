@@ -57,7 +57,9 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 ### Bandeja (`movil-bandeja`)
 - Propósito: las preguntas de todos los proyectos, como la Bandeja de la PC (Frenan, Sin responder, Respondidas sin procesar), con filtros por proyecto que se corren de costado.
 - Una pregunta: el código, el tipo y si frena; el título; «Mostrar detalles» con el contexto; y la respuesta. El botón de abajo queda fijo.
-- Estados: la lista · una decisión · una prueba · vacía («Nada te espera») · sin la PC (En espera).
+- **Con maquetas y fotos** (`movil-pregunta`, T-320): las maquetas que cita salen en miniatura con su nombre, arriba de las opciones. Tocar una la abre entera encima de la pregunta, para acercarla, y abajo se pasa a las otras; la flecha o Atrás vuelven al mismo lugar, con lo escrito. La que ya no está lo dice y no se abre. Debajo de la nota, Cámara y Galería suman hasta cinco fotos. Al corregir una respuesta que ya tenía imágenes dice «Ya tiene 2 imágenes de antes», con Quitarlas.
+- **Lo que elegí sin preguntarte:** las imágenes de antes se cuentan, sin miniatura, y se quitan todas juntas; las fotos sin mandar se recuerdan hasta cerrar la app (el texto, siempre); el contexto y «Qué se decide» siguen en texto.
+- Estados: la lista · una decisión · una prueba · con maquetas y fotos · una maqueta abierta · corregir una con imágenes · vacía («Nada te espera») · sin la PC (En espera).
 
 ### Ideas (`movil-ideas`)
 - Propósito: anotar rápido. Anotar pide dónde (un proyecto o suelta, el último elegido primero), el texto y fotos de la Cámara o la Galería; Guardar la idea.
@@ -83,7 +85,7 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 - Propósito: seguir desde el celular lo que hace la IA en un proyecto y escribirle, como en la conversación de la PC (definicion.md › El chat de un proyecto). Es la misma conversación: lo que mandás desde el celular aparece en la PC y al revés.
 - Se abre desde un proyecto: en **Ahora**, el botón **Conversación**, con «Trabajando» en verde si la IA está en un turno (`movil-inicio`, un proyecto).
 - Arriba, el nombre del proyecto y debajo cómo está: «Trabajando · 3 min» con el punto que late, o «Terminó a las 14:31 · 42 mil tokens». El reloj abre las conversaciones anteriores del proyecto, la más nueva primero, con su título, cuándo, «Trabajando» si la IA está en ella, si la empezó Iridium solo o un frente en paralelo, y la de ahora marcada («aquí le escribes»). Tocar una la abre para leer, sin cuadro para escribir; tocar la de ahora vuelve a la conversación. Cada una trae sus últimas 80 entradas; lo anterior dice «Lo anterior se lee en la PC».
-- El hilo: tus mensajes a la derecha, con sus fotos; lo de la IA con quién es (Claude · Opus), su texto y sus pasos en una línea cada uno («Leyó docs/estado.md», «Usando la consola: pnpm test» en vivo).
+- El hilo: tus mensajes a la derecha, con sus fotos; lo de la IA con quién es (Claude · Opus), su texto y sus pasos en una línea cada uno («Leyó docs/estado.md», «Usando la consola: pnpm test» en vivo). El texto se ve con su formato, como en la PC: una tabla ancha se corre de lado y los enlaces abren el navegador; un documento o un código que nombra queda como texto, porque el celular todavía no los abre. «Te dejó Q-n» se toca y abre la pregunta para contestarla; si ya no espera respuesta, lo dice. En una conversación anterior las preguntas solo se leen. Lo escrito y no mandado sigue ahí al volver (T-320).
 - Abajo, el cuadro, con **Sacar una foto** (la cámara) y **Elegir una imagen** (la galería):
   - **Trabajando:** el botón es **Detener**; lo que escribas queda **En cola** arriba del cuadro (con Sacar) y sale solo cuando termina, como «Poner en cola» de la PC (T-198).
   - **Terminó:** vacío, el botón es **Continuar**; con texto o una foto, **Enviar**.

@@ -9,33 +9,12 @@ import { ConFormato } from '@iridium/src/renderer/ui/ConFormato'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { useEffect, useRef, useState } from 'react'
 import type { DecisionEnEspera } from '../cola'
-import { guardarEscrito, leerEscrito } from '../guardado'
+import { useEscrito } from '../escrito'
 import { alTocar, ideaConCola } from '../idea-abierta'
 import { SinPc } from './SinPc'
 
 type SinPedido<T> = T extends unknown ? Omit<T, 'pedido'> : never
 export type AccionDeIdea = SinPedido<PedidoDecidirIdea>
-
-/** Un campo que guarda en el celular lo que se escribe; `null`, todavía no se tocó. */
-function useEscrito(clave: string): [string | null, (t: string | null) => void] {
-  const [escrito, setEscrito] = useState<string | null>(null)
-  useEffect(() => {
-    let vivo = true
-    void leerEscrito(clave).then((t) => {
-      if (vivo && t) setEscrito((x) => x ?? t)
-    })
-    return () => {
-      vivo = false
-    }
-  }, [clave])
-  return [
-    escrito,
-    (t) => {
-      setEscrito(t)
-      void guardarEscrito(clave, t ?? '')
-    },
-  ]
-}
 
 /** Una foto alta no empuja lo demás: se ve hasta media pantalla y se agranda al tocarla. */
 function Foto({ src }: { src: string }) {

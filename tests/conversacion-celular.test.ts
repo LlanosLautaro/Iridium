@@ -26,10 +26,13 @@ import {
   anterioresCelular,
   conversacionCelular,
   entradaCelular,
+  htmlParaCelular,
   leidaCelular,
   proyectoCelular,
 } from '../src/main/app/celular'
 import { idDeProyecto } from '../src/main/core/celular'
+import { construirIndice } from '../src/main/core/visor/codigos'
+import { renderizar } from '../src/main/core/visor/markdown'
 import { archivoCelular } from '../src/main/infra/celular'
 import { redFalsa } from '../src/main/infra/red-local'
 import { Celular, finDelTurno, juntarCola } from '../src/main/puente/celular'
@@ -412,6 +415,39 @@ describe('el reloj: las conversaciones anteriores en el celular (T-267)', () => 
 })
 
 describe('lo que el celular ve de la conversación', () => {
+  it('con el texto que arma la PC en un proyecto con framework, un sitio se abre y un documento se lee', () => {
+    const docs = [
+      { ruta: 'docs/estado.md', texto: '# Estado\n' },
+      { ruta: 'docs/decisiones.md', texto: '# Decisiones\n\n## D-1 — Una\n' },
+    ]
+    const enPc = renderizar(
+      'En `docs/estado.md` y D-1: [la guía](https://ejemplo.org/guia?a=1&b=2), https://ejemplo.org/x y [correo](mailto:a@ejemplo.org).\n\n![foto](captura.png)',
+      {
+        ruta: 'docs/estado.md',
+        indice: construirIndice(docs),
+        existe: (r) => docs.some((d) => d.ruta === r),
+        imagen: (r) => `iridium://x/${r}`,
+        preguntas: false,
+      },
+    )
+    expect(enPc).toContain('data-externo="https://ejemplo.org/guia') // si cambia cómo los escribe la PC, se ve acá
+    const r = htmlParaCelular(enPc)
+    expect(r).toContain('<a href="https://ejemplo.org/guia?a=1&amp;b=2">la guía</a>')
+    expect(r).toContain('<a href="https://ejemplo.org/x">https://ejemplo.org/x</a>')
+    expect(r.match(/<a\b/g)).toHaveLength(2)
+    expect(r).toContain('<code>docs/estado.md</code>')
+    expect(r).toContain('Imagen: captura.png')
+    expect(r).not.toContain('<img')
+  })
+
+  it('lo que en la PC lleva a un documento o a un código queda como texto; un sitio sigue siendo un enlace', () => {
+    expect(
+      htmlParaCelular(
+        '<p>En <code><a href="#" data-doc="docs/a.md">docs/a.md</a></code> y <a class="gp-codigo-enlace" href="#" data-codigo="D-1">D-1</a>, <a href="https://ejemplo.org/#x">la guía</a></p>',
+      ),
+    ).toBe('<p>En <code>docs/a.md</code> y D-1, <a href="https://ejemplo.org/#x">la guía</a></p>')
+  })
+
   it('el texto de la IA va en renglones, los pasos en una línea con el último en vivo y sin el control', () => {
     const t = tarjeta('Alfa')
     const c: ConversacionProyecto = {
@@ -452,7 +488,7 @@ describe('lo que el celular ve de la conversación', () => {
     expect(v.desde).toBe(3)
     expect(v.entradas).toEqual([
       { tipo: 'yo', id: 'u', texto: 'Hola', cuando: 3, fotos: 0, archivos: 0 },
-      { tipo: 'ia', id: 'i', texto: 'Uno\n• dos', cuando: 4 },
+      { tipo: 'ia', id: 'i', texto: 'Uno\n• dos', html: '<p>Uno</p><ul><li>dos</li></ul>', cuando: 4 },
       { tipo: 'paso', id: 'h1', accion: 'Leyó', objeto: 'docs/estado.md', vivo: false },
       { tipo: 'paso', id: 'h2', accion: 'Corriendo las pruebas', objeto: 'pnpm test', vivo: true },
     ])

@@ -73,7 +73,7 @@ describe('lo citado en el celular (T-250)', () => {
     expect(preguntaEntera(tarjeta, q)).not.toHaveProperty('citado')
   })
 
-  it('las maquetas van por su nombre (la que falta, marcada) y sin la ruta', () => {
+  it('las maquetas van por su nombre y su archivo, para verlas (T-320); la que falta, marcada', () => {
     const q = pendiente('Q-2', {
       maquetas: [
         { archivo: 'pantallas/tienda.html', nombre: 'Tienda', falta: false },
@@ -82,7 +82,7 @@ describe('lo citado en el celular (T-250)', () => {
     })
     expect(preguntaEntera(tarjeta, q).citado).toEqual({
       maquetas: [
-        { nombre: 'Tienda', falta: false },
+        { nombre: 'Tienda', falta: false, archivo: 'pantallas/tienda.html' },
         { nombre: 'vieja', falta: true },
       ],
       sitios: [],

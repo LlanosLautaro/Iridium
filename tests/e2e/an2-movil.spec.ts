@@ -10,10 +10,12 @@ import { tmpdir } from 'node:os'
 import { extname, join, normalize, resolve } from 'node:path'
 import { type Browser, chromium, expect, type Page, test } from '@playwright/test'
 import type { TarjetaProyecto } from '../../src/compartido/puente'
+import { vistaDiseno } from '../../src/main/app/diseno'
 import { anotarIdea, ideasDeProyecto, lugarDeSueltas } from '../../src/main/app/ideas'
 import { Pendientes } from '../../src/main/app/pendientes'
 import { ArchivoBorradores } from '../../src/main/infra/borradores'
 import { archivoCelular } from '../../src/main/infra/celular'
+import { ArchivoVistos } from '../../src/main/infra/diseno/vistos'
 import { redFalsa } from '../../src/main/infra/red-local'
 import { Celular } from '../../src/main/puente/celular'
 import { CONTEXTO_CIFRADO, certificadoDeLaPrueba, verCertificado } from './certificado-movil'
@@ -102,6 +104,15 @@ async function prenderPc(): Promise<Celular> {
     }),
     preguntas: (r) => pendientes.proyecto(r),
     responder: (r, p) => pendientes.responder(r, p),
+    pegar: (r, c, f) => pendientes.pegarImagen(r, c, f.mime, f.base64),
+    // Las maquetas dibujadas (T-320): una imagen lisa por maqueta, como las que arma la PC.
+    diseno: {
+      vista: (r) => vistaDiseno(r, 'maqueta://prueba/', new ArchivoVistos(join(base, 'vistos.json'))),
+      imagen: async (_r, archivo) =>
+        `data:image/svg+xml;base64,${Buffer.from(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900"><rect width="1440" height="900" fill="${archivo.includes('lista') ? 'teal' : 'indigo'}"/></svg>`,
+        ).toString('base64')}`,
+    },
     ideas: (r) => ideasDeProyecto(r ?? lugarDeSueltas(join(base, 'Ideas'))),
     anotar: (r, escrito, imagenes) =>
       anotarIdea(r ?? lugarDeSueltas(join(base, 'Ideas')), escrito, undefined, imagenes),
@@ -406,6 +417,87 @@ test('contestar una decisión y una prueba desde la Bandeja', async () => {
     .poll(() => readFile(respuesta('Q-8'), 'utf8').catch(() => ''))
     .toContain('Muestra también otras')
   expect(await readFile(respuesta('Q-8'), 'utf8')).toMatch(/\[x\] Abre en menos de dos segundos/)
+})
+
+test('las maquetas citadas se abren ahí mismo y la respuesta lleva fotos (T-320)', async () => {
+  test.setTimeout(120_000)
+  const docs = join(ruta('Alfa'), 'docs')
+  await mkdir(join(docs, 'diseno', 'pantallas'), { recursive: true })
+  await writeFile(
+    join(docs, 'diseno', 'README.md'),
+    '# Diseño\n\n## Pantallas\n| Pantalla | Sección | Archivo | En la app |\n|---|---|---|---|\n| Fotos, en lista | Fotos | pantallas/lista.html | — |\n| Fotos, en grilla | Fotos | pantallas/grilla.html | — |\n',
+  )
+  for (const n of ['lista', 'grilla'])
+    await writeFile(join(docs, 'diseno', 'pantallas', `${n}.html`), `<!doctype html><p>${n}</p>`)
+  const estado = await readFile(join(docs, 'estado.md'), 'utf8')
+  await writeFile(
+    join(docs, 'estado.md'),
+    estado.replace(
+      'Contexto: la lista entra más; la grilla se ve mejor con fotos.',
+      'Contexto: `diseno/pantallas/lista.html` y `diseno/pantallas/grilla.html`.',
+    ),
+  )
+  const abrir = async () => {
+    await pagina
+      .getByRole('navigation', { name: 'Secciones' })
+      .getByRole('button', { name: /Bandeja/ })
+      .click()
+    await pagina.locator('.filtro', { hasText: 'Alfa' }).click()
+    await pagina.locator('.q', { hasText: '¿La galería muestra una lista o una grilla?' }).click()
+  }
+  await abrir()
+  const maquetas = pagina.getByRole('list', { name: 'Maquetas citadas' })
+  await expect(maquetas.locator('img')).toHaveCount(2)
+  await pagina.getByLabel(/B\) Grilla/).check()
+  await pagina.getByLabel('Nota').fill('Se corta así')
+  await pagina.getByLabel('Elegir fotos').setInputFiles({
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(PIXEL.split(',')[1] ?? '', 'base64'),
+  })
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/an10-pregunta.png' })
+  const lugar = () => pagina.locator('.debajo .cuerpo-cel').evaluate((x) => x.scrollTop)
+  await pagina.locator('.debajo .cuerpo-cel').evaluate((x) => x.scrollTo(0, 40))
+  const antes = await lugar()
+
+  // Entera, encima de la pregunta; abajo se pasa a la otra; Atrás vuelve a donde estaba, con lo escrito.
+  await maquetas.getByRole('button', { name: 'Fotos, en lista' }).click()
+  await expect(pagina.getByRole('img', { name: 'La maqueta Fotos, en lista' })).toBeVisible()
+  await pagina.locator('.encima').getByRole('button', { name: 'Fotos, en grilla' }).click()
+  await expect(pagina.getByRole('img', { name: 'La maqueta Fotos, en grilla' })).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/an10-maqueta.png' })
+  await pagina.goBack()
+  await expect(pagina.locator('.encima')).toHaveCount(0)
+  expect(await lugar()).toBe(antes)
+  await expect(pagina.getByLabel(/B\) Grilla/)).toBeChecked()
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible()
+
+  // Al volver a la lista sin mandar, lo escrito y la foto siguen. Sin la PC queda en espera y sale una vez.
+  await pagina.getByRole('button', { name: 'Volver' }).click()
+  await abrir()
+  await expect(pagina.getByLabel('Nota')).toHaveValue('Se corta así')
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible()
+  await apagarPc()
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  await expect(pagina.getByText('Tu PC no responde')).toBeVisible({ timeout: 15_000 })
+  await prenderPc()
+  await pagina.getByRole('button', { name: 'Reintentar' }).click()
+  await expect
+    .poll(() => readFile(respuesta('Q-7'), 'utf8').catch(() => ''))
+    .toMatch(/Se corta así\s+!\[imagen 1\]\(Q-7\/.+\.jpe?g\)/)
+  expect(await readdir(join(docs, 'respuestas', 'Q-7'))).toHaveLength(1)
+
+  // Al corregirla dice que ya tiene una y deja quitarla.
+  await expect(pagina.getByText('Tu PC no responde')).toHaveCount(0)
+  await abrir()
+  await expect(pagina.getByText('Ya tiene 1 imagen de antes')).toBeVisible()
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toHaveCount(0)
+  await pagina.getByText('Ya tiene 1 imagen de antes').scrollIntoViewIfNeeded()
+  await pagina.screenshot({ path: 'test-results/an10-corregir.png' })
+  await pagina.getByRole('button', { name: 'Quitarla' }).click()
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  await expect.poll(() => readFile(respuesta('Q-7'), 'utf8')).not.toContain('![imagen')
 })
 
 test('lo escrito y no mandado queda al volver; desde un proyecto, la pregunta se abre', async () => {

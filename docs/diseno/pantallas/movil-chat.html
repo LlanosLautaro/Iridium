@@ -23,6 +23,7 @@
   .hilo .mensaje-ia .paso code { font: var(--estilo-codigo); color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .hilo .mensaje-ia .gasto { font: var(--estilo-meta); color: var(--texto-3); }
   .hilo .mensaje-yo { max-width: 88%; }
+  .hilo .dejo-q { align-self: flex-start; margin-left: calc(-1 * var(--esp-2)); }
   .hilo .en-blanco { display: flex; flex-direction: column; align-items: center; gap: var(--esp-3); text-align: center; color: var(--texto-3); }
   .hilo .anteriores { align-self: center; font: var(--estilo-meta); color: var(--texto-3); }
 
@@ -91,7 +92,8 @@
       <div class="mensaje-ia">
         <span class="paso"><i data-ic="scripts"></i>Usó la consola: <code>pnpm test</code></span>
         <p>Listo: los 214 paquetes viejos pasaron al formato nuevo y las piezas elegidas siguen. Las pruebas, en verde.</p>
-        <p>Te dejé <b>Q-42</b> para que compares dos paquetes lado a lado; está en tu Bandeja.</p>
+        <div class="texto-doc conversacion"><table><thead><tr><th>Paquetes</th><th>Cuántos</th></tr></thead><tbody><tr><td>Migrados</td><td><strong>208</strong></td></tr><tr><td>Aparte</td><td>6</td></tr></tbody></table></div>
+        <button class="boton sin-fondo chico dejo-q">Te dejó Q-42 — Compara dos paquetes<i data-ic="derecha"></i></button>
       </div>
       <div class="mensaje-yo">
         <div class="fichas enviadas"><span class="ficha foto"><span class="abrir-ficha"><i data-ic="imagen"></i></span></span></div>

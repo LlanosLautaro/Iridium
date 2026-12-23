@@ -307,6 +307,7 @@
 | D-386 | 2026-12-22 | Abrir | 10 | El script de armar dice qué necesita de lo que git ignora, e Iridium lo lleva a la copia | vigente |
 | D-388 | 2026-12-23 | Android | AN-I8 | Una conversación nueva desde el celular pasa a ser la de la PC también | vigente |
 | D-389 | 2026-12-23 | Android | AN-I9 | Las ideas se abren y se deciden también desde el celular; si cambiaron en la PC, queda lo de la PC | vigente |
+| D-390 | 2026-12-23 | Android | AN-I10 | Una respuesta del celular lleva fotos y corregirla no pierde las que ya tenía; el chat llega con su formato hecho en la PC | vigente |
 
 ---
 
@@ -6813,3 +6814,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** La primera, por la misma cola En espera de las respuestas. Rechazar es un toque y el porqué se ofrece después, como en la PC. Una hecha solo se lee y se comenta. Corregir el texto, borrarla, moverla y hablar de ella siguen en la PC.
 
 **Consecuencias:** Cambia lo que decía `modulos/android/ux.md` › Ideas. Una Iridium de antes no sabe abrirlas: con ella la lista queda como estaba. Las fotos no se guardan en el celular: sin la PC se lee la nota y no se ven.
+
+## D-390 — Una respuesta del celular lleva fotos y corregirla no pierde las que ya tenía; el chat llega con su formato hecho en la PC
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Android
+- **Hito o paso:** AN-I10
+- **Estado:** vigente
+
+**Contexto:** T-320: en el celular una pregunta nombraba sus maquetas sin mostrarlas, una respuesta no llevaba fotos (y corregir desde ahí una que tenía imágenes las borraba) y el texto de la IA llegaba sin formato.
+
+**Opciones consideradas:**
+1. Las imágenes que ya estaban en la PC se cuentan y se pueden quitar todas juntas (elegida): nada se pierde sin querer y no se bajan de nuevo; no se ven en el celular
+2. Mostrarlas con miniatura y quitarlas de a una: más completo, con más datos en cada pregunta y más pantalla para un caso raro
+3. El formato del chat, armado en el celular: suma ahí otro lector de texto, que puede verse distinto del de la PC
+
+**Decisión:** Hasta cinco fotos nuevas por respuesta, guardadas en la PC como una imagen pegada en su Bandeja y solo si la respuesta no cambió mientras tanto. Las de antes se conservan salvo que se quiten. El texto con formato lo arma la PC con lo mismo que usa su conversación. Las fotos elegidas y no mandadas se recuerdan hasta cerrar la app.
+
+**Motivo:** El celular muestra lo mismo que la PC sin duplicar cómo se arma, y una corrección apurada no borra nada.
+
+**Consecuencias:** Con una Iridium de antes, el celular no ofrece fotos, no abre las maquetas citadas y muestra el chat en texto. En una conversación anterior las preguntas solo se leen.

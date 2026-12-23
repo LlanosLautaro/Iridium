@@ -353,7 +353,11 @@ export async function servirCelular(
     const responde = /^\/api\/preguntas\/([0-9a-f]{16})\/(Q-[1-9]\d{0,5})\/respuesta$/.exec(ruta)
     if (responde?.[1] && responde[2]) {
       if (metodo !== 'POST') throw new Rechazo(405, 'método')
-      const hecho = await atiende.responder(responde[1], responde[2], await leerJson(pedido, PedidoRespuesta))
+      const hecho = await atiende.responder(
+        responde[1],
+        responde[2],
+        await leerJson(pedido, PedidoRespuesta, MAXIMO_IDEA),
+      )
       if (!hecho) throw new Rechazo(404, 'no existe')
       // Que alguien la haya contestado antes no es un rechazo: la app lo dice y no suma al freno.
       return contestar(r, hecho.tipo === 'guardada' ? 200 : 409, hecho, origen)

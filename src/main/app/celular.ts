@@ -311,6 +311,20 @@ export function proyectosCelular(
 
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }
 
+/**
+ * El texto de la IA para el celular (T-320). En un proyecto con framework, la PC escribe todos sus enlaces con
+ * `href="#"` y los abre la ventana: acá un sitio (`data-externo`) recupera su dirección, y lo que lleva a un documento,
+ * un código o un archivo queda como texto, porque el celular todavía no los abre. Una imagen del proyecto se sirve solo
+ * en la ventana: queda dicho cuál es.
+ */
+export const htmlParaCelular = (html: string): string =>
+  html
+    .replace(/<img\b[^>]*\sdata-ruta="([^"]*)"[^>]*>/g, 'Imagen: $1')
+    .replace(/<a\b((?=[^>]*\shref="#")[^>]*)>([\s\S]*?)<\/a>/g, (_, datos: string, texto: string) => {
+      const sitio = /\sdata-externo="(https?:[^"]*)"/i.exec(datos)?.[1]
+      return sitio ? `<a href="${sitio}">${texto}</a>` : texto
+    })
+
 /** El HTML seguro del contexto (el de la Bandeja de la PC) en texto: los párrafos y las listas, en renglones. */
 export function textoPlano(html: string): string {
   return html
@@ -374,7 +388,11 @@ export function citadoCelular(q: PendienteVista, vistas: VistasParaCelular): Cit
   const c = q.citado
   if (!c || c.maquetas.length + c.sitios.length === 0) return null
   return {
-    maquetas: c.maquetas.map((m) => ({ nombre: m.nombre, falta: m.falta })),
+    maquetas: c.maquetas.map((m) => ({
+      nombre: m.nombre,
+      falta: m.falta,
+      ...(m.falta ? {} : { archivo: m.archivo }),
+    })),
     sitios: c.sitios.map((s) => {
       const v = vistas.get(s.url)
       if (v?.tipo !== 'ok') return { url: s.url, sitio: s.sitio }
@@ -428,6 +446,7 @@ export function preguntaEntera(
     provisional: q.provisional,
     ...(seDecide ? { seDecide } : {}),
     ...(citado ? { citado } : {}),
+    ...(q.borrador.imagenes?.length ? { imagenes: q.borrador.imagenes.length } : {}),
   }
 }
 
@@ -530,7 +549,13 @@ export function entradaCelular(e: Entrada, ultima: boolean): EntradaCelular | nu
       }
     }
     case 'ia':
-      return { tipo: 'ia', id: e.id, texto: textoPlano(e.html), cuando: e.cuando }
+      return {
+        tipo: 'ia',
+        id: e.id,
+        texto: textoPlano(e.html),
+        html: htmlParaCelular(e.html),
+        cuando: e.cuando,
+      }
     case 'herramienta':
       // Lo que dice mientras lo hace («Usando la consola») solo en el paso en vivo; terminado, lo que hizo.
       return {
@@ -685,9 +710,12 @@ export function maquetaDeArchivo(
   archivo: string,
 ): { archivo: string; huella: string } | null {
   if (v.tipo !== 'diseno') return null
+  // Sin mirar las mayúsculas: una pregunta puede citarla distinto de como se llama el archivo.
+  const buscado = archivo.toLowerCase()
   for (const g of v.grupos)
     for (const m of g.maquetas)
       for (const x of [m, ...m.versiones])
-        if (x.archivo === archivo) return x.rota ? null : { archivo: x.archivo, huella: x.huella }
+        if (x.archivo.toLowerCase() === buscado)
+          return x.rota ? null : { archivo: x.archivo, huella: x.huella }
   return null
 }

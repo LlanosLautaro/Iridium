@@ -89,7 +89,7 @@ test('un chat nuevo desde el celular se ve en la ventana y vuelve al modelo pref
   const leer = async () =>
     (await (await delCelular(camino, { headers })).json()) as {
       estado: string
-      entradas: { texto?: string }[]
+      entradas: { texto?: string; html?: string }[]
     }
   const mandar = async (pedido: string, texto: string, nueva: boolean) => {
     const x = await delCelular(camino, {
@@ -114,6 +114,12 @@ test('un chat nuevo desde el celular se ve en la ventana y vuelve al modelo pref
   expect(await modelos()).toEqual({})
   expect((await leer()).entradas.some((e) => e.texto === 'El primer tema')).toBe(false)
   await win.screenshot({ path: 'test-results/t320-ventana-nueva.png' })
+  // Con el texto que arma la Iridium de verdad, un sitio se puede tocar en el celular y un documento se lee (AN-I10).
+  await mandar('pedido-tres-3', '/mi-skill [la guía](https://ejemplo.org/guia) y `docs/estado.md`', false)
+  const html = (await leer()).entradas.map((e) => e.html ?? '').join('')
+  expect(html).toContain('<a href="https://ejemplo.org/guia">la guía</a>')
+  expect(html).toContain('<code>docs/estado.md</code>')
+  expect(html).not.toContain('href="#"')
   await app.close()
 })
 

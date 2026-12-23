@@ -530,11 +530,25 @@ ul {
   flex-direction: column;
   min-width: 0;
 }
+.maquetas-cel li.se-abre {
+  padding: 0;
+}
+.maquetas-cel .maq {
+  padding: var(--esp-2) var(--esp-3);
+  min-height: var(--alto-fila);
+}
+.maquetas-cel .maq > .ic,
+.mensaje-ia .dejo-q .ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--texto-3);
+}
 .maquetas-cel strong {
   font-weight: 500;
 }
 .maquetas-cel .donde,
-.maquetas-cel li.falta {
+.maquetas-cel .falta {
   font: var(--estilo-meta);
   color: var(--texto-3);
 }
@@ -599,6 +613,37 @@ ul {
 .area,
 .campo {
   user-select: text;
+}
+
+/* Las fotos de una respuesta (T-320), debajo de la nota. */
+.fotos-resp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+.ya-estan {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font: var(--estilo-meta);
+  color: var(--texto-2);
+}
+.ya-estan span {
+  flex: 1;
+}
+.ya-estan .ic {
+  width: 16px;
+  height: 16px;
+}
+/* Una maqueta citada se abre encima de su pregunta, que sigue debajo donde estaba. */
+.con-visor,
+.con-visor .debajo {
+  height: 100%;
+}
+.con-visor .encima {
+  position: fixed;
+  inset: 0;
+  background: var(--fondo);
 }
 
 /* Ideas y Anotar (`movil-ideas`). */
@@ -906,6 +951,45 @@ button.idea {
 .mensaje-ia .texto-ia {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+/* Con su formato (T-320), como en la PC: una tabla o un código anchos se corren de lado sin mover la pantalla. */
+.mensaje-ia .texto-doc {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.hilo .mensaje-ia .texto-doc p {
+  margin-bottom: var(--esp-2);
+}
+/* La base del celular les saca las viñetas a las listas; en un texto con formato, vuelven. */
+.texto-doc ul {
+  list-style: disc;
+}
+/* La última columna puede cortar palabras: sin un ancho mínimo queda de una letra. */
+.mensaje-ia .texto-doc td:last-child {
+  min-width: 10em;
+}
+.mensaje-ia .texto-doc :is(h1, h2, h3) {
+  font: 600 var(--tam-base) / 1.4 var(--ui);
+  margin: var(--esp-4) 0 var(--esp-2);
+}
+.mensaje-ia .texto-doc > :first-child {
+  margin-top: 0;
+}
+.hilo .mensaje-ia .texto-doc > :last-child {
+  margin-bottom: 0;
+}
+.mensaje-ia .dejo-q {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  width: 100%;
+  min-height: var(--alto-control);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
 }
 .mensaje-ia .paso {
   display: flex;
