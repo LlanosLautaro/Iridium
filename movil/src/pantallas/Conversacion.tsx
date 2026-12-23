@@ -3,7 +3,8 @@
 // la IA con sus pasos en una línea; abajo, el cuadro con la cámara y la galería. Trabajando: Detener, y lo que escribas
 // queda en cola hasta que termine. Terminó: Continuar con el cuadro vacío, Enviar con algo. Sin la PC no se escribe.
 // Conversación nueva (T-320) deja el hilo en blanco, como Nueva en la PC: empieza recién con lo que mandes. Arriba del
-// cuadro, el modelo y el uso (`ControlesChat.tsx`). La de un frente en paralelo es esta misma pantalla, sin Nueva ni reloj.
+// cuadro, el modelo y el uso (`ControlesChat.tsx`). La de un frente en paralelo es esta misma pantalla, sin Nueva ni
+// reloj; la del chat general (`fila.general`, maqueta `movil-general`), sin Continuar: no hay un próximo paso que seguir.
 import {
   type ConversacionCelular,
   type EntradaCelular,
@@ -49,6 +50,10 @@ export function enBloques(entradas: EntradaCelular[]): EntradaCelular[][] {
   }
   return bloques
 }
+
+/** Lo que dice el chat general sin nada escrito, como en la PC. */
+const PARA_QUE_GENERAL =
+  'Cuéntame una idea que todavía no sabes dónde va, pídeme que cree un proyecto o pregúntame por varios a la vez.'
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 
@@ -222,6 +227,7 @@ export function Conversacion({
   /** Una pregunta que dejó la IA, para contestarla. */
   alAbrirPregunta: (codigo: string) => void
 }) {
+  const general = fila.general === true
   const clave = `chat:${fila.id}${frente ? `:${frente.clave}` : ''}`
   // Lo escrito y no mandado sigue ahí al volver de una pregunta, del reloj o de otra sección (T-320).
   const [escrito, setEscrito] = useEscrito(clave)
@@ -358,19 +364,24 @@ export function Conversacion({
           <p className="gris vacio-conv">
             {frente
               ? 'Este frente ya no trabaja en paralelo. Lo que se habló queda en el reloj del proyecto.'
-              : `La Iridium de tu PC todavía no muestra la conversación en el celular. Actualízala en la PC (abajo a la izquierda, Actualizar) y vuelve a abrir esta pantalla.`}
+              : general
+                ? 'Tu PC no ofrece ahora el chat general. Actualiza Iridium en la PC o, si ya está al día, revisa en Ajustes › Proyectos que esté tu carpeta de proyectos.'
+                : `La Iridium de tu PC todavía no muestra la conversación en el celular. Actualízala en la PC (abajo a la izquierda, Actualizar) y vuelve a abrir esta pantalla.`}
           </p>
         )}
         {c?.estado === 'nada' && (
           <p className="gris vacio-conv">
-            Este proyecto todavía no tiene conversación. Continuar la empieza.
+            {general
+              ? PARA_QUE_GENERAL
+              : 'Este proyecto todavía no tiene conversación. Continuar la empieza.'}
           </p>
         )}
         {enBlanco && (
           <div className="en-blanco">
             <p className="gris vacio-conv">
-              Empieza con lo que le escribas, o con Continuar para seguir con el proyecto. La de antes queda
-              en el reloj.
+              {general
+                ? `${PARA_QUE_GENERAL} La de antes queda en el reloj.`
+                : 'Empieza con lo que le escribas, o con Continuar para seguir con el proyecto. La de antes queda en el reloj.'}
             </p>
             <button type="button" className="boton sin-fondo chico" onClick={() => setPidioNueva(false)}>
               Volver a la de antes
@@ -438,10 +449,14 @@ export function Conversacion({
               : datos === 'vieja'
                 ? frente
                   ? 'Este frente ya terminó'
-                  : 'Actualiza Iridium en la PC para escribirle'
+                  : general
+                    ? 'El chat general no está en la PC'
+                    : 'Actualiza Iridium en la PC para escribirle'
                 : trabaja
                   ? 'Para cuando termine…'
-                  : 'Escríbele a la IA, o Continuar'
+                  : general
+                    ? 'Escríbele a la IA'
+                    : 'Escríbele a la IA, o Continuar'
           }
           disabled={apagado}
           value={texto}
@@ -478,17 +493,17 @@ export function Conversacion({
             <button
               type="button"
               className="boton principal enviar"
-              disabled={enviando || achicando || apagado}
+              disabled={enviando || achicando || apagado || (general && !hayAlgo)}
               onClick={() => void mandar()}
             >
-              {apagado ? (
+              {apagado && !general ? (
                 'Continuar'
-              ) : trabaja ? (
+              ) : trabaja && !apagado ? (
                 <>
                   <Icono nombre="reloj" />
                   Poner en cola
                 </>
-              ) : hayAlgo ? (
+              ) : hayAlgo || general ? (
                 <>
                   <Icono nombre="enviar" />
                   Enviar

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · El chat general</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* El chat general en el celular (T-320): el que en la PC está al lado de la grilla, para lo que no es de un proyecto.
+     Se entra por la primera fila de Proyectos, separada de la lista. Es la pantalla de `movil-chat`, sin Continuar:
+     no hay un próximo paso que seguir. */
+  .proyectos { display: flex; flex-direction: column; }
+  .proy { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-3) 0; text-decoration: none; color: inherit; }
+  .proy + .proy { border-top: 1px solid var(--borde-suave); }
+  .proy .logo { width: 36px; height: 36px; border-radius: var(--radio-pildora); border: 1px solid var(--borde-fuerte); display: grid; place-items: center; color: var(--texto-2); flex: none; font: var(--estilo-rotulo); }
+  .proy .logo .ic { width: 18px; height: 18px; }
+  .proy .cuerpo-p { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .proy .nombre { font-weight: 600; }
+  .proy .linea { font: var(--estilo-meta); color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .de-general { padding: var(--esp-3); border-radius: var(--radio-bloque); background: var(--elevado); }
+
+  .cab-cel .nombre-conv { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .cab-cel .nombre-conv b { font: var(--estilo-titulo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cab-cel .nombre-conv span { font: var(--estilo-meta); color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .hilo { flex: 1; min-height: 0; overflow-y: auto; padding: var(--esp-2) var(--esp-4) var(--esp-3); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--esp-4); }
+  .hilo::-webkit-scrollbar { width: 0; }
+  .hilo p { margin: 0; }
+  .hilo .mensaje-ia { display: flex; flex-direction: column; gap: var(--esp-2); }
+  .hilo .mensaje-ia .paso .ic { width: 16px; height: 16px; }
+  .hilo .mensaje-ia .paso code { font: var(--estilo-codigo); color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .hilo .mensaje-ia .gasto { font: var(--estilo-meta); color: var(--texto-3); }
+  .hilo .mensaje-yo { max-width: 88%; }
+  .hilo .dejo-q { align-self: flex-start; margin-left: calc(-1 * var(--esp-2)); }
+  .hilo .en-blanco { display: flex; flex-direction: column; align-items: center; gap: var(--esp-3); text-align: center; color: var(--texto-3); }
+  .hilo .anteriores { align-self: center; font: var(--estilo-meta); color: var(--texto-3); }
+
+  /* «Trabajando» con el punto que late, como la pestaña de la PC. */
+  .vivo { display: inline-flex; align-items: center; gap: var(--esp-2); color: var(--acento); }
+  .vivo::before { content: ""; width: 6px; height: 6px; border-radius: var(--radio-pildora); background: var(--acento); box-shadow: var(--brillo-acento); animation: late var(--dur-pulso) ease-in-out infinite; }
+
+  /* Con qué trabaja y cuánto se usó (T-320): cada mitad abre su hoja (`movil-chat-ia`). */
+  .linea-ia { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); margin: 0 var(--esp-3); }
+  .linea-ia .boton { font: var(--estilo-meta); min-width: 0; padding: 0 var(--esp-2); }
+  .linea-ia .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .celular .compositor { margin: 0 var(--esp-3) var(--esp-3); padding: var(--esp-2) var(--esp-3); gap: var(--esp-2); }
+  .celular .compositor textarea { min-height: 44px; font: var(--estilo-cuerpo); }
+  .celular .compositor .pie-comp { gap: var(--esp-2); }
+  .celular .compositor .enviar { margin-left: auto; }
+  .celular .compositor.apagado { border-color: var(--borde-suave); }
+  .celular .compositor.apagado textarea::placeholder { color: var(--texto-apagado); }
+  .cola { display: flex; align-items: center; gap: var(--esp-2); margin: 0 var(--esp-3) var(--esp-2); font: var(--estilo-meta); color: var(--texto-2); }
+  .cola .ic { width: 14px; height: 14px; color: var(--texto-3); flex: none; }
+  .cola span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .aviso-cel { margin: 0 var(--esp-4) var(--esp-2); }
+  .aviso-cel .cuerpo-recuadro { font: var(--estilo-meta); }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel"><h1>Proyectos</h1></header>
+    <div class="cuerpo-cel">
+      <a class="proy de-general" href="#"><span class="logo"><i data-ic="comentar"></i></span><span class="cuerpo-p"><span class="nombre">Chat general</span><span class="linea">Ideas sueltas y varios proyectos a la vez</span><span class="senal verde"><i data-ic="sync"></i>Trabajando</span></span><i data-ic="derecha"></i></a>
+      <div class="proyectos">
+        <a class="proy" href="movil-proyecto.html"><span class="logo">Al</span><span class="cuerpo-p"><span class="nombre">Alfa</span><span class="linea">Construcción · Paquetes · I-16</span></span><span class="cuenta frena">2</span></a>
+        <a class="proy" href="movil-proyecto.html"><span class="logo">Be</span><span class="cuerpo-p"><span class="nombre">Beta</span><span class="linea">Operación · Etiquetas · 4. UX</span></span><span class="cuenta">1</span></a>
+        <a class="proy" href="movil-proyecto.html"><span class="logo">Ga</span><span class="cuerpo-p"><span class="nombre">Gamma</span><span class="linea">Exploración</span></span></a>
+      </div>
+    </div>
+    <nav class="abajo-cel">
+      <a class="elegida" href="movil-inicio.html"><i data-ic="grilla"></i>Proyectos</a>
+      <a href="movil-bandeja.html"><i data-ic="bandeja"></i>Bandeja<span class="cuenta frena">3</span></a>
+      <a href="movil-ideas.html"><i data-ic="ideas"></i>Ideas</a>
+    </nav>
+  </div>
+  <figcaption>En Proyectos, arriba de la lista</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#" aria-label="Volver a Proyectos"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>Chat general</b><span>Todavía sin conversación</span></span>
+      <button class="boton solo-icono" aria-label="Conversación nueva"><i data-ic="mas"></i></button>
+      <button class="boton solo-icono" aria-label="Conversaciones anteriores"><i data-ic="reloj"></i></button>
+    </header>
+    <div class="hilo"><p class="en-blanco">Cuéntame una idea que todavía no sabes dónde va, pídeme que cree un proyecto o pregúntame por varios a la vez.</p></div>
+    <div class="linea-ia">
+      <button class="boton sin-fondo"><i data-ic="atomo"></i><span class="nom">Opus 5.5 · Medio</span></button>
+      <button class="boton sin-fondo">5 h 34 % · Semana 61 %</button>
+    </div>
+    <div class="compositor">
+      <textarea rows="1" aria-label="Mensaje para la IA" placeholder="Escríbele a la IA"></textarea>
+      <div class="pie-comp">
+        <button class="boton solo-icono" aria-label="Sacar una foto"><i data-ic="camara"></i></button>
+        <button class="boton solo-icono" aria-label="Elegir una imagen"><i data-ic="imagen"></i></button>
+        <button class="boton principal enviar" disabled><i data-ic="enviar"></i>Enviar</button>
+      </div>
+    </div>
+  </div>
+  <figcaption>Sin conversación, o una nueva</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#" aria-label="Volver a Proyectos"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>Chat general</b><span class="vivo">Trabajando · recién</span></span>
+      <button class="boton solo-icono" aria-label="Conversación nueva"><i data-ic="mas"></i></button>
+      <button class="boton solo-icono" aria-label="Conversaciones anteriores"><i data-ic="reloj"></i></button>
+    </header>
+    <div class="hilo">
+      <div class="mensaje-yo"><p>¿Cuál de mis proyectos me conviene retomar esta semana?</p></div>
+      <div class="mensaje-ia">
+        <div class="quien">Claude</div>
+        <span class="paso"><i data-ic="docs"></i>Leyó <code>Alfa/docs/estado.md</code></span>
+        <span class="paso"><i data-ic="docs"></i>Leyó <code>Beta/docs/estado.md</code></span>
+        <p>Beta: le falta una sola respuesta tuya para seguir. Alfa avanza sin ti hasta el viernes.</p>
+      </div>
+      <div class="mensaje-yo"><p>Anota como idea suelta un lector de recetas</p></div>
+      <div class="mensaje-ia"><div class="quien">Claude</div><span class="paso vivo"><i data-ic="editar"></i>Cambiando <code>sueltas.md</code></span></div>
+    </div>
+    <div class="linea-ia">
+      <button class="boton sin-fondo"><i data-ic="atomo"></i><span class="nom">Opus 5.5 · Medio</span></button>
+      <button class="boton sin-fondo">5 h 34 % · Semana 61 %</button>
+    </div>
+    <div class="compositor">
+      <textarea rows="1" aria-label="Mensaje para la IA" placeholder="Para cuando termine…"></textarea>
+      <div class="pie-comp">
+        <button class="boton solo-icono" aria-label="Sacar una foto"><i data-ic="camara"></i></button>
+        <button class="boton solo-icono" aria-label="Elegir una imagen"><i data-ic="imagen"></i></button>
+        <button class="boton enviar">Detener</button>
+      </div>
+    </div>
+  </div>
+  <figcaption>Trabajando</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

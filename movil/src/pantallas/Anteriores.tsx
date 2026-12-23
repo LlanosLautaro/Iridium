@@ -97,7 +97,11 @@ export function Anteriores({
         ) : lista === null ? (
           <p className="gris">{sinPc === null ? 'Cargando…' : 'Sin la PC no se ven las anteriores.'}</p>
         ) : lista.length === 0 ? (
-          <p className="gris vacio-conv">Este proyecto todavía no tiene conversaciones.</p>
+          <p className="gris vacio-conv">
+            {fila.general
+              ? 'Todavía no hay conversaciones.'
+              : 'Este proyecto todavía no tiene conversaciones.'}
+          </p>
         ) : (
           <ul className="proyectos anteriores-conv">
             {lista.map((a) => (

@@ -102,13 +102,15 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, un celular emulado para el evaluador (D-393):** (movido de `estado.md` el 2026-12-23) lo del celular ahora lo comprueba otra IA en un Android de verdad dentro de tu PC, sin ventana. En su primer uso mostró que el gesto Atrás cerraba la app desde cualquier pantalla: arreglado en la 0.21.1.
+
 **2026-12-23, el tamaño del contexto es siempre el cierto (avance solo, T-325 y D-394):** (movido de `estado.md` el 2026-12-23) con Haiku 5.5 son 400k y no 1M, así que un chat nuevo le conviene mucho antes de lo que decía el círculo. Opus y Sonnet siguen en 1M. Medido con la IA de verdad; llega con la próxima versión, sin prueba tuya.
 
 **2026-12-23, el modelo elegido en el celular se ve enseguida (avance solo, T-324):** (movido de `estado.md` el 2026-12-23) y «Tu PC no responde» ya no sale de más. Comprobado por otra IA; app 0.21.2, sin prueba tuya.
 
 **2026-12-23, tus cinco pruebas del celular, en una:** (movido de `estado.md` el 2026-12-23) funcionan las nueve cosas que se podían comprobar, con la IA de verdad. Lo que queda es tu ojo, junto en Q-559. De paso salieron T-324 (el modelo elegido tarda en verse) y T-325 (el tamaño del contexto).
 
-**2026-12-23, qué le falta al celular (T-320):** (movido de `estado.md` el 2026-12-23) la lista en orden está en `modulos/android/paridad.md`. Los cinco primeros, las ideas, las preguntas, el chat con sus controles, lo que avanza solo y los frentes, ya están; el que sigue, el chat general, va solo. Hasta dónde igualar lo eliges en Q-554.
+**2026-12-23, qué le falta al celular (T-320):** (movido de `estado.md` el 2026-12-23) la lista en orden está en `modulos/android/paridad.md`. Los seis primeros, las ideas, las preguntas, el chat con sus controles, lo que avanza solo, los frentes y el chat general, ya están. Hasta dónde igualar lo eliges en Q-554.
 
 **2026-12-23, frenar o apagar lo que avanza solo, desde el celular (T-320, D-392):** (movido de `estado.md` el 2026-12-23) en Pendientes de un proyecto está el mismo interruptor de la PC, y Frenar al lado de lo que trabaja. También lees lo que avanzó en los 7 días anteriores. Llega con la próxima versión y la app 0.21.0; la pruebas en Q-558.
 

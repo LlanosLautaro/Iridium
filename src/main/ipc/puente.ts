@@ -1497,6 +1497,7 @@ export function registrarPuente(s: Servicios): Puente {
       return [deCopia, simple ? INSTRUCCION_CARPETA_SIMPLE : null].filter(Boolean).join(' ') || null
     },
     proyectoDeCopia: (ruta) => paralelo?.deQuien(ruta)?.proyecto ?? null,
+    conContinuar: (ruta) => !deIridiumAparte(ruta),
     instruccionBase: (ruta) =>
       ruta === enDisco.rutas.ideas
         ? instruccionGeneral(raizActual)

@@ -314,6 +314,7 @@
 | D-394 | 2026-12-23 | general | 10 | El tamaño del contexto es la ventana con la que Claude Code resume, aprendida de cada modelo cuando contesta | vigente |
 | D-395 | 2026-12-23 | Tipos de proyecto | 7 | El tipo de proyecto sin hitos se llama Espacio y muestra primero lo que falta | vigente |
 | D-396 | 2026-12-23 | Android | AN-I15 | Los frentes en el celular van dentro de Pendientes, solo para mirar, y salen de la misma lista que la PC | vigente |
+| D-397 | 2026-12-23 | Android | AN-I16 | El chat general se abre desde Proyectos en el celular y es la misma pantalla del chat de un proyecto, sin Continuar | vigente |
 
 ---
 
@@ -6959,3 +6960,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lejos de la PC hace falta saber qué sigue y qué te espera; ordenar el trabajo se hace mejor con la pantalla grande.
 
 **Consecuencias:** El orden y el resumen de los frentes se calculan en un solo lugar para la PC y el celular: un cambio vale para los dos. Mientras están a la vista, el celular los vuelve a pedir cada 15 segundos. Con una Iridium de antes el botón no aparece.
+
+## D-397 — El chat general se abre desde Proyectos en el celular y es la misma pantalla del chat de un proyecto, sin Continuar
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Android
+- **Hito o paso:** AN-I16
+- **Estado:** vigente
+
+**Contexto:** T-320, el sexto punto de lo que le falta al celular. La conversación que en la PC está al lado de la grilla, para ideas sueltas y varios proyectos a la vez, solo se podía usar en la PC.
+
+**Opciones consideradas:**
+1. Una fila aparte arriba de la lista de Proyectos (elegida): queda donde está en la PC, al lado de los proyectos, y la barra de abajo sigue con cuatro; ocupa el lugar de un proyecto
+2. Una quinta pestaña abajo: siempre a mano, pero los nombres quedan apretados
+3. Un botón dentro de Ideas: está cerca de anotar, pero no se encuentra para preguntar por varios proyectos
+
+**Decisión:** La opción 1. Es la misma conversación que la de la PC y la misma pantalla que el chat de un proyecto, con su cola, el reloj, el modelo y el uso. No ofrece Continuar, porque ahí no hay un próximo paso que seguir, y no se muestra como un proyecto en ningún otro lado.
+
+**Motivo:** Se encuentra donde ya se busca en la PC, y lo que mejore en un chat vale para los dos.
+
+**Consecuencias:** Con una Iridium de antes, o sin la carpeta del chat general, la fila no aparece. Donde no hay Continuar, en la PC y en el celular, los avisos de un turno cortado dicen que se retoma al escribirle de nuevo.

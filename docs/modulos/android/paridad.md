@@ -11,7 +11,7 @@ Primero lo que te frena lejos de la PC y ya tiene su parte hecha del lado de la 
 3. **El chat con sus controles. Hecho el 2026-12-23 (AN-I11, app 0.20.0).** Se eligen el modelo y el esfuerzo, se ve cuánto se usó, se sigue una conversación anterior y se le escribe a un frente que trabaja en paralelo.
 4. **Lo que avanza solo. Hecho el 2026-12-23 (AN-I12, app 0.21.0).** Se frena lo que trabaja, se prende o apaga el avance de un proyecto y se leen los 7 días anteriores. El interruptor general sigue en la PC.
 5. **Frentes, para mirar. Hecho el 2026-12-23 (AN-I15, app 0.22.1).** Se ven los mismos frentes que en la PC y el camino de cada uno: lo hecho, lo que sigue y qué espera. Ordenarlos y abrir su conversación nueva siguen en la PC.
-6. **El chat general.** Falta la conversación que está al lado de la grilla, para lo que no es de un proyecto.
+6. **El chat general. Hecho el 2026-12-23 (AN-I16, app 0.23.1).** Arriba de la lista de Proyectos: la conversación que en la PC está al lado de la grilla, para lo que no es de un proyecto.
 7. **Leer los documentos y comentar una maqueta.** La definición los dejó en la PC; espera tu respuesta. Si los suma, los documentos que nombra la IA en el chat vuelven a ser enlaces.
 
 ## Cómo está cada parte
@@ -20,6 +20,7 @@ Primero lo que te frena lejos de la PC y ya tiene su parte hecha del lado de la 
 | Proyectos | La lista con su estado, sus preguntas y si trabaja. No están los archivados, cambiar el estado ni Nuevo proyecto |
 | Bandeja | Contestar con fotos, corregir, aprobar provisionalmente y ver las maquetas citadas. Faltan las preguntas en pausa |
 | Conversación | Seguirla con su formato, escribir con fotos, cola, Detener, Continuar, una nueva, elegir el modelo, ver el uso, seguir una anterior y la de un frente en paralelo. Falta mandar archivos (T-8) |
+| Chat general | La misma conversación, con todo lo del chat de un proyecto menos Continuar |
 | Ideas | Anotar con foto, ver la lista, abrirlas, decidirlas y comentarlas. Faltan corregir, borrar, mover y hablar de una |
 | Diseño | Ver las maquetas y sus versiones. Faltan comentar, elegir una versión y el Sistema |
 | Novedades | Lo de hoy y los 7 días anteriores, en Pendientes › Avance solo. Faltan los armados de tus apps |

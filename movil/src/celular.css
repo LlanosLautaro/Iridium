@@ -237,6 +237,16 @@ ul {
   font: var(--estilo-rotulo);
   overflow: hidden;
 }
+/* El chat general (`movil-general`, T-320): no es un proyecto, así que va antes de la lista y con fondo. */
+.proy.de-general {
+  padding: var(--esp-3);
+  border-radius: var(--radio-bloque);
+  background: var(--elevado);
+}
+.proy.de-general .logo .ic {
+  width: 18px;
+  height: 18px;
+}
 /* El ícono de la ficha (T-241), como en la tarjeta de la PC. */
 .proy .logo img {
   width: 100%;

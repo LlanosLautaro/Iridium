@@ -193,6 +193,11 @@ Sin ntfy ni nada de afuera (D-360 reemplaza lo que proponía D-255): la app de I
 2. `GET /frentes/:id` parte del mismo mapa que lee la ventana (`leerMapa`, en `ipc/puente.ts`). El orden, los grupos y el «lo que sigue» salen de `tarjetasDeFrentes` (`compartido/frentes.ts`), que usan la sección Frentes de la PC y el celular.
 3. La app los pide al abrir la lista o un camino, al volver de una pregunta, cuando una respuesta sale de la cola y cada 15 s mientras están a la vista. Lo último queda guardado por proyecto (`caminos:<id>`) para verlo sin la PC.
 
+### El chat general (T-320, D-397)
+1. `GET /proyectos` suma `general`: la fila de la carpeta Ideas (`iridium.ideas`), marcada `general`, si la PC ofrece la conversación y la carpeta está.
+2. Su conversación va por los mismos pedidos (`/conversaciones/:id` y el reloj), con el identificador de esa carpeta (`conConversacion`, en `puente/celular.ts`). Los demás pedidos de un proyecto contestan 404 por él; tampoco tiene frentes.
+3. Un `enviar` vacío se rechaza: no hay Continuar. Los avisos de un turno cortado lo saben por `conContinuar` (`app/conversacion.ts`), que vale también para Skills, el tema y las mascotas.
+
 ### Cifrado (T-208, D-308)
 - **El certificado:** la PC lo crea una vez (`infra/certificado-celular.ts`: ECDSA P-256, 20 años, armado en DER por `core/certificado.ts`, sin dependencias) y lo guarda en `celular-certificado.json` de sus datos. Su huella (SHA-256 del DER) va en el QR.
 - **El servidor** (`puente/servidor.ts`): una sola puerta en el puerto 47322 mira el primer byte de cada conexión y la pasa al servidor cifrado (TLS 1.2 o más) o al sin cifrar. Sin cifrar se atiende solo mientras el celular emparejado no habló cifrado nunca (`cifrado` en `celular.json`, para la app de antes de 0.6 que todavía tiene que ponerse al día); después, 426 `cifrado` sin mirar la clave y sin sumar al freno.

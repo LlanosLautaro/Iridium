@@ -550,7 +550,7 @@ function UsoAgotado({ entrada }: { entrada: Extract<Entrada, { tipo: 'uso-agotad
         <strong>{entrada.codex ? 'Se agotó el uso de Codex' : 'Se agotó el uso de tu suscripción'}</strong>
         <span>
           {entrada.libera !== null ? `Se libera ${cuandoSera(entrada.libera)}. ` : ''}
-          La conversación queda guardada: cuando se libere, toca Continuar y retoma desde aquí.
+          La conversación queda guardada: cuando se libere, sigue desde aquí.
         </span>
       </div>
     </div>
@@ -1572,6 +1572,7 @@ export function Conversacion({
   const general = chat !== undefined
   // Una carpeta simple (W-3, D-095) no tiene `estado.md`: no hay próximo paso que seguir, solo lo que se le pida.
   const simple = !general && p.framework === null
+  const comoRetoma = general || simple ? 'al escribirle de nuevo' : 'con Continuar'
   // La del tema propio (T-75) es una carpeta simple con su propio saludo.
   const deTema = usarEstado((s) => p.ruta === rutaTema(s.lista))
   // La de una mascota propia (MS-9), también, con el suyo.
@@ -2553,8 +2554,8 @@ export function Conversacion({
                 className="boton secundario chico detener"
                 title={
                   trabajando
-                    ? 'Detener a la IA en el acto (se retoma con Continuar)'
-                    : 'Cortar lo que dejó de fondo (se retoma con Continuar)'
+                    ? `Detener a la IA en el acto (se retoma ${comoRetoma})`
+                    : `Cortar lo que dejó de fondo (se retoma ${comoRetoma})`
                 }
                 onClick={() => void window.iridium.detener(ruta)}
               >

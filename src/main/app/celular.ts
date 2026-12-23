@@ -282,6 +282,21 @@ export function proyectoCelular(
   }
 }
 
+/** El chat general (T-320): la carpeta Ideas, con su nombre y lo único que se ve de ella, si la IA trabaja. */
+export function generalCelular(t: TarjetaProyecto, a: AvanceParaCelular = SIN_AVANCE): ProyectoCelular {
+  return {
+    ...proyectoCelular(t, a),
+    nombre: 'Chat general',
+    inicial: 'C',
+    estado: null,
+    detalle: null,
+    preguntas: { sinResponder: 0, frenan: 0 },
+    archivado: false,
+    avanza: null,
+    general: true,
+  }
+}
+
 /** La app de Android de un proyecto para Apps en el celular (T-236): su fila y su último APK. */
 export function appDeProyecto(
   t: TarjetaProyecto,
@@ -390,13 +405,21 @@ export function frentesCelular(m: MapaLeido, o: Parameters<typeof tarjetasDeFren
   return { frentes: tarjetasDeFrentes(m, o).map(uno) }
 }
 
-/** La grilla de la PC para el celular, en el mismo orden; sin la carpeta de proyectos, vacía. */
+/**
+ * La grilla de la PC para el celular, en el mismo orden; sin la carpeta de proyectos, vacía. `conGeneral`: la PC ofrece
+ * la conversación, así que va también el chat general, si está su carpeta (T-320).
+ */
 export function proyectosCelular(
   lista: ListaProyectos,
   a: AvanceParaCelular = SIN_AVANCE,
   icono?: IconoParaCelular,
+  conGeneral = false,
 ): ProyectosCelular {
-  return { proyectos: lista.tipo === 'lista' ? lista.proyectos.map((t) => proyectoCelular(t, a, icono)) : [] }
+  const ideas = conGeneral ? lista.iridium.ideas : null
+  return {
+    proyectos: lista.tipo === 'lista' ? lista.proyectos.map((t) => proyectoCelular(t, a, icono)) : [],
+    ...(ideas ? { general: generalCelular(ideas, a) } : {}),
+  }
 }
 
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }

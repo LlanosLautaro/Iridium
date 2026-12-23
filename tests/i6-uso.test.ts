@@ -440,7 +440,7 @@ describe('la conversación con el uso, el contexto y los errores (I-6)', () => {
     }
   }
 
-  function armar(o: { motor?: Motor; estado?: EstadoMotor; ajuste?: AjusteIa } = {}) {
+  function armar(o: { motor?: Motor; estado?: EstadoMotor; ajuste?: AjusteIa; conContinuar?: boolean } = {}) {
     const usos: UsoMotor[] = []
     const lineas: string[] = []
     const registro = new ArchivoSesiones(join(raiz, 'datos', 'sesiones.json'))
@@ -453,6 +453,7 @@ describe('la conversación con el uso, el contexto y los errores (I-6)', () => {
       motorListo: async () => o.estado ?? { tipo: 'listo', suscripcion: 'max', modelos: [] },
       alUso: (u) => usos.push(u),
       registrar: (t) => lineas.push(t),
+      ...(o.conContinuar === undefined ? {} : { conContinuar: () => o.conContinuar === true }),
     })
     return { c, usos, lineas, registro }
   }
@@ -586,6 +587,21 @@ describe('la conversación con el uso, el contexto y los errores (I-6)', () => {
     expect(lineas).toEqual([
       expect.stringMatching(/^Error del motor en Alfa: sin-conexion — API Error: Connection refused/),
     ])
+  })
+
+  it('donde no hay Continuar (el chat general), un turno cortado no lo nombra (AN-I16)', async () => {
+    const casos = [
+      { conContinuar: false, dice: 'Al escribirle de nuevo se retoma la misma conversación.' },
+      { conContinuar: true, dice: 'Con Continuar se retoma la misma conversación.' },
+    ]
+    for (const { conContinuar, dice } of casos)
+      for (const texto of ['sin red', 'una falla']) {
+        cambios.length = 0
+        const { c } = armar({ conContinuar })
+        await c.seguir(alfa, { texto })
+        await hasta(() => ultimo()?.ficha?.estado === 'error')
+        expect(entradas().at(-1)).toMatchObject({ tipo: 'aviso', texto: expect.stringContaining(dice) })
+      }
   })
 
   it('si vuelve la conexión, el aviso de reintento se va con lo próximo que llega', async () => {

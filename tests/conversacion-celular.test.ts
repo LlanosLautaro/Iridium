@@ -11,6 +11,7 @@ import type {
   ConversacionCelular,
   IaCelular,
   LeidaCelular,
+  ProyectosCelular,
   ResultadoConversacion,
   UsoCelular,
 } from '../src/compartido/celular'
@@ -741,5 +742,118 @@ describe('lo que el celular ve de la conversación', () => {
         { tipo: 'foto', ruta: 'b.png' },
       ],
     })
+  })
+})
+
+describe('el chat general (T-320)', () => {
+  const ideas = () => join(base, '.iridium', 'Ideas')
+  let general: ConversacionFalsa
+  let registro: string[]
+  let conCarpeta: boolean
+  const id = () => idDeProyecto(ideas())
+  const mandar = async (cuerpo: Record<string, unknown>) =>
+    (await (
+      await pedir(`/api/conversaciones/${id()}`, { pedido: `general-${++pedidos}-xxxx`, ...cuerpo })
+    ).json()) as ResultadoConversacion
+  const lista = async () => (await (await pedir('/api/proyectos')).json()) as ProyectosCelular
+
+  beforeEach(() => {
+    general = new ConversacionFalsa(ideas())
+    registro = []
+    conCarpeta = true
+    const de = (ruta: string) => (ruta === ideas() ? general : conv)
+    const d = (celular as unknown as { d: Record<string, unknown> }).d
+    d.registrar = (x: string) => registro.push(x)
+    d.avance = async () => ({
+      vivos: [],
+      renglones: [],
+      ahora: 0,
+      tuyas: general.ficha?.estado === 'trabajando' ? [ideas()] : [],
+    })
+    d.proyectos = async () => ({
+      tipo: 'lista',
+      raiz: base,
+      proyectos: [tarjeta('Alfa')],
+      iridium: {
+        carpeta: '',
+        ideas: conCarpeta ? { ...tarjeta('Ideas'), ruta: ideas(), descripcion: 'Las ideas' } : null,
+        skills: null,
+        mudanza: null,
+      },
+    })
+    d.conversacion = {
+      ...conv.para,
+      abrir: async (ruta: string) => de(ruta).vista(),
+      seguir: async (ruta: string, p: PedidoSeguir) => de(ruta).para.seguir(ruta, p),
+      detener: async (ruta: string) => de(ruta).para.detener(),
+      frentes: async () => [
+        { clave: 'galeria', nombre: 'Galería', trabajando: false, sola: false, carpeta: base },
+      ],
+    }
+  })
+
+  it('va aparte de los proyectos, con su nombre y si la IA trabaja ahí', async () => {
+    const quieto = await lista()
+    expect(quieto.proyectos.map((p) => p.nombre)).toEqual(['Alfa'])
+    expect(quieto.general).toMatchObject({
+      id: id(),
+      nombre: 'Chat general',
+      general: true,
+      detalle: null,
+      trabajando: 0,
+    })
+    await mandar({ accion: 'enviar', texto: 'Una idea' })
+    expect((await lista()).general?.trabajando).toBe(1)
+  })
+
+  it('no viaja sin su carpeta ni sin la conversación, y entonces tampoco se le escribe', async () => {
+    conCarpeta = false
+    expect((await lista()).general).toBeUndefined()
+    expect((await pedir(`/api/conversaciones/${id()}`)).status).toBe(404)
+    conCarpeta = true
+    delete (celular as unknown as { d: Record<string, unknown> }).d.conversacion
+    expect((await lista()).general).toBeUndefined()
+  })
+
+  it('le escribe a la conversación de la carpeta Ideas, no a la de un proyecto; vacío no es Continuar', async () => {
+    expect(await mandar({ accion: 'enviar' })).toMatchObject({ tipo: 'no' })
+    expect(general.enviados).toHaveLength(0)
+    const r = await mandar({ accion: 'enviar', texto: '¿Cuál retomo?' })
+    expect(r).toMatchObject({
+      tipo: 'hecho',
+      conversacion: { estado: 'trabajando', proyecto: { nombre: 'Chat general', general: true } },
+    })
+    expect(general.enviados).toEqual([{ texto: '¿Cuál retomo?' }])
+    expect(conv.enviados).toHaveLength(0)
+    expect(registro.at(-1)).toBe('Celular: le escribió a la IA en el chat general')
+  })
+
+  it('con la IA trabajando, a la cola; sale sola al terminar, y la nueva espera', async () => {
+    await mandar({ accion: 'enviar', texto: 'Primero' })
+    await mandar({ accion: 'enviar', texto: 'Después' })
+    expect(general.enviados).toHaveLength(1)
+    expect(await mandar({ accion: 'enviar', texto: 'Otra', nueva: true })).toMatchObject({
+      tipo: 'no',
+      mensaje: expect.stringContaining('en el chat general'),
+    })
+    celular.alCambioConversacion(general.terminar())
+    await esperar()
+    expect(general.enviados[1]).toEqual({ texto: 'Después' })
+    expect(registro.at(-1)).toBe('Celular: salió lo de la cola en el chat general')
+  })
+
+  it('tiene su reloj, sin frentes; lo demás de un proyecto no contesta por él', async () => {
+    const r = await pedir(`/api/conversaciones/${id()}/anteriores`)
+    const a = (await r.json()) as AnterioresCelular
+    expect(a.conversaciones.length).toBeGreaterThan(0)
+    expect(a.frentes).toBeUndefined()
+    expect((await pedir(`/api/conversaciones/${id()}/anteriores/codex:vieja-2`)).status).toBe(200)
+    for (const camino of [
+      `/api/proyectos/${id()}`,
+      `/api/ideas/${id()}`,
+      `/api/preguntas/${id()}/Q-1`,
+      `/api/conversaciones/${id()}/frentes/galeria`,
+    ])
+      expect((await pedir(camino)).status, camino).toBe(404)
   })
 })

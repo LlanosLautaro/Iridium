@@ -180,6 +180,8 @@ let dist: string
 let navegador: Browser
 let celular: Celular
 let conv: ConversacionFalsa
+/** La carpeta del chat general (T-320); null, una PC que no la tiene. */
+let ideas: TarjetaProyecto | null = null
 let pagina: Page
 
 test.beforeAll(async () => {
@@ -205,6 +207,7 @@ test.afterAll(async () => {
 test.beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'iridium-movil-chat-'))
   conv = new ConversacionFalsa()
+  ideas = null
   celular = new Celular({
     certificado: certificadoDeLaPrueba,
     archivo: archivoCelular(join(dir, 'celular.json')),
@@ -215,7 +218,7 @@ test.beforeEach(async () => {
       tipo: 'lista',
       raiz: 'C:\\Proyectos',
       proyectos: [tarjeta('Alfa'), tarjeta('Beta')],
-      iridium: { carpeta: '', ideas: null, skills: null, mudanza: null },
+      iridium: { carpeta: '', ideas, skills: null, mudanza: null },
     }),
     preguntas: async (ruta) => ({ tipo: 'ok', ruta, pendientes: [] }),
     responder: async () => ({ tipo: 'no-esta' }),
@@ -255,7 +258,7 @@ test.afterEach(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
-async function emparejarYEntrar() {
+async function emparejar() {
   await pagina.goto('http://localhost/')
   const e = await celular.emparejar()
   if (e.tipo !== 'emparejando') throw new Error(`no quedó emparejando: ${e.tipo}`)
@@ -264,6 +267,10 @@ async function emparejarYEntrar() {
   await pagina.getByPlaceholder('192.168.1.34').fill(e.direccion)
   await pagina.getByRole('button', { name: 'Emparejar', exact: true }).click()
   await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
+}
+
+async function emparejarYEntrar() {
+  await emparejar()
   await pagina.getByRole('button', { name: /Alfa/ }).click()
   // El proyecto abre en Pendientes, con su barra (T-274); en Chat, el punto que late mientras la IA trabaja.
   const barra = pagina.getByRole('navigation', { name: 'Secciones de Alfa' })
@@ -802,4 +809,96 @@ test('los controles del chat (T-320): el modelo, el uso, seguir una anterior y l
   await expect(modelo).toBeDisabled()
   await pagina.getByRole('button', { name: 'Uso de la suscripción' }).click()
   await expect(uso).toContainText('Tu PC no responde: es de las')
+})
+
+test('el chat general (T-320): su fila en Proyectos, sin Continuar, la cola, una nueva, el reloj y sin la PC', async () => {
+  const RUTA_IDEAS = 'C:\\Proyectos\\.iridium\\Ideas'
+  ideas = tarjeta('Ideas', { ruta: RUTA_IDEAS, hito: null, descripcion: 'Las ideas' })
+  const pedidas = new Set<string>()
+  const { abrir } = conv.para
+  Object.assign(conv.para, {
+    abrir: async (ruta: string) => {
+      pedidas.add(ruta)
+      return { ...(await abrir()), ruta, id: conv.entradas.length ? 'conv-1' : null }
+    },
+  })
+  const terminar = (texto: string) =>
+    celular.alCambioConversacion({ ...conv.terminar(texto), ruta: RUTA_IDEAS })
+  conv.entradas = []
+  conv.ficha = null
+
+  await emparejar()
+  // Aparte de la lista: arriba, y sin contarse como un proyecto.
+  const fila = pagina.getByRole('button', { name: /Chat general/ })
+  await expect(fila).toBeVisible()
+  await expect(pagina.locator('.proyectos .proy')).toHaveCount(2)
+  await expect(pagina.locator('.proyectos')).not.toContainText('Chat general')
+  await pagina.screenshot({ path: 'test-results/t320-movil-general-fila.png' })
+  await fila.click()
+
+  // Sin conversación: para qué sirve, y vacío no se manda nada.
+  const cuadro = pagina.getByLabel('Mensaje para la IA')
+  const estado = pagina.locator('.nombre-conv span')
+  const enviar = pagina.getByRole('button', { name: 'Enviar' })
+  const continuar = pagina.getByRole('button', { name: 'Continuar' })
+  await expect(pagina.locator('.nombre-conv b')).toHaveText('Chat general')
+  await expect(pagina.getByText('Cuéntame una idea')).toBeVisible()
+  await expect(enviar).toBeDisabled()
+  await expect(continuar).toHaveCount(0)
+  await expect(pagina.locator('.abajo-cel')).toHaveCount(0)
+  await pagina.screenshot({ path: 'test-results/t320-movil-general-vacio.png' })
+
+  // Un mensaje, otro en cola que sale solo al terminar.
+  await cuadro.fill('¿Cuál de mis proyectos retomo?')
+  await enviar.click()
+  await expect(estado).toContainText('Trabajando')
+  expect([...pedidas]).toEqual([RUTA_IDEAS])
+  await cuadro.fill('Anota una idea suelta')
+  await pagina.getByRole('button', { name: 'Poner en cola' }).click()
+  await expect(pagina.locator('.cola')).toContainText('En cola')
+  terminar('Beta: le falta una respuesta tuya.')
+  await expect.poll(() => conv.enviados.map((p) => p.texto)).toHaveLength(2)
+  terminar('Anotada.')
+  await expect(estado).toContainText('Terminó')
+  await expect(enviar).toBeDisabled()
+  await expect(continuar).toHaveCount(0)
+  await pagina.screenshot({ path: 'test-results/t320-movil-general.png' })
+
+  // Una nueva: para qué sirve, y la de antes sigue ahí.
+  await pagina.getByRole('button', { name: 'Conversación nueva' }).click()
+  await expect(pagina.locator('.en-blanco')).toContainText('Cuéntame una idea')
+  await expect(pagina.locator('.en-blanco')).not.toContainText('proyecto.')
+  await expect(enviar).toBeDisabled()
+  await pagina.getByRole('button', { name: 'Volver a la de antes' }).click()
+
+  // El reloj, y Atrás hasta Proyectos.
+  await pagina.getByRole('button', { name: 'Conversaciones anteriores' }).click()
+  await expect(pagina.locator('.anteriores-conv .proy')).toHaveCount(3)
+  await expect(pagina.locator('.nombre-conv span')).toHaveText('Chat general')
+  await pagina.goBack()
+  await expect(cuadro).toBeVisible()
+
+  // Sin la PC, lo último que se vio y nada para escribir; tampoco «Continuar» apagado.
+  await celular.cerrar()
+  await expect(pagina.getByText('Tu PC no responde')).toBeVisible({ timeout: 60_000 })
+  await expect(cuadro).toBeDisabled()
+  await expect(pagina.getByText('Anotada.')).toBeVisible()
+  await expect(enviar).toBeDisabled()
+  await expect(continuar).toHaveCount(0)
+  await pagina.goBack()
+  await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
+  await expect(fila).toBeVisible()
+})
+
+test('una PC sin el chat general: la fila no está, y se va si estaba (T-320)', async () => {
+  ideas = tarjeta('Ideas', { ruta: 'C:\\Proyectos\\.iridium\\Ideas' })
+  await emparejar()
+  const fila = pagina.getByRole('button', { name: /Chat general/ })
+  await expect(fila).toBeVisible()
+  ideas = null
+  celular.avisar({ que: 'proyectos' })
+  await expect(fila).toHaveCount(0)
+  await pagina.reload()
+  await expect(pagina.getByRole('button', { name: /Alfa/ })).toBeVisible()
+  await expect(fila).toHaveCount(0)
 })

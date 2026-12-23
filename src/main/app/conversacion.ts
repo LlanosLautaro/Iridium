@@ -120,6 +120,8 @@ export interface DependenciasConversacion {
    * chat general, el de Skills). Sin esto, no hay control.
    */
   control?: (ruta: string) => Promise<Aviso[] | null>
+  /** Si ese chat ofrece Continuar: el general, el de Skills y los demás de Iridium no (AN-I16). Sin esto, sí. */
+  conContinuar?: (ruta: string) => boolean
   /** Una sesión avisó que cambió la lista de comandos de su carpeta (PA-1). */
   alComandos?: (ruta: string, comandos: ComandoMotor[]) => void
   /** Se mandó un comando: va a los usados hace poco (PA-1). */
@@ -1337,11 +1339,14 @@ export class Conversaciones {
         `Error del motor en ${basename(ruta)}: ${falla?.tipo ?? 'falla'}${motivo ? ` — ${motivo}` : ''}`,
       )
       const codex = esDeCodex(p.id)
+      const retomar =
+        (this.d.conContinuar?.(ruta) ?? true) ? 'con Continuar se retoma' : 'al escribirle de nuevo se retoma'
+      const Retomar = `${retomar.charAt(0).toUpperCase()}${retomar.slice(1)}`
       const aviso = (texto: string) => avisos.push({ tipo: 'aviso', id: this.id(), clase: 'error', texto })
       // Con Codex (OA-I4): lo suyo se dice con su nombre y no toca la sesión de Claude.
       if (codex && falla?.tipo === 'sin-sesion')
         aviso(
-          'Codex no tiene sesión con tu cuenta de ChatGPT: inicia sesión en Ajustes › Capacidades, en la fila Codex. Después, con Continuar se retoma la misma conversación.',
+          `Codex no tiene sesión con tu cuenta de ChatGPT: inicia sesión en Ajustes › Capacidades, en la fila Codex. Después, ${retomar} la misma conversación.`,
         )
       else if (falla?.tipo === 'perdida')
         aviso(
@@ -1367,7 +1372,7 @@ export class Conversaciones {
           tipo: 'aviso',
           id: this.id(),
           clase: 'error',
-          texto: `No hay conexión con ${codex ? 'Codex' : 'Claude'}: revisa internet. Con Continuar se retoma la misma conversación.`,
+          texto: `No hay conexión con ${codex ? 'Codex' : 'Claude'}: revisa internet. ${Retomar} la misma conversación.`,
         })
       else
         avisos.push({
@@ -1375,7 +1380,7 @@ export class Conversaciones {
           id: this.id(),
           clase: 'error',
           // El motivo viene de Claude Code, a veces sin punto final.
-          texto: `La sesión falló${motivo ? `: ${motivo.replace(/[^.!?…]$/, '$&.')}` : '.'} Con Continuar se retoma la misma conversación.`,
+          texto: `La sesión falló${motivo ? `: ${motivo.replace(/[^.!?…]$/, '$&.')}` : '.'} ${Retomar} la misma conversación.`,
         })
     }
     this.emitir(p, avisos)

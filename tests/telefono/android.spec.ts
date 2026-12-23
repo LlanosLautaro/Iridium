@@ -121,6 +121,24 @@ test('el gesto Atrás vuelve del camino de un frente a la lista y a Pendientes',
   await expect(pagina.getByRole('button', { name: 'Volver' })).toHaveCount(0)
 })
 
+test('el chat general: le escribe a la PC, y Atrás va del reloj al chat y a Proyectos', async () => {
+  await pagina.getByRole('button', { name: /Chat general/ }).click()
+  await expect(pagina.getByText('Cuéntame una idea')).toBeVisible()
+  await captura('test-results/telefono-general.png')
+  await pagina.getByLabel('Mensaje para la IA').fill('Una idea del celular')
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  await expect(pagina.locator('.mensaje-yo')).toContainText('Una idea del celular')
+  // La misma conversación, al lado de la grilla de la PC.
+  await expect(win.getByText('Una idea del celular').first()).toBeVisible()
+  await pagina.getByRole('button', { name: 'Conversaciones anteriores' }).click()
+  await expect(pagina.getByText('Conversaciones', { exact: true })).toBeVisible()
+  await gestoAtras()
+  await expect(pagina.getByLabel('Mensaje para la IA')).toBeVisible()
+  await gestoAtras()
+  await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
+  expect(await adelante()).toContain(PAQUETE)
+})
+
 test('un enlace del chat abre el navegador del teléfono', async () => {
   await pagina.getByText('Alfa').first().click()
   await pagina.getByRole('button', { name: 'Chat' }).click()

@@ -99,6 +99,14 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 - Estados: trabajando · terminó, escribiendo con una foto · sin la PC · conversación nueva · la hoja del modelo · la hoja del uso · un frente en paralelo.
 - **Lo que elegí sin preguntarte** (se mira en la prueba): sin la PC no se le escribe a la IA, en vez de dejarlo «En espera» como una respuesta, porque un mensaje que llega horas después puede arrancar un turno que ya no querés; lo escrito con la IA trabajando va a la cola, como en la PC, en vez de cortar el turno; se entra desde el proyecto y no hay una pestaña Conversaciones abajo, para no sumar una cuarta (con T-274, es la sección Chat de la barra del proyecto). Seguir una anterior desde el celular la abre también en la PC, para que haya una sola conversación por proyecto (D-391).
 
+### El chat general (`movil-general`, T-320, D-397)
+- Propósito: la conversación que en la PC está al lado de la grilla, para ideas sueltas y varios proyectos a la vez.
+- Se abre desde **Proyectos**, en una fila con fondo arriba de la lista, con «Trabajando» si la IA está en un turno. Atrás vuelve a Proyectos.
+- Es la pantalla de `movil-chat`, con su cola, Detener, ＋, el reloj, el modelo y el uso. Sin Continuar: con el cuadro vacío, Enviar está apagado. Vacía o en una nueva, dice para qué sirve.
+- Con una Iridium de antes, o sin su carpeta, la fila no está. No aparece como proyecto en la lista, en Ideas ni en la Bandeja.
+- Estados: la fila en Proyectos · sin conversación · trabajando.
+- Lo que elegí sin preguntarte (se mira en Q-562): va en Proyectos y no como una quinta pestaña, ni repetido en Ideas.
+
 ### Un proyecto, con su barra de abajo (`movil-proyecto`, T-274)
 - Propósito: lo que pediste en Q-505: al entrar en un proyecto, una barra abajo como la de la lista, con sus secciones. Reemplaza al proyecto de una sola pantalla (`movil-inicio` › Un proyecto) y al botón Conversación de Ahora.
 - Al entrar, la barra de Proyectos, Bandeja, Ideas y Apps cambia por la del proyecto: **Pendientes**, **Chat**, **Ideas** y **Diseño**. Arriba, la flecha vuelve a la lista y trae la barra de siempre; el nombre del proyecto queda arriba en las cuatro.

@@ -128,6 +128,11 @@ test('el chat de la vista de Proyectos conversa en la carpeta Ideas, sin Seguí 
   await chat.getByRole('textbox', { name: 'Mensaje para la IA' }).fill('Una idea: un lanzador de juegos')
   await chat.getByRole('textbox', { name: 'Mensaje para la IA' }).press('Enter')
   await expect(chat.locator('.hilo')).toContainText('Una idea: un lanzador de juegos')
+  // Ahí no hay Continuar: Detener no lo nombra (AN-I16).
+  await expect(chat.getByRole('button', { name: 'Detener' })).toHaveAttribute(
+    'title',
+    'Detener a la IA en el acto (se retoma al escribirle de nuevo)',
+  )
   await expect(chat.locator('.hilo')).toContainText('Listo: dejé el estado al día.')
   await expect(win.locator('.barra-proyectos .proy', { hasText: 'Ideas' })).toContainText('Terminada')
   // Se ve en el chat: no hay aviso.
@@ -135,5 +140,10 @@ test('el chat de la vista de Proyectos conversa en la carpeta Ideas, sin Seguí 
   // La grilla sigue a la izquierda.
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible()
   await win.screenshot({ path: 'test-results/d060-chat-general.png' })
+  // Ni el cartel del uso agotado.
+  await chat.getByRole('textbox', { name: 'Mensaje para la IA' }).fill('esto se va a quedar agotado')
+  await chat.getByRole('textbox', { name: 'Mensaje para la IA' }).press('Enter')
+  await expect(chat.locator('.falla-ia[data-tipo="uso"]')).toContainText('sigue desde aquí')
+  await expect(chat.locator('.falla-ia[data-tipo="uso"]')).not.toContainText('Continuar')
   await app.close()
 })

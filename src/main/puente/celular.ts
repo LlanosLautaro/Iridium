@@ -80,6 +80,7 @@ import {
   avisosCelular,
   conversacionCelular,
   disenoCelular,
+  generalCelular,
   ideaEntera,
   ideasCelular,
   leidaCelular,
@@ -322,7 +323,7 @@ interface MensajeEnCola {
   fotos: string[]
 }
 
-/** Una conversación que ve el celular: la de un proyecto o la de un frente en paralelo (T-320). */
+/** Una conversación que ve el celular: la de un proyecto, la de un frente en paralelo o el chat general (T-320). */
 interface LugarDeConversacion {
   t: TarjetaProyecto
   /** La carpeta donde trabaja: la del proyecto o la de la copia. */
@@ -330,6 +331,8 @@ interface LugarDeConversacion {
   /** Para el registro: «Alfa» o «Alfa › Galería». */
   nombre: string
   frente: { clave: string; nombre: string } | null
+  /** El chat general: su tarjeta es la carpeta Ideas. */
+  general: boolean
 }
 
 /** La cola del celular en un proyecto (T-267): lo escrito con la IA trabajando, que sale solo cuando termina. */
@@ -755,6 +758,18 @@ export class Celular {
   }
 
   /**
+   * De quién es una conversación: un proyecto o el chat general (T-320). Lo demás del celular (preguntas, frentes,
+   * Diseño…) pregunta por `tarjeta`: el chat general no es un proyecto.
+   */
+  private async conConversacion(id: string): Promise<{ t: TarjetaProyecto; general: boolean } | null> {
+    const lista = await this.d.proyectos()
+    const ideas = lista.iridium.ideas
+    if (ideas && idDeProyecto(ideas.ruta) === id) return { t: ideas, general: true }
+    const t = lista.tipo === 'lista' && lista.proyectos.find((x) => idDeProyecto(x.ruta) === id)
+    return t ? { t, general: false } : null
+  }
+
+  /**
    * Las apps de Android de tus proyectos (T-236), por nombre: las de los proyectos sin archivar que dejaron un APK en
    * `.iridium/apk/`, menos la del celular mismo (se pone al día por su lado, AN-I4). Con `id`, solo ese proyecto.
    */
@@ -1068,9 +1083,12 @@ export class Celular {
    */
   private async lugarDeConversacion(id: string, frente: string | null): Promise<LugarDeConversacion | null> {
     const conv = this.d.conversacion
-    const t = conv ? await this.tarjeta(id) : null
-    if (!conv || !t) return null
-    if (frente === null) return { t, ruta: t.ruta, nombre: t.nombre, frente: null }
+    const de = conv ? await this.conConversacion(id) : null
+    if (!conv || !de) return null
+    const { t, general } = de
+    if (frente === null)
+      return { t, ruta: t.ruta, nombre: general ? 'el chat general' : t.nombre, frente: null, general }
+    if (general) return null
     const f = (await conv.frentes?.(t.ruta))?.find((x) => x.clave === frente)
     return f
       ? {
@@ -1078,6 +1096,7 @@ export class Celular {
           ruta: f.carpeta,
           nombre: `${t.nombre} › ${f.nombre}`,
           frente: { clave: f.clave, nombre: f.nombre },
+          general: false,
         }
       : null
   }
@@ -1102,8 +1121,9 @@ export class Celular {
     }))
     const ia = await this.d.conversacion?.ia?.(l.ruta, c)
     const uso = this.d.conversacion?.uso?.()
+    const avance = await this.avance()
     return conversacionCelular(
-      proyectoCelular(l.t, await this.avance(), this.icono),
+      l.general ? generalCelular(l.t, avance) : proyectoCelular(l.t, avance, this.icono),
       c,
       vista,
       cola?.frenada ?? false,
@@ -1146,12 +1166,13 @@ export class Celular {
   /** Las conversaciones guardadas del proyecto para el reloj (T-267); null si el proyecto no está o la PC no las da. */
   private async anteriores(id: string): Promise<AnterioresCelular | null> {
     const conv = this.d.conversacion
-    const t = conv?.lista ? await this.tarjeta(id) : null
-    if (!conv?.lista || !t) return null
+    const de = conv?.lista ? await this.conConversacion(id) : null
+    if (!conv?.lista || !de) return null
+    const { t, general } = de
     const [lista, actual, frentes] = await Promise.all([
       conv.lista(t.ruta),
       conv.abrir(t.ruta),
-      conv.frentes?.(t.ruta),
+      general ? undefined : conv.frentes?.(t.ruta),
     ])
     return {
       conversaciones: anterioresCelular(lista, actual.id),
@@ -1163,9 +1184,9 @@ export class Celular {
   /** Otra conversación del proyecto, para leerla (T-267); null si el proyecto o la conversación no están. */
   private async leida(id: string, conversacion: string): Promise<LeidaCelular | null> {
     const conv = this.d.conversacion
-    const t = conv?.leer ? await this.tarjeta(id) : null
-    if (!conv?.leer || !t) return null
-    const l = await conv.leer(t.ruta, conversacion)
+    const de = conv?.leer ? await this.conConversacion(id) : null
+    if (!conv?.leer || !de) return null
+    const l = await conv.leer(de.t.ruta, conversacion)
     return l ? leidaCelular(l, conv.elegir !== undefined) : null
   }
 
@@ -1182,6 +1203,7 @@ export class Celular {
     const no = (mensaje: string): ResultadoConversacion => ({ tipo: 'no', motivo: 'error', mensaje })
     try {
       const { ruta, nombre } = l
+      const aqui = l.general ? 'el chat general' : 'este proyecto'
       const antes = await conv.abrir(ruta)
       const trabaja = antes.ficha?.estado === 'trabajando'
       switch (p.accion) {
@@ -1210,7 +1232,7 @@ export class Celular {
         case 'elegir': {
           if (!conv.elegir || !p.conversacion || l.frente)
             return no('esa conversación no se puede seguir desde el celular')
-          if (trabaja) return no('la IA está trabajando en este proyecto; se puede cuando termine')
+          if (trabaja) return no(`la IA está trabajando en ${aqui}; se puede cuando termine`)
           // Lo que quedó en cola es para la conversación que lo recibió: en otra no tendría sentido.
           if (this.colas.get(ruta)?.mensajes.length)
             return no('quedó un mensaje en cola en la de ahora; mándalo o sácalo antes')
@@ -1222,8 +1244,10 @@ export class Celular {
         case 'enviar': {
           // Una nueva no corta un turno ni va a la cola: esa cola es de la conversación que trabaja (T-320).
           if (p.nueva && trabaja)
-            return no('la IA empezó a trabajar en este proyecto; la nueva se puede cuando termine')
+            return no(`la IA empezó a trabajar en ${aqui}; la nueva se puede cuando termine`)
           if (p.nueva && l.frente) return no('en un frente en paralelo se sigue la misma conversación')
+          // El chat general no tiene un próximo paso: vacío no es Continuar (como en la PC).
+          if (l.general && !p.texto?.trim() && !p.fotos?.length) return no('escribe algo para mandarle')
           const fotos: string[] = []
           for (const f of p.fotos ?? []) {
             const guardada = await conv.foto(f)
@@ -1304,12 +1328,15 @@ export class Celular {
       return
     }
     if (cola.frenada) return
-    void this.tarjetaDeRuta(c.ruta).then((t) => this.mandarCola(c.ruta, t?.nombre ?? 'un proyecto'))
+    void this.nombreDeRuta(c.ruta).then((nombre) => this.mandarCola(c.ruta, nombre))
   }
 
-  private async tarjetaDeRuta(ruta: string): Promise<TarjetaProyecto | null> {
+  /** De quién es una carpeta, para el registro. */
+  private async nombreDeRuta(ruta: string): Promise<string> {
     const lista = await this.d.proyectos().catch(() => null)
-    return (lista?.tipo === 'lista' && lista.proyectos.find((x) => x.ruta === ruta)) || null
+    if (lista?.iridium.ideas?.ruta === ruta) return 'el chat general'
+    const t = lista?.tipo === 'lista' ? lista.proyectos.find((x) => x.ruta === ruta) : undefined
+    return t?.nombre ?? 'un proyecto'
   }
 
   /** Cuándo llegó cada error de la app en la última hora (T-226). */
@@ -1392,7 +1419,7 @@ export class Celular {
       apkDeProyecto: async (id) => (await this.apps(id)).find((x) => x.app.id === id) ?? null,
       proyectos: async () => {
         const [lista, a] = await Promise.all([this.d.proyectos(), this.avance()])
-        return proyectosCelular(lista, a, this.icono)
+        return proyectosCelular(lista, a, this.icono, this.d.conversacion !== undefined)
       },
       proyecto: async (id) => {
         const t = await this.tarjeta(id)

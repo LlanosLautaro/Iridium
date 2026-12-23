@@ -124,6 +124,8 @@ type Capa =
       conv: ConversacionCelular | null | 'vieja'
       diseno: DisenoCelular | null | 'vieja'
     }
+  /** El chat general (T-320): la conversación que en la PC está al lado de la grilla; `vieja`, la PC ya no lo ofrece. */
+  | { tipo: 'general'; fila: ProyectoCelular; conv: ConversacionCelular | null | 'vieja' }
   | { tipo: 'pregunta'; q: PreguntaEntera }
   /** Lo que avanzó solo los días anteriores en el proyecto de abajo (T-320). */
   | { tipo: 'dias' }
@@ -197,6 +199,10 @@ export function App() {
   const [pestana, setPestana] = useState<Pestana>('proyectos')
   const [capas, setCapas] = useState<Capa[]>([])
   const [proyectos, setProyectos] = useState<ProyectoCelular[] | null>(null)
+  /** La fila del chat general (T-320); null si la PC no lo ofrece. */
+  const [general, setGeneral] = useState<ProyectoCelular | null>(null)
+  /** La PC ya contestó: lo último visto no pone una fila que ella no mandó. */
+  const contesto = useRef(false)
   const [bandeja, setBandeja] = useState<PreguntaEntera[] | null>(null)
   const [cola, setCola] = useState<EnEspera[]>([])
   const [filtroBandeja, setFiltroBandeja] = useState<string | null>(null)
@@ -279,6 +285,8 @@ export function App() {
       .catch(() => {})
     await olvidarVinculo()
     setProyectos(null)
+    setGeneral(null)
+    contesto.current = false
     setBandeja(null)
     setIdeas({})
     setCola([])
@@ -403,6 +411,8 @@ export function App() {
         if (enviada.tipo === 'sin-pc') throw new SinPc()
         const r = await pedirProyectos(v)
         setProyectos(r.datos.proyectos)
+        contesto.current = true
+        setGeneral(r.datos.general ?? null)
         setSinPc(null)
         void mandarErrores(r.vinculo)
         void guardarVisto<ProyectosCelular>('proyectos', r.datos)
@@ -467,7 +477,9 @@ export function App() {
     if (!clave || !vinculo) return
     let vivo = true
     void leerVisto<ProyectosCelular>('proyectos').then((v) => {
-      if (vivo && v) setProyectos((p) => p ?? v.datos.proyectos)
+      if (!vivo || !v) return
+      setProyectos((p) => p ?? v.datos.proyectos)
+      if (!contesto.current) setGeneral((g) => g ?? v.datos.general ?? null)
     })
     void leerVisto<AppsCelular>('apps').then((v) => {
       if (v) {
@@ -587,8 +599,10 @@ export function App() {
     const { id, frente } = deClaveConv(clave)
     setCapas((cs) =>
       cs.map((x) =>
-        (frente === null ? x.tipo === 'proyecto' : x.tipo === 'frente' && x.frente.clave === frente) &&
-        (x.tipo === 'proyecto' || x.tipo === 'frente') &&
+        (frente === null
+          ? x.tipo === 'proyecto' || x.tipo === 'general'
+          : x.tipo === 'frente' && x.frente.clave === frente) &&
+        (x.tipo === 'proyecto' || x.tipo === 'general' || x.tipo === 'frente') &&
         x.fila.id === id
           ? { ...x, conv, fila: conv === 'vieja' ? x.fila : conv.proyecto }
           : x,
@@ -707,7 +721,7 @@ export function App() {
 
   // La conversación abierta se pide seguido mientras se ve: cada 2 s si la IA trabaja (sus pasos, en vivo).
   const convAbierta =
-    arriba?.tipo === 'proyecto' && arriba.seccion === 'chat'
+    arriba?.tipo === 'general' || (arriba?.tipo === 'proyecto' && arriba.seccion === 'chat')
       ? arriba.fila.id
       : arriba?.tipo === 'frente'
         ? claveConv(arriba.fila.id, arriba.frente.clave)
@@ -729,6 +743,13 @@ export function App() {
       clearTimeout(reloj)
     }
   }, [convAbierta, clave, traerConversacion, vueltaConv])
+
+  /** El chat general (T-320): lo último visto y, enseguida, lo de la PC. */
+  const abrirGeneral = async (fila: ProyectoCelular) => {
+    const visto = await leerVisto<ConversacionCelular>(`conversacion:${fila.id}`)
+    setErrorConv(null)
+    abrirCapa({ tipo: 'general', fila, conv: visto?.datos ?? null })
+  }
 
   /** El reloj (T-267): abre la lista de anteriores con lo último visto y la pide a la PC. */
   const abrirAnteriores = async (fila: ProyectoCelular) => {
@@ -1445,6 +1466,7 @@ export function App() {
         alSeguir={() => void seguirLeida(arriba.fila, arriba.anterior)}
       />
     )
+  if (arriba?.tipo === 'general') return chat(arriba.fila, arriba.conv, null)
   if (arriba?.tipo === 'frente') return chat(arriba.fila, arriba.conv, arriba.frente)
   if ((arriba?.tipo === 'frentes' || arriba?.tipo === 'camino') && capaFrentes?.tipo === 'frentes') {
     const { fila, datos } = capaFrentes
@@ -1612,6 +1634,8 @@ export function App() {
           sinPc={sinPc}
           cargando={cargando}
           alAbrir={(p) => void abrirProyecto(p)}
+          general={general}
+          alAbrirGeneral={(g) => void abrirGeneral(g)}
           alReintentar={reintentar}
           arriba={
             <>

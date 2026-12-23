@@ -102,6 +102,8 @@ export interface ProyectoCelular {
    * PC de antes no lo manda.
    */
   trabajando?: number
+  /** Es el chat general (la carpeta Ideas), no un proyecto: solo tiene su conversación, sin Continuar (T-320). */
+  general?: true
 }
 
 /**
@@ -127,6 +129,8 @@ export interface AvanceDelProyecto {
 
 export interface ProyectosCelular {
   proyectos: ProyectoCelular[]
+  /** El chat general (T-320), aparte de la lista; falta si no está su carpeta o la PC es de antes. */
+  general?: ProyectoCelular
 }
 
 /** Una pregunta abierta de un proyecto, como la lista el celular. */

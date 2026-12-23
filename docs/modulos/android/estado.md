@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-23, el chat general desde el celular (avance solo, AN-I16, T-320, D-397):** arriba de la lista de Proyectos, «Chat general» abre la misma conversación que en la PC está al lado de la grilla, con su cola, el reloj, el modelo y el uso; no tiene Continuar. De paso, en la PC y en el celular, un turno cortado ahí ya no nombra Continuar. Lo comprobó otra IA (`evidencia/AN-I16.md`). App 0.23.1, publicada en la PC; la miras en Q-562.
 **2026-12-23, los frentes desde el celular (avance solo, AN-I15, T-320, D-396):** en Pendientes de un proyecto, «Ver los frentes» abre los mismos frentes que la PC, en el mismo orden; cada uno dice qué sigue, si avanza solo y qué te espera. Tocar uno muestra su camino y deja contestar sus preguntas. Lo comprobó otra IA (`evidencia/AN-I15.md`). App 0.22.1, publicada en la PC; la miras en Q-561.
 **2026-12-23, el modelo enseguida y el aviso de más (avance solo, AN-I14, T-324):** al elegir otro modelo, el chat lo dice al momento, y vuelve al de antes si la PC no lo acepta. «Tu PC no responde» ya no sale por un pedido viejo ni por volver de otra app; con la PC cerrada sale igual que antes. Lo comprobó otra IA (`evidencia/AN-I14.md`, 5 de 5), sin prueba tuya. App 0.21.2, publicada en la PC.
 **2026-12-23, un Android emulado para las pruebas (AN-I13, D-393):** la app se prueba instalada en un teléfono sin ventana dentro de la PC (`tools/telefono.ts`, `tests/telefono/`). Mostró que Atrás cerraba la app desde cualquier pantalla: arreglado, app 0.21.1. El evaluador hizo ahí las cinco pruebas que te esperaban y anduvo todo; lo que es tu ojo quedó junto en Q-559.
@@ -111,7 +112,8 @@
 - [ ] Mirar en tu celular lo nuevo: el chat, una idea, una maqueta, el modelo y Frenar (Q-559, chico)
 - [x] Ver los frentes de un proyecto con su camino (T-320, AN-I15, D-396)
 - [ ] Mirar en tu celular los frentes de un proyecto (Q-561, chico)
-- [ ] El chat general en el celular (T-320, mediano, sola)
+- [x] El chat general en el celular (T-320, AN-I16, D-397)
+- [ ] Mirar en tu celular el chat general (Q-562, chico)
 - [ ] Leer los documentos y comentar una maqueta desde el celular (T-320, Q-554, grande)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
@@ -141,8 +143,26 @@
 | AN-I13 | El teléfono emulado para las pruebas y el evaluador, y Atrás arreglado (D-393) | hecho (0.21.1) |
 | AN-I14 | El modelo elegido se ve enseguida, y «Tu PC no responde» sin salir de más (T-324) | hecho (comprobada por otra IA; 0.21.2) |
 | AN-I15 | Los frentes de un proyecto con su camino, para mirar (T-320, D-396) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-561; 0.22.1) |
+| AN-I16 | El chat general en el celular (T-320, D-397) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-562; 0.23.1) |
 
 ## Log de iteraciones
+### AN-I16, el chat general — 2026-12-23 (avance solo, T-320)
+- **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-general.html`):
+  1. En Proyectos, arriba de la lista y separada de ella, la fila «Chat general» abre la conversación; si la IA trabaja ahí, la fila dice «Trabajando».
+  2. Es la misma conversación que en la PC está al lado de la grilla: lo escrito en el celular aparece en la PC, y lo escrito en la PC, en el celular.
+  3. Sin conversación, o en una nueva, dice para qué sirve. No ofrece Continuar en ningún momento: con el cuadro vacío, Enviar está apagado.
+  4. Se manda un mensaje con texto o con una foto. Con la IA trabajando, lo escrito queda en cola y sale solo al terminar, y Detener la frena.
+  5. Conversación nueva, el reloj con las anteriores (leer una y seguirla), el modelo y el uso andan como en el chat de un proyecto.
+  6. Ningún texto de esta pantalla ni del reloj habla de «este proyecto».
+  7. Sin la PC se ve lo último, con «Tu PC no responde», y no se escribe.
+  8. Con una Iridium de antes, o si falta la carpeta del chat general, la fila no aparece y lo demás sigue igual.
+  9. El chat general no aparece como un proyecto en la lista, ni entre los lugares de Ideas, ni en la Bandeja.
+  10. En Android, el gesto Atrás va del reloj al chat y del chat a Proyectos, sin salir de la app.
+  11. *(tu ojo)* La fila se encuentra sin buscarla y se entiende para qué es.
+- **Hecho:** `GET /proyectos` suma `general`; la pantalla es la de `Conversacion.tsx`, que con `fila.general` no ofrece Continuar. La PC tampoco acepta un mensaje vacío ahí.
+- **Pruebas:** seis nuevas (`conversacion-celular.test.ts` e `i6-uso.test.ts`), dos en `conversacion-movil.spec.ts` y una en el teléfono emulado. Con la app abierta: las 47 del celular, 22 de la PC y las 6 del teléfono, bien; no se corrieron las demás de la PC. En `pnpm test` entero pasaron 2733 y fallaron 3 que no son del celular (dos por tiempo), con la PC al 94 %; solas pasan. El arreglo que vino después se probó con sus pruebas, sin repetir la tanda entera.
+- **Comprobado:** `evidencia/AN-I16.md`, por otra IA, en dos vueltas. La primera encontró que un turno cortado decía «Con Continuar se retoma» donde no hay Continuar, también en la PC; arreglado.
+
 ### AN-I15, los frentes de un proyecto con su camino — 2026-12-23 (avance solo, T-320)
 - **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-frentes.html`):
   1. En Pendientes de un proyecto, debajo de Ahora, «Ver los frentes» abre la lista. Cada frente dice su nombre y lo que sigue en él, y si una IA trabaja ahí, si avanza solo y cuántas preguntas te esperan.
@@ -387,5 +407,5 @@
 (ninguna)
 
 ## Próximo paso
-Hacer el chat general en el celular: la conversación que en la PC está al lado de la grilla, para lo que no es de un proyecto (T-320, mediano, va sola). Antes de construir, su maqueta y sus criterios de aceptación. Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-554 (hasta dónde igualar) y tu mirada a lo nuevo en Q-559 y Q-561.
-**Leer antes:** `paridad.md` › Qué falta, en orden; `ux.md` › La conversación de un proyecto; `diseno-tecnico.md`.
+Con tu respuesta a Q-549 se construye la grabación de ideas habladas, y con Q-554, leer los documentos y comentar una maqueta desde el celular: hasta entonces no queda ningún paso que vaya solo. Te esperan también tu mirada a lo nuevo (Q-559, Q-561 y Q-562) y la prueba de la voz (Q-543).
+**Leer antes:** `paridad.md` › Qué falta, en orden; `diseno-tecnico.md`.
