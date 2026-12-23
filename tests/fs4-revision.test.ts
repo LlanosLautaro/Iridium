@@ -12,10 +12,13 @@ import { pasosSolos, revisionDe } from '../src/main/app/mapa'
 import { leerPreguntasAbiertas } from '../src/main/app/proyectos'
 import {
   AJUSTE_AVANCE_INICIAL,
+  clavesDeRevision,
   elegirPaso,
+  hayQueRevisar,
   type PasoSolo,
   type RespuestasSolas,
   type RevisionSola,
+  sinRevisar,
   TEXTO_REVISION,
   textoDe,
 } from '../src/main/core/avance'
@@ -233,6 +236,7 @@ describe('lo que se lee de un proyecto', () => {
       ],
       // En operación no hay hito en curso con ruta (T-165).
       hitoSinRuta: null,
+      quietos: [],
       llegaron: [],
     })
   })
@@ -330,5 +334,38 @@ describe('AvanceSolo con la revisión', () => {
     const { a, arrancados } = armar([revision({ ruta: 'C:\\P\\Apagado' })])
     await a.mirar()
     expect(arrancados).toEqual([])
+  })
+})
+
+// D-398: lo que espera un frente está escrito en palabras; si nadie vuelve a mirar, sigue quieto aunque ya haya pasado.
+describe('los frentes quietos se vuelven a mirar', () => {
+  const SEMANA = 7 * 24 * HORA
+  const leer = async (ruta: string, ahora = A_LAS_3, pregunta = '') => {
+    await escribir('docs/README.md', '# Docs\n\n**Framework:** 2026-11-17\n')
+    await escribir(
+      'docs/estado.md',
+      '# Estado\n\n## Hito actual\n10 — Operación — en curso\n\n## Módulos\n| Frente | Tipo | Paso | Estado |\n|---|---|---|---|\n' +
+        `| Medir (\`modulos/medir/estado.md\`) | sección | 7 | en curso |\n\n## Preguntas abiertas\n${pregunta || '(ninguna)'}\n`,
+    )
+    await escribir('docs/modulos/medir/estado.md', `# Estado del módulo: Medir\n\n## Ruta\n${ruta}\n`)
+    const d = await new Documentos().de(dir)
+    return revisionDe(d, { ruta: dir, nombre: 'Alfa' }, await leerPreguntasAbiertas(dir), ahora)
+  }
+  const ESPERA = '- [ ] Volver a medir (mediano, depende; cuando haya diez pruebas)'
+
+  it('entra en la revisión, una vez por semana, y el mensaje lo nombra', async () => {
+    const r = await leer(ESPERA)
+    expect(r.quietos).toMatchObject([{ frente: 'Medir', texto: 'Volver a medir (cuando haya diez pruebas)' }])
+    expect(hayQueRevisar(r)).toBe(true)
+    expect(textoDe({ tipo: 'revision', revision: r })).toContain('frentes quietos')
+    const revisados = new Set(clavesDeRevision(r))
+    expect(hayQueRevisar(sinRevisar(r, revisados))).toBe(false)
+    expect(hayQueRevisar(sinRevisar(await leer(ESPERA, A_LAS_3 + SEMANA), revisados))).toBe(true)
+  })
+
+  it('no entra si algo va solo o si una pregunta te espera', async () => {
+    expect((await leer(`${ESPERA}\n- [ ] Otra cosa (chico, sola)`)).quietos).toEqual([])
+    const q = '- **Q-1 — ¿Va?**\n  Tipo: consulta\n'
+    expect((await leer(`${ESPERA}\n- [ ] Otra cosa (Q-1, chico)`, A_LAS_3, q)).quietos).toEqual([])
   })
 })

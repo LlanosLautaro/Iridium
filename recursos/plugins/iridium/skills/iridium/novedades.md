@@ -117,3 +117,7 @@ Iridium arma la app instalada (`armar · abierta`) en una copia aparte del últi
 ## 2026-12-22 — Un plugin se comenta con F8
 Solo si: .iridium/plugins
 El usuario puede señalar algo de un plugin con código y comentarlo, como en una maqueta: llega un `R-n.md` con `**Plugin:**` (D-387, `referencias/plugins.md` › Comentar con F8). Si el proyecto tiene un plugin con `"vista": "propia"` que muestra cosas de un archivo del proyecto (los nodos de una pizarra, las filas de una tabla), poné en cada una `data-ref` con su id, así el comentario dice cuál es. Si no tiene ninguno así, no cambies nada.
+
+## 2026-12-23 — Ningún frente queda quieto sin decir por qué
+Solo si: docs/modulos
+El control marca tres casos más en la ruta de un frente o de un hito (D-398): un paso `depende` que en realidad espera al usuario («cuando quieras»); un paso sin `sola` ni pregunta que viene después de uno `depende`, que antes lo tapaba; y un paso sin `sola` que solo nombra preguntas ya procesadas. Repasá los frentes con pasos `[ ]` en los que nada va solo y ninguna `Q-n` abierta espera: comprobá si lo que esperan ya pasó, mirándolo (contá, leé el otro frente), no de memoria. Si pasó, sacales el `depende` y ponelos `sola`; si esperan al usuario, dejá la `Q-n` y nombrala en el paso. Desde ahora la revisión del avance solo vuelve a mirar los frentes quietos una vez por semana. Si no hay ninguno así, no cambies nada.

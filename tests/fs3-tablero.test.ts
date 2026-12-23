@@ -226,9 +226,12 @@ describe('El tablero Frentes (FS-I3)', () => {
       'No avanza sola: «Ordenar por fecha» te necesita',
     )
     // D-283: el que espera otro frente o algo que tiene que pasar lo dice, en lugar de «te necesita».
-    expect(motivo(con({ tamano: 'grande', sola: false, depende: true }))).toBe(
-      'No avanza sola: «Ordenar por fecha» depende de otra cosa',
-    )
+    const depende = con({ tamano: 'grande', sola: false, depende: true })
+    const soloDepende = { ...depende, pasos: depende.pasos.filter((p) => !p.espera) }
+    expect(motivo(soloDepende)).toBe('No avanza sola: «Ordenar por fecha» depende de otra cosa')
+    // D-398: uno que depende de otra cosa no tapa la pregunta que te espera.
+    expect(motivo(depende)).toMatch(/«Elegir la forma» espera tu respuesta a Q-5/)
+    expect(queSigue(depende.pasos)?.texto).toBe('Elegir la forma')
     expect(motivo(con(undefined))).toMatch(/«Ordenar por fecha» está sin evaluar/)
     expect(motivo(con({ tamano: 'chico', sola: true }, 'Q-9'))).toMatch(
       /«Elegir la forma» espera tu respuesta a Q-5/,
@@ -244,6 +247,15 @@ describe('El tablero Frentes (FS-I3)', () => {
     expect(tieneParaSola(procesar.pasos, ['chico'])).toBe(false)
     // Sin nada por hacer, nada que decir.
     expect(motivo({ ...galeria, estado: 'en uso', pasos: [] })).toBeNull()
+  })
+
+  it('un frente parado por una pregunta de otro la muestra (D-398)', async () => {
+    await escribir(
+      'docs/modulos/avisos/estado.md',
+      AVISOS.replace('## Ruta\n', '## Ruta\n- [ ] Seguir (Q-5, chico)\n'),
+    )
+    const avisos = (await mapa()).frentes.find((f) => f.clave === 'avisos')
+    expect(avisos?.preguntas.map((q) => q.codigo)).toEqual(['Q-6', 'Q-5'])
   })
 
   it('el aviso de apagado cuenta los frentes que tomaría prendido (T-179)', async () => {

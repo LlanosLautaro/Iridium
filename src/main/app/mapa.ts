@@ -2,6 +2,7 @@
 // ruta o, sin ella, los pasos del método), con lo aprobado sin lugar en la ruta y «Por empezar», que salen de
 // `trabajo.md` al leer. Antes del hito 10 o sin frentes, los hitos como camino, con los pasos del actual (D-142).
 
+import { enOrden, queSigue, quieto } from '../../compartido/frentes'
 import { comentariosDe, comentariosSinResponder, leerRecomendacion } from '../../compartido/ideas'
 import type {
   EstadoHito,
@@ -13,7 +14,7 @@ import type {
   PreguntaNueva,
 } from '../../compartido/puente'
 import { nombreDelHito, type TipoProyecto } from '../../compartido/tipos-proyecto'
-import type { PasoSolo, RevisionSola } from '../core/avance'
+import { MIRAR_QUIETOS_CADA_MS, type PasoSolo, type RevisionSola } from '../core/avance'
 import { tieneFramework } from '../core/control'
 import { leerGuia } from '../core/guia'
 import {
@@ -355,6 +356,14 @@ function frentesDe(
       : undefined
     ;(destino?.preguntas ?? nucleo).push(p)
   }
+  // La que espera un paso de este frente se ve también en él, aunque sea de otro: si no, el frente está parado por una
+  // pregunta y la tarjeta no lo dice.
+  for (const f of frentes)
+    for (const paso of enOrden(f.pasos)) {
+      const q = paso.marca === 'viene' ? preguntas.find((x) => x.codigo === paso.espera) : undefined
+      if (q && !f.preguntas.some((x) => x.codigo === q.codigo))
+        f.preguntas.push({ codigo: q.codigo, titulo: q.pregunta, tipo: q.tipo, frena: q.frena })
+    }
   return { frentes, porEmpezar, nucleo }
 }
 
@@ -571,7 +580,12 @@ const EVALUADA = /^\s*Evaluada el \d{4}-\d{2}-\d{2}/m
  * frente no nombra. Lo revisado queda escrito en los
  * documentos: no se vuelve a pedir.
  */
-export function revisionDe(d: DocumentosProyecto, proyecto: { ruta: string; nombre: string }): RevisionSola {
+export function revisionDe(
+  d: DocumentosProyecto,
+  proyecto: { ruta: string; nombre: string },
+  preguntas: PreguntaNueva[] = [],
+  ahora = Date.now(),
+): RevisionSola {
   const r: RevisionSola = {
     ruta: proyecto.ruta,
     nombre: proyecto.nombre,
@@ -606,7 +620,7 @@ export function revisionDe(d: DocumentosProyecto, proyecto: { ruta: string; nomb
     .filter((i) => !i.tamanoTexto)
     .map((i) => i.codigo)
     .slice(0, POR_REVISION)
-  const mapa = mapaDe(d, [])
+  const mapa = mapaDe(d, preguntas)
   if (mapa.tipo !== 'mapa') return r
   // Antes de operación (T-165): el hito en curso sin ruta, y los pasos de su ruta sin tamaño (menos el visto bueno, que
   // no lo toma el avance solo).
@@ -630,6 +644,7 @@ export function revisionDe(d: DocumentosProyecto, proyecto: { ruta: string; nomb
       r.pasos.push({ frente: `hito ${h.numero}`, cuantos: sinTamano.length, textos: sinTamano })
   }
   r.llegaron = []
+  r.quietos = []
   for (const f of mapa.frentes) {
     if (f.estado === 'en pausa' || f.error) continue
     const texto = d.texto(f.documento)
@@ -653,6 +668,10 @@ export function revisionDe(d: DocumentosProyecto, proyecto: { ruta: string; nomb
     contar(ruta.pasos)
     if (llego.length) r.llegaron.push({ frente: f.nombre, textos: llego })
     if (sinTamano.length) r.pasos.push({ frente: f.nombre, cuantos: sinTamano.length, textos: sinTamano })
+    // Quieto sin nada que te espere: que la IA mire si lo que espera ya pasó. Si ningún paso tiene tamaño, ya va arriba.
+    const sigue = quieto(f) && vienen > sinTamano.length ? queSigue(f.pasos) : null
+    if (sigue)
+      r.quietos.push({ frente: f.nombre, texto: sigue.texto, vez: Math.floor(ahora / MIRAR_QUIETOS_CADA_MS) })
     if (f.sinLugar.length) r.sinLugar.push({ frente: f.nombre, codigos: f.sinLugar.map((t) => t.codigo) })
     // Un frente descartado, como uno hecho, no pide pasos (T-255).
     if (!vienen && f.estado !== 'en uso' && !/^descartado\b/i.test(f.estadoTexto)) r.sinPasos.push(f.nombre)

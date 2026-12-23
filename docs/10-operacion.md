@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, las pruebas que fallaban solo todas a la vez (avance solo, T-326 y T-327):** (movido de `estado.md` el 2026-12-23) las viejas habían dejado miles de carpetas en la temporal de Windows y las nuevas tardaban en recorrerlas. Ahora cada corrida limpia lo suyo; los 8.615 restos viejos ya se borraron, como elegiste en Q-560. De paso salió un error de Iridium: dos IA que pedían un número a la vez podían recibir un error; ahora la segunda espera.
+
 **2026-12-23, un celular emulado para el evaluador (D-393):** (movido de `estado.md` el 2026-12-23) lo del celular ahora lo comprueba otra IA en un Android de verdad dentro de tu PC, sin ventana. En su primer uso mostró que el gesto Atrás cerraba la app desde cualquier pantalla: arreglado en la 0.21.1.
 
 **2026-12-23, el tamaño del contexto es siempre el cierto (avance solo, T-325 y D-394):** (movido de `estado.md` el 2026-12-23) con Haiku 5.5 son 400k y no 1M, así que un chat nuevo le conviene mucho antes de lo que decía el círculo. Opus y Sonnet siguen en 1M. Medido con la IA de verdad; llega con la próxima versión, sin prueba tuya.

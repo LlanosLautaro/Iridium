@@ -83,7 +83,7 @@
 - [x] Apps: las apps de Android de tus proyectos en el celular (T-236, AN-I5, Q-483: todo bien)
 - [x] Que el celular vuelva a hablar con la PC después de la actualización de Android (Q-488: todo bien)
 - [x] Probar en tu celular que el «Trabajando» sigue a la PC (Q-472)
-- [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
+- [ ] Usar el celular fuera de casa, con Tailscale (T-207, Q-563, mediano)
 - [x] La maqueta del chat de un proyecto en el celular: ver lo que hace la IA, escribirle, Continuar y Detener (T-267, `ux.md` › La conversación de un proyecto)
 - [x] Seguir el chat de un proyecto y mandarle algo desde el celular (T-267, AN-I6, D-349)
 - [x] Probar en tu celular la conversación con la IA de verdad y el reloj (AN-I6, Q-505, T-267)
@@ -115,7 +115,7 @@
 - [x] El chat general en el celular (T-320, AN-I16, D-397)
 - [ ] Mirar en tu celular el chat general (Q-562, chico)
 - [ ] Leer los documentos y comentar una maqueta desde el celular (T-320, Q-554, grande)
-- [ ] Compartir con Iridium desde otras apps (T-9, grande)
+- [ ] Compartir con Iridium desde otras apps: una foto, un enlace o un texto llega como idea a un proyecto (T-9, grande, sola)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 - [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543, chico)
 - [ ] Hablar con Claude y manejar Iridium por voz, si la prueba anda y decides abrir la PC a internet (T-310, Q-543, grande)
@@ -407,5 +407,5 @@
 (ninguna)
 
 ## Próximo paso
-Con tu respuesta a Q-549 se construye la grabación de ideas habladas, y con Q-554, leer los documentos y comentar una maqueta desde el celular: hasta entonces no queda ningún paso que vaya solo. Te esperan también tu mirada a lo nuevo (Q-559, Q-561 y Q-562) y la prueba de la voz (Q-543).
+Con tu respuesta a Q-549 se construye la grabación de ideas habladas, y con Q-554, leer los documentos y comentar una maqueta desde el celular. Mientras tanto va solo compartir con Iridium desde otras apps (T-9), que ya está en la definición. En Q-563 decides si se suma usarlo fuera de casa. Te esperan también tu mirada a lo nuevo (Q-559, Q-561 y Q-562) y la prueba de la voz (Q-543).
 **Leer antes:** `paridad.md` › Qué falta, en orden; `diseno-tecnico.md`.

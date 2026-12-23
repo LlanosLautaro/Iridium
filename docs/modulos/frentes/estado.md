@@ -1,7 +1,7 @@
 # Estado del módulo: Frentes
 
 **Tipo:** sección (el Mapa pasa a ser Frentes y el Arranque suma el avance solo; T-112, T-113)
-**Última actualización:** 2026-12-22
+**Última actualización:** 2026-12-23
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/compartido/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/tamanos.ts` · `src/compartido/juntar.ts`
 
@@ -51,6 +51,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que el aviso de los tamaños use el período del plan y avise solo lo que gasta de más (T-286, D-368)
 - [x] Que el avance solo no tome un proyecto cuya IA está por retomar, ni diga «falló» si no empezó (T-306)
 - [x] Que un paso espere a que tu respuesta esté procesada, no solo contestada (T-249)
+- [x] Que ningún frente quede quieto sin que alguien vuelva a mirar por qué (D-398)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

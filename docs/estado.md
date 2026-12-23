@@ -57,10 +57,10 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-23, los frentes quietos (D-398):** Agentes esperaba diez pruebas más y ya había quince: nadie volvía a mirar. Ahora la revisión del avance solo vuelve a mirar cada semana los frentes sin nada que vaya solo ni una pregunta, y el control marca tres huecos más.
 **2026-12-23, la consola que aparecía al probar Android (T-328):** ya no se ve; el teléfono emulado se prende escondido del todo.
 **2026-12-23, el chat general, desde el celular (avance solo, T-320, D-397):** arriba de la lista de Proyectos, la misma conversación que en la PC está al lado de la grilla. Comprobado por otra IA en el Android emulado; app 0.23.1, la miras en Q-562. De paso, un turno cortado en ese chat ya no te manda a un Continuar que ahí no existe, tampoco en la PC.
 **2026-12-23, los frentes de un proyecto, desde el celular (avance solo, T-320, D-396):** «Ver los frentes», en Pendientes, muestra los mismos que la PC y el camino de cada uno: lo hecho, lo que sigue y qué te espera. Comprobado por otra IA en el Android emulado; app 0.22.1, la miras en Q-561.
-**2026-12-23, las pruebas que fallaban solo todas a la vez (avance solo, T-326 y T-327):** las viejas habían dejado miles de carpetas en la temporal de Windows y las nuevas tardaban en recorrerlas. Ahora cada corrida limpia lo suyo; los 8.615 restos viejos ya se borraron, como elegiste en Q-560. De paso salió un error de Iridium: dos IA que pedían un número a la vez podían recibir un error; ahora la segunda espera.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -146,7 +146,15 @@
   Comprobado: `evidencia/AN-I16.md`
   - [ ] En Proyectos encontraste «Chat general» sin buscarlo y se entiende para qué es
   - [ ] Conversar ahí de una idea suelta o de varios proyectos te resulta cómodo
+- **Q-563 — ¿Sumo usar el celular fuera de casa ahora, o lo dejo para más adelante?**
+  Tipo: decisión · Frente: Android
+  Decide: Si la app del celular empieza a andar también fuera de tu Wi-Fi, con Tailscale (un programa que arma una red privada entre tus aparatos). Estaba anotado «cuando quieras», sin preguntártelo nunca. No frena lo demás del celular.
+  Contexto: T-207, de D-297: la primera versión anda solo en la Wi-Fi de la casa. Tailscale se conecta a través de su servicio en la nube, aunque tus datos viajan cifrados entre tus aparatos.
+  Opciones:
+  A) Más adelante (recomendada: primero cierra lo que ya está esperando del celular) — lo dejo en pausa y no te lo vuelvo a preguntar; el celular sigue solo en tu Wi-Fi
+  B) Ahora — lo construyo; después instalas Tailscale en la PC y en el celular, con una cuenta, y lo pruebas con los datos móviles
+  C) No lo quiero — lo descarto y sale de la lista
 
 ## Próximo paso
-Hacer el tipo Espacio, para los proyectos sin hitos (T-278, D-395, grande, va solo). Después, T-319 (F8 sin captura en apps Tauri), que falta medir, y T-322 (ver en el chat la imagen que nombra la IA), de tu comentario R-222. El celular ya no tiene pasos que vayan solos: con tus respuestas a Q-549 y Q-554 sigue, y con Q-552, los plugins que guardan cambios. En Q-559, Q-561 y Q-562 miras lo nuevo del celular.
+Hacer el tipo Espacio, para los proyectos sin hitos (T-278, D-395, grande, va solo). Después, T-319 (F8 sin captura en apps Tauri), que falta medir, y T-322 (ver en el chat la imagen que nombra la IA), de tu comentario R-222. También van solos volver a medir el evaluador (Agentes) y compartir con Iridium desde otras apps (Android, T-9). Con tus respuestas a Q-549, Q-554 y Q-563 sigue el celular, y con Q-552, los plugins que guardan cambios. En Q-559, Q-561 y Q-562 miras lo nuevo del celular.
 **Leer antes:** `modulos/tipos/estado.md` › Próximo paso; `modulos/tipos/sin-hitos.md`.

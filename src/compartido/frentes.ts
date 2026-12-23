@@ -16,10 +16,25 @@ export const enOrden = (pasos: PasoCamino[]): PasoCamino[] => pasos.flatMap((p) 
 /** Sin una pregunta que lo frene: ni sin responder ni con la respuesta sin procesar (T-249). */
 const libre = (p: PasoCamino) => p.espera === null && !p.procesar
 
-/** Lo que sigue (FS-6): el primero sin hacer que la IA puede hacer; si no hay, el que te espera; si no queda nada, null. */
+/**
+ * Lo que sigue (FS-6): el primero sin hacer que la IA puede hacer; si no hay, el que te espera; después, uno que
+ * `depende` de otra cosa (así no tapa tu pregunta); si no queda nada, null.
+ */
 export function queSigue(pasos: PasoCamino[]): PasoCamino | null {
   const vienen = enOrden(pasos).filter((p) => p.marca === 'viene')
-  return vienen.find(libre) ?? vienen[0] ?? null
+  return (
+    vienen.find((p) => libre(p) && !p.marcas?.depende) ?? vienen.find((p) => !libre(p)) ?? vienen[0] ?? null
+  )
+}
+
+/**
+ * Un frente quieto: le queda algo por hacer, pero la IA no puede tomar nada sola y tampoco hay una pregunta que te
+ * espere (ni una respuesta por procesar). Lo que espera está escrito en palabras, y solo leyéndolo se sabe si ya pasó.
+ */
+export function quieto(f: FrenteMapa): boolean {
+  if (f.error || f.estado === 'en pausa' || f.preguntas.length > 0) return false
+  const vienen = enOrden(f.pasos).filter((p) => p.marca === 'viene')
+  return vienen.length > 0 && vienen.every((p) => libre(p) && !(p.marcas?.sola && p.marcas.tamano))
 }
 
 /**
@@ -97,7 +112,7 @@ export function motivoSinAvance(
   const bloquea = vienen.find((p) => libre(p) && p.marcas?.sola && p.marcas.tamano)
   if (bloquea?.marcas?.tamano)
     return `No avanza sola: «${corto(bloquea.texto)}» es ${bloquea.marcas.tamano} y Ajustes deja tomar ${LISTA_TAMANOS(ajuste.tamanos)}`
-  const sigue = vienen.find(libre) ?? vienen[0]
+  const sigue = queSigue(f.pasos)
   if (!sigue)
     return f.sinLugar.length > 0 ? 'No avanza sola: lo aprobado todavía no tiene lugar en la ruta' : null
   if (sigue.espera) return `No avanza sola: «${corto(sigue.texto)}» espera tu respuesta a ${sigue.espera}`

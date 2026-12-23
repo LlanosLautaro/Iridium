@@ -1837,7 +1837,7 @@ export function registrarPuente(s: Servicios): Puente {
             t.framework && typeof t.framework === 'object' ? (t.framework.novedades ?? []) : []
           return {
             pasos: pasosSolos(d, preguntas, proyecto),
-            revision: revisionDe(d, proyecto),
+            revision: revisionDe(d, proyecto, preguntas),
             alDia: novedades.length > 0 ? { ...proyecto, novedades } : null,
           }
         } catch {

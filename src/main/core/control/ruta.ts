@@ -35,8 +35,12 @@ export function codigosQueExisten(
     const m = /^evidencia\/(Q-\d+)\.md$/i.exec(r)
     if (m?.[1]) q.add(m[1].toUpperCase())
   }
+  // Las que siguen en «Preguntas abiertas»: un paso que solo nombra otras no espera nada.
+  const abiertas = new Set(
+    estados.flatMap((e) => [...e.matchAll(/^\s*[-*]\s+\*\*(Q-\d+)\s+—/gm)].map((m) => m[1] ?? '')),
+  )
   const t = new Set([...(trabajo ?? '').matchAll(/^##\s+(T-\d+)\s+—/gm)].map((m) => m[1] ?? ''))
-  return { q, t }
+  return { q, t, abiertas }
 }
 
 /**
@@ -58,6 +62,10 @@ function avisosDeMarcas(linea: string, p: PasoRuta): string[] {
     )
   return r
 }
+
+/** Un `depende` que en realidad espera al usuario (D-361): eso es una `Q-n`, o nadie se entera de que lo espera. */
+const ESPERA_AL_USUARIO =
+  /\bcuando\s+(?:(?:tú|el usuario)\s+)?(?:(?:lo|la|los|las)\s+)?(?:quieras|arranques|decidas|elijas|digas|pidas|quiera|decida|elija|diga|pida)(?![a-záéíóúñ])/i
 
 /**
  * Lo que se revisa de los pasos de una ruta, la de un frente o la de un hito (T-165): las marcas, que los códigos
@@ -96,13 +104,15 @@ export function avisosDePasos(
   // Lo que sigue y no va solo tiene que decir qué espera (D-n de esta regla): un paso con tamaño, sin `sola` y sin
   // una `Q-n` hace que Frentes diga «te necesita» sin nada en la Bandeja, y el frente queda quieto sin que se sepa.
   const enOrden = (ps: PasoRuta[]): PasoRuta[] => ps.flatMap((p) => [p, ...enOrden(p.ramas)])
-  const sigue = enOrden(ruta.pasos).find((p) => p.marca === 'viene')
-  if (!enPausa && sigue?.tamano && !sigue.sola && !sigue.depende && sigue.preguntas.length === 0)
+  // Un `depende` no tapa al que viene después, y una `Q-n` ya procesada no es una espera.
+  const sigue = enOrden(ruta.pasos).find((p) => p.marca === 'viene' && !p.depende)
+  const espera = sigue?.preguntas.some((q) => existen.abiertas.has(q) || !existen.q.has(q))
+  if (!enPausa && sigue?.tamano && !sigue.sola && !espera)
     avisos.push({
       regla: 'ruta',
       archivo,
       linea: sigue.linea,
-      texto: `«${sigue.texto}» es lo que sigue, no va \`sola\` y no nombra qué espera del usuario: deja la \`Q-n\` con lo que le pides y nómbrala en el paso, o márcalo \`sola\` si no hace falta (pártelo si una parte puede ir sola); si espera otro frente o algo que tiene que pasar, \`depende\` y de qué en el paso`,
+      texto: `«${sigue.texto}» es lo que sigue, no va \`sola\` y no nombra una pregunta abierta con lo que espera del usuario: deja la \`Q-n\` con lo que le pides y nómbrala en el paso, o márcalo \`sola\` si no hace falta (pártelo si una parte puede ir sola); si espera otro frente o algo que tiene que pasar, \`depende\` y de qué en el paso`,
     })
   // Un `depende` que espera algo que ya se hizo (D-361): el frente se ve quieto, «depende de otra cosa», aunque ya
   // podría seguir. Cuenta lo que nombra el motivo: los `T-n` cerrados y las iteraciones de un paso hecho de esta ruta.
@@ -113,6 +123,13 @@ export function avisosDePasos(
   )
   if (!enPausa)
     for (const p of enOrden(ruta.pasos).filter((x) => x.marca === 'viene' && x.depende)) {
+      if (ESPERA_AL_USUARIO.test(lineas[p.linea - 1] ?? ''))
+        avisos.push({
+          regla: 'ruta',
+          archivo,
+          linea: p.linea,
+          texto: `«${p.texto}» es \`depende\`, pero espera al usuario: deja la \`Q-n\` que se lo pregunta y nómbrala en el paso en lugar de \`depende\``,
+        })
       const espera = esperaDeDepende(lineas[p.linea - 1] ?? '')
       const listo = (c: string) => (c.startsWith('T-') ? cerrados.has(c) : iteracionesHechas.has(c))
       if (espera.length > 0 && espera.every(listo))

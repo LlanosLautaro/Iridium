@@ -336,7 +336,15 @@ export interface RevisionSola {
   hitoSinRuta?: string | null
   /** Los pasos `depende` de un frente que esperaban un hito que ya llegó (T-165): la IA les saca el `depende`. */
   llegaron?: { frente: string; textos: string[] }[]
+  /**
+   * Los frentes quietos: les queda algo, nada va solo y ninguna pregunta te espera. `texto`: lo que sigue; `vez`: el
+   * período en que se miran, para volver a mirarlos aunque ya se hayan revisado (lo que esperan puede haber pasado).
+   */
+  quietos?: { frente: string; texto: string; vez: number }[]
 }
+
+/** Cada cuánto se vuelve a mirar un frente quieto. */
+export const MIRAR_QUIETOS_CADA_MS = 7 * 24 * 3_600_000
 
 /** Un proyecto con novedades del framework sin aplicar (T-188): el avance solo lo pone al día como un paso más. */
 export interface AlDiaSolo {
@@ -376,7 +384,8 @@ export const hayQueRevisar = (r: RevisionSola): boolean =>
   r.nucleo.length > 0 ||
   r.sinLugar.length > 0 ||
   !!r.hitoSinRuta ||
-  (r.llegaron?.length ?? 0) > 0
+  (r.llegaron?.length ?? 0) > 0 ||
+  (r.quietos?.length ?? 0) > 0
 
 /**
  * Las claves de lo que una revisión manda a mirar (Q-419): cada idea, cada trabajo del Núcleo, cada paso sin tamaño,
@@ -393,6 +402,7 @@ export function clavesDeRevision(r: RevisionSola): string[] {
     ...r.sinPasos.map((f) => `sin-pasos|${f}`),
     ...(r.hitoSinRuta ? [`hito-sin-ruta|${r.hitoSinRuta}`] : []),
     ...(r.llegaron ?? []).flatMap((f) => f.textos.map((t) => `llego|${f.frente}|${t}`)),
+    ...(r.quietos ?? []).map((f) => `quieto|${f.frente}|${f.texto}|${f.vez}`),
   ]
 }
 
@@ -428,6 +438,7 @@ export function sinRevisar(r: RevisionSola, revisados: ReadonlySet<string>): Rev
       const textos = f.textos.filter((t) => nuevo(`llego|${f.frente}|${t}`))
       return textos.length ? [{ ...f, textos }] : []
     }),
+    quietos: (r.quietos ?? []).filter((f) => nuevo(`quieto|${f.frente}|${f.texto}|${f.vez}`)),
   }
 }
 
@@ -542,6 +553,9 @@ export function textoDe(e: Eleccion): string {
       r.hitoSinRuta ? `el hito en curso no tiene ruta: ${r.hitoSinRuta}` : null,
       r.llegaron?.length
         ? `pasos de un frente que esperaban un hito que ya llegó: ${r.llegaron.map((f) => `${f.frente} (${f.textos.map((t) => `«${t}»`).join(', ')})`).join(', ')}`
+        : null,
+      r.quietos?.length
+        ? `frentes quietos, sin nada que vaya solo ni una pregunta abierta (mira si lo que esperan ya pasó): ${r.quietos.map((f) => `${f.frente} («${f.texto}»)`).join(', ')}`
         : null,
     ].filter(Boolean)
     return `Avance solo: revisión. Revisa, sin hacer el trabajo, ${partes.join('; ')}.`

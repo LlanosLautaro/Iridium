@@ -315,6 +315,7 @@
 | D-395 | 2026-12-23 | Tipos de proyecto | 7 | El tipo de proyecto sin hitos se llama Espacio y muestra primero lo que falta | vigente |
 | D-396 | 2026-12-23 | Android | AN-I15 | Los frentes en el celular van dentro de Pendientes, solo para mirar, y salen de la misma lista que la PC | vigente |
 | D-397 | 2026-12-23 | Android | AN-I16 | El chat general se abre desde Proyectos en el celular y es la misma pantalla del chat de un proyecto, sin Continuar | vigente |
+| D-398 | 2026-12-23 | Frentes, framework y control | 10 | Ningún frente queda quieto sin que alguien vuelva a mirar por qué | vigente |
 
 ---
 
@@ -6980,3 +6981,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Se encuentra donde ya se busca en la PC, y lo que mejore en un chat vale para los dos.
 
 **Consecuencias:** Con una Iridium de antes, o sin la carpeta del chat general, la fila no aparece. Donde no hay Continuar, en la PC y en el celular, los avisos de un turno cortado dicen que se retoma al escribirle de nuevo.
+
+## D-398 — Ningún frente queda quieto sin que alguien vuelva a mirar por qué
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Frentes, framework y control
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El usuario volvió a ver frentes sin nada que vaya solo y sin nada en la Bandeja (ya había pasado: D-283, D-361). Medido con los lectores de Iridium en todos los proyectos: Agentes esperaba «diez respuestas más» y ya había quince, pero la condición está en palabras y nadie la volvía a mirar; Android tenía dos pasos sin `sola` ni pregunta tapados por uno `depende`, y un `depende` «cuando quieras»; otro proyecto tenía un frente parado por una pregunta que solo se veía en otro frente.
+
+**Opciones consideradas:**
+1. Corregir solo las rutas que están mal hoy: vuelve a pasar
+2. Que el control prohíba `depende` sin un código comprobable: hay esperas reales que no tienen código (un juego de verdad, reiniciar la PC)
+3. Que la revisión del avance solo vuelva a mirar los frentes quietos cada semana, y cerrar los huecos del control: elegida
+
+**Decisión:** Un frente quieto (le queda algo, nada va solo y ninguna pregunta espera) entra en la revisión del avance solo, que comprueba si lo que espera ya pasó; si sigue esperando, se vuelve a mirar a la semana. El control marca además un `depende` que espera al usuario, un paso sin marca detrás de un `depende` y un paso que solo nombra preguntas ya procesadas. En Frentes, un frente parado por una pregunta de otro la muestra, y un paso `depende` ya no tapa la pregunta que espera.
+
+**Motivo:** Lo que está escrito en palabras solo se comprueba leyéndolo: una regla del control no alcanza, hace falta que alguien vuelva a mirar.
+
+**Consecuencias:** Una revisión chica por semana en cada proyecto con un frente quieto, con el avance solo prendido. Una pregunta que espera un paso de otro frente cuenta en los dos en Frentes; en la Bandeja sigue una sola vez. Los demás proyectos reciben la novedad del framework. `compartido/frentes.ts` › `quieto`, `app/mapa.ts` › `revisionDe`, `core/control/ruta.ts`.

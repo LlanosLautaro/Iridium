@@ -224,11 +224,12 @@ test('un cambio en la PC aparece solo, y sin la PC se ve lo último', async () =
     'docs/estado.md': ESTADO,
     'docs/modulos/galeria/estado.md': `# Estado del módulo: Galería\n\n## Ruta\n${RUTA_GALERIA.replace('  - [ ] Las', '  - [x] Las')}\n`,
   })
-  await expect(pagina.locator('.tramo.foco')).toContainText('Compartir un álbum', { timeout: 20_000 })
+  // «Compartir un álbum» depende de otra cosa: no tapa a lo que sí se puede hacer (D-398).
+  await expect(pagina.locator('.tramo.foco')).toContainText('el número 1', { timeout: 20_000 })
   await celular.cerrar()
   pc = null
   await expect(pagina.getByText('Tu PC no responde').first()).toBeVisible({ timeout: 40_000 })
-  await expect(pagina.locator('.tramo.foco')).toContainText('Compartir un álbum')
+  await expect(pagina.locator('.tramo.foco')).toContainText('el número 1')
   await pagina.goBack()
   await expect(fila('Paquetes')).toBeVisible()
   await expect(fila('Paquetes')).not.toContainText('Trabajando')

@@ -336,3 +336,40 @@ describe('un depende que espera algo ya hecho', () => {
     expect(deRuta(archivos('## Ruta\n- [ ] Algo (grande, depende; cuando haya un juego)\n'))).toEqual([])
   })
 })
+
+// D-398: un frente quedaba quieto sin nada en la Bandeja y el control no decía nada.
+describe('nada tapa a un paso que no dice qué espera', () => {
+  it('un depende no tapa al que viene después', () => {
+    const avisos = deRuta(
+      archivos(
+        '## Ruta\n- [ ] El juego (grande, depende; cuando haya un juego)\n- [ ] Compartir (T-52, grande)\n',
+      ),
+    )
+    expect(avisos.map((a) => [a.linea, a.texto.slice(0, 32)])).toEqual([
+      [3, '«Compartir» es lo que sigue, no '],
+    ])
+  })
+
+  it('una pregunta ya procesada no es una espera; una abierta sí', () => {
+    const base = archivos('## Ruta\n- [ ] Construirlo (Q-9, grande)\n')
+    const con = {
+      ...base,
+      respuestas: new Map([['Q-9', '# Q-9 — ¿Va?\n\n> Procesada el 2026-12-01 → D-1\n']]),
+    }
+    expect(deRuta(con).map((a) => a.linea)).toEqual([2])
+    const estados = con.estados.map((e) =>
+      e.ruta === 'docs/estado.md'
+        ? { ...e, texto: `${e.texto}\n## Preguntas abiertas\n- **Q-9 — ¿Va?**\n  Tipo: consulta\n` }
+        : e,
+    )
+    expect(deRuta({ ...con, estados })).toEqual([])
+  })
+
+  it('un depende que espera al usuario es una pregunta', () => {
+    for (const x of ['cuando quieras usarlo afuera', 'cuando lo arranques', 'cuando el usuario decida'])
+      expect(deRuta(archivos(`## Ruta\n- [ ] Tailscale (mediano, depende; ${x})\n`))).toHaveLength(1)
+    expect(deRuta(archivos('## Ruta\n- [ ] Medir (mediano, depende; cuando haya diez pruebas)\n'))).toEqual(
+      [],
+    )
+  })
+})

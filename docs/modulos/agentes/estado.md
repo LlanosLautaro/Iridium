@@ -33,7 +33,7 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - [x] Que la pasada del evaluador saque todo lo que una IA puede sacar, no solo casillas (T-271, D-348)
 - [x] Medir el evaluador con sus informes: qué encontró antes que vos y cuánto gasta (`medicion.md`)
 - [x] Cerrar la medición con tus respuestas y mostrarte los números para decidir si sigue (Q-509)
-- [ ] Volver a medir con diez pruebas más y traerte los números (D-354, mediano, depende; cuando haya diez respuestas más a pruebas con «Comprobado:»)
+- [ ] Volver a medir con diez pruebas más y traerte los números (D-354, mediano, sola)
 - [ ] Sus críticas a la vista: una conversación propia y el registro del avance solo, con su chip de color (grande, depende; si la segunda medición lo pide, D-354)
 - [ ] La lista de UI/UX, apoyada en el design system y en las referencias de Diseño (mediano, depende; cuando Diseño tenga su repositorio de referencias)
 - [ ] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista (mediano, depende; con la segunda medición, D-354)
@@ -54,5 +54,5 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - **2026-12-13 — El gasto del evaluador.** El informe (`docs/evidencia/<ID>.md`) lleva `**Gasto:** 52 mil tokens en 9 min`, una pasada por « · », o `sin medir` y por qué; lo escribe la IA que abrió al evaluador con lo que dice el resultado del subagente (`referencias/evaluador.md`). Iridium lo lee (`core/comprobado.ts`, `leerGasto`: las pasadas y la suma) y el control marca uno que no se entiende y, en un proyecto al día con la novedad «El informe del evaluador anota cuánto gastó», uno que falta. PR-I4 y PR-I5 quedaron `sin medir`. Sin nada para ver en la app: no pasó por el evaluador. Pruebas en `tests/t262-comprobado.test.ts`.
 
 ## Próximo paso
-Nada por ahora (D-354): volver a medir cuando haya diez respuestas más a pruebas con `Comprobado:` (van siete; se cuentan desde Q-509).
+Volver a medir el evaluador (D-354; va solo): ya hay quince respuestas más a pruebas con `Comprobado:` desde Q-509 (Q-511, Q-512, Q-514, Q-515, Q-516, Q-518, Q-522, Q-523, Q-525, Q-526, Q-533, Q-534, Q-535, Q-542 y Q-548). Qué falló, de qué tipo y cuánto costó, y los números en una `Q-n`.
 **Leer antes:** `medicion.md` › El resultado (2026-12-15).
