@@ -7,7 +7,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { extname, join, normalize, resolve } from 'node:path'
 import { type Browser, chromium, expect, type Page, test } from '@playwright/test'
-import type { EstadoCelular } from '../../src/compartido/celular'
+import type { AvanceDelProyecto, EstadoCelular } from '../../src/compartido/celular'
 import type { RenglonArranqueVista, TarjetaProyecto } from '../../src/compartido/puente'
 import { archivoCelular } from '../../src/main/infra/celular'
 import { redFalsa } from '../../src/main/infra/red-local'
@@ -43,12 +43,15 @@ const renglon = (
   cuando: number,
   texto: string,
   estado: 'trabajando' | 'terminada' | 'detenida',
+  preguntas = 0,
 ): RenglonArranqueVista => ({
   cuando,
   resultado: 'arranco',
-  proyecto: { ruta: 'C:\\Proyectos\\Alfa', nombre: 'Alfa', estado, preguntas: 0, frenan: 0 },
+  proyecto: { ruta: 'C:\\Proyectos\\Alfa', nombre: 'Alfa', estado, preguntas, frenan: 0 },
   avance: { frente: 'paquetes', texto },
 })
+
+const DIA = 86_400_000
 
 /** El ícono de Beta (T-241): un círculo violeta. */
 const ICONO = `data:image/svg+xml;base64,${Buffer.from(
@@ -62,6 +65,10 @@ let navegador: Browser
 let celular: Celular
 let pc: Celular | null = null
 let pagina: Page
+/** Cómo está el avance solo de Alfa en la PC; `vieja`, una Iridium que todavía no lo maneja desde el celular. */
+let como: AvanceDelProyecto
+let vieja: boolean
+let frenado: boolean
 
 test.beforeAll(async () => {
   const movil = resolve('movil')
@@ -85,6 +92,9 @@ test.afterAll(async () => {
 })
 
 test.beforeEach(async () => {
+  como = { prendido: true, enLaPc: true }
+  vieja = false
+  frenado = false
   dir = await mkdtemp(join(tmpdir(), 'iridium-movil-'))
   celular = new Celular({
     certificado: certificadoDeLaPrueba,
@@ -97,6 +107,7 @@ test.beforeEach(async () => {
       raiz: 'C:\\Proyectos',
       proyectos: [
         tarjeta('Alfa', {
+          framework: { avisos: [] },
           hito: {
             numero: 10,
             nombre: 'Operación',
@@ -117,21 +128,42 @@ test.beforeEach(async () => {
     // Alfa avanza solo ahora y ya hizo dos pasos hoy (uno se cortó); Gamma, en una copia en paralelo.
     avance: async () => ({
       vivos: [
-        { proyecto: 'C:\\Proyectos\\Alfa', paso: 'La migración de los paquetes' },
+        ...(frenado
+          ? []
+          : [{ proyecto: 'C:\\Proyectos\\Alfa', paso: 'La migración de los paquetes', cuando: hoyA(14, 0) }]),
         {
           proyecto: 'C:\\Proyectos\\Gamma, un proyecto con un nombre bastante largo',
           paso: 'Las fuentes de la exploración, con todo lo que se encontró en la semana',
+          cuando: null,
         },
       ],
       renglones: [
         renglon(hoyA(8, 12), 'Leer los paquetes guardados y contar los que cambian', 'terminada'),
         renglon(hoyA(7, 40), 'Las pruebas de la migración', 'detenida'),
-        renglon(hoyA(14, 0), 'La migración de los paquetes', 'trabajando'),
+        renglon(hoyA(14, 0), 'La migración de los paquetes', frenado ? 'detenida' : 'trabajando'),
+        { ...renglon(hoyA(21, 15) - DIA, 'Comparar dos paquetes', 'terminada'), agotado: true },
+        renglon(hoyA(23, 40) - DIA, 'Las fuentes de los paquetes', 'terminada', 2),
+        renglon(hoyA(4, 22) - 3 * DIA, 'Exportar un paquete armado', 'detenida'),
       ],
       ahora: Date.now(),
       // En Beta trabaja una IA tuya (T-240).
       tuyas: ['C:\\Proyectos\\Beta'],
     }),
+    get manejarAvance() {
+      if (vieja) return undefined
+      return {
+        estado: async () => como,
+        prender: async (_: string, prendido: boolean) => {
+          como = { ...como, prendido }
+        },
+        frenar: async () => {
+          await new Promise((r) => setTimeout(r, 400))
+          const n = frenado ? 0 : 1
+          frenado = true
+          return n
+        },
+      }
+    },
     // El ícono de Beta va tal cual: achicarlo es de Electron (T-241).
     achicarIcono: (icono) => icono,
     alCambio: (_e: EstadoCelular) => {},
@@ -167,7 +199,7 @@ test.afterEach(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
-test('cada fila dice lo que avanza solo y un proyecto, lo que avanzó hoy', async () => {
+const emparejar = async () => {
   await pagina.goto('http://localhost/')
   const e = await celular.emparejar()
   if (e.tipo !== 'emparejando') throw new Error(`no quedó emparejando: ${e.tipo}`)
@@ -176,6 +208,11 @@ test('cada fila dice lo que avanza solo y un proyecto, lo que avanzó hoy', asyn
   await pagina.getByPlaceholder('192.168.1.34').fill(e.direccion)
   await pagina.getByRole('button', { name: 'Emparejar', exact: true }).click()
   await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
+}
+
+test('cada fila dice lo que avanza solo y un proyecto, lo que avanzó hoy', async () => {
+  vieja = true
+  await emparejar()
 
   // La marca, en Alfa y en Gamma; Beta no avanza.
   await expect(pagina.getByText('Avanza solo: La migración de los paquetes')).toBeVisible()
@@ -200,6 +237,9 @@ test('cada fila dice lo que avanza solo y un proyecto, lo que avanzó hoy', asyn
   await expect(pasos).toHaveCount(3)
   await expect(pasos.nth(0)).toContainText('Ahora: La migración de los paquetes')
   await expect(pasos.nth(0)).toContainText('en curso')
+  // Una Iridium de antes no lo maneja: ni interruptor ni Frenar.
+  await expect(pagina.getByRole('switch')).toHaveCount(0)
+  await expect(pagina.getByRole('button', { name: 'Frenar' })).toHaveCount(0)
   await expect(pasos.nth(1)).toContainText('Leer los paquetes guardados y contar los que cambian')
   await expect(pasos.nth(1)).toContainText('08:12')
   await expect(pasos.nth(2)).toContainText('07:40 · se cortó')
@@ -210,4 +250,54 @@ test('cada fila dice lo que avanza solo y un proyecto, lo que avanzó hoy', asyn
   await pagina.getByRole('button', { name: /Beta/ }).click()
   await expect(pagina.getByRole('heading', { name: 'Te esperan' })).toBeVisible()
   await expect(pagina.getByRole('heading', { name: 'Avanzó solo' })).toHaveCount(0)
+})
+
+test('frenar, apagar y los días anteriores desde el celular (AN-I12)', async () => {
+  await emparejar()
+  await pagina.getByRole('button', { name: /Alfa/ }).click()
+  const interruptor = pagina.getByRole('switch', { name: 'Avance solo en este proyecto' })
+  const nota = pagina.locator('.avance-cel .titulo-avance + p')
+  const pasos = pagina.locator('.paso-hecho')
+  await expect(interruptor).toBeChecked()
+  await expect(nota).toContainText('sigue sola los pasos marcados')
+  await pagina.locator('.avance-cel').scrollIntoViewIfNeeded()
+  await pagina.screenshot({ path: 'test-results/an12-trabajando.png' })
+
+  // Frenar: mientras tanto lo dice, y el paso queda cortado.
+  await pagina.getByRole('button', { name: 'Frenar' }).click()
+  await expect(pagina.getByRole('button', { name: 'Frenando…' })).toBeDisabled()
+  await expect(pagina.locator('.dicho-avance')).toContainText('Puede tomar otro paso')
+  await expect(pagina.getByRole('button', { name: /Fren/ })).toHaveCount(0)
+  await expect(pasos.first()).toContainText('14:00 · se cortó')
+  await pagina.screenshot({ path: 'test-results/an12-frenado.png' })
+
+  // Apagar, y el apagado de los Ajustes de la PC.
+  await interruptor.click()
+  await expect(interruptor).not.toBeChecked()
+  await expect(nota).toContainText('no toma nada de este proyecto')
+  expect(como.prendido).toBe(false)
+  await pagina.screenshot({ path: 'test-results/an12-apagado.png' })
+  como = { prendido: false, enLaPc: false }
+  await interruptor.click()
+  await expect(nota).toContainText('en ningún proyecto')
+
+  // Los días anteriores, un día por bloque; Atrás vuelve a Pendientes.
+  await pagina.getByRole('button', { name: 'Días anteriores' }).click()
+  await expect(pagina.locator('.bloque-titulo')).toHaveCount(2)
+  await expect(pagina.locator('.bloque-titulo').first()).toHaveText('Ayer')
+  await expect(pasos).toHaveCount(3)
+  await expect(pasos.nth(0)).toContainText('23:40 · dejó 2 preguntas')
+  await expect(pasos.nth(1)).toContainText('21:15 · sin uso')
+  await expect(pasos.nth(2)).toContainText('04:22 · se cortó')
+  await pagina.screenshot({ path: 'test-results/an12-dias.png' })
+  await pagina.goBack()
+  await expect(interruptor).toBeVisible()
+
+  // Sin la PC se ve lo último y no se toca nada; los días anteriores siguen.
+  await celular.cerrar()
+  pc = null
+  await expect(pagina.getByText('Tu PC no responde').first()).toBeVisible({ timeout: 30_000 })
+  await expect(interruptor).toBeDisabled()
+  await pagina.getByRole('button', { name: 'Días anteriores' }).click()
+  await expect(pasos).toHaveCount(3)
 })

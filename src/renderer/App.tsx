@@ -74,6 +74,9 @@ function useConexion() {
       api.alCambiarAjustesIa((ajustesIa) =>
         usarEstado.setState((s) => ({ preferencias: { ...s.preferencias, ajustesIa } })),
       ),
+      api.alCambiarAvanceApagado((avanceApagado) =>
+        usarEstado.setState((s) => ({ preferencias: { ...s.preferencias, avanceApagado } })),
+      ),
       // Desde el celular se siguió otra conversación: la ventana la muestra, como al elegirla en el reloj (T-320).
       api.alElegirConversacion((c) => {
         const s = usarEstado.getState()

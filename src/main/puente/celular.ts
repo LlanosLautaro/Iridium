@@ -11,6 +11,7 @@ import { type AdjuntoPedido, MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import type {
   AnterioresCelular,
   AppDeProyecto,
+  AvanceDelProyecto,
   AvisosCelular,
   BorradorCelular,
   CelularEmparejado,
@@ -29,12 +30,15 @@ import type {
   LeidaCelular,
   OfertaAppCelular,
   PcEncontrada,
+  PedidoAvance,
   PedidoConversacion,
   PedidoDecidirIdea,
   PedidoError,
   PedidoIdea,
   PedidoRespuesta,
   PreguntaEntera,
+  ProyectoAbierto,
+  ResultadoAvance,
   ResultadoConversacion,
   ResultadoDecidirIdea,
   ResultadoErrorCelular,
@@ -85,6 +89,7 @@ import {
   proyectoAbierto,
   proyectoCelular,
   proyectosCelular,
+  puedeAvanzar,
   SIN_AVANCE,
   sitiosDePreguntas,
   type VistasParaCelular,
@@ -218,6 +223,8 @@ export interface DependenciasCelular {
   idea?: IdeasParaCelular
   /** Lo que avanza y avanzó solo (la marca de cada fila y «Avanzó solo»); sin esto, nada avanza. */
   avance?: () => Promise<AvanceParaCelular>
+  /** Prender, apagar y frenar el avance solo de un proyecto (T-320); sin esto, el celular solo lo muestra. */
+  manejarAvance?: ManejoDelAvance | undefined
   /**
    * Achica el ícono de un proyecto para el celular (T-241); null si no se puede. Sin esto, la fila muestra la inicial.
    */
@@ -265,6 +272,14 @@ export interface ConversacionParaCelular {
   uso?: () => UsoCelular
   /** Las copias en paralelo abiertas del proyecto, con su carpeta (T-320). */
   frentes?: (ruta: string) => Promise<(FrenteEnParalelo & { carpeta: string })[]>
+}
+
+/** Lo que el celular usa del avance solo de un proyecto (T-320): lo mismo que la tarjeta y Ajustes › Este proyecto. */
+export interface ManejoDelAvance {
+  estado: (ruta: string) => Promise<AvanceDelProyecto>
+  prender: (ruta: string, prendido: boolean) => Promise<void>
+  /** Detiene los pasos que trabajan en el proyecto y en sus copias; cuántos eran. */
+  frenar: (ruta: string) => Promise<number>
 }
 
 /** Lo que el celular usa de Ideas de la PC para abrir y decidir una (T-320); `ruta` null, las sueltas del inicio. */
@@ -852,6 +867,36 @@ export class Celular {
     }
   }
 
+  /** Un proyecto por dentro, con su avance solo si se puede manejar (T-320). */
+  private async abierto(t: TarjetaProyecto): Promise<ProyectoAbierto> {
+    const manejar = puedeAvanzar(t) ? this.d.manejarAvance : undefined
+    const [p, a, avance] = await Promise.all([
+      this.d.preguntas(t.ruta),
+      this.avance(),
+      manejar?.estado(t.ruta),
+    ])
+    return proyectoAbierto(t, p, a, this.icono, avance)
+  }
+
+  /** Prender, apagar o frenar el avance solo de un proyecto (T-320); null si no está o no se maneja desde acá. */
+  private async manejarAvance(id: string, accion: PedidoAvance['accion']): Promise<ResultadoAvance | null> {
+    const manejar = this.d.manejarAvance
+    const t = manejar ? await this.tarjeta(id) : null
+    if (!manejar || !t || !puedeAvanzar(t)) return null
+    try {
+      let frenados = 0
+      if (accion === 'frenar') frenados = await manejar.frenar(t.ruta)
+      else await manejar.prender(t.ruta, accion === 'prender')
+      const que = accion === 'frenar' ? `frenó ${frenados}` : accion === 'prender' ? 'prendió' : 'apagó'
+      this.d.registrar(`Celular: ${que} en el avance solo de ${t.nombre}`)
+      return { tipo: 'hecho', proyecto: await this.abierto(t), frenados }
+    } catch (e) {
+      const mensaje = e instanceof Error ? e.message : String(e)
+      this.d.registrar(`Celular: no se pudo ${accion} el avance solo de ${t.nombre}: ${mensaje}`)
+      return { tipo: 'no', mensaje }
+    }
+  }
+
   /** Le dice al celular que una respuesta puede llevar fotos (T-320). */
   private readonly conFotos = (q: PreguntaEntera): PreguntaEntera =>
     this.d.pegar ? { ...q, puedeFotos: true } : q
@@ -1338,10 +1383,9 @@ export class Celular {
       },
       proyecto: async (id) => {
         const t = await this.tarjeta(id)
-        if (!t) return null
-        const [p, a] = await Promise.all([this.d.preguntas(t.ruta), this.avance()])
-        return proyectoAbierto(t, p, a, this.icono)
+        return t ? this.abierto(t) : null
       },
+      manejarAvance: (id, p) => this.unaVez(p.pedido, () => this.manejarAvance(id, p.accion)),
       bandeja: async () => {
         const lista = await this.d.proyectos()
         const con =

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · El avance solo de un proyecto</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* El avance solo de un proyecto desde el celular (T-320), en Pendientes: el interruptor de Ajustes › Este proyecto de
+     la PC al lado del título, lo que trabaja ahora con Frenar a la derecha, lo de hoy y el botón que abre los días
+     anteriores, un día por bloque como Novedades. */
+  .abajo-cel.de-proyecto { grid-template-columns: repeat(4, 1fr); }
+  .dato { display: flex; flex-direction: column; gap: var(--esp-2); }
+  .dato p { margin: 0; }
+  .titulo-avance { display: flex; align-items: center; justify-content: space-between; }
+  .titulo-avance .interruptor { min-height: var(--alto-control); font: var(--estilo-meta); }
+  .paso-hecho { display: flex; gap: var(--esp-3); align-items: baseline; padding: var(--esp-2) 0; }
+  .paso-hecho.con-accion { align-items: center; }
+  .paso-hecho + .paso-hecho { border-top: 1px solid var(--borde-suave); }
+  .paso-hecho .que { flex: 1; min-width: 0; }
+  .paso-hecho .meta { font: var(--estilo-meta); color: var(--texto-3); white-space: nowrap; }
+  .paso-hecho .que .meta { display: block; }
+  .ver-dias { align-self: flex-start; margin-left: calc(-1 * var(--esp-2) - 1px); }
+  .dicho { color: var(--texto-2); }
+  .nombre-conv { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .nombre-conv b { font: var(--estilo-titulo); }
+  .nombre-conv span { font: var(--estilo-meta); color: var(--texto-3); }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html" aria-label="Volver a Proyectos"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <section class="dato">
+        <h2 class="bloque-titulo">Ahora</h2>
+        <p><b>Paquetes</b> · 7. Construcción</p>
+        <p class="gris">Migrar los paquetes guardados al formato nuevo.</p>
+      </section>
+      <section class="dato">
+        <h2 class="bloque-titulo">Te esperan</h2>
+        <p class="gris">Nada te espera en este proyecto.</p>
+      </section>
+      <section class="dato">
+        <div class="titulo-avance"><h2 class="bloque-titulo">Avance solo</h2><label class="interruptor">Prendido <input type="checkbox" checked></label></div>
+        <p class="gris">La IA sigue sola los pasos marcados de este proyecto.</p>
+        <div class="pasos">
+          <div class="paso-hecho con-accion"><span class="senal verde"><i data-ic="robot"></i></span><span class="que">Ahora: la migración de los paquetes</span><button class="boton secundario"><i data-ic="pausa"></i>Frenar</button></div>
+        </div>
+        <div class="pasos">
+          <div class="paso-hecho"><span class="senal verde"><i data-ic="ok"></i></span><span class="que">Leer los paquetes guardados y contar los que cambian</span><span class="meta">08:12</span></div>
+        </div>
+        <a class="boton sin-fondo ver-dias" href="#dias">Días anteriores <i data-ic="derecha"></i></a>
+      </section>
+    </div>
+    <nav class="abajo-cel de-proyecto" aria-label="Secciones de Alfa">
+      <a class="elegida" href="movil-proyecto.html#pendientes"><i data-ic="trabajo"></i>Pendientes</a>
+      <a href="movil-proyecto.html#chat"><i data-ic="comentar"></i>Chat</a>
+      <a href="movil-proyecto.html#ideas"><i data-ic="ideas"></i>Ideas</a>
+      <a href="movil-proyecto.html#diseno"><i data-ic="diseno"></i>Diseño</a>
+    </nav>
+  </div>
+  <figcaption>Trabajando: Frenar corta el paso de ahora</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html" aria-label="Volver a Proyectos"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <section class="dato">
+        <h2 class="bloque-titulo">Ahora</h2>
+        <p><b>Paquetes</b> · 7. Construcción</p>
+        <p class="gris">Migrar los paquetes guardados al formato nuevo.</p>
+      </section>
+      <section class="dato">
+        <h2 class="bloque-titulo">Te esperan</h2>
+        <p class="gris">Nada te espera en este proyecto.</p>
+      </section>
+      <section class="dato">
+        <div class="titulo-avance"><h2 class="bloque-titulo">Avance solo</h2><label class="interruptor">Apagado <input type="checkbox"></label></div>
+        <p class="gris">Apagado: no toma nada de este proyecto, tampoco tus respuestas.</p>
+        <div class="pasos">
+        </div>
+        <p class="dicho">Frenado. Lo hecho queda y no toma otro paso.</p>
+        <div class="pasos">
+          <div class="paso-hecho"><span class="senal ambar"><i data-ic="error"></i></span><span class="que">La migración de los paquetes</span><span class="meta">09:05 · se cortó</span></div>
+          <div class="paso-hecho"><span class="senal verde"><i data-ic="ok"></i></span><span class="que">Leer los paquetes guardados y contar los que cambian</span><span class="meta">08:12</span></div>
+        </div>
+        <a class="boton sin-fondo ver-dias" href="#dias">Días anteriores <i data-ic="derecha"></i></a>
+      </section>
+    </div>
+    <nav class="abajo-cel de-proyecto" aria-label="Secciones de Alfa">
+      <a class="elegida" href="movil-proyecto.html#pendientes"><i data-ic="trabajo"></i>Pendientes</a>
+      <a href="movil-proyecto.html#chat"><i data-ic="comentar"></i>Chat</a>
+      <a href="movil-proyecto.html#ideas"><i data-ic="ideas"></i>Ideas</a>
+      <a href="movil-proyecto.html#diseno"><i data-ic="diseno"></i>Diseño</a>
+    </nav>
+  </div>
+  <figcaption>Apagado y frenado: no toma nada más</figcaption>
+</figure>
+
+<figure class="estado-cel" id="dias">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-proyecto.html" aria-label="Volver a Alfa"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>Avanzó solo</b><span>Alfa · últimos 7 días</span></span>
+    </header>
+    <div class="cuerpo-cel">
+      <section class="dato">
+        <h2 class="bloque-titulo">Ayer</h2>
+        <div class="pasos">
+          <div class="paso-hecho"><span class="senal verde"><i data-ic="ok"></i></span><span class="que">Las pruebas de la migración<span class="meta">23:40 · dejó 2 preguntas</span></span><span class="meta"></span></div>
+          <div class="paso-hecho"><span class="senal ambar"><i data-ic="error"></i></span><span class="que">Comparar dos paquetes lado a lado</span><span class="meta">21:15 · sin uso</span></div>
+        </div>
+      </section>
+      <section class="dato">
+        <h2 class="bloque-titulo">5 dic</h2>
+        <div class="pasos">
+          <div class="paso-hecho"><span class="senal verde"><i data-ic="ok"></i></span><span class="que">Procesar tus respuestas</span><span class="meta">07:40</span></div>
+          <div class="paso-hecho"><span class="senal verde"><i data-ic="ok"></i></span><span class="que">El formato nuevo de los paquetes</span><span class="meta">03:10</span></div>
+        </div>
+      </section>
+      <section class="dato">
+        <h2 class="bloque-titulo">3 dic</h2>
+        <div class="pasos">
+          <div class="paso-hecho"><span class="senal ambar"><i data-ic="error"></i></span><span class="que">Exportar un paquete armado</span><span class="meta">04:22 · se cortó</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <figcaption>Los días anteriores, un día por bloque</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

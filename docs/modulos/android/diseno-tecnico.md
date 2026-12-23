@@ -79,6 +79,7 @@ Todo bajo `https://<pc>.<tu-red>.ts.net/api/`, con `Authorization: Bearer <clave
 |---|---|
 | `POST /emparejar` (código y nombre del celular) → la clave | La app, una vez |
 | `GET /proyectos` · `GET /proyectos/:id` | Proyectos y un proyecto |
+| `POST /proyectos/:id/avance` (prender, apagar o frenar; T-320, D-392) | El avance solo de un proyecto; contesta el proyecto como quedó |
 | `GET /bandeja` · `GET /preguntas/:id/:codigo` | La Bandeja y una pregunta |
 | `POST /preguntas/:id/:codigo/respuesta` | Enviar una respuesta (decisión, prueba o provisional), con hasta 5 fotos (T-320) |
 | `GET /ideas/:id` · `POST /ideas` (texto, dónde y fotos) | Ideas |
@@ -178,6 +179,13 @@ Sin ntfy ni nada de afuera (D-360 reemplaza lo que proponía D-255): la app de I
 1. La lista (`GET /ideas/:id`) trae `seAbren` si la PC sabe abrirlas; sin eso, los renglones no se tocan. `GET /ideas/:id/:codigo` la arma `ideaEntera` (`app/celular.ts`) con lo mismo que muestra la PC y las fotos achicadas a 1200 px.
 2. `POST` llama a `cambiarEstadoIdea`, `motivoDeRechazo` o `comentarIdea`. Un estado lleva `visto`, el que tenía la idea al decidir: si la PC tiene otro, contesta 409 `cambio` y no escribe; si ya está como se pide, vale como hecho. Un comentario igual al último sin responder no se repite. Contesta la idea como quedó, sin fotos.
 3. En la app todo pasa por la cola (`cola.ts`, tipo `decision`). `idea-abierta.ts` muestra la idea con lo que espera y junta las decisiones: la última reemplaza a la anterior, y volver a como estaba no manda nada.
+
+### El avance solo (T-320, D-392)
+1. `GET /proyectos/:id` suma `avance` (si el interruptor del proyecto está prendido y si lo está el general de la PC) y `antes` (los pasos de los 7 días anteriores enteros, de `Arranque`; `ArchivoArranques` guarda desde el comienzo del séptimo). Sin ellos (una Iridium de antes, un proyecto sin framework) no hay interruptor ni Frenar.
+2. `prender` y `apagar` escriben la misma preferencia que Ajustes › Este proyecto, y la ventana cambia con `avanceApagadoCambio`. Al revés, guardar esa preferencia en la PC le avisa al celular por los eventos.
+3. `frenar` llama a `Conversaciones.frenarAvance`: detiene las conversaciones del proyecto y de sus copias que lleva el avance solo, nunca una del usuario, y espera hasta 3 s a que paren. Contesta cuántas frenó; si alguna no paró, lo dice.
+4. Un paso figura trabajando solo si trabaja la conversación que lo abrió (`trabajaArranque`), no otra de la misma carpeta; si le escribiste después, vale cómo había terminado (`ultimo`). Lo usan también Novedades y los avisos.
+5. No pasa por la cola En espera: sin la PC no se manda.
 
 ### Cifrado (T-208, D-308)
 - **El certificado:** la PC lo crea una vez (`infra/certificado-celular.ts`: ECDSA P-256, 20 años, armado en DER por `core/certificado.ts`, sin dependencias) y lo guarda en `celular-certificado.json` de sus datos. Su huella (SHA-256 del DER) va en el QR.

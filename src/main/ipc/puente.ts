@@ -149,7 +149,7 @@ import { motivo } from '../app/visor'
 import type { VistasDeSitios } from '../app/vista-de-sitio'
 import { paraLaVista, vistaDeEnlaceIdea } from '../app/vista-previa'
 import { armadoParaElAviso } from '../core/arranque'
-import { type AlDiaSolo, alCrearProyecto } from '../core/avance'
+import { type AlDiaSolo, alCrearProyecto, apagado as apagadoElAvance, conProyecto } from '../core/avance'
 import { type Cual, rutasIridium } from '../core/carpeta-iridium'
 import { PAQUETE_IRIDIUM } from '../core/celular'
 import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
@@ -932,6 +932,12 @@ export function registrarPuente(s: Servicios): Puente {
     await s.config.guardar({ ajustesIa })
     enviar(CANALES.ajustesIaCambio, ajustesIa)
   }
+  /** Prende o apaga el avance solo de un proyecto desde el celular (T-320); la ventana se entera. */
+  const prenderAvance = async (ruta: string, prendido: boolean): Promise<void> => {
+    const avanceApagado = conProyecto((await s.config.leer()).avanceApagado, ruta, prendido)
+    await s.config.guardar({ avanceApagado })
+    enviar(CANALES.avanceApagadoCambio, avanceApagado)
+  }
   /** Lo que pide el celular, solo si la PC lo ofrece hoy: su lista puede ser de hace un rato. */
   const ajusteQueSeOfrece = (a: AjusteIa): AjusteIa => {
     const m = modelosDelMotor(estadoMotor).find((x) => x.id === (a.modelo ?? 'default'))
@@ -1024,6 +1030,15 @@ export function registrarPuente(s: Servicios): Puente {
           ahora: Date.now(),
           tuyas: conversaciones.trabajandoTuyas(),
         }),
+        // Prenderlo, apagarlo o frenar lo que trabaja (T-320), como Ajustes › Este proyecto y el menú de la tarjeta.
+        manejarAvance: {
+          estado: async (ruta) => {
+            const c = await s.config.leer()
+            return { prendido: !apagadoElAvance(c.avanceApagado, ruta), enLaPc: c.avanceSolo.prendido }
+          },
+          prender: prenderAvance,
+          frenar: (ruta) => conversaciones.frenarAvance(ruta),
+        },
         // El ícono de cada proyecto, achicado: la PC lo tiene hasta en 512 KB (T-241).
         achicarIcono: (icono) =>
           iconoAchicado(icono, (bytes, lado) => s.fotos.imagenes.achicar(bytes, lado, 'png')),
@@ -1753,7 +1768,7 @@ export function registrarPuente(s: Servicios): Puente {
         estado: r?.ultimoEstado ?? null,
         preguntas,
         frenan,
-        trabajando: conversaciones.enMarcha().includes(ruta),
+        trabajando: conversaciones.trabajaArranque(ruta, cuando),
         guardada: r !== null,
       }
     },
@@ -2039,6 +2054,8 @@ export function registrarPuente(s: Servicios): Puente {
     if (despues.tono !== tonoAntes) conversaciones.ponerTono(despues.tono || null)
     if (valido.arranque) void arranque.recalcular().then(avisarArranque)
     if (valido.actualizacionApagada) void armados?.mirar()
+    // El celular abierto muestra si el avance solo está prendido (T-320).
+    if (valido.avanceApagado || valido.avanceSolo) celular?.avisar({ que: 'proyectos' })
     // Al prender la sincronización sola de un proyecto, se sincroniza ya.
     for (const ruta of valido.sincroniaApagada ? previa.sincroniaApagada : [])
       if (!despues.sincroniaApagada.includes(ruta)) void sincronia.mirarYa(ruta)

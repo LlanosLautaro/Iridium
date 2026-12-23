@@ -29,6 +29,7 @@ import {
   MAXIMO_FOTO_BYTES,
   MAXIMO_FOTOS,
   type MotivoEmparejar,
+  PedidoAvance,
   PedidoConversacion,
   PedidoDecidirIdea,
   PedidoEmparejar,
@@ -39,6 +40,7 @@ import {
   type ProyectoAbierto,
   type ProyectosCelular,
   type RespuestaEmparejar,
+  type ResultadoAvance,
   type ResultadoConversacion,
   type ResultadoDecidirIdea,
   type ResultadoErrorCelular,
@@ -115,6 +117,8 @@ export interface AtiendeCelular {
   imagenMaqueta(id: string, archivo: string, tam: 'mini' | 'entera'): Promise<ImagenMaquetaCelular | null>
   /** Escribirle a la IA, Continuar, Detener o la cola (T-267); null si el proyecto no está. */
   conversar(id: string, frente: string | null, p: PedidoConversacion): Promise<ResultadoConversacion | null>
+  /** Prender, apagar o frenar el avance solo de un proyecto (T-320); null si no está o no se maneja desde acá. */
+  manejarAvance(id: string, p: PedidoAvance): Promise<ResultadoAvance | null>
   /** Algo que falló en la app del celular (T-226): queda en el registro del día, con un tope por hora. */
   errorDeLaApp(p: PedidoError): Promise<ResultadoErrorCelular>
   /** El registro del día: emparejar, quitar y los rechazos con su motivo; nunca lo que se escribe. */
@@ -380,6 +384,14 @@ export async function servirCelular(
         frente,
         await leerJson(pedido, PedidoConversacion, MAXIMO_IDEA),
       )
+      if (!hecho) throw new Rechazo(404, 'no existe')
+      return contestar(r, hecho.tipo === 'hecho' ? 200 : 409, hecho, origen)
+    }
+    // El avance solo de un proyecto (T-320): prenderlo, apagarlo o frenar lo que trabaja.
+    const avanceDe = /^\/api\/proyectos\/([0-9a-f]{16})\/avance$/.exec(ruta)?.[1]
+    if (avanceDe) {
+      if (metodo !== 'POST') throw new Rechazo(405, 'método')
+      const hecho = await atiende.manejarAvance(avanceDe, await leerJson(pedido, PedidoAvance))
       if (!hecho) throw new Rechazo(404, 'no existe')
       return contestar(r, hecho.tipo === 'hecho' ? 200 : 409, hecho, origen)
     }

@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, tus ideas enteras en el celular (T-320, D-389):** (movido de `estado.md` el 2026-12-23) tocas una idea y la lees con sus fotos y lo que recomienda la IA; ahí mismo la apruebas, la rechazas o la comentas. Sin la PC queda en espera y sale sola. Llega con la próxima versión y la app 0.18.0; la pruebas en Q-555.
+
 **2026-12-23, un chat nuevo desde el celular (T-320, D-388):** (movido de `estado.md` el 2026-12-23) no se podía porque nunca se había construido. En Chat de un proyecto, el ＋ al lado del reloj abre una conversación en blanco, que empieza con lo que mandes, y también se ve en la PC. La pruebas en Q-553.
 
 **2026-12-22, un tipo de proyecto sin hitos (T-278):** para lo que no termina en una app, como el mantenimiento de una PC. La propuesta y las maquetas están; elige el nombre en Q-550 y qué se ve en lugar de los hitos en Q-551, y se construye.

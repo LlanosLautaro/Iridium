@@ -381,8 +381,8 @@ describe('el motor con el enjambre', () => {
     await m.lanzar()
     expect((await m.archivo.leer()).revisados.map((r) => r.clave)).toEqual(['idea|T-9'])
     m.a.sinUso('C:\\P\\Alfa', null)
-    await new Promise((r) => setTimeout(r, 20))
-    expect((await m.archivo.leer()).revisados).toEqual([])
+    // Se guarda aparte: se espera a que esté, no un tiempo fijo (con la PC cargada no alcanzaba).
+    await expect.poll(async () => (await m.archivo.leer()).revisados).toEqual([])
   })
 
   it('en el proyecto que usás, toma sus frentes en copias aparte y no toca la carpeta ni el Núcleo', async () => {

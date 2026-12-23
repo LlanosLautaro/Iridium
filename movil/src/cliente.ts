@@ -16,6 +16,7 @@ import type {
   ImagenMaquetaCelular,
   LeidaCelular,
   MotivoEmparejar,
+  PedidoAvance,
   PedidoConversacion,
   PedidoDecidirIdea,
   PedidoError,
@@ -25,6 +26,7 @@ import type {
   ProyectoAbierto,
   ProyectosCelular,
   RespuestaEmparejar,
+  ResultadoAvance,
   ResultadoConversacion,
   ResultadoDecidirIdea,
   ResultadoErrorCelular,
@@ -487,6 +489,9 @@ export async function pedirImagenMaqueta(
 }
 export const pedirProyecto = (v: Vinculo, id: string) =>
   pedir<ProyectoAbierto>(v, `/api/proyectos/${encodeURIComponent(id)}`)
+/** Prender, apagar o frenar el avance solo de un proyecto (T-320). Frenar espera a que la IA se detenga. */
+export const enviarAvance = (v: Vinculo, id: string, p: PedidoAvance) =>
+  enviar<ResultadoAvance>(v, `/api/proyectos/${encodeURIComponent(id)}/avance`, p, ESPERA_MENSAJE_MS)
 
 /**
  * Escucha lo que cambia en la PC (`/api/eventos`) mientras la app está abierta. Si se corta, o queda muerta sin

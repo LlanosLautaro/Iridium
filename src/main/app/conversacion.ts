@@ -932,7 +932,27 @@ export class Conversaciones {
    * Seguí se lo avisa a la IA.
    */
   async detenerTodo(): Promise<void> {
-    const trabajando = [...this.proyectos.values()].filter((p) => this.trabajando(p))
+    await this.detenerEstas([...this.proyectos.values()].filter((p) => this.trabajando(p)))
+  }
+
+  /**
+   * Frena los pasos del avance solo que trabajan en un proyecto: el de su carpeta y los de sus copias (desde el celular,
+   * T-320; en la PC, Frenar el avance de la tarjeta). Cuántos eran.
+   */
+  async frenarAvance(proyecto: string): Promise<number> {
+    const pasos = [...this.proyectos.values()].filter(
+      (p) =>
+        this.trabajando(p) &&
+        p.pasoAvance !== null &&
+        (this.d.proyectoDeCopia?.(p.ruta) ?? p.ruta) === proyecto,
+    )
+    await this.detenerEstas(pasos)
+    if (pasos.some((p) => this.trabajando(p))) throw new Error('la IA todavía no se detuvo; prueba de nuevo')
+    return pasos.length
+  }
+
+  /** Detiene estas y espera, hasta un tope, a que quede guardado que se las detuvo. */
+  private async detenerEstas(trabajando: Proyecto[]): Promise<void> {
     await Promise.all(trabajando.map((p) => p.sesion?.detener().catch(() => {})))
     const hasta = this.ahora() + ESPERA_DETENER_MS
     while (trabajando.some((p) => this.trabajando(p)) && this.ahora() < hasta)
@@ -977,10 +997,24 @@ export class Conversaciones {
    * Los pasos del avance solo que trabajan ahora (lo que la tarjeta de Inicio dice «Avanzando sola»), con el proyecto
    * de cada uno: el de la carpeta o, en una copia en paralelo, el de la copia. Para el celular (frente Android).
    */
-  avanzando(): { proyecto: string; paso: string }[] {
+  avanzando(): { proyecto: string; paso: string; cuando: number | null }[] {
     return [...this.proyectos.values()]
       .filter((p) => this.trabajando(p) && p.pasoAvance !== null)
-      .map((p) => ({ proyecto: this.d.proyectoDeCopia?.(p.ruta) ?? p.ruta, paso: p.pasoAvance ?? '' }))
+      .map((p) => ({
+        proyecto: this.d.proyectoDeCopia?.(p.ruta) ?? p.ruta,
+        paso: p.pasoAvance ?? '',
+        cuando: p.arrancada,
+      }))
+  }
+
+  /**
+   * Si la conversación que abrió el arranque de `cuando` trabaja ahora en esa carpeta. Que trabaje otra ahí (el paso
+   * siguiente, una tuya) no cuenta: el paso de antes ya terminó o se cortó.
+   */
+  trabajaArranque(ruta: string, cuando: number): boolean {
+    return [...this.proyectos.values()].some(
+      (p) => p.ruta === ruta && p.arrancada === cuando && this.ocupada(p),
+    )
   }
 
   /**

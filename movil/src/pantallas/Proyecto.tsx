@@ -1,37 +1,15 @@
 // Pendientes, la sección con que abre un proyecto (maqueta `movil-proyecto` › Pendientes, T-274, D-355): Ahora (su hito
-// o frente y el Próximo paso), Te esperan (sus preguntas, que se abren para contestarlas, AN-I2) y Avanzó solo (lo que
-// trabaja ahora y los pasos de hoy con su hora). Anotar y la conversación están en su barra de abajo (Ideas y Chat).
+// o frente y el Próximo paso), Te esperan (sus preguntas, que se abren para contestarlas, AN-I2) y el avance
+// solo (`AvanceSolo.tsx`). Anotar y la conversación están en su barra de abajo (Ideas y Chat).
 import type {
-  PasoAvanzado,
+  PedidoAvance,
   PreguntaCelular,
   ProyectoAbierto,
   ProyectoCelular,
 } from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
-import { horaDe } from '../celular'
+import { AvanceSolo } from './AvanceSolo'
 import { SinPc } from './SinPc'
-
-/** Un paso de Avanzó solo: el robot si trabaja ahora, el tilde si terminó; la hora y, si no terminó bien, por qué. */
-function Paso({ paso }: { paso: PasoAvanzado }) {
-  const enCurso = paso.estado === 'en-curso'
-  const hora = paso.cuando !== null ? horaDe(paso.cuando) : ''
-  const meta = enCurso
-    ? 'en curso'
-    : paso.estado === 'cortado'
-      ? `${hora} · se cortó`
-      : paso.estado === 'sin-uso'
-        ? `${hora} · sin uso`
-        : hora
-  return (
-    <li className="paso-hecho">
-      <span className={paso.estado === 'hecho' || enCurso ? 'senal verde' : 'senal ambar'}>
-        <Icono nombre={enCurso ? 'robot' : paso.estado === 'hecho' ? 'tilde' : 'espera'} />
-      </span>
-      <span className="que">{enCurso ? `Ahora: ${paso.texto}` : paso.texto}</span>
-      <span className="meta">{meta}</span>
-    </li>
-  )
-}
 
 /** Las preguntas que frenan y todavía no tienen respuesta (ni una en espera en el celular): la cuenta de Pendientes. */
 export function preguntasQueFrenan(
@@ -50,6 +28,8 @@ export function Proyecto({
   alReintentar,
   alAbrirPregunta,
   esperando,
+  alManejarAvance,
+  alVerDias,
 }: {
   fila: ProyectoCelular
   abierto: ProyectoAbierto | null
@@ -60,11 +40,13 @@ export function Proyecto({
   alAbrirPregunta: (q: PreguntaCelular) => void
   /** Si una pregunta ya tiene su respuesta en espera, en el celular. */
   esperando: (codigo: string) => boolean
+  /** Prende, apaga o frena el avance solo (T-320); cuántos pasos frenó, o por qué no se pudo. */
+  alManejarAvance: (accion: PedidoAvance['accion']) => Promise<number | string>
+  /** Abre lo que avanzó solo los días anteriores. */
+  alVerDias: () => void
 }) {
   const preguntas = abierto?.preguntas ?? []
   const frenan = preguntasQueFrenan(preguntas, esperando)
-  // Lo último visto por una versión anterior de la app no trae Avanzó solo.
-  const avanzo = abierto?.avanzo ?? []
   return (
     <div className="pantalla con-abajo">
       <header className="cab-cel">
@@ -115,15 +97,13 @@ export function Proyecto({
             )}
           </section>
         )}
-        {avanzo.length > 0 && (
-          <section className="bloque">
-            <h2 className="bloque-titulo">Avanzó solo</h2>
-            <ul className="pasos">
-              {avanzo.map((p) => (
-                <Paso key={`${p.cuando ?? 'ahora'}-${p.texto}`} paso={p} />
-              ))}
-            </ul>
-          </section>
+        {abierto && (
+          <AvanceSolo
+            abierto={abierto}
+            sinPc={sinPc !== null}
+            alManejar={alManejarAvance}
+            alVerDias={alVerDias}
+          />
         )}
       </div>
     </div>

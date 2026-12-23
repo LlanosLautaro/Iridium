@@ -9,6 +9,8 @@ import { type ElectronApplication, _electron as electron, expect, type Page, tes
 import type {
   AnterioresCelular,
   ConversacionCelular,
+  ProyectoAbierto,
+  ResultadoAvance,
   ResultadoConversacion,
 } from '../../src/compartido/celular'
 import type { ApiIridium } from '../../src/compartido/puente'
@@ -18,9 +20,13 @@ const PUERTO = 47391
 let raiz: string
 let datos: string
 
-async function abrir(red: string): Promise<{ app: ElectronApplication; win: Page }> {
+async function abrir(
+  red: string,
+  extra: Record<string, string> = {},
+): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
+    ...extra,
     IRIDIUM_DATOS: datos,
     IRIDIUM_MOTOR: 'falso',
     IRIDIUM_REVISION: 'no',
@@ -220,6 +226,141 @@ test('el modelo, seguir una anterior y un frente en paralelo desde el celular se
   const textos = (c: ConversacionCelular) => c.entradas.map((e) => ('texto' in e ? e.texto : '')).join('|')
   expect(textos(await leer('/frentes/galeria'))).toContain('Hola, Galería')
   expect(textos(await leer())).not.toContain('Hola, Galería')
+  await app.close()
+})
+
+test('frenar y apagar el avance solo desde el celular: la PC lo detiene y su interruptor cambia (T-320)', async () => {
+  test.setTimeout(50_000)
+  for (const nombre of ['Alfa', 'Beta']) {
+    const docs = join(raiz, nombre, 'docs')
+    await mkdir(join(docs, 'modulos', 'galeria'), { recursive: true })
+    await writeFile(join(docs, 'README.md'), '# Documentación\n\n**Framework:** 2099-01-01\n')
+    await writeFile(
+      join(docs, 'estado.md'),
+      '# Estado\n\n## Hito actual\n10 — Operación — en curso\n\n## Módulos\n| Frente | Tipo | Paso | Estado |\n|---|---|---|---|\n| Galería (`modulos/galeria/estado.md`) | sección | 7. Construcción | en curso |\n\n## Preguntas abiertas\n(ninguna)\n\n## Próximo paso\nSeguir.\n',
+    )
+    await writeFile(
+      join(docs, 'modulos', 'galeria', 'estado.md'),
+      '# Estado del módulo: Galería\n\n## Ruta\n- [ ] Ver las fotos en una grilla (chico, sola)\n\n## Próximo paso\nLa grilla.\n',
+    )
+    await writeFile(
+      join(raiz, nombre, '.proyecto.json'),
+      JSON.stringify({
+        version: 1,
+        descripcion: 'Uno',
+        estado: 'en-desarrollo',
+        etiquetas: [],
+        icono: null,
+        archivado: false,
+        reemplazadoPor: null,
+      }),
+    )
+  }
+  await writeFile(
+    join(datos, 'config.json'),
+    JSON.stringify({
+      version: 1,
+      raiz,
+      avanceSolo: {
+        prendido: true,
+        horario: null,
+        minutosSinUsar: 10,
+        libre: 0,
+        semana: 100,
+        tamanos: ['chico', 'mediano', 'grande'],
+      },
+    }),
+  )
+  const { app, win } = await abrir('falso', {
+    IRIDIUM_AVANCE_SIN_USAR: '1',
+    IRIDIUM_FALSO_PERIODO: 'cerrado',
+    // Los pasos no terminan solos durante la prueba.
+    IRIDIUM_FALSO_PASO_MS: '20000',
+  })
+  const ajustes = win.getByRole('dialog', { name: 'Celular' })
+  await ajustes.getByRole('button', { name: 'Emparejar un celular' }).click()
+  const codigo = await ajustes.locator('[data-codigo]').getAttribute('data-codigo')
+  const r = await delCelular('/api/emparejar', {
+    method: 'POST',
+    body: JSON.stringify({ codigo, nombre: 'Pixel de prueba' }),
+  })
+  const headers = { Authorization: `Bearer ${((await r.json()) as { clave: string }).clave}` }
+  await ajustes.getByRole('button', { name: 'Cerrar', exact: true }).first().click()
+  type Fila = { id: string; nombre: string; avanza: string | null }
+  const filas = async () =>
+    ((await (await delCelular('/api/proyectos', { headers })).json()) as { proyectos: Fila[] }).proyectos
+  // Los dos avanzan a la vez.
+  await expect
+    .poll(async () => (await filas()).filter((f) => f.avanza !== null).length, { timeout: 30_000 })
+    .toBe(2)
+  const alfa = (await filas()).find((f) => f.nombre === 'Alfa')?.id
+  const beta = (await filas()).find((f) => f.nombre === 'Beta')?.id
+  let n = 0
+  const pedir = async (accion: string, id = alfa) =>
+    (await (
+      await delCelular(`/api/proyectos/${id}/avance`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ pedido: `avance-real-${++n}`, accion }),
+      })
+    ).json()) as ResultadoAvance
+
+  // Apagar no corta lo que trabaja; frenar sí, solo en Alfa, y queda como cortado.
+  const apagado = await pedir('apagar')
+  expect(apagado).toMatchObject({
+    tipo: 'hecho',
+    frenados: 0,
+    proyecto: { avance: { prendido: false, enLaPc: true } },
+  })
+  expect((await filas()).every((f) => f.avanza !== null)).toBe(true)
+  const frenado = await pedir('frenar')
+  expect(frenado).toMatchObject({ tipo: 'hecho', frenados: 1 })
+  if (frenado.tipo === 'hecho') expect(frenado.proyecto.avanzo.map((p) => p.estado)).toEqual(['cortado'])
+  expect((await filas()).map((f) => [f.nombre, f.avanza !== null]).sort()).toEqual([
+    ['Alfa', false],
+    ['Beta', true],
+  ])
+  expect(await pedir('frenar')).toMatchObject({ tipo: 'hecho', frenados: 0 })
+
+  // La ventana, sin reiniciar, muestra el interruptor apagado; prenderlo ahí se ve en el celular.
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  await win.keyboard.press('Control+,')
+  const cuadro = win.getByRole('dialog')
+  await cuadro.getByRole('button', { name: 'Este proyecto' }).click()
+  const interruptor = cuadro.getByRole('switch', { name: 'Avance solo' })
+  await expect(interruptor).not.toBeChecked()
+  await win.screenshot({ path: 'test-results/an12-pc-apagado.png' })
+  await interruptor.click()
+  await expect
+    .poll(
+      async () =>
+        ((await (await delCelular(`/api/proyectos/${alfa}`, { headers })).json()) as ProyectoAbierto).avance
+          ?.prendido,
+    )
+    .toBe(true)
+  // Que después trabaje otra conversación en Alfa no da por hecho el paso cortado.
+  const chatear = async (cuerpo: object) =>
+    (await (
+      await delCelular(`/api/conversaciones/${alfa}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ pedido: `avance-real-${++n}`, ...cuerpo }),
+      })
+    ).json()) as ResultadoConversacion
+  for (const nueva of [false, true]) {
+    const r = await chatear({ accion: 'enviar', texto: 'Otra cosa', ...(nueva ? { nueva } : {}) })
+    expect(r).toMatchObject({ tipo: 'hecho', conversacion: { estado: 'trabajando' } })
+    const abierto = (await (
+      await delCelular(`/api/proyectos/${alfa}`, { headers })
+    ).json()) as ProyectoAbierto
+    expect(abierto.avanzo?.map((p) => p.estado)).toEqual(['cortado'])
+    expect((await chatear({ accion: 'detener' })).tipo).toBe('hecho')
+  }
+  // Sin nada trabajando, Iridium se cierra sin preguntar.
+  for (const id of [alfa, beta]) {
+    await pedir('apagar', id)
+    await pedir('frenar', id)
+  }
   await app.close()
 })
 

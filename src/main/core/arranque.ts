@@ -17,6 +17,14 @@ const PARA_EL_AVISO: ReadonlySet<Resultado> = new Set(['arranco', 'semana', 'sin
 /** Cuántos días se guardan en `arranques.json` (D-149). */
 export const DIAS_GUARDADOS = 7
 
+/** El comienzo del día de `cuando`, en la hora de la PC; con `dias`, el de tantos días antes. */
+export function comienzoDelDia(cuando: number, dias = 0): number {
+  const d = new Date(cuando)
+  d.setHours(0, 0, 0, 0)
+  d.setDate(d.getDate() - dias)
+  return d.getTime()
+}
+
 /**
  * Un momento que pasó con Iridium cerrada no se hace (D-146), salvo el reinicio de Actualizar solo (D-122), que dura
  * unos minutos: si al abrir el momento programado pasó hace menos de esto, se hace.

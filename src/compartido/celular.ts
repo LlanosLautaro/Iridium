@@ -3,6 +3,9 @@
 import { z } from 'zod'
 import { type AjusteIa, ESFUERZOS, type ModeloIa, type UsoSuscripcion, type VentanaCodex } from './puente'
 
+/** Un identificador que arma la app para cada envío: si llega dos veces, la PC lo hace una (`diseno-tecnico.md`). */
+export const IdPedido = z.string().regex(/^[\w-]{8,64}$/)
+
 /** `POST /api/emparejar`: el código que se ve en la PC y cómo se llama el celular. */
 export const PedidoEmparejar = z
   .object({
@@ -100,6 +103,16 @@ export interface PasoAvanzado {
   /** Cuándo empezó (ms); null en el que trabaja ahora si no se sabe. */
   cuando: number | null
   estado: 'en-curso' | 'hecho' | 'cortado' | 'sin-uso'
+  /** Cuántas preguntas te dejó al terminar (T-320); falta si ninguna. */
+  preguntas?: number
+}
+
+/** El avance solo de un proyecto, para manejarlo desde el celular (T-320). */
+export interface AvanceDelProyecto {
+  /** El interruptor de Ajustes › Este proyecto. */
+  prendido: boolean
+  /** El de Ajustes › Capacidades: apagado, no avanza en ningún proyecto. */
+  enLaPc: boolean
 }
 
 export interface ProyectosCelular {
@@ -126,7 +139,24 @@ export interface ProyectoAbierto {
   preguntas: PreguntaCelular[]
   /** Avanzó solo: primero lo que trabaja ahora y después los pasos de hoy, el más nuevo primero. */
   avanzo: PasoAvanzado[]
+  /** Los pasos de los días anteriores, hasta 7 días atrás, el más nuevo primero (T-320). Una PC de antes no los manda. */
+  antes?: PasoAvanzado[]
+  /** Falta si no se maneja desde acá: una PC de antes, o un proyecto donde el avance solo no trabaja (T-320). */
+  avance?: AvanceDelProyecto
 }
+
+/**
+ * `POST /api/proyectos/:id/avance` (T-320). `prender` y `apagar`: el interruptor del proyecto; lo que trabaja sigue.
+ * `frenar`: detiene los pasos del avance solo que trabajan en el proyecto y en sus copias, nunca una conversación tuya.
+ */
+export const PedidoAvance = z
+  .object({ pedido: IdPedido, accion: z.enum(['prender', 'apagar', 'frenar']) })
+  .strict()
+export type PedidoAvance = z.infer<typeof PedidoAvance>
+
+export type ResultadoAvance =
+  /** `frenados`: cuántos pasos detuvo; 0 si ya habían terminado. */
+  { tipo: 'hecho'; proyecto: ProyectoAbierto; frenados: number } | { tipo: 'no'; mensaje: string }
 
 /** Una opción de una decisión, como la muestra la PC (`A`, el texto y si es la recomendada). */
 export interface OpcionCelular {
@@ -222,9 +252,6 @@ export interface SitioCelular {
 export interface BandejaCelular {
   preguntas: PreguntaEntera[]
 }
-
-/** Un identificador que arma la app para cada envío: si llega dos veces, la PC lo hace una (`diseno-tecnico.md`). */
-export const IdPedido = z.string().regex(/^[\w-]{8,64}$/)
 
 /** Las fotos de una idea, un mensaje o una respuesta: achicadas en el celular (2000 px, JPEG); hasta 5 y 5 MB cada una. */
 export const MAXIMO_FOTOS = 5

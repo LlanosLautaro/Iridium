@@ -4,6 +4,7 @@ import type {
   AnteriorCelular,
   AppCelular,
   AppDeProyecto,
+  AvanceDelProyecto,
   AvisoCelular,
   BorradorCelular,
   CitadoCelular,
@@ -51,6 +52,7 @@ import {
   type VistaDeSitio,
 } from '../../compartido/puente'
 import type { FichaApk } from '../core/apk-proyecto'
+import { comienzoDelDia, DIAS_GUARDADOS } from '../core/arranque'
 import { idDeProyecto } from '../core/celular'
 
 /** Lo que el celular muestra de las preguntas: sin las que están en pausa ni las aprobadas a probar con el uso. */
@@ -70,7 +72,8 @@ export function detalleDeTarjeta(t: TarjetaProyecto): string | null {
  * proyecto) y lo que anotó el arranque en los últimos 7 días (`Arranque.estado().semana`), con el momento de leerlo.
  */
 export interface AvanceParaCelular {
-  vivos: { proyecto: string; paso: string }[]
+  /** `cuando` es la marca del arranque que abrió esa conversación: la de su renglón. */
+  vivos: { proyecto: string; paso: string; cuando: number | null }[]
   renglones: RenglonArranqueVista[]
   ahora: number
   /**
@@ -94,37 +97,48 @@ export function avanzaEn(ruta: string, a: AvanceParaCelular): string | null {
   return pasos.length === 1 ? primero : `${primero} (y ${pasos.length - 1} más)`
 }
 
-/** El comienzo del día de `ahora`, en la hora de la PC. */
-function comienzoDelDia(ahora: number): number {
-  const d = new Date(ahora)
-  d.setHours(0, 0, 0, 0)
-  return d.getTime()
+/**
+ * Lo que el avance solo (o el arranque del período) tomó en un proyecto, el más nuevo primero. Un renglón que todavía
+ * figura trabajando se omite si es un paso en curso; si no, el usuario le escribió después y el paso queda como había
+ * terminado: hecho o cortado.
+ */
+function tomadosEn(ruta: string, a: AvanceParaCelular): (PasoAvanzado & { cuando: number })[] {
+  const enCurso = new Set(a.vivos.filter((v) => v.proyecto === ruta).map((v) => v.cuando))
+  return a.renglones
+    .filter((r) => r.resultado === 'arranco' && r.proyecto?.ruta === ruta)
+    .filter((r) => !(r.proyecto?.estado === 'trabajando' && enCurso.has(r.cuando)))
+    .sort((x, y) => y.cuando - x.cuando)
+    .map((r) => {
+      const e = r.proyecto?.estado === 'trabajando' ? r.proyecto.ultimo : r.proyecto?.estado
+      const preguntas = r.proyecto?.preguntas ?? 0
+      return {
+        texto: r.avance?.texto.trim() || TEXTO_RESPUESTAS,
+        cuando: r.cuando,
+        estado: r.agotado ? 'sin-uso' : e === 'error' || e === 'detenida' ? 'cortado' : 'hecho',
+        ...(preguntas > 0 ? { preguntas } : {}),
+      }
+    })
 }
 
-/**
- * Avanzó solo en un proyecto: primero lo que trabaja ahora y después lo que el avance solo (o el arranque del período)
- * tomó hoy, el más nuevo primero. Un renglón que todavía figura trabajando se omite si el proyecto tiene un paso en
- * curso (es ese mismo); sin ninguno en curso, el usuario ya le escribió y el paso del avance quedó hecho.
- */
+/** Avanzó solo en un proyecto: primero lo que trabaja ahora y después lo que tomó hoy. */
 export function avanzoEn(ruta: string, a: AvanceParaCelular): PasoAvanzado[] {
   const enCurso: PasoAvanzado[] = a.vivos
     .filter((v) => v.proyecto === ruta)
     .map((v) => ({ texto: v.paso.trim() || TEXTO_RESPUESTAS, cuando: null, estado: 'en-curso' }))
   const hoy = comienzoDelDia(a.ahora)
-  const hechos = a.renglones
-    .filter((r) => r.resultado === 'arranco' && r.proyecto?.ruta === ruta && r.cuando >= hoy)
-    .filter((r) => !(enCurso.length > 0 && r.proyecto?.estado === 'trabajando'))
-    .sort((x, y) => y.cuando - x.cuando)
-    .map((r): PasoAvanzado => {
-      const e = r.proyecto?.estado
-      return {
-        texto: r.avance?.texto.trim() || TEXTO_RESPUESTAS,
-        cuando: r.cuando,
-        estado: r.agotado ? 'sin-uso' : e === 'error' || e === 'detenida' ? 'cortado' : 'hecho',
-      }
-    })
-  return [...enCurso, ...hechos]
+  return [...enCurso, ...tomadosEn(ruta, a).filter((p) => p.cuando >= hoy)]
 }
+
+/** Lo que avanzó solo en los 7 días anteriores a hoy (T-320), enteros. */
+export function avanzoAntes(ruta: string, a: AvanceParaCelular): PasoAvanzado[] {
+  const hoy = comienzoDelDia(a.ahora)
+  const desde = comienzoDelDia(a.ahora, DIAS_GUARDADOS)
+  return tomadosEn(ruta, a).filter((p) => p.cuando < hoy && p.cuando >= desde)
+}
+
+/** Si el avance solo puede trabajar en un proyecto: sigue el framework de ahora y no está archivado. */
+export const puedeAvanzar = (t: TarjetaProyecto): boolean =>
+  !t.archivado && t.framework !== null && t.framework !== 'viejo'
 
 /** Cuánto tiempo atrás se mira lo que terminó el avance solo, para avisarlo (AN-I3). */
 export const AVISOS_PASOS_MS = 24 * 60 * 60 * 1000
@@ -276,13 +290,14 @@ export function appDeProyecto(
 
 /**
  * Un proyecto por dentro: su fila, el Próximo paso, lo que te espera (sin lo ya procesado ni lo que está en pausa) y
- * lo que avanzó solo hoy.
+ * lo que avanzó solo hoy y los días anteriores. `avance`: cómo está el avance solo ahí, si se maneja desde el celular.
  */
 export function proyectoAbierto(
   t: TarjetaProyecto,
   p: PendientesProyecto,
   a: AvanceParaCelular = SIN_AVANCE,
   icono?: IconoParaCelular,
+  avance?: AvanceDelProyecto | null,
 ): ProyectoAbierto {
   const pendientes = p.tipo === 'ok' ? p.pendientes : []
   return {
@@ -297,6 +312,8 @@ export function proyectoAbierto(
       frente: q.frente,
     })),
     avanzo: avanzoEn(t.ruta, a),
+    antes: avanzoAntes(t.ruta, a),
+    ...(avance ? { avance } : {}),
   }
 }
 

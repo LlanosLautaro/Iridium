@@ -24,6 +24,7 @@ import type {
   IdeasCelular,
   LeidaCelular,
   MaquetaCelular,
+  PedidoAvance,
   PedidoConversacion,
   PedidoDecidirIdea,
   PreguntaCelular,
@@ -37,6 +38,7 @@ import { Actualizar, bajar, hayNueva } from './actualizar'
 import { archivoDeApp, caminoDeApp, type Instalada, queHacer } from './apps'
 import { type AbreAviso, Avisos, conQuien, type EstadoAvisos } from './avisos'
 import {
+  enviarAvance,
   enviarConversacion,
   escucharCambios,
   NoEmparejado,
@@ -88,6 +90,7 @@ import { Anotar } from './pantallas/Anotar'
 import { Anteriores, Leida } from './pantallas/Anteriores'
 import { AppNueva, type EstadoActualizacion } from './pantallas/AppNueva'
 import { Apps, type ProgresoApp } from './pantallas/Apps'
+import { DiasAnteriores } from './pantallas/AvanceSolo'
 import { OfrecerAvisos, PieAvisos } from './pantallas/Avisos'
 import { Bandeja } from './pantallas/Bandeja'
 import type { HojaChat } from './pantallas/ControlesChat'
@@ -117,6 +120,8 @@ type Capa =
       diseno: DisenoCelular | null | 'vieja'
     }
   | { tipo: 'pregunta'; q: PreguntaEntera }
+  /** Lo que avanzó solo los días anteriores en el proyecto de abajo (T-320). */
+  | { tipo: 'dias' }
   /** Una maqueta que cita la pregunta de abajo, entera (T-320). */
   | { tipo: 'citada'; archivo: string }
   | { tipo: 'anotar'; lugar: string }
@@ -853,6 +858,34 @@ export function App() {
     }
   }
 
+  /** Prende, apaga o frena el avance solo de un proyecto (T-320); cuántos pasos frenó, o por qué no se pudo. */
+  const manejarAvance = async (id: string, accion: PedidoAvance['accion']): Promise<number | string> => {
+    if (!vinculo) return 'No se pudo.'
+    try {
+      const r = await enviarAvance(vinculo, id, { pedido: nuevoIdPedido(), accion })
+      if (r.tipo === 'no') return `No se pudo: ${r.mensaje}.`
+      setCapas((cs) =>
+        cs.map((x) =>
+          x.tipo === 'proyecto' && x.fila.id === id
+            ? { ...x, fila: r.proyecto.proyecto, datos: r.proyecto }
+            : x,
+        ),
+      )
+      setSinPc(null)
+      void guardarVisto(`proyecto:${id}`, r.proyecto)
+      return r.frenados
+    } catch (e) {
+      if (e instanceof NoEmparejado) await quitado()
+      else if (e instanceof SinPc) {
+        setSinPc((s) => s ?? 0)
+        return 'Tu PC no responde: puede que no haya llegado. Míralo cuando vuelva.'
+      } else if (e instanceof Rechazado && e.estado === 404)
+        return 'En tu PC, este proyecto ya no avanza solo.'
+      else void contarError('manejar el avance solo', e)
+      return 'No se pudo: algo falló. Prueba de nuevo.'
+    }
+  }
+
   /** Abre una pregunta; `alNoEstar`, si ya no espera respuesta (la IA la procesó). */
   const abrirPregunta = async (proyectoId: string, q: PreguntaCelular, alNoEstar = () => {}) => {
     const entera = bandeja?.find((x) => x.proyecto.id === proyectoId && x.codigo === q.codigo)
@@ -1336,6 +1369,20 @@ export function App() {
       />
     )
   if (arriba?.tipo === 'frente') return chat(arriba.fila, arriba.conv, arriba.frente)
+  if (arriba?.tipo === 'dias') {
+    const de = capas.at(-2)
+    if (de?.tipo === 'proyecto')
+      return (
+        <DiasAnteriores
+          nombre={de.fila.nombre}
+          pasos={de.datos?.antes ?? []}
+          sinPc={sinPc}
+          cargando={cargando}
+          alVolver={volver}
+          alReintentar={reintentar}
+        />
+      )
+  }
   if (arriba?.tipo === 'proyecto' || arriba?.tipo === 'maqueta') {
     const proyecto = [...capas].reverse().find((c) => c.tipo === 'proyecto')
     if (proyecto?.tipo === 'proyecto') {
@@ -1413,6 +1460,8 @@ export function App() {
             alReintentar={reintentar}
             alAbrirPregunta={(q) => void abrirPregunta(id, q)}
             esperando={esperando}
+            alManejarAvance={(accion) => manejarAvance(id, accion)}
+            alVerDias={() => abrirCapa({ tipo: 'dias' })}
           />
         )
       return (

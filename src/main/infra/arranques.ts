@@ -1,13 +1,11 @@
 // Lo que pasó en cada momento del arranque (frente Arranque, D-149 › 6): `arranques.json` en la carpeta de datos.
-// Se puede rehacer: si falta o está roto, se arranca vacío. Guarda solo los últimos 7 días.
+// Se puede rehacer: si falta o está roto, se arranca vacío. Guarda solo hoy y los 7 días anteriores.
 import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { z } from 'zod'
-import { DIAS_GUARDADOS } from '../core/arranque'
+import { comienzoDelDia, DIAS_GUARDADOS } from '../core/arranque'
 import { corregirPlanes } from '../core/tamanos'
 import { escribirAtomico, leerDatos } from './escritura'
-
-const DIA = 24 * 3_600_000
 
 const UsoAnotado = z.object({ periodo: z.number(), semana: z.number() })
 
@@ -145,17 +143,17 @@ export class ArchivoArranques {
     return this.actual
   }
 
-  /** Suma un renglón y deja solo los de los últimos 7 días. */
+  /** Suma un renglón y deja solo los de hoy y los 7 días anteriores, enteros. */
   async anotar(r: RenglonArranque): Promise<void> {
     const d = await this.leer()
-    const desde = r.cuando - DIAS_GUARDADOS * DIA
+    const desde = comienzoDelDia(r.cuando, DIAS_GUARDADOS)
     await this.guardar({ momentos: [...d.momentos.filter((m) => m.cuando >= desde), r] })
   }
 
-  /** Suma un armado hecho sin el usuario y deja solo los de los últimos 7 días. */
+  /** Suma un armado hecho sin el usuario y deja solo los de hoy y los 7 días anteriores, enteros. */
   async anotarArmado(a: ArmadoSinUsar): Promise<void> {
     const d = await this.leer()
-    const desde = a.cuando - DIAS_GUARDADOS * DIA
+    const desde = comienzoDelDia(a.cuando, DIAS_GUARDADOS)
     await this.guardar({ armados: [...d.armados.filter((m) => m.cuando >= desde), a] })
   }
 

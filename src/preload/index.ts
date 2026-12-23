@@ -54,6 +54,7 @@ const api: ApiIridium = {
   guardarPreferencias: (cambio) => ipcRenderer.invoke(CANALES.guardarPreferencias, cambio),
   alElegirConversacion: (f) => escuchar<ConversacionProyecto>(CANALES.conversacionElegida, f),
   alCambiarAjustesIa: (f) => escuchar<Preferencias['ajustesIa']>(CANALES.ajustesIaCambio, f),
+  alCambiarAvanceApagado: (f) => escuchar<Preferencias['avanceApagado']>(CANALES.avanceApagadoCambio, f),
   estilosDeRespuesta: () => ipcRenderer.invoke(CANALES.estilos),
   elegirImagenIa: () => ipcRenderer.invoke(CANALES.elegirImagenIa),
   estadoMotor: () => ipcRenderer.invoke(CANALES.estadoMotor),

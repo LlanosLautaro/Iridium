@@ -415,6 +415,8 @@ export interface RenglonArranqueVista {
     ruta: string
     nombre: string
     estado: 'trabajando' | 'terminada' | 'detenida' | 'error'
+    /** Trabaja de nuevo (le escribiste): cómo había terminado su turno anterior. */
+    ultimo?: 'terminada' | 'detenida' | 'error'
     /** Las preguntas que dejó y cuántas frenan. */
     preguntas: number
     frenan: number
@@ -1641,6 +1643,7 @@ export const CANALES = {
   leerPreferencias: 'preferencias:leer',
   guardarPreferencias: 'preferencias:guardar',
   ajustesIaCambio: 'preferencias:ajustes-ia',
+  avanceApagadoCambio: 'preferencias:avance-apagado',
   conversacionElegida: 'conversacion:elegida',
   estadoMotor: 'motor:estado',
   motorCambio: 'motor:cambio',
@@ -1932,6 +1935,8 @@ export interface ApiIridium {
   alElegirConversacion(escuchar: (c: ConversacionProyecto) => void): () => void
   /** Los modelos elegidos por proyecto cambiaron sin la ventana: desde el celular (T-320). */
   alCambiarAjustesIa(escuchar: (a: Preferencias['ajustesIa']) => void): () => void
+  /** El avance solo de un proyecto se prendió o apagó sin la ventana: desde el celular (T-320). */
+  alCambiarAvanceApagado(escuchar: (a: AvanceApagado) => void): () => void
   /** Los estilos de respuesta de Claude Code para el tono (AJ-3), sin gastar uso. */
   estilosDeRespuesta(): Promise<EstilosRespuesta>
   /** Elegir con Windows la imagen de perfil de la IA (T-72): las preferencias nuevas, o null si se canceló. */

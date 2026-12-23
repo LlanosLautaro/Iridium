@@ -71,7 +71,7 @@ export interface ConversacionArrancada {
   preguntas: string[]
   /** Cuántas de esas preguntas frenan. */
   frenan: number
-  /** La IA del proyecto está trabajando ahora. */
+  /** Esa conversación está trabajando ahora (no otra de la misma carpeta). */
   trabajando: boolean
   /** Claude Code le dio un id y quedó en `sesiones.json`. */
   guardada: boolean
@@ -227,6 +227,7 @@ export class Arranque {
         estado: c?.trabajando ? 'trabajando' : (c?.estado ?? (c?.guardada ? 'detenida' : 'error')),
         preguntas: c?.preguntas.length ?? 0,
         frenan: c?.frenan ?? 0,
+        ...(c?.trabajando && c.estado ? { ultimo: c.estado } : {}),
       },
       ...avance,
       ...(r.agotado ? { agotado: true } : {}),

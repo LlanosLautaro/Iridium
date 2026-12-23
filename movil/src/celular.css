@@ -303,6 +303,42 @@ ul {
   color: var(--texto-3);
   white-space: nowrap;
 }
+/* El avance solo de un proyecto (T-320, `movil-avance`): el interruptor al lado del título, Frenar y los días. */
+.titulo-avance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.titulo-avance .interruptor {
+  min-height: var(--alto-control);
+  font: var(--estilo-meta);
+}
+.interruptor input:disabled {
+  opacity: 0.45;
+}
+.paso-hecho.con-accion {
+  align-items: center;
+}
+.paso-hecho .debajo-paso {
+  display: block;
+}
+.frenar {
+  flex: none;
+  align-self: flex-start;
+}
+.dicho-avance {
+  color: var(--texto-2);
+}
+.dicho-avance.error {
+  color: var(--error);
+}
+.dicho-avance:empty {
+  display: none;
+}
+.ver-dias {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--esp-2) - 1px);
+}
 .preguntas {
   display: flex;
   flex-direction: column;

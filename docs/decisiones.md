@@ -309,6 +309,7 @@
 | D-389 | 2026-12-23 | Android | AN-I9 | Las ideas se abren y se deciden también desde el celular; si cambiaron en la PC, queda lo de la PC | vigente |
 | D-390 | 2026-12-23 | Android | AN-I10 | Una respuesta del celular lleva fotos y corregirla no pierde las que ya tenía; el chat llega con su formato hecho en la PC | vigente |
 | D-391 | 2026-12-23 | Android | AN-I11 | En el celular se elige el modelo, se ve el uso y se sigue una conversación anterior o la de un frente; la que se sigue pasa a ser la de ahora también en la PC | vigente |
+| D-392 | 2026-12-23 | Android | AN-I12 | Desde el celular se frena lo que avanza solo y se apaga el avance de un proyecto: es el mismo interruptor de la PC, y apagar no corta lo que ya trabaja | vigente |
 
 ---
 
@@ -6855,3 +6856,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El celular y la PC muestran siempre lo mismo y nunca hay dos IA del mismo chat trabajando a la vez.
 
 **Consecuencias:** Cambia lo que decía `modulos/android/ux.md`: las anteriores ya no son solo para leer. La de un frente terminado sigue siéndolo. Escribirle a un frente que avanzaba solo lo vuelve del usuario, como en la PC. Con una Iridium de antes no aparece nada de esto.
+
+## D-392 — Desde el celular se frena lo que avanza solo y se apaga el avance de un proyecto: es el mismo interruptor de la PC, y apagar no corta lo que ya trabaja
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Android
+- **Hito o paso:** AN-I12
+- **Estado:** vigente
+
+**Contexto:** T-320, el cuarto punto de lo que le falta al celular. Lo que avanzaba solo se veía, solo lo de hoy, y para frenarlo o apagarlo había que ir a la PC.
+
+**Opciones consideradas:**
+1. Frenar y apagar por separado (elegida): Frenar corta lo de ahora y el interruptor decide si toma otro paso; son dos toques para parar del todo
+2. Un solo botón que frena y apaga: es un toque, pero para saltear un paso habría que volver a prenderlo después
+3. Llevar también el interruptor general de la PC: apaga todos los proyectos desde el celular, y es fácil dejarlo apagado sin querer
+
+**Decisión:** El interruptor es el de Ajustes › Este proyecto, el mismo en los dos lugares. El general de la PC solo se avisa si está apagado. Apagar no corta el paso que trabaja; Frenar sí, sin pedir confirmación, en la carpeta del proyecto y en sus copias en paralelo, y nunca una conversación del usuario. Sin la PC no se toca nada ni queda en espera. Los 7 días anteriores viajan con el proyecto y se leen también sin la PC.
+
+**Motivo:** Hace lo mismo que la PC, y una orden de frenar que llega horas después cortaría otra cosa.
+
+**Consecuencias:** Después de frenar, con el avance prendido, puede tomar otro paso; la pantalla lo dice. Los días anteriores no cuentan los armados de apps, que Novedades de la PC sí muestra. Con una Iridium de antes no aparece nada de esto.

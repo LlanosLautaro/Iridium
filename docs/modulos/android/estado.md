@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-23, el avance solo desde el celular (avance solo, AN-I12, T-320, D-392):** Pendientes de un proyecto tiene el mismo interruptor de la PC, y **Frenar** al lado de lo que trabaja solo, también si va en una copia en paralelo. Apagarlo no corta lo de ahora. «Días anteriores» abre lo de los últimos 7 días, también sin la PC. App 0.21.0; la pruebas en Q-558.
 **2026-12-23, el Chat con sus controles (avance solo, AN-I11, T-320, D-391):** una línea arriba del cuadro dice el modelo y el uso, y cada uno abre su hoja. Desde el reloj se sigue una conversación anterior, que pasa a ser la de ahora también en la PC, y se abre la de un frente que trabaja en paralelo para escribirle. App 0.20.0; la pruebas en Q-557.
 **2026-12-23, la pregunta y el chat completos en el celular (avance solo, AN-I10, T-320, D-390):** las maquetas que cita una pregunta se ven en miniatura y se abren ahí mismo; una respuesta lleva hasta cinco fotos; el chat se lee con negritas, listas, tablas y enlaces, y tocar una pregunta que dejó la IA la abre. De paso: corregir desde el celular una respuesta con imágenes ya no las borra. App 0.19.0; la pruebas en Q-556.
 **2026-12-23, una idea entera en el celular (avance solo, AN-I9, T-320, D-389):** tocar una idea la abre con su nota, sus fotos y lo que recomienda la IA, y ahí la apruebas, la rechazas (con el porqué, si quieres) o la comentas. Sin la PC queda en espera y sale sola; si cambió en la PC, queda lo de la PC. App 0.18.0; la pruebas en Q-555.
@@ -105,7 +106,8 @@
 - [ ] Probar en tu celular una maqueta, una foto en una respuesta y el chat con su formato (AN-I10, Q-556, chico)
 - [x] Elegir el modelo en el chat, ver el uso y seguir una conversación anterior o la de un frente (T-320, AN-I11, D-391)
 - [ ] Probar en tu celular elegir el modelo y seguir una conversación vieja (AN-I11, Q-557, chico)
-- [ ] Frenar o apagar lo que avanza solo y ver lo de los días anteriores (T-320, mediano, sola)
+- [x] Frenar o apagar lo que avanza solo y ver lo de los días anteriores (T-320, AN-I12, D-392)
+- [ ] Probar en tu celular frenar lo que avanza solo (AN-I12, Q-558, chico)
 - [ ] Ver los frentes de un proyecto con su camino (T-320, mediano, sola)
 - [ ] El chat general en el celular (T-320, mediano, sola)
 - [ ] Leer los documentos y comentar una maqueta desde el celular (T-320, Q-554, grande)
@@ -133,8 +135,23 @@
 | AN-I9 | Una idea abierta en el celular: leerla, aprobarla, rechazarla y comentarla (T-320, D-389) | en curso (espera Q-555) |
 | AN-I10 | La pregunta y el chat completos: maquetas a la vista, fotos en una respuesta y el texto con su formato (T-320, D-390) | en curso (espera Q-556) |
 | AN-I11 | El chat con sus controles: el modelo, el uso, seguir una conversación anterior y la de un frente (T-320, D-391) | en curso (espera Q-557) |
+| AN-I12 | El avance solo desde el celular: frenarlo, apagarlo y los días anteriores (T-320, D-392) | en curso (espera Q-558) |
 
 ## Log de iteraciones
+### AN-I12, el avance solo desde el celular — 2026-12-23 (avance solo, T-320)
+- **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-avance.html`):
+  1. En Pendientes de un proyecto, «Avance solo» tiene un interruptor que dice Prendido o Apagado: el mismo de Ajustes › Este proyecto en la PC. Cambiarlo en uno se ve en el otro, sin reiniciar nada.
+  2. Apagarlo con un paso trabajando no lo corta: la pantalla dice que ese sigue hasta terminar y que no toma otro.
+  3. Con un paso trabajando, se lee «Ahora: …» con **Frenar** al lado. Tocarlo lo detiene en la PC, también si trabaja en una copia en paralelo (con varios, los frena a todos), y el paso queda en la lista de hoy como «se cortó». Un aviso dice que lo hecho queda y que, prendido, puede tomar otro.
+  4. Frenar no detiene una conversación tuya en ese proyecto, ni nada de otro proyecto. Si el paso ya había terminado, lo dice.
+  5. «Días anteriores» abre los últimos 7 días sin contar hoy, un día por bloque, el más nuevo primero: cada paso con su hora, si se cortó o se quedó sin uso, y cuántas preguntas dejó. Atrás vuelve a Pendientes. Sin nada en esos días, el botón no está.
+  6. Sin la PC se ve lo último, también los días anteriores, y ni el interruptor ni Frenar se pueden tocar.
+  7. Con el avance solo apagado en los Ajustes de la PC, el proyecto dice que por eso no avanza en ninguno.
+  8. Con una Iridium de antes, o en un proyecto sin el framework, no hay interruptor ni Frenar y Pendientes se ve como hasta ahora.
+  9. *(tu mundo)* En tu celular, frenar un paso de verdad y ver que la PC lo detuvo.
+- **Hecho:** lo de la PC (`compartido/celular.ts`, `app/celular.ts`, `app/conversacion.ts` › `frenarAvance`, `puente/`, `ipc/puente.ts`), la pantalla (`AvanceSolo.tsx`, con los días anteriores) y la maqueta `movil-avance`. La ventana de la PC cambia su interruptor en el momento cuando se toca en el celular. App 0.21.0.
+- **Pruebas:** `avance-celular.test.ts`, `avance-movil.spec.ts` y `an1-celular.spec.ts` (con la Iridium de verdad y dos proyectos avanzando: frenar uno no toca el otro). `pnpm test` entero: 2702 pasan y 10 fallaron por demora o por un archivo ocupado, con la PC cargada; esos ocho archivos, repetidos aparte, pasan enteros. Las 66 con la app abierta que tocan el celular o el avance solo, bien. De paso, una de `pa10-enjambre` ya no depende de un tiempo fijo.
+- **Comprobado:** `evidencia/AN-I12.md`, por otra IA, en dos vueltas: 8 de 9 (el 9 es tu prueba, Q-558). En la primera fallaron dos: un paso cortado dejaba de verse así cuando trabajaba otra conversación en el proyecto, y los días anteriores desaparecían con un paso trabajando y no eran siempre siete. La causa estaba en la PC y también se corrige en su sección Novedades. Queda un detalle: si el avance toma otro paso enseguida de frenar, ese puede verse un instante como «se cortó» antes de decir «Ahora: …».
 ### AN-I11, el chat con sus controles — 2026-12-23 (avance solo, T-320)
 - **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-chat-ia.html`, y `movil-chat.html`):
   1. En Chat, arriba del cuadro, una línea dice con qué modelo y esfuerzo trabaja la conversación («Opus 5.5 · Medio») y, a la derecha, cuánto se usó de las 5 horas y de la semana. Los dos se tocan.
@@ -334,5 +351,5 @@
 (ninguna)
 
 ## Próximo paso
-Frenar o apagar desde el celular lo que avanza solo, y ver lo de los días anteriores (T-320, mediano, va sola). Antes de construir, su maqueta y sus criterios de aceptación. Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-554 (hasta dónde igualar) y tus pruebas Q-553 (el chat nuevo), Q-555 (una idea abierta), Q-556 (maquetas, fotos y formato) y Q-557 (el modelo y seguir otra conversación).
+Ver desde el celular los frentes de un proyecto con su camino: lo hecho, lo que sigue y qué espera (T-320, mediano, va sola). Antes de construir, su maqueta y sus criterios de aceptación. Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-554 (hasta dónde igualar) y tus pruebas Q-553 (el chat nuevo), Q-555 (una idea abierta), Q-556 (maquetas, fotos y formato), Q-557 (el modelo y seguir otra conversación) y Q-558 (frenar lo que avanza solo).
 **Leer antes:** `paridad.md` › Qué falta, en orden; `ux.md`; `diseno-tecnico.md`.

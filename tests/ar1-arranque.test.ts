@@ -396,7 +396,7 @@ describe('los casos raros (paso 8)', () => {
 })
 
 describe('arranques.json', () => {
-  it('roto o sin archivo, vacío; guarda solo los últimos 7 días', async () => {
+  it('roto o sin archivo, vacío; guarda solo hoy y los 7 días anteriores, enteros', async () => {
     const ruta = join(datos, 'arranques.json')
     await writeFile(ruta, '{ roto')
     const archivo = new ArchivoArranques(ruta)
@@ -416,10 +416,13 @@ describe('arranques.json', () => {
       sinUsarIridium: 0,
     })
     await archivo.anotar(renglon(NOCHE - 8 * DIA))
+    // El séptimo día entra entero, también lo de antes de esta hora.
+    const septimo = new Date(NOCHE - 7 * DIA).setHours(0, 5, 0, 0)
+    await archivo.anotar(renglon(septimo))
     await archivo.anotar(renglon(NOCHE - 2 * DIA))
     await archivo.anotar(renglon(NOCHE))
     const releido = await new ArchivoArranques(ruta).leer()
-    expect(releido.momentos.map((m) => m.cuando)).toEqual([NOCHE - 2 * DIA, NOCHE])
+    expect(releido.momentos.map((m) => m.cuando)).toEqual([septimo, NOCHE - 2 * DIA, NOCHE])
   })
 })
 

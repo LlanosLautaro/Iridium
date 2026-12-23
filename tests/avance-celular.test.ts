@@ -5,18 +5,24 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { ProyectoAbierto, ProyectosCelular } from '../src/compartido/celular'
+import type {
+  AvanceDelProyecto,
+  ProyectoAbierto,
+  ProyectosCelular,
+  ResultadoAvance,
+} from '../src/compartido/celular'
 import type { RenglonArranqueVista, TarjetaProyecto } from '../src/compartido/puente'
 import {
   type AvanceParaCelular,
   avanzaEn,
+  avanzoAntes,
   avanzoEn,
   proyectoAbierto,
   TEXTO_RESPUESTAS,
 } from '../src/main/app/celular'
 import { archivoCelular } from '../src/main/infra/celular'
 import { redFalsa } from '../src/main/infra/red-local'
-import { Celular } from '../src/main/puente/celular'
+import { Celular, type ManejoDelAvance } from '../src/main/puente/celular'
 
 const ALFA = 'C:\\Proyectos\\Alfa'
 const BETA = 'C:\\Proyectos\\Beta'
@@ -33,6 +39,7 @@ const renglon = (
     texto?: string | null
     periodo?: boolean
     agotado?: boolean
+    preguntas?: number
     resultado?: RenglonArranqueVista['resultado']
   } = {},
 ): RenglonArranqueVista => ({
@@ -42,7 +49,7 @@ const renglon = (
     ruta: o.ruta ?? ALFA,
     nombre: 'Alfa',
     estado: o.estado ?? 'terminada',
-    preguntas: 0,
+    preguntas: o.preguntas ?? 0,
     frenan: 0,
   },
   // El arranque del período no lleva `avance`; un paso del avance con las respuestas, `avance: null`.
@@ -62,7 +69,7 @@ const avance = (o: Partial<AvanceParaCelular> = {}): AvanceParaCelular => ({
 describe('la marca de la fila', () => {
   it('dice el paso que avanza solo ahora, también si trabaja en una copia en paralelo', () => {
     expect(avanzaEn(ALFA, avance())).toBeNull()
-    const a1 = avance({ vivos: [{ proyecto: ALFA, paso: 'La migración de los paquetes' }] })
+    const a1 = avance({ vivos: [{ proyecto: ALFA, paso: 'La migración de los paquetes', cuando: null }] })
     expect(avanzaEn(ALFA, a1)).toBe('La migración de los paquetes')
     expect(avanzaEn(BETA, a1)).toBeNull()
   })
@@ -70,9 +77,9 @@ describe('la marca de la fila', () => {
   it('con dos pasos a la vez dice el primero y cuántos más; sin texto, que procesa tus respuestas', () => {
     const a2 = avance({
       vivos: [
-        { proyecto: ALFA, paso: 'La migración' },
-        { proyecto: ALFA, paso: 'Las fuentes' },
-        { proyecto: BETA, paso: '' },
+        { proyecto: ALFA, paso: 'La migración', cuando: null },
+        { proyecto: ALFA, paso: 'Las fuentes', cuando: null },
+        { proyecto: BETA, paso: '', cuando: null },
       ],
     })
     expect(avanzaEn(ALFA, a2)).toBe('La migración (y 1 más)')
@@ -85,7 +92,7 @@ describe('Avanzó solo, por dentro', () => {
     const r = avanzoEn(
       ALFA,
       avance({
-        vivos: [{ proyecto: ALFA, paso: 'La migración de los paquetes' }],
+        vivos: [{ proyecto: ALFA, paso: 'La migración de los paquetes', cuando: a(14, 30) }],
         renglones: [
           renglon(a(14, 30), { estado: 'trabajando', texto: 'La migración de los paquetes' }),
           renglon(a(7, 40), { texto: 'Las pruebas de la migración' }),
@@ -149,6 +156,55 @@ describe('Avanzó solo, por dentro', () => {
     )
     expect(r).toEqual([{ texto: 'El paso', cuando: a(9), estado: 'hecho' }])
   })
+
+  it('uno cortado sigue cortado cuando el avance toma otro o le escribes a esa conversación (AN-I12)', () => {
+    const cortado = renglon(a(9), { estado: 'trabajando', texto: 'El cortado' })
+    if (cortado.proyecto) cortado.proyecto.ultimo = 'detenida'
+    const vivos = [{ proyecto: ALFA, paso: 'El otro', cuando: a(10) }]
+    const otro = renglon(a(10), { estado: 'trabajando', texto: 'El otro' })
+    const esperado = { texto: 'El cortado', cuando: a(9), estado: 'cortado' }
+    expect(avanzoEn(ALFA, avance({ renglones: [cortado] }))).toEqual([esperado])
+    expect(avanzoEn(ALFA, avance({ vivos, renglones: [cortado, otro] }))).toEqual([
+      { texto: 'El otro', cuando: null, estado: 'en-curso' },
+      esperado,
+    ])
+  })
+})
+
+describe('los días anteriores (T-320)', () => {
+  it('son los 7 días antes de hoy, enteros, aunque la PC guarde más viejos', () => {
+    const viejo = (dia: number, h: number) =>
+      renglon(new Date(2026, 10, dia, h).getTime(), { texto: `${dia} nov` })
+    const r = avanzoAntes(
+      ALFA,
+      avance({ renglones: [viejo(25, 12), viejo(29, 23), viejo(30, 0), viejo(30, 23)] }),
+    )
+    expect(r.map((p) => p.cuando)).toEqual([
+      new Date(2026, 10, 30, 23).getTime(),
+      new Date(2026, 10, 30, 0).getTime(),
+    ])
+  })
+
+  it('lo de antes de hoy, el más nuevo primero, con cómo terminó y las preguntas que dejó', () => {
+    const r = avanzoAntes(
+      ALFA,
+      avance({
+        // El que trabaja ahora empezó ayer: no se repite.
+        vivos: [{ proyecto: ALFA, paso: 'El largo', cuando: a(23, 55, 6) }],
+        renglones: [
+          renglon(a(23, 55, 6), { estado: 'trabajando', texto: 'El largo' }),
+          renglon(a(9, 0, 4), { texto: 'Hace tres días', estado: 'detenida' }),
+          renglon(a(20, 0, 6), { texto: 'Ayer', preguntas: 2 }),
+          renglon(a(8), { texto: 'Hoy' }),
+          renglon(a(9, 0, 5), { ruta: BETA, texto: 'De Beta' }),
+        ],
+      }),
+    )
+    expect(r).toEqual([
+      { texto: 'Ayer', cuando: a(20, 0, 6), estado: 'hecho', preguntas: 2 },
+      { texto: 'Hace tres días', cuando: a(9, 0, 4), estado: 'cortado' },
+    ])
+  })
 })
 
 const tarjeta = (nombre: string): TarjetaProyecto => ({
@@ -182,6 +238,8 @@ describe('el servidor del celular, con lo que avanza solo', () => {
   let celular: Celular
   let registro: string[]
   let leer: () => Promise<AvanceParaCelular>
+  let manejar: ManejoDelAvance | undefined
+  let conFramework: boolean
 
   const crear = () =>
     new Celular({
@@ -192,7 +250,10 @@ describe('el servidor del celular, con lo que avanza solo', () => {
       proyectos: async () => ({
         tipo: 'lista',
         raiz: 'C:\\Proyectos',
-        proyectos: [tarjeta('Alfa'), tarjeta('Beta')],
+        proyectos: [
+          conFramework ? { ...tarjeta('Alfa'), framework: { avisos: [] } } : tarjeta('Alfa'),
+          tarjeta('Beta'),
+        ],
         iridium: { carpeta: '', ideas: null, skills: null, mudanza: null },
       }),
       preguntas: async (ruta) => ({ tipo: 'ok', ruta, pendientes: [] }),
@@ -200,6 +261,7 @@ describe('el servidor del celular, con lo que avanza solo', () => {
       ideas: async () => ({ tipo: 'ok', ideas: [] }),
       anotar: async () => ({ tipo: 'error', mensaje: 'sin ideas' }),
       avance: () => leer(),
+      ...(manejar ? { manejarAvance: manejar } : {}),
       alCambio: () => {},
       registrar: (t) => registro.push(t),
     })
@@ -215,11 +277,12 @@ describe('el servidor del celular, con lo que avanza solo', () => {
       body: JSON.stringify({ codigo: e.codigo, nombre: 'Pixel' }),
     })
     const { clave } = (await r.json()) as { clave: string }
-    return async <T>(ruta: string): Promise<T> => {
+    return async <T>(ruta: string, cuerpo?: unknown, estado = 200): Promise<T> => {
       const x = await fetch(`http://127.0.0.1:${puerto}${ruta}`, {
-        headers: { Authorization: `Bearer ${clave}` },
+        headers: { Authorization: `Bearer ${clave}`, 'Content-Type': 'application/json' },
+        ...(cuerpo ? { method: 'POST', body: JSON.stringify(cuerpo) } : {}),
       })
-      expect(x.status).toBe(200)
+      expect(x.status).toBe(estado)
       return (await x.json()) as T
     }
   }
@@ -227,9 +290,11 @@ describe('el servidor del celular, con lo que avanza solo', () => {
   beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'iridium-avance-celular-'))
     registro = []
+    manejar = undefined
+    conFramework = true
     leer = async () =>
       avance({
-        vivos: [{ proyecto: ALFA, paso: 'La migración de los paquetes' }],
+        vivos: [{ proyecto: ALFA, paso: 'La migración de los paquetes', cuando: null }],
         renglones: [renglon(a(8, 12), { texto: 'Leer los paquetes guardados' })],
       })
     celular = crear()
@@ -259,5 +324,73 @@ describe('el servidor del celular, con lo que avanza solo', () => {
     const lista = await pedir<ProyectosCelular>('/api/proyectos')
     expect(lista.proyectos.map((p) => p.avanza)).toEqual([null, null])
     expect(registro.some((t) => t.includes('arranques.json roto'))).toBe(true)
+  })
+
+  describe('prender, apagar y frenar (T-320)', () => {
+    let como: AvanceDelProyecto
+    let frenadas: string[]
+    let idAlfa: string
+    let idBeta: string
+    let pedir: Awaited<ReturnType<typeof emparejado>>
+    const preparar = async () => {
+      await celular.cerrar()
+      como = { prendido: true, enLaPc: true }
+      frenadas = []
+      manejar = {
+        estado: async () => como,
+        prender: async (_, prendido) => {
+          como = { ...como, prendido }
+        },
+        frenar: async (ruta) => {
+          frenadas.push(ruta)
+          leer = async () => avance({ renglones: [renglon(a(14), { estado: 'detenida', texto: 'El paso' })] })
+          return 1
+        },
+      }
+      celular = crear()
+      pedir = await emparejado()
+      const ids = (await pedir<ProyectosCelular>('/api/proyectos')).proyectos.map((p) => p.id)
+      idAlfa = ids[0] ?? ''
+      idBeta = ids[1] ?? ''
+    }
+
+    it('apagar no frena; frenar detiene una vez aunque el pedido llegue dos, y vuelve cómo quedó', async () => {
+      await preparar()
+      const camino = `/api/proyectos/${idAlfa}/avance`
+      expect((await pedir<ProyectoAbierto>(`/api/proyectos/${idAlfa}`)).avance).toEqual(como)
+      const apagado = await pedir<ResultadoAvance>(camino, { pedido: 'pedido-0001', accion: 'apagar' })
+      expect(apagado).toMatchObject({ tipo: 'hecho', frenados: 0, proyecto: { avance: { prendido: false } } })
+      expect(frenadas).toEqual([])
+      for (let i = 0; i < 2; i++) {
+        const r = await pedir<ResultadoAvance>(camino, { pedido: 'pedido-0002', accion: 'frenar' })
+        expect(r).toMatchObject({
+          tipo: 'hecho',
+          frenados: 1,
+          proyecto: { avanzo: [{ texto: 'El paso', estado: 'cortado' }] },
+        })
+      }
+      expect(frenadas).toEqual([ALFA])
+      await pedir(camino, { pedido: 'pedido-0003', accion: 'otra' }, 400)
+    })
+
+    it('si la PC no pudo, dice por qué', async () => {
+      await preparar()
+      if (manejar)
+        manejar.frenar = async () => {
+          throw new Error('la IA todavía no se detuvo')
+        }
+      const camino = `/api/proyectos/${idAlfa}/avance`
+      expect(await pedir(camino, { pedido: 'pedido-0004', accion: 'frenar' }, 409)).toEqual({
+        tipo: 'no',
+        mensaje: 'la IA todavía no se detuvo',
+      })
+    })
+
+    it('sin el framework no se maneja: ni lo dice ni lo acepta', async () => {
+      await preparar()
+      expect((await pedir<ProyectoAbierto>(`/api/proyectos/${idBeta}`)).avance).toBeUndefined()
+      await pedir(`/api/proyectos/${idBeta}/avance`, { pedido: 'pedido-0005', accion: 'apagar' }, 404)
+      expect(como.prendido).toBe(true)
+    })
   })
 })
