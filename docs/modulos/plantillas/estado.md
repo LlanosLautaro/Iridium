@@ -93,7 +93,7 @@
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [x] Ver vivos en la Biblioteca los estilos y los movimientos, con «Verlo sin movimiento» (T-289, PL-I12)
   - [ ] Mirar los estilos y los movimientos vivos (Q-547)
-- [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande, depende; de que exista un juego)
+- [ ] La parte de juegos: lo propio de un juego (historia, arte, mundo, motor), partiendo de lo que ya aprendió el juego en marcha (T-149, grande, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -311,5 +311,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Procesar lo que digas de los estilos y los movimientos vivos (Q-547). Después queda la parte de juegos, que espera a que haya un juego de verdad.
-**Leer antes:** `respuestas/Q-547.md`; este archivo › PL-I12.
+Procesar lo que digas de los estilos y los movimientos vivos (Q-547). La parte de juegos (T-149) ya puede ir sola: desde el 2026-12-23 está comprobado que hay un juego de verdad entre tus proyectos, en el hito de UX y con un primer jugable para probar. Se lee su documentación (motores, dominio, UX) sin tocar ese proyecto, y la biblioteca no lo nombra (D-082).
+**Leer antes:** `respuestas/Q-547.md`; este archivo › PL-I12; para los juegos, `definicion-biblioteca.md`.
