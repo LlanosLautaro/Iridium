@@ -2,7 +2,7 @@
 
 Esta carpeta documenta el desarrollo de la app hito por hito. Es documentación viva: se actualiza cuando cambia algo.
 
-**Framework:** 2026-12-23 · Ningún frente queda quieto sin decir por qué
+**Framework:** 2026-12-23 · F8 en una app Tauri puede ir sin captura ni texto, y apagarse
 
 ## Por dónde empezar
 1. `estado.md` — en qué hito está el proyecto y qué sigue.

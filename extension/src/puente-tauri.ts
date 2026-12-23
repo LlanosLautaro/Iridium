@@ -18,14 +18,26 @@ declare const __VERSION_EXTENSION__: string
 interface OpcionesTauri {
   /** La carpeta de la app (la de `src-tauri`, de cuando se compiló): el proyecto es el que la contiene. */
   carpeta?: string
+  /** `false`: sin captura, sin el texto de lo señalado, o apagada al abrir (T-319). Un ayudante viejo no los manda. */
+  captura?: boolean
+  textoElemento?: boolean
+  prendida?: boolean
 }
 
 const g = globalThis as unknown as {
   iridiumTauri?: OpcionesTauri
   iridiumFuente?: (archivo: string) => Promise<BufferSource>
   chrome?: Record<string, unknown>
+  /** Los llama el ayudante cuando la app prende o apaga la Revisión, y al cargar cada página. */
+  iridiumPrender?: () => void
+  iridiumApagar?: () => void
+  /** Lo mira el selector: con la Revisión apagada, F8 es de la app. */
+  iridiumApagada?: boolean
 }
 const carpeta = g.iridiumTauri?.carpeta || undefined
+const conCaptura = g.iridiumTauri?.captura !== false
+const conTexto = g.iridiumTauri?.textoElemento !== false
+g.iridiumApagada = g.iridiumTauri?.prendida === false
 const VERSION = __VERSION_EXTENSION__
 const CLAVE_COLA = 'iridium-revision:cola'
 const PREFIJO_BORRADOR = 'iridium-revision:'
@@ -64,6 +76,15 @@ async function alAyudante(ruta: string, cuerpo?: unknown, esperaMs = 4000): Prom
 
 // ---------- Cola (en el almacenamiento de la página: el ayudante no guarda nada) ----------
 
+/** Lo que sale de la página, o queda en su cola: sin la captura ni el texto, si la app no los permite. */
+function limpiar(p: PedidoComentario): PedidoComentario {
+  return {
+    ...p,
+    ...(conCaptura ? {} : { captura: null }),
+    ...(conTexto ? {} : { elemento: { ...p.elemento, texto: '' } }),
+  }
+}
+
 function leerCola(): PedidoComentario[] {
   try {
     const cola = JSON.parse(localStorage.getItem(CLAVE_COLA) ?? '[]') as unknown
@@ -94,9 +115,13 @@ function encolar(p: PedidoComentario): number {
   return cola.length
 }
 
+// Lo que esperaba de antes de que la app pidiera ir sin captura o sin texto tampoco los conserva.
+if ((!conCaptura || !conTexto) && leerCola().length) escribirCola(leerCola().map(limpiar))
+
 let vaciando: Promise<void> | null = null
 /** Manda la cola de a uno y en orden; sale solo lo que Iridium guardó (sw.ts › vaciarCola). */
 function vaciarCola(): Promise<void> {
+  if (g.iridiumApagada) return Promise.resolve()
   vaciando ??= (async () => {
     try {
       for (const p of leerCola()) {
@@ -133,6 +158,7 @@ async function atender(p: Pedido): Promise<unknown> {
     }
   }
   if (p.tipo === 'capturar') {
+    if (!conCaptura) return null
     const r = p.rect
     try {
       const res = await alAyudante(
@@ -153,7 +179,7 @@ async function atender(p: Pedido): Promise<unknown> {
     return null
   }
   if (p.tipo === 'dejar') {
-    const pedido = carpeta ? { ...p.pedido, carpeta } : p.pedido
+    const pedido = limpiar(carpeta ? { ...p.pedido, carpeta } : p.pedido)
     let res: Response
     try {
       res = await alAyudante('/iridium/comentarios', pedido, 10_000)
@@ -214,6 +240,16 @@ g.iridiumFuente = async (archivo) => {
   const res = await alAyudante(`/fuente?f=${encodeURIComponent(archivo)}`)
   if (!res.ok) throw new Error('sin la letra')
   return res.arrayBuffer()
+}
+
+g.iridiumPrender = () => {
+  if (!g.iridiumApagada) return
+  g.iridiumApagada = false
+  void vaciarCola()
+}
+g.iridiumApagar = () => {
+  g.iridiumApagada = true
+  for (const f of oyentes) f({ tipo: 'salir' })
 }
 
 // La cola sale sola al abrir la app y cada minuto, mientras haya algo esperando.

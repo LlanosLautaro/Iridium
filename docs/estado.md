@@ -57,10 +57,10 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-23, F8 en apps Tauri con datos privados (T-319, D-400):** una app así puede pedir que tus comentarios vayan sin captura y sin el texto de lo señalado, y prender o apagar F8 desde sus ajustes. Probado con una app Tauri de verdad. De paso, Escape cierra Ajustes siempre, también después de borrar una mascota (T-329). Las dos llegan con la próxima versión, sin prueba tuya.
 **2026-12-23, los proyectos sin hitos (T-278, D-395):** el tipo Espacio ya está. En lugar de Frentes tiene la sección Trabajo: lo que te espera, lo de ahora, lo que falta y lo último hecho; la tarjeta dice «3 por hacer». Comprobado por otra IA; llega con la próxima versión y lo miras en Q-565.
 **2026-12-23, la parte de juegos de la Biblioteca (avance solo, T-149, D-399):** ocho entradas con lo que ya enseñó el juego en marcha: el borrador que se juega primero, el motor, el mundo, la historia y la gente, el arte gratis, el sonido, el guardado y un jugador automático que lo prueba. El próximo juego no empieza de cero.
 **2026-12-23, los frentes quietos (D-398):** Agentes esperaba diez pruebas más y ya había quince: nadie volvía a mirar. Ahora la revisión del avance solo vuelve a mirar cada semana los frentes sin nada que vaya solo ni una pregunta, y el control marca tres huecos más. Al repasar los demás, dos esperas ya habían pasado: la parte de juegos de la Biblioteca, hecha hoy, y lo último de Paridad, que descartaste en Q-564: alcanza con lo que hay.
-**2026-12-23, el chat general, desde el celular (avance solo, T-320, D-397):** arriba de la lista de Proyectos, la misma conversación que en la PC está al lado de la grilla. Comprobado por otra IA en el Android emulado; app 0.23.1, la miras en Q-562. De paso, un turno cortado en ese chat ya no te manda a un Continuar que ahí no existe, tampoco en la PC.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -155,5 +155,5 @@
   - [ ] «3 por hacer» en la tarjeta te sirve
 
 ## Próximo paso
-Medir T-319 (F8 sin captura en apps Tauri). Después, T-329 (Escape tras borrar una mascota) y T-322 (ver en el chat la imagen que nombra la IA), de tu comentario R-222. También van solos volver a medir el evaluador (Agentes), la propuesta de la variante del juego (Tipos de proyecto, T-154) y compartir con Iridium desde otras apps (Android, T-9). Con tus respuestas a Q-549 y Q-554 sigue el celular, y con Q-552, los plugins que guardan cambios. En Q-559, Q-561 y Q-562 miras lo nuevo del celular, y en Q-565, el tipo Espacio.
-**Leer antes:** `trabajo.md` › T-319.
+T-322 (ver en el chat la imagen que nombra la IA), de tu comentario R-222: la captura o la maqueta citada, en chico debajo del renglón, en la PC y en el celular. También van solos volver a medir el evaluador (Agentes), la propuesta de la variante del juego (Tipos de proyecto, T-154) y compartir con Iridium desde otras apps (Android, T-9). Con tus respuestas a Q-549 y Q-554 sigue el celular, y con Q-552, los plugins que guardan cambios. En Q-559, Q-561 y Q-562 miras lo nuevo del celular, y en Q-565, el tipo Espacio.
+**Leer antes:** `trabajo.md` › T-322.

@@ -317,6 +317,7 @@
 | D-397 | 2026-12-23 | Android | AN-I16 | El chat general se abre desde Proyectos en el celular y es la misma pantalla del chat de un proyecto, sin Continuar | vigente |
 | D-398 | 2026-12-23 | Frentes, framework y control | 10 | Ningún frente queda quieto sin que alguien vuelva a mirar por qué | vigente |
 | D-399 | 2026-12-23 | Biblioteca | PL-I13 | La parte de juegos son ocho entradas por tema, solo para juegos, con lo que ya se midió y diciendo lo que no se probó | vigente |
+| D-400 | 2026-12-23 | Revisión | 10 | Una app Tauri con datos privados elige qué manda F8 y puede apagarlo | vigente |
 
 ---
 
@@ -7022,3 +7023,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Cada tema se necesita en un hito distinto y así se paga solo el que se lee. Lo medido sirve aunque el juego no esté terminado, si se dice hasta dónde llega.
 
 **Consecuencias:** Salen de un solo juego, en primera persona, realista y para PC: un juego 2D, para el celular o entre varios tiene poco acá, y las entradas lo dicen o no lo tratan. Sin novedad del framework: ningún proyecto tiene que cambiar nada. Qué hitos recorre un juego sigue siendo de Tipos de proyecto (T-154), que ya puede empezar.
+
+## D-400 — Una app Tauri con datos privados elige qué manda F8 y puede apagarlo
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Revisión
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El ayudante de Electron deja comentar sin captura y sin el texto del elemento, y apagarse con la app abierta (D-073); el de Tauri (D-320) mandaba siempre todo. Una app instalada con contenido privado se quedó sin F8 por eso (T-319).
+
+**Opciones consideradas:**
+1. Las mismas opciones que en Electron, elegidas por la app en su código (elegida): cada app sabe qué es privado
+2. Que Iridium quite la captura y el texto al recibirlos: no toca las apps, pero lo privado ya salió de la app y queda en la cola
+
+**Decisión:** `iridium_revision::con(Opciones { captura, texto_elemento, prendida })` en lugar de `init()`, que sigue igual, y `iridium_revision::prender(&app, si)` para prenderlo y apagarlo sin reiniciar. Lo que no se permite se saca antes de mandarlo y antes de guardarlo en la cola; lo que esperaba en la cola de antes se limpia al abrir. Apagado, el lado de Rust no contesta nada y F8 le queda a la app. `extension/tauri/capacidades.json` dice qué sabe hacer el Iridium instalado: si le falta algo de lo que la app pide, F8 no se prende.
+
+**Motivo:** Ante la duda no sale nada privado: un Iridium viejo que no conoce las opciones mandaría el texto igual.
+
+**Consecuencias:** El archivo de Rust pasa a la versión 2: las apps que ya tienen F8 siguen andando sin cambiar nada, y la que quiera las opciones lo vuelve a copiar. El selector, la dirección de la página y los componentes se mandan igual, como en Electron. Lo escrito a medias en la tarjeta queda en la ventana hasta cerrarla. Pruebas: `tests/e2e/d320-tauri.spec.ts`, con la app Tauri de prueba abierta fuera de la vista.

@@ -660,6 +660,8 @@ const alternar = () => (activo ? salir() : void entrar())
 window.addEventListener(
   'keydown',
   (e) => {
+    // Apagada desde una app Tauri (`puente-tauri.ts`), F8 le queda a la app.
+    if ((globalThis as { iridiumApagada?: boolean }).iridiumApagada) return
     if (e.key === TECLA && !e.repeat) {
       e.preventDefault()
       e.stopImmediatePropagation()

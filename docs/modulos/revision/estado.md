@@ -1,7 +1,7 @@
 # Estado del módulo: Revisión de la app
 
 **Tipo:** producto hermano (extensión del navegador; la recibe Iridium)
-**Última actualización:** 2026-12-22
+**Última actualización:** 2026-12-23
 **Toca:** `extension/` · `src/main/core/revision/` · `src/main/app/revision/` · `src/main/infra/revision/` · `src/compartido/revision.ts` · `src/renderer/secciones/proyecto/Revision.tsx`
 **Nivel de protección:** hereda P2. Iridium escucha a la extensión solo en `127.0.0.1:47321` y solo con su origen (`diseno-tecnico.md` › Seguridad).
 
@@ -25,6 +25,7 @@ Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108)
 - [x] Comentar la app con F8 y recibirlo en Iridium
 - [x] Guardar la página del comentario con su ruta corta (T-34)
 - [x] F8 en las apps Tauri (D-320; probado en una app tuya, Q-469)
+- [x] F8 en apps Tauri con datos privados: sin captura, sin texto y con interruptor (T-319, D-400)
 - [x] Que un comentario no guarde nombres de tus otros proyectos, y limpiar los que ya están (T-301, D-381)
 
 ## Cambios requeridos en documentos generales

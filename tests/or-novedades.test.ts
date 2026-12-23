@@ -97,7 +97,7 @@ describe('el lector de novedades.md', () => {
     expect(novedadesDelProyecto(solo, null, () => false)).toEqual([])
   })
 
-  it('el novedades.md del framework se lee sin problemas y trae las de D-117, D-119, D-200, D-203, D-209, la calidad de Plantillas, D-219, D-214, D-233, D-254, D-263, D-283, D-282, D-304, D-325, D-278, D-333, T-253, el gasto del evaluador (D-342), la UX en maquetas (D-340), la pasada del evaluador por las pruebas (D-347) lo que saca el evaluador (D-348), el depende que espera algo ya hecho (D-361), «En qué estamos ahora» corto (T-279), la barra de una ventana, la parte de fondo de los plugins (D-373) lo que necesita un armado (D-386), comentar un plugin (D-387) y los frentes quietos (D-398)', async () => {
+  it('el novedades.md del framework se lee sin problemas y trae las de D-117, D-119, D-200, D-203, D-209, la calidad de Plantillas, D-219, D-214, D-233, D-254, D-263, D-283, D-282, D-304, D-325, D-278, D-333, T-253, el gasto del evaluador (D-342), la UX en maquetas (D-340), la pasada del evaluador por las pruebas (D-347) lo que saca el evaluador (D-348), el depende que espera algo ya hecho (D-361), «En qué estamos ahora» corto (T-279), la barra de una ventana, la parte de fondo de los plugins (D-373) lo que necesita un armado (D-386), comentar un plugin (D-387), los frentes quietos (D-398) y F8 en Tauri con datos privados (D-400)', async () => {
     const texto = await readFile(RUTA_NOVEDADES_EN_REPO, 'utf8')
     const { novedades, problemas } = leerNovedades(texto)
     expect(problemas).toEqual([])
@@ -131,6 +131,7 @@ describe('el lector de novedades.md', () => {
       'El armado dice qué necesita de lo que git ignora',
       'Un plugin se comenta con F8',
       'Ningún frente queda quieto sin decir por qué',
+      'F8 en una app Tauri puede ir sin captura ni texto, y apagarse',
     ])
   })
 })

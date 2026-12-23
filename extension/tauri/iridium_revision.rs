@@ -12,11 +12,22 @@
 // `IRIDIUM_REVISION=no`, tampoco. Si la app tiene política de contenido (`app.security.csp`), sumar
 // `http://iridium-revision.localhost` a `connect-src`.
 //
+// Si la app muestra datos privados, en lugar de `init()` va `con(…)` (T-319), que deja afuera lo que no se quiere mandar:
+//   .plugin(iridium_revision::con(iridium_revision::Opciones {
+//       captura: false,        // sin captura de la ventana
+//       texto_elemento: false, // sin el texto de lo señalado (tampoco en lo que espera con Iridium cerrado)
+//       prendida: false,       // F8 no hace nada hasta que la app llame a `prender`
+//   }))
+// `iridium_revision::prender(&app, true)` la prende y `prender(&app, false)` la apaga, sin reiniciar la app (por ejemplo,
+// desde un comando de sus ajustes); la app guarda lo elegido y lo pasa en `prendida` al abrir. Lo que sabe hacer el
+// Iridium instalado lo dice `capacidades.json`: si le falta algo de lo pedido, la Revisión no se prende.
+//
 // Este archivo cambia poco: lo que hace el modo comentar viene con Iridium. Si cambia, Iridium lo dice en la guía.
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use tauri::http::{header, Request, Response, StatusCode};
@@ -24,10 +35,51 @@ use tauri::plugin::{Builder, TauriPlugin};
 use tauri::{AppHandle, Manager, Runtime};
 
 /// Versión de este archivo: Iridium la compara con la suya para avisar si hay una más nueva.
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 const ID_EXTENSION: &str = "lnjpddimnapkmhoggokbjkoleaanbfhd";
 
+/// Si F8 anda ahora. Apagada, el protocolo no contesta nada: ni un comentario ni una captura salen de la app.
+static PRENDIDA: AtomicBool = AtomicBool::new(false);
+
+/// Lo que la app deja que haga la Revisión.
+#[allow(dead_code)]
+#[derive(Clone, Copy, Debug)]
+pub struct Opciones {
+    /// La captura de la ventana alrededor de lo señalado.
+    pub captura: bool,
+    /// El texto de lo señalado.
+    pub texto_elemento: bool,
+    /// Si F8 anda al abrir la app; después lo cambia `prender`.
+    pub prendida: bool,
+}
+
+impl Default for Opciones {
+    fn default() -> Self {
+        Self { captura: true, texto_elemento: true, prendida: true }
+    }
+}
+
+/// La Revisión con todo: captura, texto y prendida.
+#[allow(dead_code)]
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
+    con(Opciones::default())
+}
+
+/// Prende o apaga F8 con la app abierta, en todas sus ventanas. Sin Iridium, no hace nada.
+#[allow(dead_code)]
+pub fn prender<R: Runtime>(app: &AppHandle<R>, si: bool) {
+    PRENDIDA.store(si, Ordering::SeqCst);
+    for ventana in app.webview_windows().values() {
+        let _ = ventana.eval(aviso_a_la_pagina(si));
+    }
+}
+
+fn aviso_a_la_pagina(prendida: bool) -> &'static str {
+    if prendida { "globalThis.iridiumPrender?.()" } else { "globalThis.iridiumApagar?.()" }
+}
+
+/// La Revisión con lo que la app permite.
+pub fn con<R: Runtime>(opciones: Opciones) -> TauriPlugin<R> {
     let plugin = Builder::new("iridium-revision");
     if std::env::var("IRIDIUM_REVISION").as_deref() == Ok("no") {
         return plugin.build();
@@ -38,21 +90,40 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
     let Ok(selector) = std::fs::read_to_string(extension.join("tauri").join("revision.js")) else {
         return plugin.build();
     };
+    // Un Iridium que no conoce estas opciones mandaría igual el texto: antes que eso, la Revisión no se prende.
+    let pedidas = [
+        (!opciones.captura, "sin-captura"),
+        (!opciones.texto_elemento, "sin-texto"),
+        (!opciones.prendida, "detener"),
+    ];
+    let sabe = std::fs::read_to_string(extension.join("tauri").join("capacidades.json")).unwrap_or_default();
+    if pedidas.iter().any(|(pedida, nombre)| *pedida && !sabe.contains(&format!("\"{nombre}\""))) {
+        eprintln!("Revisión de Iridium: el Iridium instalado no sabe hacer lo que pide esta app; actualízalo.");
+        return plugin.build();
+    }
+    PRENDIDA.store(opciones.prendida, Ordering::SeqCst);
     let script = format!(
         "if (window.top === window && !window.__iridiumRevision) {{\n\
          window.__iridiumRevision = true;\n\
-         globalThis.iridiumTauri = {{ carpeta: {}, version: {} }};\n{}\n}}",
+         globalThis.iridiumTauri = {{ carpeta: {}, version: {}, captura: {}, textoElemento: {}, prendida: {} }};\n{}\n}}",
         cadena_js(&carpeta_app()),
         VERSION,
+        opciones.captura,
+        opciones.texto_elemento,
+        opciones.prendida,
         selector
     );
     plugin
         .js_init_script(script)
+        // El script de arranque lleva lo elegido al abrir la app: una página que carga después se entera de lo de ahora.
+        .on_page_load(|webview, _| {
+            let _ = webview.eval(aviso_a_la_pagina(PRENDIDA.load(Ordering::SeqCst)));
+        })
         .register_asynchronous_uri_scheme_protocol("iridium-revision", move |ctx, pedido, responder| {
             let app = ctx.app_handle().clone();
             let etiqueta = ctx.webview_label().to_string();
             let extension = extension.clone();
-            std::thread::spawn(move || responder.respond(atender(&app, &etiqueta, &extension, pedido)));
+            std::thread::spawn(move || responder.respond(atender(&app, &etiqueta, &extension, opciones, pedido)));
         })
         .build()
 }
@@ -83,6 +154,7 @@ fn atender<R: Runtime>(
     app: &AppHandle<R>,
     etiqueta: &str,
     extension: &Path,
+    opciones: Opciones,
     pedido: Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
     let ventana = app.get_webview_window(etiqueta);
@@ -102,6 +174,9 @@ fn atender<R: Runtime>(
     let o = Some(origen.as_str());
     if pedido.method() == "OPTIONS" {
         return respuesta(StatusCode::NO_CONTENT, o, "text/plain", Vec::new());
+    }
+    if !PRENDIDA.load(Ordering::SeqCst) {
+        return respuesta(StatusCode::FORBIDDEN, o, "text/plain", Vec::new());
     }
     let ruta = pedido.uri().path().to_string();
     let consulta = pedido.uri().query().unwrap_or("").to_string();
@@ -123,6 +198,9 @@ fn atender<R: Runtime>(
         };
     }
     if ruta == "/capturar" {
+        if !opciones.captura {
+            return respuesta(StatusCode::OK, o, "application/json", b"{\"captura\":null}".to_vec());
+        }
         // El rectángulo llega en píxeles de la página; Iridium lo quiere en píxeles de la pantalla.
         let valor = |clave: &str| -> Option<f64> {
             consulta

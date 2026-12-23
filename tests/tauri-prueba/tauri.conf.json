@@ -5,7 +5,17 @@
   "identifier": "com.prueba.luna-tauri",
   "build": { "frontendDist": "./dist" },
   "app": {
-    "windows": [{ "title": "Luna Tauri", "width": 900, "height": 600, "x": 40, "y": 40 }],
+    "windows": [
+      {
+        "title": "Luna Tauri",
+        "width": 900,
+        "height": 600,
+        "x": 6000,
+        "y": 6000,
+        "focus": false,
+        "skipTaskbar": true
+      }
+    ],
     "security": {
       "csp": "default-src 'self'; style-src 'self'; connect-src 'self' http://iridium-revision.localhost"
     }

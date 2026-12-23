@@ -70,6 +70,21 @@ export function Ajustes() {
     }
   }, [abierta])
 
+  // Con el foco afuera de la ventana (el botón que lo tenía desapareció, o lo tomó una pantalla de atrás), Escape cierra
+  // igual (T-329). Con otra ventana encima, el Escape es de esa.
+  useEffect(() => {
+    if (!abierta) return
+    const alEscape = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape' || !ventana.current || ventana.current.contains(e.target as Node)) return
+      if (document.querySelector('.velo:not(.capa-ajustes), [role="menu"]')) return
+      e.preventDefault()
+      e.stopPropagation()
+      cerrarAjustes()
+    }
+    window.addEventListener('keydown', alEscape, true)
+    return () => window.removeEventListener('keydown', alEscape, true)
+  }, [abierta, cerrarAjustes])
+
   if (!abierta) return null
   const actual = secciones.find((s) => s.id === seccion) ?? secciones.find((s) => !s.soloEnProyecto)
   if (!actual) return null

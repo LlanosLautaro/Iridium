@@ -128,3 +128,7 @@ El usuario puede señalar algo de un plugin con código y comentarlo, como en un
 ## 2026-12-23 — Ningún frente queda quieto sin decir por qué
 Solo si: docs/modulos
 El control marca tres casos más en la ruta de un frente o de un hito (D-398): un paso `depende` que en realidad espera al usuario («cuando quieras»); un paso sin `sola` ni pregunta que viene después de uno `depende`, que antes lo tapaba; y un paso sin `sola` que solo nombra preguntas ya procesadas. Repasá los frentes con pasos `[ ]` en los que nada va solo y ninguna `Q-n` abierta espera: comprobá si lo que esperan ya pasó, mirándolo (contá, leé el otro frente), no de memoria. Si pasó, sacales el `depende` y ponelos `sola`; si esperan al usuario, dejá la `Q-n` y nombrala en el paso. Desde ahora la revisión del avance solo vuelve a mirar los frentes quietos una vez por semana. Si no hay ninguno así, no cambies nada.
+
+## 2026-12-23 — F8 en una app Tauri puede ir sin captura ni texto, y apagarse
+Solo si: src-tauri/tauri.conf.json
+El ayudante de la Revisión para Tauri (`iridium_revision.rs`, versión 2) deja comentar sin la captura y sin el texto de lo señalado, y prender o apagar F8 desde la app (`referencias/07-construccion.md` › Revisión de Iridium). Si la app se quedó sin F8 porque muestra datos privados, contale al usuario que ahora puede tenerlo así y preguntale con una `Q-n` si lo quiere. Si ya tiene F8 y le sirve como está, no cambies nada: la versión 1 sigue andando.

@@ -163,7 +163,8 @@ test('Crear la mía: la vista previa vacía, el dibujo al guardarlo, el aviso, U
   await expect.poll(async () => (await leerConfig()).mascota).toBeNull()
   expect((await readdir(join(raiz, '.iridium', 'Mascotas'))).filter((n) => !n.startsWith('.'))).toEqual([])
   expect((await readdir(papelera)).some((n) => n.endsWith('Mascota 1'))).toBe(true)
-  // Escape sigue cerrando Ajustes después de borrar.
+  // Escape sigue cerrando Ajustes después de borrar, aunque el foco haya quedado afuera de la ventana (T-329).
+  await win.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
   await win.keyboard.press('Escape')
   await expect(win.getByRole('dialog')).toHaveCount(0)
   await apariencia(win)
