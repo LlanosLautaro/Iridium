@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-23, el celular comparado con la PC (T-320):** la lista de lo que falta, en orden, está en `paridad.md` y sus pasos en la ruta. Sigue abrir una idea entera y decidirla. Hasta dónde igualar se decide en Q-554.
 **2026-12-23, un chat nuevo desde el celular (AN-I8, T-320, D-388):** el ＋ del Chat, al lado del reloj, abre una conversación en blanco que empieza con lo que mandes. Con la IA trabajando no corta nada: dice cuándo se puede. Comprobada por otra IA; la pruebas en Q-553. Sigue comparar el celular con la PC (T-320), sola.
 **2026-12-22, cómo grabar ideas habladas (avance solo, T-298):** se puede, sin nube. El celular graba, y tu PC lo pasa a texto con un programa gratis: 10 minutos en 21 segundos, con unas 6 palabras mal de cada 100 en voces leyendo (falta probar alguien hablando suelto). Medido en S-16; el detalle, en `investigacion.md` › 6. Las dos pantallas están dibujadas (`movil-grabar`, `movil-grabada`, en Diseño › El celular). Las apruebas en Q-549.
 **2026-12-16, los avisos al celular (avance solo, AN-I3, T-14, D-360):** la app de Iridium escucha a tu PC con la app cerrada (un servicio de Android con su aviso fijo, que dice si la PC responde) y avisa una vez cada cosa: una pregunta que frena, un paso del avance solo que terminó o se cortó, y un APK listo (de un proyecto o una versión nueva de Iridium); tocar uno abre esa pregunta, ese proyecto, Apps o Proyectos. Se activan arriba de Proyectos; abajo de la lista, Apagar. Lo comprobó otra IA (`evidencia/AN-I3.md`, 8 de 8). App 0.16.0, publicada en la PC; lo probás en Q-518.
@@ -94,7 +95,14 @@
 - [ ] Grabar desde el celular y que llegue como una idea con su texto (T-298, Q-549, grande, sola)
 - [x] Poder abrir un chat nuevo desde el celular: ver por qué no se podía y arreglarlo (T-320, AN-I8, D-388)
 - [ ] Probar en tu celular un chat nuevo con la IA de verdad (AN-I8, Q-553, chico)
-- [ ] Comparar el celular con la PC y listar qué falta para igualarlos, en orden (T-320, mediano, sola)
+- [x] Comparar el celular con la PC y listar qué falta para igualarlos, en orden (T-320, `paridad.md`)
+- [ ] Abrir una idea en el celular: leerla entera, aprobarla, rechazarla y comentarla (T-320, mediano, sola)
+- [ ] Ver las maquetas que cita una pregunta, contestar con fotos y leer el chat con su formato (T-320, mediano, sola)
+- [ ] Elegir el modelo en el chat, ver el uso y seguir una conversación anterior o la de un frente (T-320, grande, sola)
+- [ ] Frenar o apagar lo que avanza solo y ver lo de los días anteriores (T-320, mediano, sola)
+- [ ] Ver los frentes de un proyecto con su camino (T-320, mediano, sola)
+- [ ] El chat general en el celular (T-320, mediano, sola)
+- [ ] Leer los documentos y comentar una maqueta desde el celular (T-320, Q-554, grande)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 - [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543, chico)
@@ -272,5 +280,5 @@
 (ninguna)
 
 ## Próximo paso
-Comparar el celular con la PC y listar qué falta para igualarlos, en orden (T-320, va sola). Además, probar el chat nuevo (Q-553) y contestar Q-549: si la grabación de ideas habladas se construye como está dibujada. Con tu respuesta, primero la parte de la PC (pasar a texto un audio, probada con tu voz) y después grabar desde el celular. Más adelante, compartir con Iridium desde otras apps (T-9) y mandar archivos entre el celular y la PC (T-8), sin fecha; Tailscale (T-207) cuando quieras usarlo fuera de casa.
-**Leer antes:** `ux.md`; `definicion.md`; `respuestas/Q-549.md`; `investigacion.md` › 6. Grabar ideas habladas y pasarlas a texto; `ux.md` › Grabar una idea hablada; `spikes/S-16-voz-a-texto/`.
+Abrir una idea en el celular: leer su nota con fotos y su recomendación, aprobarla, rechazarla y comentarla (T-320, va sola). Antes de construir, su maqueta y sus criterios de aceptación. Los casos de uso ya están en la PC (`src/main/app/ideas.ts`); falta ofrecerlos en `src/main/puente/celular.ts`. Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-553 (probar el chat nuevo) y Q-554 (hasta dónde igualar).
+**Leer antes:** `paridad.md` › Qué falta, en orden; `ux.md` › Ideas; `diseno-tecnico.md` › Qué expone.
