@@ -102,6 +102,12 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, frenar o apagar lo que avanza solo, desde el celular (T-320, D-392):** (movido de `estado.md` el 2026-12-23) en Pendientes de un proyecto está el mismo interruptor de la PC, y Frenar al lado de lo que trabaja. También lees lo que avanzó en los 7 días anteriores. Llega con la próxima versión y la app 0.21.0; la pruebas en Q-558.
+
+**2026-12-23, el modelo, el uso y otras conversaciones, en el Chat del celular (T-320, D-391):** (movido de `estado.md` el 2026-12-23) arriba del cuadro ves con qué modelo trabaja y cuánto usaste, y se tocan. Desde el reloj sigues una conversación vieja (la PC pasa a mostrarla) o le escribes a un frente que trabaja en paralelo. Llega con la próxima versión y la app 0.20.0; la pruebas en Q-557. Una que sigues toma el último modelo del proyecto, no el que tenía: cambiarlo es la idea T-321.
+
+**2026-12-23, preguntas con maquetas y fotos, y el chat con su formato, en el celular (T-320, D-390):** (movido de `estado.md` el 2026-12-23) abres ahí mismo las maquetas que cita una pregunta, contestas con hasta cinco fotos y lees a la IA con negritas, listas y tablas. Llega con la próxima versión y la app 0.19.0; la pruebas en Q-556.
+
 **2026-12-23, tus ideas enteras en el celular (T-320, D-389):** (movido de `estado.md` el 2026-12-23) tocas una idea y la lees con sus fotos y lo que recomienda la IA; ahí mismo la apruebas, la rechazas o la comentas. Sin la PC queda en espera y sale sola. Llega con la próxima versión y la app 0.18.0; la pruebas en Q-555.
 
 **2026-12-23, un chat nuevo desde el celular (T-320, D-388):** (movido de `estado.md` el 2026-12-23) no se podía porque nunca se había construido. En Chat de un proyecto, el ＋ al lado del reloj abre una conversación en blanco, que empieza con lo que mandes, y también se ve en la PC. La pruebas en Q-553.

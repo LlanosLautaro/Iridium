@@ -1690,7 +1690,29 @@ Estado: en curso · Idea: usuario · Frente: Android · Fecha: 2026-12-23
 El 2026-12-23 quedaron abrir un chat nuevo (AN-I8), abrir y decidir una idea (AN-I9), las preguntas con maquetas y fotos y el chat con su formato (AN-I10), elegir el modelo, ver el uso y seguir otra conversación (AN-I11), frenar o apagar lo que avanza solo (AN-I12) y la lista de lo que falta, en orden, en `modulos/android/paridad.md`; sus pasos están en la ruta de Android.
 
 ## T-321 — Que cada conversación recuerde su modelo
-Estado: nueva · Idea: IA · Fecha: 2026-12-23 · Origen: D-391
+Estado: pendiente · Idea: IA · Fecha: 2026-12-23 · Origen: D-391
 Hoy el modelo elegido se guarda por proyecto: si empiezas una conversación nueva con otro modelo y después sigues la de antes desde el reloj, esa sigue con el modelo de la nueva, en la PC y en el celular. Lo encontró el evaluador de AN-I11.
 Evaluada el 2026-12-23: mediano, del Núcleo, y puede ir sola. Hay que guardar el modelo con cada conversación y ponerlo de nuevo al volver a ella, en la PC y en el celular.
 Recomendación: aprobar — hoy, al volver a una conversación, puede seguir con un modelo más caro o más flojo del que le habías puesto, sin avisarte.
+
+## T-322 — Ver en el chat la imagen que nombra la IA
+Estado: pendiente · Fecha: 2026-12-23 · Origen: R-222 · Tamaño: mediano, sola
+Cuando la IA cita una captura o una maqueta del proyecto en la conversación (`docs/research/capturas/s7-formas.jpg`), hoy se lee solo la ruta. Mostrarla ahí mismo: la imagen en chico debajo del renglón, que se agranda al tocarla, y la maqueta con su miniatura, como ya hace la Bandeja con lo que cita una pregunta. También en el Chat del celular. Una que no está, solo su ruta.
+
+## T-323 — El teléfono emulado para tus otras apps
+Estado: nueva · Idea: IA · Fecha: 2026-12-23
+Las apps de Android de otros proyectos también se prueban solo en el celular del usuario. Pasar `tools/telefono.ts` a una receta de la biblioteca, para que su evaluador use el mismo teléfono emulado de esta PC, y sumarlo a la guía del evaluador, que hoy da el celular por inalcanzable. Lleva su novedad del framework, solo para los proyectos que arman un APK.
+Evaluada el 2026-12-23: mediano, del Núcleo (el framework y la biblioteca), y puede ir sola. El teléfono ya está armado y probado con Iridium; falta que sirva para cualquier APK.
+Recomendación: aprobar — en Iridium encontró en su primer uso un error que cinco revisiones en el navegador no vieron, y a ti te quedan menos pruebas a mano.
+
+## T-324 — El celular tarda en mostrar el modelo elegido
+Estado: pendiente · Frente: Android · Fecha: 2026-12-23 · Origen: Q-557
+Lo vio el evaluador en el Android emulado. Al elegir otro modelo, la hoja se cierra y la línea del chat sigue diciendo el de antes unos 3 segundos: tiene que decir el nuevo enseguida, y volver al de antes si la PC no lo acepta. Y «Tu PC no responde» apareció un momento con la PC abierta, al volver de la cámara y recién reabierta Iridium: ver si es la lentitud del emulador o un aviso que sale antes de tiempo. Las dos, en `evidencia/Q-557.md` y `evidencia/Q-556.md`.
+
+## T-325 — El tamaño del contexto cambia con el mismo modelo
+Estado: pendiente · Fecha: 2026-12-23 · Origen: Q-558 · Tamaño: chico, sola
+Con Haiku 5.5, la PC muestra el contexto sobre 1M en una conversación del avance solo («37k/1M») y sobre 400k en una del chat («34k/400k»). Ver cuál es el cierto y mostrar siempre ese: de ahí sale cuándo conviene un chat nuevo. Se ve en `evidencia/Q-558.md`.
+
+## T-326 — La prueba de la ventanita de actualización falla
+Estado: pendiente · Fecha: 2026-12-23 · Origen: D-393 · Tamaño: chico, sola
+Desde el 2026-12-23, `tests/t128-ventana-actualizando.test.ts` › «si el instalador termina sin cambiar Iridium.exe» falla cada vez, también sola: la ventanita anota `instalador visto=False` con un instalador falso que dura 3 segundos. El procesador marcaba 100 % en las corridas. Falta medir si es solo la prueba, con la PC cargada, o si la ventanita puede no ver un instalador de verdad.

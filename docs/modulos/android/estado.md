@@ -3,7 +3,7 @@
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
 **Última actualización:** 2026-12-23
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/idea-celular.test.ts` · `tests/e2e/idea-movil.spec.ts` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/t250-citado-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts`
+**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/idea-celular.test.ts` · `tests/e2e/idea-movil.spec.ts` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/t250-citado-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts` · `tools/telefono.ts` · `tests/telefono/` · `playwright.telefono.config.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-23, un Android emulado para las pruebas (AN-I13, D-393):** la app se prueba instalada en un teléfono sin ventana dentro de la PC (`tools/telefono.ts`, `tests/telefono/`). Mostró que Atrás cerraba la app desde cualquier pantalla: arreglado, app 0.21.1. El evaluador hizo ahí las cinco pruebas que te esperaban y anduvo todo; lo que es tu ojo quedó junto en Q-559.
 **2026-12-23, el avance solo desde el celular (avance solo, AN-I12, T-320, D-392):** Pendientes de un proyecto tiene el mismo interruptor de la PC, y **Frenar** al lado de lo que trabaja solo, también si va en una copia en paralelo. Apagarlo no corta lo de ahora. «Días anteriores» abre lo de los últimos 7 días, también sin la PC. App 0.21.0; la pruebas en Q-558.
 **2026-12-23, el Chat con sus controles (avance solo, AN-I11, T-320, D-391):** una línea arriba del cuadro dice el modelo y el uso, y cada uno abre su hoja. Desde el reloj se sigue una conversación anterior, que pasa a ser la de ahora también en la PC, y se abre la de un frente que trabaja en paralelo para escribirle. App 0.20.0; la pruebas en Q-557.
 **2026-12-23, la pregunta y el chat completos en el celular (avance solo, AN-I10, T-320, D-390):** las maquetas que cita una pregunta se ven en miniatura y se abren ahí mismo; una respuesta lleva hasta cinco fotos; el chat se lee con negritas, listas, tablas y enlaces, y tocar una pregunta que dejó la IA la abre. De paso: corregir desde el celular una respuesta con imágenes ya no las borra. App 0.19.0; la pruebas en Q-556.
@@ -98,16 +99,14 @@
 - [ ] Pasar a texto un audio en la PC y probarlo con tu voz (T-298, Q-549, mediano, sola)
 - [ ] Grabar desde el celular y que llegue como una idea con su texto (T-298, Q-549, grande, sola)
 - [x] Poder abrir un chat nuevo desde el celular: ver por qué no se podía y arreglarlo (T-320, AN-I8, D-388)
-- [ ] Probar en tu celular un chat nuevo con la IA de verdad (AN-I8, Q-553, chico)
 - [x] Comparar el celular con la PC y listar qué falta para igualarlos, en orden (T-320, `paridad.md`)
 - [x] Abrir una idea en el celular: leerla entera, aprobarla, rechazarla y comentarla (T-320, AN-I9, D-389)
-- [ ] Probar en tu celular una idea abierta, con tus ideas (AN-I9, Q-555, chico)
 - [x] Ver las maquetas que cita una pregunta, contestar con fotos y leer el chat con su formato (T-320, AN-I10, D-390)
-- [ ] Probar en tu celular una maqueta, una foto en una respuesta y el chat con su formato (AN-I10, Q-556, chico)
 - [x] Elegir el modelo en el chat, ver el uso y seguir una conversación anterior o la de un frente (T-320, AN-I11, D-391)
-- [ ] Probar en tu celular elegir el modelo y seguir una conversación vieja (AN-I11, Q-557, chico)
 - [x] Frenar o apagar lo que avanza solo y ver lo de los días anteriores (T-320, AN-I12, D-392)
-- [ ] Probar en tu celular frenar lo que avanza solo (AN-I12, Q-558, chico)
+- [x] Comprobar las pruebas del celular en un Android emulado, y que Atrás no cierre la app (AN-I13, D-393)
+- [ ] Mostrar enseguida el modelo elegido, y ver el aviso «Tu PC no responde» de más (T-324, chico, sola)
+- [ ] Mirar en tu celular lo nuevo: el chat, una idea, una maqueta, el modelo y Frenar (Q-559, chico)
 - [ ] Ver los frentes de un proyecto con su camino (T-320, mediano, sola)
 - [ ] El chat general en el celular (T-320, mediano, sola)
 - [ ] Leer los documentos y comentar una maqueta desde el celular (T-320, Q-554, grande)
@@ -131,13 +130,20 @@
 | AN-I5 | Apps: las apps de Android de tus proyectos, con Instalar, Actualizar o Abrir (T-236) | hecha (D-333; probada en Q-483, todo bien) |
 | AN-I6 | La conversación de un proyecto en el celular: seguirla en vivo, escribirle con fotos, Continuar, Detener, la cola y las anteriores en el reloj (T-267) | hecho (probada en Q-505; la disposición cambia con la barra de abajo, T-274) |
 | AN-I7 | Un proyecto con su barra de abajo: Pendientes, Chat, Ideas y Diseño (T-274, D-355, D-359) | hecho (comprobada por otra IA; probada en Q-516, todo bien) |
-| AN-I8 | Un chat nuevo desde el celular (T-320, D-388) | en curso (comprobada por otra IA; espera Q-553) |
-| AN-I9 | Una idea abierta en el celular: leerla, aprobarla, rechazarla y comentarla (T-320, D-389) | en curso (espera Q-555) |
-| AN-I10 | La pregunta y el chat completos: maquetas a la vista, fotos en una respuesta y el texto con su formato (T-320, D-390) | en curso (espera Q-556) |
-| AN-I11 | El chat con sus controles: el modelo, el uso, seguir una conversación anterior y la de un frente (T-320, D-391) | en curso (espera Q-557) |
-| AN-I12 | El avance solo desde el celular: frenarlo, apagarlo y los días anteriores (T-320, D-392) | en curso (espera Q-558) |
+| AN-I8 | Un chat nuevo desde el celular (T-320, D-388) | en curso (comprobada por otra IA; comprobada en un Android emulado, falta tu ojo en Q-559) |
+| AN-I9 | Una idea abierta en el celular: leerla, aprobarla, rechazarla y comentarla (T-320, D-389) | en curso (comprobada en un Android emulado, falta tu ojo en Q-559) |
+| AN-I10 | La pregunta y el chat completos: maquetas a la vista, fotos en una respuesta y el texto con su formato (T-320, D-390) | en curso (comprobada en un Android emulado, falta tu ojo en Q-559) |
+| AN-I11 | El chat con sus controles: el modelo, el uso, seguir una conversación anterior y la de un frente (T-320, D-391) | en curso (comprobada en un Android emulado, falta tu ojo en Q-559) |
+| AN-I12 | El avance solo desde el celular: frenarlo, apagarlo y los días anteriores (T-320, D-392) | en curso (comprobada en un Android emulado, falta tu ojo en Q-559) |
+| AN-I13 | El teléfono emulado para las pruebas y el evaluador, y Atrás arreglado (D-393) | hecho (0.21.1) |
 
 ## Log de iteraciones
+### AN-I13, el teléfono emulado — 2026-12-23 (D-393)
+- **Qué quedó:** `tools/telefono.ts` prende un Android 16 sin ventana, instala el APK, toca, saca capturas y hace el gesto Atrás; `tests/telefono/android.spec.ts` empareja con la Iridium entera y prueba Atrás, un enlace y la cámara.
+- **El error que mostró:** nadie atendía Atrás del lado de Android, y la app se cerraba. `MainActivity.java` ahora vuelve a la pantalla de antes; en la primera, deja la app atrás sin cerrarla.
+- **Comprobado:** Q-553, Q-555, Q-556, Q-557 y Q-558 en una recorrida del evaluador el 2026-12-23 (`evidencia/Q-553.md` y las otras cuatro), con la IA de verdad.
+- **Lo aprendido:** volver de una foto guardada del emulador a veces traba los relojes de Android, así que arranca de cero; con `hw.mainKeys` en sí (lo de fábrica), Android apaga los gestos.
+
 ### AN-I12, el avance solo desde el celular — 2026-12-23 (avance solo, T-320)
 - **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-avance.html`):
   1. En Pendientes de un proyecto, «Avance solo» tiene un interruptor que dice Prendido o Apagado: el mismo de Ajustes › Este proyecto en la PC. Cambiarlo en uno se ve en el otro, sin reiniciar nada.
@@ -351,5 +357,5 @@
 (ninguna)
 
 ## Próximo paso
-Ver desde el celular los frentes de un proyecto con su camino: lo hecho, lo que sigue y qué espera (T-320, mediano, va sola). Antes de construir, su maqueta y sus criterios de aceptación. Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-554 (hasta dónde igualar) y tus pruebas Q-553 (el chat nuevo), Q-555 (una idea abierta), Q-556 (maquetas, fotos y formato), Q-557 (el modelo y seguir otra conversación) y Q-558 (frenar lo que avanza solo).
+Ver desde el celular los frentes de un proyecto con su camino: lo hecho, lo que sigue y qué espera (T-320, mediano, va sola). Antes de construir, su maqueta y sus criterios de aceptación. Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-554 (hasta dónde igualar) y tu mirada a lo nuevo en Q-559.
 **Leer antes:** `paridad.md` › Qué falta, en orden; `ux.md`; `diseno-tecnico.md`.

@@ -310,6 +310,7 @@
 | D-390 | 2026-12-23 | Android | AN-I10 | Una respuesta del celular lleva fotos y corregirla no pierde las que ya tenía; el chat llega con su formato hecho en la PC | vigente |
 | D-391 | 2026-12-23 | Android | AN-I11 | En el celular se elige el modelo, se ve el uso y se sigue una conversación anterior o la de un frente; la que se sigue pasa a ser la de ahora también en la PC | vigente |
 | D-392 | 2026-12-23 | Android | AN-I12 | Desde el celular se frena lo que avanza solo y se apaga el avance de un proyecto: es el mismo interruptor de la PC, y apagar no corta lo que ya trabaja | vigente |
+| D-393 | 2026-12-23 | Android | 10 | Lo del celular se comprueba en un Android emulado en la PC, y al usuario le queda solo lo que es su ojo o su teléfono | vigente |
 
 ---
 
@@ -6876,3 +6877,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Hace lo mismo que la PC, y una orden de frenar que llega horas después cortaría otra cosa.
 
 **Consecuencias:** Después de frenar, con el avance prendido, puede tomar otro paso; la pantalla lo dice. Los días anteriores no cuentan los armados de apps, que Novedades de la PC sí muestra. Con una Iridium de antes no aparece nada de esto.
+
+## D-393 — Lo del celular se comprueba en un Android emulado en la PC, y al usuario le queda solo lo que es su ojo o su teléfono
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Android
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El usuario tenía cinco pruebas del celular esperando y preguntó si se podía simular para que las hiciera el evaluador. Hasta ahora se probaba en un navegador del tamaño de un teléfono, que no tiene gesto Atrás, cámara, permisos ni instalación.
+
+**Opciones consideradas:**
+1. El emulador oficial de Android, sin ventana (elegida): corre el mismo APK que se instala en el celular; ocupa unos 6 GB en el disco C y tarda cerca de un minuto en prender
+2. Seguir con el navegador: es más rápido, pero no ve lo que es de Android
+3. Manejar el celular del usuario por cable: es el aparato real, pero lo ocupa y depende de tenerlo enchufado
+
+**Decisión:** Las pantallas se siguen probando en el navegador, que es rápido, y lo que es de Android (Atrás, la cámara, los permisos, los enlaces, instalar) en el teléfono emulado de `tools/telefono.ts`, que arranca de cero cada vez. El evaluador lo usa en toda iteración que toque `movil/`.
+
+**Motivo:** En su primer uso mostró que Atrás cerraba la app desde cualquier pantalla, algo que cinco informes habían dado por bueno en el navegador.
+
+**Consecuencias:** Vive en `%LOCALAPPDATA%\IridiumEmulador`, fuera del repo; borrar esa carpeta lo saca entero y la herramienta lo vuelve a bajar. No reemplaza el teléfono del usuario para lo que depende de su marca (el ahorro de batería), su Wi-Fi o su gusto.

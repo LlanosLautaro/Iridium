@@ -230,6 +230,7 @@ El perfil sigue en **P2** (definición › Impacto en el perfil): no se abre nad
 - **Servidor y emparejar (Vitest):** pedidos reales a un puerto libre: sin clave, con clave quitada, sin las cabeceras de Tailscale, código vencido, usado o adivinado, pedido repetido, tamaños de más.
 - **Lo que ve el celular (Vitest):** con carpetas temporales y las muestras de siempre; contestar desde el celular deja el mismo `respuestas/Q-n.md` que desde la PC.
 - **La app (Playwright):** la app en el navegador contra el servidor con datos de muestra, con capturas en tamaño de celular; la cola y lo último visto, apagando el servidor.
+- **En un Android emulado (Playwright, D-393):** el APK de verdad en un teléfono sin ventana en la PC, contra la Iridium de `out/`: emparejar con el cifrado nativo, el gesto Atrás, un enlace que abre el navegador y una foto de la cámara (`tests/telefono/`, con `tools/telefono.ts`). El evaluador lo usa en toda iteración que toque `movil/`.
 - **En el celular (vos):** cada iteración termina con su `Q-n` de casillas, con el APK instalado.
 - **Que no rompa el resto:** el servidor no arranca hasta emparejar; sin Tailscale, Ajustes › Celular lo dice y nada más cambia.
 

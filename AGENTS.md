@@ -25,5 +25,5 @@ Este proyecto se trabaja desde Iridium con su framework (la skill `iridium`): el
 - **Stack:** Electron + TypeScript + React (D-028; detalle en `docs/05-arquitectura.md`).
 - **Scripts del usuario:** `docs/scripts.md`.
 - **GitHub:** `LlanosLautaro/Iridium`, privado (D-070); empezó de nuevo con un solo commit el 2026-11-04 (D-084; el historial viejo está en `Respaldo de Iridium`, fuera de la carpeta de proyectos). Se trabaja en `dev` y se sube (`git push`) después de cada commit; `main` es lo que está en la app de uso diario. Las versiones para compartir se publican ahí con `pnpm publicar` (D-085).
-- **Cómo correr los tests:** `pnpm test` (Vitest: reglas, casos de uso y disco; `pnpm cobertura`, lo mismo midiendo la cobertura); `pnpm e2e` (arma y abre la app con el motor falso, Playwright); `pnpm typecheck` y `pnpm lint`.
+- **Cómo correr los tests:** `pnpm test` (Vitest: reglas, casos de uso y disco; `pnpm cobertura`, lo mismo midiendo la cobertura); `pnpm e2e` (arma y abre la app con el motor falso, Playwright); `pnpm typecheck` y `pnpm lint`. Lo del celular (`movil/`), además en el teléfono emulado (`docs/herramientas-ia.md` › La app del celular).
 - **Herramientas de la IA y variables para probar:** en `docs/herramientas-ia.md`; leelo antes de usar algo de `tools/` o de probar con variables (`IRIDIUM_…`).
