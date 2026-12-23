@@ -1608,8 +1608,9 @@ Recomendación: aprobar — si la causa es la que se sospecha, no sufren solo lo
 El usuario siente «tremendamente lento» un plugin con vista propia (un tablero con zoom y arrastre). Medido aparte, en Edge con la misma placa, va fluido. Sospecha, sin medir dentro de Iridium: los clics, la rueda y cada pedido de `$` pasan por el proceso principal, que el 2026-12-22 con el avance solo trabajando llegó por momentos al 70 % de un núcleo, y en el registro leer la lista de proyectos tardó 16,1 s (10:46) y 8,3 s (10:48). Pedido: medir cuánto se traba el proceso principal mientras se usa un plugin y sacar de ahí el trabajo pesado (leer la lista de proyectos, por ejemplo).
 
 ## T-304 — «Predeterminado» dice el modelo que Claude Code usa de verdad
-Estado: pendiente · Fecha: 2026-12-22 · Origen: R-217 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-22 · Origen: R-217 · Tamaño: chico, sola
 Visto al resolver R-217: si no eliges modelo, Iridium muestra el que recomienda Claude Code (Opus 5.5), pero la conversación usa el que quedó guardado en los ajustes de Claude Code de la PC (`"model": "opus"`, que hoy es Opus 5.6). El selector y su «Predeterminado (…)» tienen que nombrar ese.
+Hecho el 2026-12-22: sin elegir modelo, el selector del chat y Ajustes › IA nombran el que tienes guardado en Claude Code, con su esfuerzo. Y volver a «Predeterminado» en una conversación abierta, o cambiarle solo el esfuerzo, ya no la pasa al recomendado: sigue con el guardado. Se lee al abrir Iridium; un modelo propio de la carpeta de un proyecto se usa, pero el selector no lo nombra.
 
 ## T-305 — El contexto máximo de Opus 5.6
 Estado: hecho · Idea: usuario · Fecha: 2026-12-22 · Tamaño: chico, sola

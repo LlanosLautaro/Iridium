@@ -186,10 +186,64 @@ export function modelosDe(
   })
 }
 
+/** El modelo que quedó guardado en los ajustes de Claude Code (`/model`); null si no hay uno (rige el recomendado). */
+export function modeloGuardado(texto: string): string | null {
+  try {
+    const m = (JSON.parse(texto) as { model?: unknown } | null)?.model
+    return typeof m === 'string' && m && m !== 'default' ? m : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * La fila «default» con el modelo que Claude Code usa de verdad si no se elige otro (T-304): la lista trae el que
+ * recomienda, pero manda el guardado. `resolver` dice el modelo de verdad de uno que no está en la lista (`opus[1m]`).
+ */
+export async function conModeloGuardado(
+  modelos: ModeloIa[],
+  guardado: string | null,
+  resolver: (modelo: string) => Promise<string | null>,
+): Promise<ModeloIa[]> {
+  if (!guardado) return modelos
+  const otros = modelos.filter((m) => m.id !== 'default')
+  let fila = otros.find((m) => m.id === guardado || m.modeloReal === guardado)
+  let real = fila?.modeloReal ?? null
+  if (!fila) {
+    real = (await resolver(guardado).catch(() => null)) ?? guardado
+    fila = otros.find((m) => m.modeloReal === real)
+  }
+  return modelos.map((m) => {
+    if (m.id !== 'default') return m
+    // Uno que no se conoce se nombra como está guardado, no con el recomendado.
+    if (!fila)
+      return {
+        ...m,
+        descripcion: `${guardado} · Guardado en Claude Code`,
+        modeloReal: real,
+        esfuerzoPredeterminado: null,
+      }
+    return { ...fila, id: m.id, nombre: m.nombre, descripcion: `${fila.nombre} · ${fila.descripcion}` }
+  })
+}
+
 /** Lo que se le pide a una sesión sin mensajes para saber el esfuerzo que aplica (`get_settings`, fuera de los tipos). */
 export interface SesionConAjustes {
   setModel(modelo?: string): Promise<void>
-  getSettings(): Promise<{ applied?: { model?: string; effort?: unknown } } | null | undefined>
+  getSettings(): Promise<
+    | { applied?: { model?: string; effort?: unknown }; effective?: { model?: string | undefined } | null }
+    | null
+    | undefined
+  >
+}
+
+/**
+ * Cambia el modelo de una conversación abierta. Sin modelo vuelve al guardado en los ajustes de Claude Code (con los de
+ * esa carpeta): `setModel()` a secas pasa al recomendado, que puede ser otro (T-304).
+ */
+export async function ponerModelo(s: SesionConAjustes, modelo: string | null): Promise<void> {
+  const guardado = modelo ? null : (await s.getSettings().catch(() => null))?.effective?.model
+  await s.setModel(modelo ?? (guardado || undefined))
 }
 
 /**
@@ -204,7 +258,13 @@ export async function preguntarEsfuerzos(
   alSaber: (id: string, esfuerzo: Esfuerzo) => void,
 ): Promise<void> {
   for (const m of modelos) {
-    await s.setModel(m.id === 'default' ? undefined : m.id)
+    // El predeterminado puede ser el guardado (T-304), que esta sesión sin ajustes no conoce: va por su modelo de verdad.
+    // Uno que Claude Code no acepta (un guardado viejo o mal escrito) no frena a los demás.
+    try {
+      await s.setModel(m.id === 'default' ? (m.modeloReal ?? undefined) : m.id)
+    } catch {
+      continue
+    }
     const aplicado = (await s.getSettings())?.applied
     // Una respuesta de otro modelo no sirve: queda sin saberse.
     if (m.modeloReal && aplicado?.model !== m.modeloReal) continue
@@ -215,13 +275,9 @@ export async function preguntarEsfuerzos(
   }
 }
 
-async function leerEsfuerzosGuardados(): Promise<EsfuerzosGuardados> {
-  try {
-    return esfuerzosGuardados(await readFile(join(homedir(), '.claude', 'settings.json'), 'utf8'))
-  } catch {
-    return { todos: null, porModelo: {} }
-  }
-}
+/** Los ajustes de Claude Code de la PC, tal cual; vacío si no hay. */
+const leerAjustesDeClaude = (): Promise<string> =>
+  readFile(join(homedir(), '.claude', 'settings.json'), 'utf8').catch(() => '')
 
 function ventanaDe(v: { utilization: number | null; resets_at: string | null } | null | undefined) {
   if (!v || v.utilization === null) return null
@@ -1387,16 +1443,26 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         return await sinMensajes({ cwd: homedir(), settingSources: [], ...ejecutable }, async (s) => {
           const estado = estadoDeCuenta(await s.accountInfo(), await conSesion)
           if (estado.tipo !== 'listo') return { estado, uso: null }
-          const [modelos, guardados, uso] = await Promise.all([
+          const [lista, ajustes, uso] = await Promise.all([
             s.supportedModels().catch(() => []),
-            leerEsfuerzosGuardados(),
+            leerAjustesDeClaude(),
             aTiempo(
               s.usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET({ skipBehaviors: true }),
               ESPERA_DATOS_MS,
             ),
           ])
+          const modelos = await conModeloGuardado(
+            modelosDe(lista, esfuerzosGuardados(ajustes)),
+            // La variable le gana a los ajustes, como en Claude Code.
+            process.env.ANTHROPIC_MODEL || modeloGuardado(ajustes),
+            async (m) => {
+              const sesion = s as unknown as SesionConAjustes
+              await sesion.setModel(m)
+              return (await sesion.getSettings())?.applied?.model ?? null
+            },
+          )
           return {
-            estado: { ...estado, modelos: modelosDe(modelos, guardados) },
+            estado: { ...estado, modelos },
             uso: uso ? usoDe(uso) : null,
           }
         })
@@ -1563,6 +1629,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         ...ejecutable,
       }
       const sesion = query({ prompt: entrada(), options: config })
+      let poniendoModelo: Promise<void> = Promise.resolve()
 
       /** Por qué falló el turno, en los motivos de la app. */
       const fallaDelTurno = (motivo: string | null): FallaMotor => {
@@ -1759,7 +1826,10 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         ajustar(a) {
           if (terminada) return
           // Valen desde el próximo mensaje; null vuelve a lo de Claude Code.
-          void sesion.setModel(a.modelo ?? undefined).catch(() => {})
+          // De a uno: el último elegido es el que queda.
+          poniendoModelo = poniendoModelo
+            .then(() => ponerModelo(sesion as unknown as SesionConAjustes, a.modelo))
+            .catch(() => {})
           void sesion.applyFlagSettings({ effortLevel: a.esfuerzo }).catch(() => {})
         },
         ponerTono(t) {

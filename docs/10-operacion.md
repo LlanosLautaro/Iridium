@@ -103,6 +103,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 ## Lo hecho, resumido
 Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-09, movido acá para que `estado.md` quepa en una pantalla. El detalle de cada cosa está en el `estado.md` de su frente.
 
+**2026-12-22, las imágenes se abren en grande (R-220):** (movido de `estado.md` el 2026-12-22) un clic en una imagen de un documento la agranda, en Docs, el chat y la Bandeja. Y para pasar entre las maquetas de una pregunta hay una franja alta a cada lado (R-221), igual que en la Tienda. Llega con la próxima versión.
+
 **2026-12-22, los estilos y los movimientos, vivos en la Biblioteca (T-289):** (movido de `estado.md` el 2026-12-22) al abrir cada catálogo ves los cuatro estilos sobre la misma tarjeta y los seis movimientos moviéndose, con «Verlo sin movimiento». Los miras en Q-547. Llega con la próxima versión.
 
 **2026-12-22, decir por qué rechazas una idea (T-248, D-385):** (movido de `estado.md` el 2026-12-22) Rechazar sigue siendo un clic; al hacerlo aparece un campo para anotar el porqué, si quieres. Se lee en el renglón y la IA lo mira para no proponerte lo mismo. Las rechazadas hace más de un mes quedan plegadas al final de Ideas; no se borra ninguna. Llega con la próxima versión.

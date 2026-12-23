@@ -15,7 +15,7 @@ import {
   modelosDelMotor,
 } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
-import { detalleCodex, NOMBRE_ESFUERZO } from '../../secciones/proyecto/AjustesIa'
+import { cualEsElPredeterminado, detalleCodex, NOMBRE_ESFUERZO } from '../../secciones/proyecto/AjustesIa'
 import { guardarLuego } from '../../ui/guardarLuego'
 import { Icono } from '../../ui/Icono'
 import { Perfil } from '../../ui/Perfil'
@@ -262,6 +262,12 @@ function ImagenYColor({ cambiar }: PropsSeccion) {
   )
 }
 
+/** «El de Claude Code (Opus 5.6)»: el que usa de verdad si no se elige otro (T-304). */
+function elDeClaudeCode(m: ModeloIa, modelos: readonly ModeloIa[]): string {
+  const cual = cualEsElPredeterminado(m, modelos)
+  return cual ? `El de Claude Code (${cual})` : 'El de Claude Code'
+}
+
 /** Un modelo y su esfuerzo preferidos (T-229): dos menús en una fila. `modelos`, los de esa IA. */
 function ModeloPreferido({
   ia,
@@ -297,7 +303,7 @@ function ModeloPreferido({
       >
         {modelos.map((m) => (
           <option key={m.id} value={m.id}>
-            {m.id === 'default' ? 'El de Claude Code' : m.nombre}
+            {m.id === 'default' ? elDeClaudeCode(m, modelos) : m.nombre}
           </option>
         ))}
       </select>

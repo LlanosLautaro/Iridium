@@ -25,10 +25,13 @@ import {
   CACHE_1_H,
   CACHE_5_MIN,
   cacheDe,
+  conModeloGuardado,
   contextoDe,
   esfuerzosGuardados,
   esSinConexion,
+  modeloGuardado,
   modelosDe,
+  ponerModelo,
   preguntarEsfuerzos,
   RELEER_USO_TURNO_MS,
   reintentoDe,
@@ -634,6 +637,66 @@ describe('la conversación con el uso, el contexto y los errores (I-6)', () => {
   })
 })
 
+describe('el modelo que Claude Code usa de verdad (T-304)', () => {
+  const fila = (id: string, nombre: string, real: string, descripcion = 'Para todo') => ({
+    id,
+    nombre,
+    descripcion,
+    esfuerzos: ['low' as const, 'medium' as const],
+    modeloReal: real,
+    esfuerzoPredeterminado: null,
+  })
+  const lista = [
+    fila('default', 'Default (recommended)', 'opus-nuevo', 'Opus 5.6 · Para todo'),
+    fila('opus', 'Opus 5.6', 'opus-nuevo'),
+    { ...fila('haiku', 'Haiku 5.5', 'haiku-real', 'Rápido'), esfuerzos: [] },
+  ]
+  const sinResolver = async () => {
+    throw new Error('no hacía falta')
+  }
+
+  it('lee el modelo guardado; sin uno, «default» o con el archivo roto, ninguno', () => {
+    expect(modeloGuardado('{"model":"opus"}')).toBe('opus')
+    for (const t of ['{"model":"default"}', '{"model":3}', '{}', 'null', '', '{ roto'])
+      expect(modeloGuardado(t)).toBeNull()
+  })
+
+  it('el predeterminado es el guardado, con su nombre y sus esfuerzos; sin guardado, el recomendado', async () => {
+    expect(await conModeloGuardado(lista, null, sinResolver)).toEqual(lista)
+    for (const guardado of ['haiku', 'haiku-real']) {
+      const [d, ...resto] = await conModeloGuardado(lista, guardado, sinResolver)
+      expect(d).toEqual({
+        ...lista[2],
+        id: 'default',
+        nombre: 'Default (recommended)',
+        descripcion: 'Haiku 5.5 · Rápido',
+      })
+      expect(resto).toEqual(lista.slice(1))
+    }
+  })
+
+  it('uno que no está en la lista se le pregunta a Claude Code; si no se conoce, se nombra como está guardado', async () => {
+    const [d] = await conModeloGuardado(lista, 'haiku[1m]', async () => 'haiku-real')
+    expect(d?.modeloReal).toBe('haiku-real')
+    const [raro] = await conModeloGuardado(lista, 'raro', sinResolver)
+    expect(raro).toMatchObject({ modeloReal: 'raro', descripcion: 'raro · Guardado en Claude Code' })
+  })
+
+  it('volver a «Predeterminado» en una conversación abierta pone el guardado, no el recomendado', async () => {
+    const puestos: (string | undefined)[] = []
+    const sesion = (model?: string) => ({
+      setModel: async (m?: string) => {
+        puestos.push(m)
+      },
+      getSettings: async () => ({ effective: { model } }),
+    })
+    await ponerModelo(sesion('sonnet'), null)
+    await ponerModelo(sesion('sonnet'), 'haiku')
+    await ponerModelo(sesion(), null)
+    expect(puestos).toEqual(['sonnet', 'haiku', undefined])
+  })
+})
+
 describe('el esfuerzo de fábrica de cada modelo (R-217)', () => {
   it('se pregunta de a uno; una respuesta de otro modelo o un nivel que no acepta queda sin saberse', async () => {
     const m = (id: string, real: string) => ({
@@ -655,13 +718,20 @@ describe('el esfuerzo de fábrica de cada modelo (R-217)', () => {
     await preguntarEsfuerzos(
       {
         setModel: async (x) => {
+          if (x === 'roto') throw new Error('alias_1m_unsupported')
           puesto = x
         },
         getSettings: async () => ({
           applied: responde[puesto ?? ''] ?? { model: 'fabrica', effort: 'high' },
         }),
       },
-      [m('default', 'fabrica'), m('opus', 'opus-real'), m('sonnet', 'sonnet-real'), m('fable', 'fable-real')],
+      [
+        m('default', 'roto'),
+        m('default', 'fabrica'),
+        m('opus', 'opus-real'),
+        m('sonnet', 'sonnet-real'),
+        m('fable', 'fable-real'),
+      ],
       sabidos,
       (id, e) => avisos.push(`${id} ${e}`),
     )

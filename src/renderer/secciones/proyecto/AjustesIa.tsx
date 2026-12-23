@@ -39,7 +39,7 @@ const DETALLE_ESFUERZO: Record<Esfuerzo, string> = {
  * El nombre del modelo que usa Claude Code si no se elige otro: el de la fila con el mismo modelo de verdad («Opus
  * 5.5»), o el comienzo de su descripción («Opus 5.5 · …»). null si no se sabe.
  */
-function cualEsElPredeterminado(m: ModeloIa, modelos: readonly ModeloIa[]): string | null {
+export function cualEsElPredeterminado(m: ModeloIa, modelos: readonly ModeloIa[]): string | null {
   const igual = modelos.find(
     (x) => x.id !== 'default' && m.modeloReal !== null && x.modeloReal === m.modeloReal,
   )

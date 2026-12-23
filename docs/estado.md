@@ -57,10 +57,10 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; sigue T-317, los enlaces por ver en la tarjeta) | hecho |
 
 ## En qué estamos ahora
+**2026-12-22, «Predeterminado» dice el modelo de verdad (T-304):** si no eliges modelo, Iridium nombra el que tienes guardado en Claude Code, no el que recomienda. Además, cambiar solo el esfuerzo en una conversación abierta podía pasarla al recomendado; ya no. Hoy los dos son Opus 5.6, así que no vas a ver diferencia. Llega con la próxima versión.
 **2026-12-22, un tipo de proyecto sin hitos (T-278):** para lo que no termina en una app, como el mantenimiento de una PC. La propuesta y las maquetas están; elige el nombre en Q-550 y qué se ve en lugar de los hitos en Q-551, y se construye.
 **2026-12-22, grabar ideas habladas (T-298):** se puede sin nube: tu PC pasó a texto 10 minutos de voces en 21 segundos, con unas 6 palabras mal de cada 100. Las pantallas del celular están dibujadas; dime en Q-549 si la construyo así.
 **2026-12-22, ninguna app instalada queda vieja sin avisar (T-302, D-386):** una de tus apps fallaba siempre al armarse aparte y su versión nueva esperaba a que la IA terminara. Encontré qué le faltaba y ya se arma; para que quede, su proyecto tiene que ponerse al día (Q-548). Si la actualización de una app espera algo, su tarjeta lo dice.
-**2026-12-22, las imágenes se abren en grande (R-220):** un clic en una imagen de un documento la agranda, en Docs, el chat y la Bandeja. Y para pasar entre las maquetas de una pregunta hay una franja alta a cada lado (R-221), igual que en la Tienda. Llega con la próxima versión.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
