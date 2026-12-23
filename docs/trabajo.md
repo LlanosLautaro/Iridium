@@ -1590,6 +1590,7 @@ Un proyecto tiene un plugin «Pizarra» de solo lectura que dibuja tableros tipo
 3. (Opcional, mejor) una sección Pizarra de Iridium para todos los proyectos, como Diseño, con el formato `docs/pizarra/<nombre>.json` en el framework y su control.
 Formato propuesto: `{ titulo, nodos: [{ id, texto, grupo?, x?, y?, nota? }], flechas: [{ de, a, texto? }], grupos: [{ id, texto }] }`; sin x/y la pizarra los ubica sola. Llegó a las ideas sueltas antes de D-378 y se pasó acá a mano.
 El 2026-12-23 quedó hecho el punto 1: cualquier plugin con código se comenta con F8 o con su botón Comentar (D-387). Falta el 2.
+El 2026-12-23 quedó la propuesta del punto 2; espera tu respuesta en Q-552 para construirse.
 
 ## T-301 — Los comentarios de la Revisión no guardan nombres de proyectos
 Estado: hecho · Frente: Revisión de la app · Fecha: 2026-12-21 · Origen: D-082

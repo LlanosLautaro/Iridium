@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-05; entra con Armar, como cada versión; 1.9.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-23, la propuesta para que un plugin escriba (T-300; avance solo):** un plugin podría guardar cambios en la carpeta del proyecto que diga su ficha (mover un nodo de una pizarra y que la IA lo lea), solo archivos de datos y texto, sin escribir código ni tocar lo que Iridium lee, y sin pisar lo que la IA cambió. No está construido: espera que elijas en Q-552 si se suma el permiso y cómo se prende.
 **2026-12-23, comentar un plugin con F8 (T-300, D-387; avance solo):** todo plugin con código tiene **Comentar** en su cabecera (o F8). Señalas algo, escribes qué cambiar y queda como un comentario más de la Revisión del proyecto, con el plugin, el elemento y la captura; desde Revisión se vuelve a su sección. Anda sin tocar los plugins que ya tienes; si uno le pone nombre a lo suyo (`data-ref`, el nodo de una pizarra), el comentario dice cuál es. Lo comprobó otra IA (`evidencia/T-300.md`). Sigue proponer cómo un plugin escribe en una carpeta del proyecto.
 **2026-12-21, PG-I4 hecha: la parte de fondo con Node (T-294, D-373, D-375; avance solo):** un plugin con acceso completo y `"fondo": true` corre su `fondo.js` con Node entero en un proceso aparte («Iridium · <plugin>» en el Administrador de tareas, unos 100 MB), mientras su pantalla sigue encerrada. Arranca con el plugin, se corta al dormirse, recargarse, apagarse o cerrar Iridium, con todo lo que lanzó. Si se cuelga (10 s sin señales), no contesta en 30 s o se cae, cuenta como falla; a las tres, se apaga solo y Pedir arreglo nombra `fondo.js`. El ejemplo, «Sistema», muestra la memoria y el procesador al día cada 5 s. Lo comprobó otra IA (`evidencia/PG-I4.md`, 9 de 9 en la segunda vuelta): encontró que un programa lanzado por `cmd` quedaba suelto al recargarse; ya está arreglado y la prueba lo vigila. La guía del framework lo explica (`referencias/plugins.md` › La parte de fondo), con su novedad.
 **2026-12-21, el diseño de la parte de fondo con Node (T-294, D-373; avance solo):** un plugin con acceso completo puede tener su `fondo.js`, que corre con Node entero en un proceso aparte y vive con su pantalla: arranca cuando el plugin se despierta y se corta cuando se duerme, se recarga, se apaga o se cierra Iridium, con los programas que lanzó. Se hablan por mensajes que pasan por Iridium. Si se cuelga (un latido que falta 10 s, un pedido sin respuesta en 30 s) o se cae, se corta y cuenta como falla del plugin: a las tres, se apaga solo con Pedir arreglo. Una parte de fondo que siga corriendo sin pantalla queda para cuando un plugin lo pida. Sigue PG-I4, la construcción, con «Sistema» de ejemplo (`diseno-tecnico.md` › La parte de fondo con Node).
@@ -58,8 +59,8 @@
 - [x] PG-I4: construir la parte de Node aparte, con «Sistema» de ejemplo y sus pruebas (T-294, D-373, D-375)
 - [x] Probar un plugin con su parte de Node (T-294; comprobado por el evaluador, `evidencia/PG-I4.md`: no queda nada para tu ojo)
 - [x] Comentar un elemento de un plugin, como con F8, para que la IA lo resuelva (T-300, D-387)
-- [ ] Proponer cómo un plugin escribe solo en una carpeta acotada del proyecto, y dejar la pregunta con tu visto bueno al permiso nuevo (T-300, chico, sola)
-- [ ] Que un plugin escriba en esa carpeta, con el permiso que apruebes (T-300, mediano)
+- [x] Proponer cómo un plugin escribe solo en una carpeta acotada del proyecto, y dejar la pregunta con tu visto bueno al permiso nuevo (T-300; `diseno-tecnico.md` › Escribir en una carpeta acotada)
+- [ ] Que un plugin escriba en esa carpeta, con el permiso que apruebes (T-300, Q-552, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -127,5 +128,5 @@
 - Pruebas: `plugin-enlaces.test.ts` (va solo a los sin clasificar, una vez) y `t283-enlaces.spec.ts` (con la sección escondida la IA propone dos: el sin proyecto lo toma y el filtro lo muestra, el que ya tenía no cambia).
 
 ## Próximo paso
-Proponer cómo un plugin escribe solo en una carpeta acotada del proyecto, con la pregunta del permiso nuevo (T-300, va sola). Lo que salga del uso de los plugins (y de la parte de fondo) va a `trabajo.md` con `Frente: Plugins`.
-**Leer antes:** `trabajo.md` › T-300; `diseno-tecnico.md` › Seguridad y › En el proyecto (en git).
+Con Q-552 respondida, construir que un plugin escriba en una carpeta acotada del proyecto (T-300, va sola); si la respuesta es que no, descartar ese paso y cerrar T-300. Lo que salga del uso de los plugins (y de la parte de fondo) va a `trabajo.md` con `Frente: Plugins`.
+**Leer antes:** `respuestas/Q-552.md`; `diseno-tecnico.md` › Escribir en una carpeta acotada y › Seguridad.

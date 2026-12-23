@@ -46,6 +46,21 @@ Hay dos formas, y la ficha dice cuál (D-262):
 - **Acceso completo:** además, su código corre comandos (cmd, PowerShell, scripts) cuando hace falta para traer lo que muestra o para una acción que tocaste, y lee y escribe en cualquier carpeta de la PC. Es lo que necesita, por ejemplo, un panel de las apps instaladas que las desinstala. Puede lo mismo que la IA en tu PC: riesgo conocido y aceptado para plugins tuyos; si algún día hay plugins de otros, se vuelve a medir.
 - **En los dos casos:** no lee la conversación con la IA por Iridium, y una acción marcada como peligrosa («Desinstalar») pide confirmación con el cuadro de Iridium antes de llegarle al plugin.
 
+### Escribir en una carpeta del proyecto
+**Propuesta del 2026-12-23, espera Q-552 (T-300); todavía no existe.** Una forma intermedia: el plugin sigue encerrado en su proyecto y además guarda cambios en la carpeta que diga su ficha. Ejemplo: mueves un nodo de una pizarra, el plugin lo guarda en `docs/pizarra/` y la IA lo lee de ahí.
+
+| | Qué pasa |
+|---|---|
+| **Dónde escribe** | Solo en las carpetas que nombra su ficha (hasta 5). Nunca en el proyecto entero |
+| **Qué escribe** | Archivos de datos y texto: `.json`, `.md`, `.txt` y `.csv`. Ningún programa ni código |
+| **Qué no toca nunca** | Tus respuestas, los comentarios, las ideas, el estado, las decisiones y lo demás que Iridium lee; las instrucciones de la IA; los plugins; git |
+| **Cuándo** | Mientras lo usas, sin preguntarte en cada cambio. No borra archivos ni les cambia el nombre |
+| **Si la IA cambió el mismo archivo** | No lo pisa: el plugin se entera, vuelve a leerlo y te muestra lo nuevo |
+| **Dónde lo ves** | En Ajustes › Este proyecto › Plugins, una línea «Escribe: en `docs/pizarra`» |
+| **Cómo se deshace** | Lo que ya estaba en un commit vuelve desde git; lo que cambiaste después del último commit, no |
+
+**El riesgo:** la IA lee lo que el plugin guarda. Un plugin con errores puede dejar mal los datos de esa carpeta, pero no escribe código ni toca lo que Iridium usa.
+
 ## Funcionalidades
 ### Must (MVP del módulo)
 - **Encontrar** los plugins de un proyecto al entrar y cuando cambian, sin reiniciar.

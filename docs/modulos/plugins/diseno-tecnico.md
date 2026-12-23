@@ -171,6 +171,26 @@ F8 (o **Comentar**, en la cabecera de todo plugin con código) prende el modo co
 3. **La tecla:** en la vista propia, F8 la atiende el proceso principal antes que la página (`before-input-event`); una tecla inventada por el plugin no prende nada.
 4. **Lo que no lleva:** archivo, línea ni componentes, porque los de React son de Iridium.
 
+### Escribir en una carpeta acotada
+**Propuesta (T-300), espera Q-552; sin construir.** Lo que ve el usuario, en `definicion.md` › Escribir en una carpeta del proyecto.
+
+1. **La ficha:** `"escribe": ["docs/pizarra"]`, de 1 a 5 carpetas del proyecto, relativas y sin comodines (una carpeta se entiende al leerla en Ajustes; un patrón no). Habilita `$.escribir(ruta, texto)` ahí y en sus subcarpetas. Con acceso completo no hace falta: `escribir` sigue como está. Es optativo, así que sigue el contrato 1; una Iridium anterior no conoce el campo y no carga esa ficha (como pasó con `fondo`).
+2. **Leer lo que escribe:** la carpeta de `escribe` se suma a `lee`, y así se ve en Ajustes.
+3. **Carpetas que no se aceptan** (la ficha no carga y el control lo dice): la raíz; `docs`; las de Iridium dentro de `docs/` (`respuestas`, `revision`, `ideas`, `modulos`, `diseno`, `evidencia`), con lo que tengan adentro; y toda la que tenga un tramo que empiece con punto (`.git`, `.iridium`, `.claude`, `.github`). Un plugin que escribiera en `.iridium/plugins/` se cambiaría su propia ficha y, por ser de esta PC, se prendería solo con más permisos; en `docs/respuestas/` contestaría por el usuario.
+4. **Archivos:** `.json`, `.md`, `.txt` y `.csv`, hasta 2 MB (lo que `$.leer` puede leer). Se rechazan `AGENTS.md`, `CLAUDE.md` y sus variantes en cualquier subcarpeta (son instrucciones para la IA), y los nombres que Windows interpreta de otro modo (con `:`, terminados en punto o espacio, `CON`, `NUL`). Sin mayúsculas ni minúsculas distintas.
+5. **La ruta real:** el archivo puede no existir, así que se resuelve con `realpath` la carpeta existente más cercana, y tiene que quedar dentro del proyecto y de `escribe`; si el destino existe y es un enlace, se rechaza. Se revisa contra la ficha **aprobada**, antes de crear carpetas.
+6. **Sin pisar a la IA:** Iridium recuerda la huella de cada archivo que el plugin leyó o escribió por última vez. Si al escribir el disco tiene otra cosa, o el archivo existe y el plugin nunca lo leyó, no escribe y el error lleva `codigo: 'cambio'`: el plugin vuelve a leer. Se mira justo antes de reemplazar el archivo; queda un instante sin cubrir, aceptado.
+7. **Entero o nada:** con `escribirAtomico`, y los pedidos de un mismo archivo, de a uno. Mientras arrastras algo, el plugin guarda al soltarlo, no en cada movimiento (va en la guía); Iridium corta en 120 escrituras por minuto.
+8. **Sin bucles:** un cambio hecho por el propio plugin no le llega como evento `archivos` (se compara la huella con la última que escribió); a otro plugin que mira esa carpeta, sí.
+9. **El permiso:** `escribe` entra en `Pide`, en la huella (solo si está, para no cambiar la de los plugins ya prendidos) y en `pideMas` («escribir en docs/pizarra»). Con la A de Q-552 se prende como los demás (D-262). Con la B, `decidir` deja en «pide más» o «nuevo» también al de esta PC cuando suma una carpeta de `escribe`.
+10. **Git:** lo escrito queda sin commit hasta el próximo commit de la IA. Al construir hay que probar qué pasa con En paralelo si una copia cambió ese mismo archivo.
+
+**Lo que se descartó:** confirmar cada escritura (mover diez nodos serían diez cuadros); usar `$.guardar` y que la IA lo pida (queda en los datos de esta PC y no viaja con el proyecto); patrones como `docs/pizarra/**`, que proponía el pedido (dicen lo mismo y se leen peor).
+
+**Qué toca:** `compartido/plugins.ts` (la ficha, `Pide`, la huella, `pideMas`, `puedeEscribir`), `app/plugins.ts` (el pedido `escribir` y `archivosCambiaron`), Ajustes › Plugins, el control y, en el mismo cambio, `referencias/plugins.md` con su novedad (D-086, D-092). De los documentos generales, `05-arquitectura.md` › Seguridad.
+
+**Pruebas:** reglas para cada carpeta y archivo que no se acepta, la ruta que sale con `..` o por un enlace, el archivo que cambió en el medio, el que nunca se leyó, la huella y lo que pide de más. Con la app abierta, un plugin de muestra que mueve algo, lo guarda y lo muestra igual al volver; la IA (un cambio de afuera) edita el archivo a la vez y no se pierde; e intentos de escribir afuera, en `.iridium/` y en `docs/respuestas/`, rechazados.
+
 ## Seguridad
 Sigue P2: los plugins los escribe la IA del usuario en sus proyectos y carpetas (D-249). Con la C de Q-383 y el acceso completo (D-262), el anfitrión ya no cierra el acceso de todos: cuida que un plugin roto no tumbe Iridium y que lo que llega de otra PC no corra sin verlo. Cada promesa, con lo que la cumple:
 

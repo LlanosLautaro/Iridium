@@ -57,7 +57,7 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; sigue T-317, los enlaces por ver en la tarjeta) | hecho |
 
 ## En qué estamos ahora
-**2026-12-23, comentar un plugin con F8 (T-300, D-387):** los plugins con pantalla suman **Comentar**: señalas algo, escribes qué cambiar y le llega a la IA de ese proyecto, como con las maquetas. Llega con la próxima versión.
+**2026-12-23, comentar un plugin con F8 (T-300, D-387):** los plugins con pantalla suman **Comentar**: señalas algo, escribes qué cambiar y le llega a la IA de ese proyecto, como con las maquetas. Llega con la próxima versión. Para que un plugin también guarde cambios en el proyecto, como mover un nodo de una pizarra, elige en Q-552.
 **2026-12-22, «Predeterminado» dice el modelo de verdad (T-304):** si no eliges modelo, Iridium nombra el que tienes guardado en Claude Code, no el que recomienda. Además, cambiar solo el esfuerzo en una conversación abierta podía pasarla al recomendado; ya no. Hoy los dos son Opus 5.6, así que no vas a ver diferencia. Llega con la próxima versión.
 **2026-12-22, un tipo de proyecto sin hitos (T-278):** para lo que no termina en una app, como el mantenimiento de una PC. La propuesta y las maquetas están; elige el nombre en Q-550 y qué se ve en lugar de los hitos en Q-551, y se construye.
 **2026-12-22, grabar ideas habladas (T-298):** se puede sin nube: tu PC pasó a texto 10 minutos de voces en 21 segundos, con unas 6 palabras mal de cada 100. Las pantallas del celular están dibujadas; dime en Q-549 si la construyo así.
@@ -129,6 +129,14 @@
   A) Lo que falta (recomendada: contesta qué sigue apenas la abres) — la sección pasa a llamarse Trabajo, con lo que te espera, lo de ahora, lo que falta y lo último hecho; la tarjeta dice «3 por hacer»
   B) Lo que se hizo — la sección pasa a llamarse Trabajo y es un registro por mes con el resultado de cada cosa; lo que falta queda detrás de un botón; la tarjeta dice lo último que se hizo y cuándo
   C) Frentes como hoy, sin los hitos — es lo más corto de construir; lo ya hecho no se ve y la tarjeta no suma nada
+- **Q-552 — ¿Un plugin puede guardar cambios solo, en una carpeta de su proyecto que diga su ficha?**
+  Tipo: decisión · Frente: Plugins
+  Decide: Si los plugins suman un permiso nuevo: escribir en una carpeta del proyecto, sin preguntarte en cada cambio. Con él mueves un nodo de una pizarra y la IA lo lee; hoy eso solo se puede dándole acceso a toda la PC. Frena construirlo. Qué podría tocar y qué no: `modulos/plugins/definicion.md` › Escribir en una carpeta del proyecto.
+  Contexto: Es lo que falta de T-300; comentar un nodo con F8 ya está. Cómo se haría por dentro, en `modulos/plugins/diseno-tecnico.md` › Escribir en una carpeta acotada.
+  Opciones:
+  A) Sí, y se prende como los demás permisos (recomendada: la carpeta es chica y queda a la vista, y es la regla que ya elegiste en D-262) — lo construyo; el plugin que tu IA escribe en esta PC empieza a guardar sin esperarte, con el aviso de siempre y su Apagar, y el que llega por git espera tu Prender
+  B) Sí, pero el primer permiso de cada plugin lo das tú — lo construyo con un paso más: aunque lo escriba tu IA en esta PC, el plugin espera tu Prender cuando pide escribir o cambia de carpeta; ganas control y pierdes que ande al instante
+  C) No, los plugins siguen sin escribir — no lo construyo; en una pizarra comentas con F8 y la IA mueve los nodos por ti
 
 ## Próximo paso
 Mostrar en la tarjeta de cada proyecto cuántos enlaces por ver tiene, y poder renombrar o juntar etiquetas (T-317, frente Enlaces, va sola).
