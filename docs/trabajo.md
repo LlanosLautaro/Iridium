@@ -1716,5 +1716,6 @@ Con Haiku 5.5, la PC muestra el contexto sobre 1M en una conversación del avanc
 Hecho el 2026-12-23: el cierto con Haiku 5.5 es 400k, y es el que se muestra siempre; Opus y Sonnet siguen en 1M (D-394).
 
 ## T-326 — La prueba de la ventanita de actualización falla
-Estado: pendiente · Fecha: 2026-12-23 · Origen: D-393 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-23 · Origen: D-393 · Tamaño: chico, sola
 Desde el 2026-12-23, `tests/t128-ventana-actualizando.test.ts` › «si el instalador termina sin cambiar Iridium.exe» falla cada vez, también sola: la ventanita anota `instalador visto=False` con un instalador falso que dura 3 segundos. El procesador marcaba 100 % en las corridas. Falta medir si es solo la prueba, con la PC cargada, o si la ventanita puede no ver un instalador de verdad. Más tarde ese día falló con todas las pruebas a la vez y pasó con pocas (AN-I14): apunta a la carga.
+Hecho el 2026-12-23: era solo la prueba. La ventanita empieza a mirar entre 1,5 y 2,5 s después de lanzarla, más con la PC cargada, y el instalador falso, de 3 s, ya había terminado. Ahora la prueba lo lanza cuando ella ya está mirando. Con la ventanita demorada 6 s a propósito, la de antes falla igual que en las corridas y la nueva pasa. Los instaladores de verdad tardan entre 20 y 30 s según los registros, así que los ve.

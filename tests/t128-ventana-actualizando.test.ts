@@ -171,6 +171,17 @@ describe('en una copia instalada', { timeout: 120_000 }, () => {
     })
   }
 
+  /**
+   * El instalador falso dura 3 s (uno de verdad, 20 o más) y la ventanita tarda en arrancar entre 1,5 s y varios con la
+   * PC cargada: se lo lanza cuando ella ya está mirando, o terminaría antes de que lo vea (T-326).
+   */
+  async function hastaQueMire(): Promise<void> {
+    await vi.waitFor(
+      async () => expect((await mostrado()).some((l) => l.startsWith('poniendo |'))).toBe(true),
+      { timeout: 60_000, interval: 100 },
+    )
+  }
+
   /** El instalador: corre desde la carpeta del actualizador y, si `pone`, cambia Iridium.exe. */
   function instalador(pone: boolean) {
     const exe = join(carpeta, 'Iridium.exe')
@@ -190,7 +201,7 @@ describe('en una copia instalada', { timeout: 120_000 }, () => {
       version: '1.0.43',
       instalada: { iridium: iridium.pid ?? 0, pendiente },
     })
-    await new Promise((r) => iridium.once('exit', r))
+    await hastaQueMire()
     const inst = instalador(true)
     await new Promise((r) => inst.once('exit', r))
     const vistos = await hastaQueCierre()
@@ -207,7 +218,7 @@ describe('en una copia instalada', { timeout: 120_000 }, () => {
       abrir: false,
       instalada: { iridium: iridium.pid ?? 0, pendiente },
     })
-    await new Promise((r) => iridium.once('exit', r))
+    await hastaQueMire()
     const inst = instalador(false)
     await new Promise((r) => inst.once('exit', r))
     const vistos = await hastaQueCierre()
