@@ -87,7 +87,8 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
   - **Trabajando:** el botón es **Detener**; lo que escribas queda **En cola** arriba del cuadro (con Sacar) y sale solo cuando termina, como «Poner en cola» de la PC (T-198).
   - **Terminó:** vacío, el botón es **Continuar**; con texto o una foto, **Enviar**.
   - **Sin la PC:** el aviso «Tu PC no responde» con la hora de lo que ves, y el cuadro apagado: no se escribe.
-- Estados: trabajando · terminó, escribiendo con una foto · sin la PC.
+- **Conversación nueva** (＋, al lado del reloj; T-320): deja el hilo en blanco, como Nueva en la PC, y empieza recién con lo que mandes o con Continuar; «Volver a la de antes» la deshace. Trabajando no corta nada: dice que se puede cuando termine o con Detener. Vuelve al modelo preferido y pasa a ser la conversación abierta también en la PC.
+- Estados: trabajando · terminó, escribiendo con una foto · sin la PC · conversación nueva.
 - **Lo que elegí sin preguntarte** (se mira en la prueba): sin la PC no se le escribe a la IA, en vez de dejarlo «En espera» como una respuesta, porque un mensaje que llega horas después puede arrancar un turno que ya no querés; lo escrito con la IA trabajando va a la cola, como en la PC, en vez de cortar el turno; se entra desde el proyecto y no hay una pestaña Conversaciones abajo, para no sumar una cuarta (con T-274, es la sección Chat de la barra del proyecto). Las anteriores, desde el celular, solo se leen: seguir una vieja cambiaría la conversación que tiene abierta la PC, y eso se elige en la PC, donde la ves.
 
 ### Un proyecto, con su barra de abajo (`movil-proyecto`, T-274)

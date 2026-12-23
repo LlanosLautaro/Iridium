@@ -465,6 +465,8 @@ export interface ConversacionCelular {
   cola: EnColaCelular[]
   /** Lo de la cola no salió porque el turno se cortó (Detener o un error): espera que lo mandes o lo saques. */
   colaFrenada: boolean
+  /** La PC sabe empezar otra desde el celular (`nueva`, T-320); una Iridium de antes no lo manda y no se ofrece. */
+  puedeNueva?: boolean
 }
 
 /** Cuántas entradas lleva la conversación al celular: las últimas. */
@@ -510,7 +512,7 @@ export const ID_CONVERSACION = /^[A-Za-z0-9:_.-]{1,120}$/
 
 /**
  * `POST /api/conversaciones/:id`. `enviar`: con texto o fotos, un mensaje; vacío, Continuar; con la IA trabajando,
- * va a la cola. `detener`: frena a la IA. `sacar`: saca `cola` de la cola. `mandar-cola`: manda ya lo que quedó en la cola.
+ * va a la cola; con `nueva`, empieza otra conversación (T-320) y con la IA trabajando no sale. `detener`: frena a la IA. `sacar`: saca `cola` de la cola. `mandar-cola`: manda ya lo que quedó en la cola.
  */
 export const PedidoConversacion = z
   .object({
@@ -518,6 +520,7 @@ export const PedidoConversacion = z
     accion: z.enum(['enviar', 'detener', 'sacar', 'mandar-cola']),
     texto: z.string().max(20_000).optional(),
     fotos: z.array(FotoCelular).max(MAXIMO_FOTOS).optional(),
+    nueva: z.boolean().optional(),
     cola: z.string().max(64).optional(),
   })
   .strict()

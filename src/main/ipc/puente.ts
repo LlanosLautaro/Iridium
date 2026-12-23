@@ -19,7 +19,6 @@ import { esIdGuia } from '../../compartido/guias'
 import { ARCHIVO_LIMPIA, CARPETA_MASCOTAS } from '../../compartido/mascotas'
 import type { Changelog } from '../../compartido/novedades'
 import { LINEAS_BOTON, ultimasLineas } from '../../compartido/plugins'
-import type { ModeloIa, TarjetaProyecto } from '../../compartido/puente'
 import {
   type AjusteSonido,
   ajusteParaAbrir,
@@ -32,9 +31,11 @@ import {
   type EstadoMotor,
   type EstilosRespuesta,
   esDeCodex,
+  esDeGrabada,
   type GitProyecto,
   LARGO_IMAGEN_IA,
   type ListaProyectos,
+  type ModeloIa,
   modelosDelMotor,
   type Preferencias,
   type ResultadoAbrir,
@@ -48,6 +49,7 @@ import {
   type ResultadoPlanEliminar,
   type ResultadoScript,
   type SinArmar,
+  type TarjetaProyecto,
   type VersionNueva,
 } from '../../compartido/puente'
 import type { PlanEliminacion } from '../../compartido/tipos'
@@ -992,7 +994,19 @@ export function registrarPuente(s: Servicios): Puente {
         // La conversación de cada proyecto, la misma de la ventana (T-267): las fotos van como pegadas.
         conversacion: {
           abrir: (ruta) => conversaciones.abrir(ruta),
-          seguir: (ruta, p) => conversaciones.seguir(ruta, p),
+          seguir: async (ruta, p) => {
+            // Una nueva vuelve al modelo preferido, como Nueva en la ventana (T-229, T-320), que se entera.
+            if (p.nueva) {
+              const { ajustesIa } = await s.config.leer()
+              const actual = ajustesIa[ruta]
+              if (actual && !esDeGrabada(actual.modelo)) {
+                const { [ruta]: _, ...otros } = ajustesIa
+                await s.config.guardar({ ajustesIa: otros })
+                enviar(CANALES.ajustesIaCambio, otros)
+              }
+            }
+            await conversaciones.seguir(ruta, p)
+          },
           detener: (ruta) => conversaciones.detener(ruta),
           // El reloj (T-267): la lista de anteriores y leer una sin tocar la del proyecto, como en la ventana.
           lista: (ruta) => conversaciones.lista(ruta),

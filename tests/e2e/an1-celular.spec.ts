@@ -1,7 +1,7 @@
 // AN-I1 (frente Android, D-255 y D-297) con la app abierta: Ajustes › Celular. Sin red dice qué falta; con la red falsa
 // (IRIDIUM_RED=falso, solo en 127.0.0.1) muestra el QR y el código con su cuenta atrás, un celular de mentira se empareja
 // con un pedido real al servidor, la PC lo muestra con Quitar y Quitar le corta el acceso.
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
@@ -61,6 +61,59 @@ test('sin red, Ajustes › Celular dice qué falta y no ofrece emparejar', async
   await win.screenshot({ path: 'test-results/an1-celular-sin-red.png' })
   // El servidor no arrancó: nada escucha en su puerto.
   await expect(delCelular('/api/yo')).rejects.toThrow()
+  await app.close()
+})
+
+test('un chat nuevo desde el celular se ve en la ventana y vuelve al modelo preferido (T-320)', async () => {
+  const alfa = join(raiz, 'Alfa')
+  await writeFile(
+    join(datos, 'config.json'),
+    JSON.stringify({ version: 1, raiz, ajustesIa: { [alfa]: { modelo: 'haiku', esfuerzo: null } } }),
+  )
+  const { app, win } = await abrir('falso')
+  const ajustes = win.getByRole('dialog', { name: 'Celular' })
+  await ajustes.getByRole('button', { name: 'Emparejar un celular' }).click()
+  const codigo = await ajustes.locator('[data-codigo]').getAttribute('data-codigo')
+  const r = await delCelular('/api/emparejar', {
+    method: 'POST',
+    body: JSON.stringify({ codigo, nombre: 'Pixel de prueba' }),
+  })
+  const headers = { Authorization: `Bearer ${((await r.json()) as { clave: string }).clave}` }
+  await ajustes.getByRole('button', { name: 'Cerrar', exact: true }).first().click()
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+
+  const lista = (await (await delCelular('/api/proyectos', { headers })).json()) as {
+    proyectos: { id: string }[]
+  }
+  const camino = `/api/conversaciones/${lista.proyectos[0]?.id}`
+  const leer = async () =>
+    (await (await delCelular(camino, { headers })).json()) as {
+      estado: string
+      entradas: { texto?: string }[]
+    }
+  const mandar = async (pedido: string, texto: string, nueva: boolean) => {
+    const x = await delCelular(camino, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ pedido, accion: 'enviar', texto, ...(nueva ? { nueva } : {}) }),
+    })
+    expect(((await x.json()) as { tipo: string }).tipo).toBe('hecho')
+    await expect.poll(async () => (await leer()).estado, { timeout: 20_000 }).toBe('terminada')
+  }
+  const modelos = async () =>
+    (JSON.parse(await readFile(join(datos, 'config.json'), 'utf8')) as { ajustesIa: Record<string, unknown> })
+      .ajustesIa
+
+  await mandar('pedido-uno-1', 'El primer tema', false)
+  await expect(win.locator('.hilo').getByText('El primer tema')).toBeVisible()
+  // Seguir la misma no toca el modelo elegido; una nueva, sí.
+  expect(await modelos()).toHaveProperty([alfa])
+  await mandar('pedido-dos-2', 'Otro tema distinto', true)
+  await expect(win.locator('.hilo').getByText('Otro tema distinto')).toBeVisible()
+  await expect(win.locator('.hilo').getByText('El primer tema')).toHaveCount(0)
+  expect(await modelos()).toEqual({})
+  expect((await leer()).entradas.some((e) => e.texto === 'El primer tema')).toBe(false)
+  await win.screenshot({ path: 'test-results/t320-ventana-nueva.png' })
   await app.close()
 })
 

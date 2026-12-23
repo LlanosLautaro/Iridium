@@ -290,6 +290,22 @@ describe('la conversación en el celular', () => {
     expect(c.estado).toBe('trabajando')
   })
 
+  it('una nueva (T-320): con texto o vacía empieza otra; con la IA trabajando no sale, no corta y no va a la cola', async () => {
+    await accion({ accion: 'enviar', texto: 'Hola' })
+    expect((await leer()).puedeNueva).toBe(true)
+    const { datos } = await accion({ accion: 'enviar', texto: 'Otra cosa', nueva: true })
+    expect(datos).toMatchObject({ tipo: 'no' })
+    expect(conv.enviados).toHaveLength(1)
+    expect(conv.detenidas).toBe(0)
+    expect((await leer()).cola).toEqual([])
+    celular.alCambioConversacion(conv.terminar())
+    await accion({ accion: 'enviar', texto: 'Otra cosa', nueva: true })
+    expect(conv.enviados[1]).toEqual({ texto: 'Otra cosa', nueva: true })
+    celular.alCambioConversacion(conv.terminar())
+    await accion({ accion: 'enviar', texto: '', nueva: true })
+    expect(conv.enviados[2]).toEqual({ nueva: true })
+  })
+
   it('Sacar quita un mensaje de la cola', async () => {
     await accion({ accion: 'enviar', texto: 'Arrancá' })
     await accion({ accion: 'enviar', texto: 'Uno' })

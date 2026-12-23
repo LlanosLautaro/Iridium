@@ -1,7 +1,7 @@
 # Estado del módulo: Android
 
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
-**Última actualización:** 2026-12-22
+**Última actualización:** 2026-12-23
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
 **Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-23, un chat nuevo desde el celular (AN-I8, T-320, D-388):** el ＋ del Chat, al lado del reloj, abre una conversación en blanco que empieza con lo que mandes. Con la IA trabajando no corta nada: dice cuándo se puede. Comprobada por otra IA; la pruebas en Q-553. Sigue comparar el celular con la PC (T-320), sola.
 **2026-12-22, cómo grabar ideas habladas (avance solo, T-298):** se puede, sin nube. El celular graba, y tu PC lo pasa a texto con un programa gratis: 10 minutos en 21 segundos, con unas 6 palabras mal de cada 100 en voces leyendo (falta probar alguien hablando suelto). Medido en S-16; el detalle, en `investigacion.md` › 6. Las dos pantallas están dibujadas (`movil-grabar`, `movil-grabada`, en Diseño › El celular). Las apruebas en Q-549.
 **2026-12-16, los avisos al celular (avance solo, AN-I3, T-14, D-360):** la app de Iridium escucha a tu PC con la app cerrada (un servicio de Android con su aviso fijo, que dice si la PC responde) y avisa una vez cada cosa: una pregunta que frena, un paso del avance solo que terminó o se cortó, y un APK listo (de un proyecto o una versión nueva de Iridium); tocar uno abre esa pregunta, ese proyecto, Apps o Proyectos. Se activan arriba de Proyectos; abajo de la lista, Apagar. Lo comprobó otra IA (`evidencia/AN-I3.md`, 8 de 8). App 0.16.0, publicada en la PC; lo probás en Q-518.
 **2026-12-16, por dónde llegan los avisos (Q-517, D-360):** elegiste la app de Iridium del celular, sin ntfy: queda escuchando a la PC en segundo plano, con un aviso fijo chiquito de Android, y avisa en la Wi-Fi de casa (fuera, cuando sumes Tailscale). La iteración de avisos (AN-I3, T-14) va sola.
@@ -91,7 +92,8 @@
 - [x] Averiguar cómo grabar un rato largo y pasarlo a texto en la PC, sin nube, y dibujar la pantalla de grabar (T-298)
 - [ ] Pasar a texto un audio en la PC y probarlo con tu voz (T-298, Q-549, mediano, sola)
 - [ ] Grabar desde el celular y que llegue como una idea con su texto (T-298, Q-549, grande, sola)
-- [ ] Poder abrir un chat nuevo desde el celular: ver por qué no se puede y arreglarlo (T-320, mediano, sola)
+- [x] Poder abrir un chat nuevo desde el celular: ver por qué no se podía y arreglarlo (T-320, AN-I8, D-388)
+- [ ] Probar en tu celular un chat nuevo con la IA de verdad (AN-I8, Q-553, chico)
 - [ ] Comparar el celular con la PC y listar qué falta para igualarlos, en orden (T-320, mediano, sola)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
@@ -113,8 +115,23 @@
 | AN-I5 | Apps: las apps de Android de tus proyectos, con Instalar, Actualizar o Abrir (T-236) | hecha (D-333; probada en Q-483, todo bien) |
 | AN-I6 | La conversación de un proyecto en el celular: seguirla en vivo, escribirle con fotos, Continuar, Detener, la cola y las anteriores en el reloj (T-267) | hecho (probada en Q-505; la disposición cambia con la barra de abajo, T-274) |
 | AN-I7 | Un proyecto con su barra de abajo: Pendientes, Chat, Ideas y Diseño (T-274, D-355, D-359) | hecho (comprobada por otra IA; probada en Q-516, todo bien) |
+| AN-I8 | Un chat nuevo desde el celular (T-320, D-388) | en curso (comprobada por otra IA; espera Q-553) |
 
 ## Log de iteraciones
+### AN-I8, un chat nuevo desde el celular — 2026-12-23 (T-320)
+- **Por qué no se podía:** no fallaba nada. AN-I6 dejó el celular escribiendo solo en la conversación de ahora y nunca tuvo **Nueva**.
+- **Criterios de aceptación:**
+  1. En Chat de un proyecto con conversación, arriba está «Conversación nueva» (＋), al lado del reloj. Tocarlo deja el hilo vacío, con «Conversación nueva» debajo del nombre, y no le manda nada a la IA.
+  2. Desde ahí, «Volver a la de antes» muestra otra vez la conversación que estaba, sin haber mandado nada.
+  3. Enviar un mensaje (también con una foto) empieza una conversación nueva: se ve solo ese mensaje y la IA trabajando, y la de antes queda en el reloj.
+  4. Con el cuadro vacío, Continuar empieza una nueva que sigue con el proyecto.
+  5. Con la IA trabajando, tocar «Conversación nueva» no corta nada y dice que se puede cuando termine o con Detener.
+  6. Si la IA empieza a trabajar mientras escribes la nueva, el celular vuelve a la conversación que trabaja y lo escrito sigue en el cuadro.
+  7. Sin la PC, «Conversación nueva» está apagado. En un proyecto sin conversaciones no aparece: Continuar ya la empieza.
+  8. *(tu mundo)* En tu celular, con la IA de verdad, la conversación nueva aparece también en la ventana de la PC.
+- **Hecho:** `nueva` en el pedido `enviar` (`compartido/celular.ts`, `puente/celular.ts`), que va por `Conversaciones.seguir`; la PC avisa que sabe hacerlo con `puedeNueva`, así que con una Iridium de antes el botón no aparece. Vuelve al modelo preferido y la ventana se entera (`ajustesIaCambio`). La maqueta `movil-chat`, con su estado nuevo. App 0.17.0, armada y publicada en la PC.
+- **Pruebas:** `conversacion-celular.test.ts`, `conversacion-movil.spec.ts` y `an1-celular.spec.ts` (la Iridium entera con el motor falso). En `pnpm test` entero fallaron d081, q290, t128 y t132 por la carga; solas pasan.
+- **Comprobado:** `evidencia/AN-I8.md`, por otra IA: 7 de 7 bien. Encontró que el aviso «No salió…» quedaba pegado; arreglado después con su prueba automática, sin una segunda vuelta.
 ### AN-I3, los avisos al celular — 2026-12-16 (avance solo, T-14, D-360)
 - **Criterios de aceptación** (de D-360 y `ux.md` › Los avisos):
   1. En Proyectos, mientras los avisos no estén activados, arriba un recuadro «Avisos en este celular» que dice qué avisa (una pregunta que frena, un paso que termina solo, un APK listo, aunque la app esté cerrada) y que Android muestra un aviso fijo, con Activar y Ahora no.
@@ -255,5 +272,5 @@
 (ninguna)
 
 ## Próximo paso
-Poder abrir un chat nuevo desde el celular (T-320, va sola). Además, contestar Q-549: si la grabación de ideas habladas se construye como está dibujada. Con tu respuesta, primero la parte de la PC (pasar a texto un audio, probada con tu voz) y después grabar desde el celular. Más adelante, compartir con Iridium desde otras apps (T-9) y mandar archivos entre el celular y la PC (T-8), sin fecha; Tailscale (T-207) cuando quieras usarlo fuera de casa.
-**Leer antes:** `respuestas/Q-549.md`; `investigacion.md` › 6. Grabar ideas habladas y pasarlas a texto; `ux.md` › Grabar una idea hablada; `spikes/S-16-voz-a-texto/`.
+Comparar el celular con la PC y listar qué falta para igualarlos, en orden (T-320, va sola). Además, probar el chat nuevo (Q-553) y contestar Q-549: si la grabación de ideas habladas se construye como está dibujada. Con tu respuesta, primero la parte de la PC (pasar a texto un audio, probada con tu voz) y después grabar desde el celular. Más adelante, compartir con Iridium desde otras apps (T-9) y mandar archivos entre el celular y la PC (T-8), sin fecha; Tailscale (T-207) cuando quieras usarlo fuera de casa.
+**Leer antes:** `ux.md`; `definicion.md`; `respuestas/Q-549.md`; `investigacion.md` › 6. Grabar ideas habladas y pasarlas a texto; `ux.md` › Grabar una idea hablada; `spikes/S-16-voz-a-texto/`.

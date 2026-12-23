@@ -305,6 +305,7 @@
 | D-383 | 2026-12-22 | Ideas | 10 | Una idea evaluada lleva la recomendación de la IA: aprobar o rechazar, con su porqué | vigente |
 | D-385 | 2026-12-22 | Ideas | 10 | El porqué de un rechazo es opcional y las rechazadas viejas se pliegan, no se borran | vigente |
 | D-386 | 2026-12-22 | Abrir | 10 | El script de armar dice qué necesita de lo que git ignora, e Iridium lo lleva a la copia | vigente |
+| D-388 | 2026-12-23 | Android | AN-I8 | Una conversación nueva desde el celular pasa a ser la de la PC también | vigente |
 
 ---
 
@@ -6776,3 +6777,20 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Anda en los plugins que ya existen, se usa igual que en las maquetas y las apps, y un plugin no gana ningún permiso nuevo.
 
 **Consecuencias:** De qué plugin y proyecto es lo dice Iridium, no la página: un plugin no puede mandar un comentario a otro proyecto ni prender el modo comentar solo. Lo que un plugin dibuja en un `canvas` se señala entero, sin sus partes; si uno lo necesita, se suma `$.comentar`.
+
+## D-388 — Una conversación nueva desde el celular pasa a ser la de la PC también
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Android
+- **Hito o paso:** AN-I8
+- **Estado:** vigente
+
+**Contexto:** T-320: desde el celular no se podía abrir un chat nuevo. AN-I6 lo había dejado escribiendo solo en la conversación de ahora, para no cambiar la que tiene abierta la ventana de la PC.
+
+**Opciones consideradas:**
+1. La nueva reemplaza a la de ahora en los dos lados, como Nueva en la PC (elegida): sigue habiendo una sola conversación por proyecto, y la de antes queda en el reloj
+2. Una conversación aparte, solo del celular: la ventana de la PC no cambia, pero habría dos IA en la misma carpeta y dos hilos que seguir
+
+**Decisión:** La primera. No corta nunca un turno: con la IA trabajando no se abre. Vuelve al modelo preferido, como en la PC.
+
+**Consecuencias:** Si en la PC estabas leyendo la conversación de antes, al empezar una desde el celular la ventana pasa a la nueva. Seguir una conversación vieja desde el celular sigue sin estar; se mira al comparar el celular con la PC (T-320).

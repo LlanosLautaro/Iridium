@@ -1686,4 +1686,4 @@ Estado: pendiente · Idea: pedido · Fecha: 2026-12-22
 El ayudante de la Revisión para Electron permite comentar sin captura y sin el texto del elemento (extension/electron/capacidades.json: «sin-captura», «sin-texto», y «detener» para apagarlo). El de Tauri (iridium_revision.rs, versión 1) no: siempre captura y manda el texto. Una app instalada con contenido privado, que pasó de Electron a Tauri, se quedó por eso sin F8. Hace falta: esas mismas opciones y poder prenderlo y apagarlo desde la app, un capacidades.json en extension/tauri/, y que tampoco quede el texto del elemento ni la captura en la cola que el selector guarda en localStorage cuando Iridium está cerrado. Estaba anotado el 2026-12-16 en el ideas.md viejo de la carpeta Ideas y no pasó al trabajo de Iridium.
 
 ## T-320 — Chats nuevos y más paridad en el celular
-Estado: pendiente · Idea: usuario · Frente: Android · Fecha: 2026-12-23
+Estado: en curso · Idea: usuario · Frente: Android · Fecha: 2026-12-23

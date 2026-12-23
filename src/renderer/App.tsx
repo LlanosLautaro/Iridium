@@ -71,6 +71,9 @@ function useConexion() {
       api.alCambiarMascotas((m) => usarEstado.getState().ponerMascotas(m)),
       api.alCambiarMotor(ponerMotor),
       api.alCambiarConversacion(aplicarCambio),
+      api.alCambiarAjustesIa((ajustesIa) =>
+        usarEstado.setState((s) => ({ preferencias: { ...s.preferencias, ajustesIa } })),
+      ),
       api.alCambiarUso(ponerUso),
       api.alCambiarArranque(ponerArranque),
       api.alCambiarApagar(ponerApagar),

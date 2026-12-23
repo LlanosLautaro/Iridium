@@ -44,7 +44,7 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, probados en Q-531) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | en operación (con el hito 10; la ruta de los hitos probada en Q-480, calidad el 2026-12-13; cerrado el 2026-12-13, 1.12.0; el enjambre probado en Q-492 y Q-493) | hecho |
-| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la conversación de un proyecto, AN-I6, probada en Q-505; la barra de abajo dentro de un proyecto, AN-I7, y los avisos por la app, AN-I3, probados en Q-516 y Q-518; Apps, las de tus proyectos en el celular: AN-I5, T-236, D-333, probada en Q-483; de vuelta con la PC tras la actualización de Android, Q-488; grabar ideas habladas, T-298, espera Q-549; AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la conversación de un proyecto, AN-I6, probada en Q-505; la barra de abajo dentro de un proyecto, AN-I7, y los avisos por la app, AN-I3, probados en Q-516 y Q-518; Apps, las de tus proyectos en el celular: AN-I5, T-236, D-333, probada en Q-483; de vuelta con la PC tras la actualización de Android, Q-488; grabar ideas habladas, T-298, espera Q-549; un chat nuevo, AN-I8, T-320, espera Q-553; AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, probado en Q-459; el modelo preferido, T-229, comprobado por el evaluador en Q-474 (el selector del avance solo, T-268); la PC de Codex desde Iridium, T-264, D-346, cerrada por el evaluador; el selector del avance solo, T-268, hecho) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0; «Enlaces», el capturador de enlaces, T-283, D-365, probado en Q-527; la parte de fondo con Node de un plugin con acceso completo, T-294, D-373: PG-I4 hecha el 2026-12-21, D-375, comprobada por el evaluador; comentar un plugin con F8, T-300, D-387, el 2026-12-23) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | en operación (con el hito 10; DE-I1 a DE-I3 probadas o comprobadas por el evaluador, Q-448, Q-461, Q-475; la pastilla, T-269; cerrado el 2026-12-13, 1.13.0; las guías de cada sección en Ajustes › Guías, D-364, DE-I4, miradas en Q-526) | hecho |
@@ -57,10 +57,10 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-23, un chat nuevo desde el celular (T-320, D-388):** no se podía porque nunca se había construido. En Chat de un proyecto, el ＋ al lado del reloj abre una conversación en blanco, que empieza con lo que mandes, y también se ve en la PC. Llega con la próxima versión y la app 0.17.0; la pruebas en Q-553. Sigue comparar el celular con la PC.
 **2026-12-23, los enlaces por ver en cada tarjeta y ordenar las etiquetas (T-317):** la tarjeta de un proyecto dice «3 enlaces por ver» y un clic los abre. En Enlaces, el lápiz al lado de las etiquetas deja renombrar una o juntar dos en todos los enlaces. Llega con la próxima versión.
 **2026-12-23, comentar un plugin con F8 (T-300, D-387):** los plugins con pantalla suman **Comentar**: señalas algo, escribes qué cambiar y le llega a la IA de ese proyecto, como con las maquetas. Llega con la próxima versión. Para que un plugin también guarde cambios en el proyecto, como mover un nodo de una pizarra, elige en Q-552.
 **2026-12-22, «Predeterminado» dice el modelo de verdad (T-304):** si no eliges modelo, Iridium nombra el que tienes guardado en Claude Code, no el que recomienda. Además, cambiar solo el esfuerzo en una conversación abierta podía pasarla al recomendado; ya no. Hoy los dos son Opus 5.6, así que no vas a ver diferencia. Llega con la próxima versión.
-**2026-12-22, un tipo de proyecto sin hitos (T-278):** para lo que no termina en una app, como el mantenimiento de una PC. La propuesta y las maquetas están; elige el nombre en Q-550 y qué se ve en lugar de los hitos en Q-551, y se construye.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -137,7 +137,14 @@
   A) Sí, y se prende como los demás permisos (recomendada: la carpeta es chica y queda a la vista, y es la regla que ya elegiste en D-262) — lo construyo; el plugin que tu IA escribe en esta PC empieza a guardar sin esperarte, con el aviso de siempre y su Apagar, y el que llega por git espera tu Prender
   B) Sí, pero el primer permiso de cada plugin lo das tú — lo construyo con un paso más: aunque lo escriba tu IA en esta PC, el plugin espera tu Prender cuando pide escribir o cambia de carpeta; ganas control y pierdes que ande al instante
   C) No, los plugins siguen sin escribir — no lo construyo; en una pizarra comentas con F8 y la IA mueve los nodos por ti
+- **Q-553 — Prueba abrir un chat nuevo desde el celular, con la versión nueva**
+  Tipo: prueba · Frente: Android
+  Contexto: Sale de tu idea T-320. Primero actualiza Iridium en la PC y después la app del celular (0.17.0, te la ofrece en Proyectos). En un proyecto, abre Chat y toca el ＋ de arriba, al lado del reloj.
+  Comprobado: `evidencia/AN-I8.md`
+  - [ ] Le escribes algo desde ahí y la IA de verdad te contesta en una conversación nueva
+  - [ ] Al volver a la PC, la ventana del proyecto muestra esa misma conversación
+  - [ ] Encontraste el ＋ sin buscarlo y se entiende qué hace
 
 ## Próximo paso
-Ver por qué no se puede abrir un chat nuevo desde el celular y arreglarlo (T-320, frente Android, va sola). Después, T-319 (F8 sin captura en apps Tauri), que falta medir. Con tus respuestas a Q-549, Q-550, Q-551 y Q-552 se construye lo que elijas.
-**Leer antes:** `modulos/android/estado.md` › Ruta; `trabajo.md` › T-320 y su nota `ideas/T-320.md`.
+Comparar el celular con la PC y listar qué falta para igualarlos, en orden (T-320, frente Android, va sola). Después, T-319 (F8 sin captura en apps Tauri), que falta medir. Con tus respuestas a Q-549, Q-550, Q-551 y Q-552 se construye lo que elijas; Q-553 prueba el chat nuevo.
+**Leer antes:** `modulos/android/estado.md` › Ruta; `modulos/android/ux.md`; `modulos/android/definicion.md`.

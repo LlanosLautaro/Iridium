@@ -106,7 +106,7 @@ class ConversacionFalsa {
     seguir: async (_ruta: string, p: PedidoSeguir) => {
       this.enviados.push(p)
       this.entradas = [
-        ...this.entradas,
+        ...(p.nueva ? [] : this.entradas),
         {
           tipo: 'usuario',
           id: `u${++this.n}`,
@@ -322,6 +322,61 @@ test('trabajando: los pasos en vivo, lo escrito en cola sale solo al terminar; t
   await expect.poll(() => conv.detenidas).toBe(1)
 })
 
+test('un chat nuevo (T-320): en blanco sin mandar nada, volver a la de antes, y empieza con lo que mandes', async () => {
+  await emparejarYEntrar()
+  const nueva = pagina.getByRole('button', { name: 'Conversación nueva' })
+  const cuadro = pagina.getByLabel('Mensaje para la IA')
+  const estado = pagina.locator('.nombre-conv span')
+
+  // Trabajando: no corta nada y dice cuándo se puede.
+  await nueva.click()
+  await expect(pagina.locator('.nota-conv')).toContainText('La IA está trabajando')
+  await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
+  expect(conv.detenidas).toBe(0)
+
+  // Terminada: en blanco, y Volver a la de antes, sin mandar nada.
+  celular.alCambioConversacion(conv.terminar('Listo.'))
+  await expect(estado).toContainText('Terminó a las')
+  await expect(pagina.locator('.nota-conv')).toHaveCount(0)
+  await nueva.click()
+  await expect(estado).toHaveText('Conversación nueva')
+  await expect(pagina.getByText('Leo tu respuesta a Q-41')).toHaveCount(0)
+  await expect(nueva).toBeDisabled()
+  await pagina.screenshot({ path: 'test-results/t320-movil-nueva.png' })
+  await pagina.getByRole('button', { name: 'Volver a la de antes' }).click()
+  await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
+  expect(conv.enviados).toHaveLength(0)
+
+  // Si la IA empieza a trabajar mientras escribes, vuelve a la que trabaja y lo escrito queda.
+  await nueva.click()
+  await cuadro.fill('Revisa los permisos')
+  conv.ficha = ficha('trabajando')
+  // Enviar justo antes de que el celular lo sepa: no sale, lo dice, y el aviso se va cuando el turno termina.
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  await expect(pagina.locator('.nota-conv')).toContainText('No salió: la IA empezó a trabajar')
+  await expect(estado).toContainText('Trabajando', { timeout: 15_000 })
+  await expect(cuadro).toHaveValue('Revisa los permisos')
+  celular.alCambioConversacion(conv.terminar('Listo otra vez.'))
+  await expect(estado).toContainText('Terminó a las')
+  await expect(pagina.locator('.nota-conv')).toHaveCount(0)
+
+  // Lo que mandas empieza la nueva: se ve solo eso.
+  await nueva.click()
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  await expect.poll(() => conv.enviados.length).toBe(1)
+  expect(conv.enviados[0]).toEqual({ texto: 'Revisa los permisos', nueva: true })
+  await expect(estado).toContainText('Trabajando')
+  await expect(pagina.locator('.mensaje-yo')).toHaveCount(1)
+  await expect(cuadro).toHaveValue('')
+
+  // Lo que sigue va a esa misma, no a otra.
+  celular.alCambioConversacion(conv.terminar('Revisados.'))
+  await expect(estado).toContainText('Terminó a las')
+  await pagina.getByRole('button', { name: 'Continuar' }).click()
+  await expect.poll(() => conv.enviados.length).toBe(2)
+  expect(conv.enviados[1]).toEqual({})
+})
+
 test('sin la PC: lo último que se vio, sin escribir', async () => {
   await emparejarYEntrar()
   await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
@@ -339,6 +394,7 @@ test('sin la PC: lo último que se vio, sin escribir', async () => {
   await expect(pagina.locator('.abajo-cel .punto-vivo')).toHaveCount(0)
   await expect(pagina.getByRole('button', { name: 'Continuar' })).toBeDisabled()
   await expect(pagina.getByRole('button', { name: 'Detener' })).toHaveCount(0)
+  await expect(pagina.getByRole('button', { name: 'Conversación nueva' })).toBeDisabled()
   await pagina.screenshot({ path: 'test-results/t267-movil-sin-pc.png' })
 })
 

@@ -1019,12 +1019,14 @@ export function App() {
             cargando={cargando}
             enviando={enviandoConv}
             error={errorConv}
+            alOlvidarError={() => setErrorConv(null)}
             alVolver={volver}
             alReintentar={() => vinculo && void traerConversacion(vinculo, id)}
-            alEnviar={(texto, fotos) =>
+            alEnviar={(texto, fotos, nueva) =>
               conversar(id, {
                 accion: 'enviar',
                 texto,
+                ...(nueva ? { nueva } : {}),
                 ...(fotos.length ? { fotos: fotos.map(({ mime, base64 }) => ({ mime, base64 })) } : {}),
               })
             }

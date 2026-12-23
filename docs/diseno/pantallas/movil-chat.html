@@ -23,6 +23,7 @@
   .hilo .mensaje-ia .paso code { font: var(--estilo-codigo); color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .hilo .mensaje-ia .gasto { font: var(--estilo-meta); color: var(--texto-3); }
   .hilo .mensaje-yo { max-width: 88%; }
+  .hilo .en-blanco { display: flex; flex-direction: column; align-items: center; gap: var(--esp-3); text-align: center; color: var(--texto-3); }
   .hilo .anteriores { align-self: center; font: var(--estilo-meta); color: var(--texto-3); }
 
   /* «Trabajando» con el punto que late, como la pestaña de la PC. */
@@ -50,6 +51,7 @@
     <header class="cab-cel">
       <a class="boton solo-icono volver" href="movil-inicio.html#proyecto" aria-label="Volver a Alfa"><i data-ic="izquierda"></i></a>
       <span class="nombre-conv"><b>Alfa</b><span class="vivo">Trabajando · 3 min</span></span>
+      <button class="boton solo-icono" aria-label="Conversación nueva"><i data-ic="mas"></i></button>
       <button class="boton solo-icono" aria-label="Conversaciones anteriores"><i data-ic="reloj"></i></button>
     </header>
     <div class="hilo">
@@ -82,6 +84,7 @@
     <header class="cab-cel">
       <a class="boton solo-icono volver" href="movil-inicio.html#proyecto" aria-label="Volver a Alfa"><i data-ic="izquierda"></i></a>
       <span class="nombre-conv"><b>Alfa</b><span>Terminó a las 14:31 · 42 mil tokens</span></span>
+      <button class="boton solo-icono" aria-label="Conversación nueva"><i data-ic="mas"></i></button>
       <button class="boton solo-icono" aria-label="Conversaciones anteriores"><i data-ic="reloj"></i></button>
     </header>
     <div class="hilo">
@@ -114,6 +117,7 @@
     <header class="cab-cel">
       <a class="boton solo-icono volver" href="movil-inicio.html#proyecto" aria-label="Volver a Beta"><i data-ic="izquierda"></i></a>
       <span class="nombre-conv"><b>Beta</b><span>Terminó a las 09:12</span></span>
+      <button class="boton solo-icono" aria-label="Conversación nueva" disabled><i data-ic="mas"></i></button>
       <button class="boton solo-icono" aria-label="Conversaciones anteriores"><i data-ic="reloj"></i></button>
     </header>
     <div class="recuadro aviso aviso-cel"><i data-ic="aviso"></i><div class="cuerpo-recuadro"><strong>Tu PC no responde</strong><span>Lo que ves es de las 09:40. Para escribirle a la IA, la PC tiene que estar prendida con Iridium.</span></div></div>
@@ -130,6 +134,33 @@
     </div>
   </div>
   <figcaption>Sin la PC: lo último que viste, sin escribir</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html#proyecto" aria-label="Volver a Alfa"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>Alfa</b><span>Conversación nueva</span></span>
+      <button class="boton solo-icono" aria-label="Conversación nueva" disabled><i data-ic="mas"></i></button>
+      <button class="boton solo-icono" aria-label="Conversaciones anteriores"><i data-ic="reloj"></i></button>
+    </header>
+    <div class="hilo">
+      <div class="en-blanco">
+        <p>Empieza con lo que le escribas, o con Continuar para seguir con el proyecto. La de antes queda en el reloj.</p>
+        <button class="boton sin-fondo chico">Volver a la de antes</button>
+      </div>
+    </div>
+    <div class="compositor">
+      <textarea rows="1" placeholder="Escríbele a la IA, o Continuar"></textarea>
+      <div class="pie-comp">
+        <button class="boton solo-icono" aria-label="Sacar una foto"><i data-ic="camara"></i></button>
+        <button class="boton solo-icono" aria-label="Elegir una imagen"><i data-ic="imagen"></i></button>
+        <button class="boton principal enviar">Continuar</button>
+      </div>
+    </div>
+  </div>
+  <figcaption>Conversación nueva: en blanco hasta que mandes algo</figcaption>
 </figure>
 
 <script src="../piezas.js"></script>

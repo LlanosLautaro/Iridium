@@ -941,6 +941,13 @@ export class Celular {
           if (!trabaja) await this.mandarCola(ruta, t.nombre)
           break
         case 'enviar': {
+          // Una nueva no corta un turno ni va a la cola: esa cola es de la conversación que trabaja (T-320).
+          if (p.nueva && trabaja)
+            return {
+              tipo: 'no',
+              motivo: 'error',
+              mensaje: 'la IA empezó a trabajar en este proyecto; la nueva se puede cuando termine',
+            }
           const fotos: string[] = []
           for (const f of p.fotos ?? []) {
             const guardada = await conv.foto(f)
@@ -962,10 +969,11 @@ export class Celular {
           // Lo que quedó en cola de un turno cortado sale junto con lo nuevo, antes.
           const previos = this.colas.get(ruta)?.mensajes ?? []
           this.colas.delete(ruta)
-          await conv.seguir(ruta, juntarCola([...previos, mensaje]))
+          const pedido = juntarCola([...previos, mensaje])
+          await conv.seguir(ruta, p.nueva ? { ...pedido, nueva: true } : pedido)
           this.trabajan.add(ruta)
           this.d.registrar(
-            `Celular: ${mensaje.texto || fotos.length || previos.length ? 'le escribió' : 'Continuar'} a la IA en ${t.nombre}`,
+            `Celular: ${p.nueva ? 'conversación nueva, ' : ''}${mensaje.texto || fotos.length || previos.length ? 'le escribió' : 'Continuar'} a la IA en ${t.nombre}`,
           )
           break
         }

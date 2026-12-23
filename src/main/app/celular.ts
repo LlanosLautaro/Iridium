@@ -568,6 +568,7 @@ export function conversacionCelular(
     hayAnteriores: c.anteriores > 0 || desde > 0,
     cola: [...cola],
     colaFrenada: colaFrenada && cola.length > 0,
+    puedeNueva: true,
   }
 }
 

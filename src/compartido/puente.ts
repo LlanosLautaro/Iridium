@@ -1640,6 +1640,7 @@ export const CANALES = {
   mudar: 'iridium:mudar',
   leerPreferencias: 'preferencias:leer',
   guardarPreferencias: 'preferencias:guardar',
+  ajustesIaCambio: 'preferencias:ajustes-ia',
   estadoMotor: 'motor:estado',
   motorCambio: 'motor:cambio',
   iniciarSesion: 'motor:iniciar-sesion',
@@ -1926,6 +1927,8 @@ export interface ApiIridium {
   mudar(): Promise<ResultadoMudanza>
   leerPreferencias(): Promise<Preferencias>
   guardarPreferencias(cambio: Partial<Preferencias>): Promise<Preferencias>
+  /** Los modelos elegidos por proyecto cambiaron sin la ventana: una conversación nueva desde el celular (T-320). */
+  alCambiarAjustesIa(escuchar: (a: Preferencias['ajustesIa']) => void): () => void
   /** Los estilos de respuesta de Claude Code para el tono (AJ-3), sin gastar uso. */
   estilosDeRespuesta(): Promise<EstilosRespuesta>
   /** Elegir con Windows la imagen de perfil de la IA (T-72): las preferencias nuevas, o null si se canceló. */

@@ -2,6 +2,7 @@
 // está (trabajando desde hace cuánto, o cuándo terminó y cuánto lleva); el hilo con tus mensajes a la derecha y lo de
 // la IA con sus pasos en una línea; abajo, el cuadro con la cámara y la galería. Trabajando: Detener, y lo que escribas
 // queda en cola hasta que termine. Terminó: Continuar con el cuadro vacío, Enviar con algo. Sin la PC no se escribe.
+// Conversación nueva (T-320) deja el hilo en blanco, como Nueva en la PC: empieza recién con lo que mandes.
 import {
   type ConversacionCelular,
   type EntradaCelular,
@@ -126,6 +127,7 @@ export function Conversacion({
   cargando,
   enviando,
   error,
+  alOlvidarError,
   alVolver,
   alReintentar,
   alEnviar,
@@ -143,10 +145,12 @@ export function Conversacion({
   enviando: boolean
   /** Lo que no salió la última vez, para decirlo arriba del cuadro. */
   error: string | null
+  /** Lo que no salió ya no viene al caso: terminó el turno o se abre una nueva. */
+  alOlvidarError: () => void
   alVolver: () => void
   alReintentar: () => void
   /** Devuelve si salió: entonces se vacía el cuadro. */
-  alEnviar: (texto: string, fotos: FotoLista[]) => Promise<boolean>
+  alEnviar: (texto: string, fotos: FotoLista[], nueva: boolean) => Promise<boolean>
   alDetener: () => void
   alSacar: (id: string) => void
   alMandarCola: () => void
@@ -157,7 +161,9 @@ export function Conversacion({
   const [fotos, setFotos] = useState<FotoLista[]>([])
   const [achicando, setAchicando] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [pidioNueva, setPidioNueva] = useState(false)
   const [, setTic] = useState(0)
+  const cuadro = useRef<HTMLTextAreaElement>(null)
   const camara = useRef<HTMLInputElement>(null)
   const galeria = useRef<HTMLInputElement>(null)
   const hilo = useRef<HTMLDivElement>(null)
@@ -170,6 +176,14 @@ export function Conversacion({
     const h = hilo.current
     if (h) h.scrollTop = h.scrollHeight
   }, [ultima, c?.entradas.length])
+
+  // Si la IA empieza a trabajar (o termina), se deja la conversación en blanco y se va el aviso de antes; lo escrito queda.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: solo cuando cambia el estado.
+  useEffect(() => {
+    if (c?.estado === 'trabajando') setPidioNueva(false)
+    else alOlvidarError()
+    setAviso(null)
+  }, [c?.estado])
 
   // «Trabajando · 3 min» se pone al día solo.
   useEffect(() => {
@@ -203,9 +217,21 @@ export function Conversacion({
   const trabaja = c?.estado === 'trabajando'
   // Sin la PC, lo que se ve es de antes: nada late.
   const enVivo = trabaja && sinPc === null
+  const enBlanco = pidioNueva && !trabaja && c !== null
   const hayAlgo = texto.trim() !== '' || fotos.length > 0
+  const abrirNueva = () => {
+    if (trabaja) {
+      setAviso('La IA está trabajando. Abre una nueva cuando termine, o toca Detener.')
+      return
+    }
+    setAviso(null)
+    alOlvidarError()
+    setPidioNueva(true)
+    cuadro.current?.focus()
+  }
   const mandar = async () => {
-    if (await alEnviar(texto, fotos)) {
+    if (await alEnviar(texto, fotos, enBlanco)) {
+      setPidioNueva(false)
       setTexto('')
       setFotos([])
       setAviso(null)
@@ -217,7 +243,9 @@ export function Conversacion({
       : 'Cargando…'
     : trabaja && sinPc !== null
       ? 'Trabajaba la última vez que la viste'
-      : lineaDeEstado(c)
+      : enBlanco
+        ? 'Conversación nueva'
+        : lineaDeEstado(c)
 
   return (
     <div className="pantalla">
@@ -229,6 +257,17 @@ export function Conversacion({
           <b>{fila.nombre}</b>
           {linea && <span className={enVivo ? 'vivo' : undefined}>{linea}</span>}
         </span>
+        {c?.puedeNueva && c.estado !== 'nada' && (
+          <button
+            type="button"
+            className="boton solo-icono"
+            aria-label="Conversación nueva"
+            disabled={apagado || enviando || enBlanco}
+            onClick={abrirNueva}
+          >
+            <Icono nombre="mas" />
+          </button>
+        )}
         {datos !== 'vieja' && (
           <button
             type="button"
@@ -257,8 +296,19 @@ export function Conversacion({
             Este proyecto todavía no tiene conversación. Continuar la empieza.
           </p>
         )}
-        {c?.hayAnteriores && <span className="anteriores">Lo anterior se lee en la PC</span>}
-        {c && <Entradas entradas={c.entradas} quien={c.quien} enVivo={enVivo} />}
+        {enBlanco && (
+          <div className="en-blanco">
+            <p className="gris vacio-conv">
+              Empieza con lo que le escribas, o con Continuar para seguir con el proyecto. La de antes queda
+              en el reloj.
+            </p>
+            <button type="button" className="boton sin-fondo chico" onClick={() => setPidioNueva(false)}>
+              Volver a la de antes
+            </button>
+          </div>
+        )}
+        {!enBlanco && c?.hayAnteriores && <span className="anteriores">Lo anterior se lee en la PC</span>}
+        {c && !enBlanco && <Entradas entradas={c.entradas} quien={c.quien} enVivo={enVivo} />}
       </div>
       {c && c.cola.length > 0 && (
         <div className="cola-cel">
@@ -315,6 +365,7 @@ export function Conversacion({
           </div>
         )}
         <textarea
+          ref={cuadro}
           rows={1}
           aria-label="Mensaje para la IA"
           placeholder={
