@@ -86,7 +86,7 @@ export interface ProyectoCelular {
   inicial: string
   /** El grupo de la grilla (`idea`, `en-desarrollo`…); null sin ficha. */
   estado: string | null
-  /** El frente y su paso («Android · 7. Construcción»), el hito («10 — Operación») o el Próximo paso. */
+  /** El estado y el tipo («en desarrollo · app», D-408); null sin ficha. */
   detalle: string | null
   preguntas: { sinResponder: number; frenan: number }
   archivado: boolean

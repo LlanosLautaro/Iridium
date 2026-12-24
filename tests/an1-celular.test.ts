@@ -185,21 +185,26 @@ const pendiente = (codigo: string, pregunta: string, o: Partial<PendienteVista> 
 })
 
 describe('lo que ve el celular', () => {
-  it('la fila dice el frente y su paso, o el hito, o el Próximo paso', () => {
-    expect(detalleDeTarjeta(tarjeta('Alfa'))).toBe('7 — Construcción')
+  it('la fila dice el estado y el tipo, nunca el hito, el frente ni el Próximo paso (D-408)', () => {
+    const hito = {
+      numero: 10,
+      nombre: 'Operación',
+      proximoPaso: 'Seguir',
+      frente: { nombre: 'Celular', paso: '4. UX' },
+    }
+    expect(detalleDeTarjeta(tarjeta('Alfa', { estado: 'en-desarrollo', tipo: 'app', hito }))).toBe(
+      'en desarrollo · app',
+    )
+    expect(detalleDeTarjeta(tarjeta('Beta', { estado: 'en-uso', tipo: 'espacio', hito }))).toBe(
+      'en uso · espacio',
+    )
+    // Una carpeta simple no es una app; sin ficha no hay nada que decir.
+    expect(detalleDeTarjeta(tarjeta('Gamma', { estado: 'en-uso', tipo: 'app', hito: null }))).toBe('en uso')
+    // Tampoco con un tipo escrito a mano en su ficha.
     expect(
-      detalleDeTarjeta(
-        tarjeta('Beta', {
-          hito: {
-            numero: 10,
-            nombre: 'Operación',
-            proximoPaso: null,
-            frente: { nombre: 'Celular', paso: '4. UX' },
-          },
-        }),
-      ),
-    ).toBe('Celular · 4. UX')
-    expect(detalleDeTarjeta(tarjeta('Gamma', { hito: null, descripcion: 'Una app' }))).toBe('Una app')
+      detalleDeTarjeta(tarjeta('Épsilon', { estado: 'en-uso', tipo: 'juego', hito: null, framework: null })),
+    ).toBe('en uso')
+    expect(detalleDeTarjeta(tarjeta('Delta', { estado: null, hito }))).toBeNull()
   })
 
   it('la grilla sin rutas, en el mismo orden', () => {

@@ -28,6 +28,7 @@ import type {
 import { ENTRADAS_CELULAR } from '../../compartido/celular'
 import type { MaquetaVista, VistaDiseno } from '../../compartido/diseno'
 import { partesDe, tituloDe } from '../../compartido/enlaces'
+import { textoEstado } from '../../compartido/estado-tarjeta'
 import {
   EMPEZAR,
   ESTADO_FRENTE,
@@ -72,15 +73,8 @@ import { idDeProyecto } from '../core/celular'
 /** Lo que el celular muestra de las preguntas: sin las que están en pausa ni las aprobadas a probar con el uso. */
 const seMuestra = (q: PendienteVista) => !q.enPausa && !q.paraProbar
 
-/** Lo que dice la fila debajo del nombre, como la tarjeta (W-2): el frente y su paso, el hito o el Próximo paso. */
-export function detalleDeTarjeta(t: TarjetaProyecto): string | null {
-  const h = t.hito
-  if (!h) return t.descripcion || null
-  if (h.frente) return h.frente.paso ? `${h.frente.nombre} · ${h.frente.paso}` : h.frente.nombre
-  if (t.porHacer) return `${t.porHacer} por hacer`
-  if (h.numero !== null && h.nombre) return `${h.numero} — ${h.nombre}`
-  return h.proximoPaso
-}
+/** Lo que dice la fila debajo del nombre, como la tarjeta (W-2, D-408): el estado y el tipo; sin ficha, nada. */
+export const detalleDeTarjeta = textoEstado
 
 /**
  * Lo que el avance solo hizo y hace, para el celular: los pasos que trabajan ahora (`Conversaciones.avanzando`, por

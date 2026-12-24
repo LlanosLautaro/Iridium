@@ -5,13 +5,13 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 ## Pantallas
 | Pantalla | Sección | Archivo | En la app |
 |---|---|---|---|
-| Proyectos | Proyectos | pantallas/grilla.html | 2026-11-21 00:55 |
-| Proyectos archivados | Proyectos | pantallas/archivados.html | 2026-11-21 00:55 |
+| Proyectos | Proyectos | pantallas/grilla.html | 2026-12-24 16:35 |
+| Proyectos archivados | Proyectos | pantallas/archivados.html | 2026-12-24 16:35 |
 | Nuevo proyecto | Proyectos | pantallas/nuevo-proyecto.html | 2026-11-20 22:56 |
 | Eliminar un proyecto | Proyectos | pantallas/eliminar.html | 2026-11-20 22:56 |
 | Un proyecto sin hitos: la tarjeta en A, B y C | Proyectos | pantallas/sin-hitos-tarjeta.html | 2026-12-23 16:45 |
 | Un juego: la tarjeta en A, B y C | Proyectos | pantallas/juego-tarjeta.html | — |
-| Novedades en la tarjeta | Proyectos | pantallas/novedades-tarjeta.html | 2026-11-26 19:20 |
+| Novedades en la tarjeta | Proyectos | pantallas/novedades-tarjeta.html | 2026-12-24 16:35 |
 | Ideas y enlaces para revisar | Ideas | pantallas/ideas-proyecto-c.html | 2026-12-22 12:30 |
 | Ideas del inicio (sin proyecto) | Ideas | pantallas/ideas-inicio-c.html | 2026-12-21 18:51 |
 | Enlaces: la lista y la ficha de un enlace | Enlaces | pantallas/enlaces.html | — |
@@ -115,7 +115,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Actualizando Iridium | Toda la app | pantallas/actualizando.html | 2026-11-24 00:57 |
 | Movimiento y color | Toda la app | pantallas/pulido.html | 2026-12-21 00:00 |
 | Emparejar | El celular | pantallas/movil-emparejar.html | 2026-12-21 00:00 |
-| Proyectos | El celular | pantallas/movil-inicio.html | 2026-12-21 00:00 |
+| Proyectos | El celular | pantallas/movil-inicio.html | 2026-12-24 16:35 |
 | Bandeja | El celular | pantallas/movil-bandeja.html | 2026-12-21 00:00 |
 | Una pregunta con maquetas y fotos | El celular | pantallas/movil-pregunta.html | 2026-12-23 06:21 |
 | Ideas | El celular | pantallas/movil-ideas.html | 2026-12-21 00:00 |

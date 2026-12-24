@@ -1,6 +1,5 @@
 // OR-I2, W-2: la línea de en qué anda cada tarjeta, el frente en curso y su paso o, sin frentes, el Próximo paso.
 import { describe, expect, it } from 'vitest'
-import { textoFrente } from '../src/compartido/en-que'
 import { armarTarjeta } from '../src/main/core/grilla'
 import { leerGuia } from '../src/main/core/guia'
 import { frenteActivo } from '../src/main/core/mapa'
@@ -50,7 +49,7 @@ describe('el frente activo de la tabla «Módulos»', () => {
   })
 })
 
-describe('la línea de la tarjeta', () => {
+describe('el frente en curso, en los datos de la tarjeta', () => {
   const sinPreguntas = { sinResponder: 0, frenan: 0, respondidas: 0 }
   const tarjeta = (estado: string) =>
     armarTarjeta({
@@ -62,17 +61,13 @@ describe('la línea de la tarjeta', () => {
       preguntas: sinPreguntas,
     })
 
-  it('con un frente en curso, «Orden · 4. UX»', () => {
+  it('con un frente en curso, su nombre y su paso', () => {
     const t = tarjeta(ESTADO('| Orden | sección | 4. UX | en curso |'))
     expect(t.hito?.frente).toEqual({ nombre: 'Orden', paso: '4. UX' })
-    expect(textoFrente(t.hito)).toBe('Orden · 4. UX')
   })
 
-  it('sin frentes, el Próximo paso', () => {
-    expect(textoFrente(tarjeta(ESTADO('')).hito)).toBe('Próximo: Probar la I-3.')
-  })
-
-  it('sin estado.md, nada', () => {
-    expect(textoFrente(tarjeta('').hito)).toBeNull()
+  it('sin frentes, solo el hito; sin estado.md, nada', () => {
+    expect(tarjeta(ESTADO('')).hito).not.toHaveProperty('frente')
+    expect(tarjeta('').hito).toBeNull()
   })
 })

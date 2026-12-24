@@ -27,8 +27,6 @@ export interface DatosProyecto {
   ultimoCambio?: number | null
   /** Lo que abre el proyecto (frente Abrir); null o sin decir, nada. */
   ejecutar?: TarjetaProyecto['ejecutar']
-  /** Los `T-n` pendientes; solo se muestran en un espacio (D-395). */
-  porHacer?: number
 }
 
 export function armarTarjeta(d: DatosProyecto): TarjetaProyecto {
@@ -75,7 +73,6 @@ export function armarTarjeta(d: DatosProyecto): TarjetaProyecto {
   return {
     ...base,
     tipo,
-    ...(conHitos(tipo) ? {} : { porHacer: d.porHacer ?? 0 }),
     // El proyecto de la demo (D-264): la marca la pone Iridium al adoptarlo y vive en `otros`, como el tipo.
     ...(m.otros.demo === true ? { demo: true as const } : {}),
     hito,

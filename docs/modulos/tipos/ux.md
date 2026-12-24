@@ -16,7 +16,7 @@
   - [ ] Se elige con el mouse o con las flechas del teclado; Enter crea, como hoy.
   - [ ] El proyecto nuevo tiene `tipo` en su ficha; con App, la ficha no lleva el campo (un proyecto sin tipo es una app).
 - **TP-H2.** Como usuario, quiero ver de un vistazo qué proyectos son herramientas o juegos, sin que la grilla se llene de rótulos.
-  - [ ] La tarjeta de una herramienta dice «● en uso · herramienta»; la de un juego, «· juego»; la de una app no agrega nada.
+  - [ ] La tarjeta de una herramienta dice «● en uso · herramienta»; la de un juego, «· juego»; la de una app, «· app» (D-408; antes no agregaba nada).
   - [ ] Al pasar el mouse por el nombre, junto al hito, el hito 9 de una herramienta dice «9 — Ponerla en uso».
 - **TP-H3.** Como usuario, quiero cambiar el tipo cuando me doy cuenta de que lo elegí mal.
   - [ ] El menú de la tarjeta tiene el grupo «Tipo», como el de «Estado», con la marca en el actual.
@@ -121,7 +121,7 @@ usuario: «esto es una herramienta, no una app»
 
 ### El hito 9 en Frentes y en la tarjeta
 - Antes del hito 10, el camino de los hitos (`modulos/mapa/ux.md` › W-7, D-142) de una herramienta dice «9 Ponerla en uso»; su portón, debajo, es el de la variante (lo escribe la IA en `09-lanzamiento.md`).
-- En la tarjeta, el nombre al pasar el mouse dice «Hito 9 — Ponerla en uso».
+- En la tarjeta no se ve ningún hito, tampoco al pasar el mouse (D-408).
 - En operación (hito 10) no cambia nada que se vea: el camino son los frentes.
 
 ## Lo que la IA ve

@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-24, el evaluador sigue como está (tu Q-571, D-410):** (movido de `estado.md` el 2026-12-24) sin lentes; el frente Agentes queda cerrado.
+
 **2026-12-24, cerrar una copia ya no borra archivos (T-340, D-409):** (movido de `estado.md` el 2026-12-24) aprobaste la solución del Director (Q-573) y está hecha su primera etapa. Lo que git no guarda (modelos, niveles) y quedó en la copia de un frente va un mes a una papelera; lo ves en Git, con Abrir, y la IA del proyecto se entera. Comprobado por otra IA, que encontró una falla en ese aviso: arreglada. Sigue el ensayo del arma, que espera tu respuesta en Q-574.
 
 **2026-12-24, la segunda medición del evaluador (avance solo, Agentes):** (movido de `estado.md` el 2026-12-24) de tus 18 pruebas nuevas que pasaron por la otra IA falló 1. Ella encontró algo para arreglar en 30 de 48 iteraciones, pero ahora cuesta cerca de la mitad de cada una; antes, un quinto. Tu Q-571: sigue como está (D-410).

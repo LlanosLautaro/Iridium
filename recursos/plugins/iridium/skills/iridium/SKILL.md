@@ -92,7 +92,7 @@ Un proyecto que no termina en una app (el mantenimiento de una PC, una carpeta d
 
 - **No tiene:** hitos, ruta de hito ni portón; `perfil-proyecto.md` (las reglas propias, como un disco que no se toca, van en su `AGENTS.md`); maquetas ni el orden «sin código antes del hito 7» (un script o un plugin es trabajo normal desde el primer día); documentos de los hitos (`00-` a `10-`). Los principios 1 y 3 no le tocan. El evaluador aparte, solo para algo con pantalla, como un plugin.
 - **Tiene:** `estado.md` con `**Última actualización:**`, `## En qué estamos ahora`, `## Preguntas abiertas` y `## Próximo paso`, sin `## Hito actual` ni la tabla de hitos (`plantillas/espacio/`); `trabajo.md`, `decisiones.md`, `scripts.md`, `respuestas/`, los plugins, la ficha, el control y el avance solo, como cualquier proyecto.
-- **El trabajo es `trabajo.md`.** Todo lo que se hace es un `T-n`, aunque se pida y se haga en el momento: `pendiente` con su `Tamaño:` (y `sola` si va sin el usuario), `en curso` al empezarlo y `hecho` al cerrarlo, con `Hecho el AAAA-MM-DD: …` y el resultado (qué se borró, cuánto se liberó): es su registro. Iridium lo muestra en la sección **Trabajo**, que ocupa el lugar de Frentes: lo que espera al usuario, lo de ahora, lo que falta y lo último hecho; la tarjeta dice «3 por hacer».
+- **El trabajo es `trabajo.md`.** Todo lo que se hace es un `T-n`, aunque se pida y se haga en el momento: `pendiente` con su `Tamaño:` (y `sola` si va sin el usuario), `en curso` al empezarlo y `hecho` al cerrarlo, con `Hecho el AAAA-MM-DD: …` y el resultado (qué se borró, cuánto se liberó): es su registro. Iridium lo muestra en la sección **Trabajo**, que ocupa el lugar de Frentes: lo que espera al usuario, lo de ahora, lo que falta y lo último hecho.
 - **Los frentes** se pueden usar, no hacen falta: uno se abre solo para algo grande con pasos propios, con su `## Ruta`, y no espera ningún hito.
 - **Scripts de una sola vez** (los que el usuario corre como administrador para una tarea) van en `scripts/` y se citan en la `Q-n` de tipo tarea; en `scripts.md`, solo los que se usan seguido.
 - **El cierre de la sesión** es el de siempre; el commit, si la carpeta usa git.
@@ -168,12 +168,12 @@ Cada formato está escrito acá una sola vez. Iridium los lee con estos títulos
 
 ### `docs/estado.md` (plantilla `plantillas/estado.md`)
 - `**Última actualización:** AAAA-MM-DD`.
-- `## Hito actual` y debajo **una línea** `N — Nombre — estado` (estado del vocabulario). Va a la tarjeta.
+- `## Hito actual` y debajo **una línea** `N — Nombre — estado` (estado del vocabulario). Se ve en Frentes; la tarjeta del proyecto no lo dice: solo muestra la descripción, el estado y el tipo de la ficha (D-408).
 - `## Progreso de hitos`: tabla `| # | Hito | Estado | Documento |`.
 - `## Módulos`: tabla `| Frente | Tipo | Paso | Estado |`; el frente activo es el `en curso`. El paso y el próximo paso de cada uno salen de su propio `estado.md`.
 - `## En qué estamos ahora`: hasta cinco renglones del presente, no un diario, y no más de unos 2500 caracteres: se lee al empezar cada chat y lo alarga todo (T-279). Lo que ya no es de hoy pasa al documento del hito (`10-operacion.md` › Lo hecho, o el log del hito) y queda un último renglón `**Antes:** en …` con el enlace, sin la lista de lo que hubo. El control marca el apartado largo.
 - `## Preguntas abiertas`: las `Q-n`; sin preguntas, `(ninguna)`.
-- `## Próximo paso`: la primera línea va a la tarjeta, una acción concreta; debajo, `**Leer antes:**` con las secciones necesarias (`archivo.md` › Título), no la carpeta entera.
+- `## Próximo paso`: la primera línea se ve al abrir el proyecto, una acción concreta; debajo, `**Leer antes:**` con las secciones necesarias (`archivo.md` › Título), no la carpeta entera.
 - **Cabe en una pantalla.** No lleva lista de pendientes: eso es `trabajo.md`. Lo hecho va al documento del hito (el log de `07-construccion.md`, `10-operacion.md` o el del frente).
 
 El `estado.md` de un frente (`plantillas/modulo/estado.md`) tiene `## Progreso` con sus pasos, `## Ruta`, `## Iteraciones` (`| ID | Objetivo | Estado |`), su log y su `## Próximo paso`; no lleva preguntas.

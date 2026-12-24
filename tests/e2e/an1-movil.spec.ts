@@ -20,6 +20,7 @@ const tarjeta = (nombre: string, o: Partial<TarjetaProyecto> = {}): TarjetaProye
   ruta: `C:\\Proyectos\\${nombre}`,
   inicial: nombre.slice(0, 2),
   estado: 'en-desarrollo',
+  tipo: 'app',
   descripcion: '',
   archivado: false,
   reemplazadoPor: null,
@@ -168,9 +169,12 @@ test('emparejar escribiendo el código, ver los proyectos y abrir uno', async ()
   await pagina.screenshot({ path: 'test-results/an1-movil-escribir.png' })
   await pagina.getByRole('button', { name: 'Emparejar', exact: true }).click()
 
-  // Proyectos: cada uno con su frente o hito y lo que te espera.
+  // Proyectos: cada uno con su estado y su tipo, sin el hito ni el frente (D-408), y lo que te espera.
   await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
-  await expect(pagina.getByText('Galería · 7. Construcción')).toBeVisible()
+  await expect(pagina.locator('.proy', { hasText: 'Alfa' }).locator('.linea')).toHaveText(
+    'en desarrollo · app',
+  )
+  await expect(pagina.locator('.proyectos')).not.toContainText(/Galería|Construcción|Operación/)
   await expect(pagina.locator('.cuenta.frena')).toHaveText('2')
   await pagina.screenshot({ path: 'test-results/an1-movil-proyectos.png' })
   expect((await celular.estado()).tipo).toBe('emparejado')
@@ -189,7 +193,7 @@ test('emparejar escribiendo el código, ver los proyectos y abrir uno', async ()
   pc = null
   await pagina.reload()
   await expect(pagina.getByText('Tu PC no responde')).toBeVisible({ timeout: 15_000 })
-  await expect(pagina.getByText('Galería · 7. Construcción')).toBeVisible()
+  await expect(pagina.getByText('en desarrollo · app').first()).toBeVisible()
   await pagina.screenshot({ path: 'test-results/an1-movil-sin-pc.png' })
 })
 

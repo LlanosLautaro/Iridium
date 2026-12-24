@@ -64,7 +64,7 @@ test.afterEach(async () => {
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
-test('la tarjeta muestra el frente en curso; sin frentes, nada (el Próximo paso no va en la tarjeta, R-84)', async () => {
+test('la tarjeta no dice el hito, el frente ni el Próximo paso, tampoco al pasar el mouse (D-408)', async () => {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
@@ -78,17 +78,13 @@ test('la tarjeta muestra el frente en curso; sin frentes, nada (el Próximo paso
     await win.setViewportSize({ width: 1440, height: 900 })
 
     const alfa = win.locator('.tarjeta', { hasText: 'Alfa' })
-    await expect(alfa.locator('.en-que')).toHaveText('Orden · 4. UX')
-    await expect(alfa.locator('.en-que .fr')).toHaveText('Orden')
-    await expect(alfa).toHaveAttribute('aria-label', /Orden · 4\. UX/)
-
     const beta = win.locator('.tarjeta', { hasText: 'Beta' })
-    await expect(beta.locator('.en-que')).toHaveCount(0)
-    await expect(beta).not.toContainText('Próximo')
-
-    // Una línea: lo largo se corta con «…» y la tarjeta no crece.
-    const alto = await alfa.locator('.en-que').evaluate((e) => e.getBoundingClientRect().height)
-    expect(alto).toBeLessThan(24)
+    for (const t of [alfa, beta]) {
+      await expect(t.locator('.nombre-texto')).toBeVisible()
+      await expect(t).not.toContainText(/Orden|4\. UX|Hito|Próximo/)
+      for (const donde of ['aria-label', 'title'])
+        await expect(t).not.toHaveAttribute(donde, /Orden|4\. UX|[Hh]ito|Próximo/)
+    }
     await win.locator('.grilla').screenshot({ path: 'test-results/or2-frente.png' })
   } finally {
     await app.close()

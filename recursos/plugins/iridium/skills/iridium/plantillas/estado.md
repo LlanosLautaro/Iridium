@@ -37,7 +37,7 @@
 Respuesta: en el chat o en `respuestas/Q-n.md` (adjuntos en `respuestas/Q-n/`).
 
 ## Próximo paso
-[Una acción concreta, en una línea: va a la tarjeta]
+[Una acción concreta, en una línea: se ve al abrir el proyecto]
 **Leer antes:** [`archivo.md` › Sección, …; no toda la carpeta]
 
 ## Hitos con huecos aceptados

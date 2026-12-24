@@ -100,7 +100,7 @@ test('Nuevo proyecto ofrece el tipo; una herramienta lo dice en la tarjeta (TP-H
   const delta = win.locator('.tarjeta', { hasText: 'Delta' })
   await expect(delta.locator('.estado-t')).toHaveText('idea · herramienta')
   // Una app no agrega nada.
-  await expect(win.locator('.tarjeta', { hasText: 'Alfa' }).locator('.estado-t')).toHaveText('en uso')
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa' }).locator('.estado-t')).toHaveText('en uso · app')
   await win.screenshot({ path: join(SALIDA, 'tp1-tarjetas.png') })
   await app.close()
 })
@@ -141,7 +141,7 @@ test('el menú cambia el tipo, avisa y cita el pedido; el hito 9 se llama según
   await win.getByRole('button', { name: 'Inicio' }).first().click()
   await alfa.click({ button: 'right' })
   await menu.getByRole('menuitemradio', { name: 'App' }).click()
-  await expect(alfa.locator('.estado-t')).toHaveText('en uso')
+  await expect(alfa.locator('.estado-t')).toHaveText('en uso · app')
   await expect.poll(async () => leerFicha('Alfa')).not.toHaveProperty('tipo')
   await app.close()
 })

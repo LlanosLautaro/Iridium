@@ -96,12 +96,12 @@ test('crear un espacio: nace en uso, sin hitos, y Trabajo dice que no hay nada',
   await app.close()
 })
 
-test('la tarjeta dice «3 por hacer» y Trabajo muestra lo que espera, lo de ahora, lo que falta y lo hecho', async () => {
+test('la tarjeta dice su tipo y no cuánto falta; Trabajo muestra lo que espera, lo de ahora, lo que falta y lo hecho', async () => {
   const { app, win } = await abrir()
   const alfa = win.locator('.tarjeta', { hasText: 'Alfa' })
-  await expect(alfa.locator('.pie-t')).toHaveText('3 por hacer')
-  await expect(alfa).toHaveAttribute('aria-label', /3 por hacer/)
-  await expect(alfa).not.toHaveAttribute('aria-label', /[Hh]ito/)
+  await expect(alfa.locator('.estado-t')).toHaveText('en uso · espacio')
+  await expect(alfa.locator('.pie-t')).toHaveCount(0)
+  await expect(alfa).not.toHaveAttribute('aria-label', /[Hh]ito|por hacer/)
   await win.screenshot({ path: join(SALIDA, 'tp3-tarjeta.png') })
   await alfa.click()
   await expect(barra(win).getByRole('button', { name: 'Frentes' })).toHaveCount(0)
@@ -156,7 +156,7 @@ test('una app pasa a espacio, cita el pedido y, al volver, los hitos están como
   const menu = win.getByRole('menu', { name: 'Acciones de Alfa' })
   await alfa.click({ button: 'right' })
   await menu.getByRole('menuitemradio', { name: 'Espacio' }).click()
-  await expect(alfa.locator('.pie-t')).toHaveText('3 por hacer')
+  await expect(alfa.locator('.estado-t')).toHaveText('en uso · espacio')
   const aviso = win.locator('.aviso-accion')
   await expect(aviso).toContainText('Alfa ahora es un espacio: deja de mostrar los hitos.')
   await aviso.getByRole('button', { name: 'Pedírselo a la IA' }).click()

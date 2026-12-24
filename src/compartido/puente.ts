@@ -70,8 +70,6 @@ export interface TarjetaProyecto {
   problema: string | null
   /** El tipo de la ficha (D-221); sin ficha o sin el campo, app. */
   tipo?: TipoProyecto
-  /** Solo en un espacio (D-395): cuántos `T-n` pendientes tiene; la tarjeta dice «3 por hacer». */
-  porHacer?: number
   /** Es el proyecto de la demo (`"demo": true` en su ficha, D-264): la tarjeta lleva la pastilla «demo». */
   demo?: true
   /** null = el proyecto no tiene `docs/estado.md` (o no se reconoce nada). */
@@ -79,7 +77,7 @@ export interface TarjetaProyecto {
     numero: number | null
     nombre: string | null
     proximoPaso: string | null
-    /** El frente en curso y su paso (W-2: «Orden · 4. UX»); sin él, la tarjeta muestra el Próximo paso. */
+    /** El frente en curso y su paso: la tarjeta no lo dice (D-408); avisa que cambió lo que el avance puede tomar. */
     frente?: { nombre: string; paso: string | null }
   } | null
   /** Las `Q-n` sin responder del proyecto, cuántas de ellas frenan (D-010, D-019) y las respondidas sin procesar. */

@@ -222,7 +222,7 @@ test('la PC cambió de dirección: la app la vuelve a encontrar y se queda con l
   puertoPc = puertoDe(e.direccion)
   await pagina.reload()
   await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
-  await expect(pagina.getByText('Galería · 7. Construcción')).toBeVisible()
+  await expect(pagina.locator('.proy', { hasText: 'Alfa' })).toContainText('en desarrollo')
   await expect(pagina.getByText('Tu PC no responde')).toBeHidden()
   expect(buscadas).toBeGreaterThan(0)
   await pagina.screenshot({ path: 'test-results/busqueda-movil-la-encontro.png' })
@@ -251,12 +251,12 @@ test('sin la PC en ninguna parte: lo último visto y «Tu PC no responde»', asy
   await pagina.getByRole('button', { name: 'Emparejar', exact: true }).click()
   await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
   // Con los proyectos a la vista: si no, a veces se apagaba antes de que llegaran y no había nada visto que mostrar.
-  await expect(pagina.getByText('Galería · 7. Construcción')).toBeVisible()
+  await expect(pagina.locator('.proy', { hasText: 'Alfa' })).toContainText('en desarrollo')
 
   await celular.cerrar()
   pc = null
   await pagina.reload()
   await expect(pagina.getByText('Tu PC no responde')).toBeVisible({ timeout: 15_000 })
-  await expect(pagina.getByText('Galería · 7. Construcción')).toBeVisible()
+  await expect(pagina.locator('.proy', { hasText: 'Alfa' })).toContainText('en desarrollo')
   expect(buscadas).toBeGreaterThan(0)
 })

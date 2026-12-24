@@ -192,8 +192,8 @@ describe('con carpetas de verdad', () => {
     expect(e.mapa).toMatchObject({ hito: null, hitos: null, documento: null })
     expect(e.solos).toEqual(['Revisar el arranque'])
     expect(e.avisos).toBe('')
-    expect(e.tarjeta).toMatchObject({ tipo: 'espacio', porHacer: 2, hito: { numero: null, nombre: null } })
-    expect(detalleDeTarjeta(e.tarjeta)).toBe('2 por hacer')
+    expect(e.tarjeta).toMatchObject({ tipo: 'espacio', hito: { numero: null, nombre: null } })
+    expect(detalleDeTarjeta(e.tarjeta)).toBe('en uso · espacio')
 
     const a = await mirar('app')
     expect(a.mapa).toMatchObject({ hito: { numero: 4 } })
@@ -201,7 +201,6 @@ describe('con carpetas de verdad', () => {
     expect(a.solos).toContain('Los flujos (hito 4)')
     expect(a.avisos).toContain('visto bueno')
     expect(a.tarjeta.hito?.numero).toBe(4)
-    expect(a.tarjeta).not.toHaveProperty('porHacer')
   })
 
   it('con un frente, primero va el trabajo y después el frente; el celular recibe lo mismo', async () => {

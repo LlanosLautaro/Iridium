@@ -65,10 +65,10 @@ test('la grilla muestra los proyectos por el último cambio, con hito y pregunta
   const nombres = win.locator('.grilla .tarjeta .nombre')
   await expect(nombres).toHaveText(['Beta', 'Alfa', 'Gestor'])
   const alfa = win.locator('.tarjeta', { hasText: 'Alfa' })
-  // El hito y el Próximo paso no se ven en la tarjeta (R-83, R-84): quedan en su nombre, para el lector de pantalla.
+  // El hito y el Próximo paso no van en la tarjeta, tampoco en su nombre (R-83, R-84, D-408).
   await expect(alfa).not.toContainText('Hito 7')
   await expect(alfa).not.toContainText('Próximo')
-  await expect(alfa).toHaveAttribute('aria-label', /Hito 7 · Construcción/)
+  await expect(alfa).not.toHaveAttribute('aria-label', /Hito|Construcción/)
   // La cuenta arriba a la derecha, amarilla y con «!» porque una frena (D-100); el total, solo en el inicio.
   await expect(alfa.locator('.cuenta')).toHaveText('2')
   await expect(alfa.locator('.cuenta')).toHaveClass(/frena/)
@@ -110,9 +110,8 @@ test('la grilla muestra los proyectos por el último cambio, con hito y pregunta
 test('la grilla se actualiza sola cuando cambia un estado.md o llega una respuesta', async () => {
   const { app, win } = await abrir()
   const beta = win.locator('.tarjeta', { hasText: 'Beta' })
-  await expect(beta).toHaveAttribute('aria-label', /Hito 1 · Exploración/)
+  await expect(beta.getByRole('img', { name: 'Bandeja vacía' })).toBeVisible()
   await writeFile(join(raiz, 'Beta', 'docs', 'estado.md'), estado('2 — Definición', '- **Q-1 — ¿Nombre?**'))
-  await expect(beta).toHaveAttribute('aria-label', /Hito 2 · Definición/)
   await expect(beta.locator('.cuenta')).toHaveText('1')
   await expect(beta.locator('.cuenta')).not.toHaveClass(/frena/)
 

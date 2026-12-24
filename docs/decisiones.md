@@ -7206,7 +7206,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Motivo:** Para el estado general alcanza con la etiqueta y el tipo; el estado de adentro se mira adentro.
 
-**Consecuencias:** Reemplaza la parte de la tarjeta de D-395 («3 por hacer») y la elección de Q-572. Cambian la tarjeta, la fila del celular, sus pruebas y el framework, que dice en varios lados qué línea va a la tarjeta. Que las señales queden lo interpretó la IA: el usuario habló de hitos y frentes. Si también sobran, se sacan en el mismo lugar.
+**Consecuencias:** Reemplaza la parte de la tarjeta de D-395 («3 por hacer») y la elección de Q-572. Cambian la tarjeta, la fila del celular, sus pruebas y el framework, que dice en varios lados qué línea va a la tarjeta. Que las señales queden lo interpretó la IA: el usuario habló de hitos y frentes. Si también sobran, se sacan en el mismo lugar. La de la IA que avanza sola sigue diciendo en qué trabaja («Avanzando sola · …»), y el robot, qué puede tomar: es lo que pasa ahora, no el estado del proyecto. La tarjeta de una app ahora dice «· app», y la de una carpeta simple, ningún tipo.
 
 ## D-409 — La solución del Director va por etapas, y la papelera de las copias guarda un mes y hasta 20 GB
 

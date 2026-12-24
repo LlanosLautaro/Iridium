@@ -9,8 +9,8 @@
 import type { MouseEvent } from 'react'
 import { avanceDe, textoAvances, trabajoEn } from '../../../compartido/avanzando'
 import { marcaDeBandeja, TEXTO_MARCA, textoDeCuenta } from '../../../compartido/cuentas'
-import { textoFrente } from '../../../compartido/en-que'
 import { textoPorVer } from '../../../compartido/enlaces'
+import { tipoDeTarjeta } from '../../../compartido/estado-tarjeta'
 import { diaCorto } from '../../../compartido/fechas'
 import type {
   ActualizacionProyecto,
@@ -19,7 +19,6 @@ import type {
   TarjetaProyecto,
 } from '../../../compartido/puente'
 import type { Estado } from '../../../compartido/tipos'
-import { DATOS_TIPO } from '../../../compartido/tipos-proyecto'
 import { usarEstado } from '../../estado'
 import { SenalSesion } from '../../marco/Marco'
 import { Cuenta } from '../../ui/Cuenta'
@@ -58,15 +57,6 @@ export function textoNovedades(f: TarjetaProyecto['framework']): string | null {
   const n = f === null || f === 'viejo' ? 0 : (f.novedades?.length ?? 0)
   if (n === 0) return null
   return `${n} ${n === 1 ? 'novedad' : 'novedades'} del framework`
-}
-
-/** «3 por hacer» (D-395): lo que falta en un espacio, que no tiene hitos; null sin nada o en otro tipo. */
-export const textoPorHacer = (p: Pick<TarjetaProyecto, 'porHacer'>): string | null =>
-  p.porHacer ? `${p.porHacer} por hacer` : null
-
-export function textoHito(h: NonNullable<TarjetaProyecto['hito']>): string {
-  if (h.numero === null) return h.nombre ?? 'Sin hito'
-  return `Hito ${h.numero}${h.nombre ? ` · ${h.nombre}` : ''}`
 }
 
 interface Props {
@@ -257,12 +247,7 @@ export function Tarjeta({
   const avisos = textoAvisos(p.framework)
   const novedades = p.archivado ? null : textoNovedades(p.framework)
   const listaNovedades = p.framework !== null && p.framework !== 'viejo' ? (p.framework.novedades ?? []) : []
-  const enQue = textoFrente(p.hito)
   const enlaces = porVer && !p.archivado ? textoPorVer(porVer.n) : null
-  // Al pie, solo el frente en curso: el hito y el Próximo paso no van en la tarjeta (R-83, R-84); se leen en el
-  // proyecto y en el nombre de la tarjeta.
-  const frente = p.hito?.frente ? enQue : null
-  const porHacer = p.archivado ? null : textoPorHacer(p)
   const actualiza =
     actualizacion?.armando != null ||
     actualizacion?.fallo === true ||
@@ -286,17 +271,16 @@ export function Tarjeta({
   const marca = p.archivado ? 'cuenta' : marcaDeBandeja(p.preguntas, p.hito !== null)
   // Un archivado no avanza: sin robot.
   const robot = p.archivado ? null : robotDe(avance)
-  // El tipo (D-221) va después del estado, tenue; una app no agrega nada (TP-H2).
-  const tipo = p.tipo && p.tipo !== 'app' ? DATOS_TIPO[p.tipo].corto : null
+  // El tipo (D-221) va después del estado, tenue. El hito, el frente y lo que falta no van en la tarjeta, tampoco al
+  // pasar el mouse: se ven al entrar (D-408).
+  const tipo = tipoDeTarjeta(p)
   const etiqueta = [
     p.nombre,
     est.nombre,
     tipo,
     p.demo && 'de la demo',
     p.reemplazadoPor && `pasa a ${p.reemplazadoPor}`,
-    p.tipo === 'espacio' ? porHacer : p.hito ? textoHito(p.hito) : 'sin estado',
     p.framework === 'viejo' && 'framework viejo',
-    enQue,
     preguntas ?? (marca !== 'cuenta' && TEXTO_MARCA[marca]),
     robot && (robot.ahora ? 'la IA puede avanzar sola' : 'la IA tiene para avanzar sola, cuando se pueda'),
     avisos,
@@ -400,15 +384,8 @@ export function Tarjeta({
         </span>
       </div>
       <p className="desc">{p.descripcion}</p>
-      {(frente || porHacer || conSenales || conAvisos || novedades || enlaces) && (
+      {(conSenales || conAvisos || novedades || enlaces) && (
         <div className="pie-t">
-          {frente && (
-            <span className="linea en-que" title={frente}>
-              <span className="fr">{p.hito?.frente?.nombre}</span>
-              {p.hito?.frente?.paso && ` · ${p.hito.frente.paso}`}
-            </span>
-          )}
-          {porHacer && <span className="linea">{porHacer}</span>}
           {conAvisos && p.framework !== null && p.framework !== 'viejo' && (
             <span
               className="linea senal rojo avisos-t"

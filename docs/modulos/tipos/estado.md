@@ -36,7 +36,7 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 - [x] Construir el tipo Espacio, sin hitos: el framework, lo que lee Iridium y su control (T-278, TP-I3, Q-565)
 - [x] Proponer cómo se trabaja un juego: sin hitos, por frentes, y dejarte la pregunta para elegir (D-403)
 - [x] Las maquetas de Frentes y de la tarjeta de un juego, solo con sus frentes (T-154, D-406)
-- [ ] La tarjeta de todos los proyectos, sin hito, frente ni «por hacer» (T-343, D-408, chico, sola)
+- [x] La tarjeta de todos los proyectos, sin hito, frente ni «por hacer» (T-343, D-408, TP-I4)
 - [ ] Construir el juego sin hitos: el framework y sus plantillas, lo que lee Iridium, su control y la novedad para los juegos que ya existen (T-154, grande, sola)
 
 ## Cambios requeridos en documentos generales
@@ -51,6 +51,7 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 |---|---|---|
 | TP-I1 | Iridium: el tipo en la ficha, Nuevo proyecto, la tarjeta y su menú, el aviso, el hito 9 con su nombre y la regla del control | hecho (probada en Q-341, 2026-12-02) |
 | TP-I2 | El framework: el campo en la ficha, las secciones «En una herramienta personal» de los hitos 1, 2, 9 y 10, y la novedad | hecho (probada en Q-344, 2026-12-02) |
+| TP-I4 | La tarjeta dice solo qué es, su estado y su tipo (T-343, D-408) | hecho (comprobado en `evidencia/TP-I4.md`) |
 | TP-I3 | El tipo Espacio, sin hitos: el framework, la tarjeta, la sección Trabajo, el control y las novedades por tipo (T-278, D-395) | hecho (comprobado en `evidencia/TP-I3.md`; probado en Q-565) |
 
 ## Log de iteraciones
@@ -92,6 +93,23 @@ Lo hecho:
 - Al volver a cambiar el tipo, el pedido anterior que quedó citado sin mandar se saca (lo encontró el evaluador, `evidencia/TP-I3.md`).
 - Pruebas: `tests/tp3-espacio.test.ts` (10) y `tests/e2e/tp3-espacio.spec.ts` (4, con la app abierta).
 
+### TP-I4 — 2026-12-24
+Criterios (para el evaluador), con una app con hitos y un frente en curso, un juego, un espacio con trabajos por hacer y una carpeta simple:
+- La tarjeta de cada proyecto dice su nombre, su descripción, su estado y su tipo: «en desarrollo · app», «en desarrollo · juego», «en uso · espacio».
+- Ninguna tarjeta nombra un hito, un frente, su paso, el Próximo paso ni «por hacer», tampoco en el texto que sale al pasar el mouse.
+- Una carpeta simple (sin `docs/estado.md`) no dice ningún tipo.
+- Siguen a la vista las preguntas por responder, los avisos del framework, «framework viejo» y la IA trabajando.
+- Una tarjeta sin nada que señalar termina en la descripción, sin un renglón vacío debajo.
+- En el celular, la fila de un proyecto dice su estado y su tipo, sin hito, frente ni «por hacer».
+- Al entrar a la app, Frentes sigue mostrando el hito y los frentes.
+
+Lo hecho:
+- El estado y el tipo salen de un solo lugar (`compartido/estado-tarjeta.ts`) para la PC y el celular. Una app ahora dice «· app»; una carpeta simple, nada.
+- El celular lo muestra sin actualizar su app: el texto se lo manda la PC.
+- La IA que avanza sola sigue diciendo en qué trabaja (D-408).
+- El evaluador encontró que una carpeta simple con un tipo escrito a mano en su ficha lo mostraba: arreglado.
+- Sin novedad del framework: no les pide nada a los proyectos.
+
 ## Calidad (paso 8, 2026-12-02)
 **Historias.** TP-H1 a TP-H4 tienen su prueba (`tests/tp1-tipos.test.ts`, `tests/e2e/tp1-tipos.spec.ts`) y lo del framework, la suya (`tests/tp2-framework.test.ts`); lo que solo se ve en tus proyectos lo probaste en Q-341 y Q-344.
 
@@ -104,5 +122,5 @@ Lo hecho:
 **Verificado:** `pnpm test` (1217 pasan; una de la ventanita de actualizar falló una vez con la suite cargada y pasa sola), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (211 pasan; la de Skills › Framework se había quedado atrás con la novedad de TP-I2 y ahora toma la última novedad sola).
 
 ## Próximo paso
-Sacar de la tarjeta el hito, el frente y «por hacer» (T-343) y después construir el juego sin hitos (T-154). Los dos van solos.
+Construir el juego sin hitos (T-154), que va solo.
 **Leer antes:** `juego.md` › Las pantallas; `decisiones.md` › D-403 y D-408.
