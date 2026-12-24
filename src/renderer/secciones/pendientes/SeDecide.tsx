@@ -34,7 +34,9 @@ export function LoQueSeDecide({ s, abrirDoc }: { s: SeDecideVista; abrirDoc: (d:
       <div className="cab-citado">
         <span className="que">{s.titulo || 'Lo que se aprueba'}</span>
         {/* El título ya está al lado: del lugar, solo el documento. */}
-        <code title={s.etiqueta}>{s.ruta.replace(/^docs\//, '')}</code>
+        <code title={s.etiqueta} data-copiar={s.ruta}>
+          {s.ruta.replace(/^docs\//, '')}
+        </code>
         <button type="button" className="boton sin-fondo chico" onClick={abrir}>
           <Icono nombre="abrir" />
           Abrir en Docs

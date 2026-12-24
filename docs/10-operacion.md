@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-24, la tarjeta dice solo qué es (T-343, D-408):** (movido de `estado.md` el 2026-12-24) nombre, descripción, estado y tipo («en desarrollo · app»), en la PC y en el celular. Quedan las señales: preguntas, avisos y la IA trabajando, que sigue diciendo en qué. Lo comprobó otra IA. Llega con la próxima versión, 1.18.0.
+
 **2026-12-24, Codex no se cambia por Claude (tu pedido, T-341, D-405):** (movido de `estado.md` el 2026-12-24) había dos fallas que explican lo de la otra PC: Codex no volvía a conectarse hasta reabrir Iridium y, si no contestaba, todo seguía con Claude sin decirlo. Ahora lo dice y vuelve a probar solo, y si Claude pierde la sesión ofrece seguir con Codex. De paso, tus comentarios R-223 y R-224. Falta el registro de esa PC para confirmarlo (Q-570).
 
 **2026-12-24, el evaluador sigue como está (tu Q-571, D-410):** (movido de `estado.md` el 2026-12-24) sin lentes; el frente Agentes queda cerrado.

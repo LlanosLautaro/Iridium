@@ -13,6 +13,11 @@ export function mismaRuta(a: string, b: string): boolean {
   return n(a) === n(b)
 }
 
+/** La ruta entera de un archivo de una carpeta, como la escribe Windows: se pega en cualquier lado (R-225). */
+export function rutaEntera(carpeta: string, archivo: string): string {
+  return `${carpeta.replace(/[\\/]+$/, '')}/${archivo.replace(/^[\\/]+/, '')}`.replace(/[\\/]/g, '\\')
+}
+
 /**
  * Un clic en un enlace: un código o una cita abren Docs en su sección (un `T-n`, `trabajo.md` en ese ítem: sin Trabajo, D-112); un archivo del proyecto, Archivos; uno de
  * internet, el navegador. `arriba`: dónde estaba lo que se lee, para volver ahí con Atrás.

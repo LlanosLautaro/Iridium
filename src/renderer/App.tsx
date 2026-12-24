@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react'
 import { usarEstado } from './estado'
 import { esAtajoConsolas } from './marco/Consolas'
+import { CopiarRuta } from './marco/CopiarRuta'
 import { ImagenEnGrande } from './marco/ImagenEnGrande'
 import { Marco } from './marco/Marco'
 import { tocarSonido } from './marco/sonido'
@@ -243,6 +244,7 @@ export function App() {
     <>
       <Marco>{seccion === 'proyecto' ? <VistaProyecto /> : Vista ? <Vista /> : null}</Marco>
       <ImagenEnGrande />
+      <CopiarRuta />
     </>
   )
 }

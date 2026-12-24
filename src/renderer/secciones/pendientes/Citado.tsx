@@ -257,7 +257,9 @@ export function LoCitado({
         <div key={`${d.ruta}#${d.ancla}`} className="dibujo-citado">
           <div className="cab-citado">
             <span className="que">{d.tipo === 'diagrama' ? 'Diagrama' : 'Dibujo'}</span>
-            <code title={d.etiqueta}>{d.etiqueta}</code>
+            <code title={d.etiqueta} data-copiar={d.ruta}>
+              {d.etiqueta}
+            </code>
             <button
               type="button"
               className="boton sin-fondo chico"

@@ -19,6 +19,12 @@ const TRAZOS = {
   ),
   izquierda: <path d="M14 7l-5 5 5 5" />,
   // Un enlace guardado (frente Enlaces): la cadena de `docs/diseno/piezas.js`.
+  copiar: (
+    <>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </>
+  ),
   enlace: (
     <>
       <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2" />

@@ -127,6 +127,7 @@ function ArbolDocs({
               className={n.ruta === actual ? 'nodo elegido' : 'nodo'}
               style={sangria}
               title={n.ruta}
+              data-copiar={n.ruta}
               aria-current={n.ruta === actual ? 'page' : undefined}
               onClick={() => abrir(n.ruta)}
             >
@@ -279,7 +280,11 @@ export function Lector({ ruta, lugar, documentos }: { ruta: string; lugar: Lugar
     <>
       <Cabecera
         titulo="Docs"
-        sub={<span className="docs-ruta">{nombreDoc(lugar.documento)}</span>}
+        sub={
+          <span className="docs-ruta" data-carpeta={ruta} data-copiar={lugar.documento}>
+            {nombreDoc(lugar.documento)}
+          </span>
+        }
         acciones={
           <>
             {titulos.length > 0 && (
@@ -334,7 +339,7 @@ export function Lector({ ruta, lugar, documentos }: { ruta: string; lugar: Lugar
           </>
         }
       />
-      <div className="docs-cols">
+      <div className="docs-cols" data-carpeta={ruta}>
         <nav className="arbol" aria-label="Documentos">
           <ArbolDocs
             nodos={arbol}

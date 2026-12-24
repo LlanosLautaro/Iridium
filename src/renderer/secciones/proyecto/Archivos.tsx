@@ -126,6 +126,7 @@ export function ArbolArchivos({
                 style={sangria}
                 aria-expanded={abierta}
                 title={n.ruta}
+                data-copiar={n.ruta}
                 onClick={() => eleccion.alternar(n.ruta)}
               >
                 <Icono nombre="chev" />
@@ -153,6 +154,7 @@ export function ArbolArchivos({
             style={sangria}
             aria-current={elegido}
             title={marca ? `${n.ruta} · ${marca.titulo}` : n.ruta}
+            data-copiar={n.ruta}
             onClick={() => eleccion.elegir(n.ruta)}
           >
             <Icono
@@ -349,6 +351,7 @@ function BuscarArchivo({
               aria-selected={i === marcado}
               className={i === marcado ? 'nodo elegido' : 'nodo'}
               title={h}
+              data-copiar={h}
               onMouseEnter={() => setMarcado(i)}
               onClick={() => elegir(h)}
             >
@@ -448,7 +451,7 @@ function Cuerpo({ ruta, arbol, children }: { ruta: string; arbol: ReactNode; chi
   return (
     <>
       {simple && <CarpetaSimple ruta={ruta} />}
-      <div className="archivos-cols">
+      <div className="archivos-cols" data-carpeta={ruta}>
         <nav aria-label={`Archivos de ${nombre}`}>
           <h3 className="bloque-titulo archivos-titulo">{nombre}</h3>
           <div className="arbol">{arbol}</div>
@@ -494,7 +497,12 @@ function ConArchivo({
       <Cabecera
         titulo="Archivos"
         sub={
-          <span className="archivos-ruta" title={detalleArchivo(contenido) || undefined}>
+          <span
+            className="archivos-ruta"
+            data-carpeta={ruta}
+            data-copiar={archivo}
+            title={detalleArchivo(contenido) || undefined}
+          >
             {archivo}
           </span>
         }

@@ -57,9 +57,9 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-24, copiar la ruta de un archivo (R-225):** clic derecho sobre un archivo nombrado en la Bandeja, el chat, Docs, Scripts o Archivos y «Copiar la ruta»: copia la ruta entera, para pegarla en otro proyecto. Llega con la próxima versión, 1.18.0.
 **2026-12-24, los juegos van sin hitos (T-154, D-403, D-406):** un juego muestra solo sus frentes, en la PC y en el celular, y uno nuevo nace así. En el framework tiene su propia forma de trabajo: áreas que avanzan a la vez, muestras para elegir y un frente que junta todo. A tu juego le llega como novedad: Ponerse al día pasa sus documentos, sin borrar nada. Llega con la próxima versión, 1.18.0.
 **2026-12-24, cada conversación recuerda su modelo (T-321, D-411):** al volver a una, vuelve el modelo y el esfuerzo que tenía, en la PC y en el celular. Una de antes de este cambio vuelve con tu preferido. La otra IA encontró de paso que en la PC las conversaciones de Codex no se abrían desde el reloj: arreglado. Llega con la próxima versión, 1.18.0.
-**2026-12-24, la tarjeta dice solo qué es (T-343, D-408):** nombre, descripción, estado y tipo («en desarrollo · app»), en la PC y en el celular. Quedan las señales: preguntas, avisos y la IA trabajando, que sigue diciendo en qué. Lo comprobó otra IA. Llega con la próxima versión, 1.18.0.
 **2026-12-24, el Director (tus Q-574 y Q-575, D-412):** pantallas aprobadas, con el nombre de siempre: Frentes. Las apps conservan sus hitos; el evaluador coincidió y encontró que las maquetas no los mostraban. Hay tres nuevas, para aprobar. El ensayo es una Colt 1911 y su pedido está listo para que lo mandes en el chat del juego.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 

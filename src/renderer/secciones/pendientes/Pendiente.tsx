@@ -96,7 +96,9 @@ function Cita({ c, abrirDoc }: { c: CitaVista; abrirDoc: (d: Destino) => void })
       : ''
   return (
     <div className="cab-cita">
-      <span className="ref">{c.etiqueta}</span>
+      <span className="ref" data-copiar={c.ruta}>
+        {c.etiqueta}
+      </span>
       {nombre !== '' && (
         <span className="nombre" title={nombre}>
           {nombre}
@@ -546,6 +548,7 @@ export function Pendiente({
     <article
       className={`pregunta${frena ? ' frena' : ''}`}
       data-q={p.codigo}
+      data-carpeta={ruta}
       // Las marcas de la demo (pasos 5 y 7): la pregunta o la prueba sin contestar a la que apunta el globo.
       data-demo={p.estado === 'respondida' ? undefined : /^prueba/i.test(p.tipo) ? 'prueba' : 'pregunta'}
       aria-label={`${p.codigo}: ${p.pregunta}`}

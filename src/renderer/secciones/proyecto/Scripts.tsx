@@ -175,6 +175,7 @@ export function Scripts({ ruta }: { ruta: string }) {
                         // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: solo delega los clics de los enlaces de adentro, que ya son enfocables.
                         <div
                           className="texto-doc conversacion"
+                          data-carpeta={ruta}
                           onClick={(e) => tocarEnlace(e, ruta)}
                           // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027).
                           dangerouslySetInnerHTML={{ __html: s.descripcionHtml }}
