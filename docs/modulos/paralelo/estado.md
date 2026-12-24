@@ -11,7 +11,7 @@
 | 1. Propuesta | hecho (Q-347 A, D-225) | `propuesta.md` |
 | 2. Definición | hecho (Q-348 A, D-226; la parte 3, Q-368 A, D-248); la parte 6, aprobada en Q-460 (D-327) | `definicion.md` |
 | 3. Investigación | hecho (`research/subagentes-y-paralelo.md`; lo de dos IA en el mismo repositorio, en la definición) | `../../research/subagentes-y-paralelo.md` |
-| 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274); la 7, el Director, en maquetas, espera Q-575 | `ux.md` |
+| 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274); la 7, el Director, aprobada en Q-575 (D-412), salvo los hitos de una app, que esperan Q-576 | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las cuatro partes (usan piezas que ya existen) | — |
 | 7. Construcción | hecho (las partes 1 a 4, el enjambre y la parte 6; el cartel con lo que tomaría, PA-I11, probado en Q-479; la parte 6, PA-I12, probada en Q-480; T-246 hecho) | este archivo |
@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-24, la parte 7, el Director (D-404, D-407, D-409):** aprobada en Q-573. La primera etapa, la papelera de las copias (T-340), está hecha. Siguen las maquetas, que van solas, y el ensayo del arma, que espera Q-574.
+**2026-12-24, la parte 7, el Director (D-404, D-407, D-409):** aprobada en Q-573. La primera etapa, la papelera de las copias (T-340), está hecha. Las pantallas, aprobadas en Q-575 con el nombre Frentes (D-412). Las apps conservan sus hitos: lo evaluó otra IA y faltaba dibujarlo; las tres maquetas esperan Q-576. El ensayo es una Colt 1911: el pedido está en `ensayo-arma.md` y lo mandas tú (Q-577).
 **2026-12-13, el frente cerrado** (lo tomó el avance solo): En paralelo pasa a operación con la versión 1.12.0 (D-182); llega con el próximo Armar. Las pruebas del enjambre que toma de una vez (Q-492) y sin frenos de más (Q-493) siguen abiertas y se miran con el uso. Toca la ronda de UX de cerrar un frente: T-265.
 **2026-12-13, la calidad de la ruta de los hitos (PA-I12), medida (avance solo).** Ocho casos raros probados; cuatro andaban mal y quedaron arreglados: con los hitos 5 y 6 a la vez el avance tomaba de los dos pero el Mapa mostraba solo la ruta del 5; un visto bueno del portón marcado `sola` por error lo habría tomado el avance (ahora nunca); un hito recién empezado sin su documento no le pedía a la revisión que lo escriba; y la revisión pedía el tamaño del visto bueno, que no sirve. En el Mapa, el lector de pantalla ya oye si cada paso está hecho, descartado o es el que sigue (antes era solo el color). Ver «Calidad de la parte 6». Sigue cerrar el frente.
 **2026-12-13, T-258 hecho (tu idea): el enjambre se salta los frenos de más.** Tu lanzada de esa mañana no tomó nada por tres frenos. (1) «Lo usaste en los últimos 10 minutos»: al lanzar ya no cuenta lo que tocaste antes (contestar sus preguntas marcaba el proyecto como usado y frenaba justo lo recién preparado); si lo tocás después de lanzar, su carpeta vuelve a no tocarse. Tu chat trabajando ahí sigue frenando. (2) «Su frente ya tiene una copia abierta»: si esa copia está quieta, el paso sigue dentro de ella, sin abrir otra; con su IA trabajando, o un frente que choca con ella, espera. El avance de siempre (sin enjambre) no cambia. (3) El apagado se respeta. Lo que frenaba a Paridad, En paralelo y Mascotas era una sola copia vieja: la de Paridad del 2026-12-08 (T-166), con 1 commit que choca con `dev` y no se junta; con este cambio el enjambre sigue Paridad en esa copia y los otros dos siguen esperando porque chocan con ella. Pruebas: `t258-enjambre-sin-frenos-de-mas.test.ts` (10). Se prueba en Q-493.
@@ -102,9 +102,11 @@
 - [x] Proponer el coordinador de los frentes y dejarte la pregunta para elegir (D-404)
 - [x] El informe de la solución del Director, atacado hasta quedar limpio (D-407)
 - [x] Que lo que git no guarda vaya a una papelera al cerrar una copia, y no se pierda (T-340)
-- [x] La UX del Director en maquetas: los hilos, la cola, los turnos y las notas (T-339)
-- [ ] Tu visto bueno a las maquetas (T-339, Q-575, chico)
-- [ ] El ensayo a mano: un arma de Blender a Unreal, en el juego (T-339, Q-574, mediano)
+- [x] La UX del Director en maquetas: los frentes, la cola, los turnos y las notas (T-339)
+- [x] Tu visto bueno a las maquetas (T-339, Q-575)
+- [x] El pedido del ensayo y los hitos de una app en maquetas (T-339, D-412)
+- [ ] Tu visto bueno a los hitos en Frentes (T-339, Q-576, chico)
+- [ ] El ensayo a mano: una Colt 1911 de Blender a Unreal, en el juego (T-339, Q-577, mediano)
 - [ ] El diseño técnico de los encargos y los turnos (T-339, mediano, depende; del ensayo y la UX de arriba)
 - [ ] Construir los encargos, los turnos y después el Director (T-339, grande, depende; de su diseño técnico)
 
@@ -287,6 +289,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Las maquetas del Director están hechas (`ux.md` › Parte 7, 2026-12-24) y esperan Q-575. El ensayo del arma espera Q-574. Con los dos, el diseño técnico de los encargos y los turnos.
+El ensayo de la Colt 1911 espera que mandes el pedido (Q-577) y los hitos en Frentes, tu visto bueno (Q-576). Con los dos, el diseño técnico de los encargos y los turnos, que empieza leyendo lo que el ensayo dejó escrito en el juego.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0). Tu prueba del enjambre pasó (Q-492: es más rápido; Q-493 la cerró el evaluador); lo que falle, y lo que salga del uso, va a `trabajo.md` con `Frente: En paralelo` y a esta ruta. La ronda de UX de cerrar el frente es T-265.
 **Leer antes:** `ux.md` › Parte 7; `director.md` › Las piezas y El orden para construirlo.

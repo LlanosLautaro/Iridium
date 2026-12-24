@@ -328,6 +328,7 @@
 | D-409 | 2026-12-24 | En paralelo | 10 | La solución del Director va por etapas, y la papelera de las copias guarda un mes y hasta 20 GB | vigente |
 | D-410 | 2026-12-24 | Agentes | 2 | El evaluador sigue como está, sin lentes, y Agentes se cierra | vigente |
 | D-411 | 2026-12-24 | general | 10 | Cada conversación recuerda su modelo y su esfuerzo, y vuelven con ella | vigente |
+| D-412 | 2026-12-24 | En paralelo | 10 | La sección del Director se sigue llamando Frentes, y las apps conservan sus hitos a la vista hasta la operación | vigente |
 
 ---
 
@@ -7264,3 +7265,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Volver a una conversación no puede cambiarle el modelo sin avisar: puede gastar de más o contestar peor.
 
 **Consecuencias:** El modelo va en `sesiones.json`, con el resumen de cada conversación; `ajustesIa` de `config.json` sigue siendo el de la que está abierta en cada proyecto. Lo de las conversaciones sin modelo guardado lo eligió la IA.
+
+## D-412 — La sección del Director se sigue llamando Frentes, y las apps conservan sus hitos a la vista hasta la operación
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** En Q-575 el usuario aprobó las pantallas del Director, pero no el nombre Hilos, y preguntó si las apps mantienen los hitos. Pidió evaluarlo también con el evaluador, que leyó la solución y las maquetas sin conocer la opinión de la IA que las hizo.
+
+**Opciones consideradas:**
+1. Las apps conservan los hitos a la vista hasta la operación (elegida): se sabe qué se define ahora y qué se aprueba; suma una fila en pantalla
+2. Solo por dentro: pantalla más limpia, pero llega un visto bueno sin contexto y hay frentes quietos sin motivo visible
+3. Sin hitos, como un juego: más trabajo a la vez, pero se pierde el freno a escribir código con la idea a medio definir
+
+**Decisión:** El Director y su sección valen para todos los tipos de proyecto y la sección se llama Frentes, como hoy. Apps y herramientas conservan sus hitos: el hito en curso se ve en Frentes, su trabajo lo hace el Director en la carpeta principal y el visto bueno sigue siendo del usuario. En operación el hito no se muestra. Los juegos siguen sin hitos (D-403) y un espacio conserva su sección Trabajo (D-395).
+
+**Motivo:** El nombre lo eligió el usuario. Los hitos los supuso él y el evaluador coincidió: dicen qué se puede hacer ya, y el Director, quién lo hace y cuándo. En una app los pasos dependen uno del otro; en un juego, casi nunca.
+
+**Consecuencias:** Reemplaza el nombre «hilos» de D-407. Las maquetas aprobadas no mostraban el hito, el visto bueno ni el trabajo sin frente: se suman tres, que faltan aprobar. Se revisa si en la etapa 5 el usuario no mira el hito, o si varias apps quedan frenadas por portones que no evitan rehacer trabajo.

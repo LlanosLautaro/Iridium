@@ -314,33 +314,33 @@ La revisión del avance solo ya evalúa cada idea nueva y dice de qué frente es
 - Auditorías o trabajo que no esté en las rutas, la Bandeja, las ideas o las novedades.
 - Un horario propio del enjambre: para eso está el avance solo.
 
-# Parte 7 — El Director y los hilos (T-339)
+# Parte 7 — El Director y los frentes (T-339)
 
 **Fecha:** 2026-12-24
-**Estado:** en maquetas; espera tu visto bueno en Q-575. Sale de `director.md` (D-407, D-409).
+**Estado:** pantallas aprobadas en Q-575, con el nombre de siempre, Frentes (D-412). Lo de los hitos, en maquetas nuevas. Sale de `director.md` (D-407, D-409).
 
 ## Puntos de entrada y salida
-- **Hilos** ocupa el lugar de Frentes en la barra de secciones y abre en «Ahora». En el celular se entra desde Pendientes › Ver los hilos.
-- **El chat** abre en el Director. Con quién hablas se elige arriba de la conversación, donde hoy está el selector de las copias (PA-7), o con **Hablarle** en un hilo.
+- **Frentes**, la misma sección de hoy, abre en «Ahora». En el celular se entra desde Pendientes › Ver los frentes.
+- **El chat** abre en el Director. Con quién hablas se elige arriba de la conversación, donde hoy está el selector de las copias (PA-7), o con **Hablarle** en un frente.
 
 ## Historias de usuario
 ### PA-16 — Ver qué pasa sin preguntarlo
 Maqueta: `diseno/pantallas/hilos.html`
-- [ ] «Ahora» muestra lo que trabaja (el encargo, su hilo, en qué parte va y hace cuánto) y la cola en orden, cada uno con lo que espera: un turno, otro encargo, un lugar libre o a ti.
+- [ ] «Ahora» muestra lo que trabaja (el encargo, su frente, en qué parte va y hace cuánto) y la cola en orden, cada uno con lo que espera: un turno, otro encargo, un lugar libre o a ti.
 - [ ] «Turnos» muestra solo los que están en uso: quién lo tiene, desde cuándo y quién sigue. Sin ninguno en uso, no aparece.
-- [ ] Lo terminado hoy va plegado, con el resumen de una línea que dejó cada hilo.
+- [ ] Lo terminado hoy va plegado, con el resumen de una línea que dejó cada frente.
 - [ ] Citar en el chat, en un encargo, lo deja citado en el chat del Director sin mandarlo (D-196). Detener lo frena y no lo borra.
 
-### PA-17 — Entender un hilo
+### PA-17 — Entender un frente
 Maqueta: `diseno/pantallas/hilos-hilo.html`
 - [ ] Arriba, qué busca, **Hablarle** y un solo interruptor, Activo o En pausa. Reemplaza a «Avanza sola» y a la pausa de hoy.
 - [ ] Su encargo de ahora, con sus partes y qué espera la que sigue; entero (cómo se comprueba, qué no toca, qué entrega), al desplegarlo.
-- [ ] Su camino es el de Frentes, con «en cola» en lo que ya tiene encargo. «Lo que sabe este hilo» abre su documento.
+- [ ] Su camino es el de Frentes, con «en cola» en lo que ya tiene encargo. «Lo que sabe este frente» abre su documento.
 
-### PA-18 — Hablar con el Director o con un hilo
+### PA-18 — Hablar con el Director o con un frente
 - [ ] El selector dice con quién hablas y marca quién trabaja, quién te espera y quién está en pausa.
 - [ ] Una novedad de Iridium es una línea gris con su ícono: no parece un mensaje tuyo ni de la IA.
-- [ ] La nota de un hilo lleva su nombre y, debajo, qué hizo el Director con ella.
+- [ ] La nota de un frente lleva su nombre y, debajo, qué hizo el Director con ella.
 - [ ] Un chat nuevo del Director se ve como una línea que lo dice, con el modelo con el que sigue; lo anterior queda arriba.
 
 ### PA-19 — Saber cuándo hago falta
@@ -355,15 +355,23 @@ Maqueta: `diseno/pantallas/hilos-frenado.html`
 
 ### PA-21 — Desde el celular
 Maqueta: `diseno/pantallas/movil-hilos.html`
-- [ ] Ahora, un hilo y el chat del Director, con lo mismo que la PC. Desde ahí se frena, se pausa y se habla.
+- [ ] Ahora, un frente y el chat del Director, con lo mismo que la PC. Desde ahí se frena, se pausa y se habla.
+
+### PA-22 — Una app conserva sus hitos
+Maquetas: `diseno/pantallas/hilos-hito.html`, `diseno/pantallas/hilos-visto-bueno.html` y `diseno/pantallas/hilos-operacion.html`
+- [ ] Hasta la operación, el hito en curso va debajo de «Ahora», con su camino, lo que falta para cerrarlo y los demás hitos plegados. Lo trabaja el Director: no lleva interruptor ni **Hablarle**.
+- [ ] Lo que un frente no puede hacer todavía dice «espera el hito 5» en su camino, y no entra en la cola.
+- [ ] Tu visto bueno va en «Te necesita», con lo que frena y su botón.
+- [ ] En operación el hito no se muestra. En su lugar, si lo hay, va «Sin frente»: lo que no es de ninguno.
+- [ ] Un juego no lleva la fila del hito (D-406). Un espacio conserva Trabajo (D-395).
 
 ## Estados
-- **Sin hilos todavía** (`diseno/pantallas/hilos-vacia.html`): invita a contarle al Director qué se quiere lograr.
-- **Dirigido desde otra PC** (`diseno/pantallas/hilos-otra-pc.html`): los hilos se ven y se puede hablar; «Ahora» ofrece **Dirigir desde esta PC**.
+- **Sin frentes todavía** (`diseno/pantallas/hilos-vacia.html`): invita a contarle al Director qué se quiere lograr.
+- **Dirigido desde otra PC** (`diseno/pantallas/hilos-otra-pc.html`): los frentes se ven y se puede hablar; «Ahora» ofrece **Dirigir desde esta PC**.
 
 ## Lo que elegí
 - La cola no se ordena a mano ni se cancela desde la fila: se le pide al Director, que sabe qué depende de qué.
-- Elegir un hilo en la lista no cambia el chat: puedes mirar uno mientras hablas con otro.
+- Elegir un frente en la lista no cambia el chat: puedes mirar uno mientras hablas con otro.
 - «Reanudar la cola» en vez de «Seguir» (`director.md` › 10. Los frenos), que se confundía con Continuar.
 
 ## Lo que falta dibujar
