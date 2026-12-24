@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Un juego · la tarjeta en A, B y C</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<style>
+  .jg-cuatro { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: var(--esp-4); }
+  .jg-cuatro .bloque + .bloque { margin-top: 0; }
+  .jg-desarrollo { background: var(--estado-desarrollo); }
+  .jg-idea { background: var(--estado-idea); }
+  /* La tarjeta, como en grilla.html. */
+  .tarjeta { border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); padding: var(--esp-4) var(--esp-4) var(--esp-3); display: flex; flex-direction: column; gap: var(--esp-2); text-decoration: none; color: inherit; min-height: 150px; transition: border-color var(--dur-hover) var(--sale), background var(--dur-hover) var(--sale); }
+  .tarjeta:hover { border-color: var(--borde-fuerte); background: var(--tarjeta); }
+  .tarjeta .cab-t { display: flex; gap: var(--esp-3); align-items: center; }
+  .tarjeta .logo { width: 32px; height: 32px; border-radius: var(--radio-pildora); border: 1px solid var(--borde-fuerte); display: grid; place-items: center; color: var(--texto-2); flex: none; font: var(--estilo-rotulo); }
+  .tarjeta .nombre { font-weight: 600; font-size: var(--tam-lectura); line-height: 1.3; }
+  .tarjeta .estado-t { font: var(--estilo-meta); color: var(--texto-3); display: flex; gap: 6px; align-items: center; }
+  .tarjeta .derecha-t { margin-left: auto; align-self: flex-start; }
+  .tarjeta .desc { color: var(--texto-2); margin: 0; }
+  .tarjeta .pie-t { margin-top: auto; padding-top: var(--esp-2); font: var(--estilo-meta); color: var(--texto-3); min-height: 27px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body data-marco="inicio" data-seccion="grilla">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Proyectos</h1></div></header>
+  <div class="contenido"><div class="jg-cuatro">
+      <section class="bloque"><h2 class="bloque-titulo">A · Los frentes en curso</h2>
+        <a class="tarjeta" href="juego-frentes.html"><div class="cab-t"><span class="logo">Al</span><div><div class="nombre">Alfa</div><div class="estado-t"><span class="punto jg-desarrollo"></span>en desarrollo · juego</div></div><span class="derecha-t"><span class="cuenta">2</span></span></div>
+        <p class="desc">Una noche de tormenta en una casa que guarda las cartas de otra familia.</p>
+        <div class="pie-t">Clima · Sonido · Mapa · Historia · Objetos · Armar el juego</div></a></section>
+      <section class="bloque"><h2 class="bloque-titulo">B · Cuántos hay</h2>
+        <a class="tarjeta" href="juego-frentes.html"><div class="cab-t"><span class="logo">Al</span><div><div class="nombre">Alfa</div><div class="estado-t"><span class="punto jg-desarrollo"></span>en desarrollo · juego</div></div><span class="derecha-t"><span class="cuenta">2</span></span></div>
+        <p class="desc">Una noche de tormenta en una casa que guarda las cartas de otra familia.</p>
+        <div class="pie-t">6 frentes en curso</div></a></section>
+      <section class="bloque"><h2 class="bloque-titulo">C · El último que se movió, y qué sigue</h2>
+        <a class="tarjeta" href="juego-frentes.html"><div class="cab-t"><span class="logo">Al</span><div><div class="nombre">Alfa</div><div class="estado-t"><span class="punto jg-desarrollo"></span>en desarrollo · juego</div></div><span class="derecha-t"><span class="cuenta">2</span></span></div>
+        <p class="desc">Una noche de tormenta en una casa que guarda las cartas de otra familia.</p>
+        <div class="pie-t">Clima · La tormenta: relámpagos y truenos que llegan después de la luz</div></a></section>
+      <section class="bloque"><h2 class="bloque-titulo">Recién creado, en las tres</h2>
+        <a class="tarjeta" href="juego-vacio.html"><div class="cab-t"><span class="logo">Al</span><div><div class="nombre">Alfa</div><div class="estado-t"><span class="punto jg-idea"></span>idea · juego</div></div></div>
+        <p class="desc">Una noche de tormenta en una casa que guarda las cartas de otra familia.</p>
+        <div class="pie-t"></div></a></section>
+  </div></div>
+</main>
+<script src="../piezas.js"></script>
+</body>
+</html>

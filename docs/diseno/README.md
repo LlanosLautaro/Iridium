@@ -10,6 +10,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Nuevo proyecto | Proyectos | pantallas/nuevo-proyecto.html | 2026-11-20 22:56 |
 | Eliminar un proyecto | Proyectos | pantallas/eliminar.html | 2026-11-20 22:56 |
 | Un proyecto sin hitos: la tarjeta en A, B y C | Proyectos | pantallas/sin-hitos-tarjeta.html | 2026-12-23 16:45 |
+| Un juego: la tarjeta en A, B y C | Proyectos | pantallas/juego-tarjeta.html | — |
 | Novedades en la tarjeta | Proyectos | pantallas/novedades-tarjeta.html | 2026-11-26 19:20 |
 | Ideas y enlaces para revisar | Ideas | pantallas/ideas-proyecto-c.html | 2026-12-22 12:30 |
 | Ideas del inicio (sin proyecto) | Ideas | pantallas/ideas-inicio-c.html | 2026-12-21 18:51 |
@@ -38,6 +39,8 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Sin hitos · A, por hacer | Mapa y Frentes | pantallas/sin-hitos-a.html | 2026-12-23 16:45 |
 | Sin hitos · B, el registro | Mapa y Frentes | pantallas/sin-hitos-b.html | — |
 | Sin hitos · C, Frentes sin los hitos | Mapa y Frentes | pantallas/sin-hitos-c.html | — |
+| Un juego · Frentes | Mapa y Frentes | pantallas/juego-frentes.html | — |
+| Un juego · Frentes, recién creado | Mapa y Frentes | pantallas/juego-vacio.html | — |
 | Diseño | Diseño | pantallas/diseno.html | 2026-12-21 00:00 |
 | Diseño › una maqueta grande | Diseño | pantallas/diseno-grande.html | 2026-12-21 00:00 |
 | Diseño › Sistema | Diseño | pantallas/diseno-sistema.html | 2026-12-21 00:00 |

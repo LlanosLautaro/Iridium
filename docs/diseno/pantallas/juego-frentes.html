@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Un juego · Frentes</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="juego.css">
+</head>
+<body data-marco="proyecto" data-seccion="mapa" data-hito="">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Frentes</h1>
+    <span class="acciones-cab"><label class="interruptor"><input type="checkbox" id="ver-archivados"><span>Archivados <span class="cuenta">2</span></span></label></span></div></header>
+  <div class="contenido sin-margen">
+    <div class="fs-dos">
+      <nav id="tarjetas" aria-label="Frentes"></nav>
+      <article id="frente"></article>
+    </div>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Clima" data-detalle="Hoy, 18:40">
+<div class="mensaje-yo">Quiero que la tormenta dé miedo de verdad</div>
+<div class="mensaje-ia"><div class="quien">IA</div>
+  <div class="texto-doc conversacion"><p>Te dejé tres lluvias para comparar en Q-21. Mientras eliges, sigo con los relámpagos: el trueno llega después de la luz, como en una tormenta lejana.</p></div>
+</div>
+</template>
+<script src="../piezas.js"></script>
+<script src="frentes.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+/* Lo que comparten las maquetas de un juego, solo con sus frentes (frente Tipos de proyecto, T-154, D-406): juego-frentes y juego-vacio. El tablero, como en frentes-b.html. */
+.fs-dos { display: grid; grid-template-columns: var(--ancho-frentes) minmax(0, 1fr); height: 100%; }
+.fs-dos > nav { border-right: 1px solid var(--borde-suave); padding: var(--esp-4) var(--esp-2); overflow: auto; }
+.fs-dos > nav > .bloque { margin-top: var(--esp-5); }
+.fs-dos > nav .bloque-titulo { padding: 0 var(--esp-2); }
+.fs-dos > article { overflow: auto; padding: var(--esp-5) var(--esp-6) var(--esp-7); }
+.fs-tarjeta { width: 100%; background: none; border: 0; text-align: left; font: var(--estilo-cuerpo); cursor: pointer; }
+.fs-tarjeta .fs-marcas { display: flex; gap: var(--esp-2); align-items: center; align-self: flex-start; padding-top: 2px; }
+.fs-tarjeta.archivado .titulo-fila { color: var(--texto-3); }
+.fs-cab { display: flex; align-items: baseline; gap: var(--esp-3); margin-bottom: var(--esp-5); }
+.fs-cab h2 { margin: 0; font: var(--estilo-titulo); }
+.fs-cab .derecha { margin-left: auto; }
+.fs-preguntas { margin-bottom: var(--esp-6); }
+.fs-recorrido .texto-tramo > .fs-pie { margin-left: auto; display: inline-flex; gap: var(--esp-3); align-items: center; font: var(--estilo-meta); color: var(--texto-3); white-space: nowrap; }
+.fs-recorrido .texto-tramo a.senal { cursor: pointer; text-decoration: none; }
+.fs-gris { margin: var(--esp-3) 0 0 var(--esp-6); color: var(--texto-3); font: var(--estilo-cuerpo); }
