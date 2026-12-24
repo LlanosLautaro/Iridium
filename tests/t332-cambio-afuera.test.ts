@@ -120,6 +120,35 @@ describe('la respuesta que cambió afuera (T-332)', () => {
     expect(alDia(leido, 'C:/a', [borrado])[k]?.afuera).toBe(borrado)
   })
 
+  it('sin nada escrito avisa del archivo que no cuenta, y se va solo si se borra o ya cuenta (T-337)', () => {
+    const k = 'C:/a|Q-2'
+    const b = { opcion: 'B', otro: '', nota: '', marcas: [], notas: [] }
+    const mala = { ...q('Q-2', 'sin-responder', 'mala'), sinContar: { texto: '', deOtra: true } }
+    const buena = q('Q-2', 'respondida', 'afuera')
+    // Al abrir, si llega con Iridium abierta, sobre la ya enviada y con lo escrito borrado.
+    for (const antes of [[], [q('Q-2', 'sin-responder', '')], [q('Q-2', 'respondida', 'mia')]])
+      expect(respondidasAfuera({}, 'C:/a', antes, [mala], {})[k]).toMatchObject({
+        soloArchivo: true,
+        antes: { estado: 'sin-responder', huella: '' },
+      })
+    const cambios = respondidasAfuera({}, 'C:/a', [], [mala], { [k]: { ...b, opcion: null } })
+    expect(cambios[k]?.soloArchivo).toBe(true)
+    // Ya se eligió dejarlo, ya la procesó la IA, o lo escrito se hizo viéndolo.
+    expect(respondidasAfuera({}, 'C:/a', [], [{ ...mala, paraProbar: true }], {})).toEqual({})
+    expect(respondidasAfuera({}, 'C:/a', [], [{ ...mala, estado: 'a-medias' }], {})).toEqual({})
+    decididas.set(k, 'mala')
+    expect(respondidasAfuera({}, 'C:/a', [], [mala], {})).toEqual({})
+    decididas.clear()
+
+    expect(alDia(cambios, 'C:/a', [mala])[k]?.soloArchivo).toBe(true)
+    expect(alDia(cambios, 'C:/a', [q('Q-2', 'sin-responder', '')])).toEqual({})
+    expect(alDia(cambios, 'C:/a', [buena])).toEqual({})
+    expect(alDia(cambios, 'C:/a', [buena], { [k]: b })[k]).toMatchObject({
+      afuera: buena,
+      soloArchivo: false,
+    })
+  })
+
   it('una lectura de antes del cambio no lo toca, y la que ya no está lo suelta', () => {
     const cambios = { 'C:/a|Q-2': cambio, 'C:/b|Q-2': cambio }
     expect(alDia(cambios, 'C:/a', [q('Q-2', 'sin-responder', 'vieja')])).toEqual(cambios)

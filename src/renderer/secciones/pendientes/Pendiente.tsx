@@ -22,7 +22,16 @@ import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { Meta, useCorrida } from '../proyecto/Scripts'
 import { LoCitado } from './Citado'
-import { claveBorrador, comoEsta, cuenta, decididas, enviando, porQueNoCuenta } from './cambioAfuera'
+import {
+  avisoDelArchivo,
+  claveBorrador,
+  comoEsta,
+  cuenta,
+  decididas,
+  enviando,
+  huellaConAviso,
+  porQueNoCuenta,
+} from './cambioAfuera'
 import { claseDelTipo } from './filtros'
 import { LoQueSeDecide } from './SeDecide'
 
@@ -405,12 +414,16 @@ export function Pendiente({
   const corrigiendo = p.estado === 'respondida' && enMemoria !== undefined
   const b = enMemoria ?? p.borrador
   const clave = `borrador|${claveBorrador(ruta, p.codigo)}`
+  // Sobre qué archivo se escribe, para saber al reabrir si es el mismo (T-335, T-337).
+  const huellaVista = cambio?.soloArchivo ? huellaConAviso(cambio.afuera.huella) : p.huella
   const cambiar = (cambio: Partial<Borrador>) => guardar({ ...b, ...cambio })
   const guardar = (nuevo: Borrador) => {
     escribirBorrador(ruta, p.codigo, nuevo, enFrente)
+    // Lo que se escribe después de «Aprobar provisionalmente» es la respuesta: reemplazar guarda eso (T-337).
+    if (cambio?.comoProvisional) ponerCambioAfuera(ruta, p.codigo, { ...cambio, comoProvisional: false })
     // Lo que se escribe queda guardado a medias solo (R-3): no se pierde al cerrar Iridium. También la
     // corrección de una respondida (T-336).
-    guardarLuego(clave, () => aMedias(nuevo, p.huella, p.estado === 'respondida'))
+    guardarLuego(clave, () => aMedias(nuevo, huellaVista, p.estado === 'respondida'))
   }
   const aMedias = (lo: Borrador, huella: string, corrige = false) =>
     void window.iridium.aMedias(ruta, p.codigo, lo, huella, corrige).catch(() => {})
@@ -425,6 +438,8 @@ export function Pendiente({
       .catch(() => null)
     if (v) ponerPendiente(ruta, v)
     soltarBorrador(ruta, p.codigo)
+    // La enviada ya no está y el archivo que quedó no cuenta: sigue avisando, sin nada escrito (T-337).
+    if (v?.sinContar && !v.paraProbar) ponerCambioAfuera(ruta, p.codigo, avisoDelArchivo(v))
   }
 
   // Las imágenes pegadas (R-158): se guardan en `respuestas/Q-n/` al pegarlas y la respuesta las cita. Sus `data:`
@@ -482,12 +497,14 @@ export function Pendiente({
         // Lo escrito queda en memoria aunque viniera de «A medias»: al leer la de afuera, la pregunta trae la suya.
         escribirBorrador(ruta, p.codigo, b, enFrente)
         // Y en el disco, por si cierra Iridium sin elegir (T-335): lo último pudo no haberse guardado todavía.
-        aMedias(b, p.huella, p.estado === 'respondida')
+        aMedias(b, huellaVista, p.estado === 'respondida')
         ponerCambioAfuera(ruta, p.codigo, {
           afuera: r.pendiente,
           antes: comoEsta(p),
           comoProvisional: provisional,
           leida: false,
+          // Enviar con el aviso del archivo a la vista no lo cambia por el otro, que habla de antes de escribir (T-337).
+          ...(cambio?.soloArchivo && !cuenta(r.pendiente) ? { leida: true, soloArchivo: true } : {}),
         })
         setEnvio({ tipo: 'quieto' })
         return
@@ -554,6 +571,15 @@ export function Pendiente({
         {p.estado === 'a-medias' && <span className="senal">A medias</span>}
         {p.paraProbar && p.estado !== 'respondida' && (
           <span className="senal">Aprobada provisionalmente</span>
+        )}
+        {/* Plegada, el aviso de abajo no se ve: lo dice acá (T-337). */}
+        {cambio && !abierta && (
+          <span className="senal ambar">
+            <Icono nombre="espera" />
+            {cambio.soloArchivo
+              ? 'Su archivo no cuenta como respuesta'
+              : 'La respuesta cambió fuera de Iridium'}
+          </span>
         )}
         {p.frente && enFrente === null && (
           <span className="senal frente-pregunta" title={`Es del frente ${p.frente}`}>
@@ -684,8 +710,14 @@ export function Pendiente({
               <Icono nombre="espera" />
               <div className="cuerpo-recuadro">
                 <span>
-                  <strong>La respuesta cambió fuera de Iridium.</strong> Alguien la escribió después de que
-                  empezaste a responder (por ejemplo, desde el Gestor).{' '}
+                  {cambio.soloArchivo ? (
+                    <strong>Esta pregunta ya tiene un archivo de respuesta.</strong>
+                  ) : (
+                    <>
+                      <strong>La respuesta cambió fuera de Iridium.</strong> Alguien la escribió después de
+                      que empezaste a responder (por ejemplo, desde el Gestor).
+                    </>
+                  )}{' '}
                   {cuenta(cambio.afuera) ? 'Esto es lo que dice ahora:' : porQueNoCuenta(cambio.afuera)}
                 </span>
                 {cuenta(cambio.afuera) ? (
@@ -695,19 +727,27 @@ export function Pendiente({
                     <pre className="archivo-q">{cambio.afuera.sinContar.texto.trim()}</pre>
                   )
                 )}
+                {cambio.soloArchivo && (
+                  <span>
+                    Para contestar, escribe tu respuesta y toca «Reemplazar con la mía»: Enviar no lo pisa.
+                  </span>
+                )}
                 <div className="acciones-recuadro">
-                  <button
-                    type="button"
-                    className="boton secundario chico"
-                    disabled={guardando}
-                    onClick={() => usarLaDeAfuera(cambio.afuera)}
-                  >
-                    {cuenta(cambio.afuera)
-                      ? 'Dejar la de afuera'
-                      : cambio.afuera.sinContar
-                        ? 'Dejar el archivo y seguir con lo mío'
-                        : 'Seguir con lo mío'}
-                  </button>
+                  {/* Sin nada escrito no hay con qué seguir: dejar el archivo es no tocar nada (T-337). */}
+                  {!cambio.soloArchivo && (
+                    <button
+                      type="button"
+                      className="boton secundario chico"
+                      disabled={guardando}
+                      onClick={() => usarLaDeAfuera(cambio.afuera)}
+                    >
+                      {cuenta(cambio.afuera)
+                        ? 'Dejar la de afuera'
+                        : cambio.afuera.sinContar
+                          ? 'Dejar el archivo y seguir con lo mío'
+                          : 'Seguir con lo mío'}
+                    </button>
+                  )}
                   {(cuenta(cambio.afuera) || cambio.afuera.sinContar) && (
                     <button
                       type="button"

@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-24, la corrección sin enviar ya no se pierde al cerrar (avance solo, T-336):** (movido de `estado.md` el 2026-12-24) si corriges una respuesta ya enviada y cierras Iridium antes de Enviar, al abrir sigue como «Corrigiendo, sin enviar», también con el aviso si alguien la cambió mientras tanto. Comprobado por otra IA, que encontró tres casos raros con la corrección vacía o cancelada, ya arreglados; el último lo comprobó solo una prueba automática. Llega con la próxima versión, sin prueba tuya.
+
 **2026-12-24, el aviso de otra respuesta sale también al abrir Iridium (avance solo, T-335):** (movido de `estado.md` el 2026-12-24) si dejaste una respuesta a medias y alguien escribió la suya con Iridium cerrada, al abrir ves las dos y eliges; antes, Enviar podía pisar la otra sin preguntar. Comprobado por otra IA, que encontró dos huecos vecinos, anotados: la corrección sin enviar que se pierde al cerrar (T-336) y el archivo que no cuenta como respuesta cuando no habías escrito nada (T-337). Llega con la próxima versión, sin prueba tuya.
 
 **2026-12-24, el aviso de la Bandeja dice siempre qué contestó el de afuera (avance solo, T-334):** (movido de `estado.md` el 2026-12-24) si el archivo no cuenta como respuesta (otro título, vacío), dice por qué y lo muestra tal cual, y dejarlo ya no borra lo que habías escrito. Comprobado por otra IA, que encontró un caso más, arreglado: si lo tuyo había quedado a medias al cerrar Iridium, Enviar pisaba el que llegaba después de reabrirlo. Falta el que llega con Iridium cerrado (T-335). Llega con la próxima versión, sin prueba tuya.

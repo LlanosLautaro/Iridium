@@ -1799,5 +1799,20 @@ Criterios de aceptación:
 Hecho el 2026-12-24: la corrección se guarda sola al escribirla y al abrir Iridium vuelve como «Corrigiendo, sin enviar», también si dejaste todo vacío. Si alguien cambió la respuesta mientras tanto, sale el aviso con las dos. Cancelar la borra. Comprobado en `evidencia/T-336.md`; el último arreglo (la corrección vacía cuando otro cambia el archivo), solo con una prueba automática.
 
 ## T-337 — Mostrar el archivo que no cuenta como respuesta
-Estado: pendiente · Fecha: 2026-12-24 · Origen: T-335 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-24 · Origen: T-335 · Tamaño: chico, sola
 Si no habías escrito nada y el archivo de la respuesta no cuenta (otro título, vacío), la pregunta se ve sin responder, sin decir que hay un archivo, y Enviar lo pisa sin preguntar. Pasa también si ya habías enviado la tuya y alguien la cambia después. De paso, una pregunta plegada con el aviso «La respuesta cambió fuera de Iridium» no da ninguna señal hasta desplegarla. Lo encontró el evaluador de T-335.
+
+Criterios de aceptación:
+1. Con una pregunta sin responder y sin nada escrito, si su archivo de respuesta tiene otro título o está vacío, la pregunta lo dice, con el motivo y el texto del archivo tal cual; al abrir Iridium y también si el archivo aparece con ella abierta.
+2. Escribir la respuesta y tocar Enviar no pisa ese archivo: el aviso sigue y dice que para guardar la tuya hay que tocar «Reemplazar con la mía», que la guarda y deja la pregunta «Respondida, sin procesar».
+3. Lo mismo si ya habías enviado la tuya y alguien la cambia después por algo que no cuenta.
+4. Si ese archivo se borra o pasa a ser una respuesta válida sin que hayas escrito nada, el aviso se va solo y la pregunta queda sin responder o respondida. Si habías escrito algo y pasa a ser válida, sale el aviso con las dos.
+5. Cerrar sin elegir, con algo escrito o sin nada, no pierde el aviso ni lo escrito al volver a abrir.
+6. Una pregunta plegada con cualquiera de los dos avisos lo dice en su encabezado, sin desplegarla; al desplegarla se ve el aviso.
+7. Una pregunta sin archivo, o con una respuesta que cuenta, no muestra nada de esto.
+
+Hecho el 2026-12-24: sin nada escrito, la pregunta muestra el archivo que no cuenta y por qué; Enviar no lo pisa y «Reemplazar con la mía» guarda la tuya. Se va solo si el archivo se borra o pasa a responderla, y plegada la pregunta también lo dice. De paso, lo que escribes después de «Aprobar provisionalmente» es lo que se guarda al reemplazar. Comprobado en `evidencia/T-337.md`. El celular queda en T-338.
+
+## T-338 — El celular también avisa del archivo que no cuenta
+Estado: nueva · Idea: IA · Frente: Android · Fecha: 2026-12-24 · Origen: T-337
+Si una pregunta sin responder tiene un archivo de respuesta que no cuenta (otro título, vacío), la PC lo muestra desde T-337, pero el celular la enseña sin decir nada y, por lo que se lee en el código, contestarla desde ahí reemplaza ese archivo sin preguntar. Falta comprobarlo en el celular emulado y mostrar el mismo aviso.

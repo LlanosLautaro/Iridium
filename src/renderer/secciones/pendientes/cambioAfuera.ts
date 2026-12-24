@@ -13,6 +13,11 @@ export interface CambioAfuera {
   comoProvisional: boolean
   /** Si ya se leyó el archivo nuevo: desde ahí, volver a verlo como antes es que lo borraron o lo deshicieron (T-335). */
   leida: boolean
+  /**
+   * El usuario no había escrito nada y el archivo no cuenta como respuesta (T-337): sin este aviso la pregunta parecía
+   * sin responder y Enviar lo pisaba. Se va solo si el archivo se borra o pasa a responderla.
+   */
+  soloArchivo?: boolean
 }
 
 /** Las que se están guardando ahora: si se leen antes de que termine, la respuesta nueva es la propia. */
@@ -31,6 +36,21 @@ export const comoEsta = (p: PendienteVista): CambioAfuera['antes'] => ({
   provisional: p.provisional,
   huella: p.huella,
 })
+
+/** El aviso de un archivo que no cuenta, en una pregunta sin nada escrito: queda como si el archivo no estuviera. */
+export const avisoDelArchivo = (p: PendienteVista): CambioAfuera => ({
+  afuera: p,
+  antes: { estado: 'sin-responder', paraProbar: false, provisional: false, huella: '' },
+  comoProvisional: false,
+  leida: true,
+  soloArchivo: true,
+})
+
+/**
+ * La huella con que se guarda lo escrito con ese aviso a la vista: al reabrir Iridium dice que el archivo ya estaba, y
+ * no que alguien lo cambió después (T-337).
+ */
+export const huellaConAviso = (huella: string): string => `archivo:${huella}`
 
 /** La clave de lo escrito en una pregunta, y de su cambio afuera. */
 export function claveBorrador(ruta: string, codigo: string): string {
@@ -66,7 +86,8 @@ export function comoEstaban(
  * Suma las que alguien respondió afuera mientras el usuario tenía algo escrito y sin enviar: el aviso sale al leerlas,
  * sin esperar a Enviar, que las pisaría (la pregunta recién leída ya trae la huella nueva). También si lo de afuera no
  * cuenta como respuesta (T-334), salvo que lo que cambió sea la pregunta o que la IA haya procesado la provisional. Y las
- * que quedaron a medias con otro archivo en el disco (T-335), aunque se haya escrito con Iridium cerrada.
+ * que quedaron a medias con otro archivo en el disco (T-335), aunque se haya escrito con Iridium cerrada. Sin nada
+ * escrito, las que tienen un archivo que no cuenta (T-337).
  */
 export function respondidasAfuera(
   cambios: Record<string, CambioAfuera>,
@@ -83,9 +104,18 @@ export function respondidasAfuera(
     const b = borradores[k]
     // Un formulario vacío no espera nada, salvo que sea la corrección que borró todo (T-336).
     const corrige = p.escritoAntes ? p.escritoAntes.corrige : vieja?.estado === 'respondida'
+    const nadaEscrito = !b || (!tieneAlgo(b) && !corrige)
+    if (nadaEscrito && p.estado === 'sin-responder' && p.sinContar && !p.paraProbar) {
+      nuevos[k] = avisoDelArchivo(p)
+      continue
+    }
     if (b && !tieneAlgo(b) && !corrige) continue
     if (p.escritoAntes) {
       const { huella } = p.escritoAntes
+      if (p.sinContar && huella === huellaConAviso(p.huella)) {
+        nuevos[k] = avisoDelArchivo(p)
+        continue
+      }
       nuevos[k] = {
         afuera: p,
         antes: { estado: corrige ? 'respondida' : 'a-medias', paraProbar: false, provisional: false, huella },
@@ -123,11 +153,15 @@ export function conLoDeAMedias(
   return nuevos
 }
 
-/** Con lo recién leído: la de afuera como quedó, y sin las preguntas que ya no están (la IA las procesó). */
+/**
+ * Con lo recién leído: la de afuera como quedó, y sin las preguntas que ya no están (la IA las procesó). El aviso de un
+ * archivo que no contaba (T-337) se va si lo borraron o si ahora cuenta; con algo escrito, pasa a ser el de las dos.
+ */
 export function alDia(
   cambios: Record<string, CambioAfuera>,
   ruta: string,
   ps: readonly PendienteVista[],
+  borradores: Record<string, Borrador> = {},
 ): Record<string, CambioAfuera> {
   const claves = Object.keys(cambios).filter((k) => k.startsWith(claveBorrador(ruta, '')))
   if (claves.length === 0) return cambios
@@ -135,8 +169,12 @@ export function alDia(
   for (const k of claves) {
     const p = ps.find((x) => claveBorrador(ruta, x.codigo) === k)
     const c = cambios[k]
+    const b = borradores[k]
     if (!p || !c) delete nuevos[k]
-    else if (cuenta(p) || c.leida || p.huella !== c.antes.huella)
+    else if (c.soloArchivo && !(p.sinContar && !p.paraProbar)) {
+      if (cuenta(p) && b && tieneAlgo(b)) nuevos[k] = { ...c, afuera: p, soloArchivo: false }
+      else delete nuevos[k]
+    } else if (cuenta(p) || c.leida || p.huella !== c.antes.huella)
       nuevos[k] = { ...c, afuera: p, leida: c.leida || p.huella !== c.antes.huella }
   }
   return nuevos
