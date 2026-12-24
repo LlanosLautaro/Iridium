@@ -49,7 +49,7 @@ const tarjeta = (nombre: string, o: Partial<TarjetaProyecto> = {}): TarjetaProye
 
 /** Un PNG de 2×2 para elegir de la galería. */
 const PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR42mNk+M9QzwAEjDAGACCDAv8cI7IoAAAAAElFTkSuQmCC',
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEUlEQVR4nGMwDi03Di1ngFAAGuID/SV2zDwAAAAASUVORK5CYII=',
   'base64',
 )
 
@@ -410,6 +410,53 @@ pnpm test --run tests/una-prueba-con-un-nombre-bastante-largo.test.ts
   await pagina.getByRole('button', { name: 'Conversaciones anteriores' }).click()
   await pagina.getByRole('button', { name: 'Volver' }).click()
   await expect(pagina.getByLabel('Mensaje para la IA')).toHaveValue('Lo miro y te digo')
+})
+
+test('lo que nombra la IA se ve debajo del renglón, y tocarlo lo abre entero (T-322)', async () => {
+  const pedidas: string[] = []
+  Object.assign(conv.para, {
+    imagen: async (_: string, cual: string, tam: string) => {
+      pedidas.push(`${tam} ${cual}`)
+      if (cual.includes('danada')) return 'data:image/png;base64,AAAA'
+      return cual.includes('no-se-pudo') ? null : `data:image/png;base64,${PNG.toString('base64')}`
+    },
+  })
+  const lugar = (ruta: string) =>
+    `<code>${ruta}</code><span class="mirar-chat"><img src="imagen-doc://x/${ruta}?v=7" alt="x" data-ruta="${ruta}" loading="lazy"></span>`
+  conv.terminar('Listo.')
+  conv.entradas = [
+    {
+      tipo: 'ia',
+      id: 'g1',
+      html: `<ul><li>La captura: ${lugar('docs/capturas/claro.png')}</li><li>La otra: ${lugar('docs/no-se-pudo.png')}</li><li>La maqueta: ${lugar('docs/diseno/pantallas/inicio.html')}</li><li>Dañada: ${lugar('docs/danada.png')}</li></ul>`,
+      cuando: Date.now(),
+    },
+  ]
+  await emparejarYEntrar()
+  await pagina.getByLabel('Mensaje para la IA').fill('A medio escribir')
+  const lineas = pagina.locator('.mensaje-ia li')
+  const chica = lineas.nth(0).getByRole('button', { name: 'Ver claro.png' })
+  await expect(chica).toBeVisible()
+  await expect(lineas.nth(2).getByRole('button', { name: 'Ver inicio.html' })).toBeVisible()
+  // La que no se pudo: solo su ruta, sin un cuadro.
+  await expect(lineas.nth(1).locator('.mirar-chat')).toBeHidden()
+  // Una dañada, igual (lo encontró el evaluador).
+  await expect(lineas.nth(3).locator('[data-ver]')).toHaveCount(0)
+  await expect(lineas.nth(3).locator('.mirar-chat')).toBeHidden()
+  await pagina.screenshot({ path: 'test-results/t322-movil.png' })
+  await chica.click()
+  const visor = pagina.getByRole('dialog', { name: 'docs/capturas/claro.png' })
+  await expect(visor.getByRole('img', { name: 'La imagen claro.png' })).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/t322-movil-entera.png' })
+  await pagina.goBack()
+  await expect(visor).toHaveCount(0)
+  await expect(pagina.getByLabel('Mensaje para la IA')).toHaveValue('A medio escribir')
+  await expect(chica).toBeVisible()
+  // Cada una se pide una vez, y la entera recién al tocarla.
+  expect(pedidas.filter((p) => p.endsWith('claro.png'))).toEqual([
+    'mini docs/capturas/claro.png',
+    'entera docs/capturas/claro.png',
+  ])
 })
 
 test('un chat nuevo (T-320): en blanco sin mandar nada, volver a la de antes, y empieza con lo que mandes', async () => {

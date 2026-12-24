@@ -66,28 +66,105 @@ function abrirEnlace(e: MouseEvent) {
   if (/^https?:/i.test(adonde)) window.open(adonde, '_blank', 'noopener')
 }
 
+/** Las imágenes y las maquetas que nombra la IA (T-322): cómo se piden a la PC y qué pasa al tocar una. */
+export interface ImagenesDelChat {
+  /** En chico; null si la PC no la tiene. Falla sin la PC. */
+  traer: (ruta: string, version: string) => Promise<string | null>
+  abrir: (ruta: string, version: string) => void
+  hayPc: boolean
+}
+
+/**
+ * El texto de la IA con lo que nombra a la vista (T-322). La PC deja el lugar de cada imagen en su HTML (`data-ver`) y
+ * acá se pide al verse; si no está, el lugar se va y queda su ruta en el texto.
+ */
+function TextoIa({ html, imagenes }: { html: string; imagenes: ImagenesDelChat | undefined }) {
+  const yo = useRef<HTMLDivElement>(null)
+  const im = useRef(imagenes)
+  im.current = imagenes
+  const hayPc = imagenes?.hayPc ?? false
+  // biome-ignore lint/correctness/useExhaustiveDependencies: con otro texto, los lugares son otros.
+  useEffect(() => {
+    if (!hayPc || !yo.current) return
+    let vale = true
+    const poner = async (lugar: HTMLElement) => {
+      const { ver = '', v = '' } = lugar.dataset
+      const src = await im.current?.traer(ver, v).catch(() => undefined)
+      if (!vale || src === undefined) return
+      const img = document.createElement('img')
+      // Una dañada o vacía llega igual desde la PC: se sabe al abrirla.
+      const seVe =
+        src !== null &&
+        (await new Promise<boolean>((listo) => {
+          img.onload = () => listo(true)
+          img.onerror = () => listo(false)
+          img.src = src
+        }))
+      if (!vale) return
+      if (!seVe) {
+        // «Imagen: …», si el mensaje la puso como imagen; si solo la nombra, no queda nada.
+        lugar.removeAttribute('data-ver')
+        return
+      }
+      img.alt = `Ver ${ver.split(/[\\/]/).pop() ?? ver}`
+      img.tabIndex = 0
+      img.setAttribute('role', 'button')
+      lugar.replaceChildren(img)
+    }
+    const mira = new IntersectionObserver(
+      (vistos) => {
+        for (const x of vistos)
+          if (x.isIntersecting) {
+            mira.unobserve(x.target)
+            void poner(x.target as HTMLElement)
+          }
+      },
+      { rootMargin: '200px' },
+    )
+    for (const l of yo.current.querySelectorAll<HTMLElement>('[data-ver]'))
+      if (!l.querySelector('img')) mira.observe(l)
+    return () => {
+      vale = false
+      mira.disconnect()
+    }
+  }, [html, hayPc])
+  const abrir = (t: EventTarget): boolean => {
+    const lugar = t instanceof HTMLImageElement ? t.closest<HTMLElement>('[data-ver]') : null
+    if (!lugar || !im.current) return false
+    im.current.abrir(lugar.dataset.ver ?? '', lugar.dataset.v ?? '')
+    return true
+  }
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: los toques son de sus enlaces y sus imágenes.
+    <div
+      ref={yo}
+      className={hayPc ? 'texto-doc conversacion' : 'texto-doc conversacion sin-pc'}
+      onClick={(e) => {
+        if (!abrir(e.target)) abrirEnlace(e)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && abrir(e.target)) e.preventDefault()
+      }}
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: lo arma markdown-it en la PC, sin HTML crudo.
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  )
+}
+
 function DeLaIa({
   e,
   enVivo,
   alAbrirPregunta,
+  imagenes,
 }: {
   e: EntradaCelular
   enVivo: boolean
   alAbrirPregunta: ((codigo: string) => void) | undefined
+  imagenes: ImagenesDelChat | undefined
 }) {
   switch (e.tipo) {
     case 'ia':
-      return e.html ? (
-        // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: el clic es de sus enlaces.
-        <div
-          className="texto-doc conversacion"
-          onClick={abrirEnlace}
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: lo arma markdown-it en la PC, sin HTML crudo.
-          dangerouslySetInnerHTML={{ __html: e.html }}
-        />
-      ) : (
-        <p className="texto-ia">{e.texto}</p>
-      )
+      return e.html ? <TextoIa html={e.html} imagenes={imagenes} /> : <p className="texto-ia">{e.texto}</p>
     case 'paso':
       return (
         <span className={e.vivo && enVivo ? 'paso vivo' : 'paso'}>
@@ -129,12 +206,14 @@ export function Entradas({
   quien,
   enVivo,
   alAbrirPregunta,
+  imagenes,
 }: {
   entradas: EntradaCelular[]
   quien: string
   enVivo: boolean
   /** Tocar una pregunta que dejó la IA la abre; sin esto (una conversación anterior), solo se lee. */
   alAbrirPregunta?: (codigo: string) => void
+  imagenes?: ImagenesDelChat
 }) {
   return (
     <>
@@ -162,7 +241,13 @@ export function Entradas({
           <div key={primera.id} className="mensaje-ia">
             <div className="quien">{quien}</div>
             {b.map((e) => (
-              <DeLaIa key={e.id} e={e} enVivo={enVivo} alAbrirPregunta={alAbrirPregunta} />
+              <DeLaIa
+                key={e.id}
+                e={e}
+                enVivo={enVivo}
+                alAbrirPregunta={alAbrirPregunta}
+                imagenes={imagenes}
+              />
             ))}
           </div>
         )
@@ -193,6 +278,7 @@ export function Conversacion({
   alMandarCola,
   alAnteriores,
   alAbrirPregunta,
+  imagenes,
 }: {
   fila: ProyectoCelular
   /** El frente en paralelo del que es la conversación (T-320); null, la del proyecto. */
@@ -226,6 +312,7 @@ export function Conversacion({
   alAnteriores?: () => void
   /** Una pregunta que dejó la IA, para contestarla. */
   alAbrirPregunta: (codigo: string) => void
+  imagenes: ImagenesDelChat
 }) {
   const general = fila.general === true
   const clave = `chat:${fila.id}${frente ? `:${frente.clave}` : ''}`
@@ -390,7 +477,13 @@ export function Conversacion({
         )}
         {!enBlanco && c?.hayAnteriores && <span className="anteriores">Lo anterior se lee en la PC</span>}
         {c && !enBlanco && (
-          <Entradas entradas={c.entradas} quien={c.quien} enVivo={enVivo} alAbrirPregunta={alAbrirPregunta} />
+          <Entradas
+            entradas={c.entradas}
+            quien={c.quien}
+            enVivo={enVivo}
+            alAbrirPregunta={alAbrirPregunta}
+            imagenes={imagenes}
+          />
         )}
       </div>
       {c && c.cola.length > 0 && (

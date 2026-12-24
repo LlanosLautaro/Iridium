@@ -721,6 +721,38 @@ ul {
   background: var(--fondo);
 }
 
+/* Lo que nombra la IA en el chat (T-322): en chico debajo del renglón, y entero sobre el chat. */
+.texto-doc [data-ver] {
+  max-width: 100%;
+}
+/* Sin la PC no hay qué esperar: el lugar vacío no se ve. */
+.texto-doc.sin-pc .mirar-chat [data-ver]:empty,
+.texto-doc .mirar-chat:not(:has([data-ver])) {
+  display: none;
+}
+.texto-doc .mirar-chat [data-ver]:empty {
+  width: calc(var(--alto-mirar) * 1.6);
+  height: var(--alto-mirar);
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio-bloque);
+}
+.texto-doc [data-ver] img {
+  display: block;
+  max-width: 100%;
+  height: var(--alto-mirar);
+  object-fit: cover;
+  object-position: top left;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-bloque);
+  background: var(--tarjeta);
+}
+.visor-del-chat {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--fondo);
+}
+
 /* Ideas y Anotar (`movil-ideas`). */
 .anotar-cel {
   display: flex;

@@ -57,6 +57,7 @@ import {
   pedirFrentes,
   pedirIdea,
   pedirIdeas,
+  pedirImagenDelChat,
   pedirImagenMaqueta,
   pedirLeida,
   pedirPregunta,
@@ -101,7 +102,7 @@ import { DiasAnteriores } from './pantallas/AvanceSolo'
 import { OfrecerAvisos, PieAvisos } from './pantallas/Avisos'
 import { Bandeja } from './pantallas/Bandeja'
 import type { HojaChat } from './pantallas/ControlesChat'
-import { Conversacion } from './pantallas/Conversacion'
+import { Conversacion, type ImagenesDelChat } from './pantallas/Conversacion'
 import { Diseno, type ImagenMaqueta, Maqueta, Visor } from './pantallas/Diseno'
 import { Emparejar } from './pantallas/Emparejar'
 import { olvidarFotos } from './pantallas/Fotos'
@@ -174,6 +175,8 @@ type Capa =
     }
   /** El modelo o el uso, en una hoja sobre el chat de abajo (T-320): se sigue viendo y Atrás la cierra. */
   | { tipo: 'hoja'; cual: HojaChat }
+  /** Una imagen o una maqueta que nombra la IA, entera sobre el chat de abajo (T-322); `clave`, su conversación. */
+  | { tipo: 'mirar'; clave: string; ruta: string; version: string }
   /** Una de las anteriores, para leerla; `no-esta`, la PC ya no la tiene. */
   | {
       tipo: 'leida'
@@ -233,6 +236,9 @@ export function App() {
   /** Las maquetas dibujadas por la PC (T-274), por `proyecto:tamaño:archivo`; se piden una vez por apertura. */
   const [imagenesMaq, setImagenesMaq] = useState<Record<string, ImagenMaqueta>>({})
   const pedidasMaq = useRef(new Set<string>())
+  /** Lo que nombra la IA en el chat y ya se pidió (T-322), y lo que se mira entero. */
+  const delChat = useRef(new Map<string, Promise<string | null>>())
+  const [mirada, setMirada] = useState<{ k: string; imagen: string | null } | null>(null)
   const actAhora = useRef(act)
   actAhora.current = act
   /** Apps (T-236): las de tus proyectos (`vieja` si la PC no las ofrece), qué hay instalado y lo que se baja. */
@@ -256,7 +262,8 @@ export function App() {
   const encima = capas.at(-1) ?? null
   // Una hoja va sobre el chat de abajo, que se sigue viendo y poniendo al día (T-320).
   const hoja = encima?.tipo === 'hoja' ? encima.cual : null
-  const arriba = (hoja ? capas.at(-2) : encima) ?? null
+  const mirando = encima?.tipo === 'mirar' ? encima : null
+  const arriba = (hoja || mirando ? capas.at(-2) : encima) ?? null
   const ahora = useRef({ capas, pestana, lugarIdeas })
   ahora.current = { capas, pestana, lugarIdeas }
 
@@ -729,6 +736,40 @@ export function App() {
     }
   }
 
+  /** Pide a la PC lo que nombra la IA en una conversación (T-322), una vez por versión; sin la PC, se puede repetir. */
+  const pedirDelChat = (clave: string, ruta: string, version: string, tam: 'mini' | 'entera') => {
+    const k = `${clave}|${tam}|${version}|${ruta}`
+    const ya = delChat.current.get(k)
+    if (ya) return ya
+    if (!vinculo) return Promise.reject(new SinPc())
+    const { id, frente } = deClaveConv(clave)
+    const p = pedirImagenDelChat(vinculo, id, frente, ruta, tam)
+    delChat.current.set(k, p)
+    p.catch((e) => {
+      delChat.current.delete(k)
+      if (e instanceof NoEmparejado) void quitado()
+      else if (!(e instanceof SinPc)) void contarError('ver una imagen del chat', e)
+    })
+    return p
+  }
+  const traerMirada = async (clave: string, ruta: string, version: string) => {
+    const k = `${clave}|${version}|${ruta}`
+    try {
+      const imagen = await pedirDelChat(clave, ruta, version, 'entera')
+      setMirada({ k, imagen })
+    } catch (e) {
+      if (!(e instanceof NoEmparejado)) setSinPc((s) => s ?? 0)
+    }
+  }
+  const imagenesDe = (clave: string): ImagenesDelChat => ({
+    hayPc: sinPc === null,
+    traer: (ruta, version) => pedirDelChat(clave, ruta, version, 'mini'),
+    abrir: (ruta, version) => {
+      abrirCapa({ tipo: 'mirar', clave, ruta, version })
+      void traerMirada(clave, ruta, version)
+    },
+  })
+
   /** Cambia de sección dentro del proyecto de arriba (o del que está debajo de una maqueta abierta). */
   const elegirSeccion = async (seccion: SeccionProyecto) => {
     const top = ahora.current.capas.at(-1)
@@ -1065,6 +1106,7 @@ export function App() {
     if (top?.tipo === 'maqueta') void traerImagen(top.fila.id, top.version ?? top.maqueta.archivo, 'entera')
     else if (top?.tipo === 'citada' && debajo?.tipo === 'pregunta')
       void traerImagen(debajo.q.proyecto.id, top.archivo, 'entera')
+    else if (top?.tipo === 'mirar') void traerMirada(top.clave, top.ruta, top.version)
   }, [hayPc])
 
   const responder = async (
@@ -1441,6 +1483,34 @@ export function App() {
         alGuardar={(l, t, f) => void anotar(l, t, f, borrador.compartido)}
       />
     )
+  /** Lo que se mira entero sobre el chat (T-322): el chat sigue puesto debajo. */
+  const visorDelChat = (nombre: string) => {
+    if (!mirando) return null
+    const { clave: conv, ruta, version } = mirando
+    return (
+      <div className="visor-del-chat" role="dialog" aria-modal="true" aria-label={ruta}>
+        <Visor
+          que={/\.html?$/i.test(ruta) ? 'maqueta' : 'imagen'}
+          nombre={ruta.split(/[\\/]/).pop() ?? ruta}
+          linea={nombre}
+          volverA="Volver al chat"
+          nota={null}
+          otras={[]}
+          elegida={ruta}
+          imagen={mirada?.k === `${conv}|${version}|${ruta}` ? mirada.imagen : undefined}
+          sinPc={sinPc}
+          cargando={cargando}
+          conAbajo={false}
+          alVolver={volver}
+          alReintentar={() => {
+            void traerMirada(conv, ruta, version)
+            reintentar()
+          }}
+          alElegir={() => {}}
+        />
+      </div>
+    )
+  }
   /** El chat de un proyecto o, con `frente`, el de ese frente en paralelo (T-320): la misma pantalla. */
   const chat = (
     fila: ProyectoCelular,
@@ -1449,46 +1519,50 @@ export function App() {
   ) => {
     const id = claveConv(fila.id, frente?.clave ?? null)
     return (
-      <Conversacion
-        key={id}
-        fila={fila}
-        frente={frente}
-        datos={conv}
-        ajustePuesto={ajustePuesto?.id === id ? ajustePuesto.ajuste : null}
-        sinPc={sinPc}
-        cargando={cargando}
-        enviando={enviandoConv}
-        error={errorConv}
-        hoja={hoja}
-        alAbrirHoja={(cual) => abrirCapa({ tipo: 'hoja', cual })}
-        alCerrarHoja={volver}
-        alAjustar={(ajuste) => void conversar(id, { accion: 'ajustar', ajuste })}
-        alOlvidarError={() => setErrorConv(null)}
-        alVolver={volver}
-        alReintentar={() => vinculo && void traerConversacion(vinculo, id)}
-        alEnviar={(texto, fotos, nueva, ajuste) =>
-          conversar(id, {
-            accion: 'enviar',
-            texto,
-            ...(nueva ? { nueva } : {}),
-            ...(ajuste ? { ajuste } : {}),
-            ...(fotos.length ? { fotos: fotos.map(({ mime, base64 }) => ({ mime, base64 })) } : {}),
-          })
-        }
-        alDetener={() => void conversar(id, { accion: 'detener' })}
-        alSacar={(cola) => void conversar(id, { accion: 'sacar', cola })}
-        alMandarCola={() => void conversar(id, { accion: 'mandar-cola' })}
-        {...(frente ? {} : { alAnteriores: () => void abrirAnteriores(fila) })}
-        alAbrirPregunta={(codigo) =>
-          void abrirPregunta(fila.id, { codigo } as PreguntaCelular, () =>
-            setErrorConv(
-              frente
-                ? `${codigo} ya no espera tu respuesta, o todavía no llegó del frente al proyecto.`
-                : `${codigo} ya no espera tu respuesta.`,
-            ),
-          )
-        }
-      />
+      <>
+        <Conversacion
+          key={id}
+          imagenes={imagenesDe(id)}
+          fila={fila}
+          frente={frente}
+          datos={conv}
+          ajustePuesto={ajustePuesto?.id === id ? ajustePuesto.ajuste : null}
+          sinPc={sinPc}
+          cargando={cargando}
+          enviando={enviandoConv}
+          error={errorConv}
+          hoja={hoja}
+          alAbrirHoja={(cual) => abrirCapa({ tipo: 'hoja', cual })}
+          alCerrarHoja={volver}
+          alAjustar={(ajuste) => void conversar(id, { accion: 'ajustar', ajuste })}
+          alOlvidarError={() => setErrorConv(null)}
+          alVolver={volver}
+          alReintentar={() => vinculo && void traerConversacion(vinculo, id)}
+          alEnviar={(texto, fotos, nueva, ajuste) =>
+            conversar(id, {
+              accion: 'enviar',
+              texto,
+              ...(nueva ? { nueva } : {}),
+              ...(ajuste ? { ajuste } : {}),
+              ...(fotos.length ? { fotos: fotos.map(({ mime, base64 }) => ({ mime, base64 })) } : {}),
+            })
+          }
+          alDetener={() => void conversar(id, { accion: 'detener' })}
+          alSacar={(cola) => void conversar(id, { accion: 'sacar', cola })}
+          alMandarCola={() => void conversar(id, { accion: 'mandar-cola' })}
+          {...(frente ? {} : { alAnteriores: () => void abrirAnteriores(fila) })}
+          alAbrirPregunta={(codigo) =>
+            void abrirPregunta(fila.id, { codigo } as PreguntaCelular, () =>
+              setErrorConv(
+                frente
+                  ? `${codigo} ya no espera tu respuesta, o todavía no llegó del frente al proyecto.`
+                  : `${codigo} ya no espera tu respuesta.`,
+              ),
+            )
+          }
+        />
+        {visorDelChat(fila.nombre)}
+      </>
     )
   }
   if (arriba?.tipo === 'anteriores')
@@ -1507,18 +1581,22 @@ export function App() {
     )
   if (arriba?.tipo === 'leida')
     return (
-      <Leida
-        fila={arriba.fila}
-        anterior={arriba.anterior}
-        datos={arriba.datos}
-        sinPc={sinPc}
-        cargando={cargando}
-        alVolver={volver}
-        alReintentar={() => void traerLeida(arriba.fila, arriba.anterior, sinPc ?? 0)}
-        siguiendo={enviandoConv}
-        error={errorConv}
-        alSeguir={() => void seguirLeida(arriba.fila, arriba.anterior)}
-      />
+      <>
+        <Leida
+          imagenes={imagenesDe(arriba.fila.id)}
+          fila={arriba.fila}
+          anterior={arriba.anterior}
+          datos={arriba.datos}
+          sinPc={sinPc}
+          cargando={cargando}
+          alVolver={volver}
+          alReintentar={() => void traerLeida(arriba.fila, arriba.anterior, sinPc ?? 0)}
+          siguiendo={enviandoConv}
+          error={errorConv}
+          alSeguir={() => void seguirLeida(arriba.fila, arriba.anterior)}
+        />
+        {visorDelChat(arriba.fila.nombre)}
+      </>
     )
   if (arriba?.tipo === 'general') return chat(arriba.fila, arriba.conv, null)
   if (arriba?.tipo === 'frente') return chat(arriba.fila, arriba.conv, arriba.frente)

@@ -102,6 +102,10 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, los proyectos sin hitos (T-278, D-395):** (movido de `estado.md` el 2026-12-23) el tipo Espacio ya está. En lugar de Frentes tiene la sección Trabajo: lo que te espera, lo de ahora, lo que falta y lo último hecho; la tarjeta dice «3 por hacer». Comprobado por otra IA; llega con la próxima versión y lo miras en Q-565.
+
+**2026-12-23, la parte de juegos de la Biblioteca (avance solo, T-149, D-399):** (movido de `estado.md` el 2026-12-23) ocho entradas con lo que ya enseñó el juego en marcha: el borrador que se juega primero, el motor, el mundo, la historia y la gente, el arte gratis, el sonido, el guardado y un jugador automático que lo prueba. El próximo juego no empieza de cero.
+
 **2026-12-23, los frentes quietos (D-398):** (movido de `estado.md` el 2026-12-23) Agentes esperaba diez pruebas más y ya había quince: nadie volvía a mirar. Ahora la revisión del avance solo vuelve a mirar cada semana los frentes sin nada que vaya solo ni una pregunta, y el control marca tres huecos más. Al repasar los demás, dos esperas ya habían pasado: la parte de juegos de la Biblioteca, hecha hoy, y lo último de Paridad, que descartaste en Q-564: alcanza con lo que hay.
 
 **2026-12-23, el chat general, desde el celular (avance solo, T-320, D-397):** (movido de `estado.md` el 2026-12-23) arriba de la lista de Proyectos, la misma conversación que en la PC está al lado de la grilla. Comprobado por otra IA en el Android emulado; app 0.23.1, la miras en Q-562. De paso, un turno cortado en ese chat ya no te manda a un Continuar que ahí no existe, tampoco en la PC.

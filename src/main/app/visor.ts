@@ -29,7 +29,13 @@ import {
   seccionDe,
   seccionDeAncla,
 } from '../core/visor/documentos'
-import { type EntornoRender, renderizar, renderizarEnLinea, unir } from '../core/visor/markdown'
+import {
+  type EntornoRender,
+  type ParaMirar,
+  renderizar,
+  renderizarEnLinea,
+  unir,
+} from '../core/visor/markdown'
 import { esDocumentoDeEstado, leerPreguntas, type PreguntaLeida } from '../core/visor/preguntas'
 import {
   armarRespuesta,
@@ -101,6 +107,7 @@ export class DocumentosProyecto {
   constructor(
     readonly carpeta: string,
     private readonly direccion: DireccionDe,
+    private readonly mirar: (ruta: string) => ParaMirar | null = () => null,
   ) {}
 
   /**
@@ -290,6 +297,11 @@ export class DocumentosProyecto {
   /** Un tramo de Markdown (el Próximo paso, un mensaje de la IA) con los códigos y las citas como enlaces. */
   html(texto: string, documento: string): string {
     return texto.trim() === '' ? '' : renderizar(texto, this.entorno(documento, false))
+  }
+
+  /** Un mensaje de la IA: como `html`, con las imágenes y las maquetas que nombra en chico debajo (T-322). */
+  htmlDelChat(texto: string): string {
+    return texto.trim() === '' ? '' : renderizar(texto, { ...this.entorno('', false), mirar: this.mirar })
   }
 
   private entorno(ruta: string, preguntas: boolean): EntornoRender {

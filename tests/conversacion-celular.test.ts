@@ -426,6 +426,31 @@ describe('el chat con sus controles (T-320)', () => {
     expect(frente.enviados.map((x) => x.texto)).toEqual(['Hola, frente', 'Para después'])
   })
 
+  it('lo que nombra la IA (T-322) se pide a la carpeta de su conversación; sin la función, 404', async () => {
+    const pedidas: string[][] = []
+    Object.assign(conv.para, {
+      imagen: async (ruta: string, cual: string, tam: string) => {
+        pedidas.push([ruta, cual, tam])
+        if (cual.includes('falla')) throw new Error('no')
+        return cual.includes('no-esta') ? null : `data:image/png;base64,${tam}`
+      },
+    })
+    const una = (c: string) => pedir(camino(c))
+    const r = await una(`/imagenes/mini/${encodeURIComponent('docs/una captura.png')}`)
+    expect([r.status, await r.json()]).toEqual([200, { imagen: 'data:image/png;base64,mini' }])
+    await una(`/frentes/galeria/imagenes/entera/${encodeURIComponent('docs/b.png')}`)
+    expect(pedidas[0]).toEqual([join(base, 'Alfa'), 'docs/una captura.png', 'mini'])
+    expect(pedidas[1]?.[0]).not.toBe(join(base, 'Alfa'))
+    expect(pedidas[1]?.slice(1)).toEqual(['docs/b.png', 'entera'])
+    for (const cual of ['no-esta.png', 'falla.png'])
+      expect(await (await una(`/imagenes/mini/${cual}`)).json()).toEqual({ imagen: null })
+    expect((await una('/frentes/otro/imagenes/mini/a.png')).status).toBe(404)
+    expect((await una('/imagenes/mini/%E0%A4%A')).status).toBe(400)
+    expect((await una('/imagenes/otra/a.png')).status).toBe(404)
+    Object.assign(conv.para, { imagen: undefined })
+    expect((await una('/imagenes/mini/a.png')).status).toBe(404)
+  })
+
   it('en un frente no se empieza otra ni se elige una anterior; uno que ya no está, 404', async () => {
     expect((await enFrente({ accion: 'enviar', texto: 'x', nueva: true })).datos.tipo).toBe('no')
     expect((await enFrente({ accion: 'elegir', conversacion: 'conv-1' })).datos.tipo).toBe('no')

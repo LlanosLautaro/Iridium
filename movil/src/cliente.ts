@@ -507,6 +507,29 @@ export async function pedirImagenMaqueta(
     throw e
   }
 }
+/**
+ * Una imagen o una maqueta que nombra la IA en una conversación (T-322), en chico o entera; null si la PC no la tiene o
+ * no pudo. Una maqueta la dibuja la PC: se la espera más.
+ */
+export async function pedirImagenDelChat(
+  v: Vinculo,
+  id: string,
+  frente: string | null,
+  ruta: string,
+  tam: 'mini' | 'entera',
+): Promise<string | null> {
+  try {
+    const r = await pedir<ImagenMaquetaCelular>(
+      v,
+      `${caminoDeConversacion(id, frente)}/imagenes/${tam}/${encodeURIComponent(ruta)}`,
+      ESPERA_DIBUJO_MS,
+    )
+    return r.datos.imagen
+  } catch (e) {
+    if (e instanceof Rechazado && e.estado === 404) return null
+    throw e
+  }
+}
 export const pedirProyecto = (v: Vinculo, id: string) =>
   pedir<ProyectoAbierto>(v, `/api/proyectos/${encodeURIComponent(id)}`)
 /** Prender, apagar o frenar el avance solo de un proyecto (T-320). Frenar espera a que la IA se detenga. */

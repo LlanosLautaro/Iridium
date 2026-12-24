@@ -57,10 +57,9 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-23, ver en el chat lo que nombra la IA (T-322, D-402):** la captura o la maqueta que cita la IA se ve en chico debajo del renglón, en la PC y en el celular; tocarla la abre. Viene de tu comentario R-222. Comprobado por otra IA, que encontró un cuadro roto en el celular con una imagen dañada: arreglado. App 0.25.1; la miras en Q-567.
 **2026-12-23, compartir con Iridium desde otras apps del celular (avance solo, T-9, D-401):** en el menú Compartir de Android eliges Iridium y se abre Anotar con la foto, el enlace o el texto ya puestos; tú eliges el proyecto. Comprobado por otra IA en el Android emulado; app 0.24.0, la miras en Q-566.
 **2026-12-23, F8 en apps Tauri con datos privados (T-319, D-400):** una app así puede pedir que tus comentarios vayan sin captura y sin el texto de lo señalado, y prender o apagar F8 desde sus ajustes. Probado con una app Tauri de verdad. De paso, Escape cierra Ajustes siempre, también después de borrar una mascota (T-329). Las dos llegan con la próxima versión, sin prueba tuya.
-**2026-12-23, los proyectos sin hitos (T-278, D-395):** el tipo Espacio ya está. En lugar de Frentes tiene la sección Trabajo: lo que te espera, lo de ahora, lo que falta y lo último hecho; la tarjeta dice «3 por hacer». Comprobado por otra IA; llega con la próxima versión y lo miras en Q-565.
-**2026-12-23, la parte de juegos de la Biblioteca (avance solo, T-149, D-399):** ocho entradas con lo que ya enseñó el juego en marcha: el borrador que se juega primero, el motor, el mundo, la historia y la gente, el arte gratis, el sonido, el guardado y un jugador automático que lo prueba. El próximo juego no empieza de cero.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -159,7 +158,13 @@
   Comprobado: `evidencia/AN-I17.md`
   - [ ] Desde las apps que usas (la galería, el navegador, un chat), compartir algo te resulta más rápido que anotarlo a mano
   - [ ] Se entiende a dónde fue lo que guardaste, también un enlace
+- **Q-567 — Mira en el chat las capturas y las maquetas que nombra la IA**
+  Tipo: prueba
+  Contexto: Sale de tu comentario R-222; que funcione ya lo comprobó otra IA. Actualiza Iridium en la PC y después la app del celular (0.25.1, te la ofrece en Proyectos). Abre una conversación donde la IA haya nombrado una captura del proyecto. Lo del celular puedes hacerlo junto con Q-559, Q-561, Q-562 y Q-566.
+  Comprobado: `evidencia/T-322.md`
+  - [ ] En la PC, el tamaño en chico alcanza para reconocer cada una, sin que la conversación se haga larga
+  - [ ] En el celular, lo mismo; fíjate en las capturas de celular, que quedan angostas
 
 ## Próximo paso
-T-322 (ver en el chat la imagen que nombra la IA), de tu comentario R-222: la captura o la maqueta citada, en chico debajo del renglón, en la PC y en el celular. También van solos volver a medir el evaluador (Agentes) y la propuesta de la variante del juego (Tipos de proyecto, T-154). Con tus respuestas a Q-549 y Q-554 sigue el celular, y con Q-552, los plugins que guardan cambios. En Q-559, Q-561, Q-562 y Q-566 miras lo nuevo del celular, y en Q-565, el tipo Espacio.
-**Leer antes:** `trabajo.md` › T-322.
+Volver a medir cuánto rinde el evaluador aparte (Agentes), que va solo. También va sola la propuesta de la variante del juego (Tipos de proyecto, T-154), y es chico el aviso de la Bandeja que se va solo (T-332). Con tus respuestas a Q-549 (grabar ideas habladas) y Q-554 (documentos y maquetas) sigue el celular, y con Q-552, los plugins que guardan cambios. En Q-559, Q-561, Q-562, Q-566 y Q-567 miras lo nuevo del celular, y en Q-565, el tipo Espacio.
+**Leer antes:** `modulos/agentes/estado.md` › Ruta y Próximo paso.

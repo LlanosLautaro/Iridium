@@ -179,10 +179,13 @@ export function Visor({
   sinPc,
   cargando,
   conAbajo,
+  que = 'maqueta',
   alVolver,
   alReintentar,
   alElegir,
 }: {
+  /** Lo que se mira: una maqueta, que dibuja la PC, o una imagen del proyecto (T-322). */
+  que?: 'maqueta' | 'imagen'
   nombre: string
   linea: string
   /** Cómo se llama la flecha: «Volver a Diseño», «Volver a la pregunta». */
@@ -279,17 +282,21 @@ export function Visor({
         {imagen ? (
           <img
             src={imagen}
-            alt={`La maqueta ${nombre}`}
+            alt={`La ${que} ${nombre}`}
             style={{ width: `${escala * 100}%` }}
             draggable={false}
           />
         ) : (
           <p className="gris vacio-maq">
             {imagen === null
-              ? 'La PC no pudo dibujar esta maqueta. Mírala en Diseño, en la PC.'
+              ? que === 'maqueta'
+                ? 'La PC no pudo dibujar esta maqueta. Mírala en Diseño, en la PC.'
+                : 'La PC no pudo mandar esta imagen. Mírala en la PC.'
               : sinPc !== null
-                ? 'Sin la PC no se puede ver la maqueta.'
-                : 'La PC está dibujando la maqueta…'}
+                ? `Sin la PC no se puede ver la ${que}.`
+                : que === 'maqueta'
+                  ? 'La PC está dibujando la maqueta…'
+                  : 'Trayendo la imagen…'}
           </p>
         )}
       </div>

@@ -76,6 +76,7 @@ import {
   descartarDireccion,
   elegirDireccion,
   juntarOlvidadas,
+  maquetaParaDibujar,
   maquetasDelProyecto,
   marcarVista,
   quedarmeConVersion,
@@ -154,6 +155,7 @@ import { armadoParaElAviso } from '../core/arranque'
 import { type AlDiaSolo, alCrearProyecto, apagado as apagadoElAvance, conProyecto } from '../core/avance'
 import { type Cual, rutasIridium } from '../core/carpeta-iridium'
 import { PAQUETE_IRIDIUM } from '../core/celular'
+import { maquetaEn } from '../core/citado'
 import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
 import { apuestaDe, descripcionDe } from '../core/diseno/maquetas'
 import {
@@ -318,6 +320,10 @@ import {
 const SE_EJECUTA = /\.(exe|bat|cmd|ps1|msi|lnk|vbs|js|com|scr)$/i
 /** El lado más largo de la miniatura de una maqueta en el celular (T-274): se ve a 72 px, nítida en pantallas densas. */
 const LADO_MINI_CELULAR = 240
+/** Lo que nombra la IA en el chat del celular (T-322): el lado más largo en chico y entera, y lo más que pesa sin achicar. */
+const LADO_MINI_CHAT_CELULAR = 600
+const LADO_ENTERA_CHAT_CELULAR = 2000
+const MAX_CHAT_CELULAR = 3 * 2 ** 20
 /** El lado más largo de la foto de una idea en el celular (T-320): nítida a lo ancho de la pantalla. */
 const LADO_FOTO_IDEA_CELULAR = 1200
 /** Lo más que pesa una foto pegada (`diseno-tecnico.md` › Seguridad). */
@@ -1108,6 +1114,27 @@ export function registrarPuente(s: Servicios): Puente {
                 carpeta: normalize(c.carpeta),
               })),
           foto: (f) => s.fotos.guardarPegada(Buffer.from(f.base64, 'base64')),
+          imagen: async (ruta, cual, tam) => {
+            const mirar = imagenesDocs.mirar(ruta)
+            const p = mirar(cual) ?? mirar(`docs/${cual}`)
+            const maqueta = p?.maqueta ? maquetaEn(p.ruta) : null
+            if (!p || (p.maqueta && !maqueta)) return null
+            if (maqueta && tam === 'entera') return dibujarMaqueta(ruta, maqueta, 'entera')
+            const r = await imagenesDocs.responder(p.src)
+            if (!r.ok) return null
+            const bytes = Buffer.from(await r.arrayBuffer())
+            const tipo = r.headers.get('content-type') ?? ''
+            const chica = /png|jpeg/.test(tipo)
+              ? s.fotos.imagenes.achicar(
+                  bytes,
+                  tam === 'mini' ? LADO_MINI_CHAT_CELULAR : LADO_ENTERA_CHAT_CELULAR,
+                  'jpeg',
+                )
+              : null
+            if (chica) return `data:image/jpeg;base64,${chica.toString('base64')}`
+            // Una SVG, una GIF o una WebP no se achica: va como está, si no pesa mucho.
+            return bytes.length <= MAX_CHAT_CELULAR ? `data:${tipo};base64,${bytes.toString('base64')}` : null
+          },
         },
         // Los frentes con su camino (T-320): el mismo mapa y las mismas cuentas que la sección Frentes.
         frentes: async (ruta) => {
@@ -1197,9 +1224,31 @@ export function registrarPuente(s: Servicios): Puente {
     await rename(p, join(prueba, `${Date.now()}-${basename(p)}`))
   }
 
-  const imagenesDocs = new ImagenesDeDocs()
+  /** Una maqueta dibujada, como `data:` (JPEG): de una miniatura o, `entera`, con todo su alto. */
+  const dibujarMaqueta = async (
+    carpeta: string,
+    archivo: string,
+    tam: 'mini' | 'entera',
+  ): Promise<string | null> => {
+    const m = await maquetaParaDibujar(carpeta, archivo)
+    if (!m) return null
+    const url = `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(carpeta)}/${m.archivo}`
+    return (await (tam === 'entera' ? s.capturasEnteras : s.capturas)?.pedir(url, m.huella)) ?? null
+  }
+  const bytesDe = (datos: string) => Buffer.from(datos.slice(datos.indexOf(',') + 1), 'base64')
+  const imagenesDocs = new ImagenesDeDocs({
+    viva: (carpeta, archivo) =>
+      `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(carpeta)}/${archivo.split('/').map(encodeURIComponent).join('/')}`,
+    dibujar: async (carpeta, archivo) => {
+      const datos = await dibujarMaqueta(carpeta, archivo, 'mini')
+      return datos ? bytesDe(datos) : null
+    },
+  })
   protocol.handle(ESQUEMA_IMAGEN_DOC, (pedido) => imagenesDocs.responder(pedido.url))
-  const docs = new Documentos((carpeta) => imagenesDocs.de(carpeta))
+  const docs = new Documentos(
+    (carpeta) => imagenesDocs.de(carpeta),
+    (carpeta) => imagenesDocs.mirar(carpeta),
+  )
 
   // Hasta dónde se miró Novedades en cada proyecto (T-214); lo que muestra sale del arranque.
   const novedadesProyectos = s.archivoNovedadesProyectos
@@ -1582,7 +1631,7 @@ export function registrarPuente(s: Servicios): Puente {
     // Los mensajes de la IA con los códigos y las citas del proyecto como enlaces (F-4).
     html: async (ruta) => {
       const d = await docs.de(ruta)
-      return (texto) => d.html(texto, '')
+      return (texto) => d.htmlDelChat(texto)
     },
   })
 

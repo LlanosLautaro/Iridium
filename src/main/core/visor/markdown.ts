@@ -5,7 +5,17 @@
 // Todo el HTML propio se arma acá y se escapa; la pestaña solo lo inserta.
 // Iridium exporta `documentoCitado` y `seccionCitada` para las citas de Pendientes (core/citas.ts).
 import MarkdownIt, { type StateCore, type Token } from 'markdown-it'
+import { rutasQueSeMiran, TOPE_EN_EL_CHAT } from '../citado'
 import { CITA, type Encabezado, type Indice, normalizarCodigo, resolverCodigo } from './codigos'
+
+/** Una imagen o una maqueta de un proyecto, para mostrarla en el chat (T-322). */
+export interface ParaMirar {
+  src: string
+  /** Relativa a la carpeta del proyecto. */
+  ruta: string
+  /** Si es una maqueta, su dirección viva (`maqueta://…`), que se abre al tocarla. */
+  maqueta?: string
+}
 
 export interface EntornoRender {
   /** Documento que se convierte, relativo a la carpeta abierta. */
@@ -15,6 +25,11 @@ export interface EntornoRender {
   existe: (ruta: string) => boolean
   /** Dirección para mostrar una imagen del proyecto (relativa a la carpeta, o completa); null si no se puede. */
   imagen: (ruta: string) => string | null
+  /**
+   * En el chat (T-322): cómo se muestra la imagen o la maqueta de esa ruta (relativa a la carpeta, o completa); null si
+   * no está. Con esto, lo que nombra un renglón se ve en chico debajo.
+   */
+  mirar?: (ruta: string) => ParaMirar | null
   /** Marcar las preguntas de "Preguntas abiertas" para montar sus tarjetas (solo al mostrar un `estado.md`). */
   preguntas: boolean
   /** Scripts de `docs/scripts.md` (D-039): el cuerpo de cada sección se reemplaza por el lugar de su tarjeta. */
@@ -53,6 +68,11 @@ md.core.ruler.push('gp_enlaces', (state) => {
       state.tokens[i - 1]?.type === 'heading_open' ? codigoPropio : null,
     )
   }
+})
+
+md.core.ruler.push('gp_mirar', (state) => {
+  const env = state.env.gp as EntornoRender | undefined
+  if (env?.mirar) mostrarLoNombrado(state, env.mirar)
 })
 
 /** Convierte un documento entero. */
@@ -367,6 +387,53 @@ function imagen(state: StateCore, t: Token, env: EntornoRender, enEnlace: boolea
       ? `<span class="gp-imagen-falta">${ICONO_IMAGEN}Imagen no encontrada: <span class="gp-meta">${esc(src)}</span></span>`
       : `<img src="${esc(uri)}" alt="${esc(alt)}" data-ruta="${esc(src)}" loading="lazy"${enEnlace ? '' : SE_AGRANDA}>`
   return html
+}
+
+/**
+ * Lo que nombra cada renglón y se mira (T-322), en chico debajo: una imagen o una maqueta del proyecto, una vez por
+ * mensaje. Lo que no está no agrega nada: queda su ruta. Lo que el mensaje ya muestra como imagen no se repite.
+ */
+function mostrarLoNombrado(state: StateCore, mirar: NonNullable<EntornoRender['mirar']>): void {
+  const vistas = new Set<string>()
+  const buscar = (ruta: string): ParaMirar | null => mirar(ruta) ?? mirar(`docs/${ruta}`)
+  const hijosDe = state.tokens.map((t) => (t.type === 'inline' ? (t.children ?? []) : []))
+  for (const t of hijosDe.flat())
+    if (t.type === 'html_inline')
+      for (const m of t.content.matchAll(/<img [^>]*data-ruta="([^"]*)"/g)) {
+        const ya = buscar(md.utils.unescapeAll(m[1] ?? ''))
+        if (ya) vistas.add(ya.ruta.toLowerCase())
+      }
+  let quedan = TOPE_EN_EL_CHAT
+  for (const [i, hijos] of hijosDe.entries()) {
+    const bloque = state.tokens[i]
+    if (!bloque || hijos.length === 0) continue
+    const html: string[] = []
+    for (const t of hijos) {
+      const nombradas =
+        t.type === 'code_inline' || t.type === 'text'
+          ? rutasQueSeMiran(t.content, t.type === 'code_inline')
+          : t.type === 'link_open'
+            ? rutasQueSeMiran(String(t.attrGet('data-archivo') ?? ''), true)
+            : []
+      for (const nombrada of nombradas) {
+        const p = quedan > 0 ? buscar(nombrada) : null
+        if (!p || vistas.has(p.ruta.toLowerCase())) continue
+        vistas.add(p.ruta.toLowerCase())
+        quedan--
+        const nombre = p.ruta.split('/').pop() ?? p.ruta
+        const [que, vivo] = p.maqueta
+          ? [`Maqueta ${nombre}`, ` data-maqueta="${esc(p.maqueta)}"`]
+          : [nombre, '']
+        html.push(
+          `<img src="${esc(p.src)}" alt="${esc(que)}" data-ruta="${esc(p.ruta)}"${vivo} loading="lazy"${SE_AGRANDA}>`,
+        )
+      }
+    }
+    if (html.length === 0) continue
+    const abajo = new state.Token('html_inline', '', 0)
+    abajo.content = `<span class="mirar-chat">${html.join('')}</span>`
+    bloque.children = [...hijos, abajo]
+  }
 }
 
 // ---------- Rutas (siempre con `/`, relativas a la carpeta abierta) ----------

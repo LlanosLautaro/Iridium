@@ -145,6 +145,7 @@
   --ancho-vista: 480px; /* lo más ancho de la vista previa de un enlace en una nota (PZ-17) */
   --ancho-vista-imagen: 120px; /* la imagen del sitio en la vista previa de un enlace (PZ-17) */
   --alto-captura: 200px; /* lo alto de una captura en la tira de la ficha de una app de la Tienda (PZ-19) */
+  --alto-mirar: 140px; /* lo alto de una imagen o una maqueta que nombra la IA en el chat, debajo de su renglón */
   --alto-captura-chica: 64px; /* una captura en la tira chica: la vista previa de Publicar (PZ-19) */
   --alto-mascota: 64px; /* la mascota en la línea de lo que hace la IA, en el chat (PZ-20; el doble desde R-211) */
   --alto-mascota-opcion: 48px; /* la mascota en su opción de Ajustes › Apariencia › Mascota (PZ-21) */

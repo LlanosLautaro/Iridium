@@ -3,7 +3,7 @@
 // con una política de contenido sin red. La grande usa `file://` y las mismas carpetas deciden qué puede cargar.
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { extname, join, normalize, relative, sep } from 'node:path'
+import { extname, isAbsolute, join, normalize, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { carpetaDiseno } from './archivos'
 
@@ -29,10 +29,10 @@ const TIPOS: Record<string, string> = {
   '.ttf': 'font/ttf',
 }
 
-/** Si `ruta` está dentro de `carpeta` (o es ella), sin salir con `..`. */
+/** Si `ruta` está dentro de `carpeta` (o es ella), sin salir con `..` ni a otro disco o a otra PC (`\\equipo\…`). */
 export function estaDentro(carpeta: string, ruta: string): boolean {
   const r = relative(normalize(carpeta).toLowerCase(), normalize(ruta).toLowerCase())
-  return r === '' || (!r.startsWith('..') && !r.includes(`..${sep}`) && !/^[a-z]:/i.test(r))
+  return r === '' || (!r.startsWith('..') && !r.includes(`..${sep}`) && !/^[a-z]:/i.test(r) && !isAbsolute(r))
 }
 
 /** Los proyectos abiertos en Diseño: cada uno con un id corto, la huella de su ruta. */

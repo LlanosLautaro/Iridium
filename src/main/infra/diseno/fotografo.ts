@@ -60,12 +60,16 @@ export class FotografoElectron implements Fotografo {
   async sacar(url: string): Promise<Buffer | null> {
     const v = this.abrir()
     const tope = new Promise<null>((ok) => setTimeout(() => ok(null), TOPE_MS).unref?.())
-    const listo =
-      'document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))'
+    const dosCuadros = 'new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))'
+    // Las animaciones de entrada, en su final: si no, la foto puede salir a mitad de una (una ventana que aparece, sin
+    // aparecer). Las que no terminan nunca y las pausadas a propósito quedan como están.
+    const alFinal =
+      "document.getAnimations().forEach((a) => { if (a.playState === 'running') try { a.finish() } catch {} })"
+    const listo = `document.fonts.ready.then(() => ${dosCuadros}).then(() => { ${alFinal}; return ${dosCuadros} })`
     const dibujar = async () => {
       v.setContentSize(ANCHO_MAQUETA, ALTO_MAQUETA)
       await v.loadURL(url)
-      // Que termine de dibujar: las letras cargadas y dos cuadros.
+      // Que termine de dibujar: las letras cargadas, las animaciones en su final y dos cuadros.
       await v.webContents.executeJavaScript(listo)
       if (this.como === 'entera') {
         // Con todo su alto: la ventana se estira hasta lo que mide la página y se vuelve a esperar el dibujo.

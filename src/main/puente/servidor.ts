@@ -116,6 +116,13 @@ export interface AtiendeCelular {
   frentes(id: string): Promise<FrentesCelular | null>
   /** Las maquetas de un proyecto (T-274); null si el proyecto no está o la PC no las ofrece. */
   diseno(id: string): Promise<DisenoCelular | null>
+  /** Una imagen o una maqueta que nombra la IA en una conversación (T-322); null si la PC no la ofrece. */
+  imagenDelChat(
+    id: string,
+    frente: string | null,
+    cual: string,
+    tam: 'mini' | 'entera',
+  ): Promise<ImagenMaquetaCelular | null>
   /** Una maqueta dibujada, chica o entera (T-274); null si el proyecto o la maqueta no están. */
   imagenMaqueta(id: string, archivo: string, tam: 'mini' | 'entera'): Promise<ImagenMaquetaCelular | null>
   /** Escribirle a la IA, Continuar, Detener o la cola (T-267); null si el proyecto no está. */
@@ -505,6 +512,24 @@ export async function servirCelular(
       }
       if (!ARCHIVO_MAQUETA.test(archivo)) throw new Rechazo(400, 'maqueta')
       const i = await atiende.imagenMaqueta(diseno[1], archivo, diseno[2] === 'mini' ? 'mini' : 'entera')
+      if (!i) throw new Rechazo(404, 'no existe')
+      return contestar(r, 200, i, origen)
+    }
+    // Una imagen o una maqueta que nombra la IA en el chat (T-322): quien atiende mira que sea de su carpeta.
+    const delChat =
+      /^\/api\/conversaciones\/([0-9a-f]{16})(?:\/frentes\/([^/]{1,600}))?\/imagenes\/(mini|entera)\/([^/]{1,1200})$/.exec(
+        ruta,
+      )
+    if (delChat?.[1]) {
+      let de: string | null = null
+      let cual = ''
+      try {
+        de = delChat[2] === undefined ? null : decodeURIComponent(delChat[2])
+        cual = decodeURIComponent(delChat[4] ?? '')
+      } catch {
+        throw new Rechazo(400, 'imagen')
+      }
+      const i = await atiende.imagenDelChat(delChat[1], de, cual, delChat[3] === 'mini' ? 'mini' : 'entera')
       if (!i) throw new Rechazo(404, 'no existe')
       return contestar(r, 200, i, origen)
     }

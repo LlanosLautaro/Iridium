@@ -589,6 +589,17 @@ img[data-ruta][role="button"] { cursor: zoom-in; } /* la de un enlace, no: lleva
 .cuadro-se-decide.abierto { max-height: none; }
 .se-decide .pie-se-decide { display: flex; align-items: center; gap: var(--esp-2); font: var(--estilo-meta); color: var(--texto-3); }
 
+/* ───────── Lo que nombra la IA ─────────
+   Grupo: Contenido
+   Para qué: en el chat, la imagen o la maqueta del proyecto que nombra un renglón, en chico debajo de él (T-322); un
+   clic la agranda (la maqueta, viva). No para lo que no está en el proyecto: queda su ruta. En la Bandeja, lo citado a
+   la vista.
+   Estados: imagen, maqueta, varias en un renglón. */
+.mirar-chat { display: flex; flex-wrap: wrap; gap: var(--esp-2); margin: var(--esp-2) 0; }
+.mirar-chat img[data-ruta] { flex: none; width: auto; height: var(--alto-mirar); margin: 0; object-fit: cover; object-position: top left; background: var(--tarjeta); }
+.mirar-chat img[data-ruta]:hover { border-color: var(--borde-control); }
+.mirar-chat img[hidden], .mirar-chat:has(img[hidden]):not(:has(img:not([hidden]))) { display: none; }
+
 /* ───────── Lo citado a la vista ─────────
    Grupo: Del dominio
    Para qué: lo que cita una pregunta y se mira, en su tarjeta entre «Mostrar detalles» y las opciones (T-222, D-332),

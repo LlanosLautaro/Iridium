@@ -54,6 +54,11 @@ test.beforeAll(async () => {
     join(docs, 'diseno', 'pantallas', 'galeria.html'),
     '<!doctype html><meta charset="utf-8"><title>Galería</title><body style="font:24px sans-serif"><h1>Galería</h1><p>Una grilla de fotos</p>',
   )
+  await mkdir(join(docs, 'capturas'), { recursive: true })
+  await writeFile(
+    join(docs, 'capturas', 'claro.svg'),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700"><rect width="1200" height="700" fill="#357"/></svg>',
+  )
   await escribirFrentes(join(raiz, 'Beta'))
   const env = {
     ...process.env,
@@ -149,6 +154,25 @@ test('el chat general: le escribe a la PC, y Atrás va del reloj al chat y a Pro
   await gestoAtras()
   await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
   expect(await adelante()).toContain(PAQUETE)
+})
+
+test('una captura que nombra la IA se ve en el chat, y el gesto Atrás la cierra (T-322)', async () => {
+  await pagina.getByText('Alfa').first().click()
+  await pagina.getByRole('button', { name: 'Chat' }).click()
+  await pagina.getByLabel('Mensaje para la IA').fill('/mi-skill Quedó `docs/capturas/claro.svg`')
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  const chica = pagina.getByRole('button', { name: 'Ver claro.svg' }).last()
+  await expect(chica).toBeVisible({ timeout: 30_000 })
+  await captura('test-results/telefono-imagen-chat.png')
+  await chica.click()
+  await expect(pagina.getByRole('img', { name: 'La imagen claro.svg' })).toBeVisible()
+  await captura('test-results/telefono-imagen-entera.png')
+  await pagina.waitForTimeout(600)
+  await gestoAtras()
+  await expect(pagina.getByRole('dialog')).toHaveCount(0)
+  await expect(pagina.getByLabel('Mensaje para la IA')).toBeVisible()
+  await alInicio()
+  await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
 })
 
 test('un enlace del chat abre el navegador del teléfono', async () => {

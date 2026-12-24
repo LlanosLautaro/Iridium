@@ -147,6 +147,21 @@ async function maqueta(
   }
 }
 
+/**
+ * Una maqueta de la carpeta con su huella, para dibujarla, esté o no en el índice (T-322); null si no está o está rota.
+ * Sin mirar las mayúsculas, y sin marcar nada como visto.
+ */
+export async function maquetaParaDibujar(
+  proyecto: string,
+  archivo: string,
+): Promise<{ archivo: string; huella: string } | null> {
+  const lista = await listarDiseno(proyecto)
+  const real = lista?.find((x) => x.toLowerCase() === archivo.toLowerCase())
+  if (!lista || !real) return null
+  const m = await maqueta(await abrirCarpeta(proyecto, lista), real, '', null, null)
+  return m.rota ? null : { archivo: real, huella: m.huella }
+}
+
 /** Las versiones de una maqueta del índice, cada una con su letra y la frase con que se pidió. */
 async function versiones(
   c: Carpeta,

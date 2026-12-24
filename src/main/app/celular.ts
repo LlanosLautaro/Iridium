@@ -436,17 +436,31 @@ export function proyectosCelular(
   }
 }
 
+const IMAGEN_DEL_PROYECTO = /<img\b[^>]*\sdata-ruta="([^"]*)"[^>]*>/g
+
+function lugarParaVer(img: string, ruta: string, texto: string): string {
+  const v = /\?v=(\d+)"/.exec(img)?.[1] ?? '0'
+  return `<span data-ver="${ruta}" data-v="${v}">${texto}</span>`
+}
+
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }
 
 /**
  * El texto de la IA para el celular (T-320). En un proyecto con framework, la PC escribe todos sus enlaces con
  * `href="#"` y los abre la ventana: acá un sitio (`data-externo`) recupera su dirección, y lo que lleva a un documento,
- * un código o un archivo queda como texto, porque el celular todavía no los abre. Una imagen del proyecto se sirve solo
- * en la ventana: queda dicho cuál es.
+ * un código o un archivo queda como texto, porque el celular todavía no los abre. Una imagen o una maqueta del proyecto
+ * (T-322) deja su lugar (`data-ver`, y `data-v` para que una rehecha se vea nueva): la app se la pide a la PC. Una app
+ * de antes no ve nada en el lugar de lo que nombra un renglón, y «Imagen: …» en el de una imagen del mensaje.
  */
 export const htmlParaCelular = (html: string): string =>
   html
-    .replace(/<img\b[^>]*\sdata-ruta="([^"]*)"[^>]*>/g, 'Imagen: $1')
+    .replace(/<span class="mirar-chat">([\s\S]*?)<\/span>/g, (_, imagenes: string) => {
+      const lugares = [...imagenes.matchAll(IMAGEN_DEL_PROYECTO)].map((m) =>
+        lugarParaVer(m[0], m[1] ?? '', ''),
+      )
+      return `<span class="mirar-chat">${lugares.join('')}</span>`
+    })
+    .replace(IMAGEN_DEL_PROYECTO, (img, ruta: string) => lugarParaVer(img, ruta, `Imagen: ${ruta}`))
     .replace(/<a\b((?=[^>]*\shref="#")[^>]*)>([\s\S]*?)<\/a>/g, (_, datos: string, texto: string) => {
       const sitio = /\sdata-externo="(https?:[^"]*)"/i.exec(datos)?.[1]
       return sitio ? `<a href="${sitio}">${texto}</a>` : texto

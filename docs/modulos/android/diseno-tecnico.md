@@ -88,6 +88,7 @@ Todo bajo `https://<pc>.<tu-red>.ts.net/api/`, con `Authorization: Bearer <clave
 | `GET /eventos` (SSE) | La app abierta: «cambió tal proyecto» o «la Bandeja», para volver a pedir solo eso |
 | `GET /conversaciones/:id` · `POST /conversaciones/:id` (enviar con texto y fotos o vacío para Continuar, detener, sacar de la cola, mandar la cola) | La conversación de un proyecto (T-267, D-349). También `ajustar` (el modelo y el esfuerzo) y `elegir` (seguir una anterior) (T-320, D-391) |
 | `GET /conversaciones/:id/frentes/:clave` · `POST /conversaciones/:id/frentes/:clave` | Lo mismo, para la de un frente en paralelo (T-320, D-391) |
+| `GET /conversaciones/:id/imagenes/:tam/:ruta` (y con `/frentes/:clave`) | Una imagen o una maqueta que nombra la IA (T-322, D-402): `mini` para debajo del renglón, `entera` para acercarla. Solo de la carpeta de esa conversación |
 | `POST /errores` (dónde, versión, motivo y detalle; T-226) | Lo que falló en la app, al registro del día de la PC: hasta 16 KB cada uno y 30 por hora |
 | `GET /yo` | Saber si la PC responde y si la clave sigue valiendo (si no, vuelve a Emparejar) |
 | Puente de la ventana: `celular()`, `emparejarCelular()`, `cancelarEmparejar()`, `quitarCelular()` y el evento `celular` | Ajustes › Celular |

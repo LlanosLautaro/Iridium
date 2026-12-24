@@ -274,6 +274,11 @@ export interface ConversacionParaCelular {
   ajustar?: (ruta: string, ajuste: AjusteIa) => Promise<void>
   /** El uso de la suscripción, lo último leído (T-320). */
   uso?: () => UsoCelular
+  /**
+   * Una imagen o una maqueta de esa carpeta que nombra la IA (T-322), como `data:`: `mini`, para debajo del renglón;
+   * `entera`, para acercarla. Null si no está o no se pudo.
+   */
+  imagen?: (ruta: string, cual: string, tam: 'mini' | 'entera') => Promise<string | null>
   /** Las copias en paralelo abiertas del proyecto, con su carpeta (T-320). */
   frentes?: (ruta: string) => Promise<(FrenteEnParalelo & { carpeta: string })[]>
 }
@@ -1109,6 +1114,18 @@ export class Celular {
       : null
   }
 
+  /** Lo que nombra la IA en una conversación (T-322): solo de la carpeta de esa conversación. */
+  private async imagenDelChat(
+    id: string,
+    frente: string | null,
+    cual: string,
+    tam: 'mini' | 'entera',
+  ): Promise<ImagenMaquetaCelular | null> {
+    const pedir = this.d.conversacion?.imagen
+    const l = pedir ? await this.lugarDeConversacion(id, frente) : null
+    return pedir && l ? { imagen: await pedir(l.ruta, cual, tam).catch(() => null) } : null
+  }
+
   private async armarConversacion(
     l: LugarDeConversacion,
     c: ConversacionProyecto,
@@ -1452,6 +1469,7 @@ export class Celular {
       decidirIdea: (id, codigo, p) => this.unaVez(p.pedido, () => this.decidirIdea(id, codigo, p)),
       anotar: (p) => this.unaVez(p.pedido, () => this.anotar(p)),
       conversacion: (id, frente) => this.conversacion(id, frente),
+      imagenDelChat: (id, frente, cual, tam) => this.imagenDelChat(id, frente, cual, tam),
       anteriores: (id) => this.anteriores(id),
       leida: (id, conversacion) => this.leida(id, conversacion),
       frentes: (id) => this.frentes(id),

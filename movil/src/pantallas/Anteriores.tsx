@@ -11,7 +11,7 @@ import type {
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { useEffect, useRef } from 'react'
 import { horaDe } from '../celular'
-import { Entradas } from './Conversacion'
+import { Entradas, type ImagenesDelChat } from './Conversacion'
 import { SinPc } from './SinPc'
 
 /** La línea de debajo del título de una conversación de la lista: cuándo, y si la empezó Iridium solo o un frente. */
@@ -137,6 +137,7 @@ export function Leida({
   cargando,
   siguiendo,
   error,
+  imagenes,
   alSeguir,
   alVolver,
   alReintentar,
@@ -146,6 +147,7 @@ export function Leida({
   anterior: AnteriorCelular
   /** null mientras llega; `no-esta`, la PC ya no la tiene. */
   datos: LeidaCelular | null | 'no-esta'
+  imagenes: ImagenesDelChat
   sinPc: number | null
   cargando: boolean
   /** Se le está pidiendo a la PC que siga esta. */
@@ -185,7 +187,7 @@ export function Leida({
         {datos === 'no-esta' && <p className="gris vacio-conv">Esta conversación ya no está en la PC.</p>}
         {datos === null && sinPc === null && <p className="gris vacio-conv">Cargando…</p>}
         {l?.hayAnteriores && <span className="anteriores">Lo anterior se lee en la PC</span>}
-        {l && <Entradas entradas={l.entradas} quien={l.quien} enVivo={false} />}
+        {l && <Entradas entradas={l.entradas} quien={l.quien} enVivo={false} imagenes={imagenes} />}
       </div>
       {datos !== 'no-esta' && (
         <div className="pie-leida">

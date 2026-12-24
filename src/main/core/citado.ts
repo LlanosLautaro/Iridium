@@ -88,6 +88,31 @@ export function dibujoDe(markdown: string): BloqueDibujo | null {
   return null
 }
 
+/** Cuántas imágenes y maquetas se muestran como mucho en un mensaje del chat (T-322); las demás, solo su ruta. */
+export const TOPE_EN_EL_CHAT = 8
+
+const SE_MIRA = /\.(?:png|jpe?g|gif|webp|svg|html?)$/i
+
+/** Una ruta suelta en el texto: con una carpeta al menos y sin espacios; la de una dirección de internet no. */
+const RUTA_SUELTA =
+  /(?<![\w/\\.:-])(?:[\w.~-]+[\\/])+[\w.~-]+\.(?:png|jpe?g|gif|webp|svg|html?)(?![\w/\\-]|\.\w)/gi
+
+/**
+ * Las rutas de imágenes y maquetas que nombra un tramo de un mensaje de la IA (T-322), sin mirar si están. En código
+ * (`` `docs/x.png` ``) vale entero, también con espacios o con la ruta completa; en el texto, solo con su carpeta.
+ */
+export function rutasQueSeMiran(texto: string, esCodigo: boolean): string[] {
+  const limpia = (r: string) => r.replace(/\\/g, '/').replace(/^\.\//, '')
+  if (!esCodigo) return [...texto.matchAll(RUTA_SUELTA)].map((m) => limpia(m[0]))
+  const c = limpia(texto.trim())
+  if (!SE_MIRA.test(c) || /^[a-z][a-z0-9+.-]+:/i.test(c) || /[<>"|*?\n]/.test(c)) return []
+  return [c]
+}
+
+/** Si esa ruta de un proyecto es una maqueta de Diseño, cuál (relativa a `docs/diseno/`); si no, null. */
+export const maquetaEn = (ruta: string): string | null =>
+  /^docs\/diseno\/((?:pantallas|versiones)\/.+\.html?)$/i.exec(ruta)?.[1] ?? null
+
 /** El nombre de una maqueta para mostrar: el del índice; el de una versión, el de su maqueta con la letra. */
 export function nombreDeMaqueta(archivo: string, nombres: ReadonlyMap<string, string>): string {
   const del = (a: string) => nombres.get(a.toLowerCase())

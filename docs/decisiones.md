@@ -7063,3 +7063,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Elegir el proyecto es lo único que Iridium no puede adivinar, y la misma pantalla y la misma cola En espera sirven sin nada nuevo que aprender.
 
 **Consecuencias:** La regla que dice si lo escrito es una idea o un enlace es una sola para la PC y el celular (`compartido/anotado.ts`). Lo que llega de otra app es de afuera: solo se leen fotos prestadas, nunca un archivo por su ruta ni lo que guarda Iridium. Otra cosa compartida encima de una idea a medio escribir no la pierde.
+
+## D-402 — Lo que nombra la IA en el chat se ve debajo del renglón, solo si es de la carpeta de esa conversación
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Núcleo (la conversación) y Android
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-322, de R-222: la IA cita `docs/…/captura.png` o una maqueta y en el chat se lee solo la ruta.
+
+**Opciones consideradas:**
+1. Que Iridium reconozca las rutas al mostrar el mensaje (elegida): anda con lo ya conversado, con Claude y con Codex, sin que la IA tenga que aprender nada
+2. Pedirle a la IA que escriba sus capturas como imagen: depende de que se acuerde, y las conversaciones de antes no cambian
+
+**Decisión:** La imagen o la maqueta (`docs/diseno/pantallas` y `versiones`) que nombra un renglón, entre comillas de código o suelta con su carpeta, va en chico debajo, a 140 px de alto, una vez por mensaje y hasta ocho por mensaje. Tocarla la abre en grande; la maqueta, viva. En el celular, la PC deja el lugar en el texto y la app pide cada una al verse, achicada. Lo que no está, no se puede dibujar o es de afuera del proyecto queda como su ruta. En Docs y la Bandeja no cambia nada.
+
+**Motivo:** Ver la captura donde se la nombra es lo que pidió el comentario; el tope y lo chico evitan que el chat se vuelva un álbum.
+
+**Consecuencias:** El chat general solo ve lo de su propia carpeta: una captura de un proyecto nombrada ahí queda como su ruta. La copia de un frente en paralelo muestra lo suyo; terminada, ya no están sus archivos. Una maqueta se pide por `imagen-doc://` y vuelve dibujada, nunca su HTML. El celular suma `GET /api/conversaciones/:id/imagenes/…` (app 0.25.1); una app de antes ve lo mismo que veía.

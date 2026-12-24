@@ -1153,6 +1153,7 @@ function Hilo({
     <section
       ref={ref}
       className="hilo"
+      data-carpeta={ruta}
       aria-label="Conversación con la IA"
       aria-live="polite"
       onScroll={alDesplazar}
@@ -1251,6 +1252,7 @@ function HiloLeido({ l, ruta }: { l: ConversacionLeida; ruta: string }) {
     <section
       ref={ref}
       className="hilo leyendo"
+      data-carpeta={ruta}
       aria-label="Conversación abierta para leer"
       onClick={(e) => tocarEnlace(e, ruta)}
     >

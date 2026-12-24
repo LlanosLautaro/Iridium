@@ -1702,8 +1702,19 @@ Evaluada el 2026-12-23: mediano, del Núcleo, y puede ir sola. Hay que guardar e
 Recomendación: aprobar — hoy, al volver a una conversación, puede seguir con un modelo más caro o más flojo del que le habías puesto, sin avisarte.
 
 ## T-322 — Ver en el chat la imagen que nombra la IA
-Estado: pendiente · Fecha: 2026-12-23 · Origen: R-222 · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2026-12-23 · Origen: R-222 · Tamaño: mediano, sola
 Cuando la IA cita una captura o una maqueta del proyecto en la conversación (`docs/research/capturas/s7-formas.jpg`), hoy se lee solo la ruta. Mostrarla ahí mismo: la imagen en chico debajo del renglón, que se agranda al tocarla, y la maqueta con su miniatura, como ya hace la Bandeja con lo que cita una pregunta. También en el Chat del celular. Una que no está, solo su ruta.
+Criterios de aceptación:
+1. En la PC, si la IA nombra en un renglón una captura del proyecto que existe, se ve en chico debajo de ese renglón; con varias en una lista, cada una debajo del suyo.
+2. Tocarla (o Enter con el teclado) la abre en grande; Esc la cierra.
+3. Si nombra una maqueta de `docs/diseno/`, se ve dibujada en chico; tocarla la abre viva, con Abrir en Diseño.
+4. Una que no está, una de afuera del proyecto o una maqueta que no se puede dibujar: solo su ruta, sin un cuadro roto ni vacío.
+5. La misma nombrada dos veces en un mensaje se ve una sola vez.
+6. En el celular, lo mismo: en chico debajo del renglón, y tocarla la abre entera sobre el chat, para acercarla con dos dedos.
+7. En el celular, Atrás desde la imagen vuelve al chat, en el mismo lugar y con lo escrito.
+8. En el celular sin la PC, no queda un cuadro vacío; al volver la PC, aparece sola.
+9. *(tu ojo)* El tamaño en chico alcanza para reconocerla sin que la conversación se haga larga.
+Hecho el 2026-12-23: la captura o la maqueta que nombra la IA se ve en chico debajo de su renglón y se abre al tocarla, en la PC y en el celular (app 0.25.1, D-402); la que no está o está dañada queda como su ruta. De paso, las miniaturas de Diseño ya no salen a mitad de una animación de entrada. Comprobado por otra IA (`evidencia/T-322.md`); el tamaño lo miras en Q-567.
 
 ## T-323 — El teléfono emulado para tus otras apps
 Estado: nueva · Idea: IA · Fecha: 2026-12-23
@@ -1748,3 +1759,7 @@ Un juego necesita modelos 3D. El usuario instaló Blender y su conector en la ap
 ## T-331 — Registrar la app de Android
 Estado: pendiente · Frente: Android · Fecha: 2026-12-23 · Origen: T-9
 Cuando la verificación de Android llegue a Argentina («en 2027», sin fecha por país), la app instalada por fuera de Google Play necesita estar registrada para instalarse y ponerse al día como hoy. Es gratis y sin documento, con la cuenta de Google del usuario, así que ese paso es suyo. El detalle, en `modulos/android/investigacion.md` › La verificación de Android.
+
+## T-332 — El aviso «La respuesta cambió fuera de Iridium» se va solo
+Estado: pendiente · Fecha: 2026-12-23 · Origen: T-322 · Tamaño: chico, sola
+Si al enviar una respuesta en la Bandeja otro la escribió antes, el aviso con «Dejar la de afuera» y «Reemplazar con la mía» desaparece solo en menos de 4 segundos: Iridium se entera del archivo, la pregunta pasa a «Respondidas, sin procesar» y su tarjeta se arma de nuevo sin el aviso. Tiene que quedar hasta que elijas, con lo que habías escrito. Se ve siempre esperando 4 segundos en `tests/e2e/i3-pendientes.spec.ts` (la prueba «si la respuesta cambió afuera», que por eso falla a veces). Pasaba también antes de T-322.

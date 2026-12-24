@@ -1,5 +1,6 @@
 // Los documentos de cada proyecto en memoria (lectores de la app anterior, D-026), compartidos por Pendientes, Docs, el Mapa
 // y la conversación: en cada pedido solo se releen los que cambiaron en el disco.
+import type { ParaMirar } from '../core/visor/markdown'
 import { type DireccionDe, DocumentosProyecto } from './visor'
 
 /** Los documentos en el orden del menú de Docs (W-8): el estado, el perfil, los de los hitos, las decisiones, los
@@ -26,13 +27,17 @@ export class Documentos {
   private readonly proyectos = new Map<string, DocumentosProyecto>()
 
   /** `imagenes` da, para un proyecto, cómo muestra la ventana sus imágenes (`infra/imagenes-docs.ts`, R-219). */
-  constructor(private readonly imagenes: (carpeta: string) => DireccionDe = () => () => null) {}
+  constructor(
+    private readonly imagenes: (carpeta: string) => DireccionDe = () => () => null,
+    /** Lo mismo con lo que nombra la IA en el chat: también una maqueta de Diseño (T-322). */
+    private readonly mirar: (carpeta: string) => (ruta: string) => ParaMirar | null = () => () => null,
+  ) {}
 
   /** Los documentos del proyecto, releídos si algo cambió. */
   async de(ruta: string): Promise<DocumentosProyecto> {
     let d = this.proyectos.get(ruta)
     if (!d) {
-      d = new DocumentosProyecto(ruta, this.imagenes(ruta))
+      d = new DocumentosProyecto(ruta, this.imagenes(ruta), this.mirar(ruta))
       this.proyectos.set(ruta, d)
     }
     await d.cargar()

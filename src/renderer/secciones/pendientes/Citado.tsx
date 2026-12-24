@@ -77,7 +77,7 @@ const urlDe = (base: string, archivo: string) =>
   new URL(archivo.split('/').map(encodeURIComponent).join('/'), base).href
 
 /** La maqueta ampliada sobre la Bandeja oscurecida: viva, con ← → entre las que cita la pregunta. */
-function MaquetaGrande({
+export function MaquetaGrande({
   base,
   maquetas,
   inicial,
@@ -88,7 +88,8 @@ function MaquetaGrande({
   maquetas: Maqueta[]
   inicial: number
   cerrar: () => void
-  abrirEnDiseno: (archivo: string) => void
+  /** null: la maqueta no es del proyecto abierto (la copia de un frente, T-322), y Diseño no la tiene. */
+  abrirEnDiseno: ((archivo: string) => void) | null
 }) {
   const [i, setI] = useState(inicial)
   const botonCerrar = useRef<HTMLButtonElement>(null)
@@ -121,10 +122,12 @@ function MaquetaGrande({
             {m.nombre}
             {maquetas.length > 1 && ` · ${i + 1} de ${maquetas.length}`}
           </span>
-          <button type="button" className="boton secundario chico" onClick={() => abrirEnDiseno(m.archivo)}>
-            <Icono nombre="diseno" />
-            Abrir en Diseño
-          </button>
+          {abrirEnDiseno && (
+            <button type="button" className="boton secundario chico" onClick={() => abrirEnDiseno(m.archivo)}>
+              <Icono nombre="diseno" />
+              Abrir en Diseño
+            </button>
+          )}
           <button type="button" ref={botonCerrar} className="boton sin-fondo chico" onClick={cerrar}>
             Cerrar
           </button>
