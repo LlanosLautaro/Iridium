@@ -323,6 +323,7 @@
 | D-404 | 2026-12-24 | En paralelo | 10 | El chat del proyecto coordina los frentes para que no se pisen | vigente |
 | D-405 | 2026-12-24 | OpenAI | 10 | Si Codex no contesta, Iridium lo dice y vuelve a probar: no sigue con Claude | vigente |
 | D-406 | 2026-12-24 | Tipos de proyecto | 10 | Un juego muestra solo sus frentes, sin nada en lugar de los hitos | vigente |
+| D-407 | 2026-12-24 | En paralelo | 10 | El Director dirige el proyecto: reparte encargos entre hilos y los arranca solo | vigente |
 
 ---
 
@@ -7161,3 +7162,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo eligió el usuario: «veremos más adelante si representa un problema, deja el registro por las dudas».
 
 **Consecuencias:** Nadie avisa si las partes andan solas pero no se juntan en un juego. Si con el uso eso pasa, la salida ya pensada es la opción 1 (`modulos/tipos/juego.md` › Lo que falta elegir).
+
+## D-407 — El Director dirige el proyecto: reparte encargos entre hilos y los arranca solo
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El usuario afinó el coordinador (D-404) en el chat del 2026-12-24 y contestó ahí Q-569, cuánto activa por su cuenta.
+
+**Opciones consideradas:**
+1. Propone y el usuario activa cada frente (la recomendada en Q-569): más control, espera si no está
+2. Los arranca él y cuenta (elegida): ya es lo que hace el avance solo, con alguien que entiende qué manda
+3. Depende de si el usuario está: dos comportamientos para entender
+
+**Decisión:** El chat del proyecto es el Director, uno a la vez y renovable. Arranca los hilos (el nombre nuevo de los frentes) solo. El avance solo no elige más el paso: Iridium decide el proyecto, por candidatos o por la prioridad del usuario, y despierta a su Director cuando hay cambios que procesar. Lo que se usa de a uno (el motor, las pruebas grandes, la carpeta principal) va por turnos. Cada hilo está activo o pausado, a la vista, y se le puede hablar directo. Mientras la caché viva, el Director sigue en su chat o se resume; vencida, abre uno nuevo. Vale para todos los proyectos y se prende primero en el juego.
+
+**Motivo:** Lo pidió el usuario: hablar con uno solo que conoce el conjunto, en vez de abrir y cuidar cada chat.
+
+**Consecuencias:** Precisa D-404. La solución entera, con las decisiones que cambiarían al construirla, en `modulos/paralelo/director.md`; hasta entonces todo sigue como está.

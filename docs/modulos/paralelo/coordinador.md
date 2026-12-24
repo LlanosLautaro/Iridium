@@ -1,5 +1,7 @@
 # El coordinador
 
+> **Reemplazado por `director.md`** (D-407). Queda como la primera propuesta.
+
 **Fecha:** 2026-12-24
 > Propuesta de la parte 7 de En paralelo. Base: el chat del 2026-12-23 y 24 y `../../research/juegos-y-coordinador.md`. Nada se construye hasta que se conteste su pregunta.
 
