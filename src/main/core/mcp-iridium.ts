@@ -259,7 +259,8 @@ export const HERRAMIENTAS = [
         titulo: { type: 'string', description: 'La decisión en una línea.' },
         hito: {
           type: 'string',
-          description: 'El hito o el paso del frente: «10», «PL-I7»; en un espacio, el T-n del que sale.',
+          description:
+            'El hito o el paso del frente: «10», «PL-I7»; en un espacio o un juego, el T-n del que sale.',
         },
         ambito: { type: 'string', description: '«general» (sin él) o el frente.' },
         contexto: {

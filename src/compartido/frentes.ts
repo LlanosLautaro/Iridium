@@ -188,12 +188,22 @@ export const TRABAJO = ':trabajo'
 /** La clave de un frente por empezar: no tiene carpeta, va por su nombre. */
 export const EMPEZAR = 'empezar:'
 
-export const ESTADO_FRENTE: Record<FrenteMapa['estado'], string> = {
+const ESTADO_FRENTE: Record<FrenteMapa['estado'], string> = {
   'en curso': 'En curso',
   'en uso': 'En uso',
   'en pausa': 'En pausa',
   'sin empezar': 'Sin empezar',
   otro: '',
+}
+
+/**
+ * El estado de un frente en palabras, para la PC y el celular. En un juego un frente es un área que se retoma (D-403): el
+ * que está hecho y vuelve a tener algo por hacer está «En curso»; «En uso» ahí no dice nada.
+ */
+export function estadoDeFrente(f: FrenteMapa, juego = false): string {
+  if (archivado(f)) return 'Archivado'
+  if (juego && f.estado === 'en uso') return ESTADO_FRENTE['en curso']
+  return ESTADO_FRENTE[f.estado] || f.estadoTexto
 }
 
 /** Una tarjeta de la columna (FS-6): el nombre, debajo lo que sigue; a la derecha el robot o «apagada» y las preguntas. */
@@ -249,9 +259,10 @@ export function tarjetasDeFrentes(
     grupo,
   })
   const suelta = { avance: null, motivo: null } as const
-  // El Núcleo, solo con frentes: sin ellos el camino son los hitos y las preguntas están en la Bandeja.
+  // El Núcleo, solo con frentes: sin ellos el camino son los hitos y las preguntas están en la Bandeja. En un juego, que
+  // no tiene hitos, también sin frentes: si no, lo suelto no se vería (D-406).
   const nucleo: Tarjeta[] =
-    !m.espacio && m.frentes.length > 0 && (sinFrente.length > 0 || m.nucleo.length > 0)
+    !m.espacio && (m.juego || m.frentes.length > 0) && (sinFrente.length > 0 || m.nucleo.length > 0)
       ? [
           {
             clave: NUCLEO,

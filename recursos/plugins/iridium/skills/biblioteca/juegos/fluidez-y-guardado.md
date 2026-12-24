@@ -2,7 +2,7 @@
 
 **Clase:** guía
 **Para:** juego · escritorio
-**Se aplica:** al diseñar la arquitectura de un juego (hito 5), al construir el guardado y cuando el juego se traba o va lento.
+**Se aplica:** al decidir cómo se arma un juego por dentro, al construir el guardado y cuando el juego se traba o va lento.
 **Fuente:** propia, medida en un juego hecho con Iridium (D-399)
 **Revisada:** 2026-12-23
 

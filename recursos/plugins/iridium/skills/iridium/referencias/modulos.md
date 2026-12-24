@@ -2,6 +2,8 @@
 
 Cuando una parte del proyecto tiene vida propia (su dominio, sus flujos, su ritmo), se trata como un **módulo**: recorre un ciclo reducido de hitos, hereda todo lo que ya está decidido en el proyecto general y documenta solo lo que le es propio. Esto evita dos problemas opuestos: tratar algo grande como "una funcionalidad más" (y que crezca sin definición ni diseño), o rehacer todo el proceso desde cero (y que termine con su propia identidad, desconectada del resto).
 
+**En un juego** (`"tipo": "juego"`) un frente es un área que se retoma, no una función que se termina: no recorre este ciclo ni sus nueve pasos, no espera ningún hito y su plantilla es `plantillas/juego/frente.md`. Manda `SKILL.md` › Un juego; de acá le sirve la regla de no contradecir los documentos generales.
+
 ## Tres tipos de módulo
 
 | Tipo | Qué es | Ejemplos | Particularidad |

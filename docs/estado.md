@@ -38,7 +38,7 @@
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
 | Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | 7. Construcción (reabierto como Biblioteca, D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), probado en Q-441; la UX en maquetas vivas, hecha (PL-I9, D-340); mejorar el diseño de Iridium (T-218, D-305, D-367): la propuesta, hecha; las guías, hechas (PL-I10, T-218); el catálogo de estilos y movimiento, hecho (PL-I11, T-143); verlo vivo, hecho (PL-I12, T-289), espera tu ojo en Q-547; la parte de juegos, hecha (PL-I13, T-149) | en curso |
-| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0; el tipo sin hitos, T-278, se llama Espacio, D-395, hecho (TP-I3), probado en Q-565; la tarjeta sin hitos ni frentes, T-343, D-408, hecha (TP-I4); los juegos solo con sus frentes, T-154, D-403, D-406, va solo) | hecho |
+| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0; el tipo sin hitos, T-278, se llama Espacio, D-395, hecho (TP-I3), probado en Q-565; la tarjeta sin hitos ni frentes, T-343, D-408, hecha (TP-I4); los juegos solo con sus frentes, T-154, D-403, D-406, hecho (TP-I5), en prueba en Q-578) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238; ninguna queda vieja sin avisar, T-302, probado en Q-548) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, probados en Q-531) | hecho |
@@ -57,10 +57,10 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-24, los juegos van sin hitos (T-154, D-403, D-406):** un juego muestra solo sus frentes, en la PC y en el celular, y uno nuevo nace así. En el framework tiene su propia forma de trabajo: áreas que avanzan a la vez, muestras para elegir y un frente que junta todo. A tu juego le llega como novedad: Ponerse al día pasa sus documentos, sin borrar nada. Llega con la próxima versión, 1.18.0.
 **2026-12-24, cada conversación recuerda su modelo (T-321, D-411):** al volver a una, vuelve el modelo y el esfuerzo que tenía, en la PC y en el celular. Una de antes de este cambio vuelve con tu preferido. La otra IA encontró de paso que en la PC las conversaciones de Codex no se abrían desde el reloj: arreglado. Llega con la próxima versión, 1.18.0.
 **2026-12-24, la tarjeta dice solo qué es (T-343, D-408):** nombre, descripción, estado y tipo («en desarrollo · app»), en la PC y en el celular. Quedan las señales: preguntas, avisos y la IA trabajando, que sigue diciendo en qué. Lo comprobó otra IA. Llega con la próxima versión, 1.18.0.
 **2026-12-24, el Director (tus Q-574 y Q-575, D-412):** pantallas aprobadas, con el nombre de siempre: Frentes. Las apps conservan sus hitos; el evaluador coincidió y encontró que las maquetas no los mostraban. Hay tres nuevas, para aprobar. El ensayo es una Colt 1911 y su pedido está listo para que lo mandes en el chat del juego.
-**2026-12-24, Codex no se cambia por Claude (tu pedido, T-341, D-405):** había dos fallas que explican lo de la otra PC: Codex no volvía a conectarse hasta reabrir Iridium y, si no contestaba, todo seguía con Claude sin decirlo. Ahora lo dice y vuelve a probar solo, y si Claude pierde la sesión ofrece seguir con Codex. De paso, tus comentarios R-223 y R-224. Falta el registro de esa PC para confirmarlo (Q-570).
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -179,7 +179,14 @@
   Contexto: El pedido, para copiar: `modulos/paralelo/ensayo-arma.md` › El pedido. Te había dicho que lo dejaba citado en ese chat, pero desde aquí no puedo: Iridium no deja citar en el chat de otro proyecto. Ahí tienes un texto sin mandar, sobre F8; mándalo o guárdalo antes de pegar este.
   - [ ] Con Unreal cerrado, pega el pedido en el chat del juego y mándalo
   - [ ] Cuando termine, juega un rato con la pistola: se ve y se siente como una 1911
+- **Q-578 — Mira tu juego en Frentes, ya sin hitos**
+  Tipo: prueba · Frente: Tipos de proyecto
+  Decide: Si anda, los juegos sin hitos quedan terminados.
+  Contexto: Con la versión 1.18.0. Lo demás ya lo comprobó otra IA; queda lo que necesita tu ojo y tu juego de verdad. Cómo quedó, en `modulos/tipos/juego.md` › Las pantallas.
+  Comprobado: `evidencia/TP-I5.md`
+  - [ ] Abre Frentes en tu juego: se entiende cómo viene cada parte y no extrañas los hitos
+  - [ ] Toca Ponerse al día en su tarjeta y manda el pedido: la IA pasa sus documentos a la forma nueva y no se pierde nada de lo que tenías
 
 ## Próximo paso
-Construir los juegos sin hitos, solo con sus frentes (T-154), que va solo. El Director espera Q-577 (mandar el pedido de la Colt 1911) y Q-576 (los hitos en Frentes), y con Q-570 se confirma qué le pasó a Codex en la otra PC. Con tus respuestas a Q-549 (grabar ideas habladas) y Q-554 (documentos y maquetas) sigue el celular, con Q-552, los plugins que guardan cambios. En Q-559, Q-561, Q-562, Q-566 y Q-567 miras lo nuevo del celular.
-**Leer antes:** `modulos/tipos/juego.md`; `decisiones.md` › D-403 y D-406; `modulos/tipos/estado.md`.
+Nada queda para hacer solo: todo lo que sigue espera una respuesta tuya. Los juegos sin hitos ya están, y con Q-578 miras el tuyo. El Director espera Q-577 (mandar el pedido de la Colt 1911) y Q-576 (los hitos en Frentes), y con Q-570 se confirma qué le pasó a Codex en la otra PC. Con tus respuestas a Q-549 (grabar ideas habladas) y Q-554 (documentos y maquetas) sigue el celular, con Q-552, los plugins que guardan cambios. En Q-559, Q-561, Q-562, Q-566 y Q-567 miras lo nuevo del celular.
+**Leer antes:** la respuesta que haya llegado y el `estado.md` de su frente.

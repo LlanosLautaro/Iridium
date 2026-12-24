@@ -132,6 +132,7 @@ describe('el lector de novedades.md', () => {
       'Un plugin se comenta con F8',
       'Ningún frente queda quieto sin decir por qué',
       'F8 en una app Tauri puede ir sin captura ni texto, y apagarse',
+      'Un juego se trabaja por frentes, sin hitos',
     ])
   })
 })

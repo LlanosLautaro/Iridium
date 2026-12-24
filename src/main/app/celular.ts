@@ -31,7 +31,7 @@ import { partesDe, tituloDe } from '../../compartido/enlaces'
 import { textoEstado } from '../../compartido/estado-tarjeta'
 import {
   EMPEZAR,
-  ESTADO_FRENTE,
+  estadoDeFrente,
   HITOS,
   type MapaLeido,
   NUCLEO,
@@ -374,6 +374,13 @@ export function frentesCelular(m: MapaLeido, o: Parameters<typeof tarjetasDeFren
         estado: 'Lo que no es de ningún frente',
         teEsperan: m.nucleo,
         aprobado: m.porEmpezar.sinFrente,
+        // Un juego con algo suelto y ningún frente: en la lista solo está el Núcleo, así que lo dice él (TP-I5).
+        ...(m.juego && m.frentes.length + m.porEmpezar.frentes.length === 0
+          ? {
+              detalle: 'Todavía no hay frentes',
+              nota: 'Cuéntale a la IA qué juego quieres hacer: ella abre un frente por cada parte.',
+            }
+          : {}),
       }
     const f = m.frentes.find((x) => x.clave === t.clave)
     if (!f) {
@@ -397,7 +404,7 @@ export function frentesCelular(m: MapaLeido, o: Parameters<typeof tarjetasDeFren
         (t.grupo === 'activos' && t.avance === null && todoHecho && f.sinLugar.length > 0
           ? 'No avanza sola por ahora: lo aprobado espera que la IA le dé su lugar en la ruta.'
           : null),
-      estado: t.grupo === 'archivados' ? 'Archivado' : ESTADO_FRENTE[f.estado] || f.estadoTexto,
+      estado: estadoDeFrente(f, m.juego),
       pausa: f.estado === 'en pausa',
       pasos: sinDestino(f.pasos),
       teEsperan: f.preguntas,

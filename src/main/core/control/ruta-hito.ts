@@ -15,7 +15,7 @@ import {
 import { leerTrabajo } from '../trabajo'
 import { alDiaConNovedad } from './preguntas'
 import { avisosDePasos, codigosQueExisten } from './ruta'
-import { type Aviso, esEspacio, type Regla } from './tipos'
+import { type Aviso, type Regla, sinHitos } from './tipos'
 
 /** La novedad que trae la ruta de los hitos: desde que el proyecto se pone al día, el hito en curso la lleva. */
 export const NOVEDAD_RUTA_HITO = {
@@ -32,7 +32,7 @@ function documentoDe(nombre: string | null, existe: (r: string) => boolean): str
 export const reglaRutaHito: Regla = (a) => {
   const avisos: Aviso[] = []
   const general = a.estados.find((e) => e.ruta === 'docs/estado.md')
-  if (!general || esEspacio(a)) return avisos
+  if (!general || sinHitos(a)) return avisos
   const docs = new Map((a.documentos ?? []).map((d) => [d.ruta, d.texto]))
   const readme = docs.get('docs/README.md') ?? null
   const alDia = alDiaConNovedad(readme, NOVEDAD_RUTA_HITO)

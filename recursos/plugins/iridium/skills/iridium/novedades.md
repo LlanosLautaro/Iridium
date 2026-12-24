@@ -6,7 +6,7 @@ Cómo se escribe una (formato en `SKILL.md` › Las novedades del framework):
 
 - `## AAAA-MM-DD — Qué cambió`, en una línea; la fecha es la del cambio en el framework y el título no se repite en el mismo día.
 - `Solo si: <ruta>` (opcional, la línea siguiente): solo les toca a los proyectos que tienen ese archivo o carpeta; con varias separadas por ` · `, a los que tienen alguna.
-- `Tipos: <tipo>` (opcional, en su línea antes del texto): solo les toca a los proyectos de esos tipos (`app`, `herramienta`, `juego`, `espacio`; varios, separados por ` · `). Lo que es de hitos, maquetas o el evaluador no le toca a un espacio: `Tipos: app · herramienta · juego`.
+- `Tipos: <tipo>` (opcional, en su línea antes del texto): solo les toca a los proyectos de esos tipos (`app`, `herramienta`, `juego`, `espacio`; varios, separados por ` · `). Lo que es de hitos no le toca a un juego ni a un espacio: `Tipos: app · herramienta`; lo que es de maquetas o del evaluador, a un espacio no: `Tipos: app · herramienta · juego`.
 - Debajo, qué tiene que hacer el proyecto, corto y concreto.
 
 Va acá solo lo que le pide algo a un proyecto que ya sigue el framework; lo que el control ya marca se anota igual si hay que hacer algo más que corregir el aviso.
@@ -71,7 +71,7 @@ Toda `Q-n` de decisión lleva una línea `Decide:` debajo de `Tipo:` (qué se el
 
 ## 2026-12-10 — Los hitos tienen ruta y los frentes se abren en cualquier hito
 Solo si: docs/estado.md
-Tipos: app · herramienta · juego
+Tipos: app · herramienta
 Antes de operación, el documento del hito en curso (del 1 al 9) lleva `## Ruta` arriba, con el formato de la de un frente, y termina en el visto bueno del portón, nunca `sola` (`SKILL.md` › La ruta de un hito): el Mapa la muestra como el camino del hito y el avance solo toma de ella, sin pasar nunca un hito. Si el proyecto está en un hito del 1 al 9, escribí la ruta de ese hito con lo que falta para su portón (lo hecho, `[x]`; lo que va sin el usuario, con su tamaño y `sola`; lo que espera una respuesta, con su `Q-n`). Si una parte del proyecto tiene vida propia, abrila como frente aunque no esté en operación y contalo en una línea (`SKILL.md` › Frentes); los pasos de un frente que esperan un hito que el proyecto no alcanzó van `depende`. Si el proyecto está en operación (hito 10), no hay nada que hacer. Desde que el proyecto está al día con esta novedad, el control pide la ruta del hito en curso.
 
 ## 2026-12-10 — Las apps de Android llegan al celular desde Iridium
@@ -87,7 +87,7 @@ Cada informe del evaluador aparte (`docs/evidencia/<ID>.md`) lleva, debajo de `*
 
 ## 2026-12-13 — La UX se ve en maquetas vivas desde el hito 4
 Solo si: docs/estado.md
-Tipos: app · herramienta · juego
+Tipos: app · herramienta
 Desde el hito 4 las pantallas se dibujan como maquetas vivas en Iridium › Diseño, con color, en vez de dibujos en texto (D-340, `referencias/04-ux.md`): al empezar la UX se elige una dirección provisional (una pregunta de tipo decisión con dos o tres) y con ella van `docs/diseno/tokens.css` y unas piezas mínimas; la estructura de la pantalla principal se elige entre dos o tres versiones lado a lado; cada pantalla `W-n` de `04-ux.md` cita su maqueta (`Maqueta: diseno/pantallas/inicio.html`) y el documento lleva `## Dirección provisional`. El hito 6 pule esas mismas maquetas, no las rehace. Si el proyecto está en el hito 4, sumá a su ruta elegir la dirección provisional (con su `Q-n`) y dibujar las maquetas de las pantallas que ya tienen su `W-n`, y citalas. Si está antes del hito 4, no hay nada que hacer ahora: cuando llegue, la referencia lo dice. Si ya pasó el hito 4, lo hecho no cambia. Desde que el proyecto está al día con esta novedad, el control lo pide mientras el hito 4 está en curso.
 
 ## 2026-12-13 — Las pruebas que esperan pasan por el evaluador
@@ -132,3 +132,8 @@ El control marca tres casos más en la ruta de un frente o de un hito (D-398): u
 ## 2026-12-23 — F8 en una app Tauri puede ir sin captura ni texto, y apagarse
 Solo si: src-tauri/tauri.conf.json
 El ayudante de la Revisión para Tauri (`iridium_revision.rs`, versión 2) deja comentar sin la captura y sin el texto de lo señalado, y prender o apagar F8 desde la app (`referencias/07-construccion.md` › Revisión de Iridium). Si la app se quedó sin F8 porque muestra datos privados, contale al usuario que ahora puede tenerlo así y preguntale con una `Q-n` si lo quiere. Si ya tiene F8 y le sirve como está, no cambies nada: la versión 1 sigue andando.
+
+## 2026-12-24 — Un juego se trabaja por frentes, sin hitos
+Solo si: docs/estado.md
+Tipos: juego
+Un juego ya no recorre los hitos de una app: se trabaja solo por frentes que avanzan a la vez, y Frentes muestra eso, sin el hito (D-403, D-406). Pasá los documentos como dice `SKILL.md` › Un juego › Pasar un proyecto a juego: escribí `docs/juego.md` con lo ya decidido, llevá lo que quedaba por hacer del hito a la ruta de un frente, sacá de los frentes abiertos la tabla `## Progreso` y a los pasos que esperaban un hito el `depende`, y poné `docs/README.md` y `AGENTS.md` como sus plantillas de `plantillas/juego/`, sin perder las reglas propias. No borres ni reescribas los documentos de los hitos ni las decisiones: quedan para consultar. Si ningún frente arma el juego con lo de los otros, abrilo. Lo que necesite una decisión del usuario (dos frentes que definen lo mismo, algo caro de cambiar sin elegir), como `Q-n`.

@@ -1,5 +1,5 @@
 // El tipo de un proyecto (frente Tipos de proyecto, D-212 a D-214, D-221; `modulos/tipos/diseno-tecnico.md`): app,
-// herramienta personal, juego o espacio (sin hitos, D-395). Vive en la ficha (`"tipo"`); sin el campo, o con uno que no existe, es una app.
+// herramienta personal, juego (sin hitos, solo frentes, D-403) o espacio (sin hitos, D-395). Vive en la ficha (`"tipo"`); sin el campo, o con uno que no existe, es una app.
 // Puro: lo usan la ventana y el proceso principal.
 
 export const TIPOS_PROYECTO = ['app', 'herramienta', 'juego', 'espacio'] as const
@@ -16,7 +16,7 @@ export const DATOS_TIPO: Record<TipoProyecto, { nombre: string; corto: string; e
   juego: {
     nombre: 'Juego',
     corto: 'juego',
-    explicacion: 'Historia, arte y mundo. Por ahora, los hitos de una app.',
+    explicacion: 'Mapa, historia, sonido: por frentes que avanzan a la vez.',
   },
   espacio: {
     nombre: 'Espacio',
@@ -25,8 +25,13 @@ export const DATOS_TIPO: Record<TipoProyecto, { nombre: string; corto: string; e
   },
 }
 
-/** Un espacio se trabaja por tareas sueltas: no recorre hitos (T-278, D-395). Los demás, sí. */
-export const conHitos = (tipo: TipoProyecto): boolean => tipo !== 'espacio'
+type TipoConHitos = 'app' | 'herramienta'
+
+/**
+ * Una app y una herramienta recorren hitos. Un espacio se trabaja por tareas sueltas (D-395) y un juego, por frentes que
+ * avanzan a la vez (D-403): no los tienen, aunque su `estado.md` todavía los nombre.
+ */
+export const conHitos = (tipo: TipoProyecto): tipo is TipoConHitos => tipo === 'app' || tipo === 'herramienta'
 
 /** El tipo que dice el texto de `.proyecto.json`; sin ficha, rota o sin el campo, app. */
 export function tipoDeFicha(ficha: string | null | undefined): TipoProyecto {
@@ -56,10 +61,9 @@ export function tipoDesconocido(valor: unknown): string | null {
 /** Los hitos que cambian con el tipo (D-213): al cambiarlo con uno de estos ya pasado, conviene revisarlos. */
 export const HITOS_QUE_CAMBIAN = [1, 2, 9, 10] as const
 
-const HITO_9: Record<Exclude<TipoProyecto, 'espacio'>, string> = {
+const HITO_9: Record<TipoConHitos, string> = {
   app: 'Lanzamiento',
   herramienta: 'Ponerla en uso',
-  juego: 'Lanzamiento',
 }
 
 /**
@@ -68,7 +72,7 @@ const HITO_9: Record<Exclude<TipoProyecto, 'espacio'>, string> = {
  */
 export function nombreDelHito(numero: number | null, tipo: TipoProyecto, escrito: string): string {
   if (numero !== 9) return escrito
-  if (tipo === 'espacio' || (tipo === 'app' && escrito.trim())) return escrito
+  if (!conHitos(tipo) || (tipo === 'app' && escrito.trim())) return escrito
   return HITO_9[tipo]
 }
 
@@ -81,7 +85,8 @@ const UN_TIPO: Record<TipoProyecto, string> = {
 
 /**
  * El aviso al cambiar el tipo (TP-F2): si el proyecto ya pasó alguno de los hitos que cambian (está en el 2 o más), y
- * siempre que pasa a ser un espacio o deja de serlo (D-395), porque cambian sus documentos; null si no hace falta.
+ * siempre que pasa a un tipo sin hitos o deja de serlo (un espacio, D-395; un juego, D-403), porque cambian sus
+ * documentos; null si no hace falta.
  */
 export function avisoAlCambiarTipo(
   nombre: string,
@@ -91,7 +96,7 @@ export function avisoAlCambiarTipo(
 ): string | null {
   if (tipo === antes) return null
   if (!conHitos(tipo))
-    return `${nombre} ahora es un espacio: deja de mostrar los hitos. Sus documentos quedan como están.`
+    return `${nombre} ahora es ${UN_TIPO[tipo]}${conHitos(antes) ? ': deja de mostrar los hitos' : ''}. Sus documentos quedan como están.`
   if (!conHitos(antes)) return `${nombre} ahora es ${UN_TIPO[tipo]}: vuelve a tener hitos.`
   if (hitoActual === null || hitoActual < 2) return null
   return `${nombre} ahora es ${UN_TIPO[tipo]}. Sus hitos 1, 2, 9 y 10 cambian.`
@@ -100,9 +105,13 @@ export function avisoAlCambiarTipo(
 /** El pedido que queda citado en la conversación del proyecto con **Pedírselo a la IA** (D-196). */
 export function pedidoAlCambiarTipo(nombre: string, tipo: TipoProyecto, antes: TipoProyecto = 'app'): string {
   const que = UN_TIPO[tipo].replace(/^una? /, '')
-  if (!conHitos(tipo))
-    return `${nombre} pasó a espacio: pasa sus documentos al formato de un espacio, como dice el framework (Los hitos › Un espacio). Si los hitos se recorrieron de verdad, deja en \`estado.md\` «Hito actual» y su tabla como están (Iridium no los muestra, y vuelven si cambia el tipo); si eran inventados, sácalos.`
+  if (!conHitos(tipo)) {
+    const hitos = conHitos(antes)
+      ? ' Si los hitos se recorrieron de verdad, deja en `estado.md` «Hito actual» y su tabla como están (Iridium no los muestra, y vuelven si cambia el tipo); si eran inventados, sácalos.'
+      : ''
+    return `${nombre} pasó a ${que}: pasa sus documentos al formato de ${UN_TIPO[tipo]}, como dice el framework (Los hitos › ${tipo === 'juego' ? 'Un juego' : 'Un espacio'}).${hitos}`
+  }
   if (!conHitos(antes))
-    return `${nombre} pasó de espacio a ${que}: revisa en qué hito está de verdad y escribe en \`estado.md\` «Hito actual» y la tabla de hitos con ese tipo, y \`perfil-proyecto.md\` si falta.`
+    return `${nombre} pasó de ${antes} a ${que}: revisa en qué hito está de verdad y escribe en \`estado.md\` «Hito actual» y la tabla de hitos con ese tipo, y \`perfil-proyecto.md\` si falta.`
   return `${nombre} pasó a ${que}: revisa los hitos ya hechos con ese tipo (el portón del 9, los huecos aceptados que ya no hagan falta) y escribe en la tabla de hitos de \`estado.md\` el nombre del hito 9 que le corresponde.`
 }

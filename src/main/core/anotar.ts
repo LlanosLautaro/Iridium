@@ -220,7 +220,7 @@ export function leerDecision(args: Record<string, unknown>): Leido<DecisionNueva
   if (!hito)
     return {
       error:
-        'Falta «hito»: el número del hito o el paso del frente (10, PL-I7); en un espacio, el T-n del que sale.',
+        'Falta «hito»: el número del hito o el paso del frente (10, PL-I7); en un espacio o un juego, el T-n del que sale.',
     }
   return {
     ok: {

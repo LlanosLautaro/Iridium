@@ -188,7 +188,7 @@ test('Nuevo proyecto y el grupo Tipo se usan con el teclado y el lector de panta
   const menu = win.getByRole('menu', { name: 'Acciones de Alfa' })
   await expect(menu.getByRole('group', { name: 'Tipo' })).toBeVisible()
   const juego = menu.getByRole('menuitemradio', { name: 'Juego' })
-  await expect(juego).toHaveAccessibleDescription('Historia, arte y mundo. Por ahora, los hitos de una app.')
+  await expect(juego).toHaveAccessibleDescription('Mapa, historia, sonido: por frentes que avanzan a la vez.')
   for (let i = 0; i < 20; i++) {
     if (await juego.evaluate((e) => e === document.activeElement)) break
     await win.keyboard.press('ArrowDown')

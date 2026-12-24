@@ -2,7 +2,7 @@
 
 **Clase:** guía
 **Para:** juego · escritorio (Windows)
-**Se aplica:** al investigar con qué se hace un juego (hito 3), al elegir el motor (hito 5) y cuando el usuario pregunta si el motor lo limita.
+**Se aplica:** al investigar con qué se hace un juego, al elegir el motor y cuando el usuario pregunta si el motor lo limita.
 **Fuente:** propia, con Godot 4.8 y Unreal 5.9 probados en un juego hecho con Iridium (D-399); las licencias y los precios, de la página de cada motor
 **Revisada:** 2026-12-23
 

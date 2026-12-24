@@ -67,8 +67,8 @@ export interface Aviso {
 
 export type Regla = (archivos: ArchivosControl) => Aviso[]
 
-/** Un espacio (`"tipo": "espacio"`, D-395) no tiene hitos: las reglas de hitos no le tocan. */
-export const esEspacio = (a: ArchivosControl): boolean => !conHitos(tipoDeFicha(a.ficha))
+/** Un espacio (D-395) y un juego (D-403) no tienen hitos: las reglas de hitos no les tocan. */
+export const sinHitos = (a: ArchivosControl): boolean => !conHitos(tipoDeFicha(a.ficha))
 
 export function sinAcentos(t: string): string {
   return t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()

@@ -1457,6 +1457,8 @@ export type MapaProyecto =
       hitos: PasoCamino[] | null
       /** Solo en un espacio, que no tiene hitos: su trabajo (D-395). */
       espacio?: TrabajoDelEspacio
+      /** Solo en un juego, que tampoco: se ven sus frentes, sin nada en lugar de los hitos (D-406). */
+      juego?: true
       /** Los frentes con carpeta: el activo primero, después en el orden de la tabla «Módulos». */
       frentes: FrenteMapa[]
       /** Lo aprobado que todavía no empezó (MA-6, D-143). */

@@ -822,9 +822,10 @@ Hecho en el código el 2026-12-02: al abrir, cada cinco minutos, al entrar a un 
 Hecho el 2026-12-02: probado en Q-345, todo anduvo: los commits suben y bajan solos entre las dos PC, lo sin commit no se sube y cada proyecto se apaga en Ajustes › Git.
 
 ## T-154 — La variante del framework para un juego
-Estado: en curso · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T-1
+Estado: hecho · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T-1
 Lo que T-1 dejó para cuando haya un juego de verdad: el juego cambia desde la raíz (documento de diseño, una porción jugable antes que nada, motor y contenido como frentes en paralelo). Hoy un juego sigue los hitos de una app. El juego para probarla ya existe y la parte de juegos de la Biblioteca está desde el 2026-12-23 (D-399).
 El 2026-12-24 el usuario decidió que un juego no lleve hitos, solo frentes (D-403). La propuesta: `modulos/tipos/juego.md`. En lugar de los hitos se ven solo los frentes (D-406).
+Hecho el 2026-12-24: un juego se trabaja solo por sus frentes, en la PC, en el celular y en el framework; a los juegos que ya existen les llega como novedad (TP-I5).
 
 ## T-155 — El avance solo en paralelo
 Estado: hecho · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`

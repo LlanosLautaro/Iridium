@@ -2,7 +2,7 @@
 // orden, frente por frente. A la izquierda una tarjeta por frente (el nombre, lo que sigue, el robot si la IA avanza sola
 // y las preguntas que te esperan), el Núcleo, «Por empezar» y los archivados; al centro, el frente elegido: su
 // interruptor, sus preguntas y su camino (la pieza Camino, PZ-15) con el código, el tamaño y «sola» de cada paso. Antes
-// del hito 10 o sin frentes, el camino son los hitos (D-142). La tarjeta elegida se recuerda en la vista del proyecto
+// del hito 10 o sin frentes, el camino son los hitos (D-142); un juego no los tiene: solo sus frentes (D-406). La tarjeta elegida se recuerda en la vista del proyecto
 // (D-145). Se relee solo cuando cambia un documento del proyecto, sin mover la elegida ni lo desplegado. Los frentes en
 // uso sin nada por hacer se archivan: no están en la columna salvo con «Archivados» prendido, y ahí van en gris (D-152).
 import {
@@ -20,7 +20,7 @@ import {
   archivado,
   avanceDelFrente,
   EMPEZAR,
-  ESTADO_FRENTE,
+  estadoDeFrente,
   frentesConAvance,
   frentesSiPrendiera,
   frentesTrabajando,
@@ -79,7 +79,10 @@ function useMapa(ruta: string): MapaProyecto | null {
       setMapa(m)
     })
   }, [ruta])
-  useEffect(leer, [leer])
+  // El tipo vive en la ficha, no en un documento: si cambia con Frentes abierto, también se relee (TP-I5).
+  const tipo = usarEstado((s) => tarjetaDe(s.lista, ruta)?.tipo)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: el tipo solo dice cuándo releer
+  useEffect(leer, [leer, tipo])
   useDocsCambian(ruta, leer)
   // Empezar, juntar o terminar un frente en paralelo cambia lo que dice cada cabecera (PA-6).
   useEffect(
@@ -133,7 +136,7 @@ function InterruptorArchivados({ ruta, cuenta }: { ruta: string; cuenta: number 
   const ver = usarEstado((s) => vistaDe(s.vistas, ruta).mapaArchivados)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   return (
-    <label className="interruptor" title="Los frentes en uso sin nada por hacer">
+    <label className="interruptor" title="Los frentes sin nada por hacer">
       <input
         type="checkbox"
         role="switch"
@@ -252,7 +255,9 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
   const frente = m.frentes.find((f) => f.clave === elegida && tarjetas.some((t) => t.clave === f.clave))
   const empezar = m.porEmpezar.frentes.find((f) => `${EMPEZAR}${f.nombre}` === elegida)
   const todosArchivados = !m.hitos && m.frentes.length > 0 && tarjetas.length === 0
-  const soloHitos = tarjetas.length <= 1 && (!!m.hitos || !!m.espacio)
+  // Un juego sin frentes todavía (D-406): lo dice y, si hay algo suelto, muestra el Núcleo, sin una columna de uno.
+  const juegoVacio = !!m.juego && m.frentes.length + m.porEmpezar.frentes.length === 0
+  const soloHitos = juegoVacio || (tarjetas.length <= 1 && (!!m.hitos || !!m.espacio))
   const id = useId()
   // El ancho de la columna de los frentes (R-162): se arrastra de su borde y se recuerda.
   const anchoColumna = usarEstado((s) => s.preferencias.anchoColumnaFrentes)
@@ -260,6 +265,11 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
     <p className="gris-mapa">
       Todos los frentes están archivados: ninguno tiene nada por hacer. Activa «Archivados» para verlos.
     </p>
+  ) : juegoVacio ? (
+    <>
+      {tarjetas.length > 0 && <VistaNucleo ruta={ruta} m={m} />}
+      <SinFrentes />
+    </>
   ) : elegida === TRABAJO && m.espacio ? (
     <VistaTrabajo ruta={ruta} t={m.espacio} preguntas={m.nucleo} />
   ) : elegida === NUCLEO ? (
@@ -267,7 +277,7 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
   ) : empezar ? (
     <PorEmpezar key={empezar.nombre} ruta={ruta} f={empezar} />
   ) : frente ? (
-    <VistaFrente key={frente.clave} ruta={ruta} f={frente} />
+    <VistaFrente key={frente.clave} ruta={ruta} f={frente} juego={!!m.juego} />
   ) : (
     <VistaHitos ruta={ruta} m={m} />
   )
@@ -555,7 +565,7 @@ function PreguntasFrente({
   )
 }
 
-function VistaFrente({ ruta, f }: { ruta: string; f: FrenteMapa }) {
+function VistaFrente({ ruta, f, juego }: { ruta: string; f: FrenteMapa; juego?: boolean }) {
   const abrirDoc = usarEstado((s) => s.abrirDoc)
   const abrirTrabajo = usarEstado((s) => s.abrirTrabajo)
   const todoHecho = f.pasos.length > 0 && !f.pasos.some((p) => p.marca === 'viene' || p.marca === 'otro')
@@ -573,7 +583,7 @@ function VistaFrente({ ruta, f }: { ruta: string; f: FrenteMapa }) {
           </button>
         </h2>
         <span className={f.estado === 'otro' ? 'estado-frente fuera' : 'estado-frente'}>
-          {archivado(f) ? 'Archivado' : ESTADO_FRENTE[f.estado] || f.estadoTexto}
+          {estadoDeFrente(f, juego)}
         </span>
         <BotonParalelo ruta={ruta} f={f} />
         {(f.estado !== 'en uso' || queSigue(f.pasos)) && <InterruptorAvance ruta={ruta} carpeta={f.clave} />}
@@ -634,6 +644,21 @@ function InterruptorAvance({ ruta, carpeta }: { ruta: string; carpeta: string })
       />
       {prendido ? 'Avanza sola' : 'No avanza sola'}
     </label>
+  )
+}
+
+/** Un juego recién creado (D-406, maqueta `juego-vacio`): todavía no tiene frentes y cómo aparecen. */
+function SinFrentes() {
+  return (
+    <div className="recuadro vacio">
+      <div className="cuerpo-recuadro">
+        <strong>Todavía no hay frentes</strong>
+        <p>
+          Cuéntale a la IA qué juego quieres hacer. Abre un frente por cada parte: el mapa, el sonido, la
+          historia.
+        </p>
+      </div>
+    </div>
   )
 }
 

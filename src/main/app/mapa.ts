@@ -103,8 +103,8 @@ const MARCA_PASO: Partial<Record<EstadoPaso, PasoCamino['marca']>> = {
 }
 
 /**
- * `tipo`: el de la ficha (D-221), que da el nombre del hito 9 (TP-H4). Un espacio no tiene hitos, aunque su `estado.md`
- * todavía los nombre: en su lugar va su trabajo (D-395).
+ * `tipo`: el de la ficha (D-221), que da el nombre del hito 9 (TP-H4). Un espacio y un juego no tienen hitos, aunque su
+ * `estado.md` todavía los nombre: en su lugar va su trabajo (D-395) o nada, solo los frentes (D-406).
  */
 export function mapaDe(
   d: DocumentosProyecto,
@@ -130,7 +130,9 @@ export function mapaDe(
       hito: null,
       documento: null,
       hitos: null,
-      espacio: trabajoDelEspacio(leerTrabajo(d.texto(TRABAJO) ?? '').items),
+      ...(tipo === 'juego'
+        ? { juego: true as const }
+        : { espacio: trabajoDelEspacio(leerTrabajo(d.texto(TRABAJO) ?? '').items) }),
       frentes,
       porEmpezar,
       nucleo,

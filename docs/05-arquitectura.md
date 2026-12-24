@@ -133,7 +133,7 @@ Los archivos de cada proyecto son la fuente de verdad: el Centro los lee y los m
 
 | Entidad | Qué tiene | Dónde vive | Quién escribe |
 |---|---|---|---|
-| **Proyecto** | Carpeta, nombre, ficha (estado, descripción, ícono, archivado, `tipo`: `herramienta`, `juego` o `espacio` (sin hitos, D-395), sin él una app, D-221; `demo: true` en el proyecto que creó la demo, D-264) | `la carpeta de proyectos/<proyecto>/` y `.proyecto.json` | La IA; Iridium cambia el estado, archivado, el tipo y el ícono desde el menú de la tarjeta y crea la carpeta de un proyecto nuevo con la plantilla básica del framework (D-089, D-101) |
+| **Proyecto** | Carpeta, nombre, ficha (estado, descripción, ícono, archivado, `tipo`: `herramienta`, `juego` (sin hitos, solo frentes, D-403) o `espacio` (sin hitos, D-395), sin él una app, D-221; `demo: true` en el proyecto que creó la demo, D-264) | `la carpeta de proyectos/<proyecto>/` y `.proyecto.json` | La IA; Iridium cambia el estado, archivado, el tipo y el ícono desde el menú de la tarjeta y crea la carpeta de un proyecto nuevo con la plantilla básica del framework (D-089, D-101) |
 | **Estado** | Hito actual, tabla de hitos con su estado, en qué estamos, pendientes, preguntas abiertas, próximo paso | `docs/estado.md` | La IA |
 | **Hito** | Número, nombre, estado (palabra fija, D-019), documento, portón como lista | Tabla de `estado.md` + el documento del hito | La IA |
 | **Pregunta (`Q-n`)** | Código, pregunta, tipo, si frena, contexto, opciones, casillas, citas a otras secciones | `estado.md` › Preguntas abiertas | La IA |

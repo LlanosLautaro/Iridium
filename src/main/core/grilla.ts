@@ -67,7 +67,7 @@ export function armarTarjeta(d: DatosProyecto): TarjetaProyecto {
   const hito = base.hito && {
     ...base.hito,
     nombre: nombreDelHito(base.hito.numero, tipo, base.hito.nombre ?? '') || null,
-    // Un espacio no tiene hitos, aunque su `estado.md` todavía los nombre (D-395).
+    // Un espacio (D-395) y un juego (D-403) no tienen hitos, aunque su `estado.md` todavía los nombre.
     ...(conHitos(tipo) ? {} : { numero: null, nombre: null }),
   }
   return {

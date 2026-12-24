@@ -225,7 +225,8 @@ Además de lo que está en *Won't*:
 |---|---|
 | Motor | La IA con la que trabaja una conversación: Claude o Codex (OpenAI, con la cuenta de ChatGPT); se elige en el selector de modelo y la conversación sigue con la suya (D-240, D-241) |
 | Proyecto | Una carpeta de la carpeta de proyectos con `docs/estado.md` y su ficha; sigue el framework (D-095) |
-| Tipo de proyecto | App, herramienta personal, juego o espacio: se dice en la ficha y cambia los hitos (D-212, D-221, D-395) |
+| Tipo de proyecto | App, herramienta personal, juego o espacio: se dice en la ficha y cambia los hitos; un juego y un espacio no los tienen (D-212, D-221, D-395, D-403) |
+| Juego | Un proyecto que se trabaja por frentes que avanzan a la vez (el mapa, la historia, el sonido): no tiene hitos y su sección Frentes muestra solo los frentes (D-403, D-406) |
 | Espacio | Un proyecto de trabajos sueltos, sin una app que terminar: no tiene hitos y su sección Trabajo muestra lo que falta (D-395) |
 | Herramienta personal | Un proyecto que usa solo el usuario, para una tarea suya: exploración corta y su hito 9 es «Ponerla en uso» (D-213, D-218) |
 | Ponerla en uso | El hito 9 de una herramienta personal, en lugar del lanzamiento (D-213) |

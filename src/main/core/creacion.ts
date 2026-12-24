@@ -43,6 +43,10 @@ export const PLANTILLAS_PROYECTO_NUEVO = [
   'espacio/instrucciones-ia.md',
   'espacio/README-docs.md',
   'espacio/estado.md',
+  // Las de un juego, que se trabaja solo por frentes (D-403).
+  'juego/instrucciones-ia.md',
+  'juego/README-docs.md',
+  'juego/estado.md',
 ] as const
 
 export type PlantillasProyectoNuevo = Record<(typeof PLANTILLAS_PROYECTO_NUEVO)[number], string>
@@ -66,6 +70,22 @@ function hasta(texto: string, inicio: string): string {
   return i < 0 ? texto : `${lineas.slice(0, i).join('\n').trimEnd()}\n`
 }
 
+/** Lo que dicen «En qué estamos ahora» y «Próximo paso» de un proyecto recién creado. */
+const AL_CREAR: Record<'conHitos' | 'juego' | 'espacio', readonly [string, string]> = {
+  conHitos: [
+    'Proyecto recién creado con la plantilla básica: todavía no tiene la idea escrita.',
+    'Hito 0: escribir la idea cruda con lo que cuente el usuario.',
+  ],
+  juego: [
+    'Juego recién creado: todavía no dice qué juego es ni tiene frentes.',
+    'Escribir en `juego.md` qué juego es, con lo que cuente el usuario, y abrir los primeros frentes.',
+  ],
+  espacio: [
+    'Espacio recién creado: todavía no tiene trabajos anotados.',
+    'Anotar en `trabajo.md` lo primero que cuente el usuario y hacerlo.',
+  ],
+}
+
 /**
  * La plantilla básica de un proyecto nuevo (R-14, D-101): lo que Iridium escribe al crearlo, sin la IA. Las plantillas
  * del framework con el nombre, la fecha y el hito 0 en curso, y la ficha en `idea`. La idea, la descripción y el ícono
@@ -78,33 +98,25 @@ export function plantillaProyectoNuevo(
   tipo: TipoProyecto = 'app',
 ): ArchivoNuevo[] {
   const de = (archivo: keyof PlantillasProyectoNuevo) => p[archivo].replace(/\r\n/g, '\n')
-  const espacio = !conHitos(tipo)
-  const instrucciones = de(espacio ? 'espacio/instrucciones-ia.md' : 'instrucciones-ia.md')
+  // Un espacio y un juego no tienen hitos: su `estado.md`, su índice y sus instrucciones son otros, y no llevan perfil.
+  const propias = tipo === 'espacio' || tipo === 'juego' ? (`${tipo}/` as const) : ''
+  const [presente, proximo] = AL_CREAR[conHitos(tipo) ? 'conHitos' : tipo]
+  const instrucciones = de(`${propias}instrucciones-ia.md`)
     .replace(/^> Guardar en la raíz.*\n\n/m, '')
     .replace('[una frase de `00-idea.md`]', '(todavía sin escribir: sale de `docs/00-idea.md`)')
-  const estado = de(espacio ? 'espacio/estado.md' : 'estado.md')
+  const estado = de(`${propias}estado.md`)
     .replace('[nombre]', nombre)
     .replaceAll('AAAA-MM-DD', fecha)
     .replace('[N] — [Nombre] — en curso', '0 — Idea cruda — en curso')
     .replace('| 0 | Idea cruda | pendiente |', '| 0 | Idea cruda | en curso |')
-    .replace(
-      /^\[Hasta cinco renglones.*$/m,
-      espacio
-        ? 'Espacio recién creado: todavía no tiene trabajos anotados.'
-        : 'Proyecto recién creado con la plantilla básica: todavía no tiene la idea escrita.',
-    )
-    .replace(
-      /^\[Una acción concreta.*$/m,
-      espacio
-        ? 'Anotar en `trabajo.md` lo primero que cuente el usuario y hacerlo.'
-        : 'Hito 0: escribir la idea cruda con lo que cuente el usuario.',
-    )
+    .replace(/^\[Hasta cinco renglones.*$/m, presente)
+    .replace(/^\[Una acción concreta.*$/m, proximo)
     .replace(/^\*\*Leer antes:\*\* \[.*$/m, '**Leer antes:** nada todavía.')
   const ficha = {
     version: 1,
     descripcion: '',
     // Un espacio se usa desde el primer día: no hay nada que construir antes.
-    estado: espacio ? 'en-uso' : 'idea',
+    estado: tipo === 'espacio' ? 'en-uso' : 'idea',
     etiquetas: [],
     icono: null,
     archivado: false,
@@ -116,12 +128,12 @@ export function plantillaProyectoNuevo(
     { ruta: ARCHIVO_INSTRUCCIONES, texto: instrucciones },
     {
       ruta: 'docs/README.md',
-      texto: de(espacio ? 'espacio/README-docs.md' : 'README-docs.md').replaceAll('AAAA-MM-DD', fecha),
+      texto: de(`${propias}README-docs.md`).replaceAll('AAAA-MM-DD', fecha),
     },
     { ruta: 'docs/estado.md', texto: estado },
     { ruta: 'docs/trabajo.md', texto: `${hasta(de('trabajo.md'), '## T-1')}\n(nada todavía)\n` },
     { ruta: 'docs/decisiones.md', texto: hasta(de('decisiones.md'), '| D-001') },
-    ...(espacio
+    ...(!conHitos(tipo)
       ? []
       : [
           {

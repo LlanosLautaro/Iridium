@@ -21,7 +21,9 @@
 ## En qué estamos ahora
 **2026-12-24, los juegos van sin hitos (D-403):** lo decidiste en el chat: un juego se trabaja por frentes que avanzan a la vez. La propuesta está en `juego.md`, con lo investigado en `../../research/juegos-y-coordinador.md`. Elegiste que se vean solo los frentes, sin nada en lugar de los hitos (Q-568, D-406). Las maquetas ya están (Frentes y recién creado). En Q-572 elegiste que ninguna tarjeta, de ningún tipo, nombre hitos ni frentes (D-408).
 
-Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la calidad medida. Queda en la ruta la variante del juego (T-154).
+Construido el mismo día (TP-I5). A un juego que ya existe le llega la novedad «Un juego se trabaja por frentes, sin hitos», y su IA lo pasa con Ponerse al día.
+
+Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la calidad medida.
 
 **2026-12-22, el tipo sin hitos (T-278):** la propuesta está escrita (`sin-hitos.md`), con tres nombres y tres formas de verlo en maquetas vivas (`diseno/pantallas/sin-hitos-a.html`, `-b`, `-c` y `-tarjeta`). Elegiste Espacio (Q-550) y ver primero lo que falta (Q-551): D-395. Construido el 2026-12-23 (TP-I3); probado en Q-565, salvo «3 por hacer» en la tarjeta, que se va (T-343).
 
@@ -37,7 +39,8 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 - [x] Proponer cómo se trabaja un juego: sin hitos, por frentes, y dejarte la pregunta para elegir (D-403)
 - [x] Las maquetas de Frentes y de la tarjeta de un juego, solo con sus frentes (T-154, D-406)
 - [x] La tarjeta de todos los proyectos, sin hito, frente ni «por hacer» (T-343, D-408, TP-I4)
-- [ ] Construir el juego sin hitos: el framework y sus plantillas, lo que lee Iridium, su control y la novedad para los juegos que ya existen (T-154, grande, sola)
+- [x] Construir el juego sin hitos: el framework y sus plantillas, lo que lee Iridium, su control y la novedad para los juegos que ya existen (T-154, TP-I5)
+- [ ] Mirar tu juego con la forma nueva (Q-578)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -51,6 +54,7 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 |---|---|---|
 | TP-I1 | Iridium: el tipo en la ficha, Nuevo proyecto, la tarjeta y su menú, el aviso, el hito 9 con su nombre y la regla del control | hecho (probada en Q-341, 2026-12-02) |
 | TP-I2 | El framework: el campo en la ficha, las secciones «En una herramienta personal» de los hitos 1, 2, 9 y 10, y la novedad | hecho (probada en Q-344, 2026-12-02) |
+| TP-I5 | El juego sin hitos, solo con sus frentes: el framework, sus plantillas, lo que lee Iridium, el control y la novedad (T-154, D-403, D-406) | hecho (comprobado en `evidencia/TP-I5.md`; en prueba en Q-578) |
 | TP-I4 | La tarjeta dice solo qué es, su estado y su tipo (T-343, D-408) | hecho (comprobado en `evidencia/TP-I4.md`) |
 | TP-I3 | El tipo Espacio, sin hitos: el framework, la tarjeta, la sección Trabajo, el control y las novedades por tipo (T-278, D-395) | hecho (comprobado en `evidencia/TP-I3.md`; probado en Q-565) |
 
@@ -93,6 +97,30 @@ Lo hecho:
 - Al volver a cambiar el tipo, el pedido anterior que quedó citado sin mandar se saca (lo encontró el evaluador, `evidencia/TP-I3.md`).
 - Pruebas: `tests/tp3-espacio.test.ts` (10) y `tests/e2e/tp3-espacio.spec.ts` (4, con la app abierta).
 
+### TP-I5 — 2026-12-24
+Criterios (para el evaluador), con un juego que tiene frentes en curso, uno sin empezar y uno sin nada por hacer, y otro que antes fue una app y todavía tiene sus hitos escritos:
+- Nuevo proyecto explica que un juego se trabaja por frentes que avanzan a la vez, sin nombrar hitos.
+- Un juego recién creado dice en Frentes «Todavía no hay frentes» y cómo aparecen, sin huecos ni errores, y no muestra avisos del framework.
+- En Frentes de un juego no aparece ningún hito: ni en la cabecera, ni como tarjeta «Hitos», ni en el camino, aunque su `estado.md` todavía los tenga escritos.
+- Los frentes de un juego se ven como en una app: la lista con lo que sigue en cada uno, «Por empezar», «Archivados» y el camino del elegido.
+- El Núcleo aparece solo si hay preguntas o trabajo que no son de ningún frente, también cuando todavía no hay ningún frente.
+- Un frente hecho que vuelve a tener algo por hacer dice «En curso», no «En uso».
+- Pasar una app con hitos a Juego desde el menú de la tarjeta avisa que deja de mostrar los hitos y ofrece «Pedírselo a la IA», que deja el pedido citado sin mandarlo; al volver a App, los hitos reaparecen como estaban.
+- Pasar un espacio a Juego, o un juego a Espacio, avisa sin decir que deja de mostrar ni que vuelve a tener hitos.
+- En el celular, Frentes de un juego muestra los mismos frentes, sin hitos, y sin ninguno lo dice.
+- Una app y una herramienta siguen mostrando sus hitos como antes.
+- *(tu ojo)* Con los frentes solos se entiende cómo viene el juego.
+
+Lo hecho:
+- `conHitos` (`compartido/tipos-proyecto.ts`) dice que solo una app y una herramienta recorren hitos. El Mapa de un juego da sus frentes y nada en su lugar; el avance solo, su revisión y el control tampoco miran los hitos que hayan quedado escritos.
+- El estado de un frente en palabras sale de un solo lugar para la PC y el celular (`estadoDeFrente`): en un juego, uno hecho con algo por hacer dice «En curso».
+- El celular lo muestra sin actualizar su app.
+- Un juego nace en `idea`, sin perfil, con sus plantillas (`plantillas/juego/`); `juego.md` y el `estado.md` de cada frente los escribe la IA con las suyas.
+- El framework tiene su sección (`SKILL.md` › Un juego), que manda a las ocho entradas de Juegos de la Biblioteca; las referencias de los hitos ya no le hablan a un juego, y las novedades de hitos tampoco le tocan.
+- Los hitos que un juego ya recorrió quedan al final de su `estado.md` y sus documentos no se borran.
+- El evaluador encontró dos cosas, arregladas: en el celular, un juego sin frentes y con algo suelto mostraba solo el Núcleo, sin decir que no hay frentes (ahora lo dice el Núcleo); y si el tipo cambiaba en la ficha por fuera del menú, con Frentes abierto no se veía hasta volver a entrar.
+- Pruebas: `tests/tp5-juego.test.ts` (9) y `tests/e2e/tp5-juego.spec.ts` (5, con la app abierta).
+
 ### TP-I4 — 2026-12-24
 Criterios (para el evaluador), con una app con hitos y un frente en curso, un juego, un espacio con trabajos por hacer y una carpeta simple:
 - La tarjeta de cada proyecto dice su nombre, su descripción, su estado y su tipo: «en desarrollo · app», «en desarrollo · juego», «en uso · espacio».
@@ -122,5 +150,5 @@ Lo hecho:
 **Verificado:** `pnpm test` (1217 pasan; una de la ventanita de actualizar falló una vez con la suite cargada y pasa sola), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (211 pasan; la de Skills › Framework se había quedado atrás con la novedad de TP-I2 y ahora toma la última novedad sola).
 
 ## Próximo paso
-Construir el juego sin hitos (T-154), que va solo.
-**Leer antes:** `juego.md` › Las pantallas; `decisiones.md` › D-403 y D-408.
+Procesar Q-578 cuando la respondas: cómo se ve tu juego en Frentes y cómo quedó al ponerse al día.
+**Leer antes:** `juego.md` › Las pantallas; `evidencia/TP-I5.md`.

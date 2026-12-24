@@ -29,6 +29,7 @@ Al editar, cambiá solo lo necesario: conservá los campos que no conozcas y el 
 | `en-rescate` | abandonado, pero tiene algo útil para el proyecto que lo reemplaza (`reemplazadoPor`) |
 | `para-eliminar` | ya no aporta nada (o ya se rescató lo útil) |
 
+- Un juego no tiene hitos: pasa a `en-desarrollo` al abrir su primer frente; cuándo está `en-uso` lo dice el usuario.
 - Un espacio no tiene hitos: nace `en-uso` y así queda; lo demás lo decide el usuario.
 - `idea`, `en-desarrollo` y `en-uso` siguen al hito: al pasar un portón, si no corresponde, cambialo y decilo en una línea.
 - `pausado`, `descontinuado`, `en-rescate`, `para-eliminar` y `archivado` **los decide el usuario** (desde el menú de la tarjeta o con una `Q-n`). Podés sugerirlos, por ejemplo si un proyecto lleva meses quieto; nunca los aplicás solo.
@@ -40,7 +41,7 @@ Al editar, cambiá solo lo necesario: conservá los campos que no conozcas y el 
 |---|---|---|
 | App | sin el campo | algo que se usa y llega a otros, aunque sean pocos |
 | Herramienta personal | `"tipo": "herramienta"` | la usa solo el usuario, para una tarea suya (un programa, un bot, una página local, una extensión) |
-| Juego | `"tipo": "juego"` | historia, arte, música y mundo; por ahora, los hitos de una app |
+| Juego | `"tipo": "juego"` | mapa, historia, arte y sonido, por frentes que avanzan a la vez; no tiene hitos (`SKILL.md` › Un juego) |
 | Espacio | `"tipo": "espacio"` | trabajos sueltos sobre algo del usuario (su PC, una configuración, un registro), sin una app que terminar; no tiene hitos (`SKILL.md` › Un espacio) |
 
 - Lo elige el usuario al crear el proyecto y lo cambia desde el menú de la tarjeta. Vos lo escribís solo si te lo pide o si responde la `Q-n` que lo propone; una app no escribe `"tipo": "app"`, saca el campo.

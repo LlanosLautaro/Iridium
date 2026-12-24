@@ -110,7 +110,7 @@ describe('cambiar de tipo', () => {
       'Alfa ahora es una app: vuelve a tener hitos.',
     )
     expect(avisoAlCambiarTipo('Alfa', 'espacio', null, 'espacio')).toBeNull()
-    expect(avisoAlCambiarTipo('Alfa', 'juego', 1, 'herramienta')).toBeNull()
+    expect(avisoAlCambiarTipo('Alfa', 'herramienta', 1)).toBeNull()
     expect(pedidoAlCambiarTipo('Alfa', 'espacio')).toContain('› Un espacio')
     expect(pedidoAlCambiarTipo('Alfa', 'herramienta', 'espacio')).toContain(
       'pasó de espacio a herramienta personal',

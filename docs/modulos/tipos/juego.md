@@ -1,7 +1,7 @@
 # Un juego, sin hitos
 
 **Fecha:** 2026-12-24
-> Propuesta de T-154. Base: el chat del 2026-12-23 y 24 y `../../research/juegos-y-coordinador.md`. Q-572 contestada: la tarjeta, en D-408.
+> Construido el 2026-12-24 (TP-I5); lo que manda es el framework: `SKILL.md` › Un juego. Propuesta de T-154. Base: el chat del 2026-12-23 y 24 y `../../research/juegos-y-coordinador.md`. Q-572 contestada: la tarjeta, en D-408.
 
 ## Para qué
 Los hitos sirven para una app: primero qué es, después cómo se usa, cómo se construye y cómo se ve. Un juego no va en ese orden. El mapa, la historia, los modelos, el sonido y el clima avanzan a la vez, se influyen y pocas veces uno espera a otro. Hoy un juego lleva los hitos de una app y su tarjeta dice «UX» cuando lo que se está buscando es que la lluvia se sienta bien.
@@ -61,6 +61,6 @@ Para construir:
 - Nuevo proyecto todavía dice que un juego sigue los hitos de una app: su explicación cambia en el mismo cambio.
 
 ## Lo que sigue
-1. La tarjeta de todos los proyectos sin hitos ni frentes (T-343).
-2. En un solo cambio (D-086): el framework y sus plantillas, lo que lee Iridium, el control, las pruebas y la novedad para los juegos que ya existen.
-3. Pasar un juego de verdad al formato nuevo, cuando el usuario lo pida en ese proyecto.
+1. La tarjeta de todos los proyectos sin hitos ni frentes (T-343): hecha, TP-I4.
+2. En un solo cambio (D-086): el framework y sus plantillas, lo que lee Iridium, el control, las pruebas y la novedad para los juegos que ya existen: hecho, TP-I5.
+3. Pasar un juego de verdad al formato nuevo: le llega como novedad del framework y lo hace la IA de ese proyecto con Ponerse al día.

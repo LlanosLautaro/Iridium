@@ -39,8 +39,8 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Sin hitos · A, por hacer | Mapa y Frentes | pantallas/sin-hitos-a.html | 2026-12-23 16:45 |
 | Sin hitos · B, el registro | Mapa y Frentes | pantallas/sin-hitos-b.html | — |
 | Sin hitos · C, Frentes sin los hitos | Mapa y Frentes | pantallas/sin-hitos-c.html | — |
-| Un juego · Frentes | Mapa y Frentes | pantallas/juego-frentes.html | — |
-| Un juego · Frentes, recién creado | Mapa y Frentes | pantallas/juego-vacio.html | — |
+| Un juego · Frentes | Mapa y Frentes | pantallas/juego-frentes.html | 2026-12-24 17:30 |
+| Un juego · Frentes, recién creado | Mapa y Frentes | pantallas/juego-vacio.html | 2026-12-24 17:30 |
 | Frentes · Ahora: qué trabaja, la cola y los turnos | Mapa y Frentes | pantallas/hilos.html | — |
 | Frentes · un frente que espera el motor | Mapa y Frentes | pantallas/hilos-hilo.html | — |
 | Frentes · algo te necesita | Mapa y Frentes | pantallas/hilos-te-necesita.html | — |

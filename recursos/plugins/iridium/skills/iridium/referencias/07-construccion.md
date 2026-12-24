@@ -4,8 +4,6 @@
 
 **Duración típica:** la mayor parte del proyecto. Se trabaja en iteraciones de días o pocas semanas.
 
-**En un juego** (`"tipo": "juego"`), las pruebas se arman con `../biblioteca/juegos/pruebas-de-un-juego.md` desde la primera iteración.
-
 ## Antes de empezar
 - Confirma que los hitos 2, 4, 5 y 6 están cerrados (o que el usuario decidió explícitamente avanzar con huecos, registrado en `decisiones.md`).
 - Configura el repo según `05-arquitectura.md`: estructura, dependencias, linter/formateador, tests vacíos que corran, archivo de instrucciones para la IA en la raíz.

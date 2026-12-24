@@ -64,7 +64,8 @@ describe('el tipo (puro)', () => {
     expect(nombreDelHito(9, 'herramienta', 'Lanzamiento')).toBe('Ponerla en uso')
     expect(nombreDelHito(9, 'herramienta', '')).toBe('Ponerla en uso')
     expect(nombreDelHito(9, 'app', 'Lanzamiento')).toBe('Lanzamiento')
-    expect(nombreDelHito(9, 'juego', 'Ponerla en uso')).toBe('Lanzamiento')
+    // Un juego no tiene hitos (D-403): lo escrito queda como está.
+    expect(nombreDelHito(9, 'juego', 'Ponerla en uso')).toBe('Ponerla en uso')
     expect(nombreDelHito(7, 'herramienta', 'Construcción')).toBe('Construcción')
     expect(nombreDelHito(null, 'herramienta', 'Sin hito')).toBe('Sin hito')
   })
@@ -77,7 +78,7 @@ describe('el tipo (puro)', () => {
       'Alfa ahora es una herramienta personal. Sus hitos 1, 2, 9 y 10 cambian.',
     )
     expect(avisoAlCambiarTipo('Beta', 'juego', 10)).toBe(
-      'Beta ahora es un juego. Sus hitos 1, 2, 9 y 10 cambian.',
+      'Beta ahora es un juego: deja de mostrar los hitos. Sus documentos quedan como están.',
     )
     expect(avisoAlCambiarTipo('Beta', 'app', 9, 'herramienta')).toBe(
       'Beta ahora es una app. Sus hitos 1, 2, 9 y 10 cambian.',

@@ -2,7 +2,7 @@
 // por tema. Cada entrada dice su clase, para qué proyectos vale, cuándo se aplica, su fuente y cuándo se revisó; el
 // índice nombra todas y ninguna de más; el framework la nombra donde se usa. El control lo marca (D-086).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { basename, join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   entradasDelIndice,
@@ -391,17 +391,15 @@ describe('el framework apunta a la biblioteca', () => {
     expect(existsSync(join(MARCO, 'recetas'))).toBe(false)
   })
 
-  it('un juego va a la parte Juegos de la biblioteca, también desde sus hitos (T-149)', () => {
-    for (const [hito, entrada] of [
-      ['02-definicion', 'borrador-jugable'],
-      ['03-investigacion', 'motor'],
-      ['05-arquitectura', 'fluidez-y-guardado'],
-      ['07-construccion', 'pruebas-de-un-juego'],
-    ])
-      expect(readFileSync(join(MARCO, 'referencias', `${hito}.md`), 'utf8'), hito).toMatch(
-        new RegExp(`\\*\\*En un juego\\*\\*.*\`\\.\\./biblioteca/juegos/${entrada}\\.md\``),
-      )
-    expect(skill).toMatch(/Un \*\*juego\*\*.*`juegos\/borrador-jugable\.md`/)
+  it('un juego va a la parte Juegos de la biblioteca desde su sección, que nombra todas sus entradas (T-149, D-403)', () => {
+    const seccion = skill.split('### Un juego')[1]?.split('### Un espacio')[0] ?? ''
+    const entradas = mds(join(MARCO, '..', 'biblioteca', 'juegos'))
+    expect(entradas).toHaveLength(8)
+    for (const e of entradas) expect(seccion).toContain(`juegos/${basename(e)}`)
+    // Un juego no recorre hitos: sus referencias ya no le hablan.
+    const deHitos = mds(join(MARCO, 'referencias')).filter((r) => /^[0-9]{2}-/.test(basename(r)))
+    expect(deHitos.length).toBeGreaterThan(9)
+    for (const r of deHitos) expect(readFileSync(r, 'utf8'), r).not.toContain('**En un juego**')
   })
 
   it('lo que el framework cita de la biblioteca existe', () => {

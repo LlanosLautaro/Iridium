@@ -2,13 +2,15 @@
 
 **Clase:** guía
 **Para:** juego · escritorio
-**Se aplica:** al definir la primera versión de un juego (hito 2), al armar sus frentes y cuando el usuario quiere jugar algo antes de cerrar la UX.
+**Se aplica:** al empezar un juego, al armar sus frentes y cuando el usuario quiere jugar algo pronto.
 **Fuente:** propia, probada en un juego en primera persona hecho con Iridium (D-399)
 **Revisada:** 2026-12-23
 
-Un juego se juzga jugándolo: ninguna maqueta dice si caminar se siente bien, si una tormenta da miedo o si dan ganas de otro día. Por eso conviene llegar pronto a un borrador que se juega entero, aunque sea feo, y que se tira. En el juego donde se probó, ocho iteraciones de la IA dieron una vuelta completa jugable antes de cerrar la UX, y mucho de lo que hoy se sabe de fluidez y de personajes salió de ahí. El usuario lo jugó dos días seguidos y le dieron ganas de otro; falta que cuente cómo se sienten caminar, los sonidos y la gente.
+Un juego se juzga jugándolo: ninguna maqueta dice si caminar se siente bien, si una tormenta da miedo o si dan ganas de otro día. Por eso conviene llegar pronto a un borrador que se juega entero, aunque sea feo, y que se tira. En el juego donde se probó, ocho iteraciones de la IA dieron una vuelta completa jugable antes de tener las pantallas definidas, y mucho de lo que hoy se sabe de fluidez y de personajes salió de ahí. El usuario lo jugó dos días seguidos y le dieron ganas de otro; falta que cuente cómo se sienten caminar, los sonidos y la gente.
 
 ## Primero, qué juego es
+Va en `docs/juego.md`, una página (el framework: `SKILL.md` › Un juego).
+
 - **Una frase con el contraste que lo sostiene**, no una lista de funciones: qué se siente mal y qué alivia, qué se quiere y qué cuesta. Sirve para decidir qué entra: lo que no ayuda a esa frase pesa menos.
 - **La vuelta completa**, contada en un párrafo con un principio y un final (prepararse, salir, encontrar, volver, usarlo). Es lo que el borrador tiene que dejar jugar.
 - **La señal de que no funciona**, escrita antes: «da lo mismo estar adentro que afuera», «cada parte anda sola y juntas no hacen un juego».
@@ -16,7 +18,7 @@ Un juego se juzga jugándolo: ninguna maqueta dice si caminar se siente bien, si
 
 ## Los frentes
 - Las partes grandes van como frentes (por ejemplo: la casa y el cuerpo, el mundo, la gente), **juntas y en chico en una misma zona**. Una por vez tarda en parecerse a un juego; cada una como experimento aparte cuesta después unirlas. Si una se atrasa, se achica: ninguna se adelanta mucho a las otras.
-- **Cada cosa tiene un solo dueño**, en una tabla de la definición: quién la define y quiénes la usan. El clima lo define un frente y lo usan los tres; las armas y el daño, lo mismo. Sin esa tabla, dos frentes inventan la misma regla de dos maneras.
+- **Cada cosa tiene un solo dueño**, en la tabla de `docs/juego.md`: quién la define y quiénes la usan. El clima lo define un frente y lo usan los tres; las armas y el daño, lo mismo. Sin esa tabla, dos frentes inventan la misma regla de dos maneras.
 - **El borrador es su propio frente**, aparte de los otros, con su carpeta en `spikes/` y su botón en `scripts.md`.
 
 ## El borrador
