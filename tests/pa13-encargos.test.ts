@@ -1,0 +1,715 @@
+// PA-I13 (En paralelo, parte 7; T-339, D-414): la cola y los turnos de los encargos, sin tocar nada. Cada caso de
+// `docs/modulos/paralelo/encargos.md` › Las reglas, y `encargos.json` en disco.
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {
+  abiertoDe,
+  alAbrir,
+  type Borrador,
+  cambiar,
+  cancelar,
+  cerrar,
+  copiaCerrada,
+  copiaLimpia,
+  type DatosEncargos,
+  dejar,
+  type Encargo,
+  empezarADar,
+  empezo,
+  escribioElUsuario,
+  escribirEncargos,
+  fallaAlDar,
+  GUARDAR_MS,
+  leerEncargos,
+  MAXIMO_VUELTAS,
+  type Paso,
+  pedir,
+  pedirQueSuelte,
+  podar,
+  problemaDeRuta,
+  programaLanzado,
+  programaTermino,
+  type Quien,
+  queEspera,
+  queToca,
+  type Resultado,
+  SIN_ENCARGOS,
+  type Situacion,
+  soltar,
+  terminoDeResponder,
+  tomarRetenida,
+  turnoDado,
+  turnoNegado,
+  turnosDe,
+} from '../src/main/core/encargos'
+import { ARCHIVO_ENCARGOS, ArchivoEncargos } from '../src/main/infra/encargos'
+
+const ALFA = 'C:\\proyectos\\Alfa'
+const BETA = 'C:\\proyectos\\Beta'
+const CHAT: Quien = { proyecto: ALFA, encargo: 'chat' }
+
+const borrador = (frente: string, mas: Partial<Borrador> = {}): Borrador => ({
+  proyecto: ALFA,
+  frente,
+  titulo: `Lo de ${frente}`,
+  lograr: 'Que ande',
+  sabe: '',
+  comprobar: 'Abrirlo',
+  noTocar: '',
+  cambia: [`src/${frente}`],
+  trae: [],
+  entrega: [],
+  motor: false,
+  tamano: 'chico',
+  despuesDe: [],
+  ...mas,
+})
+
+const situacion = (mas: Partial<Situacion> = {}): Situacion => ({
+  aLaVez: 4,
+  otrosTrabajando: 0,
+  hayUso: true,
+  respondiendo: new Set(),
+  chatRespondiendo: [],
+  ocupadas: [],
+  copiasAjenas: [],
+  motoresAjenos: [],
+  dandose: [],
+  trabados: new Map(),
+  ...mas,
+})
+
+function bien(r: Resultado): DatosEncargos {
+  if (!r.ok) throw new Error(r.falta.join(' · '))
+  return r.datos
+}
+const falta = (r: Resultado) => (r.ok ? [] : r.falta)
+
+/** La cola con esos encargos: E-1, E-2… */
+const cola = (...b: Borrador[]) => b.reduce((d, x, i) => bien(dejar(d, x, i + 1)), SIN_ENCARGOS)
+const e = (d: DatosEncargos, id: string): Encargo => {
+  const x = d.encargos.find((y) => y.id === id)
+  if (!x) throw new Error(`no está ${id}`)
+  return x
+}
+const de = (id: string, proyecto = ALFA): Quien => ({ proyecto, encargo: id })
+const arrancar = (d: DatosEncargos, ...ids: string[]) =>
+  ids.reduce((n, id) => empezo(n, id, { copia: `D:\\copias\\${e(n, id).frente}`, chat: `chat-${id}` }, 10), d)
+/** Pide la carpeta (y el motor) y la recibe. */
+const conCarpeta = (d: DatosEncargos, q: Quien, motor = false) =>
+  turnoDado(
+    empezarADar(bien(pedir(d, q, motor ? ['carpeta', 'motor'] : ['carpeta'], 20)), q, 21),
+    q,
+    true,
+    22,
+  )
+const abre = (pasos: Paso[]) => pasos.flatMap((p) => (p.que === 'abrir' ? [p.encargo] : []))
+const da = (pasos: Paso[]) => pasos.flatMap((p) => (p.que === 'dar' ? [p.quien.encargo] : []))
+const programa = (id: string, turno: 'motor' | 'pruebas', pid = 100, proyecto = ALFA) => ({
+  pid,
+  nacio: 5,
+  hijos: [],
+  orden: 'armar.bat',
+  carpeta: ALFA,
+  proyecto,
+  encargo: id,
+  turno,
+  salida: 'C:\\salida.txt',
+})
+
+describe('dejar un encargo', () => {
+  it('rechaza el incompleto y dice todo lo que falta', () => {
+    const r = dejar(SIN_ENCARGOS, borrador('', { titulo: ' ', lograr: '', comprobar: '', cambia: [] }), 1)
+    expect(falta(r)).toHaveLength(5)
+  })
+
+  it('una ruta que sale del proyecto, entra en .git o no dice qué es, lo rechaza', () => {
+    for (const mala of [
+      '..\\otro',
+      'src/../../x',
+      'C:/x',
+      '/x',
+      '.git/config',
+      'a/.GIT.',
+      'GIT~1/x',
+      'src/*',
+      '',
+      '.',
+      'a. /b',
+      'x:y',
+    ]) {
+      expect(problemaDeRuta(mala), mala).not.toBeNull()
+      expect(dejar(SIN_ENCARGOS, borrador('armas', { cambia: [mala] }), 1).ok, mala).toBe(false)
+    }
+    for (const buena of ['src/armas/', 'Content\\Armas', './docs', '.gitignore', 'Mi carpeta/a.b'])
+      expect(problemaDeRuta(buena), buena).toBeNull()
+  })
+
+  it('si entrega archivos, pide la hoja; dos no van al mismo lugar', () => {
+    const entrega = [{ de: 'armas/a.fbx', a: 'Content/a.fbx' }]
+    expect(falta(dejar(SIN_ENCARGOS, borrador('armas', { entrega }), 1))[0]).toContain('hoja')
+    expect(dejar(SIN_ENCARGOS, borrador('armas', { entrega, hoja: 'docs/hoja.md', cambia: [] }), 1).ok).toBe(
+      true,
+    )
+    const dos = [...entrega, { de: 'armas/b.fbx', a: 'content/A.fbx' }]
+    expect(falta(dejar(SIN_ENCARGOS, borrador('armas', { entrega: dos, hoja: 'h.md' }), 1))[0]).toContain(
+      'mismo lugar',
+    )
+  })
+
+  it('no espera a uno que no está, se canceló o lo espera a él', () => {
+    const d = cola(borrador('armas'), borrador('clima', { despuesDe: ['E-1'] }))
+    expect(dejar(d, borrador('mapa', { despuesDe: ['E-9'] }), 1).ok).toBe(false)
+    expect(falta(cambiar(d, 'E-1', { despuesDe: ['E-2'] }, 5))[0]).toContain('a su vez espera')
+    const c = bien(cancelar(d, 'E-1', false, 5))
+    expect(falta(dejar(c, borrador('mapa', { despuesDe: ['E-1'] }), 6))[0]).toContain('canceló')
+  })
+
+  it('cambiar uno en marcha no lo deja pisar a otro en marcha', () => {
+    const d = arrancar(cola(borrador('armas'), borrador('clima')), 'E-1', 'E-2')
+    expect(falta(cambiar(d, 'E-1', { cambia: ['src/clima/lluvia.ts'] }, 5))[0]).toContain('Lo de clima')
+    expect(cambiar(d, 'E-1', { cambia: ['src/armas', 'src/sonido'] }, 5).ok).toBe(true)
+  })
+})
+
+describe('cuándo arranca uno de la cola', () => {
+  it('tres que no se pisan arrancan juntos', () => {
+    expect(abre(queToca(cola(borrador('armas'), borrador('clima'), borrador('mapa')), situacion()))).toEqual([
+      'E-1',
+      'E-2',
+      'E-3',
+    ])
+  })
+
+  it('el que se pisa espera y no frena a los de atrás, sin mirar mayúsculas y contando lo que entrega', () => {
+    const d = cola(
+      borrador('armas', {
+        cambia: [],
+        entrega: [{ de: 'a.uasset', a: 'Content/Armas/a.uasset' }],
+        hoja: 'h.md',
+      }),
+      borrador('manos', { cambia: ['content/armas'] }),
+      borrador('clima'),
+    )
+    expect(abre(queToca(d, situacion()))).toEqual(['E-1', 'E-3'])
+    expect(queEspera(arrancar(d, 'E-1'), 'E-2', situacion())).toContain('los dos cambian')
+  })
+
+  it('en otro proyecto, las mismas rutas no chocan', () => {
+    const d = cola(borrador('armas'), borrador('armas', { proyecto: BETA }))
+    expect(abre(queToca(d, situacion()))).toEqual(['E-1', 'E-2'])
+  })
+
+  it('espera a que el otro esté juntado, no solo hecho', () => {
+    let d = arrancar(cola(borrador('armas'), borrador('clima', { despuesDe: ['E-1'] })), 'E-1')
+    d = bien(cerrar(d, 'E-1', 'Listo', true, 30))
+    expect(abre(queToca(d, situacion()))).toEqual([])
+    d = turnoDado(empezarADar(d, de('E-1'), 31), de('E-1'), false, 32)
+    expect(abre(queToca(d, situacion()))).toEqual(['E-2'])
+  })
+
+  it('uno por frente, y no con una copia abierta por otra vía', () => {
+    const d = cola(borrador('armas'), borrador('armas', { cambia: ['src/otra'] }))
+    expect(abre(queToca(d, situacion()))).toEqual(['E-1'])
+    const ajena = situacion({ copiasAjenas: [{ proyecto: 'c:/proyectos/alfa', frente: 'armas' }] })
+    expect(queToca(d, ajena)).toEqual([])
+  })
+
+  it('cuenta el lugar, también el del avance solo de otros proyectos, y el uso', () => {
+    const d = cola(borrador('armas'), borrador('clima'), borrador('mapa'))
+    expect(abre(queToca(d, situacion({ aLaVez: 3, otrosTrabajando: 1 })))).toEqual(['E-1', 'E-2'])
+    expect(queToca(d, situacion({ hayUso: false }))).toEqual([])
+    expect(queEspera(d, 'E-1', situacion({ hayUso: false }))).toContain('uso')
+  })
+
+  it('uno quieto no ocupa lugar', () => {
+    let d = arrancar(cola(borrador('armas'), borrador('clima')), 'E-1')
+    d = bien(pedir(d, de('E-1'), ['carpeta'], 20))
+    expect(abre(queToca(d, situacion({ aLaVez: 1, chatRespondiendo: [ALFA] })))).toEqual(['E-2'])
+  })
+
+  it('el que abrió un mensaje tuyo va antes que la cola', () => {
+    const d = bien(dejar(cola(borrador('armas')), borrador('clima', { cambia: [], comprobar: '' }), 5, true))
+    expect(abre(queToca(d, situacion({ aLaVez: 1 })))).toEqual(['E-2'])
+  })
+
+  it('no trabaja hasta que la conversación empezó', () => {
+    const d = cola(borrador('armas'))
+    queToca(d, situacion())
+    expect(e(d, 'E-1').estado).toBe('cola')
+    expect(e(arrancar(d, 'E-1'), 'E-1').estado).toBe('trabajando')
+  })
+})
+
+describe('los turnos', () => {
+  const dos = () => arrancar(cola(borrador('armas'), borrador('clima')), 'E-1', 'E-2')
+
+  it('la carpeta y el motor se dan juntos o ninguno', () => {
+    let d = arrancar(cola(borrador('armas'), borrador('clima', { proyecto: BETA })), 'E-1', 'E-2')
+    d = conCarpeta(d, de('E-2', BETA), true)
+    d = bien(pedir(d, de('E-1'), ['carpeta', 'motor'], 30))
+    expect(da(queToca(d, situacion()))).toEqual([])
+    expect(queEspera(d, 'E-1', situacion())).toContain('el motor')
+    expect(turnosDe(empezarADar(d, de('E-1'), 31), de('E-1'))).toEqual([])
+    d = bien(soltar(d, de('E-2', BETA), 'todo', 40))
+    expect(queToca(d, situacion())).toContainEqual({
+      que: 'dar',
+      quien: de('E-1'),
+      turnos: ['carpeta', 'motor'],
+    })
+  })
+
+  it('una carpeta por proyecto, por orden de llegada', () => {
+    let d = bien(pedir(dos(), de('E-2'), ['carpeta'], 20))
+    d = bien(pedir(d, de('E-1'), ['carpeta'], 21))
+    expect(da(queToca(d, situacion()))).toEqual(['E-2'])
+  })
+
+  it('el que no puede recibir todo no frena a los demás', () => {
+    let d = arrancar(
+      cola(borrador('armas'), borrador('clima'), borrador('mapa', { proyecto: BETA })),
+      'E-1',
+      'E-2',
+      'E-3',
+    )
+    d = conCarpeta(d, de('E-3', BETA), true)
+    d = bien(pedir(d, de('E-1'), ['carpeta', 'motor'], 30))
+    d = bien(pedir(d, de('E-2'), ['carpeta'], 31))
+    expect(da(queToca(d, situacion()))).toEqual(['E-2'])
+  })
+
+  it('espera a que el chat del proyecto calle; al chat, cuando pide él, no se le exige', () => {
+    const responde = situacion({ chatRespondiendo: [ALFA] })
+    const d = bien(pedir(dos(), de('E-1'), ['carpeta'], 20))
+    expect(da(queToca(d, responde))).toEqual([])
+    expect(da(queToca(bien(pedir(SIN_ENCARGOS, CHAT, ['carpeta'], 20)), responde))).toEqual(['chat'])
+  })
+
+  it('la copia tiene que estar quieta, salvo que sea su IA la que espera la respuesta', () => {
+    const d = bien(pedir(dos(), de('E-1'), ['carpeta'], 20))
+    const respondiendo = new Set(['E-1'])
+    expect(da(queToca(d, situacion({ respondiendo })))).toEqual([])
+    expect(da(queToca(d, situacion({ respondiendo, quienPide: de('E-1') })))).toEqual(['E-1'])
+  })
+
+  it('espera mientras Iridium usa la carpeta para otra cosa o el disco no deja', () => {
+    const d = bien(pedir(dos(), de('E-1'), ['carpeta'], 20))
+    expect(
+      da(queToca(d, situacion({ ocupadas: [{ proyecto: ALFA, por: 'se está sincronizando' }] }))),
+    ).toEqual([])
+    const sinDisco = situacion({ trabados: new Map([['E-1', 'No hay lugar en el disco']]) })
+    expect(da(queToca(d, sinDisco))).toEqual([])
+    expect(queEspera(d, 'E-1', sinDisco)).toBe('No hay lugar en el disco')
+  })
+
+  it('un motor tuyo abierto frena el motor, y la carpeta solo si se pisan', () => {
+    const unreal = situacion({ motoresAjenos: [{ nombre: 'Unreal', proyecto: ALFA, carpeta: 'src/armas' }] })
+    let d = bien(pedir(dos(), de('E-1'), ['carpeta'], 20))
+    d = bien(pedir(d, de('E-2'), ['carpeta'], 21))
+    expect(da(queToca(d, unreal))).toEqual(['E-2'])
+    expect(queEspera(d, 'E-1', unreal)).toContain('cierres Unreal')
+    const conMotor = bien(pedir(dos(), de('E-2'), ['carpeta', 'motor'], 20))
+    expect(da(queToca(conMotor, situacion({ motoresAjenos: [{ nombre: 'Godot' }] })))).toEqual([])
+  })
+
+  it('si abres el tuyo mientras lo usa, avisa y le pide una sola vez que suelte', () => {
+    const s = situacion({ motoresAjenos: [{ nombre: 'Unreal' }] })
+    let d = conCarpeta(dos(), de('E-1'), true)
+    expect(queToca(d, s)).toEqual([{ que: 'motor-abierto', encargo: 'E-1', motor: 'Unreal' }])
+    d = pedirQueSuelte(d, 'E-1', 'Unreal')
+    expect(queToca(d, s)).toEqual([
+      { que: 'despertar', encargo: 'E-1', avisos: [{ por: 'soltar', detalle: 'Unreal' }] },
+    ])
+  })
+
+  it('un corte a mitad de dar la carpeta la deja con dueño y se sigue', () => {
+    const uno = arrancar(cola(borrador('armas')), 'E-1')
+    let d = empezarADar(bien(pedir(uno, de('E-1'), ['carpeta'], 20)), de('E-1'), 21)
+    d = alAbrir(leerEncargos(escribirEncargos(d)), 50)
+    expect(e(d, 'E-1').estado).toBe('trabajando')
+    expect(queToca(d, situacion())).toEqual([
+      { que: 'dar', quien: de('E-1'), turnos: ['carpeta'], retoma: true },
+    ])
+    expect(queToca(d, situacion({ dandose: [ALFA] }))).toEqual([])
+    d = turnoDado(d, de('E-1'), false, 60)
+    expect(queToca(d, situacion())).toEqual([
+      { que: 'despertar', encargo: 'E-1', avisos: [{ por: 'turno' }] },
+    ])
+  })
+
+  it('si falla al llevar los archivos, prueba una vez más y después pasa al chat del proyecto', () => {
+    let d = empezarADar(bien(pedir(dos(), de('E-1'), ['carpeta', 'motor'], 20)), de('E-1'), 21)
+    d = fallaAlDar(d, de('E-1'), 'tomado', 22)
+    expect(da(queToca(d, situacion()))).toEqual(['E-1'])
+    d = fallaAlDar(d, de('E-1'), 'tomado', 23)
+    expect(d.turnos).toEqual([{ que: 'carpeta', ...CHAT, desde: 21, paso: 'retenido' }])
+    expect(e(d, 'E-1').estado).toBe('frenado')
+    expect(queToca(d, situacion())).toEqual([])
+    expect(bien(soltar(d, CHAT, 'todo', 30)).turnos).toEqual([])
+  })
+
+  it('no se puede quedar con el motor y esperar la carpeta', () => {
+    let d = bien(pedir(dos(), de('E-1'), ['motor'], 20, 'armar.bat'))
+    d = programaLanzado(d, programa('E-1', 'motor'), 21)
+    expect(pedir(d, de('E-1'), ['carpeta'], 22).ok).toBe(false)
+    expect(pedir(dos(), de('E-1'), ['motor'], 22).ok).toBe(false)
+  })
+
+  it('no suelta con un programa suyo abierto; al soltar la carpeta va también el motor, y quedan las huellas', () => {
+    let d = conCarpeta(dos(), de('E-1'), true)
+    d = programaLanzado(d, programa('E-1', 'motor'), 23)
+    expect(falta(soltar(d, de('E-1'), 'todo', 24))[0]).toContain('armar.bat')
+    d = programaTermino(d, { pid: 100, nacio: 5 }, 0, true, 25)
+    expect(turnosDe(d, de('E-1'))).toHaveLength(2)
+    d = bien(soltar(d, de('E-1'), 'todo', 26, { 'a.uasset': 'abc' }))
+    expect(d.turnos).toEqual([])
+    expect(e(d, 'E-1').huellas).toEqual({ 'a.uasset': 'abc' })
+  })
+})
+
+describe('correr un programa', () => {
+  const base = () => arrancar(cola(borrador('armas'), borrador('clima')), 'E-1', 'E-2')
+
+  it('con el turno ocupado guarda la orden, la lanza cuando toca y despierta al terminar', () => {
+    let d = programaLanzado(base(), programa('E-2', 'pruebas'), 20)
+    d = bien(pedir(d, de('E-1'), ['pruebas'], 21, 'probar.bat'))
+    expect(queToca(d, situacion())).toEqual([])
+    d = programaTermino(d, { pid: 100, nacio: 5 }, 0, true, 22)
+    expect(queToca(d, situacion())).toEqual([
+      { que: 'lanzar', quien: de('E-1'), turno: 'pruebas', orden: 'probar.bat' },
+    ])
+    d = programaLanzado(d, { ...programa('E-1', 'pruebas', 101), orden: 'probar.bat' }, 23)
+    expect(e(d, 'E-1').pide).toBeUndefined()
+    d = programaTermino(d, { pid: 101, nacio: 5 }, 1, false, 24)
+    expect(d.turnos).toEqual([])
+    expect(e(d, 'E-1').avisos).toEqual([{ por: 'programa', detalle: 'probar.bat' }])
+  })
+
+  it('un número repetido por Windows no es el mismo programa', () => {
+    const d = programaLanzado(base(), programa('E-1', 'pruebas'), 20)
+    expect(programaTermino(d, { pid: 100, nacio: 999 }, 0, false, 21).turnos).toHaveLength(1)
+  })
+
+  it('el chat solo corre con la carpeta', () => {
+    expect(pedir(base(), CHAT, ['motor'], 20, 'x').ok).toBe(false)
+    expect(pedir(conCarpeta(base(), CHAT), CHAT, ['motor'], 30, 'x').ok).toBe(true)
+  })
+})
+
+describe('cuando la IA termina de responder', () => {
+  const uno = () => arrancar(cola(borrador('armas'), borrador('armas', { titulo: 'El otro' })), 'E-1')
+
+  it('cerró: Iridium pide la carpeta por él, junta y sigue el próximo del frente en la misma copia', () => {
+    let d = bien(cerrar(uno(), 'E-1', 'Listo', true, 20))
+    expect(queToca(d, situacion({ hayUso: false }))).toEqual([
+      { que: 'dar', quien: de('E-1'), turnos: ['carpeta'] },
+    ])
+    d = turnoDado(empezarADar(d, de('E-1'), 21), de('E-1'), false, 22)
+    expect(d.turnos).toEqual([])
+    expect(queToca(d, situacion())).toEqual([{ que: 'abrir', encargo: 'E-2' }])
+    d = arrancar(d, 'E-2')
+    expect(e(d, 'E-1').copia).toBeUndefined()
+    d = bien(cerrar(d, 'E-2', 'Listo', false, 30))
+    const copia = 'D:\\copias\\armas'
+    expect(queToca(d, situacion())).toEqual([{ que: 'cerrar-copia', encargo: 'E-2', copia }])
+    expect(queToca(copiaCerrada(d, copia), situacion())).toEqual([])
+  })
+
+  it('no se cierra con la carpeta ni con un programa abierto', () => {
+    expect(falta(cerrar(conCarpeta(uno(), de('E-1')), 'E-1', 'x', true, 30))[0]).toContain('carpeta')
+    const d = programaLanzado(uno(), programa('E-1', 'pruebas'), 20)
+    expect(falta(cerrar(d, 'E-1', 'x', true, 30))[0]).toContain('armar.bat')
+  })
+
+  it('si pidió un turno, tiene un programa o algo de fondo, espera', () => {
+    const pide = bien(pedir(uno(), de('E-1'), ['carpeta'], 20))
+    const corre = programaLanzado(uno(), programa('E-1', 'pruebas'), 20)
+    for (const d of [pide, corre]) {
+      expect(terminoDeResponder(d, 'E-1', { como: 'bien' }, 30)).toEqual(d)
+      expect(terminoDeResponder(d, 'E-1', { como: 'corte' }, 30)).toEqual(d)
+    }
+    expect(terminoDeResponder(uno(), 'E-1', { como: 'bien', deFondo: true }, 30)).toEqual(uno())
+  })
+
+  it('si no espera nada, se le pide una vez que cierre; después se frena, y a la segunda no se lanza más', () => {
+    const sinCerrar = (x: DatosEncargos) => {
+      let d = terminoDeResponder(x, 'E-1', { como: 'bien' }, 30)
+      expect(queToca(d, situacion())).toEqual([
+        { que: 'despertar', encargo: 'E-1', avisos: [{ por: 'cerrar' }] },
+      ])
+      d = empezo(d, 'E-1', {}, 31)
+      return terminoDeResponder(d, 'E-1', { como: 'bien' }, 32)
+    }
+    let d = sinCerrar(conCarpeta(uno(), de('E-1')))
+    expect(e(d, 'E-1')).toMatchObject({ estado: 'frenado', frenadoPor: 'sin-cerrar', frenos: 1 })
+    expect(d.turnos[0]).toMatchObject({ encargo: 'E-1', paso: 'retenido' })
+    expect(queToca(d, situacion())).toEqual([{ que: 'retomar', encargo: 'E-1' }])
+    d = sinCerrar(empezo(d, 'E-1', {}, 40))
+    expect(queToca(d, situacion())).toEqual([])
+    // Una carpeta nunca queda sin salida: la tiene el chat del proyecto.
+    expect(d.turnos[0]).toMatchObject({ encargo: 'chat', paso: 'retenido' })
+    expect(queEspera(d, 'E-1', situacion())).toContain('dos veces')
+  })
+
+  it('si lo detuviste, espera tu mensaje con la carpeta retenida, y no cuenta como freno', () => {
+    let d = terminoDeResponder(conCarpeta(uno(), de('E-1'), true), 'E-1', { como: 'detenida' }, 30)
+    expect(e(d, 'E-1')).toMatchObject({ frenadoPor: 'usuario', frenos: 0 })
+    expect(d.turnos.map((t) => [t.que, t.paso])).toEqual([['carpeta', 'retenido']])
+    expect(queToca(d, situacion())).toEqual([])
+    expect(bien(tomarRetenida(d, ALFA, 31)).turnos[0]?.encargo).toBe('chat')
+    expect(abiertoDe(d, ALFA, 'armas')?.id).toBe('E-1')
+    d = escribioElUsuario(d, 'E-1', 32)
+    expect(e(d, 'E-1').estado).toBe('trabajando')
+    expect(d.turnos[0]?.paso).toBe('dado')
+  })
+
+  it('si lo detienes mientras se le da la carpeta, se termina de dar y queda retenida', () => {
+    let d = empezarADar(bien(pedir(uno(), de('E-1'), ['carpeta'], 20)), de('E-1'), 21)
+    d = terminoDeResponder(d, 'E-1', { como: 'detenida' }, 22)
+    expect(d.turnos[0]?.paso).toBe('dando')
+    expect(turnoDado(d, de('E-1'), false, 23).turnos[0]?.paso).toBe('retenido')
+  })
+
+  it('un corte vuelve primero, con su chat y su carpeta, y no cuenta como freno; el motor, solo con su programa', () => {
+    let d = bien(dejar(uno(), borrador('clima'), 5))
+    d = terminoDeResponder(conCarpeta(d, de('E-1'), true), 'E-1', { como: 'corte' }, 30)
+    expect(e(d, 'E-1')).toMatchObject({ estado: 'cola', cortado: true, frenos: 0, chat: 'chat-E-1' })
+    expect(d.turnos.map((t) => t.que)).toEqual(['carpeta'])
+    expect(queToca(d, situacion({ aLaVez: 1 }))).toEqual([{ que: 'retomar', encargo: 'E-1' }])
+  })
+
+  it('con el chat perdido, se prueba una vez en uno nuevo', () => {
+    const d = terminoDeResponder(uno(), 'E-1', { como: 'error', sinChat: true }, 30)
+    expect(e(d, 'E-1').chat).toBeUndefined()
+    expect(queToca(d, situacion())).toEqual([{ que: 'retomar', encargo: 'E-1' }])
+    const otra = terminoDeResponder(empezo(d, 'E-1', {}, 31), 'E-1', { como: 'error' }, 32)
+    expect(queToca(otra, situacion())).toEqual([])
+  })
+
+  it('uno cerrado que choca al juntar no cuenta como hecho: lo resuelve su frente, y no sin fin', () => {
+    let d = uno()
+    for (let i = 0; i < MAXIMO_VUELTAS; i++) {
+      d = empezarADar(bien(cerrar(d, 'E-1', 'Listo', true, 20)), de('E-1'), 21)
+      d = turnoNegado(d, de('E-1'), 'choca en a.ts', false, 22)
+      expect(d.turnos).toEqual([])
+      expect(e(d, 'E-1')).toMatchObject({
+        estado: 'trabajando',
+        avisos: [{ por: 'negado', detalle: 'choca en a.ts' }],
+      })
+      d = empezo(d, 'E-1', {}, 23)
+    }
+    d = turnoNegado(bien(cerrar(d, 'E-1', 'Listo', true, 24)), de('E-1'), 'choca', false, 25)
+    expect(e(d, 'E-1').estado).toBe('frenado')
+    expect(queToca(d, situacion())).toEqual([])
+  })
+})
+
+describe('cancelar', () => {
+  const uno = () => arrancar(cola(borrador('armas'), borrador('armas', { titulo: 'El otro' })), 'E-1')
+
+  it('sin empezar, sale de la cola y sigue el otro', () => {
+    const d = bien(cancelar(cola(borrador('armas'), borrador('armas')), 'E-1', false, 5))
+    expect(queToca(d, situacion())).toEqual([{ que: 'abrir', encargo: 'E-2' }])
+  })
+
+  it('sin conservar, aparta lo hecho antes de seguir y la carpeta pasa al chat', () => {
+    let d = bien(cancelar(conCarpeta(uno(), de('E-1')), 'E-1', false, 30))
+    expect(d.turnos[0]).toMatchObject({ encargo: 'chat', paso: 'retenido' })
+    expect(queToca(d, situacion({ respondiendo: new Set(['E-1']) }))).toEqual([])
+    expect(queToca(d, situacion())).toEqual([{ que: 'limpiar-copia', encargo: 'E-1' }])
+    d = copiaLimpia(d, 'E-1')
+    expect(queToca(d, situacion())).toEqual([{ que: 'abrir', encargo: 'E-2' }])
+  })
+
+  it('conservando, se junta; si choca, se aparta', () => {
+    const d = bien(cancelar(uno(), 'E-1', true, 30))
+    expect(da(queToca(d, situacion()))).toEqual(['E-1'])
+    const dando = empezarADar(d, de('E-1'), 31)
+    expect(abre(queToca(turnoDado(dando, de('E-1'), false, 32), situacion()))).toEqual(['E-2'])
+    expect(queToca(turnoNegado(dando, de('E-1'), 'choca', false, 32), situacion())[0]?.que).toBe(
+      'limpiar-copia',
+    )
+  })
+
+  it('si se cancela mientras se daba la carpeta, terminar de darla no se la devuelve', () => {
+    let d = empezarADar(bien(pedir(uno(), de('E-1'), ['carpeta'], 20)), de('E-1'), 21)
+    d = bien(cancelar(d, 'E-1', false, 22))
+    expect(turnoDado(d, de('E-1'), false, 23)).toEqual(d)
+  })
+
+  it('uno ya junto no se cancela', () => {
+    expect(cancelar(bien(cerrar(uno(), 'E-1', 'Listo', false, 20)), 'E-1', true, 21).ok).toBe(false)
+  })
+})
+
+describe('encargos.json', () => {
+  let carpeta: string
+  beforeEach(async () => {
+    carpeta = await mkdtemp(join(tmpdir(), 'encargos-'))
+  })
+  afterEach(() => rm(carpeta, { recursive: true, force: true }))
+
+  it('al reabrir, todo sigue donde estaba', async () => {
+    const uno = new ArchivoEncargos(carpeta)
+    await uno.cambiar((d) => bien(dejar(d, borrador('armas'), 1)))
+    await uno.cambiar((d) => conCarpeta(arrancar(d, 'E-1'), de('E-1'), true))
+    await uno.cambiar((d) => programaLanzado(d, programa('E-1', 'motor'), 30))
+    await uno.cambiar((d) => bien(dejar(d, borrador('clima', { proyecto: BETA }), 31)))
+    const otro = await new ArchivoEncargos(carpeta).leer()
+    expect(otro).toEqual(await uno.leer())
+    // El que espera su programa sigue igual; sin él, se cortó.
+    expect(alAbrir(otro, 40)).toEqual(otro)
+    const sin = alAbrir(programaTermino(otro, { pid: 100, nacio: 5 }, 0, true, 39), 40)
+    expect(e(sin, 'E-1').cortado).toBe(true)
+  })
+
+  it('dos cambios a la vez no se pisan', async () => {
+    const a = new ArchivoEncargos(carpeta)
+    await Promise.all(['a', 'b', 'c'].map((f) => a.cambiar((d) => bien(dejar(d, borrador(f), 1)))))
+    expect((await new ArchivoEncargos(carpeta).leer()).encargos.map((x) => x.id)).toEqual([
+      'E-1',
+      'E-2',
+      'E-3',
+    ])
+  })
+
+  it('un cambio que falla no deja nada a medias ni traba los que siguen', async () => {
+    const a = new ArchivoEncargos(carpeta)
+    await expect(
+      a.cambiar(() => {
+        throw new Error('no')
+      }),
+    ).rejects.toThrow('no')
+    await a.cambiar((d) => bien(dejar(d, borrador('a'), 1)))
+    expect((await a.leer()).encargos).toHaveLength(1)
+  })
+
+  it('uno roto se aparta; uno que no se puede leer no se da por vacío', async () => {
+    const archivo = join(carpeta, ARCHIVO_ENCARGOS)
+    await writeFile(archivo, '{ roto')
+    expect(await new ArchivoEncargos(carpeta).leer()).toEqual(SIN_ENCARGOS)
+    expect(await readFile(`${archivo}.roto`, 'utf8')).toBe('{ roto')
+    await rm(archivo)
+    await mkdir(archivo)
+    await expect(
+      new ArchivoEncargos(carpeta).cambiar((d) => bien(dejar(d, borrador('a'), 1))),
+    ).rejects.toThrow()
+    expect(existsSync(archivo)).toBe(true)
+  })
+
+  it('una carpeta sin su encargo pasa al chat, y un número no se repite', () => {
+    const d = conCarpeta(arrancar(cola(borrador('armas')), 'E-1'), de('E-1'), true)
+    const leido = leerEncargos(JSON.stringify({ ...d, encargos: [{ id: 'E-1' }, null, 3] }))
+    expect(leido.turnos).toEqual([{ que: 'carpeta', ...CHAT, desde: 21, paso: 'retenido' }])
+    expect(leido.proximo).toBe(2)
+  })
+
+  it('los terminados quedan 30 días, salvo que otro los espere', () => {
+    let d = cola(borrador('armas'), borrador('clima', { despuesDe: ['E-1'] }), borrador('mapa'))
+    d = bien(cerrar(empezo(d, 'E-1', {}, 5), 'E-1', 'Listo', false, 10))
+    d = bien(cerrar(empezo(d, 'E-3', {}, 5), 'E-3', 'Listo', false, 10))
+    expect(podar(d, 10 + GUARDAR_MS).encargos).toHaveLength(3)
+    expect(podar(d, 11 + GUARDAR_MS).encargos.map((x) => x.id)).toEqual(['E-1', 'E-2'])
+  })
+})
+
+describe('al azar', () => {
+  /** Un azar que se repite con la misma semilla. */
+  const azar = (semilla: number) => () => {
+    semilla = (semilla * 1103515245 + 12345) % 2147483648
+    return semilla / 2147483648
+  }
+
+  it('nunca hay dos dueños de un turno, ni una carpeta sin salida', () => {
+    for (let semilla = 1; semilla <= 100; semilla++) {
+      const r = azar(semilla)
+      const uno = <T>(l: readonly T[]) => l[Math.floor(r() * l.length)] as T
+      let d = cola(
+        ...Array.from({ length: 6 }, () =>
+          borrador(uno(['armas', 'clima', 'mapa']), {
+            proyecto: uno([ALFA, BETA]),
+            cambia: [uno(['a', 'a/b', 'c'])],
+          }),
+        ),
+      )
+      let respondiendo = new Set<string>()
+      let pid = 1
+      const s = () => situacion({ aLaVez: 2, respondiendo })
+      const intentar = (x: Resultado) => {
+        if (x.ok) d = x.datos
+      }
+      const hacer = (p: Paso, t: number) => {
+        if (p.que === 'abrir' || p.que === 'retomar' || p.que === 'despertar') {
+          d = empezo(d, p.encargo, { copia: `D:\\${e(d, p.encargo).proyecto}\\${e(d, p.encargo).frente}` }, t)
+          respondiendo.add(p.encargo)
+        } else if (p.que === 'dar') {
+          d = empezarADar(d, p.quien, t)
+          const como = r()
+          if (como < 0.7) d = turnoDado(d, p.quien, false, t)
+          else if (como < 0.85) d = turnoNegado(d, p.quien, 'choca', false, t)
+          else d = fallaAlDar(d, p.quien, 'tomado', t)
+        } else if (p.que === 'lanzar') {
+          d = programaLanzado(
+            d,
+            { ...programa(p.quien.encargo, p.turno, pid++, p.quien.proyecto), orden: p.orden },
+            t,
+          )
+        } else if (p.que === 'limpiar-copia') d = copiaLimpia(d, p.encargo)
+        else if (p.que === 'cerrar-copia') d = copiaCerrada(d, p.copia)
+      }
+      const revisar = () => {
+        const claves = d.turnos.map((t) => (t.que === 'carpeta' ? `carpeta ${t.proyecto}` : t.que))
+        expect(new Set(claves).size, `semilla ${semilla}`).toBe(claves.length)
+        expect(leerEncargos(escribirEncargos(d)), `semilla ${semilla}`).toEqual(d)
+      }
+      for (let t = 100; t < 160; t++) {
+        for (const p of queToca(d, s())) hacer(p, t)
+        revisar()
+        const x = uno(d.encargos)
+        const q = de(x.id, x.proyecto)
+        const que = r()
+        if (respondiendo.has(x.id)) {
+          if (que < 0.2) intentar(pedir(d, q, uno([['carpeta'], ['carpeta', 'motor']] as const), t))
+          else if (que < 0.35) intentar(pedir(d, q, [uno(['motor', 'pruebas'] as const)], t, 'x.bat'))
+          else if (que < 0.5) intentar(soltar(d, q, uno(['todo', 'motor'] as const), t))
+          else if (que < 0.65) intentar(cerrar(d, x.id, 'Listo', r() < 0.7, t))
+          else {
+            respondiendo.delete(x.id)
+            const fin = uno(['bien', 'bien', 'corte', 'error', 'detenida'] as const)
+            d = terminoDeResponder(d, x.id, { como: fin }, t)
+          }
+        } else if (que < 0.05) intentar(cancelar(d, x.id, r() < 0.5, t))
+        else if (que < 0.1) {
+          respondiendo = new Set()
+          d = alAbrir(d, t)
+        }
+        const corre = d.programas.find((p) => p.termino === undefined)
+        if (corre && r() < 0.4) d = programaTermino(d, corre, 0, false, t)
+        revisar()
+      }
+      // Ahora todos se portan bien: cada IA suelta y cierra, los programas terminan, el chat suelta lo que recibió.
+      for (let t = 200; t < 300; t++) {
+        for (const p of d.programas) if (p.termino === undefined) d = programaTermino(d, p, 0, false, t)
+        for (const x of d.encargos) {
+          if (x.estado === 'frenado' && queToca(d, s()).length === 0) d = escribioElUsuario(d, x.id, t)
+          if (e(d, x.id).estado !== 'trabajando') continue
+          intentar(soltar(d, de(x.id, x.proyecto), 'todo', t))
+          intentar(cerrar(d, x.id, 'Listo', false, t))
+        }
+        respondiendo = new Set()
+        for (const proyecto of [ALFA, BETA]) intentar(soltar(d, { proyecto, encargo: 'chat' }, 'todo', t))
+        for (const p of queToca(d, s()))
+          if (p.que === 'dar') d = turnoDado(empezarADar(d, p.quien, t), p.quien, false, t)
+          else hacer(p, t)
+      }
+      expect(d.turnos, `semilla ${semilla}`).toEqual([])
+      expect(
+        d.encargos.filter((x) => x.estado !== 'hecho' && x.estado !== 'cancelado'),
+        `semilla ${semilla}`,
+      ).toEqual([])
+    }
+  })
+})

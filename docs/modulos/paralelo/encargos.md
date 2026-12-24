@@ -178,6 +178,17 @@ En el menú de la tarjeta, debajo de «Avanza sola»: **Trabaja por encargos (en
 
 Las tres primeras no cambian nada de lo que usas hoy.
 
+## Lo que precisó la construcción
+### PA-I13 (2026-12-24)
+- **Lo que pide el chat del proyecto** se guarda en `pedidosChat`: no tiene un encargo donde anotarlo. El número de los encargos (`E-1`, `E-2`…) también se guarda, así no se repite al borrar los viejos.
+- **Lo que hay que decirle a un frente quieto** (le tocó el turno, terminó su programa, tiene que cerrar) queda anotado en el encargo hasta que su conversación empieza de verdad: un corte en el medio no lo pierde.
+- **Nadie tiene el motor esperando la carpeta.** El motor se pide con la carpeta o teniéndola. El que da `correr` sin la carpeta dura lo que dura el programa, y mientras tanto la carpeta no se puede pedir: si no, dos frentes se podrían esperar para siempre.
+- **Uno cerrado que choca al juntar vuelve a su frente hasta tres veces;** a la cuarta queda frenado y no se lanza más.
+- **Cancelar conservando** junta lo hecho como si hubiera cerrado. Si choca, se aparta con su rama: nadie lo va a resolver.
+- **Si la entrega falla dos veces,** el encargo queda frenado sin otro intento, además de pasar la carpeta al chat.
+- **Tu motor abierto no le frena la carpeta al chat del proyecto,** que no dice qué cambia: ahí estás tú. El motor, sí.
+- **Con el uso agotado no se le da la carpeta a un frente,** que la tendría sin poder seguir. Juntar uno cerrado sí se hace: no gasta.
+
 ## Riesgos
 - **Dos IA guardan en git a la vez en la misma carpeta** (el chat del proyecto y el frente con el turno): si git está ocupado, se reintenta, y cada una nombra sus archivos. Se prueba en PA-I17.
 - **Un frente escribe en la carpeta principal sin turno.** Nada se lo impide por dentro. Se ve al soltar o juntar, porque queda algo cambiado que nadie dijo, y se avisa. Impedirlo de verdad se mira si pasa.

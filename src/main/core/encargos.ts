@@ -1,0 +1,1214 @@
+// Los encargos y los turnos (En paralelo, parte 7; T-339, D-414, `modulos/paralelo/encargos.md`), sin disco: qué lleva
+// `encargos.json`, qué le falta a un encargo, quién choca con quién, quién tiene cada turno y qué toca hacer.
+// `queToca` mira cómo está todo y contesta los pasos que se pueden dar ya; quien los hace (`app/encargos.ts`) anota lo
+// que pasó con las demás funciones, que devuelven los datos nuevos sin tocar los que reciben, y vuelve a preguntar.
+import { compartido } from './toca'
+
+export type EstadoEncargo = 'cola' | 'trabajando' | 'hecho' | 'frenado' | 'cancelado'
+export type FrenadoPor = 'usuario' | 'sin-cerrar' | 'error'
+export type Recurso = 'carpeta' | 'motor' | 'pruebas'
+export type TamanoEncargo = 'chico' | 'mediano' | 'grande'
+
+/** Lo que espera quien pidió: los turnos, desde cuándo y, si lo pidió `correr`, la orden. */
+export interface Pedido {
+  turnos: Recurso[]
+  desde: number
+  orden?: string
+}
+
+/** Por qué hay que volver a escribirle a un frente que quedó quieto. */
+export interface Aviso {
+  por: 'turno' | 'programa' | 'cerrar' | 'negado' | 'soltar'
+  detalle?: string
+}
+
+/** Lo que dice quien deja un encargo. */
+export interface Borrador {
+  proyecto: string
+  /** La carpeta del frente (`docs/modulos/<frente>`). */
+  frente: string
+  titulo: string
+  lograr: string
+  sabe: string
+  comprobar: string
+  noTocar: string
+  /** Rutas relativas al proyecto, como las tres que siguen. */
+  cambia: string[]
+  trae: string[]
+  /** `de`, en la copia; `a`, en el proyecto. */
+  entrega: { de: string; a: string }[]
+  /** El documento con los datos de lo que entrega. */
+  hoja?: string
+  motor: boolean
+  tamano: TamanoEncargo
+  /** Los encargos que tienen que estar juntados antes. */
+  despuesDe: string[]
+}
+
+export interface Encargo extends Borrador {
+  id: string
+  /** Lo abrió un mensaje del usuario a ese frente: va antes que la cola. */
+  delUsuario?: true
+  estado: EstadoEncargo
+  orden: number
+  /** La carpeta de su copia, desde que arrancó hasta que se cierra. */
+  copia?: string
+  /** Su conversación. */
+  chat?: string
+  /** Cómo estaba cada destino, por ruta (PA-I14). */
+  huellas: Record<string, string>
+  pide?: Pedido
+  avisos: Aviso[]
+  /** Ya se le pidió una vez que cierre o diga qué espera. */
+  pidioCierre?: true
+  /** Ya se le pidió que suelte porque el usuario abrió su motor. */
+  pidioSoltar?: true
+  /** Se cortó trabajando: vuelve primero, con su chat y su carpeta. */
+  cortado?: true
+  /** Las veces que se frenó sin que lo detuviera el usuario. */
+  frenos: number
+  frenadoPor?: FrenadoPor
+  /** Las veces que, ya cerrado, no se pudo juntar. */
+  vueltas: number
+  /** Cancelado sin conservar lo hecho: falta apartar su rama y limpiar la copia. */
+  descartar?: true
+  resumen?: string
+  juntado?: number
+  historia: { cuando: number; que: string }[]
+}
+
+/** Quién tiene o pide un turno: un encargo, por su id, o `chat`, el del proyecto. */
+export interface Quien {
+  proyecto: string
+  encargo: string
+}
+
+export interface Turno {
+  que: Recurso
+  proyecto: string
+  /** El id del encargo o `chat`. */
+  encargo: string
+  desde: number
+  /** `dando`: Iridium está preparando la carpeta; `retenido`: con dueño y sin nadie trabajando. */
+  paso: 'dando' | 'dado' | 'retenido'
+  /** Las veces que falló darlo. */
+  fallos?: number
+}
+
+/** Un programa que lanzó Iridium. Se reconoce por su número y su hora de nacimiento: Windows repite los números. */
+export interface Programa {
+  pid: number
+  nacio: number
+  hijos: { pid: number; nacio: number }[]
+  orden: string
+  carpeta: string
+  proyecto: string
+  encargo: string
+  turno: 'motor' | 'pruebas'
+  /** El archivo con lo que escribió. */
+  salida: string
+  termino?: number
+  codigo?: number
+}
+
+export interface DatosEncargos {
+  version: 1
+  /** El número del próximo encargo: no se repite aunque se borren los viejos. */
+  proximo: number
+  encargos: Encargo[]
+  turnos: Turno[]
+  programas: Programa[]
+  /** Lo que espera el chat de cada proyecto, que no tiene encargo donde anotarlo. */
+  pedidosChat: (Pedido & { proyecto: string })[]
+}
+
+export const SIN_ENCARGOS: DatosEncargos = {
+  version: 1,
+  proximo: 1,
+  encargos: [],
+  turnos: [],
+  programas: [],
+  pedidosChat: [],
+}
+
+/** Con cuántos frenos no se lo lanza más. */
+export const MAXIMO_FRENOS = 2
+/** Cuántas veces se le devuelve uno cerrado que no se pudo juntar; a la siguiente, queda frenado. */
+export const MAXIMO_VUELTAS = 3
+/** Cuánto se guardan los terminados. */
+export const GUARDAR_MS = 30 * 24 * 60 * 60_000
+
+const RECURSOS: readonly Recurso[] = ['carpeta', 'motor', 'pruebas']
+const ESTADOS: readonly EstadoEncargo[] = ['cola', 'trabajando', 'hecho', 'frenado', 'cancelado']
+const TAMANOS: readonly TamanoEncargo[] = ['chico', 'mediano', 'grande']
+
+// ── Leer y escribir ──────────────────────────────────────────────────────────────────────────────────────────────
+
+type Suelto = Record<string, unknown>
+const esTexto = (v: unknown): v is string => typeof v === 'string' && v !== ''
+const esNumero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const lista = (v: unknown): Suelto[] =>
+  Array.isArray(v) ? v.filter((x): x is Suelto => !!x && typeof x === 'object') : []
+const textos = (v: unknown): string[] => (Array.isArray(v) ? v.filter(esTexto) : [])
+const texto = (v: unknown): string => (typeof v === 'string' ? v : '')
+const cuenta = (v: unknown): number => (esNumero(v) && v > 0 ? Math.floor(v) : 0)
+const uno = <T extends string>(v: unknown, de: readonly T[]): T | null =>
+  de.includes(v as T) ? (v as T) : null
+
+function leerPedido(v: unknown): Pedido | null {
+  const p = v as Suelto | undefined
+  if (!p || typeof p !== 'object' || !esNumero(p.desde)) return null
+  const turnos = RECURSOS.filter((r) => textos(p.turnos).includes(r))
+  if (!turnos.length) return null
+  return { turnos, desde: p.desde, ...(esTexto(p.orden) ? { orden: p.orden } : {}) }
+}
+
+function leerEncargo(c: Suelto): Encargo | null {
+  const estado = uno(c.estado, ESTADOS)
+  if (![c.id, c.proyecto, c.frente].every(esTexto) || !estado) return null
+  const huellas: Record<string, string> = {}
+  if (c.huellas && typeof c.huellas === 'object')
+    for (const [k, v] of Object.entries(c.huellas)) if (esTexto(v)) huellas[k] = v
+  const e: Encargo = {
+    id: c.id as string,
+    proyecto: c.proyecto as string,
+    frente: c.frente as string,
+    titulo: texto(c.titulo),
+    lograr: texto(c.lograr),
+    sabe: texto(c.sabe),
+    comprobar: texto(c.comprobar),
+    noTocar: texto(c.noTocar),
+    cambia: textos(c.cambia),
+    trae: textos(c.trae),
+    entrega: lista(c.entrega).flatMap((x) => (esTexto(x.de) && esTexto(x.a) ? [{ de: x.de, a: x.a }] : [])),
+    motor: c.motor === true,
+    tamano: uno(c.tamano, TAMANOS) ?? 'mediano',
+    despuesDe: textos(c.despuesDe),
+    estado,
+    orden: esNumero(c.orden) ? c.orden : 0,
+    huellas,
+    avisos: lista(c.avisos).flatMap((a): Aviso[] => {
+      const por = uno(a.por, ['turno', 'programa', 'cerrar', 'negado', 'soltar'] as const)
+      return por ? [{ por, ...(esTexto(a.detalle) ? { detalle: a.detalle } : {}) }] : []
+    }),
+    frenos: cuenta(c.frenos),
+    vueltas: cuenta(c.vueltas),
+    historia: lista(c.historia).flatMap((h) =>
+      esNumero(h.cuando) && esTexto(h.que) ? [{ cuando: h.cuando, que: h.que }] : [],
+    ),
+  }
+  if (esTexto(c.hoja)) e.hoja = c.hoja
+  if (esTexto(c.copia)) e.copia = c.copia
+  if (esTexto(c.chat)) e.chat = c.chat
+  if (esTexto(c.resumen)) e.resumen = c.resumen
+  if (esNumero(c.juntado)) e.juntado = c.juntado
+  if (c.delUsuario === true) e.delUsuario = true
+  if (c.pidioCierre === true) e.pidioCierre = true
+  if (c.pidioSoltar === true) e.pidioSoltar = true
+  if (c.cortado === true) e.cortado = true
+  if (c.descartar === true) e.descartar = true
+  const pide = leerPedido(c.pide)
+  if (pide) e.pide = pide
+  if (estado === 'frenado')
+    e.frenadoPor = uno(c.frenadoPor, ['usuario', 'sin-cerrar', 'error'] as const) ?? 'error'
+  return e
+}
+
+/**
+ * `encargos.json`; lo que no se entiende de una entrada la deja afuera. Un archivo que no es JSON tira. Una carpeta
+ * cuyo encargo ya no está pasa al chat del proyecto: nunca queda sin quien la suelte.
+ */
+export function leerEncargos(contenido: string): DatosEncargos {
+  const j = JSON.parse(contenido.replace(/^\uFEFF/, '')) as Suelto
+  if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('encargos.json no es un objeto')
+  const encargos: Encargo[] = []
+  for (const c of lista(j.encargos)) {
+    const e = leerEncargo(c)
+    if (e && !encargos.some((x) => x.id === e.id)) encargos.push(e)
+  }
+  const programas: Programa[] = []
+  for (const p of lista(j.programas)) {
+    const turno = uno(p.turno, ['motor', 'pruebas'] as const)
+    if (!turno || !esNumero(p.pid) || !esNumero(p.nacio)) continue
+    if (![p.orden, p.carpeta, p.proyecto, p.encargo].every(esTexto)) continue
+    programas.push({
+      pid: p.pid,
+      nacio: p.nacio,
+      hijos: lista(p.hijos).flatMap((h) =>
+        esNumero(h.pid) && esNumero(h.nacio) ? [{ pid: h.pid, nacio: h.nacio }] : [],
+      ),
+      orden: p.orden as string,
+      carpeta: p.carpeta as string,
+      proyecto: p.proyecto as string,
+      encargo: p.encargo as string,
+      turno,
+      salida: texto(p.salida),
+      ...(esNumero(p.termino) ? { termino: p.termino } : {}),
+      ...(esNumero(p.codigo) ? { codigo: p.codigo } : {}),
+    })
+  }
+  const turnos: Turno[] = []
+  for (const t of lista(j.turnos)) {
+    const que = uno(t.que, RECURSOS)
+    const paso = uno(t.paso, ['dando', 'dado', 'retenido'] as const) ?? 'retenido'
+    if (!que || !esTexto(t.proyecto) || !esTexto(t.encargo) || !esNumero(t.desde)) continue
+    const nuevo: Turno = { que, proyecto: t.proyecto, encargo: t.encargo, desde: t.desde, paso }
+    if (cuenta(t.fallos)) nuevo.fallos = cuenta(t.fallos)
+    if (nuevo.encargo !== 'chat' && !encargos.some((e) => e.id === nuevo.encargo)) {
+      if (que !== 'carpeta') continue
+      nuevo.encargo = 'chat'
+      nuevo.paso = 'retenido'
+    }
+    if (!turnos.some((x) => mismoTurno(x, que, nuevo.proyecto))) turnos.push(nuevo)
+  }
+  const mayor = Math.max(0, ...encargos.map((e) => Number(/^E-(\d+)$/.exec(e.id)?.[1] ?? 0)))
+  return {
+    version: 1,
+    proximo: Math.max(mayor + 1, cuenta(j.proximo)),
+    encargos,
+    turnos,
+    programas,
+    pedidosChat: lista(j.pedidosChat).flatMap((p) => {
+      const pedido = leerPedido(p)
+      return pedido && esTexto(p.proyecto) ? [{ ...pedido, proyecto: p.proyecto }] : []
+    }),
+  }
+}
+
+export function escribirEncargos(d: DatosEncargos): string {
+  return `${JSON.stringify(d, null, 2)}\n`
+}
+
+// ── Qué le falta a un encargo ────────────────────────────────────────────────────────────────────────────────────
+
+/** Por qué una ruta no sirve, o null. Que no pase por un enlace que salga del proyecto lo mira el disco (PA-I14). */
+export function problemaDeRuta(ruta: string): string | null {
+  const r = ruta.trim().replace(/\\/g, '/')
+  if (r === '' || r === '.' || r === './')
+    return 'una ruta vacía o el proyecto entero no dicen qué es: nombra la carpeta o el archivo'
+  const partes = r.replace(/\/+$/, '').split('/')
+  if (r.startsWith('/') || r.includes(':') || partes.includes('..'))
+    return `«${ruta}» tiene que ser relativa a la carpeta del proyecto, sin «..»`
+  if (/[*?"<>|]/.test(r))
+    return `«${ruta}» lleva comodines o símbolos que Windows no admite: nombra la carpeta`
+  // Windows ignora los puntos y espacios del final: «.git.» es «.git», y «GIT~1» es su nombre corto.
+  if (partes.some((p) => /^(?:\.git|git~\d+)$/i.test(p.replace(/[. ]+$/, ''))))
+    return `«${ruta}» está dentro de .git, que no se toca`
+  if (partes.some((p) => p !== '.' && /[. ]$/.test(p)))
+    return `«${ruta}» tiene una parte que termina en punto o espacio, y Windows la lee como otra`
+  return null
+}
+
+const limpia = (ruta: string): string =>
+  ruta
+    .trim()
+    .replace(/\\/g, '/')
+    .split('/')
+    .filter((p) => p !== '' && p !== '.')
+    .join('/')
+
+/** El borrador con sus rutas parejas: `/`, sin la barra final ni repetidas. */
+export function emparejar(b: Borrador): Borrador {
+  const rutas = (l: readonly string[]) => [...new Set(l.map(limpia))]
+  return {
+    ...b,
+    titulo: b.titulo.trim(),
+    cambia: rutas(b.cambia),
+    trae: rutas(b.trae),
+    entrega: b.entrega.map((x) => ({ de: limpia(x.de), a: limpia(x.a) })),
+    ...(b.hoja ? { hoja: limpia(b.hoja) } : {}),
+    despuesDe: [...new Set(b.despuesDe)],
+  }
+}
+
+/**
+ * Lo que le falta o está mal en un encargo, una línea por cosa; vacío si se puede dejar. `id`: el que ya existe, al
+ * cambiarlo.
+ */
+export function faltaEnEncargo(b: Borrador, d: DatosEncargos, id?: string): string[] {
+  const falta: string[] = []
+  if (!b.frente.trim()) falta.push('Falta de qué frente es')
+  if (!b.titulo.trim()) falta.push('Falta el título')
+  if (!b.lograr.trim()) falta.push('Falta qué lograr')
+  if (!b.comprobar.trim()) falta.push('Falta cómo se comprueba')
+  if (!b.cambia.length && !b.entrega.length)
+    falta.push('Falta qué archivos o carpetas cambia: con eso se sabe con quién choca')
+  const rutas = [
+    ...b.cambia,
+    ...b.trae,
+    ...b.entrega.flatMap((x) => [x.de, x.a]),
+    ...(b.hoja ? [b.hoja] : []),
+  ]
+  for (const r of new Set(rutas)) {
+    const p = problemaDeRuta(r)
+    if (p) falta.push(p)
+  }
+  if (b.entrega.length && !b.hoja)
+    falta.push('Entrega archivos: falta la hoja, el documento con los datos de lo que entrega')
+  const destinos = b.entrega.map((x) => limpia(x.a))
+  destinos.forEach((a, i) => {
+    if (destinos.slice(0, i).some((o) => enComun([o], [a]).length > 0))
+      falta.push(`Dos entregas van a parar al mismo lugar: «${a}»`)
+  })
+  for (const otro of b.despuesDe) {
+    const e = d.encargos.find((x) => x.id === otro)
+    if (!e || !mismoProyecto(e.proyecto, b.proyecto))
+      falta.push(`Espera a ${otro}, que no es un encargo de este proyecto`)
+    else if (e.estado === 'cancelado') falta.push(`Espera a ${otro}, que se canceló`)
+    else if (id && dependeDe(d, otro, id)) falta.push(`Espera a ${otro}, que a su vez espera a este`)
+  }
+  return falta
+}
+
+/** Si `id` espera a `aQuien`, directo o por otros (o es él mismo). */
+function dependeDe(d: DatosEncargos, id: string, aQuien: string, vistos = new Set<string>()): boolean {
+  if (id === aQuien) return true
+  if (vistos.has(id)) return false
+  vistos.add(id)
+  return d.encargos.find((e) => e.id === id)?.despuesDe.some((o) => dependeDe(d, o, aQuien, vistos)) ?? false
+}
+
+// ── Mirar los datos ──────────────────────────────────────────────────────────────────────────────────────────────
+
+const clave = (ruta: string): string => ruta.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
+
+/** Si dos rutas de proyecto son la misma, sin mirar barras ni mayúsculas. */
+export function mismoProyecto(a: string, b: string): boolean {
+  return clave(a) === clave(b)
+}
+
+const mismoFrente = (a: Encargo, b: Encargo) =>
+  mismoProyecto(a.proyecto, b.proyecto) && clave(a.frente) === clave(b.frente)
+
+/** La carpeta es una por proyecto; el motor y las pruebas, uno en toda la PC. */
+function mismoTurno(t: Turno, que: Recurso, proyecto: string): boolean {
+  return t.que === que && (que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
+}
+
+const esDe = (x: { proyecto: string; encargo: string }, q: Quien) =>
+  x.encargo === q.encargo && mismoProyecto(x.proyecto, q.proyecto)
+
+const quienEs = (e: Encargo): Quien => ({ proyecto: e.proyecto, encargo: e.id })
+
+/** Todo lo que cambia en el proyecto: lo que dice y los destinos de lo que entrega. */
+export function loQueCambia(e: Pick<Borrador, 'cambia' | 'entrega'>): string[] {
+  return [...new Set([...e.cambia, ...e.entrega.map((x) => x.a)].map(limpia))]
+}
+
+/** Lo que comparten dos listas de rutas, sin mirar mayúsculas (en Windows son el mismo archivo). */
+function enComun(a: readonly string[], b: readonly string[]): string[] {
+  const comun = new Set(compartido(a.map(clave), b.map(clave)))
+  return [...new Map([...a, ...b].filter((r) => comun.has(clave(r))).map((r) => [clave(r), r])).values()]
+}
+
+/** Terminado del todo: juntado, o cancelado sin nada por ordenar. Deja pasar al siguiente de su frente. */
+export function terminado(e: Encargo): boolean {
+  return e.estado === 'hecho' ? e.juntado !== undefined : e.estado === 'cancelado' && !e.pide && !e.descartar
+}
+
+/** Arrancó y no terminó del todo: lo suyo todavía puede pisarse con lo de otro. */
+export function enMarcha(e: Encargo): boolean {
+  return !terminado(e) && (e.estado !== 'cola' || e.copia !== undefined || e.cortado === true)
+}
+
+/** El encargo que continúa un mensaje del usuario a ese frente, o null si hay que abrirle uno. */
+export function abiertoDe(d: DatosEncargos, proyecto: string, frente: string): Encargo | null {
+  return (
+    d.encargos.find(
+      (e) =>
+        mismoProyecto(e.proyecto, proyecto) &&
+        clave(e.frente) === clave(frente) &&
+        enMarcha(e) &&
+        (e.estado === 'trabajando' || e.estado === 'frenado' || e.estado === 'cola'),
+    ) ?? null
+  )
+}
+
+/** Los turnos que tiene alguien. */
+export function turnosDe(d: DatosEncargos, q: Quien): Turno[] {
+  return d.turnos.filter((t) => esDe(t, q))
+}
+
+const vivos = (d: DatosEncargos, q: Quien) => d.programas.filter((p) => esDe(p, q) && p.termino === undefined)
+
+const pedidoDe = (d: DatosEncargos, q: Quien): Pedido | undefined =>
+  q.encargo === 'chat'
+    ? d.pedidosChat.find((p) => mismoProyecto(p.proyecto, q.proyecto))
+    : d.encargos.find((e) => e.id === q.encargo)?.pide
+
+// ── Qué toca hacer ───────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Lo de ahora, que no está en `encargos.json`. */
+export interface Situacion {
+  /** Cuántas IA caben a la vez en toda la PC (Ajustes). */
+  aLaVez: number
+  /** Las que trabajan del avance solo en otros proyectos. */
+  otrosTrabajando: number
+  hayUso: boolean
+  /** Los encargos con su IA respondiendo o con algo suyo de fondo. */
+  respondiendo: ReadonlySet<string>
+  /** Los proyectos cuyo chat está respondiendo. */
+  chatRespondiendo: readonly string[]
+  /** Los proyectos cuya carpeta usa Iridium para otra cosa (sincronizar, un botón de Git), con qué. */
+  ocupadas: readonly { proyecto: string; por: string }[]
+  /** Los frentes con una copia abierta por otra vía. */
+  copiasAjenas: readonly { proyecto: string; frente: string }[]
+  /** Un Unreal o un Godot que no lanzó Iridium; `carpeta`, relativa a su proyecto (vacía, la raíz), si es de uno. */
+  motoresAjenos: readonly { nombre: string; proyecto?: string; carpeta?: string }[]
+  /** Quien espera ahora mismo la respuesta de la herramienta: está quieto aunque figure respondiendo. */
+  quienPide?: Quien
+  /** Las carpetas que se están dando en este momento, por proyecto. */
+  dandose: readonly string[]
+  /** Lo que el disco no deja hacer por ahora, por encargo (o `chat:<proyecto>`): espera sin frenar a los demás. */
+  trabados: ReadonlyMap<string, string>
+}
+
+export type Paso =
+  /** Dar los turnos: con la carpeta, primero anotarlo (`empezarADar`) y después prepararla. `retoma`: quedó a medias. */
+  | { que: 'dar'; quien: Quien; turnos: Recurso[]; retoma?: true }
+  | { que: 'lanzar'; quien: Quien; turno: 'motor' | 'pruebas'; orden: string }
+  /** Escribirle a un frente quieto lo que le llegó. */
+  | { que: 'despertar'; encargo: string; avisos: Aviso[] }
+  /** Volver a lanzar uno que se cortó o se frenó, en su chat (sin él, uno nuevo). */
+  | { que: 'retomar'; encargo: string }
+  | { que: 'abrir'; encargo: string }
+  /** El usuario abrió su motor mientras lo usa un frente: avisarle, y a este pedirle que guarde y suelte. */
+  | { que: 'motor-abierto'; encargo: string; motor: string }
+  /** Apartar la rama de uno cancelado y volver su copia a lo último juntado. */
+  | { que: 'limpiar-copia'; encargo: string }
+  | { que: 'cerrar-copia'; encargo: string; copia: string }
+
+const nombreDe = (d: DatosEncargos, t: Pick<Turno, 'encargo'>) =>
+  t.encargo === 'chat'
+    ? 'el chat del proyecto'
+    : `«${d.encargos.find((e) => e.id === t.encargo)?.titulo || t.encargo}»`
+
+const claveTrabado = (q: Quien) => (q.encargo === 'chat' ? `chat:${clave(q.proyecto)}` : q.encargo)
+
+/** El motor abierto por el usuario que estorba a esos turnos: cualquiera para el motor; para la carpeta, si se pisan (el
+ * chat del proyecto no dice qué cambia: ahí está el usuario). */
+function motorQueEstorba(
+  e: Encargo | undefined,
+  proyecto: string,
+  turnos: readonly Recurso[],
+  s: Situacion,
+): string | null {
+  for (const m of s.motoresAjenos) {
+    if (turnos.includes('motor')) return m.nombre
+    if (!turnos.includes('carpeta') || !e || !m.proyecto || !mismoProyecto(m.proyecto, proyecto)) continue
+    const carpeta = limpia(m.carpeta ?? '')
+    if (carpeta === '' || enComun(loQueCambia(e), [carpeta]).length) return m.nombre
+  }
+  return null
+}
+
+/** Por qué no se le puede dar lo que pide, o null si se puede ya. */
+function trabaDelPedido(d: DatosEncargos, q: Quien, p: Pedido, s: Situacion): string | null {
+  const e = d.encargos.find((x) => x.id === q.encargo)
+  const faltan = p.turnos.filter((r) => !turnosDe(d, q).some((t) => t.que === r))
+  for (const r of faltan) {
+    const t = d.turnos.find((x) => mismoTurno(x, r, q.proyecto))
+    if (!t) continue
+    const que = r === 'carpeta' ? 'la carpeta' : r === 'motor' ? 'el motor' : 'las pruebas'
+    return `Espera ${que}: ${r === 'pruebas' ? 'las' : r === 'motor' ? 'lo' : 'la'} tiene ${nombreDe(d, t)}`
+  }
+  const motor = motorQueEstorba(e, q.proyecto, faltan, s)
+  if (motor) return `Espera a que cierres ${motor}`
+  if (faltan.includes('carpeta')) {
+    const pide = s.quienPide && esDe(s.quienPide, q)
+    if (e && s.chatRespondiendo.some((x) => mismoProyecto(x, q.proyecto)))
+      return 'Espera a que el chat del proyecto termine de responder'
+    const otra = s.ocupadas.find((x) => mismoProyecto(x.proyecto, q.proyecto))
+    if (otra) return `Espera la carpeta: ${otra.por}`
+    if (e && !pide && s.respondiendo.has(e.id)) return 'Espera a que termine de responder'
+  }
+  // Juntar algo ya cerrado no gasta; darle la carpeta a quien no puede seguir, la tendría de más.
+  if (e?.estado === 'trabajando' && !s.hayUso) return 'Espera a que se libere uso'
+  return s.trabados.get(claveTrabado(q)) ?? null
+}
+
+/** Por qué uno de la cola todavía no arranca, sin mirar el lugar ni el uso; null si puede. */
+function trabaDeLaCola(
+  d: DatosEncargos,
+  e: Encargo,
+  s: Situacion,
+  marcha: readonly Encargo[],
+): string | null {
+  for (const id of e.despuesDe) {
+    const o = d.encargos.find((x) => x.id === id)
+    if (!o) return `Espera a ${id}, que ya no está`
+    if (o.estado === 'cancelado') return `Espera a «${o.titulo}», que se canceló`
+    if (o.juntado === undefined) return `Espera a que termine «${o.titulo}»`
+  }
+  const suyo = marcha.find((o) => o.id !== e.id && mismoFrente(o, e))
+  if (suyo) return `Espera a que termine «${suyo.titulo}», del mismo frente`
+  if (
+    s.copiasAjenas.some((c) => mismoProyecto(c.proyecto, e.proyecto) && clave(c.frente) === clave(e.frente))
+  )
+    return 'Su frente ya trabaja en una copia abierta por otro lado'
+  for (const o of marcha) {
+    if (o.id === e.id || !mismoProyecto(o.proyecto, e.proyecto)) continue
+    const en = enComun(loQueCambia(o), loQueCambia(e))
+    if (en.length) return `Espera a «${o.titulo}»: los dos cambian ${en.join(' y ')}`
+  }
+  return s.trabados.get(e.id) ?? null
+}
+
+const porOrden = (a: Encargo, b: Encargo) =>
+  Number(b.delUsuario ?? false) - Number(a.delUsuario ?? false) || a.orden - b.orden
+
+const paraRetomar = (e: Encargo) =>
+  (e.estado === 'cola' && e.cortado === true) ||
+  (e.estado === 'frenado' && e.frenadoPor !== 'usuario' && e.frenos < MAXIMO_FRENOS)
+
+/** Todos los pedidos, por orden de llegada. */
+function pedidos(d: DatosEncargos): { quien: Quien; pedido: Pedido }[] {
+  return [
+    ...d.encargos.flatMap((e) => (e.pide ? [{ quien: quienEs(e), pedido: e.pide }] : [])),
+    ...d.pedidosChat.map((p) => ({ quien: { proyecto: p.proyecto, encargo: 'chat' }, pedido: p })),
+  ].sort((a, b) => a.pedido.desde - b.pedido.desde)
+}
+
+/** Los pasos que se pueden dar ahora, todos a la vez. Lo que uno ocupa ya cuenta para los que siguen. */
+export function queToca(datos: DatosEncargos, s: Situacion): Paso[] {
+  const d = structuredClone(datos)
+  const pasos: Paso[] = []
+
+  for (const t of datos.turnos) {
+    if (t.que !== 'carpeta' || t.paso !== 'dando' || s.dandose.some((p) => mismoProyecto(p, t.proyecto)))
+      continue
+    const quien: Quien = { proyecto: t.proyecto, encargo: t.encargo }
+    pasos.push({ que: 'dar', quien, turnos: turnosDe(datos, quien).map((x) => x.que), retoma: true })
+  }
+
+  for (const { quien, pedido } of pedidos(datos)) {
+    if (turnosDe(d, quien).some((t) => t.paso === 'dando')) continue
+    if (trabaDelPedido(d, quien, pedido, s)) continue
+    const faltan = pedido.turnos.filter((r) => !turnosDe(d, quien).some((t) => t.que === r))
+    for (const que of faltan) d.turnos.push({ que, ...quien, desde: pedido.desde, paso: 'dado' })
+    const turno = pedido.turnos[0]
+    if (pedido.orden && turno && turno !== 'carpeta')
+      pasos.push({ que: 'lanzar', quien, turno, orden: pedido.orden })
+    else pasos.push({ que: 'dar', quien, turnos: faltan })
+  }
+
+  for (const e of datos.encargos) {
+    if (e.estado !== 'trabajando' || e.pidioSoltar) continue
+    const tiene = turnosDe(datos, quienEs(e)).map((t) => t.que)
+    const motor = motorQueEstorba(e, e.proyecto, tiene, s)
+    if (motor) pasos.push({ que: 'motor-abierto', encargo: e.id, motor })
+  }
+
+  let lugar = s.hayUso ? s.aLaVez - s.otrosTrabajando - s.respondiendo.size : 0
+  const conCarpeta = (e: Encargo) => Number(turnosDe(datos, quienEs(e)).length > 0)
+  const quietos = datos.encargos.filter(
+    (e) =>
+      !s.respondiendo.has(e.id) &&
+      !s.trabados.has(e.id) &&
+      !turnosDe(datos, quienEs(e)).some((t) => t.paso === 'dando'),
+  )
+  const siguen = quietos
+    .filter((e) => (e.estado === 'trabajando' && e.avisos.length > 0) || paraRetomar(e))
+    .sort((a, b) => conCarpeta(b) - conCarpeta(a) || porOrden(a, b))
+  for (const e of siguen) {
+    if (lugar <= 0) break
+    lugar--
+    pasos.push(
+      e.estado === 'trabajando'
+        ? { que: 'despertar', encargo: e.id, avisos: e.avisos }
+        : { que: 'retomar', encargo: e.id },
+    )
+  }
+
+  const marcha = datos.encargos.filter(enMarcha)
+  for (const e of datos.encargos.filter((x) => x.estado === 'cola' && !enMarcha(x)).sort(porOrden)) {
+    if (lugar <= 0) break
+    if (s.respondiendo.has(e.id) || trabaDeLaCola(datos, e, s, marcha)) continue
+    lugar--
+    marcha.push(e)
+    pasos.push({ que: 'abrir', encargo: e.id })
+  }
+
+  for (const e of datos.encargos) {
+    if (!e.copia || s.respondiendo.has(e.id) || vivos(datos, quienEs(e)).length) continue
+    if (e.descartar) pasos.push({ que: 'limpiar-copia', encargo: e.id })
+    else if (terminado(e) && !datos.encargos.some((o) => mismoFrente(o, e) && !terminado(o)))
+      pasos.push({ que: 'cerrar-copia', encargo: e.id, copia: e.copia })
+  }
+  return pasos
+}
+
+/** Qué espera un encargo, en palabras del usuario; null si no espera nada (trabaja o terminó). No se guarda. */
+export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | null {
+  const e = d.encargos.find((x) => x.id === id)
+  if (!e || terminado(e)) return null
+  const q = quienEs(e)
+  const sinLugar = () =>
+    !s.hayUso
+      ? 'Espera a que se libere uso'
+      : s.aLaVez - s.otrosTrabajando - s.respondiendo.size <= 0
+        ? 'Espera lugar: ya trabajan todas las que pueden a la vez'
+        : null
+  if (e.descartar) return 'Se está apartando lo que hizo'
+  if (e.pide) return trabaDelPedido(d, q, e.pide, s)
+  if (e.estado === 'frenado' && !paraRetomar(e))
+    return e.frenadoPor === 'usuario'
+      ? 'Lo detuviste: escríbele para que siga'
+      : 'Se frenó dos veces: no sigue solo'
+  if (s.respondiendo.has(e.id)) return null
+  const programa = vivos(d, q)[0]
+  if (programa) return `Espera a que termine «${programa.orden}»`
+  if (paraRetomar(e) || (e.estado === 'trabajando' && e.avisos.length))
+    return s.trabados.get(e.id) ?? sinLugar()
+  if (e.estado === 'cola') return trabaDeLaCola(d, e, s, d.encargos.filter(enMarcha)) ?? sinLugar()
+  return null
+}
+
+// ── Anotar lo que pasó ───────────────────────────────────────────────────────────────────────────────────────────
+
+/** O los datos nuevos, o por qué no se pudo (y nada cambió). */
+export type Resultado = { ok: true; datos: DatosEncargos } | { ok: false; falta: string[] }
+
+const no = (...falta: string[]): Resultado => ({ ok: false, falta })
+
+/** Aplica un cambio sobre una copia de los datos y de su encargo; sin el encargo, los devuelve como están. */
+function con(d: DatosEncargos, id: string, cambio: (e: Encargo, n: DatosEncargos) => void): DatosEncargos {
+  const n = structuredClone(d)
+  const e = n.encargos.find((x) => x.id === id)
+  if (e) cambio(e, n)
+  return n
+}
+
+function contar(e: Encargo, cuando: number, que: string): void {
+  e.historia.push({ cuando, que })
+}
+
+function sacarPedido(d: DatosEncargos, q: Quien): void {
+  if (q.encargo === 'chat')
+    d.pedidosChat = d.pedidosChat.filter((p) => !mismoProyecto(p.proyecto, q.proyecto))
+  else delete d.encargos.find((e) => e.id === q.encargo)?.pide
+}
+
+/** Al quedar quieto: el motor y las pruebas se conservan solo con su programa abierto; la carpeta, siempre. */
+function retener(d: DatosEncargos, q: Quien): void {
+  const usa = new Set<Recurso>(vivos(d, q).map((p) => p.turno))
+  d.turnos = d.turnos.filter((t) => !esDe(t, q) || t.que === 'carpeta' || usa.has(t.que))
+  // Uno a medio dar sigue «dando»: se termina de llevar y recién ahí queda retenido.
+  for (const t of d.turnos) if (esDe(t, q) && t.paso === 'dado') t.paso = 'retenido'
+}
+
+/** La carpeta pasa al chat del proyecto, que ordena y la suelta. */
+function pasarAlChat(d: DatosEncargos, q: Quien): void {
+  for (const t of d.turnos) {
+    if (!esDe(t, q) || t.que !== 'carpeta') continue
+    t.encargo = 'chat'
+    t.paso = 'retenido'
+    delete t.fallos
+  }
+}
+
+function frenar(d: DatosEncargos, e: Encargo, por: FrenadoPor, ahora: number): void {
+  e.estado = 'frenado'
+  e.frenadoPor = por
+  e.avisos = []
+  delete e.pide
+  delete e.cortado
+  delete e.pidioCierre
+  if (por !== 'usuario') e.frenos++
+  retener(d, quienEs(e))
+  if (e.frenos >= MAXIMO_FRENOS && por !== 'usuario') pasarAlChat(d, quienEs(e))
+  contar(e, ahora, `frenado: ${por}`)
+}
+
+/** Deja un encargo en la cola. `delUsuario`: lo abrió un mensaje suyo; no hace falta que diga qué cambia. */
+export function dejar(d: DatosEncargos, borrador: Borrador, ahora: number, delUsuario = false): Resultado {
+  const b = emparejar(borrador)
+  const falta = delUsuario
+    ? b.frente.trim() && b.lograr.trim()
+      ? []
+      : ['Falta el frente o el mensaje']
+    : // Las rutas se miran como llegaron: parejas, una mala puede parecer buena.
+      faltaEnEncargo(borrador, d)
+  if (falta.length) return no(...falta)
+  const n = structuredClone(d)
+  n.encargos.push({
+    ...structuredClone(b),
+    id: `E-${n.proximo}`,
+    ...(delUsuario ? { delUsuario: true as const } : {}),
+    estado: 'cola',
+    orden: Math.max(0, ...n.encargos.map((e) => e.orden)) + 1,
+    huellas: {},
+    avisos: [],
+    frenos: 0,
+    vueltas: 0,
+    historia: [{ cuando: ahora, que: 'en la cola' }],
+  })
+  n.proximo++
+  return { ok: true, datos: n }
+}
+
+/** Cambia lo que dice un encargo sin terminar. Uno que ya arrancó no puede pasar a pisar a otro en marcha. */
+export function cambiar(
+  d: DatosEncargos,
+  id: string,
+  cambios: Partial<Omit<Borrador, 'proyecto' | 'frente'>>,
+  ahora: number,
+): Resultado {
+  const e = d.encargos.find((x) => x.id === id)
+  if (!e) return no(`No hay un encargo ${id}`)
+  if (e.estado === 'hecho' || e.estado === 'cancelado')
+    return no(`«${e.titulo}» ya se cerró: deja otro encargo`)
+  const crudo: Encargo = { ...e, ...cambios }
+  const falta = faltaEnEncargo(crudo, d, id)
+  if (falta.length) return no(...falta)
+  const nuevo = { ...crudo, ...emparejar(crudo) }
+  if (enMarcha(e))
+    for (const o of d.encargos) {
+      if (o.id === id || !enMarcha(o) || !mismoProyecto(o.proyecto, e.proyecto)) continue
+      // Lo que ya compartían antes del cambio no lo frena: solo lo nuevo.
+      const antes = new Set(enComun(loQueCambia(o), loQueCambia(e)).map(clave))
+      const en = enComun(loQueCambia(o), loQueCambia(nuevo)).filter((r) => !antes.has(clave(r)))
+      if (en.length)
+        return no(`Se pisa con «${o.titulo}», que está en marcha: los dos cambian ${en.join(' y ')}`)
+    }
+  return {
+    ok: true,
+    datos: con(d, id, (x) => {
+      Object.assign(x, structuredClone(nuevo))
+      contar(x, ahora, 'cambiado')
+    }),
+  }
+}
+
+/** La conversación empezó de verdad (al abrirlo, retomarlo o despertarlo): recién ahí trabaja. */
+export function empezo(
+  d: DatosEncargos,
+  id: string,
+  donde: { copia?: string; chat?: string },
+  ahora: number,
+): DatosEncargos {
+  return con(d, id, (e, n) => {
+    if (e.estado === 'hecho' || e.estado === 'cancelado') return
+    if (e.estado !== 'trabajando') contar(e, ahora, 'trabajando')
+    e.estado = 'trabajando'
+    e.avisos = []
+    delete e.cortado
+    delete e.frenadoPor
+    if (donde.chat) e.chat = donde.chat
+    if (donde.copia) {
+      const copia = donde.copia
+      // La copia sigue con el próximo encargo de su frente: el anterior ya no la cierra.
+      for (const o of n.encargos) if (o.id !== id && o.copia && mismoProyecto(o.copia, copia)) delete o.copia
+      e.copia = copia
+    }
+    for (const t of n.turnos) if (esDe(t, quienEs(e)) && t.paso === 'retenido') t.paso = 'dado'
+  })
+}
+
+/** El usuario le escribió a un frente con su encargo abierto: lo retoma, y lo de antes no cuenta. */
+export function escribioElUsuario(d: DatosEncargos, id: string, ahora: number): DatosEncargos {
+  const n = empezo(d, id, {}, ahora)
+  return con(n, id, (e) => {
+    e.frenos = 0
+    e.vueltas = 0
+    delete e.pidioCierre
+  })
+}
+
+/**
+ * Pide turnos. `orden`: el programa que lanza Iridium cuando le toque (un solo turno, el motor o las pruebas).
+ * Con el pedido anotado, `queToca` dice si ya se le puede dar.
+ */
+export function pedir(
+  d: DatosEncargos,
+  q: Quien,
+  turnos: readonly Recurso[],
+  ahora: number,
+  orden?: string,
+): Resultado {
+  if (q.encargo !== 'chat') {
+    const e = d.encargos.find((x) => x.id === q.encargo && mismoProyecto(x.proyecto, q.proyecto))
+    if (!e) return no(`No hay un encargo ${q.encargo}`)
+    if (e.estado !== 'trabajando') return no(`«${e.titulo}» no está trabajando`)
+  }
+  const pide = RECURSOS.filter((r) => turnos.includes(r))
+  const tiene = (r: Recurso) => turnosDe(d, q).some((t) => t.que === r)
+  if (!pide.length) return no('Falta qué turno pide')
+  if (orden !== undefined) {
+    if (!orden.trim()) return no('Falta qué correr')
+    if (pide.length !== 1 || pide[0] === 'carpeta')
+      return no('Un programa se corre con el turno del motor o el de pruebas')
+    if (vivos(d, q).some((p) => p.turno === pide[0]))
+      return no('Ya tienes un programa corriendo con ese turno: espera a que termine')
+    if (q.encargo === 'chat' && !tiene('carpeta'))
+      return no('Para correr un programa, primero pide la carpeta')
+  } else {
+    if (pide.includes('pruebas')) return no('El turno de pruebas se pide con el programa que lo usa')
+    if (pide.includes('motor') && !pide.includes('carpeta') && !tiene('carpeta'))
+      return no('El motor se pide con la carpeta')
+    // Quien espera la carpeta con el motor en la mano, y quien tiene la carpeta y espera el motor, no saldrían nunca.
+    if (pide.includes('carpeta') && !tiene('carpeta') && tiene('motor'))
+      return no('Espera a que termine lo que corre en el motor y pide la carpeta después')
+    if (pide.every(tiene)) return no('Ya tienes ese turno')
+  }
+  const ya = pedidoDe(d, q)
+  if (ya && (ya.orden !== orden || ya.turnos.join() !== pide.join()))
+    return no('Ya esperas un turno: termina de responder y te aviso cuando te toque')
+  if (ya) return { ok: true, datos: d }
+  const n = structuredClone(d)
+  const pedido: Pedido = { turnos: pide, desde: ahora, ...(orden ? { orden } : {}) }
+  if (q.encargo === 'chat') n.pedidosChat.push({ ...pedido, proyecto: q.proyecto })
+  else {
+    const e = n.encargos.find((x) => x.id === q.encargo)
+    if (e) {
+      e.pide = pedido
+      delete e.pidioCierre
+      contar(e, ahora, `pide ${pide.join(' y ')}`)
+    }
+  }
+  return { ok: true, datos: n }
+}
+
+/** Anota los turnos antes de tocar nada: la carpeta queda «dando», con dueño, aunque Iridium se corte. */
+export function empezarADar(d: DatosEncargos, q: Quien, ahora: number): DatosEncargos {
+  const n = structuredClone(d)
+  const p = pedidoDe(n, q)
+  if (!p || p.orden) return n
+  const faltan = p.turnos.filter((r) => !turnosDe(n, q).some((t) => t.que === r))
+  if (faltan.some((r) => n.turnos.some((t) => mismoTurno(t, r, q.proyecto)))) return n
+  const paso = faltan.includes('carpeta') ? 'dando' : 'dado'
+  for (const que of faltan)
+    n.turnos.push({ que, proyecto: q.proyecto, encargo: q.encargo, desde: ahora, paso })
+  return n
+}
+
+/**
+ * La carpeta está lista. `contesto`: la IA esperaba la respuesta y ya lo sabe; si no, hay que despertarla. En uno ya
+ * cerrado, dar la carpeta era juntar: termina ahí y la suelta.
+ */
+export function turnoDado(d: DatosEncargos, q: Quien, contesto: boolean, ahora: number): DatosEncargos {
+  const n = structuredClone(d)
+  const suyos = n.turnos.filter((t) => esDe(t, q))
+  // Se canceló o pasó al chat mientras se daba: ya no es suyo.
+  if (!suyos.length) return n
+  for (const t of suyos) {
+    t.paso = 'dado'
+    delete t.fallos
+  }
+  const pedido = pedidoDe(n, q)
+  sacarPedido(n, q)
+  const e = n.encargos.find((x) => x.id === q.encargo)
+  if (!e) return n
+  if (e.estado === 'hecho' || e.estado === 'cancelado') {
+    n.turnos = n.turnos.filter((t) => !esDe(t, q) || t.que !== 'carpeta')
+    e.juntado = ahora
+    contar(e, ahora, 'juntado')
+  } else if (e.estado === 'trabajando') {
+    delete e.pidioCierre
+    contar(e, ahora, `recibe ${(pedido?.turnos ?? suyos.map((t) => t.que)).join(' y ')}`)
+    if (!contesto) e.avisos.push({ por: 'turno' })
+  } else retener(n, q)
+  return n
+}
+
+/**
+ * No se le puede dar por algo que tiene que resolver él (choca al juntar, falta la hoja, un destino cambió por otro
+ * lado) y la carpeta no cambió: los turnos vuelven. Uno ya cerrado se reabre en su copia; uno cancelado aparta lo suyo.
+ */
+export function turnoNegado(
+  d: DatosEncargos,
+  q: Quien,
+  motivo: string,
+  contesto: boolean,
+  ahora: number,
+): DatosEncargos {
+  const n = structuredClone(d)
+  n.turnos = n.turnos.filter((t) => !esDe(t, q) || t.paso !== 'dando')
+  sacarPedido(n, q)
+  const e = n.encargos.find((x) => x.id === q.encargo)
+  if (!e) return n
+  contar(e, ahora, `no se pudo: ${motivo}`)
+  if (e.estado === 'cancelado') {
+    if (e.copia) e.descartar = true
+  } else if (e.estado === 'hecho') {
+    e.vueltas++
+    if (e.vueltas > MAXIMO_VUELTAS) {
+      e.frenos = MAXIMO_FRENOS - 1
+      frenar(n, e, 'error', ahora)
+    } else {
+      e.estado = 'trabajando'
+      e.avisos.push({ por: 'negado', detalle: motivo })
+    }
+  } else if (e.estado === 'trabajando' && !contesto) e.avisos.push({ por: 'negado', detalle: motivo })
+  return n
+}
+
+/** Falló a mitad de llevar los archivos: sigue «dando» para un intento más; después, la carpeta pasa al chat. */
+export function fallaAlDar(d: DatosEncargos, q: Quien, motivo: string, ahora: number): DatosEncargos {
+  const n = structuredClone(d)
+  const carpeta = n.turnos.find((t) => esDe(t, q) && t.que === 'carpeta' && t.paso === 'dando')
+  if (!carpeta) return n
+  carpeta.fallos = (carpeta.fallos ?? 0) + 1
+  if (carpeta.fallos < 2) return n
+  sacarPedido(n, q)
+  const e = n.encargos.find((x) => x.id === q.encargo)
+  if (e) {
+    contar(e, ahora, `no se pudo entregar: ${motivo}`)
+    if (e.estado === 'cancelado') {
+      if (e.copia) e.descartar = true
+    } else {
+      // No se arregla solo: no se lo vuelve a lanzar.
+      e.frenos = Math.max(e.frenos, MAXIMO_FRENOS - 1)
+      frenar(n, e, 'error', ahora)
+    }
+  }
+  pasarAlChat(n, q)
+  n.turnos = n.turnos.filter((t) => !esDe(t, q) || t.que === 'carpeta')
+  return n
+}
+
+/**
+ * Suelta la carpeta (y con ella el motor), o solo el motor. Que no quede nada sin guardar lo mira antes el disco.
+ * `huellas`: cómo quedaron sus destinos.
+ */
+export function soltar(
+  d: DatosEncargos,
+  q: Quien,
+  que: 'todo' | 'motor',
+  ahora: number,
+  huellas?: Record<string, string>,
+): Resultado {
+  const suyos = turnosDe(d, q).filter((t) => t.que !== 'pruebas' && (que === 'todo' || t.que === 'motor'))
+  if (!suyos.length) return no('No tienes ese turno')
+  if (suyos.some((t) => t.paso === 'dando')) return no('Todavía se está preparando la carpeta')
+  const abierto = vivos(d, q)[0]
+  if (abierto) return no(`Sigue abierto «${abierto.orden}»: ciérralo antes de soltar`)
+  const n = structuredClone(d)
+  n.turnos = n.turnos.filter((t) => !esDe(t, q) || !suyos.some((x) => x.que === t.que))
+  // Si además esperaba el motor para seguir en la carpeta, ya no lo espera.
+  if (que === 'todo') sacarPedido(n, q)
+  const e = n.encargos.find((x) => x.id === q.encargo)
+  if (e) {
+    if (huellas) e.huellas = { ...e.huellas, ...huellas }
+    e.avisos = e.avisos.filter((a) => a.por !== 'soltar')
+    delete e.pidioSoltar
+    delete e.pidioCierre
+    contar(e, ahora, `suelta ${suyos.map((t) => t.que).join(' y ')}`)
+  }
+  return { ok: true, datos: n }
+}
+
+/** El chat del proyecto toma la carpeta de uno frenado, porque se lo pidió el usuario. */
+export function tomarRetenida(d: DatosEncargos, proyecto: string, ahora: number): Resultado {
+  const t = d.turnos.find((x) => mismoTurno(x, 'carpeta', proyecto))
+  const e = d.encargos.find((x) => x.id === t?.encargo)
+  if (!t || !e || e.estado !== 'frenado' || t.paso !== 'retenido')
+    return no('La carpeta no la tiene un encargo frenado')
+  return {
+    ok: true,
+    datos: con(d, e.id, (x, n) => {
+      pasarAlChat(n, quienEs(x))
+      contar(x, ahora, 'la carpeta pasó al chat del proyecto')
+    }),
+  }
+}
+
+/** Le pide que guarde y suelte, una sola vez: el usuario abrió su motor. */
+export function pedirQueSuelte(d: DatosEncargos, id: string, motor: string): DatosEncargos {
+  return con(d, id, (e) => {
+    if (e.pidioSoltar) return
+    e.pidioSoltar = true
+    e.avisos.push({ por: 'soltar', detalle: motor })
+  })
+}
+
+/** Iridium lanzó la orden que alguien pidió: el turno, si no lo tenía, es suyo mientras corre. */
+export function programaLanzado(d: DatosEncargos, p: Programa, ahora: number): DatosEncargos {
+  const n = structuredClone(d)
+  const q: Quien = { proyecto: p.proyecto, encargo: p.encargo }
+  n.programas.push(structuredClone(p))
+  if (!n.turnos.some((t) => mismoTurno(t, p.turno, p.proyecto)))
+    n.turnos.push({ que: p.turno, proyecto: p.proyecto, encargo: p.encargo, desde: ahora, paso: 'dado' })
+  if (pedidoDe(n, q)?.orden === p.orden) sacarPedido(n, q)
+  const e = n.encargos.find((x) => x.id === p.encargo)
+  if (e) {
+    delete e.pidioCierre
+    contar(e, ahora, `corre: ${p.orden}`)
+  }
+  return n
+}
+
+/**
+ * Terminó un programa (y los que lanzó). El turno de pruebas se suelta; el del motor lo conserva solo quien trabaja
+ * con la carpeta. `contesto`: la herramienta ya dijo cómo terminó.
+ */
+export function programaTermino(
+  d: DatosEncargos,
+  cual: { pid: number; nacio: number },
+  codigo: number | undefined,
+  contesto: boolean,
+  ahora: number,
+): DatosEncargos {
+  const n = structuredClone(d)
+  const p = n.programas.find((x) => x.pid === cual.pid && x.nacio === cual.nacio && x.termino === undefined)
+  if (!p) return n
+  p.termino = ahora
+  if (codigo !== undefined) p.codigo = codigo
+  const q: Quien = { proyecto: p.proyecto, encargo: p.encargo }
+  const e = n.encargos.find((x) => x.id === p.encargo)
+  const sigue =
+    p.turno === 'motor' &&
+    (q.encargo === 'chat' || e?.estado === 'trabajando') &&
+    turnosDe(n, q).some((t) => t.que === 'carpeta')
+  if (!sigue) n.turnos = n.turnos.filter((t) => !esDe(t, q) || t.que !== p.turno)
+  if (e) {
+    contar(e, ahora, `terminó: ${p.orden}${codigo === undefined ? '' : ` (${codigo})`}`)
+    if (e.estado === 'trabajando') {
+      delete e.pidioCierre
+      if (!contesto) e.avisos.push({ por: 'programa', detalle: p.orden })
+    }
+  }
+  return n
+}
+
+/** El frente cierra su encargo. `faltaJuntar`: su copia tiene algo que el proyecto no; Iridium pide la carpeta por él. */
+export function cerrar(
+  d: DatosEncargos,
+  id: string,
+  resumen: string,
+  faltaJuntar: boolean,
+  ahora: number,
+): Resultado {
+  const e = d.encargos.find((x) => x.id === id)
+  if (!e) return no(`No hay un encargo ${id}`)
+  if (e.estado !== 'trabajando') return no(`«${e.titulo}» no está trabajando`)
+  if (!resumen.trim()) return no('Falta el resumen de lo que quedó')
+  const programa = vivos(d, quienEs(e))[0]
+  if (programa) return no(`Sigue abierto «${programa.orden}»: ciérralo o espera a que termine`)
+  if (turnosDe(d, quienEs(e)).length)
+    return no('Todavía tienes la carpeta: guarda y suéltala antes de cerrar')
+  return {
+    ok: true,
+    datos: con(d, id, (x) => {
+      x.estado = 'hecho'
+      x.resumen = resumen.trim()
+      x.avisos = []
+      delete x.pide
+      delete x.pidioCierre
+      contar(x, ahora, 'hecho')
+      if (faltaJuntar) x.pide = { turnos: ['carpeta'], desde: ahora }
+      else x.juntado = ahora
+    }),
+  }
+}
+
+/**
+ * Cancela uno. Con copia, lo hecho se junta si se conserva; si no, se aparta. Si tenía la carpeta, pasa al chat del
+ * proyecto. Si su IA responde, se la detiene antes.
+ */
+export function cancelar(d: DatosEncargos, id: string, conservar: boolean, ahora: number): Resultado {
+  const e = d.encargos.find((x) => x.id === id)
+  if (!e) return no(`No hay un encargo ${id}`)
+  if (e.estado === 'cancelado') return no(`«${e.titulo}» ya estaba cancelado`)
+  if (e.juntado !== undefined)
+    return no(`«${e.titulo}» ya está hecho y junto: para deshacerlo, deja otro encargo`)
+  return {
+    ok: true,
+    datos: con(d, id, (x, n) => {
+      x.estado = 'cancelado'
+      x.avisos = []
+      delete x.pide
+      delete x.cortado
+      delete x.frenadoPor
+      delete x.pidioCierre
+      delete x.pidioSoltar
+      retener(n, quienEs(x))
+      pasarAlChat(n, quienEs(x))
+      contar(x, ahora, 'cancelado')
+      if (!x.copia) return
+      if (conservar) x.pide = { turnos: ['carpeta'], desde: ahora }
+      else x.descartar = true
+    }),
+  }
+}
+
+/** Cómo terminó de responder la IA de un encargo. */
+export type Fin =
+  /** `deFondo`: dejó algo suyo trabajando. */
+  | { como: 'bien'; deFondo?: boolean }
+  | { como: 'detenida' }
+  /** Se acabó el uso, sin conexión, se cierra Iridium. */
+  | { como: 'corte' }
+  /** `sinChat`: su conversación ya no existe. */
+  | { como: 'error'; sinChat?: boolean }
+
+/** Terminó de responder: si espera algo, espera; si no, se le pide una vez que cierre y a la segunda queda frenado. */
+export function terminoDeResponder(d: DatosEncargos, id: string, fin: Fin, ahora: number): DatosEncargos {
+  return con(d, id, (e, n) => {
+    if (e.estado !== 'trabajando') return
+    const espera = !!e.pide || e.avisos.length > 0 || vivos(n, quienEs(e)).length > 0
+    if (fin.como === 'detenida') return frenar(n, e, 'usuario', ahora)
+    if (fin.como === 'error') {
+      if (fin.sinChat) delete e.chat
+      return frenar(n, e, 'error', ahora)
+    }
+    // Lo que espera ya lo va a despertar, también después de un corte.
+    if (espera) return
+    if (fin.como === 'corte') return cortar(n, e, ahora)
+    if (fin.deFondo) return
+    if (e.pidioCierre) return frenar(n, e, 'sin-cerrar', ahora)
+    e.pidioCierre = true
+    e.avisos.push({ por: 'cerrar' })
+  })
+}
+
+function cortar(d: DatosEncargos, e: Encargo, ahora: number): void {
+  e.estado = 'cola'
+  e.cortado = true
+  retener(d, quienEs(e))
+  contar(e, ahora, 'cortado')
+}
+
+/**
+ * Al abrir Iridium no responde nadie: lo que trabajaba sin esperar nada se cortó. Antes hay que anotar los programas
+ * que terminaron mientras estaba cerrado (`programaTermino`).
+ */
+export function alAbrir(d: DatosEncargos, ahora: number): DatosEncargos {
+  const n = structuredClone(d)
+  for (const e of n.encargos)
+    if (e.estado === 'trabajando' && !e.pide && !e.avisos.length && !vivos(n, quienEs(e)).length)
+      cortar(n, e, ahora)
+  return n
+}
+
+/** Se apartó la rama de uno cancelado y su copia volvió a lo último juntado. */
+export function copiaLimpia(d: DatosEncargos, id: string): DatosEncargos {
+  return con(d, id, (e) => {
+    delete e.descartar
+  })
+}
+
+/** Se cerró una copia: nadie más la tiene. */
+export function copiaCerrada(d: DatosEncargos, copia: string): DatosEncargos {
+  const n = structuredClone(d)
+  for (const e of n.encargos) if (e.copia && mismoProyecto(e.copia, copia)) delete e.copia
+  return n
+}
+
+/** Saca los terminados de hace más de 30 días, salvo que otro los espere o quede algo suyo por ordenar. */
+export function podar(d: DatosEncargos, ahora: number): DatosEncargos {
+  const n = structuredClone(d)
+  const esperados = new Set(n.encargos.filter((e) => !terminado(e)).flatMap((e) => e.despuesDe))
+  const viejo = (cuando: number) => ahora - cuando > GUARDAR_MS
+  n.encargos = n.encargos.filter(
+    (e) =>
+      !terminado(e) ||
+      e.copia !== undefined ||
+      esperados.has(e.id) ||
+      turnosDe(n, quienEs(e)).length > 0 ||
+      vivos(n, quienEs(e)).length > 0 ||
+      !viejo(e.historia.at(-1)?.cuando ?? ahora),
+  )
+  n.programas = n.programas.filter((p) => p.termino === undefined || !viejo(p.termino))
+  return n
+}

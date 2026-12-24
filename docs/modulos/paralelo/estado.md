@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-24, PA-I13 hecha:** las reglas de la cola y los turnos, con su archivo `encargos.json`. Todavía no las usa nadie: Iridium se comporta igual que antes. Sigue PA-I14, llevar los archivos que git no guarda.
 **2026-12-24, los encargos y los turnos, diseñados (Q-577, D-414):** la Colt 1911 está en el juego y el ensayo dejó sus tiempos. Con eso salió `encargos.md`: cinco iteraciones, PA-I13 a PA-I17. Otra IA lo criticó contra el código y encontró cinco fallas graves, corregidas en el diseño.
 **2026-12-24, la parte 7, el Director (D-404, D-407, D-409):** aprobada en Q-573, con la primera etapa, la papelera de las copias (T-340), hecha. Las pantallas, aprobadas en Q-575 y Q-576 con el nombre Frentes (D-412).
 **2026-12-13, el frente cerrado** (lo tomó el avance solo): En paralelo pasa a operación con la versión 1.12.0 (D-182); llega con el próximo Armar. Las pruebas del enjambre que toma de una vez (Q-492) y sin frenos de más (Q-493) siguen abiertas y se miran con el uso. Toca la ronda de UX de cerrar un frente: T-265.
@@ -109,7 +110,7 @@
 - [x] Tu visto bueno a los hitos en Frentes (T-339, Q-576)
 - [x] El ensayo a mano: una Colt 1911 de Blender a Unreal, en el juego (T-339, Q-577)
 - [x] El diseño técnico de los encargos y los turnos (T-339, D-414)
-- [ ] La cola y los turnos por dentro, sin tocar nada todavía (T-339, PA-I13, mediano, sola)
+- [x] La cola y los turnos por dentro, sin tocar nada todavía (T-339, PA-I13)
 - [ ] Llevar los archivos que git no guarda, con su copia de antes (T-339, PA-I14, mediano, sola)
 - [ ] Que Iridium lance el motor y las pruebas pesadas, y los siga (T-339, PA-I15, mediano, sola)
 - [ ] Los encargos andando, con su interruptor en la tarjeta (T-339, PA-I16, grande, sola)
@@ -138,13 +139,19 @@
 | PA-I10 | El enjambre: **Enjambre**, su tope y la pasada de las ideas (T-197, D-284, D-286; el cartel y lo ya revisado, D-289) | hecho (probado en Q-423) |
 | PA-I11 | El cartel del enjambre con lo que tomaría y por qué no; no espera la actualización; se entera enseguida cuando una termina (D-329) | hecho (probada en Q-479, todo bien) |
 | PA-I12 | La ruta de los hitos y los frentes antes de operación: el framework, el Mapa, el avance solo, la revisión y el control (T-165, D-330) | hecho (probada en Q-480, todo bien) |
-| PA-I13 | La cola y los turnos por dentro (T-339, D-414) | pendiente |
+| PA-I13 | La cola y los turnos por dentro (T-339, D-414) | hecho |
 | PA-I14 | Los archivos pesados: la copia de antes, traer y entregar (T-339) | pendiente |
 | PA-I15 | Los programas: lanzarlos, seguirlos y encontrar un motor ajeno (T-339) | pendiente |
 | PA-I16 | Los encargos andando: las herramientas, la carpeta ocupada y el interruptor (T-339) | pendiente |
 | PA-I17 | La prueba entera, en un proyecto de prueba y después en el juego (T-339) | pendiente |
 
 ## Log de iteraciones
+### PA-I13 — La cola y los turnos por dentro (2026-12-24, T-339, D-414)
+Los criterios son los de `encargos.md` › Las iteraciones.
+- **Hecho:** `core/encargos.ts` (qué le falta a un encargo, los choques, los turnos, `queToca` con los pasos que se pueden dar y `queEspera` con el motivo en palabras) e `infra/encargos.ts` (`encargos.json`, escrito entero o nada, los cambios de a uno; uno que no se puede leer no se da por vacío). Lo que hubo que precisar, en `encargos.md` › Lo que precisó la construcción.
+- **Pruebas:** `tests/pa13-encargos.test.ts`, 50: los casos de «Las reglas», más 100 recorridos al azar con cortes, choques, cancelaciones y fallas, que terminan siempre con todo cerrado y ningún turno tomado. Sacando a propósito el paso de la carpeta al chat, fallan 6.
+- **Verificado:** `pnpm typecheck` y `pnpm lint` bien. La tanda entera pasó salvo una prueba de `app-conversacion.test.ts` («No se guardó a tiempo»), que no usa este código; ese archivo, solo, pasa entero. Sin evaluador ni e2e: no hay nada que ver en la app.
+
 ### T-340 — La papelera de las copias (2026-12-24, D-407, etapa 1 de `director.md`)
 Criterios de aceptación, escritos antes de construir:
 1. Un modelo que git ignora, hecho en la copia de un frente, está entero en la papelera después de terminar en paralelo, y la copia se borra igual.
@@ -301,6 +308,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-PA-I13: la cola y los turnos por dentro (`src/main/core/encargos.ts` y su archivo `encargos.json`), con cada caso de «Las reglas» como prueba. No cambia nada de lo que se usa.
+PA-I14: los archivos pesados (`src/main/infra/pesados.ts` y `src/main/infra/papelera.ts`): la copia de antes, traer y entregar, con los casos de `encargos.md` › Llevar un archivo como prueba. No cambia nada de lo que se usa.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
-**Leer antes:** `encargos.md` entero; de `director.md`, solo Los casos difíciles.
+**Leer antes:** `encargos.md` entero; el código, `src/main/infra/papelera.ts` y los tipos de `src/main/core/encargos.ts`.
