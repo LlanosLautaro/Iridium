@@ -1,0 +1,56 @@
+/* Lo que comparten las maquetas del Director (frente En paralelo, T-339): hilos, hilos-hilo, hilos-te-necesita, hilos-frenado, hilos-otra-pc e hilos-vacia.
+   La sección Hilos es la de Frentes de hoy con «Ahora» arriba. La línea de Iridium y la nota de un hilo pasan a piezas.css al construirlas. */
+.hl-dos { display: grid; grid-template-columns: var(--ancho-frentes) minmax(0, 1fr); height: 100%; }
+.hl-dos > nav { border-right: 1px solid var(--borde-suave); padding: var(--esp-4) var(--esp-2); overflow: auto; }
+.hl-dos > nav > .bloque { margin-top: var(--esp-5); }
+.hl-dos > nav .bloque-titulo { padding: 0 var(--esp-2); }
+.hl-dos > article .bloque-titulo .info { align-self: center; margin-left: calc(-1 * var(--esp-1)); }
+.hl-dos > article { overflow: auto; padding: var(--esp-5) var(--esp-6) var(--esp-7); }
+.hl-item { width: 100%; background: none; border: 0; text-align: left; font: var(--estilo-cuerpo); cursor: pointer; }
+.hl-item .hl-marcas { display: flex; gap: var(--esp-2); align-items: center; align-self: flex-start; padding-top: 2px; }
+.hl-item.en-pausa .titulo-fila { color: var(--texto-3); }
+
+/* Una fila de Ahora: el encargo, de qué hilo es y qué espera. El detalle baja de renglón: es lo que se viene a leer. */
+.hl-enc { align-items: flex-start; }
+.hl-enc .detalle { white-space: normal; }
+.hl-enc .hl-de { color: var(--texto-2); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.hl-enc .hl-de:hover { color: var(--texto); text-decoration: underline; text-underline-offset: 3px; }
+.hl-enc .detalle a { color: var(--espera); }
+.hl-enc .orden { width: 16px; flex: none; text-align: right; font: var(--estilo-codigo); color: var(--texto-3); padding-top: 2px; }
+.hl-enc > .ruedita, .hl-enc > .ic { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--texto-3); }
+.hl-enc > .ruedita, .hl-partes li > .ruedita { color: var(--bien); animation: hl-gira 1.4s linear infinite; }
+@keyframes hl-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hl-enc > .ruedita, .hl-partes li > .ruedita { animation: none; } }
+.hl-necesita.hl-necesita > .ic { color: var(--espera); }
+.hl-necesita .titulo-fila { white-space: normal; }
+.hl-necesita .botones { display: flex; flex-wrap: wrap; gap: var(--esp-2); margin: var(--esp-2) 0 var(--esp-1); }
+
+/* Un hilo elegido. */
+.hl-cab { display: flex; align-items: center; gap: var(--esp-3); margin-bottom: var(--esp-5); }
+.hl-cab h2 { margin: 0; font: var(--estilo-titulo); }
+.hl-cab .derecha { margin-left: auto; display: flex; align-items: center; gap: var(--esp-4); }
+.hl-encargo h4 { margin: 0; font: var(--estilo-cuerpo); font-weight: 600; }
+.hl-partes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.hl-partes li { display: flex; align-items: flex-start; gap: var(--esp-2); color: var(--texto-2); }
+.hl-partes li > .ic:not(.ruedita) { color: var(--texto-3); }
+.hl-partes li > .ic { width: 16px; height: 16px; margin-top: 2px; flex: none; }
+.hl-partes li.hecha > .ic.ic { color: var(--bien); }
+.hl-partes li.espera { color: var(--texto); }
+.hl-partes small { display: block; font: var(--estilo-meta); color: var(--texto-3); }
+.hl-mas { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--esp-2) var(--esp-4); margin: 0; }
+.hl-mas dt { color: var(--texto-3); }
+.hl-mas dd { margin: 0; }
+.hl-ver { align-self: flex-start; margin-left: calc(-1 * var(--esp-3)); }
+.hl-pie { margin-left: auto; display: inline-flex; gap: var(--esp-3); font: var(--estilo-meta); color: var(--texto-3); white-space: nowrap; }
+
+/* La conversación: con quién hablas, la línea de Iridium y la nota de un hilo. */
+.hl-quien { flex: 1; min-width: 0; display: flex; }
+.hl-quien .boton { max-width: 100%; margin-left: calc(-1 * var(--esp-2)); padding: 0 var(--esp-2); font-weight: 600; }
+.linea-iridium { display: flex; gap: var(--esp-2); align-items: flex-start; font: var(--estilo-meta); color: var(--texto-3); }
+.linea-iridium .ic { width: 14px; height: 14px; margin-top: 2px; flex: none; }
+.linea-corte { display: flex; align-items: center; gap: var(--esp-3); font: var(--estilo-meta); color: var(--texto-3); }
+.linea-corte::before, .linea-corte::after { content: ""; flex: 1; border-top: 1px solid var(--borde); }
+.mensaje-nota .quien { display: flex; align-items: center; gap: var(--esp-2); font-size: var(--tam-chico); color: var(--texto-3); margin-bottom: var(--esp-1); }
+.mensaje-nota .perfil { background: var(--texto-2); }
+.mensaje-nota p { margin: 0; }
+.mensaje-nota .destino { display: block; margin-top: var(--esp-1); font: var(--estilo-meta); color: var(--texto-3); }

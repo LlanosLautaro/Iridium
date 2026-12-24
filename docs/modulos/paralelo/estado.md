@@ -11,7 +11,7 @@
 | 1. Propuesta | hecho (Q-347 A, D-225) | `propuesta.md` |
 | 2. Definición | hecho (Q-348 A, D-226; la parte 3, Q-368 A, D-248); la parte 6, aprobada en Q-460 (D-327) | `definicion.md` |
 | 3. Investigación | hecho (`research/subagentes-y-paralelo.md`; lo de dos IA en el mismo repositorio, en la definición) | `../../research/subagentes-y-paralelo.md` |
-| 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274) | `ux.md` |
+| 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274); la 7, el Director, en maquetas, espera Q-575 | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las cuatro partes (usan piezas que ya existen) | — |
 | 7. Construcción | hecho (las partes 1 a 4, el enjambre y la parte 6; el cartel con lo que tomaría, PA-I11, probado en Q-479; la parte 6, PA-I12, probada en Q-480; T-246 hecho) | este archivo |
@@ -102,7 +102,8 @@
 - [x] Proponer el coordinador de los frentes y dejarte la pregunta para elegir (D-404)
 - [x] El informe de la solución del Director, atacado hasta quedar limpio (D-407)
 - [x] Que lo que git no guarda vaya a una papelera al cerrar una copia, y no se pierda (T-340)
-- [ ] La UX del Director en maquetas: los hilos, la cola, los turnos y las notas (T-339, mediano, sola)
+- [x] La UX del Director en maquetas: los hilos, la cola, los turnos y las notas (T-339)
+- [ ] Tu visto bueno a las maquetas (T-339, Q-575, chico)
 - [ ] El ensayo a mano: un arma de Blender a Unreal, en el juego (T-339, Q-574, mediano)
 - [ ] El diseño técnico de los encargos y los turnos (T-339, mediano, depende; del ensayo y la UX de arriba)
 - [ ] Construir los encargos, los turnos y después el Director (T-339, grande, depende; de su diseño técnico)
@@ -286,6 +287,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Las maquetas del Director: los hilos, la cola, los turnos y las notas (T-339); van solas. El ensayo del arma espera Q-574.
+Las maquetas del Director están hechas (`ux.md` › Parte 7, 2026-12-24) y esperan Q-575. El ensayo del arma espera Q-574. Con los dos, el diseño técnico de los encargos y los turnos.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0). Tu prueba del enjambre pasó (Q-492: es más rápido; Q-493 la cerró el evaluador); lo que falle, y lo que salga del uso, va a `trabajo.md` con `Frente: En paralelo` y a esta ruta. La ronda de UX de cerrar el frente es T-265.
-**Leer antes:** `director.md` › Cómo se siente al usarlo, Las piezas y El orden para construirlo.
+**Leer antes:** `ux.md` › Parte 7; `director.md` › Las piezas y El orden para construirlo.

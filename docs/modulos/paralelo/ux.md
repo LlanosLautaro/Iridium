@@ -313,3 +313,58 @@ La revisión del avance solo ya evalúa cada idea nueva y dice de qué frente es
 - Más de 6 a la vez (D-284: el período de 5 horas y la PC).
 - Auditorías o trabajo que no esté en las rutas, la Bandeja, las ideas o las novedades.
 - Un horario propio del enjambre: para eso está el avance solo.
+
+# Parte 7 — El Director y los hilos (T-339)
+
+**Fecha:** 2026-12-24
+**Estado:** en maquetas; espera tu visto bueno en Q-575. Sale de `director.md` (D-407, D-409).
+
+## Puntos de entrada y salida
+- **Hilos** ocupa el lugar de Frentes en la barra de secciones y abre en «Ahora». En el celular se entra desde Pendientes › Ver los hilos.
+- **El chat** abre en el Director. Con quién hablas se elige arriba de la conversación, donde hoy está el selector de las copias (PA-7), o con **Hablarle** en un hilo.
+
+## Historias de usuario
+### PA-16 — Ver qué pasa sin preguntarlo
+Maqueta: `diseno/pantallas/hilos.html`
+- [ ] «Ahora» muestra lo que trabaja (el encargo, su hilo, en qué parte va y hace cuánto) y la cola en orden, cada uno con lo que espera: un turno, otro encargo, un lugar libre o a ti.
+- [ ] «Turnos» muestra solo los que están en uso: quién lo tiene, desde cuándo y quién sigue. Sin ninguno en uso, no aparece.
+- [ ] Lo terminado hoy va plegado, con el resumen de una línea que dejó cada hilo.
+- [ ] Citar en el chat, en un encargo, lo deja citado en el chat del Director sin mandarlo (D-196). Detener lo frena y no lo borra.
+
+### PA-17 — Entender un hilo
+Maqueta: `diseno/pantallas/hilos-hilo.html`
+- [ ] Arriba, qué busca, **Hablarle** y un solo interruptor, Activo o En pausa. Reemplaza a «Avanza sola» y a la pausa de hoy.
+- [ ] Su encargo de ahora, con sus partes y qué espera la que sigue; entero (cómo se comprueba, qué no toca, qué entrega), al desplegarlo.
+- [ ] Su camino es el de Frentes, con «en cola» en lo que ya tiene encargo. «Lo que sabe este hilo» abre su documento.
+
+### PA-18 — Hablar con el Director o con un hilo
+- [ ] El selector dice con quién hablas y marca quién trabaja, quién te espera y quién está en pausa.
+- [ ] Una novedad de Iridium es una línea gris con su ícono: no parece un mensaje tuyo ni de la IA.
+- [ ] La nota de un hilo lleva su nombre y, debajo, qué hizo el Director con ella.
+- [ ] Un chat nuevo del Director se ve como una línea que lo dice, con el modelo con el que sigue; lo anterior queda arriba.
+
+### PA-19 — Saber cuándo hago falta
+Maqueta: `diseno/pantallas/hilos-te-necesita.html`
+- [ ] «Te necesita» va primero en «Ahora», solo si hay algo que nadie más puede resolver: tu motor abierto, un encargo que detuviste con la carpeta a medias, uno que falló dos veces.
+- [ ] Cada uno dice qué pasa, qué frena y, si se resuelve ahí, su botón. Una pregunta normal sigue en la Bandeja y se ve en su encargo.
+
+### PA-20 — Frenar todo y volver
+Maqueta: `diseno/pantallas/hilos-frenado.html`
+- [ ] **Frenar todo** no pide confirmación, porque no pierde nada: lo que trabajaba queda primero en la cola, «a medias».
+- [ ] El botón pasa a **Reanudar la cola** y Continuar no se muestra hasta reanudarla.
+
+### PA-21 — Desde el celular
+Maqueta: `diseno/pantallas/movil-hilos.html`
+- [ ] Ahora, un hilo y el chat del Director, con lo mismo que la PC. Desde ahí se frena, se pausa y se habla.
+
+## Estados
+- **Sin hilos todavía** (`diseno/pantallas/hilos-vacia.html`): invita a contarle al Director qué se quiere lograr.
+- **Dirigido desde otra PC** (`diseno/pantallas/hilos-otra-pc.html`): los hilos se ven y se puede hablar; «Ahora» ofrece **Dirigir desde esta PC**.
+
+## Lo que elegí
+- La cola no se ordena a mano ni se cancela desde la fila: se le pide al Director, que sabe qué depende de qué.
+- Elegir un hilo en la lista no cambia el chat: puedes mirar uno mientras hablas con otro.
+- «Reanudar la cola» en vez de «Seguir» (`director.md` › 10. Los frenos), que se confundía con Continuar.
+
+## Lo que falta dibujar
+- La prioridad entre proyectos y el cartel nuevo del Enjambre: llegan con la etapa 6.

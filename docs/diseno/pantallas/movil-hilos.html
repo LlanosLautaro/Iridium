@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Los hilos de un proyecto</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="hilos.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* Los hilos en el celular (T-339): Ahora, un hilo y el chat del Director. Reemplaza a movil-frentes.html al construirse. */
+  .abajo-cel.de-proyecto { grid-template-columns: repeat(4, 1fr); }
+  .celular .hl-enc { padding: var(--esp-3) 0; }
+  .celular .hl-enc .titulo-fila { white-space: normal; }
+  .celular .hl-quien .boton { margin-left: 0; }
+  .celular .bloque + .bloque { margin-top: 0; }
+  .celular .hl-encargo .boton { justify-content: center; margin-top: var(--esp-2); }
+  .celular .mensajes-cel { flex: 1; min-height: 0; overflow-y: auto; padding: var(--esp-4); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--esp-4); }
+  .fila-hilo { display: flex; align-items: center; gap: var(--esp-3); min-height: var(--alto-fila); color: inherit; text-decoration: none; }
+  .fila-hilo + .fila-hilo { border-top: 1px solid var(--borde-suave); }
+  .fila-hilo b { flex: 1; font-weight: 500; }
+  .fila-hilo > .ic { width: 18px; height: 18px; color: var(--texto-3); flex: none; }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel" id="ahora">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-proyecto.html" aria-label="Volver al proyecto"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Hilos</h1>
+      <button class="boton sin-fondo"><i data-ic="pausa"></i>Frenar todo</button>
+    </header>
+    <div class="cuerpo-cel">
+      <section class="bloque">
+        <h2 class="bloque-titulo">Trabajando <span class="cuenta">2</span></h2>
+        <div class="filas">
+          <a class="fila con-detalle hl-enc" href="#hilo"><i data-ic="sync"></i><span class="principal-fila"><span class="titulo-fila">La lluvia oída desde adentro</span><span class="detalle">Sonido · la mete en el juego</span></span></a>
+          <a class="fila con-detalle hl-enc" href="#hilo"><i data-ic="sync"></i><span class="principal-fila"><span class="titulo-fila">La tormenta: relámpagos y truenos</span><span class="detalle">Clima · la prepara en su copia</span></span></a>
+        </div>
+      </section>
+      <section class="bloque">
+        <h2 class="bloque-titulo">En cola <span class="cuenta">5</span></h2>
+        <div class="filas">
+          <a class="fila con-detalle hl-enc" href="#hilo"><span class="orden">1</span><span class="principal-fila"><span class="titulo-fila">La escopeta</span><span class="detalle">Armas · espera el motor, que lo usa Sonido</span></span></a>
+          <a class="fila con-detalle hl-enc" href="#hilo"><span class="orden">2</span><span class="principal-fila"><span class="titulo-fila">Que se corte la luz con un rayo cerca</span><span class="detalle">Clima · espera a «La tormenta»</span></span></a>
+          <a class="fila con-detalle hl-enc" href="movil-bandeja.html"><span class="orden">3</span><span class="principal-fila"><span class="titulo-fila">Las seis cartas del sótano</span><span class="detalle">Historia · <span class="senal ambar">espera tu respuesta a Q-19</span></span></span></a>
+        </div>
+        <button class="boton sin-fondo hl-ver">Ver los otros 2</button>
+      </section>
+      <section class="bloque">
+        <h2 class="bloque-titulo">Activos <span class="cuenta">5</span></h2>
+        <div>
+          <a class="fila-hilo" href="#hilo"><b>Armas</b><i data-ic="derecha"></i></a>
+          <a class="fila-hilo" href="#hilo"><b>Sonido</b><i data-ic="derecha"></i></a>
+          <a class="fila-hilo" href="#hilo"><b>Clima</b><i data-ic="derecha"></i></a>
+          <a class="fila-hilo" href="#hilo"><b>Mapa</b><i data-ic="derecha"></i></a>
+          <a class="fila-hilo" href="#hilo"><b>Historia</b><span class="cuenta frena">1</span><i data-ic="derecha"></i></a>
+        </div>
+      </section>
+    </div>
+  </div>
+  <figcaption>Ahora: qué trabaja y qué espera</figcaption>
+</figure>
+
+<figure class="estado-cel" id="hilo">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#ahora" aria-label="Volver a los hilos"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Armas</h1>
+      <label class="interruptor"><input type="checkbox" checked><span>Activo</span></label>
+    </header>
+    <div class="cuerpo-cel">
+      <section class="bloque hl-encargo">
+        <h2 class="bloque-titulo">Su encargo de ahora</h2>
+        <h4>La escopeta</h4>
+        <ul class="hl-partes">
+          <li class="hecha"><i data-ic="ok"></i><span>Preparar el modelo y sus animaciones<small>18 min, en su copia</small></span></li>
+          <li class="espera"><i data-ic="reloj"></i><span>Meterla en el juego<small>Espera el motor, que lo usa Sonido</small></span></li>
+        </ul>
+        <a class="boton secundario" href="#chat"><i data-ic="comentar"></i>Hablarle</a>
+      </section>
+      <section class="bloque">
+        <h2 class="bloque-titulo">Camino</h2>
+        <div class="camino">
+          <div class="tramo principal hecho"><div class="carril abajo"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">Las manos y la linterna</span></div></div>
+          <div class="tramo principal foco"><div class="carril arriba abajo"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">La escopeta</span></div></div>
+          <div class="tramo principal"><div class="carril arriba abajo"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">El rifle de caza</span><span class="hl-pie">en cola</span></div></div>
+          <div class="tramo principal"><div class="carril arriba"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">Que las armas se traben con barro</span><span class="hl-pie">mediano</span></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <figcaption>Un hilo: su encargo y su camino</figcaption>
+</figure>
+
+<figure class="estado-cel" id="chat">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html" aria-label="Volver a Proyectos"><i data-ic="izquierda"></i></a>
+      <span class="hl-quien"><button class="boton sin-fondo" aria-haspopup="menu" aria-label="Con quién hablas: Director">Director<i data-ic="abajo"></i></button></span>
+    </header>
+    <div class="mensajes-cel">
+      <div class="mensaje-yo">Quiero la escopeta, y que la lluvia suene distinto bajo techo</div>
+      <div class="mensaje-ia"><div class="quien">Director</div>Armas prepara la escopeta y Sonido, la lluvia. Sonido entra primero al juego porque es más corta.</div>
+      <div class="linea-iridium"><i data-ic="atomo"></i><span>Armas terminó de preparar «La escopeta» y espera el motor.</span></div>
+      <div class="mensaje-nota"><div class="quien"><span class="perfil">C</span>Nota de Clima</div><p>La puerta del patio queda abierta cuando empieza la tormenta y entra lluvia a la cocina.</p><span class="destino">El Director la pasó a Mapa, después de «El sótano».</span></div>
+    </div>
+    <div class="compositor"><textarea placeholder="Escribe al Director…" aria-label="Mensaje para el Director"></textarea></div>
+    <nav class="abajo-cel de-proyecto" aria-label="Secciones del proyecto">
+      <a href="movil-proyecto.html#pendientes"><i data-ic="trabajo"></i>Pendientes</a>
+      <a class="elegida" href="#chat"><i data-ic="comentar"></i>Chat</a>
+      <a href="movil-proyecto.html#ideas"><i data-ic="ideas"></i>Ideas</a>
+      <a href="movil-proyecto.html#diseno"><i data-ic="diseno"></i>Diseño</a>
+    </nav>
+  </div>
+  <figcaption>El chat del Director, con la nota de un hilo</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+<script>
+  // La ruedita verde de los que trabajan (los íconos se dibujan sin clase propia).
+  for (const s of document.querySelectorAll('#ahora .bloque:first-child .hl-enc > .ic')) s.classList.add('ruedita')
+</script>
+</body>
+</html>

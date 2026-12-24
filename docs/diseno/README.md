@@ -41,6 +41,12 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Sin hitos · C, Frentes sin los hitos | Mapa y Frentes | pantallas/sin-hitos-c.html | — |
 | Un juego · Frentes | Mapa y Frentes | pantallas/juego-frentes.html | — |
 | Un juego · Frentes, recién creado | Mapa y Frentes | pantallas/juego-vacio.html | — |
+| Hilos · Ahora: qué trabaja, la cola y los turnos | Mapa y Frentes | pantallas/hilos.html | — |
+| Hilos · un hilo que espera el motor | Mapa y Frentes | pantallas/hilos-hilo.html | — |
+| Hilos · algo te necesita | Mapa y Frentes | pantallas/hilos-te-necesita.html | — |
+| Hilos · todo frenado | Mapa y Frentes | pantallas/hilos-frenado.html | — |
+| Hilos · se dirige desde otra PC | Mapa y Frentes | pantallas/hilos-otra-pc.html | — |
+| Hilos · sin hilos todavía | Mapa y Frentes | pantallas/hilos-vacia.html | — |
 | Diseño | Diseño | pantallas/diseno.html | 2026-12-21 00:00 |
 | Diseño › una maqueta grande | Diseño | pantallas/diseno-grande.html | 2026-12-21 00:00 |
 | Diseño › Sistema | Diseño | pantallas/diseno-sistema.html | 2026-12-21 00:00 |
@@ -117,6 +123,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Un proyecto, con su barra de abajo | El celular | pantallas/movil-proyecto.html | 2026-12-15 21:50 |
 | El avance solo de un proyecto | El celular | pantallas/movil-avance.html | 2026-12-23 09:07 |
 | Los frentes de un proyecto | El celular | pantallas/movil-frentes.html | 2026-12-23 13:11 |
+| Los hilos de un proyecto y el chat del Director | El celular | pantallas/movil-hilos.html | — |
 | El chat general | El celular | pantallas/movil-general.html | 2026-12-23 14:28 |
 | Grabar una idea | El celular | pantallas/movil-grabar.html | — |
 | Lo que grabaste | El celular | pantallas/movil-grabada.html | — |
