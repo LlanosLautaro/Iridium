@@ -102,6 +102,10 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-24, el Director (tus Q-574, Q-575 y Q-576, D-412):** (movido de `estado.md` el 2026-12-24) pantallas aprobadas, con el nombre de siempre: Frentes. Las apps conservan sus hitos; el evaluador coincidió y encontró que las maquetas no los mostraban. Las tres que faltaban también están aprobadas: el hito en curso va debajo de «Ahora». El ensayo es una Colt 1911 y su pedido está listo para que lo mandes en el chat del juego.
+
+**2026-12-24, cada conversación recuerda su modelo (T-321, D-411):** (movido de `estado.md` el 2026-12-24) al volver a una, vuelve el modelo y el esfuerzo que tenía, en la PC y en el celular. Una de antes de este cambio vuelve con tu preferido. La otra IA encontró de paso que en la PC las conversaciones de Codex no se abrían desde el reloj: arreglado. Llega con la próxima versión, 1.18.0.
+
 **2026-12-24, los juegos van sin hitos (T-154, D-403, D-406):** (movido de `estado.md` el 2026-12-24) un juego muestra solo sus frentes, en la PC y en el celular, y uno nuevo nace así. En el framework tiene su propia forma de trabajo: áreas que avanzan a la vez, muestras para elegir y un frente que junta todo. A tu juego le llega como novedad: Ponerse al día pasa sus documentos, sin borrar nada. Llega con la próxima versión, 1.18.0. Mirado en tu juego, todo bien (Q-578).
 
 **2026-12-24, la tarjeta dice solo qué es (T-343, D-408):** (movido de `estado.md` el 2026-12-24) nombre, descripción, estado y tipo («en desarrollo · app»), en la PC y en el celular. Quedan las señales: preguntas, avisos y la IA trabajando, que sigue diciendo en qué. Lo comprobó otra IA. Llega con la próxima versión, 1.18.0.

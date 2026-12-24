@@ -33,6 +33,7 @@ En la prueba, el cambio más grande no fue ningún modelo:
 - **Nada de lámparas puestas a mano para simular el cielo.** De noche entraba más luz por el techo que la que había afuera. Que lo calcule el motor (la luz rebotada).
 - **Lo que salta al caminar se nota más que lo feo:** luces que se turnan según dónde estás o un ambiente que cambia en la puerta. Miralo en una secuencia de fotos del paseo, no en una sola.
 - El ojo que se acostumbra necesita un tope, para que la noche siga siendo noche. Y con noche de verdad hace falta una luz en la mano desde el principio.
+- **Un modelo se corrige con la luz y la vista del juego, no con las de Blender.** En un arma en primera persona hubo que volver dos veces: el metal salía casi blanco y las mangas tapaban la pistola. Antes de hacerlo, sacá del juego la luz, el ancho de la vista y cuánto se ve de los brazos, y armá con eso la escena de prueba (medido una vez, en Unreal).
 - **La niebla entra en las casas** si no se la saca de cada interior; la lluvia, si su mapa de choque no cubre toda la zona cercana (Godot).
 
 ## Que parezca un lugar

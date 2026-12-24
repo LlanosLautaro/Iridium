@@ -1,7 +1,7 @@
 # El ensayo a mano: una pistola de Blender a Unreal
 
 **Fecha:** 2026-12-24
-> La etapa 2 de `director.md` › El orden para construirlo. La eligió el usuario en Q-574: en su juego, con Unreal cerrado por él, y con una Colt 1911 en lugar de la pistola que ya hay. Se hace en el chat del juego, no desde acá.
+> La etapa 2 de `director.md` › El orden para construirlo. La eligió el usuario en Q-574: en su juego, con Unreal cerrado por él, y con una Colt 1911 en lugar de la pistola que ya hay. Se hizo en el chat del juego (Q-577); lo que dejó y qué cambió en el diseño, en `encargos.md` › Lo que dejó el ensayo.
 
 ## El pedido
 Va tal cual al chat del juego, con Unreal cerrado:

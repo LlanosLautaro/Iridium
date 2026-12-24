@@ -3,7 +3,7 @@
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
 **Última actualización:** 2026-12-24
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts`
+**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -12,14 +12,15 @@
 | 2. Definición | hecho (Q-348 A, D-226; la parte 3, Q-368 A, D-248); la parte 6, aprobada en Q-460 (D-327) | `definicion.md` |
 | 3. Investigación | hecho (`research/subagentes-y-paralelo.md`; lo de dos IA en el mismo repositorio, en la definición) | `../../research/subagentes-y-paralelo.md` |
 | 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274); la 7, el Director, aprobada en Q-575 y Q-576 (D-412) | `ux.md` |
-| 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
+| 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274), y para los encargos de la 7 (D-414) | `diseno-tecnico.md`, `encargos.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las cuatro partes (usan piezas que ya existen) | — |
 | 7. Construcción | hecho (las partes 1 a 4, el enjambre y la parte 6; el cartel con lo que tomaría, PA-I11, probado en Q-479; la parte 6, PA-I12, probada en Q-480; T-246 hecho) | este archivo |
 | 8. Calidad | hecho para las partes 1 y 2 (2026-12-02), la 3 (2026-12-03) y la 6 (2026-12-13) | este archivo |
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-24, la parte 7, el Director (D-404, D-407, D-409):** aprobada en Q-573. La primera etapa, la papelera de las copias (T-340), está hecha. Las pantallas, aprobadas en Q-575 con el nombre Frentes (D-412). Las apps conservan sus hitos: lo evaluó otra IA y faltaba dibujarlo; las tres maquetas, aprobadas en Q-576. El ensayo es una Colt 1911: el pedido está en `ensayo-arma.md` y lo mandas tú (Q-577).
+**2026-12-24, los encargos y los turnos, diseñados (Q-577, D-414):** la Colt 1911 está en el juego y el ensayo dejó sus tiempos. Con eso salió `encargos.md`: cinco iteraciones, PA-I13 a PA-I17. Otra IA lo criticó contra el código y encontró cinco fallas graves, corregidas en el diseño.
+**2026-12-24, la parte 7, el Director (D-404, D-407, D-409):** aprobada en Q-573, con la primera etapa, la papelera de las copias (T-340), hecha. Las pantallas, aprobadas en Q-575 y Q-576 con el nombre Frentes (D-412).
 **2026-12-13, el frente cerrado** (lo tomó el avance solo): En paralelo pasa a operación con la versión 1.12.0 (D-182); llega con el próximo Armar. Las pruebas del enjambre que toma de una vez (Q-492) y sin frenos de más (Q-493) siguen abiertas y se miran con el uso. Toca la ronda de UX de cerrar un frente: T-265.
 **2026-12-13, la calidad de la ruta de los hitos (PA-I12), medida (avance solo).** Ocho casos raros probados; cuatro andaban mal y quedaron arreglados: con los hitos 5 y 6 a la vez el avance tomaba de los dos pero el Mapa mostraba solo la ruta del 5; un visto bueno del portón marcado `sola` por error lo habría tomado el avance (ahora nunca); un hito recién empezado sin su documento no le pedía a la revisión que lo escriba; y la revisión pedía el tamaño del visto bueno, que no sirve. En el Mapa, el lector de pantalla ya oye si cada paso está hecho, descartado o es el que sigue (antes era solo el color). Ver «Calidad de la parte 6». Sigue cerrar el frente.
 **2026-12-13, T-258 hecho (tu idea): el enjambre se salta los frenos de más.** Tu lanzada de esa mañana no tomó nada por tres frenos. (1) «Lo usaste en los últimos 10 minutos»: al lanzar ya no cuenta lo que tocaste antes (contestar sus preguntas marcaba el proyecto como usado y frenaba justo lo recién preparado); si lo tocás después de lanzar, su carpeta vuelve a no tocarse. Tu chat trabajando ahí sigue frenando. (2) «Su frente ya tiene una copia abierta»: si esa copia está quieta, el paso sigue dentro de ella, sin abrir otra; con su IA trabajando, o un frente que choca con ella, espera. El avance de siempre (sin enjambre) no cambia. (3) El apagado se respeta. Lo que frenaba a Paridad, En paralelo y Mascotas era una sola copia vieja: la de Paridad del 2026-12-08 (T-166), con 1 commit que choca con `dev` y no se junta; con este cambio el enjambre sigue Paridad en esa copia y los otros dos siguen esperando porque chocan con ella. Pruebas: `t258-enjambre-sin-frenos-de-mas.test.ts` (10). Se prueba en Q-493.
@@ -106,9 +107,15 @@
 - [x] Tu visto bueno a las maquetas (T-339, Q-575)
 - [x] El pedido del ensayo y los hitos de una app en maquetas (T-339, D-412)
 - [x] Tu visto bueno a los hitos en Frentes (T-339, Q-576)
-- [ ] El ensayo a mano: una Colt 1911 de Blender a Unreal, en el juego (T-339, Q-577, mediano)
-- [ ] El diseño técnico de los encargos y los turnos (T-339, mediano, depende; del ensayo de arriba)
-- [ ] Construir los encargos, los turnos y después el Director (T-339, grande, depende; de su diseño técnico)
+- [x] El ensayo a mano: una Colt 1911 de Blender a Unreal, en el juego (T-339, Q-577)
+- [x] El diseño técnico de los encargos y los turnos (T-339, D-414)
+- [ ] La cola y los turnos por dentro, sin tocar nada todavía (T-339, PA-I13, mediano, sola)
+- [ ] Llevar los archivos que git no guarda, con su copia de antes (T-339, PA-I14, mediano, sola)
+- [ ] Que Iridium lance el motor y las pruebas pesadas, y los siga (T-339, PA-I15, mediano, sola)
+- [ ] Los encargos andando, con su interruptor en la tarjeta (T-339, PA-I16, grande, sola)
+- [ ] Tres frentes a la vez en un proyecto de prueba, comprobado por otra IA (T-339, PA-I17, grande, sola)
+- [ ] Probarlo en tu juego (T-339, chico, depende; de los cinco pasos de arriba)
+- [ ] El Director: repartir, despertarse y sus pantallas (T-339, grande, depende; de que los encargos anden en tu juego)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -131,6 +138,11 @@
 | PA-I10 | El enjambre: **Enjambre**, su tope y la pasada de las ideas (T-197, D-284, D-286; el cartel y lo ya revisado, D-289) | hecho (probado en Q-423) |
 | PA-I11 | El cartel del enjambre con lo que tomaría y por qué no; no espera la actualización; se entera enseguida cuando una termina (D-329) | hecho (probada en Q-479, todo bien) |
 | PA-I12 | La ruta de los hitos y los frentes antes de operación: el framework, el Mapa, el avance solo, la revisión y el control (T-165, D-330) | hecho (probada en Q-480, todo bien) |
+| PA-I13 | La cola y los turnos por dentro (T-339, D-414) | pendiente |
+| PA-I14 | Los archivos pesados: la copia de antes, traer y entregar (T-339) | pendiente |
+| PA-I15 | Los programas: lanzarlos, seguirlos y encontrar un motor ajeno (T-339) | pendiente |
+| PA-I16 | Los encargos andando: las herramientas, la carpeta ocupada y el interruptor (T-339) | pendiente |
+| PA-I17 | La prueba entera, en un proyecto de prueba y después en el juego (T-339) | pendiente |
 
 ## Log de iteraciones
 ### T-340 — La papelera de las copias (2026-12-24, D-407, etapa 1 de `director.md`)
@@ -289,6 +301,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-El ensayo de la Colt 1911 espera que mandes el pedido (Q-577). Con eso hecho, el diseño técnico de los encargos y los turnos, que empieza leyendo lo que el ensayo dejó escrito en el juego.
-Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0). Tu prueba del enjambre pasó (Q-492: es más rápido; Q-493 la cerró el evaluador); lo que falle, y lo que salga del uso, va a `trabajo.md` con `Frente: En paralelo` y a esta ruta. La ronda de UX de cerrar el frente es T-265.
-**Leer antes:** `ux.md` › Parte 7; `director.md` › Las piezas y El orden para construirlo.
+PA-I13: la cola y los turnos por dentro (`src/main/core/encargos.ts` y su archivo `encargos.json`), con cada caso de «Las reglas» como prueba. No cambia nada de lo que se usa.
+Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
+**Leer antes:** `encargos.md` entero; de `director.md`, solo Los casos difíciles.

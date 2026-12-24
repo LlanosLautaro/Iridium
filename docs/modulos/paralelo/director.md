@@ -64,7 +64,7 @@ La PC (mouse, teclado, pantalla) sigue con el turno que ya tiene: se toma y se s
 - **Blender sin ventana no necesita turno:** tres a la vez usaron 2,1 GB en total [M3]. Cada frente, con sus propios archivos. Con el motor abierto a la vez no se midió: hasta medirlo, sin renders pesados en ese rato.
 
 ### 4. Trabajar en la carpeta principal
-La copia de un frente nace sin lo que git ignora: niveles, modelos, texturas [M2]. Por eso un encargo con motor tiene dos partes, en el mismo chat del frente:
+La copia de un frente nace sin lo que git ignora: niveles, modelos, texturas [M2]. Por eso un encargo con motor tiene dos partes, en el mismo chat del frente, y va y vuelve entre ellas las veces que haga falta (el ensayo volvió dos; cómo se hace por dentro, en `encargos.md`, D-414):
 1. **Preparar,** en su copia y a la vez que los demás: el modelo, los scripts, los datos. Al terminar, guarda y pide el turno.
 2. **Meter en el juego.** Iridium junta lo preparado, lleva los archivos pesados, le da el turno y lo despierta. El frente trabaja sobre la carpeta principal por su ruta, sin mudarse de chat: importa, prueba, saca capturas y lo suelta.
 

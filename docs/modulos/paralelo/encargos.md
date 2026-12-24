@@ -1,0 +1,195 @@
+# Diseño técnico de los encargos y los turnos (parte 7, etapa 3)
+
+**Fecha:** 2026-12-24
+**Estado:** cerrado (las decisiones, en D-414)
+**Base:** `director.md` (D-407, D-409), `ux.md` › Parte 7 y el ensayo de la Colt 1911 (Q-577). Sobre `src/main/app/paralelo.ts`, `src/main/infra/copias.ts`, `src/main/infra/papelera.ts` y `src/main/infra/mcp-iridium.ts`.
+
+## Qué queda al terminar
+Le pides al chat de tu proyecto varias cosas para frentes distintos. Él deja un encargo por cada una e Iridium los hace avanzar: abre las copias, da los turnos, lleva los archivos pesados y junta. Se prende por proyecto y empieza en el juego. Todavía no hay pantallas nuevas ni un Director que se despierte solo: eso es la etapa 4.
+
+## Lo que dejó el ensayo
+| Pasó | Qué cambia en el diseño |
+|---|---|
+| Preparar llevó 15 minutos y nunca necesitó Unreal | Confirma las dos partes: preparar va a la vez que lo demás |
+| Se volvió dos veces a Blender después de verla en el juego | Preparar y meter en el juego **no son dos pasos fijos**: se va y se vuelve las veces que haga falta, soltando los turnos en el medio |
+| Los mismos 11 archivos se llevaron tres veces, a mano | Entregar se repite sin costo: lleva solo lo que cambió |
+| De 27 minutos con Unreal ocupado, 19 fueron pruebas y fotos | El turno del motor es lo escaso: se pide con todo listo y se suelta para corregir |
+| Hizo falta una copia de antes, hecha a mano | La hace Iridium antes de dar la carpeta |
+| Otra IA habría necesitado los ejes, los agarres y los nombres | El encargo que entrega archivos lleva una **hoja de datos**, y sin ella no se da el turno |
+| La fila de importar, compilar, armar y probar se escribió a mano | Es un script de cada proyecto, no de Iridium. Iridium lo corre y dice cómo terminó |
+| Los tiempos se anotaron a mano | Salen de los cambios de estado, que Iridium ya anota con su hora |
+| La luz y la vista del juego solo se conocieron al final | No lo resuelve un turno: queda en la Biblioteca (`juegos/arte.md`) |
+
+## Las decisiones
+1. **Un solo archivo, `encargos.json`,** en los datos de Iridium, con los encargos, los turnos y los programas lanzados. Van juntos porque cambian juntos: con dos archivos, un corte en el medio dejaría un turno sin dueño.
+2. **La regla se calcula aparte de lo que se hace.** `core/encargos.ts` recibe cómo está todo y contesta qué toca: abrir, dar un turno, despertar, cerrar. `app/encargos.ts` lo hace y vuelve a preguntar. Se corre al terminar un turno de IA, al cambiar un encargo, al terminar un programa y en la vuelta de 45 s que ya existe.
+3. **Cuatro estados guardados y un motivo calculado.** Se guarda `cola`, `trabajando`, `hecho`, `frenado` o `cancelado`. «Esperando el motor» no se guarda: se calcula cada vez, así nunca queda viejo.
+4. **Pedir un turno se contesta en el acto.** Mientras la IA espera la respuesta de la herramienta está quieta, así que Iridium puede juntar su copia, llevar los archivos y darle la carpeta ahí mismo. Si no se puede, contesta qué falta, la IA termina de responder e Iridium la despierta cuando le toca. Nada queda esperando con una herramienta abierta.
+5. **Un programa que usa un turno lo lanza Iridium,** con la herramienta `correr`. Sirve para el motor y para las pruebas pesadas: el turno de pruebas dura lo que dura el programa y no hay que soltarlo. Si termina en menos de 45 s, contesta con el resultado; si no, despierta al frente al terminar.
+6. **Lo que se copia, se copia de verdad.** La papelera de hoy enlaza los archivos, y está bien porque la copia se borra después. Acá los dos siguen vivos: con un enlace, cambiar uno cambiaría el otro y **la copia de antes se arruinaría sola**. Vale para la copia de antes, para traer y para entregar.
+7. **Una copia con encargo no la toca nadie más.** Lleva `encargo` en `copias.json`. La vuelta que hoy junta toda copia quieta, el cierre del avance solo y «escribirle la hace tuya» no valen para ella: la junta solo quien lleva los encargos, con su turno. Quieta no ocupa lugar, tampoco para el avance de otros proyectos, y se abre sin pedir que el frente diga qué toca: lo dice el encargo.
+8. **El framework no cambia todavía.** Cómo trabajar un encargo se lo dice el propio mensaje y el texto de las herramientas, que solo ven los proyectos con esto prendido. Pasa al framework cuando valga para todos.
+
+## Los datos
+```
+encargos.json  { version: 1, encargos: Encargo[], turnos: Turno[], programas: Programa[] }
+
+Encargo   id · proyecto · frente · titulo
+          lograr · sabe · comprobar · noTocar       (texto)
+          cambia[] · trae[] · entrega[{de, a}]      (rutas relativas)
+          hoja?                                     (el documento con los datos de lo que entrega)
+          motor: sí/no · tamano · despuesDe[]       (otros encargos)
+          estado · orden · copia? · huellas{}       (cómo estaba cada destino)
+          pide?  { turnos, desde, orden? }          (la orden, si la pidió `correr`)
+          frenos: número · frenadoPor?  tú / sin cerrar / error
+          resumen? · juntado? · historia[{ cuando, que }]
+Turno     que: carpeta / motor / pruebas · proyecto? · encargo o «chat» · desde · paso: dando / dado / retenido
+Programa  pid · nacio · hijos[] · orden · carpeta · encargo · turno · salida (archivo) · termino? · codigo?
+```
+- **Rutas:** relativas, sin `..`, fuera de `.git` y sin pasar por un enlace que salga del proyecto. Una que no cumple rechaza el encargo y dice cuál es.
+- **`cambia` incluye los destinos de `entrega`,** aunque no se repitan.
+- **Un programa se reconoce por su número y su hora de nacimiento:** Windows vuelve a usar los números. Mientras corre se anotan también los que lanzó: si un `.bat` termina y deja Unreal abierto, ese Unreal sigue siendo del encargo.
+- **Los terminados** quedan 30 días.
+
+## Las reglas
+
+### Cuándo arranca uno de la cola
+Por orden. Pasa el primero que cumple todo; los que no, no frenan a los de atrás:
+- lo que tiene en `despuesDe` está **juntado**;
+- su frente no tiene otro sin terminar, ni una copia abierta por otra vía;
+- lo que `cambia` no se pisa con lo de uno en marcha (la misma comparación de `core/toca.ts`);
+- hay lugar en «A la vez», contando lo que trabaja del avance solo en otros proyectos;
+- queda uso. No mira el horario ni lo que dejas libre: lo pediste tú.
+
+Va con la IA y el modelo del avance solo, en un chat nuevo por encargo. Pasa a `trabajando` recién cuando la conversación empezó de verdad: hoy, sin sesión de Claude, mandar un mensaje vuelve sin decir que no salió, y eso se corrige.
+
+### El ida y vuelta
+```
+cola → preparar (copia) → pide turno → meter en el juego (carpeta) → cerrar
+            ↑                                   │
+            └────────── suelta el turno ────────┘
+```
+**Al pedir la carpeta.** Primero se comprueba todo, sin tocar nada:
+1. La copia no tiene cambios sin guardar y, si entrega archivos, están su hoja y todos los archivos.
+2. Nadie tiene la carpeta, el chat del proyecto no está respondiendo y, si `cambia` cae en la carpeta de un motor abierto por ti, se espera a que lo cierres.
+3. Con `motor`, está libre también. Se dan los dos o ninguno.
+4. Ningún destino cambió por otro lado (la tabla de abajo) y hay lugar en el disco y en la papelera.
+
+Después se anota el turno como **dando**, y recién ahí se hace:
+
+5. Se guarda **la copia de antes:** de lo que `cambia`, lo que git ignora o está sin guardar. Los niveles del proyecto, siempre.
+6. Se junta la copia. Si choca, la carpeta no cambió: el turno se devuelve y el frente lo resuelve en su copia.
+7. Se llevan los archivos, anotando la huella de cada uno al terminarlo. El turno queda **dado**.
+
+Un corte entre el 5 y el 7 deja el turno en «dando», con dueño: al volver, sigue desde el que faltaba.
+
+La copia tiene que estar quieta, salvo que sea su propia IA la que espera la respuesta. Si justo le estás escribiendo a ese frente, el turno espera a que termine. Al chat del proyecto, cuando pide él, no se le exige estar callado.
+
+**Con la carpeta,** el frente trabaja en ella por su ruta, solo sobre lo que dijo, y guarda en git nombrando sus archivos. Sus documentos los escribe después, en su copia.
+
+**Al soltarla,** Iridium comprueba que no quede nada suyo sin guardar ni un programa suyo abierto, compara lo que cambió con lo que decía, renueva las huellas (el frente pudo cambiar en el juego lo que había entregado) y trae todo a la copia. Si quedó algo, no la suelta y dice qué.
+
+### Llevar un archivo
+| En el destino | Qué hace |
+|---|---|
+| No hay nada | Lo copia |
+| Es igual | Nada |
+| Es como estaba al abrir el encargo, o como lo dejó la entrega anterior | Lo manda a la papelera y lo reemplaza |
+| Cambió por otro lado | No lo toca. Los dos quedan, el turno no se da y lo dice |
+
+Copia a un nombre provisorio al lado, comprueba la huella y recién ahí lo cambia de nombre: un corte nunca deja uno a medias. Primero compara tamaño y fecha, y lee el archivo entero solo si difieren. Si uno falla, el turno sigue en «dando»: se reintenta una vez y, si no, queda retenido y pasa al chat del proyecto, con la copia de antes a mano.
+
+### Dar los turnos
+- Por orden de llegada; el que no puede recibir todo no frena a los demás.
+- **Carpeta:** uno por proyecto. **Motor** y **pruebas:** uno en toda la PC.
+- **Motor ajeno:** un Unreal o un Godot abierto que no salió de `correr` se toma por tuyo y nadie lo cierra. Se busca cuando alguien quiere el motor o la carpeta y, mientras un frente los tiene, en cada vuelta. Si abres el tuyo en ese rato, Iridium te avisa y le pide al frente que guarde y suelte.
+- Un encargo que se corta conserva la carpeta, y el motor solo si el programa sigue abierto. El chat del proyecto también puede pedir la carpeta para construir él, y usar `correr` mientras la tiene.
+- **Una carpeta nunca queda sin salida.** Si el encargo se cancela o se frena dos veces, el turno pasa al chat del proyecto, que ordena y lo suelta. Si lo detuviste tú, queda retenido hasta que le escribas o lo canceles; el chat del proyecto también lo puede tomar si se lo pides.
+- **`correr` con el turno ocupado** guarda la orden y contesta que espera. Cuando toca, Iridium la lanza y despierta al frente al terminar.
+
+### Cuando la IA termina de responder
+| Cómo terminó | Qué pasa |
+|---|---|
+| Cerró el encargo | Si le falta juntar o llevar algo, Iridium pide la carpeta por él, con las mismas reglas. Ya juntado, sigue el próximo del frente; sin otro, se cierra la copia |
+| Pidió un turno o tiene un programa corriendo | Espera, sin ocupar lugar |
+| Dejó algo suyo trabajando de fondo | Sigue trabajando: se mira al terminar |
+| Nada de eso | Se le pide una vez que cierre o diga qué espera. Si tampoco, queda frenado |
+| La detuviste tú | Frenado, sin escribirle. Tu próximo mensaje ahí lo retoma |
+| Un corte: se acabó el uso, sin conexión, Iridium cerrado | Primero en la cola, con su chat y su carpeta. No cuenta como freno |
+| Otro error, o el chat ya no existe | Frenado. Se prueba una vez más; con el chat perdido, en uno nuevo |
+| Frenado dos veces sin que lo detengas tú | No se lanza una tercera |
+
+Cerrar con la carpeta sin soltar se rechaza. Al cerrar Iridium se detienen todas las IA por el mismo camino que cuando la detienes tú: se anota antes que es un cierre, para no confundirlos.
+
+**Si le escribes a un frente sin encargo abierto,** se le abre uno tuyo con ese mensaje, que va antes que la cola. No lleva archivos: si los necesita, lo dice y lo completa el chat del proyecto.
+
+Un encargo cerrado cuya copia choca al juntar no cuenta como hecho: el mismo frente lo resuelve en su copia.
+
+**Cancelar** pregunta si lo hecho se conserva. Si no, la rama queda guardada con otro nombre, lo ignorado va a la papelera y la copia vuelve a lo último juntado. Lo que ya estaba en la carpeta principal no vuelve solo: con el turno pasa al chat del proyecto, que lo deshace con la copia de antes.
+
+### Qué cuenta como carpeta ocupada
+Hoy cada parte pregunta si la IA trabaja en esa carpeta (`conversaciones.enMarcha`). Pasan a ser dos preguntas:
+
+| Pregunta | Quién la hace | Un turno retenido, sin nadie trabajando |
+|---|---|---|
+| **¿Se puede tocar la carpeta?** | Juntar, sincronizar con GitHub, los botones de Git, Diseño (elegir, descartar, recuperar), eliminar o mudar el proyecto, el avance solo y el Arranque | **No** |
+| **¿Hay alguien trabajando?** | Cerrar, actualizar y apagar la PC | No cuenta: el turno está en disco |
+
+Un programa que un frente espera cuenta en las dos. Armar la app no cambia: se hace en una copia aparte.
+
+## Las herramientas
+En el conector que ya tienen todas las conversaciones; Iridium sabe quién llama por su carpeta. Solo aparecen en un proyecto con encargos.
+
+| Herramienta | Quién | Qué hace |
+|---|---|---|
+| `frentes_ver` | El chat del proyecto | Los encargos, qué espera cada uno, los turnos y los últimos resúmenes |
+| `encargo` | El chat del proyecto | Dejar, cambiar o cancelar uno. Rechaza el incompleto y dice qué falta |
+| `turno` | Los dos | Pedir o soltar la carpeta, sola o con el motor |
+| `correr` | Quien tiene el encargo o la carpeta | Lanzar un programa con el turno del motor o el de pruebas |
+| `encargo_cerrar` | El frente | El resumen, y qué entregó o cambió fuera de lo dicho |
+
+Las notas entre frentes y pausar uno llegan con la etapa 4.
+
+**Lo que el chat del proyecto tiene que saber** (uno que terminó, uno frenado) le llega delante de tu próximo mensaje. No va en la instrucción: un chat retomado no la vuelve a leer (`director.md` › [M5]).
+
+## Prenderlo
+En el menú de la tarjeta, debajo de «Avanza sola»: **Trabaja por encargos (en prueba)**. Al prenderlo, el avance solo de ese proyecto se apaga, y al sacarlo vuelve como estaba. Se cambia con todo quieto y sin copias abiertas; si no, dice qué falta.
+
+## Las piezas
+- **`src/main/core/encargos.ts`** (nuevo, sin disco): leer y escribir el archivo, qué falta en un encargo, los choques, los turnos y qué toca hacer.
+- **`src/main/infra/encargos.ts`** (nuevo): `encargos.json`, escrito entero o nada.
+- **`src/main/infra/pesados.ts`** (nuevo): la copia de antes, traer y entregar.
+- **`src/main/infra/papelera.ts`:** la copia de antes, con un nombre por entrega (el de hoy es uno por copia: la segunda vuelta pisaría la primera), sin saltear lo que el proyecto «ya tiene» y sin el aviso de que nadie llevó esos archivos.
+- **`src/main/infra/programas.ts`** (nuevo): lanzar, seguir y cerrar un programa, y encontrar un motor ajeno.
+- **`src/main/app/encargos.ts`** (nuevo): el que hace.
+- **`src/main/app/paralelo.ts`:** abrir y cerrar una copia para un encargo, y juntar a pedido.
+- **`src/main/core/mcp-iridium.ts`, `src/main/app/mcp-iridium.ts`:** las herramientas, según el proyecto.
+- **`src/main/app/conversacion.ts`:** mandar por un encargo (con el modelo del avance, sin contar como tuyo), avisar cómo terminó el turno y sumar las novedades a tu mensaje.
+- **`src/main/ipc/puente.ts`:** las dos preguntas sobre la carpeta y el interruptor.
+
+## Las iteraciones
+| ID | Qué se construye | Se da por buena si |
+|---|---|---|
+| PA-I13 | La cola y los turnos, sin tocar nada: `core/encargos.ts` y su archivo | Con cada caso de «Las reglas» como prueba: tres encargos arrancan juntos, el que se pisa espera, carpeta y motor se dan juntos, una carpeta nunca queda sin salida, y al reabrir todo sigue donde estaba |
+| PA-I14 | Los archivos pesados: la copia de antes, traer y entregar | Cambiar el archivo del juego no cambia la copia de antes; un corte a mitad de una entrega sigue donde quedó; tres entregas seguidas dejan tres copias de antes; uno que cambió por otro lado no se pisa |
+| PA-I15 | Los programas: lanzarlos, seguirlos al reabrir Iridium y encontrar un motor ajeno | Un programa sigue vivo al cerrar Iridium y se reconoce al volver; ninguna ventana a la vista; uno ajeno nunca se cierra |
+| PA-I16 | Los encargos andando: quien los hace, las herramientas, la carpeta ocupada y el interruptor | Con el motor falso, dos frentes preparan a la vez y entran de a uno; con esto apagado, todo sigue igual que hoy |
+| PA-I17 | La prueba entera, con IA de verdad en un proyecto de prueba y un motor de mentira; después, tu juego | Tres frentes a la vez y ninguno pisa a otro, comprobado por el evaluador antes de pedirte nada |
+
+Las tres primeras no cambian nada de lo que usas hoy.
+
+## Riesgos
+- **Dos IA guardan en git a la vez en la misma carpeta** (el chat del proyecto y el frente con el turno): si git está ocupado, se reintenta, y cada una nombra sus archivos. Se prueba en PA-I17.
+- **Un frente escribe en la carpeta principal sin turno.** Nada se lo impide por dentro. Se ve al soltar o juntar, porque queda algo cambiado que nadie dijo, y se avisa. Impedirlo de verdad se mira si pasa.
+- **Un programa que lanza otro y termina muy rápido** puede escaparse de la lista de hijos y quedar como tuyo: nadie lo cerraría, y te lo diría. Se mide en PA-I15.
+- **La copia de antes ocupa disco:** cuenta en los 20 GB de la papelera (D-409). Si no entra, o el disco no tiene lugar, el turno espera y lo dice.
+- **Lanzar un programa suelto y sin ventana en Windows** puede mostrar una consola: es lo primero que se prueba en PA-I15.
+
+## Descartado
+- **Dejar la herramienta esperando** hasta que llegue el turno: puede tardar una hora, y las dos IA cortan antes.
+- **Guardar los encargos en los documentos del proyecto:** otra lista que se desfasa, y chocaría al juntar.
+- **Git LFS o una carpeta común para los pesados:** el primero cambia el repositorio y ocupa el doble; con la segunda, dos frentes se pisan sin que nadie lo vea.
+- **Que Iridium sepa importar o compilar en cada motor:** cambia con cada proyecto y cada versión.
+
+## La crítica
+Otra IA lo contrastó con el código antes de cerrarlo: 5 fallas graves, 7 medias y 3 menores, todas corregidas arriba. Las graves: un corte a mitad de la entrega dejaba la carpeta sin dueño; la segunda copia de antes pisaba la primera; una carpeta retenida podía quedar trabada para siempre; cerrar Iridium se confundía con detener un frente; y un error que no se arregla solo se reintentaba sin fin. No hubo otra vuelta sobre los arreglos: cada uno es una prueba de su iteración.

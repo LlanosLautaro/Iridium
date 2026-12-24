@@ -330,6 +330,7 @@
 | D-411 | 2026-12-24 | general | 10 | Cada conversación recuerda su modelo y su esfuerzo, y vuelven con ella | vigente |
 | D-412 | 2026-12-24 | En paralelo | 10 | La sección del Director se sigue llamando Frentes, y las apps conservan sus hitos a la vista hasta la operación | vigente |
 | D-413 | 2026-12-24 | Diseño | 10 | En un juego, el HTML es para decidir y la captura del motor manda al aprobarse | vigente |
+| D-414 | 2026-12-24 | En paralelo | 10 | Los encargos van y vuelven entre su copia y la carpeta, y Iridium lleva los archivos y lanza el motor | vigente |
 
 ---
 
@@ -7306,3 +7307,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** En una app buena parte del HTML pasa al producto; en un motor de juego, nada.
 
 **Consecuencias:** Sobre una captura, F8 comenta la imagen y no un elemento, y no se puede tocar. Una captura envejece sin aviso: por eso muestra su fecha. Se usa la carpeta y la columna que ya existían, sin formato nuevo (DS-7).
+
+## D-414 — Los encargos van y vuelven entre su copia y la carpeta, y Iridium lleva los archivos y lanza el motor
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El ensayo de la Colt 1911 (Q-577) dejó medido qué cuesta meter en un juego algo preparado aparte: se volvió dos veces a Blender, los mismos 11 archivos se llevaron tres veces a mano y 19 de los 27 minutos de Unreal fueron pruebas. Con eso se cerró el diseño técnico de la etapa 3 de D-409 (modulos/paralelo/encargos.md). Otra IA lo criticó contra el código y encontró cinco fallas graves, corregidas.
+
+**Opciones consideradas:**
+1. Dos partes fijas, preparar y meter, como decía director.md: más simple, pero el ensayo fue y volvió dos veces
+2. Ida y vuelta, soltando los turnos en el medio (elegida): el motor queda libre mientras se corrige; hay que poder repetir la entrega
+3. Git LFS o una carpeta común para los archivos pesados: menos copias, pero cambia el repositorio o deja que dos frentes se pisen
+
+**Decisión:** Un encargo pasa de su copia a la carpeta principal las veces que haga falta. Antes de dar la carpeta, Iridium guarda una copia de antes de verdad (no enlaces), junta y lleva solo los archivos que cambiaron, sin pisar lo que cambió por otro lado. Quien entrega archivos deja una hoja con sus datos. Los programas que usan un turno los lanza Iridium. Se prende por proyecto desde el menú de su tarjeta, y ahí el avance solo queda apagado. El script de importar, compilar y probar es de cada proyecto.
+
+**Motivo:** El turno del motor es lo escaso, y lo que más costó a mano fue repetible: copiar, guardar lo de antes y seguir el programa.
+
+**Consecuencias:** Precisa D-407 y D-409: las dos partes dejan de ser fijas. La copia de antes ocupa disco y cuenta en los 20 GB de la papelera. Se construye en cinco iteraciones (PA-I13 a PA-I17); las tres primeras no cambian nada de lo que se usa. Se revisa si un frente escribe en la carpeta sin su turno, que hoy solo se detecta después.
