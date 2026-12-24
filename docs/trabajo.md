@@ -1844,3 +1844,7 @@ Hecho el 2026-12-24: si Codex no contesta, Iridium lo dice, deja lo elegido y vu
 ## T-342 — Lo que todavía depende de Claude
 Estado: nueva · Idea: IA · Frente: OpenAI · Fecha: 2026-12-24 · Origen: T-341
 Trabajando solo con Codex faltan cosas que hoy da Claude: seguir con Codex cuando se agota el uso de Claude (hoy el botón sale solo si falta la sesión), abrir el período a una hora, los estilos de respuesta y los comandos con «/». En el celular, el aviso de sesión no ofrece seguir con Codex. Falta ver cuáles tienen sentido con Codex y en qué orden.
+
+## T-343 — La tarjeta sin hitos ni frentes
+Estado: pendiente · Frente: Tipos de proyecto · Fecha: 2026-12-24 · Origen: Q-572, Q-565
+En todos los tipos de proyecto, la tarjeta lleva solo nombre, descripción, estado y tipo: se van el hito, el frente con su paso y «3 por hacer», en la PC y en la fila del celular. Las señales (preguntas, IA trabajando, avisos) quedan. En el mismo cambio, las maquetas de la grilla y lo que el framework dice que va a la tarjeta.

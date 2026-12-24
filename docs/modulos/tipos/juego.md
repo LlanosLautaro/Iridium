@@ -1,7 +1,7 @@
 # Un juego, sin hitos
 
 **Fecha:** 2026-12-24
-> Propuesta de T-154. Base: el chat del 2026-12-23 y 24 y `../../research/juegos-y-coordinador.md`. Nada se construye hasta que se conteste Q-572.
+> Propuesta de T-154. Base: el chat del 2026-12-23 y 24 y `../../research/juegos-y-coordinador.md`. Q-572 contestada: la tarjeta, en D-408.
 
 ## Para qué
 Los hitos sirven para una app: primero qué es, después cómo se usa, cómo se construye y cómo se ve. Un juego no va en ese orden. El mapa, la historia, los modelos, el sonido y el clima avanzan a la vez, se influyen y pocas veces uno espera a otro. Hoy un juego lleva los hitos de una app y su tarjeta dice «UX» cuando lo que se está buscando es que la lluvia se sienta bien.
@@ -48,10 +48,10 @@ Sin hitos hace falta algo que conteste «¿cómo viene?». El riesgo de trabajar
 En A no es un portón: nada queda frenado por no haberla cumplido, y se cambia cuando se quiera.
 
 ## Las pantallas
-Maquetas del 2026-12-24, por aprobar en Q-572. Los datos son de muestra.
+Maquetas del 2026-12-24, mostradas en Q-572, sin objeciones a Frentes ni a Recién creado. Los datos son de muestra.
 - **Frentes** (`../../diseno/pantallas/juego-frentes.html`): el tablero de siempre, sin la tarjeta de los hitos ni el hito en la cabecera o en la barra de abajo. Varios frentes pueden tener la ruedita de la IA trabajando a la vez. «Por empezar» y «Archivados» (los que hoy no tienen nada por hacer) siguen igual.
 - **Recién creado** (`../../diseno/pantallas/juego-vacio.html`): dice que todavía no hay frentes y cómo aparecen.
-- **La tarjeta** (`../../diseno/pantallas/juego-tarjeta.html`): tres formas para el renglón de abajo. Sin frentes, no lleva renglón.
+- **La tarjeta** (`../../diseno/pantallas/juego-tarjeta.html`): descartadas las tres formas: no lleva renglón de abajo, como ninguna tarjeta (D-408, T-343).
 
 Para construir:
 - El Núcleo aparece solo si hay preguntas o trabajo que no son de ningún frente, también cuando todavía no hay frentes: si no, quedarían escondidos.
@@ -61,6 +61,6 @@ Para construir:
 - Nuevo proyecto todavía dice que un juego sigue los hitos de una app: su explicación cambia en el mismo cambio.
 
 ## Lo que sigue
-1. La respuesta a Q-572: qué dice la tarjeta y si las pantallas van así.
+1. La tarjeta de todos los proyectos sin hitos ni frentes (T-343).
 2. En un solo cambio (D-086): el framework y sus plantillas, lo que lee Iridium, el control, las pruebas y la novedad para los juegos que ya existen.
 3. Pasar un juego de verdad al formato nuevo, cuando el usuario lo pida en ese proyecto.

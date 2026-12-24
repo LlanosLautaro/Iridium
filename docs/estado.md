@@ -38,7 +38,7 @@
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
 | Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | 7. Construcción (reabierto como Biblioteca, D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), probado en Q-441; la UX en maquetas vivas, hecha (PL-I9, D-340); mejorar el diseño de Iridium (T-218, D-305, D-367): la propuesta, hecha; las guías, hechas (PL-I10, T-218); el catálogo de estilos y movimiento, hecho (PL-I11, T-143); verlo vivo, hecho (PL-I12, T-289), espera tu ojo en Q-547; la parte de juegos, hecha (PL-I13, T-149) | en curso |
-| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0; el tipo sin hitos, T-278, se llama Espacio, D-395, hecho (TP-I3), espera tu ojo en Q-565; los juegos sin hitos, solo con sus frentes, T-154, D-403, D-406, siguen con sus maquetas) | hecho |
+| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0; el tipo sin hitos, T-278, se llama Espacio, D-395, hecho (TP-I3), probado en Q-565; la tarjeta sin hitos ni frentes, T-343, D-408, y los juegos solo con sus frentes, T-154, D-403, D-406, van solos) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238; ninguna queda vieja sin avisar, T-302, probado en Q-548) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, probados en Q-531) | hecho |
@@ -146,13 +146,6 @@
   Comprobado: `evidencia/AN-I16.md`
   - [ ] En Proyectos encontraste «Chat general» sin buscarlo y se entiende para qué es
   - [ ] Conversar ahí de una idea suelta o de varios proyectos te resulta cómodo
-- **Q-565 — Mira el tipo Espacio, para los proyectos sin hitos**
-  Tipo: prueba · Frente: Tipos de proyecto
-  Contexto: Que funcione ya lo comprobó otra IA. Actualiza Iridium, elige Tipo › Espacio en el menú de la tarjeta de un proyecto que no sea una app y toca «Pedírselo a la IA» para que pase sus documentos. No borra nada: si vuelves a App, los hitos reaparecen.
-  Comprobado: `evidencia/TP-I3.md`
-  - [ ] En Nuevo proyecto se entiende para qué es un Espacio y en qué se diferencia de los otros tipos
-  - [ ] Al abrir Trabajo sabes enseguida qué sigue y qué se hizo último
-  - [ ] «3 por hacer» en la tarjeta te sirve
 - **Q-566 — Prueba compartir algo con Iridium desde otra app del celular**
   Tipo: prueba · Frente: Android
   Contexto: Que funcione ya lo comprobó otra IA en un Android emulado. Actualiza Iridium en la PC y después la app del celular (0.24.0, te la ofrece en Proyectos). En otra app, toca Compartir y elige Iridium; la primera vez puede estar más al final del menú. Puedes hacerla junto con Q-559, Q-561 y Q-562.
@@ -180,14 +173,6 @@
   A) Sigue como está, sin lentes (recomendada: encuentra fallas de verdad y ninguna de tus pruebas pidió la lente) — no se construye nada más: descarto los pasos de las lentes y de sus críticas a la vista, y cierro el frente; sigue costando cerca de media iteración
   B) Sigue, pero la segunda vuelta solo cuando falló algo serio — gasta menos, no sé cuánto porque los registros no separan las vueltas; lo chico queda solo con su prueba automática, y 7 de las 26 segundas vueltas encontraron algo más
   C) Suma la lente de UI/UX — también mira coherencia y textos de la pantalla; cada iteración cuesta más, y en estas 18 pruebas no hubo ninguna falla de ese tipo
-- **Q-572 — ¿Qué dice la tarjeta de un juego: sus frentes, cuántos son o el último que se movió?**
-  Tipo: decisión · Frente: Tipos de proyecto
-  Decide: El renglón de abajo de la tarjeta en Proyectos, ahora que varios frentes avanzan a la vez: `diseno/pantallas/juego-tarjeta.html`. También apruebas Frentes de un juego, sin nada de hitos (`diseno/pantallas/juego-frentes.html`), y lo que se ve cuando todavía no hay ninguno (`diseno/pantallas/juego-vacio.html`). Frena construir los juegos sin hitos.
-  Contexto: Sale de lo que elegiste en Q-568 (D-406). El detalle, en `modulos/tipos/juego.md` › Las pantallas.
-  Opciones:
-  A) Los nombres de los frentes en curso (recomendada: dice en qué partes se trabaja sin abrir el juego) — lo construyo así; con muchos frentes, los últimos se cortan y se leen al pasar el mouse
-  B) Cuántos frentes hay en curso — lo construyo así; es lo más corto y nunca se corta, pero no dice cuáles son
-  C) El último que se movió, y qué sigue en él — lo construyo así; es lo más parecido a la tarjeta de una app, pero los demás frentes no se ven
 - **Q-573 — ¿La solución del Director queda aprobada para empezar a construirla por etapas?**
   Tipo: decisión · Frente: En paralelo
   Decide: Si el cambio va como está en `modulos/paralelo/director.md`. Lo nuevo respecto de lo que hablamos: los encargos en una cola, dos partes para lo que necesita Unreal, una papelera para lo que git no guarda y seis etapas. Frena todo menos la primera, que cuida los archivos y va igual.
@@ -197,5 +182,5 @@
   B) Aprobada solo hasta el ensayo del arma — se hacen las dos primeras etapas y decides el resto viendo cómo salió; más prudente, tarda más en llegar el Director
 
 ## Próximo paso
-Cuidar en las copias en paralelo lo que git no guarda (T-340), que va solo. Con tu visto bueno en Q-573 (la solución del Director) siguen el ensayo del arma y las maquetas, y con Q-570 se confirma qué le pasó a Codex en la otra PC. También va solo que cada conversación recuerde su modelo (T-321). Con Q-572 (la tarjeta de un juego) se construyen los juegos sin hitos. Con tus respuestas a Q-549 (grabar ideas habladas) y Q-554 (documentos y maquetas) sigue el celular, con Q-552, los plugins que guardan cambios, y con Q-571, el evaluador (Agentes). En Q-559, Q-561, Q-562, Q-566 y Q-567 miras lo nuevo del celular, y en Q-565, el tipo Espacio.
+Cuidar en las copias en paralelo lo que git no guarda (T-340), que va solo. Con tu visto bueno en Q-573 (la solución del Director) siguen el ensayo del arma y las maquetas, y con Q-570 se confirma qué le pasó a Codex en la otra PC. También va solo que cada conversación recuerde su modelo (T-321). Y van solas la tarjeta sin hitos ni frentes (T-343) y los juegos sin hitos (T-154). Con tus respuestas a Q-549 (grabar ideas habladas) y Q-554 (documentos y maquetas) sigue el celular, con Q-552, los plugins que guardan cambios, y con Q-571, el evaluador (Agentes). En Q-559, Q-561, Q-562, Q-566 y Q-567 miras lo nuevo del celular.
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso; `modulos/paralelo/director.md` › 5. Los archivos que git no guarda.

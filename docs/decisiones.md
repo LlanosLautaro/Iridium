@@ -324,6 +324,7 @@
 | D-405 | 2026-12-24 | OpenAI | 10 | Si Codex no contesta, Iridium lo dice y vuelve a probar: no sigue con Claude | vigente |
 | D-406 | 2026-12-24 | Tipos de proyecto | 10 | Un juego muestra solo sus frentes, sin nada en lugar de los hitos | vigente |
 | D-407 | 2026-12-24 | En paralelo | 10 | El Director dirige el proyecto: reparte encargos entre hilos y los arranca solo | vigente |
+| D-408 | 2026-12-24 | general | 10 | La tarjeta de un proyecto dice solo qué es, su estado y su tipo, sin hito, frente ni «por hacer» | vigente |
 
 ---
 
@@ -7182,3 +7183,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo pidió el usuario: hablar con uno solo que conoce el conjunto, en vez de abrir y cuidar cada chat.
 
 **Consecuencias:** Precisa D-404. La solución entera, con las decisiones que cambiarían al construirla, en `modulos/paralelo/director.md`; hasta entonces todo sigue como está.
+
+## D-408 — La tarjeta de un proyecto dice solo qué es, su estado y su tipo, sin hito, frente ni «por hacer»
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** general
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-572 preguntaba qué dice el renglón de abajo de la tarjeta de un juego. El usuario contestó algo más radical, para todas las tarjetas, y en Q-565 dijo que «3 por hacer» no se muestra en la de un espacio.
+
+**Opciones consideradas:**
+1. Los nombres de los frentes en curso (la recomendada en Q-572): dice en qué se trabaja, pero suma ruido y se corta con muchos
+2. Cuántos frentes hay en curso, o el último que se movió
+3. Nada de eso, en ningún tipo de proyecto (elegida): para el estado de adentro se entra al proyecto
+
+**Decisión:** La tarjeta de cualquier proyecto lleva su nombre, su descripción, su estado («en desarrollo») y su tipo (app, juego, espacio). No nombra el hito, el frente, el paso ni cuánto falta, tampoco al pasar el mouse. Vale también para la fila del proyecto en el celular. Quedan las señales de lo que pasa ahora o pide algo, que no son el estado de adentro: las preguntas por responder, la IA trabajando, la actualización de la app, los avisos y las novedades del framework, los enlaces por ver.
+
+**Motivo:** Para el estado general alcanza con la etiqueta y el tipo; el estado de adentro se mira adentro.
+
+**Consecuencias:** Reemplaza la parte de la tarjeta de D-395 («3 por hacer») y la elección de Q-572. Cambian la tarjeta, la fila del celular, sus pruebas y el framework, que dice en varios lados qué línea va a la tarjeta. Que las señales queden lo interpretó la IA: el usuario habló de hitos y frentes. Si también sobran, se sacan en el mismo lugar.
