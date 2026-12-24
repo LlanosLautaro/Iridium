@@ -256,12 +256,10 @@ test('pegar una imagen en la respuesta: se ve, se quita con la ✕ y la respuest
   await app.close()
 })
 
-test('si la respuesta cambió afuera, pregunta antes de reemplazarla', async () => {
-  const { app, win } = await abrir()
-  await bandeja(win, 'Beta')
-  const q2 = win.locator('.pregunta[data-q="Q-2"]')
+/** Alguien responde la Q-2 de Beta desde afuera, y enseguida el usuario envía la suya. */
+async function responderAlaVez(win: Page, q2 = win.locator('.pregunta[data-q="Q-2"]')) {
   await q2.getByText('Notas', { exact: true }).click()
-  // Mientras tanto, alguien la responde desde el Gestor.
+  await q2.getByRole('textbox', { name: 'Nota', exact: true }).fill('Es lo que más uso.')
   await mkdir(join(raiz, 'Beta', 'docs', 'respuestas'), { recursive: true })
   await writeFile(
     join(raiz, 'Beta', 'docs', 'respuestas', 'Q-2.md'),
@@ -269,11 +267,109 @@ test('si la respuesta cambió afuera, pregunta antes de reemplazarla', async () 
   )
   await q2.getByRole('button', { name: 'Enviar' }).click()
   await expect(q2.locator('.recuadro.aviso')).toContainText('La respuesta cambió fuera de Iridium')
+  return q2
+}
+const respuestaQ2 = () => readFile(join(raiz, 'Beta', 'docs', 'respuestas', 'Q-2.md'), 'utf8')
+/** El aviso, lo de afuera y lo escrito siguen ahí, y la pregunta no se movió de grupo (T-332). */
+async function sigueElAviso(q2: ReturnType<Page['locator']>) {
   await expect(q2.locator('.recuadro.aviso')).toContainText('Archivos')
+  await expect(q2.getByRole('radio', { name: 'Notas' })).toBeChecked()
+  await expect(q2.getByRole('textbox', { name: 'Nota', exact: true })).toHaveValue('Es lo que más uso.')
+  await expect(q2.locator('.cab-q')).not.toContainText('Respondida')
+}
+
+test('si la respuesta cambió afuera, pregunta antes de reemplazarla y espera a que elijas (T-332)', async () => {
+  const { app, win } = await abrir()
+  await bandeja(win, 'Beta')
+  const q2 = await responderAlaVez(win)
+  // Iridium se entera del archivo a los pocos segundos: el aviso no se va.
+  await win.waitForTimeout(5000)
+  await sigueElAviso(q2)
+  await expect(win.locator('.grupo-q .bloque-titulo')).toHaveText([/^Sin responder/])
   await win.screenshot({ path: 'test-results/i3-cambio-afuera.png' })
+  // Enviar de nuevo tampoco pisa la de afuera sin elegir.
+  await q2.getByRole('button', { name: 'Enviar' }).click()
+  await win.waitForTimeout(500)
+  await sigueElAviso(q2)
+  expect(await respuestaQ2()).toContain('A) Archivos')
+  // Ni al ir a otro proyecto y volver.
+  await bandeja(win, 'Alfa')
+  await bandeja(win, 'Beta')
+  await sigueElAviso(q2)
   await q2.getByRole('button', { name: 'Reemplazar con la mía' }).click()
   await expect(q2.locator('.cab-q')).toContainText('Respondida, sin procesar')
-  expect(await readFile(join(raiz, 'Beta', 'docs', 'respuestas', 'Q-2.md'), 'utf8')).toContain('B) Notas')
+  await expect(q2.locator('.recuadro.aviso')).toHaveCount(0)
+  expect(await respuestaQ2()).toContain('B) Notas')
+  expect(await respuestaQ2()).toContain('Es lo que más uso.')
+  await app.close()
+})
+
+/** Beta con un frente, Compartir, que tiene la Q-2. */
+async function betaConFrente() {
+  await proyecto('Beta', {
+    'docs/estado.md': `${estado('- **Q-2 — ¿Por qué área empezamos?**\n  Tipo: decisión · Frente: Compartir\n  Opciones: A) Archivos · B) Notas.')}\n## Módulos\n| Frente | Tipo | Paso | Estado |\n|---|---|---|---|\n| Compartir (\`modulos/compartir/estado.md\`) | sección | 7. Construcción | en curso |\n`,
+    'docs/modulos/compartir/estado.md':
+      '# Compartir — estado\n\n## Ruta\n- [ ] Elegir el área (Q-2)\n\n## Próximo paso\nSeguir.\n',
+  })
+  await mkdir(join(raiz, 'Beta', 'docs', 'respuestas'), { recursive: true })
+}
+
+test('«Dejar la de afuera» se queda con la de afuera, también desde Frentes (T-332)', async () => {
+  await betaConFrente()
+  const { app, win } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Beta' }).click()
+  await win
+    .getByRole('navigation', { name: 'Secciones del proyecto' })
+    .getByRole('button', { name: 'Frentes' })
+    .click()
+  await win.getByRole('tab', { name: 'Compartir' }).click()
+  // La Bandeja sigue armada detrás, con la misma pregunta: acá, la del frente.
+  const q2 = await responderAlaVez(win, win.locator('.preguntas-frente .pregunta[data-q="Q-2"]'))
+  await win.waitForTimeout(5000)
+  await sigueElAviso(q2)
+  await win.screenshot({ path: 'test-results/t332-frentes.png' })
+  await q2.getByRole('button', { name: 'Dejar la de afuera' }).click()
+  // Respondida, ya no espera en Frentes; en la Bandeja está con la de afuera.
+  await expect(q2).toHaveCount(0)
+  await bandeja(win, 'Beta')
+  const enLaBandeja = win.locator('.resumen .pregunta[data-q="Q-2"]')
+  await expect(enLaBandeja.locator('.cab-q')).toContainText('Respondida, sin procesar')
+  await expect(enLaBandeja.locator('.resumen-q')).toContainText('Archivos')
+  expect(await respuestaQ2()).toContain('A) Archivos')
+  await app.close()
+})
+
+test('si la de afuera llega antes de Enviar, avisa sola, en la Bandeja y en Frentes (T-333)', async () => {
+  await betaConFrente()
+  const { app, win } = await abrir()
+  await bandeja(win, 'Beta')
+  const enFrentes = win.locator('.preguntas-frente .pregunta[data-q="Q-2"]')
+  await win
+    .getByRole('navigation', { name: 'Secciones del proyecto' })
+    .getByRole('button', { name: 'Frentes' })
+    .click()
+  await win.getByRole('tab', { name: 'Compartir' }).click()
+  await enFrentes.getByText('Notas', { exact: true }).click()
+  await enFrentes.getByRole('textbox', { name: 'Nota', exact: true }).fill('Es lo que más uso.')
+  await writeFile(
+    join(raiz, 'Beta', 'docs', 'respuestas', 'Q-2.md'),
+    '# Q-2 — ¿Por qué área empezamos?\n\n**Opción:** A) Archivos\n',
+  )
+  await expect(enFrentes.locator('.recuadro.aviso')).toBeVisible({ timeout: 15_000 })
+  await win.waitForTimeout(2000)
+  await sigueElAviso(enFrentes)
+  await bandeja(win, 'Beta')
+  const q2 = win.locator('.resumen .pregunta[data-q="Q-2"]')
+  await sigueElAviso(q2)
+  await q2.getByRole('button', { name: 'Enviar' }).click()
+  await win.waitForTimeout(500)
+  expect(await respuestaQ2()).toContain('A) Archivos')
+  await q2.getByRole('button', { name: 'Reemplazar con la mía' }).click()
+  await expect(q2.locator('.cab-q')).toContainText('Respondida, sin procesar')
+  // La propia, al releerse, no avisa.
+  await win.waitForTimeout(3000)
+  await expect(q2.locator('.recuadro.aviso')).toHaveCount(0)
+  expect(await respuestaQ2()).toContain('B) Notas')
   await app.close()
 })
 

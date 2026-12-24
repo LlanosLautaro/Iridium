@@ -15,6 +15,7 @@ import { usarDemo } from '../../marco/demo/estadoDemo'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Cuenta } from '../../ui/Cuenta'
 import { Icono } from '../../ui/Icono'
+import { comoEstaban } from './cambioAfuera'
 import { aparte, enPausa, filtrosPorFrente, NUCLEO, paraProbar, TODOS } from './filtros'
 import { Pendiente } from './Pendiente'
 
@@ -76,6 +77,7 @@ export function ListaPendientes({
   cabecera: { titulo: string; icono?: ReactNode; sub?: ReactNode; acciones?: ReactNode }
 }) {
   const datos = usarEstado((s) => s.pendientes[p.ruta])
+  const cambios = usarEstado((s) => s.cambiosAfuera)
   const ponerPendientes = usarEstado((s) => s.ponerPendientes)
   const filtro = usarEstado((s) => s.preferencias.filtrosBandeja[p.ruta]) ?? TODOS
   const guardarPreferencias = usarEstado((s) => s.guardarPreferencias)
@@ -120,14 +122,16 @@ export function ListaPendientes({
         </div>
       </>
     )
-  const filtros = filtrosPorFrente(datos.pendientes)
+  // La que espera que el usuario elija entre la suya y la de afuera no se mueve de su lugar (T-332).
+  const pendientes = comoEstaban(p.ruta, datos.pendientes, cambios)
+  const filtros = filtrosPorFrente(pendientes)
   // Si el frente elegido ya no tiene preguntas, vuelve a Todos.
   const elegido = filtros.some((f) => f.clave === filtro) ? filtro : TODOS
   const delFiltro = (x: PendienteVista) => elegido === TODOS || (x.frente ?? NUCLEO) === elegido
-  const activas = datos.pendientes.filter((x) => !aparte(x) && delFiltro(x)).sort(masNuevaPrimero)
-  const pausadas = datos.pendientes.filter(enPausa).sort(masNuevaPrimero)
-  const aProbar = datos.pendientes.filter(paraProbar).sort(masNuevaPrimero)
-  const vacia = datos.pendientes.length === pausadas.length + aProbar.length
+  const activas = pendientes.filter((x) => !aparte(x) && delFiltro(x)).sort(masNuevaPrimero)
+  const pausadas = pendientes.filter(enPausa).sort(masNuevaPrimero)
+  const aProbar = pendientes.filter(paraProbar).sort(masNuevaPrimero)
+  const vacia = pendientes.length === pausadas.length + aProbar.length
   const grupos = GRUPOS.map((g) => ({ ...g, ps: activas.filter(g.de) })).filter((g) => g.ps.length > 0)
   return (
     <>

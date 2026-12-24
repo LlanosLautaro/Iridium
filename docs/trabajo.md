@@ -1765,5 +1765,15 @@ Estado: pendiente · Frente: Android · Fecha: 2026-12-23 · Origen: T-9
 Cuando la verificación de Android llegue a Argentina («en 2027», sin fecha por país), la app instalada por fuera de Google Play necesita estar registrada para instalarse y ponerse al día como hoy. Es gratis y sin documento, con la cuenta de Google del usuario, así que ese paso es suyo. El detalle, en `modulos/android/investigacion.md` › La verificación de Android.
 
 ## T-332 — El aviso «La respuesta cambió fuera de Iridium» se va solo
-Estado: pendiente · Fecha: 2026-12-23 · Origen: T-322 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-23 · Origen: T-322 · Tamaño: chico, sola
 Si al enviar una respuesta en la Bandeja otro la escribió antes, el aviso con «Dejar la de afuera» y «Reemplazar con la mía» desaparece solo en menos de 4 segundos: Iridium se entera del archivo, la pregunta pasa a «Respondidas, sin procesar» y su tarjeta se arma de nuevo sin el aviso. Tiene que quedar hasta que elijas, con lo que habías escrito. Se ve siempre esperando 4 segundos en `tests/e2e/i3-pendientes.spec.ts` (la prueba «si la respuesta cambió afuera», que por eso falla a veces). Pasaba también antes de T-322.
+Hecho el 2026-12-23: el aviso espera hasta que elijas, con lo que habías escrito, y la pregunta no se mueve de su lugar; sigue ahí al ir a otra sección o proyecto y volver, y también al responder desde Frentes. Enviar de nuevo no pisa la de afuera, y Reemplazar respeta «Aprobar provisionalmente».
+
+## T-333 — Avisar también si la respuesta de afuera llega antes de Enviar
+Estado: hecho · Fecha: 2026-12-23 · Origen: T-332 · Tamaño: chico, sola
+Si otro responde la pregunta mientras escribes y pasan unos segundos, Iridium ya leyó el archivo cuando tocas Enviar: la pregunta pasa a «Corrigiendo, sin enviar» y tu respuesta reemplaza la otra sin preguntarte. Lo confirmó el evaluador de T-332 en la app. Tendría que salir el mismo aviso de T-332 en cuanto llega la de afuera, sin confundirla con la que acabas de enviar.
+Hecho el 2026-12-23: junto con T-332. El aviso sale solo al llegar la otra respuesta, si tenías algo escrito, en la Bandeja y en Frentes; Enviar ya no la pisa sin preguntar.
+
+## T-334 — El aviso no dice qué contestó el de afuera
+Estado: pendiente · Fecha: 2026-12-23 · Origen: T-332 · Tamaño: chico, sola
+Si el archivo de la respuesta de afuera tiene un título que no coincide con la pregunta, el aviso «La respuesta cambió fuera de Iridium» sale sin mostrar qué dice, y «Dejar la de afuera» borra lo que habías escrito y deja la pregunta sin responder. Lo encontró el evaluador de T-332. Tendría que mostrar el texto del archivo tal cual, y no soltar lo escrito si la de afuera no cuenta como respuesta.

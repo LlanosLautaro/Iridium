@@ -38,6 +38,12 @@ import {
 import type { Borrador } from '../compartido/respuestas'
 import { CITA_PASAR_AL_FRAMEWORK, citaPonerseAlDia, type NovedadFramework } from '../compartido/skills'
 import { type ColaConversacion, type EnCola, type FinDeTurno, finDeTurno, pedidoDe } from './cola'
+import {
+  alDia,
+  type CambioAfuera,
+  claveBorrador,
+  respondidasAfuera,
+} from './secciones/pendientes/cambioAfuera'
 import { seccionDeEntrada } from './secciones/proyecto/entrada'
 import { guardarLuego } from './ui/guardarLuego'
 
@@ -240,6 +246,10 @@ interface EstadoApp {
   pendientes: Record<string, PendientesProyecto>
   /** Lo escrito en cada pendiente y todavía no enviado, por `ruta|Q-n`: no se pierde al cambiar (W-5). */
   borradores: Record<string, Borrador>
+  /** Dónde se escribió cada una: la clave de su frente en Frentes, o null en la Bandeja. */
+  escritoEn: Record<string, string | null>
+  /** Las respuestas que cambiaron afuera al enviar la propia, por `ruta|Q-n`, hasta que el usuario elige (T-332). */
+  cambiosAfuera: Record<string, CambioAfuera>
   /** Texto que otra sección dejó para el campo de la conversación de un proyecto, sin enviarlo (Pedírselo a la IA). */
   paraElCampo: Record<string, string>
   /** Lo citado arriba del campo de la conversación de cada proyecto, sin enviar (Q-182): sale con el próximo mensaje. */
@@ -352,8 +362,10 @@ interface EstadoApp {
   ponerPendientes(p: PendientesProyecto): void
   /** Cambia un pendiente después de guardarlo, sin esperar a que se relea el proyecto. */
   ponerPendiente(ruta: string, p: PendienteVista): void
-  escribirBorrador(ruta: string, codigo: string, b: Borrador): void
+  escribirBorrador(ruta: string, codigo: string, b: Borrador, enFrente?: string | null): void
+  /** Olvida lo escrito y, si había, el aviso de que la respuesta cambió afuera. */
   soltarBorrador(ruta: string, codigo: string): void
+  ponerCambioAfuera(ruta: string, codigo: string, c: CambioAfuera): void
   /** `entrada`: la sección por la que se entra si es la primera vez (si no, la de W-3). */
   abrirProyecto(ruta: string, entrada?: SeccionProyecto): void
   /** El clic con la ruedita en una tarjeta (R-124): suma su pestaña sin salir de donde se está. */
@@ -506,6 +518,8 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   fichas: [],
   pendientes: {},
   borradores: {},
+  escritoEn: {},
+  cambiosAfuera: {},
   paraElCampo: {},
   citas: {},
   citar: (ruta, cita) =>
@@ -650,7 +664,16 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
       set({ proyectoAbierto: null })
     }
   },
-  ponerPendientes: (p) => set((s) => ({ pendientes: { ...s.pendientes, [p.ruta]: p } })),
+  ponerPendientes: (p) =>
+    set((s) => {
+      const pendientes = { ...s.pendientes, [p.ruta]: p }
+      if (p.tipo !== 'ok') return { pendientes }
+      const antes = s.pendientes[p.ruta]
+      const cambios = alDia(s.cambiosAfuera, p.ruta, p.pendientes)
+      if (antes?.tipo !== 'ok') return { pendientes, cambiosAfuera: cambios }
+      const cambiosAfuera = respondidasAfuera(cambios, p.ruta, antes.pendientes, p.pendientes, s.borradores)
+      return { pendientes, cambiosAfuera }
+    }),
   ponerPendiente: (ruta, p) =>
     set((s) => {
       const actual = s.pendientes[ruta]
@@ -658,13 +681,19 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
       const pendientes = actual.pendientes.map((x) => (x.codigo === p.codigo ? p : x))
       return { pendientes: { ...s.pendientes, [ruta]: { ...actual, pendientes } } }
     }),
-  escribirBorrador: (ruta, codigo, b) =>
-    set((s) => ({ borradores: { ...s.borradores, [claveBorrador(ruta, codigo)]: b } })),
+  escribirBorrador: (ruta, codigo, b, enFrente = null) =>
+    set((s) => ({
+      borradores: { ...s.borradores, [claveBorrador(ruta, codigo)]: b },
+      escritoEn: { ...s.escritoEn, [claveBorrador(ruta, codigo)]: enFrente },
+    })),
   soltarBorrador: (ruta, codigo) =>
     set((s) => {
-      const { [claveBorrador(ruta, codigo)]: _, ...resto } = s.borradores
-      return { borradores: resto }
+      const { [claveBorrador(ruta, codigo)]: _, ...borradores } = s.borradores
+      const { [claveBorrador(ruta, codigo)]: __, ...cambiosAfuera } = s.cambiosAfuera
+      return { borradores, cambiosAfuera }
     }),
+  ponerCambioAfuera: (ruta, codigo, c) =>
+    set((s) => ({ cambiosAfuera: { ...s.cambiosAfuera, [claveBorrador(ruta, codigo)]: c } })),
   abrirProyecto: (ruta, entrada) => {
     if (get().seccion !== 'proyecto' || get().proyectoAbierto !== ruta) soltarVista(get())
     // Lo que avisaba de este proyecto ya se ve en su conversación. La primera vez se entra por donde dice W-3; después,
@@ -995,10 +1024,6 @@ export function rutaTema(lista: ListaProyectos | null): string | null {
 /** ¿Es la carpeta de una mascota propia (frente Mascotas, MS-9)? */
 export function esDeMascota(lista: ListaProyectos | null, ruta: string): boolean {
   return lista?.iridium.mascotas?.some((m) => m.ruta === ruta) ?? false
-}
-
-export function claveBorrador(ruta: string, codigo: string): string {
-  return `${ruta}|${codigo}`
 }
 
 export function fichaDe(fichas: FichaSesion[], ruta: string | null): FichaSesion | null {

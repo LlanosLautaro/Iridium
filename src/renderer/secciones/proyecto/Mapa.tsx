@@ -46,6 +46,7 @@ import { tarjetaDe, usarEstado, vistaDe } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { DivisorColumnaFrentes } from '../../ui/Divisor'
 import { Icono } from '../../ui/Icono'
+import { claveBorrador, comoEstaban } from '../pendientes/cambioAfuera'
 import { Pendiente } from '../pendientes/Pendiente'
 import { useLeerPendientes } from '../pendientes/Pendientes'
 import { nombreDoc, useDocsCambian } from './enlaces'
@@ -477,14 +478,32 @@ function ColumnaFrentes({
  * «Te esperan N» (FS-7): las preguntas abiertas del frente, arriba del camino, para responderlas ahí mismo como en la
  * Bandeja (R-105), la más nueva arriba. Mientras la Bandeja no se leyó, una fila por pregunta que lleva a ella.
  */
-function PreguntasFrente({ ruta, preguntas }: { ruta: string; preguntas: PreguntaMapa[] }) {
+function PreguntasFrente({
+  ruta,
+  clave,
+  preguntas,
+}: {
+  ruta: string
+  /** La del frente, o `NUCLEO`. */
+  clave: string
+  preguntas: PreguntaMapa[]
+}) {
   const responderEn = usarEstado((s) => s.responderEn)
   const abrirDoc = usarEstado((s) => s.abrirDoc)
   const datos = usarEstado((s) => s.pendientes[ruta])
-  if (preguntas.length === 0) return null
-  const leidas = datos?.tipo === 'ok' ? datos.pendientes : null
+  const cambios = usarEstado((s) => s.cambiosAfuera)
+  const borradores = usarEstado((s) => s.borradores)
+  const escritoEn = usarEstado((s) => s.escritoEn)
+  const leidas = datos?.tipo === 'ok' ? comoEstaban(ruta, datos.pendientes, cambios) : null
   const enLaBandeja = leidas
-    ?.filter((x) => preguntas.some((q) => q.codigo === x.codigo))
+    // La respondida afuera mientras se respondía acá sigue hasta que el usuario elige (T-332).
+    ?.filter(
+      (x) =>
+        preguntas.some((q) => q.codigo === x.codigo) ||
+        (x.estado !== 'respondida' &&
+          borradores[claveBorrador(ruta, x.codigo)] !== undefined &&
+          escritoEn[claveBorrador(ruta, x.codigo)] === clave),
+    )
     .sort((a, b) => numeroQ(b.codigo) - numeroQ(a.codigo))
   if (enLaBandeja && enLaBandeja.length > 0)
     return (
@@ -497,11 +516,18 @@ function PreguntasFrente({ ruta, preguntas }: { ruta: string; preguntas: Pregunt
         </h3>
         <div className="preguntas">
           {enLaBandeja.map((x) => (
-            <Pendiente key={x.codigo} ruta={ruta} p={x} abrirDoc={(d) => abrirDoc(ruta, d)} enFrente />
+            <Pendiente
+              key={x.codigo}
+              ruta={ruta}
+              p={x}
+              abrirDoc={(d) => abrirDoc(ruta, d)}
+              enFrente={clave}
+            />
           ))}
         </div>
       </section>
     )
+  if (preguntas.length === 0) return null
   return (
     <section className="bloque preguntas-frente">
       <h3 className="bloque-titulo">
@@ -552,7 +578,7 @@ function VistaFrente({ ruta, f }: { ruta: string; f: FrenteMapa }) {
         <BotonParalelo ruta={ruta} f={f} />
         {(f.estado !== 'en uso' || queSigue(f.pasos)) && <InterruptorAvance ruta={ruta} carpeta={f.clave} />}
       </div>
-      <PreguntasFrente ruta={ruta} preguntas={f.preguntas} />
+      <PreguntasFrente ruta={ruta} clave={f.clave} preguntas={f.preguntas} />
       {f.error && (
         <div className="recuadro error" role="alert">
           <Icono nombre="error" />
@@ -682,7 +708,7 @@ function VistaTrabajo({
   const vacio = t.ahora.length + t.porHacer.length + t.hecho.length === 0
   return (
     <section className="frente-mapa" aria-label="Trabajo">
-      <PreguntasFrente ruta={ruta} preguntas={preguntas} />
+      <PreguntasFrente ruta={ruta} clave={NUCLEO} preguntas={preguntas} />
       {t.ahora.length > 0 && (
         <GrupoTrabajo
           ruta={ruta}
@@ -807,7 +833,7 @@ function VistaNucleo({ ruta, m }: { ruta: string; m: MapaLeido }) {
         <h2>Núcleo</h2>
         <span className="estado-frente">Lo que no es de ningún frente</span>
       </div>
-      <PreguntasFrente ruta={ruta} preguntas={m.nucleo} />
+      <PreguntasFrente ruta={ruta} clave={NUCLEO} preguntas={m.nucleo} />
       {sinFrente.length > 0 ? (
         <section className="bloque">
           <h3 className="bloque-titulo">
@@ -848,7 +874,7 @@ function PorEmpezar({ ruta, f }: { ruta: string; f: MapaLeido['porEmpezar']['fre
           Empezar este frente
         </button>
       </div>
-      <PreguntasFrente ruta={ruta} preguntas={f.preguntas} />
+      <PreguntasFrente ruta={ruta} clave={f.nombre} preguntas={f.preguntas} />
       {f.pasos.length > 0 ? (
         <section className="bloque">
           <h3 className="bloque-titulo">

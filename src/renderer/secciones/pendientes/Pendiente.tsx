@@ -15,13 +15,14 @@ import {
 } from '../../../compartido/puente'
 import { type Borrador, OTRO, puedeEnviar } from '../../../compartido/respuestas'
 import type { ScriptVista } from '../../../compartido/visor'
-import { claveBorrador, usarEstado } from '../../estado'
+import { usarEstado } from '../../estado'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
 import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { Meta, useCorrida } from '../proyecto/Scripts'
 import { LoCitado } from './Citado'
+import { claveBorrador, comoEsta, enviando } from './cambioAfuera'
 import { claseDelTipo } from './filtros'
 import { LoQueSeDecide } from './SeDecide'
 
@@ -349,7 +350,6 @@ type Envio =
   | { tipo: 'quieto' }
   | { tipo: 'guardando' }
   | { tipo: 'error'; mensaje: string }
-  | { tipo: 'cambio'; afuera: PendienteVista }
   | { tipo: 'aviso'; mensaje: string }
 
 /**
@@ -379,18 +379,20 @@ export function Pendiente({
   ruta,
   p,
   abrirDoc,
-  enFrente = false,
+  enFrente = null,
 }: {
   ruta: string
   p: PendienteVista
   abrirDoc: (d: Destino) => void
-  /** Dentro de su frente, en Frentes (R-105): no repite de qué frente es. */
-  enFrente?: boolean
+  /** Dentro de un frente, en Frentes (R-105), su clave: no repite de qué frente es. */
+  enFrente?: string | null
 }) {
   const enMemoria = usarEstado((s) => s.borradores[claveBorrador(ruta, p.codigo)])
   const escribirBorrador = usarEstado((s) => s.escribirBorrador)
   const soltarBorrador = usarEstado((s) => s.soltarBorrador)
   const ponerPendiente = usarEstado((s) => s.ponerPendiente)
+  const cambio = usarEstado((s) => s.cambiosAfuera[claveBorrador(ruta, p.codigo)])
+  const ponerCambioAfuera = usarEstado((s) => s.ponerCambioAfuera)
   const citar = usarEstado((s) => s.citar)
   const [envio, setEnvio] = useState<Envio>({ tipo: 'quieto' })
   const [plegada, plegar] = usePlegada(ruta, p.codigo)
@@ -405,7 +407,7 @@ export function Pendiente({
   const clave = `borrador|${claveBorrador(ruta, p.codigo)}`
   const cambiar = (cambio: Partial<Borrador>) => guardar({ ...b, ...cambio })
   const guardar = (nuevo: Borrador) => {
-    escribirBorrador(ruta, p.codigo, nuevo)
+    escribirBorrador(ruta, p.codigo, nuevo, enFrente)
     // Lo que se escribe queda guardado a medias solo (R-3): no se pierde al cerrar Iridium. Una respondida que se
     // corrige no: su respuesta ya está en el proyecto.
     if (p.estado !== 'respondida')
@@ -451,9 +453,11 @@ export function Pendiente({
   const enviar = async (forzar = false, provisional = false) => {
     noGuardar(clave)
     setEnvio({ tipo: 'guardando' })
+    enviando.add(claveBorrador(ruta, p.codigo))
     const r = await window.iridium
       .responder(ruta, { codigo: p.codigo, borrador: b, huella: p.huella, forzar, provisional })
       .catch((e: unknown) => ({ tipo: 'error' as const, mensaje: String(e) }))
+    enviando.delete(claveBorrador(ruta, p.codigo))
     switch (r.tipo) {
       case 'guardado':
         soltarBorrador(ruta, p.codigo)
@@ -461,7 +465,14 @@ export function Pendiente({
         setEnvio({ tipo: 'quieto' })
         return
       case 'cambio':
-        setEnvio({ tipo: 'cambio', afuera: r.pendiente })
+        // Lo escrito queda en memoria aunque viniera de «A medias»: al leer la de afuera, la pregunta trae la suya.
+        escribirBorrador(ruta, p.codigo, b, enFrente)
+        ponerCambioAfuera(ruta, p.codigo, {
+          afuera: r.pendiente,
+          antes: comoEsta(p),
+          comoProvisional: provisional,
+        })
+        setEnvio({ tipo: 'quieto' })
         return
       case 'procesada':
         soltarBorrador(ruta, p.codigo)
@@ -477,6 +488,7 @@ export function Pendiente({
   }
 
   const usarLaDeAfuera = (afuera: PendienteVista) => {
+    noGuardar(clave)
     soltarBorrador(ruta, p.codigo)
     ponerPendiente(ruta, afuera)
     setEnvio({ tipo: 'quieto' })
@@ -518,7 +530,7 @@ export function Pendiente({
         {p.paraProbar && p.estado !== 'respondida' && (
           <span className="senal">Aprobada provisionalmente</span>
         )}
-        {p.frente && !enFrente && (
+        {p.frente && enFrente === null && (
           <span className="senal frente-pregunta" title={`Es del frente ${p.frente}`}>
             {p.frente}
           </span>
@@ -642,7 +654,7 @@ export function Pendiente({
               <span>{envio.mensaje}</span>
             </div>
           )}
-          {envio.tipo === 'cambio' && (
+          {cambio && (
             <div className="recuadro aviso" role="alert">
               <Icono nombre="espera" />
               <div className="cuerpo-recuadro">
@@ -650,16 +662,22 @@ export function Pendiente({
                   <strong>La respuesta cambió fuera de Iridium.</strong> Alguien la escribió mientras
                   respondías (por ejemplo, desde el Gestor). Esto es lo que dice ahora:
                 </span>
-                <Resumen p={envio.afuera} />
+                <Resumen p={cambio.afuera} />
                 <div className="acciones-recuadro">
                   <button
                     type="button"
                     className="boton secundario chico"
-                    onClick={() => usarLaDeAfuera(envio.afuera)}
+                    disabled={guardando}
+                    onClick={() => usarLaDeAfuera(cambio.afuera)}
                   >
                     Dejar la de afuera
                   </button>
-                  <button type="button" className="boton secundario chico" onClick={() => void enviar(true)}>
+                  <button
+                    type="button"
+                    className="boton secundario chico"
+                    disabled={guardando}
+                    onClick={() => void enviar(true, cambio.comoProvisional)}
+                  >
                     Reemplazar con la mía
                   </button>
                 </div>
@@ -715,7 +733,7 @@ export function Pendiente({
                 type="button"
                 className="boton secundario"
                 title="Se puede corregir hasta que la IA la lea, cuando retome el proyecto"
-                onClick={() => escribirBorrador(ruta, p.codigo, p.borrador)}
+                onClick={() => escribirBorrador(ruta, p.codigo, p.borrador, enFrente)}
               >
                 Corregir
               </button>
