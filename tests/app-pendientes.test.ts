@@ -222,6 +222,36 @@ Así se ve.
     expect((await reabrir())?.escritoAntes).toBeUndefined()
   })
 
+  it('la corrección sin enviar de una respondida se guarda y vuelve al reabrir (T-336)', async () => {
+    const pregunta = '¿La miniatura es 3D o plana?'
+    const texto = `# Q-7 — ${pregunta}\n\n**Opción:** B) plana\n`
+    await escribir('docs/respuestas/Q-7.md', texto)
+    const reabrir = async () => {
+      pendientes = new Pendientes(new ArchivoBorradores(join(datos, 'borradores.json')))
+      return (await leer()).find((p) => p.codigo === 'Q-7')
+    }
+    const correccion = { ...borradorVacio(0), opcion: 'A' }
+    const enviada = await reabrir()
+    expect(enviada?.correccion).toBeUndefined()
+    await pendientes.aMedias(carpeta, 'Q-7', correccion, enviada?.huella ?? '', true)
+    const v = await reabrir()
+    expect(v).toMatchObject({ estado: 'respondida', borrador: { opcion: 'B' }, correccion })
+    expect(v?.escritoAntes).toBeUndefined()
+    expect(await readFile(join(carpeta, 'docs/respuestas/Q-7.md'), 'utf8')).toBe(texto)
+    // Vaciarla también es corregir.
+    await pendientes.aMedias(carpeta, 'Q-7', borradorVacio(0), enviada?.huella ?? '', true)
+    expect((await reabrir())?.correccion).toEqual(borradorVacio(0))
+    await pendientes.aMedias(carpeta, 'Q-7', correccion, enviada?.huella ?? '', true)
+    // Alguien la cambió con Iridium cerrada: avisa, y sabe que era una corrección.
+    await escribir('docs/respuestas/Q-7.md', `${texto}\nMejor así.\n`)
+    const cambiada = await reabrir()
+    expect(cambiada?.correccion).toBeUndefined()
+    expect(cambiada?.escritoAntes).toEqual({ borrador: correccion, huella: enviada?.huella, corrige: true })
+    // Cancelada, no queda nada.
+    await pendientes.aMedias(carpeta, 'Q-7', borradorVacio(0), cambiada?.huella ?? '')
+    expect((await reabrir())?.escritoAntes).toBeUndefined()
+  })
+
   it('un borrador de antes, sin huella, avisa solo si Enviar pisaría el archivo (T-335)', async () => {
     const pregunta = '¿La miniatura es 3D o plana?'
     const borrador = { ...borradorVacio(0), opcion: 'A' }
@@ -230,7 +260,7 @@ Así se ve.
     pendientes = new Pendientes(archivo)
     const q7 = async () => (await leer()).find((p) => p.codigo === 'Q-7')
     await escribir('docs/respuestas/Q-7.md', '')
-    expect((await q7())?.escritoAntes).toEqual({ borrador, huella: '' })
+    expect((await q7())?.escritoAntes).toEqual({ borrador, huella: '', corrige: false })
     await escribir('docs/respuestas/Q-7.md', `# Q-7 — ${pregunta}\n\n**Opción:** B) plana\n`)
     expect((await q7())?.escritoAntes).toBeUndefined()
   })

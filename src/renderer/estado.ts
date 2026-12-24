@@ -673,7 +673,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
       const antes = previos?.tipo === 'ok' ? previos.pendientes : []
       const cambios = alDia(s.cambiosAfuera, p.ruta, p.pendientes)
       const cambiosAfuera = respondidasAfuera(cambios, p.ruta, antes, p.pendientes, s.borradores)
-      const borradores = conLoDeAMedias(s.borradores, cambiosAfuera, p.ruta, p.pendientes)
+      const borradores = conLoDeAMedias(s.borradores, cambiosAfuera, p.ruta, antes, p.pendientes)
       return { pendientes, cambiosAfuera, borradores }
     }),
   ponerPendiente: (ruta, p) =>

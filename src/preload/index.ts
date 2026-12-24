@@ -147,8 +147,8 @@ const api: ApiIridium = {
   miniatura: (ruta) => ipcRenderer.invoke(CANALES.miniatura, ruta),
   fotoGrande: (ruta) => ipcRenderer.invoke(CANALES.fotoGrande, ruta),
   abrirAdjunto: (ruta, archivo) => ipcRenderer.invoke(CANALES.abrirAdjunto, ruta, archivo),
-  aMedias: (ruta, codigo, borrador, huella) =>
-    ipcRenderer.invoke(CANALES.aMedias, ruta, codigo, borrador, huella),
+  aMedias: (ruta, codigo, borrador, huella, corrige) =>
+    ipcRenderer.invoke(CANALES.aMedias, ruta, codigo, borrador, huella, corrige),
   documento: (ruta, documento) => ipcRenderer.invoke(CANALES.documento, ruta, documento),
   documentos: (ruta) => ipcRenderer.invoke(CANALES.documentos, ruta),
   alCambiarDocs: (f) => escuchar<string>(CANALES.docsCambiaron, f),

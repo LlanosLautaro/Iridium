@@ -2325,13 +2325,14 @@ export function registrarPuente(s: Servicios): Puente {
   )
   ipcMain.handle(
     CANALES.aMedias,
-    async (_, ruta: unknown, codigo: unknown, borrador: unknown, huella: unknown) =>
+    async (_, ruta: unknown, codigo: unknown, borrador: unknown, huella: unknown, corrige: unknown) =>
       guardando(async () =>
         pendientes.aMedias(
           await proyecto(ruta),
           Codigo.parse(codigo),
           EsquemaBorrador.parse(borrador),
           z.string().max(64).parse(huella),
+          z.boolean().parse(corrige),
         ),
       ),
   )

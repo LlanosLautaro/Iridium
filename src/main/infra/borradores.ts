@@ -24,6 +24,8 @@ const Guardado = z.object({
    * guardados antes no la tienen.
    */
   huella: z.string().optional(),
+  /** Si es la corrección de una respuesta ya enviada (T-336), no una respuesta a medias. */
+  corrige: z.boolean().optional(),
   /** Cuándo se guardó (milisegundos). */
   guardado: z.number(),
 })

@@ -73,17 +73,43 @@ describe('la respuesta que cambió afuera (T-332)', () => {
     const b = { opcion: 'B', otro: '', nota: '', marcas: [], notas: [] }
     const k = 'C:/a|Q-2'
     for (const estado of ['a-medias', 'respondida'] as const) {
-      const p = { ...q('Q-2', estado, 'afuera'), escritoAntes: { borrador: b, huella: 'vieja' } }
+      const p = {
+        ...q('Q-2', estado, 'afuera'),
+        escritoAntes: { borrador: b, huella: 'vieja', corrige: false },
+      }
       // La primera lectura: no hay una de antes, ni nada en memoria.
       const cambios = respondidasAfuera({}, 'C:/a', [], [p], {})
       expect(cambios[k]).toMatchObject({ afuera: p, antes: { estado: 'a-medias', huella: 'vieja' } })
-      expect(conLoDeAMedias({}, cambios, 'C:/a', [p])).toEqual({ [k]: b })
+      expect(conLoDeAMedias({}, cambios, 'C:/a', [], [p])).toEqual({ [k]: b })
       // Lo que se borró del formulario no vuelve, y lo ya elegido no se pregunta de nuevo.
       expect(respondidasAfuera({}, 'C:/a', [], [p], { [k]: { ...b, opcion: null } })).toEqual({})
       decididas.set(k, 'afuera')
       expect(respondidasAfuera({}, 'C:/a', [], [p], {})).toEqual({})
       decididas.clear()
     }
+  })
+
+  it('la corrección sin enviar vuelve al abrir, y no después de cancelarla (T-336)', () => {
+    const b = { opcion: 'B', otro: '', nota: '', marcas: [], notas: [] }
+    const k = 'C:/a|Q-2'
+    const p = { ...q('Q-2', 'respondida', 'mia'), correccion: b }
+    expect(conLoDeAMedias({}, {}, 'C:/a', [], [p])).toEqual({ [k]: b })
+    // Ya se había leído: la soltó el usuario, y esta lectura salió antes de borrarse. Lo de memoria manda.
+    expect(conLoDeAMedias({}, {}, 'C:/a', [p], [p])).toEqual({})
+    const otra = { ...b, opcion: 'A' }
+    expect(conLoDeAMedias({ [k]: otra }, {}, 'C:/a', [], [p])).toEqual({ [k]: otra })
+    // La que borró todo también espera: si otro cambia el archivo, avisa.
+    const vacia = { [k]: { ...b, opcion: null } }
+    const deOtro = q('Q-2', 'respondida', 'afuera')
+    expect(Object.keys(respondidasAfuera({}, 'C:/a', [p], [deOtro], vacia))).toEqual([k])
+    // Si además cambió el archivo, avisa y sigue siendo una corrección.
+    const cambiada = {
+      ...q('Q-2', 'respondida', 'afuera'),
+      escritoAntes: { borrador: b, huella: 'mia', corrige: true },
+    }
+    const cambios = respondidasAfuera({}, 'C:/a', [], [cambiada], {})
+    expect(cambios[k]?.antes).toMatchObject({ estado: 'respondida', huella: 'mia' })
+    expect(conLoDeAMedias({}, cambios, 'C:/a', [], [cambiada])).toEqual({ [k]: b })
   })
 
   it('si el archivo se borra con el aviso a la vista, deja de mostrar el texto viejo (T-335)', () => {

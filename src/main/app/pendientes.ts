@@ -127,7 +127,11 @@ export class Pendientes {
     const guardado = await this.borradores.de(ruta, q.codigo)
     const medias =
       guardado?.pregunta === q.pregunta
-        ? { borrador: ajustar(guardado.borrador, puntos.length), huella: guardado.huella }
+        ? {
+            borrador: ajustar(guardado.borrador, puntos.length),
+            huella: guardado.huella,
+            corrige: guardado.corrige === true,
+          }
         : null
     const huella = huellaDe(respuesta, q.pregunta)
     let escritoAntes: PendienteVista['escritoAntes']
@@ -135,7 +139,10 @@ export class Pendientes {
     // IA ya procesó no es de otro. Un borrador de antes no dice qué se veía: se avisa solo si Enviar pisaría el archivo.
     if (medias && respuesta !== null && !paraProbar && medias.huella !== huella)
       if (medias.huella !== undefined || estado !== 'respondida')
-        escritoAntes = { borrador: medias.borrador, huella: medias.huella ?? '' }
+        escritoAntes = { borrador: medias.borrador, huella: medias.huella ?? '', corrige: medias.corrige }
+    // La corrección sin enviar de la respuesta que sigue en el archivo (T-336).
+    const correccion =
+      medias && estado === 'respondida' && medias.huella === huella ? medias.borrador : undefined
     if (estado === 'respondida' && respuesta !== null) borrador = borradorDeRespuesta(respuesta, datos)
     else if (medias) {
       estado = 'a-medias'
@@ -145,7 +152,7 @@ export class Pendientes {
     const seDecide = decide ? seDecideDe(d, decide, documento, q.codigo) : null
     const imagenes = await imagenesComoUrl(
       join(ruta, ...CARPETA_RESPUESTAS.split('/')),
-      [...new Set([...(borrador.imagenes ?? []), ...(escritoAntes?.borrador.imagenes ?? [])])],
+      [...new Set([borrador, escritoAntes?.borrador, correccion].flatMap((b) => b?.imagenes ?? []))],
       (r) => esImagenEn(q.codigo, r),
     )
     return {
@@ -176,6 +183,7 @@ export class Pendientes {
       imagenes,
       huella,
       ...(escritoAntes ? { escritoAntes } : {}),
+      ...(correccion ? { correccion } : {}),
       ...(respuesta !== null && estado !== 'respondida'
         ? { sinContar: { texto: respuesta, deOtra: leida === null } }
         : {}),
@@ -242,21 +250,27 @@ export class Pendientes {
     }
   }
 
-  /** Guarda el borrador fuera del proyecto (D-039), con la huella de la respuesta que se veía (T-335). Vacío, lo borra. */
+  /**
+   * Guarda el borrador fuera del proyecto (D-039), con la huella de la respuesta que se veía (T-335). Vacío, lo borra.
+   * `corrige`: es la corrección de una ya enviada (T-336).
+   */
   async aMedias(
     ruta: string,
     codigo: string,
     borrador: Borrador,
     huella: string,
+    corrige = false,
   ): Promise<PendienteVista | null> {
     const d = await this.documentos(ruta)
     const leida = d.preguntasLeidas().find((x) => x.pregunta.codigo === codigo)
     if (!leida) return null
-    if (tieneAlgo(borrador))
+    // Una corrección que dejó todo vacío también es algo escrito: sin guardarla volvería la respuesta de antes (T-336).
+    if (corrige || tieneAlgo(borrador))
       await this.borradores.guardar(ruta, codigo, {
         pregunta: leida.pregunta.pregunta,
         borrador,
         huella,
+        ...(corrige ? { corrige } : {}),
         guardado: this.ahora(),
       })
     else await this.borradores.quitar(ruta, codigo)

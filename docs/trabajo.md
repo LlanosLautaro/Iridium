@@ -1785,8 +1785,18 @@ Si lo tuyo quedó a medias y el archivo de afuera, que no cuenta como respuesta,
 Hecho el 2026-12-24: al abrir Iridium, si el archivo de la respuesta no es el que se veía cuando dejaste la tuya a medias, sale el aviso con las dos, también si la otra sí responde la pregunta. Cerrar sin elegir no lo pierde y, una vez que eliges, no vuelve a preguntar por ese archivo. Si el archivo se borra con el aviso a la vista, lo dice. Quedan T-336 y T-337.
 
 ## T-336 — Guardar la corrección sin enviar al cerrar
-Estado: pendiente · Fecha: 2026-12-24 · Origen: T-335 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-24 · Origen: T-335 · Tamaño: chico, sola
 Lo escrito al corregir una respuesta ya enviada no se guarda a medias: si cierras Iridium antes de Enviar, se pierde, y con ella el aviso de que otra persona cambió la respuesta. Lo encontró el evaluador de T-335. Habría que guardarla como lo demás y, al abrir, mostrarla como «Corrigiendo, sin enviar».
+
+Criterios de aceptación:
+1. Con una respuesta enviada y sin procesar, tocar Corregir, cambiarla y cerrar Iridium sin Enviar: al abrir, la pregunta dice «Corrigiendo, sin enviar» y el formulario trae lo corregido; el archivo de la respuesta sigue como estaba.
+2. Enviar esa corrección, después de abrir, cambia el archivo; al cerrar y abrir otra vez queda «Respondida, sin procesar» con lo corregido.
+3. Cancelar una corrección, antes o después de reabrir, vuelve a mostrar la respuesta enviada, y al cerrar y abrir otra vez no reaparece.
+4. Si alguien cambia el archivo de la respuesta mientras hay una corrección sin enviar, con Iridium abierta o cerrada, sale el aviso con las dos; cerrar sin elegir no pierde ni el aviso ni la corrección.
+5. Tocar Corregir sin cambiar nada y cerrar no deja nada: al abrir está respondida, como antes.
+6. Lo que quedó a medias en una pregunta sin responder sigue andando igual: «A medias» al abrir.
+
+Hecho el 2026-12-24: la corrección se guarda sola al escribirla y al abrir Iridium vuelve como «Corrigiendo, sin enviar», también si dejaste todo vacío. Si alguien cambió la respuesta mientras tanto, sale el aviso con las dos. Cancelar la borra. Comprobado en `evidencia/T-336.md`; el último arreglo (la corrección vacía cuando otro cambia el archivo), solo con una prueba automática.
 
 ## T-337 — Mostrar el archivo que no cuenta como respuesta
 Estado: pendiente · Fecha: 2026-12-24 · Origen: T-335 · Tamaño: chico, sola

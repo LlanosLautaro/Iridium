@@ -408,12 +408,24 @@ export function Pendiente({
   const cambiar = (cambio: Partial<Borrador>) => guardar({ ...b, ...cambio })
   const guardar = (nuevo: Borrador) => {
     escribirBorrador(ruta, p.codigo, nuevo, enFrente)
-    // Lo que se escribe queda guardado a medias solo (R-3): no se pierde al cerrar Iridium. Una respondida que se
-    // corrige no: su respuesta ya está en el proyecto.
-    if (p.estado !== 'respondida') guardarLuego(clave, () => aMedias(nuevo, p.huella))
+    // Lo que se escribe queda guardado a medias solo (R-3): no se pierde al cerrar Iridium. También la
+    // corrección de una respondida (T-336).
+    guardarLuego(clave, () => aMedias(nuevo, p.huella, p.estado === 'respondida'))
   }
-  const aMedias = (lo: Borrador, huella: string) =>
-    void window.iridium.aMedias(ruta, p.codigo, lo, huella).catch(() => {})
+  const aMedias = (lo: Borrador, huella: string, corrige = false) =>
+    void window.iridium.aMedias(ruta, p.codigo, lo, huella, corrige).catch(() => {})
+  /** Cancelar la corrección: vuelve a verse la respuesta del archivo, y lo guardado a medias se borra (T-336). */
+  const cancelar = async () => {
+    const huella = cambio?.afuera.huella ?? p.huella
+    noGuardar(clave)
+    decididas.set(claveBorrador(ruta, p.codigo), huella)
+    // Se suelta con la pregunta ya sin lo guardado: si no, lo cancelado seguiría a la vista como «A medias».
+    const v = await window.iridium
+      .aMedias(ruta, p.codigo, borradorVacio(p.puntos.length), huella, false)
+      .catch(() => null)
+    if (v) ponerPendiente(ruta, v)
+    soltarBorrador(ruta, p.codigo)
+  }
 
   // Las imágenes pegadas (R-158): se guardan en `respuestas/Q-n/` al pegarlas y la respuesta las cita. Sus `data:`
   // quedan acá hasta que el proceso principal las trae con la pregunta.
@@ -470,7 +482,7 @@ export function Pendiente({
         // Lo escrito queda en memoria aunque viniera de «A medias»: al leer la de afuera, la pregunta trae la suya.
         escribirBorrador(ruta, p.codigo, b, enFrente)
         // Y en el disco, por si cierra Iridium sin elegir (T-335): lo último pudo no haberse guardado todavía.
-        if (p.estado !== 'respondida') aMedias(b, p.huella)
+        aMedias(b, p.huella, p.estado === 'respondida')
         ponerCambioAfuera(ruta, p.codigo, {
           afuera: r.pendiente,
           antes: comoEsta(p),
@@ -700,7 +712,8 @@ export function Pendiente({
                     <button
                       type="button"
                       className="boton secundario chico"
-                      disabled={guardando}
+                      // Vacía no reemplaza: dejaría el archivo sin respuesta (T-336).
+                      disabled={guardando || (!cambio.comoProvisional && !puedeEnviar(b, p))}
                       onClick={() => void enviar(true, cambio.comoProvisional)}
                     >
                       Reemplazar con la mía
@@ -739,7 +752,7 @@ export function Pendiente({
                     type="button"
                     className="boton secundario"
                     disabled={guardando}
-                    onClick={() => soltarBorrador(ruta, p.codigo)}
+                    onClick={() => void cancelar()}
                   >
                     Cancelar
                   </button>

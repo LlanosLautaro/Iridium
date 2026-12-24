@@ -81,12 +81,14 @@ export function respondidasAfuera(
     if (nuevos[k] || enviando.has(k) || decididas.get(k) === p.huella) continue
     const vieja = antes.find((x) => x.codigo === p.codigo)
     const b = borradores[k]
-    if (b && !tieneAlgo(b)) continue
+    // Un formulario vacío no espera nada, salvo que sea la corrección que borró todo (T-336).
+    const corrige = p.escritoAntes ? p.escritoAntes.corrige : vieja?.estado === 'respondida'
+    if (b && !tieneAlgo(b) && !corrige) continue
     if (p.escritoAntes) {
       const { huella } = p.escritoAntes
       nuevos[k] = {
         afuera: p,
-        antes: { estado: 'a-medias', paraProbar: false, provisional: false, huella },
+        antes: { estado: corrige ? 'respondida' : 'a-medias', paraProbar: false, provisional: false, huella },
         comoProvisional: false,
         leida: true,
       }
@@ -99,17 +101,24 @@ export function respondidasAfuera(
   return nuevos
 }
 
-/** Lo escrito, con lo que estaba solo a medias en el disco de las que acaban de avisar: el aviso lo tiene que cuidar. */
+/**
+ * Lo escrito, con lo que estaba solo en el disco: lo de las que acaban de avisar (el aviso lo tiene que cuidar) y las
+ * correcciones sin enviar (T-336). Estas, solo la primera vez que se lee la pregunta: después manda lo que hay en
+ * memoria, y una lectura que salió antes de Cancelar no la trae de vuelta.
+ */
 export function conLoDeAMedias(
   borradores: Record<string, Borrador>,
   cambios: Record<string, CambioAfuera>,
   ruta: string,
+  antes: readonly PendienteVista[],
   ahora: readonly PendienteVista[],
 ): Record<string, Borrador> {
   const nuevos = { ...borradores }
   for (const p of ahora) {
     const k = claveBorrador(ruta, p.codigo)
-    if (cambios[k] && !nuevos[k] && p.escritoAntes) nuevos[k] = p.escritoAntes.borrador
+    if (nuevos[k]) continue
+    if (cambios[k] && p.escritoAntes) nuevos[k] = p.escritoAntes.borrador
+    else if (p.correccion && !antes.some((x) => x.codigo === p.codigo)) nuevos[k] = p.correccion
   }
   return nuevos
 }
