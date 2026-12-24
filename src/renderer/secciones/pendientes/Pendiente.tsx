@@ -13,7 +13,7 @@ import {
   PLEGADAS_POR_PROYECTO,
   PROYECTOS_CON_FILTRO,
 } from '../../../compartido/puente'
-import { type Borrador, OTRO, puedeEnviar } from '../../../compartido/respuestas'
+import { type Borrador, borradorVacio, OTRO, puedeEnviar } from '../../../compartido/respuestas'
 import type { ScriptVista } from '../../../compartido/visor'
 import { usarEstado } from '../../estado'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
@@ -22,7 +22,7 @@ import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { Meta, useCorrida } from '../proyecto/Scripts'
 import { LoCitado } from './Citado'
-import { claveBorrador, comoEsta, cuenta, enviando, porQueNoCuenta } from './cambioAfuera'
+import { claveBorrador, comoEsta, cuenta, decididas, enviando, porQueNoCuenta } from './cambioAfuera'
 import { claseDelTipo } from './filtros'
 import { LoQueSeDecide } from './SeDecide'
 
@@ -410,9 +410,10 @@ export function Pendiente({
     escribirBorrador(ruta, p.codigo, nuevo, enFrente)
     // Lo que se escribe queda guardado a medias solo (R-3): no se pierde al cerrar Iridium. Una respondida que se
     // corrige no: su respuesta ya está en el proyecto.
-    if (p.estado !== 'respondida')
-      guardarLuego(clave, () => void window.iridium.aMedias(ruta, p.codigo, nuevo).catch(() => {}))
+    if (p.estado !== 'respondida') guardarLuego(clave, () => aMedias(nuevo, p.huella))
   }
+  const aMedias = (lo: Borrador, huella: string) =>
+    void window.iridium.aMedias(ruta, p.codigo, lo, huella).catch(() => {})
 
   // Las imágenes pegadas (R-158): se guardan en `respuestas/Q-n/` al pegarlas y la respuesta las cita. Sus `data:`
   // quedan acá hasta que el proceso principal las trae con la pregunta.
@@ -460,6 +461,7 @@ export function Pendiente({
     enviando.delete(claveBorrador(ruta, p.codigo))
     switch (r.tipo) {
       case 'guardado':
+        decididas.set(claveBorrador(ruta, p.codigo), r.pendiente.huella)
         soltarBorrador(ruta, p.codigo)
         ponerPendiente(ruta, r.pendiente)
         setEnvio({ tipo: 'quieto' })
@@ -467,10 +469,13 @@ export function Pendiente({
       case 'cambio':
         // Lo escrito queda en memoria aunque viniera de «A medias»: al leer la de afuera, la pregunta trae la suya.
         escribirBorrador(ruta, p.codigo, b, enFrente)
+        // Y en el disco, por si cierra Iridium sin elegir (T-335): lo último pudo no haberse guardado todavía.
+        if (p.estado !== 'respondida') aMedias(b, p.huella)
         ponerCambioAfuera(ruta, p.codigo, {
           afuera: r.pendiente,
           antes: comoEsta(p),
           comoProvisional: provisional,
+          leida: false,
         })
         setEnvio({ tipo: 'quieto' })
         return
@@ -489,12 +494,15 @@ export function Pendiente({
 
   const usarLaDeAfuera = (afuera: PendienteVista) => {
     noGuardar(clave)
+    decididas.set(claveBorrador(ruta, p.codigo), afuera.huella)
     soltarBorrador(ruta, p.codigo)
     ponerPendiente(ruta, afuera)
-    // La de afuera no responde la pregunta: lo escrito sigue en el formulario, y a medias en el disco (T-334).
-    if (!cuenta(afuera)) {
+    // La de afuera no responde la pregunta: lo escrito sigue en el formulario, y a medias en el disco (T-334), ya sobre
+    // el archivo que eligió dejar. Si la responde, lo que estaba a medias se borra: al reabrir no se vuelve a preguntar.
+    if (cuenta(afuera)) aMedias(borradorVacio(p.puntos.length), afuera.huella)
+    else {
       escribirBorrador(ruta, p.codigo, b, enFrente)
-      void window.iridium.aMedias(ruta, p.codigo, b).catch(() => {})
+      aMedias(b, afuera.huella)
     }
     setEnvio({ tipo: 'quieto' })
   }
@@ -664,8 +672,8 @@ export function Pendiente({
               <Icono nombre="espera" />
               <div className="cuerpo-recuadro">
                 <span>
-                  <strong>La respuesta cambió fuera de Iridium.</strong> Alguien la escribió mientras
-                  respondías (por ejemplo, desde el Gestor).{' '}
+                  <strong>La respuesta cambió fuera de Iridium.</strong> Alguien la escribió después de que
+                  empezaste a responder (por ejemplo, desde el Gestor).{' '}
                   {cuenta(cambio.afuera) ? 'Esto es lo que dice ahora:' : porQueNoCuenta(cambio.afuera)}
                 </span>
                 {cuenta(cambio.afuera) ? (
@@ -682,16 +690,22 @@ export function Pendiente({
                     disabled={guardando}
                     onClick={() => usarLaDeAfuera(cambio.afuera)}
                   >
-                    {cuenta(cambio.afuera) ? 'Dejar la de afuera' : 'Dejar el archivo y seguir con lo mío'}
+                    {cuenta(cambio.afuera)
+                      ? 'Dejar la de afuera'
+                      : cambio.afuera.sinContar
+                        ? 'Dejar el archivo y seguir con lo mío'
+                        : 'Seguir con lo mío'}
                   </button>
-                  <button
-                    type="button"
-                    className="boton secundario chico"
-                    disabled={guardando}
-                    onClick={() => void enviar(true, cambio.comoProvisional)}
-                  >
-                    Reemplazar con la mía
-                  </button>
+                  {(cuenta(cambio.afuera) || cambio.afuera.sinContar) && (
+                    <button
+                      type="button"
+                      className="boton secundario chico"
+                      disabled={guardando}
+                      onClick={() => void enviar(true, cambio.comoProvisional)}
+                    >
+                      Reemplazar con la mía
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

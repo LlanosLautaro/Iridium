@@ -11,10 +11,18 @@ export interface CambioAfuera {
   antes: Pick<PendienteVista, 'estado' | 'paraProbar' | 'provisional' | 'huella'>
   /** Si lo que se mandaba era «Aprobar provisionalmente». */
   comoProvisional: boolean
+  /** Si ya se leyó el archivo nuevo: desde ahí, volver a verlo como antes es que lo borraron o lo deshicieron (T-335). */
+  leida: boolean
 }
 
 /** Las que se están guardando ahora: si se leen antes de que termine, la respuesta nueva es la propia. */
 export const enviando = new Set<string>()
+
+/**
+ * La huella del archivo que el usuario eligió dejar, o de la respuesta que mandó, por pregunta: una lectura que salió
+ * antes de que se guardara la elección no vuelve a avisar de ese mismo archivo (T-335).
+ */
+export const decididas = new Map<string, string>()
 
 /** Cómo estaba la pregunta, para que se quede así mientras el usuario elige. */
 export const comoEsta = (p: PendienteVista): CambioAfuera['antes'] => ({
@@ -57,7 +65,8 @@ export function comoEstaban(
 /**
  * Suma las que alguien respondió afuera mientras el usuario tenía algo escrito y sin enviar: el aviso sale al leerlas,
  * sin esperar a Enviar, que las pisaría (la pregunta recién leída ya trae la huella nueva). También si lo de afuera no
- * cuenta como respuesta (T-334), salvo que lo que cambió sea la pregunta o que la IA haya procesado la provisional.
+ * cuenta como respuesta (T-334), salvo que lo que cambió sea la pregunta o que la IA haya procesado la provisional. Y las
+ * que quedaron a medias con otro archivo en el disco (T-335), aunque se haya escrito con Iridium cerrada.
  */
 export function respondidasAfuera(
   cambios: Record<string, CambioAfuera>,
@@ -69,13 +78,23 @@ export function respondidasAfuera(
   const nuevos = { ...cambios }
   for (const p of ahora) {
     const k = claveBorrador(ruta, p.codigo)
+    if (nuevos[k] || enviando.has(k) || decididas.get(k) === p.huella) continue
     const vieja = antes.find((x) => x.codigo === p.codigo)
-    // Lo que quedó a medias antes de reabrir Iridium no está en memoria: si no, Enviar pisaría el archivo (T-334).
-    const b = borradores[k] ?? (vieja?.estado === 'a-medias' && !cuenta(p) ? vieja.borrador : undefined)
-    if (!vieja || !b || !tieneAlgo(b) || nuevos[k] || enviando.has(k)) continue
-    if (p.huella === vieja.huella) continue
+    const b = borradores[k]
+    if (b && !tieneAlgo(b)) continue
+    if (p.escritoAntes) {
+      const { huella } = p.escritoAntes
+      nuevos[k] = {
+        afuera: p,
+        antes: { estado: 'a-medias', paraProbar: false, provisional: false, huella },
+        comoProvisional: false,
+        leida: true,
+      }
+      continue
+    }
+    if (!vieja || !b || p.huella === vieja.huella) continue
     if (!cuenta(p) && (!p.sinContar || p.paraProbar || p.pregunta !== vieja.pregunta)) continue
-    nuevos[k] = { afuera: p, antes: comoEsta(vieja), comoProvisional: false }
+    nuevos[k] = { afuera: p, antes: comoEsta(vieja), comoProvisional: false, leida: true }
   }
   return nuevos
 }
@@ -85,13 +104,14 @@ export function conLoDeAMedias(
   borradores: Record<string, Borrador>,
   cambios: Record<string, CambioAfuera>,
   ruta: string,
-  antes: readonly PendienteVista[],
+  ahora: readonly PendienteVista[],
 ): Record<string, Borrador> {
-  const faltan = antes
-    .map((p) => [claveBorrador(ruta, p.codigo), p] as const)
-    .filter(([k, p]) => cambios[k] && !borradores[k] && p.estado === 'a-medias')
-  if (faltan.length === 0) return borradores
-  return { ...borradores, ...Object.fromEntries(faltan.map(([k, p]) => [k, p.borrador])) }
+  const nuevos = { ...borradores }
+  for (const p of ahora) {
+    const k = claveBorrador(ruta, p.codigo)
+    if (cambios[k] && !nuevos[k] && p.escritoAntes) nuevos[k] = p.escritoAntes.borrador
+  }
+  return nuevos
 }
 
 /** Con lo recién leído: la de afuera como quedó, y sin las preguntas que ya no están (la IA las procesó). */
@@ -107,7 +127,8 @@ export function alDia(
     const p = ps.find((x) => claveBorrador(ruta, x.codigo) === k)
     const c = cambios[k]
     if (!p || !c) delete nuevos[k]
-    else if (cuenta(p) || p.huella !== c.antes.huella) nuevos[k] = { ...c, afuera: p }
+    else if (cuenta(p) || c.leida || p.huella !== c.antes.huella)
+      nuevos[k] = { ...c, afuera: p, leida: c.leida || p.huella !== c.antes.huella }
   }
   return nuevos
 }

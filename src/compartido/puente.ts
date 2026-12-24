@@ -1176,6 +1176,11 @@ export interface PendienteVista {
    * pregunta; si no, no dice nada o la IA ya lo procesó.
    */
   sinContar?: { texto: string; deOtra: boolean } | undefined
+  /**
+   * Lo que quedó a medias, si el archivo de la respuesta no es el que se veía al escribirlo (T-335), también con Iridium
+   * cerrada: `huella` es la del que se veía.
+   */
+  escritoAntes?: { borrador: Borrador; huella: string } | undefined
   /** El módulo del que es la pregunta (D-063); null si es del núcleo (`docs/estado.md`). */
   frente: string | null
   /** La respuesta guardada, sin procesar, es «Aprobada provisionalmente» (T-164). */
@@ -2144,8 +2149,8 @@ export interface ApiIridium {
   fotoGrande(ruta: string): Promise<FotoGrande | null>
   /** Abre el archivo de una ficha (PA-5): del proyecto, en Archivos; de afuera, con Windows. */
   abrirAdjunto(ruta: string, archivo: string): Promise<ResultadoAdjunto>
-  /** Guarda el borrador sin enviarlo: la IA no lo ve (D-039). */
-  aMedias(ruta: string, codigo: string, borrador: Borrador): Promise<PendienteVista | null>
+  /** Guarda el borrador sin enviarlo: la IA no lo ve (D-039). `huella`: la de la respuesta que se veía al escribirlo. */
+  aMedias(ruta: string, codigo: string, borrador: Borrador, huella: string): Promise<PendienteVista | null>
   /** Un documento del proyecto entero: «Ver entero» (W-5 › Panel derecho) y Docs (W-8). */
   documento(ruta: string, documento: string): Promise<ContenidoDocumento>
   /** Los documentos del proyecto en el orden del menú de Docs. */

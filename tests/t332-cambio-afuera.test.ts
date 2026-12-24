@@ -6,6 +6,7 @@ import {
   type CambioAfuera,
   comoEstaban,
   conLoDeAMedias,
+  decididas,
   enviando,
   porQueNoCuenta,
   respondidasAfuera,
@@ -17,6 +18,7 @@ const cambio: CambioAfuera = {
   afuera: q('Q-2', 'respondida', 'afuera'),
   antes: { estado: 'sin-responder', paraProbar: false, provisional: false, huella: 'vieja' },
   comoProvisional: false,
+  leida: false,
 }
 
 describe('la respuesta que cambió afuera (T-332)', () => {
@@ -58,11 +60,6 @@ describe('la respuesta que cambió afuera (T-332)', () => {
     const sumar = (p: PendienteVista) =>
       Object.keys(respondidasAfuera({}, 'C:/a', antes, [p], { 'C:/a|Q-2': b }))
     expect(sumar(mala)).toEqual(['C:/a|Q-2'])
-    // Lo que quedó a medias al cerrar Iridium también cuenta como escrito, y pasa a la memoria.
-    const medias = [{ ...q('Q-2', 'a-medias', ''), borrador: b }]
-    const cambios = respondidasAfuera({}, 'C:/a', medias, [mala], {})
-    expect(Object.keys(cambios)).toEqual(['C:/a|Q-2'])
-    expect(conLoDeAMedias({}, cambios, 'C:/a', medias)).toEqual({ 'C:/a|Q-2': b })
     // Cambió la pregunta, no la respuesta; o la IA procesó la provisional.
     expect(sumar({ ...mala, pregunta: '¿Otra?' })).toEqual([])
     expect(sumar({ ...mala, paraProbar: true })).toEqual([])
@@ -70,6 +67,31 @@ describe('la respuesta que cambió afuera (T-332)', () => {
     expect(porQueNoCuenta(mala)).toContain('no coincide')
     expect(porQueNoCuenta({ ...mala, sinContar: { texto: ' \n', deOtra: false } })).toContain('vacío')
     expect(porQueNoCuenta(q('Q-2', 'sin-responder', ''))).toContain('ya no está')
+  })
+
+  it('al abrir Iridium avisa si lo que quedó a medias se escribió sobre otro archivo (T-335)', () => {
+    const b = { opcion: 'B', otro: '', nota: '', marcas: [], notas: [] }
+    const k = 'C:/a|Q-2'
+    for (const estado of ['a-medias', 'respondida'] as const) {
+      const p = { ...q('Q-2', estado, 'afuera'), escritoAntes: { borrador: b, huella: 'vieja' } }
+      // La primera lectura: no hay una de antes, ni nada en memoria.
+      const cambios = respondidasAfuera({}, 'C:/a', [], [p], {})
+      expect(cambios[k]).toMatchObject({ afuera: p, antes: { estado: 'a-medias', huella: 'vieja' } })
+      expect(conLoDeAMedias({}, cambios, 'C:/a', [p])).toEqual({ [k]: b })
+      // Lo que se borró del formulario no vuelve, y lo ya elegido no se pregunta de nuevo.
+      expect(respondidasAfuera({}, 'C:/a', [], [p], { [k]: { ...b, opcion: null } })).toEqual({})
+      decididas.set(k, 'afuera')
+      expect(respondidasAfuera({}, 'C:/a', [], [p], {})).toEqual({})
+      decididas.clear()
+    }
+  })
+
+  it('si el archivo se borra con el aviso a la vista, deja de mostrar el texto viejo (T-335)', () => {
+    const k = 'C:/a|Q-2'
+    const mala = { ...q('Q-2', 'a-medias', 'mala'), sinContar: { texto: 'x', deOtra: true } }
+    const leido = alDia({ [k]: cambio }, 'C:/a', [mala])
+    const borrado = q('Q-2', 'a-medias', 'vieja')
+    expect(alDia(leido, 'C:/a', [borrado])[k]?.afuera).toBe(borrado)
   })
 
   it('una lectura de antes del cambio no lo toca, y la que ya no está lo suelta', () => {

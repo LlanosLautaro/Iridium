@@ -124,19 +124,28 @@ export class Pendientes {
     const datos = { codigo: q.codigo, pregunta: q.pregunta, opciones: q.opciones, puntos }
     let estado: PendienteVista['estado'] = estadoDisco === 'respondida' ? 'respondida' : 'sin-responder'
     let borrador: Borrador = borradorVacio(puntos.length)
+    const guardado = await this.borradores.de(ruta, q.codigo)
+    const medias =
+      guardado?.pregunta === q.pregunta
+        ? { borrador: ajustar(guardado.borrador, puntos.length), huella: guardado.huella }
+        : null
+    const huella = huellaDe(respuesta, q.pregunta)
+    let escritoAntes: PendienteVista['escritoAntes']
+    // Hay un archivo que no es el que se veía al escribir lo que quedó a medias (T-335). La aprobación provisional que la
+    // IA ya procesó no es de otro. Un borrador de antes no dice qué se veía: se avisa solo si Enviar pisaría el archivo.
+    if (medias && respuesta !== null && !paraProbar && medias.huella !== huella)
+      if (medias.huella !== undefined || estado !== 'respondida')
+        escritoAntes = { borrador: medias.borrador, huella: medias.huella ?? '' }
     if (estado === 'respondida' && respuesta !== null) borrador = borradorDeRespuesta(respuesta, datos)
-    else {
-      const medias = await this.borradores.de(ruta, q.codigo)
-      if (medias && medias.pregunta === q.pregunta) {
-        estado = 'a-medias'
-        borrador = ajustar(medias.borrador, puntos.length)
-      }
+    else if (medias) {
+      estado = 'a-medias'
+      borrador = medias.borrador
     }
     const tipo = leerTipo(q.contexto)
     const seDecide = decide ? seDecideDe(d, decide, documento, q.codigo) : null
     const imagenes = await imagenesComoUrl(
       join(ruta, ...CARPETA_RESPUESTAS.split('/')),
-      borrador.imagenes ?? [],
+      [...new Set([...(borrador.imagenes ?? []), ...(escritoAntes?.borrador.imagenes ?? [])])],
       (r) => esImagenEn(q.codigo, r),
     )
     return {
@@ -165,7 +174,8 @@ export class Pendientes {
       ),
       borrador,
       imagenes,
-      huella: huellaDe(respuesta, q.pregunta),
+      huella,
+      ...(escritoAntes ? { escritoAntes } : {}),
       ...(respuesta !== null && estado !== 'respondida'
         ? { sinContar: { texto: respuesta, deOtra: leida === null } }
         : {}),
@@ -232,8 +242,13 @@ export class Pendientes {
     }
   }
 
-  /** Guarda el borrador fuera del proyecto (D-039). Vacío, lo borra. */
-  async aMedias(ruta: string, codigo: string, borrador: Borrador): Promise<PendienteVista | null> {
+  /** Guarda el borrador fuera del proyecto (D-039), con la huella de la respuesta que se veía (T-335). Vacío, lo borra. */
+  async aMedias(
+    ruta: string,
+    codigo: string,
+    borrador: Borrador,
+    huella: string,
+  ): Promise<PendienteVista | null> {
     const d = await this.documentos(ruta)
     const leida = d.preguntasLeidas().find((x) => x.pregunta.codigo === codigo)
     if (!leida) return null
@@ -241,6 +256,7 @@ export class Pendientes {
       await this.borradores.guardar(ruta, codigo, {
         pregunta: leida.pregunta.pregunta,
         borrador,
+        huella,
         guardado: this.ahora(),
       })
     else await this.borradores.quitar(ruta, codigo)

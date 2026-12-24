@@ -1780,5 +1780,14 @@ Si el archivo de la respuesta de afuera tiene un título que no coincide con la 
 Hecho el 2026-12-24: el aviso dice por qué el archivo no cuenta como respuesta y lo muestra tal cual; «Dejar el archivo y seguir con lo mío» lo deja como está y conserva lo que habías escrito. Avisa también si lo tuyo venía a medias de antes de reabrir Iridium y el archivo llega después; si llega con Iridium cerrado, queda para T-335.
 
 ## T-335 — Avisar también al abrir Iridium si hay otra respuesta
-Estado: pendiente · Fecha: 2026-12-24 · Origen: T-334 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-24 · Origen: T-334 · Tamaño: chico, sola
 Si lo tuyo quedó a medias y el archivo de afuera, que no cuenta como respuesta, se escribió con Iridium cerrada, o cerraste Iridium con el aviso a la vista sin elegir, al abrir no hay aviso y Enviar pisa el archivo sin preguntar. Lo encontró el evaluador de T-334. Habría que guardar con lo que está a medias cómo estaba el archivo al escribirlo (y que «Dejar el archivo y seguir con lo mío» lo ponga al día, para no volver a preguntar). De paso: si el archivo se borra con el aviso a la vista, el aviso sigue mostrando el texto viejo.
+Hecho el 2026-12-24: al abrir Iridium, si el archivo de la respuesta no es el que se veía cuando dejaste la tuya a medias, sale el aviso con las dos, también si la otra sí responde la pregunta. Cerrar sin elegir no lo pierde y, una vez que eliges, no vuelve a preguntar por ese archivo. Si el archivo se borra con el aviso a la vista, lo dice. Quedan T-336 y T-337.
+
+## T-336 — Guardar la corrección sin enviar al cerrar
+Estado: pendiente · Fecha: 2026-12-24 · Origen: T-335 · Tamaño: chico, sola
+Lo escrito al corregir una respuesta ya enviada no se guarda a medias: si cierras Iridium antes de Enviar, se pierde, y con ella el aviso de que otra persona cambió la respuesta. Lo encontró el evaluador de T-335. Habría que guardarla como lo demás y, al abrir, mostrarla como «Corrigiendo, sin enviar».
+
+## T-337 — Mostrar el archivo que no cuenta como respuesta
+Estado: pendiente · Fecha: 2026-12-24 · Origen: T-335 · Tamaño: chico, sola
+Si no habías escrito nada y el archivo de la respuesta no cuenta (otro título, vacío), la pregunta se ve sin responder, sin decir que hay un archivo, y Enviar lo pisa sin preguntar. Pasa también si ya habías enviado la tuya y alguien la cambia después. De paso, una pregunta plegada con el aviso «La respuesta cambió fuera de Iridium» no da ninguna señal hasta desplegarla. Lo encontró el evaluador de T-335.

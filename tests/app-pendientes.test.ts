@@ -143,11 +143,8 @@ describe('Pendientes', () => {
     if (pegada.tipo !== 'ok') return
     expect(await readFile(join(carpeta, 'docs/respuestas', pegada.ruta))).toEqual(png)
     // A medias, la imagen viene con la pregunta, lista para verse.
-    await pendientes.aMedias(carpeta, 'Q-9', {
-      ...borradorVacio(0),
-      nota: 'Así se ve.',
-      imagenes: [pegada.ruta],
-    })
+    const conImagen = { ...borradorVacio(0), nota: 'Así se ve.', imagenes: [pegada.ruta] }
+    await pendientes.aMedias(carpeta, 'Q-9', conImagen, '')
     const aMedias = (await leer()).find((p) => p.codigo === 'Q-9')
     expect(aMedias?.imagenes[pegada.ruta]).toMatch(/^data:image\/png;base64,/)
     const q9 = (await leer()).find((p) => p.codigo === 'Q-9')
@@ -194,6 +191,48 @@ Así se ve.
       pendiente: { estado: 'sin-responder', sinContar: { texto, deOtra: true } },
     })
     expect(await readFile(join(carpeta, 'docs/respuestas/Q-7.md'), 'utf8')).toBe(texto)
+  })
+
+  it('al reabrir, dice si el archivo no es el que se veía al dejarlo a medias (T-335)', async () => {
+    const reabrir = async () => {
+      const otra = new Pendientes(new ArchivoBorradores(join(datos, 'borradores.json')))
+      const r = await otra.proyecto(carpeta)
+      return r.tipo === 'ok' ? r.pendientes.find((p) => p.codigo === 'Q-7') : undefined
+    }
+    const borrador = { ...borradorVacio(0), opcion: 'A' }
+    await pendientes.aMedias(carpeta, 'Q-7', borrador, '')
+    expect((await reabrir())?.escritoAntes).toBeUndefined()
+    // Se escribió con Iridium cerrada, y no cuenta como respuesta.
+    await escribir('docs/respuestas/Q-7.md', '# Q-7 — ¿Otra cosa?\n\n**Opción:** B) plana\n')
+    const mala = await reabrir()
+    expect(mala).toMatchObject({ estado: 'a-medias', escritoAntes: { borrador, huella: '' } })
+    // Eligió seguir con lo suyo: ese archivo ya lo vio.
+    await pendientes.aMedias(carpeta, 'Q-7', borrador, mala?.huella ?? '')
+    expect((await reabrir())?.escritoAntes).toBeUndefined()
+    // Una que sí responde tampoco tapa lo que estaba a medias sin decirlo.
+    await escribir('docs/respuestas/Q-7.md', '# Q-7 — ¿La miniatura es 3D o plana?\n\n**Opción:** B) plana\n')
+    const valida = await reabrir()
+    expect(valida).toMatchObject({
+      estado: 'respondida',
+      borrador: { opcion: 'B' },
+      escritoAntes: { borrador },
+    })
+    // La eligió: lo suyo se borra.
+    await pendientes.aMedias(carpeta, 'Q-7', borradorVacio(0), valida?.huella ?? '')
+    expect((await reabrir())?.escritoAntes).toBeUndefined()
+  })
+
+  it('un borrador de antes, sin huella, avisa solo si Enviar pisaría el archivo (T-335)', async () => {
+    const pregunta = '¿La miniatura es 3D o plana?'
+    const borrador = { ...borradorVacio(0), opcion: 'A' }
+    const archivo = new ArchivoBorradores(join(datos, 'borradores.json'))
+    await archivo.guardar(carpeta, 'Q-7', { pregunta, borrador, guardado: 1 })
+    pendientes = new Pendientes(archivo)
+    const q7 = async () => (await leer()).find((p) => p.codigo === 'Q-7')
+    await escribir('docs/respuestas/Q-7.md', '')
+    expect((await q7())?.escritoAntes).toEqual({ borrador, huella: '' })
+    await escribir('docs/respuestas/Q-7.md', `# Q-7 — ${pregunta}\n\n**Opción:** B) plana\n`)
+    expect((await q7())?.escritoAntes).toBeUndefined()
   })
 
   it('una prueba se responde punto por punto (H-11)', async () => {
@@ -318,7 +357,7 @@ Así se ve.
 
   it('a medias se guarda fuera del proyecto, la IA no lo ve, y Enviar lo borra (W-6, D-039)', async () => {
     const borrador = { ...borradorVacio(2), marcas: [true, false] }
-    const v = await pendientes.aMedias(carpeta, 'Q-8', borrador)
+    const v = await pendientes.aMedias(carpeta, 'Q-8', borrador, '')
     expect(v).toMatchObject({ estado: 'a-medias', borrador: { marcas: [true, false] } })
     await expect(readdir(join(carpeta, 'docs/respuestas'))).resolves.toEqual(['Q-5.md'])
     expect(JSON.parse(await readFile(join(datos, 'borradores.json'), 'utf8')).borradores).toHaveProperty(
@@ -334,7 +373,7 @@ Así se ve.
   })
 
   it('si la IA cambia la pregunta, lo guardado a medias ya no es de ella', async () => {
-    await pendientes.aMedias(carpeta, 'Q-9', { ...borradorVacio(0), nota: 'algo' })
+    await pendientes.aMedias(carpeta, 'Q-9', { ...borradorVacio(0), nota: 'algo' }, '')
     await escribir('docs/estado.md', ESTADO.replace('¿Qué nombre le ponemos?', '¿Qué ícono le ponemos?'))
     expect((await leer()).find((p) => p.codigo === 'Q-9')?.estado).toBe('sin-responder')
   })

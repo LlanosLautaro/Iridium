@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-24, el aviso de la Bandeja dice siempre qué contestó el de afuera (avance solo, T-334):** (movido de `estado.md` el 2026-12-24) si el archivo no cuenta como respuesta (otro título, vacío), dice por qué y lo muestra tal cual, y dejarlo ya no borra lo que habías escrito. Comprobado por otra IA, que encontró un caso más, arreglado: si lo tuyo había quedado a medias al cerrar Iridium, Enviar pisaba el que llegaba después de reabrirlo. Falta el que llega con Iridium cerrado (T-335). Llega con la próxima versión, sin prueba tuya.
+
 **2026-12-23, el aviso de la Bandeja que se iba solo (avance solo, T-332):** (movido de `estado.md` el 2026-12-24) si alguien contestó la misma pregunta antes que tú, el aviso para elegir entre la suya y la tuya ya no desaparece: espera, con lo que habías escrito, también en Frentes. Comprobado por otra IA; llega con la próxima versión, sin prueba tuya. El evaluador encontró algo peor, también arreglado (T-333): si la otra respuesta llegaba antes de que tocaras Enviar, la tuya la pisaba sin avisar.
 
 **2026-12-23, F8 en apps Tauri con datos privados (T-319, D-400):** (movido de `estado.md` el 2026-12-23) una app así puede pedir que tus comentarios vayan sin captura y sin el texto de lo señalado, y prender o apagar F8 desde sus ajustes. Probado con una app Tauri de verdad. De paso, Escape cierra Ajustes siempre, también después de borrar una mascota (T-329). Las dos llegan con la próxima versión, sin prueba tuya.

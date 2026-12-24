@@ -426,6 +426,90 @@ test('lo que quedó a medias al cerrar Iridium también avisa, y Enviar no pisa 
   await app.close()
 })
 
+/** Beta reabierta, con la Q-2 a medias de antes: abre de vuelta en su Bandeja (D-060). */
+async function reabrirBeta() {
+  const { app, win } = await abrir()
+  const q2 = win.locator('.resumen .pregunta[data-q="Q-2"]')
+  await expect(q2).toBeVisible()
+  return { app, win, q2, aviso: q2.locator('.recuadro.aviso') }
+}
+async function q2AMedias() {
+  const { app, win } = await abrir()
+  await bandeja(win, 'Beta')
+  const q2 = win.locator('.resumen .pregunta[data-q="Q-2"]')
+  await q2.getByText('Notas', { exact: true }).click()
+  await q2.getByRole('textbox', { name: 'Nota', exact: true }).fill('Es lo que más uso.')
+  await win.waitForTimeout(1500)
+  await mkdir(join(raiz, 'Beta', 'docs', 'respuestas'), { recursive: true })
+  return { app, win, q2, archivo: join(raiz, 'Beta', 'docs', 'respuestas', 'Q-2.md') }
+}
+
+test('al abrir Iridium avisa del archivo que se escribió con ella cerrada, hasta que elijas (T-335)', async () => {
+  const antes = await q2AMedias()
+  await antes.app.close()
+  const otra = '# Q-2 — ¿Con qué seguimos?\n\n**Opción:** A) Archivos\n'
+  await writeFile(antes.archivo, otra)
+  let r = await reabrirBeta()
+  await expect(r.aviso.locator('.archivo-q')).toHaveText(otra.trim())
+  await r.win.screenshot({ path: 'test-results/t335-al-abrir.png' })
+  await r.q2.getByRole('button', { name: 'Enviar' }).click()
+  await r.win.waitForTimeout(500)
+  expect(await respuestaQ2()).toBe(otra)
+  // Cerrar sin elegir no es elegir.
+  await r.app.close()
+  r = await reabrirBeta()
+  await expect(r.aviso.locator('.archivo-q')).toHaveText(otra.trim())
+  await expect(r.q2.getByRole('textbox', { name: 'Nota', exact: true })).toHaveValue('Es lo que más uso.')
+  await r.aviso.getByRole('button', { name: 'Dejar el archivo y seguir con lo mío' }).click()
+  await expect(r.aviso).toHaveCount(0)
+  await r.win.waitForTimeout(1000)
+  await r.app.close()
+  // Ya eligió: no vuelve a preguntar, y Enviar guarda la suya.
+  r = await reabrirBeta()
+  await expect(r.q2.locator('.cab-q')).toContainText('A medias')
+  await r.win.waitForTimeout(3000)
+  await expect(r.aviso).toHaveCount(0)
+  await r.q2.getByRole('button', { name: 'Enviar' }).click()
+  await expect(r.q2.locator('.cab-q')).toContainText('Respondida, sin procesar')
+  expect(await respuestaQ2()).toContain('B) Notas')
+  await r.app.close()
+})
+
+test('al abrir avisa también si la otra responde la pregunta, y dejarla no vuelve a preguntar (T-335)', async () => {
+  const antes = await q2AMedias()
+  await antes.app.close()
+  await writeFile(antes.archivo, '# Q-2 — ¿Por qué área empezamos?\n\n**Opción:** A) Archivos\n')
+  let r = await reabrirBeta()
+  await expect(r.aviso).toBeVisible()
+  await sigueElAviso(r.q2)
+  await r.aviso.getByRole('button', { name: 'Dejar la de afuera' }).click()
+  await expect(r.q2.locator('.cab-q')).toContainText('Respondida, sin procesar')
+  await r.win.waitForTimeout(1000)
+  await r.app.close()
+  r = await reabrirBeta()
+  await r.win.waitForTimeout(2000)
+  await expect(r.aviso).toHaveCount(0)
+  await expect(r.q2.locator('.resumen-q')).toContainText('Archivos')
+  await r.app.close()
+})
+
+test('si el archivo se borra con el aviso a la vista, lo dice y se sigue con lo propio (T-335)', async () => {
+  const { app, win, q2, archivo } = await q2AMedias()
+  await writeFile(archivo, '# Q-2 — ¿Con qué seguimos?\n\n**Opción:** A) Archivos\n')
+  const aviso = q2.locator('.recuadro.aviso')
+  await expect(aviso.locator('.archivo-q')).toBeVisible({ timeout: 15_000 })
+  await rm(archivo)
+  await expect(aviso).toContainText('El archivo de la respuesta ya no está.', { timeout: 15_000 })
+  await expect(aviso.locator('.archivo-q')).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/t335-borrado.png' })
+  await aviso.getByRole('button', { name: 'Seguir con lo mío' }).click()
+  await expect(aviso).toHaveCount(0)
+  await q2.getByRole('button', { name: 'Enviar' }).click()
+  await expect(q2.locator('.cab-q')).toContainText('Respondida, sin procesar')
+  expect(await respuestaQ2()).toContain('B) Notas')
+  await app.close()
+})
+
 test('Responder en la conversación y la Bandeja de entrada llevan a las preguntas del proyecto', async () => {
   const { app, win } = await abrir({ IRIDIUM_FALSO_PREGUNTA: '1' })
   await win.locator('.tarjeta', { hasText: 'Beta' }).click()

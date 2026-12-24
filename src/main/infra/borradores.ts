@@ -19,6 +19,11 @@ const Guardado = z.object({
   /** La pregunta tal como estaba: si la IA la cambia, el borrador ya no es de ella. */
   pregunta: z.string(),
   borrador: EsquemaBorrador,
+  /**
+   * La huella del archivo de la respuesta que se veía al escribirlo (T-335): si al abrir Iridium hay otro, se avisa. Los
+   * guardados antes no la tienen.
+   */
+  huella: z.string().optional(),
   /** Cuándo se guardó (milisegundos). */
   guardado: z.number(),
 })

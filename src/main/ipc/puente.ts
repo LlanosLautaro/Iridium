@@ -2323,10 +2323,17 @@ export function registrarPuente(s: Servicios): Puente {
         ImagenBase64.parse(datos),
       ),
   )
-  ipcMain.handle(CANALES.aMedias, async (_, ruta: unknown, codigo: unknown, borrador: unknown) =>
-    guardando(async () =>
-      pendientes.aMedias(await proyecto(ruta), Codigo.parse(codigo), EsquemaBorrador.parse(borrador)),
-    ),
+  ipcMain.handle(
+    CANALES.aMedias,
+    async (_, ruta: unknown, codigo: unknown, borrador: unknown, huella: unknown) =>
+      guardando(async () =>
+        pendientes.aMedias(
+          await proyecto(ruta),
+          Codigo.parse(codigo),
+          EsquemaBorrador.parse(borrador),
+          z.string().max(64).parse(huella),
+        ),
+      ),
   )
   ipcMain.handle(CANALES.documento, async (_, ruta: unknown, documento: unknown) =>
     pendientes.documento(await proyecto(ruta), Documento.parse(documento)),
