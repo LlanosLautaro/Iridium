@@ -7285,7 +7285,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Motivo:** El nombre lo eligió el usuario. Los hitos los supuso él y el evaluador coincidió: dicen qué se puede hacer ya, y el Director, quién lo hace y cuándo. En una app los pasos dependen uno del otro; en un juego, casi nunca.
 
-**Consecuencias:** Reemplaza el nombre «hilos» de D-407. Las maquetas aprobadas no mostraban el hito, el visto bueno ni el trabajo sin frente: se suman tres, que faltan aprobar. Se revisa si en la etapa 5 el usuario no mira el hito, o si varias apps quedan frenadas por portones que no evitan rehacer trabajo.
+**Consecuencias:** Reemplaza el nombre «hilos» de D-407. Las maquetas aprobadas no mostraban el hito, el visto bueno ni el trabajo sin frente: se suman tres, aprobadas en Q-576 (el hito en curso, debajo de «Ahora»). Se revisa si en la etapa 5 el usuario no mira el hito, o si varias apps quedan frenadas por portones que no evitan rehacer trabajo.
 
 ## D-413 — En un juego, el HTML es para decidir y la captura del motor manda al aprobarse
 
