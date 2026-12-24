@@ -1443,7 +1443,10 @@ export interface EnPapelera {
   descartada?: boolean
 }
 
-export type ResultadoParalelo = { tipo: 'ok'; carpeta: string } | { tipo: 'error'; mensaje: string }
+export type ResultadoParalelo =
+  | { tipo: 'ok'; carpeta: string }
+  /** `papeleraLlena`: se arregla abriéndola (T-340). */
+  | { tipo: 'error'; mensaje: string; papeleraLlena?: true }
 
 export type MapaProyecto =
   | {
@@ -2270,8 +2273,8 @@ export interface ApiIridium {
   faltaParaTerminar(carpeta: string): Promise<string | null>
   /** Lo que hay en la papelera de las copias de un proyecto, lo más nuevo primero (T-340). */
   papeleraParalelo(ruta: string): Promise<(EnPapelera & { nombre: string })[]>
-  /** Abre en el Explorador la papelera de las copias de un proyecto, o lo de una (`id`). */
-  abrirPapeleraParalelo(ruta: string, id: string | null): Promise<ResultadoAbrir>
+  /** Abre en el Explorador lo de una copia (`id`), la papelera del proyecto (`null`) o la de todos (`entera`). */
+  abrirPapeleraParalelo(ruta: string, id: string | null | { entera: true }): Promise<ResultadoAbrir>
   /** Cambió algo de las copias de un proyecto: se juntó, chocó, empezó o terminó. */
   alCambiarParalelo(f: (c: { ruta: string }) => void): () => void
   /** Muestra esa conversación: lo que se escriba la continúa (H-17). */

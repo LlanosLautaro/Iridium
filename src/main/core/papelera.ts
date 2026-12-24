@@ -17,6 +17,8 @@ export const MAXIMO_NOMBRES = 40
 /** Lo anotado de una copia cerrada: `<papelera>/<proyecto>/<id>.json`, al lado de la carpeta `<id>` con los archivos. */
 export interface FichaPapelera extends EnPapelera {
   proyecto: string
+  /** Cuándo se le dijo por primera vez a la IA del proyecto. */
+  dicha?: number
 }
 
 const SALIDAS_NODE = new Set(['release', 'release-tmp', 'test-results', 'playwright-report'])
@@ -123,19 +125,24 @@ export function leerFichaPapelera(texto: string): FichaPapelera | null {
       bytes: j.bytes as number,
       nombres: Array.isArray(j.nombres) ? j.nombres.filter(esTexto) : [],
       ...(j.descartada === true ? { descartada: true } : {}),
+      ...(esNumero(j.dicha) ? { dicha: j.dicha } : {}),
     }
   } catch {
     return null
   }
 }
 
+/**
+ * Lo que la IA del proyecto todavía no contó: lo que no se le dijo, o lo dicho sin un commit de `estado.md` después. Un
+ * commit de antes de decírselo no cuenta: la copia se pudo cerrar mientras ella trabajaba (lo encontró el evaluador).
+ */
+export function sinContar<T extends FichaPapelera>(fichas: readonly T[], ultimoEstado: number | null): T[] {
+  if (ultimoEstado === null) return []
+  return fichas.filter((f) => !f.descartada && (f.dicha === undefined || f.dicha > ultimoEstado))
+}
+
 /** Lo que se suma a la instrucción del chat del proyecto: qué quedó en la papelera al cerrar copias, y dónde. */
-export function instruccionPapelera(
-  fichas: readonly (FichaPapelera & { carpeta: string })[],
-  ultimoEstado: number | null,
-): string | null {
-  if (ultimoEstado === null) return null
-  const nuevas = fichas.filter((f) => !f.descartada && f.cuando > ultimoEstado)
+export function instruccionPapelera(nuevas: readonly (FichaPapelera & { carpeta: string })[]): string | null {
   if (nuevas.length === 0) return null
   const cada = nuevas.map((f) => {
     const nombres = f.nombres.slice(0, 8).map((n) => `\`${n}\``)

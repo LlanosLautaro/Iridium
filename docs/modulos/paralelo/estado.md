@@ -142,7 +142,8 @@ Criterios de aceptación, escritos antes de construir:
 - **Hecho:** `borrarCopia` (`infra/copias.ts`) pregunta a git lo ignorado y, antes de borrar, `guardarEnPapelera` (`infra/papelera.ts`) enlaza cada archivo en `<datos>/papelera/<proyecto>/<frente>-<fecha>/`, con su ficha al lado. No mueve nada: si algo falla, la copia sigue entera. Un reintento usa la misma carpeta. Si git no reconoce la copia, al descartarla se mira entera.
 - **Qué no se guarda** (`core/papelera.ts`): lo que se vuelve a generar, con la misma lista que Eliminar (`core/regenerables.ts`) más Unreal, Unity, Godot, .NET y Gradle; los enlaces; y lo que el proyecto ya tiene igual, comparado por contenido.
 - **Lo que se ve:** en Git, las tres últimas con Abrir; el aviso si la papelera llena no deja cerrar una copia; los textos de Terminar y Descartar. `Paralelo.instruccion` se lo dice al chat del proyecto hasta el próximo commit de `estado.md`; lo descartado a propósito, no.
-- **Pruebas:** `t340-papelera-copias.test.ts` (10) y `e2e/t340-papelera-copias.spec.ts`.
+- **Comprobado por otra IA** (`evidencia/T-340.md`): 6 de 6 en dos vueltas. En la primera, la IA del proyecto no se enteraba si trabajaba al cerrarse la copia y después guardaba `estado.md`: ahora la ficha anota cuándo se le dijo (`dicha`) y solo cuenta un commit posterior. Y «Abrir la papelera», con la papelera llena, abre la de todos los proyectos, también desde el cuadro de terminar. No queda nada para probar a mano.
+- **Pruebas:** `t340-papelera-copias.test.ts` (11) y `e2e/t340-papelera-copias.spec.ts`.
 
 - Q-493 cerrada por el evaluador el 2026-12-13 (evidencia/Q-493.md). Q-492: el cartel y Lanzar los comprobó el evaluador (evidencia/Q-492.md); queda tu juicio de si es más rápido.
 ### T-254 — El enjambre toma de una vez (2026-12-11, R-198)

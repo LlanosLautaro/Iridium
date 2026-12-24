@@ -13,6 +13,7 @@ import {
   ignoradasDeEstado,
   instruccionPapelera,
   seVuelveAGenerar,
+  sinContar,
 } from '../src/main/core/papelera'
 import { borrarCopia, crearCopia, faltaParaTerminar, mismaRuta } from '../src/main/infra/copias'
 import { enPapelera, limpiarPapelera } from '../src/main/infra/papelera'
@@ -199,7 +200,38 @@ it('la IA del proyecto se entera de lo que quedó; de lo descartado o ya contado
   expect(f && mismaRuta(f.proyecto, alfa)).toBe(true)
   expect(dice).toContain(f?.carpeta)
   if (!f) throw new Error('falta la ficha')
-  expect(instruccionPapelera([{ ...f, descartada: true }], 500)).toBeNull()
-  expect(instruccionPapelera([f], 1000)).toBeNull()
-  expect(instruccionPapelera([f], null)).toBeNull()
+  // Se sigue diciendo hasta un commit de `estado.md` posterior a decirlo; uno anterior no cuenta (la copia se cerró
+  // mientras la IA del proyecto trabajaba y ella guardó sin saberlo).
+  expect(f.dicha).toBe(1000)
+  const { dicha: _d, ...sinDecir } = f
+  expect(sinContar([sinDecir], 5000)).toHaveLength(1)
+  expect(sinContar([f], 999)).toHaveLength(1)
+  expect(sinContar([f], 1000)).toEqual([])
+  expect(sinContar([{ ...sinDecir, descartada: true }], 500)).toEqual([])
+  expect(sinContar([sinDecir], null)).toEqual([])
+  expect(instruccionPapelera([])).toBeNull()
+})
+
+it('un commit de estado.md entre que se cierra la copia y el mensaje siguiente no la da por contada', async () => {
+  let estado = 500
+  let ahora = 1000
+  const p = new Paralelo({
+    datos,
+    trabajando: () => false,
+    mandar: async () => {},
+    aLaVez: async () => 2,
+    alCambio: () => {},
+    ahora: () => ahora,
+    ultimoEstado: async () => estado,
+  })
+  const c = await p.empezar(alfa, 'armas', [
+    { clave: 'armas', nombre: 'Armas', toca: ['src/armas'], choques: [] },
+  ])
+  await escribir(c.carpeta, 'arte/guardia.fbx', 'guardia')
+  await p.terminar(c.carpeta)
+  estado = 2000
+  ahora = 3000
+  expect(await p.instruccion(alfa)).toContain('guardia.fbx')
+  estado = 4000
+  expect(await p.instruccion(alfa)).toBeNull()
 })

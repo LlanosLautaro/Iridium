@@ -247,6 +247,7 @@ import { carpetasDeMascotas, crearMascota, listaMascotas, ponerGuiaMascota } fro
 import { abrirEnNavegador } from '../infra/navegador'
 import { archivoNovedadesProyectos } from '../infra/novedades-proyectos'
 import { darNumero, instruccionNumeros } from '../infra/numeros'
+import { PapeleraLlena } from '../infra/papelera'
 import { ArchivoDePlugins, correrEscondido, DatosDePlugins, gitDePlugin, leerFichas } from '../infra/plugins'
 import { leerImagenDelPortapapeles, leerTextoCopiado } from '../infra/portapapeles'
 import { existeCarpeta } from '../infra/raiz'
@@ -1802,7 +1803,11 @@ export function registrarPuente(s: Servicios): Puente {
         conversaciones.olvidar(normalize(c.carpeta))
         return { tipo: 'ok', carpeta: c.carpeta }
       } catch (e) {
-        return { tipo: 'error', mensaje: motivo(e) }
+        return {
+          tipo: 'error',
+          mensaje: motivo(e),
+          ...(e instanceof PapeleraLlena ? { papeleraLlena: true as const } : {}),
+        }
       }
     },
   )
@@ -1825,12 +1830,14 @@ export function registrarPuente(s: Servicios): Puente {
     async (_, ruta: unknown, id: unknown): Promise<ResultadoAbrir> => {
       const r = await proyecto(ruta)
       if (!paralelo) return { tipo: 'error', mensaje: 'En paralelo no está disponible.' }
-      const elegida = z.string().nullable().parse(id)
+      const elegida = z.union([z.string(), z.null(), z.object({ entera: z.literal(true) })]).parse(id)
       // Solo se abre algo de su lista: el nombre que llega nunca arma una ruta.
       const carpeta =
         elegida === null
           ? paralelo.carpetaPapelera(r)
-          : (await paralelo.papelera(r)).find((f) => f.id === elegida)?.carpeta
+          : typeof elegida === 'object'
+            ? paralelo.carpetaPapeleraEntera()
+            : (await paralelo.papelera(r)).find((f) => f.id === elegida)?.carpeta
       if (!carpeta) return { tipo: 'error', mensaje: 'Eso ya no está en la papelera.' }
       if (process.env.IRIDIUM_VSCODE === 'falso') return { tipo: 'ok' }
       const error = await shell.openPath(carpeta)

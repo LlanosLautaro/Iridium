@@ -82,6 +82,29 @@ test('terminar una copia con un modelo ignorado lo deja en la papelera, y Git lo
   const cuadro = win.getByRole('alertdialog')
   await expect(cuadro).toContainText('van un mes a la papelera')
   await cuadro.screenshot({ path: 'test-results/t340-cuadro.png' })
+  // Llena con lo de otro proyecto, de esta semana: no se borra, dice por qué y ofrece abrirla.
+  const otra = join(datos, 'papelera', 'beta-000000')
+  await mkdir(join(otra, 'mapa-1'), { recursive: true })
+  await writeFile(
+    join(otra, 'mapa-1.json'),
+    JSON.stringify({
+      id: 'mapa-1',
+      proyecto: join(raiz, 'Beta'),
+      frente: 'mapa',
+      cuando: Date.now() - 1000,
+      vence: Date.now() + 1e9,
+      archivos: 1,
+      bytes: 20 * 1024 ** 3,
+      nombres: ['a.fbx'],
+    }),
+  )
+  await cuadro.getByRole('button', { name: 'Terminar en paralelo' }).click()
+  await expect(cuadro.getByRole('alert')).toContainText('La papelera está llena')
+  await cuadro.getByRole('button', { name: 'Abrir la papelera' }).click()
+  await expect(cuadro.getByRole('alert')).toContainText('La papelera está llena')
+  await cuadro.screenshot({ path: 'test-results/t340-llena.png' })
+  expect(existsSync(join(r.carpeta, 'arte/rifle.fbx'))).toBe(true)
+  await rm(otra, { recursive: true })
   await cuadro.getByRole('button', { name: 'Terminar en paralelo' }).click()
   await expect(selector).toHaveCount(0, { timeout: 30_000 })
   expect(existsSync(r.carpeta)).toBe(false)

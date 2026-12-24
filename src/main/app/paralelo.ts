@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { CopiaParalelo } from '../../compartido/puente'
-import { type FichaPapelera, instruccionPapelera } from '../core/papelera'
+import { type FichaPapelera, instruccionPapelera, sinContar } from '../core/papelera'
 import {
   type Copia,
   type DatosCopias,
@@ -34,7 +34,14 @@ import {
   traerALaCopia,
   ultimoCambioDeEstado,
 } from '../infra/copias'
-import { enPapelera, limpiarPapelera, PapeleraLlena, papeleraDe } from '../infra/papelera'
+import {
+  anotarDicha,
+  enPapelera,
+  limpiarPapelera,
+  PapeleraLlena,
+  papeleraDe,
+  papeleraEntera,
+} from '../infra/papelera'
 
 /** Cada cuánto se prueba juntar lo que quedó esperando (PA-8: «en menos de un minuto»). */
 export const VUELTA_MS = 45_000
@@ -147,6 +154,11 @@ export class Paralelo {
     void limpiarPapelera(this.d.datos, this.ahora()).catch((e: unknown) =>
       this.d.registrar?.(`En paralelo: no se pudo limpiar la papelera: ${String(e)}`),
     )
+  }
+
+  /** La carpeta de la papelera, con lo de todos los proyectos. */
+  carpetaPapeleraEntera(): string {
+    return papeleraEntera(this.d.datos)
   }
 
   /** La carpeta de la papelera de un proyecto. */
@@ -328,12 +340,10 @@ export class Paralelo {
     const papelera = await this.papelera(ruta).catch(() => [])
     if (!juntados.some((j) => j.juntado) && papelera.length === 0) return otra
     const ultimo = await (this.d.ultimoEstado ?? ultimoCambioDeEstado)(ruta).catch(() => null)
+    const nuevas = sinContar(papelera, ultimo)
+    await anotarDicha(nuevas, this.ahora()).catch(() => {})
     return (
-      [
-        instruccionPonerseAlDia(juntadosSinContar(juntados, ultimo)),
-        instruccionPapelera(papelera, ultimo),
-        otra,
-      ]
+      [instruccionPonerseAlDia(juntadosSinContar(juntados, ultimo)), instruccionPapelera(nuevas), otra]
         .filter(Boolean)
         .join(' ') || null
     )

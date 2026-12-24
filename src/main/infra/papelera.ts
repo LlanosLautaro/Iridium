@@ -29,6 +29,9 @@ export interface OpcionesPapelera {
   descartada?: boolean
 }
 
+/** La papelera de todos los proyectos: el tope es de todos juntos. */
+export const papeleraEntera = (datos: string): string => join(datos, 'papelera')
+
 /** La papelera de un proyecto, con el mismo nombre que la carpeta de sus copias. */
 export function papeleraDe(datos: string, carpetaDeSusCopias: string): string {
   return join(datos, 'papelera', basename(carpetaDeSusCopias))
@@ -47,6 +50,16 @@ async function leerFichas(carpeta: string): Promise<(FichaPapelera & { carpeta: 
       }),
   )
   return fichas.flat().sort((a, b) => b.cuando - a.cuando)
+}
+
+/** Anota que a la IA del proyecto ya se le dijo; lo que ya lo tenía anotado queda igual. */
+export async function anotarDicha(
+  fichas: readonly (FichaPapelera & { carpeta: string })[],
+  ahora: number,
+): Promise<void> {
+  for (const { carpeta, ...f } of fichas)
+    if (f.dicha === undefined)
+      await escribirAtomico(`${carpeta}.json`, `${JSON.stringify({ ...f, dicha: ahora }, null, 2)}\n`)
 }
 
 /** Lo que hay en la papelera de un proyecto, lo más nuevo primero. */
@@ -195,7 +208,7 @@ export async function guardarEnPapelera(
   )
   if (!entra)
     throw new PapeleraLlena(
-      'la papelera está llena con archivos de esta semana. Ábrela y borra lo que no sirva: la copia sigue entera',
+      'La papelera está llena con archivos de esta semana. Ábrela y borra lo que no sirva: la copia sigue entera.',
     )
   await quitar(sobran)
   for (const a of archivos) {

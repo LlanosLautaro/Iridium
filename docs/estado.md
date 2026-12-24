@@ -58,7 +58,7 @@
 
 ## En qué estamos ahora
 **2026-12-24, Codex no se cambia por Claude (tu pedido, T-341, D-405):** había dos fallas que explican lo de la otra PC: Codex no volvía a conectarse hasta reabrir Iridium y, si no contestaba, todo seguía con Claude sin decirlo. Ahora lo dice y vuelve a probar solo, y si Claude pierde la sesión ofrece seguir con Codex. De paso, tus comentarios R-223 y R-224. Falta el registro de esa PC para confirmarlo (Q-570).
-**2026-12-24, cerrar una copia ya no borra archivos (T-340, D-409):** aprobaste la solución del Director (Q-573) y está hecha su primera etapa. Lo que git no guarda (modelos, niveles) y quedó en la copia de un frente va un mes a una papelera; lo ves en Git, con Abrir, y la IA del proyecto se entera. Siguen las maquetas del Director y el ensayo del arma, que espera tu respuesta en Q-574.
+**2026-12-24, cerrar una copia ya no borra archivos (T-340, D-409):** aprobaste la solución del Director (Q-573) y está hecha su primera etapa. Lo que git no guarda (modelos, niveles) y quedó en la copia de un frente va un mes a una papelera; lo ves en Git, con Abrir, y la IA del proyecto se entera. Comprobado por otra IA, que encontró una falla en ese aviso: arreglada. Siguen las maquetas del Director y el ensayo del arma, que espera tu respuesta en Q-574.
 **2026-12-24, la segunda medición del evaluador (avance solo, Agentes):** de tus 18 pruebas nuevas que pasaron por la otra IA falló 1. Ella encontró algo para arreglar en 30 de 48 iteraciones, pero ahora cuesta cerca de la mitad de cada una; antes, un quinto. Eliges cómo sigue en Q-571.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 

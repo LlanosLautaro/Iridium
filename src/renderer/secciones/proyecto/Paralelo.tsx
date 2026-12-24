@@ -360,6 +360,7 @@ function Terminar({
   const [falta, setFalta] = useState<string | null | undefined>(c.falta ? null : undefined)
   const [haciendo, setHaciendo] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [llena, setLlena] = useState(false)
   const cancelar = useRef<HTMLButtonElement>(null)
   const trabajando = usarEstado((s) => fichaDe(s.fichas, c.carpeta)?.estado === 'trabajando')
 
@@ -389,10 +390,14 @@ function Terminar({
   const terminar = async (descartar: boolean) => {
     setHaciendo(true)
     setError(null)
+    setLlena(false)
     try {
       const r = await window.iridium.terminarParalelo(proyecto, c.carpeta, descartar)
       if (r.tipo === 'ok') listo()
-      else setError(r.mensaje)
+      else {
+        setError(r.mensaje)
+        setLlena(r.papeleraLlena === true)
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -442,6 +447,20 @@ function Terminar({
           <div className="recuadro error" role="alert">
             <Icono nombre="error" />
             <div className="cuerpo-recuadro">{error}</div>
+            {llena && (
+              <button
+                type="button"
+                className="boton sin-fondo chico"
+                onClick={() =>
+                  void window.iridium
+                    .abrirPapeleraParalelo(proyecto, { entera: true })
+                    .then((r) => r.tipo === 'error' && setError(r.mensaje))
+                    .catch(() => setError('No se pudo abrir la papelera.'))
+                }
+              >
+                Abrir la papelera
+              </button>
+            )}
           </div>
         )}
         <div className="pie">
@@ -535,7 +554,7 @@ export function ParaleloEnGit({ ruta }: { ruta: string }) {
   const filas = copias.filter((c) => c.juntado || c.choca)
   const llenas = copias.filter((c) => c.noCierra)
   if (filas.length === 0 && llenas.length === 0 && papelera.length === 0) return null
-  const abrir = (id: string | null) =>
+  const abrir = (id: string | null | { entera: true }) =>
     void window.iridium
       .abrirPapeleraParalelo(ruta, id)
       .then((r) => setError(r.tipo === 'error' ? r.mensaje : null))
@@ -546,8 +565,11 @@ export function ParaleloEnGit({ ruta }: { ruta: string }) {
         <div key={`llena-${c.carpeta}`} className="recuadro aviso" role="status">
           <Icono nombre="espera" />
           <div className="cuerpo-recuadro">
-            {c.nombre} no se pudo cerrar: {c.noCierra}.
+            {c.nombre} no se pudo cerrar. {c.noCierra}
           </div>
+          <button type="button" className="boton sin-fondo chico" onClick={() => abrir({ entera: true })}>
+            Abrir la papelera
+          </button>
         </div>
       ))}
       {papelera.slice(0, PAPELERA_A_LA_VISTA).map((p) => (
@@ -567,9 +589,9 @@ export function ParaleloEnGit({ ruta }: { ruta: string }) {
           </button>
         </div>
       ))}
-      {(papelera.length > PAPELERA_A_LA_VISTA || llenas.length > 0) && (
+      {papelera.length > PAPELERA_A_LA_VISTA && (
         <button type="button" className="boton sin-fondo chico" onClick={() => abrir(null)}>
-          Abrir la papelera
+          Ver todo lo de la papelera
         </button>
       )}
       {error && (
