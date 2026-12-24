@@ -1,7 +1,7 @@
 # Estado del módulo: Tipos de proyecto
 
 **Tipo:** plugin (el framework), con lo que Iridium lee de él
-**Última actualización:** 2026-12-23
+**Última actualización:** 2026-12-24
 **Nivel de protección:** hereda P2
 **Toca:** `src/compartido/tipos-proyecto.ts` · `src/main/core/espacio.ts` · `src/main/core/control/ficha.ts` · `src/renderer/secciones/proyectos/NuevoProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/`
 
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.7.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-24, los juegos van sin hitos (D-403):** lo decidiste en el chat: un juego se trabaja por frentes que avanzan a la vez. La propuesta está en `juego.md`, con lo investigado en `../../research/juegos-y-coordinador.md`. Falta elegir qué se ve en lugar de los hitos (Q-568).
+
 Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la calidad medida. Queda en la ruta la variante del juego (T-154): la parte de juegos de la Biblioteca ya está (D-399), así que su propuesta puede ir sola.
 
 **2026-12-22, el tipo sin hitos (T-278):** la propuesta está escrita (`sin-hitos.md`), con tres nombres y tres formas de verlo en maquetas vivas (`diseno/pantallas/sin-hitos-a.html`, `-b`, `-c` y `-tarjeta`). Elegiste Espacio (Q-550) y ver primero lo que falta (Q-551): D-395. Construido el 2026-12-23 (TP-I3); lo miras en Q-565.
@@ -32,8 +34,9 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 - [x] Medir la calidad del frente: casos raros, teclado y lector de pantalla
 - [x] Proponer el tipo de proyecto sin hitos: opciones para su nombre y para lo que muestran la tarjeta y el Mapa, y dejarte la pregunta para elegir (T-278)
 - [x] Construir el tipo Espacio, sin hitos: el framework, lo que lee Iridium y su control (T-278, TP-I3, Q-565)
-- [ ] Proponer la variante del juego: qué cambia en cada hito, partiendo de la parte Juegos de la Biblioteca y de cómo le fue al juego en marcha, y dejarte la pregunta para elegir (T-154, mediano, sola)
-- [ ] Escribir en el framework la variante del juego que elijas (T-154, grande, depende; de la propuesta de arriba)
+- [x] Proponer cómo se trabaja un juego: sin hitos, por frentes, y dejarte la pregunta para elegir (D-403)
+- [ ] Las maquetas de Frentes y de la tarjeta de un juego, con lo que elijas en lugar de los hitos (T-154, Q-568, mediano)
+- [ ] Construir el juego sin hitos: el framework y sus plantillas, lo que lee Iridium, su control y la novedad para los juegos que ya existen (T-154, grande, depende; de las maquetas de arriba)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -100,5 +103,5 @@ Lo hecho:
 **Verificado:** `pnpm test` (1217 pasan; una de la ventanita de actualizar falló una vez con la suite cargada y pasa sola), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (211 pasan; la de Skills › Framework se había quedado atrás con la novedad de TP-I2 y ahora toma la última novedad sola).
 
 ## Próximo paso
-Proponer la variante del juego (T-154): qué cambia en cada hito, partiendo de la parte Juegos de la Biblioteca. Va solo. Con tu respuesta a Q-565 se cierra el tipo Espacio.
-**Leer antes:** `decisiones.md` › D-399; `propuesta.md`; la parte Juegos de la Biblioteca.
+Con tu respuesta a Q-568 (qué muestra un juego sin hitos), hacer las maquetas de Frentes y de la tarjeta de un juego (T-154). Con Q-565 se cierra el tipo Espacio.
+**Leer antes:** `juego.md`; `decisiones.md` › D-403.

@@ -319,6 +319,8 @@
 | D-399 | 2026-12-23 | Biblioteca | PL-I13 | La parte de juegos son ocho entradas por tema, solo para juegos, con lo que ya se midió y diciendo lo que no se probó | vigente |
 | D-400 | 2026-12-23 | Revisión | 10 | Una app Tauri con datos privados elige qué manda F8 y puede apagarlo | vigente |
 | D-401 | 2026-12-23 | Android | AN-I17 | Lo que se comparte desde otra app abre Anotar ya lleno, y nada se guarda hasta tocar Guardar la idea | vigente |
+| D-403 | 2026-12-24 | Tipos de proyecto | 10 | Un juego no lleva hitos: se trabaja por frentes que avanzan a la vez | vigente |
+| D-404 | 2026-12-24 | En paralelo | 10 | El chat del proyecto coordina los frentes para que no se pisen | vigente |
 
 ---
 
@@ -7082,3 +7084,43 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Ver la captura donde se la nombra es lo que pidió el comentario; el tope y lo chico evitan que el chat se vuelva un álbum.
 
 **Consecuencias:** El chat general solo ve lo de su propia carpeta: una captura de un proyecto nombrada ahí queda como su ruta. La copia de un frente en paralelo muestra lo suyo; terminada, ya no están sus archivos. Una maqueta se pide por `imagen-doc://` y vuelve dibujada, nunca su HTML. El celular suma `GET /api/conversaciones/:id/imagenes/…` (app 0.25.1); una app de antes ve lo mismo que veía.
+
+## D-403 — Un juego no lleva hitos: se trabaja por frentes que avanzan a la vez
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** Tipos de proyecto
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-154: un juego recorría los hitos de una app hasta tener su variante. La IA propuso primero cinco etapas propias (idea, prototipos, porción jugable, producción y cierre); el usuario las descartó en el chat del 2026-12-24.
+
+**Opciones consideradas:**
+1. Los hitos de una app adaptados: poco cambio, pero ponen en fila lo que va a la vez
+2. Etapas propias de un juego: ordenan, pero siguen siendo hitos
+3. Solo frentes (elegida): cada área avanza a su ritmo y las dependencias se marcan donde existen
+
+**Decisión:** Un proyecto de tipo juego no tiene hitos ni portones. Se trabaja por frentes (mapa, historia, modelos, sonido, clima…) que avanzan a la vez. Los hitos quedan para las apps y, con sus cambios, para las herramientas personales. Las maquetas siguen para las pantallas y para comparar opciones.
+
+**Motivo:** Lo decidió el usuario: las partes de un juego se relacionan, pero pocas veces son consecutivas, sobre todo al principio.
+
+**Consecuencias:** Cambia lo que D-212 dejaba para el juego (una variante de los hitos). Hasta construirlo, el framework sigue como está. Qué se muestra en lugar de los hitos se elige aparte; la propuesta, en `modulos/tipos/juego.md`.
+
+## D-404 — El chat del proyecto coordina los frentes para que no se pisen
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El usuario contó en el chat del 2026-12-23 que con muchos frentes a la vez se le hace difícil gestionarlos, y que el modelo de una sola conversación por proyecto le queda chico. Se miró Projects de Claude como referencia (`research/juegos-y-coordinador.md`).
+
+**Opciones consideradas:**
+1. Seguir como hoy: el usuario abre y cuida cada frente
+2. Usar Projects de Claude: ya reparte en hilos, pero su documentación no menciona que se pueda usar desde Iridium
+3. Un coordinador propio sobre lo que Iridium ya tiene (elegida)
+
+**Decisión:** El chat del proyecto pasa a coordinar los frentes, en cualquier tipo de proyecto: con uno solo con trabajo lo hace él mismo; con varios, los organiza para que trabajen a la vez o por turnos, apoyado en el mecanismo del avance solo. Cuánto activa por su cuenta se elige aparte.
+
+**Motivo:** El usuario pidió un coordinador para que las IA no se pisen el trabajo. Las copias, «Toca» y el enjambre ya resuelven partes de eso.
+
+**Consecuencias:** Precisa D-224: sigue habiendo una conversación por frente, y los subagentes quedan para encargos cortos. Es la parte 7 de En paralelo; la propuesta, en `modulos/paralelo/coordinador.md`.

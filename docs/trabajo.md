@@ -822,8 +822,9 @@ Hecho en el código el 2026-12-02: al abrir, cada cinco minutos, al entrar a un 
 Hecho el 2026-12-02: probado en Q-345, todo anduvo: los commits suben y bajan solos entre las dos PC, lo sin commit no se sube y cada proyecto se apaga en Ajustes › Git.
 
 ## T-154 — La variante del framework para un juego
-Estado: pendiente · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T-1
+Estado: en curso · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T-1
 Lo que T-1 dejó para cuando haya un juego de verdad: el juego cambia desde la raíz (documento de diseño, una porción jugable antes que nada, motor y contenido como frentes en paralelo). Hoy un juego sigue los hitos de una app. El juego para probarla ya existe y la parte de juegos de la Biblioteca está desde el 2026-12-23 (D-399).
+El 2026-12-24 el usuario decidió que un juego no lleve hitos, solo frentes (D-403). La propuesta: `modulos/tipos/juego.md`; espera Q-568.
 
 ## T-155 — El avance solo en paralelo
 Estado: hecho · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`
@@ -1816,3 +1817,11 @@ Hecho el 2026-12-24: sin nada escrito, la pregunta muestra el archivo que no cue
 ## T-338 — El celular también avisa del archivo que no cuenta
 Estado: nueva · Idea: IA · Frente: Android · Fecha: 2026-12-24 · Origen: T-337
 Si una pregunta sin responder tiene un archivo de respuesta que no cuenta (otro título, vacío), la PC lo muestra desde T-337, pero el celular la enseña sin decir nada y, por lo que se lee en el código, contestarla desde ahí reemplaza ese archivo sin preguntar. Falta comprobarlo en el celular emulado y mostrar el mismo aviso.
+
+## T-339 — El coordinador de los frentes de un proyecto
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-24 · Origen: el chat del 2026-12-24
+El chat del proyecto mira qué frentes tienen trabajo, arma sus encargos y los reparte para que no se pisen: a la vez, o por turnos si necesitan algo único, como un motor de juego. Incluye abrir un frente con solo un nombre y qué se busca. La propuesta: `modulos/paralelo/coordinador.md`.
+
+## T-340 — Las copias cuidan lo que git no guarda
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-24 · Origen: T-154
+Una copia en paralelo nace sin los archivos que git ignora (modelos, sonidos, niveles). Y lo que una IA fabrica ahí en una carpeta ignorada no se junta: por lo que se lee en `src/main/infra/copias.ts`, al cerrar la copia se borra sin avisar, porque `git status` no lo nombra. Primero, reproducirlo con una prueba y que cerrar una copia nunca borre algo ignorado que se hizo ahí sin decirlo (sin frenar por lo que se vuelve a generar, como `node_modules`). Después, proponer cómo los comparten las copias: una carpeta común o Git LFS, con lo que ocupa cada una. Base: `research/juegos-y-coordinador.md` › Lo que un juego le pide a las copias.

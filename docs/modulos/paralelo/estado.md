@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-13
+**Última actualización:** 2026-12-24
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-24, la parte 7, el coordinador (D-404):** pediste que el chat del proyecto organice los frentes para que no se pisen. La propuesta está en `coordinador.md`; falta elegir cuánto activa solo (Q-569). De paso apareció un riesgo: al cerrar una copia se puede perder lo que git no guarda (T-340); va primero y no te espera.
 **2026-12-13, el frente cerrado** (lo tomó el avance solo): En paralelo pasa a operación con la versión 1.12.0 (D-182); llega con el próximo Armar. Las pruebas del enjambre que toma de una vez (Q-492) y sin frenos de más (Q-493) siguen abiertas y se miran con el uso. Toca la ronda de UX de cerrar un frente: T-265.
 **2026-12-13, la calidad de la ruta de los hitos (PA-I12), medida (avance solo).** Ocho casos raros probados; cuatro andaban mal y quedaron arreglados: con los hitos 5 y 6 a la vez el avance tomaba de los dos pero el Mapa mostraba solo la ruta del 5; un visto bueno del portón marcado `sola` por error lo habría tomado el avance (ahora nunca); un hito recién empezado sin su documento no le pedía a la revisión que lo escriba; y la revisión pedía el tamaño del visto bueno, que no sirve. En el Mapa, el lector de pantalla ya oye si cada paso está hecho, descartado o es el que sigue (antes era solo el color). Ver «Calidad de la parte 6». Sigue cerrar el frente.
 **2026-12-13, T-258 hecho (tu idea): el enjambre se salta los frenos de más.** Tu lanzada de esa mañana no tomó nada por tres frenos. (1) «Lo usaste en los últimos 10 minutos»: al lanzar ya no cuenta lo que tocaste antes (contestar sus preguntas marcaba el proyecto como usado y frenaba justo lo recién preparado); si lo tocás después de lanzar, su carpeta vuelve a no tocarse. Tu chat trabajando ahí sigue frenando. (2) «Su frente ya tiene una copia abierta»: si esa copia está quieta, el paso sigue dentro de ella, sin abrir otra; con su IA trabajando, o un frente que choca con ella, espera. El avance de siempre (sin enjambre) no cambia. (3) El apagado se respeta. Lo que frenaba a Paridad, En paralelo y Mascotas era una sola copia vieja: la de Paridad del 2026-12-08 (T-166), con 1 commit que choca con `dev` y no se junta; con este cambio el enjambre sigue Paridad en esa copia y los otros dos siguen esperando porque chocan con ella. Pruebas: `t258-enjambre-sin-frenos-de-mas.test.ts` (10). Se prueba en Q-493.
@@ -98,6 +99,11 @@
   - [x] Probar el enjambre sin frenos de más (la comprobó el evaluador)
 - [x] Medir la calidad de PA-I12: casos raros de la ruta de un hito, teclado y lector de pantalla
 - [x] Cerrar el frente: el lanzamiento y la versión (1.12.0)
+- [x] Proponer el coordinador de los frentes y dejarte la pregunta para elegir (D-404)
+- [ ] Que cerrar una copia nunca borre sin avisar lo que git no guarda, y proponer cómo lo comparten las copias (T-340, mediano, sola)
+- [ ] La UX del coordinador en maquetas: el reparto y cómo se activa cada frente (T-339, Q-569, mediano)
+- [ ] El diseño técnico del coordinador: los encargos, los turnos para lo que es único y abrir un frente sin trámite (T-339, mediano, depende; de la UX de arriba)
+- [ ] Construir el coordinador (T-339, grande, depende; de su diseño técnico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -263,5 +269,6 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Frente cerrado (2026-12-13, 1.12.0). Tu prueba del enjambre pasó (Q-492: es más rápido; Q-493 la cerró el evaluador); lo que falle, y lo que salga del uso, va a `trabajo.md` con `Frente: En paralelo` y a esta ruta. La ronda de UX de cerrar el frente es T-265.
-**Leer antes:** nada.
+Cuidar en las copias lo que git no guarda (T-340); va solo. Con tu respuesta a Q-569 sigue la UX del coordinador (T-339).
+Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0). Tu prueba del enjambre pasó (Q-492: es más rápido; Q-493 la cerró el evaluador); lo que falle, y lo que salga del uso, va a `trabajo.md` con `Frente: En paralelo` y a esta ruta. La ronda de UX de cerrar el frente es T-265.
+**Leer antes:** `coordinador.md`; `../../research/juegos-y-coordinador.md` › Lo que un juego le pide a las copias.
