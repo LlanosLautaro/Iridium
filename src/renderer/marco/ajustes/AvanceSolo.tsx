@@ -139,12 +139,15 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
   const gastoCodex = usarEstado((s) => s.arranque?.tamanosCodex)
   // Con qué modelo (D-252): los que ofrece hoy la verificación, los de Claude y, con Codex en la PC, los de Codex.
   const modelos = usarEstado((s) => (s.motor.tipo === 'listo' ? s.motor.modelos : s.motor.modelosCodex)) ?? []
+  const noContesta = usarEstado((s) => s.motor.codexFalla !== undefined)
+  const codexFalla = noContesta && esDeCodex(a.modelo)
   const deClaude = modelos.filter((m) => m.motor !== 'codex' && m.id !== 'default')
   const deCodex = modelos.filter((m) => m.motor === 'codex')
   const noEsta = a.modelo !== null && modelos.length > 0 && !modelos.some((m) => m.id === a.modelo)
   // Sin uno elegido acá, el preferido de Ajustes › IA (T-229).
   const preferida = usarEstado((s) => s.preferencias.iaPreferida)
-  const modeloQueUsa = a.modelo ?? ajustePreferido(preferida, modelos.length > 0 ? modelos : null).modelo
+  const modeloQueUsa =
+    a.modelo ?? ajustePreferido(preferida, modelos.length > 0 && !noContesta ? modelos : null).modelo
   const poner = (cambio: Partial<AjusteAvance>) => cambiar({ avanceSolo: { ...a, ...cambio } })
   const apagado = !a.prendido
   const horario = a.horario ?? { desde: '23:00', hasta: '07:00' }
@@ -213,7 +216,10 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
                   )}
                   {noEsta && a.modelo && (
                     <option value={a.modelo}>
-                      {a.modelo.replace(PREFIJO_CODEX, '')} (no está: trabaja con Claude)
+                      {a.modelo.replace(PREFIJO_CODEX, '')}{' '}
+                      {codexFalla
+                        ? '(Codex no contesta: espera a que vuelva)'
+                        : '(no está: trabaja con Claude)'}
                     </option>
                   )}
                 </select>

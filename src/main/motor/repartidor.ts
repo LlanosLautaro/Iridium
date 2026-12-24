@@ -3,7 +3,7 @@
 // de una conversación (comandos, conectores, estilos, el uso de 5 horas) lo sigue dando Claude. La cuenta y los modelos
 // de Codex no dependen de Claude (T-228): van con cualquier estado suyo.
 
-import { esDeCodex, type ModeloIa, PREFIJO_CODEX } from '../../compartido/puente'
+import { conCodex, esDeCodex, type LecturaCodex, type ModeloIa, PREFIJO_CODEX } from '../../compartido/puente'
 import type { MotorCodex } from './codex'
 import type { EventoMotor, Motor, OpcionesSesion, SesionMotor } from './motor'
 
@@ -79,14 +79,46 @@ function soloClaude(claude: Motor): Motor {
   }
 }
 
-export function crearMotorRepartidor(claude: Motor, codex: MotorCodex | null): Motor {
+/** Cuánto espera la verificación a Codex: si tarda más, Claude no lo espera e Iridium vuelve a probar solo (T-341). */
+const ESPERA_CODEX_MS = 20_000
+
+const motivoDe = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+/** Lo que contesta Codex, sin fallar nunca: si no contesta (o tarda más de `ms`), por qué. */
+export function leerCodex(codex: Pick<MotorCodex, 'cuenta'>, ms = ESPERA_CODEX_MS): Promise<LecturaCodex> {
+  return new Promise((listo) => {
+    const reloj = setTimeout(() => listo({ falla: 'tarda en contestar' }), ms)
+    codex
+      .cuenta()
+      .then(listo, (e) => listo({ falla: motivoDe(e) }))
+      .finally(() => clearTimeout(reloj))
+  })
+}
+
+export function crearMotorRepartidor(
+  claude: Motor,
+  codex: MotorCodex | null,
+  esperaCodexMs = ESPERA_CODEX_MS,
+): Motor {
   if (!codex) return soloClaude(claude)
   return {
     capacidades: () => claude.capacidades(),
     comandos: (c) => claude.comandos(c),
     // Los conectores de Codex se suman a los de Claude, con su prefijo (OA-I3); si Codex no responde, solo los de Claude.
     async capacidadesSesion() {
-      const [de, dc] = await Promise.all([claude.capacidadesSesion(), codex.capacidades().catch(() => [])])
+      const [rc, dc] = await Promise.all([
+        claude.capacidadesSesion().then(
+          (de) => ({ de }),
+          (error: unknown) => ({ error }),
+        ),
+        codex.capacidades().catch(() => []),
+      ])
+      // Si Claude no contesta, quedan los de Codex (T-341); sin ninguno, la falla se dice.
+      if ('error' in rc) {
+        if (dc.length === 0) throw rc.error
+        return { complementos: [], conectores: dc }
+      }
+      const { de } = rc
       return { ...de, conectores: [...de.conectores, ...dc] }
     },
     conectar: (n) => (esDeCodex(n) ? codex.conectar(n) : claude.conectar(n)),
@@ -99,15 +131,16 @@ export function crearMotorRepartidor(claude: Motor, codex: MotorCodex | null): M
       claude.completarEsfuerzos?.(modelos, alSaber) ?? Promise.resolve(),
 
     async verificar() {
-      const [v, cuenta] = await Promise.all([claude.verificar(), codex.cuenta().catch(() => undefined)])
-      // Lo de Codex va con cualquier estado de Claude (T-228): sin Claude en la PC, se trabaja con Codex.
-      // Codex responde, pero sin cuenta de ChatGPT: Ajustes ofrece iniciar sesión (OA-I3).
-      if (cuenta === null) return { ...v, estado: { ...v.estado, codexSinSesion: true } }
-      if (!cuenta || cuenta.modelos.length === 0) return v
-      const { modelos, ...vista } = cuenta
-      if (v.estado.tipo !== 'listo')
-        return { ...v, estado: { ...v.estado, codex: vista, modelosCodex: modelos } }
-      return { ...v, estado: { ...v.estado, modelos: [...v.estado.modelos, ...modelos], codex: vista } }
+      // Lo de Codex va con cualquier estado de Claude (T-228): sin Claude en la PC, se trabaja con Codex. Si Codex no
+      // contesta, el estado lo dice (T-341) en vez de seguir como si no existiera.
+      const [v, lectura] = await Promise.all([
+        claude.verificar().catch((e) => ({
+          estado: { tipo: 'falla' as const, motivo: motivoDe(e) },
+          uso: null,
+        })),
+        leerCodex(codex, esperaCodexMs),
+      ])
+      return { ...v, estado: conCodex(v.estado, lectura) }
     },
 
     contexto: (carpeta, id) => (esDeCodex(id) ? Promise.resolve(null) : claude.contexto(carpeta, id)),
@@ -118,10 +151,16 @@ export function crearMotorRepartidor(claude: Motor, codex: MotorCodex | null): M
     },
 
     async conversaciones(carpeta) {
-      const [de, dc] = await Promise.all([
-        claude.conversaciones(carpeta),
+      // La falla de una no esconde las conversaciones de la otra (T-341).
+      const [rc, dc] = await Promise.all([
+        claude.conversaciones(carpeta).then(
+          (de) => ({ de }),
+          (error: unknown) => ({ error }),
+        ),
         codex.conversaciones(carpeta).catch(() => []),
       ])
+      if ('error' in rc && dc.length === 0) throw rc.error
+      const de = 'de' in rc ? rc.de : []
       return [...de, ...dc].sort((a, b) => b.modificada - a.modificada)
     },
 
@@ -136,17 +175,25 @@ export function crearMotorRepartidor(claude: Motor, codex: MotorCodex | null): M
 export function codexDesdeMotor(
   m: Motor,
   modelos: ModeloIa[],
-  opciones: { plan?: string; sinSesion?: boolean; alAbrir?: (o: OpcionesSesion) => void } = {},
+  opciones: {
+    plan?: string
+    sinSesion?: boolean
+    /** Cuántas veces no contesta antes de andar (T-341). */
+    noContesta?: number
+    alAbrir?: (o: OpcionesSesion) => void
+  } = {},
 ): MotorCodex {
   const con = (id: string) => `${PREFIJO_CODEX}${id}`
   const sin = (id: string) => id.slice(PREFIJO_CODEX.length)
   let conSesion = !opciones.sinSesion
+  let faltan = opciones.noContesta ?? 0
   /** Cada turno suma 2 puntos al uso, como el Claude falso: así se ve que el uso se pone al día (OA-I3). */
   let usado = 3
   const notion: { estado: 'falta-sesion' | 'conectado' } = { estado: 'falta-sesion' }
   return {
-    cuenta: async () =>
-      conSesion
+    cuenta: async () => {
+      if (faltan-- > 0) throw new Error('Codex no respondió a initialize')
+      return conSesion
         ? {
             plan: opciones.plan ?? 'free',
             uso: { usado, libera: null, agotada: false },
@@ -157,7 +204,8 @@ export function codexDesdeMotor(
             ],
             modelos,
           }
-        : null,
+        : null
+    },
     capacidades: async () => [
       { nombre: `${PREFIJO_CODEX}notion`, estado: notion.estado },
       { nombre: `${PREFIJO_CODEX}github`, estado: 'conectado' },

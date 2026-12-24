@@ -83,6 +83,7 @@
 .cuenta-claude[data-motor="sin-sesion"] .estado-cuenta,
 .cuenta-claude[data-motor="falla"] .estado-cuenta,
 .cuenta-codex[data-codex="sin-sesion"] .estado-cuenta,
+.cuenta-codex[data-codex="falla"] .estado-cuenta,
 .carpeta-proyectos[data-falta] .control > .expl,
 .actualizacion-proyecto .ultima.fallo {
   color: var(--error);

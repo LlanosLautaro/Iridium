@@ -1050,6 +1050,19 @@ export function salidasDeComandos(jsonl: string): Map<string, string> {
   return salidas
 }
 
+/** Los errores de un mensaje de Claude Code que quieren decir que falta la sesión. */
+const faltaSesion = (error: string | null | undefined): boolean =>
+  error === 'authentication_failed' || error === 'oauth_org_not_allowed'
+
+/** Si es el texto con que Claude Code avisa que no hay sesión: lo escribe él, no la IA (R-223). */
+export function esTextoSinSesion(mensaje: unknown): boolean {
+  const m = mensaje as { model?: unknown; content?: unknown } | null
+  if (m?.model !== '<synthetic>') return false
+  return /^(failed to authenticate|not logged in|oauth token has expired|please run \/login)/i.test(
+    textoDeBloques(m.content)?.trim() ?? '',
+  )
+}
+
 /**
  * Una conversación guardada, en mensajes de la app. Lo de los agentes (subconversaciones) no se muestra. `salidas`: lo
  * que respondió cada comando sin el modelo, por el id del mensaje del comando.
@@ -1069,7 +1082,7 @@ export function mensajesDeHistorial(
       if (u) salida.push(u)
       const respuesta = salidas.get(m.uuid)
       if (respuesta) salida.push({ tipo: 'ia', texto: respuesta, cuando: null, final: true })
-    } else if (m.type === 'assistant')
+    } else if (m.type === 'assistant' && !esTextoSinSesion(m.message))
       salida.push(...mensajesDeIa(contenido, carpeta, null, terminoDeResponder(m.message), agentes))
   }
   return salida
@@ -1625,8 +1638,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
 
       /** Por qué falló el turno, en los motivos de la app. */
       const fallaDelTurno = (motivo: string | null): FallaMotor => {
-        if (errorDeMensaje === 'authentication_failed' || errorDeMensaje === 'oauth_org_not_allowed')
-          return { tipo: 'sin-sesion' }
+        if (faltaSesion(errorDeMensaje)) return { tipo: 'sin-sesion' }
         if (rechazo || errorDeMensaje === 'rate_limit')
           return { tipo: 'uso-agotado', libera: rechazo?.libera ?? null }
         if (reintento?.causa === 'conexion' || (motivo && esSinConexion(motivo)))
@@ -1766,6 +1778,8 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
                 terminoDeResponder(m.message),
               )) {
                 if (mensaje.tipo === 'ia' && mensaje.texto === falloResumen) continue
+                // Sin sesión, lo dice el aviso de Iridium: el texto en inglés de Claude Code no va (R-223).
+                if (mensaje.tipo === 'ia' && (faltaSesion(m.error) || esTextoSinSesion(m.message))) continue
                 if (mensaje.tipo === 'herramienta' && mensaje.agente) agentes.lanzado(mensaje.agente)
                 alEvento({ tipo: 'mensaje', mensaje })
               }

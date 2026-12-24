@@ -434,6 +434,11 @@
 }
 .contexto-alto {
   align-items: center;
+  flex-wrap: wrap;
+}
+/* Los botones van juntos debajo de la frase: al lado, en angosto, la apretaban. */
+.contexto-alto .cuerpo-recuadro {
+  flex-basis: calc(100% - var(--esp-6));
 }
 /* Leyendo otra conversación mientras la IA trabaja (T-256): en lugar del cuadro, abajo del todo. */
 .leyendo-otra {

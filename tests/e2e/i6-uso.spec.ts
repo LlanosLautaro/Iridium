@@ -139,7 +139,7 @@ test('el contexto de la conversación y el modelo y el esfuerzo de la conversaci
   await win.waitForTimeout(300)
   await win.screenshot({ path: 'test-results/d060-contexto.png' })
   await win.keyboard.press('Escape')
-  await expect(win.locator('.contexto-alto')).toContainText('85 % del contexto')
+  await expect(win.locator('.contexto-alto')).toContainText('Contexto al 85 %: conviene')
   await win.screenshot({ path: 'test-results/i6-conversacion.png' })
   // Lo elegido en el chat queda guardado para esa conversación (C-58).
   const elegido = async () =>
@@ -225,7 +225,9 @@ test('sin sesión de Claude Code no se envía nada y Reintentar lo vuelve a mand
   await expect(win.locator('.barra-proyectos .proy', { hasText: 'Alfa' })).not.toContainText('Trabajando')
   await win.screenshot({ path: 'test-results/i6-sin-sesion.png' })
   await falla.getByRole('button', { name: 'Reintentar' }).click()
-  await expect(falla).toHaveCount(2)
+  // El aviso nuevo reemplaza al anterior: no se acumulan (R-223).
+  await expect(falla.getByRole('button', { name: 'Reintentar' })).toBeEnabled()
+  await expect(falla).toHaveCount(1)
   await app.close()
 })
 
@@ -254,7 +256,8 @@ test('Iniciar sesión desde Iridium: el chip y el aviso abren el login y despué
   await win.screenshot({ path: 'test-results/co1-con-sesion.png' })
   await falla.getByRole('button', { name: 'Reintentar' }).click()
   await expect(win.locator('.barra-proyectos .proy.elegido')).toContainText('Terminada', { timeout: 15_000 })
-  await expect(win.locator('.falla-ia')).toHaveCount(1)
+  // Con el mensaje ya mandado, el aviso se va (R-223).
+  await expect(win.locator('.falla-ia')).toHaveCount(0)
   await app.close()
 })
 

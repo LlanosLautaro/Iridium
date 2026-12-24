@@ -385,7 +385,12 @@ class Conexion {
       this.t.escribir(JSON.stringify({ method: 'initialized' }))
       await this.ponerRaices(raicesSkills)
     })()
-    this.lista.catch(() => {})
+    // Si no llegó a estar lista (tardó de más al arrancar), se descarta: la próxima vez se abre otra. Antes quedaba
+    // guardada con su error y Codex no volvía hasta reabrir Iridium (T-341).
+    this.lista.catch(() => {
+      this.cerrada = true
+      this.t.cerrar()
+    })
   }
 
   /** Las carpetas de skills que se le suman a Codex (S-10, T-176), si cambiaron. Valen para toda la conexión. */
@@ -517,6 +522,13 @@ export function fallaDe(error: Json): FallaMotor {
   )
     return { tipo: 'sin-conexion' }
   if (info === 'unauthorized' || (info && typeof info === 'object' && 'unauthorized' in info))
+    return { tipo: 'sin-sesion' }
+  // Una sesión vencida o usada en otra PC puede llegar solo como texto (T-341).
+  if (
+    /access token could not be refreshed|(log|sign) in again|401 unauthorized/i.test(
+      String(error?.message ?? ''),
+    )
+  )
     return { tipo: 'sin-sesion' }
   return { tipo: 'falla' }
 }

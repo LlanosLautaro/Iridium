@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-24, el archivo que no cuenta como respuesta se ve (avance solo, T-337):** (movido de `estado.md` el 2026-12-24) si alguien dejó un archivo de respuesta con otro título o vacío y no habías escrito nada, la pregunta lo muestra y dice por qué no cuenta; antes parecía sin responder y Enviar lo pisaba. Plegada, también lo dice. Comprobado por otra IA, que encontró dos fallas, ya arregladas. Llega con la próxima versión, sin prueba tuya. Del celular quedó anotada una idea (T-338): ahí todavía no avisa.
+
 **2026-12-23, compartir con Iridium desde otras apps del celular (avance solo, T-9, D-401):** (movido de `estado.md` el 2026-12-24) en el menú Compartir de Android eliges Iridium y se abre Anotar con la foto, el enlace o el texto ya puestos; tú eliges el proyecto. Comprobado por otra IA en el Android emulado; app 0.24.0, la miras en Q-566.
 
 **2026-12-24, la corrección sin enviar ya no se pierde al cerrar (avance solo, T-336):** (movido de `estado.md` el 2026-12-24) si corriges una respuesta ya enviada y cierras Iridium antes de Enviar, al abrir sigue como «Corrigiendo, sin enviar», también con el aviso si alguien la cambió mientras tanto. Comprobado por otra IA, que encontró tres casos raros con la corrección vacía o cancelada, ya arreglados; el último lo comprobó solo una prueba automática. Llega con la próxima versión, sin prueba tuya.

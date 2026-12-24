@@ -19,7 +19,8 @@ import {
   type Esfuerzo,
   esDeCodex,
   esDeGrabada,
-  modelosDelMotor,
+  modelosParaElegir,
+  modelosSabidos,
 } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
@@ -39,7 +40,7 @@ function useAjuste(ruta: string) {
   const elegido = usarEstado((s) => s.preferencias.ajustesIa[ruta])
   const preferida = usarEstado((s) => s.preferencias.iaPreferida)
   const motor = usarEstado((s) => s.motor)
-  const ajuste = elegido ?? ajustePreferido(preferida, modelosDelMotor(motor))
+  const ajuste = elegido ?? ajustePreferido(preferida, modelosSabidos(motor))
   const guardar = usarEstado((s) => s.guardarPreferencias)
   const cambiar = (nuevo: AjusteIa) => {
     const todos = usarEstado.getState().preferencias.ajustesIa
@@ -68,7 +69,7 @@ export function ModeloYEsfuerzo({
   const [delProyecto, cambiar] = useAjuste(ruta)
   const ajuste = (conversacion !== null && trabajaCon) || delProyecto
   // Sin Claude Code listo quedan los de Codex, si tiene sesión (T-228).
-  const modelos = modelosDelMotor(motor)
+  const modelos = modelosParaElegir(motor, ajuste.modelo)
   // El proyecto de la demo con la versión grabada (DE-I2): no hay modelo que elegir; lo pone y lo saca la demo.
   if (esDeGrabada(ajuste.modelo))
     return (

@@ -77,6 +77,15 @@ test('sin uso o sin sesión, Codex lo dice con su nombre y Claude sigue con su s
   await expect(win.getByText('Codex no tiene sesión con tu cuenta de ChatGPT')).toBeVisible()
   await expect(win.locator('[data-tipo="sin-sesion"]')).toHaveCount(0)
   await win.screenshot({ path: 'test-results/oa4-sin-sesion.png' })
+  // No se acumula, y se va al mandar otro mensaje (R-223).
+  await mandar(win, 'Otra vez sin sesión')
+  await expect(win.getByText('Otra vez sin sesión')).not.toHaveCount(0)
+  await expect(win.getByText('Codex no tiene sesión con tu cuenta de ChatGPT')).toHaveCount(1)
+  const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
+  await campo.fill('Ahora anda')
+  await campo.press('Enter')
+  await expect(win.locator('.barra-proyectos .proy.elegido')).toContainText('Terminada')
+  await expect(win.getByText('Codex no tiene sesión con tu cuenta de ChatGPT')).toHaveCount(0)
 
   // Claude no perdió su sesión: el selector sigue con sus modelos y los de Codex.
   await win.locator('.compositor').getByRole('button', { name: 'GPT falso mini' }).click()

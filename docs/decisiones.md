@@ -321,6 +321,8 @@
 | D-401 | 2026-12-23 | Android | AN-I17 | Lo que se comparte desde otra app abre Anotar ya lleno, y nada se guarda hasta tocar Guardar la idea | vigente |
 | D-403 | 2026-12-24 | Tipos de proyecto | 10 | Un juego no lleva hitos: se trabaja por frentes que avanzan a la vez | vigente |
 | D-404 | 2026-12-24 | En paralelo | 10 | El chat del proyecto coordina los frentes para que no se pisen | vigente |
+| D-405 | 2026-12-24 | OpenAI | 10 | Si Codex no contesta, Iridium lo dice y vuelve a probar: no sigue con Claude | vigente |
+| D-406 | 2026-12-24 | Tipos de proyecto | 10 | Un juego muestra solo sus frentes, sin nada en lugar de los hitos | vigente |
 
 ---
 
@@ -7124,3 +7126,38 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El usuario pidió un coordinador para que las IA no se pisen el trabajo. Las copias, «Toca» y el enjambre ya resuelven partes de eso.
 
 **Consecuencias:** Precisa D-224: sigue habiendo una conversación por frente, y los subagentes quedan para encargos cortos. Es la parte 7 de En paralelo; la propuesta, en `modulos/paralelo/coordinador.md`.
+
+## D-405 — Si Codex no contesta, Iridium lo dice y vuelve a probar: no sigue con Claude
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** OpenAI
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** En otra PC se perdió la conexión con Codex y todo siguió con Claude (T-341, el chat del 2026-12-24). Iridium trataba «Codex no contesta» igual que «no hay Codex»: sacaba sus modelos sin decir nada y lo nuevo iba con Claude.
+
+**Decisión:** Se distinguen tres casos: Codex sin cuenta, Codex que no está y Codex que no contesta. En el último queda lo elegido y lo que ya se sabía de él, Ajustes lo dice con Reintentar, el registro anota por qué e Iridium vuelve a probar solo (a los 5 s, 30 s, 2 min y después cada 5 min). Claude no espera a Codex más de 20 s al verificar, y la falla de Claude no esconde lo de Codex. Si Claude pierde la sesión, el aviso ofrece seguir con Codex en una conversación nueva.
+
+**Motivo:** El usuario no quiere que Iridium dependa de Claude. Cambiar de IA sin decirlo gasta la otra cuenta y esconde el problema.
+
+**Consecuencias:** Con Codex elegido y caído, un mensaje nuevo intenta con Codex y, si no puede, da error en vez de ir con Claude. El avance solo espera a que vuelva. Precisa D-317.
+
+## D-406 — Un juego muestra solo sus frentes, sin nada en lugar de los hitos
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** Tipos de proyecto
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Sin hitos (D-403), faltaba elegir qué contesta «¿cómo viene el juego?» (Q-568).
+
+**Opciones consideradas:**
+1. Lo próximo que se juega, con lo que le falta de cada frente (la recomendada)
+2. Solo los frentes (elegida)
+3. Una etapa suelta: probando, produciendo o cerrando
+
+**Decisión:** Cada área con lo suyo y nada arriba.
+
+**Motivo:** Lo eligió el usuario: «veremos más adelante si representa un problema, deja el registro por las dudas».
+
+**Consecuencias:** Nadie avisa si las partes andan solas pero no se juntan en un juego. Si con el uso eso pasa, la salida ya pensada es la opción 1 (`modulos/tipos/juego.md` › Lo que falta elegir).

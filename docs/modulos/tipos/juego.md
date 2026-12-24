@@ -35,6 +35,8 @@ Un juego no lleva hitos ni portones: se trabaja por frentes.
 Los documentos que un juego ya tenga no se borran: quedan como material de consulta.
 
 ## Lo que falta elegir: qué dice por dónde va el juego
+**Elegido el 2026-12-24: B, solo los frentes (D-406).** Si con el uso las partes no se juntan, se vuelve a mirar A.
+
 Sin hitos hace falta algo que conteste «¿cómo viene?». El riesgo de trabajar solo por áreas es conocido: cada parte anda sola y juntas no hacen un juego.
 
 | Opción | Qué se ve arriba de los frentes | A favor | En contra |

@@ -116,7 +116,7 @@ import { crearMotorCodex, type MotorCodex, rutaCodex } from './motor/codex'
 import { turnoDemoFalso } from './motor/demo-falsa'
 import { conGrabada, crearMotorGrabado } from './motor/grabado'
 import { crearMotorFalso, crearMotorQueFalla, type Motor } from './motor/motor'
-import { codexDesdeMotor, crearMotorRepartidor } from './motor/repartidor'
+import { codexDesdeMotor, crearMotorRepartidor, leerCodex } from './motor/repartidor'
 import { crearMotorSdk } from './motor/sdk'
 import { ESQUEMA_PLUGINS } from './plugins/pagina'
 
@@ -600,7 +600,8 @@ function crearMotor(): Motor {
   if (process.env.IRIDIUM_MOTOR === 'falso') {
     // IRIDIUM_FALSO_CODEX=1: también Codex, con otro motor falso (frente OpenAI); `=sin-sesion`, sin cuenta de ChatGPT.
     const falsoCodex = process.env.IRIDIUM_FALSO_CODEX
-    if (falsoCodex !== '1' && falsoCodex !== 'sin-sesion') return claude
+    // `=no-contesta`: Codex falla las dos primeras veces y después anda (T-341).
+    if (falsoCodex !== '1' && falsoCodex !== 'sin-sesion' && falsoCodex !== 'no-contesta') return claude
     const pasoMs = Number(process.env.IRIDIUM_FALSO_PASO_MS) || 400
     codex = codexDesdeMotor(
       // Codex no tiene comandos con «/» (OA-I3): lo que empieza con «/» le llega como texto.
@@ -613,7 +614,7 @@ function crearMotor(): Motor {
         alTurno: (carpeta) => dejarPreguntaFalsa(carpeta),
       }),
       MODELOS_CODEX_FALSOS,
-      { sinSesion: falsoCodex === 'sin-sesion' },
+      { sinSesion: falsoCodex === 'sin-sesion', noContesta: falsoCodex === 'no-contesta' ? 2 : 0 },
     )
     return crearMotorRepartidor(claude, codex)
   }
@@ -1228,6 +1229,7 @@ if (pasarALaInstalada) {
       ),
       // Codex se arma dentro de crearMotor: se lo busca al pedir.
       cuentaCodex: async () => (codex ? await codex.cuenta() : null),
+      leerCodex: async () => (codex ? await leerCodex(codex) : null),
       iniciarSesionCodex: async () => (codex ? await codex.iniciarSesion() : false),
       raizInicial,
       carpetaIridiumInicial: () => porDefecto('Iridium'),

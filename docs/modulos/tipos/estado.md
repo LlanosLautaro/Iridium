@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.7.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-24, los juegos van sin hitos (D-403):** lo decidiste en el chat: un juego se trabaja por frentes que avanzan a la vez. La propuesta está en `juego.md`, con lo investigado en `../../research/juegos-y-coordinador.md`. Falta elegir qué se ve en lugar de los hitos (Q-568).
+**2026-12-24, los juegos van sin hitos (D-403):** lo decidiste en el chat: un juego se trabaja por frentes que avanzan a la vez. La propuesta está en `juego.md`, con lo investigado en `../../research/juegos-y-coordinador.md`. Elegiste que se vean solo los frentes, sin nada en lugar de los hitos (Q-568, D-406).
 
 Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la calidad medida. Queda en la ruta la variante del juego (T-154): la parte de juegos de la Biblioteca ya está (D-399), así que su propuesta puede ir sola.
 
@@ -35,7 +35,7 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 - [x] Proponer el tipo de proyecto sin hitos: opciones para su nombre y para lo que muestran la tarjeta y el Mapa, y dejarte la pregunta para elegir (T-278)
 - [x] Construir el tipo Espacio, sin hitos: el framework, lo que lee Iridium y su control (T-278, TP-I3, Q-565)
 - [x] Proponer cómo se trabaja un juego: sin hitos, por frentes, y dejarte la pregunta para elegir (D-403)
-- [ ] Las maquetas de Frentes y de la tarjeta de un juego, con lo que elijas en lugar de los hitos (T-154, Q-568, mediano)
+- [ ] Las maquetas de Frentes y de la tarjeta de un juego, solo con sus frentes (T-154, D-406, mediano, sola)
 - [ ] Construir el juego sin hitos: el framework y sus plantillas, lo que lee Iridium, su control y la novedad para los juegos que ya existen (T-154, grande, depende; de las maquetas de arriba)
 
 ## Cambios requeridos en documentos generales
@@ -103,5 +103,5 @@ Lo hecho:
 **Verificado:** `pnpm test` (1217 pasan; una de la ventanita de actualizar falló una vez con la suite cargada y pasa sola), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (211 pasan; la de Skills › Framework se había quedado atrás con la novedad de TP-I2 y ahora toma la última novedad sola).
 
 ## Próximo paso
-Con tu respuesta a Q-568 (qué muestra un juego sin hitos), hacer las maquetas de Frentes y de la tarjeta de un juego (T-154). Con Q-565 se cierra el tipo Espacio.
+Hacer las maquetas de Frentes y de la tarjeta de un juego, solo con sus frentes (T-154, D-406); va solo. Con Q-565 se cierra el tipo Espacio.
 **Leer antes:** `juego.md`; `decisiones.md` › D-403.

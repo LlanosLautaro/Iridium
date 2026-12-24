@@ -61,6 +61,7 @@ const api: ApiIridium = {
   alCambiarMotor: (f) => escuchar<EstadoMotor>(CANALES.motorCambio, f),
   iniciarSesion: () => ipcRenderer.invoke(CANALES.iniciarSesion),
   iniciarSesionCodex: () => ipcRenderer.invoke(CANALES.iniciarSesionCodex),
+  reintentarCodex: () => ipcRenderer.invoke(CANALES.reintentarCodex),
   uso: () => ipcRenderer.invoke(CANALES.uso),
   alCambiarUso: (f) => escuchar<UsoSuscripcion>(CANALES.usoCambio, f),
   arranque: () => ipcRenderer.invoke(CANALES.arranque),

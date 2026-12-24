@@ -60,7 +60,7 @@ import {
   type Entrada,
   esDeCodex,
   type FichaSesion,
-  modelosDelMotor,
+  modelosSabidos,
   type TarjetaProyecto,
 } from '../../../compartido/puente'
 import { CLAVE_PONERSE_AL_DIA, cuentaNovedades } from '../../../compartido/skills'
@@ -130,13 +130,23 @@ type Turno =
   | { quien: 'evaluador'; clave: string; entrada: ConEvaluador }
 
 /**
+ * El aviso de que falta la sesión (de Claude o de Codex) vale solo mientras es lo último que pasó (R-223): con otro más nuevo, o si
+ * ya se mandó algo después, no se muestra. Así no se acumulan.
+ */
+function sinAvisosViejos(entradas: readonly Entrada[]): Entrada[] {
+  const deSesion = (e: Entrada) => e.tipo === 'sin-sesion' || (e.tipo === 'aviso' && e.sesion === true)
+  const ultimo = entradas.findLastIndex((e) => e.tipo === 'usuario' || deSesion(e))
+  return entradas.filter((e, i) => !deSesion(e) || i === ultimo)
+}
+
+/**
  * Junta las entradas en turnos: lo que escribió el usuario y, después, todo lo que hizo la IA. La entrada del control
  * cierra el turno de la IA: lo que corrige después es otro turno (W-12).
  */
 function enTurnos(entradas: readonly Entrada[]): Turno[] {
   const turnos: Turno[] = []
   let cortar = false
-  for (const e of entradas) {
+  for (const e of sinAvisosViejos(entradas)) {
     if (e.tipo === 'usuario') {
       turnos.push({ quien: 'usuario', clave: e.id, entrada: e })
       continue
@@ -486,6 +496,11 @@ function SinSesion({ entrada, ruta }: { entrada: Extract<Entrada, { tipo: 'sin-s
   const iniciando = usarEstado((s) => s.iniciandoSesion)
   const iniciarSesion = usarEstado((s) => s.iniciarSesion)
   const [reintentando, setReintentando] = useState(false)
+  // Sin Claude se puede seguir con Codex, si tiene sesión (T-341): va en una nueva, con lo último que se escribió.
+  const hayCodex = usarEstado((s) => s.motor.codex !== undefined && (s.motor.modelosCodex?.length ?? 0) > 0)
+  const ultimo = usarEstado((s) => s.conversaciones[ruta]?.entradas.findLast((e) => e.tipo === 'usuario'))
+  const paraCodex = entrada.enviado ? (ultimo?.tipo === 'usuario' ? ultimo : null) : null
+  const textoCodex = entrada.reintentar ?? paraCodex?.texto
   return (
     <div
       className={`recuadro falla-ia${conSesion ? '' : ' error'}`}
@@ -535,6 +550,30 @@ function SinSesion({ entrada, ruta }: { entrada: Extract<Entrada, { tipo: 'sin-s
             <Icono nombre="reintentar" />
             {reintentando ? 'Verificando…' : 'Reintentar'}
           </button>
+          {!conSesion && hayCodex && (
+            <button
+              type="button"
+              className="boton sin-fondo chico"
+              disabled={reintentando || trabajando || iniciando}
+              title={
+                paraCodex?.adjuntos?.length
+                  ? 'Abre una conversación nueva con Codex y le manda lo último que escribiste, sin los adjuntos'
+                  : 'Abre una conversación nueva con Codex y le manda lo último que escribiste'
+              }
+              onClick={() => {
+                setReintentando(true)
+                void window.iridium
+                  .seguir(ruta, {
+                    nueva: true,
+                    ...(textoCodex ? { texto: textoCodex } : {}),
+                    ...(entrada.adjuntos?.length ? { adjuntos: entrada.adjuntos } : {}),
+                  })
+                  .finally(() => setReintentando(false))
+              }}
+            >
+              Seguir con Codex
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -1648,7 +1687,7 @@ export function Conversacion({
     esDeCodex(
       ajusteParaAbrir(
         s.preferencias.ajustesIa[ruta] ??
-          ajustePreferido(s.preferencias.iaPreferida, modelosDelMotor(s.motor)),
+          ajustePreferido(s.preferencias.iaPreferida, modelosSabidos(s.motor)),
         s.motor,
       ).modelo,
     ),
@@ -2273,9 +2312,8 @@ export function Conversacion({
         <div className="recuadro aviso retomar contexto-alto" role="note">
           <Icono nombre="espera" />
           <span className="cuerpo-recuadro">
-            Esta conversación lleva {pc(c.contexto?.porcentaje ?? 0)} del contexto: la IA empieza a resumir y
-            olvidar detalles. Conviene seguir en una <b>Nueva</b>; el estado del proyecto queda en sus
-            documentos.
+            Contexto al {pc(c.contexto?.porcentaje ?? 0)}: conviene {resumir ? 'resumir o ' : ''}empezar una
+            nueva.
           </span>
           {resumir && (
             <button

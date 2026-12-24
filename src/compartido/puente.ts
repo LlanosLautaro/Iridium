@@ -819,6 +819,11 @@ export interface EstadoCodex {
   codex?: CuentaCodexVista
   /** Codex responde pero sin cuenta de ChatGPT: Ajustes ofrece iniciar sesión (OA-I3). */
   codexSinSesion?: true
+  /**
+   * Codex no contestó la última vez y por qué (T-341): no se sabe si tiene cuenta. Si antes la tenía, `codex` y sus
+   * modelos quedan. Iridium vuelve a probar solo.
+   */
+  codexFalla?: string
   /** Los modelos de Codex mientras Claude Code no está listo; listo, van en `modelos` con los suyos. */
   modelosCodex?: ModeloIa[]
 }
@@ -839,11 +844,69 @@ export function modelosDelMotor(e: EstadoMotor): ModeloIa[] {
   return e.tipo === 'listo' ? e.modelos : (e.modelosCodex ?? [])
 }
 
+/**
+ * Los modelos de hoy, o null si todavía no se sabe cuáles hay (verificando, o Codex no contestó, T-341): sin saberlo, un
+ * modelo de Codex elegido no se cambia por uno de Claude.
+ */
+export function modelosSabidos(e: EstadoMotor): ModeloIa[] | null {
+  return e.tipo === 'verificando' || e.codexFalla ? null : modelosDelMotor(e)
+}
+
+/**
+ * Los modelos del selector: los de hoy y, si el elegido es de Codex y Codex no contestó, también ese (T-341), para que
+ * no parezca que se va a trabajar con Claude.
+ */
+export function modelosParaElegir(e: EstadoMotor, elegido: string | null): ModeloIa[] {
+  const modelos = modelosDelMotor(e)
+  if (!e.codexFalla || !elegido || !esDeCodex(elegido) || modelos.some((m) => m.id === elegido))
+    return modelos
+  return [
+    ...modelos,
+    {
+      id: elegido,
+      nombre: elegido.slice(PREFIJO_CODEX.length),
+      descripcion: 'Codex no contesta ahora; Iridium vuelve a probar solo',
+      esfuerzos: [],
+      modeloReal: elegido.slice(PREFIJO_CODEX.length),
+      esfuerzoPredeterminado: null,
+      motor: 'codex',
+    },
+  ]
+}
+
+/** Lo que contestó Codex: su cuenta con sus modelos, null sin cuenta de ChatGPT, o por qué no contestó. */
+export type LecturaCodex = (CuentaCodexVista & { modelos: ModeloIa[] }) | null | { falla: string }
+
+/** Un estado con lo que contestó Codex (T-341). Si no contestó, queda lo que ya se sabía de él, con el motivo. */
+export function conCodex(e: EstadoMotor, lectura: LecturaCodex): EstadoMotor {
+  const { codex, codexSinSesion, codexFalla: _, modelosCodex: __, ...resto } = e
+  const poner = (lo: EstadoCodex, modelos: ModeloIa[]): EstadoMotor =>
+    resto.tipo === 'listo'
+      ? { ...resto, modelos: [...resto.modelos.filter((m) => !esDeCodex(m.id)), ...modelos], ...lo }
+      : { ...resto, ...lo, ...(modelos.length ? { modelosCodex: modelos } : {}) }
+  const antes = modelosDelMotor(e).filter((m) => esDeCodex(m.id))
+  if (lectura === null) return poner({ codexSinSesion: true }, [])
+  if ('falla' in lectura)
+    return poner(
+      {
+        codexFalla: lectura.falla,
+        ...(codex ? { codex } : {}),
+        ...(codexSinSesion ? { codexSinSesion } : {}),
+      },
+      antes,
+    )
+  const { modelos, ...cuenta } = lectura
+  // Con cuenta pero sin la lista de modelos (`model/list` falló): quedan los que se sabían.
+  if (modelos.length) return poner({ codex: cuenta }, modelos)
+  return poner({ codex: cuenta, codexFalla: 'no dijo sus modelos' }, antes)
+}
+
 /** Lo de Codex de un estado, para llevarlo a otro (Claude cambió y Codex no). */
 export function codexDe(e: EstadoMotor): EstadoCodex {
   return {
     ...(e.codex ? { codex: e.codex } : {}),
     ...(e.codexSinSesion ? { codexSinSesion: true as const } : {}),
+    ...(e.codexFalla ? { codexFalla: e.codexFalla } : {}),
     ...(e.tipo !== 'listo' && e.modelosCodex ? { modelosCodex: e.modelosCodex } : {}),
   }
 }
@@ -856,7 +919,7 @@ export function codexDe(e: EstadoMotor): EstadoCodex {
 export function ajusteParaAbrir(ajuste: AjusteIa, e: EstadoMotor): AjusteIa {
   // La versión grabada de la demo no necesita a ninguna IA: va tal cual.
   if (e.tipo === 'verificando' || esDeGrabada(ajuste.modelo)) return ajuste
-  const vigente = ajusteVigente(ajuste, modelosDelMotor(e))
+  const vigente = ajusteVigente(ajuste, modelosSabidos(e))
   if ((e.tipo !== 'sin-sesion' && e.tipo !== 'falla') || esDeCodex(vigente.modelo)) return vigente
   const m = e.modelosCodex?.[0]
   if (!m) return vigente
@@ -938,7 +1001,8 @@ export type Entrada =
       ahora?: string
       agente?: AgenteTrabajo
     }
-  | { tipo: 'aviso'; id: string; clase: 'detenida' | 'error' | 'resumida'; texto: string }
+  /** `sesion`: falta la sesión de Codex; como el de Claude, vale solo mientras es lo último que pasó (R-223). */
+  | { tipo: 'aviso'; id: string; clase: 'detenida' | 'error' | 'resumida'; texto: string; sesion?: true }
   /**
    * Errores del motor con qué hacer (F-5): sin sesión iniciada (con Reintentar: `reintentar` es el texto que no se
    * envió, null = Seguí; `adjuntos`, los que iban con él) o el uso agotado (`libera`: cuándo, ms).
@@ -1682,6 +1746,7 @@ export const CANALES = {
   motorCambio: 'motor:cambio',
   iniciarSesion: 'motor:iniciar-sesion',
   iniciarSesionCodex: 'motor:iniciar-sesion-codex',
+  reintentarCodex: 'motor:reintentar-codex',
   abrirConversacion: 'conversacion:abrir',
   anteriores: 'conversacion:anteriores',
   seguir: 'conversacion:seguir',
@@ -1983,6 +2048,8 @@ export interface ApiIridium {
   iniciarSesion(): Promise<EstadoMotor>
   /** Inicia sesión en Codex con la cuenta de ChatGPT (OA-I3): abre el navegador, espera y vuelve a verificar. */
   iniciarSesionCodex(): Promise<EstadoMotor>
+  /** Vuelve a preguntarle a Codex si contesta (T-341), sin gastar ni esperar al próximo intento solo. */
+  reintentarCodex(): Promise<EstadoMotor>
   /** El uso de la suscripción (H-12); null hasta que se lee. */
   uso(): Promise<UsoSuscripcion | null>
   alCambiarUso(escuchar: (uso: UsoSuscripcion) => void): () => void

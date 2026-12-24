@@ -367,7 +367,7 @@ describe('lo que dice la conversación cuando Codex falla', () => {
     const { turno, entradas, fichas, perdidas } = await armar(true)
     await turno('Probá sin sesión')
     expect(avisos(entradas).at(-1)).toContain('Codex no tiene sesión con tu cuenta de ChatGPT')
-    expect(avisos(entradas).at(-1)).toContain('Ajustes › Capacidades')
+    expect(avisos(entradas).at(-1)).toContain('Ajustes › IA › Cuenta de Codex')
     expect(entradas.some((x) => x.tipo === 'sin-sesion')).toBe(false)
     expect(fichas.at(-1)).toBe('Codex no tiene sesión con ChatGPT')
     expect(perdidas()).toBe(0)

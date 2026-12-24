@@ -1173,7 +1173,11 @@ export class Conversaciones {
         p.fondo = []
         p.porRetomar = false
         if (this.trabajando(p) && !p.revisando)
-          this.terminarTurno(p, 'error', 'Claude Code se cerró sin terminar el turno.')
+          this.terminarTurno(
+            p,
+            'error',
+            `${esDeCodex(p.id) ? 'Codex' : 'Claude Code'} se cerró sin terminar el turno.`,
+          )
         else {
           // Claude Code escribe sus últimas líneas al cerrar, a veces mucho después del turno (con algo de fondo): no
           // es que la conversación se usó afuera (R-54).
@@ -1345,9 +1349,13 @@ export class Conversaciones {
       const aviso = (texto: string) => avisos.push({ tipo: 'aviso', id: this.id(), clase: 'error', texto })
       // Con Codex (OA-I4): lo suyo se dice con su nombre y no toca la sesión de Claude.
       if (codex && falla?.tipo === 'sin-sesion')
-        aviso(
-          `Codex no tiene sesión con tu cuenta de ChatGPT: inicia sesión en Ajustes › Capacidades, en la fila Codex. Después, ${retomar} la misma conversación.`,
-        )
+        avisos.push({
+          tipo: 'aviso',
+          id: this.id(),
+          clase: 'error',
+          texto: `Codex no tiene sesión con tu cuenta de ChatGPT: entra de nuevo en Ajustes › IA › Cuenta de Codex. Después, ${retomar} la misma conversación.`,
+          sesion: true,
+        })
       else if (falla?.tipo === 'perdida')
         aviso(
           'Codex ya no tiene esta conversación (se borró o se archivó desde la app de Codex). Empieza una nueva para seguir.',

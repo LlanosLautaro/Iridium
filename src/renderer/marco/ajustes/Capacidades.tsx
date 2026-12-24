@@ -32,6 +32,7 @@ import { Icono } from '../../ui/Icono'
 import type { PropsSeccion } from '../Ajustes'
 import { Ajuste } from './Ajuste'
 import { AvanceSolo } from './AvanceSolo'
+import { ReintentarCodex } from './Ia'
 
 type Carga = { tipo: 'cargando' } | VistaCapacidades
 
@@ -238,7 +239,7 @@ function FilaCodex() {
   const motor = usarEstado((s) => s.motor)
   const [entrando, setEntrando] = useState(false)
   const [fallo, setFallo] = useState(false)
-  if (!motor.codex && !motor.codexSinSesion) return null
+  if (!motor.codex && !motor.codexSinSesion && !motor.codexFalla) return null
   const entrar = () => {
     setEntrando(true)
     setFallo(false)
@@ -253,13 +254,17 @@ function FilaCodex() {
       titulo="Codex"
       detalle="La IA de OpenAI, con tu cuenta de ChatGPT"
       id="ajuste-codex"
-      atributos={{ 'data-codex': motor.codex ? 'con-sesion' : 'sin-sesion' }}
+      atributos={{
+        'data-codex': motor.codex ? 'con-sesion' : motor.codexSinSesion ? 'sin-sesion' : 'falla',
+      }}
     >
       {motor.codex ? (
         <span className="senal">
           <Icono nombre="check" />
           {detalleCodex(motor.codex.plan, motor.codex.uso?.usado ?? null)}
         </span>
+      ) : !motor.codexSinSesion ? (
+        <span className="senal">No contesta</span>
       ) : (
         <>
           <span className="senal">Falta iniciar sesión</span>
@@ -268,6 +273,7 @@ function FilaCodex() {
           </button>
         </>
       )}
+      {motor.codexFalla && !entrando && <ReintentarCodex conMotivo />}
       {entrando && (
         <span className="expl" role="status">
           Inicia sesión en el navegador que se abrió; al terminar, esta fila se pone al día.

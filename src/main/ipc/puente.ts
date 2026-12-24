@@ -30,16 +30,19 @@ import {
   CARPETA_TEMA,
   type CuentaCodexVista,
   codexDe,
+  conCodex,
   type EstadoMotor,
   type EstilosRespuesta,
   esDeCodex,
   esDeGrabada,
   type GitProyecto,
   LARGO_IMAGEN_IA,
+  type LecturaCodex,
   type ListaProyectos,
   type MapaProyecto,
   type ModeloIa,
   modelosDelMotor,
+  modelosSabidos,
   type PedidoSeguir,
   type Preferencias,
   type ResultadoAbrir,
@@ -358,6 +361,8 @@ export interface Servicios {
   motor: Motor
   /** La cuenta de Codex sin gastar (frente OpenAI, D-244): el avance solo mira su uso. Sin Codex, no está. */
   cuentaCodex?: () => Promise<CuentaCodexVista | null>
+  /** Lo que contesta Codex, con sus modelos o por qué no contestó (T-341). Sin Codex, no está. */
+  leerCodex?: () => Promise<LecturaCodex>
   /** Iniciar sesión en Codex con la cuenta de ChatGPT (OA-I3): abre el navegador; true si quedó con sesión. */
   iniciarSesionCodex?: () => Promise<boolean>
   /** La carpeta de proyectos si `config.json` todavía no tiene una. */
@@ -755,13 +760,25 @@ export function registrarPuente(s: Servicios): Puente {
         s.registro.escribir(
           `Claude Code: ${v.estado.tipo}${v.estado.tipo === 'falla' ? ` — ${v.estado.motivo}` : ''} (${((Date.now() - desde) / 1000).toFixed(1)} s)`,
         )
-      estadoMotor = v.estado
-      enviar(CANALES.motorCambio, v.estado)
+      // Codex no contestó esta vez: queda lo que ya se sabía de él, y se vuelve a probar solo (T-341).
+      const antes = estadoMotor
+      estadoMotor =
+        v.estado.codexFalla && antes.codex
+          ? conCodex(
+              conCodex(v.estado, {
+                ...antes.codex,
+                modelos: modelosDelMotor(antes).filter((m) => esDeCodex(m.id)),
+              }),
+              { falla: v.estado.codexFalla },
+            )
+          : v.estado
+      seguirCodex()
+      enviar(CANALES.motorCambio, estadoMotor)
       if (v.estado.tipo === 'listo') completarEsfuerzos(v.estado.modelos)
       if (v.estado.tipo === 'listo') leerPlanCuenta()
       if (v.uso) uso.poner(v.uso)
       else if (v.estado.tipo === 'listo') void uso.leer()
-      return v.estado
+      return estadoMotor
     })().finally(() => {
       verificando = null
     })
@@ -772,21 +789,35 @@ export function registrarPuente(s: Servicios): Puente {
    * se entera. Vale con cualquier estado de Claude Code (T-228).
    */
   const refrescarCodex = async () => {
-    const cuenta = await s.cuentaCodex?.().catch(() => undefined)
-    if (cuenta === undefined || estadoMotor.tipo === 'verificando') return
-    const { codex: _antes, codexSinSesion: _sin, modelosCodex, ...resto } = estadoMotor
-    if (cuenta === null) estadoMotor = { ...resto, codexSinSesion: true }
-    else
-      estadoMotor = {
-        ...resto,
-        codex: {
-          plan: cuenta.plan,
-          uso: cuenta.uso,
-          ...(cuenta.ventanas ? { ventanas: cuenta.ventanas } : {}),
-        },
-        ...(resto.tipo !== 'listo' && modelosCodex ? { modelosCodex } : {}),
-      }
+    const lectura = await s.leerCodex?.()
+    if (lectura === undefined || estadoMotor.tipo === 'verificando') return
+    estadoMotor = conCodex(estadoMotor, lectura)
+    seguirCodex()
     enviar(CANALES.motorCambio, estadoMotor)
+  }
+  /**
+   * Si Codex no contestó, se anota por qué y se vuelve a probar solo, cada vez más espaciado (T-341): antes sus modelos
+   * desaparecían sin decir nada y todo iba con Claude hasta reabrir Iridium.
+   */
+  const ESPERAS_CODEX_MS = [5_000, 30_000, 120_000, 300_000]
+  let intentosCodex = 0
+  let relojCodex: NodeJS.Timeout | null = null
+  let codexAnotado: string | null = null
+  const seguirCodex = () => {
+    if (relojCodex) clearTimeout(relojCodex)
+    relojCodex = null
+    const falla = estadoMotor.codexFalla ?? null
+    if (falla !== codexAnotado)
+      s.registro.escribir(falla ? `Codex: no contesta — ${falla}` : 'Codex: volvió a contestar')
+    codexAnotado = falla
+    if (!falla) {
+      intentosCodex = 0
+      return
+    }
+    const espera = ESPERAS_CODEX_MS[Math.min(intentosCodex, ESPERAS_CODEX_MS.length - 1)]
+    intentosCodex++
+    relojCodex = setTimeout(() => void refrescarCodex(), espera)
+    relojCodex.unref()
   }
 
   /** Antes de abrir una sesión: si Claude Code no estaba listo, se vuelve a verificar (F-5). */
@@ -1084,7 +1115,10 @@ export function registrarPuente(s: Servicios): Puente {
           ia: async (ruta, c) => {
             const cf = await s.config.leer()
             const modelos = modelosDelMotor(estadoMotor)
-            const nueva = ajusteParaAbrir(ajustePreferido(cf.iaPreferida, modelos), estadoMotor)
+            const nueva = ajusteParaAbrir(
+              ajustePreferido(cf.iaPreferida, modelosSabidos(estadoMotor)),
+              estadoMotor,
+            )
             const ajuste = c.ajusteAvance ?? cf.ajustesIa[ruta] ?? nueva
             // La versión grabada de la demo no tiene modelo que elegir.
             return esDeGrabada(ajuste.modelo) ? null : { modelos, conversacion: c.id, ajuste, nueva }
@@ -1580,7 +1614,7 @@ export function registrarPuente(s: Servicios): Puente {
     ajuste: async (ruta) => {
       const c = await s.config.leer()
       return ajusteParaAbrir(
-        c.ajustesIa[ruta] ?? ajustePreferido(c.iaPreferida, modelosDelMotor(estadoMotor)),
+        c.ajustesIa[ruta] ?? ajustePreferido(c.iaPreferida, modelosSabidos(estadoMotor)),
         estadoMotor,
       )
     },
@@ -1916,6 +1950,8 @@ export function registrarPuente(s: Servicios): Puente {
     if (m === null || estadoMotor.tipo === 'verificando') return m
     // Con Claude Code sin sesión, un modelo suyo guardado se deja: el avance dice que falta la sesión.
     if (estadoMotor.tipo !== 'listo' && !esDeCodex(m)) return m
+    // Codex no contestó: el avance espera a que vuelva, no sigue con Claude (T-341).
+    if (estadoMotor.codexFalla && esDeCodex(m)) return m
     return modelosDelMotor(estadoMotor).some((x) => x.id === m) ? m : null
   }
   // El avance solo (frente Frentes, D-178): con Iridium sin usar, toma de a un paso marcado `sola`.
@@ -2201,6 +2237,10 @@ export function registrarPuente(s: Servicios): Puente {
     })
     if (!ok) s.registro.escribir('Codex: quedó sin sesión')
     return verificarMotor()
+  })
+  ipcMain.handle(CANALES.reintentarCodex, async () => {
+    await refrescarCodex()
+    return estadoMotor
   })
   ipcMain.handle(CANALES.uso, () => uso.get())
   ipcMain.handle(CANALES.cerrarIgual, async () => {

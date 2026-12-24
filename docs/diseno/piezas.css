@@ -107,7 +107,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .recuadro .ic { margin-top: 2px; }
 .recuadro strong { color: var(--texto); font-weight: 600; }
 .recuadro .cuerpo-recuadro { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: var(--esp-1); }
-.recuadro .acciones-recuadro { display: flex; gap: var(--esp-2); margin-top: var(--esp-2); }
+.recuadro .acciones-recuadro { display: flex; flex-wrap: wrap; gap: var(--esp-2); margin-top: var(--esp-2); }
 .recuadro.aviso { border-color: var(--espera-borde); background: var(--espera-fondo); }
 .recuadro.aviso > .ic { color: var(--espera); }
 .recuadro.error { border-color: var(--error-borde); background: var(--error-fondo); }

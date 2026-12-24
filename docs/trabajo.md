@@ -824,7 +824,7 @@ Hecho el 2026-12-02: probado en Q-345, todo anduvo: los commits suben y bajan so
 ## T-154 — La variante del framework para un juego
 Estado: en curso · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T-1
 Lo que T-1 dejó para cuando haya un juego de verdad: el juego cambia desde la raíz (documento de diseño, una porción jugable antes que nada, motor y contenido como frentes en paralelo). Hoy un juego sigue los hitos de una app. El juego para probarla ya existe y la parte de juegos de la Biblioteca está desde el 2026-12-23 (D-399).
-El 2026-12-24 el usuario decidió que un juego no lleve hitos, solo frentes (D-403). La propuesta: `modulos/tipos/juego.md`; espera Q-568.
+El 2026-12-24 el usuario decidió que un juego no lleve hitos, solo frentes (D-403). La propuesta: `modulos/tipos/juego.md`. En lugar de los hitos se ven solo los frentes (D-406).
 
 ## T-155 — El avance solo en paralelo
 Estado: hecho · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`
@@ -1825,3 +1825,21 @@ El chat del proyecto mira qué frentes tienen trabajo, arma sus encargos y los r
 ## T-340 — Las copias cuidan lo que git no guarda
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-24 · Origen: T-154
 Una copia en paralelo nace sin los archivos que git ignora (modelos, sonidos, niveles). Y lo que una IA fabrica ahí en una carpeta ignorada no se junta: por lo que se lee en `src/main/infra/copias.ts`, al cerrar la copia se borra sin avisar, porque `git status` no lo nombra. Primero, reproducirlo con una prueba y que cerrar una copia nunca borre algo ignorado que se hizo ahí sin decirlo (sin frenar por lo que se vuelve a generar, como `node_modules`). Después, proponer cómo los comparten las copias: una carpeta común o Git LFS, con lo que ocupa cada una. Base: `research/juegos-y-coordinador.md` › Lo que un juego le pide a las copias.
+
+## T-341 — Codex se recupera solo y no se cambia por Claude
+Estado: hecho · Frente: OpenAI · Fecha: 2026-12-24 · Origen: el chat del 2026-12-24, R-223, R-224
+En otra PC se perdió la conexión con Codex y todo siguió con Claude. Leyendo el código aparecieron dos causas posibles: si Codex no terminaba de arrancar, Iridium se quedaba con esa conexión fallida hasta reabrirse; y si no contestaba una vez, sus modelos desaparecían sin decirlo y lo nuevo iba con Claude. El registro de esa PC no está acá: no se sabe cuál de las dos pasó.
+
+Criterios de aceptación:
+1. Con Codex preferido y sin contestar, el selector del chat sigue mostrando el modelo de Codex, no uno de Claude.
+2. Ajustes › IA dice que Codex no contesta, con Reintentar, y «Con qué empieza» sigue en Codex.
+3. Cuando Codex vuelve, con Reintentar o solo, la cuenta aparece con su sesión sin reabrir Iridium, y un mensaje nuevo va con Codex.
+4. Si Claude pierde la sesión y Codex tiene la suya, el aviso ofrece «Seguir con Codex»: abre una conversación nueva con lo último que se escribió. Los botones entran en el cuadro.
+5. El aviso de sesión no se acumula: queda uno solo y se va al mandar otro mensaje.
+6. Con el contexto alto, el aviso es una frase corta, sin un «;» suelto.
+
+Hecho el 2026-12-24: si Codex no contesta, Iridium lo dice, deja lo elegido y vuelve a probar solo o con Reintentar. Si Claude pierde la sesión, ofrece «Seguir con Codex». Los avisos de sesión no se acumulan y el del contexto es una frase. Comprobado en `evidencia/T-341.md`. Qué pasó en la otra PC se confirma con su registro (Q-570).
+
+## T-342 — Lo que todavía depende de Claude
+Estado: nueva · Idea: IA · Frente: OpenAI · Fecha: 2026-12-24 · Origen: T-341
+Trabajando solo con Codex faltan cosas que hoy da Claude: seguir con Codex cuando se agota el uso de Claude (hoy el botón sale solo si falta la sesión), abrir el período a una hora, los estilos de respuesta y los comandos con «/». En el celular, el aviso de sesión no ofrece seguir con Codex. Falta ver cuáles tienen sentido con Codex y en qué orden.

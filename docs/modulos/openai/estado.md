@@ -1,7 +1,7 @@
 # Estado del módulo: OpenAI
 
 **Tipo:** sección (un segundo motor, Codex, detrás de la frontera D-025)
-**Última actualización:** 2026-12-13
+**Última actualización:** 2026-12-24
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/codex.ts` · `src/renderer/marco/ajustes/Capacidades.tsx` · `src/renderer/marco/ajustes/Ia.tsx` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/compartido/capacidades.ts` · `src/main/ipc/puente.ts` · `tests/oa3-codex-capacidades.test.ts` · `tests/e2e/oa3-codex.spec.ts` · `src/main/motor/repartidor.ts` · `src/renderer/secciones/proyecto/AjustesIa.tsx` · `tests/motor-codex.test.ts` · `tests/e2e/oa1-codex.spec.ts` · `tools/probar-codex.ts` · `src/main/app/avance.ts` · `src/main/core/avance.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `tests/oa2-codex-solo.test.ts` · `tests/e2e/oa2-codex-solo.spec.ts` · `src/main/app/conversacion.ts` · `src/compartido/puente.ts` · `tests/oa4-codex-calidad.test.ts` · `tests/e2e/oa4-codex-calidad.spec.ts` · `src/main/infra/config.ts` · `src/main/core/demo.ts` · `tests/t228-codex-sin-claude.test.ts` · `tests/e2e/t228-codex-sin-claude.spec.ts` · `src/renderer/marco/Uso.tsx` · `src/renderer/marco/Marco.tsx` · `src/renderer/estilos/uso.css` · `src/renderer/estilos/ajustes.css` · `tests/t229-modelo-preferido.test.ts` · `tests/e2e/t229-modelo-preferido.spec.ts` · `src/main/infra/codex-escritorio.ts` · `tests/t264-pc-codex.test.ts` · `spikes/S-15-pc-codex/`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.8.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-24, Codex se recupera solo (T-341, D-405):** contaste que en otra PC se perdió la conexión con Codex y todo siguió con Claude. En el código había dos causas posibles, las dos arregladas: una conexión que no terminaba de arrancar quedaba fallida hasta reabrir Iridium, y un Codex que no contestaba se trataba como si no existiera. Una sesión vencida que Codex avisa solo como texto ahora también se reconoce, y el aviso manda a Ajustes › IA, donde siempre está el botón para entrar. Falta el registro de esa PC para saber cuál pasó (Q-570). Lo que sigue dependiendo de Claude, en T-342.
 **2026-12-13, Codex usa la PC desde Iridium (T-264, D-346; lo tomó el avance solo):** su consola de la PC venía en la app de escritorio de Codex, que se actualizó sin abrirse, y la configuración seguía nombrando la carpeta de la versión vieja. Ahora Iridium la pone al día en cada conversación y, con «Usar la PC», usa su propio ayudante: anda con la app de Codex cerrada y espera su turno de la PC. Sin «Usar la PC», no llega a la PC ni con esa app abierta. Lo comprobó otra IA con el Codex real (`evidencia/T-264.md`); tu prueba (Q-504) la cerró el evaluador el 2026-12-13 con la regla nueva (D-348): ya lo había comprobado con el Codex real, y «en tu Iridium instalado» no es motivo para pedírtelo.
 2026-12-09, el modelo preferido (T-229, R-184, D-326): en Ajustes › IA, «Con qué empieza» elige Claude o Codex y el modelo y el esfuerzo preferidos de cada uno. Cada conversación nueva (Nueva, o un pedido citado en una nueva) arranca con el preferido; lo elegido en el selector del chat vale para esa conversación (elegir un modelo de la otra IA abre una nueva con él). En el avance solo, «Trabaja con» empieza en «el preferido» y nunca usa lo del chat. Pruebas: `tests/t229-modelo-preferido.test.ts` y `tests/e2e/t229-modelo-preferido.spec.ts`. Lo pruebas en Q-474.
 **R-185 y R-186 hechos (2026-12-08):** la barra de abajo muestra el uso de Codex al lado del de Claude («Claude 5 h · Semana | Codex 5 h · Semana», sus ventanas como las dice Codex) y el detalle trae las dos; si Claude no tiene sesión o no arranca y Codex sí, la señal de Claude va en gris («se trabaja con Codex»), no en rojo. Pruebas: `tests/r185-uso-codex.test.ts` y `tests/e2e/r185-uso-codex.spec.ts`. Sigue T-229 (R-184), el modelo preferido por proveedor.
@@ -56,6 +57,8 @@
   - [x] Que el selector de la conversación del avance solo muestre con qué modelo trabaja de verdad (T-268)
 - [x] Que Codex pueda usar la PC desde Iridium: hoy su consola de la PC no arranca (T-264)
 - [x] Probar que Codex usa la PC desde Iridium (la comprobó el evaluador con el Codex real, `evidencia/T-264.md`; D-348)
+- [x] Que Codex se recupere solo si deja de contestar y no se cambie por Claude sin decirlo (T-341, D-405)
+- [ ] Confirmar con el registro de la otra PC qué le pasó a Codex (Q-570, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -137,5 +140,10 @@
 - Sin «Usar la PC», sin `cua_repl`; sin la app de escritorio, la conversación va como antes. Lo comprobó otra IA: `evidencia/T-264.md`.
 **Pruebas:** `tests/t264-pc-codex.test.ts` (11); `pnpm test` entero con 2 fallas de tiempos (`pa10-enjambre`, `t128-ventana-actualizando`) que pasan solas; `pnpm typecheck` y biome sin errores.
 
+### T-341 — Codex se recupera solo (2026-12-24)
+**Leer antes:** D-405; sus criterios, en `trabajo.md` › T-341.
+**Hecho:** `motor/codex.ts` descarta la conexión que no llegó a estar lista; `compartido/puente.ts` › `conCodex` junta lo que contestó Codex con el estado (`codexFalla` si no contestó) y `modelosSabidos` evita cambiar lo elegido sin saber; `ipc/puente.ts` › `seguirCodex` lo anota en el registro («Codex: no contesta — …») y vuelve a probar; `repartidor.ts` separa las fallas de cada IA.
+**Pruebas:** `tests/t341-codex-no-contesta.test.ts`, `tests/e2e/t341-codex-no-contesta.spec.ts`; `IRIDIUM_FALSO_CODEX=no-contesta` falla las dos primeras veces. El Codex real de esta PC contesta. `evidencia/T-341.md`.
+
 ## Próximo paso
-Nada pendiente: el selector del avance solo (T-268) y la PC de Codex (Q-504, cerrada por el evaluador, D-348), hechos. Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228), probado en Q-459: todo bien. El proveedor y el modelo preferido en Ajustes (T-229, D-326), hechos; aprobado provisionalmente en Q-474 (2026-12-11): se mira con el uso. Lo que salga del uso va a `trabajo.md` con `Frente: OpenAI`.
+Con el registro de la otra PC (Q-570), confirmar qué le pasó a Codex. Lo de antes: Nada pendiente: el selector del avance solo (T-268) y la PC de Codex (Q-504, cerrada por el evaluador, D-348), hechos. Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228), probado en Q-459: todo bien. El proveedor y el modelo preferido en Ajustes (T-229, D-326), hechos; aprobado provisionalmente en Q-474 (2026-12-11): se mira con el uso. Lo que salga del uso va a `trabajo.md` con `Frente: OpenAI`.

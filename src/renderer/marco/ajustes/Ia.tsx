@@ -91,12 +91,15 @@ function CuentaCodex() {
       ? 'sin-sesion'
       : motor.tipo === 'verificando'
         ? 'verificando'
-        : 'sin-codex'
+        : motor.codexFalla
+          ? 'falla'
+          : 'sin-codex'
   const texto = {
     verificando: 'Comprobando la sesión de Codex…',
     'con-sesion': `Sesión iniciada · ${cuenta ? detalleCodex(cuenta.plan, cuenta.uso?.usado ?? null) : ''}. Es la misma de Codex en VS Code y la terminal.`,
     'sin-sesion':
       'Sin sesión: sus modelos no aparecen en el chat. Codex ya viene con Iridium, no hay que instalar nada: se abre el navegador para entrar con tu cuenta de ChatGPT.',
+    falla: 'Codex no contesta. Iridium vuelve a probar solo; también puedes reintentar ahora.',
     'sin-codex':
       'Codex viene con Iridium (no hay que instalar nada), pero no respondió. Cierra Iridium y vuelve a abrirlo; si sigue igual, instala Iridium de nuevo.',
   }[estado]
@@ -130,12 +133,44 @@ function CuentaCodex() {
           {entrando ? 'Esperando el navegador…' : cuenta ? 'Cambiar de cuenta' : 'Iniciar sesión'}
         </button>
       )}
+      {motor.codexFalla && !entrando && <ReintentarCodex conMotivo={Boolean(cuenta) || sinSesion} />}
       {fallo && !entrando && (
         <span className="expl" role="status">
           No quedó con la sesión iniciada: prueba de nuevo.
         </span>
       )}
     </Ajuste>
+  )
+}
+
+/** Codex no contestó (T-341): Reintentar le pregunta de nuevo. `conMotivo`: si lo de al lado no dice qué pasa. */
+export function ReintentarCodex({ conMotivo }: { conMotivo: boolean }) {
+  const falla = usarEstado((s) => s.motor.codexFalla)
+  const [probando, setProbando] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        className="boton secundario chico"
+        disabled={probando}
+        title={falla}
+        onClick={() => {
+          setProbando(true)
+          void window.iridium
+            .reintentarCodex()
+            .catch(() => {})
+            .finally(() => setProbando(false))
+        }}
+      >
+        <Icono nombre={probando ? 'sync' : 'reintentar'} gira={probando} />
+        {probando ? 'Probando…' : 'Reintentar'}
+      </button>
+      {conMotivo && (
+        <span className="expl" role="status">
+          Codex no contestó la última vez. Iridium vuelve a probar solo.
+        </span>
+      )}
+    </>
   )
 }
 
@@ -346,6 +381,8 @@ function ConQueArranca({ cambiar }: PropsSeccion) {
   const modelos = modelosDelMotor(motor)
   const deClaude = modelos.filter((m) => m.motor !== 'codex')
   const deCodex = modelos.filter((m) => m.motor === 'codex')
+  // Si ya estaba elegido y Codex no contesta, sigue elegido (T-341).
+  const codexElegible = deCodex.length > 0 || (p.ia === 'codex' && motor.codexFalla !== undefined)
   const poner = (cambio: Partial<IaPreferida>) => void cambiar({ iaPreferida: { ...p, ...cambio } })
   const elegirIa = (ia: 'claude' | 'codex') => {
     // Codex sin un modelo elegido toma el primero que ofrece, con el esfuerzo más bajo (D-242).
@@ -368,7 +405,7 @@ function ConQueArranca({ cambiar }: PropsSeccion) {
           <input
             type="radio"
             name="ia-preferida"
-            checked={p.ia === 'claude' || deCodex.length === 0}
+            checked={p.ia === 'claude' || !codexElegible}
             onChange={() => elegirIa('claude')}
           />
           <span>Claude</span>
@@ -377,8 +414,8 @@ function ConQueArranca({ cambiar }: PropsSeccion) {
           <input
             type="radio"
             name="ia-preferida"
-            disabled={deCodex.length === 0}
-            checked={p.ia === 'codex' && deCodex.length > 0}
+            disabled={!codexElegible}
+            checked={p.ia === 'codex' && codexElegible}
             onChange={() => elegirIa('codex')}
           />
           <span>Codex</span>
@@ -413,7 +450,11 @@ function ConQueArranca({ cambiar }: PropsSeccion) {
         </div>
       )}
       {p.ia === 'codex' && deCodex.length === 0 && (
-        <span className="expl">Codex no está disponible ahora: se empieza con Claude.</span>
+        <span className="expl">
+          {motor.codexFalla
+            ? 'Codex no contesta ahora. Lo elegido queda: no se cambia a Claude.'
+            : 'Codex no está disponible ahora: se empieza con Claude.'}
+        </span>
       )}
     </Ajuste>
   )
