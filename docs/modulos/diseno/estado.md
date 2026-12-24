@@ -1,7 +1,7 @@
 # Estado del módulo: Diseño
 
 **Tipo:** sección (un «Claude Design» local dentro de Iridium; T-5, D-102)
-**Última actualización:** 2026-12-21
+**Última actualización:** 2026-12-24
 **Nivel de protección:** hereda P2.
 **Toca:** `src/renderer/secciones/proyecto/diseno/` · `src/main/app/diseno.ts` · `src/main/core/diseno/` · `src/main/infra/diseno/`
 
@@ -53,6 +53,7 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 - [x] Construir elegir entre tres opciones lado a lado: Otras tres, Más como esta y Mezclar dos (DI-I5, D-363)
 - [x] Probar elegir entre tres opciones con una pantalla tuya (T-261, Q-525)
 - [x] Que las secciones de Pantallas se entiendan: el índice por lugar de la app y una lista a la izquierda (T-293, D-371)
+- [x] En un juego, la captura del motor manda cuando apruebas la pantalla (T-347, D-413)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -84,6 +85,12 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 El orden es el de Q-151 (D-106). El detalle de cada una, en `diseno-tecnico.md` › Iteraciones.
 
 ## Log de iteraciones
+### Las capturas del juego — 2026-12-24 (T-347, R-226, D-413)
+- **Criterios** (antes de construir): los ocho de `trabajo.md` › T-347.
+- **Qué cambia para vos:** en un juego, una pantalla aprobada se ve en Diseño con su captura del motor y su fecha («En el juego · 24 dic»); agrandada, se pasa de la captura a la maqueta. Hecha pero sin aprobar, dice «Captura sin aprobar» y deja ver las dos. Una pantalla puede tener solo su captura, y una pregunta que la cita la muestra. En una app nada cambia.
+- **Dónde:** `compartido/captura-juego.ts` (cuál es y cuándo manda), `app/diseno.ts` › `capturaDe`, el protocolo `maqueta:` (la página que dibuja una imagen), la regla `diseno` del control, `core/citado.ts`, el celular y la sección. El detalle, en `diseno-tecnico.md` › La captura del juego.
+- **El evaluador aparte** (`docs/evidencia/T-347.md`): los 8 criterios andan. Encontró que en una app una pregunta que nombra una captura pasaba a mostrarla y que cambiaba una miniatura; arreglado y vuelto a mirar. También que Revisión llamaba «maqueta» a la captura, arreglado. Queda como estaba, igual que en las maquetas: si la imagen se reemplaza mientras la miras agrandada, al volver sigue el punto.
+- **Verificado:** `tests/t347-captura-juego.test.ts` (11) y, con la app abierta, `t347-captura-juego.spec.ts` (3) y las 15 vecinas (Diseño, F8, lo citado y las imágenes del chat); typecheck y lint; de la suite de reglas y disco (2838) falló una con la PC cargada, `app-conversacion` › si Iridium se cierra a la mitad de un turno, que no toca esto y sola pasa. En el celular está probado el dibujo que manda la PC, no la app abierta.
 ### Las secciones de Pantallas — 2026-12-21 (T-293, R-214, D-371)
 - **Criterios:**
   1. En Diseño › Pantallas de un proyecto con más de una sección, a la izquierda hay una lista con cada sección y su cuenta, en el orden del índice; con una sola sección no hay lista.

@@ -1,5 +1,7 @@
 // Reglas de las preguntas (OR-2, A-13 a A-15): lo que está en «Preguntas abiertas» es una `Q-n` bien escrita, y las
 // pruebas no viven en otra sección. Se lee con los mismos lectores que la pantalla.
+import { esCaptura } from '../../../compartido/captura-juego'
+import { tipoDeFicha } from '../../../compartido/tipos-proyecto'
 import { queFallaEnPregunta } from '../cabezas'
 import { maquetasCitadas } from '../citado'
 import { avisosDeInforme, informeCitado, NOVEDAD_GASTO } from '../comprobado'
@@ -230,7 +232,7 @@ export const reglaPreguntas: Regla = (a) => {
   const alDia = alDiaConDecide(readme)
   return a.estados.flatMap((e) => [
     ...avisosDeEstado(e, frentes, vistas, alDia),
-    ...maquetasQueFaltan(e, a.diseno ?? null),
+    ...maquetasQueFaltan(e, a.diseno ?? null, tipoDeFicha(a.ficha) === 'juego'),
     ...comprobadosQueFaltan(e, a.documentos ?? []),
   ])
 }
@@ -282,7 +284,7 @@ export const reglaEvidencia: Regla = (a) => {
  * Las maquetas que cita una pregunta por su ruta (`diseno/pantallas/tienda.html`) y no están en `docs/diseno/`: la
  * tarjeta las muestra a la vista (T-222, D-332) y una que falta sale como «No se encontró la maqueta».
  */
-function maquetasQueFaltan(a: ArchivoLeido, diseno: ArchivosDiseno | null): Aviso[] {
+function maquetasQueFaltan(a: ArchivoLeido, diseno: ArchivosDiseno | null, juego: boolean): Aviso[] {
   const hay = new Set([...(diseno?.existentes ?? [])].map((x) => x.toLowerCase()))
   const avisos: Aviso[] = []
   for (const q of leerPreguntas(a.texto))
@@ -291,7 +293,7 @@ function maquetasQueFaltan(a: ArchivoLeido, diseno: ArchivosDiseno | null): Avis
       q.contexto,
       ...q.opciones.map((o) => `${o.texto} ${o.cambia ?? ''}`),
     ]))
-      if (!hay.has(archivo.toLowerCase()))
+      if (!hay.has(archivo.toLowerCase()) && (juego || !esCaptura(archivo)))
         avisos.push({
           regla: 'preguntas',
           archivo: a.ruta,

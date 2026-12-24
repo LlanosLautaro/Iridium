@@ -329,6 +329,7 @@
 | D-410 | 2026-12-24 | Agentes | 2 | El evaluador sigue como está, sin lentes, y Agentes se cierra | vigente |
 | D-411 | 2026-12-24 | general | 10 | Cada conversación recuerda su modelo y su esfuerzo, y vuelven con ella | vigente |
 | D-412 | 2026-12-24 | En paralelo | 10 | La sección del Director se sigue llamando Frentes, y las apps conservan sus hitos a la vista hasta la operación | vigente |
+| D-413 | 2026-12-24 | Diseño | 10 | En un juego, el HTML es para decidir y la captura del motor manda al aprobarse | vigente |
 
 ---
 
@@ -7285,3 +7286,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El nombre lo eligió el usuario. Los hitos los supuso él y el evaluador coincidió: dicen qué se puede hacer ya, y el Director, quién lo hace y cuándo. En una app los pasos dependen uno del otro; en un juego, casi nunca.
 
 **Consecuencias:** Reemplaza el nombre «hilos» de D-407. Las maquetas aprobadas no mostraban el hito, el visto bueno ni el trabajo sin frente: se suman tres, que faltan aprobar. Se revisa si en la etapa 5 el usuario no mira el hito, o si varias apps quedan frenadas por portones que no evitan rehacer trabajo.
+
+## D-413 — En un juego, el HTML es para decidir y la captura del motor manda al aprobarse
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** Diseño
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** En R-226 el usuario vio que cada pantalla de su juego se hacía dos veces, en HTML y en el motor, y propuso permitir capturas aunque se pierda el F8 por elemento. Otra IA criticó la propuesta y el usuario aprobó lo que quedó.
+
+**Opciones consideradas:**
+1. El HTML para decidir o comparar y la captura cuando la pantalla se aprueba en el motor (elegida): no se mantienen dos, y se sigue pudiendo elegir antes de construir
+2. Solo capturas: nada se hace dos veces, pero no hay qué mirar antes de construir ni opciones para comparar
+3. Solo HTML, como hasta ahora: todo se toca y se comenta por elemento, pero se mantiene dos veces y se aleja de lo que hay en el juego
+
+**Decisión:** En un juego, una maqueta por pantalla y sin imitar mecánicas. La captura va en `docs/diseno/app-hoy/` con el nombre de su maqueta; con la fecha en «En la app», manda ella y la maqueta no se actualiza más. Una pantalla puede tener solo su captura. Las maquetas que ya existen quedan como están. En una app o una herramienta nada cambia.
+
+**Motivo:** En una app buena parte del HTML pasa al producto; en un motor de juego, nada.
+
+**Consecuencias:** Sobre una captura, F8 comenta la imagen y no un elemento, y no se puede tocar. Una captura envejece sin aviso: por eso muestra su fecha. Se usa la carpeta y la columna que ya existían, sin formato nuevo (DS-7).

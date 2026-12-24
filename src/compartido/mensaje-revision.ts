@@ -3,6 +3,7 @@
 // igual al releer la conversación guardada, también la que se abrió en VS Code. Sin dependencias: lo usan los dos lados.
 // Mandar a la IA desde la sección Revisión no lo envía: lo deja citado en el campo de la conversación, como una idea
 // (R-101); sale con lo que escriba el usuario, y en el hilo la cita se ve igual como tarjeta.
+import { esCaptura } from './captura-juego'
 import type { Cita } from './citas'
 
 export interface MensajeComentario {
@@ -29,7 +30,12 @@ export function armarMensaje(c: {
   elemento?: string | null
 }): string {
   const pistas: string[] = []
-  if (c.maqueta) pistas.push(`Dónde: la maqueta ${c.maqueta} (corrígela ahí, no en el código)`)
+  if (c.maqueta)
+    pistas.push(
+      esCaptura(c.maqueta.replace(/^docs\/diseno\//, ''))
+        ? `Dónde: la captura ${c.maqueta} (corrige la pantalla en el juego y reemplaza la captura)`
+        : `Dónde: la maqueta ${c.maqueta} (corrígela ahí, no en el código)`,
+    )
   else if (c.plugin)
     pistas.push(
       `Dónde: el plugin .iridium/plugins/${c.plugin}/${c.elemento ? `, elemento ${c.elemento}` : ''} (corrígelo ahí o, si es contenido, en el archivo del proyecto que el plugin muestra)`,

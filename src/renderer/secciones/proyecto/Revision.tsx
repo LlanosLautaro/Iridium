@@ -5,7 +5,9 @@
 // uno hecho se puede Reabrir con una nota. La lista se relee sola cuando la IA cierra uno.
 // La nota se corrige en el detalle y un comentario se elimina, con confirmación, desde la fila o el detalle: va a la
 // papelera con su captura (T-195, R-155, R-156).
+
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { esCaptura } from '../../../compartido/captura-juego'
 import { citaComentario } from '../../../compartido/mensaje-revision'
 import type { ListaComentarios, VistaComentario } from '../../../compartido/puente'
 import { usarEstado, vistaDe } from '../../estado'
@@ -48,6 +50,10 @@ const corto = (a: { ruta: string; linea: number }) => `${a.ruta.split('/').at(-1
 
 /** La maqueta como la nombra la sección Diseño: `pantallas/mapa.html` → `mapa.html`. */
 const maquetaCorta = (ruta: string) => ruta.replace(/^docs\/diseno\//, '').replace(/^pantallas\//, '')
+
+/** Lo que se comentó en Diseño: una maqueta o la captura de un juego (T-347). */
+const queEsMaqueta = (ruta: string) =>
+  esCaptura(ruta.replace(/^docs\/diseno\//, '')) ? 'la captura' : 'la maqueta'
 
 export function useCaptura(ruta: string, codigo: string, conCaptura: boolean): string | null | undefined {
   const clave = `${ruta}|${codigo}`
@@ -263,7 +269,7 @@ function Fila({
           <span className="rv-donde">
             {c.maqueta ? (
               <>
-                la maqueta <code>{maquetaCorta(c.maqueta.ruta)}</code>
+                {queEsMaqueta(c.maqueta.ruta)} <code>{maquetaCorta(c.maqueta.ruta)}</code>
                 {!c.maqueta.existe && ' · ya no está'}
               </>
             ) : c.plugin ? (
@@ -590,11 +596,14 @@ function Detalle({ ruta, c }: { ruta: string; c: VistaComentario }) {
                 title="Abrirla grande en Diseño"
                 onClick={() => c.maqueta && abrirMaqueta(ruta, c.maqueta.ruta.replace(/^docs\/diseno\//, ''))}
               >
-                la maqueta {c.maqueta.ruta}
+                {queEsMaqueta(c.maqueta.ruta)} {c.maqueta.ruta}
               </button>
             ) : (
               <>
-                <span className="ya-no">la maqueta {c.maqueta.ruta}</span> · ya no está
+                <span className="ya-no">
+                  {queEsMaqueta(c.maqueta.ruta)} {c.maqueta.ruta}
+                </span>{' '}
+                · ya no está
               </>
             )
           ) : c.plugin ? (

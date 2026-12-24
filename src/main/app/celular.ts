@@ -1,5 +1,7 @@
 // Lo que ve el celular (frente Android, D-255 › 3): las respuestas en su formato, armadas con lo mismo que usa la
 // pantalla de la PC. Sin rutas: cada proyecto va con su identificador (`idDeProyecto`).
+
+import { loQueSeVe, paginaDe } from '../../compartido/captura-juego'
 import type {
   AnteriorCelular,
   AppCelular,
@@ -862,6 +864,11 @@ export function maquetaDeArchivo(
     for (const m of g.maquetas)
       for (const x of [m, ...m.versiones])
         if (x.archivo.toLowerCase() === buscado)
-          return x.rota ? null : { archivo: x.archivo, huella: x.huella }
+          return x.rota
+            ? null
+            : { archivo: x.captura === undefined ? x.archivo : paginaDe(loQueSeVe(x)), huella: x.huella }
+        // La captura del juego citada por su nombre, aunque todavía no mande (T-347).
+        else if (x.captura?.archivo.toLowerCase() === buscado)
+          return { archivo: paginaDe(x.captura.archivo), huella: x.huella }
   return null
 }

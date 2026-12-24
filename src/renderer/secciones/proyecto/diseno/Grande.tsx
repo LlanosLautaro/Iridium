@@ -4,7 +4,9 @@
 // índice ofrece Tres opciones y, si tiene, Opciones · N, que las pone lado a lado (DI-I4, DI-I5). Con una dirección puesta, sus
 // tokens van encima de los de la maqueta (`insertCSS`) y la cabecera lo dice.
 import { useEffect, useRef, useState } from 'react'
+import { diaCorto } from '../../../../compartido/captura-juego'
 import type { MaquetaVista } from '../../../../compartido/diseno'
+import { Filtros } from '../../../ui/Cabecera'
 import { Icono } from '../../../ui/Icono'
 import { useAtrasAlLienzo } from './atras'
 
@@ -45,6 +47,7 @@ export function Grande({
   tresOpciones = null,
   trabajando = false,
   direccion = null,
+  maquetaDe = null,
 }: {
   /** La carpeta `docs/diseno/` como `file://…/`. */
   carpeta: string
@@ -64,6 +67,8 @@ export function Grande({
   trabajando?: boolean
   /** La dirección puesta: su nombre y sus tokens, que van encima de los de la maqueta; o null. */
   direccion?: { nombre: string; css: string } | null
+  /** En un juego (T-347), la maqueta de la pantalla que se ve si además tiene su captura: se pasa de una a la otra. */
+  maquetaDe?: string | null
 }) {
   const vista = useRef<Webview>(null)
   // La que se ve: cambia si un enlace de la maqueta lleva a otra (puede no estar en el índice).
@@ -191,6 +196,7 @@ export function Grande({
   }
 
   const nombre = m?.nombre ?? actual
+  const captura = m?.captura ?? null
   const numero = i >= 0 ? `${i + 1} de ${maquetas.length}` : null
 
   return (
@@ -208,8 +214,26 @@ export function Grande({
         <span className="di-grande-t" aria-live="polite">
           <b>{nombre}</b>
           {numero && <span className="sub"> · {numero}</span>}
+          {captura && actual === captura.archivo && (
+            <span className="sub">
+              {' '}
+              · captura del {diaCorto(captura.fecha)}
+              {captura.aprobada ? '' : ', sin aprobar'}
+            </span>
+          )}
           {direccion && <span className="sub"> · con «{direccion.nombre}»</span>}
         </span>
+        {captura && maquetaDe && (
+          <Filtros
+            filtros={[
+              { clave: captura.archivo, nombre: 'En el juego' },
+              { clave: maquetaDe, nombre: 'Maqueta' },
+            ]}
+            elegido={actual}
+            elegir={elegir}
+            etiqueta="Ver la captura del juego o la maqueta"
+          />
+        )}
         {verVersiones && versiones > 0 && (
           <button
             type="button"
@@ -242,7 +266,7 @@ export function Grande({
           className="boton sin-fondo chico"
           aria-pressed={comentando}
           onClick={comentar}
-          title="Comentar esta maqueta (F8 con el foco en ella)"
+          title={`Comentar esta ${captura && actual === captura.archivo ? 'captura' : 'maqueta'} (F8 con el foco en ella)`}
         >
           <Icono nombre="revision" />
           {comentando ? 'Comentando' : 'Comentar'}

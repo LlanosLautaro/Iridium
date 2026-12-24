@@ -5,7 +5,9 @@ import { createHash } from 'node:crypto'
 import { readdir, readFile, rm, rmdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { capturasDe, esCaptura, maquetaDeCaptura } from '../../compartido/captura-juego'
 import type {
+  CapturaVista,
   DireccionVista,
   GrupoMaquetas,
   MaquetaVista,
@@ -13,6 +15,7 @@ import type {
   VersionVista,
   VistaDiseno,
 } from '../../compartido/diseno'
+import { tipoDeFicha } from '../../compartido/tipos-proyecto'
 import {
   archivoAnterior,
   comoAnterior,
@@ -55,6 +58,8 @@ interface Carpeta {
   base: string
   existentes: Set<string>
   marcas: Map<string, Marca>
+  /** Es un juego: sus pantallas pueden mostrar la captura del motor (T-347). */
+  juego: boolean
   leer(archivo: string): Promise<string | null>
 }
 
@@ -72,8 +77,10 @@ async function abrirCarpeta(proyecto: string, lista: string[]): Promise<Carpeta>
     }),
   )
   const textos = new Map<string, Promise<string | null>>()
+  const ficha = await readFile(join(proyecto, '.proyecto.json'), 'utf8').catch(() => null)
   return {
     base,
+    juego: tipoDeFicha(ficha) === 'juego',
     existentes: new Set(marcas.keys()),
     marcas,
     leer: (archivo) => {
@@ -95,6 +102,24 @@ function msDeFecha(fecha: string | null): number | null {
   return new Date(a ?? 0, (me ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0, 59, 999).getTime()
 }
 
+/** `AAAA-MM-DD` (hora de la PC). */
+function diaDe(ms: number): string {
+  const d = new Date(ms)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** La captura del juego de una pantalla (T-347): la que lleva su nombre o, si la pantalla es solo una captura, ella. */
+function capturaDe(c: Carpeta, archivo: string, enLaApp: string | null): CapturaVista | null {
+  const captura = esCaptura(archivo)
+    ? c.existentes.has(archivo)
+      ? archivo
+      : undefined
+    : capturasDe(archivo, c.existentes)[0]
+  if (!captura) return null
+  const fecha = enLaApp?.slice(0, 10) ?? diaDe(c.marcas.get(captura)?.ms ?? 0)
+  return { archivo: captura, fecha, aprobada: enLaApp !== null }
+}
+
 /** Una maqueta: su huella (con lo que usa), si está rota y si está pendiente de pasar al código. */
 async function maqueta(
   c: Carpeta,
@@ -103,8 +128,10 @@ async function maqueta(
   enLaApp: string | null,
   vistos: ReadonlyMap<string, string> | null,
 ): Promise<MaquetaVista> {
-  const html = c.existentes.has(archivo) ? await c.leer(archivo) : null
-  let rota: string | null = html === null ? `Falta ${archivo}` : null
+  const captura = c.juego ? capturaDe(c, archivo, enLaApp) : undefined
+  const soloCaptura = c.juego && esCaptura(archivo)
+  const html = !soloCaptura && c.existentes.has(archivo) ? await c.leer(archivo) : null
+  let rota: string | null = html === null && !(soloCaptura && captura) ? `Falta ${archivo}` : null
   const usados = new Set<string>([archivo])
   for (const r of html === null ? [] : referenciasDe(html, 'html')) {
     if (noEsArchivo(r.valor) || esDeLaRed(r.valor)) continue
@@ -123,6 +150,7 @@ async function maqueta(
       if (destino && c.existentes.has(destino)) usados.add(destino)
     }
   }
+  if (captura) usados.add(captura.archivo)
   const huella = createHash('sha1')
     .update(
       [...usados]
@@ -140,10 +168,12 @@ async function maqueta(
     nombre: nombre || (html ? tituloDe(html) : null) || archivo,
     huella,
     cambiada: vistos !== null && visto !== huella,
-    rota,
+    // Con la captura aprobada se ve ella: que a la maqueta le falte algo ya no importa.
+    rota: captura?.aprobada ? null : rota,
     enLaApp,
-    pendiente: pasada === null || ultimo > pasada,
+    pendiente: captura?.aprobada ? false : pasada === null || ultimo > pasada,
     versiones: [],
+    ...(captura === undefined ? {} : { captura }),
   }
 }
 
@@ -310,10 +340,13 @@ export async function marcarVista(
   const lista = await listarDiseno(proyecto)
   if (!lista?.includes(archivo)) return
   await abiertos?.abrir(proyecto, archivo)
-  if (!/\.html?$/i.test(archivo)) return
+  if (!/\.html?$/i.test(archivo) && !esCaptura(archivo)) return
   const c = await abrirCarpeta(proyecto, lista)
-  const m = await maqueta(c, archivo, '', null, null)
-  await vistos.marcar(proyecto, { [archivo]: m.huella })
+  // Mirar la captura es mirar su pantalla: el punto es uno solo, el de la maqueta si la tiene (T-347).
+  const suMaqueta = maquetaDeCaptura(archivo)
+  const pantalla = suMaqueta && c.existentes.has(suMaqueta) ? suMaqueta : archivo
+  const m = await maqueta(c, pantalla, '', null, null)
+  await vistos.marcar(proyecto, { [pantalla]: m.huella })
 }
 
 /**

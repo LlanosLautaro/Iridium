@@ -4,6 +4,7 @@
 // vista. Rota, muestra el motivo.
 // Si tiene otras versiones (DI-I4), lo dice junto al nombre; una versión nueva sin mirar también lleva el punto.
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { diaCorto, esCaptura, loQueSeVe, paginaDe } from '../../../../compartido/captura-juego'
 import type { MaquetaVista } from '../../../../compartido/diseno'
 
 /** Para qué tamaño se dibujan las maquetas (`diseno-tecnico.md` › Las maquetas). */
@@ -42,7 +43,8 @@ export function Miniatura({
   const vivas = useContext(MaquetasVivas)
   const [aLaVista, setALaVista] = useState(false)
   const escala = ancho / ANCHO_MAQUETA
-  const url = `${base}${maqueta.archivo}`
+  // En un juego, la captura del motor cuando la pantalla ya está aprobada (T-347).
+  const url = `${base}${maqueta.captura === undefined ? maqueta.archivo : paginaDe(loQueSeVe(maqueta))}`
   /** La última captura que llegó (aunque sea de una huella anterior: mientras llega la nueva, se ve la de antes). */
   const [captura, setCaptura] = useState<{ url: string; datos: string } | null>(null)
   /** Sin captura todavía (o si no se pudo sacar), la maqueta viva. */
@@ -90,7 +92,30 @@ export function Miniatura({
   const versiones = n === 0 ? null : n === 1 ? '1 opción' : `${n} opciones`
   const cambio = maqueta.cambiada || maqueta.versiones.some((v) => v.cambiada)
   const enApp = maqueta.enLaApp !== null
-  const queEs = !marca ? null : enApp ? 'En la app' : 'Propuesta'
+  const suya = maqueta.captura
+  const enJuego = suya !== undefined
+  const queEs = !marca
+    ? null
+    : enApp
+      ? enJuego
+        ? `En el juego${suya ? ` · ${diaCorto(suya.fecha)}` : ''}`
+        : 'En la app'
+      : suya
+        ? 'Captura sin aprobar'
+        : 'Propuesta'
+  const porQue = enJuego
+    ? enApp
+      ? suya
+        ? `Captura del juego, del ${diaCorto(suya.fecha)}`
+        : `En el juego desde el ${diaCorto(maqueta.enLaApp ?? '')}, sin captura`
+      : suya
+        ? `Captura del ${diaCorto(suya.fecha)}${esCaptura(maqueta.archivo) ? '' : ': ábrela para compararla con la maqueta'}`
+        : 'Todavía no está en el juego'
+    : enApp
+      ? maqueta.pendiente
+        ? `Pasada a la app el ${maqueta.enLaApp}; cambió después`
+        : `Pasada a la app el ${maqueta.enLaApp}`
+      : 'Todavía no está en la app'
   const etiqueta = `${maqueta.nombre}${queEs ? `, ${queEs.toLowerCase()}` : ''}${versiones ? `, ${versiones}` : ''}${cambio ? ' (cambió)' : ''}${maqueta.rota ? `: ${maqueta.rota}` : ''}`
   return (
     <button
@@ -136,16 +161,7 @@ export function Miniatura({
         {cambio && <span className="di-punto" aria-hidden="true" />}
       </span>
       {queEs && (
-        <span
-          className={enApp ? 'di-que en-app' : 'di-que'}
-          title={
-            enApp
-              ? maqueta.pendiente
-                ? `Pasada a la app el ${maqueta.enLaApp}; cambió después`
-                : `Pasada a la app el ${maqueta.enLaApp}`
-              : 'Todavía no está en la app'
-          }
-        >
+        <span className={enApp ? 'di-que en-app' : 'di-que'} title={porQue}>
           {queEs}
         </span>
       )}

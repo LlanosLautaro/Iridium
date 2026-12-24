@@ -1,7 +1,10 @@
 // Casos de uso de Pendientes (I-3, H-9, H-10, H-11, F-3): los pendientes de un proyecto con lo que citan, responder
 // en `docs/respuestas/Q-n.md` y guardar a medias. Los documentos de cada proyecto quedan en memoria (lectores del
 // Gestor, D-026): en cada pedido solo se releen los que cambiaron en el disco.
+
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { esCaptura } from '../../compartido/captura-juego'
 import type { ImagenPegada } from '../../compartido/notas'
 import type {
   CitadoAVista,
@@ -13,6 +16,7 @@ import type {
   SeDecideVista,
 } from '../../compartido/puente'
 import { type Borrador, borradorVacio, PROVISIONAL, tieneAlgo } from '../../compartido/respuestas'
+import { tipoDeFicha } from '../../compartido/tipos-proyecto'
 import type { ContenidoDocumento, ScriptVista } from '../../compartido/visor'
 import {
   dibujoDe,
@@ -329,6 +333,8 @@ function scriptsCitados(
 interface DisenoDelProyecto {
   archivos: ReadonlySet<string>
   nombres: ReadonlyMap<string, string>
+  /** Solo en un juego una captura de `app-hoy/` se muestra como una maqueta (T-347). */
+  juego: boolean
 }
 
 async function disenoDe(ruta: string, d: DocumentosProyecto): Promise<DisenoDelProyecto> {
@@ -338,7 +344,9 @@ async function disenoDe(ruta: string, d: DocumentosProyecto): Promise<DisenoDelP
   if (readme !== null)
     for (const p of leerIndice(readme).pantallas)
       if (p.archivo && p.nombre) nombres.set(p.archivo.toLowerCase(), p.nombre)
-  return { archivos: new Set((lista ?? []).map((a) => a.toLowerCase())), nombres }
+  const ficha = await readFile(join(ruta, '.proyecto.json'), 'utf8').catch(() => null)
+  const juego = tipoDeFicha(ficha) === 'juego'
+  return { archivos: new Set((lista ?? []).map((a) => a.toLowerCase())), nombres, juego }
 }
 
 /**
@@ -354,6 +362,7 @@ function citadoDe(
   yaSeVe: (ruta: string, ancla: string) => boolean = () => false,
 ): CitadoAVista {
   const maquetas = maquetasCitadas(textos)
+    .filter((archivo) => diseno.juego || !esCaptura(archivo))
     .slice(0, TOPE_MAQUETAS)
     .map((archivo) => ({
       archivo,

@@ -40,7 +40,7 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 - [x] Las maquetas de Frentes y de la tarjeta de un juego, solo con sus frentes (T-154, D-406)
 - [x] La tarjeta de todos los proyectos, sin hito, frente ni «por hacer» (T-343, D-408, TP-I4)
 - [x] Construir el juego sin hitos: el framework y sus plantillas, lo que lee Iridium, su control y la novedad para los juegos que ya existen (T-154, TP-I5)
-- [ ] Mirar tu juego con la forma nueva (Q-578)
+- [x] Mirar tu juego con la forma nueva (Q-578)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -54,7 +54,7 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 |---|---|---|
 | TP-I1 | Iridium: el tipo en la ficha, Nuevo proyecto, la tarjeta y su menú, el aviso, el hito 9 con su nombre y la regla del control | hecho (probada en Q-341, 2026-12-02) |
 | TP-I2 | El framework: el campo en la ficha, las secciones «En una herramienta personal» de los hitos 1, 2, 9 y 10, y la novedad | hecho (probada en Q-344, 2026-12-02) |
-| TP-I5 | El juego sin hitos, solo con sus frentes: el framework, sus plantillas, lo que lee Iridium, el control y la novedad (T-154, D-403, D-406) | hecho (comprobado en `evidencia/TP-I5.md`; en prueba en Q-578) |
+| TP-I5 | El juego sin hitos, solo con sus frentes: el framework, sus plantillas, lo que lee Iridium, el control y la novedad (T-154, D-403, D-406) | hecho (comprobado en `evidencia/TP-I5.md`; probado en Q-578, 2026-12-24) |
 | TP-I4 | La tarjeta dice solo qué es, su estado y su tipo (T-343, D-408) | hecho (comprobado en `evidencia/TP-I4.md`) |
 | TP-I3 | El tipo Espacio, sin hitos: el framework, la tarjeta, la sección Trabajo, el control y las novedades por tipo (T-278, D-395) | hecho (comprobado en `evidencia/TP-I3.md`; probado en Q-565) |
 
@@ -150,5 +150,5 @@ Lo hecho:
 **Verificado:** `pnpm test` (1217 pasan; una de la ventanita de actualizar falló una vez con la suite cargada y pasa sola), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (211 pasan; la de Skills › Framework se había quedado atrás con la novedad de TP-I2 y ahora toma la última novedad sola).
 
 ## Próximo paso
-Procesar Q-578 cuando la respondas: cómo se ve tu juego en Frentes y cómo quedó al ponerse al día.
+Nada pendiente: tu juego se entiende sin hitos y se puso al día sin perder nada (Q-578, 2026-12-24).
 **Leer antes:** `juego.md` › Las pantallas; `evidencia/TP-I5.md`.

@@ -6,6 +6,7 @@
 // o descartarla. Los pedidos quedan citados en la conversación, sin mandar (D-196): el usuario agrega lo suyo y elige
 // si van en esa conversación o en una nueva.
 import { type FocusEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { esCaptura, loQueSeVe } from '../../../../compartido/captura-juego'
 import type { EnPapelera, MaquetaVista, PedidoDiseno, VistaDiseno } from '../../../../compartido/diseno'
 import { fichaDe, tarjetaDe, usarEstado, vistaDe } from '../../../estado'
 import { Cabecera, Filtros } from '../../../ui/Cabecera'
@@ -28,7 +29,7 @@ type Tamano = keyof typeof ANCHOS
 function sinPunto(v: VistaDiseno | null, archivos: ReadonlySet<string>): VistaDiseno | null {
   if (v?.tipo !== 'diseno') return v
   const quitar = <T extends MaquetaVista>(m: T): T =>
-    archivos.has(m.archivo) ? { ...m, cambiada: false } : m
+    archivos.has(m.archivo) || (m.captura && archivos.has(m.captura.archivo)) ? { ...m, cambiada: false } : m
   return {
     ...v,
     grupos: v.grupos.map((g) => ({
@@ -142,7 +143,12 @@ export function Diseno({ ruta }: { ruta: string }) {
   const deLienzo = (archivo: string | null) =>
     archivo === null
       ? undefined
-      : enLienzo.find((m) => m.archivo === archivo || m.versiones.some((v) => v.archivo === archivo))
+      : enLienzo.find(
+          (m) =>
+            m.archivo === archivo ||
+            m.captura?.archivo === archivo ||
+            m.versiones.some((v) => v.archivo === archivo),
+        )
 
   /** Mirar unas maquetas las marca vistas (se va el punto). */
   const marcar = useCallback(
@@ -169,7 +175,7 @@ export function Diseno({ ruta }: { ruta: string }) {
     const existe = [
       ...vista.grupos.flatMap((g) => g.maquetas.flatMap((m) => [m, ...m.versiones])),
       ...(vista.sistema.piezas ? [vista.sistema.piezas] : []),
-    ].some((m) => m.archivo === pedida)
+    ].some((m) => m.archivo === pedida || m.captura?.archivo === pedida)
     if (existe) {
       setNoEsta(null)
       agrandar(pedida)
@@ -286,10 +292,13 @@ export function Diseno({ ruta }: { ruta: string }) {
       (e: unknown) => setErrorVersion(`No se pudo: ${e instanceof Error ? e.message : String(e)}`),
     )
   }
+  /** La pantalla de cada captura del juego (T-347): su miniatura es la de la pantalla. */
+  const deCaptura = useRef(new Map<string, string>())
+  deCaptura.current = new Map(enLienzo.flatMap((m) => (m.captura ? [[m.captura.archivo, m.archivo]] : [])))
   // Al volver, el foco queda en la miniatura que se agrandó.
   useEffect(() => {
     if (grande || !volverA.current) return
-    botones.current.get(volverA.current)?.focus()
+    botones.current.get(deCaptura.current.get(volverA.current) ?? volverA.current)?.focus()
     volverA.current = null
   }, [grande])
 
@@ -453,7 +462,13 @@ export function Diseno({ ruta }: { ruta: string }) {
   if (vista?.tipo === 'diseno' && grande) {
     // Una versión, o la de hoy agrandada desde las versiones: las flechas recorren la de hoy y sus versiones.
     const suya = deLienzo(grande)
-    const conVersiones = suya !== undefined && (comparar === suya.archivo || suya.archivo !== grande)
+    const conVersiones =
+      suya !== undefined && (comparar === suya.archivo || suya.versiones.some((v) => v.archivo === grande))
+    // Cada pantalla, con lo que se ve de ella: en un juego, su captura aprobada o la que se eligió arriba (T-347).
+    const comoSeVe = (m: MaquetaVista): MaquetaVista =>
+      m.captura
+        ? { ...m, archivo: m.captura.archivo === grande || m.archivo === grande ? grande : loQueSeVe(m) }
+        : m
     return (
       <>
         <Grande
@@ -462,13 +477,14 @@ export function Diseno({ ruta }: { ruta: string }) {
             grande === 'piezas.html'
               ? maquetas.filter((m) => m.archivo === grande)
               : conVersiones
-                ? [suya, ...suya.versiones]
-                : enLienzo
+                ? [comoSeVe(suya), ...suya.versiones]
+                : enLienzo.map(comoSeVe)
           }
           archivo={grande}
           elegir={agrandar}
           volver={volver}
           quieto={quieto}
+          maquetaDe={suya && !esCaptura(suya.archivo) ? suya.archivo : null}
           versiones={suya?.versiones.length ?? 0}
           verVersiones={suya ? () => verVersiones(suya.archivo) : null}
           tresOpciones={
@@ -745,7 +761,7 @@ export function Diseno({ ruta }: { ruta: string }) {
                           base={conDireccion && baseDir ? baseDir : vista.base}
                           maqueta={conDireccion ? conDir(m) : m}
                           ancho={ANCHOS[tamano]}
-                          agrandar={() => agrandar(m.archivo)}
+                          agrandar={() => agrandar(loQueSeVe(m))}
                           boton={boton(m.archivo)}
                           clave={m.archivo}
                           enTab={conTab === m.archivo}

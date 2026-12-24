@@ -4,14 +4,19 @@
 // líneas de cuadro). La tarjeta los muestra, cada cosa en su cuadro, con topes para que no se vuelva un documento
 // (`modulos/orden/propuesta-lo-que-cita.md` › Qué se muestra). Reglas puras: el disco y el índice entran de afuera.
 
+import { esCaptura, maquetaDeCaptura } from '../../compartido/captura-juego'
+
 /** Cuántas se muestran como mucho de cada cosa (la propuesta › Topes). */
 export const TOPE_MAQUETAS = 4
 export const TOPE_DIBUJOS = 2
 export const TOPE_SITIOS = 3
 
-/** `diseno/pantallas/tienda.html` o `docs/diseno/versiones/tienda/b.html` → `pantallas/tienda.html`… */
+/**
+ * `diseno/pantallas/tienda.html` o `docs/diseno/versiones/tienda/b.html` → `pantallas/tienda.html`…; también la captura
+ * de una pantalla en el juego, `diseno/app-hoy/menu.jpg` (T-347).
+ */
 const MAQUETA =
-  /(?<![\w/.-])(?:docs\/)?diseno\/((?:pantallas|versiones)\/[^\s`'"()<>[\]|,;*]+?\.html?)(?![\w-]|\.\w)/gi
+  /(?<![\w/.-])(?:docs\/)?diseno\/((?:pantallas|versiones)\/[^\s`'"()<>[\]|,;*]+?\.html?|app-hoy\/[^\s`'"()<>[\]|,;*/]+?\.(?:png|jpe?g|webp))(?![\w-]|\.\w)/gi
 
 /** Un enlace entero; lo que lo cierra (un punto, una coma, un paréntesis) no es parte de él. */
 const SITIO = /https:\/\/[^\s`'"<>()[\]|*]+/gi
@@ -118,6 +123,10 @@ export function nombreDeMaqueta(archivo: string, nombres: ReadonlyMap<string, st
   const del = (a: string) => nombres.get(a.toLowerCase())
   const propio = del(archivo)
   if (propio) return propio
+  if (esCaptura(archivo)) {
+    const pantalla = del(maquetaDeCaptura(archivo) ?? '')
+    return pantalla ? `${pantalla} · en el juego` : (archivo.split('/').pop() ?? '').replace(/\.\w+$/, '')
+  }
   const version = /^versiones\/([^/]+)\/([^/]+)\.html?$/i.exec(archivo)
   if (version?.[1] && version[2]) {
     const base = del(`pantallas/${version[1]}.html`) ?? version[1]

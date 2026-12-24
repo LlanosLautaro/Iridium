@@ -5,6 +5,7 @@
 // dibujo (los diagramas los dibuja el vigía de `ui/diagramas.ts`), con «Ver entero». Los sitios, con la Vista previa de
 // un enlace (PZ-17), que Iridium baja una vez y guarda en sus datos; sin ella, la dirección.
 import { type RefObject, useEffect, useRef, useState } from 'react'
+import { esCaptura, paginaDe } from '../../../compartido/captura-juego'
 import type { CitadoAVista, Destino, VistaDeSitio } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
@@ -74,7 +75,7 @@ function MaquetaViva({ url, nombre, tocable }: { url: string; nombre: string; to
 }
 
 const urlDe = (base: string, archivo: string) =>
-  new URL(archivo.split('/').map(encodeURIComponent).join('/'), base).href
+  new URL(paginaDe(archivo).split('/').map(encodeURIComponent).join('/'), base).href
 
 /** La maqueta ampliada sobre la Bandeja oscurecida: viva, con ← → entre las que cita la pregunta. */
 export function MaquetaGrande({
@@ -146,10 +147,11 @@ function Maquetas({ ruta, maquetas }: { ruta: string; maquetas: Maqueta[] }) {
   const abrirMaqueta = usarEstado((s) => s.abrirMaqueta)
   const vivas = maquetas.filter((m) => !m.falta)
   const n = maquetas.length
+  const que = maquetas.every((m) => esCaptura(m.archivo)) ? 'captura' : 'maqueta'
   return (
     <>
       <div className="cab-citado">
-        <span className="que">{n === 1 ? '1 maqueta' : `${n} maquetas`}</span>
+        <span className="que">{n === 1 ? `1 ${que}` : `${n} ${que}s`}</span>
         <span>de Diseño</span>
       </div>
       <div className="tira-capturas maquetas-citadas">

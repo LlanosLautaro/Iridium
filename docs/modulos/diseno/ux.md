@@ -136,6 +136,8 @@ Con D-105 la sección es un «Claude Design» local: **las pantallas son maqueta
   - Criterios de aceptación:
     - [ ] Si el proyecto tiene capturas de la app real (en Iridium, las de `tools/auditoria-ux.ts`), una maqueta agrandada ofrece **La app hoy** y las pone lado a lado. Sin capturas, la opción no aparece: no hace falta un script de capturas por proyecto (D-105).
 
+- En un juego la captura del motor manda cuando la pantalla está aprobada, con la maqueta a un clic (T-347, D-413).
+
 ### Flujos
 #### DS-8 — Entrar a Diseño, mirar y comentar
 ```mermaid

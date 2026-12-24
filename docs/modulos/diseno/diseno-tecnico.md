@@ -52,7 +52,7 @@ docs/diseno/
 ├── pantallas/         # una maqueta por pantalla o por estado: bandeja.html, bandeja-vacia.html…
 ├── versiones/<maqueta>/  # otras versiones de una pantalla: a.html, b.html… (DI-I4)
 ├── direcciones/       # otros juegos de tokens: azul-apagado.css… (DI-I4)
-└── app-hoy/           # (opcional) capturas de la app real, con el nombre de su maqueta: bandeja.png (DS-7)
+└── app-hoy/           # (opcional) capturas de la app real, con el nombre de su maqueta: bandeja.png (DS-7); en un juego, la que manda al aprobarse (T-347)
 ```
 
 ### El índice: `docs/diseno/README.md`
@@ -117,6 +117,13 @@ La extensión de la Revisión solo entra en el marco principal de una página `f
 3. La sección recarga el `iframe` con la huella del archivo en la dirección (`?v=…`, para que no use lo guardado) y el `webview` con `reload()`.
 4. **El punto de «cambiada sin mirar»:** cada maqueta tiene una huella (fecha de modificación y tamaño, también de lo que usa). `diseno.json` en los datos del Centro guarda, por proyecto, la huella que se vio; agrandarla la marca vista. Sin `diseno.json` (la primera vez) todas cuentan como vistas.
 5. **Una rota:** el lector revisa que el archivo exista y que lo que referencia (`href`, `src`) esté; si falta algo, la miniatura muestra su lugar con el motivo («Falta ../piezas.css») en vez de cargarla. Un error de JavaScript adentro no se detecta: la maqueta se ve como quede.
+
+## La captura del juego (T-347, D-413)
+Solo con `"tipo": "juego"` en la ficha; en los demás tipos `app-hoy/` no se mira.
+1. `app-hoy/<maqueta>.jpg` (png, webp) es de `pantallas/<maqueta>.html`. Con fecha en **En la app** está aprobada y se ve ella (`loQueSeVe`); sin fecha, la maqueta. Una fila puede tener la captura en **Archivo**.
+2. `MaquetaVista.captura` lleva su archivo, su fecha (la del índice o, sin ella, la del archivo) y si está aprobada; no está en una app. Entra en la huella de la pantalla: reemplazarla pone el punto y vuelve a dibujar la miniatura.
+3. Para que pase por donde pasan las maquetas (la miniatura, la Bandeja, el celular), el protocolo sirve `app-hoy/menu.jpg.html`: una página que no está en el disco, con la imagen entera y la misma política sin red. La grande carga la imagen por `file://`, donde entra F8: el comentario nombra la captura y el mensaje pide corregir el juego.
+4. El control acepta la captura en el índice de un juego y marca una sin pantalla o dos de la misma.
 
 ## F8 sobre una maqueta
 La extensión y el ayudante no cambian (S-4). Cambia Iridium:

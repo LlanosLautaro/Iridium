@@ -2,9 +2,10 @@
 // piden `maqueta://<id>/<archivo>` y este lado sirve solo archivos de `docs/diseno/` de un proyecto abierto en Diseño,
 // con una política de contenido sin red. La grande usa `file://` y las mismas carpetas deciden qué puede cargar.
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { extname, isAbsolute, join, normalize, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { esCaptura } from '../../../compartido/captura-juego'
 import { carpetaDiseno } from './archivos'
 
 export const ESQUEMA_MAQUETA = 'maqueta'
@@ -27,6 +28,12 @@ const TIPOS: Record<string, string> = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
+}
+
+/** La página de una captura del juego (T-347): la imagen entera, a lo que mida la ventana, sin deformarla. */
+export function paginaDeCaptura(nombre: string): string {
+  const src = encodeURIComponent(nombre).replace(/'/g, '%27')
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Captura</title><style>html,body{margin:0;background:#000}img{display:block;width:100vw;height:100vh;object-fit:contain}</style></head><body><img src="${src}" alt=""></body></html>`
 }
 
 /** Si `ruta` está dentro de `carpeta` (o es ella), sin salir con `..` ni a otro disco o a otra PC (`\\equipo\…`). */
@@ -94,6 +101,18 @@ export class MaquetasAbiertas {
     const archivo = this.archivoDe(url)
     if (!archivo) return new Response('No es una maqueta', { status: 404 })
     try {
+      // `app-hoy/menu.jpg.html`: no existe en el disco, es la página que muestra `app-hoy/menu.jpg`.
+      const captura = archivo.replace(/\.html$/i, '')
+      if (captura !== archivo && esCaptura(captura.split(/[\\/]/).slice(-2).join('/'))) {
+        await stat(captura)
+        return new Response(paginaDeCaptura(captura.split(/[\\/]/).pop() ?? ''), {
+          headers: {
+            'content-type': 'text/html; charset=utf-8',
+            'content-security-policy': POLITICA_MAQUETA,
+            'cache-control': 'no-store',
+          },
+        })
+      }
       const datos = await readFile(archivo)
       return new Response(new Uint8Array(datos), {
         headers: {

@@ -18,6 +18,18 @@ export interface MaquetaVista {
   pendiente: boolean
   /** Sus otras versiones (`versiones/<maqueta>/`, DI-I4), en orden; vacío si no tiene o no puede tener. */
   versiones: VersionVista[]
+  /** Solo en un juego (T-347): su captura del motor, o null si no tiene. En los demás tipos no está. */
+  captura?: CapturaVista | null
+}
+
+/** La captura de una pantalla en el juego (T-347, D-413). */
+export interface CapturaVista {
+  /** Relativo a `docs/diseno/`: `app-hoy/menu.jpg`. */
+  archivo: string
+  /** `AAAA-MM-DD`: la de «En la app» o, sin ella, la del archivo. */
+  fecha: string
+  /** Con fecha en «En la app»: manda la captura y la maqueta deja de actualizarse. */
+  aprobada: boolean
 }
 
 /** Otra versión de una maqueta (DS-5): se mira lado a lado con la de hoy. */

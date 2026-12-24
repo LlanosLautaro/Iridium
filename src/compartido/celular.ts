@@ -740,4 +740,5 @@ export interface ImagenMaquetaCelular {
 }
 
 /** Cómo puede ser el archivo de una maqueta que pide el celular: relativo a `docs/diseno/`, sin salir de ahí. */
-export const ARCHIVO_MAQUETA = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[\w\-. /áéíóúñÁÉÍÓÚÑ]{1,200}\.html?$/
+export const ARCHIVO_MAQUETA =
+  /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[\w\-. /áéíóúñÁÉÍÓÚÑ]{1,200}\.(?:html?|png|jpe?g|webp)$/

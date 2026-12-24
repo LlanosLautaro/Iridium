@@ -1852,3 +1852,32 @@ Trabajando solo con Codex faltan cosas que hoy da Claude: seguir con Codex cuand
 Estado: hecho · Frente: Tipos de proyecto · Fecha: 2026-12-24 · Origen: Q-572, Q-565
 En todos los tipos de proyecto, la tarjeta lleva solo nombre, descripción, estado y tipo: se van el hito, el frente con su paso y «3 por hacer», en la PC y en la fila del celular. Las señales (preguntas, IA trabajando, avisos) quedan. En el mismo cambio, las maquetas de la grilla y lo que el framework dice que va a la tarjeta.
 Hecho el 2026-12-24: la tarjeta y la fila del celular dicen el estado y el tipo («en desarrollo · app»), sin hito, frente ni «por hacer», tampoco al pasar el mouse. Comprobado en `evidencia/TP-I4.md`.
+
+## T-344 — Un frente puede esperar a otro frente
+Estado: nueva · Idea: pedido · Fecha: 2026-12-24
+Un juego se partió en frentes chicos, como tareas asignadas (las armas, el cuerpo del jugador, las animaciones de las manos). Las animaciones no pueden empezar hasta que estén el arma y el cuerpo. Hoy se escribe con `depende` y el T-n del otro frente, y funciona a medias:
+1) Frentes dice solo «depende de otra cosa». Tendría que decir «Espera a Armas y a Cuerpo del jugador», con enlace, y en cada uno de esos «Lo esperan: Manos». Con quince frentes, así se ve cuál conviene empujar.
+2) Cuando se cierra lo que faltaba, el frente sigue quieto hasta que una IA le saca el `depende` a mano. Iridium ya sabe qué T-n nombra: podría soltarlo solo, y que el avance solo lo tome.
+3) No hay un estado para «empezado y frenado porque espera a otro frente»: `en pausa` es solo si lo pide el usuario y `pendiente` quiere decir que no empezó.
+4) La guía de los juegos dice que un frente es un área que no se termina y que las dependencias son la excepción. El usuario los quiere al revés: acotados, que terminen y que se esperen cuando haga falta. Convendría que la guía admita las dos formas.
+
+## T-345 — Frentes que comparten un programa, de a uno
+Estado: nueva · Idea: pedido · Fecha: 2026-12-24
+`**Toca:**` compara archivos para saber qué frentes pueden ir a la vez. En un juego, dos frentes pueden no compartir ningún archivo y aun así no poder trabajar juntos, porque los dos abren el mismo motor, que ocupa la placa y no admite dos a la vez. Haría falta declarar en el frente (o en el paso) un recurso que se usa de a uno, por ejemplo `**Usa:** motor`, y que En paralelo y el avance solo lo respeten: un frente con el motor y otro de textos o maquetas sí pueden ir juntos.
+
+## T-346 — F8 para juegos y programas sin página web
+Estado: nueva · Idea: pedido · Fecha: 2026-12-24
+La Revisión con F8 tiene ayudante para Electron, Tauri y páginas. Un juego hecho en Unreal no tiene ninguno y hubo que armarlo a mano, mandando el comentario al receptor local como lo hace el ayudante de Tauri. Haría falta: 1) documentar ese pedido (campos, tamaños, respuesta) como algo estable para programas nativos, porque hoy solo se entiende leyendo el código y un cambio lo rompería sin aviso; 2) una forma propia de identificarse, en lugar de usar el origen de la extensión del navegador; 3) un campo para datos del programa (lugar en el mapa, hora del juego, archivo para repetir la escena), que hoy van metidos en «Elemento». Después puede ser una receta de la biblioteca para juegos.
+
+## T-347 — Las capturas del juego en Diseño
+Estado: hecho · Frente: Diseño · Fecha: 2026-12-24 · Origen: R-226
+En un juego la pantalla se hacía dos veces: en HTML y en el motor. El HTML queda para decidir y, al aprobar la pantalla en el motor, manda su captura. Criterios de aceptación:
+1. En un juego, una pantalla con fecha en «En la app» y su captura en `app-hoy/` se ve en el lienzo con la captura y dice «En el juego» con la fecha.
+2. Agrandada, muestra la captura; «Maqueta» lleva a la maqueta viva y «En el juego» vuelve a la captura.
+3. Con captura pero sin fecha, el lienzo sigue con la maqueta y dice «Captura sin aprobar»; agrandada, se pueden ver las dos.
+4. Una pantalla que solo tiene captura se ve en el lienzo y agrandada, sin «Tres opciones».
+5. F8 sobre la captura agrandada deja un comentario en el proyecto que nombra la captura.
+6. Una pregunta que cita la captura la muestra en la Bandeja.
+7. Al reemplazar la captura, la miniatura cambia sola y lleva el punto.
+8. En una app con los mismos archivos nada cambia: se ven las maquetas y dicen «En la app» o «Propuesta».
+Hecho el 2026-12-24: en un juego, Diseño muestra la captura de la pantalla aprobada, con su fecha y la maqueta a un clic, y el framework pide el HTML solo para decidir. Comprobado en `evidencia/T-347.md`. Llega con la próxima versión, 1.18.0.

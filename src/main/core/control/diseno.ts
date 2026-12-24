@@ -1,6 +1,8 @@
 // Las maquetas (frente Diseño, D-105; `modulos/diseno/diseno-tecnico.md` › El control): el índice, los tokens, que
 // todo sea local y exista, sin colores escritos, que las direcciones y las versiones correspondan, y las fichas de las
 // piezas (T-62, D-117) y las medidas fijas (T-63, D-119).
+import { capturasDe, esCaptura, maquetaDeCaptura } from '../../../compartido/captura-juego'
+import { tipoDeFicha } from '../../../compartido/tipos-proyecto'
 import { diferenciaVariables } from '../diseno/direcciones'
 import { COLUMNAS_INDICE, esSinPasar, FECHA_EN_LA_APP, leerIndice } from '../diseno/indice'
 import {
@@ -57,10 +59,16 @@ export const reglaDiseno: Regla = (a) => {
       )
     else {
       const enTabla = new Set<string>()
+      // En un juego, una pantalla puede ser solo la captura del motor (T-347, D-413).
+      const juego = tipoDeFicha(a.ficha) === 'juego'
       for (const p of indice.pantallas) {
         enTabla.add(p.archivo)
-        if (!/^pantallas\/[^/]+\.html$/i.test(p.archivo))
-          av('README.md', p.linea, `«${p.archivo}» va dentro de \`pantallas/\` (relativo a \`docs/diseno/\`)`)
+        if (!/^pantallas\/[^/]+\.html$/i.test(p.archivo) && !(juego && esCaptura(p.archivo)))
+          av(
+            'README.md',
+            p.linea,
+            `«${p.archivo}» va dentro de \`pantallas/\` (relativo a \`docs/diseno/\`)${juego ? ' o, si es solo una captura del juego, `app-hoy/<nombre>.jpg`' : ''}`,
+          )
         else if (!d.existentes.has(p.archivo)) av('README.md', p.linea, `«${p.archivo}» no existe`)
         if (!esSinPasar(p.enLaAppTexto) && !FECHA_EN_LA_APP.test(p.enLaAppTexto))
           av('README.md', p.linea, `«En la app» es \`—\` o \`AAAA-MM-DD HH:MM\`, no «${p.enLaAppTexto}»`)
@@ -68,6 +76,19 @@ export const reglaDiseno: Regla = (a) => {
       for (const f of d.existentes)
         if (/^pantallas\/[^/]+\.html$/i.test(f) && !enTabla.has(f))
           av('README.md', null, `\`${f}\` no está en la tabla de Pantallas`)
+      if (juego)
+        for (const f of d.existentes) {
+          const maqueta = maquetaDeCaptura(f)
+          if (!maqueta || enTabla.has(f)) continue
+          if (!enTabla.has(maqueta))
+            av(
+              'README.md',
+              null,
+              `la captura \`${f}\` no tiene pantalla: ponle el nombre de su maqueta o súmala a la tabla de Pantallas`,
+            )
+          else if (capturasDe(maqueta, d.existentes)[0] !== f)
+            av(f, null, `\`${maqueta}\` tiene más de una captura en \`app-hoy/\`: deja una sola`)
+        }
     }
   }
 
