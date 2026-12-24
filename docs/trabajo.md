@@ -1685,6 +1685,8 @@ Hecho el 2026-12-23: la tarjeta dice «3 enlaces por ver» y te lleva a ellos; e
 ## T-318 — Usar un estilo del catálogo en un proyecto
 Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-22 · Origen: PL-I12
 En la Biblioteca los estilos y los movimientos ya se ven vivos. Falta lo otro que preveía la UX (`modulos/plantillas/ux-biblioteca.md` › BI-3): tocar uno para verlo grande y, con «Usar en un proyecto», elegir el proyecto y que el pedido quede citado en su conversación, para mandarlo tú.
+Evaluada el 2026-12-23: mediano, del frente Biblioteca, y puede ir sola: la pantalla ya está pensada en la UX y dejar un pedido citado en otro proyecto ya se hace en otras secciones. Falta la muestra en grande y elegir el proyecto.
+Recomendación: aprobar — hoy, si un estilo te gusta, tienes que acordarte del nombre y pedirlo a mano en el otro proyecto; así pasas de mirarlo a usarlo en dos toques.
 
 ## T-319 — F8 sin captura ni texto en apps Tauri
 Estado: hecho · Idea: pedido · Fecha: 2026-12-22
@@ -1696,7 +1698,7 @@ Estado: en curso · Idea: usuario · Frente: Android · Fecha: 2026-12-23
 El 2026-12-23 quedaron abrir un chat nuevo (AN-I8), abrir y decidir una idea (AN-I9), las preguntas con maquetas y fotos y el chat con su formato (AN-I10), elegir el modelo, ver el uso y seguir otra conversación (AN-I11), frenar o apagar lo que avanza solo (AN-I12), los frentes con su camino (AN-I15), el chat general (AN-I16) y la lista de lo que falta, en orden, en `modulos/android/paridad.md`; sus pasos están en la ruta de Android.
 
 ## T-321 — Que cada conversación recuerde su modelo
-Estado: pendiente · Idea: IA · Fecha: 2026-12-23 · Origen: D-391
+Estado: pendiente · Idea: IA · Fecha: 2026-12-23 · Origen: D-391 · Tamaño: mediano, sola
 Hoy el modelo elegido se guarda por proyecto: si empiezas una conversación nueva con otro modelo y después sigues la de antes desde el reloj, esa sigue con el modelo de la nueva, en la PC y en el celular. Lo encontró el evaluador de AN-I11.
 Evaluada el 2026-12-23: mediano, del Núcleo, y puede ir sola. Hay que guardar el modelo con cada conversación y ponerlo de nuevo al volver a ella, en la PC y en el celular.
 Recomendación: aprobar — hoy, al volver a una conversación, puede seguir con un modelo más caro o más flojo del que le habías puesto, sin avisarte.
@@ -1753,8 +1755,10 @@ Al borrar una mascota propia en Ajustes, Escape deja de cerrar el cuadro. Lo mar
 Hecho el 2026-12-23: Escape cierra Ajustes aunque el foco haya quedado fuera de la ventana, en cualquiera de sus secciones, no solo al borrar una mascota.
 
 ## T-330 — Usar el conector de Blender desde un proyecto
-Estado: nueva · Idea: pedido · Fecha: 2026-12-23
+Estado: nueva · Idea: pedido · Frente: Paridad · Fecha: 2026-12-23
 Un juego necesita modelos 3D. El usuario instaló Blender y su conector en la app de escritorio de Claude, pero las conversaciones de Iridium no lo ven. Haría falta que Iridium permita prender para un proyecto un conector ya instalado en la app de Claude. No es urgente: mientras tanto se usa un Blender portable sin ventana.
+Evaluada el 2026-12-23: mediano, del frente Paridad (Ajustes › Capacidades), y puede ir sola, salvo la prueba final con tu Blender. Iridium ya muestra y apaga los conectores de Claude Code, pero no lee los de la app de escritorio, que los guarda aparte. Lo primero es encontrar dónde los guarda en esta PC: no estaban en los dos lugares de costumbre. Tendría que venir apagado y prenderse por proyecto, porque un conector así puede ejecutar cosas en la PC.
+Recomendación: aprobar — lo que ya instalaste en la app de Claude serviría también en Iridium, con Blender y con cualquier otro. No corre apuro: el juego ya puede hacer sus modelos de otra forma.
 
 ## T-331 — Registrar la app de Android
 Estado: pendiente · Frente: Android · Fecha: 2026-12-23 · Origen: T-9

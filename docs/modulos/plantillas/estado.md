@@ -93,7 +93,7 @@
 - [x] El catálogo de estilos y movimiento, con la tanda recomendada en la maqueta: 4 estilos y 6 movimientos (T-143, D-369, D-370, PL-I11)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [x] Ver vivos en la Biblioteca los estilos y los movimientos, con «Verlo sin movimiento» (T-289, PL-I12)
-  - [ ] Mirar los estilos y los movimientos vivos (Q-547)
+  - [ ] Mirar los estilos y los movimientos vivos (Q-547, chico)
 - [x] La parte de juegos: lo propio de un juego (historia, arte, mundo, motor), partiendo de lo que ya aprendió el juego en marcha (T-149, PL-I13, D-399)
 
 ## Cambios requeridos en documentos generales
