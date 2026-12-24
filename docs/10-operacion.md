@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, revisión del avance solo:** (movido de `estado.md` el 2026-12-24) dos ideas evaluadas, las dos con recomendación de aprobar: usar un estilo de la Biblioteca en un proyecto (T-318) y usar los conectores de la app de Claude (T-330). Mascotas sigue esperando: el diseño prolijo (T-273) va al final de la ruta y todavía queda trabajo en Agentes, Android, Plugins y Tipos de proyecto.
+
 **2026-12-24, el archivo que no cuenta como respuesta se ve (avance solo, T-337):** (movido de `estado.md` el 2026-12-24) si alguien dejó un archivo de respuesta con otro título o vacío y no habías escrito nada, la pregunta lo muestra y dice por qué no cuenta; antes parecía sin responder y Enviar lo pisaba. Plegada, también lo dice. Comprobado por otra IA, que encontró dos fallas, ya arregladas. Llega con la próxima versión, sin prueba tuya. Del celular quedó anotada una idea (T-338): ahí todavía no avisa.
 
 **2026-12-23, compartir con Iridium desde otras apps del celular (avance solo, T-9, D-401):** (movido de `estado.md` el 2026-12-24) en el menú Compartir de Android eliges Iridium y se abre Anotar con la foto, el enlace o el texto ya puestos; tú eliges el proyecto. Comprobado por otra IA en el Android emulado; app 0.24.0, la miras en Q-566.

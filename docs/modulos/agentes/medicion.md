@@ -77,3 +77,49 @@ Los 17 informes de `docs/evidencia/` del 2026-12-13:
 - **Para seguir con el evaluador, sí:** encontró 9 fallas reales antes que vos (dos serias), no se le escapó ninguna, te cerró 9 pruebas y 82 casillas, y cuesta un quinto de la iteración.
 - **Para sumar las lentes, todavía no:** tus pruebas fallan casi igual que antes (14 % contra 15 %) y solo una de las fallas es de las que una lente de UI/UX hubiera visto; la regla pedía un par. Lo que queda fallando es gusto y coherencia de la interfaz, justo lo que apuntaría a la lente de UI/UX.
 - **La decisión es tuya:** Q-509.
+
+## La segunda medición (2026-12-24)
+> La que pediste en Q-509 (D-354). La decisión que sale de acá: Q-571.
+
+### Tus pruebas
+Dieciocho respuestas a pruebas con `Comprobado:` desde el cierre de la primera: Q-501, Q-506, Q-508, Q-511, Q-512, Q-514, Q-515, Q-516, Q-518, Q-522, Q-523, Q-525, Q-526, Q-533, Q-534, Q-535, Q-542 y Q-548.
+
+| Pruebas | Cuántas | Fallaron |
+|---|---|---|
+| Antes del evaluador (Q-300 a Q-489) | 108 | 16 (15 %) |
+| — de esas, las últimas (Q-452 a Q-489) | 17 | 0 |
+| Primera medición | 7 | 1 (14 %) |
+| **Segunda medición** | **18** (37 casillas) | **1 (6 %)** |
+| Sin evaluador, en estos mismos días (Q-527, Q-531 y Q-541) | 3 | 0 |
+
+- **La que falló, Q-535** (los pedidos de otros proyectos): el pedido se veía bien en Ideas del inicio, como decían los criterios, pero lo buscaste en las Ideas del proyecto Iridium. Fue una decisión de dónde ponerlo (D-378), no un error que él diera por bueno ni algo de la lente de UI/UX.
+- **Otra pasó con un «no era esto», Q-515:** la marcaste bien, pero tu nota pedía que el evaluador tuviera su propia burbuja, y hubo que rehacerlo (T-281). Contándola como falla serían 2 de 18 (11 %).
+- **Ninguna escapada** en tus casillas: nada que él marcó bien falló después en una prueba tuya.
+- **No se puede decir que falles menos gracias a él.** Con 18 pruebas, pasar de 15 % a 6 % puede ser casualidad (cerca de 1 en 4), las 17 últimas de antes tampoco fallaron, y tus casillas de ahora no son las mismas: solo llevan lo que él no puede comprobar.
+
+### Tus comentarios con F8
+De los 14 desde el cierre (R-211 a R-224), encontré dos sobre algo que él había recorrido, los dos de la mascota (MS-I1): la querías al doble (R-211) y faltaba mientras se espera (R-213). El tamaño lo había dejado a tu ojo; la espera no estaba en sus criterios. Los errores a la vista que marcaste (la tabla cortada, R-212; el comando entero, R-215; los avisos acumulados, R-223; el «;» suelto, R-224) son de partes de la app que no encontré entre los criterios de esas iteraciones; una lente que solo mira lo que tocó cada iteración probablemente tampoco los hubiera visto.
+
+### Lo que encontró él
+Cuarenta y ocho informes de iteraciones que la primera medición no había contado en su tabla de fallas (del 2026-12-13 al 2026-12-24; sin los cinco de las pruebas del celular que esperaban, que no encontraron nada).
+
+- **En 30 de 48 encontró al menos una falla** que se arregló o quedó anotada, contando lo que vio de paso. En las otras 18, nada o solo detalles.
+- **Las más serias son de perder o pisar lo tuyo:** Enviar pisaba una respuesta escrita desde otro lado (T-332, T-334 y T-337), la corrección vacía borraba la de otro (T-336), el motivo de un rechazo se perdía al cerrar la pestaña (T-248) y lo decidido en el celular sin la PC no salía solo (AN-I9).
+- **La segunda vuelta sirve a veces:** en 7 de 26 encontró algo más (AN-I10, AN-I17, EN-I2, EN-calidad, TI-calidad, PL-I13 y T-336).
+- **También estira el trabajo:** de T-332 salieron, una tras otra, T-334, T-335, T-336 y T-337, sobre casos cada vez más raros del mismo aviso.
+
+### Cuánto cuesta
+Con la misma cuenta que la primera vez, de los registros de Claude de 43 iteraciones con evaluador desde el 2026-12-15 (repetida sobre MS-I1, PR-I6 y el reloj de AN-I6, da los mismos números de entonces):
+
+| Iteraciones | Cuántas | La iteración (promedio) | El evaluador (promedio) | Proporción |
+|---|---|---|---|---|
+| Del 15 al 22 de diciembre, hasta EN-I1 | 17 | 2,28 millones | 470 mil | 21 % |
+| Desde EN-I2 (22 al 24 de diciembre) | 26 | 1,41 millones | 700 mil | **50 %** |
+
+- **Subió de un quinto a la mitad**, por los dos lados: construir gasta un 38 % menos y él gasta un 50 % más. El cambio coincide con el paso a Opus 5.6, con el celular emulado y con que casi siempre hay segunda vuelta (22 de 26, contra 4 de 17); no se midió cuánto pesa cada cosa.
+- **Una sola pasó lo que costó la iteración** (AN-I14, 141 %); T-334 y T-337 quedaron cerca (92 % y 88 %).
+
+### El resultado
+- **Frenarlo, no:** encuentra fallas de verdad y, en conjunto, no llega a la regla de freno (que cueste más que la iteración).
+- **Sumar las lentes, tampoco:** la regla pedía un par de fallas tuyas que la lista de UI/UX hubiera visto, y en estas 18 no hay ninguna.
+- **Lo que cambió es el costo**, y por eso se decide de nuevo: Q-571.

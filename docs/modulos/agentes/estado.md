@@ -1,7 +1,7 @@
 # Estado del módulo: Agentes
 
 **Tipo:** sección (el agente que revisa, prueba y critica lo que hizo la IA, y cómo se ven sus críticas; D-342)
-**Última actualización:** 2026-12-15
+**Última actualización:** 2026-12-24
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/referencias/evaluador.md` · `docs/evidencia/`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-24, la segunda medición (`medicion.md`):** de tus 18 pruebas nuevas falló 1, ninguna escapada; el evaluador encontró algo en 30 de 48 iteraciones, pero su costo subió de un quinto a la mitad de la iteración. Ninguna falla tuya pide las lentes. Lo decides en Q-571.
 **2026-12-15, tu Q-509 (D-354):** el evaluador sigue como está; las lentes esperan. Cuando haya diez respuestas más a pruebas con `Comprobado:`, vuelvo a medir y te traigo los números.
 **2026-12-15, la medición cerrada (`medicion.md` › El resultado):** de tus siete pruebas que pasaron por el evaluador falló 1 casilla de 14 (la barra de abajo en el celular, T-274), ninguna que él hubiera dado por buena; por prueba fallan casi igual que antes (14 % contra 15 %). El evaluador cuesta cerca de un quinto de la iteración. Seguir con él, sí; sumar las lentes, lo decidís en Q-509.
 **Abierto el 2026-12-13 (D-342)**, después del evaluador aparte (PR-I4 en Preguntas). Un solo crítico con lentes según lo que se tocó, disparado por lo que pasa y no por reloj; primero se mide el evaluador de hoy. Sus críticas se verán como el avance solo: en su conversación y en el registro, con un chip de color propio.
@@ -33,10 +34,11 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - [x] Que la pasada del evaluador saque todo lo que una IA puede sacar, no solo casillas (T-271, D-348)
 - [x] Medir el evaluador con sus informes: qué encontró antes que vos y cuánto gasta (`medicion.md`)
 - [x] Cerrar la medición con tus respuestas y mostrarte los números para decidir si sigue (Q-509)
-- [ ] Volver a medir con diez pruebas más y traerte los números (D-354, mediano, sola)
-- [ ] Sus críticas a la vista: una conversación propia y el registro del avance solo, con su chip de color (grande, depende; si la segunda medición lo pide, D-354)
-- [ ] La lista de UI/UX, apoyada en el design system y en las referencias de Diseño (mediano, depende; cuando Diseño tenga su repositorio de referencias)
-- [ ] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista (mediano, depende; con la segunda medición, D-354)
+- [x] Volver a medir con diez pruebas más y traerte los números (D-354)
+- [ ] Lo que elijas para el evaluador: como está, más barato o con la lente de UI/UX (Q-571, chico)
+- [ ] Sus críticas a la vista: una conversación propia y el registro del avance solo, con su chip de color (Q-571, grande)
+- [ ] La lista de UI/UX, apoyada en el design system y en las referencias de Diseño (Q-571, mediano, depende; cuando Diseño tenga su repositorio de referencias)
+- [ ] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista (Q-571, mediano)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -48,11 +50,12 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 |---|---|---|
 
 ## Log de iteraciones
+- **2026-12-24 — La segunda medición (avance solo).** `medicion.md` › La segunda medición: 18 respuestas (a las quince previstas se sumaron Q-501, Q-506 y Q-508, contestadas después del cierre de la primera), 48 informes y el gasto de 43 iteraciones, con la misma cuenta que la primera vez. Decisión en Q-571.
 - **2026-12-15 — La medición, cerrada.** Las siete respuestas con `Comprobado:` (Q-492, Q-494, Q-496, Q-497, Q-503, Q-505, Q-507): 1 casilla de 14 falló, de juicio (Q-505), ninguna escapada. El gasto de la iteración misma, sacado de los registros de Claude de MS-I1, PR-I6 y AN-I6 (el reloj) con cada tipo de token ponderado por lo que cuesta: el evaluador, entre el 14 % y el 26 % de la iteración. Resultado y decisión en Q-509.
 - **2026-12-13 — La primera medición.** `medicion.md`: los 17 informes de `docs/evidencia/` (6 iteraciones y 11 pruebas que esperaban), qué fallas encontró y de qué tipo (4 de funcionamiento, 5 de lo que se ve), lo que no pudo comprobar (todo de lo que D-348 deja al usuario), las pruebas cerradas sin el usuario, sus respuestas (2, sin fallas) y el gasto medido (540 mil tokens en 61 min, unos 40 mil por pasada). El paso se partió: cerrarla espera las respuestas del usuario.
 - **2026-12-13 — T-271 (D-348).** `referencias/evaluador.md` › Las pruebas que ya esperaban: entran pruebas y tareas; lo que se le deja al usuario, con lo que no es motivo; lo chico que falla se arregla en la pasada y se vuelve a mirar. Novedad «El evaluador saca todo lo que una IA puede sacar». Aplicado aquí: T-268 y T-269 arreglados, Q-504 cerrada con `evidencia/T-264.md`.
 - **2026-12-13 — El gasto del evaluador.** El informe (`docs/evidencia/<ID>.md`) lleva `**Gasto:** 52 mil tokens en 9 min`, una pasada por « · », o `sin medir` y por qué; lo escribe la IA que abrió al evaluador con lo que dice el resultado del subagente (`referencias/evaluador.md`). Iridium lo lee (`core/comprobado.ts`, `leerGasto`: las pasadas y la suma) y el control marca uno que no se entiende y, en un proyecto al día con la novedad «El informe del evaluador anota cuánto gastó», uno que falta. PR-I4 y PR-I5 quedaron `sin medir`. Sin nada para ver en la app: no pasó por el evaluador. Pruebas en `tests/t262-comprobado.test.ts`.
 
 ## Próximo paso
-Volver a medir el evaluador (D-354; va solo): ya hay quince respuestas más a pruebas con `Comprobado:` desde Q-509 (Q-511, Q-512, Q-514, Q-515, Q-516, Q-518, Q-522, Q-523, Q-525, Q-526, Q-533, Q-534, Q-535, Q-542 y Q-548). Qué falló, de qué tipo y cuánto costó, y los números en una `Q-n`.
-**Leer antes:** `medicion.md` › El resultado (2026-12-15).
+Espera tu respuesta a Q-571: con A, descartar los pasos de las lentes y cerrar el frente; con B, cambiar cuándo va la segunda vuelta en `referencias/evaluador.md`; con C, escribir la lista de UI/UX.
+**Leer antes:** `medicion.md` › La segunda medición (2026-12-24).
