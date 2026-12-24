@@ -1171,6 +1171,11 @@ export interface PendienteVista {
   imagenes: Record<string, string>
   /** Huella de la respuesta en el disco cuando se leyó: si cambia afuera, no se pisa sin preguntar. */
   huella: string
+  /**
+   * El archivo de la respuesta tal cual, si está pero no cuenta como respuesta (T-334): `deOtra` si su título es de otra
+   * pregunta; si no, no dice nada o la IA ya lo procesó.
+   */
+  sinContar?: { texto: string; deOtra: boolean } | undefined
   /** El módulo del que es la pregunta (D-063); null si es del núcleo (`docs/estado.md`). */
   frente: string | null
   /** La respuesta guardada, sin procesar, es «Aprobada provisionalmente» (T-164). */

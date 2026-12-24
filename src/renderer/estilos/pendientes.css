@@ -310,6 +310,18 @@
   color: var(--error);
 }
 
+/* El archivo de afuera que no cuenta como respuesta, tal cual (T-334) */
+.archivo-q {
+  margin: 0;
+  max-height: 12lh;
+  overflow: auto;
+  font: var(--estilo-codigo);
+  color: var(--texto);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 /* Lo plegable abierto: la flecha gira (al final, porque acomoda las flechas de arriba) */
 .titulo-q[aria-expanded="true"] .ic,
 .detalles-q[aria-expanded="true"] .ic,

@@ -180,6 +180,22 @@ Así se ve.
     })
   })
 
+  it('la de afuera con otro título llega tal cual, y no se pisa (T-334)', async () => {
+    const texto = '# Q-7 — ¿Otra cosa?\n\n**Opción:** B) plana\n'
+    await writeFile(join(carpeta, 'docs/respuestas/Q-7.md'), texto)
+    const r = await pendientes.responder(carpeta, {
+      codigo: 'Q-7',
+      borrador: { ...borradorVacio(0), opcion: 'A' },
+      huella: '',
+      forzar: false,
+    })
+    expect(r).toMatchObject({
+      tipo: 'cambio',
+      pendiente: { estado: 'sin-responder', sinContar: { texto, deOtra: true } },
+    })
+    expect(await readFile(join(carpeta, 'docs/respuestas/Q-7.md'), 'utf8')).toBe(texto)
+  })
+
   it('una prueba se responde punto por punto (H-11)', async () => {
     await pendientes.responder(carpeta, {
       codigo: 'Q-8',

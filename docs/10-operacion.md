@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, el aviso de la Bandeja que se iba solo (avance solo, T-332):** (movido de `estado.md` el 2026-12-24) si alguien contestó la misma pregunta antes que tú, el aviso para elegir entre la suya y la tuya ya no desaparece: espera, con lo que habías escrito, también en Frentes. Comprobado por otra IA; llega con la próxima versión, sin prueba tuya. El evaluador encontró algo peor, también arreglado (T-333): si la otra respuesta llegaba antes de que tocaras Enviar, la tuya la pisaba sin avisar.
+
 **2026-12-23, F8 en apps Tauri con datos privados (T-319, D-400):** (movido de `estado.md` el 2026-12-23) una app así puede pedir que tus comentarios vayan sin captura y sin el texto de lo señalado, y prender o apagar F8 desde sus ajustes. Probado con una app Tauri de verdad. De paso, Escape cierra Ajustes siempre, también después de borrar una mascota (T-329). Las dos llegan con la próxima versión, sin prueba tuya.
 
 **2026-12-23, los proyectos sin hitos (T-278, D-395):** (movido de `estado.md` el 2026-12-23) el tipo Espacio ya está. En lugar de Frentes tiene la sección Trabajo: lo que te espera, lo de ahora, lo que falta y lo último hecho; la tarjeta dice «3 por hacer». Comprobado por otra IA; llega con la próxima versión y lo miras en Q-565.

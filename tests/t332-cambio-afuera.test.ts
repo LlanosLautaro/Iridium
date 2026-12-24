@@ -5,7 +5,9 @@ import {
   alDia,
   type CambioAfuera,
   comoEstaban,
+  conLoDeAMedias,
   enviando,
+  porQueNoCuenta,
   respondidasAfuera,
 } from '../src/renderer/secciones/pendientes/cambioAfuera'
 
@@ -47,6 +49,27 @@ describe('la respuesta que cambió afuera (T-332)', () => {
     enviando.add('C:/a|Q-2')
     expect(sumar({ 'C:/a|Q-2': b })).toEqual([])
     enviando.delete('C:/a|Q-2')
+  })
+
+  it('avisa y se pone al día también con un archivo que no cuenta como respuesta (T-334)', () => {
+    const b = { opcion: 'B', otro: '', nota: '', marcas: [], notas: [] }
+    const antes = [q('Q-2', 'sin-responder', '')]
+    const mala = { ...q('Q-2', 'a-medias', 'mala'), sinContar: { texto: '# Q-2 — Otra', deOtra: true } }
+    const sumar = (p: PendienteVista) =>
+      Object.keys(respondidasAfuera({}, 'C:/a', antes, [p], { 'C:/a|Q-2': b }))
+    expect(sumar(mala)).toEqual(['C:/a|Q-2'])
+    // Lo que quedó a medias al cerrar Iridium también cuenta como escrito, y pasa a la memoria.
+    const medias = [{ ...q('Q-2', 'a-medias', ''), borrador: b }]
+    const cambios = respondidasAfuera({}, 'C:/a', medias, [mala], {})
+    expect(Object.keys(cambios)).toEqual(['C:/a|Q-2'])
+    expect(conLoDeAMedias({}, cambios, 'C:/a', medias)).toEqual({ 'C:/a|Q-2': b })
+    // Cambió la pregunta, no la respuesta; o la IA procesó la provisional.
+    expect(sumar({ ...mala, pregunta: '¿Otra?' })).toEqual([])
+    expect(sumar({ ...mala, paraProbar: true })).toEqual([])
+    expect(alDia({ 'C:/a|Q-2': cambio }, 'C:/a', [mala])['C:/a|Q-2']?.afuera).toBe(mala)
+    expect(porQueNoCuenta(mala)).toContain('no coincide')
+    expect(porQueNoCuenta({ ...mala, sinContar: { texto: ' \n', deOtra: false } })).toContain('vacío')
+    expect(porQueNoCuenta(q('Q-2', 'sin-responder', ''))).toContain('ya no está')
   })
 
   it('una lectura de antes del cambio no lo toca, y la que ya no está lo suelta', () => {

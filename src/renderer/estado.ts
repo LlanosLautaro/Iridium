@@ -42,6 +42,7 @@ import {
   alDia,
   type CambioAfuera,
   claveBorrador,
+  conLoDeAMedias,
   respondidasAfuera,
 } from './secciones/pendientes/cambioAfuera'
 import { seccionDeEntrada } from './secciones/proyecto/entrada'
@@ -672,7 +673,8 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
       const cambios = alDia(s.cambiosAfuera, p.ruta, p.pendientes)
       if (antes?.tipo !== 'ok') return { pendientes, cambiosAfuera: cambios }
       const cambiosAfuera = respondidasAfuera(cambios, p.ruta, antes.pendientes, p.pendientes, s.borradores)
-      return { pendientes, cambiosAfuera }
+      const borradores = conLoDeAMedias(s.borradores, cambiosAfuera, p.ruta, antes.pendientes)
+      return { pendientes, cambiosAfuera, borradores }
     }),
   ponerPendiente: (ruta, p) =>
     set((s) => {

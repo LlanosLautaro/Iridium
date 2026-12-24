@@ -22,7 +22,7 @@ import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { Meta, useCorrida } from '../proyecto/Scripts'
 import { LoCitado } from './Citado'
-import { claveBorrador, comoEsta, enviando } from './cambioAfuera'
+import { claveBorrador, comoEsta, cuenta, enviando, porQueNoCuenta } from './cambioAfuera'
 import { claseDelTipo } from './filtros'
 import { LoQueSeDecide } from './SeDecide'
 
@@ -491,6 +491,11 @@ export function Pendiente({
     noGuardar(clave)
     soltarBorrador(ruta, p.codigo)
     ponerPendiente(ruta, afuera)
+    // La de afuera no responde la pregunta: lo escrito sigue en el formulario, y a medias en el disco (T-334).
+    if (!cuenta(afuera)) {
+      escribirBorrador(ruta, p.codigo, b, enFrente)
+      void window.iridium.aMedias(ruta, p.codigo, b).catch(() => {})
+    }
     setEnvio({ tipo: 'quieto' })
   }
 
@@ -660,9 +665,16 @@ export function Pendiente({
               <div className="cuerpo-recuadro">
                 <span>
                   <strong>La respuesta cambió fuera de Iridium.</strong> Alguien la escribió mientras
-                  respondías (por ejemplo, desde el Gestor). Esto es lo que dice ahora:
+                  respondías (por ejemplo, desde el Gestor).{' '}
+                  {cuenta(cambio.afuera) ? 'Esto es lo que dice ahora:' : porQueNoCuenta(cambio.afuera)}
                 </span>
-                <Resumen p={cambio.afuera} />
+                {cuenta(cambio.afuera) ? (
+                  <Resumen p={cambio.afuera} />
+                ) : (
+                  cambio.afuera.sinContar?.texto.trim() && (
+                    <pre className="archivo-q">{cambio.afuera.sinContar.texto.trim()}</pre>
+                  )
+                )}
                 <div className="acciones-recuadro">
                   <button
                     type="button"
@@ -670,7 +682,7 @@ export function Pendiente({
                     disabled={guardando}
                     onClick={() => usarLaDeAfuera(cambio.afuera)}
                   >
-                    Dejar la de afuera
+                    {cuenta(cambio.afuera) ? 'Dejar la de afuera' : 'Dejar el archivo y seguir con lo mío'}
                   </button>
                   <button
                     type="button"

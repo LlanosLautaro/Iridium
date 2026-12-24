@@ -1775,5 +1775,10 @@ Si otro responde la pregunta mientras escribes y pasan unos segundos, Iridium ya
 Hecho el 2026-12-23: junto con T-332. El aviso sale solo al llegar la otra respuesta, si tenías algo escrito, en la Bandeja y en Frentes; Enviar ya no la pisa sin preguntar.
 
 ## T-334 — El aviso no dice qué contestó el de afuera
-Estado: pendiente · Fecha: 2026-12-23 · Origen: T-332 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-23 · Origen: T-332 · Tamaño: chico, sola
 Si el archivo de la respuesta de afuera tiene un título que no coincide con la pregunta, el aviso «La respuesta cambió fuera de Iridium» sale sin mostrar qué dice, y «Dejar la de afuera» borra lo que habías escrito y deja la pregunta sin responder. Lo encontró el evaluador de T-332. Tendría que mostrar el texto del archivo tal cual, y no soltar lo escrito si la de afuera no cuenta como respuesta.
+Hecho el 2026-12-24: el aviso dice por qué el archivo no cuenta como respuesta y lo muestra tal cual; «Dejar el archivo y seguir con lo mío» lo deja como está y conserva lo que habías escrito. Avisa también si lo tuyo venía a medias de antes de reabrir Iridium y el archivo llega después; si llega con Iridium cerrado, queda para T-335.
+
+## T-335 — Avisar también al abrir Iridium si hay otra respuesta
+Estado: pendiente · Fecha: 2026-12-24 · Origen: T-334 · Tamaño: chico, sola
+Si lo tuyo quedó a medias y el archivo de afuera, que no cuenta como respuesta, se escribió con Iridium cerrada, o cerraste Iridium con el aviso a la vista sin elegir, al abrir no hay aviso y Enviar pisa el archivo sin preguntar. Lo encontró el evaluador de T-334. Habría que guardar con lo que está a medias cómo estaba el archivo al escribirlo (y que «Dejar el archivo y seguir con lo mío» lo ponga al día, para no volver a preguntar). De paso: si el archivo se borra con el aviso a la vista, el aviso sigue mostrando el texto viejo.

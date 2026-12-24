@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-23
+**Última actualización:** 2026-12-24
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -57,7 +57,7 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
-**2026-12-23, el aviso de la Bandeja que se iba solo (avance solo, T-332):** si alguien contestó la misma pregunta antes que tú, el aviso para elegir entre la suya y la tuya ya no desaparece: espera, con lo que habías escrito, también en Frentes. Comprobado por otra IA; llega con la próxima versión, sin prueba tuya. El evaluador encontró algo peor, también arreglado (T-333): si la otra respuesta llegaba antes de que tocaras Enviar, la tuya la pisaba sin avisar.
+**2026-12-24, el aviso de la Bandeja dice siempre qué contestó el de afuera (avance solo, T-334):** si el archivo no cuenta como respuesta (otro título, vacío), dice por qué y lo muestra tal cual, y dejarlo ya no borra lo que habías escrito. Comprobado por otra IA, que encontró un caso más, arreglado: si lo tuyo había quedado a medias al cerrar Iridium, Enviar pisaba el que llegaba después de reabrirlo. Falta el que llega con Iridium cerrado (T-335). Llega con la próxima versión, sin prueba tuya.
 **2026-12-23, revisión del avance solo:** dos ideas evaluadas, las dos con recomendación de aprobar: usar un estilo de la Biblioteca en un proyecto (T-318) y usar los conectores de la app de Claude (T-330). Mascotas sigue esperando: el diseño prolijo (T-273) va al final de la ruta y todavía queda trabajo en Agentes, Android, Plugins y Tipos de proyecto.
 **2026-12-23, ver en el chat lo que nombra la IA (T-322, D-402):** la captura o la maqueta que cita la IA se ve en chico debajo del renglón, en la PC y en el celular; tocarla la abre. Viene de tu comentario R-222. Comprobado por otra IA, que encontró un cuadro roto en el celular con una imagen dañada: arreglado. App 0.25.1; la miras en Q-567.
 **2026-12-23, compartir con Iridium desde otras apps del celular (avance solo, T-9, D-401):** en el menú Compartir de Android eliges Iridium y se abre Anotar con la foto, el enlace o el texto ya puestos; tú eliges el proyecto. Comprobado por otra IA en el Android emulado; app 0.24.0, la miras en Q-566.
@@ -167,5 +167,5 @@
   - [ ] En el celular, lo mismo; fíjate en las capturas de celular, que quedan angostas
 
 ## Próximo paso
-Volver a medir cuánto rinde el evaluador aparte (Agentes), que va solo. También va sola la propuesta de la variante del juego (Tipos de proyecto, T-154), que cada conversación recuerde su modelo (T-321) y, chico, que el aviso de la Bandeja diga siempre qué contestó el de afuera (T-334). Con tus respuestas a Q-549 (grabar ideas habladas) y Q-554 (documentos y maquetas) sigue el celular, y con Q-552, los plugins que guardan cambios. En Q-559, Q-561, Q-562, Q-566 y Q-567 miras lo nuevo del celular, y en Q-565, el tipo Espacio.
+Volver a medir cuánto rinde el evaluador aparte (Agentes), que va solo. También va sola la propuesta de la variante del juego (Tipos de proyecto, T-154), que cada conversación recuerde su modelo (T-321) y, chico, avisar también al abrir Iridium si hay otra respuesta (T-335). Con tus respuestas a Q-549 (grabar ideas habladas) y Q-554 (documentos y maquetas) sigue el celular, y con Q-552, los plugins que guardan cambios. En Q-559, Q-561, Q-562, Q-566 y Q-567 miras lo nuevo del celular, y en Q-565, el tipo Espacio.
 **Leer antes:** `modulos/agentes/estado.md` › Ruta y Próximo paso.

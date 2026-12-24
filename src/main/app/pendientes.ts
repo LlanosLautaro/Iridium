@@ -166,6 +166,9 @@ export class Pendientes {
       borrador,
       imagenes,
       huella: huellaDe(respuesta, q.pregunta),
+      ...(respuesta !== null && estado !== 'respondida'
+        ? { sinContar: { texto: respuesta, deOtra: leida === null } }
+        : {}),
       // El de su línea `Frente:` (OR-3); sin ella, el del `estado.md` donde está escrita (D-063).
       frente: tipo.frente ?? frenteDe(d, documento),
       provisional: estado === 'respondida' && leida?.opcion === PROVISIONAL,

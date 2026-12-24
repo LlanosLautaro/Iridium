@@ -373,6 +373,59 @@ test('si la de afuera llega antes de Enviar, avisa sola, en la Bandeja y en Fren
   await app.close()
 })
 
+test('la de afuera con otro título se muestra tal cual, y dejarla no suelta lo escrito (T-334)', async () => {
+  const { app, win } = await abrir()
+  await bandeja(win, 'Beta')
+  const q2 = win.locator('.resumen .pregunta[data-q="Q-2"]')
+  await q2.getByText('Notas', { exact: true }).click()
+  await q2.getByRole('textbox', { name: 'Nota', exact: true }).fill('Es lo que más uso.')
+  const otra = '# Q-2 — ¿Con qué seguimos?\n\n**Opción:** A) Archivos\n\nPorque sí.\n'
+  await mkdir(join(raiz, 'Beta', 'docs', 'respuestas'), { recursive: true })
+  await writeFile(join(raiz, 'Beta', 'docs', 'respuestas', 'Q-2.md'), otra)
+  // Sale sola, sin tocar Enviar.
+  const aviso = q2.locator('.recuadro.aviso')
+  await expect(aviso).toContainText('el título del archivo no coincide', { timeout: 15_000 })
+  await expect(aviso.locator('.archivo-q')).toHaveText(otra.trim())
+  await win.screenshot({ path: 'test-results/t334-otro-titulo.png' })
+  await aviso.getByRole('button', { name: 'Dejar el archivo y seguir con lo mío' }).click()
+  await expect(aviso).toHaveCount(0)
+  await win.waitForTimeout(4000)
+  await expect(aviso).toHaveCount(0)
+  await expect(q2.getByRole('radio', { name: 'Notas' })).toBeChecked()
+  await expect(q2.getByRole('textbox', { name: 'Nota', exact: true })).toHaveValue('Es lo que más uso.')
+  expect(await respuestaQ2()).toBe(otra)
+  // Ya la vio y eligió seguir: Enviar guarda la suya.
+  await q2.getByRole('button', { name: 'Enviar' }).click()
+  await expect(q2.locator('.cab-q')).toContainText('Respondida, sin procesar')
+  expect(await respuestaQ2()).toContain('B) Notas')
+  await app.close()
+})
+
+test('lo que quedó a medias al cerrar Iridium también avisa, y Enviar no pisa el archivo (T-334)', async () => {
+  let { app, win } = await abrir()
+  await bandeja(win, 'Beta')
+  let q2 = win.locator('.resumen .pregunta[data-q="Q-2"]')
+  await q2.getByText('Notas', { exact: true }).click()
+  await q2.getByRole('textbox', { name: 'Nota', exact: true }).fill('Es lo que más uso.')
+  // Lo escrito se guarda a medias solo, un momento después.
+  await win.waitForTimeout(1500)
+  await app.close()
+  ;({ app, win } = await abrir())
+  // Abre de vuelta en Beta (D-060), en su Bandeja.
+  q2 = win.locator('.resumen .pregunta[data-q="Q-2"]')
+  await expect(q2.locator('.cab-q')).toContainText('A medias')
+  const otra = '# Q-2 — ¿Con qué seguimos?\n\n**Opción:** A) Archivos\n'
+  await mkdir(join(raiz, 'Beta', 'docs', 'respuestas'), { recursive: true })
+  await writeFile(join(raiz, 'Beta', 'docs', 'respuestas', 'Q-2.md'), otra)
+  await expect(q2.locator('.archivo-q')).toHaveText(otra.trim(), { timeout: 15_000 })
+  await q2.getByRole('button', { name: 'Enviar' }).click()
+  await win.waitForTimeout(500)
+  await expect(q2.locator('.archivo-q')).toBeVisible()
+  await expect(q2.getByRole('radio', { name: 'Notas' })).toBeChecked()
+  expect(await respuestaQ2()).toBe(otra)
+  await app.close()
+})
+
 test('Responder en la conversación y la Bandeja de entrada llevan a las preguntas del proyecto', async () => {
   const { app, win } = await abrir({ IRIDIUM_FALSO_PREGUNTA: '1' })
   await win.locator('.tarjeta', { hasText: 'Beta' }).click()
