@@ -325,6 +325,7 @@
 | D-406 | 2026-12-24 | Tipos de proyecto | 10 | Un juego muestra solo sus frentes, sin nada en lugar de los hitos | vigente |
 | D-407 | 2026-12-24 | En paralelo | 10 | El Director dirige el proyecto: reparte encargos entre hilos y los arranca solo | vigente |
 | D-408 | 2026-12-24 | general | 10 | La tarjeta de un proyecto dice solo qué es, su estado y su tipo, sin hito, frente ni «por hacer» | vigente |
+| D-409 | 2026-12-24 | En paralelo | 10 | La solución del Director va por etapas, y la papelera de las copias guarda un mes y hasta 20 GB | vigente |
 
 ---
 
@@ -7203,3 +7204,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Para el estado general alcanza con la etiqueta y el tipo; el estado de adentro se mira adentro.
 
 **Consecuencias:** Reemplaza la parte de la tarjeta de D-395 («3 por hacer») y la elección de Q-572. Cambian la tarjeta, la fila del celular, sus pruebas y el framework, que dice en varios lados qué línea va a la tarjeta. Que las señales queden lo interpretó la IA: el usuario habló de hitos y frentes. Si también sobran, se sacan en el mismo lugar.
+
+## D-409 — La solución del Director va por etapas, y la papelera de las copias guarda un mes y hasta 20 GB
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-573 pedía el visto bueno de la solución del Director (`modulos/paralelo/director.md`). Al construir la primera etapa (T-340) faltaba fijar los números y los bordes de la papelera.
+
+**Opciones consideradas:**
+1. Aprobada entera, por etapas que sirven solas (elegida por el usuario, Q-573 A)
+2. Aprobada solo hasta el ensayo del arma: más prudente, el Director tarda más
+
+**Decisión:** Van las seis etapas de `director.md`, en orden, y se puede frenar en cualquiera. En la papelera: lo que git ignora de una copia que se cierra queda 30 días; entre todos los proyectos, hasta 20 GB. Al llegar al tope se borra lo más viejo de más de una semana y, si no alcanza, la copia no se cierra y Git lo dice. Descartar una copia también guarda lo ignorado. No se guarda lo que se vuelve a generar, los enlaces ni lo que el proyecto ya tiene igual. Ante la duda, se guarda.
+
+**Motivo:** Git no tiene otra versión de esos archivos: perder uno es perder trabajo. Los números de la papelera los eligió la IA: un mes ya estaba en el informe y 20 GB alcanza para varias copias con modelos sin llenar el disco.
+
+**Consecuencias:** Sigue el ensayo del arma y las maquetas (T-339). La papelera solo cuida el cierre: traer y entregar archivos entre la copia y el proyecto llega con los encargos (etapa 3). Si 20 GB queda chico con los juegos, se cambia `TOPE_PAPELERA`.

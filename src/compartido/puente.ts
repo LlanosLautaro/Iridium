@@ -1423,6 +1423,24 @@ export interface CopiaParalelo {
   hecho: boolean
   /** La abrió el avance solo y se cierra sola al terminar (D-274): el selector la marca con el robot (PA-12). */
   porAvance?: boolean
+  /** Por qué no se pudo cerrar sola: la papelera está llena (T-340). */
+  noCierra?: string
+}
+
+/** Lo que quedó en la papelera al cerrar una copia en paralelo: lo que git ignora y nadie llevó al proyecto (T-340). */
+export interface EnPapelera {
+  id: string
+  /** La clave del frente de la copia. */
+  frente: string
+  cuando: number
+  /** Cuándo se borra solo. */
+  vence: number
+  archivos: number
+  bytes: number
+  /** Los primeros, con su ruta en el proyecto. */
+  nombres: string[]
+  /** La copia se descartó a propósito. */
+  descartada?: boolean
 }
 
 export type ResultadoParalelo = { tipo: 'ok'; carpeta: string } | { tipo: 'error'; mensaje: string }
@@ -1758,6 +1776,8 @@ export const CANALES = {
   paraleloEmpezar: 'paralelo:empezar',
   paraleloTerminar: 'paralelo:terminar',
   paraleloFalta: 'paralelo:falta',
+  paraleloPapelera: 'paralelo:papelera',
+  paraleloAbrirPapelera: 'paralelo:abrir-papelera',
   comandos: 'conversacion:comandos',
   comandosCambio: 'conversacion:comandos-cambio',
   capacidades: 'motor:capacidades',
@@ -2248,6 +2268,10 @@ export interface ApiIridium {
   terminarParalelo(ruta: string, carpeta: string, descartar: boolean): Promise<ResultadoParalelo>
   /** Lo que falta para terminar una copia; null si se puede (PA-9). */
   faltaParaTerminar(carpeta: string): Promise<string | null>
+  /** Lo que hay en la papelera de las copias de un proyecto, lo más nuevo primero (T-340). */
+  papeleraParalelo(ruta: string): Promise<(EnPapelera & { nombre: string })[]>
+  /** Abre en el Explorador la papelera de las copias de un proyecto, o lo de una (`id`). */
+  abrirPapeleraParalelo(ruta: string, id: string | null): Promise<ResultadoAbrir>
   /** Cambió algo de las copias de un proyecto: se juntó, chocó, empezó o terminó. */
   alCambiarParalelo(f: (c: { ruta: string }) => void): () => void
   /** Muestra esa conversación: lo que se escriba la continúa (H-17). */

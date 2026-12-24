@@ -86,6 +86,8 @@ export interface Copia {
    * pasa a ser suya (se va la marca) y se cierra con Terminar.
    */
   porAvance?: boolean
+  /** Por qué no se pudo cerrar sola (la papelera llena, T-340); se va con la copia. */
+  noCierra?: string
 }
 
 /** Una copia terminada: su conversación queda en Anteriores del proyecto (PA-9). */
@@ -147,6 +149,7 @@ export function leerCopias(texto: string): DatosCopias {
     if (ch && esNumero(ch.cuando) && Array.isArray(ch.archivos))
       copia.choca = { cuando: ch.cuando, archivos: ch.archivos.filter(esTexto) }
     if (c.porAvance === true) copia.porAvance = true
+    if (esTexto(c.noCierra)) copia.noCierra = c.noCierra
     copias.push(copia)
   }
   const terminadas: CopiaTerminada[] = []

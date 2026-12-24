@@ -1,7 +1,7 @@
 # El Director y los hilos
 
 **Fecha:** 2026-12-24
-> Informe de la solución para T-339, pedido en el chat del 2026-12-24. Reemplaza a `coordinador.md`. Nada de esto está construido. Las citas entre corchetes están al final, en Fuentes.
+> Informe de la solución para T-339, pedido en el chat del 2026-12-24. Reemplaza a `coordinador.md`. Aprobado en Q-573 (D-409). Construida la etapa 1, la papelera (T-340); lo demás, no. Las citas entre corchetes están al final, en Fuentes.
 
 ## En corto
 - **Un proyecto se dirige desde un solo chat, el del Director.** Conoce el conjunto, prepara encargos, los reparte y te cuenta. No hay que abrir ni cuidar cada frente.
@@ -9,7 +9,7 @@
 - **El Director piensa; Iridium ejecuta.** El Director deja encargos en una cola. Iridium los arranca cuando hay lugar, uso y turno, sin tener que despertarlo cada vez.
 - **Lo que se usa de a uno va por turnos:** la carpeta principal, el motor y las pruebas pesadas.
 - **El avance solo cambia de trabajo:** ya no elige el próximo paso; decide a qué proyecto le toca y despierta a su Director.
-- **Antes que nada se arregla una pérdida de archivos** que hoy es real (T-340).
+- **Antes que nada se arregla una pérdida de archivos** que era real (T-340, hecha el 2026-12-24).
 
 ## Cómo se siente al usarlo
 1. Abres el juego y hablas con el Director: «quiero la escopeta y que la lluvia suene distinto bajo techo».

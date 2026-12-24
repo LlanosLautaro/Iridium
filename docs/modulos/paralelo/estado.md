@@ -3,7 +3,7 @@
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
 **Última actualización:** 2026-12-24
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts`
+**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-24, la parte 7, el Director (D-404, D-407):** la solución está en `director.md`, atacada en nueve rondas por otra IA hasta quedar sin graves ni medios. Falta tu visto bueno (Q-573). La pérdida de archivos al cerrar una copia (T-340) se reprodujo; va primero y no te espera.
+**2026-12-24, la parte 7, el Director (D-404, D-407, D-409):** aprobada en Q-573. La primera etapa, la papelera de las copias (T-340), está hecha. Siguen las maquetas, que van solas, y el ensayo del arma, que espera Q-574.
 **2026-12-13, el frente cerrado** (lo tomó el avance solo): En paralelo pasa a operación con la versión 1.12.0 (D-182); llega con el próximo Armar. Las pruebas del enjambre que toma de una vez (Q-492) y sin frenos de más (Q-493) siguen abiertas y se miran con el uso. Toca la ronda de UX de cerrar un frente: T-265.
 **2026-12-13, la calidad de la ruta de los hitos (PA-I12), medida (avance solo).** Ocho casos raros probados; cuatro andaban mal y quedaron arreglados: con los hitos 5 y 6 a la vez el avance tomaba de los dos pero el Mapa mostraba solo la ruta del 5; un visto bueno del portón marcado `sola` por error lo habría tomado el avance (ahora nunca); un hito recién empezado sin su documento no le pedía a la revisión que lo escriba; y la revisión pedía el tamaño del visto bueno, que no sirve. En el Mapa, el lector de pantalla ya oye si cada paso está hecho, descartado o es el que sigue (antes era solo el color). Ver «Calidad de la parte 6». Sigue cerrar el frente.
 **2026-12-13, T-258 hecho (tu idea): el enjambre se salta los frenos de más.** Tu lanzada de esa mañana no tomó nada por tres frenos. (1) «Lo usaste en los últimos 10 minutos»: al lanzar ya no cuenta lo que tocaste antes (contestar sus preguntas marcaba el proyecto como usado y frenaba justo lo recién preparado); si lo tocás después de lanzar, su carpeta vuelve a no tocarse. Tu chat trabajando ahí sigue frenando. (2) «Su frente ya tiene una copia abierta»: si esa copia está quieta, el paso sigue dentro de ella, sin abrir otra; con su IA trabajando, o un frente que choca con ella, espera. El avance de siempre (sin enjambre) no cambia. (3) El apagado se respeta. Lo que frenaba a Paridad, En paralelo y Mascotas era una sola copia vieja: la de Paridad del 2026-12-08 (T-166), con 1 commit que choca con `dev` y no se junta; con este cambio el enjambre sigue Paridad en esa copia y los otros dos siguen esperando porque chocan con ella. Pruebas: `t258-enjambre-sin-frenos-de-mas.test.ts` (10). Se prueba en Q-493.
@@ -101,9 +101,9 @@
 - [x] Cerrar el frente: el lanzamiento y la versión (1.12.0)
 - [x] Proponer el coordinador de los frentes y dejarte la pregunta para elegir (D-404)
 - [x] El informe de la solución del Director, atacado hasta quedar limpio (D-407)
-- [ ] Que lo que git no guarda vaya a una papelera al cerrar una copia, y no se pierda (T-340, mediano, sola)
-- [ ] El ensayo a mano: un arma de Blender a Unreal, en el juego (T-339, Q-573, mediano)
-- [ ] La UX del Director en maquetas: los hilos, la cola, los turnos y las notas (T-339, Q-573, mediano)
+- [x] Que lo que git no guarda vaya a una papelera al cerrar una copia, y no se pierda (T-340)
+- [ ] La UX del Director en maquetas: los hilos, la cola, los turnos y las notas (T-339, mediano, sola)
+- [ ] El ensayo a mano: un arma de Blender a Unreal, en el juego (T-339, Q-574, mediano)
 - [ ] El diseño técnico de los encargos y los turnos (T-339, mediano, depende; del ensayo y la UX de arriba)
 - [ ] Construir los encargos, los turnos y después el Director (T-339, grande, depende; de su diseño técnico)
 
@@ -130,6 +130,20 @@
 | PA-I12 | La ruta de los hitos y los frentes antes de operación: el framework, el Mapa, el avance solo, la revisión y el control (T-165, D-330) | hecho (probada en Q-480, todo bien) |
 
 ## Log de iteraciones
+### T-340 — La papelera de las copias (2026-12-24, D-407, etapa 1 de `director.md`)
+Criterios de aceptación, escritos antes de construir:
+1. Un modelo que git ignora, hecho en la copia de un frente, está entero en la papelera después de terminar en paralelo, y la copia se borra igual.
+2. En Git del proyecto se ve qué quedó en la papelera, de qué frente, cuánto ocupa y hasta cuándo está, con un botón para abrir la carpeta.
+3. Lo que se vuelve a generar (`node_modules`, lo armado) no va a la papelera; sin otra cosa ignorada, Git no muestra nada de esto.
+4. Descartar la copia también guarda lo que git ignora, y el cuadro lo dice antes de confirmar.
+5. Con la papelera llena de cosas de menos de una semana, la copia no se borra y se dice por qué.
+6. La IA del chat del proyecto se entera de lo que quedó en la papelera, para llevarlo a su lugar si hace falta.
+
+- **Hecho:** `borrarCopia` (`infra/copias.ts`) pregunta a git lo ignorado y, antes de borrar, `guardarEnPapelera` (`infra/papelera.ts`) enlaza cada archivo en `<datos>/papelera/<proyecto>/<frente>-<fecha>/`, con su ficha al lado. No mueve nada: si algo falla, la copia sigue entera. Un reintento usa la misma carpeta. Si git no reconoce la copia, al descartarla se mira entera.
+- **Qué no se guarda** (`core/papelera.ts`): lo que se vuelve a generar, con la misma lista que Eliminar (`core/regenerables.ts`) más Unreal, Unity, Godot, .NET y Gradle; los enlaces; y lo que el proyecto ya tiene igual, comparado por contenido.
+- **Lo que se ve:** en Git, las tres últimas con Abrir; el aviso si la papelera llena no deja cerrar una copia; los textos de Terminar y Descartar. `Paralelo.instruccion` se lo dice al chat del proyecto hasta el próximo commit de `estado.md`; lo descartado a propósito, no.
+- **Pruebas:** `t340-papelera-copias.test.ts` (10) y `e2e/t340-papelera-copias.spec.ts`.
+
 - Q-493 cerrada por el evaluador el 2026-12-13 (evidencia/Q-493.md). Q-492: el cartel y Lanzar los comprobó el evaluador (evidencia/Q-492.md); queda tu juicio de si es más rápido.
 ### T-254 — El enjambre toma de una vez (2026-12-11, R-198)
 - **Medido en el registro:** el 2026-12-11 no hubo «enjambre lanzado»; la lista de proyectos tardó 19,7 s al abrir y de 5 a 9,5 s después. `vista()` y cada `tomar()` pedían `listar()` dos veces (la Bandeja y los pasos), y `leerParaElAvance` y `candidatosDe` iban de a un proyecto (con `usadaAfuera`, la lista de conversaciones). Cada `tomar()` del enjambre leía el uso y esperaba `arrancar` (`sincronia.alDia` y abrir la IA).
@@ -271,6 +285,6 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Cuidar en las copias lo que git no guarda (T-340); va solo. Con tu visto bueno en Q-573 siguen el ensayo del arma y la UX del Director (T-339).
+Las maquetas del Director: los hilos, la cola, los turnos y las notas (T-339); van solas. El ensayo del arma espera Q-574.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0). Tu prueba del enjambre pasó (Q-492: es más rápido; Q-493 la cerró el evaluador); lo que falle, y lo que salga del uso, va a `trabajo.md` con `Frente: En paralelo` y a esta ruta. La ronda de UX de cerrar el frente es T-265.
-**Leer antes:** `director.md` › 5. Los archivos que git no guarda y El orden para construirlo.
+**Leer antes:** `director.md` › Cómo se siente al usarlo, Las piezas y El orden para construirlo.

@@ -159,6 +159,8 @@ const api: ApiIridium = {
   terminarParalelo: (ruta, carpeta, descartar) =>
     ipcRenderer.invoke(CANALES.paraleloTerminar, ruta, carpeta, descartar),
   faltaParaTerminar: (carpeta) => ipcRenderer.invoke(CANALES.paraleloFalta, carpeta),
+  papeleraParalelo: (ruta) => ipcRenderer.invoke(CANALES.paraleloPapelera, ruta),
+  abrirPapeleraParalelo: (ruta, id) => ipcRenderer.invoke(CANALES.paraleloAbrirPapelera, ruta, id),
   alCambiarParalelo: (f) => escuchar<{ ruta: string }>(CANALES.paraleloCambio, f),
   carpeta: (ruta, carpeta) => ipcRenderer.invoke(CANALES.carpeta, ruta, carpeta),
   listaArchivos: (ruta) => ipcRenderer.invoke(CANALES.listaArchivos, ruta),

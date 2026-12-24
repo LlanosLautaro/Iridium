@@ -1809,6 +1809,34 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.paraleloFalta, async (_, carpeta: unknown) =>
     paralelo ? paralelo.faltaParaTerminar(Ruta.parse(carpeta)) : 'En paralelo no está disponible.',
   )
+  // La papelera de las copias (T-340): lo que git ignora y quedó al cerrarlas.
+  ipcMain.handle(CANALES.paraleloPapelera, async (_, ruta: unknown) => {
+    const r = await proyecto(ruta)
+    const fichas = paralelo ? await paralelo.papelera(r) : []
+    if (fichas.length === 0) return []
+    const frentes = await frentesDelMapa(r).catch(() => [])
+    return fichas.map(({ proyecto: _p, carpeta: _c, ...f }) => ({
+      ...f,
+      nombre: frentes.find((x) => x.clave === f.frente)?.nombre ?? f.frente,
+    }))
+  })
+  ipcMain.handle(
+    CANALES.paraleloAbrirPapelera,
+    async (_, ruta: unknown, id: unknown): Promise<ResultadoAbrir> => {
+      const r = await proyecto(ruta)
+      if (!paralelo) return { tipo: 'error', mensaje: 'En paralelo no está disponible.' }
+      const elegida = z.string().nullable().parse(id)
+      // Solo se abre algo de su lista: el nombre que llega nunca arma una ruta.
+      const carpeta =
+        elegida === null
+          ? paralelo.carpetaPapelera(r)
+          : (await paralelo.papelera(r)).find((f) => f.id === elegida)?.carpeta
+      if (!carpeta) return { tipo: 'error', mensaje: 'Eso ya no está en la papelera.' }
+      if (process.env.IRIDIUM_VSCODE === 'falso') return { tipo: 'ok' }
+      const error = await shell.openPath(carpeta)
+      return error ? { tipo: 'error', mensaje: `Windows no la pudo abrir: ${error}` } : { tipo: 'ok' }
+    },
+  )
 
   /** El uso leído de nuevo, sin gastar (el arranque y el avance solo); null si no se pudo leer. */
   const leerUsoDeNuevo = async () => {

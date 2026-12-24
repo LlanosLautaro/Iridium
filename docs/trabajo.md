@@ -1819,13 +1819,14 @@ Estado: nueva · Idea: IA · Frente: Android · Fecha: 2026-12-24 · Origen: T-3
 Si una pregunta sin responder tiene un archivo de respuesta que no cuenta (otro título, vacío), la PC lo muestra desde T-337, pero el celular la enseña sin decir nada y, por lo que se lee en el código, contestarla desde ahí reemplaza ese archivo sin preguntar. Falta comprobarlo en el celular emulado y mostrar el mismo aviso.
 
 ## T-339 — El coordinador de los frentes de un proyecto
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-24 · Origen: el chat del 2026-12-24
+Estado: en curso · Frente: En paralelo · Fecha: 2026-12-24 · Origen: el chat del 2026-12-24
 El chat del proyecto mira qué frentes tienen trabajo, arma sus encargos y los reparte para que no se pisen: a la vez, o por turnos si necesitan algo único, como un motor de juego. Incluye abrir un frente con solo un nombre y qué se busca. La solución, con el nombre de Director: `modulos/paralelo/director.md` (D-407).
 
 ## T-340 — Las copias cuidan lo que git no guarda
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-24 · Origen: T-154
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-24 · Origen: T-154
 Una copia en paralelo nace sin los archivos que git ignora (modelos, sonidos, niveles). Y lo que una IA fabrica ahí en una carpeta ignorada no se junta: por lo que se lee en `src/main/infra/copias.ts`, al cerrar la copia se borra sin avisar, porque `git status` no lo nombra. Primero, reproducirlo con una prueba y que cerrar una copia nunca borre algo ignorado que se hizo ahí sin decirlo (sin frenar por lo que se vuelve a generar, como `node_modules`). Después, proponer cómo los comparten las copias: una carpeta común o Git LFS, con lo que ocupa cada una. Base: `research/juegos-y-coordinador.md` › Lo que un juego le pide a las copias.
 Reproducido el 2026-12-24 en un repositorio de prueba: un modelo ignorado, hecho en la copia, no figura en `git status`. La salida elegida es una papelera (`modulos/paralelo/director.md` › 5. Los archivos que git no guarda).
+Hecho el 2026-12-24: al cerrar o descartar una copia, lo que git ignora va un mes a una papelera; se ve en Git, con Abrir (D-409). Traer y entregar archivos entre la copia y el proyecto llega con los encargos (T-339).
 
 ## T-341 — Codex se recupera solo y no se cambia por Claude
 Estado: hecho · Frente: OpenAI · Fecha: 2026-12-24 · Origen: el chat del 2026-12-24, R-223, R-224

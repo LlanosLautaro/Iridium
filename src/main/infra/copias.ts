@@ -7,6 +7,7 @@ import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
+import { type FichaPapelera, ignoradasDeEstado } from '../core/papelera'
 import {
   type Copia,
   type DatosCopias,
@@ -20,6 +21,7 @@ import {
 import { escribirAtomico, leerDatos } from './escritura'
 import { borrarTodo } from './fs-sin-asar'
 import { idDeCuenta, normalizarRuta } from './numeros'
+import { guardarEnPapelera, type OpcionesPapelera } from './papelera'
 
 export const ARCHIVO_COPIAS = 'copias.json'
 /** Los documentos que se juntan sumando (D-248): cada IA agrega al final, nunca pisa lo de la otra. */
@@ -111,6 +113,18 @@ export async function cambiadosEnLaCopia(c: Copia): Promise<string[]> {
 export async function sinGuardar(proyecto: string): Promise<string[] | null> {
   const r = await correr(proyecto, ['status', '--porcelain', '--untracked-files=all'])
   return r.codigo === 0 ? rutasDeEstado(r.texto) : null
+}
+
+/** Lo que git ignora de una carpeta (los archivos, y las carpetas ignoradas enteras); null si git no lo puede decir. */
+async function ignoradas(carpeta: string): Promise<string[] | null> {
+  const r = await correr(carpeta, [
+    'status',
+    '--porcelain',
+    '-z',
+    '--untracked-files=all',
+    '--ignored=matching',
+  ])
+  return r.codigo === 0 ? ignoradasDeEstado(r.texto) : null
 }
 
 /** Las carpetas de las copias que git conoce del proyecto (`git worktree list`), sin la del proyecto. */
@@ -277,8 +291,13 @@ export async function faltaParaTerminar(c: Copia): Promise<string | null> {
   return null
 }
 
-/** Borra la copia y su rama. Sin `forzar`, solo si no falta nada (si falta, tira con el motivo; la rama se borra con `-D` porque ya se miró que está juntada); con `forzar` (Descartar la copia), también lo sin juntar. */
-export async function borrarCopia(c: Copia, forzar = false): Promise<void> {
+/** Borra la copia y su rama. Sin `forzar`, solo si no falta nada (si falta, tira con el motivo; la rama se borra con `-D` porque ya se miró que está juntada); con `forzar` (Descartar la copia), también lo sin juntar. Lo que git ignora va antes a la papelera (T-340): si no se pudo guardar, la copia no se borra. Devuelve lo guardado. */
+export async function borrarCopia(
+  datos: string,
+  c: Copia,
+  forzar = false,
+  opciones: OpcionesPapelera = {},
+): Promise<FichaPapelera | null> {
   if (!forzar) {
     const falta = await faltaParaTerminar(c)
     if (falta) throw new Error(falta)
@@ -287,6 +306,11 @@ export async function borrarCopia(c: Copia, forzar = false): Promise<void> {
   // `node_modules` que arma pnpm, o un `npm link`) y borra lo que hay del otro lado, y con las dependencias
   // instaladas deja la copia a medio borrar. `rm` de Node borra el enlace sin seguirlo. Lo sin guardar ya se miró
   // arriba (o se descarta a propósito); después, git se entera con `prune`.
+  // Una a medio borrar ya guardó lo suyo antes de empezar a borrarse.
+  const guardado =
+    existsSync(c.carpeta) && !aMedioBorrar(c.carpeta)
+      ? await guardarEnPapelera(datos, c, await ignoradas(c.carpeta), { descartada: forzar, ...opciones })
+      : null
   if (existsSync(c.carpeta)) {
     await correr(c.proyecto, ['worktree', 'unlock', c.carpeta])
     try {
@@ -300,6 +324,7 @@ export async function borrarCopia(c: Copia, forzar = false): Promise<void> {
     const b = await correr(c.proyecto, ['branch', '-D', c.rama])
     if (b.codigo !== 0) throw new Error(`No se pudo borrar la rama ${c.rama}: ${primeraLinea(b.error)}`)
   }
+  return guardado
 }
 
 // ── Ponerse al día (D-254 › 7) ───────────────────────────────────────────────────────────────────────────────────

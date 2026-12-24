@@ -5,7 +5,8 @@
 // Lo de git y cuándo se junta lo decide Iridium (`main/app/paralelo.ts`); esto solo muestra y pide.
 import { useEffect, useRef, useState } from 'react'
 import { pedidoJuntarChoca } from '../../../compartido/juntar'
-import type { CopiaParalelo, FichaSesion, FrenteMapa } from '../../../compartido/puente'
+import type { CopiaParalelo, EnPapelera, FichaSesion, FrenteMapa } from '../../../compartido/puente'
+import { cantidadArchivos, tamanoLegible } from '../../../compartido/tamanos'
 import { fichaDe, usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
@@ -424,7 +425,7 @@ function Terminar({
           ) : falta === null ? (
             <p>
               Está todo juntado con el proyecto. Se borra la copia y su conversación queda en las anteriores
-              del proyecto.
+              del proyecto. Si hay archivos que git no guarda, van un mes a la papelera.
             </p>
           ) : (
             <>
@@ -432,7 +433,7 @@ function Terminar({
               <p>
                 <b>Juntar con la IA</b> le pide a la IA del frente que lo cierre con un commit.{' '}
                 <b>Descartar la copia</b> la borra igual y se pierde lo que no se juntó; lo ya juntado sigue
-                en el proyecto.
+                en el proyecto. Los archivos que git no guarda van un mes a la papelera.
               </p>
             </>
           )}
@@ -498,14 +499,84 @@ function Terminar({
   )
 }
 
+/** Cuántas copias cerradas de la papelera se ven en Git; el resto, abriendo la carpeta. */
+const PAPELERA_A_LA_VISTA = 3
+
+/** «guardia.fbx», «guardia.fbx y 1 archivo más». */
+export function nombresEnPapelera(p: Pick<EnPapelera, 'nombres' | 'archivos'>): string {
+  const primero = p.nombres[0]?.split('/').at(-1)
+  if (!primero) return cantidadArchivos(p.archivos)
+  return p.archivos === 1 ? primero : `${primero} y ${cantidadArchivos(p.archivos - 1)} más`
+}
+
+/** La papelera de las copias de un proyecto (T-340): se vuelve a leer cuando cambian sus copias. */
+function usePapelera(ruta: string, copias: CopiaParalelo[]) {
+  const [papelera, setPapelera] = useState<(EnPapelera & { nombre: string })[]>([])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `copias` cambia al cerrarse una; ahí se lee de nuevo.
+  useEffect(() => {
+    let vigente = true
+    window.iridium
+      .papeleraParalelo(ruta)
+      .then((p) => vigente && setPapelera(p))
+      .catch(() => {})
+    return () => {
+      vigente = false
+    }
+  }, [ruta, copias])
+  return papelera
+}
+
 /** En Git (PA-8): lo que se juntó de cada frente en paralelo y lo que no se pudo juntar. Sin frentes, nada. */
 export function ParaleloEnGit({ ruta }: { ruta: string }) {
   const copias = useCopias(ruta)
   const fichas = usarEstado((s) => s.fichas)
+  const papelera = usePapelera(ruta, copias)
+  const [error, setError] = useState<string | null>(null)
   const filas = copias.filter((c) => c.juntado || c.choca)
-  if (filas.length === 0) return null
+  const llenas = copias.filter((c) => c.noCierra)
+  if (filas.length === 0 && llenas.length === 0 && papelera.length === 0) return null
+  const abrir = (id: string | null) =>
+    void window.iridium
+      .abrirPapeleraParalelo(ruta, id)
+      .then((r) => setError(r.tipo === 'error' ? r.mensaje : null))
+      .catch(() => setError('No se pudo abrir la papelera.'))
   return (
     <div className="git-paralelo">
+      {llenas.map((c) => (
+        <div key={`llena-${c.carpeta}`} className="recuadro aviso" role="status">
+          <Icono nombre="espera" />
+          <div className="cuerpo-recuadro">
+            {c.nombre} no se pudo cerrar: {c.noCierra}.
+          </div>
+        </div>
+      ))}
+      {papelera.slice(0, PAPELERA_A_LA_VISTA).map((p) => (
+        <div key={p.id} className="git-en-papelera">
+          <p className="git-juntado" title={p.nombres.join('\n')}>
+            En la papelera, de {p.nombre}: {nombresEnPapelera(p)} · {tamanoLegible(p.bytes)} · hasta el{' '}
+            {new Date(p.vence).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' })}
+          </p>
+          <button
+            type="button"
+            className="boton sin-fondo chico"
+            aria-label={`Abrir lo de ${p.nombre} en la papelera`}
+            title="Son archivos que git no guarda, de una copia que se cerró"
+            onClick={() => abrir(p.id)}
+          >
+            Abrir
+          </button>
+        </div>
+      ))}
+      {(papelera.length > PAPELERA_A_LA_VISTA || llenas.length > 0) && (
+        <button type="button" className="boton sin-fondo chico" onClick={() => abrir(null)}>
+          Abrir la papelera
+        </button>
+      )}
+      {error && (
+        <p className="git-juntado" role="alert">
+          {error}
+        </p>
+      )}
       {filas.map((c) =>
         c.choca ? (
           <div key={c.carpeta} className="recuadro aviso" role="status">

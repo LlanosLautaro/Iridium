@@ -3,7 +3,9 @@
 // carpeta, juntar al terminar cada turno (y cada minuto lo que quedó esperando), traer lo del proyecto antes de cada
 // turno de la copia, terminar y descartar. Lo de git está en `infra/copias.ts`; esto decide cuándo.
 import { existsSync } from 'node:fs'
+import { dirname } from 'node:path'
 import type { CopiaParalelo } from '../../compartido/puente'
+import { type FichaPapelera, instruccionPapelera } from '../core/papelera'
 import {
   type Copia,
   type DatosCopias,
@@ -19,6 +21,7 @@ import {
 import {
   borrarCopia,
   cambiadosEnLaCopia,
+  carpetaDeCopia,
   crearCopia,
   deQuien,
   faltaParaTerminar,
@@ -31,6 +34,7 @@ import {
   traerALaCopia,
   ultimoCambioDeEstado,
 } from '../infra/copias'
+import { enPapelera, limpiarPapelera, PapeleraLlena, papeleraDe } from '../infra/papelera'
 
 /** Cada cuánto se prueba juntar lo que quedó esperando (PA-8: «en menos de un minuto»). */
 export const VUELTA_MS = 45_000
@@ -140,6 +144,19 @@ export class Paralelo {
   /** Carga `copias.json` (al abrir Iridium); después `deQuien` contesta sin esperar. */
   async iniciar(): Promise<void> {
     await this.cargar()
+    void limpiarPapelera(this.d.datos, this.ahora()).catch((e: unknown) =>
+      this.d.registrar?.(`En paralelo: no se pudo limpiar la papelera: ${String(e)}`),
+    )
+  }
+
+  /** La carpeta de la papelera de un proyecto. */
+  carpetaPapelera(proyecto: string): string {
+    return papeleraDe(this.d.datos, dirname(carpetaDeCopia(this.d.datos, proyecto, 'x')))
+  }
+
+  /** Lo que quedó en la papelera al cerrar copias de un proyecto, lo más nuevo primero (T-340). */
+  papelera(proyecto: string): Promise<(FichaPapelera & { carpeta: string })[]> {
+    return enPapelera(this.carpetaPapelera(proyecto))
   }
 
   /** De qué copia es una carpeta; null si no es una (o todavía no se cargó). */
@@ -175,6 +192,7 @@ export class Paralelo {
       // Lo pone el puente con el mapa del proyecto (PA-9).
       hecho: false,
       ...(c.porAvance ? { porAvance: true } : {}),
+      ...(c.noCierra ? { noCierra: c.noCierra } : {}),
     }))
   }
 
@@ -269,6 +287,12 @@ export class Paralelo {
       this.d.registrar?.(
         `En paralelo: no se pudo cerrar la copia de ${c.frente}: ${e instanceof Error ? e.message : String(e)}`,
       )
+      // Lo que solo puede resolver el usuario se le dice en Git (T-340).
+      if (e instanceof PapeleraLlena && c.noCierra !== e.message) {
+        c.noCierra = e.message
+        await this.guardar()
+        this.d.alCambio(c.proyecto)
+      }
       return false
     }
   }
@@ -301,10 +325,17 @@ export class Paralelo {
     const juntados = [...datos.terminadas.filter((t) => mismaRuta(t.proyecto, ruta)), ...abiertas]
     // Con copias abiertas, otra IA puede estar corriendo sus pruebas a la vez (D-274 › 9).
     const otra = abiertas.length > 0 ? INSTRUCCION_OTRA_IA : null
-    if (!juntados.some((j) => j.juntado)) return otra
+    const papelera = await this.papelera(ruta).catch(() => [])
+    if (!juntados.some((j) => j.juntado) && papelera.length === 0) return otra
     const ultimo = await (this.d.ultimoEstado ?? ultimoCambioDeEstado)(ruta).catch(() => null)
     return (
-      [instruccionPonerseAlDia(juntadosSinContar(juntados, ultimo)), otra].filter(Boolean).join(' ') || null
+      [
+        instruccionPonerseAlDia(juntadosSinContar(juntados, ultimo)),
+        instruccionPapelera(papelera, ultimo),
+        otra,
+      ]
+        .filter(Boolean)
+        .join(' ') || null
     )
   }
 
@@ -456,7 +487,11 @@ export class Paralelo {
         const r = await juntar(c).catch(() => null)
         if (r) await this.anotar(c, r, true)
       }
-      await borrarCopia(c, descartar)
+      const guardado = await borrarCopia(this.d.datos, c, descartar, { ahora: this.ahora() })
+      if (guardado)
+        this.d.registrar?.(
+          `En paralelo: ${guardado.archivos} archivos ignorados de ${c.frente} fueron a la papelera (${guardado.id})`,
+        )
       const datos = await this.cargar()
       // Lo juntado al terminar (o antes) sigue contando para el chat del proyecto y para Novedades.
       const x = datos.copias.find((y) => mismaRuta(y.carpeta, c.carpeta)) ?? c

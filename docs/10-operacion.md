@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, ver en el chat lo que nombra la IA (T-322, D-402):** (movido de `estado.md` el 2026-12-24) la captura o la maqueta que cita la IA se ve en chico debajo del renglón, en la PC y en el celular; tocarla la abre. Viene de tu comentario R-222. Comprobado por otra IA, que encontró un cuadro roto en el celular con una imagen dañada: arreglado. App 0.25.1; la miras en Q-567.
+
 **2026-12-23, revisión del avance solo:** (movido de `estado.md` el 2026-12-24) dos ideas evaluadas, las dos con recomendación de aprobar: usar un estilo de la Biblioteca en un proyecto (T-318) y usar los conectores de la app de Claude (T-330). Mascotas sigue esperando: el diseño prolijo (T-273) va al final de la ruta y todavía queda trabajo en Agentes, Android, Plugins y Tipos de proyecto.
 
 **2026-12-24, el archivo que no cuenta como respuesta se ve (avance solo, T-337):** (movido de `estado.md` el 2026-12-24) si alguien dejó un archivo de respuesta con otro título o vacío y no habías escrito nada, la pregunta lo muestra y dice por qué no cuenta; antes parecía sin responder y Enviar lo pisaba. Plegada, también lo dice. Comprobado por otra IA, que encontró dos fallas, ya arregladas. Llega con la próxima versión, sin prueba tuya. Del celular quedó anotada una idea (T-338): ahí todavía no avisa.
