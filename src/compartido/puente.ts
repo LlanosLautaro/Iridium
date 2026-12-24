@@ -1804,6 +1804,7 @@ export const CANALES = {
   conversacionesAnteriores: 'conversacion:lista',
   elegirConversacion: 'conversacion:elegir',
   leerConversacion: 'conversacion:leer',
+  recordarModelo: 'conversacion:recordar-modelo',
   scripts: 'scripts:lista',
   correrScript: 'scripts:correr',
   plugins: 'plugins:lista',
@@ -2279,6 +2280,8 @@ export interface ApiIridium {
   alCambiarParalelo(f: (c: { ruta: string }) => void): () => void
   /** Muestra esa conversación: lo que se escriba la continúa (H-17). */
   elegirConversacion(ruta: string, id: string): Promise<ConversacionProyecto>
+  /** El modelo elegido en esa conversación: vuelve con ella al retomarla (T-321). */
+  recordarModelo(ruta: string, id: string, ajuste: AjusteIa): Promise<void>
   /** La lee sin cambiar la del proyecto: para leer otra mientras la IA trabaja (T-256); null si no está. */
   leerConversacion(ruta: string, id: string): Promise<ConversacionLeida | null>
   scripts(ruta: string): Promise<ScriptsProyecto>

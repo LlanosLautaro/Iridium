@@ -222,7 +222,7 @@ import {
 } from '../infra/carpeta-iridium'
 import { archivoCelular } from '../infra/celular'
 import { certificadoDeLaPc } from '../infra/certificado-celular'
-import { type ArchivoConfig, type Config, preferenciasDe } from '../infra/config'
+import { AjusteIa as AjusteIaValido, type ArchivoConfig, type Config, preferenciasDe } from '../infra/config'
 import type { Consolas } from '../infra/consolas'
 import { instruccionControl } from '../infra/control-comando'
 import { mismaRuta } from '../infra/copias'
@@ -1128,6 +1128,8 @@ export function registrarPuente(s: Servicios): Puente {
             const valido = ajusteQueSeOfrece(ajuste)
             await ponerAjuste(ruta, valido)
             conversaciones.ajustar(ruta, valido)
+            const { id } = await conversaciones.abrir(ruta)
+            if (id) await conversaciones.recordar(ruta, id, valido)
           },
           uso: () => {
             // Lo gastado afuera aparece sin esperar a la próxima lectura, como al volver a la ventana.
@@ -1618,6 +1620,13 @@ export function registrarPuente(s: Servicios): Puente {
         c.ajustesIa[ruta] ?? ajustePreferido(c.iaPreferida, modelosSabidos(estadoMotor)),
         estadoMotor,
       )
+    },
+    // El modelo de la conversación a la que se vuelve (T-321); la demo grabada queda con el suyo.
+    alVolver: async (ruta, ajuste) => {
+      const actual = (await s.config.leer()).ajustesIa[ruta]
+      if (esDeGrabada(actual?.modelo)) return
+      if (actual?.modelo === ajuste?.modelo && actual?.esfuerzo === ajuste?.esfuerzo) return
+      await ponerAjuste(ruta, ajuste)
     },
     preferida: async () => (await s.config.leer()).iaPreferida,
     tono: async () => (await s.config.leer()).tono || null,
@@ -2775,6 +2784,13 @@ export function registrarPuente(s: Servicios): Puente {
   })
   ipcMain.handle(CANALES.elegirConversacion, async (_, ruta: unknown, id: unknown) =>
     conversaciones.elegir(await conversacionDe(ruta), IdConversacion.parse(id)),
+  )
+  ipcMain.handle(CANALES.recordarModelo, async (_, ruta: unknown, id: unknown, ajuste: unknown) =>
+    conversaciones.recordar(
+      await conversacionDe(ruta),
+      IdConversacion.parse(id),
+      AjusteIaValido.strict().parse(ajuste),
+    ),
   )
   ipcMain.handle(CANALES.leerConversacion, async (_, ruta: unknown, id: unknown) =>
     conversaciones.leer(await conversacionDe(ruta), IdConversacion.parse(id)),

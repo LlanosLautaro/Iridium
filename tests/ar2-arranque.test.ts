@@ -191,7 +191,9 @@ describe('la conversación arrancada', () => {
     await c.seguir(alfa, { nueva: true }, { arranque: A_LAS_3 })
     expect(cambios.find((x) => x.reiniciar)?.arrancada).toBe(A_LAS_3)
     expect((await c.abrir(alfa)).arrancada).toBe(A_LAS_3)
-    await vi.waitFor(async () => expect((await registro.deArranque(alfa, A_LAS_3))?.ruta).toBe(alfa), {
+    // Del disco, no de la memoria del registro: con la PC cargada, la escritura llega después.
+    const delDisco = () => new ArchivoSesiones(join(datos, 'sesiones.json')).deArranque(alfa, A_LAS_3)
+    await vi.waitFor(async () => expect((await delDisco())?.ruta).toBe(alfa), {
       timeout: 5000,
     })
     await vi.waitFor(async () => expect((await c.abrir(alfa)).ficha?.estado).not.toBe('trabajando'), {

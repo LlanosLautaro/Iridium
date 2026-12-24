@@ -66,7 +66,12 @@ export function ModeloYEsfuerzo({
   alCambiarDeIa?: () => void
 }) {
   const motor = usarEstado((s) => s.motor)
-  const [delProyecto, cambiar] = useAjuste(ruta)
+  const [delProyecto, ponerEnProyecto] = useAjuste(ruta)
+  const cambiar = (nuevo: AjusteIa) => {
+    ponerEnProyecto(nuevo)
+    // Queda con la conversación aunque no se mande nada (T-321); uno de la otra IA es de la que empieza.
+    if (conversacion !== null) void window.iridium.recordarModelo(ruta, conversacion, nuevo)
+  }
   const ajuste = (conversacion !== null && trabajaCon) || delProyecto
   // Sin Claude Code listo quedan los de Codex, si tiene sesión (T-228).
   const modelos = modelosParaElegir(motor, ajuste.modelo)

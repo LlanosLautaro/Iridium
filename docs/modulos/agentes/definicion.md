@@ -3,6 +3,8 @@
 **Fecha:** 2026-12-13
 **Base:** `propuesta.md`, D-342 (un crítico con lentes, medido primero, sus críticas a la vista) y D-341 (el evaluador aparte). El evaluador de hoy está en `recursos/plugins/iridium/skills/iridium/referencias/evaluador.md`; desde el 2026-12-13 cada informe anota su `**Gasto:**`.
 
+> **2026-12-24 (D-410):** no se construye. El evaluador sigue como está, sin lentes; esto queda como registro de lo que se pensó.
+
 ## Objetivo del módulo
 Que lo que hizo la IA lo mire **otra IA con una lista escrita** antes de que llegue a tu Bandeja: no solo si anda (lo que ya hace el evaluador), también si se entiende y se ve bien, y si la próxima IA va a poder seguir el código. Que mire **solo cuando pasa algo que lo amerita**, para no gastar cuota de más, y que **veas lo que criticó** sin abrir archivos: qué miró, qué encontró, cuánto costó.
 

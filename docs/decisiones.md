@@ -264,7 +264,7 @@
 | D-339 | 2026-12-11 | Tienda | 10 | Las versiones nuevas de una app pública suben solas al repo de instaladores, con el repaso | vigente |
 | D-340 | 2026-12-13 | general | 10 | Las maquetas vivas empiezan en el hito de UX, con color | vigente |
 | D-341 | 2026-12-13 | general | 10 | Otra IA comprueba el trabajo antes de que llegue una prueba a tu Bandeja | vigente |
-| D-342 | 2026-12-13 | general | 10 | Un crítico con lentes, medido primero, y sus críticas a la vista como el avance solo | vigente |
+| D-342 | 2026-12-13 | general | 10 | Un crítico con lentes, medido primero, y sus críticas a la vista como el avance solo | reemplazada en parte por D-410 |
 | D-343 | 2026-12-13 | Diseño | T-260 | La papelera de Diseño: en los datos de Iridium, un mes, y la maqueta de antes vuelve como versión | vigente |
 | D-344 | 2026-12-13 | Agentes | 10 | El crítico va dentro de la conversación que trabajó, con un pedido fijo que no escribe esa IA | vigente |
 | D-345 | 2026-12-13 | Tienda | Tienda — 7. Construcción (T-237, T-257) | En un APK, un nombre de proyecto en el código solo avisa | vigente |
@@ -276,7 +276,7 @@
 | D-351 | 2026-12-14 | Mascotas | Mascotas, paso 4 (UX) | Las cuatro mascotas de Iridium entran como provisorias y la UX de Mascotas queda aprobada | vigente |
 | D-352 | 2026-12-14 | Mascotas | Mascotas, paso 5 (diseño técnico) | Mascotas: se muestran como imagen desde mascota://, las de Iridium salen de sus archivos de docs/diseno y el repaso va por lista de lo permitido | vigente |
 | D-353 | 2026-12-15 | Diseño | 10 | La papelera de Diseño junta sola las versiones y direcciones sin abrir en 30 días | vigente |
-| D-354 | 2026-12-15 | Agentes | 10 | El evaluador sigue como está; las lentes esperan una segunda medición con diez pruebas más | vigente |
+| D-354 | 2026-12-15 | Agentes | 10 | El evaluador sigue como está; las lentes esperan una segunda medición con diez pruebas más | reemplazada por D-410 |
 | D-355 | 2026-12-15 | Android | AN-I6 (T-274) | En el celular, un proyecto abre en Pendientes, con la barra de abajo propia | vigente |
 | D-356 | 2026-12-15 | Preguntas | 10 | Lo que comprobó otra IA no se muestra en la Bandeja: quedan solo las casillas del usuario | vigente |
 | D-358 | 2026-12-15 | Preguntas | 10 | El evaluador habla en el chat con su propia burbuja, como un tercer participante | vigente |
@@ -326,6 +326,8 @@
 | D-407 | 2026-12-24 | En paralelo | 10 | El Director dirige el proyecto: reparte encargos entre hilos y los arranca solo | vigente |
 | D-408 | 2026-12-24 | general | 10 | La tarjeta de un proyecto dice solo qué es, su estado y su tipo, sin hito, frente ni «por hacer» | vigente |
 | D-409 | 2026-12-24 | En paralelo | 10 | La solución del Director va por etapas, y la papelera de las copias guarda un mes y hasta 20 GB | vigente |
+| D-410 | 2026-12-24 | Agentes | 2 | El evaluador sigue como está, sin lentes, y Agentes se cierra | vigente |
+| D-411 | 2026-12-24 | general | 10 | Cada conversación recuerda su modelo y su esfuerzo, y vuelven con ella | vigente |
 
 ---
 
@@ -5934,7 +5936,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-13
 - **Ámbito:** general
 - **Hito o paso:** 10
-- **Estado:** vigente
+- **Estado:** reemplazada en parte por D-410 (las lentes no se construyen)
 
 **Contexto:** Charla en el chat del 2026-12-13, después de PR-I4 (el evaluador aparte, D-341): si conviene sumar agentes de crítica (UI/UX, DX, pruebas), cuántos y cada cuánto, sin gastar cuota de más. Trabaja siempre una IA por vez; los agentes no reparten el trabajo, lo critican.
 
@@ -6174,7 +6176,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-15
 - **Ámbito:** Agentes
 - **Hito o paso:** 10
-- **Estado:** vigente
+- **Estado:** reemplazada por D-410
 
 **Contexto:** Q-509: con siete pruebas medidas, el evaluador encontró 9 fallas antes que el usuario, no se le escapó ninguna y cuesta un quinto de la iteración, pero las pruebas del usuario fallan casi igual que antes (14 % contra 15 %) y solo una falla era de UI/UX (`modulos/agentes/medicion.md` › El resultado).
 
@@ -7223,3 +7225,42 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Git no tiene otra versión de esos archivos: perder uno es perder trabajo. Los números de la papelera los eligió la IA: un mes ya estaba en el informe y 20 GB alcanza para varias copias con modelos sin llenar el disco.
 
 **Consecuencias:** Sigue el ensayo del arma y las maquetas (T-339). La papelera solo cuida el cierre: traer y entregar archivos entre la copia y el proyecto llega con los encargos (etapa 3). Si 20 GB queda chico con los juegos, se cambia `TOPE_PAPELERA`.
+
+## D-410 — El evaluador sigue como está, sin lentes, y Agentes se cierra
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** Agentes
+- **Hito o paso:** 2
+- **Estado:** vigente
+
+**Contexto:** Q-571, con la segunda medición: la otra IA encontró algo para arreglar en 30 de 48 iteraciones y de 18 pruebas nuevas del usuario falló 1, pero cuesta cerca de la mitad de la iteración (antes, un quinto).
+
+**Opciones consideradas:**
+1. Sigue como está, sin lentes (elegida): encuentra fallas de verdad; sigue costando cerca de media iteración
+2. La segunda vuelta solo cuando falló algo serio: gasta menos, pero 7 de 26 segundas vueltas encontraron algo más
+3. Sumar la lente de UI/UX: mira más, cuesta más, y ninguna falla de las pruebas la pedía
+
+**Decisión:** El evaluador sigue con sus dos vueltas como mucho y sin lentes. Se descartan las lentes, sus críticas a la vista y la calibración, y el frente Agentes se cierra.
+
+**Motivo:** Encuentra fallas de verdad antes que el usuario, y ninguna de sus pruebas pidió otra mirada.
+
+**Consecuencias:** Reemplaza lo de las lentes de D-342 y cierra la espera de D-354. Los informes siguen anotando su gasto: si vuelve a subir, se puede medir de nuevo.
+
+## D-411 — Cada conversación recuerda su modelo y su esfuerzo, y vuelven con ella
+
+- **Fecha:** 2026-12-24
+- **Ámbito:** general
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-321: el modelo se guardaba por proyecto, y al volver a una conversación anterior seguía con el de la última.
+
+**Opciones consideradas:**
+1. Guardarlo con la conversación y ponerlo al volver (elegida)
+2. Avisar que el modelo no es el que tenía: menos cambio, pero deja el trabajo al usuario
+
+**Decisión:** El modelo y el esfuerzo se guardan con cada conversación al mandar un mensaje o al elegirlos. Vuelven al retomarla desde el reloj, con «Volver a la anterior», desde el celular y al abrir Iridium. Una que no lo tiene guardado (de antes de este cambio, o hecha en VS Code) vuelve con el preferido, igual que lo que se escribe desde la de un frente terminado. La del avance solo recuerda con qué trabajó. Uno de la otra IA nunca se guarda en ella: elegirlo empieza otra (D-241).
+
+**Motivo:** Volver a una conversación no puede cambiarle el modelo sin avisar: puede gastar de más o contestar peor.
+
+**Consecuencias:** El modelo va en `sesiones.json`, con el resumen de cada conversación; `ajustesIa` de `config.json` sigue siendo el de la que está abierta en cada proyecto. Lo de las conversaciones sin modelo guardado lo eligió la IA.

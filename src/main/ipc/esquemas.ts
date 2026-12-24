@@ -177,8 +177,11 @@ export const EscritoConsola = z.string().max(1_000_000)
 /** El tamaño de una consola, en columnas y filas. */
 export const MedidaConsola = z.number().int().min(1).max(2000)
 
-/** El id de una conversación guardada (un UUID de Claude Code; el motor falso usa `falsa-n`). */
-export const IdConversacion = z.string().regex(/^[\w-]{1,128}$/)
+/**
+ * El id de una conversación guardada: un UUID de Claude Code (el motor falso usa `falsa-n`), con `codex:` delante si es
+ * de Codex o `grabada:` si es de la demo. Sin los prefijos, el reloj no abría las de Codex (T-321).
+ */
+export const IdConversacion = z.string().regex(/^(?:codex:|grabada:)?[\w-]{1,128}$/)
 
 export const EsquemaBorrador = z
   .object({

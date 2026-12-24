@@ -11,14 +11,15 @@
 | 1. Propuesta | hecho (2026-12-13; elegidas A y C en el chat, D-342) | `propuesta.md` |
 | 2. Definición | hecho (2026-12-13; el pedido fijo, D-344) | `definicion.md` |
 | 3. Investigación | descartado (ya está en `research/desarrollo-con-agentes-2026.md` y `research/subagentes-y-paralelo.md`) | — |
-| 4. UX | pendiente | `ux.md` |
-| 5. Diseño técnico | pendiente | `diseno-tecnico.md` |
-| 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | pendiente | este archivo |
-| 8. Calidad | pendiente | este archivo |
-| 9. Lanzamiento | pendiente | este archivo |
+| 4. UX | descartado (sin lentes no hay nada que diseñar, D-410) | `ux.md` |
+| 5. Diseño técnico | descartado (sin lentes no hay nada que diseñar, D-410) | `diseno-tecnico.md` |
+| 6. UI (solo si hay piezas nuevas) | descartado (D-410) | — |
+| 7. Construcción | descartado (D-410) | este archivo |
+| 8. Calidad | descartado (D-410) | este archivo |
+| 9. Lanzamiento | descartado (D-410) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-24, cerrado (tu Q-571, D-410):** el evaluador sigue como está, sin lentes. Lo que quedaba por construir (las lentes, sus críticas a la vista, calibrarlo) se descarta. Cada informe sigue anotando su gasto, por si hay que volver a medir.
 **2026-12-24, la segunda medición (`medicion.md`):** de tus 18 pruebas nuevas falló 1, ninguna escapada; el evaluador encontró algo en 30 de 48 iteraciones, pero su costo subió de un quinto a la mitad de la iteración. Ninguna falla tuya pide las lentes. Lo decides en Q-571.
 **2026-12-15, tu Q-509 (D-354):** el evaluador sigue como está; las lentes esperan. Cuando haya diez respuestas más a pruebas con `Comprobado:`, vuelvo a medir y te traigo los números.
 **2026-12-15, la medición cerrada (`medicion.md` › El resultado):** de tus siete pruebas que pasaron por el evaluador falló 1 casilla de 14 (la barra de abajo en el celular, T-274), ninguna que él hubiera dado por buena; por prueba fallan casi igual que antes (14 % contra 15 %). El evaluador cuesta cerca de un quinto de la iteración. Seguir con él, sí; sumar las lentes, lo decidís en Q-509.
@@ -35,21 +36,22 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - [x] Medir el evaluador con sus informes: qué encontró antes que vos y cuánto gasta (`medicion.md`)
 - [x] Cerrar la medición con tus respuestas y mostrarte los números para decidir si sigue (Q-509)
 - [x] Volver a medir con diez pruebas más y traerte los números (D-354)
-- [ ] Lo que elijas para el evaluador: como está, más barato o con la lente de UI/UX (Q-571, chico)
-- [ ] Sus críticas a la vista: una conversación propia y el registro del avance solo, con su chip de color (Q-571, grande)
-- [ ] La lista de UI/UX, apoyada en el design system y en las referencias de Diseño (Q-571, mediano, depende; cuando Diseño tenga su repositorio de referencias)
-- [ ] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista (Q-571, mediano)
+- [x] Lo que elegiste para el evaluador: sigue como está (Q-571, D-410)
+- [-] Sus críticas a la vista: una conversación propia y el registro del avance solo, con su chip de color
+- [-] La lista de UI/UX, apoyada en el design system y en las referencias de Diseño
+- [-] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
 |---|---|---|---|
-| `02-definicion.md` › Glosario | Crítico, Lente, Hallazgo y Calibración (`definicion.md` › Términos nuevos) | D-342 | no (con la primera iteración que los use) |
+| `02-definicion.md` › Glosario | Crítico, Lente, Hallazgo y Calibración (`definicion.md` › Términos nuevos) | D-342 | no hace falta: las lentes se descartaron (D-410) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
 |---|---|---|
 
 ## Log de iteraciones
+- **2026-12-24 — Cerrado.** Q-571: sigue como está. Los pasos de las lentes, descartados (D-410).
 - **2026-12-24 — La segunda medición (avance solo).** `medicion.md` › La segunda medición: 18 respuestas (a las quince previstas se sumaron Q-501, Q-506 y Q-508, contestadas después del cierre de la primera), 48 informes y el gasto de 43 iteraciones, con la misma cuenta que la primera vez. Decisión en Q-571.
 - **2026-12-15 — La medición, cerrada.** Las siete respuestas con `Comprobado:` (Q-492, Q-494, Q-496, Q-497, Q-503, Q-505, Q-507): 1 casilla de 14 falló, de juicio (Q-505), ninguna escapada. El gasto de la iteración misma, sacado de los registros de Claude de MS-I1, PR-I6 y AN-I6 (el reloj) con cada tipo de token ponderado por lo que cuesta: el evaluador, entre el 14 % y el 26 % de la iteración. Resultado y decisión en Q-509.
 - **2026-12-13 — La primera medición.** `medicion.md`: los 17 informes de `docs/evidencia/` (6 iteraciones y 11 pruebas que esperaban), qué fallas encontró y de qué tipo (4 de funcionamiento, 5 de lo que se ve), lo que no pudo comprobar (todo de lo que D-348 deja al usuario), las pruebas cerradas sin el usuario, sus respuestas (2, sin fallas) y el gasto medido (540 mil tokens en 61 min, unos 40 mil por pasada). El paso se partió: cerrarla espera las respuestas del usuario.
@@ -57,5 +59,5 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - **2026-12-13 — El gasto del evaluador.** El informe (`docs/evidencia/<ID>.md`) lleva `**Gasto:** 52 mil tokens en 9 min`, una pasada por « · », o `sin medir` y por qué; lo escribe la IA que abrió al evaluador con lo que dice el resultado del subagente (`referencias/evaluador.md`). Iridium lo lee (`core/comprobado.ts`, `leerGasto`: las pasadas y la suma) y el control marca uno que no se entiende y, en un proyecto al día con la novedad «El informe del evaluador anota cuánto gastó», uno que falta. PR-I4 y PR-I5 quedaron `sin medir`. Sin nada para ver en la app: no pasó por el evaluador. Pruebas en `tests/t262-comprobado.test.ts`.
 
 ## Próximo paso
-Espera tu respuesta a Q-571: con A, descartar los pasos de las lentes y cerrar el frente; con B, cambiar cuándo va la segunda vuelta en `referencias/evaluador.md`; con C, escribir la lista de UI/UX.
+Nada por hacer: el evaluador sigue como está (D-410). Si su costo vuelve a subir, medirlo otra vez con sus informes.
 **Leer antes:** `medicion.md` › La segunda medición (2026-12-24).

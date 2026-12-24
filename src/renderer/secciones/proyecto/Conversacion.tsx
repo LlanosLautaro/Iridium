@@ -1832,6 +1832,11 @@ export function Conversacion({
     cambiarVista(ruta, { enBlanco: true })
     requestAnimationFrame(() => caja.current?.focus())
   }
+  /** De una nueva sin empezar a la que estaba, con el modelo que tenía (T-321). */
+  const volverALaAnterior = async () => {
+    if (c?.id) await window.iridium.elegirConversacion(ruta, c.id).catch(() => null)
+    cambiarVista(ruta, { enBlanco: false })
+  }
   // Nueva vuelve al modelo preferido (T-229); elegir en el selector un modelo de la otra IA abre una con ese modelo.
   const nueva = () => {
     volverAlPreferido(usarEstado.getState(), ruta)
@@ -2135,7 +2140,7 @@ export function Conversacion({
             type="button"
             className="boton secundario"
             disabled={enviando}
-            onClick={() => cambiarVista(ruta, { enBlanco: false })}
+            onClick={() => void volverALaAnterior()}
           >
             Volver a la anterior
           </button>
@@ -2175,7 +2180,7 @@ export function Conversacion({
             type="button"
             className="boton secundario"
             disabled={enviando}
-            onClick={() => cambiarVista(ruta, { enBlanco: false })}
+            onClick={() => void volverALaAnterior()}
           >
             Volver a la anterior
           </button>

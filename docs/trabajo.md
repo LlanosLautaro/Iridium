@@ -1699,10 +1699,11 @@ Estado: en curso · Idea: usuario · Frente: Android · Fecha: 2026-12-23
 El 2026-12-23 quedaron abrir un chat nuevo (AN-I8), abrir y decidir una idea (AN-I9), las preguntas con maquetas y fotos y el chat con su formato (AN-I10), elegir el modelo, ver el uso y seguir otra conversación (AN-I11), frenar o apagar lo que avanza solo (AN-I12), los frentes con su camino (AN-I15), el chat general (AN-I16) y la lista de lo que falta, en orden, en `modulos/android/paridad.md`; sus pasos están en la ruta de Android.
 
 ## T-321 — Que cada conversación recuerde su modelo
-Estado: pendiente · Idea: IA · Fecha: 2026-12-23 · Origen: D-391 · Tamaño: mediano, sola
+Estado: hecho · Idea: IA · Fecha: 2026-12-23 · Origen: D-391 · Tamaño: mediano, sola
 Hoy el modelo elegido se guarda por proyecto: si empiezas una conversación nueva con otro modelo y después sigues la de antes desde el reloj, esa sigue con el modelo de la nueva, en la PC y en el celular. Lo encontró el evaluador de AN-I11.
 Evaluada el 2026-12-23: mediano, del Núcleo, y puede ir sola. Hay que guardar el modelo con cada conversación y ponerlo de nuevo al volver a ella, en la PC y en el celular.
 Recomendación: aprobar — hoy, al volver a una conversación, puede seguir con un modelo más caro o más flojo del que le habías puesto, sin avisarte.
+Hecho el 2026-12-24: cada conversación guarda su modelo y su esfuerzo y vuelven con ella, desde el reloj, con «Volver a la anterior», desde el celular y al abrir Iridium (D-411). De paso, el reloj de la PC vuelve a abrir las conversaciones de Codex. Comprobado en `evidencia/T-321.md`.
 
 ## T-322 — Ver en el chat la imagen que nombra la IA
 Estado: hecho · Fecha: 2026-12-23 · Origen: R-222 · Tamaño: mediano, sola

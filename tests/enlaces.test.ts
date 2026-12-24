@@ -366,7 +366,7 @@ describe('el guardado en la carpeta Ideas (app/enlaces.ts)', () => {
     cambios = 0
     registro.length = 0
   })
-  afterEach(() => rm(dir, { recursive: true, force: true }))
+  afterEach(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }))
 
   it('anota, guarda una vez después de dos cambios seguidos y se vuelve a leer igual', async () => {
     const e = crear({ titulo: async () => 'La página' })

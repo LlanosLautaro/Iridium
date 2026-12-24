@@ -4,6 +4,7 @@
 import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { z } from 'zod'
+import { AjusteIa } from './config'
 import { escribirAtomico, leerDatos } from './escritura'
 
 /** El contexto que informó la sesión al terminar su último turno, con el desglose (R-89). */
@@ -51,6 +52,8 @@ const Resumen = z.object({
   enCurso: z.boolean().optional().catch(undefined),
   /** Con `arranque`: la empezó el avance solo (frente Frentes, D-178 › 8). Falta en las demás. */
   motivo: z.literal('avance').optional().catch(undefined),
+  /** Con qué modelo y esfuerzo trabaja (T-321): vuelve con ella al retomarla. Falta en las de antes. */
+  ajuste: AjusteIa.optional().catch(undefined),
 })
 export type ResumenSesion = z.infer<typeof Resumen>
 

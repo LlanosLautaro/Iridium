@@ -53,14 +53,14 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | cerrado en la propuesta: lo cancelaste en Q-410 (D-331) | descartado |
 | Mascotas (`modulos/mascotas/estado.md`) | sección | en operación (con el hito 10; MS-I1 y MS-I2 probadas en Q-508 y Q-511, calidad el 2026-12-19; cerrado el 2026-12-19, 1.15.0; el diseño prolijo, al final de la ruta, T-273) | hecho |
 | Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281, mirado en Q-522; citar una pregunta, T-296, mirado en Q-534) | hecho |
-| Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); medido dos veces (`modulos/agentes/medicion.md`): encuentra fallas de verdad, pero su costo subió de un quinto a la mitad de la iteración; cómo sigue, en Q-571 | en curso |
+| Agentes (`modulos/agentes/estado.md`) | sección | en operación (con el hito 10; el evaluador sigue como está, sin lentes, Q-571, D-410; medido dos veces, `modulos/agentes/medicion.md`; cerrado el 2026-12-24, 1.18.0) | hecho |
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-24, cada conversación recuerda su modelo (T-321, D-411):** al volver a una, vuelve el modelo y el esfuerzo que tenía, en la PC y en el celular. Una de antes de este cambio vuelve con tu preferido. La otra IA encontró de paso que en la PC las conversaciones de Codex no se abrían desde el reloj: arreglado. Llega con la próxima versión, 1.18.0.
+**2026-12-24, el evaluador sigue como está (tu Q-571, D-410):** sin lentes; el frente Agentes queda cerrado.
 **2026-12-24, las maquetas del Director (T-339):** siete, en Diseño › Mapa y Frentes y en El celular. Hilos ocupa el lugar de Frentes, con «Ahora» arriba: qué trabaja, qué espera y quién usa el motor. Se aprueban en Q-575.
 **2026-12-24, Codex no se cambia por Claude (tu pedido, T-341, D-405):** había dos fallas que explican lo de la otra PC: Codex no volvía a conectarse hasta reabrir Iridium y, si no contestaba, todo seguía con Claude sin decirlo. Ahora lo dice y vuelve a probar solo, y si Claude pierde la sesión ofrece seguir con Codex. De paso, tus comentarios R-223 y R-224. Falta el registro de esa PC para confirmarlo (Q-570).
-**2026-12-24, cerrar una copia ya no borra archivos (T-340, D-409):** aprobaste la solución del Director (Q-573) y está hecha su primera etapa. Lo que git no guarda (modelos, niveles) y quedó en la copia de un frente va un mes a una papelera; lo ves en Git, con Abrir, y la IA del proyecto se entera. Comprobado por otra IA, que encontró una falla en ese aviso: arreglada. Sigue el ensayo del arma, que espera tu respuesta en Q-574.
-**2026-12-24, la segunda medición del evaluador (avance solo, Agentes):** de tus 18 pruebas nuevas que pasaron por la otra IA falló 1. Ella encontró algo para arreglar en 30 de 48 iteraciones, pero ahora cuesta cerca de la mitad de cada una; antes, un quinto. Eliges cómo sigue en Q-571.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -165,14 +165,6 @@
   - [ ] Adjunta aquí el archivo del día en que falló (el nombre es la fecha, como `2026-12-24.log`)
   - [ ] Con la versión nueva, en Ajustes › IA, «Cuenta de Codex» dice «Sesión iniciada»; si no, anota qué dice
   - [ ] Un mensaje en una conversación nueva con un modelo de Codex tiene respuesta
-- **Q-571 — ¿El evaluador sigue como está, se abarata o suma la lente de UI/UX?**
-  Tipo: decisión · Frente: Agentes
-  Decide: Qué se hace con la otra IA que comprueba cada iteración antes que tú. Encontró algo para arreglar en 30 de 48 iteraciones y de tus 18 pruebas nuevas falló 1, pero ahora cuesta cerca de la mitad de lo que cuesta construir la iteración, cuando antes era un quinto. Frena lo que sigue en Agentes.
-  Contexto: Es la segunda medición que pediste en Q-509 (D-354). Que falles menos pruebas no se puede atribuir al evaluador: la muestra es chica y las últimas 17 de antes de tenerlo tampoco fallaron. Los números, en `modulos/agentes/medicion.md` › La segunda medición (2026-12-24).
-  Opciones:
-  A) Sigue como está, sin lentes (recomendada: encuentra fallas de verdad y ninguna de tus pruebas pidió la lente) — no se construye nada más: descarto los pasos de las lentes y de sus críticas a la vista, y cierro el frente; sigue costando cerca de media iteración
-  B) Sigue, pero la segunda vuelta solo cuando falló algo serio — gasta menos, no sé cuánto porque los registros no separan las vueltas; lo chico queda solo con su prueba automática, y 7 de las 26 segundas vueltas encontraron algo más
-  C) Suma la lente de UI/UX — también mira coherencia y textos de la pantalla; cada iteración cuesta más, y en estas 18 pruebas no hubo ninguna falla de ese tipo
 - **Q-574 — ¿Qué arma hago en el ensayo de Blender a Unreal, y cuándo puedo usar tu motor?**
   Tipo: decisión · Frente: En paralelo
   Decide: Con qué arma se prueba la segunda etapa del Director, y si la IA puede abrir Unreal sin que estés. Frena solo el ensayo: las maquetas siguen igual.
@@ -191,5 +183,5 @@
   C) Hilos y la cola en dos secciones separadas — rehago las maquetas; cada una queda más simple, pero pasas de una a otra para saber por qué un hilo está quieto
 
 ## Próximo paso
-Que cada conversación recuerde su modelo (T-321), que va solo; también la tarjeta sin hitos ni frentes (T-343) y los juegos sin hitos (T-154). El Director espera Q-575 (sus pantallas) y Q-574 (qué arma y cuándo), y con Q-570 se confirma qué le pasó a Codex en la otra PC. Con tus respuestas a Q-549 (grabar ideas habladas) y Q-554 (documentos y maquetas) sigue el celular, con Q-552, los plugins que guardan cambios, y con Q-571, el evaluador (Agentes). En Q-559, Q-561, Q-562, Q-566 y Q-567 miras lo nuevo del celular.
-**Leer antes:** `trabajo.md` › T-321; `05-arquitectura.md`.
+La tarjeta sin hitos ni frentes (T-343), que va sola; después, los juegos sin hitos, solo con sus frentes (T-154). El Director espera Q-575 (sus pantallas) y Q-574 (qué arma y cuándo), y con Q-570 se confirma qué le pasó a Codex en la otra PC. Con tus respuestas a Q-549 (grabar ideas habladas) y Q-554 (documentos y maquetas) sigue el celular, con Q-552, los plugins que guardan cambios. En Q-559, Q-561, Q-562, Q-566 y Q-567 miras lo nuevo del celular.
+**Leer antes:** `trabajo.md` › T-343; `decisiones.md` › D-408; `modulos/tipos/estado.md`.

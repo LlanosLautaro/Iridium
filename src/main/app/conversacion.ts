@@ -92,6 +92,10 @@ export interface DependenciasConversacion {
   /** El modelo y el esfuerzo que eligió el proyecto (C-58). Sin esto, los de Claude Code. */
   ajuste?: (ruta: string) => Promise<AjusteIa>
   /**
+   * Se volvió a una conversación (T-321): su modelo pasa a ser el elegido en ese proyecto; null, ninguno (el preferido).
+   */
+  alVolver?: (ruta: string, ajuste: AjusteIa | null) => Promise<void>
+  /**
    * La IA y los modelos preferidos (T-229): el avance solo trabaja con el esfuerzo preferido de su modelo y, si va con
    * Claude, con el modelo preferido de Claude, nunca con lo elegido en el chat del proyecto. Sin esto, los de Claude Code.
    */
@@ -212,6 +216,8 @@ interface Proyecto {
    * del elegido en el chat. null si no es del avance, o desde que el usuario elige otro en esa conversación.
    */
   ajusteAvance: AjusteIa | null
+  /** Con qué se abrió su sesión (T-321): se guarda con la conversación en cuanto la IA le da un id. */
+  ajusteUsado: AjusteIa | null
   /**
    * La conversación a la vista es de una copia en paralelo ya terminada (PA-9): el nombre del frente y la carpeta
    * donde Claude Code la guardó. Se lee, no se sigue: lo que se mande empieza una nueva en el proyecto.
@@ -281,6 +287,7 @@ export class Conversaciones {
         iaAvance: null,
         modeloAvance: null,
         ajusteAvance: null,
+        ajusteUsado: null,
         deCopia: null,
         frente: null,
       }
@@ -460,6 +467,7 @@ export class Conversaciones {
     } catch {
       if (p.cargado) return
     }
+    const antes = p.id
     p.deCopia = deCopia
     p.frente = null
     if (ultima) p.titulo = ultima.titulo
@@ -514,6 +522,30 @@ export class Conversaciones {
       resumen?.contexto && !tocadaDespues(ultima.modificada, p.usoCentro) ? resumen.contexto : null
     if (guardado && !this.contextos.has(ultima.id)) this.contextos.set(ultima.id, guardado)
     p.contexto = this.contextos.get(ultima.id) ?? null
+    // Apareció otra (al abrir Iridium, por ejemplo): con su modelo, si se sabe cuál. La elegida lo pone `elegir`.
+    if (p.id !== antes && !p.elegida && !p.deCopia && resumen?.ajuste) await this.volverA(p, resumen.ajuste)
+  }
+
+  /** El modelo de la conversación a la vista vuelve con ella (T-321), también en la sesión que siga abierta. */
+  private async volverA(p: Proyecto, ajuste: AjusteIa | null): Promise<void> {
+    // La versión grabada de la demo no tiene modelo que recordar.
+    if (esDeGrabada(p.id) || !this.d.alVolver) return
+    try {
+      await this.d.alVolver(p.ruta, ajuste)
+      if (p.sesion && this.d.ajuste) p.sesion.ajustar(await this.d.ajuste(p.ruta))
+    } catch {
+      // Sin poder guardarlo, sigue el que estaba: el selector lo muestra.
+    }
+  }
+
+  /**
+   * Guarda con qué modelo sigue una conversación (T-321). Uno de la otra IA no es suyo: elegirlo empieza otra (D-241).
+   */
+  async recordar(ruta: string, id: string, ajuste: AjusteIa): Promise<void> {
+    if (!esDeEsa(id, ajuste)) return
+    const antes = (await this.d.registro.de(id))?.ajuste
+    if (antes?.modelo === ajuste.modelo && antes.esfuerzo === ajuste.esfuerzo) return
+    await this.d.registro.guardar(id, this.resumenInicial(this.proyecto(ruta), 'afuera'), { ajuste })
   }
 
   /** La conversación del proyecto para mostrarla. No manda nada al modelo (D-020). */
@@ -617,7 +649,12 @@ export class Conversaciones {
         p.sesion?.cerrar()
         Object.assign(p, { sesion: null, elegida: id, cargado: false, detenida: false })
       }
-      return this.vista(p)
+      const vista = await this.vista(p)
+      // También si ya era la de ahora: se vuelve a ella desde una nueva sin empezar, que podía tener otro modelo. Una sin
+      // modelo guardado (de antes, o de VS Code) o de una copia terminada, con el preferido (T-321).
+      if (p.id && (p.id === id || !this.ocupada(p)))
+        await this.volverA(p, p.deCopia ? null : ((await this.d.registro.de(p.id))?.ajuste ?? null))
+      return vista
     })
   }
 
@@ -884,6 +921,8 @@ export class Conversaciones {
               ? SIN_AJUSTE
               : elegido
       p.ajusteAvance = p.avance ? ajuste : null
+      p.ajusteUsado = ajuste
+      if (p.id) await this.recordar(ruta, p.id, ajuste).catch(() => {})
       const tono = (await this.d.tono?.().catch(() => null)) ?? null
       const apagados = (await this.d.apagados?.().catch(() => null)) ?? []
       const navegador = (await this.d.navegador?.().catch(() => null)) ?? false
@@ -917,6 +956,8 @@ export class Conversaciones {
   ajustar(ruta: string, ajuste: AjusteIa): void {
     const p = this.proyectos.get(ruta)
     p?.sesion?.ajustar(ajuste)
+    // Todavía sin id: se guarda con ella cuando lo tenga (T-321).
+    if (p && p.id === null) p.ajusteUsado = ajuste
     // En la conversación del avance solo, lo que elige el usuario pasa a valer también en el selector (T-268).
     if (p?.ajusteAvance) {
       p.ajusteAvance = null
@@ -1073,6 +1114,7 @@ export class Conversaciones {
         if (p.id === e.id) return
         const empezadaEn = p.id === null ? 'iridium' : 'afuera'
         const arranque = p.id === null ? p.arranque : null
+        const ajuste = p.ajusteUsado
         const motivo = arranque !== null && p.avance ? { motivo: 'avance' as const } : {}
         p.id = e.id
         p.arranque = null
@@ -1081,6 +1123,7 @@ export class Conversaciones {
           .guardar(e.id, this.resumenInicial(p, empezadaEn), {
             ...(arranque !== null ? { arranque, ...motivo } : {}),
             ...(this.trabajando(p) ? { enCurso: true } : {}),
+            ...(ajuste && esDeEsa(e.id, ajuste) ? { ajuste } : {}),
           })
           .catch(() => {})
         this.emitir(p, [])
@@ -1431,6 +1474,11 @@ export class Conversaciones {
     this.guardando.add(guardar)
     void guardar.then(() => this.guardando.delete(guardar))
   }
+}
+
+/** Si ese modelo puede ser el de esa conversación (T-321): el de su IA, y nunca el de la demo grabada. */
+function esDeEsa(id: string, ajuste: AjusteIa): boolean {
+  return !esDeGrabada(id) && !esDeGrabada(ajuste.modelo) && esDeCodex(id) === esDeCodex(ajuste.modelo)
 }
 
 /** Lo que dice la ficha (y el aviso de H-13) cuando un turno falla. */
