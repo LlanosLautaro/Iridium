@@ -7,6 +7,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ProgramaEnMarcha } from '../src/compartido/avanzando'
 import { type DependenciasEncargos, Encargos } from '../src/main/app/encargos'
 import { Paralelo } from '../src/main/app/paralelo'
 import { type DatosEncargos, type Encargo, type Programa, SIN_ENCARGOS } from '../src/main/core/encargos'
@@ -35,6 +36,7 @@ class Mundo {
   readonly chats = new Map<string, string>()
   readonly avisos: string[] = []
   readonly registro: string[] = []
+  readonly corren: ProgramaEnMarcha[][] = []
   readonly programas = new Map<number, EstadoPrograma>()
   procesos: Proceso[] = []
   conEncargos: string[] = []
@@ -89,6 +91,7 @@ class Mundo {
       hayUso: () => this.uso,
       avisar: (t) => this.avisos.push(t),
       registrar: (t) => this.registro.push(t),
+      alCambiarProgramas: (p) => this.corren.push(p),
       ahora: () => this.ahora,
       esperaHerramientaMs: 20_000,
       programas: {
@@ -451,6 +454,8 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     const dos = await m.usar(c2, 'correr', { orden: 'motor.exe dos' })
     expect(dos.texto).toMatch(/Todavía no: espera el motor/)
     expect(m.encargos.conPrograma()).toEqual([c1])
+    // La ventana se entera de lo que corre, con su encargo (T-348).
+    expect(m.corren.at(-1)).toMatchObject([{ copia: c1, frente: 'armas', titulo: 'Lo de armas' }])
     await m.termina(c1)
     await m.termina(c2)
     // Termina el primero: se le avisa a su IA y arranca el del segundo.
@@ -462,6 +467,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
       expect((await m.leer()).programas.map((p) => p.orden)).toContain('motor.exe dos'),
     )
     expect((await m.usar(c1, 'correr')).texto).toContain('terminó con código 0')
+    expect(m.corren.at(-1)?.map((p) => p.frente)).toEqual(['mapa'])
   })
 
   it('si el motor le rechaza algo con la carpeta en la mano, le dice que la suelte; si sale bien o no la tiene, no', async () => {

@@ -4,6 +4,7 @@
 import type { AdjuntoPedido, AdjuntoVista } from './adjuntos'
 import type { AgenteTrabajo } from './agentes'
 import type { AnchosConversacion } from './ancho-conversacion'
+import type { ProgramaEnMarcha } from './avanzando'
 import type { EntradaAbierta, LecturaBiblioteca } from './biblioteca'
 import type { Navegador, VistaCapacidades } from './capacidades'
 import type { EstadoCelular, OfertaAppCelular } from './celular'
@@ -1771,6 +1772,8 @@ export const CANALES = {
   ajustesIaCambio: 'preferencias:ajustes-ia',
   avanceApagadoCambio: 'preferencias:avance-apagado',
   porEncargosCambio: 'preferencias:por-encargos',
+  programasEncargos: 'encargos:programas',
+  programasEncargosCambio: 'encargos:programas-cambio',
   ponerPorEncargos: 'proyectos:por-encargos',
   conversacionElegida: 'conversacion:elegida',
   estadoMotor: 'motor:estado',
@@ -2080,6 +2083,9 @@ export interface ApiIridium {
   alCambiarPorEncargos(
     escuchar: (p: Pick<Preferencias, 'porEncargos' | 'encargosEnEspera'>) => void,
   ): () => void
+  /** Los programas de los encargos que corren, aunque su IA ya no escriba (T-348). */
+  programasEncargos(): Promise<ProgramaEnMarcha[]>
+  alCambiarProgramasEncargos(escuchar: (p: ProgramaEnMarcha[]) => void): () => void
   /** Los estilos de respuesta de Claude Code para el tono (AJ-3), sin gastar uso. */
   estilosDeRespuesta(): Promise<EstilosRespuesta>
   /** Elegir con Windows la imagen de perfil de la IA (T-72): las preferencias nuevas, o null si se canceló. */

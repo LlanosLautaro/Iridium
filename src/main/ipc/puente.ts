@@ -1859,10 +1859,12 @@ export function registrarPuente(s: Servicios): Puente {
               if (!cf.sincroniaApagada.includes(ruta)) void sincronia.mirarYa(ruta)
             })
           },
+          alCambiarProgramas: (p) => enviar(CANALES.programasEncargosCambio, p),
           registrar: (t) => s.registro.escribir(t),
         })
       : null
   void paraleloListo.then(() => encargos?.iniciar())
+  ipcMain.handle(CANALES.programasEncargos, () => encargos?.programasEnMarcha() ?? [])
   /** Prende o apaga Trabaja por encargos en un proyecto. El avance solo se apaga al prenderlo y vuelve como estaba. */
   const avisarPorEncargos = (cf: Config) => {
     const { porEncargos, encargosEnEspera } = preferenciasDe(cf)
@@ -3959,11 +3961,15 @@ export function registrarPuente(s: Servicios): Puente {
   return {
     comentarios,
     enMarcha: () => [...conversaciones.enMarcha(), ...programasDeEncargos()],
-    pedirCierre: (pedido) =>
+    pedirCierre: (pedido) => {
+      // El programa de un encargo corre en la carpeta del proyecto: también sigue solo al volver a abrir (T-348).
+      const programas = programasDeEncargos()
       enviar(CANALES.pedirCierre, {
         ...pedido,
-        encargos: pedido.trabajando.filter((r) => paralelo?.deQuien(r)?.encargo).length,
-      }),
+        encargos: pedido.trabajando.filter((r) => paralelo?.deQuien(r)?.encargo || programas.includes(r))
+          .length,
+      })
+    },
     alVolver() {
       if (estadoMotor.tipo === 'listo') void uso.alVolver()
     },

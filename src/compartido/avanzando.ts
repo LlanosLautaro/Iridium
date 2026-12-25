@@ -74,3 +74,39 @@ export function rutasDelAvance(fichas: readonly FichaSesion[], ruta: string): st
     .filter((f) => avanceDe(f) !== null && (f.ruta.toLowerCase() === r || f.deProyecto?.toLowerCase() === r))
     .map((f) => f.ruta)
 }
+
+/**
+ * Un programa de un encargo que sigue corriendo (T-348): el frente espera a que termine (compilar, abrir el motor) sin
+ * ninguna IA escribiendo. `copia`, la carpeta de su IA; sin `frente`, lo lanzó el chat del proyecto.
+ */
+export interface ProgramaEnMarcha {
+  proyecto: string
+  copia: string
+  frente: string | null
+  titulo: string
+}
+
+/**
+ * Las fichas más los programas de los encargos que corren sin su IA (T-348): cuentan como trabajando en la pestaña, en la
+ * tarjeta y para reiniciar, igual que al cerrar. El que lanzó una IA que sigue trabajando ya se ve con ella.
+ */
+export function conProgramas(
+  fichas: readonly FichaSesion[],
+  programas: readonly ProgramaEnMarcha[],
+): FichaSesion[] {
+  const todas = [...fichas]
+  for (const p of programas) {
+    const r = p.copia.toLowerCase()
+    if (todas.some((f) => f.estado === 'trabajando' && f.ruta.toLowerCase() === r)) continue
+    todas.push({
+      ruta: p.copia,
+      estado: 'trabajando',
+      preguntas: [],
+      motivo: null,
+      avance: p.titulo,
+      deProyecto: p.proyecto,
+      ...(p.frente ? { frente: p.frente } : {}),
+    })
+  }
+  return todas
+}

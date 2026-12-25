@@ -4,6 +4,7 @@
 import { existsSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { basename, join } from 'node:path'
+import type { ProgramaEnMarcha } from '../../compartido/avanzando'
 import {
   avisadoDeQueSeDetuvo,
   claveDespertar,
@@ -191,6 +192,8 @@ export interface DependenciasEncargos {
   avisar?: (titulo: string, texto: string) => void
   /** Se soltó la carpeta de un proyecto: lo que esperaba por ella puede seguir. */
   alSoltar?: (proyecto: string) => void
+  /** Cambiaron los programas de los encargos que corren (T-348). */
+  alCambiarProgramas?: (programas: ProgramaEnMarcha[]) => void
   registrar?: (texto: string) => void
   ahora?: () => number
   programas?: Programas
@@ -230,6 +233,7 @@ export class Encargos {
   private readonly archivo: ArchivoEncargos
   /** Lo último leído, para contestar sin esperar. */
   private ultimo: DatosEncargos | null = null
+  private programasAvisados = '[]'
   /** Los encargos con un paso en marcha: cuentan como trabajando. */
   private readonly enMano = new Set<string>()
   /** Los que terminaron de responder y falta anotar cómo. */
@@ -268,12 +272,23 @@ export class Encargos {
 
   private async leer(): Promise<DatosEncargos> {
     this.ultimo = await this.archivo.leer()
+    this.avisarProgramas()
     return this.ultimo
   }
 
   private async cambiar(cambio: (d: DatosEncargos) => DatosEncargos): Promise<DatosEncargos> {
     this.ultimo = await this.archivo.cambiar(cambio)
+    this.avisarProgramas()
     return this.ultimo
+  }
+
+  /** Le avisa a la ventana si cambió lo que corre: la pestaña y la tarjeta lo muestran (T-348). */
+  private avisarProgramas(): void {
+    const ahora = this.programasEnMarcha()
+    const texto = JSON.stringify(ahora)
+    if (texto === this.programasAvisados) return
+    this.programasAvisados = texto
+    this.d.alCambiarProgramas?.(ahora)
   }
 
   /** Un cambio que se puede rechazar: devuelve lo que falta, o null si quedó. */
@@ -352,10 +367,26 @@ export class Encargos {
 
   /** Las carpetas con un programa que alguien espera: cuentan como trabajando al cerrar Iridium o apagar la PC. */
   conPrograma(): string[] {
-    const carpetas = (this.ultimo?.programas ?? [])
-      .filter((p) => p.termino === undefined && p.ordenTermino === undefined)
-      .map((p) => p.carpeta)
-    return [...new Set(carpetas)]
+    return [...new Set(this.corriendoAhora().map((p) => p.carpeta))]
+  }
+
+  private corriendoAhora() {
+    return (this.ultimo?.programas ?? []).filter(
+      (p) => p.termino === undefined && p.ordenTermino === undefined,
+    )
+  }
+
+  /** Los mismos, con el encargo de cada uno, para mostrarlos (T-348). */
+  programasEnMarcha(): ProgramaEnMarcha[] {
+    return this.corriendoAhora().map((p) => {
+      const e = this.ultimo?.encargos.find((x) => x.id === p.encargo && mismoProyecto(x.proyecto, p.proyecto))
+      return {
+        proyecto: p.proyecto,
+        copia: e?.copia ?? p.proyecto,
+        frente: e?.frente ?? null,
+        titulo: e?.titulo ?? 'un programa que lanzó su IA',
+      }
+    })
   }
 
   /** Quién es la IA de esa carpeta para los encargos; null si su proyecto no trabaja así. */

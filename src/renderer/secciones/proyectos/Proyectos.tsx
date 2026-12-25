@@ -3,7 +3,7 @@
 // carpeta Ideas, para ideas sueltas, proyectos nuevos y lo que toca a varios. Arriba, Nuevo proyecto; en cada tarjeta, el
 // menú del clic derecho (R-7).
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { avanceDe, copiasTrabajandoDe } from '../../../compartido/avanzando'
+import { avanceDe, conProgramas, copiasTrabajandoDe } from '../../../compartido/avanzando'
 import type { PorVerDeProyecto } from '../../../compartido/enlaces'
 import type { CandidatoEnjambre, ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { fichaDe, usarEstado } from '../../estado'
@@ -160,6 +160,9 @@ export function Proyectos() {
   const abrirEnPestana = usarEstado((s) => s.abrirEnPestana)
   const verFramework = usarEstado((s) => s.verFramework)
   const fichas = usarEstado((s) => s.fichas)
+  // Con los programas de los encargos, que corren aunque su IA ya no escriba (T-348).
+  const programas = usarEstado((s) => s.programas)
+  const enMarcha = conProgramas(fichas, programas)
   const ponerLista = usarEstado((s) => s.ponerLista)
   const [eligiendo, setEligiendo] = useState(false)
   // La demo de la primera vez (D-261): en una PC sin proyectos, el cartel ocupa el lugar de la grilla vacía.
@@ -199,7 +202,7 @@ export function Proyectos() {
   const visibles = verArchivados ? proyectos : proyectos.filter((p) => !p.archivado)
   const conGrilla = lista?.tipo === 'lista' && proyectos.length > 0
   // «2 avanzando solas» (PA-3): los pasos del avance solo que trabajan ahora.
-  const avanzando = fichas.filter((f) => avanceDe(f) !== null).length
+  const avanzando = enMarcha.filter((f) => avanceDe(f) !== null).length
   // Lo que cambia lo que el avance tiene para tomar: la lista y lo que trabaja (R-196).
   const porEncargos = usarEstado((s) => s.preferencias.porEncargos)
   const disponible = useAvanceDisponible(
@@ -283,7 +286,7 @@ export function Proyectos() {
             key={p.ruta}
             p={p}
             ficha={fichaDe(fichas, p.ruta)}
-            copias={copiasTrabajandoDe(fichas, p.ruta)}
+            copias={copiasTrabajandoDe(enMarcha, p.ruta)}
             // Por encargos, el avance solo no toma nada ahí (T-339).
             avance={porEncargos.includes(p.ruta) ? undefined : disponible.get(claveRuta(p.ruta))}
             porVer={porVerDe(p.ruta)}

@@ -1,8 +1,15 @@
 // Lo que está siempre (04-ux.md › W-1, D-041), como el marco de las maquetas (DI-I3, tanda 4): arriba el inicio y la
 // barra de proyectos, a la izquierda la de secciones (cambia entre el inicio y el proyecto abierto) y abajo la de estado.
-import { type PointerEvent as EventoPuntero, type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  type PointerEvent as EventoPuntero,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { estadoActualizar, queHacerSolo, tiempoArmando } from '../../compartido/actualizar'
-import { copiasTrabajandoDe, trabajoEn } from '../../compartido/avanzando'
+import { conProgramas, copiasTrabajandoDe, trabajoEn } from '../../compartido/avanzando'
 import { textoDeCuenta } from '../../compartido/cuentas'
 import type { ActualizarSolo, EstadoMotor, FichaSesion } from '../../compartido/puente'
 import { tarjetaDe, totalBandeja, usarEstado, vistaDe } from '../estado'
@@ -408,7 +415,9 @@ export function EstadoPestana({
  * espacio libre; los tres botones de la derecha los dibuja Windows.
  */
 function BarraTitulo() {
-  const fichas = usarEstado((s) => s.fichas)
+  const soloFichas = usarEstado((s) => s.fichas)
+  const programas = usarEstado((s) => s.programas)
+  const fichas = useMemo(() => conProgramas(soloFichas, programas), [soloFichas, programas])
   const lista = usarEstado((s) => s.lista)
   const guardadas = usarEstado((s) => s.preferencias.pestanas)
   const seccion = usarEstado((s) => s.seccion)
@@ -526,7 +535,7 @@ function BarraTitulo() {
       <div className="barra-proyectos" role="tablist" aria-label="Proyectos abiertos" ref={fila}>
         {rutas.map((ruta) => {
           const tarjeta = tarjetaDe(lista, ruta)
-          const ficha = fichas.find((f) => f.ruta === ruta) ?? null
+          const ficha = soloFichas.find((f) => f.ruta === ruta) ?? null
           const nombre = tarjeta?.nombre ?? ruta.split(/[\\/]/).pop() ?? ruta
           const activa = seccion === 'proyecto' && abierto === ruta
           if (!conocidas.current.has(ruta)) {
@@ -651,15 +660,17 @@ function Actualizar() {
       (f) => sinArmar !== null && f.estado === 'trabajando' && mismaRuta(f.ruta, sinArmar.carpeta),
     ),
   )
-  const algunaTrabajando = usarEstado((s) => s.fichas.some((f) => f.estado === 'trabajando'))
+  // El programa de un encargo también (T-348): al cerrar cuenta como trabajando, y «Esperar» volvería a preguntar.
+  const algunPrograma = usarEstado((s) => s.programas.length > 0)
+  const algunaTrabajando = usarEstado((s) => s.fichas.some((f) => f.estado === 'trabajando')) || algunPrograma
   const ocupada = (f: FichaSesion) => f.estado === 'trabajando' || !!f.fondo?.length
   const iaIridiumOcupada = usarEstado((s) =>
     s.fichas.some((f) => sinArmar !== null && ocupada(f) && mismaRuta(f.ruta, sinArmar.carpeta)),
   )
   // Una consola corriendo (un `pnpm dev`) también: reiniciar solo la cortaría (I-10).
-  const algunaOcupada = usarEstado(
-    (s) => s.fichas.some(ocupada) || s.consolas.some((c) => c.estado === 'corriendo'),
-  )
+  const algunaOcupada =
+    usarEstado((s) => s.fichas.some(ocupada) || s.consolas.some((c) => c.estado === 'corriendo')) ||
+    algunPrograma
   const reiniciando = usarEstado((s) => s.reiniciando)
   const reiniciarAhora = usarEstado((s) => s.reiniciarAhora)
   const pedido = usarEstado((s) => s.actualizarPedido)

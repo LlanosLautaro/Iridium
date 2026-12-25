@@ -7,6 +7,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import type { ApiIridium } from '../../src/compartido/puente'
 
 let raiz: string
 let datos: string
@@ -43,7 +44,7 @@ const frente = (n: string) =>
 const git = (en: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
 
-async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
+async function abrir(pasoMs = '2000'): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
@@ -51,7 +52,7 @@ async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
     IRIDIUM_REVISION: 'no',
     IRIDIUM_FALSO_PERIODO: 'cerrado',
     // Las IA de mentira siguen trabajando mientras la prueba usa sus herramientas.
-    IRIDIUM_FALSO_PASO_MS: '2000',
+    IRIDIUM_FALSO_PASO_MS: pasoMs,
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   const app = await electron.launch({ args: ['.'], env })
@@ -264,4 +265,47 @@ test('dos frentes preparan a la vez y entran de a uno; con encargos sin terminar
   await expect.poll(() => existsSync(c1) || existsSync(c2), { timeout: 60_000 }).toBe(false)
   await expect.poll(async () => (await leerJson('config.json')).porEncargos, { timeout: 60_000 }).toEqual([])
   expect((await leerJson('config.json')).avanceApagado.proyectos).toEqual([])
+})
+
+test('el programa de un encargo se ve en la pestaña y en la tarjeta aunque su IA ya haya terminado (T-348)', async () => {
+  test.setTimeout(120_000)
+  const { app, win } = await abrir('50')
+  const alfa = join(raiz, 'Alfa')
+  const tarjeta = win.locator('.tarjeta', { hasText: 'Alfa' })
+  await expect(tarjeta).toBeVisible({ timeout: 30_000 })
+  await (await menu(win, 'Alfa')).click()
+  await expect(win.getByText(/Alfa trabaja por encargos/)).toBeVisible()
+  await usar(app, alfa, 'encargo', {
+    frente: 'armas',
+    titulo: 'Lo de armas',
+    lograr: 'Que ande',
+    comprobar: 'Abrirlo',
+    cambia: ['src/armas'],
+    tamano: 'chico',
+  })
+  type Guardado = { encargos: { copia?: string }[]; programas: { termino?: number }[] }
+  const guardado = async () => (await leerJson('encargos.json')) as Guardado
+  await expect.poll(async () => (await guardado()).encargos[0]?.copia, { timeout: 40_000 }).toBeTruthy()
+  const copia = (await guardado()).encargos[0]?.copia as string
+  // La herramienta espera un rato al programa: no se la espera acá.
+  const corre = usar(app, copia, 'correr', { orden: 'ping -n 45 127.0.0.1', con: 'pruebas' }).catch(() => '')
+  await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
+  // La IA de mentira termina su turno; el programa sigue.
+  const trabajan = () =>
+    win.evaluate(async () => {
+      const { iridium } = window as unknown as { iridium: ApiIridium }
+      return (await iridium.programasEncargos()).map((p) => p.titulo)
+    })
+  await expect.poll(trabajan).toEqual(['Lo de armas'])
+  await win.waitForTimeout(12_000)
+  expect((await guardado()).programas[0]?.termino).toBeUndefined()
+  await expect(win.locator('.proy', { hasText: 'Alfa' })).toContainText('Trabajando')
+  await expect(tarjeta).toContainText('Avanzando sola · Lo de armas')
+  await win.screenshot({ path: 'test-results/t348-programa.png' })
+  await corre
+  await expect.poll(trabajan, { timeout: 60_000 }).toEqual([])
+  // Su IA retoma al terminar el programa: sin esto, la app pregunta antes de cerrarse.
+  await win
+    .evaluate(() => void (window as unknown as { iridium: ApiIridium }).iridium.cerrarIgual())
+    .catch(() => {})
 })

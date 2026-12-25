@@ -57,6 +57,7 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-25, lo que trabaja sin que se viera (T-348):** al actualizar, Iridium decía que tu juego estaba trabajando y no se veía. Era cierto: un encargo corría un programa largo. Ahora la pestaña y la tarjeta lo muestran, con la próxima versión.
 **2026-12-25, la IA del proyecto se despierta sola (T-339, D-416):** tu prueba en el juego salió toda bien (Q-579) y con eso empezó el Director. Cuando terminan los encargos que pediste, o uno se frena, la IA del proyecto te cuenta qué quedó y sigue con lo que falte, sin que le escribas. Todavía no elige trabajo por su cuenta. Solo en los proyectos que trabajan por encargos, con la próxima versión, 1.18.0.
 **2026-12-25, cinco ideas evaluadas, esperan tu sí o tu no en Ideas:** recomiendo aprobar T-338 (el aviso en el celular), T-342 (seguir con Codex sin uso de Claude), T-344 (frentes que se esperan) y T-346 (F8 para juegos), y rechazar T-345 (el motor de a uno), que ya la cubren los encargos.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.

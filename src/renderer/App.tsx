@@ -64,6 +64,7 @@ function useConexion() {
       .then((m) => usarEstado.getState().ponerMascotas(m))
       .catch(() => {})
     void api.consolas().then(ponerConsolas)
+    void api.programasEncargos().then((programas) => usarEstado.setState({ programas }))
     const quitar = [
       api.alCambiarConsolas(ponerConsolas),
       api.alAbrirConsola(consolaAbierta),
@@ -78,6 +79,7 @@ function useConexion() {
       api.alCambiarAvanceApagado((avanceApagado) =>
         usarEstado.setState((s) => ({ preferencias: { ...s.preferencias, avanceApagado } })),
       ),
+      api.alCambiarProgramasEncargos((programas) => usarEstado.setState({ programas })),
       api.alCambiarPorEncargos((p) =>
         usarEstado.setState((s) => ({ preferencias: { ...s.preferencias, ...p } })),
       ),

@@ -4,7 +4,13 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { copiasTrabajandoDe, rutasDelAvance, textoAvances, trabajoEn } from '../src/compartido/avanzando'
+import {
+  conProgramas,
+  copiasTrabajandoDe,
+  rutasDelAvance,
+  textoAvances,
+  trabajoEn,
+} from '../src/compartido/avanzando'
 import type { FichaSesion } from '../src/compartido/puente'
 import { Arranque, type ConversacionArrancada } from '../src/main/app/arranque'
 import { ArchivoArranques } from '../src/main/infra/arranques'
@@ -144,5 +150,25 @@ describe('el aviso al volver con una copia (D-274 › 8)', () => {
     const { a } = await armar((c) => c === COPIA)
     const { aviso } = await a.estado()
     expect(aviso.map((r) => r.sinJuntar ?? false)).toEqual([false, true])
+  })
+})
+
+describe('el programa de un encargo se ve aunque su IA ya no escriba (T-348)', () => {
+  const programa = { proyecto: ALFA, copia: COPIA, frente: 'avisos', titulo: 'Sonar al terminar' }
+
+  it('cuenta como trabajando en su proyecto, con el título del encargo', () => {
+    const copias = copiasTrabajandoDe(conProgramas([ficha(ALFA, { estado: 'terminada' })], [programa]), ALFA)
+    expect(trabajoEn(null, copias).lineas).toEqual([
+      'Avanzando sola: Sonar al terminar (en paralelo: avisos)',
+    ])
+    expect(copiasTrabajandoDe(conProgramas([], [programa]), 'C:\\P\\Beta')).toEqual([])
+  })
+
+  it('con su IA trabajando se cuenta una sola vez; con la IA terminada, el programa', () => {
+    const suya = ficha(COPIA, { deProyecto: ALFA, frente: 'avisos', avance: 'Sonar al terminar' })
+    expect(copiasTrabajandoDe(conProgramas([suya], [programa]), ALFA)).toEqual([suya])
+    expect(
+      copiasTrabajandoDe(conProgramas([{ ...suya, estado: 'terminada' }], [programa]), ALFA),
+    ).toHaveLength(1)
   })
 })

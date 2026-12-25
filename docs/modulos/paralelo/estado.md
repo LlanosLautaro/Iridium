@@ -160,6 +160,12 @@
 | PA-I19 | El chat del proyecto se despierta solo (T-339, D-416) | hecho |
 
 ## Log de iteraciones
+### T-348 — El programa de un encargo se ve (2026-12-25)
+- **Qué pasaba:** con la IA de un frente esperando un programa, al cerrar o actualizar Iridium decía «está trabajando», pero la pestaña y la tarjeta no mostraban nada. Además, «Esperar» y Actualizar solo no lo contaban.
+- **Hecho:** `app/encargos.ts` le avisa a la ventana qué programas corren y `conProgramas` (`compartido/avanzando.ts`) los suma a las IA que trabajan. Si su IA también trabaja, cuenta una sola vez.
+- **Verificado:** las pruebas de reglas y, con la app abierta, un programa de verdad con la IA ya terminada (`pa16-encargos.spec.ts`).
+- **Queda para PA-I22:** ver en Frentes qué programa corre y hace cuánto.
+
 ### PA-I19 — El chat del proyecto se despierta solo (2026-12-25, T-339)
 Los criterios, escritos antes de construir:
 - Con dos encargos en marcha, al terminar el primero no pasa nada en el chat del proyecto; al terminar el segundo, la IA del proyecto empieza a responder sola, una sola vez, con lo que hizo cada uno.

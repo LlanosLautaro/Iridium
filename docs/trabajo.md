@@ -1893,3 +1893,8 @@ En un juego la pantalla se hacía dos veces: en HTML y en el motor. El HTML qued
 7. Al reemplazar la captura, la miniatura cambia sola y lleva el punto.
 8. En una app con los mismos archivos nada cambia: se ven las maquetas y dicen «En la app» o «Propuesta».
 Hecho el 2026-12-24: en un juego, Diseño muestra la captura de la pantalla aprobada, con su fecha y la maqueta a un clic, y el framework pide el HTML solo para decidir. Comprobado en `evidencia/T-347.md`. Llega con la próxima versión, 1.18.0.
+
+## T-348 — El programa de un encargo se ve en la pestaña y en la tarjeta
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-25 · Origen: tu mensaje en el chat
+Al actualizar, Iridium decía que un proyecto estaba trabajando y no se veía en ningún lado. Era cierto: un frente había lanzado un programa largo (el juego sacando fotos) y su IA esperaba a que terminara, sin escribir. La pregunta de cierre lo contaba; la pestaña y la tarjeta solo miraban a las IA.
+Hecho el 2026-12-25: mientras corre, la pestaña dice «Trabajando» y la tarjeta «Avanzando sola» con el título del encargo. «Esperar» y Actualizar solo también lo esperan, y la pregunta dice que sigue solo al volver a abrir. Llega con la próxima versión.
