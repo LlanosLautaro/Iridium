@@ -1818,6 +1818,8 @@ Hecho el 2026-12-24: sin nada escrito, la pregunta muestra el archivo que no cue
 
 ## T-338 — El celular también avisa del archivo que no cuenta
 Estado: nueva · Idea: IA · Frente: Android · Fecha: 2026-12-24 · Origen: T-337
+Evaluada el 2026-12-25: chico, del frente Android, y puede ir sola. Leído en el código: el celular manda la respuesta como si hubiera visto el archivo, así que la PC lo reemplaza sin preguntar. La PC ya sabe por qué no cuenta; falta pasárselo al celular, mostrarlo ahí y pedir «Reemplazar con la mía». Se comprueba en el Android emulado.
+Recomendación: aprobar — hoy, al contestar desde el celular, puedes borrar sin enterarte algo que ya estaba escrito, y en la PC eso ya está cuidado.
 Si una pregunta sin responder tiene un archivo de respuesta que no cuenta (otro título, vacío), la PC lo muestra desde T-337, pero el celular la enseña sin decir nada y, por lo que se lee en el código, contestarla desde ahí reemplaza ese archivo sin preguntar. Falta comprobarlo en el celular emulado y mostrar el mismo aviso.
 
 ## T-339 — El coordinador de los frentes de un proyecto
@@ -1846,6 +1848,8 @@ Hecho el 2026-12-24: si Codex no contesta, Iridium lo dice, deja lo elegido y vu
 
 ## T-342 — Lo que todavía depende de Claude
 Estado: nueva · Idea: IA · Frente: OpenAI · Fecha: 2026-12-24 · Origen: T-341
+Evaluada el 2026-12-25: mediano, del frente OpenAI, y puede ir sola si se acota a dos cosas: «Seguir con Codex» cuando se agota el uso de Claude, y ese mismo botón en el celular, también si falta la sesión. En la PC el botón ya existe para la sesión perdida. Los estilos, los comandos con «/» y abrir el período con Codex quedan afuera: los dos primeros son de Claude Code, y del período falta saber si a Codex le sirve.
+Recomendación: aprobar — quedarte sin uso de Claude es el caso más común, y hoy el aviso solo te dice que esperes aunque tengas Codex listo. El cambio lo haces tú con el botón, nunca Iridium solo.
 Trabajando solo con Codex faltan cosas que hoy da Claude: seguir con Codex cuando se agota el uso de Claude (hoy el botón sale solo si falta la sesión), abrir el período a una hora, los estilos de respuesta y los comandos con «/». En el celular, el aviso de sesión no ofrece seguir con Codex. Falta ver cuáles tienen sentido con Codex y en qué orden.
 
 ## T-343 — La tarjeta sin hitos ni frentes
@@ -1854,7 +1858,9 @@ En todos los tipos de proyecto, la tarjeta lleva solo nombre, descripción, esta
 Hecho el 2026-12-24: la tarjeta y la fila del celular dicen el estado y el tipo («en desarrollo · app»), sin hito, frente ni «por hacer», tampoco al pasar el mouse. Comprobado en `evidencia/TP-I4.md`.
 
 ## T-344 — Un frente puede esperar a otro frente
-Estado: nueva · Idea: pedido · Fecha: 2026-12-24
+Estado: nueva · Idea: pedido · Frente: Frentes · Fecha: 2026-12-24
+Evaluada el 2026-12-25: mediano, del frente Frentes, y puede ir sola. Ya está una parte: el control avisa si un `depende` espera un trabajo cerrado y la revisión vuelve a mirar los frentes quietos, pero lo suelta una IA, no Iridium. Falta mostrar «Espera a…» y «Lo esperan…» con enlace, soltarlo solo al cerrarse lo que faltaba y que la guía de los juegos admita frentes acotados que terminan (hoy D-403 los pide como áreas). El estado nuevo no hace falta: con «Espera a…» a la vista alcanza.
+Recomendación: aprobar — con muchos frentes verías cuál destraba a los demás, y ninguno quedaría quieto después de que terminó lo que esperaba. Al aprobarla confirmas también que en un juego quieres poder tener frentes que terminan.
 Un juego se partió en frentes chicos, como tareas asignadas (las armas, el cuerpo del jugador, las animaciones de las manos). Las animaciones no pueden empezar hasta que estén el arma y el cuerpo. Hoy se escribe con `depende` y el T-n del otro frente, y funciona a medias:
 1) Frentes dice solo «depende de otra cosa». Tendría que decir «Espera a Armas y a Cuerpo del jugador», con enlace, y en cada uno de esos «Lo esperan: Manos». Con quince frentes, así se ve cuál conviene empujar.
 2) Cuando se cierra lo que faltaba, el frente sigue quieto hasta que una IA le saca el `depende` a mano. Iridium ya sabe qué T-n nombra: podría soltarlo solo, y que el avance solo lo tome.
@@ -1862,11 +1868,15 @@ Un juego se partió en frentes chicos, como tareas asignadas (las armas, el cuer
 4) La guía de los juegos dice que un frente es un área que no se termina y que las dependencias son la excepción. El usuario los quiere al revés: acotados, que terminen y que se esperen cuando haga falta. Convendría que la guía admita las dos formas.
 
 ## T-345 — Frentes que comparten un programa, de a uno
-Estado: nueva · Idea: pedido · Fecha: 2026-12-24
+Estado: nueva · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-24
+Evaluada el 2026-12-25: no hace falta construirla: es del frente En paralelo y ya la cubre T-339 (el coordinador de los frentes). Cada encargo dice si usa el motor, Iridium da ese turno de a uno, y los que no lo usan siguen a la vez. Está construido y espera tu prueba en el juego (Q-579).
+Recomendación: rechazar — la absorbe T-339, que ya hace esto con los turnos. Una marca aparte en cada frente sería una segunda forma de decir lo mismo. Si en Q-579 dos frentes chocan por el motor, se arregla ahí.
 `**Toca:**` compara archivos para saber qué frentes pueden ir a la vez. En un juego, dos frentes pueden no compartir ningún archivo y aun así no poder trabajar juntos, porque los dos abren el mismo motor, que ocupa la placa y no admite dos a la vez. Haría falta declarar en el frente (o en el paso) un recurso que se usa de a uno, por ejemplo `**Usa:** motor`, y que En paralelo y el avance solo lo respeten: un frente con el motor y otro de textos o maquetas sí pueden ir juntos.
 
 ## T-346 — F8 para juegos y programas sin página web
-Estado: nueva · Idea: pedido · Fecha: 2026-12-24
+Estado: nueva · Idea: pedido · Frente: Revisión de la app · Fecha: 2026-12-24
+Evaluada el 2026-12-25: mediano, del frente Revisión de la app, y puede ir sola. Hoy Iridium solo acepta comentarios que se presentan como su extensión del navegador, y no hay un campo para datos del programa. Haría falta una identificación propia para programas, que ninguna página web pueda imitar, ese campo, el pedido documentado y con pruebas que avisen si cambia, y la receta en la Biblioteca. La prueba con un juego de verdad queda para ti.
+Recomendación: aprobar — comentar con F8 dentro de un juego seguiría andando cuando Iridium cambie, y cada comentario diría en qué lugar y momento pasó. El próximo juego no tendría que armarlo de cero.
 La Revisión con F8 tiene ayudante para Electron, Tauri y páginas. Un juego hecho en Unreal no tiene ninguno y hubo que armarlo a mano, mandando el comentario al receptor local como lo hace el ayudante de Tauri. Haría falta: 1) documentar ese pedido (campos, tamaños, respuesta) como algo estable para programas nativos, porque hoy solo se entiende leyendo el código y un cambio lo rompería sin aviso; 2) una forma propia de identificarse, en lugar de usar el origen de la extensión del navegador; 3) un campo para datos del programa (lugar en el mapa, hora del juego, archivo para repetir la escena), que hoy van metidos en «Elemento». Después puede ser una receta de la biblioteca para juegos.
 
 ## T-347 — Las capturas del juego en Diseño
