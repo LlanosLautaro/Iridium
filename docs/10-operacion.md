@@ -102,6 +102,12 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-25, la versión nueva ya no se traba al cerrar (T-275):** (movido de `estado.md` el 2026-12-25) encontré por qué algunas noches no entraba: un archivo seguía en uso y el instalador, escondido, esperaba que aceptaras un cartel. Ahora sigue solo y prueba de nuevo. Probado con instaladores de verdad; nada para probar a mano. Tus otras apps lo reciben como novedad del framework.
+
+**2026-12-25, tus frentes ya no se frenan por compartir código (Q-579, D-415): listo para probar en tu juego.** (movido de `estado.md` el 2026-12-25) Tenías razón: esperar por eso no tenía sentido. Ahora trabajan a la vez, cada uno en su copia, y antes de entrar al juego el segundo compila y prueba lo suyo con lo del primero. Siguen de a uno los niveles, modelos, texturas y sonidos, y el motor. Y no te andaba porque el interruptor no se podía tocar con la IA trabajando: ahora lo marcas cuando quieras y se prende solo al terminar. Con la próxima versión, 1.18.0.
+
+**2026-12-25, la hora en tus mensajes (R-227):** (movido de `estado.md` el 2026-12-25) debajo de cada uno, como en WhatsApp.
+
 **2026-12-24, las capturas de tu juego en Diseño (R-226, T-347, D-413):** en un juego, el HTML queda para decidir una pantalla antes de hacerla. Cuando la apruebas en el motor, Diseño muestra su captura, con la fecha y la maqueta a un clic. Las maquetas que ya tienes quedan como están y en una app nada cambia. Le llega a los juegos como novedad (1.18.0).
 
 **2026-12-24, copiar la ruta de un archivo (R-225)** (movido de `estado.md` el 2026-12-25): clic derecho sobre un archivo nombrado en la Bandeja, el chat, Docs, Scripts o Archivos y «Copiar la ruta»: copia la ruta entera, para pegarla en otro proyecto. Llega con la próxima versión, 1.18.0.

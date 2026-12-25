@@ -1871,8 +1871,8 @@ Un juego se partió en frentes chicos, como tareas asignadas (las armas, el cuer
 
 ## T-345 — Frentes que comparten un programa, de a uno
 Estado: nueva · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-24
-Evaluada el 2026-12-25: no hace falta construirla: es del frente En paralelo y ya la cubre T-339 (el coordinador de los frentes). Cada encargo dice si usa el motor, Iridium da ese turno de a uno, y los que no lo usan siguen a la vez. Está construido y espera tu prueba en el juego (Q-579).
-Recomendación: rechazar — la absorbe T-339, que ya hace esto con los turnos. Una marca aparte en cada frente sería una segunda forma de decir lo mismo. Si en Q-579 dos frentes chocan por el motor, se arregla ahí.
+Evaluada el 2026-12-25: no hace falta construirla: es del frente En paralelo y ya la cubre T-339 (el coordinador de los frentes). Cada encargo dice si usa el motor, Iridium da ese turno de a uno, y los que no lo usan siguen a la vez. Está construido y lo probaste en tu juego, todo bien (Q-579).
+Recomendación: rechazar — la absorbe T-339, que ya hace esto con los turnos. Una marca aparte en cada frente sería una segunda forma de decir lo mismo.
 `**Toca:**` compara archivos para saber qué frentes pueden ir a la vez. En un juego, dos frentes pueden no compartir ningún archivo y aun así no poder trabajar juntos, porque los dos abren el mismo motor, que ocupa la placa y no admite dos a la vez. Haría falta declarar en el frente (o en el paso) un recurso que se usa de a uno, por ejemplo `**Usa:** motor`, y que En paralelo y el avance solo lo respeten: un frente con el motor y otro de textos o maquetas sí pueden ir juntos.
 
 ## T-346 — F8 para juegos y programas sin página web

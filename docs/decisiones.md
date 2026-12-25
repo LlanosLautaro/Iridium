@@ -332,6 +332,7 @@
 | D-413 | 2026-12-24 | Diseño | 10 | En un juego, el HTML es para decidir y la captura del motor manda al aprobarse | vigente |
 | D-414 | 2026-12-24 | En paralelo | 10 | Los encargos van y vuelven entre su copia y la carpeta, y Iridium lleva los archivos y lanza el motor | vigente |
 | D-415 | 2026-12-25 | En paralelo | PA-I18 | Compartir código no frena a los frentes: se une y se prueba junto | vigente |
+| D-416 | 2026-12-25 | En paralelo | PA-I19 | Iridium despierta al chat del proyecto cuando terminan o se frenan sus encargos, y por ahora solo sigue con lo que pediste | vigente |
 
 ---
 
@@ -7348,3 +7349,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Git une el código que cambió en partes distintas; lo que git no ve es si las dos partes andan juntas, y eso se comprueba compilando y probando, no haciéndolas esperar.
 
 **Consecuencias:** Precisa D-233, D-254 y D-414. El Toca de cada frente se escribe igual; cambia lo que Iridium hace con él. El avance solo abre a veces un paso corto más, el de probar junto. Las copias que abre el usuario se juntan como antes, sin esa prueba. Se revisa si los choques en la misma línea son frecuentes o si probar junto cuesta más de lo que gana ir a la vez.
+
+## D-416 — Iridium despierta al chat del proyecto cuando terminan o se frenan sus encargos, y por ahora solo sigue con lo que pediste
+
+- **Fecha:** 2026-12-25
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I19
+- **Estado:** vigente
+
+**Contexto:** Con Q-579 aprobada empieza la etapa 4 de D-409, el Director. director.md pide despertarlo cuando hay algo para decidir, pero no fijaba cuándo exactamente ni en qué orden se construye la etapa.
+
+**Opciones consideradas:**
+1. Despertarlo con cada encargo que termina: se entera antes, pero relee su conversación una vez por encargo
+2. Despertarlo una vez, cuando no queda nada en marcha, o antes si algo se frenó (elegida): gasta menos y casi no se nota la espera
+3. Esperar a construir también el reparto solo: una iteración mucho más grande para probar junta
+
+**Decisión:** Lo terminado se cuenta junto, cuando en el proyecto no queda ningún encargo en marcha. Lo que se frenó sin que lo detuviera el usuario se cuenta a los dos minutos, o enseguida si no hay otro en marcha. Al despertar, el chat cuenta qué quedó, ordena y sigue con lo que falte de lo pedido; no empieza trabajo que nadie pidió. No se lo despierta si el usuario lo detuvo, si no hay uso o si Iridium va a cerrarse. Tres veces seguidas sin que se cierre ningún encargo, para y avisa. La etapa va en seis iteraciones, PA-I19 a PA-I24 (modulos/paralelo/director-tecnico.md).
+
+**Motivo:** Cada despertar relee la conversación del proyecto, que es lo caro. Elegir trabajo por su cuenta necesita antes los límites de horario y de uso del avance solo, y llega con PA-I21.
+
+**Consecuencias:** Precisa D-407 y D-235: al chat del proyecto se le avisa, pero solo en los que trabajan por encargos. Si en el uso dos minutos resulta mucho o poco, se cambia ESPERA_FRENADO_MS.

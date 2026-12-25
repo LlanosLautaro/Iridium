@@ -127,6 +127,18 @@ export interface DatosEncargos {
   programas: Programa[]
   /** Lo que espera el chat de cada proyecto, que no tiene encargo donde anotarlo. */
   pedidosChat: (Pedido & { proyecto: string })[]
+  /**
+   * Las veces seguidas que se despertó al chat de cada proyecto sin que se cerrara un encargo (D-416). `carpeta`: el turno
+   * por el que ya se lo despertó; `avisado`: ya se le dijo al usuario que no se lo despierta más; `detenido`: lo
+   * detuvo el usuario y todavía no le escribió.
+   */
+  despertares: {
+    proyecto: string
+    seguidos: number
+    carpeta?: number
+    avisado?: true
+    detenido?: true
+  }[]
 }
 
 export const SIN_ENCARGOS: DatosEncargos = {
@@ -136,6 +148,7 @@ export const SIN_ENCARGOS: DatosEncargos = {
   turnos: [],
   programas: [],
   pedidosChat: [],
+  despertares: [],
 }
 
 /** Con cuántos frenos no se lo lanza más. */
@@ -283,6 +296,19 @@ export function leerEncargos(contenido: string): DatosEncargos {
       const pedido = leerPedido(p)
       return pedido && esTexto(p.proyecto) ? [{ ...pedido, proyecto: p.proyecto }] : []
     }),
+    despertares: lista(j.despertares).flatMap((x) =>
+      esTexto(x.proyecto)
+        ? [
+            {
+              proyecto: x.proyecto,
+              seguidos: cuenta(x.seguidos),
+              ...(esNumero(x.carpeta) ? { carpeta: x.carpeta } : {}),
+              ...(x.avisado === true ? { avisado: true as const } : {}),
+              ...(x.detenido === true ? { detenido: true as const } : {}),
+            },
+          ]
+        : [],
+    ),
   }
 }
 
@@ -1099,6 +1125,7 @@ export function olvidarProyecto(d: DatosEncargos, proyecto: string): DatosEncarg
     turnos: d.turnos.filter(deOtro),
     programas: d.programas.filter(deOtro),
     pedidosChat: d.pedidosChat.filter(deOtro),
+    despertares: d.despertares.filter(deOtro),
   }
 }
 

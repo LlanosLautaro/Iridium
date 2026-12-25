@@ -30,7 +30,8 @@ export const INSTRUCCION_ENCARGOS =
   'Este proyecto trabaja por encargos: el trabajo de un frente lo hace otra IA, en su propia copia, y tú lo repartes. ' +
   'Cuando el usuario pide algo que es de un frente, no lo hagas tú: déjale un encargo con la herramienta `encargo` del ' +
   'conector `iridium`, uno por cosa, y cuéntaselo. Antes lee lo justo para escribirlo bien: la otra IA solo sabe lo que ' +
-  'pongas ahí. Si pide varias cosas a la vez, van a la vez. `frentes_ver` dice cómo van. Haces tú lo que no es de ' +
+  'pongas ahí. Si pide varias cosas a la vez, van a la vez. `frentes_ver` dice cómo van. No te quedes esperándolos: ' +
+  'cuando terminen o se frenen, Iridium te escribe. Haces tú lo que no es de ' +
   'ningún frente (los documentos generales, una respuesta, algo chico que tarda menos que encargarlo); para cambiar en ' +
   'la carpeta algo de un frente, pídela antes con `turno`. Lo que cambies tú en la carpeta, también los documentos ' +
   'generales, guárdalo en git antes de terminar tu respuesta: los frentes juntan ahí lo suyo. El motor ' +

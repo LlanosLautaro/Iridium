@@ -3,7 +3,20 @@
 // Lo que tarda (abrir una copia, llevar los archivos) corre aparte, así un frente no espera al otro.
 import { existsSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
+import {
+  avisadoDeQueSeDetuvo,
+  claveDespertar,
+  desperto,
+  detuvoAlChat,
+  escribioAlChat,
+  estaAvisado,
+  estaDetenido,
+  mensajeParaDespertar,
+  paraDespertar,
+  resumenDelMotivo,
+  seDetuvo,
+} from '../core/director'
 import {
   abiertoDe,
   alAbrir,
@@ -155,6 +168,13 @@ export interface DependenciasEncargos {
     o: { nueva: boolean; titulo: string; frente: string; chat?: string },
   ) => Promise<boolean | 'sin-chat'>
   detener: (carpeta: string) => Promise<void>
+  /**
+   * Le escribe Iridium al chat del proyecto (D-416), en la conversación que tiene y solo si está quieta. Devuelve si
+   * salió. Sin esto, lo que pasó espera al próximo mensaje del usuario.
+   */
+  despertar?: (proyecto: string, texto: string) => Promise<boolean>
+  /** Si la IA de ese chat tiene uso. */
+  puedeDespertar?: (proyecto: string) => Promise<boolean>
   /** Cuántas IA caben a la vez; 0 si Iridium no tiene que empezar nada (se va a cerrar o a apagar la PC). */
   aLaVez: () => Promise<number>
   /** Las que trabajan del avance solo en los demás proyectos. */
@@ -227,6 +247,8 @@ export class Encargos {
   private readonly seQuedan = new Map<string, Set<string>>()
   /** Quienes esperan un programa con la herramienta abierta: lo mira ella. */
   private readonly esperanPrograma = new Set<string>()
+  /** Los que se están despertando ahora. */
+  private readonly despertando = new Set<string>()
   private fila: Promise<void> = Promise.resolve()
   private porMirar = false
   private listo: Promise<void> | null = null
@@ -470,6 +492,8 @@ export class Encargos {
     if (e?.estado !== 'frenado' || e.frenadoPor === 'usuario') return
     if (antes.estado === 'frenado' || e.frenos < MAXIMO_FRENOS) return
     this.registrar(`${e.id} quedó frenado`)
+    // Se despierta al chat y lo cuenta él (D-416): otro aviso diría lo mismo dos veces.
+    if (this.d.despertar && !estaDetenido(d, e.proyecto)) return
     this.d.avisar?.(
       `«${e.titulo}» quedó frenado`,
       'Escríbele a la IA del proyecto: te cuenta qué pasó y lo ordena.',
@@ -526,6 +550,9 @@ export class Encargos {
       if (!quienPide) this.porMirar = false
       if (this.cerrado) return
       await this.pasada(quienPide).catch((e: unknown) => this.registrar(`no se pudo mirar: ${motivoDe(e)}`))
+      await this.despertarChats().catch((e: unknown) =>
+        this.registrar(`no se pudo despertar al chat: ${motivoDe(e)}`),
+      )
     })
     return this.fila
   }
@@ -547,6 +574,58 @@ export class Encargos {
     const s = await this.situacion(d, procesos, quienPide)
     for (const paso of queToca(d, s)) await this.hacer(paso, quienPide)
     this.vigilarProgramas()
+  }
+
+  // ── Despertar al chat del proyecto (D-416) ─────────────────────────────────────────────────────────────────────
+
+  /** El usuario detuvo al chat del proyecto, también si solo esperaba algo de fondo. */
+  async detuvoAlChat(carpeta: string): Promise<void> {
+    if ((await this.rol(carpeta)) === 'chat' && this.d.ocupada(carpeta))
+      await this.cambiar((d) => detuvoAlChat(d, carpeta))
+  }
+
+  /** El usuario le escribió al chat del proyecto: si lo había detenido, o ya no se lo despertaba, vuelve a valer. */
+  async escribioAlChat(proyecto: string): Promise<void> {
+    this.trabados.delete(claveDespertar(proyecto))
+    if ((await this.leer()).despertares.some((x) => mismoProyecto(x.proyecto, proyecto)))
+      await this.cambiar((d) => escribioAlChat(d, proyecto))
+  }
+
+  private async despertarChats(): Promise<void> {
+    if (!this.d.despertar || this.cerrado) return
+    const d = await this.leer()
+    if (!d.encargos.length && !d.turnos.length) return
+    for (const proyecto of await this.d.proyectos()) {
+      const k = claveDespertar(proyecto)
+      if (this.despertando.has(k) || estaDetenido(d, proyecto) || this.estaTrabado(k)) continue
+      const motivo = paraDespertar(d, proyecto, this.ahora())
+      if (!motivo || this.d.ocupada(proyecto) || this.dandose.has(clave(proyecto))) continue
+      if (seDetuvo(d, proyecto, motivo)) {
+        if (estaAvisado(d, proyecto)) continue
+        await this.cambiar((x) => avisadoDeQueSeDetuvo(x, proyecto))
+        this.registrar(`${basename(proyecto)}: no se despierta más al chat, nada se cierra`)
+        this.d.avisar?.(
+          `La IA de ${basename(proyecto)} te necesita`,
+          'Lo intentó varias veces y ningún encargo se terminó. Escríbele: te cuenta qué pasó.',
+        )
+        continue
+      }
+      // Sin lugar para nada nuevo, Iridium se está por cerrar o por apagar la PC.
+      if ((await this.d.aLaVez()) === 0 || (await this.d.puedeDespertar?.(proyecto)) === false) continue
+      this.despertando.add(k)
+      // Aparte: abrir la conversación tarda, y los frentes no tienen por qué esperar.
+      void this.d
+        .despertar(proyecto, mensajeParaDespertar(motivo))
+        .then(async (salio) => {
+          // El usuario le escribió justo antes, o la IA no pudo empezar: se mira de nuevo más tarde.
+          if (!salio) return this.trabar(k, 'el chat no recibió lo que pasó')
+          this.trabados.delete(k)
+          this.registrar(`${basename(proyecto)}: se despertó al chat (${resumenDelMotivo(motivo)})`)
+          await this.cambiar((x) => desperto(x, proyecto, motivo))
+        })
+        .catch((e: unknown) => this.trabar(k, motivoDe(e)))
+        .finally(() => this.despertando.delete(k))
+    }
   }
 
   /** Las copias que quedaron de un encargo terminado sin que él las tenga anotadas: que se cierren. */

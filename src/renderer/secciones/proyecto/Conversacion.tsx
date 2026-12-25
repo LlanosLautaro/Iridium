@@ -125,9 +125,11 @@ const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 type Turno =
   | { quien: 'usuario'; clave: string; entrada: Extract<Entrada, { tipo: 'usuario' }> }
-  | { quien: 'ia'; clave: string; entradas: Exclude<Entrada, { tipo: 'usuario' }>[] }
+  | { quien: 'ia'; clave: string; entradas: EntradaIa[] }
   /** El evaluador aparte (D-358): habla con su propia burbuja, entre lo que la IA dice antes y después. */
   | { quien: 'evaluador'; clave: string; entrada: ConEvaluador }
+  /** Iridium despertó a la IA (D-416): una línea suya, que no parece ni un mensaje tuyo ni de la IA. */
+  | { quien: 'iridium'; clave: string; entrada: Extract<Entrada, { tipo: 'desperto' }> }
 
 /**
  * El aviso de que falta la sesión (de Claude o de Codex) vale solo mientras es lo último que pasó (R-223): con otro más nuevo, o si
@@ -149,6 +151,10 @@ function enTurnos(entradas: readonly Entrada[]): Turno[] {
   for (const e of sinAvisosViejos(entradas)) {
     if (e.tipo === 'usuario') {
       turnos.push({ quien: 'usuario', clave: e.id, entrada: e })
+      continue
+    }
+    if (e.tipo === 'desperto') {
+      turnos.push({ quien: 'iridium', clave: e.id, entrada: e })
       continue
     }
     if (esEvaluador(e)) {
@@ -596,7 +602,7 @@ function UsoAgotado({ entrada }: { entrada: Extract<Entrada, { tipo: 'uso-agotad
   )
 }
 
-type EntradaIa = Exclude<Entrada, { tipo: 'usuario' }>
+type EntradaIa = Exclude<Entrada, { tipo: 'usuario' | 'desperto' }>
 type Paso = Extract<Entrada, { tipo: 'ia' | 'herramienta' }>
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
@@ -1061,6 +1067,11 @@ const Turnos = memo(function Turnos({
       {turnos.map((t, i) =>
         t.quien === 'evaluador' ? (
           <Evaluador key={t.clave} h={t.entrada} />
+        ) : t.quien === 'iridium' ? (
+          <p key={t.clave} className="turno linea-aviso llego">
+            <Icono nombre="pendientes" />
+            {t.entrada.texto}
+          </p>
         ) : t.quien === 'usuario' ? (
           <div key={t.clave} className="turno usuario">
             <MensajePropio ruta={ruta} texto={t.entrada.texto} adjuntos={t.entrada.adjuntos} quien={yo} />

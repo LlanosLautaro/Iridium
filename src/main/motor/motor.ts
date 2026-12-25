@@ -15,6 +15,7 @@ import type {
   VentanaUso,
 } from '../../compartido/puente'
 import type { EstadoTurnoPc } from '../../compartido/turno-pc'
+import { tituloSinLoDeIridium } from '../core/sesiones'
 
 /** Una foto que va dentro de un mensaje (PA-I2), en base64. */
 export interface FotoMotor {
@@ -952,7 +953,11 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
         .filter(([, g]) => g.carpeta === carpeta && g.mensajes.length > 0)
         .map(([id, g]) => {
           const primero = g.mensajes.find((m) => m.tipo === 'usuario')
-          return { id, modificada: g.modificada, titulo: primero?.tipo === 'usuario' ? primero.texto : null }
+          return {
+            id,
+            modificada: g.modificada,
+            titulo: primero?.tipo === 'usuario' ? tituloSinLoDeIridium(primero.texto) : null,
+          }
         })
         .sort((a, b) => b.modificada - a.modificada)
     },

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { CambioConversacion } from '../src/compartido/puente'
 import { Conversaciones } from '../src/main/app/conversacion'
 import { leerPreguntasAbiertas } from '../src/main/app/proyectos'
-import { AVISO_DETENIDA, MENSAJE_SEGUI } from '../src/main/core/sesiones'
+import { AVISO_DETENIDA, conNovedades, MENSAJE_SEGUI } from '../src/main/core/sesiones'
 import { ArchivoSesiones } from '../src/main/infra/sesiones'
 import { crearMotorFalso, type EventoMotor, type Motor } from '../src/main/motor/motor'
 
@@ -161,6 +161,33 @@ describe('Conversaciones', () => {
     // Lo que se ve en el chat sigue siendo Continuar.
     const v = await c.abrir(alfa)
     expect(v.entradas.filter((e) => e.tipo === 'usuario').at(-1)).toMatchObject({ texto: MENSAJE_SEGUI })
+  })
+
+  it('lo que lo despierta se ve como la línea de Iridium, también al releerlo, y no interrumpe (D-416)', async () => {
+    const texto = 'Iridium te despierta: terminó «La pistola».\nHaz esto'
+    const motor: Motor = {
+      ...crearMotorFalso({ pasoMs: 5 }),
+      conversaciones: async () => [{ id: 'vieja', modificada: Date.now() - 3_600_000, titulo: 'Hola' }],
+      mensajes: async () => [
+        { tipo: 'usuario', texto: conNovedades(texto, '- E-1 terminó'), cuando: null },
+        { tipo: 'usuario', texto: 'Gracias', cuando: null },
+      ],
+    }
+    const linea = { tipo: 'desperto', texto: 'Iridium le contó a la IA: terminó «La pistola»' }
+    const { c: guardada } = armar(motor)
+    expect((await guardada.abrir(alfa)).entradas).toMatchObject([
+      linea,
+      { tipo: 'usuario', texto: 'Gracias' },
+    ])
+    // En vivo, lo mismo; y con la IA trabajando no se suma a lo que hace.
+    const { c } = armar()
+    expect(await c.seguir(beta, { texto: 'Hacé algo lento' })).toBe(true)
+    expect(await c.seguir(beta, { texto }, { despierta: true })).toBe(false)
+    await c.detener(beta)
+    await hasta(() => fichaDe(beta)?.estado === 'terminada')
+    expect(await c.seguir(beta, { texto }, { despierta: true })).toBe(true)
+    expect(cambios.flatMap((x) => x.entradas).filter((e) => e.tipo === 'desperto')).toMatchObject([linea])
+    await hasta(() => fichaDe(beta)?.estado === 'terminada')
   })
 
   it('dos proyectos trabajan a la vez, una sesión por proyecto (H-6, D-015)', async () => {

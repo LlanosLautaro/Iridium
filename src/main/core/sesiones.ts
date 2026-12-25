@@ -1,6 +1,7 @@
 // Reglas de las sesiones con la IA (05-arquitectura.md › Seguí, › Detener; D-021, D-027). Sin disco ni motor.
 import MarkdownIt from 'markdown-it'
 import type { PreguntaNueva } from '../../compartido/puente'
+import { leerDespertar } from './director'
 
 /** Lo que se agrega a la instrucción del sistema de cada sesión del Centro (05-arquitectura.md › Seguí). */
 export const INSTRUCCION_CENTRO =
@@ -194,6 +195,16 @@ export function sinNovedades(texto: string): string {
   if (!texto.startsWith(NOVEDADES_DESDE)) return texto
   const hasta = texto.indexOf(NOVEDADES_HASTA)
   return hasta < 0 ? texto : texto.slice(hasta + NOVEDADES_HASTA.length).trimStart()
+}
+
+/**
+ * El título de una conversación que el motor saca de su primer mensaje, sin lo que le puso Iridium. Si viene cortado
+ * antes de que termine esa parte, no hay título: el texto interno no le dice nada a nadie.
+ */
+export function tituloSinLoDeIridium(crudo: string | null | undefined): string | null {
+  const texto = sinNovedades((crudo ?? '').trim())
+  if (texto.startsWith(NOVEDADES_DESDE)) return null
+  return leerDespertar(texto) ?? (texto || null)
 }
 
 /** D-027: una conversación que se tocó fuera del Centro hace menos de esto puede estar abierta en VS Code. */

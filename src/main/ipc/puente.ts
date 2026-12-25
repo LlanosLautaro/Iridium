@@ -1113,7 +1113,7 @@ export function registrarPuente(s: Servicios): Puente {
             }
             await seguirConversacion(ruta, p)
           },
-          detener: (ruta) => conversaciones.detener(ruta),
+          detener: (ruta) => detenerElUsuario(ruta),
           // El reloj (T-267): la lista de anteriores y leer una sin tocar la del proyecto, como en la ventana.
           lista: (ruta) => conversaciones.lista(ruta),
           leer: (ruta, id) => conversaciones.leer(ruta, id),
@@ -1822,6 +1822,20 @@ export function registrarPuente(s: Servicios): Puente {
             })
           },
           detener: (carpeta) => conversaciones.detener(normalize(carpeta)),
+          // El chat del proyecto sigue en su conversación y con su modelo, como si le escribieras tú (D-416).
+          despertar: async (proyecto, texto) => {
+            const ruta = normalize(proyecto)
+            await sincronia.alDia(ruta)
+            return conversaciones.seguir(ruta, { texto }, { despierta: true })
+          },
+          puedeDespertar: async (proyecto) => {
+            const ruta = normalize(proyecto)
+            const id = conversaciones.idDe(ruta)
+            const c = await s.config.leer()
+            const modelo =
+              c.ajustesIa[ruta]?.modelo ?? ajustePreferido(c.iaPreferida, modelosSabidos(estadoMotor)).modelo
+            return Date.now() >= sinUsoHasta[(id ? esDeCodex(id) : esDeCodex(modelo)) ? 'codex' : 'claude']
+          },
           aLaVez: async () =>
             apagado.estaArmado || cerrado.estaArmado ? 0 : (await s.config.leer()).avanceSolo.aLaVez,
           otrosTrabajando: (rutas) =>
@@ -2538,6 +2552,11 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.anteriores, async (_, ruta: unknown, tengo: unknown) =>
     conversaciones.anteriores(await conversacionDe(ruta), Tengo.parse(tengo)),
   )
+  /** Detener, desde la ventana o el celular: Iridium no despierta a esa IA hasta que le escribas (D-416). */
+  async function detenerElUsuario(ruta: string): Promise<void> {
+    await encargos?.detuvoAlChat(ruta).catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`))
+    await conversaciones.detener(ruta)
+  }
   /** Un mensaje o Continuar en la conversación de un proyecto o de una copia, desde la ventana o el celular. */
   const seguirConversacion = async (carpeta: string, pedido: PedidoSeguir): Promise<void> => {
     const copia = paralelo?.deQuien(carpeta)
@@ -2557,7 +2576,14 @@ export function registrarPuente(s: Servicios): Puente {
       })
     // En la copia de un encargo, tu mensaje es parte de ese encargo: lo retoma o abre otro si ya había terminado.
     if (copia?.encargo && encargos) await encargos.escribio(copia.carpeta, pedido.texto?.trim() ?? '', mandar)
-    else await mandar()
+    else {
+      // Es para la cuenta de cuándo despertarla: si no se puede anotar, tu mensaje sale igual.
+      if (!copia)
+        await encargos
+          ?.escribioAlChat(carpeta)
+          .catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`))
+      await mandar()
+    }
   }
   ipcMain.handle(CANALES.seguir, async (_, ruta: unknown, pedido: unknown) => {
     const valido = Pedido.parse(pedido)
@@ -2567,9 +2593,7 @@ export function registrarPuente(s: Servicios): Puente {
       ...(valido.adjuntos?.length ? { adjuntos: valido.adjuntos } : {}),
     })
   })
-  ipcMain.handle(CANALES.detener, async (_, ruta: unknown) =>
-    conversaciones.detener(await conversacionDe(ruta)),
-  )
+  ipcMain.handle(CANALES.detener, async (_, ruta: unknown) => detenerElUsuario(await conversacionDe(ruta)))
   ipcMain.handle(CANALES.capacidades, () => s.motor.capacidades())
   ipcMain.handle(CANALES.comandos, async (_, ruta: unknown) => comandos.de(await conversacionDe(ruta)))
   ipcMain.handle(CANALES.capacidadesSesion, () => (capacidades.disponible() ? capacidades.vista() : null))

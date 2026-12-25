@@ -711,6 +711,8 @@ export function entradaCelular(e: Entrada, ultima: boolean): EntradaCelular | nu
       }
     case 'aviso':
       return { tipo: 'aviso', id: e.id, texto: e.texto, error: e.clase === 'error' }
+    case 'desperto':
+      return { tipo: 'aviso', id: e.id, texto: e.texto, error: false }
     case 'sin-sesion':
       return {
         tipo: 'aviso',

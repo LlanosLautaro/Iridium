@@ -3,7 +3,7 @@
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
 **Última actualización:** 2026-12-25
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts`
+**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-25, PA-I19 hecha (D-416):** probaste los encargos en tu juego, todo bien (Q-579), y empezó el Director. La IA del proyecto se despierta sola cuando sus encargos terminan o se frenan. La etapa va en seis iteraciones (`director-tecnico.md`). Sigue PA-I20.
 **2026-12-25, PA-I18 hecha (D-415):** compartir código ya no frena a dos frentes, ni en los encargos ni en el avance solo: van a la vez y se prueba todo junto antes de entrar. Lo que no se mezcla (niveles, modelos, texturas, sonidos) y el motor siguen de a uno. Y «Trabaja por encargos» se puede marcar con la IA trabajando: se prende solo al terminar. Salió de tu comentario en Q-579.
 **2026-12-25, PA-I17 hecha:** tres frentes a la vez con IA de verdad, comprobado por otra IA. La prueba destapó cuatro cosas, arregladas: el chat no repartía, dejaba algo sin guardar, los modelos sin nombrar se copiaban a mano y un frente corregía sin soltar la carpeta. Sigue tu prueba en el juego, Q-579.
 **2026-12-24, PA-I16 hecha:** los encargos andan. En el menú de la tarjeta, «Trabaja por encargos (en prueba)» lo prende en un proyecto; en los demás todo sigue igual. Otra IA leyó el código y encontró once fallas, arregladas. Sigue PA-I17, la prueba entera con IA de verdad.
@@ -121,8 +122,13 @@
 - [x] Los encargos andando, con su interruptor en la tarjeta (T-339, PA-I16)
 - [x] Tres frentes a la vez en un proyecto de prueba, comprobado por otra IA (T-339, PA-I17)
 - [x] Que compartir código no frene, y el interruptor que espera solo (T-339, D-415, PA-I18)
-- [ ] Probarlo en tu juego (T-339, Q-579, chico)
-- [ ] El Director: repartir, despertarse y sus pantallas (T-339, Q-579, grande)
+- [x] Probarlo en tu juego (T-339, Q-579)
+- [x] Que el chat del proyecto se despierte solo cuando terminan o se frenan sus encargos (T-339, PA-I19)
+- [ ] Que siga en su conversación o abra una nueva, según lo que cueste (T-339, PA-I20, mediano, sola)
+- [ ] Que reparta solo lo que sigue, con el horario y el uso del avance solo (T-339, PA-I21, grande, sola)
+- [ ] Ver en Frentes lo que trabaja, la cola, los turnos y Frenar todo (T-339, PA-I22, grande, sola)
+- [ ] Las notas de un frente a otro y pausar un frente (T-339, PA-I23, mediano, sola)
+- [ ] Lo mismo en el celular (T-339, PA-I24, grande, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -151,8 +157,24 @@
 | PA-I16 | Los encargos andando: las herramientas, la carpeta ocupada y el interruptor (T-339, D-414) | hecho |
 | PA-I17 | La prueba entera, en un proyecto de prueba (T-339; en el juego, Q-579) | hecho |
 | PA-I18 | Compartir código no frena; el interruptor espera y cambia solo (T-339, D-415) | hecho |
+| PA-I19 | El chat del proyecto se despierta solo (T-339, D-416) | hecho |
 
 ## Log de iteraciones
+### PA-I19 — El chat del proyecto se despierta solo (2026-12-25, T-339)
+Los criterios, escritos antes de construir:
+- Con dos encargos en marcha, al terminar el primero no pasa nada en el chat del proyecto; al terminar el segundo, la IA del proyecto empieza a responder sola, una sola vez, con lo que hizo cada uno.
+- En la conversación, lo que la despertó se ve como una línea gris de Iridium que nombra los encargos, no como un mensaje tuyo; al cerrar y volver a abrir Iridium se ve igual.
+- Un encargo que se frena por su cuenta la despierta aunque haya otro trabajando. Uno que detuviste tú, no.
+- Si le escribes antes de que se despierte, lo que pasó va con tu mensaje y no se despierta después por lo mismo.
+- Si detuviste a la IA del proyecto, no se despierta hasta que le escribas.
+- Después de tres veces seguidas sin que se cierre ningún encargo, no se despierta más y Windows te avisa; un mensaje tuyo o un encargo cerrado lo vuelve a habilitar.
+- En un proyecto que no trabaja por encargos, nada cambia.
+
+- **Hecho:** `core/director.ts` decide cuándo y qué se dice; `app/encargos.ts` lo hace al final de cada pasada, por el camino que ya llevaba las novedades a tu mensaje, así nada se cuenta dos veces. En la conversación es la entrada `desperto`, también en el celular.
+- **El evaluador** (`evidencia/PA-I19.md`): la primera vuelta, seis de siete. Al detener a la IA se despertaba igual si reabrías Iridium o si solo esperaba algo de fondo; además, el título de la conversación mostraba el texto interno y salían dos avisos de Windows juntos. Arreglado; la segunda, los siete.
+- **Verificado:** los tres typecheck y el lint; la tanda entera, 2987 bien y una salteada; con la app abierta, los encargos, En paralelo y la conversación. Con la PC cargada fallaron una vez dos pruebas viejas que esperan pocos segundos («si Iridium se cierra a la mitad de un turno» y «al salir del proyecto mientras espera lo de fondo»); repetidas, pasan.
+- **Sin probar:** con IA de verdad. Todo se vio con el motor falso: cuándo empieza y qué recibe, no cómo lo cuenta.
+
 ### PA-I18 — Compartir código no frena (2026-12-25, T-339, D-415)
 Los criterios salen de la tabla que aprobaste en el chat antes de construir; se escribieron uno por uno con el código ya hecho, antes de abrir el evaluador:
 - Con la IA trabajando, «Trabaja por encargos» se puede marcar: dice que se prende al terminar, otro clic lo cancela y se prende solo. Sacarlo con encargos sin terminar, lo mismo.
@@ -365,6 +387,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Tu prueba en el juego (Q-579). Con tu respuesta: lo que falle se arregla primero; si anda, el Director (`director.md`), empezando por despertar al chat del proyecto cuando terminan los encargos.
+PA-I20: con la tabla de `director.md` › 7. Los chats y la caché, decidir si el chat del proyecto sigue en su conversación, se resume o abre una nueva, y que la nueva sepa qué hay en marcha y se vea como una línea. Va sola. Después, PA-I21.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
-**Leer antes:** `respuestas/Q-579.md`, `director.md` y `encargos.md` › Lo que precisó la construcción.
+**Leer antes:** `director-tecnico.md`, `director.md` › 7. Los chats y la caché y, en el código, `src/main/core/director.ts`.

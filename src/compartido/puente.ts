@@ -1029,6 +1029,8 @@ export type Entrada =
    * procesa en otro turno; `codigos`, los que nombró.
    */
   | { tipo: 'llego'; id: string; codigos: string[] }
+  /** Iridium despertó al chat del proyecto porque terminaron o se frenaron sus encargos (D-416); `texto`, qué le contó. */
+  | { tipo: 'desperto'; id: string; texto: string }
 
 /** Una cosa mal escrita que encontró el control: dónde (`docs/estado.md:12`) y qué arreglar. */
 export interface AvisoControl {

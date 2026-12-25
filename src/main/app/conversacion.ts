@@ -30,6 +30,7 @@ import {
   type PreguntaNueva,
 } from '../../compartido/puente'
 import { type Aviso, dondeDe, leerMensajeDelControl, mensajeDelControl } from '../core/control'
+import { leerDespertar } from '../core/director'
 import { frenteDeObjeto } from '../core/paralelo'
 import {
   AVISO_DETENIDA,
@@ -314,6 +315,12 @@ export class Conversaciones {
     return `e${this.siguiente++}`
   }
 
+  /** La línea gris de un mensaje con que Iridium despertó al chat (D-416); null si es otro. */
+  private lineaDeDespertar(texto: string): Entrada | null {
+    const cuenta = leerDespertar(texto)
+    return cuenta === null ? null : { tipo: 'desperto', id: this.id(), texto: cuenta }
+  }
+
   private entradaDe(p: Proyecto, m: MensajeMotor): Entrada {
     switch (m.tipo) {
       case 'usuario': {
@@ -331,6 +338,8 @@ export class Conversaciones {
         const crudo = escrito.startsWith(AVISO_DETENIDA)
           ? escrito.slice(AVISO_DETENIDA.length).trim()
           : escrito
+        const desperto = this.lineaDeDespertar(crudo)
+        if (desperto) return desperto
         // Los adjuntos (PA-5): los bloques de Iridium del principio (después del comando, si empieza con uno) y las fotos.
         const comando = comandoDe(crudo) !== null
         const leidos = comando ? leerAdjuntosDeComando(crudo) : { comando: '', ...leerAdjuntos(crudo) }
@@ -720,12 +729,15 @@ export class Conversaciones {
       ia?: 'claude' | 'codex'
       /** El modelo elegido para el avance solo (D-252); sin él, el de Claude del proyecto. */
       modelo?: string | null
+      /** Lo escribe Iridium para despertar al chat de un proyecto (D-416): solo si está quieto, y se ve como su línea. */
+      despierta?: true
     } = {},
   ): Promise<boolean> {
     const p = this.proyecto(ruta)
     // La de una copia terminada se lee, no se sigue (PA-9): lo que se manda empieza una nueva en el proyecto.
     if (p.deCopia && !pedido.nueva && !this.trabajando(p)) pedido = { ...pedido, nueva: true }
     return this.enFila(p, async () => {
+      if (opciones.despierta && this.ocupada(p)) return false
       // Con Codex no hay comandos con «/» (OA-I3): lo que empieza con «/» va como texto, sin frenarlo ni anotarlo.
       const delMotor = this.d.motor.capacidades()
       // El avance solo va con la IA de su modelo (D-252); el usuario, con la del modelo del proyecto.
@@ -849,7 +861,7 @@ export class Conversaciones {
       this.emitir(
         p,
         [
-          {
+          this.lineaDeDespertar(texto) ?? {
             tipo: 'usuario',
             id: this.id(),
             texto,

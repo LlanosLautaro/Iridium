@@ -56,7 +56,7 @@ import type {
 import { decisionTurnoPc, ESPERA_PC_MAX_MS } from '../../compartido/turno-pc'
 import { carpetaDeConversaciones } from '../core/carpeta-iridium'
 import { CONECTOR_IRIDIUM } from '../core/mcp-iridium'
-import { sinNovedades } from '../core/sesiones'
+import { tituloSinLoDeIridium } from '../core/sesiones'
 import { moverConversaciones } from '../infra/carpeta-iridium'
 import { ejecutarAparte } from '../infra/lanzar-aparte'
 import type { ConexionIridium } from '../infra/mcp-iridium'
@@ -1901,7 +1901,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         .map((s) => ({
           id: s.sessionId,
           modificada: s.lastModified,
-          titulo: sinNovedades((s.customTitle || s.summary || s.firstPrompt || '').trim()) || null,
+          titulo: tituloSinLoDeIridium(s.customTitle || s.summary || s.firstPrompt),
         }))
         .sort((a, b) => b.modificada - a.modificada)
     },
