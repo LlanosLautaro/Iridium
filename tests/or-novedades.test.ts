@@ -134,6 +134,7 @@ describe('el lector de novedades.md', () => {
       'F8 en una app Tauri puede ir sin captura ni texto, y apagarse',
       'Un juego se trabaja por frentes, sin hitos',
       'En un juego, la captura del motor reemplaza a la maqueta',
+      'El instalador escondido no se queda esperando un cartel',
     ])
   })
 })

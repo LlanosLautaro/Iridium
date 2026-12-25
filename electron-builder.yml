@@ -88,3 +88,5 @@ nsis:
   runAfterFinish: true
   deleteAppDataOnUninstall: false
   differentialPackage: store-asar
+  # Un archivo en uso no deja al instalador escondido esperando un cartel (T-275).
+  include: build/instalador.nsh

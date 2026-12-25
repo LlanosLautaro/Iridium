@@ -102,6 +102,7 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-24, copiar la ruta de un archivo (R-225)** (movido de `estado.md` el 2026-12-25): clic derecho sobre un archivo nombrado en la Bandeja, el chat, Docs, Scripts o Archivos y «Copiar la ruta»: copia la ruta entera, para pegarla en otro proyecto. Llega con la próxima versión, 1.18.0.
 **2026-12-24, el Director (tus Q-574, Q-575 y Q-576, D-412):** (movido de `estado.md` el 2026-12-24) pantallas aprobadas, con el nombre de siempre: Frentes. Las apps conservan sus hitos; el evaluador coincidió y encontró que las maquetas no los mostraban. Las tres que faltaban también están aprobadas: el hito en curso va debajo de «Ahora». El ensayo es una Colt 1911 y su pedido está listo para que lo mandes en el chat del juego.
 
 **2026-12-24, cada conversación recuerda su modelo (T-321, D-411):** (movido de `estado.md` el 2026-12-24) al volver a una, vuelve el modelo y el esfuerzo que tenía, en la PC y en el celular. Una de antes de este cambio vuelve con tu preferido. La otra IA encontró de paso que en la PC las conversaciones de Codex no se abrían desde el reloj: arreglado. Llega con la próxima versión, 1.18.0.

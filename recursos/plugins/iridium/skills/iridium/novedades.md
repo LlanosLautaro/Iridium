@@ -142,3 +142,7 @@ Un juego ya no recorre los hitos de una app: se trabaja solo por frentes que ava
 Solo si: docs/diseno/README.md
 Tipos: juego
 Una pantalla ya no se mantiene dos veces, en HTML y en el motor (D-413; `SKILL.md` › Un juego y › Las maquetas › La captura del juego). La maqueta decide y, cuando el usuario aprueba la pantalla en el juego, manda su captura en `docs/diseno/app-hoy/`. No rehagas ni borres las maquetas que ya están. Si alguna pantalla ya está hecha y aprobada en el juego, sacale su captura y poné la fecha en «En la app»; si está hecha y falta aprobarla, dejá la captura con «—» y pedí el visto bueno con una `Q-n` que la cite. En las rutas de los frentes, un paso que solo pule una maqueta de una pantalla que se va a hacer en el motor se descarta. Si ninguna pantalla está hecha en el motor, no cambies nada: vale para las próximas.
+
+## 2026-12-25 — El instalador escondido no se queda esperando un cartel
+Solo si: scripts/actualizar.mjs
+Si Windows no soltaba un archivo de la versión de antes, el instalador escondido mostraba un cartel que nadie contestaba y la versión nueva no entraba. Si el proyecto arma su instalador con electron-builder, sumá `build/instalador.nsh` y su línea `include` en `nsis`, tal cual, de la receta `recetas/actualizacion-en-esta-pc.md` (paso 1). Si ya tiene un `include` propio o un `build/installer.nsh`, sumá esas macros a ese archivo. Vale desde el próximo armado; no hay nada para probar con el usuario.

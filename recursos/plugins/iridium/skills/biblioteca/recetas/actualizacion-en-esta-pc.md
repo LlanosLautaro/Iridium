@@ -4,7 +4,7 @@
 **Para:** app, herramienta, juego · escritorio (Electron)
 **Se aplica:** siempre, a toda app de escritorio: desde que tiene algo para usar (hito 7) y al retomar una que todavía se arma o se instala a mano.
 **Fuente:** propia, probada con una app de prueba armada e instalada de verdad (T-193, D-282; `tools/probar-actualizacion-en-esta-pc.ts` en el repo de Iridium)
-**Revisada:** 2026-12-22
+**Revisada:** 2026-12-25
 
 Toda app de escritorio de un proyecto se usa **instalada** y queda al día sola en la PC donde está su código, como Iridium: sin GitHub, sin internet y sin que el usuario corra nada. Se le cuenta por sus consecuencias:
 
@@ -26,11 +26,12 @@ El armado deja el instalador de la versión nueva y un `lista.json` (`{ "version
      oneClick: true
      perMachine: false
      runAfterFinish: false
+     include: build/instalador.nsh
    artifactName: ${productName}-Setup-${version}.${ext}
    directories:
      output: dist
    ```
-   Instala en `%LOCALAPPDATA%\Programs\<name>\<productName>.exe`, con su acceso en el escritorio y en Inicio, y queda en «Aplicaciones instaladas». Sin firma de código, Windows avisa la primera vez que se instala a mano; las actualizaciones no.
+   Instala en `%LOCALAPPDATA%\Programs\<name>\<productName>.exe`, con su acceso en el escritorio y en Inicio, y queda en «Aplicaciones instaladas». Sin firma de código, Windows avisa la primera vez que se instala a mano; las actualizaciones no. `build/instalador.nsh` va tal cual (más abajo): sin él, si Windows no suelta un archivo de la versión de antes, el instalador escondido se queda esperando un cartel que nadie contesta. Con él, termina, la versión de antes queda entera y la nueva se prueba otra vez la próxima vez que se cierre la app.
 2. **El número de versión crece en cada armado:** el tercer número es la cantidad de commits (`1.4.27`); el del medio sube a mano al cerrar algo grande. Lo pone el script de armar, no se escribe en el `package.json`.
 3. **El script de armar**, `scripts/actualizar.mjs`, tal cual; solo se cambian las dos líneas de «Lo propio del proyecto». En el `package.json`, `"actualizar": "node scripts/actualizar.mjs"`.
 4. **La pieza que se actualiza**, `actualizacion.mjs` en el proceso principal, tal cual (en un proyecto con TypeScript va como `.ts`, con los tipos de los parámetros). Se prende cuando la app está lista:
@@ -58,6 +59,30 @@ El armado deja el instalador de la versión nueva y un `lista.json` (`{ "version
    Iridium la arma en una copia aparte del último commit, para no esperar a la IA. Ahí no está lo que git ignora: las dependencias las pone Iridium, y si el armado usa algo más (un programa que se baja, un APK armado aparte), ese script lleva además `` **Necesita:** `app/recursos/ffmpeg` · `celular/apk` ``. Si falla en la copia, se arma en la carpeta del proyecto cuando la IA termina, y la versión nueva llega más tarde; por qué falló queda en `armado-fallado.log`, en `%APPDATA%\Centro de Desarrollo\armados\<carpeta del proyecto>-…`.
 
    La primera vez, el usuario corre **Actualizar Alfa** (o espera al próximo commit) y la app queda instalada. Los scripts que instalaban o armaban a mano ya no hacen falta: se sacan.
+
+### `build/instalador.nsh`
+```nsis
+; instalador.nsh — el instalador escondido (/S) no se queda esperando un cartel si un archivo de la versión de antes está
+; en uso: se contesta solo y termina con 2 (receta de la biblioteca de Iridium, «La app de escritorio se pone al día sola»).
+!macro revisarDesinstalado
+  ${if} ${Errors}
+    DetailPrint `Uninstall was not successful. Not able to launch uninstaller!`
+  ${elseif} $R0 != 0
+    MessageBox MB_OK|MB_ICONEXCLAMATION "$(uninstallFailed): $R0" /SD IDOK
+    DetailPrint `Uninstall was not successful. Uninstaller error code: $R0.`
+    SetErrorLevel 2
+    Quit
+  ${endif}
+!macroend
+
+!macro customUnInstallCheck
+  !insertmacro revisarDesinstalado
+!macroend
+
+!macro customUnInstallCheckCurrentUser
+  !insertmacro revisarDesinstalado
+!macroend
+```
 
 ### `scripts/actualizar.mjs`
 ```js

@@ -867,6 +867,7 @@ Hecho el 2026-12-14: una pregunta para aprobar muestra entero lo que se aprueba,
 ## T-162 — «Continuar» tarda en arrancar la IA
 Estado: pendiente · Fecha: 2026-12-02 · Origen: R-132 · Tamaño: chico
 El 2026-12-02 a las 13:35 «Continuar» quedó apretado varios segundos antes de que la IA arrancara. Antes de mandar, Iridium espera a que el proyecto esté al día con GitHub (D-172, hasta 15 s) y en ese momento corrían la sincronización sola (T-153) y armados de otros proyectos; el registro no dice cuánto esperó ni dónde. Desde 1.7.x el registro anota cada espera de más de 2 s («Mandar: … esperó N s a ponerse al día»). Con un par de casos registrados se ve si es GitHub o el arranque de Claude Code y se arregla lo que sea.
+Medido el 2026-12-25 en los registros del 11 al 25 de diciembre: cinco esperas de más de 2 s, la más larga de 3,8 s, así que ponerse al día con GitHub no explica «varios segundos» seguido. Falta medir el arranque de Claude Code, que el registro no anota.
 
 ## T-163 — Un ícono de más en la barra de tareas
 Estado: hecho · Idea: usuario · Fecha: 2026-12-02 · Tamaño: chico, sola
@@ -1443,8 +1444,9 @@ Tu nota en Q-505: la disposición de la conversación no convence. Al entrar en 
 Hecho el 2026-12-16: al entrar en un proyecto, la barra de abajo con Pendientes, Chat, Ideas y Diseño, y las maquetas se acercan con dos dedos (AN-I7, probado en Q-516).
 
 ## T-275 — El instalador se traba al cerrar Iridium
-Estado: pendiente · Fecha: 2026-12-15 · Origen: 2026-12-14, la versión 1.14.1 no entró · Tamaño: chico
+Estado: hecho · Fecha: 2026-12-15 · Origen: 2026-12-14, la versión 1.14.1 no entró · Tamaño: chico
 El 2026-12-09 y el 2026-12-14, las dos veces después de «Cerrar cuando termine», el instalador silencioso siguió 15 minutos sin terminar, sin nada colgado de él ni corriendo desde la carpeta de Iridium; la versión entró después con Actualizar. Desde 1.14.3 el registro de la ventanita anota las ventanas del instalador («ventanas: …») cuando tarda: con la próxima vez que pase se ve si espera un cartel (electron-builder tiene dos sin respuesta automática: «uninstallFailed» y «decompressionFailed») y se arregla la causa.
+Hecho el 2026-12-25: el registro mostró la causa (2026-12-16, 1.14.37): un archivo de la versión de antes seguía en uso y el instalador escondido esperaba que alguien aceptara «Fallo al desinstalar archivos antiguos de la aplicación». Ahora se contesta solo, termina en menos de un minuto con la versión de antes entera, y la ventanita reintenta (`build/instalador.nsh`). Probado con instaladores de verdad, con un archivo trabado (`tools/probar-instalador-trabado.ts`). La receta de la biblioteca también lo trae, para tus otras apps. No se sabe qué programa tenía el archivo.
 
 ## T-276 — Skye Dive de OpenAI: la IA que usa la PC en continuo
 Estado: hecho · Idea: usuario · Fecha: 2026-12-15 · Tamaño: chico, sola

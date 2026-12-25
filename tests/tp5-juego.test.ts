@@ -1,6 +1,7 @@
 // TP-I5 (frente Tipos de proyecto, T-154, D-403, D-406; `modulos/tipos/juego.md`): el juego, sin hitos, solo con sus
 // frentes. Lo que muestra Frentes en la PC y en el celular, lo que el control no le pide, lo que toma el avance solo, lo
 // que se crea y la novedad para los que ya existen.
+import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -236,7 +237,9 @@ describe('crear un juego', () => {
     expect(await controlarProyecto(r.ruta)).toEqual([])
     // Recién creado, ya está al día: la novedad no le toca.
     const { novedades } = leerNovedades(await readFile(join(MARCO, 'novedades.md'), 'utf8'))
-    expect(novedadesDelProyecto(novedades, '2026-12-24', () => true, null, 'juego')).toEqual([])
+    expect(
+      novedadesDelProyecto(novedades, '2026-12-24', (a) => existsSync(join(r.ruta, a)), null, 'juego'),
+    ).toEqual([])
   })
 
   it('la plantilla de un frente pasa el control', async () => {
