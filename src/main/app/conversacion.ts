@@ -33,6 +33,7 @@ import { type Aviso, dondeDe, leerMensajeDelControl, mensajeDelControl } from '.
 import { frenteDeObjeto } from '../core/paralelo'
 import {
   AVISO_DETENIDA,
+  conNovedades,
   htmlDeMensaje,
   INSTRUCCION_CENTRO,
   instruccionLoQueEspera,
@@ -42,6 +43,7 @@ import {
   mensajeParaLaIa,
   preguntasNuevas,
   seguiConRespuestas,
+  sinNovedades,
   tocadaDespues,
   usadaAfuera,
   usoDelCentro,
@@ -89,6 +91,11 @@ export interface DependenciasConversacion {
    * turno llegó algo para procesar, se le avisa en la misma conversación. null donde no corre (el chat general, Skills).
    */
   loQueEspera?: (ruta: string) => Promise<LoQueEspera | null>
+  /**
+   * Lo que pasó con los encargos del proyecto desde el último mensaje (T-339, D-414): va delante del próximo del usuario,
+   * y `dicho` lo anota cuando salió. null si no hay nada que contar.
+   */
+  novedades?: (ruta: string) => Promise<{ texto: string; dicho: () => Promise<void> } | null>
   /** El modelo y el esfuerzo que eligió el proyecto (C-58). Sin esto, los de Claude Code. */
   ajuste?: (ruta: string) => Promise<AjusteIa>
   /**
@@ -320,9 +327,10 @@ export class Conversaciones {
             avisos: control.map((a) => ({ ...a, quedo: null })),
             corrigiendo: false,
           }
-        const crudo = m.texto.startsWith(AVISO_DETENIDA)
-          ? m.texto.slice(AVISO_DETENIDA.length).trim()
-          : m.texto
+        const escrito = sinNovedades(m.texto)
+        const crudo = escrito.startsWith(AVISO_DETENIDA)
+          ? escrito.slice(AVISO_DETENIDA.length).trim()
+          : escrito
         // Los adjuntos (PA-5): los bloques de Iridium del principio (después del comando, si empieza con uno) y las fotos.
         const comando = comandoDe(crudo) !== null
         const leidos = comando ? leerAdjuntosDeComando(crudo) : { comando: '', ...leerAdjuntos(crudo) }
@@ -696,7 +704,10 @@ export class Conversaciones {
     return p.entradas.slice(Math.max(0, hasta - ENTRADAS_POR_VEZ), hasta)
   }
 
-  /** Seguí, Nueva o un mensaje propio. Si ya trabaja, el mensaje se suma a lo que está haciendo. */
+  /**
+   * Seguí, Nueva o un mensaje propio. Si ya trabaja, el mensaje se suma a lo que está haciendo. Devuelve si salió: sin
+   * sesión, o con otra trabajando, no se manda nada.
+   */
   seguir(
     ruta: string,
     pedido: PedidoSeguir,
@@ -710,7 +721,7 @@ export class Conversaciones {
       /** El modelo elegido para el avance solo (D-252); sin él, el de Claude del proyecto. */
       modelo?: string | null
     } = {},
-  ): Promise<void> {
+  ): Promise<boolean> {
     const p = this.proyecto(ruta)
     // La de una copia terminada se lee, no se sigue (PA-9): lo que se manda empieza una nueva en el proyecto.
     if (p.deCopia && !pedido.nueva && !this.trabajando(p)) pedido = { ...pedido, nueva: true }
@@ -732,12 +743,12 @@ export class Conversaciones {
         opciones.motivo !== 'avance' && esDeGrabada((await this.d.ajuste?.(ruta).catch(() => null))?.modelo)
       const capacidades = conCodex || grabada ? { ...delMotor, comandos: false, escondidos: {} } : delMotor
       // Un comando escondido no se manda (D-168): la ventana ya lo frenó y dijo dónde está eso en Iridium.
-      if (pedido.texto && escondidoDe(pedido.texto, capacidades.escondidos)) return
+      if (pedido.texto && escondidoDe(pedido.texto, capacidades.escondidos)) return false
       let reiniciar = false
       if (pedido.nueva) {
         // Lo que se abre solo no corta nada y avisa que no abrió; antes salía callado y quedaba como «falló».
         if (opciones.arranque !== undefined && this.ocupada(p)) throw new IaOcupada()
-        if (this.trabajando(p)) return
+        if (this.trabajando(p)) return false
         p.porRetomar = false
         p.arranque = opciones.arranque ?? null
         p.arrancada = p.arranque
@@ -769,7 +780,7 @@ export class Conversaciones {
         reiniciar = true
       } else if (!p.cargado) await this.cargar(p)
       // Un mensaje del usuario lo hace suyo: la tarjeta vuelve a decir «Trabajando» (PA-3).
-      if (!pedido.nueva && opciones.motivo !== 'avance') p.pasoAvance = null
+      if (!pedido.nueva) p.pasoAvance = opciones.motivo === 'avance' ? (opciones.paso ?? p.pasoAvance) : null
       if (!p.sesion) await this.prepararHtml(p)
 
       const pedidos = pedido.adjuntos ?? []
@@ -801,7 +812,7 @@ export class Conversaciones {
             ],
             reiniciar,
           )
-          return
+          return false
         }
       }
       // Un comando va primero, sin el aviso de «te detuve»: ese queda para el próximo mensaje que no lo sea (D-169 › 7).
@@ -817,7 +828,9 @@ export class Conversaciones {
             )
           : texto
       const conAdjuntos = conAdjuntosDespuesDelComando(seguido, { pegados, archivos }, comando !== null)
-      const mensaje = comando ? conAdjuntos : mensajeParaLaIa(conAdjuntos, p.detenida)
+      const novedades = comando ? null : ((await this.d.novedades?.(ruta).catch(() => null)) ?? null)
+      const paraLaIa = comando ? conAdjuntos : mensajeParaLaIa(conAdjuntos, p.detenida)
+      const mensaje = novedades ? conNovedades(paraLaIa, novedades.texto) : paraLaIa
       if (!comando) {
         if (p.id && p.detenida)
           await this.d.registro.guardar(p.id, this.resumenInicial(p, 'afuera'), { detenida: false })
@@ -849,6 +862,8 @@ export class Conversaciones {
       if (comando) this.d.alComando?.(comando.nombre)
 
       await this.mandar(p, mensaje, fotos)
+      await novedades?.dicho().catch(() => {})
+      return true
     })
   }
 
@@ -1034,6 +1049,25 @@ export class Conversaciones {
    */
   enMarcha(): string[] {
     return [...this.proyectos.values()].filter((p) => this.ocupada(p)).map((p) => p.ruta)
+  }
+
+  /** Si trabaja, espera lo que dejó de fondo o está por retomar en esa carpeta. */
+  ocupadaEn(ruta: string): boolean {
+    const p = this.proyectos.get(ruta)
+    return p !== undefined && this.ocupada(p)
+  }
+
+  /** El id de la conversación a la vista de esa carpeta, si ya se cargó y lo tiene. */
+  idDe(ruta: string): string | null {
+    return this.proyectos.get(ruta)?.id ?? null
+  }
+
+  /** Cierra la sesión de una carpeta que no trabaja: el próximo mensaje la abre de nuevo, con las herramientas de hoy. */
+  reabrir(ruta: string): void {
+    const p = this.proyectos.get(ruta)
+    if (!p?.sesion || this.ocupada(p)) return
+    p.sesion.cerrar()
+    p.sesion = null
   }
 
   /** Las fichas de las sesiones abiertas, como las ve la ventana: en qué frente trabaja cada una (T-320). */
@@ -1440,6 +1474,7 @@ export class Conversaciones {
       fondo: p.fondo.length,
       avance: p.avance,
       ...(esDeCodex(p.id) ? { codex: true } : {}),
+      ...(falla ? { falla: falla.tipo } : {}),
       ...(falla?.tipo === 'uso-agotado'
         ? { agotado: { libera: falla.libera, ...(esDeCodex(p.id) ? { codex: true } : {}) } }
         : {}),

@@ -219,7 +219,11 @@ export async function traer(
       const base = huellas[clave(f)]
       if (!md) {
         // De un destino, lo que ya estaba y nadie cambió no hace falta: la carpeta puede ser enorme.
-        if (!p.pedido && (await sigueComo(origen, mo, base))) continue
+        // Si además lo pidió, lo lleva su propia vuelta.
+        if (!p.pedido && (await sigueComo(origen, mo, base))) {
+          vistos.delete(clave(suyo))
+          continue
+        }
       } else if (!md.isFile()) {
         r.conservados.push(suyo)
         continue

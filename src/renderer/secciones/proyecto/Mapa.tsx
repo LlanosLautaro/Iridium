@@ -314,9 +314,11 @@ function AvisoApagado({ ruta, frentes }: { ruta: string; frentes: FrenteMapa[] }
   const apagados = usarEstado((s) => s.preferencias.avanceApagado)
   const guardar = usarEstado((s) => s.guardarPreferencias)
   const abrirAjustes = usarEstado((s) => s.abrirAjustes)
+  const porEncargos = usarEstado((s) => s.preferencias.porEncargos.includes(ruta))
   const enAjustes = !ajuste.prendido
   const enProyecto = apagados.proyectos.includes(ruta)
-  if (!enAjustes && !enProyecto) return null
+  // Por encargos (D-414), el avance solo está apagado a propósito: no se ofrece prenderlo.
+  if (porEncargos || (!enAjustes && !enProyecto)) return null
   const n = frentesSiPrendiera(frentes, ruta, ajuste, apagados)
   if (n === 0) return null
   const prender = () =>

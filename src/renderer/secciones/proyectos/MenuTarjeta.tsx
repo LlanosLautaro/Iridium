@@ -155,6 +155,20 @@ export function MenuTarjeta({
       },
     })
   }
+  // Trabaja por encargos (T-339, D-414): solo con framework, que es donde hay frentes.
+  const porEncargos = usarEstado((s) => s.preferencias.porEncargos.includes(p.ruta))
+  const conEncargos =
+    porEncargos || (!danada && !p.archivado && p.framework !== null && p.framework !== 'viejo')
+  const cambiarEncargos = async () => {
+    const r = await window.iridium.ponerPorEncargos(p.ruta, !porEncargos)
+    if (r.tipo === 'error') return avisar({ texto: r.mensaje, error: true })
+    avisar({
+      texto: porEncargos
+        ? `${p.nombre} ya no trabaja por encargos: su avance solo quedó como estaba.`
+        : `${p.nombre} trabaja por encargos: cuéntale a su IA qué quieres y ella reparte el trabajo entre los frentes.`,
+      error: false,
+    })
+  }
   const tipoActual = p.tipo ?? 'app'
   const abrirAfuera = async (r: Promise<{ tipo: 'ok' } | { tipo: 'error'; mensaje: string }>) => {
     const res = await r
@@ -211,6 +225,18 @@ export function MenuTarjeta({
         <button type="button" role="menuitem" onClick={hacer(async () => porVer.ver())}>
           <Icono nombre="enlace" />
           {porVer.n === 1 ? 'Ver el enlace por ver' : `Ver los ${textoPorVer(porVer.n)}`}
+        </button>
+      )}
+      {conEncargos && (
+        <button
+          type="button"
+          role="menuitemcheckbox"
+          aria-checked={porEncargos}
+          title="La IA del proyecto deja encargos a los frentes: preparan a la vez, cada uno en su copia, y entran de a uno a la carpeta y al motor. El avance solo de este proyecto se apaga mientras tanto"
+          onClick={hacer(cambiarEncargos)}
+        >
+          <span className="marca">{porEncargos && <Icono nombre="check" />}</span>
+          Trabaja por encargos (en prueba)
         </button>
       )}
       {(pasable || conAvisos || novedades.length > 0) && <hr />}

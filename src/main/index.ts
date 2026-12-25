@@ -418,6 +418,8 @@ let servidorMcp: ServidorMcp | null = null
 let carpetaIdeasMcp: () => Promise<string | null> = async () => null
 /** Los enlaces del usuario para la IA (EN-I2): los tiene el puente, el único que los escribe. */
 let enlacesMcp: Puente['enlacesParaIa'] | null = null
+/** Los encargos (D-414): también los tiene el puente. */
+let encargosMcp: Puente['encargosParaIa'] | null = null
 /** Quién pidió cada pedido que llegó al proyecto de Iridium (D-378): en los datos de esta PC, nunca en el repo. */
 const nombresPedidos = nombresDePedidos(join(carpetaDatos, 'pedidos.json'))
 /** El proyecto de Iridium en esta PC (la carpeta de su código, D-198), adonde van los pedidos; null en otra PC. */
@@ -437,6 +439,14 @@ servirMcp(
           texto: 'Iridium todavía está abriendo: prueba en un momento.',
         },
       iridium: iridiumParaPedidos(),
+      encargos: {
+        rol: async (carpeta) => (await encargosMcp?.rol(carpeta)) ?? null,
+        usar: async (carpeta, herramienta, args) =>
+          encargosMcp?.usar(carpeta, herramienta, args) ?? {
+            ok: false,
+            texto: 'Iridium todavía está abriendo: prueba en un momento.',
+          },
+      },
     }),
   0,
   (carpeta, cuerpo, senal) => atenderHookCodex(turnoPc, carpeta, cuerpo, senal),
@@ -1343,6 +1353,7 @@ if (pasarALaInstalada) {
     })
     carpetaIdeasMcp = () => puente.carpetaIdeas()
     enlacesMcp = (carpeta, herramienta, args) => puente.enlacesParaIa(carpeta, herramienta, args)
+    encargosMcp = puente.encargosParaIa
     // La suspensión de la PC, para el arranque (D-149 › 2): un momento que cayó durmiendo se hace al despertar.
     // El latido (T-184): cada minuto, la marca dice que sigue vivo con su uso y qué IA trabaja; con el procesador alto
     // tres minutos seguidos, el registro lo anota con lo que corre colgado de Iridium.

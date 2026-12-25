@@ -27,6 +27,7 @@ import { ArchivoArranques } from '../src/main/infra/arranques'
 import {
   crearCopia,
   leerArchivoCopias,
+  marcaDeJuntar,
   mismaRuta,
   traerALaCopia,
   ultimoCambioDeEstado,
@@ -418,7 +419,8 @@ describe('casos raros de la parte 3 (calidad)', () => {
     const c = await crearCopia(datos, alfa, 'biblioteca')
     await escribir(alfa, 'docs/modulos/biblioteca/notas.md', 'del proyecto\n')
     commit(alfa, 'el proyecto')
-    // El merge empezó y no terminó (Iridium se cerró en el medio): queda MERGE_HEAD.
+    // El merge empezó y no terminó (Iridium se cerró en el medio): queda MERGE_HEAD, con la marca de que era suyo.
+    await writeFile(await marcaDeJuntar(c.carpeta), '')
     git(c.carpeta, ['merge', '--no-commit', '--no-ff', 'dev'])
     expect(git(c.carpeta, ['rev-parse', '-q', '--verify', 'MERGE_HEAD']).trim()).not.toBe('')
     expect(await traerALaCopia(c)).toMatchObject({ resultado: 'espera' })

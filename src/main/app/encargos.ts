@@ -1,0 +1,1366 @@
+// Los encargos andando (En paralelo, parte 7; T-339, D-414, `modulos/paralelo/encargos.md`): hace lo que `core/encargos.ts`
+// dice que toca. Una pasada mira cómo está todo, da los pasos que se pueden dar y, cuando uno termina, vuelve a mirar.
+// Lo que tarda (abrir una copia, llevar los archivos) corre aparte, así un frente no espera al otro.
+import { existsSync } from 'node:fs'
+import { readdir } from 'node:fs/promises'
+import { join } from 'node:path'
+import {
+  abiertoDe,
+  alAbrir,
+  anotarBase,
+  anotarChat,
+  anotarHijos,
+  anotarHuellas,
+  cambiar,
+  cancelar,
+  cerrar,
+  clave,
+  claveTrabado,
+  contados,
+  copiaCerrada,
+  copiaLimpia,
+  copiaSuelta,
+  corriendo,
+  type DatosEncargos,
+  dejar,
+  type Encargo,
+  empezarADar,
+  empezo,
+  enComun,
+  enMarcha,
+  escribioElUsuario,
+  type Fin,
+  fallaAlDar,
+  limpia,
+  loQueCambia,
+  MAXIMO_FRENOS,
+  mismoFrente,
+  mismoProyecto,
+  olvidarChat,
+  olvidarProyecto,
+  ordenTermino,
+  type Paso,
+  type Programa,
+  paraRetomar,
+  pedidoDe,
+  pedir,
+  pedirQueSuelte,
+  podar,
+  programaLanzado,
+  programaTermino,
+  type Quien,
+  queEspera,
+  queToca,
+  quienEs,
+  type Recurso,
+  type Resultado,
+  retirarPedido,
+  type Situacion,
+  sinContarAlChat,
+  soltar,
+  terminado,
+  terminoDeResponder,
+  tomarRetenida,
+  turnoDado,
+  turnoDevuelto,
+  turnoNegado,
+  turnosDe,
+  vivos,
+  volverAJuntar,
+} from '../core/encargos'
+import {
+  type HerramientaEncargos,
+  leerBorrador,
+  leerCambios,
+  mensajeDeAvisos,
+  mensajeDeEncargo,
+  mensajeRetomar,
+  novedadesEnTexto,
+  type RolEncargos,
+  textoDeFrentes,
+} from '../core/encargos-textos'
+import type { Copia } from '../core/paralelo'
+import { motoresAjenos, type Proceso } from '../core/programas'
+import type { FinDeTrabajo } from '../core/sonido'
+import { cambiadosDesde, commitDe, mismaRuta, sinGuardar } from '../infra/copias'
+import { ArchivoEncargos } from '../infra/encargos'
+import { guardarAntes, PapeleraLlena } from '../infra/papelera'
+import {
+  type Entrega,
+  EntregaChoca,
+  entregar,
+  type Huellas,
+  mirarDestinos,
+  RutaMala,
+  revisarEntrega,
+  traer,
+} from '../infra/pesados'
+import * as losProgramas from '../infra/programas'
+import type { Paralelo } from './paralelo'
+
+export const VUELTA_ENCARGOS_MS = 45_000
+/** Con un programa corriendo se mira más seguido: el que espera es un frente entero. */
+const VUELTA_PROGRAMAS_MS = 15_000
+/** Cuánto espera una herramienta antes de contestar: Codex corta al minuto. */
+const ESPERA_HERRAMIENTA_MS = 40_000
+/** Lo más que se espera entre un intento y otro de algo que no se pudo. */
+const ESPERA_MAXIMA_MS = 15 * 60_000
+
+export type ParaleloDeEncargos = Pick<
+  Paralelo,
+  | 'deQuien'
+  | 'de'
+  | 'antesDeTurno'
+  | 'abrirParaEncargo'
+  | 'juntarDeEncargo'
+  | 'pendienteDeEncargo'
+  | 'copiaSana'
+  | 'guardarSueltoDeEncargo'
+  | 'cerrarDeEncargo'
+  | 'apartarDeEncargo'
+>
+type Programas = Pick<
+  typeof losProgramas,
+  | 'procesos'
+  | 'lanzarPrograma'
+  | 'mirarPrograma'
+  | 'esperarPrograma'
+  | 'cerrarPrograma'
+  | 'salidaDe'
+  | 'sinAnotar'
+  | 'limpiarProgramas'
+>
+
+export interface DependenciasEncargos {
+  /** La carpeta de datos de Iridium. */
+  datos: string
+  /** Los proyectos que trabajan por encargos. */
+  proyectos: () => Promise<string[]>
+  paralelo: ParaleloDeEncargos
+  /** Si la IA de esa carpeta trabaja o espera lo que dejó de fondo. */
+  ocupada: (carpeta: string) => boolean
+  /** El id de la conversación de esa carpeta. */
+  chatDe: (carpeta: string) => string | null
+  /** Le escribe a la IA de una copia, con el modelo del avance solo. Devuelve si salió, o que ese chat ya no existe. */
+  mandar: (
+    carpeta: string,
+    texto: string,
+    o: { nueva: boolean; titulo: string; frente: string; chat?: string },
+  ) => Promise<boolean | 'sin-chat'>
+  detener: (carpeta: string) => Promise<void>
+  /** Cuántas IA caben a la vez; 0 si Iridium no tiene que empezar nada (se va a cerrar o a apagar la PC). */
+  aLaVez: () => Promise<number>
+  /** Las que trabajan del avance solo en los demás proyectos. */
+  otrosTrabajando: (conEncargos: readonly string[]) => number
+  /** Si la IA con la que trabajan los frentes tiene uso. */
+  hayUso: () => boolean | Promise<boolean>
+  /** Las carpetas que Iridium usa ahora para otra cosa (hablar con GitHub). */
+  ocupadas?: () => { proyecto: string; por: string }[]
+  /** Antes de abrir una copia: el proyecto al día con GitHub. */
+  alDia?: (proyecto: string) => Promise<unknown>
+  /** Un aviso de Windows. */
+  avisar?: (titulo: string, texto: string) => void
+  /** Se soltó la carpeta de un proyecto: lo que esperaba por ella puede seguir. */
+  alSoltar?: (proyecto: string) => void
+  registrar?: (texto: string) => void
+  ahora?: () => number
+  programas?: Programas
+  /** Solo pruebas. */
+  esperaHerramientaMs?: number
+}
+
+interface Respuesta {
+  ok: boolean
+  texto: string
+}
+const si = (texto: string): Respuesta => ({ ok: true, texto })
+const no = (texto: string): Respuesta => ({ ok: false, texto })
+const motivoDe = (e: unknown) => (e instanceof Error ? e.message : String(e))
+const lista = (xs: readonly string[]) =>
+  xs.length > 12 ? `${xs.slice(0, 12).join(', ')} y ${xs.length - 12} más` : xs.join(', ')
+const CHAT = 'chat'
+const deQuienEs = (q: Quien) => `${clave(q.proyecto)}|${q.encargo}`
+const mismoQuien = (a: Quien, b: Quien) => deQuienEs(a) === deQuienEs(b)
+const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+
+/** Una carpeta que se está dando, y si quien la pidió todavía espera la respuesta de la herramienta. */
+interface Dandose {
+  quien: Quien
+  contesta: { vale: boolean }
+  hecho: Promise<void>
+}
+
+export class Encargos {
+  private readonly archivo: ArchivoEncargos
+  /** Lo último leído, para contestar sin esperar. */
+  private ultimo: DatosEncargos | null = null
+  /** Los encargos con un paso en marcha: cuentan como trabajando. */
+  private readonly enMano = new Set<string>()
+  /** Los que terminaron de responder y falta anotar cómo. */
+  private readonly terminando = new Set<string>()
+  private readonly dandose = new Map<string, Dandose>()
+  /** Los que se están cancelando: no se les empieza a dar nada. */
+  private readonly cancelando = new Set<string>()
+  /** Lo que no se pudo por ahora, por `claveTrabado`: cada vez espera más. */
+  private readonly trabados = new Map<string, { motivo: string; hasta: number; veces: number }>()
+  /** Por qué no se le dio lo que pidió, para contestárselo a quien espera la herramienta. */
+  private readonly negados = new Map<string, string>()
+  /** Cómo estaba lo que chocó cuando se lo dijo: darlo por visto vale solo si sigue así. */
+  private readonly chocaron = new Map<string, Huellas>()
+  /** Quienes esperan un programa con la herramienta abierta: lo mira ella. */
+  private readonly esperanPrograma = new Set<string>()
+  private fila: Promise<void> = Promise.resolve()
+  private porMirar = false
+  private listo: Promise<void> | null = null
+  private cerrado = false
+  private reloj: ReturnType<typeof setInterval> | null = null
+  private relojProgramas: ReturnType<typeof setTimeout> | null = null
+  private readonly ahora: () => number
+  private readonly programas: Programas
+
+  constructor(private readonly d: DependenciasEncargos) {
+    this.archivo = new ArchivoEncargos(d.datos)
+    this.ahora = d.ahora ?? Date.now
+    this.programas = d.programas ?? losProgramas
+  }
+
+  // ── Los datos ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+  private async leer(): Promise<DatosEncargos> {
+    this.ultimo = await this.archivo.leer()
+    return this.ultimo
+  }
+
+  private async cambiar(cambio: (d: DatosEncargos) => DatosEncargos): Promise<DatosEncargos> {
+    this.ultimo = await this.archivo.cambiar(cambio)
+    return this.ultimo
+  }
+
+  /** Un cambio que se puede rechazar: devuelve lo que falta, o null si quedó. */
+  private async intentar(cambio: (d: DatosEncargos) => Resultado): Promise<string[] | null> {
+    let falta: string[] | null = null
+    await this.cambiar((d) => {
+      const r = cambio(d)
+      if (r.ok) return r.datos
+      falta = r.falta
+      return d
+    })
+    return falta
+  }
+
+  private registrar(texto: string): void {
+    this.d.registrar?.(`Encargos: ${texto}`)
+  }
+
+  // ── Empezar y cerrar ───────────────────────────────────────────────────────────────────────────────────────────
+
+  /** Al abrir Iridium: qué programas siguen, qué se cortó, y a seguir. Sin encargos, no hace nada. */
+  iniciar(): Promise<void> {
+    this.listo ??= this.empezar().catch((e: unknown) => this.registrar(`no se pudo empezar: ${motivoDe(e)}`))
+    return this.listo
+  }
+
+  private async empezar(): Promise<void> {
+    // Pase lo que pase al retomar, la vuelta queda andando: sin ella, los encargos no seguirían más.
+    this.reloj = setInterval(() => void this.mirar(), VUELTA_ENCARGOS_MS)
+    this.reloj.unref?.()
+    await this.retomarLoDeAntes()
+    void this.mirar()
+  }
+
+  private async retomarLoDeAntes(): Promise<void> {
+    let d = await this.leer()
+    if (d.encargos.length || d.programas.length || (await this.d.proyectos()).length) {
+      try {
+        for (const p of await this.programas.sinAnotar(this.d.datos, d.programas))
+          await this.cambiar((x) => programaLanzado(x, p, this.ahora()))
+        d = await this.leer()
+        if (d.programas.some((p) => p.termino === undefined))
+          await this.mirarProgramas(await this.programas.procesos())
+      } catch (e) {
+        // Windows no dijo qué corre: los programas quedan como estaban y se miran en la próxima vuelta.
+        this.registrar(`no se pudo ver qué programas siguen: ${motivoDe(e)}`)
+      }
+      d = await this.cambiar((x) => podar(alAbrir(x, this.ahora()), this.ahora()))
+      await this.programas.limpiarProgramas(this.d.datos, d.programas)
+    }
+  }
+
+  /** Iridium se cierra: lo que se detiene ahora no lo detuvo el usuario, y no empieza nada más. */
+  cerrando(): void {
+    this.cerrado = true
+    if (this.reloj) clearInterval(this.reloj)
+    if (this.relojProgramas) clearTimeout(this.relojProgramas)
+  }
+
+  /** Espera a que quede escrito lo último. */
+  async guardarYa(): Promise<void> {
+    if (this.ultimo) await this.archivo.leer().catch(() => {})
+  }
+
+  // ── Lo que pregunta el resto de Iridium ────────────────────────────────────────────────────────────────────────
+
+  /** Si la carpeta de ese proyecto la tiene alguien, aunque no esté trabajando: nadie más la toca. */
+  tomada(proyecto: string): boolean {
+    return (
+      this.dandose.has(clave(proyecto)) ||
+      (this.ultimo?.turnos.some((t) => t.que === 'carpeta' && mismoProyecto(t.proyecto, proyecto)) ??
+        false) ||
+      this.conPrograma().some((c) => mismoProyecto(c, proyecto))
+    )
+  }
+
+  /** Las carpetas con un programa que alguien espera: cuentan como trabajando al cerrar Iridium o apagar la PC. */
+  conPrograma(): string[] {
+    const carpetas = (this.ultimo?.programas ?? [])
+      .filter((p) => p.termino === undefined && p.ordenTermino === undefined)
+      .map((p) => p.carpeta)
+    return [...new Set(carpetas)]
+  }
+
+  /** Quién es la IA de esa carpeta para los encargos; null si su proyecto no trabaja así. */
+  async rol(carpeta: string): Promise<RolEncargos | null> {
+    const c = this.d.paralelo.deQuien(carpeta)
+    if (c) return c.encargo ? 'frente' : null
+    return (await this.d.proyectos()).some((p) => mismaRuta(p, carpeta)) ? 'chat' : null
+  }
+
+  /** Por qué no se puede prender o apagar ahora en ese proyecto; null si se puede. */
+  async faltaParaPrender(proyecto: string, prender: boolean): Promise<string | null> {
+    await this.iniciar()
+    if (this.d.ocupada(proyecto)) return 'La IA está trabajando en este proyecto: espera a que termine.'
+    const d = await this.leer()
+    const abiertos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto) && !terminado(e))
+    if (abiertos.length)
+      return `Queda${abiertos.length === 1 ? ' un encargo' : `n ${abiertos.length} encargos`} sin terminar: espera a que terminen o pídele a la IA del proyecto que los cancele.`
+    if (this.tomada(proyecto))
+      return 'La IA del proyecto todavía tiene la carpeta por un encargo: pídele que la suelte.'
+    const copias = await this.d.paralelo.de(proyecto)
+    if (copias.length)
+      return `Hay un frente en paralelo abierto (${copias.map((c) => c.frente).join(', ')}): termínalo primero.`
+    if (prender && !(await commitDe(proyecto)))
+      return 'Hace falta git con al menos un commit: lo prepara Publicar en GitHub.'
+    return null
+  }
+
+  /** El proyecto se eliminó. */
+  async olvidar(proyecto: string): Promise<void> {
+    if ((await this.leer()).encargos.some((e) => mismoProyecto(e.proyecto, proyecto)))
+      await this.cambiar((d) => olvidarProyecto(d, proyecto))
+  }
+
+  /** Lo que va delante del próximo mensaje del usuario al chat del proyecto; null si nada. */
+  async novedades(carpeta: string): Promise<{ texto: string; dicho: () => Promise<void> } | null> {
+    if ((await this.rol(carpeta)) !== 'chat') return null
+    const d = await this.leer()
+    const nuevos = sinContarAlChat(d, carpeta)
+    const texto = novedadesEnTexto(d, carpeta, nuevos)
+    if (!texto) return null
+    return {
+      texto,
+      dicho: async () => {
+        if (nuevos.length) await this.cambiar((x) => contados(x, nuevos))
+      },
+    }
+  }
+
+  // ── Lo que pasa en las conversaciones ──────────────────────────────────────────────────────────────────────────
+
+  /** El encargo que lleva esa copia ahora. */
+  private deLaCopia(d: DatosEncargos, carpeta: string): Encargo | undefined {
+    return d.encargos.find((e) => e.copia !== undefined && mismaRuta(e.copia, carpeta))
+  }
+
+  /** La conversación de una copia ya tiene id: con él se la retoma. Si solo se está mirando una vieja, no cuenta. */
+  tieneChat(carpeta: string, chat: string | null): void {
+    if (!chat || !this.ultimo) return
+    const e = this.deLaCopia(this.ultimo, carpeta)
+    if (e?.chat && !this.d.ocupada(carpeta)) return
+    if (e && e.chat !== chat && !terminado(e))
+      void this.cambiar((d) => anotarChat(d, e.id, chat)).catch(() => {})
+  }
+
+  /** Terminó de responder la IA de una carpeta. */
+  async terminoDeResponder(carpeta: string, fin: FinDeTrabajo): Promise<void> {
+    const c = this.d.paralelo.deQuien(carpeta)
+    if (!c?.encargo) {
+      if (this.ultimo?.encargos.some((e) => mismoProyecto(e.proyecto, c?.proyecto ?? carpeta)))
+        void this.mirar()
+      return
+    }
+    // Lo que se detuvo al cerrar se sabe ahora, no después de esperar.
+    const como = this.comoTermino(fin)
+    const id = c.encargo
+    this.terminando.add(id)
+    let d: DatosEncargos
+    let e: Encargo | undefined
+    try {
+      // Un turno muy corto puede terminar antes de que quede anotado que empezó.
+      for (let i = 0; i < 200 && this.enMano.has(id); i++) await espera(25)
+      e = this.deLaCopia(await this.leer(), carpeta)
+      if (!e) return
+      const suyo = e.id
+      d = await this.cambiar((x) => terminoDeResponder(x, suyo, como, this.ahora()))
+    } finally {
+      this.terminando.delete(id)
+    }
+    // Sin conexión o sin uso, volver a intentar enseguida falla igual.
+    if (como.como === 'corte') this.trabar(e.id, 'Se cortó: vuelve a probar en un momento')
+    else if (como.como === 'bien') this.trabados.delete(e.id)
+    this.mirarSiSeFreno(d, e)
+    void this.mirar()
+  }
+
+  private comoTermino(fin: FinDeTrabajo): Fin {
+    if (fin.resultado === 'ok') return { como: 'bien', deFondo: fin.fondo > 0 }
+    if (this.cerrado) return { como: 'corte' }
+    if (fin.resultado === 'detenida') return { como: 'detenida' }
+    if (
+      fin.agotado ||
+      fin.falla === 'uso-agotado' ||
+      fin.falla === 'sin-conexion' ||
+      fin.falla === 'sin-sesion'
+    )
+      return { como: 'corte' }
+    return { como: 'error', sinChat: fin.falla === 'perdida' }
+  }
+
+  /** Si no va a seguir solo, el usuario se entera: nadie más lo va a mover. */
+  private mirarSiSeFreno(d: DatosEncargos, antes: Encargo): void {
+    const e = d.encargos.find((x) => x.id === antes.id)
+    if (e?.estado !== 'frenado' || e.frenadoPor === 'usuario') return
+    if (antes.estado === 'frenado' || e.frenos < MAXIMO_FRENOS) return
+    this.registrar(`${e.id} quedó frenado`)
+    this.d.avisar?.(
+      `«${e.titulo}» quedó frenado`,
+      'Escríbele a la IA del proyecto: te cuenta qué pasó y lo ordena.',
+    )
+  }
+
+  /**
+   * El usuario le escribe a la IA de una copia con encargo: sigue ese o, si ya había terminado, se le abre uno con el
+   * mensaje. `mandar` lo manda y dice si salió.
+   */
+  async escribio(carpeta: string, texto: string, mandar: () => Promise<boolean>): Promise<void> {
+    await this.iniciar()
+    const c = this.d.paralelo.deQuien(carpeta)
+    const d = await this.leer()
+    const suyo = this.deLaCopia(d, carpeta)
+    if (suyo?.estado === 'cancelado' && !terminado(suyo))
+      throw new Error('Ese encargo se canceló y lo suyo se está ordenando: escríbele a la IA del proyecto.')
+    if (suyo && this.dandose.get(clave(suyo.proyecto))?.quien.encargo === suyo.id && suyo.estado === 'hecho')
+      throw new Error('Se está juntando lo que hizo: espera un momento y vuelve a mandarlo.')
+    const sigue = suyo && !terminado(suyo) ? suyo : c ? abiertoDe(d, c.proyecto, c.frente) : null
+    const mano = sigue?.id ?? suyo?.id
+    if (mano) this.enMano.add(mano)
+    try {
+      if (!(await mandar())) return
+      await this.cambiar((x) => {
+        if (sigue) return escribioElUsuario(x, sigue.id, this.ahora())
+        if (!c) return x
+        const r = dejar(
+          x,
+          leerBorrador(
+            { frente: c.frente, titulo: 'Lo que le pediste', lograr: texto || 'Seguir' },
+            c.proyecto,
+          ),
+          this.ahora(),
+          true,
+        )
+        if (!r.ok) return x
+        const nuevo = r.datos.encargos.at(-1)
+        return nuevo ? empezo(r.datos, nuevo.id, { copia: c.carpeta }, this.ahora()) : x
+      })
+    } finally {
+      if (mano) this.enMano.delete(mano)
+      void this.mirar()
+    }
+  }
+
+  // ── Mirar y hacer ──────────────────────────────────────────────────────────────────────────────────────────────
+
+  /** Mira qué toca y lo hace. Varias a la vez son una sola, salvo la de quien espera la respuesta. */
+  mirar(quienPide?: Quien): Promise<void> {
+    if (this.cerrado || (!quienPide && this.porMirar)) return this.fila
+    if (!quienPide) this.porMirar = true
+    this.fila = this.fila.then(async () => {
+      if (!quienPide) this.porMirar = false
+      if (this.cerrado) return
+      await this.pasada(quienPide).catch((e: unknown) => this.registrar(`no se pudo mirar: ${motivoDe(e)}`))
+    })
+    return this.fila
+  }
+
+  private async pasada(quienPide?: Quien): Promise<void> {
+    await this.recogerSueltas()
+    let d = await this.leer()
+    const abiertos = d.programas.some((p) => p.termino === undefined)
+    if (d.encargos.every(terminado) && !d.encargos.some((e) => e.copia) && !d.turnos.length && !abiertos)
+      if (!d.pedidosChat.length) return
+    let procesos: Proceso[] | null = null
+    // Preguntarle a Windows qué corre es caro: solo si alguien usa o quiere el motor o la carpeta.
+    if (abiertos || d.turnos.length || d.pedidosChat.length || d.encargos.some((e) => e.pide)) {
+      procesos = await this.programas.procesos()
+      await this.mirarProgramas(procesos)
+    }
+    await this.mirarQuietos()
+    d = await this.leer()
+    const s = await this.situacion(d, procesos, quienPide)
+    for (const paso of queToca(d, s)) await this.hacer(paso, quienPide)
+    this.vigilarProgramas()
+  }
+
+  /** Las copias que quedaron de un encargo terminado sin que él las tenga anotadas: que se cierren. */
+  private async recogerSueltas(): Promise<void> {
+    const copias = (await Promise.all((await this.d.proyectos()).map((p) => this.d.paralelo.de(p)))).flat()
+    for (const c of copias) {
+      const id = c.encargo
+      if (!id || this.enMano.has(id) || this.estaTrabado(id)) continue
+      const d = await this.leer()
+      if (this.deLaCopia(d, c.carpeta)) continue
+      const e = d.encargos.find((x) => x.id === id)
+      if (e) {
+        if (terminado(e)) await this.cambiar((x) => copiaSuelta(x, id, c.carpeta))
+      } else if (!this.d.ocupada(c.carpeta))
+        await this.d.paralelo.apartarDeEncargo(c, id).catch((x: unknown) => this.trabar(id, motivoDe(x)))
+    }
+  }
+
+  private vigilarProgramas(): void {
+    if (this.relojProgramas || this.cerrado || !this.ultimo?.programas.some((p) => p.termino === undefined))
+      return
+    this.relojProgramas = setTimeout(() => {
+      this.relojProgramas = null
+      void this.mirar()
+    }, VUELTA_PROGRAMAS_MS)
+    this.relojProgramas.unref?.()
+  }
+
+  /** Los números de los procesos que salieron de Iridium. */
+  private readonly propios = new Set<number>()
+
+  /** Cómo están los programas que lanzó Iridium. */
+  private async mirarProgramas(procesos: readonly Proceso[]): Promise<void> {
+    this.propios.clear()
+    for (const p of (await this.leer()).programas) {
+      if (p.termino !== undefined) continue
+      const e = await this.programas.mirarPrograma(p, procesos)
+      if (e.abierto) for (const pid of [p.pid, ...e.hijos.map((h) => h.pid)]) this.propios.add(pid)
+      if (this.esperanPrograma.has(deQuienEs(p))) continue
+      await this.anotarPrograma(p, e, false)
+    }
+  }
+
+  private async anotarPrograma(
+    p: Programa,
+    e: losProgramas.EstadoPrograma,
+    contesto: boolean,
+  ): Promise<void> {
+    if (!e.abierto) await this.cambiar((d) => programaTermino(d, p, e.codigo, contesto, this.ahora()))
+    else if (e.ordenTermino && p.ordenTermino === undefined)
+      await this.cambiar((d) => ordenTermino(anotarHijos(d, p, e.hijos), p, e.codigo, contesto, this.ahora()))
+    else if (JSON.stringify(e.hijos) !== JSON.stringify(p.hijos))
+      await this.cambiar((d) => anotarHijos(d, p, e.hijos))
+  }
+
+  /** Uno que figura trabajando y nadie trabaja: su conversación se cerró sin avisar (lo de fondo terminó y no siguió). */
+  private async mirarQuietos(): Promise<void> {
+    for (const e of (await this.leer()).encargos) {
+      if (e.estado !== 'trabajando' || !e.copia || this.trabaja(e)) continue
+      if (this.enMano.has(e.id) || this.terminando.has(e.id)) continue
+      if (e.pide || e.avisos.length || corriendo(this.ultimo as DatosEncargos, quienEs(e)).length) continue
+      this.mirarSiSeFreno(
+        await this.cambiar((d) => terminoDeResponder(d, e.id, { como: 'bien' }, this.ahora())),
+        e,
+      )
+    }
+  }
+
+  private trabaja(e: Encargo): boolean {
+    return e.copia !== undefined && this.d.ocupada(e.copia)
+  }
+
+  private async situacion(
+    d: DatosEncargos,
+    procesos: readonly Proceso[] | null,
+    quienPide?: Quien,
+  ): Promise<Situacion> {
+    const proyectos = await this.d.proyectos()
+    const ahora = this.ahora()
+    const copias = await Promise.all(proyectos.map((p) => this.d.paralelo.de(p)))
+    return {
+      aLaVez: await this.d.aLaVez(),
+      otrosTrabajando: this.d.otrosTrabajando(proyectos),
+      hayUso: await this.d.hayUso(),
+      respondiendo: new Set([...this.enMano, ...d.encargos.filter((e) => this.trabaja(e)).map((e) => e.id)]),
+      chatRespondiendo: proyectos.filter((p) => this.d.ocupada(p)),
+      ocupadas: [
+        ...(this.d.ocupadas?.() ?? []),
+        ...[...this.dandose.values()].map((x) => ({ proyecto: x.quien.proyecto, por: 'se está preparando' })),
+      ],
+      copiasAjenas: copias.flat().filter((c) => !c.encargo),
+      motoresAjenos: procesos ? motoresAjenos(procesos, this.propios, proyectos) : [],
+      ...(quienPide ? { quienPide } : {}),
+      dandose: [...this.dandose.values()].map((x) => x.quien.proyecto),
+      trabados: new Map([...this.trabados].filter(([, t]) => t.hasta > ahora).map(([k, t]) => [k, t.motivo])),
+    }
+  }
+
+  private trabar(cual: string, motivo: string): void {
+    const veces = (this.trabados.get(cual)?.veces ?? 0) + 1
+    const hasta = this.ahora() + Math.min(VUELTA_ENCARGOS_MS * 2 ** (veces - 1), ESPERA_MAXIMA_MS) - 1000
+    this.trabados.set(cual, { motivo, hasta, veces })
+    this.registrar(`${cual} espera: ${motivo}`)
+  }
+
+  private estaTrabado(cual: string): boolean {
+    return (this.trabados.get(cual)?.hasta ?? 0) > this.ahora()
+  }
+
+  private async hacer(paso: Paso, quienPide?: Quien): Promise<void> {
+    switch (paso.que) {
+      case 'dar': {
+        const k = clave(paso.quien.proyecto)
+        if (this.cancelando.has(paso.quien.encargo)) return
+        const conCarpeta = paso.turnos.includes('carpeta')
+        if ((conCarpeta && this.dandose.has(k)) || this.estaTrabado(claveTrabado(paso.quien))) return
+        const contesta = { vale: quienPide !== undefined && mismoQuien(quienPide, paso.quien) }
+        const hecho = this.dar(paso.quien, paso.turnos, paso.retoma === true, contesta)
+          .catch((e: unknown) => this.trabar(claveTrabado(paso.quien), motivoDe(e)))
+          .finally(() => {
+            if (conCarpeta) this.dandose.delete(k)
+            void this.mirar()
+          })
+        // El motor solo es anotarlo: no tarda.
+        if (conCarpeta) this.dandose.set(k, { quien: paso.quien, contesta, hecho })
+        else await hecho
+        return
+      }
+      case 'lanzar':
+        return this.lanzar(paso.quien, paso.turno, paso.orden, quienPide)
+      case 'motor-abierto': {
+        await this.cambiar((d) => pedirQueSuelte(d, paso.encargo, paso.motor))
+        const e = this.ultimo?.encargos.find((x) => x.id === paso.encargo)
+        this.d.avisar?.(
+          `Un frente está usando ${paso.motor}`,
+          `«${e?.titulo ?? paso.encargo}» trabaja en el juego. Iridium le avisó que guarde y suelte: espera a que termine para no pisarse.`,
+        )
+        return
+      }
+      default:
+        return this.aparte(paso)
+    }
+  }
+
+  /** Los pasos de un encargo que tardan, sin frenar a los demás. */
+  private aparte(paso: Exclude<Paso, { que: 'dar' | 'lanzar' | 'motor-abierto' }>): void {
+    const id = paso.encargo
+    if (this.enMano.has(id) || this.estaTrabado(id)) return
+    this.enMano.add(id)
+    void (async () => {
+      const e = (await this.leer()).encargos.find((x) => x.id === id)
+      if (!e) return
+      // Entre que se miró y ahora pudo cambiar (lo cancelaste, le escribiste): se decide con lo de ahora.
+      if (paso.que === 'abrir') {
+        if (e.estado === 'cola') await this.abrir(e)
+      } else if (paso.que === 'despertar') {
+        if (e.estado === 'trabajando' && e.avisos.length)
+          await this.escribirle(e, mensajeDeAvisos(e, e.avisos, e.proyecto))
+      } else if (paso.que === 'retomar') {
+        if (paraRetomar(e)) await this.retomar(e)
+      } else if (paso.que === 'limpiar-copia') await this.limpiarCopia(e)
+      else await this.cerrarCopia(e, paso.copia)
+    })()
+      .catch((e: unknown) => this.trabar(id, motivoDe(e)))
+      .finally(() => {
+        this.enMano.delete(id)
+        void this.mirar()
+      })
+  }
+
+  // ── Abrir y escribirle a un frente ─────────────────────────────────────────────────────────────────────────────
+
+  /** La copia lista para trabajar, con lo que git no guarda; lo que pidió traer y no estaba. */
+  private async preparar(e: Encargo): Promise<{ copia: Copia; faltan: string[] }> {
+    await this.d.alDia?.(e.proyecto)
+    const { copia, nueva } = await this.d.paralelo.abrirParaEncargo(e.proyecto, e.frente, e.id)
+    if (!nueva) await this.d.paralelo.antesDeTurno(copia.carpeta)
+    const hoy = await mirarDestinos(
+      e.proyecto,
+      e.entrega.map((x) => x.a),
+    )
+    // En la copia de un encargo anterior quedaron archivos suyos: su huella dice cuáles no cambió desde entonces.
+    const anterior = nueva
+      ? {}
+      : ((await this.leer()).encargos.filter((o) => o.id !== e.id && mismoFrente(o, e)).at(-1)?.huellas ?? {})
+    const t = await traer(
+      { proyecto: e.proyecto, copia: copia.carpeta, trae: e.trae, entrega: e.entrega },
+      { ...hoy, ...anterior, ...e.huellas },
+    )
+    // Lo que la copia tiene distinto y no se sabe quién cambió no se da por visto: al entregarlo, choca y se mira.
+    const dudosas = t.conservados.flatMap((f) =>
+      e.entrega.flatMap((x) => {
+        const de = limpia(x.de)
+        return clave(f) === clave(de) || clave(f).startsWith(`${clave(de)}/`)
+          ? [clave(`${limpia(x.a)}${f.slice(de.length)}`)]
+          : []
+      }),
+    )
+    await this.cambiar((d) => anotarHuellas(d, e.id, { ...hoy, ...t.huellas }, dudosas))
+    return { copia, faltan: t.faltan }
+  }
+
+  private async abrir(e: Encargo, sigue = false): Promise<void> {
+    const { copia, faltan } = await this.preparar(e)
+    const ahora = (await this.leer()).encargos.find((x) => x.id === e.id) ?? e
+    // Se canceló mientras se preparaba: la copia la cierra la próxima vuelta (`recogerSueltas`).
+    if (ahora.estado === 'cancelado') return
+    const texto = mensajeDeEncargo(ahora, { proyecto: e.proyecto, faltan, sigue })
+    await this.mandar(ahora, copia.carpeta, texto, true)
+  }
+
+  private async retomar(e: Encargo): Promise<void> {
+    const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null
+    if (!c || !this.d.paralelo.copiaSana(c.carpeta)) return this.abrir(e, true)
+    if (!e.chat) {
+      await this.d.paralelo.antesDeTurno(c.carpeta)
+      return this.mandar(e, c.carpeta, mensajeDeEncargo(e, { proyecto: e.proyecto, sigue: true }), true)
+    }
+    const tiene = turnosDe(await this.leer(), quienEs(e)).some((t) => t.que === 'carpeta')
+    const texto = [mensajeRetomar(e, tiene, e.proyecto), mensajeDeAvisos(e, e.avisos, e.proyecto)]
+    await this.escribirle(e, texto.filter(Boolean).join('\n\n'))
+  }
+
+  private async escribirle(e: Encargo, texto: string): Promise<void> {
+    if (!e.copia || !this.d.paralelo.deQuien(e.copia) || !this.d.paralelo.copiaSana(e.copia))
+      return this.abrir(e, true)
+    await this.d.paralelo.antesDeTurno(e.copia)
+    await this.mandar(e, e.copia, texto, false)
+  }
+
+  private async mandar(e: Encargo, carpeta: string, texto: string, nueva: boolean): Promise<void> {
+    if (this.cerrado) return
+    const o = { nueva, titulo: e.titulo, frente: e.frente, ...(!nueva && e.chat ? { chat: e.chat } : {}) }
+    const salio = await this.d.mandar(carpeta, texto, o)
+    if (salio === 'sin-chat') {
+      // Lo hecho está en la copia: sigue ahí, en una conversación nueva que recibe el encargo entero.
+      this.registrar(`${e.id}: su conversación ya no existe, sigue en una nueva`)
+      await this.cambiar((d) => olvidarChat(d, e.id))
+      const { chat: _, ...sinChat } = e
+      const entero = mensajeDeEncargo(e, { proyecto: e.proyecto, sigue: true })
+      return this.mandar(sinChat, carpeta, `${entero}\n\n${texto}`, true)
+    }
+    if (!salio) throw new Error('La IA no pudo empezar: mira en Ajustes › IA si tiene sesión')
+    const chat = nueva ? null : this.d.chatDe(carpeta)
+    const d = await this.cambiar((x) => {
+      const n = empezo(x, e.id, { copia: carpeta, ...(chat ? { chat } : {}) }, this.ahora(), e.avisos.length)
+      return n
+    })
+    // Se canceló mientras se le escribía.
+    if (d.encargos.find((x) => x.id === e.id)?.estado === 'cancelado') await this.d.detener(carpeta)
+    this.tieneChat(carpeta, this.d.chatDe(carpeta))
+  }
+
+  // ── Cerrar una copia ───────────────────────────────────────────────────────────────────────────────────────────
+
+  private async cerrarCopia(e: Encargo, carpeta: string): Promise<void> {
+    const c = this.d.paralelo.deQuien(carpeta)
+    if (c) {
+      const p = await this.d.paralelo.pendienteDeEncargo(c)
+      // Guardó algo más después de cerrar: se junta antes de borrarla.
+      if (p.commits || p.sucios.length) {
+        if (e.estado === 'hecho') {
+          await this.cambiar((d) => volverAJuntar(d, e.id, this.ahora()))
+          return
+        }
+        await this.d.paralelo.apartarDeEncargo(c, e.id)
+      } else await this.d.paralelo.cerrarDeEncargo(c)
+    }
+    await this.cambiar((d) => copiaCerrada(d, carpeta))
+  }
+
+  private async limpiarCopia(e: Encargo): Promise<void> {
+    const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null
+    if (c) await this.d.paralelo.apartarDeEncargo(c, e.id)
+    await this.cambiar((d) => copiaCerrada(copiaLimpia(d, e.id), e.copia ?? ''))
+  }
+
+  // ── Dar los turnos ─────────────────────────────────────────────────────────────────────────────────────────────
+
+  private async dar(
+    q: Quien,
+    turnos: Recurso[],
+    retoma: boolean,
+    contesta: { vale: boolean },
+  ): Promise<void> {
+    const d = await this.leer()
+    const e = d.encargos.find((x) => x.id === q.encargo)
+    if (!e || !turnos.includes('carpeta')) return this.darSinPreparar(q, turnos, contesta)
+    const negar = async (motivo: string) => {
+      this.negados.set(deQuienEs(q), motivo)
+      const n = await this.cambiar((x) => turnoNegado(x, q, motivo, contesta.vale, this.ahora()))
+      this.registrar(`${e.id} no recibe la carpeta: ${motivo}`)
+      this.mirarSiSeFreno(n, e)
+    }
+    /** El turno vuelve y el pedido queda: se prueba de nuevo más tarde. */
+    const esperar = async (motivo: string) => {
+      await this.cambiar((x) => turnoDevuelto(x, q))
+      this.trabar(e.id, motivo)
+    }
+
+    const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null
+    if (!c || !this.d.paralelo.copiaSana(c.carpeta)) return negar('su copia ya no está')
+    const desde = retoma
+      ? (turnosDe(d, q).find((t) => t.que === 'carpeta')?.desde ?? this.ahora())
+      : this.ahora()
+    const que: Entrega = {
+      proyecto: e.proyecto,
+      copia: c.carpeta,
+      frente: e.frente,
+      encargo: e.id,
+      desde,
+      cambia: e.cambia,
+      entrega: e.entrega,
+      ...(e.hoja ? { hoja: e.hoja } : {}),
+    }
+
+    // Primero se comprueba todo, sin tocar nada.
+    if (!retoma) {
+      // Guardarlo así metería las marcas del choque en el proyecto: lo resuelve el frente o, si se canceló, se aparta.
+      if ((await this.d.paralelo.pendienteDeEncargo(c)).aMedias)
+        return negar('tu copia tiene un merge sin terminar: resuélvelo y guárdalo con `git commit`')
+      if (e.estado === 'cancelado')
+        await this.d.paralelo.guardarSueltoDeEncargo(c, `${e.titulo} (${e.id}), sin terminar`)
+      const { sucios } = await this.d.paralelo.pendienteDeEncargo(c)
+      if (sucios.length) return negar(`tu copia tiene cambios sin guardar en git: ${lista(sucios)}`)
+    }
+    let rev: Awaited<ReturnType<typeof revisarEntrega>>
+    try {
+      rev = await revisarEntrega(this.d.datos, que, e.huellas)
+    } catch (x) {
+      if (x instanceof RutaMala) return negar(x.message)
+      throw x
+    }
+    if (rev.faltan.length) return negar(`en tu copia falta lo que ibas a entregar: ${lista(rev.faltan)}`)
+    if (rev.chocan.length) return negar(await this.recordarChoque(e, rev.chocan))
+    if (rev.sinLugar) return esperar(rev.sinLugar)
+
+    // Ahora sí: queda anotado con dueño antes de tocar nada, así un corte no la deja suelta.
+    if (!retoma) {
+      const n = await this.cambiar((x) => empezarADar(x, q, desde))
+      if (!turnosDe(n, q).some((t) => t.que === 'carpeta' && t.paso === 'dando')) return
+    }
+    try {
+      await guardarAntes(this.d.datos, que, rev.antes)
+      const j = await this.d.paralelo.juntarDeEncargo(c)
+      if (j.resultado === 'choca')
+        return negar(
+          `lo tuyo y lo del proyecto cambiaron lo mismo en ${lista(j.archivos)}. En tu copia, trae lo del proyecto ` +
+            `(\`git merge ${c.base}\`), resuelve y guarda`,
+        )
+      if (j.resultado === 'espera') return esperar(j.motivo)
+      await entregar(this.d.datos, que, e.huellas, (h) => this.cambiar((x) => anotarHuellas(x, e.id, h)))
+      const base = await this.comoEsta(e.proyecto)
+      const n = await this.cambiar((x) => {
+        const dado = turnoDado(x, q, contesta.vale, this.ahora())
+        return base ? anotarBase(dado, q, base) : dado
+      })
+      this.trabados.delete(e.id)
+      this.registrar(`${e.id} ${e.estado === 'trabajando' ? 'recibe la carpeta' : 'quedó junto'}`)
+      if (!turnosDe(n, q).length) this.d.alSoltar?.(e.proyecto)
+    } catch (x) {
+      if (x instanceof EntregaChoca) return negar(await this.recordarChoque(e, x.archivos))
+      if (x instanceof PapeleraLlena) return esperar(x.message)
+      this.registrar(`${e.id}: falló al preparar la carpeta: ${motivoDe(x)}`)
+      this.negados.set(deQuienEs(q), `falló al preparar la carpeta: ${motivoDe(x)}`)
+      this.mirarSiSeFreno(await this.cambiar((y) => fallaAlDar(y, q, motivoDe(x), this.ahora())), e)
+    }
+  }
+
+  /** Lo que no lleva archivos: el motor a quien ya tiene la carpeta, y todo lo del chat del proyecto. */
+  private async darSinPreparar(q: Quien, turnos: Recurso[], contesta: { vale: boolean }): Promise<void> {
+    const base = turnos.includes('carpeta') ? await this.comoEsta(q.proyecto) : null
+    await this.cambiar((x) => {
+      const n = empezarADar(x, q, this.ahora())
+      if (!turnos.every((r) => turnosDe(n, q).some((t) => t.que === r))) return x
+      const dado = turnoDado(n, q, contesta.vale, this.ahora())
+      return base ? anotarBase(dado, q, base) : dado
+    })
+  }
+
+  private async comoEsta(proyecto: string): Promise<{ commit: string; sucios: string[] } | null> {
+    const [commit, sucios] = await Promise.all([commitDe(proyecto), sinGuardar(proyecto)])
+    return commit ? { commit, sucios: sucios ?? [] } : null
+  }
+
+  private async recordarChoque(e: Encargo, archivos: string[]): Promise<string> {
+    this.chocaron.set(e.id, await mirarDestinos(e.proyecto, archivos).catch(() => ({})))
+    return (
+      `en el proyecto cambió por otro lado algo que ibas a entregar: ${lista(archivos)}. Compáralo con el tuyo ` +
+      `(el del proyecto está en \`${e.proyecto}\`), une en tu copia lo que haga falta y vuelve a pedir la carpeta con esos ` +
+      'archivos en `vistos`'
+    )
+  }
+
+  private async lanzar(
+    q: Quien,
+    turno: 'motor' | 'pruebas',
+    orden: string,
+    quienPide: Quien | undefined,
+  ): Promise<void> {
+    const d = await this.leer()
+    const e = d.encargos.find((x) => x.id === q.encargo)
+    const enElProyecto = !e || turnosDe(d, q).some((t) => t.que === 'carpeta')
+    const carpeta = enElProyecto ? q.proyecto : (e?.copia ?? q.proyecto)
+    try {
+      const p = await this.programas.lanzarPrograma(this.d.datos, { orden, carpeta, ...q, turno })
+      this.propios.add(p.pid)
+      await this.cambiar((x) => programaLanzado(x, p, this.ahora()))
+      this.registrar(`${q.encargo} corre «${orden}»`)
+    } catch (x) {
+      const motivo = `no se pudo lanzar «${orden}»: ${motivoDe(x)}`
+      this.registrar(`${q.encargo}: ${motivo}`)
+      this.negados.set(deQuienEs(q), motivo)
+      const contesta = quienPide !== undefined && mismoQuien(quienPide, q)
+      await this.cambiar((y) => {
+        const n = retirarPedido(y, q)
+        const suyo = n.encargos.find((z) => z.id === q.encargo)
+        if (suyo && !contesta) suyo.avisos.push({ por: 'programa', detalle: `${orden} (${motivo})` })
+        return n
+      })
+    }
+  }
+
+  // ── Las herramientas ───────────────────────────────────────────────────────────────────────────────────────────
+
+  /** Lo que hace una herramienta de la IA de esa carpeta. */
+  async paraIa(carpeta: string, h: HerramientaEncargos, args: Record<string, unknown>): Promise<Respuesta> {
+    await this.iniciar()
+    if (this.cerrado) return no('Iridium se está cerrando: termina tu respuesta.')
+    const rol = await this.rol(carpeta)
+    if (!rol) return no('Este proyecto no trabaja por encargos.')
+    let q: Quien
+    if (rol === 'chat') q = { proyecto: carpeta, encargo: CHAT }
+    else {
+      const e = this.deLaCopia(await this.leer(), carpeta)
+      if (e?.estado !== 'trabajando')
+        return no('No tienes un encargo abierto: termina tu respuesta, no hace falta nada más.')
+      q = quienEs(e)
+    }
+    if (h === 'frentes_ver') return rol === 'chat' ? this.ver(carpeta) : no('Es del chat del proyecto.')
+    if (h === 'encargo') return rol === 'chat' ? this.encargo(carpeta, args) : no('Es del chat del proyecto.')
+    if (h === 'encargo_cerrar')
+      return rol === 'frente' ? this.cerrarEncargo(q, args) : no('La usa el frente que hace el encargo.')
+    if (h === 'correr') return this.correr(q, args)
+    if (args.accion === 'pedir') return this.pedirCarpeta(q, args)
+    if (args.accion === 'soltar') return this.soltarCarpeta(q, args)
+    if (args.accion === 'tomar') {
+      if (rol !== 'chat') return no('Solo la toma el chat del proyecto.')
+      const falta = await this.intentar((d) => tomarRetenida(d, carpeta, this.ahora()))
+      return falta
+        ? no(falta.join('. '))
+        : si('La carpeta es tuya: ordena lo que quedó, guárdalo en git y suéltala con `turno`.')
+    }
+    return no('Falta la acción: pedir, soltar o tomar.')
+  }
+
+  private async frentesDe(proyecto: string): Promise<string[]> {
+    const hay = await readdir(join(proyecto, 'docs', 'modulos'), { withFileTypes: true }).catch(() => [])
+    return hay.filter((x) => x.isDirectory()).map((x) => x.name)
+  }
+
+  private async ver(proyecto: string): Promise<Respuesta> {
+    await this.mirar()
+    const d = await this.leer()
+    const procesos = d.encargos.some((e) => e.pide) ? await this.programas.procesos().catch(() => null) : null
+    return si(textoDeFrentes(d, proyecto, await this.situacion(d, procesos), await this.frentesDe(proyecto)))
+  }
+
+  private async encargo(proyecto: string, args: Record<string, unknown>): Promise<Respuesta> {
+    const accion = args.accion ?? 'dejar'
+    const id = typeof args.id === 'string' ? args.id.trim().toUpperCase() : ''
+    if (accion === 'dejar') {
+      const b = leerBorrador(args, proyecto)
+      const frentes = await this.frentesDe(proyecto)
+      const frente = frentes.find((f) => clave(f) === clave(b.frente))
+      if (!frente)
+        return no(
+          `No hay un frente «${b.frente}» en docs/modulos/. ${frentes.length ? `Están: ${lista(frentes)}` : 'Todavía no hay ninguno'}. Si hace falta uno nuevo, ábrelo primero y guárdalo en git: la copia sale de lo guardado.`,
+        )
+      const falta = await this.intentar((d) => dejar(d, { ...b, frente }, this.ahora()))
+      if (falta) return no(`No se dejó. ${falta.join('. ')}.`)
+      const nuevo = this.ultimo?.encargos.at(-1)
+      if (!nuevo) return no('No se dejó.')
+      this.registrar(`${nuevo.id} en la cola (${frente})`)
+      await this.mirar()
+      const d = await this.leer()
+      const motivo = queEspera(d, nuevo.id, await this.situacion(d, null))
+      return si(
+        `Quedó ${nuevo.id} «${nuevo.titulo}», del frente ${frente}. ${motivo ? `${motivo}.` : 'Arranca ahora.'} Cuéntaselo al usuario; no hace falta que esperes.`,
+      )
+    }
+    const e = (await this.leer()).encargos.find((x) => x.id === id && mismoProyecto(x.proyecto, proyecto))
+    if (!e) return no(`No hay un encargo ${id || '(falta cuál)'} en este proyecto.`)
+    if (accion === 'cambiar') {
+      const cambios = leerCambios(args)
+      // Un destino nuevo en uno que ya arrancó: se mira cómo está hoy, o al entregarlo chocaría.
+      const nuevos = (cambios.entrega ?? []).filter((x) => !e.entrega.some((y) => clave(y.a) === clave(x.a)))
+      const falta = await this.intentar((d) => cambiar(d, id, cambios, this.ahora()))
+      if (falta) return no(`No se cambió. ${falta.join('. ')}.`)
+      if (enMarcha(e) && nuevos.length) {
+        const h = await mirarDestinos(
+          proyecto,
+          nuevos.map((x) => x.a),
+        )
+        await this.cambiar((d) => anotarHuellas(d, id, h))
+      }
+      void this.mirar()
+      return si(
+        `${id} cambiado.${e.estado === 'trabajando' ? ' Su IA ya está trabajando con lo de antes: lo nuevo no le llega solo. Si le hace falta, dile al usuario que se lo escriba en su conversación.' : ''}`,
+      )
+    }
+    if (accion === 'cancelar') {
+      if (e.copia && typeof args.conservar !== 'boolean')
+        return no(
+          `${id} ya empezó. Pregúntale al usuario si lo hecho se junta con el proyecto (\`conservar: true\`) o se aparta en otra rama (\`conservar: false\`).`,
+        )
+      const falta = await this.cancelarQuieto(proyecto, id, args.conservar === true)
+      if (falta) return no(falta)
+      if (e.copia && this.d.ocupada(e.copia)) await this.d.detener(e.copia).catch(() => {})
+      await this.cerrarProgramas(quienEs(e))
+      this.registrar(`${id} cancelado`)
+      void this.mirar()
+      const tuya = turnosDe(await this.leer(), { proyecto, encargo: CHAT }).some((t) => t.que === 'carpeta')
+      return si(
+        `${id} cancelado.${e.copia ? (args.conservar === true ? ' Lo hecho se junta en un momento.' : ` Lo hecho queda en la rama \`apartado/\` de git.`) : ''}${tuya ? ' Tenía la carpeta del proyecto: ahora es tuya. Mira qué quedó a medias, ordénalo y suéltala con `turno`.' : ''}`,
+      )
+    }
+    return no('La acción es dejar, cambiar o cancelar.')
+  }
+
+  /** Lo cancela cuando no se le está dando la carpeta: a mitad de eso, se juntaría igual lo que se quiso descartar. */
+  private async cancelarQuieto(proyecto: string, id: string, conservar: boolean): Promise<string | null> {
+    this.cancelando.add(id)
+    try {
+      const dando = this.dandose.get(clave(proyecto))
+      if (dando?.quien.encargo === id) {
+        await Promise.race([dando.hecho, espera(this.d.esperaHerramientaMs ?? ESPERA_HERRAMIENTA_MS)])
+        if (this.dandose.get(clave(proyecto)) === dando)
+          return `No se canceló: a ${id} se le está preparando la carpeta, y cortarlo la dejaría a medias. Prueba de nuevo en un momento.`
+      }
+      const falta = await this.intentar((d) => cancelar(d, id, conservar, this.ahora()))
+      return falta ? falta.join('. ') : null
+    } finally {
+      this.cancelando.delete(id)
+    }
+  }
+
+  /**
+   * Al chat del proyecto no lo despierta nadie: si recibiera el turno más tarde, quedaría tomado sin que lo use. Va en la
+   * fila, así no se cruza con lo que se está dando; devuelve cómo quedó, por si lo recibió justo antes.
+   */
+  private async retirar(q: Quien): Promise<DatosEncargos> {
+    const r = this.fila.then(() => this.cambiar((x) => retirarPedido(x, q)))
+    this.fila = r.then(
+      () => {},
+      () => {},
+    )
+    return r
+  }
+
+  private async pedirCarpeta(q: Quien, args: Record<string, unknown>): Promise<Respuesta> {
+    const vistos = (Array.isArray(args.vistos) ? args.vistos : []).filter((x) => typeof x === 'string')
+    if (vistos.length) {
+      const falta = await this.darPorVistos(q, vistos)
+      if (falta) return no(falta)
+    }
+    const turnos: Recurso[] = args.motor === true ? ['carpeta', 'motor'] : ['carpeta']
+    const falta = await this.intentar((d) => pedir(d, q, turnos, this.ahora()))
+    if (falta) return no(falta.join('. '))
+    const cual = claveTrabado(q)
+    this.trabados.delete(cual)
+    this.negados.delete(deQuienEs(q))
+    await this.mirar(q)
+    const dando = this.dandose.get(clave(q.proyecto))
+    const suyo = dando && mismoQuien(dando.quien, q) ? dando : null
+    if (suyo) {
+      await Promise.race([suyo.hecho, espera(this.d.esperaHerramientaMs ?? ESPERA_HERRAMIENTA_MS)])
+      if (this.dandose.get(clave(q.proyecto)) === suyo) {
+        // Desde acá ya no la lee nadie: cuando esté, hay que escribirle.
+        suyo.contesta.vale = false
+        return si(
+          'Se está preparando, son muchos archivos. Termina tu respuesta: Iridium te escribe cuando esté.',
+        )
+      }
+    }
+    const d = await this.leer()
+    const loTiene = (x: DatosEncargos) =>
+      turnos.every((r) => turnosDe(x, q).some((t) => t.que === r && t.paso === 'dado'))
+    const tienes = () =>
+      si(
+        `Tienes la carpeta del proyecto${turnos.includes('motor') ? ' y el motor' : ''}: \`${q.proyecto}\`.${q.encargo === CHAT ? '' : ' Tu copia ya está junta y lo que entregas, en su lugar.'} Trabaja en ella por su ruta, guarda en git nombrando tus archivos y suéltala con \`turno\` apenas termines.`,
+      )
+    if (loTiene(d)) return tienes()
+    const negado = this.negados.get(deQuienEs(q))
+    if (negado) return no(`No se te dio la carpeta: ${negado}.`)
+    const motivo = await this.queLeFalta(d, q)
+    if (q.encargo === CHAT) {
+      if (loTiene(await this.retirar(q))) return tienes()
+      return no(
+        `Ahora no se puede: ${motivo}. Cuéntaselo al usuario y pídela de nuevo cuando te vuelva a escribir.`,
+      )
+    }
+    return si(`Todavía no: ${motivo}. Termina tu respuesta: Iridium te escribe cuando te toque.`)
+  }
+
+  private async queLeFalta(d: DatosEncargos, q: Quien): Promise<string> {
+    const procesos = await this.programas.procesos().catch(() => null)
+    const s = await this.situacion(d, procesos, q)
+    if (q.encargo !== CHAT) return (queEspera(d, q.encargo, s) ?? 'espera su turno').replace(/^E/, 'e')
+    const p = pedidoDe(d, q)
+    const otro = d.turnos.find(
+      (t) =>
+        p?.turnos.includes(t.que) &&
+        !turnosDe(d, q).includes(t) &&
+        (t.que !== 'carpeta' || mismoProyecto(t.proyecto, q.proyecto)),
+    )
+    if (otro)
+      return `${otro.que === 'carpeta' ? 'la carpeta la' : otro.que === 'motor' ? 'el motor lo' : 'las pruebas las'} tiene ${otro.encargo}`
+    if (s.motoresAjenos.length) return `el usuario tiene ${s.motoresAjenos[0]?.nombre} abierto`
+    return s.ocupadas.find((x) => mismoProyecto(x.proyecto, q.proyecto))?.por ?? 'está ocupada'
+  }
+
+  /** Los del proyecto que chocaron y el frente ya miró: el suyo los reemplaza, si nadie los volvió a cambiar. */
+  private async darPorVistos(q: Quien, vistos: string[]): Promise<string | null> {
+    const e = (await this.leer()).encargos.find((x) => x.id === q.encargo)
+    if (!e) return 'Los archivos vistos son para lo que entrega un encargo.'
+    const fuera = vistos.filter(
+      (v) => !e.entrega.some((x) => `${clave(limpia(v))}/`.startsWith(`${clave(limpia(x.a))}/`)),
+    )
+    if (fuera.length) return `No es de lo que entregas: ${lista(fuera)}.`
+    let h: Huellas
+    try {
+      h = await mirarDestinos(e.proyecto, vistos)
+    } catch (x) {
+      return motivoDe(x)
+    }
+    const antes = this.chocaron.get(e.id)
+    const otros = Object.keys(h).filter((k) => antes?.[k] !== undefined && antes[k] !== h[k])
+    if (otros.length) {
+      this.chocaron.set(e.id, { ...antes, ...h })
+      return `Volvió a cambiar en el proyecto después de que te lo dijera: ${lista(otros)}. Míralo de nuevo.`
+    }
+    await this.cambiar((d) => anotarHuellas(d, e.id, h))
+    return null
+  }
+
+  private async soltarCarpeta(q: Quien, args: Record<string, unknown>): Promise<Respuesta> {
+    let d = await this.leer()
+    const turno = turnosDe(d, q).find((t) => t.que === 'carpeta')
+    // Lo que se cerró hace un momento todavía figura abierto.
+    if (vivos(d, q).length) {
+      await this.mirarProgramas(await this.programas.procesos())
+      d = await this.leer()
+    }
+    if (args.motor === true) {
+      const falta = await this.intentar((x) => soltar(x, q, 'motor', this.ahora()))
+      if (falta) return no(falta.join('. '))
+      void this.mirar()
+      return si('Soltaste el motor. La carpeta la sigues teniendo.')
+    }
+    if (!turno) return no('No tienes la carpeta.')
+    const e = d.encargos.find((x) => x.id === q.encargo)
+    const fuera: string[] = []
+    if (e) {
+      const suyas = loQueCambia(e)
+      const sucios = (await sinGuardar(q.proyecto)) ?? []
+      const ajenos = (Array.isArray(args.ajenos) ? args.ajenos : []).filter((x) => typeof x === 'string')
+      const antes = new Set(turno.base?.sucios.map(clave))
+      const quedan = sucios.filter(
+        (r) =>
+          !ajenos.some((a) => clave(a) === clave(r)) &&
+          (enComun(suyas, [r]).length > 0 || !antes.has(clave(r))),
+      )
+      if (quedan.length)
+        return no(
+          `Quedó algo sin guardar en git en la carpeta del proyecto: ${lista(quedan)}. Si es tuyo, guárdalo nombrando ` +
+            'esos archivos (o deshazlo); si no lo cambiaste tú, vuelve a soltar con esos archivos en `ajenos`.',
+        )
+      if (turno.base)
+        fuera.push(
+          ...(await cambiadosDesde(q.proyecto, turno.base.commit)).filter((r) => !enComun(suyas, [r]).length),
+        )
+      if (vivos(d, q).length) return no(this.sigueAbierto(vivos(d, q)[0] as Programa))
+      const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null
+      const t = c
+        ? await traer({ proyecto: e.proyecto, copia: c.carpeta, trae: e.trae, entrega: e.entrega }, e.huellas)
+        : null
+      if (c) await this.d.paralelo.antesDeTurno(c.carpeta)
+      const falta = await this.intentar((x) => soltar(x, q, 'todo', this.ahora(), t?.huellas))
+      if (falta) return no(falta.join('. '))
+      this.seSolto(q)
+      return si(
+        [
+          'Soltaste la carpeta. Lo que cambiaste en el proyecto ya está en tu copia.',
+          t?.conservados.length
+            ? `Estos los habías cambiado también en tu copia y quedó el tuyo: ${lista(t.conservados)}.`
+            : '',
+          t?.yaNoEstan.length ? `Estos ya no están en el proyecto: ${lista(t.yaNoEstan)}.` : '',
+          fuera.length
+            ? `Se guardaron cambios fuera de lo que decía el encargo: ${lista(fuera)}. Si son tuyos, cuéntalos al cerrar.`
+            : '',
+          'Sigue en tu copia, o cierra con `encargo_cerrar` si terminaste.',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      )
+    }
+    const falta = await this.intentar((x) => soltar(x, q, 'todo', this.ahora()))
+    if (falta) return no(falta.join('. '))
+    this.seSolto(q)
+    const sucios = (await sinGuardar(q.proyecto)) ?? []
+    return si(
+      `Soltaste la carpeta.${sucios.length ? ` Hay cambios sin guardar en git (${lista(sucios)}): guárdalos, o un frente que cambie lo mismo no se va a poder juntar.` : ''}`,
+    )
+  }
+
+  private seSolto(q: Quien): void {
+    this.registrar(`${q.encargo} suelta la carpeta`)
+    this.d.alSoltar?.(q.proyecto)
+    void this.mirar()
+  }
+
+  private sigueAbierto(p: Programa): string {
+    return `Sigue abierto lo que lanzó «${p.orden}»: ciérralo (guarda antes; \`correr\` con \`cerrar: true\` lo cierra a la fuerza) y vuelve a soltar.`
+  }
+
+  private async cerrarProgramas(q: Quien): Promise<string[]> {
+    const cerrados: string[] = []
+    for (const p of vivos(await this.leer(), q)) {
+      const e = await this.programas.cerrarPrograma(p)
+      await this.anotarPrograma(p, e, true)
+      if (!e.abierto) cerrados.push(p.orden)
+    }
+    return cerrados
+  }
+
+  private async correr(q: Quien, args: Record<string, unknown>): Promise<Respuesta> {
+    if (args.cerrar === true) {
+      if (!vivos(await this.leer(), q).length) return no('No tienes nada abierto.')
+      const cerrados = await this.cerrarProgramas(q)
+      void this.mirar()
+      return cerrados.length
+        ? si(`Cerrado: ${cerrados.join(', ')}.`)
+        : no('No se pudo cerrar: sigue abierto.')
+    }
+    const orden = typeof args.orden === 'string' ? args.orden.trim() : ''
+    if (!orden) return this.comoVa(q)
+    if (/[\r\n]/.test(orden))
+      return no('La orden va en una sola línea: si es larga, ponla en un archivo `.bat`.')
+    const turno = args.con === 'pruebas' ? 'pruebas' : 'motor'
+    const falta = await this.intentar((d) => pedir(d, q, [turno], this.ahora(), orden))
+    if (falta) return no(falta.join('. '))
+    this.trabados.delete(claveTrabado(q))
+    this.negados.delete(deQuienEs(q))
+    const antes = new Set((await this.leer()).programas.map((p) => `${p.pid}:${p.nacio}`))
+    this.esperanPrograma.add(deQuienEs(q))
+    try {
+      await this.mirar(q)
+      const d = await this.leer()
+      const lanzado = (y: DatosEncargos) =>
+        corriendo(y, q).find((x) => x.orden === orden && !antes.has(`${x.pid}:${x.nacio}`))
+      const p = lanzado(d)
+      if (p) return await this.esperarlo(q, p)
+      const negado = this.negados.get(deQuienEs(q))
+      if (negado) return no(`${negado}.`)
+      const motivo = await this.queLeFalta(d, q)
+      if (q.encargo === CHAT) {
+        const tarde = lanzado(await this.retirar(q))
+        if (tarde) return await this.esperarlo(q, tarde)
+        return no(`Ahora no se puede: ${motivo}. Cuéntaselo al usuario y prueba cuando te vuelva a escribir.`)
+      }
+      return si(
+        `Todavía no: ${motivo}. Termina tu respuesta: Iridium la corre cuando toque y te escribe al terminar.`,
+      )
+    } finally {
+      this.esperanPrograma.delete(deQuienEs(q))
+      void this.mirar()
+    }
+  }
+
+  /** Cómo va lo último que corrió. */
+  private async comoVa(q: Quien): Promise<Respuesta> {
+    const d = await this.leer()
+    const p = d.programas.filter((x) => mismoQuien(x, q)).at(-1)
+    if (!p) return no('Todavía no corriste nada: falta la orden.')
+    if (p.termino !== undefined || p.ordenTermino !== undefined) return si(await this.comoTerminoLaOrden(p))
+    this.esperanPrograma.add(deQuienEs(q))
+    try {
+      return await this.esperarlo(q, p)
+    } finally {
+      this.esperanPrograma.delete(deQuienEs(q))
+      void this.mirar()
+    }
+  }
+
+  private async esperarlo(q: Quien, p: Programa): Promise<Respuesta> {
+    const e = await this.programas.esperarPrograma(p, this.d.esperaHerramientaMs ?? ESPERA_HERRAMIENTA_MS)
+    await this.anotarPrograma(p, e, true)
+    if (e.ordenTermino) {
+      const ahora = (await this.leer()).programas.find((x) => x.pid === p.pid && x.nacio === p.nacio) ?? p
+      return si(await this.comoTerminoLaOrden(ahora, e.quedan))
+    }
+    return si(
+      `«${p.orden}» sigue corriendo. ${
+        q.encargo === CHAT
+          ? 'Para ver cómo va, usa `correr` sin orden.'
+          : 'Termina tu respuesta: Iridium te escribe cuando termine.'
+      }\n\nHasta ahora escribió:\n${await this.programas.salidaDe(p, 2_000)}`,
+    )
+  }
+
+  private async comoTerminoLaOrden(p: Programa, quedan: readonly string[] = []): Promise<string> {
+    const abierto = p.termino === undefined
+    return (
+      `«${p.orden}» terminó${p.codigo === undefined ? ', cortado' : ` con código ${p.codigo}`}.` +
+      (abierto
+        ? ` Dejó abierto ${quedan.length ? lista(quedan) : 'algo'}, que sigue con tu turno: ciérralo cuando termines.`
+        : '') +
+      `\n\nLo último que escribió (el resto, en \`${p.salida}\`):\n${await this.programas.salidaDe(p)}`
+    )
+  }
+
+  private async cerrarEncargo(q: Quien, args: Record<string, unknown>): Promise<Respuesta> {
+    let d = await this.leer()
+    if (vivos(d, q).length) {
+      await this.mirarProgramas(await this.programas.procesos())
+      d = await this.leer()
+    }
+    const e = d.encargos.find((x) => x.id === q.encargo)
+    const c = e?.copia ? this.d.paralelo.deQuien(e.copia) : null
+    if (!e || !c) return no('Tu copia ya no está.')
+    const p = await this.d.paralelo.pendienteDeEncargo(c)
+    if (p.sucios.length)
+      return no(`Tu copia tiene cambios sin guardar en git: ${lista(p.sucios)}. Guárdalos y vuelve a cerrar.`)
+    // Lo que entrega se mira otra vez al juntar: con entregas, siempre se pasa por ahí.
+    if (e.entrega.length) {
+      const faltan = [...e.entrega.map((x) => x.de), ...(e.hoja ? [e.hoja] : [])].filter(
+        (r) => !existsSync(join(c.carpeta, r)),
+      )
+      if (faltan.length)
+        return no(
+          `Falta en tu copia lo que dice el encargo: ${lista(faltan)}. Si ya no corresponde, dile al usuario que el chat del proyecto cambie el encargo.`,
+        )
+    }
+    const resumen = typeof args.resumen === 'string' ? args.resumen : ''
+    const falta = await this.intentar((x) =>
+      cerrar(x, e.id, resumen, p.commits > 0 || e.entrega.length > 0, this.ahora()),
+    )
+    if (falta) return no(falta.join('. '))
+    this.registrar(`${e.id} cerrado`)
+    void this.mirar()
+    return si(
+      'Encargo cerrado. Termina tu respuesta: Iridium junta lo que falte. Si algo choca, te escribe para que lo resuelvas.',
+    )
+  }
+}

@@ -5,7 +5,7 @@
 // Nunca pasa por una consola: los argumentos van tal cual.
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { type FichaPapelera, ignoradasDeEstado, sinGitDeEstado } from '../core/papelera'
 import {
@@ -220,6 +220,12 @@ async function archivosEnChoque(carpeta: string): Promise<string[]> {
   return (t ?? '').split(/\r?\n/).filter(Boolean)
 }
 
+/** Si quedó un merge sin terminar en esa carpeta, o archivos con el choque sin resolver. */
+export async function mergeAMedias(carpeta: string): Promise<boolean> {
+  if (await texto(carpeta, ['rev-parse', '-q', '--verify', 'MERGE_HEAD'])) return true
+  return (await archivosEnChoque(carpeta)).length > 0
+}
+
 /**
  * El paso 1: la copia trae lo del proyecto (`git merge <base>`), con `decisiones.md` y `trabajo.md` sumando. Si choca,
  * lo deshace y devuelve los archivos. Se hace también antes de cada turno de la IA de la copia.
@@ -230,6 +236,30 @@ export async function traerALaCopia(c: Copia): Promise<Juntado> {
   const atras = await texto(c.carpeta, ['rev-list', '--count', `HEAD..${c.base}`])
   if (atras === null) return { resultado: 'espera', motivo: `No se encontró la rama ${c.base} del proyecto` }
   if (atras === '0') return { resultado: 'al-dia' }
+  const marca = await marcaDeJuntar(c.carpeta)
+  if (await mergeAMedias(c.carpeta)) {
+    // El que está resolviendo su IA no se toca: deshacerlo le perdería lo resuelto. El de Iridium, sí: se cortó.
+    if (!existsSync(marca)) return { resultado: 'espera', motivo: 'La copia tiene un merge a medio resolver' }
+    await correr(c.carpeta, ['merge', '--abort'])
+    await rm(marca, { force: true })
+    return { resultado: 'espera', motivo: 'Se deshizo un merge que quedó cortado' }
+  }
+  await writeFile(marca, '')
+  try {
+    return await traerLaBase(c, atras)
+  } finally {
+    await rm(marca, { force: true })
+  }
+}
+
+/** El archivo, dentro del git de la copia, que dice que el merge en marcha lo empezó Iridium. */
+export async function marcaDeJuntar(carpeta: string): Promise<string> {
+  const ruta =
+    (await texto(carpeta, ['rev-parse', '--git-path', 'iridium-juntando'])) ?? '.git/iridium-juntando'
+  return resolve(carpeta, ruta)
+}
+
+async function traerLaBase(c: Copia, atras: string): Promise<Juntado> {
   const r = await correr(c.carpeta, ['merge', '--no-edit', '--quiet', c.base])
   if (r.codigo === 0) return { resultado: 'juntado', commits: Number(atras) }
   const archivos = await archivosEnChoque(c.carpeta)
@@ -345,4 +375,45 @@ export async function ultimoCambioDeEstado(proyecto: string): Promise<number | n
   const t = await texto(proyecto, ['log', '-1', '--format=%ct', '--', 'docs/estado.md']).catch(() => null)
   const s = Number(t)
   return t && Number.isFinite(s) && s > 0 ? s * 1000 : null
+}
+
+// ── Los encargos (T-339, D-414) ──────────────────────────────────────────────────────────────────────────────────
+
+/** El commit en el que está una carpeta; null sin git o sin commits. */
+export function commitDe(carpeta: string): Promise<string | null> {
+  return texto(carpeta, ['rev-parse', '--verify', '--quiet', 'HEAD'])
+}
+
+/** Los archivos que cambiaron los commits desde uno hasta ahora. */
+export async function cambiadosDesde(carpeta: string, commit: string): Promise<string[]> {
+  const t = await texto(carpeta, ['diff', '--name-only', commit, 'HEAD'])
+  return (t ?? '').split(/\r?\n/).filter(Boolean)
+}
+
+/** Cuántos commits de la copia no tiene el proyecto. */
+export async function sinJuntarDe(c: Copia): Promise<number> {
+  return Number((await texto(c.proyecto, ['rev-list', '--count', `${c.base}..${c.rama}`])) ?? '0')
+}
+
+/** Guarda en git todo lo que quedó suelto en la copia, para no perder lo de un encargo que se cancela. */
+export async function guardarLoSuelto(c: Copia, mensaje: string): Promise<void> {
+  if (!(await sinGuardar(c.carpeta))?.length) return
+  const pasos = [
+    ['add', '-A'],
+    ['commit', '--quiet', '-m', mensaje],
+  ]
+  for (const args of pasos) {
+    const r = await correr(c.carpeta, args)
+    if (r.codigo !== 0)
+      throw new Error(`No se pudo guardar lo suelto de la copia: ${primeraLinea(r.error || r.texto)}`)
+  }
+}
+
+/** Deja lo hecho en la copia en otra rama, para que borrarla no lo pierda; null si no había nada sin juntar. */
+export async function apartarRama(c: Copia, encargo: string): Promise<string | null> {
+  if ((await sinJuntarDe(c)) === 0) return null
+  const rama = `apartado/${nombreSeguro(c.frente)}-${nombreSeguro(encargo)}`
+  const r = await correr(c.proyecto, ['branch', '--force', rama, c.rama])
+  if (r.codigo !== 0) throw new Error(`No se pudo apartar la rama: ${primeraLinea(r.error)}`)
+  return rama
 }

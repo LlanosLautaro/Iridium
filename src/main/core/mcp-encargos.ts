@@ -1,0 +1,190 @@
+// Las herramientas de los encargos en el conector de Iridium (T-339, D-414): solo las ve la IA de un proyecto que trabaja
+// por encargos, y cada una la suya: el chat del proyecto los deja, el frente pide turnos y cierra. Lo que hacen está en
+// `app/encargos.ts`.
+import type { HerramientaEncargos, RolEncargos } from './encargos-textos'
+
+const rutas = (description: string) => ({ type: 'array', items: { type: 'string' }, description })
+
+const ESCRIBE = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: false,
+} as const
+
+const VER = {
+  name: 'frentes_ver',
+  title: 'Ver los encargos y los turnos',
+  description:
+    'Los encargos abiertos de este proyecto, qué espera cada uno, quién tiene la carpeta, el motor y las pruebas, los ' +
+    'últimos que terminaron con su resumen y los nombres de los frentes. Mírala antes de dejar un encargo.',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+}
+
+const ENCARGO = {
+  name: 'encargo',
+  title: 'Dejar, cambiar o cancelar un encargo',
+  description:
+    'Le encarga un trabajo a un frente: otra IA lo hace en su propia copia mientras tú sigues hablando con el usuario, ' +
+    'e Iridium decide cuándo arranca, le da los turnos y junta lo hecho. Úsala cuando el usuario pide varias cosas de ' +
+    'frentes distintos, una por cosa. La otra IA solo sabe lo que escribes aquí: pon todo lo que el usuario dijo, sin ' +
+    'resumirlo. Si falta algo, dice qué y no lo deja. Lo que pase con ellos te llega con el próximo mensaje del usuario.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      accion: { type: 'string', enum: ['dejar', 'cambiar', 'cancelar'], description: 'Sin ella, dejar.' },
+      id: { type: 'string', description: 'Al cambiar o cancelar: cuál, «E-3».' },
+      frente: {
+        type: 'string',
+        description: 'La carpeta del frente en `docs/modulos/`: «armas». Tiene que existir.',
+      },
+      titulo: { type: 'string', description: 'De tres a ocho palabras.' },
+      lograr: {
+        type: 'string',
+        description: 'Qué tiene que quedar, en concreto, con lo que pidió el usuario.',
+      },
+      sabe: {
+        type: 'string',
+        description:
+          'Lo que ya se sabe y le ahorra buscar: documentos y secciones, decisiones, medidas, ejemplos.',
+      },
+      comprobar: { type: 'string', description: 'Cómo se sabe que está bien hecho.' },
+      noTocar: { type: 'string', description: 'Lo que no tiene que cambiar.' },
+      cambia: rutas(
+        'Los archivos o carpetas del proyecto que cambia, relativos. Dos encargos que cambian lo mismo van de a uno: ' +
+          'nombra lo justo.',
+      ),
+      trae: rutas(
+        'Lo que git no guarda y necesita en su copia (modelos, texturas): Iridium lo copia al abrirla.',
+      ),
+      entrega: {
+        type: 'array',
+        description:
+          'Lo que git no guarda y lleva de su copia al proyecto. Iridium lo lleva al darle la carpeta, sin pisar lo que ' +
+          'haya cambiado otro.',
+        items: {
+          type: 'object',
+          properties: {
+            de: { type: 'string', description: 'En la copia.' },
+            a: { type: 'string', description: 'En el proyecto; sin ella, el mismo lugar.' },
+          },
+          required: ['de'],
+          additionalProperties: false,
+        },
+      },
+      hoja: {
+        type: 'string',
+        description:
+          'Obligatoria si entrega: el documento que va a escribir con los datos de lo que entrega (medidas, ejes, puntos ' +
+          'de agarre, nombres).',
+      },
+      motor: { type: 'boolean', description: 'Si va a usar el motor del juego.' },
+      tamano: { type: 'string', enum: ['chico', 'mediano', 'grande'] },
+      despuesDe: rutas('Los encargos que tienen que terminar antes: «E-2».'),
+      conservar: {
+        type: 'boolean',
+        description:
+          'Al cancelar uno empezado: si lo hecho se junta con el proyecto (true) o se aparta en otra rama (false). ' +
+          'Pregúntaselo al usuario.',
+      },
+    },
+    additionalProperties: false,
+  },
+  annotations: { ...ESCRIBE, destructiveHint: true },
+}
+
+const TURNO = {
+  name: 'turno',
+  title: 'Pedir o soltar la carpeta del proyecto',
+  description:
+    'La carpeta del proyecto la tiene uno por vez, y el motor del juego, uno en toda la PC. Pídela antes de cambiar algo ' +
+    'en ella y suéltala apenas termines. Contesta enseguida si la tienes; si no, dice qué espera: termina tu respuesta ' +
+    'y no insistas.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      accion: {
+        type: 'string',
+        enum: ['pedir', 'soltar', 'tomar'],
+        description:
+          '«tomar», solo desde el chat del proyecto: la carpeta que quedó en manos de un encargo frenado, si el usuario ' +
+          'lo pide.',
+      },
+      motor: {
+        type: 'boolean',
+        description: 'Al pedir: también el motor. Al soltar: solo el motor, y la carpeta la conservas.',
+      },
+      vistos: rutas(
+        'Al volver a pedir, si te dijo que un archivo del proyecto cambió por otro lado: los que ya miraste y uniste en ' +
+          'tu copia. Los tuyos los reemplazan.',
+      ),
+      ajenos: rutas('Al soltar, si te dijo que quedó algo sin guardar: los archivos que no cambiaste tú.'),
+    },
+    required: ['accion'],
+    additionalProperties: false,
+  },
+  annotations: ESCRIBE,
+}
+
+const CORRER = {
+  name: 'correr',
+  title: 'Correr el motor o las pruebas pesadas',
+  description:
+    'Lanza una orden que usa el motor del juego o unas pruebas pesadas, con su turno y sin ninguna ventana de consola. Se ' +
+    'corre en la carpeta del proyecto si la tienes; si no, en tu copia. Si termina en unos segundos, contesta con lo que ' +
+    'escribió; si no, dice que sigue: termina tu respuesta e Iridium te escribe cuando termine. Sin orden, dice cómo ' +
+    'va la última. Nunca abras el motor de otra forma.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      orden: {
+        type: 'string',
+        description: 'Una línea de consola de Windows: «call herramientas\\probar.bat».',
+      },
+      con: {
+        type: 'string',
+        enum: ['motor', 'pruebas'],
+        description: 'Qué turno usa. «pruebas»: lo que ocupa la PC sin abrir el motor. Sin él, motor.',
+      },
+      cerrar: {
+        type: 'boolean',
+        description: 'Cierra lo que abriste y sigue abierto. Guarda antes: lo que no se guardó se pierde.',
+      },
+    },
+    additionalProperties: false,
+  },
+  annotations: { ...ESCRIBE, destructiveHint: true },
+}
+
+const CERRAR = {
+  name: 'encargo_cerrar',
+  title: 'Cerrar tu encargo',
+  description:
+    'Cierra el encargo que estás haciendo, con todo guardado en git en tu copia y la carpeta del proyecto suelta. Iridium ' +
+    'junta lo que falte. El resumen lo lee el chat del proyecto, que se lo cuenta al usuario.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      resumen: {
+        type: 'string',
+        description:
+          'Qué quedó hecho, cómo lo comprobaste, qué cambiaste fuera de lo que decía el encargo y qué falta. Corto.',
+      },
+    },
+    required: ['resumen'],
+    additionalProperties: false,
+  },
+  annotations: ESCRIBE,
+}
+
+/** Las que ve cada uno. */
+export const HERRAMIENTAS_ENCARGOS: Record<RolEncargos, readonly { name: HerramientaEncargos }[]> = {
+  chat: [VER, ENCARGO, TURNO, CORRER] as { name: HerramientaEncargos }[],
+  frente: [TURNO, CORRER, CERRAR] as { name: HerramientaEncargos }[],
+}
+
+/** Si ese nombre es de una de ellas y la puede usar quien la llama. */
+export function esDeEncargos(nombre: string, rol: RolEncargos | null): nombre is HerramientaEncargos {
+  return rol !== null && HERRAMIENTAS_ENCARGOS[rol].some((h) => h.name === nombre)
+}

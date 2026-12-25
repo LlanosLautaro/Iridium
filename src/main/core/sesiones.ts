@@ -181,6 +181,21 @@ export function mensajeParaLaIa(texto: string, detenida: boolean): string {
   return detenida ? `${AVISO_DETENIDA}\n\n${texto}` : texto
 }
 
+const NOVEDADES_DESDE = '[Iridium te cuenta, no lo escribió el usuario]'
+const NOVEDADES_HASTA = '[Fin de lo que cuenta Iridium]'
+
+/** Lo que pasó con los encargos, delante del mensaje del usuario (T-339, D-414). */
+export function conNovedades(texto: string, novedades: string): string {
+  return `${NOVEDADES_DESDE}\n${novedades}\n${NOVEDADES_HASTA}\n\n${texto}`
+}
+
+/** El mensaje como lo escribió el usuario, sin lo que le puso Iridium adelante. */
+export function sinNovedades(texto: string): string {
+  if (!texto.startsWith(NOVEDADES_DESDE)) return texto
+  const hasta = texto.indexOf(NOVEDADES_HASTA)
+  return hasta < 0 ? texto : texto.slice(hasta + NOVEDADES_HASTA.length).trimStart()
+}
+
 /** D-027: una conversación que se tocó fuera del Centro hace menos de esto puede estar abierta en VS Code. */
 export const RECIENTE_AFUERA_MS = 10 * 60_000
 /** Margen entre que el Centro termina un turno y Claude Code termina de escribir el historial. */

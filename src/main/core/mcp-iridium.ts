@@ -8,7 +8,10 @@
 // y tres que anotan en los documentos del proyecto, con el número que da Iridium y su formato (`app/anotar.ts`):
 // `anotar_pregunta`, `anotar_trabajo` y `anotar_decision`. Y una que escribe fuera del proyecto, en las ideas sueltas
 // de Iridium: `pedir_a_iridium`, un pedido de cambio a Iridium que el usuario ve en Ideas (D-374). Y las de Enlaces
-// (EN-I2, D-379), sobre `enlaces.json` de la carpeta Ideas: `enlaces_buscar`, `enlace_ficha` y `enlace_marcar`.
+// (EN-I2, D-379), sobre `enlaces.json` de la carpeta Ideas: `enlaces_buscar`, `enlace_ficha` y `enlace_marcar`. En un
+// proyecto que trabaja por encargos (D-414), además las de `core/mcp-encargos.ts`.
+import type { HerramientaEncargos, RolEncargos } from './encargos-textos'
+import { esDeEncargos, HERRAMIENTAS_ENCARGOS } from './mcp-encargos'
 
 /** El nombre del conector: sus herramientas son `mcp__iridium__…` en Claude y `iridium · …` en Codex. */
 export const CONECTOR_IRIDIUM = 'iridium'
@@ -57,6 +60,14 @@ export interface ContextoMcp {
     herramienta: 'enlaces_buscar' | 'enlace_ficha' | 'enlace_marcar',
     args: Record<string, unknown>,
   ): Promise<{ ok: boolean; texto: string }>
+  /**
+   * Los encargos (T-339, D-414): quién es esta conversación para ellos y lo que hace cada herramienta. Sin esto, o con
+   * `rol` null (el proyecto no trabaja por encargos), sus herramientas no aparecen.
+   */
+  encargos?: {
+    rol(): Promise<RolEncargos | null>
+    usar(h: HerramientaEncargos, args: Record<string, unknown>): Promise<{ ok: boolean; texto: string }>
+  }
 }
 
 type Id = string | number | null
@@ -533,8 +544,12 @@ async function llamar(nombre: string, args: Record<string, unknown>, ctx: Contex
       const r = await ctx.enlaces(nombre, args)
       return texto(r.texto, !r.ok)
     }
-    default:
-      return null
+    default: {
+      const rol = (await ctx.encargos?.rol()) ?? null
+      if (!ctx.encargos || !esDeEncargos(nombre, rol)) return null
+      const r = await ctx.encargos.usar(nombre, args)
+      return texto(r.texto, !r.ok)
+    }
   }
 }
 
@@ -567,8 +582,10 @@ export async function responderMensaje(m: unknown, ctx: ContextoMcp): Promise<Re
       }
       case 'ping':
         return respuesta(id, {})
-      case 'tools/list':
-        return respuesta(id, { tools: HERRAMIENTAS })
+      case 'tools/list': {
+        const rol = (await ctx.encargos?.rol()) ?? null
+        return respuesta(id, { tools: rol ? [...HERRAMIENTAS, ...HERRAMIENTAS_ENCARGOS[rol]] : HERRAMIENTAS })
+      }
       case 'tools/call': {
         const nombre = typeof p.name === 'string' ? p.name : ''
         const args = (p.arguments && typeof p.arguments === 'object' ? p.arguments : {}) as Record<

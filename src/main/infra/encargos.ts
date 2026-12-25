@@ -6,6 +6,8 @@ import { type DatosEncargos, escribirEncargos, leerEncargos, SIN_ENCARGOS } from
 import { escribirAtomico } from './escritura'
 
 export const ARCHIVO_ENCARGOS = 'encargos.json'
+/** Con lo que ya espera cada uno, unos 10 segundos. */
+const INTENTOS = 7
 
 export class ArchivoEncargos {
   private datos: DatosEncargos | null = null
@@ -25,10 +27,26 @@ export class ArchivoEncargos {
       const nuevo = cambio(antes)
       if (nuevo === antes) return antes
       await mkdir(this.carpeta, { recursive: true })
-      await escribirAtomico(join(this.carpeta, ARCHIVO_ENCARGOS), escribirEncargos(nuevo))
+      await this.guardar(escribirEncargos(nuevo))
       this.datos = nuevo
       return nuevo
     })
+  }
+
+  /**
+   * Con más paciencia que lo demás si otro programa tiene el archivo (un antivirus): perder un cambio puede ser olvidar que
+   * a un frente ya se le escribió, y abrirlo dos veces.
+   */
+  private async guardar(texto: string): Promise<void> {
+    for (let i = 1; ; i++) {
+      try {
+        return await escribirAtomico(join(this.carpeta, ARCHIVO_ENCARGOS), texto)
+      } catch (e) {
+        const codigo = (e as NodeJS.ErrnoException).code
+        if (i >= INTENTOS || (codigo !== 'EPERM' && codigo !== 'EBUSY' && codigo !== 'EACCES')) throw e
+        await new Promise((r) => setTimeout(r, 300 * i))
+      }
+    }
   }
 
   private async cargar(): Promise<DatosEncargos> {

@@ -26,6 +26,7 @@ import {
   sesionPcCodex,
 } from '../../compartido/turno-pc'
 import { CONECTOR_IRIDIUM } from '../core/mcp-iridium'
+import { sinNovedades } from '../core/sesiones'
 import { calentar } from '../infra/lanzar-aparte'
 import { type ConexionIridium, RUTA_MCP, RUTA_TURNO_PC } from '../infra/mcp-iridium'
 import type {
@@ -1066,7 +1067,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
         .map((t) => ({
           id: `${PREFIJO_CODEX}${t.id}`,
           modificada: Number(t.updatedAt ?? t.createdAt ?? 0) * 1000,
-          titulo: (t.name || t.preview || '').trim().slice(0, 120) || null,
+          titulo: sinNovedades((t.name || t.preview || '').trim()).slice(0, 120) || null,
         }))
     },
 

@@ -507,6 +507,19 @@ describe('cuando la IA termina de responder', () => {
   })
 })
 
+describe('mientras se abre la copia de uno', () => {
+  it('el que cambia lo mismo ya lo espera; el que no, arranca', () => {
+    const d = cola(
+      borrador('armas', { cambia: ['src/comun'] }),
+      borrador('mapa', { cambia: ['src/comun/a.ts'] }),
+      borrador('sonido'),
+    )
+    const s = situacion({ respondiendo: new Set(['E-1']) })
+    expect(queToca(d, s)).toEqual([{ que: 'abrir', encargo: 'E-3' }])
+    expect(queEspera(d, 'E-2', s)).toContain('los dos cambian')
+  })
+})
+
 describe('cancelar', () => {
   const uno = () => arrancar(cola(borrador('armas'), borrador('armas', { titulo: 'El otro' })), 'E-1')
 

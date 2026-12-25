@@ -479,6 +479,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
       enjambre: 4,
     },
     avanceApagado: { proyectos: [], frentes: [] },
+    porEncargos: [],
     sonido: { prendido: true, cual: 'campana', conAvance: false },
     botonApagar: false,
     conIaTrabajando: 'ahora',

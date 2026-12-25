@@ -198,6 +198,7 @@ export function Proyectos() {
   // «2 avanzando solas» (PA-3): los pasos del avance solo que trabajan ahora.
   const avanzando = fichas.filter((f) => avanceDe(f) !== null).length
   // Lo que cambia lo que el avance tiene para tomar: la lista y lo que trabaja (R-196).
+  const porEncargos = usarEstado((s) => s.preferencias.porEncargos)
   const disponible = useAvanceDisponible(
     `${lista?.tipo === 'lista' ? lista.proyectos.length : 0}|${fichas
       .map((f) => `${f.ruta}:${f.estado}`)
@@ -280,7 +281,8 @@ export function Proyectos() {
             p={p}
             ficha={fichaDe(fichas, p.ruta)}
             copias={copiasTrabajandoDe(fichas, p.ruta)}
-            avance={disponible.get(claveRuta(p.ruta))}
+            // Por encargos, el avance solo no toma nada ahí (T-339).
+            avance={porEncargos.includes(p.ruta) ? undefined : disponible.get(claveRuta(p.ruta))}
             porVer={porVerDe(p.ruta)}
             abrir={() => abrirProyecto(p.ruta)}
             abrirAtras={() => abrirEnPestana(p.ruta)}

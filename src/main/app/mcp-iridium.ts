@@ -3,6 +3,7 @@
 import { readFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import { textoDelComando, tieneFramework } from '../core/control'
+import type { HerramientaEncargos, RolEncargos } from '../core/encargos-textos'
 import type { ContextoMcp } from '../core/mcp-iridium'
 import { NOMBRE_ARCHIVO_METADATOS } from '../core/metadatos'
 import type { TipoNumero } from '../core/paralelo'
@@ -128,10 +129,23 @@ export function contextoMcp(
       herramienta: HerramientaEnlaces,
       args: Record<string, unknown>,
     ) => Promise<{ ok: boolean; texto: string }>
+    /** Los encargos (D-414): qué es la conversación de esa carpeta y lo que hacen sus herramientas. */
+    encargos?: {
+      rol(carpeta: string): Promise<RolEncargos | null>
+      usar(
+        carpeta: string,
+        herramienta: HerramientaEncargos,
+        args: Record<string, unknown>,
+      ): Promise<{ ok: boolean; texto: string }>
+    }
     hoy?: () => Date
   },
 ): ContextoMcp {
+  const encargos = o.encargos
   return {
+    ...(encargos
+      ? { encargos: { rol: () => encargos.rol(carpeta), usar: (h, args) => encargos.usar(carpeta, h, args) } }
+      : {}),
     version: o.version,
     biblioteca: () => leerBibliotecaParaIa(o.biblioteca),
     tipo: () => tipoDeProyecto(carpeta),

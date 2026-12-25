@@ -197,6 +197,11 @@ const Config = z.object({
   /** El avance solo (frente Frentes, FS-2): apagado si falta o está roto. */
   avanceSolo: AjusteAvance.catch({ ...AJUSTE_AVANCE_INICIAL }),
   avanceApagado: AvanceApagado.catch({ ...NINGUNO_APAGADO }),
+  /** Los proyectos que trabajan por encargos (T-339, D-414), con cómo estaba su avance solo, para dejarlo igual al sacarlo. */
+  porEncargos: z
+    .array(z.object({ ruta: z.string().min(1).max(1024), avance: z.boolean() }))
+    .max(100)
+    .catch([]),
   /** El sonido al terminar (T-52): prendido con la campana si falta o está roto. */
   sonido: AjusteSonido.catch({ ...AJUSTE_SONIDO_INICIAL }),
   /** El botón «Apagar al terminar» (T-134): escondido si falta o está roto. */
@@ -258,6 +263,7 @@ const PREDETERMINADA: Config = {
   arranque: { ...AJUSTE_INICIAL },
   avanceSolo: { ...AJUSTE_AVANCE_INICIAL },
   avanceApagado: { ...NINGUNO_APAGADO },
+  porEncargos: [],
   sonido: { ...AJUSTE_SONIDO_INICIAL },
   botonApagar: false,
   conIaTrabajando: 'ahora',
@@ -304,6 +310,7 @@ export function preferenciasDe(c: Config): Preferencias {
     sincroniaApagada: c.sincroniaApagada,
     avanceSolo: c.avanceSolo as Preferencias['avanceSolo'],
     avanceApagado: c.avanceApagado,
+    porEncargos: c.porEncargos.map((x) => x.ruta),
     sonido: c.sonido as Preferencias['sonido'],
     botonApagar: c.botonApagar,
     conIaTrabajando: c.conIaTrabajando,

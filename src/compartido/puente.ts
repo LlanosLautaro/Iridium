@@ -195,6 +195,8 @@ export interface Preferencias {
   avanceSolo: AjusteAvance
   /** Los proyectos y los frentes con el avance solo apagado (FS-3). */
   avanceApagado: AvanceApagado
+  /** Los proyectos que trabajan por encargos (T-339, D-414). Se cambia con `ponerPorEncargos`. */
+  porEncargos: string[]
   /** El sonido al terminar la IA su trabajo (T-52, D-183): prendido al principio. */
   sonido: AjusteSonido
   /** El botón «Apagar al terminar» en la conversación (T-134, D-195): escondido al principio. */
@@ -1762,6 +1764,8 @@ export const CANALES = {
   guardarPreferencias: 'preferencias:guardar',
   ajustesIaCambio: 'preferencias:ajustes-ia',
   avanceApagadoCambio: 'preferencias:avance-apagado',
+  porEncargosCambio: 'preferencias:por-encargos',
+  ponerPorEncargos: 'proyectos:por-encargos',
   conversacionElegida: 'conversacion:elegida',
   estadoMotor: 'motor:estado',
   motorCambio: 'motor:cambio',
@@ -2059,6 +2063,12 @@ export interface ApiIridium {
   alCambiarAjustesIa(escuchar: (a: Preferencias['ajustesIa']) => void): () => void
   /** El avance solo de un proyecto se prendió o apagó sin la ventana: desde el celular (T-320). */
   alCambiarAvanceApagado(escuchar: (a: AvanceApagado) => void): () => void
+  /** Prende o apaga Trabaja por encargos en un proyecto (D-414); si no se puede ahora, dice qué falta. */
+  ponerPorEncargos(
+    ruta: string,
+    prender: boolean,
+  ): Promise<{ tipo: 'ok' } | { tipo: 'error'; mensaje: string }>
+  alCambiarPorEncargos(escuchar: (rutas: string[]) => void): () => void
   /** Los estilos de respuesta de Claude Code para el tono (AJ-3), sin gastar uso. */
   estilosDeRespuesta(): Promise<EstilosRespuesta>
   /** Elegir con Windows la imagen de perfil de la IA (T-72): las preferencias nuevas, o null si se canceló. */

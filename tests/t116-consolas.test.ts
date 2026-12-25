@@ -99,6 +99,13 @@ describe('las reglas del panel', () => {
       texto:
         'Cerrar la frena. Las conversaciones quedan guardadas: con Continuar se retoman y la IA sabe que la detuviste.',
     })
+    // Los que llevan un encargo siguen solos al volver (T-339): no se le dice que use Continuar.
+    expect(textoDeCierre(['Alfa', 'Beta'], 0, false, 2).texto).toBe(
+      'Cerrar las frena. Al volver a abrir Iridium, siguen solas donde estaban.',
+    )
+    expect(textoDeCierre(['Alfa', 'Beta'], 0, false, 1).texto).toMatch(
+      /con Continuar se retoman .* Las que trabajan por encargos siguen solas al volver a abrir\.$/,
+    )
   })
 
   it('Iniciar sesión en Claude corre en una consola de adentro: si pide pegar un código, se pega ahí', async () => {

@@ -19,6 +19,8 @@ import {
   sumarHechos,
 } from '../core/paralelo'
 import {
+  aMedioBorrar,
+  apartarRama,
   borrarCopia,
   cambiadosEnLaCopia,
   carpetaDeCopia,
@@ -26,11 +28,14 @@ import {
   deQuien,
   faltaParaTerminar,
   guardarCopias,
+  guardarLoSuelto,
   type Juntado,
   juntar,
   leerArchivoCopias,
+  mergeAMedias,
   mismaRuta,
   sinGuardar,
+  sinJuntarDe,
   traerALaCopia,
   ultimoCambioDeEstado,
 } from '../infra/copias'
@@ -51,6 +56,8 @@ export interface DependenciasParalelo {
   datos: string
   /** Si la IA de esa carpeta (el proyecto o una copia) está trabajando. */
   trabajando: (ruta: string) => boolean
+  /** Si un encargo tiene la carpeta de ese proyecto (T-339, D-414): no se junta nada en ella. Sin esto, nunca. */
+  tomada?: (proyecto: string) => boolean
   /** Le manda un mensaje a la conversación de esa carpeta, como Continuar. */
   mandar: (ruta: string, texto: string, nueva: boolean) => Promise<void>
   /** «A la vez» de Ajustes › Capacidades (D-254 › 8). */
@@ -77,6 +84,9 @@ export const CERRAR_QUIETA_MS = 5 * 60_000
 export const INSTRUCCION_OTRA_IA =
   'Otra IA trabaja en paralelo en este proyecto: si una prueba falla por tiempo, vuelve a correr solo esa antes de buscar el error.'
 
+const LA_LLEVA_UN_ENCARGO =
+  'La lleva un encargo: se cierra sola al terminar. Para dejarla, pídele al chat del proyecto que lo cancele.'
+
 /** Lo que el avance solo deja afuera por las copias (D-254 › 10). */
 export interface FueraDelAvance {
   /** Los proyectos donde trabaja la IA de alguna de sus copias: cuentan como con una sesión en marcha. */
@@ -98,6 +108,12 @@ export interface FueraDelAvance {
 /** Lo que la ventana muestra de una copia (el selector, Git). */
 export type CopiaVista = CopiaParalelo
 
+/** Lo que se suma en la copia de un encargo (D-414): el detalle está en el mensaje con que empezó. */
+export const INSTRUCCION_ENCARGO =
+  'Trabajas por encargos: haz solo el que dice tu primer mensaje. La carpeta del proyecto no se toca sin pedirla antes ' +
+  'con la herramienta `turno` del conector de Iridium; el motor del juego y las pruebas pesadas se corren con `correr`; ' +
+  'y al terminar se cierra con `encargo_cerrar`.'
+
 /** Lo que se le dice a la IA de una copia (D-254 › 3). */
 export function instruccionDeCopia(c: Copia): string {
   return (
@@ -105,6 +121,7 @@ export function instruccionDeCopia(c: Copia): string {
     'otras IA: sigue «En una copia en paralelo» del framework (no toques el `estado.md` general, las Q-n van al ' +
     '`estado.md` del frente y cada turno cierra con un commit). Los comentarios de la Revisión y las respuestas del ' +
     'usuario no son tuyos: los procesa la conversación de la carpeta del proyecto (no los toques aunque los veas). ' +
+    (c.encargo ? `${INSTRUCCION_ENCARGO} ` : '') +
     INSTRUCCION_OTRA_IA
   )
 }
@@ -219,11 +236,10 @@ export class Paralelo {
       sinGuardar(proyecto).catch(() => null),
     ])
     const enParalelo = todas.copias.filter((c) => mismaRuta(c.proyecto, proyecto)).map((c) => c.frente)
+    // La copia quieta de un encargo no ocupa lugar (D-414): puede esperar un turno mucho rato.
+    const ocupan = todas.copias.filter((c) => !c.encargo || this.d.trabajando(c.carpeta)).length
     return new Map(
-      frentes.map((f) => [
-        f.clave,
-        puedeIrEnParalelo(f.clave, frentes, enParalelo, todas.copias.length, aLaVez, sucios),
-      ]),
+      frentes.map((f) => [f.clave, puedeIrEnParalelo(f.clave, frentes, enParalelo, ocupan, aLaVez, sucios)]),
     )
   }
 
@@ -374,7 +390,7 @@ export class Paralelo {
       })),
     )
     const quietas = copias
-      .filter((c) => !this.d.trabajando(c.carpeta))
+      .filter((c) => !c.encargo && !this.d.trabajando(c.carpeta))
       .map((c) => ({ ruta: c.proyecto, frente: c.frente, carpeta: c.carpeta }))
     const chocan = copias
       .filter((c) => c.porAvance && c.choca && !this.d.trabajando(c.carpeta))
@@ -432,6 +448,8 @@ export class Paralelo {
 
   /** Junta una copia si las dos IA están quietas (PA-8: no interrumpe). */
   private async juntarUna(c: Copia): Promise<void> {
+    // La de un encargo la junta solo quien lleva los encargos, con su turno (D-414).
+    if (c.encargo || this.d.tomada?.(c.proyecto)) return
     if (this.d.trabajando(c.carpeta) || this.d.trabajando(c.proyecto) || !existsSync(c.carpeta)) return
     const r = await this.enFila(c.proyecto, () => juntar(c)).catch((e: unknown) => ({
       resultado: 'espera' as const,
@@ -478,6 +496,7 @@ export class Paralelo {
   async faltaParaTerminar(carpeta: string): Promise<string | null> {
     const c = this.deQuien(carpeta)
     if (!c) return 'Esa copia no existe'
+    if (c.encargo) return LA_LLEVA_UN_ENCARGO
     if (this.d.trabajando(c.carpeta)) return 'La IA del frente está trabajando'
     return faltaParaTerminar(c)
   }
@@ -489,36 +508,130 @@ export class Paralelo {
   async terminar(carpeta: string, descartar = false): Promise<void> {
     const c = this.deQuien(carpeta)
     if (!c) throw new Error('Esa copia no existe')
+    if (c.encargo) throw new Error(LA_LLEVA_UN_ENCARGO)
     if (this.d.trabajando(c.carpeta))
       throw new Error('La IA del frente está trabajando: frénala o espera a que termine')
     await this.enFila(c.proyecto, async () => {
       // El proyecto solo avanza con su IA quieta; si trabaja, lo sin juntar lo dice `borrarCopia`.
-      if (!descartar && !this.d.trabajando(c.proyecto)) {
+      if (!descartar && !this.d.trabajando(c.proyecto) && !this.d.tomada?.(c.proyecto)) {
         const r = await juntar(c).catch(() => null)
         if (r) await this.anotar(c, r, true)
       }
-      const guardado = await borrarCopia(this.d.datos, c, descartar, { ahora: this.ahora() })
-      if (guardado)
-        this.d.registrar?.(
-          `En paralelo: ${guardado.archivos} archivos ignorados de ${c.frente} fueron a la papelera (${guardado.id})`,
-        )
-      const datos = await this.cargar()
-      // Lo juntado al terminar (o antes) sigue contando para el chat del proyecto y para Novedades.
-      const x = datos.copias.find((y) => mismaRuta(y.carpeta, c.carpeta)) ?? c
-      datos.copias = datos.copias.filter((y) => !mismaRuta(y.carpeta, c.carpeta))
-      datos.terminadas.push({
-        proyecto: c.proyecto,
-        frente: c.frente,
-        carpeta: c.carpeta,
-        cuando: this.ahora(),
-        ...(x.juntado ? { juntado: x.juntado } : {}),
-        ...(x.hechos?.length ? { hechos: x.hechos } : {}),
-      })
-      await this.guardar()
+      await this.borrar(c, descartar)
     })
     this.d.registrar?.(`En paralelo: ${descartar ? 'descartada' : 'terminada'} la copia de ${c.frente}`)
     this.d.alTerminar?.(c.carpeta)
     this.d.alCambio(c.proyecto)
+  }
+
+  /** Borra la copia (lo ignorado, a la papelera) y la anota como terminada. Va en la fila del proyecto. */
+  private async borrar(c: Copia, descartar: boolean): Promise<void> {
+    const guardado = await borrarCopia(this.d.datos, c, descartar, { ahora: this.ahora() })
+    if (guardado)
+      this.d.registrar?.(
+        `En paralelo: ${guardado.archivos} archivos ignorados de ${c.frente} fueron a la papelera (${guardado.id})`,
+      )
+    const datos = await this.cargar()
+    // Lo juntado al terminar (o antes) sigue contando para el chat del proyecto y para Novedades.
+    const x = datos.copias.find((y) => mismaRuta(y.carpeta, c.carpeta)) ?? c
+    datos.copias = datos.copias.filter((y) => !mismaRuta(y.carpeta, c.carpeta))
+    datos.terminadas.push({
+      proyecto: c.proyecto,
+      frente: c.frente,
+      carpeta: c.carpeta,
+      cuando: this.ahora(),
+      ...(x.juntado ? { juntado: x.juntado } : {}),
+      ...(x.hechos?.length ? { hechos: x.hechos } : {}),
+    })
+    await this.guardar()
+  }
+
+  // ── Los encargos (T-339, D-414): lo que usa `app/encargos.ts`, que decide cuándo ───────────────────────────────
+
+  /** La copia para un encargo: la que ya tiene su frente, si era de otro encargo, o una nueva. */
+  async abrirParaEncargo(
+    proyecto: string,
+    frente: string,
+    encargo: string,
+  ): Promise<{ copia: Copia; nueva: boolean }> {
+    const r = await this.enFila(proyecto, async () => {
+      const datos = await this.cargar()
+      const suya = datos.copias.find(
+        (c) => mismaRuta(c.proyecto, proyecto) && nombreSeguro(c.frente) === nombreSeguro(frente),
+      )
+      if (suya && !suya.encargo) throw new Error('Su frente ya trabaja en una copia abierta por otro lado')
+      if (suya && (!existsSync(suya.carpeta) || aMedioBorrar(suya.carpeta))) {
+        // La borraron a mano o quedó a medio borrar: lo que tenía en git sigue en su rama y no se pierde.
+        await apartarRama(suya, `${suya.encargo}-${this.ahora()}`)
+        await this.borrar(suya, true)
+      } else if (suya) {
+        suya.encargo = encargo
+        await this.guardar()
+        return { copia: suya, nueva: false }
+      }
+      const copia: Copia = { ...(await crearCopia(this.d.datos, proyecto, frente, this.ahora())), encargo }
+      datos.copias.push(copia)
+      await this.guardar()
+      return { copia, nueva: true }
+    })
+    this.d.registrar?.(
+      `Encargos: ${encargo} en la copia ${r.nueva ? 'nueva ' : ''}de ${frente} (${r.copia.carpeta})`,
+    )
+    this.d.alCambio(proyecto)
+    return r
+  }
+
+  /** Junta la copia de un encargo, que ya tiene la carpeta del proyecto. */
+  async juntarDeEncargo(c: Copia): Promise<Juntado> {
+    const r = await this.enFila(c.proyecto, () => juntar(c))
+    await this.anotar(c, r, true)
+    return r
+  }
+
+  /** Si la copia está entera: ni borrada a mano ni a medio borrar por un corte. */
+  copiaSana(carpeta: string): boolean {
+    return existsSync(carpeta) && !aMedioBorrar(carpeta)
+  }
+
+  /**
+   * Lo que tiene la copia y el proyecto no: los archivos sin guardar en git y cuántos commits. `aMedias`: tiene un merge
+   * sin terminar, que no se puede guardar ni juntar como está.
+   */
+  async pendienteDeEncargo(c: Copia): Promise<{ sucios: string[]; commits: number; aMedias: boolean }> {
+    const commits = await sinJuntarDe(c)
+    if (!this.copiaSana(c.carpeta)) return { sucios: [], commits, aMedias: false }
+    const sucios = await sinGuardar(c.carpeta)
+    if (sucios === null) throw new Error('git no reconoce la copia')
+    return { sucios, commits, aMedias: await mergeAMedias(c.carpeta) }
+  }
+
+  /** Guarda en git lo suelto de la copia de un encargo cancelado. */
+  async guardarSueltoDeEncargo(c: Copia, mensaje: string): Promise<void> {
+    await this.enFila(c.proyecto, () => guardarLoSuelto(c, mensaje))
+  }
+
+  /** Cierra la copia de un encargo ya junto. Tira con lo que falta, sin borrarla. */
+  async cerrarDeEncargo(c: Copia): Promise<void> {
+    await this.enFila(c.proyecto, () => this.borrar(c, false))
+    this.d.alTerminar?.(c.carpeta)
+    this.d.alCambio(c.proyecto)
+  }
+
+  /** Cierra la copia de un encargo cancelado: lo hecho queda en otra rama, que devuelve. */
+  async apartarDeEncargo(c: Copia, encargo: string): Promise<string | null> {
+    const rama = await this.enFila(c.proyecto, async () => {
+      if (this.copiaSana(c.carpeta))
+        await guardarLoSuelto(c, `Sin terminar: ${encargo}, apartado al cancelarlo`)
+      const r = await apartarRama(c, encargo)
+      await this.borrar(c, true)
+      return r
+    })
+    this.d.registrar?.(
+      `Encargos: ${encargo} apartado${rama ? ` en la rama ${rama}` : ', sin nada que guardar'}`,
+    )
+    this.d.alTerminar?.(c.carpeta)
+    this.d.alCambio(c.proyecto)
+    return rama
   }
 
   /** Las carpetas de las copias terminadas de un proyecto: sus conversaciones van en Anteriores (PA-9). */

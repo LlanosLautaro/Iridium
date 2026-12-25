@@ -1,0 +1,783 @@
+// PA-I16 (En paralelo, parte 7; T-339, D-414): los encargos andando, con repositorios y copias de verdad y una IA de
+// mentira que usa las herramientas como la de verdad. Dos frentes preparan a la vez y entran de a uno; nadie pisa a nadie;
+// lo que se corta, sigue; y con esto apagado, nada cambia.
+import { execFileSync, spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { type DependenciasEncargos, Encargos } from '../src/main/app/encargos'
+import { Paralelo } from '../src/main/app/paralelo'
+import { type DatosEncargos, type Encargo, type Programa, SIN_ENCARGOS } from '../src/main/core/encargos'
+import { HERRAMIENTAS_ENCARGOS } from '../src/main/core/mcp-encargos'
+import { type ContextoMcp, HERRAMIENTAS, responderMensaje } from '../src/main/core/mcp-iridium'
+import type { Proceso } from '../src/main/core/programas'
+import type { FinDeTrabajo } from '../src/main/core/sonido'
+import { mismaRuta } from '../src/main/infra/copias'
+import type { EstadoPrograma } from '../src/main/infra/programas'
+
+const git = (en: string, ...args: string[]) =>
+  execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+const BIEN: FinDeTrabajo = { resultado: 'ok', fondo: 0, avance: true }
+
+interface Mandado {
+  carpeta: string
+  texto: string
+  nueva: boolean
+  chat?: string
+}
+
+/** Una PC de mentira: las conversaciones y los programas. Las carpetas, git y las copias son de verdad. */
+class Mundo {
+  readonly mandados: Mandado[] = []
+  readonly ocupadas = new Set<string>()
+  readonly chats = new Map<string, string>()
+  readonly avisos: string[] = []
+  readonly registro: string[] = []
+  readonly programas = new Map<number, EstadoPrograma>()
+  procesos: Proceso[] = []
+  conEncargos: string[] = []
+  uso = true
+  /** Lo que tarda en salir un mensaje a una IA; mientras tanto se puede hacer otra cosa. */
+  alMandar: () => Promise<void> = async () => {}
+  aLaVez = 4
+  sale = true
+  fallanProcesos = false
+  readonly perdidos = new Set<string>()
+  alPedirProcesos: () => Promise<void> = async () => {}
+  ahora = Date.now()
+  paralelo!: Paralelo
+  encargos!: Encargos
+  private pid = 100
+
+  constructor(
+    readonly datos: string,
+    readonly alfa: string,
+  ) {
+    this.conEncargos = [alfa]
+  }
+
+  async abrir(mas: Partial<DependenciasEncargos> = {}): Promise<void> {
+    this.paralelo = new Paralelo({
+      datos: this.datos,
+      trabajando: (r) => this.ocupadas.has(r),
+      tomada: (p) => this.encargos.tomada(p),
+      mandar: async () => {},
+      aLaVez: async () => this.aLaVez,
+      alCambio: () => {},
+    })
+    await this.paralelo.iniciar()
+    this.encargos = new Encargos({
+      datos: this.datos,
+      proyectos: async () => this.conEncargos,
+      paralelo: this.paralelo,
+      ocupada: (c) => this.ocupadas.has(c),
+      chatDe: (c) => this.chats.get(c) ?? null,
+      mandar: async (carpeta, texto, o) => {
+        if (!this.sale) return false
+        if (o.chat && this.perdidos.has(o.chat)) return 'sin-chat'
+        await this.alMandar()
+        this.mandados.push({ carpeta, texto, nueva: o.nueva, ...(o.chat ? { chat: o.chat } : {}) })
+        this.ocupadas.add(carpeta)
+        if (o.nueva) this.chats.set(carpeta, `chat-${this.mandados.length}`)
+        return true
+      },
+      detener: async (c) => this.termina(c, { ...BIEN, resultado: 'detenida' }),
+      aLaVez: async () => this.aLaVez,
+      otrosTrabajando: () => 0,
+      hayUso: () => this.uso,
+      avisar: (t) => this.avisos.push(t),
+      registrar: (t) => this.registro.push(t),
+      ahora: () => this.ahora,
+      esperaHerramientaMs: 20_000,
+      programas: {
+        procesos: async () => {
+          if (this.fallanProcesos) throw new Error('Windows no contesta')
+          await this.alPedirProcesos()
+          return this.procesos
+        },
+        lanzarPrograma: async (_: string, o: Omit<Programa, 'pid' | 'nacio' | 'salida' | 'hijos'>) => {
+          const pid = this.pid++
+          this.programas.set(pid, { abierto: true, ordenTermino: false, hijos: [], quedan: [] })
+          return {
+            ...o,
+            pid,
+            nacio: pid,
+            salida: join(this.datos, `${pid}.log`),
+            hijos: [],
+            lanzado: this.ahora,
+          }
+        },
+        mirarPrograma: async (p: Programa) => this.comoEsta(p.pid),
+        esperarPrograma: async (p: Programa) => this.comoEsta(p.pid),
+        cerrarPrograma: async (p: Programa) => {
+          this.programas.set(p.pid, { abierto: false, ordenTermino: true, hijos: [], quedan: [] })
+          return this.comoEsta(p.pid)
+        },
+        salidaDe: async () => 'lo que escribió',
+        sinAnotar: async () => [],
+        limpiarProgramas: async () => {},
+      } as unknown as NonNullable<DependenciasEncargos['programas']>,
+      ...mas,
+    })
+    await this.encargos.iniciar()
+  }
+
+  private comoEsta(pid: number): EstadoPrograma {
+    return this.programas.get(pid) ?? { abierto: false, ordenTermino: true, hijos: [], quedan: [] }
+  }
+
+  async termina(carpeta: string, fin: FinDeTrabajo = BIEN): Promise<void> {
+    this.ocupadas.delete(carpeta)
+    await this.encargos.terminoDeResponder(carpeta, fin)
+  }
+
+  async leer(): Promise<DatosEncargos> {
+    const texto = await readFile(join(this.datos, 'encargos.json'), 'utf8').catch(() => null)
+    return texto ? JSON.parse(texto) : SIN_ENCARGOS
+  }
+  async encargoDe(id: string): Promise<Encargo> {
+    const e = (await this.leer()).encargos.find((x) => x.id === id)
+    if (!e) throw new Error(`no hay ${id}`)
+    return e
+  }
+
+  /** La copia de un frente, una vez que su IA recibió el encargo. */
+  async copiaDe(id: string): Promise<string> {
+    return vi.waitFor(
+      async () => {
+        const e = await this.encargoDe(id)
+        expect(e.estado, this.registro.join(' | ')).toBe('trabajando')
+        return e.copia as string
+      },
+      { timeout: 20_000, interval: 50 },
+    )
+  }
+  mensajes(carpeta: string): string[] {
+    return this.mandados.filter((m) => mismaRuta(m.carpeta, carpeta)).map((m) => m.texto)
+  }
+  async mensaje(carpeta: string, n: number): Promise<string> {
+    await vi.waitFor(() => expect(this.mensajes(carpeta).length).toBeGreaterThanOrEqual(n), {
+      timeout: 20_000,
+      interval: 50,
+    })
+    return this.mensajes(carpeta)[n - 1] as string
+  }
+  usar = (carpeta: string, h: Parameters<Encargos['paraIa']>[1], args: Record<string, unknown> = {}) =>
+    this.encargos.paraIa(carpeta, h, args)
+}
+
+const pedido = (frente: string, mas: Record<string, unknown> = {}) => ({
+  frente,
+  titulo: `Lo de ${frente}`,
+  lograr: 'Que ande',
+  comprobar: 'Abrirlo',
+  cambia: [`src/${frente}`],
+  tamano: 'chico',
+  ...mas,
+})
+
+describe('los encargos andando', { timeout: 60_000 }, () => {
+  let raiz: string
+  let m: Mundo
+
+  beforeEach(async () => {
+    raiz = await mkdtemp(join(tmpdir(), 'iridium-pa16-'))
+    const alfa = join(raiz, 'Alfa')
+    for (const f of ['armas', 'mapa', 'sonido']) {
+      await mkdir(join(alfa, 'docs', 'modulos', f), { recursive: true })
+      await writeFile(join(alfa, 'docs', 'modulos', f, 'estado.md'), `# ${f}\n`)
+      await mkdir(join(alfa, 'src', f), { recursive: true })
+      await writeFile(join(alfa, 'src', f, 'base.txt'), 'base\n')
+    }
+    await writeFile(join(alfa, '.gitignore'), 'pesados/\n')
+    git(alfa, 'init', '-b', 'dev')
+    git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
+    git(alfa, 'config', 'user.name', 'Prueba')
+    git(alfa, 'config', 'core.autocrlf', 'false')
+    git(alfa, 'add', '-A')
+    git(alfa, 'commit', '-m', 'primero')
+    m = new Mundo(join(raiz, 'datos'), alfa)
+    await mkdir(m.datos, { recursive: true })
+    await m.abrir()
+  })
+  afterEach(async () => {
+    m.encargos.cerrando()
+    await vi.waitFor(() => rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }), {
+      timeout: 15_000,
+      interval: 300,
+    })
+  })
+
+  const guardar = async (en: string, archivo: string, texto: string, mensaje = 'algo') => {
+    await mkdir(dirname(join(en, archivo)), { recursive: true })
+    await writeFile(join(en, archivo), texto)
+    git(en, 'add', '--', archivo)
+    git(en, 'commit', '-m', mensaje)
+  }
+
+  it('dos frentes preparan a la vez y entran de a uno; al cerrar, todo queda junto y sin copias', async () => {
+    const r1 = await m.usar(m.alfa, 'encargo', pedido('armas'))
+    expect(r1).toMatchObject({ ok: true })
+    expect(r1.texto).toContain('E-1')
+    expect((await m.usar(m.alfa, 'encargo', pedido('mapa'))).ok).toBe(true)
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    // Los dos trabajan a la vez, cada uno en su copia, con lo que se pidió.
+    expect([...m.ocupadas].sort()).toEqual([c1, c2].sort())
+    expect(m.mensajes(c1)[0]).toContain('Que ande')
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toMatch(/E-1[\s\S]*E-2/)
+
+    await guardar(c1, 'src/armas/colt.txt', 'colt\n')
+    await guardar(c2, 'src/mapa/ruta.txt', 'ruta\n')
+    // El primero entra: lo suyo ya está en el proyecto.
+    const t1 = await m.usar(c1, 'turno', { accion: 'pedir' })
+    expect(t1.texto).toContain('Tienes la carpeta')
+    expect(existsSync(join(m.alfa, 'src/armas/colt.txt'))).toBe(true)
+    expect(m.encargos.tomada(m.alfa)).toBe(true)
+    // El segundo espera: nada suyo entró, y termina su respuesta.
+    const t2 = await m.usar(c2, 'turno', { accion: 'pedir' })
+    expect(t2.texto).toMatch(/Todavía no: espera la carpeta/)
+    expect(existsSync(join(m.alfa, 'src/mapa/ruta.txt'))).toBe(false)
+    await m.termina(c2)
+    expect(m.mensajes(c2)).toHaveLength(1)
+
+    // El primero trabaja en la carpeta y la suelta: lo que hizo ahí vuelve a su copia, y entra el segundo solo.
+    await writeFile(join(m.alfa, 'src/armas/colt.txt'), 'colt armada\n')
+    const sucio = await m.usar(c1, 'turno', { accion: 'soltar' })
+    expect(sucio).toMatchObject({ ok: false })
+    expect(sucio.texto).toContain('src/armas/colt.txt')
+    git(m.alfa, 'commit', '-am', 'armada')
+    expect((await m.usar(c1, 'turno', { accion: 'soltar' })).ok).toBe(true)
+    expect(await readFile(join(c1, 'src/armas/colt.txt'), 'utf8')).toBe('colt armada\n')
+    expect(await m.mensaje(c2, 2)).toContain('Ya tienes la carpeta')
+    expect(existsSync(join(m.alfa, 'src/mapa/ruta.txt'))).toBe(true)
+
+    expect((await m.usar(c2, 'encargo_cerrar', { resumen: 'x' })).ok).toBe(false)
+    expect((await m.usar(c2, 'turno', { accion: 'soltar' })).ok).toBe(true)
+    for (const [c, resumen] of [
+      [c1, 'Quedó la Colt'],
+      [c2, 'Quedó la ruta'],
+    ] as const) {
+      expect((await m.usar(c, 'encargo_cerrar', { resumen })).ok).toBe(true)
+      await m.termina(c)
+    }
+    await vi.waitFor(
+      async () => {
+        expect(existsSync(c1) || existsSync(c2)).toBe(false)
+        expect((await m.leer()).turnos).toEqual([])
+      },
+      { timeout: 20_000, interval: 100 },
+    )
+    expect(m.encargos.tomada(m.alfa)).toBe(false)
+    expect(git(m.alfa, 'status', '--porcelain')).toBe('')
+    await vi.waitFor(() => expect(git(m.alfa, 'branch', '--list', 'paralelo/*')).toBe(''), 10_000)
+    // El chat del proyecto se entera con el próximo mensaje, una sola vez.
+    const n = await m.encargos.novedades(m.alfa)
+    expect(n?.texto).toContain('Quedó la Colt')
+    await n?.dicho()
+    expect((await m.encargos.novedades(m.alfa))?.texto ?? '').not.toContain('Quedó la Colt')
+  })
+
+  it('lo cerrado sin pedir la carpeta se junta solo, y el que cambia lo mismo espera', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas', { cambia: ['src/comun.txt'] }))
+    const r = await m.usar(m.alfa, 'encargo', pedido('mapa', { cambia: ['src/comun.txt'] }))
+    expect(r.texto).toContain('los dos cambian')
+    const c1 = await m.copiaDe('E-1')
+    expect((await m.encargoDe('E-2')).estado).toBe('cola')
+    await guardar(c1, 'src/comun.txt', 'de armas\n')
+    await m.usar(c1, 'encargo_cerrar', { resumen: 'listo' })
+    await m.termina(c1)
+    const c2 = await m.copiaDe('E-2')
+    // El segundo arranca con lo del primero ya adentro.
+    expect(await readFile(join(c2, 'src/comun.txt'), 'utf8')).toBe('de armas\n')
+  })
+
+  it('lo que git no guarda se lleva y se trae, sin pisar lo que cambió por otro lado', async () => {
+    await mkdir(join(m.alfa, 'pesados'))
+    await writeFile(join(m.alfa, 'pesados/colt.glb'), 'vieja')
+    const entrega = [{ de: 'pesados/colt.glb', a: 'pesados/colt.glb' }]
+    const sinHoja = await m.usar(m.alfa, 'encargo', pedido('armas', { entrega }))
+    expect(sinHoja.ok).toBe(false)
+    const hoja = 'docs/modulos/armas/colt.md'
+    await m.usar(m.alfa, 'encargo', pedido('armas', { entrega, trae: ['pesados/colt.glb'], hoja }))
+    const c = await m.copiaDe('E-1')
+    expect(await readFile(join(c, 'pesados/colt.glb'), 'utf8')).toBe('vieja')
+    await writeFile(join(c, 'pesados/colt.glb'), 'nueva')
+    // Sin la hoja de datos no entra.
+    const falta = await m.usar(c, 'turno', { accion: 'pedir' })
+    expect(falta.texto).toContain(hoja)
+    await guardar(c, hoja, '# Medidas\n')
+    // Otro la cambió en el proyecto: se avisa y no se pisa.
+    await writeFile(join(m.alfa, 'pesados/colt.glb'), 'de otro')
+    const choca = await m.usar(c, 'turno', { accion: 'pedir' })
+    expect(choca).toMatchObject({ ok: false })
+    expect(choca.texto).toContain('vistos')
+    expect(await readFile(join(m.alfa, 'pesados/colt.glb'), 'utf8')).toBe('de otro')
+    // Cambió otra vez después de avisarle: darlo por visto no alcanza.
+    await writeFile(join(m.alfa, 'pesados/colt.glb'), 'de otro, de nuevo')
+    const vistos = ['pesados/colt.glb']
+    expect((await m.usar(c, 'turno', { accion: 'pedir', vistos })).texto).toContain('Volvió a cambiar')
+    const da = await m.usar(c, 'turno', { accion: 'pedir', vistos })
+    expect(da.texto).toContain('Tienes la carpeta')
+    expect(await readFile(join(m.alfa, 'pesados/colt.glb'), 'utf8')).toBe('nueva')
+  })
+
+  it('el motor lo usa uno por vez; al que esperaba se le escribe cuando termina el otro', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas', { motor: true }))
+    await m.usar(m.alfa, 'encargo', pedido('mapa', { motor: true }))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    const uno = await m.usar(c1, 'correr', { orden: 'motor.exe uno' })
+    expect(uno.texto).toContain('sigue corriendo')
+    const dos = await m.usar(c2, 'correr', { orden: 'motor.exe dos' })
+    expect(dos.texto).toMatch(/Todavía no: espera el motor/)
+    expect(m.encargos.conPrograma()).toEqual([c1])
+    await m.termina(c1)
+    await m.termina(c2)
+    // Termina el primero: se le avisa a su IA y arranca el del segundo.
+    const [pid] = [...m.programas.keys()]
+    m.programas.set(pid as number, { abierto: false, ordenTermino: true, codigo: 0, hijos: [], quedan: [] })
+    await m.encargos.mirar()
+    expect(await m.mensaje(c1, 2)).toContain('Terminó «motor.exe uno»')
+    await vi.waitFor(async () =>
+      expect((await m.leer()).programas.map((p) => p.orden)).toContain('motor.exe dos'),
+    )
+    expect((await m.usar(c1, 'correr')).texto).toContain('terminó con código 0')
+  })
+
+  it('el chat del proyecto pide la carpeta: si la tiene un frente, no queda esperándola', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await m.usar(c, 'turno', { accion: 'pedir' })
+    m.ocupadas.add(m.alfa)
+    const r = await m.usar(m.alfa, 'turno', { accion: 'pedir' })
+    expect(r).toMatchObject({ ok: false })
+    expect(r.texto).toContain('E-1')
+    expect((await m.leer()).pedidosChat).toEqual([])
+    await m.usar(c, 'turno', { accion: 'soltar' })
+    expect((await m.usar(m.alfa, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
+    // Mientras la tiene el chat, el frente espera aunque el chat haya terminado de responder.
+    m.ocupadas.delete(m.alfa)
+    expect((await m.usar(c, 'turno', { accion: 'pedir' })).texto).toContain('Todavía no')
+    expect((await m.usar(m.alfa, 'turno', { accion: 'soltar' })).ok).toBe(true)
+    await m.termina(c)
+    expect(await m.mensaje(c, 2)).toContain('Ya tienes la carpeta')
+  })
+
+  it('al cerrar Iridium se corta y al volver sigue en su misma conversación', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await m.usar(c, 'turno', { accion: 'pedir' })
+    const chat = (await m.encargoDe('E-1')).chat
+    expect(chat).toBeTruthy()
+    m.encargos.cerrando()
+    await m.termina(c, { ...BIEN, resultado: 'detenida' })
+    expect((await m.encargoDe('E-1')).frenadoPor).toBeUndefined()
+    m.chats.clear()
+    await m.abrir()
+    const texto = await m.mensaje(c, 2)
+    expect(texto).toContain('se cortó sin terminar')
+    expect(texto).toContain('Todavía tienes la carpeta')
+    expect(m.mandados.at(-1)).toMatchObject({ nueva: false, chat })
+    // Después de dos veces frenado sin cerrar no insiste: lo tiene el chat del proyecto.
+    for (let i = 0; i < 4 && (await m.encargoDe('E-1')).estado !== 'frenado'; i++) {
+      const n = m.mensajes(c).length
+      await m.termina(c)
+      await vi
+        .waitFor(() => expect(m.mensajes(c).length).toBeGreaterThan(n), { timeout: 3000, interval: 50 })
+        .catch(() => {})
+    }
+  })
+
+  it('si su conversación ya no existe al volver, sigue en una nueva, en la misma copia', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await m.usar(c, 'turno', { accion: 'pedir' })
+    const chat = (await m.encargoDe('E-1')).chat as string
+    await writeFile(join(c, 'src/armas/a-medias.txt'), 'a medias\n')
+    m.encargos.cerrando()
+    m.ocupadas.clear()
+    m.chats.clear()
+    m.perdidos.add(chat)
+    await m.abrir()
+    const texto = await m.mensaje(c, 2)
+    expect(m.mandados.at(-1)).toMatchObject({ nueva: true })
+    // Recibe el encargo entero, porque no se acuerda de nada, y que todavía tiene la carpeta.
+    expect(texto).toContain('Que ande')
+    expect(texto).toContain('su conversación se perdió')
+    expect(texto).toContain('Todavía tienes la carpeta')
+    expect(existsSync(join(c, 'src/armas/a-medias.txt'))).toBe(true)
+    await vi.waitFor(async () => {
+      const e = await m.encargoDe('E-1')
+      expect(e.estado).toBe('trabajando')
+      expect(e.chat && e.chat !== chat).toBeTruthy()
+    }, 10_000)
+  })
+
+  it('el que detuvo el usuario no sigue solo; con su mensaje, sí', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await m.termina(c, { ...BIEN, resultado: 'detenida' })
+    await m.encargos.mirar()
+    expect(await m.encargoDe('E-1')).toMatchObject({ estado: 'frenado', frenadoPor: 'usuario' })
+    expect(m.mensajes(c)).toHaveLength(1)
+    await m.encargos.escribio(c, 'sigue', async () => {
+      m.ocupadas.add(c)
+      return true
+    })
+    expect((await m.encargoDe('E-1')).estado).toBe('trabajando')
+  })
+
+  it('cancelar aparta lo hecho en otra rama o lo junta, como se elija', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await m.usar(m.alfa, 'encargo', pedido('mapa'))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await guardar(c1, 'src/armas/a.txt', 'a\n')
+    await guardar(c2, 'src/mapa/b.txt', 'b\n')
+    await writeFile(join(c2, 'src/mapa/suelto.txt'), 'sin guardar\n')
+    expect((await m.usar(m.alfa, 'encargo', { accion: 'cancelar', id: 'E-1' })).texto).toContain('conservar')
+    expect((await m.usar(m.alfa, 'encargo', { accion: 'cancelar', id: 'E-1', conservar: false })).ok).toBe(
+      true,
+    )
+    expect((await m.usar(m.alfa, 'encargo', { accion: 'cancelar', id: 'E-2', conservar: true })).ok).toBe(
+      true,
+    )
+    await vi.waitFor(() => expect(existsSync(c1) || existsSync(c2)).toBe(false), {
+      timeout: 20_000,
+      interval: 100,
+    })
+    expect(existsSync(join(m.alfa, 'src/armas/a.txt'))).toBe(false)
+    expect(git(m.alfa, 'branch', '--list', 'apartado/*')).toContain('apartado/armas-')
+    expect(existsSync(join(m.alfa, 'src/mapa/b.txt'))).toBe(true)
+    expect(existsSync(join(m.alfa, 'src/mapa/suelto.txt'))).toBe(true)
+  })
+
+  const seCierra = (c: string) =>
+    vi.waitFor(
+      async () => {
+        expect(existsSync(c), m.registro.join(' | ')).toBe(false)
+        expect(await m.paralelo.de(m.alfa)).toEqual([])
+      },
+      { timeout: 20_000, interval: 100 },
+    )
+  const cancelar = (id: string, conservar: boolean) =>
+    m.usar(m.alfa, 'encargo', { accion: 'cancelar', id, conservar })
+  /** Deja en la copia un merge con un choque sin resolver. */
+  const chocarEn = async (c: string) => {
+    await guardar(c, 'src/armas/base.txt', 'del frente\n')
+    await guardar(m.alfa, 'src/armas/base.txt', 'del proyecto\n')
+    expect(() => git(c, 'merge', 'dev')).toThrow()
+  }
+
+  it('cancelar descartando mientras se le da la carpeta no junta lo descartado a sus espaldas', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'src/armas/a.txt', 'a\n')
+    // La carpeta se está dando cuando llega el cancelar.
+    let seguir = () => {}
+    const frenada = new Promise<void>((r) => {
+      seguir = r
+    })
+    const juntar = m.paralelo.juntarDeEncargo.bind(m.paralelo)
+    const empezo = new Promise<void>((r) => {
+      m.paralelo.juntarDeEncargo = async (x) => {
+        r()
+        await frenada
+        return juntar(x)
+      }
+    })
+    const da = m.usar(c, 'turno', { accion: 'pedir' })
+    await empezo
+    let cancelado = false
+    const cancela = cancelar('E-1', false).then((r) => {
+      cancelado = true
+      return r
+    })
+    await new Promise((r) => setTimeout(r, 300))
+    // Espera a que termine: no se cancela a mitad de camino.
+    expect(cancelado).toBe(false)
+    expect((await m.encargoDe('E-1')).estado).toBe('trabajando')
+    seguir()
+    expect((await da).texto).toContain('Tienes la carpeta')
+    const r = await cancela
+    expect(r.ok).toBe(true)
+    // Lo que alcanzó a entrar no queda escondido: el chat del proyecto recibe la carpeta y se le dice.
+    expect(r.texto).toContain('ahora es tuya')
+  })
+
+  it('cancelar conservando con un merge a medias no mete las marcas del choque: se aparta', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await chocarEn(c)
+    expect((await cancelar('E-1', true)).ok).toBe(true)
+    await seCierra(c)
+    expect(await readFile(join(m.alfa, 'src/armas/base.txt'), 'utf8')).toBe('del proyecto\n')
+    const rama = git(m.alfa, 'branch', '--list', 'apartado/*', '--format=%(refname:short)')
+    expect(git(m.alfa, 'show', `${rama}:src/armas/base.txt`)).toContain('del frente')
+  })
+
+  it('un merge que el frente está resolviendo no se deshace al volver a escribirle', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await chocarEn(c)
+    await writeFile(join(c, 'src/armas/base.txt'), 'casi resuelto\n')
+    await m.termina(c)
+    await m.mensaje(c, 2)
+    await m.paralelo.antesDeTurno(c)
+    expect(await readFile(join(c, 'src/armas/base.txt'), 'utf8')).toBe('casi resuelto\n')
+    expect(git(c, 'rev-parse', '--verify', 'MERGE_HEAD')).toBeTruthy()
+    expect((await m.usar(c, 'turno', { accion: 'pedir' })).texto).toContain('merge sin terminar')
+  })
+
+  it('una copia a medio borrar no traba el frente: se termina de borrar y el siguiente arranca', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'src/armas/a.txt', 'a\n')
+    await m.usar(c, 'encargo_cerrar', { resumen: 'listo' })
+    // Iridium se cortó mientras la borraba: quedó la carpeta sin su git.
+    const borrar = m.paralelo.cerrarDeEncargo.bind(m.paralelo)
+    m.paralelo.cerrarDeEncargo = async () => {
+      await rm(join(c, '.git'), { force: true })
+      throw new Error('se cortó')
+    }
+    await m.termina(c)
+    await vi.waitFor(() => expect(existsSync(join(c, '.git'))).toBe(false), 20_000)
+    m.paralelo.cerrarDeEncargo = borrar
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c2 = await m.copiaDe('E-2')
+    expect(existsSync(join(c2, '.git'))).toBe(true)
+    expect(await readFile(join(c2, 'src/armas/a.txt'), 'utf8')).toBe('a\n')
+  })
+
+  it('cancelar uno que todavía no llegó a empezar no deja su copia tirada', async () => {
+    // Nunca pudo empezar.
+    m.sale = false
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await vi.waitFor(() => expect(m.registro.join()).toContain('no pudo empezar'), { timeout: 15_000 })
+    const [copia] = await m.paralelo.de(m.alfa)
+    expect(copia).toBeTruthy()
+    await cancelar('E-1', false)
+    m.ahora += 60_000
+    await m.encargos.mirar()
+    await seCierra(copia?.carpeta as string)
+    // Justo mientras se le mandaba el primer mensaje.
+    m.sale = true
+    let c = ''
+    m.alMandar = async () => {
+      c = (await m.paralelo.de(m.alfa))[0]?.carpeta ?? ''
+      await cancelar('E-2', false)
+    }
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await vi.waitFor(() => expect(c).not.toBe(''), { timeout: 20_000 })
+    await seCierra(c)
+    expect(m.ocupadas.size).toBe(0)
+    // El frente queda libre.
+    m.alMandar = async () => {}
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await m.copiaDe('E-3')
+  })
+
+  it('uno que pide y se le niega siempre no da vueltas sin fin', async () => {
+    const hoja = 'docs/modulos/armas/colt.md'
+    const entrega = [{ de: 'pesados/colt.glb', a: 'pesados/colt.glb' }]
+    await m.usar(m.alfa, 'encargo', pedido('armas', { entrega, hoja }))
+    const c = await m.copiaDe('E-1')
+    // Nunca hace lo que se le pide: ni el archivo ni la hoja.
+    for (let i = 0; i < 25; i++) {
+      const e = await m.encargoDe('E-1')
+      if (e.estado === 'frenado' && e.frenos >= 2) break
+      const n = m.mensajes(c).length
+      if (m.ocupadas.has(c)) {
+        expect((await m.usar(c, 'turno', { accion: 'pedir' })).ok).toBe(false)
+        await m.termina(c)
+      }
+      await vi
+        .waitFor(() => expect(m.mensajes(c).length).toBeGreaterThan(n), { timeout: 1500, interval: 25 })
+        .catch(() => {})
+    }
+    expect(await m.encargoDe('E-1')).toMatchObject({ estado: 'frenado', frenos: 2 })
+    expect(m.mensajes(c).length).toBeLessThan(8)
+    expect(m.avisos).toHaveLength(1)
+  })
+
+  it('si al abrir Windows no dice qué corre, los encargos siguen andando', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas', { motor: true }))
+    const c = await m.copiaDe('E-1')
+    await m.usar(c, 'correr', { orden: 'motor.exe uno' })
+    m.encargos.cerrando()
+    m.ocupadas.clear()
+    m.fallanProcesos = true
+    await m.abrir()
+    expect(m.registro.join()).toContain('no se pudo ver qué programas siguen')
+    // El programa no se dio por terminado, y al volver a saberlo sigue.
+    expect((await m.leer()).programas[0]?.termino).toBeUndefined()
+    m.fallanProcesos = false
+    for (const pid of m.programas.keys())
+      m.programas.set(pid, { abierto: false, ordenTermino: true, codigo: 0, hijos: [], quedan: [] })
+    await m.encargos.mirar()
+    expect(await m.mensaje(c, 2)).toContain('Terminó «motor.exe uno»')
+  })
+
+  it('el chat del proyecto nunca recibe la carpeta y un «ahora no se puede» a la vez', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await m.usar(c, 'turno', { accion: 'pedir' })
+    // El frente la suelta justo mientras se arma la respuesta de que no se puede.
+    let veces = 0
+    m.alPedirProcesos = async () => {
+      // La primera es la vuelta que mira si se le puede dar; la segunda, la que arma la respuesta.
+      if (!(await m.leer()).pedidosChat.length || ++veces !== 2) return
+      await m.usar(c, 'turno', { accion: 'soltar' })
+      await vi.waitFor(async () => expect((await m.leer()).turnos[0]?.encargo).toBe('chat'), 10_000)
+    }
+    const r = await m.usar(m.alfa, 'turno', { accion: 'pedir' })
+    await new Promise((x) => setTimeout(x, 1500))
+    await m.encargos.mirar()
+    const laTiene = (await m.leer()).turnos.some((t) => t.encargo === 'chat')
+    expect(laTiene).toBe(r.ok)
+    expect((await m.leer()).pedidosChat).toEqual([])
+  })
+
+  it.runIf(process.platform === 'win32')(
+    'con el archivo tomado un rato por otro programa, el cambio no se pierde',
+    async () => {
+      await m.usar(m.alfa, 'encargo', pedido('armas'))
+      const c = await m.copiaDe('E-1')
+      const orden = `$f = [IO.File]::Open('${join(m.datos, 'encargos.json')}', 'Open', 'Read', 'None'); 'listo'; Start-Sleep -Milliseconds 2500; $f.Close()`
+      const otro = spawn('powershell.exe', ['-NoProfile', '-Command', orden], { windowsHide: true })
+      await new Promise((r) => otro.stdout.once('data', r))
+      const r = await m.usar(c, 'encargo_cerrar', { resumen: 'listo' })
+      expect(r.ok).toBe(true)
+      await vi.waitFor(async () => expect((await m.encargoDe('E-1')).estado).toBe('hecho'), 10_000)
+    },
+  )
+
+  it('mirar una conversación vieja de la copia no cambia la que se retoma', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await vi.waitFor(async () => expect((await m.encargoDe('E-1')).chat).toBeTruthy())
+    const suyo = (await m.encargoDe('E-1')).chat
+    await m.termina(c, { ...BIEN, resultado: 'detenida' })
+    m.encargos.tieneChat(c, 'chat-viejo')
+    await new Promise((r) => setTimeout(r, 100))
+    expect((await m.encargoDe('E-1')).chat).toBe(suyo)
+    // Escribir en ella, sí.
+    m.ocupadas.add(c)
+    m.encargos.tieneChat(c, 'chat-viejo')
+    await vi.waitFor(async () => expect((await m.encargoDe('E-1')).chat).toBe('chat-viejo'))
+  })
+
+  it('un choque de git se lo dice al frente, deja el proyecto intacto y se resuelve en la copia', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'src/armas/base.txt', 'del frente\n')
+    await guardar(m.alfa, 'src/armas/base.txt', 'del proyecto\n')
+    const r = await m.usar(c, 'turno', { accion: 'pedir' })
+    expect(r.texto).toContain('git merge dev')
+    expect(await readFile(join(m.alfa, 'src/armas/base.txt'), 'utf8')).toBe('del proyecto\n')
+    expect(git(m.alfa, 'status', '--porcelain')).toBe('')
+    expect((await m.leer()).turnos).toEqual([])
+    try {
+      git(c, 'merge', 'dev')
+    } catch {
+      await writeFile(join(c, 'src/armas/base.txt'), 'de los dos\n')
+      git(c, 'commit', '-am', 'junto')
+    }
+    expect((await m.usar(c, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
+    expect(await readFile(join(m.alfa, 'src/armas/base.txt'), 'utf8')).toBe('de los dos\n')
+  })
+
+  it('con el motor del usuario abierto en el proyecto, no entra nadie', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    m.procesos = [
+      {
+        pid: 7,
+        padre: 1,
+        nacio: 5,
+        nombre: 'UnrealEditor.exe',
+        comando: `UnrealEditor.exe "${join(m.alfa, 'Alfa.uproject')}"`,
+      } as Proceso,
+    ]
+    expect((await m.usar(c, 'turno', { accion: 'pedir' })).texto).toContain('cierres Unreal')
+    m.procesos = []
+    await m.termina(c)
+    await m.encargos.mirar()
+    expect(await m.mensaje(c, 2)).toContain('Ya tienes la carpeta')
+  })
+
+  it('si la IA no puede empezar, espera y no se pierde', async () => {
+    m.sale = false
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await vi.waitFor(() => expect(m.registro.join()).toContain('no pudo empezar'), { timeout: 15_000 })
+    expect((await m.encargoDe('E-1')).estado).toBe('cola')
+    m.sale = true
+    m.ahora += 60_000
+    await m.encargos.mirar()
+    await m.copiaDe('E-1')
+  })
+
+  it('para prender o apagar, todo tiene que estar quieto', async () => {
+    expect(await m.encargos.faltaParaPrender(m.alfa, true)).toBeNull()
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await m.copiaDe('E-1')
+    expect(await m.encargos.faltaParaPrender(m.alfa, false)).toContain('un encargo sin terminar')
+    const sinGit = join(raiz, 'Beta')
+    await mkdir(sinGit)
+    expect(await m.encargos.faltaParaPrender(sinGit, true)).toContain('git')
+  })
+
+  it('apagado no hace nada: ni roles, ni herramientas, ni novedades, ni archivos', async () => {
+    m.encargos.cerrando()
+    m = new Mundo(join(raiz, 'datos apagados'), m.alfa)
+    m.conEncargos = []
+    await mkdir(m.datos)
+    await m.abrir()
+    expect(await m.encargos.rol(m.alfa)).toBeNull()
+    expect(await m.encargos.novedades(m.alfa)).toBeNull()
+    expect((await m.usar(m.alfa, 'encargo', pedido('armas'))).ok).toBe(false)
+    await m.encargos.terminoDeResponder(m.alfa, BIEN)
+    await m.encargos.mirar()
+    expect(m.encargos.tomada(m.alfa)).toBe(false)
+    expect(m.encargos.conPrograma()).toEqual([])
+    expect(existsSync(join(m.datos, 'encargos.json'))).toBe(false)
+    expect(m.mandados).toEqual([])
+  })
+})
+
+describe('las herramientas en el conector', () => {
+  const contexto = (
+    rol: 'chat' | 'frente' | null,
+    usar = vi.fn(async () => ({ ok: true, texto: 'hecho' })),
+  ) => ({ version: '1', encargos: { rol: async () => rol, usar } }) as unknown as ContextoMcp
+  const nombres = async (c: ContextoMcp) => {
+    const r = await responderMensaje({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, c)
+    return ((r?.result ?? { tools: [] }) as { tools: { name: string }[] }).tools.map((t) => t.name)
+  }
+  const llamar = (c: ContextoMcp, name: string) =>
+    responderMensaje({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } }, c)
+
+  it('aparecen solo en un proyecto con encargos, las de cada uno', async () => {
+    const siempre = HERRAMIENTAS.map((h) => h.name)
+    expect(await nombres(contexto(null))).toEqual(siempre)
+    expect(await nombres({ version: '1' } as ContextoMcp)).toEqual(siempre)
+    expect((await nombres(contexto('chat'))).slice(siempre.length)).toEqual(
+      HERRAMIENTAS_ENCARGOS.chat.map((h) => h.name),
+    )
+    expect((await nombres(contexto('frente'))).slice(siempre.length)).toEqual([
+      'turno',
+      'correr',
+      'encargo_cerrar',
+    ])
+  })
+
+  it('una que no le toca no existe para esa conversación', async () => {
+    const usar = vi.fn(async () => ({ ok: true, texto: 'hecho' }))
+    expect((await llamar(contexto('frente', usar), 'encargo'))?.error).toBeTruthy()
+    expect((await llamar(contexto(null, usar), 'turno'))?.error).toBeTruthy()
+    expect(usar).not.toHaveBeenCalled()
+    expect((await llamar(contexto('frente', usar), 'turno'))?.result).toMatchObject({
+      content: [{ type: 'text', text: 'hecho' }],
+    })
+  })
+})

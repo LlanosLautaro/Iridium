@@ -22,6 +22,8 @@ export interface ConsolaVista {
 export interface PedidoCierre {
   trabajando: string[]
   consolas: number
+  /** Cuántas de las que trabajan llevan un encargo (T-339): esas siguen solas al volver a abrir. */
+  encargos?: number
 }
 
 /**
@@ -32,6 +34,7 @@ export function textoDeCierre(
   nombres: readonly string[],
   consolas: number,
   reiniciando: boolean,
+  encargos = 0,
 ): { titulo: string; texto: string } {
   const verbo = reiniciando ? 'Reiniciar' : 'Cerrar'
   const deConsolas = consolas === 1 ? '1 consola corriendo' : `${consolas} consolas corriendo`
@@ -43,7 +46,12 @@ export function textoDeCierre(
     }
   const lista =
     nombres.length === 1 ? nombres[0] : `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`
-  const sesiones = `${verbo} ${nombres.length === 1 ? 'la frena' : 'las frena'}. Las conversaciones quedan guardadas: con Continuar se retoman y la IA sabe que la detuviste.`
+  const una = nombres.length === 1
+  const frena = `${verbo} ${una ? 'la frena' : 'las frena'}.`
+  const sesiones =
+    encargos >= nombres.length
+      ? `${frena} Al volver a abrir Iridium, ${una ? 'sigue sola donde estaba' : 'siguen solas donde estaban'}.`
+      : `${frena} Las conversaciones quedan guardadas: con Continuar se retoman y la IA sabe que la detuviste.${encargos > 0 ? ' Las que trabajan por encargos siguen solas al volver a abrir.' : ''}`
   return {
     titulo: `${lista} ${nombres.length === 1 ? 'está trabajando' : 'están trabajando'}`,
     texto:

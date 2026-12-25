@@ -93,6 +93,7 @@ import {
   cambiarTipoProyecto,
 } from '../app/edicion'
 import { ejecutarEliminacion, medirRegenerables, prepararEliminacion } from '../app/eliminacion'
+import { Encargos } from '../app/encargos'
 import { Enlaces, fuentesDelPlugin, type HerramientaEnlaces } from '../app/enlaces'
 import { cerrarMudados, enlacesDeAntes } from '../app/enlaces-de-ideas'
 import {
@@ -172,6 +173,7 @@ import {
 } from '../core/diseno/pedidos'
 import { leerTokens } from '../core/diseno/tokens'
 import { carpetaVersiones, letraDe, proximasLetras, versionesDe } from '../core/diseno/versiones'
+import type { HerramientaEncargos, RolEncargos } from '../core/encargos-textos'
 import { temaParaMascota } from '../core/mascota'
 import { leerMetadatos } from '../core/metadatos'
 import { frenteHecho, lugarDeCopia } from '../core/paralelo'
@@ -543,6 +545,15 @@ export interface Puente {
     herramienta: HerramientaEnlaces,
     args: Record<string, unknown>,
   ): Promise<{ ok: boolean; texto: string }>
+  /** Las herramientas de los encargos (D-414): qué es la IA de esa carpeta (null: su proyecto no los usa) y lo que hacen. */
+  encargosParaIa: {
+    rol(carpeta: string): Promise<RolEncargos | null>
+    usar(
+      carpeta: string,
+      herramienta: HerramientaEncargos,
+      args: Record<string, unknown>,
+    ): Promise<{ ok: boolean; texto: string }>
+  }
 }
 
 export function registrarPuente(s: Servicios): Puente {
@@ -974,6 +985,8 @@ export function registrarPuente(s: Servicios): Puente {
   }
   /** Prende o apaga el avance solo de un proyecto desde el celular (T-320); la ventana se entera. */
   const prenderAvance = async (ruta: string, prendido: boolean): Promise<void> => {
+    if (prendido && (await conEncargos()).includes(ruta))
+      throw new Error('este proyecto trabaja por encargos: el avance solo no lo toma')
     const avanceApagado = conProyecto((await s.config.leer()).avanceApagado, ruta, prendido)
     await s.config.guardar({ avanceApagado })
     enviar(CANALES.avanceApagadoCambio, avanceApagado)
@@ -1333,8 +1346,7 @@ export function registrarPuente(s: Servicios): Puente {
             : [],
         scripts: scriptsDe,
         git: gitDeArmado,
-        iaTrabajando: async (ruta) =>
-          conversaciones.enMarcha().includes(ruta) || (await conversaciones.usadaAfuera(ruta)),
+        iaTrabajando: async (ruta) => iaEnMarcha(ruta) || (await conversaciones.usadaAfuera(ruta)),
         apagados: async () => (await s.config.leer()).actualizacionApagada,
         archivo: datosArmados.archivo,
         carpeta: (ruta) => carpetaDeArmado(datosArmados.carpetaDatos, ruta),
@@ -1389,7 +1401,16 @@ export function registrarPuente(s: Servicios): Puente {
 
   // La sincronización con GitHub (D-159): trae sola lo que se hizo en otra PC, sin tocar donde trabaja la IA. Lo que
   // cambia archivos (mandarle algo a la IA, Arranque, Commit) espera a que su proyecto esté al día (D-172).
-  const iaEnMarcha = (ruta: string) => conversaciones.enMarcha().includes(ruta)
+  /** Los encargos (T-339, D-414): los proyectos que trabajan por encargos. Se arma más abajo, con En paralelo. */
+  let encargos: Encargos | null = null
+  // La carpeta también está en uso si la tiene un encargo, aunque su IA no esté respondiendo en este momento.
+  const iaEnMarcha = (ruta: string) =>
+    conversaciones.enMarcha().includes(ruta) || encargos?.tomada(ruta) === true
+  /** Lo que se corta al cerrar Iridium o apagar la PC: las IA y los programas de un encargo. */
+  const programasDeEncargos = () => {
+    const ya = conversaciones.enMarcha()
+    return (encargos?.conPrograma() ?? []).map((c) => normalize(c)).filter((c) => !ya.includes(c))
+  }
   // Mientras un proyecto habla con su remoto (traer, subir, Sincronizar), la pestaña Git lo muestra (T-152).
   const hablando = new Map<string, number>()
   const conRemoto = async <T>(ruta: string, f: () => Promise<T>): Promise<T> => {
@@ -1457,7 +1478,7 @@ export function registrarPuente(s: Servicios): Puente {
     sesionAbierta: async (ruta) => (await s.config.leer()).pestanas.includes(ruta),
     enviarALaSesion: async (ruta, texto) => {
       await sincronia.alDia(ruta)
-      return conversaciones.seguir(ruta, { texto })
+      await conversaciones.seguir(ruta, { texto })
     },
     ultimaConexion: s.ultimaConexionExtension,
     papelera: (archivo) => aLaPapelera(archivo),
@@ -1481,7 +1502,7 @@ export function registrarPuente(s: Servicios): Puente {
 
   // Apagar al terminar (T-134, D-195): mira las conversaciones de todos los proyectos, no solo la del botón.
   const apagado = new ApagarAlTerminar({
-    ocupadas: () => conversaciones.ocupadas(),
+    ocupadas: () => conversaciones.ocupadas() + programasDeEncargos().length,
     apagar: () => s.apagarPc(),
     alCambio: (e) => enviar(CANALES.apagarCambio, e),
     registrar: (t) => s.registro.escribir(t),
@@ -1494,7 +1515,7 @@ export function registrarPuente(s: Servicios): Puente {
   })
   // Cerrar cuando termine (T-186): lo mismo, pero cierra Iridium; con todo quieto cuenta enseguida.
   const cerrado = new ApagarAlTerminar({
-    ocupadas: () => conversaciones.ocupadas(),
+    ocupadas: () => conversaciones.ocupadas() + programasDeEncargos().length,
     apagar: async () => s.cerrarVentana(),
     alCambio: (e) => enviar(CANALES.cerrarAlTerminarCambio, e),
     registrar: (t) => s.registro.escribir(t),
@@ -1559,6 +1580,7 @@ export function registrarPuente(s: Servicios): Puente {
       // El selector muestra si la IA de cada copia trabaja (PA-7).
       const copia = paralelo?.deQuien(c.ruta)
       if (copia) enviar(CANALES.paraleloCambio, { ruta: copia.proyecto })
+      if (copia?.encargo) encargos?.tieneChat(copia.carpeta, conversaciones.idDe(c.ruta))
       apagado.revisar()
       cerrado.revisar()
       // El celular abierto vuelve a pedir los proyectos si una IA tuya empezó o terminó (su «Trabajando», T-240).
@@ -1583,6 +1605,7 @@ export function registrarPuente(s: Servicios): Puente {
       return [deCopia, simple ? INSTRUCCION_CARPETA_SIMPLE : null].filter(Boolean).join(' ') || null
     },
     proyectoDeCopia: (ruta) => paralelo?.deQuien(ruta)?.proyecto ?? null,
+    novedades: async (ruta) => (await encargos?.novedades(ruta)) ?? null,
     conContinuar: (ruta) => !deIridiumAparte(ruta),
     instruccionBase: (ruta) =>
       ruta === enDisco.rutas.ideas
@@ -1664,7 +1687,14 @@ export function registrarPuente(s: Servicios): Puente {
       void demo.terminoTurno(ruta, fin).catch(() => {})
       // Sin uso, el avance solo espera a que se libere en vez de seguir abriendo sesiones que fallan (D-194).
       if (fin.agotado) avance.sinUso(ruta, fin.agotado.libera, fin.agotado.codex ? 'codex' : 'claude')
+      if (fin.agotado) {
+        const ia = fin.agotado.codex ? 'codex' : 'claude'
+        sinUsoHasta[ia] = Math.max(sinUsoHasta[ia], fin.agotado.libera ?? Date.now() + 30 * 60_000)
+      }
       if (fin.codex) void refrescarCodex()
+      void encargos
+        ?.terminoDeResponder(ruta, fin)
+        .catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`))
       apagado.revisar()
       cerrado.revisar()
       void s.config.leer().then((c) => {
@@ -1678,6 +1708,9 @@ export function registrarPuente(s: Servicios): Puente {
       return (texto) => d.htmlDelChat(texto)
     },
   })
+
+  /** Hasta cuándo no hay uso, si a una conversación se le acabó: los encargos esperan. */
+  const sinUsoHasta = { claude: 0, codex: 0 }
 
   const pendientes = new Pendientes(s.borradores, Date.now, docs)
 
@@ -1738,8 +1771,10 @@ export function registrarPuente(s: Servicios): Puente {
     ? new Paralelo({
         datos: s.copias,
         trabajando: enMarchaEn,
-        mandar: (ruta, texto, nueva) =>
-          conversaciones.seguir(ruta, nueva ? { nueva: true, texto } : { texto }),
+        tomada: (ruta) => encargos?.tomada(ruta) === true,
+        mandar: async (ruta, texto, nueva) => {
+          await conversaciones.seguir(ruta, nueva ? { nueva: true, texto } : { texto })
+        },
         aLaVez: async () => {
           const a = (await s.config.leer()).avanceSolo
           return enjambreActivo() ? Math.max(a.aLaVez, a.enjambre) : a.aLaVez
@@ -1754,7 +1789,87 @@ export function registrarPuente(s: Servicios): Puente {
         alTerminar: (carpeta) => void conversaciones.olvidar(normalize(carpeta)),
       })
     : null
-  void paralelo?.iniciar().then(() => paralelo.vigilar())
+  const paraleloListo = Promise.resolve(paralelo?.iniciar().then(() => paralelo.vigilar()))
+
+  // Los encargos (En paralelo, parte 7; T-339, D-414): en los proyectos que lo tienen prendido, los frentes preparan a la
+  // vez y entran de a uno a la carpeta y al motor. Sin ninguno prendido, no hace nada.
+  const conEncargos = async () => (await s.config.leer()).porEncargos.map((x) => x.ruta)
+  encargos =
+    paralelo && s.copias
+      ? new Encargos({
+          datos: s.copias,
+          proyectos: conEncargos,
+          paralelo,
+          ocupada: (carpeta) => conversaciones.ocupadaEn(normalize(carpeta)),
+          chatDe: (carpeta) => conversaciones.idDe(normalize(carpeta)),
+          // Como un paso del avance solo: con su modelo y sin contar como una conversación tuya.
+          mandar: async (carpeta, texto, { nueva, titulo, frente, chat }) => {
+            const ruta = normalize(carpeta)
+            if (!nueva && chat && conversaciones.idDe(ruta) !== chat) {
+              await conversaciones.elegir(ruta, chat)
+              if (conversaciones.idDe(ruta) !== chat) return 'sin-chat'
+            }
+            const modelo = await modeloDelAvance()
+            return conversaciones.seguir(ruta, nueva ? { nueva: true, texto } : { texto }, {
+              motivo: 'avance',
+              paso: titulo,
+              frente,
+              modelo,
+              ia: esDeCodex(modelo) ? 'codex' : 'claude',
+              ...(nueva ? { arranque: Date.now() } : {}),
+            })
+          },
+          detener: (carpeta) => conversaciones.detener(normalize(carpeta)),
+          aLaVez: async () =>
+            apagado.estaArmado || cerrado.estaArmado ? 0 : (await s.config.leer()).avanceSolo.aLaVez,
+          otrosTrabajando: (rutas) =>
+            conversaciones.avanzando().filter((x) => !rutas.some((r) => mismaRuta(r, x.proyecto))).length,
+          hayUso: async () =>
+            Date.now() >= sinUsoHasta[esDeCodex(await modeloDelAvance()) ? 'codex' : 'claude'],
+          ocupadas: () =>
+            [...hablando.keys()].map((ruta) => ({ proyecto: ruta, por: 'se está sincronizando con GitHub' })),
+          alDia: (ruta) => sincronia.alDia(ruta),
+          avisar: (titulo, texto) => {
+            // Las pruebas corren con datos aparte: no le muestran avisos a quien usa la PC.
+            if (process.env.IRIDIUM_DATOS === undefined && Notification.isSupported())
+              new Notification({ title: titulo, body: texto }).show()
+          },
+          alSoltar: (ruta) => {
+            armados?.alTerminarTurno(ruta)
+            subidas.reintentar(ruta)
+            void s.config.leer().then((cf) => {
+              if (!cf.sincroniaApagada.includes(ruta)) void sincronia.mirarYa(ruta)
+            })
+          },
+          registrar: (t) => s.registro.escribir(t),
+        })
+      : null
+  void paraleloListo.then(() => encargos?.iniciar())
+  /** Prende o apaga Trabaja por encargos en un proyecto. El avance solo se apaga al prenderlo y vuelve como estaba. */
+  const ponerPorEncargos = async (ruta: string, prender: boolean): Promise<ResultadoAbrir> => {
+    if (!encargos) return { tipo: 'error', mensaje: 'En paralelo no está disponible.' }
+    await paraleloListo
+    if ((await conEncargos()).includes(ruta) === prender) return { tipo: 'ok' }
+    const falta = await encargos.faltaParaPrender(ruta, prender)
+    if (falta) return { tipo: 'error', mensaje: falta }
+    const c = await s.config.leer()
+    const antes = c.porEncargos.find((x) => x.ruta === ruta)
+    const porEncargos = prender
+      ? [...c.porEncargos, { ruta, avance: !apagadoElAvance(c.avanceApagado, ruta) }]
+      : c.porEncargos.filter((x) => x.ruta !== ruta)
+    const avanceApagado = conProyecto(c.avanceApagado, ruta, prender ? false : antes?.avance !== false)
+    const cf = await s.config.guardar({ porEncargos, avanceApagado })
+    enviar(CANALES.avanceApagadoCambio, cf.avanceApagado)
+    enviar(CANALES.porEncargosCambio, preferenciasDe(cf).porEncargos)
+    celular?.avisar({ que: 'proyectos' })
+    // Las herramientas que tiene una conversación se leen al abrirla: la del proyecto se vuelve a abrir.
+    conversaciones.reabrir(ruta)
+    s.registro.escribir(`Encargos: ${prender ? 'prendido' : 'apagado'} en ${basename(ruta)}`)
+    return { tipo: 'ok' }
+  }
+  ipcMain.handle(CANALES.ponerPorEncargos, async (_, ruta: unknown, prender: unknown) =>
+    ponerPorEncargos(await proyecto(ruta), z.boolean().parse(prender)),
+  )
 
   /** El mapa de un proyecto, para Frentes en la ventana y en el celular. */
   const leerMapa = async (r: string): Promise<MapaProyecto> => {
@@ -1873,7 +1988,9 @@ export function registrarPuente(s: Servicios): Puente {
   const candidatosListos = async () => {
     const lista = await listaDelAvance()
     if (lista.tipo !== 'lista') return []
-    return candidatosDe(lista.proyectos, {
+    // Con la carpeta en manos de un frente (D-414), las respuestas esperan a que la suelte.
+    const libres = lista.proyectos.filter((p) => !encargos?.tomada(p.ruta))
+    return candidatosDe(libres, {
       enMarcha: () => conversaciones.enMarcha(),
       usadaAfuera: (ruta) => conversaciones.usadaAfuera(ruta),
       pendientes: async (ruta) => {
@@ -1900,7 +2017,7 @@ export function registrarPuente(s: Servicios): Puente {
     },
     arrancar: async (ruta, marca) => {
       await sincronia.alDia(ruta)
-      return conversaciones.seguir(ruta, { nueva: true }, { arranque: marca })
+      await conversaciones.seguir(ruta, { nueva: true }, { arranque: marca })
     },
     plan: () => planDelMotor(),
     planCodex: () => planDeCodex(estadoMotor.codex?.plan),
@@ -2025,7 +2142,11 @@ export function registrarPuente(s: Servicios): Puente {
       const c = await s.config.leer()
       return { ...c.avanceSolo, modelo: modeloElegidoDelAvance(c) }
     },
-    apagados: async () => (await s.config.leer()).avanceApagado,
+    // Un proyecto que trabaja por encargos no lo toma el avance solo, diga lo que diga su interruptor (D-414).
+    apagados: async () => {
+      const c = await s.config.leer()
+      return c.porEncargos.reduce((a, x) => conProyecto(a, x.ruta, false), c.avanceApagado)
+    },
     usoActual: () => uso.get(),
     leerUso: () => leerUsoDeNuevo(),
     bandeja: () => candidatosListos(),
@@ -2075,7 +2196,7 @@ export function registrarPuente(s: Servicios): Puente {
     arrancar: async (ruta, marca, texto, paso, ia, frente) => {
       // Una copia recién abierta sale de la base al día: no hace falta ponerse al día (D-274 › 4).
       if (!paralelo?.deQuien(ruta)) await sincronia.alDia(ruta)
-      return conversaciones.seguir(
+      await conversaciones.seguir(
         ruta,
         { nueva: true, ...(texto ? { texto } : {}) },
         { arranque: marca, motivo: 'avance', paso, frente, ia, modelo: await modeloDelAvance() },
@@ -2289,6 +2410,7 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.uso, () => uso.get())
   ipcMain.handle(CANALES.cerrarIgual, async () => {
     s.registro.escribir(`Cerrar igual: se frenan ${conversaciones.enMarcha().length} sesiones`)
+    encargos?.cerrando()
     await conversaciones.detenerTodo()
     s.cerrarVentana()
   })
@@ -2357,11 +2479,15 @@ export function registrarPuente(s: Servicios): Puente {
     if (copia?.porAvance) await paralelo?.delUsuario(carpeta)
     const texto =
       copia && !pedido.texto?.trim() && !pedido.adjuntos?.length ? paralelo?.mensajeContinuar(carpeta) : null
-    await conversaciones.seguir(carpeta, {
-      ...(texto ? { texto } : pedido.texto !== undefined ? { texto: pedido.texto } : {}),
-      ...(pedido.nueva !== undefined ? { nueva: pedido.nueva } : {}),
-      ...(pedido.adjuntos?.length ? { adjuntos: pedido.adjuntos } : {}),
-    })
+    const mandar = () =>
+      conversaciones.seguir(carpeta, {
+        ...(texto ? { texto } : pedido.texto !== undefined ? { texto: pedido.texto } : {}),
+        ...(pedido.nueva !== undefined ? { nueva: pedido.nueva } : {}),
+        ...(pedido.adjuntos?.length ? { adjuntos: pedido.adjuntos } : {}),
+      })
+    // En la copia de un encargo, tu mensaje es parte de ese encargo: lo retoma o abre otro si ya había terminado.
+    if (copia?.encargo && encargos) await encargos.escribio(copia.carpeta, pedido.texto?.trim() ?? '', mandar)
+    else await mandar()
   }
   ipcMain.handle(CANALES.seguir, async (_, ruta: unknown, pedido: unknown) => {
     const valido = Pedido.parse(pedido)
@@ -3388,7 +3514,7 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.abrirDiseno, async (_, ruta: unknown) => {
     const r = await proyecto(ruta)
     // Lo que nadie abrió en 30 días va solo a la papelera (D-353), salvo con la IA del proyecto trabajando.
-    if (s.abiertosDiseno && !conversaciones.enMarcha().includes(r))
+    if (s.abiertosDiseno && !iaEnMarcha(r))
       await juntarOlvidadas(r, s.abiertosDiseno, s.papeleraDiseno).catch(() => 0)
     return vistaDiseno(r, `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(r)}/`, s.vistos, s.papeleraDiseno)
   })
@@ -3469,7 +3595,7 @@ export function registrarPuente(s: Servicios): Puente {
   // Quedarme con esta (DS-5): lo de antes queda en Git y lo que se saca va a la papelera de Diseño (T-260).
   ipcMain.handle(CANALES.quedarmeConVersion, async (_, ruta: unknown, maqueta: unknown, version: unknown) => {
     const r = await proyecto(ruta)
-    if (conversaciones.enMarcha().includes(r)) throw new Error('La IA de ese proyecto está trabajando')
+    if (iaEnMarcha(r)) throw new Error('La IA de ese proyecto está trabajando')
     await quedarmeConVersion(
       r,
       ArchivoMaqueta.parse(maqueta),
@@ -3481,18 +3607,18 @@ export function registrarPuente(s: Servicios): Puente {
   // Elegir o descartar una dirección (DS-5): lo que se va, a la papelera; los tokens de hoy quedan como una dirección.
   ipcMain.handle(CANALES.elegirDireccion, async (_, ruta: unknown, archivo: unknown) => {
     const r = await proyecto(ruta)
-    if (conversaciones.enMarcha().includes(r)) throw new Error('La IA de ese proyecto está trabajando')
+    if (iaEnMarcha(r)) throw new Error('La IA de ese proyecto está trabajando')
     return elegirDireccion(r, ArchivoMaqueta.parse(archivo), papeleraDe(r))
   })
   ipcMain.handle(CANALES.descartarDireccion, async (_, ruta: unknown, archivo: unknown) => {
     const r = await proyecto(ruta)
-    if (conversaciones.enMarcha().includes(r)) throw new Error('La IA de ese proyecto está trabajando')
+    if (iaEnMarcha(r)) throw new Error('La IA de ese proyecto está trabajando')
     await descartarDireccion(r, ArchivoMaqueta.parse(archivo), papeleraDe(r))
   })
   // Recuperar de la papelera de Diseño (T-260): vuelve a su lugar o, si está ocupado, como otra versión o con otro nombre.
   ipcMain.handle(CANALES.recuperarDePapelera, async (_, ruta: unknown, id: unknown) => {
     const r = await proyecto(ruta)
-    if (conversaciones.enMarcha().includes(r)) throw new Error('La IA de ese proyecto está trabajando')
+    if (iaEnMarcha(r)) throw new Error('La IA de ese proyecto está trabajando')
     const destino = await s.papeleraDiseno.recuperar(
       r,
       z
@@ -3578,10 +3704,15 @@ export function registrarPuente(s: Servicios): Puente {
   // Lo regenerable se borra; el resto va a la papelera de Windows (o, en las pruebas, a `IRIDIUM_PAPELERA`).
   const planes = new Map<string, PlanEliminacion>()
   const trabajando = (r: string) => conversaciones.enMarcha().some((c) => normalize(c) === r)
+  /** Con encargos sin terminar no se elimina: sus copias quedarían sueltas. */
+  const faltaParaEliminar = async (r: string): Promise<string | null> =>
+    (await conEncargos()).includes(r) ? ((await encargos?.faltaParaPrender(r, false)) ?? null) : null
   ipcMain.handle(CANALES.planEliminarProyecto, async (_, ruta: unknown): Promise<ResultadoPlanEliminar> => {
     const r = await deLaRaiz(ruta)
     if (trabajando(r))
       return { tipo: 'error', mensaje: 'La IA de ese proyecto está trabajando: frénala primero.' }
+    const falta = await faltaParaEliminar(r)
+    if (falta) return { tipo: 'error', mensaje: falta }
     const p = await prepararEliminacion(await raiz(), r, undefined)
     if (!p.ok) return { tipo: 'error', mensaje: p.mensaje }
     const plan = await medirRegenerables(p.ruta, p.plan)
@@ -3596,6 +3727,8 @@ export function registrarPuente(s: Servicios): Puente {
       return { tipo: 'error', mensaje: 'Primero hay que revisar la carpeta: vuelve a elegir Eliminar.' }
     if (trabajando(r))
       return { tipo: 'error', mensaje: 'La IA de ese proyecto está trabajando: frénala primero.' }
+    const falta = await faltaParaEliminar(r)
+    if (falta) return { tipo: 'error', mensaje: falta }
     s.registro.escribir(`Eliminar: ${basename(r)}`)
     const hecho = await ejecutarEliminacion(await raiz(), r, plan, undefined, aLaPapelera)
     if (hecho.ok) {
@@ -3606,6 +3739,11 @@ export function registrarPuente(s: Servicios): Puente {
         const { [r]: _, ...otros } = c.ajustesIa
         await s.config.guardar({ ajustesIa: otros })
       }
+      if (c.porEncargos.some((x) => x.ruta === r)) {
+        const cf = await s.config.guardar({ porEncargos: c.porEncargos.filter((x) => x.ruta !== r) })
+        enviar(CANALES.porEncargosCambio, preferenciasDe(cf).porEncargos)
+      }
+      await encargos?.olvidar(r).catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`))
       await demo.eliminado(r).catch((e: unknown) => s.registro.escribir(`Demo: ${motivo(e)}`))
     }
     return ficha(r, hecho)
@@ -3722,8 +3860,12 @@ export function registrarPuente(s: Servicios): Puente {
 
   return {
     comentarios,
-    enMarcha: () => conversaciones.enMarcha(),
-    pedirCierre: (pedido) => enviar(CANALES.pedirCierre, pedido),
+    enMarcha: () => [...conversaciones.enMarcha(), ...programasDeEncargos()],
+    pedirCierre: (pedido) =>
+      enviar(CANALES.pedirCierre, {
+        ...pedido,
+        encargos: pedido.trabajando.filter((r) => paralelo?.deQuien(r)?.encargo).length,
+      }),
     alVolver() {
       if (estadoMotor.tipo === 'listo') void uso.alVolver()
     },
@@ -3731,7 +3873,7 @@ export function registrarPuente(s: Servicios): Puente {
       // Lo último que manda la ventana al cerrarse llega un instante después: se le da ese momento.
       await new Promise((r) => setTimeout(r, 150))
       await Promise.race([
-        Promise.all([...enCurso, subidas.subirTodo(), enlaces.guardarYa()]),
+        Promise.all([...enCurso, subidas.subirTodo(), enlaces.guardarYa(), encargos?.guardarYa()]),
         new Promise((r) => setTimeout(r, 3000)),
       ])
     },
@@ -3749,6 +3891,21 @@ export function registrarPuente(s: Servicios): Puente {
       await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])
       return enDisco.rutas.ideas
     },
+    encargosParaIa: {
+      async rol(carpeta) {
+        await paraleloListo
+        return (await encargos?.rol(normalize(carpeta))) ?? null
+      },
+      async usar(carpeta, herramienta, args) {
+        await paraleloListo
+        return (
+          (await encargos?.paraIa(normalize(carpeta), herramienta, args)) ?? {
+            ok: false,
+            texto: 'Este proyecto no trabaja por encargos.',
+          }
+        )
+      },
+    },
     async enlacesParaIa(carpeta, herramienta, args) {
       await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])
       const igual = (a: string, b: string) => normalize(a).toLowerCase() === normalize(b).toLowerCase()
@@ -3761,6 +3918,7 @@ export function registrarPuente(s: Servicios): Puente {
       return enlaces.paraIa(herramienta, args, { tipo: 'proyecto', carpeta: p.carpeta })
     },
     cerrar() {
+      encargos?.cerrando()
       void celular?.cerrar()
       arranque.cerrar()
       avance.cerrar()

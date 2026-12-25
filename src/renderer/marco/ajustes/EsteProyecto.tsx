@@ -117,8 +117,11 @@ function Actualizacion({ cambiar }: PropsSeccion) {
 function AvanceDelProyecto({ cambiar }: PropsSeccion) {
   const ruta = usarEstado((s) => s.proyectoAbierto)
   const apagados = usarEstado((s) => s.preferencias.avanceApagado)
+  const porEncargos = usarEstado((s) => s.preferencias.porEncargos)
   if (!ruta) return null
-  const prendido = !apagados.proyectos.includes(ruta)
+  // Por encargos (D-414) no avanza solo: se saca desde el menú de su tarjeta.
+  const conEncargos = porEncargos.includes(ruta)
+  const prendido = !conEncargos && !apagados.proyectos.includes(ruta)
   return (
     <Ajuste
       titulo="Avance solo"
@@ -133,6 +136,7 @@ function AvanceDelProyecto({ cambiar }: PropsSeccion) {
           aria-checked={prendido}
           aria-labelledby="ajuste-avance-proyecto"
           checked={prendido}
+          disabled={conEncargos}
           onChange={(e) =>
             void cambiar({
               avanceApagado: {
@@ -147,8 +151,9 @@ function AvanceDelProyecto({ cambiar }: PropsSeccion) {
         {prendido ? 'Prendido' : 'Apagado'}
       </label>
       <span className="expl">
-        Apagado, no toma nada de este proyecto, tampoco tus respuestas. Mientras el de Ajustes › Capacidades
-        esté apagado, no avanza en ningún proyecto.
+        {conEncargos
+          ? 'Este proyecto trabaja por encargos: el avance solo no lo toma. Se saca con el clic derecho en su tarjeta.'
+          : 'Apagado, no toma nada de este proyecto, tampoco tus respuestas. Mientras el de Ajustes › Capacidades esté apagado, no avanza en ningún proyecto.'}
       </span>
     </Ajuste>
   )

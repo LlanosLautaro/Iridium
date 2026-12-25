@@ -641,7 +641,7 @@ export function ConfirmarCierre() {
   }, [cierre, ponerCierre])
   if (!cierre) return null
   const nombres = cierre.trabajando.map((r) => tarjetaDe(lista, r)?.nombre ?? r.split(/[\\/]/).pop() ?? r)
-  const { titulo, texto } = textoDeCierre(nombres, cierre.consolas, reiniciando)
+  const { titulo, texto } = textoDeCierre(nombres, cierre.consolas, reiniciando, cierre.encargos)
   return (
     <div className="velo capa-cuadro">
       <div

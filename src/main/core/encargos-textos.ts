@@ -1,0 +1,246 @@
+// Lo que se les dice a las IA de los encargos (T-339, D-414; `modulos/paralelo/encargos.md`): el mensaje con que empieza
+// un frente, los que lo despiertan, lo que ve el chat del proyecto y cómo se lee lo que pasan a las herramientas.
+import {
+  type Aviso,
+  type Borrador,
+  corriendo,
+  type DatosEncargos,
+  type Encargo,
+  loQueCambia,
+  mismoProyecto,
+  queEspera,
+  type Situacion,
+  terminado,
+  turnosDe,
+} from './encargos'
+
+export type HerramientaEncargos = 'frentes_ver' | 'encargo' | 'turno' | 'correr' | 'encargo_cerrar'
+/** Quién usa las herramientas: el chat del proyecto o la IA de un frente con su encargo. */
+export type RolEncargos = 'chat' | 'frente'
+
+const lista = (xs: readonly string[]) => xs.map((x) => `\`${x}\``).join(', ')
+const corta = (xs: readonly string[], n = 12) =>
+  xs.length > n ? `${lista(xs.slice(0, n))} y ${xs.length - n} más` : lista(xs)
+
+/** Cómo se trabaja un encargo: va en su primer mensaje, porque el framework todavía no lo dice. */
+function comoSeTrabaja(proyecto: string, e: Encargo): string {
+  const mete = loQueCambia(e).length > 0
+  return [
+    '## Cómo se trabaja',
+    '1. Prepara todo en esta copia y guárdalo en git. La carpeta del proyecto es ' +
+      `\`${proyecto}\`: puedes leerla, y no cambies nada en ella sin su turno.`,
+    `2. ${mete ? 'Cuando lo tengas listo' : 'Si necesitas trabajar en la carpeta del proyecto'}, pide la carpeta con ` +
+      `\`turno\`${e.motor ? ' (con `motor: true` si vas a abrir el motor)' : ''}. Antes de dártela, Iridium junta tu ` +
+      'copia y lleva lo que entregas. Pídela con todo preparado: mientras la tienes, los demás frentes esperan.',
+    '3. Con la carpeta, trabaja en ella por su ruta, solo sobre lo que dice el encargo, y guarda en git nombrando tus ' +
+      'archivos (nunca `git add -A`: otra IA puede tener algo suyo ahí). El motor y las pruebas pesadas se abren con ' +
+      '`correr`, nunca por tu cuenta.',
+    '4. Suéltala con `turno` apenas termines de usarla. Si hay que corregir, suéltala, corrige en tu copia y vuelve a ' +
+      'pedirla: ir y volver no cuesta nada.',
+    '5. Los documentos de tu frente se escriben en la copia, después de soltarla.',
+    '6. Al terminar, `encargo_cerrar` con el resumen. Si una herramienta te dice que esperes, termina tu respuesta: ' +
+      'Iridium te escribe cuando te toque.',
+  ].join('\n')
+}
+
+export interface DatosMensaje {
+  proyecto: string
+  /** Lo que pidió traer y no estaba. */
+  faltan?: readonly string[]
+  /** Su copia ya tiene trabajo de antes, de una conversación que se perdió. */
+  sigue?: boolean
+}
+
+/** El primer mensaje de la conversación de un encargo. */
+export function mensajeDeEncargo(e: Encargo, m: DatosMensaje): string {
+  const partes = [
+    `Encargo ${e.id}: ${e.titulo} (frente ${e.frente}, \`docs/modulos/${e.frente}/\`).`,
+    `## Qué lograr\n${e.lograr}`,
+  ]
+  if (e.sabe) partes.push(`## Lo que ya se sabe\n${e.sabe}`)
+  if (e.comprobar) partes.push(`## Cómo se comprueba\n${e.comprobar}`)
+  if (e.noTocar) partes.push(`## Qué no tocar\n${e.noTocar}`)
+  const archivos: string[] = []
+  if (e.cambia.length) archivos.push(`- Cambias en el proyecto: ${lista(e.cambia)}`)
+  if (e.trae.length) archivos.push(`- Ya están en tu copia, traídos del proyecto: ${lista(e.trae)}`)
+  for (const x of e.entrega)
+    archivos.push(`- Entregas: \`${x.de}\` de tu copia va a \`${x.a}\` del proyecto (lo lleva Iridium)`)
+  if (e.hoja)
+    archivos.push(
+      `- La hoja de datos, \`${e.hoja}\`: medidas, ejes, puntos de agarre y nombres de lo que entregas, para que otra ` +
+        'IA lo use sin abrirlo. Sin ella no se da la carpeta',
+    )
+  if (m.faltan?.length) archivos.push(`- No estaban en el proyecto: ${lista(m.faltan)}`)
+  if (archivos.length) partes.push(`## Archivos\n${archivos.join('\n')}`)
+  partes.push(comoSeTrabaja(m.proyecto, e))
+  if (m.sigue)
+    partes.push(
+      'Este encargo ya se había empezado y su conversación se perdió: antes de seguir, mira en git y en la copia qué ' +
+        'quedó hecho.',
+    )
+  return partes.join('\n\n')
+}
+
+function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
+  switch (a.por) {
+    case 'turno':
+      return (
+        `Ya tienes la carpeta del proyecto (\`${proyecto}\`), con tu copia junta y lo que entregas en su lugar. Haz lo ` +
+        'que te faltaba y suéltala con `turno`.'
+      )
+    case 'programa':
+      return `Terminó «${a.detalle ?? 'lo que corría'}». Mira cómo salió con \`correr\`, sin orden.`
+    case 'negado':
+      return `No se te pudo dar la carpeta: ${a.detalle ?? 'algo no coincide'}. Arréglalo en tu copia y vuelve a pedirla.`
+    case 'soltar':
+      return (
+        `El usuario abrió ${a.detalle ?? 'su motor'} en la PC. Guarda lo tuyo, cierra lo que abriste y suelta la carpeta ` +
+        'con `turno` cuanto antes; después la vuelves a pedir.'
+      )
+    case 'cerrar':
+      return (
+        `Terminaste de responder sin cerrar el encargo ${e.id} ni decir qué esperas. Si está hecho, ciérralo con ` +
+        '`encargo_cerrar`; si no, sigue. Si necesitas algo del usuario, déjalo como Q-n en el `estado.md` de tu frente ' +
+        'y ciérralo diciendo en el resumen qué falta.'
+      )
+  }
+}
+
+/** El mensaje que despierta a un frente quieto. */
+export function mensajeDeAvisos(e: Encargo, avisos: readonly Aviso[], proyecto: string): string {
+  return avisos.map((a) => avisoEnTexto(a, e, proyecto)).join('\n\n')
+}
+
+/** El que retoma uno que se cortó o se frenó, en su misma conversación. */
+export function mensajeRetomar(e: Encargo, tieneLaCarpeta: boolean, proyecto: string): string {
+  return (
+    `El encargo ${e.id} se cortó sin terminar. Revisa qué quedó hecho y sigue. ` +
+    (tieneLaCarpeta
+      ? `Todavía tienes la carpeta del proyecto (\`${proyecto}\`): termina lo que hacías en ella y suéltala.`
+      : 'No tienes la carpeta del proyecto: si la necesitas, pídela con `turno`.')
+  )
+}
+
+// ── Lo que ve el chat del proyecto ───────────────────────────────────────────────────────────────────────────────
+
+const ESTADO: Record<Encargo['estado'], string> = {
+  cola: 'en la cola',
+  trabajando: 'trabajando',
+  hecho: 'hecho',
+  frenado: 'frenado',
+  cancelado: 'cancelado',
+}
+
+/** `frentes_ver`. */
+export function textoDeFrentes(
+  d: DatosEncargos,
+  proyecto: string,
+  s: Situacion,
+  frentes: readonly string[],
+): string {
+  const suyos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto))
+  const abiertos = suyos.filter((e) => !terminado(e)).sort((a, b) => a.orden - b.orden)
+  const partes: string[] = []
+  partes.push(
+    abiertos.length
+      ? `Encargos abiertos:\n${abiertos
+          .map((e) => {
+            const espera = queEspera(d, e.id, s)
+            const cambia = loQueCambia(e)
+            const estado = e.estado === 'cola' && e.cortado ? 'se cortó y sigue solo' : ESTADO[e.estado]
+            return (
+              `- ${e.id} «${e.titulo}» (${e.frente}): ${estado}.${espera ? ` ${espera}.` : ''}` +
+              `${cambia.length ? ` Cambia ${corta(cambia, 6)}.` : ''}`
+            )
+          })
+          .join('\n')}`
+      : 'No hay encargos abiertos.',
+  )
+  const nombre = (id: string) =>
+    id === 'chat' ? 'el chat del proyecto' : `${id} «${d.encargos.find((e) => e.id === id)?.titulo ?? ''}»`
+  const turnos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
+  const QUE = { carpeta: 'La carpeta del proyecto', motor: 'El motor', pruebas: 'Las pruebas pesadas' }
+  for (const t of turnos)
+    partes.push(
+      `${QUE[t.que]}: ${mismoProyecto(t.proyecto, proyecto) ? nombre(t.encargo) : 'un frente de otro proyecto'}` +
+        `${t.paso === 'dando' ? ', se está preparando' : t.paso === 'retenido' ? ', sin nadie trabajando' : ''}.`,
+    )
+  if (!turnos.length) partes.push('Nadie tiene la carpeta, el motor ni las pruebas.')
+  const ultimos = suyos.filter((e) => e.estado === 'hecho' && e.juntado !== undefined).slice(-5)
+  if (ultimos.length)
+    partes.push(
+      `Los últimos que terminaron:\n${ultimos.map((e) => `- ${e.id} «${e.titulo}» (${e.frente}): ${e.resumen ?? ''}`).join('\n')}`,
+    )
+  partes.push(
+    frentes.length ? `Los frentes del proyecto: ${lista(frentes)}.` : 'El proyecto todavía no tiene frentes.',
+  )
+  return partes.join('\n\n')
+}
+
+/** Lo que va delante del próximo mensaje del usuario al chat del proyecto; null si no hay nada que contar. */
+export function novedadesEnTexto(
+  d: DatosEncargos,
+  proyecto: string,
+  sinContar: readonly Encargo[],
+): string | null {
+  const lineas = sinContar.map((e) =>
+    e.estado === 'hecho'
+      ? `- ${e.id} «${e.titulo}» (${e.frente}) terminó y ya está junto: ${e.resumen ?? ''}`
+      : `- ${e.id} «${e.titulo}» (${e.frente}) quedó frenado${
+          e.frenadoPor === 'usuario'
+            ? ' porque el usuario lo detuvo'
+            : `: ${e.frenadoPor === 'error' ? 'falló' : 'no cerró ni dijo qué esperaba'}, y no sigue solo`
+        }`,
+  )
+  const chat = { proyecto, encargo: 'chat' }
+  if (turnosDe(d, chat).some((t) => t.que === 'carpeta'))
+    lineas.push(
+      '- La carpeta del proyecto la tienes tú: mira si quedó algo a medias, guárdalo en git y suéltala con `turno`. ' +
+        'Mientras tanto, los frentes esperan',
+    )
+  for (const p of corriendo(d, chat)) lineas.push(`- Sigue corriendo «${p.orden}», que lanzaste tú`)
+  return lineas.length ? lineas.join('\n') : null
+}
+
+// ── Leer lo que pasa la IA ───────────────────────────────────────────────────────────────────────────────────────
+
+const textoDe = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
+const textosDe = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : typeof v === 'string' ? [v] : []
+
+/** Lo que nombra un encargo de lo que pasó la IA; lo que no vino, no está. */
+export function leerCambios(args: Record<string, unknown>): Partial<Omit<Borrador, 'proyecto' | 'frente'>> {
+  const c: Partial<Omit<Borrador, 'proyecto' | 'frente'>> = {}
+  for (const k of ['titulo', 'lograr', 'sabe', 'comprobar', 'noTocar', 'hoja'] as const)
+    if (typeof args[k] === 'string' && (k !== 'hoja' || textoDe(args[k]))) c[k] = textoDe(args[k])
+  for (const k of ['cambia', 'trae', 'despuesDe'] as const)
+    if (args[k] !== undefined) c[k] = textosDe(args[k])
+  if (Array.isArray(args.entrega))
+    c.entrega = args.entrega.map((x) => {
+      const p = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>
+      return { de: textoDe(p.de), a: textoDe(p.a) || textoDe(p.de) }
+    })
+  if (typeof args.motor === 'boolean') c.motor = args.motor
+  if (args.tamano === 'chico' || args.tamano === 'mediano' || args.tamano === 'grande') c.tamano = args.tamano
+  return c
+}
+
+/** Un encargo nuevo, con lo que falte vacío: `dejar` dice qué. */
+export function leerBorrador(args: Record<string, unknown>, proyecto: string): Borrador {
+  return {
+    proyecto,
+    frente: textoDe(args.frente),
+    titulo: '',
+    lograr: '',
+    sabe: '',
+    comprobar: '',
+    noTocar: '',
+    cambia: [],
+    trae: [],
+    entrega: [],
+    motor: false,
+    tamano: 'mediano',
+    despuesDe: [],
+    ...leerCambios(args),
+  }
+}

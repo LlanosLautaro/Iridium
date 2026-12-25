@@ -17,6 +17,8 @@ export interface FinDeTrabajo {
   avance: boolean
   /** Se cortó por el uso agotado (D-194): cuándo se libera, si se sabe. */
   agotado?: { libera: number | null; codex?: boolean }
+  /** Por qué falló, si se sabe: un encargo no trata igual un corte que un error (D-414). */
+  falla?: 'sin-sesion' | 'uso-agotado' | 'sin-conexion' | 'perdida' | 'sin-codex' | 'falla'
   /** Lo hizo Codex (OA-I3): su uso se lee de nuevo. */
   codex?: boolean
 }

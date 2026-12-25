@@ -162,6 +162,8 @@ En el menú de la tarjeta, debajo de «Avanza sola»: **Trabaja por encargos (en
 - **`src/main/infra/papelera.ts`:** la copia de antes, con un nombre por entrega (el de hoy es uno por copia: la segunda vuelta pisaría la primera), sin saltear lo que el proyecto «ya tiene» y sin el aviso de que nadie llevó esos archivos.
 - **`src/main/infra/programas.ts`** (nuevo): lanzar, seguir y cerrar un programa, y encontrar un motor ajeno.
 - **`src/main/app/encargos.ts`** (nuevo): el que hace.
+- **`src/main/core/encargos-textos.ts`** (nuevo): lo que se le escribe a cada frente y al chat del proyecto.
+- **`src/main/core/mcp-encargos.ts`** (nuevo): cómo se presentan las herramientas.
 - **`src/main/app/paralelo.ts`:** abrir y cerrar una copia para un encargo, y juntar a pedido.
 - **`src/main/core/mcp-iridium.ts`, `src/main/app/mcp-iridium.ts`:** las herramientas, según el proyecto.
 - **`src/main/app/conversacion.ts`:** mandar por un encargo (con el modelo del avance, sin contar como tuyo), avisar cómo terminó el turno y sumar las novedades a tu mensaje.
@@ -209,6 +211,19 @@ Las tres primeras no cambian nada de lo que usas hoy.
 - **Mirar todo lo que corre tarda entre medio segundo y uno:** una sola lista sirve para todos los programas y para el motor ajeno.
 - **De un motor ajeno se sabe el proyecto solo si se abrió con la ruta entera.** Si no, frena el motor pero no la carpeta.
 - **Escondida va la consola.** La ventana propia de lo que abra (el editor, el juego) la esconde el script del proyecto, como ya hacen sus pruebas.
+
+### PA-I16 (2026-12-24)
+- **Uno cuya copia se está abriendo ya cuenta como en marcha:** si no, dos que cambian lo mismo arrancaban a la vez en esos segundos. También cuenta uno que terminó pero cuya IA sigue escribiendo.
+- **El chat del proyecto no espera la carpeta en la cola.** Si no se le puede dar ahora, se le dice por qué y el pedido se retira: nadie lo despertaría para usarla.
+- **Quién da por visto un archivo que cambió por otro lado:** el frente, al volver a pedir la carpeta con esos archivos en `vistos`. Si cambiaron otra vez desde que se le avisó, no vale y se le dice.
+- **Escribirle a un frente** retoma su encargo. Si ya había terminado y todavía no se juntó, lo reabre; si ya está junto, abre otro con ese mensaje.
+- **Cancelar espera a que termine de darse la carpeta.** A mitad de eso, se juntaba igual lo que se quería descartar.
+- **Un merge sin terminar no se guarda ni se junta:** metería las marcas del choque en el proyecto. El frente lo resuelve; si se canceló, todo se aparta en su rama. Y al volver a escribirle no se le deshace.
+- **Una copia que quedó de un encargo ya terminado se recoge en cada vuelta** (se canceló mientras se abría, o Iridium se cortó), y una a medio borrar se termina de borrar en vez de trabar al frente.
+- **Si se le niega la carpeta siempre por lo mismo, se frena:** a la cuarta vez, o si termina sin cerrar después de que se lo pidieron. Antes podía dar vueltas sin fin gastando uso.
+- **Si su conversación ya no existe al volver,** sigue en una nueva, en la misma copia: recibe el encargo entero y mira en git qué quedó hecho.
+- **El uso agotado se cuenta por IA:** que se acabe el de Claude no frena a los frentes que van con Codex, ni al revés.
+- **El Arranque y las respuestas de la Bandeja** esperan a que un frente suelte la carpeta.
 
 ## Riesgos
 - **Dos IA guardan en git a la vez en la misma carpeta** (el chat del proyecto y el frente con el turno): si git está ocupado, se reintenta, y cada una nombra sus archivos. Se prueba en PA-I17.
