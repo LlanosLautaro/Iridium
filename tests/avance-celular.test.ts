@@ -11,14 +11,16 @@ import type {
   ProyectosCelular,
   ResultadoAvance,
 } from '../src/compartido/celular'
-import type { RenglonArranqueVista, TarjetaProyecto } from '../src/compartido/puente'
+import type { FichaSesion, RenglonArranqueVista, TarjetaProyecto } from '../src/compartido/puente'
 import {
   type AvanceParaCelular,
   avanzaEn,
   avanzoAntes,
   avanzoEn,
+  enMarchaParaCelular,
   proyectoAbierto,
   TEXTO_RESPUESTAS,
+  tambienTrabaja,
 } from '../src/main/app/celular'
 import { archivoCelular } from '../src/main/infra/celular'
 import { redFalsa } from '../src/main/infra/red-local'
@@ -84,6 +86,56 @@ describe('la marca de la fila', () => {
     })
     expect(avanzaEn(ALFA, a2)).toBe('La migración (y 1 más)')
     expect(avanzaEn(BETA, a2)).toBe(TEXTO_RESPUESTAS)
+  })
+})
+
+describe('lo que trabaja sin que se viera (T-351)', () => {
+  const COPIA = 'C:\\copias\\alfa-sonido'
+  const ficha = (ruta: string, o: Partial<FichaSesion> = {}): FichaSesion => ({
+    ruta,
+    estado: 'terminada',
+    preguntas: [],
+    motivo: null,
+    ...o,
+  })
+  const programa = { proyecto: ALFA, copia: COPIA, frente: 'sonido', titulo: 'La lluvia bajo techo' }
+
+  it('el programa de un encargo cuenta aunque su IA no escriba, y no se cuenta dos veces si escribe', () => {
+    const quieta = enMarchaParaCelular([], [ficha(COPIA, { deProyecto: ALFA })], [programa])
+    expect(avanzaEn(ALFA, avance(quieta))).toBe('La lluvia bajo techo')
+    expect(avanzoEn(ALFA, avance(quieta))).toEqual([
+      { texto: 'La lluvia bajo techo', cuando: null, estado: 'en-curso', programa: true },
+    ])
+    const vivo = { proyecto: ALFA, ruta: COPIA, paso: 'La lluvia bajo techo', cuando: 1 }
+    const escribe = ficha(COPIA, { estado: 'trabajando', avance: vivo.paso, deProyecto: ALFA })
+    expect(enMarchaParaCelular([vivo], [escribe], [programa]).vivos).toEqual([vivo])
+  })
+
+  it('una IA que terminó el turno y espera algo de fondo se dice en su proyecto; trabajando, no', () => {
+    const r = enMarchaParaCelular(
+      [],
+      [
+        ficha(COPIA, { deProyecto: ALFA, fondo: ['pnpm test'] }),
+        ficha(BETA, { estado: 'trabajando', fondo: ['pnpm test'] }),
+        ficha('C:\\Proyectos\\Gamma'),
+      ],
+      [],
+    )
+    expect(r.esperan).toEqual([ALFA])
+  })
+
+  it('el chat dice lo que trabaja además de él, sin contarse a sí mismo', () => {
+    const chat = { proyecto: ALFA, ruta: ALFA, paso: 'Un paso', cuando: 1 }
+    const copia = { proyecto: ALFA, ruta: COPIA, paso: 'La lluvia', cuando: 1 }
+    expect(tambienTrabaja(ALFA, avance({ vivos: [chat], tuyas: [ALFA] }))).toBeNull()
+    expect(tambienTrabaja(ALFA, avance({ vivos: [chat, copia], tuyasEnCopias: [ALFA, BETA] }))).toEqual({
+      avances: ['La lluvia'],
+      tuyas: 1,
+    })
+    // Lo que lanzó el chat sigue corriendo sin que nadie escriba.
+    expect(tambienTrabaja(ALFA, avance({ vivos: [{ ...chat, programa: true }] }))?.avances).toEqual([
+      'Un paso',
+    ])
   })
 })
 

@@ -33,10 +33,25 @@ export function lineaDeEstado(c: ConversacionCelular, ahora = Date.now()): strin
     const min = Math.max(0, Math.floor((ahora - c.desde) / 60_000))
     return min < 1 ? 'Trabajando · recién' : `Trabajando · ${min} min`
   }
+  if (c.fondo) return 'Espera lo que dejó corriendo'
   if (c.estado === 'nada') return 'Todavía sin conversación'
   const cuando = c.modificada !== null ? ` a las ${horaDe(c.modificada, ahora)}` : ''
   const base = c.estado === 'error' ? `Se cortó${cuando}` : `Terminó${cuando}`
   return c.tokens ? `${base} · ${textoTokens(c.tokens)}` : base
+}
+
+/** Cuántos pasos o encargos se nombran en el chat, uno por renglón; los demás, contados. */
+const TOPE_TAMBIEN = 3
+
+/** Lo que trabaja en el proyecto además de esta conversación (T-351), un renglón por cosa: con varias, ninguna se tapa. */
+export function lineasTambien(t: NonNullable<ConversacionCelular['tambien']>): string[] {
+  const nombrados = t.avances.length > TOPE_TAMBIEN + 1 ? TOPE_TAMBIEN : t.avances.length
+  const demas = t.avances.length - nombrados
+  return [
+    ...t.avances.slice(0, nombrados).map((a) => `Avanza solo: ${a}`),
+    ...(demas > 0 ? [`Y ${demas} más avanzan solos`] : []),
+    ...(t.tuyas > 0 ? [t.tuyas === 1 ? '1 IA en otro frente' : `${t.tuyas} IA en otros frentes`] : []),
+  ]
 }
 
 /** Las entradas en bloques: cada mensaje tuyo solo y lo de la IA (texto y pasos) junto, como en la PC. */
@@ -338,7 +353,7 @@ export function Conversacion({
   useEffect(() => {
     const h = hilo.current
     if (h) h.scrollTop = h.scrollHeight
-  }, [ultima, c?.entradas.length])
+  }, [ultima, c?.entradas.length, c?.estado])
 
   // Si la IA empieza a trabajar (o termina), se deja la conversación en blanco y se va el aviso de antes; lo escrito queda.
   // biome-ignore lint/correctness/useExhaustiveDependencies: solo cuando cambia el estado.
@@ -359,6 +374,10 @@ export function Conversacion({
   const trabaja = c?.estado === 'trabajando'
   // Sin la PC, lo que se ve es de antes: nada late.
   const enVivo = trabaja && sinPc === null
+  const final = c?.entradas.at(-1)
+  // La de este chat ya lo dice con lo que espera; en la de un frente, lo de los demás no va.
+  const esperaOtra = !!c?.proyecto.espera && !c.fondo && !frente && !general
+  const pasoVivo = final?.tipo === 'paso' && final.vivo
   const enBlanco = pidioNueva && !trabaja && c !== null
   const hayAlgo = texto.trim() !== '' || fotos.length > 0
   const abrirNueva = () => {
@@ -485,7 +504,32 @@ export function Conversacion({
             imagenes={imagenes}
           />
         )}
+        {/* Pensando o escribiendo, sin un paso en curso a la vista: que se vea que sigue (T-351). */}
+        {enVivo && !pasoVivo && <span className="vivo sigue-cel">Trabajando</span>}
       </div>
+      {c && sinPc === null && !enBlanco && (c.fondo || c.tambien || esperaOtra) && (
+        <div className="en-marcha" role="status">
+          {c.fondo && (
+            <span className="linea-marcha">
+              <Icono nombre="reloj" />
+              <span>Espera lo que dejó corriendo: {c.fondo}</span>
+            </span>
+          )}
+          {esperaOtra && (
+            <span className="linea-marcha">
+              <Icono nombre="reloj" />
+              <span>La IA de un frente espera algo que dejó corriendo</span>
+            </span>
+          )}
+          {(c.tambien ? lineasTambien(c.tambien) : []).map((l, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: dos encargos pueden llamarse igual.
+            <span key={`${i}-${l}`} className="linea-marcha verde">
+              <Icono nombre="sync" gira />
+              <span>{l}</span>
+            </span>
+          ))}
+        </div>
+      )}
       {c && c.cola.length > 0 && (
         <div className="cola-cel">
           {c.cola.map((m) => (

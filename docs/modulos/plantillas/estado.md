@@ -93,8 +93,9 @@
 - [x] El catálogo de estilos y movimiento, con la tanda recomendada en la maqueta: 4 estilos y 6 movimientos (T-143, D-369, D-370, PL-I11)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [x] Ver vivos en la Biblioteca los estilos y los movimientos, con «Verlo sin movimiento» (T-289, PL-I12)
-  - [ ] Mirar los estilos y los movimientos vivos (Q-547, chico)
+  - [x] Mirar los estilos y los movimientos vivos (Q-547)
 - [x] La parte de juegos: lo propio de un juego (historia, arte, mundo, motor), partiendo de lo que ya aprendió el juego en marcha (T-149, PL-I13, D-399)
+- [ ] La calidad de los catálogos vivos y cerrar el frente (chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -117,7 +118,7 @@
 | PL-I9 | La UX en maquetas vivas con color desde el hito 4: referencias 04 y 06, la novedad y el control (T-259, D-340) | hecho |
 | PL-I10 | Las guías de diseño: la dirección que no sea la de siempre, el movimiento en el hito 6, el repaso más firme y dónde buscar (T-218, D-369) | hecho |
 | PL-I11 | El catálogo de estilos y movimiento: 4 estilos y 6 movimientos, con sus archivos al lado de la entrada (T-143, D-369, D-370) | hecho |
-| PL-I12 | El catálogo vivo en la Biblioteca: los estilos y los movimientos desde sus archivos, con «Verlo sin movimiento» (T-289) | hecho (tu ojo, en Q-547) |
+| PL-I12 | El catálogo vivo en la Biblioteca: los estilos y los movimientos desde sus archivos, con «Verlo sin movimiento» (T-289) | hecho (probada en Q-547, todo bien) |
 | PL-I13 | La parte de juegos: ocho entradas por tema, solo para juegos (T-149, D-399) | hecho |
 
 ## Log de iteraciones
@@ -332,5 +333,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Procesar lo que digas de los estilos y los movimientos vivos (Q-547): es lo único que queda en la ruta. Lo que enseñe el juego en marcha de acá en más (la arquitectura, el motor con el que sigue) se suma a la entrada de su tema. La biblioteca no lo nombra (D-082).
+La calidad de los catálogos vivos y cerrar el frente: los estilos y los movimientos ya los miraste, todo bien (Q-547). Lo que enseñe el juego en marcha de acá en más (la arquitectura, el motor con el que sigue) se suma a la entrada de su tema. La biblioteca no lo nombra (D-082).
 **Leer antes:** `respuestas/Q-547.md`; este archivo › PL-I12.

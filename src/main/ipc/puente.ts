@@ -6,6 +6,7 @@ import { z } from 'zod'
 import tokensCss from '../../../docs/diseno/tokens.css?raw'
 import { actualizarSolo, avanceEsperaActualizar } from '../../compartido/actualizar'
 import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
+import { avanceDe, conProgramas } from '../../compartido/avanzando'
 import type { EstadoCelular } from '../../compartido/celular'
 import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
@@ -69,7 +70,7 @@ import { Arranque, candidatosDe } from '../app/arranque'
 import { AvanceSolo } from '../app/avance'
 import { abrirEntradaBiblioteca, leerBibliotecaVista } from '../app/biblioteca'
 import { Capacidades } from '../app/capacidades'
-import { frentesCelular, iconoAchicado } from '../app/celular'
+import { enMarchaParaCelular, frentesCelular, iconoAchicado } from '../app/celular'
 import { Comandos } from '../app/comandos'
 import { controlarProyecto } from '../app/control'
 import { Conversaciones } from '../app/conversacion'
@@ -1079,10 +1080,9 @@ export function registrarPuente(s: Servicios): Puente {
         },
         // Lo que avanza solo ahora y lo que tomó hoy (la marca de cada fila y «Avanzó solo»).
         avance: async () => ({
-          vivos: conversaciones.avanzando(),
+          ...enMarchaCelular(),
           renglones: (await arranque.estado()).semana,
           ahora: Date.now(),
-          tuyas: conversaciones.trabajandoTuyas(),
         }),
         // Prenderlo, apagarlo o frenar lo que trabaja (T-320), como Ajustes › Este proyecto y el menú de la tarjeta.
         manejarAvance: {
@@ -1197,7 +1197,12 @@ export function registrarPuente(s: Servicios): Puente {
               avance: avanceDelFrente(f, ruta, c.avanceSolo, c.avanceApagado),
               motivo: motivoSinAvance(f, ruta, c.avanceSolo, c.avanceApagado),
             }),
-            trabajando: frentesTrabajando(ruta, conversaciones.fichas(), copias, misma),
+            trabajando: frentesTrabajando(
+              ruta,
+              conProgramas(conversaciones.fichas(), encargos?.programasEnMarcha() ?? []),
+              copias,
+              misma,
+            ),
           })
         },
         // Diseño en el celular (T-274): las maquetas de la tabla de Pantallas, dibujadas por las ventanas escondidas de
@@ -1531,8 +1536,26 @@ export function registrarPuente(s: Servicios): Puente {
     cerrado.poner(armado, alTerminar !== true)
   })
 
-  /** Las IA tuyas que trabajaban la última vez que se le avisó al celular (T-240). */
-  let trabajandoEnCelular = ''
+  /** Lo que trabajaba la última vez que se le avisó al celular (T-240, T-351). */
+  let trabajandoEnCelular = '{"vivos":[],"esperan":[],"tuyas":[],"tuyasEnCopias":[]}'
+  /** Todo lo que trabaja ahora: tus IA, lo que avanza solo, los programas de los encargos y las que esperan algo de fondo. */
+  const enMarchaCelular = () => {
+    const fichas = conversaciones.fichas()
+    return {
+      ...enMarchaParaCelular(conversaciones.avanzando(), fichas, encargos?.programasEnMarcha() ?? []),
+      tuyas: conversaciones.trabajandoTuyas(),
+      tuyasEnCopias: fichas.flatMap((f) =>
+        f.estado === 'trabajando' && !avanceDe(f) && f.deProyecto ? [f.deProyecto] : [],
+      ),
+    }
+  }
+  /** El celular abierto vuelve a pedir los proyectos si algo empezó o terminó de trabajar. */
+  const avisarSiCambioLoQueTrabaja = () => {
+    const ahora = JSON.stringify(enMarchaCelular())
+    if (ahora === trabajandoEnCelular) return
+    trabajandoEnCelular = ahora
+    celular?.avisar({ que: 'proyectos' })
+  }
   const conversaciones = new Conversaciones({
     motor: s.motor,
     registro: s.sesiones,
@@ -1584,12 +1607,7 @@ export function registrarPuente(s: Servicios): Puente {
       if (copia?.encargo) encargos?.tieneChat(copia.carpeta, conversaciones.idDe(c.ruta))
       apagado.revisar()
       cerrado.revisar()
-      // El celular abierto vuelve a pedir los proyectos si una IA tuya empezó o terminó (su «Trabajando», T-240).
-      const tuyas = conversaciones.trabajandoTuyas().sort().join('|')
-      if (tuyas !== trabajandoEnCelular) {
-        trabajandoEnCelular = tuyas
-        celular?.avisar({ que: 'proyectos' })
-      }
+      avisarSiCambioLoQueTrabaja()
     },
     // La IA de una copia sabe que trabaja en una copia y para qué frente (D-254 › 3).
     // Y el chat del proyecto, que se ponga al día con lo que juntaron sus copias (D-254 › 7).
@@ -1859,7 +1877,10 @@ export function registrarPuente(s: Servicios): Puente {
               if (!cf.sincroniaApagada.includes(ruta)) void sincronia.mirarYa(ruta)
             })
           },
-          alCambiarProgramas: (p) => enviar(CANALES.programasEncargosCambio, p),
+          alCambiarProgramas: (p) => {
+            enviar(CANALES.programasEncargosCambio, p)
+            avisarSiCambioLoQueTrabaja()
+          },
           registrar: (t) => s.registro.escribir(t),
         })
       : null

@@ -1222,6 +1222,48 @@ button.idea {
 .pie-leida .error-leida {
   color: var(--error);
 }
+/* Lo que sigue en marcha (T-351): al final del hilo, que la IA trabaja; arriba del cuadro, lo que corre además. */
+.sigue-cel {
+  font: var(--estilo-meta);
+}
+.en-marcha {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  margin: 0 var(--esp-4) var(--esp-2);
+  font: var(--estilo-meta);
+  color: var(--texto-2);
+}
+.en-marcha .linea-marcha {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+.en-marcha .linea-marcha.verde {
+  color: var(--acento);
+}
+.en-marcha .linea-marcha > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* En «Ahora» de un proyecto: lo que trabaja; tocarlo lleva al chat. */
+.ahora-trabaja {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--esp-1);
+  min-height: var(--alto-control);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
 .nota-conv {
   flex: none;
   margin: 0 var(--esp-4) var(--esp-2);

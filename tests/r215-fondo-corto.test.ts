@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fondoCorto, tareaCorta } from '../src/renderer/secciones/proyecto/fondo'
+import { fondoCorto, tareaCorta } from '../src/compartido/fondo'
 
 // R-215: lo que la IA deja de fondo se nombraba con el comando entero, con el mensaje de commit adentro.
 describe('lo que dejó de fondo, dicho corto (R-215)', () => {

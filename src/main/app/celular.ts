@@ -1,6 +1,7 @@
 // Lo que ve el celular (frente Android, D-255 › 3): las respuestas en su formato, armadas con lo mismo que usa la
 // pantalla de la PC. Sin rutas: cada proyecto va con su identificador (`idDeProyecto`).
 
+import { conProgramas, type ProgramaEnMarcha } from '../../compartido/avanzando'
 import { loQueSeVe, paginaDe } from '../../compartido/captura-juego'
 import type {
   AnteriorCelular,
@@ -31,6 +32,7 @@ import { ENTRADAS_CELULAR } from '../../compartido/celular'
 import type { MaquetaVista, VistaDiseno } from '../../compartido/diseno'
 import { partesDe, tituloDe } from '../../compartido/enlaces'
 import { textoEstado } from '../../compartido/estado-tarjeta'
+import { fondoCorto } from '../../compartido/fondo'
 import {
   EMPEZAR,
   estadoDeFrente,
@@ -60,6 +62,7 @@ import {
   type ConversacionProyecto,
   type Entrada,
   esDeCodex,
+  type FichaSesion,
   type ListaProyectos,
   type PasoCamino,
   type PendientesProyecto,
@@ -84,7 +87,7 @@ export const detalleDeTarjeta = textoEstado
  */
 export interface AvanceParaCelular {
   /** `cuando` es la marca del arranque que abrió esa conversación: la de su renglón. */
-  vivos: { proyecto: string; paso: string; cuando: number | null }[]
+  vivos: PasoVivo[]
   renglones: RenglonArranqueVista[]
   ahora: number
   /**
@@ -92,6 +95,58 @@ export interface AvanceParaCelular {
    * de la carpeta o, en una copia en paralelo, el de la copia (T-240). Sin el avance solo, que va en `vivos`.
    */
   tuyas?: string[]
+  /** De esas, las que trabajan en una copia en paralelo y no en el chat del proyecto (T-351). */
+  tuyasEnCopias?: string[]
+  /** Los proyectos con una IA que terminó su turno y espera lo que dejó corriendo de fondo (T-351). */
+  esperan?: string[]
+}
+
+/** Un paso o un encargo que avanza solo ahora. `ruta`: la carpeta de su IA, el proyecto o su copia. */
+export interface PasoVivo {
+  proyecto: string
+  ruta?: string
+  paso: string
+  cuando: number | null
+  /** Un programa de un encargo que corre sin su IA escribiendo (T-348). */
+  programa?: true
+}
+
+/**
+ * Lo que trabaja ahora, para el celular (T-351), con lo mismo que miran la pestaña y la tarjeta de la PC: los pasos que
+ * avanzan solos, los programas de los encargos que corren sin su IA y las IA que esperan lo que dejaron de fondo.
+ */
+export function enMarchaParaCelular(
+  avanzando: readonly PasoVivo[],
+  fichas: readonly FichaSesion[],
+  programas: readonly ProgramaEnMarcha[],
+): Required<Pick<AvanceParaCelular, 'vivos' | 'esperan'>> {
+  return {
+    vivos: [
+      ...avanzando,
+      ...conProgramas(fichas, programas)
+        .slice(fichas.length)
+        .map((f) => ({
+          proyecto: f.deProyecto ?? f.ruta,
+          ruta: f.ruta,
+          paso: f.avance ?? '',
+          cuando: null,
+          programa: true as const,
+        })),
+    ],
+    esperan: fichas
+      .filter((f) => f.estado !== 'trabajando' && !!f.fondo?.length)
+      .map((f) => f.deProyecto ?? f.ruta),
+  }
+}
+
+/** Lo que trabaja en un proyecto además de su conversación (T-351); null si nada. */
+export function tambienTrabaja(ruta: string, a: AvanceParaCelular): ConversacionCelular['tambien'] | null {
+  const delProyecto = a.vivos.filter((v) => v.proyecto === ruta)
+  // El chat del proyecto ya dice que trabaja; un programa que lanzó sigue corriendo sin que nadie escriba.
+  const esElChat = (v: PasoVivo) => v.ruta === ruta && !v.programa
+  const avances = delProyecto.filter((v) => !esElChat(v)).map((v) => v.paso.trim() || TEXTO_RESPUESTAS)
+  const tuyas = (a.tuyasEnCopias ?? []).filter((r) => r === ruta).length
+  return avances.length + tuyas > 0 ? { avances, tuyas } : null
 }
 
 /** Sin el avance solo (las pruebas viejas, o si no se pudo leer): nada avanza. */
@@ -135,7 +190,12 @@ function tomadosEn(ruta: string, a: AvanceParaCelular): (PasoAvanzado & { cuando
 export function avanzoEn(ruta: string, a: AvanceParaCelular): PasoAvanzado[] {
   const enCurso: PasoAvanzado[] = a.vivos
     .filter((v) => v.proyecto === ruta)
-    .map((v) => ({ texto: v.paso.trim() || TEXTO_RESPUESTAS, cuando: null, estado: 'en-curso' }))
+    .map((v) => ({
+      texto: v.paso.trim() || TEXTO_RESPUESTAS,
+      cuando: null,
+      estado: 'en-curso',
+      ...(v.programa ? { programa: true as const } : {}),
+    }))
   const hoy = comienzoDelDia(a.ahora)
   return [...enCurso, ...tomadosEn(ruta, a).filter((p) => p.cuando >= hoy)]
 }
@@ -277,6 +337,7 @@ export function proyectoCelular(
     avanza: avanzaEn(t.ruta, a),
     icono: t.icono && icono ? icono(t.ruta, t.icono) : null,
     trabajando: (a.tuyas ?? []).filter((r) => r === t.ruta).length,
+    ...(a.esperan?.includes(t.ruta) ? { espera: true as const } : {}),
   }
 }
 
@@ -755,7 +816,7 @@ export function conversacionCelular(
   c: ConversacionProyecto,
   cola: readonly EnColaCelular[],
   colaFrenada: boolean,
-  extra: Pick<ConversacionCelular, 'ia' | 'uso' | 'frente'> = {},
+  extra: Pick<ConversacionCelular, 'ia' | 'uso' | 'frente' | 'tambien'> = {},
 ): ConversacionCelular {
   const trabaja = c.ficha?.estado === 'trabajando'
   const estado: ConversacionCelular['estado'] = trabaja
@@ -786,6 +847,7 @@ export function conversacionCelular(
     colaFrenada: colaFrenada && cola.length > 0,
     // En la copia de un frente se sigue su conversación: una nueva es del proyecto.
     puedeNueva: !extra.frente,
+    ...(!trabaja && c.ficha?.fondo?.length ? { fondo: fondoCorto(c.ficha.fondo) } : {}),
     ...extra,
   }
 }

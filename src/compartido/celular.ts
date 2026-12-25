@@ -102,6 +102,8 @@ export interface ProyectoCelular {
    * PC de antes no lo manda.
    */
   trabajando?: number
+  /** Una IA terminó su turno y espera lo que dejó corriendo para seguir sola (T-351); falta si ninguna. */
+  espera?: true
   /** Es el chat general (la carpeta Ideas), no un proyecto: solo tiene su conversación, sin Continuar (T-320). */
   general?: true
 }
@@ -115,6 +117,8 @@ export interface PasoAvanzado {
   /** Cuándo empezó (ms); null en el que trabaja ahora si no se sabe. */
   cuando: number | null
   estado: 'en-curso' | 'hecho' | 'cortado' | 'sin-uso'
+  /** Es un programa largo de un encargo que corre sin su IA (T-348): se ve, pero Frenar no lo detiene. */
+  programa?: true
   /** Cuántas preguntas te dejó al terminar (T-320); falta si ninguna. */
   preguntas?: number
 }
@@ -604,6 +608,13 @@ export interface ConversacionCelular {
   ia?: IaCelular
   /** Cuánto se usó de la suscripción (T-320); una Iridium de antes no lo manda. */
   uso?: UsoCelular
+  /** Con el turno terminado, lo que la IA dejó corriendo y espera para seguir sola, en una línea (T-351). */
+  fondo?: string
+  /**
+   * Lo que trabaja en el proyecto además de esta conversación (T-351): los pasos y encargos que avanzan solos y cuántas
+   * IA tuyas más. Falta si nada, en la de un frente y en el chat general.
+   */
+  tambien?: { avances: string[]; tuyas: number }
   /** Es la de un frente que trabaja en una copia en paralelo (T-320), no la del proyecto. */
   frente?: { clave: string; nombre: string }
 }

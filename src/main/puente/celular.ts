@@ -94,6 +94,7 @@ import {
   puedeAvanzar,
   SIN_AVANCE,
   sitiosDePreguntas,
+  tambienTrabaja,
   type VistasParaCelular,
 } from '../app/celular'
 import type { ImagenAlAnotar } from '../app/ideas'
@@ -1139,12 +1140,18 @@ export class Celular {
     const ia = await this.d.conversacion?.ia?.(l.ruta, c)
     const uso = this.d.conversacion?.uso?.()
     const avance = await this.avance()
+    const tambien = l.general || l.frente ? null : tambienTrabaja(l.t.ruta, avance)
     return conversacionCelular(
       l.general ? generalCelular(l.t, avance) : proyectoCelular(l.t, avance, this.icono),
       c,
       vista,
       cola?.frenada ?? false,
-      { ...(ia ? { ia } : {}), ...(uso ? { uso } : {}), ...(l.frente ? { frente: l.frente } : {}) },
+      {
+        ...(ia ? { ia } : {}),
+        ...(uso ? { uso } : {}),
+        ...(l.frente ? { frente: l.frente } : {}),
+        ...(tambien ? { tambien } : {}),
+      },
     )
   }
 

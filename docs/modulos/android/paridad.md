@@ -12,7 +12,9 @@ Primero lo que te frena lejos de la PC y ya tiene su parte hecha del lado de la 
 4. **Lo que avanza solo. Hecho el 2026-12-23 (AN-I12, app 0.21.0).** Se frena lo que trabaja, se prende o apaga el avance de un proyecto y se leen los 7 días anteriores. El interruptor general sigue en la PC.
 5. **Frentes, para mirar. Hecho el 2026-12-23 (AN-I15, app 0.22.1).** Se ven los mismos frentes que en la PC y el camino de cada uno: lo hecho, lo que sigue y qué espera. Ordenarlos y abrir su conversación nueva siguen en la PC.
 6. **El chat general. Hecho el 2026-12-23 (AN-I16, app 0.23.1).** Arriba de la lista de Proyectos: la conversación que en la PC está al lado de la grilla, para lo que no es de un proyecto.
-7. **Leer los documentos y comentar una maqueta.** La definición los dejó en la PC; espera tu respuesta. Si los suma, los documentos que nombra la IA en el chat vuelven a ser enlaces.
+7. **Lo que trabaja, a la vista. Hecho el 2026-12-25 (AN-I18, app 0.26.0).** El chat, un proyecto y la lista dicen todo lo que corre: los encargos, sus programas, las IA de otros frentes y lo que se espera.
+8. **El Director.** Que la IA del proyecto se despierte sola ya vale también si le escribes desde el celular: pasa en la PC. Falta su pantalla (quién trabaja, qué espera, frenar y pausar, `diseno/pantallas/movil-hilos.html`); va después de la de la PC, que todavía no está (PA-I24).
+9. **Leer los documentos y comentar una maqueta.** La definición los dejó en la PC; espera tu respuesta. Si los suma, los documentos que nombra la IA en el chat vuelven a ser enlaces.
 
 ## Cómo está cada parte
 | En la PC | En el celular |

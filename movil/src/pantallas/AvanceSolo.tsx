@@ -24,19 +24,24 @@ export function metaDePaso(p: PasoAvanzado): string {
 }
 
 /** Un paso: el robot si trabaja ahora, el tilde si terminó. `accion` reemplaza a «en curso». */
-function Paso({ paso, accion }: { paso: PasoAvanzado; accion?: ReactNode }) {
+function Paso({ paso, accion, sinPc }: { paso: PasoAvanzado; accion?: ReactNode; sinPc?: boolean }) {
   const enCurso = paso.estado === 'en-curso'
   return (
     <li className={accion ? 'paso-hecho con-accion' : 'paso-hecho'}>
-      <span className={paso.estado === 'hecho' || enCurso ? 'senal verde' : 'senal ambar'}>
+      <span
+        className={
+          enCurso && sinPc ? 'senal' : paso.estado === 'hecho' || enCurso ? 'senal verde' : 'senal ambar'
+        }
+      >
         <Icono nombre={enCurso ? 'robot' : paso.estado === 'hecho' ? 'tilde' : 'espera'} />
       </span>
       <span className="que">
-        {enCurso ? `Ahora: ${paso.texto}` : paso.texto}
+        {/* Sin la PC, lo que se ve es de antes: no se sabe si sigue. */}
+        {enCurso ? `${sinPc ? 'La última vez' : 'Ahora'}: ${paso.texto}` : paso.texto}
         {/* Con preguntas, lo de la derecha no entra al lado del texto. */}
         {paso.preguntas && <span className="meta debajo-paso">{metaDePaso(paso)}</span>}
       </span>
-      {accion ?? (!paso.preguntas && <span className="meta">{metaDePaso(paso)}</span>)}
+      {accion ?? (!paso.preguntas && !(enCurso && sinPc) && <span className="meta">{metaDePaso(paso)}</span>)}
     </li>
   )
 }
@@ -97,7 +102,9 @@ export function AvanceSolo({
         error: false,
       })
   }
-  const frenar = avance && vivos.length > 0 && (
+  // Un programa corre sin su IA (T-348): no hay a quién frenar.
+  const frenables = vivos.filter((p) => !p.programa).length
+  const frenar = avance && frenables > 0 && (
     <button
       type="button"
       className="boton secundario frenar"
@@ -105,9 +112,10 @@ export function AvanceSolo({
       onClick={() => void hacer('frenar')}
     >
       <Icono nombre="pausa" />
-      {haciendo === 'frenar' ? 'Frenando…' : vivos.length > 1 ? `Frenar los ${vivos.length}` : 'Frenar'}
+      {haciendo === 'frenar' ? 'Frenando…' : frenables > 1 ? `Frenar los ${frenables}` : 'Frenar'}
     </button>
   )
+  const sola = (vivos.length === 1 && frenar) || undefined
   return (
     <section className="bloque avance-cel">
       <div className="titulo-avance">
@@ -127,12 +135,12 @@ export function AvanceSolo({
           </label>
         )}
       </div>
-      {avance && <p className="gris">{explicacion(avance, vivos.length)}</p>}
+      {avance && <p className="gris">{explicacion(avance, sinPc ? 0 : vivos.length)}</p>}
       {vivos.length > 0 && (
         <ul className="pasos">
           {vivos.map((p, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: dos pasos en curso pueden llamarse igual.
-            <Paso key={`${i}-${p.texto}`} paso={p} accion={vivos.length === 1 ? frenar : undefined} />
+            <Paso key={`${i}-${p.texto}`} paso={p} accion={sola} sinPc={sinPc} />
           ))}
         </ul>
       )}

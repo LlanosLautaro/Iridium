@@ -49,6 +49,7 @@ import {
   filtrarComandos,
 } from '../../../compartido/comandos'
 import { CITA_DEMO } from '../../../compartido/demo-pedidos'
+import { fondoCorto } from '../../../compartido/fondo'
 import { type Animacion, animacionDelTurno, FESTEJA_MS } from '../../../compartido/mascotas'
 import { leerMensaje, type MensajeComentario } from '../../../compartido/mensaje-revision'
 import {
@@ -88,7 +89,6 @@ import { ColaDeMensajes } from './Cola'
 import { idOpcion, LineaEscondido, ListaComandos, useCapacidades, useListaComandos } from './Comandos'
 import { duracionDelTramo, ultimoCuando } from './duracion-tramo'
 import { tocarEnlace } from './enlaces'
-import { fondoCorto } from './fondo'
 import { AvisoCopia, mismaCarpeta, SelectorParalelo, useCopias } from './Paralelo'
 import { Captura } from './Revision'
 import { UsarDesdeConversacion } from './VistaMascota'

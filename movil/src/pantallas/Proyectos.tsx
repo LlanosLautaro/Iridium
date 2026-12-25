@@ -49,7 +49,7 @@ export function Proyectos({
             <span className="cuerpo-p">
               <span className="nombre">{general.nombre}</span>
               <span className="linea">Ideas sueltas y varios proyectos a la vez</span>
-              {(general.trabajando ?? 0) > 0 && (
+              {sinPc === null && (general.trabajando ?? 0) > 0 && (
                 <span className="senal verde trabaja">
                   <Icono nombre="sync" gira />
                   <span>Trabajando</span>
@@ -70,7 +70,9 @@ export function Proyectos({
           <ul className="proyectos">
             {visibles.map((p) => {
               const cuenta = p.preguntas.sinResponder
-              const trabajan = p.trabajando ?? 0
+              // Sin la PC, lo que se ve es de antes: nada trabaja (T-351).
+              const enVivo = sinPc === null
+              const trabajan = enVivo ? (p.trabajando ?? 0) : 0
               return (
                 <li key={p.id}>
                   <button type="button" className="proy" onClick={() => alAbrir(p)}>
@@ -84,7 +86,13 @@ export function Proyectos({
                           <span>{trabajan === 1 ? 'Trabajando' : `${trabajan} trabajando`}</span>
                         </span>
                       )}
-                      {p.avanza && (
+                      {enVivo && p.espera && trabajan === 0 && (
+                        <span className="senal trabaja">
+                          <Icono nombre="reloj" />
+                          <span>Espera algo que dejó corriendo</span>
+                        </span>
+                      )}
+                      {enVivo && p.avanza && (
                         <span className="senal verde avanza">
                           <Icono nombre="robot" />
                           <span>Avanza solo: {p.avanza}</span>

@@ -21,6 +21,7 @@ import type {
   PedidoSeguir,
   TarjetaProyecto,
 } from '../../src/compartido/puente'
+import type { PasoVivo } from '../../src/main/app/celular'
 import { htmlDeMensaje } from '../../src/main/core/sesiones'
 import { archivoCelular } from '../../src/main/infra/celular'
 import { redFalsa } from '../../src/main/infra/red-local'
@@ -183,15 +184,20 @@ let conv: ConversacionFalsa
 /** La carpeta del chat general (T-320); null, una PC que no la tiene. */
 let ideas: TarjetaProyecto | null = null
 let pagina: Page
+/** Lo que avanza solo en el proyecto además del chat (T-351). */
+let vivos: PasoVivo[] = []
+let tuyas: string[] = []
+let enCopias: string[] = []
 
 test.beforeAll(async () => {
   const movil = resolve('movil')
-  execFileSync('npx vite build --logLevel error', {
-    cwd: movil,
-    stdio: 'inherit',
-    shell: true,
-    windowsHide: true,
-  })
+  if (!process.env.IRIDIUM_MOVIL_ARMADA)
+    execFileSync('npx vite build --logLevel error', {
+      cwd: movil,
+      stdio: 'inherit',
+      shell: true,
+      windowsHide: true,
+    })
   dist = join(movil, 'dist')
   navegador = await chromium.launch({
     channel: 'msedge',
@@ -208,6 +214,9 @@ test.beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'iridium-movil-chat-'))
   conv = new ConversacionFalsa()
   ideas = null
+  vivos = []
+  tuyas = [RUTA]
+  enCopias = []
   celular = new Celular({
     certificado: certificadoDeLaPrueba,
     archivo: archivoCelular(join(dir, 'celular.json')),
@@ -224,7 +233,13 @@ test.beforeEach(async () => {
     responder: async () => ({ tipo: 'no-esta' }),
     ideas: async () => ({ tipo: 'ok', ideas: [] }),
     anotar: async () => ({ tipo: 'error', mensaje: 'sin ideas' }),
-    avance: async () => ({ vivos: [], renglones: [], ahora: Date.now(), tuyas: [RUTA] }),
+    avance: async () => ({
+      vivos,
+      renglones: [],
+      ahora: Date.now(),
+      tuyas,
+      tuyasEnCopias: enCopias,
+    }),
     conversacion: conv.para,
     alCambio: () => {},
     registrar: () => {},
@@ -512,6 +527,73 @@ test('un chat nuevo (T-320): en blanco sin mandar nada, volver a la de antes, y 
   await pagina.getByRole('button', { name: 'Continuar' }).click()
   await expect.poll(() => conv.enviados.length).toBe(2)
   expect(conv.enviados[1]).toEqual({})
+})
+
+test('sin la PC, ninguna fila dice que trabaja (T-351)', async () => {
+  vivos = [{ proyecto: RUTA, ruta: RUTA, paso: 'La lluvia', cuando: null }]
+  await emparejar()
+  await expect(pagina.locator('.proy .senal')).toHaveCount(2)
+  await celular.cerrar()
+  await expect(pagina.getByText('Tu PC no responde').first()).toBeVisible({ timeout: 30_000 })
+  await expect(pagina.locator('.proy .senal')).toHaveCount(0)
+
+  // Al abrir con una PC que no contesta, tampoco mientras se espera: nunca aparece una señal de la última vez.
+  await pagina.addInitScript(() => {
+    const w = window as unknown as { huboSenal: boolean }
+    w.huboSenal = false
+    new MutationObserver(() => {
+      if (document.querySelector('.proy .senal')) w.huboSenal = true
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await pagina.reload()
+  await expect(pagina.locator('.proy').first()).toBeVisible()
+  await expect(pagina.getByText('Tu PC no responde').first()).toBeVisible({ timeout: 30_000 })
+  expect(await pagina.evaluate(() => (window as unknown as { huboSenal: boolean }).huboSenal)).toBe(false)
+})
+
+test('lo que sigue en marcha se ve en todos lados (T-351)', async () => {
+  // Pensando, sin un paso en curso: el hilo termina en «Trabajando».
+  conv.entradas = conv.entradas.slice(0, 2)
+  vivos = [{ proyecto: RUTA, ruta: 'C:\\copias\\sonido', paso: 'La lluvia bajo techo', cuando: null }]
+  await emparejar()
+  await pagina.getByRole('button', { name: /Alfa/ }).click()
+  const ahora = pagina.locator('.ahora-trabaja')
+  await expect(ahora).toContainText('Avanza solo: La lluvia bajo techo')
+  await pagina.screenshot({ path: 'test-results/an18-ahora.png' })
+  await ahora.click()
+  await expect(pagina.locator('.sigue-cel')).toHaveText('Trabajando')
+  await expect(pagina.locator('.en-marcha')).toHaveText('Avanza solo: La lluvia bajo techo')
+  await pagina.screenshot({ path: 'test-results/an18-trabajando.png' })
+
+  // Terminó el turno y espera lo que dejó corriendo; el encargo sigue, y el punto de Chat también.
+  conv.ficha = { ...ficha('terminada'), fondo: ['pnpm test'] }
+  tuyas = []
+  // La conversación quieta se vuelve a pedir cada 6 s.
+  await expect(pagina.locator('.nombre-conv')).toContainText('Espera lo que dejó corriendo', {
+    timeout: 10_000,
+  })
+  await expect(pagina.locator('.en-marcha')).toContainText('Espera lo que dejó corriendo: pnpm test')
+  await expect(pagina.locator('.sigue-cel')).toHaveCount(0)
+  await expect(pagina.locator('.abajo-cel .punto-vivo')).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/an18-espera.png' })
+
+  // Con varias a la vez, un renglón por cosa: ninguna se tapa, tampoco las IA de otros frentes.
+  const otro = (paso: string) => ({ proyecto: RUTA, ruta: `C:\\copias\\${paso}`, paso, cuando: null })
+  vivos = [otro('Que se corte la luz con un rayo cerca de la casa'), otro('La escopeta')]
+  enCopias = [RUTA, RUTA]
+  const lineas = pagina.locator('.en-marcha .linea-marcha.verde')
+  await expect(lineas).toHaveCount(3, { timeout: 10_000 })
+  await expect(lineas.nth(1)).toHaveText('Avanza solo: La escopeta')
+  await expect(lineas.nth(2)).toHaveText('2 IA en otros frentes')
+  await pagina.screenshot({ path: 'test-results/an18-varias.png' })
+  enCopias = []
+
+  // Al terminar todo no queda ninguna señal.
+  vivos = []
+  conv.ficha = ficha('terminada')
+  celular.avisar({ que: 'proyectos' })
+  await expect(pagina.locator('.en-marcha')).toHaveCount(0, { timeout: 10_000 })
+  await expect(pagina.locator('.abajo-cel .punto-vivo')).toHaveCount(0)
 })
 
 test('sin la PC: lo último que se vio, sin escribir', async () => {

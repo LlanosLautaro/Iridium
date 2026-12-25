@@ -58,12 +58,13 @@ let pagina: Page
 
 test.beforeAll(async () => {
   const movil = resolve('movil')
-  execFileSync('npx vite build --logLevel error', {
-    cwd: movil,
-    stdio: 'inherit',
-    shell: true,
-    windowsHide: true,
-  })
+  if (!process.env.IRIDIUM_MOVIL_ARMADA)
+    execFileSync('npx vite build --logLevel error', {
+      cwd: movil,
+      stdio: 'inherit',
+      shell: true,
+      windowsHide: true,
+    })
   dist = join(movil, 'dist')
   // Edge pide permiso para que una página le hable a la red local (Local Network Access); en la prueba, sin preguntar.
   navegador = await chromium.launch({

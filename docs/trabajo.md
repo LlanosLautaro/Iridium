@@ -1898,3 +1898,18 @@ Hecho el 2026-12-24: en un juego, Diseño muestra la captura de la pantalla apro
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-25 · Origen: tu mensaje en el chat
 Al actualizar, Iridium decía que un proyecto estaba trabajando y no se veía en ningún lado. Era cierto: un frente había lanzado un programa largo (el juego sacando fotos) y su IA esperaba a que terminara, sin escribir. La pregunta de cierre lo contaba; la pestaña y la tarjeta solo miraban a las IA.
 Hecho el 2026-12-25: mientras corre, la pestaña dice «Trabajando» y la tarjeta «Avanzando sola» con el título del encargo. «Esperar» y Actualizar solo también lo esperan, y la pregunta dice que sigue solo al volver a abrir. Llega con la próxima versión.
+
+## T-349 — hacer que claude tenga su propio mouse
+Estado: nueva · Idea: usuario · Fecha: 2026-12-25
+
+## T-350 — Los comandos en el chat de Android no se están colapsando como los de desktop
+Estado: nueva · Idea: usuario · Fecha: 2026-12-25
+
+## T-351 — Ver en el celular todo lo que trabaja
+Estado: hecho · Frente: Android · Fecha: 2026-12-25 · Origen: tu mensaje en el chat
+En el celular faltaban señales de que la IA trabaja: el chat no decía que había frentes avanzando ni que la IA esperaba algo que dejó corriendo, los programas largos de un encargo no llegaban, y la app no se enteraba de que algo que avanza solo había empezado o terminado.
+Hecho el 2026-12-25: el chat, un proyecto y la lista dicen todo lo que trabaja y lo que se espera, y se ponen al día solos (app 0.26.0, con la próxima versión de Iridium). Comprobado en `evidencia/AN-I18.md`; lo miras en Q-581.
+
+## T-352 — Una pregunta muestra lo que te pide mirar
+Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-25 · Origen: R-228
+Q-547 te pidió mirar los estilos y los movimientos sin mostrarlos, y pensaste que hablaba de otra cosa. La tarjeta muestra las maquetas de Diseño que cita una pregunta, pero no una captura cualquiera del proyecto, como las del evaluador. Que las muestre en la Bandeja y en el celular; y que el framework pida citar lo que hay que mirar en toda prueba de algo que se ve, con su aviso en el control.

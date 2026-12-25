@@ -31,6 +31,7 @@ export function Proyecto({
   alManejarAvance,
   alVerDias,
   alVerFrentes,
+  alVerChat,
 }: {
   fila: ProyectoCelular
   abierto: ProyectoAbierto | null
@@ -47,8 +48,11 @@ export function Proyecto({
   alVerDias: () => void
   /** Abre los frentes con su camino (T-320). */
   alVerFrentes: () => void
+  /** Tocar lo que trabaja ahora lleva al chat (T-351). */
+  alVerChat: () => void
 }) {
   const preguntas = abierto?.preguntas ?? []
+  const trabajan = fila.trabajando ?? 0
   const frenan = preguntasQueFrenan(preguntas, esperando)
   return (
     <div className="pantalla con-abajo">
@@ -62,6 +66,16 @@ export function Proyecto({
         {sinPc !== null && <SinPc hora={sinPc} ocupado={cargando} alReintentar={alReintentar} />}
         <section className="bloque">
           <h2 className="bloque-titulo">Ahora</h2>
+          {/* Sin la PC, lo que se ve es de antes: nada trabaja. */}
+          {sinPc === null && (trabajan > 0 || fila.avanza || fila.espera) && (
+            <button type="button" className="ahora-trabaja" onClick={alVerChat}>
+              {trabajan > 0 && (
+                <span className="vivo">{trabajan === 1 ? 'Trabajando' : `${trabajan} trabajando`}</span>
+              )}
+              {fila.avanza && <span className="vivo">Avanza solo: {fila.avanza}</span>}
+              {fila.espera && trabajan === 0 && <span className="gris">Espera algo que dejó corriendo</span>}
+            </button>
+          )}
           {fila.detalle && <p>{fila.detalle}</p>}
           {abierto?.proximoPaso && <p className="gris">{abierto.proximoPaso}</p>}
           {!abierto && cargando && <p className="gris">Cargando…</p>}

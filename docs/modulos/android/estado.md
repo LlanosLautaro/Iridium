@@ -1,7 +1,7 @@
 # Estado del módulo: Android
 
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
-**Última actualización:** 2026-12-23
+**Última actualización:** 2026-12-25
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
 **Toca:** `src/main/puente/` · `src/compartido/anotado.ts` · `movil/src/compartir.ts` · `movil/src/compartido.ts` · `tests/compartir-celular.test.ts` · `tests/e2e/compartir-movil.spec.ts` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/idea-celular.test.ts` · `tests/e2e/idea-movil.spec.ts` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/t250-citado-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts` · `tools/telefono.ts` · `tests/telefono/` · `playwright.telefono.config.ts` · `tests/frentes-celular.test.ts` · `tests/e2e/frentes-movil.spec.ts`
 
@@ -116,6 +116,8 @@
 - [ ] Leer los documentos y comentar una maqueta desde el celular (T-320, Q-554, grande)
 - [x] Compartir con Iridium desde otras apps: una foto, un enlace o un texto llega como idea a un proyecto (T-9, AN-I17, D-401)
 - [ ] Probar en tu celular compartir algo con Iridium (Q-566, chico)
+- [x] Que se vea todo lo que trabaja: el chat, un proyecto y la lista (T-351, AN-I18)
+  - [ ] Mirar en tu celular si se entiende qué trabaja (Q-581, chico)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 - [ ] Registrar la app con tu cuenta de Google (T-331, chico, depende; cuando la verificación de Android llegue a Argentina, en 2027)
 - [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543, chico)
@@ -146,8 +148,23 @@
 | AN-I15 | Los frentes de un proyecto con su camino, para mirar (T-320, D-396) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-561; 0.22.1) |
 | AN-I16 | El chat general en el celular (T-320, D-397) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-562; 0.23.1) |
 | AN-I17 | Compartir con Iridium desde otras apps: una foto, un enlace o un texto (T-9, D-401) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-566; 0.24.0) |
+| AN-I18 | Que se vea todo lo que trabaja: el chat, un proyecto y la lista (T-351) | en curso (comprobada por otra IA; falta tu ojo en Q-581; 0.26.0) |
 
 ## Log de iteraciones
+### AN-I18, que se vea todo lo que trabaja — 2026-12-25 (T-351, tu mensaje desde el celular)
+- **Criterios de aceptación:**
+  1. En el chat de un proyecto, mientras la IA trabaja sin un paso en curso, el hilo termina en «Trabajando» con el punto que late; con un paso en curso, se ve el paso y no se repite.
+  2. Si además trabaja otra cosa en el proyecto (un encargo, un paso que avanza solo, una IA en otro frente), el chat lo dice arriba del cuadro, también cuando su propia IA ya terminó.
+  3. Si la IA terminó su turno y espera algo que dejó corriendo, el chat lo dice arriba y debajo del nombre, en lugar de «Terminó».
+  4. En Pendientes de un proyecto, «Ahora» empieza por lo que trabaja; tocarlo lleva al chat.
+  5. El punto de Chat, en la barra de abajo, late si algo trabaja en el proyecto, aunque no sea el chat.
+  6. Al empezar o terminar algo que avanza solo, el celular se pone al día sin tocar nada, en menos de 10 segundos.
+  7. Sin la PC no late nada ni dice que trabaja.
+  8. *(tu mundo)* Con tu juego trabajando por encargos, desde el celular se entiende qué está pasando.
+- **Hecho:** la PC arma para el celular lo mismo que miran su pestaña y su tarjeta (`enMarchaParaCelular`: lo que avanza solo, los programas de los encargos y lo que espera algo de fondo) y le avisa cuando cambia cualquiera; antes, solo con tus conversaciones. La conversación suma `fondo` y `tambien`. Frenar no se ofrece para un programa que corre sin su IA. App 0.26.0.
+- **Pruebas:** tres en `avance-celular.test.ts` y dos en `conversacion-movil.spec.ts`. Las 56 del celular con la app abierta, 10 de la PC y las 10 del teléfono emulado, bien; en el teléfono, una primera corrida falló en el gesto Atrás y repetida con el mismo APK pasó. `pnpm test` entero, antes de los últimos arreglos: 2991 pasan y 2 vencieron su tiempo con la PC cargada; solas pasan. Con `IRIDIUM_MOVIL_ARMADA=1` las del celular no rearman la app y se pueden repartir en varias tandas a la vez.
+- **Comprobado:** `evidencia/AN-I18.md`, por otra IA, en dos vueltas. La primera encontró que con varias cosas a la vez el renglón se cortaba, y que sin la PC la lista seguía diciendo «Trabajando»: arreglado. En la segunda quedó un caso del 7 (al abrir con la PC apagada, cinco segundos con lo de la última vez): se corrigió después, con su prueba automática, sin otra vuelta.
+
 ### AN-I17, compartir con Iridium desde otras apps — 2026-12-23 (avance solo, T-9)
 - **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-compartir.html`):
   1. En Android, al compartir una foto, un enlace o un texto desde otra app, Iridium está entre las opciones.
@@ -427,5 +444,5 @@
 (ninguna)
 
 ## Próximo paso
-Con tu respuesta a Q-549 se construye la grabación de ideas habladas, y con Q-554, leer los documentos y comentar una maqueta desde el celular. Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-561, Q-562 y Q-566) y la prueba de la voz (Q-543).
+Con tu respuesta a Q-549 se construye la grabación de ideas habladas, y con Q-554, leer los documentos y comentar una maqueta desde el celular. Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-561, Q-562, Q-566 y Q-581) y la prueba de la voz (Q-543).
 **Leer antes:** `paridad.md` › Qué falta, en orden; `diseno-tecnico.md`.

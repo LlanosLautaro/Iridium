@@ -202,6 +202,13 @@ const RITMO_FRENTES_MS = 15_000
 /** El título de una idea, como lo arma la PC: la primera línea escrita. */
 const tituloDe = (texto: string) => texto.trim().split('\n')[0]?.trim() || 'Imagen pegada'
 
+/** Una fila de la última vez, hasta que la PC conteste: no se sabe si algo de eso sigue trabajando (T-351). */
+const sinLoQueTrabajaba = ({ espera: _, ...p }: ProyectoCelular): ProyectoCelular => ({
+  ...p,
+  trabajando: 0,
+  avanza: null,
+})
+
 export function App() {
   const [estado, setEstado] = useState<Estado>({ tipo: 'arrancando' })
   const [pestana, setPestana] = useState<Pestana>('proyectos')
@@ -496,8 +503,9 @@ export function App() {
     let vivo = true
     void leerVisto<ProyectosCelular>('proyectos').then((v) => {
       if (!vivo || !v) return
-      setProyectos((p) => p ?? v.datos.proyectos)
-      if (!contesto.current) setGeneral((g) => g ?? v.datos.general ?? null)
+      setProyectos((p) => p ?? v.datos.proyectos.map(sinLoQueTrabajaba))
+      const antes = v.datos.general
+      if (!contesto.current) setGeneral((g) => g ?? (antes ? sinLoQueTrabajaba(antes) : null))
     })
     void leerVisto<AppsCelular>('apps').then((v) => {
       if (v) {
@@ -1737,6 +1745,7 @@ export function App() {
             alManejarAvance={(accion) => manejarAvance(id, accion)}
             alVerDias={() => abrirCapa({ tipo: 'dias' })}
             alVerFrentes={() => void abrirFrentes(fila)}
+            alVerChat={() => void elegirSeccion('chat')}
           />
         )
       return (
@@ -1747,7 +1756,10 @@ export function App() {
             elegida={seccion}
             frenan={preguntasQueFrenan(proyecto.datos?.preguntas ?? [], esperando)}
             // Sin la PC, lo que se ve es de antes: nada late.
-            trabajando={sinPc === null && ((fila.trabajando ?? 0) > 0 || conv?.estado === 'trabajando')}
+            trabajando={
+              sinPc === null &&
+              ((fila.trabajando ?? 0) > 0 || fila.avanza !== null || conv?.estado === 'trabajando')
+            }
             alElegir={(x) => void elegirSeccion(x)}
           />
         </div>

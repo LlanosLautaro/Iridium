@@ -63,6 +63,7 @@
   - [x] Mirar si se lee como la burbuja de la IA (T-281, Q-522)
 - [x] Citar una pregunta de la Bandeja en la conversación del proyecto, para hablarla antes de avanzar (T-296, R-216)
   - [x] Mirar si se entiende «Citar» (T-296, Q-534)
+- [ ] Que una pregunta muestre las capturas de lo que te pide mirar, en la Bandeja y en el celular (T-352, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -183,5 +184,5 @@
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Próximo paso
-Nada abierto: el evaluador con su burbuja (Q-522) y «Citar» (Q-534) andan, T-281 y T-296 hechas. Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
-**Leer antes:** este archivo.
+Que una pregunta muestre las capturas de lo que te pide mirar (T-352, sale de R-228): el lector, la Bandeja, el celular, el framework y su control van juntos. Lo demás, sin nada abierto: el evaluador con su burbuja (Q-522) y «Citar» (Q-534) andan, T-281 y T-296 hechas. Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
+**Leer antes:** este archivo; `src/main/core/citado.ts` (qué reconoce hoy) y T-322 en `trabajo.md` (cómo se muestran las del chat).

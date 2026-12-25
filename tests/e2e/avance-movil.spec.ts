@@ -72,12 +72,13 @@ let frenado: boolean
 
 test.beforeAll(async () => {
   const movil = resolve('movil')
-  execFileSync('npx vite build --logLevel error', {
-    cwd: movil,
-    stdio: 'inherit',
-    shell: true,
-    windowsHide: true,
-  })
+  if (!process.env.IRIDIUM_MOVIL_ARMADA)
+    execFileSync('npx vite build --logLevel error', {
+      cwd: movil,
+      stdio: 'inherit',
+      shell: true,
+      windowsHide: true,
+    })
   dist = join(movil, 'dist')
   // Edge pide permiso para que una página le hable a la red local (Local Network Access); en la prueba, sin preguntar.
   navegador = await chromium.launch({
@@ -298,6 +299,7 @@ test('frenar, apagar y los días anteriores desde el celular (AN-I12)', async ()
   pc = null
   await expect(pagina.getByText('Tu PC no responde').first()).toBeVisible({ timeout: 30_000 })
   await expect(interruptor).toBeDisabled()
+  await expect(pagina.locator('.avance-cel')).not.toContainText('Ahora:')
   await pagina.getByRole('button', { name: 'Días anteriores' }).click()
   await expect(pasos).toHaveCount(3)
 })
