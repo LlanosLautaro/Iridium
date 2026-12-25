@@ -1097,6 +1097,44 @@ export function mensajesDeHistorial(
 }
 
 /**
+ * Lo que se habló antes de que la conversación se resumiera (PA-I20): Claude Code devuelve solo desde el resumen, pero en
+ * su archivo está todo. Vuelve hacia atrás por la cadena de mensajes, así no entra una rama abandonada.
+ */
+export function antesDelResumen(jsonl: string, historial: readonly SessionMessage[]): SessionMessage[] {
+  const primero = historial[0]?.uuid
+  if (!primero || !jsonl.includes('compact_boundary')) return []
+  type Linea = {
+    type?: unknown
+    uuid?: unknown
+    parentUuid?: unknown
+    logicalParentUuid?: unknown
+    isMeta?: unknown
+    isSidechain?: unknown
+  }
+  const lineas = new Map<string, Linea>()
+  for (const linea of jsonl.split('\n')) {
+    try {
+      const l = JSON.parse(linea) as Linea
+      if (typeof l.uuid === 'string') lineas.set(l.uuid, l)
+    } catch {
+      // Una línea vacía o a medio escribir: se saltea.
+    }
+  }
+  const vistos = new Set(historial.map((m) => m.uuid as string))
+  const antes: SessionMessage[] = []
+  const anterior = (l: Linea | undefined) => l?.parentUuid ?? l?.logicalParentUuid
+  let id = anterior(lineas.get(primero))
+  while (typeof id === 'string' && !vistos.has(id)) {
+    vistos.add(id)
+    const l = lineas.get(id)
+    if ((l?.type === 'user' || l?.type === 'assistant') && !l.isMeta && !l.isSidechain)
+      antes.push({ ...l, parent_tool_use_id: null } as unknown as SessionMessage)
+    id = anterior(l)
+  }
+  return antes.reverse()
+}
+
+/**
  * Los subagentes de una conversación guardada (T-156), por el id de su herramienta: lo que Claude Code guardó en el
  * resultado (`toolUseResult`) y el id del subagente, para leer después lo que hizo.
  */
@@ -1928,7 +1966,12 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
           agentes.set(idHerramienta, sumarPasos(conDicho, pasos))
         }),
       )
-      return mensajesDeHistorial(historial, carpeta, salidasDeComandos(jsonl), agentes)
+      return mensajesDeHistorial(
+        [...antesDelResumen(jsonl, historial), ...historial],
+        carpeta,
+        salidasDeComandos(jsonl),
+        agentes,
+      )
     },
 
     // Claude Code las guarda en `.claude\projects\<ruta con guiones>` (D-083).

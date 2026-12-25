@@ -660,9 +660,14 @@ function crearMotorClaude(): Motor {
       process.env.IRIDIUM_FALSO_ESTADO === 'sin-sesion' ? { tipo: 'sin-sesion' as const } : undefined
     // IRIDIUM_FALSO_PERIODO=cerrado: el uso sin un período de 5 horas abierto (las pruebas del arranque).
     const periodoCerrado = process.env.IRIDIUM_FALSO_PERIODO === 'cerrado'
+    // IRIDIUM_FALSO_CONTEXTO=250000: cuántos tokens ocupa cada conversación al empezar, y IRIDIUM_FALSO_CACHE_MS cuánto
+    // dura su caché: las que pesan (PA-I20).
+    const inicial = Number(process.env.IRIDIUM_FALSO_CONTEXTO)
+    const cacheMs = Number(process.env.IRIDIUM_FALSO_CACHE_MS)
     return crearMotorFalso({
       pasoMs,
       turnoPc,
+      contexto: { ...(inicial ? { inicial, maximo: 1_000_000 } : {}), ...(cacheMs ? { cacheMs } : {}) },
       // IRIDIUM_FALSO_COMANDOS=no: un motor sin comandos con «/» (PA-6).
       ...(process.env.IRIDIUM_FALSO_COMANDOS === 'no' ? { comandos: false } : {}),
       // IRIDIUM_FALSO_FOTOS=no: un motor que no recibe fotos (PA-6).

@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-25, la IA del proyecto se despierta sola (T-339, D-416):** (movido de `estado.md` el 2026-12-25) tu prueba en el juego salió toda bien (Q-579) y con eso empezó el Director. Cuando terminan los encargos que pediste, o uno se frena, la IA del proyecto te cuenta qué quedó y sigue con lo que falte, sin que le escribas. Todavía no elige trabajo por su cuenta. Solo en los proyectos que trabajan por encargos, con la próxima versión, 1.18.0.
+
 **2026-12-25, la versión nueva ya no se traba al cerrar (T-275):** (movido de `estado.md` el 2026-12-25) encontré por qué algunas noches no entraba: un archivo seguía en uso y el instalador, escondido, esperaba que aceptaras un cartel. Ahora sigue solo y prueba de nuevo. Probado con instaladores de verdad; nada para probar a mano. Tus otras apps lo reciben como novedad del framework.
 
 **2026-12-25, tus frentes ya no se frenan por compartir código (Q-579, D-415): listo para probar en tu juego.** (movido de `estado.md` el 2026-12-25) Tenías razón: esperar por eso no tenía sentido. Ahora trabajan a la vez, cada uno en su copia, y antes de entrar al juego el segundo compila y prueba lo suyo con lo del primero. Siguen de a uno los niveles, modelos, texturas y sonidos, y el motor. Y no te andaba porque el interruptor no se podía tocar con la IA trabajando: ahora lo marcas cuando quieras y se prende solo al terminar. Con la próxima versión, 1.18.0.

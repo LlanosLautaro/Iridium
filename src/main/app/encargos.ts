@@ -1148,9 +1148,18 @@ export class Encargos {
 
   private async ver(proyecto: string): Promise<Respuesta> {
     await this.mirar()
+    return si(await this.comoEstan(proyecto))
+  }
+
+  /** Los encargos de un proyecto y sus turnos, para una conversación nueva de su chat (PA-I20); null si no trabaja así. */
+  async enMarcha(carpeta: string): Promise<string | null> {
+    return (await this.rol(carpeta)) === 'chat' ? this.comoEstan(carpeta) : null
+  }
+
+  private async comoEstan(proyecto: string): Promise<string> {
     const d = await this.leer()
     const procesos = d.encargos.some((e) => e.pide) ? await this.programas.procesos().catch(() => null) : null
-    return si(textoDeFrentes(d, proyecto, await this.situacion(d, procesos), await this.frentesDe(proyecto)))
+    return textoDeFrentes(d, proyecto, await this.situacion(d, procesos), await this.frentesDe(proyecto))
   }
 
   private async encargo(proyecto: string, args: Record<string, unknown>): Promise<Respuesta> {

@@ -15,7 +15,9 @@ Cada una sirve sola, y todas valen solo en los proyectos que trabajan por encarg
 | PA-I23 | Las notas de un frente a otro y un solo interruptor, activo o en pausa (PA-18) | Un frente avisa algo de otro y el chat del proyecto lo resuelve |
 | PA-I24 | Lo mismo en el celular (PA-21) | Se frena, se pausa y se habla desde ahí |
 
-La prueba larga en tu juego va después de PA-I22, cuando ya se puede mirar qué hizo.
+**Cambio de orden (2026-12-25):** PA-I22 va antes que PA-I21, porque hoy no se ve qué trabaja (T-353, R-229).
+
+La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué hizo.
 
 ## PA-I19 — Despertarlo
 **Cuándo.** Se mira en cada pasada de los encargos, con lo que el chat todavía no sabe (`sinContarAlChat`):
@@ -40,4 +42,19 @@ La prueba larga en tu juego va después de PA-I22, cuando ya se puede mirar qué
 - **El título de una conversación que empezó así** dice qué pasó, no el texto interno.
 - **Sigue en la conversación que está a la vista en el proyecto.** Si dejaste abierta una vieja, se despierta esa.
 
-**Lo que no hace todavía:** elegir trabajo que no pediste (PA-I21) ni cambiar de conversación cuando la suya pesa (PA-I20). Hasta entonces, despertarlo con un chat largo de más de una hora cuesta lo mismo que escribirle tú.
+**Lo que no hace todavía:** elegir trabajo que no pediste (PA-I21).
+
+## PA-I20 — Dónde sigue
+**La regla** es la tabla de `director.md` › 7 (`core/relevo.ts`), con lo que Iridium ya sabe de cada conversación: cuánto ocupa, cuándo fue el último pedido y cuánto dura su caché. Si la caché dura cinco minutos, el límite baja en proporción. Si falta un dato, o el último turno se cortó, sigue en la misma.
+
+**Solo cuando despierta Iridium.** Lo que escribes tú va a la conversación que estás mirando, pese lo que pese: cambiarla sin que lo pidas te sorprendería.
+
+**La que se resume** recibe primero el pedido de resumir y, al terminar, lo que pasó. Si la detienes en el medio, lo que pasó queda para la próxima vez; si le escribes, va con tu mensaje.
+
+**La nueva** recibe tus últimos cuatro mensajes con lo que contestó, aunque estén varias conversaciones atrás, y los encargos abiertos con sus turnos. Los documentos los lee ella, como en cualquier sesión.
+
+**Para ti es una sola:** `sesiones.json` guarda de cuál viene cada una (`sigueDe`) y al abrirla se muestra también lo anterior. En Conversaciones anteriores siguen siendo dos.
+
+**Lo que apareció al construirlo:** al reabrir una conversación resumida ya no se veía lo hablado antes del resumen, también en las que resumías tú. Claude Code lo guarda pero no lo devuelve; Iridium lo lee de su archivo.
+
+**Lo que queda:** la misma tabla para la conversación de un frente. Un aviso le llega a mitad de su encargo y ahí está lo que ya probó, así que primero hay que saber cuándo terminó una parte.

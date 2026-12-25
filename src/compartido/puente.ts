@@ -1005,7 +1005,13 @@ export type Entrada =
       agente?: AgenteTrabajo
     }
   /** `sesion`: falta la sesión de Codex; como el de Claude, vale solo mientras es lo último que pasó (R-223). */
-  | { tipo: 'aviso'; id: string; clase: 'detenida' | 'error' | 'resumida'; texto: string; sesion?: true }
+  | {
+      tipo: 'aviso'
+      id: string
+      clase: 'detenida' | 'error' | 'resumida' | 'nueva'
+      texto: string
+      sesion?: true
+    }
   /**
    * Errores del motor con qué hacer (F-5): sin sesión iniciada (con Reintentar: `reintentar` es el texto que no se
    * envió, null = Seguí; `adjuntos`, los que iban con él) o el uso agotado (`libera`: cuándo, ms).

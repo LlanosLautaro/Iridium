@@ -1,0 +1,137 @@
+// En qué conversación sigue el chat de un proyecto cuando Iridium lo despierta (En paralelo, parte 7; T-339, PA-I20,
+// `modulos/paralelo/director.md` › 7. Los chats y la caché), y qué se le cuenta a la nueva. Sin disco ni motor.
+import { leerAdjuntos } from '../../compartido/adjuntos'
+import type { MensajeMotor } from '../motor/motor'
+import { leerMensajeDelControl } from './control'
+import { leerDespertar } from './director'
+import { AVISO_DETENIDA, leerMensajeLoQueLlego, sinNovedades } from './sesiones'
+
+/** Cuánto dura la caché de Claude si no lo dice, y qué parte se usa: medido, hasta los 55 minutos vale entera. */
+const CACHE_MS = 60 * 60_000
+const PARTE_SEGURA = 55 / 60
+/** Con la caché viva, desde cuánto contexto conviene achicarla. */
+export const PESADA = 200_000
+/** Con la caché vencida, hasta cuánto cuesta menos releerla que empezar otra. */
+export const LIVIANA = 100_000
+
+export type DondeSigue = 'sigue' | 'resume' | 'nueva'
+
+export interface EstadoDelChat {
+  /** Los tokens que ocupa; null si no se sabe. */
+  usados: number | null
+  /** El último pedido al modelo; null si no se sabe. */
+  ultimoPedido: number | null
+  /** Cuánto dura su caché; null si no se sabe. */
+  cacheMs: number | null
+  codex: boolean
+  /** El último turno se cortó: lo que ya probó está solo ahí. */
+  aMedias: boolean
+}
+
+/** Lo más barato para seguir. Si falta un dato, en la misma: cambiar de conversación sin motivo pierde lo hablado. */
+export function dondeSigue(c: EstadoDelChat, ahora: number): DondeSigue {
+  if (c.aMedias || c.usados === null || c.ultimoPedido === null) return 'sigue'
+  const viva = ahora - c.ultimoPedido < (c.cacheMs ?? CACHE_MS) * PARTE_SEGURA
+  if (!viva) return c.usados > LIVIANA ? 'nueva' : 'sigue'
+  if (c.usados <= PESADA) return 'sigue'
+  // Codex no tiene cómo resumir a pedido.
+  return c.codex ? 'nueva' : 'resume'
+}
+
+const RESUMIR = '/compact Lo pide Iridium.'
+/** El comando con que Iridium la achica antes de contarle lo que pasó. */
+export const MENSAJE_RESUMIR =
+  `${RESUMIR} Conserva lo que pidió el usuario y todavía falta, lo que decidió, y los encargos en marcha con lo que ` +
+  'espera cada uno.'
+export const esResumirDeIridium = (texto: string): boolean => texto.startsWith(RESUMIR)
+
+/** La línea de la conversación donde empieza la nueva. */
+export const lineaDeNueva = (modelo: string | null): string =>
+  `Desde aquí, la IA sigue en una conversación nueva${modelo ? ` con ${modelo}` : ''}: retomar la anterior gastaba más. ` +
+  'Sabe lo último que hablaron y qué hay en marcha.'
+
+// ── Lo que se le cuenta a la nueva ───────────────────────────────────────────────────────────────────────────────
+
+export interface Dicho {
+  quien: 'usuario' | 'ia'
+  texto: string
+}
+
+/** Cuántos mensajes del usuario se le pasan. */
+export const MENSAJES_DEL_USUARIO = 4
+const LARGO = { usuario: 1500, ia: 1200 }
+
+const recortar = (texto: string, largo: number) =>
+  texto.length > largo ? `${texto.slice(0, largo).trimEnd()}… (sigue)` : texto
+
+/** Lo que escribió el usuario de verdad; null si el mensaje es de Iridium. */
+function loEscrito(crudo: string): string | null {
+  let texto = sinNovedades(crudo)
+  if (texto.startsWith(AVISO_DETENIDA)) texto = texto.slice(AVISO_DETENIDA.length).trim()
+  if (
+    leerDespertar(texto) !== null ||
+    esResumirDeIridium(texto) ||
+    leerMensajeLoQueLlego(texto) ||
+    leerMensajeDelControl(texto)
+  )
+    return null
+  const { archivos, pegados, texto: escrito } = leerAdjuntos(texto)
+  const partes = [
+    escrito.trim(),
+    ...pegados.map((p) => `(Pegó: ${recortar(p.texto, 400)})`),
+    archivos.length ? `(Adjuntó: ${archivos.join(', ')})` : '',
+  ].filter(Boolean)
+  return partes.join('\n') || null
+}
+
+/** Lo que se dijeron: cada mensaje del usuario y la última respuesta de la IA antes del siguiente. */
+export function loHablado(mensajes: readonly MensajeMotor[]): Dicho[] {
+  const dichos: Dicho[] = []
+  let respuesta: string | null = null
+  const cerrar = () => {
+    if (respuesta) dichos.push({ quien: 'ia', texto: respuesta })
+    respuesta = null
+  }
+  for (const m of mensajes) {
+    if (m.tipo === 'ia') respuesta = m.texto.trim() || respuesta
+    if (m.tipo !== 'usuario') continue
+    cerrar()
+    const texto = loEscrito(m.texto) ?? (m.fotos?.length ? '(Mandó una foto)' : null)
+    if (texto) dichos.push({ quien: 'usuario', texto })
+  }
+  cerrar()
+  return dichos
+}
+
+export const delUsuario = (dichos: readonly Dicho[]): number =>
+  dichos.filter((x) => x.quien === 'usuario').length
+
+/** Desde el cuarto mensaje del usuario contando del final; de la IA, las últimas tres respuestas. */
+function loUltimo(dichos: readonly Dicho[]): Dicho[] {
+  let desde = dichos.length
+  for (let vistos = 0; desde > 0 && vistos < MENSAJES_DEL_USUARIO; ) {
+    desde--
+    if (dichos[desde]?.quien === 'usuario') vistos++
+  }
+  const ultimos = dichos.slice(desde)
+  let respuestas = ultimos.length - delUsuario(ultimos)
+  return ultimos.filter((x) => x.quien === 'usuario' || respuestas-- <= 3)
+}
+
+/** Lo que recibe una conversación nueva para seguir donde quedó la anterior, detrás del mensaje que la despierta. */
+export function textoDelRelevo(dichos: readonly Dicho[], enMarcha: string | null): string {
+  const partes = [
+    '## De dónde vienes\nEsta conversación sigue a otra que ya pesaba demasiado. El usuario las ve seguidas: no te ' +
+      'presentes ni le expliques el cambio. Lee `docs/estado.md` antes de seguir. Lo de abajo es lo que se habló, para ' +
+      'que lo sepas: lo que ya está hecho no se hace de nuevo.',
+  ]
+  const ultimos = loUltimo(dichos)
+  if (ultimos.length)
+    partes.push(
+      `## Lo último que hablaron\n${ultimos
+        .map((x) => `${x.quien === 'usuario' ? 'El usuario' : 'Tú'}: ${recortar(x.texto, LARGO[x.quien])}`)
+        .join('\n\n')}`,
+    )
+  if (enMarcha) partes.push(`## Los encargos\n${enMarcha}`)
+  return partes.join('\n\n')
+}

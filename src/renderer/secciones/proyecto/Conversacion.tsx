@@ -694,7 +694,7 @@ function Final({ e, ruta }: { e: Exclude<EntradaIa, Paso>; ruta: string }) {
   if (e.tipo === 'aviso')
     return (
       <p className={`linea-aviso ${e.clase}`} role={e.clase === 'error' ? 'alert' : undefined}>
-        <Icono nombre={e.clase === 'error' ? 'error' : e.clase === 'resumida' ? 'info' : 'cuadro'} />
+        <Icono nombre={e.clase === 'error' ? 'error' : e.clase === 'detenida' ? 'cuadro' : 'info'} />
         {e.texto}
       </p>
     )
@@ -1114,7 +1114,7 @@ function useFinDeTurno(
   let desde = c.entradas.length - 1
   while (desde >= 0 && c.entradas[desde]?.tipo !== 'usuario') desde--
   const ultimo = c.entradas.slice(desde + 1)
-  const detenida = ultimo.some((e) => e.tipo === 'aviso' && e.clase !== 'resumida')
+  const detenida = ultimo.some((e) => e.tipo === 'aviso' && (e.clase === 'detenida' || e.clase === 'error'))
   const fin = ficha?.estado === 'error' ? 'error' : detenida ? 'detenida' : 'bien'
   const nuevas = ultimo.flatMap((e) => (e.tipo === 'preguntas' ? e.preguntas.map((q) => q.codigo) : []))
   const preguntaSinResponder =

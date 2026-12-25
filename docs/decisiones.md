@@ -333,6 +333,7 @@
 | D-414 | 2026-12-24 | En paralelo | 10 | Los encargos van y vuelven entre su copia y la carpeta, y Iridium lleva los archivos y lanza el motor | vigente |
 | D-415 | 2026-12-25 | En paralelo | PA-I18 | Compartir código no frena a los frentes: se une y se prueba junto | vigente |
 | D-416 | 2026-12-25 | En paralelo | PA-I19 | Iridium despierta al chat del proyecto cuando terminan o se frenan sus encargos, y por ahora solo sigue con lo que pediste | vigente |
+| D-418 | 2026-12-25 | En paralelo | PA-I20 | Al despertar al chat del proyecto, Iridium sigue en su conversación, la resume o abre otra según lo que cueste; lo que escribe el usuario no cambia de conversación | vigente |
 
 ---
 
@@ -7369,3 +7370,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Cada despertar relee la conversación del proyecto, que es lo caro. Elegir trabajo por su cuenta necesita antes los límites de horario y de uso del avance solo, y llega con PA-I21.
 
 **Consecuencias:** Precisa D-407 y D-235: al chat del proyecto se le avisa, pero solo en los que trabajan por encargos. Si en el uso dos minutos resulta mucho o poco, se cambia ESPERA_FRENADO_MS.
+
+## D-418 — Al despertar al chat del proyecto, Iridium sigue en su conversación, la resume o abre otra según lo que cueste; lo que escribe el usuario no cambia de conversación
+
+- **Fecha:** 2026-12-25
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I20
+- **Estado:** vigente
+
+**Contexto:** Despertar al chat relee su conversación, y pasada una hora la caché vence y sale mucho más caro. `modulos/paralelo/director.md` › 7 ya tenía la tabla (D-407); faltaba a qué mensajes se aplica y cómo se ve.
+
+**Opciones consideradas:**
+1. Aplicarla también cuando escribe el usuario: gasta menos, pero le cambia la conversación que está mirando sin pedírselo
+2. Solo cuando despierta Iridium (elegida): nadie espera esa respuesta en una conversación determinada
+
+**Decisión:** Con la caché viva sigue en la misma, y pasados los 200 mil tokens la resume (con Codex, abre otra). Con la caché vencida abre otra si pasa de 100 mil. Si el último turno se cortó, o falta un dato, sigue en la misma. La nueva recibe los últimos mensajes del usuario y los encargos en marcha; en el chat se ve lo anterior y una línea que dice dónde empieza y con qué modelo.
+
+**Motivo:** Es lo más barato sin perder lo hablado, y para el usuario sigue siendo una sola conversación.
+
+**Consecuencias:** Precisa D-407 y D-416. Los límites están en `src/main/core/relevo.ts`; con Codex se usan los mismos 55 minutos, que no están medidos. Para la conversación de un frente queda como paso de la ruta.

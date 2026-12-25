@@ -220,6 +220,8 @@ export interface OpcionesFalso {
   uso?: UsoMotor | null
   /** Cuánto tarda cada paso de un turno. */
   pasoMs?: number
+  /** Cuánto ocupa una conversación al empezar y cuánto dura su caché: para probar las que pesan (PA-I20). */
+  contexto?: { inicial?: number; maximo?: number; cacheMs?: number }
   /** Lo que «hace» la IA falsa en cada turno (las pruebas lo usan para dejar una `Q-n`). */
   alTurno?: (carpeta: string, texto: string) => Promise<void>
   /** El modelo y el esfuerzo con los que se abre cada sesión o se cambian (para las pruebas). */
@@ -398,6 +400,7 @@ const CONTEXTO_FALSO = { inicial: 20_000, porTurno: 30_000, maximo: 200_000, res
  */
 export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
   const paso = o.pasoMs ?? 400
+  const maximo = o.contexto?.maximo ?? CONTEXTO_FALSO.maximo
   const guardadas = new Map<
     string,
     { carpeta: string; modificada: number; mensajes: MensajeMotor[]; tokens: number }
@@ -422,18 +425,18 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
   /** Con una sesión, el desglose y la caché de una hora desde ahora; de una guardada, solo el total. */
   const contextoDe = (tokens: number, enSesion = true): ContextoConversacion => ({
     usados: tokens,
-    maximo: CONTEXTO_FALSO.maximo,
-    porcentaje: Math.round((tokens / CONTEXTO_FALSO.maximo) * 100),
+    maximo,
+    porcentaje: Math.round((tokens / maximo) * 100),
     categorias: enSesion
       ? [
           { id: 'system_prompt', nombre: 'System prompt', tokens: 3_000, clase: 'usado' },
           { id: 'system_tools', nombre: 'System tools', tokens: 12_000, clase: 'usado' },
           { id: 'memory_files', nombre: 'Memory files', tokens: 5_000, clase: 'usado' },
           { id: 'messages', nombre: 'Messages', tokens: tokens - 20_000, clase: 'usado' },
-          { id: 'free_space', nombre: 'Free space', tokens: CONTEXTO_FALSO.maximo - tokens, clase: 'libre' },
+          { id: 'free_space', nombre: 'Free space', tokens: maximo - tokens, clase: 'libre' },
         ]
       : null,
-    cacheMs: 60 * 60_000,
+    cacheMs: o.contexto?.cacheMs ?? 60 * 60_000,
     ultimoPedido: enSesion ? Date.now() : null,
   })
   /** Un turno que termina con un error de F-5 después del primer paso. */
@@ -525,7 +528,7 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
         carpeta,
         modificada: Date.now(),
         mensajes: [],
-        tokens: CONTEXTO_FALSO.inicial,
+        tokens: o.contexto?.inicial ?? CONTEXTO_FALSO.inicial,
       }
       guardadas.set(id, guardada)
       o.alAjuste?.(carpeta, ajuste)
@@ -835,7 +838,7 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
             alEvento({ tipo: 'turno', resultado: 'error', motivo, sigue: false, falla })
             return cerrar()
           }
-          guardada.tokens = Math.min(CONTEXTO_FALSO.maximo, guardada.tokens + CONTEXTO_FALSO.porTurno)
+          guardada.tokens = Math.min(maximo, guardada.tokens + CONTEXTO_FALSO.porTurno)
           const juntos = cola.splice(0)
           const sigue = juntos.map((m) => m.texto).join('\n\n')
           const fotosQueSiguen = juntos.reduce((n, m) => n + m.fotos, 0)

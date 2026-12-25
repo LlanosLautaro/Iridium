@@ -19,6 +19,7 @@ import {
 import { avanceDelFrente, frentesTrabajando, motivoSinAvance } from '../../compartido/frentes'
 import { esIdGuia } from '../../compartido/guias'
 import { ARCHIVO_LIMPIA, CARPETA_MASCOTAS } from '../../compartido/mascotas'
+import { elegidoDe } from '../../compartido/modelos-ia'
 import type { Changelog } from '../../compartido/novedades'
 import { LINEAS_BOTON, ultimasLineas } from '../../compartido/plugins'
 import {
@@ -1626,6 +1627,8 @@ export function registrarPuente(s: Servicios): Puente {
     },
     proyectoDeCopia: (ruta) => paralelo?.deQuien(ruta)?.proyecto ?? null,
     novedades: async (ruta) => (await encargos?.novedades(ruta)) ?? null,
+    enMarcha: async (ruta) => (await encargos?.enMarcha(ruta)) ?? null,
+    nombreDelModelo: (ajuste) => elegidoDe(modelosSabidos(estadoMotor) ?? [], ajuste, null)?.nombre ?? null,
     conContinuar: (ruta) => !deIridiumAparte(ruta),
     instruccionBase: (ruta) =>
       ruta === enDisco.rutas.ideas

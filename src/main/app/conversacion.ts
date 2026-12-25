@@ -33,6 +33,18 @@ import { type Aviso, dondeDe, leerMensajeDelControl, mensajeDelControl } from '.
 import { leerDespertar } from '../core/director'
 import { frenteDeObjeto } from '../core/paralelo'
 import {
+  type Dicho,
+  type DondeSigue,
+  delUsuario,
+  dondeSigue,
+  esResumirDeIridium,
+  lineaDeNueva,
+  loHablado,
+  MENSAJE_RESUMIR,
+  MENSAJES_DEL_USUARIO,
+  textoDelRelevo,
+} from '../core/relevo'
+import {
   AVISO_DETENIDA,
   conNovedades,
   htmlDeMensaje,
@@ -69,6 +81,8 @@ const ESPERA_DETENER_MS = 3000
 
 /** Cuántas entradas se mandan de una vez: lo último al abrir y de a tanto al subir (W-3 › Extremos). */
 export const ENTRADAS_POR_VEZ = 150
+/** Cuántas conversaciones para atrás se miran al armar lo que se ve y lo que se le cuenta a una nueva (PA-I20). */
+const HACIA_ATRAS = 5
 
 export interface DependenciasConversacion {
   motor: Motor
@@ -97,6 +111,10 @@ export interface DependenciasConversacion {
    * y `dicho` lo anota cuando salió. null si no hay nada que contar.
    */
   novedades?: (ruta: string) => Promise<{ texto: string; dicho: () => Promise<void> } | null>
+  /** Los encargos del proyecto y sus turnos, para una conversación nueva que sigue a otra (PA-I20). */
+  enMarcha?: (ruta: string) => Promise<string | null>
+  /** Cómo se llama un modelo para el usuario («Opus 5.6»); null si no se sabe. */
+  nombreDelModelo?: (ajuste: AjusteIa) => string | null
   /** El modelo y el esfuerzo que eligió el proyecto (C-58). Sin esto, los de Claude Code. */
   ajuste?: (ruta: string) => Promise<AjusteIa>
   /**
@@ -236,6 +254,12 @@ interface Proyecto {
    * frente que tocó. Va en la ficha mientras trabaja; se olvida con otra conversación.
    */
   frente: string | null
+  /** El último turno se cortó (la detuviste, falló o Iridium se cerró): lo que ya probó está solo en ella. */
+  aMedias: boolean
+  /** La anterior, si Iridium abrió esta para seguirla (PA-I20): se guarda cuando la IA le da un id. */
+  sigueDe: { id: string; modelo: string | null } | null
+  /** Lo que se le manda en cuanto termine de resumirse (PA-I20). */
+  trasResumir: { mensaje: string; linea: Entrada | null; dicho: () => Promise<void> } | null
 }
 
 /**
@@ -298,6 +322,9 @@ export class Conversaciones {
         ajusteUsado: null,
         deCopia: null,
         frente: null,
+        aMedias: false,
+        sigueDe: null,
+        trasResumir: null,
       }
       this.proyectos.set(ruta, p)
     }
@@ -392,6 +419,57 @@ export class Conversaciones {
     }
   }
 
+  /** Los mensajes guardados como se ven: el pedido de resumir que mandó Iridium no es de nadie. */
+  private entradasDe(p: Proyecto, mensajes: readonly MensajeMotor[]): Entrada[] {
+    return mensajes
+      .filter((m) => m.tipo !== 'usuario' || !esResumirDeIridium(m.texto))
+      .map((m) => this.entradaDe(p, m))
+  }
+
+  private lineaNueva(modelo: string | null): Entrada {
+    return { tipo: 'aviso', id: this.id(), clase: 'nueva', texto: lineaDeNueva(modelo) }
+  }
+
+  /** Lo de las conversaciones que esta sigue (PA-I20), cada una con su línea: para el usuario son una sola. */
+  private async entradasDeAntes(p: Proyecto, sigueDe: ResumenSesion['sigueDe']): Promise<Entrada[]> {
+    let entradas: Entrada[] = []
+    let anterior = sigueDe
+    for (let i = 0; anterior && i < HACIA_ATRAS && entradas.length < 2 * ENTRADAS_POR_VEZ; i++) {
+      const mensajes = await this.d.motor.mensajes(p.ruta, anterior.id).catch(() => [])
+      entradas = [...this.entradasDe(p, mensajes), this.lineaNueva(anterior.modelo), ...entradas]
+      anterior = (await this.d.registro.de(anterior.id))?.sigueDe
+    }
+    return entradas
+  }
+
+  /** En qué conversación conviene seguir ahora la de este proyecto, según lo que cuesta retomarla (PA-I20). */
+  private async dondeSigue(p: Proyecto): Promise<DondeSigue> {
+    if (!p.id || p.deCopia || esDeGrabada(p.id)) return 'sigue'
+    const c = p.contexto ?? (await this.d.motor.contexto(p.ruta, p.id).catch(() => null))
+    return dondeSigue(
+      {
+        usados: c?.usados ?? null,
+        ultimoPedido: c?.ultimoPedido ?? p.usoCentro ?? p.modificada,
+        cacheMs: c?.cacheMs ?? null,
+        codex: esDeCodex(p.id),
+        aMedias: p.aMedias || p.detenida,
+      },
+      this.ahora(),
+    )
+  }
+
+  /** Lo que se le cuenta a la conversación nueva: lo último que hablaron y los encargos. */
+  private async relevo(ruta: string, desde: string): Promise<string> {
+    let dichos: Dicho[] = []
+    let id: string | undefined = desde
+    // Lo último que pidió el usuario puede haber quedado varias conversaciones atrás.
+    for (let i = 0; id && i < HACIA_ATRAS && delUsuario(dichos) < MENSAJES_DEL_USUARIO; i++) {
+      dichos = [...loHablado(await this.d.motor.mensajes(ruta, id).catch(() => [])), ...dichos]
+      id = (await this.d.registro.de(id))?.sigueDe?.id
+    }
+    return textoDelRelevo(dichos, (await this.d.enMarcha?.(ruta).catch(() => null)) ?? null)
+  }
+
   private emitir(p: Proyecto, entradas: Entrada[], reiniciar = false): void {
     p.entradas.push(...entradas)
     this.d.alCambio({
@@ -470,8 +548,9 @@ export class Conversaciones {
     if (p.sesion || this.trabajando(p)) return
     let ultima: { id: string; modificada: number; titulo: string | null } | undefined
     let deCopia: Proyecto['deCopia'] = null
+    let lista: ConversacionGuardada[] = []
     try {
-      const lista = await this.d.motor.conversaciones(p.ruta)
+      lista = await this.d.motor.conversaciones(p.ruta)
       ultima = p.elegida ? lista.find((c) => c.id === p.elegida) : undefined
       if (!ultima && p.elegida) {
         const t = await this.deCopiaTerminada(p.ruta, p.elegida)
@@ -509,6 +588,8 @@ export class Conversaciones {
         controlando: null,
         revisando: false,
         envios: 0,
+        aMedias: false,
+        sigueDe: null,
       })
       return
     }
@@ -527,13 +608,26 @@ export class Conversaciones {
     p.avance = p.arrancada !== null && resumen?.motivo === 'avance'
     p.ajusteAvance = null
     p.usoCentro = usoDelCentro(resumen, ultima.modificada)
+    // La que sigue a otra conserva su título: para el usuario es la misma (PA-I20).
+    let primera = resumen?.sigueDe
+    for (let i = 0; primera && i < HACIA_ATRAS; i++) {
+      const id = primera.id
+      p.titulo = lista.find((c) => c.id === id)?.titulo ?? p.titulo
+      primera = (await this.d.registro.de(id))?.sigueDe
+    }
+    p.sigueDe = null
+    p.aMedias =
+      resumen?.enCurso === true || resumen?.ultimoEstado === 'detenida' || resumen?.ultimoEstado === 'error'
     // Un turno que quedó a medias porque Iridium se cerró (T-184): desde ahora, lo que se escriba después sí es de afuera.
     if (resumen?.enCurso && !this.trabajando(p))
       void this.d.registro
         .guardar(ultima.id, resumen, { ultimoUso: p.usoCentro, enCurso: false })
         .catch(() => {})
     p.detenida = resumen?.detenida ?? false
-    p.entradas = mensajes.map((m) => this.entradaDe(p, m))
+    p.entradas = [
+      ...(deCopia ? [] : await this.entradasDeAntes(p, resumen?.sigueDe)),
+      ...this.entradasDe(p, mensajes),
+    ]
     // El guardado al terminar el último turno, con su desglose, si nadie siguió la conversación después (R-89).
     const guardado =
       resumen?.contexto && !tocadaDespues(ultima.modificada, p.usoCentro) ? resumen.contexto : null
@@ -700,7 +794,7 @@ export class Conversaciones {
       id,
       titulo: guardada.titulo,
       modificada: guardada.modificada,
-      entradas: mensajes.map((m) => this.entradaDe(p, m)),
+      entradas: this.entradasDe(p, mensajes),
       ...(copia ? { deCopia: copia.nombre } : {}),
     }
   }
@@ -738,10 +832,14 @@ export class Conversaciones {
     if (p.deCopia && !pedido.nueva && !this.trabajando(p)) pedido = { ...pedido, nueva: true }
     return this.enFila(p, async () => {
       if (opciones.despierta && this.ocupada(p)) return false
+      // Lo que se despierta solo sigue donde cuesta menos (PA-I20); lo que escribe el usuario, en la que está mirando.
+      if (opciones.despierta && !pedido.nueva && !p.cargado) await this.cargar(p)
+      const donde = opciones.despierta && !pedido.nueva ? await this.dondeSigue(p) : 'sigue'
       // Con Codex no hay comandos con «/» (OA-I3): lo que empieza con «/» va como texto, sin frenarlo ni anotarlo.
       const delMotor = this.d.motor.capacidades()
       // El avance solo va con la IA de su modelo (D-252); el usuario, con la del modelo del proyecto.
-      const conCodex = pedido.nueva
+      const empieza = pedido.nueva || donde === 'nueva'
+      const conCodex = empieza
         ? opciones.motivo === 'avance'
           ? opciones.ia === 'codex'
           : esDeCodex((await this.d.ajuste?.(ruta).catch(() => null))?.modelo)
@@ -788,6 +886,9 @@ export class Conversaciones {
           detenida: false,
           contexto: null,
           controlando: null,
+          aMedias: false,
+          sigueDe: null,
+          trasResumir: null,
         })
         reiniciar = true
       } else if (!p.cargado) await this.cargar(p)
@@ -827,6 +928,8 @@ export class Conversaciones {
           return false
         }
       }
+      const relevo = donde === 'nueva' && p.id ? await this.relevo(ruta, p.id) : null
+      if (relevo !== null) await this.seguirEnOtra(p)
       // Un comando va primero, sin el aviso de «te detuve»: ese queda para el próximo mensaje que no lo sea (D-169 › 7).
       const comando = capacidades.comandos ? comandoDe(texto) : null
       // Los adjuntos (D-169 › 5): las fotos aparte; los archivos y los textos pegados, en sus bloques antes de lo escrito
@@ -842,7 +945,15 @@ export class Conversaciones {
       const conAdjuntos = conAdjuntosDespuesDelComando(seguido, { pegados, archivos }, comando !== null)
       const novedades = comando ? null : ((await this.d.novedades?.(ruta).catch(() => null)) ?? null)
       const paraLaIa = comando ? conAdjuntos : mensajeParaLaIa(conAdjuntos, p.detenida)
-      const mensaje = novedades ? conNovedades(paraLaIa, novedades.texto) : paraLaIa
+      // En una nueva, lo que la despierta va primero: de ahí sale su título.
+      const mensaje =
+        relevo !== null
+          ? [paraLaIa, novedades && `## Lo que pasó\n${novedades.texto}`, relevo].filter(Boolean).join('\n\n')
+          : novedades
+            ? conNovedades(paraLaIa, novedades.texto)
+            : paraLaIa
+      // Si el usuario escribe mientras se resume, su mensaje ya lleva lo que se le iba a contar.
+      if (!comando) p.trasResumir = null
       if (!comando) {
         if (p.id && p.detenida)
           await this.d.registro.guardar(p.id, this.resumenInicial(p, 'afuera'), { detenida: false })
@@ -858,21 +969,30 @@ export class Conversaciones {
         if (p.id) this.marcarEnCurso(p.id, p)
       }
       p.envios++
+      const linea = this.lineaDeDespertar(texto)
+      // Si antes la resume, la línea sale cuando de verdad se le cuenta.
       this.emitir(
         p,
-        [
-          this.lineaDeDespertar(texto) ?? {
-            tipo: 'usuario',
-            id: this.id(),
-            texto,
-            cuando: this.ahora(),
-            ...(vistas.length ? { adjuntos: vistas } : {}),
-          },
-        ],
+        donde === 'resume'
+          ? []
+          : [
+              linea ?? {
+                tipo: 'usuario',
+                id: this.id(),
+                texto,
+                cuando: this.ahora(),
+                ...(vistas.length ? { adjuntos: vistas } : {}),
+              },
+            ],
         reiniciar,
       )
       if (comando) this.d.alComando?.(comando.nombre)
 
+      if (donde === 'resume') {
+        p.trasResumir = { mensaje, linea, dicho: async () => novedades?.dicho() }
+        await this.mandar(p, MENSAJE_RESUMIR)
+        return true
+      }
       await this.mandar(p, mensaje, fotos)
       await novedades?.dicho().catch(() => {})
       return true
@@ -917,6 +1037,33 @@ export class Conversaciones {
       ...pegados.map((t) => ({ tipo: 'pegado' as const, lineas: lineasDe(t), texto: t })),
     ]
     return { fotos, vistas, archivos, pegados }
+  }
+
+  /** Deja la conversación que tenía y sigue en una nueva, sin sacar de la vista lo hablado (PA-I20). */
+  private async seguirEnOtra(p: Proyecto): Promise<void> {
+    const ajuste = (await this.d.ajuste?.(p.ruta).catch(() => null)) ?? SIN_AJUSTE
+    const modelo = this.d.nombreDelModelo?.(ajuste) ?? null
+    p.sesion?.cerrar()
+    Object.assign(p, {
+      sesion: null,
+      sigueDe: p.id ? { id: p.id, modelo } : null,
+      id: null,
+      origen: 'iridium',
+      titulo: null,
+      elegida: null,
+      modificada: null,
+      usoCentro: null,
+      contexto: null,
+      controlando: null,
+      arranque: null,
+      arrancada: null,
+      avance: false,
+      iaAvance: null,
+      modeloAvance: null,
+      ajusteAvance: null,
+      frente: null,
+    })
+    this.emitir(p, [this.lineaNueva(modelo)])
   }
 
   /** Manda un mensaje a la sesión abierta o abre una con la misma conversación (D-037). */
@@ -1171,6 +1318,7 @@ export class Conversaciones {
             ...(arranque !== null ? { arranque, ...motivo } : {}),
             ...(this.trabajando(p) ? { enCurso: true } : {}),
             ...(ajuste && esDeEsa(e.id, ajuste) ? { ajuste } : {}),
+            ...(p.sigueDe ? { sigueDe: p.sigueDe } : {}),
           })
           .catch(() => {})
         this.emitir(p, [])
@@ -1208,6 +1356,7 @@ export class Conversaciones {
         return
       case 'turno':
         p.porRetomar = false
+        if (!e.sigue && this.seResumio(p, e.resultado, e.falla)) return
         if (!e.sigue) this.terminarTurno(p, e.resultado, e.motivo, e.falla)
         return
       case 'contexto': {
@@ -1277,6 +1426,30 @@ export class Conversaciones {
         return
       }
     }
+  }
+
+  /**
+   * Terminó de resumirse para seguir (PA-I20): ahora sí, lo que se le iba a contar, y sigue trabajando. Si no se pudo
+   * resumir, se le cuenta igual; si la detuvieron o no hay con qué seguir, queda para la próxima vez.
+   */
+  private seResumio(p: Proyecto, resultado: 'ok' | 'detenida' | 'error', falla?: FallaMotor): boolean {
+    const luego = p.trasResumir
+    if (!luego) return false
+    if (resultado === 'detenida' || (resultado === 'error' && falla?.tipo !== 'falla')) {
+      p.trasResumir = null
+      return false
+    }
+    p.revisando = true
+    void this.enFila(p, async () => {
+      p.revisando = false
+      // El usuario escribió mientras tanto: ya va con su mensaje.
+      if (p.trasResumir !== luego) return
+      p.trasResumir = null
+      if (luego.linea) this.emitir(p, [luego.linea])
+      await this.mandar(p, luego.mensaje)
+      await luego.dicho().catch(() => {})
+    }).catch(() => {})
+    return true
   }
 
   /** Un turno empieza en una conversación conocida (T-184): en orden con lo que se está guardando. */
@@ -1500,6 +1673,8 @@ export class Conversaciones {
     // Un turno de comandos no le avisó a la IA que se la detuvo: el aviso queda para el próximo mensaje.
     p.detenida = resultado === 'detenida' || (p.detenida && p.soloComandos)
     p.soloComandos = false
+    p.aMedias = resultado !== 'ok'
+    p.trasResumir = null
     const detenida = p.detenida
     const ficha = p.ficha
     const id = p.id
