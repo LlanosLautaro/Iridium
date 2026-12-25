@@ -197,6 +197,8 @@ export interface Preferencias {
   avanceApagado: AvanceApagado
   /** Los proyectos que trabajan por encargos (T-339, D-414). Se cambia con `ponerPorEncargos`. */
   porEncargos: string[]
+  /** Los que lo prenden o lo sacan solos cuando termine lo que está en marcha (D-415). */
+  encargosEnEspera: { ruta: string; prender: boolean }[]
   /** El sonido al terminar la IA su trabajo (T-52, D-183): prendido al principio. */
   sonido: AjusteSonido
   /** El botón «Apagar al terminar» en la conversación (T-134, D-195): escondido al principio. */
@@ -264,7 +266,7 @@ export interface AjusteAvance {
   soloSinUsar: boolean
   /**
    * Frentes en paralelo (T-189, D-274): con un paso del avance trabajando un frente en la carpeta del proyecto, toma otro
-   * frente del mismo proyecto que no choca en una copia aparte. Apagado, un paso por proyecto, como antes.
+   * frente del mismo proyecto en una copia aparte. Apagado, un paso por proyecto, como antes.
    */
   frentesEnParalelo: boolean
   /** Cómo empiezan los proyectos nuevos (D-220): apagados, o prendidos como hasta ahora. */
@@ -1394,7 +1396,7 @@ export interface FrenteMapa {
   actualizado: string | null
   /** Lo que dice su `**Toca:**` (T-158, D-233), sin lo mal escrito; null si no lo tiene. */
   toca: string[] | null
-  /** Los otros frentes con los que comparte algo de lo que toca, y qué (lo calcula Iridium, D-175). */
+  /** Los otros frentes con los que comparte algo que no se puede mezclar (niveles, modelos, texturas; D-415), y qué. */
   choques: { clave: string; en: string[] }[]
   /** Si puede trabajar en paralelo (PA-6, D-254 › 8); null donde no hay copias (sin datos de Iridium). */
   paralelo?: PuedeParalelo | null
@@ -1425,6 +1427,8 @@ export interface CopiaParalelo {
   porAvance?: boolean
   /** Por qué no se pudo cerrar sola: la papelera está llena (T-340). */
   noCierra?: string
+  /** Falta que la IA pruebe lo suyo con lo nuevo del proyecto antes de juntarla (D-415). */
+  probar?: boolean
 }
 
 /** Lo que quedó en la papelera al cerrar una copia en paralelo: lo que git ignora y nadie llevó al proyecto (T-340). */
@@ -2063,12 +2067,17 @@ export interface ApiIridium {
   alCambiarAjustesIa(escuchar: (a: Preferencias['ajustesIa']) => void): () => void
   /** El avance solo de un proyecto se prendió o apagó sin la ventana: desde el celular (T-320). */
   alCambiarAvanceApagado(escuchar: (a: AvanceApagado) => void): () => void
-  /** Prende o apaga Trabaja por encargos en un proyecto (D-414); si no se puede ahora, dice qué falta. */
+  /**
+   * Prende o apaga Trabaja por encargos en un proyecto (D-414). Con algo en marcha queda `espera`: Iridium lo cambia solo
+   * al terminar; pedir de nuevo como está ahora lo cancela.
+   */
   ponerPorEncargos(
     ruta: string,
     prender: boolean,
-  ): Promise<{ tipo: 'ok' } | { tipo: 'error'; mensaje: string }>
-  alCambiarPorEncargos(escuchar: (rutas: string[]) => void): () => void
+  ): Promise<{ tipo: 'ok' } | { tipo: 'espera'; motivo: string } | { tipo: 'error'; mensaje: string }>
+  alCambiarPorEncargos(
+    escuchar: (p: Pick<Preferencias, 'porEncargos' | 'encargosEnEspera'>) => void,
+  ): () => void
   /** Los estilos de respuesta de Claude Code para el tono (AJ-3), sin gastar uso. */
   estilosDeRespuesta(): Promise<EstilosRespuesta>
   /** Elegir con Windows la imagen de perfil de la IA (T-72): las preferencias nuevas, o null si se canceló. */

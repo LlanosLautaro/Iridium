@@ -175,7 +175,39 @@ test('Trabaja por encargos se prende y se saca desde la tarjeta, y el avance sol
   expect(await herramientas(app, alfa)).not.toContain('encargo')
 })
 
-test('dos frentes preparan a la vez y entran de a uno; con encargos sin terminar no se saca', async () => {
+test('con la IA trabajando se puede tocar igual: espera, otro clic lo cancela y se prende solo al terminar', async () => {
+  test.setTimeout(120_000)
+  const { win } = await abrir()
+  const alfa = join(raiz, 'Alfa')
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
+  await campo.fill('Hola')
+  await campo.press('Enter')
+  // A qué hora lo mandaste, debajo del mensaje (R-227).
+  await expect(win.locator('.turno.usuario .hora-mensaje')).toHaveText(/^\d{2}:\d{2}$/)
+  await win.locator('.turno.usuario').first().screenshot({ path: 'test-results/r227-hora.png' })
+  await win.keyboard.press('Control+1')
+  await (await menu(win, 'Alfa')).click()
+  await expect(win.getByText(/Se prende solo cuando termine lo que está en marcha/)).toBeVisible()
+  const enEspera = async () => (await leerJson('config.json')).encargosEnEspera
+  await expect.poll(enEspera).toEqual([{ ruta: alfa, prender: true }])
+  expect((await leerJson('config.json')).porEncargos ?? []).toEqual([])
+  const item = await menu(win, 'Alfa')
+  await expect(item).toContainText('se prende al terminar')
+  await win.screenshot({ path: 'test-results/pa18-en-espera.png' })
+  await item.click()
+  await expect.poll(enEspera).toEqual([])
+  await (await menu(win, 'Alfa')).click()
+  await expect
+    .poll(async () => (await leerJson('config.json')).porEncargos, { timeout: 60_000 })
+    .toEqual([{ ruta: alfa, avance: true }])
+  expect(await enEspera()).toEqual([])
+  // El aviso de que esperaba no queda a la vista cuando ya se prendió.
+  await expect(win.getByText(/Se prende solo cuando termine/)).toHaveCount(0)
+  await expect(await menu(win, 'Alfa')).toHaveAttribute('aria-checked', 'true')
+})
+
+test('dos frentes preparan a la vez y entran de a uno; con encargos sin terminar se saca solo al final', async () => {
   test.setTimeout(150_000)
   const { app, win } = await abrir()
   const alfa = join(raiz, 'Alfa')
@@ -216,15 +248,20 @@ test('dos frentes preparan a la vez y entran de a uno; con encargos sin terminar
   await win.screenshot({ path: 'test-results/pa16-trabajando.png' })
 
   await (await menu(win, 'Alfa')).click()
-  await expect(win.getByText(/Quedan 2 encargos sin terminar/)).toBeVisible()
+  await expect(win.getByText(/Se apaga solo cuando .*Quedan 2 encargos sin terminar/)).toBeVisible()
 
   expect(await usar(app, c1, 'turno', { accion: 'soltar' })).toContain('Soltaste la carpeta')
-  // El segundo entra solo cuando termina de responder.
-  await expect.poll(() => existsSync(join(alfa, 'src/mapa/nuevo.txt')), { timeout: 60_000 }).toBe(true)
+  // Al segundo le llega lo del primero a su copia, para probarlo junto, y recién después entra (D-415).
+  await expect.poll(() => existsSync(join(c2, 'src/armas/nuevo.txt')), { timeout: 60_000 }).toBe(true)
+  expect(existsSync(join(alfa, 'src/mapa/nuevo.txt'))).toBe(false)
+  await expect
+    .poll(() => usar(app, c2, 'turno', { accion: 'pedir' }), { timeout: 60_000 })
+    .toContain('Tienes la carpeta')
+  expect(existsSync(join(alfa, 'src/mapa/nuevo.txt'))).toBe(true)
   expect(await usar(app, c2, 'turno', { accion: 'soltar' })).toContain('Soltaste la carpeta')
   for (const c of [c1, c2])
     expect(await usar(app, c, 'encargo_cerrar', { resumen: 'Listo' })).toContain('Encargo cerrado')
   await expect.poll(() => existsSync(c1) || existsSync(c2), { timeout: 60_000 }).toBe(false)
-  await (await menu(win, 'Alfa')).click()
-  await expect(win.getByText(/ya no trabaja por encargos/)).toBeVisible()
+  await expect.poll(async () => (await leerJson('config.json')).porEncargos, { timeout: 60_000 }).toEqual([])
+  expect((await leerJson('config.json')).avanceApagado.proyectos).toEqual([])
 })

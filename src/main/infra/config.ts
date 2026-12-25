@@ -202,6 +202,11 @@ const Config = z.object({
     .array(z.object({ ruta: z.string().min(1).max(1024), avance: z.boolean() }))
     .max(100)
     .catch([]),
+  /** Los que cambian de modo apenas termine lo que está en marcha (D-415): para prenderlo o para sacarlo. */
+  encargosEnEspera: z
+    .array(z.object({ ruta: z.string().min(1).max(1024), prender: z.boolean() }))
+    .max(100)
+    .catch([]),
   /** El sonido al terminar (T-52): prendido con la campana si falta o está roto. */
   sonido: AjusteSonido.catch({ ...AJUSTE_SONIDO_INICIAL }),
   /** El botón «Apagar al terminar» (T-134): escondido si falta o está roto. */
@@ -264,6 +269,7 @@ const PREDETERMINADA: Config = {
   avanceSolo: { ...AJUSTE_AVANCE_INICIAL },
   avanceApagado: { ...NINGUNO_APAGADO },
   porEncargos: [],
+  encargosEnEspera: [],
   sonido: { ...AJUSTE_SONIDO_INICIAL },
   botonApagar: false,
   conIaTrabajando: 'ahora',
@@ -311,6 +317,7 @@ export function preferenciasDe(c: Config): Preferencias {
     avanceSolo: c.avanceSolo as Preferencias['avanceSolo'],
     avanceApagado: c.avanceApagado,
     porEncargos: c.porEncargos.map((x) => x.ruta),
+    encargosEnEspera: c.encargosEnEspera,
     sonido: c.sonido as Preferencias['sonido'],
     botonApagar: c.botonApagar,
     conIaTrabajando: c.conIaTrabajando,

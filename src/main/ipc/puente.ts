@@ -271,6 +271,7 @@ import {
 } from '../infra/sincronia'
 import { leerEstadoTema, ponerGuia, prepararTema } from '../infra/tema'
 import type { LectorTienda } from '../infra/tienda'
+import { choquesQueFrenan } from '../infra/toca'
 import { type Vigilancia, vigilar } from '../infra/vigilancia'
 import { abrirEnVsCode } from '../infra/vscode'
 import type { Motor } from '../motor/motor'
@@ -1573,9 +1574,9 @@ export function registrarPuente(s: Servicios): Puente {
           if (!cf.sincroniaApagada.includes(c.ruta)) void sincronia.mirarYa(c.ruta)
         })
         // En paralelo (D-254 › 5): lo de una copia se junta con su proyecto; si era el chat del proyecto, lo que esperaba.
-        void paralelo
-          ?.alTerminarTurno(c.ruta)
+        void Promise.resolve(paralelo?.alTerminarTurno(c.ruta))
           .catch((e: unknown) => s.registro.escribir(`En paralelo: ${motivo(e)}`))
+          .then(() => mirarEnEspera())
       }
       // El selector muestra si la IA de cada copia trabaja (PA-7).
       const copia = paralelo?.deQuien(c.ruta)
@@ -1827,6 +1828,8 @@ export function registrarPuente(s: Servicios): Puente {
             conversaciones.avanzando().filter((x) => !rutas.some((r) => mismaRuta(r, x.proyecto))).length,
           hayUso: async () =>
             Date.now() >= sinUsoHasta[esDeCodex(await modeloDelAvance()) ? 'codex' : 'claude'],
+          sacandose: async (ruta) =>
+            (await s.config.leer()).encargosEnEspera.some((x) => !x.prender && mismaRuta(x.ruta, ruta)),
           ocupadas: () =>
             [...hablando.keys()].map((ruta) => ({ proyecto: ruta, por: 'se está sincronizando con GitHub' })),
           alDia: (ruta) => sincronia.alDia(ruta),
@@ -1847,27 +1850,85 @@ export function registrarPuente(s: Servicios): Puente {
       : null
   void paraleloListo.then(() => encargos?.iniciar())
   /** Prende o apaga Trabaja por encargos en un proyecto. El avance solo se apaga al prenderlo y vuelve como estaba. */
-  const ponerPorEncargos = async (ruta: string, prender: boolean): Promise<ResultadoAbrir> => {
+  const avisarPorEncargos = (cf: Config) => {
+    const { porEncargos, encargosEnEspera } = preferenciasDe(cf)
+    enviar(CANALES.porEncargosCambio, { porEncargos, encargosEnEspera })
+  }
+  /** Deja anotado que cambie de modo al terminar lo que está en marcha (D-415); `null`, que ya no espera. */
+  const esperarPorEncargos = async (ruta: string, prender: boolean | null) => {
+    const antes = (await s.config.leer()).encargosEnEspera
+    if (prender === null && !antes.some((x) => x.ruta === ruta)) return
+    const encargosEnEspera = [
+      ...antes.filter((x) => x.ruta !== ruta),
+      ...(prender === null ? [] : [{ ruta, prender }]),
+    ]
+    avisarPorEncargos(await s.config.guardar({ encargosEnEspera }))
+    s.registro.escribir(
+      `Encargos: ${basename(ruta)} ${prender === null ? 'ya no espera' : `espera para ${prender ? 'prenderse' : 'apagarse'}`}`,
+    )
+  }
+  const ponerPorEncargos = async (
+    ruta: string,
+    prender: boolean,
+  ): Promise<ResultadoAbrir | { tipo: 'espera'; motivo: string }> => {
     if (!encargos) return { tipo: 'error', mensaje: 'En paralelo no está disponible.' }
     await paraleloListo
-    if ((await conEncargos()).includes(ruta) === prender) return { tipo: 'ok' }
-    const falta = await encargos.faltaParaPrender(ruta, prender)
-    if (falta) return { tipo: 'error', mensaje: falta }
+    if ((await conEncargos()).includes(ruta) === prender) {
+      await esperarPorEncargos(ruta, null)
+      return { tipo: 'ok' }
+    }
+    const traba = await encargos.trabaParaPrender(ruta, prender)
+    if (traba && !traba.esperar) return { tipo: 'error', mensaje: traba.motivo }
+    if (traba) {
+      if (!(await s.config.leer()).encargosEnEspera.some((x) => x.ruta === ruta && x.prender === prender))
+        await esperarPorEncargos(ruta, prender)
+      return { tipo: 'espera', motivo: traba.motivo }
+    }
     const c = await s.config.leer()
     const antes = c.porEncargos.find((x) => x.ruta === ruta)
     const porEncargos = prender
       ? [...c.porEncargos, { ruta, avance: !apagadoElAvance(c.avanceApagado, ruta) }]
       : c.porEncargos.filter((x) => x.ruta !== ruta)
     const avanceApagado = conProyecto(c.avanceApagado, ruta, prender ? false : antes?.avance !== false)
-    const cf = await s.config.guardar({ porEncargos, avanceApagado })
+    const encargosEnEspera = c.encargosEnEspera.filter((x) => x.ruta !== ruta)
+    const cf = await s.config.guardar({ porEncargos, avanceApagado, encargosEnEspera })
     enviar(CANALES.avanceApagadoCambio, cf.avanceApagado)
-    enviar(CANALES.porEncargosCambio, preferenciasDe(cf).porEncargos)
+    avisarPorEncargos(cf)
     celular?.avisar({ que: 'proyectos' })
     // Las herramientas que tiene una conversación se leen al abrirla: la del proyecto se vuelve a abrir.
     conversaciones.reabrir(ruta)
     s.registro.escribir(`Encargos: ${prender ? 'prendido' : 'apagado'} en ${basename(ruta)}`)
     return { tipo: 'ok' }
   }
+  /** Los que esperaban para cambiar de modo: se prueba al terminar una IA y cada medio minuto. */
+  let revisandoEspera = false
+  const revisarEnEspera = async (): Promise<void> => {
+    if (revisandoEspera || apagado.estaArmado || cerrado.estaArmado) return
+    revisandoEspera = true
+    try {
+      for (const x of (await s.config.leer()).encargosEnEspera) {
+        const r = await ponerPorEncargos(x.ruta, x.prender)
+        // Ya no se puede (le sacaron el git): no queda esperando algo que no llega.
+        if (r.tipo === 'error') {
+          s.registro.escribir(`Encargos: ${basename(x.ruta)}: ${r.mensaje}`)
+          await esperarPorEncargos(x.ruta, null)
+        }
+        // Cambió solo, quizás mucho después de pedirlo. Las pruebas corren con datos aparte: no le avisan al usuario.
+        if (r.tipo === 'ok' && process.env.IRIDIUM_DATOS === undefined && Notification.isSupported())
+          new Notification({
+            title: `${basename(x.ruta)} ${x.prender ? 'ya' : 'ya no'} trabaja por encargos`,
+            body: x.prender
+              ? 'Pídele varias cosas a su IA en un solo mensaje: ella las reparte entre los frentes.'
+              : 'Su avance solo quedó como estaba.',
+          }).show()
+      }
+    } finally {
+      revisandoEspera = false
+    }
+  }
+  const mirarEnEspera = () =>
+    void revisarEnEspera().catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`))
+  setInterval(mirarEnEspera, 30_000).unref?.()
   ipcMain.handle(CANALES.ponerPorEncargos, async (_, ruta: unknown, prender: unknown) =>
     ponerPorEncargos(await proyecto(ruta), z.boolean().parse(prender)),
   )
@@ -1881,13 +1942,15 @@ export function registrarPuente(s: Servicios): Puente {
     ])
     // El tipo de la ficha nombra el hito 9 (TP-H4); una ficha rota o sin tipo es una app.
     const lectura = ficha === null ? null : leerMetadatos(ficha)
-    return mapaDe(d, preguntas, lectura?.tipo === 'ok' ? leerTipo(lectura.metadatos.otros.tipo) : 'app')
+    const m = mapaDe(d, preguntas, lectura?.tipo === 'ok' ? leerTipo(lectura.metadatos.otros.tipo) : 'app')
+    return m.tipo === 'mapa' ? { ...m, frentes: await choquesQueFrenan(r, m.frentes) } : m
   }
   /** Los frentes del mapa, como los mira `puedeIrEnParalelo`. */
   const frentesDelMapa = async (ruta: string) => {
     const [d, preguntas] = await Promise.all([docs.de(ruta), leerPreguntasAbiertas(ruta)])
     const m = mapaDe(d, preguntas, 'app')
-    return m.tipo === 'mapa' ? m.frentes : []
+    // Solo frena compartir lo que no se puede mezclar (D-415).
+    return m.tipo === 'mapa' ? choquesQueFrenan(ruta, m.frentes) : []
   }
   /** Las copias en paralelo de un proyecto, para la ventana y el celular. */
   const copiasDe = async (r: string) => {
@@ -2137,6 +2200,10 @@ export function registrarPuente(s: Servicios): Puente {
     esperabaActualizar = espera
     return espera
   }
+  const sinLosQueEsperan = async <T extends { ruta: string }>(cosas: T[]): Promise<T[]> => {
+    const esperan = (await s.config.leer()).encargosEnEspera
+    return esperan.length ? cosas.filter((x) => !esperan.some((e) => mismaRuta(e.ruta, x.ruta))) : cosas
+  }
   const avance = new AvanceSolo({
     // «Trabaja con: el preferido» (T-229) es el modelo de la IA preferida en Ajustes › IA.
     ajuste: async () => {
@@ -2150,10 +2217,12 @@ export function registrarPuente(s: Servicios): Puente {
     },
     usoActual: () => uso.get(),
     leerUso: () => leerUsoDeNuevo(),
-    bandeja: () => candidatosListos(),
-    pasos: async () => (await paraElAvance()).flatMap((p) => p.pasos),
-    revisiones: async () => (await paraElAvance()).map((p) => p.revision),
-    alDia: async () => (await paraElAvance()).flatMap((p) => (p.alDia ? [p.alDia] : [])),
+    // Uno que espera para trabajar por encargos no toma nada nuevo (D-415): encadenando pasos no quedaría quieto nunca.
+    // Las copias que faltan juntar sí se terminan.
+    bandeja: async () => sinLosQueEsperan(await candidatosListos()),
+    pasos: async () => sinLosQueEsperan((await paraElAvance()).flatMap((p) => p.pasos)),
+    revisiones: async () => sinLosQueEsperan((await paraElAvance()).map((p) => p.revision)),
+    alDia: async () => sinLosQueEsperan((await paraElAvance()).flatMap((p) => (p.alDia ? [p.alDia] : []))),
     afuera: async () => (await paraElAvance()).flatMap((p) => (p.afuera ? [p.afuera] : [])),
     enMarcha: () => conversaciones.enMarcha(),
     // Las copias de En paralelo (D-254 › 10): el proyecto con la IA de una copia trabajando no se toma, ni los frentes
@@ -3740,9 +3809,13 @@ export function registrarPuente(s: Servicios): Puente {
         const { [r]: _, ...otros } = c.ajustesIa
         await s.config.guardar({ ajustesIa: otros })
       }
-      if (c.porEncargos.some((x) => x.ruta === r)) {
-        const cf = await s.config.guardar({ porEncargos: c.porEncargos.filter((x) => x.ruta !== r) })
-        enviar(CANALES.porEncargosCambio, preferenciasDe(cf).porEncargos)
+      if ([...c.porEncargos, ...c.encargosEnEspera].some((x) => x.ruta === r)) {
+        avisarPorEncargos(
+          await s.config.guardar({
+            porEncargos: c.porEncargos.filter((x) => x.ruta !== r),
+            encargosEnEspera: c.encargosEnEspera.filter((x) => x.ruta !== r),
+          }),
+        )
       }
       await encargos?.olvidar(r).catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`))
       await demo.eliminado(r).catch((e: unknown) => s.registro.escribir(`Demo: ${motivo(e)}`))

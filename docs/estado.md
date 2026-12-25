@@ -58,8 +58,8 @@
 
 ## En qué estamos ahora
 **2026-12-25, la versión nueva ya no se traba al cerrar (T-275):** encontré por qué algunas noches no entraba: un archivo seguía en uso y el instalador, escondido, esperaba que aceptaras un cartel. Ahora sigue solo y prueba de nuevo. Probado con instaladores de verdad; nada para probar a mano. Tus otras apps lo reciben como novedad del framework.
-**2026-12-25, varios frentes a la vez sin pisarse (T-339, D-414): listo para probar en tu juego (Q-579).** Se prende por proyecto en el menú de la tarjeta, «Trabaja por encargos (en prueba)». Le pides varias cosas al chat del proyecto, él las reparte, cada frente prepara en su copia y entran de a uno al juego y al motor. Probado con IA de verdad y un motor de mentira, con un corte de Iridium en el medio; otra IA lo comprobó. La prueba destapó cuatro fallas, arregladas; la más seria: un modelo que nadie había nombrado se copiaba a mano y podía pisar otro. Donde no está prendido, Iridium anda igual que antes. Llega con la próxima versión, 1.18.0.
-**2026-12-24, las capturas de tu juego en Diseño (R-226, T-347, D-413):** en un juego, el HTML queda para decidir una pantalla antes de hacerla. Cuando la apruebas en el motor, Diseño muestra su captura, con la fecha y la maqueta a un clic. Las maquetas que ya tienes quedan como están y en una app nada cambia. A tu juego le llega como novedad. Llega con la próxima versión, 1.18.0.
+**2026-12-25, tus frentes ya no se frenan por compartir código (Q-579, D-415): listo para probar en tu juego.** Tenías razón: esperar por eso no tenía sentido. Ahora trabajan a la vez, cada uno en su copia, y antes de entrar al juego el segundo compila y prueba lo suyo con lo del primero. Siguen de a uno los niveles, modelos, texturas y sonidos, y el motor. Y no te andaba porque el interruptor no se podía tocar con la IA trabajando: ahora lo marcas cuando quieras y se prende solo al terminar. Con la próxima versión, 1.18.0.
+**2026-12-25, la hora en tus mensajes (R-227):** debajo de cada uno, como en WhatsApp.
 **2026-12-25, cinco ideas evaluadas, esperan tu sí o tu no en Ideas:** recomiendo aprobar T-338 (el aviso en el celular), T-342 (seguir con Codex sin uso de Claude), T-344 (frentes que se esperan) y T-346 (F8 para juegos), y rechazar T-345 (el motor de a uno), que ya la cubren los encargos.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -168,7 +168,7 @@
 - **Q-579 — Prueba en tu juego que varios frentes trabajen a la vez**
   Tipo: prueba · Frente: En paralelo
   Decide: Si anda en tu juego, sigo con el Director: que Iridium reparta solo y lo veas en Frentes. Si algo falla, se arregla antes de seguir.
-  Contexto: Con la versión nueva (1.18.0). En Proyectos, clic derecho en la tarjeta de tu juego y «Trabaja por encargos (en prueba)»: mientras esté prendido, el avance solo de ese proyecto queda apagado. Después pídele en su chat dos o tres cosas de frentes distintos, en un solo mensaje; que una use el motor. Otra IA ya lo comprobó con un juego de prueba y un motor de mentira; falta tu motor de verdad.
+  Contexto: Con la versión nueva (1.18.0). En Proyectos, clic derecho en la tarjeta de tu juego y «Trabaja por encargos (en prueba)». Lo puedes marcar aunque la IA esté trabajando: se prende solo cuando termina, y Windows te avisa. Mientras esté prendido, el avance solo de ese proyecto queda apagado. Después pídele en su chat dos o tres cosas de frentes distintos, en un solo mensaje; que una use el motor. Otra IA ya lo comprobó con un juego de prueba y un motor de mentira; falta tu motor de verdad.
   Comprobado: `evidencia/PA-I17.md`
   - [ ] Con un solo mensaje, cada frente trabaja en lo suyo a la vez, sin que tengas que ordenarlos
   - [ ] Tu motor se abre de a uno, y si lo abres tú, los frentes esperan

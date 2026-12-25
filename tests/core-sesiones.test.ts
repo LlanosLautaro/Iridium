@@ -96,6 +96,25 @@ describe('textoDeUsuario y mensajesDeHistorial', () => {
     })
   })
 
+  it('la hora en que se mandó cada mensaje vuelve al reabrir la conversación (R-227)', () => {
+    const m = (timestamp?: string) =>
+      ({
+        type: 'user',
+        uuid: 'u',
+        session_id: 's',
+        message: { role: 'user', content: 'Hola' },
+        parent_tool_use_id: null,
+        parent_agent_id: null,
+        ...(timestamp ? { timestamp } : {}),
+      }) as Parameters<typeof mensajesDeHistorial>[0][number]
+    const cuando = (x: ReturnType<typeof m>) => mensajesDeHistorial([x], 'D:\\Alfa')[0]
+    expect(cuando(m('2026-12-25T09:28:15.694Z'))).toMatchObject({
+      cuando: Date.UTC(2026, 11, 25, 9, 28, 15, 694),
+    })
+    expect(cuando(m())).toMatchObject({ cuando: null })
+    expect(cuando(m('no es una fecha'))).toMatchObject({ cuando: null })
+  })
+
   it('arma la conversación guardada sin lo de los agentes', () => {
     const m = (type: 'user' | 'assistant', content: unknown, padre: string | null = null) => ({
       type,

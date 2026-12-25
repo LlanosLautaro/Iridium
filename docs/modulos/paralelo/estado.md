@@ -3,7 +3,7 @@
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
 **Última actualización:** 2026-12-25
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts`
+**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-25, PA-I18 hecha (D-415):** compartir código ya no frena a dos frentes, ni en los encargos ni en el avance solo: van a la vez y se prueba todo junto antes de entrar. Lo que no se mezcla (niveles, modelos, texturas, sonidos) y el motor siguen de a uno. Y «Trabaja por encargos» se puede marcar con la IA trabajando: se prende solo al terminar. Salió de tu comentario en Q-579.
 **2026-12-25, PA-I17 hecha:** tres frentes a la vez con IA de verdad, comprobado por otra IA. La prueba destapó cuatro cosas, arregladas: el chat no repartía, dejaba algo sin guardar, los modelos sin nombrar se copiaban a mano y un frente corregía sin soltar la carpeta. Sigue tu prueba en el juego, Q-579.
 **2026-12-24, PA-I16 hecha:** los encargos andan. En el menú de la tarjeta, «Trabaja por encargos (en prueba)» lo prende en un proyecto; en los demás todo sigue igual. Otra IA leyó el código y encontró once fallas, arregladas. Sigue PA-I17, la prueba entera con IA de verdad.
 **2026-12-24, PA-I15 hecha:** Iridium lanza un programa sin que se vea ninguna consola, sabe qué dejó abierto, lo reconoce al volver a abrir y distingue un Unreal o un Godot tuyo. La usa PA-I16.
@@ -119,6 +120,7 @@
 - [x] Que Iridium lance el motor y las pruebas pesadas, y los siga (T-339, PA-I15)
 - [x] Los encargos andando, con su interruptor en la tarjeta (T-339, PA-I16)
 - [x] Tres frentes a la vez en un proyecto de prueba, comprobado por otra IA (T-339, PA-I17)
+- [x] Que compartir código no frene, y el interruptor que espera solo (T-339, D-415, PA-I18)
 - [ ] Probarlo en tu juego (T-339, Q-579, chico)
 - [ ] El Director: repartir, despertarse y sus pantallas (T-339, Q-579, grande)
 
@@ -148,8 +150,23 @@
 | PA-I15 | Los programas: lanzarlos, seguirlos y encontrar un motor ajeno (T-339, D-414) | hecho |
 | PA-I16 | Los encargos andando: las herramientas, la carpeta ocupada y el interruptor (T-339, D-414) | hecho |
 | PA-I17 | La prueba entera, en un proyecto de prueba (T-339; en el juego, Q-579) | hecho |
+| PA-I18 | Compartir código no frena; el interruptor espera y cambia solo (T-339, D-415) | hecho |
 
 ## Log de iteraciones
+### PA-I18 — Compartir código no frena (2026-12-25, T-339, D-415)
+Los criterios salen de la tabla que aprobaste en el chat antes de construir; se escribieron uno por uno con el código ya hecho, antes de abrir el evaluador:
+- Con la IA trabajando, «Trabaja por encargos» se puede marcar: dice que se prende al terminar, otro clic lo cancela y se prende solo. Sacarlo con encargos sin terminar, lo mismo.
+- Dos encargos que cambian el mismo archivo de código van a la vez; dos que cambian el mismo nivel, modelo o textura, no, y el segundo dice por qué espera.
+- El segundo no entra al proyecto hasta probar lo suyo con lo del primero. Si cambiaron la misma línea, lo une él en su copia y el proyecto no se rompe.
+- En Frentes, compartir solo código dice que pueden ir a la vez. *(Mal escrito: pediste sacar esa nota de Frentes en R-204. Lo que vale es que el avance solo los lleve a la vez.)*
+
+- **Hecho:** `noSeMezcla` (por la extensión) y `vaDeAUno` (una carpeta, por lo que tiene adentro) dicen qué va de a uno; lo usan los encargos, el avance solo y Frentes. `traerParaProbar` y `esperaPrueba` llevan lo del proyecto a la copia y la dejan esperando su prueba: en un encargo, al cerrarlo o al pedir la carpeta; en el avance solo, con un paso corto «Probar lo de … con lo nuevo del proyecto». La señal de que se probó es un commit. El interruptor guarda lo que espera en `encargosEnEspera` y mira al terminar cada IA y cada medio minuto; mientras tanto, el avance solo no toma nada nuevo en ese proyecto.
+- **El evaluador** (`evidencia/PA-I18.md`): la primera pasada, seis de nueve. Encontró que al pedir la carpeta se entraba sin probar y que al reabrir una conversación de Claude se perdía la hora de los mensajes (R-227), las dos arregladas; el otro criterio estaba mal escrito. La segunda, los nueve. Una prueba suya mandó por error un mensaje a Codex con tu cuenta (cerca del 1 % de su uso): ahora toda prueba de la app abre con el motor falso si no dice otra cosa.
+- **Verificado:** los tres typecheck y el lint, bien; la tanda entera, 2971 bien y una salteada; con la app abierta, los encargos, En paralelo, el avance solo, el enjambre, Frentes y la conversación, 47 bien.
+- **Sin probar:** con IA de verdad (lo anterior, PA-I17, sí) y con tu motor: Q-579. Que la IA de verdad compile y pruebe se le pide y se espera su commit; Iridium no puede comprobar que lo haya hecho bien.
+- **De paso, la ventanita de actualizar:** su prueba empezó a fallar porque buscar al instalador entre los 454 programas abiertos tardaba 3,5 s. Ahora mira solo los que se llaman como él.
+- **Lo que no cambia:** una copia que abres tú se junta como antes, sin esa prueba.
+
 ### PA-I17 — La prueba entera (2026-12-24, T-339, D-414)
 Los criterios, escritos antes de correrla. En un juego de prueba, con IA de verdad y un motor de mentira:
 - Con un solo pedido en palabras del usuario, la IA del proyecto deja tres encargos, uno por frente, y los tres trabajan a la vez, cada uno en su copia.

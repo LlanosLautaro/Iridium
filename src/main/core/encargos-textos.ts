@@ -53,8 +53,11 @@ function comoSeTrabaja(proyecto: string, e: Encargo): string {
       '`correr`, nunca por tu cuenta.',
     '4. Suéltala con `turno` apenas termines de usarla. Si hay que corregir, suéltala, corrige en tu copia y vuelve a ' +
       'pedirla: ir y volver no cuesta nada.',
-    '5. Los documentos de tu frente se escriben en la copia, después de soltarla.',
-    '6. Al terminar, `encargo_cerrar` con el resumen. Si una herramienta te dice que esperes, termina tu respuesta: ' +
+    '5. Otro frente puede cambiar los mismos archivos de código a la vez: es normal, y se une al juntar. Si te toca ' +
+      'unirlos, conserva lo de los dos; y si el proyecto cambió mientras trabajabas, Iridium lo trae a tu copia y te ' +
+      'pide compilar y probar todo junto antes de dejarte entrar.',
+    '6. Los documentos de tu frente se escriben en la copia, después de soltarla.',
+    '7. Al terminar, `encargo_cerrar` con el resumen. Si una herramienta te dice que esperes, termina tu respuesta: ' +
       'Iridium te escribe cuando te toque.',
   ].join('\n')
 }
@@ -102,7 +105,7 @@ function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
     case 'turno':
       return (
         `Ya tienes la carpeta del proyecto (\`${proyecto}\`), con tu copia junta${e.entrega.length ? ' y lo que entregas en su lugar' : ''}. ` +
-        'Haz lo que te faltaba y suéltala con `turno`.'
+        'Haz lo que te faltaba, comprueba que ande con lo que ya hay y suéltala con `turno`.'
       )
     case 'programa':
       return `Terminó «${a.detalle ?? 'lo que corría'}». Mira cómo salió con \`correr\`, sin orden.`

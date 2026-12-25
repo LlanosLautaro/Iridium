@@ -1063,12 +1063,12 @@ const Turnos = memo(function Turnos({
           <Evaluador key={t.clave} h={t.entrada} />
         ) : t.quien === 'usuario' ? (
           <div key={t.clave} className="turno usuario">
-            <MensajePropio
-              ruta={ruta}
-              texto={t.entrada.texto}
-              adjuntos={t.entrada.adjuntos}
-              quien={t.entrada.cuando !== null ? `${yo} · ${hora(t.entrada.cuando)}` : yo}
-            />
+            <MensajePropio ruta={ruta} texto={t.entrada.texto} adjuntos={t.entrada.adjuntos} quien={yo} />
+            {t.entrada.cuando !== null && (
+              <time className="hora-mensaje" dateTime={new Date(t.entrada.cuando).toISOString()}>
+                {hora(t.entrada.cuando)}
+              </time>
+            )}
           </div>
         ) : (
           <TurnoIa

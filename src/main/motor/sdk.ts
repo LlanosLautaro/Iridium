@@ -1064,6 +1064,13 @@ export function esTextoSinSesion(mensaje: unknown): boolean {
   )
 }
 
+/** Cuándo se mandó un mensaje guardado (R-227): Claude Code lo escribe y el SDK lo devuelve, aunque no lo declare. */
+const horaGuardada = (m: SessionMessage): number | null => {
+  const { timestamp } = m as { timestamp?: unknown }
+  const cuando = typeof timestamp === 'string' ? Date.parse(timestamp) : Number.NaN
+  return Number.isNaN(cuando) ? null : cuando
+}
+
 /**
  * Una conversación guardada, en mensajes de la app. Lo de los agentes (subconversaciones) no se muestra. `salidas`: lo
  * que respondió cada comando sin el modelo, por el id del mensaje del comando.
@@ -1080,7 +1087,7 @@ export function mensajesDeHistorial(
     const contenido = (m.message as { content?: unknown } | null)?.content
     if (m.type === 'user') {
       const u = textoDeUsuario(contenido)
-      if (u) salida.push(u)
+      if (u) salida.push(u.tipo === 'usuario' ? { ...u, cuando: horaGuardada(m) } : u)
       const respuesta = salidas.get(m.uuid)
       if (respuesta) salida.push({ tipo: 'ia', texto: respuesta, cuando: null, final: true })
     } else if (m.type === 'assistant' && !esTextoSinSesion(m.message))

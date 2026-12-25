@@ -165,7 +165,10 @@ export function Proyectos() {
   // La demo de la primera vez (D-261): en una PC sin proyectos, el cartel ocupa el lugar de la grilla vacía.
   const ofrecerDemo = usarDemo((s) => s.demo !== null && !s.demo.ofrecida && s.demo.enCurso === null)
   const [menu, setMenu] = useState<{ p: TarjetaProyecto; en: Punto } | null>(null)
-  const [aviso, setAviso] = useState<AvisoGrilla | null>(null)
+  const [avisoPuesto, setAviso] = useState<AvisoGrilla | null>(null)
+  const enEspera = usarEstado((s) => s.preferencias.encargosEnEspera)
+  const aviso =
+    avisoPuesto?.esperaDe && !enEspera.some((x) => x.ruta === avisoPuesto.esperaDe) ? null : avisoPuesto
   const [nuevo, setNuevo] = useState(false)
   const [eliminando, setEliminando] = useState<TarjetaProyecto | null>(null)
   const cerrarEliminar = useCallback(() => setEliminando(null), [])

@@ -89,6 +89,8 @@ const DICHO: Record<ReturnType<typeof estadoDeCopia>, string> = {
 /** El pedido de «Juntar con la IA» (PA-8, PA-9): lo resuelve la IA del frente en su copia; nunca toca el proyecto. */
 export function pedidoJuntar(c: CopiaParalelo, falta: string | null): string {
   if (c.choca) return pedidoJuntarChoca(c.choca.archivos, c.base)
+  if (c.probar)
+    return 'Esta copia ya tiene lo nuevo del proyecto. Compila y prueba que lo de las dos ande junto, corrige lo que falle y cierra con un commit: Iridium la junta con el proyecto.'
   return `Para terminar en paralelo falta esto: ${falta ?? 'lo que quedó sin juntar'}. Cierra lo que estés haciendo con un commit en la copia, así Iridium lo junta con el proyecto.`
 }
 
@@ -292,6 +294,25 @@ export function AvisoCopia({ proyecto, carpeta }: { proyecto: string; carpeta: s
         >
           Quitar
         </button>
+      </div>
+    )
+  if (!c.choca && c.probar)
+    return (
+      <div className="recuadro aviso-copia" role="status">
+        <Icono nombre="espera" />
+        <div className="cuerpo-recuadro">
+          El proyecto cambió mientras {c.nombre} trabajaba: la IA prueba las dos cosas juntas antes de
+          juntarla. Lo hace el avance solo.
+        </div>
+        {!trabajando && (
+          <button
+            type="button"
+            className="boton sin-fondo chico"
+            onClick={() => void window.iridium.seguir(c.carpeta, { texto: pedidoJuntar(c, null) })}
+          >
+            Probar ahora
+          </button>
+        )}
       </div>
     )
   if (!c.choca) {

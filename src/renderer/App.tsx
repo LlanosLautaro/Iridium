@@ -78,8 +78,8 @@ function useConexion() {
       api.alCambiarAvanceApagado((avanceApagado) =>
         usarEstado.setState((s) => ({ preferencias: { ...s.preferencias, avanceApagado } })),
       ),
-      api.alCambiarPorEncargos((porEncargos) =>
-        usarEstado.setState((s) => ({ preferencias: { ...s.preferencias, porEncargos } })),
+      api.alCambiarPorEncargos((p) =>
+        usarEstado.setState((s) => ({ preferencias: { ...s.preferencias, ...p } })),
       ),
       // Desde el celular se siguió otra conversación: la ventana la muestra, como al elegirla en el reloj (T-320).
       api.alElegirConversacion((c) => {

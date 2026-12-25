@@ -331,6 +331,7 @@
 | D-412 | 2026-12-24 | En paralelo | 10 | La sección del Director se sigue llamando Frentes, y las apps conservan sus hitos a la vista hasta la operación | vigente |
 | D-413 | 2026-12-24 | Diseño | 10 | En un juego, el HTML es para decidir y la captura del motor manda al aprobarse | vigente |
 | D-414 | 2026-12-24 | En paralelo | 10 | Los encargos van y vuelven entre su copia y la carpeta, y Iridium lleva los archivos y lanza el motor | vigente |
+| D-415 | 2026-12-25 | En paralelo | PA-I18 | Compartir código no frena a los frentes: se une y se prueba junto | vigente |
 
 ---
 
@@ -7327,3 +7328,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El turno del motor es lo escaso, y lo que más costó a mano fue repetible: copiar, guardar lo de antes y seguir el programa.
 
 **Consecuencias:** Precisa D-407 y D-409: las dos partes dejan de ser fijas. La copia de antes ocupa disco y cuenta en los 20 GB de la papelera. Se construye en cinco iteraciones (PA-I13 a PA-I17); las tres primeras no cambian nada de lo que se usa. Se revisa si un frente escribe en la carpeta sin su turno, que hoy solo se detecta después.
+
+## D-415 — Compartir código no frena a los frentes: se une y se prueba junto
+
+- **Fecha:** 2026-12-25
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I18
+- **Estado:** vigente
+
+**Contexto:** Mirando Q-579, el usuario no veía varios frentes trabajando a la vez en su juego y preguntó si la regla de «se pisan» todavía tenía sentido, si cada frente trabaja en su copia y las uniones se resuelven después. Dos causas: el interruptor de los encargos se rechazaba mientras la IA trabajaba (y el avance solo encadenaba un paso con otro, así que nunca había un rato libre), y dos frentes que nombraban el mismo archivo de código no iban a la vez.
+
+**Opciones consideradas:**
+1. Dejar el freno por código: nunca hay choques, pero los frentes de un juego comparten sus archivos centrales y terminan de a uno
+2. Sacar todo freno: va lo más rápido, pero un nivel, un modelo o una textura cambiados por dos no se pueden mezclar y se pierde el trabajo de uno
+3. Frenar solo lo que no se mezcla y probar junto lo demás antes de que entre (elegida): el código va a la vez; cuesta algo más de uso, por la prueba
+
+**Decisión:** El código y los textos compartidos no frenan, ni en los encargos ni en el avance solo. Siguen de a uno los niveles, modelos, texturas y sonidos, lo que un encargo entrega y las carpetas donde la mayoría de los archivos son de esos. Si el proyecto y la copia cambiaron código, Iridium lleva lo del proyecto a la copia y la IA de ese frente compila y prueba todo junto antes de que entre; si cambiaron la misma línea, lo une ella en su copia. El motor sigue siendo de uno por vez. El interruptor de los encargos se puede tocar siempre: si hay algo en marcha, espera y cambia solo al terminar.
+
+**Motivo:** Git une el código que cambió en partes distintas; lo que git no ve es si las dos partes andan juntas, y eso se comprueba compilando y probando, no haciéndolas esperar.
+
+**Consecuencias:** Precisa D-233, D-254 y D-414. El Toca de cada frente se escribe igual; cambia lo que Iridium hace con él. El avance solo abre a veces un paso corto más, el de probar junto. Las copias que abre el usuario se juntan como antes, sin esa prueba. Se revisa si los choques en la misma línea son frecuentes o si probar junto cuesta más de lo que gana ir a la vez.

@@ -209,7 +209,11 @@ function IridiumAbierto {
 function Instalando {
   if (-not $Pendiente) { return $false }
   $p = [IO.Path]::GetFullPath($Pendiente).TrimEnd('\')
-  $script:instalando = @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
+  # Solo los que se llaman como lo que hay en esa carpeta: pedirle la ruta a cada programa abierto tardaba 3,5 s con 450
+  # (2026-12-25), con la ventanita quieta y sin llegar a ver un instalador corto.
+  $nombres = @(Get-ChildItem -LiteralPath $p -Filter '*.exe' -Recurse -ErrorAction SilentlyContinue | ForEach-Object { $_.BaseName } | Select-Object -Unique)
+  if (-not $nombres) { $script:instalando = $false; return $false }
+  $script:instalando = @(Get-Process -Name $nombres -ErrorAction SilentlyContinue | Where-Object {
     $_.Path -and $_.Path.StartsWith("$p\", [StringComparison]::OrdinalIgnoreCase)
   }).Count -gt 0
   $script:instalando

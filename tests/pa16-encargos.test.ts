@@ -250,7 +250,13 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     git(m.alfa, 'commit', '-am', 'armada')
     expect((await m.usar(c1, 'turno', { accion: 'soltar' })).ok).toBe(true)
     expect(await readFile(join(c1, 'src/armas/colt.txt'), 'utf8')).toBe('colt armada\n')
-    expect(await m.mensaje(c2, 2)).toContain('Ya tienes la carpeta')
+    // Antes de entrar, lo del primero ya está en su copia y se le pide probarlo junto (D-415).
+    expect(await m.mensaje(c2, 2)).toMatch(
+      /src\/armas\/colt\.txt[\s\S]*Compila y prueba[\s\S]*vuelve a pedir la carpeta/,
+    )
+    expect(await readFile(join(c2, 'src/armas/colt.txt'), 'utf8')).toBe('colt armada\n')
+    expect(existsSync(join(m.alfa, 'src/mapa/ruta.txt'))).toBe(false)
+    expect((await m.usar(c2, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
     expect(existsSync(join(m.alfa, 'src/mapa/ruta.txt'))).toBe(true)
 
     expect((await m.usar(c2, 'encargo_cerrar', { resumen: 'x' })).ok).toBe(false)
@@ -287,9 +293,9 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(await m.encargos.instruccion(join(raiz, 'Beta'))).toBeNull()
   })
 
-  it('lo cerrado sin pedir la carpeta se junta solo, y el que cambia lo mismo espera', async () => {
-    await m.usar(m.alfa, 'encargo', pedido('armas', { cambia: ['src/comun.txt'] }))
-    const r = await m.usar(m.alfa, 'encargo', pedido('mapa', { cambia: ['src/comun.txt'] }))
+  it('lo cerrado sin pedir la carpeta se junta solo, y el que cambia el mismo modelo espera', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas', { cambia: ['src/comun.txt', 'src/casa.umap'] }))
+    const r = await m.usar(m.alfa, 'encargo', pedido('mapa', { cambia: ['src/comun.txt', 'src/casa.umap'] }))
     expect(r.texto).toContain('los dos cambian')
     const c1 = await m.copiaDe('E-1')
     expect((await m.encargoDe('E-2')).estado).toBe('cola')
@@ -299,6 +305,68 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     const c2 = await m.copiaDe('E-2')
     // El segundo arranca con lo del primero ya adentro.
     expect(await readFile(join(c2, 'src/comun.txt'), 'utf8')).toBe('de armas\n')
+  })
+
+  it('dos que cambian el mismo código van a la vez; el segundo lo prueba con lo del primero antes de entrar (D-415)', async () => {
+    const lineas = Array.from({ length: 30 }, (_, i) => `linea ${i}`)
+    const con = (i: number, t: string) => `${lineas.map((l, j) => (j === i ? t : l)).join('\n')}\n`
+    await guardar(m.alfa, 'src/comun.txt', con(-1, ''))
+    for (const f of ['armas', 'mapa'])
+      expect((await m.usar(m.alfa, 'encargo', pedido(f, { cambia: ['src/comun.txt'] }))).texto).toContain(
+        'Arranca ahora',
+      )
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await guardar(c1, 'src/comun.txt', con(2, 'de armas'))
+    await guardar(c2, 'src/comun.txt', con(25, 'de mapa'))
+    expect((await m.usar(c1, 'encargo_cerrar', { resumen: 'listo' })).ok).toBe(true)
+    await m.termina(c1)
+    await vi.waitFor(() => expect(existsSync(c1)).toBe(false), 20_000)
+
+    // El proyecto cambió: no se cierra hasta probarlo, y lo del otro ya está en su copia.
+    const antes = await m.usar(c2, 'encargo_cerrar', { resumen: 'listo' })
+    expect(antes).toMatchObject({ ok: false })
+    expect(antes.texto).toContain('Compila y prueba')
+    const junto = await readFile(join(c2, 'src/comun.txt'), 'utf8')
+    expect(junto).toContain('de armas')
+    expect(junto).toContain('de mapa')
+    expect(await readFile(join(m.alfa, 'src/comun.txt'), 'utf8')).not.toContain('de mapa')
+    expect((await m.usar(c2, 'encargo_cerrar', { resumen: 'listo' })).ok).toBe(true)
+    await m.termina(c2)
+    await vi.waitFor(
+      async () => expect(await readFile(join(m.alfa, 'src/comun.txt'), 'utf8')).toBe(junto),
+      20_000,
+    )
+  })
+
+  it('si cambiaron la misma línea, el segundo la une en su copia y el proyecto no se rompe', async () => {
+    await guardar(m.alfa, 'src/comun.txt', 'base\n')
+    for (const f of ['armas', 'mapa'])
+      await m.usar(m.alfa, 'encargo', pedido(f, { cambia: ['src/comun.txt'] }))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await guardar(c1, 'src/comun.txt', 'de armas\n')
+    await guardar(c2, 'src/comun.txt', 'de mapa\n')
+    await m.usar(c1, 'encargo_cerrar', { resumen: 'listo' })
+    await m.termina(c1)
+    await vi.waitFor(() => expect(existsSync(c1)).toBe(false), 20_000)
+    expect((await m.usar(c2, 'encargo_cerrar', { resumen: 'listo' })).texto).toContain('git merge dev')
+    expect(await readFile(join(m.alfa, 'src/comun.txt'), 'utf8')).toBe('de armas\n')
+    expect(git(m.alfa, 'status', '--porcelain')).toBe('')
+    expect(() => git(c2, 'merge', 'dev')).toThrow()
+    await guardar(c2, 'src/comun.txt', 'de armas y de mapa\n')
+    expect((await m.usar(c2, 'encargo_cerrar', { resumen: 'listo' })).ok).toBe(true)
+    await m.termina(c2)
+    await vi.waitFor(
+      async () => expect(await readFile(join(m.alfa, 'src/comun.txt'), 'utf8')).toBe('de armas y de mapa\n'),
+      20_000,
+    )
+  })
+
+  it('mientras se está sacando el modo, no se dejan encargos nuevos', async () => {
+    m.encargos.cerrando()
+    await m.abrir({ sacandose: async () => true })
+    const r = await m.usar(m.alfa, 'encargo', pedido('armas'))
+    expect(r).toMatchObject({ ok: false })
+    expect(r.texto).toContain('sacó Trabaja por encargos')
   })
 
   it('lo que git no guarda se lleva y se trae, sin pisar lo que cambió por otro lado', async () => {
@@ -795,6 +863,9 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     const sinGit = join(raiz, 'Beta')
     await mkdir(sinGit)
     expect(await m.encargos.faltaParaPrender(sinGit, true)).toContain('git')
+    // Sin git no tiene sentido esperar; con algo en marcha, sí.
+    expect(await m.encargos.trabaParaPrender(sinGit, true)).toMatchObject({ esperar: false })
+    expect(await m.encargos.trabaParaPrender(m.alfa, false)).toMatchObject({ esperar: true })
   })
 
   it('apagado no hace nada: ni roles, ni herramientas, ni novedades, ni archivos', async () => {

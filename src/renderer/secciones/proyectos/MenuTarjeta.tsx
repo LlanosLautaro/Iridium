@@ -27,6 +27,8 @@ export interface AvisoGrilla {
   error: boolean
   /** Un botón en el aviso (el de cambiar el tipo, TP-F2: **Pedírselo a la IA**). */
   accion?: { texto: string; hacer: () => void }
+  /** El proyecto que espera para cambiar de modo (D-415): el aviso se va cuando ya no espera. */
+  esperaDe?: string
 }
 
 type CambioTarjeta = Partial<Pick<TarjetaProyecto, 'estado' | 'archivado' | 'archivadoEl' | 'tipo'>>
@@ -157,11 +159,20 @@ export function MenuTarjeta({
   }
   // Trabaja por encargos (T-339, D-414): solo con framework, que es donde hay frentes.
   const porEncargos = usarEstado((s) => s.preferencias.porEncargos.includes(p.ruta))
+  const enEspera = usarEstado((s) => s.preferencias.encargosEnEspera.some((x) => x.ruta === p.ruta))
   const conEncargos =
     porEncargos || (!danada && !p.archivado && p.framework !== null && p.framework !== 'viejo')
   const cambiarEncargos = async () => {
-    const r = await window.iridium.ponerPorEncargos(p.ruta, !porEncargos)
+    // Mientras espera, otro clic lo deja como está.
+    const r = await window.iridium.ponerPorEncargos(p.ruta, enEspera ? porEncargos : !porEncargos)
     if (r.tipo === 'error') return avisar({ texto: r.mensaje, error: true })
+    if (r.tipo === 'espera')
+      return avisar({
+        texto: `${porEncargos ? 'Se apaga' : 'Se prende'} solo cuando termine lo que está en marcha. ${r.motivo}`,
+        error: false,
+        esperaDe: p.ruta,
+      })
+    if (enEspera) return avisar({ texto: `${p.nombre} queda como estaba.`, error: false })
     avisar({
       texto: porEncargos
         ? `${p.nombre} ya no trabaja por encargos: su avance solo quedó como estaba.`
@@ -237,6 +248,7 @@ export function MenuTarjeta({
         >
           <span className="marca">{porEncargos && <Icono nombre="check" />}</span>
           Trabaja por encargos (en prueba)
+          {enEspera && ` · se ${porEncargos ? 'apaga' : 'prende'} al terminar`}
         </button>
       )}
       {(pasable || conAvisos || novedades.length > 0) && <hr />}

@@ -82,6 +82,11 @@ export interface Copia {
   /** Lo que no se pudo juntar solo (las dos cambiaron lo mismo); se va al juntar bien. */
   choca?: { cuando: number; archivos: string[] }
   /**
+   * Ya tiene lo nuevo del proyecto, y falta que su IA los pruebe juntos (D-415): no entra hasta que haya un commit
+   * después de `desde`. Solo en las del avance solo.
+   */
+  probar?: { cuando: number; desde: string; archivos: string[] }
+  /**
    * La abrió el avance solo para un paso (D-274 › 4): al terminar se junta y se borra sola. Si el usuario le escribe,
    * pasa a ser suya (se va la marca) y se cierra con Terminar.
    */
@@ -150,6 +155,9 @@ export function leerCopias(texto: string): DatosCopias {
     const ch = c.choca as Record<string, unknown> | undefined
     if (ch && esNumero(ch.cuando) && Array.isArray(ch.archivos))
       copia.choca = { cuando: ch.cuando, archivos: ch.archivos.filter(esTexto) }
+    const pr = c.probar as Record<string, unknown> | undefined
+    if (pr && esNumero(pr.cuando) && esHash(pr.desde) && Array.isArray(pr.archivos))
+      copia.probar = { cuando: pr.cuando, desde: pr.desde, archivos: pr.archivos.filter(esTexto) }
     if (c.porAvance === true) copia.porAvance = true
     if (esTexto(c.noCierra)) copia.noCierra = c.noCierra
     if (esTexto(c.encargo)) copia.encargo = c.encargo
@@ -242,7 +250,10 @@ export function puedeIrEnParalelo(
   const choca = f.choques.find((c) => enParalelo.includes(c.clave))
   if (choca) {
     const nombre = frentes.find((x) => x.clave === choca.clave)?.nombre ?? choca.clave
-    return { tipo: 'no', motivo: `Choca con ${nombre}, que ya trabaja en paralelo` }
+    return {
+      tipo: 'no',
+      motivo: `Cambia los mismos niveles, modelos o texturas que ${nombre}, que ya trabaja en paralelo`,
+    }
   }
   if (abiertasEnTotal >= aLaVez)
     return {

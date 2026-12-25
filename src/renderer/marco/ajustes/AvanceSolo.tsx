@@ -288,7 +288,8 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
                     Frentes en paralelo
                   </label>
                   <span className="nota" id="nota-frentes-paralelo">
-                    Dos frentes del mismo proyecto que no se pisan, cada uno en su copia
+                    Dos frentes del mismo proyecto, cada uno en su copia; no si cambian el mismo nivel, modelo
+                    o textura
                   </span>
                 </div>
               </div>

@@ -52,8 +52,8 @@ const ENCARGO = {
       comprobar: { type: 'string', description: 'Cómo se sabe que está bien hecho.' },
       noTocar: { type: 'string', description: 'Lo que no tiene que cambiar.' },
       cambia: rutas(
-        'Los archivos o carpetas del proyecto que cambia, relativos. Dos encargos que cambian lo mismo van de a uno: ' +
-          'nombra lo justo.',
+        'Los archivos o carpetas del proyecto que cambia, relativos. Dos que cambian el mismo código van a la ' +
+          'vez y se junta al final; los que cambian el mismo nivel, modelo o textura, de a uno: nombra esos archivos.',
       ),
       trae: rutas(
         'Lo que git no guarda y necesita en su copia (modelos, texturas): Iridium lo copia al abrirla.',

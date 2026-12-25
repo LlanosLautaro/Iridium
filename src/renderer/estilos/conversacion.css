@@ -81,6 +81,12 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* A qué hora lo mandaste (R-227), como en WhatsApp: chica, debajo y a la derecha. */
+.hora-mensaje {
+  margin-top: calc(-1 * var(--esp-1));
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+}
 /* Lo citado al enviar (Q-182): arriba de lo escrito, en gris y con la línea a la izquierda */
 .mensaje-yo.con-citas {
   display: flex;

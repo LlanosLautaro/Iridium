@@ -12,6 +12,7 @@ import {
   cambiar,
   cancelar,
   cerrar,
+  claveDeRuta,
   copiaCerrada,
   copiaLimpia,
   type DatosEncargos,
@@ -168,9 +169,11 @@ describe('dejar un encargo', () => {
     expect(falta(dejar(c, borrador('mapa', { despuesDe: ['E-1'] }), 6))[0]).toContain('canceló')
   })
 
-  it('cambiar uno en marcha no lo deja pisar a otro en marcha', () => {
-    const d = arrancar(cola(borrador('armas'), borrador('clima')), 'E-1', 'E-2')
-    expect(falta(cambiar(d, 'E-1', { cambia: ['src/clima/lluvia.ts'] }, 5))[0]).toContain('Lo de clima')
+  it('cambiar uno en marcha no lo deja pisar un nivel de otro en marcha; el código, sí (D-415)', () => {
+    const nivel = ['src/clima', 'Content/Mapa.umap']
+    const d = arrancar(cola(borrador('armas'), borrador('clima', { cambia: nivel })), 'E-1', 'E-2')
+    expect(falta(cambiar(d, 'E-1', { cambia: ['Content/Mapa.umap'] }, 5))[0]).toContain('Lo de clima')
+    expect(cambiar(d, 'E-1', { cambia: ['src/clima/lluvia.ts'] }, 5).ok).toBe(true)
     expect(cambiar(d, 'E-1', { cambia: ['src/armas', 'src/sonido'] }, 5).ok).toBe(true)
   })
 })
@@ -196,6 +199,21 @@ describe('cuándo arranca uno de la cola', () => {
     )
     expect(abre(queToca(d, situacion()))).toEqual(['E-1', 'E-3'])
     expect(queEspera(arrancar(d, 'E-1'), 'E-2', situacion())).toContain('los dos cambian')
+  })
+
+  it('los que cambian el mismo código arrancan juntos; el mismo nivel o una carpeta de modelos, de a uno (D-415)', () => {
+    const con = (cambia: string[]) => cola(borrador('manos', { cambia }), borrador('mapa', { cambia }))
+    expect(abre(queToca(con(['Source/Partida.cpp', 'datos/juego.json']), situacion()))).toEqual([
+      'E-1',
+      'E-2',
+    ])
+    expect(abre(queToca(con(['Source']), situacion()))).toEqual(['E-1', 'E-2'])
+    expect(abre(queToca(con(['Content/Casa.UMAP']), situacion()))).toEqual(['E-1'])
+    const deAUno = new Set([claveDeRuta(ALFA, 'content/Armas')])
+    expect(abre(queToca(con(['Content/Armas']), situacion({ deAUno })))).toEqual(['E-1'])
+    expect(queEspera(arrancar(con(['Content/Casa.umap']), 'E-1'), 'E-2', situacion())).toContain(
+      'no se puede mezclar',
+    )
   })
 
   it('en otro proyecto, las mismas rutas no chocan', () => {
@@ -508,10 +526,10 @@ describe('cuando la IA termina de responder', () => {
 })
 
 describe('mientras se abre la copia de uno', () => {
-  it('el que cambia lo mismo ya lo espera; el que no, arranca', () => {
+  it('el que cambia el mismo modelo ya lo espera; el que no, arranca', () => {
     const d = cola(
       borrador('armas', { cambia: ['src/comun'] }),
-      borrador('mapa', { cambia: ['src/comun/a.ts'] }),
+      borrador('mapa', { cambia: ['src/comun/a.fbx'] }),
       borrador('sonido'),
     )
     const s = situacion({ respondiendo: new Set(['E-1']) })

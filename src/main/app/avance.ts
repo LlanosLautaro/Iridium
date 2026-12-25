@@ -5,7 +5,7 @@
 // trabaja en la carpeta, que se cierra sola al terminar. Lo que tomó va a `arranques.json` (momento `avance`) con el
 // uso al empezar; al terminar cada sesión, el de después.
 
-import { pedidoJuntarChoca } from '../../compartido/juntar'
+import { pedidoJuntarChoca, pedidoProbarJunto } from '../../compartido/juntar'
 import {
   type AjusteAvance,
   type AvanceApagado,
@@ -58,6 +58,7 @@ import { LINEA_DEPENDENCIAS } from '../core/paralelo'
 import { gastoDeLosTamanos, planParaMedir, recordarMedidas, reservasDe } from '../core/tamanos'
 import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
 import { IaOcupada } from './conversacion'
+import type { CopiaPorJuntar } from './paralelo'
 
 /** Cada cuánto mira (D-178 › 2): las condiciones cambian con el uso de la PC y con las sesiones, no con el reloj. */
 const CADA_MS = 60_000
@@ -107,7 +108,7 @@ export interface DependenciasAvance {
     /** Las copias sin su IA trabajando (T-258): con el enjambre, el paso de su frente sigue en ella. */
     quietas?: { ruta: string; frente: string; carpeta: string }[]
     /** Las copias del avance que no se pudieron juntar (T-285): el avance las retoma para juntarlas. */
-    chocan?: { ruta: string; frente: string; carpeta: string; base: string; archivos: string[] }[]
+    chocan?: CopiaPorJuntar[]
   }>
   /**
    * Frentes en paralelo (D-274): lo que el avance necesita para abrir copias. Sin esto, un paso por proyecto y, con la
@@ -879,14 +880,19 @@ export class AvanceSolo {
             c.ruta,
           frente,
           carpeta: c.frente,
-          texto: `Juntar la copia de ${frente} con el proyecto`,
+          // Con su hora: cada vez que el proyecto cambia es otra prueba, y un paso no se repite en 12 horas.
+          texto:
+            c.probar === undefined
+              ? `Juntar la copia de ${frente} con el proyecto`
+              : `Probar lo de ${frente} con lo nuevo del proyecto (${horaDe(c.probar)})`,
           tamano: 'chico',
           linea: 0,
           enCurso: false,
           actualizado: null,
           enCopia: true,
           copiaAbierta: c.carpeta,
-          pedido: pedidoJuntarChoca(c.archivos, c.base),
+          pedido:
+            c.probar === undefined ? pedidoJuntarChoca(c.archivos, c.base) : pedidoProbarJunto(c.archivos),
         }
       })
     const quietaDe = (p: PasoSolo): string | undefined =>
@@ -1212,6 +1218,11 @@ export class AvanceSolo {
     else this.d.alCambio?.()
     return true
   }
+}
+
+const horaDe = (ms: number) => {
+  const d = new Date(ms)
+  return [d.getHours(), d.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':')
 }
 
 /** Una ruta para comparar: las de las copias y las del mapa pueden venir con otras barras o mayúsculas. */

@@ -56,7 +56,7 @@ describe('cuándo un frente puede ir en paralelo (PA-6)', () => {
       'Para ir en paralelo, primero tiene que decir qué toca',
     )
     expect(motivo('ideas', frentes, ['avisos'], 1, 2, [])).toBe(
-      'Choca con Avisos, que ya trabaja en paralelo',
+      'Cambia los mismos niveles, modelos o texturas que Avisos, que ya trabaja en paralelo',
     )
     expect(motivo('biblioteca', frentes, ['avisos'], 2, 2, [])).toBe(
       'Ya trabajan 2 en paralelo: es el máximo de Ajustes › Capacidades',

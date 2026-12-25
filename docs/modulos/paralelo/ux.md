@@ -86,7 +86,9 @@ El `▶` va en el color de lo activo, donde va el punto de «● Trabajando»: n
 
 ### PA-5 — Saber qué frentes pueden avanzar juntos
 Como usuario quiero ver, en cada frente, con cuáles otros puede trabajar una IA al mismo tiempo sin pisarse.
-- [ ] Debajo del nombre del frente, en letra chica: **«Puede ir a la vez con Búsqueda y Notas»** (los frentes con algo por hacer que no comparten nada de lo que tocan). Con más de cuatro, la cuenta: «Puede ir a la vez con 10 frentes», y la lista al pasar el mouse (T-265, ronda de UX 4).
+> Sacado de Frentes el 2026-12-13 (R-204): Iridium lo decide solo y no lo muestra. Queda como historia.
+
+- [ ] Debajo del nombre del frente, en letra chica: **«Puede ir a la vez con Búsqueda y Notas»** (los frentes con algo por hacer que no comparten nada que no se pueda mezclar: niveles, modelos, texturas; el código no frena, D-415). Con más de cuatro, la cuenta: «Puede ir a la vez con 10 frentes», y la lista al pasar el mouse (T-265, ronda de UX 4).
 - [ ] Por cada uno con el que choca: **«No va a la vez con Avisos: los dos tocan `src/core/fotos.ts`»** (lo primero que comparten y «y N más»; la lista entera al pasar el mouse).
 - [ ] Los que todavía no dicen qué tocan: **«Sin saber qué toca: Notas»**, en gris.
 - [ ] Si el frente elegido no dice qué toca, una sola línea gris: «Todavía no se sabe con qué frentes puede ir a la vez: la IA escribe lo que toca la próxima vez que trabaje en él.»
@@ -200,7 +202,7 @@ La tarjeta de Inicio, con dos IA en el mismo proyecto: «● 2 trabajando» en e
 ### PA-10 — Que avance en varios frentes de un proyecto sin vigilarlo
 Como usuario quiero que, si un proyecto tiene mucho por hacer en frentes que no se pisan, el avance solo trabaje en más de uno a la vez, sin que yo abra nada ni mire qué choca.
 - [ ] Con el avance trabajando un paso de un frente en la carpeta del proyecto, a la mirada siguiente puede tomar un paso `sola` de **otro** frente del mismo proyecto: lo trabaja en una copia aparte, como **Trabajar en paralelo**.
-- [ ] Solo cuando los dos frentes dicen qué tocan y no comparten nada (PA-5), ni con otra copia abierta del proyecto. Las respuestas de la Bandeja, ponerse al día, la revisión y los trabajos del Núcleo nunca van en una copia: tocan los documentos de todo el proyecto.
+- [ ] Solo cuando los dos frentes dicen qué tocan y no comparten un nivel, un modelo o una textura (PA-5, D-415), ni con otra copia abierta del proyecto. Las respuestas de la Bandeja, ponerse al día, la revisión y los trabajos del Núcleo nunca van en una copia: tocan los documentos de todo el proyecto.
 - [ ] Al revés también: con una copia trabajando y la carpeta del proyecto libre, puede tomar ahí un paso de un frente que no choca con ella.
 - [ ] Todo cuenta contra **A la vez**: con 2, a lo sumo dos IA del avance en total, en uno o en varios proyectos; las copias abiertas a mano también cuentan. Las reservas de cada tamaño, como siempre.
 - [ ] Elige el paso con el orden de siempre: que vaya en una copia no lo adelanta ni lo atrasa.

@@ -107,6 +107,19 @@ export async function cambiadosEnLaCopia(c: Copia): Promise<string[]> {
   return [...new Set(todos.map((r) => r.trim().replaceAll('\\', '/')).filter(Boolean))]
 }
 
+/**
+ * Lo que el proyecto ganó de código y la copia todavía no tiene, si ella también trae código sin juntar (D-415): dos
+ * cambios que git une bien pueden no andar juntos, así que se prueban antes de entrar. Solo documentos no cuentan.
+ */
+export async function faltaProbar(c: Copia): Promise<string[]> {
+  const deCodigo = async (rango: string) =>
+    ((await texto(c.carpeta, ['diff', '--name-only', rango])) ?? '')
+      .split(/\r?\n/)
+      .filter((r) => r && !/^"?docs\//.test(r) && !/\.md"?$/i.test(r))
+  const nuevos = await deCodigo(`HEAD...${c.base}`)
+  return nuevos.length && (await deCodigo(`${c.base}...HEAD`)).length ? nuevos : []
+}
+
 // ── El proyecto ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Las rutas con cambios sin commit del proyecto; null si no tiene git. */

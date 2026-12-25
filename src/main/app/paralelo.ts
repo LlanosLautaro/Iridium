@@ -24,9 +24,11 @@ import {
   borrarCopia,
   cambiadosEnLaCopia,
   carpetaDeCopia,
+  commitDe,
   crearCopia,
   deQuien,
   faltaParaTerminar,
+  faltaProbar,
   guardarCopias,
   guardarLoSuelto,
   type Juntado,
@@ -102,7 +104,17 @@ export interface FueraDelAvance {
    * Las copias que abrió el avance solo y no se pudieron juntar (T-285), sin su IA trabajando: el avance las retoma con
    * el pedido de juntar. Si no, su frente y los que chocan con él quedan fuera del avance para siempre.
    */
-  chocan: { ruta: string; frente: string; carpeta: string; base: string; archivos: string[] }[]
+  chocan: CopiaPorJuntar[]
+}
+
+export interface CopiaPorJuntar {
+  ruta: string
+  frente: string
+  carpeta: string
+  base: string
+  archivos: string[]
+  /** No choca: ya tiene lo nuevo del proyecto y falta probarlos juntos (D-415), desde cuándo. */
+  probar?: number
 }
 
 /** Lo que la ventana muestra de una copia (el selector, Git). */
@@ -222,6 +234,7 @@ export class Paralelo {
       hecho: false,
       ...(c.porAvance ? { porAvance: true } : {}),
       ...(c.noCierra ? { noCierra: c.noCierra } : {}),
+      ...(c.probar ? { probar: true } : {}),
     }))
   }
 
@@ -235,11 +248,16 @@ export class Paralelo {
       this.d.aLaVez(),
       sinGuardar(proyecto).catch(() => null),
     ])
+    // Con una IA en la carpeta, lo que está sin guardar es lo que ella hace ahora: se junta cuando lo guarde (D-415).
+    const enCurso = sucios !== null && this.d.trabajando(proyecto)
     const enParalelo = todas.copias.filter((c) => mismaRuta(c.proyecto, proyecto)).map((c) => c.frente)
     // La copia quieta de un encargo no ocupa lugar (D-414): puede esperar un turno mucho rato.
     const ocupan = todas.copias.filter((c) => !c.encargo || this.d.trabajando(c.carpeta)).length
     return new Map(
-      frentes.map((f) => [f.clave, puedeIrEnParalelo(f.clave, frentes, enParalelo, ocupan, aLaVez, sucios)]),
+      frentes.map((f) => [
+        f.clave,
+        puedeIrEnParalelo(f.clave, frentes, enParalelo, ocupan, aLaVez, enCurso ? [] : sucios),
+      ]),
     )
   }
 
@@ -301,6 +319,7 @@ export class Paralelo {
     // Sin carpeta (se borró a mano, o el corte se la llevó entera) se cierra igual si su rama está juntada: si no, se
     // quedaba en `copias.json` para siempre y sacaba del avance a su frente y a los que chocan con él.
     if (!this.deQuien(c.carpeta)) return false
+    if (c.probar) return false
     const falta = await faltaParaTerminar(c).catch((e: unknown) =>
       e instanceof Error ? e.message : String(e),
     )
@@ -330,6 +349,7 @@ export class Paralelo {
     const c = this.deQuien(carpeta)
     if (!c?.porAvance) return
     delete c.porAvance
+    delete c.probar
     await this.guardar()
     this.d.registrar?.(`En paralelo: la copia de ${c.frente} pasa a ser tuya`)
     this.d.alCambio(c.proyecto)
@@ -393,13 +413,14 @@ export class Paralelo {
       .filter((c) => !c.encargo && !this.d.trabajando(c.carpeta))
       .map((c) => ({ ruta: c.proyecto, frente: c.frente, carpeta: c.carpeta }))
     const chocan = copias
-      .filter((c) => c.porAvance && c.choca && !this.d.trabajando(c.carpeta))
+      .filter((c) => c.porAvance && (c.choca || c.probar) && !this.d.trabajando(c.carpeta))
       .map((c) => ({
         ruta: c.proyecto,
         frente: c.frente,
         carpeta: c.carpeta,
         base: c.base,
-        archivos: c.choca?.archivos ?? [],
+        archivos: (c.choca ?? c.probar)?.archivos ?? [],
+        ...(c.probar && !c.choca ? { probar: c.probar.cuando } : {}),
       }))
     return { trabajando: [...new Set(trabajando)], frentes, quietas, chocan }
   }
@@ -451,11 +472,50 @@ export class Paralelo {
     // La de un encargo la junta solo quien lleva los encargos, con su turno (D-414).
     if (c.encargo || this.d.tomada?.(c.proyecto)) return
     if (this.d.trabajando(c.carpeta) || this.d.trabajando(c.proyecto) || !existsSync(c.carpeta)) return
-    const r = await this.enFila(c.proyecto, () => juntar(c)).catch((e: unknown) => ({
+    const r = await this.enFila(c.proyecto, async () =>
+      c.porAvance && (await this.esperaPrueba(c)) ? null : juntar(c),
+    ).catch((e: unknown) => ({
       resultado: 'espera' as const,
       motivo: e instanceof Error ? e.message : String(e),
     }))
-    await this.anotar(c, r, true)
+    if (r) await this.anotar(c, r, true)
+  }
+
+  /**
+   * Si una copia del avance solo todavía no entra porque falta probarla junto con lo nuevo del proyecto (D-415): nadie
+   * la mira al juntarla. La primera vez trae lo del proyecto a la copia y lo deja pedido.
+   */
+  private async esperaPrueba(c: Copia): Promise<boolean> {
+    if (c.probar) {
+      if ((await commitDe(c.carpeta)) === c.probar.desde) return true
+      delete c.probar
+      await this.guardar()
+      this.d.alCambio(c.proyecto)
+    }
+    const archivos = await faltaProbar(c)
+    if (!archivos.length) return false
+    // Si choca o no se puede ahora, lo dice `juntar`.
+    if ((await traerALaCopia(c)).resultado !== 'juntado') return false
+    const desde = await commitDe(c.carpeta)
+    if (!desde) return false
+    c.probar = { cuando: this.ahora(), desde, archivos }
+    delete c.choca
+    await this.guardar()
+    this.d.registrar?.(`En paralelo: ${c.frente} se prueba con lo nuevo del proyecto antes de juntarse`)
+    this.d.alCambio(c.proyecto)
+    return true
+  }
+
+  /**
+   * Lo que un encargo tiene que volver a probar antes de entrar (D-415), ya traído a su copia; vacío si nada. `choca`:
+   * no se pudo traer solo, lo une el frente.
+   */
+  async traerParaProbar(c: Copia): Promise<{ archivos: string[]; choca: boolean }> {
+    const r = await this.enFila(c.proyecto, async () => {
+      const archivos = await faltaProbar(c)
+      return { archivos, trajo: archivos.length ? await traerALaCopia(c) : null }
+    })
+    return { archivos: r.archivos, choca: r.trajo !== null && r.trajo.resultado !== 'juntado' }
   }
 
   /** Anota en `copias.json` lo que salió y avisa si cambió algo para la ventana. */

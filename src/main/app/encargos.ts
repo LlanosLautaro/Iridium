@@ -15,6 +15,7 @@ import {
   cancelar,
   cerrar,
   clave,
+  claveDeRuta,
   claveTrabado,
   contados,
   copiaCerrada,
@@ -34,6 +35,7 @@ import {
   limpia,
   loQueCambia,
   MAXIMO_FRENOS,
+  MAXIMO_VUELTAS,
   mismoFrente,
   mismoProyecto,
   olvidarChat,
@@ -99,6 +101,7 @@ import {
   traer,
 } from '../infra/pesados'
 import * as losProgramas from '../infra/programas'
+import { vaDeAUno } from '../infra/toca'
 import type { Paralelo } from './paralelo'
 
 export const VUELTA_ENCARGOS_MS = 45_000
@@ -117,6 +120,7 @@ export type ParaleloDeEncargos = Pick<
   | 'abrirParaEncargo'
   | 'juntarDeEncargo'
   | 'pendienteDeEncargo'
+  | 'traerParaProbar'
   | 'copiaSana'
   | 'guardarSueltoDeEncargo'
   | 'cerrarDeEncargo'
@@ -157,6 +161,8 @@ export interface DependenciasEncargos {
   otrosTrabajando: (conEncargos: readonly string[]) => number
   /** Si la IA con la que trabajan los frentes tiene uso. */
   hayUso: () => boolean | Promise<boolean>
+  /** Si el usuario ya sacó Trabaja por encargos en ese proyecto y espera a que terminen los que hay (D-415). */
+  sacandose?: (proyecto: string) => Promise<boolean>
   /** Las carpetas que Iridium usa ahora para otra cosa (hablar con GitHub). */
   ocupadas?: () => { proyecto: string; por: string }[]
   /** Antes de abrir una copia: el proyecto al día con GitHub. */
@@ -182,6 +188,13 @@ const motivoDe = (e: unknown) => (e instanceof Error ? e.message : String(e))
 const lista = (xs: readonly string[]) =>
   xs.length > 12 ? `${xs.slice(0, 12).join(', ')} y ${xs.length - 12} más` : xs.join(', ')
 const CHAT = 'chat'
+const porProbar = (p: { archivos: string[]; choca: boolean }, base: string, despues: string) =>
+  `mientras trabajabas, el proyecto cambió por otro lado (${lista(p.archivos)}). ` +
+  (p.choca
+    ? `Tráelo a tu copia con \`git merge ${base}\`, uniendo lo de los dos`
+    : 'Iridium ya lo trajo a tu copia') +
+  '. Compila y prueba ahí que ande todo junto (lo que necesite el motor, cuando tengas la carpeta), guarda en git lo ' +
+  `que corrijas y ${despues}`
 const deQuienEs = (q: Quien) => `${clave(q.proyecto)}|${q.encargo}`
 const mismoQuien = (a: Quien, b: Quien) => deQuienEs(a) === deQuienEs(b)
 const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
@@ -337,6 +350,24 @@ export class Encargos {
 
   /** Por qué no se puede prender o apagar ahora en ese proyecto; null si se puede. */
   async faltaParaPrender(proyecto: string, prender: boolean): Promise<string | null> {
+    return (await this.trabaParaPrender(proyecto, prender))?.motivo ?? null
+  }
+
+  /** Lo mismo, y si se arregla solo al terminar lo que está en marcha: entonces Iridium espera y lo cambia él. */
+  async trabaParaPrender(
+    proyecto: string,
+    prender: boolean,
+  ): Promise<{ motivo: string; esperar: boolean } | null> {
+    if (prender && !(await commitDe(proyecto)))
+      return {
+        motivo: 'Hace falta git con al menos un commit: lo prepara Publicar en GitHub.',
+        esperar: false,
+      }
+    const motivo = await this.enMarchaEn(proyecto)
+    return motivo === null ? null : { motivo, esperar: true }
+  }
+
+  private async enMarchaEn(proyecto: string): Promise<string | null> {
     await this.iniciar()
     if (this.d.ocupada(proyecto)) return 'La IA está trabajando en este proyecto: espera a que termine.'
     const d = await this.leer()
@@ -348,8 +379,6 @@ export class Encargos {
     const copias = await this.d.paralelo.de(proyecto)
     if (copias.length)
       return `Hay un frente en paralelo abierto (${copias.map((c) => c.frente).join(', ')}): termínalo primero.`
-    if (prender && !(await commitDe(proyecto)))
-      return 'Hace falta git con al menos un commit: lo prepara Publicar en GitHub.'
     return null
   }
 
@@ -598,7 +627,9 @@ export class Encargos {
     const proyectos = await this.d.proyectos()
     const ahora = this.ahora()
     const copias = await Promise.all(proyectos.map((p) => this.d.paralelo.de(p)))
+    const deAUno = await this.carpetasDeAUno(d)
     return {
+      deAUno,
       aLaVez: await this.d.aLaVez(),
       otrosTrabajando: this.d.otrosTrabajando(proyectos),
       hayUso: await this.d.hayUso(),
@@ -614,6 +645,19 @@ export class Encargos {
       dandose: [...this.dandose.values()].map((x) => x.quien.proyecto),
       trabados: new Map([...this.trabados].filter(([, t]) => t.hasta > ahora).map(([k, t]) => [k, t.motivo])),
     }
+  }
+
+  /** De las carpetas que comparten dos encargos abiertos, las de niveles, modelos o texturas (D-415). */
+  private async carpetasDeAUno(d: DatosEncargos): Promise<Set<string>> {
+    const abiertos = d.encargos.filter((e) => !terminado(e))
+    const salen = new Set<string>()
+    for (const [i, a] of abiertos.entries())
+      for (const b of abiertos.slice(i + 1)) {
+        if (!mismoProyecto(a.proyecto, b.proyecto)) continue
+        for (const r of enComun(loQueCambia(a), loQueCambia(b)))
+          if (await vaDeAUno(a.proyecto, r)) salen.add(claveDeRuta(a.proyecto, r))
+      }
+    return salen
   }
 
   private trabar(cual: string, motivo: string): void {
@@ -843,6 +887,19 @@ export class Encargos {
         await this.d.paralelo.guardarSueltoDeEncargo(c, `${e.titulo} (${e.id}), sin terminar`)
       const { sucios } = await this.d.paralelo.pendienteDeEncargo(c)
       if (sucios.length) return negar(`tu copia tiene cambios sin guardar en git: ${lista(sucios)}`)
+      // Nada entra al proyecto sin probarse antes con lo que entró mientras tanto, lo pida para trabajar o ya haya
+      // cerrado. Con las vueltas agotadas entra igual: volver a pedirlo lo frenaría con el trabajo hecho.
+      if (e.estado !== 'cancelado' && e.vueltas < MAXIMO_VUELTAS) {
+        const p = await this.d.paralelo.traerParaProbar(c)
+        if (p.archivos.length)
+          return negar(
+            porProbar(
+              p,
+              c.base,
+              e.estado === 'hecho' ? 'vuelve a cerrar el encargo' : 'vuelve a pedir la carpeta',
+            ),
+          )
+      }
     }
     let rev: Awaited<ReturnType<typeof revisarEntrega>>
     try {
@@ -866,7 +923,7 @@ export class Encargos {
       if (j.resultado === 'choca')
         return negar(
           `lo tuyo y lo del proyecto cambiaron lo mismo en ${lista(j.archivos)}. En tu copia, trae lo del proyecto ` +
-            `(\`git merge ${c.base}\`), resuelve y guarda`,
+            `(\`git merge ${c.base}\`), resuelve conservando lo de los dos, compila, prueba y guarda`,
         )
       if (j.resultado === 'espera') return esperar(j.motivo)
       await entregar(this.d.datos, que, e.huellas, (h) => this.cambiar((x) => anotarHuellas(x, e.id, h)))
@@ -990,6 +1047,10 @@ export class Encargos {
     const accion = args.accion ?? 'dejar'
     const id = typeof args.id === 'string' ? args.id.trim().toUpperCase() : ''
     if (accion === 'dejar') {
+      if (await this.d.sacandose?.(proyecto))
+        return no(
+          'No se dejó: el usuario sacó Trabaja por encargos en este proyecto, y se apaga cuando terminen los que hay. Díselo; si lo quiere, que lo vuelva a marcar en el menú de la tarjeta.',
+        )
       const b = leerBorrador(args, proyecto)
       const frentes = await this.frentesDe(proyecto)
       const frente = frentes.find((f) => clave(f) === clave(b.frente))
@@ -1412,6 +1473,11 @@ export class Encargos {
         return no(
           `Falta en tu copia lo que dice el encargo: ${lista(faltan)}. Si ya no corresponde, dile al usuario que el chat del proyecto cambie el encargo.`,
         )
+    }
+    const probar = await this.d.paralelo.traerParaProbar(c)
+    if (probar.archivos.length) {
+      const que = porProbar(probar, c.base, 'vuelve a cerrar el encargo')
+      return no(`Todavía no: ${que}.`)
     }
     const resumen = typeof args.resumen === 'string' ? args.resumen : ''
     const falta = await this.intentar((x) =>

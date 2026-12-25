@@ -2,7 +2,7 @@
 // `encargos.json`, qué le falta a un encargo, quién choca con quién, quién tiene cada turno y qué toca hacer.
 // `queToca` mira cómo está todo y contesta los pasos que se pueden dar ya; quien los hace (`app/encargos.ts`) anota lo
 // que pasó con las demás funciones, que devuelven los datos nuevos sin tocar los que reciben, y vuelve a preguntar.
-import { compartido } from './toca'
+import { compartido, noSeMezcla } from './toca'
 
 export type EstadoEncargo = 'cola' | 'trabajando' | 'hecho' | 'frenado' | 'cancelado'
 export type FrenadoPor = 'usuario' | 'sin-cerrar' | 'error'
@@ -408,6 +408,29 @@ export function loQueCambia(e: Pick<Borrador, 'cambia' | 'entrega'>): string[] {
   return [...new Set([...e.cambia, ...e.entrega.map((x) => x.a)].map(limpia))]
 }
 
+/**
+ * Lo que dos encargos cambian y no se puede mezclar (D-415): un nivel, un modelo, una textura, o cualquier cosa que uno
+ * entregue (git no la guarda). El código no cuenta: van a la vez y se junta al final. `deAUno` dice qué carpetas son de
+ * lo pesado (`claveDeRuta`); sin él, solo cuentan los archivos.
+ */
+export function sePisan(
+  a: Pick<Borrador, 'proyecto' | 'cambia' | 'entrega'>,
+  b: Pick<Borrador, 'cambia' | 'entrega'>,
+  deAUno?: ReadonlySet<string>,
+): string[] {
+  const entregan = [...a.entrega, ...b.entrega].map((x) => clave(limpia(x.a)))
+  return enComun(loQueCambia(a), loQueCambia(b)).filter((r) => {
+    const k = clave(r)
+    return (
+      noSeMezcla(r) ||
+      entregan.some((d) => k === d || k.startsWith(`${d}/`)) ||
+      deAUno?.has(claveDeRuta(a.proyecto, r)) === true
+    )
+  })
+}
+
+export const claveDeRuta = (proyecto: string, ruta: string): string => `${clave(proyecto)}|${clave(ruta)}`
+
 /** Lo que comparten dos listas de rutas, sin mirar mayúsculas (en Windows son el mismo archivo). */
 export function enComun(a: readonly string[], b: readonly string[]): string[] {
   const comun = new Set(compartido(a.map(clave), b.map(clave)))
@@ -480,6 +503,8 @@ export interface Situacion {
   dandose: readonly string[]
   /** Lo que el disco no deja hacer por ahora, por encargo (o `chat:<proyecto>`): espera sin frenar a los demás. */
   trabados: ReadonlyMap<string, string>
+  /** Las carpetas compartidas que son de niveles, modelos o texturas (`claveDeRuta`): ahí van de a uno. */
+  deAUno?: ReadonlySet<string>
 }
 
 export type Paso =
@@ -570,8 +595,8 @@ function trabaDeLaCola(
     return 'Su frente ya trabaja en una copia abierta por otro lado'
   for (const o of marcha) {
     if (o.id === e.id || !mismoProyecto(o.proyecto, e.proyecto)) continue
-    const en = enComun(loQueCambia(o), loQueCambia(e))
-    if (en.length) return `Espera a «${o.titulo}»: los dos cambian ${en.join(' y ')}`
+    const en = sePisan(o, e, s.deAUno)
+    if (en.length) return `Espera a «${o.titulo}»: los dos cambian ${en.join(' y ')}, que no se puede mezclar`
   }
   return s.trabados.get(e.id) ?? null
 }
@@ -777,7 +802,7 @@ export function dejar(d: DatosEncargos, borrador: Borrador, ahora: number, delUs
   return { ok: true, datos: n }
 }
 
-/** Cambia lo que dice un encargo sin terminar. Uno que ya arrancó no puede pasar a pisar a otro en marcha. */
+/** Cambia lo que dice un encargo sin terminar. Uno que ya arrancó no puede pasar a cambiar algo que no se mezcla y otro ya tiene. */
 export function cambiar(
   d: DatosEncargos,
   id: string,
@@ -796,8 +821,8 @@ export function cambiar(
     for (const o of d.encargos) {
       if (o.id === id || !enMarcha(o) || !mismoProyecto(o.proyecto, e.proyecto)) continue
       // Lo que ya compartían antes del cambio no lo frena: solo lo nuevo.
-      const antes = new Set(enComun(loQueCambia(o), loQueCambia(e)).map(clave))
-      const en = enComun(loQueCambia(o), loQueCambia(nuevo)).filter((r) => !antes.has(clave(r)))
+      const antes = new Set(sePisan(o, e).map(clave))
+      const en = sePisan(o, nuevo).filter((r) => !antes.has(clave(r)))
       if (en.length)
         return no(`Se pisa con «${o.titulo}», que está en marcha: los dos cambian ${en.join(' y ')}`)
     }

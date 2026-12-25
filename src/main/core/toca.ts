@@ -1,6 +1,7 @@
 // Lo que toca cada frente (En paralelo, parte 2, T-158, D-233): la línea `**Toca:**` de la cabecera del `estado.md` de
-// un frente, con las carpetas y archivos que suele cambiar, y qué frentes chocan porque comparten algo de eso. Lo
-// calcula Iridium y no lo escribe la IA en otro lado (D-175). Sin disco.
+// un frente, con las carpetas y archivos que suele cambiar, y qué frentes comparten algo de eso. Lo calcula Iridium y
+// no lo escribe la IA en otro lado (D-175). Compartir código no frena a nadie: git lo junta; frena lo que no se puede
+// mezclar (un nivel, un modelo, una textura: `noSeMezcla`). Sin disco.
 import { partirLineas } from './visor/lineas'
 
 export interface TocaLeido {
@@ -92,6 +93,27 @@ export function compartido(a: readonly string[], b: readonly string[]): string[]
       else if (cubre(y, x)) r.add(x)
     }
   return [...r].sort()
+}
+
+/** Lo que git no sabe unir: de dos versiones queda una sola, así que va de a uno. */
+const PESADOS = new RegExp(
+  `\\.(?:${[
+    // Motores: también las escenas de texto (Unity, Godot), que unidas por líneas quedan rotas.
+    'uasset|umap|ubulk|uexp|unity|prefab|asset|tscn|scn|tres|res|pak',
+    // Modelos y animación.
+    'blend|fbx|glb|gltf|obj|stl|ply|abc|usd|usda|usdc|usdz|max|ma|mb|spp|sbs|sbsar|ztl|vdb|vox',
+    // Imagen, sonido, video y letras.
+    'png|jpe?g|webp|gif|bmp|tga|tiff?|exr|hdr|dds|psd|psb|kra|xcf|ico|avif|aseprite',
+    'wav|ogg|mp3|flac|aiff?|m4a|opus|bank|mp4|mov|webm|mkv|avi|bk2|ttf|otf|woff2?',
+    // Documentos, datos y programas.
+    'pdf|docx?|xlsx?|pptx?|zip|7z|rar|gz|sqlite3?|db|mdb|bin|dat|dll|exe|so|lib|jar|apk',
+  ].join('|')})$`,
+  'i',
+)
+
+/** Si dos versiones de ese archivo no se pueden mezclar, por su nombre. De una carpeta no dice nada (`infra/toca.ts`). */
+export function noSeMezcla(ruta: string): boolean {
+  return PESADOS.test(ruta)
 }
 
 /** Los choques de cada frente con los demás de la lista: con quién y en qué. Los que no tienen «Toca» no chocan. */

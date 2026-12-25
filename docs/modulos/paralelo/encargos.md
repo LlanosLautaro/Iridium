@@ -57,7 +57,7 @@ Programa  pid · nacio · hijos[] · orden · carpeta · encargo · turno · sal
 Por orden. Pasa el primero que cumple todo; los que no, no frenan a los de atrás:
 - lo que tiene en `despuesDe` está **juntado**;
 - su frente no tiene otro sin terminar, ni una copia abierta por otra vía;
-- lo que `cambia` no se pisa con lo de uno en marcha (la misma comparación de `core/toca.ts`);
+- lo que `cambia` no comparte con uno en marcha nada que no se pueda mezclar: niveles, modelos, texturas, sonidos o lo que uno de los dos entrega. El código compartido no frena (D-415);
 - hay lugar en «A la vez», contando lo que trabaja del avance solo en otros proyectos;
 - queda uso. No mira el horario ni lo que dejas libre: lo pediste tú.
 
@@ -153,7 +153,7 @@ Las notas entre frentes y pausar uno llegan con la etapa 4.
 **Lo que el chat del proyecto tiene que saber** (uno que terminó, uno frenado) le llega delante de tu próximo mensaje. No va en la instrucción: un chat retomado no la vuelve a leer (`director.md` › [M5]).
 
 ## Prenderlo
-En el menú de la tarjeta, debajo de «Avanza sola»: **Trabaja por encargos (en prueba)**. Al prenderlo, el avance solo de ese proyecto se apaga, y al sacarlo vuelve como estaba. Se cambia con todo quieto y sin copias abiertas; si no, dice qué falta.
+En el menú de la tarjeta, debajo de «Avanza sola»: **Trabaja por encargos (en prueba)**. Al prenderlo, el avance solo de ese proyecto se apaga, y al sacarlo vuelve como estaba. Se cambia con todo quieto y sin copias abiertas; si no, dice qué falta, queda en espera y cambia solo al terminar (D-415).
 
 ## Las piezas
 - **`src/main/core/encargos.ts`** (nuevo, sin disco): leer y escribir el archivo, qué falta en un encargo, los choques, los turnos y qué toca hacer.
@@ -230,6 +230,12 @@ Las tres primeras no cambian nada de lo que usas hoy.
 - **Y que guarde en git lo que cambia él,** también los documentos generales, que no piden turno. Lo que dejaba sin guardar no se perdía ni frenaba a nadie, pero quedaba suelto en la carpeta.
 - **Lo que git no guarda y el encargo no nombra, se pregunta.** Si el chat no decía qué modelo se entrega, Iridium no lo llevaba y el frente lo copiaba a mano: sin la copia de antes y pudiendo pisar lo de otro. Ahora, al pedir la carpeta o al cerrar, Iridium mira qué hizo o cambió en su copia y no deja seguir hasta que lo nombre en `entrega` (lo lleva Iridium, con sus reglas) o en `seQuedan`. Uno que ya estaba en el proyecto y el frente no vio, choca.
 - **Si el motor falla con la carpeta en la mano, el resultado le dice que la suelte** y corrija en su copia. Sin eso, a veces corregía ahí mismo y los demás esperaban de más.
+
+### PA-I18 (2026-12-25)
+- **El que cerró y todavía no entró se mira otra vez:** si el proyecto ganó código mientras esperaba, vuelve a su frente a probar. Con las vueltas agotadas entra igual, para no frenar algo terminado.
+- **También se prueba antes de recibir la carpeta,** no solo al cerrar: la primera versión lo dejaba para cuando ya estaba adentro, y el evaluador mostró que se podía soltar y cerrar sin probar nada. Lo que necesita el motor se prueba igual con la carpeta en la mano.
+- **Con el modo en espera de apagarse, el chat no puede dejar encargos nuevos:** si no, no terminaría nunca.
+- **Solo documentos no piden prueba:** `docs/` y los `.md` no cuentan.
 
 ## Riesgos
 - **Dos IA guardan en git a la vez en la misma carpeta** (el chat del proyecto y el frente con el turno): si git está ocupado, se reintenta, y cada una nombra sus archivos. Se prueba en PA-I17.

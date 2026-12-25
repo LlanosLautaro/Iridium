@@ -480,6 +480,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     },
     avanceApagado: { proyectos: [], frentes: [] },
     porEncargos: [],
+    encargosEnEspera: [],
     sonido: { prendido: true, cual: 'campana', conAvance: false },
     botonApagar: false,
     conIaTrabajando: 'ahora',
