@@ -189,6 +189,17 @@ Las tres primeras no cambian nada de lo que usas hoy.
 - **Tu motor abierto no le frena la carpeta al chat del proyecto,** que no dice qué cambia: ahí estás tú. El motor, sí.
 - **Con el uso agotado no se le da la carpeta a un frente,** que la tendría sin poder seguir. Juntar uno cerrado sí se hace: no gasta.
 
+### PA-I14 (2026-12-24)
+- **Lo que el frente no cambió no se lleva,** aunque en el proyecto sea otro: si entrega una carpeta que también usa otro frente, lo del otro queda y no choca. Vale también para uno que el proyecto borró: no se vuelve a poner, y se dice.
+- **Si uno choca, no se lleva ninguno.** Después de resolverlo, el del proyecto se da por visto (`mirarDestinos`) y la próxima entrega lo reemplaza. Quién lo da por visto lo define PA-I16.
+- **Al soltar, no se pisa lo que el frente cambió en su copia mientras tenía la carpeta:** queda el suyo, se dice, y en la próxima entrega choca en vez de perderse el del proyecto.
+- **De un destino se trae solo lo que cambió:** la carpeta puede ser enorme.
+- **La copia de antes guarda también lo que la entrega pisa aunque git lo tenga,** así todo lo reemplazado está en un solo lugar. Se hace aunque quede vacía, para saber que se hizo. De los niveles, los que git no tiene, estén o no en `cambia`; los autoguardados de Unreal, no.
+- **Hasta que está entera lleva otro nombre;** si se corta, se hace de nuevo, y la que nadie retomó se borra al día siguiente.
+- **No se ve en Git del proyecto** ni se le cuenta a la IA como algo que nadie llevó. Mostrarla es de la etapa 4.
+- **En el disco tiene que sobrar 1 GB** después de copiar; si no, el turno espera y lo dice.
+- **Lo que ya no está en la copia no se borra del proyecto.** Un enlace dentro de lo que se entrega se rechaza.
+
 ## Riesgos
 - **Dos IA guardan en git a la vez en la misma carpeta** (el chat del proyecto y el frente con el turno): si git está ocupado, se reintenta, y cada una nombra sus archivos. Se prueba en PA-I17.
 - **Un frente escribe en la carpeta principal sin turno.** Nada se lo impide por dentro. Se ve al soltar o juntar, porque queda algo cambiado que nadie dijo, y se avisa. Impedirlo de verdad se mira si pasa.

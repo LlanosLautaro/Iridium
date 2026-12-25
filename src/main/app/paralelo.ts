@@ -167,8 +167,8 @@ export class Paralelo {
   }
 
   /** Lo que quedó en la papelera al cerrar copias de un proyecto, lo más nuevo primero (T-340). */
-  papelera(proyecto: string): Promise<(FichaPapelera & { carpeta: string })[]> {
-    return enPapelera(this.carpetaPapelera(proyecto))
+  async papelera(proyecto: string): Promise<(FichaPapelera & { carpeta: string })[]> {
+    return (await enPapelera(this.carpetaPapelera(proyecto))).filter((f) => !f.antes)
   }
 
   /** De qué copia es una carpeta; null si no es una (o todavía no se cargó). */

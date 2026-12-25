@@ -7,7 +7,7 @@ import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
-import { type FichaPapelera, ignoradasDeEstado } from '../core/papelera'
+import { type FichaPapelera, ignoradasDeEstado, sinGitDeEstado } from '../core/papelera'
 import {
   type Copia,
   type DatosCopias,
@@ -117,6 +117,17 @@ export async function sinGuardar(proyecto: string): Promise<string[] | null> {
 
 /** Lo que git ignora de una carpeta (los archivos, y las carpetas ignoradas enteras); null si git no lo puede decir. */
 async function ignoradas(carpeta: string): Promise<string[] | null> {
+  const t = await estadoConIgnoradas(carpeta)
+  return t === null ? null : ignoradasDeEstado(t)
+}
+
+/** Lo que git no tiene guardado de una carpeta: lo ignorado y lo que está sin commit; null si git no lo puede decir. */
+export async function sinGit(carpeta: string): Promise<string[] | null> {
+  const t = await estadoConIgnoradas(carpeta)
+  return t === null ? null : sinGitDeEstado(t)
+}
+
+async function estadoConIgnoradas(carpeta: string): Promise<string | null> {
   const r = await correr(carpeta, [
     'status',
     '--porcelain',
@@ -124,7 +135,7 @@ async function ignoradas(carpeta: string): Promise<string[] | null> {
     '--untracked-files=all',
     '--ignored=matching',
   ])
-  return r.codigo === 0 ? ignoradasDeEstado(r.texto) : null
+  return r.codigo === 0 ? r.texto : null
 }
 
 /** Las carpetas de las copias que git conoce del proyecto (`git worktree list`), sin la del proyecto. */

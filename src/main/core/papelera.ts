@@ -19,6 +19,8 @@ export interface FichaPapelera extends EnPapelera {
   proyecto: string
   /** Cuándo se le dijo por primera vez a la IA del proyecto. */
   dicha?: number
+  /** Es la copia de antes de dar la carpeta a este encargo (T-339), no lo que quedó al cerrar una copia. */
+  antes?: string
 }
 
 const SALIDAS_NODE = new Set(['release', 'release-tmp', 'test-results', 'playwright-report'])
@@ -73,6 +75,35 @@ export function ignoradasDeEstado(texto: string): string[] {
   return texto.split('\0').flatMap((l) => (l.startsWith('!! ') ? [l.slice(3).replace(/\/+$/, '')] : []))
 }
 
+/** Lo que git no tiene guardado, de la misma salida: lo ignorado y lo cambiado o nuevo sin commit (la ruta de ahora). */
+export function sinGitDeEstado(texto: string): string[] {
+  const partes = texto.split('\0')
+  const salen: string[] = []
+  for (let i = 0; i < partes.length; i++) {
+    const l = partes[i] ?? ''
+    if (l.length < 4) continue
+    salen.push(l.slice(3).replace(/\/+$/, ''))
+    // En un renombre o una copia, la entrada que sigue es la ruta vieja.
+    if (/^(?:[RC].|.[RC])/.test(l)) i++
+  }
+  return salen
+}
+
+/** Si un archivo es de un nivel del juego: la copia de antes los guarda siempre. Los autoguardados de Unreal, no. */
+export function esNivel(ruta: string): boolean {
+  if (/(?:^|\/)saved\//i.test(ruta)) return false
+  return (
+    /\.(?:umap|unity|tscn|scn)$/i.test(ruta) ||
+    /_builtdata\.uasset$/i.test(ruta) ||
+    /\/__external(?:actors|objects)__\//i.test(ruta)
+  )
+}
+
+/** El nombre de la copia de antes de una entrega: uno por turno, así la segunda no pisa la primera. */
+export function idDeAntes(frente: string, encargo: string, desde: number): string {
+  return `${idEnPapelera(`${frente}-${encargo}`, desde)}-${String(new Date(desde).getMilliseconds()).padStart(3, '0')}`
+}
+
 /** El nombre de la carpeta de una copia en la papelera: siempre el mismo para la misma copia, así un reintento no la repite. */
 export function idEnPapelera(frente: string, desde: number): string {
   const d = new Date(desde)
@@ -85,13 +116,15 @@ export const venceEn = (cuando: number): number => cuando + DIAS_EN_PAPELERA * D
 
 /**
  * Qué se borra para que entren `bytes`: lo vencido y, si no alcanza, lo más viejo que lleva más de una semana. `entra`
- * es false si ni así alcanza; con la papelera vacía entra siempre (los archivos ya están en el mismo disco).
+ * es false si ni así alcanza; con la papelera vacía entra siempre (los archivos ya están en el mismo disco), salvo que
+ * se copien de verdad (`deVerdad`), que sí ocupan.
  */
 export function hacerLugar<T extends { cuando: number; bytes: number }>(
   fichas: readonly T[],
   bytes: number,
   ahora: number,
   tope: number,
+  deVerdad = false,
 ): { sobran: T[]; entra: boolean } {
   const sobran = fichas.filter((f) => venceEn(f.cuando) <= ahora)
   const quedan = fichas.filter((f) => !sobran.includes(f)).sort((a, b) => a.cuando - b.cuando)
@@ -102,7 +135,8 @@ export function hacerLugar<T extends { cuando: number; bytes: number }>(
     viejas.push(f)
     ocupa -= f.bytes
   }
-  if (ocupa + bytes <= tope || quedan.length === 0) return { sobran: [...sobran, ...viejas], entra: true }
+  if (ocupa + bytes <= tope || (quedan.length === 0 && !deVerdad))
+    return { sobran: [...sobran, ...viejas], entra: true }
   // Si no entra igual, lo viejo no se borra en vano.
   return { sobran, entra: false }
 }
@@ -126,6 +160,7 @@ export function leerFichaPapelera(texto: string): FichaPapelera | null {
       nombres: Array.isArray(j.nombres) ? j.nombres.filter(esTexto) : [],
       ...(j.descartada === true ? { descartada: true } : {}),
       ...(esNumero(j.dicha) ? { dicha: j.dicha } : {}),
+      ...(esTexto(j.antes) ? { antes: j.antes } : {}),
     }
   } catch {
     return null
@@ -138,7 +173,7 @@ export function leerFichaPapelera(texto: string): FichaPapelera | null {
  */
 export function sinContar<T extends FichaPapelera>(fichas: readonly T[], ultimoEstado: number | null): T[] {
   if (ultimoEstado === null) return []
-  return fichas.filter((f) => !f.descartada && (f.dicha === undefined || f.dicha > ultimoEstado))
+  return fichas.filter((f) => !f.descartada && !f.antes && (f.dicha === undefined || f.dicha > ultimoEstado))
 }
 
 /** Lo que se suma a la instrucción del chat del proyecto: qué quedó en la papelera al cerrar copias, y dónde. */

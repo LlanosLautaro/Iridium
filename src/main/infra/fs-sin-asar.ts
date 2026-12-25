@@ -14,6 +14,7 @@ import {
   lstat as lstatNode,
   open as openNode,
   readdir as readdirNode,
+  rename as renameNode,
   rm as rmNode,
 } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -26,6 +27,7 @@ type Promesas = {
   link: typeof linkNode
   copyFile: typeof copyFileNode
   lstat: typeof lstatNode
+  rename: typeof renameNode
 }
 
 const promesas: Promesas = process.versions.electron
@@ -38,6 +40,7 @@ const promesas: Promesas = process.versions.electron
       link: linkNode,
       copyFile: copyFileNode,
       lstat: lstatNode,
+      rename: renameNode,
     }
 
 /** Borra una carpeta con todo lo que tiene (o un archivo), aunque adentro haya un `.asar`. */
@@ -70,6 +73,24 @@ export function leerCarpeta(ruta: string) {
 /** Cómo es un archivo, una carpeta o un enlace (sin seguirlo), con los `.asar` como archivos. */
 export function mirar(ruta: string): Promise<Stats> {
   return promesas.lstat(ruta)
+}
+
+/** Copia un archivo de verdad: después, cambiar uno no cambia el otro. */
+export function copiarArchivo(origen: string, destino: string): Promise<void> {
+  return promesas.copyFile(origen, destino)
+}
+
+/** Cambia el nombre de un archivo o una carpeta (pisa el archivo que haya). Reintenta si Windows lo tiene tomado un instante. */
+export async function renombrar(de: string, a: string, intentos = 5): Promise<void> {
+  for (let i = 1; ; i++) {
+    try {
+      return await promesas.rename(de, a)
+    } catch (e) {
+      const codigo = (e as NodeJS.ErrnoException).code
+      if (i >= intentos || (codigo !== 'EPERM' && codigo !== 'EBUSY' && codigo !== 'EACCES')) throw e
+      await new Promise((r) => setTimeout(r, 60 * i))
+    }
+  }
 }
 
 /** Deja el mismo archivo en otro lugar sin moverlo: un enlace si es el mismo disco (al instante), o una copia. */

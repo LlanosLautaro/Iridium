@@ -1,0 +1,403 @@
+// Los archivos que git no guarda, entre la copia de un encargo y la carpeta del proyecto (En paralelo, parte 7; T-339,
+// D-414, `modulos/paralelo/encargos.md` › Llevar un archivo). Siempre copias de verdad: los dos lados siguen vivos.
+// La `huella` de un archivo del proyecto dice cómo quedó la última vez que Iridium lo miró o lo llevó: es la base común
+// que permite saber quién cambió qué, y nunca pisar lo que cambió otro.
+import { createHash } from 'node:crypto'
+import { mkdir, realpath } from 'node:fs/promises'
+import { dirname, join, relative } from 'node:path'
+import { clave, enComun, limpia, loQueCambia, problemaDeRuta } from '../core/encargos'
+import { esNivel } from '../core/papelera'
+import { sinGit } from './copias'
+import { abrirArchivo, borrarTodo, copiarArchivo, leerCarpeta, mirar, renombrar } from './fs-sin-asar'
+import { antesDe, faltaLugar, iguales, type OpcionesLugar, type QueEntrega, queCuidar } from './papelera'
+
+export type Huellas = Record<string, string>
+type Par = { de: string; a: string }
+
+/** El nombre de lo que todavía se está copiando, al lado de su destino. */
+const A_MEDIAS = '.iridium-a-medias'
+
+// ── La huella ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+interface Medida {
+  size: number
+  mtimeMs: number
+}
+
+async function resumen(ruta: string): Promise<string> {
+  const f = await abrirArchivo(ruta)
+  try {
+    const h = createHash('sha256')
+    const p = Buffer.alloc(1024 * 1024)
+    for (let desde = 0; ; ) {
+      const { bytesRead } = await f.read(p, 0, p.length, desde)
+      if (bytesRead === 0) return h.digest('hex')
+      h.update(p.subarray(0, bytesRead))
+      desde += bytesRead
+    }
+  } finally {
+    await f.close()
+  }
+}
+
+const escribirHuella = (m: Medida, sha: string) => `${m.size}:${Math.round(m.mtimeMs)}:${sha}`
+
+const mismaHora = (a: number, b: number) => Math.abs(a - b) <= 1
+
+/** Si el archivo sigue como dice la huella. Solo lo lee entero si cambió la fecha y no el tamaño. */
+async function sigueComo(ruta: string, m: Medida, huella: string | undefined): Promise<boolean> {
+  const [size, hora, sha] = (huella ?? '').split(':')
+  if (!sha || Number(size) !== m.size) return false
+  return mismaHora(Number(hora), m.mtimeMs) || (await resumen(ruta)) === sha
+}
+
+/** Si dos archivos son iguales, con la misma idea. */
+async function sonIguales(a: string, ma: Medida, b: string, mb: Medida): Promise<boolean> {
+  return ma.size === mb.size && (mismaHora(ma.mtimeMs, mb.mtimeMs) || (await iguales(a, b)))
+}
+
+// ── Las rutas ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Un problema que tiene que resolver una persona o su IA: no se arregla probando de nuevo. */
+export class RutaMala extends Error {}
+
+const noEsta = (e: unknown): null => {
+  const c = (e as NodeJS.ErrnoException).code
+  if (c === 'ENOENT' || c === 'ENOTDIR') return null
+  throw e
+}
+
+/** Comprueba que una ruta no salga de su carpeta ni entre en `.git`, tampoco por un enlace en el camino. */
+async function comprobarRuta(raiz: string, rel: string): Promise<void> {
+  const p = problemaDeRuta(rel)
+  if (p) throw new RutaMala(p)
+  const verdadera = await realpath(raiz)
+  const partes = rel.split('/')
+  for (let n = partes.length; n > 0; n--) {
+    const hasta = join(raiz, ...partes.slice(0, n))
+    const s = await mirar(hasta).catch(noEsta)
+    if (!s) continue
+    if (n < partes.length && !s.isDirectory() && !s.isSymbolicLink())
+      throw new RutaMala(`«${partes.slice(0, n).join('/')}» es un archivo, no una carpeta`)
+    // Un enlace que no lleva a ningún lado tampoco sirve: no se sabe a dónde escribiría.
+    const real = await realpath(hasta).catch(noEsta)
+    const desde = real === null ? '..' : relative(verdadera, real).replace(/\\/g, '/')
+    if (
+      desde === '..' ||
+      desde.startsWith('../') ||
+      /^[a-z]:|^\//i.test(desde) ||
+      /^\.git(?:\/|$)/i.test(desde)
+    )
+      throw new RutaMala(`«${rel}» pasa por un enlace que sale de la carpeta`)
+    return
+  }
+}
+
+/** Los archivos de una ruta (ella misma o los de su carpeta), relativos a la raíz; null si no está. Los enlaces, aparte. */
+async function archivosBajo(
+  raiz: string,
+  rel: string,
+): Promise<{ archivos: string[]; enlaces: string[] } | null> {
+  const s = await mirar(join(raiz, rel)).catch(noEsta)
+  if (!s) return null
+  if (s.isSymbolicLink()) return { archivos: [], enlaces: [rel] }
+  if (!s.isDirectory()) return { archivos: [rel], enlaces: [] }
+  const archivos: string[] = []
+  const enlaces: string[] = []
+  const pendientes = [rel]
+  while (pendientes.length) {
+    const c = pendientes.pop() as string
+    for (const e of await leerCarpeta(join(raiz, c))) {
+      const suya = `${c}/${e.name}`
+      if (e.name.toLowerCase() === '.git' || e.name.endsWith(A_MEDIAS)) continue
+      if (e.isDirectory()) pendientes.push(suya)
+      else if (e.isFile()) archivos.push(suya)
+      else enlaces.push(suya)
+    }
+  }
+  return { archivos: archivos.sort(), enlaces }
+}
+
+const cambiarRaiz = (archivo: string, de: string, a: string) => `${a}${archivo.slice(de.length)}`
+
+/**
+ * Copia un archivo a un nombre provisorio al lado del destino, comprueba que llegó entero y recién ahí le cambia el
+ * nombre: un corte nunca deja uno a medias. `antes`: cómo estaba el destino al decidirlo; si cambió mientras tanto, no
+ * lo pisa. Devuelve su huella.
+ */
+async function llevarUno(origen: string, destino: string, antes: Medida | null): Promise<string> {
+  const provisorio = `${destino}${A_MEDIAS}`
+  await mkdir(dirname(destino), { recursive: true })
+  await borrarTodo(provisorio)
+  try {
+    await copiarArchivo(origen, provisorio)
+    const [sha, llego] = await Promise.all([resumen(origen), resumen(provisorio)])
+    if (sha !== llego) throw new Error(`«${origen}» no llegó entero: cambió mientras se copiaba`)
+    const ahora = await mirar(destino).catch(noEsta)
+    if (antes ? !ahora || ahora.size !== antes.size || ahora.mtimeMs !== antes.mtimeMs : ahora)
+      throw new Error(`«${destino}» cambió mientras se copiaba`)
+    await renombrar(provisorio, destino)
+    return escribirHuella(await mirar(destino), sha)
+  } catch (e) {
+    await borrarTodo(provisorio).catch(() => {})
+    throw e
+  }
+}
+
+// ── Al abrir ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Cómo están hoy esas rutas del proyecto. Al abrir el encargo, las de lo que va a entregar; después, para dar por vista
+ * una que cambió por otro lado. Las que no están no llevan huella.
+ */
+export async function mirarDestinos(proyecto: string, rutas: readonly string[]): Promise<Huellas> {
+  const h: Huellas = {}
+  for (const r of rutas.map(limpia)) {
+    await comprobarRuta(proyecto, r)
+    for (const f of (await archivosBajo(proyecto, r))?.archivos ?? []) {
+      const ruta = join(proyecto, f)
+      h[clave(f)] = escribirHuella(await mirar(ruta), await resumen(ruta))
+    }
+  }
+  return h
+}
+
+// ── Traer ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export interface Traido {
+  traidos: string[]
+  /** El frente los cambió en su copia y en el proyecto son otros: queda el de la copia. */
+  conservados: string[]
+  /** Los pidió y no están en el proyecto. */
+  faltan: string[]
+  /** El proyecto los tenía y ya no; la copia los conserva. */
+  yaNoEstan: string[]
+  /** Las de lo que quedó igual en los dos lados. Un conservado sigue con la de antes. */
+  huellas: Huellas
+}
+
+/**
+ * Lleva a la copia lo del proyecto: lo que el encargo pide (`trae`) y, al soltar la carpeta, lo que cambió en los
+ * destinos de lo que entrega (`entrega`). Nunca pisa lo que el frente cambió en su copia.
+ */
+export async function traer(
+  q: { proyecto: string; copia: string; trae: readonly string[]; entrega?: readonly Par[] },
+  huellas: Huellas,
+): Promise<Traido> {
+  const r: Traido = { traidos: [], conservados: [], faltan: [], yaNoEstan: [], huellas: {} }
+  const vistos = new Set<string>()
+  const pares = [
+    // Primero lo entregado: si también lo trae, vale el lugar de la copia de donde sale.
+    ...(q.entrega ?? []).map((x) => ({ en: limpia(x.a), copia: limpia(x.de), pedido: false })),
+    ...q.trae.map((t) => ({ en: limpia(t), copia: limpia(t), pedido: true })),
+  ]
+  for (const p of pares) {
+    await comprobarRuta(q.proyecto, p.en)
+    await comprobarRuta(q.copia, p.copia)
+    const hay = await archivosBajo(q.proyecto, p.en)
+    if (p.pedido && !hay?.archivos.length) r.faltan.push(p.en)
+    for (const f of hay?.archivos ?? []) {
+      const suyo = cambiarRaiz(f, p.en, p.copia)
+      if (vistos.has(clave(suyo))) continue
+      vistos.add(clave(suyo))
+      await comprobarRuta(q.copia, suyo)
+      const [origen, destino] = [join(q.proyecto, f), join(q.copia, suyo)]
+      const mo = await mirar(origen)
+      const md = await mirar(destino).catch(noEsta)
+      const base = huellas[clave(f)]
+      if (!md) {
+        // De un destino, lo que ya estaba y nadie cambió no hace falta: la carpeta puede ser enorme.
+        if (!p.pedido && (await sigueComo(origen, mo, base))) continue
+      } else if (!md.isFile()) {
+        r.conservados.push(suyo)
+        continue
+      } else if (await sonIguales(origen, mo, destino, md)) {
+        r.huellas[clave(f)] = escribirHuella(mo, await resumen(origen))
+        continue
+      } else if (!(await sigueComo(destino, md, base))) {
+        r.conservados.push(suyo)
+        continue
+      }
+      // Lo que se llevó es lo que se leyó: si el del proyecto cambia después, su fecha ya no coincide.
+      const sha = (await llevarUno(origen, destino, md)).split(':')[2] ?? ''
+      r.huellas[clave(f)] = escribirHuella(mo, sha)
+      r.traidos.push(suyo)
+    }
+    for (const f of (await archivosBajo(q.copia, p.copia))?.archivos ?? []) {
+      const suyo = cambiarRaiz(f, p.copia, p.en)
+      if (huellas[clave(suyo)] === undefined || r.yaNoEstan.includes(suyo)) continue
+      if (!(await mirar(join(q.proyecto, suyo)).catch(noEsta))) r.yaNoEstan.push(suyo)
+    }
+  }
+  return r
+}
+
+// ── Entregar ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+type Que =
+  /** No está en el proyecto, o está como lo dejó Iridium: se lleva. */
+  | { que: 'llevar'; antes: Medida | null; bytes: number }
+  /** Ya es el mismo. */
+  | { que: 'igual' }
+  /** El frente no lo cambió y en el proyecto es otro o ya no está: no hay nada que llevar. */
+  | { que: 'ajeno' }
+  /** Cambiaron los dos lados: no se toca. */
+  | { que: 'choca' }
+
+async function queHacer(origen: string, destino: string, base: string | undefined): Promise<Que> {
+  const mo = await mirar(origen)
+  const md = await mirar(destino).catch(noEsta)
+  if (md && !md.isFile()) return { que: 'choca' }
+  if (md && (await sonIguales(origen, mo, destino, md))) return { que: 'igual' }
+  if (await sigueComo(origen, mo, base)) return { que: 'ajeno' }
+  if (!md) return { que: 'llevar', antes: null, bytes: mo.size }
+  return (await sigueComo(destino, md, base))
+    ? { que: 'llevar', antes: md, bytes: mo.size }
+    : { que: 'choca' }
+}
+
+/** Cada archivo de lo que entrega, con su lugar en la copia y en el proyecto. */
+async function deLaEntrega(
+  q: { proyecto: string; copia: string; entrega: readonly Par[] },
+  faltan: string[],
+): Promise<Par[]> {
+  const salen: Par[] = []
+  for (const x of q.entrega) {
+    const [de, a] = [limpia(x.de), limpia(x.a)]
+    await comprobarRuta(q.copia, de)
+    await comprobarRuta(q.proyecto, a)
+    const hay = await archivosBajo(q.copia, de)
+    if (hay?.enlaces.length)
+      throw new RutaMala(`«${hay.enlaces[0]}» es un enlace: hay que entregar el archivo de verdad`)
+    if (!hay?.archivos.length) faltan.push(de)
+    for (const f of hay?.archivos ?? []) {
+      const suyo = cambiarRaiz(f, de, a)
+      await comprobarRuta(q.proyecto, suyo)
+      salen.push({ de: f, a: suyo })
+    }
+  }
+  return salen
+}
+
+export interface Entrega extends QueEntrega {
+  cambia: readonly string[]
+  entrega: readonly Par[]
+  hoja?: string
+}
+
+export interface Revision {
+  /** Lo que no está en la copia, con la hoja. */
+  faltan: string[]
+  /** Los del proyecto que cambiaron por otro lado. */
+  chocan: string[]
+  /** Los del proyecto que son otros o ya no están y el frente no cambió: quedan como están. */
+  ajenos: string[]
+  /** Los del proyecto que hay que llevar. */
+  llevar: string[]
+  /** Lo que va a la copia de antes, para `guardarAntes`. */
+  antes: { relativa: string; bytes: number }[]
+  /** Por qué no entra; el turno espera. */
+  sinLugar: string | null
+}
+
+/**
+ * Lo que se comprueba antes de dar la carpeta, sin tocar nada. Tira `RutaMala` si una ruta sale de su carpeta. Con la
+ * copia de antes ya hecha (se cortó y sigue), no la vuelve a calcular.
+ */
+export async function revisarEntrega(
+  datos: string,
+  q: Entrega,
+  huellas: Huellas,
+  lugar: OpcionesLugar = {},
+): Promise<Revision> {
+  const r: Revision = { faltan: [], chocan: [], ajenos: [], llevar: [], antes: [], sinLugar: null }
+  if (q.hoja) {
+    await comprobarRuta(q.copia, limpia(q.hoja))
+    if (!(await mirar(join(q.copia, limpia(q.hoja))).catch(noEsta))?.isFile()) r.faltan.push(limpia(q.hoja))
+  }
+  const pisa: { relativa: string; bytes: number }[] = []
+  let llevar = 0
+  for (const x of await deLaEntrega(q, r.faltan)) {
+    const h = await queHacer(join(q.copia, x.de), join(q.proyecto, x.a), huellas[clave(x.a)])
+    if (h.que === 'choca') r.chocan.push(x.a)
+    else if (h.que === 'ajeno') r.ajenos.push(x.a)
+    else if (h.que === 'llevar') {
+      r.llevar.push(x.a)
+      llevar += h.bytes
+      if (h.antes) pisa.push({ relativa: x.a, bytes: h.antes.size })
+    }
+  }
+  if (!(await antesDe(datos, q))) r.antes = await loDeAntes(q, pisa)
+  const bytes = r.antes.reduce((t, a) => t + a.bytes, 0)
+  r.sinLugar = await faltaLugar(datos, q.proyecto, bytes, llevar, lugar)
+  return r
+}
+
+/** Lo que git no podría devolver: de lo que cambia, lo ignorado y lo sin guardar; los niveles; y todo lo que se pisa. */
+async function loDeAntes(
+  q: Entrega,
+  pisa: readonly { relativa: string; bytes: number }[],
+): Promise<{ relativa: string; bytes: number }[]> {
+  const cambia = loQueCambia({ cambia: [...q.cambia], entrega: [...q.entrega] })
+  for (const c of cambia) await comprobarRuta(q.proyecto, c)
+  const sueltas = await sinGit(q.proyecto)
+  const estan = async (rutas: readonly string[]) => {
+    const hay = await Promise.all(rutas.map((x) => mirar(join(q.proyecto, x)).catch(noEsta)))
+    return rutas.filter((_, i) => hay[i])
+  }
+  const suyas = await queCuidar(q.proyecto, await estan(sueltas ? enComun(cambia, sueltas) : cambia))
+  const niveles = await queCuidar(q.proyecto, sueltas ? await estan(sueltas) : [''], { solo: esNivel })
+  const todo = new Map([...niveles, ...suyas, ...pisa].map((a) => [clave(a.relativa), a]))
+  return [...todo.values()].sort((a, b) => a.relativa.localeCompare(b.relativa, 'es'))
+}
+
+/** Un archivo del proyecto cambió por otro lado entre que se revisó y se llevó. */
+export class EntregaChoca extends Error {
+  constructor(readonly archivos: string[]) {
+    super(`Cambió por otro lado: ${archivos.join(', ')}`)
+  }
+}
+
+/**
+ * Lleva al proyecto lo que cambió, con la copia de antes ya hecha. Se puede repetir: lo que ya llegó queda igual y
+ * sigue desde el que faltaba. Si alguno choca, no lleva ninguno. `alLlevar` anota la huella de cada uno al terminarlo.
+ */
+export async function entregar(
+  datos: string,
+  q: Entrega,
+  huellas: Huellas,
+  alLlevar: (huellas: Huellas) => Promise<unknown>,
+): Promise<{ llevados: string[]; ajenos: string[] }> {
+  const antes = await antesDe(datos, q)
+  if (!antes) throw new Error('Falta la copia de antes: sin ella no se toca el proyecto')
+  const faltan: string[] = []
+  const pares = await deLaEntrega(q, faltan)
+  if (faltan.length) throw new Error(`No está en la copia: ${faltan.join(', ')}`)
+  const hacer = async (x: Par) => queHacer(join(q.copia, x.de), join(q.proyecto, x.a), huellas[clave(x.a)])
+  const chocan: string[] = []
+  // De a uno: pueden ser miles y pesados.
+  for (const x of pares) if ((await hacer(x)).que === 'choca') chocan.push(x.a)
+  if (chocan.length) throw new EntregaChoca(chocan)
+
+  const r = { llevados: [] as string[], ajenos: [] as string[] }
+  for (const x of pares) {
+    const destino = join(q.proyecto, x.a)
+    // De nuevo, por si cambió mientras se llevaban los demás.
+    const h = await hacer(x)
+    if (h.que === 'choca') throw new EntregaChoca([x.a])
+    if (h.que === 'ajeno') r.ajenos.push(x.a)
+    else if (h.que === 'igual') {
+      // Llegó y se cortó antes de anotarlo.
+      await borrarTodo(`${destino}${A_MEDIAS}`)
+      const m = await mirar(destino)
+      if (!(await sigueComo(destino, m, huellas[clave(x.a)])))
+        await alLlevar({ [clave(x.a)]: escribirHuella(m, await resumen(destino)) })
+    } else {
+      if (h.antes && !(await mirar(join(antes.carpeta, x.a)).catch(noEsta)))
+        throw new Error(`«${x.a}» no está en la copia de antes: no se pisa`)
+      await alLlevar({ [clave(x.a)]: await llevarUno(join(q.copia, x.de), destino, h.antes) })
+      r.llevados.push(x.a)
+    }
+  }
+  return r
+}

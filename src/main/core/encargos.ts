@@ -55,7 +55,7 @@ export interface Encargo extends Borrador {
   copia?: string
   /** Su conversación. */
   chat?: string
-  /** Cómo estaba cada destino, por ruta (PA-I14). */
+  /** Cómo quedó cada archivo del proyecto la última vez que Iridium lo miró o lo llevó, por `clave` (`infra/pesados.ts`). */
   huellas: Record<string, string>
   pide?: Pedido
   avisos: Aviso[]
@@ -299,7 +299,8 @@ export function problemaDeRuta(ruta: string): string | null {
   return null
 }
 
-const limpia = (ruta: string): string =>
+/** Una ruta pareja: con `/`, sin la barra final ni partes de más. */
+export const limpia = (ruta: string): string =>
   ruta
     .trim()
     .replace(/\\/g, '/')
@@ -370,7 +371,8 @@ function dependeDe(d: DatosEncargos, id: string, aQuien: string, vistos = new Se
 
 // ── Mirar los datos ──────────────────────────────────────────────────────────────────────────────────────────────
 
-const clave = (ruta: string): string => ruta.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
+/** Para comparar rutas sin mirar barras ni mayúsculas. Las `huellas` van por ella. */
+export const clave = (ruta: string): string => ruta.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
 
 /** Si dos rutas de proyecto son la misma, sin mirar barras ni mayúsculas. */
 export function mismoProyecto(a: string, b: string): boolean {
@@ -396,7 +398,7 @@ export function loQueCambia(e: Pick<Borrador, 'cambia' | 'entrega'>): string[] {
 }
 
 /** Lo que comparten dos listas de rutas, sin mirar mayúsculas (en Windows son el mismo archivo). */
-function enComun(a: readonly string[], b: readonly string[]): string[] {
+export function enComun(a: readonly string[], b: readonly string[]): string[] {
   const comun = new Set(compartido(a.map(clave), b.map(clave)))
   return [...new Map([...a, ...b].filter((r) => comun.has(clave(r))).map((r) => [clave(r), r])).values()]
 }
