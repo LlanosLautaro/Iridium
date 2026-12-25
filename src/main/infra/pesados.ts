@@ -51,9 +51,21 @@ async function sigueComo(ruta: string, m: Medida, huella: string | undefined): P
   return mismaHora(Number(hora), m.mtimeMs) || (await resumen(ruta)) === sha
 }
 
-/** Si dos archivos son iguales, con la misma idea. */
-async function sonIguales(a: string, ma: Medida, b: string, mb: Medida): Promise<boolean> {
-  return ma.size === mb.size && (mismaHora(ma.mtimeMs, mb.mtimeMs) || (await iguales(a, b)))
+/**
+ * Si dos archivos son iguales. Sin leerlos, solo si los dos siguen con el tamaño y la fecha de la huella: dos que nunca
+ * se compararon pueden coincidir en eso y ser distintos.
+ */
+async function sonIguales(
+  a: string,
+  ma: Medida,
+  b: string,
+  mb: Medida,
+  huella: string | undefined,
+): Promise<boolean> {
+  if (ma.size !== mb.size) return false
+  const [size, hora] = (huella ?? '').split(':').map(Number)
+  const como = (m: Medida) => size === m.size && hora !== undefined && mismaHora(hora, m.mtimeMs)
+  return (como(ma) && como(mb)) || (await iguales(a, b))
 }
 
 // ── Las rutas ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -211,7 +223,7 @@ export async function traer(
       } else if (!md.isFile()) {
         r.conservados.push(suyo)
         continue
-      } else if (await sonIguales(origen, mo, destino, md)) {
+      } else if (await sonIguales(origen, mo, destino, md, base)) {
         r.huellas[clave(f)] = escribirHuella(mo, await resumen(origen))
         continue
       } else if (!(await sigueComo(destino, md, base))) {
@@ -248,7 +260,7 @@ async function queHacer(origen: string, destino: string, base: string | undefine
   const mo = await mirar(origen)
   const md = await mirar(destino).catch(noEsta)
   if (md && !md.isFile()) return { que: 'choca' }
-  if (md && (await sonIguales(origen, mo, destino, md))) return { que: 'igual' }
+  if (md && (await sonIguales(origen, mo, destino, md, base))) return { que: 'igual' }
   if (await sigueComo(origen, mo, base)) return { que: 'ajeno' }
   if (!md) return { que: 'llevar', antes: null, bytes: mo.size }
   return (await sigueComo(destino, md, base))

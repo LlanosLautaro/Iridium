@@ -3,7 +3,7 @@
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
 **Última actualización:** 2026-12-24
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts`
+**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,7 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-24, PA-I14 hecha:** la copia de antes, traer y entregar los archivos que git no guarda. Todavía no lo usa nadie: Iridium se comporta igual que antes. Sigue PA-I15, los programas.
+**2026-12-24, PA-I15 hecha:** Iridium lanza un programa sin que se vea ninguna consola, sabe qué dejó abierto, lo reconoce al volver a abrir y distingue un Unreal o un Godot tuyo. Todavía no lo usa nadie. Sigue PA-I16, los encargos andando.
+**2026-12-24, PA-I14 hecha:** la copia de antes, traer y entregar los archivos que git no guarda.
 **2026-12-24, PA-I13 hecha:** las reglas de la cola y los turnos, con su archivo `encargos.json`.
 **2026-12-24, los encargos y los turnos, diseñados (Q-577, D-414):** la Colt 1911 está en el juego y el ensayo dejó sus tiempos. Con eso salió `encargos.md`: cinco iteraciones, PA-I13 a PA-I17. Otra IA lo criticó contra el código y encontró cinco fallas graves, corregidas en el diseño.
 **2026-12-24, la parte 7, el Director (D-404, D-407, D-409):** aprobada en Q-573, con la primera etapa, la papelera de las copias (T-340), hecha. Las pantallas, aprobadas en Q-575 y Q-576 con el nombre Frentes (D-412).
@@ -113,7 +114,7 @@
 - [x] El diseño técnico de los encargos y los turnos (T-339, D-414)
 - [x] La cola y los turnos por dentro, sin tocar nada todavía (T-339, PA-I13)
 - [x] Llevar los archivos que git no guarda, con su copia de antes (T-339, PA-I14)
-- [ ] Que Iridium lance el motor y las pruebas pesadas, y los siga (T-339, PA-I15, mediano, sola)
+- [x] Que Iridium lance el motor y las pruebas pesadas, y los siga (T-339, PA-I15)
 - [ ] Los encargos andando, con su interruptor en la tarjeta (T-339, PA-I16, grande, sola)
 - [ ] Tres frentes a la vez en un proyecto de prueba, comprobado por otra IA (T-339, PA-I17, grande, sola)
 - [ ] Probarlo en tu juego (T-339, chico, depende; de los cinco pasos de arriba)
@@ -142,11 +143,19 @@
 | PA-I12 | La ruta de los hitos y los frentes antes de operación: el framework, el Mapa, el avance solo, la revisión y el control (T-165, D-330) | hecho (probada en Q-480, todo bien) |
 | PA-I13 | La cola y los turnos por dentro (T-339, D-414) | hecho |
 | PA-I14 | Los archivos pesados: la copia de antes, traer y entregar (T-339, D-414) | hecho |
-| PA-I15 | Los programas: lanzarlos, seguirlos y encontrar un motor ajeno (T-339) | pendiente |
+| PA-I15 | Los programas: lanzarlos, seguirlos y encontrar un motor ajeno (T-339, D-414) | hecho |
 | PA-I16 | Los encargos andando: las herramientas, la carpeta ocupada y el interruptor (T-339) | pendiente |
 | PA-I17 | La prueba entera, en un proyecto de prueba y después en el juego (T-339) | pendiente |
 
 ## Log de iteraciones
+### PA-I15 — Los programas (2026-12-24, T-339, D-414)
+Los criterios son los de `encargos.md` › Las iteraciones.
+- **Hecho:** `core/programas.ts` (qué sigue abierto de un programa y qué motor es ajeno, a partir de la lista de procesos) e `infra/programas.ts` (`lanzarPrograma`, `mirarPrograma`, `esperarPrograma`, `cerrarPrograma`, `sinAnotar`). Lo que hubo que precisar, en `encargos.md` › Lo que precisó la construcción.
+- **Pruebas:** `tests/pa15-programas.test.ts`, 13, cinco con programas de verdad en Windows: cada uno le pregunta a Windows si su consola se ve; otro proceso hace de Iridium y se lo corta de golpe; y uno igual, pero ajeno, sigue vivo al cerrar el propio. La primera versión dejaba escapar lo que abría una orden corta: de ahí salió el grupo de procesos.
+- **Con un Unreal de verdad** que estaba abierto en la PC, solo mirándolo: lo reconoce como ajeno, con su proyecto y su carpeta. Lanzar Unreal con esto queda para PA-I17.
+- **Un arreglo en PA-I14:** dos archivos sin comparar, del mismo tamaño y con la misma fecha, se daban por iguales sin leerlos. Ahora se leen, y su prueba fuerza ese caso.
+- **Verificado:** los tres typecheck y el lint bien; la tanda entera, 2926 bien y una salteada. Sin evaluador ni e2e: no hay nada que ver en la app.
+
 ### PA-I14 — Los archivos pesados (2026-12-24, T-339, D-414)
 Los criterios son los de `encargos.md` › Las iteraciones.
 - **Hecho:** `infra/pesados.ts` (las huellas, `traer`, `revisarEntrega`, que no toca nada, y `entregar`, que sigue desde donde se cortó) y, en `infra/papelera.ts`, `guardarAntes` y el lugar que hace falta. Lo que hubo que precisar, en `encargos.md` › Lo que precisó la construcción.
@@ -315,6 +324,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-PA-I15: los programas (`src/main/infra/programas.ts`): lanzarlos sin ventana, seguirlos al reabrir Iridium y encontrar un motor ajeno. Lo primero que se prueba es que en Windows no aparezca ninguna consola. No cambia nada de lo que se usa.
+PA-I16: los encargos andando (`src/main/app/encargos.ts`): quien los hace, las herramientas del conector, la carpeta ocupada y el interruptor de la tarjeta. Es la primera que toca lo que se usa: con el interruptor apagado, todo tiene que seguir igual.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
-**Leer antes:** `encargos.md` entero; el código, `Programa` y `programaLanzado` de `src/main/core/encargos.ts`.
+**Leer antes:** `encargos.md` entero; el código, `queToca` de `src/main/core/encargos.ts`, `src/main/infra/pesados.ts` y `src/main/infra/programas.ts` (qué ofrece cada uno) y `src/main/app/paralelo.ts`.

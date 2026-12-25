@@ -200,12 +200,22 @@ Las tres primeras no cambian nada de lo que usas hoy.
 - **En el disco tiene que sobrar 1 GB** después de copiar; si no, el turno espera y lo dice.
 - **Lo que ya no está en la copia no se borra del proyecto.** Un enlace dentro de lo que se entrega se rechaza.
 
+### PA-I15 (2026-12-24)
+- **Un acompañante corre la orden** (un PowerShell escondido) y la mete en un grupo de procesos de Windows. Por quién lanzó a quién no alcanza: un `.bat` que abre algo y termina enseguida lo dejaba sin dueño, y pasó en la primera prueba. El acompañante anota quiénes están en el grupo cada segundo y al final, y se va cuando termina la orden.
+- **Cada programa tiene su carpeta** en `programas/` de los datos: la orden, lo que escribió, quién es, los de su grupo y cómo terminó. Si Iridium se corta entre lanzarlo y anotarlo, `sinAnotar` lo encuentra al volver. Va antes de `limpiarProgramas`.
+- **La orden terminada y el programa cerrado son dos cosas** (`ordenTermino`, `abierto`): el turno se suelta con el segundo, y `quedan` dice qué dejó abierto. `esperarPrograma` vuelve al terminar la orden; PA-I16 tiene que mirar las dos.
+- **Lo que queda de fondo para la próxima no cuenta ni se cierra:** `zenserver` y `UnrealTraceServer` de Unreal, los de compilar (`mspdbsrv`, MSBuild) y `adb`. Si contaran, el turno del motor no se soltaría nunca.
+- **Si Windows no contesta qué corre, tira:** con una lista a medias, un programa abierto parecería terminado. Quien pregunta deja todo como estaba y vuelve a mirar.
+- **Mirar todo lo que corre tarda entre medio segundo y uno:** una sola lista sirve para todos los programas y para el motor ajeno.
+- **De un motor ajeno se sabe el proyecto solo si se abrió con la ruta entera.** Si no, frena el motor pero no la carpeta.
+- **Escondida va la consola.** La ventana propia de lo que abra (el editor, el juego) la esconde el script del proyecto, como ya hacen sus pruebas.
+
 ## Riesgos
 - **Dos IA guardan en git a la vez en la misma carpeta** (el chat del proyecto y el frente con el turno): si git está ocupado, se reintenta, y cada una nombra sus archivos. Se prueba en PA-I17.
 - **Un frente escribe en la carpeta principal sin turno.** Nada se lo impide por dentro. Se ve al soltar o juntar, porque queda algo cambiado que nadie dijo, y se avisa. Impedirlo de verdad se mira si pasa.
-- **Un programa que lanza otro y termina muy rápido** puede escaparse de la lista de hijos y quedar como tuyo: nadie lo cerraría, y te lo diría. Se mide en PA-I15.
+- **Un programa que lanza otro y termina muy rápido** se escapaba de la lista de hijos: resuelto en PA-I15 con el grupo de Windows. Queda uno que se abra cuando la orden ya terminó, desde otro que también se cerró: quedaría como tuyo, y nadie lo cerraría.
 - **La copia de antes ocupa disco:** cuenta en los 20 GB de la papelera (D-409). Si no entra, o el disco no tiene lugar, el turno espera y lo dice.
-- **Lanzar un programa suelto y sin ventana en Windows** puede mostrar una consola: es lo primero que se prueba en PA-I15.
+- **Lanzar un programa suelto y sin ventana en Windows** puede mostrar una consola: probado en PA-I15, ni la suya ni la de lo que abre se ven.
 
 ## Descartado
 - **Dejar la herramienta esperando** hasta que llegue el turno: puede tardar una hora, y las dos IA cortan antes.

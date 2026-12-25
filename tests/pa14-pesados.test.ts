@@ -267,6 +267,9 @@ describe('entregar', () => {
   it('uno nuevo que otro ya puso con otro contenido choca; igual, no', async () => {
     await escribir(copia.carpeta, 'Contenido/Armas/a.uasset', 'mía')
     await escribir(alfa, 'Contenido/Armas/a.uasset', 'suya')
+    // Mismo tamaño y misma fecha: igual hay que leerlos.
+    for (const c of [copia.carpeta, alfa])
+      await utimes(join(c, 'Contenido/Armas/a.uasset'), new Date(5000), new Date(5000))
     expect((await revisarEntrega(datos, entrega(), huellas)).chocan).toEqual(['Contenido/Armas/a.uasset'])
     await escribir(alfa, 'Contenido/Armas/a.uasset', 'mía')
     const r = await revisarEntrega(datos, entrega(), huellas)
