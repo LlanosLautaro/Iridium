@@ -139,6 +139,8 @@ export interface DatosEncargos {
     avisado?: true
     detenido?: true
   }[]
+  /** Los proyectos con la cola frenada (Frenar todo, PA-20): no empieza ni sigue nada hasta que el usuario la reanude. */
+  frenadas?: string[]
 }
 
 export const SIN_ENCARGOS: DatosEncargos = {
@@ -309,6 +311,7 @@ export function leerEncargos(contenido: string): DatosEncargos {
           ]
         : [],
     ),
+    ...(textos(j.frenadas).length ? { frenadas: textos(j.frenadas) } : {}),
   }
 }
 
@@ -555,6 +558,12 @@ const nombreDe = (d: DatosEncargos, t: Pick<Turno, 'encargo'>) =>
 
 export const claveTrabado = (q: Quien) => (q.encargo === 'chat' ? `chat:${clave(q.proyecto)}` : q.encargo)
 
+/** Si el usuario frenó la cola de ese proyecto. */
+export const estaFrenada = (d: DatosEncargos, proyecto: string): boolean =>
+  d.frenadas?.some((p) => mismoProyecto(p, proyecto)) ?? false
+
+const COLA_FRENADA = 'Espera a que reanudes la cola'
+
 /** El motor abierto por el usuario que estorba a esos turnos: cualquiera para el motor; para la carpeta, si se pisan (el
  * chat del proyecto no dice qué cambia: ahí está el usuario). */
 function motorQueEstorba(
@@ -575,6 +584,7 @@ function motorQueEstorba(
 /** Por qué no se le puede dar lo que pide, o null si se puede ya. */
 function trabaDelPedido(d: DatosEncargos, q: Quien, p: Pedido, s: Situacion): string | null {
   const e = d.encargos.find((x) => x.id === q.encargo)
+  if (e && estaFrenada(d, e.proyecto)) return COLA_FRENADA
   const faltan = p.turnos.filter((r) => !turnosDe(d, q).some((t) => t.que === r))
   for (const r of faltan) {
     const t = d.turnos.find((x) => mismoTurno(x, r, q.proyecto))
@@ -607,6 +617,7 @@ function trabaDeLaCola(
   s: Situacion,
   marcha: readonly Encargo[],
 ): string | null {
+  if (estaFrenada(d, e.proyecto)) return COLA_FRENADA
   for (const id of e.despuesDe) {
     const o = d.encargos.find((x) => x.id === id)
     if (!o) return `Espera a ${id}, que ya no está`
@@ -666,7 +677,7 @@ export function queToca(datos: DatosEncargos, s: Situacion): Paso[] {
   }
 
   for (const e of datos.encargos) {
-    if (e.estado !== 'trabajando' || e.pidioSoltar) continue
+    if (e.estado !== 'trabajando' || e.pidioSoltar || estaFrenada(datos, e.proyecto)) continue
     const tiene = turnosDe(datos, quienEs(e)).map((t) => t.que)
     const motor = motorQueEstorba(e, e.proyecto, tiene, s)
     if (motor) pasos.push({ que: 'motor-abierto', encargo: e.id, motor })
@@ -678,6 +689,7 @@ export function queToca(datos: DatosEncargos, s: Situacion): Paso[] {
     (e) =>
       !s.respondiendo.has(e.id) &&
       !s.trabados.has(e.id) &&
+      !estaFrenada(datos, e.proyecto) &&
       !turnosDe(datos, quienEs(e)).some((t) => t.paso === 'dando'),
   )
   const siguen = quietos
@@ -731,8 +743,9 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
   if (s.respondiendo.has(e.id)) return null
   const programa = corriendo(d, q)[0]
   if (programa) return `Espera a que termine «${programa.orden}»`
+  if (e.estado === 'trabajando' && estaFrenada(d, e.proyecto)) return COLA_FRENADA
   if (paraRetomar(e) || (e.estado === 'trabajando' && e.avisos.length))
-    return s.trabados.get(e.id) ?? sinLugar()
+    return estaFrenada(d, e.proyecto) ? COLA_FRENADA : (s.trabados.get(e.id) ?? sinLugar())
   if (e.estado === 'cola')
     return (
       trabaDeLaCola(
@@ -743,6 +756,14 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
       ) ?? sinLugar()
     )
   return null
+}
+
+/** El motor que el usuario tiene abierto y frena lo que pide ese encargo; null si no es eso lo que espera. */
+export function motorQueLoFrena(d: DatosEncargos, e: Encargo, s: Situacion): string | null {
+  if (!e.pide || estaFrenada(d, e.proyecto)) return null
+  const tiene = turnosDe(d, quienEs(e)).map((t) => t.que)
+  const faltan = e.pide.turnos.filter((r) => !tiene.includes(r))
+  return motorQueEstorba(e, e.proyecto, faltan, s)
 }
 
 // ── Anotar lo que pasó ───────────────────────────────────────────────────────────────────────────────────────────
@@ -1126,7 +1147,36 @@ export function olvidarProyecto(d: DatosEncargos, proyecto: string): DatosEncarg
     programas: d.programas.filter(deOtro),
     pedidosChat: d.pedidosChat.filter(deOtro),
     despertares: d.despertares.filter(deOtro),
+    ...(d.frenadas ? { frenadas: d.frenadas.filter((p) => !mismoProyecto(p, proyecto)) } : {}),
   }
+}
+
+/** Frenar todo (PA-20) o reanudar la cola de un proyecto. Los encargos quedan como están: lo que trabajaba, a medias. */
+export function ponerFrenada(d: DatosEncargos, proyecto: string, frenada: boolean): DatosEncargos {
+  if (estaFrenada(d, proyecto) === frenada) return d
+  const { frenadas = [], ...n } = structuredClone(d)
+  const quedan = frenada ? [...frenadas, proyecto] : frenadas.filter((p) => !mismoProyecto(p, proyecto))
+  return { ...n, ...(quedan.length ? { frenadas: quedan } : {}) }
+}
+
+/** El usuario detiene uno cuya IA está quieta (corre su programa o espera un turno): no hay respuesta que cortar. */
+export function detenerQuieto(d: DatosEncargos, id: string, ahora: number): DatosEncargos {
+  return con(d, id, (e, n) => {
+    if (e.estado === 'trabajando' || paraRetomar(e)) frenar(n, e, 'usuario', ahora)
+  })
+}
+
+/** «Que siga»: uno que detuvo el usuario, o que se frenó dos veces, vuelve primero y con la cuenta en cero. */
+export function queSiga(d: DatosEncargos, id: string, ahora: number): DatosEncargos {
+  return con(d, id, (e) => {
+    if (e.estado !== 'frenado') return
+    e.estado = 'cola'
+    e.cortado = true
+    e.frenos = 0
+    e.vueltas = 0
+    delete e.frenadoPor
+    contar(e, ahora, 'que siga')
+  })
 }
 
 /** Falló a mitad de llevar los archivos: sigue «dando» para un intento más; después, la carpeta pasa al chat. */
@@ -1370,7 +1420,11 @@ export function terminoDeResponder(d: DatosEncargos, id: string, fin: Fin, ahora
   return con(d, id, (e, n) => {
     if (e.estado !== 'trabajando') return
     const espera = !!e.pide || e.avisos.length > 0 || corriendo(n, quienEs(e)).length > 0
-    if (fin.como === 'detenida') return frenar(n, e, 'usuario', ahora)
+    if (fin.como === 'detenida') {
+      if (!estaFrenada(n, e.proyecto)) return frenar(n, e, 'usuario', ahora)
+      // Lo detuvo Frenar todo: lo que esperaba le llega al reanudar; si no esperaba nada, se cortó.
+      return espera ? undefined : cortar(n, e, ahora)
+    }
     if (fin.como === 'error') {
       if (fin.sinChat) delete e.chat
       return frenar(n, e, 'error', ahora)

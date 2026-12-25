@@ -1,0 +1,245 @@
+// «Ahora» de los encargos de un proyecto (T-339, T-353, PA-I22), sin disco: qué trabaja, qué espera y por qué, quién
+// tiene cada turno y qué necesita al usuario. Sale de los mismos datos y las mismas reglas con las que se reparte
+// (`core/encargos.ts`), así lo que se ve es lo que va a pasar.
+import type {
+  AhoraEncargos,
+  EncargoVisto,
+  NecesitaVisto,
+  ParteEncargo,
+  ResumenEncargos,
+  TurnoVisto,
+} from '../../compartido/encargos-vista'
+import { estaAvisado } from './director'
+import {
+  corriendo,
+  type DatosEncargos,
+  type Encargo,
+  estaFrenada,
+  loQueCambia,
+  mismoProyecto,
+  motorQueLoFrena,
+  paraRetomar,
+  queEspera,
+  quienEs,
+  type Recurso,
+  type Situacion,
+  terminado,
+  turnosDe,
+} from './encargos'
+
+const NOMBRE: Record<Recurso, string> = {
+  carpeta: 'La carpeta del proyecto',
+  motor: 'El motor',
+  pruebas: 'Las pruebas pesadas',
+}
+
+const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
+
+/** El programa como se lee en un renglón: sin las carpetas de cada ruta y sin pasarse de largo. */
+export function ordenCorta(orden: string): string {
+  const t = orden
+    .replace(/"([^"]*)"|(\S+)/g, (todo, entre: string | undefined, suelta: string | undefined) => {
+      const palabra = entre ?? suelta ?? todo
+      return /^[a-z]:[\\/]|^\.{1,2}[\\/]/i.test(palabra)
+        ? palabra.replace(/[\\/]+$/, '').replace(/^.*[\\/]/, '')
+        : todo
+    })
+    .trim()
+  return t.length > 60 ? `${t.slice(0, 59).trimEnd()}…` : t
+}
+
+/** Con su IA respondiendo, o quieta mientras corre un programa suyo (T-353). */
+const trabaja = (d: DatosEncargos, e: Encargo, s: Situacion): boolean =>
+  e.estado !== 'frenado' && (s.respondiendo.has(e.id) || corriendo(d, quienEs(e)).length > 0)
+
+const necesitaAlUsuario = (e: Encargo) => e.estado === 'frenado' && !paraRetomar(e)
+
+const yaEmpezo = (e: Encargo) => e.historia.some((h) => h.que === 'trabajando')
+
+/** Desde cuándo está así: lo que corre, lo que pidió o lo último que le pasó. */
+function desdeCuando(d: DatosEncargos, e: Encargo, anda: boolean): number {
+  if (!anda) return e.pide?.desde ?? e.historia.at(-1)?.cuando ?? 0
+  const empezo = e.historia.findLast((h) => h.que === 'trabajando')?.cuando
+  return empezo ?? corriendo(d, quienEs(e))[0]?.nacio ?? e.historia.at(-1)?.cuando ?? 0
+}
+
+function partesDe(e: Encargo, anda: boolean, conCarpeta: boolean, detalle: string): ParteEncargo[] {
+  const preparar = 'Prepararlo en su copia'
+  const meter = 'Meterlo en el proyecto'
+  const ahora: ParteEncargo['estado'] = anda ? 'anda' : 'espera'
+  const enElProyecto = conCarpeta || e.estado === 'hecho' || e.pide?.turnos.includes('carpeta') === true
+  return enElProyecto
+    ? [
+        { texto: preparar, estado: 'hecha', detalle: '' },
+        { texto: meter, estado: ahora, detalle },
+      ]
+    : [
+        { texto: preparar, estado: ahora, detalle },
+        { texto: meter, estado: 'falta', detalle: '' },
+      ]
+}
+
+function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
+  const anda = trabaja(d, e, s)
+  const conCarpeta = turnosDe(d, quienEs(e)).some((t) => t.que === 'carpeta')
+  const programa = corriendo(d, quienEs(e))[0]
+  const frenada = estaFrenada(d, e.proyecto)
+  const donde = conCarpeta ? 'en la carpeta del proyecto' : 'en su copia'
+  let detalle: string
+  if (necesitaAlUsuario(e)) detalle = e.frenadoPor === 'usuario' ? 'lo detuviste' : 'falló dos veces'
+  else if (anda)
+    detalle = programa
+      ? programa.turno === 'motor'
+        ? `corre con el motor: ${ordenCorta(programa.orden)}`
+        : `corre sus pruebas: ${ordenCorta(programa.orden)}`
+      : !conCarpeta && e.pide?.turnos.includes('carpeta')
+        ? 'pidió la carpeta del proyecto'
+        : `trabaja ${donde}`
+  else if (frenada) detalle = yaEmpezo(e) ? 'a medias' : 'todavía no empezó'
+  else {
+    const espera = queEspera(d, e.id, s)
+    detalle = espera
+      ? minuscula(espera)
+      : e.estado === 'hecho'
+        ? 'terminado, falta juntarlo'
+        : 'sigue en un momento'
+  }
+  return {
+    id: e.id,
+    titulo: e.titulo,
+    frente: e.frente,
+    detalle,
+    desde: desdeCuando(d, e, anda),
+    ...(programa ? { programa: programa.orden } : {}),
+    partes: partesDe(e, anda, conCarpeta, detalle),
+    lograr: e.lograr,
+    comprobar: e.comprobar,
+    noTocar: e.noTocar,
+    cambia: loQueCambia(e),
+    entrega: e.entrega.map((x) => x.a),
+  }
+}
+
+/** Lo que solo puede resolver el usuario (PA-19): su motor abierto, lo que detuvo y lo que falló dos veces. */
+function loQueNecesita(
+  d: DatosEncargos,
+  proyecto: string,
+  abiertos: readonly Encargo[],
+  s: Situacion,
+): NecesitaVisto[] {
+  const salen: NecesitaVisto[] = []
+  const porMotor = new Map<string, number>()
+  for (const e of abiertos) {
+    const motor = motorQueLoFrena(d, e, s)
+    if (motor) porMotor.set(motor, (porMotor.get(motor) ?? 0) + 1)
+  }
+  for (const [motor, n] of porMotor)
+    salen.push({
+      clave: `motor:${motor}`,
+      titulo: `Cierra ${motor} cuando puedas`,
+      detalle: `${n === 1 ? 'Un encargo lo espera' : `${n} encargos lo esperan`}: con tu ${motor} abierto se pisarían.`,
+    })
+  for (const e of abiertos.filter(necesitaAlUsuario)) {
+    const conCarpeta = turnosDe(d, quienEs(e)).some((t) => t.que === 'carpeta')
+    const tuyo = e.frenadoPor === 'usuario'
+    salen.push({
+      clave: e.id,
+      titulo: tuyo ? `«${e.titulo}» está detenido` : `«${e.titulo}» falló dos veces`,
+      detalle: tuyo
+        ? conCarpeta
+          ? 'Lo detuviste con la carpeta del proyecto a medias: hasta que siga o se cierre, nadie más puede entrar.'
+          : 'Lo detuviste. Lo que hizo está guardado en su copia.'
+        : 'No sigue solo. La IA del proyecto te cuenta qué pasó.',
+      encargo: ver(d, e, s),
+      seguir: true,
+    })
+  }
+  if (estaAvisado(d, proyecto))
+    salen.push({
+      clave: 'chat',
+      titulo: 'La IA del proyecto te necesita',
+      detalle: 'Lo intentó varias veces y ningún encargo se terminó. Escríbele: te cuenta qué pasó.',
+    })
+  return salen
+}
+
+function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encargo[], s: Situacion) {
+  const suyos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
+  // El motor de otro proyecto solo importa si alguien de este lo espera.
+  const vienen = (que: Recurso, tiene: string) =>
+    abiertos
+      .filter((e) => e.pide?.turnos.includes(que) && e.id !== tiene)
+      .sort((a, b) => (a.pide?.desde ?? 0) - (b.pide?.desde ?? 0))
+  return suyos.flatMap((t): TurnoVisto[] => {
+    const deAca = mismoProyecto(t.proyecto, proyecto)
+    const sigue = vienen(t.que, t.encargo)[0]
+    if (!deAca && !sigue) return []
+    const e = deAca ? d.encargos.find((x) => x.id === t.encargo) : undefined
+    const quieto = e
+      ? !trabaja(d, e, s)
+      : deAca && !s.chatRespondiendo.some((p) => mismoProyecto(p, proyecto))
+    return [
+      {
+        que: NOMBRE[t.que],
+        frente: e?.frente ?? null,
+        quien: deAca ? 'La IA del proyecto' : 'Un frente de otro proyecto',
+        desde: t.desde,
+        detalle: t.paso === 'dando' ? 'se está preparando' : quieto ? 'sin nadie trabajando' : '',
+        sigue: sigue?.frente ?? null,
+      },
+    ]
+  })
+}
+
+const abiertosDe = (d: DatosEncargos, proyecto: string) =>
+  d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto) && !terminado(e))
+
+/** Quién va primero: lo que ya empezó y después la cola, como los reparte `queToca`. */
+const porTurno = (a: Encargo, b: Encargo) =>
+  Number(yaEmpezo(b)) - Number(yaEmpezo(a)) ||
+  Number(b.delUsuario ?? false) - Number(a.delUsuario ?? false) ||
+  a.orden - b.orden
+
+/** Todo lo de un proyecto. `ahora`: lo terminado se muestra solo si es de ese día. */
+export function verAhora(d: DatosEncargos, proyecto: string, s: Situacion, ahora: number): AhoraEncargos {
+  const abiertos = abiertosDe(d, proyecto).sort(porTurno)
+  const deLaCola = abiertos.filter((e) => !necesitaAlUsuario(e))
+  const hoy = new Date(ahora).toDateString()
+  return {
+    frenada: estaFrenada(d, proyecto),
+    necesita: loQueNecesita(d, proyecto, abiertos, s),
+    trabajando: deLaCola.filter((e) => trabaja(d, e, s)).map((e) => ver(d, e, s)),
+    cola: deLaCola.filter((e) => !trabaja(d, e, s)).map((e) => ver(d, e, s)),
+    turnos: losTurnos(d, proyecto, abiertos, s),
+    hechos: d.encargos
+      .filter(
+        (e) =>
+          mismoProyecto(e.proyecto, proyecto) &&
+          e.estado === 'hecho' &&
+          e.juntado !== undefined &&
+          new Date(e.juntado).toDateString() === hoy,
+      )
+      .sort((a, b) => (b.juntado ?? 0) - (a.juntado ?? 0))
+      .map((e) => ({ id: e.id, titulo: e.titulo, frente: e.frente, resumen: e.resumen ?? '' })),
+  }
+}
+
+/** Los números de cada proyecto con algo abierto o la cola frenada, para Inicio. */
+export function resumir(
+  d: DatosEncargos,
+  proyectos: readonly string[],
+  s: Situacion,
+  ahora: number,
+): ResumenEncargos[] {
+  return proyectos.flatMap((proyecto) => {
+    const v = verAhora(d, proyecto, s, ahora)
+    const r = {
+      proyecto,
+      trabajando: v.trabajando.length,
+      esperan: v.cola.length,
+      necesitan: v.necesita.length,
+      frenada: v.frenada,
+    }
+    return r.trabajando || r.esperan || r.necesitan || r.frenada ? [r] : []
+  })
+}

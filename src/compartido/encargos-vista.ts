@@ -1,0 +1,113 @@
+// Lo que la ventana muestra de los encargos de un proyecto (En paralelo, parte 7; T-339, T-353, PA-I22,
+// `modulos/paralelo/ux.md` › PA-16, PA-17, PA-19, PA-20): «Ahora» en Frentes, el encargo de cada frente y el pie de la
+// tarjeta en Inicio. Lo arma `main/core/ahora.ts`; esto son los datos y cómo se dicen.
+
+/** Una parte del encargo: prepararlo en su copia y meterlo en el proyecto. */
+export interface ParteEncargo {
+  texto: string
+  estado: 'hecha' | 'anda' | 'espera' | 'falta'
+  /** Qué espera, o dónde anda. */
+  detalle: string
+}
+
+export interface EncargoVisto {
+  id: string
+  titulo: string
+  /** La carpeta del frente (`docs/modulos/<frente>`). */
+  frente: string
+  /** Dónde trabaja o qué espera, en palabras del usuario. */
+  detalle: string
+  /** Desde cuándo trabaja o espera. */
+  desde: number
+  /** El programa que corre, entero. */
+  programa?: string
+  partes: ParteEncargo[]
+  lograr: string
+  comprobar: string
+  noTocar: string
+  cambia: string[]
+  entrega: string[]
+}
+
+/** Algo que nadie más puede resolver (PA-19). `seguir`: se resuelve ahí, con «Que siga». */
+export interface NecesitaVisto {
+  clave: string
+  titulo: string
+  detalle: string
+  encargo?: EncargoVisto
+  seguir?: true
+}
+
+export interface TurnoVisto {
+  que: string
+  /** El frente que lo tiene; null si es el chat del proyecto o un frente de otro proyecto. */
+  frente: string | null
+  quien: string
+  desde: number
+  /** Cómo lo tiene, si no lo está usando. */
+  detalle: string
+  /** El frente que sigue en la fila. */
+  sigue: string | null
+}
+
+export interface AhoraEncargos {
+  /** El usuario frenó la cola (PA-20). */
+  frenada: boolean
+  necesita: NecesitaVisto[]
+  trabajando: EncargoVisto[]
+  cola: EncargoVisto[]
+  turnos: TurnoVisto[]
+  /** Los que terminaron hoy, el último primero. */
+  hechos: { id: string; titulo: string; frente: string; resumen: string }[]
+}
+
+/** Lo mismo en números, de cada proyecto con algo abierto: para Inicio. */
+export interface ResumenEncargos {
+  proyecto: string
+  trabajando: number
+  esperan: number
+  necesitan: number
+  frenada: boolean
+}
+
+/** Cuánto hace, corto: «recién», «6 min», «2 h 5 min», «3 días». */
+export function haceCuanto(desde: number, ahora: number): string {
+  const min = Math.floor((ahora - desde) / 60_000)
+  if (min < 1) return 'recién'
+  if (min < 60) return `${min} min`
+  const h = Math.floor(min / 60)
+  if (h < 24) return min % 60 ? `${h} h ${min % 60} min` : `${h} h`
+  const dias = Math.floor(h / 24)
+  return `${dias} ${dias === 1 ? 'día' : 'días'}`
+}
+
+/**
+ * El pie de la tarjeta en Inicio por los encargos (T-353); null si no hay nada que decir. Lo que trabaja ya tiene su
+ * señal: con algo trabajando, lo que espera se suma corto.
+ */
+export function pieDeEncargos(
+  r: ResumenEncargos | undefined,
+): { texto: string; tono: 'ambar' | 'gris'; icono: 'espera' | 'pausa' | 'reloj' } | null {
+  if (!r) return null
+  if (r.necesitan)
+    return {
+      texto: r.trabajando
+        ? r.necesitan === 1
+          ? '1 te necesita'
+          : `${r.necesitan} te necesitan`
+        : r.necesitan === 1
+          ? 'Un encargo te necesita'
+          : `${r.necesitan} encargos te necesitan`,
+      tono: 'ambar',
+      icono: 'espera',
+    }
+  if (r.frenada) return { texto: 'Cola frenada', tono: 'ambar', icono: 'pausa' }
+  if (!r.esperan) return null
+  if (r.trabajando)
+    return { texto: r.esperan === 1 ? '1 espera' : `${r.esperan} esperan`, tono: 'gris', icono: 'reloj' }
+  return {
+    texto: r.esperan === 1 ? 'Un encargo espera' : `${r.esperan} encargos esperan`,
+    tono: 'gris',
+    icono: 'reloj',
+  }
+}

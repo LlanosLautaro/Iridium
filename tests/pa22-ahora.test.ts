@@ -1,0 +1,234 @@
+// PA-I22 (En paralelo, parte 7; T-339, T-353): qué trabaja, qué espera y por qué, qué te necesita, y Frenar todo. Las
+// reglas, sin disco: lo que muestra Frentes sale de los mismos datos con los que se reparte.
+import { describe, expect, it } from 'vitest'
+import { haceCuanto, pieDeEncargos } from '../src/compartido/encargos-vista'
+import { ordenCorta, resumir, verAhora } from '../src/main/core/ahora'
+import {
+  type Borrador,
+  cerrar,
+  type DatosEncargos,
+  dejar,
+  detenerQuieto,
+  empezo,
+  escribirEncargos,
+  leerEncargos,
+  olvidarProyecto,
+  pedir,
+  ponerFrenada,
+  programaLanzado,
+  queSiga,
+  queToca,
+  type Resultado,
+  SIN_ENCARGOS,
+  type Situacion,
+  terminoDeResponder,
+} from '../src/main/core/encargos'
+
+const P = 'D:/p/Alfa'
+const T0 = new Date(2026, 11, 25, 17, 0).getTime()
+const MIN = 60_000
+const s = (mas: Partial<Situacion> = {}): Situacion => ({
+  aLaVez: 4,
+  otrosTrabajando: 0,
+  hayUso: true,
+  respondiendo: new Set(),
+  chatRespondiendo: [],
+  ocupadas: [],
+  copiasAjenas: [],
+  motoresAjenos: [],
+  dandose: [],
+  trabados: new Map(),
+  ...mas,
+})
+const borrador = (frente: string, mas: Partial<Borrador> = {}): Borrador => ({
+  proyecto: P,
+  frente,
+  titulo: `Lo de ${frente}`,
+  lograr: 'Que ande',
+  sabe: '',
+  comprobar: 'Abrirlo',
+  noTocar: '',
+  cambia: [`src/${frente}`],
+  trae: [],
+  entrega: [],
+  motor: false,
+  tamano: 'chico',
+  despuesDe: [],
+  ...mas,
+})
+const bien = (r: Resultado): DatosEncargos => {
+  if (!r.ok) throw new Error(r.falta.join('. '))
+  return r.datos
+}
+/** E-1 (armas) trabaja; E-2 (mapa) está en la cola y lo espera. */
+function dos(): DatosEncargos {
+  let d = bien(dejar(SIN_ENCARGOS, borrador('armas'), T0))
+  d = bien(dejar(d, borrador('mapa', { despuesDe: ['E-1'] }), T0 + MIN))
+  return empezo(d, 'E-1', { copia: 'D:/c/armas', chat: 'c1' }, T0 + 2 * MIN)
+}
+const correr = (d: DatosEncargos, orden = 'jugar.bat') =>
+  programaLanzado(
+    bien(pedir(d, { proyecto: P, encargo: 'E-1' }, ['motor'], T0 + 3 * MIN, orden)),
+    {
+      pid: 1,
+      nacio: T0 + 3 * MIN,
+      hijos: [],
+      orden,
+      carpeta: P,
+      proyecto: P,
+      encargo: 'E-1',
+      turno: 'motor',
+      salida: '',
+    },
+    T0 + 3 * MIN,
+  )
+const pasos = (d: DatosEncargos, x = s()) => queToca(d, x).map((p) => p.que)
+
+describe('Ahora', () => {
+  it('el programa se lee corto: sin sus carpetas y sin pasarse de largo', () => {
+    expect(ordenCorta('"C:\\Juegos\\Motor 5\\editor.exe" C:/alfa/alfa.proyecto -run')).toBe(
+      'editor.exe alfa.proyecto -run',
+    )
+    expect(ordenCorta('.\\jugar.bat --nivel "Mapa 2"')).toBe('jugar.bat --nivel "Mapa 2"')
+    expect(ordenCorta('node tools/probar.mjs https://ejemplo.org/a')).toBe(
+      'node tools/probar.mjs https://ejemplo.org/a',
+    )
+    expect(ordenCorta('x'.repeat(90))).toHaveLength(60)
+  })
+
+  it('lo que pasó el 25/12: con la IA quieta y su programa corriendo, trabaja y dice cuál es', () => {
+    const v = verAhora(correr(dos()), P, s(), T0 + 20 * MIN)
+    expect(v.trabajando.map((e) => [e.id, e.frente, e.programa])).toEqual([['E-1', 'armas', 'jugar.bat']])
+    expect(v.trabajando[0]?.detalle).toBe('corre con el motor: jugar.bat')
+    expect(v.trabajando[0]?.desde).toBe(T0 + 2 * MIN)
+    expect(v.turnos.map((t) => [t.que, t.frente])).toEqual([['El motor', 'armas']])
+    expect(v.cola.map((e) => [e.id, e.detalle])).toEqual([['E-2', 'espera a que termine «Lo de armas»']])
+  })
+
+  it('el que espera un turno dice cuál y quién lo tiene, y el turno dice quién sigue', () => {
+    let d = bien(dejar(correr(dos()), borrador('sonido'), T0 + 4 * MIN))
+    d = empezo(d, 'E-3', { copia: 'D:/c/sonido' }, T0 + 4 * MIN)
+    d = bien(pedir(d, { proyecto: P, encargo: 'E-3' }, ['motor'], T0 + 5 * MIN, 'oir.bat'))
+    const v = verAhora(d, P, s(), T0 + 20 * MIN)
+    const e = v.cola.find((x) => x.id === 'E-3')
+    expect(e?.detalle).toBe('espera el motor: lo tiene «Lo de armas»')
+    expect(e?.desde).toBe(T0 + 5 * MIN)
+    expect(v.turnos[0]?.sigue).toBe('sonido')
+  })
+
+  it('las partes: preparar en la copia y, al pedir la carpeta o cerrarlo, meterlo en el proyecto', () => {
+    const d = dos()
+    const partes = (x: DatosEncargos, r: string[] = []) =>
+      [...verAhora(x, P, s({ respondiendo: new Set(r) }), T0).trabajando, ...verAhora(x, P, s(), T0).cola]
+        .find((e) => e.id === 'E-1')
+        ?.partes.map((p) => p.estado)
+    expect(partes(d, ['E-1'])).toEqual(['anda', 'falta'])
+    expect(partes(bien(pedir(d, { proyecto: P, encargo: 'E-1' }, ['carpeta'], T0)))).toEqual([
+      'hecha',
+      'espera',
+    ])
+    expect(partes(bien(cerrar(d, 'E-1', 'Listo', true, T0)))).toEqual(['hecha', 'espera'])
+  })
+
+  it('te necesita: tu motor abierto y lo que detuviste', () => {
+    let d = bien(pedir(dos(), { proyecto: P, encargo: 'E-1' }, ['motor'], T0 + 3 * MIN, 'jugar.bat'))
+    const motor = verAhora(d, P, s({ motoresAjenos: [{ nombre: 'Unreal' }] }), T0)
+    expect(motor.necesita.map((n) => n.titulo)).toEqual(['Cierra Unreal cuando puedas'])
+    d = terminoDeResponder(dos(), 'E-1', { como: 'detenida' }, T0 + 4 * MIN)
+    const v = verAhora(d, P, s(), T0)
+    expect(v.necesita.map((n) => [n.titulo, n.seguir])).toEqual([['«Lo de armas» está detenido', true]])
+    expect(v.trabajando).toEqual([])
+    expect(v.cola.map((e) => e.id)).toEqual(['E-2'])
+  })
+
+  it('lo terminado hoy, y nada de otro proyecto', () => {
+    const d = bien(cerrar(dos(), 'E-1', 'Dispara bien', false, T0 + 5 * MIN))
+    expect(verAhora(d, P, s(), T0 + 6 * MIN).hechos.map((e) => e.resumen)).toEqual(['Dispara bien'])
+    expect(verAhora(d, P, s(), T0 + 26 * 60 * MIN).hechos).toEqual([])
+    const otro = verAhora(d, 'D:/p/Beta', s(), T0)
+    expect([otro.trabajando, otro.cola, otro.necesita, otro.turnos, otro.hechos].flat()).toEqual([])
+  })
+})
+
+describe('Frenar todo', () => {
+  it('nada empieza ni sigue, y lo que trabajaba queda a medias, primero al reanudar', () => {
+    let d = bien(dejar(dos(), borrador('sonido'), T0 + 3 * MIN))
+    expect(pasos(d)).toContain('abrir')
+    d = ponerFrenada(d, P, true)
+    d = terminoDeResponder(d, 'E-1', { como: 'detenida' }, T0 + 4 * MIN)
+    expect(d.encargos[0]).toMatchObject({ estado: 'cola', cortado: true })
+    expect(pasos(d)).toEqual([])
+    const v = verAhora(d, P, s(), T0 + 5 * MIN)
+    expect(v.frenada).toBe(true)
+    expect(v.necesita).toEqual([])
+    expect(v.cola.map((e) => [e.id, e.detalle])).toEqual([
+      ['E-1', 'a medias'],
+      ['E-2', 'todavía no empezó'],
+      ['E-3', 'todavía no empezó'],
+    ])
+    d = ponerFrenada(d, P, false)
+    expect(queToca(d, s())[0]).toEqual({ que: 'retomar', encargo: 'E-1' })
+  })
+
+  it('lo que esperaba un turno no lo recibe hasta reanudar; no pierde su lugar', () => {
+    let d = bien(pedir(dos(), { proyecto: P, encargo: 'E-1' }, ['carpeta'], T0 + 3 * MIN))
+    d = terminoDeResponder(ponerFrenada(d, P, true), 'E-1', { como: 'detenida' }, T0 + 4 * MIN)
+    expect(d.encargos[0]?.estado).toBe('trabajando')
+    expect(pasos(d)).toEqual([])
+    expect(pasos(ponerFrenada(d, P, false))).toContain('dar')
+  })
+
+  it('lo que avisa un programa que terminó con la cola frenada espera', () => {
+    let d = ponerFrenada(dos(), P, true)
+    d = terminoDeResponder(d, 'E-1', { como: 'bien' }, T0 + 4 * MIN)
+    expect(d.encargos[0]?.avisos.length).toBe(1)
+    expect(pasos(d)).toEqual([])
+    expect(pasos(ponerFrenada(d, P, false))).toEqual(['despertar'])
+  })
+
+  it('es de un proyecto, se recuerda al reabrir y se olvida con él', () => {
+    const d = ponerFrenada(dos(), P, true)
+    const leido = leerEncargos(escribirEncargos(d))
+    expect(leido.frenadas).toEqual([P])
+    expect(ponerFrenada(leido, 'd:\\p\\alfa', false).frenadas).toBeUndefined()
+    expect(olvidarProyecto(d, P).frenadas).toEqual([])
+    expect(leerEncargos(escribirEncargos(SIN_ENCARGOS)).frenadas).toBeUndefined()
+  })
+})
+
+describe('Detener y Que siga', () => {
+  it('detiene uno quieto que corre su programa, y al seguir vuelve primero con la cuenta en cero', () => {
+    let d = detenerQuieto(correr(dos()), 'E-1', T0 + 5 * MIN)
+    expect(d.encargos[0]).toMatchObject({ estado: 'frenado', frenadoPor: 'usuario' })
+    expect(d.programas[0]?.termino).toBeUndefined()
+    expect(verAhora(d, P, s(), T0).trabajando).toEqual([])
+    d = queSiga(d, 'E-1', T0 + 6 * MIN)
+    expect(d.encargos[0]).toMatchObject({ estado: 'cola', cortado: true, frenos: 0 })
+    expect(queToca(d, s())[0]).toEqual({ que: 'retomar', encargo: 'E-1' })
+  })
+})
+
+describe('la tarjeta de Inicio', () => {
+  it('dice lo que espera aunque nada trabaje, y primero lo que te necesita', () => {
+    const d = dos()
+    const de = (x: DatosEncargos, y = s()) => pieDeEncargos(resumir(x, [P], y, T0)[0])?.texto
+    expect(de(d, s({ respondiendo: new Set(['E-1']) }))).toBe('1 espera')
+    expect(de(d)).toBe('2 encargos esperan')
+    expect(de(ponerFrenada(d, P, true))).toBe('Cola frenada')
+    expect(de(terminoDeResponder(d, 'E-1', { como: 'detenida' }, T0))).toBe('Un encargo te necesita')
+    // Con algo trabajando, corto: comparte el renglón con «2 avanzando solas».
+    const r = { proyecto: P, trabajando: 2, esperan: 0, necesitan: 1, frenada: false }
+    expect(pieDeEncargos(r)?.texto).toBe('1 te necesita')
+    expect(de(SIN_ENCARGOS)).toBeUndefined()
+  })
+  it('hace cuánto', () => {
+    expect([0, 6, 60, 125, 24 * 60, 72 * 60].map((m) => haceCuanto(T0, T0 + m * MIN))).toEqual([
+      'recién',
+      '6 min',
+      '1 h',
+      '2 h 5 min',
+      '1 día',
+      '3 días',
+    ])
+  })
+})

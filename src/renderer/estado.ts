@@ -7,6 +7,7 @@ import { SIN_ANCHOS } from '../compartido/ancho-conversacion'
 import type { ProgramaEnMarcha } from '../compartido/avanzando'
 import { type Cita, sumarCita } from '../compartido/citas'
 import type { ConsolaVista, PedidoCierre } from '../compartido/consolas'
+import type { ResumenEncargos } from '../compartido/encargos-vista'
 import type { FiltroEnlaces } from '../compartido/enlaces'
 import type { ListaMascotas } from '../compartido/mascotas'
 import {
@@ -336,6 +337,8 @@ interface EstadoApp {
   consolas: ConsolaVista[]
   /** Los programas de los encargos que corren (T-348): cuentan como trabajando aunque su IA ya no escriba. */
   programas: ProgramaEnMarcha[]
+  /** Lo que trabaja, espera o te necesita en cada proyecto que trabaja por encargos (T-353). */
+  encargos: ResumenEncargos[]
   ponerConsolas(lista: ConsolaVista[]): void
   /** El panel de abajo, abierto o plegado (plegado al empezar). */
   panelConsolas: boolean
@@ -616,6 +619,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   ponerMascotas: (mascotas) => set({ mascotas }),
   consolas: [],
   programas: [],
+  encargos: [],
   ponerConsolas: (consolas) => set({ consolas }),
   panelConsolas: false,
   plegarConsolas: (panelConsolas) => set({ panelConsolas }),

@@ -41,10 +41,10 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Sin hitos · C, Frentes sin los hitos | Mapa y Frentes | pantallas/sin-hitos-c.html | — |
 | Un juego · Frentes | Mapa y Frentes | pantallas/juego-frentes.html | 2026-12-24 17:30 |
 | Un juego · Frentes, recién creado | Mapa y Frentes | pantallas/juego-vacio.html | 2026-12-24 17:30 |
-| Frentes · Ahora: qué trabaja, la cola y los turnos | Mapa y Frentes | pantallas/hilos.html | — |
-| Frentes · un frente que espera el motor | Mapa y Frentes | pantallas/hilos-hilo.html | — |
-| Frentes · algo te necesita | Mapa y Frentes | pantallas/hilos-te-necesita.html | — |
-| Frentes · todo frenado | Mapa y Frentes | pantallas/hilos-frenado.html | — |
+| Frentes · Ahora: qué trabaja, la cola y los turnos | Mapa y Frentes | pantallas/hilos.html | 2026-12-25 18:53 |
+| Frentes · un frente que espera el motor | Mapa y Frentes | pantallas/hilos-hilo.html | 2026-12-25 18:53 |
+| Frentes · algo te necesita | Mapa y Frentes | pantallas/hilos-te-necesita.html | 2026-12-25 18:53 |
+| Frentes · todo frenado | Mapa y Frentes | pantallas/hilos-frenado.html | 2026-12-25 18:53 |
 | Frentes · se dirige desde otra PC | Mapa y Frentes | pantallas/hilos-otra-pc.html | — |
 | Frentes · sin frentes todavía | Mapa y Frentes | pantallas/hilos-vacia.html | — |
 | Frentes · una app, con su hito | Mapa y Frentes | pantallas/hilos-hito.html | — |

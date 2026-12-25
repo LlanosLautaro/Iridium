@@ -6,6 +6,7 @@ import {
   corriendo,
   type DatosEncargos,
   type Encargo,
+  estaFrenada,
   loQueCambia,
   mismoProyecto,
   queEspera,
@@ -161,6 +162,10 @@ export function textoDeFrentes(
   const suyos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto))
   const abiertos = suyos.filter((e) => !terminado(e)).sort((a, b) => a.orden - b.orden)
   const partes: string[] = []
+  if (estaFrenada(d, proyecto))
+    partes.push(
+      'El usuario frenó la cola con Frenar todo: nada empieza ni sigue hasta que la reanude en Frentes. Puedes dejar encargos, que esperan.',
+    )
   partes.push(
     abiertos.length
       ? `Encargos abiertos:\n${abiertos
@@ -217,6 +222,10 @@ export function novedadesEnTexto(
     lineas.push(
       '- La carpeta del proyecto la tienes tú: mira si quedó algo a medias, guárdalo en git y suéltala con `turno`. ' +
         'Mientras tanto, los frentes esperan',
+    )
+  if (estaFrenada(d, proyecto))
+    lineas.push(
+      '- El usuario frenó la cola con Frenar todo: nada empieza ni sigue hasta que la reanude en Frentes',
     )
   for (const p of corriendo(d, chat)) lineas.push(`- Sigue corriendo «${p.orden}», que lanzaste tú`)
   return lineas.length ? lineas.join('\n') : null

@@ -219,6 +219,8 @@ export interface Tarjeta {
   motivo: string | null
   /** Una IA trabaja en este frente ahora (T-181): el chat del proyecto, el avance solo o su copia en paralelo. */
   trabajando?: boolean
+  /** Con encargos (T-353): cuántas cosas solo puede resolver el usuario, en «Ahora» o en este frente. */
+  necesita?: number
   grupo: 'activos' | 'empezar' | 'archivados'
 }
 

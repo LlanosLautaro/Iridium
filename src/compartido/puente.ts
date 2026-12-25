@@ -12,6 +12,7 @@ import type { CapacidadesMotor, ComandoMotor, ListaComandos } from './comandos'
 import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from './consolas'
 import type { EstadoDemo, ModoDemo } from './demo'
 import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
+import type { AhoraEncargos, ResumenEncargos } from './encargos-vista'
 import type {
   CambioEnlace,
   ClaseEtiqueta,
@@ -1781,6 +1782,11 @@ export const CANALES = {
   programasEncargos: 'encargos:programas',
   programasEncargosCambio: 'encargos:programas-cambio',
   ponerPorEncargos: 'proyectos:por-encargos',
+  encargosAhora: 'encargos:ahora',
+  resumenEncargos: 'encargos:resumen',
+  encargosCambio: 'encargos:cambio',
+  frenarEncargos: 'encargos:frenar',
+  moverEncargo: 'encargos:mover',
   conversacionElegida: 'conversacion:elegida',
   estadoMotor: 'motor:estado',
   motorCambio: 'motor:cambio',
@@ -2092,6 +2098,16 @@ export interface ApiIridium {
   /** Los programas de los encargos que corren, aunque su IA ya no escriba (T-348). */
   programasEncargos(): Promise<ProgramaEnMarcha[]>
   alCambiarProgramasEncargos(escuchar: (p: ProgramaEnMarcha[]) => void): () => void
+  /** Qué trabaja, qué espera y los turnos de un proyecto (T-353); null si no trabaja por encargos. */
+  encargosAhora(ruta: string): Promise<AhoraEncargos | null>
+  /** Los números de cada proyecto con encargos abiertos, para Inicio. */
+  resumenEncargos(): Promise<ResumenEncargos[]>
+  /** Cambió algo de los encargos: el resumen nuevo. Quien muestra «Ahora» lo vuelve a pedir. */
+  alCambiarEncargos(escuchar: (r: ResumenEncargos[]) => void): () => void
+  /** Frenar todo (PA-20) o, con `false`, reanudar la cola de un proyecto. */
+  frenarEncargos(ruta: string, frenar: boolean): Promise<void>
+  /** Detiene un encargo sin borrarlo, o hace que siga uno detenido. */
+  moverEncargo(ruta: string, id: string, que: 'detener' | 'seguir'): Promise<void>
   /** Los estilos de respuesta de Claude Code para el tono (AJ-3), sin gastar uso. */
   estilosDeRespuesta(): Promise<EstilosRespuesta>
   /** Elegir con Windows la imagen de perfil de la IA (T-72): las preferencias nuevas, o null si se canceló. */

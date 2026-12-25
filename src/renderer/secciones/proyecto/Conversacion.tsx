@@ -1593,7 +1593,7 @@ function iconoDeCita(tipo: string): 'revision' | 'idea' | 'comentar' | 'mapa' | 
       ? 'idea'
       : tipo === 'Comentario'
         ? 'comentar'
-        : tipo === 'Frente'
+        : tipo === 'Frente' || tipo === 'Encargo'
           ? 'mapa'
           : 'ficha'
 }
@@ -1858,6 +1858,8 @@ export function Conversacion({
   const sinNada = texto.trim() === '' && citas.length === 0 && adjuntos.length === 0
   /** Lo que frena el envío además de un escondido: una foto que no va o un comando de Claude Code con adjuntos. */
   const frenado = noVan.size > 0 || comandoSinAdjuntos !== null
+  // Con la cola frenada, primero se la reanuda en Frentes (PA-20); escribirle sigue valiendo.
+  const colaFrenada = usarEstado((s) => s.encargos.some((e) => e.frenada && e.proyecto === p.ruta))
   // Con un comando, el comando va primero y lo citado y «Sobre la skill…» después (D-169 › 7).
   const mensaje = () =>
     comandoPrimero(texto, mensajeConCitas(citas, sobre ? sobreQue(sobre) : ''), () =>
@@ -2177,13 +2179,17 @@ export function Conversacion({
         <p className="texto-doc conversacion">
           Esta carpeta no sigue el framework: no hay un próximo paso. Escríbeme abajo lo que quieras que haga.
         </p>
+      ) : colaFrenada ? (
+        <p className="texto-doc conversacion">
+          Frenaste los encargos: nada empieza hasta que toques <b>Reanudar la cola</b> en Frentes.
+        </p>
       ) : (
         <p className="texto-doc conversacion">
           Con <b>Continuar</b> voy a leer <code>docs/estado.md</code> y hacer el próximo paso
           {paso ? ':' : '.'}
         </p>
       )}
-      {paso && <p className="texto-doc conversacion paso-siguiente">{paso}</p>}
+      {paso && !colaFrenada && <p className="texto-doc conversacion paso-siguiente">{paso}</p>}
       <div className="acc">
         {!simple && <span className="nota">O escríbeme abajo lo que quieras que haga.</span>}
         {enBlanco && (
@@ -2288,7 +2294,7 @@ export function Conversacion({
             <span className="texto-nueva">Nueva</span>
           </button>
         )}
-        {!general && !simple && !leyendo && (
+        {!general && !simple && !leyendo && !colaFrenada && (
           <button
             type="button"
             className="boton principal chico"

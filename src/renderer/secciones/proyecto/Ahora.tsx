@@ -1,0 +1,407 @@
+// «Ahora» en Frentes, para un proyecto que trabaja por encargos (En paralelo, parte 7; T-339, T-353, PA-I22; maquetas
+// `hilos`, `hilos-te-necesita`, `hilos-frenado` y `hilos-hilo`): qué te necesita, qué trabaja, qué espera y por qué, quién
+// tiene los turnos y lo que terminó hoy; el encargo de cada frente; y Frenar todo. Qué va en cada lista lo dice
+// `main/core/ahora.ts`.
+import { type ReactNode, useEffect, useState } from 'react'
+import {
+  type AhoraEncargos,
+  type EncargoVisto,
+  haceCuanto,
+  type NecesitaVisto,
+} from '../../../compartido/encargos-vista'
+import { usarEstado } from '../../estado'
+import { Icono } from '../../ui/Icono'
+import { hora } from '../../ui/tiempo'
+
+/** La tarjeta de arriba de la columna. Lleva «:», como la de los Hitos: ninguna carpeta se llama así. */
+export const AHORA = ':ahora'
+
+/** Lo último leído de cada proyecto: al volver a Frentes se ve enseguida. */
+const leidos = new Map<string, AhoraEncargos>()
+const CADA_MS = 30_000
+
+/** Lo de ahora de un proyecto, al día con cada cambio; null si no trabaja por encargos o todavía no se leyó. */
+export function useAhora(ruta: string): AhoraEncargos | null {
+  const porEncargos = usarEstado((s) => s.preferencias.porEncargos.includes(ruta))
+  // Las dos cambian cuando algo empieza, termina o se mueve en la cola.
+  const encargos = usarEstado((s) => s.encargos)
+  const fichas = usarEstado((s) => s.fichas)
+  const [ahora, setAhora] = useState<AhoraEncargos | null>(() => leidos.get(ruta) ?? null)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: los encargos y las fichas solo dicen cuándo releer
+  useEffect(() => {
+    if (!porEncargos) return setAhora(null)
+    let vigente = true
+    const leer = () =>
+      void window.iridium
+        .encargosAhora(ruta)
+        .then((a) => {
+          if (a) leidos.set(ruta, a)
+          else leidos.delete(ruta)
+          if (vigente) setAhora(a)
+        })
+        .catch(() => {})
+    leer()
+    // Los minutos corren aunque no cambie nada.
+    const reloj = setInterval(leer, CADA_MS)
+    return () => {
+      vigente = false
+      clearInterval(reloj)
+    }
+  }, [ruta, porEncargos, encargos, fichas])
+  return porEncargos ? ahora : null
+}
+
+/** Frenar todo y Reanudar la cola, en la cabecera de Frentes (PA-20): no pide confirmación porque no pierde nada. */
+export function BotonFrenar({ ruta, a }: { ruta: string; a: AhoraEncargos }) {
+  const [yendo, setYendo] = useState(false)
+  if (!a.frenada && a.trabajando.length + a.cola.length === 0) return null
+  const tocar = () => {
+    setYendo(true)
+    void window.iridium
+      .frenarEncargos(ruta, !a.frenada)
+      .catch(() => {})
+      .finally(() => setYendo(false))
+  }
+  return (
+    <button
+      type="button"
+      className={a.frenada ? 'boton secundario' : 'boton sin-fondo'}
+      disabled={yendo}
+      title={
+        a.frenada
+          ? 'Sigue primero lo que quedó a medias'
+          : 'Detiene a los frentes y no empieza nada más. No se pierde nada: lo que trabajaba queda a medias.'
+      }
+      onClick={tocar}
+    >
+      <Icono nombre={a.frenada ? 'play' : 'pausa'} />
+      {a.frenada ? 'Reanudar la cola' : 'Frenar todo'}
+    </button>
+  )
+}
+
+/** Cómo se llama cada frente por su carpeta, y cómo se va a él. */
+export interface Frentes {
+  nombre: (carpeta: string) => string
+  elegir: (carpeta: string) => void
+}
+
+function DeFrente({ carpeta, f }: { carpeta: string; f: Frentes }) {
+  return (
+    <button type="button" className="de-frente" onClick={() => f.elegir(carpeta)}>
+      {f.nombre(carpeta)}
+    </button>
+  )
+}
+
+const mover = (ruta: string, id: string, que: 'detener' | 'seguir') =>
+  void window.iridium.moverEncargo(ruta, id, que).catch(() => {})
+
+function useCitar(ruta: string): (e: EncargoVisto, texto?: string) => void {
+  const citar = usarEstado((s) => s.citar)
+  return (e, texto) =>
+    citar(ruta, {
+      clave: `encargo:${e.id}`,
+      tipo: 'Encargo',
+      nombre: e.titulo,
+      texto: texto ?? `Sobre el encargo ${e.id} «${e.titulo}», del frente ${e.frente}`,
+    })
+}
+
+function BotonDetener({ ruta, e }: { ruta: string; e: EncargoVisto }) {
+  return (
+    <button
+      type="button"
+      className="boton sin-fondo chico"
+      title={
+        e.programa
+          ? 'Lo frena sin borrarlo. El programa que corre termina solo.'
+          : 'Lo frena sin borrarlo: después puedes decirle que siga.'
+      }
+      aria-label={`Detener «${e.titulo}»`}
+      onClick={() => mover(ruta, e.id, 'detener')}
+    >
+      Detener
+    </button>
+  )
+}
+
+function FilaEncargo({
+  ruta,
+  e,
+  f,
+  orden,
+}: {
+  ruta: string
+  e: EncargoVisto
+  f: Frentes
+  /** Su lugar en la cola; sin él, está trabajando. */
+  orden?: number
+}) {
+  const citar = useCitar(ruta)
+  return (
+    <div className="fila con-detalle fila-encargo">
+      {orden === undefined ? <Icono nombre="sync" gira /> : <span className="orden">{orden}</span>}
+      <span className="principal-fila">
+        <span className="titulo-fila">{e.titulo}</span>
+        <span className="detalle" title={e.programa}>
+          <DeFrente carpeta={e.frente} f={f} /> · {e.detalle}
+        </span>
+      </span>
+      <span className="acciones">
+        <button
+          type="button"
+          className="boton solo-icono chico"
+          title="Citar en el chat"
+          aria-label={`Citar «${e.titulo}» en el chat`}
+          onClick={() => citar(e)}
+        >
+          <Icono nombre="comentar" />
+        </button>
+        {orden === undefined && <BotonDetener ruta={ruta} e={e} />}
+      </span>
+      <span className="meta" title={`Desde las ${hora(e.desde)}`}>
+        {haceCuanto(e.desde, Date.now())}
+      </span>
+    </div>
+  )
+}
+
+function Bloque({
+  titulo,
+  cuenta,
+  children,
+}: {
+  titulo: ReactNode
+  cuenta?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <section className="bloque">
+      <h3 className="bloque-titulo">
+        {titulo} {cuenta}
+      </h3>
+      {children}
+    </section>
+  )
+}
+
+function Necesita({ ruta, n }: { ruta: string; n: NecesitaVisto }) {
+  const citar = useCitar(ruta)
+  const e = n.encargo
+  return (
+    <div className="fila con-detalle fila-encargo necesita">
+      <Icono nombre="espera" />
+      <span className="principal-fila">
+        <span className="titulo-fila">{n.titulo}</span>
+        <span className="detalle">{n.detalle}</span>
+        {e && (
+          <span className="botones-encargo">
+            <button
+              type="button"
+              className="boton secundario chico"
+              onClick={() => mover(ruta, e.id, 'seguir')}
+            >
+              Que siga
+            </button>
+            <button
+              type="button"
+              className="boton secundario chico"
+              title="Queda citado en la conversación, sin enviar"
+              onClick={() =>
+                citar(
+                  e,
+                  `Mira qué pasó con el encargo ${e.id} «${e.titulo}», cuéntame y ciérralo conservando lo que sirva`,
+                )
+              }
+            >
+              Que la IA lo cierre
+            </button>
+          </span>
+        )}
+      </span>
+    </div>
+  )
+}
+
+export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: Frentes }) {
+  const [verHechos, setVerHechos] = useState(false)
+  const nada = a.trabajando.length + a.cola.length + a.necesita.length === 0
+  return (
+    <section className="frente-mapa" aria-label="Ahora">
+      {a.necesita.length > 0 && (
+        <Bloque titulo="Te necesita" cuenta={<span className="cuenta frena">{a.necesita.length}</span>}>
+          <div className="filas con-lineas">
+            {a.necesita.map((n) => (
+              <Necesita key={n.clave} ruta={ruta} n={n} />
+            ))}
+          </div>
+        </Bloque>
+      )}
+      {nada && (
+        <p className="gris-mapa">
+          {a.frenada
+            ? 'La cola está frenada y no hay nada esperando.'
+            : 'No hay nada trabajando ni en cola. Cuéntale a la IA qué quieres y ella lo reparte.'}
+        </p>
+      )}
+      {a.trabajando.length > 0 && (
+        <Bloque titulo="Trabajando" cuenta={<span className="cuenta">{a.trabajando.length}</span>}>
+          <div className="filas">
+            {a.trabajando.map((e) => (
+              <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} />
+            ))}
+          </div>
+        </Bloque>
+      )}
+      {a.cola.length > 0 && (
+        <Bloque
+          titulo={a.frenada ? 'En cola, frenada' : 'En cola'}
+          cuenta={<span className="cuenta">{a.cola.length}</span>}
+        >
+          <div className="filas">
+            {a.cola.map((e, i) => (
+              <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} orden={i + 1} />
+            ))}
+          </div>
+        </Bloque>
+      )}
+      {a.turnos.length > 0 && (
+        <Bloque
+          titulo="Turnos"
+          cuenta={
+            <button type="button" className="info" aria-label="Qué son los turnos">
+              <Icono nombre="info" />
+              <span className="globo">
+                La carpeta del proyecto, el motor y las pruebas pesadas las usa un solo frente por vez.
+              </span>
+            </button>
+          }
+        >
+          <div className="filas">
+            {a.turnos.map((t) => (
+              <div key={t.que} className="fila con-detalle fila-encargo">
+                <Icono nombre="reloj" />
+                <span className="principal-fila">
+                  <span className="titulo-fila">{t.que}</span>
+                  <span className="detalle">
+                    {t.frente ? <DeFrente carpeta={t.frente} f={f} /> : t.quien} · desde las {hora(t.desde)}
+                    {t.detalle && `, ${t.detalle}`}
+                  </span>
+                </span>
+                {t.sigue && <span className="meta">Después, {f.nombre(t.sigue)}</span>}
+              </div>
+            ))}
+          </div>
+        </Bloque>
+      )}
+      {a.hechos.length > 0 && (
+        <section className="bloque">
+          <button
+            type="button"
+            className="boton sin-fondo mas-hechos"
+            aria-expanded={verHechos}
+            onClick={() => setVerHechos(!verHechos)}
+          >
+            {a.hechos.length === 1 ? '1 terminado hoy' : `${a.hechos.length} terminados hoy`}
+          </button>
+          {verHechos && (
+            <div className="filas">
+              {a.hechos.map((e) => (
+                <div key={e.id} className="fila con-detalle fila-encargo">
+                  <Icono nombre="check" />
+                  <span className="principal-fila">
+                    <span className="titulo-fila">{e.titulo}</span>
+                    <span className="detalle">
+                      <DeFrente carpeta={e.frente} f={f} />
+                      {e.resumen && ` · ${e.resumen}`}
+                    </span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+    </section>
+  )
+}
+
+const ICONO_PARTE = { hecha: 'check', anda: 'sync', espera: 'reloj', falta: 'circulo' } as const
+const DICHO_PARTE = { hecha: 'hecha', anda: 'en marcha', espera: 'espera', falta: 'falta' } as const
+
+/** El encargo de ahora de un frente (PA-17): sus partes, qué espera y, al desplegarlo, lo que se le pidió. */
+export function EncargoDelFrente({ ruta, a, carpeta }: { ruta: string; a: AhoraEncargos; carpeta: string }) {
+  const [entero, setEntero] = useState(false)
+  const detenido = a.necesita.flatMap((n) => (n.encargo ? [n.encargo] : []))
+  const suyos = [...a.trabajando, ...detenido, ...a.cola].filter((e) => e.frente === carpeta)
+  const e = suyos[0]
+  if (!e) return null
+  const otros = suyos.slice(1)
+  const trabajando = a.trabajando.includes(e)
+  const datos: [string, string][] = [
+    ['Qué busca', e.lograr],
+    ['Se comprueba', e.comprobar],
+    ['No toca', e.noTocar],
+    ['Cambia', e.cambia.join(', ')],
+    ['Entrega', e.entrega.join(', ')],
+    ['Corre', e.programa ?? ''],
+  ]
+  return (
+    <section className="bloque encargo-frente">
+      <h3 className="bloque-titulo">Su encargo de ahora</h3>
+      <div className="cab-encargo">
+        <h4>{e.titulo}</h4>
+        {trabajando && <BotonDetener ruta={ruta} e={e} />}
+        {detenido.includes(e) && (
+          <button
+            type="button"
+            className="boton secundario chico"
+            onClick={() => mover(ruta, e.id, 'seguir')}
+          >
+            Que siga
+          </button>
+        )}
+      </div>
+      <ul className="partes-encargo">
+        {e.partes.map((p) => (
+          <li key={p.texto} className={p.estado}>
+            <Icono nombre={ICONO_PARTE[p.estado]} gira={p.estado === 'anda'} />
+            <span>
+              {p.texto}
+              <span className="solo-lector">, {DICHO_PARTE[p.estado]}</span>
+              {p.detalle && (
+                <small>
+                  {p.detalle} · {haceCuanto(e.desde, Date.now())}
+                </small>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        className="boton sin-fondo chico mas-hechos"
+        aria-expanded={entero}
+        onClick={() => setEntero(!entero)}
+      >
+        {entero ? 'Plegar el encargo' : 'Ver el encargo entero'}
+      </button>
+      {entero && (
+        <dl className="datos-encargo">
+          {datos
+            .filter(([, v]) => v)
+            .map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+        </dl>
+      )}
+      {otros.length > 0 && (
+        <p className="gris-mapa">Después: {otros.map((o) => `«${o.titulo}»`).join(', ')}</p>
+      )}
+    </section>
+  )
+}

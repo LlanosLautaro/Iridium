@@ -334,6 +334,7 @@
 | D-415 | 2026-12-25 | En paralelo | PA-I18 | Compartir código no frena a los frentes: se une y se prueba junto | vigente |
 | D-416 | 2026-12-25 | En paralelo | PA-I19 | Iridium despierta al chat del proyecto cuando terminan o se frenan sus encargos, y por ahora solo sigue con lo que pediste | vigente |
 | D-418 | 2026-12-25 | En paralelo | PA-I20 | Al despertar al chat del proyecto, Iridium sigue en su conversación, la resume o abre otra según lo que cueste; lo que escribe el usuario no cambia de conversación | vigente |
+| D-419 | 2026-12-25 | En paralelo | PA-I22 | Frenar todo vale para un proyecto, dura hasta que lo reanudas y no cierra programas | vigente |
 
 ---
 
@@ -7389,3 +7390,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo más barato sin perder lo hablado, y para el usuario sigue siendo una sola conversación.
 
 **Consecuencias:** Precisa D-407 y D-416. Los límites están en `src/main/core/relevo.ts`; con Codex se usan los mismos 55 minutos, que no están medidos. Para la conversación de un frente queda como paso de la ruta.
+
+## D-419 — Frenar todo vale para un proyecto, dura hasta que lo reanudas y no cierra programas
+
+- **Fecha:** 2026-12-25
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I22
+- **Estado:** vigente
+
+**Contexto:** Las pantallas aprobadas (Q-575, Q-576) traen «Frenar todo» en Frentes, y faltaba decidir hasta dónde llega: el motor puede estar a mitad de guardar y el chat del proyecto también es una IA que trabaja.
+
+**Opciones consideradas:**
+1. Cerrar también los programas: frena en el momento, pero cortar un motor mientras guarda puede romper un archivo
+2. Detener solo las IA de los frentes y la cola, y dejar que los programas terminen solos (elegida)
+
+**Decisión:** Detiene a los frentes de ese proyecto y no empieza ni despierta nada, tampoco al cerrar y abrir Iridium, hasta «Reanudar la cola», que sigue primero con lo que quedó a medias. Un programa que ya corría termina solo. El chat del proyecto no se detiene: tiene su propio botón y puedes seguir escribiéndole.
+
+**Motivo:** Frenar no puede perder trabajo, y con la cola frenada tienes que poder preguntarle a la IA.
+
+**Consecuencias:** Con un programa corriendo se ve «Cola frenada» y uno que trabaja hasta que termina. Precisa D-414 y D-416.

@@ -163,6 +163,7 @@ export function Proyectos() {
   // Con los programas de los encargos, que corren aunque su IA ya no escriba (T-348).
   const programas = usarEstado((s) => s.programas)
   const enMarcha = conProgramas(fichas, programas)
+  const encargos = usarEstado((s) => s.encargos)
   const ponerLista = usarEstado((s) => s.ponerLista)
   const [eligiendo, setEligiendo] = useState(false)
   // La demo de la primera vez (D-261): en una PC sin proyectos, el cartel ocupa el lugar de la grilla vacía.
@@ -290,6 +291,7 @@ export function Proyectos() {
             // Por encargos, el avance solo no toma nada ahí (T-339).
             avance={porEncargos.includes(p.ruta) ? undefined : disponible.get(claveRuta(p.ruta))}
             porVer={porVerDe(p.ruta)}
+            encargos={encargos.find((e) => e.proyecto === p.ruta)}
             abrir={() => abrirProyecto(p.ruta)}
             abrirAtras={() => abrirEnPestana(p.ruta)}
             verAvisos={() => verFramework(p.ruta)}

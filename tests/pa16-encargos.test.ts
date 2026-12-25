@@ -861,6 +861,83 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     await m.copiaDe('E-1')
   })
 
+  it('Frenar todo detiene a los frentes y no arranca nada, ni al reabrir; al reanudar sigue en su chat (PA-I22)', async () => {
+    m.aLaVez = 1
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c1 = await m.copiaDe('E-1')
+    await m.usar(m.alfa, 'encargo', pedido('mapa'))
+    await vi.waitFor(async () =>
+      expect((await m.encargos.verAhora(m.alfa))?.trabajando.map((e) => e.id)).toEqual(['E-1']),
+    )
+    expect((await m.encargos.verAhora(m.alfa))?.cola[0]?.detalle).toContain('espera lugar')
+    await m.encargos.frenarTodo(m.alfa)
+    await m.encargos.mirar()
+    expect(m.ocupadas.size).toBe(0)
+    expect(await m.encargoDe('E-1')).toMatchObject({ estado: 'cola', cortado: true })
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('El usuario frenó la cola')
+    // Reabrir Iridium no la reanuda.
+    m.encargos.cerrando()
+    await m.abrir()
+    m.ahora += 60 * 60_000
+    await m.encargos.mirar()
+    expect(m.mandados).toHaveLength(1)
+    expect((await m.encargos.resumen())[0]).toMatchObject({ frenada: true, esperan: 2, trabajando: 0 })
+    await m.encargos.reanudar(m.alfa)
+    expect(await m.mensaje(c1, 2)).toContain('se cortó sin terminar')
+    expect(m.mandados.map((x) => x.nueva)).toEqual([true, false])
+  })
+
+  it('frenar mientras se le escribe a un frente también lo detiene, y Detener igual', async () => {
+    let soltar = () => {}
+    const frenar = async (que: () => Promise<void>, arranca: () => Promise<unknown>) => {
+      m.alMandar = () => new Promise((r) => (soltar = r))
+      const antes = soltar
+      void arranca()
+      await vi.waitFor(() => expect(soltar).not.toBe(antes), { timeout: 20_000 })
+      m.alMandar = async () => {}
+      await que()
+      soltar()
+      await vi.waitFor(() => expect(m.ocupadas.size).toBe(0), { timeout: 20_000 })
+    }
+    await frenar(
+      () => m.encargos.frenarTodo(m.alfa),
+      () => m.usar(m.alfa, 'encargo', pedido('armas')),
+    )
+    // A medias: ya se le había escrito y se lo detuvo.
+    await vi.waitFor(
+      async () => expect(await m.encargoDe('E-1')).toMatchObject({ estado: 'cola', cortado: true }),
+      {
+        timeout: 20_000,
+      },
+    )
+    await frenar(
+      () => m.encargos.detenerUno(m.alfa, 'E-1'),
+      () => m.encargos.reanudar(m.alfa),
+    )
+    await vi.waitFor(async () => expect((await m.encargoDe('E-1')).frenadoPor).toBe('usuario'), {
+      timeout: 20_000,
+    })
+  })
+
+  it('Detener uno con su IA quieta y su programa corriendo lo frena sin cerrar el programa, y Que siga lo retoma', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await m.usar(c, 'correr', { orden: 'jugar.bat' })
+    await m.termina(c)
+    const v = await m.encargos.verAhora(m.alfa)
+    expect(v?.trabajando[0]).toMatchObject({ id: 'E-1', programa: 'jugar.bat' })
+    await m.encargos.detenerUno(m.alfa, 'E-1')
+    await m.encargos.mirar()
+    expect(await m.encargoDe('E-1')).toMatchObject({ estado: 'frenado', frenadoPor: 'usuario' })
+    expect((await m.leer()).programas[0]?.termino).toBeUndefined()
+    expect((await m.encargos.verAhora(m.alfa))?.necesita[0]?.titulo).toContain('está detenido')
+    // Otro proyecto no puede mover el de este.
+    await m.encargos.queSiga(join(raiz, 'Beta'), 'E-1')
+    expect((await m.encargoDe('E-1')).estado).toBe('frenado')
+    await m.encargos.queSiga(m.alfa, 'E-1')
+    expect(await m.mensaje(c, 2)).toContain('se cortó sin terminar')
+  })
+
   it('para prender o apagar, todo tiene que estar quieto', async () => {
     expect(await m.encargos.faltaParaPrender(m.alfa, true)).toBeNull()
     await m.usar(m.alfa, 'encargo', pedido('armas'))

@@ -9,6 +9,7 @@
 import type { MouseEvent } from 'react'
 import { avanceDe, textoAvances, trabajoEn } from '../../../compartido/avanzando'
 import { marcaDeBandeja, TEXTO_MARCA, textoDeCuenta } from '../../../compartido/cuentas'
+import { pieDeEncargos, type ResumenEncargos } from '../../../compartido/encargos-vista'
 import { textoPorVer } from '../../../compartido/enlaces'
 import { tipoDeTarjeta } from '../../../compartido/estado-tarjeta'
 import { diaCorto } from '../../../compartido/fechas'
@@ -79,6 +80,8 @@ interface Props {
   avance?: readonly CandidatoEnjambre[] | undefined
   /** Los enlaces por ver del proyecto en Enlaces (EN-16), si tiene, y cómo verlos. */
   porVer?: { n: number; ver: () => void } | undefined
+  /** Lo que trabaja y espera por encargos (T-353). */
+  encargos?: ResumenEncargos | undefined
 }
 
 const PALABRA_SESION = {
@@ -197,6 +200,7 @@ export function Tarjeta({
   menu,
   avance,
   porVer,
+  encargos,
 }: Props) {
   // La ruedita no hace el desplazamiento automático de Windows sobre la tarjeta: la abre atrás.
   const ruedita = {
@@ -248,12 +252,14 @@ export function Tarjeta({
   const novedades = p.archivado ? null : textoNovedades(p.framework)
   const listaNovedades = p.framework !== null && p.framework !== 'viejo' ? (p.framework.novedades ?? []) : []
   const enlaces = porVer && !p.archivado ? textoPorVer(porVer.n) : null
+  const pie = p.archivado ? null : pieDeEncargos(encargos)
   const actualiza =
     actualizacion?.armando != null ||
     actualizacion?.fallo === true ||
     actualizacion?.lista === true ||
     (actualizacion?.espera ?? null) !== null
-  const conSenales = p.framework === 'viejo' || ficha !== null || copias.length > 0 || actualiza
+  const conSenales =
+    p.framework === 'viejo' || ficha !== null || copias.length > 0 || actualiza || pie !== null
   // Lo que trabaja (PA-12): si todo es del avance solo, «▶ N avanzando solas»; si hay una IA tuya, «● N trabajando».
   const t = trabajoEn(ficha, copias)
   const varias = t.tuyas + t.avances.length
@@ -292,6 +298,7 @@ export function Tarjeta({
         : `${t.avances.length} avanzando solas: ${t.avances.join(', ')}`
       : conSesion && ficha && PALABRA_SESION[ficha.estado],
     conVarias && (varias === 1 ? 'trabajando' : `${varias} trabajando: ${t.lineas.join(', ')}`),
+    pie?.texto,
     actualizacion?.armando != null && 'actualizando',
     actualizacion?.fallo && 'no se pudo actualizar',
     actualizacion?.espera && !actualizacion.lista && TEXTO_ESPERA[actualizacion.espera].replace(/^S/, 's'),
@@ -416,6 +423,12 @@ export function Tarjeta({
               {soloAvance && <SenalAvance pasos={t.avances} />}
               {conSesion && <SenalSesion ficha={ficha} sinResponder={p.preguntas.sinResponder} />}
               {conVarias && <SenalVarias n={varias} detalle={t.avances.length > 0 ? t.lineas : undefined} />}
+              {pie && (
+                <span className={pie.tono === 'ambar' ? 'senal ambar' : 'senal'}>
+                  <Icono nombre={pie.icono} />
+                  {pie.texto}
+                </span>
+              )}
               {actualiza && <SenalActualizacion a={actualizacion} />}
             </span>
           )}

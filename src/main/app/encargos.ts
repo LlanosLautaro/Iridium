@@ -5,6 +5,8 @@ import { existsSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { ProgramaEnMarcha } from '../../compartido/avanzando'
+import type { AhoraEncargos, ResumenEncargos } from '../../compartido/encargos-vista'
+import { resumir, verAhora } from '../core/ahora'
 import {
   avisadoDeQueSeDetuvo,
   claveDespertar,
@@ -38,12 +40,14 @@ import {
   corriendo,
   type DatosEncargos,
   dejar,
+  detenerQuieto,
   type Encargo,
   empezarADar,
   empezo,
   enComun,
   enMarcha,
   escribioElUsuario,
+  estaFrenada,
   type Fin,
   fallaAlDar,
   limpia,
@@ -62,10 +66,12 @@ import {
   pedir,
   pedirQueSuelte,
   podar,
+  ponerFrenada,
   programaLanzado,
   programaTermino,
   type Quien,
   queEspera,
+  queSiga,
   queToca,
   quienEs,
   type Recurso,
@@ -121,6 +127,8 @@ import type { Paralelo } from './paralelo'
 export const VUELTA_ENCARGOS_MS = 45_000
 /** Con un programa corriendo se mira más seguido: el que espera es un frente entero. */
 const VUELTA_PROGRAMAS_MS = 15_000
+/** Cuánto se juntan los cambios antes de avisarle a la ventana. */
+const AVISO_CAMBIO_MS = 200
 /** Cuánto espera una herramienta antes de contestar: Codex corta al minuto. */
 const ESPERA_HERRAMIENTA_MS = 40_000
 /** Lo más que se espera entre un intento y otro de algo que no se pudo. */
@@ -194,6 +202,8 @@ export interface DependenciasEncargos {
   alSoltar?: (proyecto: string) => void
   /** Cambiaron los programas de los encargos que corren (T-348). */
   alCambiarProgramas?: (programas: ProgramaEnMarcha[]) => void
+  /** Cambió algo de los encargos: lo que muestran Frentes e Inicio (T-353). */
+  alCambiar?: () => void
   registrar?: (texto: string) => void
   ahora?: () => number
   programas?: Programas
@@ -234,6 +244,11 @@ export class Encargos {
   /** Lo último leído, para contestar sin esperar. */
   private ultimo: DatosEncargos | null = null
   private programasAvisados = '[]'
+  /** Los motores abiertos por el usuario, de la última vez que se le preguntó a Windows. */
+  private motoresVistos: Situacion['motoresAjenos'] = []
+  /** Los que el usuario detuvo mientras se les estaba escribiendo: se detienen al terminar. */
+  private readonly porDetener = new Set<string>()
+  private porAvisar: ReturnType<typeof setTimeout> | null = null
   /** Los encargos con un paso en marcha: cuentan como trabajando. */
   private readonly enMano = new Set<string>()
   /** Los que terminaron de responder y falta anotar cómo. */
@@ -279,6 +294,7 @@ export class Encargos {
   private async cambiar(cambio: (d: DatosEncargos) => DatosEncargos): Promise<DatosEncargos> {
     this.ultimo = await this.archivo.cambiar(cambio)
     this.avisarProgramas()
+    this.avisarCambio()
     return this.ultimo
   }
 
@@ -289,6 +305,16 @@ export class Encargos {
     if (texto === this.programasAvisados) return
     this.programasAvisados = texto
     this.d.alCambiarProgramas?.(ahora)
+  }
+
+  /** Junta los cambios seguidos en un solo aviso. */
+  private avisarCambio(): void {
+    if (this.porAvisar || this.cerrado || !this.d.alCambiar) return
+    this.porAvisar = setTimeout(() => {
+      this.porAvisar = null
+      if (!this.cerrado) this.d.alCambiar?.()
+    }, AVISO_CAMBIO_MS)
+    this.porAvisar.unref?.()
   }
 
   /** Un cambio que se puede rechazar: devuelve lo que falta, o null si quedó. */
@@ -346,6 +372,7 @@ export class Encargos {
     this.cerrado = true
     if (this.reloj) clearInterval(this.reloj)
     if (this.relojProgramas) clearTimeout(this.relojProgramas)
+    if (this.porAvisar) clearTimeout(this.porAvisar)
   }
 
   /** Espera a que quede escrito lo último. */
@@ -387,6 +414,76 @@ export class Encargos {
         titulo: e?.titulo ?? 'un programa que lanzó su IA',
       }
     })
+  }
+
+  /** Lo que trabaja, lo que espera y los turnos de un proyecto (T-353); null si no trabaja por encargos. */
+  async verAhora(proyecto: string): Promise<AhoraEncargos | null> {
+    await this.iniciar()
+    if ((await this.rol(proyecto)) !== 'chat') return null
+    const d = await this.leer()
+    return verAhora(d, proyecto, await this.situacionVista(d), this.ahora())
+  }
+
+  /** Los números de cada proyecto con encargos, para Inicio. */
+  async resumen(): Promise<ResumenEncargos[]> {
+    await this.iniciar()
+    const d = await this.leer()
+    if (d.encargos.every(terminado) && !d.frenadas?.length) return []
+    return resumir(d, await this.d.proyectos(), await this.situacionVista(d), this.ahora())
+  }
+
+  /** Para mostrar: los motores abiertos, de la última pasada. Preguntarle a Windows cada vez sería caro. */
+  private async situacionVista(d: DatosEncargos): Promise<Situacion> {
+    return { ...(await this.situacion(d, null)), motoresAjenos: this.motoresVistos }
+  }
+
+  // ── Lo que hace el usuario desde Frentes (PA-I22) ──────────────────────────────────────────────────────────────
+
+  /** Frenar todo: detiene a los frentes y no empieza nada. Los programas terminan solos: cerrarlos puede perder algo. */
+  async frenarTodo(proyecto: string): Promise<void> {
+    await this.iniciar()
+    const d = await this.cambiar((x) => ponerFrenada(x, proyecto, true))
+    this.registrar(`${basename(proyecto)}: cola frenada`)
+    const suyos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto) && e.copia && this.trabaja(e))
+    await Promise.all(suyos.map((e) => this.d.detener(e.copia as string).catch(() => {})))
+    this.avisarCambio()
+  }
+
+  async reanudar(proyecto: string): Promise<void> {
+    await this.iniciar()
+    const d = await this.cambiar((x) => ponerFrenada(x, proyecto, false))
+    // Lo que se cortó al frenar no tiene por qué esperar como si hubiera fallado.
+    for (const e of d.encargos) if (mismoProyecto(e.proyecto, proyecto)) this.trabados.delete(e.id)
+    this.registrar(`${basename(proyecto)}: cola reanudada`)
+    await this.mirar()
+  }
+
+  /** Detener uno: queda frenado, con lo suyo, hasta que el usuario diga que siga. */
+  async detenerUno(proyecto: string, id: string): Promise<void> {
+    const e = await this.elDe(proyecto, id)
+    if (!e) return
+    if (this.enMano.has(id)) {
+      this.porDetener.add(id)
+      return
+    }
+    if (e.copia && this.d.ocupada(e.copia)) await this.d.detener(e.copia)
+    // Quieto (espera su programa) o con la cola frenada, detener su IA no alcanza para que quede detenido.
+    if (!e.copia || !this.d.ocupada(e.copia)) await this.cambiar((d) => detenerQuieto(d, id, this.ahora()))
+    this.registrar(`${id} lo detuvo el usuario`)
+    void this.mirar()
+  }
+
+  async queSiga(proyecto: string, id: string): Promise<void> {
+    if (!(await this.elDe(proyecto, id))) return
+    this.trabados.delete(id)
+    await this.cambiar((d) => queSiga(d, id, this.ahora()))
+    this.registrar(`${id}: el usuario pidió que siga`)
+    await this.mirar()
+  }
+
+  private async elDe(proyecto: string, id: string): Promise<Encargo | undefined> {
+    await this.iniciar()
+    return (await this.leer()).encargos.find((e) => e.id === id && mismoProyecto(e.proyecto, proyecto))
   }
 
   /** Quién es la IA de esa carpeta para los encargos; null si su proyecto no trabaja así. */
@@ -593,7 +690,10 @@ export class Encargos {
     let d = await this.leer()
     const abiertos = d.programas.some((p) => p.termino === undefined)
     if (d.encargos.every(terminado) && !d.encargos.some((e) => e.copia) && !d.turnos.length && !abiertos)
-      if (!d.pedidosChat.length) return
+      if (!d.pedidosChat.length) {
+        this.motoresVistos = []
+        return
+      }
     let procesos: Proceso[] | null = null
     // Preguntarle a Windows qué corre es caro: solo si alguien usa o quiere el motor o la carpeta.
     if (abiertos || d.turnos.length || d.pedidosChat.length || d.encargos.some((e) => e.pide)) {
@@ -603,8 +703,10 @@ export class Encargos {
     await this.mirarQuietos()
     d = await this.leer()
     const s = await this.situacion(d, procesos, quienPide)
+    this.motoresVistos = s.motoresAjenos
     for (const paso of queToca(d, s)) await this.hacer(paso, quienPide)
     this.vigilarProgramas()
+    this.avisarCambio()
   }
 
   // ── Despertar al chat del proyecto (D-416) ─────────────────────────────────────────────────────────────────────
@@ -629,6 +731,8 @@ export class Encargos {
     for (const proyecto of await this.d.proyectos()) {
       const k = claveDespertar(proyecto)
       if (this.despertando.has(k) || estaDetenido(d, proyecto) || this.estaTrabado(k)) continue
+      // Con la cola frenada no hay nada que repartir: se le cuenta al reanudarla.
+      if (estaFrenada(d, proyecto)) continue
       const motivo = paraDespertar(d, proyecto, this.ahora())
       if (!motivo || this.d.ocupada(proyecto) || this.dandose.has(clave(proyecto))) continue
       if (seDetuvo(d, proyecto, motivo)) {
@@ -723,6 +827,11 @@ export class Encargos {
         e,
       )
     }
+  }
+
+  private trabajaId(id: string): boolean {
+    const e = this.ultimo?.encargos.find((x) => x.id === id)
+    return e !== undefined && this.trabaja(e)
   }
 
   private trabaja(e: Encargo): boolean {
@@ -822,8 +931,11 @@ export class Encargos {
     if (this.enMano.has(id) || this.estaTrabado(id)) return
     this.enMano.add(id)
     void (async () => {
-      const e = (await this.leer()).encargos.find((x) => x.id === id)
+      const d = await this.leer()
+      const e = d.encargos.find((x) => x.id === id)
       if (!e) return
+      const escribe = paso.que === 'abrir' || paso.que === 'despertar' || paso.que === 'retomar'
+      if (escribe && estaFrenada(d, e.proyecto)) return
       // Entre que se miró y ahora pudo cambiar (lo cancelaste, le escribiste): se decide con lo de ahora.
       if (paso.que === 'abrir') {
         if (e.estado === 'cola') await this.abrir(e)
@@ -836,8 +948,11 @@ export class Encargos {
       else await this.cerrarCopia(e, paso.copia)
     })()
       .catch((e: unknown) => this.trabar(id, motivoDe(e)))
-      .finally(() => {
+      .finally(async () => {
         this.enMano.delete(id)
+        // El turno pudo terminar antes: detenido queda igual.
+        if (this.porDetener.delete(id) && !this.trabajaId(id))
+          await this.cambiar((d) => detenerQuieto(d, id, this.ahora())).catch(() => {})
         void this.mirar()
       })
   }
@@ -920,8 +1035,13 @@ export class Encargos {
       const n = empezo(x, e.id, { copia: carpeta, ...(chat ? { chat } : {}) }, this.ahora(), e.avisos.length)
       return n
     })
-    // Se canceló mientras se le escribía.
-    if (d.encargos.find((x) => x.id === e.id)?.estado === 'cancelado') await this.d.detener(carpeta)
+    // Se canceló, o se frenó todo, mientras se le escribía.
+    if (
+      d.encargos.find((x) => x.id === e.id)?.estado === 'cancelado' ||
+      estaFrenada(d, e.proyecto) ||
+      this.porDetener.has(e.id)
+    )
+      await this.d.detener(carpeta)
     this.tieneChat(carpeta, this.d.chatDe(carpeta))
   }
 

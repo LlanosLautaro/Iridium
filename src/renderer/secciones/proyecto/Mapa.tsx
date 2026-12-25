@@ -15,6 +15,8 @@ import {
   useRef,
   useState,
 } from 'react'
+import { conProgramas } from '../../../compartido/avanzando'
+import type { AhoraEncargos } from '../../../compartido/encargos-vista'
 import { diaCorto } from '../../../compartido/fechas'
 import {
   archivado,
@@ -49,6 +51,7 @@ import { Icono } from '../../ui/Icono'
 import { claveBorrador, comoEstaban } from '../pendientes/cambioAfuera'
 import { Pendiente } from '../pendientes/Pendiente'
 import { useLeerPendientes } from '../pendientes/Pendientes'
+import { AHORA, BotonFrenar, EncargoDelFrente, type Frentes, useAhora, VistaAhora } from './Ahora'
 import { nombreDoc, useDocsCambian } from './enlaces'
 import { BotonParalelo, mismaCarpeta, useCopias } from './Paralelo'
 
@@ -95,8 +98,19 @@ function useMapa(ruta: string): MapaProyecto | null {
   return mapa
 }
 
+/** Los proyectos cuyo Frentes ya se abrió en «Ahora» desde que se abrió Iridium: después se recuerda la elegida. */
+const yaEnAhora = new Set<string>()
+
 export function Mapa({ ruta }: { ruta: string }) {
   const m = useMapa(ruta)
+  const ahora = useAhora(ruta)
+  const cambiarVista = usarEstado((s) => s.cambiarVista)
+  const hayAhora = ahora !== null
+  useEffect(() => {
+    if (!hayAhora || yaEnAhora.has(ruta)) return
+    yaEnAhora.add(ruta)
+    cambiarVista(ruta, { pestanaMapa: AHORA })
+  }, [hayAhora, ruta, cambiarVista])
   // Las preguntas de cada frente se responden ahí mismo (R-105): las trae la Bandeja.
   useLeerPendientes(ruta)
   const abrirDoc = usarEstado((s) => s.abrirDoc)
@@ -112,6 +126,7 @@ export function Mapa({ ruta }: { ruta: string }) {
         sub={hito && `Hito ${hito.numero}${hito.nombre ? ` · ${hito.nombre}` : ''}`}
         acciones={
           <>
+            {ahora && <BotonFrenar ruta={ruta} a={ahora} />}
             {archivados > 0 && <InterruptorArchivados ruta={ruta} cuenta={archivados} />}
             {documento && (
               <button
@@ -126,7 +141,7 @@ export function Mapa({ ruta }: { ruta: string }) {
           </>
         }
       />
-      <CuerpoMapa ruta={ruta} m={m} />
+      <CuerpoMapa ruta={ruta} m={m} ahora={ahora} />
     </>
   )
 }
@@ -149,7 +164,15 @@ function InterruptorArchivados({ ruta, cuenta }: { ruta: string; cuenta: number 
   )
 }
 
-function CuerpoMapa({ ruta, m }: { ruta: string; m: MapaProyecto | null }) {
+function CuerpoMapa({
+  ruta,
+  m,
+  ahora,
+}: {
+  ruta: string
+  m: MapaProyecto | null
+  ahora: AhoraEncargos | null
+}) {
   const abrirDoc = usarEstado((s) => s.abrirDoc)
   if (!m) return <div className="mapa carga" aria-busy="true" />
   if (m.tipo === 'error')
@@ -194,7 +217,7 @@ function CuerpoMapa({ ruta, m }: { ruta: string; m: MapaProyecto | null }) {
         )}
       </div>
     )
-  return <MapaConCamino ruta={ruta} m={m} />
+  return <MapaConCamino ruta={ruta} m={m} ahora={ahora} />
 }
 
 /** Si el avance solo va a tomar algo de este frente: prendido en Ajustes, en el proyecto y en el frente, con un paso `sola`
@@ -237,18 +260,22 @@ export function useFrentesConAvance(ruta: string | null): number {
   )
 }
 
-function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
+function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: AhoraEncargos | null }) {
   const guardada = usarEstado((s) => vistaDe(s.vistas, ruta).pestanaMapa)
   const verArchivados = usarEstado((s) => vistaDe(s.vistas, ruta).mapaArchivados)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   const avance = useAvance(ruta)
   const fichas = usarEstado((s) => s.fichas)
   const copias = useCopias(ruta)
-  const trabajando = frentesTrabajando(ruta, fichas, copias, mismaCarpeta)
+  // Con los programas de los encargos: el frente trabaja aunque su IA espere a que terminen (T-353).
+  const programas = usarEstado((s) => s.programas)
+  const trabajando = frentesTrabajando(ruta, conProgramas(fichas, programas), copias, mismaCarpeta)
+  for (const e of ahora?.trabajando ?? []) trabajando.add(e.frente)
   const activos = m.frentes.filter((f) => !archivado(f))
-  const tarjetas = tarjetasDeFrentes(m, { avance, trabajando }).filter(
-    (t) => t.grupo !== 'archivados' || verArchivados,
-  )
+  const deFrentes = tarjetasDeFrentes(m, { avance, trabajando })
+    .filter((t) => t.grupo !== 'archivados' || verArchivados || trabajando.has(t.clave))
+    .map((t) => conEncargo(t, ahora))
+  const tarjetas = ahora && m.frentes.length > 0 ? [tarjetaAhora(ahora), ...deFrentes] : deFrentes
   // La que se dejó; si ya no está, la primera: los hitos antes del 10, si no el frente que cambió último (MA-3).
   const elegida = tarjetas.find((t) => t.clave === guardada)?.clave ?? tarjetas[0]?.clave ?? HITOS
   const elegir = (clave: string) => cambiarVista(ruta, { pestanaMapa: clave })
@@ -259,6 +286,14 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
   const juegoVacio = !!m.juego && m.frentes.length + m.porEmpezar.frentes.length === 0
   const soloHitos = juegoVacio || (tarjetas.length <= 1 && (!!m.hitos || !!m.espacio))
   const id = useId()
+  const frentes: Frentes = {
+    nombre: (carpeta) => m.frentes.find((f) => f.clave === carpeta)?.nombre ?? carpeta,
+    elegir: (carpeta) => {
+      // Uno archivado no está en la columna hasta que se muestran.
+      if (!tarjetas.some((t) => t.clave === carpeta)) cambiarVista(ruta, { mapaArchivados: true })
+      elegir(carpeta)
+    },
+  }
   // El ancho de la columna de los frentes (R-162): se arrastra de su borde y se recuerda.
   const anchoColumna = usarEstado((s) => s.preferencias.anchoColumnaFrentes)
   const centro = todosArchivados ? (
@@ -270,6 +305,8 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
       {tarjetas.length > 0 && <VistaNucleo ruta={ruta} m={m} />}
       <SinFrentes />
     </>
+  ) : elegida === AHORA && ahora ? (
+    <VistaAhora ruta={ruta} a={ahora} f={frentes} />
   ) : elegida === TRABAJO && m.espacio ? (
     <VistaTrabajo ruta={ruta} t={m.espacio} preguntas={m.nucleo} />
   ) : elegida === NUCLEO ? (
@@ -277,7 +314,7 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
   ) : empezar ? (
     <PorEmpezar key={empezar.nombre} ruta={ruta} f={empezar} />
   ) : frente ? (
-    <VistaFrente key={frente.clave} ruta={ruta} f={frente} juego={!!m.juego} />
+    <VistaFrente key={frente.clave} ruta={ruta} f={frente} juego={!!m.juego} ahora={ahora} />
   ) : (
     <VistaHitos ruta={ruta} m={m} />
   )
@@ -303,6 +340,37 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
       </div>
     </div>
   )
+}
+
+/** «Ahora», arriba de los frentes (PA-16): lo que trabaja y lo que espera, en una línea. */
+function tarjetaAhora(a: AhoraEncargos): Tarjeta {
+  const n = a.trabajando.length
+  const partes = [
+    a.frenada && 'cola frenada',
+    n > 0 && (n === 1 ? '1 trabaja' : `${n} trabajan`),
+    a.cola.length > 0 && (a.cola.length === 1 ? '1 espera' : `${a.cola.length} esperan`),
+  ].filter((x): x is string => !!x)
+  const detalle = partes.join(' · ') || (a.necesita.length ? 'algo te necesita' : 'nada en marcha')
+  return {
+    clave: AHORA,
+    nombre: 'Ahora',
+    detalle: detalle.charAt(0).toUpperCase() + detalle.slice(1),
+    preguntas: 0,
+    frenan: 0,
+    necesita: a.necesita.length,
+    avance: null,
+    motivo: null,
+    trabajando: n > 0,
+    grupo: 'activos',
+  }
+}
+
+/** Un frente con encargo dice cuál, en vez del próximo paso de su ruta; si quedó frenado, que te necesita. */
+function conEncargo(t: Tarjeta, a: AhoraEncargos | null): Tarjeta {
+  const tuyos = (a?.necesita ?? []).filter((n) => n.encargo?.frente === t.clave)
+  if (tuyos[0]) return { ...t, detalle: tuyos[0].titulo, necesita: tuyos.length }
+  const e = [...(a?.trabajando ?? []), ...(a?.cola ?? [])].find((x) => x.frente === t.clave)
+  return e ? { ...t, detalle: e.titulo } : t
 }
 
 /**
@@ -416,7 +484,9 @@ function ColumnaFrentes({
             <span id={`${id}-${n}-d`} className="solo-lector">
               {[
                 t.detalle,
-                t.trabajando && 'una IA trabaja en él',
+                t.trabajando && (t.clave === AHORA ? 'algo trabaja' : 'una IA trabaja en él'),
+                !!t.necesita &&
+                  (t.necesita === 1 ? 'una cosa te necesita' : `${t.necesita} cosas te necesitan`),
                 t.preguntas > 0 &&
                   `${t.preguntas} ${t.preguntas === 1 ? 'pregunta te espera' : 'preguntas te esperan'}`,
                 t.avance === 'sola' && 'la IA avanza sola',
@@ -427,11 +497,14 @@ function ColumnaFrentes({
                 .join('; ')}
             </span>
           </span>
-          {(t.trabajando || t.avance || t.preguntas > 0) && (
+          {(t.trabajando || t.avance || t.preguntas > 0 || !!t.necesita) && (
             <span className="marcas-tarjeta">
               {/* La ruedita de Trabajando de las pestañas (T-181, R-147). */}
               {t.trabajando && (
-                <span className="senal verde" title="Una IA trabaja en este frente">
+                <span
+                  className="senal verde"
+                  title={t.clave === AHORA ? 'Algo trabaja ahora' : 'Una IA trabaja en este frente'}
+                >
                   <Icono nombre="sync" gira />
                 </span>
               )}
@@ -441,6 +514,11 @@ function ColumnaFrentes({
                 </span>
               )}
               {t.avance === 'apagada' && <span className="senal">apagada</span>}
+              {!!t.necesita && (
+                <span className="cuenta frena" title="Te necesita">
+                  {t.necesita}
+                </span>
+              )}
               {t.preguntas > 0 && (
                 <span
                   className={t.frenan > 0 ? 'cuenta frena' : 'cuenta'}
@@ -567,7 +645,17 @@ function PreguntasFrente({
   )
 }
 
-function VistaFrente({ ruta, f, juego }: { ruta: string; f: FrenteMapa; juego?: boolean }) {
+function VistaFrente({
+  ruta,
+  f,
+  juego,
+  ahora,
+}: {
+  ruta: string
+  f: FrenteMapa
+  juego?: boolean
+  ahora: AhoraEncargos | null
+}) {
   const abrirDoc = usarEstado((s) => s.abrirDoc)
   const abrirTrabajo = usarEstado((s) => s.abrirTrabajo)
   const todoHecho = f.pasos.length > 0 && !f.pasos.some((p) => p.marca === 'viene' || p.marca === 'otro')
@@ -591,6 +679,7 @@ function VistaFrente({ ruta, f, juego }: { ruta: string; f: FrenteMapa; juego?: 
         {(f.estado !== 'en uso' || queSigue(f.pasos)) && <InterruptorAvance ruta={ruta} carpeta={f.clave} />}
       </div>
       <PreguntasFrente ruta={ruta} clave={f.clave} preguntas={f.preguntas} />
+      {ahora && <EncargoDelFrente ruta={ruta} a={ahora} carpeta={f.clave} />}
       {f.error && (
         <div className="recuadro error" role="alert">
           <Icono nombre="error" />

@@ -256,6 +256,113 @@
 .mas-hechos {
   align-self: flex-start;
 }
+/* «Ahora» y el encargo de un frente (T-353, PA-I22; maquetas hilos*.html): el detalle dice qué se espera y baja de
+   renglón, porque es lo que se viene a leer */
+.fila-encargo {
+  align-items: flex-start;
+}
+.fila-encargo .detalle {
+  white-space: normal;
+}
+.fila-encargo > .ic,
+.fila-encargo > .orden {
+  width: 16px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--texto-3);
+}
+.fila-encargo > .ic {
+  height: 16px;
+}
+.fila-encargo > .ic.gira,
+.partes-encargo .anda > .ic,
+.partes-encargo .hecha > .ic {
+  color: var(--bien);
+}
+.fila-encargo > .orden {
+  text-align: right;
+  font: var(--estilo-codigo);
+}
+.fila-encargo.necesita > .ic {
+  color: var(--espera);
+}
+.fila-encargo.necesita .titulo-fila {
+  white-space: normal;
+}
+.botones-encargo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin: var(--esp-2) 0 var(--esp-1);
+}
+.de-frente {
+  padding: 0;
+  color: var(--texto-2);
+  font: inherit;
+  cursor: pointer;
+}
+.de-frente:hover {
+  color: var(--texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.encargo-frente {
+  margin-bottom: var(--esp-6);
+}
+.cab-encargo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+.cab-encargo h4 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--estilo-cuerpo);
+  font-weight: 600;
+}
+.partes-encargo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+.partes-encargo li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-2);
+  color: var(--texto-2);
+}
+.partes-encargo .ic {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--texto-3);
+}
+.partes-encargo small {
+  display: block;
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.datos-encargo {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--esp-2) var(--esp-4);
+}
+.datos-encargo > div {
+  display: contents;
+}
+.datos-encargo dt {
+  color: var(--texto-3);
+}
+.datos-encargo dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 /* Los títulos de trabajo.md, tal cual: los largos bajan de renglón (D-143) */
 .lista-mapa .titulo-fila {
   white-space: normal;

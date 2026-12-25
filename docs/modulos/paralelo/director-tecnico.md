@@ -19,6 +19,12 @@ Cada una sirve sola, y todas valen solo en los proyectos que trabajan por encarg
 
 La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué hizo.
 
+## PA-I22 — Ver qué trabaja
+- **De dónde sale.** `verAhora` lee `encargos.json` con las reglas de `queToca` y `queEspera`: un motivo de espera nuevo en la cola se ve solo. Un encargo trabaja si su IA responde o si corre un programa suyo.
+- **Cuándo se actualiza.** Con cada cambio de los encargos, junto en 200 ms. El motor abierto se toma de la última pasada: preguntarle a Windows por cada dibujo sería caro.
+- **Frenar todo** (D-419) guarda el proyecto en `frenadas`. Lo que trabajaba queda «a medias» y vuelve primero.
+- **Detener uno** lo deja frenado por el usuario, también si su IA está quieta con un programa corriendo o si justo se le estaba escribiendo.
+
 ## PA-I19 — Despertarlo
 **Cuándo.** Se mira en cada pasada de los encargos, con lo que el chat todavía no sabe (`sinContarAlChat`):
 

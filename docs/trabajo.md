@@ -1915,12 +1915,14 @@ Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-25 · Origen: R-228
 Q-547 te pidió mirar los estilos y los movimientos sin mostrarlos, y pensaste que hablaba de otra cosa. La tarjeta muestra las maquetas de Diseño que cita una pregunta, pero no una captura cualquiera del proyecto, como las del evaluador. Que las muestre en la Bandeja y en el celular; y que el framework pida citar lo que hay que mirar en toda prueba de algo que se ve, con su aviso en el control.
 
 ## T-353 — No se ve qué encargos trabajan o esperan
-Estado: pendiente · Frente: En paralelo · Idea: pedido · Fecha: 2026-12-25
+Estado: hecho · Frente: En paralelo · Idea: pedido · Fecha: 2026-12-25
 Reclamo del usuario: Iridium no le muestra en ningún lado que haya algo trabajando o esperando, y tuvo que preguntárselo a la IA en el chat.
 
 Qué pasó (25/12/2026, 17:29): en un proyecto que trabaja por encargos había dos abiertos. Uno estaba trabajando, con el motor y la carpeta tomados y una prueba en marcha; el otro esperaba el motor. La herramienta frentes_ver del conector sí los devolvía bien, con su estado y qué esperaba cada uno. No se revisó la pantalla de Iridium: que no se ve es lo que cuenta el usuario, y falta averiguar si es una falla o si está en un lugar que no se encuentra.
 
 Qué tendría que cambiar: que al abrir el proyecto se vea, sin preguntar, qué encargos hay abiertos, de qué frente es cada uno, si trabaja o espera, qué espera y quién lo tiene, y desde cuándo. También convendría una señal en la lista de proyectos cuando hay algo trabajando.
+
+Hecho el 2026-12-25: era una falla. La IA del frente esperaba un programa, y Frentes solo contaba las IA que escriben; la cola no se mostraba en ningún lado. Ahora Frentes abre en «Ahora», con quién trabaja, qué espera cada uno y desde cuándo, y la tarjeta de Inicio también lo dice (PA-I22, Q-583).
 
 ## T-354 — El chat del proyecto con una pestaña por frente
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-25 · Origen: R-229

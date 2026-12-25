@@ -1884,11 +1884,31 @@ export function registrarPuente(s: Servicios): Puente {
             enviar(CANALES.programasEncargosCambio, p)
             avisarSiCambioLoQueTrabaja()
           },
+          alCambiar: () =>
+            void encargos
+              ?.resumen()
+              .then((r) => enviar(CANALES.encargosCambio, r))
+              .catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`)),
           registrar: (t) => s.registro.escribir(t),
         })
       : null
   void paraleloListo.then(() => encargos?.iniciar())
   ipcMain.handle(CANALES.programasEncargos, () => encargos?.programasEnMarcha() ?? [])
+  ipcMain.handle(CANALES.encargosAhora, async (_, ruta: unknown) =>
+    encargos ? encargos.verAhora(await proyecto(ruta)) : null,
+  )
+  ipcMain.handle(CANALES.resumenEncargos, () => encargos?.resumen() ?? [])
+  ipcMain.handle(CANALES.frenarEncargos, async (_, ruta: unknown, frenar: unknown) => {
+    const r = await proyecto(ruta)
+    await (z.boolean().parse(frenar) ? encargos?.frenarTodo(r) : encargos?.reanudar(r))
+  })
+  ipcMain.handle(CANALES.moverEncargo, async (_, ruta: unknown, id: unknown, que: unknown) => {
+    const r = await proyecto(ruta)
+    const cual = z.string().max(40).parse(id)
+    await (z.enum(['detener', 'seguir']).parse(que) === 'detener'
+      ? encargos?.detenerUno(r, cual)
+      : encargos?.queSiga(r, cual))
+  })
   /** Prende o apaga Trabaja por encargos en un proyecto. El avance solo se apaga al prenderlo y vuelve como estaba. */
   const avisarPorEncargos = (cf: Config) => {
     const { porEncargos, encargosEnEspera } = preferenciasDe(cf)
