@@ -116,7 +116,7 @@ export async function sinGuardar(proyecto: string): Promise<string[] | null> {
 }
 
 /** Lo que git ignora de una carpeta (los archivos, y las carpetas ignoradas enteras); null si git no lo puede decir. */
-async function ignoradas(carpeta: string): Promise<string[] | null> {
+export async function ignoradas(carpeta: string): Promise<string[] | null> {
   const t = await estadoConIgnoradas(carpeta)
   return t === null ? null : ignoradasDeEstado(t)
 }

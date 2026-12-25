@@ -22,6 +22,20 @@ const lista = (xs: readonly string[]) => xs.map((x) => `\`${x}\``).join(', ')
 const corta = (xs: readonly string[], n = 12) =>
   xs.length > n ? `${lista(xs.slice(0, n))} y ${xs.length - n} más` : lista(xs)
 
+/**
+ * Lo que sabe el chat de un proyecto que trabaja por encargos, en su instrucción: Claude carga las herramientas de un
+ * conector solo por su nombre, y sin esto hacía él todo lo que se le pedía (PA-I17).
+ */
+export const INSTRUCCION_ENCARGOS =
+  'Este proyecto trabaja por encargos: el trabajo de un frente lo hace otra IA, en su propia copia, y tú lo repartes. ' +
+  'Cuando el usuario pide algo que es de un frente, no lo hagas tú: déjale un encargo con la herramienta `encargo` del ' +
+  'conector `iridium`, uno por cosa, y cuéntaselo. Antes lee lo justo para escribirlo bien: la otra IA solo sabe lo que ' +
+  'pongas ahí. Si pide varias cosas a la vez, van a la vez. `frentes_ver` dice cómo van. Haces tú lo que no es de ' +
+  'ningún frente (los documentos generales, una respuesta, algo chico que tarda menos que encargarlo); para cambiar en ' +
+  'la carpeta algo de un frente, pídela antes con `turno`. Lo que cambies tú en la carpeta, también los documentos ' +
+  'generales, guárdalo en git antes de terminar tu respuesta: los frentes juntan ahí lo suyo. El motor ' +
+  'del juego y las pruebas pesadas se abren solo con `correr`, nunca de otra forma.'
+
 /** Cómo se trabaja un encargo: va en su primer mensaje, porque el framework todavía no lo dice. */
 function comoSeTrabaja(proyecto: string, e: Encargo): string {
   const mete = loQueCambia(e).length > 0
@@ -31,7 +45,9 @@ function comoSeTrabaja(proyecto: string, e: Encargo): string {
       `\`${proyecto}\`: puedes leerla, y no cambies nada en ella sin su turno.`,
     `2. ${mete ? 'Cuando lo tengas listo' : 'Si necesitas trabajar en la carpeta del proyecto'}, pide la carpeta con ` +
       `\`turno\`${e.motor ? ' (con `motor: true` si vas a abrir el motor)' : ''}. Antes de dártela, Iridium junta tu ` +
-      'copia y lleva lo que entregas. Pídela con todo preparado: mientras la tienes, los demás frentes esperan.',
+      'copia y lleva lo que entregas. Pídela con todo preparado: mientras la tienes, los demás frentes esperan. Lo que ' +
+      'git no guarda (modelos, texturas) no lo copies tú al proyecto: si no está en lo que entregas, nómbralo en ' +
+      '`entrega` al pedirla, y lo lleva Iridium sin pisar lo de otro.',
     '3. Con la carpeta, trabaja en ella por su ruta, solo sobre lo que dice el encargo, y guarda en git nombrando tus ' +
       'archivos (nunca `git add -A`: otra IA puede tener algo suyo ahí). El motor y las pruebas pesadas se abren con ' +
       '`correr`, nunca por tu cuenta.',
@@ -85,8 +101,8 @@ function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
   switch (a.por) {
     case 'turno':
       return (
-        `Ya tienes la carpeta del proyecto (\`${proyecto}\`), con tu copia junta y lo que entregas en su lugar. Haz lo ` +
-        'que te faltaba y suéltala con `turno`.'
+        `Ya tienes la carpeta del proyecto (\`${proyecto}\`), con tu copia junta${e.entrega.length ? ' y lo que entregas en su lugar' : ''}. ` +
+        'Haz lo que te faltaba y suéltala con `turno`.'
       )
     case 'programa':
       return `Terminó «${a.detalle ?? 'lo que corría'}». Mira cómo salió con \`correr\`, sin orden.`
@@ -205,7 +221,7 @@ export function novedadesEnTexto(
 // ── Leer lo que pasa la IA ───────────────────────────────────────────────────────────────────────────────────────
 
 const textoDe = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
-const textosDe = (v: unknown): string[] =>
+export const textosDe = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : typeof v === 'string' ? [v] : []
 
 /** Lo que nombra un encargo de lo que pasó la IA; lo que no vino, no está. */

@@ -7,7 +7,7 @@ import { mkdir, realpath } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import { clave, enComun, limpia, loQueCambia, problemaDeRuta } from '../core/encargos'
 import { esNivel } from '../core/papelera'
-import { sinGit } from './copias'
+import { ignoradas, sinGit } from './copias'
 import { abrirArchivo, borrarTodo, copiarArchivo, leerCarpeta, mirar, renombrar } from './fs-sin-asar'
 import { antesDe, faltaLugar, iguales, type OpcionesLugar, type QueEntrega, queCuidar } from './papelera'
 
@@ -291,6 +291,30 @@ async function deLaEntrega(
       await comprobarRuta(q.proyecto, suyo)
       salen.push({ de: f, a: suyo })
     }
+  }
+  return salen
+}
+
+/**
+ * Lo que git no guarda y el frente hizo o cambió en su copia sin que su encargo lo nombre en `entrega`. Iridium no lo
+ * llevaría, y el frente lo copiaría a mano: sin la copia de antes y pisando lo que haya cambiado otro (PA-I17).
+ */
+export async function sinNombrar(
+  q: { proyecto: string; copia: string; entrega: readonly Par[] },
+  huellas: Huellas,
+): Promise<string[]> {
+  const salen: string[] = []
+  const nombradas = q.entrega.map((x) => clave(limpia(x.de)))
+  for (const { relativa } of await queCuidar(q.copia, (await ignoradas(q.copia)) ?? [])) {
+    const suya = clave(relativa)
+    if (nombradas.some((n) => suya === n || suya.startsWith(`${n}/`))) continue
+    const [origen, destino] = [join(q.copia, relativa), join(q.proyecto, relativa)]
+    const mo = await mirar(origen)
+    // Lo trajo Iridium y no lo tocó.
+    if (await sigueComo(origen, mo, huellas[suya])) continue
+    const md = await mirar(destino).catch(noEsta)
+    if (md?.isFile() && (await sonIguales(origen, mo, destino, md, huellas[suya]))) continue
+    salen.push(relativa)
   }
   return salen
 }

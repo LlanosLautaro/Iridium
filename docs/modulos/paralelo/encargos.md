@@ -225,6 +225,12 @@ Las tres primeras no cambian nada de lo que usas hoy.
 - **El uso agotado se cuenta por IA:** que se acabe el de Claude no frena a los frentes que van con Codex, ni al revés.
 - **El Arranque y las respuestas de la Bandeja** esperan a que un frente suelte la carpeta.
 
+### PA-I17 (2026-12-24)
+- **El chat del proyecto necesita que se le diga que reparta.** Ve las herramientas del conector solo por su nombre, y sin eso hacía él todo lo que se le pedía. Va en su instrucción, solo en un proyecto por encargos; la de un frente no cambia.
+- **Y que guarde en git lo que cambia él,** también los documentos generales, que no piden turno. Lo que dejaba sin guardar no se perdía ni frenaba a nadie, pero quedaba suelto en la carpeta.
+- **Lo que git no guarda y el encargo no nombra, se pregunta.** Si el chat no decía qué modelo se entrega, Iridium no lo llevaba y el frente lo copiaba a mano: sin la copia de antes y pudiendo pisar lo de otro. Ahora, al pedir la carpeta o al cerrar, Iridium mira qué hizo o cambió en su copia y no deja seguir hasta que lo nombre en `entrega` (lo lleva Iridium, con sus reglas) o en `seQuedan`. Uno que ya estaba en el proyecto y el frente no vio, choca.
+- **Si el motor falla con la carpeta en la mano, el resultado le dice que la suelte** y corrija en su copia. Sin eso, a veces corregía ahí mismo y los demás esperaban de más.
+
 ## Riesgos
 - **Dos IA guardan en git a la vez en la misma carpeta** (el chat del proyecto y el frente con el turno): si git está ocupado, se reintenta, y cada una nombra sus archivos. Se prueba en PA-I17.
 - **Un frente escribe en la carpeta principal sin turno.** Nada se lo impide por dentro. Se ve al soltar o juntar, porque queda algo cambiado que nadie dijo, y se avisa. Impedirlo de verdad se mira si pasa.

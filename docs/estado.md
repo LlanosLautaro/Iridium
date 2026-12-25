@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-24
+**Última actualización:** 2026-12-25
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -43,7 +43,7 @@
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, probados en Q-531) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
-| En paralelo (`modulos/paralelo/estado.md`) | sección | en operación (con el hito 10; la ruta de los hitos probada en Q-480, calidad el 2026-12-13; cerrado el 2026-12-13, 1.12.0; el enjambre probado en Q-492 y Q-493; el Director, T-339, D-407, aprobado en Q-573: la papelera, T-340, hecha; las pantallas, aprobadas en Q-575 y Q-576; el ensayo, hecho, Q-577; los encargos y los turnos, diseñados, D-414, y en construcción: PA-I13 a PA-I16 hechas, sigue PA-I17) | hecho |
+| En paralelo (`modulos/paralelo/estado.md`) | sección | en operación (con el hito 10; la ruta de los hitos probada en Q-480, calidad el 2026-12-13; cerrado el 2026-12-13, 1.12.0; el enjambre probado en Q-492 y Q-493; el Director, T-339, D-407, aprobado en Q-573: la papelera, T-340, hecha; las pantallas, aprobadas en Q-575 y Q-576; el ensayo, hecho, Q-577; los encargos y los turnos, diseñados, D-414, y construidos, PA-I13 a PA-I17; falta tu prueba en el juego, Q-579) | hecho |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la conversación de un proyecto, AN-I6, probada en Q-505; la barra de abajo dentro de un proyecto, AN-I7, y los avisos por la app, AN-I3, probados en Q-516 y Q-518; Apps, las de tus proyectos en el celular: AN-I5, T-236, D-333, probada en Q-483; de vuelta con la PC tras la actualización de Android, Q-488; grabar ideas habladas, T-298, espera Q-549; un chat nuevo, AN-I8, T-320; una idea abierta, AN-I9; maquetas, fotos y formato, AN-I10; el modelo, el uso y seguir otra conversación, AN-I11; frenar lo que avanza solo, AN-I12: comprobadas en un Android emulado, falta tu ojo en Q-559; los frentes con su camino, AN-I15, en Q-561; el chat general, AN-I16, en Q-562; compartir desde otras apps, AN-I17, en Q-566; igualarlo con la PC, en `modulos/android/paridad.md`, hasta dónde en Q-554; AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, probado en Q-459; el modelo preferido, T-229, comprobado por el evaluador en Q-474 (el selector del avance solo, T-268); la PC de Codex desde Iridium, T-264, D-346, cerrada por el evaluador; el selector del avance solo, T-268, hecho; Codex se recupera solo, T-341, D-405: qué pasó en la otra PC, en Q-570) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0; «Enlaces», el capturador de enlaces, T-283, D-365, probado en Q-527; la parte de fondo con Node de un plugin con acceso completo, T-294, D-373: PG-I4 hecha el 2026-12-21, D-375, comprobada por el evaluador; comentar un plugin con F8, T-300, D-387, el 2026-12-23) | hecho |
@@ -57,7 +57,7 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
-**2026-12-24, varios frentes a la vez sin pisarse (T-339, D-414): hechas cuatro de cinco partes.** Cada frente prepara en su copia, pide el turno del motor, entra al juego y lo suelta. Ya anda entero, con IA de mentira: se prende por proyecto en el menú de la tarjeta, «Trabaja por encargos (en prueba)». Todavía no lo prendas: falta la última parte, probarlo con IA de verdad en un proyecto de prueba, que va sola. Después lo pruebas tú, en el juego. Donde no está prendido, Iridium anda igual que antes.
+**2026-12-25, varios frentes a la vez sin pisarse (T-339, D-414): listo para probar en tu juego (Q-579).** Se prende por proyecto en el menú de la tarjeta, «Trabaja por encargos (en prueba)». Le pides varias cosas al chat del proyecto, él las reparte, cada frente prepara en su copia y entran de a uno al juego y al motor. Probado con IA de verdad y un motor de mentira, con un corte de Iridium en el medio; otra IA lo comprobó. La prueba destapó cuatro fallas, arregladas; la más seria: un modelo que nadie había nombrado se copiaba a mano y podía pisar otro. Donde no está prendido, Iridium anda igual que antes. Llega con la próxima versión, 1.18.0.
 **2026-12-24, las capturas de tu juego en Diseño (R-226, T-347, D-413):** en un juego, el HTML queda para decidir una pantalla antes de hacerla. Cuando la apruebas en el motor, Diseño muestra su captura, con la fecha y la maqueta a un clic. Las maquetas que ya tienes quedan como están y en una app nada cambia. A tu juego le llega como novedad. Llega con la próxima versión, 1.18.0.
 **2026-12-24, copiar la ruta de un archivo (R-225):** clic derecho sobre un archivo nombrado en la Bandeja, el chat, Docs, Scripts o Archivos y «Copiar la ruta»: copia la ruta entera, para pegarla en otro proyecto. Llega con la próxima versión, 1.18.0.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
@@ -164,7 +164,17 @@
   - [ ] Adjunta aquí el archivo del día en que falló (el nombre es la fecha, como `2026-12-24.log`)
   - [ ] Con la versión nueva, en Ajustes › IA, «Cuenta de Codex» dice «Sesión iniciada»; si no, anota qué dice
   - [ ] Un mensaje en una conversación nueva con un modelo de Codex tiene respuesta
+- **Q-579 — Prueba en tu juego que varios frentes trabajen a la vez**
+  Tipo: prueba · Frente: En paralelo
+  Decide: Si anda en tu juego, sigo con el Director: que Iridium reparta solo y lo veas en Frentes. Si algo falla, se arregla antes de seguir.
+  Contexto: Con la versión nueva (1.18.0). En Proyectos, clic derecho en la tarjeta de tu juego y «Trabaja por encargos (en prueba)»: mientras esté prendido, el avance solo de ese proyecto queda apagado. Después pídele en su chat dos o tres cosas de frentes distintos, en un solo mensaje; que una use el motor. Otra IA ya lo comprobó con un juego de prueba y un motor de mentira; falta tu motor de verdad.
+  Comprobado: `evidencia/PA-I17.md`
+  - [ ] Con un solo mensaje, cada frente trabaja en lo suyo a la vez, sin que tengas que ordenarlos
+  - [ ] Tu motor se abre de a uno, y si lo abres tú, los frentes esperan
+  - [ ] Lo que hicieron queda en el juego y lo que ya tenías sigue igual
+  - [ ] Mientras trabajan, se entiende qué hace cada uno y qué espera (pregúntale al chat del proyecto)
+  - [ ] Es más rápido o más cómodo que pedir las cosas de a una
 
 ## Próximo paso
-PA-I17 del frente En paralelo: tres frentes a la vez en un proyecto de prueba, con IA de verdad y un motor de mentira, comprobado por otra IA. Va sola; después viene tu prueba, en el juego. Lo demás espera tus respuestas: Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-570 (Codex en la otra PC). En Q-559, Q-561, Q-562, Q-566 y Q-567 miras lo nuevo del celular.
-**Leer antes:** `modulos/paralelo/encargos.md` y `modulos/paralelo/estado.md` › Próximo paso.
+Procesar lo que respondas. Lo primero, Q-579 (varios frentes a la vez en tu juego): si anda, sigue el Director. También esperan tus respuestas Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-570 (Codex en la otra PC). En Q-559, Q-561, Q-562, Q-566 y Q-567 miras lo nuevo del celular.
+**Leer antes:** la respuesta que haya en `respuestas/` y, si es Q-579, `modulos/paralelo/estado.md` › Próximo paso.

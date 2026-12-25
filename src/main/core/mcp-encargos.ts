@@ -62,7 +62,7 @@ const ENCARGO = {
         type: 'array',
         description:
           'Lo que git no guarda y lleva de su copia al proyecto. Iridium lo lleva al darle la carpeta, sin pisar lo que ' +
-          'haya cambiado otro.',
+          'haya cambiado otro. Nómbralo siempre que el frente vaya a hacer algo así, aunque todavía no exista.',
         items: {
           type: 'object',
           properties: {
@@ -119,6 +119,19 @@ const TURNO = {
         'Al volver a pedir, si te dijo que un archivo del proyecto cambió por otro lado: los que ya miraste y uniste en ' +
           'tu copia. Los tuyos los reemplazan.',
       ),
+      entrega: rutas(
+        'El frente, al pedir: lo que git no guarda, hizo en su copia y su encargo no nombra (un modelo, una textura). ' +
+          'Iridium lo lleva al mismo lugar del proyecto; no lo copies tú.',
+      ),
+      hoja: {
+        type: 'string',
+        description:
+          'Con `entrega`, si el encargo no nombra una: el documento con los datos de lo que entregas (medidas, ejes, ' +
+          'nombres).',
+      },
+      seQuedan: rutas(
+        'El frente, al pedir: lo que git no guarda y no va al proyecto (pruebas, algo de paso).',
+      ),
       ajenos: rutas('Al soltar, si te dijo que quedó algo sin guardar: los archivos que no cambiaste tú.'),
     },
     required: ['accion'],
@@ -171,6 +184,7 @@ const CERRAR = {
         description:
           'Qué quedó hecho, cómo lo comprobaste, qué cambiaste fuera de lo que decía el encargo y qué falta. Corto.',
       },
+      seQuedan: rutas('Si te dijo que hay archivos que git no guarda: los que no van al proyecto.'),
     },
     required: ['resumen'],
     additionalProperties: false,

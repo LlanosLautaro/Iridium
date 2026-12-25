@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-24
+**Última actualización:** 2026-12-25
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-25, PA-I17 hecha:** tres frentes a la vez con IA de verdad, comprobado por otra IA. La prueba destapó cuatro cosas, arregladas: el chat no repartía, dejaba algo sin guardar, los modelos sin nombrar se copiaban a mano y un frente corregía sin soltar la carpeta. Sigue tu prueba en el juego, Q-579.
 **2026-12-24, PA-I16 hecha:** los encargos andan. En el menú de la tarjeta, «Trabaja por encargos (en prueba)» lo prende en un proyecto; en los demás todo sigue igual. Otra IA leyó el código y encontró once fallas, arregladas. Sigue PA-I17, la prueba entera con IA de verdad.
 **2026-12-24, PA-I15 hecha:** Iridium lanza un programa sin que se vea ninguna consola, sabe qué dejó abierto, lo reconoce al volver a abrir y distingue un Unreal o un Godot tuyo. La usa PA-I16.
 **2026-12-24, PA-I14 hecha:** la copia de antes, traer y entregar los archivos que git no guarda.
@@ -117,9 +118,9 @@
 - [x] Llevar los archivos que git no guarda, con su copia de antes (T-339, PA-I14)
 - [x] Que Iridium lance el motor y las pruebas pesadas, y los siga (T-339, PA-I15)
 - [x] Los encargos andando, con su interruptor en la tarjeta (T-339, PA-I16)
-- [ ] Tres frentes a la vez en un proyecto de prueba, comprobado por otra IA (T-339, PA-I17, grande, sola)
-- [ ] Probarlo en tu juego (T-339, chico, depende; de los cinco pasos de arriba)
-- [ ] El Director: repartir, despertarse y sus pantallas (T-339, grande, depende; de que los encargos anden en tu juego)
+- [x] Tres frentes a la vez en un proyecto de prueba, comprobado por otra IA (T-339, PA-I17)
+- [ ] Probarlo en tu juego (T-339, Q-579, chico)
+- [ ] El Director: repartir, despertarse y sus pantallas (T-339, Q-579, grande)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -146,9 +147,23 @@
 | PA-I14 | Los archivos pesados: la copia de antes, traer y entregar (T-339, D-414) | hecho |
 | PA-I15 | Los programas: lanzarlos, seguirlos y encontrar un motor ajeno (T-339, D-414) | hecho |
 | PA-I16 | Los encargos andando: las herramientas, la carpeta ocupada y el interruptor (T-339, D-414) | hecho |
-| PA-I17 | La prueba entera, en un proyecto de prueba y después en el juego (T-339) | pendiente |
+| PA-I17 | La prueba entera, en un proyecto de prueba (T-339; en el juego, Q-579) | hecho |
 
 ## Log de iteraciones
+### PA-I17 — La prueba entera (2026-12-24, T-339, D-414)
+Los criterios, escritos antes de correrla. En un juego de prueba, con IA de verdad y un motor de mentira:
+- Con un solo pedido en palabras del usuario, la IA del proyecto deja tres encargos, uno por frente, y los tres trabajan a la vez, cada uno en su copia.
+- Entran de a uno a la carpeta del proyecto y al motor: nunca hay dos con el motor abierto, y nadie escribe en la carpeta sin su turno.
+- Uno al que el motor le rechaza el modelo suelta, corrige en su copia, vuelve a entrar y termina bien.
+- Con un corte de golpe de Iridium mientras corre el motor, el motor sigue; al volver a abrir, el encargo retoma solo y termina, y los otros también.
+- El chat del proyecto guarda algo suyo en git mientras los frentes trabajan, y no se pierde nada de nadie.
+- Al final están las tres cosas en el proyecto, lo que el usuario ya tenía sigue igual, no queda nada sin guardar ni copias abiertas.
+
+- **Hecho:** `tools/probar-encargos.ts` arma el juego, corta Iridium en el medio y comprueba el final (16 controles, unos 6 minutos). Las corridas destaparon cuatro cosas, arregladas en Iridium y contadas en `encargos.md` › Lo que precisó la construcción: el chat hacía él lo que tenía que repartir; dejaba sin guardar en git lo que cambiaba; un modelo que el encargo no nombraba lo copiaba el frente a mano, sin la copia de antes; y un frente rechazado por el motor corregía con la carpeta en la mano.
+- **El evaluador** (`evidencia/PA-I17.md`): la primera pasada, cinco de seis (falló soltar para corregir); la segunda, con el arreglo, los seis.
+- **Verificado:** las dos últimas corridas con el código final (la propia y la del evaluador), 16 de 16; la tanda entera, 2956 bien y una salteada; con la app abierta, los encargos, En paralelo y el avance en copias, 8 bien.
+- **Sin probar:** un motor de verdad (Q-579), y dos IA guardando en git en el mismo instante, que no se dio. Que un frente suelte al ser rechazado lo decide la IA: se le dice, no se le obliga. Al terminar todos, el chat del proyecto lo sabe recién con tu próximo mensaje; despertarlo es del Director.
+
 ### PA-I16 — Los encargos andando (2026-12-24, T-339, D-414)
 Los criterios son los de `encargos.md` › Las iteraciones.
 - **Hecho:** `app/encargos.ts` (abre las copias, da y quita los turnos, lanza los programas, despierta a los frentes y cierra), las cinco herramientas del conector, la carpeta ocupada para todo lo demás de Iridium (juntar, GitHub, los botones de Git, Diseño, el avance solo, el Arranque) y el interruptor en el menú de la tarjeta, que Ajustes › Este proyecto cuenta. Lo que hubo que precisar, en `encargos.md` › Lo que precisó la construcción.
@@ -333,6 +348,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-PA-I17: la prueba entera. En un proyecto de prueba, con IA de verdad y un motor de mentira, tres frentes a la vez preparan, entran de a uno y terminan sin pisarse, con un corte de Iridium en el medio; lo comprueba el evaluador. Después, el juego del usuario, que es quien lo prende: ahí va su `Q-n`.
+Tu prueba en el juego (Q-579). Con tu respuesta: lo que falle se arregla primero; si anda, el Director (`director.md`), empezando por despertar al chat del proyecto cuando terminan los encargos.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
-**Leer antes:** `encargos.md` (Las reglas, Las herramientas, Lo que precisó la construcción › PA-I16 y Riesgos) y `evidencia/PA-I16.md`; el código, `src/main/core/encargos-textos.ts` y `src/main/core/mcp-encargos.ts`, que son lo que lee la IA de verdad.
+**Leer antes:** `respuestas/Q-579.md`, `director.md` y `encargos.md` › Lo que precisó la construcción.

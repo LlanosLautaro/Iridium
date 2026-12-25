@@ -279,6 +279,14 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect((await m.encargos.novedades(m.alfa))?.texto ?? '').not.toContain('Quedó la Colt')
   })
 
+  it('la instrucción del chat del proyecto le dice que reparta; la de un frente y la de otro proyecto, no', async () => {
+    expect(await m.encargos.instruccion(m.alfa)).toContain('`encargo`')
+    expect(await m.encargos.instruccion(m.alfa)).toContain('guárdalo en git antes de terminar')
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    expect(await m.encargos.instruccion(await m.copiaDe('E-1'))).toBeNull()
+    expect(await m.encargos.instruccion(join(raiz, 'Beta'))).toBeNull()
+  })
+
   it('lo cerrado sin pedir la carpeta se junta solo, y el que cambia lo mismo espera', async () => {
     await m.usar(m.alfa, 'encargo', pedido('armas', { cambia: ['src/comun.txt'] }))
     const r = await m.usar(m.alfa, 'encargo', pedido('mapa', { cambia: ['src/comun.txt'] }))
@@ -323,6 +331,49 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(await readFile(join(m.alfa, 'pesados/colt.glb'), 'utf8')).toBe('nueva')
   })
 
+  it('lo que git no guarda y el encargo no nombra no se pierde ni se copia a mano: se pide, y lo lleva Iridium', async () => {
+    await mkdir(join(m.alfa, 'pesados'), { recursive: true })
+    await writeFile(join(m.alfa, 'pesados/base.bin'), 'base')
+    await writeFile(join(m.alfa, 'pesados/mapa.uasset'), 'del usuario')
+    await m.usar(m.alfa, 'encargo', pedido('armas', { trae: ['pesados/base.bin'] }))
+    const c = await m.copiaDe('E-1')
+    await writeFile(join(c, 'pesados/colt.uasset'), 'colt')
+    await writeFile(join(c, 'pesados/mapa.uasset'), 'otro')
+    await writeFile(join(c, 'pesados/prueba.tmp.bin'), 'x')
+
+    // Ni pedir la carpeta ni cerrar: dice cuáles, y lo que trajo y no tocó no cuenta.
+    const r = await m.usar(c, 'turno', { accion: 'pedir' })
+    expect(r).toMatchObject({ ok: false })
+    expect(r.texto).toMatch(/pesados\/colt\.uasset/)
+    expect(r.texto).not.toContain('base.bin')
+    const x = await m.usar(c, 'encargo_cerrar', { resumen: 'x' })
+    expect(x).toMatchObject({ ok: false })
+    expect(x.texto).toContain('`entrega`')
+
+    // Al nombrarlos pide la hoja, y el que ya estaba en el proyecto y no vio choca: no se pisa.
+    const con = { accion: 'pedir', entrega: ['pesados/colt.uasset', 'pesados/mapa.uasset'] }
+    const seQuedan = ['pesados/prueba.tmp.bin']
+    expect((await m.usar(c, 'turno', { ...con, seQuedan })).texto).toContain('falta la hoja')
+    await guardar(c, 'docs/modulos/armas/hoja.md', 'medidas')
+    const choca = await m.usar(c, 'turno', { ...con, seQuedan, hoja: 'docs/modulos/armas/hoja.md' })
+    expect(choca).toMatchObject({ ok: false })
+    expect(choca.texto).toMatch(/cambió por otro lado[^.]*pesados\/mapa\.uasset/)
+    expect(await readFile(join(m.alfa, 'pesados/mapa.uasset'), 'utf8')).toBe('del usuario')
+
+    // Mirado, entra con lo suyo en su lugar, sin lo que dijo que se queda.
+    const vistos = ['pesados/mapa.uasset']
+    expect((await m.usar(c, 'turno', { accion: 'pedir', vistos })).texto).toContain('Tienes la carpeta')
+    expect(await readFile(join(m.alfa, 'pesados/colt.uasset'), 'utf8')).toBe('colt')
+    expect(await readFile(join(m.alfa, 'pesados/mapa.uasset'), 'utf8')).toBe('otro')
+    expect(existsSync(join(m.alfa, 'pesados/prueba.tmp.bin'))).toBe(false)
+    // Con la carpeta en la mano, sumar otro no haría nada: se le dice.
+    const tarde = await m.usar(c, 'turno', { accion: 'pedir', entrega: ['pesados/otro.uasset'] })
+    expect(tarde).toMatchObject({ ok: false })
+    expect(tarde.texto).toContain('suéltala')
+    expect((await m.usar(c, 'turno', { accion: 'soltar' })).ok).toBe(true)
+    expect((await m.usar(c, 'encargo_cerrar', { resumen: 'listo' })).ok).toBe(true)
+  })
+
   it('el motor lo usa uno por vez; al que esperaba se le escribe cuando termina el otro', async () => {
     await m.usar(m.alfa, 'encargo', pedido('armas', { motor: true }))
     await m.usar(m.alfa, 'encargo', pedido('mapa', { motor: true }))
@@ -343,6 +394,25 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
       expect((await m.leer()).programas.map((p) => p.orden)).toContain('motor.exe dos'),
     )
     expect((await m.usar(c1, 'correr')).texto).toContain('terminó con código 0')
+  })
+
+  it('si el motor le rechaza algo con la carpeta en la mano, le dice que la suelte; si sale bien o no la tiene, no', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas', { motor: true }))
+    const c = await m.copiaDe('E-1')
+    const correr = async (codigo: number) => {
+      const antes = new Set(m.programas.keys())
+      await m.usar(c, 'correr', { orden: `motor.exe ${codigo}` })
+      const pid = [...m.programas.keys()].find((x) => !antes.has(x)) as number
+      m.programas.set(pid, { abierto: false, ordenTermino: true, codigo, hijos: [], quedan: [] })
+      await m.encargos.mirar()
+      return (await m.usar(c, 'correr')).texto
+    }
+    expect(await correr(1)).not.toContain('suéltala ahora')
+    // No entrega nada: no se le dice que lo que entrega está en su lugar.
+    const t = await m.usar(c, 'turno', { accion: 'pedir', motor: true })
+    expect(t.texto).toContain('Tu copia ya está junta.')
+    expect(await correr(1)).toContain('suéltala ahora')
+    expect(await correr(0)).not.toContain('suéltala ahora')
   })
 
   it('el chat del proyecto pide la carpeta: si la tiene un frente, no queda esperándola', async () => {

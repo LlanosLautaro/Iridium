@@ -1602,7 +1602,8 @@ export function registrarPuente(s: Servicios): Puente {
           () => false,
         ))
 
-      return [deCopia, simple ? INSTRUCCION_CARPETA_SIMPLE : null].filter(Boolean).join(' ') || null
+      const reparte = (await encargos?.instruccion(ruta)) ?? null
+      return [deCopia, simple ? INSTRUCCION_CARPETA_SIMPLE : null, reparte].filter(Boolean).join(' ') || null
     },
     proyectoDeCopia: (ruta) => paralelo?.deQuien(ruta)?.proyecto ?? null,
     novedades: async (ruta) => (await encargos?.novedades(ruta)) ?? null,

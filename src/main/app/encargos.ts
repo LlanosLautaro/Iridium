@@ -70,6 +70,7 @@ import {
 } from '../core/encargos'
 import {
   type HerramientaEncargos,
+  INSTRUCCION_ENCARGOS,
   leerBorrador,
   leerCambios,
   mensajeDeAvisos,
@@ -78,6 +79,7 @@ import {
   novedadesEnTexto,
   type RolEncargos,
   textoDeFrentes,
+  textosDe,
 } from '../core/encargos-textos'
 import type { Copia } from '../core/paralelo'
 import { motoresAjenos, type Proceso } from '../core/programas'
@@ -93,6 +95,7 @@ import {
   mirarDestinos,
   RutaMala,
   revisarEntrega,
+  sinNombrar,
   traer,
 } from '../infra/pesados'
 import * as losProgramas from '../infra/programas'
@@ -207,6 +210,8 @@ export class Encargos {
   private readonly negados = new Map<string, string>()
   /** Cómo estaba lo que chocó cuando se lo dijo: darlo por visto vale solo si sigue así. */
   private readonly chocaron = new Map<string, Huellas>()
+  /** Lo que cada frente dijo que no va al proyecto. Si Iridium se cierra, se le vuelve a preguntar. */
+  private readonly seQuedan = new Map<string, Set<string>>()
   /** Quienes esperan un programa con la herramienta abierta: lo mira ella. */
   private readonly esperanPrograma = new Set<string>()
   private fila: Promise<void> = Promise.resolve()
@@ -323,6 +328,11 @@ export class Encargos {
     const c = this.d.paralelo.deQuien(carpeta)
     if (c) return c.encargo ? 'frente' : null
     return (await this.d.proyectos()).some((p) => mismaRuta(p, carpeta)) ? 'chat' : null
+  }
+
+  /** Lo que se le suma a la instrucción del chat de un proyecto por encargos: que los reparta. */
+  async instruccion(carpeta: string): Promise<string | null> {
+    return (await this.rol(carpeta)) === 'chat' ? INSTRUCCION_ENCARGOS : null
   }
 
   /** Por qué no se puede prender o apagar ahora en ese proyecto; null si se puede. */
@@ -1068,7 +1078,48 @@ export class Encargos {
     return r
   }
 
+  /**
+   * Suma a lo que entrega lo que el frente nombra al pedir la carpeta, y dice qué queda en su copia que git no guarda y
+   * nadie nombró; null si no falta nada.
+   */
+  private async faltaNombrar(q: Quien, args: Record<string, unknown>): Promise<string | null> {
+    const d = await this.leer()
+    let e = d.encargos.find((x) => x.id === q.encargo)
+    const c = e?.copia ? this.d.paralelo.deQuien(e.copia) : null
+    if (!e || !c) return null
+    const nuevas = textosDe(args.entrega)
+      .map(limpia)
+      .filter((r) => r && !e?.entrega.some((x) => clave(x.de) === clave(r)))
+    // Con la carpeta en la mano, lo que entrega ya se llevó.
+    if (turnosDe(d, q).some((t) => t.que === 'carpeta'))
+      return nuevas.length
+        ? 'Ya tienes la carpeta, y lo que entregas se lleva al dártela: suéltala y vuelve a pedirla con eso en `entrega`.'
+        : null
+    if (nuevas.length) {
+      const hoja = typeof args.hoja === 'string' && args.hoja.trim() ? { hoja: args.hoja } : {}
+      const entrega = [...e.entrega, ...nuevas.map((r) => ({ de: r, a: r }))]
+      const falta = await this.intentar((x) => cambiar(x, q.encargo, { entrega, ...hoja }, this.ahora()))
+      if (falta) return `No se sumó a lo que entregas. ${falta.join('. ')}.`
+      // Sin huella a propósito: si en el proyecto ya hay otro que el frente no vio, choca y lo mira.
+      this.registrar(`${q.encargo} suma a lo que entrega: ${nuevas.join(', ')}`)
+      e = this.ultimo?.encargos.find((x) => x.id === q.encargo) ?? e
+    }
+    const quedan = this.seQuedan.get(deQuienEs(q)) ?? new Set<string>()
+    for (const r of textosDe(args.seQuedan)) quedan.add(clave(limpia(r)))
+    this.seQuedan.set(deQuienEs(q), quedan)
+    const sueltos = (
+      await sinNombrar({ proyecto: e.proyecto, copia: c.carpeta, entrega: e.entrega }, e.huellas)
+    ).filter((r) => ![...quedan].some((s) => clave(r) === s || clave(r).startsWith(`${s}/`)))
+    return sueltos.length
+      ? `En tu copia hay archivos que git no guarda y que el encargo no nombra: ${lista(sueltos)}. Los que van al ` +
+          'proyecto los lleva Iridium: pide la carpeta con `turno` y ellos (o su carpeta) en `entrega`, no los copies tú. ' +
+          'Los que no van, nómbralos en `seQuedan`.'
+      : null
+  }
+
   private async pedirCarpeta(q: Quien, args: Record<string, unknown>): Promise<Respuesta> {
+    const sinDecir = await this.faltaNombrar(q, args)
+    if (sinDecir) return no(sinDecir)
     const vistos = (Array.isArray(args.vistos) ? args.vistos : []).filter((x) => typeof x === 'string')
     if (vistos.length) {
       const falta = await this.darPorVistos(q, vistos)
@@ -1094,11 +1145,12 @@ export class Encargos {
       }
     }
     const d = await this.leer()
+    const entrega = d.encargos.some((x) => x.id === q.encargo && x.entrega.length > 0)
     const loTiene = (x: DatosEncargos) =>
       turnos.every((r) => turnosDe(x, q).some((t) => t.que === r && t.paso === 'dado'))
     const tienes = () =>
       si(
-        `Tienes la carpeta del proyecto${turnos.includes('motor') ? ' y el motor' : ''}: \`${q.proyecto}\`.${q.encargo === CHAT ? '' : ' Tu copia ya está junta y lo que entregas, en su lugar.'} Trabaja en ella por su ruta, guarda en git nombrando tus archivos y suéltala con \`turno\` apenas termines.`,
+        `Tienes la carpeta del proyecto${turnos.includes('motor') ? ' y el motor' : ''}: \`${q.proyecto}\`.${q.encargo === CHAT ? '' : ` Tu copia ya está junta${entrega ? ' y lo que entregas, en su lugar' : ''}.`} Trabaja en ella por su ruta, guarda en git nombrando tus archivos y suéltala con \`turno\` apenas termines.`,
       )
     if (loTiene(d)) return tienes()
     const negado = this.negados.get(deQuienEs(q))
@@ -1321,12 +1373,19 @@ export class Encargos {
 
   private async comoTerminoLaOrden(p: Programa, quedan: readonly string[] = []): Promise<string> {
     const abierto = p.termino === undefined
+    // Si no se le dice acá, corrige con la carpeta en la mano y los demás esperan de más (PA-I17).
+    const laTiene = p.encargo !== CHAT && turnosDe(await this.leer(), p).some((t) => t.que === 'carpeta')
+    const corregir =
+      laTiene && p.codigo !== 0
+        ? '\n\nSi hay que corregir algo que se prepara en tu copia, no lo hagas en la carpeta del proyecto: suéltala ahora con ' +
+          '`turno`, corrige en tu copia y vuelve a pedirla. Mientras la tienes, los demás frentes esperan.'
+        : ''
     return (
       `«${p.orden}» terminó${p.codigo === undefined ? ', cortado' : ` con código ${p.codigo}`}.` +
       (abierto
         ? ` Dejó abierto ${quedan.length ? lista(quedan) : 'algo'}, que sigue con tu turno: ciérralo cuando termines.`
         : '') +
-      `\n\nLo último que escribió (el resto, en \`${p.salida}\`):\n${await this.programas.salidaDe(p)}`
+      `\n\nLo último que escribió (el resto, en \`${p.salida}\`):\n${await this.programas.salidaDe(p)}${corregir}`
     )
   }
 
@@ -1342,6 +1401,8 @@ export class Encargos {
     const p = await this.d.paralelo.pendienteDeEncargo(c)
     if (p.sucios.length)
       return no(`Tu copia tiene cambios sin guardar en git: ${lista(p.sucios)}. Guárdalos y vuelve a cerrar.`)
+    const sinDecir = await this.faltaNombrar(q, { seQuedan: args.seQuedan })
+    if (sinDecir) return no(sinDecir)
     // Lo que entrega se mira otra vez al juntar: con entregas, siempre se pasa por ahí.
     if (e.entrega.length) {
       const faltan = [...e.entrega.map((x) => x.de), ...(e.hoja ? [e.hoja] : [])].filter(
