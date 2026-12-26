@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-26, PA-I27 hecha (D-422):** lo viste en tu juego: los frentes retomaban conversaciones con la caché vencida. Ahora, vencida y pesada, siguen siempre en otra, también al terminar un programa o tras un corte. No te pide ninguna prueba. Sigue T-358.
 **2026-12-26, PA-I26 hecha (D-421):** cuando un frente recibe la carpeta que esperaba, sigue en su conversación, la resume o pasa a otra según lo que cueste, como el chat del proyecto. No te pide ninguna prueba. Sigue T-358.
 **2026-12-25, PA-I25 hecha (T-354, D-420):** el chat del proyecto tiene una pestaña por frente, en los renglones que hagan falta (Q-584); reemplaza al selector. Un frente que cierra su copia al terminar deja su pestaña para leerla. Se mira en Q-585. Sigue PA-I21.
 **2026-12-25, PA-I22 hecha (D-419):** Frentes abre en «Ahora»: quién trabaja, qué espera cada uno y desde cuándo, los turnos, lo que te necesita y Frenar todo; Inicio lo dice en la tarjeta. Se mira en Q-583. Sigue la maqueta de las pestañas del chat (T-354).
@@ -130,6 +131,7 @@
 - [x] Que el chat del proyecto se despierte solo cuando terminan o se frenan sus encargos (T-339, PA-I19, Q-580)
 - [x] Que siga en su conversación, la resuma o abra una nueva, según lo que cueste (T-339, PA-I20, Q-582)
   - [x] Lo mismo en la conversación de un frente, entre una parte y otra de su encargo (T-339, PA-I26)
+  - [x] Con la caché vencida, que un frente nunca siga en una conversación pesada (T-339, PA-I27)
 - [x] Ver en Frentes lo que trabaja, la cola, los turnos y Frenar todo (T-339, T-353, PA-I22, Q-583)
 - [x] La maqueta de las pestañas del chat, una por frente
 - [x] Construir las pestañas del chat, una por frente (T-354, PA-I25, Q-585)
@@ -170,8 +172,15 @@
 | PA-I22 | Ver en Frentes qué trabaja y qué espera, y Frenar todo (T-339, T-353) | hecho |
 | PA-I25 | Las pestañas del chat, una por frente (T-354, D-420) | hecho |
 | PA-I26 | La conversación de un frente, entre una parte y otra de su encargo (T-339, D-421) | hecho |
+| PA-I27 | Con la caché vencida, un frente sigue siempre en otra (T-339, D-422) | hecho |
 
 ## Log de iteraciones
+### PA-I27 — Con la caché vencida, siempre en otra (2026-12-26, T-339, D-422)
+Lo reportaste mirando tu juego. Medido en los registros de Claude: ese día, entre las 19:28 y las 19:45, cinco frentes volvieron después de 3 a 4,5 horas y siguieron en la suya; cada uno volvió a pagar entre 107 y 311 mil tokens. Tres volvían porque terminó un programa y uno porque no se le pudo dar la carpeta, lo que D-421 dejaba igual a propósito; el quinto recibía la carpeta, pero su aviso lo había guardado una versión anterior a PA-I26, sin la marca.
+- **Hecho:** la regla, en `core/relevo.ts` › `dondeSigue`; lo que recibe la nueva, en `core/encargos-textos.ts` › `mensajeParaSeguir`.
+- **Verificado:** los tipos, el lint, la suite entera y 15 pruebas con la app abierta (encargos, pestañas y despertar), una nueva: al terminar un programa, el frente sigue en otra conversación y su encargo cierra. Sin evaluador aparte: es un arreglo de PA-I26.
+- **Sin probar:** con IA de verdad en este caso (cambiar de conversación sí se probó en PA-I26), y con Codex.
+
 ### PA-I26 — La conversación de un frente, entre una parte y otra (2026-12-26, T-339)
 La misma regla de PA-I20, para un frente. Una parte termina cuando recibe la carpeta del proyecto después de esperarla: lo de su copia ya está guardado y junto. Los criterios:
 - Con la conversación liviana, o reciente y no muy pesada, el frente sigue en la misma y no aparece ninguna línea de conversación nueva.

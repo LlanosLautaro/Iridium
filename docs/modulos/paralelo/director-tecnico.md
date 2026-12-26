@@ -15,6 +15,7 @@ Cada una sirve sola, y todas valen solo en los proyectos que trabajan por encarg
 | PA-I23 | Las notas de un frente a otro y un solo interruptor, activo o en pausa (PA-18) | Un frente avisa algo de otro y el chat del proyecto lo resuelve |
 | PA-I24 | Lo mismo en el celular (PA-21) | Se frena, se pausa y se habla desde ahí |
 | PA-I26 | La regla de PA-I20 para la conversación de un frente, entre una parte y otra de su encargo | Cambia sin perder el encargo ni lo que se probó |
+| PA-I27 | Con la caché vencida, un frente cambia vuelva por lo que vuelva (D-422) | Ninguna espera larga vuelve a pagar una conversación pesada |
 
 **Cambio de orden (2026-12-25):** PA-I22 va antes que PA-I21, porque hoy no se ve qué trabaja (T-353, R-229).
 
@@ -68,3 +69,6 @@ La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué
 La misma tabla, solo cuando el frente recibe la carpeta del proyecto que esperaba (D-421): ahí terminó una parte. El aviso lleva esa marca (`parte`, en `encargos.json`) y `entrePartes` (`core/encargos.ts`) decide.
 
 **La nueva** recibe el aviso, su encargo entero y lo último que se habló, sin lo que le escribió Iridium, y sigue con el modelo del avance solo. Al resumir se pide conservar el encargo, lo que se probó y lo que falta.
+
+## PA-I27 — Con la caché vencida, siempre en otra
+Todo lo que Iridium le escribe a un frente lleva su encargo entero (`mensajeParaSeguir`: con los turnos y los programas que tiene) y si terminó una parte (`entrePartes`). `dondeSigue` (`core/relevo.ts`) cambia de conversación si está vencida y pasa de 100 mil tokens, también si se cortó; `entrePartes` solo decide si se resume con la caché viva. La nueva recibe hasta seis respuestas de la IA, de 3.000 letras, y el encargo le pide a cada frente decir qué probó antes de esperar.

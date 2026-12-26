@@ -100,7 +100,7 @@ Tu idea del punto 4 funciona, y no hace falta mantener nada encendido: Iridium y
 | Más de 55 minutos | Menos de 100 mil | Sigue en el mismo: reescribirlo cuesta menos que un arranque |
 | Más de 55 minutos | Más de 100 mil | Abre uno nuevo con los documentos, los encargos en curso y lo último que hablaron |
 
-- **La misma tabla vale para un frente** entre una parte y otra de su encargo. Si se cortó con algo a medio hacer, sigue en su chat aunque cueste más: ahí está lo que ya probó.
+- **La misma tabla vale para un frente.** Con la caché vencida, vuelva por lo que vuelva (D-422); con la caché viva, se resume solo entre una parte y otra de su encargo.
 - **Para ti es una sola conversación,** con una línea que dice dónde empezó el chat nuevo y con qué modelo sigue.
 - **Sin mensajes para mantener viva la caché.** Si vence, venció. Dots y Duet también siguen entre charlas; según la prensa, Duet revisa cada unas horas y no sin parar, para cuidar el uso [W2].
 - **Con Codex** no se sabe cuánto dura la suya: Iridium no recibe ese dato [C4]. Se empieza con los mismos 55 minutos y se mide.

@@ -464,7 +464,7 @@ export class Conversaciones {
   }
 
   /** En qué conversación conviene seguir ahora la de este proyecto, según lo que cuesta retomarla (PA-I20). */
-  private async dondeSigue(p: Proyecto): Promise<DondeSigue> {
+  private async dondeSigue(p: Proyecto, frente?: { entrePartes: boolean }): Promise<DondeSigue> {
     if (!p.id || p.deCopia || esDeGrabada(p.id)) return 'sigue'
     const c = p.contexto ?? (await this.d.motor.contexto(p.ruta, p.id).catch(() => null))
     return dondeSigue(
@@ -476,6 +476,7 @@ export class Conversaciones {
         aMedias: p.aMedias || p.detenida,
       },
       this.ahora(),
+      frente,
     )
   }
 
@@ -868,8 +869,10 @@ export class Conversaciones {
       modelo?: string | null
       /** Lo escribe Iridium para despertar al chat de un proyecto (D-416): solo si está quieto, y se ve como su línea. */
       despierta?: true
-      /** El encargo entero de un frente que vuelve entre una parte y otra (PA-I26): si conviene, sigue en otra. */
-      parte?: string
+      /** El encargo entero de un frente que vuelve (PA-I26, D-422): si conviene, sigue en otra conversación. */
+      encargo?: string
+      /** Terminó una parte: también se la puede achicar con la caché viva. */
+      entrePartes?: boolean
     } = {},
   ): Promise<boolean> {
     const p = this.proyecto(ruta)
@@ -878,9 +881,14 @@ export class Conversaciones {
     return this.enFila(p, async () => {
       if (opciones.despierta && this.ocupada(p)) return false
       // Lo que se despierta solo sigue donde cuesta menos (PA-I20); lo que escribe el usuario, en la que está mirando.
-      const elige = !pedido.nueva && (opciones.despierta || (!!opciones.parte && !this.ocupada(p)))
+      const elige = !pedido.nueva && (opciones.despierta || (!!opciones.encargo && !this.ocupada(p)))
       if (elige && !p.cargado) await this.cargar(p)
-      const donde = elige ? await this.dondeSigue(p) : 'sigue'
+      const donde = elige
+        ? await this.dondeSigue(
+            p,
+            opciones.encargo ? { entrePartes: opciones.entrePartes === true } : undefined,
+          )
+        : 'sigue'
       // Con Codex no hay comandos con «/» (OA-I3): lo que empieza con «/» va como texto, sin frenarlo ni anotarlo.
       const delMotor = this.d.motor.capacidades()
       // El avance solo va con la IA de su modelo (D-252); el usuario, con la del modelo del proyecto.
@@ -974,8 +982,8 @@ export class Conversaciones {
           return false
         }
       }
-      const relevo = donde === 'nueva' && p.id ? await this.relevo(ruta, p.id, opciones.parte) : null
-      if (relevo !== null) await this.seguirEnOtra(p, opciones.parte ? opciones : null)
+      const relevo = donde === 'nueva' && p.id ? await this.relevo(ruta, p.id, opciones.encargo) : null
+      if (relevo !== null) await this.seguirEnOtra(p, opciones.encargo ? opciones : null)
       // Un comando va primero, sin el aviso de «te detuve»: ese queda para el próximo mensaje que no lo sea (D-169 › 7).
       const comando = capacidades.comandos ? comandoDe(texto) : null
       // Los adjuntos (D-169 › 5): las fotos aparte; los archivos y los textos pegados, en sus bloques antes de lo escrito
@@ -1036,7 +1044,7 @@ export class Conversaciones {
 
       if (donde === 'resume') {
         p.trasResumir = { mensaje, linea, dicho: async () => novedades?.dicho() }
-        await this.mandar(p, opciones.parte ? MENSAJE_RESUMIR_FRENTE : MENSAJE_RESUMIR)
+        await this.mandar(p, opciones.encargo ? MENSAJE_RESUMIR_FRENTE : MENSAJE_RESUMIR)
         return true
       }
       await this.mandar(p, mensaje, fotos)

@@ -1,4 +1,4 @@
-// En qué conversación sigue el chat de un proyecto, o la de un frente entre una parte y otra de su encargo, cuando
+// En qué conversación sigue el chat de un proyecto, o la de un frente con un encargo, cuando
 // Iridium lo despierta (En paralelo, parte 7; T-339, PA-I20,
 // `modulos/paralelo/director.md` › 7. Los chats y la caché), y qué se le cuenta a la nueva. Sin disco ni motor.
 import { leerAdjuntos } from '../../compartido/adjuntos'
@@ -30,12 +30,16 @@ export interface EstadoDelChat {
   aMedias: boolean
 }
 
-/** Lo más barato para seguir. Si falta un dato, en la misma: cambiar de conversación sin motivo pierde lo hablado. */
-export function dondeSigue(c: EstadoDelChat, ahora: number): DondeSigue {
-  if (c.aMedias || c.usados === null || c.ultimoPedido === null) return 'sigue'
+/**
+ * Lo más barato para seguir. Si falta un dato, en la misma: cambiar de conversación sin motivo pierde lo hablado.
+ * `frente`: la de un encargo. Vencida y pesada cambia siempre, vuelva por lo que vuelva (D-422): lo suyo está en su
+ * copia. Con la caché viva, a mitad de una parte no se toca.
+ */
+export function dondeSigue(c: EstadoDelChat, ahora: number, frente?: { entrePartes: boolean }): DondeSigue {
+  if (c.usados === null || c.ultimoPedido === null || (c.aMedias && !frente)) return 'sigue'
   const viva = ahora - c.ultimoPedido < (c.cacheMs ?? CACHE_MS) * PARTE_SEGURA
   if (!viva) return c.usados > LIVIANA ? 'nueva' : 'sigue'
-  if (c.usados <= PESADA) return 'sigue'
+  if (c.usados <= PESADA || c.aMedias || frente?.entrePartes === false) return 'sigue'
   // Codex no tiene cómo resumir a pedido.
   return c.codex ? 'nueva' : 'resume'
 }
@@ -65,6 +69,8 @@ export interface Dicho {
 /** Cuántos mensajes del usuario se le pasan. */
 export const MENSAJES_DEL_USUARIO = 4
 const LARGO = { usuario: 1500, ia: 1200 }
+/** De la IA de un frente va más: lo que probó y no anduvo puede estar solo ahí. */
+const DE_UN_FRENTE = { respuestas: 6, largo: 3000 }
 
 const recortar = (texto: string, largo: number) =>
   texto.length > largo ? `${texto.slice(0, largo).trimEnd()}… (sigue)` : texto
@@ -112,8 +118,8 @@ export function loHablado(mensajes: readonly MensajeMotor[]): Dicho[] {
 export const delUsuario = (dichos: readonly Dicho[]): number =>
   dichos.filter((x) => x.quien === 'usuario').length
 
-/** Desde el cuarto mensaje del usuario contando del final; de la IA, las últimas tres respuestas. */
-function loUltimo(dichos: readonly Dicho[]): Dicho[] {
+/** Desde el cuarto mensaje del usuario contando del final; de la IA, las últimas respuestas. */
+function loUltimo(dichos: readonly Dicho[], cuantas: number): Dicho[] {
   let desde = dichos.length
   for (let vistos = 0; desde > 0 && vistos < MENSAJES_DEL_USUARIO; ) {
     desde--
@@ -121,7 +127,7 @@ function loUltimo(dichos: readonly Dicho[]): Dicho[] {
   }
   const ultimos = dichos.slice(desde)
   let respuestas = ultimos.length - delUsuario(ultimos)
-  return ultimos.filter((x) => x.quien === 'usuario' || respuestas-- <= 3)
+  return ultimos.filter((x) => x.quien === 'usuario' || respuestas-- <= cuantas)
 }
 
 /**
@@ -133,16 +139,17 @@ export function textoDelRelevo(dichos: readonly Dicho[], enMarcha: string | null
     '## De dónde vienes\nEsta conversación sigue a otra que ya pesaba demasiado. El usuario las ve seguidas: no te ' +
       `presentes ni le expliques el cambio. ${
         encargo
-          ? 'El encargo ya está empezado: antes de seguir, mira en git y en la copia qué quedó hecho, y lee el `estado.md` de tu frente.'
+          ? 'El encargo ya está empezado: antes de seguir, mira en git y en la copia qué quedó hecho, también lo que no está guardado, y lee el `estado.md` de tu frente.'
           : 'Lee `docs/estado.md` antes de seguir.'
       } Lo de abajo es lo que se habló, para que lo sepas: lo que ya está hecho no se hace de nuevo.`,
   ]
   if (encargo) partes.push(`## Tu encargo\n${encargo}`)
-  const ultimos = loUltimo(dichos)
+  const ultimos = loUltimo(dichos, encargo ? DE_UN_FRENTE.respuestas : 3)
+  const largo = encargo ? { ...LARGO, ia: DE_UN_FRENTE.largo } : LARGO
   if (ultimos.length)
     partes.push(
       `## Lo último que hablaron\n${ultimos
-        .map((x) => `${x.quien === 'usuario' ? 'El usuario' : 'Tú'}: ${recortar(x.texto, LARGO[x.quien])}`)
+        .map((x) => `${x.quien === 'usuario' ? 'El usuario' : 'Tú'}: ${recortar(x.texto, largo[x.quien])}`)
         .join('\n\n')}`,
     )
   if (enMarcha) partes.push(`## Los encargos\n${enMarcha}`)

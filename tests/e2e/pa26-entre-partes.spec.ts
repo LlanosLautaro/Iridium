@@ -1,5 +1,6 @@
 // PA-I26 con la app abierta y el motor falso (En paralelo, parte 7; T-339): cuando un frente recibe la carpeta que
-// esperaba, Iridium sigue en su conversación, la resume o abre otra según lo que cueste.
+// esperaba, Iridium sigue en su conversación, la resume o abre otra según lo que cueste. Con la caché vencida, también si
+// vuelve porque terminó un programa (PA-I27, D-422).
 import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -131,8 +132,8 @@ const menu = async (win: Page, nombre: string) => {
   return win.getByRole('menuitemcheckbox', { name: 'Trabaja por encargos (en prueba)' })
 }
 
-/** El chat del proyecto tiene la carpeta; el frente la pide, espera, y la recibe cuando el chat la suelta. */
-async function entrar(mas: Record<string, string>) {
+/** Un encargo en el frente Armas, que empieza a trabajar. */
+async function empezar(mas: Record<string, string>) {
   const { app, win } = await abrir(mas)
   const alfa = join(raiz, 'Alfa')
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible({ timeout: 30_000 })
@@ -150,7 +151,12 @@ async function entrar(mas: Record<string, string>) {
   const encargo = async () =>
     (await leerJson('encargos.json')).encargos[0] as { estado: string; copia: string; chat?: string }
   await expect.poll(async () => (await encargo()).estado, { timeout: 40_000 }).toBe('trabajando')
-  const { copia } = await encargo()
+  return { app, win, alfa, encargo, copia: (await encargo()).copia }
+}
+
+/** El chat del proyecto tiene la carpeta; el frente la pide, espera, y la recibe cuando el chat la suelta. */
+async function entrar(mas: Record<string, string>) {
+  const { app, win, alfa, encargo, copia } = await empezar(mas)
   expect(await usar(app, alfa, 'turno', { accion: 'pedir' })).toContain('Tienes la carpeta')
   expect(await usar(app, copia, 'turno', { accion: 'pedir' })).toContain('Todavía no')
   const pestana = win
@@ -210,4 +216,39 @@ test('viva y muy pesada: la resume y sigue en la misma', async () => {
   await win.screenshot({ path: 'test-results/pa26-resumida.png' })
   await expect(listo).toHaveCount(2, { timeout: 30_000 })
   await terminarlo(app, win, copia)
+})
+
+test('vencida y pesada, al terminar un programa: también sigue en otra', async () => {
+  test.setTimeout(180_000)
+  const { app, win, copia, encargo } = await empezar({
+    IRIDIUM_FALSO_CONTEXTO: '150000',
+    IRIDIUM_FALSO_CACHE_MS: '1000',
+  })
+  await win
+    .getByRole('tablist', { name: 'Con quién hablas' })
+    .getByRole('tab', { name: /^Armas, / })
+    .click()
+  // Tarda más de lo que la herramienta lo espera: al terminar, hay que despertar al frente.
+  void usar(app, copia, 'correr', { orden: 'ping -n 50 127.0.0.1', con: 'pruebas' }).catch(() => '')
+  await expect(win.getByText('Listo: dejé el estado al día.')).toHaveCount(1, { timeout: 30_000 })
+  const antes = (await encargo()).chat
+  expect(antes).toBeTruthy()
+  await expect(win.locator('.linea-aviso.nueva')).toContainText(
+    'la IA sigue en una conversación nueva con ',
+    {
+      timeout: 90_000,
+    },
+  )
+  await expect(win.getByText(/Terminó «ping/)).toHaveCount(1)
+  await expect.poll(async () => (await encargo()).chat, { timeout: 20_000 }).not.toBe(antes)
+  await win.screenshot({ path: 'test-results/pa27-programa.png' })
+  // Lo cierra mientras trabaja: si contesta sin cerrarlo, Iridium le insiste y al final lo frena.
+  expect(await usar(app, copia, 'encargo_cerrar', { resumen: 'Quedó' })).toContain('Encargo cerrado')
+  await expect(win.getByText(/Armas ya terminó: esta conversación se lee/)).toBeVisible({ timeout: 60_000 })
+  await win.getByRole('button', { name: 'Ir al Director' }).click()
+  await expect(win.locator('.linea-aviso', { hasText: 'terminó «La pistola»' })).toHaveCount(1, {
+    timeout: 60_000,
+  })
+  await expect(win.getByRole('button', { name: 'Detener' })).toHaveCount(0, { timeout: 30_000 })
+  await win.waitForTimeout(1000)
 })

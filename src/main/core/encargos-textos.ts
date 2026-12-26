@@ -11,6 +11,7 @@ import {
   loQueCambia,
   mismoProyecto,
   queEspera,
+  quienEs,
   type Situacion,
   terminado,
   turnosDe,
@@ -60,7 +61,9 @@ function comoSeTrabaja(proyecto: string, e: Encargo): string {
       'unirlos, conserva lo de los dos; y si el proyecto cambió mientras trabajabas, Iridium lo trae a tu copia y te ' +
       'pide compilar y probar todo junto antes de dejarte entrar.',
     '6. Los documentos de tu frente se escriben en la copia, después de soltarla.',
-    '7. Al terminar, `encargo_cerrar` con el resumen. Si una herramienta te dice que esperes, termina tu respuesta: ' +
+    '7. Si terminas tu respuesta para esperar (un programa, un turno), di en ella en qué estabas, qué probaste y no ' +
+      'anduvo, y qué sigue: si la espera es larga, sigues en otra conversación, que solo sabe eso y lo que esté en tu copia.',
+    '8. Al terminar, `encargo_cerrar` con el resumen. Si una herramienta te dice que esperes, termina tu respuesta: ' +
       'Iridium te escribe cuando te toque.',
   ].join('\n')
 }
@@ -139,6 +142,22 @@ export function mensajeDeAvisos(e: Encargo, avisos: readonly Aviso[], proyecto: 
  */
 export const mensajeDeParte = (e: Encargo, proyecto: string): string =>
   `${ENCABEZADO}ya puede entrar a la carpeta del proyecto.\n${NO_LO_ESCRIBIO}.\n\n${mensajeDeAvisos(e, e.avisos, proyecto)}`
+
+/** El encargo entero, con los turnos y los programas que tiene: lo que recibe otra conversación para seguirlo (D-422). */
+export function mensajeParaSeguir(e: Encargo, d: DatosEncargos): string {
+  const q = quienEs(e)
+  const tiene = turnosDe(d, q).some((t) => t.que === 'carpeta')
+  return [
+    mensajeDeEncargo(e, { proyecto: e.proyecto }),
+    '## Lo que tienes ahora',
+    [
+      tiene
+        ? `- Tienes la carpeta del proyecto (\`${e.proyecto}\`): termina lo que hacías en ella y suéltala.`
+        : '- No tienes la carpeta del proyecto: si la necesitas, pídela con `turno`.',
+      ...corriendo(d, q).map((p) => `- Sigue corriendo «${p.orden}»: Iridium te avisa cuando termine.`),
+    ].join('\n'),
+  ].join('\n\n')
+}
 
 const DE_IRIDIUM = [
   /^Encargo E-\d+: /,

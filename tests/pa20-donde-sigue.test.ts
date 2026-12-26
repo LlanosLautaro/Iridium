@@ -39,6 +39,16 @@ describe('dónde sigue', () => {
     expect(dondeSigue(chat(600, 300, { usados: null }), T)).toBe('sigue')
     expect(dondeSigue(chat(600, 300, { ultimoPedido: null }), T)).toBe('sigue')
   })
+  it('la de un encargo: vencida cambia aunque se haya cortado; viva, solo se achica entre una parte y otra', () => {
+    for (const entrePartes of [true, false])
+      for (const aMedias of [true, false]) {
+        expect(dondeSigue(chat(55, 101, { aMedias }), T, { entrePartes })).toBe('nueva')
+        expect(dondeSigue(chat(55, 100, { aMedias }), T, { entrePartes })).toBe('sigue')
+        expect(dondeSigue(chat(54, 201, { aMedias }), T, { entrePartes })).toBe(
+          entrePartes && !aMedias ? 'resume' : 'sigue',
+        )
+      }
+  })
   it('una caché de cinco minutos vence antes', () => {
     expect(dondeSigue(chat(4, 150, { cacheMs: 5 * MIN }), T)).toBe('sigue')
     expect(dondeSigue(chat(5, 150, { cacheMs: 5 * MIN }), T)).toBe('nueva')

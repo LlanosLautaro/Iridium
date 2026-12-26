@@ -45,11 +45,11 @@ const armar = () =>
 const ver = (e: Entrada) =>
   e.tipo === 'ia' ? `ia: ${e.html.trim()}` : 'texto' in e ? `${e.tipo}: ${e.texto}` : e.tipo
 const c = armar()
-const decir = async (texto: string, despierta = false, parte?: string) => {
+const decir = async (texto: string, despierta = false, encargo?: string) => {
   await c.seguir(
     carpeta,
     { texto },
-    despierta ? { despierta: true } : parte ? { motivo: 'avance', parte } : {},
+    despierta ? { despierta: true } : encargo ? { motivo: 'avance', encargo, entrePartes: true } : {},
   )
   while (c.ocupadaEn(carpeta)) await new Promise((r) => setTimeout(r, 100))
   await new Promise((r) => setTimeout(r, 1500))

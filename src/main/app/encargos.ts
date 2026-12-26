@@ -99,6 +99,7 @@ import {
   mensajeDeAvisos,
   mensajeDeEncargo,
   mensajeDeParte,
+  mensajeParaSeguir,
   mensajeRetomar,
   novedadesEnTexto,
   type RolEncargos,
@@ -181,8 +182,10 @@ export interface DependenciasEncargos {
       titulo: string
       frente: string
       chat?: string
-      /** Terminó una parte (PA-I26): puede seguir en otra conversación, que recibe esto, su encargo entero. */
-      parte?: string
+      /** Si conviene, sigue en otra conversación, que recibe esto: su encargo entero y lo que tiene (D-422). */
+      encargo?: string
+      /** Terminó una parte (PA-I26). */
+      entrePartes?: boolean
     },
   ) => Promise<boolean | 'sin-chat'>
   detener: (carpeta: string) => Promise<void>
@@ -951,7 +954,7 @@ export class Encargos {
       } else if (paso.que === 'despertar') {
         if (e.estado === 'trabajando' && e.avisos.length)
           await (entrePartes(d, e)
-            ? this.escribirle(e, mensajeDeParte(e, e.proyecto), mensajeDeEncargo(e, { proyecto: e.proyecto }))
+            ? this.escribirle(e, mensajeDeParte(e, e.proyecto), true)
             : this.escribirle(e, mensajeDeAvisos(e, e.avisos, e.proyecto)))
       } else if (paso.que === 'retomar') {
         if (paraRetomar(e)) await this.retomar(e)
@@ -1021,12 +1024,13 @@ export class Encargos {
     await this.escribirle(e, texto.filter(Boolean).join('\n\n'))
   }
 
-  /** `parte`: el encargo entero, si vuelve entre una parte y otra y puede seguir en otra conversación. */
-  private async escribirle(e: Encargo, texto: string, parte?: string): Promise<void> {
+  /** Le escribe donde estaba o, si retomarla cuesta más, en otra. `parte`: vuelve entre una parte y otra. */
+  private async escribirle(e: Encargo, texto: string, parte = false): Promise<void> {
     if (!e.copia || !this.d.paralelo.deQuien(e.copia) || !this.d.paralelo.copiaSana(e.copia))
       return this.abrir(e, true)
     await this.d.paralelo.antesDeTurno(e.copia)
-    await this.mandar(e, e.copia, texto, false, parte)
+    const encargo = mensajeParaSeguir(e, await this.leer())
+    await this.mandar(e, e.copia, texto, false, { encargo, entrePartes: parte })
   }
 
   private async mandar(
@@ -1034,7 +1038,7 @@ export class Encargos {
     carpeta: string,
     texto: string,
     nueva: boolean,
-    parte?: string,
+    sigue: { encargo?: string; entrePartes?: boolean } = {},
   ): Promise<void> {
     if (this.cerrado) return
     const o = {
@@ -1042,7 +1046,7 @@ export class Encargos {
       titulo: e.titulo,
       frente: e.frente,
       ...(!nueva && e.chat ? { chat: e.chat } : {}),
-      ...(parte ? { parte } : {}),
+      ...sigue,
     }
     const salio = await this.d.mandar(carpeta, texto, o)
     if (salio === 'sin-chat') {

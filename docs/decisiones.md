@@ -336,7 +336,8 @@
 | D-418 | 2026-12-25 | En paralelo | PA-I20 | Al despertar al chat del proyecto, Iridium sigue en su conversación, la resume o abre otra según lo que cueste; lo que escribe el usuario no cambia de conversación | vigente |
 | D-419 | 2026-12-25 | En paralelo | PA-I22 | Frenar todo vale para un proyecto, dura hasta que lo reanudas y no cierra programas | vigente |
 | D-420 | 2026-12-25 | En paralelo | PA-I25 | El chat del proyecto lleva una pestaña por frente, en los renglones que hagan falta | vigente |
-| D-421 | 2026-12-26 | En paralelo | PA-I26 | La conversación de un frente cambia solo cuando terminó una parte: al recibir la carpeta del proyecto que esperaba | vigente |
+| D-421 | 2026-12-26 | En paralelo | PA-I26 | La conversación de un frente cambia solo cuando terminó una parte: al recibir la carpeta del proyecto que esperaba | reemplazada en parte por D-422 |
+| D-422 | 2026-12-26 | En paralelo | PA-I27 | Con la caché vencida y la conversación pesada, un frente sigue siempre en otra, vuelva por lo que vuelva | vigente |
 
 ---
 
@@ -7437,7 +7438,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-26
 - **Ámbito:** En paralelo
 - **Hito o paso:** PA-I26
-- **Estado:** vigente
+- **Estado:** reemplazada en parte por D-422 (con la caché vencida cambia siempre)
 
 **Contexto:** La regla de D-418 (seguir, resumir o empezar otra, según lo que cueste) también vale para un frente, que puede esperar horas su turno. Pero un aviso le llega a mitad de su encargo, y cambiarle la conversación ahí pierde lo que ya probó.
 
@@ -7450,3 +7451,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo guardado en git se puede volver a leer; lo que se probó y no anduvo está solo en la conversación.
 
 **Consecuencias:** La nueva recibe el encargo entero y lo último que se habló, y sigue con el modelo del avance solo. En su pestaña se lee todo seguido, también cuando el frente ya terminó.
+
+## D-422 — Con la caché vencida y la conversación pesada, un frente sigue siempre en otra, vuelva por lo que vuelva
+
+- **Fecha:** 2026-12-26
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I27
+- **Estado:** vigente
+
+**Contexto:** Viste que tu juego retomaba conversaciones con la caché vencida. El 2026-12-26, entre las 19:28 y las 19:45, cinco frentes siguieron en la suya después de 3 a 4,5 horas y cada uno volvió a pagar entre 107 y 311 mil tokens. D-421 lo permitía si volvían porque terminó un programa, porque se les negó la carpeta o porque se cortaron.
+
+**Opciones consideradas:**
+1. Dejarlo como en D-421: no se pierde nada de lo probado, pero cada espera larga vuelve a pagar la conversación entera
+2. Cambiar siempre que esté vencida y pase de 100 mil tokens, contándole más a la nueva (elegida): gasta mucho menos; puede perderse un detalle de algo que se probó y nadie escribió
+
+**Decisión:** Vencida y de más de 100 mil tokens, sigue en otra por cualquier motivo, también si se cortó. La nueva recibe el encargo entero, si tiene la carpeta, qué programas suyos siguen corriendo y sus últimas seis respuestas. Con la caché viva no cambia nada: a mitad de una parte ni se resume ni se cambia. Si algo de la propia sesión sigue de fondo, tampoco.
+
+**Motivo:** Las esperas largas son justo las de un programa o un corte por falta de uso, y ahí la regla no se aplicaba. Lo hecho está en la copia, y ahora a cada frente se le pide decir qué probó y qué no anduvo antes de esperar.
+
+**Consecuencias:** Reemplaza en parte a D-421 (cuándo cambia); lo que se ve en la pestaña sigue igual. El chat del proyecto sigue con D-418. Se revisa si un frente repite algo que ya había probado.

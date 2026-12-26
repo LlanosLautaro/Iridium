@@ -27,7 +27,8 @@ interface Mandado {
   texto: string
   nueva: boolean
   chat?: string
-  parte?: string
+  encargo?: string
+  entrePartes?: boolean
 }
 
 /** Una PC de mentira: las conversaciones y los programas. Las carpetas, git y las copias son de verdad. */
@@ -86,7 +87,7 @@ class Mundo {
           texto,
           nueva: o.nueva,
           ...(o.chat ? { chat: o.chat } : {}),
-          ...(o.parte ? { parte: o.parte } : {}),
+          ...(o.encargo ? { encargo: o.encargo, entrePartes: o.entrePartes } : {}),
         })
         this.ocupadas.add(carpeta)
         if (o.nueva) this.chats.set(carpeta, `chat-${this.mandados.length}`)
@@ -515,8 +516,12 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(await m.mensaje(c, 2)).toContain('Ya tienes la carpeta')
     // Terminó una parte (PA-I26): va con su encargo entero, por si conviene seguir en otra conversación.
     const [primero, segundo] = m.mandados.filter((x) => mismaRuta(x.carpeta, c))
-    expect(primero?.parte).toBeUndefined()
-    expect(segundo).toMatchObject({ nueva: false, parte: expect.stringContaining('Que ande') })
+    expect(primero?.encargo).toBeUndefined()
+    expect(segundo).toMatchObject({
+      nueva: false,
+      entrePartes: true,
+      encargo: expect.stringMatching(/Que ande[\s\S]*- Tienes la carpeta del proyecto/),
+    })
   })
 
   it('al cerrar Iridium se corta y al volver sigue en su misma conversación', async () => {
@@ -533,7 +538,13 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     const texto = await m.mensaje(c, 2)
     expect(texto).toContain('se cortó sin terminar')
     expect(texto).toContain('Todavía tienes la carpeta')
-    expect(m.mandados.at(-1)).toMatchObject({ nueva: false, chat })
+    // También va con su encargo entero: si la caché venció, sigue en otra (D-422).
+    expect(m.mandados.at(-1)).toMatchObject({
+      nueva: false,
+      chat,
+      entrePartes: false,
+      encargo: expect.stringMatching(/Que ande[\s\S]*- Tienes la carpeta del proyecto/),
+    })
     // Después de dos veces frenado sin cerrar no insiste: lo tiene el chat del proyecto.
     for (let i = 0; i < 4 && (await m.encargoDe('E-1')).estado !== 'frenado'; i++) {
       const n = m.mensajes(c).length

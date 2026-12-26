@@ -1,5 +1,6 @@
 // PA-I26 (En paralelo, parte 7; T-339): la conversación de un frente, entre una parte y otra de su encargo, sigue, se
-// resume o pasa a otra con la misma regla que la del chat del proyecto (PA-I20).
+// resume o pasa a otra con la misma regla que la del chat del proyecto (PA-I20). Con la caché vencida, vuelva por lo que
+// vuelva (D-422).
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -26,6 +27,7 @@ import {
   mensajeDeAvisos,
   mensajeDeEncargo,
   mensajeDeParte,
+  mensajeParaSeguir,
   mensajeRetomar,
 } from '../src/main/core/encargos-textos'
 import { loHablado, MENSAJE_RESUMIR_FRENTE } from '../src/main/core/relevo'
@@ -84,6 +86,16 @@ describe('cuándo terminó una parte', () => {
   })
 })
 
+it('para seguir en otra conversación recibe su encargo, si tiene la carpeta y lo que sigue corriendo', () => {
+  const sin = trabajando()
+  expect(mensajeParaSeguir(suyo(sin), sin)).toMatch(/Que dispare[\s\S]*- No tienes la carpeta del proyecto/)
+  const con = recibe(sin, ['carpeta'], true)
+  const programa = { pid: 1, nacio: 1, hijos: [], orden: 'probar', carpeta: P, ...q, salida: '' }
+  const texto = mensajeParaSeguir(suyo(con), { ...con, programas: [{ ...programa, turno: 'motor' }] })
+  expect(texto).toContain('- Tienes la carpeta del proyecto')
+  expect(texto).toContain('- Sigue corriendo «probar»')
+})
+
 it('lo que Iridium le escribe a un frente no pasa por escrito por el usuario', () => {
   const e = suyo(trabajando())
   const avisos: Aviso[] = (['turno', 'programa', 'negado', 'soltar', 'cerrar'] as const).map((por) => ({
@@ -114,6 +126,7 @@ describe('en su conversación', () => {
     'Encargo E-1: La pistola (frente armas, `docs/modulos/armas/`).\n\n## Qué lograr\nQue dispare'
   const PARTE =
     'Iridium te despierta: ya puede entrar a la carpeta del proyecto.\nEste mensaje no lo escribió el usuario.'
+  const PROGRAMA = 'Terminó «probar». Mira cómo salió con `correr`, sin orden.'
   beforeEach(async () => {
     raiz = await mkdtemp(join(tmpdir(), 'iridium-pa26-'))
     ahora = 0
@@ -141,8 +154,12 @@ describe('en su conversación', () => {
       nombreDelModelo: (a) => a.modelo ?? '',
       ahora: () => Date.now() + ahora,
     })
-  const mandar = async (c: Conversaciones, texto: string, mas: { nueva?: true; parte?: string } = {}) => {
-    const { nueva, ...parte } = mas
+  const mandar = async (
+    c: Conversaciones,
+    texto: string,
+    mas: { nueva?: true; encargo?: string; entrePartes?: boolean } = {},
+  ) => {
+    const { nueva, ...sigue } = mas
     const salio = await c.seguir(copia, nueva ? { nueva, texto } : { texto }, {
       motivo: 'avance',
       paso: 'La pistola',
@@ -150,7 +167,7 @@ describe('en su conversación', () => {
       modelo: 'opus',
       ia: 'claude',
       ...(nueva ? { arranque: Date.now() } : {}),
-      ...parte,
+      ...sigue,
     })
     expect(salio).toBe(true)
     const trabaja = c.avanzando().map((x) => x.paso)
@@ -185,7 +202,7 @@ describe('en su conversación', () => {
     await new Promise((r) => setTimeout(r, 40))
     ahora = 60 * MIN
     abiertas.length = 0
-    expect(await mandar(c, PARTE, { parte: ENCARGO })).toEqual(['La pistola'])
+    expect(await mandar(c, PARTE, { encargo: ENCARGO, entrePartes: true })).toEqual(['La pistola'])
     const nueva = c.idDe(copia) as string
     expect(nueva).not.toBe(vieja)
     expect(abiertas).toEqual(['opus'])
@@ -216,21 +233,40 @@ describe('en su conversación', () => {
     const c = armar(motor)
     await mandar(c, ENCARGO, { nueva: true })
     const id = c.idDe(copia) as string
-    await mandar(c, PARTE, { parte: ENCARGO })
+    await mandar(c, PARTE, { encargo: ENCARGO, entrePartes: true })
     expect(c.idDe(copia)).toBe(id)
     expect(await enviados(motor, id)).toEqual([ENCARGO, MENSAJE_RESUMIR_FRENTE, PARTE])
     expect(forma((await c.abrir(copia)).entradas)).toEqual(['usuario', 'resumida', 'desperto'])
   })
 
   it.each([
-    ['liviana', 50_000, { parte: ENCARGO }],
-    ['pesada, si no terminó una parte', 300_000, {}],
-  ])('vencida y %s: sigue en la suya', async (_, tokens, mas) => {
-    const c = armar(falso(tokens))
+    ['vencida y liviana', 50_000, 60],
+    ['viva y muy pesada, a mitad de una parte', 300_000, 0],
+  ])('%s: sigue en la suya, sin resumirla', async (_, tokens, minutos) => {
+    const motor = falso(tokens)
+    const c = armar(motor)
     await mandar(c, ENCARGO, { nueva: true })
-    const id = c.idDe(copia)
-    ahora = 60 * MIN
-    await mandar(c, PARTE, mas)
+    const id = c.idDe(copia) as string
+    ahora = minutos * MIN
+    await mandar(c, PROGRAMA, { encargo: ENCARGO })
     expect(c.idDe(copia)).toBe(id)
+    expect(await enviados(motor, id)).toEqual([ENCARGO, PROGRAMA])
+  })
+
+  it('vencida y pesada, a mitad de una parte: sigue en otra, también al reabrir Iridium', async () => {
+    const motor = falso(150_000)
+    let c = armar(motor)
+    await mandar(c, ENCARGO, { nueva: true })
+    for (const reabre of [false, true]) {
+      const vieja = c.idDe(copia)
+      ahora += 60 * MIN
+      if (reabre) c = armar(motor)
+      await mandar(c, PROGRAMA, { encargo: ENCARGO })
+      const nueva = c.idDe(copia) as string
+      expect(nueva).not.toBe(vieja)
+      const [mensaje] = await enviados(motor, nueva)
+      expect(mensaje).toMatch(/^Terminó «probar»/)
+      for (const x of ['Que dispare', 'mira en git', 'Tú: ']) expect(mensaje).toContain(x)
+    }
   })
 })
