@@ -1883,6 +1883,9 @@ export function registrarPuente(s: Servicios): Puente {
           },
           alCambiarProgramas: (p) => {
             enviar(CANALES.programasEncargosCambio, p)
+            // Si lo último en terminar es un programa, ninguna conversación cambia: se mira acá (T-134, T-186).
+            apagado.revisar()
+            cerrado.revisar()
             avisarSiCambioLoQueTrabaja()
           },
           alCambiar: () =>

@@ -314,3 +314,35 @@ test('el programa de un encargo se ve en la pestaña y en la tarjeta aunque su I
     .evaluate(() => void (window as unknown as { iridium: ApiIridium }).iridium.cerrarIgual())
     .catch(() => {})
 })
+
+test('«Cerrar cuando termine» cierra también si lo último en terminar es el programa de un encargo (T-186)', async () => {
+  test.setTimeout(120_000)
+  const { app, win } = await abrir('50')
+  const alfa = join(raiz, 'Alfa')
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible({ timeout: 30_000 })
+  await (await menu(win, 'Alfa')).click()
+  await expect(win.getByText(/Alfa trabaja por encargos/)).toBeVisible()
+  await usar(app, alfa, 'encargo', {
+    frente: 'armas',
+    titulo: 'Lo de armas',
+    lograr: 'Que ande',
+    comprobar: 'Abrirlo',
+    cambia: ['src/armas'],
+    tamano: 'chico',
+  })
+  type Guardado = { encargos: { copia?: string }[]; programas: { termino?: number }[] }
+  const guardado = async () => (await leerJson('encargos.json')) as Guardado
+  await expect.poll(async () => (await guardado()).encargos[0]?.copia, { timeout: 40_000 }).toBeTruthy()
+  const copia = (await guardado()).encargos[0]?.copia as string
+  void usar(app, copia, 'correr', { orden: 'ping -n 25 127.0.0.1', con: 'pruebas' }).catch(() => '')
+  await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
+  // La IA de mentira ya terminó su turno: solo queda el programa.
+  await win.waitForTimeout(6_000)
+  const cerrada = app.waitForEvent('close', { timeout: 70_000 })
+  await win.evaluate(() => (window as unknown as { iridium: ApiIridium }).iridium.ponerCerrarAlTerminar(true))
+  const estado = () =>
+    win.evaluate(() => (window as unknown as { iridium: ApiIridium }).iridium.cerrarAlTerminar())
+  expect(await estado()).toMatchObject({ armado: true, apagaEn: null, esperando: 1 })
+  await cerrada
+  expect((await guardado()).programas[0]?.termino).toBeDefined()
+})
