@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-25
+**Última actualización:** 2026-12-26
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -173,5 +173,5 @@
   - [ ] Con varios frentes a la vez, los renglones no le quitan demasiado lugar al chat
 
 ## Próximo paso
-PA-I21, del frente En paralelo: que la IA reparta sola lo que sigue. Esperan tus respuestas Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-570 (Codex en la otra PC). En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular, y en Q-582, Q-583 y Q-585, en tu juego, la conversación nueva, «Ahora» y las pestañas del chat. Solas y chicas: la misma cuenta para la conversación de un frente (PA-I20) y T-352, que una pregunta muestre las capturas de lo que te pide mirar (tu R-228).
+Primero T-358, del frente En paralelo: que la noche avance en todos los proyectos (hoy lo frenan los encargos y una versión nueva en espera). Después PA-I21: que la IA reparta sola lo que sigue. Esperan tus respuestas Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-570 (Codex en la otra PC). En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular, y en Q-582, Q-583 y Q-585, en tu juego, la conversación nueva, «Ahora» y las pestañas del chat. Solas y chicas: la misma cuenta para la conversación de un frente (PA-I20) y T-352, que una pregunta muestre las capturas de lo que te pide mirar (tu R-228).
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso y `modulos/paralelo/director-tecnico.md`.

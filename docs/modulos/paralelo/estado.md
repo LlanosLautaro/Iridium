@@ -132,6 +132,7 @@
 - [x] Ver en Frentes lo que trabaja, la cola, los turnos y Frenar todo (T-339, T-353, PA-I22, Q-583)
 - [x] La maqueta de las pestañas del chat, una por frente
 - [x] Construir las pestañas del chat, una por frente (T-354, PA-I25, Q-585)
+- [ ] Que la noche avance en todos los proyectos: los encargos y una versión nueva en espera no frenan el avance solo (T-358, mediano, sola)
 - [ ] Que reparta solo lo que sigue, con el horario y el uso del avance solo (T-339, PA-I21, grande, sola)
 - [ ] Las notas de un frente a otro y pausar un frente (T-339, PA-I23, mediano, sola)
 - [ ] Lo mismo en el celular (T-339, PA-I24, grande, sola)
@@ -458,6 +459,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-PA-I21, que la IA reparta sola lo que sigue. Suelto y chico: la regla de PA-I20 para la conversación de un frente.
+Primero T-358, que la noche avance en todos los proyectos. Después PA-I21, que la IA reparta sola lo que sigue. Suelto y chico: la regla de PA-I20 para la conversación de un frente.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** `director-tecnico.md`, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.
