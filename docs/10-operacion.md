@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-26, las pestañas del chat al cambiar de proyecto (tu R-232):** quedaban las del proyecto anterior hasta terminar de leer las del nuevo. Ahora se ven enseguida las que ya se conocían de ese proyecto, o ninguna si es la primera vez, y la lectura ya no revisa en el disco qué frentes chocan, que ahí no hacía falta. Lo mismo en Frentes › Ahora.
+
 **2026-12-26, «Cerrar cuando termine» con los encargos:** si lo último en terminar era un programa de un encargo (Unreal, Blender) y no una IA, Iridium no se enteraba y quedaba abierto; lo mismo con apagar la PC. Ahora cierra. Lo que faltaba sigue solo al volver a abrir. Prueba: `pa16-encargos.spec.ts`.
 
 **2026-12-26, las imágenes que pegas se abren en grande (tu R-231):** un clic en la que pegaste en una respuesta de la Bandeja, o al anotar una idea, la muestra en el visor de siempre. Las del chat y las de los documentos ya se abrían así.

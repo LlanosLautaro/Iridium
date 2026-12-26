@@ -12,7 +12,7 @@ import {
   type Page,
   test,
 } from '@playwright/test'
-import type { ApiIridium } from '../../src/compartido/puente'
+import { type ApiIridium, CANALES } from '../../src/compartido/puente'
 import { AJUSTE_AVANCE_INICIAL } from '../../src/main/core/avance'
 
 let raiz: string
@@ -243,4 +243,30 @@ test('un frente que cierra su copia deja su pestaña para leer; terminado a mano
     .getByRole('button', { name: /^Terminar/ })
     .click()
   await expect(pestanas).toHaveCount(0, { timeout: 30_000 })
+})
+
+test('al cambiar de proyecto no quedan las pestañas del anterior, aunque leer tarde (R-232)', async () => {
+  test.setTimeout(120_000)
+  const beta = join(raiz, 'Beta')
+  await mkdir(join(beta, 'docs'), { recursive: true })
+  await writeFile(join(beta, '.proyecto.json'), ficha)
+  await writeFile(join(beta, 'docs', 'estado.md'), '# Estado del proyecto\n')
+  const { app, win } = await abrir()
+  const pestanas = fila(win)
+  await win.keyboard.press('Control+1')
+  await win.locator('.tarjeta', { hasText: 'Beta' }).click()
+  await win.locator('.barra-proyectos .proy', { hasText: 'Alfa' }).getByRole('tab').click()
+  await empezar(win, 'Armas')
+  await expect(tab(pestanas, 'Armas')).toBeVisible({ timeout: 20_000 })
+  // Desde acá, leer las copias no termina nunca: lo que se ve es lo que ya se sabía.
+  await app.evaluate(({ ipcMain }, canal) => {
+    ipcMain.removeHandler(canal)
+    ipcMain.handle(canal, () => new Promise(() => {}))
+  }, CANALES.paralelo)
+  const ir = (nombre: string) =>
+    win.locator('.barra-proyectos .proy', { hasText: nombre }).getByRole('tab').click()
+  await ir('Beta')
+  await expect(pestanas).toHaveCount(0, { timeout: 3_000 })
+  await ir('Alfa')
+  await expect(tab(pestanas, 'Armas')).toBeVisible({ timeout: 3_000 })
 })

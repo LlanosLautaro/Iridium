@@ -39,7 +39,7 @@ export function releerCopias(ruta: string): void {
 
 /** Se leen juntos, para que un frente que cierra su copia no desaparezca un momento de sus pestañas. */
 export function useParalelo(ruta: string): EnParalelo {
-  const [todo, setTodo] = useState<EnParalelo>(() => leidas.get(ruta) ?? SIN_NADA)
+  const [leido, setLeido] = useState<{ ruta: string; todo: EnParalelo } | null>(null)
   useEffect(() => {
     let vigente = true
     const leer = () =>
@@ -49,7 +49,7 @@ export function useParalelo(ruta: string): EnParalelo {
       ])
         .then(([copias, terminados]) => {
           leidas.set(ruta, { copias, terminados })
-          if (vigente) setTodo({ copias, terminados })
+          if (vigente) setLeido({ ruta, todo: { copias, terminados } })
         })
         .catch(() => {})
     leer()
@@ -64,7 +64,8 @@ export function useParalelo(ruta: string): EnParalelo {
       quitar()
     }
   }, [ruta])
-  return todo
+  // Al cambiar de proyecto, hasta leer el nuevo vale lo último que se leyó de él, nunca lo del anterior (R-232).
+  return leido?.ruta === ruta ? leido.todo : (leidas.get(ruta) ?? SIN_NADA)
 }
 
 /** Los frentes en paralelo de un proyecto, al día con cada cambio que avisa Iridium (empezar, juntar, terminar). */

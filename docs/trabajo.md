@@ -1965,3 +1965,23 @@ Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-26 · Origen:
 En la pestaña de un frente, lo que le escribe Iridium («Terminó «…»», «No se te pudo dar la carpeta…», el encargo entero) se ve como un mensaje tuyo. Lo notó el evaluador de PA-I26. Solo el aviso de que ya puede entrar a la carpeta se ve como una línea de Iridium.
 Evaluada el 2026-12-26: chico, del frente En paralelo, y puede ir sola. Iridium ya reconoce esos mensajes: falta mostrarlos como una línea, con el encargo plegado para leerlo entero.
 Recomendación: aprobar — al abrir la pestaña de un frente distinguirías lo que escribiste tú de lo que le dijo Iridium, sin un encargo largo que tape lo demás.
+
+## T-361 — Guías detalladas para hacer videojuegos
+Estado: nueva · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Lo pidió el usuario desde un juego. La Biblioteca ya tiene seis guías de juegos y una receta de pruebas, pero le faltan temas enteros y por eso se saltean pasos: diseño de mapas y niveles según el tipo de juego, generar mundos (montañas, ríos, bosques, ciudades, y cómo cambia según la época), esqueletos y animaciones de personas, y manos y armas en primera persona. Qué tendría que cambiar: una guía por tema, con los pasos en orden, las reglas con su ejemplo y su fuente, y cómo se comprueba cada una; y que el framework de un juego diga cuál leer antes de empezar cada frente. Dos de esas guías (mapas, y esqueletos y animaciones) se están investigando ahora en un proyecto y se van a poder tomar de ahí.
+Evaluada el 2026-12-26: grande, del frente Biblioteca, una guía por vez. Cada una es una investigación dedicada con sus fuentes; las dos que ya se investigan en un proyecto entran primero. Puede ir sola; si una guía sirve de verdad lo dices tú al usarla en un juego.
+Recomendación: aprobar — son los temas donde hoy la IA improvisa o se saltea pasos. Conviene hacerlas a medida que un juego las necesita, no todas de una vez.
+
+## T-362 — Que lo investigado sirva a otros proyectos
+Estado: nueva · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Lo pidió el usuario: lo que una IA investiga para un proyecto queda en su carpeta y el próximo proyecto lo vuelve a buscar en internet. Una búsqueda dedicada rinde mucho más que buscar en medio del trabajo, y se pierde. Qué tendría que cambiar: que desde un proyecto se pueda proponer una investigación para la Biblioteca (con su tema, sus fuentes, su fecha y qué tan probada está), que el usuario la apruebe, y que desde ahí la encuentren todos los proyectos con la misma búsqueda de hoy. Hoy la Biblioteca solo se puede leer desde un proyecto.
+Evaluada el 2026-12-26: mediano a grande, del frente Biblioteca. Falta dónde guardar las guías propias (hoy la Biblioteca viaja dentro de la app y desde un proyecto solo se lee), que un proyecto pueda proponer una y tu visto bueno antes de que la usen los demás. Toca la pantalla de la Biblioteca, así que empieza por su definición.
+Recomendación: aprobar — lo que se investiga una vez serviría en todos tus proyectos, y es la base para que la Biblioteca crezca con tu trabajo. Iría antes que T-361.
+
+## T-363 — El framework, un índice que carga lo justo
+Estado: nueva · Idea: usuario · Fecha: 2026-12-26 · Origen: T-361, T-362
+Contada en el chat (sus palabras, en `ideas/T-363.md`): que Iridium cargue menos y que su framework sea la puerta de entrada a la Biblioteca, un índice de guías de distinto tipo (los hitos de una app, un juego, diseño), y leer solo la que toca.
+Medido el 2026-12-26: las guías de cada hito y las de la Biblioteca ya se leen de a una, pero el archivo principal del framework (77 mil caracteres, unos 20 a 25 mil tokens estimados) entra entero en cada conversación, con lo de juegos, espacios, el avance solo y todos los formatos, sea cual sea el proyecto. Lo propio de los otros tipos es solo una parte: un juego y un espacio, unos 8 mil caracteres; los hitos, unos 6 mil. Lo que más pesa son los formatos.
+Qué cambiaría: el principal queda con lo que vale siempre (dónde estás, las reglas, cómo se cierra, el índice); el método de cada tipo (app y herramienta, juego, espacio) y los formatos largos pasan a archivos que se leen al usarlos. Los formatos y su control no cambian.
+Evaluada el 2026-12-26: mediano, del Núcleo (el framework), y puede ir sola. El riesgo es que la IA no abra a tiempo lo que ya no tiene delante: se comprueba con un proyecto de prueba de cada tipo, antes y después, mirando que siga los formatos y cuánto carga al empezar.
+Recomendación: aprobar — cada conversación empezaría más liviana y rendiría más tu uso, sin perder reglas.

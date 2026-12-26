@@ -26,10 +26,10 @@ export function useAhora(ruta: string): AhoraEncargos | null {
   // Las dos cambian cuando algo empieza, termina o se mueve en la cola.
   const encargos = usarEstado((s) => s.encargos)
   const fichas = usarEstado((s) => s.fichas)
-  const [ahora, setAhora] = useState<AhoraEncargos | null>(() => leidos.get(ruta) ?? null)
+  const [leido, setLeido] = useState<{ ruta: string; ahora: AhoraEncargos | null } | null>(null)
   // biome-ignore lint/correctness/useExhaustiveDependencies: los encargos y las fichas solo dicen cuándo releer
   useEffect(() => {
-    if (!porEncargos) return setAhora(null)
+    if (!porEncargos) return
     let vigente = true
     const leer = () =>
       void window.iridium
@@ -37,7 +37,7 @@ export function useAhora(ruta: string): AhoraEncargos | null {
         .then((a) => {
           if (a) leidos.set(ruta, a)
           else leidos.delete(ruta)
-          if (vigente) setAhora(a)
+          if (vigente) setLeido({ ruta, ahora: a })
         })
         .catch(() => {})
     leer()
@@ -48,7 +48,9 @@ export function useAhora(ruta: string): AhoraEncargos | null {
       clearInterval(reloj)
     }
   }, [ruta, porEncargos, encargos, fichas])
-  return porEncargos ? ahora : null
+  if (!porEncargos) return null
+  // Al cambiar de proyecto, hasta leer el nuevo vale lo último que se leyó de él, nunca lo del anterior (R-232).
+  return leido?.ruta === ruta ? leido.ahora : (leidos.get(ruta) ?? null)
 }
 
 /** Frenar todo y Reanudar la cola, en la cabecera de Frentes (PA-20): no pide confirmación porque no pierde nada. */

@@ -2009,20 +2009,21 @@ export function registrarPuente(s: Servicios): Puente {
     const m = mapaDe(d, preguntas, lectura?.tipo === 'ok' ? leerTipo(lectura.metadatos.otros.tipo) : 'app')
     return m.tipo === 'mapa' ? { ...m, frentes: await choquesQueFrenan(r, m.frentes) } : m
   }
-  /** Los frentes del mapa, como los mira `puedeIrEnParalelo`. */
-  const frentesDelMapa = async (ruta: string) => {
+  /** Los frentes como los dicen los documentos, sin mirar en el disco qué frena: alcanza para nombrarlos (R-232). */
+  const frentesEscritos = async (ruta: string) => {
     const [d, preguntas] = await Promise.all([docs.de(ruta), leerPreguntasAbiertas(ruta)])
     const m = mapaDe(d, preguntas, 'app')
-    // Solo frena compartir lo que no se puede mezclar (D-415).
-    return m.tipo === 'mapa' ? choquesQueFrenan(ruta, m.frentes) : []
+    return m.tipo === 'mapa' ? m.frentes : []
   }
+  /** Los frentes del mapa, como los mira `puedeIrEnParalelo`: solo frena compartir lo que no se mezcla (D-415). */
+  const frentesDelMapa = async (ruta: string) => choquesQueFrenan(ruta, await frentesEscritos(ruta))
   /** Las copias en paralelo de un proyecto, para la ventana y el celular. */
   const copiasDe = async (r: string) => {
     const v = paralelo ? await paralelo.vista(r) : []
     if (v.length === 0) return v
     // El nombre de cada frente, como lo dice la tabla de Módulos (el selector y Git lo muestran así), y si ya está
     // hecho (PA-9: su conversación ofrece Terminar en paralelo).
-    const frentes = await frentesDelMapa(r).catch(() => [])
+    const frentes = await frentesEscritos(r).catch(() => [])
     return v.map((c) => {
       const f = frentes.find((x) => x.clave === c.frente)
       return { ...c, nombre: f?.nombre ?? c.frente, hecho: f ? frenteHecho(f.pasos) : false }
@@ -2032,7 +2033,7 @@ export function registrarPuente(s: Servicios): Puente {
   const chatsTerminados = async (r: string) => {
     const t = paralelo ? await paralelo.ultimasTerminadas(r) : []
     if (t.length === 0) return []
-    const frentes = await frentesDelMapa(r).catch(() => [])
+    const frentes = await frentesEscritos(r).catch(() => [])
     return t.map((c) => ({ ...c, nombre: frentes.find((f) => f.clave === c.frente)?.nombre ?? c.frente }))
   }
   ipcMain.handle(CANALES.chatsTerminados, async (_, ruta: unknown) => chatsTerminados(await proyecto(ruta)))
