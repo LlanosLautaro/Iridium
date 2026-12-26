@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-25, la IA del proyecto cuida lo que gasta al despertarse (T-339, D-418):** (movido de `estado.md` el 2026-12-25) probaste que se despierta sola, todo bien (Q-580). Ahora, si su conversación pesa y pasó más de una hora, sigue en una nueva que sabe lo último que hablaron; si pesa mucho y es reciente, la resume. Para ti es una sola: lo de antes queda arriba, con una línea que lo dice. Si le escribes tú, no cambia nada. Y al reabrir una conversación resumida vuelves a ver lo que hablaron antes del resumen.
+
 **2026-12-25, la IA del proyecto se despierta sola (T-339, D-416):** (movido de `estado.md` el 2026-12-25) tu prueba en el juego salió toda bien (Q-579) y con eso empezó el Director. Cuando terminan los encargos que pediste, o uno se frena, la IA del proyecto te cuenta qué quedó y sigue con lo que falte, sin que le escribas. Todavía no elige trabajo por su cuenta. Solo en los proyectos que trabajan por encargos, con la próxima versión, 1.18.0.
 
 **2026-12-25, la versión nueva ya no se traba al cerrar (T-275):** (movido de `estado.md` el 2026-12-25) encontré por qué algunas noches no entraba: un archivo seguía en uso y el instalador, escondido, esperaba que aceptaras un cartel. Ahora sigue solo y prueba de nuevo. Probado con instaladores de verdad; nada para probar a mano. Tus otras apps lo reciben como novedad del framework.

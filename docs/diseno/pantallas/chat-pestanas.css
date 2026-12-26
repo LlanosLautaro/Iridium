@@ -1,0 +1,18 @@
+/* Las pestañas del chat (frente En paralelo, T-354, R-229): el Director fijo y una por frente, como la barra de proyectos. Pasan a
+   piezas.css al construirlas. Un solo lugar a la derecha del nombre dice cómo está, y es la × cuando ya no hay nada que mirar. */
+.pestanas-chat { display: flex; align-items: stretch; gap: 2px; flex: none; height: var(--alto-barra); padding-right: var(--esp-1); border-bottom: 1px solid var(--borde); overflow: hidden; }
+.pch { display: flex; align-items: center; flex: none; color: var(--texto-3); border-radius: var(--radio-control) var(--radio-control) 0 0; transition: color var(--dur-hover) var(--sale); }
+.pch > [role="tab"], .pch-mas { display: flex; align-items: center; gap: var(--esp-1); height: 100%; padding: 0 var(--esp-2); background: none; border: 0; color: inherit; font: var(--estilo-control); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.pch.con-cerrar > [role="tab"] { padding-right: 2px; }
+.pch:hover, .pch.sin-leer { color: var(--texto); }
+.pch.elegida { color: var(--texto); background: var(--sel-fondo); box-shadow: inset 0 0 0 1px var(--borde-fuerte); clip-path: inset(0 0 -1px 0); }
+.pch > [role="tab"]:focus-visible, .pch-mas:focus-visible { outline-offset: -3px; }
+.pch-lugar { display: grid; place-items: center; width: 14px; height: 14px; flex: none; color: var(--texto-3); }
+.pch-lugar .ic { width: 13px; height: 13px; }
+.pch-lugar .ruedita { color: var(--bien); animation: hl-gira 1.4s linear infinite; }
+.pch-cerrar { display: grid; place-items: center; width: 18px; height: 18px; margin-right: var(--esp-1); padding: 0; background: none; border: 0; border-radius: var(--esp-1); color: var(--texto-3); cursor: pointer; }
+.pch-cerrar .ic { width: 12px; height: 12px; }
+.pch-cerrar:hover { color: var(--texto); background: var(--hover); }
+.pch-mas { margin-left: auto; color: var(--texto-3); border-radius: var(--radio-control); }
+.pch-mas:hover { color: var(--texto); }
+@media (prefers-reduced-motion: reduce) { .pch-lugar .ruedita { animation: none; } }

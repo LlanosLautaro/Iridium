@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-25, la maqueta de las pestañas del chat, hecha (T-354, R-229):** el Director fijo y una por frente, con lo que trabaja, lo que espera y lo que falta leer. Espera tu visto bueno en Q-584. Mientras, sigue PA-I21.
 **2026-12-25, PA-I22 hecha (D-419):** Frentes abre en «Ahora»: quién trabaja, qué espera cada uno y desde cuándo, los turnos, lo que te necesita y Frenar todo; Inicio lo dice en la tarjeta. Se mira en Q-583. Sigue la maqueta de las pestañas del chat (T-354).
 **2026-12-25, PA-I20 hecha (D-418):** al despertar al chat del proyecto, Iridium sigue en su conversación, la resume o abre otra según lo que cueste. PA-I19, probada en tu juego, todo bien (Q-580). Sigue PA-I22, adelantada.
 **2026-12-25, PA-I19 hecha (D-416):** probaste los encargos en tu juego, todo bien (Q-579), y empezó el Director. La IA del proyecto se despierta sola cuando sus encargos terminan o se frenan. La etapa va en seis iteraciones (`director-tecnico.md`). Sigue PA-I20.
@@ -129,7 +130,8 @@
 - [x] Que siga en su conversación, la resuma o abra una nueva, según lo que cueste (T-339, PA-I20, Q-582)
   - [ ] Lo mismo en la conversación de un frente, entre una parte y otra de su encargo (T-339, chico, sola)
 - [x] Ver en Frentes lo que trabaja, la cola, los turnos y Frenar todo (T-339, T-353, PA-I22, Q-583)
-- [ ] La maqueta de las pestañas del chat, una por frente (T-354, mediano, sola)
+- [x] La maqueta de las pestañas del chat, una por frente
+- [ ] Construir las pestañas del chat, una por frente (T-354, Q-584, mediano, sola)
 - [ ] Que reparta solo lo que sigue, con el horario y el uso del avance solo (T-339, PA-I21, grande, sola)
 - [ ] Las notas de un frente a otro y pausar un frente (T-339, PA-I23, mediano, sola)
 - [ ] Lo mismo en el celular (T-339, PA-I24, grande, sola)
@@ -437,6 +439,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-La maqueta de las pestañas del chat, una por frente (T-354, R-229): el chat del proyecto fijo y después los frentes que trabajan o tienen algo sin leer. Va sola hasta su `Q-n`. Después, PA-I21, que reparta solo. Suelto y chico: la regla de PA-I20 para la conversación de un frente.
+PA-I21, que la IA reparta sola lo que sigue. Con tu respuesta a Q-584, antes, construir las pestañas del chat (T-354, `ux.md` › PA-23). Suelto y chico: la regla de PA-I20 para la conversación de un frente.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** `director-tecnico.md`, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

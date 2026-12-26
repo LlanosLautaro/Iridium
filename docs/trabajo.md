@@ -1925,5 +1925,13 @@ Qué tendría que cambiar: que al abrir el proyecto se vea, sin preguntar, qué 
 Hecho el 2026-12-25: era una falla. La IA del frente esperaba un programa, y Frentes solo contaba las IA que escriben; la cola no se mostraba en ningún lado. Ahora Frentes abre en «Ahora», con quién trabaja, qué espera cada uno y desde cuándo, y la tarjeta de Inicio también lo dice (PA-I22, Q-583).
 
 ## T-354 — El chat del proyecto con una pestaña por frente
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-25 · Origen: R-229
-Reemplaza el selector de arriba de la conversación, y lo que PA-18 decía de él. El chat del proyecto va fijo; después, una pestaña por frente que trabaja o tiene algo sin leer, con su nombre, si trabaja o espera algo de fondo, y un ícono si falta leerlo. Van primero los que trabajan o acaban de terminar. Las leídas se quedan hasta que las cierras. Primero, su maqueta.
+Estado: en curso · Frente: En paralelo · Fecha: 2026-12-25 · Origen: R-229
+Reemplaza el selector de arriba de la conversación, y lo que PA-18 decía de él. El chat del proyecto va fijo; después, una pestaña por frente que trabaja o tiene algo sin leer, con su nombre, si trabaja o espera algo de fondo, y un ícono si falta leerlo. Van primero los que trabajan o acaban de terminar. Las leídas se quedan hasta que las cierras. La maqueta está hecha (`diseno/pantallas/chat-pestanas.html`) y espera el visto bueno en Q-584.
+
+## T-355 — Pedir el motor por corrida, sin perder el lugar
+Estado: nueva · Idea: pedido · Fecha: 2026-12-25
+En un juego con cuatro encargos en un día, los encargos pasaron más de la mitad del tiempo esperando turno (14 h 33 de 25 h 51 sumadas). Dos cosas lo alargan. Primero, la carpeta y el motor se toman para todo el encargo y no para una corrida: uno que necesitaba el motor 3 minutos esperó casi 3 horas. Segundo, cuando Iridium devuelve la carpeta para que el encargo rehaga algo porque el proyecto cambió, pierde el lugar y vuelve al final de la cola: pasó 12 veces, y casi siempre volvió a pedirla en pocos segundos. Qué serviría: poder pedir la carpeta y el motor para una sola orden de `correr`, que se suelten solos al terminar; que un encargo devuelto conserve su lugar; y que se lo devuelva solo si lo que cambió en el proyecto toca lo que él va a juntar.
+
+## T-356 — Avisarle al plugin que su sección se ocultó
+Estado: nueva · Idea: pedido · Fecha: 2026-12-25
+Al pasar a otra sección, la página de una vista propia queda montada y oculta, pero no se entera: no le llega ningún evento, document.hidden sigue en falso y sus animaciones siguen corriendo, porque se abre con backgroundThrottling en falso. Un plugin que dibuja en 3D sigue usando la placa de video sin que se vea. La guía dice, además, que con la sección cerrada la página no existe. Haría falta un evento $.al('ocultar', …) (y que 'mostrar' llegue siempre al volver), o dejarle a la vista propia el freno normal del navegador. Visto el 2026-12-25 con la versión de ese día. Mientras tanto, el plugin adivina: frena si pierde el foco y nadie lo toca por 3 segundos.

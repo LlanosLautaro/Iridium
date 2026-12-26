@@ -57,9 +57,9 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-25, las pestañas del chat, en maqueta (T-354, tu R-229):** el Director fijo y una pestaña por frente que trabaja, espera o tiene algo sin leer; las leídas se cierran con su ×. Se construyen con tu visto bueno, en Q-584.
 **2026-12-25, qué trabaja y qué espera, a la vista en Frentes (T-353, D-419):** Frentes abre en «Ahora»: quién trabaja y con qué programa, qué espera cada uno y desde cuándo, los turnos y lo que te necesita, con Detener y Frenar todo. La tarjeta de Inicio también lo dice. No se veía por una falla: solo contaban las IA que escriben, no las que esperan un programa. Lo miras en Q-583.
 **2026-12-25, lo que trabaja, a la vista en el celular (T-351):** el chat, un proyecto y la lista dicen los encargos, las IA de otros frentes y lo que se espera. Lo miras en Q-581.
-**2026-12-25, la IA del proyecto cuida lo que gasta al despertarse (T-339, D-418):** probaste que se despierta sola, todo bien (Q-580). Ahora, si su conversación pesa y pasó más de una hora, sigue en una nueva que sabe lo último que hablaron; si pesa mucho y es reciente, la resume. Para ti es una sola: lo de antes queda arriba, con una línea que lo dice. Si le escribes tú, no cambia nada. Y al reabrir una conversación resumida vuelves a ver lo que hablaron antes del resumen.
 **2026-12-25, cinco ideas evaluadas, esperan tu sí o tu no en Ideas:** recomiendo aprobar T-338 (el aviso en el celular), T-342 (seguir con Codex sin uso de Claude), T-344 (frentes que se esperan) y T-346 (F8 para juegos), y rechazar T-345 (el motor de a uno), que ya la cubren los encargos.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -178,7 +178,15 @@
   - [ ] En «Ahora» se entiende quién trabaja, qué espera cada uno y desde cuándo
   - [ ] Con tu motor abierto y un encargo que lo necesita, «Te necesita» te pide cerrarlo
   - [ ] En Inicio, la tarjeta de tu juego alcanza para saber si hay algo en marcha
+- **Q-584 — ¿Construyo las pestañas del chat como en la maqueta, o cambio algo antes?**
+  Tipo: decisión · Frente: En paralelo
+  Decide: Cómo se elige con quién hablas (`diseno/pantallas/chat-pestanas.html`). Es lo que pediste, y sumé tres cosas: la × aparece solo en las ya leídas que no trabajan ni esperan; las que no entran van en un «+3» al final (`diseno/pantallas/chat-pestanas-muchas.html`), con un punto si falta leer algo ahí; y con el clic derecho cierras todas las leídas juntas. Frena construirlas.
+  Contexto: Sale de tu comentario R-229 (T-354). La maqueta se puede tocar: abre una sin leer, ciérrala y mira las que no entran. Las reglas, en `modulos/paralelo/ux.md` › PA-23 — Una pestaña por frente en el chat.
+  Opciones:
+  A) Así, constrúyelas (recomendada: con el chat en su ancho de siempre se ven el Director y tres frentes, y los que acaban de moverse van primero) — las construyo y reemplazan al selector de arriba del chat; un frente con nombre largo ocupa más y deja menos a la vista
+  B) Así, pero en dos renglones cuando no entran — las construyo sin el «+3»: ves más frentes de una vez, y el chat pierde un renglón de alto
+  C) No, deja el selector de hoy — no las construyo; para saber qué trabaja miras Frentes › Ahora, y para cambiar de chat abres el selector
 
 ## Próximo paso
-Hacer la maqueta de las pestañas del chat, una por frente (T-354, tu R-229), del frente En paralelo. Va sola hasta que la mires. Después, PA-I21: que la IA reparta sola lo que sigue. Esperan tus respuestas Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-570 (Codex en la otra PC). En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular, y en Q-582 y Q-583, en tu juego, la conversación nueva y «Ahora». Solas y chicas: la misma cuenta para la conversación de un frente (PA-I20) y T-352, que una pregunta muestre las capturas de lo que te pide mirar (tu R-228).
-**Leer antes:** `trabajo.md` › T-354, `modulos/paralelo/ux.md` › Parte 7 — El Director y los frentes (T-339) y `modulos/paralelo/estado.md` › Próximo paso.
+PA-I21, del frente En paralelo: que la IA reparta sola lo que sigue. Si ya respondiste Q-584 (las pestañas del chat), antes construirlas (T-354). Esperan tus respuestas Q-584, Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-570 (Codex en la otra PC). En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular, y en Q-582 y Q-583, en tu juego, la conversación nueva y «Ahora». Solas y chicas: la misma cuenta para la conversación de un frente (PA-I20) y T-352, que una pregunta muestre las capturas de lo que te pide mirar (tu R-228).
+**Leer antes:** `modulos/paralelo/estado.md` › Próximo paso, `modulos/paralelo/director-tecnico.md` y, para las pestañas, `modulos/paralelo/ux.md` › PA-23 — Una pestaña por frente en el chat.
