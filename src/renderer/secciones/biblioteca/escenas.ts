@@ -5,13 +5,13 @@
 export const TARJETA = `
 <div class="hoja"><div class="panel">
   <div class="titulo">Proyecto Alfa</div>
-  <div class="fila activa"><i></i>Editor de notas<span>en curso</span></div>
-  <div class="fila"><i></i>Exportar a PDF<span>pendiente</span></div>
+  <div class="fila activa"><i></i><b>Editor de notas</b><span>en curso</span></div>
+  <div class="fila"><i></i><b>Exportar a PDF</b><span>pendiente</span></div>
   <div class="boton">Seguir</div>
 </div></div>`
 
 export const CSS_TARJETA = `
-:host { display: block; }
+:host { display: block; container-type: inline-size; }
 .hoja { position: absolute; inset: 0; box-sizing: border-box; display: flex; align-items: center; padding: 16px;
   background: var(--fondo-imagen), var(--fondo); color: var(--texto); font: var(--estilo-cuerpo); }
 .panel { flex: 1; min-width: 0; box-sizing: border-box; padding: 12px; background: var(--superficie);
@@ -24,10 +24,18 @@ export const CSS_TARJETA = `
 .fila.activa { background: var(--acento-tenue); }
 .fila i { width: 7px; height: 7px; border-radius: 50%; background: var(--borde-control); flex: none; }
 .fila.activa i { background: var(--acento); box-shadow: var(--brillo-acento); }
-.fila span { margin-left: auto; font: var(--estilo-meta); color: var(--texto-3); }
+.fila b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: inherit; }
+.fila span { flex: none; margin-left: auto; font: var(--estilo-meta); color: var(--texto-3); }
 .fila.activa span { color: var(--texto-2); }
 .boton { width: fit-content; margin-top: 8px; padding: 4px 14px; border-radius: var(--radio-control);
   background: var(--principal); color: var(--sobre-principal); }
+/* Con la ventana chica y la letra agrandada, menos aire: los nombres se leen enteros. */
+@container (max-width: 280px) {
+  .hoja { padding: 6px; }
+  .panel { padding: 10px 6px; }
+  .titulo { padding-left: 4px; }
+  .fila { gap: 5px; padding: 4px; }
+}
 `
 
 const LINEAS = ['0x3F2A  ok', 'sync 12/40', 'leer  docs/', '0x91C0  ok', 'armar  1.4', 'sync 13/40'].join(

@@ -90,6 +90,17 @@ export function muestraDeArchivo(ruta: string, texto: string): MuestraCatalogo |
   return { que: 'estilo', ruta, clave, nombre, detalle: mayusculaInicial(frase), ...partes, unaVez }
 }
 
+/** Por qué un archivo `.css` de un catálogo no se puede mostrar (sin aviso, su muestra faltaría y nadie lo sabría), o null. */
+export function problemaDeMuestra(ruta: string, texto: string): string | null {
+  if (!/\.css$/i.test(ruta)) return null
+  const reglas = texto.replace(/\/\*[\s\S]*?\*\//g, '')
+  if (reglas.split('{').length !== reglas.split('}').length)
+    return `\`${ruta}\` tiene una llave sin cerrar o de más: su muestra no se ve bien`
+  if (!muestraDeArchivo(ruta, texto))
+    return `\`${ruta}\` no se puede mostrar: un estilo lleva sus tokens en \`:root\` y un movimiento, su ficha con \`Grupo: movimiento\``
+  return null
+}
+
 /** «Solo a pedido» si su **Se aplica:** lo dice. */
 export function soloAPedido(e: Pick<EntradaVista, 'seAplica'>): boolean {
   return /\bsolo\b[^.;]*\b(pedido|pide)\b/i.test(e.seAplica ?? '')

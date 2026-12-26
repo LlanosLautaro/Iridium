@@ -2,6 +2,7 @@
 // índice (`SKILL.md`) y una entrada por tema en la carpeta de su área. Este lector dice qué datos tiene cada entrada y
 // qué está mal; lo usan el control (en el repo de Iridium) y sus pruebas (D-086).
 
+import { problemaDeMuestra } from '../../compartido/biblioteca'
 import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
 
 export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/plugins/iridium/skills/biblioteca'
@@ -92,12 +93,13 @@ export function entradasDelIndice(indice: string): { archivo: string; linea: num
 /**
  * Revisa la biblioteca: cada entrada con sus datos y en un área, y el índice que nombra todas y ninguna de más.
  * @param entradas los `.md` de la biblioteca salvo el índice, con la ruta relativa a su carpeta.
- * @param archivos los demás archivos (los `.css` de un catálogo), con la ruta relativa a su carpeta.
+ * @param archivos los demás archivos (los `.css` de un catálogo), con la ruta relativa a su carpeta; con su texto, se
+ *   revisa además que su muestra se pueda ver.
  */
 export function revisarBiblioteca(
   indice: string | null,
   entradas: readonly { ruta: string; texto: string }[],
-  archivos: readonly string[] = [],
+  archivos: readonly (string | { ruta: string; texto: string })[] = [],
 ): ProblemaBiblioteca[] {
   const problemas: ProblemaBiblioteca[] = []
   const mal = (archivo: string, linea: number | null, texto: string) =>
@@ -142,7 +144,13 @@ export function revisarBiblioteca(
       mal(ruta, null, `tiene ${lineas.length} líneas; con más de ${MAXIMO_LINEAS}, se parte en dos`)
   }
   const existen = new Set(entradas.map((e) => e.ruta))
-  for (const p of revisarArchivos(entradas, archivos)) problemas.push(p)
+  const rutas = archivos.map((a) => (typeof a === 'string' ? a : a.ruta))
+  for (const p of revisarArchivos(entradas, rutas)) problemas.push(p)
+  for (const a of archivos) {
+    const entrada = typeof a === 'string' ? null : entradaDeArchivo(a.ruta)
+    const falla = typeof a === 'string' ? null : problemaDeMuestra(a.ruta, a.texto)
+    if (entrada && falla) mal(entrada, null, falla)
+  }
   const nombradas = entradasDelIndice(indice)
   for (const n of nombradas)
     if (!existen.has(n.archivo)) mal('SKILL.md', n.linea, `nombra \`${n.archivo}\`, que no existe`)

@@ -40,6 +40,7 @@
   gap: var(--esp-1) var(--esp-4);
   font-size: var(--tam-chico);
   color: var(--texto-2);
+  overflow-wrap: anywhere;
 }
 .bi-datos a {
   color: var(--enlace);
@@ -92,6 +93,12 @@
   overflow: hidden;
   border: 1px solid var(--borde);
   border-radius: var(--radio-bloque);
+  /* Los colores son lo que se elige: el contraste alto de Windows no los cambia. */
+  forced-color-adjust: none;
+}
+/* Angosta (la ventana chica con la letra grande), la tarjeta de ejemplo entra entera igual. */
+.bi-grilla.estilos .bi-lamina {
+  min-height: 12rem;
 }
 .bi-muestra figcaption {
   display: flex;

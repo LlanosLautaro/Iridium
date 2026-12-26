@@ -86,7 +86,8 @@ describe('la biblioteca de Iridium', () => {
       'recetas/apk-al-celular.md',
       'recetas/pruebas-sin-ventanas.md',
     ])
-    expect(revisarBiblioteca(indiceReal, entradasReales, archivosReales)).toEqual([])
+    const conTexto = archivosReales.map((ruta) => ({ ruta, texto: leer(ruta) }))
+    expect(revisarBiblioteca(indiceReal, entradasReales, conTexto)).toEqual([])
   })
 
   it('un archivo de una entrada va en la carpeta con su nombre y la entrada lo nombra (D-370)', () => {
@@ -102,6 +103,23 @@ describe('la biblioteca de Iridium', () => {
     ])
     for (const suelto of ['diseno/azul.css', 'diseno/otra/azul.css', 'diseno/una/mas/azul.css', 'azul.css'])
       expect(con('', [suelto]).join('\n'), suelto).toContain('va en la carpeta con el nombre de su entrada')
+  })
+
+  it('un archivo de un catálogo que no se puede mostrar lo dice su entrada', () => {
+    const ruta = 'diseno/una/azul.css'
+    const con = (texto: string) =>
+      revisarBiblioteca(
+        INDICE,
+        [{ ruta: 'diseno/una.md', texto: buena('catálogo', `El archivo: \`${ruta}\`.\n`) }],
+        [{ ruta, texto }],
+      ).map((p) => `${p.archivo} ${p.texto}`)
+    expect(
+      con('/* Azul: frío. */\n:root {\n  --fondo: #001; /* una { suelta en un comentario */\n}\n'),
+    ).toEqual([])
+    expect(con('/* MV-1 · Azul\n   Grupo: movimiento */\n.azul { color: var(--acento); }')).toEqual([])
+    expect(con('').join()).toContain('diseno/una.md `diseno/una/azul.css` no se puede mostrar')
+    expect(con('.azul { color: red; }').join()).toContain('no se puede mostrar')
+    expect(con(':root {\n  --fondo: #001;\n').join()).toContain('una llave sin cerrar')
   })
 
   it('el catálogo de estilos trae los cuatro de la primera tanda, con las mismas variables y su uso (D-369)', () => {

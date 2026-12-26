@@ -162,3 +162,69 @@ test('la parte de juegos: su área con sus entradas, que se abren enteras y entr
     await win.keyboard.press('Escape')
   }
 })
+
+test('calidad: con el contraste alto de Windows cada estilo conserva sus colores', async () => {
+  await win.emulateMedia({ forcedColors: 'active' })
+  await abrir('Estilos para empezar una dirección')
+  await expect(win.locator('.bi-muestra')).toHaveCount(4)
+  const colores = await win.locator('.bi-muestra').evaluateAll((f) =>
+    f.map((x) => {
+      const raiz = x.querySelector('.bi-lamina')?.shadowRoot
+      const de = (s: string) => getComputedStyle(raiz?.querySelector(s) as Element).backgroundColor
+      return [de('.hoja'), de('.boton')]
+    }),
+  )
+  expect(new Set(colores.map((c) => c[0])).size).toBe(4)
+  expect(colores[2]).toEqual(['rgb(244, 239, 228)', 'rgb(156, 59, 34)'])
+  await win.screenshot({ path: 'test-results/t289-contraste-alto.png' })
+})
+
+/** Las filas de las tarjetas con el nombre recortado («Exportar a…»). */
+const recortados = () =>
+  win
+    .locator('.bi-muestra')
+    .evaluateAll((figuras) =>
+      figuras.flatMap((f) =>
+        [...(f.querySelector('.bi-lamina')?.shadowRoot?.querySelectorAll('.fila b') ?? [])]
+          .filter((b) => b.scrollWidth > b.clientWidth)
+          .map((b) => `${(f as HTMLElement).dataset.muestra}: ${b.textContent}`),
+      ),
+    )
+
+test('calidad: al 150 % en la ventana de 1024 y con el chat al máximo, los nombres se leen enteros', async () => {
+  // Lo que queda de la ventana de 1024 con la letra al 150 %, y el chat en la mitad de la zona.
+  await win.setViewportSize({ width: 683, height: 467 })
+  await win.addStyleTag({ content: 'html, body, #root { min-width: 0 !important } :root { --zoom: 1.5 }' })
+  for (const titulo of ['Estilos para empezar una dirección', 'Movimientos que dicen algo']) {
+    await abrir(titulo)
+    await expect(win.locator('.bi-muestra').first()).toBeVisible()
+    await win
+      .locator('main.trabajo')
+      .evaluate((m) => (m as HTMLElement).style.setProperty('--ancho-chat', '900px'))
+    const ancho = await win
+      .locator('.bi-lamina')
+      .first()
+      .evaluate((l) => l.clientWidth)
+    expect(ancho).toBeLessThan(260)
+    expect(await cortadas()).toEqual([])
+    expect(await recortados()).toEqual([])
+    const sobra = await win.locator('.bi-cuerpo').evaluate((c) => c.scrollWidth - c.clientWidth)
+    expect(sobra, titulo).toBeLessThanOrEqual(0)
+    await win.keyboard.press('Escape')
+  }
+})
+
+test('calidad: con la letra agrandada en la ventana mínima ninguna tarjeta se corta', async () => {
+  // La ventana de 1024 al 150 %, y a cada ancho en que puede quedar la grilla.
+  await win.setViewportSize({ width: 1024, height: 700 })
+  await abrir('Estilos para empezar una dirección')
+  await expect(win.locator('.bi-muestra')).toHaveCount(4)
+  for (let ancho = 180; ancho <= 760; ancho += 20) {
+    await win.locator('.bi-muestras').evaluate((m, a) => {
+      ;(m as HTMLElement).style.width = `${a}px`
+    }, ancho)
+    // La vista no deja más ancho que el suyo: ahí la grilla queda en el máximo real.
+    const entra = await win.locator('.bi-cuerpo').evaluate((c, a) => a <= c.clientWidth - 64, ancho)
+    if (entra) expect(await cortadas(), `con ${ancho} px`).toEqual([])
+  }
+})

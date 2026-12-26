@@ -102,6 +102,10 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-25, qué trabaja y qué espera, a la vista en Frentes (T-353, D-419):** (movido de `estado.md` el 2026-12-26) Frentes abre en «Ahora»: quién trabaja y con qué programa, qué espera cada uno y desde cuándo, los turnos y lo que te necesita, con Detener y Frenar todo. La tarjeta de Inicio también lo dice. No se veía por una falla: solo contaban las IA que escriben, no las que esperan un programa. Lo miras en Q-583.
+
+**Tu R-230, cerrado:** (movido de `estado.md` el 2026-12-26) la sesión que esperaba sin que se viera ya se ve con la versión 1.18.27, en su pestaña y en Frentes › Ahora.
+
 **2026-12-25, lo que trabaja, a la vista en el celular (T-351):** (movido de `estado.md` el 2026-12-25) el chat, un proyecto y la lista dicen los encargos, las IA de otros frentes y lo que se espera. Lo miras en Q-581.
 
 **2026-12-25, la IA del proyecto cuida lo que gasta al despertarse (T-339, D-418):** (movido de `estado.md` el 2026-12-25) probaste que se despierta sola, todo bien (Q-580). Ahora, si su conversación pesa y pasó más de una hora, sigue en una nueva que sabe lo último que hablaron; si pesa mucho y es reciente, la resume. Para ti es una sola: lo de antes queda arriba, con una línea que lo dice. Si le escribes tú, no cambia nada. Y al reabrir una conversación resumida vuelves a ver lo que hablaron antes del resumen.

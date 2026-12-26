@@ -1,7 +1,7 @@
 # Estado del módulo: Biblioteca
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-23
+**Última actualización:** 2026-12-26
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css`
 
@@ -15,10 +15,11 @@
 | 5. Diseño técnico | descartado (el cambio de `Solo si:` es chico; va en el log de PL-I1) | — |
 | 6. UI (solo si hay piezas nuevas) | descartado (sin interfaz) | — |
 | 7. Construcción | hecho (PL-I1, probada en Q-327) | este archivo |
-| 8. Calidad | hecho (2026-11-27; la de la vista, 2026-12-03) | este archivo |
-| 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
+| 8. Calidad | hecho (2026-11-27; la de la vista, 2026-12-03; la de los catálogos vivos, 2026-12-26, `evidencia/PL-calidad.md`) | este archivo |
+| 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**Cerrado el 2026-12-26 (1.19.0, avance solo).** El repaso de los catálogos vivos encontró y arregló tres cosas: con el contraste alto de Windows los cuatro estilos se veían iguales, con la letra agrandada en una ventana chica la tarjeta de ejemplo se cortaba, y un archivo mal escrito desaparecía sin aviso. El frente sigue recibiendo trabajo: lo que enseñe el juego en marcha y, si la apruebas, usar un estilo en un proyecto (T-318).
 **PL-I13 hecha (2026-12-23, avance solo):** la parte de juegos. Ocho entradas con lo que ya enseñó el juego en marcha: hacer primero un borrador que se juega, elegir el motor, armar un mundo que no se repite, historia y gente con memoria, arte gratis con sus licencias, sonido y combate justo, fluidez y guardado, y un jugador automático que prueba el juego solo. Un proyecto de tipo juego las encuentra; una app, no. T-149 hecho.
 **PL-I12 hecha (2026-12-22, avance solo):** los catálogos se ven vivos. Al abrir «Estilos para empezar una dirección», los cuatro estilos sobre la misma tarjeta; en «Movimientos que dicen algo», los seis moviéndose, con «Verlo sin movimiento». Salen de los mismos archivos que usa la IA. T-289 hecho; lo miras en Q-547. Verlos en grande y «Usar en un proyecto» quedó como idea (T-318).
 **PL-I11 hecha (2026-12-19, avance solo):** el catálogo de estilos y movimiento, segunda tanda de D-369. Dos entradas nuevas en la biblioteca: «Estilos para empezar una dirección» (Negro de instrumento, Vidrio esmerilado, Papel y tinta y Consola de película, cada uno un archivo de tokens con las mismas variables, su uso y su contraste calculado, y cuándo va y cuándo no) y «Movimientos que dicen algo» (pulso, brillo, luz que cruza, entrada escalonada, barrido de radar y datos que corren, cada uno una pieza con su ficha y su versión quieta). Sus archivos van al lado de la entrada y la IA los pide con el conector (D-370). T-143 hecho; verlos vivos en Iridium es una idea nueva (T-289).
@@ -95,7 +96,7 @@
 - [x] Ver vivos en la Biblioteca los estilos y los movimientos, con «Verlo sin movimiento» (T-289, PL-I12)
   - [x] Mirar los estilos y los movimientos vivos (Q-547)
 - [x] La parte de juegos: lo propio de un juego (historia, arte, mundo, motor), partiendo de lo que ya aprendió el juego en marcha (T-149, PL-I13, D-399)
-- [ ] La calidad de los catálogos vivos y cerrar el frente (chico, sola)
+- [x] La calidad de los catálogos vivos y cerrar el frente
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -122,6 +123,25 @@
 | PL-I13 | La parte de juegos: ocho entradas por tema, solo para juegos (T-149, D-399) | hecho |
 
 ## Log de iteraciones
+### Calidad de los catálogos vivos (paso 8, 2026-12-26, avance solo)
+**Criterios (escritos antes de arreglar):**
+1. Con el contraste alto de Windows, en «Estilos para empezar una dirección» las cuatro tarjetas conservan sus colores y se distinguen; el resto de Iridium sigue el contraste alto.
+2. Con la letra agrandada (Ctrl+= hasta 150 %) en la ventana de 1024, y con el chat ensanchado al máximo, ninguna tarjeta de estilo ni ningún movimiento se corta ni se sale de su lámina.
+3. Si un archivo de un catálogo está vacío, o le falta cerrar una llave, su fila en la lista dice «mal escrita» y la entrada abierta dice qué archivo es y qué le falta; las demás muestras se ven igual.
+4. Todo lo de antes sigue: los cuatro estilos y los seis movimientos vivos, «Verlo sin movimiento» y «Verlo con movimiento» con el teclado, y Escape vuelve a la misma fila.
+
+**Encontrado y arreglado:**
+- **Contraste alto de Windows:** reemplazaba los colores de las muestras y los cuatro estilos quedaban iguales. Las láminas conservan los suyos (`forced-color-adjust`); lo demás sigue el contraste alto.
+- **La tarjeta angosta:** por debajo de unos 245 px de ancho se salía de su lámina. La lámina tiene ahora un alto mínimo y, angosta, menos aire, así los nombres se leen enteros con la letra al 150 % y el chat al máximo (lo encontró el evaluador).
+- **La línea de la fuente** con una dirección larga corría la entrada de costado en ese mismo caso (lo vio el evaluador); ahora se parte.
+- **Un archivo que no se puede mostrar** (vacío, sin `:root` ni `Grupo: movimiento`, o con una llave sin cerrar) dejaba al catálogo con una muestra menos o mal dibujada y nada lo decía. Ahora lo marca el control y la entrada se ve «mal escrita» con el motivo (`problemaDeMuestra`); el índice de la biblioteca lo dice.
+
+**Ya andaba:** el nombre y la frase de cada muestra para el lector de pantalla, el foco en el botón al tocarlo, los archivos con BOM o CRLF, y uno nombrado que falta. **Seguridad (P2):** sin superficie nueva. **Sin novedad:** ningún proyecto tiene que hacer nada.
+
+**Pruebas:** `tests/pl-biblioteca.test.ts` (el archivo que no se puede mostrar) y `tests/e2e/t289-catalogo-vivo.spec.ts` (contraste alto; al 150 % con el chat al máximo; la tarjeta a cada ancho desde 180 px). Vitest entero: 3032 en verde; en la última pasada, con el evaluador a la vez, fallaron tres de otras partes (volumen, publicar), que pasan solas; las once de Playwright de la Biblioteca, bien; typecheck sin errores.
+
+**Evaluador:** `evidencia/PL-calidad.md`, dos vueltas: en la primera, 3 de 4 (los nombres recortados al 150 % con el chat al máximo); arreglado, andan los 4. El contraste alto y el archivo mal escrito no los repitió en la segunda. De paso vio «Abrir carpeta» cortado con la letra al 150 %: va en la ronda de UX (T-359). Sin prueba para el usuario: no quedó nada que necesite su ojo.
+
 ### PL-I13 — La parte de juegos
 **Leer antes:** `definicion-biblioteca.md` › Las partes; `decisiones.md` › D-082.
 **Criterios (escritos antes de construir, 2026-12-23):**
@@ -333,5 +353,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-La calidad de los catálogos vivos y cerrar el frente: los estilos y los movimientos ya los miraste, todo bien (Q-547). Lo que enseñe el juego en marcha de acá en más (la arquitectura, el motor con el que sigue) se suma a la entrada de su tema. La biblioteca no lo nombra (D-082).
-**Leer antes:** `respuestas/Q-547.md`; este archivo › PL-I12.
+Nada por hacer: el frente está completo. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+**Leer antes:** `definicion-biblioteca.md`, si se suma una entrada.

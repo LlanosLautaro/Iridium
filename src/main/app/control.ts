@@ -120,13 +120,16 @@ async function leerBiblioteca(ruta: string): Promise<NonNullable<ArchivosControl
 }
 
 /** Los archivos que no son `.md` (los `.css` de un catálogo), con la ruta relativa a `raiz` y `/`. */
-async function otrosArchivos(raiz: string, carpeta: string): Promise<string[]> {
-  const r: string[] = []
+async function otrosArchivos(raiz: string, carpeta: string): Promise<{ ruta: string; texto: string }[]> {
+  const r: { ruta: string; texto: string }[] = []
   for (const e of await entradas(carpeta)) {
     const completa = join(carpeta, e.name)
     if (e.isDirectory()) r.push(...(await otrosArchivos(raiz, completa)))
     else if (e.isFile() && !e.name.toLowerCase().endsWith('.md'))
-      r.push(relative(raiz, completa).replaceAll('\\', '/'))
+      r.push({
+        ruta: relative(raiz, completa).replaceAll('\\', '/'),
+        texto: (await textoSiExiste(completa)) ?? '',
+      })
   }
   return r
 }

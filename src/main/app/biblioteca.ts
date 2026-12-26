@@ -77,11 +77,7 @@ async function leerTodo(carpeta: string): Promise<{
   if (indice === null) return null
   // Los archivos de una entrada (los `.css` de un catálogo), al lado de ella: la IA los pide por su ruta.
   const archivos = await markdowns(carpeta, carpeta, true)
-  const problemas = revisarBiblioteca(
-    indice,
-    leidas,
-    archivos.map((a) => a.ruta),
-  )
+  const problemas = revisarBiblioteca(indice, leidas, archivos)
   const de = (ruta: string) => problemas.filter((p) => p.archivo === ruta).map((p) => p.texto)
   // Lo que está fuera de un área no es una entrada: el control ya lo marca en el repo de Iridium.
   // En el orden del índice: las áreas como sus filtros y, en cada una, como las nombra; las que no nombra, al final.
