@@ -59,7 +59,8 @@
 ## En qué estamos ahora
 **2026-12-25, el chat tiene una pestaña por frente (T-354, tu R-229, D-420):** el Director va fijo; después, cada frente con su marca si trabaja, espera algo o te falta leerlo. Las que no entran bajan a otro renglón, como elegiste en Q-584. Un encargo que termina deja su pestaña para que leas qué hizo, hasta que la cierras. Reemplaza al selector. Lo miras en Q-585.
 **2026-12-25, qué trabaja y qué espera, a la vista en Frentes (T-353, D-419):** Frentes abre en «Ahora»: quién trabaja y con qué programa, qué espera cada uno y desde cuándo, los turnos y lo que te necesita, con Detener y Frenar todo. La tarjeta de Inicio también lo dice. No se veía por una falla: solo contaban las IA que escriben, no las que esperan un programa. Lo miras en Q-583.
-**2026-12-25, cinco ideas evaluadas, esperan tu sí o tu no en Ideas:** recomiendo aprobar T-338 (el aviso en el celular), T-342 (seguir con Codex sin uso de Claude), T-344 (frentes que se esperan) y T-346 (F8 para juegos), y rechazar T-345 (el motor de a uno), que ya la cubren los encargos.
+**2026-12-26, diez ideas evaluadas esperan tu sí o tu no en Ideas.** De hoy, recomiendo aprobar las cinco: T-349 (un mouse propio para Claude, empezando por una prueba), T-350 (los comandos plegados en el celular), T-355 (menos espera por el motor), T-356 (avisarle a un plugin que se ocultó) y T-357 (dos motores livianos a la vez, midiendo antes). De ayer, aprobar T-338, T-342, T-344 y T-346, y rechazar T-345.
+**Tu R-230, cerrado:** la sesión que esperaba sin que se viera ya se ve con la versión 1.18.27, en su pestaña y en Frentes › Ahora.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas

@@ -1900,10 +1900,14 @@ Al actualizar, Iridium decía que un proyecto estaba trabajando y no se veía en
 Hecho el 2026-12-25: mientras corre, la pestaña dice «Trabajando» y la tarjeta «Avanzando sola» con el título del encargo. «Esperar» y Actualizar solo también lo esperan, y la pregunta dice que sigue solo al volver a abrir. Llega con la próxima versión.
 
 ## T-349 — hacer que claude tenga su propio mouse
-Estado: nueva · Idea: usuario · Fecha: 2026-12-25
+Estado: nueva · Idea: usuario · Frente: Paridad · Fecha: 2026-12-25
+Evaluada el 2026-12-26: mediano, del frente Paridad (Usar la PC); la primera parte, una prueba, puede ir sola. Windows tiene un solo mouse, y la herramienta con que Claude usa la PC mueve el tuyo: hoy Iridium solo evita que dos IA lo usen a la vez (T-166). Hay dos caminos por probar: tocar los botones de una app sin mover el mouse, que no va a servir en todas (un juego, por ejemplo), o darle a Claude un escritorio aparte, que pesa más y no ve tus ventanas abiertas. Según lo que dé la prueba, eliges cuál se construye.
+Recomendación: aprobar — podrías seguir usando la PC mientras Claude prueba algo en ella. Se empieza por la prueba, que dice en qué apps anda, antes de construir nada.
 
-## T-350 — Los comandos en el chat de Android no se están colapsando como los de desktop
-Estado: nueva · Idea: usuario · Fecha: 2026-12-25
+## T-350 — Los comandos del chat, plegados en el celular
+Estado: nueva · Idea: usuario · Frente: Android · Fecha: 2026-12-25
+Evaluada el 2026-12-26: chico, del frente Android, y puede ir sola. Leído en el código: el celular muestra cada comando en su renglón y nunca los junta; en la PC, al terminar la respuesta quedan plegados en «Proceso». Falta hacer lo mismo en el celular: a la vista mientras trabaja, y al terminar, en una línea que se abre al tocarla. Se comprueba en el Android emulado.
+Recomendación: aprobar — en una pantalla chica molesta más que en la PC: hoy hay que pasar por todos los comandos para llegar a la respuesta.
 
 ## T-351 — Ver en el celular todo lo que trabaja
 Estado: hecho · Frente: Android · Fecha: 2026-12-25 · Origen: tu mensaje en el chat
@@ -1931,15 +1935,21 @@ Reemplaza el selector de arriba de la conversación, y lo que PA-18 decía de é
 Hecho el 2026-12-25: las pestañas reemplazan al selector, y las que no entran bajan a otro renglón, como elegiste en Q-584. Un frente que termina y cierra su copia deja su pestaña para leerla (PA-I25, D-420, Q-585).
 
 ## T-355 — Pedir el motor por corrida, sin perder el lugar
-Estado: nueva · Idea: pedido · Fecha: 2026-12-25
+Estado: nueva · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-25
+Evaluada el 2026-12-26: mediano, del frente En paralelo, y puede ir sola si se acota a dos cosas: pedir la carpeta y el motor para una sola orden, que se sueltan al terminar, y que un encargo devuelto conserve su lugar. Leído en el código: una orden ya puede pedir solo el motor, pero no junto con la carpeta, y al devolver un encargo su pedido se borra. La tercera, devolverlo solo si lo que cambió toca lo suyo, queda afuera: aflojaría la prueba de todo junto que pide D-415, y dos cambios en archivos distintos también pueden romperse entre sí.
+Recomendación: aprobar — tus frentes pasaron más de la mitad del tiempo esperando, y estas dos cosas atacan esa espera sin dejar de probar lo que entra al juego.
 En un juego con cuatro encargos en un día, los encargos pasaron más de la mitad del tiempo esperando turno (14 h 33 de 25 h 51 sumadas). Dos cosas lo alargan. Primero, la carpeta y el motor se toman para todo el encargo y no para una corrida: uno que necesitaba el motor 3 minutos esperó casi 3 horas. Segundo, cuando Iridium devuelve la carpeta para que el encargo rehaga algo porque el proyecto cambió, pierde el lugar y vuelve al final de la cola: pasó 12 veces, y casi siempre volvió a pedirla en pocos segundos. Qué serviría: poder pedir la carpeta y el motor para una sola orden de `correr`, que se suelten solos al terminar; que un encargo devuelto conserve su lugar; y que se lo devuelva solo si lo que cambió en el proyecto toca lo que él va a juntar.
 
 ## T-356 — Avisarle al plugin que su sección se ocultó
-Estado: nueva · Idea: pedido · Fecha: 2026-12-25
+Estado: nueva · Idea: pedido · Frente: Plugins · Fecha: 2026-12-25
+Evaluada el 2026-12-26: chico, del frente Plugins, y puede ir sola. Leído en el código: Iridium ya sabe cuándo la sección de un plugin deja de verse, pero no se lo dice. Falta avisarle al ocultarse y al volver, y corregir la guía, que dice que la página se cierra. El freno del navegador no conviene: se sacó a propósito para que Enlaces siga andando con Iridium tapado por otra ventana (T-283).
+Recomendación: aprobar — un plugin con dibujos en 3D dejaría de gastar la placa de video cuando no lo miras, y es un cambio chico.
 Al pasar a otra sección, la página de una vista propia queda montada y oculta, pero no se entera: no le llega ningún evento, document.hidden sigue en falso y sus animaciones siguen corriendo, porque se abre con backgroundThrottling en falso. Un plugin que dibuja en 3D sigue usando la placa de video sin que se vea. La guía dice, además, que con la sección cerrada la página no existe. Haría falta un evento $.al('ocultar', …) (y que 'mostrar' llegue siempre al volver), o dejarle a la vista propia el freno normal del navegador. Visto el 2026-12-25 con la versión de ese día. Mientras tanto, el plugin adivina: frena si pierde el foco y nadie lo toca por 3 segundos.
 
 ## T-357 — Dos motores a la vez si son livianos
-Estado: nueva · Idea: pedido · Fecha: 2026-12-25
+Estado: nueva · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-25
+Evaluada el 2026-12-26: mediano, del frente En paralelo; conviene después de T-355, porque las dos cambian cómo se reparte el motor. Cambia una regla vigente: el motor es uno por vez en toda la PC (D-415). Primero hay que medir en tu PC cuánta memoria y placa piden dos proyectos chicos abiertos a la vez, porque Iridium hoy no mira ninguna de las dos; esa medición puede ir sola. Saber si estás jugando también falta: hoy solo reconoce un motor que abriste tú.
+Recomendación: aprobar — dos partes del juego que no comparten nada dejarían de esperarse. Si la medición muestra que tu PC no aguanta dos, no se construye y el motor sigue de a uno.
 Un juego empieza a trabajar cada parte en un proyecto chico de Unreal separado (solo manos, solo árboles). Hoy el motor es uno solo en toda la PC, así que dos frentes que no comparten nada se esperan igual. Haría falta que un encargo pueda pedir el motor como «liviano» y que Iridium deje hasta dos livianos juntos, sin ventanas a la vista; el pedido normal seguiría siendo exclusivo, para medir la fluidez o abrir el juego entero. Convendría frenar el segundo si queda poca memoria o de placa, o si el usuario está jugando.
 
 ## T-358 — Que la noche avance en todos los proyectos
