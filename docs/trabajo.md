@@ -1985,3 +1985,23 @@ Medido el 2026-12-26: las guías de cada hito y las de la Biblioteca ya se leen 
 Qué cambiaría: el principal queda con lo que vale siempre (dónde estás, las reglas, cómo se cierra, el índice); el método de cada tipo (app y herramienta, juego, espacio) y los formatos largos pasan a archivos que se leen al usarlos. Los formatos y su control no cambian.
 Evaluada el 2026-12-26: mediano, del Núcleo (el framework), y puede ir sola. El riesgo es que la IA no abra a tiempo lo que ya no tiene delante: se comprueba con un proyecto de prueba de cada tipo, antes y después, mirando que siga los formatos y cuánto carga al empezar.
 Recomendación: aprobar — cada conversación empezaría más liviana y rendiría más tu uso, sin perder reglas.
+
+## T-364 — Dos guías de juegos para la Biblioteca
+Estado: nueva · Idea: pedido · Fecha: 2026-12-26
+Un juego hizo dos guías generales, que no lo nombran y pueden servir a otros: una de diseño de mapas (según el tipo de juego y cómo reparten las cosas varios mapas conocidos) y otra de esqueletos y animaciones (qué huesos hacen falta, qué se piensa antes y qué revisar). Están en la carpeta de investigación de ese proyecto. Las revisó otra IA; algunas fuentes no se pudieron abrir y van marcadas. Podrían sumarse a la parte de juegos de la Biblioteca.
+
+## T-365 — La entrega de un encargo, ordenada y revisada
+Estado: nueva · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-26 · Origen: T-339
+Contada en el chat (sus palabras, en la nota). Hoy un encargo se cierra con un resumen libre y Iridium no mira si pasó por el evaluador.
+Medido el 2026-12-26 en un juego: de 22 encargos cerrados, 20 pasaron por el evaluador; en al menos 8 de esos, lo último que se corrigió no lo volvió a mirar nadie, y el aviso queda perdido en un resumen de hasta 2600 letras.
+Qué cambiaría: (1) `encargo_cerrar` pide partes fijas: qué quedó, el informe del evaluador o por qué no lleva, lo corregido que nadie volvió a mirar, lo que falta con sus Q-n y lo que le toca al chat del proyecto. (2) Iridium revisa sin IA que el informe exista y esté bien escrito, que lo que falló ahí figure en la entrega y que las Q-n nombradas existan; si no, no deja cerrar y dice qué corregir. (3) Suma solo los archivos que se cambiaron fuera del encargo. (4) Al despertar, el chat del proyecto compara la entrega con lo que encargó antes de contarla. (5) Al dejar un encargo se dice si lleva evaluador.
+Afuera: otro conector, un modelo que valide formatos, que Iridium lance al evaluador y un chat nuevo obligatorio (ya decide el costo, D-418).
+Evaluada el 2026-12-26: mediano, del frente En paralelo, y puede ir sola. La contrastó otra IA y llegó a lo mismo.
+Recomendación: aprobar — sabrías qué quedó sin comprobar en cada encargo, y ninguno se cerraría salteando al evaluador sin decirlo.
+
+## T-366 — Instrucciones propias para la IA de un encargo
+Estado: nueva · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-26 · Origen: T-363
+Contada en el chat, junto con la entrega ordenada. Hoy la IA de un encargo recibe unas reglas propias, pero sumadas al framework entero (unas 78 mil letras, 20 a 25 mil tokens estimados), que en los 24 encargos mirados cargó siempre.
+Qué cambiaría: recibe una guía corta con lo suyo (los documentos de su frente, cómo anotar preguntas y trabajo, las reglas de la copia, el evaluador, cómo entregar) y no los hitos, la ficha, el Mapa, los plugins ni cómo empezar un proyecto. Tiene que ser una parte del mismo framework, no una copia, para que no digan cosas distintas.
+Evaluada el 2026-12-26: mediano, del frente En paralelo, y puede ir sola después de T-363, que parte el framework en pedazos. El riesgo es que escriba mal algún formato que ya no tiene delante: se comprueba con encargos de prueba, antes y después.
+Recomendación: aprobar — cada encargo empezaría más liviano y con menos reglas que no son para él; conviene junto con T-363.
