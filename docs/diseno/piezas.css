@@ -334,7 +334,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .texto-doc td:last-child { overflow-wrap: anywhere; } /* la última columna, la del texto largo, sí corta una dirección que no entra */
 .texto-doc strong { font-weight: 600; }
 img[data-ruta] { display: block; max-width: 100%; height: auto; margin: var(--esp-2) 0; border: 1px solid var(--borde); border-radius: var(--radio-bloque); } /* las capturas de un documento, sin pasarse del ancho del texto (R-219); un clic las abre en grande (R-220) */
-img[data-ruta][role="button"] { cursor: zoom-in; } /* la de un enlace, no: lleva a otro lado */
+img[data-ruta][role="button"], img[data-agranda] { cursor: zoom-in; } /* la de un enlace, no: lleva a otro lado */
 .texto-doc.conversacion { font-size: var(--tam-base); line-height: 1.6; }
 .texto-doc.conversacion p { margin-bottom: var(--esp-2); }
 .texto-doc.conversacion table { display: block; overflow-x: auto; } /* en el chat, las columnas toman el ancho de sus palabras y una tabla que no entra se corre de lado (R-212) */

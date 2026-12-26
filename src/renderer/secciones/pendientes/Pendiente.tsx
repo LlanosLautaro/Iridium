@@ -20,6 +20,7 @@ import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
 import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
+import { SE_AGRANDA } from '../../ui/seAgranda'
 import { Meta, useCorrida } from '../proyecto/Scripts'
 import { LoCitado } from './Citado'
 import {
@@ -279,7 +280,7 @@ function ImagenesQ({
       {rutas.map((r, i) => (
         <li key={r} className="imagen-q">
           {urls[r] ? (
-            <img src={urls[r]} alt={`Imagen ${i + 1}`} />
+            <img src={urls[r]} alt={`Imagen ${i + 1}`} {...SE_AGRANDA} />
           ) : (
             <span className="falta-imagen">Imagen {i + 1} (no se encuentra)</span>
           )}

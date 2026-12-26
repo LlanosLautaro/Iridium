@@ -242,6 +242,18 @@ test('pegar una imagen en la respuesta: se ve, se quita con la ✕ y la respuest
   await q7.getByRole('button', { name: 'Quitar la imagen 1' }).click()
   await expect(q7.locator('.imagen-q img')).toHaveCount(1)
   await win.screenshot({ path: 'test-results/r158-imagen-pegada.png' })
+  // Un clic o Enter la abre en grande y Esc la cierra, sin perder la respuesta (R-231).
+  const visor = win.locator('.visor-adjunto')
+  await q7.locator('.imagen-q img').click()
+  await expect(visor.locator('img')).toBeVisible()
+  await win.screenshot({ path: 'test-results/r231-en-grande.png' })
+  await win.keyboard.press('Escape')
+  await expect(visor).toHaveCount(0)
+  await expect(q7.locator('.imagen-q img')).toBeFocused()
+  await win.keyboard.press('Enter')
+  await expect(visor).toHaveCount(1)
+  await win.keyboard.press('Escape')
+  await expect(nota).toHaveValue('Así se ve.')
   await q7.getByRole('button', { name: 'Enviar' }).click()
   await expect(q7.locator('.cab-q')).toContainText('Respondida, sin procesar')
   const carpeta = join(raiz, 'Alfa', 'docs', 'respuestas')
@@ -253,6 +265,8 @@ test('pegar una imagen en la respuesta: se ve, se quita con la ✕ y la respuest
   // Respondida, el resumen la muestra.
   await abrirPregunta(q7)
   await expect(q7.locator('.resumen-q .imagen-q img')).toHaveCount(1)
+  await q7.locator('.resumen-q .imagen-q img').click()
+  await expect(visor).toHaveCount(1)
   await app.close()
 })
 

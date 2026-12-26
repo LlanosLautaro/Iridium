@@ -7,10 +7,12 @@ import { usarEstado } from '../estado'
 import { MaquetaGrande } from '../secciones/pendientes/Citado'
 import { type EnVisor, Visor } from '../secciones/proyecto/Adjuntos'
 
-/** La imagen de un documento que se tocó, o null; la que está dentro de un enlace sigue siendo el enlace. */
+/** La imagen que se tocó, o null; la que está dentro de un enlace sigue siendo el enlace. */
 function imagenTocada(e: Event): HTMLImageElement | null {
   const t = e.target
-  return t instanceof HTMLImageElement && t.matches('img[data-ruta]') && !t.closest('a') ? t : null
+  return t instanceof HTMLImageElement && t.matches('img[data-ruta], img[data-agranda]') && !t.closest('a')
+    ? t
+    : null
 }
 
 interface Maqueta {

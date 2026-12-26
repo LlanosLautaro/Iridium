@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-26, las imágenes que pegas se abren en grande (tu R-231):** un clic en la que pegaste en una respuesta de la Bandeja, o al anotar una idea, la muestra en el visor de siempre. Las del chat y las de los documentos ya se abrían así.
+
 **2026-12-25, qué trabaja y qué espera, a la vista en Frentes (T-353, D-419):** (movido de `estado.md` el 2026-12-26) Frentes abre en «Ahora»: quién trabaja y con qué programa, qué espera cada uno y desde cuándo, los turnos y lo que te necesita, con Detener y Frenar todo. La tarjeta de Inicio también lo dice. No se veía por una falla: solo contaban las IA que escriben, no las que esperan un programa. Lo miras en Q-583.
 
 **Tu R-230, cerrado:** (movido de `estado.md` el 2026-12-26) la sesión que esperaba sin que se viera ya se ve con la versión 1.18.27, en su pestaña y en Frentes › Ahora.

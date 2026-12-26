@@ -49,6 +49,7 @@ import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
 import { base64De, imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { MenuContextual, type Punto, puntoDelMenu } from '../../ui/MenuContextual'
+import { SE_AGRANDA } from '../../ui/seAgranda'
 import { AvisoVuelve } from '../enlaces/AvisoVuelve'
 import { useDocsCambian } from './enlaces'
 import { NotaDeIdea } from './NotaDeIdea'
@@ -1008,7 +1009,11 @@ export function IdeasProyecto({
                   {pegadas.map((p, n) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: las pegadas no cambian de orden; solo se sacan.
                     <li key={n} className="idp-pegada">
-                      <img src={`data:${p.mime};base64,${p.base64}`} alt={`Imagen ${n + 1}`} />
+                      <img
+                        src={`data:${p.mime};base64,${p.base64}`}
+                        alt={`Imagen ${n + 1}`}
+                        {...SE_AGRANDA}
+                      />
                       <button
                         type="button"
                         className="boton solo-icono chico idp-sacar"
