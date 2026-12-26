@@ -41,6 +41,7 @@ import {
   lineaDeNueva,
   loHablado,
   MENSAJE_RESUMIR,
+  MENSAJE_RESUMIR_FRENTE,
   MENSAJES_DEL_USUARIO,
   textoDelRelevo,
 } from '../core/relevo'
@@ -431,15 +432,35 @@ export class Conversaciones {
   }
 
   /** Lo de las conversaciones que esta sigue (PA-I20), cada una con su línea: para el usuario son una sola. */
-  private async entradasDeAntes(p: Proyecto, sigueDe: ResumenSesion['sigueDe']): Promise<Entrada[]> {
+  private async entradasDeAntes(
+    p: Proyecto,
+    sigueDe: ResumenSesion['sigueDe'],
+    carpeta = p.ruta,
+  ): Promise<Entrada[]> {
     let entradas: Entrada[] = []
     let anterior = sigueDe
     for (let i = 0; anterior && i < HACIA_ATRAS && entradas.length < 2 * ENTRADAS_POR_VEZ; i++) {
-      const mensajes = await this.d.motor.mensajes(p.ruta, anterior.id).catch(() => [])
+      const mensajes = await this.d.motor.mensajes(carpeta, anterior.id).catch(() => [])
       entradas = [...this.entradasDe(p, mensajes), this.lineaNueva(anterior.modelo), ...entradas]
       anterior = (await this.d.registro.de(anterior.id))?.sigueDe
     }
     return entradas
+  }
+
+  /** La que sigue a otra conserva el título de la primera: para el usuario es la misma (PA-I20). */
+  private async tituloDe(
+    c: { titulo: string | null },
+    lista: readonly ConversacionGuardada[],
+    sigueDe: ResumenSesion['sigueDe'],
+  ): Promise<string | null> {
+    let titulo = c.titulo
+    let primera = sigueDe
+    for (let i = 0; primera && i < HACIA_ATRAS; i++) {
+      const id = primera.id
+      titulo = lista.find((x) => x.id === id)?.titulo ?? titulo
+      primera = (await this.d.registro.de(id))?.sigueDe
+    }
+    return titulo
   }
 
   /** En qué conversación conviene seguir ahora la de este proyecto, según lo que cuesta retomarla (PA-I20). */
@@ -459,7 +480,7 @@ export class Conversaciones {
   }
 
   /** Lo que se le cuenta a la conversación nueva: lo último que hablaron y los encargos. */
-  private async relevo(ruta: string, desde: string): Promise<string> {
+  private async relevo(ruta: string, desde: string, encargo?: string): Promise<string> {
     let dichos: Dicho[] = []
     let id: string | undefined = desde
     // Lo último que pidió el usuario puede haber quedado varias conversaciones atrás.
@@ -467,7 +488,7 @@ export class Conversaciones {
       dichos = [...loHablado(await this.d.motor.mensajes(ruta, id).catch(() => [])), ...dichos]
       id = (await this.d.registro.de(id))?.sigueDe?.id
     }
-    return textoDelRelevo(dichos, (await this.d.enMarcha?.(ruta).catch(() => null)) ?? null)
+    return textoDelRelevo(dichos, (await this.d.enMarcha?.(ruta).catch(() => null)) ?? null, encargo)
   }
 
   private emitir(p: Proyecto, entradas: Entrada[], reiniciar = false): void {
@@ -608,13 +629,9 @@ export class Conversaciones {
     p.avance = p.arrancada !== null && resumen?.motivo === 'avance'
     p.ajusteAvance = null
     p.usoCentro = usoDelCentro(resumen, ultima.modificada)
-    // La que sigue a otra conserva su título: para el usuario es la misma (PA-I20).
-    let primera = resumen?.sigueDe
-    for (let i = 0; primera && i < HACIA_ATRAS; i++) {
-      const id = primera.id
-      p.titulo = lista.find((c) => c.id === id)?.titulo ?? p.titulo
-      primera = (await this.d.registro.de(id))?.sigueDe
-    }
+    if (deCopia && resumen?.sigueDe)
+      lista = await this.d.motor.conversaciones(deCopia.carpeta).catch(() => [])
+    p.titulo = await this.tituloDe(ultima, lista, resumen?.sigueDe)
     p.sigueDe = null
     p.aMedias =
       resumen?.enCurso === true || resumen?.ultimoEstado === 'detenida' || resumen?.ultimoEstado === 'error'
@@ -625,7 +642,7 @@ export class Conversaciones {
         .catch(() => {})
     p.detenida = resumen?.detenida ?? false
     p.entradas = [
-      ...(deCopia ? [] : await this.entradasDeAntes(p, resumen?.sigueDe)),
+      ...(await this.entradasDeAntes(p, resumen?.sigueDe, deCopia?.carpeta)),
       ...this.entradasDe(p, mensajes),
     ]
     // El guardado al terminar el último turno, con su desglose, si nadie siguió la conversación después (R-89).
@@ -796,7 +813,12 @@ export class Conversaciones {
       (a, c) => (!a || c.modificada > a.modificada ? c : a),
       null,
     )
-    return ultima && this.leida(this.proyecto(ruta), ultima, copia)
+    if (!ultima) return null
+    // Pudo cambiar de conversación entre una parte y otra de su encargo (PA-I26): se lee entera, como se veía.
+    const p = this.proyecto(ruta)
+    const sigueDe = (await this.d.registro.de(ultima.id))?.sigueDe
+    const l = await this.leida(p, { ...ultima, titulo: await this.tituloDe(ultima, lista, sigueDe) }, copia)
+    return { ...l, entradas: [...(await this.entradasDeAntes(p, sigueDe, copia.carpeta)), ...l.entradas] }
   }
 
   private async leida(
@@ -846,6 +868,8 @@ export class Conversaciones {
       modelo?: string | null
       /** Lo escribe Iridium para despertar al chat de un proyecto (D-416): solo si está quieto, y se ve como su línea. */
       despierta?: true
+      /** El encargo entero de un frente que vuelve entre una parte y otra (PA-I26): si conviene, sigue en otra. */
+      parte?: string
     } = {},
   ): Promise<boolean> {
     const p = this.proyecto(ruta)
@@ -854,8 +878,9 @@ export class Conversaciones {
     return this.enFila(p, async () => {
       if (opciones.despierta && this.ocupada(p)) return false
       // Lo que se despierta solo sigue donde cuesta menos (PA-I20); lo que escribe el usuario, en la que está mirando.
-      if (opciones.despierta && !pedido.nueva && !p.cargado) await this.cargar(p)
-      const donde = opciones.despierta && !pedido.nueva ? await this.dondeSigue(p) : 'sigue'
+      const elige = !pedido.nueva && (opciones.despierta || (!!opciones.parte && !this.ocupada(p)))
+      if (elige && !p.cargado) await this.cargar(p)
+      const donde = elige ? await this.dondeSigue(p) : 'sigue'
       // Con Codex no hay comandos con «/» (OA-I3): lo que empieza con «/» va como texto, sin frenarlo ni anotarlo.
       const delMotor = this.d.motor.capacidades()
       // El avance solo va con la IA de su modelo (D-252); el usuario, con la del modelo del proyecto.
@@ -949,8 +974,8 @@ export class Conversaciones {
           return false
         }
       }
-      const relevo = donde === 'nueva' && p.id ? await this.relevo(ruta, p.id) : null
-      if (relevo !== null) await this.seguirEnOtra(p)
+      const relevo = donde === 'nueva' && p.id ? await this.relevo(ruta, p.id, opciones.parte) : null
+      if (relevo !== null) await this.seguirEnOtra(p, opciones.parte ? opciones : null)
       // Un comando va primero, sin el aviso de «te detuve»: ese queda para el próximo mensaje que no lo sea (D-169 › 7).
       const comando = capacidades.comandos ? comandoDe(texto) : null
       // Los adjuntos (D-169 › 5): las fotos aparte; los archivos y los textos pegados, en sus bloques antes de lo escrito
@@ -1011,7 +1036,7 @@ export class Conversaciones {
 
       if (donde === 'resume') {
         p.trasResumir = { mensaje, linea, dicho: async () => novedades?.dicho() }
-        await this.mandar(p, MENSAJE_RESUMIR)
+        await this.mandar(p, opciones.parte ? MENSAJE_RESUMIR_FRENTE : MENSAJE_RESUMIR)
         return true
       }
       await this.mandar(p, mensaje, fotos)
@@ -1061,8 +1086,18 @@ export class Conversaciones {
   }
 
   /** Deja la conversación que tenía y sigue en una nueva, sin sacar de la vista lo hablado (PA-I20). */
-  private async seguirEnOtra(p: Proyecto): Promise<void> {
-    const ajuste = (await this.d.ajuste?.(p.ruta).catch(() => null)) ?? SIN_AJUSTE
+  private async seguirEnOtra(
+    p: Proyecto,
+    /** La de un frente sigue siendo del avance solo, con su modelo. */
+    frente: { ia?: 'claude' | 'codex'; modelo?: string | null; frente?: string | null } | null,
+  ): Promise<void> {
+    const ia = frente ? (frente.ia ?? 'claude') : null
+    const modeloAvance =
+      frente?.modelo && esDeCodex(frente.modelo) === (ia === 'codex') ? frente.modelo : null
+    const ajuste = frente
+      ? await this.ajusteDelAvance(p.ruta, ia, modeloAvance)
+      : ((await this.d.ajuste?.(p.ruta).catch(() => null)) ?? SIN_AJUSTE)
+    const arranque = frente ? this.ahora() : null
     const modelo = this.d.nombreDelModelo?.(ajuste) ?? null
     p.sesion?.cerrar()
     Object.assign(p, {
@@ -1076,15 +1111,32 @@ export class Conversaciones {
       usoCentro: null,
       contexto: null,
       controlando: null,
-      arranque: null,
-      arrancada: null,
-      avance: false,
-      iaAvance: null,
-      modeloAvance: null,
+      arranque,
+      arrancada: arranque,
+      avance: frente !== null,
+      iaAvance: ia,
+      modeloAvance,
       ajusteAvance: null,
-      frente: null,
+      frente: frente?.frente ?? null,
     })
     this.emitir(p, [this.lineaNueva(modelo)])
+  }
+
+  /**
+   * El avance solo trabaja con su modelo (D-252) y el esfuerzo preferido de ese modelo; sin él (va con Claude), con el
+   * preferido de Claude (T-229): lo elegido en el chat del proyecto vale solo para esa conversación (R-184).
+   */
+  private async ajusteDelAvance(
+    ruta: string,
+    ia: 'claude' | 'codex' | null,
+    modelo: string | null,
+  ): Promise<AjusteIa> {
+    const preferida = (await this.d.preferida?.().catch(() => null)) ?? null
+    if (modelo) return { modelo, esfuerzo: preferida ? esfuerzoPreferido(preferida, modelo) : null }
+    if (ia === 'claude' && preferida) return preferida.claude
+    const elegido = (await this.d.ajuste?.(ruta).catch(() => null)) ?? SIN_AJUSTE
+    // Sin el preferido (las pruebas viejas): el del proyecto, y con Claude nunca uno de Codex (D-244).
+    return ia === 'claude' && esDeCodex(elegido.modelo) ? SIN_AJUSTE : elegido
   }
 
   /** Manda un mensaje a la sesión abierta o abre una con la misma conversación (D-037). */
@@ -1098,23 +1150,9 @@ export class Conversaciones {
         [await this.d.instruccion?.(ruta).catch(() => null), espera && instruccionLoQueEspera(espera)]
           .filter(Boolean)
           .join(' ') || null
-      const elegido = (await this.d.ajuste?.(ruta).catch(() => null)) ?? SIN_AJUSTE
-      // El avance solo trabaja con su modelo (D-252) y el esfuerzo preferido de ese modelo; sin él (va con Claude), con
-      // el preferido de Claude (T-229): lo elegido en el chat del proyecto vale solo para esa conversación (R-184).
-      const preferida = p.avance ? await this.d.preferida?.().catch(() => null) : null
-      const ajuste = !p.avance
-        ? elegido
-        : p.modeloAvance
-          ? {
-              modelo: p.modeloAvance,
-              esfuerzo: preferida ? esfuerzoPreferido(preferida, p.modeloAvance) : null,
-            }
-          : p.iaAvance === 'claude' && preferida
-            ? preferida.claude
-            : // Sin el preferido (las pruebas viejas): el del proyecto, y con Claude nunca uno de Codex (D-244).
-              p.iaAvance === 'claude' && esDeCodex(elegido.modelo)
-              ? SIN_AJUSTE
-              : elegido
+      const ajuste = p.avance
+        ? await this.ajusteDelAvance(ruta, p.iaAvance, p.modeloAvance)
+        : ((await this.d.ajuste?.(ruta).catch(() => null)) ?? SIN_AJUSTE)
       p.ajusteAvance = p.avance ? ajuste : null
       p.ajusteUsado = ajuste
       if (p.id) await this.recordar(ruta, p.id, ajuste).catch(() => {})

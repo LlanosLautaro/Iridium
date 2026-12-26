@@ -354,7 +354,7 @@ describe('los turnos', () => {
     expect(queToca(d, situacion({ dandose: [ALFA] }))).toEqual([])
     d = turnoDado(d, de('E-1'), false, 60)
     expect(queToca(d, situacion())).toEqual([
-      { que: 'despertar', encargo: 'E-1', avisos: [{ por: 'turno' }] },
+      { que: 'despertar', encargo: 'E-1', avisos: [{ por: 'turno', parte: true }] },
     ])
   })
 

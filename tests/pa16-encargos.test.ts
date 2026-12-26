@@ -27,6 +27,7 @@ interface Mandado {
   texto: string
   nueva: boolean
   chat?: string
+  parte?: string
 }
 
 /** Una PC de mentira: las conversaciones y los programas. Las carpetas, git y las copias son de verdad. */
@@ -80,7 +81,13 @@ class Mundo {
         if (!this.sale) return false
         if (o.chat && this.perdidos.has(o.chat)) return 'sin-chat'
         await this.alMandar()
-        this.mandados.push({ carpeta, texto, nueva: o.nueva, ...(o.chat ? { chat: o.chat } : {}) })
+        this.mandados.push({
+          carpeta,
+          texto,
+          nueva: o.nueva,
+          ...(o.chat ? { chat: o.chat } : {}),
+          ...(o.parte ? { parte: o.parte } : {}),
+        })
         this.ocupadas.add(carpeta)
         if (o.nueva) this.chats.set(carpeta, `chat-${this.mandados.length}`)
         return true
@@ -506,6 +513,10 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect((await m.usar(m.alfa, 'turno', { accion: 'soltar' })).ok).toBe(true)
     await m.termina(c)
     expect(await m.mensaje(c, 2)).toContain('Ya tienes la carpeta')
+    // Terminó una parte (PA-I26): va con su encargo entero, por si conviene seguir en otra conversación.
+    const [primero, segundo] = m.mandados.filter((x) => mismaRuta(x.carpeta, c))
+    expect(primero?.parte).toBeUndefined()
+    expect(segundo).toMatchObject({ nueva: false, parte: expect.stringContaining('Que ande') })
   })
 
   it('al cerrar Iridium se corta y al volver sigue en su misma conversación', async () => {

@@ -14,6 +14,7 @@ Cada una sirve sola, y todas valen solo en los proyectos que trabajan por encarg
 | PA-I22 | Frentes: Ahora, la cola, los turnos, Te necesita y Frenar todo (PA-16, PA-17, PA-19, PA-20) | Se ve quién trabaja y qué espera sin preguntárselo al chat |
 | PA-I23 | Las notas de un frente a otro y un solo interruptor, activo o en pausa (PA-18) | Un frente avisa algo de otro y el chat del proyecto lo resuelve |
 | PA-I24 | Lo mismo en el celular (PA-21) | Se frena, se pausa y se habla desde ahí |
+| PA-I26 | La regla de PA-I20 para la conversación de un frente, entre una parte y otra de su encargo | Cambia sin perder el encargo ni lo que se probó |
 
 **Cambio de orden (2026-12-25):** PA-I22 va antes que PA-I21, porque hoy no se ve qué trabaja (T-353, R-229).
 
@@ -63,4 +64,7 @@ La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué
 
 **Lo que apareció al construirlo:** al reabrir una conversación resumida ya no se veía lo hablado antes del resumen, también en las que resumías tú. Claude Code lo guarda pero no lo devuelve; Iridium lo lee de su archivo.
 
-**Lo que queda:** la misma tabla para la conversación de un frente. Un aviso le llega a mitad de su encargo y ahí está lo que ya probó, así que primero hay que saber cuándo terminó una parte.
+## PA-I26 — La conversación de un frente
+La misma tabla, solo cuando el frente recibe la carpeta del proyecto que esperaba (D-421): ahí terminó una parte. El aviso lleva esa marca (`parte`, en `encargos.json`) y `entrePartes` (`core/encargos.ts`) decide.
+
+**La nueva** recibe el aviso, su encargo entero y lo último que se habló, sin lo que le escribió Iridium, y sigue con el modelo del avance solo. Al resumir se pide conservar el encargo, lo que se probó y lo que falta.

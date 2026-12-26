@@ -20,6 +20,8 @@ export interface Pedido {
 export interface Aviso {
   por: 'turno' | 'programa' | 'cerrar' | 'negado' | 'soltar'
   detalle?: string
+  /** Terminó una parte: lo de su copia ya está guardado y junto, y recién ahora entra a la carpeta del proyecto. */
+  parte?: true
 }
 
 /** Lo que dice quien deja un encargo. */
@@ -211,7 +213,15 @@ function leerEncargo(c: Suelto): Encargo | null {
     huellas,
     avisos: lista(c.avisos).flatMap((a): Aviso[] => {
       const por = uno(a.por, ['turno', 'programa', 'cerrar', 'negado', 'soltar'] as const)
-      return por ? [{ por, ...(esTexto(a.detalle) ? { detalle: a.detalle } : {}) }] : []
+      return por
+        ? [
+            {
+              por,
+              ...(esTexto(a.detalle) ? { detalle: a.detalle } : {}),
+              ...(a.parte === true ? { parte: true as const } : {}),
+            },
+          ]
+        : []
     }),
     frenos: cuenta(c.frenos),
     vueltas: cuenta(c.vueltas),
@@ -1023,7 +1033,9 @@ export function turnoDado(d: DatosEncargos, q: Quien, contesto: boolean, ahora: 
     delete e.pidioCierre
     e.vueltas = 0
     contar(e, ahora, `recibe ${(pedido?.turnos ?? suyos.map((t) => t.que)).join(' y ')}`)
-    if (!contesto) e.avisos.push({ por: 'turno' })
+    // El motor con la carpeta ya en la mano llega a mitad de lo que hace en ella: ahí no terminó nada.
+    if (!contesto)
+      e.avisos.push({ por: 'turno', ...(pedido?.turnos.includes('carpeta') ? { parte: true as const } : {}) })
   } else retener(n, q)
   return n
 }
@@ -1404,6 +1416,13 @@ export function cancelar(d: DatosEncargos, id: string, conservar: boolean, ahora
     }),
   }
 }
+
+/** Si vuelve entre una parte y otra de su encargo: solo entonces puede cambiar de conversación sin perder lo que probó. */
+export const entrePartes = (d: DatosEncargos, e: Encargo): boolean =>
+  e.estado === 'trabajando' &&
+  e.avisos.length > 0 &&
+  e.avisos.every((a) => a.parte) &&
+  !corriendo(d, quienEs(e)).length
 
 /** Cómo terminó de responder la IA de un encargo. */
 export type Fin =

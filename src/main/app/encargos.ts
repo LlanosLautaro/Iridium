@@ -46,6 +46,7 @@ import {
   empezo,
   enComun,
   enMarcha,
+  entrePartes,
   escribioElUsuario,
   estaFrenada,
   type Fin,
@@ -97,6 +98,7 @@ import {
   leerCambios,
   mensajeDeAvisos,
   mensajeDeEncargo,
+  mensajeDeParte,
   mensajeRetomar,
   novedadesEnTexto,
   type RolEncargos,
@@ -174,7 +176,14 @@ export interface DependenciasEncargos {
   mandar: (
     carpeta: string,
     texto: string,
-    o: { nueva: boolean; titulo: string; frente: string; chat?: string },
+    o: {
+      nueva: boolean
+      titulo: string
+      frente: string
+      chat?: string
+      /** Terminó una parte (PA-I26): puede seguir en otra conversación, que recibe esto, su encargo entero. */
+      parte?: string
+    },
   ) => Promise<boolean | 'sin-chat'>
   detener: (carpeta: string) => Promise<void>
   /**
@@ -941,7 +950,9 @@ export class Encargos {
         if (e.estado === 'cola') await this.abrir(e)
       } else if (paso.que === 'despertar') {
         if (e.estado === 'trabajando' && e.avisos.length)
-          await this.escribirle(e, mensajeDeAvisos(e, e.avisos, e.proyecto))
+          await (entrePartes(d, e)
+            ? this.escribirle(e, mensajeDeParte(e, e.proyecto), mensajeDeEncargo(e, { proyecto: e.proyecto }))
+            : this.escribirle(e, mensajeDeAvisos(e, e.avisos, e.proyecto)))
       } else if (paso.que === 'retomar') {
         if (paraRetomar(e)) await this.retomar(e)
       } else if (paso.que === 'limpiar-copia') await this.limpiarCopia(e)
@@ -1010,16 +1021,29 @@ export class Encargos {
     await this.escribirle(e, texto.filter(Boolean).join('\n\n'))
   }
 
-  private async escribirle(e: Encargo, texto: string): Promise<void> {
+  /** `parte`: el encargo entero, si vuelve entre una parte y otra y puede seguir en otra conversación. */
+  private async escribirle(e: Encargo, texto: string, parte?: string): Promise<void> {
     if (!e.copia || !this.d.paralelo.deQuien(e.copia) || !this.d.paralelo.copiaSana(e.copia))
       return this.abrir(e, true)
     await this.d.paralelo.antesDeTurno(e.copia)
-    await this.mandar(e, e.copia, texto, false)
+    await this.mandar(e, e.copia, texto, false, parte)
   }
 
-  private async mandar(e: Encargo, carpeta: string, texto: string, nueva: boolean): Promise<void> {
+  private async mandar(
+    e: Encargo,
+    carpeta: string,
+    texto: string,
+    nueva: boolean,
+    parte?: string,
+  ): Promise<void> {
     if (this.cerrado) return
-    const o = { nueva, titulo: e.titulo, frente: e.frente, ...(!nueva && e.chat ? { chat: e.chat } : {}) }
+    const o = {
+      nueva,
+      titulo: e.titulo,
+      frente: e.frente,
+      ...(!nueva && e.chat ? { chat: e.chat } : {}),
+      ...(parte ? { parte } : {}),
+    }
     const salio = await this.d.mandar(carpeta, texto, o)
     if (salio === 'sin-chat') {
       // Lo hecho está en la copia: sigue ahí, en una conversación nueva que recibe el encargo entero.

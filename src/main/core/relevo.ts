@@ -1,9 +1,11 @@
-// En qué conversación sigue el chat de un proyecto cuando Iridium lo despierta (En paralelo, parte 7; T-339, PA-I20,
+// En qué conversación sigue el chat de un proyecto, o la de un frente entre una parte y otra de su encargo, cuando
+// Iridium lo despierta (En paralelo, parte 7; T-339, PA-I20,
 // `modulos/paralelo/director.md` › 7. Los chats y la caché), y qué se le cuenta a la nueva. Sin disco ni motor.
 import { leerAdjuntos } from '../../compartido/adjuntos'
 import type { MensajeMotor } from '../motor/motor'
 import { leerMensajeDelControl } from './control'
 import { leerDespertar } from './director'
+import { esDeEncargos } from './encargos-textos'
 import { AVISO_DETENIDA, leerMensajeLoQueLlego, sinNovedades } from './sesiones'
 
 /** Cuánto dura la caché de Claude si no lo dice, y qué parte se usa: medido, hasta los 55 minutos vale entera. */
@@ -43,12 +45,15 @@ const RESUMIR = '/compact Lo pide Iridium.'
 export const MENSAJE_RESUMIR =
   `${RESUMIR} Conserva lo que pidió el usuario y todavía falta, lo que decidió, y los encargos en marcha con lo que ` +
   'espera cada uno.'
+export const MENSAJE_RESUMIR_FRENTE =
+  `${RESUMIR} Conserva entero el encargo (qué lograr, cómo se comprueba, qué no tocar, los archivos y cómo se trabaja), ` +
+  'lo que pidió el usuario, lo que ya quedó hecho, lo que se probó y no anduvo, y lo que falta.'
 export const esResumirDeIridium = (texto: string): boolean => texto.startsWith(RESUMIR)
 
 /** La línea de la conversación donde empieza la nueva. */
 export const lineaDeNueva = (modelo: string | null): string =>
   `Desde aquí, la IA sigue en una conversación nueva${modelo ? ` con ${modelo}` : ''}: retomar la anterior gastaba más. ` +
-  'Sabe lo último que hablaron y qué hay en marcha.'
+  'Sabe lo último que se habló y en qué estaba.'
 
 // ── Lo que se le cuenta a la nueva ───────────────────────────────────────────────────────────────────────────────
 
@@ -72,7 +77,8 @@ function loEscrito(crudo: string): string | null {
     leerDespertar(texto) !== null ||
     esResumirDeIridium(texto) ||
     leerMensajeLoQueLlego(texto) ||
-    leerMensajeDelControl(texto)
+    leerMensajeDelControl(texto) ||
+    esDeEncargos(texto)
   )
     return null
   const { archivos, pegados, texto: escrito } = leerAdjuntos(texto)
@@ -118,13 +124,20 @@ function loUltimo(dichos: readonly Dicho[]): Dicho[] {
   return ultimos.filter((x) => x.quien === 'usuario' || respuestas-- <= 3)
 }
 
-/** Lo que recibe una conversación nueva para seguir donde quedó la anterior, detrás del mensaje que la despierta. */
-export function textoDelRelevo(dichos: readonly Dicho[], enMarcha: string | null): string {
+/**
+ * Lo que recibe una conversación nueva para seguir donde quedó la anterior, detrás del mensaje que la despierta.
+ * `encargo`: el de un frente, entero; lo que hizo está en su copia.
+ */
+export function textoDelRelevo(dichos: readonly Dicho[], enMarcha: string | null, encargo?: string): string {
   const partes = [
     '## De dónde vienes\nEsta conversación sigue a otra que ya pesaba demasiado. El usuario las ve seguidas: no te ' +
-      'presentes ni le expliques el cambio. Lee `docs/estado.md` antes de seguir. Lo de abajo es lo que se habló, para ' +
-      'que lo sepas: lo que ya está hecho no se hace de nuevo.',
+      `presentes ni le expliques el cambio. ${
+        encargo
+          ? 'El encargo ya está empezado: antes de seguir, mira en git y en la copia qué quedó hecho, y lee el `estado.md` de tu frente.'
+          : 'Lee `docs/estado.md` antes de seguir.'
+      } Lo de abajo es lo que se habló, para que lo sepas: lo que ya está hecho no se hace de nuevo.`,
   ]
+  if (encargo) partes.push(`## Tu encargo\n${encargo}`)
   const ultimos = loUltimo(dichos)
   if (ultimos.length)
     partes.push(

@@ -336,6 +336,7 @@
 | D-418 | 2026-12-25 | En paralelo | PA-I20 | Al despertar al chat del proyecto, Iridium sigue en su conversación, la resume o abre otra según lo que cueste; lo que escribe el usuario no cambia de conversación | vigente |
 | D-419 | 2026-12-25 | En paralelo | PA-I22 | Frenar todo vale para un proyecto, dura hasta que lo reanudas y no cierra programas | vigente |
 | D-420 | 2026-12-25 | En paralelo | PA-I25 | El chat del proyecto lleva una pestaña por frente, en los renglones que hagan falta | vigente |
+| D-421 | 2026-12-26 | En paralelo | PA-I26 | La conversación de un frente cambia solo cuando terminó una parte: al recibir la carpeta del proyecto que esperaba | vigente |
 
 ---
 
@@ -7430,3 +7431,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Un encargo cierra su copia justo al terminar. Si su pestaña se fuera ahí, desaparecería cuando falta leer lo que hizo.
 
 **Consecuencias:** Reemplaza al selector (PA-7). Lo leído y lo cerrado se guarda en cada PC. La conversación de un frente terminado se lee, no se sigue: lo que falte se le pide al Director.
+
+## D-421 — La conversación de un frente cambia solo cuando terminó una parte: al recibir la carpeta del proyecto que esperaba
+
+- **Fecha:** 2026-12-26
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I26
+- **Estado:** vigente
+
+**Contexto:** La regla de D-418 (seguir, resumir o empezar otra, según lo que cueste) también vale para un frente, que puede esperar horas su turno. Pero un aviso le llega a mitad de su encargo, y cambiarle la conversación ahí pierde lo que ya probó.
+
+**Opciones consideradas:**
+1. Aplicarla con cualquier aviso: gasta menos, pero al volver de una prueba que falló, la nueva no sabría qué se intentó
+2. Solo al recibir la carpeta del proyecto después de esperarla (elegida): su trabajo ya está guardado y junto, y lo que sigue es otra cosa
+
+**Decisión:** Al recibir la carpeta, se aplica la regla. Si vuelve porque terminó un programa, porque no se le pudo dar la carpeta, porque le piden soltarla o porque se cortó, sigue en su conversación aunque cueste más. Tampoco cambia si algo suyo sigue corriendo.
+
+**Motivo:** Lo guardado en git se puede volver a leer; lo que se probó y no anduvo está solo en la conversación.
+
+**Consecuencias:** La nueva recibe el encargo entero y lo último que se habló, y sigue con el modelo del avance solo. En su pestaña se lee todo seguido, también cuando el frente ya terminó.

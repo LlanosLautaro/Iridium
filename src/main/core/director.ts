@@ -122,7 +122,8 @@ export const estaDetenido = (d: DatosEncargos, proyecto: string): boolean =>
 
 // ── Lo que se le dice ────────────────────────────────────────────────────────────────────────────────────────────
 
-const ENCABEZADO = 'Iridium te despierta: '
+export const ENCABEZADO = 'Iridium te despierta: '
+export const NO_LO_ESCRIBIO = 'Este mensaje no lo escribió el usuario'
 /** Los títulos que arma el motor vienen en un solo renglón, sin los saltos de línea. */
 const FIN_DEL_RESUMEN = /\n| (?=Este mensaje no lo escribió el usuario)/
 
@@ -146,7 +147,7 @@ export function resumenDelMotivo(m: Motivo): string {
 export function mensajeParaDespertar(m: Motivo): string {
   return [
     `${ENCABEZADO}${resumenDelMotivo(m)}.`,
-    'Este mensaje no lo escribió el usuario, que quizás no está. Haz esto y termina tu respuesta:',
+    `${NO_LO_ESCRIBIO}, que quizás no está. Haz esto y termina tu respuesta:`,
     '- Cuéntale en pocas líneas qué quedó hecho, en sus palabras, y pon al día el `estado.md` general. Lo que tenga que ' +
       'probar o decidir él va como Q-n.',
     '- Si de lo que pidió falta algo, repártelo ahora con `encargo`. No empieces trabajo que no pidió.',

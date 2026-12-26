@@ -1959,3 +1959,9 @@ El usuario esperaba que Iridium trabajara toda la noche en todos sus proyectos (
 ## T-359 — Ronda de UX por el cierre de Biblioteca
 Estado: pendiente · Fecha: 2026-12-26 · Origen: PL-I13 · Tamaño: mediano, sola
 Toca al cerrar un frente (`referencias/ronda-ux.md`). Mira lo nuevo desde la ronda 7: los catálogos vivos y la parte de juegos de la Biblioteca, Agentes (cerrado el 2026-12-24 sin ronda), «Ahora» en Frentes, las pestañas del chat y las capturas de un juego en Diseño. Ya visto: en la ventana de 1024 con la letra al 150 %, el botón «Abrir carpeta» de la cabecera de la Biblioteca queda cortado, más con el chat al máximo.
+
+## T-360 — Los mensajes de Iridium a un frente, como líneas de Iridium
+Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-26 · Origen: PA-I26
+En la pestaña de un frente, lo que le escribe Iridium («Terminó «…»», «No se te pudo dar la carpeta…», el encargo entero) se ve como un mensaje tuyo. Lo notó el evaluador de PA-I26. Solo el aviso de que ya puede entrar a la carpeta se ve como una línea de Iridium.
+Evaluada el 2026-12-26: chico, del frente En paralelo, y puede ir sola. Iridium ya reconoce esos mensajes: falta mostrarlos como una línea, con el encargo plegado para leerlo entero.
+Recomendación: aprobar — al abrir la pestaña de un frente distinguirías lo que escribiste tú de lo que le dijo Iridium, sin un encargo largo que tape lo demás.

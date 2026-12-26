@@ -60,6 +60,7 @@
 **2026-12-25, el chat tiene una pestaña por frente (T-354, tu R-229, D-420):** el Director va fijo; después, cada frente con su marca si trabaja, espera algo o te falta leerlo. Las que no entran bajan a otro renglón, como elegiste en Q-584. Un encargo que termina deja su pestaña para que leas qué hizo, hasta que la cierras. Reemplaza al selector. Lo miras en Q-585.
 **2026-12-26, diez ideas evaluadas esperan tu sí o tu no en Ideas.** De hoy, recomiendo aprobar las cinco: T-349 (un mouse propio para Claude, empezando por una prueba), T-350 (los comandos plegados en el celular), T-355 (menos espera por el motor), T-356 (avisarle a un plugin que se ocultó) y T-357 (dos motores livianos a la vez, midiendo antes). De ayer, aprobar T-338, T-342, T-344 y T-346, y rechazar T-345.
 **2026-12-26, Biblioteca, terminado (1.19.0):** los catálogos de estilos y movimientos se ven bien también con el contraste alto de Windows y con la letra grande, y un archivo mal escrito ahora lo dice. Toca la ronda de UX (T-359).
+**2026-12-26, En paralelo:** un frente que recibe la carpeta del proyecto después de esperarla sigue donde cuesta menos: en su conversación, resumida o en otra nueva (PA-I26, D-421). No tienes que probar nada.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas

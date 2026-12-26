@@ -1826,7 +1826,7 @@ export function registrarPuente(s: Servicios): Puente {
           ocupada: (carpeta) => conversaciones.ocupadaEn(normalize(carpeta)),
           chatDe: (carpeta) => conversaciones.idDe(normalize(carpeta)),
           // Como un paso del avance solo: con su modelo y sin contar como una conversación tuya.
-          mandar: async (carpeta, texto, { nueva, titulo, frente, chat }) => {
+          mandar: async (carpeta, texto, { nueva, titulo, frente, chat, parte }) => {
             const ruta = normalize(carpeta)
             if (!nueva && chat && conversaciones.idDe(ruta) !== chat) {
               await conversaciones.elegir(ruta, chat)
@@ -1840,6 +1840,7 @@ export function registrarPuente(s: Servicios): Puente {
               modelo,
               ia: esDeCodex(modelo) ? 'codex' : 'claude',
               ...(nueva ? { arranque: Date.now() } : {}),
+              ...(parte ? { parte } : {}),
             })
           },
           detener: (carpeta) => conversaciones.detener(normalize(carpeta)),

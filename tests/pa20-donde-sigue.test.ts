@@ -3,7 +3,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CambioConversacion, Entrada } from '../src/compartido/puente'
 import { Conversaciones } from '../src/main/app/conversacion'
 import { dondeSigue, loHablado, MENSAJE_RESUMIR, textoDelRelevo } from '../src/main/core/relevo'
@@ -218,7 +218,11 @@ describe('en la conversación', () => {
     const motor = falso(300_000)
     const c = armar(motor)
     await hablar(c, 'Haz la plaza y falla')
-    const id = c.idDe(alfa)
+    const id = c.idDe(alfa) as string
+    // La otra lo lee del disco: con la PC cargada, guardarlo tarda.
+    await vi.waitFor(async () =>
+      expect((await new ArchivoSesiones(join(raiz, 'sesiones.json')).de(id))?.ultimoEstado).toBe('error'),
+    )
     ahora = 60 * MIN
     const otra = armar(motor)
     await hablar(otra, DESPIERTA, true)

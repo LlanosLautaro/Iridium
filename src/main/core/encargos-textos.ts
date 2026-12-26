@@ -1,5 +1,6 @@
 // Lo que se les dice a las IA de los encargos (T-339, D-414; `modulos/paralelo/encargos.md`): el mensaje con que empieza
 // un frente, los que lo despiertan, lo que ve el chat del proyecto y cómo se lee lo que pasan a las herramientas.
+import { ENCABEZADO, NO_LO_ESCRIBIO } from './director'
 import {
   type Aviso,
   type Borrador,
@@ -131,6 +132,25 @@ function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
 export function mensajeDeAvisos(e: Encargo, avisos: readonly Aviso[], proyecto: string): string {
   return avisos.map((a) => avisoEnTexto(a, e, proyecto)).join('\n\n')
 }
+
+/**
+ * El que lo despierta entre una parte y otra. Empieza como los que despiertan al chat del proyecto: se ve como una línea
+ * de Iridium, igual si sigue en su conversación, si se resume o si empieza otra.
+ */
+export const mensajeDeParte = (e: Encargo, proyecto: string): string =>
+  `${ENCABEZADO}ya puede entrar a la carpeta del proyecto.\n${NO_LO_ESCRIBIO}.\n\n${mensajeDeAvisos(e, e.avisos, proyecto)}`
+
+const DE_IRIDIUM = [
+  /^Encargo E-\d+: /,
+  /^El encargo E-\d+ se cortó sin terminar\. /,
+  /^Ya tienes la carpeta del proyecto \(`/,
+  /^Terminó «[\s\S]*»\. Mira cómo salió con `correr`/,
+  /^No se te pudo dar la carpeta: /,
+  /^El usuario abrió [\s\S]* en la PC\. Guarda lo tuyo/,
+  /^Terminaste de responder sin cerrar el encargo E-\d+ /,
+]
+/** Si a la IA de un frente se lo escribió Iridium, no el usuario. */
+export const esDeEncargos = (texto: string): boolean => DE_IRIDIUM.some((x) => x.test(texto))
 
 /** El que retoma uno que se cortó o se frenó, en su misma conversación. */
 export function mensajeRetomar(e: Encargo, tieneLaCarpeta: boolean, proyecto: string): string {

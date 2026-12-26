@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-26, PA-I26 hecha (D-421):** cuando un frente recibe la carpeta que esperaba, sigue en su conversación, la resume o pasa a otra según lo que cueste, como el chat del proyecto. No te pide ninguna prueba. Sigue T-358.
 **2026-12-25, PA-I25 hecha (T-354, D-420):** el chat del proyecto tiene una pestaña por frente, en los renglones que hagan falta (Q-584); reemplaza al selector. Un frente que cierra su copia al terminar deja su pestaña para leerla. Se mira en Q-585. Sigue PA-I21.
 **2026-12-25, PA-I22 hecha (D-419):** Frentes abre en «Ahora»: quién trabaja, qué espera cada uno y desde cuándo, los turnos, lo que te necesita y Frenar todo; Inicio lo dice en la tarjeta. Se mira en Q-583. Sigue la maqueta de las pestañas del chat (T-354).
 **2026-12-25, PA-I20 hecha (D-418):** al despertar al chat del proyecto, Iridium sigue en su conversación, la resume o abre otra según lo que cueste. PA-I19, probada en tu juego, todo bien (Q-580). Sigue PA-I22, adelantada.
@@ -128,7 +129,7 @@
 - [x] Probarlo en tu juego (T-339, Q-579)
 - [x] Que el chat del proyecto se despierte solo cuando terminan o se frenan sus encargos (T-339, PA-I19, Q-580)
 - [x] Que siga en su conversación, la resuma o abra una nueva, según lo que cueste (T-339, PA-I20, Q-582)
-  - [ ] Lo mismo en la conversación de un frente, entre una parte y otra de su encargo (T-339, chico, sola)
+  - [x] Lo mismo en la conversación de un frente, entre una parte y otra de su encargo (T-339, PA-I26)
 - [x] Ver en Frentes lo que trabaja, la cola, los turnos y Frenar todo (T-339, T-353, PA-I22, Q-583)
 - [x] La maqueta de las pestañas del chat, una por frente
 - [x] Construir las pestañas del chat, una por frente (T-354, PA-I25, Q-585)
@@ -168,8 +169,26 @@
 | PA-I20 | Seguir en su conversación, resumirla o abrir una nueva (T-339) | hecho |
 | PA-I22 | Ver en Frentes qué trabaja y qué espera, y Frenar todo (T-339, T-353) | hecho |
 | PA-I25 | Las pestañas del chat, una por frente (T-354, D-420) | hecho |
+| PA-I26 | La conversación de un frente, entre una parte y otra de su encargo (T-339, D-421) | hecho |
 
 ## Log de iteraciones
+### PA-I26 — La conversación de un frente, entre una parte y otra (2026-12-26, T-339)
+La misma regla de PA-I20, para un frente. Una parte termina cuando recibe la carpeta del proyecto después de esperarla: lo de su copia ya está guardado y junto. Los criterios:
+- Con la conversación liviana, o reciente y no muy pesada, el frente sigue en la misma y no aparece ninguna línea de conversación nueva.
+- Pesada y de más de una hora, al recibir la carpeta sigue en una conversación nueva. En su pestaña se ve una línea que lo dice, con el modelo; lo de antes queda arriba.
+- Muy pesada y reciente, la resume y después le avisa. Se ve «Conversación resumida» y nunca el comando.
+- El aviso de que ya puede entrar se ve como una línea de Iridium, no como un mensaje del usuario.
+- La nueva recibe su encargo entero y lo último que se habló.
+- Al cerrar y volver a abrir Iridium, la conversación del frente se ve igual.
+- El encargo sigue su camino después del cambio: se puede cerrar y queda hecho.
+- Si vuelve por otra cosa (terminó un programa, no se le pudo dar la carpeta, se cortó), sigue en la misma aunque cueste más.
+
+- **Hecho:** cuándo terminó una parte, en `core/encargos.ts` (`entrePartes`); el cambio, en `app/conversacion.ts`. El diseño, en `director-tecnico.md` › PA-I26 (D-421). También se lee entera la conversación de un frente ya terminado, no solo lo de después del cambio.
+- **El evaluador** (`evidencia/PA-I26.md`): los ocho andan. Notó que los demás mensajes de Iridium a un frente se ven como si los escribiera el usuario; es de antes y queda en T-360.
+- **Con IA de verdad** (Haiku, `tools/probar-donde-sigue.ts` con `frente`): tras resumir y tras cambiar, sabe qué le encargaron, qué hizo y qué sigue.
+- **Verificado:** los tres typecheck, el lint, la suite entera y 29 pruebas con la app abierta (encargos, pestañas, Ahora, avance solo y conversación).
+- **Sin probar:** con Codex de verdad.
+
 ### PA-I25 — Las pestañas del chat (2026-12-25, T-354, D-420)
 Reemplazan al selector de arriba de la conversación (`ux.md` › PA-23). Los criterios:
 - Arriba del chat, el Director va primero y no se cierra; después, una pestaña por frente, solo con su nombre y una marca. Sin ningún frente en paralelo, la fila no se ve.
@@ -459,6 +478,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Primero T-358, que la noche avance en todos los proyectos. Después PA-I21, que la IA reparta sola lo que sigue. Suelto y chico: la regla de PA-I20 para la conversación de un frente.
+Primero T-358, que la noche avance en todos los proyectos. Después PA-I21, que la IA reparta sola lo que sigue.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** `director-tecnico.md`, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.
