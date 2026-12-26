@@ -1,7 +1,7 @@
 # Estado del módulo: Ideas
 
 **Tipo:** sección (las ideas y los enlaces para revisar de cada proyecto; D-127)
-**Última actualización:** 2026-12-22
+**Última actualización:** 2026-12-25
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/core/ideas.ts` · `src/main/core/ideas-proyecto.ts` · `src/main/app/ideas.ts` · `src/compartido/ideas.ts` · `src/renderer/secciones/proyecto/IdeasProyecto.tsx` · `src/renderer/secciones/ideas/` · `src/renderer/estilos/ideas-proyecto.css` · `src/renderer/secciones/proyecto/NotaDeIdea.tsx` · `src/renderer/ui/hoja.ts` · `src/compartido/notas.ts` · `src/main/app/vista-previa.ts` · `src/main/core/vista-previa.ts` · `src/main/infra/vista-previa.ts` · `src/main/core/mcp-iridium.ts`
 
@@ -42,10 +42,10 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
   - [x] Mirar los pedidos en las Ideas del proyecto Iridium (T-299, Q-541)
 - [x] Ver si la IA recomienda aprobar o rechazar cada idea evaluada, y por qué (T-307, D-383)
 - [x] Comentar una idea ahí mismo, sin abrir una conversación (R-218, D-384)
-  - [ ] Probar si comentar ahí te resulta cómodo (Q-545, chico)
+  - [x] Probar si comentar ahí te resulta cómodo (Q-545)
 - [x] Que la nota de una idea se lea con su formato y sin repetir el título (T-312)
 - [x] Anotar por qué rechazas una idea, si quieres, y plegar al final las rechazadas de más de un mes (T-248, D-385)
-  - [ ] Probar si decir por qué te resulta cómodo (Q-546, chico)
+  - [x] Probar si decir por qué te resulta cómodo (Q-546)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -62,6 +62,7 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 | ID-I4 | El inicio: ideas sueltas, Mover a un proyecto; se saca el bloc | hecha y probada (Q-196, Q-198) |
 
 ## Log de iteraciones
+- **2026-12-25, Q-545 y Q-546: todo bien.** Comentar una idea y decir por qué la rechazas te resultan cómodos, y la respuesta de la IA te sirve.
 - **2026-12-22, T-248 (D-385): el porqué de un rechazo y las viejas plegadas.** Rechazar escribe `Rechazada el AAAA-MM-DD por el usuario.` y deja el campo a la vista con el foco; el porqué va en esa línea (`cambiarMotivo`, canal `motivoIdea`), se guarda con Enter, con Guardar o al cerrar, y se lee en el renglón. Volver a sin evaluar, aprobar o mudar la idea saca la línea. `rechazadaVieja` pliega las de más de 30 días. El framework le pide a la IA mirar las rechazadas antes de proponer, y el control marca un rechazo mal escrito o el que quedó en una idea que volvió. Los criterios se escribieron al terminar de construir, antes de la recorrida del evaluador. Pruebas: `tests/t248-rechazadas.test.ts` y `tests/e2e/t248-rechazadas.spec.ts`; Playwright de Ideas, 14 de 14. Otra IA lo comprobó en dos vueltas (`evidencia/T-248.md`): encontró que cerrar el proyecto sin Enter perdía el porqué, y ahora se guarda solo, como la nota; un motivo largo se lee entero al pasar el mouse. Tu prueba, en Q-546.
 - **2026-12-22, T-312 (el avance solo): la nota con su formato y sin repetir el título.** Negrita, cursiva, código y títulos con `#` se ven con su formato en la nota, en el texto de la IA, en su recomendación y en los comentarios (`tramosDe` en `compartido/notas.ts`; `ui/ConFormato.tsx` para lo que no se edita). En la nota las marcas siguen escritas y aparecen solo en el párrafo del cursor (`marcarActivos` en `ui/hoja.ts`): leer no cambia el archivo. Si la nota empieza repitiendo el título, ese renglón no se muestra y se conserva al guardar (`separarRepetido`, `conRepetido`). Una idea del usuario abierta dice «Tu idea» en el renglón: el título queda en la nota, donde se edita, como en la maqueta, que lo mostraba una vez (las dos maquetas, al día). Las listas y las citas siguen con su guion. Pruebas: `tests/t312-nota-con-formato.test.ts` y `tests/e2e/t312-nota-con-formato.spec.ts` (captura `test-results/t312-nota.png`); Playwright de Ideas, 18 de 18; `pnpm typecheck` y `pnpm lint`; `pnpm test`, 2642 de 2643: la otra, de git, se venció por tiempo con la PC ocupada y pasó sola. Sin el evaluador aparte: la recorrida la hizo la misma IA.
 - **2026-12-22, R-218 (D-384): comentar una idea en su lugar.** El campo en la idea abierta, los comentarios con sus respuestas, «Comentada» y «Con respuesta» en el renglón; se le cuenta a la IA al abrir un chat y en la revisión del avance solo; el control marca una respuesta mal escrita. Pruebas: `tests/r218-comentar-ideas.test.ts` y `tests/e2e/r218-comentar-ideas.spec.ts` (captura `test-results/r218-comentar.png`); Playwright de Ideas, 15 de 15. Otra IA lo comprobó (`evidencia/EN-calidad.md`); tu prueba, en Q-545.
@@ -109,5 +110,5 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 **Verificado:** `pnpm test` (797 pasan), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` (127 pasan).
 
 ## Próximo paso
-Nada pendiente que vaya solo: espera que pruebes comentar una idea (Q-545) y decir por qué rechazas una (Q-546).
+Nada pendiente: comentar una idea y decir por qué la rechazas, probados (Q-545, Q-546).
 Los pedidos llegan a las Ideas del proyecto Iridium y los viste (T-299, Q-541). Lo que sigue en Ideas es EN-I3 del frente Enlaces (lo pegado va a Enlaces); lo que salga del uso va a `trabajo.md` con `Frente: Ideas`.

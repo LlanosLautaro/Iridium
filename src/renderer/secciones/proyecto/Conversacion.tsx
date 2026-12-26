@@ -89,7 +89,7 @@ import { ColaDeMensajes } from './Cola'
 import { idOpcion, LineaEscondido, ListaComandos, useCapacidades, useListaComandos } from './Comandos'
 import { duracionDelTramo, ultimoCuando } from './duracion-tramo'
 import { tocarEnlace } from './enlaces'
-import { AvisoCopia, mismaCarpeta, SelectorParalelo, useCopias } from './Paralelo'
+import { AvisoCopia, mismaCarpeta, useCopias } from './Paralelo'
 import { Captura } from './Revision'
 import { UsarDesdeConversacion } from './VistaMascota'
 
@@ -1277,7 +1277,7 @@ function Hilo({
  * Otra conversación abierta para leer mientras la IA trabaja (T-256, R-200): sus mensajes, sin la línea de «Trabajando»
  * ni nada que la siga. Muestra las últimas y las anteriores de a tandas, como el hilo; abre al final.
  */
-function HiloLeido({ l, ruta }: { l: ConversacionLeida; ruta: string }) {
+export function HiloLeido({ l, ruta }: { l: ConversacionLeida; ruta: string }) {
   const ref = useRef<HTMLElement>(null)
   const [mostradas, setMostradas] = useState(ENTRADAS_A_LA_VISTA)
   // biome-ignore lint/correctness/useExhaustiveDependencies: otra conversación vuelve a las últimas.
@@ -1374,14 +1374,14 @@ function Anteriores({
   const fichas = usarEstado((s) => s.fichas)
   const copias = useCopias(proyecto)
   const trabaja = (carpeta: string) => fichaDe(fichas, carpeta)?.estado === 'trabajando'
-  // Lo que trabaja ahora fuera de esta carpeta: se abre en el selector de su conversación (PA-7).
+  // Lo que trabaja ahora fuera de esta carpeta: se abre en su pestaña (PA-23).
   const enOtroLado: { carpeta: string | null; nombre: string; sola: boolean }[] = [
     ...(!mismaCarpeta(ruta, proyecto) && trabaja(proyecto)
-      ? [{ carpeta: null, nombre: 'Chat del proyecto', sola: !!fichaDe(fichas, proyecto)?.avance }]
+      ? [{ carpeta: null, nombre: 'Director', sola: !!fichaDe(fichas, proyecto)?.avance }]
       : []),
     ...copias
       .filter((c) => !mismaCarpeta(c.carpeta, ruta) && trabaja(c.carpeta))
-      .map((c) => ({ carpeta: c.carpeta, nombre: `En paralelo: ${c.nombre}`, sola: c.porAvance === true })),
+      .map((c) => ({ carpeta: c.carpeta, nombre: c.nombre, sola: c.porAvance === true })),
   ]
   const nombre = usarEstado(
     (s) => s.lista?.tipo === 'lista' && s.lista.proyectos.find((x) => x.ruta === ruta)?.nombre,
@@ -2234,9 +2234,8 @@ export function Conversacion({
               : ''
         }${esDeCodex(c.id) ? ' · con Codex' : ''}`
       : null
-  // Debajo del título, de qué frente es (PA-7), también en blanco o antes de su primera respuesta.
-  // La de una copia ya terminada (PA-9) también, en Anteriores del proyecto.
-  const frenteVisto = frenteEn ?? (c?.deCopia ? `${c.deCopia} (terminada)` : null)
+  // Debajo del título, de qué frente era la de una copia ya terminada (PA-9); la de una abierta lo dice su pestaña.
+  const frenteVisto = !frenteEn && c?.deCopia ? `${c.deCopia} (terminada)` : null
   const subtituloSinLeer = frenteVisto
     ? [`En paralelo · ${frenteVisto}`, subtitulo].filter(Boolean).join(' · ')
     : subtitulo
@@ -2258,7 +2257,6 @@ export function Conversacion({
   return (
     <>
       <div ref={cabecera} className="cab-conv">
-        {!general && <SelectorParalelo proyecto={p.ruta} actual={en} />}
         <div className="nombre-conv">
           {tituloVisto && <b title={tituloVisto}>{tituloVisto}</b>}
           {subtituloVisto && <span title={subtituloVisto}>{subtituloVisto}</span>}
@@ -2533,7 +2531,7 @@ export function Conversacion({
           ref={caja}
           placeholder={
             !trabajando
-              ? 'Escribe a la IA…'
+              ? `Escribe a ${frenteEn ?? 'la IA'}…`
               : conIaTrabajando === 'cola'
                 ? 'Escribe lo que sigue: sale cuando la IA termine…'
                 : 'Suma algo a lo que está haciendo…'

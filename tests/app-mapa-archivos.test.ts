@@ -316,6 +316,10 @@ describe('Conversaciones anteriores (H-17)', () => {
       ['Del proyecto', undefined],
     ])
     const deLaCopia = lista[0]?.id ?? ''
+    // En su pestaña se lee la última, sin elegirla (T-354).
+    const leida = await c.leerDeCopia(carpeta, { nombre: 'Galería', carpeta: copia })
+    expect([leida?.id, leida?.titulo]).toEqual([deLaCopia, 'Del frente en la copia'])
+    expect(await c.leerDeCopia(carpeta, { nombre: 'Otra', carpeta: join(raiz, 'nada') })).toBeNull()
     const v = await c.elegir(carpeta, deLaCopia)
     expect(v.id).toBe(deLaCopia)
     expect(v.deCopia).toBe('Galería')

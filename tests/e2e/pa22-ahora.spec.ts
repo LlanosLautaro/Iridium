@@ -169,7 +169,7 @@ test('Ahora dice qué trabaja y qué espera; Detener, Que siga y Frenar todo', a
   await win.screenshot({ path: 'test-results/pa22-ahora.png' })
 
   // El frente: su encargo, con sus partes, y entero.
-  await win.getByRole('tab', { name: 'Armas' }).click()
+  await win.getByRole('tab', { name: 'Armas', exact: true }).click()
   await expect(win.getByText('Su encargo de ahora')).toBeVisible()
   await expect(win.locator('.partes-encargo')).toContainText('Prepararlo en su copia')
   await win.getByRole('button', { name: 'Ver el encargo entero' }).click()
@@ -183,7 +183,9 @@ test('Ahora dice qué trabaja y qué espera; Detener, Que siga y Frenar todo', a
 
   await ahora.getByRole('button', { name: 'Detener «Lo de armas»' }).click()
   await expect(ahora).toContainText('«Lo de armas» está detenido', { timeout: 20_000 })
-  await expect(win.getByRole('tab', { name: 'Armas' })).toContainText('«Lo de armas» está detenido')
+  await expect(win.getByRole('tab', { name: 'Armas', exact: true })).toContainText(
+    '«Lo de armas» está detenido',
+  )
   await win.screenshot({ path: 'test-results/pa22-necesita.png' })
   await win.keyboard.press('Control+1')
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toContainText('Un encargo te necesita')
@@ -224,7 +226,7 @@ test('con la IA quieta y su programa corriendo, Frentes lo muestra (T-353)', asy
   await expect(ahora.locator('[title="ping -n 40 127.0.0.1"]')).toBeVisible()
   await expect(ahora).toContainText('Las pruebas pesadas')
   await expect(
-    win.getByRole('tab', { name: 'Armas' }).getByTitle('Una IA trabaja en este frente'),
+    win.getByRole('tab', { name: 'Armas', exact: true }).getByTitle('Una IA trabaja en este frente'),
   ).toBeVisible()
   await win.screenshot({ path: 'test-results/pa22-programa.png' })
   await cerrar(win)
@@ -234,7 +236,7 @@ test('sin encargos, Frentes sigue como antes', async () => {
   const { win } = await abrir()
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible({ timeout: 30_000 })
   await irAFrentes(win)
-  await expect(win.getByRole('tab', { name: 'Armas' })).toBeVisible()
+  await expect(win.getByRole('tab', { name: 'Armas', exact: true })).toBeVisible()
   await expect(win.getByRole('tab', { name: 'Ahora' })).toHaveCount(0)
   await expect(win.getByRole('button', { name: 'Frenar todo' })).toHaveCount(0)
 })

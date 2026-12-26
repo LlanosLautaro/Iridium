@@ -2025,6 +2025,19 @@ export function registrarPuente(s: Servicios): Puente {
     })
   }
   ipcMain.handle(CANALES.paralelo, async (_, ruta: unknown) => copiasDe(await proyecto(ruta)))
+  const chatsTerminados = async (r: string) => {
+    const t = paralelo ? await paralelo.ultimasTerminadas(r) : []
+    if (t.length === 0) return []
+    const frentes = await frentesDelMapa(r).catch(() => [])
+    return t.map((c) => ({ ...c, nombre: frentes.find((f) => f.clave === c.frente)?.nombre ?? c.frente }))
+  }
+  ipcMain.handle(CANALES.chatsTerminados, async (_, ruta: unknown) => chatsTerminados(await proyecto(ruta)))
+  ipcMain.handle(CANALES.leerChatTerminado, async (_, ruta: unknown, carpeta: unknown) => {
+    const r = await proyecto(ruta)
+    const pedida = Ruta.parse(carpeta)
+    const t = (await chatsTerminados(r)).find((c) => mismaRuta(c.carpeta, pedida))
+    return t ? conversaciones.leerDeCopia(r, t) : null
+  })
   ipcMain.handle(
     CANALES.paraleloEmpezar,
     async (_, ruta: unknown, frente: unknown): Promise<ResultadoParalelo> => {

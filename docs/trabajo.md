@@ -1925,8 +1925,10 @@ Qué tendría que cambiar: que al abrir el proyecto se vea, sin preguntar, qué 
 Hecho el 2026-12-25: era una falla. La IA del frente esperaba un programa, y Frentes solo contaba las IA que escriben; la cola no se mostraba en ningún lado. Ahora Frentes abre en «Ahora», con quién trabaja, qué espera cada uno y desde cuándo, y la tarjeta de Inicio también lo dice (PA-I22, Q-583).
 
 ## T-354 — El chat del proyecto con una pestaña por frente
-Estado: en curso · Frente: En paralelo · Fecha: 2026-12-25 · Origen: R-229
-Reemplaza el selector de arriba de la conversación, y lo que PA-18 decía de él. El chat del proyecto va fijo; después, una pestaña por frente que trabaja o tiene algo sin leer, con su nombre, si trabaja o espera algo de fondo, y un ícono si falta leerlo. Van primero los que trabajan o acaban de terminar. Las leídas se quedan hasta que las cierras. La maqueta está hecha (`diseno/pantallas/chat-pestanas.html`) y espera el visto bueno en Q-584.
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-25 · Origen: R-229
+Reemplaza el selector de arriba de la conversación, y lo que PA-18 decía de él. El chat del proyecto va fijo; después, una pestaña por frente que trabaja o tiene algo sin leer, con su nombre, si trabaja o espera algo de fondo, y un ícono si falta leerlo. Van primero los que trabajan o acaban de terminar. Las leídas se quedan hasta que las cierras.
+
+Hecho el 2026-12-25: las pestañas reemplazan al selector, y las que no entran bajan a otro renglón, como elegiste en Q-584. Un frente que termina y cierra su copia deja su pestaña para leerla (PA-I25, D-420, Q-585).
 
 ## T-355 — Pedir el motor por corrida, sin perder el lugar
 Estado: nueva · Idea: pedido · Fecha: 2026-12-25
@@ -1935,3 +1937,7 @@ En un juego con cuatro encargos en un día, los encargos pasaron más de la mita
 ## T-356 — Avisarle al plugin que su sección se ocultó
 Estado: nueva · Idea: pedido · Fecha: 2026-12-25
 Al pasar a otra sección, la página de una vista propia queda montada y oculta, pero no se entera: no le llega ningún evento, document.hidden sigue en falso y sus animaciones siguen corriendo, porque se abre con backgroundThrottling en falso. Un plugin que dibuja en 3D sigue usando la placa de video sin que se vea. La guía dice, además, que con la sección cerrada la página no existe. Haría falta un evento $.al('ocultar', …) (y que 'mostrar' llegue siempre al volver), o dejarle a la vista propia el freno normal del navegador. Visto el 2026-12-25 con la versión de ese día. Mientras tanto, el plugin adivina: frena si pierde el foco y nadie lo toca por 3 segundos.
+
+## T-357 — Dos motores a la vez si son livianos
+Estado: nueva · Idea: pedido · Fecha: 2026-12-25
+Un juego empieza a trabajar cada parte en un proyecto chico de Unreal separado (solo manos, solo árboles). Hoy el motor es uno solo en toda la PC, así que dos frentes que no comparten nada se esperan igual. Haría falta que un encargo pueda pedir el motor como «liviano» y que Iridium deje hasta dos livianos juntos, sin ventanas a la vista; el pedido normal seguiría siendo exclusivo, para medir la fluidez o abrir el juego entero. Convendría frenar el segundo si queda poca memoria o de placa, o si el usuario está jugando.

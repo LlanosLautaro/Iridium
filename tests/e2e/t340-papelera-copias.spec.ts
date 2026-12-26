@@ -76,9 +76,9 @@ test('terminar una copia con un modelo ignorado lo deja en la papelera, y Git lo
   await mkdir(join(r.carpeta, 'node_modules/x'), { recursive: true })
   await writeFile(join(r.carpeta, 'node_modules/x/index.js'), 'x')
 
-  const selector = chat.locator('.selector-paralelo')
-  await selector.locator('> .boton').click()
-  await selector.getByRole('menuitem', { name: 'Terminar en paralelo' }).click()
+  const pestanas = chat.getByRole('tablist', { name: 'Con quién hablas' })
+  await pestanas.getByRole('tab', { name: /^Armas, / }).click({ button: 'right' })
+  await win.getByRole('menuitem', { name: 'Terminar en paralelo' }).click()
   const cuadro = win.getByRole('alertdialog')
   await expect(cuadro).toContainText('van un mes a la papelera')
   await cuadro.screenshot({ path: 'test-results/t340-cuadro.png' })
@@ -106,7 +106,7 @@ test('terminar una copia con un modelo ignorado lo deja en la papelera, y Git lo
   expect(existsSync(join(r.carpeta, 'arte/rifle.fbx'))).toBe(true)
   await rm(otra, { recursive: true })
   await cuadro.getByRole('button', { name: 'Terminar en paralelo' }).click()
-  await expect(selector).toHaveCount(0, { timeout: 30_000 })
+  await expect(pestanas).toHaveCount(0, { timeout: 30_000 })
   expect(existsSync(r.carpeta)).toBe(false)
 
   await nav.getByRole('button', { name: /^Git/ }).click()

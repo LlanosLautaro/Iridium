@@ -1,13 +1,20 @@
 // En paralelo, parte 3, la ventana (T-157, PA-I5, PA-6 a PA-9) con la app abierta, el motor falso y un repositorio de
-// verdad: en Frentes, Ver en paralelo (empezar a mano se quitó, R-159; acá la copia se empieza por el puente), el selector arriba de la conversación con el chat del
-// proyecto y el frente, «En paralelo · <frente>» debajo del título, Ver en paralelo, Terminar en paralelo y la copia
+// verdad: en Frentes, Ver en paralelo (empezar a mano se quitó, R-159; acá la copia se empieza por el puente), las pestañas del chat con el Director y
+// el frente (PA-23), Ver en paralelo, Terminar en paralelo y la copia
 // borrada a mano con Quitar.
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import {
+  type ElectronApplication,
+  _electron as electron,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
 
 let raiz: string
@@ -124,6 +131,9 @@ test.afterEach(async () => {
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
+const galeriaDe = (pestanas: Locator) => pestanas.getByRole('tab', { name: /^Galería, / })
+const directorDe = (pestanas: Locator) => pestanas.getByRole('tab', { name: /^Director, / })
+
 async function irAFrentes(win: Page) {
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await win
@@ -152,19 +162,22 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   const columna = tablero.getByRole('tablist', { name: 'Frentes' })
   const cab = tablero.locator('.frente-mapa .cab-frente')
   const chat = win.getByRole('complementary', { name: 'Conversación' })
-  const selector = chat.locator('.selector-paralelo')
+  const pestanas = chat.getByRole('tablist', { name: 'Con quién hablas' })
 
-  // Sin frentes en paralelo, el selector no está.
+  // Sin frentes en paralelo, las pestañas no están.
   await expect(tablero.locator('.frente-mapa h2')).toHaveText('Galería')
-  await expect(selector).toHaveCount(0)
+  await expect(pestanas).toHaveCount(0)
   // Empezar a mano no se ofrece (R-159): lo hace el avance solo.
   await expect(cab.getByRole('button', { name: 'Trabajar en paralelo' })).toHaveCount(0)
   await expect(cab.getByRole('button', { name: 'Ver en paralelo' })).toHaveCount(0)
 
   // Galería en paralelo: la copia y su conversación a la derecha, con la IA del frente trabajando.
   await galeriaEnParalelo(win, cab)
-  await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
-  await expect(chat.locator('.nombre-conv span')).toContainText('En paralelo · Galería')
+  await expect(galeriaDe(pestanas)).toHaveAttribute('aria-selected', 'true', { timeout: 20_000 })
+  await expect(chat.getByRole('textbox', { name: 'Mensaje para la IA' })).toHaveAttribute(
+    'placeholder',
+    /^(Escribe a Galería…|Suma algo)/,
+  )
   await expect(chat.locator('.hilo')).toContainText(
     'En paralelo: sigue con el Próximo paso del frente galeria',
     {
@@ -188,21 +201,12 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   await columna.getByRole('tab', { name: 'Avisos', exact: true }).click()
   await expect(cab.getByRole('button', { name: 'Ver en paralelo' })).toHaveCount(0)
 
-  // El selector: el chat del proyecto y el frente; se va y se vuelve sin cortar nada.
-  await selector.locator('> .boton').click()
-  const menu = selector.getByRole('menu')
-  await expect(menu.getByRole('menuitemradio')).toHaveText(['Chat del proyecto', 'En paralelo: Galería'])
-  await expect(menu.getByRole('menuitemradio', { name: /En paralelo: Galería, / })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  )
-  // La captura, con el menú ya entrado (la animación dura un momento).
-  await win.waitForTimeout(400)
-  await win.screenshot({ path: 'test-results/pa5-selector.png' })
-  await menu.getByRole('menuitemradio', { name: /Chat del proyecto/ }).click()
-  await expect(selector.locator('> .boton')).toHaveText(/^Chat del proyecto$/i)
-  await expect(chat.locator('.nombre-conv')).not.toContainText('En paralelo')
-  // Con el selector arriba, el título se ve y Nueva y Continuar siguen a la derecha (R-171).
+  // Las pestañas: el Director y el frente; se va y se vuelve sin cortar nada.
+  await expect(pestanas.locator('.nombre-pestana')).toHaveText(['Director', 'Galería'])
+  await win.screenshot({ path: 'test-results/pa5-pestanas.png' })
+  await directorDe(pestanas).click()
+  await expect(directorDe(pestanas)).toHaveAttribute('aria-selected', 'true')
+  // Con las pestañas arriba, el título se ve y Nueva y Continuar siguen a la derecha (R-171).
   const cabecera = chat.locator('.cab-conv')
   const caja = await cabecera.boundingBox()
   const continuar = await cabecera.getByRole('button', { name: 'Continuar' }).boundingBox()
@@ -215,18 +219,18 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   // Ver en paralelo, desde Frentes, vuelve a la del frente.
   await columna.getByRole('tab', { name: 'Galería', exact: true }).click()
   await cab.getByRole('button', { name: 'Ver en paralelo' }).click()
-  await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/)
+  await expect(galeriaDe(pestanas)).toHaveAttribute('aria-selected', 'true')
 
   // Terminar en paralelo: con la IA quieta y nada sin juntar, borra la copia y vuelve al chat del proyecto.
   await expect(chat.getByRole('button', { name: 'Continuar' })).toBeEnabled({ timeout: 30_000 })
-  await selector.locator('> .boton').click()
-  await selector.getByRole('menuitem', { name: 'Terminar en paralelo' }).click()
+  await galeriaDe(pestanas).click({ button: 'right' })
+  await win.getByRole('menuitem', { name: 'Terminar en paralelo' }).click()
   const cuadro = win.getByRole('alertdialog')
   await expect(cuadro).toContainText('Está todo juntado con el proyecto')
   await expect(cuadro.getByRole('button', { name: 'Cancelar' })).toBeFocused()
   await cuadro.getByRole('button', { name: 'Terminar en paralelo' }).click()
-  await expect(cuadro).toHaveCount(0)
-  await expect(selector).toHaveCount(0)
+  await expect(cuadro).toHaveCount(0, { timeout: 20_000 })
+  await expect(pestanas).toHaveCount(0)
   await expect(chat.locator('.nombre-conv')).not.toContainText('En paralelo')
   expect(existsSync(carpeta)).toBe(false)
   await expect(cab.getByRole('button', { name: 'Ver en paralelo' })).toHaveCount(0)
@@ -249,10 +253,10 @@ test('una copia borrada a mano se ve en gris y se quita (Estados › Copia que f
   const tablero = await irAFrentes(win)
   const cab = tablero.locator('.frente-mapa .cab-frente')
   const chat = win.getByRole('complementary', { name: 'Conversación' })
-  const selector = chat.locator('.selector-paralelo')
+  const pestanas = chat.getByRole('tablist', { name: 'Con quién hablas' })
 
   await galeriaEnParalelo(win, cab)
-  await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
+  await expect(galeriaDe(pestanas)).toHaveAttribute('aria-selected', 'true', { timeout: 20_000 })
   await expect(chat.getByRole('button', { name: 'Continuar' })).toBeEnabled({ timeout: 30_000 })
   const copias = JSON.parse(await readFile(join(datos, 'copias.json'), 'utf8')) as {
     copias: { carpeta: string }[]
@@ -260,16 +264,13 @@ test('una copia borrada a mano se ve en gris y se quita (Estados › Copia que f
   const carpeta = copias.copias[0]?.carpeta ?? ''
   await rm(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 
-  // Al abrir el selector se vuelve a mirar: la copia que falta, en gris; abierta, el aviso con Quitar.
-  await selector.locator('> .boton').click()
-  await expect(
-    selector.getByRole('menuitemradio', { name: 'En paralelo: Galería, la copia ya no está' }),
-  ).toBeVisible()
-  await win.keyboard.press('Escape')
+  // Al tocar su pestaña se vuelve a mirar: lo dice, y su conversación, con el aviso y Quitar.
+  await galeriaDe(pestanas).click()
+  await expect(pestanas.getByRole('tab', { name: 'Galería, la copia ya no está' })).toBeVisible()
   const aviso = chat.locator('.aviso-copia')
   await expect(aviso).toContainText('La copia ya no está')
   await aviso.getByRole('button', { name: 'Quitar' }).click()
-  await expect(selector).toHaveCount(0)
+  await expect(pestanas).toHaveCount(0)
   await expect(cab.getByRole('button', { name: 'Ver en paralelo' })).toHaveCount(0)
 })
 
@@ -280,7 +281,7 @@ test('la ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T
   const columna = tablero.getByRole('tablist', { name: 'Frentes' })
   const cab = tablero.locator('.frente-mapa .cab-frente')
   const chat = win.getByRole('complementary', { name: 'Conversación' })
-  const selector = chat.locator('.selector-paralelo')
+  const pestanas = chat.getByRole('tablist', { name: 'Con quién hablas' })
   const ruedita = (nombre: string) =>
     columna.getByRole('tab', { name: nombre, exact: true }).locator('.senal.verde')
 
@@ -289,13 +290,12 @@ test('la ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T
 
   // Galería en paralelo: su copia trabaja, su fila gira.
   await galeriaEnParalelo(win, cab)
-  await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
+  await expect(galeriaDe(pestanas)).toHaveAttribute('aria-selected', 'true', { timeout: 20_000 })
   await expect(ruedita('Galería')).toBeVisible()
   await expect(ruedita('Galería')).toHaveAttribute('title', 'Una IA trabaja en este frente')
 
   // El chat del proyecto, en Avisos: cuando la IA lee el estado de ese frente, también gira.
-  await selector.locator('> .boton').click()
-  await selector.getByRole('menuitemradio', { name: /Chat del proyecto/ }).click()
+  await directorDe(pestanas).click()
   const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
   await campo.fill('Algo lento: seguí con el frente avisos')
   await campo.press('Enter')
@@ -319,12 +319,11 @@ test('Inicio cuenta las IA del proyecto: el chat y su frente en paralelo, «2 tr
   const tablero = await irAFrentes(win)
   const cab = tablero.locator('.frente-mapa .cab-frente')
   const chat = win.getByRole('complementary', { name: 'Conversación' })
-  const selector = chat.locator('.selector-paralelo')
+  const pestanas = chat.getByRole('tablist', { name: 'Con quién hablas' })
 
   await galeriaEnParalelo(win, cab)
-  await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
-  await selector.locator('> .boton').click()
-  await selector.getByRole('menuitemradio', { name: /Chat del proyecto/ }).click()
+  await expect(galeriaDe(pestanas)).toHaveAttribute('aria-selected', 'true', { timeout: 20_000 })
+  await directorDe(pestanas).click()
   const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
   await campo.fill('Mirá el estado del proyecto')
   await campo.press('Enter')
@@ -340,14 +339,13 @@ test('Inicio cuenta las IA del proyecto: el chat y su frente en paralelo, «2 tr
   await expect(tarjeta.locator('.senales-t .senal.verde')).toHaveCount(0, { timeout: 100_000 })
 })
 
-test('con el teclado: Ver en paralelo, el selector con Alt+↓ y las flechas, y «El frente está hecho» (PA-7, PA-9, calidad)', async () => {
+test('con el teclado: Ver en paralelo, las pestañas con las flechas y Supr, y «El frente está hecho» (PA-7, PA-9, calidad)', async () => {
   test.setTimeout(120_000)
   const { win } = await abrir()
   const tablero = await irAFrentes(win)
   const cab = tablero.locator('.frente-mapa .cab-frente')
   const chat = win.getByRole('complementary', { name: 'Conversación' })
-  const selector = chat.locator('.selector-paralelo')
-  const boton = selector.locator('> .boton')
+  const pestanas = chat.getByRole('tablist', { name: 'Con quién hablas' })
 
   // Ver en paralelo con Enter.
   await win.evaluate(
@@ -356,28 +354,24 @@ test('con el teclado: Ver en paralelo, el selector con Alt+↓ y las flechas, y 
   )
   await cab.getByRole('button', { name: 'Ver en paralelo' }).focus()
   await win.keyboard.press('Enter')
-  await expect(boton).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
+  await expect(galeriaDe(pestanas)).toHaveAttribute('aria-selected', 'true', { timeout: 20_000 })
   // Que la IA del frente termine su primer turno (el punto deja de ser verde).
   await expect(chat.getByRole('button', { name: 'Continuar' })).toBeEnabled({ timeout: 60_000 })
 
-  // El selector: Alt+↓ lo abre con el foco en la elegida; las flechas recorren; el lector oye nombre y estado.
-  await boton.focus()
-  await win.keyboard.press('Alt+ArrowDown')
-  const galeria = selector.getByRole('menuitemradio', { name: /En paralelo: Galería/ })
-  await expect(galeria).toBeFocused()
-  await expect(galeria).toHaveAccessibleName('En paralelo: Galería, quieta')
-  await win.keyboard.press('ArrowUp')
-  const proyecto = selector.getByRole('menuitemradio', { name: /Chat del proyecto/ })
-  await expect(proyecto).toBeFocused()
-  await win.keyboard.press('Enter')
-  await expect(boton).toHaveText(/^Chat del Proyecto$/)
-  await expect(boton).toBeFocused()
-  // Escape cierra sin cambiar.
-  await win.keyboard.press('Enter')
-  await expect(proyecto).toBeFocused()
-  await win.keyboard.press('Escape')
-  await expect(proyecto).toHaveCount(0)
-  await expect(boton).toBeFocused()
+  // Las flechas pasan de una a otra con el foco; el lector oye nombre y estado.
+  await galeriaDe(pestanas).focus()
+  await expect(galeriaDe(pestanas)).toHaveAccessibleName('Galería, leída')
+  await win.keyboard.press('ArrowLeft')
+  await expect(directorDe(pestanas)).toBeFocused()
+  await expect(directorDe(pestanas)).toHaveAttribute('aria-selected', 'true')
+  // Supr no cierra al Director; en un frente leído, cierra su pestaña, y Ver en paralelo la trae de vuelta.
+  await win.keyboard.press('Delete')
+  await win.keyboard.press('ArrowRight')
+  await expect(galeriaDe(pestanas)).toBeFocused()
+  await win.keyboard.press('Delete')
+  await expect(pestanas).toHaveCount(0)
+  await cab.getByRole('button', { name: 'Ver en paralelo' }).click()
+  await expect(galeriaDe(pestanas)).toHaveAttribute('aria-selected', 'true')
 
   // El frente quedó hecho en el proyecto (lo juntó su copia): su conversación ofrece terminar, sin hacerlo sola.
   const estado = join(raiz, 'Alfa', 'docs/modulos/galeria/estado.md')
@@ -386,10 +380,7 @@ test('con el teclado: Ver en paralelo, el selector con Alt+↓ y las flechas, y 
     (await readFile(estado, 'utf8')).replace('- [ ] Lo que sigue', '- [x] Lo que sigue'),
   )
   git('commit', '-qam', 'galeria: hecho', '--no-gpg-sign')
-  await win.keyboard.press('Enter')
-  await win.keyboard.press('ArrowDown')
-  await win.keyboard.press('Enter')
-  await expect(boton).toHaveText(/^En paralelo: Galería$/)
+  await galeriaDe(pestanas).click()
   const hecho = chat.locator('.aviso-copia')
   await expect(hecho).toContainText('El frente está hecho: puedes terminar en paralelo.', { timeout: 10_000 })
   await expect(hecho).toHaveAttribute('role', 'status')
@@ -398,5 +389,5 @@ test('con el teclado: Ver en paralelo, el selector con Alt+↓ y las flechas, y 
   const cuadro = win.getByRole('alertdialog')
   await expect(cuadro.getByRole('button', { name: 'Cancelar' })).toBeFocused()
   await cuadro.getByRole('button', { name: 'Terminar en paralelo' }).click()
-  await expect(selector).toHaveCount(0, { timeout: 20_000 })
+  await expect(pestanas).toHaveCount(0, { timeout: 20_000 })
 })

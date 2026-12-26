@@ -33,7 +33,7 @@
 | Apariencia y ajustes (`modulos/apariencia/estado.md`) | sección | en operación (con el hito 10; el tema propio, AP-I2, probado en Q-449; cerrado el 2026-12-07, 1.10.0) | hecho |
 | Inicio (`modulos/inicio/estado.md`) | sección | en operación (con el hito 10) | hecho |
 | Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0; la papelera, T-260, hecha el 2026-12-15; elegir entre tres opciones, T-261, D-363, probada en Q-525; las secciones de Pantallas, con la lista a la izquierda y el índice por lugar de la app, T-293, D-371; las capturas de un juego, T-347, D-413) | hecho |
-| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, probada en Q-438; editar un enlace, T-219, probado en Q-446; los pedidos de otros proyectos llegan al proyecto Iridium, T-299, D-378, probado en Q-541) | hecho |
+| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, probada en Q-438; editar un enlace, T-219, probado en Q-446; los pedidos de otros proyectos llegan al proyecto Iridium, T-299, D-378, probado en Q-541; comentar una idea y decir por qué la rechazas, probados en Q-545 y Q-546) | hecho |
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
@@ -43,7 +43,7 @@
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, probados en Q-531) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
-| En paralelo (`modulos/paralelo/estado.md`) | sección | en operación (con el hito 10; la ruta de los hitos probada en Q-480, calidad el 2026-12-13; cerrado el 2026-12-13, 1.12.0; el enjambre probado en Q-492 y Q-493; el Director, T-339, D-407, aprobado en Q-573: la papelera, T-340, hecha; las pantallas, aprobadas en Q-575 y Q-576; el ensayo, hecho, Q-577; los encargos y los turnos, diseñados, D-414, y construidos, PA-I13 a PA-I18, probados en tu juego en Q-579; el Director, en seis iteraciones, D-416: PA-I19, probada en Q-580, PA-I20 y PA-I22 hechas) | hecho |
+| En paralelo (`modulos/paralelo/estado.md`) | sección | en operación (con el hito 10; la ruta de los hitos probada en Q-480, calidad el 2026-12-13; cerrado el 2026-12-13, 1.12.0; el enjambre probado en Q-492 y Q-493; el Director, T-339, D-407, aprobado en Q-573: la papelera, T-340, hecha; las pantallas, aprobadas en Q-575 y Q-576; el ensayo, hecho, Q-577; los encargos y los turnos, diseñados, D-414, y construidos, PA-I13 a PA-I18, probados en tu juego en Q-579; el Director, en seis iteraciones, D-416: PA-I19, probada en Q-580, PA-I20, PA-I22 y PA-I25, las pestañas del chat, hechas) | hecho |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la conversación de un proyecto, AN-I6, probada en Q-505; la barra de abajo dentro de un proyecto, AN-I7, y los avisos por la app, AN-I3, probados en Q-516 y Q-518; Apps, las de tus proyectos en el celular: AN-I5, T-236, D-333, probada en Q-483; de vuelta con la PC tras la actualización de Android, Q-488; lo que trabaja, a la vista, AN-I18, en Q-581; grabar ideas habladas, T-298, espera Q-549; un chat nuevo, AN-I8, T-320; una idea abierta, AN-I9; maquetas, fotos y formato, AN-I10; el modelo, el uso y seguir otra conversación, AN-I11; frenar lo que avanza solo, AN-I12: comprobadas en un Android emulado, falta tu ojo en Q-559; los frentes con su camino, AN-I15, en Q-561; el chat general, AN-I16, en Q-562; compartir desde otras apps, AN-I17, en Q-566; igualarlo con la PC, en `modulos/android/paridad.md`, hasta dónde en Q-554; AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, probado en Q-459; el modelo preferido, T-229, comprobado por el evaluador en Q-474 (el selector del avance solo, T-268); la PC de Codex desde Iridium, T-264, D-346, cerrada por el evaluador; el selector del avance solo, T-268, hecho; Codex se recupera solo, T-341, D-405: qué pasó en la otra PC, en Q-570) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0; «Enlaces», el capturador de enlaces, T-283, D-365, probado en Q-527; la parte de fondo con Node de un plugin con acceso completo, T-294, D-373: PG-I4 hecha el 2026-12-21, D-375, comprobada por el evaluador; comentar un plugin con F8, T-300, D-387, el 2026-12-23) | hecho |
@@ -57,9 +57,8 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
-**2026-12-25, las pestañas del chat, en maqueta (T-354, tu R-229):** el Director fijo y una pestaña por frente que trabaja, espera o tiene algo sin leer; las leídas se cierran con su ×. Se construyen con tu visto bueno, en Q-584.
+**2026-12-25, el chat tiene una pestaña por frente (T-354, tu R-229, D-420):** el Director va fijo; después, cada frente con su marca si trabaja, espera algo o te falta leerlo. Las que no entran bajan a otro renglón, como elegiste en Q-584. Un encargo que termina deja su pestaña para que leas qué hizo, hasta que la cierras. Reemplaza al selector. Lo miras en Q-585.
 **2026-12-25, qué trabaja y qué espera, a la vista en Frentes (T-353, D-419):** Frentes abre en «Ahora»: quién trabaja y con qué programa, qué espera cada uno y desde cuándo, los turnos y lo que te necesita, con Detener y Frenar todo. La tarjeta de Inicio también lo dice. No se veía por una falla: solo contaban las IA que escriben, no las que esperan un programa. Lo miras en Q-583.
-**2026-12-25, lo que trabaja, a la vista en el celular (T-351):** el chat, un proyecto y la lista dicen los encargos, las IA de otros frentes y lo que se espera. Lo miras en Q-581.
 **2026-12-25, cinco ideas evaluadas, esperan tu sí o tu no en Ideas:** recomiendo aprobar T-338 (el aviso en el celular), T-342 (seguir con Codex sin uso de Claude), T-344 (frentes que se esperan) y T-346 (F8 para juegos), y rechazar T-345 (el motor de a uno), que ya la cubren los encargos.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -79,19 +78,6 @@
   - [ ] En Ideas de Iridium, los cinco enlaces más nuevos y enseguida tus ideas: te sirve así, sin tener que bajar
   - [ ] «Ver los otros…» muestra todos los enlaces por ver
   - [ ] En Enlaces, las filas se entienden sin el sitio repetido debajo
-- **Q-545 — Prueba comentar una idea, en la versión nueva**
-  Tipo: prueba · Frente: Ideas
-  Contexto: Sale de tu comentario R-218 (D-384). Se ve al actualizar Iridium: abre una idea y escribe en «Deja un comentario para la IA…».
-  Comprobado: `evidencia/EN-calidad.md`
-  - [ ] Comentar ahí te resulta cómodo y se entiende que la IA responde después, en la misma idea
-  - [ ] Después de que la IA trabaje en el proyecto, su respuesta te sirve
-- **Q-546 — Prueba decir por qué rechazas una idea, en la versión nueva**
-  Tipo: prueba · Frente: Ideas
-  Contexto: Sale de tu idea T-248 (D-385). Se ve al actualizar Iridium: en Ideas, rechaza una idea y mira el campo que aparece.
-  Comprobado: `evidencia/T-248.md`
-  - [ ] Decir por qué te resulta cómodo, y no molesta cuando no quieres escribir nada
-  - [ ] Se distingue el campo del porqué del de dejar un comentario, que está justo debajo
-  - [ ] Al rechazar varias seguidas con el clic derecho, no molesta que cada una quede abierta
 - **Q-549 — ¿Construyo la grabación de ideas habladas así, o antes pruebas con tu voz cuánto entiende?**
   Tipo: decisión · Frente: Android
   Decide: Las dos pantallas (`diseno/pantallas/movil-grabar.html` y `diseno/pantallas/movil-grabada.html`) y cómo se pasa a texto: en tu PC, sin nube, con un programa gratis que Iridium baja una vez (unos 490 MB). Cada grabación queda como una idea con todo lo que dijiste. Frena construirla.
@@ -178,15 +164,14 @@
   - [ ] En «Ahora» se entiende quién trabaja, qué espera cada uno y desde cuándo
   - [ ] Con tu motor abierto y un encargo que lo necesita, «Te necesita» te pide cerrarlo
   - [ ] En Inicio, la tarjeta de tu juego alcanza para saber si hay algo en marcha
-- **Q-584 — ¿Construyo las pestañas del chat como en la maqueta, o cambio algo antes?**
-  Tipo: decisión · Frente: En paralelo
-  Decide: Cómo se elige con quién hablas (`diseno/pantallas/chat-pestanas.html`). Es lo que pediste, y sumé tres cosas: la × aparece solo en las ya leídas que no trabajan ni esperan; las que no entran van en un «+3» al final (`diseno/pantallas/chat-pestanas-muchas.html`), con un punto si falta leer algo ahí; y con el clic derecho cierras todas las leídas juntas. Frena construirlas.
-  Contexto: Sale de tu comentario R-229 (T-354). La maqueta se puede tocar: abre una sin leer, ciérrala y mira las que no entran. Las reglas, en `modulos/paralelo/ux.md` › PA-23 — Una pestaña por frente en el chat.
-  Opciones:
-  A) Así, constrúyelas (recomendada: con el chat en su ancho de siempre se ven el Director y tres frentes, y los que acaban de moverse van primero) — las construyo y reemplazan al selector de arriba del chat; un frente con nombre largo ocupa más y deja menos a la vista
-  B) Así, pero en dos renglones cuando no entran — las construyo sin el «+3»: ves más frentes de una vez, y el chat pierde un renglón de alto
-  C) No, deja el selector de hoy — no las construyo; para saber qué trabaja miras Frentes › Ahora, y para cambiar de chat abres el selector
+- **Q-585 — Mira si con las pestañas del chat sabes de un vistazo con quién hablas y qué te falta leer**
+  Tipo: prueba · Frente: En paralelo
+  Contexto: Con la próxima versión y tu juego trabajando por encargos: es lo que pediste en R-229, en dos renglones como elegiste en Q-584. Así se ve: `evidencia/PA-I25/5-renglones-leidas.png`. Con el chat en su ancho mínimo, un nombre más ancho que todo el panel se corta con «…». No frena lo que sigue.
+  Comprobado: `evidencia/PA-I25.md`
+  - [ ] De un vistazo se entiende con quién hablas, qué trabaja y qué te falta leer
+  - [ ] Cuando un encargo termina, abrir su pestaña te alcanza para saber qué hizo, también después de cerrar y abrir Iridium
+  - [ ] Con varios frentes a la vez, los renglones no le quitan demasiado lugar al chat
 
 ## Próximo paso
-PA-I21, del frente En paralelo: que la IA reparta sola lo que sigue. Si ya respondiste Q-584 (las pestañas del chat), antes construirlas (T-354). Esperan tus respuestas Q-584, Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-570 (Codex en la otra PC). En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular, y en Q-582 y Q-583, en tu juego, la conversación nueva y «Ahora». Solas y chicas: la misma cuenta para la conversación de un frente (PA-I20) y T-352, que una pregunta muestre las capturas de lo que te pide mirar (tu R-228).
-**Leer antes:** `modulos/paralelo/estado.md` › Próximo paso, `modulos/paralelo/director-tecnico.md` y, para las pestañas, `modulos/paralelo/ux.md` › PA-23 — Una pestaña por frente en el chat.
+PA-I21, del frente En paralelo: que la IA reparta sola lo que sigue. Esperan tus respuestas Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-570 (Codex en la otra PC). En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular, y en Q-582, Q-583 y Q-585, en tu juego, la conversación nueva, «Ahora» y las pestañas del chat. Solas y chicas: la misma cuenta para la conversación de un frente (PA-I20) y T-352, que una pregunta muestre las capturas de lo que te pide mirar (tu R-228).
+**Leer antes:** `modulos/paralelo/estado.md` › Próximo paso y `modulos/paralelo/director-tecnico.md`.

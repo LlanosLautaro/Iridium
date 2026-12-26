@@ -10,6 +10,7 @@ import type { ConsolaVista, PedidoCierre } from '../compartido/consolas'
 import type { ResumenEncargos } from '../compartido/encargos-vista'
 import type { FiltroEnlaces } from '../compartido/enlaces'
 import type { ListaMascotas } from '../compartido/mascotas'
+import { conMovimiento, type MovimientoChat, movimientoDe } from '../compartido/pestanas-chat'
 import {
   type ActualizacionProyecto,
   ALTO_CONSOLAS,
@@ -412,6 +413,8 @@ interface EstadoApp {
   encolar(ruta: string, m: Omit<EnCola, 'id'>): void
   /** Saca un mensaje de la cola (para mandarlo ya, editarlo o quitarlo); el mensaje, o null si ya no estaba. */
   sacarDeCola(ruta: string, id: string): EnCola | null
+  /** Anota que esas conversaciones se vieron o se cerró su pestaña (PA-23). */
+  moverChats(rutas: string[], cambio: Partial<MovimientoChat>): void
   /** Cambia una preferencia en el acto y la guarda en `config.json`. */
   guardarPreferencias(cambio: Partial<Preferencias>): void
 }
@@ -461,6 +464,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     iaPreferida: IA_PREFERIDA_INICIAL,
     filtrosBandeja: {},
     qPlegadas: {},
+    movimientosChat: {},
     abierto: null,
     nombreUsuario: '',
     nombreIa: '',
@@ -880,11 +884,29 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
       }))
     return m
   },
+  moverChats: (rutas, cambio) => {
+    let movimientosChat = get().preferencias.movimientosChat
+    for (const r of rutas) movimientosChat = conMovimiento(movimientosChat, r, cambio)
+    get().guardarPreferencias({ movimientosChat })
+  },
   guardarPreferencias: (cambio) => {
     set({ preferencias: { ...get().preferencias, ...cambio } })
     void window.iridium.guardarPreferencias(cambio)
   },
 }))
+
+// Cuándo empezó o terminó de trabajar cada conversación de un proyecto o de un frente: con eso se ordenan sus pestañas y
+// se sabe cuál falta leer (PA-23), también si su proyecto no está a la vista.
+usarEstado.subscribe((s, antes) => {
+  if (s.fichas === antes.fichas) return
+  const rutas = new Set([...s.fichas, ...antes.fichas].map((f) => f.ruta))
+  for (const ruta of rutas) {
+    const ficha = fichaDe(s.fichas, ruta)
+    const previa = fichaDe(antes.fichas, ruta)
+    const cambio = movimientoDe(previa?.estado, ficha?.estado, Date.now())
+    if (cambio && ((ficha ?? previa)?.deProyecto || tarjetaDe(s.lista, ruta))) s.moverChats([ruta], cambio)
+  }
+})
 
 /** Lo que se veía, para volver con Atrás. `arriba`: dónde estaba el documento abierto. */
 function conPaso(v: VistaProyecto, arriba?: number): PasoAtras[] {

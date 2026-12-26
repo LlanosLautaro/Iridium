@@ -1,5 +1,5 @@
 // Las pestañas del chat (T-354, R-229), sobre la sección Frentes de hilos.js: reemplazan al selector «con quién hablas».
-// <body data-chat="Historia"> abre con ese frente; data-mas="abierto", con la lista de las que no entran. No guarda nada.
+// <body data-chat="Historia"> abre con ese frente. No guarda nada.
 // De la que empezó o terminó hace menos a la que hace más; el Director no se mueve.
 let pestanas = [
   { n: 'Sonido', e: 'trabaja' }, { n: 'Historia', e: '', sinLeer: true }, { n: 'Clima', e: 'trabaja' },
@@ -16,7 +16,7 @@ const TITULOS = {
 }
 Object.assign(CHATS, {
   Sonido: ia('<p>Las seis muestras ya están mezcladas. Ahora las meto en el juego y pruebo entrar y salir de la casa.</p>', 'Sonido'),
-  Historia: ia('<p>Escribí las seis cartas. Falta que digas quién las firma: te lo dejé en Q-19.</p>', 'Historia'),
+  Historia: ia('<p>Las seis cartas ya están. Falta que digas quién las firma: te lo dejé en Q-19.</p>', 'Historia'),
   Clima: ia('<p>Los relámpagos ya iluminan el patio. Sigo con los truenos, que llegan después de la luz.</p>', 'Clima'),
   Mapa: ia('<p>La casa se recorre entera, sin huecos. Quedó en el juego.</p>', 'Mapa'),
   Objetos: ia('<p>Agarrar y soltar ya anda. La mochila es lo que sigue.</p>', 'Objetos'),
@@ -38,20 +38,7 @@ function pintarPestanas() {
   const fila = document.querySelector('.pestanas-chat')
   fila.hidden = !pestanas.length // solo el Director: no hace falta la fila
   const director = { n: 'Director', fija: true }
-  const mas = (n, leer) => `<button class="pch-mas" data-abre="menu-mas" aria-haspopup="menu" title="Las demás pestañas" aria-label="${n} pestañas más${leer ? ', con algo sin leer' : ''}">+${n}${leer ? '<span class="punto acento"></span>' : ''}</button>`
-  // Entran las primeras; la elegida se ve siempre, en el último lugar si no le tocaba.
-  let k = pestanas.length
-  let fuera = []
-  for (; k >= 0; k--) {
-    let dentro = pestanas.slice(0, k)
-    const elegida = pestanas.find((p) => p.n === chat)
-    if (elegida && !dentro.includes(elegida)) dentro = [...dentro.slice(0, -1), elegida]
-    fuera = pestanas.filter((p) => !dentro.includes(p))
-    fila.innerHTML = [director, ...dentro].map(pestana).join('') + (fuera.length ? mas(fuera.length, fuera.some((p) => como(p) === 'leer')) : '')
-    if (fila.scrollWidth <= fila.clientWidth) break
-  }
-  document.getElementById('menu-mas').innerHTML = fuera.map((p) =>
-    `<button role="menuitem" data-chat="${p.n}"><span class="principal-fila"><span class="titulo-fila">${p.n}</span><span class="detalle">${TITULOS[p.n][0]}</span></span>${lugar(como(p))}</button>`).join('')
+  fila.innerHTML = [director, ...pestanas].map(pestana).join('') // las que no entran bajan a otro renglón (Q-584)
 }
 
 // Reemplaza a la de hilos.js, que la llama al frenar, al pausar y con Hablarle.
@@ -81,7 +68,7 @@ function cerrarPestana(n) {
   panel.querySelector('.hl-quien').outerHTML = '<div class="nombre-conv"></div>'
   document.getElementById('menu-quien').remove()
   panel.insertAdjacentHTML('afterbegin', '<div class="pestanas-chat" role="tablist" aria-label="Con quién hablas"></div>')
-  panel.insertAdjacentHTML('beforeend', '<div class="menu lista-menu" id="menu-mas" role="menu"></div><div class="menu" id="menu-pestana" role="menu"></div>')
+  panel.insertAdjacentHTML('beforeend', '<div class="menu" id="menu-pestana" role="menu"></div>')
 }
 document.addEventListener('click', (e) => {
   const x = e.target.closest('[data-cierra]')
@@ -109,10 +96,4 @@ document.addEventListener('keydown', (e) => {
   else return
   document.querySelector('.pch.elegida [role="tab"]').focus()
 })
-addEventListener('resize', pintarPestanas)
 pintarChat()
-document.fonts.ready.then(pintarPestanas)
-if (document.body.dataset.mas === 'abierto') {
-  const b = document.querySelector('.pch-mas')?.getBoundingClientRect()
-  if (b) abrirMenu(document.getElementById('menu-mas'), b.left, b.bottom + 4)
-}

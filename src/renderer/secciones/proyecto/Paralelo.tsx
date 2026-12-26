@@ -1,15 +1,14 @@
 // En paralelo, parte 3 (T-157, PA-6 a PA-9, D-254): lo que la ventana muestra de los frentes que trabajan en una copia
-// del proyecto. En Frentes, «Ver en paralelo» (empezarla a mano se quitó, R-159); arriba de la
-// conversación, el selector con el chat del proyecto y cada frente, con su punto; Terminar en paralelo, Descartar la
+// del proyecto. En Frentes, «Ver en paralelo» (empezarla a mano se quitó, R-159); sus pestañas en el chat están en
+// `PestanasChat.tsx`; Terminar en paralelo, Descartar la
 // copia y Quitar una copia que ya no está; y en Git, lo que se juntó y lo que choca, con «Juntar con la IA».
 // Lo de git y cuándo se junta lo decide Iridium (`main/app/paralelo.ts`); esto solo muestra y pide.
 import { useEffect, useRef, useState } from 'react'
 import { pedidoJuntarChoca } from '../../../compartido/juntar'
-import type { CopiaParalelo, EnPapelera, FichaSesion, FrenteMapa } from '../../../compartido/puente'
+import type { ChatTerminado, CopiaParalelo, EnPapelera, FrenteMapa } from '../../../compartido/puente'
 import { cantidadArchivos, tamanoLegible } from '../../../compartido/tamanos'
 import { fichaDe, usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
-import { Menu } from '../../ui/Menu'
 import { cuandoFue } from '../../ui/tiempo'
 
 /** Dos rutas de Windows son la misma sin importar mayúsculas ni el tipo de barra. */
@@ -22,28 +21,35 @@ export function mismaCarpeta(a: string, b: string): boolean {
   return n(a) === n(b)
 }
 
+/** Los frentes en paralelo de un proyecto y las conversaciones de los que ya cerraron su copia (PA-23). */
+interface EnParalelo {
+  copias: CopiaParalelo[]
+  terminados: ChatTerminado[]
+}
 /** Lo último leído de cada proyecto: al volver a una pestaña se ve enseguida. */
-const leidas = new Map<string, CopiaParalelo[]>()
-const SIN_COPIAS: CopiaParalelo[] = []
+const leidas = new Map<string, EnParalelo>()
+const SIN_NADA: EnParalelo = { copias: [], terminados: [] }
 /** Quienes muestran las copias de cada proyecto, para volver a leerlas sin esperar un aviso de Iridium. */
 const lectores = new Set<{ ruta: string; leer: () => void }>()
 
-/** Vuelve a leer las copias de un proyecto (al abrir el selector: una copia borrada a mano no avisa). */
+/** Vuelve a leer las copias de un proyecto (al tocar una pestaña del chat: una copia borrada a mano no avisa). */
 export function releerCopias(ruta: string): void {
   for (const l of lectores) if (mismaCarpeta(l.ruta, ruta)) l.leer()
 }
 
-/** Los frentes en paralelo de un proyecto, al día con cada cambio que avisa Iridium (empezar, juntar, terminar). */
-export function useCopias(ruta: string): CopiaParalelo[] {
-  const [copias, setCopias] = useState<CopiaParalelo[]>(() => leidas.get(ruta) ?? SIN_COPIAS)
+/** Se leen juntos, para que un frente que cierra su copia no desaparezca un momento de sus pestañas. */
+export function useParalelo(ruta: string): EnParalelo {
+  const [todo, setTodo] = useState<EnParalelo>(() => leidas.get(ruta) ?? SIN_NADA)
   useEffect(() => {
     let vigente = true
     const leer = () =>
-      void window.iridium
-        .paralelo(ruta)
-        .then((c) => {
-          leidas.set(ruta, c)
-          if (vigente) setCopias(c)
+      void Promise.all([
+        window.iridium.paralelo(ruta),
+        window.iridium.chatsTerminados(ruta).catch((): ChatTerminado[] => []),
+      ])
+        .then(([copias, terminados]) => {
+          leidas.set(ruta, { copias, terminados })
+          if (vigente) setTodo({ copias, terminados })
         })
         .catch(() => {})
     leer()
@@ -58,32 +64,12 @@ export function useCopias(ruta: string): CopiaParalelo[] {
       quitar()
     }
   }, [ruta])
-  return copias
+  return todo
 }
 
-/** Cómo está una copia para el punto del selector (PA-7): trabaja, te dejó algo, no está o quieta. */
-export function estadoDeCopia(
-  c: CopiaParalelo,
-  ficha: FichaSesion | null,
-): 'trabajando' | 'te-espera' | 'falta' | 'quieta' {
-  if (c.falta) return 'falta'
-  if (ficha?.estado === 'trabajando') return 'trabajando'
-  if (c.choca || (ficha?.preguntas.length ?? 0) > 0) return 'te-espera'
-  return 'quieta'
-}
-
-const PUNTO: Record<ReturnType<typeof estadoDeCopia>, string> = {
-  trabajando: 'punto acento',
-  'te-espera': 'punto ambar',
-  falta: 'punto',
-  quieta: '',
-}
-
-const DICHO: Record<ReturnType<typeof estadoDeCopia>, string> = {
-  trabajando: 'trabajando',
-  'te-espera': 'te dejó algo',
-  falta: 'la copia ya no está',
-  quieta: 'quieta',
+/** Los frentes en paralelo de un proyecto, al día con cada cambio que avisa Iridium (empezar, juntar, terminar). */
+export function useCopias(ruta: string): CopiaParalelo[] {
+  return useParalelo(ruta).copias
 }
 
 /** El pedido de «Juntar con la IA» (PA-8, PA-9): lo resuelve la IA del frente en su copia; nunca toca el proyecto. */
@@ -116,149 +102,6 @@ export function BotonParalelo({ ruta, f }: { ruta: string; f: FrenteMapa }) {
   )
 }
 
-/** El punto y el nombre de una conversación en el selector; la del avance solo, con el robot de «Empezada sola» (PA-12). */
-function Fila({ nombre, clase, sola = false }: { nombre: string; clase: string; sola?: boolean }) {
-  return (
-    <span className="fila-paralelo">
-      <span className="nombre-paralelo">{nombre}</span>
-      {sola && (
-        <span className="sola-paralelo" title="La abrió el avance solo: se cierra sola al terminar">
-          <Icono nombre="robot" />
-        </span>
-      )}
-      {clase ? <span className={clase} aria-hidden="true" /> : <span className="hueco-punto" />}
-    </span>
-  )
-}
-
-/**
- * El selector arriba de la conversación (PA-7): el chat del proyecto y cada frente en paralelo, con su punto. Sin
- * frentes en paralelo no se ve. Al pie, para la que está abierta, Terminar en paralelo (o Quitar, si la copia no está).
- */
-/** Se acaba de elegir en el selector: el que aparece con la conversación nueva toma el foco (teclado, PA-7). */
-let enfocarSelector = false
-
-export function SelectorParalelo({ proyecto, actual }: { proyecto: string; actual: string | null }) {
-  const copias = useCopias(proyecto)
-  const fichas = usarEstado((s) => s.fichas)
-  const cambiarVista = usarEstado((s) => s.cambiarVista)
-  const [terminando, setTerminando] = useState<CopiaParalelo | null>(null)
-  if (copias.length === 0) return null
-  const abierta = actual ? (copias.find((c) => mismaCarpeta(c.carpeta, actual)) ?? null) : null
-  const estado = (c: CopiaParalelo) => estadoDeCopia(c, fichaDe(fichas, c.carpeta))
-  const fichaProyecto = fichaDe(fichas, proyecto)
-  const proyectoTrabaja = fichaProyecto?.estado === 'trabajando'
-  // En el botón, corto (el panel es angosto y el título necesita lugar); el lector de pantalla oye el nombre entero.
-  const corto = abierta ? abierta.nombre : 'Proyecto'
-  const antes = abierta ? 'En paralelo: ' : 'Chat del '
-  // El punto del botón: el de lo que está abierto, o ámbar si otra te dejó algo.
-  const otraEspera = copias.some((c) => c !== abierta && estado(c) === 'te-espera')
-  const puntoBoton = abierta ? PUNTO[estado(abierta)] : otraEspera ? PUNTO['te-espera'] : ''
-  // Elegir arma de nuevo la conversación (y este selector): el foco vuelve al selector nuevo, no se pierde.
-  const elegir = (carpeta: string | null) => {
-    enfocarSelector = true
-    cambiarVista(proyecto, { chatEn: carpeta })
-  }
-  return (
-    <>
-      <Menu
-        clase="selector-paralelo"
-        claseBoton="boton sin-fondo chico"
-        enLista
-        titulo="Las conversaciones de este proyecto: el chat del proyecto y cada frente en paralelo"
-        alAbrir={() => releerCopias(proyecto)}
-        enfocar={() => {
-          const si = enfocarSelector
-          enfocarSelector = false
-          return si
-        }}
-        boton={
-          <>
-            {puntoBoton && <span className={puntoBoton} aria-hidden="true" />}
-            <span className="nombre-paralelo">
-              <span className="solo-lector">{antes}</span>
-              {corto}
-            </span>
-          </>
-        }
-      >
-        {(cerrar) => (
-          <>
-            <button
-              type="button"
-              role="menuitemradio"
-              aria-checked={abierta === null}
-              aria-label={`Chat del proyecto${proyectoTrabaja ? ', trabajando' : ''}`}
-              className={abierta === null ? 'actual' : undefined}
-              onClick={() => {
-                cerrar()
-                elegir(null)
-              }}
-            >
-              <Fila nombre="Chat del proyecto" clase={proyectoTrabaja ? PUNTO.trabajando : ''} />
-            </button>
-            {copias.map((c) => {
-              const e = estado(c)
-              return (
-                <button
-                  key={c.carpeta}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={c === abierta}
-                  aria-label={`En paralelo: ${c.nombre}${c.porAvance ? ', del avance solo' : ''}, ${DICHO[e]}`}
-                  className={
-                    [c === abierta && 'actual', e === 'falta' && 'falta'].filter(Boolean).join(' ') ||
-                    undefined
-                  }
-                  title={
-                    e === 'falta'
-                      ? 'La copia ya no está'
-                      : c.choca
-                        ? `${c.nombre} no se pudo juntar`
-                        : undefined
-                  }
-                  onClick={() => {
-                    cerrar()
-                    elegir(c.carpeta)
-                  }}
-                >
-                  <Fila nombre={`En paralelo: ${c.nombre}`} clase={PUNTO[e]} sola={c.porAvance === true} />
-                </button>
-              )
-            })}
-            {abierta && (
-              <>
-                <hr />
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    cerrar()
-                    setTerminando(abierta)
-                  }}
-                >
-                  {abierta.falta ? 'Quitar' : 'Terminar en paralelo'}
-                </button>
-              </>
-            )}
-          </>
-        )}
-      </Menu>
-      {terminando && (
-        <Terminar
-          proyecto={proyecto}
-          c={terminando}
-          cerrar={() => setTerminando(null)}
-          listo={() => {
-            setTerminando(null)
-            elegir(null)
-          }}
-        />
-      )}
-    </>
-  )
-}
-
 /**
  * Lo que dice la conversación de un frente en paralelo, arriba del hilo: que la copia ya no está (con Quitar) o que no
  * se pudo juntar (con Juntar con la IA). Sin nada de eso, nada.
@@ -268,6 +111,12 @@ export function AvisoCopia({ proyecto, carpeta }: { proyecto: string; carpeta: s
   const c = copias.find((x) => mismaCarpeta(x.carpeta, carpeta))
   const trabajando = usarEstado((s) => fichaDe(s.fichas, carpeta)?.estado === 'trabajando')
   const cambiarVista = usarEstado((s) => s.cambiarVista)
+  const moverChats = usarEstado((s) => s.moverChats)
+  /** Terminada a mano, su pestaña no queda para leer (PA-23). */
+  const alProyecto = () => {
+    cambiarVista(proyecto, { chatEn: null })
+    moverChats([carpeta], { cerrada: Date.now(), visto: Date.now() })
+  }
   const [quitando, setQuitando] = useState(false)
   const [terminando, setTerminando] = useState(false)
   if (!c) return null
@@ -287,7 +136,7 @@ export function AvisoCopia({ proyecto, carpeta }: { proyecto: string; carpeta: s
             void window.iridium
               .terminarParalelo(proyecto, c.carpeta, true)
               .then((r) => {
-                if (r.tipo === 'ok') cambiarVista(proyecto, { chatEn: null })
+                if (r.tipo === 'ok') alProyecto()
               })
               .finally(() => setQuitando(false))
           }}
@@ -317,7 +166,7 @@ export function AvisoCopia({ proyecto, carpeta }: { proyecto: string; carpeta: s
     )
   if (!c.choca) {
     // PA-9: el frente está hecho y no queda nada sin juntar a la vista: ofrece terminar, sin hacerlo solo.
-    if (!c.hecho || trabajando) return null
+    if (!c.hecho || trabajando || c.deEncargo) return null
     return (
       <div className="recuadro aviso-copia" role="status">
         <Icono nombre="check" />
@@ -332,7 +181,7 @@ export function AvisoCopia({ proyecto, carpeta }: { proyecto: string; carpeta: s
             cerrar={() => setTerminando(false)}
             listo={() => {
               setTerminando(false)
-              cambiarVista(proyecto, { chatEn: null })
+              alProyecto()
             }}
           />
         )}
@@ -367,7 +216,7 @@ export function AvisoCopia({ proyecto, carpeta }: { proyecto: string; carpeta: s
  * falta algo, lo dice y ofrece Juntar con la IA o Descartar la copia (con lo que se pierde). El foco empieza en
  * Cancelar, como Quedarme con lo de la nube: Enter no borra nada.
  */
-function Terminar({
+export function Terminar({
   proyecto,
   c,
   cerrar,
@@ -443,9 +292,7 @@ function Terminar({
         <h2 id="terminar-paralelo-t">{titulo}</h2>
         <div id="terminar-paralelo-d">
           {c.falta ? (
-            <p>
-              La copia ya no está. Lo que se juntó sigue en el proyecto; se deja de mostrar en el selector.
-            </p>
+            <p>La copia ya no está. Lo que se juntó sigue en el proyecto; su pestaña se cierra.</p>
           ) : falta === undefined ? (
             <p className="nota">Mirando si está todo juntado…</p>
           ) : falta === null ? (

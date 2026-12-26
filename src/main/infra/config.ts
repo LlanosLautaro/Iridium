@@ -5,6 +5,7 @@ import { dirname } from 'node:path'
 import { z } from 'zod'
 import { ANCHO_CONVERSACION, migrarAnchos, PROYECTOS_CON_ANCHO } from '../../compartido/ancho-conversacion'
 import { RECIENTES } from '../../compartido/comandos'
+import type { MovimientoChat } from '../../compartido/pestanas-chat'
 import {
   ALTO_CONSOLAS,
   ANCHO_COLUMNA_FRENTES,
@@ -34,6 +35,14 @@ export const MascotaGuardada = z
       .regex(/^[\p{L}\p{N} _-]+$/u),
   })
   .strict()
+
+/** Cuándo se movió, se vio y se cerró una conversación (PA-23). */
+export const MovimientoGuardado = z.object({
+  movio: z.number(),
+  termino: z.number(),
+  visto: z.number(),
+  cerrada: z.number(),
+})
 
 /** El modelo y el esfuerzo de un proyecto; null = el de Claude Code. */
 export const AjusteIa = z.object({
@@ -177,6 +186,8 @@ const Config = z.object({
   qPlegadas: z
     .record(z.string(), z.array(z.string().max(20)).max(PLEGADAS_POR_PROYECTO).optional().catch(undefined))
     .catch({}),
+  /** Las pestañas del chat (PA-23): cuándo se movió, se vio y se cerró cada conversación; una rota se descarta sola. */
+  movimientosChat: z.record(z.string(), MovimientoGuardado.optional().catch(undefined)).catch({}),
   /** El proyecto abierto al cerrar (D-060): al abrir se vuelve a él. */
   abierto: z.string().min(1).max(1024).nullable().catch(null),
   // Ajustes (D-065): los nombres de la conversación y el tono de la IA. El tema ya no se guarda: hay uno solo (D-104).
@@ -259,6 +270,7 @@ const PREDETERMINADA: Config = {
   iaPreferida: IA_PREFERIDA_INICIAL,
   filtrosBandeja: {},
   qPlegadas: {},
+  movimientosChat: {},
   abierto: null,
   nombreUsuario: '',
   nombreIa: '',
@@ -304,6 +316,9 @@ export function preferenciasDe(c: Config): Preferencias {
     ),
     qPlegadas: Object.fromEntries(
       Object.entries(c.qPlegadas).filter((e): e is [string, string[]] => e[1] !== undefined),
+    ),
+    movimientosChat: Object.fromEntries(
+      Object.entries(c.movimientosChat).filter((e): e is [string, MovimientoChat] => e[1] !== undefined),
     ),
     abierto: c.abierto,
     nombreUsuario: c.nombreUsuario,

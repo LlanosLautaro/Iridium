@@ -26,6 +26,7 @@ import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoAnotarIdea, 
 import type { ListaMascotas, MascotaElegida } from './mascotas'
 import type { ImagenDelPortapapeles, ImagenPegada, VistaDeEnlace } from './notas'
 import type { Changelog } from './novedades'
+import type { Movimientos } from './pestanas-chat'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from './plugins'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
@@ -174,6 +175,8 @@ export interface Preferencias {
   filtrosBandeja: Record<string, string>
   /** Las preguntas que el usuario plegó en la Bandeja de cada proyecto (R-104), por ruta; las demás van abiertas. */
   qPlegadas: Record<string, string[]>
+  /** Cuándo se movió, se vio y se cerró cada conversación (PA-23), por carpeta (`claveChat`): sus pestañas en el chat. */
+  movimientosChat: Movimientos
   /** El proyecto que estaba abierto al cerrar: al abrir Iridium se vuelve a él (D-060); null = el inicio. */
   abierto: string | null
   /** Los ajustes de la ventana de Ajustes (D-065, modulos/apariencia/): los nombres y el tono. */
@@ -1439,6 +1442,17 @@ export interface CopiaParalelo {
   noCierra?: string
   /** Falta que la IA pruebe lo suyo con lo nuevo del proyecto antes de juntarla (D-415). */
   probar?: boolean
+  /** La lleva un encargo (T-339): se cierra sola, así que no ofrece Terminar en paralelo. */
+  deEncargo?: boolean
+}
+
+/** La conversación de un frente cuya copia ya se cerró: su pestaña queda para leerla (PA-23). */
+export interface ChatTerminado {
+  frente: string
+  nombre: string
+  carpeta: string
+  /** Cuándo se cerró la copia. */
+  cuando: number
 }
 
 /** Lo que quedó en la papelera al cerrar una copia en paralelo: lo que git ignora y nadie llevó al proyecto (T-340). */
@@ -1801,6 +1815,8 @@ export const CANALES = {
   conversacionCambio: 'conversacion:cambio',
   paralelo: 'paralelo:copias',
   paraleloCambio: 'paralelo:cambio',
+  chatsTerminados: 'paralelo:terminados',
+  leerChatTerminado: 'paralelo:leer-terminado',
   paraleloEmpezar: 'paralelo:empezar',
   paraleloTerminar: 'paralelo:terminar',
   paraleloFalta: 'paralelo:falta',
@@ -2315,6 +2331,9 @@ export interface ApiIridium {
   conversacionesAnteriores(ruta: string): Promise<ConversacionAnterior[]>
   /** Los frentes en paralelo del proyecto (PA-7). */
   paralelo(ruta: string): Promise<CopiaParalelo[]>
+  /** Las conversaciones de los frentes cuya copia ya se cerró, una por frente (PA-23). */
+  chatsTerminados(ruta: string): Promise<ChatTerminado[]>
+  leerChatTerminado(ruta: string, carpeta: string): Promise<ConversacionLeida | null>
   /** Trabajar en paralelo (PA-6): prepara la copia y la IA del frente empieza sola. */
   empezarParalelo(ruta: string, frente: string): Promise<ResultadoParalelo>
   /** Terminar en paralelo o, con `descartar`, Descartar la copia (PA-9). */

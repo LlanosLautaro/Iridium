@@ -235,6 +235,7 @@ export class Paralelo {
       ...(c.porAvance ? { porAvance: true } : {}),
       ...(c.noCierra ? { noCierra: c.noCierra } : {}),
       ...(c.probar ? { probar: true } : {}),
+      ...(c.encargo ? { deEncargo: true } : {}),
     }))
   }
 
@@ -692,6 +693,25 @@ export class Paralelo {
     this.d.alTerminar?.(c.carpeta)
     this.d.alCambio(c.proyecto)
     return rama
+  }
+
+  /**
+   * La última copia terminada de cada frente que no tiene otra abierta: su conversación queda en su pestaña del chat hasta
+   * que el usuario la cierra (PA-23), también si la cerró un encargo o el avance solo.
+   */
+  async ultimasTerminadas(proyecto: string): Promise<{ frente: string; carpeta: string; cuando: number }[]> {
+    const datos = await this.cargar()
+    const abiertos = new Set(
+      datos.copias.filter((c) => mismaRuta(c.proyecto, proyecto)).map((c) => nombreSeguro(c.frente)),
+    )
+    const porFrente = new Map<string, { frente: string; carpeta: string; cuando: number }>()
+    for (const t of datos.terminadas) {
+      const clave = nombreSeguro(t.frente)
+      if (!mismaRuta(t.proyecto, proyecto) || abiertos.has(clave)) continue
+      if (t.cuando >= (porFrente.get(clave)?.cuando ?? 0))
+        porFrente.set(clave, { frente: t.frente, carpeta: t.carpeta, cuando: t.cuando })
+    }
+    return [...porFrente.values()]
   }
 
   /** Las carpetas de las copias terminadas de un proyecto: sus conversaciones van en Anteriores (PA-9). */

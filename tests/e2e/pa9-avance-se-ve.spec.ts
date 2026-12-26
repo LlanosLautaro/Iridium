@@ -158,24 +158,20 @@ test('la tarjeta con dos avanzando solas y el aviso con «en paralelo» (PA-12)'
   await app.close()
 })
 
-test('el robot en el selector y Frenar el avance para todo el proyecto (PA-12, D-274 › 8)', async () => {
+test('las pestañas del avance y Frenar el avance para todo el proyecto (PA-12, D-274 › 8)', async () => {
   await writeFile(join(datos, 'config.json'), JSON.stringify({ version: 1, raiz, avanceSolo: avance }))
   // Cada paso tarda 60 s: los frena la prueba.
   const { app, win } = await abrir({ IRIDIUM_AVANCE_SIN_USAR: '1', IRIDIUM_FALSO_PASO_MS: '60000' })
   await expect(tarjeta(win).locator('.avanzando')).toContainText('2 avanzando solas', { timeout: 20_000 })
-  // Abrir Alfa no corta lo que avanza: el selector muestra la copia de Avisos con el robot.
+  // Abrir Alfa no corta lo que avanza: la copia de Avisos tiene su pestaña.
   await tarjeta(win).click()
-  const selector = win.locator('.selector-paralelo').first()
-  await expect(selector).toBeVisible()
-  await selector.locator('> button').click()
-  const fila = win.getByRole('menuitemradio', { name: /En paralelo: .*del avance solo/ })
-  await expect(fila).toBeVisible()
-  await expect(fila.locator('.sola-paralelo')).toBeVisible()
-  await expect(
-    win.getByRole('menuitemradio', { name: /Chat del proyecto/ }).locator('.sola-paralelo'),
-  ).toHaveCount(0)
-  await win.screenshot({ path: 'test-results/pa9-selector.png' })
-  await win.keyboard.press('Escape')
+  const pestanas = win.getByRole('tablist', { name: 'Con quién hablas' })
+  const deFrente = pestanas
+    .getByRole('tab', { name: /, trabajando$/ })
+    .and(win.getByTitle(/la abrió el avance solo/))
+  await expect(deFrente).toHaveCount(1)
+  await expect(pestanas.getByRole('tab', { name: /^Director, trabajando/ })).toBeVisible()
+  await win.screenshot({ path: 'test-results/pa9-pestanas.png' })
   // Frenar el avance, desde el menú de la tarjeta en Inicio, detiene los dos.
   await win.getByRole('button', { name: 'Inicio' }).first().click()
   await tarjeta(win).click({ button: 'right' })

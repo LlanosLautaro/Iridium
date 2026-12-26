@@ -265,6 +265,11 @@ test('dos frentes preparan a la vez y entran de a uno; con encargos sin terminar
   await expect.poll(() => existsSync(c1) || existsSync(c2), { timeout: 60_000 }).toBe(false)
   await expect.poll(async () => (await leerJson('config.json')).porEncargos, { timeout: 60_000 }).toEqual([])
   expect((await leerJson('config.json')).avanceApagado.proyectos).toEqual([])
+  // Cerradas sus copias, sus pestañas quedan en el chat para leer lo que hicieron (T-354, D-420).
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  const pestanas = win.getByRole('tablist', { name: 'Con quién hablas' })
+  for (const f of ['Armas', 'Mapa'])
+    await expect(pestanas.getByRole('tab', { name: `${f}, sin leer` })).toBeVisible({ timeout: 20_000 })
 })
 
 test('el programa de un encargo se ve en la pestaña y en la tarjeta aunque su IA ya haya terminado (T-348)', async () => {

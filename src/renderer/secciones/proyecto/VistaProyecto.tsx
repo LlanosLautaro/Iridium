@@ -18,13 +18,15 @@ import { IdeasProyecto } from './IdeasProyecto'
 import { Mapa, precargarMapa } from './Mapa'
 import { Novedades } from './Novedades'
 import { PanelPlugin } from './PanelPlugin'
-import { mismaCarpeta, useCopias } from './Paralelo'
+import { mismaCarpeta, useParalelo } from './Paralelo'
+import { PestanasChat } from './PestanasChat'
 import { carpetaDeSeccion, prendidos, usarPlugins, usePlugins } from './plugins'
 import { Resumen } from './Resumen'
 import { Revision } from './Revision'
 import { Scripts } from './Scripts'
 import { SkillsProyecto } from './SkillsProyecto'
 import { VistaMascota } from './VistaMascota'
+import { VistaTerminado } from './VistaTerminado'
 
 /** Las secciones que ya se abrieron en cada proyecto: quedan montadas (ocultas) para no recargar al volver. */
 const abiertas = new Map<string, Set<SeccionProyecto>>()
@@ -67,14 +69,24 @@ function Seccion({ ruta, id }: { ruta: string; id: SeccionProyecto }) {
 }
 
 /**
- * La conversación de la derecha: la del proyecto o, si se eligió en el selector, la de un frente en paralelo (PA-7).
- * Una copia que ya terminó vuelve al chat del proyecto.
+ * La conversación de la derecha: la del proyecto o, si se eligió en sus pestañas, la de un frente (PA-23). Si su copia ya
+ * se cerró, queda para leerla; si no quedó nada, vuelve al chat del proyecto.
  */
 function ChatDelProyecto({ p }: { p: TarjetaProyecto }) {
   const chatEn = usarEstado((s) => vistaDe(s.vistas, p.ruta).chatEn)
-  const copias = useCopias(p.ruta)
+  const { copias, terminados } = useParalelo(p.ruta)
   const en = chatEn ? (copias.find((c) => mismaCarpeta(c.carpeta, chatEn))?.carpeta ?? null) : null
-  return <Conversacion key={en ?? p.ruta} p={p} en={en} />
+  const leer = chatEn && !en ? terminados.find((t) => mismaCarpeta(t.carpeta, chatEn)) : undefined
+  return (
+    <>
+      <PestanasChat proyecto={p.ruta} actual={en ?? leer?.carpeta ?? null} />
+      {leer ? (
+        <VistaTerminado key={leer.carpeta} proyecto={p.ruta} t={leer} />
+      ) : (
+        <Conversacion key={en ?? p.ruta} p={p} en={en} />
+      )}
+    </>
+  )
 }
 
 export function VistaProyecto() {

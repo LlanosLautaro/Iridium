@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-25, la maqueta de las pestañas del chat, hecha (T-354, R-229):** el Director fijo y una por frente, con lo que trabaja, lo que espera y lo que falta leer. Espera tu visto bueno en Q-584. Mientras, sigue PA-I21.
+**2026-12-25, PA-I25 hecha (T-354, D-420):** el chat del proyecto tiene una pestaña por frente, en los renglones que hagan falta (Q-584); reemplaza al selector. Un frente que cierra su copia al terminar deja su pestaña para leerla. Se mira en Q-585. Sigue PA-I21.
 **2026-12-25, PA-I22 hecha (D-419):** Frentes abre en «Ahora»: quién trabaja, qué espera cada uno y desde cuándo, los turnos, lo que te necesita y Frenar todo; Inicio lo dice en la tarjeta. Se mira en Q-583. Sigue la maqueta de las pestañas del chat (T-354).
 **2026-12-25, PA-I20 hecha (D-418):** al despertar al chat del proyecto, Iridium sigue en su conversación, la resume o abre otra según lo que cueste. PA-I19, probada en tu juego, todo bien (Q-580). Sigue PA-I22, adelantada.
 **2026-12-25, PA-I19 hecha (D-416):** probaste los encargos en tu juego, todo bien (Q-579), y empezó el Director. La IA del proyecto se despierta sola cuando sus encargos terminan o se frenan. La etapa va en seis iteraciones (`director-tecnico.md`). Sigue PA-I20.
@@ -131,7 +131,7 @@
   - [ ] Lo mismo en la conversación de un frente, entre una parte y otra de su encargo (T-339, chico, sola)
 - [x] Ver en Frentes lo que trabaja, la cola, los turnos y Frenar todo (T-339, T-353, PA-I22, Q-583)
 - [x] La maqueta de las pestañas del chat, una por frente
-- [ ] Construir las pestañas del chat, una por frente (T-354, Q-584, mediano, sola)
+- [x] Construir las pestañas del chat, una por frente (T-354, PA-I25, Q-585)
 - [ ] Que reparta solo lo que sigue, con el horario y el uso del avance solo (T-339, PA-I21, grande, sola)
 - [ ] Las notas de un frente a otro y pausar un frente (T-339, PA-I23, mediano, sola)
 - [ ] Lo mismo en el celular (T-339, PA-I24, grande, sola)
@@ -166,8 +166,27 @@
 | PA-I19 | El chat del proyecto se despierta solo (T-339, D-416) | hecho (probado en Q-580, todo bien) |
 | PA-I20 | Seguir en su conversación, resumirla o abrir una nueva (T-339) | hecho |
 | PA-I22 | Ver en Frentes qué trabaja y qué espera, y Frenar todo (T-339, T-353) | hecho |
+| PA-I25 | Las pestañas del chat, una por frente (T-354, D-420) | hecho |
 
 ## Log de iteraciones
+### PA-I25 — Las pestañas del chat (2026-12-25, T-354, D-420)
+Reemplazan al selector de arriba de la conversación (`ux.md` › PA-23). Los criterios:
+- Arriba del chat, el Director va primero y no se cierra; después, una pestaña por frente, solo con su nombre y una marca. Sin ningún frente en paralelo, la fila no se ve.
+- La marca dice si trabaja (la ruedita), si falta leerla (el punto) o si espera algo que dejó en marcha (el reloj). Si coinciden, manda la primera de esas.
+- Abrirla la da por leída y su marca pasa a ser la ×. Cerrarla no borra nada: vuelve cuando el frente trabaja o termina, o al abrirlo desde Frentes con «Ver en paralelo».
+- La que empieza o termina pasa a ser la primera después del Director. Con el mouse encima no se corren.
+- Las que no entran bajan a otro renglón, y ninguna se corta ni tapa el chat.
+- Un frente que cierra su copia solo, como al terminar un encargo, conserva su pestaña y su conversación se puede leer, con un botón para ir al Director. Si lo termina el usuario, la pestaña se va.
+- Clic derecho en una pestaña: Ver en Frentes, Terminar en paralelo si se puede, Cerrar y Cerrar las leídas. No se puede cerrar una que trabaja.
+- Con el teclado, las flechas pasan de una a otra y Supr cierra la leída.
+- Al cerrar y abrir Iridium se recuerda cuáles están sin leer y cuáles cerradas.
+- En un proyecto sin nada en paralelo, el chat se ve como antes, sin el selector.
+- *(tu ojo)* Se entiende de un vistazo con quién hablas, qué trabaja y qué falta leer.
+
+- **Hecho:** las reglas, en `src/compartido/pestanas-chat.ts`; la conversación de un frente terminado, en `VistaTerminado.tsx`. Los criterios se escribieron con las pestañas ya empezadas, antes del evaluador.
+- **El evaluador** (`evidencia/PA-I25.md`): en la primera vuelta, una cerrada que se abría con «Ver en paralelo» se iba al mirar otra, el Director corría a las demás al empezar a trabajar y los nombres largos se cortaban; los tres se arreglaron. En la segunda andan nueve de los diez que podía comprobar. Queda así: con el panel en su ancho mínimo, un nombre más ancho que todo el panel se corta con «…».
+- **Verificado:** con los arreglos puestos, la suite entera (3031 pasan) y, con la app abierta, las pestañas, los frentes en paralelo y los encargos. Lo demás que toca el chat (el despertar, leer otra conversación, el teclado) se corrió antes de los arreglos.
+
 ### PA-I22 — Ver qué trabaja y qué espera (2026-12-25, T-339, T-353)
 **Por qué no se veía:** a las 17:29 la IA del frente estaba quieta, esperando un programa que corrió de 17:07 a 17:40. Frentes solo contaba las IA que escriben, y lo que espera en la cola no se mostraba en ningún lado.
 
@@ -439,6 +458,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-PA-I21, que la IA reparta sola lo que sigue. Con tu respuesta a Q-584, antes, construir las pestañas del chat (T-354, `ux.md` › PA-23). Suelto y chico: la regla de PA-I20 para la conversación de un frente.
+PA-I21, que la IA reparta sola lo que sigue. Suelto y chico: la regla de PA-I20 para la conversación de un frente.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** `director-tecnico.md`, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

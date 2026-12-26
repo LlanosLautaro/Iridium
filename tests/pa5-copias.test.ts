@@ -476,6 +476,14 @@ describe('Paralelo: cuándo se junta y qué se le dice a la IA', () => {
     expect(existsSync(join(alfa, 'src/biblioteca/a.ts'))).toBe(true)
     expect(await p.vista(alfa)).toEqual([])
     expect(await p.terminadas(alfa)).toEqual([{ frente: 'biblioteca', carpeta: c.carpeta }])
+    // Su pestaña del chat la muestra una vez, y no mientras el frente tenga otra copia abierta (T-354).
+    expect((await p.ultimasTerminadas(alfa)).map((t) => [t.frente, t.carpeta])).toEqual([
+      ['biblioteca', c.carpeta],
+    ])
+    const otra = await p.empezar(alfa, 'biblioteca', frentes)
+    expect(await p.ultimasTerminadas(alfa)).toEqual([])
+    await p.terminar(otra.carpeta)
+    expect((await p.ultimasTerminadas(alfa)).map((t) => t.carpeta)).toEqual([otra.carpeta])
   })
 
   it('terminar con el chat del proyecto trabajando dice lo sin juntar; descartar lo pierde', async () => {

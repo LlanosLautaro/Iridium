@@ -62,8 +62,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Scripts | Git y Scripts | pantallas/scripts.html | 2026-11-20 20:50 |
 | Las consolas adentro | Git y Scripts | pantallas/consolas.html | 2026-11-24 00:02 |
 | Las novedades de un proyecto | Docs y Archivos | pantallas/novedades-proyecto.html | 2026-12-21 00:00 |
-| El chat, una pestaña por frente | La conversación | pantallas/chat-pestanas.html | — |
-| El chat, con más pestañas de las que entran | La conversación | pantallas/chat-pestanas-muchas.html | — |
+| El chat, una pestaña por frente | La conversación | pantallas/chat-pestanas.html | 2026-12-25 22:45 |
 | Conversaciones anteriores | La conversación | pantallas/conversaciones.html | 2026-11-21 08:52 |
 | La IA no respondió | La conversación | pantallas/error-ia.html | 2026-12-21 00:00 |
 | Claude sin sesión | La conversación | pantallas/sin-sesion.html | 2026-12-21 00:00 |

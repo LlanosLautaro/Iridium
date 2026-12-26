@@ -4,6 +4,7 @@ import { LARGO_ESCRITO, MAX_ADJUNTOS, PEGADO_MAXIMO } from '../../compartido/adj
 import { NOMBRE_CONECTOR } from '../../compartido/capacidades'
 import { LARGO_NOMBRE_REPO } from '../../compartido/github'
 import { ESTADOS_DESDE_IDEAS } from '../../compartido/ideas'
+import { CHATS_RECORDADOS } from '../../compartido/pestanas-chat'
 import {
   ALTO_CONSOLAS,
   ANCHO_COLUMNA_FRENTES,
@@ -26,6 +27,7 @@ import {
   AnchosConversacion,
   AvanceApagado,
   MascotaGuardada,
+  MovimientoGuardado,
 } from '../infra/config'
 
 export const CambioPreferencias = z
@@ -51,6 +53,9 @@ export const CambioPreferencias = z
     qPlegadas: z
       .record(z.string().min(1).max(1024), z.array(z.string().min(1).max(20)).max(PLEGADAS_POR_PROYECTO))
       .refine((f) => Object.keys(f).length <= PROYECTOS_CON_FILTRO),
+    movimientosChat: z
+      .record(z.string().min(1).max(1024), MovimientoGuardado.strict())
+      .refine((f) => Object.keys(f).length <= CHATS_RECORDADOS),
     abierto: z.string().min(1).max(1024).nullable(),
     nombreUsuario: z.string().max(LARGO_AJUSTES.nombreUsuario),
     nombreIa: z.string().max(LARGO_AJUSTES.nombreIa),

@@ -795,49 +795,90 @@
   opacity: 0.35;
 }
 
-/* El selector de En paralelo (PA-7): el chat del proyecto y cada frente, con su punto. Va en su propia fila, arriba
-   del título: en el panel angosto, al lado lo dejaba sin lugar */
-.cab-conv:has(.selector-paralelo) {
+/* Las pestañas del chat (PA-23, D-420; maqueta `chat-pestanas`): el Director y una por frente, como la barra de
+   proyectos. Si no entran, siguen en otro renglón. A la derecha del nombre hay un solo lugar: cómo está o, cuando ya no
+   hay nada que mirar, la × */
+.pestanas-chat {
+  display: flex;
   flex-wrap: wrap;
-  row-gap: 0;
+  flex: none;
+  column-gap: 2px;
+  border-bottom: 1px solid var(--borde);
 }
-/* Ocupa toda su fila contando el margen negativo: con 100% quedaba un hueco al final donde se metía el título, con
-   ancho 0, y Nueva y Continuar pasaban a la izquierda (R-171) */
-.selector-paralelo {
-  flex: 0 0 calc(100% + var(--esp-2));
-  min-width: 0;
-  margin-left: calc(var(--esp-2) * -1);
-}
-.selector-paralelo > button {
+.pestana-chat {
+  display: flex;
+  align-items: center;
   max-width: 100%;
+  height: var(--alto-barra);
+  color: var(--texto-3);
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: var(--radio-control) var(--radio-control) 0 0;
+  transition: color var(--dur-hover) var(--sale);
 }
-.selector-paralelo .nombre-paralelo {
+.pestana-chat:hover,
+.pestana-chat.sin-leer {
+  color: var(--texto);
+}
+.pestana-chat.elegida {
+  color: var(--texto);
+  background: var(--sel-fondo);
+  box-shadow: inset 0 0 0 1px var(--borde-fuerte);
+  clip-path: inset(0 0 1px 0);
+}
+.pestana-chat > [role="tab"] {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-1);
+  min-width: 0;
+  padding: 0 var(--esp-2);
+  color: inherit;
+}
+.pestana-chat > [role="tab"]:focus-visible {
+  outline-offset: -3px;
+}
+.pestana-chat .nombre-pestana {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.selector-paralelo .fila-paralelo {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  align-items: center;
-  gap: var(--esp-3);
-}
-.selector-paralelo .fila-paralelo .nombre-paralelo {
-  flex: 1;
-}
-.selector-paralelo .sola-paralelo {
-  display: inline-flex;
-  flex: none;
+.pestana-chat.falta .nombre-pestana {
   color: var(--texto-3);
 }
-.selector-paralelo .hueco-punto {
-  width: 7px;
+.pestana-chat .marca-chat {
+  display: grid;
+  place-items: center;
   flex: none;
-}
-.selector-paralelo .falta .nombre-paralelo {
+  width: 14px;
+  height: 14px;
   color: var(--texto-3);
+}
+.pestana-chat .marca-chat .ic {
+  width: 13px;
+  height: 13px;
+}
+.pestana-chat .marca-chat .gira {
+  color: var(--bien);
+}
+.pestana-chat .cerrar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: calc(var(--esp-1) * -1);
+  margin-right: var(--esp-1);
+  color: var(--texto-3);
+  border-radius: var(--esp-1);
+}
+.pestana-chat .cerrar .ic {
+  width: 12px;
+  height: 12px;
+}
+.pestana-chat .cerrar:hover {
+  color: var(--texto);
+  background: var(--hover);
 }
 /* Lo que dice la conversación de un frente en paralelo: la copia que falta o lo que no se pudo juntar (PA-8) */
 .aviso-copia {

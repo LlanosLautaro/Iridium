@@ -164,6 +164,8 @@ const api: ApiIridium = {
   alCambiarDocs: (f) => escuchar<string>(CANALES.docsCambiaron, f),
   mapa: (ruta) => ipcRenderer.invoke(CANALES.mapa, ruta),
   paralelo: (ruta) => ipcRenderer.invoke(CANALES.paralelo, ruta),
+  chatsTerminados: (ruta) => ipcRenderer.invoke(CANALES.chatsTerminados, ruta),
+  leerChatTerminado: (ruta, carpeta) => ipcRenderer.invoke(CANALES.leerChatTerminado, ruta, carpeta),
   empezarParalelo: (ruta, frente) => ipcRenderer.invoke(CANALES.paraleloEmpezar, ruta, frente),
   terminarParalelo: (ruta, carpeta, descartar) =>
     ipcRenderer.invoke(CANALES.paraleloTerminar, ruta, carpeta, descartar),

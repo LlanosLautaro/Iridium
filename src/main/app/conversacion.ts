@@ -783,15 +783,36 @@ export class Conversaciones {
       guardada = t.conversacion
       copia = t.copia
     }
+    return this.leida(p, guardada, copia)
+  }
+
+  /** La última conversación de una copia ya terminada, para leerla en su pestaña (PA-23). null si no quedó ninguna. */
+  async leerDeCopia(
+    ruta: string,
+    copia: { nombre: string; carpeta: string },
+  ): Promise<ConversacionLeida | null> {
+    const lista = await this.d.motor.conversaciones(copia.carpeta).catch(() => [])
+    const ultima = lista.reduce<ConversacionGuardada | null>(
+      (a, c) => (!a || c.modificada > a.modificada ? c : a),
+      null,
+    )
+    return ultima && this.leida(this.proyecto(ruta), ultima, copia)
+  }
+
+  private async leida(
+    p: Proyecto,
+    guardada: ConversacionGuardada,
+    copia: { nombre: string; carpeta: string } | null,
+  ): Promise<ConversacionLeida> {
     if (p.html === htmlDeMensaje) await this.prepararHtml(p)
     let mensajes: MensajeMotor[] = []
     try {
-      mensajes = await this.d.motor.mensajes(copia?.carpeta ?? ruta, id)
+      mensajes = await this.d.motor.mensajes(copia?.carpeta ?? p.ruta, guardada.id)
     } catch {
       // Un historial que no se puede leer se muestra vacío, como al elegirla.
     }
     return {
-      id,
+      id: guardada.id,
       titulo: guardada.titulo,
       modificada: guardada.modificada,
       entradas: this.entradasDe(p, mensajes),

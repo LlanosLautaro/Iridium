@@ -335,6 +335,7 @@
 | D-416 | 2026-12-25 | En paralelo | PA-I19 | Iridium despierta al chat del proyecto cuando terminan o se frenan sus encargos, y por ahora solo sigue con lo que pediste | vigente |
 | D-418 | 2026-12-25 | En paralelo | PA-I20 | Al despertar al chat del proyecto, Iridium sigue en su conversación, la resume o abre otra según lo que cueste; lo que escribe el usuario no cambia de conversación | vigente |
 | D-419 | 2026-12-25 | En paralelo | PA-I22 | Frenar todo vale para un proyecto, dura hasta que lo reanudas y no cierra programas | vigente |
+| D-420 | 2026-12-25 | En paralelo | PA-I25 | El chat del proyecto lleva una pestaña por frente, en los renglones que hagan falta | vigente |
 
 ---
 
@@ -7409,3 +7410,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Frenar no puede perder trabajo, y con la cola frenada tienes que poder preguntarle a la IA.
 
 **Consecuencias:** Con un programa corriendo se ve «Cola frenada» y uno que trabaja hasta que termina. Precisa D-414 y D-416.
+
+## D-420 — El chat del proyecto lleva una pestaña por frente, en los renglones que hagan falta
+
+- **Fecha:** 2026-12-25
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I25
+- **Estado:** vigente
+
+**Contexto:** Con quién hablas se elegía en un selector que escondía a los frentes: no se veía cuál trabajaba ni cuál tenía algo sin leer. Lo pediste en R-229 y elegiste cómo en Q-584.
+
+**Opciones consideradas:**
+1. Una fila, con las que no entran en un «+3»: ocupa siempre un renglón, pero esconde frentes
+2. Las que no entran bajan a otro renglón: se ven todas y el chat pierde un poco de alto (elegida)
+3. Dejar el selector
+
+**Decisión:** El Director va fijo y después una pestaña por frente, con una sola marca: trabaja, sin leer o espera. La × aparece recién cuando está leída y quieta. Un frente que cierra su copia solo conserva su pestaña, para leerla, hasta que la cierras; si lo terminas tú, se va con él.
+
+**Motivo:** Un encargo cierra su copia justo al terminar. Si su pestaña se fuera ahí, desaparecería cuando falta leer lo que hizo.
+
+**Consecuencias:** Reemplaza al selector (PA-7). Lo leído y lo cerrado se guarda en cada PC. La conversación de un frente terminado se lee, no se sigue: lo que falte se le pide al Director.
