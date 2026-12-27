@@ -57,7 +57,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 ### Pensar el juego
 | Disciplina y qué hace | Necesita | Entrega | Entra |
 |---|---|---|---|
-| **Diseño de juegos:** inventa reglas, objetivos y decisiones; documenta y ajusta | Saber para quién es; que programación las haga jugables; pruebas | Lo que todos construyen | Idea |
+| **Diseño de juegos:** inventa reglas, objetivos y decisiones; documenta y ajusta ([El diseño de juegos](juegos/diseno-de-juegos.md)) | Saber para quién es; que programación las haga jugables; pruebas | Lo que todos construyen | Idea |
 | **Sistemas y equilibrio:** progresión, dificultad, economía del juego | Reglas andando y datos de partidas | Números que programación carga y pruebas revisa | Preproducción |
 | **Combate y conflicto:** cómo se pelea o se compite, con o sin violencia | Reglas, niveles y la IA de enemigos | Encuentros para animar, sonar y probar | Preproducción |
 | **Niveles y mapas:** el espacio donde se juega ([Diseñar un mapa](juegos/mapas.md)) | Movimiento y reglas fijos; piezas de arte | Planos y una maqueta jugable hecha con cajas, para entornos, luz y sonido | Preproducción |
@@ -191,7 +191,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Historia y estudio de los juegos: de dónde vienen, géneros, crítica, cultura y ética.
 - Juegos serios y gamificación: cuándo un juego enseña o entrena de verdad.
 - Narrativa transmedia y lenguaje audiovisual: qué se toma del cine y del cómic.
-- Diseño de juegos: reglas, bucles (lo que se repite al jugar: hacer, recibir un premio, volver), sistemas, progresión y equilibrio.
 - El jugador: motivación, emociones, inmersión, aprendizaje.
 - Controles y sensación: entrada, respuesta, peso y cámara al control.
 - Historia y narrativa: estructuras, ramas, misiones y diálogos.
