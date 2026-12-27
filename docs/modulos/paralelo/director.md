@@ -76,7 +76,7 @@ La copia de un frente nace sin lo que git ignora: niveles, modelos, texturas [M2
 ### 5. Los archivos que git no guarda
 - **Traer:** el encargo nombra los que necesita e Iridium los copia al abrir. Iridium ya hace algo así al armar una app (D-386), y Claude Code, con una lista de archivos para sus copias [W1].
 - **Entregar:** el encargo nombra los que fabrica. Al juntar, Iridium los lleva a la carpeta principal y comprueba que llegaron enteros.
-- **Nunca pisa en silencio:** si el de la carpeta principal cambió mientras tanto, quedan los dos y decide el Director. Lo reemplazado va un mes a una papelera, porque git no tiene otra versión; tiene un tope de tamaño: al llegar borra lo más viejo de más de una semana y, si no alcanza, el encargo espera y te avisa.
+- **Nunca pisa en silencio:** si el de la carpeta principal cambió mientras tanto, quedan los dos y decide el Director. Lo reemplazado va un mes a una papelera, porque git no tiene otra versión; tiene un tope de tamaño: al llegar borra lo más viejo de más de una semana y, si no alcanza, el encargo espera y te avisa. Dos copias con el mismo archivo lo guardan una sola vez, y antes de borrar nada se junta lo repetido (D-439).
 - **Nunca borra sin guardar:** lo ignorado que un frente dejó en su copia y nadie entregó va a la misma papelera, la copia se cierra y el resumen lo nombra. Lo que se vuelve a generar (`node_modules`, `Intermediate`, lo armado) no se guarda.
 
 ### 6. Despertar al Director

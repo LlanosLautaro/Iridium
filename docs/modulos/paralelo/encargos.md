@@ -241,7 +241,7 @@ Las tres primeras no cambian nada de lo que usas hoy.
 - **Dos IA guardan en git a la vez en la misma carpeta** (el chat del proyecto y el frente con el turno): si git está ocupado, se reintenta, y cada una nombra sus archivos. Se prueba en PA-I17.
 - **Un frente escribe en la carpeta principal sin turno.** Nada se lo impide por dentro. Se ve al soltar o juntar, porque queda algo cambiado que nadie dijo, y se avisa. Impedirlo de verdad se mira si pasa.
 - **Un programa que lanza otro y termina muy rápido** se escapaba de la lista de hijos: resuelto en PA-I15 con el grupo de Windows. Queda uno que se abra cuando la orden ya terminó, desde otro que también se cerró: quedaría como tuyo, y nadie lo cerraría.
-- **La copia de antes ocupa disco:** cuenta en los 20 GB de la papelera (D-409). Si no entra, o el disco no tiene lugar, el turno espera y lo dice.
+- **La copia de antes ocupa disco:** cuenta en los 20 GB de la papelera (D-409). Lo que ya está igual en otra copia no ocupa de nuevo (D-439). Si no entra, o el disco no tiene lugar, el turno espera y lo dice.
 - **Lanzar un programa suelto y sin ventana en Windows** puede mostrar una consola: probado en PA-I15, ni la suya ni la de lo que abre se ven.
 
 ## Descartado

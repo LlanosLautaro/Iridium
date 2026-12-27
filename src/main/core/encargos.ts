@@ -3,6 +3,7 @@
 // `queToca` mira cómo está todo y contesta los pasos que se pueden dar ya; quien los hace (`app/encargos.ts`) anota lo
 // que pasó con las demás funciones, que devuelven los datos nuevos sin tocar los que reciben, y vuelve a preguntar.
 import { type Cierre, esDeSiempre, leerCierreGuardado } from './cierre'
+import { PAPELERA_LLENA, type PapeleraSinLugar } from './papelera'
 import { compartido, noSeMezcla } from './toca'
 
 export type EstadoEncargo = 'cola' | 'trabajando' | 'hecho' | 'frenado' | 'cancelado'
@@ -21,6 +22,8 @@ export interface Pedido {
   turnos: Recurso[]
   desde: number
   orden?: string
+  /** No se le da la carpeta porque su copia de antes no entra en la papelera (T-382): qué puede hacer el usuario. */
+  papelera?: PapeleraSinLugar
 }
 
 /** Por qué hay que volver a escribirle a un frente que quedó quieto. */
@@ -211,7 +214,24 @@ function leerPedido(v: unknown): Pedido | null {
   if (!p || typeof p !== 'object' || !esNumero(p.desde)) return null
   const turnos = RECURSOS.filter((r) => textos(p.turnos).includes(r))
   if (!turnos.length) return null
-  return { turnos, desde: p.desde, ...(esTexto(p.orden) ? { orden: p.orden } : {}) }
+  const papelera = leerSinLugar(p.papelera)
+  return {
+    turnos,
+    desde: p.desde,
+    ...(esTexto(p.orden) ? { orden: p.orden } : {}),
+    ...(papelera ? { papelera } : {}),
+  }
+}
+
+function leerSinLugar(v: unknown): PapeleraSinLugar | null {
+  const p = v as Suelto | undefined
+  if (!p || typeof p !== 'object' || !esNumero(p.pide) || !esNumero(p.tope)) return null
+  return {
+    pide: p.pide,
+    tope: p.tope,
+    borrar: textos(p.borrar),
+    ...(esNumero(p.sola) ? { sola: p.sola } : {}),
+  }
 }
 
 function leerEncargo(c: Suelto): Encargo | null {
@@ -791,6 +811,8 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
         ? 'Espera lugar: ya trabajan todas las que pueden a la vez'
         : null
   if (e.descartar) return 'Se está apartando lo que hizo'
+  // Aunque además espere otra cosa: es lo único que no se arregla solo.
+  if (sinPapelera(d, e)) return PAPELERA_LLENA
   if (e.pide) return trabaDelPedido(d, q, e.pide, s)
   if (e.estado === 'frenado' && !paraRetomar(e))
     return e.frenadoPor === 'usuario'
@@ -813,6 +835,10 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
     )
   return null
 }
+
+/** Lo que espera ese encargo por la papelera llena; null si no es eso, o si igual frenaste la cola. */
+export const sinPapelera = (d: DatosEncargos, e: Encargo): PapeleraSinLugar | null =>
+  estaFrenada(d, e.proyecto) ? null : (e.pide?.papelera ?? null)
 
 /** El motor que el usuario tiene abierto y frena lo que pide ese encargo; null si no es eso lo que espera. */
 export function motorQueLoFrena(d: DatosEncargos, e: Encargo, s: Situacion): string | null {
@@ -1167,6 +1193,19 @@ export function turnoDevuelto(d: DatosEncargos, q: Quien): DatosEncargos {
   if (e && (e.estado === 'hecho' || e.estado === 'cancelado') && !e.pide)
     e.pide = { turnos: ['carpeta'], desde: d.turnos.find((t) => esDe(t, q))?.desde ?? 0 }
   return n
+}
+
+/** Anota, o quita, que lo que espera es lugar en la papelera. Se va también con el pedido. */
+export function anotarSinPapelera(
+  d: DatosEncargos,
+  id: string,
+  falta: PapeleraSinLugar | null,
+): DatosEncargos {
+  return con(d, id, (e) => {
+    if (!e.pide) return
+    if (falta) e.pide.papelera = falta
+    else delete e.pide.papelera
+  })
 }
 
 /** Deja de esperar un turno: el chat del proyecto no lo recibe después, porque nadie lo despertaría para usarlo. */

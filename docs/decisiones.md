@@ -351,6 +351,7 @@
 | D-434 | 2026-12-27 | Plugins | 10 | Un modelo 3D que nombra la IA se ve con su captura y un botón que abre el plugin en él | vigente |
 | D-435 | 2026-12-27 | Biblioteca | 10 | Lo que una IA escribe en la biblioteca entra directo y se puede deshacer | vigente |
 | D-438 | 2026-12-27 | Wiki de juegos | 10 (T-377) | La wiki de juegos se arma como una carrera: materias, temas y casos, de a una página y en tandas | vigente |
+| D-439 | 2026-12-27 | En paralelo | 10 (T-382) | Las copias de la papelera comparten lo que tienen igual, con enlaces duros solo entre ellas | vigente |
 
 ---
 
@@ -7787,3 +7788,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Otra IA comparó el plan con cinco carreras y con el marco de la IGDA: encontró disciplinas que faltaban y temas con dos dueños, y recomendó una cola en tandas.
 
 **Consecuencias:** La biblioteca aparte (T-372) va antes de bajar a los temas, porque el índice en un solo archivo no aguanta cien páginas. Una página frenada para a las que siguen.
+
+## D-439 — Las copias de la papelera comparten lo que tienen igual, con enlaces duros solo entre ellas
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10 (T-382)
+- **Estado:** vigente
+
+**Contexto:** Antes de cada entrega Iridium copia lo que git no guarda. En un juego, esas copias llenaron los 20 GB en dos días, casi la mitad con archivos iguales, y ocho encargos quedaron esperando sin que nadie lo dijera.
+
+**Opciones consideradas:**
+1. Enlaces duros entre las copias de la papelera (elegida): un archivo igual es uno solo en el disco, cada carpeta se ve entera y se libera al borrar la última que lo usa
+2. Guardar solo lo que cambió y anotar dónde está lo demás: borrar una carpeta a mano rompería las otras
+3. Subir el tope o acortar la semana: se llena igual, o se pierde algo reciente
+
+**Decisión:** Se comparte solo entre copias del mismo proyecto, nunca con el proyecto ni con una copia abierta, que siguen cambiando. Dos archivos son iguales si lo es su contenido entero (primero se mira el tamaño), y lo leído se recuerda en `papelera-huellas.json`. Si no entra, primero se junta lo repetido, también lo ya guardado, y recién después se borra lo de más de una semana. Si ni así entra, el encargo espera, se avisa una vez y Frentes › Ahora dice qué carpetas borrar. El tope de 20 GB y los plazos de D-409 quedan igual.
+
+**Motivo:** No se pierde ninguna versión distinta y la papelera se sigue pudiendo abrir y borrar a mano.
+
+**Consecuencias:** Precisa D-409 y D-414. Lo que se recupera se copia, no se mueve: movido dentro del mismo disco, cambiarlo cambiaría las otras copias que lo comparten. Borrar una carpeta libera solo lo que ninguna otra usa. En un disco sin enlaces, todo se copia como antes. La primera vez que se juntan muchas copias viejas puede tardar unos minutos.

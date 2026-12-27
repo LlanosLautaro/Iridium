@@ -114,31 +114,142 @@ export function idEnPapelera(frente: string, desde: number): string {
 /** Hasta cuándo está algo que entró en `cuando`. */
 export const venceEn = (cuando: number): number => cuando + DIAS_EN_PAPELERA * DIA_MS
 
+/** Lo que ocupa una copia. Dos pueden compartir un archivo (D-439): `partes` dice cuáles tiene, por archivo del disco. */
+export interface Ocupa {
+  cuando: number
+  bytes: number
+  /** Los bytes de cada archivo del disco que usa; sin esto, no comparte nada y ocupa `bytes`. */
+  partes?: ReadonlyMap<string, number>
+}
+
+/** La cuenta de lo que ocupan varias copias juntas: lo compartido, una sola vez. */
+class Cuenta {
+  private readonly usos = new Map<unknown, number>()
+  total = 0
+  sumar(f: Ocupa): void {
+    for (const [k, b] of f.partes ?? [[f, f.bytes] as const]) {
+      const n = this.usos.get(k) ?? 0
+      if (n === 0) this.total += b
+      this.usos.set(k, n + 1)
+    }
+  }
+  /** Devuelve cuánto se liberó. */
+  sacar(f: Ocupa): number {
+    let libera = 0
+    for (const [k, b] of f.partes ?? [[f, f.bytes] as const]) {
+      const n = this.usos.get(k) ?? 0
+      if (n === 1) libera += b
+      this.usos.set(k, n - 1)
+    }
+    this.total -= libera
+    return libera
+  }
+}
+
 /**
  * Qué se borra para que entren `bytes`: lo vencido y, si no alcanza, lo más viejo que lleva más de una semana. `entra`
  * es false si ni así alcanza; con la papelera vacía entra siempre (los archivos ya están en el mismo disco), salvo que
  * se copien de verdad (`deVerdad`), que sí ocupan.
+ * @param comparte lo que la copia nueva usa de las que ya están: borrar esas no lo libera.
+ * @param dias desde cuándo se puede borrar algo; solo cambia para decirle al usuario qué alcanza con que borre él.
  */
-export function hacerLugar<T extends { cuando: number; bytes: number }>(
+export function hacerLugar<T extends Ocupa>(
   fichas: readonly T[],
   bytes: number,
   ahora: number,
   tope: number,
   deVerdad = false,
+  { comparte, dias = DIAS_INTOCABLES }: { comparte?: ReadonlyMap<string, number>; dias?: number } = {},
 ): { sobran: T[]; entra: boolean } {
   const sobran = fichas.filter((f) => venceEn(f.cuando) <= ahora)
   const quedan = fichas.filter((f) => !sobran.includes(f)).sort((a, b) => a.cuando - b.cuando)
-  let ocupa = quedan.reduce((t, f) => t + f.bytes, 0)
+  const cuenta = new Cuenta()
+  if (comparte) cuenta.sumar({ cuando: ahora, bytes: 0, partes: comparte })
+  for (const f of quedan) cuenta.sumar(f)
   const viejas: T[] = []
-  while (ocupa + bytes > tope && quedan[0] && ahora - quedan[0].cuando > DIAS_INTOCABLES * DIA_MS) {
+  while (cuenta.total + bytes > tope && quedan[0] && ahora - quedan[0].cuando > dias * DIA_MS) {
     const f = quedan.shift() as T
     viejas.push(f)
-    ocupa -= f.bytes
+    cuenta.sacar(f)
   }
-  if (ocupa + bytes <= tope || (quedan.length === 0 && !deVerdad))
-    return { sobran: [...sobran, ...viejas], entra: true }
-  // Si no entra igual, lo viejo no se borra en vano.
-  return { sobran, entra: false }
+  if (cuenta.total + bytes > tope && (quedan.length > 0 || deVerdad))
+    // Si no entra igual, lo viejo no se borra en vano.
+    return { sobran, entra: false }
+  // Lo que comparte todo con otra que queda no dio lugar: tampoco se borra.
+  const enVano = new Set<T>()
+  for (const f of [...viejas].reverse()) {
+    const antes = cuenta.total
+    cuenta.sumar(f)
+    if (cuenta.total === antes) enVano.add(f)
+    else cuenta.sacar(f)
+  }
+  return { sobran: [...sobran, ...viejas.filter((f) => !enVano.has(f))], entra: true }
+}
+
+/** Qué espera un encargo cuando su copia de antes no entra (T-382). */
+export const PAPELERA_LLENA = 'Espera porque la papelera de Iridium está llena'
+
+/** Lo que se le cuenta al usuario cuando la copia de antes de una entrega no entra (T-382). */
+export interface PapeleraSinLugar {
+  /** Los bytes nuevos que hacen falta. */
+  pide: number
+  tope: number
+  /** Las que alcanza con borrar, de la más vieja a la más nueva (`<proyecto>\<copia>`); vacía si ni así entra. */
+  borrar: string[]
+  /** Cuándo se hace lugar sola, si nadie la toca; sin esto, nunca. */
+  sola?: number
+}
+
+/** Qué puede hacer el usuario, y hasta cuándo esperaría si no hace nada. */
+export function queHacerSinLugar<T extends Ocupa>(
+  fichas: readonly T[],
+  bytes: number,
+  ahora: number,
+  tope: number,
+  comparte: ReadonlyMap<string, number>,
+  nombre: (f: T) => string,
+): PapeleraSinLugar {
+  const lugar = (cuando: number, dias?: number) =>
+    hacerLugar(fichas, bytes, cuando, tope, true, { comparte, ...(dias === undefined ? {} : { dias }) })
+  const ya = lugar(ahora, -1)
+  const base = { pide: bytes, tope }
+  if (!ya.entra) return { ...base, borrar: [] }
+  // La última que hay que soltar es la que marca el día.
+  const sola = fichas
+    .map((f) => f.cuando + DIAS_INTOCABLES * DIA_MS + 1)
+    .filter((c) => c > ahora)
+    .sort((a, b) => a - b)
+    .find((c) => lugar(c).entra)
+  return {
+    ...base,
+    borrar: ya.sobran.filter((f) => venceEn(f.cuando) > ahora).map(nombre),
+    ...(sola ? { sola } : {}),
+  }
+}
+
+/** Un tamaño como se le dice al usuario. */
+export const enGB = (bytes: number): string =>
+  `${(bytes / 1024 ** 3).toLocaleString('es', { maximumFractionDigits: 1 })} GB`
+
+/** Lo que se le dice al usuario, y a la IA de su proyecto: qué pasa y qué puede hacer. De varios, el que más pide. */
+export function comoHacerLugar(faltas: readonly PapeleraSinLugar[]): string {
+  const f = [...faltas].sort((a, b) => b.pide - a.pide)[0]
+  if (!f) return ''
+  if (!f.borrar.length)
+    return (
+      `Antes de una entrega, Iridium guarda una copia de los archivos que git no tiene. Esta ocupa ${enGB(f.pide)} y en ` +
+      `la papelera entran ${enGB(f.tope)}: borrar no alcanza. Pídele a la IA del proyecto que divida el encargo.`
+    )
+  const n = f.borrar.length
+  const cuales = f.borrar.slice(0, 3).map((x) => `«${x}»`)
+  const dia = f.sola
+    ? ` Si no la tocas, se hace lugar sola el ${new Date(f.sola).toLocaleDateString('es', { day: 'numeric', month: 'long' })}.`
+    : ''
+  return (
+    'Ahí van las copias de los archivos que git no guarda, de antes de cada entrega. Ábrela y borra ' +
+    `${n === 1 ? 'la carpeta más vieja' : `las ${n} carpetas más viejas`}: ${cuales.join(', ')}` +
+    `${n > 3 ? ` y ${n - 3} más` : ''}. Lo que borres no se recupera. Después siguen solos, en menos de 15 minutos.${dia}`
+  )
 }
 
 /** La ficha leída de su archivo; null si no se entiende. */

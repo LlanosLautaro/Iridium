@@ -23,9 +23,11 @@ import {
   quienEs,
   type Recurso,
   type Situacion,
+  sinPapelera,
   terminado,
   turnosDe,
 } from './encargos'
+import { comoHacerLugar } from './papelera'
 
 const NOMBRE: Record<Recurso, string> = {
   carpeta: 'La carpeta del proyecto',
@@ -138,6 +140,14 @@ function loQueNecesita(
       clave: `motor:${motor}`,
       titulo: `Cierra ${motor} cuando puedas`,
       detalle: `${n === 1 ? 'Un encargo lo espera' : `${n} encargos lo esperan`}: con tu ${motor} abierto se pisarían.`,
+    })
+  const faltas = abiertos.flatMap((e) => sinPapelera(d, e) ?? [])
+  if (faltas.length)
+    salen.push({
+      clave: 'papelera',
+      titulo: `${faltas.length === 1 ? 'Un encargo espera' : `${faltas.length} encargos esperan`} porque la papelera de Iridium está llena`,
+      detalle: comoHacerLugar(faltas),
+      papelera: true,
     })
   for (const e of abiertos.filter(necesitaAlUsuario)) {
     const carpeta = turnosDe(d, quienEs(e)).find((t) => t.que === 'carpeta')

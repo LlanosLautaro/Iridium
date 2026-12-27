@@ -36,6 +36,8 @@ export interface NecesitaVisto {
   detalle: string
   encargo?: EncargoVisto
   seguir?: true
+  /** Se resuelve borrando algo de la papelera de las copias (T-382). */
+  papelera?: true
 }
 
 export interface TurnoVisto {

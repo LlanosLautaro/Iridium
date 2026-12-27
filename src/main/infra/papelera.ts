@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, statfs } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import {
+  enGB,
   esDePaso,
   type FichaPapelera,
   hacerLugar,
@@ -12,6 +13,9 @@ import {
   idEnPapelera,
   leerFichaPapelera,
   MAXIMO_NOMBRES,
+  PAPELERA_LLENA,
+  type PapeleraSinLugar,
+  queHacerSinLugar,
   seVuelveAGenerar,
   TOPE_PAPELERA,
   venceEn,
@@ -22,17 +26,41 @@ import {
   abrirArchivo,
   borrarTodo,
   copiarArchivo,
+  enlazar,
   enlazarOCopiar,
   leerCarpeta,
   mirar,
   renombrar,
 } from './fs-sin-asar'
+import {
+  A_MEDIAS,
+  buscarIguales,
+  type Encontrados,
+  type Guardado,
+  Huellas,
+  juntarRepetidos,
+  mirarGuardado,
+  partesDe,
+} from './repetidos'
 
 /** La papelera no tiene lugar y lo que hay es de esta semana: la copia queda como está. */
-export class PapeleraLlena extends Error {}
+export class PapeleraLlena extends Error {
+  constructor(
+    motivo: string,
+    /** Qué puede hacer el usuario; sin esto, al cerrar una copia, lo dice el motivo. */
+    readonly falta?: PapeleraSinLugar,
+  ) {
+    super(motivo)
+  }
+}
 
-/** Cómo termina la carpeta de una copia de antes que todavía se está copiando. */
-const A_MEDIAS = '.a-medias'
+/** Lo que mueve la papelera va de a uno: otro proyecto podría borrar la copia que este está por enlazar. */
+let fila: Promise<unknown> = Promise.resolve()
+function deAUno<T>(hacer: () => Promise<T>): Promise<T> {
+  const p = fila.then(hacer)
+  fila = p.catch(() => {})
+  return p
+}
 
 export interface OpcionesPapelera {
   ahora?: number
@@ -91,7 +119,10 @@ async function quitar(fichas: readonly { carpeta: string }[]): Promise<void> {
 }
 
 /** Borra lo que ya cumplió su mes. */
-export async function limpiarPapelera(datos: string, ahora = Date.now()): Promise<void> {
+export const limpiarPapelera = (datos: string, ahora = Date.now()): Promise<void> =>
+  deAUno(() => limpiar(datos, ahora))
+
+async function limpiar(datos: string, ahora: number): Promise<void> {
   await quitar((await todas(datos)).filter((f) => f.vence <= ahora))
   // Una copia de antes que se cortó y nadie retomó: sin su ficha, no se contaría nunca.
   const raiz = papeleraEntera(datos)
@@ -210,39 +241,146 @@ export async function queCuidar(
   return salen.sort((a, b) => a.relativa.localeCompare(b.relativa, 'es'))
 }
 
+interface Lugar extends Encontrados {
+  /** Lo que se borra para que entre. */
+  sobran: { carpeta: string }[]
+  entra: boolean
+  /** Los bytes que hay que copiar: lo que no está ya igual. */
+  nuevos: number
+  /** Qué puede hacer el usuario, si no entra. */
+  falta?: PapeleraSinLugar
+}
+
+/**
+ * Cómo entran esos archivos en la papelera: lo que ya está igual en otra copia del proyecto no ocupa de nuevo, y si aun
+ * así no entra, antes de borrar nada se junta lo repetido que haya (T-382). No borra: dice qué sobra.
+ * @param copia la carpeta donde van; lo que ya tenga no cuenta.
+ */
+async function buscarLugar(
+  datos: string,
+  copia: string,
+  origen: string,
+  archivos: readonly { relativa: string; bytes: number }[],
+  { ahora, tope, deVerdad }: { ahora: number; tope: number; deVerdad: boolean },
+): Promise<Lugar> {
+  const deEste = dirname(copia)
+  const huellas = await Huellas.abrir(datos)
+  const fichas = (await todas(datos)).filter((f) => f.carpeta !== copia)
+  const deProyecto = (d: string) =>
+    mirarGuardado(d, new Set(fichas.filter((f) => dirname(f.carpeta) === d).map((f) => f.carpeta)))
+  try {
+    let suyo = await deProyecto(deEste)
+    const buscar = () =>
+      buscarIguales(
+        suyo,
+        origen,
+        archivos.map((a) => a.relativa),
+        huellas,
+        deVerdad,
+      )
+    let hay = await buscar()
+    const nuevos = () => archivos.reduce((t, a) => t + (hay.iguales.has(a.relativa) ? 0 : a.bytes), 0)
+    // Sin compartir nada ya entra: no hace falta mirar los demás proyectos.
+    const vivas = fichas.filter((f) => f.vence > ahora)
+    if (vivas.reduce((t, f) => t + f.bytes, 0) + nuevos() <= tope)
+      return { ...hay, sobran: fichas.filter((f) => f.vence <= ahora), entra: true, nuevos: nuevos() }
+
+    const proyectos = new Map<string, Guardado>([[deEste, suyo]])
+    for (const d of new Set(fichas.map((f) => dirname(f.carpeta))))
+      if (!proyectos.has(d)) proyectos.set(d, await deProyecto(d))
+    const conPartes = () =>
+      fichas.map((f) => ({
+        ...f,
+        partes: partesDe(proyectos.get(dirname(f.carpeta))?.copias.get(f.carpeta) ?? []),
+      }))
+    let medidas = conPartes()
+    const lugar = () => hacerLugar(medidas, nuevos(), ahora, tope, deVerdad, { comparte: hay.comparte })
+    let r = lugar()
+    if (!r.entra || r.sobran.some((f) => f.vence > ahora)) {
+      let junto = false
+      for (const [d, g] of proyectos)
+        if (await juntarRepetidos(d, g, huellas)) {
+          proyectos.set(d, await deProyecto(d))
+          junto = true
+        }
+      if (junto) {
+        suyo = proyectos.get(deEste) ?? suyo
+        hay = await buscar()
+        medidas = conPartes()
+        r = lugar()
+      }
+    }
+    if (r.entra) return { ...hay, ...r, nuevos: nuevos() }
+    const falta = queHacerSinLugar(medidas, nuevos(), ahora, tope, hay.comparte, (f) =>
+      join(basename(dirname(f.carpeta)), f.id),
+    )
+    return { ...hay, ...r, nuevos: nuevos(), falta }
+  } finally {
+    await huellas.guardar()
+  }
+}
+
+/** Lo que ya está igual, con otro nombre en la copia nueva. Devuelve los que hay que copiar. */
+async function enlazarIguales<T extends { relativa: string }>(
+  carpeta: string,
+  archivos: readonly T[],
+  iguales: ReadonlyMap<string, string>,
+): Promise<T[]> {
+  const faltan: T[] = []
+  for (const a of archivos) {
+    const igual = iguales.get(a.relativa)
+    const destino = join(carpeta, a.relativa)
+    await mkdir(dirname(destino), { recursive: true })
+    if (igual) {
+      try {
+        await borrarTodo(destino)
+        await enlazar(igual, destino)
+        continue
+      } catch {
+        // Un disco sin enlaces: se copia, como lo demás.
+      }
+    }
+    faltan.push(a)
+  }
+  return faltan
+}
+
 /**
  * Guarda en la papelera lo ignorado de una copia que está por borrarse. Tira si algo no se pudo guardar: entonces la
  * copia no se borra.
  * @param ignoradas lo que git ignora en la copia; null si git no lo pudo decir (se mira la carpeta entera).
  */
-export async function guardarEnPapelera(
+export const guardarEnPapelera = (
   datos: string,
   c: Copia,
   ignoradas: readonly string[] | null,
-  { ahora = Date.now(), tope = TOPE_PAPELERA, descartada = false }: OpcionesPapelera = {},
+  opciones: OpcionesPapelera = {},
+): Promise<FichaPapelera | null> => deAUno(() => guardar(datos, c, ignoradas, opciones))
+
+async function guardar(
+  datos: string,
+  c: Copia,
+  ignoradas: readonly string[] | null,
+  { ahora = Date.now(), tope = TOPE_PAPELERA, descartada = false }: OpcionesPapelera,
 ): Promise<FichaPapelera | null> {
   const archivos = await queCuidar(c.carpeta, ignoradas ?? [''], { yaEsta: c.proyecto })
   if (archivos.length === 0) return null
-  const bytes = archivos.reduce((t, a) => t + a.bytes, 0)
   const id = idEnPapelera(basename(c.carpeta), c.desde)
   const donde = papeleraDe(datos, dirname(c.carpeta))
   const carpeta = join(donde, id)
-  const { sobran, entra } = hacerLugar(
-    (await todas(datos)).filter((f) => f.carpeta !== carpeta),
-    bytes,
+  const { sobran, entra, iguales } = await buscarLugar(datos, carpeta, c.carpeta, archivos, {
     ahora,
     tope,
-  )
+    deVerdad: false,
+  })
   if (!entra)
     throw new PapeleraLlena(
       'La papelera está llena con archivos de esta semana. Ábrela y borra lo que no sirva: la copia sigue entera.',
     )
+  // Lo que comparte con una que sobra se enlaza antes de borrarla.
+  const faltan = await enlazarIguales(carpeta, archivos, iguales)
   await quitar(sobran)
-  for (const a of archivos) {
-    const destino = join(carpeta, a.relativa)
-    await mkdir(dirname(destino), { recursive: true })
-    await enlazarOCopiar(join(c.carpeta, a.relativa), destino)
-  }
+  for (const a of faltan) await enlazarOCopiar(join(c.carpeta, a.relativa), join(carpeta, a.relativa))
   // Se cuenta lo que quedó en la carpeta: un reintento, con la copia ya medio borrada, suma a lo que se guardó antes.
   const estan = await archivosDe(carpeta)
   const ficha: FichaPapelera = {
@@ -286,26 +424,38 @@ export async function antesDe(
 /** Lo que tiene que sobrar en el disco después de copiar. */
 const MARGEN = 1024 ** 3
 
-const enGB = (bytes: number): string =>
-  `${(bytes / 1024 ** 3).toLocaleString('es', { maximumFractionDigits: 1 })} GB`
+/** Por qué todavía no se puede entregar; `papelera`, si es ella la que no tiene lugar. */
+export interface FaltaLugar {
+  motivo: string
+  papelera?: PapeleraSinLugar
+}
 
-/** Por qué no entran la copia de antes (`antes`) y lo que se lleva al proyecto (`llevar`), en bytes; null si entran. */
+/**
+ * Por qué no entran la copia de antes (`antes`) y lo que se lleva al proyecto (`llevar`, en bytes); null si entran. Del
+ * proyecto no toca nada; en la papelera puede juntar lo repetido.
+ */
 export async function faltaLugar(
   datos: string,
-  proyecto: string,
-  antes: number,
+  q: QueEntrega,
+  antes: readonly { relativa: string; bytes: number }[],
   llevar: number,
   { ahora = Date.now(), tope = TOPE_PAPELERA, libre = libreEn }: OpcionesLugar = {},
-): Promise<string | null> {
-  if (antes > 0 && !hacerLugar(await todas(datos), antes, ahora, tope, true).entra)
-    return `La copia de antes ocupa ${enGB(antes)} y no entra en la papelera, que está llena con archivos de esta semana`
+): Promise<FaltaLugar | null> {
+  let nuevos = 0
+  if (antes.some((a) => a.bytes > 0)) {
+    const r = await deAUno(() =>
+      buscarLugar(datos, carpetaDeAntes(datos, q), q.proyecto, antes, { ahora, tope, deVerdad: true }),
+    )
+    if (r.falta) return { motivo: PAPELERA_LLENA, papelera: r.falta }
+    nuevos = r.nuevos
+  }
   // Si son discos distintos se pide de más en cada uno: mejor esperar que llenarlo a mitad de una entrega.
-  const pide = antes + llevar
+  const pide = nuevos + llevar
   if (pide === 0) return null
-  for (const donde of [datos, proyecto]) {
+  for (const donde of [datos, q.proyecto]) {
     const hay = await libre(donde)
     if (hay !== null && hay < pide + MARGEN)
-      return `No hay lugar en el disco: hacen falta ${enGB(pide + MARGEN)} y quedan ${enGB(hay)}`
+      return { motivo: `No hay lugar en el disco: hacen falta ${enGB(pide + MARGEN)} y quedan ${enGB(hay)}` }
   }
   return null
 }
@@ -324,33 +474,42 @@ async function libreEn(carpeta: string): Promise<number | null> {
 
 /**
  * La copia de antes de una entrega (T-339, D-414): los archivos del proyecto, copiados de verdad, porque el proyecto
- * sigue vivo y un enlace cambiaría con él. Hasta que está entera lleva otro nombre: si se corta, se hace de nuevo. Si
+ * sigue vivo y un enlace cambiaría con él. Los que ya están iguales en otra copia de la papelera se comparten con ella
+ * (D-439). Hasta que está entera lleva otro nombre: si se corta, se hace de nuevo. Si
  * ya estaba hecha, devuelve esa y no copia nada: lo de ahora puede tener media entrega adentro. Se hace también vacía,
  * para saber que se hizo.
  */
-export async function guardarAntes(
+export const guardarAntes = (
   datos: string,
   q: QueEntrega,
   archivos: readonly { relativa: string; bytes: number }[],
-  { ahora = Date.now(), tope = TOPE_PAPELERA }: Omit<OpcionesLugar, 'libre'> = {},
+  opciones: Omit<OpcionesLugar, 'libre'> = {},
+): Promise<FichaPapelera & { carpeta: string }> => deAUno(() => copiarAntes(datos, q, archivos, opciones))
+
+async function copiarAntes(
+  datos: string,
+  q: QueEntrega,
+  archivos: readonly { relativa: string; bytes: number }[],
+  { ahora = Date.now(), tope = TOPE_PAPELERA }: Omit<OpcionesLugar, 'libre'>,
 ): Promise<FichaPapelera & { carpeta: string }> {
   const hecha = await antesDe(datos, q)
   if (hecha) return hecha
   const bytes = archivos.reduce((t, a) => t + a.bytes, 0)
-  const { sobran, entra } = hacerLugar(await todas(datos), bytes, ahora, tope, true)
-  if (!entra && bytes > 0)
-    throw new PapeleraLlena(`La copia de antes ocupa ${enGB(bytes)} y no entra en la papelera.`)
-  await quitar(sobran)
   const carpeta = carpetaDeAntes(datos, q)
+  const { sobran, falta, iguales } = await buscarLugar(datos, carpeta, q.proyecto, archivos, {
+    ahora,
+    tope,
+    deVerdad: true,
+  })
+  if (falta && bytes > 0) throw new PapeleraLlena(PAPELERA_LLENA, falta)
   const aMedias = `${carpeta}${A_MEDIAS}`
   await borrarTodo(aMedias, { maxRetries: 3, retryDelay: 100 })
   await borrarTodo(carpeta, { maxRetries: 3, retryDelay: 100 })
   await mkdir(aMedias, { recursive: true })
-  for (const a of archivos) {
-    const destino = join(aMedias, a.relativa)
-    await mkdir(dirname(destino), { recursive: true })
-    await copiarArchivo(join(q.proyecto, a.relativa), destino)
-  }
+  // Lo que comparte con una que sobra se enlaza antes de borrarla.
+  const faltan = await enlazarIguales(aMedias, archivos, iguales)
+  await quitar(sobran)
+  for (const a of faltan) await copiarArchivo(join(q.proyecto, a.relativa), join(aMedias, a.relativa))
   const ficha: FichaPapelera = {
     id: basename(carpeta),
     proyecto: q.proyecto,

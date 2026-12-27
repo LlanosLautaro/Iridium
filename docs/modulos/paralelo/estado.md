@@ -190,6 +190,17 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-382 — Que la papelera llena no frene los encargos (2026-12-27, E-63)
+Los criterios, del encargo (los dos últimos se miran con las pruebas, no en la app):
+- Con un encargo frenado porque su copia de antes no entra en la papelera, Frentes › Ahora lo dice en «Te necesita» y en la fila del encargo.
+- Ahí mismo dice qué puede hacer: qué carpeta borrar, qué pasa si la borra, qué pasa si no hace nada, y un botón abre la papelera.
+- Se entiende qué pasa y qué hacer sin saber nada de cómo funciona Iridium por dentro.
+- En Inicio, la tarjeta del proyecto avisa que un encargo te necesita.
+- `frentes_ver` le dice lo mismo a la IA del proyecto.
+- Mientras está frenado no entró nada al proyecto ni se borró nada de la papelera; al borrar la carpeta que dice, el encargo sigue solo y su copia de antes está entera.
+- Lo igual ocupa una sola vez, cada copia se recupera entera aunque otra se borre, y una papelera llena de repetidas se destraba sola.
+- El aviso de Windows sale una vez por freno y el registro no repite la línea en cada intento.
+
 ### PA-I29 — La carpeta y el motor para una sola orden (2026-12-27, T-355, avance solo)
 Los criterios:
 - Un frente pide correr algo en la carpeta del proyecto con una sola llamada (`correr` con `carpeta: true`): Iridium junta su copia, corre la orden ahí y suelta la carpeta y el motor al terminar, aunque su IA esté quieta.
