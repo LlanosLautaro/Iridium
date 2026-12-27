@@ -39,6 +39,15 @@ const ENCARGO = {
         type: 'string',
         description: 'La carpeta del frente en `docs/modulos/`: «armas». Tiene que existir.',
       },
+      tipo: {
+        type: 'string',
+        enum: ['investigacion'],
+        description:
+          'Solo si el trabajo es investigar un tema y dejarlo escrito: lo hace un modelo más chico, con un método de ' +
+          'investigación a fondo y siempre con evaluador. Pide el tema en general, no solo tu caso, y nombra en ' +
+          '`cambia` el documento donde queda. Una investigación que hace falta para construir va en su propio encargo, ' +
+          'y el que construye la espera con `despuesDe`.',
+      },
       titulo: { type: 'string', description: 'De tres a ocho palabras.' },
       lograr: {
         type: 'string',

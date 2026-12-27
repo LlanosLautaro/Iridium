@@ -56,6 +56,51 @@
 .bi-texto code {
   overflow-wrap: anywhere;
 }
+/* La biblioteca como wiki (T-376): volver a la entrada por la que se llegó, y las que nombran a la abierta. */
+/* El enlace a una entrada que no está: texto común, que no promete llevar a ningún lado. */
+.bi-texto a:not([href]) {
+  color: inherit;
+  text-decoration: none;
+  cursor: text;
+}
+.bi-anterior {
+  min-width: 0;
+  max-width: 260px;
+}
+.bi-anterior-titulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bi-la-nombran {
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--borde-suave);
+}
+.bi-la-nombran h2 {
+  margin: 0 0 var(--esp-2);
+  font: var(--estilo-titulo);
+}
+.bi-la-nombran ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-1);
+}
+.bi-enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--estilo-cuerpo);
+  text-align: left;
+  color: var(--enlace);
+  cursor: pointer;
+}
+.bi-enlace:hover {
+  text-decoration: underline;
+}
 /* Las opciones de un catálogo, vivas (T-289, BI-3): cada muestra se dibuja aislada, con los tokens de su archivo. */
 .bi-muestras {
   display: flex;

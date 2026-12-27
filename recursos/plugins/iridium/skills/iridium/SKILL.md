@@ -45,6 +45,7 @@ Este framework reemplaza a la guía `hitos-desarrollo-app` y a `gestor-proyectos
 | Tu instrucción dice que trabajás en una copia, o que se juntaron frentes en paralelo | `referencias/en-paralelo.md` (en un encargo, solo `referencias/encargo.md`) |
 | Abrir, definir o cerrar un frente | `referencias/modulos.md` (en un juego, `referencias/juego.md`, con la guía que toca antes de cada uno) |
 | Antes de construir una iteración que se ve o se usa, y antes de mostrarla | `referencias/evaluador.md` |
+| Investigar un tema a fondo (y no una duda suelta) | `referencias/investigar.md`; en un proyecto por encargos, déjalo como encargo de tipo `investigacion` |
 | Decidir cuánta protección hace falta | `referencias/perfil-proyecto.md` |
 | Un cierre de frente o cinco comentarios anotados | `referencias/ronda-ux.md` |
 | Escribir un plugin | `referencias/plugins.md` |

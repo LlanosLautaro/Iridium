@@ -31,7 +31,14 @@ export interface EntradaVista {
 export type LecturaBiblioteca = { tipo: 'ok'; entradas: EntradaVista[] } | { tipo: 'falta' }
 
 export type EntradaAbierta =
-  | { tipo: 'ok'; entrada: EntradaVista; html: string; muestras: MuestraCatalogo[] }
+  | {
+      tipo: 'ok'
+      entrada: EntradaVista
+      html: string
+      muestras: MuestraCatalogo[]
+      /** Las entradas que la nombran, en el orden de la lista (T-376). */
+      laNombran: { ruta: string; titulo: string }[]
+    }
   | { tipo: 'error'; texto: string }
 
 /** Una opción de un catálogo de diseño, viva (T-289, BI-3): sale de su mismo archivo `.css`, al lado de la entrada. */

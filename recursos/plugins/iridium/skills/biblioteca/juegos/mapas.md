@@ -6,6 +6,8 @@
 **Fuente:** propia, una investigación (T-364) con las fuentes numeradas de abajo, en nuestras palabras; las abrió y corrigió otra IA. Cuatro no abrieron (24, 25, 26 y 29) y van con **(resumen)**
 **Revisada:** 2026-12-26
 
+Es una parte de `juegos/mundos.md`, la página general.
+
 **Qué está probado:** nada de esto se midió en un juego propio: es lo que cuentan los estudios, los diseñadores y los mapas de otros. Cómo generar un mapa que cambia y cómo armar casas por piezas está en `juegos/mundo.md`; cómo se arma un paisaje que se crea, según la región y la época, en `juegos/generar-mundos.md`.
 
 ## En corto

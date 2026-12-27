@@ -212,6 +212,8 @@ export interface VistaBiblioteca {
   busqueda: string
   /** La entrada abierta (su ruta en la biblioteca); null = la lista. */
   abierta: string | null
+  /** Las entradas por las que se llegó a la abierta, siguiendo enlaces (T-376); vacío si se abrió desde la lista. */
+  camino: string[]
   /** La entrada a la que se le sacó «Sobre la entrada …» con la ✕; al abrir otra, vuelve. */
   sinSobre: string | null
 }
@@ -498,7 +500,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   },
   skills: { elegida: null, avisosDe: null, plegados: null, sinSobre: null, enviados: [], archivos: {} },
   cambiarSkills: (cambio) => set((s) => ({ skills: { ...s.skills, ...cambio } })),
-  biblioteca: { area: '', busqueda: '', abierta: null, sinSobre: null },
+  biblioteca: { area: '', busqueda: '', abierta: null, camino: [], sinSobre: null },
   hayTienda: false,
   ponerHayTienda: (hayTienda) => set({ hayTienda }),
   cambiarBiblioteca: (cambio) => set((s) => ({ biblioteca: { ...s.biblioteca, ...cambio } })),

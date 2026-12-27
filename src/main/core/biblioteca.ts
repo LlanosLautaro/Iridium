@@ -8,7 +8,8 @@ import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
 export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/plugins/iridium/skills/biblioteca'
 
 export const AREAS = ['recetas', 'diseno', 'desarrollo', 'juegos', 'fuentes'] as const
-export const CLASES = ['receta', 'guía', 'catálogo', 'fuentes'] as const
+/** `tema`: la página general de un tema, de la que salen las demás (T-376). */
+export const CLASES = ['tema', 'receta', 'guía', 'catálogo', 'fuentes'] as const
 const TIPOS: readonly string[] = TIPOS_PROYECTO
 const CORRE = ['escritorio', 'página', 'consola', 'celular']
 const CAMPOS = ['Clase', 'Para', 'Se aplica', 'Fuente', 'Revisada'] as const
@@ -144,6 +145,10 @@ export function revisarBiblioteca(
       mal(ruta, null, `tiene ${lineas.length} líneas; con más de ${MAXIMO_LINEAS}, se parte en dos`)
   }
   const existen = new Set(entradas.map((e) => e.ruta))
+  for (const { ruta, texto } of entradas)
+    for (const r of entradasNombradas(texto).enlaces)
+      if (!existen.has(r))
+        mal(ruta, null, `enlaza a \`${r}\`, que no existe: la ruta va desde la carpeta de la biblioteca`)
   const rutas = archivos.map((a) => (typeof a === 'string' ? a : a.ruta))
   for (const p of revisarArchivos(entradas, rutas)) problemas.push(p)
   for (const a of archivos) {
@@ -172,6 +177,26 @@ export function entradaDeArchivo(ruta: string): string | null {
   const partes = ruta.split('/')
   if (partes.length !== 3 || !partes.every(Boolean)) return null
   return `${partes[0]}/${partes[1]}.md`
+}
+
+/** La ruta de una entrada tal como se escribe para enlazarla: `juegos/mapas.md`, desde la carpeta de la biblioteca. */
+export const RUTA_DE_ENTRADA = new RegExp(`^(?:${AREAS.join('|')})/[\\w-]+\\.md$`)
+
+/**
+ * Las entradas que nombra un texto (T-376), sin repetir: con un enlace, `[Mapas](juegos/mapas.md)`, o con su ruta entre
+ * comillas invertidas. `enlaces` dice cuáles van con un enlace: esas tienen que existir.
+ */
+export function entradasNombradas(texto: string): { rutas: string[]; enlaces: string[] } {
+  // Lo que está en un bloque de código es un ejemplo, no un enlace.
+  const limpio = texto.replace(/^```[\s\S]*?^```/gm, '')
+  const sinCodigo = limpio.replace(/`[^`\n]*`/g, '')
+  const enlaces = [...sinCodigo.matchAll(/\]\(([^)\s]+)\)/g)]
+    .map((m) => m[1] ?? '')
+    .filter((r) => !/^[a-z]+:/i.test(r) && /\.md$/i.test(r))
+  const citadas = [...limpio.matchAll(/`([^`\n]+)`/g)]
+    .map((m) => m[1] ?? '')
+    .filter((r) => RUTA_DE_ENTRADA.test(r))
+  return { rutas: [...new Set([...enlaces, ...citadas])], enlaces: [...new Set(enlaces)] }
 }
 
 /** Las rutas de archivos de su carpeta que nombra una entrada, entre comillas invertidas (`diseno/estilos/papel.css`). */

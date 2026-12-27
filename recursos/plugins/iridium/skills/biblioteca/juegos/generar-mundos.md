@@ -6,6 +6,8 @@
 **Fuente:** propia, una investigación (T-361), con el enlace de cada dato al lado, en nuestras palabras. La herramienta se probó con relieves de medidas conocidas. Nada de esto se probó dentro de un motor
 **Revisada:** 2026-12-27
 
+Es una parte de `juegos/mundos.md`, la página general.
+
 Qué tiene que tener un mapa para que se juegue bien (ritmo, señas, bordes, combate) está en `juegos/mapas.md`: se lee antes. El mapa que cambia en cada partida, las casas por piezas y qué se encuentra, en `juegos/mundo.md`. De dónde salen árboles y rocas gratis, en `juegos/arte.md`. Esto es cómo se arma un paisaje que se cree.
 
 ## En corto

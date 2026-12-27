@@ -2076,3 +2076,18 @@ Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Orig
 Los encontraron tres IA que usaron el framework en proyectos de prueba; ya estaban antes de T-363. Falta decir: qué lleva una pregunta de tipo consulta y una de tipo formulario; qué espera un paso cuando el usuario tiene que elegir entre muestras que todavía no existen, o cuando espera a otro paso de la misma ruta; dónde se guarda un script de uso frecuente y cómo corre el usuario uno de administrador desde la pregunta; qué etiquetas lleva un juego sin motor elegido; y que la plantilla de decisiones dice D-001 y el formato, D-n.
 Evaluada el 2026-12-27: chico, de Biblioteca, y puede ir sola: son aclaraciones de texto en cinco lugares del framework.
 Recomendación: aprobar — la IA deja de adivinar en esos casos, y dos de ellos te llegan a ti (las preguntas de consulta y los scripts de administrador).
+
+## T-376 — La Biblioteca como wiki y las investigaciones a fondo
+Estado: hecho · Idea: usuario · Frente: Biblioteca · Fecha: 2026-12-27
+Contada en el chat (sus palabras, en la nota): las investigaciones, con un modelo más chico y de verdad profundas; las entradas, de lo general a lo particular y enlazadas como una wiki; y comprobado con el evaluador.
+Criterios de aceptación (2026-12-27, escritos con la pantalla ya construida):
+- En Biblioteca, un enlace a otra entrada la abre en el mismo lugar, con el mouse y con Enter; una nombrada por su ruta se ve con su título.
+- Se vuelve paso a paso a la anterior, y a la lista de una vez.
+- Cada entrada dice cuáles la nombran; un enlace roto no se toca y se avisa.
+- Una página general de los mundos de juego, que enlaza a las que ya estaban.
+- Un encargo de investigación trabaja con Sonnet, sigue su método y siempre lleva evaluador; los demás no cambian.
+Hecho el 2026-12-27: en la Biblioteca se va de una entrada a otra tocando, está la primera página general (los mundos de un juego) y las investigaciones por encargo van con Sonnet y evaluador. Informe: `evidencia/T-376.md`.
+
+## T-377 — Las páginas generales que faltan en la Biblioteca
+Estado: pendiente · Idea: usuario · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: T-376
+Las guías de juegos entraron por casos (sonidos realistas, balas, armas en primera persona, el paisaje según la época). Falta la página general de cada tema, de la que esas cuelgan: el sonido, los personajes y su movimiento, el combate y el conflicto, los sistemas que se cruzan, y las estructuras de un mundo comparadas. Las guías que ya están no se tiran: quedan enlazadas. Cada una es una investigación con Sonnet (`referencias/investigar.md`) y su evaluador, y va en su propio paso. Con la primera, `juegos/mundos.md` pasa a la clase `tema` (quedó como `guía` porque el Iridium instalado todavía no la conocía).

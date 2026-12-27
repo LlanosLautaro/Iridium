@@ -23,6 +23,7 @@ Están en la biblioteca (`SKILL.md` › La biblioteca): con el conector, `biblio
 | Lo del juego entero | Leé |
 |---|---|
 | Al empezar, antes de abrir los frentes; y el frente que arma el juego | `juegos/borrador-jugable.md` |
+| Al pensar el mundo: su estructura, su tamaño, si va a mano o generado | `juegos/mundos.md` |
 | Al elegir el motor | `juegos/motor.md` |
 | Al decidir cómo se arma por dentro y cómo se guarda, y cuando se traba | `juegos/fluidez-y-guardado.md` |
 | Al armar las pruebas, desde lo primero que se juega | `juegos/pruebas-de-un-juego.md` |

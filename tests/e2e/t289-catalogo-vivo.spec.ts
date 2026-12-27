@@ -148,7 +148,7 @@ test('la parte de juegos: su área con sus entradas, que se abren enteras y entr
   const areas = win.getByRole('group', { name: 'Filtrar por área' }).getByRole('button')
   await areas.filter({ hasText: 'Juegos' }).click()
   const filas = win.locator('.bi-fila')
-  await expect(filas).toHaveCount(14)
+  await expect(filas).toHaveCount(15)
   await expect(filas.filter({ hasText: 'mal escrita' })).toHaveCount(0)
   await win.screenshot({ path: 'test-results/t149-juegos.png' })
   await win.setViewportSize({ width: 1024, height: 700 })

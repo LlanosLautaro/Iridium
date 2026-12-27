@@ -15,8 +15,10 @@ import {
   AREAS,
   entradaDeArchivo,
   entradasDelIndice,
+  entradasNombradas,
   fechaValida,
   leerEntrada,
+  RUTA_DE_ENTRADA,
   revisarBiblioteca,
   sinBom,
 } from '../core/biblioteca'
@@ -100,19 +102,47 @@ export async function leerBibliotecaVista(carpeta: string): Promise<LecturaBibli
 }
 
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false, breaks: false })
-// Los enlaces se abren en el navegador (la ventana nunca navega): solo http y https.
-md.validateLink = (url) => /^https?:\/\//i.test(url)
+// Los de la web se abren en el navegador (la ventana nunca navega): solo http y https. Los de otra entrada, en la sección.
+md.validateLink = (url) => /^https?:\/\//i.test(url) || RUTA_DE_ENTRADA.test(url)
+/** Los títulos de las entradas que hay, por su ruta: a una que no está no se enlaza. */
+type Titulos = ReadonlyMap<string, string>
+const titulosDe = (env: unknown): Titulos => (env as { titulos?: Titulos } | undefined)?.titulos ?? new Map()
 md.renderer.rules.table_open = () => '<div class="gp-tabla-caja"><table>\n'
 md.renderer.rules.table_close = () => '</table></div>\n'
-md.renderer.rules.link_open = (tokens, i, opciones, _env, self) => {
+md.renderer.rules.link_open = (tokens, i, opciones, env, self) => {
   const t = tokens[i]
   if (t) {
-    const href = t.attrGet('href') ?? ''
+    const href = String(t.attrGet('href') ?? '')
+    if (RUTA_DE_ENTRADA.test(href)) {
+      const titulo = titulosDe(env).get(href)
+      // Sin `href` no se toca ni recibe el foco: queda como texto, y el control ya marcó que falta.
+      if (titulo === undefined) t.attrs = []
+      else t.attrs = [...ENLACE_A_ENTRADA(href), ['title', titulo]]
+      return self.renderToken(tokens, i, opciones)
+    }
     t.attrSet('href', '#')
     t.attrSet('data-externo', href)
     t.attrSet('title', href)
   }
   return self.renderToken(tokens, i, opciones)
+}
+
+const ENLACE_A_ENTRADA = (ruta: string): [string, string][] => [
+  ['href', '#'],
+  ['data-entrada', ruta],
+]
+const codigoSuelto = md.renderer.rules.code_inline
+// La ruta de otra entrada entre comillas invertidas (así la nombran las que ya estaban) también lleva a ella, con su título.
+md.renderer.rules.code_inline = (tokens, i, opciones, env, self) => {
+  const ruta = tokens[i]?.content ?? ''
+  const titulo = titulosDe(env).get(ruta)
+  // Adentro de un enlace no va otro.
+  const enEnlace =
+    tokens.slice(0, i).reduce((n, t) => n + (t.type.startsWith('link_') ? t.nesting : 0), 0) > 0
+  if (titulo === undefined || enEnlace)
+    return codigoSuelto ? codigoSuelto(tokens, i, opciones, env, self) : md.utils.escapeHtml(ruta)
+  const texto = md.utils.escapeHtml(titulo)
+  return `<a href="#" data-entrada="${md.utils.escapeHtml(ruta)}">${texto}</a>`
 }
 
 /** El texto de la entrada sin el título ni los datos de arriba, que la pantalla muestra en su línea (BI-2). */
@@ -124,8 +154,8 @@ export function cuerpoDeEntrada(texto: string): string {
   return lineas.slice(desde).join('\n').trim()
 }
 
-export function htmlDeEntrada(texto: string): string {
-  return md.render(cuerpoDeEntrada(texto))
+export function htmlDeEntrada(texto: string, titulos: Titulos = new Map()): string {
+  return md.render(cuerpoDeEntrada(texto), { titulos })
 }
 
 /**
@@ -163,7 +193,14 @@ export async function abrirEntradaBiblioteca(carpeta: string, ruta: string): Pro
   return {
     tipo: 'ok',
     entrada,
-    html: htmlDeEntrada(texto),
+    // A sí misma no se enlaza.
+    html: htmlDeEntrada(
+      texto,
+      new Map(todo.entradas.filter((e) => e.ruta !== ruta).map((e) => [e.ruta, e.titulo])),
+    ),
+    laNombran: todo.entradas
+      .filter((e) => e.ruta !== ruta && entradasNombradas(todo.textos.get(e.ruta) ?? '').rutas.includes(ruta))
+      .map((e) => ({ ruta: e.ruta, titulo: e.titulo })),
     muestras: muestrasDeEntrada(ruta, texto, todo.archivos).map((m) =>
       m.que === 'movimiento' ? { ...m, css: `${tokens}\n${m.css}` } : m,
     ),

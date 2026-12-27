@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I21 hecha (2026-12-27, T-376, D-436, D-437):** la Biblioteca se navega como una wiki, y tiene su primera página general, cómo se hace el mundo de un videojuego, de la que cuelgan las guías de mapas, de mundos y de paisajes. La investigó Sonnet, que en la prueba a ciegas le ganó a Haiku. Desde ahora un encargo de investigación va con Sonnet, con su método y siempre con evaluador. Siguen las páginas generales que faltan (T-377).
 **PL-I20 hecha (2026-12-27, avance solo):** el framework de un juego dice qué guía leer antes de cada frente, con una tabla: el mapa, el terreno, la gente, las armas, el sonido, las pantallas… La guía queda anotada en el frente, así la encuentra quien lo retome. T-361 hecho. Si con esto la IA deja de saltearse pasos se ve en el próximo frente de un juego. Lo que queda del frente es construir la biblioteca aparte (Q-587, A).
 **PL-I19 hecha (2026-12-27, avance solo):** la guía para generar mundos: en qué orden se arma un paisaje, montañas gastadas por el agua, ríos, bosques, dónde nace un pueblo y qué cambia con la época. Trae una herramienta con la que la IA crea un relieve, lo mide, lo dibuja y traza caminos. Nada se probó dentro de un motor: si el lugar se cree lo dices tú mirándolo. Con esta quedan hechas las guías de T-361; sigue que el framework de un juego diga cuál leer antes de cada frente.
 **PL-I18 hecha (2026-12-27, avance solo):** la guía de manos y armas en primera persona: en qué orden se hace, que no atraviesen las paredes, el peso, apuntar, recargar por etapas y las manos sin arma. Los tiempos son un punto de partida y nada se probó dentro de un motor: si pesa y si no marea lo dices tú jugando. Sigue la guía para generar mundos (T-361).
@@ -119,6 +120,13 @@
 - [x] La guía de manos y armas en primera persona (T-361, PL-I18)
 - [x] La guía para generar mundos: montañas, ríos, bosques y ciudades según la época (T-361, PL-I19)
 - [x] Que el framework de un juego diga qué guía leer antes de cada frente (T-361, PL-I20)
+- [x] La Biblioteca como wiki, la primera página general y las investigaciones a fondo (T-376, PL-I21)
+- [x] Lo que encontró el evaluador al recorrer la wiki y el encargo de investigación (T-376, chico, sola)
+- [ ] La página general del sonido en un juego (T-377, mediano, sola)
+- [ ] La página general de los personajes y su movimiento (T-377, mediano, sola)
+- [ ] La página general del combate y el conflicto (T-377, mediano, sola)
+- [ ] La página general de los sistemas que se cruzan: fuego, clima, física, vida simulada (T-377, mediano, sola)
+- [ ] Las estructuras de un mundo, comparadas con juegos de verdad (T-377, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -152,8 +160,16 @@
 | PL-I18 | La guía de manos y armas en primera persona (T-361) | hecho |
 | PL-I19 | La guía para generar mundos, con su herramienta de relieves (T-361) | hecho |
 | PL-I20 | Qué guía leer antes de cada frente de un juego (T-361) | hecho |
+| PL-I21 | La Biblioteca como wiki, la primera página general y las investigaciones a fondo (T-376) | hecho |
 
 ## Log de iteraciones
+### PL-I21 — La Biblioteca como wiki y las investigaciones a fondo (2026-12-27, T-376)
+**Hecho, la wiki:** los enlaces entre entradas se tocan (los nuevos y las rutas que ya nombraban las guías), se vuelve paso a paso y al pie dice cuáles la nombran. La clase `tema`, para la página general; el control marca un enlace roto. En `core/biblioteca.ts`, `app/biblioteca.ts` y la sección; la maqueta `biblioteca-entrada.html`, al día.
+**Hecho, investigar:** el encargo de tipo `investigacion` (`core/encargos.ts`) va con Sonnet, lee `referencias/investigar.md` y no se acepta sin evaluador. Con Codex, sigue el modelo que trabaja.
+**Hecho, la página:** `juegos/mundos.md`, con lo que el evaluador corrigió. Lo que ella misma dice que le falta: juegos en 2D, carreras, deportes, rompecabezas, móviles y mundos en línea; cuándo conviene cada estructura es deducción. Un enlace (wccftech) rechaza a los programas: se abrió una vez al leerlo.
+**La elección del modelo:** `research/investigar-con-que-modelo.md`.
+**Pruebas:** `tests/t376-wiki-investigacion.test.ts`, `tests/pl-biblioteca.test.ts` y `tests/e2e/t376-wiki.spec.ts`. Vitest entero en tres tandas a la vez: ocho cayeron por tiempo y las ocho pasan repetidas solas. El evaluador, en `evidencia/T-376.md`.
+
 ### PL-I20 — Qué guía leer antes de cada frente de un juego (2026-12-27, avance solo)
 **Hecho:** `referencias/juego.md` › Qué guía leer antes de cada frente, en lugar de la frase que nombraba las catorce juntas: una tabla con lo del juego entero y otra por frente, con lo que se lee antes de empezarlo y lo que se suma según el caso. Las guías van en el Leer antes del frente; un frente que ya venía sin la suya la lee antes de su próximo paso, sin rehacer lo hecho. Lo mandan ahí las plantillas de un juego (`frente.md` e `instrucciones-ia.md`) y `referencias/encargo.md`, porque la IA de un encargo no lee el método.
 **Pruebas:** `tests/pl-biblioteca.test.ts`: cada fila nombra una guía, cada guía de juegos es la primera de alguna fila, todas valen para un juego, y las plantillas y el encargo citan la sección. Vitest entero: 3079 en verde; typecheck y lint sin errores. Sin evaluador aparte: es texto del framework y ninguna pantalla cambió. No se probó con una IA abriendo un frente de verdad. **Sin novedad:** un juego lee `referencias/juego.md` al empezar cada conversación, así que la tabla le llega sola.

@@ -6,6 +6,8 @@
 **Fuente:** propia, probada en parte en un juego hecho con Iridium (D-399); lo de otros juegos, con su enlace donde se cuenta
 **Revisada:** 2026-12-23
 
+Es una parte de `juegos/mundos.md`, la página general.
+
 **Qué está probado:** armar y controlar 300 zonas (de cajas y alturas: no dicen si se ven bien ni si dan ganas de recorrerlas), gente que camina por ellas y dos casas hechas por piezas. **Sin probar:** las situaciones por lugar, variar los grupos de muebles, el mazo para toda la zona y cuánto se nota la repetición.
 
 **A mano lo que se mira de cerca, generado lo que lo une.** Todo a mano no da el tiempo; todo al azar sale caótico. El diseñador de [Dead Cells](https://deepnight.net/tutorial/the-level-design-of-dead-cells-a-hybrid-approach/) probó los dos extremos y se quedó con piezas a mano y un plan que las ordena.

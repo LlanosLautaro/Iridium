@@ -16,6 +16,11 @@
   .buscar-cab { width: 240px; margin-left: auto; }
   .datos-entrada { display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-4); font-size: var(--tam-chico); color: var(--texto-2); }
   .datos-entrada a { color: var(--enlace); }
+  .anterior { max-width: 260px; }
+  .la-nombran { margin-top: var(--esp-5); padding-top: var(--esp-4); border-top: 1px solid var(--borde-suave); }
+  .la-nombran h2 { margin: 0 0 var(--esp-2); font: var(--estilo-titulo); }
+  .la-nombran ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--esp-1); }
+  .la-nombran a { color: var(--enlace); text-decoration: none; }
   .grupo + .grupo { margin-top: var(--esp-6); }
   .miniaturas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--esp-4); margin-top: var(--esp-3); }
   .mini { display: flex; flex-direction: column; gap: var(--esp-2); text-decoration: none; color: inherit; cursor: pointer; }
@@ -34,6 +39,7 @@
       <section>
         <header class="cabecera">
           <div class="fila-cab"><a class="boton sin-fondo" href="biblioteca.html"><i data-ic="izquierda"></i>Biblioteca</a>
+            <a class="boton sin-fondo anterior" href="#"><i data-ic="izquierda"></i>La calidad de una app</a>
             <span class="acciones-cab"><button class="boton sin-fondo"><i data-ic="carpeta"></i>Abrir carpeta</button></span></div>
         </header>
         <div class="lista">
@@ -43,7 +49,7 @@
           <div class="datos-entrada"><span>Receta</span><span>Para app, herramienta · escritorio, página</span><span>Propia, probada en Iridium (D-072, S-9)</span><span>Revisada el 27 nov 2026</span></div>
           <div class="texto-doc" style="margin-top: var(--esp-5)">
             <p><strong>Se aplica</strong> al armar las pruebas de un proyecto y al retomar uno que ya las tiene.</p>
-            <p>Las pruebas que abren la app no pueden robarle la pantalla, el foco ni el sonido a quien está trabajando. Corren igual que siempre, pero donde nadie las ve.</p>
+            <p>Las pruebas que abren la app no pueden robarle la pantalla, el foco ni el sonido a quien está trabajando. Corren igual que siempre, pero donde nadie las ve. Antes de esto, <a href="#">Toda app se pone al día sola</a>.</p>
             <h2>Página</h2>
             <p>Playwright sin ventana: es lo que hace por defecto. No pongas <code>headless: false</code> en la configuración; para mirarlas, se pide con una variable.</p>
             <h2>Escritorio (Electron)</h2>
@@ -60,6 +66,7 @@
             <h2>Dónde buscar más</h2>
             <ul><li><a href="#">La documentación de Playwright sobre Electron</a></li></ul>
           </div>
+          <nav class="la-nombran"><h2>La nombran</h2><ul><li><a href="#">La calidad de una app</a></li><li><a href="#">Un jugador automático que juega solo</a></li></ul></nav>
         </div>
       </section>
     </div>

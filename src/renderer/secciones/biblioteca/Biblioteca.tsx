@@ -32,6 +32,10 @@ function tocarEnlace(e: MouseEvent) {
   if (externo && /^https?:\/\//i.test(externo)) window.open(externo)
 }
 
+/** La ruta de la entrada a la que lleva lo tocado, o null si no es un enlace a otra entrada (T-376). */
+const entradaTocada = (e: MouseEvent) =>
+  (e.target as HTMLElement).closest('a')?.getAttribute('data-entrada') ?? null
+
 /** Abrir carpeta: la de la biblioteca o, con una entrada, la de su área. */
 function AbrirCarpeta({ ruta }: { ruta?: string }) {
   const [error, setError] = useState<string | null>(null)
@@ -158,7 +162,12 @@ function Lista({ entradas, desde }: { entradas: EntradaVista[]; desde: string | 
         {vistas.length > 0 ? (
           <div ref={filas} className="filas con-lineas bi-filas">
             {vistas.map((e) => (
-              <FilaEntrada key={e.ruta} e={e} hoy={hoy} abrir={() => cambiar({ abierta: e.ruta })} />
+              <FilaEntrada
+                key={e.ruta}
+                e={e}
+                hoy={hoy}
+                abrir={() => cambiar({ abierta: e.ruta, camino: [] })}
+              />
             ))}
           </div>
         ) : (
@@ -203,9 +212,22 @@ function DatosEntrada({ e }: { e: EntradaVista }) {
 
 /**
  * BI-2: una entrada abierta, con ‹ Biblioteca para volver y Abrir carpeta. Al abrirla el foco va a ‹ Biblioteca (la fila
- * tocada ya no está); Escape vuelve a la lista, salvo escribiendo en un campo.
+ * tocada ya no está); Escape vuelve a la lista, salvo escribiendo en un campo. Si se llegó por un enlace de otra entrada
+ * (`anterior`, T-376), un botón más vuelve a esa, y Escape también.
  */
-function Entrada({ ruta, volver }: { ruta: string; volver: () => void }) {
+function Entrada({
+  ruta,
+  anterior,
+  ir,
+  volver,
+  aLaLista,
+}: {
+  ruta: string
+  anterior: string | null
+  ir: (ruta: string) => void
+  volver: () => void
+  aLaLista: () => void
+}) {
   const [abierta, setAbierta] = useState<EntradaAbierta | null>(null)
   const atras = useRef<HTMLButtonElement>(null)
   useEffect(() => atras.current?.focus(), [])
@@ -221,6 +243,11 @@ function Entrada({ ruta, volver }: { ruta: string; volver: () => void }) {
     }
   }, [ruta])
   const e = abierta?.tipo === 'ok' ? abierta.entrada : null
+  const tocar = (ev: MouseEvent) => {
+    const otra = entradaTocada(ev)
+    tocarEnlace(ev)
+    if (otra) ir(otra)
+  }
   return (
     <section
       className="bi-vista"
@@ -238,10 +265,29 @@ function Entrada({ ruta, volver }: { ruta: string; volver: () => void }) {
         titulo={e?.titulo ?? 'Biblioteca'}
         nivel={1}
         icono={
-          <button ref={atras} type="button" className="boton sin-fondo bi-volver" onClick={volver}>
-            <Icono nombre="atras" />
-            Biblioteca
-          </button>
+          <>
+            <button
+              ref={anterior ? undefined : atras}
+              type="button"
+              className="boton sin-fondo bi-volver"
+              onClick={aLaLista}
+            >
+              <Icono nombre="atras" />
+              Biblioteca
+            </button>
+            {anterior && (
+              <button
+                ref={atras}
+                type="button"
+                className="boton sin-fondo bi-anterior"
+                title={`Volver a ${anterior}`}
+                onClick={volver}
+              >
+                <Icono nombre="atras" />
+                <span className="bi-anterior-titulo">{anterior}</span>
+              </button>
+            )}
+          </>
         }
         acciones={<AbrirCarpeta ruta={ruta} />}
       />
@@ -285,12 +331,26 @@ function Entrada({ ruta, volver }: { ruta: string; volver: () => void }) {
             <Muestras muestras={abierta.muestras} />
             <div
               className="texto-doc bi-texto"
-              onClick={tocarEnlace}
-              onKeyDown={(ev) => ev.key === 'Enter' && tocarEnlace(ev as unknown as MouseEvent)}
+              onClick={tocar}
+              onKeyDown={(ev) => ev.key === 'Enter' && tocar(ev as unknown as MouseEvent)}
               role="document"
               // biome-ignore lint/security/noDangerouslySetInnerHtml: el HTML lo arma el proceso principal con markdown-it sin HTML crudo y con solo enlaces de la web.
               dangerouslySetInnerHTML={{ __html: abierta.html }}
             />
+            {abierta.laNombran.length > 0 && (
+              <nav className="bi-la-nombran" aria-label="Entradas que la nombran">
+                <h2>La nombran</h2>
+                <ul>
+                  {abierta.laNombran.map((x) => (
+                    <li key={x.ruta}>
+                      <button type="button" className="bi-enlace" onClick={() => ir(x.ruta)}>
+                        {x.titulo}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
           </>
         )}
       </div>
@@ -322,6 +382,12 @@ export function Biblioteca() {
     abierta && vista.sinSobre !== abierta.ruta
       ? { nombre: abierta.titulo, que: 'entrada' as const, quitar: () => cambiar({ sinSobre: abierta.ruta }) }
       : null
+
+  // El foco vuelve a la fila por la que se entró, aunque después se hayan seguido enlaces.
+  const aLaLista = (ruta: string) => {
+    setDesde(vista.camino[0] ?? ruta)
+    cambiar({ abierta: null, camino: [], sinSobre: null })
+  }
 
   return (
     <main className="trabajo proyecto" style={{ '--ancho-chat': `${ancho}px` } as CSSProperties}>
@@ -355,10 +421,14 @@ export function Biblioteca() {
           <Entrada
             key={abierta.ruta}
             ruta={abierta.ruta}
+            anterior={entradas.find((e) => e.ruta === vista.camino.at(-1))?.titulo ?? null}
+            ir={(ruta) => cambiar({ abierta: ruta, camino: [...vista.camino, abierta.ruta] })}
             volver={() => {
-              setDesde(abierta.ruta)
-              cambiar({ abierta: null, sinSobre: null })
+              const antes = vista.camino.at(-1)
+              if (antes) return cambiar({ abierta: antes, camino: vista.camino.slice(0, -1) })
+              aLaLista(abierta.ruta)
             }}
+            aLaLista={() => aLaLista(abierta.ruta)}
           />
         ) : (
           <Lista entradas={entradas} desde={desde} />

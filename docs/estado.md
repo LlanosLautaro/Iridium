@@ -57,9 +57,9 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-27, la Biblioteca como wiki (T-376, D-436, D-437):** de una entrada se llega a otra tocando, y cada una dice cuáles la nombran. Estrena su primera página general, cómo se hace el mundo de un videojuego. Los encargos de investigar van con Sonnet, con un método a fondo y siempre con evaluador: a ciegas le ganó por mucho a Haiku. Entra con la próxima versión.
 **2026-12-27, los frentes esperan menos (T-355, D-432):** uno puede pedir la carpeta y el motor para una sola corrida, y se sueltan solos al terminar; el que tiene que arreglar algo no pierde su lugar. Entra con la próxima versión.
 **2026-12-27, cuatro guías de juegos en la Biblioteca (T-370, T-371, T-361):** que un juego suene de verdad, que un tiro o un golpe se sienta al pegar, las manos y armas en primera persona, y generar mundos según la época. El framework de un juego dice cuál leer antes de cada frente. Entran con la próxima versión.
-**2026-12-27, el framework carga lo justo (T-363, D-431):** cada conversación empieza con un tercio de lo que leía del método, y lee el resto cuando le hace falta. Entra con la próxima versión.
 **2026-12-27, tus respuestas:** lo que una IA escriba en la biblioteca entra directo y se puede deshacer; un modelo 3D se verá con su captura y un botón que abre el plugin en él; leer documentos y comentar maquetas quedan en la PC. Lo primero y lo segundo ya pueden avanzar solos.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -126,5 +126,5 @@
   - [ ] No te queda ningún momento en que algo trabaje y el celular no lo diga
 
 ## Próximo paso
-PA-I21, del frente En paralelo: la lista de lo que Iridium podría repartir solo, sin lanzar nada todavía (T-339). También van solas la biblioteca aparte (T-372), ver un modelo 3D desde el chat (T-369) y, del Núcleo, la ronda de UX por el cierre de Biblioteca (T-359). Esperan tus respuestas Q-549 (grabar ideas habladas) y Q-552 (plugins que guardan cambios); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular.
+PA-I21, del frente En paralelo: la lista de lo que Iridium podría repartir solo, sin lanzar nada todavía (T-339). También van solas la biblioteca aparte (T-372), las páginas generales que faltan en la Biblioteca (T-377), ver un modelo 3D desde el chat (T-369) y, del Núcleo, la ronda de UX por el cierre de Biblioteca (T-359). Esperan tus respuestas Q-549 (grabar ideas habladas) y Q-552 (plugins que guardan cambios); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular.
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso.

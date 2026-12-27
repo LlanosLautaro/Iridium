@@ -54,7 +54,7 @@ Una herramienta nueva del conector, `biblioteca_guardar`, para sumar y para corr
 Antes de escribir, en este orden; si algo falla no se escribe y la herramienta dice qué:
 1. **La ruta** es de un área y termina en `.md` o `.css`; nada fuera de la carpeta.
 2. **La huella** es la de ahora. Si no, «cambió, vuelve a leerla».
-3. **El control** de una entrada (el mismo de hoy) no encuentra nada nuevo mal escrito.
+3. **El control** de una entrada (el mismo de hoy) no encuentra nada nuevo mal escrito, tampoco un enlace a una entrada que no existe (D-437). Borrar o mudar una entrada avisa cuáles la nombran.
 4. **El repaso de privacidad** (`core/repaso.ts`): sin nombres de tus proyectos, rutas, correo ni claves. Dice qué clase de dato es y en qué línea.
 5. Guarda la versión anterior, anota el cambio y escribe, todo dentro de un solo turno de escritura.
 

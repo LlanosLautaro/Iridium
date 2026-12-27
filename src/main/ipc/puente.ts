@@ -175,6 +175,7 @@ import {
 } from '../core/diseno/pedidos'
 import { leerTokens } from '../core/diseno/tokens'
 import { carpetaVersiones, letraDe, proximasLetras, versionesDe } from '../core/diseno/versiones'
+import { MODELO_INVESTIGACION } from '../core/encargos'
 import type { HerramientaEncargos, RolEncargos } from '../core/encargos-textos'
 import { temaParaMascota } from '../core/mascota'
 import { leerMetadatos } from '../core/metadatos'
@@ -1831,13 +1832,23 @@ export function registrarPuente(s: Servicios): Puente {
           ocupada: (carpeta) => conversaciones.ocupadaEn(normalize(carpeta)),
           chatDe: (carpeta) => conversaciones.idDe(normalize(carpeta)),
           // Como un paso del avance solo: con su modelo y sin contar como una conversación tuya.
-          mandar: async (carpeta, texto, { nueva, titulo, frente, chat, encargo, entrePartes }) => {
+          mandar: async (
+            carpeta,
+            texto,
+            { nueva, titulo, frente, investiga, chat, encargo, entrePartes },
+          ) => {
             const ruta = normalize(carpeta)
             if (!nueva && chat && conversaciones.idDe(ruta) !== chat) {
               await conversaciones.elegir(ruta, chat)
               if (conversaciones.idDe(ruta) !== chat) return 'sin-chat'
             }
-            const modelo = await modeloDelAvance()
+            const delAvance = await modeloDelAvance()
+            // Codex no tiene uno equivalente fijo: ahí investiga el mismo que trabaja (D-436).
+            // Si la cuenta no ofrece Sonnet, tampoco: el chat diría un modelo que no es.
+            const seOfrece =
+              estadoMotor.tipo !== 'listo' ||
+              modelosDelMotor(estadoMotor).some((x) => x.id === MODELO_INVESTIGACION)
+            const modelo = investiga && !esDeCodex(delAvance) && seOfrece ? MODELO_INVESTIGACION : delAvance
             return conversaciones.seguir(ruta, nueva ? { nueva: true, texto } : { texto }, {
               motivo: 'avance',
               paso: titulo,

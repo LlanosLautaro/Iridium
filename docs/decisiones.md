@@ -7727,3 +7727,42 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo eligió el usuario: no lo frena y todo se puede deshacer.
 
 **Consecuencias:** No hacen falta la carpeta de propuestas ni Aprobar y Rechazar. Nada llega a las releases sin tocar Publicar (D-430).
+
+## D-436 — Una investigación es un tipo de encargo: con Sonnet, su propio método y siempre con evaluador
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** En paralelo, Biblioteca
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-376: el usuario quiere que los encargos de investigar vayan con un modelo más chico (Sonnet, o quizás Haiku) y que sean investigaciones profundas.
+
+**Opciones consideradas:**
+1. Sonnet (elegida): en la prueba, ocho de ocho citas al azar decían lo que se afirmaba; 242 mil tokens
+2. Haiku: la mitad de los tokens (126 mil), pero solo cuatro de ocho citas eran fieles y dio por hechos planes de un juego
+3. El modelo de siempre: sin cambio de método ni de gasto; no se midió
+
+**Decisión:** Un encargo puede ser de tipo `investigacion`. Trabaja con Sonnet si los frentes van con Claude y la cuenta lo ofrece (si no, o con Codex, el mismo modelo que trabaja), lee `referencias/investigar.md` y no se puede dejar sin evaluador.
+
+**Motivo:** El usuario dejó abierto cuál; se midió con el mismo tema y un evaluador que no sabía cuál era cuál (`research/investigar-con-que-modelo.md`). Un error en la biblioteca lo repiten todos los proyectos, y ahí el ahorro de Haiku sale caro.
+
+**Consecuencias:** Es una sola comparación, de un tema: si aparece un modelo chico mejor, se repite. La investigación profunda es un método propio (buscar en vueltas, abrir las fuentes, buscar en contra, repasar), no la función de un servicio, así que sirve igual con Codex.
+
+## D-437 — La Biblioteca va de lo general a lo particular y se navega como una wiki
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** Biblioteca
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-376: las guías de juegos son de casos muy puntuales; el usuario quiere temas generales a detalle, con referencias a otros conceptos.
+
+**Opciones consideradas:**
+1. Una página general por tema que enlaza a las que ya están (elegida): nada se pierde y se llega de una a otra
+2. Reescribir las guías como generales: se perdería el detalle que ya sirve en un juego
+
+**Decisión:** La clase `tema` es la página general. Una entrada enlaza a otra con `[texto](juegos/mapas.md)` o con su ruta; en Iridium se tocan, se vuelve paso a paso y cada entrada dice cuáles la nombran. Lo que no tiene página va en «Temas que faltan».
+
+**Motivo:** Lo pidió el usuario. Los enlaces son texto común: los lee igual una IA, y siguen valiendo cuando la biblioteca viva en su carpeta (D-429).
+
+**Consecuencias:** El control marca un enlace a una entrada que no existe. Las páginas generales que faltan son T-377.

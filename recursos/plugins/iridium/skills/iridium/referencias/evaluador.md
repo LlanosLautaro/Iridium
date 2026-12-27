@@ -5,7 +5,7 @@ Antes de dejarle una prueba al usuario, **otra IA que no hizo el trabajo** recor
 ## Cuándo
 
 - Al cerrar una iteración (o un paso de la ruta, o un `T-n`) que deja algo para ver o usar en la app, **antes** de escribir su `Q-n` de prueba.
-- No hace falta cuando no hay nada que mirar (un documento, una investigación) ni cuando todo lo que queda es del mundo del usuario: ahí la prueba va como siempre, sin `Comprobado:`.
+- No hace falta cuando no hay nada que mirar (un documento; una investigación sí lleva, con los criterios de `investigar.md` › El evaluador) ni cuando todo lo que queda es del mundo del usuario: ahí la prueba va como siempre, sin `Comprobado:`.
 
 ## Los criterios, antes de construir
 

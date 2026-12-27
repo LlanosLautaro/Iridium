@@ -91,6 +91,12 @@ export function mensajeDeEncargo(e: Encargo, m: DatosMensaje): string {
   const evaluador = e.sinEvaluador
     ? `No lleva evaluador aparte: ${e.sinEvaluador}`
     : 'Si deja algo para comprobar, lo mira un evaluador aparte antes de cerrar.'
+  if (e.tipo === 'investigacion')
+    partes.push(
+      '## Es una investigación\nAntes de buscar, lee `referencias/investigar.md` del framework (está al lado de tu guía, `encargo.md`) y síguela entera: las ' +
+        'vueltas de búsqueda, las fuentes que se abren y se leen, lo que se repasa y los criterios que se le pasan al ' +
+        'evaluador, además de los de abajo.',
+    )
   partes.push(`## Cómo se comprueba\n${[e.comprobar, evaluador].filter(Boolean).join('\n')}`)
   if (e.noTocar) partes.push(`## Qué no tocar\n${e.noTocar}`)
   const archivos: string[] = []
@@ -350,6 +356,7 @@ export function leerCambios(args: Record<string, unknown>): Partial<Omit<Borrado
       const p = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>
       return { de: textoDe(p.de), a: textoDe(p.a) || textoDe(p.de) }
     })
+  if (args.tipo === 'investigacion') c.tipo = 'investigacion'
   if (typeof args.motor === 'boolean') c.motor = args.motor
   if (args.tamano === 'chico' || args.tamano === 'mediano' || args.tamano === 'grande') c.tamano = args.tamano
   return c

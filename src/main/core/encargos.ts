@@ -10,6 +10,9 @@ export type FrenadoPor = 'usuario' | 'sin-cerrar' | 'error'
 export type Recurso = 'carpeta' | 'motor' | 'pruebas'
 export type TamanoEncargo = 'chico' | 'mediano' | 'grande'
 
+/** Con qué modelo de Claude investiga un encargo de investigación (T-376, D-436). */
+export const MODELO_INVESTIGACION = 'sonnet'
+
 /**
  * Lo que espera quien pidió: los turnos, desde cuándo y, si lo pidió `correr`, la orden. Con la carpeta entre los turnos
  * de una orden, la carpeta es solo para ella: se da, se corre y se suelta sola (PA-I29).
@@ -35,6 +38,8 @@ export interface Borrador {
   proyecto: string
   /** La carpeta del frente (`docs/modulos/<frente>`). */
   frente: string
+  /** Una investigación (T-376): sigue `referencias/investigar.md`, con su modelo y siempre con evaluador. */
+  tipo?: 'investigacion'
   titulo: string
   lograr: string
   sabe: string
@@ -255,6 +260,7 @@ function leerEncargo(c: Suelto): Encargo | null {
   if (esTexto(c.hoja)) e.hoja = c.hoja
   if (esTexto(c.copia)) e.copia = c.copia
   if (esTexto(c.chat)) e.chat = c.chat
+  if (c.tipo === 'investigacion') e.tipo = 'investigacion'
   if (esTexto(c.sinEvaluador)) e.sinEvaluador = c.sinEvaluador
   if (esTexto(c.resumen)) e.resumen = c.resumen
   const cierre = leerCierreGuardado(c.cierre)
@@ -419,6 +425,8 @@ export function faltaEnEncargo(b: Borrador, d: DatosEncargos, id?: string): stri
   if (!b.comprobar.trim()) falta.push('Falta cómo se comprueba')
   if (!b.cambia.length && !b.entrega.length)
     falta.push('Falta qué archivos o carpetas cambia: con eso se sabe con quién choca')
+  if (b.tipo === 'investigacion' && b.sinEvaluador)
+    falta.push('Una investigación siempre la mira un evaluador aparte: saca `sinEvaluador`')
   const rutas = [
     ...b.cambia,
     ...b.trae,

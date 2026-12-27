@@ -7,7 +7,7 @@ description: La biblioteca de Iridium, lo que sabe de diseño y desarrollo para 
 
 Este archivo es el índice: una línea por entrada, con lo que resuelve y para qué proyectos vale (el `tipo` de la ficha: app, herramienta, juego; y cómo corre: escritorio, página, consola). Elegí por esa línea y leé **solo esa entrada**, con la ruta relativa a esta carpeta. Si nada sirve, `fuentes/donde-buscar.md`. En una conversación de Iridium, el conector `iridium` hace lo mismo con `biblioteca_buscar` (por tema, con si vale para el tipo del proyecto) y `biblioteca_leer`.
 
-Una receta se aplica tal cual y dice cómo se prueba; una guía es una lista para repasar lo que hacés; un catálogo trae opciones para mostrarle al usuario y que elija. A él se le cuenta por lo que cambia, no por su código.
+Un tema cuenta algo en general y enlaza a lo que lo desarrolla; una receta se aplica tal cual y dice cómo se prueba; una guía es una lista para repasar lo que hacés; un catálogo trae opciones para mostrarle al usuario y que elija. A él se le cuenta por lo que cambia, no por su código.
 
 ## Recetas
 - `recetas/pruebas-sin-ventanas.md`: mientras corren las pruebas no aparece ninguna ventana ni consola, no se roba el foco ni suena nada. Todos los proyectos · escritorio, página.
@@ -25,6 +25,7 @@ Una receta se aplica tal cual y dice cómo se prueba; una guía es una lista par
 (Todavía no hay entradas.)
 
 ## Juegos
+- `juegos/mundos.md`: la página general de los mundos de cualquier juego: qué partes tienen y cómo se arrastran entre sí, qué estructuras hay (niveles en fila, centro con ramas, mundo abierto, arena, generado…), a mano o generado, en qué orden se hacen, qué sale mal, cómo se comprueba y en qué no se ponen de acuerdo, con enlaces a lo que desarrolla cada parte. Al empezar a pensar el mundo, antes de elegir su estructura y su tamaño. Juego · escritorio.
 - `juegos/borrador-jugable.md`: cómo encarar un juego: la frase que lo sostiene, los frentes juntos y en chico, y un borrador feo que se juega entero antes que nada, con el orden en que conviene armarlo. Al empezar un juego y al armar sus frentes. Juego · escritorio.
 - `juegos/motor.md`: elegir el motor: Godot, Unreal y Unity por lo que cambia para el usuario, lo medido con la misma escena y la prueba que decide. Al elegirlo, antes de construir en serio. Juego · escritorio.
 - `juegos/mapas.md`: diseñar un mapa o un nivel: los pasos en orden, qué cambia según el tipo de juego, orientarse, tensión y descanso, combate, atajos y bordes, cómo se reparten siete mapas famosos y una lista para revisarlo. Antes de construir un mapa y al revisarlo. Juego · escritorio.
@@ -56,7 +57,7 @@ Un archivo `.md` en la carpeta de su área (`recetas/`, `diseno/`, `desarrollo/`
 **Revisada:** 2026-11-27
 ```
 
-- **Clase:** `receta` (lleva `## Cómo se prueba`), `guía`, `catálogo` o `fuentes`.
+- **Clase:** `tema` (la página general, de la que salen las demás), `receta` (lleva `## Cómo se prueba`), `guía`, `catálogo` o `fuentes`.
 - **Para:** `todos`, o los tipos de proyecto separados por comas (`app`, `herramienta`, `juego`); después de ` · `, cómo corre (`escritorio`, `página`, `consola`, `celular`, con una aclaración entre paréntesis si hace falta).
 - **Se aplica:** cuándo se lee; si es solo a pedido, lo dice.
 - **Fuente:** `propia`, con la `D-n` o el spike que la probó; o lo de afuera con su enlace y su licencia, en nuestras palabras, nunca copiado.
@@ -64,4 +65,8 @@ Un archivo `.md` en la carpeta de su área (`recetas/`, `diseno/`, `desarrollo/`
 - Al final, salvo en `fuentes`, `## Dónde buscar más` con uno a tres enlaces.
 - **Sus archivos** (los `.css` de un catálogo, un script de una guía, listos para copiar) van en la carpeta con el nombre de la entrada, al lado de ella (`diseno/estilos.md` y `diseno/estilos/papel-y-tinta.css`), y la entrada nombra cada uno con su ruta entre comillas invertidas. La IA los pide con `biblioteca_leer` y esa ruta.
 
-Lo que se resuelve trabajando en Iridium y le sirve a otros proyectos entra como entrada nueva en el mismo cambio. El control de Iridium, en su propio repositorio, marca la entrada sin sus datos, el índice que nombra de más o de menos y el archivo fuera de la carpeta de su entrada o que ella no nombra, y el `.css` de un catálogo que no se puede mostrar (sin `:root` ni `Grupo: movimiento`, o con una llave sin cerrar).
+- **De lo general a lo particular, como una wiki.** Primero va la página del tema entero («cómo se hacen los mundos»), con sus partes y cómo se tocan; un caso (un género, una época, un motor) es una sección o su propia entrada, enlazada desde ahí. Una idea que se explica sola no se repite en dos entradas: se escribe en una y las demás la enlazan.
+- **Enlazar otra entrada:** `[el texto](juegos/mapas.md)`, con la ruta desde esta carpeta, o la ruta sola entre comillas invertidas, que se muestra con el título de la entrada. En Iridium se tocan, y cada entrada dice cuáles la nombran. Lo que todavía no tiene página va en `## Temas que faltan`, una línea por tema con qué contestaría.
+- **Lo investigado** sigue `referencias/investigar.md` del framework.
+
+Lo que se resuelve trabajando en Iridium y le sirve a otros proyectos entra como entrada nueva en el mismo cambio. El control de Iridium, en su propio repositorio, marca la entrada sin sus datos, el enlace a una entrada que no existe, el índice que nombra de más o de menos y el archivo fuera de la carpeta de su entrada o que ella no nombra, y el `.css` de un catálogo que no se puede mostrar (sin `:root` ni `Grupo: movimiento`, o con una llave sin cerrar).

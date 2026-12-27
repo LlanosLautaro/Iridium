@@ -194,6 +194,8 @@ export interface DependenciasEncargos {
       nueva: boolean
       titulo: string
       frente: string
+      /** Va con el modelo de las investigaciones (T-376). */
+      investiga?: true
       chat?: string
       /** Si conviene, sigue en otra conversación, que recibe esto: su encargo entero y lo que tiene (D-422). */
       encargo?: string
@@ -1067,6 +1069,7 @@ export class Encargos {
       nueva,
       titulo: e.titulo,
       frente: e.frente,
+      ...(e.tipo === 'investigacion' ? { investiga: true as const } : {}),
       ...(!nueva && e.chat ? { chat: e.chat } : {}),
       ...sigue,
     }
