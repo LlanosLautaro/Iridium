@@ -128,7 +128,7 @@ Lo de 2D de esta tabla es **deducción**; las reglas de cada motor para 3D, las 
 - **Kits modulares:** pocas piezas que encajan en una rejilla (en 2D son las baldosas). Bethesda cuenta que en *Skyrim* (2011) [dos artistas hicieron los kits de las mazmorras](https://www.gamedeveloper.com/design/skyrim-s-modular-approach-to-level-design) que usaron ocho diseñadores, y que su riesgo es el **cansancio visual**: reconocer la misma roca mil veces. Contra eso: cruzar kits y sumar pocas piezas únicas.
 - **Hoja de molduras** (*trim sheet*): una textura con franjas (borde, madera, metal) que [muchas piezas comparten](http://wiki.polycount.com/wiki/Modular_environments).
 - **Variantes:** en 2D, cambiar la paleta o las partes de un personaje por recortes; en 3D, otro tinte, gorro o accesorio (**deducción**).
-- **Las casas y lo que se encuentra en ellas:** [Un mundo que cambia](juegos/mundo.md) y entornos.
+- **Las casas y lo que se encuentra en ellas:** [Un mundo que cambia](juegos/mundo.md) y [Los entornos](juegos/entornos.md).
 
 ## Los límites, con cifras y fecha
 No hay un número bueno para todos. Sirven para tener el orden de magnitud:
