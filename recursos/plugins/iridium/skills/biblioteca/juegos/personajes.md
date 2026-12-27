@@ -13,7 +13,7 @@
 - **Primero el papel en el juego** (ayuda, estorba, vende, llena la plaza); de ahí sale cuánto hay que darle.
 - **Se tiene que reconocer de lejos:** por la forma antes que por el detalle.
 - **La cara sola dice menos de lo que parece.** El cuerpo, la situación y la voz completan.
-- **Más parecido a una persona no es siempre mejor:** lo que más incomoda es mezclar realismos.
+- **Más parecido a una persona no es siempre mejor:** mezclar grados de realismo puede incomodar.
 - **Se comprueba preguntando** a quien juega quién es cada uno y qué quiere.
 
 ## Qué es y sus palabras
@@ -65,8 +65,9 @@ El cariño no es de una sola clase. Una encuesta a 213 personas sobre personajes
 | Positivo | Deja una idea falsa y mejora | La historia trata de aprender algo |
 | Plano | No cambia casi | Héroes de serie (James Bond, Miss Marple): cambia lo que tocan |
 | Negativo | Se hunde en sus defectos | Tragedias; que se pueda evitar lo vuelve una decisión |
+| De transformación | Cambia mucho por fuera: gana habilidades, poder o posición | Juegos donde el personaje crece |
 
-Las tres clases son un [modelo de consejos para escribir](https://www.dabblewriter.com/articles/creating-character-arcs), no una ley comprobada. No cambiar es legítimo: en muchos juegos quien cambia es la persona que juega, que aprende (**deducción**).
+Estas clases son un [modelo de consejos para escribir](https://www.dabblewriter.com/articles/creating-character-arcs), no una ley comprobada. No cambiar es legítimo: en muchos juegos quien cambia es la persona que juega, que aprende (**deducción**).
 
 ## Relaciones y voz
 - **Nadie se define solo.** Cada relación contesta qué quiere uno del otro, qué le debe y qué le oculta (**deducción**). El contraste sirve: dos compañeros opuestos se explican entre sí.
@@ -82,8 +83,8 @@ Las tres clases son un [modelo de consejos para escribir](https://www.dabblewrit
 | **Casi vacío o callado** | Cada uno lo llena; no hay voz que desentone | Lo tienen que contar los demás; en escenas fuertes parece ausente | Gordon Freeman en *Half-Life* |
 | **Creado por quien juega** | Es suyo | No se puede escribir nada que dé por hecho quién es; cada opción se dibuja y se prueba | Juegos de rol de computadora o de mesa |
 
-- **Los de Valve.** Marc Laidlaw explicó que Alyx existe en parte para [devolverle emoción a Gordon](https://gamedeveloper.com/game-platforms/laidlaw-i-half-life-2-i-s-alyx-works-because-she-gives-you-back-emotion-), la única forma de contar lo que le pasa por dentro; y que, con sus protagonistas callados ya famosos, [no hay vuelta atrás](https://pcgamer.com/valve-writers-on-the-writing-process-and-silent-protagonists-theres-no-turning-back-on-silent-protagonists), lo que también los limita. El callado tiene críticos que lo ven como [muleta de una historia floja](https://en.wikipedia.org/wiki/Silent_protagonist).
-- **¿Vacío engancha más?** El diseñador Richard Rouse sostiene que sí; un estudio de Tychsen y otros halló que parecerse o no al personaje no cambiaba la experiencia y que [los personajes complejos se asociaban con una mejor](https://shop.aalto.fi/media/attachments/939f9/Lankoski.pdf) (los dos, citados por Lankoski).
+- **Los de Valve.** Marc Laidlaw explicó que Alyx existe en parte para [devolverle emoción a Gordon](https://gamedeveloper.com/game-platforms/laidlaw-i-half-life-2-i-s-alyx-works-because-she-gives-you-back-emotion-), la única forma de contar lo que le pasa por dentro; y que, con sus protagonistas callados ya famosos, [no hay vuelta atrás](https://pcgamer.com/valve-writers-on-the-writing-process-and-silent-protagonists-theres-no-turning-back-on-silent-protagonists), lo que también los limita. El callado tiene sus críticas: CJ Miozzi, de la revista The Escapist, lo llamó [una muleta de las historias flojas](https://en.wikipedia.org/wiki/Silent_protagonist).
+- **¿Vacío engancha más?** El diseñador Richard Rouse sostiene que sí; un estudio de Tychsen y otros, hecho en juegos de rol de varias personas, halló que parecerse o no en carácter al personaje no cambiaba la experiencia y que [los personajes complejos se asociaban con una mejor](https://shop.aalto.fi/media/attachments/939f9/Lankoski.pdf) (los dos, citados por Lankoski). No mide directamente vacío contra definido.
 - **El avatar empuja.** Quien maneja una figura tiende a portarse según su aspecto (**efecto Proteo**); un repaso de 46 experimentos lo halló [estable, de tamaño pequeño a mediano](https://doi.org/10.1080/15213269.2019.1623698).
 
 ## Cada papel pide algo distinto
@@ -91,7 +92,7 @@ Las tres clases son un [modelo de consejos para escribir](https://www.dabblewrit
 |---|---|---|---|
 | Protagonista | Un deseo claro y algo que hacer con él | Mario, en 2D: rescatar | No se sabe para qué se juega |
 | Enemigo | Reconocerse al instante y avisar antes de atacar | Fantasmas de *Pac-Man* | Muertes que parecen injustas |
-| Jefe | Ser alguien: una razón, una forma de pelear propia, un final | — | Un enemigo común más grande |
+| Jefe (el enemigo grande que cierra una parte) | Ser alguien: una razón, una forma de pelear propia, un final | — | Un enemigo común más grande |
 | Compañero | Servir sin estorbar y tener iniciativa | Ellie, Elizabeth | Se lo vive como una carga |
 | Vendedor o servicio | Encontrarse fácil y una manía que se recuerde | El buhonero de *Resident Evil 4* | Un menú con piernas |
 | Extra | Pertenecer al lugar | Las tribus de *Horizon Forbidden West* | Maniquíes |
@@ -101,7 +102,7 @@ Las tres clases son un [modelo de consejos para escribir](https://www.dabblewrit
 - **Compañeros.** Naughty Dog hizo que los enemigos no descubrieran a Ellie, porque [un compañero que delata rompe la relación](https://www.gamedeveloper.com/design/video-ellie-s-buddy-ai-in-i-the-last-of-us-i-) (se sacrificó realismo). Irrational hizo que Elizabeth [no solo siguiera](https://gameinformer.com/b/news/archive/2014/03/18/by-your-side-irrational-discusses-how-it-kept-players-connected-with-elizabeth): se adelanta, mira cosas, y suspira para que mires lo que encontró.
 - **Vendedores.** El artista Masaki Yamanaka pensó al buhonero como [una tienda con forma de persona](https://en.wikipedia.org/wiki/Merchant_%28Resident_Evil%29), que se puede poner en cualquier parte del mapa: la función dio el personaje.
 - **Extras.** Guerrilla llamó [«un fracaso»](https://www.gamedeveloper.com/marketing/adding-texture-to-the-people-and-places-of-horizon-forbidden-west) a la gente del primer *Horizon*: parecía puesta ahí, y todas las tribus se movían igual. En el segundo, cada tribu tiene gestos propios (una se sienta pegada al hablar).
-- **Multitudes.** *Unity* gasta según la distancia: lejos, [figuras muy simples que no deciden nada; cerca, hasta 40 que sí](https://game.watch.impress.co.jp/docs/news/20150307_691715.html) (en japonés).
+- **Multitudes.** *Unity* gasta según la distancia: lejos, [figuras muy simples que casi no reaccionan; cerca, hasta 40 que sí](https://game.watch.impress.co.jp/docs/news/20150307_691715.html) (en japonés).
 
 ## Sin palabras, animales y máquinas
 - **Basta con moverse con intención** (el corto de los triángulos): a qué se acerca, de qué huye, cuánto tarda en decidirse, a quién mira.
@@ -112,7 +113,7 @@ Las tres clases son un [modelo de consejos para escribir](https://www.dabblewrit
 ## El diseño visual
 Acá, qué dice; dibujarlo y modelarlo es de hacer el arte, y el estilo, de dirección de arte.
 
-- **Silueta.** En negro, ¿se sabe quién es? El manual de Valve para *Team Fortress 2* (acción en 3D, estilo caricatura) quiere que en combate se lea en orden [bando, después clase y después el arma](https://cdn.fastly.steamstatic.com/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2_Slides.pdf); la clase, por silueta y proporciones distintas.
+- **Silueta.** En negro, ¿se sabe quién es? El manual de Valve para *Team Fortress 2* (acción en 3D, estilo caricatura) quiere que en combate se lea en orden [bando, después clase (el tipo de combatiente) y después el arma](https://cdn.fastly.steamstatic.com/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2_Slides.pdf); la clase, por silueta y proporciones distintas.
 - **El tamaño en pantalla manda.** Mario nació en 16 por 16 puntos: el bigote evitaba dibujar la boca y la gorra, el pelo ([Miyamoto](https://nintendo.co.uk/Iwata-Asks/Iwata-Asks-New-Super-Mario-Bros-Wii/Volume-1/2-The-Reason-Mario-Wears-Overalls/2-The-Reason-Mario-Wears-Overalls-210759.html)). Un límite bien resuelto se vuelve identidad.
 - **Forma.** Círculos para lo amable y puntas para lo peligroso es una regla de dibujantes. Lo apoya en parte que la gente [prefiere objetos de contorno curvo a los de puntas](https://pubmed.ncbi.nlm.nih.gov/16913943/) (objetos, no personajes). Úsala como punto de partida, no como ley: un villano redondo también funciona (**deducción**).
 - **Color.** Para separar bandos y reconocer a cada uno; nunca como única señal, porque no todos ven igual los colores (**deducción**).
@@ -135,7 +136,7 @@ Acá, qué comunica; cómo se mueve es de animación.
 - Un repaso grande de 2019 (Barrett y otros) halló que la gente [a veces sonríe de alegría o frunce de enojo, más que por azar, pero no de manera fiable ni propia de cada emoción](https://pmc.ncbi.nlm.nih.gov/articles/PMC6640856/): la misma cara puede querer decir otra cosa según la situación y la cultura.
 - En pruebas con 30 personas, las occidentales [se representaban seis caras distintas y las de Asia oriental no, y ponían la intensidad en los ojos](https://pubmed.ncbi.nlm.nih.gov/22509011/) (Jack y otros, 2012; el artículo recibió un comentario crítico).
 - Del otro lado, un análisis de 6 millones de videos halló que 16 tipos de expresión aparecen en [situaciones parecidas en 12 regiones, con un 70 % en común](https://research.google/pubs/sixteen-facial-expressions-occur-in-similar-contexts-worldwide/) (Cowen y otros). Mide con qué situaciones van, no qué siente cada uno.
-- En momentos de máxima intensidad (ganar o perder un partido), [el cuerpo permitía distinguir lo bueno de lo malo y la cara sola no](https://pubmed.ncbi.nlm.nih.gov/23197536/) (Aviezer y otros, 2012).
+- En momentos de máxima intensidad (tenistas que acababan de ganar o perder un punto), [el cuerpo permitía distinguir lo bueno de lo malo y la cara sola no](https://pubmed.ncbi.nlm.nih.gov/23197536/) (Aviezer y otros, 2012).
 
 **Para un juego (deducción):** la emoción que importa se dice con cuerpo, cara, voz y situación a la vez; una cara «de enojo» de manual no alcanza. A *L.A. Noire*, donde hay que [juzgar si alguien miente mirándolo](https://gamedeveloper.com/console/interview-making-faces-with-team-bondi-s-mcnamara-i-l-a-noire-i-), le cae esta duda: las señales tienen que estar puestas por el juego, porque en la vida no son fiables.
 
@@ -150,13 +151,13 @@ En 1970 el ingeniero Masahiro Mori propuso que, al parecerse más a una persona,
 
 O sea: el efecto se mide, pero no está acordado cuándo aparece ni por qué; hay quien sostiene que [junta fenómenos distintos o que depende de qué imágenes se eligen](https://en.wikipedia.org/wiki/Uncanny_valley).
 
-**Para un juego (deducción):** mantén el mismo grado de realismo en piel, ojos, boca, movimiento y voz; si no llegas al realismo, estiliza. Proporciones raras, con piel de dibujo. En un monstruo, la incomodidad puede ser lo que buscas.
+**Para un juego (deducción):** mantén el mismo grado de realismo en piel, ojos, boca, movimiento y voz; si no llegas al realismo, **estiliza**: simplifica y exagera a propósito, como un dibujo. Si las proporciones son raras, que la piel también sea de dibujo. En un monstruo, la incomodidad puede ser lo que buscas.
 
 ## Estereotipos y representación
 - **Arquetipo y estereotipo no son lo mismo.** El mentor orienta rápido; «los de tal pueblo son ladrones» cuelga un rasgo a un grupo entero.
 - **Quién aparece.** Los censos de personajes hallan grandes desbalances: las cifras están en [El estudio de los juegos](juegos/estudio-de-juegos.md).
 - **Efecto.** En un experimento, jugar un rato con un personaje femenino sexualizado [predijo en las jugadoras menos confianza en su propia capacidad y una peor opinión sobre las capacidades físicas de las mujeres](https://repository.arizona.edu/handle/10150/194117) (tesis de Behm-Morawitz; un solo estudio, de corto plazo).
-- **Demanda.** En una encuesta de 2025 en Estados Unidos y el Reino Unido, [64 % dijo que jugaría más con personajes más variados y 12 % que no](https://geenadavisinstitute.org/research/ready-players-all-what-do-gamers-have-to-say-about-character-diversity/) (de un instituto que promueve esa causa).
+- **Demanda.** En una encuesta hecha en 2024 (publicada en 2025) en Estados Unidos y el Reino Unido, [64 % dijo que jugaría más con personajes más variados y 12 % que no](https://geenadavisinstitute.org/research/ready-players-all-what-do-gamers-have-to-say-about-character-diversity/) (de un instituto que promueve esa causa).
 - **Cómo revisarlo (deducción):** ¿quién actúa y quién espera?, ¿quién muere primero?, ¿la ropa responde a lo que hace?, si se cambia el grupo, ¿la frase sigue sonando normal? Si representas a gente que no conoces, haz que alguien de ese grupo lo lea.
 
 ## La ficha de un personaje
@@ -177,15 +178,15 @@ Sirve para que quien escribe, dibuja, modela, anima, graba y programa hagan el m
 
 Los juegos de rol de mesa piden algo parecido: en las reglas básicas de *Dungeons & Dragons*, [rasgos, ideales, vínculos y defectos](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/personality-and-background).
 
-**Ejemplo (inventado):** *Nora, herrera del puesto.* Vende y arregla. Quiere juntar para irse; necesita aceptar ayuda. Defecto: desconfía y cobra por adelantado; contradicción: regala comida a los chicos. Arco positivo: si vuelves con su encargo, fía. Ancha, delantal de cuero, martillo al cinto, un solo color cálido. Te mira recién cuando dejas las monedas. Voz: «Primero la plata.» No suplica.
+**Ejemplo (inventado):** *Nora, herrera del puesto.* Vende y arregla. Quiere juntar para irse, porque teme quedarse sola cuando cierre el puesto; necesita aceptar ayuda. Defecto: desconfía y cobra por adelantado; contradicción: regala comida a los chicos. Arco positivo: si vuelves con su encargo, fía. Con el guardia discute el precio del hierro; de los chicos quiere que no toquen la fragua. Ancha, delantal de cuero, martillo al cinto, un solo color cálido. Te mira recién cuando dejas las monedas, golpea dos veces antes de hablar y se seca las manos para despedirte. Voz: «Primero la plata.» «Eso no se arregla solo.» «Llévate pan, no es regalo.» Nunca suplica.
 
 ## En qué orden
 **Deducción**, apoyada en que el libro de Isbister dedica un apartado a [evaluar ya en la preproducción](https://www.routledge.com/Better-Game-Characters-by-Design-A-Psychological-Approach/Isbister/p/book/9781558609211) y no solo al final:
-1. Qué papeles pide el juego ([borrador jugable](juegos/borrador-jugable.md)) y cuántos personajes se pueden producir.
-2. Para cada uno, papel, deseo y conducta; probarlo con cajas y frases de relleno.
+1. Ya en la **preproducción** (la etapa de planear y probar, antes de producir en serio): qué papeles pide el juego ([borrador jugable](juegos/borrador-jugable.md)) y cuántos personajes se pueden producir.
+2. Para cada uno, papel, deseo y conducta; probarlo con figuras provisorias (una caja por persona) y frases de relleno.
 3. La red de relaciones.
-4. Muchas siluetas rápidas, elegir pocas, ponerlas en fila.
-5. Ficha, color, ropa y detalle; después modelar o dibujar el definitivo.
+4. **Referencias** (fotos y dibujos de gente, ropa y lugares de verdad) y muchos **bocetos chicos** (*thumbnails*) de siluetas; elegir pocos y ponerlos en fila.
+5. Ficha, color, ropa y detalle, y una **hoja de modelo** (*model sheet*): el mismo personaje de frente, perfil y espalda, con sus caras; después modelar o dibujar el definitivo.
 6. Gestos y voz; grabar al final.
 7. Probar, cortar y juntar personajes que hacen lo mismo.
 
@@ -199,10 +200,10 @@ Charlas y memoria de la gente del mundo: [Historia y personajes](juegos/historia
 | Compañero que estorba o delata | Lo que Naughty Dog evitó | Perdonarle lo que rompa la relación |
 | Elenco de la misma forma | — | Fila en negro |
 | Biografía que no se ve | — | Cada dato, con su señal en el juego |
-| Protagonista distinto al que se juega | Ver disonancia en [narrativa](juegos/narrativa.md) | Mirar qué premian las reglas |
+| Protagonista distinto al que se juega | La historia dice una cosa y las reglas otra: ver [narrativa](juegos/narrativa.md) | Mirar qué premian las reglas |
 
 ## Cómo se comprueba
-Todo **deducción**, sobre lo que piden las escuelas (siluetas, fila, hojas de expresión):
+Todo **deducción**, sobre lo que piden las escuelas (siluetas, fila de todo el elenco y hojas de expresión, que muestran la misma cara con cada emoción):
 - **Silueta:** en negro y al tamaño real de la pantalla (también un celular), ¿quién es cada uno?
 - **Un minuto de juego:** ¿quién era?, ¿qué quería?, ¿te ayuda o te ataca? Si fallan, la señal está mal.
 - **Voces:** líneas sin nombre.
@@ -211,8 +212,8 @@ Todo **deducción**, sobre lo que piden las escuelas (siluetas, fila, hojas de e
 - **Sin jugadores:** una IA puede revisar fichas contra líneas y buscar contradicciones; no dice si encariña.
 
 ## En qué no están de acuerdo
-- **¿Protagonista vacío o definido?** Rouse contra lo que halló Tychsen; Valve mantiene el callado y otros lo llaman muleta.
-- **¿Las caras son universales?** Ekman y la línea de Cowen contra Barrett y Jack.
+- **¿Protagonista vacío o definido?** Rouse defiende el vacío; el estudio de Tychsen apunta a favor de la complejidad, aunque midió otra cosa.
+- **¿Las caras son universales?** La idea de Ekman contra Barrett y Jack; Cowen halla parecidos entre culturas en qué cara aparece en qué situación.
 - **¿Existe el valle inquietante como una sola cosa?** Ver arriba.
 - **¿El personaje nace del guion o de las reglas?** Lankoski discute a quienes, como Rouse, ven la personalidad reñida con la libertad de juego.
 
@@ -234,8 +235,8 @@ Todo **deducción**, sobre lo que piden las escuelas (siluetas, fila, hojas de e
 - Extras y multitudes: ¿cuántas variantes hacen falta? Casos: *Unity*, *Horizon*.
 - Animales, criaturas y máquinas: ¿qué señales alcanzan?
 - Creador de personajes: ¿qué opciones importan y cuánto cuestan?
-- Relaciones que se manejan (afinidad, romance): ¿cuándo se sienten de verdad?
-- Valle inquietante en juegos: ¿qué combinaciones fallan? Casos: caras capturadas.
+- Relaciones que se manejan (cuánto te aprecia cada uno, romance): ¿cuándo se sienten de verdad?
+- Valle inquietante en juegos: ¿qué combinaciones fallan? Casos: caras copiadas de actores con cámaras.
 - Personajes de juegos de celular que se coleccionan: ¿qué cambia cuando cada uno es un producto?
 
 ## Dónde buscar más
