@@ -107,7 +107,8 @@ test('el ícono encima de Ajustes, la entrada con el chat del proyecto al lado, 
     .getByRole('link', { name: 'los mapas' })
     .click()
   const mapas = win.getByRole('region', { name: 'La entrada Mapas y niveles' })
-  await expect(mapas.getByRole('heading', { level: 2, name: 'Mapas y niveles' })).toBeVisible()
+  // Debajo del nombre del proyecto, el título es de segundo nivel (Playwright no lee `aria-level` en un h1).
+  await expect(mapas.getByRole('heading', { name: 'Mapas y niveles' })).toHaveAttribute('aria-level', '2')
 
   // Citar: queda arriba del cuadro de este proyecto, sin enviar, y sale con lo que se escriba.
   await mapas.getByRole('button', { name: 'Citar la entrada en la conversación' }).click()

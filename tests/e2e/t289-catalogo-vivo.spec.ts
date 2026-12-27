@@ -146,13 +146,17 @@ test('con menos movimiento en Windows empiezan quietos, y el resto de las entrad
 
 test('la parte de juegos: su área con sus entradas, que se abren enteras y entran en el ancho mínimo (T-149)', async () => {
   const areas = win.getByRole('group', { name: 'Filtrar por área' }).getByRole('button')
-  await areas.filter({ hasText: 'Juegos' }).click()
+  const juegos = areas.filter({ hasText: 'Juegos' })
+  // Las que dice el filtro: la biblioteca de verdad crece.
+  const cuantas = Number(await juegos.locator('.cuenta').innerText())
+  expect(cuantas).toBeGreaterThanOrEqual(15)
+  await juegos.click()
   const filas = win.locator('.bi-fila')
-  await expect(filas).toHaveCount(15)
+  await expect(filas).toHaveCount(cuantas)
   await expect(filas.filter({ hasText: 'mal escrita' })).toHaveCount(0)
   await win.screenshot({ path: 'test-results/t149-juegos.png' })
   await win.setViewportSize({ width: 1024, height: 700 })
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < cuantas; i++) {
     await filas.nth(i).click()
     await expect(win.locator('.bi-texto').getByRole('heading', { name: 'Dónde buscar más' })).toBeAttached()
     // Las tablas anchas no empujan la vista de costado.
