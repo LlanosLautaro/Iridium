@@ -16,7 +16,7 @@
 - **Cada truco de imagen se paga** en tiempo, memoria, trabajo de quien lo arma o nitidez.
 
 ## Cómo se dibuja un cuadro, paso a paso
-La **escena** es lo que hay en este instante: objetos, dónde están, la cámara y las luces. La **malla** de un objeto es su forma hecha de triángulos, con esquinas llamadas **vértices**; una **textura** es una imagen que se pega encima.
+Un **motor** es el programa base con el que se arma un juego (Godot, Unity, Unreal). La **escena** es lo que hay en este instante: objetos, dónde están, la cámara y las luces. La **malla** de un objeto es su forma hecha de triángulos, con esquinas llamadas **vértices**; una **textura** es una imagen que se pega encima.
 
 | Paso | Quién | Qué pasa |
 |---|---|---|
@@ -29,7 +29,7 @@ La **escena** es lo que hay en este instante: objetos, dónde están, la cámara
 | 7. Retocar | GPU | Efectos sobre la imagen entera: brillo, color, suavizado de bordes |
 | 8. Mostrar | GPU y pantalla | La pantalla lo enseña en su próximo turno |
 
-El recorrido de vértices a píxeles es la **tubería gráfica** (*graphics pipeline*) y sus etapas están descritas en [LearnOpenGL](https://learnopengl.com/Getting-started/Hello-Triangle). La placa sirve para esto porque tiene [miles de núcleos chicos que trabajan a la vez](https://learnopengl.com/Getting-started/Hello-Triangle): una pantalla de 2880 × 1800 a 60 cuadros pide [más de 311 millones de cálculos de píxel por segundo](https://thebookofshaders.com/01/). El procesador es rápido en tareas en fila, y preparar miles de órdenes sueltas lo ahoga: por eso se agrupan.
+El recorrido de vértices a píxeles es la **tubería gráfica** (*graphics pipeline*) y sus etapas están descritas en [LearnOpenGL](https://learnopengl.com/Getting-started/Hello-Triangle). El programador le habla a la placa a través de una **interfaz gráfica** (*API*: Direct3D, Vulkan, Metal, OpenGL, WebGL), que el motor suele esconder. La placa sirve para esto porque tiene [miles de unidades de cálculo chicas (núcleos) que trabajan a la vez](https://learnopengl.com/Getting-started/Hello-Triangle): una pantalla de 2880 × 1800 a 60 cuadros pide [más de 311 millones de cálculos de píxel por segundo](https://thebookofshaders.com/01/). El procesador es rápido en tareas en fila, y preparar miles de órdenes sueltas lo ahoga: por eso se agrupan.
 
 **Dos formas de ordenar la luz** (lo elige el programador, y cambia lo que sale barato). En la **directa** (*forward*) cada objeto se pinta con las luces que lo tocan: simple, buena con transparencias, cara con muchas luces. En la **diferida** (*deferred*) primero se anota qué hay en cada píxel y después se ilumina una sola vez: aguanta [cientos de luces, a cambio de memoria, y no resuelve las transparencias ni el suavizado clásico de bordes](https://learnopengl.com/Advanced-Lighting/Deferred-Shading).
 
@@ -52,9 +52,10 @@ Un juego 2D suele usar la misma placa: cada **sprite** (imagen de un personaje u
 
 - **Capas:** se dibuja de atrás hacia adelante; las de fondo, moviéndose más lento, dan profundidad (*parallax*, [Los entornos](juegos/entornos.md)).
 - **Mosaicos** (*tiles*): el suelo se arma repitiendo cuadraditos de una misma hoja.
-- **Hojas y atlas:** muchas imágenes en una sola textura, para que la placa dibuje [cientos de sprites en una orden y no en miles](https://factorio.com/blog/post/fff-264) (**agrupar**, *batching*).
+- **Hojas y atlas:** muchas imágenes en una sola textura, para que la placa dibuje muchas en una sola orden (**agrupar**, *batching*): en *Factorio* (fábricas), sin atlas eran [miles de órdenes en vez de cientos](https://factorio.com/blog/post/fff-264).
 - **Pixel art que no se deforma:** tres cosas. Agrandar tomando el píxel más cercano (*nearest*), no promediando vecinos, [que lo emborrona](https://learnopengl.com/Getting-started/Textures); agrandar por [números enteros (2×, 3×), porque 2,5× deja píxeles desparejos](https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html); y guardar sin la [compresión pensada para 3D, que lo mancha](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_images.html). Las barras negras o ver más escenario absorben las pantallas de otra forma.
-- **Qué lo frena:** casi siempre la **sobrepintada** (*overdraw*): pintar muchas veces el mismo píxel con humo, sombras y adornos semitransparentes encimados. En *Factorio* (fábricas, 2D) una falla [seguía dibujando partículas de humo ya invisibles](https://factorio.com/blog/post/fff-281); al sacarlas se dibujó un 15 % menos de partículas, y menos píxeles todavía.
+- **Qué lo frena (deducción):** a menudo la **sobrepintada** (*overdraw*): pintar muchas veces el mismo píxel con humo, sombras y adornos semitransparentes encimados. En *Factorio* una falla [seguía dibujando partículas de humo ya invisibles](https://factorio.com/blog/post/fff-281); al sacarlas se dibujó un 15 % menos de partículas, y menos píxeles todavía.
+- **Un caso chico:** *Celeste* (plataformas en pixel art, 320 × 180) tenía que repartir muchas luces sin cambiar de textura a cada rato; las [metió todas en una sola textura grande](https://www.noelberry.ca/posts/celeste_lighting), y las luces pasaron a ser de lo más rápido del juego.
 - **Luz en 2D:** se pintan mapas de dirección de la superficie junto al sprite, o se la fija en el dibujo ([Luz, cámara e imagen](juegos/luz-y-camara.md)).
 
 ## Los shaders: programitas que pintan
@@ -63,7 +64,7 @@ Un **shader** es un programa corto que corre en la placa, a la vez, [una vez por
 Se le puede pedir: que el pasto se mueva con el viento, que el agua ondule, contornos, disolver un enemigo, teñir un equipo, simular lluvia sobre el vidrio. No se le puede pedir que «sepa» lo que pasa en otro píxel salvo que se le dé una imagen ya hecha, ni que sea gratis: cuanto más calcula y más texturas lee, [más cuesta, sobre todo en celular](https://docs.godotengine.org/en/stable/tutorials/performance/gpu_optimization.html). Algunos motores ofrecen armarlos con cajas unidas (**grafo de nodos**), sin escribir código.
 
 ## Materiales y texturas
-Un **material** dice cómo responde una superficie a la luz. El enfoque **PBR** (basado en la física) usa medidas que se comportan bien [bajo cualquier iluminación](https://learnopengl.com/PBR/Theory): cuanto más **rugosa**, más borroso y débil el brillo; una superficie no devuelve más luz de la que recibe; y el **metal** refleja sin color propio difuso, al revés que la madera o el plástico. No es la realidad: es una aproximación.
+Un **material** dice cómo responde una superficie a la luz. El enfoque **PBR** (basado en la física) usa medidas que se comportan bien [bajo cualquier iluminación](https://learnopengl.com/PBR/Theory): cuanto más **rugosa**, más borroso y débil el brillo; una superficie no devuelve más luz de la que recibe; y el **metal** solo refleja: no tiene el color **difuso** (el que se reparte para todos lados) de la madera o el plástico. No es la realidad: es una aproximación.
 
 | Mapa (textura que dice algo de la superficie) | Qué dice |
 |---|---|
@@ -81,21 +82,34 @@ La luz **directa** va de la lámpara a la cosa; la **indirecta** rebota en pared
 
 | Técnica | Qué da | Qué cuesta | Cuándo conviene |
 |---|---|---|---|
-| **Luz pintada en la textura** | El ambiente ya resuelto, casi gratis | No cambia; trabajo de arte | 2D, pocos polígonos, celular modesto |
+| **Luz pintada en la textura** | El ambiente ya resuelto, casi gratis | No cambia; trabajo de arte | 2D, modelos simples (pocos triángulos, *low poly*), celular modesto |
 | **Horneada** (*lightmaps*: calculada antes y guardada) | Rebotes suaves y lindos, barata al jugar | Horas de cálculo, espacio en disco; si algo se mueve, no sirve sola | Escenarios fijos |
 | **Sombras en tiempo real** (*shadow maps*: la luz «fotografía» qué ve) | Sombras que se mueven | Se redibuja la escena por cada luz; [bordes dentados y manchas](https://learnopengl.com/Advanced-Lighting/Shadows/Shadow-Mapping) | Sol, linterna y lo que importe |
-| **Rebotes en tiempo real** (varias técnicas sin o con rayos) | El día que cambia o una puerta que se abre | Mucho tiempo de placa; fugas de luz | Mundos que cambian o generados |
-| **Trazado de rayos por hardware** | Reflejos, sombras y rebotes más fieles | Pide placa capaz; el precio sube con cada rebote | Cuando el equipo gana tiempo de producción y su público tiene la placa |
+| **Rebotes en tiempo real** (varias técnicas sin o con rayos) | El día que cambia o una puerta que se abre | Mucho tiempo de placa; **fugas** (luz que atraviesa paredes finas) | Mundos que cambian o generados |
+| **Trazado de rayos por hardware** (con circuitos de la placa hechos para eso) | Reflejos, sombras y rebotes más fieles | Pide placa capaz; el precio sube con cada rebote | Cuando el equipo gana tiempo de producción y su público tiene la placa |
 
-**Los reflejos,** de menor a mayor precio: una **sonda** (foto del entorno tomada de antemano: barata, poco precisa); **en pantalla** (*screen space*: reflejan solo lo que ya se ve, así que [fallan en los bordes](https://docs.godotengine.org/en/stable/tutorials/3d/global_illumination/reflection_probes.html)); espejos dibujando la escena dos veces; y rayos. Se combinan.
+**Los reflejos** ([cómo se combinan](https://docs.godotengine.org/en/stable/tutorials/3d/global_illumination/reflection_probes.html)):
 
-**Lo que se gana con rayos puede ser tiempo de gente.** En *Doom: The Dark Ages* (2025), que los exige, id Software cuenta que sin ellos [habrían necesitado años más](https://www.videogamer.com/news/doom-the-dark-ages-wouldve-taken-longer-to-make-by-a-magnitude-of-years-without-ray-tracing): sin hornear, mover una lámpara se ve al instante y no se guardan los mapas. El precio: quien no tiene una placa con rayos no puede jugarlo. **Lumen**, el sistema de luz en tiempo real de Unreal, está [pensado para consolas de la generación actual](https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-global-illumination-and-reflections-in-unreal-engine) y usa rayos por hardware si los hay. En Godot, en una medición propia, los rebotes en tiempo real costaron [2,3 a 3,4 ms por cuadro en un bosque](juegos/fluidez-y-guardado.md).
+| Reflejo | Qué da | Qué cuesta | Cuándo |
+|---|---|---|---|
+| **Sonda** (foto del entorno tomada antes) | Un reflejo creíble de la sala | Poco; no muestra lo que se mueve | Casi siempre, como base |
+| **En pantalla** (*screen space*) | Refleja detalles que se mueven | Más; falla con lo que está fuera de la imagen | Pisos y charcos, con la sonda de respaldo |
+| **Dibujar la escena otra vez** | Un espejo exacto | Casi otra escena entera | Un espejo o agua quieta que importa (deducción) |
+| **Rayos** | Refleja también lo que no está en pantalla | Placa capaz y mucho tiempo | Cuando el reflejo es parte del aspecto (deducción) |
+
+**Lo que se gana con rayos puede ser tiempo de gente.** En *Doom: The Dark Ages* (2025), que los exige, id Software cuenta que sin ellos [habrían necesitado años más](https://www.videogamer.com/news/doom-the-dark-ages-wouldve-taken-longer-to-make-by-a-magnitude-of-years-without-ray-tracing): sin hornear, mover una lámpara se ve al instante y no se guardan los mapas. El precio: quien no tiene una placa con rayos no puede jugarlo. **Lumen**, el sistema de luz en tiempo real de Unreal, según su documentación consultada en diciembre de 2026, está [pensado para las consolas nuevas](https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-global-illumination-and-reflections-in-unreal-engine) y usa rayos por hardware si los hay. En Godot, en una medición propia, los rebotes en tiempo real costaron [2,3 a 3,4 ms por cuadro en un bosque](juegos/fluidez-y-guardado.md).
 
 ## Estilos que no son realistas
 La **representación no fotorrealista** (*NPR*) cambia la regla de pintar: **sombreado plano** o por escalones (*cel shading*, como dibujo animado), contornos, trazo de pincel, pixel art sobre 3D. No es automáticamente más barata: *Guilty Gear Xrd* (pelea) [rehízo un clásico 2D en 3D conservando su aspecto](https://gamedeveloper.com/art/see-i-guilty-gear-xrd-i-s-striking-2d-3d-art-deconstructed-at-gdc-2015), y eso pidió investigar arte y programación a la vez. Sin brillos ni sombras finas pide menos de la placa; a cambio, exige arte a medida (deducción). Qué estilo elegir: [Dirección de arte](juegos/direccion-de-arte.md).
 
 ## Transparencias, y por qué cuestan
-Lo opaco tapa: la placa puede descartar lo que queda detrás. Lo semitransparente **no**: se pinta encima de lo anterior [mezclando colores](https://learnopengl.com/Advanced-OpenGL/Blending), en orden de lejos a cerca, y cada capa paga otra vez el mismo píxel. Humo, vidrio, agua, follaje y menús encimados se vuelven caros cuando llenan la pantalla; además, la luz diferida no los resuelve. Alivios: el recorte (**alfa de corte**, cada punto es todo o nada), menos capas y más chicas, dibujarlas a menor resolución.
+Lo opaco tapa: la placa puede descartar lo que queda detrás. Lo semitransparente **no**: se pinta encima de lo anterior [mezclando colores](https://learnopengl.com/Advanced-OpenGL/Blending), en orden de lejos a cerca, y cada capa paga otra vez el mismo píxel. Humo, vidrio, agua, follaje y menús encimados se vuelven caros cuando llenan la pantalla; además, la luz diferida no los resuelve. Alivios:
+
+| Alivio | Qué da | Qué cuesta | Cuándo |
+|---|---|---|---|
+| **Recorte** (*alfa de corte*: cada punto es todo o nada) | Tapa como lo opaco | Bordes dentados | Hojas, rejas, pelo |
+| **Menos capas y más chicas** | Menos píxeles repetidos | Efectos menos densos | Humo y menús |
+| **Dibujarlas a menor resolución** | Cada capa paga menos | Se ve más blando | Humo, niebla: cosas sin detalle |
 
 ## Bordes dentados y cómo se suavizan
 Una diagonal hecha de cuadraditos parece escalera (**aliasing**); cuando además se mueve, hormiguea. Las soluciones ([comparadas por Godot](https://docs.godotengine.org/en/stable/tutorials/3d/3d_antialiasing.html)):
@@ -103,14 +117,14 @@ Una diagonal hecha de cuadraditos parece escalera (**aliasing**); cuando además
 | Técnica | Qué da | Qué cuesta |
 |---|---|---|
 | **Supermuestreo** (dibujar más grande y achicar) | La mejor imagen, también en transparencias | Carísimo |
-| **MSAA** (varias muestras solo en los bordes) | Bordes limpios sin desenfoque | Medio a alto; no arregla brillos ni recortes |
+| **MSAA** (mira varios puntos de cada píxel, solo en los bordes) | Bordes limpios sin desenfoque | Medio a alto; no arregla brillos ni recortes |
 | **FXAA / SMAA** (retoque sobre la imagen hecha) | Barato | Algo borroso; no arregla el hormigueo de brillos |
 | **TAA** (acumula cuadros anteriores) | Lo más eficaz contra el hormigueo de brillos | Algo borroso, más al mover, y estelas (*ghosting*) |
 
 ## Dibujar chico y agrandar, y cuadros inventados (diciembre de 2026)
-**Escalado:** pintar menos píxeles y reconstruir la imagen. Al 50 % por lado son [la cuarta parte de puntos](https://docs.godotengine.org/en/stable/tutorials/3d/resolution_scaling.html). Los simples estiran; los **temporales** usan cuadros previos y el movimiento; los de **redes neuronales** adivinan el detalle: **DLSS** (NVIDIA; la [versión 4.5 se anunció en enero de 2026](https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-gen-6x-2nd-gen-transformer-super-res/)), **FSR** (AMD; desde fines de 2025 agrupado como [«Redstone»](https://www.amd.com/en/products/graphics/technologies/fidelityfx/super-resolution.html)) y **PSSR** (Sony, PS5 Pro, [mejorado en 2026](https://twistedvoxel.com/digital-foundry-analysis-finds-major-leap-in-pssr-2-closing-gap-with-dlss-4-5-and-fsr-4/)).
+**Escalado:** pintar menos píxeles y reconstruir la imagen. Al 50 % por lado son [la cuarta parte de puntos](https://docs.godotengine.org/en/stable/tutorials/3d/resolution_scaling.html). Los simples estiran; los **temporales** usan cuadros previos y el movimiento; los de **redes neuronales** (programas que aprendieron de millones de imágenes) adivinan el detalle: **DLSS** (NVIDIA; la [versión 4.5 se anunció en enero de 2026](https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-gen-6x-2nd-gen-transformer-super-res/)), **FSR** (AMD; desde fines de 2025 agrupado como [«Redstone»](https://www.amd.com/en/products/graphics/technologies/fidelityfx/super-resolution.html)) y **PSSR** (Sony, PS5 Pro, [mejorado en 2026](https://twistedvoxel.com/digital-foundry-analysis-finds-major-leap-in-pssr-2-closing-gap-with-dlss-4-5-and-fsr-4/)).
 
-**Cuadros inventados** (*frame generation*): la placa fabrica imágenes intermedias entre las que el juego sí calculó; NVIDIA anuncia [hasta cinco por cada una real](https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-gen-6x-2nd-gen-transformer-super-res/). Se ve más fluido, pero el juego responde al ritmo de los cuadros reales y [suma algo de demora](https://gamersnexus.net/gpus/fake-frames-tested-dlss-40-mfg-4x-nvidias-misleading-review-guide): sirve para pasar de fluido a muy fluido, no para rescatar un juego lento. No sirve pasar de la frecuencia de la pantalla.
+**Cuadros inventados** (*frame generation*): la placa fabrica imágenes intermedias entre las que el juego sí calculó; NVIDIA anuncia [hasta cinco por cada una real](https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-gen-6x-2nd-gen-transformer-super-res/). Se ve más fluido, pero el juego responde al ritmo de los cuadros reales y [suma algo de demora](https://gamersnexus.net/gpus/fake-frames-tested-dlss-40-mfg-4x-nvidias-misleading-review-guide): sirve para pasar de fluido a muy fluido, no para rescatar un juego lento. Tampoco sirve generar más cuadros de los que la pantalla muestra por segundo (su **frecuencia**, en hercios).
 
 **Resolución dinámica:** bajarla sola cuando el cuadro viene pesado, y subirla después. Valve la usaba, junto con otros ajustes, para [sostener el ritmo en realidad virtual](https://www.slideshare.net/slideshow/alexvlachosadvancedvrrenderingperformancegdc2016/59820360).
 
@@ -136,7 +150,7 @@ El **artista técnico** (*technical artist*) media entre arte y programación: h
 **Parejo gana a promedio.** Un promedio alto con saltos se siente peor que uno más bajo parejo; y un juego a 30 en una pantalla de 60 mal sincronizado puede [alternar cuadros de 49, 16 y 33 ms](https://developer.android.com/games/sdk/frame-pacing). Se mira el peor tramo y el 1 % más lento ([cómo](juegos/fluidez-y-guardado.md)).
 
 **Tirones** (*stutter*, *hitches*) y sus causas:
-- **Compilar un shader por primera vez:** la placa lo traduce a su idioma recién cuando lo necesita, [y eso puede trabar en la primera partida](https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html). Se arregla preparándolos al cargar ([en Unreal, *PSO precaching*](https://dev.epicgames.com/documentation/en-us/unreal-engine/pso-precaching-for-unreal-engine)). En consola molesta menos porque el hardware es uno solo (deducción).
+- **Compilar un shader por primera vez:** la placa lo traduce a su idioma recién cuando lo necesita, [y eso puede trabar en la primera partida](https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html). Se arregla preparándolos al cargar ([en Unreal, *PSO precaching*](https://dev.epicgames.com/documentation/en-us/unreal-engine/pso-precaching-for-unreal-engine)). En consola molesta menos porque todas las máquinas son iguales (deducción).
 - **Cargar del disco o de la memoria** algo en medio de la acción.
 - **Limpiar memoria** (*garbage collection*) o crear y borrar objetos a cada rato.
 - **Un cálculo grande puntual** (buscar un camino largo, guardar).
@@ -177,10 +191,10 @@ La **RAM** y la VRAM son el espacio de trabajo; si se llenan, hay tirones o cier
 | Aparato | Lo propio |
 |---|---|
 | **Computadora** | Muchas placas distintas: opciones, detección y prueba en una floja |
-| **Consola** | Hardware fijo: se ajusta a fondo; exige cumplir lo que pide el fabricante |
-| **Celular** | Placa que dibuja por **mosaicos** de pantalla y sufre [con muchísima geometría en poco lugar](https://docs.godotengine.org/en/stable/tutorials/performance/gpu_optimization.html); batería y **calor**: tras unos minutos [frena sola](https://developer.android.com/games/optimize/adpf) |
+| **Consola** | Todas las máquinas iguales: se ajusta a fondo; exige cumplir lo que pide el fabricante |
+| **Celular** | Placa que dibuja por **mosaicos** de pantalla y sufre [con muchísima geometría en poco lugar](https://docs.godotengine.org/en/stable/tutorials/performance/gpu_optimization.html); batería y **calor**: al calentarse [baja su velocidad](https://developer.android.com/games/optimize/adpf) |
 | **Navegador** | Sin saber la memoria de video; [presupuestar y ofrecer calidad](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices); descarga que la gente no espera |
-| **Realidad virtual** | Dos imágenes y un ritmo que no perdona (marea). En Meta Quest piden [72 cuadros o más y al menos 60 dibujados](https://developers.meta.com/horizon/resources/vrc-quest-performance-1/) (30 o 36 con cuadros reconstruidos a la mitad) |
+| **Realidad virtual** | Dos imágenes y un ritmo que no perdona (marea). En Meta Quest, a diciembre de 2026, piden [72 cuadros o más y al menos 60 dibujados](https://developers.meta.com/horizon/resources/vrc-quest-performance-1/) (30 o 36 con cuadros reconstruidos a la mitad) |
 
 **Caso de celular.** En *Ares: Rise of Guardians* (rol en línea con mucha gente), el calor hacía subir y bajar los cuadros en un ciclo; ajustando la calidad según la temperatura, [la estabilidad pasó de 75 % a 96 % y la primera frenada se atrasó de 16 a 22 minutos](https://developer.android.com/stories/games/kakaogames-adaptability). En *Game of Thrones: Kingsroad*, de Netmarble, [bajar la resolución fue lo que más alivió; sombras y texturas, poco](https://developer.android.com/stories/games/netmarble-got-adpf): no vale generalizar, hay que medir cada juego.
 
@@ -202,9 +216,9 @@ No hace falta saber de gráficos; sí dar datos y pedir pruebas:
 - «Explicame qué se ve distinto con cada cambio, con dos fotos, y cuál es opcional en el menú.»
 - «Si algo se arregla bajando calidad, mostrame cuánto baja y dejame decidir.»
 
-## El orden de trabajo
+## El orden de trabajo (deducción)
 1. Decidir aparato, meta de cuadros y estilo antes de producir arte.
-2. Un prototipo feo con la cantidad real de cosas en pantalla, medido.
+2. Un **prototipo** (versión de prueba) feo con la cantidad real de cosas en pantalla, medido.
 3. **Presupuestos** escritos: triángulos, texturas, luces, ms por sistema.
 4. Producir con las piezas que cumplan ([Hacer el arte](juegos/hacer-el-arte.md)).
 5. Medir seguido; una prueba automática que avise si empeora.
@@ -230,10 +244,9 @@ No hace falta saber de gráficos; sí dar datos y pedir pruebas:
 - **Gente:** ¿lo lee, marea, siente demora?
 
 ## En qué no están de acuerdo
-- **TAA.** Godot lo presenta como [lo más eficaz contra el hormigueo, a costa de desenfoque y estelas](https://docs.godotengine.org/en/stable/tutorials/3d/3d_antialiasing.html); MSAA evita el desenfoque pero no arregla los brillos. Conviene ofrecer elegir (deducción).
 - **Cuadros inventados.** El fabricante los presenta como [rendimiento](https://www.nvidia.com/en-us/geforce/news/dlss-4-5-dynamic-multi-frame-gen-6x-2nd-gen-transformer-super-res/); Gamers Nexus sostiene que [valen como suavizado y no son comparables con cuadros dibujados](https://gamersnexus.net/gpus/fake-frames-tested-dlss-40-mfg-4x-nvidias-misleading-review-guide).
-- **Exigir rayos.** id gana tiempo de producción; quien tiene una placa vieja pierde el juego.
-- **¿Qué aliviar primero?** En *Kingsroad* mandó la resolución; en *Factorio*, los píxeles encimados; en *Cities II*, la geometría. No hay orden universal.
+- **¿30 cuadros alcanzan en computadora?** Los de *Cities: Skylines II* dijeron que esa era su meta; el programador que la analizó [no lo cree y sostiene que su aspecto no lo justifica](https://blog.paavo.me/cities-skylines-2-performance/).
+- **¿Hornear o calcular en vivo?** La documentación de Godot dice que en escenas casi quietas [lo horneado suele verse mejor](https://docs.godotengine.org/en/stable/tutorials/3d/global_illumination/introduction_to_global_illumination.html); id Software, que calcular en vivo les [dejó hacer un juego mejor](https://www.videogamer.com/news/doom-the-dark-ages-wouldve-taken-longer-to-make-by-a-magnitude-of-years-without-ray-tracing). Hablan de juegos distintos: **deducción:** decide cuánto cambia el mundo.
 
 ## Temas que faltan
 - **La tubería gráfica:** las etapas a fondo, profundidad y recortes. Casos: por qué algo «parpadea».
@@ -242,7 +255,12 @@ No hace falta saber de gráficos; sí dar datos y pedir pruebas:
 - **Luz calculada:** horneado, sombras, rebotes, reflejos y rayos, comparados. Casos: interior de noche, bosque.
 - **2D y pixel art:** resolución base, atlas, capas, luz 2D. Casos: un juego de plataformas en celular.
 - **Estilos no realistas:** cel shading, contornos, pintado. Casos: un 3D que parece dibujo.
-- **Bordes, escalado y cuadros inventados:** técnicas, fechas y qué ofrecer en el menú.
+- **Bordes, escalado y cuadros inventados:** técnicas, fechas y qué ofrecer en el menú. Casos: una reja lejana que hormiguea, un modo «fluidez» en consola.
+- **La matemática de dibujar:** vectores, matrices, proyección y color. Casos: una cámara ortográfica, una mira que proyecta al mundo.
+- **Transparencias y sobrepintada:** orden, recortes y costo. Casos: humo en pantalla, follaje.
+- **Demora:** de dónde sale y cómo se mide. Casos: un juego de pelea, un celular.
+- **Opciones gráficas y de accesibilidad:** qué ofrecer y detectar. Casos: un primer arranque, un temblor de cámara.
+- **Computadora y consola:** placas distintas, modos y requisitos del fabricante. Casos: una portátil floja.
 - **Color y HDR:** tono, calibración, pantallas. Casos: un menú de brillo.
 - **Medir:** perfiladores, el peor 1 %, pruebas automáticas. Casos: un tirón que solo pasa una vez.
 - **Aliviar:** LOD, descarte, juntar, repetir, memoria y carga. Casos: miles de unidades, una ciudad.
@@ -252,7 +270,7 @@ No hace falta saber de gráficos; sí dar datos y pedir pruebas:
 ## Lo que no sabemos
 No encontramos medidas comparables de cuánto cuesta cada técnica: cambian con el juego, el motor y la placa. Lo de la luz sale sobre todo de la documentación de Godot y de Unreal. Los casos de realidad virtual, granja y gestión son pocos; no hallamos un caso de rendimiento publicado de un juego de granja. Lo de 2026 sobre escalado cambiará; las cifras de fabricantes son suyas. No pudimos abrir el artículo de Epic sobre tirones de shaders. Lo de PSSR sale de un resumen de prensa; la cifra de *Helldivers 2*, de una nota que reproduce el aviso del estudio; lo de *Cities II*, del análisis de un programador ajeno al estudio.
 
-**Con qué se cotejaron los temas:** el índice de [*Real-Time Rendering*](https://www.routledge.com/Real-Time-Rendering-Fourth-Edition/Akenine-Moller-Haines-Hoffman/p/book/9781138627000) (Akenine-Möller y otros), el de [*Fundamentals of Computer Graphics*](https://www.cs.cornell.edu/~srm/fcg5/) (Marschner y Shirley) y los programas de [gráficos interactivos de Utah](https://graphics.cs.utah.edu/courses/cs6610/spring2024/) y de [programación de GPU para videojuegos de Georgia Tech](https://ece.gatech.edu/courses/ece4795). Quedan sin desarrollar, para sus temas: curvas y superficies, volúmenes, choques y pruebas de intersección.
+**Con qué se cotejaron los temas:** el índice de [*Real-Time Rendering*](https://www.routledge.com/Real-Time-Rendering-Fourth-Edition/Akenine-Moller-Haines-Hoffman/p/book/9781138627000) (Akenine-Möller y otros), el de [*Fundamentals of Computer Graphics*](https://www.routledge.com/Fundamentals-of-Computer-Graphics/Marschner-Shirley/p/book/9780367505035) (Marschner y Shirley) y los programas de [gráficos interactivos de Utah](https://graphics.cs.utah.edu/courses/cs6610/spring2024/) y de [programación de GPU para videojuegos de Georgia Tech](https://ece.gatech.edu/courses/ece4795). Quedan sin desarrollar, para sus temas: curvas y superficies, volúmenes, choques y pruebas de intersección.
 
 ## Dónde buscar más
 - *LearnOpenGL*, gratis: https://learnopengl.com/
