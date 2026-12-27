@@ -78,8 +78,11 @@ export interface SeccionDeProyecto {
   id: SeccionProyecto
   nombre: string
   icono: NombreIcono
-  /** W-3: arriba, lo que se sigue; abajo, separado por una línea, el proyecto por dentro. */
-  grupo: 'sigue' | 'dentro'
+  /**
+   * W-3: arriba, lo que se sigue; abajo, separado por una línea, el proyecto por dentro. `pie`: al fondo de la barra,
+   * encima de los Ajustes, lo que es de Iridium y no del proyecto.
+   */
+  grupo: 'sigue' | 'dentro' | 'pie'
   /** Si está solo en algunos proyectos: cuándo sale en la barra. */
   soloSi?: (p: TarjetaProyecto) => boolean
   /** Cómo se llama en un espacio, que no tiene hitos (D-395). */
@@ -122,4 +125,6 @@ export const SECCIONES_PROYECTO: readonly SeccionDeProyecto[] = [
     grupo: 'dentro',
     soloSi: (p) => p.skills > 0,
   },
+  // La Biblioteca, a mano desde cualquier proyecto (T-383, R-241): la misma del inicio, con el chat de este proyecto.
+  { id: 'biblioteca', nombre: 'Biblioteca', icono: 'biblioteca', grupo: 'pie' },
 ]

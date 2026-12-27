@@ -112,6 +112,7 @@ test('la barra en dos grupos y se entra a la Bandeja si hay algo, si no al Mapa;
     'Archivos',
     'Git',
     'Scripts',
+    'Biblioteca',
     'Ajustes',
   ])
   await win.screenshot({ path: 'test-results/or2-esqueleto-alfa.png' })

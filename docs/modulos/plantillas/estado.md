@@ -19,6 +19,15 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**T-383, criterios (escritos antes de construir, 2026-12-27):**
+- Dentro de un proyecto, el ícono Biblioteca está justo encima de Ajustes y debajo de Ejecutar, si está; también en una carpeta simple.
+- Al tocarlo, la Biblioteca se abre en el lugar de la sección, con la conversación de ese proyecto al lado, y el ícono se ve elegido.
+- Una entrada se abre, y un enlace de su texto lleva a otra.
+- «Citar» deja la entrada citada en la conversación de ese proyecto, sin enviar.
+- Tocar otra sección vuelve a ella; al volver a la Biblioteca se ve la entrada en la que estaba. Cada proyecto recuerda la suya, aparte del inicio.
+- Con la ventana en su alto mínimo (640), ningún ícono de la barra se tapa ni queda afuera.
+- En el inicio todo sigue igual: su ícono, Ctrl+4 y el chat de Skills.
+
 **PL-I22 hecha (2026-12-27, T-379):** la búsqueda de la Biblioteca ya no confunde palabras parecidas. Primero sale la entrada que trata de lo que se busca, da igual escribir con tilde o sin tilde, y si coinciden más de ocho dice cuáles quedaron afuera. El buscador de la sección sigue la misma regla. Quien escribe una página nueva ya no tiene que esquivar palabras en su línea del índice.
 **PL-I21 hecha (2026-12-27, T-376, D-436, D-437):** la Biblioteca se navega como una wiki, y tiene su primera página general, cómo se hace el mundo de un videojuego, de la que cuelgan las guías de mapas, de mundos y de paisajes. La investigó Sonnet, que en la prueba a ciegas le ganó a Haiku. Desde ahora un encargo de investigación va con Sonnet, con su método y siempre con evaluador. Las páginas generales que faltan (T-377) son del frente Wiki de juegos.
 **PL-I20 hecha (2026-12-27, avance solo):** el framework de un juego dice qué guía leer antes de cada frente, con una tabla: el mapa, el terreno, la gente, las armas, el sonido, las pantallas… La guía queda anotada en el frente, así la encuentra quien lo retome. T-361 hecho. Si con esto la IA deja de saltearse pasos se ve en el próximo frente de un juego. Lo que queda del frente es construir la biblioteca aparte (Q-587, A).
