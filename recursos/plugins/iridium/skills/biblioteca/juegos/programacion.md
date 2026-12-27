@@ -116,7 +116,7 @@ El lenguaje lo decide casi siempre el motor, así que cambiar de motor es reescr
 
 Cuatro casos: *Monument Valley* se hizo en Unity para celular y [pasarlo a otras plataformas no fue muy difícil](https://en.wikipedia.org/wiki/Monument_Valley_(video_game)); *Beat Saber*, de realidad virtual, [también usa Unity](https://en.wikipedia.org/wiki/Beat_Saber); *Wordle* nació como [una página que corre en el navegador](https://en.wikipedia.org/wiki/Wordle); *Vampire Survivors* empezó con Phaser, un marco para juegos web, y [se pasó a Unity para que rindiera mejor](https://en.wikipedia.org/wiki/Vampire_Survivors).
 
-**Deducción:** **portar** (llevar el juego a otra plataforma) es barato si desde el principio los controles, el guardado y la pausa están separados del resto, y caro si no. Cada mando y cada gesto es de la materia de controles; lo que pide cada tienda, de la de publicar.
+**Deducción:** **portar** (llevar el juego a otra plataforma) es barato si desde el principio los controles, el guardado y la pausa están separados del resto, y caro si no. Cada mando y cada gesto es de la materia de [controles y sensación](juegos/controles-y-sensacion.md); lo que pide cada tienda, de la de publicar.
 
 ## Dónde ayuda la IA y dónde falla
 Tres estudios de 2026 con tareas de juego, con [Godot](https://arxiv.org/html/2602.11103) (333 tareas), [Unity](https://arxiv.org/html/2610.35980) (77) y [construir juegos enteros en Godot](https://arxiv.org/html/2609.33678v2) (247); las cifras envejecen rápido:

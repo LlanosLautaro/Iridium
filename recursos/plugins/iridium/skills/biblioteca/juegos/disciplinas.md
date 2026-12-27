@@ -92,7 +92,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 |---|---|---|---|
 | **Bases:** matemáticas, física e informática (algoritmos, datos, sistemas operativos), lo que sostiene mover, chocar y dibujar (lo cursan UPC, UCM y [DigiPen](https://redmond-digipen-catalog.cleancatalog.io/computer-science/bachelor-of-science/computer-science-and-game-design)) | — | Cálculos para todo lo de abajo | Antes de programar en serio |
 | **Programación del juego:** las reglas en código, controles, guardado ([Programar un juego](juegos/programacion.md), [Elegir el motor](juegos/motor.md), [Fluidez y guardado](juegos/fluidez-y-guardado.md)) | Diseño claro | El juego que anda | Preproducción |
-| **Controles y sensación:** que responder dé gusto ([Manos y armas](juegos/manos-y-armas.md)) | Código, animación y sonido juntos | La mano del jugador | Preproducción |
+| **Controles y sensación:** que responder dé gusto ([Controles y sensación](juegos/controles-y-sensacion.md), [Manos y armas](juegos/manos-y-armas.md)) | Código, animación y sonido juntos | La mano del jugador | Preproducción |
 | **Motores y herramientas:** elegir o construir el programa base y los editores | Saber qué juego es | Editores para que otros produzcan | Preproducción |
 | **IA de personajes:** percibir, decidir y moverse; a veces con aprendizaje automático (programas que aprenden de ejemplos; [UCM](https://www.ucm.es/estudios/2025-26/grado-videojuegos2019-estudios-estructura) lo cursa) | Reglas y niveles | Enemigos y habitantes que se comportan | Producción |
 | **Gráficos:** dibujar cada cuadro y que sea rápido | Dirección de arte | La imagen dentro del presupuesto de la máquina | Preproducción |
@@ -189,7 +189,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 
 ## Temas que faltan
 - Narrativa transmedia y lenguaje audiovisual: qué se toma del cine y del cómic.
-- Controles y sensación: entrada, respuesta, peso y cámara al control.
 - Historia y narrativa: estructuras, ramas, misiones y diálogos.
 - Personajes: motivos, voz, diseño y actuación.
 - Niveles y mapas en 2D y 3D, por género.
