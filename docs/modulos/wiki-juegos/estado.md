@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay veinticuatro hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación, los efectos visuales, la música, la interfaz, el combate, la IA de los personajes, el clima con los sistemas los gráficos con el rendimiento y jugar con otros. Las cuatro primeras tandas están repasadas; de la quinta, cómo se hace y llega, están los gráficos y jugar con otros, y faltan producción y publicar.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay veinticinco hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación, los efectos visuales, la música, la interfaz, el combate, la IA de los personajes, el clima con los sistemas los gráficos con el rendimiento, jugar con otros y producir y probar. Las cuatro primeras tandas están repasadas; de la quinta, cómo se hace y llega, están los gráficos, jugar con otros y producción, y falta publicar.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -143,6 +143,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Jugar con otros (E-69, 2026-12-27):** `juegos/multijugador.md`, con su evaluador (`docs/evidencia/E-69.md`, dos vueltas; la segunda dio 15 de 16: falló el 13 por dos ejemplos que su fuente no daba, se corrigió junto con sus detalles menores y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: fcc.gov, dl.acm.org, videogameschronicle.com y la ayuda de Epic rechazan la lectura; la wiki de Valve solo se baja por archive.org.
 
+**Producir y probar (E-70, 2026-12-27):** `juegos/produccion.md`, con su evaluador (`docs/evidencia/E-70.md`, dos vueltas; la segunda dio 15 de 16: falló el 13 por unos tramos de tamaño de equipo que los ejemplos de la página desmentían, se corrigió junto con sus detalles menores y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: ico.org.uk, Kotaku y la ficha del libro de Keith en O'Reilly rechazan la lectura; los PDF se leen con `pdftotext`.
+
 ## Próximo paso
-La quinta tanda va por encargos, de a una: producción y publicar (filas 24 y 25 de `plan.md` › Las materias). Al terminar, el chat del proyecto la repasa; después, la biblioteca aparte (T-372) y recién entonces los temas (T-378).
+La quinta tanda va por encargos, de a una: falta publicar (fila 25 de `plan.md` › Las materias). Al terminar, el chat del proyecto la repasa; después, la biblioteca aparte (T-372) y recién entonces los temas (T-378).
 **Leer antes:** `plan.md`.

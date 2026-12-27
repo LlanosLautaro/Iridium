@@ -30,7 +30,7 @@ Quien produce (*producer*) no diseña ni programa por oficio: cuida que las part
 | Control de calidad (QA) | Buscar y seguir los errores |
 
 ## Las etapas y qué hay que tener para pasar
-No hay un modelo único: [Unity propone cuatro](https://learn.unity.com/tutorial/the-games-production-cycle) (preproducción, producción, posproducción y operación) y avisa que los nombres se pisan según el equipo y el aparato. Alfa, beta y candidata no tienen definición común: fijala por escrito. En la tabla, lo marcado (Filament) viene de [los criterios de salida de Filament Games](https://www.filamentgames.com/blog/alpha-beta-gold-commitment-high-quality-game-development), un estudio de juegos educativos: lo que se cumple al terminar su alfa, su beta y su versión final. Lo demás y **quién lo discute** son **deducción**.
+No hay un modelo único: [Unity propone cuatro](https://learn.unity.com/tutorial/the-games-production-cycle) (preproducción, producción, posproducción y operación) y avisa que los nombres se pisan según el equipo y el aparato. Alfa, beta y candidata no tienen definición común: fijala por escrito. En la tabla, lo marcado (Filament) viene de [los criterios de salida de Filament Games](https://www.filamentgames.com/blog/alpha-beta-gold-commitment-high-quality-game-development), un estudio de juegos educativos: lo que se cumple al terminar su alfa y su beta. Lo demás y **quién lo discute** son **deducción**.
 
 | Etapa | Para qué | Tiene que estar para pasar | Quién lo discute |
 |---|---|---|---|
@@ -81,7 +81,7 @@ Los usos de la tabla son **deducción**. Keith, defensor de lo ágil, dedica cap
 
 ## Los equipos
 - **Papeles:** dirección, producción, diseño, niveles, programación, arte (concepto, 2D, 3D, técnico), animación, efectos, sonido y música, interfaz, escritura y control de calidad. Unity [describe varios de arte, diseño, sonido, programación y control de calidad](https://learn.unity.com/tutorial/the-games-production-cycle). En equipos chicos cada persona lleva varios.
-- **Cuántos son.** No encontramos un dato firme de cuánta gente pide cada tamaño de juego. Ejemplos: *Stardew Valley* (2016), una; *Hollow Knight* (2017), [cuatro en lo central](https://mcvuk.com/when-we-made-hollow-knight/); *Titan* (cancelado en 2013), 140; *Red Dead Redemption 2* (2018), [unas 1.600](https://en.wikipedia.org/wiki/Development_of_Red_Dead_Redemption_2) según Wikipedia. Orientación (**deducción**): un juego de semanas, 1 o 2 personas; de meses, 1 a 5; de 1 a 3 años, 5 a 50; los de mayor presupuesto, cientos o miles.
+- **Cuántos son.** No encontramos un dato firme de cuánta gente pide cada tamaño de juego. Ejemplos: *Stardew Valley* (2016), una; *Hollow Knight* (2017), [cuatro en lo central](https://mcvuk.com/when-we-made-hollow-knight/); *Titan* (cancelado en 2013), 140; *Red Dead Redemption 2* (2018), [unas 1.600](https://en.wikipedia.org/wiki/Development_of_Red_Dead_Redemption_2) según Wikipedia. Orientación (**deducción**): un juego de semanas suele ser de una o dos personas y los de mayor presupuesto, de cientos o miles; en el medio varía mucho, y hay juegos de años hechos por una a cuatro personas, como los de arriba.
 - **Contratar afuera** (*outsourcing*): voces, música, arte, traducción, pasarlo a otro aparato. Sirve con piezas bien descritas y un ejemplo aprobado; pide tiempo para revisar (**deducción**). Antes, por escrito: quién es el dueño de lo entregado.
 - **A distancia** (**deducción**): una versión armada a la que todos lleguen, tareas escritas, decisiones anotadas y una hora común. No encontramos un estudio firme sobre rendimiento a distancia en juegos.
 
@@ -121,7 +121,7 @@ Es trabajar mucho más de lo normal durante semanas o meses, a veces obligado.
 | 8 % decía tener horas extra obligatorias; de ellos, 69 % sin pago. El 44 % de quienes desarrollan promediaba más de 40 h por semana | [GDC, 2026](https://gdconf.com/state-of-the-game-industry-november-2026/) |
 | 28 % de los empleados decía sufrirlo; en esos períodos, 59 % trabajaba más de 50 h | [IGDA, 777 respuestas, 2023](https://gamedevreports.substack.com/p/igda-developer-satisfaction-survey) (un resumen) |
 | Más *crunch*, peores resultados del juego (plazos, ganancia, críticas), el voluntario hacía menos daño, pero más horas seguían dando peores resultados | [Game Outcomes Project, 2014](https://www.gamedeveloper.com/business/the-game-outcomes-project-part-4-crunch-makes-games-worse) |
-| Desde 49 horas semanales cada hora rinde menos; el total deja de subir hacia las 63 | [Pencavel, 2014, sobre obreros de municiones de 1915 a 1918](https://docs.iza.org/dp8129.pdf) |
+| Desde 49 horas semanales cada hora rinde menos; el total deja de subir hacia las 63 | [Pencavel, 2014, sobre obreros de municiones de la Primera Guerra](https://docs.iza.org/dp8129.pdf) |
 | 55 horas o más: 35 % más riesgo de derrame cerebral y 17 % más de morir del corazón que con 35 a 40 | [OMS y OIT, 2021](https://www.who.int/news/item/17-05-2021-long-working-hours-increasing-deaths-from-heart-disease-and-stroke-who-ilo) |
 
 Las encuestas preguntan a quienes quieren contestar y la relación no prueba la causa (un proyecto que va mal también empuja a trabajar más). El antídoto es recortar o mover la fecha (**deducción**).
@@ -132,7 +132,7 @@ Cancelar a tiempo ahorra meses. **Señales** (**deducción**): tras varios proto
 ## Probar con gente
 **Para qué:** ver si entienden, si pueden y si quieren seguir. **Cuándo:** desde el primer prototipo y después de cada cambio grande.
 
-**Con cuántos.** La regla de los 5 (Nielsen) dice que cinco encuentran el 85 % de los problemas, [suponiendo que cada uno aparece en cerca de 3 de cada 10 personas](https://www.nngroup.com/articles/5-test-users-qual-quant/), y propone probar, arreglar y volver a probar. Para medir (cuánto tardan, cuántos pasan) hacen falta [más de 30](https://www.nngroup.com/articles/5-test-users-qual-quant/). Y ojo: en un [experimento con 60 personas](https://pubmed.ncbi.nlm.nih.gov/14587545/), (Faulkner, 2003) algunos grupos de 5 encontraron el 99 % y otros solo el 55 %; con 10, el peor grupo llegó a 80 %. El método [RITE](https://en.wikipedia.org/wiki/RITE_method) arregla apenas un problema es claro, a veces tras una sola persona.
+**Con cuántos.** La regla de los 5 (Nielsen) dice que cinco encuentran el 85 % de los problemas, [suponiendo que cada uno aparece en cerca de 3 de cada 10 personas](https://www.nngroup.com/articles/5-test-users-qual-quant/), y propone probar, arreglar y volver a probar. Para medir (cuánto tardan, cuántos pasan) hacen falta [más de 30](https://www.nngroup.com/articles/5-test-users-qual-quant/). Y ojo: en un [experimento con 60 personas](https://pubmed.ncbi.nlm.nih.gov/14587545/) (Faulkner, 2003) algunos grupos de 5 encontraron el 99 % y otros solo el 55 %; con 10, el peor grupo llegó a 80 %. El método [RITE](https://en.wikipedia.org/wiki/RITE_method) arregla apenas un problema es claro, a veces tras una sola persona.
 
 **A quién:** gente parecida a tu público que no haya visto el juego. Amigos y familia sirven para encontrar trabas, poco para saber si gusta (**deducción**).
 
@@ -222,7 +222,7 @@ Una lista corta, revisada cada tanto (**deducción**): qué puede salir mal, cu�
 3. **Primera prueba con gente:** cinco personas de a una, 20 a 30 minutos cada una; sin explicar; anotar dónde se traban, qué hacen y si piden seguir; tres preguntas al final (qué había que hacer, dónde te perdiste, qué harías ahora). Arreglar lo que se repite y lo que corta la partida, y probar con otras cinco.
 4. Una porción terminada; medir cuánto llevó y rehacer el plan.
 5. Producir por tandas de una o dos semanas, cada una con una versión que se juega.
-6. Alfa (todo está, jugable de punta a punta), beta (todo el contenido), arreglar, candidata, instalar de cero y publicar.
+6. Alfa (casi todo está, jugable de punta a punta), beta (todo el contenido), arreglar, candidata, instalar de cero y publicar.
 7. Parches y, escrito, cuándo se cierra.
 
 Para un plan de 12 semanas: 2 de idea y prototipo, 2 de porción, 5 de producción, 2 de pulir y probar, 1 de margen y publicar.
