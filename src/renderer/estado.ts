@@ -83,6 +83,8 @@ export type SeccionProyecto =
   | 'diseno'
   /** Lo que pasó en el proyecto mientras no estabas (frente Novedades, NV-I3, D-309). */
   | 'novedades'
+  /** La Biblioteca de Iridium, abierta sin salir del proyecto (T-383, R-241). */
+  | 'biblioteca'
   /** La vista previa de una mascota propia, en su carpeta (frente Mascotas, MS-W3). */
   | 'mascota'
   /** El panel de un plugin prendido (frente Plugins): `plugin:<carpeta>`. */
@@ -134,6 +136,16 @@ export interface VistaProyecto {
   mapaArchivados: boolean
   /** La conversación que se ve a la derecha: la carpeta de la copia de un frente en paralelo; null = el chat del proyecto (PA-7). */
   chatEn: string | null
+  /** Lo que se miraba en la Biblioteca dentro de este proyecto (T-383), aparte de la del inicio. */
+  biblioteca: VistaBiblioteca
+}
+
+const BIBLIOTECA_INICIAL: VistaBiblioteca = {
+  area: '',
+  busqueda: '',
+  abierta: null,
+  camino: [],
+  sinSobre: null,
 }
 
 const VISTA_INICIAL: VistaProyecto = {
@@ -153,6 +165,7 @@ const VISTA_INICIAL: VistaProyecto = {
   pestanaMapa: null,
   mapaArchivados: false,
   chatEn: null,
+  biblioteca: BIBLIOTECA_INICIAL,
 }
 
 /** Hasta dónde se recuerda para volver. */
@@ -500,7 +513,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   },
   skills: { elegida: null, avisosDe: null, plegados: null, sinSobre: null, enviados: [], archivos: {} },
   cambiarSkills: (cambio) => set((s) => ({ skills: { ...s.skills, ...cambio } })),
-  biblioteca: { area: '', busqueda: '', abierta: null, camino: [], sinSobre: null },
+  biblioteca: BIBLIOTECA_INICIAL,
   hayTienda: false,
   ponerHayTienda: (hayTienda) => set({ hayTienda }),
   cambiarBiblioteca: (cambio) => set((s) => ({ biblioteca: { ...s.biblioteca, ...cambio } })),

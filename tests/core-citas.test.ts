@@ -1,6 +1,6 @@
 // Lo que cita una `Q-n` (D-022): códigos que nacen en el proyecto y citas `archivo.md` › Sección, sin repetir.
 import { describe, expect, it } from 'vitest'
-import { citaPregunta, mensajeConCitas } from '../src/compartido/citas'
+import { citaEntrada, citaPregunta, mensajeConCitas } from '../src/compartido/citas'
 import { citasDe } from '../src/main/core/citas'
 import { construirIndice } from '../src/main/core/visor/codigos'
 
@@ -121,5 +121,18 @@ describe('citaPregunta (T-296)', () => {
   it('una respondida sin procesar le dice a la IA dónde está la respuesta', () => {
     const c = citaPregunta({ codigo: 'Q-53', pregunta: '¿Qué falta?', respondida: true })
     expect(c.texto).toContain('`docs/respuestas/Q-53.md`')
+  })
+})
+
+describe('citaEntrada (T-383)', () => {
+  it('nombra la entrada y su ruta, para que la IA la lea con el conector', () => {
+    const c = citaEntrada({ ruta: 'juegos/mapas.md', titulo: 'Mapas y niveles' })
+    expect(c).toMatchObject({
+      clave: 'biblioteca:juegos/mapas.md',
+      tipo: 'Biblioteca',
+      nombre: 'Mapas y niveles',
+    })
+    expect(c.texto).toContain('`juegos/mapas.md`')
+    expect(c.texto).toContain('biblioteca_leer')
   })
 })

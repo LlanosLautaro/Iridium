@@ -2116,5 +2116,6 @@ Encontrado el 2026-12-27 en el juego del usuario: ocho encargos esperaban la car
 El 2026-12-27 el usuario pidió que vaya primero (Q-588). Las siete repetidas se borraron a mano y quedaron unos 9,7 GB libres: hasta que entre el arreglo se puede volver a llenar.
 
 ## T-383 — La Biblioteca, a mano desde cualquier proyecto
-Estado: en curso · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: R-241
+Estado: hecho · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: R-241
 Pedido del usuario en la Revisión: el ícono de la Biblioteca también en la barra de la izquierda de un proyecto, justo sobre el de Ajustes. Hoy solo está en la barra del inicio.
+Hecho el 2026-12-27: dentro de cualquier proyecto, el ícono de la Biblioteca está justo encima de Ajustes. Se abre sin salir del proyecto, con su conversación al lado; «Citar» deja ahí la entrada que miras, sin enviarla, y al volver sigues donde estabas. Informe: `evidencia/T-383.md`.

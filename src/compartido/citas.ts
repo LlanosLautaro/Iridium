@@ -74,6 +74,19 @@ export function leerCitas(mensaje: string): {
 }
 
 /**
+ * Citar una entrada de la Biblioteca abierta dentro de un proyecto (T-383): queda en la conversación de ese proyecto, sin
+ * enviar (D-196). La IA la lee con el conector de Iridium, por su ruta.
+ */
+export function citaEntrada(e: { ruta: string; titulo: string }): Cita {
+  return {
+    clave: `biblioteca:${e.ruta}`,
+    tipo: 'Biblioteca',
+    nombre: e.titulo,
+    texto: `Quiero hablar de la entrada «${e.titulo}» de la Biblioteca de Iridium (\`${e.ruta}\`) para este proyecto. Léela con \`biblioteca_leer\` antes de contestar.`,
+  }
+}
+
+/**
  * Citar una pregunta de la Bandeja (T-296, R-216): queda citada en la conversación del proyecto, sin enviar (D-196),
  * para hablarla con la IA antes de avanzar. Una respondida sin procesar le dice a la IA dónde está la respuesta.
  */
