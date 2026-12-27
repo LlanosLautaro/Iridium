@@ -106,7 +106,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **La dirección de arte (E-51, 2026-12-27):** `juegos/direccion-de-arte.md`, con su evaluador (`docs/evidencia/E-51.md`, dos vueltas, los 14 criterios; los detalles menores de la segunda se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó.
 
-**Hacer el arte (E-52, 2026-12-27):** `juegos/hacer-el-arte.md`, con su evaluador (`docs/evidencia/E-52.md`, dos vueltas; lo que marcó en la segunda, en el criterio 7, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó. Para las siguientes: los ayudantes que leen fuentes se cortaron dos veces; anduvo bajar las páginas y leerlas en la misma conversación.
+**Hacer el arte (E-52, 2026-12-27):** `juegos/hacer-el-arte.md`, con su evaluador (`docs/evidencia/E-52.md`, dos vueltas; lo que marcó en la segunda, en el criterio 7, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: los ayudantes que leen fuentes se cortaron dos veces; anduvo bajar las páginas y leerlas en la misma conversación.
 
 ## Próximo paso
 Las tres páginas que faltan de la tercera tanda (entornos, luz y cámara, animación), de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez. Al terminar, el chat del proyecto repasa y encarga la cuarta.
