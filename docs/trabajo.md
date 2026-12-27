@@ -2089,8 +2089,9 @@ Criterios de aceptación (2026-12-27, escritos con la pantalla ya construida):
 Hecho el 2026-12-27: en la Biblioteca se va de una entrada a otra tocando, está la primera página general (los mundos de un juego) y las investigaciones por encargo van con Sonnet y evaluador. Informe: `evidencia/T-376.md`.
 
 ## T-377 — Las páginas generales que faltan en la Biblioteca
-Estado: en curso · Idea: usuario · Frente: Wiki de juegos · Fecha: 2026-12-27 · Origen: T-376
+Estado: hecho · Idea: usuario · Frente: Wiki de juegos · Fecha: 2026-12-27 · Origen: T-376
 Las guías de juegos entraron por casos (sonidos realistas, balas, armas en primera persona, el paisaje según la época). El usuario pidió el 2026-12-27 hacer la wiki en general, como quien cursa una carrera: todas las materias, sin saltarse disciplinas, y desglosarlas después. Las materias, sus bordes y cómo se hace cada página, en `modulos/wiki-juegos/plan.md` (D-438). Las guías que ya están quedan enlazadas. Cada página es un encargo de investigación con Sonnet y su evaluador.
+Hecho el 2026-12-27: la Biblioteca tiene la página general de las 26 materias de hacer videojuegos, de la historia de los juegos a publicarlos; cada una termina con los temas que faltan desarrollar.
 
 ## T-378 — Los temas y los casos de la wiki de juegos
 Estado: pendiente · Frente: Wiki de juegos · Fecha: 2026-12-27 · Origen: T-377

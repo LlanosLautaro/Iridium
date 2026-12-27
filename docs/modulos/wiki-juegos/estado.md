@@ -16,12 +16,12 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 4. UX | descartado (se ve en la sección Biblioteca) | — |
 | 5. Diseño técnico | descartado (sin código) | — |
 | 6. UI (solo si hay piezas nuevas) | descartado | — |
-| 7. Construcción | en curso (la quinta tanda) | este archivo |
+| 7. Construcción | en curso (están las 26 materias; faltan los temas y los casos) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay veinticinco hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación, los efectos visuales, la música, la interfaz, el combate, la IA de los personajes, el clima con los sistemas los gráficos con el rendimiento, jugar con otros y producir y probar. Las cuatro primeras tandas están repasadas; de la quinta, cómo se hace y llega, están los gráficos, jugar con otros y producción, y falta publicar.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cuatro primeras tandas están repasadas; la quinta (gráficos, jugar con otros, producción y publicar) espera el repaso del chat del proyecto.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -32,7 +32,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] Qué es jugar y contar: la historia de los juegos, el jugador, programar, los controles y la sensación, la narrativa, los personajes (T-377, grande, sola)
 - [x] Lo que se ve: niveles, dirección de arte, hacer el arte, entornos, luz y cámara, animación (T-377, grande, sola)
 - [x] Lo que responde: los efectos, la música, la interfaz, el combate, la IA de los personajes, el clima y los sistemas (T-377, grande, sola)
-- [ ] Cómo se hace y llega: gráficos, jugar con otros, producción, publicar (T-377, grande, sola)
+- [x] Cómo se hace y llega: gráficos, jugar con otros, producción, publicar (T-377, grande, sola)
 - [ ] Desglosar las materias en sus temas y, al final, los casos con entrevistas y datos medidos (T-378, grande, depende; cuando estén las materias y la biblioteca aparte, T-372)
 
 ## Cambios requeridos en documentos generales
@@ -46,7 +46,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I2 | La segunda tanda: la historia, el jugador, programar, los controles, la narrativa y los personajes (T-377) | hecho |
 | WJ-I3 | La tercera tanda: los niveles, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, y la animación (T-377) | hecho |
 | WJ-I4 | La cuarta tanda: los efectos, la música, la interfaz, el combate, la IA de los personajes, y el clima y los sistemas (T-377) | hecho |
-| WJ-I5 | La quinta tanda: los gráficos, jugar con otros, la producción y publicar (T-377) | en curso |
+| WJ-I5 | La quinta tanda: los gráficos, jugar con otros, la producción y publicar (T-377) | hecho |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -145,6 +145,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Producir y probar (E-70, 2026-12-27):** `juegos/produccion.md`, con su evaluador (`docs/evidencia/E-70.md`, dos vueltas; la segunda dio 15 de 16: falló el 13 por unos tramos de tamaño de equipo que los ejemplos de la página desmentían, se corrigió junto con sus detalles menores y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: ico.org.uk, Kotaku y la ficha del libro de Keith en O'Reilly rechazan la lectura; los PDF se leen con `pdftotext`.
 
+**Publicar y sostener (E-71, 2026-12-27):** `juegos/publicar.md`, con su evaluador (`docs/evidencia/E-71.md`, dos vueltas; la segunda dio 14 de 16: fallaron el 1, por una frase sobre quién contesta la encuesta que sus fuentes no decían, corregida después y sin volver a mirar, y el 3, porque el reparto de Steam y el 12 % de Microsoft salen de la prensa y la página lo avisa); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para los temas: epicgames.com y unrealengine.com rechazan la descarga y se leen en web.archive.org; el libro de la OMPI a veces rechaza al lector; de PlayStation, GOG y el reparto de CrazyGames no se pudo leer nada.
+
 ## Próximo paso
-La quinta tanda va por encargos, de a una: falta publicar (fila 25 de `plan.md` › Las materias). Al terminar, el chat del proyecto la repasa; después, la biblioteca aparte (T-372) y recién entonces los temas (T-378).
+Del chat del proyecto: repasar la quinta tanda (gráficos, jugar con otros, producción y publicar). Después, la biblioteca aparte (T-372) y recién entonces los temas (T-378).
 **Leer antes:** `plan.md`.
