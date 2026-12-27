@@ -10,6 +10,7 @@ import { contextoMcp, tipoDeProyecto } from '../src/main/app/mcp-iridium'
 import {
   buscarEntradas,
   type ContextoMcp,
+  type EntradaParaIa,
   HERRAMIENTAS,
   responderCuerpo,
   responderMensaje,
@@ -74,6 +75,90 @@ describe('la biblioteca para la IA', () => {
     )
     expect(buscarEntradas(entradas, 'zzzz inexistente')).toEqual([])
     expect(buscarEntradas(entradas, '')).toHaveLength(entradas.length)
+  })
+
+  // T-379: con entradas inventadas, para que no dependa de lo que se sume a la Biblioteca.
+  const inventada = (o: Partial<EntradaParaIa>): EntradaParaIa => ({
+    ruta: 'recetas/alfa.md',
+    titulo: 'Alfa',
+    clase: 'guía',
+    para: 'todos',
+    seAplica: null,
+    resumen: null,
+    texto: '# Alfa',
+    ...o,
+  })
+  const rutas = (es: readonly EntradaParaIa[], q: string) => buscarEntradas(es, q).map((e) => e.ruta)
+
+  it('una palabra vale si empieza otra, nunca en el medio; la raíz y el plural sí (T-379)', () => {
+    const es = [
+      inventada({ ruta: 'recetas/beta.md', resumen: 'cómo se comprueba en los juegos serios' }),
+      inventada({
+        ruta: 'recetas/gamma.md',
+        texto: '# Gamma\nLas pruebas y el río. Solo eso, y su actualización.',
+      }),
+    ]
+    for (const q of ['pruebas', 'prueba', 'ríos', 'río', 'actualizar'])
+      expect(rutas(es, q), q).toEqual(['recetas/gamma.md'])
+    expect(rutas(es, 'sol')).toEqual([])
+    expect(rutas(es, 'comprobar')).toEqual([])
+    expect(rutas(es, 'comprueban')).toEqual(['recetas/beta.md'])
+  })
+
+  it('pesa más el título o el archivo que el resumen, y el resumen que el cuerpo por más que se repita (T-379)', () => {
+    const es = [
+      inventada({ ruta: 'recetas/poco.md', texto: 'faro' }),
+      inventada({ ruta: 'recetas/mucho.md', texto: 'faro '.repeat(500) }),
+      inventada({ ruta: 'recetas/resumen.md', resumen: 'un faro' }),
+      inventada({ ruta: 'recetas/las-dos.md', resumen: 'un faro', texto: 'faro '.repeat(500) }),
+      inventada({ ruta: 'recetas/faros.md' }),
+      inventada({ ruta: 'recetas/titulo.md', titulo: 'El faro', texto: '# El faro' }),
+    ]
+    const orden = rutas(es, 'faro')
+    expect(orden.slice(0, 2).sort()).toEqual(['recetas/faros.md', 'recetas/titulo.md'])
+    expect(orden.slice(2)).toEqual([
+      'recetas/las-dos.md',
+      'recetas/resumen.md',
+      'recetas/mucho.md',
+      'recetas/poco.md',
+    ])
+  })
+
+  it('con y sin tilde da lo mismo, en lo buscado y en la entrada (T-379)', async () => {
+    const reales = (await leerBibliotecaParaIa(BIBLIOTECA)) ?? []
+    for (const [con, sin] of [
+      ['dirección visual', 'direccion visual'],
+      ['ríos', 'rios'],
+      ['animación', 'animacion'],
+    ] as const) {
+      expect(rutas(reales, sin).length, sin).toBeGreaterThan(0)
+      expect(rutas(reales, sin)).toEqual(rutas(reales, con))
+    }
+    expect(rutas(reales, 'direccion visual')[0]).toBe('diseno/direccion.md')
+  })
+
+  it('con veinte que coinciden, la del título va primera y dice cuáles quedaron afuera (T-379)', async () => {
+    const es = Array.from({ length: 20 }, (_, i) =>
+      inventada({ ruta: `recetas/n${i + 1}.md`, resumen: 'habla de un faro' }),
+    )
+    es[19] = inventada({ ruta: 'recetas/n20.md', titulo: 'El faro' })
+    const buscar = async (texto: string, biblioteca = es) =>
+      (await llamar('biblioteca_buscar', { texto }, ctx({ biblioteca: async () => biblioteca }))).result
+        .content[0]?.text ?? ''
+    const t = await buscar('faro')
+    expect(t.match(/^- `.*?`/gm)).toHaveLength(8)
+    expect(t.match(/^- `(.*?)`/m)?.[1]).toBe('recetas/n20.md')
+    const linea = t.split('\n').find((l) => l.startsWith('Quedan 12 más que coinciden: ')) ?? ''
+    expect(linea.match(/`recetas\/n\d+\.md`/g)).toHaveLength(12)
+    expect(linea).toContain('`recetas/n19.md`')
+    // Una sola afuera, en singular; ninguna, sin línea; con muchísimas, la línea sigue corta.
+    expect(await buscar('faro', es.slice(0, 9))).toContain('Queda 1 más que coincide: `recetas/n9.md`.')
+    expect(await buscar('faro', es.slice(0, 8))).not.toMatch(/Queda/)
+    expect(await buscar('')).not.toMatch(/Queda/)
+    const cien = Array.from({ length: 100 }, (_, i) =>
+      inventada({ ruta: `recetas/n${i}.md`, resumen: 'un faro' }),
+    )
+    expect(await buscar('faro', cien)).toMatch(/^Quedan 92 más .* y otras 80: busca con más palabras\.$/m)
   })
 
   it('dice si vale para el tipo del proyecto por su Para:', () => {

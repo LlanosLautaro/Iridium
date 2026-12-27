@@ -160,6 +160,15 @@
 | PL-I21 | La Biblioteca como wiki, la primera página general y las investigaciones a fondo (T-376) | hecho |
 
 ## Log de iteraciones
+### PL-I22 — La búsqueda de la Biblioteca no confunde palabras parecidas (2026-12-27, T-379, E-49)
+**Criterios (escritos antes de construir):**
+1. Diez búsquedas reales sobre la Biblioteca, con `biblioteca_buscar`: la primera es la que esperaría quien busca.
+2. «pruebas» trae `juegos/pruebas-de-un-juego.md`; «ríos», `juegos/generar-mundos.md`; «historia» empieza por `juegos/historia-y-personajes.md`.
+3. Ningún resultado sale solo porque la palabra está en el medio de otra («prueb» en «comprueba», «ríos» en «serios»).
+4. Con tilde o sin tilde, los mismos resultados en el mismo orden.
+5. Si hay más resultados que los que se muestran, la respuesta dice cuántos quedaron afuera y los nombra en una línea.
+6. El buscador de la sección Biblioteca sigue la misma regla de palabras.
+
 ### PL-I21 — La Biblioteca como wiki y las investigaciones a fondo (2026-12-27, T-376)
 **Hecho, la wiki:** los enlaces entre entradas se tocan (los nuevos y las rutas que ya nombraban las guías), se vuelve paso a paso y al pie dice cuáles la nombran. La clase `tema`, para la página general; el control marca un enlace roto. En `core/biblioteca.ts`, `app/biblioteca.ts` y la sección; la maqueta `biblioteca-entrada.html`, al día.
 **Hecho, investigar:** el encargo de tipo `investigacion` (`core/encargos.ts`) va con Sonnet, lee `referencias/investigar.md` y no se acepta sin evaluador. Con Codex, sigue el modelo que trabaja.

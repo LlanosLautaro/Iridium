@@ -310,6 +310,7 @@ describe('la biblioteca de Iridium', () => {
     expect(primera('árboles')[0]).toBe('juegos/arte.md')
     expect(primera('guardar')).toContain('juegos/fluidez-y-guardado.md')
     expect(primera('pruebas')).toContain('juegos/pruebas-de-un-juego.md')
+    expect(primera('rios')).toEqual(primera('ríos'))
     for (const e of entradas.filter((x) => x.ruta.startsWith('juegos/')))
       expect(valePara(e.para, 'app'), e.ruta).toBe(false)
   })
