@@ -354,7 +354,7 @@ test('borrar del todo desde Para revisar: No lo deja, Sí lo saca de todos lados
   await win.getByRole('menuitem', { name: 'Borrar del todo…' }).click()
   await cuadro.getByRole('button', { name: 'Sí, borrar' }).click()
   await expect(enlaces.getByRole('alert')).toContainText('No se pudo borrar el enlace')
-  await enlaces.getByRole('button', { name: 'Entendido' }).last().click()
+  await enlaces.getByRole('alert').getByRole('button', { name: 'Entendido' }).click()
   await expect(enlaces.getByRole('alert')).toHaveCount(0)
   await win.keyboard.press('Control+1')
   await abrirIdeas(win)
