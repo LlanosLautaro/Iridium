@@ -203,7 +203,7 @@ The Level Design Book recomienda [primero enemigos, después encuentros, cobertu
 
 1. **Una frase:** qué tiene que sentir quien juega (acorralado, hábil, astuto) y qué decide.
 2. **Una sala vacía** (una caja grande) y **un verbo**: un golpe o un arma, con sus tres tramos. Jugarlo hasta que guste solo.
-3. **Un enemigo** con vida, velocidad, daño y alcance en «bajo / medio / alto», un ataque con aviso y uno de sus puntos débiles.
+3. **Un enemigo** con vida, velocidad, daño y alcance en «bajo / medio / alto», un ataque con aviso y un punto débil que se pueda aprovechar.
 4. **Perder:** que se entienda. Aviso, sonido y reintento inmediato.
 5. **Cinco personas** (o una, mirada sin ayudar): ¿vieron venir el golpe?, ¿qué hicieron?
 6. **Segundo enemigo** con otro papel y ver qué pasa juntos; recién ahora, refugios y caminos ([lugar del encuentro](juegos/niveles.md)).
