@@ -2119,3 +2119,7 @@ El 2026-12-27 el usuario pidió que vaya primero (Q-588). Las siete repetidas se
 Estado: hecho · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: R-241
 Pedido del usuario en la Revisión: el ícono de la Biblioteca también en la barra de la izquierda de un proyecto, justo sobre el de Ajustes. Hoy solo está en la barra del inicio.
 Hecho el 2026-12-27: dentro de cualquier proyecto, el ícono de la Biblioteca está justo encima de Ajustes. Se abre sin salir del proyecto, con su conversación al lado; «Citar» deja ahí la entrada que miras, sin enviarla, y al volver sigues donde estabas. Informe: `evidencia/T-383.md`.
+
+## T-384 — Sumar a la biblioteca una guía de historias de referencia
+Estado: nueva · Idea: pedido · Fecha: 2026-12-27
+Un proyecto de juego investigó cómo cuentan su mundo y su historia Fallout 4, los STALKER, los Metro, Chernobylite, Green Hell y otras obras. Quedó una guía general, que no nombra al juego: una ficha por obra con sus fuentes, una tabla que las compara y los pasos para armar una historia, de la premisa al papel sobre una mesa. Otra IA comprobó las citas. Avisa que cuenta los finales. Sirve para cualquier juego con historia: conviene sumarla a la biblioteca, en lo de juegos. El archivo es la guía «historias de referencia» de la carpeta de investigación del proyecto que hace este pedido.

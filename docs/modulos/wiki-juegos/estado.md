@@ -16,12 +16,12 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 4. UX | descartado (se ve en la sección Biblioteca) | — |
 | 5. Diseño técnico | descartado (sin código) | — |
 | 6. UI (solo si hay piezas nuevas) | descartado | — |
-| 7. Construcción | en curso (la cuarta tanda) | este archivo |
+| 7. Construcción | en curso (la quinta tanda) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay veintidós hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación, los efectos visuales, la música, la interfaz, el combate, la IA de los personajes y el clima con los sistemas. Las tres primeras tandas están repasadas; la cuarta, lo que responde, tiene sus seis páginas y espera el repaso.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay veintidós hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación, los efectos visuales, la música, la interfaz, el combate, la IA de los personajes y el clima con los sistemas. Las cuatro primeras tandas están repasadas; la quinta, cómo se hace y llega, está en la cola.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -46,6 +46,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I2 | La segunda tanda: la historia, el jugador, programar, los controles, la narrativa y los personajes (T-377) | hecho |
 | WJ-I3 | La tercera tanda: los niveles, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, y la animación (T-377) | hecho |
 | WJ-I4 | La cuarta tanda: los efectos, la música, la interfaz, el combate, la IA de los personajes, y el clima y los sistemas (T-377) | hecho |
+| WJ-I5 | La quinta tanda: los gráficos, jugar con otros, la producción y publicar (T-377) | en curso |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -133,6 +134,11 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 **La IA de los personajes (E-61, 2026-12-27):** `juegos/ia-de-personajes.md`, con su evaluador (`docs/evidencia/E-61.md`, dos vueltas, los 15 criterios); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: la prueba cuenta una línea más que `wc -l` (dejar 299) y busca «árboles», que tiene que dar primero la guía de arte: la línea del índice no la nombra. Game AI Pro rechaza la descarga con agente de navegador; con `curl` solo, anda.
 **El clima, la física y los sistemas (E-62, 2026-12-27):** `juegos/naturaleza-y-sistemas.md`, con su evaluador (`docs/evidencia/E-62.md`, dos vueltas; lo que marcó en la segunda, en el criterio 14, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: fandom, zeldawiki, zeldadungeon, strategywiki y la wiki de Stardew rechazan la lectura; a los evaluadores además les rechazaron minecraft.wiki, noaa.gov/jetstream y raphkoster.com.
 
+**El repaso de la tanda (2026-12-27, el chat del proyecto):** las seis contestan lo que se les pidió, respetan su fila y no pasan de 300 líneas. Lo corregido después de la última vuelta de cada evaluador se leyó en las páginas de la interfaz, el combate y el clima, y está. En el combate se aclaró un paso de «En qué orden se hace». Para bajar a los temas: siguen faltando medidas comparables de recargas y de golpes, cuánto acortan los juegos la espera del trueno, cuánto tardan en cambiar de clima, y casos de celular y de realidad virtual.
+
+### WJ-I5 — La quinta tanda
+**Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
+
 ## Próximo paso
-El chat del proyecto repasa la cuarta tanda (seis páginas, ya hechas) y encarga la quinta: gráficos, jugar con otros, producción y publicar (filas 22 a 25 de `plan.md` › Las materias), de a una.
+La quinta tanda va por encargos, de a una: gráficos, jugar con otros, producción y publicar (filas 22 a 25 de `plan.md` › Las materias). Al terminar, el chat del proyecto la repasa; después, la biblioteca aparte (T-372) y recién entonces los temas (T-378).
 **Leer antes:** `plan.md`.
