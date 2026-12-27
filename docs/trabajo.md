@@ -2109,3 +2109,11 @@ Lo encontró el evaluador de E-49. La búsqueda de la IA deja afuera una entrada
 Estado: hecho · Frente: Enlaces · Fecha: 2026-12-27 · Origen: R-240
 El clic derecho de un enlace en «Para revisar» deja abrirlo, revisarlo con la IA, marcarlo visto y ver su ficha, pero no borrarlo: hoy hay que ir a Enlaces, abrir su ficha y buscarlo en «⋯». Va al final de ese menú, con la misma confirmación que en Enlaces.
 Hecho el 2026-12-27: el clic derecho de un enlace en «Para revisar» termina en «Borrar del todo…», también en las Ideas del inicio; pide confirmar y, si el enlace está en varios proyectos, avisa que se borra para todos. Informe: `evidencia/E-56.md`.
+
+## T-382 — La papelera llena frena los encargos sin avisar
+Estado: en curso · Frente: En paralelo · Fecha: 2026-12-27 · Origen: T-339
+Encontrado el 2026-12-27 en el juego del usuario: ocho encargos esperaban la carpeta desde la noche anterior y solo lo decía el registro. Antes de darla, Iridium copia lo que git no guarda; esas copias llenaron los 20 GB en dos días y nada de menos de una semana se borra. Siete de ellas, 9,7 GB, eran iguales byte por byte a la que seguía. Hace falta no guardar dos veces lo mismo, hacer lugar primero con lo repetido y avisarle al usuario cuando algo queda frenado por esto.
+
+## T-383 — La Biblioteca, a mano desde cualquier proyecto
+Estado: en curso · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: R-241
+Pedido del usuario en la Revisión: el ícono de la Biblioteca también en la barra de la izquierda de un proyecto, justo sobre el de Ajustes. Hoy solo está en la barra del inicio.

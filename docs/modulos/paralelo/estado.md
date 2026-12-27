@@ -144,6 +144,7 @@
 - [x] Que la noche avance en todos los proyectos: los encargos y una versión nueva en espera no frenan el avance solo (T-358)
 - [x] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360)
 - [x] Pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar (T-355, PA-I29, D-432)
+- [ ] Que la papelera llena no frene los encargos, y que se avise (T-382, mediano, sola)
 - [ ] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, mediano, sola)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)

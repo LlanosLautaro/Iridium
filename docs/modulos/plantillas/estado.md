@@ -111,6 +111,7 @@
 - [x] Sumar las dos guías de juegos que ya hizo un proyecto: diseñar un mapa, y esqueletos y animaciones (T-364, PL-I14)
 - [x] Definir la biblioteca aparte: dónde vive, cómo se pone al día sin pisar lo tuyo, cómo la editan otras IA y qué va en el zip (T-372, D-429, D-430; `definicion-biblioteca-aparte.md`)
 - [ ] Aclarar cinco huecos del framework: las preguntas de consulta, los scripts de administrador y otros tres (T-375, chico, sola)
+- [ ] La Biblioteca en la barra de un proyecto, sobre los Ajustes (T-383, R-241, mediano, sola)
 - [ ] Sacar la biblioteca de la app a su carpeta, con la versión anterior de cada entrada (T-372, mediano, sola)
 - [ ] Las maquetas de la lista de cambios, las versiones de una entrada y Publicar (T-372, chico, sola)
 - [ ] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, mediano, sola)
