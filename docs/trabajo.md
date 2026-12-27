@@ -2124,3 +2124,7 @@ Hecho el 2026-12-27: dentro de cualquier proyecto, el ícono de la Biblioteca es
 ## T-384 — Sumar a la biblioteca una guía de historias de referencia
 Estado: nueva · Idea: pedido · Fecha: 2026-12-27
 Un proyecto de juego investigó cómo cuentan su mundo y su historia Fallout 4, los STALKER, los Metro, Chernobylite, Green Hell y otras obras. Quedó una guía general, que no nombra al juego: una ficha por obra con sus fuentes, una tabla que las compara y los pasos para armar una historia, de la premisa al papel sobre una mesa. Otra IA comprobó las citas. Avisa que cuenta los finales. Sirve para cualquier juego con historia: conviene sumarla a la biblioteca, en lo de juegos. El archivo es la guía «historias de referencia» de la carpeta de investigación del proyecto que hace este pedido.
+
+## T-385 — Al juntar copias no se dupliquen las listas
+Estado: nueva · Idea: pedido · Fecha: 2026-12-27
+El 2026-12-27, al juntar la copia de un frente, la lista de trabajo quedó entera dos veces y el control marcó más de 100 códigos repetidos. Las dos versiones tenían distinto final de línea (Windows y Unix), así que ninguna línea coincidía y se conservaron las dos completas. Haría falta igualar el final de línea antes de unir los documentos, y no entregar la unión si aparecen códigos repetidos que antes no estaban.
