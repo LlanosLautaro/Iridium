@@ -62,6 +62,11 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una y
 - Se entiende por dónde empezar según lo que uno quiera hacer.
 - Cada disciplina con página la enlaza; las que no la tienen van en «Temas que faltan».
 
+**Además, los del diseño de juegos** (`juegos/diseno-de-juegos.md`, E-41):
+- Contesta: qué es un juego y qué es diseñarlo (con las definiciones que se discuten); los marcos y sus críticas; reglas, objetivos, decisiones con peso, bucles, sistemas y realimentación; progresión, dificultad, equilibrio y economía de adentro; qué cambia según el género; en qué orden se diseña y se prueba; qué sale mal, con casos de juegos de verdad; cómo se comprueba; en qué no están de acuerdo.
+- Cada marco dice quién lo propuso y al menos una crítica.
+- Hay ejemplos de juegos de al menos seis géneros.
+
 **El mapa (E-40, 2026-12-27):** `juegos/disciplinas.md`, con su evaluador (`docs/evidencia/E-40.md`, dos vueltas).
 
 ## Próximo paso
