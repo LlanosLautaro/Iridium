@@ -4,7 +4,7 @@ Las partes de un juego (el mapa, la historia, los modelos, el sonido, el clima) 
 
 - **No tiene:** hitos, ruta de hito ni portón; los nueve pasos dentro de cada frente (ni su tabla `## Progreso`); documentos obligatorios (`00-` a `10-`); el orden «sin código antes del hito 7». El principio 1 no le toca, y del 3, las pantallas sí se diseñan.
 - **Tiene:** `juego.md`, una página con qué juego es (la frase que lo sostiene, la vuelta completa, lo que no es, lo caro de cambiar y quién define cada cosa); `estado.md` con `**Última actualización:**`, `## Módulos` (`| Frente | Estado |`), `## En qué estamos ahora`, `## Preguntas abiertas` y `## Próximo paso`; `trabajo.md`, `decisiones.md`, `scripts.md`, `respuestas/`, la ficha, el control y el avance solo, como cualquier proyecto. Las plantillas, en `plantillas/juego/` (`frente.md` es el `estado.md` de cada frente). El `perfil-proyecto.md`, solo si se va a publicar o a jugar por internet.
-- **Para empezar:** el usuario cuenta qué juego quiere; escribís `juego.md` con eso, dejás como `Q-n` lo que falte decidir y abrís los primeros frentes. De la biblioteca (`SKILL.md` › La biblioteca), antes `juegos/borrador-jugable.md`; al elegir el motor, `juegos/motor.md`; al armar las pruebas, desde lo primero que se juega, `juegos/pruebas-de-un-juego.md`; al decidir cómo se arma por dentro y cómo se guarda, `juegos/fluidez-y-guardado.md`; y según el frente, `juegos/mapas.md`, `juegos/mundo.md`, `juegos/generar-mundos.md`, `juegos/historia-y-personajes.md`, `juegos/arte.md`, `juegos/esqueletos-y-animaciones.md`, `juegos/manos-y-armas.md`, `juegos/sonido-y-tension.md`, `juegos/sonidos-realistas.md` y `juegos/impacto-de-balas-y-golpes.md`.
+- **Para empezar:** el usuario cuenta qué juego quiere; escribís `juego.md` con eso, dejás como `Q-n` lo que falte decidir y abrís los primeros frentes. Antes, las guías del juego entero, y con cada frente la suya (› Qué guía leer antes de cada frente).
 - **Un frente es un área** (clima, sonido, armas y objetos, mapa, historia, pantallas), no una función que se termina. Repite un ciclo: probar una o varias muestras, elegir, ajustar y meterlo en el juego; cada vuelta son uno o más pasos de su `## Ruta`. Se abre y se deja quieto cuando conviene: `hecho` quiere decir que hoy no le falta nada, e Iridium lo archiva; si vuelve a tener algo por hacer, su fila vuelve a `en curso`. Varios pueden estar `en curso` a la vez.
 - **Las dependencias son la excepción:** `depende` solo donde un paso de verdad necesita algo de otro frente, con de cuál en el texto.
 - **Cada cosa tiene un solo dueño:** el clima lo define un frente y los demás lo usan. Está en `juego.md` › Quién define cada cosa.
@@ -16,3 +16,33 @@ Las partes de un juego (el mapa, la historia, los modelos, el sonido, el clima) 
 - **En `decisiones.md`**, donde va el hito o el paso, el `T-n` o el frente del que sale la decisión. «En qué estamos ahora» se acorta pasando lo anterior al `estado.md` de su frente.
 - **Iridium** muestra en Frentes solo los frentes, sin nada en lugar de los hitos (D-406). El Núcleo aparece si hay preguntas o trabajo que no son de ningún frente.
 - **Pasar un proyecto a juego** (el usuario cambió el tipo en la tarjeta, o un juego de antes que se pone al día): se escribe `juego.md` con lo ya decidido, citando de dónde sale; `docs/README.md` y `AGENTS.md` pasan a sus plantillas sin perder las reglas propias; lo que quedaba por hacer en la ruta del hito pasa a la ruta de un frente (lo que solo servía para el portón se descarta) y una `Q-n` que solo pedía el visto bueno de un portón sale de Preguntas abiertas; a los pasos que esperaban un hito se les saca el `depende`; en los frentes abiertos, `## Progreso` se saca y su `## Ruta` queda. Los documentos de los hitos no se borran ni se reescriben: quedan para consultar, con una línea en `docs/README.md` que lo dice. Si los hitos se recorrieron de verdad, `## Hito actual` y su tabla pasan al final de `estado.md` como están: Iridium no los muestra ni los revisa, y vuelven si cambia el tipo; si eran inventados, se sacan. **De juego a otro tipo:** se escriben `## Hito actual` y la tabla según dónde está de verdad, y el perfil.
+
+## Qué guía leer antes de cada frente
+Están en la biblioteca (`SKILL.md` › La biblioteca): con el conector, `biblioteca_leer` con la ruta de la tabla. **Se leen antes del primer paso del frente**, no cuando algo ya salió mal: dicen en qué orden se hace y qué sale caro cambiar después. Los nombres de los frentes son ejemplos: buscá la fila por lo que hace el tuyo, y si junta varios, van todas las que toca.
+
+| Lo del juego entero | Leé |
+|---|---|
+| Al empezar, antes de abrir los frentes; y el frente que arma el juego | `juegos/borrador-jugable.md` |
+| Al elegir el motor | `juegos/motor.md` |
+| Al decidir cómo se arma por dentro y cómo se guarda, y cuando se traba | `juegos/fluidez-y-guardado.md` |
+| Al armar las pruebas, desde lo primero que se juega | `juegos/pruebas-de-un-juego.md` |
+
+| Si el frente es de… | Antes de empezarlo | Además, cuando… |
+|---|---|---|
+| El mapa, un nivel | `juegos/mapas.md` | el mapa cambia en cada partida o lleva casas con interior: `juegos/mundo.md` |
+| El terreno, la naturaleza, los pueblos, la época | `juegos/mapas.md` y `juegos/generar-mundos.md` | hay que conseguir árboles, rocas o casas: `juegos/arte.md` |
+| Los interiores, los objetos que se encuentran | `juegos/mundo.md` | hay que conseguir muebles y objetos: `juegos/arte.md` |
+| La historia, la gente, las charlas | `juegos/historia-y-personajes.md` | la gente se ve o se mueve: `juegos/esqueletos-y-animaciones.md`; camina por el mapa: `juegos/mundo.md` |
+| Los modelos, las texturas, la luz | `juegos/arte.md` | el modelo es una persona o unos brazos: `juegos/esqueletos-y-animaciones.md`, antes de hacerlo o elegirlo |
+| Las animaciones, el cuerpo que se ve | `juegos/esqueletos-y-animaciones.md` | es en primera persona: `juegos/manos-y-armas.md` |
+| Las armas y lo que se lleva en la mano | `juegos/esqueletos-y-animaciones.md` y `juegos/manos-y-armas.md`, en ese orden | algo tira o pega: `juegos/impacto-de-balas-y-golpes.md`; se hace su sonido: `juegos/sonidos-realistas.md` |
+| El combate, los enemigos, el daño | `juegos/sonido-y-tension.md` y `juegos/impacto-de-balas-y-golpes.md` | el enemigo es gente con motivos: `juegos/historia-y-personajes.md` |
+| El sonido | `juegos/sonido-y-tension.md` y `juegos/sonidos-realistas.md` | — |
+| El clima, el frío, el hambre, las heridas | `juegos/sonido-y-tension.md` | — |
+| Las pantallas (menús, mochila, mapa) | `formatos/maquetas.md` y `diseno/repaso-de-maquetas.md` | todavía no hay un estilo elegido: `diseno/direccion.md` |
+
+- **Al abrir un frente**, sus guías van en el **Leer antes** de su Próximo paso, por su ruta, y siguen ahí mientras les quede algo por aplicar: así las encuentra la IA que lo retome en otra conversación.
+- **Al pasar un trabajo a un encargo**, nombrá en él la guía y la parte que le toca: esa IA no lee este archivo.
+- **Una guía larga no se lee entera cada vez:** la primera, entera; al retomar, «En corto», «El orden» si los tiene, y la parte del paso.
+- **Un frente que ya venía sin su guía** la lee antes de su próximo paso. Lo hecho no se rehace por eso: si algo contradice la guía y sale caro después, es un `T-n` o una `Q-n`.
+- **Si ninguna fila le toca**, buscá el tema con `biblioteca_buscar` y, si no hay nada, en `fuentes/donde-buscar.md`. Lo que decidió el usuario manda sobre la guía.

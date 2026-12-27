@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I20 hecha (2026-12-27, avance solo):** el framework de un juego dice qué guía leer antes de cada frente, con una tabla: el mapa, el terreno, la gente, las armas, el sonido, las pantallas… La guía queda anotada en el frente, así la encuentra quien lo retome. T-361 hecho. Si con esto la IA deja de saltearse pasos se ve en el próximo frente de un juego. Lo que queda del frente es construir la biblioteca aparte, que espera Q-587.
 **PL-I19 hecha (2026-12-27, avance solo):** la guía para generar mundos: en qué orden se arma un paisaje, montañas gastadas por el agua, ríos, bosques, dónde nace un pueblo y qué cambia con la época. Trae una herramienta con la que la IA crea un relieve, lo mide, lo dibuja y traza caminos. Nada se probó dentro de un motor: si el lugar se cree lo dices tú mirándolo. Con esta quedan hechas las guías de T-361; sigue que el framework de un juego diga cuál leer antes de cada frente.
 **PL-I18 hecha (2026-12-27, avance solo):** la guía de manos y armas en primera persona: en qué orden se hace, que no atraviesen las paredes, el peso, apuntar, recargar por etapas y las manos sin arma. Los tiempos son un punto de partida y nada se probó dentro de un motor: si pesa y si no marea lo dices tú jugando. Sigue la guía para generar mundos (T-361).
 **PL-I17 hecha (2026-12-27, avance solo):** la guía de cómo se siente un tiro o un golpe al pegar, para un juego realista, con un medidor que le muestra a la IA un tiro cuadro por cuadro. T-371 hecho. Los tiempos que propone son un punto de partida: ningún estudio los publica, y si se siente bien lo dices tú jugando. Sigue la guía de manos y armas en primera persona (T-361).
@@ -116,7 +117,7 @@
 - [x] La guía del impacto de las balas y los golpes (T-371, PL-I17)
 - [x] La guía de manos y armas en primera persona (T-361, PL-I18)
 - [x] La guía para generar mundos: montañas, ríos, bosques y ciudades según la época (T-361, PL-I19)
-- [ ] Que el framework de un juego diga qué guía leer antes de cada frente (T-361, chico, sola)
+- [x] Que el framework de un juego diga qué guía leer antes de cada frente (T-361, PL-I20)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -149,8 +150,13 @@
 | PL-I17 | La guía del impacto de las balas y los golpes, con su medidor (T-371) | hecho |
 | PL-I18 | La guía de manos y armas en primera persona (T-361) | hecho |
 | PL-I19 | La guía para generar mundos, con su herramienta de relieves (T-361) | hecho |
+| PL-I20 | Qué guía leer antes de cada frente de un juego (T-361) | hecho |
 
 ## Log de iteraciones
+### PL-I20 — Qué guía leer antes de cada frente de un juego (2026-12-27, avance solo)
+**Hecho:** `referencias/juego.md` › Qué guía leer antes de cada frente, en lugar de la frase que nombraba las catorce juntas: una tabla con lo del juego entero y otra por frente, con lo que se lee antes de empezarlo y lo que se suma según el caso. Las guías van en el Leer antes del frente; un frente que ya venía sin la suya la lee antes de su próximo paso, sin rehacer lo hecho. Lo mandan ahí las plantillas de un juego (`frente.md` e `instrucciones-ia.md`) y `referencias/encargo.md`, porque la IA de un encargo no lee el método.
+**Pruebas:** `tests/pl-biblioteca.test.ts`: cada fila nombra una guía, cada guía de juegos es la primera de alguna fila, todas valen para un juego, y las plantillas y el encargo citan la sección. Vitest entero: 3079 en verde; typecheck y lint sin errores. Sin evaluador aparte: es texto del framework y ninguna pantalla cambió. No se probó con una IA abriendo un frente de verdad. **Sin novedad:** un juego lee `referencias/juego.md` al empezar cada conversación, así que la tabla le llega sola.
+
 ### PL-I19 — La guía para generar mundos (2026-12-27, avance solo)
 **Hecho:** `juegos/generar-mundos.md`: el orden, copiar una región real y de dónde bajar sus alturas gratis, el relieve, ríos, bosque, dónde va un pueblo, siete épocas con sus distancias, calles y caminos, lo abandonado, Unreal y Godot, y cómo se comprueba. Y su herramienta, `juegos/generar-mundos/relieve.py` (Python, corre en la PC): crea un relieve gastado por el agua, lo mide, lo dibuja y traza el camino más barato sin pasar una pendiente. La nombran el índice, el framework (`referencias/juego.md`), `mundo.md` y `mapas.md`; lo que ya estaba en esas dos se cita, no se repite.
 **De dónde sale:** cada dato lleva su enlace y su marca de confianza. Lo que más aportó: los estudios de terreno y de caminos de Galin y su grupo, las diapositivas de Horizon Zero Dawn y la nota de Ghost Recon Wildlands. Medido acá: seis relieves de puro ruido dieron de 42 a 86 pozos sin salida y tres gastados por el agua, ninguno; y el mismo viaje se alarga un 8 % con caminos de hasta 20 % de pendiente y un 45 % con los de hasta 6.
@@ -419,5 +425,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-T-361: que el framework de un juego diga qué guía leer antes de cada frente. Las guías ya están; hoy `referencias/juego.md` las nombra en una sola frase larga, sin decir cuál toca a cada frente. Con eso T-361 pasa a `hecho`. La biblioteca aparte ya está definida (T-372) y construirla espera Q-587. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
-**Leer antes:** `definicion-biblioteca.md` › La forma de una entrada, si se suma una; `definicion-biblioteca-aparte.md`, para T-372. De `trabajo.md`, el `T-n` del paso.
+Construir la biblioteca aparte (T-372), empezando por sacarla de la app a su carpeta con la versión anterior de cada entrada: espera Q-587. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+**Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372 y T-362.

@@ -57,7 +57,7 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
-**2026-12-27, cuatro guías de juegos en la Biblioteca (T-370, T-371, T-361):** que un juego suene de verdad, que un tiro o un golpe se sienta al pegar, las manos y armas en primera persona, y generar mundos según la época. Entran con la próxima versión.
+**2026-12-27, cuatro guías de juegos en la Biblioteca (T-370, T-371, T-361):** que un juego suene de verdad, que un tiro o un golpe se sienta al pegar, las manos y armas en primera persona, y generar mundos según la época. El framework de un juego dice cuál leer antes de cada frente. Entran con la próxima versión.
 **2026-12-27, el framework carga lo justo (T-363, D-431):** cada conversación empieza con un tercio de lo que leía del método, y lee el resto cuando le hace falta. Entra con la próxima versión.
 **2026-12-27, lo que Iridium le escribe a un frente se ve como suyo (T-360):** una línea gris que se toca para leer el encargo entero. Entra con la próxima versión.
 **2026-12-27, la biblioteca aparte, definida (T-372, D-429, D-430):** una carpeta tuya que corrige la IA de cualquier proyecto, con vuelta atrás, y un zip que sale solo cuando tocas Publicar. Construirla espera tu Q-587.
@@ -157,5 +157,5 @@
   C) Todo espera tu sí — nada entra sin que lo mires; lo que investiga un proyecto no les sirve a los demás hasta que lo apruebes
 
 ## Próximo paso
-T-355, del frente En paralelo (la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar), y T-361, de Biblioteca (que el framework de un juego diga qué guía leer antes de cada frente); después, la ruta de cada uno en orden. Esperan tus respuestas Q-587 (cómo entra lo que escribe una IA en la biblioteca), Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-586 (los modelos 3D); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular. Sola y mediana, del Núcleo: la ronda de UX por el cierre de Biblioteca (T-359).
-**Leer antes:** `modulos/paralelo/estado.md` › Próximo paso o `modulos/plantillas/estado.md` › Próximo paso, según el frente.
+T-355, del frente En paralelo (la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar); después, su ruta en orden. Esperan tus respuestas Q-587 (cómo entra lo que escribe una IA en la biblioteca; frena lo que queda de ese frente), Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-586 (los modelos 3D); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular. Sola y mediana, del Núcleo: la ronda de UX por el cierre de Biblioteca (T-359).
+**Leer antes:** `modulos/paralelo/estado.md` › Próximo paso.

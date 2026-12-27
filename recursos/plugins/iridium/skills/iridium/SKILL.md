@@ -43,7 +43,7 @@ Este framework reemplaza a la guía `hitos-desarrollo-app` y a `gestor-proyectos
 |---|---|
 | El primer mensaje empieza con «Avance solo» | `referencias/avance-solo.md` |
 | Tu instrucción dice que trabajás en una copia, o que se juntaron frentes en paralelo | `referencias/en-paralelo.md` (en un encargo, solo `referencias/encargo.md`) |
-| Abrir, definir o cerrar un frente | `referencias/modulos.md` (en un juego, `referencias/juego.md`) |
+| Abrir, definir o cerrar un frente | `referencias/modulos.md` (en un juego, `referencias/juego.md`, con la guía que toca antes de cada uno) |
 | Antes de construir una iteración que se ve o se usa, y antes de mostrarla | `referencias/evaluador.md` |
 | Decidir cuánta protección hace falta | `referencias/perfil-proyecto.md` |
 | Un cierre de frente o cinco comentarios anotados | `referencias/ronda-ux.md` |
@@ -106,7 +106,7 @@ Lo dice el campo `tipo` de la ficha, lo elige el usuario y vos lo cambiás solo 
 Del 1 al 9, el documento del hito en curso lleva `## Ruta` arriba y termina en el visto bueno del portón: `referencias/app.md` › La ruta de un hito.
 
 ### Un juego
-Sin hitos ni portones: varios frentes que avanzan a la vez, cada uno un área que se retoma, y `docs/juego.md` en lugar de los documentos de los hitos. `referencias/juego.md` manda sobre lo que diga este archivo, y dice qué guía de la biblioteca toca en cada cosa.
+Sin hitos ni portones: varios frentes que avanzan a la vez, cada uno un área que se retoma, y `docs/juego.md` en lugar de los documentos de los hitos. `referencias/juego.md` manda sobre lo que diga este archivo, y dice qué guía de la biblioteca se lee antes de cada frente.
 
 ### Un espacio
 Sin hitos: cada tarea es un `T-n` de `trabajo.md` que se cierra sola con su resultado. `referencias/espacio.md` manda sobre lo que diga este archivo.

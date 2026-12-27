@@ -8,6 +8,7 @@ Los archivos que cita esta guía están en la carpeta del framework, la de arrib
 1. Tu encargo entero y lo que nombra en «Lo que ya se sabe».
 2. El `estado.md` de tu frente (`docs/modulos/<frente>/`): en qué está y su ruta. De sus otros documentos, solo lo que toca tu encargo.
 3. En `docs/decisiones.md`, solo las `D-n` que citan esos dos, buscándolas por su código.
+4. En un juego, la guía de la biblioteca que nombre tu encargo o el **Leer antes** de tu frente, con `biblioteca_leer`: «En corto», si lo tiene, y la parte de lo que vas a hacer. Si no nombra ninguna, la fila que te toca de `juego.md` › Qué guía leer antes de cada frente, al lado de esta guía.
 
 No leas el `estado.md` general, `trabajo.md` entero ni otros frentes para ponerte en tema: el encargo ya trae lo que hace falta. Si algo no se entiende sin eso, búscalo puntual.
 

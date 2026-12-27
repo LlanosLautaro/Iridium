@@ -6,7 +6,7 @@ Este juego se trabaja desde Iridium con su framework (la skill `iridium` › Un 
 
 ## Al empezar cada sesión
 1. Lee `docs/estado.md` y solo lo que indique su **Próximo paso**.
-2. Si vas a trabajar en un frente, lee `docs/juego.md` y `docs/modulos/<nombre>/estado.md`.
+2. Si vas a trabajar en un frente, lee `docs/juego.md` y `docs/modulos/<nombre>/estado.md`, y antes de su primer paso, la guía de la biblioteca que le toca (el framework › Un juego › Qué guía leer antes de cada frente).
 3. Lee las decisiones vigentes en `docs/decisiones.md` que toquen lo que vas a hacer.
 
 ## Reglas propias de este juego

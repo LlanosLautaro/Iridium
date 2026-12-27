@@ -18,4 +18,4 @@
 
 ## Próximo paso
 [Una acción concreta]
-**Leer antes:** [`archivo.md` › sección]
+**Leer antes:** [las guías de la biblioteca que le tocan (`referencias/juego.md` › Qué guía leer antes de cada frente), por su ruta; `archivo.md` › sección]

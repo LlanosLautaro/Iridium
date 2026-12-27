@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-27, qué guía leer antes de cada frente de un juego (T-361, PL-I20, avance solo):** una tabla en el framework, y la guía queda anotada en el frente. Con esto se cierra T-361. Detalle: `modulos/plantillas/estado.md` › PL-I20.
+
 **2026-12-27, la guía para generar mundos (T-361, PL-I19, avance solo):** montañas, ríos, bosques, pueblos y qué cambia con la época, con una herramienta que crea, mide y dibuja un relieve. Detalle: `modulos/plantillas/estado.md` › PL-I19.
 
 **2026-12-27, la guía de manos y armas en primera persona (T-361, PL-I18, avance solo):** los pasos en orden, las paredes, el peso, apuntar, recargar por etapas, Unreal y Godot, y qué comprueba la IA sola. Detalle: `modulos/plantillas/estado.md` › PL-I18.

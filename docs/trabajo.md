@@ -1977,10 +1977,11 @@ Recomendación: aprobar — al abrir la pestaña de un frente distinguirías lo 
 Hecho el 2026-12-27: el encargo y cada aviso son una línea de Iridium que se toca para leerlos enteros. Informe: `evidencia/T-360.md`.
 
 ## T-361 — Guías detalladas para hacer videojuegos
-Estado: en curso · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Estado: hecho · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Lo pidió el usuario desde un juego. La Biblioteca ya tiene seis guías de juegos y una receta de pruebas, pero le faltan temas enteros y por eso se saltean pasos: diseño de mapas y niveles según el tipo de juego, generar mundos (montañas, ríos, bosques, ciudades, y cómo cambia según la época), esqueletos y animaciones de personas, y manos y armas en primera persona. Qué tendría que cambiar: una guía por tema, con los pasos en orden, las reglas con su ejemplo y su fuente, y cómo se comprueba cada una; y que el framework de un juego diga cuál leer antes de empezar cada frente. Dos de esas guías (mapas, y esqueletos y animaciones) se están investigando ahora en un proyecto y se van a poder tomar de ahí.
 Evaluada el 2026-12-26: grande, del frente Biblioteca, una guía por vez. Cada una es una investigación dedicada con sus fuentes; las dos que ya se investigan en un proyecto entran primero. Puede ir sola; si una guía sirve de verdad lo dices tú al usarla en un juego.
 Recomendación: aprobar — son los temas donde hoy la IA improvisa o se saltea pasos. Conviene hacerlas a medida que un juego las necesita, no todas de una vez.
+Hecho el 2026-12-27: las guías de mapas, esqueletos y animaciones, manos y armas, y generar mundos están en la Biblioteca, y el framework de un juego dice cuál leer antes de cada frente.
 
 ## T-362 — Que lo investigado sirva a otros proyectos
 Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26

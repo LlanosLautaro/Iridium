@@ -478,6 +478,30 @@ describe('el framework apunta a la biblioteca', () => {
     for (const r of deHitos) expect(readFileSync(r, 'utf8'), r).not.toContain('**En un juego**')
   })
 
+  it('un juego sabe qué guía leer antes de cada frente, y la plantilla y el encargo lo mandan ahí (T-361)', () => {
+    const titulo = 'Qué guía leer antes de cada frente'
+    const juego = readFileSync(join(MARCO, 'referencias', 'juego.md'), 'utf8')
+    const seccion = juego.split(`## ${titulo}`)[1] ?? ''
+    const filas = seccion
+      .split(/\r?\n/)
+      .filter((l) => l.startsWith('| ') && !/\| Leé \||\| Antes de empezarlo \|/.test(l))
+    expect(filas.length).toBeGreaterThan(12)
+    // Una fila sin guía en su segunda columna no le dice nada a quien abre ese frente.
+    for (const f of filas) expect(f.split('|')[2], f).toMatch(/`(?:juegos|diseno|formatos)\/[\w-]+\.md`/)
+    // Cada guía de juegos es la primera de algo: ninguna queda solo como un «además».
+    const primeras = filas.map((f) => f.split('|')[2]).join()
+    for (const e of mds(join(BIBLIOTECA, 'juegos'))) expect(primeras).toContain(`juegos/${basename(e)}`)
+    // Lo que manda a leer le vale a un juego: el conector no lo esconde.
+    for (const m of seccion.matchAll(/`((?:juegos|diseno|fuentes)\/[\w-]+\.md)`/g))
+      expect(valePara(leerEntrada(leer(m[1] ?? '')).para, 'juego'), m[1]).toBe(true)
+    for (const a of [
+      'plantillas/juego/frente.md',
+      'plantillas/juego/instrucciones-ia.md',
+      'referencias/encargo.md',
+    ])
+      expect(readFileSync(join(MARCO, a), 'utf8'), a).toContain(`› ${titulo}`)
+  })
+
   it('lo que el framework cita de la biblioteca existe', () => {
     const citas = mds(MARCO)
       .filter((a) => !a.endsWith('novedades.md')) // las novedades viejas son historia
