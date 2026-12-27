@@ -59,7 +59,7 @@ Sucker Punch [priorizó cantidad sobre exactitud](https://gamedeveloper.com/desi
 | Viento | Dirección y fuerza | El aire entre edificios | *Ghost of Tsushima*, arriba |
 | Lluvia | Si llueve y qué moja | Las gotas lejanas | *Minecraft*: la lluvia [apaga fuegos y flechas encendidas](https://minecraft.wiki/w/Weather) |
 | Nieve | Dónde se junta, si importa | El copo | *Minecraft* (edición Bedrock) la junta en capas ([misma página](https://minecraft.wiki/w/Weather)) |
-| Niebla | Cuánto se ve, también para los enemigos | El vapor | *Horizon Zero Dawn*: el clima [sobre todo quita visión](https://www.gamesradar.com/horizon-zero-dawns-weather-system-nearly-had-random-lightning-strikes-but-it-just-felt-unfair) |
+| Niebla | Cuánto se ve, también para los enemigos | El vapor | *Horizon Zero Dawn*: el clima [es más que nada efectos y ambiente; al juego le quita, por ejemplo, visión](https://www.gamesradar.com/horizon-zero-dawns-weather-system-nearly-had-random-lightning-strikes-but-it-just-felt-unfair) |
 | Tormenta y rayo | Dónde cae, si daña | El canal del rayo | *Minecraft*: [el rayo cae al azar y prende lo que arde](https://minecraft.wiki/w/Weather) |
 | Agua | Nivel y si flota o ahoga | La ola y el chorro | *Sea of Thieves*: [lo que inunda el aguacero sigue después](https://www.pcgamer.com/uk/sea-of-thieves-teases-its-terrifying-and-mesmerizing-storm-system) (adelanto previo a la salida) |
 | Fuego | Qué arde y hacia dónde | La llama y el humo | *Far Cry 2*, abajo |
@@ -96,7 +96,7 @@ La fuerza se cuenta con la **escala de Beaufort**, que la describe [por lo que s
 
 ### Tormenta y trueno
 - **El trueno llega tarde** porque la luz se ve al instante y el sonido tarda [unos 3 segundos por kilómetro](https://www.noaa.gov/jetstream/learning-lesson-determining-distance-to-thunderstorm) (5 por milla). Es una aproximación: la velocidad del sonido cambia con la temperatura (misma página).
-- **Se oye hasta unos 16 km** ([10 millas](https://www.weather.gov/safety/lightning-science-thunder)). Cerca es un chasquido seco; lejos, un retumbo, porque el rayo mide kilómetros y el sonido llega desde sus partes cada vez más lejanas (misma página).
+- **Se oye hasta unos 16 km** ([10 millas](https://www.weather.gov/safety/lightning-science-thunder)). Cómo cambia su sonido con la distancia, en [El sonido](juegos/sonido.md).
 
 | Rayo a | El trueno llega en |
 |---|---|
@@ -105,7 +105,7 @@ La fuerza se cuenta con la **escala de Beaufort**, que la describe [por lo que s
 | 5 km | 15 segundos |
 | 10 km | 30 segundos |
 
-- **En el juego:** se sortea la distancia del rayo y de ella salen la demora y qué sonido toca (**deducción**). Muchos juegos acortan la espera para que no parezcan cosas sueltas, pero no encontramos cifras publicadas.
+- **En el juego:** se sortea la distancia del rayo y de ella salen la demora y qué sonido toca (**deducción**). Acortar la espera puede evitar que luz y trueno parezcan cosas sueltas; no encontramos cifras publicadas.
 
 ### Agua
 - **Flota lo que pesa menos que el agua que desplaza** (el [principio de Arquímedes](https://en.wikipedia.org/wiki/Buoyancy)). Un juego suele fingirlo con unos puntos de apoyo que empujan hacia arriba (**deducción**).
@@ -127,7 +127,7 @@ La fuerza se cuenta con la **escala de Beaufort**, que la describe [por lo que s
 | *Animal Crossing* | El [reloj real](https://www.gamedeveloper.com/design/why-nintendo-s-new-i-animal-crossing-i-features-allow-instant-change-in-the-real-time-game) | — |
 | *Gran Turismo 7* | Algunas pistas [no tienen las 24 horas ni lluvia](https://racinggames.gg/news/kazunori-yamauchi-confirms-not-every-track-in-gt7-has-dynamic-weather/) | La pista se seca y los charcos tardan más |
 
-**Deducción:** el largo sale del bucle del juego: que en una sesión típica se vea al menos un cambio, y que dé tiempo a reaccionar. Un reloj real obliga a dar algo que hacer a cualquier hora.
+**Deducción:** el largo sale del bucle del juego (lo que el jugador repite una y otra vez): que en una sesión típica se vea al menos un cambio, y que dé tiempo a reaccionar. Un reloj real obliga a dar algo que hacer a cualquier hora.
 
 ## Pasar de un clima a otro sin que se note
 **Deducción**, salvo lo citado:
@@ -149,7 +149,9 @@ La fuerza se cuenta con la **escala de Beaufort**, que la describe [por lo que s
 | Ánimo y relato | El mismo lugar se siente otro | [El jugador](juegos/jugador.md) |
 
 ## La física
-Un motor de física calcula **fuerzas** (la gravedad, un empujón), la velocidad que dan, los **choques** y las restricciones: es el recorrido de manuales como [el de Millington](https://www.routledge.com/Game-Physics-Engine-Development-How-to-Build-a-Robust-Commercial-Grade-Physics-Engine-for-your-Game/Millington/p/book/9780123819765) (partículas, resortes, cuerpos rígidos, detectar y resolver choques). La matemática de base y el paso de tiempo fijo, en [Programar un juego](juegos/programacion.md).
+Un motor de física calcula **fuerzas** (la gravedad, un empujón), la velocidad que dan, los **choques** y las restricciones: es el recorrido de manuales como [el de Millington](https://www.routledge.com/Game-Physics-Engine-Development-How-to-Build-a-Robust-Commercial-Grade-Physics-Engine-for-your-Game/Millington/p/book/9780123819765) (partículas, resortes, cuerpos rígidos, detectar y resolver choques).
+
+Todo se apoya en **vectores** (flechas con dirección y largo: una velocidad, una fuerza), en la **integración** (avanzar posición y velocidad de a un paso de tiempo) y, en 3D, en los **cuaterniones** (una forma de guardar giros). Los vectores y los giros, en [Programar un juego](juegos/programacion.md). El **paso fijo** hace avanzar la física siempre el mismo intervalo; con paso variable, avanza lo que haya tardado cada cuadro.
 
 | Pieza | Qué se hace | Cuidado |
 |---|---|---|
@@ -195,7 +197,7 @@ Nintendo lo llamó [«motor de química»](https://www.famitsu.com/news/201703/0
 Tynan Sylvester, autor de *RimWorld*, sostiene que [lo que no llega a la cabeza del jugador no vale nada](https://gamedeveloper.com/design/the-simulation-dream), y que conviene simular lo mínimo que sostenga las historias que uno quiere. **Deducción:** cada efecto se anuncia (el pasto se inclina antes de que el fuego llegue), se ve su causa y, si hace falta, lo dice un texto, un ícono o un personaje.
 
 ## El azar y cómo se controla
-- **Ruido suave** para lo que varía (ráfagas) y **sorteo por estados** para lo que cambia (el clima).
+- **Ruido suave** (números al azar que cambian de a poco, sin saltos) para lo que varía (ráfagas) y **sorteo por estados** para lo que cambia (el clima).
 - **Con semilla** se repite una partida para buscar un error, pero la física con decimales [no da lo mismo entre máquinas o compilados sin trabajo extra](https://gafferongames.com/post/floating_point_determinism/); con paso variable, tampoco [entre cuadros por segundo](https://gafferongames.com/post/fix_your_timestep/).
 - **Cercas al azar** (**deducción**): mínimo y máximo entre tormentas, nunca una en el tutorial o en una escena clave, y que el azar no decida solo un daño grande.
 
@@ -213,7 +215,7 @@ Tynan Sylvester, autor de *RimWorld*, sostiene que [lo que no llega a la cabeza 
 ## Accesibilidad y comodidad
 - **Relámpagos:** [no más de unos tres destellos por segundo en una parte grande de la pantalla](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118), y opción de suavizarlos.
 - **Ruido repentino:** evitar [sobresaltos que la regla no necesita](https://gameaccessibilityguidelines.com/avoid-any-sudden-unexpected-movement-or-events/); volumen del clima aparte.
-- **Sacudidas y partículas en la cara:** que [se puedan apagar o bajar](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117).
+- **Sacudidas de cámara, desenfoques y efectos de pantalla completa:** que [se puedan apagar o bajar](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117).
 - **Poca visión:** con niebla u oscuridad, lo importante también se oye o se marca (**deducción**).
 
 ## En 2D y en 3D, realistas o no
@@ -263,8 +265,7 @@ Tynan Sylvester, autor de *RimWorld*, sostiene que [lo que no llega a la cabeza 
 - **Con personas:** preguntar qué creen que pasó y por qué; si no lo saben, el sistema no llegó.
 
 ## En qué no están de acuerdo
-- **¿Simular mucho o lo mínimo?** Nintendo apostó a [reglas físicas y químicas para que todo se combine](https://www.famitsu.com/news/201703/02128158.html); Sylvester sostiene que [los jugadores no quieren tanta simulación como creen](https://gamedeveloper.com/design/the-simulation-dream). No se contradicen del todo: los dos piden que la regla se entienda.
-- **¿El caos es un defecto?** Lévesque dice que [no poder controlar el fuego puede ser bueno](https://gamedeveloper.com/game-platforms/interview-how-i-far-cry-2-i-s-fire-fuels-spreads), aunque los jugadores lo señalaban a menudo como difícil de controlar.
+- **¿El azar que hace daño sin que el jugador lo controle?** Mathijs de Jonge, de Guerrilla, [sacó los rayos al azar de *Horizon* porque parecían injustos](https://www.gamesradar.com/horizon-zero-dawns-weather-system-nearly-had-random-lightning-strikes-but-it-just-felt-unfair): no había control y de golpe había mucho daño. Lévesque sostiene que, con el fuego de *Far Cry 2*, [la falta de control puede ser buena](https://gamedeveloper.com/game-platforms/interview-how-i-far-cry-2-i-s-fire-fuels-spreads), aunque el jugador quede rodeado por su propio incendio. **Deducción:** pesa que el fuego lo empieza el jugador y el rayo no.
 
 ## Temas que faltan
 - **Viento:** fuerza, ráfagas, reparo y qué mueve. Casos: pasto y árboles, un velero, la puntería a distancia.
@@ -275,6 +276,8 @@ Tynan Sylvester, autor de *RimWorld*, sostiene que [lo que no llega a la cabeza 
 - **Temperatura y cuerpo:** frío, calor, abrigo y refugio. Casos: una ventisca.
 - **Agua:** flotar, nadar, corrientes, mareas, inundar. Casos: un bote, una riada, una represa.
 - **Fuego:** propagación y apagado. Casos: un incendio de bosque, una casa.
+- **Fluidos y granos:** grilla o partículas, qué fluye y qué se apila. Casos: arena que cae, aceite que se prende.
+- **El clima sobre la partida:** rutinas de los personajes, cultivos y pelea. Casos: aldeanos que se refugian, una helada en una granja, una nevada en un juego por turnos.
 - **Física de objetos:** choques, apilar, empujar, muñeco de trapo. Casos: una caja que se traba.
 - **Destrucción:** qué se rompe y cómo queda. Casos: una pared, un edificio.
 - **Cuerdas, telas y vehículos:** cómo se calculan y se ajustan. Casos: una capa, un puente colgante, un auto de arcade y uno de simulación.
@@ -283,7 +286,7 @@ Tynan Sylvester, autor de *RimWorld*, sostiene que [lo que no llega a la cabeza 
 - **Simulación de lejos y ponerse al día:** resumir y reconstruir. Casos: volver una semana después.
 
 ## Lo que no sabemos
-No encontramos cuánto acortan los juegos la demora del trueno ni cuántos segundos duran sus transiciones de clima, ni datos publicados de duración del día para muchos juegos grandes. La duración del día de *Red Dead Redemption 2* sale de una guía de jugadores, y lo de *Sea of Thieves*, de un adelanto. El reparto de qué se simula y qué se finge es nuestro. Casi no encontramos casos de celular ni de realidad virtual.
+No encontramos si los juegos acortan la demora del trueno ni cuánto ni cuántos segundos duran sus transiciones de clima, ni datos publicados de duración del día para muchos juegos grandes. Lo de *Minecraft* sale de su wiki; la duración del día de *Stardew Valley* y *Red Dead Redemption 2* y los efectos del clima en *Stardew*, de guías (GINX, PowerPyx, TheGamer); varios ejemplos (*Zelda*, *Rain World*, *Red Dead*, *Advance Wars*, *Red Faction*) y datos (día según la latitud, temperatura según la altura, Lotka y Volterra, Arquímedes), de Wikipedia; lo de *Sea of Thieves*, de un adelanto. El reparto de qué se simula y qué se finge es nuestro. Casi no encontramos casos de celular ni de realidad virtual.
 
 **Con qué se cotejaron los temas:** el libro de Millington, [*The Nature of Code*](https://natureofcode.com/introduction/) de Daniel Shiffman (azar, fuerzas, partículas, agentes, autómatas celulares; pensado como curso de 14 semanas), el índice de [*Game Engine Architecture*](https://www.gameenginebook.com/toc.html) de Jason Gregory (choques y cuerpos rígidos) y el curso de [simulación física de la Universidad de Utah](https://graphics.cs.utah.edu/courses/cs6660/) (cuerpos blandos, rígidos y fluidos).
 
