@@ -3,7 +3,7 @@
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
 **Última actualización:** 2026-12-27
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/cierre.ts` · `src/main/core/ahora.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx`
+**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/repetidos.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/cierre.ts` · `src/main/core/ahora.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-27, T-382 hecha (D-439):** la papelera llena ya no frena los encargos en silencio. Lo que está igual en dos copias ocupa una sola vez, y lo repetido que ya hay guardado se junta solo cuando falta lugar. Si aun así no entra, sale un aviso y Frentes › Ahora dice qué borrar. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-27, PA-I29 hecha (T-355, D-432):** un frente puede pedir la carpeta y el motor para una sola corrida: Iridium los suelta al terminar, sin esperar a su IA. Al que se le devuelve la carpeta conserva su lugar en la fila. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-27, T-360 hecha:** en la pestaña de un frente, el encargo y los avisos de Iridium son una línea suya que se despliega, y lo tuyo se distingue. No te pide ninguna prueba. Sigue T-355 (PA-I29).
 **2026-12-27, la ruta ordenada para que avance sola:** entraron los dos pedidos de un juego, T-355 y T-357; PA-I21 y PA-I24 quedaron en dos pasos cada una. Nada de lo que sigue espera una respuesta tuya.
@@ -144,7 +145,7 @@
 - [x] Que la noche avance en todos los proyectos: los encargos y una versión nueva en espera no frenan el avance solo (T-358)
 - [x] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360)
 - [x] Pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar (T-355, PA-I29, D-432)
-- [ ] Que la papelera llena no frene los encargos, y que se avise (T-382, mediano, sola)
+- [x] Que la papelera llena no frene los encargos, y que se avise (T-382, D-439)
 - [ ] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, mediano, sola)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
@@ -200,6 +201,11 @@ Los criterios, del encargo (los dos últimos se miran con las pruebas, no en la 
 - Mientras está frenado no entró nada al proyecto ni se borró nada de la papelera; al borrar la carpeta que dice, el encargo sigue solo y su copia de antes está entera.
 - Lo igual ocupa una sola vez, cada copia se recupera entera aunque otra se borre, y una papelera llena de repetidas se destraba sola.
 - El aviso de Windows sale una vez por freno y el registro no repite la línea en cada intento.
+
+- **Hecho:** lo repetido, en `infra/repetidos.ts`; el lugar, en `core/papelera.ts` e `infra/papelera.ts`; el freno queda en el pedido del encargo (`pide.papelera`), así se recuerda al reabrir.
+- **Medido** con 100 copias inventadas (15 mil archivos, 1 GB): juntar todo la primera vez, 48 segundos; cada intento después, menos de medio segundo.
+- **El evaluador, primera vuelta** (`evidencia/T-382.md`): con dos encargos frenados decía de borrar lo que alcanzaba para uno, seguía pidiendo una carpeta ya borrada y el texto pedía saber qué es git. Corregido: pide de una vez lo de todos, sigue al instante al borrar y lo explica en palabras claras.
+- **Segunda vuelta:** andan los 8 criterios. Avisó que la prueba «papelera llena» de `pa16-encargos` vencía sus esperas con la PC cargada: ahora son más largas.
 
 ### PA-I29 — La carpeta y el motor para una sola orden (2026-12-27, T-355, avance solo)
 Los criterios:

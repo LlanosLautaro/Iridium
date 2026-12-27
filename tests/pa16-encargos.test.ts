@@ -502,7 +502,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
       await m.termina(c)
       await vi.waitFor(
         async () => expect((await m.encargoDe(`E-${i + 1}`)).pide?.papelera).toBeDefined(),
-        10_000,
+        30_000,
       )
     }
     // Ni entró nada ni se borró nada.
@@ -517,14 +517,14 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     for (let i = 0; i < 3; i++) {
       m.ahora += 20 * 60_000
       await m.encargos.mirar()
-      await vi.waitFor(() => expect(m.encargos.tomada(m.alfa)).toBe(false), 10_000)
+      await vi.waitFor(() => expect(m.encargos.tomada(m.alfa)).toBe(false), 30_000)
     }
     expect([avisos().length, anotado().length]).toEqual([1, 2])
     m.encargos.cerrando()
     await m.abrir({ topePapelera: 30 })
     m.ahora += 20 * 60_000
     await m.encargos.mirar()
-    await vi.waitFor(() => expect(anotado()).toHaveLength(4), 10_000)
+    await vi.waitFor(() => expect(anotado()).toHaveLength(4), 30_000)
     expect(avisos()).toHaveLength(1)
 
     // Lo dice donde se ven los encargos y a la IA del proyecto, con qué borrar.
@@ -538,14 +538,14 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     // El usuario la borra: deja de pedírselo y entran enseguida, sin esperar al próximo intento.
     await rm(vieja, { recursive: true })
     expect((await m.encargos.verAhora(m.alfa))?.necesita).toEqual([])
-    await vi.waitFor(() => expect(existsSync(join(m.alfa, 'src/armas/n.txt'))).toBe(true), 20_000)
-    await vi.waitFor(async () => expect((await m.encargoDe('E-1')).pide).toBeUndefined(), 20_000)
+    await vi.waitFor(() => expect(existsSync(join(m.alfa, 'src/armas/n.txt'))).toBe(true), 30_000)
+    await vi.waitFor(async () => expect((await m.encargoDe('E-1')).pide).toBeUndefined(), 30_000)
     const guardadas = await enPapelera(donde)
     expect(guardadas.map((f) => f.antes)).toContain('E-1')
     expect(await readFile(join(guardadas[0]?.carpeta ?? '', 'pesados/armas.fbx'), 'utf8')).toBe(
       'armas-111111111',
     )
-  })
+  }, 180_000)
 
   it('el motor lo usa uno por vez; al que esperaba se le escribe cuando termina el otro', async () => {
     await m.usar(m.alfa, 'encargo', pedido('armas', { motor: true }))
