@@ -184,9 +184,12 @@ test('con el teclado: buscar, abrir con Enter, Escape vuelve a la misma fila; el
   await win.keyboard.type('receta')
   const estado = vista.getByRole('status')
   await expect(estado).toHaveText('2 entradas')
+  // Cada palabra por su lado, y solo si empieza otra (T-379): «eta» está en «receta» y en «Beta», pero en el medio.
   await win.keyboard.type(' sola')
+  await expect(estado).toHaveText('1 entrada')
+  await win.keyboard.type(' eta')
   await expect(estado).toHaveText('0 entradas')
-  await expect(vista.getByText('Nada con "receta sola" en la biblioteca.')).toBeVisible()
+  await expect(vista.getByText('Nada con "receta sola eta" en la biblioteca.')).toBeVisible()
   await win.keyboard.press('Escape')
   await expect(buscar).toHaveValue('')
   await expect(estado).toHaveText('')

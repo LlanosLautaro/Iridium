@@ -1,6 +1,8 @@
 // La biblioteca vista desde Iridium (frente Biblioteca, PL-I4, D-236; ux-biblioteca.md › BI-1 y BI-2): lo que el
 // proceso principal lee de la skill `biblioteca` y lo que la sección muestra, sin disco.
 
+import { tieneLoBuscado } from './buscar-palabras'
+
 /** Las áreas, en el orden de los filtros; la clave es la carpeta de la entrada. */
 export const AREAS_BIBLIOTECA = [
   { clave: 'recetas', nombre: 'Recetas' },
@@ -160,21 +162,15 @@ export function detalleDeEntrada(e: EntradaVista, hoy: Date): string {
     .join(' · ')
 }
 
-/** Sin tildes ni mayúsculas, para buscar «diseno» y encontrar «Diseño». */
-function plano(t: string): string {
-  return t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-}
-
-/** Las entradas del área elegida (`''`: todas) que tienen lo buscado en el título o en la línea de abajo. */
+/** Las entradas del área elegida (`''`: todas) que tienen cada palabra buscada en el título o en la línea de abajo. */
 export function filtrarEntradas(
   entradas: readonly EntradaVista[],
   area: string,
   busqueda: string,
   hoy: Date,
 ): EntradaVista[] {
-  const q = plano(busqueda.trim())
   return entradas.filter(
-    (e) => (!area || e.area === area) && (!q || plano(`${e.titulo} ${detalleDeEntrada(e, hoy)}`).includes(q)),
+    (e) => (!area || e.area === area) && tieneLoBuscado(`${e.titulo} ${detalleDeEntrada(e, hoy)}`, busqueda),
   )
 }
 

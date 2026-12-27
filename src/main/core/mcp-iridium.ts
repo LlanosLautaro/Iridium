@@ -10,6 +10,8 @@
 // de Iridium: `pedir_a_iridium`, un pedido de cambio a Iridium que el usuario ve en Ideas (D-374). Y las de Enlaces
 // (EN-I2, D-379), sobre `enlaces.json` de la carpeta Ideas: `enlaces_buscar`, `enlace_ficha` y `enlace_marcar`. En un
 // proyecto que trabaja por encargos (D-414), además las de `core/mcp-encargos.ts`.
+import { soloAPedido } from '../../compartido/biblioteca'
+import { palabrasDe, parecido, plano } from '../../compartido/buscar-palabras'
 import type { HerramientaEncargos, RolEncargos } from './encargos-textos'
 import { esDeEncargos, HERRAMIENTAS_ENCARGOS } from './mcp-encargos'
 
@@ -21,6 +23,9 @@ export const VERSIONES_MCP = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11
 
 /** Lo que vuelve la IA al buscar sin nada: todas, como un índice. Con algo buscado, hasta tantas. */
 export const MAXIMO_RESULTADOS = 8
+
+/** De las que coinciden y no entran, hasta cuántas se nombran. */
+export const MAXIMO_NOMBRADAS = 30
 
 /** Una entrada de la biblioteca como la usa el conector. */
 export interface EntradaParaIa {
@@ -414,11 +419,6 @@ export const HERRAMIENTAS = [
   },
 ] as const
 
-/** Sin tildes ni mayúsculas, para que «diseno» encuentre «Diseño». */
-function plano(t: string): string {
-  return t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-}
-
 /** Si una entrada vale para ese tipo de proyecto, por su `Para:` (`todos` o la lista de tipos antes de ` · `). */
 export function valePara(para: string | null, tipo: string): boolean {
   if (!para) return true
@@ -426,32 +426,92 @@ export function valePara(para: string | null, tipo: string): boolean {
   return tipos.includes('todos') || tipos.includes(plano(tipo))
 }
 
+/** Las que no dicen de qué trata lo buscado: «cómo hacer que los ríos…» busca «hacer» y «ríos». */
+const VACIAS = new Set(
+  'a al algo como con cual cuando de del desde donde el en es esta este la las lo los mas me mi no o para pero por que se si sin sobre son su sus un una uno y ya'.split(
+    ' ',
+  ),
+)
+
+/** Cuánto suma una palabra según dónde está; el título le gana siempre a todo lo demás junto. */
+const PESOS = {
+  /** El título o el nombre del archivo; en los dos, suma `enLosDos`: es de lo que trata la entrada. Una
+   * que se usa solo a pedido no lo suma: antes va la que vale siempre. */
+  titulo: { igual: 10, familia: 8 },
+  enLosDos: 3,
+  resumen: { igual: 4, familia: 3 },
+  /** El cuerpo suma hasta esto, según cuánto se repite. */
+  cuerpo: 2.9,
+}
+
+/** Lo que suma una palabra buscada en una entrada, o 0 si no está en ninguna parte. */
+function puntosDe(
+  buscada: string,
+  e: { titulo: string[]; archivo: string[]; resumen: string[]; cuerpo: string[]; aPedido: boolean },
+): number {
+  const mejor = (hay: string[], pesos: { igual: number; familia: number }) =>
+    hay.reduce((max, p) => {
+      const como = parecido(buscada, p)
+      return como ? Math.max(max, pesos[como]) : max
+    }, 0)
+  const titulo = mejor(e.titulo, PESOS.titulo)
+  const archivo = mejor(e.archivo, PESOS.titulo)
+  const veces = e.cuerpo.filter((p) => parecido(buscada, p)).length
+  return (
+    Math.max(titulo, archivo) +
+    (titulo && archivo && !e.aPedido ? PESOS.enLosDos : 0) +
+    mejor(e.resumen, PESOS.resumen) +
+    PESOS.cuerpo * (veces / (veces + 10))
+  )
+}
+
 /**
- * Las entradas que tienen lo buscado, la que más primero: cada palabra cuenta más en el título y el resumen que en el
- * texto, y una palabra que no está en ninguna parte la deja afuera. Sin palabras, todas, en el orden del índice.
+ * Todas las entradas que tienen lo buscado, la que más primero (T-379): una palabra pesa más en el título y el nombre
+ * del archivo que en el resumen, y ahí más que en el cuerpo, donde cuenta cuánto se repite. Vale si empieza una palabra
+ * de la entrada (`parecido`); una que no está en ninguna parte la deja afuera. Sin palabras, todas, en el orden del
+ * índice, que también desempata.
  */
-export function buscarEntradas(entradas: readonly EntradaParaIa[], texto: string): EntradaParaIa[] {
-  const palabras = plano(texto)
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((p) => p.length > 2)
+function ordenarEntradas(entradas: readonly EntradaParaIa[], texto: string): EntradaParaIa[] {
+  const todas = palabrasDe(texto)
+  const conSentido = todas.filter((p) => !VACIAS.has(p))
+  const palabras = [...new Set(conSentido.length ? conSentido : todas)]
   if (!palabras.length) return [...entradas]
-  const puntuadas = entradas.flatMap((e, i) => {
-    const arriba = plano(`${e.titulo} ${e.resumen ?? ''} ${e.ruta} ${e.clase ?? ''} ${e.seAplica ?? ''}`)
-    const cuerpo = plano(e.texto)
-    let puntos = 0
-    for (const p of palabras) {
-      // La raíz, para que «prueba» encuentre «pruebas» y «actualizar», «actualización».
-      const raiz = p.length > 5 ? p.slice(0, p.length - 2) : p
-      if (arriba.includes(raiz)) puntos += 3
-      else if (cuerpo.includes(raiz)) puntos += 1
-      else return []
-    }
-    return [{ e, puntos, i }]
-  })
-  return puntuadas
+  return entradas
+    .flatMap((e, i) => {
+      // El área («juegos/») la comparten muchas: cuenta como el resumen, no como el nombre.
+      const [area = '', nombre = ''] = e.ruta.replace(/\.md$/, '').split('/')
+      const titulo = palabrasDe(e.titulo)
+      const archivo = palabrasDe(nombre)
+      const resumen = palabrasDe(`${area} ${e.resumen ?? ''} ${e.clase ?? ''} ${e.seAplica ?? ''}`)
+      const cuerpo = palabrasDe(e.texto)
+      const puntos = palabras.map((p) =>
+        puntosDe(p, { titulo, archivo, resumen, cuerpo, aPedido: soloAPedido(e) }),
+      )
+      return puntos.includes(0) ? [] : [{ e, i, puntos: puntos.reduce((a, b) => a + b, 0) }]
+    })
     .sort((a, b) => b.puntos - a.puntos || a.i - b.i)
-    .slice(0, MAXIMO_RESULTADOS)
     .map((x) => x.e)
+}
+
+/** Las de `ordenarEntradas`, separadas en las que se muestran y las que quedan afuera; sin nada buscado, todas. */
+function repartirEntradas(entradas: readonly EntradaParaIa[], texto: string) {
+  const orden = ordenarEntradas(entradas, texto)
+  const cuantas = palabrasDe(texto).length ? MAXIMO_RESULTADOS : orden.length
+  return { muestra: orden.slice(0, cuantas), afuera: orden.slice(cuantas) }
+}
+
+/** Las primeras que tienen lo buscado, las que se muestran; sin nada buscado, todas. */
+export function buscarEntradas(entradas: readonly EntradaParaIa[], texto: string): EntradaParaIa[] {
+  return repartirEntradas(entradas, texto).muestra
+}
+
+/** La línea con las que coinciden y no se muestran, por su ruta sin `.md` (`biblioteca_leer` la acepta así); de muchas, las primeras y cuántas más. */
+function lineaDeAfuera(afuera: readonly EntradaParaIa[]): string {
+  const nombradas = afuera.slice(0, MAXIMO_NOMBRADAS).map((e) => e.ruta.replace(/\.md$/, ''))
+  const resto = afuera.length - nombradas.length
+  const cuantas =
+    afuera.length === 1 ? 'Queda 1 más que coincide' : `Quedan ${afuera.length} más que coinciden`
+  return `${cuantas}: ${nombradas.join(', ')}${resto ? ` y otras ${resto}: busca con más palabras` : ''}.`
 }
 
 /** El texto que devuelve `biblioteca_buscar`. */
@@ -459,6 +519,7 @@ export function textoDeBusqueda(
   encontradas: readonly EntradaParaIa[],
   buscado: string,
   tipo: string,
+  afuera: readonly EntradaParaIa[] = [],
 ): string {
   if (!encontradas.length)
     return (
@@ -485,6 +546,7 @@ export function textoDeBusqueda(
       return lineas.join('\n')
     }),
     '',
+    ...(afuera.length ? [lineaDeAfuera(afuera)] : []),
     'Lee solo la que sirve con biblioteca_leer.',
   ].join('\n')
 }
@@ -501,7 +563,8 @@ async function llamar(nombre: string, args: Record<string, unknown>, ctx: Contex
       const entradas = await ctx.biblioteca()
       if (!entradas) return texto('Esta versión de Iridium no trae la biblioteca.', true)
       const buscado = typeof args.texto === 'string' ? args.texto : ''
-      return texto(textoDeBusqueda(buscarEntradas(entradas, buscado), buscado, await ctx.tipo()))
+      const { muestra, afuera } = repartirEntradas(entradas, buscado)
+      return texto(textoDeBusqueda(muestra, buscado, await ctx.tipo(), afuera))
     }
     case 'biblioteca_leer': {
       const entradas = await ctx.biblioteca()

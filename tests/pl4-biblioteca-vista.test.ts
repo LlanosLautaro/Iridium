@@ -76,6 +76,14 @@ describe('las áreas y el buscador (BI-1)', () => {
     expect(filtrarEntradas(todas, '', 'a pedido', HOY).map((e) => e.titulo)).toEqual(['Beta sola'])
     expect(filtrarEntradas(todas, 'diseno', 'alfa', HOY)).toEqual([])
   })
+  it('busca por cómo empieza cada palabra, también a medio escribir, y no en el medio (T-379)', () => {
+    const titulos = (q: string) => filtrarEntradas(todas, '', q, HOY).map((e) => e.titulo)
+    expect(titulos('pant')).toEqual(['Repaso de pantallas'])
+    expect(titulos('p')).toHaveLength(3)
+    expect(titulos('pantallas repaso')).toEqual(['Repaso de pantallas'])
+    expect(titulos('tallas')).toEqual([])
+    expect(titulos('eta')).toEqual([])
+  })
 })
 
 describe('la biblioteca que trae Iridium', () => {
