@@ -94,7 +94,7 @@ El diseñador va de mecánicas a emociones; quien juega las vive al revés. Su e
 - **El azar** da sorpresa y deja ganar al más flojo; antes de decidir se siente como riesgo, después como injusticia (**deducción**).
 
 ## Bucles, sistemas y realimentación
-Un bucle es: entiendo algo → actúo → el juego responde → entiendo más. Cook dice que [hay varios, uno dentro de otro](https://lostgarden.com/2012/04/30/loops-and-arcs/). **Deducción:** en un juego de rol, golpear dura un segundo; el combate, un minuto; la misión, media hora. Lo que se suele llamar **bucle principal** es el que más se repite: si no gusta solo, el resto no lo salva.
+Un bucle es: entiendo algo → actúo → el juego responde (también [por el oído](juegos/sonido.md)) → entiendo más. Cook dice que [hay varios, uno dentro de otro](https://lostgarden.com/2012/04/30/loops-and-arcs/). **Deducción:** en un juego de rol, golpear dura un segundo; el combate, un minuto; la misión, media hora. Lo que se suele llamar **bucle principal** es el que más se repite: si no gusta solo, el resto no lo salva.
 
 Juul distingue juegos de **emergencia** (pocas reglas, muchas situaciones: ajedrez, SimCity) y de **progresión** (retos puestos en orden por el autor: una aventura con historia); [casi todos mezclan las dos](https://dl.digra.org/index.php/dl/article/download/593/593). Fuego, clima y física que se cruzan son [otro tema](juegos/mundos.md).
 

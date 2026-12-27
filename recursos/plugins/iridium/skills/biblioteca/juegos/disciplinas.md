@@ -83,7 +83,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 ### Que se oiga
 | Disciplina y qué hace | Necesita | Entrega | Entra |
 |---|---|---|---|
-| **Diseño de sonido:** efectos, ambiente, mezcla y su conexión al juego ([Sonido y tensión](juegos/sonido-y-tension.md), [Sonidos realistas](juegos/sonidos-realistas.md)) | Animaciones y eventos del código | Aviso, peso y lugar | Producción (conviene antes) |
+| **Diseño de sonido:** efectos, ambiente, mezcla y su conexión al juego ([El sonido en un juego](juegos/sonido.md), [Sonido y tensión](juegos/sonido-y-tension.md), [Sonidos realistas](juegos/sonidos-realistas.md)) | Animaciones y eventos del código | Aviso, peso y lugar | Producción (conviene antes) |
 | **Música:** temas, y música que cambia con lo que pasa | El tono y los momentos del diseño | Emoción y ritmo | Preproducción |
 | **Voces y actuación:** grabar diálogos y movimientos de actores | Guion cerrado | Audio y gestos para animación | Producción |
 
@@ -202,7 +202,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Luz, cámara e imagen: encuadre y lenguaje del cine.
 - Animación: principios, cuerpo, manos, cara y captura.
 - Efectos visuales, por familia.
-- Sonido: ambiente, voces, mezcla y cómo responde.
 - Música: temas y música que cambia.
 - Interfaz y experiencia de usuario: estilos, accesibilidad y enseñar a jugar.
 - Combate y conflicto: distancia, cuerpo a cuerpo, sigilo, turnos.
