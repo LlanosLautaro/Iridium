@@ -26,7 +26,7 @@
 
 El mismo libro cuenta que antes del 2000 quien diseñaba el nivel solía hacer también el arte, y que hoy se separan, aunque en equipos chicos la misma persona hace las dos cosas. El entorno ocupa buena parte de la pantalla: [Riot dice que hasta el 90 %](https://www.riotgames.com/en/artedu/environment-art) (en sus juegos; una sola fuente), y comunica zonas de combate, puntos de interés y de quién es cada sitio.
 
-**Con qué se cotejaron los temas:** dos manuales, [*3D Game Environments*](https://www.routledge.com/3D-Game-Environments-Create-Professional-3D-Game-Worlds/Ahearn/p/book/9781315687445) (Luke Ahearn, índice: ciudad, terreno, árboles, rocas, agua y cielo, interiores, texturas, optimización) y [The Level Design Book](https://book.leveldesignbook.com/process/env-art) (concepto, kits, objetos, legibilidad, materiales, pasadas), y los cursos de [la Universidad de Utah](https://utah.instructure.com/courses/460189/assignments/syllabus) (planificación, piezas modulares, terreno, optimización), [Academy of Art](https://www.academyart.edu/courses/game-environment-production-1/) (interiores y exteriores, relato, objetos, modularidad, composición) y [LCAD](https://www.lcad.edu/course/ga308/) (relato, materiales, vestir, composición, escala, silueta). Texturas y materiales son de [Hacer el arte](juegos/hacer-el-arte.md); la luz, el cielo y el agua, de otras materias.
+**Con qué se cotejaron los temas:** dos manuales, [*3D Game Environments*](https://www.routledge.com/3D-Game-Environments-Create-Professional-3D-Game-Worlds/Ahearn/p/book/9781315687445) (Luke Ahearn, índice: ciudad, terreno, árboles, rocas, agua y cielo, interiores, texturas, optimización) y [The Level Design Book](https://book.leveldesignbook.com/process/env-art) (concepto, kits, objetos, legibilidad, materiales, vueltas de trabajo), y los cursos de [la Universidad de Utah](https://utah.instructure.com/courses/460189/assignments/syllabus) (planificación, piezas modulares, terreno, optimización), [Academy of Art](https://www.academyart.edu/courses/game-environment-production-1/) (interiores y exteriores, relato, objetos, modularidad, composición) y [LCAD](https://www.lcad.edu/course/ga308/) (relato, materiales, vestir, composición, escala, silueta). Texturas y materiales son de [Hacer el arte](juegos/hacer-el-arte.md); la luz, el cielo y el agua, de otras materias.
 
 ## Palabras que se usan
 | Palabra | Qué es |
@@ -205,7 +205,7 @@ Lo de esta tabla sin enlace es **deducción**.
 3. **Maqueta con cajas** ya probada jugando ([Niveles y mapas](juegos/niveles.md)).
 4. **Lista de piezas** y kit, con medidas.
 5. **Un rincón terminado**, con luz y suelo, como muestra para comparar.
-6. **Pasadas en etapas:** lo grande en todo el nivel, después lo mediano, después lo chico. [No terminar cada pieza al 100 % de a una](https://book.leveldesignbook.com/process/env-art): a veces al 50 % ya alcanza en contexto.
+6. **Pasadas** (vueltas de trabajo sobre todo el nivel): lo grande en todo el nivel, después lo mediano, después lo chico. [No terminar cada pieza al 100 % de a una](https://book.leveldesignbook.com/process/env-art): a veces al 50 % ya alcanza en contexto.
 7. **Luz** (tema aparte) y **medir si anda fluido**.
 
 ## Qué sale mal
@@ -230,8 +230,8 @@ Quien no dibuja puede pedirlo y mirarlo (**deducción** sobre lo anterior):
 7. **Sala de muestrario:** [todas las piezas juntas en una escena](https://book.leveldesignbook.com/process/env-art) para comparar paleta, silueta y detalle.
 
 ## En qué no están de acuerdo
-- **¿La casa tradicional es sobre todo una respuesta al clima?** Así se la suele presentar, como ejemplo de diseño ajustado al ambiente; una revisión de estudios responde que [muchas veces el clima pesó menos que las costumbres y la cultura](https://www.mdpi.com/2075-5309/13/1/162). Para un juego (**deducción**): no alcanza con el mapa del clima, hay que saber cómo vivían.
-- **¿Cuánto carga el entorno con la historia?** Carson sostiene que en un ambiente temático [el espacio físico hace buena parte del trabajo de contarla](https://www.gamedeveloper.com/design/environmental-storytelling-creating-immersive-3d-worlds-using-lessons-learned-from-the-theme-park-industry); una crítica en Electron Dance contesta que [solo sugiere, que hasta juegos hechos de eso necesitaron voces y textos, y que un mundo de audios y cadáveres es un atajo](https://www.electrondance.com/the-beautiful-dead/) para no simular personajes.
+- **¿La casa tradicional es sobre todo una respuesta al clima?** Vitruvio pedía [ajustar la casa al clima](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Vitruvius/6*.html) y así se la suele presentar; una revisión de estudios responde que [muchas veces el clima pesó menos que las costumbres y la cultura](https://www.mdpi.com/2075-5309/13/1/162). Para un juego (**deducción**): no alcanza con el mapa del clima, hay que saber cómo vivían.
+- **¿Cuánto carga el entorno con la historia?** Carson sostiene que en un ambiente temático [el espacio físico hace buena parte del trabajo de contarla](https://www.gamedeveloper.com/design/environmental-storytelling-creating-immersive-3d-worlds-using-lessons-learned-from-the-theme-park-industry); una crítica en Electron Dance sostiene, en cambio, que [solo sugiere, que hasta juegos hechos de eso necesitaron voces y textos, y que un mundo de audios y cadáveres es un atajo](https://www.electrondance.com/the-beautiful-dead/) para no simular personajes.
 
 ## Temas que faltan
 - **Terreno:** montañas, valles, ríos, costas, suelos y rocas, con su forma y cómo se modelan. Casos: una sierra, un delta, un desierto, una cueva de caliza.
@@ -240,7 +240,7 @@ Quien no dibuja puede pedirlo y mirarlo (**deducción** sobre lo anterior):
 - **Arquitectura por época y cultura:** materiales y estructura. Casos: una aldea medieval, una casa japonesa, una ciudad islámica, una ciudad soviética, un lugar andino.
 - **Pueblos y ciudades:** planos, barrios y calles. Casos: un puerto, una ciudad moderna de juego.
 - **Desgaste y abandono:** por causa y por años. Casos: una pared con humedad, una fábrica abandonada.
-- **Vestir y componer:** grande, mediano, chico y focos. Casos: un antes y después de una sala.
+- **Vestir y componer:** grande, mediano, chico y puntos que atraen la mirada. Casos: un antes y después de una sala.
 - **Narrativa ambiental:** escenas que se deducen. Casos: un refugio saqueado.
 - **Lugares inventados:** ciencia ficción y fantasía creíbles. Casos: una estación espacial, una ciudad sobre árboles.
 - **Kits modulares:** rejilla, uniones y variantes. Casos: un kit de casas y uno de cuevas.
