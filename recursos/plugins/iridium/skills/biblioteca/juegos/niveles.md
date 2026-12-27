@@ -249,7 +249,7 @@ De la [lista de guías de accesibilidad](https://gameaccessibilityguidelines.com
 - La zona abierta: densidad y destinos; casos: tiempos entre lugares en *Breath of the Wild* y *The Witcher 3*.
 - El mapa de partidas repetidas: cómo se ajusta con datos; casos: *Dust II*, *Summoner's Rift*.
 
-**Aparte:** refugio y vista con evidencia; la altura; luz para guiar (con [la dirección de arte](juegos/direccion-de-arte.md) y la cámara); niveles generados por reglas; las herramientas (editores de niveles); la historia del oficio.
+**Aparte:** refugio y vista con evidencia; la altura; luz para guiar (con [la dirección de arte](juegos/direccion-de-arte.md) y [la cámara](juegos/luz-y-camara.md)); niveles generados por reglas; las herramientas (editores de niveles); la historia del oficio.
 
 ## De dónde sale la lista de conceptos
 Del índice de [The Level Design Book](https://book.leveldesignbook.com/sitemap.md) y del libro de Kremers ([índice](https://www.routledge.com/Level-Design-Concept-Theory-and-Practice/Kremers/p/book/9781568813387)), y los temarios de la [UPC](https://www.citm.upc.edu/templates/new/files/guia_docent-804267_esp.pdf), la [Universidad Europea](https://universidadeuropea.com/myfiles/pr/PAON001103.pdf), la [UTU de Uruguay](https://planeamientoeducativo.utu.edu.uy/sites/planeamientoeducativo.utu.edu.uy/files/2026-08/Game_Design_III.pdf) y la [Complutense](https://www.fdi.ucm.es/profesor/fpeinado/courses/gamedesign/gamedesign_levels_es.pdf). Se repiten: recorrido y flujo, ritmo, orientarse, maqueta, medidas, composición, puzles y encuentros, pruebas, y enseñar, dar respuesta y contar con el lugar.

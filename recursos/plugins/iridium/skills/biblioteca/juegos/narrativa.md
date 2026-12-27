@@ -118,7 +118,7 @@ Cuándo conviene y qué cuesta cada una es **deducción**.
 | Animación y sonido sin palabras | Cualquier idioma; ambigüedad querida | Mucha precisión de animación |
 | Entre medios (serie, cómic) | Hay un mundo que da para más | Producir y mantener la coherencia |
 
-El mismo juego mezcla varias. Grabar voces es de [sonido](juegos/sonido.md); encuadrar escenas, de luz y cámara.
+El mismo juego mezcla varias. Grabar voces es de [sonido](juegos/sonido.md); encuadrar escenas, de [luz y cámara](juegos/luz-y-camara.md).
 
 ## Contar con el espacio y los objetos
 Jenkins propone que quien diseña juegos es un [arquitecto de narraciones](https://electronicbookreview.com/essay/game-design-as-narrative-architecture/); sus cuatro maneras están en [Cómo se hace el mundo](juegos/mundos.md), y cómo armar un lugar que cuente, en [Historia y personajes](juegos/historia-y-personajes.md). La contra: **deducción:** lo que se cuenta con objetos no llega a quien no mira; lo que hace falta para seguir va también por otra vía.
@@ -226,7 +226,7 @@ El guionista o el diseñador narrativo no llega al final a «arreglarlo». Matth
 - Misiones: ¿qué tipos hay y cómo se hacen secundarias o generadas que no aburran? Casos: CD Projekt, recados y escoltas.
 - Diálogos y frases sueltas: ¿con qué herramientas se escriben y traducen? Casos: árboles de diálogo, líneas por condiciones, Disco Elysium.
 - Contar con el entorno: ¿cuántas señales se notan? Casos: un lugar saqueado, un refugio.
-- Cinemáticas y escenas dentro del juego: ¿cuándo y cuánto duran? Casos: escenas que se saltan o no (con luz y cámara).
+- Cinemáticas y escenas dentro del juego: ¿cuándo y cuánto duran? Casos: escenas que se saltan o no (con [luz y cámara](juegos/luz-y-camara.md)).
 - Mundos de ficción: ¿cuánto escribir y cómo no contradecirse? Casos: cronologías y registros de juegos largos.
 - Transmedia: ¿cómo se adapta de juego a serie o cómic y al revés? Casos: The Matrix, adaptaciones de videojuegos.
 - Juegos narrativos de celular y de mesa: ¿qué cambia con sesiones cortas, sin pantalla o con varios alrededor? Casos: juegos de rol de mesa, libros de elegir.

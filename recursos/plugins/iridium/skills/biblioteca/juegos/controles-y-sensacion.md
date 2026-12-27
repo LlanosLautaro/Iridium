@@ -101,7 +101,7 @@ Es dar mucha más respuesta que la que la mecánica pide, para que se sienta que
 - **Deducción:** primero lo que informa (qué pasó, dónde, cuánto), después lo que adorna.
 
 ## La cámara que responde al control
-El encuadre y las escenas son de otra materia; acá, cómo sigue a quien se maneja. Itay Keren reunió los [recursos de las cámaras en 2D](https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers):
+El encuadre y las escenas son de [luz y cámara](juegos/luz-y-camara.md); acá, cómo sigue a quien se maneja. Itay Keren reunió los [recursos de las cámaras en 2D](https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers):
 
 | Recurso | Qué hace | Ejemplo |
 |---|---|---|
