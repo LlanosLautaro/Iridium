@@ -22,8 +22,8 @@ Una persona en la **dirección de arte** (*art director*) [define y vigila el es
 | No es lo mismo | Qué hace | Dónde sigue |
 |---|---|---|
 | Dirección de arte | Decide el estilo, las reglas y qué pieza está bien | Esta página |
-| Arte conceptual (*concept art*) | Dibuja propuestas de lo que se va a hacer | Acá, para qué sirve; producirlo, hacer el arte |
-| Hacer el arte | Dibuja, modela, pinta y deja la pieza en el juego | [El arte con recursos gratis](juegos/arte.md) |
+| Arte conceptual (*concept art*) | Dibuja propuestas de lo que se va a hacer | Acá, para qué sirve; producirlo, [Hacer el arte](juegos/hacer-el-arte.md) |
+| Hacer el arte | Dibuja, modela, pinta y deja la pieza en el juego | [Hacer el arte](juegos/hacer-el-arte.md) |
 | Arte técnico | Que las piezas anden y se vean como se decidió | [El mapa](juegos/disciplinas.md) |
 
 En un equipo chico [no suele haber nadie con ese cargo](https://www.gamedeveloper.com/design/who-needs-an-art-bible-game-art-direction-from-indie-to-aaa) (lo dice un director de arte de un estudio de encargos): la función sigue existiendo y la tiene alguien. Cuando una persona dirige y la IA produce, esa persona dirige: elige mirando, y la IA tiene que decir en palabras qué cambió (**deducción**).
@@ -225,7 +225,7 @@ El resto de las opciones del juego es de la interfaz.
 - **La guía de estilo completa:** qué lleva en un equipo con encargos. Casos: guías publicadas.
 - **Coherencia con recursos comprados y con IA:** cómo unificar y medirlo. Casos: un juego armado con paquetes, antes y después.
 - **Historia del arte para juegos:** movimientos y culturas que sirven de referencia. Casos: un movimiento y los juegos que lo tomaron.
-- **Producir en 2D y en 3D** (de la materia hacer el arte), **vestir lugares** (entornos), **luz y color final** (luz y cámara) y **estilos de interfaz** (interfaz).
+- **Producir en 2D y en 3D** (de [Hacer el arte](juegos/hacer-el-arte.md)), **vestir lugares** (entornos), **luz y color final** (luz y cámara) y **estilos de interfaz** (interfaz).
 
 ## Lo que no sabemos
 Los índices de los manuales y varios temarios se leyeron solo en sus listas, no sus capítulos. No encontramos estudios que midan la lectura por valor o por silueta mientras se juega, ni el costo en dinero de un estilo frente a otro, ni cuánto envejece cada uno. Varios datos salen de una enciclopedia (se ve en su enlace): entre ellos *Resident Evil 5*, *The Wind Waker*, *Ōkami* y el origen de varios estilos.

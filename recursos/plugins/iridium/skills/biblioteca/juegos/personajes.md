@@ -111,7 +111,7 @@ Estas clases son un [modelo de consejos para escribir](https://www.dabblewriter.
 - **Deducción:** con máquinas y animales, elige dos o tres señales (un sonido, una postura, una luz) y repítelas siempre para lo mismo.
 
 ## El diseño visual
-Acá, qué dice; dibujarlo y modelarlo es de hacer el arte, el estilo y la composición, de [dirección de arte](juegos/direccion-de-arte.md), y cómo se ilumina, de luz y cámara.
+Acá, qué dice; dibujarlo y modelarlo es de [hacer el arte](juegos/hacer-el-arte.md), el estilo y la composición, de [dirección de arte](juegos/direccion-de-arte.md), y cómo se ilumina, de luz y cámara.
 
 - **Silueta.** En negro, ¿se sabe quién es? El manual de Valve para *Team Fortress 2* (acción en 3D, estilo caricatura) quiere que en combate se lea en orden [bando, después clase (el tipo de combatiente) y después el arma](https://cdn.fastly.steamstatic.com/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2_Slides.pdf); la clase, por silueta y proporciones distintas.
 - **El tamaño en pantalla manda.** Mario nació en 16 por 16 puntos: el bigote evitaba dibujar la boca y la gorra, el pelo ([Miyamoto](https://nintendo.co.uk/Iwata-Asks/Iwata-Asks-New-Super-Mario-Bros-Wii/Volume-1/2-The-Reason-Mario-Wears-Overalls/2-The-Reason-Mario-Wears-Overalls-210759.html)). Un límite bien resuelto se vuelve identidad.
