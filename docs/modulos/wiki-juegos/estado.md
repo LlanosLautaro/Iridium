@@ -112,6 +112,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Los entornos (E-53, 2026-12-27):** `juegos/entornos.md`, con su evaluador (`docs/evidencia/E-53.md`, dos vueltas, los 12 criterios; los detalles menores de la segunda se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: las páginas se bajan con `curl` y se leen en la misma conversación; Giant Bomb, Medium, Staffordshire y Neil Blevins rechazan la lectura.
 
+**El repaso de hacer el arte y los entornos (2026-12-27, el chat del proyecto):** contestan lo que se les pidió, y lo corregido al final se leyó en las páginas. El estudio de la casa tradicional (MDPI), que el evaluador de los entornos no pudo abrir y del que sale lo de la época, se bajó con `curl` y dice lo que la página cuenta. Para bajar a los temas: los entornos se inclinan a la acción en 3D de equipos grandes (falta uno de granja o de gestión) y no hay cifras publicadas de triángulos para personajes recientes.
+
 **La luz, la cámara y la imagen (E-54, 2026-12-27):** `juegos/luz-y-camara.md`, con su evaluador (`docs/evidencia/E-54.md`, dos vueltas; las tres fallas de la segunda, en los criterios 5, 6 y 12, se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: las fuentes se bajan con `curl` y se leen en la misma conversación; Staffordshire y Red Bull rechazan la lectura.
 
 ## Próximo paso
