@@ -79,6 +79,7 @@ describe('la biblioteca de Iridium', () => {
       'juegos/fluidez-y-guardado.md',
       'juegos/historia-y-personajes.md',
       'juegos/impacto-de-balas-y-golpes.md',
+      'juegos/manos-y-armas.md',
       'juegos/mapas.md',
       'juegos/motor.md',
       'juegos/mundo.md',
@@ -262,10 +263,10 @@ describe('la biblioteca de Iridium', () => {
     expect(repaso).toContain('tres veces por segundo')
   })
 
-  // T-149, D-399: la parte de juegos; T-364 le sumó los mapas y los esqueletos; T-370, los sonidos realistas; T-371, los impactos.
+  // T-149, D-399: la parte de juegos; T-364 le sumó los mapas y los esqueletos; T-370, los sonidos realistas; T-371, los impactos; T-361, las manos y las armas.
   it('las entradas de juegos son solo para juegos y se citan entre ellas sin rutas rotas', () => {
     const juegos = entradasReales.filter((e) => e.ruta.startsWith('juegos/'))
-    expect(juegos).toHaveLength(12)
+    expect(juegos).toHaveLength(13)
     const rutas = new Set(entradasReales.map((e) => e.ruta))
     for (const e of juegos) {
       expect(leerEntrada(e.texto).para, e.ruta).toMatch(/^juego · /)
@@ -296,6 +297,9 @@ describe('la biblioteca de Iridium', () => {
     expect(primera('disparo')).toContain('juegos/sonidos-realistas.md')
     expect(primera('balas')[0]).toBe('juegos/impacto-de-balas-y-golpes.md')
     expect(primera('golpes')).toContain('juegos/impacto-de-balas-y-golpes.md')
+    expect(primera('manos')[0]).toBe('juegos/manos-y-armas.md')
+    expect(primera('recargar')).toContain('juegos/manos-y-armas.md')
+    expect(primera('apuntar')).toContain('juegos/manos-y-armas.md')
     expect(primera('árboles')[0]).toBe('juegos/arte.md')
     expect(primera('guardar')).toContain('juegos/fluidez-y-guardado.md')
     expect(primera('pruebas')).toContain('juegos/pruebas-de-un-juego.md')
@@ -449,7 +453,7 @@ describe('el framework apunta a la biblioteca', () => {
   it('un juego va a la parte Juegos de la biblioteca desde su método, que nombra todas sus entradas (T-149, D-403)', () => {
     const seccion = readFileSync(join(MARCO, 'referencias', 'juego.md'), 'utf8')
     const entradas = mds(join(MARCO, '..', 'biblioteca', 'juegos'))
-    expect(entradas).toHaveLength(12)
+    expect(entradas).toHaveLength(13)
     for (const e of entradas) expect(seccion).toContain(`juegos/${basename(e)}`)
     // Un juego no recorre hitos: sus referencias ya no le hablan.
     const deHitos = mds(join(MARCO, 'referencias')).filter((r) => /^[0-9]{2}-/.test(basename(r)))

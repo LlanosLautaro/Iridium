@@ -6,7 +6,7 @@
 **Fuente:** propia, una investigación (T-364), con el enlace de cada dato al lado, en nuestras palabras; la revisó otra IA. Lo que no abrió va marcado [B]
 **Revisada:** 2026-12-26
 
-**Para cuáles sirve:** cualquier juego en 3D con personas o con brazos en primera persona. Los ejemplos de motor son de Unreal 5; el orden vale para otros. De dónde salen personas y animaciones gratis, en `juegos/arte.md`.
+**Para cuáles sirve:** cualquier juego en 3D con personas o con brazos en primera persona. Los ejemplos de motor son de Unreal 5; el orden vale para otros. De dónde salen personas y animaciones gratis, en `juegos/arte.md`; cómo se ven y se mueven unas manos con un arma, en `juegos/manos-y-armas.md`.
 
 ## En corto
 1. **Un modelo se mueve porque tiene huesos adentro.** Cada pedazo de piel sigue a uno o a varios. Si faltan huesos o están mal puestos, ninguna animación lo arregla: se retuerce la piel, la mano no llega al arma o los codos doblan para un lado raro.

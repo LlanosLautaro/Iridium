@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-27, la guía de manos y armas en primera persona (T-361, PL-I18, avance solo):** los pasos en orden, las paredes, el peso, apuntar, recargar por etapas, Unreal y Godot, y qué comprueba la IA sola. Detalle: `modulos/plantillas/estado.md` › PL-I18.
+
 **2026-12-27, la guía del impacto de las balas y los golpes (T-371, PL-I17, avance solo):** qué pasa en cada instante, cada material, una persona, recibir el tiro, cuchillo y hacha, Unreal y Godot, y un medidor para mirar un tiro cuadro por cuadro. Detalle: `modulos/plantillas/estado.md` › PL-I17.
 
 **2026-12-27, la guía de sonidos realistas (T-370, PL-I16, avance solo):** capas, espacio, mezcla, Unreal y Godot, paquetes gratis medidos por dentro y un medidor para la IA que no oye. Detalle: `modulos/plantillas/estado.md` › PL-I16.

@@ -148,11 +148,11 @@ test('la parte de juegos: su área con sus entradas, que se abren enteras y entr
   const areas = win.getByRole('group', { name: 'Filtrar por área' }).getByRole('button')
   await areas.filter({ hasText: 'Juegos' }).click()
   const filas = win.locator('.bi-fila')
-  await expect(filas).toHaveCount(12)
+  await expect(filas).toHaveCount(13)
   await expect(filas.filter({ hasText: 'mal escrita' })).toHaveCount(0)
   await win.screenshot({ path: 'test-results/t149-juegos.png' })
   await win.setViewportSize({ width: 1024, height: 700 })
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 13; i++) {
     await filas.nth(i).click()
     await expect(win.locator('.bi-texto').getByRole('heading', { name: 'Dónde buscar más' })).toBeAttached()
     // Las tablas anchas no empujan la vista de costado.

@@ -6,7 +6,7 @@
 **Fuente:** propia, una investigación (T-371), con el enlace de cada dato al lado, en nuestras palabras. Nada de esto se probó dentro de un motor
 **Revisada:** 2026-12-27
 
-Cómo **suena** un golpe o un disparo está en `juegos/sonidos-realistas.md`, y cómo hacer justo un combate donde se muere rápido, en `juegos/sonido-y-tension.md` › Un combate justo donde se muere rápido. Esto es lo que se ve y lo que pasa en el cuerpo.
+Cómo **suena** un golpe o un disparo está en `juegos/sonidos-realistas.md`, y cómo hacer justo un combate donde se muere rápido, en `juegos/sonido-y-tension.md` › Un combate justo donde se muere rápido. Cómo se sostiene, se apunta y se recarga el arma, en `juegos/manos-y-armas.md`. Esto es lo que se ve y lo que pasa en el cuerpo.
 
 ## En corto
 1. **Lo que más pesa es cómo reacciona lo que recibe el tiro,** no el arma. Se empieza por ahí.

@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I18 hecha (2026-12-27, avance solo):** la guía de manos y armas en primera persona: en qué orden se hace, que no atraviesen las paredes, el peso, apuntar, recargar por etapas y las manos sin arma. Los tiempos son un punto de partida y nada se probó dentro de un motor: si pesa y si no marea lo dices tú jugando. Sigue la guía para generar mundos (T-361).
 **PL-I17 hecha (2026-12-27, avance solo):** la guía de cómo se siente un tiro o un golpe al pegar, para un juego realista, con un medidor que le muestra a la IA un tiro cuadro por cuadro. T-371 hecho. Los tiempos que propone son un punto de partida: ningún estudio los publica, y si se siente bien lo dices tú jugando. Sigue la guía de manos y armas en primera persona (T-361).
 **PL-I16 hecha (2026-12-27, avance solo):** la guía de sonidos realistas, con un medidor para la IA, que no oye: encuentra los sonidos rotos y arma una página donde tocas cada opción al mismo volumen y eliges. T-370 hecho. Nadie juzgó de oído lo que sale de aplicarla: eso lo dices tú en un juego. Sigue la guía del impacto de las balas y los golpes (T-371).
 **PL-I15 hecha (2026-12-27, avance solo):** el framework carga lo justo. Lo que entra en cada conversación bajó de 78 a 27 mil caracteres y es un índice que dice qué leer y cuándo, según el proyecto y lo que se va a hacer (D-431). Ninguna regla cambió. T-363 hecho; sigue la guía de sonidos (T-370).
@@ -112,7 +113,7 @@
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
 - [x] La guía del impacto de las balas y los golpes (T-371, PL-I17)
-- [ ] La guía de manos y armas en primera persona (T-361, mediano, sola)
+- [x] La guía de manos y armas en primera persona (T-361, PL-I18)
 - [ ] La guía para generar mundos: montañas, ríos, bosques y ciudades según la época (T-361, mediano, sola)
 - [ ] Que el framework de un juego diga qué guía leer antes de cada frente (T-361, chico, sola)
 
@@ -145,8 +146,15 @@
 | PL-I15 | El framework, un índice que carga lo justo (T-363, D-431) | hecho |
 | PL-I16 | La guía de sonidos realistas, con su medidor (T-370) | hecho |
 | PL-I17 | La guía del impacto de las balas y los golpes, con su medidor (T-371) | hecho |
+| PL-I18 | La guía de manos y armas en primera persona (T-361) | hecho |
 
 ## Log de iteraciones
+### PL-I18 — La guía de manos y armas en primera persona (2026-12-27, avance solo)
+**Hecho:** `juegos/manos-y-armas.md`: los pasos en orden y cuándo se pasa al siguiente, brazos sueltos o cuerpo entero, la pantalla, las paredes, el movimiento por capas, apuntar, recargar por etapas, las manos sin arma, Unreal y Godot, y cómo se comprueba. La nombran el índice, el framework (`referencias/juego.md`), `esqueletos-y-animaciones.md` e `impacto-de-balas-y-golpes.md`; los huesos y el retroceso se citan, no se repiten. Sin medidor nuevo: para mirar una recarga cuadro por cuadro sirve el de PL-I17.
+**De dónde sale:** cada dato lleva su enlace y su marca de confianza; las cuentas (el ángulo, el error de la mira, el suavizado según los cuadros por segundo) están hechas. Lo que más aportó: el resumen de la charla de un animador de Battlefield 3 y Medal of Honor, y la documentación de Unreal 5.9 y Godot 4.8.
+**Lo que no se encontró,** y la guía lo dice: números de un estudio para el peso y los tiempos de apuntar, cómo resolvieron Metro, Tarkov, Hunt o Ready or Not el arma contra la pared, y una solución oficial en Unreal para un arma muy larga. Varias charlas están solo en video y no se vieron. Buena parte de las reglas es deducción, y va marcada. Nada se probó dentro de Unreal ni de Godot.
+**Pruebas:** `tests/pl-biblioteca.test.ts` (trece entradas, y el conector la encuentra con «manos», «recargar» y «apuntar») y `tests/e2e/t289-catalogo-vivo.spec.ts` (se abre a 1024 sin salirse de costado). Vitest entero: 3076 en verde y una caída por tiempo (listar 300 proyectos, de otra parte), que sola pasa; las once de Playwright de la Biblioteca, bien; typecheck y lint sin errores. Sin evaluador aparte: es texto y la pantalla no cambió. **Sin novedad:** ningún proyecto tiene que hacer nada.
+
 ### PL-I17 — La guía del impacto de las balas y los golpes (2026-12-27, avance solo)
 **Hecho:** `juegos/impacto-de-balas-y-golpes.md`, con los nueve temas de T-371, y su medidor, `juegos/impacto-de-balas-y-golpes/cuadros.py` (Python, corre en la PC): una tira de cuadros con sus milisegundos, cuánto se llevan la imagen y el sonido, y los destellos por segundo. La nombran el índice, el framework (`referencias/juego.md`), `sonidos-realistas.md` y `sonido-y-tension.md`; el sonido del golpe se cita, no se repite.
 **De dónde sale:** cada dato lleva su enlace y su marca de confianza. Lo que más cambió la guía: quien diseñó las armas de The Last of Us Part II dice que la sensación es casi toda reacción de quien recibe, y un informe del FBI explica por qué una bala no empuja a nadie.
@@ -402,5 +410,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-T-361: la guía de manos y armas en primera persona, investigada con sus fuentes; los huesos y las posturas ya están en `juegos/esqueletos-y-animaciones.md`, y el retroceso y el impacto, en `juegos/impacto-de-balas-y-golpes.md`: se citan, no se repiten. Después, la de generar mundos y que el framework diga qué guía leer, una por sesión. La biblioteca aparte ya está definida (T-372) y construirla espera Q-587. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+T-361: la guía para generar mundos (montañas, ríos, bosques y ciudades según la época), investigada con sus fuentes; el mapa que cambia en cada partida ya está en `juegos/mundo.md`, y diseñar un nivel, en `juegos/mapas.md`: se citan, no se repiten. Después, que el framework de un juego diga qué guía leer antes de cada frente, una por sesión. La biblioteca aparte ya está definida (T-372) y construirla espera Q-587. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca.md` › La forma de una entrada, si se suma una; `definicion-biblioteca-aparte.md`, para T-372. De `trabajo.md`, el `T-n` del paso.
