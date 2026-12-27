@@ -16,7 +16,7 @@
 - **Lo grande sale de reglas chicas que se cruzan,** y por eso hay que ponerles límites.
 
 ## Qué es un sistema que corre solo
-Un **sistema** es un grupo de reglas y datos que se actualiza paso a paso; **simular** es calcular qué pasaría según esas reglas. Cuando varias se combinan aparecen situaciones que nadie escribió: es la **emergencia** (*emergence*), que [El diseño de juegos](juegos/diseno-de-juegos.md) explica con los bucles y la realimentación.
+Un **sistema** es un grupo de reglas y datos que se actualiza paso a paso; **simular** es calcular qué pasaría según esas reglas. Cuando varias se combinan aparecen situaciones que nadie escribió: es la **emergencia** (*emergence*), que [El diseño de juegos](juegos/diseno-de-juegos.md) explica con los bucles (lo que se repite) y la realimentación (cuando el resultado de algo vuelve a influir en lo que lo produjo).
 
 | Para qué está | Cómo se nota | Ejemplo |
 |---|---|---|
@@ -198,7 +198,7 @@ Tynan Sylvester, autor de *RimWorld*, sostiene que [lo que no llega a la cabeza 
 
 ## El azar y cómo se controla
 - **Ruido suave** (números al azar que cambian de a poco, sin saltos) para lo que varía (ráfagas) y **sorteo por estados** para lo que cambia (el clima).
-- **Con semilla** se repite una partida para buscar un error, pero la física con decimales [no da lo mismo entre máquinas o compilados sin trabajo extra](https://gafferongames.com/post/floating_point_determinism/); con paso variable, tampoco [entre cuadros por segundo](https://gafferongames.com/post/fix_your_timestep/).
+- **Con semilla** se repite una partida para buscar un error, pero la física con decimales [no da lo mismo entre máquinas o compilados (versiones armadas del programa) sin trabajo extra](https://gafferongames.com/post/floating_point_determinism/); con paso variable, tampoco [entre cuadros por segundo](https://gafferongames.com/post/fix_your_timestep/).
 - **Cercas al azar** (**deducción**): mínimo y máximo entre tormentas, nunca una en el tutorial o en una escena clave, y que el azar no decida solo un daño grande.
 
 ## Guardar y volver
@@ -286,7 +286,7 @@ Tynan Sylvester, autor de *RimWorld*, sostiene que [lo que no llega a la cabeza 
 - **Simulación de lejos y ponerse al día:** resumir y reconstruir. Casos: volver una semana después.
 
 ## Lo que no sabemos
-No encontramos si los juegos acortan la demora del trueno ni cuánto ni cuántos segundos duran sus transiciones de clima, ni datos publicados de duración del día para muchos juegos grandes. Lo de *Minecraft* sale de su wiki; la duración del día de *Stardew Valley* y *Red Dead Redemption 2* y los efectos del clima en *Stardew*, de guías (GINX, PowerPyx, TheGamer); varios ejemplos (*Zelda*, *Rain World*, *Red Dead*, *Advance Wars*, *Red Faction*) y datos (día según la latitud, temperatura según la altura, Lotka y Volterra, Arquímedes), de Wikipedia; lo de *Sea of Thieves*, de un adelanto. El reparto de qué se simula y qué se finge es nuestro. Casi no encontramos casos de celular ni de realidad virtual.
+No encontramos si los juegos acortan la demora del trueno ni cuánto ni cuántos segundos duran sus transiciones de clima, ni datos publicados de duración del día para muchos juegos grandes. Lo de *Minecraft* sale de su wiki; la duración del día de *Stardew Valley* y *Red Dead Redemption 2* y los efectos del clima en *Stardew*, de guías (GINX, PowerPyx, TheGamer); varios ejemplos (*Zelda*, *Rain World*, *Red Dead*, *Stardew*, *Advance Wars*, *Red Faction*) y datos (día según la latitud, temperatura según la altura, Lotka y Volterra, Arquímedes), de Wikipedia; lo de *Sea of Thieves*, de un adelanto. El reparto de qué se simula y qué se finge es nuestro. Casi no encontramos casos de celular ni de realidad virtual.
 
 **Con qué se cotejaron los temas:** el libro de Millington, [*The Nature of Code*](https://natureofcode.com/introduction/) de Daniel Shiffman (azar, fuerzas, partículas, agentes, autómatas celulares; pensado como curso de 14 semanas), el índice de [*Game Engine Architecture*](https://www.gameenginebook.com/toc.html) de Jason Gregory (choques y cuerpos rígidos) y el curso de [simulación física de la Universidad de Utah](https://graphics.cs.utah.edu/courses/cs6660/) (cuerpos blandos, rígidos y fluidos).
 
