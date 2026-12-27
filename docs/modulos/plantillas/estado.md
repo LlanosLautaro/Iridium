@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**T-383 hecha (2026-12-27, encargo E-64):** la Biblioteca se abre desde la barra de cualquier proyecto, justo encima de Ajustes, sin salir de él y con su conversación al lado. Cada entrada tiene **Citar**, que la deja en ese chat sin enviarla, y cada proyecto recuerda la que estabas leyendo. Detalle en `ux-biblioteca.md` › BI-4; prueba, `tests/e2e/t383-biblioteca-en-proyecto.spec.ts`; informe, `evidencia/T-383.md`.
 **T-383, criterios (escritos antes de construir, 2026-12-27):**
 - Dentro de un proyecto, el ícono Biblioteca está justo encima de Ajustes y debajo de Ejecutar, si está; también en una carpeta simple.
 - Al tocarlo, la Biblioteca se abre en el lugar de la sección, con la conversación de ese proyecto al lado, y el ícono se ve elegido.
@@ -120,7 +121,7 @@
 - [x] Sumar las dos guías de juegos que ya hizo un proyecto: diseñar un mapa, y esqueletos y animaciones (T-364, PL-I14)
 - [x] Definir la biblioteca aparte: dónde vive, cómo se pone al día sin pisar lo tuyo, cómo la editan otras IA y qué va en el zip (T-372, D-429, D-430; `definicion-biblioteca-aparte.md`)
 - [ ] Aclarar cinco huecos del framework: las preguntas de consulta, los scripts de administrador y otros tres (T-375, chico, sola)
-- [ ] La Biblioteca en la barra de un proyecto, sobre los Ajustes (T-383, R-241, mediano, sola)
+- [x] La Biblioteca en la barra de un proyecto, sobre los Ajustes (T-383, R-241, mediano, sola)
 - [ ] Sacar la biblioteca de la app a su carpeta, con la versión anterior de cada entrada (T-372, mediano, sola)
 - [ ] Las maquetas de la lista de cambios, las versiones de una entrada y Publicar (T-372, chico, sola)
 - [ ] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, mediano, sola)

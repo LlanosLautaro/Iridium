@@ -2115,5 +2115,6 @@ Estado: en curso · Frente: En paralelo · Fecha: 2026-12-27 · Origen: T-339
 Encontrado el 2026-12-27 en el juego del usuario: ocho encargos esperaban la carpeta desde la noche anterior y solo lo decía el registro. Antes de darla, Iridium copia lo que git no guarda; esas copias llenaron los 20 GB en dos días y nada de menos de una semana se borra. Siete de ellas, 9,7 GB, eran iguales byte por byte a la que seguía. Hace falta no guardar dos veces lo mismo, hacer lugar primero con lo repetido y avisarle al usuario cuando algo queda frenado por esto.
 
 ## T-383 — La Biblioteca, a mano desde cualquier proyecto
-Estado: en curso · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: R-241
+Estado: hecho · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: R-241
 Pedido del usuario en la Revisión: el ícono de la Biblioteca también en la barra de la izquierda de un proyecto, justo sobre el de Ajustes. Hoy solo está en la barra del inicio.
+Hecho el 2026-12-27: dentro de cualquier proyecto, el ícono de la Biblioteca está justo encima de Ajustes. Se abre sin salir del proyecto, con su conversación al lado; «Citar» deja ahí la entrada que miras, sin enviarla, y al volver sigues donde estabas. Informe: `evidencia/T-383.md`.
