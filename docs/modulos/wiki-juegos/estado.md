@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay ocho hechas: los mundos, la primera tanda, el mapa (`juegos/disciplinas.md`), el diseño de juegos (`juegos/diseno-de-juegos.md`) y el sonido (`juegos/sonido.md`), y cuatro de la segunda, el estudio de los juegos (`juegos/estudio-de-juegos.md`), el jugador (`juegos/jugador.md`), programar (`juegos/programacion.md`) y los controles (`juegos/controles-y-sensacion.md`). Faltan dos de esa tanda: la narrativa y los personajes.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay nueve hechas: los mundos, la primera tanda, el mapa (`juegos/disciplinas.md`), el diseño de juegos (`juegos/diseno-de-juegos.md`) y el sonido (`juegos/sonido.md`), y cinco de la segunda, el estudio de los juegos (`juegos/estudio-de-juegos.md`), el jugador (`juegos/jugador.md`), programar (`juegos/programacion.md`) los controles (`juegos/controles-y-sensacion.md`) y la narrativa (`juegos/narrativa.md`). Falta una de esa tanda: los personajes.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -92,6 +92,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Los controles y la sensación (E-46, 2026-12-27):** `juegos/controles-y-sensacion.md`, con su evaluador (`docs/evidencia/E-46.md`, dos vueltas); `tests/pl-biblioteca.test.ts` pasó (33 de 33).
 
+**La historia y la narrativa (E-47, 2026-12-27):** `juegos/narrativa.md`, con su evaluador (`docs/evidencia/E-47.md`, dos vueltas; dos detalles menores de la segunda se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33).
+
 ## Próximo paso
-Las seis páginas de la segunda tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez. Al terminar, el chat del proyecto repasa y encarga la tercera.
+Los personajes (`juegos/personajes.md`), la última página de la segunda tanda (`plan.md` › Las materias, fila 7). Al terminar, el chat del proyecto repasa y encarga la tercera.
 **Leer antes:** `plan.md`.
