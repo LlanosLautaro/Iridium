@@ -73,7 +73,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 | **Arte conceptual:** bocetos de lo que se va a hacer | Dirección y personajes | Dibujos para quien produce | Preproducción |
 | **Arte 2D** (dibujo, pixel art, fotografía de referencia) y **3D** (modelar, texturas, materiales, escaneo con fotos) ([Hacer el arte](juegos/hacer-el-arte.md), [El arte con recursos gratis](juegos/arte.md)) | Concepto y límites técnicos | Personajes, objetos y piezas | Producción |
 | **Diseño gráfico y tipografía:** letras, íconos, carteles, logotipo ([IGDA](https://web.archive.org/web/20101231013823/http://wiki.igda.org/images/e/ee/Igda2008cf.pdf), UPC) | El estilo | Lo que se lee en la interfaz y en la tienda | Preproducción |
-| **Entornos:** terreno, arquitectura y vestir los lugares | Plano de niveles y piezas | Lugares que se reconocen | Producción |
+| **Entornos:** terreno, arquitectura y vestir los lugares ([Los entornos](juegos/entornos.md)) | Plano de niveles y piezas | Lugares que se reconocen | Producción |
 | **Animación:** cuerpo, manos, cara ([Esqueletos y animaciones](juegos/esqueletos-y-animaciones.md), [Manos y armas](juegos/manos-y-armas.md)) | Modelos con esqueleto; que programación las dispare | Movimientos que responden y se leen | Producción |
 | **Luz y cámara:** iluminar, encuadrar, escenas | Espacio armado y estilo | Lo que guía la mirada y el clima de cada lugar | Producción |
 | **Efectos visuales:** humo, fuego, fogonazos, magia ([Impactos](juegos/impacto-de-balas-y-golpes.md)) | Saber qué pasó en el juego | Señales que se entienden | Producción |
@@ -188,7 +188,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Las carreras y estudios miran sobre todo a Europa y Norteamérica y a equipos con computadora; no se revisaron planes de Asia, África ni Brasil.
 
 ## Temas que faltan
-- Entornos: terreno, naturaleza, arquitectura e interiores.
 - Luz, cámara e imagen: encuadre y lenguaje del cine.
 - Animación: principios, cuerpo, manos, cara y captura.
 - Efectos visuales, por familia.
