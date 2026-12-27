@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay dieciséis hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara y la animación. Las tres primeras tandas están repasadas; la cuarta, lo que responde, está en la cola: los efectos, la música, la interfaz, el combate, la IA de los personajes y el clima.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay diecisiete hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación y los efectos visuales. Las tres primeras tandas están repasadas; de la cuarta, lo que responde, quedan en la cola: la música, la interfaz, el combate, la IA de los personajes y el clima.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -124,6 +124,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 ### WJ-I4 — La cuarta tanda
 **Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
 
+**Los efectos visuales (E-57, 2026-12-27):** `juegos/efectos-visuales.md`, con su evaluador (`docs/evidencia/E-57.md`, dos vueltas); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: los dos enlaces de la guía de League (la nota y el PDF) ya redirigen a la portada, se citan las copias de archive.org; el PDF pesa y tarda varios minutos en bajar.
+
 ## Próximo paso
-Las seis páginas de la cuarta tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez, empezando por los efectos visuales. Al terminar, el chat del proyecto repasa y encarga la quinta.
+Las cinco páginas que quedan de la cuarta tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez, empezando por la música. Al terminar, el chat del proyecto repasa y encarga la quinta.
 **Leer antes:** `plan.md`.
