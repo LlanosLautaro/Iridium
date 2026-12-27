@@ -141,12 +141,13 @@ export function mensajeDeAvisos(e: Encargo, avisos: readonly Aviso[], proyecto: 
   return avisos.map((a) => avisoEnTexto(a, e, proyecto)).join('\n\n')
 }
 
+const PARTE = `${ENCABEZADO}ya puede entrar a la carpeta del proyecto.\n${NO_LO_ESCRIBIO}.\n\n`
 /**
  * El que lo despierta entre una parte y otra. Empieza como los que despiertan al chat del proyecto: se ve como una línea
  * de Iridium, igual si sigue en su conversación, si se resume o si empieza otra.
  */
 export const mensajeDeParte = (e: Encargo, proyecto: string): string =>
-  `${ENCABEZADO}ya puede entrar a la carpeta del proyecto.\n${NO_LO_ESCRIBIO}.\n\n${mensajeDeAvisos(e, e.avisos, proyecto)}`
+  `${PARTE}${mensajeDeAvisos(e, e.avisos, proyecto)}`
 
 /** El encargo entero, con los turnos y los programas que tiene: lo que recibe otra conversación para seguirlo (D-422). */
 export function mensajeParaSeguir(e: Encargo, d: DatosEncargos): string {
@@ -165,7 +166,7 @@ export function mensajeParaSeguir(e: Encargo, d: DatosEncargos): string {
 }
 
 const DE_IRIDIUM = [
-  /^Encargo E-\d+: /,
+  /^Encargo E-\d+: [\s\S]*? \(frente [^\n]*, `docs\/modulos\//,
   /^El encargo E-\d+ se cortó sin terminar\. /,
   /^Ya tienes la carpeta del proyecto \(`/,
   /^Terminó «[\s\S]*»\. Mira cómo salió con `correr`/,
@@ -175,6 +176,51 @@ const DE_IRIDIUM = [
 ]
 /** Si a la IA de un frente se lo escribió Iridium, no el usuario. */
 export const esDeEncargos = (texto: string): boolean => DE_IRIDIUM.some((x) => x.test(texto))
+
+/** Donde empieza lo que se le suma a una conversación nueva (`relevo.ts`), que no es parte del aviso. */
+const RELEVO = '\n\n## De dónde vienes\nEsta conversación sigue a otra'
+/** Cada aviso y cómo se cuenta, con las palabras de quien lee la conversación. */
+const CUENTA: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/El encargo (E-\d+) se cortó sin terminar\. /g, (m) => `el encargo ${m[1]} se cortó y tiene que seguirlo`],
+  [/Ya tienes la carpeta del proyecto \(`/g, () => 'ya puede entrar a la carpeta del proyecto'],
+  [/Terminó «([\s\S]*?)»\. Mira cómo salió con `correr`/g, (m) => `terminó «${corto(m[1])}»`],
+  [
+    /No se te pudo dar la carpeta: ([\s\S]*?)\. Arréglalo en tu copia/g,
+    (m) => `no se le pudo dar la carpeta: ${corto(m[1])}`,
+  ],
+  [
+    /El usuario abrió ([\s\S]*?) en la PC\. Guarda lo tuyo/g,
+    (m) => `abriste ${corto(m[1])} y tiene que soltar la carpeta`,
+  ],
+  [
+    /Terminaste de responder sin cerrar el encargo (E-\d+) /g,
+    (m) => `respondió sin cerrar el encargo ${m[1]}`,
+  ],
+]
+function corto(texto = ''): string {
+  const t = texto.replace(/\s+/g, ' ').trim()
+  return t.length > 140 ? `${t.slice(0, 140).trimEnd()}…` : t
+}
+
+/** Lo que Iridium le escribió a la IA de un frente: su línea y el mensaje entero (T-360); null si no es suyo. */
+export function leerDeEncargos(texto: string): { linea: string; entero: string } | null {
+  const parte = texto.startsWith(PARTE)
+  if (!parte && !esDeEncargos(texto)) return null
+  // El de entre una parte y otra lleva delante lo que lo hace una línea: el aviso viene después.
+  const entero = (texto.split(RELEVO)[0] ?? texto).slice(parte ? PARTE.length : 0).trim()
+  const titulo = /^Encargo E-\d+: ([\s\S]*?) \(frente /.exec(entero)?.[1]
+  if (titulo !== undefined) {
+    const otraVez = entero.includes('\n\nEste encargo ya se había empezado y su conversación se perdió')
+    return {
+      linea: `Iridium le ${otraVez ? 'volvió a dar' : 'dio'} a la IA el encargo «${corto(titulo)}»`,
+      entero,
+    }
+  }
+  const cuentas = CUENTA.flatMap(([regla, cuenta]) =>
+    [...entero.matchAll(regla)].map((m) => ({ donde: m.index, cuenta: cuenta(m) })),
+  ).sort((a, b) => a.donde - b.donde)
+  return { linea: `Iridium le contó a la IA: ${cuentas.map((c) => c.cuenta).join('; ')}`, entero }
+}
 
 /** El que retoma uno que se cortó o se frenó, en su misma conversación. */
 export function mensajeRetomar(e: Encargo, tieneLaCarpeta: boolean, proyecto: string): string {

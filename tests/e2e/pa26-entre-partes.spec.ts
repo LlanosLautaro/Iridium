@@ -201,7 +201,19 @@ test('vencida y pesada: el frente sigue en otra conversación y su encargo termi
   const nueva = win.locator('.linea-aviso.nueva')
   await expect(nueva).toContainText('la IA sigue en una conversación nueva con ')
   // Lo de antes sigue a la vista, y el aviso no aparece como escrito por el usuario.
-  await expect(win.locator('.turno.usuario')).toHaveCount(1)
+  await expect(win.locator('.turno.usuario')).toHaveCount(0)
+  // El encargo es una línea de Iridium que se despliega (T-360).
+  const linea = win.getByRole('button', { name: 'Iridium le dio a la IA el encargo «La pistola»' })
+  await expect(linea).toHaveAttribute('aria-expanded', 'false')
+  await expect(win.getByText('Que dispare')).toHaveCount(0)
+  await linea.focus()
+  await linea.press('Enter')
+  await expect(linea).toHaveAttribute('aria-expanded', 'true')
+  await expect(win.getByRole('heading', { name: 'Qué lograr' })).toBeVisible()
+  await linea.scrollIntoViewIfNeeded()
+  await win.screenshot({ path: 'test-results/t360-encargo.png' })
+  await linea.click()
+  await expect(win.getByText('Que dispare')).toHaveCount(0)
   await expect.poll(async () => (await encargo()).chat, { timeout: 20_000 }).not.toBe(antes)
   await win.screenshot({ path: 'test-results/pa26-nueva.png' })
   await terminarlo(app, win, copia)
@@ -240,7 +252,9 @@ test('vencida y pesada, al terminar un programa: también sigue en otra', async 
       timeout: 90_000,
     },
   )
-  await expect(win.getByText(/Terminó «ping/)).toHaveCount(1)
+  await expect(
+    win.locator('.linea-aviso', { hasText: 'Iridium le contó a la IA: terminó «ping' }),
+  ).toHaveCount(1)
   await expect.poll(async () => (await encargo()).chat, { timeout: 20_000 }).not.toBe(antes)
   await win.screenshot({ path: 'test-results/pa27-programa.png' })
   // Lo cierra mientras trabaja: si contesta sin cerrarlo, Iridium le insiste y al final lo frena.

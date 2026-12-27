@@ -31,6 +31,7 @@ import {
 } from '../../compartido/puente'
 import { type Aviso, dondeDe, leerMensajeDelControl, mensajeDelControl } from '../core/control'
 import { leerDespertar } from '../core/director'
+import { esDeEncargos, leerDeEncargos } from '../core/encargos-textos'
 import { frenteDeObjeto } from '../core/paralelo'
 import {
   type Dicho,
@@ -338,10 +339,15 @@ export class Conversaciones {
     return `e${this.siguiente++}`
   }
 
-  /** La línea gris de un mensaje con que Iridium despertó al chat (D-416); null si es otro. */
-  private lineaDeDespertar(texto: string): Entrada | null {
-    const cuenta = leerDespertar(texto)
-    return cuenta === null ? null : { tipo: 'desperto', id: this.id(), texto: cuenta }
+  /** La línea gris de un mensaje que escribió Iridium: al chat (D-416) o a un frente (T-360); null si es otro. */
+  private lineaDeIridium(p: Proyecto, texto: string, cuando: number | null): Entrada | null {
+    const suyo = leerDeEncargos(texto)
+    if (!suyo) {
+      const cuenta = leerDespertar(texto)
+      return cuenta === null ? null : { tipo: 'desperto', id: this.id(), texto: cuenta, cuando }
+    }
+    const entero = { texto: suyo.entero, html: p.html(suyo.entero) }
+    return { tipo: 'desperto', id: this.id(), texto: suyo.linea, cuando, entero }
   }
 
   private entradaDe(p: Proyecto, m: MensajeMotor): Entrada {
@@ -361,7 +367,7 @@ export class Conversaciones {
         const crudo = escrito.startsWith(AVISO_DETENIDA)
           ? escrito.slice(AVISO_DETENIDA.length).trim()
           : escrito
-        const desperto = this.lineaDeDespertar(crudo)
+        const desperto = this.lineaDeIridium(p, crudo, m.cuando)
         if (desperto) return desperto
         // Los adjuntos (PA-5): los bloques de Iridium del principio (después del comando, si empieza con uno) y las fotos.
         const comando = comandoDe(crudo) !== null
@@ -574,7 +580,7 @@ export class Conversaciones {
     }
     const antes = p.id
     p.frente = null
-    if (ultima) p.titulo = ultima.titulo
+    if (ultima) p.titulo = await this.tituloDe(ultima, lista, (await this.d.registro.de(ultima.id))?.sigueDe)
     if (p.cargado && ultima?.id === p.id) {
       if (ultima.modificada === p.modificada || !tocadaDespues(ultima.modificada, p.usoCentro)) return
     }
@@ -740,7 +746,7 @@ export class Conversaciones {
         const r = await this.d.registro.de(c.id)
         return {
           id: c.id,
-          titulo: c.titulo ?? 'Conversación sin título',
+          titulo: (await this.tituloDe(c, guardadas, r?.sigueDe)) ?? 'Conversación sin título',
           modificada: c.modificada,
           origen: r?.empezadaEn === 'iridium' ? ('iridium' as const) : ('vscode' as const),
           // La empezó Iridium solo: el avance solo o el arranque del período (Q-354).
@@ -952,6 +958,7 @@ export class Conversaciones {
                     reintentar,
                     ...(pedidos.length ? { adjuntos: pedidos } : {}),
                     enviado: false,
+                    ...(reintentar && esDeEncargos(reintentar) ? { deIridium: true as const } : {}),
                   }
                 : {
                     tipo: 'aviso',
@@ -1006,7 +1013,7 @@ export class Conversaciones {
         if (p.id) this.marcarEnCurso(p.id, p)
       }
       p.envios++
-      const linea = this.lineaDeDespertar(texto)
+      const linea = this.lineaDeIridium(p, texto, this.ahora())
       // Si antes la resume, la línea sale cuando de verdad se le cuenta.
       this.emitir(
         p,

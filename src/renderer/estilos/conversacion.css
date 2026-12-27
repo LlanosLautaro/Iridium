@@ -555,6 +555,28 @@
   color: var(--texto-2);
 }
 
+/* Lo que Iridium le escribió a un frente (T-360): la línea se despliega y el mensaje va debajo, sobre el riel. */
+.de-iridium > button {
+  margin-top: 0;
+  text-align: left;
+}
+.de-iridium > button:hover {
+  color: var(--texto);
+}
+.de-iridium > button > .ic:last-child {
+  transition: transform var(--dur-hover) var(--sale);
+}
+.de-iridium[data-abierto] > button > .ic:last-child {
+  transform: rotate(90deg);
+}
+.de-iridium > .entero {
+  overflow-wrap: anywhere;
+  margin-top: var(--esp-2);
+  padding-left: var(--esp-3);
+  border-left: 2px solid var(--borde-fuerte);
+  color: var(--texto-2);
+}
+
 /* W-12: lo que el control le devolvió a la IA. En gris: le habla a la IA, no al usuario (D-100). */
 .control-ia {
   margin-top: var(--esp-2);

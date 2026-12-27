@@ -102,7 +102,11 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-27, lo que Iridium le escribe a un frente se ve como suyo (T-360, avance solo):** el encargo y los avisos son una línea que se despliega, también al reabrir y en un frente terminado. Pruebas: `pa26-entre-partes` (Vitest y Playwright). Informe: `evidencia/T-360.md`. Detalle: `modulos/paralelo/estado.md` › T-360.
+
 **2026-12-27, dos guías de juegos en la Biblioteca (T-364, PL-I14, avance solo):** diseñar un mapa, y esqueletos y animaciones, de lo que investigó un proyecto. Detalle: `modulos/plantillas/estado.md` › PL-I14.
+
+**2026-12-26, tus ideas aprobadas ya están en la ruta de su frente:** T-342 (seguir con Codex sin uso de Claude), T-344 (un frente que espera a otro), T-346 (F8 en juegos), T-349 (un mouse propio para la IA), T-361 y T-362 (guías para la Biblioteca) y T-363 (el framework más liviano). Siguen sin tu sí o tu no, entre otras, T-338, T-350, T-356 y T-318 (usar un estilo de la Biblioteca en un proyecto); recomiendo aprobarlas.
 
 **2026-12-26, la noche avanza en todos los proyectos (T-358, D-425):** los encargos de tu juego ya no frenan a los demás, y una versión nueva en espera los frena media hora como mucho. Ajustes › Capacidades y el cartel del Enjambre dicen por qué el avance solo no toma nada.
 

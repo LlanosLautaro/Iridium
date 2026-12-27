@@ -834,7 +834,8 @@ export function conversacionCelular(
     .map((e, i, xs) => entradaCelular(e, trabaja && i === xs.length - 1))
     .filter((e): e is EntradaCelular => e !== null)
   let ultimoTuyo: number | null = null
-  for (const e of todas) if (e.tipo === 'usuario' && e.cuando !== null) ultimoTuyo = e.cuando
+  for (const e of todas)
+    if ((e.tipo === 'usuario' || e.tipo === 'desperto') && e.cuando !== null) ultimoTuyo = e.cuando
   return {
     proyecto,
     estado,

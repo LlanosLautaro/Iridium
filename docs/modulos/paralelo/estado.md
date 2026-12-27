@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-27, T-360 hecha:** en la pestaña de un frente, el encargo y los avisos de Iridium son una línea suya que se despliega, y lo tuyo se distingue. No te pide ninguna prueba. Sigue T-355 (PA-I29).
 **2026-12-27, la ruta ordenada para que avance sola:** entraron los dos pedidos de un juego, T-355 y T-357; PA-I21 y PA-I24 quedaron en dos pasos cada una. Nada de lo que sigue espera una respuesta tuya.
 **2026-12-26, T-358 hecha (D-425):** los encargos ya no frenan el avance solo en los demás proyectos y la espera por una versión nueva tiene límite; se ve por qué no toma nada. También tus R-237, R-238 y Q-585 (D-426): el reloj de cada chat muestra solo lo suyo. Q-582 y Q-583, todo bien. Sigue PA-I21.
 **2026-12-26, PA-I28 hecha (T-365, T-366, D-423):** cada encargo se entrega con las mismas partes, Iridium no lo deja cerrar si falta una y el Director compara con lo que encargó. Su IA lee una guía corta en vez del framework entero. No te pide ninguna prueba. Sigue T-358.
@@ -140,7 +141,7 @@
 - [x] Construir las pestañas del chat, una por frente (T-354, PA-I25, Q-585)
 - [x] La entrega de un encargo con partes fijas, revisada, y su guía corta (T-365, T-366, PA-I28)
 - [x] Que la noche avance en todos los proyectos: los encargos y una versión nueva en espera no frenan el avance solo (T-358)
-- [ ] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360, chico, sola)
+- [x] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360)
 - [ ] Pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar (T-355, PA-I29, mediano, sola)
 - [ ] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, mediano, sola)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
@@ -189,6 +190,21 @@
 ### T-358 — La noche avanza en todos los proyectos (2026-12-26, D-425, D-426)
 - **Hecho:** quién cuenta como IA tuya (`app/avance.ts` › `porEncargos`), la espera con límite (`core/avance.ts` › `esperarVersion`) y por qué no toma nada (`estado()`, que ven Ajustes y el cartel del Enjambre). El reloj de cada chat, con lo suyo (`app/conversacion.ts` › `lista`), y las pestañas que esperan, con ×.
 - **Verificado:** las pruebas de reglas (3065 pasan, 1 salteada), los tipos y el armado. De pantalla se corrieron las de lo que cambió, no la suite entera: pasan; la del borde de la columna de los frentes (`pa10-enjambre`) falló una vez corriendo junto a las demás y sola pasó dos de dos. El evaluador aparte (`evidencia/T-358.md`) dio por buenos 9 de 10 criterios; lo que faltaba del cuarto (decir la noche en que no había nada para tomar) se arregló después, con su prueba, sin que lo volviera a mirar.
+
+### T-360 — Lo que Iridium le escribe a un frente (2026-12-27, avance solo)
+Los criterios:
+- El encargo se ve como una línea gris de Iridium con su título, no como un mensaje tuyo.
+- La línea se despliega, con el mouse y con el teclado, para leer el mensaje entero con su formato.
+- Los avisos que vienen después también son líneas de Iridium que dicen qué pasó, y se despliegan.
+- Lo que escribes tú se sigue viendo como tuyo.
+- Al reabrir la app, y en un frente terminado, se ve igual.
+- La conversación se titula «Encargo E-n: …», sin el resto del texto.
+- La respuesta de la IA sigue diciendo cuánto trabajó.
+
+- **Hecho:** `leerDeEncargos` (`core/encargos-textos.ts`) saca la línea y el mensaje entero; la conversación los lleva en la entrada `desperto`, con su hora. En «Conversaciones anteriores», la que sigue a otra se llama como la primera.
+- **El evaluador, dos vueltas** (`evidencia/T-360.md`): encontró que «ya puede entrar a la carpeta» no se desplegaba y que la lista mostraba texto interno como título. Arregladas y vueltas a mirar. En la segunda vio que la cabecera perdía el título al reabrir la app: arreglado, con su prueba automática, sin otra vuelta del evaluador.
+- **Verificado:** los tipos, el lint, la suite entera (3071 pruebas) y 24 con la app abierta.
+- **Límites:** en el celular la línea se ve, pero no se despliega. Al reabrir la app no se dice cuánto trabajó la IA en lo de antes, tampoco en respuesta a un mensaje tuyo: ya era así.
 
 ### PA-I28 — La entrega ordenada y la guía corta (2026-12-26, T-365, T-366, D-423)
 Tus dos ideas del chat, unidas. Los criterios:
@@ -517,7 +533,7 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-T-360, los mensajes de Iridium a un frente como líneas suyas. Después, la ruta en orden: T-355 (PA-I29) y PA-I21 en dos partes, primero la lista de candidatos y después repartir. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+T-355 (PA-I29): pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar. Después, PA-I21 en dos partes, primero la lista de candidatos y después repartir. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
-**Leer antes:** para T-360, `src/main/core/encargos-textos.ts`; para T-355 y T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.
+**Leer antes:** para T-355 y T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

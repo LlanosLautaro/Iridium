@@ -4,7 +4,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Entrada } from '../src/compartido/puente'
 import { Conversaciones } from '../src/main/app/conversacion'
 import { leerDespertar } from '../src/main/core/director'
@@ -24,6 +24,7 @@ import {
 import {
   esDeEncargos,
   leerBorrador,
+  leerDeEncargos,
   mensajeDeAvisos,
   mensajeDeEncargo,
   mensajeDeParte,
@@ -109,13 +110,51 @@ it('lo que Iridium le escribe a un frente no pasa por escrito por el usuario', (
     ...avisos.map((a) => mensajeDeAvisos(e, [a], P)),
   ]
   for (const t of suyos) expect(esDeEncargos(t), t).toBe(true)
-  for (const t of ['Terminó «La plaza», mira', 'El usuario abrió la puerta', 'Encargo nuevo: el arco'])
+  for (const t of [
+    'Terminó «La plaza», mira',
+    'El usuario abrió la puerta',
+    'Encargo nuevo: el arco',
+    'Encargo E-1: cambia el color',
+  ])
     expect(esDeEncargos(t), t).toBe(false)
   const parte = mensajeDeParte({ ...e, avisos: [{ por: 'turno', parte: true }] }, P)
   expect(leerDespertar(parte)).toBe('Iridium le contó a la IA: ya puede entrar a la carpeta del proyecto')
   expect(
     loHablado([...suyos, parte].map((texto) => ({ tipo: 'usuario' as const, texto, cuando: null }))),
   ).toEqual([])
+})
+
+it('cada uno se cuenta en una línea, con el mensaje entero aparte (T-360)', () => {
+  const e = suyo(trabajando())
+  const linea = (t: string) => leerDeEncargos(t)?.linea
+  const aviso = (por: Aviso['por'], detalle?: string) =>
+    mensajeDeAvisos(e, [{ por, ...(detalle ? { detalle } : {}) }], P)
+  const encargo = mensajeDeEncargo(e, { proyecto: P })
+  expect(leerDeEncargos(encargo)).toEqual({
+    linea: `Iridium le dio a la IA el encargo «${e.titulo}»`,
+    entero: encargo,
+  })
+  // Perdió su conversación: el encargo entero y, detrás, lo que se le iba a decir.
+  const otraVez = `${mensajeDeEncargo(e, { proyecto: P, sigue: true })}\n\n${aviso('turno')}`
+  expect(linea(otraVez)).toBe(`Iridium le volvió a dar a la IA el encargo «${e.titulo}»`)
+  const cuenta = (x: string) => `Iridium le contó a la IA: ${x}`
+  expect(linea(aviso('turno'))).toBe(cuenta('ya puede entrar a la carpeta del proyecto'))
+  expect(linea(aviso('programa', 'probar todo'))).toBe(cuenta('terminó «probar todo»'))
+  expect(linea(aviso('negado', 'a.ts choca. Lo cambió otro'))).toBe(
+    cuenta('no se le pudo dar la carpeta: a.ts choca. Lo cambió otro'),
+  )
+  expect(linea(aviso('soltar', 'Unreal'))).toBe(cuenta('abriste Unreal y tiene que soltar la carpeta'))
+  expect(linea(aviso('cerrar'))).toBe(cuenta(`respondió sin cerrar el encargo ${e.id}`))
+  const parte = mensajeDeParte({ ...e, avisos: [{ por: 'turno', parte: true }] }, P)
+  expect(leerDeEncargos(parte)).toEqual({
+    linea: cuenta('ya puede entrar a la carpeta del proyecto'),
+    entero: aviso('turno'),
+  })
+  // Varios a la vez, en su orden.
+  expect(linea(`${mensajeRetomar(e, true, P)}\n\n${aviso('programa', 'probar')}`)).toBe(
+    cuenta(`el encargo ${e.id} se cortó y tiene que seguirlo; terminó «probar»`),
+  )
+  expect(leerDeEncargos('Que sea turquesa')).toBeNull()
 })
 
 describe('en su conversación', () => {
@@ -212,20 +251,25 @@ describe('en su conversación', () => {
     for (const x of ['Que dispare', 'mira en git', 'El usuario: Que sea turquesa', 'Tú: '])
       expect(mensaje).toContain(x)
     expect(mensaje).not.toContain('El usuario: Encargo')
-    const vista = ['usuario', 'usuario', 'nueva', 'desperto']
+    const vista = ['desperto', 'usuario', 'nueva', 'desperto']
     const antes = await c.abrir(copia)
     expect(forma(antes.entradas)).toEqual(vista)
     expect(antes.entradas.find((e) => e.tipo === 'aviso')).toMatchObject({
       texto: expect.stringContaining('conversación nueva con opus'),
     })
-    const otra = await armar(motor).abrir(copia)
+    // Con la PC cargada, lo que se guarda al terminar tarda un poco más.
+    const otra = await vi.waitFor(async () => {
+      const reabierta = armar(motor)
+      expect(forma((await reabierta.abrir(copia)).entradas)).toEqual(vista)
+      // Al mirarla de nuevo conserva su título (lo encontró el evaluador de T-360).
+      return reabierta.abrir(copia)
+    }, 5000)
     expect(otra.id).toBe(nueva)
-    expect(forma(otra.entradas)).toEqual(vista)
     // Terminado el encargo, su pestaña la muestra entera, con el título de la primera.
     const leida = await armar(motor).leerDeCopia('C:/Alfa', { nombre: 'Armas', carpeta: copia })
     expect(forma(leida?.entradas ?? [])).toEqual(vista)
     expect(leida?.titulo).toBe(otra.titulo)
-    expect(leida?.titulo).toMatch(/^Encargo E-1/)
+    expect(leida?.titulo).toBe('Encargo E-1: La pistola')
   })
 
   it('viva y muy pesada: la resume, con lo del encargo, y después le avisa', async () => {
@@ -236,7 +280,7 @@ describe('en su conversación', () => {
     await mandar(c, PARTE, { encargo: ENCARGO, entrePartes: true })
     expect(c.idDe(copia)).toBe(id)
     expect(await enviados(motor, id)).toEqual([ENCARGO, MENSAJE_RESUMIR_FRENTE, PARTE])
-    expect(forma((await c.abrir(copia)).entradas)).toEqual(['usuario', 'resumida', 'desperto'])
+    expect(forma((await c.abrir(copia)).entradas)).toEqual(['desperto', 'resumida', 'desperto'])
   })
 
   it.each([
@@ -267,6 +311,17 @@ describe('en su conversación', () => {
       const [mensaje] = await enviados(motor, nueva)
       expect(mensaje).toMatch(/^Terminó «probar»/)
       for (const x of ['Que dispare', 'mira en git', 'Tú: ']) expect(mensaje).toContain(x)
+      // En la lista, las que siguen a otra se llaman como la primera.
+      for (const x of await c.lista(copia)) expect(x.titulo).toBe('Encargo E-1: La pistola')
+      // Se ve igual al momento que al reabrir, sin lo que recibió la conversación nueva (T-360).
+      for (const cual of [c, armar(motor)]) {
+        const ultima = (await cual.abrir(copia)).entradas.findLast((e) => e.tipo === 'desperto')
+        expect(ultima).toMatchObject({
+          texto: 'Iridium le contó a la IA: terminó «probar»',
+          cuando: expect.any(Number),
+          entero: { texto: PROGRAMA },
+        })
+      }
     }
   })
 })

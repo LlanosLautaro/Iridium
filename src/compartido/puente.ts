@@ -1065,6 +1065,8 @@ export type Entrada =
       reintentar: string | null
       adjuntos?: AdjuntoPedido[]
       enviado: boolean
+      /** Lo que no se envió era de Iridium, no del usuario (T-360). */
+      deIridium?: true
     }
   /** `codex`: el uso que se agotó es el de Codex (OA-I4). */
   | { tipo: 'uso-agotado'; id: string; libera: number | null; codex?: true }
@@ -1079,8 +1081,17 @@ export type Entrada =
    * procesa en otro turno; `codigos`, los que nombró.
    */
   | { tipo: 'llego'; id: string; codigos: string[] }
-  /** Iridium despertó al chat del proyecto porque terminaron o se frenaron sus encargos (D-416); `texto`, qué le contó. */
-  | { tipo: 'desperto'; id: string; texto: string }
+  /**
+   * Lo que Iridium le escribió a la IA: al chat del proyecto, porque terminaron o se frenaron sus encargos (D-416); a la
+   * de un frente, su encargo y sus avisos (T-360). `texto`, qué le contó; `entero`, el mensaje para leerlo desplegado.
+   */
+  | {
+      tipo: 'desperto'
+      id: string
+      texto: string
+      cuando: number | null
+      entero?: { texto: string; html: string }
+    }
 
 /** Una cosa mal escrita que encontró el control: dónde (`docs/estado.md:12`) y qué arreglar. */
 export interface AvisoControl {

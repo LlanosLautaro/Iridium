@@ -204,7 +204,9 @@ export function sinNovedades(texto: string): string {
 export function tituloSinLoDeIridium(crudo: string | null | undefined): string | null {
   const texto = sinNovedades((crudo ?? '').trim())
   if (texto.startsWith(NOVEDADES_DESDE)) return null
-  return leerDespertar(texto) ?? (texto || null)
+  // La de un frente se llama como su encargo, sin el resto del mensaje (T-360).
+  const encargo = /^(Encargo E-\d+: .+?) \(frente /.exec(texto)?.[1]
+  return leerDespertar(texto) ?? encargo ?? (texto || null)
 }
 
 /** D-027: una conversación que se tocó fuera del Centro hace menos de esto puede estar abierta en VS Code. */

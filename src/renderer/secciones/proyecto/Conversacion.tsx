@@ -98,7 +98,9 @@ const posiciones = new Map<string, { arriba: number; alFinal: boolean }>()
 
 /** El título de una conversación que Claude Code todavía no nombró: su primer mensaje, como hace él. */
 function primerMensaje(entradas: readonly Entrada[]): string | null {
-  const e = entradas.find((x) => x.tipo === 'usuario')
+  const e = entradas.find((x) => x.tipo === 'usuario' || (x.tipo === 'desperto' && x.entero))
+  if (e?.tipo === 'desperto')
+    return e.entero?.texto.split(' (frente ')[0]?.replace(/\s+/g, ' ').trim().slice(0, 120) || null
   if (e?.tipo !== 'usuario') return null
   const sinCitas = leerCitas(e.texto)
   const com = leerMensaje(e.texto) ?? (sinCitas.citas[0] ? leerMensaje(sinCitas.citas[0]) : null)
@@ -128,7 +130,7 @@ type Turno =
   | { quien: 'ia'; clave: string; entradas: EntradaIa[] }
   /** El evaluador aparte (D-358): habla con su propia burbuja, entre lo que la IA dice antes y después. */
   | { quien: 'evaluador'; clave: string; entrada: ConEvaluador }
-  /** Iridium despertó a la IA (D-416): una línea suya, que no parece ni un mensaje tuyo ni de la IA. */
+  /** Iridium le escribió a la IA (D-416, T-360): una línea suya, que no parece ni un mensaje tuyo ni de la IA. */
   | { quien: 'iridium'; clave: string; entrada: Extract<Entrada, { tipo: 'desperto' }> }
 
 /**
@@ -504,9 +506,13 @@ function SinSesion({ entrada, ruta }: { entrada: Extract<Entrada, { tipo: 'sin-s
   const [reintentando, setReintentando] = useState(false)
   // Sin Claude se puede seguir con Codex, si tiene sesión (T-341): va en una nueva, con lo último que se escribió.
   const hayCodex = usarEstado((s) => s.motor.codex !== undefined && (s.motor.modelosCodex?.length ?? 0) > 0)
-  const ultimo = usarEstado((s) => s.conversaciones[ruta]?.entradas.findLast((e) => e.tipo === 'usuario'))
-  const paraCodex = entrada.enviado ? (ultimo?.tipo === 'usuario' ? ultimo : null) : null
-  const textoCodex = entrada.reintentar ?? paraCodex?.texto
+  const ultimo = usarEstado((s) =>
+    s.conversaciones[ruta]?.entradas.findLast((e) => e.tipo === 'usuario' || e.tipo === 'desperto'),
+  )
+  const paraCodex = entrada.enviado && ultimo?.tipo === 'usuario' ? ultimo : null
+  // En un frente, lo último puede ser lo que le escribió Iridium (T-360).
+  const deIridium = entrada.enviado && ultimo?.tipo === 'desperto' ? ultimo.entero?.texto : undefined
+  const textoCodex = entrada.reintentar ?? paraCodex?.texto ?? deIridium
   return (
     <div
       className={`recuadro falla-ia${conSesion ? '' : ' error'}`}
@@ -526,7 +532,9 @@ function SinSesion({ entrada, ruta }: { entrada: Extract<Entrada, { tipo: 'sin-s
               ? 'Termina de entrar en el navegador; si Claude pide un código, pégalo en la ventana que se abrió. Iridium lo nota solo.'
               : 'Inicia sesión con tu cuenta de Claude: se abre el navegador, como desde la extensión de VS Code.'}
         </span>
-        {entrada.reintentar && <span className="nota">Lo que escribiste: «{entrada.reintentar}»</span>}
+        {entrada.reintentar && !entrada.deIridium && (
+          <span className="nota">Lo que escribiste: «{entrada.reintentar}»</span>
+        )}
         <div className="acciones-recuadro">
           {!conSesion && (
             <button
@@ -1047,6 +1055,39 @@ function MensajePropio({
   )
 }
 
+/** Lo que Iridium le escribió a la IA: una línea gris; si es de un encargo, se despliega para leerlo entero (T-360). */
+function DeIridium({ entrada }: { entrada: Extract<Entrada, { tipo: 'desperto' }> }) {
+  const [abierto, setAbierto] = useState(false)
+  if (!entrada.entero)
+    return (
+      <p className="turno linea-aviso llego">
+        <Icono nombre="pendientes" />
+        {entrada.texto}
+      </p>
+    )
+  return (
+    <div className="turno de-iridium" data-abierto={abierto || undefined}>
+      <button
+        type="button"
+        className="linea-aviso llego"
+        aria-expanded={abierto}
+        onClick={() => setAbierto(!abierto)}
+      >
+        <Icono nombre="pendientes" />
+        <span>{entrada.texto}</span>
+        <Icono nombre="chev" />
+      </button>
+      {abierto && (
+        <div
+          className="texto-doc conversacion entero"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: lo arma markdown-it en el proceso principal, sin HTML crudo.
+          dangerouslySetInnerHTML={{ __html: entrada.entero.html }}
+        />
+      )}
+    </div>
+  )
+}
+
 /**
  * Los mensajes del hilo. Aparte y memorizados: si no, cada letra del campo redibujaba toda la conversación (con 500
  * mensajes, 51 ms por tecla; hito 8, Defecto 11).
@@ -1068,10 +1109,7 @@ const Turnos = memo(function Turnos({
         t.quien === 'evaluador' ? (
           <Evaluador key={t.clave} h={t.entrada} />
         ) : t.quien === 'iridium' ? (
-          <p key={t.clave} className="turno linea-aviso llego">
-            <Icono nombre="pendientes" />
-            {t.entrada.texto}
-          </p>
+          <DeIridium key={t.clave} entrada={t.entrada} />
         ) : t.quien === 'usuario' ? (
           <div key={t.clave} className="turno usuario">
             <MensajePropio ruta={ruta} texto={t.entrada.texto} adjuntos={t.entrada.adjuntos} quien={yo} />
@@ -1089,7 +1127,7 @@ const Turnos = memo(function Turnos({
             enCurso={trabajando && i === turnos.length - 1}
             desde={(() => {
               const antes = turnos[i - 1]
-              return antes?.quien === 'usuario' ? antes.entrada.cuando : null
+              return antes?.quien === 'usuario' || antes?.quien === 'iridium' ? antes.entrada.cuando : null
             })()}
           />
         ),
@@ -1110,9 +1148,8 @@ function useFinDeTurno(
 ): Animacion {
   const pendientes = usarEstado((s) => s.pendientes[ruta])
   const sinResponder = usarEstado((s) => tarjetaDe(s.lista, ruta)?.preguntas.sinResponder ?? 0)
-  // Lo que pasó en el último turno: desde el último mensaje del usuario.
-  let desde = c.entradas.length - 1
-  while (desde >= 0 && c.entradas[desde]?.tipo !== 'usuario') desde--
+  // Lo que pasó en el último turno: desde el último mensaje del usuario o de Iridium.
+  const desde = c.entradas.findLastIndex((e) => e.tipo === 'usuario' || e.tipo === 'desperto')
   const ultimo = c.entradas.slice(desde + 1)
   const detenida = ultimo.some((e) => e.tipo === 'aviso' && (e.clase === 'detenida' || e.clase === 'error'))
   const fin = ficha?.estado === 'error' ? 'error' : detenida ? 'detenida' : 'bien'
