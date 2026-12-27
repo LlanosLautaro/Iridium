@@ -21,13 +21,13 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una ya hecha (los mundos). La primera tanda son tres, por encargos de investigación con Sonnet y su evaluador; van de a una. Ya están dos: el mapa (`juegos/disciplinas.md`) y el diseño de juegos (`juegos/diseno-de-juegos.md`); sigue el sonido.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una ya hecha (los mundos). La primera tanda son tres, por encargos de investigación con Sonnet y su evaluador; van de a una. Ya están las tres: el mapa (`juegos/disciplinas.md`), el diseño de juegos (`juegos/diseno-de-juegos.md`) y el sonido (`juegos/sonido.md`); sigue el repaso.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
 - [x] El mapa: cómo se hace un videojuego y qué disciplinas tiene (T-377, mediano, sola)
 - [x] El diseño de juegos en general: sus reglas, marcos, dificultad y equilibrio, con casos de juegos (T-377, mediano, sola)
-- [ ] El sonido (T-377, mediano, sola)
+- [x] El sonido en general: qué hace, sus familias, cómo responde y cómo se comprueba, también para quien no oye (T-377, mediano, sola)
 - [ ] Repasar la primera tanda, corregir el plan y encargar la que sigue (T-377, chico, sola)
 - [ ] Qué es jugar: la historia de los juegos, el jugador, los controles y la sensación (T-377, grande, sola)
 - [ ] El relato y el lugar: la narrativa, los personajes, los niveles (T-377, grande, sola)
@@ -69,8 +69,16 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una y
 - Cada marco dice quién lo propuso y al menos una crítica.
 - Hay ejemplos de juegos de al menos seis géneros.
 
+**Además, los del sonido** (`juegos/sonido.md`, E-42):
+- Contesta: qué hace el sonido (informar, dar peso, emocionar, situar) y su teoría (dentro o fuera del mundo, escucha, percepción, silencio); las familias (ambiente, clima, pasos, objetos, armas, interfaz, voces) y qué pide cada una; de dónde salen y cómo se diseñan; cómo responde al juego; la mezcla; el orden; qué sale mal; cómo se comprueba, también para quien no oye; en qué no están de acuerdo.
+- En «Temas que faltan», cada familia y los casos que le cuelgan (el trueno, un disparo, los pasos).
+- No repite lo que ya explican `sonido-y-tension.md` y `sonidos-realistas.md` y las enlaza donde toca; la música, una frase.
+- Vale igual para un juego que no es realista.
+
+**El sonido (E-42, 2026-12-27):** `juegos/sonido.md`, con su evaluador (`docs/evidencia/E-42.md`, dos vueltas; lo último que marcó, el 11, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33).
+
 **El mapa (E-40, 2026-12-27):** `juegos/disciplinas.md`, con su evaluador (`docs/evidencia/E-40.md`, dos vueltas).
 
 ## Próximo paso
-El sonido, por su encargo. Al terminar, con las tres hechas, el chat del proyecto repasa y encarga la tanda que sigue (`plan.md` › En qué orden y cuántas a la vez).
+Con las tres de la primera tanda hechas, el chat del proyecto repasa y encarga la tanda que sigue (`plan.md` › En qué orden y cuántas a la vez).
 **Leer antes:** `plan.md`.
