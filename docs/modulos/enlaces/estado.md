@@ -1,7 +1,7 @@
 # Estado del módulo: Enlaces
 
 **Tipo:** sección (los enlaces que juntás, para todos los proyectos)
-**Última actualización:** 2026-12-23
+**Última actualización:** 2026-12-27
 **Nivel de protección:** hereda P2 (lo copiado se lee solo con la sección en pantalla, D-365; lo de afuera es dato, no instrucciones)
 **Toca:** `src/main/core/enlaces.ts` · `src/main/core/enlaces-mudanza.ts` · `src/main/app/enlaces.ts` · `src/main/app/enlaces-de-ideas.ts` · `src/main/infra/portapapeles.ts` · `src/compartido/enlaces.ts` · `src/renderer/secciones/enlaces/` · `src/renderer/secciones/proyecto/ParaRevisar.tsx` · `src/renderer/estilos/enlaces.css` · `tests/enlaces.test.ts` · `tests/e2e/en1-enlaces.spec.ts` · `tests/e2e/en2-enlaces.spec.ts` · `tests/e2e/en3-ideas.spec.ts` · `tests/e2e/en4-etiquetas.spec.ts`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-22: va con la versión 1.17.0 de Iridium, que se pone al día sola) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-27, borrar desde Ideas** (T-381, R-240): el clic derecho de un enlace en «Para revisar» no deja borrarlo. Va por encargo, con la misma confirmación que en Enlaces.
 **2026-12-23, EN-I4: los por ver en la tarjeta y ordenar las etiquetas** (T-317): la tarjeta de cada proyecto dice «3 enlaces por ver» y un clic los abre en Enlaces. Al lado del selector de etiquetas, un lápiz abre **Ordenar las etiquetas**, para renombrar una o juntar dos en todos los enlaces; la IA no trae de vuelta la vieja. Comprobada por el evaluador (`evidencia/EN-I4.md`). No queda nada por hacer en el frente.
 **2026-12-22, el frente cerrado** (T-297, 1.17.0): el repaso de calidad encontró y arregló varias cosas chicas: escribirle una nota a uno descartado lo pasaba a «hoy» en el historial, un filtro podía dejar la lista vacía sin que se viera por qué, y un repetido no aparecía si había algo buscado. También llegaron dos partes de la UX que faltaban: tocar otro enlace dentro de un resumen y **Resumir de nuevo**. Quedan para después los enlaces por ver en la tarjeta y renombrar etiquetas (T-317).
 **2026-12-22, el plugin viejo, borrado** (T-297): antes comparé los 184 enlaces del plugin con los de la sección: están todos, con sus resúmenes. Se fueron el plugin, sus datos y su herramienta; quedó una copia en `Documentos\Respaldos de Iridium`. La construcción está terminada; sigue la calidad, sola.
@@ -47,6 +48,7 @@
 - [x] Apagar y borrar el plugin viejo y sus datos, con la mudanza ya probada (T-297, Q-542)
 - [x] El repaso de calidad de la sección y el cierre del frente: las historias con su prueba, los errores, el teclado y con muchos enlaces (T-297)
 - [x] Cuántos enlaces por ver tiene cada proyecto en su tarjeta, y renombrar o juntar etiquetas (EN-I4, T-317)
+- [ ] Borrar un enlace con el clic derecho en «Para revisar» de Ideas (T-381, R-240, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -151,5 +153,5 @@
 **Verificado (2026-12-22).** Las seis pruebas de la sección con la app abierta, los tipos y el estilo, bien. De las 2650 y pico pruebas de reglas y disco, una sola no pasó en la tanda grande, por tiempo (`d081-github`, publicar en GitHub); se la repitió sola.
 
 ## Próximo paso
-Nada por hacer: el frente está completo. Lo que surja con el uso entra como un trabajo nuevo.
+Borrar un enlace desde «Para revisar» de Ideas (T-381), por encargo. Después, nada por hacer: lo que surja con el uso entra como un trabajo nuevo.
 **Leer antes:** `definicion.md` › Could, si se quiere sumar algo.

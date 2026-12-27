@@ -108,7 +108,7 @@ La **realimentación**, que LeBlanc llevó al diseño de juegos en 1999, tiene [
 ## Progresión, dificultad, equilibrio y economía
 
 ### Progresión
-Puede crecer el personaje (más fuerza), lo que puede hacer (habilidades), el contenido (zonas) o quien juega (saber). **Deducción:** cada habilidad nueva necesita un lugar donde aprenderla y otro donde combinarla; si solo suben los números, se siente igual con cifras más grandes. Cómo se reparte en el espacio es de [niveles y mapas](juegos/mapas.md).
+Puede crecer el personaje (más fuerza), lo que puede hacer (habilidades), el contenido (zonas) o quien juega (saber). **Deducción:** cada habilidad nueva necesita un lugar donde aprenderla y otro donde combinarla; si solo suben los números, se siente igual con cifras más grandes. Cómo se reparte en el espacio es de [Niveles y mapas](juegos/niveles.md).
 
 ### Dificultad
 | Camino | Cómo | Ejemplo |
