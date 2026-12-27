@@ -6,7 +6,7 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-27
 
-**Qué está probado:** nada se midió en un juego propio. Es lo que cuentan equipos de juegos, algunos estudiosos y guías oficiales. **Deducción:** marca lo que sacamos nosotros, sin fuente. La lista de temas se cotejó con los índices de dos manuales de Stevens y Raybould ([el tutorial](https://www.routledge.com/The-Game-Audio-Tutorial-A-Practical-Guide-to-Sound-and-Music-for-Interactive/Stevens-Raybould/p/book/9780240817262) y [el de implementación](https://www.routledge.com/products/9781315772783)), el de [*Sound*, de Michel Chion](https://muse.jhu.edu/book/69148) y el [curso Game Audio 101 de Berklee](https://online.berklee.edu/courses/game-audio-101). La música es otra materia: comparte la mezcla con todo lo demás y acá no se desarrolla.
+**Qué está probado:** nada se midió en un juego propio. Es lo que cuentan equipos de juegos, algunos estudiosos y guías oficiales. **Deducción:** marca lo que sacamos nosotros, sin fuente. La lista de temas se cotejó con los índices de dos manuales de Stevens y Raybould ([el tutorial](https://www.routledge.com/The-Game-Audio-Tutorial-A-Practical-Guide-to-Sound-and-Music-for-Interactive/Stevens-Raybould/p/book/9780240817262) y [el de implementación](https://www.routledge.com/products/9781315772783)), el de [*Sound*, de Michel Chion](https://muse.jhu.edu/book/69148) y el [curso Game Audio 101 de Berklee](https://online.berklee.edu/courses/game-audio-101). La música es otra materia: comparte la mezcla con todo lo demás y se desarrolla en [La música de un videojuego](juegos/musica.md).
 
 ## En corto
 - **El sonido informa, da peso, emociona y sitúa.** Muchas veces hace varias cosas a la vez.

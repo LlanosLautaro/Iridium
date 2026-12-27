@@ -84,7 +84,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 | Disciplina y qué hace | Necesita | Entrega | Entra |
 |---|---|---|---|
 | **Diseño de sonido:** efectos, ambiente, mezcla y su conexión al juego ([El sonido en un juego](juegos/sonido.md), [Sonido y tensión](juegos/sonido-y-tension.md), [Sonidos realistas](juegos/sonidos-realistas.md)) | Animaciones y eventos del código | Aviso, peso y lugar | Producción (conviene antes) |
-| **Música:** temas, y música que cambia con lo que pasa | El tono y los momentos del diseño | Emoción y ritmo | Preproducción |
+| **Música:** temas, y música que cambia con lo que pasa ([La música de un videojuego](juegos/musica.md)) | El tono y los momentos del diseño | Emoción y ritmo | Preproducción |
 | **Voces y actuación:** grabar diálogos y movimientos de actores | Guion cerrado | Audio y gestos para animación | Producción |
 
 ### Que funcione
@@ -188,7 +188,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Las carreras y estudios miran sobre todo a Europa y Norteamérica y a equipos con computadora; no se revisaron planes de Asia, África ni Brasil.
 
 ## Temas que faltan
-- Música: temas y música que cambia.
 - Interfaz y experiencia de usuario: estilos, accesibilidad y enseñar a jugar.
 - Combate y conflicto: distancia, cuerpo a cuerpo, sigilo, turnos.
 - IA de los personajes: técnicas, grupos y vida diaria.
