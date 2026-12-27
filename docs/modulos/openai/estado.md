@@ -58,7 +58,8 @@
 - [x] Que Codex pueda usar la PC desde Iridium: hoy su consola de la PC no arranca (T-264)
 - [x] Probar que Codex usa la PC desde Iridium (la comprobó el evaluador con el Codex real, `evidencia/T-264.md`; D-348)
 - [x] Que Codex se recupere solo si deja de contestar y no se cambie por Claude sin decirlo (T-341, D-405)
-- [ ] Confirmar con el registro de la otra PC qué le pasó a Codex (Q-570, chico)
+- [x] Comprobar que Codex anda en la otra PC (Q-570)
+- [ ] Seguir con Codex cuando se agota el uso de Claude, en la PC y en el celular (T-342, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -146,4 +147,4 @@
 **Pruebas:** `tests/t341-codex-no-contesta.test.ts`, `tests/e2e/t341-codex-no-contesta.spec.ts`; `IRIDIUM_FALSO_CODEX=no-contesta` falla las dos primeras veces. El Codex real de esta PC contesta. `evidencia/T-341.md`.
 
 ## Próximo paso
-Con el registro de la otra PC (Q-570), confirmar qué le pasó a Codex. Lo de antes: Nada pendiente: el selector del avance solo (T-268) y la PC de Codex (Q-504, cerrada por el evaluador, D-348), hechos. Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228), probado en Q-459: todo bien. El proveedor y el modelo preferido en Ajustes (T-229, D-326), hechos; aprobado provisionalmente en Q-474 (2026-12-11): se mira con el uso. Lo que salga del uso va a `trabajo.md` con `Frente: OpenAI`.
+Seguir con Codex cuando se agota el uso de Claude (T-342), en la PC y en el celular. Codex anda en la otra PC (Q-570). Lo de antes: el selector del avance solo (T-268) y la PC de Codex (Q-504, cerrada por el evaluador, D-348), hechos. Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228), probado en Q-459: todo bien. El proveedor y el modelo preferido en Ajustes (T-229, D-326), hechos; aprobado provisionalmente en Q-474 (2026-12-11): se mira con el uso. Lo que salga del uso va a `trabajo.md` con `Frente: OpenAI`.

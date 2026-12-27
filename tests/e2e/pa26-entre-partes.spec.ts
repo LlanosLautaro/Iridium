@@ -6,6 +6,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { alCerrar } from '../ayuda-cierre'
 
 let raiz: string
 let datos: string
@@ -178,7 +179,7 @@ async function entrar(mas: Record<string, string>) {
 /** El frente suelta la carpeta y cierra. Si algo siguiera trabajando, al cerrar la app pregunta y la prueba se cuelga. */
 async function terminarlo(app: ElectronApplication, win: Page, copia: string) {
   expect(await usar(app, copia, 'turno', { accion: 'soltar' })).not.toContain('No ')
-  expect(await usar(app, copia, 'encargo_cerrar', { resumen: 'Quedó' })).toContain('Encargo cerrado')
+  expect(await usar(app, copia, 'encargo_cerrar', alCerrar('Quedó'))).toContain('Encargo cerrado')
   // Terminado, su pestaña la muestra entera.
   await expect(win.getByText(/Armas ya terminó: esta conversación se lee/)).toBeVisible({ timeout: 60_000 })
   await win.screenshot({ path: 'test-results/pa26-terminado.png' })
@@ -243,7 +244,7 @@ test('vencida y pesada, al terminar un programa: también sigue en otra', async 
   await expect.poll(async () => (await encargo()).chat, { timeout: 20_000 }).not.toBe(antes)
   await win.screenshot({ path: 'test-results/pa27-programa.png' })
   // Lo cierra mientras trabaja: si contesta sin cerrarlo, Iridium le insiste y al final lo frena.
-  expect(await usar(app, copia, 'encargo_cerrar', { resumen: 'Quedó' })).toContain('Encargo cerrado')
+  expect(await usar(app, copia, 'encargo_cerrar', alCerrar('Quedó'))).toContain('Encargo cerrado')
   await expect(win.getByText(/Armas ya terminó: esta conversación se lee/)).toBeVisible({ timeout: 60_000 })
   await win.getByRole('button', { name: 'Ir al Director' }).click()
   await expect(win.locator('.linea-aviso', { hasText: 'terminó «La pistola»' })).toHaveCount(1, {

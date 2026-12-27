@@ -23,6 +23,7 @@ import {
   type Situacion,
   terminoDeResponder,
 } from '../src/main/core/encargos'
+import { entrega } from './ayuda-cierre'
 
 const P = 'D:/p/Alfa'
 const T0 = new Date(2026, 11, 25, 17, 0).getTime()
@@ -127,7 +128,7 @@ describe('Ahora', () => {
       'hecha',
       'espera',
     ])
-    expect(partes(bien(cerrar(d, 'E-1', 'Listo', true, T0)))).toEqual(['hecha', 'espera'])
+    expect(partes(bien(cerrar(d, 'E-1', entrega('Listo'), true, T0)))).toEqual(['hecha', 'espera'])
   })
 
   it('te necesita: tu motor abierto y lo que detuviste', () => {
@@ -142,7 +143,7 @@ describe('Ahora', () => {
   })
 
   it('lo terminado hoy, y nada de otro proyecto', () => {
-    const d = bien(cerrar(dos(), 'E-1', 'Dispara bien', false, T0 + 5 * MIN))
+    const d = bien(cerrar(dos(), 'E-1', entrega('Dispara bien'), false, T0 + 5 * MIN))
     expect(verAhora(d, P, s(), T0 + 6 * MIN).hechos.map((e) => e.resumen)).toEqual(['Dispara bien'])
     expect(verAhora(d, P, s(), T0 + 26 * 60 * MIN).hechos).toEqual([])
     const otro = verAhora(d, 'D:/p/Beta', s(), T0)

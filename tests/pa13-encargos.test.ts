@@ -47,6 +47,7 @@ import {
   turnosDe,
 } from '../src/main/core/encargos'
 import { ARCHIVO_ENCARGOS, ArchivoEncargos } from '../src/main/infra/encargos'
+import { entrega } from './ayuda-cierre'
 
 const ALFA = 'C:\\proyectos\\Alfa'
 const BETA = 'C:\\proyectos\\Beta'
@@ -223,7 +224,7 @@ describe('cuándo arranca uno de la cola', () => {
 
   it('espera a que el otro esté juntado, no solo hecho', () => {
     let d = arrancar(cola(borrador('armas'), borrador('clima', { despuesDe: ['E-1'] })), 'E-1')
-    d = bien(cerrar(d, 'E-1', 'Listo', true, 30))
+    d = bien(cerrar(d, 'E-1', entrega('Listo'), true, 30))
     expect(abre(queToca(d, situacion()))).toEqual([])
     d = turnoDado(empezarADar(d, de('E-1'), 31), de('E-1'), false, 32)
     expect(abre(queToca(d, situacion()))).toEqual(['E-2'])
@@ -421,7 +422,7 @@ describe('cuando la IA termina de responder', () => {
   const uno = () => arrancar(cola(borrador('armas'), borrador('armas', { titulo: 'El otro' })), 'E-1')
 
   it('cerró: Iridium pide la carpeta por él, junta y sigue el próximo del frente en la misma copia', () => {
-    let d = bien(cerrar(uno(), 'E-1', 'Listo', true, 20))
+    let d = bien(cerrar(uno(), 'E-1', entrega('Listo'), true, 20))
     expect(queToca(d, situacion({ hayUso: false }))).toEqual([
       { que: 'dar', quien: de('E-1'), turnos: ['carpeta'] },
     ])
@@ -430,16 +431,16 @@ describe('cuando la IA termina de responder', () => {
     expect(queToca(d, situacion())).toEqual([{ que: 'abrir', encargo: 'E-2' }])
     d = arrancar(d, 'E-2')
     expect(e(d, 'E-1').copia).toBeUndefined()
-    d = bien(cerrar(d, 'E-2', 'Listo', false, 30))
+    d = bien(cerrar(d, 'E-2', entrega('Listo'), false, 30))
     const copia = 'D:\\copias\\armas'
     expect(queToca(d, situacion())).toEqual([{ que: 'cerrar-copia', encargo: 'E-2', copia }])
     expect(queToca(copiaCerrada(d, copia), situacion())).toEqual([])
   })
 
   it('no se cierra con la carpeta ni con un programa abierto', () => {
-    expect(falta(cerrar(conCarpeta(uno(), de('E-1')), 'E-1', 'x', true, 30))[0]).toContain('carpeta')
+    expect(falta(cerrar(conCarpeta(uno(), de('E-1')), 'E-1', entrega('x'), true, 30))[0]).toContain('carpeta')
     const d = programaLanzado(uno(), programa('E-1', 'pruebas'), 20)
-    expect(falta(cerrar(d, 'E-1', 'x', true, 30))[0]).toContain('armar.bat')
+    expect(falta(cerrar(d, 'E-1', entrega('x'), true, 30))[0]).toContain('armar.bat')
   })
 
   it('si pidió un turno, tiene un programa o algo de fondo, espera', () => {
@@ -510,7 +511,7 @@ describe('cuando la IA termina de responder', () => {
   it('uno cerrado que choca al juntar no cuenta como hecho: lo resuelve su frente, y no sin fin', () => {
     let d = uno()
     for (let i = 0; i < MAXIMO_VUELTAS; i++) {
-      d = empezarADar(bien(cerrar(d, 'E-1', 'Listo', true, 20)), de('E-1'), 21)
+      d = empezarADar(bien(cerrar(d, 'E-1', entrega('Listo'), true, 20)), de('E-1'), 21)
       d = turnoNegado(d, de('E-1'), 'choca en a.ts', false, 22)
       expect(d.turnos).toEqual([])
       expect(e(d, 'E-1')).toMatchObject({
@@ -519,7 +520,7 @@ describe('cuando la IA termina de responder', () => {
       })
       d = empezo(d, 'E-1', {}, 23)
     }
-    d = turnoNegado(bien(cerrar(d, 'E-1', 'Listo', true, 24)), de('E-1'), 'choca', false, 25)
+    d = turnoNegado(bien(cerrar(d, 'E-1', entrega('Listo'), true, 24)), de('E-1'), 'choca', false, 25)
     expect(e(d, 'E-1').estado).toBe('frenado')
     expect(queToca(d, situacion())).toEqual([])
   })
@@ -572,7 +573,7 @@ describe('cancelar', () => {
   })
 
   it('uno ya junto no se cancela', () => {
-    expect(cancelar(bien(cerrar(uno(), 'E-1', 'Listo', false, 20)), 'E-1', true, 21).ok).toBe(false)
+    expect(cancelar(bien(cerrar(uno(), 'E-1', entrega('Listo'), false, 20)), 'E-1', true, 21).ok).toBe(false)
   })
 })
 
@@ -640,8 +641,8 @@ describe('encargos.json', () => {
 
   it('los terminados quedan 30 días, salvo que otro los espere', () => {
     let d = cola(borrador('armas'), borrador('clima', { despuesDe: ['E-1'] }), borrador('mapa'))
-    d = bien(cerrar(empezo(d, 'E-1', {}, 5), 'E-1', 'Listo', false, 10))
-    d = bien(cerrar(empezo(d, 'E-3', {}, 5), 'E-3', 'Listo', false, 10))
+    d = bien(cerrar(empezo(d, 'E-1', {}, 5), 'E-1', entrega('Listo'), false, 10))
+    d = bien(cerrar(empezo(d, 'E-3', {}, 5), 'E-3', entrega('Listo'), false, 10))
     expect(podar(d, 10 + GUARDAR_MS).encargos).toHaveLength(3)
     expect(podar(d, 11 + GUARDAR_MS).encargos.map((x) => x.id)).toEqual(['E-1', 'E-2'])
   })
@@ -706,7 +707,7 @@ describe('al azar', () => {
           if (que < 0.2) intentar(pedir(d, q, uno([['carpeta'], ['carpeta', 'motor']] as const), t))
           else if (que < 0.35) intentar(pedir(d, q, [uno(['motor', 'pruebas'] as const)], t, 'x.bat'))
           else if (que < 0.5) intentar(soltar(d, q, uno(['todo', 'motor'] as const), t))
-          else if (que < 0.65) intentar(cerrar(d, x.id, 'Listo', r() < 0.7, t))
+          else if (que < 0.65) intentar(cerrar(d, x.id, entrega('Listo'), r() < 0.7, t))
           else {
             respondiendo.delete(x.id)
             const fin = uno(['bien', 'bien', 'corte', 'error', 'detenida'] as const)
@@ -728,7 +729,7 @@ describe('al azar', () => {
           if (x.estado === 'frenado' && queToca(d, s()).length === 0) d = escribioElUsuario(d, x.id, t)
           if (e(d, x.id).estado !== 'trabajando') continue
           intentar(soltar(d, de(x.id, x.proyecto), 'todo', t))
-          intentar(cerrar(d, x.id, 'Listo', false, t))
+          intentar(cerrar(d, x.id, entrega('Listo'), false, t))
         }
         respondiendo = new Set()
         for (const proyecto of [ALFA, BETA]) intentar(soltar(d, { proyecto, encargo: 'chat' }, 'todo', t))

@@ -3,7 +3,7 @@
 // carpeta, juntar al terminar cada turno (y cada minuto lo que quedó esperando), traer lo del proyecto antes de cada
 // turno de la copia, terminar y descartar. Lo de git está en `infra/copias.ts`; esto decide cuándo.
 import { existsSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { CopiaParalelo } from '../../compartido/puente'
 import { type FichaPapelera, instruccionPapelera, sinContar } from '../core/papelera'
 import {
@@ -41,6 +41,7 @@ import {
   traerALaCopia,
   ultimoCambioDeEstado,
 } from '../infra/copias'
+import { carpetaFramework } from '../infra/novedades-framework'
 import {
   anotarDicha,
   enPapelera,
@@ -126,14 +127,29 @@ export const INSTRUCCION_ENCARGO =
   'con la herramienta `turno` del conector de Iridium; el motor del juego y las pruebas pesadas se corren con `correr`; ' +
   'y al terminar se cierra con `encargo_cerrar`.'
 
+/**
+ * La guía corta de un encargo, que es parte del framework: con ella no carga el framework entero (T-365, D-423). Null si
+ * esta versión no la trae.
+ */
+export function instruccionDeGuia(framework: string | null): string {
+  if (!framework) return ''
+  const guia = join(framework, 'referencias', 'encargo.md')
+  if (!existsSync(guia)) return ''
+  return (
+    `Para el método y los formatos, lee \`${guia}\` antes de empezar: es la parte del framework que te toca. No cargues la ` +
+    'skill `iridium`, aunque lo diga el `AGENTS.md` del proyecto: trae el framework entero, que es para el chat del ' +
+    'proyecto. '
+  )
+}
+
 /** Lo que se le dice a la IA de una copia (D-254 › 3). */
-export function instruccionDeCopia(c: Copia): string {
+export function instruccionDeCopia(c: Copia, framework: string | null = null): string {
   return (
     `Trabajas en una copia del proyecto para el frente ${c.frente} (\`docs/modulos/${c.frente}/\`), en paralelo con ` +
     'otras IA: sigue «En una copia en paralelo» del framework (no toques el `estado.md` general, las Q-n van al ' +
     '`estado.md` del frente y cada turno cierra con un commit). Los comentarios de la Revisión y las respuestas del ' +
     'usuario no son tuyos: los procesa la conversación de la carpeta del proyecto (no los toques aunque los veas). ' +
-    (c.encargo ? `${INSTRUCCION_ENCARGO} ` : '') +
+    (c.encargo ? `${INSTRUCCION_ENCARGO} ${instruccionDeGuia(framework)}` : '') +
     INSTRUCCION_OTRA_IA
   )
 }
@@ -368,7 +384,7 @@ export class Paralelo {
    */
   async instruccion(ruta: string): Promise<string | null> {
     const c = this.deQuien(ruta)
-    if (c) return instruccionDeCopia(c)
+    if (c) return instruccionDeCopia(c, carpetaFramework())
     const datos = await this.cargar()
     const abiertas = datos.copias.filter((x) => mismaRuta(x.proyecto, ruta))
     const juntados = [...datos.terminadas.filter((t) => mismaRuta(t.proyecto, ruta)), ...abiertas]

@@ -1,0 +1,44 @@
+# La guía de un encargo
+
+Para la IA que hace un encargo en su copia. Es la parte del framework que te toca: no hace falta la skill entera, que es para el chat del proyecto. Cómo se piden la carpeta y el motor, y cómo se entrega, está en el primer mensaje de tu conversación, que manda sobre esto.
+
+Cuando esta guía cita una sección de `SKILL.md`, es el archivo de al lado de esta carpeta (`../SKILL.md`): busca ese título y lee solo esa sección. Si vas a escribir algo cuyo formato no está acá, haz lo mismo antes de escribirlo.
+
+## Qué lees al empezar
+1. Tu encargo entero y lo que nombra en «Lo que ya se sabe».
+2. El `estado.md` de tu frente (`docs/modulos/<frente>/`): en qué está y su ruta. De sus otros documentos, solo lo que toca tu encargo.
+3. En `docs/decisiones.md`, solo las `D-n` que citan esos dos, buscándolas por su código.
+
+No leas el `estado.md` general, `trabajo.md` entero ni otros frentes para ponerte en tema: el encargo ya trae lo que hace falta. Si algo no se entiende sin eso, búscalo puntual.
+
+## Qué es tuyo y qué no
+- Haces solo lo que dice el encargo. Una idea nueva se anota y no se hace.
+- **Tuyo:** lo que el encargo dice que cambias, los documentos de tu frente, `docs/evidencia/`, y agregar al final de `docs/trabajo.md` y `docs/decisiones.md`. De lo que ya estaba en esos dos, solo cambias los `T-n` de tu frente.
+- **Del chat del proyecto:** el `estado.md` general, las respuestas del usuario (`docs/respuestas/`) y los comentarios de la Revisión (`docs/revision/`). Si uno quedó viejo por lo que hiciste, dilo al cerrar en `paraElChat`.
+- El usuario no programa ni revisa código, y no te contesta en esta conversación. Lo que necesites de él es una `Q-n`; en lo demás decides tú, y si es una decisión que conviene recordar, queda como `D-n`.
+- Lo que hay que respetar del proyecto (cómo se prueba, qué no se corre) está en su `AGENTS.md`.
+
+## Lo que se anota
+Con el conector `iridium`, que da el número y escribe el formato:
+
+| Qué | Con qué | Cuándo |
+|---|---|---|
+| `Q-n` | `anotar_pregunta`, con tu frente | Algo que tiene que decidir, probar o hacer el usuario. Se entiende sola, sin abrir nada |
+| `T-n` | `anotar_trabajo`, con tu frente | Algo que encontraste y no es de tu encargo |
+| `D-n` | `anotar_decision` | Una decisión que otro tendría que respetar, con su porqué |
+
+- Una `Q-n` de tu frente va a `## Preguntas abiertas` de su `estado.md`. Los detalles de cada tipo, en `SKILL.md` › Las preguntas: `Q-n`.
+- Un `T-n` que terminaste pasa a `hecho` en el mismo cambio, con `Hecho el AAAA-MM-DD: …` en palabras del usuario.
+- Todo `T-n` aprobado de tu frente tiene su paso en la `## Ruta`. Un paso hecho va `[x]`; uno por hacer, `[ ]` con su tamaño y `sola`, su `Q-n` o `depende`: `SKILL.md` › La ruta de un frente.
+
+## El evaluador
+Si el encargo no dice que no lleva, y dejas algo que se puede comprobar, otra IA lo mira antes de cerrar. Lee `evaluador.md`, al lado de esta guía: el pedido tal cual, el informe en `docs/evidencia/<ID>.md` (con el `T-n` o el `E-n` del encargo) y las dos vueltas como mucho.
+- Los criterios se escriben antes de hacer el trabajo, en el `estado.md` del frente.
+- Una investigación también se puede mirar: las fuentes y las cuentas. El informe lleva el mismo formato.
+- Lo que corriges después de la última vuelta, dilo al cerrar en `sinVolverAMirar`: es lo primero que mira el chat del proyecto.
+
+## Antes de cerrar
+1. El `estado.md` de tu frente al día: su fecha, «En qué estamos ahora» en pocas líneas, la ruta y el Próximo paso. Lo que se probó y no anduvo también queda ahí si le sirve al que siga.
+2. `revisar_formatos` del conector: corrige lo que marque de lo tuyo.
+3. Todo guardado en git en tu copia.
+4. `encargo_cerrar`, con cada parte corta y en palabras claras. No repitas en una lo que dijiste en otra ni copies el informe: el chat del proyecto lo puede abrir.

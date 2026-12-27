@@ -148,7 +148,14 @@ export function mensajeParaDespertar(m: Motivo): string {
   return [
     `${ENCABEZADO}${resumenDelMotivo(m)}.`,
     `${NO_LO_ESCRIBIO}, que quizás no está. Haz esto y termina tu respuesta:`,
-    '- Cuéntale en pocas líneas qué quedó hecho, en sus palabras, y pon al día el `estado.md` general. Lo que tenga que ' +
+    ...(m.terminaron.length
+      ? [
+          '- Primero compara cada entrega con lo que le encargaste: lo que pediste y no está, lo que no anda o nadie volvió a ' +
+            'mirar, los archivos de más. Si algo no cierra, míralo en su informe o en lo guardado en git; no lo pruebes ' +
+            'todo de nuevo. Lo que haya que corregir va en otro encargo.',
+        ]
+      : []),
+    '- Cuéntale en pocas líneas qué quedó hecho, en sus palabras, y qué quedó sin comprobar, y pon al día el `estado.md` general. Lo que tenga que ' +
       'probar o decidir él va como Q-n.',
     '- Si de lo que pidió falta algo, repártelo ahora con `encargo`. No empieces trabajo que no pidió.',
     ...(m.frenados.length

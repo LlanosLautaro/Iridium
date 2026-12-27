@@ -2,6 +2,7 @@
 // `encargos.json`, qué le falta a un encargo, quién choca con quién, quién tiene cada turno y qué toca hacer.
 // `queToca` mira cómo está todo y contesta los pasos que se pueden dar ya; quien los hace (`app/encargos.ts`) anota lo
 // que pasó con las demás funciones, que devuelven los datos nuevos sin tocar los que reciben, y vuelve a preguntar.
+import { type Cierre, esDeSiempre, leerCierreGuardado } from './cierre'
 import { compartido, noSeMezcla } from './toca'
 
 export type EstadoEncargo = 'cola' | 'trabajando' | 'hecho' | 'frenado' | 'cancelado'
@@ -33,6 +34,8 @@ export interface Borrador {
   lograr: string
   sabe: string
   comprobar: string
+  /** Por qué no lleva evaluador aparte; sin esto, lo lleva. */
+  sinEvaluador?: string
   noTocar: string
   /** Rutas relativas al proyecto, como las tres que siguen. */
   cambia: string[]
@@ -74,7 +77,13 @@ export interface Encargo extends Borrador {
   vueltas: number
   /** Cancelado sin conservar lo hecho: falta apartar su rama y limpiar la copia. */
   descartar?: true
+  /** Qué quedó, corto: `cierre.hecho`, o el resumen libre de los de antes de PA-I28. */
   resumen?: string
+  cierre?: Cierre
+  /** Lo que trajo su copia y el encargo no nombraba. */
+  fuera?: string[]
+  /** Lo mismo, guardado en el proyecto mientras tenía la carpeta: puede ser suyo o de otro, git no lo distingue. */
+  mientras?: string[]
   juntado?: number
   /** Lo último de él que se le contó al chat del proyecto (`novedadesParaElChat`). */
   contado?: string
@@ -232,7 +241,14 @@ function leerEncargo(c: Suelto): Encargo | null {
   if (esTexto(c.hoja)) e.hoja = c.hoja
   if (esTexto(c.copia)) e.copia = c.copia
   if (esTexto(c.chat)) e.chat = c.chat
+  if (esTexto(c.sinEvaluador)) e.sinEvaluador = c.sinEvaluador
   if (esTexto(c.resumen)) e.resumen = c.resumen
+  const cierre = leerCierreGuardado(c.cierre)
+  if (cierre) e.cierre = cierre
+  const fuera = textos(c.fuera)
+  if (fuera.length) e.fuera = fuera
+  const mientras = textos(c.mientras)
+  if (mientras.length) e.mientras = mientras
   if (esNumero(c.juntado)) e.juntado = c.juntado
   if (esTexto(c.contado)) e.contado = c.contado
   if (c.delUsuario === true) e.delUsuario = true
@@ -1126,6 +1142,26 @@ export function anotarBase(
   return n
 }
 
+/** Suma lo que cambió en el proyecto y no estaba en el encargo, sin lo que todos tocan. */
+export function anotarFuera(
+  d: DatosEncargos,
+  id: string,
+  archivos: readonly string[],
+  donde: 'fuera' | 'mientras' = 'fuera',
+): DatosEncargos {
+  const e = d.encargos.find((x) => x.id === id)
+  if (!e) return d
+  const suyas = [...loQueCambia(e), ...(e.hoja ? [limpia(e.hoja)] : [])]
+  const ya = new Set([...(e.fuera ?? []), ...(e[donde] ?? [])].map(clave))
+  const nuevos = archivos.filter(
+    (r) => !ya.has(clave(r)) && !esDeSiempre(e.frente, r) && !enComun(suyas, [r]).length,
+  )
+  if (!nuevos.length) return d
+  return con(d, id, (x) => {
+    x[donde] = [...(x[donde] ?? []), ...nuevos]
+  })
+}
+
 export function anotarChat(d: DatosEncargos, id: string, chat: string): DatosEncargos {
   return con(d, id, (e) => {
     e.chat = chat
@@ -1360,14 +1396,13 @@ export function programaTermino(
 export function cerrar(
   d: DatosEncargos,
   id: string,
-  resumen: string,
+  cierre: Cierre,
   faltaJuntar: boolean,
   ahora: number,
 ): Resultado {
   const e = d.encargos.find((x) => x.id === id)
   if (!e) return no(`No hay un encargo ${id}`)
   if (e.estado !== 'trabajando') return no(`«${e.titulo}» no está trabajando`)
-  if (!resumen.trim()) return no('Falta el resumen de lo que quedó')
   const programa = vivos(d, quienEs(e))[0]
   if (programa) return no(`Sigue abierto «${programa.orden}»: ciérralo o espera a que termine`)
   if (turnosDe(d, quienEs(e)).length)
@@ -1376,7 +1411,8 @@ export function cerrar(
     ok: true,
     datos: con(d, id, (x) => {
       x.estado = 'hecho'
-      x.resumen = resumen.trim()
+      x.resumen = cierre.hecho
+      x.cierre = cierre
       x.avisos = []
       delete x.pide
       delete x.pidioCierre

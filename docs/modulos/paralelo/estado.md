@@ -1,9 +1,9 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-25
+**Última actualización:** 2026-12-26
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/ahora.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx`
+**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/cierre.ts` · `src/main/core/ahora.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-26, PA-I28 hecha (T-365, T-366, D-423):** cada encargo se entrega con las mismas partes, Iridium no lo deja cerrar si falta una y el Director compara con lo que encargó. Su IA lee una guía corta en vez del framework entero. No te pide ninguna prueba. Sigue T-358.
 **2026-12-26, PA-I27 hecha (D-422):** lo viste en tu juego: los frentes retomaban conversaciones con la caché vencida. Ahora, vencida y pesada, siguen siempre en otra, también al terminar un programa o tras un corte. No te pide ninguna prueba. Sigue T-358.
 **2026-12-26, PA-I26 hecha (D-421):** cuando un frente recibe la carpeta que esperaba, sigue en su conversación, la resume o pasa a otra según lo que cueste, como el chat del proyecto. No te pide ninguna prueba. Sigue T-358.
 **2026-12-25, PA-I25 hecha (T-354, D-420):** el chat del proyecto tiene una pestaña por frente, en los renglones que hagan falta (Q-584); reemplaza al selector. Un frente que cierra su copia al terminar deja su pestaña para leerla. Se mira en Q-585. Sigue PA-I21.
@@ -135,8 +136,10 @@
 - [x] Ver en Frentes lo que trabaja, la cola, los turnos y Frenar todo (T-339, T-353, PA-I22, Q-583)
 - [x] La maqueta de las pestañas del chat, una por frente
 - [x] Construir las pestañas del chat, una por frente (T-354, PA-I25, Q-585)
+- [x] La entrega de un encargo con partes fijas, revisada, y su guía corta (T-365, T-366, PA-I28)
 - [ ] Que la noche avance en todos los proyectos: los encargos y una versión nueva en espera no frenan el avance solo (T-358, mediano, sola)
 - [ ] Que reparta solo lo que sigue, con el horario y el uso del avance solo (T-339, PA-I21, grande, sola)
+- [ ] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360, chico, sola)
 - [ ] Las notas de un frente a otro y pausar un frente (T-339, PA-I23, mediano, sola)
 - [ ] Lo mismo en el celular (T-339, PA-I24, grande, sola)
 
@@ -173,8 +176,24 @@
 | PA-I25 | Las pestañas del chat, una por frente (T-354, D-420) | hecho |
 | PA-I26 | La conversación de un frente, entre una parte y otra de su encargo (T-339, D-421) | hecho |
 | PA-I27 | Con la caché vencida, un frente sigue siempre en otra (T-339, D-422) | hecho |
+| PA-I28 | La entrega de un encargo con partes fijas, y su guía corta (T-365, T-366, D-423) | hecho |
 
 ## Log de iteraciones
+### PA-I28 — La entrega ordenada y la guía corta (2026-12-26, T-365, T-366, D-423)
+Tus dos ideas del chat, unidas. Los criterios:
+- La IA de un encargo no puede cerrarlo si le falta alguna de las partes: Iridium le dice cuáles, todas juntas.
+- Tampoco si el informe que nombra no está o está mal escrito, o si nombra una pregunta que no existe.
+- Al terminar, el chat del proyecto recibe lo que encargó al lado de lo que quedó, lo que falla según el informe, lo que nadie volvió a mirar y los archivos que cambió de más. Lo vacío no aparece.
+- Se le pide comparar antes de contarte.
+- Uno que cerró con la versión anterior se sigue viendo con su resumen.
+- La IA de un encargo empieza sin cargar el framework entero, y lo que anota pasa el control de Iridium.
+
+- **Hecho:** las partes y lo que recibe el Director, en `core/cierre.ts`; la revisión al cerrar, en `app/encargos.ts`; la guía, en `referencias/encargo.md` del framework (`director-tecnico.md` › PA-I28).
+- **El evaluador, dos vueltas** (`evidencia/PA-I28.md`): en la primera encontró dos fallas, arregladas y vueltas a mirar. Una pregunta que no existe pasaba si se nombraba en lo que le toca al Director. Y lo que otro guardaba mientras el encargo tenía la carpeta figuraba como suyo: ahora va en un renglón aparte, «suyos o de otro», porque git no lo distingue.
+- **Con IA de verdad** (Haiku, tres frentes a la vez): los tres entregaron con todas sus partes, quedaron juntos en unos ocho minutos y ninguno cargó el framework entero. Los tres dijeron por qué no llevaban evaluador. Un primer intento destapó una falla de antes: un archivo mal nombrado al pedir la carpeta quedaba pegado y el encargo no podía entrar nunca; ahora se rechaza en el momento.
+- **Verificado:** los tipos, el lint, la suite entera (3053 pruebas) y 18 con la app abierta.
+- **Sin probar:** con Codex; y si el Director, con IA de verdad, compara bien una entrega que no cumple lo encargado: se ve que se le pide, no que lo haga.
+
 ### PA-I27 — Con la caché vencida, siempre en otra (2026-12-26, T-339, D-422)
 Lo reportaste mirando tu juego. Medido en los registros de Claude: ese día, entre las 19:28 y las 19:45, cinco frentes volvieron después de 3 a 4,5 horas y siguieron en la suya; cada uno volvió a pagar entre 107 y 311 mil tokens. Tres volvían porque terminó un programa y uno porque no se le pudo dar la carpeta, lo que D-421 dejaba igual a propósito; el quinto recibía la carpeta, pero su aviso lo había guardado una versión anterior a PA-I26, sin la marca.
 - **Hecho:** la regla, en `core/relevo.ts` › `dondeSigue`; lo que recibe la nueva, en `core/encargos-textos.ts` › `mensajeParaSeguir`.

@@ -50,6 +50,12 @@ const ENCARGO = {
           'Lo que ya se sabe y le ahorra buscar: documentos y secciones, decisiones, medidas, ejemplos.',
       },
       comprobar: { type: 'string', description: 'Cómo se sabe que está bien hecho.' },
+      sinEvaluador: {
+        type: 'string',
+        description:
+          'Solo si no hace falta que otra IA lo mire al terminar: por qué (ordena documentos, no deja nada para ' +
+          'comprobar). Sin esto, lo mira un evaluador aparte.',
+      },
       noTocar: { type: 'string', description: 'Lo que no tiene que cambiar.' },
       cambia: rutas(
         'Los archivos o carpetas del proyecto que cambia, relativos. Dos que cambian el mismo código van a la ' +
@@ -175,18 +181,42 @@ const CERRAR = {
   title: 'Cerrar tu encargo',
   description:
     'Cierra el encargo que estás haciendo, con todo guardado en git en tu copia y la carpeta del proyecto suelta. Iridium ' +
-    'junta lo que falte. El resumen lo lee el chat del proyecto, que se lo cuenta al usuario.',
+    'junta lo que falte. Lo lee el chat del proyecto, que lo compara con lo que encargó: cada parte corta y sin ' +
+    'repetir las otras; el detalle queda en tus documentos. Si falta una parte o algo no coincide, dice qué y no cierra. ' +
+    'Los archivos que cambiaste de más los suma Iridium.',
   inputSchema: {
     type: 'object',
     properties: {
-      resumen: {
+      hecho: { type: 'string', description: 'Qué quedó, en dos o tres frases.' },
+      informe: {
         type: 'string',
         description:
-          'Qué quedó hecho, cómo lo comprobaste, qué cambiaste fuera de lo que decía el encargo y qué falta. Corto.',
+          'El informe del evaluador aparte: «docs/evidencia/E-3.md». Lo que falla y lo que no se pudo comprobar lo saca ' +
+          'Iridium de ahí.',
+      },
+      sinInforme: { type: 'string', description: 'Sin `informe`: por qué no lo miró un evaluador aparte.' },
+      sinVolverAMirar: {
+        type: 'string',
+        description:
+          'Lo que corregiste después de la última mirada del evaluador y nadie volvió a mirar. Vacío si nada.',
+      },
+      noAnduvo: {
+        type: 'string',
+        description: 'Lo que probaste y no anduvo, para que otro no lo repita. Vacío si nada.',
+      },
+      falta: {
+        type: 'string',
+        description: 'Lo que falta o espera al usuario, con sus Q-n ya anotadas. Vacío si nada.',
+      },
+      paraElChat: {
+        type: 'string',
+        description:
+          'Lo que tiene que hacer el chat del proyecto: un documento general que quedó viejo, algo que le sirve a otro ' +
+          'frente. Vacío si nada.',
       },
       seQuedan: rutas('Si te dijo que hay archivos que git no guarda: los que no van al proyecto.'),
     },
-    required: ['resumen'],
+    required: ['hecho', 'sinVolverAMirar', 'noAnduvo', 'falta', 'paraElChat'],
     additionalProperties: false,
   },
   annotations: ESCRIBE,

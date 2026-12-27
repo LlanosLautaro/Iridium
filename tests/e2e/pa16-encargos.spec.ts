@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
+import { alCerrar } from '../ayuda-cierre'
 
 let raiz: string
 let datos: string
@@ -261,7 +262,7 @@ test('dos frentes preparan a la vez y entran de a uno; con encargos sin terminar
   expect(existsSync(join(alfa, 'src/mapa/nuevo.txt'))).toBe(true)
   expect(await usar(app, c2, 'turno', { accion: 'soltar' })).toContain('Soltaste la carpeta')
   for (const c of [c1, c2])
-    expect(await usar(app, c, 'encargo_cerrar', { resumen: 'Listo' })).toContain('Encargo cerrado')
+    expect(await usar(app, c, 'encargo_cerrar', alCerrar('Listo'))).toContain('Encargo cerrado')
   await expect.poll(() => existsSync(c1) || existsSync(c2), { timeout: 60_000 }).toBe(false)
   await expect.poll(async () => (await leerJson('config.json')).porEncargos, { timeout: 60_000 }).toEqual([])
   expect((await leerJson('config.json')).avanceApagado.proyectos).toEqual([])

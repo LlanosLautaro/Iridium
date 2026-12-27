@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { alCerrar } from '../ayuda-cierre'
 
 let raiz: string
 let datos: string
@@ -161,7 +162,7 @@ async function despertarlo(mas: Record<string, string>) {
   const encargo = async () =>
     (await leerJson('encargos.json')).encargos[0] as { estado: string; copia: string }
   await expect.poll(async () => (await encargo()).estado, { timeout: 40_000 }).toBe('trabajando')
-  expect(await usar(app, (await encargo()).copia, 'encargo_cerrar', { resumen: 'Quedó' })).toContain(
+  expect(await usar(app, (await encargo()).copia, 'encargo_cerrar', alCerrar('Quedó'))).toContain(
     'Encargo cerrado',
   )
   await expect(win.locator('.linea-aviso', { hasText: 'Iridium le contó a la IA' })).toHaveCount(1, {

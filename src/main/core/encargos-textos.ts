@@ -1,5 +1,6 @@
 // Lo que se les dice a las IA de los encargos (T-339, D-414; `modulos/paralelo/encargos.md`): el mensaje con que empieza
 // un frente, los que lo despiertan, lo que ve el chat del proyecto y cómo se lee lo que pasan a las herramientas.
+import { cierreEnTexto } from './cierre'
 import { ENCABEZADO, NO_LO_ESCRIBIO } from './director'
 import {
   type Aviso,
@@ -63,7 +64,8 @@ function comoSeTrabaja(proyecto: string, e: Encargo): string {
     '6. Los documentos de tu frente se escriben en la copia, después de soltarla.',
     '7. Si terminas tu respuesta para esperar (un programa, un turno), di en ella en qué estabas, qué probaste y no ' +
       'anduvo, y qué sigue: si la espera es larga, sigues en otra conversación, que solo sabe eso y lo que esté en tu copia.',
-    '8. Al terminar, `encargo_cerrar` con el resumen. Si una herramienta te dice que esperes, termina tu respuesta: ' +
+    '8. Lo que haya que corregir se corrige antes de cerrar: después, ya es otro encargo. Al terminar, `encargo_cerrar` ' +
+      'con cada parte que pide; dice qué falta si algo no está. Si una herramienta te dice que esperes, termina tu respuesta: ' +
       'Iridium te escribe cuando te toque.',
   ].join('\n')
 }
@@ -83,7 +85,10 @@ export function mensajeDeEncargo(e: Encargo, m: DatosMensaje): string {
     `## Qué lograr\n${e.lograr}`,
   ]
   if (e.sabe) partes.push(`## Lo que ya se sabe\n${e.sabe}`)
-  if (e.comprobar) partes.push(`## Cómo se comprueba\n${e.comprobar}`)
+  const evaluador = e.sinEvaluador
+    ? `No lleva evaluador aparte: ${e.sinEvaluador}`
+    : 'Si deja algo para comprobar, lo mira un evaluador aparte antes de cerrar.'
+  partes.push(`## Cómo se comprueba\n${[e.comprobar, evaluador].filter(Boolean).join('\n')}`)
   if (e.noTocar) partes.push(`## Qué no tocar\n${e.noTocar}`)
   const archivos: string[] = []
   if (e.cambia.length) archivos.push(`- Cambias en el proyecto: ${lista(e.cambia)}`)
@@ -126,7 +131,7 @@ function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
       return (
         `Terminaste de responder sin cerrar el encargo ${e.id} ni decir qué esperas. Si está hecho, ciérralo con ` +
         '`encargo_cerrar`; si no, sigue. Si necesitas algo del usuario, déjalo como Q-n en el `estado.md` de tu frente ' +
-        'y ciérralo diciendo en el resumen qué falta.'
+        'y ciérralo diciendo en `falta` qué queda.'
       )
   }
 }
@@ -249,7 +254,12 @@ export function novedadesEnTexto(
 ): string | null {
   const lineas = sinContar.map((e) =>
     e.estado === 'hecho'
-      ? `- ${e.id} «${e.titulo}» (${e.frente}) terminó y ya está junto: ${e.resumen ?? ''}`
+      ? e.cierre
+        ? [
+            `- ${e.id} «${e.titulo}» (${e.frente}) terminó y ya está junto:`,
+            ...cierreEnTexto({ ...e, cierre: e.cierre }),
+          ].join('\n')
+        : `- ${e.id} «${e.titulo}» (${e.frente}) terminó y ya está junto: ${e.resumen ?? ''}`
       : `- ${e.id} «${e.titulo}» (${e.frente}) quedó frenado${
           e.frenadoPor === 'usuario'
             ? ' porque el usuario lo detuvo'
@@ -279,8 +289,9 @@ export const textosDe = (v: unknown): string[] =>
 /** Lo que nombra un encargo de lo que pasó la IA; lo que no vino, no está. */
 export function leerCambios(args: Record<string, unknown>): Partial<Omit<Borrador, 'proyecto' | 'frente'>> {
   const c: Partial<Omit<Borrador, 'proyecto' | 'frente'>> = {}
-  for (const k of ['titulo', 'lograr', 'sabe', 'comprobar', 'noTocar', 'hoja'] as const)
-    if (typeof args[k] === 'string' && (k !== 'hoja' || textoDe(args[k]))) c[k] = textoDe(args[k])
+  for (const k of ['titulo', 'lograr', 'sabe', 'comprobar', 'sinEvaluador', 'noTocar', 'hoja'] as const)
+    if (typeof args[k] === 'string' && ((k !== 'hoja' && k !== 'sinEvaluador') || textoDe(args[k])))
+      c[k] = textoDe(args[k])
   for (const k of ['cambia', 'trae', 'despuesDe'] as const)
     if (args[k] !== undefined) c[k] = textosDe(args[k])
   if (Array.isArray(args.entrega))

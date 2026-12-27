@@ -97,6 +97,9 @@
   - [x] Mirar los estilos y los movimientos vivos (Q-547)
 - [x] La parte de juegos: lo propio de un juego (historia, arte, mundo, motor), partiendo de lo que ya aprendió el juego en marcha (T-149, PL-I13, D-399)
 - [x] La calidad de los catálogos vivos y cerrar el frente
+- [ ] Que lo investigado en un proyecto sirva a los demás (T-362, grande, sola)
+- [ ] Sumar las dos guías de juegos que ya hizo un proyecto (T-364, chico, sola)
+- [ ] Las demás guías de juegos, una por vez (T-361, grande, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

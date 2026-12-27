@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { alCerrar } from '../ayuda-cierre'
 
 let raiz: string
 let datos: string
@@ -154,12 +155,12 @@ test('con todos los encargos terminados, la IA del proyecto empieza sola y se ve
   const linea = win.locator('.linea-aviso', { hasText: 'Iridium le contó a la IA' })
 
   // Con el otro todavía en marcha, no se la molesta.
-  expect(await usar(app, c1, 'encargo_cerrar', { resumen: 'La pistola' })).toContain('Encargo cerrado')
+  expect(await usar(app, c1, 'encargo_cerrar', alCerrar('La pistola'))).toContain('Encargo cerrado')
   await expect.poll(async () => (await encargos())[0]?.juntado, { timeout: 40_000 }).toBeTruthy()
   await win.waitForTimeout(2000)
   await expect(linea).toHaveCount(0)
 
-  expect(await usar(app, c2, 'encargo_cerrar', { resumen: 'La plaza' })).toContain('Encargo cerrado')
+  expect(await usar(app, c2, 'encargo_cerrar', alCerrar('La plaza'))).toContain('Encargo cerrado')
   await expect(linea).toHaveText('Iridium le contó a la IA: terminaron «Lo de armas» y «Lo de mapa»', {
     timeout: 60_000,
   })

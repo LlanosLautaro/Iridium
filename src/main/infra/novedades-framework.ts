@@ -14,6 +14,8 @@ export function fijarCarpetaFramework(c: string | null): void {
   guardadas = null
 }
 
+export const carpetaFramework = (): string | null => carpeta
+
 /** Las novedades del framework; vacío si no se fijó la carpeta o no hay `novedades.md`. */
 export async function novedadesDelFramework(): Promise<NovedadFramework[]> {
   if (carpeta === null) return []

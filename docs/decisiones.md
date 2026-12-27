@@ -338,6 +338,7 @@
 | D-420 | 2026-12-25 | En paralelo | PA-I25 | El chat del proyecto lleva una pestaña por frente, en los renglones que hagan falta | vigente |
 | D-421 | 2026-12-26 | En paralelo | PA-I26 | La conversación de un frente cambia solo cuando terminó una parte: al recibir la carpeta del proyecto que esperaba | reemplazada en parte por D-422 |
 | D-422 | 2026-12-26 | En paralelo | PA-I27 | Con la caché vencida y la conversación pesada, un frente sigue siempre en otra, vuelva por lo que vuelva | vigente |
+| D-423 | 2026-12-26 | En paralelo | PA-I28 | Un encargo se entrega con partes fijas que Iridium revisa sin IA, y su IA lee una guía corta en lugar del framework entero | vigente |
 
 ---
 
@@ -7470,3 +7471,24 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Las esperas largas son justo las de un programa o un corte por falta de uso, y ahí la regla no se aplicaba. Lo hecho está en la copia, y ahora a cada frente se le pide decir qué probó y qué no anduvo antes de esperar.
 
 **Consecuencias:** Reemplaza en parte a D-421 (cuándo cambia); lo que se ve en la pestaña sigue igual. El chat del proyecto sigue con D-418. Se revisa si un frente repite algo que ya había probado.
+
+## D-423 — Un encargo se entrega con partes fijas que Iridium revisa sin IA, y su IA lee una guía corta en lugar del framework entero
+
+- **Fecha:** 2026-12-26
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I28
+- **Estado:** vigente
+
+**Contexto:** Propusiste un conector propio para entregar encargos, que pasara por el evaluador y llegara ordenado al Director, y un chat por tema. Medido en 22 encargos de un juego: 20 pasaron por el evaluador, pero en al menos 8 lo último que se corrigió no lo volvió a mirar nadie, y el aviso quedaba perdido en un resumen libre. Además, cada uno cargó el framework entero (T-365, T-366, T-367).
+
+**Opciones consideradas:**
+1. Otro conector, con el evaluador lanzado por Iridium al cerrar: no se saltea, pero la carpeta y el motor ya se soltaron y cada falla despierta otra vez a la IA
+2. Que el Director pruebe cada entrega: carga su conversación y llega con todo ya junto
+3. La misma herramienta de cerrar, con partes fijas y revisada por Iridium (elegida): el evaluador lo sigue llamando quien hizo el trabajo, que corrige en el momento
+4. Elegir el chat según su tema (T-367): medido, gastaría más y el Director perdería la vista de conjunto
+
+**Decisión:** Al cerrar, la IA dice qué quedó, el informe del evaluador o por qué no lleva, qué corrigió sin que nadie lo volviera a mirar, qué probó y no anduvo, qué falta y qué le toca al chat del proyecto. Iridium no deja cerrar si falta una parte, si el informe no está o está mal escrito, o si nombra una Q-n que no existe; saca del informe lo que falla y suma los archivos que cambió de más. El chat del proyecto lo recibe al lado de lo que encargó y compara antes de contarlo. La IA de un encargo lee `referencias/encargo.md`, no la skill entera.
+
+**Motivo:** Lo que nadie comprobó se ve siempre y no depende de que la IA se acuerde de contarlo. La guía es parte del mismo framework y cita sus secciones, así no dicen cosas distintas.
+
+**Consecuencias:** Precisa D-414 y D-416. Los encargos cerrados antes conservan su resumen. Un cambio en los formatos del framework que use un encargo se revisa también en `referencias/encargo.md`. Se vuelve a mirar si las IA llenan las partes por cumplir, si el cierre se rechaza muchas veces o si aparecen más errores de formato en los frentes.

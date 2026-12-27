@@ -458,6 +458,7 @@ Al pasar un portón o terminar una iteración, cerrá así. Un chat nuevo se pag
 - `referencias/ficha.md`: cómo se llena la ficha y el repaso de todos los proyectos.
 - `referencias/iconos.md`: el estilo de los íconos de proyecto.
 - `referencias/ronda-ux.md`: la ronda de UX de la operación.
+- `referencias/encargo.md`: la guía corta de la IA que hace un encargo en su copia; la lee ella en lugar de este archivo.
 - `referencias/evaluador.md`: el evaluador aparte, la otra IA que comprueba una iteración antes de la prueba del usuario, y su informe en `docs/evidencia/`.
 - `referencias/plugins.md`: los plugins de un proyecto: la ficha, sus botones, cómo se prenden y su código (`$` y las piezas).
 - La biblioteca (la skill `biblioteca`, al lado): recetas, guías, catálogos y fuentes (`SKILL.md` › La biblioteca).

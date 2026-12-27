@@ -2,11 +2,19 @@
 // dice que toca. Una pasada mira cómo está todo, da los pasos que se pueden dar y, cuando uno termina, vuelve a mirar.
 // Lo que tarda (abrir una copia, llevar los archivos) corre aparte, así un frente no espera al otro.
 import { existsSync } from 'node:fs'
-import { readdir } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { ProgramaEnMarcha } from '../../compartido/avanzando'
 import type { AhoraEncargos, ResumenEncargos } from '../../compartido/encargos-vista'
 import { resumir, verAhora } from '../core/ahora'
+import {
+  type Cierre,
+  conInforme,
+  esDeSiempre,
+  esRutaDeInforme,
+  leerCierre,
+  preguntasQueNombra,
+} from '../core/cierre'
 import {
   avisadoDeQueSeDetuvo,
   claveDespertar,
@@ -25,6 +33,7 @@ import {
   alAbrir,
   anotarBase,
   anotarChat,
+  anotarFuera,
   anotarHijos,
   anotarHuellas,
   cambiar,
@@ -1177,6 +1186,7 @@ export class Encargos {
     }
     try {
       await guardarAntes(this.d.datos, que, rev.antes)
+      const antes = await commitDe(e.proyecto)
       const j = await this.d.paralelo.juntarDeEncargo(c)
       if (j.resultado === 'choca')
         return negar(
@@ -1184,6 +1194,10 @@ export class Encargos {
             `(\`git merge ${c.base}\`), resuelve conservando lo de los dos, compila, prueba y guarda`,
         )
       if (j.resultado === 'espera') return esperar(j.motivo)
+      if (antes && j.resultado === 'juntado') {
+        const trajo = await cambiadosDesde(e.proyecto, antes)
+        await this.cambiar((x) => anotarFuera(x, e.id, trajo))
+      }
       await entregar(this.d.datos, que, e.huellas, (h) => this.cambiar((x) => anotarHuellas(x, e.id, h)))
       const base = await this.comoEsta(e.proyecto)
       const n = await this.cambiar((x) => {
@@ -1424,6 +1438,10 @@ export class Encargos {
         ? 'Ya tienes la carpeta, y lo que entregas se lleva al dártela: suéltala y vuelve a pedirla con eso en `entrega`.'
         : null
     if (nuevas.length) {
+      // Uno mal nombrado quedaría en su encargo sin poder sacarlo, y nunca recibiría la carpeta.
+      const noEstan = nuevas.filter((r) => !existsSync(join(c.carpeta, r)))
+      if (noEstan.length)
+        return `No está en tu copia: ${lista(noEstan)}. En \`entrega\` va la ruta entera desde la raíz de la copia.`
       const hoja = typeof args.hoja === 'string' && args.hoja.trim() ? { hoja: args.hoja } : {}
       const entrega = [...e.entrega, ...nuevas.map((r) => ({ de: r, a: r }))]
       const falta = await this.intentar((x) => cambiar(x, q.encargo, { entrega, ...hoja }, this.ahora()))
@@ -1568,7 +1586,9 @@ export class Encargos {
         )
       if (turno.base)
         fuera.push(
-          ...(await cambiadosDesde(q.proyecto, turno.base.commit)).filter((r) => !enComun(suyas, [r]).length),
+          ...(await cambiadosDesde(q.proyecto, turno.base.commit)).filter(
+            (r) => !enComun(suyas, [r]).length && !esDeSiempre(e.frente, r),
+          ),
         )
       if (vivos(d, q).length) return no(this.sigueAbierto(vivos(d, q)[0] as Programa))
       const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null
@@ -1578,6 +1598,7 @@ export class Encargos {
       if (c) await this.d.paralelo.antesDeTurno(c.carpeta)
       const falta = await this.intentar((x) => soltar(x, q, 'todo', this.ahora(), t?.huellas))
       if (falta) return no(falta.join('. '))
+      if (fuera.length) await this.cambiar((x) => anotarFuera(x, e.id, fuera, 'mientras'))
       this.seSolto(q)
       return si(
         [
@@ -1587,7 +1608,7 @@ export class Encargos {
             : '',
           t?.yaNoEstan.length ? `Estos ya no están en el proyecto: ${lista(t.yaNoEstan)}.` : '',
           fuera.length
-            ? `Se guardaron cambios fuera de lo que decía el encargo: ${lista(fuera)}. Si son tuyos, cuéntalos al cerrar.`
+            ? `Mientras tenías la carpeta se guardaron cambios fuera de lo que decía el encargo: ${lista(fuera)}. El chat del proyecto lo va a ver al cerrar; si son tuyos, cuéntalos en \`hecho\`.`
             : '',
           'Sigue en tu copia, o cierra con `encargo_cerrar` si terminaste.',
         ]
@@ -1717,6 +1738,47 @@ export class Encargos {
     )
   }
 
+  /** Las partes de la entrega, con lo que dice su informe; o lo que está mal. Mira la copia, donde trabajó. */
+  private async revisarCierre(
+    copia: string,
+    args: Record<string, unknown>,
+  ): Promise<{ cierre: Cierre } | { mal: string[] }> {
+    const r = leerCierre(args)
+    if ('falta' in r) return { mal: [`Falta ${r.falta.join(', ')}`] }
+    let { cierre } = r
+    const mal: string[] = []
+    const docs = join(copia, 'docs')
+    if (cierre.informe) {
+      const texto = esRutaDeInforme(cierre.informe)
+        ? await readFile(join(docs, cierre.informe), 'utf8').catch(() => null)
+        : null
+      if (texto === null)
+        mal.push(
+          `El informe \`docs/${cierre.informe}\` no está en tu copia: va en \`docs/evidencia/\` con el formato de \`referencias/evaluador.md\``,
+        )
+      else {
+        const x = conInforme(cierre, texto, (ruta) => existsSync(join(docs, ruta)))
+        cierre = x.cierre
+        if (x.avisos.length) mal.push(`En \`docs/${cierre.informe}\`: ${x.avisos.join('; ')}`)
+      }
+    }
+    const nombradas = preguntasQueNombra(`${cierre.falta} ${cierre.paraElChat}`)
+    if (nombradas.length) {
+      const estados = [join(docs, 'estado.md')]
+      for (const f of await readdir(join(docs, 'modulos')).catch(() => []))
+        estados.push(join(docs, 'modulos', f, 'estado.md'))
+      const textos = await Promise.all(estados.map((x) => readFile(x, 'utf8').catch(() => '')))
+      const sin = nombradas.filter(
+        (q) => !textos.some((t) => t.includes(`**${q} `)) && !existsSync(join(docs, 'respuestas', `${q}.md`)),
+      )
+      if (sin.length)
+        mal.push(
+          `${sin.join(', ')} no está en ningún \`estado.md\`: anótala con \`anotar_pregunta\` o corrige el número`,
+        )
+    }
+    return mal.length ? { mal } : { cierre }
+  }
+
   private async cerrarEncargo(q: Quien, args: Record<string, unknown>): Promise<Respuesta> {
     let d = await this.leer()
     if (vivos(d, q).length) {
@@ -1741,14 +1803,15 @@ export class Encargos {
           `Falta en tu copia lo que dice el encargo: ${lista(faltan)}. Si ya no corresponde, dile al usuario que el chat del proyecto cambie el encargo.`,
         )
     }
+    const revisado = await this.revisarCierre(c.carpeta, args)
+    if ('mal' in revisado) return no(`Todavía no se cierra. ${revisado.mal.join('. ')}.`)
     const probar = await this.d.paralelo.traerParaProbar(c)
     if (probar.archivos.length) {
       const que = porProbar(probar, c.base, 'vuelve a cerrar el encargo')
       return no(`Todavía no: ${que}.`)
     }
-    const resumen = typeof args.resumen === 'string' ? args.resumen : ''
     const falta = await this.intentar((x) =>
-      cerrar(x, e.id, resumen, p.commits > 0 || e.entrega.length > 0, this.ahora()),
+      cerrar(x, e.id, revisado.cierre, p.commits > 0 || e.entrega.length > 0, this.ahora()),
     )
     if (falta) return no(falta.join('. '))
     this.registrar(`${e.id} cerrado`)

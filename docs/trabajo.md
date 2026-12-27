@@ -1849,7 +1849,7 @@ Criterios de aceptación:
 Hecho el 2026-12-24: si Codex no contesta, Iridium lo dice, deja lo elegido y vuelve a probar solo o con Reintentar. Si Claude pierde la sesión, ofrece «Seguir con Codex». Los avisos de sesión no se acumulan y el del contexto es una frase. Comprobado en `evidencia/T-341.md`. Qué pasó en la otra PC se confirma con su registro (Q-570).
 
 ## T-342 — Lo que todavía depende de Claude
-Estado: nueva · Idea: IA · Frente: OpenAI · Fecha: 2026-12-24 · Origen: T-341
+Estado: pendiente · Idea: IA · Frente: OpenAI · Fecha: 2026-12-24 · Origen: T-341
 Evaluada el 2026-12-25: mediano, del frente OpenAI, y puede ir sola si se acota a dos cosas: «Seguir con Codex» cuando se agota el uso de Claude, y ese mismo botón en el celular, también si falta la sesión. En la PC el botón ya existe para la sesión perdida. Los estilos, los comandos con «/» y abrir el período con Codex quedan afuera: los dos primeros son de Claude Code, y del período falta saber si a Codex le sirve.
 Recomendación: aprobar — quedarte sin uso de Claude es el caso más común, y hoy el aviso solo te dice que esperes aunque tengas Codex listo. El cambio lo haces tú con el botón, nunca Iridium solo.
 Trabajando solo con Codex faltan cosas que hoy da Claude: seguir con Codex cuando se agota el uso de Claude (hoy el botón sale solo si falta la sesión), abrir el período a una hora, los estilos de respuesta y los comandos con «/». En el celular, el aviso de sesión no ofrece seguir con Codex. Falta ver cuáles tienen sentido con Codex y en qué orden.
@@ -1860,7 +1860,7 @@ En todos los tipos de proyecto, la tarjeta lleva solo nombre, descripción, esta
 Hecho el 2026-12-24: la tarjeta y la fila del celular dicen el estado y el tipo («en desarrollo · app»), sin hito, frente ni «por hacer», tampoco al pasar el mouse. Comprobado en `evidencia/TP-I4.md`.
 
 ## T-344 — Un frente puede esperar a otro frente
-Estado: nueva · Idea: pedido · Frente: Frentes · Fecha: 2026-12-24
+Estado: pendiente · Idea: pedido · Frente: Frentes · Fecha: 2026-12-24
 Evaluada el 2026-12-25: mediano, del frente Frentes, y puede ir sola. Ya está una parte: el control avisa si un `depende` espera un trabajo cerrado y la revisión vuelve a mirar los frentes quietos, pero lo suelta una IA, no Iridium. Falta mostrar «Espera a…» y «Lo esperan…» con enlace, soltarlo solo al cerrarse lo que faltaba y que la guía de los juegos admita frentes acotados que terminan (hoy D-403 los pide como áreas). El estado nuevo no hace falta: con «Espera a…» a la vista alcanza.
 Recomendación: aprobar — con muchos frentes verías cuál destraba a los demás, y ninguno quedaría quieto después de que terminó lo que esperaba. Al aprobarla confirmas también que en un juego quieres poder tener frentes que terminan.
 Un juego se partió en frentes chicos, como tareas asignadas (las armas, el cuerpo del jugador, las animaciones de las manos). Las animaciones no pueden empezar hasta que estén el arma y el cuerpo. Hoy se escribe con `depende` y el T-n del otro frente, y funciona a medias:
@@ -1870,13 +1870,14 @@ Un juego se partió en frentes chicos, como tareas asignadas (las armas, el cuer
 4) La guía de los juegos dice que un frente es un área que no se termina y que las dependencias son la excepción. El usuario los quiere al revés: acotados, que terminen y que se esperen cuando haga falta. Convendría que la guía admita las dos formas.
 
 ## T-345 — Frentes que comparten un programa, de a uno
-Estado: nueva · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-24
+Estado: descartado · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-24
 Evaluada el 2026-12-25: no hace falta construirla: es del frente En paralelo y ya la cubre T-339 (el coordinador de los frentes). Cada encargo dice si usa el motor, Iridium da ese turno de a uno, y los que no lo usan siguen a la vez. Está construido y lo probaste en tu juego, todo bien (Q-579).
 Recomendación: rechazar — la absorbe T-339, que ya hace esto con los turnos. Una marca aparte en cada frente sería una segunda forma de decir lo mismo.
 `**Toca:**` compara archivos para saber qué frentes pueden ir a la vez. En un juego, dos frentes pueden no compartir ningún archivo y aun así no poder trabajar juntos, porque los dos abren el mismo motor, que ocupa la placa y no admite dos a la vez. Haría falta declarar en el frente (o en el paso) un recurso que se usa de a uno, por ejemplo `**Usa:** motor`, y que En paralelo y el avance solo lo respeten: un frente con el motor y otro de textos o maquetas sí pueden ir juntos.
+Rechazada el 2026-12-26 por el usuario.
 
 ## T-346 — F8 para juegos y programas sin página web
-Estado: nueva · Idea: pedido · Frente: Revisión de la app · Fecha: 2026-12-24
+Estado: pendiente · Idea: pedido · Frente: Revisión de la app · Fecha: 2026-12-24
 Evaluada el 2026-12-25: mediano, del frente Revisión de la app, y puede ir sola. Hoy Iridium solo acepta comentarios que se presentan como su extensión del navegador, y no hay un campo para datos del programa. Haría falta una identificación propia para programas, que ninguna página web pueda imitar, ese campo, el pedido documentado y con pruebas que avisen si cambia, y la receta en la Biblioteca. La prueba con un juego de verdad queda para ti.
 Recomendación: aprobar — comentar con F8 dentro de un juego seguiría andando cuando Iridium cambie, y cada comentario diría en qué lugar y momento pasó. El próximo juego no tendría que armarlo de cero.
 La Revisión con F8 tiene ayudante para Electron, Tauri y páginas. Un juego hecho en Unreal no tiene ninguno y hubo que armarlo a mano, mandando el comentario al receptor local como lo hace el ayudante de Tauri. Haría falta: 1) documentar ese pedido (campos, tamaños, respuesta) como algo estable para programas nativos, porque hoy solo se entiende leyendo el código y un cambio lo rompería sin aviso; 2) una forma propia de identificarse, en lugar de usar el origen de la extensión del navegador; 3) un campo para datos del programa (lugar en el mapa, hora del juego, archivo para repetir la escena), que hoy van metidos en «Elemento». Después puede ser una receta de la biblioteca para juegos.
@@ -1900,9 +1901,11 @@ Al actualizar, Iridium decía que un proyecto estaba trabajando y no se veía en
 Hecho el 2026-12-25: mientras corre, la pestaña dice «Trabajando» y la tarjeta «Avanzando sola» con el título del encargo. «Esperar» y Actualizar solo también lo esperan, y la pregunta dice que sigue solo al volver a abrir. Llega con la próxima versión.
 
 ## T-349 — hacer que claude tenga su propio mouse
-Estado: nueva · Idea: usuario · Frente: Paridad · Fecha: 2026-12-25
+Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-12-25
 Evaluada el 2026-12-26: mediano, del frente Paridad (Usar la PC); la primera parte, una prueba, puede ir sola. Windows tiene un solo mouse, y la herramienta con que Claude usa la PC mueve el tuyo: hoy Iridium solo evita que dos IA lo usen a la vez (T-166). Hay dos caminos por probar: tocar los botones de una app sin mover el mouse, que no va a servir en todas (un juego, por ejemplo), o darle a Claude un escritorio aparte, que pesa más y no ve tus ventanas abiertas. Según lo que dé la prueba, eliges cuál se construye.
 Recomendación: aprobar — podrías seguir usando la PC mientras Claude prueba algo en ella. Se empieza por la prueba, que dice en qué apps anda, antes de construir nada.
+Comentario el 2026-12-26: que cualquier IA usada aqui, no solo clude
+Respuesta el 2026-12-26: de acuerdo, vale para cualquier IA que uses en Iridium, Claude o Codex. La prueba del principio mira las dos.
 
 ## T-350 — Los comandos del chat, plegados en el celular
 Estado: nueva · Idea: usuario · Frente: Android · Fecha: 2026-12-25
@@ -1961,25 +1964,25 @@ Estado: pendiente · Fecha: 2026-12-26 · Origen: PL-I13 · Tamaño: mediano, so
 Toca al cerrar un frente (`referencias/ronda-ux.md`). Mira lo nuevo desde la ronda 7: los catálogos vivos y la parte de juegos de la Biblioteca, Agentes (cerrado el 2026-12-24 sin ronda), «Ahora» en Frentes, las pestañas del chat y las capturas de un juego en Diseño. Ya visto: en la ventana de 1024 con la letra al 150 %, el botón «Abrir carpeta» de la cabecera de la Biblioteca queda cortado, más con el chat al máximo.
 
 ## T-360 — Los mensajes de Iridium a un frente, como líneas de Iridium
-Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-26 · Origen: PA-I26
+Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-26 · Origen: PA-I26
 En la pestaña de un frente, lo que le escribe Iridium («Terminó «…»», «No se te pudo dar la carpeta…», el encargo entero) se ve como un mensaje tuyo. Lo notó el evaluador de PA-I26. Solo el aviso de que ya puede entrar a la carpeta se ve como una línea de Iridium.
 Evaluada el 2026-12-26: chico, del frente En paralelo, y puede ir sola. Iridium ya reconoce esos mensajes: falta mostrarlos como una línea, con el encargo plegado para leerlo entero.
 Recomendación: aprobar — al abrir la pestaña de un frente distinguirías lo que escribiste tú de lo que le dijo Iridium, sin un encargo largo que tape lo demás.
 
 ## T-361 — Guías detalladas para hacer videojuegos
-Estado: nueva · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Lo pidió el usuario desde un juego. La Biblioteca ya tiene seis guías de juegos y una receta de pruebas, pero le faltan temas enteros y por eso se saltean pasos: diseño de mapas y niveles según el tipo de juego, generar mundos (montañas, ríos, bosques, ciudades, y cómo cambia según la época), esqueletos y animaciones de personas, y manos y armas en primera persona. Qué tendría que cambiar: una guía por tema, con los pasos en orden, las reglas con su ejemplo y su fuente, y cómo se comprueba cada una; y que el framework de un juego diga cuál leer antes de empezar cada frente. Dos de esas guías (mapas, y esqueletos y animaciones) se están investigando ahora en un proyecto y se van a poder tomar de ahí.
 Evaluada el 2026-12-26: grande, del frente Biblioteca, una guía por vez. Cada una es una investigación dedicada con sus fuentes; las dos que ya se investigan en un proyecto entran primero. Puede ir sola; si una guía sirve de verdad lo dices tú al usarla en un juego.
 Recomendación: aprobar — son los temas donde hoy la IA improvisa o se saltea pasos. Conviene hacerlas a medida que un juego las necesita, no todas de una vez.
 
 ## T-362 — Que lo investigado sirva a otros proyectos
-Estado: nueva · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Lo pidió el usuario: lo que una IA investiga para un proyecto queda en su carpeta y el próximo proyecto lo vuelve a buscar en internet. Una búsqueda dedicada rinde mucho más que buscar en medio del trabajo, y se pierde. Qué tendría que cambiar: que desde un proyecto se pueda proponer una investigación para la Biblioteca (con su tema, sus fuentes, su fecha y qué tan probada está), que el usuario la apruebe, y que desde ahí la encuentren todos los proyectos con la misma búsqueda de hoy. Hoy la Biblioteca solo se puede leer desde un proyecto.
 Evaluada el 2026-12-26: mediano a grande, del frente Biblioteca. Falta dónde guardar las guías propias (hoy la Biblioteca viaja dentro de la app y desde un proyecto solo se lee), que un proyecto pueda proponer una y tu visto bueno antes de que la usen los demás. Toca la pantalla de la Biblioteca, así que empieza por su definición.
 Recomendación: aprobar — lo que se investiga una vez serviría en todos tus proyectos, y es la base para que la Biblioteca crezca con tu trabajo. Iría antes que T-361.
 
 ## T-363 — El framework, un índice que carga lo justo
-Estado: nueva · Idea: usuario · Fecha: 2026-12-26 · Origen: T-361, T-362
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-26 · Tamaño: mediano, sola · Origen: T-361, T-362
 Contada en el chat (sus palabras, en `ideas/T-363.md`): que Iridium cargue menos y que su framework sea la puerta de entrada a la Biblioteca, un índice de guías de distinto tipo (los hitos de una app, un juego, diseño), y leer solo la que toca.
 Medido el 2026-12-26: las guías de cada hito y las de la Biblioteca ya se leen de a una, pero el archivo principal del framework (77 mil caracteres, unos 20 a 25 mil tokens estimados) entra entero en cada conversación, con lo de juegos, espacios, el avance solo y todos los formatos, sea cual sea el proyecto. Lo propio de los otros tipos es solo una parte: un juego y un espacio, unos 8 mil caracteres; los hitos, unos 6 mil. Lo que más pesa son los formatos.
 Qué cambiaría: el principal queda con lo que vale siempre (dónde estás, las reglas, cómo se cierra, el índice); el método de cada tipo (app y herramienta, juego, espacio) y los formatos largos pasan a archivos que se leen al usarlos. Los formatos y su control no cambian.
@@ -1987,28 +1990,31 @@ Evaluada el 2026-12-26: mediano, del Núcleo (el framework), y puede ir sola. El
 Recomendación: aprobar — cada conversación empezaría más liviana y rendiría más tu uso, sin perder reglas.
 
 ## T-364 — Dos guías de juegos para la Biblioteca
-Estado: nueva · Idea: pedido · Fecha: 2026-12-26
+Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Un juego hizo dos guías generales, que no lo nombran y pueden servir a otros: una de diseño de mapas (según el tipo de juego y cómo reparten las cosas varios mapas conocidos) y otra de esqueletos y animaciones (qué huesos hacen falta, qué se piensa antes y qué revisar). Están en la carpeta de investigación de ese proyecto. Las revisó otra IA; algunas fuentes no se pudieron abrir y van marcadas. Podrían sumarse a la parte de juegos de la Biblioteca.
 
 ## T-365 — La entrega de un encargo, ordenada y revisada
-Estado: nueva · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-26 · Origen: T-339
+Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-26 · Origen: T-339
 Contada en el chat (sus palabras, en la nota). Hoy un encargo se cierra con un resumen libre y Iridium no mira si pasó por el evaluador.
 Medido el 2026-12-26 en un juego: de 22 encargos cerrados, 20 pasaron por el evaluador; en al menos 8 de esos, lo último que se corrigió no lo volvió a mirar nadie, y el aviso queda perdido en un resumen de hasta 2600 letras.
 Qué cambiaría: (1) `encargo_cerrar` pide partes fijas: qué quedó, el informe del evaluador o por qué no lleva, lo corregido que nadie volvió a mirar, lo que se probó y no anduvo, lo que falta con sus Q-n y lo que le toca al chat del proyecto. (2) Iridium revisa sin IA que el informe exista y esté bien escrito, que lo que falló ahí figure en la entrega y que las Q-n nombradas existan; si no, no deja cerrar y dice qué corregir. (3) Suma solo los archivos que se cambiaron fuera del encargo. (4) Al despertar, el chat del proyecto compara la entrega con lo que encargó antes de contarla. (5) Al dejar un encargo se dice si lleva evaluador.
 Afuera: otro conector, un modelo que valide formatos, que Iridium lance al evaluador y un chat nuevo obligatorio (ya decide el costo, D-418).
 Evaluada el 2026-12-26: mediano, del frente En paralelo, y puede ir sola. La contrastó otra IA y llegó a lo mismo.
 Recomendación: aprobar — sabrías qué quedó sin comprobar en cada encargo, y ninguno se cerraría salteando al evaluador sin decirlo.
+Hecho el 2026-12-26 (PA-I28, D-423), junto con T-366: cada encargo se entrega con partes fijas, Iridium no lo deja cerrar si falta algo, y el chat del proyecto compara lo entregado con lo que encargó y te cuenta qué quedó sin comprobar.
 
 ## T-366 — Instrucciones propias para la IA de un encargo
-Estado: nueva · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-26 · Origen: T-363
+Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-26 · Origen: T-363
 Contada en el chat, junto con la entrega ordenada. Hoy la IA de un encargo recibe unas reglas propias, pero sumadas al framework entero (unas 78 mil letras, 20 a 25 mil tokens estimados), que en los 24 encargos mirados cargó siempre.
 Qué cambiaría: recibe una guía corta con lo suyo (los documentos de su frente, cómo anotar preguntas y trabajo, las reglas de la copia, el evaluador, cómo entregar) y no los hitos, la ficha, el Mapa, los plugins ni cómo empezar un proyecto. Tiene que ser una parte del mismo framework, no una copia, para que no digan cosas distintas.
 Evaluada el 2026-12-26: mediano, del frente En paralelo, y puede ir sola después de T-363, que parte el framework en pedazos. El riesgo es que escriba mal algún formato que ya no tiene delante: se comprueba con encargos de prueba, antes y después.
 Recomendación: aprobar — cada encargo empezaría más liviano y con menos reglas que no son para él; conviene junto con T-363.
+Hecho el 2026-12-26 (PA-I28, D-423), unida a T-365 y sin esperar a T-363: la IA de un encargo lee una guía corta y busca lo demás solo si lo necesita.
 
 ## T-367 — Reutilizar los chats según su tema
-Estado: nueva · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-26 · Origen: D-418
+Estado: descartado · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-26 · Origen: D-418
 Contada en el chat (sus palabras, en la nota): si el tema es el mismo y la caché vive, seguir en ese chat; si el tema cambió, usar otro aunque la caché viva. El tema sería el frente del encargo.
 Medido el 2026-12-26 en un juego. Chat del proyecto: hubo 2 despertares, con la caché vencida y con 2 y 4 frentes terminados juntos, así que la regla no habría actuado; con la caché viva y menos de 200 mil tokens, abrir otro cuesta más que seguir (unos 146 mil contra 79 mil, estimado). Frentes: 7 de 17 encargos seguidos empezaron con la caché viva, pero 6 venían de un chat de más de 200 mil tokens, y arrastrarlo en cada paso cuesta más que empezar.
 Evaluada el 2026-12-26: mediano, del frente En paralelo; no necesita nada tuyo. La contrastó otra IA y llegó a lo mismo.
 Recomendación: rechazar — gastaría más y el Director perdería la vista de conjunto; lo que buscas se logra mejor con un arranque más liviano (T-363, T-366) y con entregas que digan qué se probó (T-365). Valdría volver a mirarla si aparecen encargos cortos y seguidos sobre los mismos archivos, con el chat anterior liviano.
+Rechazada el 2026-12-26 por el usuario.

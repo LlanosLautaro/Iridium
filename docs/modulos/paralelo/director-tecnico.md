@@ -16,6 +16,7 @@ Cada una sirve sola, y todas valen solo en los proyectos que trabajan por encarg
 | PA-I24 | Lo mismo en el celular (PA-21) | Se frena, se pausa y se habla desde ahí |
 | PA-I26 | La regla de PA-I20 para la conversación de un frente, entre una parte y otra de su encargo | Cambia sin perder el encargo ni lo que se probó |
 | PA-I27 | Con la caché vencida, un frente cambia vuelva por lo que vuelva (D-422) | Ninguna espera larga vuelve a pagar una conversación pesada |
+| PA-I28 | La entrega con partes fijas y la guía corta de un encargo (D-423) | Nadie cierra salteando algo sin decirlo, y cada encargo empieza más liviano |
 
 **Cambio de orden (2026-12-25):** PA-I22 va antes que PA-I21, porque hoy no se ve qué trabaja (T-353, R-229).
 
@@ -72,3 +73,10 @@ La misma tabla, solo cuando el frente recibe la carpeta del proyecto que esperab
 
 ## PA-I27 — Con la caché vencida, siempre en otra
 Todo lo que Iridium le escribe a un frente lleva su encargo entero (`mensajeParaSeguir`: con los turnos y los programas que tiene) y si terminó una parte (`entrePartes`). `dondeSigue` (`core/relevo.ts`) cambia de conversación si está vencida y pasa de 100 mil tokens, también si se cortó; `entrePartes` solo decide si se resume con la caché viva. La nueva recibe hasta seis respuestas de la IA, de 3.000 letras, y el encargo le pide a cada frente decir qué probó antes de esperar.
+
+## PA-I28 — La entrega y la guía
+**Las partes** están en `core/cierre.ts`: `leerCierre` dice las que faltan, `conInforme` lee el informe con el mismo control que la Bandeja (`core/comprobado.ts`) y `cierreEnTexto` arma lo que recibe el chat del proyecto. `app/encargos.ts` › `revisarCierre` mira los archivos en la copia. En `encargos.json`, `cierre` y `fuera` se suman a `resumen`, que sigue siendo lo corto que muestra «Ahora».
+
+**Lo que cambió de más** (`anotarFuera`) sale de git, en dos renglones: lo que trajo su copia cada vez que se junta, que es suyo, y lo guardado en el proyecto mientras tenía la carpeta, que puede ser suyo o de otro porque git no lo distingue. No cuentan los documentos de su frente, la evidencia, `trabajo.md` ni `decisiones.md`.
+
+**La guía** (`referencias/encargo.md`) es parte del framework y cita sus secciones por título; `instruccionDeCopia` le da la ruta y le pide no cargar la skill entera.

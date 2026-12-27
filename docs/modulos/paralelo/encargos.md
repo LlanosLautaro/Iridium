@@ -146,7 +146,7 @@ En el conector que ya tienen todas las conversaciones; Iridium sabe quién llama
 | `encargo` | El chat del proyecto | Dejar, cambiar o cancelar uno. Rechaza el incompleto y dice qué falta |
 | `turno` | Los dos | Pedir o soltar la carpeta, sola o con el motor |
 | `correr` | Quien tiene el encargo o la carpeta | Lanzar un programa con el turno del motor o el de pruebas |
-| `encargo_cerrar` | El frente | El resumen, y qué entregó o cambió fuera de lo dicho |
+| `encargo_cerrar` | El frente | Qué quedó, el informe del evaluador o por qué no lleva, lo corregido sin volver a mirar, lo que no anduvo, lo que falta y lo que le toca al chat del proyecto (D-423) |
 
 Las notas entre frentes y pausar uno llegan con la etapa 4.
 

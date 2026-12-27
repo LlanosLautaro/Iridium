@@ -17,6 +17,7 @@ import type { Proceso } from '../src/main/core/programas'
 import type { FinDeTrabajo } from '../src/main/core/sonido'
 import { mismaRuta } from '../src/main/infra/copias'
 import type { EstadoPrograma } from '../src/main/infra/programas'
+import { alCerrar } from './ayuda-cierre'
 
 const git = (en: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
@@ -270,13 +271,13 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect((await m.usar(c2, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
     expect(existsSync(join(m.alfa, 'src/mapa/ruta.txt'))).toBe(true)
 
-    expect((await m.usar(c2, 'encargo_cerrar', { resumen: 'x' })).ok).toBe(false)
+    expect((await m.usar(c2, 'encargo_cerrar', alCerrar('x'))).ok).toBe(false)
     expect((await m.usar(c2, 'turno', { accion: 'soltar' })).ok).toBe(true)
     for (const [c, resumen] of [
       [c1, 'Quedó la Colt'],
       [c2, 'Quedó la ruta'],
     ] as const) {
-      expect((await m.usar(c, 'encargo_cerrar', { resumen })).ok).toBe(true)
+      expect((await m.usar(c, 'encargo_cerrar', alCerrar(resumen))).ok).toBe(true)
       await m.termina(c)
     }
     await vi.waitFor(
@@ -311,7 +312,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     const c1 = await m.copiaDe('E-1')
     expect((await m.encargoDe('E-2')).estado).toBe('cola')
     await guardar(c1, 'src/comun.txt', 'de armas\n')
-    await m.usar(c1, 'encargo_cerrar', { resumen: 'listo' })
+    await m.usar(c1, 'encargo_cerrar', alCerrar('listo'))
     await m.termina(c1)
     const c2 = await m.copiaDe('E-2')
     // El segundo arranca con lo del primero ya adentro.
@@ -329,19 +330,19 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
     await guardar(c1, 'src/comun.txt', con(2, 'de armas'))
     await guardar(c2, 'src/comun.txt', con(25, 'de mapa'))
-    expect((await m.usar(c1, 'encargo_cerrar', { resumen: 'listo' })).ok).toBe(true)
+    expect((await m.usar(c1, 'encargo_cerrar', alCerrar('listo'))).ok).toBe(true)
     await m.termina(c1)
     await vi.waitFor(() => expect(existsSync(c1)).toBe(false), 20_000)
 
     // El proyecto cambió: no se cierra hasta probarlo, y lo del otro ya está en su copia.
-    const antes = await m.usar(c2, 'encargo_cerrar', { resumen: 'listo' })
+    const antes = await m.usar(c2, 'encargo_cerrar', alCerrar('listo'))
     expect(antes).toMatchObject({ ok: false })
     expect(antes.texto).toContain('Compila y prueba')
     const junto = await readFile(join(c2, 'src/comun.txt'), 'utf8')
     expect(junto).toContain('de armas')
     expect(junto).toContain('de mapa')
     expect(await readFile(join(m.alfa, 'src/comun.txt'), 'utf8')).not.toContain('de mapa')
-    expect((await m.usar(c2, 'encargo_cerrar', { resumen: 'listo' })).ok).toBe(true)
+    expect((await m.usar(c2, 'encargo_cerrar', alCerrar('listo'))).ok).toBe(true)
     await m.termina(c2)
     await vi.waitFor(
       async () => expect(await readFile(join(m.alfa, 'src/comun.txt'), 'utf8')).toBe(junto),
@@ -356,15 +357,15 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
     await guardar(c1, 'src/comun.txt', 'de armas\n')
     await guardar(c2, 'src/comun.txt', 'de mapa\n')
-    await m.usar(c1, 'encargo_cerrar', { resumen: 'listo' })
+    await m.usar(c1, 'encargo_cerrar', alCerrar('listo'))
     await m.termina(c1)
     await vi.waitFor(() => expect(existsSync(c1)).toBe(false), 20_000)
-    expect((await m.usar(c2, 'encargo_cerrar', { resumen: 'listo' })).texto).toContain('git merge dev')
+    expect((await m.usar(c2, 'encargo_cerrar', alCerrar('listo'))).texto).toContain('git merge dev')
     expect(await readFile(join(m.alfa, 'src/comun.txt'), 'utf8')).toBe('de armas\n')
     expect(git(m.alfa, 'status', '--porcelain')).toBe('')
     expect(() => git(c2, 'merge', 'dev')).toThrow()
     await guardar(c2, 'src/comun.txt', 'de armas y de mapa\n')
-    expect((await m.usar(c2, 'encargo_cerrar', { resumen: 'listo' })).ok).toBe(true)
+    expect((await m.usar(c2, 'encargo_cerrar', alCerrar('listo'))).ok).toBe(true)
     await m.termina(c2)
     await vi.waitFor(
       async () => expect(await readFile(join(m.alfa, 'src/comun.txt'), 'utf8')).toBe('de armas y de mapa\n'),
@@ -425,11 +426,14 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(r).toMatchObject({ ok: false })
     expect(r.texto).toMatch(/pesados\/colt\.uasset/)
     expect(r.texto).not.toContain('base.bin')
-    const x = await m.usar(c, 'encargo_cerrar', { resumen: 'x' })
+    const x = await m.usar(c, 'encargo_cerrar', alCerrar('x'))
     expect(x).toMatchObject({ ok: false })
     expect(x.texto).toContain('`entrega`')
 
     // Al nombrarlos pide la hoja, y el que ya estaba en el proyecto y no vio choca: no se pisa.
+    const mal = await m.usar(c, 'turno', { accion: 'pedir', entrega: ['colt.uasset'], hoja: 'docs/hoja.md' })
+    expect(mal.texto).toContain('No está en tu copia: colt.uasset')
+    expect((await m.encargoDe('E-1')).entrega.some((x) => x.de === 'colt.uasset')).toBe(false)
     const con = { accion: 'pedir', entrega: ['pesados/colt.uasset', 'pesados/mapa.uasset'] }
     const seQuedan = ['pesados/prueba.tmp.bin']
     expect((await m.usar(c, 'turno', { ...con, seQuedan })).texto).toContain('falta la hoja')
@@ -450,7 +454,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(tarde).toMatchObject({ ok: false })
     expect(tarde.texto).toContain('suéltala')
     expect((await m.usar(c, 'turno', { accion: 'soltar' })).ok).toBe(true)
-    expect((await m.usar(c, 'encargo_cerrar', { resumen: 'listo' })).ok).toBe(true)
+    expect((await m.usar(c, 'encargo_cerrar', alCerrar('listo'))).ok).toBe(true)
   })
 
   it('el motor lo usa uno por vez; al que esperaba se le escribe cuando termina el otro', async () => {
@@ -699,7 +703,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     await m.usar(m.alfa, 'encargo', pedido('armas'))
     const c = await m.copiaDe('E-1')
     await guardar(c, 'src/armas/a.txt', 'a\n')
-    await m.usar(c, 'encargo_cerrar', { resumen: 'listo' })
+    await m.usar(c, 'encargo_cerrar', alCerrar('listo'))
     // Iridium se cortó mientras la borraba: quedó la carpeta sin su git.
     const borrar = m.paralelo.cerrarDeEncargo.bind(m.paralelo)
     m.paralelo.cerrarDeEncargo = async () => {
@@ -812,7 +816,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
       const orden = `$f = [IO.File]::Open('${join(m.datos, 'encargos.json')}', 'Open', 'Read', 'None'); 'listo'; Start-Sleep -Milliseconds 2500; $f.Close()`
       const otro = spawn('powershell.exe', ['-NoProfile', '-Command', orden], { windowsHide: true })
       await new Promise((r) => otro.stdout.once('data', r))
-      const r = await m.usar(c, 'encargo_cerrar', { resumen: 'listo' })
+      const r = await m.usar(c, 'encargo_cerrar', alCerrar('listo'))
       expect(r.ok).toBe(true)
       await vi.waitFor(async () => expect((await m.encargoDe('E-1')).estado).toBe('hecho'), 10_000)
     },
@@ -939,6 +943,37 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     await vi.waitFor(async () => expect((await m.encargoDe('E-1')).frenadoPor).toBe('usuario'), {
       timeout: 20_000,
     })
+  })
+
+  it('cerrar revisa la entrega: el informe, las preguntas, y suma lo que cambió de más (PA-I28)', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'src/armas/colt.txt', 'colt\n')
+    await guardar(c, 'src/ui/boton.txt', 'de más\n')
+    const cierra = (mas: Record<string, unknown>) =>
+      m.usar(c, 'encargo_cerrar', alCerrar('Quedó', { sinInforme: '', ...mas }))
+    expect((await m.usar(c, 'encargo_cerrar', { resumen: 'listo' })).texto).toContain('`noAnduvo`')
+    expect((await cierra({ informe: 'docs/evidencia/E-1.md' })).texto).toContain('no está en tu copia')
+    await guardar(c, 'docs/evidencia/E-1.md', '# Comprobado\n\n- [ ] Suena — falla: mudo\n')
+    expect((await cierra({ informe: 'docs/evidencia/E-1.md' })).texto).toContain('Quién')
+    await guardar(
+      c,
+      'docs/evidencia/E-1.md',
+      '# Comprobado\n**Quién:** otra IA\n**Gasto:** 5 mil tokens en 1 min\n\n- [ ] Suena — falla: mudo\n',
+    )
+    const conPregunta = { informe: 'docs/evidencia/E-1.md', falta: 'Q-9' }
+    expect((await cierra(conPregunta)).texto).toContain('Q-9 no está en ningún')
+    expect((await cierra({ ...conPregunta, falta: '', paraElChat: 'Q-9' })).texto).toContain(
+      'Q-9 no está en ningún',
+    )
+    await guardar(c, 'docs/modulos/armas/estado.md', '# Armas\n\n- **Q-9 — ¿Suena?**\n')
+    expect(await cierra(conPregunta)).toMatchObject({ ok: true })
+    await m.termina(c)
+    await vi.waitFor(async () => expect((await m.leer()).encargos[0]?.juntado).toBeDefined(), 20_000)
+    expect((await m.leer()).encargos[0]?.fuera).toEqual(['src/ui/boton.txt'])
+    const n = (await m.encargos.novedades(m.alfa))?.texto
+    expect(n).toContain('FALLA: Suena (falla: mudo)')
+    expect(n).toContain('`src/ui/boton.txt`')
   })
 
   it('Detener uno con su IA quieta y su programa corriendo lo frena sin cerrar el programa, y Que siga lo retoma', async () => {

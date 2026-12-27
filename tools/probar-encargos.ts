@@ -9,9 +9,10 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, watch } from 'node:fs'
 import { appendFile, mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { homedir, tmpdir } from 'node:os'
+import { basename, join, resolve } from 'node:path'
 import { type ElectronApplication, _electron as electron, type Page } from '@playwright/test'
+import { cierreEnTexto } from '../src/main/core/cierre.ts'
 import type { DatosEncargos } from '../src/main/core/encargos.ts'
 
 const args = process.argv.slice(2)
@@ -327,7 +328,10 @@ while (Date.now() < hasta) {
 }
 await esperar(3_000)
 await win.screenshot({ path: join(salida, '3-al-final.png') })
-await app.close().catch(() => {})
+// Con algo todavía en marcha la app pregunta antes de cerrarse, y nadie contesta.
+const suApp = app.process()
+await Promise.race([app.close().catch(() => {}), new Promise((r) => setTimeout(r, 15_000))])
+suApp.kill()
 vigia.close()
 
 // ── Cómo quedó ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -392,6 +396,31 @@ mirar(
   git(juego, 'status', '--porcelain') === '',
   git(juego, 'status', '--porcelain'),
 )
+mirar(
+  'Cada uno entregó con sus partes',
+  d.encargos.every((e) => !!e.cierre),
+  d.encargos
+    .map((e) => `${e.id} ${e.cierre?.informe ?? `sin informe: ${e.cierre?.sinInforme ?? '?'}`}`)
+    .join('; '),
+)
+// Lo que cargó la IA de cada frente, de lo que Claude Code guarda de sus conversaciones (PA-I28).
+const deClaude = join(homedir(), '.claude', 'projects')
+const suyas = (await readdir(deClaude)).filter((c) => c.includes(basename(datos)))
+for (const f of FRENTES) {
+  const carpeta = suyas.find((c) => c.endsWith(`-${f}`))
+  const archivos = carpeta ? (await readdir(join(deClaude, carpeta))).filter((x) => x.endsWith('.jsonl')) : []
+  const todo = (
+    await Promise.all(archivos.map((x) => readFile(join(deClaude, carpeta as string, x), 'utf8')))
+  ).join('\n')
+  const usos = [...todo.matchAll(/"name":"(\w+)","input":(\{[^}]*\})/g)].map((m) => `${m[1]} ${m[2]}`)
+  const guia = usos.some((u) => u.includes('encargo.md'))
+  const entera = usos.some((u) => /^Skill .*iridium:iridium/.test(u))
+  mirar(
+    `${f}: leyó la guía corta y no cargó el framework entero`,
+    guia && !entera,
+    `guía ${guia ? 'sí' : 'no'}, framework ${entera ? 'sí' : 'no'}, cierres ${usos.filter((u) => /cerrar/.test(u)).length}`,
+  )
+}
 mirar('Sin copias abiertas', git(juego, 'worktree', 'list').split('\n').length === 1)
 if (sobrevivio !== null) mirar('El motor siguió vivo sin Iridium', sobrevivio)
 const sinDuenio = [...new Set(escrituras.filter((e) => e.duenio === 'nadie').map((e) => e.ruta))].filter(
@@ -403,7 +432,7 @@ await anotar(`\n${pasos.map(([q, b, x]) => `${b ? '✓' : '✕'} ${q}${x ? ` —
 await anotar(`\nGit:\n${git(juego, 'log', '--graph', '--oneline', '--all', '-40')}`)
 for (const e of d.encargos)
   await anotar(
-    `\n${e.id} ${e.titulo}\n  cambia ${e.cambia.join(', ')} · trae ${e.trae.join(', ')} · entrega ${e.entrega.map((x) => `${x.de}→${x.a}`).join(', ')} · hoja ${e.hoja ?? '-'} · motor ${e.motor} · ${e.tamano}\n  ${e.historia.map((h) => `${((h.cuando - t0) / 1000).toFixed(0)}s ${h.que}`).join(' | ')}\n  ${e.resumen ?? ''}`,
+    `\n${e.id} ${e.titulo}\n  cambia ${e.cambia.join(', ')} · trae ${e.trae.join(', ')} · entrega ${e.entrega.map((x) => `${x.de}→${x.a}`).join(', ')} · hoja ${e.hoja ?? '-'} · motor ${e.motor} · ${e.tamano}\n  ${e.historia.map((h) => `${((h.cuando - t0) / 1000).toFixed(0)}s ${h.que}`).join(' | ')}\n${e.cierre ? cierreEnTexto({ ...e, cierre: e.cierre }).join('\n') : (e.resumen ?? '')}`,
   )
 await writeFile(join(salida, 'encargos.json'), JSON.stringify(d, null, 2))
 await writeFile(join(salida, 'escrituras.json'), JSON.stringify(escrituras, null, 1))
