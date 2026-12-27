@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay once hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes y los niveles y mapas. Las dos primeras tandas están repasadas; la tercera, lo que se ve, está en curso: falta la dirección de arte, hacer el arte, los entornos, la luz y cámara y la animación.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay doce hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas y la dirección de arte. Las dos primeras tandas están repasadas; la tercera, lo que se ve, está en curso: faltan hacer el arte, los entornos, la luz y cámara y la animación.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -104,6 +104,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Niveles y mapas (E-50, 2026-12-27):** `juegos/niveles.md`, con su evaluador (`docs/evidencia/E-50.md`, dos vueltas; lo que marcó en la segunda, en los criterios 1, 6 y 8, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: varios sitios rechazan la lectura automática (Wired) y los PDF de temarios se leen con `pdftotext` desde el archivo que guarda el lector de páginas.
 
+**La dirección de arte (E-51, 2026-12-27):** `juegos/direccion-de-arte.md`, con su evaluador (`docs/evidencia/E-51.md`, dos vueltas, los 14 criterios; los detalles menores de la segunda se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó.
+
 ## Próximo paso
-Las seis páginas de la tercera tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez. Al terminar, el chat del proyecto repasa y encarga la cuarta.
+Las cuatro páginas que faltan de la tercera tanda (hacer el arte, entornos, luz y cámara, animación), de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez. Al terminar, el chat del proyecto repasa y encarga la cuarta.
 **Leer antes:** `plan.md`.
