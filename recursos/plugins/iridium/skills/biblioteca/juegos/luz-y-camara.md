@@ -21,7 +21,7 @@
 | La luz sirve para | Cómo (deducción salvo el enlace) |
 |---|---|
 | Que se vea | Separar personajes, suelo y peligros del fondo |
-| Guiar | [Lo iluminado llama](https://book.leveldesignbook.com/process/lighting): salidas y camino con más luz que lo secundario |
+| Guiar | Costumbre del oficio, no algo medido: [lo iluminado llama](https://book.leveldesignbook.com/process/lighting), así que salidas y camino llevan más luz que lo secundario |
 | Dar forma | Luz y sombra muestran volumen, distancia y [siluetas](https://book.leveldesignbook.com/process/lighting) |
 | Emocionar | Color, contraste y lo que se esconde (ver › Emociones e inmersión) |
 | Decir hora, lugar y época | La posición del sol, el color del cielo, qué lámpara hay |
@@ -118,6 +118,8 @@ Para qué sirve cada uno y cuándo molesta es **deducción** donde no hay enlace
 
 **El color también informa.** *Mirror's Edge* (2008) usa [ciudad blanca casi sin verde para que resalte la guía en rojo, y apaga los colores cuando te hieren](https://en.wikipedia.org/wiki/Mirror%27s_Edge). Pero [alrededor del 8 al 10 % de los hombres confunde rojo y verde](https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-colour-alone/): sumar forma, sonido o texto.
 
+**Armar la imagen por capas** (*compositing*): en imágenes calculadas de antemano, como una escena en video, se calculan por separado sombras, brillos o fondos y [se juntan al final](https://3drender.com/light/), para retocar cada parte sin rehacer todo.
+
 ## Luz en 2D
 - **Pintada:** la sombra y el brillo van en el dibujo; barata y controlada, no cambia (**deducción**).
 - **En vivo:** un motor como Godot ofrece [oscurecer la escena y sumar luces puntuales, de sol y objetos que hacen sombra](https://docs.godotengine.org/en/stable/tutorials/2d/2d_lights_and_shadows.html); con un mapa de relieve (una imagen que le dice hacia dónde mira cada punto) un dibujo plano responde a la luz.
@@ -192,7 +194,7 @@ Qué es la inmersión y qué otra cosa provoca emoción: [El jugador](juegos/jug
 | Aventura y relato | Hora y color para contar; escenas |
 | Plataformas 2D | Cámara que anticipa; capas con contraste |
 | Estrategia y rol desde arriba | Ver todo sin ruido |
-| Caricatura, pixel art o tinta | La luz puede ser de color plano y sin física; la regla es que se lea |
+| Caricatura, *pixel art* (dibujo punto por punto) o tinta | La luz puede ser de color plano y sin física; la regla es que se lea |
 | Celular | Pantalla chica bajo el sol: más contraste y menos efectos |
 
 Todo lo de la tabla es **deducción**.
@@ -236,7 +238,7 @@ Quien no programa puede pedirlo y mirarlo (**deducción**):
 - **Niebla y luz en el aire.** Casos: *Silent Hill*, rayos en un bosque.
 - **Exposición y color final:** tablas de color y mapeo de tonos. Casos: tres aspectos distintos de una misma escena.
 - **Efectos de imagen:** cuáles, cuánto y cuándo apagarlos. Casos: desenfoque y aberración medidos.
-- **Luz en 2D y *pixel art*** (dibujo punto por punto). Casos: *Inside*, *Hollow Knight*, relieve sobre píxeles.
+- **Luz en 2D y *pixel art*.** Casos: *Inside*, *Hollow Knight*, relieve sobre píxeles.
 - **Primera persona.** Casos: campo de visión de varios juegos, manos en pantalla.
 - **Tercera persona y colisiones de cámara.** Casos: un interior chico.
 - **Cámaras 2D** (de costado y desde arriba). Casos: *Celeste*, *Super Mario World*.
@@ -245,6 +247,7 @@ Quien no programa puede pedirlo y mirarlo (**deducción**):
 - **Planos y movimientos en juegos:** conversaciones y combates. Casos: una charla de rol.
 - **Escenas:** cuándo, cuánto duran, saltarlas; con un solo plano. Casos: *Half-Life*, *God of War*.
 - **Modo foto.** Casos: uno en 3D y *A Highland Song*.
+- **Luz y emoción:** qué está medido y qué es costumbre. Casos: una misma sala en cálido y en frío.
 - **Sombras:** qué dan, cuáles hacer y cuánto cuestan (con gráficos). Casos: sombra bajo los pies, una linterna.
 - **Ángulos, montaje y eje:** cuándo sirven en una escena. Casos: una conversación entre dos.
 - **Destellos, color y contraste:** cómo se revisan y qué ajustes ofrecer. Casos: una explosión, un menú, un filtro de daltonismo.

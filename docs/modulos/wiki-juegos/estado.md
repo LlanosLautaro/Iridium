@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay catorce hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte y los entornos. Las dos primeras tandas están repasadas; la tercera, lo que se ve, está en curso: faltan la luz y cámara y la animación.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay quince hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos y la luz y la cámara. Las dos primeras tandas están repasadas; la tercera, lo que se ve, está en curso: falta la animación.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -112,6 +112,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Los entornos (E-53, 2026-12-27):** `juegos/entornos.md`, con su evaluador (`docs/evidencia/E-53.md`, dos vueltas, los 12 criterios; los detalles menores de la segunda se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: las páginas se bajan con `curl` y se leen en la misma conversación; Giant Bomb, Medium, Staffordshire y Neil Blevins rechazan la lectura.
 
+**La luz, la cámara y la imagen (E-54, 2026-12-27):** `juegos/luz-y-camara.md`, con su evaluador (`docs/evidencia/E-54.md`, dos vueltas; las tres fallas de la segunda, en los criterios 5, 6 y 12, se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: las fuentes se bajan con `curl` y se leen en la misma conversación; Staffordshire y Red Bull rechazan la lectura.
+
 ## Próximo paso
-Las dos páginas que faltan de la tercera tanda (luz y cámara, animación), de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez. Al terminar, el chat del proyecto repasa y encarga la cuarta.
+La página de animación, la que falta de la tercera tanda (`plan.md` › En qué orden y cuántas a la vez). Al terminar, el chat del proyecto repasa y encarga la cuarta.
 **Leer antes:** `plan.md`.
