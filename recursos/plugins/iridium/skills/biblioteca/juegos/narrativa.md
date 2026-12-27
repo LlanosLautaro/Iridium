@@ -43,6 +43,9 @@ Las palabras no se usan igual en todos lados. Para trabajar (**deducción**):
 | Coherencia o credibilidad (*believability*) | Que lo que pasa siga las reglas de ese mundo |
 | Arco (*arc*) | Cómo cambia alguien; es de personajes (otra materia) |
 | Mundo de ficción (*storyworld*) | El mundo que la historia supone, más grande que lo que se ve |
+| Narrativa interactiva (*interactive narrative*) | El relato que cambia o avanza según lo que hace quien lo recibe |
+| Árbol de diálogo (*dialogue tree*) | Una charla armada como ramas: se elige una frase y se abren otras |
+| Género (*genre*) | Familia de relatos con expectativas comunes (terror, policial, aventura) |
 | Agencia (*agency*) | Que lo que hace quien juega importe ([El jugador](juegos/jugador.md)) |
 | Narrativa emergente (*emergent*) | La que sale sola de las reglas |
 | Narrativa procedural (*procedural*) | La que arma el programa combinando piezas |
@@ -54,8 +57,8 @@ Da un porqué a lo que se hace, orienta, hace que importe alguien y deja recuerd
 
 ## Tema, conflicto, ritmo y punto de vista
 - **Conflicto.** Para Skolnick la historia [necesita conflicto](https://emshort.blog/2017/07/04/video-game-storytelling-evan-skolnick/). Puede ser contra alguien, contra el mundo o contra uno mismo. En un juego, **deducción:** conviene que el conflicto de la historia sea el mismo que se juega.
-- **Tema.** Sirve para decidir qué entra: si es la confianza, cada misión pone a prueba a alguien. **Deducción:** escribilo en una frase antes del guion y no lo digas en boca de nadie.
-- **Ritmo.** Alternar lo intenso con lo quieto. Una escena larga sin nada que hacer corta el juego; quienes hicieron las misiones de The Witcher 3 cuentan que [evitan las secuencias largas sin jugar](https://mcvuk.com/the-witcher-3-quest-designers-talk-balancing-story-with-gameplay-and-declaring-war-on-fetch-quests/).
+- **Tema (deducción).** Sirve para decidir qué entra: si es la confianza, cada misión pone a prueba a alguien. **Deducción:** escribilo en una frase antes del guion y no lo digas en boca de nadie.
+- **Ritmo.** Alternar lo intenso con lo quieto y no cortar el juego con escenas largas sin nada que hacer (**deducción**); quienes hicieron las misiones de The Witcher 3 cuentan que [evitan las secuencias largas sin jugar](https://mcvuk.com/the-witcher-3-quest-designers-talk-balancing-story-with-gameplay-and-declaring-war-on-fetch-quests/).
 - **Punto de vista.** En un juego no es solo dónde está la cámara: Fraser Allison, sobre la teoría de Genette, muestra que se hace con [lo que se ve y oye, lo que se sabe y lo que el cuerpo del personaje permite hacer](https://todigra.org/index.php/todigra/article/download/1725/1725). Primera persona no garantiza estar en la cabeza de nadie.
 
 ## Las estructuras
@@ -67,8 +70,9 @@ Una estructura es un molde para ordenar la trama. Ninguna es ley.
 | Pirámide de Freytag | Gustav Freytag, [1863](https://en.wikipedia.org/wiki/Dramatic_structure) | Presentación, subida, punto más alto, caída y desenlace | Pensada para teatro; Georges Polti (1895) [propuso muchas formas en vez de una](https://en.wikipedia.org/wiki/Dramatic_structure) y sumó culturas que Freytag despreciaba |
 | Tres actos | La fijó para el cine [Syd Field en los setenta](https://davidbordwell.net/blog/?p=27870) | Planteo, enfrentamiento y resolución (30, 60 y 30 minutos), con giros entre actos | Kristin Thompson, tras medir películas de Hollywood, sostiene que [las partes suelen ser cuatro](https://davidbordwell.net/blog/?p=14290); seguido al pie, [da relatos sosos](https://kenyonreview.org/2019/01/on-the-three-act-structure/) |
 | Viaje del héroe o monomito | Joseph Campbell, [1949](https://en.wikipedia.org/wiki/Hero%27s_journey); Christopher Vogler lo resumió para guionistas | El héroe deja su mundo, pasa pruebas y vuelve cambiado | Los folcloristas lo discuten: [vago, hecho con los cuentos que encajan](https://talesoftimesforgotten.com/2020/12/31/the-heros-journey-is-nonsense/); también que [centra todo en una sola persona y los demás son ayudas u obstáculos](https://lareviewofbooks.org/article/the-man-behind-the-myth-should-we-question-the-heros-journey) |
-| Kishōtenketsu (no occidental) | [Poesía china](https://en.wikipedia.org/wiki/Kish%C5%8Dtenketsu) (qi, cheng, zhuan, he); de ahí a Corea, Japón y Vietnam | Presentar, desarrollar, dar un vuelco y cerrar | Se repite que es [«sin conflicto»](https://en.wikipedia.org/wiki/Kish%C5%8Dtenketsu), y es exagerado: no gira en torno a un enfrentamiento, pero puede tenerlo |
+| Kishōtenketsu (no occidental) | [Poesía china](https://en.wikipedia.org/wiki/Kish%C5%8Dtenketsu) (qi, cheng, zhuan, he), que ya describía Fan Heng hacia 1300; usada en Corea, Japón y Vietnam | Presentar, desarrollar, dar un vuelco y cerrar | Que las historias asiáticas «vienen» de ella [parece dudoso: pasarla de la poesía al relato sería del siglo XX](https://languagehat.com/kishotenketsu/) (una discusión entre lectores); quien no está habituado [puede sentir que no pasa nada](https://nelsonagency.com/2022/01/kishotenketsu-and-non-western-story-structures/) |
 
+- **Se repite que es «sin conflicto»,** y es [exagerado](https://en.wikipedia.org/wiki/Kish%C5%8Dtenketsu): no gira en torno a un enfrentamiento, pero puede tenerlo.
 - **En juegos, las piezas no encajan igual.** Skolnick nota que muchos se saltan el primer acto y que «rechazar la llamada» casi no existe: [sería preguntar si querés jugar el juego que acabás de comprar](https://emshort.blog/2017/07/04/video-game-storytelling-evan-skolnick/).
 - **Kishōtenketsu también sirve para niveles.** Koichi Hayashida (Super Mario 3D Land) cuenta que Nintendo [presenta una idea, la desarrolla, la da vuelta y la remata](https://www.gamedeveloper.com/design/the-secret-to-i-mario-i-level-design), como las historietas de cuatro viñetas.
 - **Cuándo usar cuál (deducción):** tres o cuatro partes para una campaña con un rumbo; el viaje, para una aventura de transformación; kishōtenketsu, cuando interesa el vuelco más que la pelea; ninguna, en un juego que se cuenta por piezas sueltas. Ayudan a encontrar dónde se cae el medio.
@@ -81,6 +85,7 @@ Sam Kabo Ashwell dibujó las formas que se repiten en los [libros y juegos de el
 |---|---|---|---|
 | Árbol que no vuelve (*time cave*) | Cada elección abre otra, muchos finales | Cortos y para rejugar | Se escribe muchísimo y se ve poco |
 | Pasillo con salidas (*gauntlet*) | Un hilo, con desvíos que terminan o vuelven | Contar una historia sin perderla | Las elecciones pesan poco |
+| Lineal, sin ramas | Un solo camino (The Last of Us, [según una nota](https://www.gameinformer.com/b/features/archive/2015/02/03/why-your-choices-dont-matter-in-telltale-games.aspx); Inside) | Cuidar ritmo y escenas | No se decide qué pasa |
 | Abre y cierra (*branch and bottleneck*) | Se separa y se vuelve a juntar en hechos fijos | Mostrar cómo crece alguien | Hay que recordar lo elegido para que se note |
 | Misión o viaje (*quest*) | Ramas por lugares, con pocos finales | Explorar un mundo | Es grande aun en su versión mínima |
 | Mapa abierto (*open map*) | Se va y vuelve entre lugares | Recorrer a gusto | La historia avanza despacio |
@@ -96,14 +101,16 @@ Otra forma es la de **retazos** (*storylets*), que Emily Short define como [un t
 El de Mass Effect 3 (2012) se criticó porque [las decisiones de toda la saga casi no contaban](https://en.wikipedia.org/wiki/Mass_Effect_3_ending_controversy), entre otras cosas; BioWare publicó una versión ampliada. **Deducción:** pocos finales que respondan a lo que hiciste valen más que muchos que se parecen.
 
 ### Historia fija dentro de un juego libre
-Se cuenta un hilo central por hechos obligados y el resto es libre; la contra es que el mundo espera mientras paseás. Formas de hacerlo (**deducción**): pistas que pueden aparecer en cualquier orden; urgencia solo donde el juego la cumple; la historia en el pasado del mundo, que ya ocurrió y se descubre. Para un mundo que cambia: [Historia y personajes](juegos/historia-y-personajes.md).
+**Deducción:** se cuenta un hilo central por hechos obligados y el resto es libre; la contra es que el mundo espera mientras paseás. Formas de hacerlo (**deducción**): urgencia solo donde el juego la cumple; la historia en el pasado del mundo, que ya ocurrió y se descubre. Las pistas para un mundo que cambia: [Historia y personajes](juegos/historia-y-personajes.md).
 
 ## Las maneras de contar
+Cuándo conviene y qué cuesta cada una es **deducción**.
+
 | Manera | Conviene cuando | Qué cuesta |
 |---|---|---|
 | Escena sin control (cinemática) | Un momento que hay que mirar | Animar y filmar; corta el juego |
 | Diálogo mientras se juega | No querés frenar | Se pierde si hay ruido; hay que repetir o dejar releer |
-| Diálogo con opciones | La charla es parte de la decisión | Cada opción se escribe y se prueba |
+| Diálogo con opciones (árbol de diálogo) | La charla es parte de la decisión | Cada opción se escribe y se prueba |
 | Frases sueltas | Que el mundo reaccione | Muchísimas variantes, o cansan |
 | Textos, notas, grabaciones | Fondo que puede saltarse | Barato, y muchos no lo leen |
 | Espacio y objetos | Que se descubra mirando | Arte y diseño de cada lugar |
@@ -117,14 +124,14 @@ El mismo juego mezcla varias. Grabar voces es de [sonido](juegos/sonido.md); enc
 Jenkins propone que quien diseña juegos es un [arquitecto de narraciones](https://electronicbookreview.com/essay/game-design-as-narrative-architecture/); sus cuatro maneras están en [Cómo se hace el mundo](juegos/mundos.md), y cómo armar un lugar que cuente, en [Historia y personajes](juegos/historia-y-personajes.md). La contra: **deducción:** lo que se cuenta con objetos no llega a quien no mira; lo que hace falta para seguir va también por otra vía.
 
 ## Historias que salen solas
-Dwarf Fortress y RimWorld no escriben la historia: ponen las condiciones. Tynan Sylvester (RimWorld) la llama [generador de historias](https://www.gamedeveloper.com/design/how-i-rimworld-i-fleshes-out-the-i-dwarf-fortress-i-formula): pocos personajes para conocerlos, vínculos entre ellos y un «narrador» (un programa) que elige sucesos según cómo va la partida. Se apoya en la **apofenia**, [ver intención donde hay azar](https://gamedeveloper.com/design/the-simulation-dream): por eso no hace falta simular todo, y lo que nadie percibe no cuenta. El precio, según un trabajo presentado en DiGRA (asociación académica de juegos): [poco control del autor sobre tema y momentos fuertes](https://dl.digra.org/index.php/dl/article/download/2781/2765/2825). **Deducción:** ayuda un registro de lo que pasó, nombres propios y que los hechos tengan causa visible. Cómo se programan las reglas: [El diseño de juegos](juegos/diseno-de-juegos.md).
+Dwarf Fortress y RimWorld no escriben la historia: ponen las condiciones. Tynan Sylvester (RimWorld) dice que [el motor del relato son los propios sistemas](https://www.gamedeveloper.com/design/how-i-rimworld-i-fleshes-out-the-i-dwarf-fortress-i-formula): pocos personajes para conocerlos, vínculos entre ellos y un «narrador» (un programa) que elige sucesos según cómo va la partida. Se apoya en la **apofenia**, [ver intención donde hay azar](https://gamedeveloper.com/design/the-simulation-dream): por eso no hace falta simular todo, y lo que nadie percibe no cuenta. El precio, según un trabajo presentado en DiGRA (asociación académica de juegos): [poco control del autor sobre tema y momentos fuertes](https://dl.digra.org/index.php/dl/article/download/2781/2765/2825). **Deducción:** ayuda un registro de lo que pasó, nombres propios y que los hechos tengan causa visible. Cómo se programan las reglas: [El diseño de juegos](juegos/diseno-de-juegos.md).
 
 ## Misiones y encargos
 Una **misión** (*quest*) es un objetivo con su motivo. Los tipos habituales son [matar, juntar, entregar y escoltar](https://en.wikipedia.org/wiki/Quest_%28gaming%29): el tipo no aburre por sí, aburre que sea lo único.
 
 - **Esconder el recado.** CD Projekt decía que intentaba reducir al mínimo las misiones de ir y traer y que, si había una, [la historia tenía que disimularla](https://www.pcgamer.com/the-witcher-3-preview-how-to-build-an-rpg-with-36-endings).
 - **Elegir entre muchas ideas.** Sasko calcula que un buen diseñador de misiones aprovecha [entre el 5 y el 10 % de las que propone](https://pcgamer.com/games/rpg/how-are-cd-projekts-side-quests-so-good-cyberpunk-quest-designer-says-they-reject-over-90-of-their-pitches).
-- **Traducir al juego.** Las ideas de los escritores, contadas solo con escenas, salen largas; los diseñadores de misiones [hablan con ellos para pasarlas a mecánicas](https://mcvuk.com/the-witcher-3-quest-designers-talk-balancing-story-with-gameplay-and-declaring-war-on-fetch-quests/).
+- **Traducir al juego.** Las ideas de los escritores, contadas solo con escenas, salen largas; los diseñadores de misiones [hablan con ellos para pasarlas a mecánicas, o sea, a reglas y acciones](https://mcvuk.com/the-witcher-3-quest-designers-talk-balancing-story-with-gameplay-and-declaring-war-on-fetch-quests/).
 - **No repetir lo ya dicho,** y [hacer que se quiera saber](https://www.gamedeveloper.com/gdc2023/10-key-takeaways-from-the-quest-design-of-cyberpunk-2077-and-the-witcher-3) reteniendo información a propósito (Sasko).
 
 Una prueba para cada una (**deducción**): ¿por qué lo pide esta persona, qué pasa de raro en el camino y qué queda distinto después? Si las tres respuestas son «nada», sobra.
@@ -172,7 +179,7 @@ El guionista o el diseñador narrativo no llega al final a «arreglarlo». Matth
 5. Escribir lo definitivo; grabar al final, porque cambiar una línea grabada es caro.
 6. Probar, cortar y volver.
 
-En un equipo chico, la misma persona diseña y escribe; en uno grande hay que acordar quién decide qué. Ver [las disciplinas](juegos/disciplinas.md).
+**Deducción:** en un equipo chico, la misma persona diseña y escribe; en uno grande hay que acordar quién decide qué. Ver [las disciplinas](juegos/disciplinas.md).
 
 ## Escribir con ayuda de la IA
 - **Para qué se propone:** Ubisoft presentó Ghostwriter para hacer [borradores de frases sueltas](https://news.ubisoft.com/en-gb/article/7Cm07zbBGy4Xml6WgYi25d/the-convergence-of-ai-and-creativity-introducing-ghostwriter) que el guionista elige y pule.
@@ -199,7 +206,6 @@ En un equipo chico, la misma persona diseña y escribe; en uno grande hay que ac
 
 ## En qué no están de acuerdo
 - **¿El juego es un medio para contar?** La pelea entre reglas y relato que cuenta Jenkins.
-- **¿Hace falta conflicto?** Skolnick dice que sí; kishōtenketsu muestra que no siempre es un enfrentamiento.
 - **¿Sirve el viaje del héroe?** Se enseña (UPC lo trae en su bibliografía) y los folcloristas lo rechazan.
 - **¿Tres actos o cuatro partes?** Field contra Thompson.
 - **¿La elección tiene que cambiar la trama?** Telltale cambia cómo es el protagonista; otros piden ramas reales.
@@ -214,16 +220,17 @@ En un equipo chico, la misma persona diseña y escribe; en uno grande hay que ac
 - Faltan relatos de Asia, África y América Latina aparte de kishōtenketsu, y juegos de celular y de mesa narrativos.
 
 ## Temas que faltan
-- Estructuras narrativas a fondo: cada una aplicada a un mismo juego; jo-ha-kyū, relato en bucle y tradiciones no occidentales.
-- Ramas y consecuencias: recordar estado, finales, cómo medir el costo; casos con árboles publicados.
-- Narrativa emergente: simulación, directores que eligen sucesos, registro de la partida.
-- Misiones: tipos, plantillas, secundarias y generadas; casos de juegos.
-- Diálogos: sistemas de opciones, herramientas para escribir ramas, frases sueltas, traducir.
-- Contar con el entorno: medidas de cuántas señales se notan.
-- Cinemáticas y escenas dentro del juego: cuándo, cuánto duran (con luz y cámara).
-- Mundos de ficción: reglas, cronología, cuánto escribir.
-- Transmedia: adaptar de juego a serie y al revés.
-- Juegos que no necesitan historia: cuándo sumar relato estorba.
+- Estructuras a fondo: ¿qué cambia al aplicar cada una al mismo juego? Casos: tres o cuatro partes en una campaña, viaje del héroe, kishōtenketsu en niveles, jo-ha-kyū (principio japonés de [empezar lento, acelerar y cerrar rápido](https://en.wikipedia.org/wiki/Jo-ha-ky%C5%AB)), relato en bucle.
+- Ramas y consecuencias: ¿cuánto cuesta cada forma y cómo se recuerda lo elegido? Casos: finales de Mass Effect, The Walking Dead, The Witcher 3.
+- Narrativa emergente: ¿cómo se hace que un sistema dé historias que se recuerden? Casos: RimWorld, Dwarf Fortress, directores que eligen sucesos.
+- Misiones: ¿qué tipos hay y cómo se hacen secundarias o generadas que no aburran? Casos: CD Projekt, recados y escoltas.
+- Diálogos y frases sueltas: ¿con qué herramientas se escriben y traducen? Casos: árboles de diálogo, líneas por condiciones, Disco Elysium.
+- Contar con el entorno: ¿cuántas señales se notan? Casos: un lugar saqueado, un refugio.
+- Cinemáticas y escenas dentro del juego: ¿cuándo y cuánto duran? Casos: escenas que se saltan o no (con luz y cámara).
+- Mundos de ficción: ¿cuánto escribir y cómo no contradecirse? Casos: cronologías y registros de juegos largos.
+- Transmedia: ¿cómo se adapta de juego a serie o cómic y al revés? Casos: The Matrix, adaptaciones de videojuegos.
+- Juegos narrativos de celular y de mesa: ¿qué cambia con sesiones cortas, sin pantalla o con varios alrededor? Casos: juegos de rol de mesa, libros de elegir.
+- Juegos que no necesitan historia: ¿cuándo sumar relato estorba? Casos: Tetris y otros abstractos.
 
 ## Dónde buscar más
 - Los patrones de Ashwell, con dibujos: https://heterogenoustasks.wordpress.com/2015/01/26/standard-patterns-in-choice-based-games/
