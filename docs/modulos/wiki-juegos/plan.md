@@ -32,8 +32,8 @@ En `recursos/plugins/iridium/skills/biblioteca/juegos/`. El número es el nombre
 | 7 | `personajes.md` | Personajes | **Hecha (E-48).** Quiénes son: deseo, motivos, cambio, relaciones, voz propia; su diseño visual, su actuación, qué comunica un gesto o una cara; protagonista, enemigos, compañeros, extras | Modelarlos (10), moverlos (13), que decidan solos (19) | `historia-y-personajes.md` |
 | 8 | `niveles.md` | Niveles y mapas | **Hecha (E-50).** Espacio, recorrido, ritmo, orientarse, enseñar con el lugar, el lugar de un encuentro, secretos; interior y exterior, 2D y 3D | El mundo entero (5), vestirlo (11) | `mapas.md` |
 | 9 | `direccion-de-arte.md` | Dirección de arte | **Hecha (E-51).** Estilo, forma, color, composición, realismo o no, concepto, referencias, coherencia | Producirlo (10), entorno (11), luz (12), interfaz (17) | `arte.md` |
-| 10 | `hacer-el-arte.md` | Hacer el arte | De la idea a la pieza en el juego: dibujo y pixel art en 2D, modelar, texturas y materiales en 3D, personajes, ropa y objetos, límites, conseguirlo hecho | El esqueleto y el movimiento (13), vestir un lugar (11) | `arte.md` |
-| 11 | `entornos.md` | Entornos | Terreno, naturaleza, arquitectura, interiores, desgaste, vestir un lugar y que cuente algo; cómo se arman por piezas y se reparten | Lo que cambia solo: clima, agua, fuego (20) | `generar-mundos.md`, `mundo.md`, `arte.md` |
+| 10 | `hacer-el-arte.md` | Hacer el arte | **Hecha (E-52).** De la idea a la pieza en el juego: dibujo y pixel art en 2D, modelar, texturas y materiales en 3D, personajes, ropa y objetos, límites, conseguirlo hecho | El esqueleto y el movimiento (13), vestir un lugar (11) | `arte.md` |
+| 11 | `entornos.md` | Entornos | **Hecha (E-53).** Terreno, naturaleza, arquitectura, interiores, desgaste, vestir un lugar y que cuente algo; cómo se arman por piezas y se reparten | Lo que cambia solo: clima, agua, fuego (20) | `generar-mundos.md`, `mundo.md`, `arte.md` |
 | 12 | `luz-y-camara.md` | Luz, cámara e imagen | Iluminar para guiar y emocionar, exposición, color final; encuadre, tipos de cámara y escenas | La cámara que responde al control (4), cómo se calcula la luz (22) | — |
 | 13 | `animacion.md` | Animación | Los principios; cuerpo, manos, cara y expresiones; esqueletos, captura, a mano, por reglas; mezclar y responder a la vez; animales y objetos | Qué comunica el gesto (7), la sensación al tocar (4) | `esqueletos-y-animaciones.md`, `manos-y-armas.md` |
 | 14 | `efectos-visuales.md` | Efectos visuales | Cómo se ven partículas, humo, fuego, polvo, sangre, agua, fogonazos, magia; qué comunica cada uno, su ritmo, su costo | Cómo se comportan solos (20) | `impacto-de-balas-y-golpes.md` |
@@ -112,7 +112,7 @@ Lo mismo, y a medida que baja pesa más el dato que la teoría:
 |---|---|---|
 | 1 | 0 el mapa, 2 diseño de juegos, 15 sonido | hecha |
 | 2 · Qué es jugar y contar | 1 historia y estudio, 3 el jugador, 21 programar, 4 controles y sensación, 6 narrativa, 7 personajes | hecha |
-| 3 · Lo que se ve | 8 niveles, 9 dirección de arte, 10 hacer el arte, 11 entornos, 12 luz y cámara, 13 animación | en curso: 8 y 9, hechas y repasadas |
+| 3 · Lo que se ve | 8 niveles, 9 dirección de arte, 10 hacer el arte, 11 entornos, 12 luz y cámara, 13 animación | en curso: 8 a 11, hechas y repasadas |
 | 4 · Lo que responde | 14 efectos, 16 música, 17 interfaz, 18 combate, 19 IA de los personajes, 20 clima y sistemas | pendiente |
 | 5 · Cómo se hace y llega | 22 gráficos, 23 jugar con otros, 24 producción, 25 publicar | pendiente |
 
