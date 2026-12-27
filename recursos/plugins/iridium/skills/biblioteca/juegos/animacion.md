@@ -225,7 +225,7 @@ Cooper le dedica capítulos a la preproducción, la parte técnica, el juego, la
 - **Por reglas y física:** casos: patas que buscan el piso, muñeco activo.
 - **Locomoción:** quieto, caminar, correr, arrancar, frenar, girar, saltar, trepar; casos: la espera sin parecer estatua, el patinaje, el aterrizaje.
 - **Manos:** agarres, dedos y objetos; casos: agarrar en realidad virtual, una puerta, una palanca.
-- **Armas:** animar un arma y sus manos; casos: recargas, sacar y guardar; tiempos de recarga medidos en juegos y en la realidad, que comparte con combate.
+- **Armas:** animar un arma y sus manos; casos: recargas, sacar y guardar; tiempos de recarga medidos en juegos y en la realidad, que comparte con [combate](juegos/combate.md).
 - **Cara:** ojos, parpadeo, boca y habla; casos: doblaje en varios idiomas, mirada.
 - **Expresiones:** qué se arma y con qué sistema (con personajes); casos: cara realista, caricatura, sin cara.
 - **Ropa y pelo:** casos: capa, falda, cola.

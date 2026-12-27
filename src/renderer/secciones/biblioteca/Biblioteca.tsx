@@ -1,7 +1,8 @@
 // Biblioteca (frente Biblioteca, PL-I4, D-236; ux-biblioteca.md › BI-1 y BI-2; maquetas `biblioteca.html` y
 // `biblioteca-entrada.html`): lo que sabe Iridium, por áreas y con buscador; una entrada se abre en el mismo lugar como
 // documento. A la derecha, el chat de Skills, que con una entrada abierta dice «Sobre la entrada …». Solo lee: cambiar
-// una entrada se pide en el proyecto de Iridium (la biblioteca viaja con cada versión).
+// una entrada se pide en el proyecto de Iridium (la biblioteca viaja con cada versión). Dentro de un proyecto (T-383) es una
+// sección más: el mismo contenido con el chat de ese proyecto al lado, y cada entrada se puede citar en él.
 import { type CSSProperties, type MouseEvent, useCallback, useEffect, useRef, useState } from 'react'
 import {
   areasConEntradas,
@@ -16,12 +17,16 @@ import {
   revisadaEnPalabras,
   soloAPedido,
 } from '../../../compartido/biblioteca'
-import { usarEstado } from '../../estado'
+import { citaEntrada } from '../../../compartido/citas'
+import { usarEstado, type VistaBiblioteca, vistaDe } from '../../estado'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
 import { Icono } from '../../ui/Icono'
 import { ChatSkills } from '../skills/Skills'
 import { Muestras } from './Muestras'
+
+/** h1 en el inicio, h2 dentro de un proyecto (debajo de su nombre). */
+type Nivel = 1 | 2
 
 /** Los enlaces de una entrada abren el navegador; la ventana nunca navega. */
 function tocarEnlace(e: MouseEvent) {
@@ -89,9 +94,19 @@ function FilaEntrada({ e, hoy, abrir }: { e: EntradaVista; hoy: Date; abrir: () 
  * BI-1: el título con el número de entradas, el buscador, las áreas y una fila por entrada. `desde`: la entrada que se
  * acaba de cerrar, que recibe el foco al volver (con el teclado se sigue donde se estaba).
  */
-function Lista({ entradas, desde }: { entradas: EntradaVista[]; desde: string | null }) {
-  const vista = usarEstado((s) => s.biblioteca)
-  const cambiar = usarEstado((s) => s.cambiarBiblioteca)
+function Lista({
+  entradas,
+  desde,
+  vista,
+  cambiar,
+  nivel,
+}: {
+  entradas: EntradaVista[]
+  desde: string | null
+  vista: VistaBiblioteca
+  cambiar: (cambio: Partial<VistaBiblioteca>) => void
+  nivel: Nivel
+}) {
   const filas = useRef<HTMLDivElement>(null)
   const hoy = new Date()
   const areas = areasConEntradas(entradas)
@@ -114,7 +129,7 @@ function Lista({ entradas, desde }: { entradas: EntradaVista[]; desde: string | 
         <Cabecera
           titulo="Biblioteca"
           cuenta={0}
-          nivel={1}
+          nivel={nivel}
           acciones={<AbrirCarpeta />}
           vacia="La biblioteca todavía no tiene entradas. Se suman en el proyecto de Iridium (frente Biblioteca) y llegan con cada versión."
         />
@@ -125,7 +140,7 @@ function Lista({ entradas, desde }: { entradas: EntradaVista[]; desde: string | 
       <Cabecera
         titulo="Biblioteca"
         cuenta={entradas.length}
-        nivel={1}
+        nivel={nivel}
         acciones={
           <>
             <input
@@ -218,12 +233,17 @@ function DatosEntrada({ e }: { e: EntradaVista }) {
 function Entrada({
   ruta,
   anterior,
+  nivel,
+  citar,
   ir,
   volver,
   aLaLista,
 }: {
   ruta: string
   anterior: string | null
+  nivel: Nivel
+  /** Dentro de un proyecto: la deja citada en su conversación. En el inicio no está: ahí el chat ya es sobre ella. */
+  citar?: ((e: EntradaVista) => void) | undefined
   ir: (ruta: string) => void
   volver: () => void
   aLaLista: () => void
@@ -263,7 +283,7 @@ function Entrada({
     >
       <Cabecera
         titulo={e?.titulo ?? 'Biblioteca'}
-        nivel={1}
+        nivel={nivel}
         icono={
           <>
             <button
@@ -289,7 +309,23 @@ function Entrada({
             )}
           </>
         }
-        acciones={<AbrirCarpeta ruta={ruta} />}
+        acciones={
+          <>
+            {citar && e && (
+              <button
+                type="button"
+                className="boton sin-fondo"
+                title="Queda citada en la conversación, sin enviar"
+                aria-label="Citar la entrada en la conversación"
+                onClick={() => citar(e)}
+              >
+                <Icono nombre="comentar" />
+                Citar
+              </button>
+            )}
+            <AbrirCarpeta ruta={ruta} />
+          </>
+        }
       />
       <div className="bi-cuerpo">
         {!abierta && (
@@ -358,13 +394,9 @@ function Entrada({
   )
 }
 
-export function Biblioteca() {
-  const vista = usarEstado((s) => s.biblioteca)
-  const cambiar = usarEstado((s) => s.cambiarBiblioteca)
-  const ancho = useAnchoConversacion('skills')
+/** Las entradas (se leen al entrar) y la abierta, si sigue en la última lectura. */
+function useBiblioteca(vista: VistaBiblioteca) {
   const [lectura, setLectura] = useState<LecturaBiblioteca | null>(null)
-  // La entrada que se acaba de cerrar con ‹ Biblioteca o Escape: su fila recibe el foco en la lista.
-  const [desde, setDesde] = useState<string | null>(null)
   const leer = useCallback(() => {
     setLectura(null)
     window.iridium
@@ -374,70 +406,117 @@ export function Biblioteca() {
   }, [])
   // Al entrar se lee todo (son pocas entradas); viene con la versión de Iridium, no cambia mientras está abierta.
   useEffect(leer, [leer])
-
   const entradas = lectura?.tipo === 'ok' ? lectura.entradas : null
   // La entrada abierta tiene que estar en la última lectura: si no, se vuelve a la lista.
   const abierta = entradas?.find((e) => e.ruta === vista.abierta) ?? null
-  const sobre =
-    abierta && vista.sinSobre !== abierta.ruta
-      ? { nombre: abierta.titulo, que: 'entrada' as const, quitar: () => cambiar({ sinSobre: abierta.ruta }) }
-      : null
+  return { falta: lectura?.tipo === 'falta', leer, entradas, abierta }
+}
 
+/** Lo que se ve de la biblioteca, igual en el inicio y dentro de un proyecto: la lista, una entrada o el aviso. */
+function Contenido({
+  leida: { falta, leer, entradas, abierta },
+  vista,
+  cambiar,
+  nivel,
+  citar,
+}: {
+  leida: ReturnType<typeof useBiblioteca>
+  vista: VistaBiblioteca
+  cambiar: (cambio: Partial<VistaBiblioteca>) => void
+  nivel: Nivel
+  citar?: (e: EntradaVista) => void
+}) {
+  // La entrada que se acaba de cerrar con ‹ Biblioteca o Escape: su fila recibe el foco en la lista.
+  const [desde, setDesde] = useState<string | null>(null)
   // El foco vuelve a la fila por la que se entró, aunque después se hayan seguido enlaces.
   const aLaLista = (ruta: string) => {
     setDesde(vista.camino[0] ?? ruta)
     cambiar({ abierta: null, camino: [], sinSobre: null })
   }
+  return falta ? (
+    <section className="bi-vista" aria-label="Biblioteca">
+      <Cabecera titulo="Biblioteca" nivel={nivel} />
+      <div className="bi-cuerpo">
+        <div className="recuadro aviso" role="alert">
+          <Icono nombre="espera" />
+          <div className="cuerpo-recuadro">
+            <strong>No se encontró la biblioteca de Iridium</strong>
+            <span>
+              Viene con cada versión de Iridium, en su complemento; puede faltar si el armado salió mal.
+            </span>
+            <div className="acciones-recuadro">
+              <button type="button" className="boton secundario chico" onClick={leer}>
+                <Icono nombre="reintentar" />
+                Reintentar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  ) : !entradas ? (
+    <section className="bi-vista" aria-label="Biblioteca" aria-busy="true">
+      <Cabecera titulo="Biblioteca" nivel={nivel} />
+    </section>
+  ) : abierta ? (
+    <Entrada
+      nivel={nivel}
+      citar={citar}
+      key={abierta.ruta}
+      ruta={abierta.ruta}
+      anterior={entradas.find((e) => e.ruta === vista.camino.at(-1))?.titulo ?? null}
+      ir={(ruta) => cambiar({ abierta: ruta, camino: [...vista.camino, abierta.ruta] })}
+      volver={() => {
+        const antes = vista.camino.at(-1)
+        if (antes) return cambiar({ abierta: antes, camino: vista.camino.slice(0, -1) })
+        aLaLista(abierta.ruta)
+      }}
+      aLaLista={() => aLaLista(abierta.ruta)}
+    />
+  ) : (
+    <Lista entradas={entradas} desde={desde} vista={vista} cambiar={cambiar} nivel={nivel} />
+  )
+}
+
+export function Biblioteca() {
+  const vista = usarEstado((s) => s.biblioteca)
+  const cambiar = usarEstado((s) => s.cambiarBiblioteca)
+  const ancho = useAnchoConversacion('skills')
+  const leida = useBiblioteca(vista)
+  const { abierta } = leida
+  const sobre =
+    abierta && vista.sinSobre !== abierta.ruta
+      ? { nombre: abierta.titulo, que: 'entrada' as const, quitar: () => cambiar({ sinSobre: abierta.ruta }) }
+      : null
 
   return (
     <main className="trabajo proyecto" style={{ '--ancho-chat': `${ancho}px` } as CSSProperties}>
       <div className="zona-principal bi-zona">
-        {lectura?.tipo === 'falta' ? (
-          <section className="bi-vista" aria-label="Biblioteca">
-            <Cabecera titulo="Biblioteca" nivel={1} />
-            <div className="bi-cuerpo">
-              <div className="recuadro aviso" role="alert">
-                <Icono nombre="espera" />
-                <div className="cuerpo-recuadro">
-                  <strong>No se encontró la biblioteca de Iridium</strong>
-                  <span>
-                    Viene con cada versión de Iridium, en su complemento; puede faltar si el armado salió mal.
-                  </span>
-                  <div className="acciones-recuadro">
-                    <button type="button" className="boton secundario chico" onClick={leer}>
-                      <Icono nombre="reintentar" />
-                      Reintentar
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        ) : !entradas ? (
-          <section className="bi-vista" aria-label="Biblioteca" aria-busy="true">
-            <Cabecera titulo="Biblioteca" nivel={1} />
-          </section>
-        ) : abierta ? (
-          <Entrada
-            key={abierta.ruta}
-            ruta={abierta.ruta}
-            anterior={entradas.find((e) => e.ruta === vista.camino.at(-1))?.titulo ?? null}
-            ir={(ruta) => cambiar({ abierta: ruta, camino: [...vista.camino, abierta.ruta] })}
-            volver={() => {
-              const antes = vista.camino.at(-1)
-              if (antes) return cambiar({ abierta: antes, camino: vista.camino.slice(0, -1) })
-              aLaLista(abierta.ruta)
-            }}
-            aLaLista={() => aLaLista(abierta.ruta)}
-          />
-        ) : (
-          <Lista entradas={entradas} desde={desde} />
-        )}
+        <Contenido leida={leida} vista={vista} cambiar={cambiar} nivel={1} />
       </div>
       <Divisor vista="skills" ancho={ancho} />
       <aside className="chat" aria-label="Chat de Skills">
         <ChatSkills sobre={sobre} />
       </aside>
     </main>
+  )
+}
+
+/**
+ * La Biblioteca como sección de un proyecto (T-383, R-241): la conversación de la derecha la pone la vista del proyecto.
+ * Cada proyecto recuerda lo suyo, aparte del inicio.
+ */
+export function BibliotecaDelProyecto({ ruta }: { ruta: string }) {
+  const vista = usarEstado((s) => vistaDe(s.vistas, ruta).biblioteca)
+  const cambiarVista = usarEstado((s) => s.cambiarVista)
+  const citar = usarEstado((s) => s.citar)
+  return (
+    <Contenido
+      leida={useBiblioteca(vista)}
+      vista={vista}
+      cambiar={(cambio) => cambiarVista(ruta, { biblioteca: { ...vista, ...cambio } })}
+      nivel={2}
+      citar={(e) => citar(ruta, citaEntrada(e))}
+    />
   )
 }

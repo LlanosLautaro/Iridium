@@ -8,6 +8,7 @@ import { type SeccionProyecto, tarjetaDe, usarEstado, vistaDe } from '../../esta
 import { PanelConsolas } from '../../marco/Consolas'
 import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
 import { SECCIONES_PROYECTO } from '..'
+import { BibliotecaDelProyecto } from '../biblioteca/Biblioteca'
 import { Archivos } from './Archivos'
 import { Conversacion } from './Conversacion'
 import { Docs } from './Docs'
@@ -63,6 +64,8 @@ function Seccion({ ruta, id }: { ruta: string; id: SeccionProyecto }) {
       return <Diseno ruta={ruta} />
     case 'novedades':
       return <Novedades ruta={ruta} />
+    case 'biblioteca':
+      return <BibliotecaDelProyecto ruta={ruta} />
     case 'mascota':
       return <VistaMascota ruta={ruta} />
   }

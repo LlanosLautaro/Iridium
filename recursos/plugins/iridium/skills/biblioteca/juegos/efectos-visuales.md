@@ -115,7 +115,7 @@ Para cada una: qué dice, qué la hace creíble y un ejemplo. Donde no hay enlac
 | **Interfaz y premios** | Ganaste, subiste, falta | Sale de donde pasó y viaja al contador | [*Hearthstone*](https://www.screenhub.com.au/news/features/making-magic-behind-the-vfx-that-empowers-the-players-of-hearthstone-262603-1429647/), que con efectos explica reglas difíciles en segundos |
 | **Ambiente** (hojas, insectos, motas) | Que el lugar está vivo, hay viento | Pocas, sin brillar, reaccionan a quien pasa | *Tsushima*: [hojas, ranas y cangrejos que se apartan](https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/) |
 
-- **La lluvia real** ([observaciones para *Remember Me*](https://seblagarde.wordpress.com/2012/12/10/observe-rainy-world/)): las gotas casi no se ven salvo contra una luz; las rayas largas son el desenfoque del ojo o la cámara; los anillos salen solo donde hay agua juntada; lo mojado se oscurece y brilla más, y no todo seca igual. Cómo se comporta solo, en la página de clima (todavía no existe).
+- **La lluvia real** ([observaciones para *Remember Me*](https://seblagarde.wordpress.com/2012/12/10/observe-rainy-world/)): las gotas casi no se ven salvo contra una luz; las rayas largas son el desenfoque del ojo o la cámara; los anillos salen solo donde hay agua juntada; lo mojado se oscurece y brilla más, y no todo seca igual. Cómo se comporta solo, en [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md).
 - **Premiar puede engañar.** En las tragamonedas, perder parte de la apuesta con fanfarria [se siente como ganar y hace creer que se ganó más veces](https://pmc.ncbi.nlm.nih.gov/articles/PMC8144080). No festejar lo que no es un premio (**deducción**).
 - **La sangre pesa en la edad recomendada:** ESRB (la clasificación de EE. UU.) distingue [sangre «animada» (irreal) de sangre y vísceras](https://www.esrb.org/ratings-guide/). Ofrecer apagarla (**deducción**).
 
@@ -234,11 +234,11 @@ No hallamos una disputa publicada entre quienes hacen efectos con dos posturas c
 - **Polvo, barro y huellas:** casos: un aterrizaje, pisadas.
 - **Sangre y heridas:** casos: opciones y clasificación.
 - **Agua:** casos: salpicadura, río, mojarse.
-- **Clima que se ve:** lluvia, nieve, niebla, relámpago; casos: una tormenta (con clima y sonido).
+- **Clima que se ve:** lluvia, nieve, niebla, relámpago; casos: una tormenta (con [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md) y sonido).
 - **Magia y energía:** casos: un hechizo de fuego, uno de hielo, un escudo.
 - **Curas, mejoras y estados:** casos: veneno, escudo que se gasta.
 - **Ambiente:** hojas, insectos, motas; casos: un bosque, una cueva.
-- **Interfaz y premios:** con la interfaz; casos: subir de nivel, una combinación en un rompecabezas.
+- **Interfaz y premios:** con [la interfaz](juegos/interfaz.md); casos: subir de nivel, una combinación en un rompecabezas.
 - **Efectos en 2D y pixel art:** casos: una explosión en 8 cuadros.
 - **Costo por aparato:** casos: celular, realidad virtual.
 - **Destellos y mareo:** cómo revisar; casos: un arma automática, un rayo.

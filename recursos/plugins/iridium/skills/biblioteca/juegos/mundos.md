@@ -48,7 +48,7 @@ Lo que atrae es lo que sirve. En las primeras pruebas de Breath of the Wild casi
 Pueden ser decorado, rutina o simulación. En STALKER los personajes lejanos [siguen viviendo con un comportamiento muy simplificado](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) y los cercanos, con todo el detalle. Guerrilla llamó [«un fracaso»](https://www.gamedeveloper.com/marketing/adding-texture-to-the-people-and-places-of-horizon-forbidden-west) a la gente de Horizon Zero Dawn: parecía colocada ahí, con los mismos gestos en todas las tribus. En la secuela dieron a cada una sus propios gestos. Motivos, memoria y charlas: [Historia y personajes](juegos/historia-y-personajes.md).
 
 ### Reglas y sistemas
-Son lo que el mundo hace solo cuando algo lo toca (cómo se diseñan reglas y sistemas: [El diseño de juegos](juegos/diseno-de-juegos.md)). En Breath of the Wild, además de la física, Nintendo hizo un [«motor de química»](https://www.famitsu.com/news/201703/02128158.html) con tres reglas: elementos como el fuego y el agua cambian los materiales y se cambian entre sí, pero un material no cambia a otro. El riesgo: en Ultima Online había una ecología completa que, según su creador, nadie notó, y [la quitaron](https://gamedeveloper.com/design/the-simulation-dream). El diseñador de RimWorld propone simular solo lo que alimenta historias que el jugador pueda ver.
+Son lo que el mundo hace solo cuando algo lo toca (cómo se diseñan reglas y sistemas: [El diseño de juegos](juegos/diseno-de-juegos.md); clima, física, fuego y cómo se cruzan: [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md)). En Breath of the Wild, además de la física, Nintendo hizo un [«motor de química»](https://www.famitsu.com/news/201703/02128158.html) con tres reglas: elementos como el fuego y el agua cambian los materiales y se cambian entre sí, pero un material no cambia a otro. El riesgo: en Ultima Online había una ecología completa que, según su creador, nadie notó, y [la quitaron](https://gamedeveloper.com/design/the-simulation-dream). El diseñador de RimWorld propone simular solo lo que alimenta historias que el jugador pueda ver.
 
 ### Relato en el espacio
 Henry Jenkins describe [cuatro maneras](https://electronicbookreview.com/essay/game-design-as-narrative-architecture/) en que un lugar cuenta: **evoca** algo conocido, es el **escenario** donde actúas los hechos, tiene la historia **escondida** para reconstruirla, o da piezas para que **surjan** historias propias (The Sims). Para inventar un lugar bastan tres preguntas: [quién lo hizo, quién vive ahora y qué puede cambiar el jugador](https://book.leveldesignbook.com/process/preproduction/worldbuilding), y cómo se entera. El mismo manual aconseja no escribir de más antes de saber qué juego es. Cómo se hace: [Historia y personajes](juegos/historia-y-personajes.md).
@@ -145,7 +145,7 @@ Lo que enseñan los equipos:
 ## Temas que faltan
 - Las estructuras de mundo, comparadas con juegos medidos.
 - Habitantes y vida simulada: rutinas, ecologías, facciones.
-- Sistemas que se cruzan (fuego, clima, física) y las historias que salen solas.
+- Las historias que salen solas de los sistemas que se cruzan.
 - El tiempo y la persistencia: ciclos, estaciones, qué recuerda el mundo.
 - Herramientas y producción de un mundo: piezas, carga por trozos, trabajo en equipo.
 - Mundos en línea compartidos.

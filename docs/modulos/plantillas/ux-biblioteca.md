@@ -34,6 +34,15 @@ Como usuario quiero ver las opciones de un catálogo como pantallas vivas para e
 - [ ] Un catálogo muestra sus maquetas en miniatura, con su nombre y una línea, como Diseño.
 - [ ] Al tocar una, se abre grande y viva, como Diseño › una maqueta grande, con **Usar en un proyecto**: elegís el proyecto y el pedido queda citado en su conversación (D-196); lo mandás vos.
 
+### BI-4 — Abrirla sin salir de un proyecto (T-383, R-241)
+Como usuario quiero la Biblioteca a mano desde cualquier proyecto para mirar una entrada y hablarla ahí.
+**En la app desde el 2026-12-27.**
+- [x] En la barra de un proyecto, también en una carpeta simple, el ícono **Biblioteca** justo encima de Ajustes y debajo de Ejecutar, si está. Sin atajo propio: `Ctrl+4` sigue abriendo la del inicio.
+- [x] Se abre en el lugar de la sección, con la conversación de ese proyecto al lado, y el ícono se ve elegido. Tocar otra sección vuelve a ella.
+- [x] Con una entrada abierta, **Citar** la deja citada en esa conversación, sin enviar (D-196). No dice «Sobre la entrada…»: ese chat es del proyecto, y solo lleva la entrada si la citas.
+- [x] Al volver se ve la entrada en la que estaba, en el mismo lugar del texto. Cada proyecto recuerda la suya, aparte de la del inicio.
+- [x] En la ventana más baja, la barra entra entera.
+
 ## Flujos
 ```
 [Biblioteca] → lista (área y búsqueda)

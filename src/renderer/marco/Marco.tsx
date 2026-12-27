@@ -50,6 +50,7 @@ function BotonActividad({
   alerta = false,
   robot = false,
   demo,
+  clase,
   alTocar,
 }: {
   activa: boolean
@@ -71,12 +72,14 @@ function BotonActividad({
   robot?: boolean
   /** La marca de la demo (`seccion-mapa`…): el globo de la vuelta apunta acá. */
   demo?: string
+  /** Una clase más, para ubicarlo en la barra. */
+  clase?: string | undefined
   alTocar: () => void
 }) {
   return (
     <button
       type="button"
-      className={activa ? 'act elegida' : 'act'}
+      className={`${activa ? 'act elegida' : 'act'}${clase ? ` ${clase}` : ''}`}
       title={`${nombre}${detalle}${n > 0 ? ` · ${n} ${queCuenta}` : ''}`}
       aria-label={`${nombre}${n > 0 ? `, ${n} ${queCuenta}` : ''}${robot ? ', la IA avanza sola' : ''}`}
       aria-current={activa ? 'page' : undefined}
@@ -244,6 +247,7 @@ function BarraActividad() {
         alerta={s.id === 'git' && git.alerta}
         robot={s.id === 'mapa' && solos > 0}
         demo={`seccion-${s.id}`}
+        clase={s.grupo === 'pie' ? 'boton-pie' : undefined}
         punto={
           s.id === 'pendientes' ? (frenan > 0 ? 'ambar' : 'acento') : s.id === 'novedades' ? 'acento' : 'gris'
         }
@@ -285,6 +289,7 @@ function BarraActividad() {
             <Icono nombre="play" />
           </button>
         )}
+        {visibles.filter((s) => s.grupo === 'pie').map(boton)}
         <BotonAjustes seccion="proyecto" />
       </nav>
     )

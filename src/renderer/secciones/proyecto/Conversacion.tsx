@@ -1570,7 +1570,9 @@ function BotonApagar() {
 }
 
 /** El ícono de la ficha de una cita, por lo que cita (Revisar, Idea, Comentario, Frente). */
-function iconoDeCita(tipo: string): 'revision' | 'idea' | 'comentar' | 'mapa' | 'diseno' | 'marca' | 'ficha' {
+function iconoDeCita(
+  tipo: string,
+): 'revision' | 'idea' | 'comentar' | 'mapa' | 'diseno' | 'marca' | 'biblioteca' | 'ficha' {
   if (
     tipo === 'Diseño' ||
     tipo === 'Otra versión' ||
@@ -1583,6 +1585,7 @@ function iconoDeCita(tipo: string): 'revision' | 'idea' | 'comentar' | 'mapa' | 
     return 'diseno'
   // Pasar al framework (T-139): la marca, como en el menú de la tarjeta.
   if (tipo === 'Framework') return 'marca'
+  if (tipo === 'Biblioteca') return 'biblioteca'
   return tipo === 'Revisar'
     ? 'revision'
     : tipo === 'Idea'

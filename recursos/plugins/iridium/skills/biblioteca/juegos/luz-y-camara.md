@@ -233,7 +233,7 @@ Quien no programa puede pedirlo y mirarlo (**deducción**):
 ## Temas que faltan
 - **Luz para guiar:** cómo, cuánto y cuándo se nota. Casos: un pasillo, la guía roja de *Mirror's Edge*.
 - **Oscuridad y terror:** linterna, visibilidad y ajuste de brillo. Casos: *Alien: Isolation*, *Amnesia*.
-- **Luz natural y ciclo de día:** por hora, clima y latitud (con clima). Casos: un atardecer, una noche polar.
+- **Luz natural y ciclo de día:** por hora, clima y latitud (con [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md)). Casos: un atardecer, una noche polar.
 - **Luz artificial por época:** fuego, gas, eléctrica, neón. Casos: una aldea con velas, una calle de gas.
 - **Niebla y luz en el aire.** Casos: *Silent Hill*, rayos en un bosque.
 - **Exposición y color final:** tablas de color y mapeo de tonos. Casos: tres aspectos distintos de una misma escena.

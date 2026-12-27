@@ -178,11 +178,14 @@
   gap: 2px;
   padding-top: var(--esp-2);
 }
-/* Ejecutar Alfa (frente Abrir, AB-1): va abajo con los ajustes, encima de ellos */
-.actividad .boton-ejecutar {
+/* Abajo, con los ajustes y encima de ellos: Ejecutar Alfa (frente Abrir, AB-1) y la Biblioteca (T-383). El primero que
+   esté empuja al grupo hasta el fondo */
+.actividad .boton-ejecutar,
+.actividad .boton-pie {
   margin-top: auto;
 }
-.actividad .boton-ejecutar + .boton-ajustes {
+.actividad .boton-ejecutar + .boton-pie,
+.actividad .boton-pie + .boton-ajustes {
   margin-top: 0;
 }
 .actividad .sep {
