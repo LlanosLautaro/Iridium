@@ -10,7 +10,7 @@
 
 ## En corto
 - **Publicar es un trabajo aparte del desarrollo** y empieza meses antes de la salida.
-- **La mayoría de los juegos vende muy poco:** planear con la mediana, no con los éxitos.
+- **La mayoría de los juegos vende muy poco:** planear con la **mediana** (el juego del medio: la mitad vende menos), no con los éxitos.
 - **La página de la tienda sale temprano;** junta [lista de deseos](https://partner.steamgames.com/doc/marketing/wishlist?l=english), la gente que pide que le avisen.
 - **La forma de cobrar es una decisión de diseño** y de ética, no un agregado.
 - **De un trato importan** de quién queda el juego, qué se descuenta antes de repartir y cómo se sale.
@@ -38,15 +38,15 @@
 
 **De 100 que paga alguien** (**deducción**, ejemplo): salen impuestos y devoluciones; la tienda toma 30; del resto, la editora descuenta gastos y adelanto y reparte. Con reparto a medias, al estudio le llegan menos de 35, y nada hasta recuperar si el contrato dice que primero cobra ella.
 
-**Motores:** Godot es [libre, sin regalías](https://godotengine.org/license/). Unreal pide [5 % de lo que un juego recaude por encima de 1 millón de dólares](https://www.unrealengine.com/en-US/license) (las ventas en la tienda de Epic no pagan). Unity Personal es gratis [hasta 200.000 dólares de ingresos o fondos](https://unity.com/products/pricing-updates). Cambian: en 2023 Unity anunció un cobro por instalación y [lo canceló en 2024](https://en.wikipedia.org/wiki/Unity_(game_engine)).
+**Motores** (el programa con el que se arma el juego): Godot es [libre, sin regalías, o sea sin pagar por venta](https://godotengine.org/license/). Unreal pide [5 % de lo que un juego recaude por encima de 1 millón de dólares](https://www.unrealengine.com/en-US/license) (las ventas en la tienda de Epic no pagan). Unity Personal es gratis [hasta 200.000 dólares de ingresos o fondos](https://unity.com/products/pricing-updates). Cambian: en 2023 Unity anunció un cobro por instalación y [lo canceló en 2024](https://en.wikipedia.org/wiki/Unity_(game_engine)).
 
 ## De dónde sale el dinero
-En la [encuesta de la GDC 2026](https://www.pocketgamer.biz/self-funding-rises-among-game-workers-as-layoffs-persist-and-union-interest-grows), más de un tercio se financiaba sobre todo con lo propio; seguían las editoras. Es gente de la industria, mayormente de Estados Unidos.
+En la [encuesta de la GDC 2026](https://www.pocketgamer.biz/self-funding-rises-among-game-workers-as-layoffs-persist-and-union-interest-grows), más de un tercio se financiaba sobre todo con lo propio; seguían las editoras. Es una encuesta a gente de la industria, no al que hace juegos por su cuenta.
 
 | Fuente | Da | Cuesta | Conviene cuando |
 |---|---|---|---|
 | **Propio** (ahorros, otro trabajo) | Libertad | El riesgo entero | El juego es chico |
-| **Editora** | Dinero, difusión, puertos, idiomas | Parte de los ingresos y a veces control | Falta algo que sola o solo no se consigue |
+| **Editora** | Dinero, difusión, *puertos* (versiones para otro aparato), idiomas | Parte de los ingresos y a veces control | Falta algo que sola o solo no se consigue |
 | **Inversión** | Dinero por parte de la empresa | Una parte del estudio y expectativa de crecer | Es una empresa con varios juegos |
 | **Fondos públicos** | Dinero que no se devuelve | Papeles, plazos, condiciones de país | Hay uno abierto en tu país |
 | **Público** (Kickstarter) | Dinero y primeros interesados | [5 % más 3 a 5 % de cobro en Estados Unidos](https://web.archive.org/web/2026/https://www.kickstarter.com/help/fees), y cumplir lo prometido | Ya hay algo que mostrar y gente que lo sigue |
@@ -64,7 +64,7 @@ Primero: qué hace falta que ponga y si no se consigue de otra forma. Qué mirar
 | **Reparto** | ¿Porcentaje de bruto o de neto? ¿Qué descuenta el neto? ¿También ampliaciones y mercancía? |
 | **Recupero** | ¿Qué gastos entran? ¿Cobras algo mientras recupera? |
 | **Cobro y control** | ¿Cada cuánto, con qué informe, con derecho a revisar las cuentas? |
-| **Entregas** | ¿Qué hay que entregar en cada hito, quién lo acepta y en cuántos días, qué pasa si lo rechaza? |
+| **Entregas** | ¿Qué hay que entregar en cada hito (fecha con algo que mostrar), quién lo acepta y en cuántos días, qué pasa si lo rechaza? |
 | **Salida** | ¿Quién puede cortar y por qué? ¿Se devuelve lo cobrado? ¿Vuelven los derechos? |
 
 Cifras de referencia, **viejas y de una sola fuente:** un abogado promedió [30 contratos independientes (2020, sin celulares)](https://www.pcgamer.com/what-a-good-and-bad-indie-game-publishing-deal-looks-like): adelanto medio de 318.000 dólares (de cero a 2 millones); con adelanto, 60 % para la editora hasta recuperar y después 60 % para quien desarrolla; en 42 % de los contratos la editora se quedaba con todo hasta recuperar; casi siempre la IP quedaba en el estudio, y la editora fijaba el precio.
@@ -84,7 +84,7 @@ Las tiendas no publican las ventas de cada juego: **todo esto es estimado.**
 | Vendieron menos de 1.000 copias en el año | cerca de tres cuartos |
 | Pasaron de 100.000 dólares | alrededor del 8 % |
 
-Son de Gamalytic, [contados por intheindie](https://intheindie.com/articles/gamalytic-2026-steam-indie-revenue-report). Incluyen juegos hechos sin intención de vivir de ellos.
+Son de Gamalytic, [contados por intheindie](https://intheindie.com/articles/gamalytic-2026-steam-indie-revenue-report). **Deducción:** ahí entran también juegos hechos sin intención de vivir de ellos.
 
 **Cómo se estima y cuánto fallar:** lo más común es multiplicar la cantidad de reseñas. En la prueba de [Gamalytic con unos 120 juegos](https://gamalytic.com/blog/how-to-accurately-estimate-steam-sales), multiplicar por 35 acertó dentro de un 30 % en menos de la mitad. [GameDiscoverCo](https://newsletter.gamediscover.co/p/steam-sales-estimates-why-game-popularity) (2022) halló que el multiplicador cambia con el tamaño: cerca de 20 bajo las 1.000 copias y 59 entre 50.000 y 100.000. Usar estas cifras como orden de magnitud. De celular, consola y navegador no encontramos una cifra comparable abierta.
 
@@ -99,10 +99,11 @@ Son de Gamalytic, [contados por intheindie](https://intheindie.com/articles/gama
 | [Demo](https://partner.steamgames.com/doc/store/application/demos?l=english) | Dejar probar; tiene revisión propia |
 | Carpeta de prensa | Datos, imágenes y contacto en un solo lugar ([presskit()](https://dopresskit.com/)) |
 | Festivales | En [Steam Next Fest](https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest?l=english), con demo jugable, **una sola vez por juego**; la demo se manda a revisar 3 semanas antes |
-| Prensa y creadores | Elegir a quienes cubren ese género y darles [claves](https://partner.steamgames.com/doc/features/keys?l=english) |
+| Prensa y creadores | Elegir a quienes cubren ese género y darles [claves](https://partner.steamgames.com/doc/features/keys?l=english), códigos que activan el juego gratis |
 
 - **Lo medido:** la tienda [manda correo a quien tiene el juego en su lista](https://partner.steamgames.com/doc/marketing/wishlist?l=english) al salir y en descuentos de 20 % o más.
-- **Costumbre:** cifras como «7.000 deseos para salir» vienen de encuestas de consultores a quienes contestan; ninguna tienda promete nada con ellas.
+- **Lo encuestado:** en Next Fest, según [los escalones de Zukowski](https://howtomarketagame.com/benchmarks/) (febrero de 2026), menos de 1.000 deseos es el más bajo y 7.000 ya es alto. Contestó quien quiso: sirve para ubicarse.
+- **Costumbre:** duración del tráiler, orden de las capturas o cuántos deseos hacen falta para salir; no hallamos una medición abierta y seria.
 - **Pagar o regalar se dice.** En Estados Unidos, quien muestra algo a cambio de dinero o de un juego gratis [tiene que avisarlo](https://web.archive.org/web/2026/https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking).
 - En celular se depende más de la publicidad pagada y de que la tienda destaque el juego (**deducción**).
 
@@ -111,19 +112,19 @@ Leído el 2026-12-27. «No publicado» quiere decir que no lo hallamos en sus p�
 
 | Tienda | Cuenta y costo | Se queda | Revisión y requisitos |
 |---|---|---|---|
-| **Steam** | [100 dólares por juego](https://partner.steamgames.com/doc/gettingstarted/appfee), se devuelven al pasar 1.000 de ingresos; datos fiscales (verificarlos puede tardar 30 días) | [30 %; 25 % desde 10 millones; 20 % desde 50](https://fortune.com/2018/12/01/steam-valve-developer-revenue-agreement/) (dato de 2018) | [Revisa página y juego](https://partner.steamgames.com/doc/store/review_process?l=english); mandar 7 días hábiles antes; [2 semanas de «Próximamente»](https://partner.steamgames.com/doc/store/releasing?l=english); encuesta de contenido |
-| **Epic** | [100 dólares por juego, recuperables](https://store.epicgames.com/en-US/distribution) | [0 % del primer millón neto por juego y año; después 12 %](https://store.epicgames.com/en-US/news/epic-games-store-updates-revenue-share-keep-100-of-the-first-1m-per-product-per-year) | Reglas de contenido y revisión |
+| **Steam** | [100 dólares por juego](https://partner.steamgames.com/doc/gettingstarted/appfee), se devuelven al pasar 1.000 de ingresos; [datos fiscales e identidad](https://partner.steamgames.com/doc/gettingstarted/onboarding) (la verificación puede tardar hasta 30 días) | [30 %; 25 % desde 10 millones; 20 % desde 50](https://fortune.com/2018/12/01/steam-valve-developer-revenue-agreement/) (según la prensa, 2018) | [Revisa página y juego](https://partner.steamgames.com/doc/store/review_process?l=english); mandar 7 días hábiles antes; [2 semanas de «Próximamente»](https://partner.steamgames.com/doc/store/releasing?l=english); [21 días entre pagar y poder salir](https://partner.steamgames.com/steamdirect); encuesta de contenido |
+| **Epic** | [100 dólares por juego, recuperables](https://store.epicgames.com/en-US/distribution) | [0 % del primer millón neto por juego y año; después 12 %](https://store.epicgames.com/en-US/news/epic-games-store-updates-revenue-share-keep-100-of-the-first-1m-per-product-per-year) | Reglas de contenido y revisión; [logros obligatorios y, en multijugador, jugar entre tiendas](https://store.epicgames.com/en-US/distribution) |
 | **itch.io** | [Gratis](https://itch.io/docs/creators/faq) | [Lo eliges; 10 % si no cambias nada](https://itch.io/docs/creators/payments), más el cobro | Mínima |
 | **GOG** | Formulario en [gog.com/indie](https://www.gog.com/indie) | No publicado | No se pudieron leer sus condiciones |
-| **Microsoft Store (PC)** | Persona: [gratis, con documento y foto](https://learn.microsoft.com/en-us/windows/apps/publish/whats-new-individual-developer) | [12 % en juegos de PC](https://pcgamer.com/microsoft-is-slashing-the-cut-it-takes-from-developers-by-18) (desde 2021) | Certificación |
-| **Xbox, PlayStation, Nintendo** | Programa de cada una ([ID@Xbox](https://www.xbox.com/en-US/developers/id), [PlayStation Partners](https://partners.playstation.net/), [Nintendo](https://developer.nintendo.com/faq): registro gratis, también personas mayores de edad; el equipo de desarrollo se paga) | No publicado | Aprobación y **certificación:** pruebas de la plataforma antes de salir ([programar](juegos/programacion.md)) |
-| **App Store** (Apple) | [99 dólares por año](https://developer.apple.com/programs/whats-included/) | [15 % hasta 1 millón al año](https://developer.apple.com/app-store/small-business-program/); arriba, la estándar: en [suscripciones, 30 % el primer año y 15 % después](https://developer.apple.com/app-store/subscriptions/) | 90 % de los envíos [se revisan en menos de 48 h](https://developer.apple.com/distribute/app-review/); el rechazo más común es que esté incompleto o falle; [probabilidades a la vista si hay azar pagado](https://developer.apple.com/app-store/review/guidelines/) |
+| **Microsoft Store (PC)** | Persona: [gratis, con documento y foto](https://learn.microsoft.com/en-us/windows/apps/publish/whats-new-individual-developer) | [12 % en juegos de PC](https://pcgamer.com/microsoft-is-slashing-the-cut-it-takes-from-developers-by-18) (según la prensa, 2021) | Certificación |
+| **Xbox, PlayStation, Nintendo** | Programa de cada una ([ID@Xbox](https://www.xbox.com/en-US/developers/id), [PlayStation Partners](https://partners.playstation.net/), [Nintendo](https://developer.nintendo.com/faq): registro gratis, también personas mayores de edad; el equipo de desarrollo se paga; de PlayStation y Xbox no hallamos el costo) | No publicado | Aprobación y **certificación:** pruebas de la plataforma antes de salir ([programar](juegos/programacion.md)) |
+| **App Store** (Apple) | [99 dólares por año](https://developer.apple.com/programs/whats-included/) | [15 % hasta 1 millón al año](https://developer.apple.com/app-store/small-business-program/); arriba, [30 %](https://www.apple.com/newsroom/2020/11/apple-announces-app-store-small-business-program/); [suscripciones, 15 % desde el segundo año](https://developer.apple.com/app-store/subscriptions/) | 90 % de los envíos [se revisan en menos de 48 h](https://developer.apple.com/distribute/app-review/); el rechazo más común es que esté incompleto o falle; [probabilidades a la vista si hay azar pagado](https://developer.apple.com/app-store/review/guidelines/) |
 | **Google Play** | [25 dólares una vez](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en); cuentas personales nuevas: [12 personas probando 14 días seguidos](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) antes de publicar | Depende del país (abajo) | Verificación de identidad y revisión |
-| **Meta Horizon** (realidad virtual) | Cuenta de desarrollo | No publicado | [Lista obligatoria de rendimiento, controles y material](https://developers.meta.com/horizon/resources/publish-quest-req/) |
+| **Meta Horizon** (realidad virtual) | Cuenta de desarrollo (costo no publicado) | [30 % salvo otro acuerdo](https://developers.meta.com/horizon/resources/publish-account-management-bank-tax/) | [Lista obligatoria de rendimiento, controles y material](https://developers.meta.com/horizon/resources/publish-quest-req/) |
 | **Navegador: Poki** | Te eligen | [Todo si la gente llega a tu juego; a medias si la lleva Poki](https://developers.poki.com/guide/working-with-poki); prefiere exclusividad en la web | A mano |
 | **Navegador: CrazyGames** | Gratis de enviar | Reparto no publicado en sus preguntas; [paga desde 100 euros](https://docs.crazygames.com/faq/) | [Prueba con poca gente y después entero](https://docs.crazygames.com/faq/), con su biblioteca de publicidad |
 
-**Google Play** cambió en 2026. En Estados Unidos, Reino Unido y la Unión Europea, desde junio: [10 % del primer millón al año; después 20 % en instalaciones nuevas y 25 % en viejas](https://support.google.com/googleplay/android-developer/answer/112622?hl=en) (menos en programas especiales), suscripciones 10 %, **más 5 %** si cobra Google. En los demás países, por ahora 15 % del primer millón y 30 % arriba. Apple también tiene condiciones distintas según el país.
+**Google Play** cambió en 2026. En Estados Unidos, Reino Unido y la Unión Europea, [desde el 30 de junio](https://android-developers.googleblog.com/2026/06/play-expanded-billing.html): [10 % del primer millón al año; después 20 % en instalaciones nuevas y 25 % en viejas](https://support.google.com/googleplay/android-developer/answer/112622?hl=en) (menos en programas especiales), suscripciones 10 %, **más 5 %** si cobra Google. En los demás países, por ahora 15 % del primer millón y 30 % arriba. Apple también tiene condiciones distintas según el país.
 
 ## Precio
 - **Cómo se elige** (Steam [lo recomienda así](https://partner.steamgames.com/doc/store/pricing?l=english)): jugar los parecidos y leer qué valor sintió quien los compró; no competir solo por barato.
@@ -134,7 +135,7 @@ Leído el 2026-12-27. «No publicado» quiere decir que no lo hallamos en sus p�
 ## Formas de cobrar
 | Forma | Le pide al diseño | Riesgo ético | Ejemplo |
 |---|---|---|---|
-| **Una vez** (*premium*) | Que se entienda que vale antes de pagar | Poco; vender algo roto | *Stardew Valley* |
+| **Una vez** (*premium*) | Que se entienda que vale antes de pagar | Poco; vender algo roto | [*Stardew Valley*](https://store.steampowered.com/app/413150/) |
 | **Ampliaciones** (DLC) | Un juego base completo y contenido que se sume | Cortar lo que iba adentro | [*The Sims 4*](https://en.wikipedia.org/wiki/The_Sims_4), gratis desde 2022 con packs pagos |
 | **Gratis con compras** | Jugar mucho tiempo y querer algo más; casi nadie paga | Frenos para vender el alivio, moneda que esconde el precio, menores | [*Fortnite*](https://web.archive.org/web/2026/https://www.ftc.gov/news-events/news/press-releases/2022/12/fortnite-video-game-maker-epic-games-pay-more-half-billion-dollars-over-ftc-allegations) |
 | **Pase** (*battle pass*) | Retos y premios nuevos por temporada, sin parar | Apuro y miedo a perderse | [Rocket League y otros](https://en.wikipedia.org/wiki/Battle_pass) |
@@ -150,7 +151,7 @@ La economía de adentro (cuánto da y cuánto saca el juego) es del [diseño](ju
 | Dónde | Qué dicen |
 |---|---|
 | **Unión Europea** | Los reguladores de consumo publicaron en 2025 [principios para monedas virtuales](https://ec.europa.eu/commission/presscorner/detail/en/ip_25_831): precio claro, no obligar a comprar moneda, derecho a arrepentirse, cuidado con chicos, sobre reglas que ya rigen |
-| **Europa (PEGI, edades)** | Desde junio de 2026, en juegos nuevos: [azar pagado, mínimo 16; ofertas con tiempo limitado, 12; premios por volver a diario, 7 (12 si castiga faltar); NFT, 18](https://www.reedsmith.com/articles/pegi-launches-interactive-risk-categories-overhauls-age-ratings-for-loot-boxes-in-game-spending-and-communication-features/) |
+| **Europa (PEGI, edades)** | Desde junio de 2026, en juegos nuevos: [azar pagado, mínimo 16; ofertas con tiempo limitado, 12; premios por volver a diario, 7 (12 si castiga faltar); NFT (piezas digitales de cadena de bloques), 18](https://www.reedsmith.com/articles/pegi-launches-interactive-risk-categories-overhauls-age-ratings-for-loot-boxes-in-game-spending-and-communication-features/) |
 | **Estados Unidos** | Epic pagó [520 millones (2022)](https://web.archive.org/web/2026/https://www.ftc.gov/news-events/news/press-releases/2022/12/fortnite-video-game-maker-epic-games-pay-more-half-billion-dollars-over-ftc-allegations) por datos de chicos y compras sin querer; Genshin, [20 millones (2025)](https://web.archive.org/web/2025/https://www.ftc.gov/news-events/news/press-releases/2025/01/genshin-impact-game-developer-will-be-banned-selling-lootboxes-teens-under-16-without-parental): sin cajas a menores de 16 sin permiso de sus padres, y probabilidades a la vista |
 | **Brasil** | La [ley 15.211 de 2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15211.htm) (art. 20) prohíbe las cajas en juegos para chicos y adolescentes o de acceso probable por ellos, según su clasificación |
 | **Bélgica y Países Bajos** | Desde 2018 persiguen ciertas cajas como juego de azar; [2K dejó de venderlas en Bélgica](https://en.wikipedia.org/wiki/Loot_box) |
@@ -163,7 +164,7 @@ La economía de adentro (cuánto da y cuánto saca el juego) es del [diseño](ju
 
 | Qué entra al juego | Mirar |
 |---|---|
-| Imágenes, modelos, sonidos | Que la licencia permita vender; en [Creative Commons](https://creativecommons.org/licenses/), «NC» lo prohíbe, «BY» pide nombrar, «SA» obliga a compartir igual |
+| Imágenes, modelos, sonidos | Que la licencia permita vender; en [Creative Commons](https://creativecommons.org/share-your-work/cclicenses/), «NC» lo prohíbe, «BY» pide nombrar, «SA» obliga a compartir igual |
 | Tipografías | Que permita incluirla; la [OFL deja meterla en un juego](https://openfontlicense.org/ofl-faq/), no venderla sola |
 | Código y motor | Cada licencia y sus avisos |
 | Música | Licencia y si tapa videos de quien transmite: [la música](juegos/musica.md) |
@@ -223,10 +224,10 @@ La lista para una persona sola en computadora; los tiempos son orientativos y lo
 | Cuándo | Tener listo |
 |---|---|
 | **12 meses o más** | Público y juegos parecidos; forma de cobrar; plataforma; textos separables; acuerdos escritos; lista de licencias; buscar el nombre |
-| **9 a 6 meses** | Cuenta en la tienda con datos fiscales; marca si corresponde; presupuesto; decidir editora |
+| **9 a 6 meses** | Cuenta en la tienda con datos fiscales; marca si corresponde; presupuesto; decidir editora; hablar con un contador |
 | **6 meses** | Página «Próximamente» con portada, tráiler, capturas y texto; un lugar para la comunidad |
-| **4 a 2 meses** | Demo publicada; lista de prensa y creadores; idiomas encargados; política de datos; festival (la demo, 3 semanas antes) |
-| **1 mes** | Precio por país y descuento de salida; encuesta de contenido y edades; juego a revisión; claves |
+| **4 a 2 meses** | Demo publicada; carpeta de prensa y lista de prensa y creadores; idiomas encargados; política de datos; festival (la demo, 3 semanas antes) |
+| **1 mes** | Precio por país y descuento de salida; encuesta de contenido y edades; juego a revisión (21 días desde que se pagó, por lo menos); claves |
 | **1 semana** | Versión aprobada probada de cero; mensajes; plan de correcciones |
 | **Después** | Atender 48 horas, corregir, anunciar, medir y decidir cuánto seguir |
 
@@ -242,14 +243,14 @@ La lista para una persona sola en computadora; los tiempos son orientativos y lo
 | ***No Man's Sky*** (mediano) | Salió sin cosas esperadas y [las sumó gratis durante años](https://en.wikipedia.org/wiki/No_Man%27s_Sky) | No prometer de más; se puede remontar |
 
 ## Qué sale mal
-| Error | Cómo se evita |
-|---|---|
-| Difundir recién al salir | Página y lista de deseos meses antes |
-| Planear con las ventas de un éxito | Mirar la mediana y los fracasos |
-| Firmar sin entender «neto» ni salida | Abogado, y ejemplos numéricos por escrito |
-| Algo ajeno sin licencia | La lista de licencias desde el primer día |
-| Cambiar la forma de cobrar al final | Decidirla con el diseño |
-| Descubrir un requisito de tienda la última semana | Leerlo al elegir la plataforma |
+| Error | Le pasó a | Cómo se evita |
+|---|---|---|
+| Salir antes de estar listo | *Cyberpunk 2077* | Probar en el aparato más débil; atrasar |
+| Prometer de más | *No Man's Sky* | Mostrar solo lo que ya anda |
+| Gastar mucho sin saber si hay público | *Concord* | Probar con gente y medir interés temprano |
+| Depender de condiciones que otro cambia | Quienes usaban Unity en 2023 | Leer licencias y tener margen |
+| Compras sin querer o probabilidades escondidas | *Fortnite*, *Genshin Impact* | Confirmar cada compra, mostrar precio y azar |
+| Difundir recién al salir, o firmar sin entender «neto» | (**deducción**, sin caso) | Página meses antes; abogado y ejemplos con números |
 
 ## Cómo se comprueba
 - La lista de «hacia atrás» no tiene nada vencido sin marcar.
@@ -259,14 +260,13 @@ La lista para una persona sola en computadora; los tiempos son orientativos y lo
 - Cada precio, porcentaje y ley de esta página se volvió a leer en su fuente.
 
 ## En qué no están de acuerdo
-- **Editora o sola:** la editora trae alcance y dinero; publicar solo deja todo el ingreso y la IP ([Wiggin](https://www.wiggin.co.uk/app/uploads/2025/11/Wig-Indies-A-Developers-Guide-to-Negotiating-Publishing-Deals.pdf) pide preguntarse primero si hace falta).
-- **Acceso anticipado:** para [Valve](https://partner.steamgames.com/doc/store/earlyaccess?l=english) es para moldear el juego con quien juega, no para financiarlo; muchos estudios lo usan también como ingreso.
+- **Precio al dejar el acceso anticipado:** no hay regla; Valve cuenta que [muchos lo subieron y muchos lo bajaron](https://partner.steamgames.com/doc/store/earlyaccess?l=english).
 - **Azar pagado:** hay editoras que lo llaman [sorpresa, como abrir un juguete](https://en.wikipedia.org/wiki/Loot_box); reguladores de varios países, apuesta o práctica engañosa.
 - **Juegos que se apagan:** quienes piden conservarlos quieren obligación; la Comisión Europea y la industria, [voluntad](https://www.theregister.com/offbeat/2026/06/20/eu-wont-force-publishers-to-grant-dead-video-games-an-afterlife/5258163).
 
 ## Lo que no se sabe
 - Ventas reales por juego; todo es estimado, y casi solo de Steam.
-- El reparto de consolas, Meta, GOG y CrazyGames no lo publican en lo que leímos.
+- El reparto de consolas, GOG y CrazyGames no lo hallamos publicado.
 - Los datos de contratos con editoras son de 2020 y de una fuente.
 - Impuestos de cada país y clasificación obligatoria en disco quedan para quien los conozca.
 
@@ -278,7 +278,7 @@ La lista para una persona sola en computadora; los tiempos son orientativos y lo
 - **Estimar ventas:** multiplicadores y sus errores; casos: un juego chico de gestión.
 - **Financiación y fondos públicos:** por país; casos: una postulación desde América Latina.
 - **Contratos:** editora, socios, encargos; casos: un reparto explicado con números.
-- **Publicar en celular:** anuncios, retención, compra de usuarios; casos: un juego gratis de puzle.
+- **Publicar en celular:** anuncios, que la gente vuelva, pagar publicidad para sumarla; casos: un juego gratis de puzle.
 - **Publicar en consola y en realidad virtual:** certificación; casos: el primer puerto.
 - **Precio:** por país, lotes, descuentos; casos: subir al salir del acceso anticipado.
 - **Formas de cobrar:** pases, azar pagado, publicidad; casos: cambiar de pago único a gratis.
@@ -286,6 +286,11 @@ La lista para una persona sola en computadora; los tiempos son orientativos y lo
 - **Edades y datos:** cuestionarios y menores; casos: un juego para chicos con cuentas.
 - **Traducir y adaptar:** archivos, costo, orden; casos: sumar chino a un juego con mucho texto.
 - **Después de salir:** parches, temporadas, cierre; casos: apagar un servidor.
+- **Publicar en navegador:** portales y anuncios; casos: un juego de puzle en dos portales.
+- **Acceso anticipado:** cuándo entrar y salir; casos: un juego de supervivencia.
+- **Comunidad y reseñas:** cómo llevarlas; casos: responder a una avalancha de enojo.
+- **El lanzamiento:** fecha, guardia y mensajes; casos: las primeras 48 horas.
+- **Ética y leyes de cobrar:** por país y por edad; casos: revisar una tienda con moneda propia.
 
 ## Dónde buscar más
 - Documentación de Steam para publicar: https://partner.steamgames.com/doc/home
