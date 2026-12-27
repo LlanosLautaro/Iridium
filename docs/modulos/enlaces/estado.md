@@ -134,6 +134,16 @@
 
   Lo hecho: `core/enlaces.ts` › `renombrarEtiqueta` cambia todos los enlaces y guarda la de antes en `vocabulario.antes`, que miran la ficha de la IA y `juntar` (otra PC). `app/enlaces.ts` › `porVer` solo lee: la mudanza se separó de la lectura, para que la grilla no la corra al arrancar; y si la carpeta Ideas todavía no estaba, se vuelve a buscar. En la pantalla, `OrdenarEtiquetas.tsx` y el pie y el menú de la tarjeta. El evaluador encontró que en la última fila de una lista larga el aviso de juntar quedaba tapado: ahora la lista se corre sola, con su prueba. Pruebas: `tests/enlaces.test.ts` y `tests/e2e/en4-etiquetas.spec.ts`; pasan también las de Enlaces, Ideas, las tarjetas y el framework con la app abierta. En `pnpm test` con todo junto fallaron por tiempo tres de las actualizaciones (`q290`, `t128`, `t132`); con la PC libre pasan.
 
+- 2026-12-27 — **T-381: borrar un enlace desde «Para revisar» de Ideas** (R-240, E-56). Criterios de aceptación (escritos antes de la comprobación):
+  1. En Ideas de un proyecto, el clic derecho sobre un enlace de «Para revisar» termina en **Borrar del todo…**, con el mismo aspecto que el Borrar del menú de una idea; las otras cuatro opciones siguen igual.
+  2. Tocarlo abre «¿Borrar este enlace del todo?» con el foco en **No**; Tab no sale del cuadro.
+  3. **No** y Esc lo cierran sin cambiar nada: el enlace sigue en la lista, en la cuenta y en Enlaces, y el foco vuelve a su fila.
+  4. **Sí, borrar** lo saca en el momento de «Para revisar» (no queda a la vista como uno visto), baja la cuenta y tampoco está en Enlaces, en ningún filtro; el foco queda en el campo de arriba, también si era el último.
+  5. Si está en más de un proyecto, el cuadro los nombra y dice que se borra para todos; al confirmar, sale también de las Ideas del otro. Con uno solo, no lo dice.
+  6. En las Ideas del inicio, con un enlace sin proyecto, anda igual.
+  7. En la sección Enlaces, **⋯ › Borrar del todo…** muestra el mismo cuadro, con el mismo aviso.
+  8. Si borrar falla, el cuadro se cierra, el enlace sigue y un recuadro de error dice «No se pudo borrar el enlace».
+
 ## Calidad (paso 8, 2026-12-22)
 **Historias.** EN-1 a EN-9 ya tenían sus pruebas (`tests/enlaces.test.ts`, `tests/e2e/en1-enlaces.spec.ts`, `en2` y `en3`), sus informes (`evidencia/EN-I1.md` a `EN-I3.md`) y tu prueba (Q-542). Este repaso suma `tests/e2e/en-calidad.spec.ts` (6); otra IA lo comprobó: `evidencia/EN-calidad.md`. Faltaban dos cosas de `ux.md`, hechas ahora: el otro enlace guardado que nombra un resumen, como etiqueta que abre su ficha (EN-3), y **Resumir de nuevo** en «…» (EN-5).
 

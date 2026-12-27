@@ -284,3 +284,102 @@ ${enlaces}`,
   await expect(grupo.locator('.idp-item')).toHaveCount(8)
   await expect(grupo.getByRole('button', { name: /^Ver los otros/ })).toHaveCount(0)
 })
+
+test('borrar del todo desde Para revisar: No lo deja, Sí lo saca de todos lados y avisa si está en varios (T-381)', async () => {
+  const { app, win } = await abrir()
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible({ timeout: 30_000 })
+  // Uno en dos proyectos: anotado en el inicio para cada uno.
+  await win.getByRole('button', { name: 'Ideas', exact: true }).first().click()
+  const campoInicio = win.getByRole('textbox', { name: 'Anotar una idea o un enlace' })
+  for (const n of ['Alfa', 'Beta']) {
+    await win.getByRole('combobox', { name: 'En qué proyecto' }).selectOption({ label: n })
+    await campoInicio.fill('https://ejemplo.com/de-los-dos')
+    await campoInicio.press('Enter')
+    await expect(win.locator('.idp-hecho')).toContainText(`Anotado en ${n}`)
+  }
+  await win.locator('.idp-hecho').getByRole('button', { name: 'Ver' }).click()
+  await expect(win.locator('[data-seccion="ideas"] .idp-item')).toHaveCount(1)
+
+  const inicio = () => win.getByRole('button', { name: 'Proyectos', exact: true }).first().click()
+  await inicio()
+  const ideas = await abrirIdeas(win)
+  const grupo = ideas.locator('section[aria-label="Para revisar"]')
+  const filas = grupo.locator('.idp-item')
+  const cuenta = grupo.locator('.bloque-titulo .cuenta')
+  const cuadro = win.getByRole('alertdialog', { name: '¿Borrar este enlace del todo?' })
+  const no = cuadro.getByRole('button', { name: 'No', exact: true })
+  const borrar = async (texto: string) => {
+    await filas.filter({ hasText: texto }).locator('.idp-abrir').click({ button: 'right' })
+    await expect(win.getByRole('menuitem').last()).toHaveText('Borrar del todo…')
+    await win.getByRole('menuitem', { name: 'Borrar del todo…' }).click()
+    await expect(no).toBeFocused()
+  }
+  await expect(filas).toHaveCount(2)
+  await expect(cuenta).toHaveText('2')
+
+  // No y Esc lo dejan, y el foco vuelve a la fila. Con un solo proyecto no hay aviso.
+  const pizarra = filas.filter({ hasText: 'alfa/pizarra' })
+  await borrar('alfa/pizarra')
+  await expect(cuadro).not.toContainText('se borra para todos')
+  await no.click()
+  await expect(cuadro).toHaveCount(0)
+  await expect(pizarra.locator('.idp-abrir')).toBeFocused()
+  await borrar('alfa/pizarra')
+  await win.keyboard.press('Escape')
+  await expect(cuadro).toHaveCount(0)
+  await expect(cuenta).toHaveText('2')
+
+  // Si falla, se avisa y sigue ahí.
+  await app.evaluate(({ ipcMain }) => {
+    const de = ipcMain as unknown as { _invokeHandlers: Map<string, unknown> }
+    const g = globalThis as { borrarDeVerdad?: unknown }
+    g.borrarDeVerdad = de._invokeHandlers.get('enlaces:borrar')
+    ipcMain.removeHandler('enlaces:borrar')
+    ipcMain.handle('enlaces:borrar', () => {
+      throw new Error('disco lleno')
+    })
+  })
+  await borrar('alfa/pizarra')
+  await cuadro.getByRole('button', { name: 'Sí, borrar' }).click()
+  await expect(cuadro).toHaveCount(0)
+  await expect(ideas.getByRole('alert')).toContainText('No se pudo borrar el enlace')
+  await expect(filas).toHaveCount(2)
+  await app.evaluate(({ ipcMain }) => {
+    const de = ipcMain as unknown as { _invokeHandlers: Map<string, unknown> }
+    de._invokeHandlers.set('enlaces:borrar', (globalThis as { borrarDeVerdad?: unknown }).borrarDeVerdad)
+  })
+
+  // Sí lo saca en el momento, con el foco en el campo; el de los dos avisa.
+  const campo = ideas.getByRole('textbox', { name: 'Anotar una idea o un enlace' })
+  await borrar('alfa/pizarra')
+  await cuadro.getByRole('button', { name: 'Sí, borrar' }).click()
+  await expect(pizarra).toHaveCount(0)
+  await expect(cuenta).toHaveText('1')
+  await expect(campo).toBeFocused()
+  await borrar('ejemplo.com')
+  await expect(cuadro).toContainText('Está en 2 proyectos (Alfa y Beta): se borra para todos.')
+  await cuadro.getByRole('button', { name: 'Sí, borrar' }).click()
+  await expect(grupo).toHaveCount(0)
+  await expect(cuadro).toHaveCount(0)
+  await expect(campo).toBeFocused()
+
+  // En Enlaces queda solo el que ya estaba visto.
+  await ideas.getByRole('button', { name: /^Para revisar/ }).click()
+  await ideas.getByRole('button', { name: 'El enlace de Alfa en Enlaces' }).click()
+  const enEnlaces = win.locator('section[aria-label="Enlaces"] .en-fila')
+  await expect(enEnlaces).toHaveCount(1)
+  await expect(enEnlaces).toContainText('Una guía vista')
+
+  // En el inicio, uno sin proyecto.
+  await win.getByRole('button', { name: 'Ideas', exact: true }).first().click()
+  await win.getByRole('combobox', { name: 'En qué proyecto' }).selectOption({ label: 'Sin proyecto' })
+  await campoInicio.fill('https://ejemplo.com/suelto')
+  await campoInicio.press('Enter')
+  const sueltas = win.locator('section[aria-label="Para revisar"] .idp-item')
+  await expect(sueltas).toHaveCount(1)
+  await sueltas.locator('.idp-abrir').click({ button: 'right' })
+  await win.getByRole('menuitem', { name: 'Borrar del todo…' }).click()
+  await cuadro.getByRole('button', { name: 'Sí, borrar' }).click()
+  await expect(sueltas).toHaveCount(0)
+  await expect(campoInicio).toBeFocused()
+})

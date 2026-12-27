@@ -1118,6 +1118,10 @@ export function IdeasProyecto({
               verTodos={elegido === 'todo' ? () => setFiltro('para-revisar') : null}
               quedar={quedar}
               alCambiar={() => void leer()}
+              alBorrar={async () => {
+                await leer()
+                campo.current?.focus()
+              }}
               alFallo={(titulo, mensaje) => setFallo({ titulo, mensaje })}
             />
           )}
