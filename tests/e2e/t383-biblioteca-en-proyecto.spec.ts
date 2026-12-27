@@ -65,6 +65,7 @@ async function abrir(): Promise<Page> {
     IRIDIUM_CLAUDE: join(base, '.claude'),
     IRIDIUM_BIBLIOTECA: join(base, 'biblioteca'),
     IRIDIUM_MOTOR: 'falso',
+    IRIDIUM_FALSO_PASO_MS: '60',
     IRIDIUM_REVISION: 'no',
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
@@ -118,6 +119,8 @@ test('el ícono encima de Ajustes, la entrada con el chat del proyecto al lado, 
   await win.getByLabel('Mensaje para la IA').fill('¿Sirve para Alfa?')
   await win.keyboard.press('Enter')
   await expect(chat.locator('.mensaje-yo', { hasText: '¿Sirve para Alfa?' })).toContainText('Mapas y niveles')
+  // Con el turno a medias, cerrar la app pregunta antes.
+  await expect(chat.getByText('Listo: dejé el estado al día.')).toBeVisible()
 
   // Otra sección y volver: la misma entrada, en el mismo lugar del texto.
   const cuerpo = mapas.locator('.bi-cuerpo')
