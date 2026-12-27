@@ -347,6 +347,9 @@
 | D-429 | 2026-12-27 | Biblioteca | 10 (T-372) | La biblioteca vive en la carpeta Iridium, con Iridium como único escritor, y las IA la corrigen con el conector | vigente |
 | D-430 | 2026-12-27 | Biblioteca | 10 (T-372) | El zip de la biblioteca sale solo con el clic en Publicar, y ponerla al día no toca lo que cada uno cambió | vigente |
 | D-431 | 2026-12-27 | Biblioteca | PL-I15 | El framework es un índice: carga lo que vale siempre y lo demás se lee al usarlo | vigente |
+| D-433 | 2026-12-27 | Android | 10 | Leer documentos y comentar maquetas quedan en la PC | vigente |
+| D-434 | 2026-12-27 | Plugins | 10 | Un modelo 3D que nombra la IA se ve con su captura y un botón que abre el plugin en él | vigente |
+| D-435 | 2026-12-27 | Biblioteca | 10 | Lo que una IA escribe en la biblioteca entra directo y se puede deshacer | vigente |
 
 ---
 
@@ -7603,7 +7606,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Motivo:** Un solo escritor hace que dos IA no se pisen por regla del código, y sin índice compartido no hay un archivo donde choquen siempre.
 
-**Consecuencias:** Reemplaza dónde vive según D-228 cuando se construya. Si un cambio entra directo o espera el visto bueno lo decide Q-587. Lo que se cambia en otra PC del usuario no llega a la que publica. Detalle: `modulos/plantillas/definicion-biblioteca-aparte.md`.
+**Consecuencias:** Reemplaza dónde vive según D-228 cuando se construya. Lo que escribe una IA entra directo (Q-587, D-435). Lo que se cambia en otra PC del usuario no llega a la que publica. Detalle: `modulos/plantillas/definicion-biblioteca-aparte.md`.
 
 ## D-430 — El zip de la biblioteca sale solo con el clic en Publicar, y ponerla al día no toca lo que cada uno cambió
 
@@ -7644,3 +7647,83 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Los títulos que siguen en SKILL.md hacen que las citas de antes, en las novedades y en los proyectos, lleven a algún lado.
 
 **Consecuencias:** Una regla nueva de un formato va en su archivo de `formatos/`; a SKILL.md, solo si cambia lo mínimo. `tests/t363-framework-indice.test.ts` marca si SKILL.md pasa los 30 mil caracteres, si un archivo no está en el índice o si una cita no lleva a nada.
+
+## D-432 — La carpeta para una sola orden se suelta sola, y al devuelto se le guarda el lugar
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I29
+- **Estado:** vigente
+
+**Contexto:** En un juego, los encargos pasaron más de la mitad del tiempo esperando turno (T-355). La carpeta y el motor quedaban tomados mientras la IA leía el resultado de una corrida de minutos, y al que se le devolvía la carpeta para probar algo volvía al final de la fila.
+
+**Opciones consideradas:**
+1. Una orden que pide la carpeta, corre y la suelta, y guardar el lugar del devuelto sin reservárselo (elegida): los turnos duran lo que dura la corrida y nadie espera a quien está arreglando lo suyo
+2. Reservarle la carpeta al devuelto hasta que vuelva: entra seguro, pero todos esperan mientras corrige
+3. Devolverla solo si lo que cambió toca lo suyo: menos vueltas, pero afloja la prueba de todo junto (D-415)
+
+**Decisión:** `correr` con `carpeta: true` da la carpeta y el motor (o las pruebas) juntos, solo para esa orden, y Iridium los suelta al terminar. Si quedó algo sin guardar en git, la carpeta pasa a ser del encargo, que lo guarda y la suelta. El devuelto, al pedirla otra vez, va con la hora de su primer pedido, hasta que la recibe.
+
+**Motivo:** Ataca la espera sin dejar de probar lo que entra al proyecto. Guardar en git por la IA sería decidir qué archivos valen.
+
+**Consecuencias:** Una orden que cambia archivos de git (importar un modelo) no se suelta sola: ahí el turno termina cuando la IA los guarda. El chat del proyecto sigue pidiendo la carpeta con `turno`.
+
+## D-433 — Leer documentos y comentar maquetas quedan en la PC
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** Android
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-554: hasta dónde igualar el celular con la PC (T-320).
+
+**Opciones consideradas:**
+1. Sumar las dos (la recomendada): se revisa y corrige un diseño sin ir a la PC, pero un documento largo se lee con esfuerzo
+2. Solo comentar maquetas: menos trabajo
+3. Ninguna (elegida): el celular queda para decidir, conversar y mirar
+
+**Decisión:** El celular no suma leer documentos ni comentar maquetas.
+
+**Motivo:** Lo eligió el usuario.
+
+**Consecuencias:** Ese paso de la ruta de Android se descarta. Los documentos que nombra la IA en el chat del celular siguen sin ser enlaces.
+
+## D-434 — Un modelo 3D que nombra la IA se ve con su captura y un botón que abre el plugin en él
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** Plugins
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-586 (R-234, T-369): la IA nombra un modelo que muestra un plugin y desde la pregunta o el chat no se puede ver.
+
+**Opciones consideradas:**
+1. Una captura y un botón que abre el plugin justo en él (elegida): usa el visor que ya está y sirve para sonidos, mapas o pizarras
+2. Un visor 3D propio dentro de la pregunta: más trabajo y peso, solo para glb y gltf, y puede verse distinto que en el plugin
+3. Solo capturas, como ahora: nada que construir, pero hay que buscar el modelo a mano
+
+**Decisión:** La pregunta y el chat muestran la captura del modelo y un botón que abre el plugin en ese modelo.
+
+**Motivo:** Lo eligió el usuario: aprovecha el visor de cada plugin y vale para más que modelos.
+
+**Consecuencias:** Un plugin tiene que poder recibir qué mostrar al abrirse; la IA de cada proyecto adapta el suyo una vez, con su novedad del framework. En el celular se ve la captura, no el modelo.
+
+## D-435 — Lo que una IA escribe en la biblioteca entra directo y se puede deshacer
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** Biblioteca
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-587: cómo entra a la biblioteca aparte (T-372, D-429) lo que suma o corrige la IA de cualquier proyecto.
+
+**Opciones consideradas:**
+1. Entra directo y se ve después (elegida): no frena, pero una guía floja puede usarse antes de que el usuario la mire
+2. Lo nuevo entra y una corrección espera: algunas aprobaciones
+3. Todo espera el sí del usuario: nada entra sin mirarlo, y lo investigado no sirve a otros hasta aprobarlo
+
+**Decisión:** Una entrada nueva o una corrección entra enseguida. Queda en Cambios, con quién la hizo y un botón para volver a la anterior.
+
+**Motivo:** Lo eligió el usuario: no lo frena y todo se puede deshacer.
+
+**Consecuencias:** No hacen falta la carpeta de propuestas ni Aprobar y Rechazar. Nada llega a las releases sin tocar Publicar (D-430).

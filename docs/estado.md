@@ -43,8 +43,8 @@
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, probados en Q-531) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
-| En paralelo (`modulos/paralelo/estado.md`) | sección | en operación (reabierto el 2026-12-27; con el hito 10; la ruta de los hitos probada en Q-480, calidad el 2026-12-13; cerrado el 2026-12-13, 1.12.0; el enjambre probado en Q-492 y Q-493; el Director, T-339, D-407, aprobado en Q-573: la papelera, T-340, hecha; las pantallas, aprobadas en Q-575 y Q-576; el ensayo, hecho, Q-577; los encargos y los turnos, diseñados, D-414, y construidos, PA-I13 a PA-I18, probados en tu juego en Q-579; el Director, en seis iteraciones, D-416: PA-I19, probada en Q-580, PA-I20, PA-I22 y PA-I25, las pestañas del chat, hechas) | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la conversación de un proyecto, AN-I6, probada en Q-505; la barra de abajo dentro de un proyecto, AN-I7, y los avisos por la app, AN-I3, probados en Q-516 y Q-518; Apps, las de tus proyectos en el celular: AN-I5, T-236, D-333, probada en Q-483; de vuelta con la PC tras la actualización de Android, Q-488; lo que trabaja, a la vista, AN-I18, en Q-581; grabar ideas habladas, T-298, espera Q-549; un chat nuevo, AN-I8, T-320; una idea abierta, AN-I9; maquetas, fotos y formato, AN-I10; el modelo, el uso y seguir otra conversación, AN-I11; frenar lo que avanza solo, AN-I12: comprobadas en un Android emulado, falta tu ojo en Q-559; los frentes con su camino, AN-I15, en Q-561; el chat general, AN-I16, en Q-562; compartir desde otras apps, AN-I17, en Q-566; igualarlo con la PC, en `modulos/android/paridad.md`, hasta dónde en Q-554; AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
+| En paralelo (`modulos/paralelo/estado.md`) | sección | en operación (reabierto el 2026-12-27; con el hito 10; la ruta de los hitos probada en Q-480, calidad el 2026-12-13; cerrado el 2026-12-13, 1.12.0; el enjambre probado en Q-492 y Q-493; el Director, T-339, D-407, aprobado en Q-573: la papelera, T-340, hecha; las pantallas, aprobadas en Q-575 y Q-576; el ensayo, hecho, Q-577; los encargos y los turnos, diseñados, D-414, y construidos, PA-I13 a PA-I18, probados en tu juego en Q-579; el Director, en seis iteraciones, D-416: PA-I19, probada en Q-580, PA-I20, PA-I22 y PA-I25 a PA-I29, hechas) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la conversación de un proyecto, AN-I6, probada en Q-505; la barra de abajo dentro de un proyecto, AN-I7, y los avisos por la app, AN-I3, probados en Q-516 y Q-518; Apps, las de tus proyectos en el celular: AN-I5, T-236, D-333, probada en Q-483; de vuelta con la PC tras la actualización de Android, Q-488; lo que trabaja, a la vista, AN-I18, en Q-581; grabar ideas habladas, T-298, espera Q-549; un chat nuevo, AN-I8, T-320; una idea abierta, AN-I9; maquetas, fotos y formato, AN-I10; el modelo, el uso y seguir otra conversación, AN-I11; frenar lo que avanza solo, AN-I12: comprobadas en un Android emulado, falta tu ojo en Q-559; los frentes con su camino, AN-I15, probados en Q-561; el chat general, AN-I16, en Q-562; compartir desde otras apps, AN-I17, en Q-566; igualarlo con la PC, en `modulos/android/paridad.md`, hasta dónde, elegido en Q-554; AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, probado en Q-459; el modelo preferido, T-229, comprobado por el evaluador en Q-474 (el selector del avance solo, T-268); la PC de Codex desde Iridium, T-264, D-346, cerrada por el evaluador; el selector del avance solo, T-268, hecho; Codex se recupera solo, T-341, D-405: anda en la otra PC, Q-570) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0; «Enlaces», el capturador de enlaces, T-283, D-365, probado en Q-527; la parte de fondo con Node de un plugin con acceso completo, T-294, D-373: PG-I4 hecha el 2026-12-21, D-375, comprobada por el evaluador; comentar un plugin con F8, T-300, D-387, el 2026-12-23) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | en operación (con el hito 10; DE-I1 a DE-I3 probadas o comprobadas por el evaluador, Q-448, Q-461, Q-475; la pastilla, T-269; cerrado el 2026-12-13, 1.13.0; las guías de cada sección en Ajustes › Guías, D-364, DE-I4, miradas en Q-526) | hecho |
@@ -57,10 +57,10 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-27, los frentes esperan menos (T-355, D-432):** uno puede pedir la carpeta y el motor para una sola corrida, y se sueltan solos al terminar; el que tiene que arreglar algo no pierde su lugar. Entra con la próxima versión.
 **2026-12-27, cuatro guías de juegos en la Biblioteca (T-370, T-371, T-361):** que un juego suene de verdad, que un tiro o un golpe se sienta al pegar, las manos y armas en primera persona, y generar mundos según la época. El framework de un juego dice cuál leer antes de cada frente. Entran con la próxima versión.
 **2026-12-27, el framework carga lo justo (T-363, D-431):** cada conversación empieza con un tercio de lo que leía del método, y lee el resto cuando le hace falta. Entra con la próxima versión.
-**2026-12-27, lo que Iridium le escribe a un frente se ve como suyo (T-360):** una línea gris que se toca para leer el encargo entero. Entra con la próxima versión.
-**2026-12-27, la biblioteca aparte, definida (T-372, D-429, D-430):** una carpeta tuya que corrige la IA de cualquier proyecto, con vuelta atrás, y un zip que sale solo cuando tocas Publicar. Construirla espera tu Q-587.
+**2026-12-27, tus respuestas:** lo que una IA escriba en la biblioteca entra directo y se puede deshacer; un modelo 3D se verá con su captura y un botón que abre el plugin en él; leer documentos y comentar maquetas quedan en la PC. Lo primero y lo segundo ya pueden avanzar solos.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -89,14 +89,6 @@
   A) Sí, y se prende como los demás permisos (recomendada: la carpeta es chica y queda a la vista, y es la regla que ya elegiste en D-262) — lo construyo; el plugin que tu IA escribe en esta PC empieza a guardar sin esperarte, con el aviso de siempre y su Apagar, y el que llega por git espera tu Prender
   B) Sí, pero el primer permiso de cada plugin lo das tú — lo construyo con un paso más: aunque lo escriba tu IA en esta PC, el plugin espera tu Prender cuando pide escribir o cambia de carpeta; ganas control y pierdes que ande al instante
   C) No, los plugins siguen sin escribir — no lo construyo; en una pizarra comentas con F8 y la IA mueve los nodos por ti
-- **Q-554 — ¿Hasta dónde igualo el celular con la PC: sumo leer documentos y comentar maquetas?**
-  Tipo: decisión · Frente: Android
-  Decide: Si el celular suma dos cosas que la definición había dejado solo en la PC: leer los documentos de un proyecto y comentar una maqueta. No frena lo anterior: abrir y decidir ideas, el chat con sus controles y los frentes se construyen igual.
-  Contexto: Sale de tu idea T-320. La comparación entera y el orden, en `modulos/android/paridad.md` › Qué falta, en orden.
-  Opciones:
-  A) Sí, las dos (recomendada: con ellas revisas y corriges un diseño sin ir a la PC) — las construyo al final de la lista; en pantalla chica, un documento largo se lee con más esfuerzo
-  B) Solo comentar maquetas — es menos trabajo; de los documentos sigues viendo solo la parte que cita una pregunta
-  C) Ninguna, quedan en la PC — la lista termina en el chat general, y el celular queda para decidir, conversar y mirar
 - **Q-559 — Mira en tu celular lo nuevo de la app, con la versión nueva**
   Tipo: prueba · Frente: Android
   Contexto: Junta lo que quedaba de Q-553, Q-555, Q-556, Q-557 y Q-558: que funcione ya lo comprobó otra IA en un Android emulado con la IA de verdad (`evidencia/Q-557.md` y los de las otras cuatro), y aquí queda solo si te sirve. Actualiza Iridium en la PC y después la app del celular (0.21.2, te la ofrece en Proyectos). Para ver una maqueta, abre en la Bandeja del celular una pregunta que la tenga. Así se ve: `evidencia/Q-553/nueva-en-blanco.png`.
@@ -108,13 +100,6 @@
   - [ ] La línea del modelo y el uso se lee bien y se entiende que se toca
   - [ ] Se entiende la diferencia entre Frenar (corta lo de ahora) y el interruptor (no toma otro paso)
   - [ ] Lo que lees en «Días anteriores» te sirve para saber qué hizo sola
-- **Q-561 — Mira en tu celular los frentes de un proyecto con su camino**
-  Tipo: prueba · Frente: Android
-  Contexto: Que funcione ya lo comprobó otra IA en un Android emulado. Actualiza Iridium en la PC y después la app del celular (0.22.1, te la ofrece en Proyectos). Entra en un proyecto y, en Pendientes, toca «Ver los frentes». Puedes hacerla junto con Q-559. Así se ve: `evidencia/AN-I15/lista.png` y `evidencia/AN-I15/camino.png`.
-  Comprobado: `evidencia/AN-I15.md`
-  - [ ] En la lista se entiende de un vistazo qué sigue en cada frente y cuáles te esperan
-  - [ ] Al abrir un frente se entiende qué está hecho, qué sigue y qué te toca a ti
-  - [ ] «Ver los frentes», debajo de Ahora, lo encontraste sin buscarlo
 - **Q-562 — Mira en tu celular el chat general**
   Tipo: prueba · Frente: Android
   Contexto: Que funcione ya lo comprobó otra IA en un Android emulado. Actualiza Iridium en la PC y después la app del celular (0.23.1, te la ofrece en Proyectos). Puedes hacerla junto con Q-559 y Q-561. Así se ve: `evidencia/AN-I16/fila.png`.
@@ -139,23 +124,7 @@
   Comprobado: `evidencia/AN-I18.md`
   - [ ] En el chat del juego se entiende qué frentes trabajan, aunque la IA del proyecto ya haya terminado de contestar
   - [ ] No te queda ningún momento en que algo trabaje y el celular no lo diga
-- **Q-586 — ¿Cómo ves un modelo 3D que la IA nombra en una pregunta o en el chat?**
-  Tipo: decisión · Frente: Plugins
-  Decide: Qué aparece cuando la IA nombra un modelo que muestra un plugin de tu proyecto. Hoy solo se lee su nombre. Las capturas ya se ven; esto es lo que faltaba de tu comentario R-234 y frena construir T-369.
-  Contexto: Un plugin hoy solo sabe que se abrió su sección, no qué tiene que mostrar. Mientras decides, la IA cita una captura del modelo y dice en qué sección está.
-  Opciones:
-  A) Una captura del modelo y un botón que abre el plugin justo en él (recomendada: usa el visor que ya tienes y sirve también para sonidos, mapas o pizarras) — lo construyo en Iridium y en el framework; la IA de cada proyecto adapta su plugin una vez. En el celular ves la captura, no el modelo
-  B) El modelo girando dentro de la misma pregunta — le sumo a Iridium un visor 3D propio; no sales de la Bandeja, pero es más trabajo, pesa más, solo sirve para archivos de modelo comunes (glb, gltf) y puede verse distinto que en tu plugin
-  C) Solo capturas, como ahora — no construyo nada; para girar un modelo entras al plugin y lo buscas tú
-- **Q-587 — Cuando una IA suma o corrige algo en la biblioteca, ¿entra directo o espera tu visto bueno?**
-  Tipo: decisión · Frente: Biblioteca
-  Decide: Cómo entra a tu biblioteca lo que escribe la IA de cualquiera de tus proyectos. Lo demás ya lo dijiste: aparte de Iridium, editable desde otros proyectos y con su zip en las releases. Con tu respuesta la construyo sola; hasta entonces avanzan el framework más liviano y las guías de juegos.
-  Contexto: Sale de tu comentario del 2026-12-27 en T-372 y de T-362 (que lo investigado en un proyecto sirva a los demás). En las tres se guarda la versión anterior de cada entrada, y nada llega a las releases, que son públicas, sin que toques Publicar. Una entrada la leen todas tus IA, así que un error entra en todos los proyectos hasta que se corrige. Cómo funciona, en `modulos/plantillas/definicion-biblioteca-aparte.md` › En pocas palabras.
-  Opciones:
-  A) Entra directo y lo ves después (recomendada: no te frena, y se puede deshacer) — cada cambio queda en una lista con quién lo hizo y un botón para volver atrás; una guía floja puede usarse en otro proyecto antes de que la mires
-  B) Lo nuevo entra directo; corregir algo que ya estaba espera tu sí — las guías nuevas sirven enseguida y nadie cambia sin ti una que ya usas; te llegan algunas aprobaciones
-  C) Todo espera tu sí — nada entra sin que lo mires; lo que investiga un proyecto no les sirve a los demás hasta que lo apruebes
 
 ## Próximo paso
-T-355, del frente En paralelo (la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar); después, su ruta en orden. Esperan tus respuestas Q-587 (cómo entra lo que escribe una IA en la biblioteca; frena lo que queda de ese frente), Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-586 (los modelos 3D); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular. Sola y mediana, del Núcleo: la ronda de UX por el cierre de Biblioteca (T-359).
+PA-I21, del frente En paralelo: la lista de lo que Iridium podría repartir solo, sin lanzar nada todavía (T-339). También van solas la biblioteca aparte (T-372), ver un modelo 3D desde el chat (T-369) y, del Núcleo, la ronda de UX por el cierre de Biblioteca (T-359). Esperan tus respuestas Q-549 (grabar ideas habladas) y Q-552 (plugins que guardan cambios); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular.
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso.

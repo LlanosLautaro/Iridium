@@ -9,7 +9,7 @@
 | Paso | Estado | Documento |
 |---|---|---|
 | 1. Propuesta | hecho (Q-324 y Q-325, D-208 y D-209) | `propuesta.md` |
-| 2. Definición | en curso: la de las recetas, hecha (Q-326, A); la de la biblioteca, aprobada (Q-350, D-228); la de la biblioteca aparte, escrita (T-372; espera Q-587) | `definicion.md`, `definicion-biblioteca.md`, `definicion-biblioteca-aparte.md` |
+| 2. Definición | en curso: la de las recetas, hecha (Q-326, A); la de la biblioteca, aprobada (Q-350, D-228); la de la biblioteca aparte, hecha (T-372, Q-587 A) | `definicion.md`, `definicion-biblioteca.md`, `definicion-biblioteca-aparte.md` |
 | 3. Investigación | hecho (S-9: la receta anda en otra app) | `investigacion.md` |
 | 4. UX | hecho: las recetas no tienen pantallas; ver la biblioteca desde Iridium, con un ícono propio (Q-357, D-236) | `ux-biblioteca.md` |
 | 5. Diseño técnico | descartado (el cambio de `Solo si:` es chico; va en el log de PL-I1) | — |
@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
-**PL-I20 hecha (2026-12-27, avance solo):** el framework de un juego dice qué guía leer antes de cada frente, con una tabla: el mapa, el terreno, la gente, las armas, el sonido, las pantallas… La guía queda anotada en el frente, así la encuentra quien lo retome. T-361 hecho. Si con esto la IA deja de saltearse pasos se ve en el próximo frente de un juego. Lo que queda del frente es construir la biblioteca aparte, que espera Q-587.
+**PL-I20 hecha (2026-12-27, avance solo):** el framework de un juego dice qué guía leer antes de cada frente, con una tabla: el mapa, el terreno, la gente, las armas, el sonido, las pantallas… La guía queda anotada en el frente, así la encuentra quien lo retome. T-361 hecho. Si con esto la IA deja de saltearse pasos se ve en el próximo frente de un juego. Lo que queda del frente es construir la biblioteca aparte (Q-587, A).
 **PL-I19 hecha (2026-12-27, avance solo):** la guía para generar mundos: en qué orden se arma un paisaje, montañas gastadas por el agua, ríos, bosques, dónde nace un pueblo y qué cambia con la época. Trae una herramienta con la que la IA crea un relieve, lo mide, lo dibuja y traza caminos. Nada se probó dentro de un motor: si el lugar se cree lo dices tú mirándolo. Con esta quedan hechas las guías de T-361; sigue que el framework de un juego diga cuál leer antes de cada frente.
 **PL-I18 hecha (2026-12-27, avance solo):** la guía de manos y armas en primera persona: en qué orden se hace, que no atraviesen las paredes, el peso, apuntar, recargar por etapas y las manos sin arma. Los tiempos son un punto de partida y nada se probó dentro de un motor: si pesa y si no marea lo dices tú jugando. Sigue la guía para generar mundos (T-361).
 **PL-I17 hecha (2026-12-27, avance solo):** la guía de cómo se siente un tiro o un golpe al pegar, para un juego realista, con un medidor que le muestra a la IA un tiro cuadro por cuadro. T-371 hecho. Los tiempos que propone son un punto de partida: ningún estudio los publica, y si se siente bien lo dices tú jugando. Sigue la guía de manos y armas en primera persona (T-361).
@@ -27,7 +27,7 @@
 **PL-I15 hecha (2026-12-27, avance solo):** el framework carga lo justo. Lo que entra en cada conversación bajó de 78 a 27 mil caracteres y es un índice que dice qué leer y cuándo, según el proyecto y lo que se va a hacer (D-431). Ninguna regla cambió. T-363 hecho; sigue la guía de sonidos (T-370).
 **La biblioteca aparte, definida (2026-12-27, avance solo):** `definicion-biblioteca-aparte.md`. Vive en una carpeta tuya al lado de Ideas y Skills, la IA de cualquier proyecto la corrige con el conector y toda versión anterior se recupera (D-429). El zip sale solo cuando tocas Publicar, porque el repositorio es público y cada versión de Iridium se publica sola; lo que cambiaste nunca se pisa (D-430). Construirla espera Q-587; sigue T-363.
 **PL-I14 hecha (2026-12-27, avance solo):** dos guías más en la parte de juegos, diseñar un mapa y esqueletos y animaciones. T-364 hecho. Sigue definir la biblioteca aparte (T-372).
-**2026-12-27, la ruta ordenada para que avance sola:** la biblioteca aparte y las guías quedaron en pasos de una sesión. Entraron dos pedidos aprobados que no estaban en la ruta, T-370 y T-371, y T-363, que convierte el framework en el índice de las guías. Lo único que espera algo tuyo es construir la biblioteca aparte (Q-587).
+**2026-12-27, la ruta ordenada para que avance sola:** la biblioteca aparte y las guías quedaron en pasos de una sesión. Entraron dos pedidos aprobados que no estaban en la ruta, T-370 y T-371, y T-363, que convierte el framework en el índice de las guías. Nada espera algo tuyo.
 **Cerrado el 2026-12-26 (1.19.0, avance solo).** El repaso de los catálogos vivos encontró y arregló tres cosas: con el contraste alto de Windows los cuatro estilos se veían iguales, con la letra agrandada en una ventana chica la tarjeta de ejemplo se cortaba, y un archivo mal escrito desaparecía sin aviso. El frente sigue recibiendo trabajo: lo que enseñe el juego en marcha y, si la apruebas, usar un estilo en un proyecto (T-318).
 **PL-I13 hecha (2026-12-23, avance solo):** la parte de juegos. Ocho entradas con lo que ya enseñó el juego en marcha: hacer primero un borrador que se juega, elegir el motor, armar un mundo que no se repite, historia y gente con memoria, arte gratis con sus licencias, sonido y combate justo, fluidez y guardado, y un jugador automático que prueba el juego solo. Un proyecto de tipo juego las encuentra; una app, no. T-149 hecho.
 **PL-I12 hecha (2026-12-22, avance solo):** los catálogos se ven vivos. Al abrir «Estilos para empezar una dirección», los cuatro estilos sobre la misma tarjeta; en «Movimientos que dicen algo», los seis moviéndose, con «Verlo sin movimiento». Salen de los mismos archivos que usa la IA. T-289 hecho; lo miras en Q-547. Verlos en grande y «Usar en un proyecto» quedó como idea (T-318).
@@ -108,10 +108,11 @@
 - [x] La calidad de los catálogos vivos y cerrar el frente
 - [x] Sumar las dos guías de juegos que ya hizo un proyecto: diseñar un mapa, y esqueletos y animaciones (T-364, PL-I14)
 - [x] Definir la biblioteca aparte: dónde vive, cómo se pone al día sin pisar lo tuyo, cómo la editan otras IA y qué va en el zip (T-372, D-429, D-430; `definicion-biblioteca-aparte.md`)
-- [ ] Sacar la biblioteca de la app a su carpeta, con la versión anterior de cada entrada (T-372, Q-587, mediano, sola)
-- [ ] Las maquetas de la lista de cambios, las versiones de una entrada y Publicar (T-372, Q-587, chico, sola)
-- [ ] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, Q-587, mediano, sola)
-- [ ] El zip de la biblioteca junto con las releases, y que Iridium la ponga al día (T-372, Q-587, mediano, sola)
+- [ ] Aclarar cinco huecos del framework: las preguntas de consulta, los scripts de administrador y otros tres (T-375, chico, sola)
+- [ ] Sacar la biblioteca de la app a su carpeta, con la versión anterior de cada entrada (T-372, mediano, sola)
+- [ ] Las maquetas de la lista de cambios, las versiones de una entrada y Publicar (T-372, chico, sola)
+- [ ] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, mediano, sola)
+- [ ] El zip de la biblioteca junto con las releases, y que Iridium la ponga al día (T-372, mediano, sola)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
 - [x] La guía del impacto de las balas y los golpes (T-371, PL-I17)
@@ -425,5 +426,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Construir la biblioteca aparte (T-372), empezando por sacarla de la app a su carpeta con la versión anterior de cada entrada: espera Q-587. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+Construir la biblioteca aparte (T-372), empezando por sacarla de la app a su carpeta con la versión anterior de cada entrada (ya elegiste que lo que escribe una IA entra directo, D-435). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372 y T-362.

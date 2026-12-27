@@ -423,7 +423,15 @@ for (const f of FRENTES) {
 }
 mirar('Sin copias abiertas', git(juego, 'worktree', 'list').split('\n').length === 1)
 if (sobrevivio !== null) mirar('El motor siguió vivo sin Iridium', sobrevivio)
-const sinDuenio = [...new Set(escrituras.filter((e) => e.duenio === 'nadie').map((e) => e.ruta))].filter(
+// El turno se mira cada segundo: uno que entra y suelta enseguida, al juntarse, puede no verse.
+const alJuntarse = d.encargos.flatMap((e) =>
+  e.historia.filter((h) => h.que === 'juntado').map((h) => ({ frente: e.frente, cuando: h.cuando })),
+)
+const loJunto = (e: (typeof escrituras)[number]) =>
+  alJuntarse.some((j) => e.ruta.includes(j.frente) && Math.abs(j.cuando - e.cuando) < 1500)
+const sinDuenio = [
+  ...new Set(escrituras.filter((e) => e.duenio === 'nadie' && !loJunto(e)).map((e) => e.ruta)),
+].filter(
   // Los documentos generales son del chat del proyecto, que no pide la carpeta para eso.
   (r) => r.includes('.') && !/^docs\/[^/]+\.md/.test(r),
 )

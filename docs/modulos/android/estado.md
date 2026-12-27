@@ -110,10 +110,10 @@
 - [x] Mostrar enseguida el modelo elegido, y ver el aviso «Tu PC no responde» de más (T-324, AN-I14)
 - [ ] Mirar en tu celular lo nuevo: el chat, una idea, una maqueta, el modelo y Frenar (Q-559, chico)
 - [x] Ver los frentes de un proyecto con su camino (T-320, AN-I15, D-396)
-- [ ] Mirar en tu celular los frentes de un proyecto (Q-561, chico)
+- [x] Mirar en tu celular los frentes de un proyecto (Q-561)
 - [x] El chat general en el celular (T-320, AN-I16, D-397)
 - [ ] Mirar en tu celular el chat general (Q-562, chico)
-- [ ] Leer los documentos y comentar una maqueta desde el celular (T-320, Q-554, grande)
+- [-] Leer los documentos y comentar una maqueta desde el celular (T-320, Q-554: quedan en la PC, D-433)
 - [x] Compartir con Iridium desde otras apps: una foto, un enlace o un texto llega como idea a un proyecto (T-9, AN-I17, D-401)
 - [ ] Probar en tu celular compartir algo con Iridium (Q-566, chico)
 - [x] Que se vea todo lo que trabaja: el chat, un proyecto y la lista (T-351, AN-I18)
@@ -145,7 +145,7 @@
 | AN-I12 | El avance solo desde el celular: frenarlo, apagarlo y los días anteriores (T-320, D-392) | en curso (comprobada en un Android emulado, falta tu ojo en Q-559) |
 | AN-I13 | El teléfono emulado para las pruebas y el evaluador, y Atrás arreglado (D-393) | hecho (0.21.1) |
 | AN-I14 | El modelo elegido se ve enseguida, y «Tu PC no responde» sin salir de más (T-324) | hecho (comprobada por otra IA; 0.21.2) |
-| AN-I15 | Los frentes de un proyecto con su camino, para mirar (T-320, D-396) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-561; 0.22.1) |
+| AN-I15 | Los frentes de un proyecto con su camino, para mirar (T-320, D-396) | hecho (comprobada por otra IA en un Android emulado y mirada en Q-561; 0.22.1) |
 | AN-I16 | El chat general en el celular (T-320, D-397) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-562; 0.23.1) |
 | AN-I17 | Compartir con Iridium desde otras apps: una foto, un enlace o un texto (T-9, D-401) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-566; 0.24.0) |
 | AN-I18 | Que se vea todo lo que trabaja: el chat, un proyecto y la lista (T-351) | en curso (comprobada por otra IA; falta tu ojo en Q-581; 0.26.0) |
@@ -444,5 +444,5 @@
 (ninguna)
 
 ## Próximo paso
-Con tu respuesta a Q-549 se construye la grabación de ideas habladas, y con Q-554, leer los documentos y comentar una maqueta desde el celular. Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-561, Q-562, Q-566 y Q-581) y la prueba de la voz (Q-543).
+Con tu respuesta a Q-549 se construye la grabación de ideas habladas. Leer los documentos y comentar maquetas quedan en la PC (Q-554). Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-562, Q-566 y Q-581) y la prueba de la voz (Q-543).
 **Leer antes:** `paridad.md` › Qué falta, en orden; `diseno-tecnico.md`.

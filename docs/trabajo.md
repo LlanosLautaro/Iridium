@@ -1701,7 +1701,7 @@ Hecho el 2026-12-23: una app Tauri puede pedir que F8 no mande la captura ni el 
 
 ## T-320 — Chats nuevos y más paridad en el celular
 Estado: en curso · Idea: usuario · Frente: Android · Fecha: 2026-12-23
-El 2026-12-23 quedaron abrir un chat nuevo (AN-I8), abrir y decidir una idea (AN-I9), las preguntas con maquetas y fotos y el chat con su formato (AN-I10), elegir el modelo, ver el uso y seguir otra conversación (AN-I11), frenar o apagar lo que avanza solo (AN-I12), los frentes con su camino (AN-I15), el chat general (AN-I16) y la lista de lo que falta, en orden, en `modulos/android/paridad.md`; sus pasos están en la ruta de Android.
+El 2026-12-23 quedaron abrir un chat nuevo (AN-I8), abrir y decidir una idea (AN-I9), las preguntas con maquetas y fotos y el chat con su formato (AN-I10), elegir el modelo, ver el uso y seguir otra conversación (AN-I11), frenar o apagar lo que avanza solo (AN-I12), los frentes con su camino (AN-I15), el chat general (AN-I16) y la lista de lo que falta, en orden, en `modulos/android/paridad.md`; sus pasos están en la ruta de Android. Leer documentos y comentar maquetas quedan en la PC (Q-554, D-433).
 
 ## T-321 — Que cada conversación recuerde su modelo
 Estado: hecho · Idea: IA · Fecha: 2026-12-23 · Origen: D-391 · Tamaño: mediano, sola
@@ -1941,11 +1941,12 @@ Reemplaza el selector de arriba de la conversación, y lo que PA-18 decía de é
 Hecho el 2026-12-25: las pestañas reemplazan al selector, y las que no entran bajan a otro renglón, como elegiste en Q-584. Un frente que termina y cierra su copia deja su pestaña para leerla (PA-I25, D-420, Q-585).
 
 ## T-355 — Pedir el motor por corrida, sin perder el lugar
-Estado: pendiente · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-25
+Estado: hecho · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-25
 Evaluada el 2026-12-26: mediano, del frente En paralelo, y puede ir sola si se acota a dos cosas: pedir la carpeta y el motor para una sola orden, que se sueltan al terminar, y que un encargo devuelto conserve su lugar. Leído en el código: una orden ya puede pedir solo el motor, pero no junto con la carpeta, y al devolver un encargo su pedido se borra. La tercera, devolverlo solo si lo que cambió toca lo suyo, queda afuera: aflojaría la prueba de todo junto que pide D-415, y dos cambios en archivos distintos también pueden romperse entre sí.
 Recomendación: aprobar — tus frentes pasaron más de la mitad del tiempo esperando, y estas dos cosas atacan esa espera sin dejar de probar lo que entra al juego.
 En un juego con cuatro encargos en un día, los encargos pasaron más de la mitad del tiempo esperando turno (14 h 33 de 25 h 51 sumadas). Dos cosas lo alargan. Primero, la carpeta y el motor se toman para todo el encargo y no para una corrida: uno que necesitaba el motor 3 minutos esperó casi 3 horas. Segundo, cuando Iridium devuelve la carpeta para que el encargo rehaga algo porque el proyecto cambió, pierde el lugar y vuelve al final de la cola: pasó 12 veces, y casi siempre volvió a pedirla en pocos segundos. Qué serviría: poder pedir la carpeta y el motor para una sola orden de `correr`, que se suelten solos al terminar; que un encargo devuelto conserve su lugar; y que se lo devuelva solo si lo que cambió en el proyecto toca lo que él va a juntar.
 Pasó a la ruta el 2026-12-27: el usuario pidió en el chat organizar los pedidos de este frente para que avance solo.
+Hecho el 2026-12-27: un frente puede pedir la carpeta y el motor para una sola corrida, que se sueltan solos al terminar, y al que se le devuelve la carpeta conserva su lugar en la fila. Devolverla solo si toca lo suyo quedó afuera (D-415).
 
 ## T-356 — Avisarle al plugin que su sección se ocultó
 Estado: nueva · Idea: pedido · Frente: Plugins · Fecha: 2026-12-25
@@ -2033,7 +2034,8 @@ Rechazada el 2026-12-26 por el usuario.
 
 ## T-369 — Citar un modelo 3D de un plugin
 Estado: pendiente · Frente: Plugins · Fecha: 2026-12-26 · Origen: R-234
-La IA nombra en una pregunta o en el chat un modelo 3D que muestra un plugin del proyecto, y no hay forma de verlo desde ahí. Un plugin tampoco sabe abrirse en algo puntual: hoy solo recibe que se abrió su sección. Las opciones están en la pregunta.
+La IA nombra en una pregunta o en el chat un modelo 3D que muestra un plugin del proyecto, y no hay forma de verlo desde ahí. Un plugin tampoco sabe abrirse en algo puntual: hoy solo recibe que se abrió su sección.
+Elegido el 2026-12-27 (Q-586, D-434): una captura del modelo y un botón que abre el plugin justo en él; en el celular se ve la captura.
 
 ## T-370 — Investigar cómo hacer sonidos realistas en un juego
 Estado: hecho · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
@@ -2054,7 +2056,7 @@ Lo que pide: 1) evaluar si conviene que la biblioteca viva afuera de Iridium, pa
 A tener en cuenta al evaluarlo: dos proyectos que editan la misma entrada a la vez; poder volver a la versión anterior; que una actualización no pise lo que él cambió; y que nada privado (nombres de proyectos, rutas) salga en lo que se publica.
 Comentario el 2026-12-27: En realidad a lo que yo me refería es a que la biblioteca de Iridum sea totalmente aparte, descargable o actualizable mediante iridium, publicada en las releases como un zip y ya, además al ahcerse aparte podría editarla desde otros proyectos creo ¿? o quizás simplemente con un MCP para que mis otras IAs la puedan editar desde otros proyectos ¿?
 Respuesta el 2026-12-27: se puede, y las dos cosas van juntas: la biblioteca en su propia carpeta, fuera de la app, con su zip en las releases que Iridium baja y pone al día; y tus otras IA la editan con el conector (MCP) que Iridium ya les da para leerla, que cuida que dos no se pisen y guarda la versión anterior. La dejé en la ruta de Biblioteca y empieza por la definición; ahí te pregunto lo que es tuyo, como si lo que escribe una IA entra directo o espera tu visto bueno.
-Partida el 2026-12-27 en definir, sacarla a su carpeta, editarla desde otros proyectos y el zip. Cómo entra lo que escribe una IA se pregunta en Q-587. El zip queda armado por Iridium; publicarlo pasa solo cuando el usuario toca Publicar (D-430).
+Partida el 2026-12-27 en definir, sacarla a su carpeta, editarla desde otros proyectos y el zip. Lo que escribe una IA entra directo y se puede deshacer (Q-587, D-435). El zip queda armado por Iridium; publicarlo pasa solo cuando el usuario toca Publicar (D-430).
 Definida el 2026-12-27 en `modulos/plantillas/definicion-biblioteca-aparte.md` (D-429, D-430).
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
@@ -2070,7 +2072,7 @@ Criterios de aceptación (2026-12-27):
 - Se maneja con el teclado: Enter lo abre, las flechas recorren, Esc lo cierra; y con muchas IA la lista no se sale de la ventana.
 
 ## T-375 — Aclarar cinco huecos del framework
-Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: PL-I15
+Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: PL-I15
 Los encontraron tres IA que usaron el framework en proyectos de prueba; ya estaban antes de T-363. Falta decir: qué lleva una pregunta de tipo consulta y una de tipo formulario; qué espera un paso cuando el usuario tiene que elegir entre muestras que todavía no existen, o cuando espera a otro paso de la misma ruta; dónde se guarda un script de uso frecuente y cómo corre el usuario uno de administrador desde la pregunta; qué etiquetas lleva un juego sin motor elegido; y que la plantilla de decisiones dice D-001 y el formato, D-n.
 Evaluada el 2026-12-27: chico, de Biblioteca, y puede ir sola: son aclaraciones de texto en cinco lugares del framework.
 Recomendación: aprobar — la IA deja de adivinar en esos casos, y dos de ellos te llegan a ti (las preguntas de consulta y los scripts de administrador).

@@ -61,7 +61,7 @@
 - [x] Comentar un elemento de un plugin, como con F8, para que la IA lo resuelva (T-300, D-387)
 - [x] Proponer cómo un plugin escribe solo en una carpeta acotada del proyecto, y dejar la pregunta con tu visto bueno al permiso nuevo (T-300; `diseno-tecnico.md` › Escribir en una carpeta acotada)
 - [ ] Que un plugin escriba en esa carpeta, con el permiso que apruebes (T-300, Q-552, mediano, sola)
-- [ ] Ver un modelo 3D de un plugin desde la pregunta o el chat que lo nombra (T-369, Q-586, mediano, sola)
+- [ ] Ver un modelo 3D de un plugin desde la pregunta o el chat que lo nombra (T-369, D-434, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

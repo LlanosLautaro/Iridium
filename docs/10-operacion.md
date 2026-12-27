@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-27, la carpeta para una sola corrida (T-355, PA-I29, D-432, avance solo):** un frente pide la carpeta y el motor para una sola corrida, que se sueltan al terminar, y el devuelto conserva su lugar. Probado con IA de verdad en un proyecto de mentira. También se procesaron Q-554, Q-561, Q-586 y Q-587. Detalle: `modulos/paralelo/estado.md` › PA-I29.
+**2026-12-27, lo que Iridium le escribe a un frente se ve como suyo (T-360):** (movido de `estado.md`) una línea gris que se toca para leer el encargo entero.
 **2026-12-27, qué guía leer antes de cada frente de un juego (T-361, PL-I20, avance solo):** una tabla en el framework, y la guía queda anotada en el frente. Con esto se cierra T-361. Detalle: `modulos/plantillas/estado.md` › PL-I20.
 
 **2026-12-27, la guía para generar mundos (T-361, PL-I19, avance solo):** montañas, ríos, bosques, pueblos y qué cambia con la época, con una herramienta que crea, mide y dibuja un relieve. Detalle: `modulos/plantillas/estado.md` › PL-I19.

@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-27, PA-I29 hecha (T-355, D-432):** un frente puede pedir la carpeta y el motor para una sola corrida: Iridium los suelta al terminar, sin esperar a su IA. Al que se le devuelve la carpeta conserva su lugar en la fila. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-27, T-360 hecha:** en la pestaña de un frente, el encargo y los avisos de Iridium son una línea suya que se despliega, y lo tuyo se distingue. No te pide ninguna prueba. Sigue T-355 (PA-I29).
 **2026-12-27, la ruta ordenada para que avance sola:** entraron los dos pedidos de un juego, T-355 y T-357; PA-I21 y PA-I24 quedaron en dos pasos cada una. Nada de lo que sigue espera una respuesta tuya.
 **2026-12-26, T-358 hecha (D-425):** los encargos ya no frenan el avance solo en los demás proyectos y la espera por una versión nueva tiene límite; se ve por qué no toma nada. También tus R-237, R-238 y Q-585 (D-426): el reloj de cada chat muestra solo lo suyo. Q-582 y Q-583, todo bien. Sigue PA-I21.
@@ -142,7 +143,7 @@
 - [x] La entrega de un encargo con partes fijas, revisada, y su guía corta (T-365, T-366, PA-I28)
 - [x] Que la noche avance en todos los proyectos: los encargos y una versión nueva en espera no frenan el avance solo (T-358)
 - [x] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360)
-- [ ] Pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar (T-355, PA-I29, mediano, sola)
+- [x] Pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar (T-355, PA-I29, D-432)
 - [ ] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, mediano, sola)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
@@ -185,8 +186,26 @@
 | PA-I26 | La conversación de un frente, entre una parte y otra de su encargo (T-339, D-421) | hecho |
 | PA-I27 | Con la caché vencida, un frente sigue siempre en otra (T-339, D-422) | hecho |
 | PA-I28 | La entrega de un encargo con partes fijas, y su guía corta (T-365, T-366, D-423) | hecho |
+| PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### PA-I29 — La carpeta y el motor para una sola orden (2026-12-27, T-355, avance solo)
+Los criterios:
+- Un frente pide correr algo en la carpeta del proyecto con una sola llamada (`correr` con `carpeta: true`): Iridium junta su copia, corre la orden ahí y suelta la carpeta y el motor al terminar, aunque su IA esté quieta.
+- La carpeta y el motor se dan juntos: si uno está ocupado, no se queda esperando con el otro en la mano.
+- Al terminar, el frente recibe cómo salió y que la carpeta ya está suelta; lo que cambió en el proyecto está en su copia.
+- Si la orden dejó algo sin guardar en git, la carpeta no se suelta sola: queda suya y se le dice qué archivos son.
+- Una carpeta nunca queda sin salida: si la orden no se pudo lanzar, si detienes el frente o si se cierra Iridium en el medio, también se suelta o queda con dueño.
+- Al que se le devuelve la carpeta para que arregle algo, al pedirla otra vez va en el lugar que tenía. Mientras arregla, los demás pasan.
+- Lo que ya andaba sigue igual: pedir la carpeta con `turno`, correr en su copia y probar todo junto antes de entrar (D-415).
+
+- **Hecho:** `correr` con `carpeta: true` y el lugar del devuelto, en `core/encargos.ts` y `app/encargos.ts` (`director-tecnico.md` › PA-I29).
+- **El evaluador, dos vueltas** (`evidencia/PA-I29.md`): en la primera, si la orden tardaba más de lo que espera la herramienta, el aviso no decía cómo salió ni si la carpeta quedó suelta. Arreglado y vuelto a mirar: los 7 criterios andan.
+- **Con IA de verdad, dos veces** (Haiku, tres frentes): en la primera, un frente guardó en su copia algo que había que guardar en el proyecto y se trabó; el aviso ahora dice dónde. En la segunda los tres terminaron sin trabarse. Uno de los tres usó la forma nueva: la carpeta se soltó sola cuando el motor rechazó el modelo, y la conservó para guardar el importado cuando lo aceptó. Los otros dos la pidieron como antes. La comprobación «nadie escribió sin su turno» salió mal por la herramienta de prueba, que mira el turno cada segundo y no vio uno muy corto; se corrigió y no se volvió a correr entera.
+- **Verificado:** la suite entera (3092 pruebas, 1 salteada), 18 con la app abierta, los tipos y el lint.
+- **Sin probar:** con Codex y en un juego de verdad, así que no se sabe cuánta espera ahorra.
+- **Límites:** una orden que cambia archivos de git no suelta la carpeta hasta que la IA los guarda. Frentes dice que la carpeta de un frente detenido «queda libre» al terminar su orden, y no será así si dejó algo sin guardar; ahí el texto cambia solo.
+
 ### T-358 — La noche avanza en todos los proyectos (2026-12-26, D-425, D-426)
 - **Hecho:** quién cuenta como IA tuya (`app/avance.ts` › `porEncargos`), la espera con límite (`core/avance.ts` › `esperarVersion`) y por qué no toma nada (`estado()`, que ven Ajustes y el cartel del Enjambre). El reloj de cada chat, con lo suyo (`app/conversacion.ts` › `lista`), y las pestañas que esperan, con ×.
 - **Verificado:** las pruebas de reglas (3065 pasan, 1 salteada), los tipos y el armado. De pantalla se corrieron las de lo que cambió, no la suite entera: pasan; la del borde de la columna de los frentes (`pa10-enjambre`) falló una vez corriendo junto a las demás y sola pasó dos de dos. El evaluador aparte (`evidencia/T-358.md`) dio por buenos 9 de 10 criterios; lo que faltaba del cuarto (decir la noche en que no había nada para tomar) se arregló después, con su prueba, sin que lo volviera a mirar.
@@ -533,7 +552,7 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-T-355 (PA-I29): pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar. Después, PA-I21 en dos partes, primero la lista de candidatos y después repartir. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+PA-I21, primera parte: que Iridium arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339). Después, que reparta solo de esa lista. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
-**Leer antes:** para T-355 y T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.
+**Leer antes:** para T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

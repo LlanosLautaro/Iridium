@@ -10,7 +10,10 @@ export type FrenadoPor = 'usuario' | 'sin-cerrar' | 'error'
 export type Recurso = 'carpeta' | 'motor' | 'pruebas'
 export type TamanoEncargo = 'chico' | 'mediano' | 'grande'
 
-/** Lo que espera quien pidió: los turnos, desde cuándo y, si lo pidió `correr`, la orden. */
+/**
+ * Lo que espera quien pidió: los turnos, desde cuándo y, si lo pidió `correr`, la orden. Con la carpeta entre los turnos
+ * de una orden, la carpeta es solo para ella: se da, se corre y se suelta sola (PA-I29).
+ */
 export interface Pedido {
   turnos: Recurso[]
   desde: number
@@ -23,6 +26,8 @@ export interface Aviso {
   detalle?: string
   /** Terminó una parte: lo de su copia ya está guardado y junto, y recién ahora entra a la carpeta del proyecto. */
   parte?: true
+  /** Cómo salió la orden que tuvo la carpeta solo para ella, y si se soltó. */
+  quedo?: string
 }
 
 /** Lo que dice quien deja un encargo. */
@@ -63,6 +68,8 @@ export interface Encargo extends Borrador {
   /** Cómo quedó cada archivo del proyecto la última vez que Iridium lo miró o lo llevó, por `clave` (`infra/pesados.ts`). */
   huellas: Record<string, string>
   pide?: Pedido
+  /** Desde cuándo esperaba la carpeta cuando se le devolvió para que arregle algo: al volver a pedirla, va en ese lugar. */
+  lugar?: number
   avisos: Aviso[]
   /** Ya se le pidió una vez que cierre o diga qué espera. */
   pidioCierre?: true
@@ -108,6 +115,8 @@ export interface Turno {
   fallos?: number
   /** Cómo estaba la carpeta al darla: el commit y lo que tenía sin guardar. Con eso se sabe qué cambió quien la tuvo. */
   base?: { commit: string; sucios: string[] }
+  /** La carpeta, dada para una sola orden de `correr`: se suelta sola al terminar (`porSoltar`). */
+  porOrden?: true
 }
 
 /** Un programa que lanzó Iridium. Se reconoce por su número y su hora de nacimiento: Windows repite los números. */
@@ -127,6 +136,10 @@ export interface Programa {
   /** Se cerró todo lo que abrió: ahí se suelta su turno. */
   termino?: number
   codigo?: number
+  /** Recibió la carpeta solo para correr, y se suelta al terminar. */
+  suelta?: true
+  /** Cómo quedó la carpeta al terminar, para decírselo a quien la corrió. */
+  solto?: string
 }
 
 export interface DatosEncargos {
@@ -228,6 +241,7 @@ function leerEncargo(c: Suelto): Encargo | null {
               por,
               ...(esTexto(a.detalle) ? { detalle: a.detalle } : {}),
               ...(a.parte === true ? { parte: true as const } : {}),
+              ...(esTexto(a.quedo) ? { quedo: a.quedo } : {}),
             },
           ]
         : []
@@ -258,6 +272,7 @@ function leerEncargo(c: Suelto): Encargo | null {
   if (c.descartar === true) e.descartar = true
   const pide = leerPedido(c.pide)
   if (pide) e.pide = pide
+  if (esNumero(c.lugar)) e.lugar = c.lugar
   if (estado === 'frenado')
     e.frenadoPor = uno(c.frenadoPor, ['usuario', 'sin-cerrar', 'error'] as const) ?? 'error'
   return e
@@ -295,6 +310,8 @@ export function leerEncargos(contenido: string): DatosEncargos {
       ...(esNumero(p.ordenTermino) ? { ordenTermino: p.ordenTermino } : {}),
       ...(esNumero(p.termino) ? { termino: p.termino } : {}),
       ...(esNumero(p.codigo) ? { codigo: p.codigo } : {}),
+      ...(p.suelta === true ? { suelta: true as const } : {}),
+      ...(esTexto(p.solto) ? { solto: p.solto } : {}),
     })
   }
   const turnos: Turno[] = []
@@ -306,10 +323,12 @@ export function leerEncargos(contenido: string): DatosEncargos {
     if (cuenta(t.fallos)) nuevo.fallos = cuenta(t.fallos)
     const base = t.base as Suelto | undefined
     if (base && esTexto(base.commit)) nuevo.base = { commit: base.commit, sucios: textos(base.sucios) }
+    if (que === 'carpeta' && t.porOrden === true) nuevo.porOrden = true
     if (nuevo.encargo !== 'chat' && !encargos.some((e) => e.id === nuevo.encargo)) {
       if (que !== 'carpeta') continue
       nuevo.encargo = 'chat'
       nuevo.paso = 'retenido'
+      delete nuevo.porOrden
     }
     if (!turnos.some((x) => mismoTurno(x, que, nuevo.proyecto))) turnos.push(nuevo)
   }
@@ -628,8 +647,10 @@ function trabaDelPedido(d: DatosEncargos, q: Quien, p: Pedido, s: Situacion): st
     if (otra) return `Espera la carpeta: ${otra.por}`
     if (e && !pide && s.respondiendo.has(e.id)) return 'Espera a que termine de responder'
   }
-  // Juntar algo ya cerrado no gasta; darle la carpeta a quien no puede seguir, la tendría de más.
-  if (e?.estado === 'trabajando' && !s.hayUso) return 'Espera a que se libere uso'
+  // Juntar algo ya cerrado no gasta, ni correr una orden que ya tiene lo suyo; darle la carpeta a quien no puede seguir,
+  // la tendría de más.
+  if (e?.estado === 'trabajando' && !s.hayUso && !(p.orden && !faltan.length))
+    return 'Espera a que se libere uso'
   return s.trabados.get(claveTrabado(q)) ?? null
 }
 
@@ -697,6 +718,7 @@ export function queToca(datos: DatosEncargos, s: Situacion): Paso[] {
     const faltan = pedido.turnos.filter((r) => !turnosDe(d, quien).some((t) => t.que === r))
     for (const que of faltan) d.turnos.push({ que, ...quien, desde: pedido.desde, paso: 'dado' })
     const turno = pedido.turnos[0]
+    // Con la carpeta para una orden, primero se da y, al quedar dada, el pedido pasa a ser solo la orden (`turnoDado`).
     if (pedido.orden && turno && turno !== 'carpeta')
       pasos.push({ que: 'lanzar', quien, turno, orden: pedido.orden })
     else pasos.push({ que: 'dar', quien, turnos: faltan })
@@ -832,6 +854,7 @@ function pasarAlChat(d: DatosEncargos, q: Quien): void {
     t.encargo = 'chat'
     t.paso = 'retenido'
     delete t.fallos
+    delete t.porOrden
   }
 }
 
@@ -840,6 +863,7 @@ function frenar(d: DatosEncargos, e: Encargo, por: FrenadoPor, ahora: number): v
   e.frenadoPor = por
   e.avisos = []
   delete e.pide
+  delete e.lugar
   delete e.cortado
   delete e.pidioCierre
   if (por !== 'usuario') e.frenos++
@@ -957,8 +981,9 @@ export function escribioElUsuario(d: DatosEncargos, id: string, ahora: number): 
 }
 
 /**
- * Pide turnos. `orden`: el programa que lanza Iridium cuando le toque (un solo turno, el motor o las pruebas).
- * Con el pedido anotado, `queToca` dice si ya se le puede dar.
+ * Pide turnos. `orden`: el programa que lanza Iridium cuando le toque, con el motor o las pruebas y, si es para correrlo
+ * en el proyecto sin tener la carpeta, también con ella: se suelta sola al terminar. El que pide la carpeta otra vez
+ * después de que se le devolvió va en el lugar que tenía. Con el pedido anotado, `queToca` dice si ya se le puede dar.
  */
 export function pedir(
   d: DatosEncargos,
@@ -977,9 +1002,12 @@ export function pedir(
   if (!pide.length) return no('Falta qué turno pide')
   if (orden !== undefined) {
     if (!orden.trim()) return no('Falta qué correr')
-    if (pide.length !== 1 || pide[0] === 'carpeta')
-      return no('Un programa se corre con el turno del motor o el de pruebas')
-    if (vivos(d, q).some((p) => p.turno === pide[0]))
+    const conCarpeta = pide.includes('carpeta')
+    const usa = pide.filter((r) => r !== 'carpeta')
+    if (usa.length !== 1) return no('Un programa se corre con el turno del motor o el de pruebas')
+    if (conCarpeta && q.encargo === 'chat') return no('Pide la carpeta con `turno`, corre y suéltala')
+    if (conCarpeta && tiene('carpeta')) return no('Ya tienes la carpeta: corre la orden sin pedirla')
+    if (vivos(d, q).some((p) => conCarpeta || p.turno === usa[0]))
       return no('Ya tienes un programa corriendo con ese turno: espera a que termine')
     if (q.encargo === 'chat' && !tiene('carpeta'))
       return no('Para correr un programa, primero pide la carpeta')
@@ -990,6 +1018,11 @@ export function pedir(
     // Quien espera la carpeta con el motor en la mano, y quien tiene la carpeta y espera el motor, no saldrían nunca.
     if (pide.includes('carpeta') && !tiene('carpeta') && tiene('motor'))
       return no('Espera a que termine lo que corre en el motor y pide la carpeta después')
+    // La tenía solo para una orden y ahora la quiere para trabajar: deja de soltarse sola.
+    if (pide.includes('carpeta') && turnosDe(d, q).some((t) => t.porOrden && t.paso !== 'dando')) {
+      const suya = seQuedaConElla(d, q)
+      return pide.every(tiene) ? { ok: true, datos: suya } : pedir(suya, q, pide, ahora)
+    }
     if (pide.every(tiene)) return no('Ya tienes ese turno')
   }
   const ya = pedidoDe(d, q)
@@ -997,7 +1030,8 @@ export function pedir(
     return no('Ya esperas un turno: termina de responder y te aviso cuando te toque')
   if (ya) return { ok: true, datos: d }
   const n = structuredClone(d)
-  const pedido: Pedido = { turnos: pide, desde: ahora, ...(orden ? { orden } : {}) }
+  const lugar = pide.includes('carpeta') ? n.encargos.find((x) => x.id === q.encargo)?.lugar : undefined
+  const pedido: Pedido = { turnos: pide, desde: lugar ?? ahora, ...(orden ? { orden } : {}) }
   if (q.encargo === 'chat') n.pedidosChat.push({ ...pedido, proyecto: q.proyecto })
   else {
     const e = n.encargos.find((x) => x.id === q.encargo)
@@ -1015,12 +1049,19 @@ export function pedir(
 export function empezarADar(d: DatosEncargos, q: Quien, ahora: number): DatosEncargos {
   const n = structuredClone(d)
   const p = pedidoDe(n, q)
-  if (!p || p.orden) return n
+  if (!p || (p.orden && !p.turnos.includes('carpeta'))) return n
   const faltan = p.turnos.filter((r) => !turnosDe(n, q).some((t) => t.que === r))
   if (faltan.some((r) => n.turnos.some((t) => mismoTurno(t, r, q.proyecto)))) return n
   const paso = faltan.includes('carpeta') ? 'dando' : 'dado'
   for (const que of faltan)
-    n.turnos.push({ que, proyecto: q.proyecto, encargo: q.encargo, desde: ahora, paso })
+    n.turnos.push({
+      que,
+      proyecto: q.proyecto,
+      encargo: q.encargo,
+      desde: ahora,
+      paso,
+      ...(p.orden && que === 'carpeta' ? { porOrden: true as const } : {}),
+    })
   return n
 }
 
@@ -1047,8 +1088,15 @@ export function turnoDado(d: DatosEncargos, q: Quien, contesto: boolean, ahora: 
     contar(e, ahora, 'juntado')
   } else if (e.estado === 'trabajando') {
     delete e.pidioCierre
+    delete e.lugar
     e.vueltas = 0
     contar(e, ahora, `recibe ${(pedido?.turnos ?? suyos.map((t) => t.que)).join(' y ')}`)
+    // Era para una orden: falta correrla, y de cómo salió se entera al terminar.
+    const usa = pedido?.turnos.filter((r) => r !== 'carpeta') ?? []
+    if (pedido?.orden && usa.length) {
+      e.pide = { ...pedido, turnos: usa }
+      return n
+    }
     // El motor con la carpeta ya en la mano llega a mitad de lo que hace en ella: ahí no terminó nada.
     if (!contesto)
       e.avisos.push({ por: 'turno', ...(pedido?.turnos.includes('carpeta') ? { parte: true as const } : {}) })
@@ -1058,7 +1106,7 @@ export function turnoDado(d: DatosEncargos, q: Quien, contesto: boolean, ahora: 
 
 /**
  * No se le puede dar por algo que tiene que resolver él (choca al juntar, falta la hoja, un destino cambió por otro
- * lado) y la carpeta no cambió: los turnos vuelven. Uno ya cerrado se reabre en su copia; uno cancelado aparta lo suyo.
+ * lado) y la carpeta no cambió: los turnos vuelven y su lugar en la fila se le guarda. Uno ya cerrado se reabre en su copia; uno cancelado aparta lo suyo.
  */
 export function turnoNegado(
   d: DatosEncargos,
@@ -1069,9 +1117,11 @@ export function turnoNegado(
 ): DatosEncargos {
   const n = structuredClone(d)
   n.turnos = n.turnos.filter((t) => !esDe(t, q) || t.paso !== 'dando')
+  const pedido = pedidoDe(n, q)
   sacarPedido(n, q)
   const e = n.encargos.find((x) => x.id === q.encargo)
   if (!e) return n
+  if (pedido?.turnos.includes('carpeta')) e.lugar = pedido.desde
   contar(e, ahora, `no se pudo: ${motivo}`)
   if (e.estado === 'cancelado') {
     if (e.copia) e.descartar = true
@@ -1282,6 +1332,34 @@ export function soltar(
   return { ok: true, datos: n }
 }
 
+/** Quienes tienen la carpeta por una orden que ya terminó, o que no se llegó a lanzar: hay que soltarla por ellos. */
+export function porSoltar(d: DatosEncargos): Quien[] {
+  return d.turnos
+    .filter((t) => t.que === 'carpeta' && t.porOrden && t.paso !== 'dando')
+    .map((t): Quien => ({ proyecto: t.proyecto, encargo: t.encargo }))
+    .filter((q) => !pedidoDe(d, q) && !vivos(d, q).length)
+}
+
+/** La carpeta que tenía por una orden pasa a ser suya: la suelta él. */
+export function seQuedaConElla(d: DatosEncargos, q: Quien): DatosEncargos {
+  const n = structuredClone(d)
+  for (const t of n.turnos) if (esDe(t, q)) delete t.porOrden
+  return n
+}
+
+/** Cómo quedó la carpeta al terminar la última orden que la tuvo; si a su IA todavía no se le avisó, va en el aviso. */
+export function anotarSolto(d: DatosEncargos, q: Quien, texto: string): DatosEncargos {
+  const n = structuredClone(d)
+  const p = n.programas.findLast((x) => esDe(x, q))
+  if (!p?.suelta) return n
+  p.solto = texto
+  const aviso = n.encargos
+    .find((e) => e.id === q.encargo)
+    ?.avisos.findLast((a) => a.por === 'programa' && a.detalle === p.orden)
+  if (aviso) aviso.quedo = `${p.codigo === undefined ? 'Se cortó' : `Salió con código ${p.codigo}`}. ${texto}`
+  return n
+}
+
 /** El chat del proyecto toma la carpeta de uno frenado, porque se lo pidió el usuario. */
 export function tomarRetenida(d: DatosEncargos, proyecto: string, ahora: number): Resultado {
   const t = d.turnos.find((x) => mismoTurno(x, 'carpeta', proyecto))
@@ -1310,7 +1388,8 @@ export function pedirQueSuelte(d: DatosEncargos, id: string, motor: string): Dat
 export function programaLanzado(d: DatosEncargos, p: Programa, ahora: number): DatosEncargos {
   const n = structuredClone(d)
   const q: Quien = { proyecto: p.proyecto, encargo: p.encargo }
-  n.programas.push(structuredClone(p))
+  const suelta = turnosDe(n, q).some((t) => t.porOrden)
+  n.programas.push({ ...structuredClone(p), ...(suelta ? { suelta: true as const } : {}) })
   if (!n.turnos.some((t) => mismoTurno(t, p.turno, p.proyecto)))
     n.turnos.push({ que: p.turno, proyecto: p.proyecto, encargo: p.encargo, desde: ahora, paso: 'dado' })
   if (pedidoDe(n, q)?.orden === p.orden) sacarPedido(n, q)
@@ -1360,7 +1439,7 @@ export function anotarHijos(
 
 /**
  * Terminó un programa (y los que lanzó). El turno de pruebas se suelta; el del motor lo conserva solo quien trabaja
- * con la carpeta. `contesto`: la herramienta ya dijo cómo terminó.
+ * con la carpeta, no quien la tiene por una orden. `contesto`: la herramienta ya dijo cómo terminó.
  */
 export function programaTermino(
   d: DatosEncargos,
@@ -1379,7 +1458,7 @@ export function programaTermino(
   const sigue =
     p.turno === 'motor' &&
     (q.encargo === 'chat' || e?.estado === 'trabajando') &&
-    turnosDe(n, q).some((t) => t.que === 'carpeta')
+    turnosDe(n, q).some((t) => t.que === 'carpeta' && !t.porOrden)
   if (!sigue) n.turnos = n.turnos.filter((t) => !esDe(t, q) || t.que !== p.turno)
   if (e) {
     contar(e, ahora, `terminó: ${p.orden}${codigo === undefined ? '' : ` (${codigo})`}`)
@@ -1417,8 +1496,9 @@ export function cerrar(
       delete x.pide
       delete x.pidioCierre
       contar(x, ahora, 'hecho')
-      if (faltaJuntar) x.pide = { turnos: ['carpeta'], desde: ahora }
+      if (faltaJuntar) x.pide = { turnos: ['carpeta'], desde: x.lugar ?? ahora }
       else x.juntado = ahora
+      delete x.lugar
     }),
   }
 }
@@ -1439,6 +1519,7 @@ export function cancelar(d: DatosEncargos, id: string, conservar: boolean, ahora
       x.estado = 'cancelado'
       x.avisos = []
       delete x.pide
+      delete x.lugar
       delete x.cortado
       delete x.frenadoPor
       delete x.pidioCierre

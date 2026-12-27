@@ -100,6 +100,25 @@ const ENCARGO = {
   annotations: { ...ESCRIBE, destructiveHint: true },
 }
 
+/** Lo que se nombra al pedir la carpeta, con `turno` o para una sola orden. */
+const AL_PEDIRLA = {
+  vistos: rutas(
+    'Al volver a pedir, si te dijo que un archivo del proyecto cambió por otro lado: los que ya miraste y uniste en ' +
+      'tu copia. Los tuyos los reemplazan.',
+  ),
+  entrega: rutas(
+    'El frente, al pedir: lo que git no guarda, hizo en su copia y su encargo no nombra (un modelo, una textura). ' +
+      'Iridium lo lleva al mismo lugar del proyecto; no lo copies tú.',
+  ),
+  hoja: {
+    type: 'string',
+    description:
+      'Con `entrega`, si el encargo no nombra una: el documento con los datos de lo que entregas (medidas, ejes, ' +
+      'nombres).',
+  },
+  seQuedan: rutas('El frente, al pedir: lo que git no guarda y no va al proyecto (pruebas, algo de paso).'),
+}
+
 const TURNO = {
   name: 'turno',
   title: 'Pedir o soltar la carpeta del proyecto',
@@ -121,23 +140,7 @@ const TURNO = {
         type: 'boolean',
         description: 'Al pedir: también el motor. Al soltar: solo el motor, y la carpeta la conservas.',
       },
-      vistos: rutas(
-        'Al volver a pedir, si te dijo que un archivo del proyecto cambió por otro lado: los que ya miraste y uniste en ' +
-          'tu copia. Los tuyos los reemplazan.',
-      ),
-      entrega: rutas(
-        'El frente, al pedir: lo que git no guarda, hizo en su copia y su encargo no nombra (un modelo, una textura). ' +
-          'Iridium lo lleva al mismo lugar del proyecto; no lo copies tú.',
-      ),
-      hoja: {
-        type: 'string',
-        description:
-          'Con `entrega`, si el encargo no nombra una: el documento con los datos de lo que entregas (medidas, ejes, ' +
-          'nombres).',
-      },
-      seQuedan: rutas(
-        'El frente, al pedir: lo que git no guarda y no va al proyecto (pruebas, algo de paso).',
-      ),
+      ...AL_PEDIRLA,
       ajenos: rutas('Al soltar, si te dijo que quedó algo sin guardar: los archivos que no cambiaste tú.'),
     },
     required: ['accion'],
@@ -151,7 +154,8 @@ const CORRER = {
   title: 'Correr el motor o las pruebas pesadas',
   description:
     'Lanza una orden que usa el motor del juego o unas pruebas pesadas, con su turno y sin ninguna ventana de consola. Se ' +
-    'corre en la carpeta del proyecto si la tienes; si no, en tu copia. Si termina en unos segundos, contesta con lo que ' +
+    'corre en la carpeta del proyecto si la tienes; si no, en tu copia. Con `carpeta: true`, Iridium te da la carpeta solo ' +
+    'para esa orden y la suelta al terminar. Si termina en unos segundos, contesta con lo que ' +
     'escribió; si no, dice que sigue: termina tu respuesta e Iridium te escribe cuando termine. Sin orden, dice cómo ' +
     'va la última. Nunca abras el motor de otra forma.',
   inputSchema: {
@@ -166,6 +170,13 @@ const CORRER = {
         enum: ['motor', 'pruebas'],
         description: 'Qué turno usa. «pruebas»: lo que ocupa la PC sin abrir el motor. Sin él, motor.',
       },
+      carpeta: {
+        type: 'boolean',
+        description:
+          'El frente, si la orden tiene que correr en la carpeta del proyecto y no necesitas cambiar nada ahí a mano: ' +
+          'Iridium junta tu copia, lleva lo que entregas, corre la orden y la suelta. No la pidas antes con `turno`.',
+      },
+      ...AL_PEDIRLA,
       cerrar: {
         type: 'boolean',
         description: 'Cierra lo que abriste y sigue abierto. Guarda antes: lo que no se guardó se pierde.',

@@ -55,7 +55,10 @@ function comoSeTrabaja(proyecto: string, e: Encargo): string {
       '`entrega` al pedirla, y lo lleva Iridium sin pisar lo de otro.',
     '3. Con la carpeta, trabaja en ella por su ruta, solo sobre lo que dice el encargo, y guarda en git nombrando tus ' +
       'archivos (nunca `git add -A`: otra IA puede tener algo suyo ahí). El motor y las pruebas pesadas se abren con ' +
-      '`correr`, nunca por tu cuenta.',
+      '`correr`, nunca por tu cuenta. Si en la carpeta solo necesitas correr algo (compilar, probar, sacar fotos con el ' +
+      'motor), no la pidas con `turno`: `correr` con `carpeta: true` te la da solo para esa orden y la suelta al ' +
+      'terminar, así nadie espera mientras lees el resultado. Si la orden cambia archivos que guarda git, no se suelta ' +
+      'hasta que los guardes tú.',
     '4. Suéltala con `turno` apenas termines de usarla. Si hay que corregir, suéltala, corrige en tu copia y vuelve a ' +
       'pedirla: ir y volver no cuesta nada.',
     '5. Otro frente puede cambiar los mismos archivos de código a la vez: es normal, y se une al juntar. Si te toca ' +
@@ -119,7 +122,7 @@ function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
         'Haz lo que te faltaba, comprueba que ande con lo que ya hay y suéltala con `turno`.'
       )
     case 'programa':
-      return `Terminó «${a.detalle ?? 'lo que corría'}». Mira cómo salió con \`correr\`, sin orden.`
+      return `Terminó «${a.detalle ?? 'lo que corría'}». Mira cómo salió con \`correr\`, sin orden.${a.quedo ? ` ${a.quedo}` : ''}`
     case 'negado':
       return `No se te pudo dar la carpeta: ${a.detalle ?? 'algo no coincide'}. Arréglalo en tu copia y vuelve a pedirla.`
     case 'soltar':
@@ -152,14 +155,16 @@ export const mensajeDeParte = (e: Encargo, proyecto: string): string =>
 /** El encargo entero, con los turnos y los programas que tiene: lo que recibe otra conversación para seguirlo (D-422). */
 export function mensajeParaSeguir(e: Encargo, d: DatosEncargos): string {
   const q = quienEs(e)
-  const tiene = turnosDe(d, q).some((t) => t.que === 'carpeta')
+  const carpeta = turnosDe(d, q).find((t) => t.que === 'carpeta')
   return [
     mensajeDeEncargo(e, { proyecto: e.proyecto }),
     '## Lo que tienes ahora',
     [
-      tiene
-        ? `- Tienes la carpeta del proyecto (\`${e.proyecto}\`): termina lo que hacías en ella y suéltala.`
-        : '- No tienes la carpeta del proyecto: si la necesitas, pídela con `turno`.',
+      carpeta?.porOrden
+        ? '- La carpeta del proyecto está dada solo para tu orden: se suelta sola al terminar.'
+        : carpeta
+          ? `- Tienes la carpeta del proyecto (\`${e.proyecto}\`): termina lo que hacías en ella y suéltala.`
+          : '- No tienes la carpeta del proyecto: si la necesitas, pídela con `turno`.',
       ...corriendo(d, q).map((p) => `- Sigue corriendo «${p.orden}»: Iridium te avisa cuando termine.`),
     ].join('\n'),
   ].join('\n\n')

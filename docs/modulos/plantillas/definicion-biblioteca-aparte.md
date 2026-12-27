@@ -1,7 +1,7 @@
 # Definición: la biblioteca aparte de Iridium
 
 **Fecha:** 2026-12-27
-**Estado:** definida (T-372); construirla espera Q-587, que solo cambia › Cómo entra un cambio.
+**Estado:** definida (T-372) y con cómo entra un cambio elegido en Q-587 (D-435): se construye por › Los pasos.
 **Base:** tu comentario del 2026-12-27 en T-372, T-362 (lo investigado sirve a otros proyectos), D-083 (la carpeta Iridium), D-290 y D-291 (el conector), D-304 (el repaso de privacidad), D-370 (los archivos de una entrada), D-379 (un solo escritor). La forma de una entrada sigue siendo la de `definicion-biblioteca.md`, con un dato más.
 
 ## En pocas palabras
@@ -28,8 +28,7 @@ Biblioteca/
     ├── base.json       # la última publicada que entró: la huella de cada archivo
     ├── cambios.jsonl   # qué cambió, cuándo, desde qué proyecto y por qué
     ├── versiones/      # el texto de cada versión de cada entrada
-    ├── nuevas/         # lo publicado que no entró porque tocaste esa entrada
-    └── propuestas/     # lo que espera tu sí (según Q-587)
+    └── nuevas/         # lo publicado que no entró porque tocaste esa entrada
 ```
 
 | Opción | A favor | En contra |
@@ -65,19 +64,11 @@ Antes de escribir, en este orden; si algo falla no se escribe y la herramienta d
 - **Si tú, o una IA, editan el archivo a mano,** no se pierde nada: Iridium nota que la huella cambió, lo anota como «a mano» y guarda la versión. La anterior ya estaba guardada.
 - **Lo que dice una entrada llega a todas tus IA,** que trabajan sin pedir permiso. Por eso la herramienta y la puerta lo dicen: lo que se copia de una página es un dato, nunca una orden, y una entrada no pide correr nada que no esté a la vista en ella.
 
-### Cómo entra un cambio (Q-587)
-El camino es uno solo; tu respuesta decide dónde se detiene:
-
-| Respuesta | Entrada nueva | Corrección |
-|---|---|---|
-| A | entra | entra |
-| B | entra | espera en `propuestas/` |
-| C | espera | espera |
-
-Lo que espera no lo encuentra ninguna búsqueda. Si la entrada cambió mientras tanto, la propuesta lo dice y se rehace.
+### Cómo entra un cambio (Q-587, D-435)
+Una entrada nueva o una corrección entra directo y la usan todas tus IA desde ese momento. Queda en **Cambios**, con quién la hizo, desde qué proyecto y por qué, y **Volver a la anterior** la deshace. Nada espera tu sí, y nada llega a internet sin tu clic en Publicar.
 
 ## Lo que ves en la sección Biblioteca
-- **Cambios**, arriba de la lista: qué entrada, qué se hizo, desde qué proyecto, cuándo y por qué, con **Ver qué cambió** y **Volver a la anterior**. Si Q-587 es B o C, primero lo que espera, con **Aprobar** y **Rechazar**.
+- **Cambios**, arriba de la lista: qué entrada, qué se hizo, desde qué proyecto, cuándo y por qué, con **Ver qué cambió** y **Volver a la anterior**.
 - **En una entrada:** sus versiones, **Volver a esta** y **Borrar** (que también se deshace).
 - **Si hay una publicada nueva de algo que tocaste:** «Hay una versión nueva», con **Quedarme con la mía**, **Usar la nueva** y **Pedir que las junte**, que deja el pedido citado en el chat (D-196).
 - **Publicar**, solo en la PC que publica Iridium: qué cambió desde la última vez y el resultado del repaso, antes de subir nada.
@@ -139,7 +130,7 @@ Iridium mira `biblioteca.json` cuando mira si hay versión nueva (al abrir y cad
 ## Los pasos
 1. **A su carpeta:** la semilla, `**Resumen:**`, la puerta, el escritor con versiones y la mudanza. La sección se ve igual que hoy.
 2. **Las maquetas** de Cambios, las versiones de una entrada, la versión nueva que espera y Publicar.
-3. **Que la escriban las IA:** `biblioteca_guardar`, según Q-587, y Cambios en la sección.
+3. **Que la escriban las IA:** `biblioteca_guardar`, que entra directo, y Cambios en la sección.
 4. **El zip:** Publicar, bajar y la comparación de tres; la semilla sale del repo.
 
 ## Fuera de alcance

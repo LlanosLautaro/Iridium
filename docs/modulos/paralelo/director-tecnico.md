@@ -85,3 +85,10 @@ Todo lo que Iridium le escribe a un frente lleva su encargo entero (`mensajePara
 **Lo que cambió de más** (`anotarFuera`) sale de git, en dos renglones: lo que trajo su copia cada vez que se junta, que es suyo, y lo guardado en el proyecto mientras tenía la carpeta, que puede ser suyo o de otro porque git no lo distingue. No cuentan los documentos de su frente, la evidencia, `trabajo.md` ni `decisiones.md`.
 
 **La guía** (`referencias/encargo.md`) es parte del framework y cita sus secciones por título; `instruccionDeCopia` le da la ruta y le pide no cargar la skill entera.
+
+## PA-I29 — La carpeta para una sola orden y el lugar del devuelto (D-432)
+**La orden** es un pedido con la carpeta y el motor (o las pruebas) y su `orden`. Se da con las comprobaciones de siempre; al quedar dada, el turno de la carpeta lleva `porOrden` y el pedido pasa a ser solo la orden, que `queToca` lanza. Así un corte en cualquier punto se retoma con lo que hay en `encargos.json`.
+
+**Soltarla** no depende de la IA: `porSoltar` dice qué carpetas quedaron de una orden terminada, o que no se llegó a lanzar, y `app/encargos.ts` › `soltarSola` la suelta con las mismas reglas que `turno`. Cómo quedó se guarda en el programa (`solto`) y se le dice al leer el resultado. Si no se puede soltar, o si el frente pide la carpeta mientras tanto, `seQuedaConElla` la vuelve una común.
+
+**El lugar** (`lugar`) es la hora del pedido que se le devolvió. Vale al volver a pedir la carpeta, al cerrar y para una orden; se borra al recibirla, al frenarse o al cancelarlo.

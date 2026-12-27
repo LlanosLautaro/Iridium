@@ -100,7 +100,7 @@ La copia tiene que estar quieta, salvo que sea su propia IA la que espera la res
 Copia a un nombre provisorio al lado, comprueba la huella y recién ahí lo cambia de nombre: un corte nunca deja uno a medias. Primero compara tamaño y fecha, y lee el archivo entero solo si difieren. Si uno falla, el turno sigue en «dando»: se reintenta una vez y, si no, queda retenido y pasa al chat del proyecto, con la copia de antes a mano.
 
 ### Dar los turnos
-- Por orden de llegada; el que no puede recibir todo no frena a los demás.
+- Por orden de llegada; el que no puede recibir todo no frena a los demás. Al que se le devuelve para que arregle algo conserva la hora de su primer pedido (D-432).
 - **Carpeta:** uno por proyecto. **Motor** y **pruebas:** uno en toda la PC.
 - **Motor ajeno:** un Unreal o un Godot abierto que no salió de `correr` se toma por tuyo y nadie lo cierra. Se busca cuando alguien quiere el motor o la carpeta y, mientras un frente los tiene, en cada vuelta. Si abres el tuyo en ese rato, Iridium te avisa y le pide al frente que guarde y suelte.
 - Un encargo que se corta conserva la carpeta, y el motor solo si el programa sigue abierto. El chat del proyecto también puede pedir la carpeta para construir él, y usar `correr` mientras la tiene.
@@ -145,7 +145,7 @@ En el conector que ya tienen todas las conversaciones; Iridium sabe quién llama
 | `frentes_ver` | El chat del proyecto | Los encargos, qué espera cada uno, los turnos y los últimos resúmenes |
 | `encargo` | El chat del proyecto | Dejar, cambiar o cancelar uno. Rechaza el incompleto y dice qué falta |
 | `turno` | Los dos | Pedir o soltar la carpeta, sola o con el motor |
-| `correr` | Quien tiene el encargo o la carpeta | Lanzar un programa con el turno del motor o el de pruebas |
+| `correr` | Quien tiene el encargo o la carpeta | Lanzar un programa con el turno del motor o el de pruebas; con `carpeta: true`, el frente recibe la carpeta solo para esa orden y se suelta sola (D-432) |
 | `encargo_cerrar` | El frente | Qué quedó, el informe del evaluador o por qué no lleva, lo corregido sin volver a mirar, lo que no anduvo, lo que falta y lo que le toca al chat del proyecto (D-423) |
 
 Las notas entre frentes y pausar uno llegan con la etapa 4.

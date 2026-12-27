@@ -140,15 +140,17 @@ function loQueNecesita(
       detalle: `${n === 1 ? 'Un encargo lo espera' : `${n} encargos lo esperan`}: con tu ${motor} abierto se pisarían.`,
     })
   for (const e of abiertos.filter(necesitaAlUsuario)) {
-    const conCarpeta = turnosDe(d, quienEs(e)).some((t) => t.que === 'carpeta')
+    const carpeta = turnosDe(d, quienEs(e)).find((t) => t.que === 'carpeta')
     const tuyo = e.frenadoPor === 'usuario'
     salen.push({
       clave: e.id,
       titulo: tuyo ? `«${e.titulo}» está detenido` : `«${e.titulo}» falló dos veces`,
       detalle: tuyo
-        ? conCarpeta
-          ? 'Lo detuviste con la carpeta del proyecto a medias: hasta que siga o se cierre, nadie más puede entrar.'
-          : 'Lo detuviste. Lo que hizo está guardado en su copia.'
+        ? carpeta?.porOrden
+          ? 'Lo detuviste. Lo que corre en la carpeta del proyecto termina solo, y ahí queda libre.'
+          : carpeta
+            ? 'Lo detuviste con la carpeta del proyecto a medias: hasta que siga o se cierre, nadie más puede entrar.'
+            : 'Lo detuviste. Lo que hizo está guardado en su copia.'
         : 'No sigue solo. La IA del proyecto te cuenta qué pasó.',
       encargo: ver(d, e, s),
       seguir: true,

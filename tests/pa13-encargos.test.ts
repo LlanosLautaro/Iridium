@@ -30,6 +30,7 @@ import {
   pedir,
   pedirQueSuelte,
   podar,
+  porSoltar,
   problemaDeRuta,
   programaLanzado,
   programaTermino,
@@ -418,6 +419,104 @@ describe('correr un programa', () => {
   })
 })
 
+describe('la carpeta para una sola orden (PA-I29)', () => {
+  const base = () => arrancar(cola(borrador('armas'), borrador('clima')), 'E-1', 'E-2')
+  const pedida = (d = base(), id = 'E-1') => bien(pedir(d, de(id), ['carpeta', 'motor'], 20, 'armar.bat'))
+  const dada = () => turnoDado(empezarADar(pedida(), de('E-1'), 21), de('E-1'), false, 22)
+
+  it('se dan la carpeta y el motor juntos, se corre y al terminar se suelta todo', () => {
+    let d = pedida()
+    expect(queToca(d, situacion())).toEqual([{ que: 'dar', quien: de('E-1'), turnos: ['carpeta', 'motor'] }])
+    d = dada()
+    expect(d.turnos.map((t) => t.que)).toEqual(['carpeta', 'motor'])
+    // No se lo despierta: todavía no hay nada que contarle. Tampoco se suelta antes de correr.
+    expect(e(d, 'E-1').avisos).toEqual([])
+    expect(porSoltar(d)).toEqual([])
+    // Con lo suyo en la mano corre aunque se haya acabado el uso: una orden no gasta.
+    expect(queToca(d, situacion({ hayUso: false }))).toEqual([
+      { que: 'lanzar', quien: de('E-1'), turno: 'motor', orden: 'armar.bat' },
+    ])
+    d = programaLanzado(d, programa('E-1', 'motor'), 23)
+    expect(d.programas[0]?.suelta).toBe(true)
+    expect(porSoltar(d)).toEqual([])
+    expect(leerEncargos(escribirEncargos(d))).toEqual(d)
+    d = programaTermino(d, { pid: 100, nacio: 5 }, 0, false, 24)
+    expect(d.turnos.map((t) => t.que)).toEqual(['carpeta'])
+    expect(porSoltar(d)).toEqual([de('E-1')])
+    expect(bien(soltar(d, de('E-1'), 'todo', 25)).turnos).toEqual([])
+  })
+
+  it('si el motor está ocupado, no toma la carpeta sola', () => {
+    const d = pedida(programaLanzado(base(), programa('E-2', 'motor'), 19))
+    expect(queToca(d, situacion())).toEqual([])
+    expect(queEspera(d, 'E-1', situacion())).toContain('el motor')
+  })
+
+  it('si lo detienes antes de que corra, la carpeta se suelta; si pide la carpeta para trabajar, no', () => {
+    const quieto = terminoDeResponder(dada(), 'E-1', { como: 'detenida' }, 23)
+    expect(e(quieto, 'E-1').estado).toBe('frenado')
+    expect(porSoltar(quieto)).toEqual([de('E-1')])
+
+    const corre = programaLanzado(dada(), programa('E-1', 'motor'), 23)
+    const suya = programaTermino(
+      bien(pedir(corre, de('E-1'), ['carpeta'], 24)),
+      { pid: 100, nacio: 5 },
+      0,
+      true,
+      25,
+    )
+    expect(porSoltar(suya)).toEqual([])
+    expect(turnosDe(suya, de('E-1')).map((t) => t.que)).toEqual(['carpeta', 'motor'])
+  })
+
+  it('no se pide con la carpeta en la mano, con algo corriendo ni desde el chat', () => {
+    const orden = (d: DatosEncargos, q: Quien) => pedir(d, q, ['carpeta', 'motor'], 30, 'x')
+    expect(orden(conCarpeta(base(), de('E-1')), de('E-1')).ok).toBe(false)
+    expect(orden(programaLanzado(base(), programa('E-1', 'pruebas'), 20), de('E-1')).ok).toBe(false)
+    expect(orden(base(), CHAT).ok).toBe(false)
+  })
+
+  it('cancelado mientras corre, la carpeta pasa al chat y no se suelta sola', () => {
+    const d = bien(cancelar(programaLanzado(dada(), programa('E-1', 'motor'), 23), 'E-1', false, 24))
+    expect(d.turnos.find((t) => t.que === 'carpeta')).toEqual({
+      que: 'carpeta',
+      ...CHAT,
+      desde: 21,
+      paso: 'retenido',
+    })
+  })
+})
+
+describe('el lugar de uno devuelto (PA-I29)', () => {
+  const base = () => arrancar(cola(borrador('armas'), borrador('clima')), 'E-1', 'E-2')
+  const devuelto = (d: DatosEncargos, contesto = true) =>
+    turnoNegado(empezarADar(d, de('E-1'), 21), de('E-1'), 'el proyecto cambió', contesto, 22)
+
+  it('al volver a pedir la carpeta va antes que el que llegó mientras arreglaba', () => {
+    let d = devuelto(bien(pedir(base(), de('E-1'), ['carpeta'], 20)))
+    // Mientras arregla no frena a nadie: el otro entra si está libre.
+    d = bien(pedir(d, de('E-2'), ['carpeta'], 30))
+    expect(da(queToca(d, situacion()))).toEqual(['E-2'])
+    d = bien(pedir(d, de('E-1'), ['carpeta'], 40))
+    expect(da(queToca(d, situacion()))).toEqual(['E-1'])
+    expect(leerEncargos(escribirEncargos(d))).toEqual(d)
+    // Al recibirla, el lugar se gastó: la próxima vez hace la fila.
+    d = turnoDado(empezarADar(d, de('E-1'), 41), de('E-1'), true, 42)
+    d = bien(pedir(bien(soltar(d, de('E-1'), 'todo', 43)), de('E-1'), ['carpeta'], 44))
+    expect(da(queToca(d, situacion()))).toEqual(['E-2'])
+  })
+
+  it('vale para el que ya había cerrado, y para una orden', () => {
+    let d = bien(cerrar(base(), 'E-1', entrega('Listo'), true, 20))
+    d = empezo(devuelto(d, false), 'E-1', {}, 23)
+    d = bien(pedir(d, de('E-2'), ['carpeta'], 30))
+    expect(da(queToca(bien(cerrar(d, 'E-1', entrega('Listo'), true, 40)), situacion()))).toEqual(['E-1'])
+    expect(da(queToca(bien(pedir(d, de('E-1'), ['carpeta', 'motor'], 40, 'x.bat')), situacion()))).toEqual([
+      'E-1',
+    ])
+  })
+})
+
 describe('cuando la IA termina de responder', () => {
   const uno = () => arrancar(cola(borrador('armas'), borrador('armas', { titulo: 'El otro' })), 'E-1')
 
@@ -705,7 +804,9 @@ describe('al azar', () => {
         const que = r()
         if (respondiendo.has(x.id)) {
           if (que < 0.2) intentar(pedir(d, q, uno([['carpeta'], ['carpeta', 'motor']] as const), t))
-          else if (que < 0.35) intentar(pedir(d, q, [uno(['motor', 'pruebas'] as const)], t, 'x.bat'))
+          else if (que < 0.28) intentar(pedir(d, q, [uno(['motor', 'pruebas'] as const)], t, 'x.bat'))
+          else if (que < 0.35)
+            intentar(pedir(d, q, ['carpeta', uno(['motor', 'pruebas'] as const)], t, 'x.bat'))
           else if (que < 0.5) intentar(soltar(d, q, uno(['todo', 'motor'] as const), t))
           else if (que < 0.65) intentar(cerrar(d, x.id, entrega('Listo'), r() < 0.7, t))
           else {
@@ -720,6 +821,7 @@ describe('al azar', () => {
         }
         const corre = d.programas.find((p) => p.termino === undefined)
         if (corre && r() < 0.4) d = programaTermino(d, corre, 0, false, t)
+        for (const q of porSoltar(d)) d = bien(soltar(d, q, 'todo', t))
         revisar()
       }
       // Ahora todos se portan bien: cada IA suelta y cierra, los programas terminan, el chat suelta lo que recibió.
