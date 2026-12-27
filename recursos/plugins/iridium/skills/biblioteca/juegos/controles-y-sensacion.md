@@ -82,7 +82,7 @@ Una animación realista pide tiempo para mostrar fuerza e intención, y el contr
 - **La respuesta se puede dar sin terminar el gesto:** hay quien sostiene que [la anticipación](https://gamedeveloper.com/design/anticipation-in-games) (el personaje que toma impulso) ya se siente como control, con *Shadow of the Colossus* de ejemplo.
 - **Cambiar cuándo pasa la cosa,** no solo cómo se ve: en *Inversus*, al sumar el tiro cargado, hasta el tiro común tuvo que esperar a que se soltara el botón y se sentía tarde. Hicieron que [apretar ya bloquee y soltar dispare](https://www.gamedeveloper.com/design/reducing-perceived-attack-delay-in-inversus), y que el proyectil salga de donde se estaba al apretar (solo en el sentido cruzado al tiro): del todo si se suelta antes de 0,11 s, nada desde los 0,19 s. Quedó «mucho más cerca», no igual.
 - **Deducción:** primero decidir qué acciones se pueden cortar y cuáles comprometen; que comprometer sea una regla a la vista, no un descuido.
-- Los principios de animación y las manos con un arma son de otra materia: [manos y armas](juegos/manos-y-armas.md).
+- Los principios de animación y las manos con un arma son de otra materia: [la animación en un videojuego](juegos/animacion.md) y [manos y armas](juegos/manos-y-armas.md).
 
 ## Exagerar (*juice*)
 Es dar mucha más respuesta que la que la mecánica pide, para que se sienta que importó ([Pichlmair y Johansen](https://arxiv.org/pdf/2011.09201)).

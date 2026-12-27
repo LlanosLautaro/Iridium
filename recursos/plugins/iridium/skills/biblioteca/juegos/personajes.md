@@ -121,7 +121,7 @@ Acá, qué dice; dibujarlo y modelarlo es de [hacer el arte](juegos/hacer-el-art
 - **Todos juntos.** Las clases de Granada piden una [fila comparando a todo el elenco](https://grados.ugr.es/sites/grados/default/public/guias-firmadas/2025-2026/26011F1.pdf) (*line up*): ahí se ve quién se parece demasiado.
 
 ## La actuación: postura, gesto, mirada y cara
-Acá, qué comunica; cómo se mueve es de animación.
+Acá, qué comunica; cómo se mueve es de [animación](juegos/animacion.md).
 
 | Canal | Qué suele decir (deducción) |
 |---|---|
