@@ -291,4 +291,3 @@ No encontramos cuánto acortan los juegos la demora del trueno ni cuántos segun
 - Meteorología básica del servicio de EE. UU.: https://www.noaa.gov/jetstream
 - *The Nature of Code*, gratis en línea: https://natureofcode.com/
 - El artículo de Jakobsen sobre telas y cuerpos: https://edelkas.github.io/n/files/bib/jakobsen.pdf
-- La entrevista del fuego de *Far Cry 2*: https://gamedeveloper.com/game-platforms/interview-how-i-far-cry-2-i-s-fire-fuels-spreads
