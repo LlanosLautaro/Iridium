@@ -1,4 +1,4 @@
-# Historia y estudio de los juegos
+# El estudio de los juegos: de dónde vienen y cómo se miran
 
 **Clase:** tema
 **Para:** juego · escritorio
