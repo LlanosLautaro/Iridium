@@ -532,6 +532,11 @@ function ListaDeEnlaces() {
             <div className="cuerpo-recuadro">
               <strong>No se pudo borrar el enlace</strong>
               <span>{sinBorrar}</span>
+              <div className="acciones-recuadro">
+                <button type="button" className="boton secundario chico" onClick={() => setSinBorrar(null)}>
+                  Entendido
+                </button>
+              </div>
             </div>
           </div>
         )}

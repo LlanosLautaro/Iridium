@@ -2106,5 +2106,6 @@ Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: 
 Lo encontró el evaluador de E-49. La búsqueda de la IA deja afuera una entrada a la que le falta una sola de las palabras: «paleta de colores» no trae la guía de estilos, que no dice «paleta». Podría mostrar primero las que tienen todas y después las que tienen casi todas. Además, en una app las entradas que son solo para juegos ocupan lugar entre las ocho primeras, marcadas «NO vale para este tipo»: con cien temas de juegos pueden tapar las que sí valen.
 
 ## T-381 — Borrar un enlace desde «Para revisar» de Ideas
-Estado: en curso · Frente: Enlaces · Fecha: 2026-12-27 · Origen: R-240
+Estado: hecho · Frente: Enlaces · Fecha: 2026-12-27 · Origen: R-240
 El clic derecho de un enlace en «Para revisar» deja abrirlo, revisarlo con la IA, marcarlo visto y ver su ficha, pero no borrarlo: hoy hay que ir a Enlaces, abrir su ficha y buscarlo en «⋯». Va al final de ese menú, con la misma confirmación que en Enlaces.
+Hecho el 2026-12-27: el clic derecho de un enlace en «Para revisar» termina en «Borrar del todo…», también en las Ideas del inicio; pide confirmar y, si el enlace está en varios proyectos, avisa que se borra para todos. Informe: `evidencia/E-56.md`.

@@ -343,7 +343,21 @@ test('borrar del todo desde Para revisar: No lo deja, Sí lo saca de todos lados
   await cuadro.getByRole('button', { name: 'Sí, borrar' }).click()
   await expect(cuadro).toHaveCount(0)
   await expect(ideas.getByRole('alert')).toContainText('No se pudo borrar el enlace')
+  await expect(ideas.getByRole('alert')).toContainText('disco lleno')
+  await expect(ideas.getByRole('alert')).not.toContainText('invoking')
   await expect(filas).toHaveCount(2)
+  // En Enlaces, igual, y Entendido lo cierra.
+  await win.keyboard.press('Control+6')
+  const enlaces = win.locator('section[aria-label="Enlaces"]')
+  await enlaces.locator('.en-fila', { hasText: 'alfa/pizarra' }).locator('.en-abrir').click()
+  await enlaces.getByTitle('Más').click()
+  await win.getByRole('menuitem', { name: 'Borrar del todo…' }).click()
+  await cuadro.getByRole('button', { name: 'Sí, borrar' }).click()
+  await expect(enlaces.getByRole('alert')).toContainText('No se pudo borrar el enlace')
+  await enlaces.getByRole('button', { name: 'Entendido' }).last().click()
+  await expect(enlaces.getByRole('alert')).toHaveCount(0)
+  await win.keyboard.press('Control+1')
+  await abrirIdeas(win)
   await app.evaluate(({ ipcMain }) => {
     const de = ipcMain as unknown as { _invokeHandlers: Map<string, unknown> }
     de._invokeHandlers.set('enlaces:borrar', (globalThis as { borrarDeVerdad?: unknown }).borrarDeVerdad)

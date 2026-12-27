@@ -38,7 +38,11 @@ export function CuadroBorrar({
     try {
       await window.iridium.borrarEnlace(e.id)
     } catch (x) {
-      alFallo(x instanceof Error ? x.message : String(x))
+      alFallo(
+        x instanceof Error
+          ? x.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+          : String(x),
+      )
       return
     }
     listo()
