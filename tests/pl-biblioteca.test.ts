@@ -67,7 +67,8 @@ describe('la biblioteca de Iridium', () => {
   })
 
   it('trae las recetas, las guías de diseño, la parte de juegos y dónde buscar, sin nada mal escrito', () => {
-    expect(entradasReales.map((e) => e.ruta).sort()).toEqual([
+    // Las que cita el código o el framework; la biblioteca crece sin tocar esta lista (T-377).
+    const base = [
       'diseno/direccion.md',
       'diseno/estilos.md',
       'diseno/movimiento.md',
@@ -92,7 +93,8 @@ describe('la biblioteca de Iridium', () => {
       'recetas/actualizacion-sola.md',
       'recetas/apk-al-celular.md',
       'recetas/pruebas-sin-ventanas.md',
-    ])
+    ]
+    expect(entradasReales.map((e) => e.ruta)).toEqual(expect.arrayContaining(base))
     const conTexto = archivosReales.map((ruta) => ({ ruta, texto: leer(ruta) }))
     expect(revisarBiblioteca(indiceReal, entradasReales, conTexto)).toEqual([])
   })
@@ -268,7 +270,7 @@ describe('la biblioteca de Iridium', () => {
   // T-149, D-399: la parte de juegos; T-364 le sumó los mapas y los esqueletos; T-370, los sonidos realistas; T-371, los impactos; T-361, las manos y las armas, y generar mundos.
   it('las entradas de juegos son solo para juegos y se citan entre ellas sin rutas rotas', () => {
     const juegos = entradasReales.filter((e) => e.ruta.startsWith('juegos/'))
-    expect(juegos).toHaveLength(15)
+    expect(juegos.length).toBeGreaterThanOrEqual(15)
     const rutas = new Set(entradasReales.map((e) => e.ruta))
     for (const e of juegos) {
       expect(leerEntrada(e.texto).para, e.ruta).toMatch(/^juego · /)
@@ -460,6 +462,7 @@ describe('el control de la biblioteca', () => {
 })
 
 describe('el framework apunta a la biblioteca', () => {
+  const esTema = (ruta: string) => leerEntrada(readFileSync(ruta, 'utf8')).clase === 'tema'
   const skill = readFileSync(join(MARCO, 'SKILL.md'), 'utf8')
 
   it('SKILL.md › La biblioteca dice cuándo mirarla y ya no lista las recetas', () => {
@@ -471,8 +474,10 @@ describe('el framework apunta a la biblioteca', () => {
   it('un juego va a la parte Juegos de la biblioteca desde su método, que nombra todas sus entradas (T-149, D-403)', () => {
     const seccion = readFileSync(join(MARCO, 'referencias', 'juego.md'), 'utf8')
     const entradas = mds(join(MARCO, '..', 'biblioteca', 'juegos'))
-    expect(entradas).toHaveLength(15)
-    for (const e of entradas) expect(seccion).toContain(`juegos/${basename(e)}`)
+    expect(entradas.length).toBeGreaterThanOrEqual(15)
+    // Las páginas generales no se nombran una por una: las trae la regla de la sección (T-377).
+    expect(seccion).toContain('de clase `tema`')
+    for (const e of entradas.filter((x) => !esTema(x))) expect(seccion).toContain(`juegos/${basename(e)}`)
     // Un juego no recorre hitos: sus referencias ya no le hablan.
     const deHitos = mds(join(MARCO, 'referencias')).filter((r) => /^[0-9]{2}-/.test(basename(r)))
     expect(deHitos.length).toBeGreaterThan(9)
@@ -491,7 +496,8 @@ describe('el framework apunta a la biblioteca', () => {
     for (const f of filas) expect(f.split('|')[2], f).toMatch(/`(?:juegos|diseno|formatos)\/[\w-]+\.md`/)
     // Cada guía de juegos es la primera de algo: ninguna queda solo como un «además».
     const primeras = filas.map((f) => f.split('|')[2]).join()
-    for (const e of mds(join(BIBLIOTECA, 'juegos'))) expect(primeras).toContain(`juegos/${basename(e)}`)
+    for (const e of mds(join(BIBLIOTECA, 'juegos')).filter((x) => !esTema(x)))
+      expect(primeras).toContain(`juegos/${basename(e)}`)
     // Lo que manda a leer le vale a un juego: el conector no lo esconde.
     for (const m of seccion.matchAll(/`((?:juegos|diseno|fuentes)\/[\w-]+\.md)`/g))
       expect(valePara(leerEntrada(leer(m[1] ?? '')).para, 'juego'), m[1]).toBe(true)

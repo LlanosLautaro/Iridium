@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
-**PL-I21 hecha (2026-12-27, T-376, D-436, D-437):** la Biblioteca se navega como una wiki, y tiene su primera página general, cómo se hace el mundo de un videojuego, de la que cuelgan las guías de mapas, de mundos y de paisajes. La investigó Sonnet, que en la prueba a ciegas le ganó a Haiku. Desde ahora un encargo de investigación va con Sonnet, con su método y siempre con evaluador. Siguen las páginas generales que faltan (T-377).
+**PL-I21 hecha (2026-12-27, T-376, D-436, D-437):** la Biblioteca se navega como una wiki, y tiene su primera página general, cómo se hace el mundo de un videojuego, de la que cuelgan las guías de mapas, de mundos y de paisajes. La investigó Sonnet, que en la prueba a ciegas le ganó a Haiku. Desde ahora un encargo de investigación va con Sonnet, con su método y siempre con evaluador. Las páginas generales que faltan (T-377) son del frente Wiki de juegos.
 **PL-I20 hecha (2026-12-27, avance solo):** el framework de un juego dice qué guía leer antes de cada frente, con una tabla: el mapa, el terreno, la gente, las armas, el sonido, las pantallas… La guía queda anotada en el frente, así la encuentra quien lo retome. T-361 hecho. Si con esto la IA deja de saltearse pasos se ve en el próximo frente de un juego. Lo que queda del frente es construir la biblioteca aparte (Q-587, A).
 **PL-I19 hecha (2026-12-27, avance solo):** la guía para generar mundos: en qué orden se arma un paisaje, montañas gastadas por el agua, ríos, bosques, dónde nace un pueblo y qué cambia con la época. Trae una herramienta con la que la IA crea un relieve, lo mide, lo dibuja y traza caminos. Nada se probó dentro de un motor: si el lugar se cree lo dices tú mirándolo. Con esta quedan hechas las guías de T-361; sigue que el framework de un juego diga cuál leer antes de cada frente.
 **PL-I18 hecha (2026-12-27, avance solo):** la guía de manos y armas en primera persona: en qué orden se hace, que no atraviesen las paredes, el peso, apuntar, recargar por etapas y las manos sin arma. Los tiempos son un punto de partida y nada se probó dentro de un motor: si pesa y si no marea lo dices tú jugando. Sigue la guía para generar mundos (T-361).
@@ -122,11 +122,7 @@
 - [x] Que el framework de un juego diga qué guía leer antes de cada frente (T-361, PL-I20)
 - [x] La Biblioteca como wiki, la primera página general y las investigaciones a fondo (T-376, PL-I21)
 - [x] Lo que encontró el evaluador al recorrer la wiki y el encargo de investigación (T-376, chico, sola)
-- [ ] La página general del sonido en un juego (T-377, mediano, sola)
-- [ ] La página general de los personajes y su movimiento (T-377, mediano, sola)
-- [ ] La página general del combate y el conflicto (T-377, mediano, sola)
-- [ ] La página general de los sistemas que se cruzan: fuego, clima, física, vida simulada (T-377, mediano, sola)
-- [ ] Las estructuras de un mundo, comparadas con juegos de verdad (T-377, mediano, sola)
+- [x] Las páginas generales que faltan pasaron a su propio frente, Wiki de juegos (T-377, D-438)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

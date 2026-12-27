@@ -24,3 +24,4 @@
 | Demo | sección (la primera vez) | 1. Propuesta | `modulos/demo/` |
 | Novedades | sección (el changelog) | 4. UX | `modulos/novedades/` |
 | OpenAI | sección (Codex como segundo motor) | 1. Propuesta | `modulos/openai/` |
+| Wiki de juegos | plugin (el framework): el contenido de juegos de la Biblioteca | 7. Construcción | `modulos/wiki-juegos/` |

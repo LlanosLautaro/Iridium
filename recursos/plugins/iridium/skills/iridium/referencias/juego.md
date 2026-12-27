@@ -42,6 +42,7 @@ Están en la biblioteca (`SKILL.md` › La biblioteca): con el conector, `biblio
 | El clima, el frío, el hambre, las heridas | `juegos/sonido-y-tension.md` | — |
 | Las pantallas (menús, mochila, mapa) | `formatos/maquetas.md` y `diseno/repaso-de-maquetas.md` | todavía no hay un estilo elegido: `diseno/direccion.md` |
 
+- **La página general de su tema** (las de clase `tema`: el sonido, la animación, el combate… en general) se lee antes que la guía de la tabla si el tema es nuevo para el juego: da la teoría, las opciones y qué más leer. Se encuentra con `biblioteca_buscar`; no todos los temas la tienen todavía.
 - **Al abrir un frente**, sus guías van en el **Leer antes** de su Próximo paso, por su ruta, y siguen ahí mientras les quede algo por aplicar: así las encuentra la IA que lo retome en otra conversación.
 - **Al pasar un trabajo a un encargo**, nombrá en él la guía y la parte que le toca: esa IA no lee este archivo.
 - **Una guía larga no se lee entera cada vez:** la primera, entera; al retomar, «En corto», «El orden» si los tiene, y la parte del paso.

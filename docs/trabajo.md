@@ -2057,7 +2057,7 @@ A tener en cuenta al evaluarlo: dos proyectos que editan la misma entrada a la v
 Comentario el 2026-12-27: En realidad a lo que yo me refería es a que la biblioteca de Iridum sea totalmente aparte, descargable o actualizable mediante iridium, publicada en las releases como un zip y ya, además al ahcerse aparte podría editarla desde otros proyectos creo ¿? o quizás simplemente con un MCP para que mis otras IAs la puedan editar desde otros proyectos ¿?
 Respuesta el 2026-12-27: se puede, y las dos cosas van juntas: la biblioteca en su propia carpeta, fuera de la app, con su zip en las releases que Iridium baja y pone al día; y tus otras IA la editan con el conector (MCP) que Iridium ya les da para leerla, que cuida que dos no se pisen y guarda la versión anterior. La dejé en la ruta de Biblioteca y empieza por la definición; ahí te pregunto lo que es tuyo, como si lo que escribe una IA entra directo o espera tu visto bueno.
 Partida el 2026-12-27 en definir, sacarla a su carpeta, editarla desde otros proyectos y el zip. Lo que escribe una IA entra directo y se puede deshacer (Q-587, D-435). El zip queda armado por Iridium; publicarlo pasa solo cuando el usuario toca Publicar (D-430).
-Definida el 2026-12-27 en `modulos/plantillas/definicion-biblioteca-aparte.md` (D-429, D-430).
+Definida el 2026-12-27 en `modulos/plantillas/definicion-biblioteca-aparte.md` (D-429, D-430). Muda de carpeta las entradas: no se construye mientras corre un encargo de Wiki de juegos, y va antes de que esa wiki baje a los temas (D-438).
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
 Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
@@ -2089,5 +2089,9 @@ Criterios de aceptación (2026-12-27, escritos con la pantalla ya construida):
 Hecho el 2026-12-27: en la Biblioteca se va de una entrada a otra tocando, está la primera página general (los mundos de un juego) y las investigaciones por encargo van con Sonnet y evaluador. Informe: `evidencia/T-376.md`.
 
 ## T-377 — Las páginas generales que faltan en la Biblioteca
-Estado: pendiente · Idea: usuario · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: T-376
-Las guías de juegos entraron por casos (sonidos realistas, balas, armas en primera persona, el paisaje según la época). Falta la página general de cada tema, de la que esas cuelgan: el sonido, los personajes y su movimiento, el combate y el conflicto, los sistemas que se cruzan, y las estructuras de un mundo comparadas. Las guías que ya están no se tiran: quedan enlazadas. Cada una es una investigación con Sonnet (`referencias/investigar.md`) y su evaluador, y va en su propio paso. Con la primera, `juegos/mundos.md` pasa a la clase `tema` (quedó como `guía` porque el Iridium instalado todavía no la conocía).
+Estado: en curso · Idea: usuario · Frente: Wiki de juegos · Fecha: 2026-12-27 · Origen: T-376
+Las guías de juegos entraron por casos (sonidos realistas, balas, armas en primera persona, el paisaje según la época). El usuario pidió el 2026-12-27 hacer la wiki en general, como quien cursa una carrera: todas las materias, sin saltarse disciplinas, y desglosarlas después. Las materias, sus bordes y cómo se hace cada página, en `modulos/wiki-juegos/plan.md` (D-438). Las guías que ya están quedan enlazadas. Cada página es un encargo de investigación con Sonnet y su evaluador.
+
+## T-378 — Los temas y los casos de la wiki de juegos
+Estado: pendiente · Frente: Wiki de juegos · Fecha: 2026-12-27 · Origen: T-377
+Pedido del usuario del 2026-12-27: con las materias hechas, desglosarlas. Primero los temas (animación de manos y de la cara, IA de combate, estilos de interfaz, viento y tormenta…) y después los casos, con entrevistas de quienes hicieron los juegos y datos medidos (tiempos de recarga, el retraso del trueno, el disparo y el impacto). La lista sale de «Temas que faltan» de cada materia y de `modulos/wiki-juegos/plan.md` › Lo que pidió el usuario, y de dónde sale. Va después de la biblioteca aparte (T-372).

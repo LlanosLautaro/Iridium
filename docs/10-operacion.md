@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-27, la wiki de juegos como una carrera (T-377, D-438):** el plan de 26 materias, comparado con cinco carreras, y su frente. Detalle: `modulos/wiki-juegos/plan.md`.
+**2026-12-27, tus respuestas (Q-554, Q-586, Q-587):** (movido de `estado.md`) lo que una IA escribe en la biblioteca entra directo y se puede deshacer (D-435); un modelo 3D se ve con su captura y un botón que abre el plugin en él (D-434); leer documentos y comentar maquetas quedan en la PC (D-433).
 **2026-12-27, la Biblioteca como wiki y las investigaciones a fondo (T-376, PL-I21, D-436, D-437):** entradas enlazadas, la primera página general (los mundos de un juego) y el encargo de investigación con Sonnet y evaluador. Detalle: `modulos/plantillas/estado.md` › PL-I21.
 **2026-12-27, el framework carga lo justo (T-363, D-431):** (movido de `estado.md`) cada conversación empieza con un tercio de lo que leía del método.
 **2026-12-27, la carpeta para una sola corrida (T-355, PA-I29, D-432, avance solo):** un frente pide la carpeta y el motor para una sola corrida, que se sueltan al terminar, y el devuelto conserva su lugar. Probado con IA de verdad en un proyecto de mentira. También se procesaron Q-554, Q-561, Q-586 y Q-587. Detalle: `modulos/paralelo/estado.md` › PA-I29.

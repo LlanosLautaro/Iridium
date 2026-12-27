@@ -1,0 +1,60 @@
+# Estado del módulo: Wiki de juegos
+
+**Tipo:** plugin (el framework)
+**Última actualización:** 2026-12-27
+**Nivel de protección:** hereda P2
+**Toca:** `recursos/plugins/iridium/skills/biblioteca/juegos/` · `recursos/plugins/iridium/skills/biblioteca/SKILL.md`
+
+Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, se guarda y se publica es del frente Biblioteca (`../plantillas/estado.md`).
+
+## Progreso
+| Paso | Estado | Documento |
+|---|---|---|
+| 1. Propuesta | hecho (el pedido del usuario del 2026-12-27) | `plan.md` › Qué pidió el usuario |
+| 2. Definición | hecho (D-437, D-438) | `plan.md` |
+| 3. Investigación | descartado (cada página es una investigación) | — |
+| 4. UX | descartado (se ve en la sección Biblioteca) | — |
+| 5. Diseño técnico | descartado (sin código) | — |
+| 6. UI (solo si hay piezas nuevas) | descartado | — |
+| 7. Construcción | en curso (la primera tanda) | este archivo |
+| 8. Calidad | pendiente | este archivo |
+| 9. Lanzamiento | pendiente | este archivo |
+
+## En qué estamos ahora
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una ya hecha (los mundos). La primera tanda son tres, por encargos de investigación con Sonnet y su evaluador; van de a una.
+
+## Ruta
+- [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
+- [ ] El mapa: cómo se hace un videojuego y qué disciplinas tiene (T-377, mediano, sola)
+- [ ] El diseño de juegos (T-377, mediano, sola)
+- [ ] El sonido (T-377, mediano, sola)
+- [ ] Repasar la primera tanda, corregir el plan y encargar la que sigue (T-377, chico, sola)
+- [ ] Qué es jugar: la historia de los juegos, el jugador, los controles y la sensación (T-377, grande, sola)
+- [ ] El relato y el lugar: la narrativa, los personajes, los niveles (T-377, grande, sola)
+- [ ] Lo que se ve: dirección de arte, hacer el arte, entornos, luz y cámara, animación, efectos (T-377, grande, sola)
+- [ ] La música, la interfaz, el combate, la IA de los personajes, el clima y los sistemas (T-377, grande, sola)
+- [ ] Cómo se hace: programar, gráficos, jugar con otros, producción, publicar (T-377, grande, sola)
+- [ ] Desglosar las materias en sus temas y, al final, los casos con entrevistas y datos medidos (T-378, grande, depende; cuando estén las materias y la biblioteca aparte, T-372)
+
+## Cambios requeridos en documentos generales
+| Documento general | Cambio | Decisión | Aplicado |
+|---|---|---|---|
+
+## Iteraciones
+| ID | Objetivo | Estado |
+|---|---|---|
+| WJ-I1 | La primera tanda: el mapa, el diseño de juegos y el sonido (T-377) | en curso |
+
+## Log de iteraciones
+### WJ-I1 — La primera tanda
+**Criterios de cada página, para su evaluador** (además de los de `referencias/investigar.md` › El evaluador):
+- Los diez a quince conceptos centrales de la materia, según dos manuales y una carrera que la página nombra, están explicados; ninguno que se repita entre esas listas queda sin nombrar.
+- Respeta su fila de `plan.md` › Las materias: no desarrolla lo que es de otra ni deja afuera lo que abarca.
+- Lo que pidió el usuario y le toca a esa materia está en «Temas que faltan».
+- Da ejemplos de juegos distintos: 2D y 3D, chicos y grandes, de varios géneros; no se inclina a uno.
+- Alguien que no sabe del tema la entiende sin buscar palabras afuera.
+- Hasta 300 líneas; `pnpm vitest run tests/pl-biblioteca.test.ts` pasa.
+
+## Próximo paso
+El mapa de las disciplinas, por su encargo; siguen el diseño de juegos y el sonido. Al terminar las tres, el chat del proyecto repasa y encarga la tanda que sigue (`plan.md` › En qué orden y cuántas a la vez).
+**Leer antes:** `plan.md`.

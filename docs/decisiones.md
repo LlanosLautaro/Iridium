@@ -350,6 +350,7 @@
 | D-433 | 2026-12-27 | Android | 10 | Leer documentos y comentar maquetas quedan en la PC | vigente |
 | D-434 | 2026-12-27 | Plugins | 10 | Un modelo 3D que nombra la IA se ve con su captura y un botón que abre el plugin en él | vigente |
 | D-435 | 2026-12-27 | Biblioteca | 10 | Lo que una IA escribe en la biblioteca entra directo y se puede deshacer | vigente |
+| D-438 | 2026-12-27 | Wiki de juegos | 10 (T-377) | La wiki de juegos se arma como una carrera: materias, temas y casos, de a una página y en tandas | vigente |
 
 ---
 
@@ -7766,3 +7767,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo pidió el usuario. Los enlaces son texto común: los lee igual una IA, y siguen valiendo cuando la biblioteca viva en su carpeta (D-429).
 
 **Consecuencias:** El control marca un enlace a una entrada que no existe. Las páginas generales que faltan son T-377.
+
+## D-438 — La wiki de juegos se arma como una carrera: materias, temas y casos, de a una página y en tandas
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** Wiki de juegos
+- **Hito o paso:** 10 (T-377)
+- **Estado:** vigente
+
+**Contexto:** El usuario quiere la wiki de desarrollo de videojuegos en general, de lo grande a lo detallado, sin saltarse disciplinas, y dejó a la IA elegir entre una lista de encargos, de a uno o en paralelo, contrastándolo con el evaluador.
+
+**Opciones consideradas:**
+1. Una sola cola en un frente propio, de a una página y en tandas con un repaso en el medio (elegida): cada página enlaza a las anteriores y un error de método se corrige antes de repetirlo; tarda más horas
+2. Dos o tres frentes a la vez: termina antes, pero todas cambian el mismo índice, no se ven entre sí y le quitan lugar a los otros proyectos
+3. Encolar todas de una vez: nada que revisar en el medio, y un borde mal puesto se repite en veinticinco páginas
+
+**Decisión:** Veintiséis materias (una ya hecha) en modulos/wiki-juegos/plan.md, cada una con lo que abarca y lo que no. Van por encargos de tipo investigación, de a uno; la primera tanda son tres. Después de las materias, los temas; y al final los casos, con datos medidos y entrevistas. No hace falta ampliar Iridium: la cola de encargos ya hace esperar a los del mismo frente.
+
+**Motivo:** Otra IA comparó el plan con cinco carreras y con el marco de la IGDA: encontró disciplinas que faltaban y temas con dos dueños, y recomendó una cola en tandas.
+
+**Consecuencias:** La biblioteca aparte (T-372) va antes de bajar a los temas, porque el índice en un solo archivo no aguanta cien páginas. Una página frenada para a las que siguen.

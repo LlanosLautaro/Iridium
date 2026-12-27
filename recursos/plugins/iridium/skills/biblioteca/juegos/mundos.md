@@ -1,6 +1,6 @@
 # Cómo se hace el mundo de un videojuego
 
-**Clase:** guía
+**Clase:** tema
 **Para:** juego · escritorio
 **Se aplica:** al empezar a pensar el mundo de un juego de cualquier género, antes de elegir su estructura y su tamaño, y para saber qué otra entrada leer.
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
