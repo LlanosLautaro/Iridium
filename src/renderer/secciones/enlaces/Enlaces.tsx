@@ -12,7 +12,6 @@ import {
   useRef,
   useState,
 } from 'react'
-import { createPortal } from 'react-dom'
 import {
   cuandoFue,
   cuentasDe,
@@ -45,12 +44,12 @@ import {
 import { rutaGeneral, usarEstado } from '../../estado'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
-import { useFocoEnVentana } from '../../ui/focoEnVentana'
 import { guardarLuego } from '../../ui/guardarLuego'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
 import { ChatGeneral } from '../inicio/ChatGeneral'
 import { AvisoVuelve, elDia } from './AvisoVuelve'
+import { CuadroBorrar } from './CuadroBorrar'
 import { OrdenarEtiquetas } from './OrdenarEtiquetas'
 
 // ───────── El sonido al anotar (EN-1, EN-2) ─────────
@@ -213,6 +212,7 @@ function ListaDeEnlaces() {
   const [resaltada, setResaltada] = useState<string | null>(null)
   const [vuelve, setVuelve] = useState<Enlace | null>(null)
   const [borrando, setBorrando] = useState<Enlace | null>(null)
+  const [sinBorrar, setSinBorrar] = useState<string | null>(null)
   const [ordenando, setOrdenando] = useState(false)
   const [campo, setCampo] = useState(vista.busqueda)
   // Los que cambiaron de estado mientras se miraba este filtro: siguen a la vista hasta cambiar de filtro (EN-5).
@@ -526,6 +526,21 @@ function ListaDeEnlaces() {
           </div>
         )}
 
+        {sinBorrar && (
+          <div className="recuadro error" role="alert">
+            <Icono nombre="error" />
+            <div className="cuerpo-recuadro">
+              <strong>No se pudo borrar el enlace</strong>
+              <span>{sinBorrar}</span>
+              <div className="acciones-recuadro">
+                <button type="button" className="boton secundario chico" onClick={() => setSinBorrar(null)}>
+                  Entendido
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {lista?.mudanza && <AvisoMudanza m={lista.mudanza} listo={leer} />}
 
         {vuelve && (
@@ -637,9 +652,14 @@ function ListaDeEnlaces() {
           cerrar={() => setBorrando(null)}
           listo={() => {
             setBorrando(null)
+            setSinBorrar(null)
             setAbierta(null)
             leer()
             campoRef.current?.focus()
+          }}
+          alFallo={(mensaje) => {
+            setBorrando(null)
+            setSinBorrar(mensaje)
           }}
         />
       )}
@@ -1303,55 +1323,5 @@ function AvisoMudanza({ m, listo }: { m: NonNullable<ListaEnlaces['mudanza']>; l
         </div>
       </div>
     </div>
-  )
-}
-
-/** «¿Borrar este enlace del todo?» en el cuadro del centro (EN-5). El foco empieza en No. */
-function CuadroBorrar({ e, cerrar, listo }: { e: Enlace; cerrar: () => void; listo: () => void }) {
-  const no = useRef<HTMLButtonElement>(null)
-  const cuadro = useRef<HTMLDivElement>(null)
-  useFocoEnVentana(cuadro)
-  useEffect(() => no.current?.focus(), [])
-  useEffect(() => {
-    const tecla = (x: globalThis.KeyboardEvent) => {
-      if (x.key !== 'Escape') return
-      x.preventDefault()
-      x.stopPropagation()
-      cerrar()
-    }
-    window.addEventListener('keydown', tecla, true)
-    return () => window.removeEventListener('keydown', tecla, true)
-  }, [cerrar])
-  return createPortal(
-    <div className="velo capa-cuadro">
-      <div
-        ref={cuadro}
-        className="cuadro"
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="borrar-enlace-t"
-      >
-        <h2 id="borrar-enlace-t">¿Borrar este enlace del todo?</h2>
-        <p>
-          <strong>{tituloDe(e)}</strong> no va a reconocerse si vuelve.
-        </p>
-        <div className="pie">
-          <button ref={no} type="button" className="boton sin-fondo" onClick={cerrar}>
-            No
-          </button>
-          <button
-            type="button"
-            className="boton peligroso"
-            onClick={async () => {
-              await window.iridium.borrarEnlace(e.id)
-              listo()
-            }}
-          >
-            Sí, borrar
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body,
   )
 }

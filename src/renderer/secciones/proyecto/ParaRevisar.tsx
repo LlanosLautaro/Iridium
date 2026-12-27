@@ -1,13 +1,14 @@
 // «Para revisar» de Ideas (frente Enlaces, EN-I3, D-377; `modulos/enlaces/ux.md` › EN-8 y EN-W3; la maqueta
 // `ideas-proyecto-enlaces.html`): los enlaces por ver del proyecto o, en el inicio, los que no tienen proyecto. Viven en
-// Enlaces: acá se abren, se citan para revisarlos con la IA y se marcan vistos; lo demás (la ficha, el historial) está
-// allá.
+// Enlaces: acá se abren, se citan para revisarlos con la IA, se marcan vistos y se borran (T-381); lo demás (la ficha, el
+// historial) está allá.
 import { type MouseEvent, useState } from 'react'
 import { type Enlace, enHistorial, fechaCorta, SIN_PROYECTO, tituloDe } from '../../../compartido/enlaces'
 import { citaRevisar, detalleParaRevisar, type EnlacesDeIdeas } from '../../../compartido/ideas'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import { MenuContextual, type Punto, puntoDelMenu } from '../../ui/MenuContextual'
+import { CuadroBorrar } from '../enlaces/CuadroBorrar'
 
 /** Los que se ven: por ver, lo más nuevo arriba, y los que dejaron de estarlo mientras se miraba Ideas (`quedan`). */
 export function enlacesALaVista(e: EnlacesDeIdeas | undefined, quedan: ReadonlySet<string>): Enlace[] {
@@ -60,6 +61,7 @@ export function ParaRevisar({
   verTodos,
   quedar,
   alCambiar,
+  alBorrar,
   alFallo,
 }: {
   ruta: string
@@ -74,11 +76,15 @@ export function ParaRevisar({
   /** Sigue a la vista hasta salir de Ideas, aunque deje de estar por ver (EN-8). */
   quedar: (id: string) => void
   alCambiar: () => void
+  /** Se borró uno: vuelve a leer la lista y deja el foco en un lugar útil. */
+  alBorrar: () => Promise<void>
   alFallo: (titulo: string, mensaje: string) => void
 }) {
   const citar = usarEstado((s) => s.citar)
   const irAEnlaces = useIrAEnlaces(enlaces)
   const [menu, setMenu] = useState<{ id: string; en: Punto } | null>(null)
+  /** El que pide confirmar Borrar del todo… (EN-8). */
+  const [borrando, setBorrando] = useState<Enlace | null>(null)
   const hoy = new Date()
   const delMenu = menu ? visibles.find((e) => e.id === menu.id) : undefined
 
@@ -178,6 +184,7 @@ export function ParaRevisar({
                 () => void yaLoVi(delMenu),
               ],
               ['enlace', 'Ver su ficha en Enlaces', () => irAEnlaces(delMenu.id)],
+              ['eliminar', 'Borrar del todo…', () => setBorrando(delMenu)],
             ] as const
           ).map(([icono, texto, hacerlo]) => (
             <button
@@ -194,6 +201,22 @@ export function ParaRevisar({
             </button>
           ))}
         </MenuContextual>
+      )}
+      {borrando && (
+        <CuadroBorrar
+          e={borrando}
+          cerrar={() => setBorrando(null)}
+          // No pasa por `hacer`: ese lo deja a la vista, y uno borrado sale en el momento.
+          listo={async () => {
+            await alBorrar()
+            setBorrando(null)
+          }}
+          alFallo={(mensaje) => {
+            setBorrando(null)
+            alFallo('No se pudo borrar el enlace', mensaje)
+            alCambiar()
+          }}
+        />
       )}
     </section>
   )

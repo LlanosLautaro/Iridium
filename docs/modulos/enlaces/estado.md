@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-22: va con la versión 1.17.0 de Iridium, que se pone al día sola) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-27, borrar desde Ideas** (T-381, R-240): el clic derecho de un enlace en «Para revisar» no deja borrarlo. Va por encargo, con la misma confirmación que en Enlaces.
+**2026-12-27, borrar desde Ideas** (T-381, R-240): el clic derecho de un enlace en «Para revisar» termina en **Borrar del todo…**, también en las Ideas del inicio, con el mismo cuadro que en Enlaces. Si el enlace está en varios proyectos, el cuadro avisa que se borra para todos. Comprobado por el evaluador, 8 de 8 (`evidencia/E-56.md`). No queda nada por hacer en el frente.
 **2026-12-23, EN-I4: los por ver en la tarjeta y ordenar las etiquetas** (T-317): la tarjeta de cada proyecto dice «3 enlaces por ver» y un clic los abre en Enlaces. Al lado del selector de etiquetas, un lápiz abre **Ordenar las etiquetas**, para renombrar una o juntar dos en todos los enlaces; la IA no trae de vuelta la vieja. Comprobada por el evaluador (`evidencia/EN-I4.md`). No queda nada por hacer en el frente.
 **2026-12-22, el frente cerrado** (T-297, 1.17.0): el repaso de calidad encontró y arregló varias cosas chicas: escribirle una nota a uno descartado lo pasaba a «hoy» en el historial, un filtro podía dejar la lista vacía sin que se viera por qué, y un repetido no aparecía si había algo buscado. También llegaron dos partes de la UX que faltaban: tocar otro enlace dentro de un resumen y **Resumir de nuevo**. Quedan para después los enlaces por ver en la tarjeta y renombrar etiquetas (T-317).
 **2026-12-22, el plugin viejo, borrado** (T-297): antes comparé los 184 enlaces del plugin con los de la sección: están todos, con sus resúmenes. Se fueron el plugin, sus datos y su herramienta; quedó una copia en `Documentos\Respaldos de Iridium`. La construcción está terminada; sigue la calidad, sola.
@@ -48,7 +48,7 @@
 - [x] Apagar y borrar el plugin viejo y sus datos, con la mudanza ya probada (T-297, Q-542)
 - [x] El repaso de calidad de la sección y el cierre del frente: las historias con su prueba, los errores, el teclado y con muchos enlaces (T-297)
 - [x] Cuántos enlaces por ver tiene cada proyecto en su tarjeta, y renombrar o juntar etiquetas (EN-I4, T-317)
-- [ ] Borrar un enlace con el clic derecho en «Para revisar» de Ideas (T-381, R-240, chico, sola)
+- [x] Borrar un enlace con el clic derecho en «Para revisar» de Ideas (T-381, R-240)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -134,6 +134,18 @@
 
   Lo hecho: `core/enlaces.ts` › `renombrarEtiqueta` cambia todos los enlaces y guarda la de antes en `vocabulario.antes`, que miran la ficha de la IA y `juntar` (otra PC). `app/enlaces.ts` › `porVer` solo lee: la mudanza se separó de la lectura, para que la grilla no la corra al arrancar; y si la carpeta Ideas todavía no estaba, se vuelve a buscar. En la pantalla, `OrdenarEtiquetas.tsx` y el pie y el menú de la tarjeta. El evaluador encontró que en la última fila de una lista larga el aviso de juntar quedaba tapado: ahora la lista se corre sola, con su prueba. Pruebas: `tests/enlaces.test.ts` y `tests/e2e/en4-etiquetas.spec.ts`; pasan también las de Enlaces, Ideas, las tarjetas y el framework con la app abierta. En `pnpm test` con todo junto fallaron por tiempo tres de las actualizaciones (`q290`, `t128`, `t132`); con la PC libre pasan.
 
+- 2026-12-27 — **T-381: borrar un enlace desde «Para revisar» de Ideas** (R-240, E-56). Criterios de aceptación (escritos antes de la comprobación):
+  1. En Ideas de un proyecto, el clic derecho sobre un enlace de «Para revisar» termina en **Borrar del todo…**, con el mismo aspecto que el Borrar del menú de una idea; las otras cuatro opciones siguen igual.
+  2. Tocarlo abre «¿Borrar este enlace del todo?» con el foco en **No**; Tab no sale del cuadro.
+  3. **No** y Esc lo cierran sin cambiar nada: el enlace sigue en la lista, en la cuenta y en Enlaces, y el foco vuelve a su fila.
+  4. **Sí, borrar** lo saca en el momento de «Para revisar» (no queda a la vista como uno visto), baja la cuenta y tampoco está en Enlaces, en ningún filtro; el foco queda en el campo de arriba, también si era el último.
+  5. Si está en más de un proyecto, el cuadro los nombra y dice que se borra para todos; al confirmar, sale también de las Ideas del otro. Con uno solo, no lo dice.
+  6. En las Ideas del inicio, con un enlace sin proyecto, anda igual.
+  7. En la sección Enlaces, **⋯ › Borrar del todo…** muestra el mismo cuadro, con el mismo aviso.
+  8. Si borrar falla, el cuadro se cierra, el enlace sigue y un recuadro de error dice «No se pudo borrar el enlace».
+
+  Lo hecho: el cuadro salió de `Enlaces.tsx` a `secciones/enlaces/CuadroBorrar.tsx` y lo usan los dos lugares; `ParaRevisar.tsx` suma la opción. El evaluador encontró, fuera de los criterios, que el recuadro de error mostraba un texto técnico en inglés y que en Enlaces no tenía **Entendido**: arreglados después, con su prueba. Si el archivo no se puede escribir, el enlace sale igual y el borrado se guarda cuando se pueda, como los demás cambios (EN-14). Prueba: `tests/e2e/en3-ideas.spec.ts`. Informe: `evidencia/E-56.md`.
+
 ## Calidad (paso 8, 2026-12-22)
 **Historias.** EN-1 a EN-9 ya tenían sus pruebas (`tests/enlaces.test.ts`, `tests/e2e/en1-enlaces.spec.ts`, `en2` y `en3`), sus informes (`evidencia/EN-I1.md` a `EN-I3.md`) y tu prueba (Q-542). Este repaso suma `tests/e2e/en-calidad.spec.ts` (6); otra IA lo comprobó: `evidencia/EN-calidad.md`. Faltaban dos cosas de `ux.md`, hechas ahora: el otro enlace guardado que nombra un resumen, como etiqueta que abre su ficha (EN-3), y **Resumir de nuevo** en «…» (EN-5).
 
@@ -153,5 +165,5 @@
 **Verificado (2026-12-22).** Las seis pruebas de la sección con la app abierta, los tipos y el estilo, bien. De las 2650 y pico pruebas de reglas y disco, una sola no pasó en la tanda grande, por tiempo (`d081-github`, publicar en GitHub); se la repitió sola.
 
 ## Próximo paso
-Borrar un enlace desde «Para revisar» de Ideas (T-381), por encargo. Después, nada por hacer: lo que surja con el uso entra como un trabajo nuevo.
+Nada por hacer: lo que surja con el uso entra como un trabajo nuevo.
 **Leer antes:** `definicion.md` › Could, si se quiere sumar algo.

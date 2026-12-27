@@ -38,7 +38,7 @@
   - [ ] **Abrir**, en la ficha, abre ese enlace y también lo marca visto.
   - [ ] Un enlace que pasa a visto sigue a la vista en «Por ver» hasta que cambiás de filtro o salís de la sección: no desaparece debajo del mouse.
   - [ ] En la ficha: **En uso** (lo pasa a en uso; otra vez, lo vuelve a visto); **Absorbido…** y **Descartar…** abren una línea debajo que pide a dónde fue o por qué no sirve (se puede dejar vacía) y lo pasan al historial; Esc o **Cancelar** la cierra.
-  - [ ] En **⋯**: **Resumir de nuevo**, **Volver a por ver** y **Borrar del todo…**, que pide confirmación en el cuadro del centro («¿Borrar este enlace del todo? No va a reconocerse si vuelve.» · No · Sí, borrar).
+  - [ ] En **⋯**: **Resumir de nuevo**, **Volver a por ver** y **Borrar del todo…**, que pide confirmación en el cuadro del centro («¿Borrar este enlace del todo? No va a reconocerse si vuelve.» · No · Sí, borrar). Si está en varios proyectos, el cuadro los nombra y dice que se borra para todos (T-381).
 - **EN-6 —** Como usuario quiero encontrar un enlace aunque haga meses que lo guardé.
   - [ ] Filtros arriba: **Por ver**, **Vistos**, **En uso**, **Todos** (los tres anteriores) e **Historial** (absorbidos y descartados), cada uno con su cuenta.
   - [ ] Debajo, el campo busca en el título, el resumen, la nota y la dirección, en el filtro elegido; si el filtro no es Historial y hay resultados ahí, abajo dice «Hay 2 más en el historial · Ver».
@@ -53,6 +53,7 @@
   - [ ] **Revisar con la IA** sigue igual (ID-4); cuando la IA anota lo que elegiste, el enlace pasa a absorbido con esas ideas.
   - [ ] Con más de cinco, el filtro Todo muestra los cinco más nuevos y **Ver los otros N** lleva a los demás: las ideas quedan cerca (T-308).
   - [ ] El tilde (**Ya lo vi**) lo marca visto y sale de «Para revisar» al salir de la sección. Un clic en la fila abre el enlace.
+  - [x] El clic derecho termina en **Borrar del todo…**, con el mismo cuadro que en Enlaces (EN-5): No o Esc lo dejan; **Sí, borrar** lo saca en el momento de la lista, de la cuenta y de Enlaces, y el foco va al campo de arriba. Si falla, lo dice el recuadro de error. Igual en las Ideas del inicio (T-381, R-240).
   - [ ] Los enlaces ya no van a «Hechas» de Ideas: lo visto y lo usado está en Enlaces. El título del grupo lleva **Los N de <proyecto> en Enlaces**.
 - **EN-9 —** Como usuario quiero que la IA de cada proyecto encuentre sola los enlaces de ese proyecto (sin pantalla: lo ves en la conversación).
   - [ ] Cuando la IA consulta Enlaces (`enlaces_buscar`), su línea de paso dice «Miró los enlaces» (con lo que buscó) y la respuesta nombra los que usó. (La cuenta no va en la línea: se escribe antes de tener la respuesta.)
