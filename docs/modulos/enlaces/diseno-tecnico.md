@@ -166,7 +166,7 @@ Tres herramientas nuevas en `core/mcp-iridium.ts`, que `app/mcp-iridium.ts` resu
 
 | Herramienta | Qué recibe | Qué hace |
 |---|---|---|
-| `enlaces_buscar` (solo lee) | `texto?`, `etiqueta?`, `historial?` (por defecto no), `sinResumen?` (solo desde el inicio), `todos?` (solo desde el inicio: los de todos los proyectos) | Devuelve hasta 30 enlaces con su ficha corta: dirección, título, estado, tipo, temas, resumen, nota, detalle y fecha. Desde un proyecto, solo los suyos y sin los otros proyectos a los que están asignados; desde el inicio, todos con sus proyectos. Con `historial`, también los absorbidos y descartados con su porqué. Sin ninguno: «No hay enlaces de este proyecto» |
+| `enlaces_buscar` (solo lee) | `texto?`, `etiqueta?`, `historial?` (por defecto no), `sinResumen?` (solo desde el inicio), `todos?` (solo desde el inicio: los de todos los proyectos) | Devuelve hasta 30 enlaces con su ficha corta: dirección, título, estado, tipo, temas, resumen, nota, detalle y fecha. Desde un proyecto, los suyos y después los que no tienen proyecto, que son generales (D-427), sin los otros proyectos a los que están asignados; desde el inicio, todos con sus proyectos. Con `historial`, también los absorbidos y descartados con su porqué. Sin ninguno: «No hay enlaces para este proyecto» |
 | `enlace_ficha` | `url`, y `resumen`, `tipo`, `temas`, `proyecto?` o `noLeido` | Escribe la ficha que hizo la IA con la regla de `deUsuario`; dice qué no aplicó y por qué. El `proyecto` es un nombre de la grilla: si no existe, no se pone. Desde un proyecto, solo para los suyos |
 | `enlace_marcar` (Should) | `url`, `estado` (`visto`, `en-uso`, `absorbido`) y `fue?` | Cambia el estado con su fecha. No descarta ni borra (eso es del usuario) |
 

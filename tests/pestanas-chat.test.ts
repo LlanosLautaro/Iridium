@@ -42,7 +42,8 @@ describe('cuáles se ven', () => {
     expect(seVe(datos({}, { ...cerrada, cerrada: 0 }))).toBe(true)
     expect(seVe(datos({}, cerrada))).toBe(false)
     expect(seVe(datos({ trabaja: true }, cerrada))).toBe(true)
-    expect(seVe(datos({ espera: true }, cerrada))).toBe(true)
+    // La que espera algo también se cierra (Q-585): vuelve cuando se mueva.
+    expect(seVe(datos({ espera: true }, cerrada))).toBe(false)
     expect(seVe(datos({ abierta: true }, cerrada))).toBe(true)
     expect(seVe(datos({ choca: 8 }, cerrada))).toBe(true)
     expect(seVe(datos({}, { ...cerrada, movio: 9, termino: 9, visto: 10 }))).toBe(true)

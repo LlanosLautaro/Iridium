@@ -12,8 +12,10 @@ import {
   type CandidatoEnjambre,
   type DisponibleAvance,
   type EsperaEnjambre,
+  type EstadoAvance,
   type EstadoEnjambre,
   esDeCodex,
+  type FrenoAvance,
   type FrenoEnjambre,
   type MotivoCandidato,
   type MotivoEspera,
@@ -34,13 +36,17 @@ import {
   disponible,
   disponibleCodex,
   type Eleccion,
+  ESPERA_ACTUALIZAR_MS,
+  type EsperaVersion,
   elegirPaso,
+  esperarVersion,
   type FrenteDelAvance,
   hayQueRevisar,
   type LugarLibre,
   lugarDe,
   NO_REPETIR_MS,
   type PasoSolo,
+  porQueNoMira,
   puedeMirar,
   REVISAR_CADA_MS,
   type Reservas,
@@ -81,6 +87,9 @@ function aTiempo<T>(p: Promise<T>, ms: number, vencida: () => Error): Promise<T>
 /** Si una sesión se quedó sin uso y no se sabe cuándo se libera, cuánto espera antes de volver a mirar. */
 const ESPERA_SIN_HORA_MS = 30 * 60_000
 
+/** Desde cuánto un rato sin tomar nada se recuerda para decirlo al volver (T-358). */
+export const RATO_LARGO_MS = 15 * 60_000
+
 export interface DependenciasAvance {
   ajuste: () => Promise<AjusteAvance>
   apagados: () => Promise<AvanceApagado>
@@ -98,6 +107,11 @@ export interface DependenciasAvance {
   alDia?: () => Promise<AlDiaSolo[]>
   /** Los proyectos con la IA trabajando en Iridium. */
   enMarcha: () => string[]
+  /**
+   * Si lo que trabaja en esa carpeta es de un proyecto por encargos (T-358): avanza solo, así que no cuenta como una IA
+   * del usuario. Con «Solo cuando no uso Iridium», contarla frenaba toda la noche a los demás proyectos.
+   */
+  porEncargos?: () => Promise<(lugar: string) => boolean>
   /**
    * En paralelo (D-254 › 10): los proyectos donde trabaja la IA de una copia (cuentan como con una sesión en marcha) y,
    * por proyecto, las carpetas de los frentes que no se toman (con copia abierta o que chocan con una).
@@ -165,7 +179,8 @@ export interface DependenciasAvance {
   quieto?: () => boolean
   /**
    * Iridium tiene una actualización en camino (T-178): el avance no toma nada nuevo, así los que trabajan terminan y
-   * entra. El enjambre no la espera: se lanzó a mano para trabajar ya, y la actualización entra cuando termina.
+   * entra; con un límite (`esperarVersion`, T-358). El enjambre no la
+   * espera: se lanzó a mano para trabajar ya, y la actualización entra cuando termina.
    */
   esperaActualizar?: () => boolean
   /** Los proyectos que no se leen porque su conversación se usó fuera de Iridium hace poco (para la vista previa). */
@@ -252,6 +267,12 @@ export class AvanceSolo {
   private usoDeLaVuelta: UsoSuscripcion | null = null
   /** Cuánto tardó leer los proyectos en esta vuelta (T-254): va al registro con lo que tardó la vuelta. */
   private filaMs = 0
+  /** La espera por una versión nueva de Iridium (T-358). */
+  private version: EsperaVersion = null
+  /** Por qué el avance de siempre no toma nada, desde cuándo, y el último rato largo sin tomar (T-358). */
+  private freno: FrenoAvance | null = null
+  private frenoDesde = 0
+  private antes: EstadoAvance['antes'] = null
 
   constructor(private readonly d: DependenciasAvance) {
     this.ahora = d.ahora ?? Date.now
@@ -357,6 +378,40 @@ export class AvanceSolo {
     if (texto && texto !== this.enjambreAnotado)
       this.d.registrar?.(`Avance solo: el enjambre no toma más: ${texto}`)
     this.enjambreAnotado = texto
+  }
+
+  /** Cómo va el avance solo y por qué no toma nada (T-358). */
+  estado(): EstadoAvance {
+    return { trabajando: this.enCurso.size, freno: this.freno, antes: this.antes }
+  }
+
+  /**
+   * Lo que frena al avance de siempre en esta mirada; null si tomó o ya trabajan todos los que entran. Al registro va
+   * cuando cambia el motivo, salvo que uses Iridium: eso pasa a cada rato y no explica nada.
+   */
+  private frenado(freno: FrenoAvance | null): false {
+    const ahora = this.ahora()
+    const viejo = this.freno
+    if (JSON.stringify(viejo) === JSON.stringify(freno)) return false
+    this.freno = freno
+    if (viejo?.motivo !== freno?.motivo) {
+      const duro = ahora - this.frenoDesde
+      // Queda el más largo de las últimas 12 horas: uno corto de la mañana no tapa el que explica la noche.
+      const guardado = this.antes && ahora - this.antes.hasta < NO_REPETIR_MS ? this.antes : null
+      if (
+        viejo &&
+        SE_RECUERDAN.has(viejo.motivo) &&
+        duro >= RATO_LARGO_MS &&
+        duro >= (guardado ? guardado.hasta - guardado.desde : 0)
+      )
+        this.antes = { freno: viejo, desde: this.frenoDesde, hasta: ahora }
+      this.frenoDesde = ahora
+      if (freno && SE_RECUERDAN.has(freno.motivo))
+        this.d.registrar?.(`Avance solo: no toma nada (${freno.motivo})`)
+      else if (!freno && viejo) this.d.registrar?.('Avance solo: sigue')
+    }
+    this.d.alCambio?.()
+    return false
   }
 
   /** Lo que muestra Proyectos del enjambre. */
@@ -514,35 +569,69 @@ export class AvanceSolo {
   }
 
   /** Cuántos de los suyos siguen en marcha y cuántas sesiones del usuario trabajan (D-229 › 2). */
-  private sesiones(): { enCursoSuyos: number; trabajandoTuyas: number } {
+  private async sesiones(): Promise<{ enCursoSuyos: number; trabajandoTuyas: number; tuyas: string[] }> {
+    const deEncargos = (await this.d.porEncargos?.()) ?? (() => false)
     const suyos = new Set([...this.enCurso.keys()].map(normal))
-    return {
+    const tuyas = this.d.enMarcha().filter((r) => !suyos.has(normal(r)) && !deEncargos(r))
+    return { enCursoSuyos: this.enCurso.size, trabajandoTuyas: tuyas.length, tuyas }
+  }
+
+  /** Si toca dejarle lugar a una versión nueva de Iridium (T-178), hasta cuándo como mucho; null si no. */
+  private esperaVersion(): number | null {
+    const v = esperarVersion(this.version, {
+      enCamino: this.d.esperaActualizar?.() ?? false,
       enCursoSuyos: this.enCurso.size,
-      trabajandoTuyas: this.d.enMarcha().filter((r) => !suyos.has(normal(r))).length,
-    }
+      ahora: this.ahora(),
+    })
+    if (v && 'sigueHasta' in v && !(this.version && 'sigueHasta' in this.version))
+      this.d.registrar?.(
+        'Avance solo: la versión nueva de Iridium no pudo entrar en media hora; sigue sin ella',
+      )
+    this.version = v
+    return v && 'espera' in v ? v.espera + ESPERA_ACTUALIZAR_MS : null
+  }
+
+  /** Cuándo vuelve a haber uso, si se sabe: lo que esperaba una sesión que se quedó sin él, o el período. */
+  private liberaUso(uso: UsoSuscripcion | null): { hasta?: number } {
+    const hasta = Math.max(this.esperaHasta.claude, uso?.cincoHoras?.libera ?? 0)
+    return hasta > this.ahora() ? { hasta } : {}
   }
 
   /** Toma a lo sumo un paso; true si tomó uno (con el enjambre, mira si entra otro). */
   private async tomar(): Promise<boolean> {
     // Con Cerrar o Apagar al terminar armado, nada; el enjambre lo dice (antes quedaba lanzado sin decir por qué).
     if (this.d.quieto?.()) return this.no('apagar')
-    // La actualización en camino frena al avance de siempre (T-178), no al enjambre.
-    if (this.enjambreDesde === null && this.d.esperaActualizar?.()) return false
     const guardado = await this.d.ajuste()
+    // La actualización en camino frena al avance de siempre (T-178), no al enjambre.
+    if (this.enjambreDesde === null && guardado.prendido) {
+      const hasta = this.esperaVersion()
+      // Con pasos trabajando todavía no corre el límite: la hora se dice recién cuando corre.
+      if (hasta !== null)
+        return this.frenado({ motivo: 'actualizar', ...(this.enCurso.size === 0 ? { hasta } : {}) })
+    }
     const ajuste = this.enjambreDesde !== null ? ajusteDelEnjambre(guardado) : guardado
     const { conCodex, esperaClaude, esperaCodex } = this.conQue(ajuste)
-    if (esperaClaude && (!conCodex || esperaCodex)) return this.no('sin-uso')
+    if (ajuste.prendido && esperaClaude && (!conCodex || esperaCodex))
+      return this.no('sin-uso', [], this.liberaUso(null))
+    const { tuyas, ...sesiones } = await this.sesiones()
     const condiciones = {
       ajuste,
       ahora: this.ahora(),
       segundosSinUsar: this.d.segundosSinUsar(),
       sinUsarS: this.d.sinUsarS ?? null,
-      ...this.sesiones(),
+      ...sesiones,
     }
     const conocido = this.d.usoActual()
     // Con Codex, el uso de Claude no frena a todos: cada proyecto mira el de su IA al elegir.
-    if (!puedeMirar({ ...condiciones, uso: conCodex ? null : conocido }))
-      return this.no(condiciones.enCursoSuyos >= ajuste.aLaVez ? null : 'sin-uso')
+    const porQue = porQueNoMira({ ...condiciones, uso: conCodex ? null : conocido })
+    if (porQue === 'lleno') return this.no(null)
+    if (porQue === 'sin-uso') return this.no('sin-uso', [], this.liberaUso(conocido))
+    if (porQue !== null) {
+      const proyectos = [...new Set(tuyas.map((r) => r.split(/[\\/]/).filter(Boolean).at(-1) ?? r))]
+      if (this.enjambreDesde === null)
+        this.frenado({ motivo: porQue, ...(porQue === 'tuyas' ? { proyectos } : {}) })
+      return false
+    }
     // La fila primero, con el uso que ya se conoce (sin él, como con el período entero): leer el uso abre Claude Code,
     // y sin nada para tomar no se lo abre cada minuto toda la noche (paso 8).
     const desdeFila = Date.now()
@@ -588,7 +677,7 @@ export class AvanceSolo {
       )
     }
     let elegido = elegir(conocidoLibre)
-    if (!elegido) return this.no(null, esperan(conocidoLibre))
+    if (!elegido) return this.noHay(esperan(conocidoLibre))
     let uso: UsoSuscripcion | null = null
     if (iaDe(rutaDe(elegido)) === 'claude') {
       // Con el enjambre, una lectura por vuelta (T-254); el avance de siempre toma uno por minuto y lo lee cada vez.
@@ -598,7 +687,7 @@ export class AvanceSolo {
       // Sin uso de Claude, todavía puede ir un proyecto con Codex.
       const libreLeido = libre === null || libre <= 0 ? 0 : libre
       elegido = elegir(libreLeido)
-      if (!elegido) return this.no(null, esperan(libreLeido))
+      if (!elegido) return libreLeido > 0 ? this.noHay(esperan(libreLeido)) : this.sinLibre(uso, esperan(0))
     }
     // Codex no necesita la sesión de Claude (su uso leído ya dice que tiene cuenta): sin ella, solo lo de Codex.
     if (iaDe(rutaDe(elegido)) === 'claude' && !(await this.d.sesionLista())) {
@@ -611,7 +700,7 @@ export class AvanceSolo {
       !puedeMirar({
         ...condiciones,
         segundosSinUsar: this.d.segundosSinUsar(),
-        ...this.sesiones(),
+        ...(await this.sesiones()),
         uso: ia === 'claude' ? uso : null,
       })
     )
@@ -772,8 +861,29 @@ export class AvanceSolo {
   }
 
   /** No tomó: anota por qué para el enjambre (R-182). `freno` null y sin `esperan`, el tope lleno: no cuenta. */
-  private no(freno: FrenoEnjambre | null, esperan: EsperaEnjambre[] = []): false {
+  private no(
+    freno: FrenoEnjambre | null,
+    esperan: EsperaEnjambre[] = [],
+    mas: { hasta?: number } = {},
+  ): false {
     this.porQueNo = freno === null && esperan.length === 0 ? null : { freno, esperan }
+    if (this.enjambreDesde === null) this.frenado(freno === null ? null : { motivo: freno, ...mas })
+    return false
+  }
+
+  /** Nada de lo que hay se puede tomar: para el avance de siempre, lo apagado no cuenta, que lo elegiste tú (T-358). */
+  private noHay(esperan: EsperaEnjambre[]): false {
+    this.porQueNo = esperan.length === 0 ? null : { freno: null, esperan }
+    const suyos = esperan.filter((e) => e.motivo !== 'apagado')
+    if (this.enjambreDesde === null)
+      this.frenado(suyos.length > 0 ? { motivo: 'esperan', esperan: suyos } : { motivo: 'nada' })
+    return false
+  }
+
+  /** El uso recién leído dice que no queda: el enjambre explica proyecto por proyecto, como siempre. */
+  private sinLibre(uso: UsoSuscripcion | null, esperan: EsperaEnjambre[]): false {
+    this.porQueNo = esperan.length === 0 ? null : { freno: null, esperan }
+    if (this.enjambreDesde === null) this.frenado({ motivo: 'sin-uso', ...this.liberaUso(uso) })
     return false
   }
 
@@ -1180,6 +1290,7 @@ export class AvanceSolo {
       return true
     }
     if (this.enjambreDesde !== null) this.enjambreTomados++
+    else this.frenado(null)
     this.enCurso.set(lugar, {
       cuando,
       tamano: paso?.tamano ?? 'chico',
@@ -1219,6 +1330,17 @@ export class AvanceSolo {
     return true
   }
 }
+
+/** Los motivos que explican una noche sin avanzar (T-358): no los que eliges tú (el horario, apagado). */
+const SE_RECUERDAN: ReadonlySet<FrenoAvance['motivo']> = new Set([
+  'tuyas',
+  'sin-uso',
+  'actualizar',
+  'sin-sesion',
+  'apagar',
+  'esperan',
+  'nada',
+])
 
 const horaDe = (ms: number) => {
   const d = new Date(ms)

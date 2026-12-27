@@ -162,6 +162,27 @@ test('prendido y sin usar Iridium, toma el paso sola de Alfa, lo dice en la conv
   await app.close()
 })
 
+test('Ajustes dice por qué no toma nada (T-358)', async () => {
+  await writeFile(
+    join(datos, 'config.json'),
+    JSON.stringify({ version: 1, raiz, avanceSolo: { ...avance, tamanos: ['chico'] } }),
+  )
+  const { app, win } = await abrir()
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible()
+  await win.waitForTimeout(4000)
+  await win.keyboard.press('Control+,')
+  await win.getByRole('dialog').getByText('Capacidades', { exact: true }).click()
+  await expect(win.locator('.avance-solo .estado-avance')).toContainText(/Ahora no toma nada/, {
+    timeout: 15_000,
+  })
+  await win.locator('.avance-solo').screenshot({ path: 'test-results/t358-ajustes.png' })
+  await win.keyboard.press('Escape')
+  await win.getByRole('button', { name: 'Enjambre', exact: true }).click()
+  await expect(win.getByRole('dialog')).toContainText('El avance solo, sin el enjambre')
+  await win.getByRole('dialog').screenshot({ path: 'test-results/t358-cartel.png' })
+  await app.close()
+})
+
 test('con el frente apagado no toma nada', async () => {
   await writeFile(
     join(datos, 'config.json'),

@@ -50,7 +50,7 @@ export function movimientoDe(
   return null
 }
 
-/** Trabaja, falta leerla, espera algo que dejó en marcha, o ya se leyó y está quieta (la única que se cierra). */
+/** Trabaja, falta leerla, espera algo que dejó en marcha, o ya se leyó y está quieta. */
 export type MarcaChat = 'trabaja' | 'leer' | 'espera' | 'quieta'
 
 export interface DatosPestana {
@@ -73,9 +73,12 @@ export function marcaDe(d: DatosPestana): MarcaChat {
   return d.espera ? 'espera' : 'quieta'
 }
 
-/** Si su pestaña se ve: la cerrada vuelve cuando trabaja, espera, falta leerla o se abre. */
+/** Si se puede cerrar: la que ya se leyó, también si espera algo (Q-585). */
+export const seCierra = (marca: MarcaChat): boolean => marca === 'quieta' || marca === 'espera'
+
+/** Si su pestaña se ve: la cerrada vuelve cuando trabaja, falta leerla o se abre. */
 export function seVe(d: DatosPestana): boolean {
-  if (d.abierta || marcaDe(d) !== 'quieta') return true
+  if (d.abierta || !seCierra(marcaDe(d))) return true
   return d.movimiento.cerrada === 0 || d.movimiento.movio > d.movimiento.cerrada
 }
 

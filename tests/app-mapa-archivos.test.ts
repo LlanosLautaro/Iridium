@@ -285,7 +285,7 @@ describe('Conversaciones anteriores (H-17)', () => {
     expect(ia?.tipo === 'ia' && ia.html).toContain('data-doc="docs/estado.md"')
   })
 
-  it('las de una copia en paralelo terminada están en las del proyecto, marcadas y para leer (PA-9)', async () => {
+  it('las de una copia terminada se leen, y el chat del proyecto nunca pasa a ser una de ellas (PA-9, R-237, R-238)', async () => {
     const cambios: CambioConversacion[] = []
     const copia = join(raiz, 'datos', 'copias', 'galeria')
     await mkdir(copia, { recursive: true })
@@ -316,21 +316,24 @@ describe('Conversaciones anteriores (H-17)', () => {
       ['Del proyecto', undefined],
     ])
     const deLaCopia = lista[0]?.id ?? ''
+    // El reloj del Director va sin ellas: cada frente tiene las suyas en su pestaña.
+    expect((await c.lista(carpeta, false)).map((x) => x.titulo)).toEqual(['Del proyecto'])
+    expect(await c.leer(carpeta, deLaCopia)).toMatchObject({ id: deLaCopia, deCopia: 'Galería' })
     // En su pestaña se lee la última, sin elegirla (T-354).
     const leida = await c.leerDeCopia(carpeta, { nombre: 'Galería', carpeta: copia })
     expect([leida?.id, leida?.titulo]).toEqual([deLaCopia, 'Del frente en la copia'])
     expect(await c.leerDeCopia(carpeta, { nombre: 'Otra', carpeta: join(raiz, 'nada') })).toBeNull()
     const v = await c.elegir(carpeta, deLaCopia)
-    expect(v.id).toBe(deLaCopia)
-    expect(v.deCopia).toBe('Galería')
-    expect(v.entradas[0]).toMatchObject({ tipo: 'usuario', texto: 'Del frente en la copia' })
-    // Lo que se manda no la sigue: empieza una nueva en el proyecto.
+    expect(v.id).toBe(lista[1]?.id)
+    expect(v.entradas[0]).toMatchObject({ tipo: 'usuario', texto: 'Del proyecto' })
     await c.seguir(carpeta, { texto: 'Sigo desde el proyecto' })
     await quieta()
     const despues = await c.abrir(carpeta)
-    expect(despues.id).not.toBe(deLaCopia)
-    expect(despues.deCopia).toBeUndefined()
-    expect(despues.entradas[0]).toMatchObject({ tipo: 'usuario', texto: 'Sigo desde el proyecto' })
+    expect(despues.id).toBe(lista[1]?.id)
+    expect(despues.entradas.filter((x) => x.tipo === 'usuario')).toMatchObject([
+      { texto: 'Del proyecto' },
+      { texto: 'Sigo desde el proyecto' },
+    ])
     expect((await c.lista(carpeta)).filter((x) => x.paralelo)).toHaveLength(1)
     // Sin copias terminadas, la lista es la de siempre.
     expect((await c.lista(join(raiz, 'otro'))).every((x) => !x.paralelo)).toBe(true)

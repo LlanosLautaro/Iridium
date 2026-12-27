@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-26, T-358 hecha (D-425):** los encargos ya no frenan el avance solo en los demás proyectos y la espera por una versión nueva tiene límite; se ve por qué no toma nada. También tus R-237, R-238 y Q-585 (D-426): el reloj de cada chat muestra solo lo suyo. Q-582 y Q-583, todo bien. Sigue PA-I21.
 **2026-12-26, PA-I28 hecha (T-365, T-366, D-423):** cada encargo se entrega con las mismas partes, Iridium no lo deja cerrar si falta una y el Director compara con lo que encargó. Su IA lee una guía corta en vez del framework entero. No te pide ninguna prueba. Sigue T-358.
 **2026-12-26, PA-I27 hecha (D-422):** lo viste en tu juego: los frentes retomaban conversaciones con la caché vencida. Ahora, vencida y pesada, siguen siempre en otra, también al terminar un programa o tras un corte. No te pide ninguna prueba. Sigue T-358.
 **2026-12-26, PA-I26 hecha (D-421):** cuando un frente recibe la carpeta que esperaba, sigue en su conversación, la resume o pasa a otra según lo que cueste, como el chat del proyecto. No te pide ninguna prueba. Sigue T-358.
@@ -137,7 +138,7 @@
 - [x] La maqueta de las pestañas del chat, una por frente
 - [x] Construir las pestañas del chat, una por frente (T-354, PA-I25, Q-585)
 - [x] La entrega de un encargo con partes fijas, revisada, y su guía corta (T-365, T-366, PA-I28)
-- [ ] Que la noche avance en todos los proyectos: los encargos y una versión nueva en espera no frenan el avance solo (T-358, mediano, sola)
+- [x] Que la noche avance en todos los proyectos: los encargos y una versión nueva en espera no frenan el avance solo (T-358)
 - [ ] Que reparta solo lo que sigue, con el horario y el uso del avance solo (T-339, PA-I21, grande, sola)
 - [ ] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360, chico, sola)
 - [ ] Las notas de un frente a otro y pausar un frente (T-339, PA-I23, mediano, sola)
@@ -179,6 +180,10 @@
 | PA-I28 | La entrega de un encargo con partes fijas, y su guía corta (T-365, T-366, D-423) | hecho |
 
 ## Log de iteraciones
+### T-358 — La noche avanza en todos los proyectos (2026-12-26, D-425, D-426)
+- **Hecho:** quién cuenta como IA tuya (`app/avance.ts` › `porEncargos`), la espera con límite (`core/avance.ts` › `esperarVersion`) y por qué no toma nada (`estado()`, que ven Ajustes y el cartel del Enjambre). El reloj de cada chat, con lo suyo (`app/conversacion.ts` › `lista`), y las pestañas que esperan, con ×.
+- **Verificado:** las pruebas de reglas (3065 pasan, 1 salteada), los tipos y el armado. De pantalla se corrieron las de lo que cambió, no la suite entera: pasan; la del borde de la columna de los frentes (`pa10-enjambre`) falló una vez corriendo junto a las demás y sola pasó dos de dos. El evaluador aparte (`evidencia/T-358.md`) dio por buenos 9 de 10 criterios; lo que faltaba del cuarto (decir la noche en que no había nada para tomar) se arregló después, con su prueba, sin que lo volviera a mirar.
+
 ### PA-I28 — La entrega ordenada y la guía corta (2026-12-26, T-365, T-366, D-423)
 Tus dos ideas del chat, unidas. Los criterios:
 - La IA de un encargo no puede cerrarlo si le falta alguna de las partes: Iridium le dice cuáles, todas juntas.
@@ -506,6 +511,6 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Primero T-358, que la noche avance en todos los proyectos. Después PA-I21, que la IA reparta sola lo que sigue.
+PA-I21, que la IA reparta sola lo que sigue: los candidatos que ya calcula el avance solo, en un proyecto por encargos.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** `director-tecnico.md`, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

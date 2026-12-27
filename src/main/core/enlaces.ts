@@ -478,7 +478,7 @@ export function juntar(
 
 // ───────── Lo que pide la IA por el conector (EN-I2, diseño técnico › El conector) ─────────
 
-/** Desde dónde pide la IA: la conversación del inicio ve todos los enlaces; la de un proyecto, solo los suyos. */
+/** Desde dónde pide la IA: la conversación del inicio ve todos los enlaces; la de un proyecto, los suyos y los generales. */
 export type AlcanceIa = { tipo: 'inicio' } | { tipo: 'proyecto'; carpeta: string }
 
 export interface PedidoBuscar {
@@ -491,10 +491,14 @@ export interface PedidoBuscar {
 /** Cuántos enlaces devuelve `enlaces_buscar` como mucho. */
 export const MAXIMO_ENLACES_IA = 30
 
-const alcanza = (e: Enlace, alcance: AlcanceIa) =>
-  alcance.tipo === 'inicio' || e.proyectos.some((p) => p.carpeta === alcance.carpeta)
+const esSuyo = (e: Enlace, alcance: AlcanceIa) =>
+  alcance.tipo === 'proyecto' && e.proyectos.some((p) => p.carpeta === alcance.carpeta)
 
-/** Los enlaces que pide la IA, lo más nuevo arriba: cada palabra buscada tiene que estar en alguna parte. */
+/** Los que no son de ningún proyecto son generales: sirven a todos (Q-544). */
+const alcanza = (e: Enlace, alcance: AlcanceIa) =>
+  alcance.tipo === 'inicio' || !e.proyectos.length || esSuyo(e, alcance)
+
+/** Los enlaces que pide la IA, lo más nuevo arriba (los de su proyecto, antes que los generales): cada palabra buscada tiene que estar en alguna parte. */
 export function buscarParaIa(a: ArchivoEnlaces, p: PedidoBuscar, alcance: AlcanceIa): Enlace[] {
   const palabras = plano(p.texto ?? '')
     .split(/\s+/)
@@ -510,7 +514,9 @@ export function buscarParaIa(a: ArchivoEnlaces, p: PedidoBuscar, alcance: Alcanc
       )
       return palabras.every((x) => donde.includes(x))
     })
-    .sort((x, y) => y.anotado.localeCompare(x.anotado))
+    .sort(
+      (x, y) => Number(esSuyo(y, alcance)) - Number(esSuyo(x, alcance)) || y.anotado.localeCompare(x.anotado),
+    )
 }
 
 const NOMBRE_ESTADO: Record<EstadoEnlace, string> = {
@@ -541,6 +547,7 @@ export function fichaParaIa(e: Enlace, alcance: AlcanceIa): string {
   } else {
     const detalle = e.proyectos.find((p) => p.carpeta === alcance.carpeta)?.detalle
     if (detalle) l.push(`  Para: ${enUnaLinea(detalle)}`)
+    else if (!e.proyectos.length) l.push('  General: para todos los proyectos')
   }
   if (e.resumen) l.push(`  Resumen: ${enUnaLinea(e.resumen)}`)
   else if (e.noLeido) l.push(`  No se pudo leer: ${enUnaLinea(e.noLeido)}`)

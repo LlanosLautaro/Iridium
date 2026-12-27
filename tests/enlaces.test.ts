@@ -525,12 +525,14 @@ describe('los enlaces para la IA (EN-I2)', () => {
     return x
   }
 
-  it('un proyecto ve solo los suyos, sin los nombres de los otros; el inicio, todos', async () => {
+  it('un proyecto ve los suyos y después los generales (Q-544), sin los de otros ni sus nombres de los otros; el inicio, todos', async () => {
     const t = (await e.paraIa('enlaces_buscar', {}, ALFA)).texto
-    expect(t).toContain('1 enlace de este proyecto')
+    expect(t).toContain('2 enlaces')
+    expect(t.indexOf('a.org/compartido')).toBeLessThan(t.indexOf('a.org/suelto'))
+    expect(t).toContain('General: para todos los proyectos')
     expect(t).toContain('a.org/compartido')
     expect(t).toContain('Para: La portada')
-    expect(t).not.toMatch(/Gamma|suelto/)
+    expect(t).not.toMatch(/Gamma|de-gamma/)
     const todos = (await e.paraIa('enlaces_buscar', {}, INICIO)).texto
     expect(todos).toContain('3 enlaces')
     expect(todos).toContain('Proyectos: Alfa · La portada, Gamma')
@@ -604,7 +606,7 @@ describe('los enlaces para la IA (EN-I2)', () => {
     const r = await e.paraIa('enlace_marcar', { url, estado: 'visto' }, ALFA)
     expect(r.ok).toBe(false)
     expect(r.texto).toContain('Absorbido en D-40')
-    expect((await e.paraIa('enlaces_buscar', {}, ALFA)).texto).toBe('No hay enlaces de este proyecto.')
+    expect((await e.paraIa('enlaces_buscar', {}, ALFA)).texto).not.toContain('a.org/compartido')
     expect((await e.paraIa('enlaces_buscar', { historial: true }, ALFA)).texto).toContain('Absorbido en D-40')
   })
 

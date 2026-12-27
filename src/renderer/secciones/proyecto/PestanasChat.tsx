@@ -10,6 +10,7 @@ import {
   marcaDe,
   ordenar,
   SIN_MOVIMIENTO,
+  seCierra,
   seVe,
 } from '../../../compartido/pestanas-chat'
 import type { CopiaParalelo } from '../../../compartido/puente'
@@ -160,7 +161,7 @@ export function PestanasChat({ proyecto, actual }: { proyecto: string; actual: s
     const todas = [director, ...frentes]
     const i = todas.indexOf(abierta)
     if (e.key === 'Delete') {
-      if (!abierta.frente || abierta.marca !== 'quieta') return
+      if (!abierta.frente || !seCierra(abierta.marca)) return
       cerrar([abierta])
     } else {
       const a: Record<string, number> = {
@@ -178,9 +179,9 @@ export function PestanasChat({ proyecto, actual }: { proyecto: string; actual: s
   }
 
   const delMenu = menu ? frentes.find((p) => p.clave === menu.clave) : undefined
-  const leidas = frentes.filter((p) => p.marca === 'quieta' && !p.abierta)
+  const leidas = frentes.filter((p) => seCierra(p.marca) && !p.abierta)
   const pestana = (p: Pestana) => {
-    const cerrable = p.frente !== null && p.marca === 'quieta'
+    const cerrable = p.frente !== null && seCierra(p.marca)
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: el menú también se abre con el teclado, desde la pestaña.
       <div
@@ -272,12 +273,8 @@ export function PestanasChat({ proyecto, actual }: { proyecto: string; actual: s
           <button
             type="button"
             role="menuitem"
-            disabled={delMenu.marca === 'trabaja' || delMenu.marca === 'espera'}
-            title={
-              delMenu.marca === 'trabaja' || delMenu.marca === 'espera'
-                ? 'Se puede cerrar cuando termine'
-                : undefined
-            }
+            disabled={delMenu.marca === 'trabaja'}
+            title={delMenu.marca === 'trabaja' ? 'Se puede cerrar cuando termine' : undefined}
             onClick={() => {
               setMenu(null)
               cerrar([delMenu])

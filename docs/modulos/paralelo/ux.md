@@ -371,12 +371,13 @@ Maquetas: `diseno/pantallas/hilos-hito.html`, `diseno/pantallas/hilos-visto-buen
 Maqueta: `diseno/pantallas/chat-pestanas.html`. Sale de R-229 (T-354); aprobada en Q-584, en dos renglones (D-420).
 - [ ] Arriba de la conversación, el Director va primero y no se cierra. Después, una pestaña por frente que trabaja, espera algo de fondo o tiene algo sin leer, solo con su nombre. Sin ninguna, la fila no se ve.
 - [ ] A la derecha del nombre, una sola marca: la ruedita si trabaja, el punto si falta leerlo, el reloj si espera algo que dejó en marcha. Si coinciden, manda la primera de esas.
-- [ ] Abrirla la da por leída. Leída y quieta, su marca pasa a ser la ×; se queda hasta que la cierras. Cerrarla no borra nada: vuelve sola cuando el frente trabaja o termina, o con **Hablarle**.
+- [ ] Abrirla la da por leída. Leída, lleva la ×, también si espera algo (Q-585); se queda hasta que la cierras. Cerrarla no borra nada: vuelve sola cuando el frente trabaja o termina, o con **Hablarle**.
 - [ ] La que empieza o termina pasa a ser la primera después del Director. No se corren con el mouse encima, para no tocar otra sin querer.
 - [ ] Las que no entran bajan a otro renglón: se ven todas, sin una lista aparte.
 - [ ] Si el frente cierra su copia al terminar, como en un encargo, su pestaña se queda hasta que la cierras. Se lee, no se sigue: lo que falte se le pide al Director. Si lo terminas tú, su pestaña se va.
 - [ ] El Director también lleva su marca, si trabaja o si dijo algo mientras mirabas otra.
 - [ ] Con clic derecho: Ver en Frentes, Cerrar, Cerrar las leídas y, en una copia que lo permite, Terminar en paralelo o Quitar. La copia de un encargo se cierra sola y no lo ofrece.
+- [ ] El reloj muestra solo las conversaciones del chat que se ve y no lleva a otro (D-426). La de un frente cuya copia terminó se abre desde Frentes, con **Leer su conversación**.
 - [ ] Con el teclado: las flechas pasan de una a otra y Supr cierra la leída. El lector de pantalla dice el nombre y cómo está.
 
 ## Estados

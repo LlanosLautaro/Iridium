@@ -1323,9 +1323,8 @@ export function HiloLeido({ l, ruta }: { l: ConversacionLeida; ruta: string }) {
 const ENTRADAS_A_LA_VISTA = 150
 
 /**
- * Las conversaciones anteriores del proyecto (H-17): la más nueva arriba; elegir una la muestra y se continúa. Arriba,
- * las que trabajan ahora en otro lado (R-194): el chat del proyecto o un frente en paralelo, que se abren con un clic;
- * y en la lista, la que trabaja lo dice. Mientras trabaja la de esta carpeta, las demás se abren para leer (T-256).
+ * Las conversaciones anteriores del hilo que se ve (H-17, R-238): las del Director o las de un frente, nunca las de
+ * otro; para cambiar de hilo están las pestañas. La más nueva arriba; elegir una la muestra y se continúa. Mientras trabaja la de esta carpeta, las demás se abren para leer (T-256).
  */
 /**
  * La última lista de conversaciones de cada carpeta (R-197): al abrir el reloj se ve enseguida y se pone al día
@@ -1335,7 +1334,6 @@ const listasRecordadas = new Map<string, ConversacionAnterior[]>()
 
 function Anteriores({
   ruta,
-  proyecto,
   actual,
   trabajando,
   leyendo,
@@ -1343,8 +1341,6 @@ function Anteriores({
   alVolver,
 }: {
   ruta: string
-  /** La carpeta del proyecto (con un frente en paralelo abierto, `ruta` es la de su copia). */
-  proyecto: string
   actual: string | null
   trabajando: boolean
   /** La que está abierta para leer (T-256); null si se ve la del proyecto. */
@@ -1371,18 +1367,6 @@ function Anteriores({
   }, [ruta, buscar])
   const ponerConversacion = usarEstado((s) => s.ponerConversacion)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
-  const fichas = usarEstado((s) => s.fichas)
-  const copias = useCopias(proyecto)
-  const trabaja = (carpeta: string) => fichaDe(fichas, carpeta)?.estado === 'trabajando'
-  // Lo que trabaja ahora fuera de esta carpeta: se abre en su pestaña (PA-23).
-  const enOtroLado: { carpeta: string | null; nombre: string; sola: boolean }[] = [
-    ...(!mismaCarpeta(ruta, proyecto) && trabaja(proyecto)
-      ? [{ carpeta: null, nombre: 'Director', sola: !!fichaDe(fichas, proyecto)?.avance }]
-      : []),
-    ...copias
-      .filter((c) => !mismaCarpeta(c.carpeta, ruta) && trabaja(c.carpeta))
-      .map((c) => ({ carpeta: c.carpeta, nombre: c.nombre, sola: c.porAvance === true })),
-  ]
   const nombre = usarEstado(
     (s) => s.lista?.tipo === 'lista' && s.lista.proyectos.find((x) => x.ruta === ruta)?.nombre,
   )
@@ -1411,32 +1395,6 @@ function Anteriores({
     >
       {(cerrar) => (
         <>
-          {enOtroLado.length > 0 && (
-            <>
-              <h4 className="titulo-menu">Trabajando ahora</h4>
-              {enOtroLado.map((o) => (
-                <button
-                  key={o.carpeta ?? 'proyecto'}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    cerrar()
-                    cambiarVista(proyecto, { chatEn: o.carpeta })
-                  }}
-                >
-                  <span className="principal-fila">
-                    <span className="titulo-fila">{o.nombre}</span>
-                    <span className="detalle">
-                      {o.sola && <Icono nombre="robot" />}
-                      {o.sola ? 'Avanzando sola' : 'Trabajando'}
-                    </span>
-                  </span>
-                  <span className="punto acento" aria-hidden="true" />
-                </button>
-              ))}
-              <hr />
-            </>
-          )}
           <h4 className="titulo-menu">Conversaciones{nombre ? ` de ${nombre}` : ''}</h4>
           {!lista && <p className="nota">Buscando…</p>}
           {lista?.length === 0 && <p className="nota">Este proyecto todavía no tiene conversaciones.</p>}
@@ -1452,7 +1410,8 @@ function Anteriores({
                 cerrar()
                 // La del proyecto: deja de leer la otra. Mientras trabaja, las demás se abren para leer (T-256).
                 if (c.id === actual) alVolver()
-                else if (trabajando) alLeer(c.id)
+                // La de una copia ya terminada de este frente se lee, no se sigue (PA-9).
+                else if (trabajando || c.paralelo) alLeer(c.id)
                 else void elegir(c.id)
               }}
             >
@@ -1465,7 +1424,7 @@ function Anteriores({
                   {c.sola && <Icono nombre="robot" />}
                   {/* La de una copia en paralelo terminada dice de qué frente fue (PA-9). */}
                   {c.paralelo
-                    ? `En paralelo · ${c.paralelo}`
+                    ? 'Copia terminada'
                     : c.origen === 'vscode'
                       ? 'VS Code'
                       : c.sola
@@ -2234,11 +2193,6 @@ export function Conversacion({
               : ''
         }${esDeCodex(c.id) ? ' · con Codex' : ''}`
       : null
-  // Debajo del título, de qué frente era la de una copia ya terminada (PA-9); la de una abierta lo dice su pestaña.
-  const frenteVisto = !frenteEn && c?.deCopia ? `${c.deCopia} (terminada)` : null
-  const subtituloSinLeer = frenteVisto
-    ? [`En paralelo · ${frenteVisto}`, subtitulo].filter(Boolean).join(' · ')
-    : subtitulo
   // La que se lee (T-256) lleva su título y «Solo lectura» debajo.
   const tituloVisto = leyendo
     ? (leyendo.titulo ?? primerMensaje(leyendo.entradas) ?? 'Conversación sin título')
@@ -2252,7 +2206,7 @@ export function Conversacion({
       ]
         .filter(Boolean)
         .join(' · ')
-    : subtituloSinLeer
+    : subtitulo
 
   return (
     <>
@@ -2263,7 +2217,6 @@ export function Conversacion({
         </div>
         <Anteriores
           ruta={ruta}
-          proyecto={p.ruta}
           actual={enBlanco ? null : (c?.id ?? null)}
           trabajando={ocupada}
           leyendo={leyendo?.id ?? null}
@@ -2370,16 +2323,6 @@ export function Conversacion({
         </div>
       )}
 
-      {!leyendo && c && hayConversacion && !trabajando && c.deCopia && (
-        <div className="recuadro aviso retomar de-copia" role="note">
-          <Icono nombre="espera" />
-          <span className="cuerpo-recuadro">
-            Esta conversación fue de la copia en paralelo de {c.deCopia}, que ya terminó: se lee, no se sigue.
-            Lo que mandes empieza una conversación nueva en el proyecto.
-          </span>
-        </div>
-      )}
-
       {!leyendo && c && hayConversacion && !trabajando && c.usadaAfuera !== null && (
         <div className="recuadro aviso retomar usada-afuera" role="note">
           <Icono nombre="espera" />
@@ -2396,11 +2339,13 @@ export function Conversacion({
           <Icono nombre={ocupada ? 'sync' : 'info'} gira={ocupada} />
           <div className="cuerpo-recuadro">
             <span>
-              {trabajando
-                ? 'Solo para leer: la IA sigue trabajando en la otra. Para escribirle, vuelve a esa; cuando termine, puedes seguir esta.'
-                : esperandoFondo
-                  ? 'Solo para leer: la IA espera lo que dejó de fondo en la otra y sigue sola cuando termina. Después puedes seguir esta.'
-                  : 'Solo para leer. La IA ya terminó: puedes seguir esta conversación o volver a la que trabajaba.'}
+              {leyendo.deCopia
+                ? 'Solo para leer: es de una copia que ya terminó y no se puede seguir.'
+                : trabajando
+                  ? 'Solo para leer: la IA sigue trabajando en la otra. Para escribirle, vuelve a esa; cuando termine, puedes seguir esta.'
+                  : esperandoFondo
+                    ? 'Solo para leer: la IA espera lo que dejó de fondo en la otra y sigue sola cuando termina. Después puedes seguir esta.'
+                    : 'Solo para leer. La IA ya terminó: puedes seguir esta conversación o volver a la que trabajaba.'}
             </span>
             <div className="acciones-recuadro">
               <button type="button" className="boton principal chico" onClick={volverDeLeer}>
@@ -2410,7 +2355,7 @@ export function Conversacion({
                     ? 'Volver a la que espera'
                     : 'Volver a la otra'}
               </button>
-              {!ocupada && (
+              {!ocupada && !leyendo.deCopia && (
                 <button type="button" className="boton secundario chico" onClick={() => void seguirLeida()}>
                   Seguir esta
                 </button>

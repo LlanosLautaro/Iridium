@@ -340,6 +340,9 @@
 | D-422 | 2026-12-26 | En paralelo | PA-I27 | Con la caché vencida y la conversación pesada, un frente sigue siempre en otra, vuelva por lo que vuelva | vigente |
 | D-423 | 2026-12-26 | En paralelo | PA-I28 | Un encargo se entrega con partes fijas que Iridium revisa sin IA, y su IA lee una guía corta en lugar del framework entero | vigente |
 | D-424 | 2026-12-26 | Preguntas | 10 | Una pregunta muestra las imágenes que cita, y cada cosa que se mira se cita de una sola forma | vigente |
+| D-425 | 2026-12-26 | En paralelo | T-358 | El avance solo no espera sin límite: ni a los encargos ni a una versión nueva, y dice qué lo frena | vigente |
+| D-426 | 2026-12-26 | En paralelo | 10 | El reloj del chat muestra solo las conversaciones del hilo que se ve | vigente |
+| D-427 | 2026-12-26 | Enlaces | 10 | Un enlace sin proyecto es general: lo ven todos los proyectos | vigente |
 
 ---
 
@@ -7512,3 +7515,53 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Una pregunta se contesta sin salir a buscar de qué habla, y la IA no tiene que aprender un formato más.
 
 **Consecuencias:** Precisa D-332. Los proyectos lo cumplen al ponerse al día con la novedad del 2026-12-26. Los modelos 3D y lo que muestra un plugin quedan afuera hasta que elijas cómo.
+
+## D-425 — El avance solo no espera sin límite: ni a los encargos ni a una versión nueva, y dice qué lo frena
+
+- **Fecha:** 2026-12-26
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-358
+- **Estado:** vigente
+
+**Contexto:** Esperabas que Iridium trabajara toda la noche en todos tus proyectos y entre las 23 y las 7 el avance solo no tomó nada. Las IA de los encargos contaban como si fueras tú trabajando, y una versión nueva lista lo frenaba hasta reiniciar, algo que con encargos toda la noche no llega nunca.
+
+**Opciones consideradas:**
+1. No esperar nunca a la versión nueva: avanza siempre, pero Iridium podría no actualizarse mientras haya trabajo
+2. Frenar también los encargos para que entre la versión nueva: entra seguro, a costa de cortar o demorar tu juego
+3. Esperar con un límite y volver a dejarle lugar cada tanto (elegida)
+
+**Decisión:** Lo que trabaja en un proyecto por encargos, también su chat, no cuenta como una IA tuya. Con una versión nueva en camino, el avance deja de tomar; si media hora después de terminar sus propios pasos no entró, sigue dos horas y vuelve a dejarle lugar. Ajustes y el cartel del Enjambre dicen por qué no toma nada, y el último rato largo sin tomar.
+
+**Motivo:** Un proyecto que trabaja mucho no deja quietos a los demás, y la versión nueva sigue teniendo su oportunidad varias veces por noche.
+
+**Consecuencias:** Precisa T-178 y D-229. De noche se gasta más uso: lo limitan, como siempre, lo que dejas libre del período y el tope de la semana. El último rato sin tomar se olvida al cerrar Iridium; queda en el registro del día. Se revisa si una versión nueva tarda días en entrar.
+
+## D-426 — El reloj del chat muestra solo las conversaciones del hilo que se ve
+
+- **Fecha:** 2026-12-26
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** En R-237 y R-238 contaste que elegir en el reloj la conversación de un frente la ponía en la pestaña del Director, con un cartel que no correspondía. En Q-585, que las pestañas ya leídas que esperan algo no se podían cerrar.
+
+**Decisión:** El reloj del Director lista solo las suyas y el de un frente solo las de ese frente, con las de sus copias anteriores para leer. No lleva a otro chat: para eso están las pestañas. La conversación de un frente cuya copia terminó se vuelve a abrir desde Frentes. Una pestaña leída se cierra también si espera algo, y vuelve cuando esa IA trabaja.
+
+**Motivo:** Lo pediste así, y con un solo lugar para cambiar de chat el Director nunca muestra la conversación de otro.
+
+**Consecuencias:** Precisa D-420 y reemplaza lo que PA-9 y R-194 ponían en el reloj de la PC. El celular sigue mostrando todas juntas, porque todavía no tiene pestañas (PA-I24).
+
+## D-427 — Un enlace sin proyecto es general: lo ven todos los proyectos
+
+- **Fecha:** 2026-12-26
+- **Ámbito:** Enlaces
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** En Q-544 pediste pasar los enlaces que estaban solo en Iridium al repositorio general, para todos los proyectos. Hasta ahora, un enlace sin proyecto lo veía solo el chat del inicio.
+
+**Decisión:** Los 48 enlaces asignados solo a Iridium quedaron sin proyecto. La IA de cada proyecto, al buscar, ve primero los suyos y después los generales, marcados como tales. Los de otros proyectos siguen sin verse.
+
+**Motivo:** Mover los enlaces sin cambiar quién los ve los habría escondido de todos los proyectos.
+
+**Consecuencias:** Precisa D-379. Un enlace marcado «en uso» por un proyecto queda así para todos. Un enlace que era de Iridium y de otro proyecto quedó en los dos.

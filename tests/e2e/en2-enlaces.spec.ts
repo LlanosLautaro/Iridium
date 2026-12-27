@@ -197,7 +197,7 @@ test('Enlaces: Resumir los nuevos queda citado y la IA completa las fichas por e
 
   // La IA de Beta ve solo el suyo y lo marca en uso; Alfa no ve el de Beta.
   const deBeta = await comoLaIa(app, beta, 'enlaces_buscar', {})
-  expect(deBeta.texto).toContain('1 enlace de este proyecto')
+  expect(deBeta.texto).toContain('1 enlace para este proyecto')
   expect(deBeta.texto).not.toMatch(/Alfa|ejemplo\.org/)
   const pizarra = 'https://github.com/alfa/pizarra'
   expect(

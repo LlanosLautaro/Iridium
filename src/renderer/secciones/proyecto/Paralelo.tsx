@@ -87,18 +87,21 @@ export function pedidoJuntar(c: CopiaParalelo, falta: string | null): string {
  * vigilar que no choquen, y eso ya lo hace el avance solo.
  */
 export function BotonParalelo({ ruta, f }: { ruta: string; f: FrenteMapa }) {
-  const copias = useCopias(ruta)
+  const { copias, terminados } = useParalelo(ruta)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   const copia = copias.find((c) => c.frente === f.clave)
-  if (!copia) return null
+  // Con su pestaña cerrada, la conversación de una copia terminada se vuelve a leer desde aquí (R-238).
+  const terminado = copia ? undefined : terminados.find((t) => t.frente === f.clave)
+  const carpeta = copia?.carpeta ?? terminado?.carpeta
+  if (!carpeta) return null
   return (
     <button
       type="button"
       className="boton sin-fondo chico paralelo-frente"
       title="Abrir su conversación a la derecha"
-      onClick={() => cambiarVista(ruta, { chatEn: copia.carpeta })}
+      onClick={() => cambiarVista(ruta, { chatEn: carpeta })}
     >
-      Ver en paralelo
+      {copia ? 'Ver en paralelo' : 'Leer su conversación'}
     </button>
   )
 }

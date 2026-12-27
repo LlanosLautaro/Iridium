@@ -57,10 +57,10 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-26, la noche avanza en todos los proyectos (T-358, D-425):** los encargos de tu juego ya no frenan a los demás, y una versión nueva en espera los frena media hora como mucho. Ajustes › Capacidades y el cartel del Enjambre dicen por qué el avance solo no toma nada.
+**2026-12-26, tus comentarios R-237 y R-238 y tu Q-585 (D-426):** el reloj del chat muestra solo las conversaciones de ese chat, así que el Director ya no se mezcla con un frente. Una pestaña leída se cierra también si espera algo.
+**2026-12-26, tus enlaces (Q-544, D-427):** los 48 que estaban solo en Iridium pasaron a la lista general, y ahora la ve la IA de todos los proyectos.
 **2026-12-26, tus ideas aprobadas ya están en la ruta de su frente:** T-342 (seguir con Codex sin uso de Claude), T-344 (un frente que espera a otro), T-346 (F8 en juegos), T-349 (un mouse propio para la IA), T-360 (los mensajes de Iridium a un frente), T-361, T-362 y T-364 (guías para la Biblioteca) y T-363 (el framework más liviano). Siguen sin tu sí o tu no T-338, T-350, T-355, T-356 y T-357; recomiendo aprobarlas.
-**2026-12-26, tus comentarios de la Revisión, resueltos (R-228, R-233, R-234, R-236):** una pregunta muestra las imágenes que cita, en la PC y en el celular (T-352, D-424), y una imagen en grande se maximiza y se acerca, también en Archivos. Para los modelos 3D de un plugin, eliges en Q-586.
-**2026-12-26, los encargos se entregan ordenados (T-365, T-366, D-423):** la IA de un encargo dice siempre las mismas partes, Iridium no la deja cerrar si falta algo, y el Director compara con lo que encargó. Además lee una guía corta, no el framework entero.
-**2026-12-26, Biblioteca, terminado (1.19.0):** los catálogos de estilos y movimientos se ven bien también con el contraste alto de Windows y con la letra grande, y un archivo mal escrito ahora lo dice. Toca la ronda de UX (T-359).
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -73,12 +73,6 @@
   - [ ] No te pide tocar la pantalla para dar permiso
   - [ ] Con la pantalla bloqueada, la charla sigue
   - [ ] Lo mismo en la app de Claude Duet, si la tienes: usa el conector y te contesta hablando
-- **Q-544 — Mira cómo quedó Ideas con tus enlaces, en la versión nueva**
-  Tipo: prueba · Frente: Ideas
-  Contexto: Sale de la ronda de UX (`10-operacion.md` › Rondas de UX). Se ve al actualizar Iridium; los enlaces que tenías en Ideas pasan solos a Enlaces la primera vez.
-  - [ ] En Ideas de Iridium, los cinco enlaces más nuevos y enseguida tus ideas: te sirve así, sin tener que bajar
-  - [ ] «Ver los otros…» muestra todos los enlaces por ver
-  - [ ] En Enlaces, las filas se entienden sin el sitio repetido debajo
 - **Q-549 — ¿Construyo la grabación de ideas habladas así, o antes pruebas con tu voz cuánto entiende?**
   Tipo: decisión · Frente: Android
   Decide: Las dos pantallas (`diseno/pantallas/movil-grabar.html` y `diseno/pantallas/movil-grabada.html`) y cómo se pasa a texto: en tu PC, sin nube, con un programa gratis que Iridium baja una vez (unos 490 MB). Cada grabación queda como una idea con todo lo que dijiste. Frena construirla.
@@ -145,26 +139,6 @@
   Comprobado: `evidencia/AN-I18.md`
   - [ ] En el chat del juego se entiende qué frentes trabajan, aunque la IA del proyecto ya haya terminado de contestar
   - [ ] No te queda ningún momento en que algo trabaje y el celular no lo diga
-- **Q-582 — Mira en tu juego si se entiende cuando la IA sigue en una conversación nueva**
-  Tipo: prueba · Frente: En paralelo
-  Contexto: Con la próxima versión y tu juego trabajando por encargos. Pasa solo: cuando un encargo termina más de una hora después de lo último que hablaron y la conversación ya pesa. Así se ve: `evidencia/PA-I20/2-linea.png`. No frena lo que sigue.
-  Comprobado: `evidencia/PA-I20.md`
-  - [ ] La línea que dice que sigue en una conversación nueva se entiende y no molesta
-  - [ ] Lo que te cuenta después tiene en cuenta lo que hablaron antes; no parece que haya olvidado nada
-- **Q-583 — Mira en tu juego si «Ahora» te dice qué pasa sin preguntárselo al chat**
-  Tipo: prueba · Frente: En paralelo
-  Contexto: Con la próxima versión y tu juego trabajando por encargos, abre Frentes: arriba está «Ahora». Así se ve: `evidencia/PA-I22/2-turnos.png`. Es lo que pediste en T-353. No frena lo que sigue.
-  Comprobado: `evidencia/PA-I22.md`
-  - [ ] En «Ahora» se entiende quién trabaja, qué espera cada uno y desde cuándo
-  - [ ] Con tu motor abierto y un encargo que lo necesita, «Te necesita» te pide cerrarlo
-  - [ ] En Inicio, la tarjeta de tu juego alcanza para saber si hay algo en marcha
-- **Q-585 — Mira si con las pestañas del chat sabes de un vistazo con quién hablas y qué te falta leer**
-  Tipo: prueba · Frente: En paralelo
-  Contexto: Con la próxima versión y tu juego trabajando por encargos: es lo que pediste en R-229, en dos renglones como elegiste en Q-584. Así se ve: `evidencia/PA-I25/5-renglones-leidas.png`. Con el chat en su ancho mínimo, un nombre más ancho que todo el panel se corta con «…». No frena lo que sigue.
-  Comprobado: `evidencia/PA-I25.md`
-  - [ ] De un vistazo se entiende con quién hablas, qué trabaja y qué te falta leer
-  - [ ] Cuando un encargo termina, abrir su pestaña te alcanza para saber qué hizo, también después de cerrar y abrir Iridium
-  - [ ] Con varios frentes a la vez, los renglones no le quitan demasiado lugar al chat
 - **Q-586 — ¿Cómo ves un modelo 3D que la IA nombra en una pregunta o en el chat?**
   Tipo: decisión · Frente: Plugins
   Decide: Qué aparece cuando la IA nombra un modelo que muestra un plugin de tu proyecto. Hoy solo se lee su nombre. Las capturas ya se ven; esto es lo que faltaba de tu comentario R-234 y frena construir T-369.
@@ -175,5 +149,5 @@
   C) Solo capturas, como ahora — no construyo nada; para girar un modelo entras al plugin y lo buscas tú
 
 ## Próximo paso
-Primero T-358, del frente En paralelo: que la noche avance en todos los proyectos (hoy lo frenan los encargos y una versión nueva en espera). Después PA-I21: que la IA reparta sola lo que sigue. Esperan tus respuestas Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-586 (los modelos 3D). En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular, y en Q-582, Q-583 y Q-585, en tu juego, la conversación nueva, «Ahora» y las pestañas del chat. Solas y chicas: la ronda de UX por el cierre de Biblioteca (T-359) y la misma cuenta para la conversación de un frente (PA-I20).
+Primero T-373, tu comentario R-239: en la barra de abajo, cuántas IA trabajan y en qué proyecto. Después PA-I21, del frente En paralelo: que la IA reparta sola lo que sigue en un proyecto por encargos, con el horario y el uso del avance solo. Esperan tus respuestas Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-586 (los modelos 3D); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular. Solas y chicas: la ronda de UX por el cierre de Biblioteca (T-359) y los mensajes de Iridium a un frente (T-360).
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso y `modulos/paralelo/director-tecnico.md`.

@@ -235,16 +235,17 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   expect(existsSync(carpeta)).toBe(false)
   await expect(cab.getByRole('button', { name: 'Ver en paralelo' })).toHaveCount(0)
 
-  // Su conversación queda en Anteriores del proyecto, marcada con el frente, y se abre para leer (PA-9).
+  // El reloj del Director no muestra la del frente (R-238): se lee en su pestaña, que se abre desde Frentes.
   await chat.getByRole('button', { name: 'Conversaciones anteriores' }).click()
-  const fila = win.getByRole('menuitem').filter({ hasText: 'En paralelo · Galería' })
-  await expect(fila).toHaveCount(1)
-  await fila.click()
-  await expect(chat.locator('.nombre-conv span')).toContainText('En paralelo · Galería (terminada)')
+  await expect(win.getByRole('heading', { name: /^Conversaciones/ })).toBeVisible()
+  await expect(win.locator('.anteriores')).not.toContainText('sigue con el Próximo paso del frente galeria')
+  await win.keyboard.press('Escape')
+  await cab.getByRole('button', { name: 'Leer su conversación' }).click()
+  await expect(galeriaDe(pestanas)).toHaveAttribute('aria-selected', 'true')
   await expect(chat.locator('.hilo')).toContainText(
     'En paralelo: sigue con el Próximo paso del frente galeria',
   )
-  await expect(chat.locator('.de-copia')).toContainText('se lee, no se sigue')
+  await expect(chat.locator('.chat-terminado')).toContainText('se lee, no se sigue')
   await win.screenshot({ path: 'test-results/pa5-anteriores.png' })
 })
 

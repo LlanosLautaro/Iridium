@@ -1562,9 +1562,14 @@ export function registrarPuente(s: Servicios): Puente {
     registro: s.sesiones,
     // Las copias en paralelo terminadas, con el nombre de su frente como lo dice la tabla de Módulos (PA-9).
     terminadas: async (ruta) => {
-      const t = paralelo ? await paralelo.terminadas(ruta) : []
+      // Con la carpeta de una copia abierta, las de antes de su mismo frente: son del mismo hilo (R-238).
+      const copia = paralelo?.deQuien(ruta)
+      const proyecto = copia?.proyecto ?? ruta
+      const t = (paralelo ? await paralelo.terminadas(proyecto) : []).filter(
+        (c) => !copia || c.frente === copia.frente,
+      )
       if (t.length === 0) return []
-      const frentes = await frentesDelMapa(ruta).catch(() => [])
+      const frentes = await frentesDelMapa(proyecto).catch(() => [])
       return t.map((c) => ({
         carpeta: c.carpeta,
         nombre: frentes.find((f) => f.clave === c.frente)?.nombre ?? c.frente,
@@ -2261,23 +2266,13 @@ export function registrarPuente(s: Servicios): Puente {
   // Con una actualización en camino, no toma nada nuevo (T-178): lo que está en marcha termina, Actualizar solo reinicia
   // y el avance sigue con la versión nueva. Si Actualizar solo está apagado (las pruebas), no frena.
   const actualizarSoloPrendido = actualizarSolo(process.env.IRIDIUM_ACTUALIZAR_SOLO) !== null
-  let esperabaActualizar = false
-  const esperaActualizar = (): boolean => {
-    const espera =
-      actualizarSoloPrendido &&
-      avanceEsperaActualizar({
-        sinArmar: s.sinArmar?.ultimo() ?? null,
-        version: s.versionNueva?.ultima() ?? null,
-      })
-    if (espera !== esperabaActualizar)
-      s.registro.escribir(
-        espera
-          ? 'Avance solo: espera a que Iridium se actualice'
-          : 'Avance solo: sigue (sin actualización pendiente)',
-      )
-    esperabaActualizar = espera
-    return espera
-  }
+  // La espera tiene un límite, que lleva el avance (T-358).
+  const esperaActualizar = (): boolean =>
+    actualizarSoloPrendido &&
+    avanceEsperaActualizar({
+      sinArmar: s.sinArmar?.ultimo() ?? null,
+      version: s.versionNueva?.ultima() ?? null,
+    })
   const sinLosQueEsperan = async <T extends { ruta: string }>(cosas: T[]): Promise<T[]> => {
     const esperan = (await s.config.leer()).encargosEnEspera
     return esperan.length ? cosas.filter((x) => !esperan.some((e) => mismaRuta(e.ruta, x.ruta))) : cosas
@@ -2303,6 +2298,15 @@ export function registrarPuente(s: Servicios): Puente {
     alDia: async () => sinLosQueEsperan((await paraElAvance()).flatMap((p) => (p.alDia ? [p.alDia] : []))),
     afuera: async () => (await paraElAvance()).flatMap((p) => (p.afuera ? [p.afuera] : [])),
     enMarcha: () => conversaciones.enMarcha(),
+    // Las copias de los encargos y el chat de un proyecto que trabaja así no cuentan como una IA del usuario (T-358).
+    porEncargos: async () => {
+      const { porEncargos } = await s.config.leer()
+      return (lugar: string) => {
+        const copia = paralelo?.deQuien(lugar)
+        const suyo = copia?.proyecto ?? lugar
+        return copia?.encargo !== undefined || porEncargos.some((e) => mismaRuta(e.ruta, suyo))
+      }
+    },
     // Las copias de En paralelo (D-254 › 10): el proyecto con la IA de una copia trabajando no se toma, ni los frentes
     // con copia o que chocan con una.
     ...(paralelo ? { paralelo: () => paralelo.fueraDelAvance(frentesDelMapa) } : {}),
@@ -2371,6 +2375,8 @@ export function registrarPuente(s: Servicios): Puente {
     return avance.enjambre(activo, cortar === true)
   })
 
+  /** El arranque, con cómo va el avance solo (T-358). */
+  const estadoArranque = async () => ({ ...(await arranque.estado()), avance: avance.estado() })
   /** Lo que muestra el arranque cambió: se manda a la ventana (una vez aunque lo pidan varios juntos). */
   let avisandoArranque = false
   const avisarArranque = (): void => {
@@ -2378,7 +2384,7 @@ export function registrarPuente(s: Servicios): Puente {
     avisandoArranque = true
     setTimeout(() => {
       avisandoArranque = false
-      void arranque.estado().then(
+      void estadoArranque().then(
         (e) => enviar(CANALES.arranqueCambio, e),
         () => {},
       )
@@ -2386,7 +2392,7 @@ export function registrarPuente(s: Servicios): Puente {
       celular?.avisar({ que: 'proyectos' })
     }, 50)
   }
-  ipcMain.handle(CANALES.arranque, () => arranque.estado())
+  ipcMain.handle(CANALES.arranque, () => estadoArranque())
   ipcMain.handle(CANALES.arranqueVisto, (_, hasta: unknown) => {
     if (typeof hasta !== 'number' || !Number.isFinite(hasta))
       throw new Error('arranqueVisto: hasta no es un número')
@@ -2731,9 +2737,10 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.archivo, async (_, ruta: unknown, archivo: unknown) =>
     leerArchivo(await proyecto(ruta), RutaArchivo.parse(archivo)),
   )
-  ipcMain.handle(CANALES.conversacionesAnteriores, async (_, ruta: unknown) =>
-    conversaciones.lista(await conversacionDe(ruta)),
-  )
+  ipcMain.handle(CANALES.conversacionesAnteriores, async (_, ruta: unknown) => {
+    const r = await conversacionDe(ruta)
+    return conversaciones.lista(r, !!paralelo?.deQuien(r))
+  })
   ipcMain.handle(CANALES.scripts, async (_, ruta: unknown) => {
     const d = await docs.de(await proyecto(ruta))
     return { existe: d.existe('docs/scripts.md'), scripts: d.scripts() }

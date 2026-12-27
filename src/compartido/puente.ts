@@ -334,6 +334,43 @@ export interface EsperaEnjambre {
 export type FrenoEnjambre = 'sin-uso' | 'sin-sesion' | 'apagar'
 
 /**
+ * Por qué el avance solo no toma nada ahora (T-358): apagado; fuera del horario; estás usando Iridium; una IA tuya
+ * trabaja (`proyectos`); no queda uso (`hasta`, si se sabe cuándo se libera); espera a que entre una versión nueva de
+ * Iridium (`hasta`, lo más que espera); Claude Code sin sesión; Cerrar o Apagar al terminar armado; lo que hay no puede
+ * ir ahora (`esperan`); o no hay nada para tomar.
+ */
+export type MotivoFrenoAvance =
+  | 'apagado'
+  | 'horario'
+  | 'usando'
+  | 'tuyas'
+  | 'sin-uso'
+  | 'actualizar'
+  | 'sin-sesion'
+  | 'apagar'
+  | 'esperan'
+  | 'nada'
+export interface FrenoAvance {
+  motivo: MotivoFrenoAvance
+  hasta?: number
+  proyectos?: string[]
+  esperan?: EsperaEnjambre[]
+}
+
+/** Cómo va el avance solo, para Ajustes y el cartel del enjambre (T-358). */
+export interface EstadoAvance {
+  /** Los pasos suyos que trabajan ahora. */
+  trabajando: number
+  /** Por qué no toma otro; null si no lo frena nada (o ya trabajan todos los que entran a la vez). */
+  freno: FrenoAvance | null
+  /**
+   * El último rato largo en que no tomó nada mientras no estabas: al mirarlo ya estás usando Iridium, y eso taparía lo
+   * que lo frenó de noche. Se olvida al cerrar Iridium.
+   */
+  antes: { freno: FrenoAvance; desde: number; hasta: number } | null
+}
+
+/**
  * Por qué el enjambre no tomaría ahora una cosa (la vista previa del cartel): apagado ahí; el proyecto lo estás usando o
  * ya trabaja una IA en su carpeta; su frente ya tiene una copia abierta o choca con una; es del Núcleo y la carpeta
  * está ocupada; su frente no dice qué toca; choca con el frente que trabaja; no puede abrir su copia (con el `detalle`);
@@ -467,6 +504,8 @@ export interface EstadoArranque {
   tamanos?: GastoTamanos
   /** Lo mismo con Codex, en su ventana y con su plan (T-227); falta si no se midió. */
   tamanosCodex?: GastoTamanos
+  /** Cómo va el avance solo y por qué no toma nada (T-358). */
+  avance?: EstadoAvance
 }
 
 /** Lo que gastó un tamaño de paso del avance solo (T-122): `pocos` con menos de 2 pasos que sirven para medir. */
@@ -1077,11 +1116,6 @@ export interface ConversacionProyecto {
   ficha: FichaSesion | null
   /** Cuánto contexto lleva; null si todavía no se sabe (se lee aparte y llega como cambio). */
   contexto: ContextoConversacion | null
-  /**
-   * La conversación a la vista es de una copia en paralelo ya terminada (PA-9): el nombre de su frente. Se lee, no se
-   * sigue: lo que se mande empieza una conversación nueva en el proyecto.
-   */
-  deCopia?: string
 }
 
 /**

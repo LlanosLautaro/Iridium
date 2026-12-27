@@ -154,7 +154,12 @@ export function enHorario(ajuste: AjusteAvance, ahora: number): boolean {
  * «A la vez» y, si el uso ya se conoce, que alcance. Con «Solo cuando no uso Iridium», además, Iridium sin usar los
  * minutos elegidos y ninguna sesión del usuario trabajando (así, con 1 a la vez, es el avance solo de antes).
  */
-export function puedeMirar(c: {
+export function puedeMirar(c: Condiciones): boolean {
+  return porQueNoMira(c) === null
+}
+
+/** Lo que miran las condiciones baratas. */
+export interface Condiciones {
   ajuste: AjusteAvance
   ahora: number
   segundosSinUsar: number
@@ -162,22 +167,52 @@ export function puedeMirar(c: {
   sinUsarS?: number | null
   /** Los pasos que tomó el avance y siguen trabajando. */
   enCursoSuyos: number
-  /** Las demás sesiones trabajando: las que abrió el usuario (o el Arranque). */
+  /** Las demás sesiones trabajando: las que abrió el usuario (o el Arranque), sin las de los encargos (T-358). */
   trabajandoTuyas: number
   uso: UsoSuscripcion | null
-}): boolean {
-  if (!c.ajuste.prendido || c.ajuste.tamanos.length === 0) return false
-  if (!enHorario(c.ajuste, c.ahora)) return false
-  if (c.enCursoSuyos >= c.ajuste.aLaVez) return false
+}
+
+/** Cuál de las condiciones baratas no se cumple (T-358); `lleno`, ya trabajan todos los que entran a la vez. */
+export function porQueNoMira(
+  c: Condiciones,
+): 'apagado' | 'horario' | 'lleno' | 'usando' | 'tuyas' | 'sin-uso' | null {
+  if (!c.ajuste.prendido || c.ajuste.tamanos.length === 0) return 'apagado'
+  if (!enHorario(c.ajuste, c.ahora)) return 'horario'
+  if (c.enCursoSuyos >= c.ajuste.aLaVez) return 'lleno'
   if (c.ajuste.soloSinUsar) {
-    if (c.segundosSinUsar < (c.sinUsarS ?? c.ajuste.minutosSinUsar * 60)) return false
-    if (c.trabajandoTuyas > 0) return false
+    if (c.segundosSinUsar < (c.sinUsarS ?? c.ajuste.minutosSinUsar * 60)) return 'usando'
+    if (c.trabajandoTuyas > 0) return 'tuyas'
   }
   if (c.uso) {
     const libre = disponible(c.uso, c.ajuste, c.ahora)
-    if (libre === null || libre <= 0) return false
+    if (libre === null || libre <= 0) return 'sin-uso'
   }
-  return true
+  return null
+}
+
+/** Lo más que espera a que entre una versión nueva de Iridium, sin ningún paso suyo trabajando (T-358). */
+export const ESPERA_ACTUALIZAR_MS = 30 * 60_000
+/** Si no entró, cuánto sigue trabajando antes de darle otra oportunidad. */
+export const SIGUE_SIN_ACTUALIZAR_MS = 2 * 3_600_000
+
+/** Desde cuándo espera la versión nueva, o hasta cuándo sigue sin esperarla; null sin ninguna en camino. */
+export type EsperaVersion = { espera: number } | { sigueHasta: number } | null
+
+/**
+ * La espera por la actualización, con límite (T-178, T-358). Iridium se reinicia cuando no trabaja nadie, y con encargos
+ * toda la noche eso no llega nunca. El reloj corre recién cuando terminan los pasos del avance; si en media hora no
+ * entró, lo demora otra cosa: el avance sigue dos horas y vuelve a dejarle lugar.
+ */
+export function esperarVersion(
+  antes: EsperaVersion,
+  d: { enCamino: boolean; enCursoSuyos: number; ahora: number },
+): EsperaVersion {
+  if (!d.enCamino) return null
+  if (antes && 'sigueHasta' in antes) return d.ahora < antes.sigueHasta ? antes : { espera: d.ahora }
+  if (!antes || d.enCursoSuyos > 0) return { espera: d.ahora }
+  return d.ahora - antes.espera < ESPERA_ACTUALIZAR_MS
+    ? antes
+    : { sigueHasta: d.ahora + SIGUE_SIN_ACTUALIZAR_MS }
 }
 
 /** El aviso al volver cuenta lo que pasó con Iridium sin usar esto o más (como `SIN_USAR_PARA_EL_AVISO_S`). */

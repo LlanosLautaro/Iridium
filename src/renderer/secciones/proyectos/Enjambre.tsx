@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { EstadoEnjambre, VistaEnjambre } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
+import { EstadoDelAvance } from './EstadoDelAvance'
 import {
   datosDe,
   pasos,
@@ -203,6 +204,10 @@ function VistaPrevia({ titulo, cambio }: { titulo: string; cambio?: unknown }) {
 
 function CartelLanzar({ cerrar, lanzado }: { cerrar: () => void; lanzado: (e: EstadoEnjambre) => void }) {
   const ajuste = usarEstado((s) => s.preferencias.avanceSolo)
+  const conAvance = usarEstado((s) => {
+    const e = s.arranque?.avance
+    return ajuste.prendido && !!e && e.freno?.motivo !== 'apagado' && !!(e.freno || e.antes || e.trabajando)
+  })
   const cambiarAjustes = usarEstado((s) => s.cambiarAjustes)
   const [tope, setTope] = useState(String(ajuste.enjambre))
   const [lanzando, setLanzando] = useState(false)
@@ -263,6 +268,12 @@ function CartelLanzar({ cerrar, lanzado }: { cerrar: () => void; lanzado: (e: Es
           De {TOPE.minimo} a {TOPE.maximo}. Con más, el período de 5 horas se gasta más rápido. Respeta el uso
           que dejas libre, el proyecto que estás usando y lo que apagaste.
         </p>
+        {conAvance && (
+          <section className="enjambre-vista" aria-labelledby="enjambre-a">
+            <h3 id="enjambre-a">El avance solo, sin el enjambre</h3>
+            <EstadoDelAvance />
+          </section>
+        )}
         <VistaPrevia titulo="Qué tomaría ahora" />
         {error && (
           <p className="senal rojo" role="alert">

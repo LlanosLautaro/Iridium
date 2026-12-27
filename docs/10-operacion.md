@@ -102,6 +102,10 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-26, el reloj del chat y las pestañas (tus R-237, R-238 y Q-585, D-426):** elegir en el reloj la conversación de un frente la ponía en la pestaña del Director. Ahora cada chat lista solo las suyas; la de un frente cuya copia terminó se abre con «Leer su conversación», en Frentes. Una pestaña leída que espera algo también se cierra. Informe: `evidencia/T-358.md`.
+
+**2026-12-26, los enlaces de Iridium a la lista general (Q-544, D-427):** 48 enlaces quedaron sin proyecto, y todos los proyectos los ven al buscar, después de los suyos. Antes de cambiarlos quedó una copia: `enlaces.antes-de-Q-544.json`, en los datos de Iridium.
+
 **2026-12-26, tus comentarios de la Revisión (R-228, R-233, R-234, R-236):** la tarjeta de una pregunta muestra las imágenes que cita por su ruta, en la PC y en el celular (T-352, D-424; app 0.27.0), y el control marca la que no está. La imagen en grande tiene Maximizar y zoom, en todos los lugares donde se abre, y ahora también se abre desde Archivos. Los modelos 3D de un plugin esperan tu elección (Q-586, T-369). Informe: `evidencia/T-352.md`.
 
 **2026-12-25, el chat tiene una pestaña por frente (T-354, tu R-229, D-420):** (movido de `estado.md` el 2026-12-26) el Director va fijo; después, cada frente con su marca si trabaja, espera algo o te falta leerlo. Las que no entran bajan a otro renglón, como elegiste en Q-584. Un encargo que termina deja su pestaña para que leas qué hizo, hasta que la cierras. Reemplaza al selector. Lo miras en Q-585.

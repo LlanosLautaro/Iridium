@@ -169,7 +169,8 @@ export interface DependenciasConversacion {
   /** Una línea para el registro del día (errores del motor; nunca el texto de la conversación). */
   registrar?: (texto: string) => void
   /**
-   * Las copias en paralelo ya terminadas de un proyecto (PA-9): sus conversaciones van en sus Anteriores, para leer.
+   * Las copias en paralelo ya terminadas de un proyecto (PA-9), para leer sus conversaciones; con la carpeta de una
+   * copia abierta, las de antes de su mismo frente (R-238).
    * `nombre` es el del frente, como lo dice la tabla de Módulos.
    */
   terminadas?: (ruta: string) => Promise<{ nombre: string; carpeta: string }[]>
@@ -246,11 +247,6 @@ interface Proyecto {
   /** Con qué se abrió su sesión (T-321): se guarda con la conversación en cuanto la IA le da un id. */
   ajusteUsado: AjusteIa | null
   /**
-   * La conversación a la vista es de una copia en paralelo ya terminada (PA-9): el nombre del frente y la carpeta
-   * donde Claude Code la guardó. Se lee, no se sigue: lo que se mande empieza una nueva en el proyecto.
-   */
-  deCopia: { nombre: string; carpeta: string } | null
-  /**
    * El frente donde trabaja (T-181): el del paso del avance solo al empezar, y después el del último documento de un
    * frente que tocó. Va en la ficha mientras trabaja; se olvida con otra conversación.
    */
@@ -321,7 +317,6 @@ export class Conversaciones {
         modeloAvance: null,
         ajusteAvance: null,
         ajusteUsado: null,
-        deCopia: null,
         frente: null,
         aMedias: false,
         sigueDe: null,
@@ -465,7 +460,7 @@ export class Conversaciones {
 
   /** En qué conversación conviene seguir ahora la de este proyecto, según lo que cuesta retomarla (PA-I20). */
   private async dondeSigue(p: Proyecto, frente?: { entrePartes: boolean }): Promise<DondeSigue> {
-    if (!p.id || p.deCopia || esDeGrabada(p.id)) return 'sigue'
+    if (!p.id || esDeGrabada(p.id)) return 'sigue'
     const c = p.contexto ?? (await this.d.motor.contexto(p.ruta, p.id).catch(() => null))
     return dondeSigue(
       {
@@ -569,24 +564,15 @@ export class Conversaciones {
   private async cargar(p: Proyecto): Promise<void> {
     if (p.sesion || this.trabajando(p)) return
     let ultima: { id: string; modificada: number; titulo: string | null } | undefined
-    let deCopia: Proyecto['deCopia'] = null
     let lista: ConversacionGuardada[] = []
     try {
       lista = await this.d.motor.conversaciones(p.ruta)
       ultima = p.elegida ? lista.find((c) => c.id === p.elegida) : undefined
-      if (!ultima && p.elegida) {
-        const t = await this.deCopiaTerminada(p.ruta, p.elegida)
-        if (t) {
-          ultima = t.conversacion
-          deCopia = t.copia
-        }
-      }
       ultima ??= lista[0]
     } catch {
       if (p.cargado) return
     }
     const antes = p.id
-    p.deCopia = deCopia
     p.frente = null
     if (ultima) p.titulo = ultima.titulo
     if (p.cargado && ultima?.id === p.id) {
@@ -618,7 +604,7 @@ export class Conversaciones {
     await this.prepararHtml(p)
     let mensajes: MensajeMotor[] = []
     try {
-      mensajes = await this.d.motor.mensajes(deCopia?.carpeta ?? p.ruta, ultima.id)
+      mensajes = await this.d.motor.mensajes(p.ruta, ultima.id)
     } catch {
       // Un historial que no se puede leer: se muestra vacío y Seguí lo retoma igual.
     }
@@ -630,8 +616,6 @@ export class Conversaciones {
     p.avance = p.arrancada !== null && resumen?.motivo === 'avance'
     p.ajusteAvance = null
     p.usoCentro = usoDelCentro(resumen, ultima.modificada)
-    if (deCopia && resumen?.sigueDe)
-      lista = await this.d.motor.conversaciones(deCopia.carpeta).catch(() => [])
     p.titulo = await this.tituloDe(ultima, lista, resumen?.sigueDe)
     p.sigueDe = null
     p.aMedias =
@@ -642,17 +626,14 @@ export class Conversaciones {
         .guardar(ultima.id, resumen, { ultimoUso: p.usoCentro, enCurso: false })
         .catch(() => {})
     p.detenida = resumen?.detenida ?? false
-    p.entradas = [
-      ...(await this.entradasDeAntes(p, resumen?.sigueDe, deCopia?.carpeta)),
-      ...this.entradasDe(p, mensajes),
-    ]
+    p.entradas = [...(await this.entradasDeAntes(p, resumen?.sigueDe)), ...this.entradasDe(p, mensajes)]
     // El guardado al terminar el último turno, con su desglose, si nadie siguió la conversación después (R-89).
     const guardado =
       resumen?.contexto && !tocadaDespues(ultima.modificada, p.usoCentro) ? resumen.contexto : null
     if (guardado && !this.contextos.has(ultima.id)) this.contextos.set(ultima.id, guardado)
     p.contexto = this.contextos.get(ultima.id) ?? null
     // Apareció otra (al abrir Iridium, por ejemplo): con su modelo, si se sabe cuál. La elegida lo pone `elegir`.
-    if (p.id !== antes && !p.elegida && !p.deCopia && resumen?.ajuste) await this.volverA(p, resumen.ajuste)
+    if (p.id !== antes && !p.elegida && resumen?.ajuste) await this.volverA(p, resumen.ajuste)
   }
 
   /** El modelo de la conversación a la vista vuelve con ella (T-321), también en la sesión que siga abierta. */
@@ -689,8 +670,7 @@ export class Conversaciones {
     const afuera =
       enMarcha || p.modificada === null ? null : usadaAfuera(p.modificada, p.usoCentro, this.ahora())
     const desde = Math.max(0, p.entradas.length - ENTRADAS_POR_VEZ)
-    // De una copia terminada no se lee el contexto: no se va a seguir.
-    if (!enMarcha && !p.deCopia) this.leerContexto(p)
+    if (!enMarcha) this.leerContexto(p)
     return {
       ruta: p.ruta,
       id: p.id,
@@ -705,7 +685,6 @@ export class Conversaciones {
       anteriores: desde,
       ficha: this.ficha(p),
       contexto: p.contexto,
-      ...(p.deCopia ? { deCopia: p.deCopia.nombre } : {}),
     }
   }
 
@@ -737,10 +716,16 @@ export class Conversaciones {
     )
   }
 
-  /** Las conversaciones guardadas del proyecto, la más nueva primero, con su título y de dónde vienen (H-17). */
-  async lista(ruta: string): Promise<ConversacionAnterior[]> {
-    // Las del proyecto y las de sus copias en paralelo terminadas, marcadas con su frente (PA-9), a la vez (R-197).
-    const [propias, deCopias] = await Promise.all([this.d.motor.conversaciones(ruta), this.deCopias(ruta)])
+  /**
+   * Las conversaciones guardadas de esa carpeta, la más nueva primero, con su título y de dónde vienen (H-17). Con
+   * `conCopias`, también las de las copias terminadas (`terminadas`), marcadas con su frente, para leer (PA-9). El chat
+   * del proyecto en la ventana va sin ellas: cada frente tiene las suyas en su pestaña (R-238).
+   */
+  async lista(ruta: string, conCopias = true): Promise<ConversacionAnterior[]> {
+    const [propias, deCopias] = await Promise.all([
+      this.d.motor.conversaciones(ruta),
+      conCopias ? this.deCopias(ruta) : [],
+    ])
     const guardadas: (ConversacionGuardada & { paralelo?: string })[] = [...propias]
     for (const { copia, lista } of deCopias)
       for (const c of lista)
@@ -782,7 +767,7 @@ export class Conversaciones {
       // También si ya era la de ahora: se vuelve a ella desde una nueva sin empezar, que podía tener otro modelo. Una sin
       // modelo guardado (de antes, o de VS Code) o de una copia terminada, con el preferido (T-321).
       if (p.id && (p.id === id || !this.ocupada(p)))
-        await this.volverA(p, p.deCopia ? null : ((await this.d.registro.de(p.id))?.ajuste ?? null))
+        await this.volverA(p, (await this.d.registro.de(p.id))?.ajuste ?? null)
       return vista
     })
   }
@@ -876,8 +861,6 @@ export class Conversaciones {
     } = {},
   ): Promise<boolean> {
     const p = this.proyecto(ruta)
-    // La de una copia terminada se lee, no se sigue (PA-9): lo que se manda empieza una nueva en el proyecto.
-    if (p.deCopia && !pedido.nueva && !this.trabajando(p)) pedido = { ...pedido, nueva: true }
     return this.enFila(p, async () => {
       if (opciones.despierta && this.ocupada(p)) return false
       // Lo que se despierta solo sigue donde cuesta menos (PA-I20); lo que escribe el usuario, en la que está mirando.

@@ -11,6 +11,7 @@ import {
   type TamanoPaso,
 } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
+import { EstadoDelAvance } from '../../secciones/proyectos/EstadoDelAvance'
 import { Icono } from '../../ui/Icono'
 import type { PropsSeccion } from '../Ajustes'
 import { Ajuste } from './Ajuste'
@@ -179,6 +180,7 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
         />
         {a.prendido ? 'Prendido' : 'Apagado'}
       </label>
+      <EstadoDelAvance />
       {a.prendido && (
         <>
           {/* R-176: en grupos con su rótulo, cada fila «qué · control» alineada. */}

@@ -447,7 +447,7 @@ export class Enlaces {
         return { ok: false, texto: 'sinResumen es solo para la conversación del inicio de Iridium.' }
       const r = reglas.buscarParaIa(a, p.data, alcance)
       const muestra = r.slice(0, reglas.MAXIMO_ENLACES_IA)
-      const de = inicio ? '' : ' de este proyecto'
+      const de = inicio ? '' : ' para este proyecto'
       const conFiltro = !!(p.data.texto?.trim() || p.data.etiqueta?.trim() || p.data.sinResumen)
       const l = r.length
         ? [

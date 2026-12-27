@@ -1089,10 +1089,11 @@ Una «Cuenta de Codex» en Ajustes › IA, como la de Claude, con Iniciar sesió
 Hecho el 2026-12-05: debajo de la cuenta de Claude, la de Codex con su estado y el botón para entrar con ChatGPT o cambiar de cuenta; se prueba en Q-414.
 
 ## T-203 — El enjambre dice por qué no tomó lo que hay
-Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-05 · Origen: el enjambre del 2026-12-05 a las 23:12
+Estado: descartado · Idea: IA · Frente: En paralelo · Fecha: 2026-12-05 · Origen: el enjambre del 2026-12-05 a las 23:12
 Evaluada el 2026-12-06: es del frente En paralelo y tiene dos partes. Que el cartel cuente qué pasos dejó afuera por el uso y a qué hora se libera el período es mediano y va sola (el motor ya sabe cuánto pide cada tamaño: 10, 40 y 70 % libre). Que el enjambre se quede esperando y los tome al liberarse cambia cuánto dura y cuánto gasta: necesita que decidas si lo querés (una pregunta al aprobarla).
 Recomendación: aprobar — hoy parece que el enjambre falla cuando en realidad espera uso. Haría solo el cartel que dice qué espera y hasta qué hora; que se quede esperando y gaste después, lo decides aparte.
 Lanzado con el período de 5 horas al 65 %, tomó solo un paso chico de otro proyecto y dejó afuera los medianos y grandes de Iridium sin decir por qué (un mediano pide más del 40 % libre). El cartel del enjambre podría decir «N pasos esperan a que se libere el uso, a las HH:MM» y, si lo dejás, tomarlos solo cuando se libere.
+Rechazada el 2026-12-27 por el usuario.
 
 ## T-204 — La vista previa en un enlace para revisar
 Estado: hecho · Idea: IA · Frente: Ideas · Fecha: 2026-12-06 · Origen: T-76
@@ -1519,10 +1520,11 @@ Pedido en el chat: con Max 5x seguía el aviso «los medianos gastan 4.6 % del p
 Hecho el 2026-12-19: lo esperado va en el período de tu plan (D-368); con lo que gastan hoy los pasos, sin aviso.
 
 ## T-287 — Una mascota propia para el evaluador
-Estado: nueva · Idea: IA · Frente: Mascotas · Fecha: 2026-12-19 · Origen: R-213
+Estado: descartado · Idea: IA · Frente: Mascotas · Fecha: 2026-12-19 · Origen: R-213
 Evaluada el 2026-12-19: chica (elegir y aplicar cuál mascota lleva el cuadro del evaluador), del frente Mascotas. No va sola: al tomarla, primero una Q-n con las tres opciones; con tu respuesta, lo demás va solo.
 Recomendación: rechazar — la mascota de ahora ya se entiende, y el diseño prolijo de las mascotas (T-273) es el momento de darle una propia. Hacerla antes sería hacerla dos veces.
 En R-213 notaste que los cuadros del evaluador (PR-I9) reusan la mascota principal y quizás necesiten algo propio; dijiste que lo debatimos luego. Al tomarla: una Q-n con opciones (la misma, otra elegida aparte, o una fija del evaluador).
+Rechazada el 2026-12-27 por el usuario.
 
 ## T-288 — Iridium con menos movimiento de Windows
 Estado: nueva · Idea: IA · Frente: Pulido · Fecha: 2026-12-19 · Origen: D-369
@@ -1760,7 +1762,7 @@ Al borrar una mascota propia en Ajustes, Escape deja de cerrar el cuadro. Lo mar
 Hecho el 2026-12-23: Escape cierra Ajustes aunque el foco haya quedado fuera de la ventana, en cualquiera de sus secciones, no solo al borrar una mascota.
 
 ## T-330 — Usar el conector de Blender desde un proyecto
-Estado: nueva · Idea: pedido · Frente: Paridad · Fecha: 2026-12-23
+Estado: pendiente · Idea: pedido · Frente: Paridad · Fecha: 2026-12-23
 Un juego necesita modelos 3D. El usuario instaló Blender y su conector en la app de escritorio de Claude, pero las conversaciones de Iridium no lo ven. Haría falta que Iridium permita prender para un proyecto un conector ya instalado en la app de Claude. No es urgente: mientras tanto se usa un Blender portable sin ventana.
 Evaluada el 2026-12-23: mediano, del frente Paridad (Ajustes › Capacidades), y puede ir sola, salvo la prueba final con tu Blender. Iridium ya muestra y apaga los conectores de Claude Code, pero no lee los de la app de escritorio, que los guarda aparte. Lo primero es encontrar dónde los guarda en esta PC: no estaban en los dos lugares de costumbre. Tendría que venir apagado y prenderse por proyecto, porque un conector así puede ejecutar cosas en la PC.
 Recomendación: aprobar — lo que ya instalaste en la app de Claude serviría también en Iridium, con Blender y con cualquier otro. No corre apuro: el juego ya puede hacer sus modelos de otra forma.
@@ -1957,8 +1959,9 @@ Recomendación: aprobar — dos partes del juego que no comparten nada dejarían
 Un juego empieza a trabajar cada parte en un proyecto chico de Unreal separado (solo manos, solo árboles). Hoy el motor es uno solo en toda la PC, así que dos frentes que no comparten nada se esperan igual. Haría falta que un encargo pueda pedir el motor como «liviano» y que Iridium deje hasta dos livianos juntos, sin ventanas a la vista; el pedido normal seguiría siendo exclusivo, para medir la fluidez o abrir el juego entero. Convendría frenar el segundo si queda poca memoria o de placa, o si el usuario está jugando.
 
 ## T-358 — Que la noche avance en todos los proyectos
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-26 · Origen: PA-I21
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-26 · Origen: PA-I21
 El usuario esperaba que Iridium trabajara toda la noche en todos sus proyectos (chat, 2026-12-26), con el avance solo prendido y sin horario. Entre las 23 y las 7 el avance solo no tomó nada: solo siguió un proyecto por encargos, y otro recibió una respuesta por el Arranque. Dos frenos, los dos a la vez: 1) con una versión nueva lista, `esperaActualizar` frena el avance (T-178) y el reinicio espera a que nadie trabaje; con encargos toda la noche no llega nunca (en el registro, «espera a que Iridium se actualice» a las 21:38 y nunca «sigue»). 2) Con «Solo cuando no uso Iridium», `puedeMirar` cuenta las IA de los encargos como sesiones del usuario (`trabajandoTuyas`) y no toma nada. Falta: que los encargos no cuenten como sesiones del usuario, que la espera por la actualización tenga un límite, y que se vea en la app por qué el avance solo está frenado. Con sus pruebas.
+Hecho el 2026-12-26: los encargos no cuentan como una IA tuya, la espera por una versión nueva dura media hora como mucho y se ve por qué no toma nada (D-425).
 
 ## T-359 — Ronda de UX por el cierre de Biblioteca
 Estado: pendiente · Fecha: 2026-12-26 · Origen: PL-I13 · Tamaño: mediano, sola
@@ -2023,3 +2026,24 @@ Rechazada el 2026-12-26 por el usuario.
 ## T-369 — Citar un modelo 3D de un plugin
 Estado: pendiente · Frente: Plugins · Fecha: 2026-12-26 · Origen: R-234
 La IA nombra en una pregunta o en el chat un modelo 3D que muestra un plugin del proyecto, y no hay forma de verlo desde ahí. Un plugin tampoco sabe abrirse en algo puntual: hoy solo recibe que se abrió su sección. Las opciones están en la pregunta.
+
+## T-370 — Investigar cómo hacer sonidos realistas en un juego
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-26
+Lo pidió el usuario para la biblioteca: una investigación profunda de cómo hacer que un juego en primera persona suene realista. La guía de hoy (sonido, clima y peligro) dice de dónde bajar sonidos y cómo sumar capas, pero no cómo se logra que suenen de verdad, y casi todo lo técnico es de Godot.
+Tendría que cubrir: 1) cómo se arma un sonido creíble por capas (disparo, paso, golpe, puerta, roce de la ropa) y cómo evitar que se repita; 2) el espacio: eco según el lugar, paredes que tapan, distancia, adentro y afuera, cola del disparo en bosque y en cuarto; 3) la mezcla: volúmenes parejos, qué se baja para que se oiga lo importante, rango entre silencio y disparo; 4) cómo se hace en Unreal 5 con lo que ya trae, cuánto le cuesta a la PC, y qué cambia en Godot; 5) fuentes gratis revisadas por dentro, con licencia que permita publicar, y qué conviene grabar en casa; 6) cómo lo hicieron juegos de referencia (Metro Exodus, STALKER 2, Hunt: Showdown), con fuentes; 7) cómo trabaja una IA que no oye: qué puede medir (volumen, cortes, ruido, repetición) y cómo darle al usuario muestras para elegir de oído.
+
+## T-371 — Investigar cómo se siente el impacto de las balas
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-26
+Lo pidió el usuario para la biblioteca: una investigación profunda de cómo lograr que un tiro se sienta al pegar, en un juego realista donde un par de balas matan. Hoy la biblioteca no tiene nada de esto.
+Tendría que cubrir: 1) qué pasa en cada instante, del gatillo al golpe: retroceso, cámara, fogonazo, sonido, demora de la bala; 2) la bala contra madera, chapa, tierra, vidrio, agua y piedra: marca, polvo, astillas, rebote, atravesar y sonido de cada una; 3) la bala contra una persona: cómo reacciona según dónde pega, mezcla de animación y física, tropezar, caer, seguir herido, sin exagerar el empujón; 4) cómo se siente recibirla: pantalla, sonido, cuerpo, y saber de dónde vino; 5) lo mismo para golpes con cuchillo y hacha, contra personas y contra madera; 6) qué es realista, qué es arcade y qué ayuda aunque no sea real; 7) cómo se hace en Unreal 5 y cuánto cuesta; 8) cómo lo hicieron juegos de referencia, con fuentes; 9) cómo se prueba: qué mide una IA y qué solo puede decir el usuario jugando. Va junto con la de sonidos realistas: comparten el sonido del golpe.
+
+## T-372 — Una biblioteca aparte, editable y para publicar
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-26
+Idea del usuario. Hoy la biblioteca viene dentro de Iridium: un proyecto puede leerla, pero para sumar o corregir algo hay que dejar un pedido y esperar una versión nueva. Lo que investiga un proyecto y serviría a todos queda guardado solo en ese proyecto.
+Lo que pide: 1) evaluar si conviene que la biblioteca viva afuera de Iridium, para actualizarla sin actualizar la app (lo planteó como pregunta: que se le muestren las opciones); 2) que desde cualquier proyecto se pueda sumar o corregir una entrada; 3) poder publicar su biblioteca y que se actualice, junto con las releases, con algo sencillo como un zip.
+A tener en cuenta al evaluarlo: dos proyectos que editan la misma entrada a la vez; poder volver a la versión anterior; que una actualización no pise lo que él cambió; y que nada privado (nombres de proyectos, rutas) salga en lo que se publica.
+Comentario el 2026-12-27: En realidad a lo que yo me refería es a que la biblioteca de Iridum sea totalmente aparte, descargable o actualizable mediante iridium, publicada en las releases como un zip y ya, además al ahcerse aparte podría editarla desde otros proyectos creo ¿? o quizás simplemente con un MCP para que mis otras IAs la puedan editar desde otros proyectos ¿?
+
+## T-373 — Las IA que trabajan, en la barra de abajo
+Estado: pendiente · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
+En la barra de estado, un ícono con el total de IA trabajando que se despliega: cuántas y cuáles en cada proyecto (el Director, cada frente, el avance solo, los programas de los encargos), y un clic abre ese chat. Los datos ya los tiene la ventana: las fichas de las sesiones, los programas y las copias.
