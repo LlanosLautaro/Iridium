@@ -28,6 +28,9 @@ Las explicaciones son nuestras (**deducción**).
 | Ludología (*ludology*) | Estudiar los juegos como juegos: reglas y lo que hace quien juega |
 | Narratología (*narratology*) | La teoría de los relatos, en cualquier medio |
 | Género (*genre*) | Grupo de juegos que se juegan de forma parecida |
+| Bucle (*loop*) | Lo que se repite: hacer algo, ver qué pasó, volver a decidir |
+| Motor (*engine*) | El programa base con el que se arma un juego: dibuja, suena, calcula los choques |
+| Marco (*framework*) | Un esquema de preguntas para mirar o diseñar. Por ejemplo MDA: las reglas, lo que pasa al jugar y lo que se siente |
 | Análisis (*analysis*) | Descomponer un juego para entender cómo logra lo que logra |
 | Crítica (*criticism*) | Interpretarlo y valorarlo, con argumentos |
 | Contexto (*context*) | Quién lo hizo, cuándo, para qué aparato, para quién y qué había alrededor |
@@ -63,7 +66,10 @@ La columna que importa a quien hace juegos es la tercera. Las etapas se pisan y 
 | Computadora, 3D y repartir gratis una parte (1990–2000) | *Doom* (1993) regaló su primer tramo (*shareware*) y [guardó los niveles en archivos aparte para que la gente los cambiara](https://en.wikipedia.org/wiki/Doom_(1993_video_game)) | Vender sin tienda; los aficionados hacen niveles y modificaciones (*mods*), y de ahí salen géneros |
 | Juego en red (fines de los 90 en adelante) | En Corea del Sur, los cibercafés (*PC bang*) la volvieron [referente del juego en línea y competitivo](https://gamestudies.org/2602/articles/nuri_kim) | El juego pasa a ser un servicio con gente dentro: servidores, trampas, convivencia |
 | Tiendas digitales y motores para todos (2005 en adelante) | El motor Unity salió en 2005 para [«democratizar» el desarrollo](https://en.wikipedia.org/wiki/Unity_(game_engine)); la tienda de Apple abrió en [julio de 2008 con 500 aplicaciones](https://en.wikipedia.org/wiki/App_Store_(Apple)) | Una persona sola puede publicar; la tienda se queda una parte (Apple, 30 % de base) y el problema pasa a ser que te encuentren |
-| Celular y gratis para jugar | En China, el celular es para muchos [la única forma de conectarse](https://en.wikipedia.org/wiki/Video_games_in_China) | Se cobra dentro del juego; el diseño se ata al dinero (ver ética) |
+| Consolas con discos (desde 1994) | La PlayStation [usa solo CD](https://en.wikipedia.org/wiki/History_of_video_games), más baratos y rápidos de fabricar que los cartuchos | Más espacio y menos riesgo al publicar; en los 2000 los presupuestos de los juegos grandes (*AAA*) suben mucho |
+| Portátiles (1989 a los 2010) | La [Game Boy populariza la consola de mano](https://en.wikipedia.org/wiki/Handheld_game_console) (1989); el celular la va desplazando | Partidas cortas, pantalla chica y batería pasan a ser parte del diseño (**deducción**) |
+| Celular (desde 1997) | [*Snake* en los Nokia (1997), la tienda de Apple (2008), *Candy Crush* (2012)](https://en.wikipedia.org/wiki/Mobile_game). En China, es para muchos [la única forma de conectarse](https://en.wikipedia.org/wiki/Video_games_in_China) | Público enorme; se cobra dentro del juego, por ejemplo para volver a jugar sin esperar (ver ética) |
+| Independientes y juego como servicio (fines de los 2000 a hoy) | Crecen los juegos de equipos chicos, con [micromecenazgo, acceso anticipado (vender sin terminar) y tiendas digitales](https://en.wikipedia.org/wiki/History_of_video_games); los grandes pasan a cobrar de forma continua | Se puede financiar y probar con el público antes de terminar; muchos juegos ya no se «entregan», se mantienen |
 
 ### No solo Estados Unidos, Europa y Japón
 - **Unión Soviética:** Alexey Pajitnov creó *Tetris* [en 1984](https://www.museumofplay.org/video-game-history-timeline/); cinco años después venía con el Game Boy.
@@ -88,6 +94,13 @@ Un género de videojuego se suele definir por [cómo se juega y no por la ambien
 | Arena de héroes (MOBA) | Mapas hechos por aficionados: [*Aeon of Strife* sobre *StarCraft* y *DotA* sobre *Warcraft III*](https://en.wikipedia.org/wiki/Multiplayer_online_battle_arena) | Terminó en juegos propios |
 | *Battle royale* (queda uno) | El nombre viene de una película japonesa; [se armó como *mod* de *DayZ*](https://en.wikipedia.org/wiki/Battle_royale_game) | Después, juegos propios como *PUBG* y *Fortnite* |
 | *Metroidvania* | El nombre [junta *Metroid* y *Castlevania*](https://en.wikipedia.org/wiki/Metroidvania): un mapa que se abre con lo que consigues | Mezcla de plataformas, acción y aventura |
+| Rompecabezas | Acertijos de siempre; [*Tetris* lo hizo enorme, inspirado en los pentominós](https://en.wikipedia.org/wiki/Puzzle_video_game) (piezas de cinco cuadros) | Juntar fichas iguales, hasta *Candy Crush* en el celular |
+| Carreras | El primero, muy simple, venía con la [Magnavox Odyssey (1972)](https://en.wikipedia.org/wiki/Racing_video_game); *Pole Position* (1982) marcó el modelo | De la recreativa al simulador |
+| Deportes | [*Tennis for Two* (1958) y el tenis de mesa de la Odyssey](https://en.wikipedia.org/wiki/Sports_video_game); después, *Pong* | Licencias de ligas reales |
+| Simulación | Imitar algo real; el primero de economía fue [*The Sumerian Game* (1964), de Mabel Addis](https://en.wikipedia.org/wiki/Simulation_video_game) | Vuelo, ciudades (*SimCity*, 1989), vida |
+| Terror de supervivencia | El nombre [se usó para vender *Resident Evil* (1996)](https://en.wikipedia.org/wiki/Survival_horror); antes, *Haunted House* (1982) y *Alone in the Dark* (1992) | Se cruzó con la acción |
+| Ritmo | [*PaRappa the Rapper* (1996), el primero influyente](https://en.wikipedia.org/wiki/Rhythm_game) | Alfombras de baile (*Dance Dance Revolution*) e instrumentos |
+| Estrategia por turnos | Viene de [juegos de tablero y de guerra](https://en.wikipedia.org/wiki/Turn-based_strategy); *Computer Bismarck* (1980), primer juego de guerra histórico de computadora | *Civilization*: explorar, expandirse, explotar y eliminar |
 
 **Cómo se mezclan (deducción, de la tabla):** se toma el bucle de uno y la progresión de otro; se juega de otra forma con las mismas piezas (un *mod*); o aparece un aparato que permite algo nuevo. Antes de decir «mi juego es de tal género», nombra qué costumbres vas a respetar y cuáles a romper.
 
@@ -95,9 +108,9 @@ Un género de videojuego se suele definir por [cómo se juega y no por la ambien
 | Corriente | Qué sostiene | Quién la propuso | Quién la discute |
 |---|---|---|---|
 | **Ludología** | Los juegos necesitan estudio propio, desde las reglas y la simulación | Frasca [propuso la palabra como disciplina en 1999](https://dl.digra.org/index.php/dl/article/download/64/64/61); Aarseth pidió un campo independiente y dijo que un juego [es simulación más que relato](http://www.gamestudies.org/0101/editorial.html); Juul, que [juegos y relatos no se traducen uno en otro](https://www.gamestudies.org/0101/juul-gts/) como una novela en película | Janet Murray la llama [«esencialismo del juego»](https://inventingthemedium.com/2013/06/28/the-last-word-on-ludology-v-narratology-2005/): deja afuera la inmersión, la violencia o el sexo que se representan y hasta lo que se siente al ganar |
-| **Mirada desde el relato** | Los juegos se entienden también con las herramientas del drama y la narración | Se suele nombrar a Murray y a otros estudiosos del relato digital; Frasca cuenta que [Henry Jenkins se puso en el medio](https://dl.digra.org/index.php/dl/article/download/64/64/61) | Eskelinen escribió que los relatos en un juego son [adornos sin interés](https://dl.digra.org/index.php/dl/article/download/64/64/61) (2001; Frasca aclara que hablaba de qué estudiar) |
+| **Mirada desde el relato** | Los juegos se entienden también con las herramientas del drama y la narración | Janet Murray (*Hamlet on the Holodeck*, 1997) y Marie-Laure Ryan, entre otros. Frasca avisa que [sería inexacto poner a Murray en contra de estudiar las reglas](https://dl.digra.org/index.php/dl/article/download/64/64/61), y que Henry Jenkins se puso en el medio | Eskelinen escribió que los relatos en un juego son [adornos sin interés](https://dl.digra.org/index.php/dl/article/download/64/64/61) (2001; Frasca aclara que hablaba de qué estudiar) |
 | **Proceduralismo** | El mensaje de un juego está en sus reglas y procesos | Ian Bogost, con la retórica procedural (2007) | Miguel Sicart: [sin quien juega no hay ética, política ni mensaje](https://gamestudies.org/1103/articles/sicart_ap) |
-| **Estudio de efectos** (psicología) | Se mide qué les hace jugar a las personas | Muchos equipos; ver Juegos y sociedad | Se discute entre ellos mismos, por los métodos |
+| **Estudio de efectos** (psicología) | Se mide qué les hace jugar a las personas | Viene de la psicología; en juegos, por ejemplo [Anderson y Dill (2000)](https://doi.org/10.1037/0022-3514.78.4.772), con un modelo de la agresión | Ferguson, y Przybylski y Weinstein, por los métodos (ver violencia) |
 
 **La pelea ludología contra narratología, en claro:** se cuenta como dos bandos, pero Frasca tituló su respuesta [«un debate que nunca ocurrió»](https://dl.digra.org/index.php/dl/article/download/64/64/61): los llamados ludólogos no querían sacar el relato de los juegos. Murray coincide en que [nunca se dio de verdad](https://inventingthemedium.com/2013/06/28/the-last-word-on-ludology-v-narratology-2005/), aunque culpa a los ludólogos de pelear con un fantasma. **Deducción:** para hacer un juego no hay que elegir; pregunta qué cuentan tus reglas y qué se juega en tu historia.
 
@@ -122,6 +135,8 @@ Una reseña dice si conviene comprarlo; un análisis explica cómo funciona; una
 - **Lección:** copiar, que con pocas reglas se entienda quién manda; evitar, dejar en la mesa a quien ya perdió; probar, un final por tiempo.
 
 Para los marcos que ayudan a relacionar reglas y emociones (MDA y otros), ver [el diseño de juegos](juegos/diseno-de-juegos.md).
+
+**Del análisis a la crítica (deducción):** 1) di en una frase qué opinas del juego (la tesis); 2) di con qué vara lo mides: comparado con qué y para quién; 3) apóyalo con hechos del análisis; 4) cuenta qué logra y qué no según esa vara; 5) responde a la objeción más fuerte; 6) separa «no me gusta» de «no logra lo que busca».
 
 ## Juegos y sociedad
 Los juegos son cultura: los hace gente de un lugar y una época, y muestran unas cosas y no otras. El historiador Huizinga y sus herederos están en [el diseño de juegos](juegos/diseno-de-juegos.md).
@@ -157,7 +172,7 @@ Zagal, Björk y Lewis llamaron [patrones oscuros](https://research.chalmers.se/e
 | [Sailer y Homner, 2019](https://doi.org/10.1007/s10648-019-09498-w) (gamificación) | Efectos chicos a medianos en saber (0,49), motivación (0,36) y conducta (0,25); los dos últimos, inestables al quedarse con los mejores estudios |
 | [Hamari y otros, 2014](https://doi.org/10.1109/HICSS.2014.377) | Suele ayudar, pero depende mucho del contexto y de quién la usa |
 
-Los números son el tamaño de la diferencia: 0,2 es chico y 0,5 mediano (convención habitual). Otros ejemplos: en 2020, la agencia de medicamentos de Estados Unidos autorizó [EndeavorRx](https://en.wikipedia.org/wiki/EndeavorRx), un juego como tratamiento para el déficit de atención en niños; y los juegos de acción corrientes mejoran algo la atención y la visión del espacio en [estudios de entrenamiento](https://doi.org/10.1037/bul0000168) (0,34; los autores avisan que se publican más los resultados buenos y el promedio sale inflado). Contra la gamificación vacía, Bogost propuso llamarla [«programas de explotación»](https://en.wikipedia.org/wiki/Gamification).
+Los números son el tamaño de la diferencia: 0,2 es chico y 0,5 mediano (convención habitual). Otros ejemplos: en 2020, la agencia de medicamentos de Estados Unidos autorizó [EndeavorRx](https://en.wikipedia.org/wiki/EndeavorRx), un juego como tratamiento para el déficit de atención en niños; y los juegos de acción corrientes mejoran algo la atención y la visión del espacio en [estudios de entrenamiento](https://doi.org/10.1037/bul0000130) (0,34; los autores avisan que se publican más los resultados buenos y el promedio sale inflado). Contra la gamificación vacía, Bogost propuso llamarla [«programas de explotación»](https://en.wikipedia.org/wiki/Gamification).
 
 **Cuándo sirven (deducción):** hay algo concreto que aprender o practicar; alguien que sabe del tema está en el equipo; lo que se hace en el juego es la habilidad que se quiere (no un cuestionario con puntos); hay acompañamiento; y se mide antes y después, contra otra forma de enseñarlo.
 
@@ -206,11 +221,11 @@ Los números son el tamaño de la diferencia: 0,2 es chico y 0,5 mediano (conven
 - Las corrientes a fondo: ludología, relato, proceduralismo, estudios culturales y de juego como sociedad.
 - Representación: cómo revisar un juego propio, con casos.
 - Ética del diseño y del cobro: patrones oscuros, cajas de premios, menores, leyes por país.
-- Violencia, adicción y bienestar: lo que dicen los estudios nuevos.
+- Violencia, adicción y bienestar: lo que dicen los estudios nuevos, con casos (un juego de disparos, uno de celular que se juega sin fin, control de padres).
 - Juegos serios: en la escuela, en la salud, en el trabajo; cómo se diseñan y se miden.
 - Gamificación: cuándo ayuda y cuándo daña.
 - Conservar: emuladores, archivos, derechos, el final de un juego en línea; qué guardar de un proyecto.
-- El futuro de los estudios de juegos y los museos y archivos donde investigar.
+- El futuro de los estudios de juegos y los museos y archivos donde investigar (por ejemplo The Strong, Video Game History Foundation, Flashpoint).
 
 ## Dónde buscar más
 - *Game Studies*, revista abierta: https://gamestudies.org
