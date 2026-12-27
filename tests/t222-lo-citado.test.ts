@@ -149,7 +149,12 @@ describe('lo citado en la tarjeta (Pendientes)', () => {
       { url: 'https://tailscale.com/download', sitio: 'tailscale.com' },
       { url: 'https://ejemplo.org/guia', sitio: 'ejemplo.org' },
     ])
-    expect(ps.find((p) => p.codigo === 'Q-3')?.citado).toEqual({ maquetas: [], dibujos: [], sitios: [] })
+    expect(ps.find((p) => p.codigo === 'Q-3')?.citado).toEqual({
+      maquetas: [],
+      capturas: [],
+      dibujos: [],
+      sitios: [],
+    })
   })
 })
 

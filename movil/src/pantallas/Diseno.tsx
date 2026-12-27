@@ -20,9 +20,17 @@ export function lineaEnLaApp(enLaApp: string | null): string {
 export type ImagenMaqueta = string | null | undefined
 
 /** La miniatura: la imagen de la PC cuando llega; mientras, el dibujo de una pantalla. */
-export function Mini({ alta, imagen }: { alta: boolean; imagen: ImagenMaqueta }) {
+export function Mini({
+  alta,
+  imagen,
+  alFallar,
+}: {
+  alta: boolean
+  imagen: ImagenMaqueta
+  alFallar?: () => void
+}) {
   const clase = alta ? 'mini-pantalla alta' : 'mini-pantalla'
-  if (imagen) return <img className={`${clase} con-imagen`} src={imagen} alt="" />
+  if (imagen) return <img className={`${clase} con-imagen`} src={imagen} alt="" onError={alFallar} />
   return (
     <span className={clase} aria-hidden="true">
       <i />

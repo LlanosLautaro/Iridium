@@ -12,6 +12,7 @@ import {
 } from '../../../compartido/adjuntos'
 import type { FotoGrande } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
+import { FotoConZoom } from '../../ui/FotoConZoom'
 import { useFocoEnVentana } from '../../ui/focoEnVentana'
 import { Icono } from '../../ui/Icono'
 
@@ -29,6 +30,7 @@ export function Visor({ que, cerrar }: { que: EnVisor; cerrar: () => void }) {
   const [grande, setGrande] = useState<FotoGrande | null | 'cargando'>(
     que.tipo === 'foto' ? 'cargando' : null,
   )
+  const [maximizada, setMaximizada] = useState(false)
   const caja = useRef<HTMLDivElement>(null)
   // Tab no sale del cuadro y, al cerrar, el foco vuelve a donde estaba (la ficha que lo abrió), como en Ajustes. Esc lo
   // cierra aunque el foco no esté adentro (como el menú del clic derecho).
@@ -58,42 +60,59 @@ export function Visor({ que, cerrar }: { que: EnVisor; cerrar: () => void }) {
     }
   }, [que])
   const titulo = que.tipo === 'texto' ? 'Texto pegado' : que.nombre
+  const foto = que.tipo === 'foto-leida' ? que.src : grande && grande !== 'cargando' ? grande.src : null
+  const pie = (controles: ReactNode) => (
+    <div className="pie">
+      <span className="nota pie-visor">
+        {titulo}
+        {que.tipo === 'texto' && ` · ${textoLineas(que.lineas)}`}
+        {que.tipo === 'foto' &&
+          grande &&
+          grande !== 'cargando' &&
+          ` · ${grande.ancho}×${grande.alto} · ${kb(grande.bytes)}`}
+      </span>
+      {controles}
+      <button type="button" className="boton sin-fondo" onClick={cerrar}>
+        Cerrar
+      </button>
+    </div>
+  )
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: el velo solo cierra con un clic afuera del cuadro.
     // biome-ignore lint/a11y/useKeyWithClickEvents: Esc lo atiende la página entera, mientras está abierto.
     <div className="velo capa-cuadro" onClick={(e) => e.target === e.currentTarget && cerrar()}>
       <div
         ref={caja}
-        className={`cuadro visor-adjunto${que.tipo === 'texto' ? ' texto' : ''}`}
+        className={`cuadro visor-adjunto${que.tipo === 'texto' ? ' texto' : ''}${maximizada ? ' maximizada' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
         tabIndex={-1}
       >
-        {que.tipo === 'texto' ? (
-          <pre className="texto-pegado">{que.texto}</pre>
-        ) : que.tipo === 'foto-leida' ? (
-          <img src={que.src} alt={que.nombre} />
-        ) : grande === 'cargando' ? (
-          <p className="nota">Abriendo la foto…</p>
-        ) : grande ? (
-          <img src={grande.src} alt={que.nombre} />
+        {foto !== null ? (
+          <FotoConZoom
+            src={foto}
+            nombre={que.tipo === 'texto' ? '' : que.nombre}
+            maximizada={maximizada}
+            maximizar={setMaximizada}
+            cerrar={cerrar}
+          >
+            {pie}
+          </FotoConZoom>
         ) : (
-          <p className="nota">No se puede abrir: ya no está o no es una imagen.</p>
+          <>
+            {que.tipo === 'texto' ? (
+              <pre className="texto-pegado">{que.texto}</pre>
+            ) : (
+              <p className="nota">
+                {grande === 'cargando'
+                  ? 'Abriendo la foto…'
+                  : 'No se puede abrir: ya no está o no es una imagen.'}
+              </p>
+            )}
+            {pie(null)}
+          </>
         )}
-        <div className="pie">
-          <span className="nota pie-visor">
-            {titulo}
-            {que.tipo === 'texto' && ` · ${textoLineas(que.lineas)}`}
-            {que.tipo === 'foto' &&
-              grande &&
-              grande !== 'cargando' &&
-              ` · ${grande.ancho}×${grande.alto} · ${kb(grande.bytes)}`}
-          </span>
-          <button type="button" className="boton sin-fondo" onClick={cerrar}>
-            Cerrar
-          </button>
-        </div>
       </div>
     </div>
   )

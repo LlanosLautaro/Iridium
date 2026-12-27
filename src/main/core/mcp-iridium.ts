@@ -179,7 +179,9 @@ export const HERRAMIENTAS = [
         contexto: {
           type: 'string',
           description:
-            'Una o dos frases: cómo se llegó y dónde está el detalle (`archivo.md` › Título), sin copiarlo.',
+            'Una o dos frases: cómo se llegó y dónde está el detalle (`archivo.md` › Título), sin copiarlo. Lo que hay ' +
+            'que mirar, por su ruta con la carpeta (`evidencia/PR-I4/tarjeta.png`, `diseno/pantallas/tienda.html`): la ' +
+            'tarjeta lo muestra.',
         },
         comprobado: {
           type: 'string',

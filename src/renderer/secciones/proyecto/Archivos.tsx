@@ -19,6 +19,7 @@ import {
 } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
+import { SE_AGRANDA } from '../../ui/seAgranda'
 import { useDocsCambian } from './enlaces'
 import { LETRA, useGit } from './Git'
 import { BotonAtras } from './Lector'
@@ -269,7 +270,7 @@ export function VisorArchivo({
       )}
       {contenido?.tipo === 'imagen' && (
         <div className="imagen">
-          <img src={contenido.url} alt={archivo} />
+          <img src={contenido.url} alt={archivo.split('/').at(-1) ?? archivo} {...SE_AGRANDA} />
         </div>
       )}
       {aviso && <div className="archivos-aviso">{aviso}</div>}

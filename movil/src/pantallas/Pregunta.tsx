@@ -83,6 +83,7 @@ function MaquetaCitada({
   hayPc,
   alVer,
   alAbrir,
+  alFallar,
 }: {
   nombre: string
   archivo: string
@@ -90,6 +91,7 @@ function MaquetaCitada({
   hayPc: boolean
   alVer: (archivo: string) => void
   alAbrir: (archivo: string) => void
+  alFallar?: () => void
 }) {
   // Su miniatura se pide al abrir la pregunta y, si la PC no estaba, cuando vuelve.
   // biome-ignore lint/correctness/useExhaustiveDependencies: se pide por archivo, no con cada vuelta.
@@ -98,7 +100,7 @@ function MaquetaCitada({
   }, [archivo, hayPc])
   return (
     <button type="button" className="maq" onClick={() => alAbrir(archivo)}>
-      <Mini alta={false} imagen={imagen} />
+      <Mini alta={false} imagen={imagen} alFallar={alFallar} />
       <span className="cuerpo-m">{nombre}</span>
       <Icono nombre="chev" />
     </button>
@@ -111,13 +113,17 @@ function LoCitado({
   hayPc,
   alVer,
   alAbrir,
+  alFallar,
 }: {
   c: CitadoCelular
   imagenes: (archivo: string) => ImagenMaqueta
   hayPc: boolean
   alVer: (archivo: string) => void
   alAbrir: (archivo: string) => void
+  alFallar: (archivo: string) => void
 }) {
+  // La que la PC no pudo mandar o está dañada no deja un cuadro roto, como en el chat (T-322).
+  const capturas = (c.capturas ?? []).filter((ruta) => imagenes(ruta) !== null)
   return (
     <div className="citado-q citado-cel">
       {c.maquetas.length > 0 && (
@@ -150,6 +156,23 @@ function LoCitado({
                   )}
                 </>
               )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {capturas.length > 0 && (
+        <ul className="maquetas-cel" aria-label="Imágenes citadas">
+          {capturas.map((ruta) => (
+            <li key={ruta} className="se-abre">
+              <MaquetaCitada
+                nombre={ruta.split('/').pop() ?? ruta}
+                archivo={ruta}
+                imagen={imagenes(ruta)}
+                hayPc={hayPc}
+                alVer={alVer}
+                alAbrir={alAbrir}
+                alFallar={() => alFallar(ruta)}
+              />
             </li>
           ))}
         </ul>
@@ -191,6 +214,7 @@ export function Pregunta({
   imagenes,
   alVerMaqueta,
   alAbrirMaqueta,
+  alFallarImagen,
 }: {
   q: PreguntaEntera
   /** Ya va una respuesta suya en la cola. */
@@ -205,6 +229,8 @@ export function Pregunta({
   imagenes: (archivo: string) => ImagenMaqueta
   alVerMaqueta: (archivo: string) => void
   alAbrirMaqueta: (archivo: string) => void
+  /** Una imagen citada llegó dañada. */
+  alFallarImagen: (archivo: string) => void
 }) {
   const [b, setB] = useState<BorradorCelular | null>(null)
   const [detalles, setDetalles] = useState(false)
@@ -286,6 +312,7 @@ export function Pregunta({
             hayPc={sinPc === null}
             alVer={alVerMaqueta}
             alAbrir={alAbrirMaqueta}
+            alFallar={alFallarImagen}
           />
         )}
         {(enEspera || q.estado === 'respondida') && (

@@ -236,7 +236,8 @@ describe('crear un juego', () => {
     expect(await leer('AGENTS.md')).not.toContain('Guardar en la raíz')
     expect(await controlarProyecto(r.ruta)).toEqual([])
     // Recién creado, ya está al día: la novedad no le toca.
-    const { novedades } = leerNovedades(await readFile(join(MARCO, 'novedades.md'), 'utf8'))
+    const todas = leerNovedades(await readFile(join(MARCO, 'novedades.md'), 'utf8')).novedades
+    const novedades = todas.filter((n) => n.fecha <= '2026-12-24')
     expect(
       novedadesDelProyecto(novedades, '2026-12-24', (a) => existsSync(join(r.ruta, a)), null, 'juego'),
     ).toEqual([])

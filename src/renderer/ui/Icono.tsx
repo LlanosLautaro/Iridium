@@ -247,6 +247,10 @@ const TRAZOS = {
     </>
   ),
   mas: <path d="M12 5v14M5 12h14" />,
+  // El visor de una imagen (R-233).
+  menos: <path d="M5 12h14" />,
+  maximizar: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
+  achicar: <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />,
   // La sección de la carpeta de una mascota propia (frente Mascotas, MS-W3), como en las maquetas.
   mascota: (
     <>

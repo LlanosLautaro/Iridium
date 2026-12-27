@@ -1918,8 +1918,9 @@ En el celular faltaban señales de que la IA trabaja: el chat no decía que hab�
 Hecho el 2026-12-25: el chat, un proyecto y la lista dicen todo lo que trabaja y lo que se espera, y se ponen al día solos (app 0.26.0, con la próxima versión de Iridium). Comprobado en `evidencia/AN-I18.md`; lo miras en Q-581.
 
 ## T-352 — Una pregunta muestra lo que te pide mirar
-Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-25 · Origen: R-228
+Estado: hecho · Frente: Preguntas · Fecha: 2026-12-25 · Origen: R-228
 Q-547 te pidió mirar los estilos y los movimientos sin mostrarlos, y pensaste que hablaba de otra cosa. La tarjeta muestra las maquetas de Diseño que cita una pregunta, pero no una captura cualquiera del proyecto, como las del evaluador. Que las muestre en la Bandeja y en el celular; y que el framework pida citar lo que hay que mirar en toda prueba de algo que se ve, con su aviso en el control.
+Hecho el 2026-12-26: la tarjeta muestra hasta seis imágenes citadas por su ruta, en la PC y en el celular (app 0.27.0), y un clic las abre en grande. El framework dice cómo citar cada cosa que se mira, y el control marca la imagen que no está y la prueba que no muestra ninguna de sus capturas (D-424).
 
 ## T-353 — No se ve qué encargos trabajan o esperan
 Estado: hecho · Frente: En paralelo · Idea: pedido · Fecha: 2026-12-25
@@ -2018,3 +2019,7 @@ Medido el 2026-12-26 en un juego. Chat del proyecto: hubo 2 despertares, con la 
 Evaluada el 2026-12-26: mediano, del frente En paralelo; no necesita nada tuyo. La contrastó otra IA y llegó a lo mismo.
 Recomendación: rechazar — gastaría más y el Director perdería la vista de conjunto; lo que buscas se logra mejor con un arranque más liviano (T-363, T-366) y con entregas que digan qué se probó (T-365). Valdría volver a mirarla si aparecen encargos cortos y seguidos sobre los mismos archivos, con el chat anterior liviano.
 Rechazada el 2026-12-26 por el usuario.
+
+## T-369 — Citar un modelo 3D de un plugin
+Estado: pendiente · Frente: Plugins · Fecha: 2026-12-26 · Origen: R-234
+La IA nombra en una pregunta o en el chat un modelo 3D que muestra un plugin del proyecto, y no hay forma de verlo desde ahí. Un plugin tampoco sabe abrirse en algo puntual: hoy solo recibe que se abrió su sección. Las opciones están en la pregunta.

@@ -405,6 +405,12 @@ export class DocumentosProyecto {
     })
   }
 
+  /** La imagen del proyecto que nombra una ruta, desde la raíz o desde `docs/`; null si no está (T-352). */
+  imagenCitada(ruta: string): ParaMirar | null {
+    const p = this.mirar(ruta) ?? this.mirar(`docs/${ruta}`)
+    return p && !p.maqueta ? p : null
+  }
+
   /** Un tramo en línea (el contexto de una pregunta) con los códigos y las citas como enlaces. */
   enLinea(texto: string, documento: string): string {
     return texto === '' ? '' : renderizarEnLinea(texto, this.entorno(documento, false))

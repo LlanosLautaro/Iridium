@@ -1,13 +1,15 @@
 // El control de un proyecto (frente Orden, OR-2): junta lo que lee y lo corre. Solo en proyectos con framework
 // (`docs/README.md` con `**Framework:**`); en los demás devuelve null. Nunca escribe nada.
-import { readdir, readFile } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { ARCHIVO_APK, CARPETA_APK } from '../core/apk-proyecto'
 import { RUTA_BIBLIOTECA_EN_REPO } from '../core/biblioteca'
 import { type ArchivosControl, type Aviso, correrControl, tieneFramework } from '../core/control'
+import { imagenesDePregunta } from '../core/control/preguntas'
 import type { ArchivoLeido } from '../core/control/tipos'
 import { leerFrentes, nombreDeModulo } from '../core/mapa'
 import { RUTA_NOVEDADES_EN_REPO } from '../core/novedades-framework'
+import { leerPreguntas } from '../core/visor/preguntas'
 import { leerArchivosDiseno } from '../infra/diseno/archivos'
 import { leerFichas } from '../infra/plugins'
 
@@ -84,7 +86,25 @@ export async function leerArchivosControl(ruta: string): Promise<ArchivosControl
     })),
     apk: await leerCarpetaApk(ruta),
     evidencia: await archivosDe(join(docs, 'evidencia'), 'evidencia'),
+    imagenesQueFaltan: await imagenesQueFaltan(ruta, estados),
   }
+}
+
+/** Las imágenes que citan las preguntas y no están, ni desde la raíz ni desde `docs/` (T-352). */
+async function imagenesQueFaltan(ruta: string, estados: readonly ArchivoLeido[]): Promise<Set<string>> {
+  const citadas = estados.flatMap((e) => leerPreguntas(e.texto)).flatMap(imagenesDePregunta)
+  const esta = (r: string) =>
+    stat(r).then(
+      (s) => s.isFile(),
+      () => false,
+    )
+  const r = new Set<string>()
+  for (const c of new Set(citadas)) {
+    // Una ruta entera no se busca: la tarjeta muestra solo lo del proyecto, y el control no sale de él.
+    if (/^([a-z]:|\/)/i.test(c) || c.split('/').includes('..')) continue
+    if (!(await esta(join(ruta, c))) && !(await esta(join(ruta, 'docs', c)))) r.add(c)
+  }
+  return r
 }
 
 /** Todos los archivos de una carpeta, relativos con `/` y con `prefijo` adelante (`evidencia/PR-I4/a.png`). */

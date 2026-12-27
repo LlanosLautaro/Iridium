@@ -3,13 +3,20 @@
 import { esCaptura } from '../../../compartido/captura-juego'
 import { tipoDeFicha } from '../../../compartido/tipos-proyecto'
 import { queFallaEnPregunta } from '../cabezas'
-import { maquetasCitadas } from '../citado'
-import { avisosDeInforme, informeCitado, NOVEDAD_GASTO } from '../comprobado'
-import { TIPOS_PREGUNTA } from '../pendientes'
+import { capturasCitadas, maquetasCitadas, sitiosCitados } from '../citado'
+import { avisosDeInforme, informeCitado, leerInforme, NOVEDAD_GASTO } from '../comprobado'
+import { leerTipo, TIPOS_PREGUNTA } from '../pendientes'
 import { partesDelContexto } from '../responder'
 import { lineasFueraDeCodigo, partirLineas, titulos } from '../visor/lineas'
-import { leerOpciones, leerPreguntas } from '../visor/preguntas'
-import { type ArchivoLeido, type ArchivosDiseno, type Aviso, type Regla, sinAcentos } from './tipos'
+import { leerOpciones, leerPreguntas, type PreguntaLeida } from '../visor/preguntas'
+import {
+  type ArchivoLeido,
+  type ArchivosControl,
+  type ArchivosDiseno,
+  type Aviso,
+  type Regla,
+  sinAcentos,
+} from './tipos'
 
 const SECCION = /^preguntas abiertas\b/i
 const ITEM = /^ ?[-*+][ \t]+(.*)$/
@@ -234,7 +241,54 @@ export const reglaPreguntas: Regla = (a) => {
     ...avisosDeEstado(e, frentes, vistas, alDia),
     ...maquetasQueFaltan(e, a.diseno ?? null, tipoDeFicha(a.ficha) === 'juego'),
     ...comprobadosQueFaltan(e, a.documentos ?? []),
+    ...loQueNoSeVe(e, a, alDiaConNovedad(readme, NOVEDAD_A_LA_VISTA)),
   ])
+}
+
+/** La novedad del framework que pide que una prueba muestre lo que manda a mirar (T-352, R-228, R-234). */
+export const NOVEDAD_A_LA_VISTA = {
+  fecha: '2026-12-26',
+  titulo: 'Una prueba muestra lo que pide mirar',
+}
+
+const textosDe = (q: PreguntaLeida) => [
+  q.pregunta,
+  q.contexto,
+  ...q.opciones.map((o) => `${o.texto} ${o.cambia ?? ''}`),
+]
+
+/** Las imágenes que cita una pregunta por su ruta; una tarea no cuenta: puede pedir que se dejen ahí. */
+export function imagenesDePregunta(q: PreguntaLeida): string[] {
+  return /^(tarea|formulario)/i.test(leerTipo(q.contexto).tipo)
+    ? []
+    : capturasCitadas(textosDe(q)).filter((r) => !/(^|\/)diseno\/app-hoy\//i.test(r))
+}
+
+/**
+ * Lo que una pregunta manda a mirar y la tarjeta no puede mostrar (T-352): una imagen citada que no está y, desde la
+ * novedad, una prueba cuyo informe tiene capturas y que no muestra ninguna, ni una maqueta ni un sitio.
+ */
+function loQueNoSeVe(e: ArchivoLeido, a: ArchivosControl, alDia: boolean): Aviso[] {
+  const avisos: Aviso[] = []
+  for (const q of leerPreguntas(e.texto)) {
+    const av = (texto: string) =>
+      avisos.push({ regla: 'preguntas', archivo: e.ruta, linea: q.linea + 1, texto: `${q.codigo}: ${texto}` })
+    for (const r of imagenesDePregunta(q))
+      if (a.imagenesQueFaltan?.has(r))
+        av(`cita la imagen \`${r}\`, que no está en el proyecto: corrige la ruta o sácala`)
+    if (!alDia || !/^prueba/i.test(leerTipo(q.contexto).tipo)) continue
+    const informe = informeCitado(partesDelContexto(q.contexto).comprobado)
+    const texto = informe
+      ? (a.documentos ?? []).find((d) => d.ruta.toLowerCase() === `docs/${informe}`.toLowerCase())?.texto
+      : null
+    if (!texto || !leerInforme(texto).criterios.some((c) => c.capturas.length > 0)) continue
+    const t = textosDe(q)
+    if (capturasCitadas(t).length + maquetasCitadas(t).length + sitiosCitados(t).length === 0)
+      av(
+        `pide mirar algo y no lo muestra: cita en el \`Contexto:\` una o dos capturas de \`${informe}\` por su ruta (\`evidencia/…/x.png\`)`,
+      )
+  }
+  return avisos
 }
 
 /**

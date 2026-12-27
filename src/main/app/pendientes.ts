@@ -19,6 +19,7 @@ import { type Borrador, borradorVacio, PROVISIONAL, tieneAlgo } from '../../comp
 import { tipoDeFicha } from '../../compartido/tipos-proyecto'
 import type { ContenidoDocumento, ScriptVista } from '../../compartido/visor'
 import {
+  capturasCitadas,
   dibujoDe,
   loQueSeDecide,
   maquetasCitadas,
@@ -26,6 +27,7 @@ import {
   recortarParaVer,
   sitioDe,
   sitiosCitados,
+  TOPE_CAPTURAS_CITADAS,
   TOPE_DIBUJOS,
   TOPE_MAQUETAS,
   TOPE_SITIOS,
@@ -350,7 +352,7 @@ async function disenoDe(ruta: string, d: DocumentosProyecto): Promise<DisenoDelP
 }
 
 /**
- * Lo que cita la pregunta y se mira (T-222, D-332): las maquetas por su ruta, los diagramas y dibujos de las secciones
+ * Lo que cita la pregunta y se mira (T-222, D-332): las maquetas y las imágenes por su ruta, los diagramas y dibujos de las secciones
  * citadas y los sitios, con los topes de la propuesta. Lo que pasa del tope de dibujos queda en la cita plegada.
  */
 function citadoDe(
@@ -369,6 +371,14 @@ function citadoDe(
       nombre: nombreDeMaqueta(archivo, diseno.nombres),
       falta: !diseno.archivos.has(archivo.toLowerCase()),
     }))
+  const capturas: CitadoAVista['capturas'] = []
+  for (const cual of capturasCitadas(textos)) {
+    const p = capturas.length < TOPE_CAPTURAS_CITADAS ? d.imagenCitada(cual) : null
+    if (!p || capturas.some((x) => x.ruta === p.ruta)) continue
+    // Una captura del juego ya va con las maquetas (T-347).
+    if (diseno.juego && /^docs\/diseno\/app-hoy\/[^/]+$/i.test(p.ruta)) continue
+    capturas.push({ ruta: p.ruta, src: p.src })
+  }
   const dibujos: CitadoAVista['dibujos'] = []
   const vistas = new Set<string>()
   for (const texto of textos)
@@ -390,7 +400,7 @@ function citadoDe(
   const sitios = sitiosCitados(textos)
     .slice(0, TOPE_SITIOS)
     .map((url) => ({ url, sitio: sitioDe(url) }))
-  return { maquetas, dibujos, sitios }
+  return { maquetas, capturas, dibujos, sitios }
 }
 
 /**

@@ -95,9 +95,9 @@ test('una imagen de Docs se abre en grande y se cierra (R-220)', async () => {
     await win.keyboard.press('Enter')
     await expect(visor).toBeVisible()
     // Tab no sale del cuadro.
-    for (let i = 0; i < 3; i++) {
+    for (const nombre of ['Acercar', 'Maximizar', 'Cerrar', 'Acercar']) {
       await win.keyboard.press('Tab')
-      await expect(visor.getByRole('button', { name: 'Cerrar' })).toBeFocused()
+      await expect(visor.getByRole('button', { name: nombre })).toBeFocused()
     }
     await win.mouse.click(5, 450)
     await expect(visor).toHaveCount(0)

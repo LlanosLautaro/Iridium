@@ -754,6 +754,49 @@
   margin: 0 auto;
   object-fit: contain;
 }
+.visor-adjunto.maximizada {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  padding: var(--esp-3);
+  gap: var(--esp-2);
+  border-radius: 0;
+}
+/* La foto y su zoom (R-233): el margen automático la centra sin cortarla cuando no entra */
+.foto-zoom {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.foto-zoom img {
+  flex: none;
+  margin: auto;
+  cursor: zoom-in;
+  user-select: none;
+}
+.foto-zoom.acercada img {
+  cursor: grab;
+}
+.foto-zoom.acercada:active img {
+  cursor: grabbing;
+}
+.maximizada .foto-zoom {
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.zoom-visor {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--esp-1);
+}
+.cuanto-zoom {
+  min-width: 6ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 .visor-adjunto.texto {
   width: min(90vw, 900px);
 }
@@ -770,6 +813,10 @@
   align-items: center;
 }
 .visor-adjunto .pie-visor {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   margin-right: auto;
 }
 .chat {

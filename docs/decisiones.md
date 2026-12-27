@@ -339,6 +339,7 @@
 | D-421 | 2026-12-26 | En paralelo | PA-I26 | La conversación de un frente cambia solo cuando terminó una parte: al recibir la carpeta del proyecto que esperaba | reemplazada en parte por D-422 |
 | D-422 | 2026-12-26 | En paralelo | PA-I27 | Con la caché vencida y la conversación pesada, un frente sigue siempre en otra, vuelva por lo que vuelva | vigente |
 | D-423 | 2026-12-26 | En paralelo | PA-I28 | Un encargo se entrega con partes fijas que Iridium revisa sin IA, y su IA lee una guía corta en lugar del framework entero | vigente |
+| D-424 | 2026-12-26 | Preguntas | 10 | Una pregunta muestra las imágenes que cita, y cada cosa que se mira se cita de una sola forma | vigente |
 
 ---
 
@@ -7492,3 +7493,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo que nadie comprobó se ve siempre y no depende de que la IA se acuerde de contarlo. La guía es parte del mismo framework y cita sus secciones, así no dicen cosas distintas.
 
 **Consecuencias:** Precisa D-414 y D-416. Los encargos cerrados antes conservan su resumen. Un cambio en los formatos del framework que use un encargo se revisa también en `referencias/encargo.md`. Se vuelve a mirar si las IA llenan las partes por cumplir, si el cierre se rechaza muchas veces o si aparecen más errores de formato en los frentes.
+
+## D-424 — Una pregunta muestra las imágenes que cita, y cada cosa que se mira se cita de una sola forma
+
+- **Fecha:** 2026-12-26
+- **Ámbito:** Preguntas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** En R-228 y R-234 una pregunta te mandaba a mirar capturas y solo se leía su ruta. La tarjeta mostraba maquetas, dibujos y sitios, pero no una imagen cualquiera del proyecto. Pediste estandarizar las referencias.
+
+**Opciones consideradas:**
+1. Un formato nuevo para adjuntar imágenes a una pregunta: explícito, pero las preguntas que ya las nombran seguirían sin mostrarlas
+2. Reconocer la ruta de la imagen como ya se hace con las maquetas y en el chat (elegida): sirve también para las preguntas ya escritas
+
+**Decisión:** Una imagen se cita por su ruta con la carpeta, entre comillas invertidas, desde docs/ o la raíz. La tarjeta la muestra en la PC y en el celular, hasta seis. El framework tiene una sola forma para cada cosa: imagen, pantalla, sitio y sección. El control marca la imagen que no está y la prueba cuyo informe tiene capturas y no muestra ninguna.
+
+**Motivo:** Una pregunta se contesta sin salir a buscar de qué habla, y la IA no tiene que aprender un formato más.
+
+**Consecuencias:** Precisa D-332. Los proyectos lo cumplen al ponerse al día con la novedad del 2026-12-26. Los modelos 3D y lo que muestra un plugin quedan afuera hasta que elijas cómo.

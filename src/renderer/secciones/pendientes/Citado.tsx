@@ -10,6 +10,7 @@ import type { CitadoAVista, Destino, VistaDeSitio } from '../../../compartido/pu
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import { clicAfueraDeLaCaptura, PasarCaptura } from '../../ui/PasarCaptura'
+import { SE_AGRANDA } from '../../ui/seAgranda'
 
 /** Para qué tamaño se dibujan las maquetas (como en Diseño, `Miniatura.tsx`). */
 const ANCHO_MAQUETA = 1440
@@ -240,6 +241,38 @@ function Sitio({ url, sitio }: { url: string; sitio: string }) {
   )
 }
 
+/** Las imágenes del proyecto que cita (T-352, R-234); un clic la abre en grande (`marco/ImagenEnGrande.tsx`). */
+function Capturas({ capturas: citadas }: { capturas: CitadoAVista['capturas'] }) {
+  // Una dañada no se cuenta ni se muestra (lo encontró el evaluador).
+  const [danadas, setDanadas] = useState<string[]>([])
+  const capturas = citadas.filter((c) => !danadas.includes(c.src))
+  if (capturas.length === 0) return null
+  return (
+    <div>
+      <div className="cab-citado">
+        <span className="que">{capturas.length === 1 ? '1 imagen' : `${capturas.length} imágenes`}</span>
+      </div>
+      <div className="mirar-chat">
+        {capturas.map((c) => {
+          const nombre = c.ruta.split('/').at(-1) ?? c.ruta
+          return (
+            <img
+              key={c.src}
+              src={c.src}
+              alt={nombre}
+              data-ruta={c.ruta}
+              loading="lazy"
+              onError={() => setDanadas((x) => [...x, c.src])}
+              {...SE_AGRANDA}
+              title={`Ver en grande: ${c.ruta}`}
+            />
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 /** Lo citado a la vista de una pregunta; nada si no cita nada que se mire. */
 export function LoCitado({
   ruta,
@@ -250,11 +283,12 @@ export function LoCitado({
   citado: CitadoAVista
   abrirDoc: (d: Destino) => void
 }) {
-  const { maquetas, dibujos, sitios } = citado
-  if (maquetas.length + dibujos.length + sitios.length === 0) return null
+  const { maquetas, capturas, dibujos, sitios } = citado
+  if (maquetas.length + capturas.length + dibujos.length + sitios.length === 0) return null
   return (
     <div className="citado-q">
       {maquetas.length > 0 && <Maquetas ruta={ruta} maquetas={maquetas} />}
+      {capturas.length > 0 && <Capturas capturas={capturas} />}
       {dibujos.map((d) => (
         <div key={`${d.ruta}#${d.ancla}`} className="dibujo-citado">
           <div className="cab-citado">

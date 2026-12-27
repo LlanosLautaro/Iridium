@@ -102,6 +102,10 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-26, tus comentarios de la Revisión (R-228, R-233, R-234, R-236):** la tarjeta de una pregunta muestra las imágenes que cita por su ruta, en la PC y en el celular (T-352, D-424; app 0.27.0), y el control marca la que no está. La imagen en grande tiene Maximizar y zoom, en todos los lugares donde se abre, y ahora también se abre desde Archivos. Los modelos 3D de un plugin esperan tu elección (Q-586, T-369). Informe: `evidencia/T-352.md`.
+
+**2026-12-25, el chat tiene una pestaña por frente (T-354, tu R-229, D-420):** (movido de `estado.md` el 2026-12-26) el Director va fijo; después, cada frente con su marca si trabaja, espera algo o te falta leerlo. Las que no entran bajan a otro renglón, como elegiste en Q-584. Un encargo que termina deja su pestaña para que leas qué hizo, hasta que la cierras. Reemplaza al selector. Lo miras en Q-585.
+
 **2026-12-26, las pestañas del chat al cambiar de proyecto (tu R-232):** quedaban las del proyecto anterior hasta terminar de leer las del nuevo. Ahora se ven enseguida las que ya se conocían de ese proyecto, o ninguna si es la primera vez, y la lectura ya no revisa en el disco qué frentes chocan, que ahí no hacía falta. Lo mismo en Frentes › Ahora.
 
 **2026-12-26, «Cerrar cuando termine» con los encargos:** si lo último en terminar era un programa de un encargo (Unreal, Blender) y no una IA, Iridium no se enteraba y quedaba abierto; lo mismo con apagar la PC. Ahora cierra. Lo que faltaba sigue solo al volver a abrir. Prueba: `pa16-encargos.spec.ts`.

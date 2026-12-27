@@ -19,6 +19,7 @@ import type {
   Entrada,
   FichaSesion,
   PedidoSeguir,
+  PendienteVista,
   TarjetaProyecto,
 } from '../../src/compartido/puente'
 import type { PasoVivo } from '../../src/main/app/celular'
@@ -210,7 +211,30 @@ test.afterAll(async () => {
   await navegador?.close()
 })
 
+/** Las preguntas abiertas de Alfa. */
+let abiertas: PendienteVista[] = []
+const conCaptura = (...rutas: string[]) =>
+  ({
+    codigo: 'Q-1',
+    pregunta: 'Mira la tarjeta',
+    tipo: 'prueba',
+    frena: false,
+    estado: 'sin-responder',
+    frente: null,
+    paraProbar: false,
+    enPausa: false,
+    contextoHtml: '',
+    decideHtml: '',
+    opciones: [],
+    puntos: ['Se entiende'],
+    borrador: { opcion: null, otro: '', nota: '', marcas: [false], notas: [''] },
+    huella: 'h',
+    provisional: false,
+    citado: { maquetas: [], capturas: rutas.map((ruta) => ({ ruta, src: '' })), dibujos: [], sitios: [] },
+  }) as unknown as PendienteVista
+
 test.beforeEach(async () => {
+  abiertas = []
   dir = await mkdtemp(join(tmpdir(), 'iridium-movil-chat-'))
   conv = new ConversacionFalsa()
   ideas = null
@@ -226,10 +250,13 @@ test.beforeEach(async () => {
     proyectos: async () => ({
       tipo: 'lista',
       raiz: 'C:\\Proyectos',
-      proyectos: [tarjeta('Alfa'), tarjeta('Beta')],
+      proyectos: [
+        tarjeta('Alfa', { preguntas: { sinResponder: abiertas.length, frenan: 0, respondidas: 0 } }),
+        tarjeta('Beta'),
+      ],
       iridium: { carpeta: '', ideas, skills: null, mudanza: null },
     }),
-    preguntas: async (ruta) => ({ tipo: 'ok', ruta, pendientes: [] }),
+    preguntas: async (ruta) => ({ tipo: 'ok', ruta, pendientes: ruta === RUTA ? abiertas : [] }),
     responder: async () => ({ tipo: 'no-esta' }),
     ideas: async () => ({ tipo: 'ok', ideas: [] }),
     anotar: async () => ({ tipo: 'error', mensaje: 'sin ideas' }),
@@ -425,6 +452,54 @@ pnpm test --run tests/una-prueba-con-un-nombre-bastante-largo.test.ts
   await pagina.getByRole('button', { name: 'Conversaciones anteriores' }).click()
   await pagina.getByRole('button', { name: 'Volver' }).click()
   await expect(pagina.getByLabel('Mensaje para la IA')).toHaveValue('Lo miro y te digo')
+})
+
+test('una pregunta muestra la imagen que cita, y tocarla la abre entera (T-352)', async () => {
+  const pedidas: string[] = []
+  Object.assign(conv.para, {
+    imagen: async (_: string, cual: string, tam: string) => {
+      pedidas.push(`${tam} ${cual}`)
+      if (cual.includes('danada')) return 'data:image/png;base64,AAAA'
+      if (cual.includes('no-se-pudo')) return null
+      return `data:image/png;base64,${PNG.toString('base64')}`
+    },
+  })
+  abiertas = [conCaptura('docs/evidencia/T-1/claro.png', 'docs/danada.png', 'docs/no-se-pudo.png')]
+  await emparejar()
+  await pagina
+    .getByRole('navigation', { name: 'Secciones' })
+    .getByRole('button', { name: /Bandeja/ })
+    .click()
+  await pagina.locator('.q', { hasText: 'Mira la tarjeta' }).click()
+  const citadas = pagina.getByRole('list', { name: 'Imágenes citadas' })
+  // La dañada y la que la PC no pudo mandar no dejan su cuadro (lo encontró el evaluador).
+  await expect(citadas.locator('li')).toHaveCount(1)
+  await expect(citadas.locator('img')).toHaveCount(1)
+  await pagina.screenshot({ path: 'test-results/t352-movil.png' })
+  await citadas.getByRole('button', { name: 'claro.png' }).click()
+  await expect(pagina.getByRole('img', { name: 'La imagen claro.png' })).toBeVisible()
+  // Ni se ofrecen abajo, al tener la buena abierta.
+  await expect(pagina.locator('.encima').getByText(/danada|no-se-pudo/)).toHaveCount(0)
+  await pagina.screenshot({ path: 'test-results/t352-movil-entera.png' })
+  await pagina.goBack()
+  await expect(pagina.locator('.encima')).toHaveCount(0)
+  expect(pedidas.filter((p) => p.includes('claro'))).toEqual([
+    'mini docs/evidencia/T-1/claro.png',
+    'entera docs/evidencia/T-1/claro.png',
+  ])
+})
+
+test('si todas las imágenes que cita están dañadas, no queda ni la lista vacía (T-352)', async () => {
+  Object.assign(conv.para, { imagen: async () => 'data:image/png;base64,AAAA' })
+  abiertas = [conCaptura('docs/danada.png', 'docs/otra.png')]
+  await emparejar()
+  await pagina
+    .getByRole('navigation', { name: 'Secciones' })
+    .getByRole('button', { name: /Bandeja/ })
+    .click()
+  await pagina.locator('.q', { hasText: 'Mira la tarjeta' }).click()
+  await expect(pagina.getByText('Se entiende')).toBeVisible()
+  await expect(pagina.locator('.maquetas-cel')).toHaveCount(0)
 })
 
 test('lo que nombra la IA se ve debajo del renglón, y tocarlo lo abre entero (T-322)', async () => {

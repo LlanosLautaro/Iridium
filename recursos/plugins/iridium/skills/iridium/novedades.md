@@ -146,3 +146,7 @@ Una pantalla ya no se mantiene dos veces, en HTML y en el motor (D-413; `SKILL.m
 ## 2026-12-25 — El instalador escondido no se queda esperando un cartel
 Solo si: scripts/actualizar.mjs
 Si Windows no soltaba un archivo de la versión de antes, el instalador escondido mostraba un cartel que nadie contestaba y la versión nueva no entraba. Si el proyecto arma su instalador con electron-builder, sumá `build/instalador.nsh` y su línea `include` en `nsis`, tal cual, de la receta `recetas/actualizacion-en-esta-pc.md` (paso 1). Si ya tiene un `include` propio o un `build/installer.nsh`, sumá esas macros a ese archivo. Vale desde el próximo armado; no hay nada para probar con el usuario.
+
+## 2026-12-26 — Una prueba muestra lo que pide mirar
+Solo si: docs/estado.md
+La tarjeta de una pregunta muestra, en la PC y en el celular, las imágenes del proyecto que cita por su ruta con la carpeta, entre comillas invertidas (`research/capturas/claro.jpg`, `evidencia/PR-I4/tarjeta.png`; `SKILL.md` › Las preguntas › Lo que se mira). El control marca la que no está, y la prueba con `Comprobado:` cuyo informe tiene capturas y no muestra ninguna. Repasá las `Q-n` abiertas: si una pide mirar algo que se ve y no lo cita así (nombra una carpeta, un archivo sin su carpeta o solo el informe), sumá a su `Contexto:` una o dos imágenes por su ruta, sin cambiar lo que se pregunta. Si todas lo muestran, no cambies nada.

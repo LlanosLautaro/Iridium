@@ -135,6 +135,7 @@ describe('el lector de novedades.md', () => {
       'Un juego se trabaja por frentes, sin hitos',
       'En un juego, la captura del motor reemplaza a la maqueta',
       'El instalador escondido no se queda esperando un cartel',
+      'Una prueba muestra lo que pide mirar',
     ])
   })
 })

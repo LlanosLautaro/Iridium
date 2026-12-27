@@ -591,13 +591,14 @@ export type VistasParaCelular = ReadonlyMap<string, VistaDeSitio>
  */
 export function citadoCelular(q: PendienteVista, vistas: VistasParaCelular): CitadoCelular | null {
   const c = q.citado
-  if (!c || c.maquetas.length + c.sitios.length === 0) return null
+  if (!c || c.maquetas.length + c.capturas.length + c.sitios.length === 0) return null
   return {
     maquetas: c.maquetas.map((m) => ({
       nombre: m.nombre,
       falta: m.falta,
       ...(m.falta ? {} : { archivo: m.archivo }),
     })),
+    ...(c.capturas.length > 0 ? { capturas: c.capturas.map((x) => x.ruta) } : {}),
     sitios: c.sitios.map((s) => {
       const v = vistas.get(s.url)
       if (v?.tipo !== 'ok') return { url: s.url, sitio: s.sitio }

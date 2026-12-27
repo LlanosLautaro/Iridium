@@ -732,7 +732,10 @@ export function App() {
     if (!vinculo || pedidasMaq.current.has(clave)) return
     pedidasMaq.current.add(clave)
     try {
-      const imagen = await pedirImagenMaqueta(vinculo, id, archivo, tam)
+      // Lo que cita una pregunta fuera de Diseño (T-352) viene con su ruta entera, y se pide como lo del chat.
+      const imagen = await (archivo.startsWith('docs/') || !/^(pantallas|versiones|app-hoy)\//i.test(archivo)
+        ? pedirImagenDelChat(vinculo, id, null, archivo, tam)
+        : pedirImagenMaqueta(vinculo, id, archivo, tam))
       setImagenesMaq((x) => ({ ...x, [clave]: imagen }))
     } catch (e) {
       pedidasMaq.current.delete(clave)
@@ -1412,9 +1415,12 @@ export function App() {
     const { q } = debajo
     const id = q.proyecto.id
     const citada = arriba?.tipo === 'citada' ? arriba.archivo : null
-    const maquetas = (q.citado?.maquetas ?? []).flatMap(({ archivo, nombre }) =>
-      archivo ? [{ archivo, nombre }] : [],
-    )
+    // La que la PC no pudo mandar, o llegó dañada, no se ofrece: ni en la pregunta ni al elegir otra en grande.
+    const capturas = (q.citado?.capturas ?? []).filter((a) => imagenesMaq[`${id}:mini:${a}`] !== null)
+    const maquetas = [
+      ...(q.citado?.maquetas ?? []).flatMap(({ archivo, nombre }) => (archivo ? [{ archivo, nombre }] : [])),
+      ...capturas.map((archivo) => ({ archivo, nombre: archivo.split('/').pop() ?? archivo })),
+    ]
     // La pregunta sigue puesta debajo de la maqueta: al volver está en el mismo lugar y con lo escrito.
     return (
       <div className="con-visor">
@@ -1433,11 +1439,13 @@ export function App() {
             imagenes={(archivo) => imagenesMaq[`${id}:mini:${archivo}`]}
             alVerMaqueta={(archivo) => void traerImagen(id, archivo, 'mini')}
             alAbrirMaqueta={(archivo) => verCitada(q, archivo)}
+            alFallarImagen={(archivo) => setImagenesMaq((x) => ({ ...x, [`${id}:mini:${archivo}`]: null }))}
           />
         </div>
         {citada !== null && (
           <div className="encima">
             <Visor
+              que={capturas.includes(citada) ? 'imagen' : 'maqueta'}
               nombre={maquetas.find((m) => m.archivo === citada)?.nombre ?? citada}
               linea={`${q.proyecto.nombre} · ${q.codigo}`}
               volverA="Volver a la pregunta"

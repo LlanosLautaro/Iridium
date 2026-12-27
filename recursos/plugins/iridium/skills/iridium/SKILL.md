@@ -247,7 +247,13 @@ Todo lo que esperás del usuario es una `Q-n`: una decisión, una prueba, un mat
 - **Pruebas y tareas:** solo casillas, un `- [ ]` corto por cosa (la acción y lo que tiene que pasar), **sin** `Opciones:`: la casilla sin marcar y su nota ya dicen qué falló.
 - **Lo que ya comprobó otra IA** (D-341): una prueba que pasó por el evaluador aparte lleva, debajo del `Contexto:`, ``Comprobado: `evidencia/PR-I4.md` `` (relativo a `docs/`). La Bandeja y el celular no muestran el informe (D-356): el usuario ve solo sus casillas, que son lo que el evaluador no pudo comprobar, lo que necesita su ojo o su mundo real. El informe queda en `docs/evidencia/` para medir el evaluador. El informe y cómo se hace, en `referencias/evaluador.md`; el control marca un `Comprobado:` cuyo informe no está.
 - **Se acorta el contexto, nunca el formato:** el `Contexto:` cita el detalle (`ux/…` › Q-n) en vez de copiarlo.
-- **Lo que se mira, citalo para que se vea** (D-332): si la pregunta es sobre una pantalla, citá su maqueta por la ruta (`diseno/pantallas/tienda.html`); si pide bajar algo, el enlace entero (`https://…`); un recorrido o un wireframe, por su sección (`04-ux.md` › F-12). Iridium los muestra a la vista en la tarjeta, cada cosa en su cuadro (hasta 4 maquetas, 2 dibujos y 3 sitios), sin formato nuevo. Una maqueta citada que no está, el control la marca.
+- **Lo que se mira, citalo para que se vea** (D-332, D-424). Una sola forma por cosa, y Iridium la muestra a la vista en la tarjeta, en la PC y en el celular (un dibujo de una sección, solo en la PC):
+  - una **imagen o captura**, por su ruta con la carpeta, entre comillas invertidas, desde `docs/` o desde la raíz del proyecto (`research/capturas/claro.jpg`, `evidencia/PR-I4/tarjeta.png`): hasta 6, png, jpg, webp, gif o svg. Nunca la carpeta sola, ni «ver las capturas del informe»;
+  - una **pantalla**, por la ruta de su maqueta (`diseno/pantallas/tienda.html`): hasta 4;
+  - un **sitio** o algo para bajar, con el enlace entero (`https://…`): hasta 3;
+  - un **recorrido o un wireframe**, por su sección (`04-ux.md` › F-12): hasta 2;
+  - un **modelo 3D, un sonido o lo que muestra un plugin**: todavía no se ve en la tarjeta. Citá una captura suya y decí en qué sección del proyecto está («en Modelos, la mochila»).
+  Una prueba de algo que se ve lleva siempre una: si pasó por el evaluador, una o dos de sus capturas. El título dice dónde mirar («en la app», «en estas capturas»). El control marca la maqueta o la imagen citada que no está, y la prueba cuyo informe tiene capturas y no muestra ninguna. En una **tarea**, la ruta de una imagen puede ser donde el usuario la tiene que dejar: no se marca.
 - El número lo da Iridium (› Códigos y citas › Los números); sin él, es el más alto del proyecto + 1 (mirá los `estado.md` y `respuestas/`). Nunca se reutiliza. Si la pregunta cambia (no una errata), lleva otro número: el viejo puede tener respuesta.
 
 ### Las respuestas: `docs/respuestas/Q-n.md`

@@ -57,8 +57,8 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
-**2026-12-25, el chat tiene una pestaña por frente (T-354, tu R-229, D-420):** el Director va fijo; después, cada frente con su marca si trabaja, espera algo o te falta leerlo. Las que no entran bajan a otro renglón, como elegiste en Q-584. Un encargo que termina deja su pestaña para que leas qué hizo, hasta que la cierras. Reemplaza al selector. Lo miras en Q-585.
 **2026-12-26, tus ideas aprobadas ya están en la ruta de su frente:** T-342 (seguir con Codex sin uso de Claude), T-344 (un frente que espera a otro), T-346 (F8 en juegos), T-349 (un mouse propio para la IA), T-360 (los mensajes de Iridium a un frente), T-361, T-362 y T-364 (guías para la Biblioteca) y T-363 (el framework más liviano). Siguen sin tu sí o tu no T-338, T-350, T-355, T-356 y T-357; recomiendo aprobarlas.
+**2026-12-26, tus comentarios de la Revisión, resueltos (R-228, R-233, R-234, R-236):** una pregunta muestra las imágenes que cita, en la PC y en el celular (T-352, D-424), y una imagen en grande se maximiza y se acerca, también en Archivos. Para los modelos 3D de un plugin, eliges en Q-586.
 **2026-12-26, los encargos se entregan ordenados (T-365, T-366, D-423):** la IA de un encargo dice siempre las mismas partes, Iridium no la deja cerrar si falta algo, y el Director compara con lo que encargó. Además lee una guía corta, no el framework entero.
 **2026-12-26, Biblioteca, terminado (1.19.0):** los catálogos de estilos y movimientos se ven bien también con el contraste alto de Windows y con la letra grande, y un archivo mal escrito ahora lo dice. Toca la ronda de UX (T-359).
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
@@ -105,7 +105,7 @@
   C) Ninguna, quedan en la PC — la lista termina en el chat general, y el celular queda para decidir, conversar y mirar
 - **Q-559 — Mira en tu celular lo nuevo de la app, con la versión nueva**
   Tipo: prueba · Frente: Android
-  Contexto: Junta lo que quedaba de Q-553, Q-555, Q-556, Q-557 y Q-558: que funcione ya lo comprobó otra IA en un Android emulado con la IA de verdad (`evidencia/Q-557.md` y los de las otras cuatro), y aquí queda solo si te sirve. Actualiza Iridium en la PC y después la app del celular (0.21.2, te la ofrece en Proyectos). Para ver una maqueta, abre en la Bandeja del celular una pregunta que la tenga.
+  Contexto: Junta lo que quedaba de Q-553, Q-555, Q-556, Q-557 y Q-558: que funcione ya lo comprobó otra IA en un Android emulado con la IA de verdad (`evidencia/Q-557.md` y los de las otras cuatro), y aquí queda solo si te sirve. Actualiza Iridium en la PC y después la app del celular (0.21.2, te la ofrece en Proyectos). Para ver una maqueta, abre en la Bandeja del celular una pregunta que la tenga. Así se ve: `evidencia/Q-553/nueva-en-blanco.png`.
   Comprobado: `evidencia/Q-553.md`
   - [ ] En Chat, encontraste el ＋ sin buscarlo y se entiende que abre una conversación nueva
   - [ ] Una idea tuya larga, con foto, se lee cómoda y te alcanza para aprobarla o rechazarla sin ir a la PC
@@ -116,32 +116,32 @@
   - [ ] Lo que lees en «Días anteriores» te sirve para saber qué hizo sola
 - **Q-561 — Mira en tu celular los frentes de un proyecto con su camino**
   Tipo: prueba · Frente: Android
-  Contexto: Que funcione ya lo comprobó otra IA en un Android emulado. Actualiza Iridium en la PC y después la app del celular (0.22.1, te la ofrece en Proyectos). Entra en un proyecto y, en Pendientes, toca «Ver los frentes». Puedes hacerla junto con Q-559.
+  Contexto: Que funcione ya lo comprobó otra IA en un Android emulado. Actualiza Iridium en la PC y después la app del celular (0.22.1, te la ofrece en Proyectos). Entra en un proyecto y, en Pendientes, toca «Ver los frentes». Puedes hacerla junto con Q-559. Así se ve: `evidencia/AN-I15/lista.png` y `evidencia/AN-I15/camino.png`.
   Comprobado: `evidencia/AN-I15.md`
   - [ ] En la lista se entiende de un vistazo qué sigue en cada frente y cuáles te esperan
   - [ ] Al abrir un frente se entiende qué está hecho, qué sigue y qué te toca a ti
   - [ ] «Ver los frentes», debajo de Ahora, lo encontraste sin buscarlo
 - **Q-562 — Mira en tu celular el chat general**
   Tipo: prueba · Frente: Android
-  Contexto: Que funcione ya lo comprobó otra IA en un Android emulado. Actualiza Iridium en la PC y después la app del celular (0.23.1, te la ofrece en Proyectos). Puedes hacerla junto con Q-559 y Q-561.
+  Contexto: Que funcione ya lo comprobó otra IA en un Android emulado. Actualiza Iridium en la PC y después la app del celular (0.23.1, te la ofrece en Proyectos). Puedes hacerla junto con Q-559 y Q-561. Así se ve: `evidencia/AN-I16/fila.png`.
   Comprobado: `evidencia/AN-I16.md`
   - [ ] En Proyectos encontraste «Chat general» sin buscarlo y se entiende para qué es
   - [ ] Conversar ahí de una idea suelta o de varios proyectos te resulta cómodo
 - **Q-566 — Prueba compartir algo con Iridium desde otra app del celular**
   Tipo: prueba · Frente: Android
-  Contexto: Que funcione ya lo comprobó otra IA en un Android emulado. Actualiza Iridium en la PC y después la app del celular (0.24.0, te la ofrece en Proyectos). En otra app, toca Compartir y elige Iridium; la primera vez puede estar más al final del menú. Puedes hacerla junto con Q-559, Q-561 y Q-562.
+  Contexto: Que funcione ya lo comprobó otra IA en un Android emulado. Actualiza Iridium en la PC y después la app del celular (0.24.0, te la ofrece en Proyectos). En otra app, toca Compartir y elige Iridium; la primera vez puede estar más al final del menú. Puedes hacerla junto con Q-559, Q-561 y Q-562. Así se ve: `evidencia/AN-I17/menu-foto.png`.
   Comprobado: `evidencia/AN-I17.md`
   - [ ] Desde las apps que usas (la galería, el navegador, un chat), compartir algo te resulta más rápido que anotarlo a mano
   - [ ] Se entiende a dónde fue lo que guardaste, también un enlace
 - **Q-567 — Mira en el chat las capturas y las maquetas que nombra la IA**
   Tipo: prueba
-  Contexto: Sale de tu comentario R-222; que funcione ya lo comprobó otra IA. Actualiza Iridium en la PC y después la app del celular (0.25.1, te la ofrece en Proyectos). Abre una conversación donde la IA haya nombrado una captura del proyecto. Lo del celular puedes hacerlo junto con Q-559, Q-561, Q-562 y Q-566.
+  Contexto: Sale de tu comentario R-222; que funcione ya lo comprobó otra IA. Actualiza Iridium en la PC y después la app del celular (0.25.1, te la ofrece en Proyectos). Abre una conversación donde la IA haya nombrado una captura del proyecto. Lo del celular puedes hacerlo junto con Q-559, Q-561, Q-562 y Q-566. Así se ve: `evidencia/T-322/pc-lista.png` y `evidencia/T-322/cel-lista.png`.
   Comprobado: `evidencia/T-322.md`
   - [ ] En la PC, el tamaño en chico alcanza para reconocer cada una, sin que la conversación se haga larga
   - [ ] En el celular, lo mismo; fíjate en las capturas de celular, que quedan angostas
 - **Q-581 — Mira en tu celular si se entiende qué está trabajando**
   Tipo: prueba · Frente: Android
-  Contexto: Sale de tu mensaje desde el celular (T-351). Actualiza Iridium en la PC y después la app del celular (0.26.0, te la ofrece en Proyectos). Pruébalo con tu juego trabajando por encargos. Así se ve con varias cosas a la vez: `evidencia/AN-I18/`.
+  Contexto: Sale de tu mensaje desde el celular (T-351). Actualiza Iridium en la PC y después la app del celular (0.26.0, te la ofrece en Proyectos). Pruébalo con tu juego trabajando por encargos. Así se ve con varias cosas a la vez: `evidencia/AN-I18/chat-varios.png` y `evidencia/AN-I18/ahora-varios.png`.
   Comprobado: `evidencia/AN-I18.md`
   - [ ] En el chat del juego se entiende qué frentes trabajan, aunque la IA del proyecto ya haya terminado de contestar
   - [ ] No te queda ningún momento en que algo trabaje y el celular no lo diga
@@ -165,7 +165,15 @@
   - [ ] De un vistazo se entiende con quién hablas, qué trabaja y qué te falta leer
   - [ ] Cuando un encargo termina, abrir su pestaña te alcanza para saber qué hizo, también después de cerrar y abrir Iridium
   - [ ] Con varios frentes a la vez, los renglones no le quitan demasiado lugar al chat
+- **Q-586 — ¿Cómo ves un modelo 3D que la IA nombra en una pregunta o en el chat?**
+  Tipo: decisión · Frente: Plugins
+  Decide: Qué aparece cuando la IA nombra un modelo que muestra un plugin de tu proyecto. Hoy solo se lee su nombre. Las capturas ya se ven; esto es lo que faltaba de tu comentario R-234 y frena construir T-369.
+  Contexto: Un plugin hoy solo sabe que se abrió su sección, no qué tiene que mostrar. Mientras decides, la IA cita una captura del modelo y dice en qué sección está.
+  Opciones:
+  A) Una captura del modelo y un botón que abre el plugin justo en él (recomendada: usa el visor que ya tienes y sirve también para sonidos, mapas o pizarras) — lo construyo en Iridium y en el framework; la IA de cada proyecto adapta su plugin una vez. En el celular ves la captura, no el modelo
+  B) El modelo girando dentro de la misma pregunta — le sumo a Iridium un visor 3D propio; no sales de la Bandeja, pero es más trabajo, pesa más, solo sirve para archivos de modelo comunes (glb, gltf) y puede verse distinto que en tu plugin
+  C) Solo capturas, como ahora — no construyo nada; para girar un modelo entras al plugin y lo buscas tú
 
 ## Próximo paso
-Primero T-358, del frente En paralelo: que la noche avance en todos los proyectos (hoy lo frenan los encargos y una versión nueva en espera). Después PA-I21: que la IA reparta sola lo que sigue. Esperan tus respuestas Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios) y Q-554 (documentos y maquetas en el celular). En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular, y en Q-582, Q-583 y Q-585, en tu juego, la conversación nueva, «Ahora» y las pestañas del chat. Solas y chicas: la ronda de UX por el cierre de Biblioteca (T-359), la misma cuenta para la conversación de un frente (PA-I20) y T-352, que una pregunta muestre las capturas de lo que te pide mirar (tu R-228).
+Primero T-358, del frente En paralelo: que la noche avance en todos los proyectos (hoy lo frenan los encargos y una versión nueva en espera). Después PA-I21: que la IA reparta sola lo que sigue. Esperan tus respuestas Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-586 (los modelos 3D). En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular, y en Q-582, Q-583 y Q-585, en tu juego, la conversación nueva, «Ahora» y las pestañas del chat. Solas y chicas: la ronda de UX por el cierre de Biblioteca (T-359) y la misma cuenta para la conversación de un frente (PA-I20).
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso y `modulos/paralelo/director-tecnico.md`.

@@ -278,6 +278,8 @@ export interface CitadoCelular {
    * (falta, o una PC de antes) queda solo el nombre.
    */
   maquetas: { nombre: string; falta: boolean; archivo?: string }[]
+  /** Las imágenes del proyecto que cita (T-352): su ruta, con la que se piden como las del chat. Falta en una PC de antes. */
+  capturas?: string[]
   sitios: SitioCelular[]
 }
 

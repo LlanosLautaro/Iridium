@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-26, una pregunta muestra las imágenes que cita** (T-352, D-424; R-228, R-234): por su ruta con la carpeta, hasta seis, en la Bandeja y en el celular. El control marca la que no está y la prueba cuyo informe tiene capturas y no muestra ninguna. Informe: `evidencia/T-352.md`.
+
 **2026-12-21, citar una pregunta** (T-296, R-216, avance solo): cada pregunta de la Bandeja, también una respondida sin procesar, tiene «Citar» arriba a la derecha; la deja citada en la conversación del proyecto, sin enviar (D-196), para hablarla antes de avanzar. Lo comprobó otra IA (`evidencia/T-296.md`, 5 de 6); se entiende (Q-534): T-296 hecha, R-216 cerrado.
 
 **2026-12-15, el evaluador habla en el chat** (T-277, D-358; PR-I8, hecha en un avance solo): cuando la IA le pasa los criterios al evaluador, en la conversación aparece «Evaluador de Claude» en su propio recuadro, entre lo que la IA dice antes y después, con lo primero que dijo, su respuesta (✓ y ✕ por criterio), sus pasos plegados y cuánto tardó y gastó; mientras trabaja, la ruedita con su último paso. Iridium lo reconoce porque su pedido empieza con «Sos el evaluador» (lo dice `referencias/evaluador.md`). Los demás subagentes siguen como antes. Lo comprobó otra IA (`evidencia/PR-I8.md`, 6 de 7); si se lee bien, en Q-515.
@@ -63,7 +65,7 @@
   - [x] Mirar si se lee como la burbuja de la IA (T-281, Q-522)
 - [x] Citar una pregunta de la Bandeja en la conversación del proyecto, para hablarla antes de avanzar (T-296, R-216)
   - [x] Mirar si se entiende «Citar» (T-296, Q-534)
-- [ ] Que una pregunta muestre las capturas de lo que te pide mirar, en la Bandeja y en el celular (T-352, mediano, sola)
+- [x] Que una pregunta muestre las capturas de lo que te pide mirar, en la Bandeja y en el celular (T-352, D-424)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -184,5 +186,5 @@
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Próximo paso
-Que una pregunta muestre las capturas de lo que te pide mirar (T-352, sale de R-228): el lector, la Bandeja, el celular, el framework y su control van juntos. Lo demás, sin nada abierto: el evaluador con su burbuja (Q-522) y «Citar» (Q-534) andan, T-281 y T-296 hechas. Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
-**Leer antes:** este archivo; `src/main/core/citado.ts` (qué reconoce hoy) y T-322 en `trabajo.md` (cómo se muestran las del chat).
+Nada abierto: lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
+**Leer antes:** este archivo; `src/main/core/citado.ts` (qué reconoce y muestra una pregunta).

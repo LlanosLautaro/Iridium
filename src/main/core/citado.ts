@@ -10,6 +10,7 @@ import { esCaptura, maquetaDeCaptura } from '../../compartido/captura-juego'
 export const TOPE_MAQUETAS = 4
 export const TOPE_DIBUJOS = 2
 export const TOPE_SITIOS = 3
+export const TOPE_CAPTURAS_CITADAS = 6
 
 /**
  * `diseno/pantallas/tienda.html` o `docs/diseno/versiones/tienda/b.html` → `pantallas/tienda.html`…; también la captura
@@ -112,6 +113,22 @@ export function rutasQueSeMiran(texto: string, esCodigo: boolean): string[] {
   const c = limpia(texto.trim())
   if (!SE_MIRA.test(c) || /^[a-z][a-z0-9+.-]+:/i.test(c) || /[<>"|*?\n]/.test(c)) return []
   return [c]
+}
+
+/**
+ * Las imágenes del proyecto que cita una pregunta por su ruta (`research/capturas/claro.jpg`, T-352, R-234), sin
+ * repetir; las de Diseño no: van con las maquetas. Sin mirar si están.
+ */
+export function capturasCitadas(textos: readonly string[]): string[] {
+  const r: string[] = []
+  for (const texto of textos)
+    for (const [i, tramo] of texto.split('`').entries())
+      for (const ruta of rutasQueSeMiran(tramo, i % 2 === 1)) {
+        // Un nombre suelto (`foto.png`) no dice dónde está.
+        if (/\.html?$/i.test(ruta) || !ruta.includes('/')) continue
+        if (!r.some((x) => x.toLowerCase() === ruta.toLowerCase())) r.push(ruta)
+      }
+  return r
 }
 
 /** Si esa ruta de un proyecto es una maqueta de Diseño, cuál (relativa a `docs/diseno/`); si no, null. */

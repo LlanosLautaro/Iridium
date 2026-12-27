@@ -1186,6 +1186,8 @@ export type CitaVista =
 export interface CitadoAVista {
   /** Relativas a `docs/diseno/` (`pantallas/tienda.html`), con su nombre del índice; `falta` si ya no está. */
   maquetas: { archivo: string; nombre: string; falta: boolean }[]
+  /** Las imágenes del proyecto que cita por su ruta y están (T-352, R-234); la relativa a la carpeta y su dirección. */
+  capturas: { ruta: string; src: string }[]
   /** El bloque de la sección citada en HTML seguro (un `mermaid` se dibuja solo, R-191), con la cita para «Ver entero». */
   dibujos: { tipo: 'diagrama' | 'dibujo'; etiqueta: string; ruta: string; ancla: string; html: string }[]
   /** Los enlaces enteros, con su sitio (`tailscale.com`); la vista previa se pide aparte (`vistaDeSitio`). */
