@@ -177,7 +177,7 @@ El centro es un ciclo: [hacer un prototipo, probarlo, analizar y refinar, y repe
 
 ## En qué no están de acuerdo
 - **¿Qué es un juego?** Las definiciones de arriba dejan afuera cosas distintas.
-- **¿Qué sostiene un juego?** MDA parte de la emoción buscada, el relato incluido; Cook propone [quitar rompecabezas, misiones y narración](https://lostgarden.com/2012/04/30/loops-and-arcs/) y ver si lo que queda se juega solo, cosa que según Cook casi siempre pasa.
+- **¿Qué sostiene un juego?** MDA parte de la emoción buscada, el relato incluido; Cook propone [quitar rompecabezas, misiones y narración](https://lostgarden.com/2012/04/30/loops-and-arcs/) y ver si lo que queda se sostiene como juego, cosa que según Cook casi siempre pasa.
 - **¿Datos o intuición?** Slay the Spire se apoyó en datos y avisa que no alcanzan; Sirlin dice que [ninguna cuenta resuelve el equilibrio competitivo](https://www.sirlin.net/articles/balancing-multiplayer-games-part-1-definitions).
 - **¿Una dificultad o ayudas?** Miyazaki defiende una; Celeste da ayudas aunque Thorson reconoce que [«rompen» lo que afinó](https://www.vice.com/en/article/celeste-difficulty-assist-mode).
 - **¿Que el juego se adapte a escondidas?** Sostiene el ritmo (Left 4 Dead); **deducción:** si se nota, ganar vale menos.
@@ -186,7 +186,7 @@ El centro es un ciclo: [hacer un prototipo, probarlo, analizar y refinar, y repe
 ## Lo que no se sabe
 - No hay prueba de que un marco produzca mejores juegos que otro: no se encontró quien lo midiera.
 - El orden de trabajo, la tabla de géneros y varias críticas son deducción.
-- De los manuales se vieron índices y resúmenes, no el texto. La definición de juego con sentido, en Wikipedia.
+- De los manuales se vieron índices y resúmenes, no el texto. La definición de juego con sentido se tomó de Wikipedia.
 - Caillois, Huizinga, Suits y Salen y Zimmerman se citan a través de Juul.
 - Las críticas a DDE, a los elementos de Fullerton y a los bucles de Cook son nuestras: no se encontró una publicada.
 - Con una sola fuente: el caso de Ultima Online (su diseñador), los de Civilization y Morrowind (una columna) y el recorte de Into the Breach (una nota).
