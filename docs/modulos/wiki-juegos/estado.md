@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay seis hechas: los mundos, la primera tanda, el mapa (`juegos/disciplinas.md`), el diseño de juegos (`juegos/diseno-de-juegos.md`) y el sonido (`juegos/sonido.md`), y dos de la segunda, el estudio de los juegos (`juegos/estudio-de-juegos.md`) y el jugador (`juegos/jugador.md`). Faltan cuatro de esa tanda: programar, los controles, la narrativa y los personajes.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay ocho hechas: los mundos, la primera tanda, el mapa (`juegos/disciplinas.md`), el diseño de juegos (`juegos/diseno-de-juegos.md`) y el sonido (`juegos/sonido.md`), y cuatro de la segunda, el estudio de los juegos (`juegos/estudio-de-juegos.md`), el jugador (`juegos/jugador.md`), programar (`juegos/programacion.md`) y los controles (`juegos/controles-y-sensacion.md`). Faltan dos de esa tanda: la narrativa y los personajes.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -89,6 +89,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 **El jugador (E-44, 2026-12-27):** `juegos/jugador.md`, con su evaluador (`docs/evidencia/E-44.md`, dos vueltas; lo que marcó en la segunda, en los criterios 1, 5, 6, 9, 10 y 11, se corrigió después y el chat del proyecto cotejó las citas nuevas con sus fuentes); `tests/pl-biblioteca.test.ts` pasó.
 
 **Programar un juego (E-45, 2026-12-27):** `juegos/programacion.md`, con su evaluador (`docs/evidencia/E-45.md`, dos vueltas; lo que marcó en la segunda, en los criterios 2 y 10, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). En la copia Vitest no está: se corre con `correr` y `carpeta: true`.
+
+**Los controles y la sensación (E-46, 2026-12-27):** `juegos/controles-y-sensacion.md`, con su evaluador (`docs/evidencia/E-46.md`, dos vueltas); `tests/pl-biblioteca.test.ts` pasó (33 de 33).
 
 ## Próximo paso
 Las seis páginas de la segunda tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez. Al terminar, el chat del proyecto repasa y encarga la tercera.

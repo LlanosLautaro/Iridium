@@ -31,7 +31,7 @@
 - **Las cinco experiencias de una buena sensación,** según Swink: el gusto de mandar, el de aprender una destreza, sentir que se alargan los sentidos, que se es otro y que se toca un mundo con su propia física ([citado por la revisión](https://arxiv.org/pdf/2011.09201)).
 - **La meta de una interfaz,** para Schell, es que [quien juega sienta que manda](https://wiki.iis.uj.edu.pl/_media/courses:games:book_of_lenses_ch_15_interface.pdf). Separa la **entrada física** (mando, teclado), la **salida** (pantalla, sonido), la **interfaz virtual** (menús, la figura que se maneja) y la **transparencia**: que la interfaz se olvide.
 - **Correspondencia** (*mapping*) es qué produce cada cosa que se toca: empujar la palanca hace correr. Un **modo** la cambia (el mismo botón, al apuntar, hace otra cosa); da variedad y [confunde si no se avisa](https://wiki.iis.uj.edu.pl/_media/courses:games:book_of_lenses_ch_15_interface.pdf) (Schell).
-- No toda buena sensación es agradable: un juego puede [buscar la torpeza o el esfuerzo](https://arxiv.org/pdf/2011.09201) a propósito.
+- No toda buena sensación es agradable: un juego puede [buscar a propósito momentos que se sientan mal](https://arxiv.org/pdf/2011.09201).
 
 ## Del dedo a la pantalla
 **Cuadro** (*frame*) es cada una de las imágenes que el juego dibuja; a 60 por segundo, cada una dura casi 17 milisegundos (ms), y muchas medidas se cuentan en cuadros. **Retraso** (*latency*, o *input lag*) es el tiempo entre que se aprieta y se ve algo. Es la suma de [varias etapas](https://www.nvidia.com/en-us/geforce/news/reflex-low-latency-platform/): el aparato que manda, el juego que calcula, el dibujo de la imagen y la pantalla que la muestra. El televisor también cuenta.
@@ -178,13 +178,13 @@ El encuadre y las escenas son de otra materia; acá, cómo sigue a quien se mane
 
 ## En qué no están de acuerdo
 - **¿Qué es la sensación?** Lo estrecho de Swink contra lo amplio de Pichlmair, Johansen y Wilson.
-- **¿Cuánto exagerar?** Las charlas de Vlambeer y Jonasson contra Folmer Kelly; y los estudios de Kao dicen que depende de cómo se haga.
+- **¿Cuánto exagerar?** Las charlas de Vlambeer y Jonasson contra Folmer Kelly; y los dos estudios en los que participa Kao dicen que depende de cómo se haga.
 - **¿Respuesta o peso?** Cortar la animación para obedecer, o mantenerla para que el cuerpo pese: cada juego elige (**deducción**).
 - **¿La ayuda es trampa?** En un juego a solas casi nadie la discute; contra otros, sí (**deducción**).
 
 ## Lo que no se sabe
 - Los límites de tiempo que propone Swink (movimiento, respuesta y continuidad) están en capítulos que no se leyeron; no se citan cifras suyas.
-- Casi todo sale de pocas fuentes cada vez: las ayudas de *Celeste*, el caso de *Inversus* y la tabla de retrasos, de una sola.
+- Casi todo sale de pocas fuentes cada vez: el caso de *Inversus* y cada fila de la tabla de retrasos, de una sola; las ayudas de *Celeste*, de su propia autora.
 - No se encontró un estudio leído sobre cuánto ayuda el apuntado asistido ni sobre cuánto retraso aguanta cada género medido de la misma forma.
 - No se encontraron fuentes sobre la sensación en juegos de cartas y aventuras gráficas contada por sus autores.
 - No se encontraron márgenes de coyote ni de otras ayudas publicados por la mayoría de los juegos; los de *Celeste* salen de su código.
