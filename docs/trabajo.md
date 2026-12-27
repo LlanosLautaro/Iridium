@@ -2038,12 +2038,21 @@ Lo pidió el usuario para la biblioteca: una investigación profunda de cómo lo
 Tendría que cubrir: 1) qué pasa en cada instante, del gatillo al golpe: retroceso, cámara, fogonazo, sonido, demora de la bala; 2) la bala contra madera, chapa, tierra, vidrio, agua y piedra: marca, polvo, astillas, rebote, atravesar y sonido de cada una; 3) la bala contra una persona: cómo reacciona según dónde pega, mezcla de animación y física, tropezar, caer, seguir herido, sin exagerar el empujón; 4) cómo se siente recibirla: pantalla, sonido, cuerpo, y saber de dónde vino; 5) lo mismo para golpes con cuchillo y hacha, contra personas y contra madera; 6) qué es realista, qué es arcade y qué ayuda aunque no sea real; 7) cómo se hace en Unreal 5 y cuánto cuesta; 8) cómo lo hicieron juegos de referencia, con fuentes; 9) cómo se prueba: qué mide una IA y qué solo puede decir el usuario jugando. Va junto con la de sonidos realistas: comparten el sonido del golpe.
 
 ## T-372 — Una biblioteca aparte, editable y para publicar
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-26
+Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Idea del usuario. Hoy la biblioteca viene dentro de Iridium: un proyecto puede leerla, pero para sumar o corregir algo hay que dejar un pedido y esperar una versión nueva. Lo que investiga un proyecto y serviría a todos queda guardado solo en ese proyecto.
 Lo que pide: 1) evaluar si conviene que la biblioteca viva afuera de Iridium, para actualizarla sin actualizar la app (lo planteó como pregunta: que se le muestren las opciones); 2) que desde cualquier proyecto se pueda sumar o corregir una entrada; 3) poder publicar su biblioteca y que se actualice, junto con las releases, con algo sencillo como un zip.
 A tener en cuenta al evaluarlo: dos proyectos que editan la misma entrada a la vez; poder volver a la versión anterior; que una actualización no pise lo que él cambió; y que nada privado (nombres de proyectos, rutas) salga en lo que se publica.
 Comentario el 2026-12-27: En realidad a lo que yo me refería es a que la biblioteca de Iridum sea totalmente aparte, descargable o actualizable mediante iridium, publicada en las releases como un zip y ya, además al ahcerse aparte podría editarla desde otros proyectos creo ¿? o quizás simplemente con un MCP para que mis otras IAs la puedan editar desde otros proyectos ¿?
+Respuesta el 2026-12-27: se puede, y las dos cosas van juntas: la biblioteca en su propia carpeta, fuera de la app, con su zip en las releases que Iridium baja y pone al día; y tus otras IA la editan con el conector (MCP) que Iridium ya les da para leerla, que cuida que dos no se pisen y guarda la versión anterior. La dejé en la ruta de Biblioteca y empieza por la definición; ahí te pregunto lo que es tuyo, como si lo que escribe una IA entra directo o espera tu visto bueno.
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
-Estado: pendiente · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
 En la barra de estado, un ícono con el total de IA trabajando que se despliega: cuántas y cuáles en cada proyecto (el Director, cada frente, el avance solo, los programas de los encargos), y un clic abre ese chat. Los datos ya los tiene la ventana: las fichas de las sesiones, los programas y las copias.
+Hecho el 2026-12-27: el robot de la barra de abajo dice cuántas IA trabajan, y su lista, cuáles en cada proyecto; un clic abre ese chat. Informe: `evidencia/T-373.md`.
+Criterios de aceptación (2026-12-27):
+- Sin ninguna IA trabajando, la barra de abajo no muestra el ícono.
+- Con IA trabajando, la barra muestra un robot con el total, contando los frentes y todos los proyectos, desde cualquier pantalla.
+- Al tocarlo se abre hacia arriba una lista agrupada por proyecto, con cuántas trabajan en cada uno y cuáles: el Director o el frente por su nombre, y qué hace.
+- Tocar un frente abre su proyecto con el chat de ese frente; tocar el Director, el del Director; el chat general, la pantalla con ese chat.
+- El número baja solo cuando una termina y el ícono se va con la última.
+- Se maneja con el teclado: Enter lo abre, las flechas recorren, Esc lo cierra; y con muchas IA la lista no se sale de la ventana.

@@ -41,6 +41,22 @@
   /* Sobre el aviso al volver, que lo abre con «y N más» (AR-4). */
   z-index: 45;
 }
+/* Las IA que trabajan (T-373): el ícono con el total y su lista hacia arriba, por proyecto */
+.trabajando-barra > [role="menu"] {
+  max-height: 60vh;
+  overflow-y: auto;
+  z-index: 45;
+}
+.trabajando-barra [role="menuitem"] {
+  flex: none;
+}
+.trabajando-barra .titulo-menu {
+  display: flex;
+  gap: var(--esp-2);
+}
+.trabajando-barra .titulo-menu .cuantas {
+  margin-left: auto;
+}
 .nota-uso {
   color: var(--texto-3);
 }

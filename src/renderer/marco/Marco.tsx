@@ -32,6 +32,7 @@ import { FinDemo } from './demo/FinDemo'
 import { GuiaDemo } from './demo/GuiaDemo'
 import { GuiaSeccion } from './demo/GuiaSeccion'
 import { RetomarDemo } from './demo/RetomarDemo'
+import { TrabajandoEnLaBarra } from './Trabajando'
 import { UsoEnLaBarra } from './Uso'
 
 const SIN_PREGUNTAS = { sinResponder: 0, frenan: 0 }
@@ -884,8 +885,8 @@ function Actualizar() {
 }
 
 /**
- * La barra de abajo sin ruido (D-108): Claude solo cuando falla, lo de la sección, Actualizar y, a la derecha, el uso.
- * Sin las sesiones abiertas ni la hora: las pestañas ya dicen qué trabaja.
+ * La barra de abajo sin ruido (D-108): Claude solo cuando falla, las IA que trabajan (T-373), lo de la sección,
+ * Actualizar y, a la derecha, el uso. Lo que no pasa no ocupa lugar.
  */
 function BarraEstado() {
   const motor = usarEstado((s) => s.motor)
@@ -894,6 +895,7 @@ function BarraEstado() {
       <span className="it claude" data-motor={motor.tipo}>
         <SenalClaude motor={motor} />
       </span>
+      <TrabajandoEnLaBarra />
       <SenalConsolas />
       <Actualizar />
       <span className="der">

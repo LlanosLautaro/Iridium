@@ -343,6 +343,7 @@
 | D-425 | 2026-12-26 | En paralelo | T-358 | El avance solo no espera sin límite: ni a los encargos ni a una versión nueva, y dice qué lo frena | vigente |
 | D-426 | 2026-12-26 | En paralelo | 10 | El reloj del chat muestra solo las conversaciones del hilo que se ve | vigente |
 | D-427 | 2026-12-26 | Enlaces | 10 | Un enlace sin proyecto es general: lo ven todos los proyectos | vigente |
+| D-428 | 2026-12-27 | general | 10 (T-373) | La barra de abajo dice cuántas IA trabajan, con la lista por proyecto | vigente |
 
 ---
 
@@ -7565,3 +7566,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Mover los enlaces sin cambiar quién los ve los habría escondido de todos los proyectos.
 
 **Consecuencias:** Precisa D-379. Un enlace marcado «en uso» por un proyecto queda así para todos. Un enlace que era de Iridium y de otro proyecto quedó en los dos.
+
+## D-428 — La barra de abajo dice cuántas IA trabajan, con la lista por proyecto
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** general
+- **Hito o paso:** 10 (T-373)
+- **Estado:** vigente
+
+**Contexto:** En R-239 el usuario pidió un ícono desplegable con el detalle de las IA corriendo por proyecto y el total. D-108 había sacado las sesiones de esa barra porque las pestañas ya dicen qué trabaja.
+
+**Decisión:** Un robot con el total, a la izquierda, solo mientras algo trabaja. Al tocarlo, la lista por proyecto: el Director y cada frente con lo que hace; un clic abre ese chat. Los programas de los encargos que corren sin su IA suman al total y se dicen aparte. La IA que terminó y espera algo de fondo no cuenta.
+
+**Motivo:** Con varios frentes a la vez, las pestañas dicen cuántas trabajan pero no cuáles, y había que entrar a cada proyecto.
+
+**Consecuencias:** Precisa D-108: la barra sigue sin ruido, porque el ícono no está cuando nada trabaja. Sale de los mismos datos que las pestañas y las tarjetas, así que los números coinciden.

@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-26
+**Última actualización:** 2026-12-27
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -57,9 +57,9 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-27, cuántas IA trabajan, en la barra de abajo (T-373, D-428, tu R-239):** un robot con el total; al tocarlo, cuáles son en cada proyecto y qué hace cada una, y un clic abre ese chat. Entra con la próxima versión.
+**2026-12-27, tu comentario sobre la biblioteca aparte (T-372):** respondido en Ideas; quedó en la ruta de Biblioteca y empieza por la definición.
 **2026-12-26, la noche avanza en todos los proyectos (T-358, D-425):** los encargos de tu juego ya no frenan a los demás, y una versión nueva en espera los frena media hora como mucho. Ajustes › Capacidades y el cartel del Enjambre dicen por qué el avance solo no toma nada.
-**2026-12-26, tus comentarios R-237 y R-238 y tu Q-585 (D-426):** el reloj del chat muestra solo las conversaciones de ese chat, así que el Director ya no se mezcla con un frente. Una pestaña leída se cierra también si espera algo.
-**2026-12-26, tus enlaces (Q-544, D-427):** los 48 que estaban solo en Iridium pasaron a la lista general, y ahora la ve la IA de todos los proyectos.
 **2026-12-26, tus ideas aprobadas ya están en la ruta de su frente:** T-342 (seguir con Codex sin uso de Claude), T-344 (un frente que espera a otro), T-346 (F8 en juegos), T-349 (un mouse propio para la IA), T-360 (los mensajes de Iridium a un frente), T-361, T-362 y T-364 (guías para la Biblioteca) y T-363 (el framework más liviano). Siguen sin tu sí o tu no T-338, T-350, T-355, T-356 y T-357; recomiendo aprobarlas.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -149,5 +149,5 @@
   C) Solo capturas, como ahora — no construyo nada; para girar un modelo entras al plugin y lo buscas tú
 
 ## Próximo paso
-Primero T-373, tu comentario R-239: en la barra de abajo, cuántas IA trabajan y en qué proyecto. Después PA-I21, del frente En paralelo: que la IA reparta sola lo que sigue en un proyecto por encargos, con el horario y el uso del avance solo. Esperan tus respuestas Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-586 (los modelos 3D); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular. Solas y chicas: la ronda de UX por el cierre de Biblioteca (T-359) y los mensajes de Iridium a un frente (T-360).
+PA-I21, del frente En paralelo: que la IA reparta sola lo que sigue en un proyecto por encargos, con el horario y el uso del avance solo. Esperan tus respuestas Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-586 (los modelos 3D); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular. Sola y mediana: la definición de la biblioteca aparte (T-372). Solas y chicas: la ronda de UX por el cierre de Biblioteca (T-359) y los mensajes de Iridium a un frente (T-360).
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso y `modulos/paralelo/director-tecnico.md`.

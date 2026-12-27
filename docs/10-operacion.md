@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-27, las IA que trabajan, en la barra de abajo (T-373, tu R-239, D-428, avance solo):** un robot con el total, contando los frentes de todos los proyectos. Al tocarlo se abre la lista por proyecto, con el Director y cada frente y lo que hace; un clic abre ese chat. Cuando nada trabaja, no está. Los programas de un encargo se cuentan y se dicen aparte. Pruebas: `t373-quienes-trabajan.test.ts` y `t373-trabajando.spec.ts`. Informe: `evidencia/T-373.md`.
+
 **2026-12-26, el reloj del chat y las pestañas (tus R-237, R-238 y Q-585, D-426):** elegir en el reloj la conversación de un frente la ponía en la pestaña del Director. Ahora cada chat lista solo las suyas; la de un frente cuya copia terminó se abre con «Leer su conversación», en Frentes. Una pestaña leída que espera algo también se cierra. Informe: `evidencia/T-358.md`.
 
 **2026-12-26, los enlaces de Iridium a la lista general (Q-544, D-427):** 48 enlaces quedaron sin proyecto, y todos los proyectos los ven al buscar, después de los suyos. Antes de cambiarlos quedó una copia: `enlaces.antes-de-Q-544.json`, en los datos de Iridium.

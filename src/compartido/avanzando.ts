@@ -1,6 +1,6 @@
 // Lo que la ventana muestra de un paso del avance solo que trabaja (frente En paralelo, PA-3, D-229 › 6): la tarjeta de
 // Inicio, su menú (Frenar el avance) y la cuenta de la cabecera.
-import type { FichaSesion } from './puente'
+import type { Entrada, FichaSesion } from './puente'
 
 /** Si la sesión es un paso del avance solo trabajando: su texto; si no (o la abrió el usuario), null. */
 export function avanceDe(ficha: FichaSesion | null): string | null {
@@ -84,6 +84,78 @@ export interface ProgramaEnMarcha {
   copia: string
   frente: string | null
   titulo: string
+}
+
+/** Un renglón de la lista de IA que trabajan (T-373): quién y qué hace. */
+export interface QuienTrabaja {
+  /** La carpeta de su conversación. */
+  ruta: string
+  /** La carpeta del frente en `docs/modulos/`; null, el chat del proyecto. */
+  frente: string | null
+  /** Trabaja en una copia: su conversación es la pestaña de su frente. */
+  enCopia: boolean
+  /** Qué hace, si se sabe por su ficha; null: lo dice lo último de su conversación (`loQueHace`). */
+  detalle: string | null
+  /** Un programa de un encargo que corre sin su IA (T-348). */
+  programa: boolean
+}
+
+export interface TrabajoDeProyecto {
+  proyecto: string
+  quienes: QuienTrabaja[]
+}
+
+/** Las IA que trabajan ahora, por proyecto (T-373): primero el chat del proyecto y después sus frentes. */
+export function quienesTrabajan(
+  fichas: readonly FichaSesion[],
+  programas: readonly ProgramaEnMarcha[],
+): TrabajoDeProyecto[] {
+  const porProyecto = new Map<string, TrabajoDeProyecto>()
+  conProgramas(fichas, programas).forEach((f, i) => {
+    if (f.estado !== 'trabajando') return
+    const proyecto = f.deProyecto ?? f.ruta
+    const clave = proyecto.toLowerCase()
+    const programa = i >= fichas.length
+    const enCopia = f.ruta.toLowerCase() !== clave
+    const avance = avanceDe(f)
+    const grupo = porProyecto.get(clave) ?? { proyecto, quienes: [] }
+    grupo.quienes.push({
+      ruta: f.ruta,
+      frente: enCopia ? (f.frente ?? null) : null,
+      enCopia,
+      detalle: programa
+        ? `Corre un programa: ${avance}`
+        : f.resumiendo
+          ? 'Resumiendo la conversación'
+          : avance
+            ? `Avanza sola: ${avance}`
+            : null,
+      programa,
+    })
+    porProyecto.set(clave, grupo)
+  })
+  const grupos = [...porProyecto.values()]
+  for (const g of grupos) g.quienes.sort((a, b) => Number(a.enCopia) - Number(b.enCopia))
+  return grupos
+}
+
+/** Lo que hace una IA que trabaja, con las palabras de su chat: «Corriendo las pruebas», o «Trabajando» entre pasos. */
+export function loQueHace(entradas: readonly Entrada[] | undefined): string {
+  const ultima = entradas?.at(-1)
+  if (!ultima) return 'Trabajando'
+  return ultima.tipo === 'herramienta' ? (ultima.ahora ?? ultima.accion) : 'Trabajando'
+}
+
+/** «3 IA trabajando en 2 proyectos», y los programas aparte: «1 IA trabajando y 1 programa corriendo». */
+export function textoQuienes(grupos: readonly TrabajoDeProyecto[]): string {
+  const todos = grupos.flatMap((g) => g.quienes)
+  const programas = todos.filter((q) => q.programa).length
+  const ias = todos.length - programas
+  const partes = [
+    ias > 0 && `${ias} IA trabajando`,
+    programas > 0 && `${programas} ${programas === 1 ? 'programa' : 'programas'} corriendo`,
+  ].filter(Boolean)
+  return `${partes.join(' y ')}${grupos.length > 1 ? ` en ${grupos.length} proyectos` : ''}`
 }
 
 /**

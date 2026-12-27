@@ -97,6 +97,8 @@
   - [x] Mirar los estilos y los movimientos vivos (Q-547)
 - [x] La parte de juegos: lo propio de un juego (historia, arte, mundo, motor), partiendo de lo que ya aprendió el juego en marcha (T-149, PL-I13, D-399)
 - [x] La calidad de los catálogos vivos y cerrar el frente
+- [ ] Definir la biblioteca aparte: dónde vive, cómo se pone al día sin pisar lo tuyo, cómo la editan otras IA con el conector y qué se publica en el zip (T-372, mediano, sola)
+  - [ ] Construir la biblioteca aparte (T-372, grande, depende; cuando apruebes su definición)
 - [ ] Que lo investigado en un proyecto sirva a los demás (T-362, grande, sola)
 - [ ] Sumar las dos guías de juegos que ya hizo un proyecto (T-364, chico, sola)
 - [ ] Las demás guías de juegos, una por vez (T-361, grande, sola)
@@ -356,5 +358,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Nada por hacer: el frente está completo. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+Definir la biblioteca aparte (T-372), con tu comentario del 2026-12-27. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca.md`, si se suma una entrada.
