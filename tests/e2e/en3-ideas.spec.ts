@@ -300,8 +300,8 @@ test('borrar del todo desde Para revisar: No lo deja, Sí lo saca de todos lados
   await win.locator('.idp-hecho').getByRole('button', { name: 'Ver' }).click()
   await expect(win.locator('[data-seccion="ideas"] .idp-item')).toHaveCount(1)
 
-  const inicio = () => win.getByRole('button', { name: 'Proyectos', exact: true }).first().click()
-  await inicio()
+  await win.getByRole('button', { name: 'Cerrar Beta' }).click()
+  await win.keyboard.press('Control+1')
   const ideas = await abrirIdeas(win)
   const grupo = ideas.locator('section[aria-label="Para revisar"]')
   const filas = grupo.locator('.idp-item')
