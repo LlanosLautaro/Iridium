@@ -259,6 +259,7 @@ The Level Design Book recomienda [primero enemigos, después encuentros, cobertu
 - **Equilibrio:** datos, grupos de jugadores; casos: un parche con sus cifras.
 - **Conflicto sin violencia:** debate, persuasión, deporte, carrera, naturaleza; casos: un juicio, una negociación con cartas, un duelo de insultos, un sigilo sin violencia, un partido, una carrera, sobrevivir a un invierno.
 - **Combate por género:** pelea, disparos, rol, estrategia, granja y gestión; casos: un duelo de pelea, una pelea de rol, la plaga de una granja.
+- **Combate según el equipo y el peso del relato:** una persona sola, un juego narrativo con pocas peleas; casos: reusar tres enemigos, la única pelea de una historia.
 - **Combate por aparato:** celular, realidad virtual, mando y ratón; casos: apuntado asistido, golpes con peso, un botón en pantalla.
 
 ## De dónde sale la lista de conceptos
