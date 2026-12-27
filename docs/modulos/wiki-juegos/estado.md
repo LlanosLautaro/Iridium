@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay quince hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos y la luz y la cámara. Las dos primeras tandas están repasadas; la tercera, lo que se ve, está en curso: falta la animación.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay dieciséis hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara y la animación. Las dos primeras tandas están repasadas; la tercera, lo que se ve, tiene sus seis páginas y falta el repaso del chat del proyecto.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -30,7 +30,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] El sonido en general: qué hace, sus familias, cómo responde y cómo se comprueba, también para quien no oye (T-377, mediano, sola)
 - [x] Repasar la primera tanda, corregir el plan y encargar la que sigue (T-377, chico, sola)
 - [x] Qué es jugar y contar: la historia de los juegos, el jugador, programar, los controles y la sensación, la narrativa, los personajes (T-377, grande, sola)
-- [ ] Lo que se ve: niveles, dirección de arte, hacer el arte, entornos, luz y cámara, animación (T-377, grande, sola)
+- [x] Lo que se ve: niveles, dirección de arte, hacer el arte, entornos, luz y cámara, animación (T-377, grande, sola)
 - [ ] Lo que responde: los efectos, la música, la interfaz, el combate, la IA de los personajes, el clima y los sistemas (T-377, grande, sola)
 - [ ] Cómo se hace y llega: gráficos, jugar con otros, producción, publicar (T-377, grande, sola)
 - [ ] Desglosar las materias en sus temas y, al final, los casos con entrevistas y datos medidos (T-378, grande, depende; cuando estén las materias y la biblioteca aparte, T-372)
@@ -44,7 +44,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 |---|---|---|
 | WJ-I1 | La primera tanda: el mapa, el diseño de juegos y el sonido (T-377) | hecho |
 | WJ-I2 | La segunda tanda: la historia, el jugador, programar, los controles, la narrativa y los personajes (T-377) | hecho |
-| WJ-I3 | La tercera tanda: los niveles, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, y la animación (T-377) | en curso |
+| WJ-I3 | La tercera tanda: los niveles, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, y la animación (T-377) | hecho |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -116,6 +116,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **La luz, la cámara y la imagen (E-54, 2026-12-27):** `juegos/luz-y-camara.md`, con su evaluador (`docs/evidencia/E-54.md`, dos vueltas; las tres fallas de la segunda, en los criterios 5, 6 y 12, se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: las fuentes se bajan con `curl` y se leen en la misma conversación; Staffordshire y Red Bull rechazan la lectura.
 
+**La animación (E-55, 2026-12-27):** `juegos/animacion.md`, con su evaluador (`docs/evidencia/E-55.md`, dos vueltas; lo que marcó en la segunda, en los criterios 10 y 12, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: Capcom, SuperCombo, Prima Games, esports.gg y Staffordshire rechazan la lectura.
+
 ## Próximo paso
-La página de animación, la que falta de la tercera tanda (`plan.md` › En qué orden y cuántas a la vez). Al terminar, el chat del proyecto repasa y encarga la cuarta.
+El chat del proyecto repasa la animación y encarga la cuarta tanda, lo que responde (`plan.md` › En qué orden y cuántas a la vez), empezando por los efectos visuales.
 **Leer antes:** `plan.md`.
