@@ -3,7 +3,7 @@
 // `queToca` mira cómo está todo y contesta los pasos que se pueden dar ya; quien los hace (`app/encargos.ts`) anota lo
 // que pasó con las demás funciones, que devuelven los datos nuevos sin tocar los que reciben, y vuelve a preguntar.
 import { type Cierre, esDeSiempre, leerCierreGuardado } from './cierre'
-import { PAPELERA_LLENA, type PapeleraSinLugar } from './papelera'
+import { type PapeleraSinLugar, porQueNoEntra } from './papelera'
 import { compartido, noSeMezcla } from './toca'
 
 export type EstadoEncargo = 'cola' | 'trabajando' | 'hecho' | 'frenado' | 'cancelado'
@@ -812,7 +812,8 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
         : null
   if (e.descartar) return 'Se está apartando lo que hizo'
   // Aunque además espere otra cosa: es lo único que no se arregla solo.
-  if (sinPapelera(d, e)) return PAPELERA_LLENA
+  const falta = sinPapelera(d, e)
+  if (falta) return porQueNoEntra(falta)
   if (e.pide) return trabaDelPedido(d, q, e.pide, s)
   if (e.estado === 'frenado' && !paraRetomar(e))
     return e.frenadoPor === 'usuario'

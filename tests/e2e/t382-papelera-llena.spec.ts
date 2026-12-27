@@ -213,11 +213,11 @@ test('un encargo frenado por la papelera llena dice qué pasa y qué hacer, y al
 
   // Se borra la que dice, y la entrega entra con su copia de antes.
   await rm(join(suya, id), { recursive: true })
-  await expect
-    .poll(async () => (await guardado()).encargos[0]?.pide?.papelera, { timeout: 100_000 })
-    .toBeUndefined()
-  const copias = (await readdir(suya)).filter((n) => n.startsWith('armas-E-1') && !n.endsWith('.json'))
-  expect(copias).toHaveLength(1)
-  expect(await readFile(join(suya, copias[0] as string, 'arte', 'arma.fbx'), 'utf8')).toBe('a'.repeat(60))
+  const copias = async () =>
+    (await readdir(suya)).filter((n) => n.startsWith('armas-E-1') && !/\.(?:json|a-medias)$/.test(n))
+  await expect.poll(copias, { timeout: 100_000 }).toHaveLength(1)
+  expect(await readFile(join(suya, (await copias())[0] as string, 'arte', 'arma.fbx'), 'utf8')).toBe(
+    'a'.repeat(60),
+  )
   await cerrar(win)
 })

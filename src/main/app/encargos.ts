@@ -126,7 +126,7 @@ import { motoresAjenos, type Proceso } from '../core/programas'
 import type { FinDeTrabajo } from '../core/sonido'
 import { cambiadosDesde, commitDe, mismaRuta, sinGuardar } from '../infra/copias'
 import { ArchivoEncargos } from '../infra/encargos'
-import { guardarAntes, PapeleraLlena } from '../infra/papelera'
+import { guardarAntes, PapeleraLlena, sinBorrar } from '../infra/papelera'
 import {
   type Entrega,
   EntregaChoca,
@@ -458,6 +458,7 @@ export class Encargos {
   async verAhora(proyecto: string): Promise<AhoraEncargos | null> {
     await this.iniciar()
     if ((await this.rol(proyecto)) !== 'chat') return null
+    if (await this.mirarPapelera()) void this.mirar()
     const d = await this.leer()
     return verAhora(d, proyecto, await this.situacionVista(d), this.ahora())
   }
@@ -727,6 +728,7 @@ export class Encargos {
 
   private async pasada(quienPide?: Quien): Promise<void> {
     await this.recogerSueltas()
+    await this.mirarPapelera()
     let d = await this.leer()
     const abiertos = d.programas.some((p) => p.termino === undefined)
     if (d.encargos.every(terminado) && !d.encargos.some((e) => e.copia) && !d.turnos.length && !abiertos)
@@ -920,6 +922,25 @@ export class Encargos {
           if (await vaDeAUno(a.proyecto, r)) salen.add(claveDeRuta(a.proyecto, r))
       }
     return salen
+  }
+
+  /**
+   * Si el usuario ya borró lo que se le dijo, no se le pide de nuevo y el encargo prueba enseguida, sin esperar su próximo
+   * intento. Devuelve si alguno puede probar.
+   */
+  private async mirarPapelera(): Promise<boolean> {
+    const cambios = (await this.leer()).encargos.flatMap((e) => {
+      const f = e.pide?.papelera
+      const quedan = f ? sinBorrar(this.d.datos, f.borrar) : []
+      return f && quedan.length < f.borrar.length ? [{ id: e.id, falta: { ...f, borrar: quedan } }] : []
+    })
+    if (!cambios.length) return false
+    await this.cambiar((d) =>
+      cambios.reduce((x, c) => anotarSinPapelera(x, c.id, c.falta.borrar.length ? c.falta : null), d),
+    )
+    const listos = cambios.filter((c) => !c.falta.borrar.length)
+    for (const c of listos) this.destrabar(c.id)
+    return listos.length > 0
   }
 
   private trabar(cual: string, motivo: string): void {
@@ -1169,8 +1190,8 @@ export class Encargos {
       // Una vez por freno: con otro del proyecto ya esperando por esto, el usuario lo sabe.
       if (papelera && !yaSabe)
         this.d.avisar?.(
-          `Los encargos de ${basename(e.proyecto)} esperan: la papelera de Iridium está llena`,
-          'Nada se perdió. En Frentes › Ahora dice qué borrar y la abres desde ahí.',
+          `Los encargos de ${basename(e.proyecto)} esperan lugar en la papelera de Iridium`,
+          'Nada se perdió. En Frentes › Ahora dice qué puedes hacer.',
         )
     }
 
@@ -1213,9 +1234,13 @@ export class Encargos {
           )
       }
     }
+    // Los que no entran ni borrando todo no cuentan: pedir lugar para ellos sería en vano.
+    const otros = d.encargos
+      .filter((o) => o.id !== e.id && o.pide?.papelera?.borrar.length)
+      .reduce((t, o) => t + (o.pide?.papelera?.pide ?? 0), 0)
     let rev: Awaited<ReturnType<typeof revisarEntrega>>
     try {
-      rev = await revisarEntrega(this.d.datos, que, e.huellas, this.tope)
+      rev = await revisarEntrega(this.d.datos, que, e.huellas, { ...this.tope, otros })
     } catch (x) {
       if (x instanceof RutaMala) return negar(x.message)
       throw x

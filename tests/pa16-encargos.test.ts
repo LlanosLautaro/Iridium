@@ -510,7 +510,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(existsSync(join(vieja, 'x.fbx'))).toBe(true)
     const avisos = () => m.avisos.filter((a) => a.includes('papelera'))
     const anotado = () => m.registro.filter((r) => r.includes('papelera'))
-    expect(avisos()).toEqual(['Los encargos de Alfa esperan: la papelera de Iridium está llena'])
+    expect(avisos()).toEqual(['Los encargos de Alfa esperan lugar en la papelera de Iridium'])
     expect(anotado()).toHaveLength(2)
 
     // Se prueba de nuevo varias veces, y también al reabrir: ni otro aviso ni otra línea por intento.
@@ -535,10 +535,9 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(a?.necesita).toMatchObject([{ clave: 'papelera', papelera: true }])
     expect(a?.necesita[0]?.titulo).toBe('2 encargos esperan porque la papelera de Iridium está llena')
 
-    // El usuario la borra: entran los dos, cada uno con su copia de antes.
+    // El usuario la borra: deja de pedírselo y entran enseguida, sin esperar al próximo intento.
     await rm(vieja, { recursive: true })
-    m.ahora += 20 * 60_000
-    await m.encargos.mirar()
+    expect((await m.encargos.verAhora(m.alfa))?.necesita).toEqual([])
     await vi.waitFor(() => expect(existsSync(join(m.alfa, 'src/armas/n.txt'))).toBe(true), 20_000)
     await vi.waitFor(async () => expect((await m.encargoDe('E-1')).pide).toBeUndefined(), 20_000)
     const guardadas = await enPapelera(donde)

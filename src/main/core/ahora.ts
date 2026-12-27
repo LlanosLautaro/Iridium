@@ -142,13 +142,20 @@ function loQueNecesita(
       detalle: `${n === 1 ? 'Un encargo lo espera' : `${n} encargos lo esperan`}: con tu ${motor} abierto se pisarían.`,
     })
   const faltas = abiertos.flatMap((e) => sinPapelera(d, e) ?? [])
-  if (faltas.length)
+  if (faltas.length) {
+    const seBorra = faltas.some((f) => f.borrar.length > 0)
+    const n = faltas.length
     salen.push({
       clave: 'papelera',
-      titulo: `${faltas.length === 1 ? 'Un encargo espera' : `${faltas.length} encargos esperan`} porque la papelera de Iridium está llena`,
+      titulo:
+        `${n === 1 ? 'Un encargo espera' : `${n} encargos esperan`} porque ` +
+        (seBorra
+          ? 'la papelera de Iridium está llena'
+          : `${n === 1 ? 'su copia no entra' : 'sus copias no entran'} en la papelera de Iridium`),
       detalle: comoHacerLugar(faltas),
-      papelera: true,
+      ...(seBorra ? { papelera: true as const } : {}),
     })
+  }
   for (const e of abiertos.filter(necesitaAlUsuario)) {
     const carpeta = turnosDe(d, quienEs(e)).find((t) => t.que === 'carpeta')
     const tuyo = e.frenadoPor === 'usuario'

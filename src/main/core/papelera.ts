@@ -189,6 +189,10 @@ export function hacerLugar<T extends Ocupa>(
 /** Qué espera un encargo cuando su copia de antes no entra (T-382). */
 export const PAPELERA_LLENA = 'Espera porque la papelera de Iridium está llena'
 
+const NO_CABE = 'Espera porque su copia de seguridad es más grande que la papelera de Iridium'
+/** Cuántas carpetas se nombran una por una. */
+const MAXIMO_A_BORRAR = 8
+
 /** Lo que se le cuenta al usuario cuando la copia de antes de una entrega no entra (T-382). */
 export interface PapeleraSinLugar {
   /** Los bytes nuevos que hacen falta. */
@@ -200,7 +204,10 @@ export interface PapeleraSinLugar {
   sola?: number
 }
 
-/** Qué puede hacer el usuario, y hasta cuándo esperaría si no hace nada. */
+/**
+ * Qué puede hacer el usuario, y hasta cuándo esperaría si no hace nada.
+ * @param otros los bytes que esperan los demás encargos frenados por lo mismo.
+ */
 export function queHacerSinLugar<T extends Ocupa>(
   fichas: readonly T[],
   bytes: number,
@@ -208,9 +215,13 @@ export function queHacerSinLugar<T extends Ocupa>(
   tope: number,
   comparte: ReadonlyMap<string, number>,
   nombre: (f: T) => string,
+  otros = 0,
 ): PapeleraSinLugar {
+  // Con otros esperando lo mismo, se pide de una vez el lugar de todos; si juntos no entran, el de este.
+  const suma = otros > 0 && hacerLugar(fichas, bytes + otros, ahora, tope, true, { comparte, dias: -1 }).entra
+  const hacen = suma ? bytes + otros : bytes
   const lugar = (cuando: number, dias?: number) =>
-    hacerLugar(fichas, bytes, cuando, tope, true, { comparte, ...(dias === undefined ? {} : { dias }) })
+    hacerLugar(fichas, hacen, cuando, tope, true, { comparte, ...(dias === undefined ? {} : { dias }) })
   const ya = lugar(ahora, -1)
   const base = { pide: bytes, tope }
   if (!ya.entra) return { ...base, borrar: [] }
@@ -231,24 +242,32 @@ export function queHacerSinLugar<T extends Ocupa>(
 export const enGB = (bytes: number): string =>
   `${(bytes / 1024 ** 3).toLocaleString('es', { maximumFractionDigits: 1 })} GB`
 
-/** Lo que se le dice al usuario, y a la IA de su proyecto: qué pasa y qué puede hacer. De varios, el que más pide. */
+/** Por qué espera, en su renglón. Con una copia más grande que la papelera, decir «está llena» mandaría a borrar en vano. */
+export const porQueNoEntra = (f: PapeleraSinLugar): string => (f.borrar.length ? PAPELERA_LLENA : NO_CABE)
+
+/** Lo que se le dice al usuario, y a la IA de su proyecto: qué pasa y qué puede hacer. De varios, el que más tiene que borrar. */
 export function comoHacerLugar(faltas: readonly PapeleraSinLugar[]): string {
-  const f = [...faltas].sort((a, b) => b.pide - a.pide)[0]
-  if (!f) return ''
-  if (!f.borrar.length)
-    return (
-      `Antes de una entrega, Iridium guarda una copia de los archivos que git no tiene. Esta ocupa ${enGB(f.pide)} y en ` +
-      `la papelera entran ${enGB(f.tope)}: borrar no alcanza. Pídele a la IA del proyecto que divida el encargo.`
-    )
+  const que =
+    'Antes de que un encargo cambie el proyecto, Iridium guarda una copia de seguridad de los archivos que no tienen ' +
+    'otra, como modelos o niveles. '
+  const f = faltas.filter((x) => x.borrar.length).sort((a, b) => b.borrar.length - a.borrar.length)[0]
+  const enorme = faltas.filter((x) => !x.borrar.length).sort((a, b) => b.pide - a.pide)[0]
+  const grande = enorme
+    ? `${f ? ' Además, hay una' : 'Esta copia es'} de ${enGB(enorme.pide)} y en la papelera entran ${enGB(enorme.tope)}: ahí ` +
+      'borrar no alcanza. Pídele a la IA del proyecto que divida ese encargo; mientras tanto, sigue esperando.'
+    : ''
+  if (!f) return grande && que + grande
   const n = f.borrar.length
-  const cuales = f.borrar.slice(0, 3).map((x) => `«${x}»`)
+  const cuales = f.borrar.slice(0, MAXIMO_A_BORRAR).map((x) => `«${x}»`)
+  const mas = n - cuales.length
   const dia = f.sola
-    ? ` Si no la tocas, se hace lugar sola el ${new Date(f.sola).toLocaleDateString('es', { day: 'numeric', month: 'long' })}.`
+    ? ` Si no borras nada, esperan hasta el ${new Date(f.sola).toLocaleDateString('es', { day: 'numeric', month: 'long' })}, cuando se hace lugar solo.`
     : ''
   return (
-    'Ahí van las copias de los archivos que git no guarda, de antes de cada entrega. Ábrela y borra ' +
-    `${n === 1 ? 'la carpeta más vieja' : `las ${n} carpetas más viejas`}: ${cuales.join(', ')}` +
-    `${n > 3 ? ` y ${n - 3} más` : ''}. Lo que borres no se recupera. Después siguen solos, en menos de 15 minutos.${dia}`
+    `${que}Ya no queda lugar para otra. Abre la papelera y borra ` +
+    `${n === 1 ? 'la copia más vieja' : `las ${n} copias más viejas`}: ${cuales.join(', ')}` +
+    `${mas > 0 ? ` y las ${mas} que siguen por fecha` : ''}. El proyecto no cambia; lo único que pierdes es poder volver ` +
+    `a como estaba ese día. Después siguen solos, en un minuto o dos.${dia}${grande}`
   )
 }
 

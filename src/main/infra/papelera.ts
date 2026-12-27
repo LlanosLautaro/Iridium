@@ -72,6 +72,10 @@ export interface OpcionesPapelera {
 /** La papelera de todos los proyectos: el tope es de todos juntos. */
 export const papeleraEntera = (datos: string): string => join(datos, 'papelera')
 
+/** Lo que falta borrar de lo que se le dijo al usuario: lo que él ya borró no se le pide de nuevo. */
+export const sinBorrar = (datos: string, borrar: readonly string[]): string[] =>
+  borrar.filter((x) => existsSync(join(papeleraEntera(datos), x)))
+
 /** La papelera de un proyecto, con el mismo nombre que la carpeta de sus copias. */
 export function papeleraDe(datos: string, carpetaDeSusCopias: string): string {
   return join(datos, 'papelera', basename(carpetaDeSusCopias))
@@ -261,7 +265,7 @@ async function buscarLugar(
   copia: string,
   origen: string,
   archivos: readonly { relativa: string; bytes: number }[],
-  { ahora, tope, deVerdad }: { ahora: number; tope: number; deVerdad: boolean },
+  { ahora, tope, deVerdad, otros = 0 }: { ahora: number; tope: number; deVerdad: boolean; otros?: number },
 ): Promise<Lugar> {
   const deEste = dirname(copia)
   const huellas = await Huellas.abrir(datos)
@@ -311,8 +315,14 @@ async function buscarLugar(
       }
     }
     if (r.entra) return { ...hay, ...r, nuevos: nuevos() }
-    const falta = queHacerSinLugar(medidas, nuevos(), ahora, tope, hay.comparte, (f) =>
-      join(basename(dirname(f.carpeta)), f.id),
+    const falta = queHacerSinLugar(
+      medidas,
+      nuevos(),
+      ahora,
+      tope,
+      hay.comparte,
+      (f) => join(basename(dirname(f.carpeta)), f.id),
+      otros,
     )
     return { ...hay, ...r, nuevos: nuevos(), falta }
   } finally {
@@ -439,12 +449,12 @@ export async function faltaLugar(
   q: QueEntrega,
   antes: readonly { relativa: string; bytes: number }[],
   llevar: number,
-  { ahora = Date.now(), tope = TOPE_PAPELERA, libre = libreEn }: OpcionesLugar = {},
+  { ahora = Date.now(), tope = TOPE_PAPELERA, libre = libreEn, otros = 0 }: OpcionesLugar = {},
 ): Promise<FaltaLugar | null> {
   let nuevos = 0
   if (antes.some((a) => a.bytes > 0)) {
     const r = await deAUno(() =>
-      buscarLugar(datos, carpetaDeAntes(datos, q), q.proyecto, antes, { ahora, tope, deVerdad: true }),
+      buscarLugar(datos, carpetaDeAntes(datos, q), q.proyecto, antes, { ahora, tope, deVerdad: true, otros }),
     )
     if (r.falta) return { motivo: PAPELERA_LLENA, papelera: r.falta }
     nuevos = r.nuevos
@@ -463,6 +473,8 @@ export async function faltaLugar(
 export interface OpcionesLugar {
   ahora?: number
   tope?: number
+  /** Los bytes que esperan otros encargos por lo mismo: se le dice al usuario de una vez. */
+  otros?: number
   /** Los bytes libres donde está esa carpeta; null si no se sabe. */
   libre?: (carpeta: string) => Promise<number | null>
 }

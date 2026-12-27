@@ -21,6 +21,7 @@ import {
   hacerLugar,
   idDeAntes,
   PAPELERA_LLENA,
+  porQueNoEntra,
   queHacerSinLugar,
 } from '../src/main/core/papelera'
 import {
@@ -269,10 +270,24 @@ describe('las cuentas, sin disco', () => {
     const hay = [f('a', 3, { x: 5 }), f('b', 2, { y: 5 })]
     const una = queHacerSinLugar(hay, 5, HOY, 12, new Map(), (x) => x.id)
     expect(una.borrar).toEqual(['a'])
-    expect(comoHacerLugar([una])).toContain('borra la carpeta más vieja: «a»')
-    expect(comoHacerLugar([una])).toContain('se hace lugar sola el')
+    expect(comoHacerLugar([una])).toContain('borra la copia más vieja: «a»')
+    expect(comoHacerLugar([una])).toContain('Si no borras nada, esperan hasta el')
     const enorme = queHacerSinLugar(hay, 50, HOY, 12, new Map(), (x) => x.id)
     expect(enorme).toEqual({ pide: 50, tope: 12, borrar: [] })
-    expect(comoHacerLugar([una, enorme])).toContain('borrar no alcanza')
+    expect(comoHacerLugar([una, enorme])).toMatch(/borra la copia más vieja: «a»[\s\S]*borrar no alcanza/)
+    expect(comoHacerLugar([enorme])).toMatch(/borrar no alcanza[\s\S]*sigue esperando/)
+    expect(comoHacerLugar([enorme])).not.toContain('Abre la papelera')
+    expect([porQueNoEntra(una), porQueNoEntra(enorme)]).toEqual([
+      PAPELERA_LLENA,
+      expect.stringContaining('más grande que la papelera'),
+    ])
+  })
+  it('con otro encargo esperando lo mismo, dice de una vez lo que hace falta para los dos', () => {
+    const hay = [f('a', 4, { x: 5 }), f('b', 3, { y: 5 }), f('c', 2, { z: 5 })]
+    const con = (otros: number) => queHacerSinLugar(hay, 5, HOY, 15, new Map(), (x) => x.id, otros)
+    expect(con(0).borrar).toEqual(['a'])
+    expect(con(5).borrar).toEqual(['a', 'b'])
+    // Si juntos no entran ni borrando todo, el de este.
+    expect(con(50).borrar).toEqual(['a'])
   })
 })

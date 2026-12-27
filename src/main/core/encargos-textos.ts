@@ -287,8 +287,8 @@ export function textoDeFrentes(
   const faltas = abiertos.flatMap((e) => sinPapelera(d, e) ?? [])
   if (faltas.length)
     partes.push(
-      'La papelera de Iridium está llena y eso solo lo resuelve el usuario: díselo, no la borres tú. Le aparece en ' +
-        `Frentes › Ahora, con el botón para abrirla. Lo que lee ahí: «${comoHacerLugar(faltas)}»`,
+      'Hay encargos que esperan lugar en la papelera de Iridium. Díselo al usuario: qué se borra lo decide él, no la ' +
+        `borres tú. Le aparece en Frentes › Ahora. Lo que lee ahí: «${comoHacerLugar(faltas)}»`,
     )
   const nombre = (id: string) =>
     id === 'chat' ? 'el chat del proyecto' : `${id} «${d.encargos.find((e) => e.id === id)?.titulo ?? ''}»`
