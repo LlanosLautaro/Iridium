@@ -92,7 +92,7 @@ Es dar mucha más respuesta que la que la mecánica pide, para que se sienta que
 | **Congelar un instante** (*hit stop*) | Frena a quienes chocan; en *Super Smash Bros.* [más cuanto más daño](https://sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/), y menos cuando hay varios, porque un tercero puede aprovecharlo |
 | **Sacudir la cámara** | Marca un hecho grande: [una explosión o recibir daño](https://arxiv.org/pdf/2011.09201) |
 | **Cámara lenta** | Deja ver lo que pasa demasiado rápido |
-| **Destellos, partículas, rebotes de tamaño** | Señalan qué cambió |
+| **Destellos, partículas, rebotes de tamaño** | Señalan qué cambió ([efectos visuales](juegos/efectos-visuales.md)) |
 
 - **Juntos y a tiempo:** la imagen, el sonido y la vibración deben caer en el mismo momento ([misma revisión](https://arxiv.org/pdf/2011.09201)). Un [análisis de comentarios de jugadores](https://arxiv.org/pdf/2208.06155) sobre juegos de acción de PC halló que la pausa al golpear, el sonido acorde y el manejo de la cámara separan a los que más y menos gustan por el golpe (es una relación, no un experimento).
 - **Cuánto es demasiado:** un estudio amplio halló que [el nivel medio y el alto rendían más que ninguno y que el extremo](https://arxiv.org/pdf/2011.09201) (Kao, citado por la revisión). Otro posterior, con 1699 personas, halló que amplificar [bajaba la motivación en vez de subirla](https://spiral.imperial.ac.uk/entities/publication/253c32f5-d124-4a23-88b5-9aaaf114608d), quizá porque estorbaba la sensación de mandar; atar la respuesta al acierto, en cambio, subía todo.

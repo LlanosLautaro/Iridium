@@ -76,7 +76,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 | **Entornos:** terreno, arquitectura y vestir los lugares ([Los entornos](juegos/entornos.md)) | Plano de niveles y piezas | Lugares que se reconocen | Producción |
 | **Animación:** cuerpo, manos, cara ([La animación en un videojuego](juegos/animacion.md), [Esqueletos y animaciones](juegos/esqueletos-y-animaciones.md), [Manos y armas](juegos/manos-y-armas.md)) | Modelos con esqueleto; que programación las dispare | Movimientos que responden y se leen | Producción |
 | **Luz y cámara:** iluminar, encuadrar, escenas ([Luz, cámara e imagen](juegos/luz-y-camara.md)) | Espacio armado y estilo | Lo que guía la mirada y el clima de cada lugar | Producción |
-| **Efectos visuales:** humo, fuego, fogonazos, magia ([Impactos](juegos/impacto-de-balas-y-golpes.md)) | Saber qué pasó en el juego | Señales que se entienden | Producción |
+| **Efectos visuales:** humo, fuego, fogonazos, magia ([Los efectos visuales](juegos/efectos-visuales.md), [Impactos](juegos/impacto-de-balas-y-golpes.md)) | Saber qué pasó en el juego | Señales que se entienden | Producción |
 | **Arte técnico:** el puente entre arte y programación: herramientas, *shaders* (programas que dibujan superficies), rendimiento | Arte y motor | Que las piezas entren y anden ([puesto de Unity](https://learn.unity.com/tutorial/the-games-production-cycle)) | Preproducción |
 | **Interfaz (UI):** menús, información en pantalla, mapa y accesibilidad (que más gente pueda jugar) | Reglas y estilo | Cómo el jugador sabe y manda | Preproducción |
 
@@ -188,7 +188,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Las carreras y estudios miran sobre todo a Europa y Norteamérica y a equipos con computadora; no se revisaron planes de Asia, África ni Brasil.
 
 ## Temas que faltan
-- Efectos visuales, por familia.
 - Música: temas y música que cambia.
 - Interfaz y experiencia de usuario: estilos, accesibilidad y enseñar a jugar.
 - Combate y conflicto: distancia, cuerpo a cuerpo, sigilo, turnos.

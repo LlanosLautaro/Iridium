@@ -130,7 +130,7 @@ Se animan a mano, con huesos extra que se balancean como resortes, o con [simula
 - **Animales:** otro esqueleto y otro orden de patas; se estudian con video real (Williams les dedica un capítulo).
 - **Máquinas que viven:** en *Horizon Zero Dawn* una máquina cargadora partió de [cangrejos violinistas y camarones pistola](https://blog.playstation.com/2016/10/19/building-the-towering-machines-of-horizon-zero-dawn/).
 - **Criaturas imposibles:** *Rain World* tiene [más de 100 criaturas, casi cada una con su propio código de cuerpo y movimiento](https://unity.com/blog/exploring-procedural-design-rain-world).
-- **Objetos:** puertas, cofres, palancas, plantas. Un rebote o una sacudida dicen «se puede usar» (**deducción**). Las partículas son de efectos visuales.
+- **Objetos:** puertas, cofres, palancas, plantas. Un rebote o una sacudida dicen «se puede usar» (**deducción**). Las partículas son de [efectos visuales](juegos/efectos-visuales.md).
 
 ## Cómo se mezclan y se eligen en el juego
 | Recurso | Qué es |
