@@ -41,7 +41,7 @@ Las palabras no se usan igual en todos lados. Para trabajar (**deducción**):
 | Suceso que arranca (*inciting incident*) | Lo que rompe la calma y pone en marcha la trama |
 | Premisa (*premise*) | La situación de partida en una o dos frases |
 | Coherencia o credibilidad (*believability*) | Que lo que pasa siga las reglas de ese mundo |
-| Arco (*arc*) | Cómo cambia alguien; es de personajes (otra materia) |
+| Arco (*arc*) | Cómo cambia alguien; es de [personajes](juegos/personajes.md) |
 | Mundo de ficción (*storyworld*) | El mundo que la historia supone, más grande que lo que se ve |
 | Narrativa interactiva (*interactive narrative*) | El relato que cambia o avanza según lo que hace quien lo recibe |
 | Árbol de diálogo (*dialogue tree*) | Una charla armada como ramas: se elige una frase y se abren otras |
@@ -137,7 +137,7 @@ Una **misión** (*quest*) es un objetivo con su motivo. Los tipos habituales son
 Una prueba para cada una (**deducción**): ¿por qué lo pide esta persona, qué pasa de raro en el camino y qué queda distinto después? Si las tres respuestas son «nada», sobra.
 
 ## Escribir diálogos y frases sueltas
-La voz propia de cada personaje es de personajes; acá, el oficio de la línea.
+La voz propia de cada personaje es de [personajes](juegos/personajes.md); acá, el oficio de la línea.
 - **Corto.** La concisión es, para un guionista de juegos, [la cualidad más importante](https://www.gamedeveloper.com/game-platforms/8-key-principles-of-writing-effective-game-dialogue); la historia del mundo en un discurso casi nadie la quiere oír.
 - **Que la línea haga algo:** informar, pedir, mostrar quién habla. Si solo repite lo que se ve, fuera (**deducción**).
 - **Frases sueltas** (*barks*): las que un personaje dice solo cuando pasa algo. Cada una con un propósito, y [ojo con las que dicen la solución o anuncian lo evidente](https://www.gamedeveloper.com/game-platforms/8-key-principles-of-writing-effective-game-dialogue). Escribir varias y que no se repitan seguido.

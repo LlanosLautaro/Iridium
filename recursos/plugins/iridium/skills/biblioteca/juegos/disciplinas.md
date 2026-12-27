@@ -63,7 +63,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 | **Niveles y mapas:** el espacio donde se juega ([Diseñar un mapa](juegos/mapas.md)) | Movimiento y reglas fijos; piezas de arte | Planos y una maqueta jugable hecha con cajas, para entornos, luz y sonido | Preproducción |
 | **Mundos:** la estructura que une los lugares ([Cómo se hace el mundo](juegos/mundos.md), [Un mundo que cambia](juegos/mundo.md), [Generar un mundo](juegos/generar-mundos.md)) | Diseño, niveles, relato y técnica | El marco de tamaño y recorrido | Preproducción |
 | **Historia y narrativa:** el relato, las misiones y los diálogos ([Historia y narrativa](juegos/narrativa.md), [Historia y personajes](juegos/historia-y-personajes.md)) | Saber qué puede hacer el jugador | Guion, tono y ficción para arte, sonido y niveles | Idea |
-| **Personajes:** quiénes son, qué quieren y cómo actúan ([la misma entrada](juegos/historia-y-personajes.md)) | Relato y dirección de arte | Fichas para modelar, animar, grabar y programar | Preproducción |
+| **Personajes:** quiénes son, qué quieren y cómo actúan ([Personajes](juegos/personajes.md), [Historia y personajes](juegos/historia-y-personajes.md)) | Relato y dirección de arte | Fichas para modelar, animar, grabar y programar | Preproducción |
 | **El jugador y la experiencia (psicología, UX):** emociones, atención, aprendizaje, investigar a quienes juegan ([El jugador](juegos/jugador.md)) | Gente que pruebe | Qué confunde, aburre o emociona | Idea, y todo el tiempo |
 
 ### Que se vea
@@ -188,7 +188,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Las carreras y estudios miran sobre todo a Europa y Norteamérica y a equipos con computadora; no se revisaron planes de Asia, África ni Brasil.
 
 ## Temas que faltan
-- Personajes: motivos, voz, diseño y actuación.
 - Niveles y mapas en 2D y 3D, por género.
 - Dirección de arte: estilo, color, composición y concepto.
 - Hacer el arte: 2D y 3D, de la idea a la pieza en el juego.
