@@ -145,7 +145,7 @@ Un género es un grupo de juegos con costumbres parecidas; Adams les dedica [un 
 ## En qué orden se diseña y se prueba
 El centro es un ciclo: [hacer un prototipo, probarlo, analizar y refinar, y repetir](https://jayisgames.com/games/loop/iterativedesign.html) (Eric Zimmerman). Un orden para empezar (**deducción**, apoyada en el [programa de la UPC](https://www.upc.edu/content/grau/guiadocent/pdf/esp/804234/diseno-de-videojuegos-i.pdf) y los capítulos de [Fullerton](https://www.routledge.com/link/link/p/book/9781032607016)):
 
-1. **Qué se quiere que viva** quien juega, en una frase, y para quién es (qué mueve a cada quien es materia aparte).
+1. **Qué se quiere que viva** quien juega, en una frase, y para quién es (qué mueve a cada quien: [El jugador](juegos/jugador.md)).
 2. **Varias ideas,** no la primera.
 3. **El bucle principal en papel o en feo:** qué hago, qué pasa, por qué lo haría otra vez.
 4. **Probarlo** con alguien y cambiar las reglas. La UPC hace prototipos de papel y al menos tres rondas sobre el elegido.
