@@ -22,7 +22,7 @@ const MAQUETA =
 /** Un enlace entero; lo que lo cierra (un punto, una coma, un paréntesis) no es parte de él. */
 const SITIO = /https:\/\/[^\s`'"<>()[\]|*]+/gi
 
-/** Las líneas de cuadro de los dibujos en texto (SKILL.md › Los dibujos en texto). */
+/** Las líneas de cuadro de los dibujos en texto (formatos/dibujos.md del framework). */
 const CUADRO = /[─│┌┐└┘├┤┬┴┼]/
 
 /** El comienzo de un diagrama de Mermaid sin la marca `mermaid` (como en `renderer/ui/diagramas.ts`). */

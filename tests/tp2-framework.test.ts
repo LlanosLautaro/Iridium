@@ -16,11 +16,12 @@ const REFERENCIA: Record<number, string> = {
 }
 
 describe('el tipo en el framework', () => {
-  it('SKILL.md muestra el campo en la ficha y explica el tipo en Los hitos', async () => {
+  it('SKILL.md manda al método de cada tipo; el formato de la ficha muestra el campo y app.md lo explica', async () => {
     const skill = await leer('SKILL.md')
-    expect(skill).toContain('"tipo": "herramienta"')
-    expect(skill).toContain('### El tipo del proyecto')
-    expect(skill).toContain('Ponerla en uso')
+    expect(await leer('formatos/ficha.md')).toContain('"tipo": "herramienta"')
+    const app = await leer('referencias/app.md')
+    expect(app).toContain('## El tipo del proyecto')
+    expect(app).toContain('Ponerla en uso')
     // Los valores que nombra son los que Iridium acepta.
     for (const tipo of TIPOS_PROYECTO.filter((t) => t !== 'app')) expect(skill).toContain(`\`${tipo}\``)
   })

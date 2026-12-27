@@ -1990,12 +1990,13 @@ Recomendación: aprobar — lo que se investiga una vez serviría en todos tus p
 El 2026-12-27 quedó junto con la edición desde otros proyectos de T-372: es la misma pieza.
 
 ## T-363 — El framework, un índice que carga lo justo
-Estado: pendiente · Idea: usuario · Frente: Biblioteca · Fecha: 2026-12-26 · Origen: T-361, T-362
+Estado: hecho · Idea: usuario · Frente: Biblioteca · Fecha: 2026-12-26 · Origen: T-361, T-362
 Contada en el chat (sus palabras, en `ideas/T-363.md`): que Iridium cargue menos y que su framework sea la puerta de entrada a la Biblioteca, un índice de guías de distinto tipo (los hitos de una app, un juego, diseño), y leer solo la que toca.
 Medido el 2026-12-26: las guías de cada hito y las de la Biblioteca ya se leen de a una, pero el archivo principal del framework (77 mil caracteres, unos 20 a 25 mil tokens estimados) entra entero en cada conversación, con lo de juegos, espacios, el avance solo y todos los formatos, sea cual sea el proyecto. Lo propio de los otros tipos es solo una parte: un juego y un espacio, unos 8 mil caracteres; los hitos, unos 6 mil. Lo que más pesa son los formatos.
 Qué cambiaría: el principal queda con lo que vale siempre (dónde estás, las reglas, cómo se cierra, el índice); el método de cada tipo (app y herramienta, juego, espacio) y los formatos largos pasan a archivos que se leen al usarlos. Los formatos y su control no cambian.
 Evaluada el 2026-12-26: mediano, del Núcleo (el framework), y puede ir sola. El riesgo es que la IA no abra a tiempo lo que ya no tiene delante: se comprueba con un proyecto de prueba de cada tipo, antes y después, mirando que siga los formatos y cuánto carga al empezar.
 Recomendación: aprobar — cada conversación empezaría más liviana y rendiría más tu uso, sin perder reglas.
+Hecho el 2026-12-27: lo que el framework carga en cada conversación bajó de 78 a 27 mil caracteres. Es un índice: dice qué guía leer según el proyecto y lo que se va a hacer, y también manda a la Biblioteca. Tres IA lo usaron en una app, un juego y un espacio de prueba sin un solo error de formato.
 
 ## T-364 — Dos guías de juegos para la Biblioteca
 Estado: hecho · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
@@ -2064,3 +2065,9 @@ Criterios de aceptación (2026-12-27):
 - Tocar un frente abre su proyecto con el chat de ese frente; tocar el Director, el del Director; el chat general, la pantalla con ese chat.
 - El número baja solo cuando una termina y el ícono se va con la última.
 - Se maneja con el teclado: Enter lo abre, las flechas recorren, Esc lo cierra; y con muchas IA la lista no se sale de la ventana.
+
+## T-375 — Aclarar cinco huecos del framework
+Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: PL-I15
+Los encontraron tres IA que usaron el framework en proyectos de prueba; ya estaban antes de T-363. Falta decir: qué lleva una pregunta de tipo consulta y una de tipo formulario; qué espera un paso cuando el usuario tiene que elegir entre muestras que todavía no existen, o cuando espera a otro paso de la misma ruta; dónde se guarda un script de uso frecuente y cómo corre el usuario uno de administrador desde la pregunta; qué etiquetas lleva un juego sin motor elegido; y que la plantilla de decisiones dice D-001 y el formato, D-n.
+Evaluada el 2026-12-27: chico, de Biblioteca, y puede ir sola: son aclaraciones de texto en cinco lugares del framework.
+Recomendación: aprobar — la IA deja de adivinar en esos casos, y dos de ellos te llegan a ti (las preguntas de consulta y los scripts de administrador).

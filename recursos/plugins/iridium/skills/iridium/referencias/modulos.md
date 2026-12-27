@@ -2,7 +2,7 @@
 
 Cuando una parte del proyecto tiene vida propia (su dominio, sus flujos, su ritmo), se trata como un **módulo**: recorre un ciclo reducido de hitos, hereda todo lo que ya está decidido en el proyecto general y documenta solo lo que le es propio. Esto evita dos problemas opuestos: tratar algo grande como "una funcionalidad más" (y que crezca sin definición ni diseño), o rehacer todo el proceso desde cero (y que termine con su propia identidad, desconectada del resto).
 
-**En un juego** (`"tipo": "juego"`) un frente es un área que se retoma, no una función que se termina: no recorre este ciclo ni sus nueve pasos, no espera ningún hito y su plantilla es `plantillas/juego/frente.md`. Manda `SKILL.md` › Un juego; de acá le sirve la regla de no contradecir los documentos generales.
+**En un juego** (`"tipo": "juego"`) un frente es un área que se retoma, no una función que se termina: no recorre este ciclo ni sus nueve pasos, no espera ningún hito y su plantilla es `plantillas/juego/frente.md`. Manda `referencias/juego.md`; de acá le sirve la regla de no contradecir los documentos generales.
 
 ## Tres tipos de módulo
 
@@ -22,7 +22,7 @@ Es un módulo si cumple al menos una de estas condiciones:
 
 Si no cumple ninguna, es una funcionalidad: se gestiona con la tabla de rutas del hito 10 (actualizar definición y UX, construir, probar).
 
-**Se abre en el hito en que aparece**, no recién en operación (D-278): en la definición, los «Módulos previstos» con vida propia clara; en la investigación, la de una función con su propio dominio; en la UX, una superficie grande con sus propios flujos; en la arquitectura, un plugin o una parte que se construye contra un contrato. Lo abre la IA y lo cuenta en una línea (D-327; `SKILL.md` › Frentes). Abrir uno por cada pantalla llena el Mapa de frentes chicos y no ahorra nada.
+**Se abre en el hito en que aparece**, no recién en operación (D-278): en la definición, los «Módulos previstos» con vida propia clara; en la investigación, la de una función con su propio dominio; en la UX, una superficie grande con sus propios flujos; en la arquitectura, un plugin o una parte que se construye contra un contrato. Lo abre la IA y lo cuenta en una línea (D-327; `referencias/app.md` › Frentes (módulos)). Abrir uno por cada pantalla llena el Mapa de frentes chicos y no ahorra nada.
 
 Ante la duda, abrilo y contalo: convertir algo en módulo después no es grave: se crea su carpeta y se mueven ahí las partes de los documentos generales que le pertenecen.
 
@@ -59,7 +59,7 @@ Cada paso usa la referencia del hito equivalente como guía, con las preguntas y
 
 El portón de salida de cada paso es el mismo que el del hito equivalente, más un control: **¿este paso requirió cambios en los documentos generales? ¿Se aplicaron y registraron?**
 
-**En Iridium, un módulo es un frente.** Su `estado.md` (`plantillas/modulo/estado.md`) lleva el Progreso de sus pasos, sus iteraciones (`OR-I1`, con el prefijo del frente declarado en `docs/README.md`) y su Próximo paso; el paso `en curso` es el que muestra el Mapa. No lleva pendientes ni preguntas: sus `T-n` y sus `Q-n` llevan `Frente: <nombre>` en `trabajo.md` y en el `estado.md` general (salvo en una copia en paralelo, donde sus `Q-n` van a su propio `estado.md`: `SKILL.md` › En una copia en paralelo). La tabla `## Módulos` del `estado.md` general dice cuál es el frente activo (`en curso`), cuáles esperan (`pendiente`) y cuáles están en operación (`hecho`). Un frente que espera y todavía no tiene su carpeta va igual en la tabla, con su `T-n` en el nombre (`| Diseño (T-5) | sección | 1. Propuesta | pendiente |`): sus `T-n` y `Q-n` ya pueden llevar `Frente: Diseño`. Cada frente con carpeta lleva en su cabecera `**Toca:**` (lo propio que suele cambiar, para saber qué frentes pueden ir a la vez) y su `## Ruta` (`SKILL.md` › La ruta de un frente): la escribís al abrirlo y la ponés al día al cerrar cada iteración; el Mapa la muestra como su camino, un frente a la vez. Al pasar un frente a `hecho`, toca una ronda de UX (`referencias/ronda-ux.md`).
+**En Iridium, un módulo es un frente.** Su `estado.md` (`plantillas/modulo/estado.md`) lleva el Progreso de sus pasos, sus iteraciones (`OR-I1`, con el prefijo del frente declarado en `docs/README.md`) y su Próximo paso; el paso `en curso` es el que muestra el Mapa. No lleva pendientes ni preguntas: sus `T-n` y sus `Q-n` llevan `Frente: <nombre>` en `trabajo.md` y en el `estado.md` general (salvo en una copia en paralelo, donde sus `Q-n` van a su propio `estado.md`: `referencias/en-paralelo.md`). La tabla `## Módulos` del `estado.md` general dice cuál es el frente activo (`en curso`), cuáles esperan (`pendiente`) y cuáles están en operación (`hecho`). Un frente que espera y todavía no tiene su carpeta va igual en la tabla, con su `T-n` en el nombre (`| Diseño (T-5) | sección | 1. Propuesta | pendiente |`): sus `T-n` y `Q-n` ya pueden llevar `Frente: Diseño`. Cada frente con carpeta lleva en su cabecera `**Toca:**` (lo propio que suele cambiar, para saber qué frentes pueden ir a la vez) y su `## Ruta` (`formatos/ruta.md`): la escribís al abrirlo y la ponés al día al cerrar cada iteración; el Mapa la muestra como su camino, un frente a la vez. Al pasar un frente a `hecho`, toca una ronda de UX (`referencias/ronda-ux.md`).
 
 ## Plugins: el sistema y cada plugin
 

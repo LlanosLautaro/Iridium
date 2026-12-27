@@ -1,6 +1,6 @@
 # Instrucciones para la IA
 
-Este proyecto se trabaja desde Iridium con su framework (la skill `iridium`): el método, los formatos y el cierre de cada sesión están ahí. Toda la documentación está en `docs/`. Desde OR-I1 el framework vive en este repo (`recursos/plugins/iridium/skills/iridium/`) y es parte del producto.
+Este proyecto se trabaja desde Iridium con su framework (la skill `iridium`): el método, los formatos y el cierre de cada sesión están ahí. Toda la documentación está en `docs/`. Desde OR-I1 el framework vive en este repo (`recursos/plugins/iridium/skills/iridium/`) y es parte del producto; su `SKILL.md` es un índice con tope de tamaño: lo largo de un formato va en `formatos/` y el método, en `referencias/` (D-431).
 
 ## Al empezar cada sesión
 1. Lee `docs/estado.md` y solo lo que indique su **Próximo paso**.

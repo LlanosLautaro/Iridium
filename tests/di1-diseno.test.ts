@@ -438,9 +438,11 @@ describe('el framework', () => {
     expect(i.faltan).toEqual([])
     expect(i.pantallas[0]?.enLaApp).toBeNull()
   })
-  it('SKILL.md describe el formato y 06-ui.md cómo se arman las maquetas', async () => {
+  it('formatos/maquetas.md describe el formato y 06-ui.md cómo se arman las maquetas', async () => {
     const base = join(__dirname, '..', 'recursos/plugins/iridium/skills/iridium')
-    expect(await readFile(join(base, 'SKILL.md'), 'utf8')).toContain('### Las maquetas: `docs/diseno/`')
+    expect(await readFile(join(base, 'formatos/maquetas.md'), 'utf8')).toContain(
+      '# Las maquetas: `docs/diseno/`',
+    )
     expect(await readFile(join(base, 'referencias/06-ui.md'), 'utf8')).toContain('## Maquetas')
   })
 })

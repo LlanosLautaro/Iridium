@@ -146,7 +146,8 @@ export function instruccionDeGuia(framework: string | null): string {
 export function instruccionDeCopia(c: Copia, framework: string | null = null): string {
   return (
     `Trabajas en una copia del proyecto para el frente ${c.frente} (\`docs/modulos/${c.frente}/\`), en paralelo con ` +
-    'otras IA: sigue «En una copia en paralelo» del framework (no toques el `estado.md` general, las Q-n van al ' +
+    'otras IA: sigue «En una copia en paralelo» del framework, `referencias/en-paralelo.md` (no toques el ' +
+    '`estado.md` general, las Q-n van al ' +
     '`estado.md` del frente y cada turno cierra con un commit). Los comentarios de la Revisión y las respuestas del ' +
     'usuario no son tuyos: los procesa la conversación de la carpeta del proyecto (no los toques aunque los veas). ' +
     (c.encargo ? `${INSTRUCCION_ENCARGO} ${instruccionDeGuia(framework)}` : '') +

@@ -1,6 +1,6 @@
 # La ficha de un proyecto
 
-El formato de `.proyecto.json` está en `SKILL.md` › La ficha. Acá, cómo se llena y cómo se repasa. El ícono, en `iconos.md`.
+El formato de `.proyecto.json` está en `formatos/ficha.md`. Acá, cómo se llena y cómo se repasa. El ícono, en `iconos.md`.
 
 ## Los campos
 
@@ -41,12 +41,12 @@ Al editar, cambiá solo lo necesario: conservá los campos que no conozcas y el 
 |---|---|---|
 | App | sin el campo | algo que se usa y llega a otros, aunque sean pocos |
 | Herramienta personal | `"tipo": "herramienta"` | la usa solo el usuario, para una tarea suya (un programa, un bot, una página local, una extensión) |
-| Juego | `"tipo": "juego"` | mapa, historia, arte y sonido, por frentes que avanzan a la vez; no tiene hitos (`SKILL.md` › Un juego) |
-| Espacio | `"tipo": "espacio"` | trabajos sueltos sobre algo del usuario (su PC, una configuración, un registro), sin una app que terminar; no tiene hitos (`SKILL.md` › Un espacio) |
+| Juego | `"tipo": "juego"` | mapa, historia, arte y sonido, por frentes que avanzan a la vez; no tiene hitos (`referencias/juego.md`) |
+| Espacio | `"tipo": "espacio"` | trabajos sueltos sobre algo del usuario (su PC, una configuración, un registro), sin una app que terminar; no tiene hitos (`referencias/espacio.md`) |
 
 - Lo elige el usuario al crear el proyecto y lo cambia desde el menú de la tarjeta. Vos lo escribís solo si te lo pide o si responde la `Q-n` que lo propone; una app no escribe `"tipo": "app"`, saca el campo.
 - Un script de una tarde no es una herramienta: es una carpeta simple, sin framework.
-- Lo que cambia en los hitos: `SKILL.md` › Los hitos › El tipo del proyecto.
+- Lo que cambia en los hitos: `referencias/app.md` › El tipo del proyecto.
 
 ## Etiquetas
 

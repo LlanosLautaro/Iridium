@@ -48,7 +48,7 @@ Pasale esto, completado solo con los criterios (copiados tal cual de donde los e
 ## Después
 
 1. **Lo que falla, lo arreglás vos** y volvés a pedir la comprobación (una vuelta más). Si después sigue fallando, queda `[ ]` en el informe y decilo en la prueba: el usuario no tiene que encontrarlo.
-2. **La prueba** (`Q-n` de tipo prueba) lleva debajo del `Contexto:` la línea ``Comprobado: `evidencia/<ID>.md` `` (con el conector, el campo `comprobado` de `anotar_pregunta`). Sus casillas son solo lo `[-]` y lo que marcaste *(tu ojo)* o *(tu mundo)*: nada de lo que ya está `[x]`. En el `Contexto:`, citá por su ruta una o dos capturas del informe que muestren lo que tiene que mirar (`evidencia/<ID>/tarjeta.png`): el informe no se ve en la Bandeja, ellas sí (`SKILL.md` › Las preguntas › Lo que se mira). Si no queda nada para el usuario, no hay prueba: la iteración cierra con el informe.
+2. **La prueba** (`Q-n` de tipo prueba) lleva debajo del `Contexto:` la línea ``Comprobado: `evidencia/<ID>.md` `` (con el conector, el campo `comprobado` de `anotar_pregunta`). Sus casillas son solo lo `[-]` y lo que marcaste *(tu ojo)* o *(tu mundo)*: nada de lo que ya está `[x]`. En el `Contexto:`, citá por su ruta una o dos capturas del informe que muestren lo que tiene que mirar (`evidencia/<ID>/tarjeta.png`): el informe no se ve en la Bandeja, ellas sí (`formatos/preguntas.md` › Lo que se mira). Si no queda nada para el usuario, no hay prueba: la iteración cierra con el informe.
 3. **El log** de la iteración nombra el informe.
 4. El informe y sus capturas se commitean con la iteración: son la evidencia de lo que se entregó.
 

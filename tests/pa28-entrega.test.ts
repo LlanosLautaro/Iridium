@@ -1,5 +1,6 @@
 // PA-I28 (T-365, D-423): la entrega de un encargo tiene partes fijas, Iridium las revisa sin IA, y el chat del proyecto
 // las recibe al lado de lo que encargó.
+import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -187,14 +188,9 @@ describe('lo que lee cada uno', () => {
     expect(instruccionDeCopia({ ...copia, encargo: 'E-1' }, 'no-existe')).not.toContain('encargo.md')
 
     const guia = await readFile(join(framework, 'referencias/encargo.md'), 'utf8')
-    const titulos = [...(await readFile(join(framework, 'SKILL.md'), 'utf8')).matchAll(/^#+ (.+)$/gm)].map(
-      (x) => (x[1] as string).replace(/`/g, ''),
-    )
-    const citas = [...guia.matchAll(/`SKILL\.md` › ([^.\n]+?)(?:\.|$)/gm)].map((x) =>
-      (x[1] as string).replace(/`/g, ''),
-    )
+    const citas = [...guia.matchAll(/`(formatos\/[\w-]+\.md)`/g)].map((x) => x[1] as string)
     expect(citas.length).toBeGreaterThan(1)
-    for (const c of citas) expect(titulos.some((t) => t.startsWith(c))).toBe(true)
+    for (const c of citas) expect(existsSync(join(framework, c)), c).toBe(true)
     expect(guia.length).toBeLessThan(8000)
   })
 })

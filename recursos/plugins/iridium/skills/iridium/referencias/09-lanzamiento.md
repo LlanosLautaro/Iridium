@@ -45,7 +45,7 @@
 Si la ficha dice `"tipo": "herramienta"`, el hito 9 se llama **Ponerla en uso** (así en la tabla de hitos de `estado.md`; el documento sigue siendo `09-lanzamiento.md`) y esto reemplaza a las actividades y al portón de arriba. No lleva versión etiquetada, `CHANGELOG.md`, guía de uso ni distribución, y no hace falta aceptarlos como hueco.
 
 Portón:
-- [ ] Se abre desde Iridium: su script con la marca en `scripts.md` (`SKILL.md` › Los scripts).
+- [ ] Se abre desde Iridium: su script con la marca en `scripts.md` (`formatos/scripts.md`).
 - [ ] Se arma desde cero con un clic (el script con `**Marca:** armar · abierta`) y se pone al día sola, si es de escritorio (la biblioteca, `recetas/actualizacion-en-esta-pc.md`).
 - [ ] Sus datos tienen copia, si guarda algo que importe.
 - [ ] Volver atrás es volver a un commit, y se probó una vez.

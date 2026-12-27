@@ -197,7 +197,7 @@ describe('el framework', () => {
     expect(ui).toContain('`../../tokens.css`')
     expect(ui).toContain('<meta name="descripcion"')
     expect(ui).toContain('No toques la de hoy ni el índice')
-    expect(await readFile(join(base, 'SKILL.md'), 'utf8')).toContain(
+    expect(await readFile(join(base, 'formatos/maquetas.md'), 'utf8')).toContain(
       '`versiones/<maqueta>/<letra>.html`: de una maqueta que existe, con `<meta name="descripcion"',
     )
   })

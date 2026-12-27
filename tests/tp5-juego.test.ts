@@ -272,7 +272,8 @@ describe('crear un juego', () => {
 
 describe('el framework', () => {
   it('explica el juego y la novedad les toca solo a los juegos; las de hitos ya no', async () => {
-    expect(await readFile(join(MARCO, 'SKILL.md'), 'utf8')).toMatch(/^### Un juego/m)
+    expect(await readFile(join(MARCO, 'SKILL.md'), 'utf8')).toContain('`referencias/juego.md`')
+    expect(await readFile(join(MARCO, 'referencias', 'juego.md'), 'utf8')).toMatch(/^# Un juego/m)
     const { novedades, problemas } = leerNovedades(await readFile(join(MARCO, 'novedades.md'), 'utf8'))
     expect(problemas).toEqual([])
     const de = (t: TipoProyecto) =>

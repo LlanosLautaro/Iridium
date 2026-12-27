@@ -414,8 +414,8 @@ describe('el framework apunta a la biblioteca', () => {
     expect(existsSync(join(MARCO, 'recetas'))).toBe(false)
   })
 
-  it('un juego va a la parte Juegos de la biblioteca desde su sección, que nombra todas sus entradas (T-149, D-403)', () => {
-    const seccion = skill.split('### Un juego')[1]?.split('### Un espacio')[0] ?? ''
+  it('un juego va a la parte Juegos de la biblioteca desde su método, que nombra todas sus entradas (T-149, D-403)', () => {
+    const seccion = readFileSync(join(MARCO, 'referencias', 'juego.md'), 'utf8')
     const entradas = mds(join(MARCO, '..', 'biblioteca', 'juegos'))
     expect(entradas).toHaveLength(10)
     for (const e of entradas) expect(seccion).toContain(`juegos/${basename(e)}`)

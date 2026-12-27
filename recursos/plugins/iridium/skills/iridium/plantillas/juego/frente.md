@@ -1,7 +1,7 @@
 # Estado del módulo: [nombre]
 
 **Última actualización:** AAAA-MM-DD
-**Toca:** `carpeta/propia/` · `archivo/propio` (o «nada fuera de su carpeta»; ver `SKILL.md` › La ruta de un frente)
+**Toca:** `carpeta/propia/` · `archivo/propio` (o «nada fuera de su carpeta»; ver `formatos/ruta.md`)
 
 ## De qué se ocupa
 [Una o dos frases: qué define este frente para todo el juego y qué usa de otros.]

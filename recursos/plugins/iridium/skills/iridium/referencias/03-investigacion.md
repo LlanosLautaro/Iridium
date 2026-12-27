@@ -43,7 +43,7 @@
 **6. Spikes (opcional).** Si una duda solo se resuelve probando ("¿puedo leer este formato en el navegador?"), haz un prototipo descartable en una carpeta separada (`spikes/`), anota la conclusión y no lo reutilices como código de producto sin revisarlo.
 
 **7. Ajustar la definición.** Si la investigación muestra que algo del MVP es inviable o mucho más caro de lo pensado, o que algo era mucho más fácil, propone cambios en `02-definicion.md` y regístralos en `decisiones.md`.
-- **Frentes en este hito.** La investigación de una función con su propio dominio (un formato de archivo, una API de terceros) puede abrirse como frente y avanzar en paralelo (`SKILL.md` › Frentes).
+- **Frentes en este hito.** La investigación de una función con su propio dominio (un formato de archivo, una API de terceros) puede abrirse como frente y avanzar en paralelo (`referencias/app.md` › Frentes (módulos)).
 
 ## Checklist de salida
 - [ ] Cada pregunta abierta del hito 2 tiene respuesta o está marcada como riesgo aceptado.

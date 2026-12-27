@@ -102,6 +102,10 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-27, el framework carga lo justo (T-363, PL-I15, avance solo):** de 78 a 27 mil caracteres en cada conversación, con un índice que dice qué leer y cuándo (D-431). Detalle: `modulos/plantillas/estado.md` › PL-I15.
+
+**2026-12-27, En paralelo y Biblioteca, listos para avanzar solos:** sus rutas quedaron en pasos de una sesión, con los pedidos de otros proyectos adentro (T-355, T-357, T-363, T-370, T-371).
+
 **2026-12-27, lo que Iridium le escribe a un frente se ve como suyo (T-360, avance solo):** el encargo y los avisos son una línea que se despliega, también al reabrir y en un frente terminado. Pruebas: `pa26-entre-partes` (Vitest y Playwright). Informe: `evidencia/T-360.md`. Detalle: `modulos/paralelo/estado.md` › T-360.
 
 **2026-12-27, dos guías de juegos en la Biblioteca (T-364, PL-I14, avance solo):** diseñar un mapa, y esqueletos y animaciones, de lo que investigó un proyecto. Detalle: `modulos/plantillas/estado.md` › PL-I14.

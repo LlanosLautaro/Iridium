@@ -235,8 +235,8 @@ describe('la receta en el framework', () => {
   })
 
   it('el framework la nombra y su novedad les toca a las apps de escritorio', async () => {
-    const skill = await readFile(join(FRAMEWORK, 'SKILL.md'), 'utf8')
-    expect(skill).toContain('armar · abierta')
+    const scripts = await readFile(join(FRAMEWORK, 'formatos', 'scripts.md'), 'utf8')
+    expect(scripts).toContain('armar · abierta')
     const novedades = await readFile(join(FRAMEWORK, 'novedades.md'), 'utf8')
     expect(novedades).toMatch(
       /## \d{4}-\d{2}-\d{2} — Toda app de escritorio se pone al día sola\r?\nSolo si: docs\/scripts\.md/,

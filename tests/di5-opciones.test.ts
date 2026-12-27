@@ -168,6 +168,6 @@ describe('el framework', () => {
     const ui = await readFile(join(base, 'referencias/06-ui.md'), 'utf8')
     expect(ui).toContain('**Tres opciones**')
     expect(ui).toContain('<meta name="apuesta"')
-    expect(await readFile(join(base, 'SKILL.md'), 'utf8')).toContain('<meta name="apuesta"')
+    expect(await readFile(join(base, 'formatos/maquetas.md'), 'utf8')).toContain('<meta name="apuesta"')
   })
 })

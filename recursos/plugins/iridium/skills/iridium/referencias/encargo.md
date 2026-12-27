@@ -2,7 +2,7 @@
 
 Para la IA que hace un encargo en su copia. Es la parte del framework que te toca: no hace falta la skill entera, que es para el chat del proyecto. Cómo se piden la carpeta y el motor, y cómo se entrega, está en el primer mensaje de tu conversación, que manda sobre esto.
 
-Cuando esta guía cita una sección de `SKILL.md`, es el archivo de al lado de esta carpeta (`../SKILL.md`): busca ese título y lee solo esa sección. Si vas a escribir algo cuyo formato no está acá, haz lo mismo antes de escribirlo.
+Los archivos que cita esta guía están en la carpeta del framework, la de arriba de esta: `formatos/preguntas.md` es `../formatos/preguntas.md`. Si vas a escribir algo cuyo formato no está acá, lee antes su archivo de `../formatos/`, y solo ese.
 
 ## Qué lees al empezar
 1. Tu encargo entero y lo que nombra en «Lo que ya se sabe».
@@ -27,9 +27,9 @@ Con el conector `iridium`, que da el número y escribe el formato:
 | `T-n` | `anotar_trabajo`, con tu frente | Algo que encontraste y no es de tu encargo |
 | `D-n` | `anotar_decision` | Una decisión que otro tendría que respetar, con su porqué |
 
-- Una `Q-n` de tu frente va a `## Preguntas abiertas` de su `estado.md`. Los detalles de cada tipo, en `SKILL.md` › Las preguntas: `Q-n`.
+- Una `Q-n` de tu frente va a `## Preguntas abiertas` de su `estado.md`. Los detalles de cada tipo, en `formatos/preguntas.md`.
 - Un `T-n` que terminaste pasa a `hecho` en el mismo cambio, con `Hecho el AAAA-MM-DD: …` en palabras del usuario.
-- Todo `T-n` aprobado de tu frente tiene su paso en la `## Ruta`. Un paso hecho va `[x]`; uno por hacer, `[ ]` con su tamaño y `sola`, su `Q-n` o `depende`: `SKILL.md` › La ruta de un frente.
+- Todo `T-n` aprobado de tu frente tiene su paso en la `## Ruta`. Un paso hecho va `[x]`; uno por hacer, `[ ]` con su tamaño y `sola`, su `Q-n` o `depende`: `formatos/ruta.md`.
 
 ## El evaluador
 Si el encargo no dice que no lleva, y dejas algo que se puede comprobar, otra IA lo mira antes de cerrar. Lee `evaluador.md`, al lado de esta guía: el pedido tal cual, el informe en `docs/evidencia/<ID>.md` (con el `T-n` o el `E-n` del encargo) y las dos vueltas como mucho.

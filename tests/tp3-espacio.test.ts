@@ -233,7 +233,8 @@ describe('con carpetas de verdad', () => {
 
 describe('el framework', () => {
   it('explica el espacio y trae sus plantillas', async () => {
-    expect(await readFile(join(MARCO, 'SKILL.md'), 'utf8')).toMatch(/^### Un espacio/m)
+    expect(await readFile(join(MARCO, 'SKILL.md'), 'utf8')).toContain('`referencias/espacio.md`')
+    expect(await readFile(join(MARCO, 'referencias', 'espacio.md'), 'utf8')).toMatch(/^# Un espacio/m)
     for (const p of ['estado.md', 'README-docs.md', 'instrucciones-ia.md'])
       expect(await readFile(join(MARCO, 'plantillas', 'espacio', p), 'utf8')).not.toBe('')
   })

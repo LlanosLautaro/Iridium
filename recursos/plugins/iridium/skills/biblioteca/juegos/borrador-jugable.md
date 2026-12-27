@@ -9,7 +9,7 @@
 Un juego se juzga jugándolo: ninguna maqueta dice si caminar se siente bien, si una tormenta da miedo o si dan ganas de otro día. Por eso conviene llegar pronto a un borrador que se juega entero, aunque sea feo, y que se tira. En el juego donde se probó, ocho iteraciones de la IA dieron una vuelta completa jugable antes de tener las pantallas definidas, y mucho de lo que hoy se sabe de fluidez y de personajes salió de ahí. El usuario lo jugó dos días seguidos y le dieron ganas de otro; falta que cuente cómo se sienten caminar, los sonidos y la gente.
 
 ## Primero, qué juego es
-Va en `docs/juego.md`, una página (el framework: `SKILL.md` › Un juego).
+Va en `docs/juego.md`, una página (el framework: `referencias/juego.md`).
 
 - **Una frase con el contraste que lo sostiene**, no una lista de funciones: qué se siente mal y qué alivia, qué se quiere y qué cuesta. Sirve para decidir qué entra: lo que no ayuda a esa frase pesa menos.
 - **La vuelta completa**, contada en un párrafo con un principio y un final (prepararse, salir, encontrar, volver, usarlo). Es lo que el borrador tiene que dejar jugar.

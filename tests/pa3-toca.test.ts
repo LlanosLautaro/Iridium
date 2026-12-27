@@ -209,12 +209,12 @@ describe('el Mapa', () => {
 })
 
 describe('el framework', () => {
-  it('la plantilla del frente trae «Toca» y SKILL.md lo explica', async () => {
+  it('la plantilla del frente trae «Toca» y formatos/ruta.md lo explica', async () => {
     const base = 'recursos/plugins/iridium/skills/iridium'
     const plantilla = await readFile(`${base}/plantillas/modulo/estado.md`, 'utf8')
     expect(plantilla).toMatch(/^\*\*Toca:\*\*/m)
-    const skill = await readFile(`${base}/SKILL.md`, 'utf8')
-    expect(skill).toMatch(/\*\*Lo que toca:\*\*/)
-    expect(skill).toMatch(/nada fuera de su carpeta/)
+    const ruta = await readFile(`${base}/formatos/ruta.md`, 'utf8')
+    expect(ruta).toMatch(/\*\*Lo que toca:\*\*/)
+    expect(ruta).toMatch(/nada fuera de su carpeta/)
   })
 })

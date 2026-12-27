@@ -346,6 +346,7 @@
 | D-428 | 2026-12-27 | general | 10 (T-373) | La barra de abajo dice cuántas IA trabajan, con la lista por proyecto | vigente |
 | D-429 | 2026-12-27 | Biblioteca | 10 (T-372) | La biblioteca vive en la carpeta Iridium, con Iridium como único escritor, y las IA la corrigen con el conector | vigente |
 | D-430 | 2026-12-27 | Biblioteca | 10 (T-372) | El zip de la biblioteca sale solo con el clic en Publicar, y ponerla al día no toca lo que cada uno cambió | vigente |
+| D-431 | 2026-12-27 | Biblioteca | PL-I15 | El framework es un índice: carga lo que vale siempre y lo demás se lee al usarlo | vigente |
 
 ---
 
@@ -7623,3 +7624,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo público se decide a propósito, y una actualización no puede perder trabajo.
 
 **Consecuencias:** `tools/publicar.ts` y `tools/instalador.ts` suman el zip. Si falta o no pasa el repaso, la app se publica igual con el último bueno. Detalle: `modulos/plantillas/definicion-biblioteca-aparte.md` › Qué va en el zip y cómo se publica.
+
+## D-431 — El framework es un índice: carga lo que vale siempre y lo demás se lee al usarlo
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I15
+- **Estado:** vigente
+
+**Contexto:** El archivo principal del framework (78 mil caracteres) entraba entero en cada conversación, con el método de los otros tipos de proyecto y todos los formatos, se usaran o no (T-363).
+
+**Opciones consideradas:**
+1. El principal queda con lo que vale siempre, lo mínimo de cada formato y una tabla que dice qué leer y cuándo (elegida): cada conversación empieza con un tercio, y la IA todavía ve que la regla existe
+2. Sacar los formatos sin dejar resumen: más liviano, pero la IA puede escribir de memoria sin saber que hay un archivo
+3. Una skill por tipo de proyecto: cada una más chica, pero lo común se repite y se desacomoda
+
+**Decisión:** SKILL.md conserva cada título con lo esencial y a dónde ir. El método va en `referencias/app.md`, `juego.md` y `espacio.md`; cada formato, en `formatos/`; el avance solo, las copias y lo que mira el control, en su referencia. Las reglas y el control no cambian.
+
+**Motivo:** Los títulos que siguen en SKILL.md hacen que las citas de antes, en las novedades y en los proyectos, lleven a algún lado.
+
+**Consecuencias:** Una regla nueva de un formato va en su archivo de `formatos/`; a SKILL.md, solo si cambia lo mínimo. `tests/t363-framework-indice.test.ts` marca si SKILL.md pasa los 30 mil caracteres, si un archivo no está en el índice o si una cita no lleva a nada.

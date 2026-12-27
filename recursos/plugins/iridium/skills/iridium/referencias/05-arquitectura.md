@@ -51,7 +51,7 @@ Esta separación permite probar la lógica sin la interfaz y cambiar una parte s
 - **Sistema de plugins:** qué puede hacer un plugin, ciclo de vida (carga, activación, fallo sin tumbar la app, desinstalación), permisos, cómo acceden al design system, y versionado del contrato con política de compatibilidad. Si habrá plugins de terceros, aislamiento y procedencia según el nivel de protección.
 - **Productos hermanos:** qué piezas se comparten (tokens, componentes, lógica de dominio) y cómo (mismo repo o paquetes publicados).
 Ver `referencias/modulos.md`.
-- **Frentes en este hito.** Un plugin o una parte que se construye contra un contrato puede abrirse como frente; los frentes abiertos antes hacen ahora su diseño técnico (`SKILL.md` › Frentes).
+- **Frentes en este hito.** Un plugin o una parte que se construye contra un contrato puede abrirse como frente; los frentes abiertos antes hacen ahora su diseño técnico (`referencias/app.md` › Frentes (módulos)).
 
 ## Checklist de salida
 - [ ] Requisitos no funcionales listados.

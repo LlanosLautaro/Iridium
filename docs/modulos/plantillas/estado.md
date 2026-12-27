@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-27
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css`
+**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I15 hecha (2026-12-27, avance solo):** el framework carga lo justo. Lo que entra en cada conversación bajó de 78 a 27 mil caracteres y es un índice que dice qué leer y cuándo, según el proyecto y lo que se va a hacer (D-431). Ninguna regla cambió. T-363 hecho; sigue la guía de sonidos (T-370).
 **La biblioteca aparte, definida (2026-12-27, avance solo):** `definicion-biblioteca-aparte.md`. Vive en una carpeta tuya al lado de Ideas y Skills, la IA de cualquier proyecto la corrige con el conector y toda versión anterior se recupera (D-429). El zip sale solo cuando tocas Publicar, porque el repositorio es público y cada versión de Iridium se publica sola; lo que cambiaste nunca se pisa (D-430). Construirla espera Q-587; sigue T-363.
 **PL-I14 hecha (2026-12-27, avance solo):** dos guías más en la parte de juegos, diseñar un mapa y esqueletos y animaciones. T-364 hecho. Sigue definir la biblioteca aparte (T-372).
 **2026-12-27, la ruta ordenada para que avance sola:** la biblioteca aparte y las guías quedaron en pasos de una sesión. Entraron dos pedidos aprobados que no estaban en la ruta, T-370 y T-371, y T-363, que convierte el framework en el índice de las guías. Lo único que espera algo tuyo es construir la biblioteca aparte (Q-587).
@@ -106,7 +107,7 @@
 - [ ] Las maquetas de la lista de cambios, las versiones de una entrada y Publicar (T-372, Q-587, chico, sola)
 - [ ] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, Q-587, mediano, sola)
 - [ ] El zip de la biblioteca junto con las releases, y que Iridium la ponga al día (T-372, Q-587, mediano, sola)
-- [ ] Que el framework cargue lo justo y sea el índice de las guías (T-363, mediano, sola)
+- [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [ ] La guía de sonidos realistas (T-370, mediano, sola)
 - [ ] La guía del impacto de las balas y los golpes (T-371, mediano, sola)
 - [ ] La guía de manos y armas en primera persona (T-361, mediano, sola)
@@ -139,8 +140,15 @@
 | PL-I12 | El catálogo vivo en la Biblioteca: los estilos y los movimientos desde sus archivos, con «Verlo sin movimiento» (T-289) | hecho (probada en Q-547, todo bien) |
 | PL-I13 | La parte de juegos: ocho entradas por tema, solo para juegos (T-149, D-399) | hecho |
 | PL-I14 | Dos guías de juegos más: diseñar un mapa, y esqueletos y animaciones (T-364) | hecho |
+| PL-I15 | El framework, un índice que carga lo justo (T-363, D-431) | hecho |
 
 ## Log de iteraciones
+### PL-I15 — El framework, un índice que carga lo justo (2026-12-27, avance solo)
+**Hecho:** `SKILL.md` pasó de 78 a 27 mil caracteres. Conserva dónde está la IA, los principios, el modelo, cómo se empieza y se cierra, y suma «Qué leer y cuándo». El método de cada tipo está en `referencias/app.md`, `juego.md` y `espacio.md`; los formatos largos, en `formatos/`; el avance solo, las copias en paralelo y lo que mira el control, en su referencia. El texto se movió sin cambiar las reglas. Cada título sigue en `SKILL.md` con lo mínimo y su archivo, así las citas de antes llevan a algo (D-431).
+**Cómo se comprobó:** tres IA nuevas, cada una con un proyecto de prueba. Una app en el hito 2 (la revisión del avance solo y un paso), un juego recién creado (abrir un frente, cerrar un trabajo) y un espacio (dos scripts y evaluar una idea). El control dio cero avisos en los tres. Leyeron el método de su tipo, no el de los otros, y cada formato antes de escribirlo. La del espacio encontró una regla que había quedado solo en el avance solo, cómo se escribe `Evaluada el …`: ahora está también en `formatos/trabajo.md`.
+**Lo que no se comparó:** no se repitieron las tres tareas con el framework de antes; de antes solo está medido lo que cargaba. Una sesión que escribe casi todos los formatos, como arrancar un proyecto, lee bastante más que los 27 mil: el juego de prueba llegó a unos 60 mil, sin contar la biblioteca. **Los huecos que ya estaban** y vieron de paso van en T-375. **Sin novedad:** ningún proyecto tiene que hacer nada.
+**Pruebas:** `tests/t363-framework-indice.test.ts` (el tope de 30 mil caracteres, que el índice nombre cada archivo y que cada cita exista con su título); once pruebas que miraban `SKILL.md` ahora miran el archivo nuevo.
+
 ### PL-I14 — Diseñar un mapa, y esqueletos y animaciones (2026-12-27, avance solo)
 **Hecho:** `juegos/mapas.md` y `juegos/esqueletos-y-animaciones.md`, con su línea en el índice. El contenido es el de las dos investigaciones del proyecto, leídas sin tocarlas: cambian el encabezado, los enlaces del final y dos citas a otras entradas, y lo que no se pudo abrir sigue marcado. No nombran el proyecto (D-082). Las nombran el framework (`SKILL.md` › Un juego) y las entradas vecinas, `mundo.md` y `arte.md`.
 **Lo que hay que saber:** no volví a abrir las fuentes; las revisó otra IA el 2026-12-26. Son más largas que las otras de juegos (unos 26 y 19 KB, contra 5 o 6): si pesan al leerlas, se parten. **Sin novedad:** ningún proyecto tiene que hacer nada.
@@ -376,5 +384,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-T-363: que el framework cargue lo justo y sea el índice de las guías. La biblioteca aparte ya está definida (T-372) y construirla espera Q-587; después de T-363 siguen las guías de juegos, una por sesión, investigadas con sus fuentes. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+T-370: la guía de sonidos realistas, investigada con sus fuentes; después, las otras guías de juegos, una por sesión. La biblioteca aparte ya está definida (T-372) y construirla espera Q-587. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca.md` › La forma de una entrada, si se suma una; `definicion-biblioteca-aparte.md`, para T-372. De `trabajo.md`, el `T-n` del paso.

@@ -39,7 +39,7 @@ Un hito o paso que espera la prueba del usuario sigue `en curso` con su `Q-n`.
 - [ ] Encabezado y secciones como `plantillas/estado.md`: sin «Pendientes»; la tabla `## Módulos` con las columnas `| Frente | Tipo | Paso | Estado |` y el estado del vocabulario (el activo, `en curso`; en espera, `pendiente`; en operación, `hecho`).
 - [ ] `## Hito actual`: una línea `N — Nombre — estado`.
 - [ ] Toda tabla con columna «Estado», con el vocabulario (tabla de arriba). Lo que va después de la palabra queda.
-- [ ] Cada `Q-n` abierta con el formato del framework (`SKILL.md` › Las preguntas): `Tipo:` con sus palabras, `Frente:` si es de un módulo, pruebas y tareas solo con casillas (sin `Opciones:`), decisiones con su recomendada, su `Decide:` y lo que cambia en cada opción. Una prueba o un pedido escrito en otra sección pasa a una `Q-n`.
+- [ ] Cada `Q-n` abierta con el formato del framework (`formatos/preguntas.md`): `Tipo:` con sus palabras, `Frente:` si es de un módulo, pruebas y tareas solo con casillas (sin `Opciones:`), decisiones con su recomendada, su `Decide:` y lo que cambia en cada opción. Una prueba o un pedido escrito en otra sección pasa a una `Q-n`.
 - [ ] «Próximo paso» en una línea, con su **Leer antes**.
 
 **Los `estado.md` de los módulos**
@@ -48,17 +48,17 @@ Un hito o paso que espera la prueba del usuario sigue `en curso` con su `Q-n`.
 **Los documentos de hito**
 - [ ] Las tablas de iteraciones y de propuestas, con el vocabulario.
 - [ ] Cada documento de un hito `hecho` o `en curso` termina con `## Portón` (salvo `07-construccion.md` y `10-operacion.md`, que no lo llevan); si no se puede saber si algo se cumplió, queda `- [ ]` y se dice en el resumen.
-- [ ] Los dibujos en texto, sin caracteres que la letra no tiene (`SKILL.md` › Los dibujos en texto).
+- [ ] Los dibujos en texto, sin caracteres que la letra no tiene (`formatos/dibujos.md`).
 
 **`docs/respuestas/`**
 - [ ] Cada archivo empieza por `# Q-n — <la pregunta tal cual>`.
 - [ ] Cada respuesta de una pregunta que ya no está abierta termina con `> Procesada el AAAA-MM-DD → …`. Si no se sabe adónde fue, buscá su código en `decisiones.md` y en los documentos; si no aparece, `> Procesada el <hoy> → sin rastro (pasada al framework)`. Las respuestas nuevas sin procesar se procesan después, no ahora.
 
 **El design system**
-- [ ] Si los tokens o las piezas están en otro lado (un artifact, `docs/ui/tokens.json`, un `componentes.css`, `DESIGN.md`), pasan a `docs/diseno/` como pide `SKILL.md` › Las maquetas: `tokens.css` con cada token y su uso, `piezas.css` y `piezas.html`. Los valores no cambian. Si un script generaba el CSS, `tokens.css` pasa a ser la fuente y el código lo usa o lo copia; lo de antes se quita o queda dicho como copia. Sin pantallas todavía, el índice queda con la tabla vacía. `PRODUCT.md` y `.impeccable/` (de una skill de diseño de afuera, que el framework no usa: D-219) se quitan; lo que `PRODUCT.md` diga y `docs/` no, pasa antes a su documento (`02-definicion.md`, `04-ux.md` o `perfil-proyecto.md`).
+- [ ] Si los tokens o las piezas están en otro lado (un artifact, `docs/ui/tokens.json`, un `componentes.css`, `DESIGN.md`), pasan a `docs/diseno/` como pide `formatos/maquetas.md`: `tokens.css` con cada token y su uso, `piezas.css` y `piezas.html`. Los valores no cambian. Si un script generaba el CSS, `tokens.css` pasa a ser la fuente y el código lo usa o lo copia; lo de antes se quita o queda dicho como copia. Sin pantallas todavía, el índice queda con la tabla vacía. `PRODUCT.md` y `.impeccable/` (de una skill de diseño de afuera, que el framework no usa: D-219) se quitan; lo que `PRODUCT.md` diga y `docs/` no, pasa antes a su documento (`02-definicion.md`, `04-ux.md` o `perfil-proyecto.md`).
 
 **`docs/scripts.md`**
-- [ ] Si el proyecto ya tiene algo para usar, el script que lo abre lleva su `**Marca:**` y, si es una app de escritorio, también el que la arma (`SKILL.md` › Los scripts). Si no hay un script que lo abra, se agrega.
+- [ ] Si el proyecto ya tiene algo para usar, el script que lo abre lleva su `**Marca:**` y, si es una app de escritorio, también el que la arma (`formatos/scripts.md`). Si no hay un script que lo abra, se agrega.
 
 **`docs/README.md`**
 - [ ] `**Formato de la guía:** …` pasa a `**Framework:** <hoy>`.

@@ -44,7 +44,7 @@ describe('el framework (OR-1)', () => {
 
   it('cada referencia y plantilla que nombra SKILL.md existe, y hay una referencia por hito', async () => {
     const texto = await leer('SKILL.md')
-    const citadas = new Set(texto.match(/(?:referencias|plantillas)\/[\w/-]+\.md/g) ?? [])
+    const citadas = new Set(texto.match(/(?:referencias|formatos|plantillas)\/[\w/-]+\.md/g) ?? [])
     expect(citadas.size).toBeGreaterThan(15)
     const existentes = (await todos(skill)).map((r) => r.slice(skill.length + 1).replaceAll('\\', '/'))
     for (const c of citadas) expect(existentes, c).toContain(c)
@@ -58,10 +58,12 @@ describe('el framework (OR-1)', () => {
   })
 
   it('las pruebas van solo con casillas (Q-115) y un comentario de la Revisión se cierra o se anota', async () => {
-    const texto = await leer('SKILL.md')
+    const revision = await leer('formatos', 'revision.md')
+    expect(revision).toContain('cerrado por la IA')
+    expect(revision).toContain('anotado por la IA')
+    expect(await leer('SKILL.md')).toContain('solo casillas')
+    const texto = await leer('formatos', 'preguntas.md')
     expect(texto).toContain('solo casillas')
-    expect(texto).toContain('cerrado por la IA')
-    expect(texto).toContain('anotado por la IA')
     const ejemplo = texto.slice(texto.indexOf('**Q-4 —'), texto.indexOf('```', texto.indexOf('**Q-4 —')))
     expect(ejemplo).not.toContain('Opciones:')
   })
@@ -98,8 +100,8 @@ describe('el framework (OR-1)', () => {
     expect(avisos).toEqual([])
   })
 
-  it('el ejemplo de preguntas del SKILL.md pasa el control', async () => {
-    const texto = (await leer('SKILL.md')).replaceAll('\r\n', '\n')
+  it('el ejemplo de preguntas del framework pasa el control', async () => {
+    const texto = (await leer('formatos', 'preguntas.md')).replaceAll('\r\n', '\n')
     const marca = '```markdown\n## Preguntas abiertas'
     const desde = texto.indexOf(marca) + '```markdown\n'.length
     const ejemplo = texto.slice(desde, texto.indexOf('```', desde))
