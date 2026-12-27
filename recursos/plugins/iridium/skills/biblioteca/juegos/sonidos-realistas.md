@@ -6,7 +6,7 @@
 **Fuente:** propia, una investigación (T-370), con el enlace de cada dato al lado, en nuestras palabras; los paquetes gratis, bajados y medidos. Nadie juzgó de oído el resultado
 **Revisada:** 2026-12-27
 
-El clima, el peligro que avisa y el cuerpo del jugador están en `juegos/sonido-y-tension.md`; esto es cómo se logra que cada sonido convenza.
+El clima, el peligro que avisa y el cuerpo del jugador están en `juegos/sonido-y-tension.md`; esto es cómo se logra que cada sonido convenza. Lo que se ve al pegar un tiro o un golpe, en `juegos/impacto-de-balas-y-golpes.md`.
 
 ## En corto
 1. **Un sonido creíble son varios juntos:** el golpe, el peso, la pieza que se mueve y el lugar. Si falta uno se nota, aunque no se sepa cuál.

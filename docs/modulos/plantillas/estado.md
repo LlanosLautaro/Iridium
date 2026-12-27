@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I17 hecha (2026-12-27, avance solo):** la guía de cómo se siente un tiro o un golpe al pegar, para un juego realista, con un medidor que le muestra a la IA un tiro cuadro por cuadro. T-371 hecho. Los tiempos que propone son un punto de partida: ningún estudio los publica, y si se siente bien lo dices tú jugando. Sigue la guía de manos y armas en primera persona (T-361).
 **PL-I16 hecha (2026-12-27, avance solo):** la guía de sonidos realistas, con un medidor para la IA, que no oye: encuentra los sonidos rotos y arma una página donde tocas cada opción al mismo volumen y eliges. T-370 hecho. Nadie juzgó de oído lo que sale de aplicarla: eso lo dices tú en un juego. Sigue la guía del impacto de las balas y los golpes (T-371).
 **PL-I15 hecha (2026-12-27, avance solo):** el framework carga lo justo. Lo que entra en cada conversación bajó de 78 a 27 mil caracteres y es un índice que dice qué leer y cuándo, según el proyecto y lo que se va a hacer (D-431). Ninguna regla cambió. T-363 hecho; sigue la guía de sonidos (T-370).
 **La biblioteca aparte, definida (2026-12-27, avance solo):** `definicion-biblioteca-aparte.md`. Vive en una carpeta tuya al lado de Ideas y Skills, la IA de cualquier proyecto la corrige con el conector y toda versión anterior se recupera (D-429). El zip sale solo cuando tocas Publicar, porque el repositorio es público y cada versión de Iridium se publica sola; lo que cambiaste nunca se pisa (D-430). Construirla espera Q-587; sigue T-363.
@@ -110,7 +111,7 @@
 - [ ] El zip de la biblioteca junto con las releases, y que Iridium la ponga al día (T-372, Q-587, mediano, sola)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
-- [ ] La guía del impacto de las balas y los golpes (T-371, mediano, sola)
+- [x] La guía del impacto de las balas y los golpes (T-371, PL-I17)
 - [ ] La guía de manos y armas en primera persona (T-361, mediano, sola)
 - [ ] La guía para generar mundos: montañas, ríos, bosques y ciudades según la época (T-361, mediano, sola)
 - [ ] Que el framework de un juego diga qué guía leer antes de cada frente (T-361, chico, sola)
@@ -143,8 +144,16 @@
 | PL-I14 | Dos guías de juegos más: diseñar un mapa, y esqueletos y animaciones (T-364) | hecho |
 | PL-I15 | El framework, un índice que carga lo justo (T-363, D-431) | hecho |
 | PL-I16 | La guía de sonidos realistas, con su medidor (T-370) | hecho |
+| PL-I17 | La guía del impacto de las balas y los golpes, con su medidor (T-371) | hecho |
 
 ## Log de iteraciones
+### PL-I17 — La guía del impacto de las balas y los golpes (2026-12-27, avance solo)
+**Hecho:** `juegos/impacto-de-balas-y-golpes.md`, con los nueve temas de T-371, y su medidor, `juegos/impacto-de-balas-y-golpes/cuadros.py` (Python, corre en la PC): una tira de cuadros con sus milisegundos, cuánto se llevan la imagen y el sonido, y los destellos por segundo. La nombran el índice, el framework (`referencias/juego.md`), `sonidos-realistas.md` y `sonido-y-tension.md`; el sonido del golpe se cita, no se repite.
+**De dónde sale:** cada dato lleva su enlace y su marca de confianza. Lo que más cambió la guía: quien diseñó las armas de The Last of Us Part II dice que la sensación es casi toda reacción de quien recibe, y un informe del FBI explica por qué una bala no empuja a nadie.
+**Lo que no se encontró,** y la guía lo dice: tiempos publicados por un estudio, cómo lo hicieron Metro, STALKER 2, Tarkov o Kingdom Come, fuentes sobre el hacha, y el costo en milisegundos en Unreal. La página de Physics Control no se pudo leer. Nada se probó dentro de Unreal ni de Godot.
+**Cómo se comprobó el medidor:** con cuatro videos hechos a propósito, con tiempos y destellos conocidos: acertó los cuatro. No se probó con una partida de verdad.
+**Pruebas:** `tests/pl-biblioteca.test.ts` (doce entradas, el conector la encuentra con «balas» y «golpes», y el medidor tiene las órdenes que la guía promete) y `tests/e2e/t289-catalogo-vivo.spec.ts` (se abre a 1024 sin salirse de costado). Vitest entero: 3077 en verde; las siete de Playwright de la Biblioteca, bien; typecheck y lint sin errores. Sin evaluador aparte: es texto y la pantalla no cambió. **Sin novedad:** ningún proyecto tiene que hacer nada.
+
 ### PL-I16 — La guía de sonidos realistas (2026-12-27, avance solo)
 **Hecho:** `juegos/sonidos-realistas.md`, con los siete temas de T-370, y su medidor, `juegos/sonidos-realistas/medir.py` (Python, corre en la PC). Es el primer archivo de una entrada que no es un `.css`: el control y el conector ya lo aceptaban (D-370), y el índice ahora lo dice. La nombran el índice, el framework (`referencias/juego.md`) y `sonido-y-tension.md`.
 **De dónde sale:** cada dato lleva su enlace y una marca de cuánto confiar (documentación, alguien del oficio, medido, solo el buscador, deducción). Seis paquetes gratis se bajaron y se midieron. Los 56 disparos de la biblioteca más usada traen la onda aplastada y varios tiros por archivo, y entre dos paquetes de pasos hay unos 30 dB.
@@ -393,5 +402,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-T-371: la guía del impacto de las balas y los golpes, investigada con sus fuentes; el sonido del golpe ya está en `juegos/sonidos-realistas.md` y se cita, no se repite. Después, las otras guías de juegos, una por sesión. La biblioteca aparte ya está definida (T-372) y construirla espera Q-587. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+T-361: la guía de manos y armas en primera persona, investigada con sus fuentes; los huesos y las posturas ya están en `juegos/esqueletos-y-animaciones.md`, y el retroceso y el impacto, en `juegos/impacto-de-balas-y-golpes.md`: se citan, no se repiten. Después, la de generar mundos y que el framework diga qué guía leer, una por sesión. La biblioteca aparte ya está definida (T-372) y construirla espera Q-587. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca.md` › La forma de una entrada, si se suma una; `definicion-biblioteca-aparte.md`, para T-372. De `trabajo.md`, el `T-n` del paso.

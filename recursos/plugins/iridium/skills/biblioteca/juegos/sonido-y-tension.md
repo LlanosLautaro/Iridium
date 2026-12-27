@@ -45,6 +45,8 @@ Cómo se logra que cada sonido convenza (sus capas, el lugar, la mezcla), qué t
 - Guardá lo que se muestra aparte de cómo se dibuja: el usuario puede querer pasarlo a un objeto (un reloj, una libreta).
 
 ## Un combate justo donde se muere rápido
+Cómo se siente cada tiro, al darlo y al recibirlo, en `juegos/impacto-de-balas-y-golpes.md`.
+
 1. **Avisan antes:** se oyen, hablan, levantan el arma y tardan en apuntar; más, si está lejos u oscuro.
 2. **Los tiros que fallan se ven y se oyen,** pegan cerca y dicen de dónde vienen.
 3. **No aciertan dos a la vez:** todos tiran, pero de a uno por vez puede acertar. Lo decide un solo lugar del código. Sin probar: hubo un solo enemigo a la vez.

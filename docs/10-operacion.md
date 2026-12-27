@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-27, la guía del impacto de las balas y los golpes (T-371, PL-I17, avance solo):** qué pasa en cada instante, cada material, una persona, recibir el tiro, cuchillo y hacha, Unreal y Godot, y un medidor para mirar un tiro cuadro por cuadro. Detalle: `modulos/plantillas/estado.md` › PL-I17.
+
 **2026-12-27, la guía de sonidos realistas (T-370, PL-I16, avance solo):** capas, espacio, mezcla, Unreal y Godot, paquetes gratis medidos por dentro y un medidor para la IA que no oye. Detalle: `modulos/plantillas/estado.md` › PL-I16.
 
 **2026-12-27, el framework carga lo justo (T-363, PL-I15, avance solo):** de 78 a 27 mil caracteres en cada conversación, con un índice que dice qué leer y cuándo (D-431). Detalle: `modulos/plantillas/estado.md` › PL-I15.

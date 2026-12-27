@@ -2041,9 +2041,10 @@ Tendría que cubrir: 1) cómo se arma un sonido creíble por capas (disparo, pas
 Hecho el 2026-12-27: está en Biblioteca › Juegos, «Sonidos que suenan de verdad». Cubre los siete temas; de Metro Exodus y STALKER 2 no hay fuentes que cuenten cómo lo hicieron, y lo dice. Trae un medidor que encuentra sonidos rotos y arma una página para elegir de oído, todo al mismo volumen.
 
 ## T-371 — Investigar cómo se siente el impacto de las balas
-Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Estado: hecho · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Lo pidió el usuario para la biblioteca: una investigación profunda de cómo lograr que un tiro se sienta al pegar, en un juego realista donde un par de balas matan. Hoy la biblioteca no tiene nada de esto.
 Tendría que cubrir: 1) qué pasa en cada instante, del gatillo al golpe: retroceso, cámara, fogonazo, sonido, demora de la bala; 2) la bala contra madera, chapa, tierra, vidrio, agua y piedra: marca, polvo, astillas, rebote, atravesar y sonido de cada una; 3) la bala contra una persona: cómo reacciona según dónde pega, mezcla de animación y física, tropezar, caer, seguir herido, sin exagerar el empujón; 4) cómo se siente recibirla: pantalla, sonido, cuerpo, y saber de dónde vino; 5) lo mismo para golpes con cuchillo y hacha, contra personas y contra madera; 6) qué es realista, qué es arcade y qué ayuda aunque no sea real; 7) cómo se hace en Unreal 5 y cuánto cuesta; 8) cómo lo hicieron juegos de referencia, con fuentes; 9) cómo se prueba: qué mide una IA y qué solo puede decir el usuario jugando. Va junto con la de sonidos realistas: comparten el sonido del golpe.
+Hecho el 2026-12-27: está en Biblioteca › Juegos, «Que un tiro o un golpe se sienta al pegar». Cubre los nueve temas; de cuchillo y hacha hay pocas fuentes, y lo dice. Trae un medidor que le muestra a la IA un tiro cuadro por cuadro, para corregir lo que llega tarde o tapa el blanco antes de pedirte que lo pruebes.
 
 ## T-372 — Una biblioteca aparte, editable y para publicar
 Estado: en curso · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
