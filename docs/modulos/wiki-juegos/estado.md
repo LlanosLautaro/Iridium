@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay diecisiete hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación y los efectos visuales. Las tres primeras tandas están repasadas; de la cuarta, lo que responde, quedan en la cola: la música, la interfaz, el combate, la IA de los personajes y el clima.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay dieciocho hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación, los efectos visuales y la música. Las tres primeras tandas están repasadas; de la cuarta, lo que responde, quedan en la cola: la interfaz, el combate, la IA de los personajes y el clima.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -126,6 +126,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Los efectos visuales (E-57, 2026-12-27):** `juegos/efectos-visuales.md`, con su evaluador (`docs/evidencia/E-57.md`, dos vueltas); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: los dos enlaces de la guía de League (la nota y el PDF) ya redirigen a la portada, se citan las copias de archive.org; el PDF pesa y tarda varios minutos en bajar.
 
+**La música (E-58, 2026-12-27):** `juegos/musica.md`, con su evaluador (`docs/evidencia/E-58.md`, dos vueltas; las dos fallas de la segunda, en los criterios 3 y 5, se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: Wikipedia limita las descargas seguidas (se lee su texto crudo con `action=raw`, con pausas); Science News, Zelda Dungeon y Zelda Wiki rechazan la lectura.
+
 ## Próximo paso
-Las cinco páginas que quedan de la cuarta tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez, empezando por la música. Al terminar, el chat del proyecto repasa y encarga la quinta.
+Las cuatro páginas que quedan de la cuarta tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez, empezando por la interfaz. Al terminar, el chat del proyecto repasa y encarga la quinta.
 **Leer antes:** `plan.md`.

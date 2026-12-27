@@ -6,7 +6,7 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-27
 
-**Qué está probado:** nada se midió en un juego propio. **Deducción** marca lo que sacamos nosotros. La lista de temas se cotejó con dos manuales, el de Michael Sweet ([*Writing Interactive Music for Video Games*](https://ptgmedia.pearsoncmg.com/images/9780321961587/samplepages/9780321961587.pdf), muestra e índice) y el de Winifred Phillips ([*A Composer's Guide to Game Music*](https://www.soundonsound.com/reviews/composers-guide-game-music), leído en una reseña), y con el curso de [partituras interactivas de Berklee](https://online.berklee.edu/courses/interactive-scoring-for-games). Los demás sonidos, la mezcla y el silencio en general están en [El sonido en un juego](juegos/sonido.md).
+**Qué está probado:** nada se midió en un juego propio. **Deducción** marca lo que sacamos nosotros. La lista de temas se cotejó con dos manuales, el de Michael Sweet ([*Writing Interactive Music for Video Games*](https://ptgmedia.pearsoncmg.com/images/9780321961587/samplepages/9780321961587.pdf), unas páginas de prueba y el índice) y el de Winifred Phillips ([*A Composer's Guide to Game Music*](https://www.soundonsound.com/reviews/composers-guide-game-music), leído en una reseña), y con el curso de [partituras interactivas de Berklee](https://online.berklee.edu/courses/interactive-scoring-for-games). Los demás sonidos, la mezcla y el silencio en general están en [El sonido en un juego](juegos/sonido.md); el clima, el cuerpo y el aviso de peligro, en [Sonido y tensión](juegos/sonido-y-tension.md).
 
 ## En corto
 - **Primero qué tiene que hacer la música en cada momento;** el estilo viene después.
@@ -21,6 +21,8 @@ El manual de Sweet enumera [funciones de la música en un juego](https://ptgmedi
 
 | Función | Qué hace | Ejemplo |
 |---|---|---|
+| **Emocionar** | Pone o sostiene un ánimo | El [estudio de abajo](https://doi.org/10.1080/15213269.2018.1507827) |
+| **Marcar el ritmo** | Acompasa la mano con lo que se oye | Koji Kondo [ajustó la música de Mario a su ritmo de juego](https://nintendo.co.uk/Iwata-Asks/Super-Mario-Bros-25th-Anniversary/Vol-5-Original-Super-Mario-Developers/5-To-Save-Memory/5-To-Save-Memory-212974.html) |
 | **Situar** | Lugar y época, con instrumentos y armonías | Arriba y bajo tierra suenan distinto en Super Mario Bros. |
 | **Presentar** | Cada personaje o bando, con su tema | La trilogía Mass Effect |
 | **Avisar un cambio** | De explorar a pelear | Red Dead Redemption distingue explorar, cabalgar y combatir |
@@ -32,7 +34,7 @@ El manual de Sweet enumera [funciones de la música en un juego](https://ptgmedi
 
 Phillips suma otra: la música como [público virtual que reacciona a tus aciertos y fracasos](https://www.soundonsound.com/reviews/composers-guide-game-music). Un [estudio con 127 hombres jóvenes](https://doi.org/10.1080/15213269.2018.1507827) (leído su resumen) comparó jugar con y sin música: en Assassin's Creed: Black Flag subió el disfrute a través de las emociones positivas; en Alien: Isolation la música de sobresalto cambió el terror vivido. No encontró que ese efecto pasara por sentirse dentro del lugar ni identificarse con el personaje.
 
-**Qué cambia frente al cine.** En una película el compositor pone cada golpe en su segundo exacto. En un juego [quien marca el ritmo es el jugador](https://ptgmedia.pearsoncmg.com/images/9780321961587/samplepages/9780321961587.pdf): uno tarda un minuto en un cuarto y otro diez. Por eso el juego avisa al sistema de música qué pasa (lugar, enemigos, vida, hora del día) y la música responde. Y lo repetido pierde fuerza: en ese manual, el compositor Bear McCreary advierte que cuanto más se oye una idea menos pega, y en un juego no se sabe cuántas veces va a sonar.
+**Qué cambia frente al cine.** En una película el compositor pone cada golpe en su segundo exacto. En un juego [quien marca el ritmo es el jugador](https://ptgmedia.pearsoncmg.com/images/9780321961587/samplepages/9780321961587.pdf): uno tarda un minuto en un cuarto y otro diez. También hay que pasar de las **cinemáticas** (escenas que solo se miran, de duración fija, como el cine) a la partida, sin que la música se corte. Por eso el juego avisa al sistema de música qué pasa (lugar, enemigos, vida, hora del día) y la música responde. Y lo repetido pierde fuerza: en ese manual, el compositor Bear McCreary advierte que cuanto más se oye una idea menos pega, y en un juego no se sabe cuántas veces va a sonar.
 
 **Dentro o fuera del mundo.** Música **diegética** es la que los personajes podrían oír (una radio, un músico en la taberna); **no diegética**, la de fondo, que solo oye quien juega. Sweet suma una tercera, [la música como jugada](https://ptgmedia.pearsoncmg.com/images/9780321961587/samplepages/9780321961587.pdf): PaRappa the Rapper, Rez o Guitar Hero, donde lo que haces suena. La frontera con los demás sonidos, en [El sonido en un juego](juegos/sonido.md).
 
@@ -41,23 +43,23 @@ El vocabulario es el de la teoría musical occidental (manual libre: [Open Music
 
 | Palabra | Qué es | Lo que suele decirse que provoca (sin medir acá; lo estudiado, abajo) |
 |---|---|---|
-| **Melodía** | La línea que se puede tararear | Se recuerda; identifica |
+| **Melodía** | La línea que se puede tararear. Una **frase** es un tramo de ella que se siente completo, como una oración | Se recuerda; identifica |
 | **Armonía** | Las notas que suenan juntas y cómo se suceden. Un **acorde** son tres o más a la vez | Reposo si «cierra», espera si queda abierta |
 | **Consonancia / disonancia** | Notas que juntas suenan parejas o ásperas | Calma o tensión |
-| **Modo** | La escala, el juego de notas que se usa. En Occidente, **mayor** y **menor** | Mayor, alegre; menor, triste |
+| **Modo** | La escala, el juego de notas que se usa. En Occidente, **mayor** y **menor**. La **tonalidad** es esa escala más la nota que se siente como casa | Mayor, alegre; menor, triste |
 | **Ritmo** | El dibujo de golpes y silencios | Empuje; ganas de moverse |
 | **Compás** | La cuenta que se repite (de a 3, de a 4) | De a 3, vals o balanceo; de a 4, marcha |
 | **Tempo** | La velocidad, en golpes por minuto (BPM) | Rápido, agitación; lento, calma |
 | **Timbre** | El color del sonido: lo que distingue un violín de una flauta | Época, lugar, cuerpo |
 | **Dinámica** | Cuán fuerte y cómo cambia | Crecer anuncia; bajar de golpe deja en vilo |
 | **Textura** | Cuántas cosas suenan y cómo se apilan: fina o densa | Soledad o multitud |
-| **Forma** | El orden de las partes (tema, variación, puente) | Sensación de avanzar o de estar quieto |
+| **Forma** | El orden de las partes: tema, **variación** (el mismo tema cambiado) y **puente** (el tramo que une dos partes) | Sensación de avanzar o de estar quieto |
 
 **Lo estudiado**
 - En todas las sociedades de una muestra mundial [hay música](https://pubmed.ncbi.nlm.nih.gov/31753969/), y por cómo suena una canción se puede predecir en parte para qué se usa (cuna, baile, cura, amor).
-- Agricultores mafa de Camerún, sin contacto con música occidental, [reconocieron alegría, tristeza y miedo](https://pubmed.ncbi.nlm.nih.gov/19303300/) en piezas occidentales más de lo que daría el azar; ellos y los occidentales preferían las originales a versiones distorsionadas, más disonantes.
+- Agricultores mafa de Camerún, sin contacto con música occidental, [reconocieron alegría, tristeza y miedo](https://pubmed.ncbi.nlm.nih.gov/19303300/) en piezas occidentales más de lo que daría el azar; ellos y los occidentales preferían las originales a versiones alteradas, más disonantes, y los autores concluyeron que la disonancia influye en el agrado en todas partes.
 - Los tsimane' de la Amazonia boliviana, casi sin contacto, [puntuaron igual de agradables los acordes consonantes y los disonantes](https://pubmed.ncbi.nlm.nih.gov/27409816/): el gusto por la consonancia se aprendería. Los dos estudios miden cosas distintas y no cierran el tema.
-- Rápido se asocia a activación; mayor, a alegría, y menor, a tristeza; notas ligadas, a calma o pena, y picadas, a tensión o gracia ([resumen de la investigación](https://en.wikipedia.org/wiki/Music_and_emotion), enciclopedia). Las emociones finas se perciben mejor en música de la cultura propia.
+- Rápido se asocia a activación; mayor, a alegría, y menor, a tristeza; notas unidas sin corte («ligadas»), a calma o pena, y cortas y separadas («picadas»), a tensión o gracia ([resumen de la investigación](https://en.wikipedia.org/wiki/Music_and_emotion), enciclopedia). Las emociones finas se perciben mejor en música de la cultura propia, y la misma página apunta que lo de mayor y menor probablemente se aprende.
 - Un modelo propone que la música emociona por [varios caminos a la vez](https://en.wikipedia.org/wiki/Music_and_emotion) (Juslin y Västfjäll): un golpe que sobresalta, contagiarse del ánimo, el pulso que arrastra al cuerpo, recuerdos, imágenes, asociaciones aprendidas y expectativas que se cumplen o se rompen.
 
 **Costumbre (deducción):** que un coro sea «sagrado», que unas cuerdas agudas sean «terror», que el desierto lleve cierta escala. Funciona porque el cine y otros juegos lo repitieron: sirve con quien los conoce y puede caer en estereotipo. Cómo se provoca cada emoción en general, en [El jugador](juegos/jugador.md).
@@ -80,7 +82,7 @@ El mundo del juego, la época y el tono deciden el conjunto de instrumentos (la 
 | Tchia | Nueva Caledonia | Juego de un equipo de allí: [orquesta de formas conocidas mezclada con sonidos locales](https://gamedeveloper.com/design/how-tchia-captures-the-feeling-and-myths-of-new-caledonia-with-its-environment-and-play-), y un ukelele que se toca en el juego |
 
 **Con respeto:**
-- **Trabajar con quien es de esa cultura,** no copiar una muestra. En Kena los músicos avisaron qué pieza era sagrada y compusieron otra con el mismo sentir; allí los instrumentos se tratan como personas.
+- **Trabajar con quien es de esa cultura,** no copiar un trozo de grabación ajena. En Kena los músicos avisaron qué pieza era sagrada y compusieron otra con el mismo sentir; allí los instrumentos se tratan como personas.
 - **Saber qué dice una grabación antes de usarla.** El mismo reportaje recuerda que Zelda: Ocarina of Time incluyó sin querer rezos islámicos en una de sus músicas.
 - **Nombrar y pagar** a los músicos (**deducción**).
 
@@ -90,11 +92,11 @@ Se la llama **adaptativa**: [cambia con lo que pasa](https://en.wikipedia.org/wi
 | Técnica | Cómo suena | Ejemplo | Conviene cuando | Cuesta |
 |---|---|---|---|---|
 | **Bucle por lugar o estado** | Una pieza que da vueltas; al cambiar de zona, otra | La superficie y el subsuelo de Super Mario Bros. | Juego chico, escenas cortas | Poco; cansa primero |
-| **Fundido** | Una baja mientras sube otra | El cambio más simple entre piezas | Cambios que no piden puntería | Puede sonar a dos radios |
-| **Capas** (remezcla vertical) | La misma música suma o quita instrumentos | Dead Space 2 parece tener [cuatro capas según el miedo](https://en.wikipedia.org/wiki/Adaptive_music); en Portal 2, [se suman al avanzar en el acertijo](https://www.gamesradar.com/portal-2s-dynamic-music-an-interview-with-composer-mike-morasky-and-five-tracks-to-listen-to-now) | Intensidad que sube y baja seguido | Todas las capas a la misma velocidad y en la misma tonalidad |
-| **Saltar entre partes** (resecuenciado horizontal) | Cambia de trozo, a veces al final de la frase o en el próximo compás | Red Dead Redemption entre explorar y pelear | Cambios grandes: lugar, combate, menú | Escribir cortes que encajen; la demora se nota |
-| **Frase de enlace** | Un trozo corto lleva de una parte a otra | Los motores dejan [poner un relleno en la transición](https://docs.godotengine.org/en/stable/classes/class_audiostreaminteractive.html) | Cuando el corte directo suena a tijera | Uno por cada par que lo necesite |
-| **Golpe musical** (*stinger*) | Una exclamación encima de lo que suena | La muerte, el premio | Marcar un instante | Cansa si suena seguido |
+| **Fundido** | Una baja mientras sube otra | La saga Final Fantasy, [según el índice del manual de Sweet](https://ptgmedia.pearsoncmg.com/images/9780321961587/samplepages/9780321961587.pdf) | Cambios que no piden puntería | Puede sonar a dos radios |
+| **Capas** (remezcla vertical) | La misma música suma o quita instrumentos | Red Dead Redemption distingue así explorar, cabalgar y combatir; Dead Space 2 parece tener [cuatro capas según el miedo](https://en.wikipedia.org/wiki/Adaptive_music); en Portal 2, [se suman al avanzar en el acertijo](https://www.gamesradar.com/portal-2s-dynamic-music-an-interview-with-composer-mike-morasky-and-five-tracks-to-listen-to-now) | Intensidad que sube y baja seguido | Todas las capas a la misma velocidad y en la misma tonalidad |
+| **Saltar entre partes** (resecuenciado horizontal) | Cambia de trozo, a veces al final de la frase o en el próximo compás | Monkey Island 2 [pasa del tema de afuera al de cada barco](https://mixnmojo.com/features/sitefeatures/LucasArts-Secret-History-Monkey-Island-2-LeChucks-Revenge/9) | Cambios grandes: lugar, combate, menú | Escribir cortes que encajen; la demora se nota |
+| **Frase de enlace** | Un trozo corto lleva de una parte a otra | Monkey Island 2 toca [un trozo de unión antes del tema del barco](https://mixnmojo.com/features/sitefeatures/LucasArts-Secret-History-Monkey-Island-2-LeChucks-Revenge/9); un **motor** (el programa con que se arma el juego) como Godot deja [poner uno en cada transición](https://docs.godotengine.org/en/stable/classes/class_audiostreaminteractive.html) | Cuando el corte directo suena a tijera | Uno por cada par que lo necesite |
+| **Golpe musical** (*stinger*) | Una exclamación encima de lo que suena | Metro: Last Light al terminar un combate | Marcar un instante | Cansa si suena seguido |
 | **Piezas cortas combinadas** | Muchos trozos de segundos, en orden semi al azar | Left 4 Dead: [los toques de la horda](https://www.audiogang.org/interview-with-valves-mike-morasky/) combinan patrones y bucles; responden rápido | Acción imprevisible y rejugable | Componer en piezas y probarlo en el juego |
 | **Fragmentos sueltos y silencio** | Frases que aparecen cada tanto | Zelda: Breath of the Wild [no tiene canción en bucle en el campo](https://gist.github.com/idbrii/e39fe96279aa1670319bfa521d907399) | Mundos abiertos, exploración larga | Se puede sentir vacío |
 | **Por reglas o generada** | El programa arma las notas en el momento | Ape Out [arma su batería de jazz](https://en.wikipedia.org/wiki/Ape_Out) con miles de golpes grabados; Spore generaba con un programa de música incluido | Que la música sea parte del juego | Lo más difícil de dirigir y probar |
@@ -117,7 +119,7 @@ Se la llama **adaptativa**: [cambia con lo que pasa](https://en.wikipedia.org/wi
 ## En la mezcla
 La mezcla (decidir qué se oye cuando suena todo) se explica en [El sonido en un juego](juegos/sonido.md) y [Sonidos realistas](juegos/sonidos-realistas.md). Lo propio de la música:
 - **Deja lugar a voces y avisos:** se la baja sola cuando alguien habla, y se le piden pocos instrumentos en la zona de la voz (**deducción**).
-- **Volumen parejo entre pistas.** La sonoridad se mide en una unidad llamada LUFS; un [informe de la ITU](https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BS.2434-2018-PDF-E.pdf) recoge que los juegos suelen rondar -24 en consola y -18 en portátiles (el juego entero, no la música sola).
+- **Volumen parejo entre pistas.** La sonoridad se mide en una unidad llamada LUFS; un informe de la [ITU, el organismo de la ONU para las telecomunicaciones,](https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BS.2434-2018-PDF-E.pdf) recoge que los juegos suelen rondar -24 en consola y -18 en portátiles (el juego entero, no la música sola).
 - **Su propio control de volumen,** hasta cero.
 
 ## Juegos de ritmo
@@ -138,6 +140,8 @@ Acá la música es la regla. El aparato demora el sonido, la imagen y el control
 4. **Formatos:** Godot recomienda [WAV para efectos cortos y Ogg Vorbis para música](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_audio_samples.html); MP3 sirve en web y móvil. Guardar siempre los originales sin comprimir, y revisar que no haya silencio al principio y al final, que rompe el bucle.
 
 ## Conseguirla
+Precios, licencias y reglas, al 2026-12-27.
+
 | Camino | Conviene cuando | Cuidado |
 |---|---|---|
 | **Encargarla** | Identidad propia o música que cambia | Plazos, contrato y saber pedir |
@@ -157,9 +161,13 @@ Una [guía de encargos](https://www.gamedeveloper.com/game-platforms/how-to-comm
 
 | Dato | Ejemplo |
 |---|---|
+| Juego y género | Granja en 2D, tranquila |
 | Dónde suena | La granja, de día, mientras se riega |
 | Qué tiene que sentir quien juega | Calma con ganas de seguir; nada solemne |
 | Qué no | Nada épico, sin batería fuerte |
+| Velocidad | Lenta, para caminar sin apuro |
+| Duración | Unos 2 minutos, en bucle |
+| Presupuesto | Tope total y cuántos minutos |
 | Referencias | Tema A: me gusta la guitarra, no el coro |
 | Cuánto se oye | El jugador pasa unos 10 minutos: dos partes distintas |
 | Cómo cambia | Si llueve, mismo tema sin la flauta; al anochecer, más lento |
@@ -187,11 +195,11 @@ No encontramos una medida independiente de qué sale bien. **Deducción:** bocet
 | Según | Lo que manda |
 |---|---|
 | **Género** | Acción: capas e intensidad. Terror: silencio y disonancia. Estrategia y gestión: horas de fondo que no cansen. Acertijos: no apurar. Ritmo: la música es la regla. Relato: motivos |
-| **Aparato** | Móvil: se juega sin volumen y por parlante chico, los graves se pierden. Realidad virtual: distinguir lo que suena en el lugar de la música de fondo. Consola y PC: auriculares y parlantes |
+| **Aparato** | Móvil: se juega sin volumen y por parlante chico, los sonidos graves se pierden. Realidad virtual: distinguir lo que suena en el lugar de la música de fondo. Consola y PC: auriculares y parlantes |
 | **Equipo** | Una persona: pocas piezas buenas, licenciadas o propias. Chico: un compositor desde temprano. Grande: compositores, especialista en música interactiva y quien gestiona licencias |
 
 ## En qué orden se hace (deducción, sobre los manuales)
-1. Qué tiene que sentir quien juega y dónde **no** hay música.
+1. Qué tiene que sentir quien juega, dónde hay música y dónde **no**, y qué la dispara. Sweet lo llama [*spotting*](https://ptgmedia.pearsoncmg.com/images/9780321961587/samplepages/9780321961587.pdf) (ver el juego marcando dónde va), y vale para cinemáticas y partida.
 2. Lista de momentos y qué los dispara.
 3. Referencias y una dirección de una página: instrumentos, temas, lo que no.
 4. Música provisoria en el [borrador jugable](juegos/borrador-jugable.md). Sweet recomienda [fijar objetivos y funciones antes de componer](https://ptgmedia.pearsoncmg.com/images/9780321961587/samplepages/9780321961587.pdf).
@@ -201,14 +209,18 @@ No encontramos una medida independiente de qué sale bien. **Deducción:** bocet
 8. Archivar originales y licencias.
 
 ## Qué sale mal
+**Casos que pasaron**
+
 | Caso | Qué pasó |
 |---|---|
 | Rezos en Ocarina of Time | Se usó una grabación sin saber qué decía |
-| Música que «empuja» en un campo tranquilo | Lo probaron en Breath of the Wild y la quitaron |
+| Música que «empuja» en un campo tranquilo | La probaron en Breath of the Wild y la quitaron |
 | Música al estilo de Hollywood en Left 4 Dead | [No encajaba con cómo se jugaba](https://www.audiogang.org/interview-with-valves-mike-morasky/) y cambiaron de dirección |
-| El bucle repetido | El jugador lo nota, la baja o la apaga ([artículo](https://gamedeveloper.com/audio/rethinking-the-audio-loop-in-games)) |
-| Combate que sigue sonando con el jefe muerto | El juego no avisó el cambio ([Sweet](https://ptgmedia.pearsoncmg.com/images/9780321961587/samplepages/9780321961587.pdf)) |
-| La pieza gratis que no se podía vender | No se leyó la licencia (**deducción**) |
+
+**Riesgos a prever**
+- El bucle que el jugador nota, y entonces baja o apaga la música ([artículo](https://gamedeveloper.com/audio/rethinking-the-audio-loop-in-games)).
+- La música de combate que sigue con el jefe ya muerto, porque el juego no avisó el cambio ([Sweet](https://ptgmedia.pearsoncmg.com/images/9780321961587/samplepages/9780321961587.pdf)).
+- La pieza gratis que después no se puede vender (**deducción**).
 
 ## Cómo se comprueba
 - **Jugar una hora** en la parte que más se repite: ¿se apaga? ¿se nota el bucle?
@@ -237,13 +249,15 @@ No encontramos una medida independiente de qué sale bien. **Deducción:** bocet
 - **Estilos y culturas:** conjuntos por mundo y época, con quién consultar; casos: medieval, ciencia ficción, Japón, África, América Latina, Medio Oriente.
 - **Cuándo callar:** casos: exploración, después de una muerte.
 - **Bucles:** cómo escribirlos sin costura; casos: tienda, menú, nivel difícil.
-- **Juegos de ritmo:** latencia, calibración, márgenes, niveles sobre una canción.
+- **Juegos de ritmo:** latencia (la demora del aparato), calibración, márgenes; casos: un nivel sobre una canción, calibrar en móvil.
 - **Voces y canciones:** letra, coro, idiomas; caso: el personaje que canta.
 - **Producirla:** DAW, instrumentos virtuales, grabar; caso: hacerla solo y gratis.
 - **Encargar y contratar:** pedido, precios, contrato, derechos; caso: un contrato modelo.
 - **Comprar, gratis y licencias:** dónde y qué permite; caso: transmisiones.
 - **Música con IA:** qué sale bien, herramientas en la PC, derechos; caso: un modelo local probado.
-- **Accesibilidad:** información musical por otros canales.
+- **Accesibilidad:** información musical por otros canales; casos: un juego de ritmo para quien no oye, el aviso de peligro.
+- **Historia:** cómo cambió y qué límites dejó cada aparato; casos: componer para chip, del MIDI al disco.
+- **Según género, aparato y equipo:** qué cambia en cada uno; casos: móvil sin volumen, realidad virtual, una persona sola.
 
 ## Dónde buscar más
 - Entrevistas largas a equipos de sonido: https://www.asoundeffect.com/
