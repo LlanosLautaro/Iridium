@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay cuatro hechas: los mundos y la primera tanda, el mapa (`juegos/disciplinas.md`), el diseño de juegos (`juegos/diseno-de-juegos.md`) y el sonido (`juegos/sonido.md`). Se repasó y se corrigió el plan; la segunda tanda, seis páginas, está en la cola.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay seis hechas: los mundos, la primera tanda, el mapa (`juegos/disciplinas.md`), el diseño de juegos (`juegos/diseno-de-juegos.md`) y el sonido (`juegos/sonido.md`), y dos de la segunda, el estudio de los juegos (`juegos/estudio-de-juegos.md`) y el jugador (`juegos/jugador.md`). Faltan cuatro de esa tanda: programar, los controles, la narrativa y los personajes.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -86,7 +86,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **El estudio de los juegos (E-43, 2026-12-27):** `juegos/estudio-de-juegos.md`, con su evaluador (`docs/evidencia/E-43.md`, dos vueltas; lo último que marcó, el 11, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). El título no dice «historia» para que esa búsqueda siga llevando a la historia de un juego.
 
-**El jugador (E-44, 2026-12-27):** `juegos/jugador.md`, con su evaluador (`docs/evidencia/E-44.md`, dos vueltas; lo que marcó en la segunda, en los criterios 1, 5, 6, 9, 10 y 11, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó.
+**El jugador (E-44, 2026-12-27):** `juegos/jugador.md`, con su evaluador (`docs/evidencia/E-44.md`, dos vueltas; lo que marcó en la segunda, en los criterios 1, 5, 6, 9, 10 y 11, se corrigió después y el chat del proyecto cotejó las citas nuevas con sus fuentes); `tests/pl-biblioteca.test.ts` pasó.
 
 ## Próximo paso
 Las seis páginas de la segunda tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez. Al terminar, el chat del proyecto repasa y encarga la tercera.
