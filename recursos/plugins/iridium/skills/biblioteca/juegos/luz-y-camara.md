@@ -6,10 +6,10 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-27
 
-**Qué está probado:** nada se midió en un juego propio. **Deducción:** marca lo que sacamos nosotros, sin fuente. Cómo se ve todo lo decide [Dirección de arte](juegos/direccion-de-arte.md); acá, qué hacen la luz y el encuadre. Cómo calcula la máquina la luz es de gráficos, otra materia.
+**Qué está probado:** nada se midió en un juego propio. **Deducción:** marca lo que sacamos nosotros, sin fuente. Cómo se ve todo lo decide [Dirección de arte](juegos/direccion-de-arte.md); acá, qué hacen la luz y el encuadre. Cómo hace la máquina las cuentas de la luz es de gráficos, otra materia.
 
 ## En corto
-- **La luz primero tiene que dejar jugar** (ver, distinguir, saber por dónde ir) y después emocionar.
+- **La luz primero tiene que dejar jugar** (ver, distinguir, saber por dónde ir) y después emocionar (**deducción**).
 - **Se ilumina para una cámara.** Si quien juega la mueve, el recorrido del lugar es la herramienta para saber desde dónde se mirará.
 - **Oscuro que se siente, no negro que tapa.**
 - **Cada punto de vista gana una cosa y pierde otra:** elegirlo temprano, porque cambia controles, niveles y arte.
@@ -55,11 +55,15 @@ Cinco cosas se pueden cambiar en cualquier luz.
 | **Color y temperatura** | Vela y atardecer, unos [1850 K; bombita común, 2400 a 2700 K; luz de día, 5500 a 6500 K](https://en.wikipedia.org/wiki/Color_temperature) | En arte [«cálido» es el naranja y «frío» el azul, al revés que en física](https://en.wikipedia.org/wiki/Color_temperature) |
 | **Contraste** | Cuánto separa lo importante del resto | Un foco sobre la puerta en un pasillo apagado |
 
+**Cuatro tipos de luz** traen [casi todos los motores](https://book.leveldesignbook.com/process/lighting) (el *motor* es el programa con el que se arma el juego): **ambiente** (un mínimo parejo en todo), **direccional** (desde un lado, como el sol), **puntual** (para todos lados, como una bombita) y **de foco** (un cono, como una linterna).
+
+**Luz que rebota y rincones.** En la realidad la luz pega en una pared y vuelve a iluminar (*iluminación global*), y los rincones quedan más oscuros (*oclusión ambiental*). Los juegos lo calculan o lo fingen: *Inside* [pintó ambas cosas a mano](https://blog.playdead.com/articles/the_lighting_of_inside/lighting_of_inside.html). Sin eso las cosas parecen flotar (**deducción**).
+
 **Las sombras** son parte del dibujo: dan forma y apoyan las cosas en el suelo (**deducción**); en 3D cuestan, y se puede [apagar la sombra de una luz para ahorrar](https://book.leveldesignbook.com/process/lighting).
 
-**Tres puntos.** Principal, relleno y contorno vienen del [cine, el teatro y la fotografía](https://book.leveldesignbook.com/process/lighting/three-point). El mismo libro avisa su límite: cada luz cumple su papel según dónde esté la cámara; si quien juega la gira, el contorno pasa a ser principal. Sirve mucho en escenas con cámara propia. Para recorrer un lugar, propone [pensar en el espacio](https://book.leveldesignbook.com/process/lighting/d6-lighting) (*D6 lighting*): un punto que llama, dos luces que enmarcan una entrada, una pared bañada que marca un borde.
+**Tres puntos.** Principal, relleno y contorno vienen del [cine, el teatro y la fotografía](https://book.leveldesignbook.com/process/lighting/three-point). El mismo libro avisa su límite: cada luz cumple su papel según dónde esté la cámara; si quien juega la gira, el contorno pasa a ser principal. Sirve mucho en escenas con cámara propia. Para recorrer un lugar, propone [pensar en el espacio](https://book.leveldesignbook.com/process/lighting/d6-lighting) (lo llama *D6*, por las seis caras de un dado): un punto que llama, dos luces que enmarcan una entrada, una pared bañada que marca un borde.
 
-**Las luces que no se ven.** En un juego se puede poner luz sin lámpara que la explique: la fogata y la ventana que se ven [pueden esconder once luces o más](https://book.leveldesignbook.com/process/lighting).
+**Luz motivada y luces que no se ven.** En un juego se puede poner luz sin nada que la explique, y conviene que parezca motivada: en un ejemplo, una fogata y una ventana que se ven [esconden once luces o más](https://book.leveldesignbook.com/process/lighting).
 
 ### De dónde vienen
 - **Pintura:** el [claroscuro](https://en.wikipedia.org/wiki/Chiaroscuro), luz fuerte contra oscuridad, desde el Renacimiento y sobre todo en el Barroco (Caravaggio, Rembrandt).
@@ -81,15 +85,15 @@ La latitud (cuán lejos del ecuador) cambia [cuánto duran esas franjas](https:/
 ### Según la época
 | Época | Qué alumbra (una luz vieja no desaparece: convive con la nueva) |
 |---|---|
-| Antigüedad y Edad Media | Fuego, velas, [lámparas de aceite](https://en.wikipedia.org/wiki/Street_light); de noche las calles eran oscuras |
+| Antigüedad y Edad Media | Fuego, velas, [lámparas de aceite](https://en.wikipedia.org/wiki/Street_light): en Roma ya alumbraban la entrada de casas; muchas ciudades medievales eran oscuras de noche |
 | Siglo XIX | Gas: [Murdoch ilumina su casa en 1792 y en París las avenidas tienen gas desde 1829](https://en.wikipedia.org/wiki/Street_light) |
 | Fines del XIX en adelante | Electricidad: [primero el arco en la calle](https://en.wikipedia.org/wiki/Street_light), después bombita, tubo fluorescente y LED |
 
-El [mismo manual](https://book.leveldesignbook.com/process/lighting) insiste: que exista el LED no jubiló al fuego; cambió lo que significa. Una vela hoy dice «ocasión», antes decía «de noche se trabaja así».
+Robert Yang, diseñador de niveles, insiste: [el fuego no desapareció, cambió lo que significa](https://www.blog.radiator.debacle.us/2018/03/gdc-2018-how-to-light-level-slides-and.html); en tiempos de Shakespeare era luz para trabajar y hoy es adorno para una ocasión.
 
 ## Oscuridad que se pueda jugar
 - **Regla del oficio:** [que se sienta oscuro sin serlo](https://book.leveldesignbook.com/process/lighting/darkness) (se la llama «oscuridad de Hollywood»). La noche de *Overwatch 2* es bastante clara: parece noche por el contraste y los brillos.
-- **Cómo:** relleno tenue y azulado, contorno para las siluetas, y no oscurecer las texturas: [la oscuridad la hacen las luces](https://book.leveldesignbook.com/process/lighting/darkness).
+- **Cómo:** relleno tenue y azulado, contorno para las siluetas, y no oscurecer las texturas (las imágenes que visten cada superficie): [la oscuridad la hacen las luces](https://book.leveldesignbook.com/process/lighting/darkness).
 - **La excepción:** con linterna u horror, [se puede llegar al negro a propósito](https://book.leveldesignbook.com/process/lighting/darkness). En *Silent Hill* (1999) apagar la linterna deja todo más oscuro y [hace más difícil que los monstruos te encuentren](https://en.wikipedia.org/wiki/Silent_Hill_(video_game)): la luz es una decisión.
 - **Comprobarlo en pantallas malas:** ajuste de brillo al empezar, mostrando una figura que casi no se ve (**deducción:** es costumbre).
 
@@ -109,14 +113,14 @@ Para qué sirve cada uno y cuándo molesta es **deducción** donde no hay enlace
 | Corrección y tabla de color | Unificar el juego, marcar un lugar o un estado | Borra diferencias que hacían falta (**deducción**) |
 | Resplandor | Que una luz se sienta intensa | Se [abusó de él entre 2005 y principios de 2010](https://en.wikipedia.org/wiki/Bloom_(shader_effect)) (*Oblivion*, *Twilight Princess*) |
 | Profundidad de campo | [Llevar la mirada a una distancia](https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine), aire de foto o cine | Tapa lo que quien juega quiere mirar (**deducción**) |
-| Desenfoque de movimiento | Disimular saltos entre cuadros, sensación de velocidad | Marea; [ofrecer apagarlo](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117) |
-| Aberración cromática, grano, viñeta | Parecer una lente o una película (la aberración [separa los colores en los bordes](https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine)) | En *Assassin's Creed Mirage* hubo [quejas porque la aberración no se podía apagar](https://www.ggrecon.com/articles/assassins-creed-mirage-players-irritated-by-chromatic-aberration-settings/) (nota de prensa) |
+| Desenfoque de movimiento | Disimular saltos entre una imagen y la siguiente, sensación de velocidad | Marea; [ofrecer apagarlo](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117) |
+| Aberración cromática (bordes de color), grano (ruido de película), viñeta (esquinas oscuras) | Parecer una lente o una película (la aberración [separa los colores en los bordes](https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine)) | En *Assassin's Creed Mirage* hubo [quejas porque la aberración no se podía apagar](https://www.ggrecon.com/articles/assassins-creed-mirage-players-irritated-by-chromatic-aberration-settings/) (nota de prensa) |
 
 **El color también informa.** *Mirror's Edge* (2008) usa [ciudad blanca casi sin verde para que resalte la guía en rojo, y apaga los colores cuando te hieren](https://en.wikipedia.org/wiki/Mirror%27s_Edge). Pero [alrededor del 8 al 10 % de los hombres confunde rojo y verde](https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-colour-alone/): sumar forma, sonido o texto.
 
 ## Luz en 2D
 - **Pintada:** la sombra y el brillo van en el dibujo; barata y controlada, no cambia (**deducción**).
-- **En vivo:** un motor como Godot ofrece [oscurecer la escena y sumar luces puntuales, de sol y objetos que tapan](https://docs.godotengine.org/en/stable/tutorials/2d/2d_lights_and_shadows.html); con un mapa de relieve (una imagen que le dice hacia dónde mira cada punto) un dibujo plano responde a la luz.
+- **En vivo:** un motor como Godot ofrece [oscurecer la escena y sumar luces puntuales, de sol y objetos que hacen sombra](https://docs.godotengine.org/en/stable/tutorials/2d/2d_lights_and_shadows.html); con un mapa de relieve (una imagen que le dice hacia dónde mira cada punto) un dibujo plano responde a la luz.
 - **Truco sobre truco:** *Inside* (2016), que se ve de costado, iluminó con [manchas de luz y sombra puestas a mano](https://blog.playdead.com/articles/the_lighting_of_inside/lighting_of_inside.html); sirvió porque se sabía dónde estaría la cámara.
 
 ## La cámara: desde dónde se mira
@@ -126,26 +130,26 @@ Para qué sirve cada uno y cuándo molesta es **deducción** donde no hay enlace
 | **Tercera persona, libre** | Se ve el cuerpo y el alrededor | Paredes que tapan; hay que [manejar o automatizar la cámara](https://en.wikipedia.org/wiki/First-person_(video_games)); difícil de hacer bien | *Super Mario 64* |
 | **De costado (2D)** | [Saltos y tiros en arco se calculan bien](https://www.gamedeveloper.com/design/the-curse-of-the-camera) | [No hay profundidad](https://www.gamedeveloper.com/design/the-curse-of-the-camera) | *Super Mario World*, *Celeste* |
 | **Desde arriba** | Ver el tablero entero y planear | Poca cara y poca altura (**deducción**) | *Into the Breach*, *Hotline Miami* |
-| **Isométrica** (en diagonal, sin que lo lejano se achique) | [Manejar muchas unidades a la vez](https://en.wikipedia.org/wiki/Isometric_video_game_graphics), dibujo fácil de reusar | [Confunde alturas y distancias](https://www.gamedeveloper.com/design/the-curse-of-the-camera); las paredes tapan | *Diablo*, *Monument Valley* |
+| **Isométrica** (en diagonal, sin que lo lejano se achique) | [Manejar muchas unidades a la vez](https://en.wikipedia.org/wiki/Isometric_video_game_graphics), dibujo fácil de reusar | [La altura se juzga mal](https://www.gamedeveloper.com/design/the-curse-of-the-camera); las paredes tapan | *Diablo*, *Monument Valley* |
 | **Fija, por cuartos** | El autor elige cada cuadro y su luz; fondos muy detallados | Cambios de cámara que desorientan y controles raros (**deducción**) | *Resident Evil* (1996): [ángulos fijos y fondos dibujados de antemano](https://en.wikipedia.org/wiki/Resident_Evil_(1996_video_game)) |
 
 **La historia enseña que mover la cámara se diseña.** *Super Mario 64* (1996) [empezó su producción por la cámara](https://en.wikipedia.org/wiki/Super_Mario_64), su sistema libre se volvió modelo y aun así [se lo criticó](https://en.wikipedia.org/wiki/Super_Mario_64) por trabarse y atravesar objetos.
 
 ### Campo de visión
-Ancho muestra más y deforma los bordes; estrecho acerca y encierra. [Conviene dejar ajustarlo](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117): depende de la distancia a la pantalla (en un sofá es menor que a una mesa, **deducción**) y el valor bueno para marearse menos no es igual para todos.
+Ancho muestra más y [deforma los bordes](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117); estrecho acerca y encierra (**deducción**). [Conviene dejar ajustarlo](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117): depende de la distancia a la pantalla (en un sofá es menor que a una mesa, **deducción**) y el valor bueno para marearse menos no es igual para todos.
 
 ### Encuadre y composición
-- **Qué tiene que verse:** el personaje, a dónde va y de dónde viene el peligro. Componer (tercios, líneas, espacio libre): [Dirección de arte](juegos/direccion-de-arte.md).
+- **Qué tiene que verse:** el personaje, a dónde va y de dónde viene el peligro. Componer (ordenar lo que entra: dividir el cuadro en tres franjas, seguir líneas, dejar espacio libre): [Dirección de arte](juegos/direccion-de-arte.md).
 - **Mirar hacia adelante:** en 2D, correr la cámara en la dirección en que se avanza; los [recursos de Itay Keren](https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers) para seguir sin sacudir están en [Controles y sensación](juegos/controles-y-sensacion.md) › La cámara que responde al control.
 - **No chocar:** en 3D, un brazo que [acorta la distancia si hay algo en medio](https://docs.godotengine.org/en/stable/tutorials/3d/spring_arm.html) es lo mínimo. John Nesky, de la cámara de *Journey*, aconseja además [sondear los costados para esquivar antes y respetar siempre hacia dónde quiere mirar quien juega](https://matellion.blogspot.de/2016/08/50-common-game-camera-mistakes-and-how.html) (apuntes de su [charla](https://www.gamedeveloper.com/design/video-50-common-game-camera-mistakes----and-how-to-fix-them)). Y que una cámara fija, si alcanza, es buena.
 
 ## El lenguaje del cine
-| Qué | Opciones | Lo que la costumbre le atribuye (no medido) |
+| Qué | Opciones | Lo que la costumbre le atribuye (**deducción**, no medido) |
 |---|---|---|
 | **Planos** (cuánto entra) | [General, entero, americano (de las rodillas), medio, primer plano, detalle](https://en.wikipedia.org/wiki/Shot_(filmmaking)) | El general sitúa; el primer plano acerca a la emoción |
 | **Ángulos** | A la altura, desde arriba (picado), desde abajo (contrapicado) | Abajo agranda, arriba empequeñece |
 | **Movimientos** | Girar (panorámica), desplazarse (*travelling*), acercar con lente (*zoom*) | Acercarse despacio sube la tensión |
-| **Montaje** | Corte, fundido, sin cortes | El corte salta tiempo y lugar |
+| **Montaje** (cómo se pegan las tomas) | Corte, fundido (una imagen se desvanece en otra), sin cortes | El corte salta tiempo y lugar |
 | **Eje** | La [regla de los 180°](https://en.wikipedia.org/wiki/180-degree_rule): no cruzar la línea entre dos que se miran | Cruzarla los cambia de lado y desorienta |
 
 **Cuando quien mira también mueve la cámara** (**deducción**): el plano lo elige quien juega, así que el autor compone con el **lugar** (un marco de puerta, un mirador), la luz y el sonido; mueve la cámara solo, poco y avisando; y no le quita el control justo cuando hay peligro.
@@ -154,8 +158,8 @@ Ancho muestra más y deforma los bordes; estrecho acerca y encierra. [Conviene d
 | Forma | Gana | Pierde | Caso |
 |---|---|---|---|
 | Con cortes y cámara propia | Planos elegidos, tiempo comprimido | Corta el juego | La mayoría de las cinemáticas |
-| Sin salir de la mirada | Sensación de estar ahí | Quien juega puede mirar para otro lado | *Half-Life* cuenta [casi todo con escenas mientras conservas el control](https://en.wikipedia.org/wiki/Half-Life_(video_game)); querían cortes y cambiaron por falta de tiempo, y notaron que daba inmersión |
-| Un solo plano continuo | Intimidad, sin saltos | Todo se actúa y se prepara junto | *God of War* (2018): el director de fotografía cuenta cómo [usaba frío para el mundo del padre, cálido para el de la madre y el paso de gran angular a lente cerrada para acercar](https://blog.playstation.com/2018/09/28/the-art-of-the-scene-cinematic-challenges-in-god-of-war/) sin cortar |
+| Sin salir de la mirada | Sensación de estar ahí (lo que notaron en *Half-Life*) | Quien juega puede mirar para otro lado | *Half-Life* cuenta [casi todo con escenas mientras conservas el control](https://en.wikipedia.org/wiki/Half-Life_(video_game)); querían cortes y cambiaron por falta de tiempo, y notaron que daba inmersión |
+| Un solo plano continuo | Sin saltos; su guionista dice que [da intimidad](https://escapistmagazine.com/god-of-war-ragnarok-one-take-shot-oner-camera-impressive-harmful-pointless) | Todo se actúa y se prepara junto | *God of War* (2018): el director de fotografía cuenta cómo [usaba frío para el mundo del padre, cálido para el de la madre y el paso de una lente de ángulo amplio (abarca mucho) a una cerrada (abarca poco y acerca)](https://blog.playstation.com/2018/09/28/the-art-of-the-scene-cinematic-challenges-in-god-of-war/) sin cortar |
 
 - **Que se puedan saltar y que el texto espere.** Una guía de accesibilidad pide [poder saltar lo que no sea la mecánica central](https://gameaccessibilityguidelines.com/full-list/); Microsoft pone de ejemplo [avanzar las escenas habladas a mano](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/116). Y poder pausar (**deducción**).
 - **Quién manda:** si una escena no deja actuar, que sea corta; si deja mirar, no esconder lo importante fuera de la vista (**deducción**). Cuándo conviene contar con escena: [Historia y narrativa](juegos/narrativa.md).
@@ -171,7 +175,7 @@ Congela el juego y deja mover la cámara y ajustar luz, lente y filtros. Da más
 ## Emociones e inmersión: qué está estudiado
 | Se dice que… | Qué hay | Cuánto pesa |
 |---|---|---|
-| La luz cálida cae mejor | En un experimento con *Half-Life 2*, con luz rojiza [jugaron mejor, más rápido y más a gusto que con azulada](https://pubmed.ncbi.nlm.nih.gov/18422403/) (Knez y Niedenthal, 2008) | Un estudio, un juego; no prueba que lo frío sea «triste» |
+| La luz cálida cae mejor | En un experimento en un [laberinto hecho con el motor de *Half-Life 2*](https://gamestudies.org/0701/articles/elnasr_niedenthal_knez_almeida_zupko), con luz rojiza [jugaron mejor, más rápido y más a gusto que con azulada](https://pubmed.ncbi.nlm.nih.gov/18422403/) (Knez y Niedenthal, 2008) | Un estudio, un escenario; no prueba que lo frío sea «triste» |
 | La primera persona mete más | En *Skyrim*, [más inmersión en primera persona, también en quienes prefieren la tercera](https://www-users.york.ac.uk/~pc530/pubs/Denisova_CHI2015.pdf) (40 personas) | En realidad virtual, otro estudio [no halló diferencia en la sensación de estar en el lugar](https://www.frontiersin.org/journals/robotics-and-ai/articles/10.3389/frobt.2017.00033/full); vio más precisión en primera y más percepción del espacio en tercera. Miden cosas distintas |
 | El contrapicado hace poderoso al que se filma | Un estudio de confianza halló [el más creíble a la altura de los ojos; subir o bajar la cámara lo empeoró](https://experimental.psychologie.uni-mainz.de/files/2024/06/2018BaranowskiHecht_Camera_Angle.pdf) | No midió «poder»: la regla es sobre todo costumbre |
 | El montaje cambia lo que sentimos de una cara | **Efecto Kuleshov**: una cara neutra [parece triste o contenta según lo que se muestra al lado](https://en.wikipedia.org/wiki/Kuleshov_effect) | Un estudio de 1992 no lo halló; dos posteriores (2006 y 2016), sí |
@@ -183,7 +187,7 @@ Qué es la inmersión y qué otra cosa provoca emoción: [El jugador](juegos/jug
 ## Qué cambia según el género y el estilo
 | Caso | Qué pesa |
 |---|---|
-| Disparos y competitivo | Legibilidad antes que clima; efectos apagables |
+| Disparos y competitivo | Que se entienda de un vistazo antes que el clima; efectos apagables |
 | Terror | Lo que no se ve; la linterna como decisión |
 | Aventura y relato | Hora y color para contar; escenas |
 | Plataformas 2D | Cámara que anticipa; capas con contraste |
@@ -196,7 +200,7 @@ Todo lo de la tabla es **deducción**.
 ## El orden de trabajo
 1. **Punto de vista y sus límites,** probado en una maqueta de cajas ([Niveles](juegos/niveles.md)).
 2. **Referencias** de luz y color por lugar y hora.
-3. Iluminar en **cuatro pasadas**: [luz general, caminos, encuentros, detalle y clima](https://book.leveldesignbook.com/process/lighting). Temprano, porque la luz decide la legibilidad. El [autor de la charla](https://www.blog.radiator.debacle.us/2018/03/gdc-2018-how-to-light-level-slides-and.html) suma revisar colores de las superficies antes de afinar.
+3. Iluminar en **cuatro pasadas**: [luz general, caminos, encuentros, detalle y clima](https://book.leveldesignbook.com/process/lighting). Temprano, porque la luz decide si se entiende lo que se ve. El [autor de la charla](https://www.blog.radiator.debacle.us/2018/03/gdc-2018-how-to-light-level-slides-and.html) suma revisar colores de las superficies antes de afinar.
 4. **Escenas y cámaras especiales.**
 5. **Color final y efectos,** con sus ajustes para apagarlos.
 6. **Probar** en otras pantallas y con gente.
@@ -221,10 +225,8 @@ Quien no programa puede pedirlo y mirarlo (**deducción**):
 6. **Preguntar qué sintieron** después de una escena, sin decir lo que se buscaba.
 
 ## En qué no están de acuerdo
-- **¿Oscuro de verdad o «de Hollywood»?** El manual da la regla de oscuro que se ve, y a la vez recoge que hay [artistas que la evitan a propósito](https://book.leveldesignbook.com/process/lighting/darkness) para incomodar o confundir.
-- **¿Vale la teoría de los tres puntos en un juego?** Se enseña en todos lados, y el mismo manual [pide priorizar pensar en el espacio](https://book.leveldesignbook.com/process/lighting/d6-lighting) porque la cámara es libre.
-- **¿El plano sin cortes mejora la historia?** Su director de fotografía lo defiende; la crítica de Ragnarök dice que no siempre.
-- **¿El efecto Kuleshov existe?** Ver la tabla de arriba.
+- **¿Qué hacer cuando una pared tapa al personaje?** Godot enseña a [acercar la cámara](https://docs.godotengine.org/en/stable/tutorials/3d/spring_arm.html), y los [apuntes de Nesky](https://matellion.blogspot.de/2016/08/50-common-game-camera-mistakes-and-how.html) lo usan para lo que tapa desde atrás. El autor del juego *Vortex Green* lo llama [un mal hábito que distrae y puede acercar demasiado](https://www.gamedeveloper.com/design/the-curse-of-the-camera): prefiere mantener la distancia y dibujar la silueta de lo tapado.
+- **¿El plano sin cortes mejora la historia?** El guionista de *God of War*, Matt Sophos, dice que mantenía todo íntimo; la [crítica de Ragnarök](https://escapistmagazine.com/god-of-war-ragnarok-one-take-shot-oner-camera-impressive-harmful-pointless) responde que, si todo es íntimo, nada lo es.
 
 ## Temas que faltan
 - **Luz para guiar:** cómo, cuánto y cuándo se nota. Casos: un pasillo, la guía roja de *Mirror's Edge*.
@@ -232,19 +234,23 @@ Quien no programa puede pedirlo y mirarlo (**deducción**):
 - **Luz natural y ciclo de día:** por hora, clima y latitud (con clima). Casos: un atardecer, una noche polar.
 - **Luz artificial por época:** fuego, gas, eléctrica, neón. Casos: una aldea con velas, una calle de gas.
 - **Niebla y luz en el aire.** Casos: *Silent Hill*, rayos en un bosque.
-- **Exposición y color final:** tablas de color y mapeo de tonos. Casos: tres looks sobre una misma escena.
+- **Exposición y color final:** tablas de color y mapeo de tonos. Casos: tres aspectos distintos de una misma escena.
 - **Efectos de imagen:** cuáles, cuánto y cuándo apagarlos. Casos: desenfoque y aberración medidos.
-- **Luz en 2D y pixel art.** Casos: *Inside*, *Hollow Knight*, relieve sobre píxeles.
+- **Luz en 2D y *pixel art*** (dibujo punto por punto). Casos: *Inside*, *Hollow Knight*, relieve sobre píxeles.
 - **Primera persona.** Casos: campo de visión de varios juegos, manos en pantalla.
 - **Tercera persona y colisiones de cámara.** Casos: un interior chico.
 - **Cámaras 2D** (de costado y desde arriba). Casos: *Celeste*, *Super Mario World*.
 - **Isométrica y fija.** Casos: *Diablo*, *Resident Evil*.
-- **Cámara en realidad virtual** (con controles).
+- **Cámara en realidad virtual** (con controles). Casos: moverse a pie, ir en un vehículo.
 - **Planos y movimientos en juegos:** conversaciones y combates. Casos: una charla de rol.
 - **Escenas:** cuándo, cuánto duran, saltarlas; con un solo plano. Casos: *Half-Life*, *God of War*.
 - **Modo foto.** Casos: uno en 3D y *A Highland Song*.
+- **Sombras:** qué dan, cuáles hacer y cuánto cuestan (con gráficos). Casos: sombra bajo los pies, una linterna.
+- **Ángulos, montaje y eje:** cuándo sirven en una escena. Casos: una conversación entre dos.
+- **Destellos, color y contraste:** cómo se revisan y qué ajustes ofrecer. Casos: una explosión, un menú, un filtro de daltonismo.
+- **Luz y cámara en el celular y en competitivo:** pantalla chica, sol y legibilidad. Casos: un juego de celular, un duelo en línea.
 - **Iluminar personajes:** caras, pieles y ojos. Casos: el de *Skyrim*.
-- **Comodidad:** mareo con medidas (con [El jugador](juegos/jugador.md)).
+- **Comodidad:** mareo con medidas (con [El jugador](juegos/jugador.md)). Casos: campo de visión y balanceo en un juego en primera persona.
 
 ## Lo que no sabemos
 No hallamos medidas publicadas de cuánta luz o contraste necesita algo para que se note, ni valores de campo de visión de juegos reales verificados. Los efectos sobre las emociones salen de pocos estudios y chicos. Los índices de los manuales se miraron, no sus textos. Se investigó sobre todo material en inglés y de juegos de computadora y consola; del celular hay poco. De la charla de Nesky se leyeron apuntes de terceros.
