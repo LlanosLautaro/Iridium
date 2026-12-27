@@ -190,7 +190,7 @@ También se apega uno por medio del **avatar** (la figura que se maneja), de per
 - Mareo y comodidad: cámara, campo de visión y formas de moverse en realidad virtual, con medidas.
 - Hábitos, premios al azar y diseño responsable: qué dicen las leyes y las tiendas, con casos.
 - Niños, mayores, discapacidad: qué cambia y cómo probar con cada grupo.
-- Jugar con otros: compañía, empatía y conducta (con «jugar con otros»).
+- Jugar con otros: compañía, empatía y conducta (con [Jugar con otros](juegos/multijugador.md)).
 - Cómo se comprueba una emoción: entrevistas, cuestionarios y señales del cuerpo (con producción y pruebas).
 
 ## Dónde buscar más

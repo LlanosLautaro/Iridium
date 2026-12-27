@@ -97,7 +97,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 | **[IA de personajes](juegos/ia-de-personajes.md):** percibir, decidir y moverse; a veces con aprendizaje automático (programas que aprenden de ejemplos; [UCM](https://www.ucm.es/estudios/2025-26/grado-videojuegos2019-estudios-estructura) lo cursa) | Reglas y niveles | Enemigos y habitantes que se comportan | Producción |
 | **[Gráficos](juegos/graficos.md):** dibujar cada cuadro y que sea rápido | Dirección de arte | La imagen dentro del presupuesto de la máquina | Preproducción |
 | **Física y sistemas:** choques, clima, fuego, simulación ([Clima, física y sistemas](juegos/naturaleza-y-sistemas.md)) | Diseño que diga qué importa | Un mundo que reacciona | Producción |
-| **Redes y multijugador:** jugar con otros, servidores, retraso, trampas | Reglas pensadas para varios desde el principio | Partidas compartidas | Preproducción |
+| **[Redes y multijugador](juegos/multijugador.md):** jugar con otros, servidores, retraso, trampas | Reglas pensadas para varios desde el principio | Partidas compartidas | Preproducción |
 | **Datos:** guardar y leer lo que pasa en las partidas (analítica) | Que el juego anote lo que pasa en cada partida | Dónde se traba o abandona la gente | Final y después |
 | **Plataformas:** consola, móvil, realidad virtual o aumentada | Equipos y reglas de cada tienda | Versiones que andan en cada una | Preproducción |
 
@@ -188,7 +188,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Las carreras y estudios miran sobre todo a Europa y Norteamérica y a equipos con computadora; no se revisaron planes de Asia, África ni Brasil.
 
 ## Temas que faltan
-- Jugar con otros: red, comunidades y moderar.
 - Producción y pruebas: etapas, alcance, equipo, documentos y calidad.
 - Publicar y sostener: tiendas, precio y comunidad.
 - Negocio y finanzas: cómo funciona la industria, formas de cobrar y editoras.

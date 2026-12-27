@@ -163,7 +163,7 @@ La teoría (opciones viables, justicia, datos), en [Diseño de juegos](juegos/di
 | Lo que interesa | Aprender el patrón y cambiar de táctica | Leer a una persona que cambia |
 | Ayudas | La máquina falla a propósito, avisa | Las mismas para todos, o se separan los grupos |
 
-En red hay además retraso entre lo que uno ve y lo que el otro ya hizo: es de jugar con otros.
+En red hay además retraso entre lo que uno ve y lo que el otro ya hizo: es de [Jugar con otros](juegos/multijugador.md).
 
 ## Violencia: qué representa y para quién
 Preguntas antes de dibujar sangre: ¿qué se hace con el otro (matar, vencer, ahuyentar, convencer)?, ¿quién es?, ¿qué siente quien juega al hacerlo?, ¿qué edad y qué público? Las calificaciones de edad cambian con el realismo: PEGI (el sistema europeo) permite [violencia no realista en PEGI 7 y pide 16 o 18 cuando parece real](https://pegi.info/what-do-the-labels-mean). Sobre si la violencia en juegos vuelve violenta a la gente, ver › En qué no están de acuerdo. La ética, en [El estudio de los juegos](juegos/estudio-de-juegos.md). Alternativas: que el enemigo huya o se rinda, apagar máquinas en vez de matar, sangre opcional, o no pelear.
