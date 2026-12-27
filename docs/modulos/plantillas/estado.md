@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I14 hecha (2026-12-27, avance solo):** dos guías más en la parte de juegos, diseñar un mapa y esqueletos y animaciones. T-364 hecho. Sigue definir la biblioteca aparte (T-372).
 **2026-12-27, la ruta ordenada para que avance sola:** la biblioteca aparte y las guías quedaron en pasos de una sesión. Entraron dos pedidos aprobados que no estaban en la ruta, T-370 y T-371, y T-363, que convierte el framework en el índice de las guías. Lo único que espera algo tuyo es construir la biblioteca aparte (Q-587).
 **Cerrado el 2026-12-26 (1.19.0, avance solo).** El repaso de los catálogos vivos encontró y arregló tres cosas: con el contraste alto de Windows los cuatro estilos se veían iguales, con la letra agrandada en una ventana chica la tarjeta de ejemplo se cortaba, y un archivo mal escrito desaparecía sin aviso. El frente sigue recibiendo trabajo: lo que enseñe el juego en marcha y, si la apruebas, usar un estilo en un proyecto (T-318).
 **PL-I13 hecha (2026-12-23, avance solo):** la parte de juegos. Ocho entradas con lo que ya enseñó el juego en marcha: hacer primero un borrador que se juega, elegir el motor, armar un mundo que no se repite, historia y gente con memoria, arte gratis con sus licencias, sonido y combate justo, fluidez y guardado, y un jugador automático que prueba el juego solo. Un proyecto de tipo juego las encuentra; una app, no. T-149 hecho.
@@ -98,7 +99,7 @@
   - [x] Mirar los estilos y los movimientos vivos (Q-547)
 - [x] La parte de juegos: lo propio de un juego (historia, arte, mundo, motor), partiendo de lo que ya aprendió el juego en marcha (T-149, PL-I13, D-399)
 - [x] La calidad de los catálogos vivos y cerrar el frente
-- [ ] Sumar las dos guías de juegos que ya hizo un proyecto: diseñar un mapa, y esqueletos y animaciones (T-364, chico, sola)
+- [x] Sumar las dos guías de juegos que ya hizo un proyecto: diseñar un mapa, y esqueletos y animaciones (T-364, PL-I14)
 - [ ] Definir la biblioteca aparte: dónde vive, cómo se pone al día sin pisar lo tuyo, cómo la editan otras IA y qué va en el zip (T-372, mediano, sola)
 - [ ] Sacar la biblioteca de la app a su carpeta, con la versión anterior de cada entrada (T-372, Q-587, mediano, sola)
 - [ ] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, Q-587, mediano, sola)
@@ -133,8 +134,14 @@
 | PL-I11 | El catálogo de estilos y movimiento: 4 estilos y 6 movimientos, con sus archivos al lado de la entrada (T-143, D-369, D-370) | hecho |
 | PL-I12 | El catálogo vivo en la Biblioteca: los estilos y los movimientos desde sus archivos, con «Verlo sin movimiento» (T-289) | hecho (probada en Q-547, todo bien) |
 | PL-I13 | La parte de juegos: ocho entradas por tema, solo para juegos (T-149, D-399) | hecho |
+| PL-I14 | Dos guías de juegos más: diseñar un mapa, y esqueletos y animaciones (T-364) | hecho |
 
 ## Log de iteraciones
+### PL-I14 — Diseñar un mapa, y esqueletos y animaciones (2026-12-27, avance solo)
+**Hecho:** `juegos/mapas.md` y `juegos/esqueletos-y-animaciones.md`, con su línea en el índice. El contenido es el de las dos investigaciones del proyecto, leídas sin tocarlas: cambian el encabezado, los enlaces del final y dos citas a otras entradas, y lo que no se pudo abrir sigue marcado. No nombran el proyecto (D-082). Las nombran el framework (`SKILL.md` › Un juego) y las entradas vecinas, `mundo.md` y `arte.md`.
+**Lo que hay que saber:** no volví a abrir las fuentes; las revisó otra IA el 2026-12-26. Son más largas que las otras de juegos (unos 26 y 19 KB, contra 5 o 6): si pesan al leerlas, se parten. **Sin novedad:** ningún proyecto tiene que hacer nada.
+**Pruebas:** `tests/pl-biblioteca.test.ts` (diez entradas, y el conector las encuentra con «mapa», «esqueleto» y «animaciones») y `tests/e2e/t289-catalogo-vivo.spec.ts` (cada una se abre a 1024 sin salirse de costado). Vitest entero: 3070 en verde. Sin evaluador aparte: es texto, la pantalla no cambió.
+
 ### Calidad de los catálogos vivos (paso 8, 2026-12-26, avance solo)
 **Criterios (escritos antes de arreglar):**
 1. Con el contraste alto de Windows, en «Estilos para empezar una dirección» las cuatro tarjetas conservan sus colores y se distinguen; el resto de Iridium sigue el contraste alto.
@@ -365,5 +372,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Sumar las dos guías de juegos que ya hizo un proyecto (T-364) y después definir la biblioteca aparte (T-372), con tu comentario del 2026-12-27. Construirla espera Q-587; mientras tanto siguen T-363 y las guías de juegos, una por sesión, investigadas con sus fuentes. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+Definir la biblioteca aparte (T-372), con tu comentario del 2026-12-27. Construirla espera Q-587; mientras tanto siguen T-363 y las guías de juegos, una por sesión, investigadas con sus fuentes. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca.md` › La forma de una entrada, si se suma una; entero, para T-372. De `trabajo.md`, el `T-n` del paso.

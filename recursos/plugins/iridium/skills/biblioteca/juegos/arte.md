@@ -48,6 +48,7 @@ En la prueba, el cambio más grande no fue ningún modelo:
 - Hacé **un rincón terminado** de unos 30 metros (árboles, suelo y luz juntos, porque ninguno se juzga solo) y usalo como vara antes de llevarlo a todo el mapa. Es un plan: no se probó todavía.
 
 ## La gente
+- Antes de elegir o armar la primera persona, `juegos/esqueletos-y-animaciones.md`: qué huesos lleva es caro de cambiar después.
 - Taparles parte de la cara (gorra, capucha, bufanda) esconde lo más flojo; el ánimo pasa a leerse en el cuerpo y la voz.
 - Teñir y ensuciar prendas: dos camperas iguales saltan a la vista.
 - En primera persona, de la ropa del jugador se deja solo el antebrazo: el resto tapa la mira.

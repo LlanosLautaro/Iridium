@@ -102,6 +102,10 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-27, dos guías de juegos en la Biblioteca (T-364, PL-I14, avance solo):** diseñar un mapa, y esqueletos y animaciones, de lo que investigó un proyecto. Detalle: `modulos/plantillas/estado.md` › PL-I14.
+
+**2026-12-26, la noche avanza en todos los proyectos (T-358, D-425):** los encargos de tu juego ya no frenan a los demás, y una versión nueva en espera los frena media hora como mucho. Ajustes › Capacidades y el cartel del Enjambre dicen por qué el avance solo no toma nada.
+
 **2026-12-27, las IA que trabajan, en la barra de abajo (T-373, tu R-239, D-428, avance solo):** un robot con el total, contando los frentes de todos los proyectos. Al tocarlo se abre la lista por proyecto, con el Director y cada frente y lo que hace; un clic abre ese chat. Cuando nada trabaja, no está. Los programas de un encargo se cuentan y se dicen aparte. Pruebas: `t373-quienes-trabajan.test.ts` y `t373-trabajando.spec.ts`. Informe: `evidencia/T-373.md`.
 
 **2026-12-26, el reloj del chat y las pestañas (tus R-237, R-238 y Q-585, D-426):** elegir en el reloj la conversación de un frente la ponía en la pestaña del Director. Ahora cada chat lista solo las suyas; la de un frente cuya copia terminó se abre con «Leer su conversación», en Frentes. Una pestaña leída que espera algo también se cierra. Informe: `evidencia/T-358.md`.

@@ -1997,9 +1997,10 @@ Evaluada el 2026-12-26: mediano, del Núcleo (el framework), y puede ir sola. El
 Recomendación: aprobar — cada conversación empezaría más liviana y rendiría más tu uso, sin perder reglas.
 
 ## T-364 — Dos guías de juegos para la Biblioteca
-Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Estado: hecho · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Un juego hizo dos guías generales, que no lo nombran y pueden servir a otros: una de diseño de mapas (según el tipo de juego y cómo reparten las cosas varios mapas conocidos) y otra de esqueletos y animaciones (qué huesos hacen falta, qué se piensa antes y qué revisar). Están en la carpeta de investigación de ese proyecto. Las revisó otra IA; algunas fuentes no se pudieron abrir y van marcadas. Podrían sumarse a la parte de juegos de la Biblioteca.
 Los archivos se llaman `diseno-de-mapas.md` y `esqueletos-y-animaciones.md`, en `docs/research/` del juego que está al lado de este proyecto: se leen, no se tocan. Entran con la forma de una entrada, sin nombrar el juego y con lo que no se pudo abrir marcado como está.
+Hecho el 2026-12-27: están en Biblioteca › Juegos, «Diseñar un mapa, de lo grande a lo chico» y «Esqueletos y animaciones: qué se decide y en qué orden». La IA de un juego las encuentra al buscar, y el framework se las nombra.
 
 ## T-365 — La entrega de un encargo, ordenada y revisada
 Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-26 · Origen: T-339

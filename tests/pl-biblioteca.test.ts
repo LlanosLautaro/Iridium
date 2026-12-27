@@ -75,8 +75,10 @@ describe('la biblioteca de Iridium', () => {
       'fuentes/donde-buscar.md',
       'juegos/arte.md',
       'juegos/borrador-jugable.md',
+      'juegos/esqueletos-y-animaciones.md',
       'juegos/fluidez-y-guardado.md',
       'juegos/historia-y-personajes.md',
+      'juegos/mapas.md',
       'juegos/motor.md',
       'juegos/mundo.md',
       'juegos/pruebas-de-un-juego.md',
@@ -258,10 +260,10 @@ describe('la biblioteca de Iridium', () => {
     expect(repaso).toContain('tres veces por segundo')
   })
 
-  // T-149, D-399: la parte de juegos.
+  // T-149, D-399: la parte de juegos; T-364 le sumó los mapas y los esqueletos.
   it('las entradas de juegos son solo para juegos y se citan entre ellas sin rutas rotas', () => {
     const juegos = entradasReales.filter((e) => e.ruta.startsWith('juegos/'))
-    expect(juegos).toHaveLength(8)
+    expect(juegos).toHaveLength(10)
     const rutas = new Set(entradasReales.map((e) => e.ruta))
     for (const e of juegos) {
       expect(leerEntrada(e.texto).para, e.ruta).toMatch(/^juego · /)
@@ -284,6 +286,9 @@ describe('la biblioteca de Iridium', () => {
     expect(primera('motor')).toContain('juegos/motor.md')
     expect(primera('historia')[0]).toBe('juegos/historia-y-personajes.md')
     expect(primera('mundo')).toContain('juegos/mundo.md')
+    expect(primera('mapa')).toContain('juegos/mapas.md')
+    expect(primera('esqueleto')[0]).toBe('juegos/esqueletos-y-animaciones.md')
+    expect(primera('animaciones')).toContain('juegos/esqueletos-y-animaciones.md')
     expect(primera('sonido')).toContain('juegos/sonido-y-tension.md')
     expect(primera('árboles')[0]).toBe('juegos/arte.md')
     expect(primera('guardar')).toContain('juegos/fluidez-y-guardado.md')
@@ -412,7 +417,7 @@ describe('el framework apunta a la biblioteca', () => {
   it('un juego va a la parte Juegos de la biblioteca desde su sección, que nombra todas sus entradas (T-149, D-403)', () => {
     const seccion = skill.split('### Un juego')[1]?.split('### Un espacio')[0] ?? ''
     const entradas = mds(join(MARCO, '..', 'biblioteca', 'juegos'))
-    expect(entradas).toHaveLength(8)
+    expect(entradas).toHaveLength(10)
     for (const e of entradas) expect(seccion).toContain(`juegos/${basename(e)}`)
     // Un juego no recorre hitos: sus referencias ya no le hablan.
     const deHitos = mds(join(MARCO, 'referencias')).filter((r) => /^[0-9]{2}-/.test(basename(r)))
