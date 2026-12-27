@@ -26,9 +26,20 @@
 
 El mismo libro cuenta que antes del 2000 quien diseñaba el nivel solía hacer también el arte, y que hoy se separan, aunque en equipos chicos la misma persona hace las dos cosas. El entorno ocupa buena parte de la pantalla: [Riot dice que hasta el 90 %](https://www.riotgames.com/en/artedu/environment-art) (en sus juegos; una sola fuente), y comunica zonas de combate, puntos de interés y de quién es cada sitio.
 
+**Con qué se cotejaron los temas:** dos manuales, [*3D Game Environments*](https://www.routledge.com/3D-Game-Environments-Create-Professional-3D-Game-Worlds/Ahearn/p/book/9781315687445) (Luke Ahearn, índice: ciudad, terreno, árboles, rocas, agua y cielo, interiores, texturas, optimización) y [The Level Design Book](https://book.leveldesignbook.com/process/env-art) (concepto, kits, objetos, legibilidad, materiales, pasadas), y los cursos de [la Universidad de Utah](https://utah.instructure.com/courses/460189/assignments/syllabus) (planificación, piezas modulares, terreno, optimización), [Academy of Art](https://www.academyart.edu/courses/game-environment-production-1/) (interiores y exteriores, relato, objetos, modularidad, composición) y [LCAD](https://www.lcad.edu/course/ga308/) (relato, materiales, vestir, composición, escala, silueta). Texturas y materiales son de [Hacer el arte](juegos/hacer-el-arte.md); la luz, el cielo y el agua, de otras materias.
+
 ## Palabras que se usan
 | Palabra | Qué es |
 |---|---|
+| Motor | El programa con el que se arma el juego (Godot y Unreal son dos) |
+| Textura | La imagen que envuelve un modelo y le da aspecto de piedra, madera o tela |
+| Polígono | Cada una de las caras planas con que se arma un modelo 3D |
+| Choque (*collision*) | La forma invisible con la que tropiezan el personaje y las cosas |
+| Baldosas (*tiles*) | Cuadrados de dibujo que se repiten para armar suelos y paredes |
+| *Pixel art* | Dibujo hecho punto por punto, a la vista |
+| Ruido (*noise*) | Números al azar suavizados que un programa usa para inventar un relieve |
+| Planta | El dibujo de un edificio visto desde arriba, con sus cuartos |
+| Calcomanía (*decal*) | Imagen que se pega sobre una superficie: una mancha, una grieta, un cartel |
 | Vestir (*set dressing*) | Colocar objetos y detalles sobre un lugar ya armado |
 | Pieza estrella (*hero prop*) | Una pieza única y llamativa que marca un sitio importante |
 | Hito (*landmark*) | Algo que se ve de lejos y sirve para ubicarse |
@@ -45,7 +56,7 @@ El mismo libro cuenta que antes del 2000 quien diseñaba el nivel solía hacer t
 ### Cómo se forma, lo que hay que saber
 - **Montañas:** casi todas las cordilleras son [largas y angostas porque nacen donde se juntan placas o sobre puntos volcánicos](https://www.nps.gov/subjects/mountains/geology.htm) (las placas son los trozos en que está partida la corteza de la Tierra). Las jóvenes y altas suelen ser empinadas y gastarse rápido; las viejas, más bajas y suaves. Los glaciares dejan valles en U y crestas filosas (misma página).
 - **Ríos:** la cuenca es la zona que junta agua en un río; al costado hay un llano que [se inunda y se rellena de sedimento](https://www.nps.gov/subjects/geology/fluvial-landforms.htm) (arena y barro que trae el agua). En una curva, el agua [come la orilla de afuera y deposita arena adentro](https://www.nps.gov/articles/meandering-stream.htm), y una curva cortada queda como laguna en forma de herradura.
-- **Costas:** hay [costas altas, que el mar va cortando, y bajas, donde deposita](https://www.nps.gov/subjects/geology/coastal-landforms.htm) playas y cordones de arena; las olas, las mareas y el material disponible deciden cuál.
+- **Costas:** hay [costas altas, que el mar va cortando, y bajas, donde deposita](https://www.nps.gov/subjects/geology/coastal-landforms.htm) playas y cordones de arena. En cómo es cada costa pesan la fuerza de las olas, las mareas, la arena que llega, la pendiente del fondo y la historia geológica (misma página).
 - **Suelos:** salen de [cinco cosas que actúan juntas](https://wiki.ubc.ca/LFS:SoilWeb/Soil_Classification/Factors_of_Soil_Formation): la roca o sedimento de partida, el clima, los seres vivos, la pendiente y orientación, y el tiempo. Un ejemplo: en un pastizal, los árboles se juntan en las hondonadas, donde queda humedad.
 - **Cuevas y sumideros:** el [paisaje kárstico](https://www.nps.gov/subjects/caves/park-resources.htm) nace donde el agua disuelve piedra caliza y parecidas.
 
@@ -58,7 +69,7 @@ El mismo libro cuenta que antes del 2000 quien diseñaba el nivel solía hacer t
 | Por reglas (un programa genera y gasta el relieve) | El área es grande | El ruido solo no parece un paisaje |
 | Con alturas reales | El lugar existe | Trae partes aburridas y escala que no sirve |
 
-La receta, los datos gratis de alturas, las pendientes que se pueden subir y la herramienta para medir están en [Generar un mundo](juegos/generar-mundos.md). **La escala** casi nunca es real: cuánto se achica un mapa, en [Mundos](juegos/mundos.md). En 2D de plataformas o en isométrico (visto en diagonal desde arriba, sin que lo lejano se achique) el terreno son baldosas y siluetas: rigen las mismas preguntas (**deducción**).
+La receta, los datos gratis de alturas, las pendientes que se pueden subir y la herramienta para medir están en [Generar un mundo](juegos/generar-mundos.md). **La escala** casi nunca es real: qué se achica y qué no, en [Generar un mundo](juegos/generar-mundos.md) › Cuánto se achica. En 2D de plataformas o en isométrico (visto en diagonal desde arriba, sin que lo lejano se achique) el terreno son baldosas y siluetas: rigen las mismas preguntas (**deducción**).
 
 ## La naturaleza
 **Qué crece dónde** depende del agua, la temperatura, la luz, el suelo y lo que hizo la gente; las tablas de altura, orilla y ladera están en [Generar un mundo](juegos/generar-mundos.md) › El bosque.
@@ -68,7 +79,7 @@ La receta, los datos gratis de alturas, las pendientes que se pueden subir y la 
 - **Rocas:** la piedra de una zona es de un tipo y se repite su forma (**deducción**). Junto a piedra suelta grande van piedras chicas, y unas hundidas en la tierra pesan más que apoyadas (**deducción**).
 - **Juntar de a grupos:** una roca, y copias más chicas, giradas y corridas alrededor; [igual con árboles](https://book.leveldesignbook.com/process/env-art) (el libro lo llama composición fractal, el mismo dibujo en grande y en chico). En bosques altos, no ponerle copa a todos los troncos y detallar la base (misma página).
 - **Menos especies pueden verse mejor:** en *Ghost of Tsushima* (2020, Japón en 1274) el equipo cuenta que [limitar los tipos de vegetación por zona](https://blog.playstation.com/2020/07/09/crafting-the-world-of-tsushima/) hizo cada área más fresca y memorable; su directora de entornos puso como ejemplo de éxito [un campo de una sola hierba alta](https://www.yahoo.com/entertainment/ghost-tsushima-sucker-punch-built-200513734.html).
-- **La densidad también es juego:** en *The Last of Us Part II* (2020) se probó muchas veces [cuánto pasto esconde al personaje sin hundir el rendimiento](https://80.lv/articles/how-naughty-dog-created-the-immersive-world-of-the-last-of-us-part-ii).
+- **La densidad también es juego:** en *The Last of Us Part II* (2020) se probó muchas veces [cuánto pasto esconde al personaje sin que el juego deje de andar fluido](https://80.lv/articles/how-naughty-dog-created-the-immersive-world-of-the-last-of-us-part-ii).
 - **Repartir por reglas** (cuánto según pendiente, distancia al agua y al camino, sin dos pegados) está en [Generar un mundo](juegos/generar-mundos.md) › El bosque.
 
 ## La arquitectura
@@ -79,8 +90,9 @@ Un edificio es como es por cuatro cosas. Antes de diseñarlo, contestarlas.
 | **Clima** | Techo, paredes, patios, aberturas | Con lluvia, [techos empinados y aleros grandes; con calor seco, casas juntas y patios que dan sombra](https://repository.tudelft.nl/file/File_ed7af521-2f75-4e0d-b2c9-a4b0bccf9181) (un trabajo universitario sobre cuatro climas) |
 | **Material disponible** | Grosor, altura, tamaño de las ventanas | En Islandia, [paredes de piedra y tepe (pan de tierra con pasto) de medio a tres metros](https://repository.tudelft.nl/file/File_ed7af521-2f75-4e0d-b2c9-a4b0bccf9181), y techos de tierra con pasto |
 | **Uso y costumbre** | Distribución, privacidad | En las sociedades islámicas, [la privacidad pesa tanto como el clima](https://www.mdpi.com/2075-5309/13/1/162) |
-| **Época y recursos** | Técnica, adorno, tamaño | La forma de calles y lotes por época, en [Generar un mundo](juegos/generar-mundos.md) › Qué cambia con la época |
+| **Época** | Qué materiales y técnicas había, y por eso cuánto se parecen los edificios de un lugar a los de otro | Antes, lo que daba la zona; con la industria, [hormigón, ladrillo cocido, vidrio y acero casi en todas partes](https://www.mdpi.com/2075-5309/13/1/162) |
 
+- **La época se nota en la mezcla:** la misma revisión cuenta que al extenderse las técnicas industriales [se fue perdiendo lo propio de cada zona](https://www.mdpi.com/2075-5309/13/1/162). **Deducción:** en un lugar antiguo, todo del material de al lado; en uno moderno, piezas iguales que en cualquier ciudad, y entre medio las dos cosas. Las calles y los lotes por época, en [Generar un mundo](juegos/generar-mundos.md) › Qué cambia con la época.
 - **La idea es vieja:** el arquitecto romano Vitruvio (siglo I a. C.) escribió que [lo que sirve en Egipto sería impropio en España](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Vitruvius/6*.html): al norte, edificios cerrados hacia el lado cálido; al sur, abiertos al norte y al este.
 - **La casa tradicional** usa [materiales de la zona, una planta adaptada al clima y al terreno, y técnicas heredadas](https://www.mdpi.com/2075-5309/13/1/162). Muros gruesos, sombra y aleros anchos en zonas de nieve o lluvia son ejemplos (misma fuente).
 - **Se sostiene o no:** la piedra pesada pide apoyo. Una guía de arte de *Trine* (2,5D: se juega en un plano, con modelos 3D) avisa que [una roca enorme flotando sobre el jugador no se cree](https://wiki.frozenbyte.com/index.php/Level_Art:_Composition), y propone cambiarla por follaje.
@@ -95,10 +107,14 @@ Un edificio es como es por cuatro cosas. Antes de diseñarlo, contestarlas.
 ## Pueblos y ciudades
 - **Tres capas:** el geógrafo M.R.G. Conzen separaba [el plano (calles, lotes, huella de los edificios), los edificios y el uso del suelo](https://en.wikipedia.org/wiki/Urban_morphology), y estudiaba cómo se apilan con los años. Para un juego (**deducción**): primero lo que había (río, camino viejo, campos), después calles y lotes, después casas, y que cada barrio sea de su momento.
 - **Por qué está donde está** (agua, cruce, defensa, trabajo) y la forma según la época: [Generar un mundo](juegos/generar-mundos.md) › Dónde va un pueblo.
-- **Distancias y calles para jugar:** en *Assassin's Creed Syndicate* (2015, Londres en 1886) se ubicaron bien los edificios famosos y el codo del río, pero [se acortaron las distancias](https://www.gamedeveloper.com/design/the-world-design-of-i-assassin-s-creed-syndicate-i-); al sumar carros hicieron calles con veredas, y la ciudad quedó más realista.
+- **Distancias y calles para jugar:** en *Assassin's Creed Syndicate* (2015, Londres victoriana) se ubicaron bien los edificios famosos y el codo del río, pero [se acortaron las distancias](https://www.gamedeveloper.com/design/the-world-design-of-i-assassin-s-creed-syndicate-i-); al sumar carros hicieron calles con veredas, y la ciudad quedó más realista.
+
+**Dos casos que no son 3D de acción:**
+- **Celular:** *Monument Valley* (2014), acertijos en vista isométrica con arquitecturas imposibles, tomó su estilo de [estampas japonesas y escultura minimalista](https://en.wikipedia.org/wiki/Monument_Valley_%28video_game%29): el edificio entero es el juego.
+- **Estrategia vista desde arriba:** en *Age of Empires IV* (2021) sus autores [quitaron detalle a las unidades](https://mobilesyrup.com/2021/04/10/age-of-empires-iv-relic-developer-interview/), usaron texturas pintadas para evitar ruido y mantuvieron edificios coloridos y cuidados, no ruinosos, porque la serie celebra la historia. También [hicieron reconocibles los edificios por techos y estandartes](https://windowscentral.com/age-empires-4-preview-event-interview): se buscan desde lejos como botones.
 
 ## El paso del tiempo y el desgaste
-**Lo que envejece tiene causa.** Poner la suciedad donde la pondría el uso, el agua o el sol, no pareja.
+**Lo que envejece tiene causa.** Poner la suciedad (muchas veces con calcomanías) donde la pondría el uso, el agua o el sol, no pareja.
 
 | Causa | Qué deja | Dónde |
 |---|---|---|
@@ -175,7 +191,7 @@ En una frase: cada objeto distinto que se dibuja cuesta, y se ahorra con **insta
 | Realista | Referencias, materiales, desgaste; lo más caro |
 | Estilizado o pocos polígonos | Silueta, color y pocas piezas bien elegidas |
 | 2D y pixel art | Capas, contraste, baldosas |
-| Disparos y lucha en línea | Legibilidad primero; poco ruido donde se apunta ([el libro](https://book.leveldesignbook.com/process/env-art)) |
+| Disparos rápidos en línea | Legibilidad primero; poco detalle que confunda ([el libro](https://book.leveldesignbook.com/process/env-art)) |
 | Exploración y relato | El detalle cuenta; hay tiempo para mirar |
 | Objetos ocultos o salas de escape | El desorden es el juego (misma página) |
 | Una persona | Un tipo de lugar, un kit, pocas piezas estrella, recursos hechos ([gratis](juegos/arte.md)) |
@@ -190,14 +206,14 @@ Lo de esta tabla sin enlace es **deducción**.
 4. **Lista de piezas** y kit, con medidas.
 5. **Un rincón terminado**, con luz y suelo, como muestra para comparar.
 6. **Pasadas en etapas:** lo grande en todo el nivel, después lo mediano, después lo chico. [No terminar cada pieza al 100 % de a una](https://book.leveldesignbook.com/process/env-art): a veces al 50 % ya alcanza en contexto.
-7. **Luz** (tema aparte) y **medir el rendimiento**.
+7. **Luz** (tema aparte) y **medir si anda fluido**.
 
 ## Qué sale mal
 | Falla | Caso | Qué hacer |
 |---|---|---|
 | Lugar que se ve copiado | El [cansancio visual de *Skyrim*](https://www.gamedeveloper.com/design/skyrim-s-modular-approach-to-level-design) | Mezclar kits, piezas únicas |
 | El adorno tapa el juego | [Detalle que vuelve ilegible el nivel](https://book.leveldesignbook.com/process/env-art) | Zonas tranquilas, contraste |
-| El arte choca con el juego | En un mapa de *Team Fortress 2* [hubo que ensanchar un túnel](https://www.gamedeveloper.com/design/excerpts-from-an-architectural-approach-to-level-design) porque el carro bloqueaba a la gente | Probar con lo que se mueve adentro |
+| Arte y choque que no coinciden | La guía de *Trine* pide [no tocar el choque sin hablar con quien diseñó](https://wiki.frozenbyte.com/index.php/Level_Art:_Composition) | Acordarlo y probar caminando |
 | Escenario que no deja lugar al punto importante | Un puzle de *Trine* se corrió para [dar lugar a una cabeza de estatua](https://wiki.frozenbyte.com/index.php/Level_Art:_Composition) | Que arte y diseño decidan juntos |
 | Dato de otra época o zona | Los manzanos y las rocas de *Tsushima* (se cambiaron o no entraron) | Revisor del lugar |
 | Mezcla de culturas | La que criticó Dorias, arriba | Investigar una zona y una época |
@@ -214,9 +230,8 @@ Quien no dibuja puede pedirlo y mirarlo (**deducción** sobre lo anterior):
 7. **Sala de muestrario:** [todas las piezas juntas en una escena](https://book.leveldesignbook.com/process/env-art) para comparar paleta, silueta y detalle.
 
 ## En qué no están de acuerdo
-- **¿Manda el clima?** Vitruvio pone el clima primero; la revisión de estudios sobre arquitectura tradicional advierte que [el clima muchas veces pesa menos que las costumbres y la cultura](https://www.mdpi.com/2075-5309/13/1/162). Para un juego: decidir ambas (**deducción**).
-- **¿Cuánto puede contar el entorno?** Carson propone que la historia vaya metida en el espacio; una crítica publicada en Electron Dance responde que [solo sugiere, nunca muestra, que hasta juegos hechos de eso necesitaron voces y textos, y que un mundo de audios y cadáveres es un atajo](https://www.electrondance.com/the-beautiful-dead/) para no tener que simular personajes (cita a un desarrollador que lo admite de su propio juego).
-- **¿Sirve la «psicología» de formas y colores?** El [Level Design Book sostiene que no](https://book.leveldesignbook.com/process/env-art): una forma sola no provoca lo mismo en todos. Mucha enseñanza de arte la usa; lo estudiado y lo que es costumbre están en [Dirección de arte](juegos/direccion-de-arte.md).
+- **¿La casa tradicional es sobre todo una respuesta al clima?** Así se la suele presentar, como ejemplo de diseño ajustado al ambiente; una revisión de estudios responde que [muchas veces el clima pesó menos que las costumbres y la cultura](https://www.mdpi.com/2075-5309/13/1/162). Para un juego (**deducción**): no alcanza con el mapa del clima, hay que saber cómo vivían.
+- **¿Cuánto carga el entorno con la historia?** Carson sostiene que en un ambiente temático [el espacio físico hace buena parte del trabajo de contarla](https://www.gamedeveloper.com/design/environmental-storytelling-creating-immersive-3d-worlds-using-lessons-learned-from-the-theme-park-industry); una crítica en Electron Dance contesta que [solo sugiere, que hasta juegos hechos de eso necesitaron voces y textos, y que un mundo de audios y cadáveres es un atajo](https://www.electrondance.com/the-beautiful-dead/) para no simular personajes.
 
 ## Temas que faltan
 - **Terreno:** montañas, valles, ríos, costas, suelos y rocas, con su forma y cómo se modelan. Casos: una sierra, un delta, un desierto, una cueva de caliza.
