@@ -169,7 +169,7 @@ La [IA de los personajes](juegos/ia-de-personajes.md) (búsqueda de caminos incl
 - Probar solo: jugadores automáticos, repeticiones, informes de fallos. Caso: las pruebas de *Factorio*.
 - Llevar un juego a otra plataforma y lo que cuesta. Casos: a consola; al celular; del navegador a otro motor (*Vampire Survivors*).
 - Programar en realidad virtual: cuadros, demora entre mover la cabeza y ver (latencia) y mareo, con medidas. Casos: un juego de ritmo como *Beat Saber*; moverse sin marear.
-- Trabajar con IA en un juego: qué pedir y cómo comprobarlo (con producción). Casos: una mecánica que se ve bien y no anda; armar una escena en 3D.
+- Trabajar con IA en un juego: qué pedir y cómo comprobarlo (con [producción](juegos/produccion.md)). Casos: una mecánica que se ve bien y no anda; armar una escena en 3D.
 
 ## Dónde buscar más
 - El libro de patrones de programación de juegos, gratis: https://github.com/munificent/game-programming-patterns

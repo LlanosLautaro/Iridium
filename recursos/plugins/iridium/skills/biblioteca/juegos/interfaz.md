@@ -216,7 +216,7 @@ Un **patrón oscuro** (*dark pattern*) es diseño que sirve a quien hace el jueg
 2. **Mapa de pantallas** (*screen flow*): cómo se pasa de una a otra y cómo se vuelve.
 3. **Bocetos** (*wireframes*): cajas sin arte.
 4. **Prototipo** (*prototype*): en papel o en una versión que responde a los toques; Epic aconseja [probar la base antes del arte](https://dev.epicgames.com/documentation/fortnite/designing-for-mobile-in-fortnite).
-5. **Prueba** con gente que no sabe nada (cómo se hace es de producción).
+5. **Prueba** con gente que no sabe nada (cómo se hace, en [Producir y probar un juego](juegos/produccion.md)).
 6. **Guía de estilo:** letra, colores, botones, estados (normal, elegido, pulsado, apagado), sonidos.
 7. **Arte final y animación,** y volver a probar con el texto traducido y en el aparato.
 
@@ -258,7 +258,7 @@ Un **patrón oscuro** (*dark pattern*) es diseño que sirve a quien hace el jueg
 - **Interfaz en celular y en realidad virtual.** Casos: controles táctiles, paneles en el visor.
 - **Ética de la tienda:** con publicar y vender. Casos: la compra con un toque de *Fortnite*, las monedas virtuales.
 - **Animación y sonido de la interfaz:** tiempos, respuesta y jugosidad. Casos: el sonido de un menú, un premio al subir de nivel.
-- **Probar la interfaz:** con producción y pruebas. Casos: *Apex Legends* sin micrófono, buscar un objeto en un menú con cronómetro.
+- **Probar la interfaz:** con [producción y pruebas](juegos/produccion.md). Casos: *Apex Legends* sin micrófono, buscar un objeto en un menú con cronómetro.
 
 ## Lo que no sabemos
 No hallamos estudios con muchos jugadores que comparen estilos de interfaz; el de inmersión es chico y de un solo juego. Varios ejemplos (*Resident Evil 4*, *Hearthstone*, *Alyx*) vienen de prensa o de fans y no del equipo. Las charlas de *Dead Space*, *Destiny* e *Into the Breach* se conocen por resúmenes. No encontramos tamaños mínimos publicados de PlayStation ni de Nintendo. Las leyes de Fitts y Hick no se midieron aquí en juegos.

@@ -191,7 +191,7 @@ También se apega uno por medio del **avatar** (la figura que se maneja), de per
 - Hábitos, premios al azar y diseño responsable: qué dicen las leyes y las tiendas, con casos.
 - Niños, mayores, discapacidad: qué cambia y cómo probar con cada grupo.
 - Jugar con otros: compañía, empatía y conducta (con [Jugar con otros](juegos/multijugador.md)).
-- Cómo se comprueba una emoción: entrevistas, cuestionarios y señales del cuerpo (con producción y pruebas).
+- Cómo se comprueba una emoción: entrevistas, cuestionarios y señales del cuerpo (con [producción y pruebas](juegos/produccion.md)).
 
 ## Dónde buscar más
 - Cómo pensó un equipo la experiencia de su juego, por su responsable: https://celiahodent.com/understanding-the-success-of-fortnite-ux/
