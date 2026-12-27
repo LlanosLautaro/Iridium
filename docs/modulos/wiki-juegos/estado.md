@@ -86,7 +86,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **El estudio de los juegos (E-43, 2026-12-27):** `juegos/estudio-de-juegos.md`, con su evaluador (`docs/evidencia/E-43.md`, dos vueltas; lo último que marcó, el 11, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). El título no dice «historia» para que esa búsqueda siga llevando a la historia de un juego.
 
-**El jugador (E-44, 2026-12-27):** `juegos/jugador.md`.
+**El jugador (E-44, 2026-12-27):** `juegos/jugador.md`, con su evaluador (`docs/evidencia/E-44.md`, dos vueltas; lo que marcó en la segunda, en los criterios 1, 5, 6, 9, 10 y 11, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó.
 
 ## Próximo paso
 Las seis páginas de la segunda tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez. Al terminar, el chat del proyecto repasa y encarga la tercera.
