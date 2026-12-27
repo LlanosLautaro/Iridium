@@ -57,14 +57,14 @@ La forma barata es que el programa le diga dónde está el jugador. La creíble 
 - **Un recuerdo es poco:** qué, dónde, cuándo y cómo se supo. *The Last of Us* guarda [posición y hora de la última vez](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf).
 - **Intuición prestada:** dejar que sepa tu posición unos [2 o 3 segundos después de perderte](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter27_Looking_for_Trouble_Making_NPCs_Search_Realistically.pdf) parece natural y es barato.
 - **Recordar al jugador entre encuentros:** en *Shadow of Mordor* los orcos [recuerdan lo que pasó entre ustedes](https://en.wikipedia.org/wiki/Middle-earth:_Shadow_of_Mordor) y vuelven a buscarte.
-- **Olvidar también es diseño.** Qué se olvida, cómo viaja una noticia y cómo se arregla un agravio, en [Historia y personajes con memoria](juegos/historia-y-personajes.md).
+- **Olvidar también es diseño** (**deducción**): un guardia que al rato vuelve a su ronda deja seguir jugando; uno que no olvida castiga un solo error para siempre. Qué se olvida, cómo viaja una noticia y cómo se arregla un agravio, en [Historia y personajes con memoria](juegos/historia-y-personajes.md).
 
 ## Decidir: las técnicas
 Se combinan: es común un árbol o unos estados arriba y números para elegir adentro. Cuanto más decide solo el personaje, [menos control tiene quien escribe la escena](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter01_What_is_Game_AI.pdf).
 
 ### Guion (*scripting*)
 Alguien escribe lo que pasa: «al cruzar esta línea, el guardia corre a la alarma».
-- **Conviene:** momentos únicos, escenas, jefes. Dill pone a *World of Warcraft* como juego muy guionado a propósito.
+- **Conviene:** momentos únicos, escenas, jefes (los enemigos grandes que cierran un nivel). Dill pone a *World of Warcraft* como juego muy guionado a propósito.
 - **Cuesta:** escribir cada caso a mano (**deducción**).
 - **Falla:** usado de más queda [quebradizo, previsible y gastado](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter16_Plumbing_the_Forbidden_Depths_Scripting_and_AI.pdf); la trampa de la línea invisible es la crítica clásica.
 
@@ -80,7 +80,7 @@ Una lista ordenada de cosas que podría hacer, unas dentro de otras; toma la pri
 - **Conviene:** muchos comportamientos con prioridades claras; se suman ramas sin tocar el resto.
 - **Cuesta:** se [recorre desde arriba cada vez](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf), y lo que necesita recordar pide cuidado.
 - **Falla:** ir y venir entre dos conductas, como el que huye del combate y vuelve sin fin.
-- **Casos:** con *Halo 2* (disparos) [se extendió el nombre](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter09_Overcoming_Pitfalls_in_Behavior_Tree_Design.pdf); el suyo tenía [unos 50 comportamientos](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai). El monstruo de *Alien: Isolation* tiene [más de 100 nodos, con ramas cerradas que se abren con el tiempo](https://www.gamedeveloper.com/design/the-perfect-organism-the-ai-of-alien-isolation) y dan la impresión de que aprende.
+- **Casos:** con *Halo 2* (disparos) [se extendió el nombre](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter09_Overcoming_Pitfalls_in_Behavior_Tree_Design.pdf); el suyo tenía [unos 50 comportamientos](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai). El monstruo de *Alien: Isolation* tiene [más de 100 pasos y condiciones (nodos), con ramas cerradas que se abren con el tiempo](https://www.gamedeveloper.com/design/the-perfect-organism-the-ai-of-alien-isolation) y dan la impresión de que aprende.
 
 ### Por utilidad (*utility*)
 Cada acción posible recibe **una nota** según la situación (hambre, distancia, balas) y gana la mejor, o se sortea entre las mejores.
@@ -90,7 +90,7 @@ Cada acción posible recibe **una nota** según la situación (hambre, distancia
 - **Casos:** *The Sims* puntúa lo que [cada objeto ofrece según las necesidades](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf); *Mafia III* (mundo abierto) elige así [dónde pararse y a quién apuntar](http://www.gameaipro.com/GameAIProOnlineEdition2021/GameAIProOnlineEdition2021_Chapter16_Open-world_Enemy_AI_in_Mafia_III.pdf).
 
 ### Planificar hacia una meta (*planning*)
-Se le dan **metas** y **acciones** (qué pide cada una y qué cambia), y el programa arma la cadena: buscar arma, cargarla, disparar. Se usan dos clases: **GOAP** (de la meta hacia atrás) y **HTN** (parte una tarea grande en otras chicas).
+Se le dan **metas** y **acciones** (qué pide cada una y qué cambia), y el programa arma la cadena: buscar arma, cargarla, disparar. Se usan dos clases: **GOAP** (*goal-oriented action planning*: va de la meta hacia atrás) y **HTN** (*hierarchical task network*: parte una tarea grande en otras chicas).
 - **Conviene:** muchos personajes distintos con las mismas piezas y lugares que permiten varios caminos.
 - **Cuesta:** describir bien cada acción y ejecutar la búsqueda.
 - **Falla:** puede armar planes válidos que [arruinan la escena que se quería](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf).
@@ -114,13 +114,13 @@ El comportamiento sale de **entrenar** con ejemplos o a fuerza de intentos (**ap
 - **Conviene:** manejar un auto, imitar a un jugador, probar el juego solo.
 - **Cuesta:** datos o mucho entrenamiento, y definir bien qué se premia.
 - **Falla:** se pierde [control sobre lo que hace](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter01_What_is_Game_AI.pdf). En 2013 Dill decía que muy pocos juegos lo usaban para lo central.
-- **Casos:** los «Drivatar» de *Forza Motorsport* [aprenden de cómo manejan personas](https://gameaibook.org/book.pdf). *GT Sophy* [venció a cuatro de los mejores pilotos de *Gran Turismo*](https://www.cs.utexas.edu/~pstone/Papers/bib2html-links/nature22.pdf) y en 2023 llegó [como evento a *Gran Turismo 7*](https://www.gran-turismo.com/us/gran-turismo-sophy/). *Creatures* (1996) criaba [mascotas con redes neuronales](https://en.wikipedia.org/wiki/Artificial_intelligence_in_video_games).
+- **Casos:** los «Drivatar» de *Forza Motorsport* [aprenden de cómo manejan personas](https://gameaibook.org/book.pdf). *GT Sophy* [venció a cuatro de los mejores pilotos de *Gran Turismo*](https://www.cs.utexas.edu/~pstone/Papers/bib2html-links/nature22.pdf) y llegó [como evento a *Gran Turismo 7*](https://www.gran-turismo.com/us/gran-turismo-sophy/). *Creatures* (1996) criaba [mascotas con redes neuronales](https://en.wikipedia.org/wiki/Artificial_intelligence_in_video_games) (programas que aprenden ajustando muchas conexiones).
 
 ### Modelos de lenguaje (al 2026-12-27; cambia rápido)
 Un programa que conversa y, a veces, elige la acción. **Primero mirar lo que corre en la PC de quien juega** (sin internet ni pago por frase).
-- **En la PC:** *inZOI* estrenó en marzo de 2025 personajes «Smart Zoi», como función experimental, con un [modelo de 500 millones de parámetros que pide una tarjeta GeForce RTX](https://www.nvidia.com/en-us/geforce/news/gfecnt/20253/nvidia-ace-naraka-bladepoint-inzoi-launch-this-month/). Para *PUBG*, Krafton anunció en octubre de 2025 [un compañero que entiende la voz y corre en la PC](https://press.krafton.com/KRAFTON-REVEALS-PLAYTEST-PLANS-FOR-PUBG-ALLY-BUILT-WITH-NVIDIA-ACE), a probar en 2026. NVIDIA, que vende las tarjetas, dice que su modelo de 2.000 millones [entra en 1,5 GB de memoria de video](https://www.nvidia.com/en-us/geforce/news/nvidia-ace-autonomous-ai-companions-pubg-naraka-bladepoint/).
+- **En la PC:** *inZOI* estrenó en marzo de 2025 personajes «Smart Zoi», como función experimental, con un [modelo de 500 millones de parámetros (los números que aprendió) que pide una tarjeta de video GeForce RTX](https://www.nvidia.com/en-us/geforce/news/gfecnt/20253/nvidia-ace-naraka-bladepoint-inzoi-launch-this-month/). Para *PUBG*, Krafton anunció en octubre de 2025 [un compañero que entiende la voz y corre en la PC](https://press.krafton.com/KRAFTON-REVEALS-PLAYTEST-PLANS-FOR-PUBG-ALLY-BUILT-WITH-NVIDIA-ACE), a probar en 2026. NVIDIA, que vende las tarjetas, dice que su modelo de 2.000 millones [entra en 1,5 GB de la memoria de la tarjeta de video](https://www.nvidia.com/en-us/geforce/news/nvidia-ace-autonomous-ai-companions-pubg-naraka-bladepoint/).
 - **En la nube:** un [repaso de 42 trabajos académicos](https://arxiv.org/html/2611.05427) (noviembre de 2026) recoge respuestas de 2,6 a 15 segundos con modelos grandes, y señala como trabas la demora, probarlo, el costo por jugador, las partidas entre varios, las calificaciones de edad y los idiomas.
-- **Conviene:** charla libre como gracia central.
+- **Conviene:** charla libre como gracia central. **Cuesta:** una buena tarjeta de video en la PC de quien juega, o un pago por cada respuesta en la nube.
 - **Falla:** inventa hechos, se sale del personaje y los jugadores lo empujan a propósito (**deducción** a partir de lo anterior). Que las reglas del juego sigan decidiendo lo que pasa y que haya una frase escrita si tarda o falla.
 
 ### Cómo elegir
@@ -152,6 +152,7 @@ Las reglas y los papeles de enemigos están en [Combate](juegos/combate.md). Lo 
 - **Retirarse y dudar:** un enemigo que [a veces retrocede o mide al otro](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter01_The_Illusion_of_Intelligence.pdf) es mejor rival que el que embiste siempre.
 - **Apuntar mal a propósito:** disparan cuando quieren, pero [solo el que tiene la ficha puede acertar](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter33_Using_Your_Combat_AI_Accuracy_to_Balance_Difficulty.pdf); los demás tiran cerca. Así el daño se controla.
 - **Avisar:** animación, sonido y frase antes de actuar (los tiempos, en [Combate](juegos/combate.md)).
+- **En 2D pesa igual:** a *Hotline Miami* (acción vista desde arriba) le criticaron enemigos que [a veces reaccionan al instante y a veces no hacen nada](https://en.wikipedia.org/wiki/Hotline_Miami).
 
 ## Sigilo
 Tres niveles que se reconozcan: **sin saber**, **sospecha** y **alerta**, y después **búsqueda** y **calma**.
@@ -169,7 +170,7 @@ La meta es que acompañen sin estorbar. Lo que hizo Naughty Dog con [Ellie, en *
 - No dispara mientras el jugador quiere pasar sin ser visto.
 - Se escapa sola de casi todos los agarres: rescatarla seguido cansaba.
 
-En *Left 4 Dead* los compañeros automáticos [saben tan poco como una persona y priorizan a los humanos](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf).
+En *Left 4 Dead* los compañeros automáticos [saben tan poco como una persona y priorizan a los humanos](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf). En 2D, el zorro Tails de *Sonic the Hedgehog 2* (plataformas) acompaña con [una rutina que imita los movimientos de Sonic](https://en.wikipedia.org/wiki/Sonic_the_Hedgehog_2).
 
 ## Vida diaria
 | Qué | Cómo | Caso |
@@ -216,7 +217,6 @@ El cuadro es **deducción** salvo lo enlazado y el caso de *Warcraft*, del capí
 ## Lo que cuesta en la máquina
 - Lo caro suele ser **comprobar qué se ve** y **buscar caminos**, más que decidir (**deducción**). *The Last of Us* hacía [20 a 40 caminos por cuadro](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf) (cada imagen en pantalla) y un análisis fino por vez, con turnos.
 - **Repartir en el tiempo:** no todos piensan en el mismo cuadro. **Los lejanos, más simples** (**nivel de detalle** de la IA): actualizar menos, mover sin esquivar o solo anotar dónde estarían. La distancia sola no basta: [importa cuánto lo recuerda el jugador](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter14_Phenomenal_AI_Level-of-Detail_Control_with_the_LOD_Trader.pdf).
-- En un juego propio en Godot, una persona armada costó [unos 0,2 milésimas de segundo por cuadro](juegos/historia-y-personajes.md); no sirve para otros juegos.
 
 ## Qué cambia según el género, el aparato y el equipo (deducción salvo enlace)
 | Caso | Lo que manda |
@@ -263,9 +263,9 @@ Quien no programa pide y mira así:
 - **La IA que programa puede comprobar sola:** que todos lleguen a donde tienen que llegar, que nadie sepa lo que no percibió, que ningún estado quede sin salida y que las peleas automáticas terminen ([pruebas de un juego](juegos/pruebas-de-un-juego.md)). No dice si parecen vivos.
 
 ## En qué no están de acuerdo
-- **¿Se puede hacer trampa?** Dill: sí, si mejora la experiencia. El equipo de Ellie la evitó aunque [nadie lo notara](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter35_Ellie_Buddy_AI_in_The_Last_of_Us.pdf), porque alejaba de crear un personaje vivo. El mismo juego sí la usa en sus enemigos.
-- **¿Libertad o control?** *Rain World* quiso criaturas que viven para sí; *Project Highrise* cambió un planificador por horarios para mandar él.
-- **¿Vale la pena una IA compleja?** En la prueba por turnos los jugadores no la distinguieron bien; en *F.E.A.R.* el equipo dice que [lo que se notó fue la coordinación dicha en voz alta](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter02_Combat_Dialogue_in_FEAR_The_Illusion_of_Communication.pdf), más que el planificador.
+- **¿Se puede hacer trampa?** Dill: sí, si mejora la experiencia. El equipo de Ellie la evitó aunque [nadie lo notara](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter35_Ellie_Buddy_AI_in_The_Last_of_Us.pdf), porque alejaba de crear un personaje vivo. El mismo juego sí la usa en sus enemigos. No se encontraron más discusiones con las dos posturas escritas; lo que sigue son decisiones que dependen del juego.
+- **¿Libertad o control?** *Rain World* quiso criaturas que viven para sí; *Project Highrise* cambió un planificador por horarios para mandar.
+- **¿Cuánto se nota una IA compleja?** En la prueba por turnos los jugadores no la distinguieron bien; en *F.E.A.R.* el equipo dice que [lo que se notó fue la coordinación dicha en voz alta](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter02_Combat_Dialogue_in_FEAR_The_Illusion_of_Communication.pdf), más que el planificador.
 
 ## Lo que no se sabe
 - Cuánto se usa hoy cada técnica: no se encontraron cifras; «la más usada» es de 2013 y de un solo repaso.
