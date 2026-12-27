@@ -184,6 +184,31 @@ describe('lo que dice Claude Code, en palabras de la app', () => {
     ).toBeNull()
   })
 
+  it('la cuota propia de un modelo va aparte (R-242); si una vez no viene, queda la última hasta que se libera', () => {
+    const con = (model_scoped?: object[]) =>
+      usoDe({
+        rate_limits_available: true,
+        rate_limits: {
+          five_hour: null,
+          seven_day: { utilization: 86, resets_at: null },
+          ...(model_scoped ? { model_scoped } : {}),
+        },
+      } as Parameters<typeof usoDe>[0]) as UsoMotor
+    const libera = AHORA + DIA
+    const fable = { nombre: 'Fable', usado: 20, libera, agotada: false }
+    const leido = con([
+      { display_name: 'Fable', utilization: 20, resets_at: new Date(libera).toISOString() },
+      { display_name: 'Otro', utilization: null, resets_at: null },
+    ])
+    expect(leido.porModelo).toEqual([fable])
+    const primero = usoSuscripcion(leido, AHORA)
+    expect(primero.porModelo).toEqual([fable])
+    expect(con().porModelo).toBeUndefined()
+    expect(usoSuscripcion(con(), AHORA + HORA, primero).porModelo).toEqual([fable])
+    expect(usoSuscripcion(con(), libera + HORA, primero).porModelo).toEqual([])
+    expect(usoSuscripcion(con([]), AHORA + HORA, primero).porModelo).toEqual([])
+  })
+
   it('el contexto de una conversación guardada sale de su última respuesta, sin retomarla', () => {
     const respuesta = (
       usage: object | undefined,

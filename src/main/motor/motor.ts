@@ -12,6 +12,7 @@ import type {
   EstiloRespuesta,
   ModeloIa,
   ReintentoSesion,
+  UsoModelo,
   VentanaUso,
 } from '../../compartido/puente'
 import type { EstadoTurnoPc } from '../../compartido/turno-pc'
@@ -59,6 +60,8 @@ export type FallaMotor =
 export interface UsoMotor {
   cincoHoras: VentanaUso | null
   semana: VentanaUso | null
+  /** Los modelos con cuota propia (R-242). No viene si Claude Code no supo decirlo esta vez: vale lo último. */
+  porModelo?: UsoModelo[]
 }
 
 /** El turno de la PC (T-166, D-279), como lo usa la frontera; lo da `app/turno-pc.ts`. */
@@ -413,13 +416,14 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
       ? {
           cincoHoras: { usado: 34, libera: inicio + 2 * hora, agotada: false },
           semana: { usado: 61, libera: inicio + 3 * 24 * hora, agotada: false },
+          porModelo: [{ nombre: 'Fable', usado: 12, libera: inicio + 3 * 24 * hora, agotada: false }],
         }
       : o.uso
   const sumarUso = (puntos: number): UsoMotor | null => {
     if (!uso) return null
     const subir = (v: VentanaUso | null): VentanaUso | null =>
       v && { ...v, usado: Math.min(100, v.usado + puntos), agotada: v.agotada || v.usado + puntos >= 100 }
-    uso = { cincoHoras: subir(uso.cincoHoras), semana: subir(uso.semana) }
+    uso = { ...uso, cincoHoras: subir(uso.cincoHoras), semana: subir(uso.semana) }
     return uso
   }
   /** Con una sesión, el desglose y la caché de una hora desde ahora; de una guardada, solo el total. */

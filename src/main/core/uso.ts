@@ -1,5 +1,5 @@
 // El uso de la suscripción (H-12, D-045, R-1): el ritmo de la semana y cuándo volver a leerlo. Sin disco ni motor.
-import type { RitmoSemana, UsoSuscripcion, VentanaUso } from '../../compartido/puente'
+import type { RitmoSemana, UsoModelo, UsoSuscripcion, VentanaUso } from '../../compartido/puente'
 
 const HORA = 3_600_000
 const DIA = 24 * HORA
@@ -36,11 +36,18 @@ export function ritmoSemana(semana: VentanaUso | null, ahora: number): RitmoSema
   return { diasQuedan, transcurridos, porDia, alcanzaPorDia, parejo: 100 / SEMANA_DIAS, agotaria }
 }
 
+/**
+ * El uso con su ritmo. Si esta vez no vino la cuota de los modelos (R-242), queda la última (`antes`) mientras no se
+ * haya liberado: así el detalle no la muestra y la saca según cómo contestó Claude Code.
+ */
 export function usoSuscripcion(
-  uso: { cincoHoras: VentanaUso | null; semana: VentanaUso | null },
+  uso: { cincoHoras: VentanaUso | null; semana: VentanaUso | null; porModelo?: UsoModelo[] },
   ahora: number,
+  antes: UsoSuscripcion | null = null,
 ): UsoSuscripcion {
-  return { ...uso, ritmo: ritmoSemana(uso.semana, ahora), leido: ahora }
+  const porModelo =
+    uso.porModelo ?? antes?.porModelo?.filter((m) => m.libera === null || m.libera > ahora) ?? []
+  return { ...uso, porModelo, ritmo: ritmoSemana(uso.semana, ahora), leido: ahora }
 }
 
 /** Si conviene releer el uso al volver a la ventana: no hay o tiene más de un minuto. */

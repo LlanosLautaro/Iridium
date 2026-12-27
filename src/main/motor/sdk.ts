@@ -290,12 +290,20 @@ function ventanaDe(v: { utilization: number | null; resets_at: string | null } |
   return { usado, libera: Number.isNaN(libera) ? null : libera, agotada: usado >= 100 } satisfies VentanaUso
 }
 
-/** El uso de la ventana de 5 horas y de la semana; null si la cuenta no tiene límites de plan (clave de API). */
+/** El uso de la ventana de 5 horas, de la semana y de los modelos con cuota propia (R-242); null si la cuenta no tiene límites de plan (clave de API). */
 export function usoDe(
   r: Pick<SDKControlGetUsageResponse, 'rate_limits_available' | 'rate_limits'>,
 ): UsoMotor | null {
   if (!r.rate_limits_available || !r.rate_limits) return null
-  return { cincoHoras: ventanaDe(r.rate_limits.five_hour), semana: ventanaDe(r.rate_limits.seven_day) }
+  const porModelo = r.rate_limits.model_scoped?.flatMap((m) => {
+    const v = ventanaDe(m)
+    return v ? [{ nombre: m.display_name, ...v }] : []
+  })
+  return {
+    cincoHoras: ventanaDe(r.rate_limits.five_hour),
+    semana: ventanaDe(r.rate_limits.seven_day),
+    ...(porModelo ? { porModelo } : {}),
+  }
 }
 
 const CLASES: Record<string, CategoriaContexto['clase'] | undefined> = {

@@ -747,6 +747,12 @@ export interface VentanaUso {
   agotada: boolean
 }
 
+/** La semana de un modelo con cuota propia (R-242): la cuenta la lleva aparte de la general. */
+export interface UsoModelo extends VentanaUso {
+  /** Como lo nombra Claude: «Fable». */
+  nombre: string
+}
+
 /** Si el ritmo de la semana alcanza hasta que se libera (R-1). Porcentajes de la semana. */
 export interface RitmoSemana {
   /** Días (con decimales) hasta que se libera. */
@@ -767,6 +773,8 @@ export interface RitmoSemana {
 export interface UsoSuscripcion {
   cincoHoras: VentanaUso | null
   semana: VentanaUso | null
+  /** Los modelos con cuota propia (R-242); sin ellos, vacío o sin venir. Van solo en el detalle. */
+  porModelo?: UsoModelo[]
   ritmo: RitmoSemana | null
   /** Cuándo se leyó (ms). */
   leido: number

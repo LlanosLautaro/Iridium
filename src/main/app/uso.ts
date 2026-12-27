@@ -29,7 +29,7 @@ export class UsoDeLaSuscripcion {
   /** Lo que informó el motor (al verificar o al terminar un turno). */
   poner(uso: UsoMotor): void {
     if (this.cerrado) return
-    this.actual = usoSuscripcion(uso, this.ahora())
+    this.actual = usoSuscripcion(uso, this.ahora(), this.actual)
     this.d.alCambio(this.actual)
     this.programar()
   }

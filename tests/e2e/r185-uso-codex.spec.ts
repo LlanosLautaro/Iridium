@@ -51,10 +51,13 @@ test('con Codex, la barra muestra el uso de Claude y el de Codex, y el detalle l
   const detalle = win.locator('.detalle-uso')
   await expect(detalle).toContainText('Uso de Claude')
   await expect(detalle).toContainText('Uso de Codex · plan free')
-  await expect(detalle.locator('.ventana-uso')).toHaveCount(4)
+  // Las dos de Claude, la cuota propia de un modelo (R-242, solo en el detalle) y las dos de Codex.
+  await expect(detalle.locator('.ventana-uso')).toHaveCount(5)
+  await expect(detalle).toContainText('Semana, solo Fable')
+  await expect(win.locator('.estado-barra .uso > button')).not.toContainText('Fable')
   await win.screenshot({
     path: 'test-results/r185-uso-codex.png',
-    clip: { x: 900, y: 500, width: 540, height: 400 },
+    clip: { x: 900, y: 300, width: 540, height: 600 },
   })
   await app.close()
 })

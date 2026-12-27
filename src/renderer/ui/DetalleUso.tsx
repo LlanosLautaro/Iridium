@@ -99,6 +99,9 @@ function DetalleClaude({ uso }: { uso: UsoSuscripcion }) {
     <>
       <Ventana titulo="Ventana de 5 horas" v={uso.cincoHoras} />
       <Ventana titulo="Semana" v={uso.semana} />
+      {uso.porModelo?.map((m) => (
+        <Ventana key={m.nombre} titulo={`Semana, solo ${m.nombre}`} v={m} />
+      ))}
       {uso.ritmo && uso.semana && (
         <>
           <h4 className="titulo-menu">Ritmo de la semana</h4>
