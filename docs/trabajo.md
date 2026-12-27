@@ -2128,3 +2128,7 @@ Un proyecto de juego investigó cómo cuentan su mundo y su historia Fallout 4, 
 ## T-385 — Al juntar copias no se dupliquen las listas
 Estado: nueva · Idea: pedido · Fecha: 2026-12-27
 El 2026-12-27, al juntar la copia de un frente, la lista de trabajo quedó entera dos veces y el control marcó más de 100 códigos repetidos. Las dos versiones tenían distinto final de línea (Windows y Unix), así que ninguna línea coincidía y se conservaron las dos completas. Haría falta igualar el final de línea antes de unir los documentos, y no entregar la unión si aparecen códigos repetidos que antes no estaban.
+
+## T-386 — Sumar a la biblioteca una guía de IA creíble
+Estado: nueva · Idea: pedido · Fecha: 2026-12-27
+Un proyecto de juego terminó una guía general sobre cómo hacer creíble a la gente de un juego: percibir, decidir, pelear, actuar en grupo, la vida cuando no pelean, cómo se nota lo que piensan y los errores que las hacen parecer tontas. No nombra al proyecto, enlaza 26 fuentes y marca qué es deducción. Otra IA abrió las fuentes y la dio por buena; después se suavizaron dos frases. Le serviría a cualquier juego con personajes. Si se aprueba, Iridium puede pedirle el documento a ese proyecto.
