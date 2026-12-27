@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay veinte hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación, los efectos visuales, la música, la interfaz y el combate. Las tres primeras tandas están repasadas; de la cuarta, lo que responde, quedan en la cola: la IA de los personajes y el clima.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay veintiuna hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación, los efectos visuales, la música, la interfaz, el combate y la IA de los personajes. Las tres primeras tandas están repasadas; de la cuarta, lo que responde, queda en la cola: el clima y los sistemas.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -130,7 +130,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **La interfaz (E-59, 2026-12-27):** `juegos/interfaz.md`, con su evaluador (`docs/evidencia/E-59.md`, dos vueltas; lo que marcó en la segunda, palabras sin explicar, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: Push Square, Kotaku y core.ac.uk rechazan la lectura; el aviso de la FTC y las páginas de Meta solo se abren con el lector de páginas (las de Meta, también con `curl` y `.md` al final, sin agente de navegador).
 **El combate y el conflicto (E-60, 2026-12-27):** `juegos/combate.md`, con su evaluador (`docs/evidencia/E-60.md`, dos vueltas; lo que faltaba en la segunda, una línea de «Temas que faltan», se agregó después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: la Wikipedia en inglés limita las descargas seguidas (se lee por `api/rest_v1/page/html/`, con pausas); Liquipedia, la wiki de League of Legends, O'Reilly, Destructoid y la entrevista de Unreal rechazan la lectura.
+**La IA de los personajes (E-61, 2026-12-27):** `juegos/ia-de-personajes.md`, con su evaluador (`docs/evidencia/E-61.md`, dos vueltas, los 15 criterios); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: la prueba cuenta una línea más que `wc -l` (dejar 299) y busca «árboles», que tiene que dar primero la guía de arte: la línea del índice no la nombra. Game AI Pro rechaza la descarga con agente de navegador; con `curl` solo, anda.
 
 ## Próximo paso
-Las dos páginas que quedan de la cuarta tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez, empezando por la IA de los personajes. Al terminar, el chat del proyecto repasa y encarga la quinta.
+La página que queda de la cuarta tanda, `juegos/naturaleza-y-sistemas.md` (fila 20 de `plan.md` › Las materias). Al terminar, el chat del proyecto repasa y encarga la quinta.
 **Leer antes:** `plan.md`.
