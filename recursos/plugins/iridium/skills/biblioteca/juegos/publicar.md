@@ -290,6 +290,4 @@ La lista para una persona sola en computadora; los tiempos son orientativos y lo
 ## Dónde buscar más
 - Documentación de Steam para publicar: https://partner.steamgames.com/doc/home
 - Guía de contratos con editoras (Wiggin): https://www.wiggin.co.uk/app/uploads/2025/11/Wig-Indies-A-Developers-Guide-to-Negotiating-Publishing-Deals.pdf
-- Difusión de juegos chicos: https://howtomarketagame.com/
-- Análisis del mercado de Steam: https://newsletter.gamediscover.co/
 - Negocio y leyes, libro gratis (OMPI): https://tind.wipo.int/record/45851/files/wipo-pub-2022-en-mastering-the-game.pdf
