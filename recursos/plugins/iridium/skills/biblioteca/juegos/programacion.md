@@ -137,7 +137,7 @@ Deducción, coherente con [el borrador jugable](juegos/borrador-jugable.md) y co
 6. **Herramientas** para lo que se repetirá; después el contenido.
 7. **Medir y arreglar** la fluidez en la máquina más modesta que importe.
 
-La [IA de los personajes](juegos/historia-y-personajes.md) (búsqueda de caminos incluida), [la interfaz](juegos/interfaz.md), la animación y el sonido ([Sonido](juegos/sonido.md)) son sus propias materias.
+La [IA de los personajes](juegos/ia-de-personajes.md) (búsqueda de caminos incluida), [la interfaz](juegos/interfaz.md), la animación y el sonido ([Sonido](juegos/sonido.md)) son sus propias materias.
 
 ## Qué sale mal
 | Error | Caso | Cómo se evita (deducción) |
