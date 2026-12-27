@@ -62,7 +62,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 | **Combate y conflicto:** cómo se pelea o se compite, con o sin violencia | Reglas, niveles y la IA de enemigos | Encuentros para animar, sonar y probar | Preproducción |
 | **Niveles y mapas:** el espacio donde se juega ([Diseñar un mapa](juegos/mapas.md)) | Movimiento y reglas fijos; piezas de arte | Planos y una maqueta jugable hecha con cajas, para entornos, luz y sonido | Preproducción |
 | **Mundos:** la estructura que une los lugares ([Cómo se hace el mundo](juegos/mundos.md), [Un mundo que cambia](juegos/mundo.md), [Generar un mundo](juegos/generar-mundos.md)) | Diseño, niveles, relato y técnica | El marco de tamaño y recorrido | Preproducción |
-| **Historia y narrativa:** el relato, las misiones y los diálogos ([Historia y personajes](juegos/historia-y-personajes.md)) | Saber qué puede hacer el jugador | Guion, tono y ficción para arte, sonido y niveles | Idea |
+| **Historia y narrativa:** el relato, las misiones y los diálogos ([Historia y narrativa](juegos/narrativa.md), [Historia y personajes](juegos/historia-y-personajes.md)) | Saber qué puede hacer el jugador | Guion, tono y ficción para arte, sonido y niveles | Idea |
 | **Personajes:** quiénes son, qué quieren y cómo actúan ([la misma entrada](juegos/historia-y-personajes.md)) | Relato y dirección de arte | Fichas para modelar, animar, grabar y programar | Preproducción |
 | **El jugador y la experiencia (psicología, UX):** emociones, atención, aprendizaje, investigar a quienes juegan ([El jugador](juegos/jugador.md)) | Gente que pruebe | Qué confunde, aburre o emociona | Idea, y todo el tiempo |
 
@@ -118,7 +118,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 | **Historia, géneros y crítica:** qué se hizo antes y cómo se analiza ([El estudio de los juegos](juegos/estudio-de-juegos.md)) | Jugar mucho y de todo | Referencias y vocabulario común | Idea |
 | **Juegos y sociedad:** cultura, representación, ética ([la misma entrada](juegos/estudio-de-juegos.md)) | Historia y psicología | Preguntas sobre a quién afecta y cómo | Idea |
 | **Juegos serios y gamificación:** juegos para enseñar, curar o entrenar, y usar recursos de juego fuera de ellos ([la misma entrada](juegos/estudio-de-juegos.md)) | Un experto en el tema de afuera | Otro fin para los mismos oficios | Idea |
-| **Narrativa transmedia y medios audiovisuales:** cine, y contar entre juego, serie o cómic | Relato y derechos | Lenguaje de cámara y otros soportes | Idea |
+| **Narrativa transmedia y medios audiovisuales:** cine, y contar entre juego, serie o cómic ([Historia y narrativa](juegos/narrativa.md)) | Relato y derechos | Lenguaje de cámara y otros soportes | Idea |
 
 Abajo de todo hay bases que las carreras piden y no son de juegos: dibujo ([UCM](https://www.ucm.es/estudios/2025-26/grado-videojuegos2019-estudios-estructura)), escritura ([DigiPen](https://redmond-digipen-catalog.cleancatalog.io/computer-science/bachelor-of-science/computer-science-and-game-design)), inglés, ética, liderazgo y cómo investigar ([UNPAZ](https://www.unpaz.edu.ar/sites/default/files/inline-files/2022-07-20%20Planesdeestudioa4Lic%20Videojuegos.pdf)).
 
@@ -188,8 +188,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Las carreras y estudios miran sobre todo a Europa y Norteamérica y a equipos con computadora; no se revisaron planes de Asia, África ni Brasil.
 
 ## Temas que faltan
-- Narrativa transmedia y lenguaje audiovisual: qué se toma del cine y del cómic.
-- Historia y narrativa: estructuras, ramas, misiones y diálogos.
 - Personajes: motivos, voz, diseño y actuación.
 - Niveles y mapas en 2D y 3D, por género.
 - Dirección de arte: estilo, color, composición y concepto.
