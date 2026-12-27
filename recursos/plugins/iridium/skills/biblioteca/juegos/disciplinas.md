@@ -78,7 +78,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 | **Luz y cámara:** iluminar, encuadrar, escenas ([Luz, cámara e imagen](juegos/luz-y-camara.md)) | Espacio armado y estilo | Lo que guía la mirada y el clima de cada lugar | Producción |
 | **Efectos visuales:** humo, fuego, fogonazos, magia ([Los efectos visuales](juegos/efectos-visuales.md), [Impactos](juegos/impacto-de-balas-y-golpes.md)) | Saber qué pasó en el juego | Señales que se entienden | Producción |
 | **Arte técnico:** el puente entre arte y programación: herramientas, *shaders* (programas que dibujan superficies), rendimiento | Arte y motor | Que las piezas entren y anden ([puesto de Unity](https://learn.unity.com/tutorial/the-games-production-cycle)) | Preproducción |
-| **Interfaz (UI):** menús, información en pantalla, mapa y accesibilidad (que más gente pueda jugar) | Reglas y estilo | Cómo el jugador sabe y manda | Preproducción |
+| **[Interfaz](juegos/interfaz.md) (UI):** menús, información en pantalla, mapa y accesibilidad (que más gente pueda jugar) | Reglas y estilo | Cómo el jugador sabe y manda | Preproducción |
 
 ### Que se oiga
 | Disciplina y qué hace | Necesita | Entrega | Entra |
@@ -188,7 +188,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Las carreras y estudios miran sobre todo a Europa y Norteamérica y a equipos con computadora; no se revisaron planes de Asia, África ni Brasil.
 
 ## Temas que faltan
-- Interfaz y experiencia de usuario: estilos, accesibilidad y enseñar a jugar.
 - Combate y conflicto: distancia, cuerpo a cuerpo, sigilo, turnos.
 - IA de los personajes: técnicas, grupos y vida diaria.
 - Clima, física y sistemas que se cruzan.

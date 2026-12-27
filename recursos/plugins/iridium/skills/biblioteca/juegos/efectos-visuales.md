@@ -238,7 +238,7 @@ No hallamos una disputa publicada entre quienes hacen efectos con dos posturas c
 - **Magia y energía:** casos: un hechizo de fuego, uno de hielo, un escudo.
 - **Curas, mejoras y estados:** casos: veneno, escudo que se gasta.
 - **Ambiente:** hojas, insectos, motas; casos: un bosque, una cueva.
-- **Interfaz y premios:** con la interfaz; casos: subir de nivel, una combinación en un rompecabezas.
+- **Interfaz y premios:** con [la interfaz](juegos/interfaz.md); casos: subir de nivel, una combinación en un rompecabezas.
 - **Efectos en 2D y pixel art:** casos: una explosión en 8 cuadros.
 - **Costo por aparato:** casos: celular, realidad virtual.
 - **Destellos y mareo:** cómo revisar; casos: un arma automática, un rayo.
