@@ -2095,3 +2095,7 @@ Las guías de juegos entraron por casos (sonidos realistas, balas, armas en prim
 ## T-378 — Los temas y los casos de la wiki de juegos
 Estado: pendiente · Frente: Wiki de juegos · Fecha: 2026-12-27 · Origen: T-377
 Pedido del usuario del 2026-12-27: con las materias hechas, desglosarlas. Primero los temas (animación de manos y de la cara, IA de combate, estilos de interfaz, viento y tormenta…) y después los casos, con entrevistas de quienes hicieron los juegos y datos medidos (tiempos de recarga, el retraso del trueno, el disparo y el impacto). La lista sale de «Temas que faltan» de cada materia y de `modulos/wiki-juegos/plan.md` › Lo que pidió el usuario, y de dónde sale. Va después de la biblioteca aparte (T-372).
+
+## T-379 — La búsqueda de la Biblioteca confunde palabras parecidas
+Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: T-377
+Lo encontraron cuatro encargos de la wiki de juegos el 2026-12-27. `biblioteca_buscar` acepta un pedazo en el medio de una palabra («prueb» en «comprueba», «ríos» en «serios») y muestra ocho resultados con empates por orden del índice: cada página general nueva puede tapar la guía que hacía falta, y quien la escribe esquiva palabras en su línea del índice.

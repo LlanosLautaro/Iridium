@@ -122,6 +122,7 @@
 - [x] Que el framework de un juego diga qué guía leer antes de cada frente (T-361, PL-I20)
 - [x] La Biblioteca como wiki, la primera página general y las investigaciones a fondo (T-376, PL-I21)
 - [x] Lo que encontró el evaluador al recorrer la wiki y el encargo de investigación (T-376, chico, sola)
+- [ ] Que la búsqueda no confunda palabras parecidas ni tape la guía que hace falta (T-379, chico, sola)
 - [x] Las páginas generales que faltan pasaron a su propio frente, Wiki de juegos (T-377, D-438)
 
 ## Cambios requeridos en documentos generales
