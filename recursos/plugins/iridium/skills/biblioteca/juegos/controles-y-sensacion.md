@@ -208,5 +208,4 @@ El encuadre y las escenas son de otra materia; acá, cómo sigue a quien se mane
 ## Dónde buscar más
 - La revisión de Pichlmair y Johansen, con su lista de recursos: https://arxiv.org/pdf/2011.09201
 - Las ayudas de un juego de plataformas por quien lo hizo: https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html
-- Cámaras en 2D, con ejemplos: https://www.gamedeveloper.com/design/scroll-back-the-theory-and-practice-of-cameras-in-side-scrollers
 - Controles para todas las capacidades: https://gameaccessibilityguidelines.com/full-list/
