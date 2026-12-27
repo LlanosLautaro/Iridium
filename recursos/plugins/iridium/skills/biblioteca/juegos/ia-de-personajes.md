@@ -42,8 +42,7 @@ Dill compara la IA de juegos con los dibujos animados: el coyote del Correcamino
 Se repite todo el tiempo. **Deducción:** ante una falla, preguntar en cuál de los tres pasos está; desde afuera se parecen.
 
 ## Percibir
-La forma barata es que el programa le diga dónde está el jugador. La creíble es darle **sentidos con límites**.
-
+La forma barata es que el programa le diga dónde está el jugador. La creíble es darle **sentidos con límites**:
 - **Vista.** Se suele usar un **cono de visión** (un triángulo delante de los ojos) y se comprueba que nada tape. Un cono solo ve mal de cerca: en *The Last of Us* (acción y sigilo en 3D) [abrieron el ángulo de cerca y lo cerraron de lejos](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf). *Alien: Isolation* (terror) usa [cuatro conos](https://www.gamedeveloper.com/design/revisiting-the-ai-of-alien-isolation) y cuentan la luz y el humo.
 - **Ver no es reconocer.** Un contador sube mientras te ve y baja cuando te pierde; en *The Last of Us* un enemigo corriente tarda [1 o 2 segundos](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf), menos en combate. En *Splinter Cell: Blacklist* ese contador [se dibuja en pantalla](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter28_Modeling_Perception_and_Awareness_in_Tom_Clancy%27s_Splinter_Cell_Blacklist.pdf) y da tiempo a reaccionar.
 - **Oído.** Cada ruido tiene un alcance. Que no atraviese paredes: en *Mark of the Ninja* (sigilo en 2D) el sonido [sigue los pasillos libres](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter32_How_to_Catch_a_Ninja_NPC_Awareness_in_a_2D_Stealth_Platformer.pdf). El mismo juego hace el olfato de los perros con una vista de muy corto alcance.
