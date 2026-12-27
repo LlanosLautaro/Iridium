@@ -108,7 +108,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **El repaso de las dos primeras (2026-12-27, el chat del proyecto):** contestan lo que se les pidió. En los niveles se leyó en la página lo corregido después de la última vuelta: las tres fallas están resueltas. El diseño de juegos y el jugador ya enlazan a los niveles. Con T-379 hecha, la línea del índice se escribe sin esquivar palabras.
 
-**Hacer el arte (E-52, 2026-12-27):** `juegos/hacer-el-arte.md`, con su evaluador (`docs/evidencia/E-52.md`, dos vueltas; lo que marcó en la segunda, en el criterio 7, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó. Para las siguientes: los ayudantes que leen fuentes se cortaron dos veces; anduvo bajar las páginas y leerlas en la misma conversación.
+**Hacer el arte (E-52, 2026-12-27):** `juegos/hacer-el-arte.md`, con su evaluador (`docs/evidencia/E-52.md`, dos vueltas; lo que marcó en la segunda, en el criterio 7, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: los ayudantes que leen fuentes se cortaron dos veces; anduvo bajar las páginas y leerlas en la misma conversación.
 
 ## Próximo paso
 Las tres páginas que faltan de la tercera tanda (entornos, luz y cámara, animación), de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez. Al terminar, el chat del proyecto repasa y encarga la cuarta.
