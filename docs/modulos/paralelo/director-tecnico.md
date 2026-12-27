@@ -16,9 +16,14 @@ Cada una sirve sola, y todas valen solo en los proyectos que trabajan por encarg
 | PA-I24 | Lo mismo en el celular (PA-21) | Se frena, se pausa y se habla desde ahí |
 | PA-I26 | La regla de PA-I20 para la conversación de un frente, entre una parte y otra de su encargo | Cambia sin perder el encargo ni lo que se probó |
 | PA-I27 | Con la caché vencida, un frente cambia vuelva por lo que vuelva (D-422) | Ninguna espera larga vuelve a pagar una conversación pesada |
+| PA-I29 | Un encargo pide la carpeta y el motor para una sola orden de `correr`, que se sueltan al terminar, y uno devuelto conserva su lugar en la cola (T-355) | Quien necesita el motor tres minutos no lo tiene tomado todo el encargo, y al ser devuelto no vuelve al final. La prueba de todo junto que pide D-415 sigue igual |
 | PA-I28 | La entrega con partes fijas y la guía corta de un encargo (D-423) | Nadie cierra salteando algo sin decirlo, y cada encargo empieza más liviano |
 
 **Cambio de orden (2026-12-25):** PA-I22 va antes que PA-I21, porque hoy no se ve qué trabaja (T-353, R-229).
+
+**PA-I21, en dos partes (2026-12-27):** primero la lista de candidatos, con el motivo de los que no entran, sin lanzar nada; después, repartir de ella. La primera se comprueba contra lo que hoy elige el avance solo.
+
+**PA-I24, en dos partes:** primero ver y frenar; después hablarle a un frente y pausarlo.
 
 La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué hizo.
 

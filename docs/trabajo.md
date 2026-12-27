@@ -1941,10 +1941,11 @@ Reemplaza el selector de arriba de la conversación, y lo que PA-18 decía de é
 Hecho el 2026-12-25: las pestañas reemplazan al selector, y las que no entran bajan a otro renglón, como elegiste en Q-584. Un frente que termina y cierra su copia deja su pestaña para leerla (PA-I25, D-420, Q-585).
 
 ## T-355 — Pedir el motor por corrida, sin perder el lugar
-Estado: nueva · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-25
+Estado: pendiente · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-25
 Evaluada el 2026-12-26: mediano, del frente En paralelo, y puede ir sola si se acota a dos cosas: pedir la carpeta y el motor para una sola orden, que se sueltan al terminar, y que un encargo devuelto conserve su lugar. Leído en el código: una orden ya puede pedir solo el motor, pero no junto con la carpeta, y al devolver un encargo su pedido se borra. La tercera, devolverlo solo si lo que cambió toca lo suyo, queda afuera: aflojaría la prueba de todo junto que pide D-415, y dos cambios en archivos distintos también pueden romperse entre sí.
 Recomendación: aprobar — tus frentes pasaron más de la mitad del tiempo esperando, y estas dos cosas atacan esa espera sin dejar de probar lo que entra al juego.
 En un juego con cuatro encargos en un día, los encargos pasaron más de la mitad del tiempo esperando turno (14 h 33 de 25 h 51 sumadas). Dos cosas lo alargan. Primero, la carpeta y el motor se toman para todo el encargo y no para una corrida: uno que necesitaba el motor 3 minutos esperó casi 3 horas. Segundo, cuando Iridium devuelve la carpeta para que el encargo rehaga algo porque el proyecto cambió, pierde el lugar y vuelve al final de la cola: pasó 12 veces, y casi siempre volvió a pedirla en pocos segundos. Qué serviría: poder pedir la carpeta y el motor para una sola orden de `correr`, que se suelten solos al terminar; que un encargo devuelto conserve su lugar; y que se lo devuelva solo si lo que cambió en el proyecto toca lo que él va a juntar.
+Pasó a la ruta el 2026-12-27: el usuario pidió en el chat organizar los pedidos de este frente para que avance solo.
 
 ## T-356 — Avisarle al plugin que su sección se ocultó
 Estado: nueva · Idea: pedido · Frente: Plugins · Fecha: 2026-12-25
@@ -1953,10 +1954,11 @@ Recomendación: aprobar — un plugin con dibujos en 3D dejaría de gastar la pl
 Al pasar a otra sección, la página de una vista propia queda montada y oculta, pero no se entera: no le llega ningún evento, document.hidden sigue en falso y sus animaciones siguen corriendo, porque se abre con backgroundThrottling en falso. Un plugin que dibuja en 3D sigue usando la placa de video sin que se vea. La guía dice, además, que con la sección cerrada la página no existe. Haría falta un evento $.al('ocultar', …) (y que 'mostrar' llegue siempre al volver), o dejarle a la vista propia el freno normal del navegador. Visto el 2026-12-25 con la versión de ese día. Mientras tanto, el plugin adivina: frena si pierde el foco y nadie lo toca por 3 segundos.
 
 ## T-357 — Dos motores a la vez si son livianos
-Estado: nueva · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-25
+Estado: pendiente · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-25
 Evaluada el 2026-12-26: mediano, del frente En paralelo; conviene después de T-355, porque las dos cambian cómo se reparte el motor. Cambia una regla vigente: el motor es uno por vez en toda la PC (D-415). Primero hay que medir en tu PC cuánta memoria y placa piden dos proyectos chicos abiertos a la vez, porque Iridium hoy no mira ninguna de las dos; esa medición puede ir sola. Saber si estás jugando también falta: hoy solo reconoce un motor que abriste tú.
 Recomendación: aprobar — dos partes del juego que no comparten nada dejarían de esperarse. Si la medición muestra que tu PC no aguanta dos, no se construye y el motor sigue de a uno.
 Un juego empieza a trabajar cada parte en un proyecto chico de Unreal separado (solo manos, solo árboles). Hoy el motor es uno solo en toda la PC, así que dos frentes que no comparten nada se esperan igual. Haría falta que un encargo pueda pedir el motor como «liviano» y que Iridium deje hasta dos livianos juntos, sin ventanas a la vista; el pedido normal seguiría siendo exclusivo, para medir la fluidez o abrir el juego entero. Convendría frenar el segundo si queda poca memoria o de placa, o si el usuario está jugando.
+Pasó a la ruta el 2026-12-27: el usuario pidió en el chat organizar los pedidos de este frente para que avance solo.
 
 ## T-358 — Que la noche avance en todos los proyectos
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-26 · Origen: PA-I21
@@ -1984,9 +1986,10 @@ Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Lo pidió el usuario: lo que una IA investiga para un proyecto queda en su carpeta y el próximo proyecto lo vuelve a buscar en internet. Una búsqueda dedicada rinde mucho más que buscar en medio del trabajo, y se pierde. Qué tendría que cambiar: que desde un proyecto se pueda proponer una investigación para la Biblioteca (con su tema, sus fuentes, su fecha y qué tan probada está), que el usuario la apruebe, y que desde ahí la encuentren todos los proyectos con la misma búsqueda de hoy. Hoy la Biblioteca solo se puede leer desde un proyecto.
 Evaluada el 2026-12-26: mediano a grande, del frente Biblioteca. Falta dónde guardar las guías propias (hoy la Biblioteca viaja dentro de la app y desde un proyecto solo se lee), que un proyecto pueda proponer una y tu visto bueno antes de que la usen los demás. Toca la pantalla de la Biblioteca, así que empieza por su definición.
 Recomendación: aprobar — lo que se investiga una vez serviría en todos tus proyectos, y es la base para que la Biblioteca crezca con tu trabajo. Iría antes que T-361.
+El 2026-12-27 quedó junto con la edición desde otros proyectos de T-372: es la misma pieza.
 
 ## T-363 — El framework, un índice que carga lo justo
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-26 · Tamaño: mediano, sola · Origen: T-361, T-362
+Estado: pendiente · Idea: usuario · Frente: Biblioteca · Fecha: 2026-12-26 · Origen: T-361, T-362
 Contada en el chat (sus palabras, en `ideas/T-363.md`): que Iridium cargue menos y que su framework sea la puerta de entrada a la Biblioteca, un índice de guías de distinto tipo (los hitos de una app, un juego, diseño), y leer solo la que toca.
 Medido el 2026-12-26: las guías de cada hito y las de la Biblioteca ya se leen de a una, pero el archivo principal del framework (77 mil caracteres, unos 20 a 25 mil tokens estimados) entra entero en cada conversación, con lo de juegos, espacios, el avance solo y todos los formatos, sea cual sea el proyecto. Lo propio de los otros tipos es solo una parte: un juego y un espacio, unos 8 mil caracteres; los hitos, unos 6 mil. Lo que más pesa son los formatos.
 Qué cambiaría: el principal queda con lo que vale siempre (dónde estás, las reglas, cómo se cierra, el índice); el método de cada tipo (app y herramienta, juego, espacio) y los formatos largos pasan a archivos que se leen al usarlos. Los formatos y su control no cambian.
@@ -1996,6 +1999,7 @@ Recomendación: aprobar — cada conversación empezaría más liviana y rendir�
 ## T-364 — Dos guías de juegos para la Biblioteca
 Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Un juego hizo dos guías generales, que no lo nombran y pueden servir a otros: una de diseño de mapas (según el tipo de juego y cómo reparten las cosas varios mapas conocidos) y otra de esqueletos y animaciones (qué huesos hacen falta, qué se piensa antes y qué revisar). Están en la carpeta de investigación de ese proyecto. Las revisó otra IA; algunas fuentes no se pudieron abrir y van marcadas. Podrían sumarse a la parte de juegos de la Biblioteca.
+Los archivos se llaman `diseno-de-mapas.md` y `esqueletos-y-animaciones.md`, en `docs/research/` del juego que está al lado de este proyecto: se leen, no se tocan. Entran con la forma de una entrada, sin nombrar el juego y con lo que no se pudo abrir marcado como está.
 
 ## T-365 — La entrega de un encargo, ordenada y revisada
 Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-26 · Origen: T-339
@@ -2028,12 +2032,12 @@ Estado: pendiente · Frente: Plugins · Fecha: 2026-12-26 · Origen: R-234
 La IA nombra en una pregunta o en el chat un modelo 3D que muestra un plugin del proyecto, y no hay forma de verlo desde ahí. Un plugin tampoco sabe abrirse en algo puntual: hoy solo recibe que se abrió su sección. Las opciones están en la pregunta.
 
 ## T-370 — Investigar cómo hacer sonidos realistas en un juego
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-26
+Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Lo pidió el usuario para la biblioteca: una investigación profunda de cómo hacer que un juego en primera persona suene realista. La guía de hoy (sonido, clima y peligro) dice de dónde bajar sonidos y cómo sumar capas, pero no cómo se logra que suenen de verdad, y casi todo lo técnico es de Godot.
 Tendría que cubrir: 1) cómo se arma un sonido creíble por capas (disparo, paso, golpe, puerta, roce de la ropa) y cómo evitar que se repita; 2) el espacio: eco según el lugar, paredes que tapan, distancia, adentro y afuera, cola del disparo en bosque y en cuarto; 3) la mezcla: volúmenes parejos, qué se baja para que se oiga lo importante, rango entre silencio y disparo; 4) cómo se hace en Unreal 5 con lo que ya trae, cuánto le cuesta a la PC, y qué cambia en Godot; 5) fuentes gratis revisadas por dentro, con licencia que permita publicar, y qué conviene grabar en casa; 6) cómo lo hicieron juegos de referencia (Metro Exodus, STALKER 2, Hunt: Showdown), con fuentes; 7) cómo trabaja una IA que no oye: qué puede medir (volumen, cortes, ruido, repetición) y cómo darle al usuario muestras para elegir de oído.
 
 ## T-371 — Investigar cómo se siente el impacto de las balas
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-26
+Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Lo pidió el usuario para la biblioteca: una investigación profunda de cómo lograr que un tiro se sienta al pegar, en un juego realista donde un par de balas matan. Hoy la biblioteca no tiene nada de esto.
 Tendría que cubrir: 1) qué pasa en cada instante, del gatillo al golpe: retroceso, cámara, fogonazo, sonido, demora de la bala; 2) la bala contra madera, chapa, tierra, vidrio, agua y piedra: marca, polvo, astillas, rebote, atravesar y sonido de cada una; 3) la bala contra una persona: cómo reacciona según dónde pega, mezcla de animación y física, tropezar, caer, seguir herido, sin exagerar el empujón; 4) cómo se siente recibirla: pantalla, sonido, cuerpo, y saber de dónde vino; 5) lo mismo para golpes con cuchillo y hacha, contra personas y contra madera; 6) qué es realista, qué es arcade y qué ayuda aunque no sea real; 7) cómo se hace en Unreal 5 y cuánto cuesta; 8) cómo lo hicieron juegos de referencia, con fuentes; 9) cómo se prueba: qué mide una IA y qué solo puede decir el usuario jugando. Va junto con la de sonidos realistas: comparten el sonido del golpe.
 
@@ -2044,6 +2048,7 @@ Lo que pide: 1) evaluar si conviene que la biblioteca viva afuera de Iridium, pa
 A tener en cuenta al evaluarlo: dos proyectos que editan la misma entrada a la vez; poder volver a la versión anterior; que una actualización no pise lo que él cambió; y que nada privado (nombres de proyectos, rutas) salga en lo que se publica.
 Comentario el 2026-12-27: En realidad a lo que yo me refería es a que la biblioteca de Iridum sea totalmente aparte, descargable o actualizable mediante iridium, publicada en las releases como un zip y ya, además al ahcerse aparte podría editarla desde otros proyectos creo ¿? o quizás simplemente con un MCP para que mis otras IAs la puedan editar desde otros proyectos ¿?
 Respuesta el 2026-12-27: se puede, y las dos cosas van juntas: la biblioteca en su propia carpeta, fuera de la app, con su zip en las releases que Iridium baja y pone al día; y tus otras IA la editan con el conector (MCP) que Iridium ya les da para leerla, que cuida que dos no se pisen y guarda la versión anterior. La dejé en la ruta de Biblioteca y empieza por la definición; ahí te pregunto lo que es tuyo, como si lo que escribe una IA entra directo o espera tu visto bueno.
+Partida el 2026-12-27 en definir, sacarla a su carpeta, editarla desde otros proyectos y el zip. Cómo entra lo que escribe una IA se pregunta en Q-587. El zip queda armado por Iridium; publicarlo pasa solo cuando el usuario saca una versión.
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
 Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola

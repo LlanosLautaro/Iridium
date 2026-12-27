@@ -1,7 +1,7 @@
 # Estado del módulo: Biblioteca
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-26
+**Última actualización:** 2026-12-27
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-27, la ruta ordenada para que avance sola:** la biblioteca aparte y las guías quedaron en pasos de una sesión. Entraron dos pedidos aprobados que no estaban en la ruta, T-370 y T-371, y T-363, que convierte el framework en el índice de las guías. Lo único que espera algo tuyo es construir la biblioteca aparte (Q-587).
 **Cerrado el 2026-12-26 (1.19.0, avance solo).** El repaso de los catálogos vivos encontró y arregló tres cosas: con el contraste alto de Windows los cuatro estilos se veían iguales, con la letra agrandada en una ventana chica la tarjeta de ejemplo se cortaba, y un archivo mal escrito desaparecía sin aviso. El frente sigue recibiendo trabajo: lo que enseñe el juego en marcha y, si la apruebas, usar un estilo en un proyecto (T-318).
 **PL-I13 hecha (2026-12-23, avance solo):** la parte de juegos. Ocho entradas con lo que ya enseñó el juego en marcha: hacer primero un borrador que se juega, elegir el motor, armar un mundo que no se repite, historia y gente con memoria, arte gratis con sus licencias, sonido y combate justo, fluidez y guardado, y un jugador automático que prueba el juego solo. Un proyecto de tipo juego las encuentra; una app, no. T-149 hecho.
 **PL-I12 hecha (2026-12-22, avance solo):** los catálogos se ven vivos. Al abrir «Estilos para empezar una dirección», los cuatro estilos sobre la misma tarjeta; en «Movimientos que dicen algo», los seis moviéndose, con «Verlo sin movimiento». Salen de los mismos archivos que usa la IA. T-289 hecho; lo miras en Q-547. Verlos en grande y «Usar en un proyecto» quedó como idea (T-318).
@@ -97,11 +98,17 @@
   - [x] Mirar los estilos y los movimientos vivos (Q-547)
 - [x] La parte de juegos: lo propio de un juego (historia, arte, mundo, motor), partiendo de lo que ya aprendió el juego en marcha (T-149, PL-I13, D-399)
 - [x] La calidad de los catálogos vivos y cerrar el frente
-- [ ] Definir la biblioteca aparte: dónde vive, cómo se pone al día sin pisar lo tuyo, cómo la editan otras IA con el conector y qué se publica en el zip (T-372, mediano, sola)
-  - [ ] Construir la biblioteca aparte (T-372, grande, depende; cuando apruebes su definición)
-- [ ] Que lo investigado en un proyecto sirva a los demás (T-362, grande, sola)
-- [ ] Sumar las dos guías de juegos que ya hizo un proyecto (T-364, chico, sola)
-- [ ] Las demás guías de juegos, una por vez (T-361, grande, sola)
+- [ ] Sumar las dos guías de juegos que ya hizo un proyecto: diseñar un mapa, y esqueletos y animaciones (T-364, chico, sola)
+- [ ] Definir la biblioteca aparte: dónde vive, cómo se pone al día sin pisar lo tuyo, cómo la editan otras IA y qué va en el zip (T-372, mediano, sola)
+- [ ] Sacar la biblioteca de la app a su carpeta, con la versión anterior de cada entrada (T-372, Q-587, mediano, sola)
+- [ ] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, Q-587, mediano, sola)
+- [ ] El zip de la biblioteca junto con las releases, y que Iridium la ponga al día (T-372, Q-587, mediano, sola)
+- [ ] Que el framework cargue lo justo y sea el índice de las guías (T-363, mediano, sola)
+- [ ] La guía de sonidos realistas (T-370, mediano, sola)
+- [ ] La guía del impacto de las balas y los golpes (T-371, mediano, sola)
+- [ ] La guía de manos y armas en primera persona (T-361, mediano, sola)
+- [ ] La guía para generar mundos: montañas, ríos, bosques y ciudades según la época (T-361, mediano, sola)
+- [ ] Que el framework de un juego diga qué guía leer antes de cada frente (T-361, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -358,5 +365,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Definir la biblioteca aparte (T-372), con tu comentario del 2026-12-27. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
-**Leer antes:** `definicion-biblioteca.md`, si se suma una entrada.
+Sumar las dos guías de juegos que ya hizo un proyecto (T-364) y después definir la biblioteca aparte (T-372), con tu comentario del 2026-12-27. Construirla espera Q-587; mientras tanto siguen T-363 y las guías de juegos, una por sesión, investigadas con sus fuentes. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+**Leer antes:** `definicion-biblioteca.md` › La forma de una entrada, si se suma una; entero, para T-372. De `trabajo.md`, el `T-n` del paso.

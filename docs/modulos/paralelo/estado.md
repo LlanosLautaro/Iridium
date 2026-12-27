@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-26
+**Última actualización:** 2026-12-27
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/cierre.ts` · `src/main/core/ahora.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-27, la ruta ordenada para que avance sola:** entraron los dos pedidos de un juego, T-355 y T-357; PA-I21 y PA-I24 quedaron en dos pasos cada una. Nada de lo que sigue espera una respuesta tuya.
 **2026-12-26, T-358 hecha (D-425):** los encargos ya no frenan el avance solo en los demás proyectos y la espera por una versión nueva tiene límite; se ve por qué no toma nada. También tus R-237, R-238 y Q-585 (D-426): el reloj de cada chat muestra solo lo suyo. Q-582 y Q-583, todo bien. Sigue PA-I21.
 **2026-12-26, PA-I28 hecha (T-365, T-366, D-423):** cada encargo se entrega con las mismas partes, Iridium no lo deja cerrar si falta una y el Director compara con lo que encargó. Su IA lee una guía corta en vez del framework entero. No te pide ninguna prueba. Sigue T-358.
 **2026-12-26, PA-I27 hecha (D-422):** lo viste en tu juego: los frentes retomaban conversaciones con la caché vencida. Ahora, vencida y pesada, siguen siempre en otra, también al terminar un programa o tras un corte. No te pide ninguna prueba. Sigue T-358.
@@ -139,10 +140,15 @@
 - [x] Construir las pestañas del chat, una por frente (T-354, PA-I25, Q-585)
 - [x] La entrega de un encargo con partes fijas, revisada, y su guía corta (T-365, T-366, PA-I28)
 - [x] Que la noche avance en todos los proyectos: los encargos y una versión nueva en espera no frenan el avance solo (T-358)
-- [ ] Que reparta solo lo que sigue, con el horario y el uso del avance solo (T-339, PA-I21, grande, sola)
 - [ ] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360, chico, sola)
+- [ ] Pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar (T-355, PA-I29, mediano, sola)
+- [ ] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, mediano, sola)
+- [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
+- [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
+- [ ] Dejar dos motores livianos juntos (T-357, mediano, depende; si la medición dice que tu PC los aguanta)
 - [ ] Las notas de un frente a otro y pausar un frente (T-339, PA-I23, mediano, sola)
-- [ ] Lo mismo en el celular (T-339, PA-I24, grande, sola)
+- [ ] Ver en el celular qué trabaja y qué espera, y frenar todo (T-339, PA-I24, mediano, sola)
+- [ ] Hablarle a un frente y pausarlo desde el celular (T-339, PA-I24, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -511,6 +517,7 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-PA-I21, que la IA reparta sola lo que sigue: los candidatos que ya calcula el avance solo, en un proyecto por encargos.
+T-360, los mensajes de Iridium a un frente como líneas suyas. Después, la ruta en orden: T-355 (PA-I29) y PA-I21 en dos partes, primero la lista de candidatos y después repartir. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
-**Leer antes:** `director-tecnico.md`, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.
+**Leer antes:** para T-360, `src/main/core/encargos-textos.ts`; para T-355 y T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.
