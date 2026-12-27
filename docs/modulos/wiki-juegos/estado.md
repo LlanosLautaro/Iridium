@@ -88,6 +88,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **El jugador (E-44, 2026-12-27):** `juegos/jugador.md`, con su evaluador (`docs/evidencia/E-44.md`, dos vueltas; lo que marcó en la segunda, en los criterios 1, 5, 6, 9, 10 y 11, se corrigió después y el chat del proyecto cotejó las citas nuevas con sus fuentes); `tests/pl-biblioteca.test.ts` pasó.
 
+**Programar un juego (E-45, 2026-12-27):** `juegos/programacion.md`, con su evaluador (`docs/evidencia/E-45.md`, dos vueltas; lo que marcó en la segunda, en los criterios 2 y 10, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). En la copia Vitest no está: se corre con `correr` y `carpeta: true`.
+
 ## Próximo paso
 Las seis páginas de la segunda tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez. Al terminar, el chat del proyecto repasa y encarga la tercera.
 **Leer antes:** `plan.md`.
