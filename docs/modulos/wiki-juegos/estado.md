@@ -21,11 +21,11 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una ya hecha (los mundos). La primera tanda son tres, por encargos de investigación con Sonnet y su evaluador; van de a una.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una ya hecha (los mundos). La primera tanda son tres, por encargos de investigación con Sonnet y su evaluador; van de a una. Ya está la primera, el mapa (`juegos/disciplinas.md`); sigue el diseño de juegos.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
-- [ ] El mapa: cómo se hace un videojuego y qué disciplinas tiene (T-377, mediano, sola)
+- [x] El mapa: cómo se hace un videojuego y qué disciplinas tiene (T-377, mediano, sola)
 - [ ] El diseño de juegos (T-377, mediano, sola)
 - [ ] El sonido (T-377, mediano, sola)
 - [ ] Repasar la primera tanda, corregir el plan y encargar la que sigue (T-377, chico, sola)
@@ -55,6 +55,15 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una y
 - Alguien que no sabe del tema la entiende sin buscar palabras afuera.
 - Hasta 300 líneas; `pnpm vitest run tests/pl-biblioteca.test.ts` pasa.
 
+**Además, los del mapa** (`juegos/disciplinas.md`, E-40):
+- Toda disciplina que aparece en dos o más de las carreras o marcos consultados está en la página.
+- Cada disciplina dice qué hace, qué necesita de otras y qué les entrega.
+- Dice en qué momento del desarrollo entra cada una, en qué orden conviene aprenderlas, qué cambia entre una persona, un equipo chico y uno grande, y en qué no se ponen de acuerdo carreras y estudios.
+- Se entiende por dónde empezar según lo que uno quiera hacer.
+- Cada disciplina con página la enlaza; las que no la tienen van en «Temas que faltan».
+
+**El mapa (E-40, 2026-12-27):** `juegos/disciplinas.md`, con su evaluador (`docs/evidencia/E-40.md`, dos vueltas).
+
 ## Próximo paso
-El mapa de las disciplinas, por su encargo; siguen el diseño de juegos y el sonido. Al terminar las tres, el chat del proyecto repasa y encarga la tanda que sigue (`plan.md` › En qué orden y cuántas a la vez).
+El diseño de juegos, por su encargo; sigue el sonido. Al terminar las tres, el chat del proyecto repasa y encarga la tanda que sigue (`plan.md` › En qué orden y cuántas a la vez).
 **Leer antes:** `plan.md`.

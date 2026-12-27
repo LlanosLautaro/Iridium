@@ -25,6 +25,7 @@ Un tema cuenta algo en general y enlaza a lo que lo desarrolla; una receta se ap
 (Todavía no hay entradas.)
 
 ## Juegos
+- `juegos/disciplinas.md`: el mapa de todas las disciplinas con las que se hace un videojuego: qué hace cada una, qué necesita de las otras y qué les da, cuándo entra, en qué orden aprenderlas, qué cambia entre una persona y un equipo, en qué no se ponen de acuerdo y por dónde empezar según lo que uno quiera hacer. Es la puerta de entrada a la parte Juegos. Al empezar de cero, al repartir el trabajo y para saber qué otra entrada leer. Juego · escritorio.
 - `juegos/mundos.md`: la página general de los mundos de cualquier juego: qué partes tienen y cómo se arrastran entre sí, qué estructuras hay (niveles en fila, centro con ramas, mundo abierto, arena, generado…), a mano o generado, en qué orden se hacen, qué sale mal, cómo se comprueba y en qué no se ponen de acuerdo, con enlaces a lo que desarrolla cada parte. Al empezar a pensar el mundo, antes de elegir su estructura y su tamaño. Juego · escritorio.
 - `juegos/borrador-jugable.md`: cómo encarar un juego: la frase que lo sostiene, los frentes juntos y en chico, y un borrador feo que se juega entero antes que nada, con el orden en que conviene armarlo. Al empezar un juego y al armar sus frentes. Juego · escritorio.
 - `juegos/motor.md`: elegir el motor: Godot, Unreal y Unity por lo que cambia para el usuario, lo medido con la misma escena y la prueba que decide. Al elegirlo, antes de construir en serio. Juego · escritorio.
