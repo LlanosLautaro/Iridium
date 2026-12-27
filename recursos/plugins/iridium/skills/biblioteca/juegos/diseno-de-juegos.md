@@ -30,15 +30,19 @@ No hay una definición que todos acepten. Jesper Juul [comparó siete](https://j
 El mismo Juul avisa que es el modelo **clásico**, con bordes borrosos (The Sims, los juegos de puro azar), y que [no dice cómo deben ser los juegos](https://jesperjuul.net/text/gameplayerworld/): los videojuegos ya se salen de él. **Deducción:** para trabajar no hace falta cerrar la discusión; sirve preguntar qué parte de la lista no tiene el tuyo y si fue a propósito.
 
 ## Qué es diseñarlo
-Es inventar y ajustar esas reglas, objetivos y decisiones para que quien juega viva algo buscado. La asignatura de la UPC lo abre con [qué es un juego, qué es la diversión y qué es una decisión con sentido](https://www.upc.edu/content/grau/guiadocent/pdf/esp/804234/diseno-de-videojuegos-i.pdf). No es programar, dibujar ni escribir el guion, aunque toca a los tres: ver [las disciplinas](juegos/disciplinas.md).
+Es inventar y ajustar esas reglas, objetivos y decisiones para que quien juega viva algo buscado (**deducción**). Tampoco aquí hay una sola mirada:
+- **Diseñar de rebote:** se tocan las reglas, pero lo que se busca está [en lo que vive quien juega, que solo se logra indirectamente](https://gamedesignadvance.com/?p=2995) (Frank Lantz, sobre MDA).
+- **Con quien juega en el centro:** Adams lo llama [diseño centrado en el jugador](https://designersnotebook.com/Books/Fundamentals3e/fundamentals3e.htm); Fullerton, [centrado en el juego vivido](https://www.routledge.com/link/link/p/book/9781032607016), fijando qué emoción se busca y probando.
+- **Desde otro punto:** la UPC enseña enfoques centrados en el juego, el jugador, el relato, una licencia o [los datos](https://www.upc.edu/content/grau/guiadocent/pdf/esp/804234/diseno-de-videojuegos-i.pdf).
+
+La asignatura de la UPC lo abre con [qué es un juego, qué es la diversión y qué es una decisión con sentido](https://www.upc.edu/content/grau/guiadocent/pdf/esp/804234/diseno-de-videojuegos-i.pdf). No es programar, dibujar ni escribir el guion, aunque toca a los tres: ver [las disciplinas](juegos/disciplinas.md).
 
 ## Las palabras que hay que tener
 Entre paréntesis, en inglés, para buscar. Las explicaciones son nuestras (**deducción**).
 
 | Concepto | Qué quiere decir |
 |---|---|
-| Mecánica y regla (*mechanic, rule*) | Lo que se puede hacer y lo que pasa cuando se hace: saltar, apostar, construir |
-| Objetivo (*goal*) | Lo que se intenta lograr; puede ponerlo el juego o quien juega (construir en Minecraft) |
+| Mecánica, regla y objetivo (*mechanic, rule, goal*) | Lo que se puede hacer, lo que pasa al hacerlo y lo que se intenta lograr (lo pone el juego o quien juega) |
 | Decisión con sentido (*meaningful choice*) | Elegir importa: se entiende qué se elige y cambia algo |
 | Incertidumbre (*uncertainty*) | No saber cómo saldrá: por azar, por el rival o por la propia puntería |
 | Información (*information*) | Qué se ve y qué se oculta: en el ajedrez, todo; en el póquer, las cartas ajenas no |
@@ -54,7 +58,7 @@ Entre paréntesis, en inglés, para buscar. Las explicaciones son nuestras (**de
 | Prototipo, prueba e iteración (*prototype, playtest, iteration*) | Versión rápida, mirar jugar, corregir y repetir |
 | Documento de diseño (*design document*) | Lo escrito para que el equipo, o uno mismo dentro de un mes, sepa qué se decidió |
 
-Otras que aparecen en esas listas: el **tema** y la presentación corta de la idea (*pitch*) con que arranca un juego; el **círculo mágico**, el espacio aparte donde valen las reglas del juego; el **rompecabezas**, que según Schell es [un juego con una estrategia que gana siempre](https://web.cs.wpi.edu/~rich/courses/imgd4000-d09/lectures/schell-GDC09.pdf) y hay que encontrar; las **curvas de interés**, cómo sube y baja la atención; la **teoría de juegos**, la rama matemática que estudia competir y cooperar; y los **elementos dramáticos**, lo que engancha además de las reglas: premisa, personajes, relato.
+Otras que aparecen en esas listas: la **accesibilidad**, que pueda jugar gente con distintas capacidades (se desarrolla con la interfaz); la **plataforma**, el aparato donde se juega (computadora, consola, celular, realidad virtual o la mesa), que cambia qué reglas son cómodas; el **tema** y la presentación corta de la idea (*pitch*) con que arranca un juego; el **círculo mágico**, el espacio aparte donde valen las reglas del juego; el **rompecabezas**, que según Schell es [un juego con una estrategia que gana siempre](https://web.cs.wpi.edu/~rich/courses/imgd4000-d09/lectures/schell-GDC09.pdf) y hay que encontrar; la **teoría de juegos**, la rama matemática que estudia competir y cooperar; y los **elementos dramáticos**, lo que engancha además de las reglas: premisa, personajes, relato. Schell, además, dibuja **curvas de interés**, cómo sube y baja la atención.
 
 ## Los marcos para pensarlo
 Un marco es una forma de ordenar lo que se mira. Ninguno reemplaza probar.
@@ -62,11 +66,11 @@ Un marco es una forma de ordenar lo que se mira. Ninguno reemplaza probar.
 | Marco y quién | Qué propone | Qué se le critica |
 |---|---|---|
 | **MDA** (Hunicke, LeBlanc y Zubek) | Ver abajo | Ver abajo |
-| **DDE** (Wolfgang Walk, 2015) | [Diseño, dinámicas y experiencia](https://www.gamedeveloper.com/design/from-mda-to-dde): parte «diseño» en plan, código e interfaz | **Deducción:** gana detalle y pierde sencillez, que era la virtud de MDA |
-| **Cuatro elementos** (Jesse Schell) | [Mecánicas, relato, estética y tecnología](https://web.cs.wpi.edu/~rich/courses/imgd4000-d09/lectures/schell-GDC09.pdf) | **Deducción:** dice qué partes hay, no cómo una produce lo que se siente |
+| **DDE** (Wolfgang Walk, 2015) | [Diseño, dinámicas y experiencia](https://www.gamedeveloper.com/design/from-mda-to-dde): cambia «mecánicas» por «diseño» (la idea, el código y todo lo que se ve y oye) y «estéticas» por «experiencia» | **Deducción:** gana detalle y pierde sencillez, que era la virtud de MDA |
+| **Cuatro elementos** (Jesse Schell) | [Mecánicas, relato, estética y tecnología](https://web.cs.wpi.edu/~rich/courses/imgd4000-d09/lectures/schell-GDC09.pdf) | [No separa las dinámicas](https://www.firstpersonscholar.com/?p=2043): le cuesta explicar qué regla provoca una conducta, como repetir por repetir |
 | **Elementos formales, dramáticos y de sistema** (Fullerton) | Un capítulo por cada grupo ([índice](https://www.routledge.com/link/link/p/book/9781032607016)): con qué se arma, qué engancha, cómo se comporta | **Deducción:** es una lista para aprender; no dice qué pesa más en tu juego |
-| **Reglas, juego y cultura** (Salen y Zimmerman, *Rules of Play*) | [Tres miradas](https://en.wikipedia.org/wiki/Rules_of_Play); la meta es el juego con sentido, cuando lo que haces [se percibe y pesa en lo que sigue](https://en.wikipedia.org/wiki/Meaningful_play) | **Deducción:** es teoría amplia; cuesta convertirla en el próximo cambio |
-| **Decisiones interesantes** (Sid Meier) | [«Los juegos son una serie de decisiones interesantes»](https://gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions) | **Deducción:** deja cortos los juegos de ritmo o puntería, donde importa hacerlo bien más que elegir |
+| **Reglas, juego y cultura** (Salen y Zimmerman, *Rules of Play*) | [Tres miradas](https://en.wikipedia.org/wiki/Rules_of_Play); la meta es el juego con sentido, cuando lo que haces [se percibe y pesa en lo que sigue](https://en.wikipedia.org/wiki/Meaningful_play) | Una reseña dice que [repite tanto «con sentido»](https://gamestudies.org/0401/jarvinen/) que casi no estudia el juego sin sentido ni cómo arreglarlo |
+| **Decisiones interesantes** (Sid Meier) | [«Los juegos son una serie de decisiones interesantes»](https://gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions) | El propio Meier admite, en esa charla, que [en juegos de ritmo o de rompecabezas no es la mejor forma de mirar](https://gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions) |
 | **Teoría de la diversión** (Raph Koster) | [Divertirse es aprender](https://www.raphkoster.com/wp-content/uploads/2026/07/Theory-of-Fun-10-Years-Later.pdf): reconocer y dominar patrones | Una reseña la halló [corta de argumentos](https://grandtextauto.soe.ucsc.edu/?p=656) |
 | **Flujo** (Csikszentmihalyi; Jenova Chen lo llevó a los juegos) | Absorberse cuando el desafío va a la par de la habilidad; Chen propone que [quien juega lo regule sin notarlo](https://jenovachen.info/abstract) | El concepto es [vago y se apoya en lo que la gente cuenta de sí misma](https://arxiv.org/pdf/2107.08268) |
 | **Bucles y arcos** (Daniel Cook) | Lo que [se repite para dominarlo, frente a lo que se consume una vez](https://lostgarden.com/2012/04/30/loops-and-arcs/) (una escena) | **Deducción:** dibujarlos refleja lo que el autor cree que pasa, no lo que pasa |
@@ -79,7 +83,7 @@ Un marco es una forma de ordenar lo que se mira. Ninguno reemplaza probar.
 
 El diseñador va de mecánicas a emociones; quien juega las vive al revés. Su ejemplo: en Monopoly, el que va ganando cobra cada vez más y los demás se desenganchan; se prueba a ayudar al rezagado o a apurar el final.
 
-**Críticas:** Frank Lantz, que valora el marco, dice que [«mecánica» y «estética» confunden](https://gamedesignadvance.com/?p=2995) y que el texto usa «mecánica» con dos sentidos. Walk, que [no deja lugar al diseño del relato](https://www.gamedeveloper.com/design/from-mda-to-dde). Otro autor, que [supone que se empieza por la emoción y las reglas se descubren después](https://www.gamedeveloper.com/design/revisiting-the-mda-framework), cosa que no pasa en un juego de mesa, donde primero se leen.
+**Críticas:** Frank Lantz, que valora el marco, dice que [«mecánica» y «estética» confunden](https://gamedesignadvance.com/?p=2995) y que el texto usa «mecánica» con dos sentidos. Walk, que [no deja lugar al diseño del relato](https://www.gamedeveloper.com/design/from-mda-to-dde). Otro autor, que [supone que quien juega entra por la emoción y descubre las reglas después](https://www.gamedeveloper.com/design/revisiting-the-mda-framework), cosa que no pasa en un juego de mesa, donde primero se leen.
 
 ## Reglas, objetivos y decisiones
 - **Las reglas dan las posibilidades y los límites.** Pocas pueden dar mucho juego (Go, ajedrez).
@@ -157,8 +161,8 @@ El centro es un ciclo: [hacer un prototipo, probarlo, analizar y refinar, y repe
 | Lo óptimo es aburrido | En Civilization III convenía plantar y talar bosques sin fin. Soren Johnson: [si pueden, los jugadores optimizan la diversión hasta sacarla](https://www.designer-notes.com/game-developer-column-17-water-finds-a-crack/) | Que la forma más rentable sea también la entretenida |
 | Premiar repetir | En Morrowind se subía de habilidad [corriendo contra una pared](https://www.designer-notes.com/game-developer-column-17-water-finds-a-crack/) | Premiar lo que tiene riesgo o decisión |
 | Una estrategia dominante | Muchas ciudades chicas en Civilization; en Civ IV lo frenaron [cobrando mantenimiento por ciudad](https://www.designer-notes.com/game-developer-column-17-water-finds-a-crack/) | Un costo que crezca con el abuso |
-| Todos juegan igual | En Overwatch, tres tanques y tres apoyos dominaron la liga; Blizzard [obligó a dos de cada tipo](https://www.engadget.com/2019-08-29-overwatch-league-viewers-meta-goats-role-lock.html) (dijo que no apuntaba solo a eso). Se ganó orden y se perdió libertad | Mirar qué se elige, no solo quién gana |
-| Demasiados sistemas | Into the Breach tenía ciudades que construir y árboles de mejoras; [quitaron cerca del 60 %](https://www.pcgamer.com/au/into-the-breach-originally-had-city-building-and-tech-trees-creators-reveal/) | Cortar lo que no sirve al bucle |
+| Todos juegan igual | En Overwatch, tres personajes que aguantan golpes y tres que curan dominaron la liga; Blizzard [obligó a dos de cada tipo](https://www.engadget.com/2019-08-29-overwatch-league-viewers-meta-goats-role-lock.html) (dijo que no apuntaba solo a eso). Se ganó orden y se perdió libertad | Mirar qué se elige, no solo quién gana |
+| Demasiados sistemas | Into the Breach tenía ciudades que construir y mejoras para investigar, encadenadas; [quitaron cerca del 60 %](https://www.pcgamer.com/au/into-the-breach-originally-had-city-building-and-tech-trees-creators-reveal/) | Cortar lo que no sirve al bucle |
 | Economía sin sumideros | Ultima Online (arriba) | Contar cuánto entra y sale por hora |
 
 **No toda trampa es mala:** el truco de vidas infinitas de Super Mario Bros. [se dejó a propósito](https://www.designer-notes.com/game-developer-column-17-water-finds-a-crack/). Y quitar un atajo puede enojar: cuando Civilization III impidió repetir el azar al recargar, parte de la gente lo sintió trampa y quedó como opción.
@@ -173,7 +177,7 @@ El centro es un ciclo: [hacer un prototipo, probarlo, analizar y refinar, y repe
 
 ## En qué no están de acuerdo
 - **¿Qué es un juego?** Las definiciones de arriba dejan afuera cosas distintas.
-- **¿Primero reglas o primero emoción?** MDA pide razonar desde la emoción buscada; Cook [quita el relato para ver si el bucle se sostiene solo](https://lostgarden.com/2012/04/30/loops-and-arcs/); el programa de la UPC nombra enfoques centrados en el juego, en quien juega y en el relato.
+- **¿Qué sostiene un juego?** MDA parte de la emoción buscada, el relato incluido; Cook propone [quitar rompecabezas, misiones y narración](https://lostgarden.com/2012/04/30/loops-and-arcs/) y ver si lo que queda se juega solo, cosa que según Cook casi siempre pasa.
 - **¿Datos o intuición?** Slay the Spire se apoyó en datos y avisa que no alcanzan; Sirlin dice que [ninguna cuenta resuelve el equilibrio competitivo](https://www.sirlin.net/articles/balancing-multiplayer-games-part-1-definitions).
 - **¿Una dificultad o ayudas?** Miyazaki defiende una; Celeste da ayudas aunque Thorson reconoce que [«rompen» lo que afinó](https://www.vice.com/en/article/celeste-difficulty-assist-mode).
 - **¿Que el juego se adapte a escondidas?** Sostiene el ritmo (Left 4 Dead); **deducción:** si se nota, ganar vale menos.
@@ -182,8 +186,9 @@ El centro es un ciclo: [hacer un prototipo, probarlo, analizar y refinar, y repe
 ## Lo que no se sabe
 - No hay prueba de que un marco produzca mejores juegos que otro: no se encontró quien lo midiera.
 - El orden de trabajo, la tabla de géneros y varias críticas son deducción.
-- De los manuales se vieron índices y resúmenes, no el texto. El artículo de Meier se leyó solo en su comienzo y la definición de juego con sentido, en Wikipedia.
+- De los manuales se vieron índices y resúmenes, no el texto. La definición de juego con sentido, en Wikipedia.
 - Caillois, Huizinga, Suits y Salen y Zimmerman se citan a través de Juul.
+- Las críticas a DDE, a los elementos de Fullerton y a los bucles de Cook son nuestras: no se encontró una publicada.
 - Con una sola fuente: el caso de Ultima Online (su diseñador), los de Civilization y Morrowind (una columna) y el recorte de Into the Breach (una nota).
 - Quedaron casi sin ver juegos de celular, serios, educativos y de fuera de Occidente.
 
@@ -191,10 +196,10 @@ El centro es un ciclo: [hacer un prototipo, probarlo, analizar y refinar, y repe
 - MDA y los demás marcos, a fondo: aplicar cada uno al mismo juego y comparar.
 - Decisiones, azar e información: cuánto ocultar y cuánto dejar a la suerte; probabilidades; rompecabezas.
 - Sistemas y emergencia: cómo se diseñan reglas que se combinan; diagramas de flujo de recursos (Machinations).
-- Equilibrio: entre personajes o bandos, contra la máquina, con datos; casos con cifras de parches.
-- Economía de adentro: fuentes y sumideros, precios, botín y objetos al azar, inflación.
+- Equilibrio: entre personajes o bandos, contra la máquina, con datos; casos con las cifras que cambiaron las actualizaciones.
+- Economía de adentro: fuentes y sumideros, precios, premios que caen al azar al vencer (botín), inflación.
 - Dificultad y curva de aprendizaje: cómo medirla, modos de ayuda, dificultad que se adapta.
-- Progresión y recompensas: experiencia, árboles de habilidades, qué motiva y qué engancha de mala manera.
+- Progresión y recompensas: experiencia, habilidades que se abren en cadena, qué motiva y qué engancha de mala manera.
 - Diseño por género: un tema por familia, con sus medidas.
 - El documento de diseño: qué escribir, de qué tamaño, con ejemplos publicados.
 - Juegos de mesa y prototipos de papel.
