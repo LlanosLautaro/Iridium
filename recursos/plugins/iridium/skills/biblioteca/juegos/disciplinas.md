@@ -59,7 +59,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 |---|---|---|---|
 | **Diseño de juegos:** inventa reglas, objetivos y decisiones; documenta y ajusta ([El diseño de juegos](juegos/diseno-de-juegos.md)) | Saber para quién es; que programación las haga jugables; pruebas | Lo que todos construyen | Idea |
 | **Sistemas y equilibrio:** progresión, dificultad, economía del juego | Reglas andando y datos de partidas | Números que programación carga y pruebas revisa | Preproducción |
-| **Combate y conflicto:** cómo se pelea o se compite, con o sin violencia | Reglas, niveles y la IA de enemigos | Encuentros para animar, sonar y probar | Preproducción |
+| **Combate y conflicto:** cómo se pelea o se compite, con o sin violencia ([El combate y el conflicto](juegos/combate.md)) | Reglas, niveles y la IA de enemigos | Encuentros para animar, sonar y probar | Preproducción |
 | **Niveles y mapas:** el espacio donde se juega ([Niveles y mapas](juegos/niveles.md), [Diseñar un mapa](juegos/mapas.md)) | Movimiento y reglas fijos; piezas de arte | Planos y una maqueta jugable hecha con cajas, para entornos, luz y sonido | Preproducción |
 | **Mundos:** la estructura que une los lugares ([Cómo se hace el mundo](juegos/mundos.md), [Un mundo que cambia](juegos/mundo.md), [Generar un mundo](juegos/generar-mundos.md)) | Diseño, niveles, relato y técnica | El marco de tamaño y recorrido | Preproducción |
 | **Historia y narrativa:** el relato, las misiones y los diálogos ([Historia y narrativa](juegos/narrativa.md), [Historia y personajes](juegos/historia-y-personajes.md)) | Saber qué puede hacer el jugador | Guion, tono y ficción para arte, sonido y niveles | Idea |
@@ -188,7 +188,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Las carreras y estudios miran sobre todo a Europa y Norteamérica y a equipos con computadora; no se revisaron planes de Asia, África ni Brasil.
 
 ## Temas que faltan
-- Combate y conflicto: distancia, cuerpo a cuerpo, sigilo, turnos.
 - IA de los personajes: técnicas, grupos y vida diaria.
 - Clima, física y sistemas que se cruzan.
 - Gráficos y rendimiento, y el arte técnico.
