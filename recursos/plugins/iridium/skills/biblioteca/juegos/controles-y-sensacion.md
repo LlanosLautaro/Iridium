@@ -28,11 +28,13 @@
 
 - **Los límites de Swink se discuten.** Con su definición, [*Civilization 4* o *StarCraft* quedan afuera](https://puccjogos.github.io/balanceamento-2017-1s/materiais/GameFeel_Chap1.pdf): tienen pulido, pero no se maneja nada en tiempo real dentro del espacio. Él aclara que no es un juicio de calidad.
 - **Sus seis áreas** sirven de lista: [entrada, respuesta, contexto, pulido, metáfora y reglas](https://en.wikipedia.org/wiki/Game_feel) (con qué se manda, qué contesta, en qué espacio, con qué adorno, qué representa y con qué reglas).
+- **Las cinco experiencias de una buena sensación,** según Swink: el gusto de mandar, el de aprender una destreza, sentir que se alargan los sentidos, que se es otro y que se toca un mundo con su propia física ([citado por la revisión](https://arxiv.org/pdf/2011.09201)).
 - **La meta de una interfaz,** para Schell, es que [quien juega sienta que manda](https://wiki.iis.uj.edu.pl/_media/courses:games:book_of_lenses_ch_15_interface.pdf). Separa la **entrada física** (mando, teclado), la **salida** (pantalla, sonido), la **interfaz virtual** (menús, la figura que se maneja) y la **transparencia**: que la interfaz se olvide.
+- **Correspondencia** (*mapping*) es qué produce cada cosa que se toca: empujar la palanca hace correr. Un **modo** la cambia (el mismo botón, al apuntar, hace otra cosa); da variedad y [confunde si no se avisa](https://wiki.iis.uj.edu.pl/_media/courses:games:book_of_lenses_ch_15_interface.pdf) (Schell).
 - No toda buena sensación es agradable: un juego puede [buscar la torpeza o el esfuerzo](https://arxiv.org/pdf/2011.09201) a propósito.
 
 ## Del dedo a la pantalla
-**Retraso** (*latency*, o *input lag*) es el tiempo entre que se aprieta y se ve algo. Es la suma de [varias etapas](https://www.nvidia.com/en-us/geforce/news/reflex-low-latency-platform/): el aparato que manda, el juego que calcula, el dibujo de la imagen y la pantalla que la muestra. El televisor también cuenta.
+**Cuadro** (*frame*) es cada una de las imágenes que el juego dibuja; a 60 por segundo, cada una dura casi 17 milisegundos (ms), y muchas medidas se cuentan en cuadros. **Retraso** (*latency*, o *input lag*) es el tiempo entre que se aprieta y se ve algo. Es la suma de [varias etapas](https://www.nvidia.com/en-us/geforce/news/reflex-low-latency-platform/): el aparato que manda, el juego que calcula, el dibujo de la imagen y la pantalla que la muestra. El televisor también cuenta.
 
 **Cuánto se nota** depende de la tarea y del aparato:
 
@@ -46,7 +48,7 @@
 - **Parejo antes que rápido:** lo que se vuelve costumbre se aguanta; lo que salta, no (*Age of Empires*, arriba).
 - **Medir es filmar:** el mando y la pantalla juntos, a 60 cuadros por segundo, y [contar cuadros](https://www.gamedeveloper.com/design/measuring-responsiveness-in-video-games). Así Mick West midió en 2008: los juegos de consola a 60 cuadros respondían en 3 o 4 sesentavos de segundo (50 a 67 ms) y los de 30, en 6 a 18; *GTA IV*, en 10 (166 ms).
 - **Los juegos de ritmo lo dejan corregir:** *Rock Band* trae una [calibración](https://www.harmonixmusic.com/blog/how-to-calibrate) que junta lo que se oye, lo que se ve y lo que se toca.
-- Los **cuadros por segundo** y el paso de la física cambian cuán vivo se siente; el ciclo del juego es de [programar un juego](juegos/programacion.md).
+- Los **cuadros por segundo** y cada cuánto se recalcula la física cambian cuán vivo se siente; el ciclo del juego es de [programar un juego](juegos/programacion.md).
 
 ## Movimiento
 ### Acelerar, frenar y pesar
@@ -61,10 +63,10 @@ Se ensanchan los márgenes de tiempo o de lugar a favor de quien juega. La autor
 
 | Ayuda | Qué hace | Medida publicada |
 |---|---|---|
-| **Tiempo coyote** (*coyote time*) | Deja saltar un instante después de salirse del borde | *Celeste* no la publica |
+| **Tiempo coyote** (*coyote time*) | Deja saltar un instante después de salirse del borde | *Celeste*: [0,1 s](https://raw.githubusercontent.com/NoelFB/Celeste/master/Source/Player/Player.cs) (en su código publicado) |
 | **Guardar el botón** (*input buffering*) | Un salto apretado un poco antes de tocar el suelo sale al tocarlo | [1 o 2 cuadros en *Mario*; 0,23 s en *Braid*](https://arxiv.org/pdf/2011.09201) |
 | **Salto con pausa arriba** | Menos gravedad en la punta, para apuntar la caída | *Celeste*: [la mitad](https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html) |
-| **Corregir la esquina** | Si la cabeza roza un borde, lo corre a un lado | *Celeste* no la publica |
+| **Corregir la esquina** | Si la cabeza roza un borde, lo corre a un lado | *Celeste*: [hasta 4 píxeles](https://raw.githubusercontent.com/NoelFB/Celeste/master/Source/Player/Player.cs) (código) |
 | **Saltar desde la pared sin tocarla** | | *Celeste*: [a 2 píxeles](https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html), de una imagen de 320×180 |
 | **Daño con demora** | La forma que mata se activa un poco después | *Disc Room*: [hasta 50 ms](https://arxiv.org/pdf/2011.09201) |
 
@@ -78,7 +80,7 @@ Se ensanchan los márgenes de tiempo o de lugar a favor de quien juega. La autor
 Una animación realista pide tiempo para mostrar fuerza e intención, y el control pide respuesta ya. Es el problema que Avalanche contó para [*Just Cause 3*](https://gamedeveloper.com/design/video-realizing-responsive-high-fidelity-character-movement-in-i-just-cause-3-i-).
 
 - **La respuesta se puede dar sin terminar el gesto:** hay quien sostiene que [la anticipación](https://gamedeveloper.com/design/anticipation-in-games) (el personaje que toma impulso) ya se siente como control, con *Shadow of the Colossus* de ejemplo.
-- **Cambiar cuándo pasa la cosa,** no solo cómo se ve: en *Inversus*, el tiro cargado salía al soltar el botón y se sentía tarde. Pasaron a [bloquear al apretar y tirar al soltar](https://www.gamedeveloper.com/design/reducing-perceived-attack-delay-in-inversus), y corrigen la puntería hasta el 100 % si se suelta antes de 0,11 s, hasta nada a los 0,19 s. Quedó «mucho más cerca», no igual.
+- **Cambiar cuándo pasa la cosa,** no solo cómo se ve: en *Inversus*, al sumar el tiro cargado, hasta el tiro común tuvo que esperar a que se soltara el botón y se sentía tarde. Hicieron que [apretar ya bloquee y soltar dispare](https://www.gamedeveloper.com/design/reducing-perceived-attack-delay-in-inversus), y que el proyectil salga de donde se estaba al apretar (solo en el sentido cruzado al tiro): del todo si se suelta antes de 0,11 s, nada desde los 0,19 s. Quedó «mucho más cerca», no igual.
 - **Deducción:** primero decidir qué acciones se pueden cortar y cuáles comprometen; que comprometer sea una regla a la vista, no un descuido.
 - Los principios de animación y las manos con un arma son de otra materia: [manos y armas](juegos/manos-y-armas.md).
 
@@ -109,7 +111,7 @@ El encuadre y las escenas son de otra materia; acá, cómo sigue a quien se mane
 | **Seguimiento suave** (*lerp*) | Alcanza de a poco | *Donkey Kong Country* |
 | **Mirar hacia adelante** | Deja más pantalla hacia donde se va | *Defender* |
 
-- En 3D la regla es que [se nota cuando falla](https://gamedeveloper.com/design/video-50-common-game-camera-mistakes----and-how-to-fix-them) (John Nesky, cámara de *Journey*).
+- Una cámara [se nota cuando falla](https://gamedeveloper.com/design/video-50-common-game-camera-mistakes----and-how-to-fix-them) (John Nesky, cámara de *Journey*).
 - Sacudidas, balanceo y desenfoque [deben poder apagarse](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117), y el ángulo de visión, ajustarse. El mareo, en [el jugador](juegos/jugador.md).
 
 ## Vibración y gatillos
@@ -121,12 +123,12 @@ El encuadre y las escenas son de otra materia; acá, cómo sigue a quien se mane
 ## Cada manera de mandar
 | Con qué | Qué da | Qué pide |
 |---|---|---|
-| **Mando** (palancas) | Movimiento graduado | **Zona muerta** (el centro que se ignora porque la palanca no vuelve exacta) y **curva** (cuánto rinde cada grado). La zona redonda y reescalada evita [saltos](https://www.gamedeveloper.com/disciplines/doing-thumbstick-dead-zones-right); los valores usuales son 0,1 a 0,2 y cada mando es distinto: [probar en varios](https://gamedeveloper.com/design/interpreting-analog-sticks-in-inversus) |
+| **Mando** (palancas) | Movimiento graduado | **Zona muerta** (el centro que se ignora porque la palanca no vuelve exacta) y **curva** (cuánto rinde cada grado). La zona redonda, con el resto del recorrido estirado para que empiece desde cero, evita [saltos](https://www.gamedeveloper.com/disciplines/doing-thumbstick-dead-zones-right); los valores usuales son 0,1 a 0,2 y cada mando es distinto: [probar en varios](https://gamedeveloper.com/design/interpreting-analog-sticks-in-inversus) |
 | **Teclado y ratón** | Puntería y muchos botones | Teclas cerca, una sola para lo frecuente y [reasignables](https://developer.apple.com/design/human-interface-guidelines/game-controls.md); sensibilidad ajustable |
 | **Táctil** | Tocar la cosa misma | Controles de [44×44 puntos (28 los secundarios)](https://developer.apple.com/design/human-interface-guidelines/game-controls.md), la palanca donde caiga el pulgar, respuesta visible y sonora. Quien diseñó juegos para celular pide [dejar tocar las cosas y evitar la cruceta flotante](https://www.gamedeveloper.com/game-platforms/designing-better-controls-for-the-touchscreen-experience) |
-| **Movimiento y giroscopio** | Apuntar moviendo el aparato | Tratarlo [como un ratón en el aire](https://gamedeveloper.com/design/the-absolute-basics-of-good-gyro-controls), con botón para apagarlo, calibración a mano y sin filtros forzados (Jibb Smart) |
+| **Movimiento y giroscopio** (el sensor que nota cuánto se gira el aparato) | Apuntar moviendo el aparato | Tratarlo [como un ratón en el aire](https://gamedeveloper.com/design/the-absolute-basics-of-good-gyro-controls), con botón para apagarlo, calibración a mano y sin filtros que alisen o alteren el gesto por la fuerza (Jibb Smart) |
 | **Realidad virtual** (mandos o manos) | Agarrar y señalar | Con manos, las acciones van [de a una y son más lentas](https://developers.meta.com/horizon/design/hands-best-practices/); no obligar a tener los brazos altos. Para moverse sin marear, [velocidades reales (caminar, 1,4 m/s), giros en pasos y bordes oscurecidos](https://developers.meta.com/horizon/design/locomotion-comfort-usability), y jugar sentado |
-| **Volante** | Giro fino y **fuerza de vuelta** (*force feedback*: un motor empuja el volante) | El mismo ángulo de giro que en el juego, fuerza pareja, pedales separados y suavizado regulable ([BeamNG](https://www.beamng.com/game/support/portal/hardware/controllers/steering-wheel-setup/)) |
+| **Volante** | Giro fino y **fuerza de vuelta** (*force feedback*: un motor empuja el volante) | El mismo ángulo de giro que en el juego, fuerza pareja, pedales separados y **suavizado** (que alisa los movimientos bruscos a cambio de algo de demora) regulable ([BeamNG](https://www.beamng.com/game/support/portal/hardware/controllers/steering-wheel-setup/)) |
 | **Otros:** alfombras de baile, guitarras, mandos adaptados | Un cuerpo o una necesidad | Que lo físico sea [propio del juego](https://wiki.iis.uj.edu.pl/_media/courses:games:book_of_lenses_ch_15_interface.pdf); el [mando adaptativo de Xbox](https://en.wikipedia.org/wiki/Xbox_Adaptive_Controller) permite sumar botones propios |
 
 ## Cambiar controles y accesibilidad
@@ -144,7 +146,7 @@ El encuadre y las escenas son de otra materia; acá, cómo sigue a quien se mane
 | Carreras | Curva de giro, fuerza de vuelta, ayudas de manejo |
 | Ritmo | Calibración |
 | Estrategia | Que la orden se vea aceptada al instante aunque la unidad tarde; [el retraso parejo se tolera](https://web.cs.wpi.edu/%7Eclaypool/courses/4513-B03/papers/games/aoe.pdf) |
-| Cartas, rompecabezas | Sin control continuo, la sensación sale del pulido; Swink pone como ejemplo [*Bejeweled*](https://puccjogos.github.io/balanceamento-2017-1s/materiais/GameFeel_Chap1.pdf): peso y presencia de las fichas |
+| Cartas, rompecabezas | Sin control continuo, la sensación sale del pulido: Swink deja a [*Bejeweled*](https://puccjogos.github.io/balanceamento-2017-1s/materiais/GameFeel_Chap1.pdf) fuera de su definición (no hay control en tiempo real), aunque sus efectos dan peso y presencia a las fichas |
 | Aventura gráfica y narrativa | Que se sepa qué se puede tocar y que el clic conteste |
 
 ## En qué orden se ajusta
@@ -161,11 +163,11 @@ El encuadre y las escenas son de otra materia; acá, cómo sigue a quien se mane
 | Error | Caso | Cómo se evita (deducción) |
 |---|---|---|
 | Responder tarde | *Red Dead Redemption 2*: un diseñador midió [11 cuadros, contra 1 a 6 en otros cuatro juegos](https://gamingbolt.com/?p=372357) | Medir antes de culpar al jugador |
-| Responder irregular | *Heavenly Sword*: [de 7 a 18 sesentavos](https://www.gamedeveloper.com/design/measuring-responsiveness-in-video-games) según el momento | Paso fijo y carga pareja |
+| Responder irregular | *Heavenly Sword*: [de 7 a 18 sesentavos](https://www.gamedeveloper.com/design/measuring-responsiveness-in-video-games) según el momento | Que el juego avance siempre a intervalos iguales y sin tirones |
 | Que el retraso salte en red | *Age of Empires*: [peor que un retraso largo y parejo](https://web.cs.wpi.edu/%7Eclaypool/courses/4513-B03/papers/games/aoe.pdf) | Fijarlo |
 | Que actúe al soltar | [*Inversus*](https://www.gamedeveloper.com/design/reducing-perceived-attack-delay-in-inversus) | Hacer algo ya al apretar |
 | Obligar a un aparato | *Skyward Sword*: al rehacerlo, su productor puso como condiciones que el movimiento [se sintiera bien y que se pudiera jugar sin él](https://nintendoeverything.com/aonuma-on-what-changed-to-make-zelda-skyward-sword-hd-possible/) | Dar otra forma |
-| Meter filtros que no se apagan | Giroscopio con [suavizado forzado](https://gamedeveloper.com/design/the-absolute-basics-of-good-gyro-controls) | Opcionales |
+| Meter filtros que no se apagan | Giroscopio con [alisado que no se puede apagar](https://gamedeveloper.com/design/the-absolute-basics-of-good-gyro-controls) | Opcionales |
 | Exagerar de más | El nivel extremo del estudio de arriba | Probar con menos |
 
 ## Cómo se comprueba
@@ -178,7 +180,6 @@ El encuadre y las escenas son de otra materia; acá, cómo sigue a quien se mane
 - **¿Qué es la sensación?** Lo estrecho de Swink contra lo amplio de Pichlmair, Johansen y Wilson.
 - **¿Cuánto exagerar?** Las charlas de Vlambeer y Jonasson contra Folmer Kelly; y los estudios de Kao dicen que depende de cómo se haga.
 - **¿Respuesta o peso?** Cortar la animación para obedecer, o mantenerla para que el cuerpo pese: cada juego elige (**deducción**).
-- **¿Cuánto retraso es mucho?** Del orden de 10 ms al arrastrar el dedo a 500 en estrategia: no hay un número único.
 - **¿La ayuda es trampa?** En un juego a solas casi nadie la discute; contra otros, sí (**deducción**).
 
 ## Lo que no se sabe
@@ -186,7 +187,7 @@ El encuadre y las escenas son de otra materia; acá, cómo sigue a quien se mane
 - Casi todo sale de pocas fuentes cada vez: las ayudas de *Celeste*, el caso de *Inversus* y la tabla de retrasos, de una sola.
 - No se encontró un estudio leído sobre cuánto ayuda el apuntado asistido ni sobre cuánto retraso aguanta cada género medido de la misma forma.
 - No se encontraron fuentes sobre la sensación en juegos de cartas y aventuras gráficas contada por sus autores.
-- Mediciones de tiempos de coyote y de margen de la mayoría de los juegos no se publican.
+- No se encontraron márgenes de coyote ni de otras ayudas publicados por la mayoría de los juegos; los de *Celeste* salen de su código.
 - Del libro de Swink se leyó el primer capítulo y del de Fullerton, nada.
 
 ## Temas que faltan
