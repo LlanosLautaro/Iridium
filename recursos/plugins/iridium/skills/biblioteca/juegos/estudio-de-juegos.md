@@ -214,9 +214,9 @@ Los números son el tamaño de la diferencia: 0,2 es chico y 0,5 mediano (conven
 
 ## Temas que faltan
 - Juegos de mesa y juegos tradicionales: familias (carrera, territorio, captura, semillas, cartas, dados) y qué enseña cada una.
-- Cada etapa a fondo: laboratorios y recreativas; la caída de 1983; las consolas japonesas; la computadora y los *mods*; el juego en línea; las tiendas, los independientes y el celular.
+- Cada etapa a fondo: laboratorios y recreativas; la caída de 1983; las consolas japonesas; las consolas con discos; las portátiles; la computadora y los *mods*; el juego en línea; las tiendas, los independientes y el celular.
 - Historia por región: Latinoamérica, África, mundo árabe e Irán, China, India, Corea, Europa del este; con entrevistas de quienes los hicieron.
-- Cada género, uno por uno: de dónde sale, sus costumbres y sus juegos que marcaron (plataformas, disparos, rol, estrategia, aventura, lucha, carreras y deportes, rompecabezas, simulación, *roguelike*, terror, ritmo).
+- Cada género, uno por uno: de dónde sale, sus costumbres y sus juegos que marcaron (plataformas, disparos, rol, estrategia, aventura, lucha, carreras y deportes, rompecabezas, simulación, *roguelike*, terror, ritmo, arena de héroes, *battle royale*, *metroidvania*).
 - Un análisis de ejemplo completo, con capturas, registros y conclusión; y cómo se escribe una crítica.
 - Las corrientes a fondo: ludología, relato, proceduralismo, estudios culturales y de juego como sociedad.
 - Representación: cómo revisar un juego propio, con casos.
