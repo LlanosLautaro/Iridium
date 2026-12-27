@@ -47,7 +47,7 @@ En `recursos/plugins/iridium/skills/biblioteca/juegos/`. El número es el nombre
 | 22 | `graficos.md` | Gráficos y rendimiento | **Hecha (E-68).** Cómo se dibuja un cuadro, la matemática que hace falta, luz y sombra calculadas, materiales, el arte técnico como oficio, medir y que ande fluido | Decidir cómo se ve (9, 12) | `fluidez-y-guardado.md` |
 | 23 | `multijugador.md` | Jugar con otros | **Hecha (E-69).** Cooperar, competir, comunidades, economía entre jugadores; red, retraso, trampas, emparejar, moderar | La economía de adentro (2), cobrar (25) | — |
 | 24 | `produccion.md` | Producción y pruebas | **Hecha (E-70).** De la idea al lanzamiento: etapas, prototipos, alcance, equipo o una persona sola, documentos, probar con gente, investigar a los jugadores y sus datos, control de calidad | — | `borrador-jugable.md`, `pruebas-de-un-juego.md` |
-| 25 | `publicar.md` | Publicar y sostener | Cómo funciona la industria, financiar y tratar con editoras; público, difusión, tiendas y lo que pide cada plataforma, precio, formas de cobrar y su ética, derechos, edades, traducir, comunidad, actualizar | — | — |
+| 25 | `publicar.md` | Publicar y sostener | **Hecha (E-71).** Cómo funciona la industria, financiar y tratar con editoras; público, difusión, tiendas y lo que pide cada plataforma, precio, formas de cobrar y su ética, derechos, edades, traducir, comunidad, actualizar | — | — |
 
 ### Cuando dos materias tocan lo mismo
 | Tema | Quién cuenta qué |
@@ -114,11 +114,11 @@ Lo mismo, y a medida que baja pesa más el dato que la teoría:
 | 2 · Qué es jugar y contar | 1 historia y estudio, 3 el jugador, 21 programar, 4 controles y sensación, 6 narrativa, 7 personajes | hecha |
 | 3 · Lo que se ve | 8 niveles, 9 dirección de arte, 10 hacer el arte, 11 entornos, 12 luz y cámara, 13 animación | hecha |
 | 4 · Lo que responde | 14 efectos, 16 música, 17 interfaz, 18 combate, 19 IA de los personajes, 20 clima y sistemas | hecha |
-| 5 · Cómo se hace y llega | 22 gráficos, 23 jugar con otros, 24 producción, 25 publicar | falta la 25 |
+| 5 · Cómo se hace y llega | 22 gráficos, 23 jugar con otros, 24 producción, 25 publicar | hecha |
 
 Programar se adelantó por lo que encontró el mapa: la UPC y la UCM la dan desde primer año, y controles, animación e IA se apoyan en ella. Si una se frena, para a las que siguen: se arregla o se cancela primero.
 
-**Lo que cuesta,** medido en las tres primeras tandas: la primera, unos 13 minutos y 420 mil tokens por página con su evaluador; la segunda, unos 18 minutos y 500 mil; la tercera, lo mismo, con 540 mil (se cuenta el tamaño final de cada conversación, como en `research/investigar-con-que-modelo.md`, sin lo que se relee en cada paso ni los ayudantes que leen fuentes). Las 4 que faltan, a ese ritmo, serían unos 2 millones de tokens y algo más de una hora seguida.
+**Lo que cuesta,** medido en las tres primeras tandas: la primera, unos 13 minutos y 420 mil tokens por página con su evaluador; la segunda, unos 18 minutos y 500 mil; la tercera, lo mismo, con 540 mil (se cuenta el tamaño final de cada conversación, como en `research/investigar-con-que-modelo.md`, sin lo que se relee en cada paso ni los ayudantes que leen fuentes). Lo que gastó cada una de las dos últimas tandas está en el informe de su evaluador.
 
 **Antes del nivel 2, la biblioteca aparte (T-372):** con ella cada página trae su propia línea del índice, y un índice de cien líneas en un solo archivo deja de hacer falta.
 

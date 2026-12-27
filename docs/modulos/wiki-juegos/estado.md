@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cuatro primeras tandas están repasadas; la quinta (gráficos, jugar con otros, producción y publicar) espera el repaso del chat del proyecto.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. Los temas y los casos (T-378) esperan a la biblioteca aparte (T-372), que hace el frente Biblioteca.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -147,6 +147,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Publicar y sostener (E-71, 2026-12-27):** `juegos/publicar.md`, con su evaluador (`docs/evidencia/E-71.md`, dos vueltas; la segunda dio 14 de 16: fallaron el 1, por una frase sobre quién contesta la encuesta que sus fuentes no decían, corregida después y sin volver a mirar, y el 3, porque el reparto de Steam y el 12 % de Microsoft salen de la prensa y la página lo avisa); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para los temas: epicgames.com y unrealengine.com rechazan la descarga y se leen en web.archive.org; el libro de la OMPI a veces rechaza al lector; de PlayStation, GOG y el reparto de CrazyGames no se pudo leer nada.
 
+**El repaso de la tanda (2026-12-27, el chat del proyecto):** las cuatro contestan lo que se les pidió, respetan su fila y miden entre 263 y 297 líneas; jugar con otros, producción e interfaz ya enlazan a publicar. Lo corregido después de la última vuelta de cada evaluador se leyó en las páginas y está. En publicar queda sin fuente propia el reparto de Steam (2018) y el de Microsoft (2021), que salen de la prensa, y la página lo avisa. Para bajar a los temas: poco de celular, realidad virtual, granja y gestión en casi todas; ventas y contratos con editoras con una sola fuente; trabajo a distancia, gente según el tamaño del juego y atrasos, sin datos firmes. Precios, porcentajes y leyes de publicar cambian: se vuelven a leer antes de usarlos.
+
 ## Próximo paso
-Del chat del proyecto: repasar la quinta tanda (gráficos, jugar con otros, producción y publicar). Después, la biblioteca aparte (T-372) y recién entonces los temas (T-378).
+Esperar a la biblioteca aparte (T-372, del frente Biblioteca) y recién entonces bajar a los temas (T-378): la lista sale de «Temas que faltan» de cada página, y el chat del proyecto la ordena en tandas.
 **Leer antes:** `plan.md`.
