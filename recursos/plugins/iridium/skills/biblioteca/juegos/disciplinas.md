@@ -106,10 +106,10 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 |---|---|---|---|
 | **Producción:** plan, plazos, alcance, equipo, comunicación ([Producir y probar un juego](juegos/produccion.md), [Un borrador jugable](juegos/borrador-jugable.md)) | Estimaciones de todos | Orden y prioridades | Idea |
 | **Pruebas y calidad (QA):** buscar errores y probar con gente ([Producir y probar un juego](juegos/produccion.md), [Un jugador automático](juegos/pruebas-de-un-juego.md)) | Versiones que se puedan jugar | Fallos y dudas, a quien toque | Preproducción y sobre todo al final |
-| **Negocio y finanzas:** cómo funciona la industria, modelo de cobro, presupuesto, presentar la idea y tratar con editoras (las empresas que financian y venden) | Alcance y público | Con qué y para qué se paga | Idea |
-| **Marketing y distribución:** tiendas, página, difusión | Capturas, mensaje y fecha | Gente que llega al juego | Antes de terminar |
-| **Legal:** derechos, contratos, edades | Lista de lo que se usa y de quién es | Que se pueda publicar | Idea y final |
-| **Localización:** traducir y adaptar | Textos separados del código | El juego en otros idiomas | Final |
+| **Negocio y finanzas:** cómo funciona la industria, modelo de cobro, presupuesto, presentar la idea y tratar con editoras (las empresas que financian y venden) ([Publicar y sostener un juego](juegos/publicar.md)) | Alcance y público | Con qué y para qué se paga | Idea |
+| **Marketing y distribución:** tiendas, página, difusión ([Publicar y sostener un juego](juegos/publicar.md)) | Capturas, mensaje y fecha | Gente que llega al juego | Antes de terminar |
+| **Legal:** derechos, contratos, edades ([Publicar y sostener un juego](juegos/publicar.md)) | Lista de lo que se usa y de quién es | Que se pueda publicar | Idea y final |
+| **Localización:** traducir y adaptar ([Publicar y sostener un juego](juegos/publicar.md)) | Textos separados del código | El juego en otros idiomas | Final |
 | **Comunidad y soporte:** atender a quienes juegan, actualizar | Un juego publicado | Pedidos y fallos de la calle | Después |
 
 ### Mirar los juegos
@@ -188,10 +188,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Las carreras y estudios miran sobre todo a Europa y Norteamérica y a equipos con computadora; no se revisaron planes de Asia, África ni Brasil.
 
 ## Temas que faltan
-- Publicar y sostener: tiendas, precio y comunidad.
-- Negocio y finanzas: cómo funciona la industria, formas de cobrar y editoras.
-- Marketing y distribución: cómo llega un juego a la gente.
-- Legal y localización: derechos, edades y traducción.
 
 ## Dónde buscar más
 - El marco de la IGDA, con los temas de cada área: https://web.archive.org/web/20101231013823/http://wiki.igda.org/images/e/ee/Igda2008cf.pdf

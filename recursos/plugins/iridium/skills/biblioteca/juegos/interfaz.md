@@ -196,7 +196,7 @@ Un **patrón oscuro** (*dark pattern*) es diseño que sirve a quien hace el jueg
 
 - **Caso:** Estados Unidos obligó a Epic a devolver [245 millones de dólares](https://www.ftc.gov/news-events/news/press-releases/2023/03/ftc-finalizes-order-requiring-fortnite-maker-epic-games-pay-245-million-tricking-users-making) (2023): en *Fortnite*, botones confusos hacían comprar con un solo toque. Desde entonces no puede cobrar sin consentimiento claro.
 - **Europa:** las autoridades de consumo publicaron en 2025 [principios sobre monedas virtuales](https://commission.europa.eu/news-and-media/news/european-commission-hosts-stakeholders-talks-application-cpc-networks-key-principles-games-virtual-2025-06-03_en): precio claro, no obligar a comprar moneda, respetar el arrepentimiento y cuidar a los chicos. Son la posición de las autoridades, no una ley nueva.
-- **El límite (deducción):** ¿la persona elegiría lo mismo si entendiera todo con calma? Lo que exige cada tienda es de publicar.
+- **El límite (deducción):** ¿la persona elegiría lo mismo si entendiera todo con calma? Lo que exige cada tienda, en [Publicar y sostener un juego](juegos/publicar.md).
 
 ## Género, aparato y equipo
 | Caso | Qué pesa |
@@ -256,7 +256,7 @@ Un **patrón oscuro** (*dark pattern*) es diseño que sirve a quien hace el jueg
 - **Accesibilidad a fondo,** por sentido y por género. Casos: paquetes de opciones, narrador, rótulos de sonido.
 - **Subtítulos.** Casos: estilos de varios juegos.
 - **Interfaz en celular y en realidad virtual.** Casos: controles táctiles, paneles en el visor.
-- **Ética de la tienda:** con publicar y vender. Casos: la compra con un toque de *Fortnite*, las monedas virtuales.
+- **Ética de la tienda:** con [Publicar y sostener un juego](juegos/publicar.md). Casos: la compra con un toque de *Fortnite*, las monedas virtuales.
 - **Animación y sonido de la interfaz:** tiempos, respuesta y jugosidad. Casos: el sonido de un menú, un premio al subir de nivel.
 - **Probar la interfaz:** con [producción y pruebas](juegos/produccion.md). Casos: *Apex Legends* sin micrófono, buscar un objeto en un menú con cronómetro.
 

@@ -17,7 +17,7 @@
 - **Mirar sin ayudar** enseña más que preguntar si les gustó.
 
 ## Qué es producir y qué hace quien produce
-Quien produce (*producer*) no diseña ni programa por oficio: cuida que las partes lleguen a tiempo y encajen. El manual de Chandler reparte eso en [prototipo, requisitos, armar el equipo, hacer el juego y entregarlo](https://www.routledge.com/The-Game-Production-Toolbox/Chandler/p/book/9781138341708), con calendario, presupuesto, contrataciones, trabajo encargado afuera, pruebas y clasificación por edades. En un equipo de una persona, ese puesto sigue existiendo: es la hora de la semana en que se mira el plan (**deducción**). Financiar, tiendas, difusión y precio son de «Publicar y sostener», que todavía no tiene página. Qué hace cada disciplina, en [el mapa](juegos/disciplinas.md).
+Quien produce (*producer*) no diseña ni programa por oficio: cuida que las partes lleguen a tiempo y encajen. El manual de Chandler reparte eso en [prototipo, requisitos, armar el equipo, hacer el juego y entregarlo](https://www.routledge.com/The-Game-Production-Toolbox/Chandler/p/book/9781138341708), con calendario, presupuesto, contrataciones, trabajo encargado afuera, pruebas y clasificación por edades. En un equipo de una persona, ese puesto sigue existiendo: es la hora de la semana en que se mira el plan (**deducción**). Financiar, tiendas, difusión y precio son de [Publicar y sostener un juego](juegos/publicar.md). Qué hace cada disciplina, en [el mapa](juegos/disciplinas.md).
 
 ## Las palabras
 | Palabra | Qué quiere decir |

@@ -148,7 +148,7 @@ Cuando se pueden pasar cosas, hay mercado. El dinero del juego [entra por **grif
 - **Comerciar puede vaciar el juego.** *Diablo III* [cerró sus casas de subastas en 2014](https://www.pcgamer.com/diablo-3-closing-real-money-gold-auction-houses-blizzard-says/): comprar era más fácil que conseguir matando monstruos.
 - **Mercado negro:** vender oro o cuentas por dinero real, juntados a mano por gente a sueldo o con programas. Quien junta oro para vender [acelera la inflación](https://en.wikipedia.org/wiki/Virtual_economy). *RuneScape* [limitó el comercio en 2007 para frenarlo](https://runescape.wiki/w/Trade_limit) y [lo devolvió en 2011 tras una votación](https://www.gamedeveloper.com/game-platforms/1-2m-em-runescape-em-players-vote-to-restore-pvp-free-trade-features): la cura también dolía.
 - **Estafas:** una ventana donde [los dos confirman y el intercambio es automático](https://www.gamedeveloper.com/design/game-design-patterns-for-building-friendships) las evita.
-- Cobrar con dinero es de «Publicar y sostener», que todavía no tiene página.
+- Cobrar con dinero es de [Publicar y sostener un juego](juegos/publicar.md).
 
 ## Comunidades y moderar
 - **Herramientas mínimas:** silenciar, bloquear, denunciar (con la prueba adjunta), reglas escritas a la vista y sanciones graduadas que expliquen el motivo (**deducción**). Dar a quien denuncia una respuesta.
