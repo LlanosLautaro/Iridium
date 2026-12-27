@@ -58,8 +58,8 @@
 
 ## En qué estamos ahora
 **2026-12-27, lo que Iridium le escribe a un frente se ve como suyo (T-360):** una línea gris que se toca para leer el encargo entero. Entra con la próxima versión.
-**2026-12-27, dos guías de juegos más en la Biblioteca (T-364):** cómo diseñar un mapa y qué se decide en esqueletos y animaciones. Entran con la próxima versión.
 **2026-12-27, cuántas IA trabajan, en la barra de abajo (T-373, D-428, tu R-239):** un robot con el total; al tocarlo, cuáles son en cada proyecto y qué hace cada una, y un clic abre ese chat. Entra con la próxima versión.
+**2026-12-27, la biblioteca aparte, definida (T-372, D-429, D-430):** una carpeta tuya que corrige la IA de cualquier proyecto, con vuelta atrás, y un zip que sale solo cuando tocas Publicar. Construirla espera tu Q-587.
 **2026-12-27, En paralelo y Biblioteca, listos para avanzar solos:** sus rutas quedaron en orden y en pasos de una sesión, con los pedidos de tus otros proyectos adentro (T-355, T-357, T-370, T-371, T-363). Los dos frentes van primero para lo mediano y lo grande. Solo construir la biblioteca aparte espera tu respuesta en Q-587.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -149,13 +149,13 @@
   C) Solo capturas, como ahora — no construyo nada; para girar un modelo entras al plugin y lo buscas tú
 - **Q-587 — Cuando una IA suma o corrige algo en la biblioteca, ¿entra directo o espera tu visto bueno?**
   Tipo: decisión · Frente: Biblioteca
-  Decide: Cómo entra a tu biblioteca lo que escribe la IA de cualquiera de tus proyectos. Lo demás ya lo dijiste: aparte de Iridium, editable desde otros proyectos y con su zip en las releases. Con tu respuesta la construyo sola; hasta entonces avanzan la definición y las guías de juegos.
-  Contexto: Sale de tu comentario del 2026-12-27 en T-372 y de T-362 (que lo investigado en un proyecto sirva a los demás). En las tres se guarda la versión anterior de cada entrada, y nada se publica en las releases sin que tú saques una versión.
+  Decide: Cómo entra a tu biblioteca lo que escribe la IA de cualquiera de tus proyectos. Lo demás ya lo dijiste: aparte de Iridium, editable desde otros proyectos y con su zip en las releases. Con tu respuesta la construyo sola; hasta entonces avanzan el framework más liviano y las guías de juegos.
+  Contexto: Sale de tu comentario del 2026-12-27 en T-372 y de T-362 (que lo investigado en un proyecto sirva a los demás). En las tres se guarda la versión anterior de cada entrada, y nada llega a las releases, que son públicas, sin que toques Publicar. Una entrada la leen todas tus IA, así que un error entra en todos los proyectos hasta que se corrige. Cómo funciona, en `modulos/plantillas/definicion-biblioteca-aparte.md` › En pocas palabras.
   Opciones:
   A) Entra directo y lo ves después (recomendada: no te frena, y se puede deshacer) — cada cambio queda en una lista con quién lo hizo y un botón para volver atrás; una guía floja puede usarse en otro proyecto antes de que la mires
   B) Lo nuevo entra directo; corregir algo que ya estaba espera tu sí — las guías nuevas sirven enseguida y nadie cambia sin ti una que ya usas; te llegan algunas aprobaciones
   C) Todo espera tu sí — nada entra sin que lo mires; lo que investiga un proyecto no les sirve a los demás hasta que lo apruebes
 
 ## Próximo paso
-T-355, del frente En paralelo (la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar), y T-372, de Biblioteca (definir la biblioteca aparte de Iridium); después, la ruta de cada uno en orden. Esperan tus respuestas Q-587 (cómo entra lo que escribe una IA en la biblioteca), Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-586 (los modelos 3D); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular. Sola y mediana, del Núcleo: la ronda de UX por el cierre de Biblioteca (T-359).
+T-355, del frente En paralelo (la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar), y T-363, de Biblioteca (que el framework cargue lo justo); después, la ruta de cada uno en orden. Esperan tus respuestas Q-587 (cómo entra lo que escribe una IA en la biblioteca), Q-549 (grabar ideas habladas), Q-552 (plugins que guardan cambios), Q-554 (documentos y maquetas en el celular) y Q-586 (los modelos 3D); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-561, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular. Sola y mediana, del Núcleo: la ronda de UX por el cierre de Biblioteca (T-359).
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso o `modulos/plantillas/estado.md` › Próximo paso, según el frente.

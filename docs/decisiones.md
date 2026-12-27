@@ -344,6 +344,8 @@
 | D-426 | 2026-12-26 | En paralelo | 10 | El reloj del chat muestra solo las conversaciones del hilo que se ve | vigente |
 | D-427 | 2026-12-26 | Enlaces | 10 | Un enlace sin proyecto es general: lo ven todos los proyectos | vigente |
 | D-428 | 2026-12-27 | general | 10 (T-373) | La barra de abajo dice cuántas IA trabajan, con la lista por proyecto | vigente |
+| D-429 | 2026-12-27 | Biblioteca | 10 (T-372) | La biblioteca vive en la carpeta Iridium, con Iridium como único escritor, y las IA la corrigen con el conector | vigente |
+| D-430 | 2026-12-27 | Biblioteca | 10 (T-372) | El zip de la biblioteca sale solo con el clic en Publicar, y ponerla al día no toca lo que cada uno cambió | vigente |
 
 ---
 
@@ -7581,3 +7583,43 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Con varios frentes a la vez, las pestañas dicen cuántas trabajan pero no cuáles, y había que entrar a cada proyecto.
 
 **Consecuencias:** Precisa D-108: la barra sigue sin ruido, porque el ícono no está cuando nada trabaja. Sale de los mismos datos que las pestañas y las tarjetas, así que los números coinciden.
+
+## D-429 — La biblioteca vive en la carpeta Iridium, con Iridium como único escritor, y las IA la corrigen con el conector
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** Biblioteca
+- **Hito o paso:** 10 (T-372)
+- **Estado:** vigente
+
+**Contexto:** En T-372 el usuario pidió la biblioteca totalmente aparte de Iridium, editable desde otros proyectos. Hoy viaja dentro de la app y desde un proyecto solo se lee.
+
+**Opciones consideradas:**
+1. En la carpeta Iridium, al lado de Ideas y Skills (elegida): a la vista, se respalda con lo demás y queda fuera de todo repo
+2. En los datos de Iridium (%APPDATA%): no se ve y lo que se pierde ahí no se respalda
+3. Un repo de git propio: historial y dos PC gratis, pero pide git en cada PC y resolver choques a mano
+
+**Decisión:** Carpeta `Biblioteca` en la carpeta Iridium. Solo Iridium escribe: la IA de cualquier proyecto suma y corrige con `biblioteca_guardar`, que rechaza el cambio si la entrada cambió desde que la leyó, y pasa el control y el repaso de privacidad antes de escribir. Cada versión anterior queda guardada y se puede volver. La línea del índice pasa a ser un dato de la entrada (`**Resumen:**`) y la skill `biblioteca` queda como puerta al conector. Borrar lo hace solo el usuario.
+
+**Motivo:** Un solo escritor hace que dos IA no se pisen por regla del código, y sin índice compartido no hay un archivo donde choquen siempre.
+
+**Consecuencias:** Reemplaza dónde vive según D-228 cuando se construya. Si un cambio entra directo o espera el visto bueno lo decide Q-587. Lo que se cambia en otra PC del usuario no llega a la que publica. Detalle: `modulos/plantillas/definicion-biblioteca-aparte.md`.
+
+## D-430 — El zip de la biblioteca sale solo con el clic en Publicar, y ponerla al día no toca lo que cada uno cambió
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** Biblioteca
+- **Hito o paso:** 10 (T-372)
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió el zip en las releases, actualizable desde Iridium. El repo es público (D-132) y cada versión en uso se publica sola (T-132): un zip automático subiría a internet lo que escribió una IA sin que nadie lo mire, contra lo que promete Q-587.
+
+**Opciones consideradas:**
+1. Publicar con un clic, y cada versión de Iridium lleva lo último publicado (elegida): nada sale sin el usuario y no hace falta versión nueva de la app
+2. El zip se arma solo con cada versión: sin clics, pero publica cambios que el usuario no vio
+3. Una release aparte para la biblioteca: se separa más, pero se mezcla con las versiones de la app y con la limpieza de las viejas
+
+**Decisión:** Publicar pasa el control y el repaso de privacidad y sube `biblioteca.zip` y `biblioteca.json` a la última versión de Iridium; las siguientes, y el instalador, llevan ese mismo zip hasta el próximo Publicar. Van solo las entradas y sus archivos, nunca el historial. Las otras copias lo bajan solas y comparan la entrada propia, la última publicada que entró y la nueva: lo que el usuario tocó queda, y la nueva espera a que elija.
+
+**Motivo:** Lo público se decide a propósito, y una actualización no puede perder trabajo.
+
+**Consecuencias:** `tools/publicar.ts` y `tools/instalador.ts` suman el zip. Si falta o no pasa el repaso, la app se publica igual con el último bueno. Detalle: `modulos/plantillas/definicion-biblioteca-aparte.md` › Qué va en el zip y cómo se publica.

@@ -9,7 +9,7 @@
 | Paso | Estado | Documento |
 |---|---|---|
 | 1. Propuesta | hecho (Q-324 y Q-325, D-208 y D-209) | `propuesta.md` |
-| 2. Definición | en curso: la de las recetas, hecha (Q-326, A); la de la biblioteca, aprobada (Q-350, D-228) | `definicion.md`, `definicion-biblioteca.md` |
+| 2. Definición | en curso: la de las recetas, hecha (Q-326, A); la de la biblioteca, aprobada (Q-350, D-228); la de la biblioteca aparte, escrita (T-372; espera Q-587) | `definicion.md`, `definicion-biblioteca.md`, `definicion-biblioteca-aparte.md` |
 | 3. Investigación | hecho (S-9: la receta anda en otra app) | `investigacion.md` |
 | 4. UX | hecho: las recetas no tienen pantallas; ver la biblioteca desde Iridium, con un ícono propio (Q-357, D-236) | `ux-biblioteca.md` |
 | 5. Diseño técnico | descartado (el cambio de `Solo si:` es chico; va en el log de PL-I1) | — |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**La biblioteca aparte, definida (2026-12-27, avance solo):** `definicion-biblioteca-aparte.md`. Vive en una carpeta tuya al lado de Ideas y Skills, la IA de cualquier proyecto la corrige con el conector y toda versión anterior se recupera (D-429). El zip sale solo cuando tocas Publicar, porque el repositorio es público y cada versión de Iridium se publica sola; lo que cambiaste nunca se pisa (D-430). Construirla espera Q-587; sigue T-363.
 **PL-I14 hecha (2026-12-27, avance solo):** dos guías más en la parte de juegos, diseñar un mapa y esqueletos y animaciones. T-364 hecho. Sigue definir la biblioteca aparte (T-372).
 **2026-12-27, la ruta ordenada para que avance sola:** la biblioteca aparte y las guías quedaron en pasos de una sesión. Entraron dos pedidos aprobados que no estaban en la ruta, T-370 y T-371, y T-363, que convierte el framework en el índice de las guías. Lo único que espera algo tuyo es construir la biblioteca aparte (Q-587).
 **Cerrado el 2026-12-26 (1.19.0, avance solo).** El repaso de los catálogos vivos encontró y arregló tres cosas: con el contraste alto de Windows los cuatro estilos se veían iguales, con la letra agrandada en una ventana chica la tarjeta de ejemplo se cortaba, y un archivo mal escrito desaparecía sin aviso. El frente sigue recibiendo trabajo: lo que enseñe el juego en marcha y, si la apruebas, usar un estilo en un proyecto (T-318).
@@ -100,8 +101,9 @@
 - [x] La parte de juegos: lo propio de un juego (historia, arte, mundo, motor), partiendo de lo que ya aprendió el juego en marcha (T-149, PL-I13, D-399)
 - [x] La calidad de los catálogos vivos y cerrar el frente
 - [x] Sumar las dos guías de juegos que ya hizo un proyecto: diseñar un mapa, y esqueletos y animaciones (T-364, PL-I14)
-- [ ] Definir la biblioteca aparte: dónde vive, cómo se pone al día sin pisar lo tuyo, cómo la editan otras IA y qué va en el zip (T-372, mediano, sola)
+- [x] Definir la biblioteca aparte: dónde vive, cómo se pone al día sin pisar lo tuyo, cómo la editan otras IA y qué va en el zip (T-372, D-429, D-430; `definicion-biblioteca-aparte.md`)
 - [ ] Sacar la biblioteca de la app a su carpeta, con la versión anterior de cada entrada (T-372, Q-587, mediano, sola)
+- [ ] Las maquetas de la lista de cambios, las versiones de una entrada y Publicar (T-372, Q-587, chico, sola)
 - [ ] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, Q-587, mediano, sola)
 - [ ] El zip de la biblioteca junto con las releases, y que Iridium la ponga al día (T-372, Q-587, mediano, sola)
 - [ ] Que el framework cargue lo justo y sea el índice de las guías (T-363, mediano, sola)
@@ -117,6 +119,8 @@
 | `02-definicion.md` › Glosario | Receta | D-208 | sí |
 | `05-arquitectura.md` › Spikes | S-9 | — | sí |
 | `02-definicion.md` › Glosario | Biblioteca, Entrada | D-228 | sí |
+| `02-definicion.md` › Glosario | Biblioteca: en su carpeta, no en la app | D-429 | no: al construirla |
+| `05-arquitectura.md` › Datos y Seguridad | La carpeta `Biblioteca`, su único escritor y el zip publicado | D-429, D-430 | no: al construirla |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -372,5 +376,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Definir la biblioteca aparte (T-372), con tu comentario del 2026-12-27. Construirla espera Q-587; mientras tanto siguen T-363 y las guías de juegos, una por sesión, investigadas con sus fuentes. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
-**Leer antes:** `definicion-biblioteca.md` › La forma de una entrada, si se suma una; entero, para T-372. De `trabajo.md`, el `T-n` del paso.
+T-363: que el framework cargue lo justo y sea el índice de las guías. La biblioteca aparte ya está definida (T-372) y construirla espera Q-587; después de T-363 siguen las guías de juegos, una por sesión, investigadas con sus fuentes. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+**Leer antes:** `definicion-biblioteca.md` › La forma de una entrada, si se suma una; `definicion-biblioteca-aparte.md`, para T-372. De `trabajo.md`, el `T-n` del paso.
