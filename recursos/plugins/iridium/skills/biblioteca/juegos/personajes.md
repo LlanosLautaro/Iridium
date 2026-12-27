@@ -100,7 +100,7 @@ Estas clases son un [modelo de consejos para escribir](https://www.dabblewriter.
 
 - **Enemigos.** En *Pac-Man*, cuatro fantasmas iguales de forma se distinguen por color y conducta: uno persigue, otro apunta adelante, otro hace de espejo y [el cuarto va al azar](https://www.engadget.com/2011/03/03/pac-man-creator-reminisces-about-classic-game-design-calls-for/). Toru Iwatani defendió, con una encuesta, que fueran de colores distintos. La mezcla y las reglas de un combate son de otra materia; cómo decide cada uno, de IA.
 - **Compañeros.** Naughty Dog hizo que los enemigos no descubrieran a Ellie, porque [un compañero que delata rompe la relación](https://www.gamedeveloper.com/design/video-ellie-s-buddy-ai-in-i-the-last-of-us-i-) (se sacrificó realismo). Irrational hizo que Elizabeth [no solo siguiera](https://gameinformer.com/b/news/archive/2014/03/18/by-your-side-irrational-discusses-how-it-kept-players-connected-with-elizabeth): se adelanta, mira cosas, y suspira para que mires lo que encontró.
-- **Vendedores.** El artista Masaki Yamanaka pensó al buhonero como [una tienda con forma de persona](https://en.wikipedia.org/wiki/Merchant_%28Resident_Evil%29), que se puede poner en cualquier parte del mapa: la función dio el personaje.
+- **Vendedores.** Según el artículo sobre el buhonero, que cita a su artista, Masaki Yamanaka, está pensado como [una tienda con forma de persona](https://en.wikipedia.org/wiki/Merchant_%28Resident_Evil%29), que se puede poner en cualquier parte del mapa: la función dio el personaje.
 - **Extras.** Guerrilla llamó [«un fracaso»](https://www.gamedeveloper.com/marketing/adding-texture-to-the-people-and-places-of-horizon-forbidden-west) a la gente del primer *Horizon*: parecía puesta ahí, y todas las tribus se movían igual. En el segundo, cada tribu tiene gestos propios (una se sienta pegada al hablar).
 - **Multitudes.** *Unity* gasta según la distancia: lejos, [figuras muy simples que casi no reaccionan; cerca, hasta 40 que sí](https://game.watch.impress.co.jp/docs/news/20150307_691715.html) (en japonés).
 
@@ -111,7 +111,7 @@ Estas clases son un [modelo de consejos para escribir](https://www.dabblewriter.
 - **Deducción:** con máquinas y animales, elige dos o tres señales (un sonido, una postura, una luz) y repítelas siempre para lo mismo.
 
 ## El diseño visual
-Acá, qué dice; dibujarlo y modelarlo es de hacer el arte, y el estilo, de dirección de arte.
+Acá, qué dice; dibujarlo y modelarlo es de hacer el arte, el estilo y la composición, de dirección de arte, y cómo se ilumina, de luz y cámara.
 
 - **Silueta.** En negro, ¿se sabe quién es? El manual de Valve para *Team Fortress 2* (acción en 3D, estilo caricatura) quiere que en combate se lea en orden [bando, después clase (el tipo de combatiente) y después el arma](https://cdn.fastly.steamstatic.com/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2_Slides.pdf); la clase, por silueta y proporciones distintas.
 - **El tamaño en pantalla manda.** Mario nació en 16 por 16 puntos: el bigote evitaba dibujar la boca y la gorra, el pelo ([Miyamoto](https://nintendo.co.uk/Iwata-Asks/Iwata-Asks-New-Super-Mario-Bros-Wii/Volume-1/2-The-Reason-Mario-Wears-Overalls/2-The-Reason-Mario-Wears-Overalls-210759.html)). Un límite bien resuelto se vuelve identidad.

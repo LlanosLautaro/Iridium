@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay nueve hechas: los mundos, la primera tanda, el mapa (`juegos/disciplinas.md`), el diseño de juegos (`juegos/diseno-de-juegos.md`) y el sonido (`juegos/sonido.md`), y cinco de la segunda, el estudio de los juegos (`juegos/estudio-de-juegos.md`), el jugador (`juegos/jugador.md`), programar (`juegos/programacion.md`) los controles (`juegos/controles-y-sensacion.md`) y la narrativa (`juegos/narrativa.md`). Falta una de esa tanda: los personajes.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay diez hechas: los mundos, la primera tanda, el mapa (`juegos/disciplinas.md`), el diseño de juegos (`juegos/diseno-de-juegos.md`) y el sonido (`juegos/sonido.md`), y los seis de la segunda, el estudio de los juegos (`juegos/estudio-de-juegos.md`), el jugador (`juegos/jugador.md`), programar (`juegos/programacion.md`), los controles (`juegos/controles-y-sensacion.md`), la narrativa (`juegos/narrativa.md`) y los personajes (`juegos/personajes.md`). La segunda tanda está completa: toca repasarla y encargar la tercera.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -29,7 +29,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] El diseño de juegos en general: sus reglas, marcos, dificultad y equilibrio, con casos de juegos (T-377, mediano, sola)
 - [x] El sonido en general: qué hace, sus familias, cómo responde y cómo se comprueba, también para quien no oye (T-377, mediano, sola)
 - [x] Repasar la primera tanda, corregir el plan y encargar la que sigue (T-377, chico, sola)
-- [ ] Qué es jugar y contar: la historia de los juegos, el jugador, programar, los controles y la sensación, la narrativa, los personajes (T-377, grande, sola)
+- [x] Qué es jugar y contar: la historia de los juegos, el jugador, programar, los controles y la sensación, la narrativa, los personajes (T-377, grande, sola)
 - [ ] Lo que se ve: niveles, dirección de arte, hacer el arte, entornos, luz y cámara, animación (T-377, grande, sola)
 - [ ] Lo que responde: los efectos, la música, la interfaz, el combate, la IA de los personajes, el clima y los sistemas (T-377, grande, sola)
 - [ ] Cómo se hace y llega: gráficos, jugar con otros, producción, publicar (T-377, grande, sola)
@@ -43,7 +43,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | ID | Objetivo | Estado |
 |---|---|---|
 | WJ-I1 | La primera tanda: el mapa, el diseño de juegos y el sonido (T-377) | hecho |
-| WJ-I2 | La segunda tanda: la historia, el jugador, programar, los controles, la narrativa y los personajes (T-377) | en curso |
+| WJ-I2 | La segunda tanda: la historia, el jugador, programar, los controles, la narrativa y los personajes (T-377) | hecho |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -94,6 +94,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **La historia y la narrativa (E-47, 2026-12-27):** `juegos/narrativa.md`, con su evaluador (`docs/evidencia/E-47.md`, dos vueltas; dos detalles menores de la segunda se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33).
 
+**Los personajes (E-48, 2026-12-27):** `juegos/personajes.md`, con su evaluador (`docs/evidencia/E-48.md`, dos vueltas; dos observaciones menores de la segunda se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Esa prueba busca «pruebas» y solo mira los primeros ocho resultados: una línea del índice que diga «comprueba» puede empujar afuera a la receta de pruebas de un juego.
+
 ## Próximo paso
-Los personajes (`juegos/personajes.md`), la última página de la segunda tanda (`plan.md` › Las materias, fila 7). Al terminar, el chat del proyecto repasa y encarga la tercera.
+Repasar la segunda tanda (`plan.md` › En qué orden y cuántas a la vez), corregir el plan y encargar la tercera, empezando por los niveles (`plan.md` › Las materias, fila 8).
 **Leer antes:** `plan.md`.
