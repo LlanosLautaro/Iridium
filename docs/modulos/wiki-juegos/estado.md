@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay veintidós hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación, los efectos visuales, la música, la interfaz, el combate, la IA de los personajes y el clima con los sistemas. Las cuatro primeras tandas están repasadas; la quinta, cómo se hace y llega, está en la cola.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay veintitrés hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación, los efectos visuales, la música, la interfaz, el combate, la IA de los personajes, el clima con los sistemas y los gráficos con el rendimiento. Las cuatro primeras tandas están repasadas; de la quinta, cómo se hace y llega, están los gráficos y faltan jugar con otros, producción y publicar.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -139,6 +139,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 ### WJ-I5 — La quinta tanda
 **Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
 
+**Los gráficos y el rendimiento (E-68, 2026-12-27):** `juegos/graficos.md`, con su evaluador (`docs/evidencia/E-68.md`, dos vueltas; la segunda dio 14 de 15: falló el 14 por un desacuerdo sobre la luz horneada que no lo era, se quitó junto con sus detalles menores y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: unrealengine.com, itch.io y realtimerendering.com rechazan la lectura, a los evaluadores además techraptor, twistedvoxel y amd.com; el PDF de ggxrd.com no baja.
+
 ## Próximo paso
-La quinta tanda va por encargos, de a una: gráficos, jugar con otros, producción y publicar (filas 22 a 25 de `plan.md` › Las materias). Al terminar, el chat del proyecto la repasa; después, la biblioteca aparte (T-372) y recién entonces los temas (T-378).
+La quinta tanda va por encargos, de a una: jugar con otros, producción y publicar (filas 23 a 25 de `plan.md` › Las materias). Al terminar, el chat del proyecto la repasa; después, la biblioteca aparte (T-372) y recién entonces los temas (T-378).
 **Leer antes:** `plan.md`.
