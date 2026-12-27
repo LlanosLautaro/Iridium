@@ -41,7 +41,7 @@ No hace falta que quien dirige las calcule; sí saber para qué está cada una.
 | **Cinemática y dinámica** (cómo se mueve algo y qué fuerzas lo empujan) | Saltos, caídas, choques, proyectiles; los capítulos 11 y 12 del [*3D Math Primer*](https://gamemath.com/book/) |
 | **Azar con semilla** (números que parecen al azar y salen iguales con la misma semilla) | Repetir un mundo, una partida o un error: [la misma semilla da la misma serie](https://docs.godotengine.org/en/stable/tutorials/math/random_number_generation.html) |
 
-La matemática de dibujar (proyectar, iluminar) es de la materia de gráficos.
+La matemática de dibujar (proyectar, iluminar) es de [Los gráficos y el rendimiento](juegos/graficos.md).
 
 **Los números pierden precisión lejos del centro.** Las posiciones se guardan con decimales limitados: lejos del punto cero del mundo las cosas pueden [temblar y fallar la física](https://docs.godotengine.org/en/stable/tutorials/physics/large_world_coordinates.html). La documentación de Godot 4.8 recomienda, en precisión normal, no pasar de unos 2.000 a 4.000 metros en primera persona y 4.000 a 8.000 en tercera. Las salidas cuestan (guardar las posiciones con el doble de cifras, o correr el mundo para que el jugador siga cerca del centro). [Unreal 5](https://dev.epicgames.com/documentation/en-us/unreal-engine/large-world-coordinates-in-unreal-engine-5) suma ese modo de doble precisión, que su propia documentación de la 5.9 marca como «beta» (todavía en prueba). **Consecuencia:** el tamaño del [mundo](juegos/mundos.md) se decide con esto a la vista.
 

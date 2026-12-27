@@ -6,7 +6,7 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-27
 
-**Qué está probado:** nada se midió en un juego propio. **Deducción:** marca lo que sacamos nosotros, sin fuente. Cómo se ve todo lo decide [Dirección de arte](juegos/direccion-de-arte.md); acá, qué hacen la luz y el encuadre. Cómo hace la máquina las cuentas de la luz es de gráficos, otra materia.
+**Qué está probado:** nada se midió en un juego propio. **Deducción:** marca lo que sacamos nosotros, sin fuente. Cómo se ve todo lo decide [Dirección de arte](juegos/direccion-de-arte.md); acá, qué hacen la luz y el encuadre. Cómo hace la máquina las cuentas de la luz es de [Los gráficos y el rendimiento](juegos/graficos.md).
 
 ## En corto
 - **La luz primero tiene que dejar jugar** (ver, distinguir, saber por dónde ir) y después emocionar (**deducción**).
@@ -98,7 +98,7 @@ Robert Yang, diseñador de niveles, insiste: [el fuego no desapareció, cambió 
 - **Comprobarlo en pantallas malas:** ajuste de brillo al empezar, mostrando una figura que casi no se ve (**deducción:** es costumbre).
 
 ## Niebla y aire
-La niebla separa planos y da distancia: lo lejano se ve pálido ([Los entornos](juegos/entornos.md) › Fondos y capas en 2D). También **esconde**: *Silent Hill* usó [niebla y oscuridad para tapar los límites de la consola](https://en.wikipedia.org/wiki/Silent_Hill_(video_game)) y de ahí salió buena parte de su misterio. Rayos visibles, humo y polvo hacen que la luz se vea en el aire; cómo se arman es de [efectos](juegos/impacto-de-balas-y-golpes.md) y gráficos.
+La niebla separa planos y da distancia: lo lejano se ve pálido ([Los entornos](juegos/entornos.md) › Fondos y capas en 2D). También **esconde**: *Silent Hill* usó [niebla y oscuridad para tapar los límites de la consola](https://en.wikipedia.org/wiki/Silent_Hill_(video_game)) y de ahí salió buena parte de su misterio. Rayos visibles, humo y polvo hacen que la luz se vea en el aire; cómo se arman es de [efectos](juegos/impacto-de-balas-y-golpes.md) y [gráficos](juegos/graficos.md).
 
 ## Exposición y el ojo que se acostumbra
 El ojo tarda [unos 5 minutos en acostumbrarse de la oscuridad a la luz y 20 a 30 de la luz a la oscuridad](https://en.wikipedia.org/wiki/Adaptation_(eye)). Los juegos lo imitan en segundos con [exposición automática](https://dev.epicgames.com/documentation/en-us/unreal-engine/auto-exposure-in-unreal-engine): al salir de una cueva todo quema y se corrige; se puede fijar a mano. **Deducción:** automática para lugares con saltos de luz; fija en juegos de precisión o en 2D, donde un cambio de brillo parece un error.
@@ -248,7 +248,7 @@ Quien no programa puede pedirlo y mirarlo (**deducción**):
 - **Escenas:** cuándo, cuánto duran, saltarlas; con un solo plano. Casos: *Half-Life*, *God of War*.
 - **Modo foto.** Casos: uno en 3D y *A Highland Song*.
 - **Luz y emoción:** qué está medido y qué es costumbre. Casos: una misma sala en cálido y en frío.
-- **Sombras:** qué dan, cuáles hacer y cuánto cuestan (con gráficos). Casos: sombra bajo los pies, una linterna.
+- **Sombras:** qué dan, cuáles hacer y cuánto cuestan (con [gráficos](juegos/graficos.md)). Casos: sombra bajo los pies, una linterna.
 - **Ángulos, montaje y eje:** cuándo sirven en una escena. Casos: una conversación entre dos.
 - **Destellos, color y contraste:** cómo se revisan y qué ajustes ofrecer. Casos: una explosión, un menú, un filtro de daltonismo.
 - **Luz y cámara en el celular y en competitivo:** pantalla chica, sol y legibilidad. Casos: un juego de celular, un duelo en línea.

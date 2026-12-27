@@ -77,7 +77,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 | **Animación:** cuerpo, manos, cara ([La animación en un videojuego](juegos/animacion.md), [Esqueletos y animaciones](juegos/esqueletos-y-animaciones.md), [Manos y armas](juegos/manos-y-armas.md)) | Modelos con esqueleto; que programación las dispare | Movimientos que responden y se leen | Producción |
 | **Luz y cámara:** iluminar, encuadrar, escenas ([Luz, cámara e imagen](juegos/luz-y-camara.md)) | Espacio armado y estilo | Lo que guía la mirada y el clima de cada lugar | Producción |
 | **Efectos visuales:** humo, fuego, fogonazos, magia ([Los efectos visuales](juegos/efectos-visuales.md), [Impactos](juegos/impacto-de-balas-y-golpes.md)) | Saber qué pasó en el juego | Señales que se entienden | Producción |
-| **Arte técnico:** el puente entre arte y programación: herramientas, *shaders* (programas que dibujan superficies), rendimiento | Arte y motor | Que las piezas entren y anden ([puesto de Unity](https://learn.unity.com/tutorial/the-games-production-cycle)) | Preproducción |
+| **Arte técnico:** el puente entre arte y programación: herramientas, *shaders* (programas que dibujan superficies), rendimiento ([Gráficos y rendimiento](juegos/graficos.md)) | Arte y motor | Que las piezas entren y anden ([puesto de Unity](https://learn.unity.com/tutorial/the-games-production-cycle)) | Preproducción |
 | **[Interfaz](juegos/interfaz.md) (UI):** menús, información en pantalla, mapa y accesibilidad (que más gente pueda jugar) | Reglas y estilo | Cómo el jugador sabe y manda | Preproducción |
 
 ### Que se oiga
@@ -95,7 +95,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 | **Controles y sensación:** que responder dé gusto ([Controles y sensación](juegos/controles-y-sensacion.md), [Manos y armas](juegos/manos-y-armas.md)) | Código, animación y sonido juntos | La mano del jugador | Preproducción |
 | **Motores y herramientas:** elegir o construir el programa base y los editores | Saber qué juego es | Editores para que otros produzcan | Preproducción |
 | **[IA de personajes](juegos/ia-de-personajes.md):** percibir, decidir y moverse; a veces con aprendizaje automático (programas que aprenden de ejemplos; [UCM](https://www.ucm.es/estudios/2025-26/grado-videojuegos2019-estudios-estructura) lo cursa) | Reglas y niveles | Enemigos y habitantes que se comportan | Producción |
-| **Gráficos:** dibujar cada cuadro y que sea rápido | Dirección de arte | La imagen dentro del presupuesto de la máquina | Preproducción |
+| **[Gráficos](juegos/graficos.md):** dibujar cada cuadro y que sea rápido | Dirección de arte | La imagen dentro del presupuesto de la máquina | Preproducción |
 | **Física y sistemas:** choques, clima, fuego, simulación ([Clima, física y sistemas](juegos/naturaleza-y-sistemas.md)) | Diseño que diga qué importa | Un mundo que reacciona | Producción |
 | **Redes y multijugador:** jugar con otros, servidores, retraso, trampas | Reglas pensadas para varios desde el principio | Partidas compartidas | Preproducción |
 | **Datos:** guardar y leer lo que pasa en las partidas (analítica) | Que el juego anote lo que pasa en cada partida | Dónde se traba o abandona la gente | Final y después |
@@ -188,7 +188,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Las carreras y estudios miran sobre todo a Europa y Norteamérica y a equipos con computadora; no se revisaron planes de Asia, África ni Brasil.
 
 ## Temas que faltan
-- Gráficos y rendimiento, y el arte técnico.
 - Jugar con otros: red, comunidades y moderar.
 - Producción y pruebas: etapas, alcance, equipo, documentos y calidad.
 - Publicar y sostener: tiendas, precio y comunidad.
