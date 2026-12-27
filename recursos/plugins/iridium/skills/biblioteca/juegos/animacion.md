@@ -6,7 +6,7 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-27
 
-**Qué está probado:** nada se midió en un juego propio. Es lo que cuentan equipos de juegos, manuales, documentación de motores y algunos estudios. **Deducción:** marca lo que sacamos nosotros, sin fuente. La lista de temas se cotejó con los índices de [*Game Anim*, de Jonathan Cooper](https://www.routledge.com/Game-Anim-Video-Game-Animation-Explained/Cooper/p/book/9780367707651), [*The Animator's Survival Kit*, de Richard Williams](https://cdn.shopify.com/s/files/1/0608/9647/7430/files/tracker-book_animator_s_survival_kit.pdf), el capítulo de animación de [*Game Engine Architecture*, de Jason Gregory](https://www.gameenginebook.com/toc.html), y el [módulo de personajes y animación de la Universidad de Surrey](https://catalogue.surrey.ac.uk/2027-8/module/DMA1020).
+**Qué está probado:** nada se midió en un juego propio. Es lo que cuentan equipos de juegos, manuales, documentación de motores (los programas con los que se arman los juegos) y algunos estudios. **Deducción:** marca lo que sacamos nosotros, sin fuente. La lista de temas se cotejó con los índices de [*Game Anim*, de Jonathan Cooper](https://www.routledge.com/Game-Anim-Video-Game-Animation-Explained/Cooper/p/book/9780367707651), [*The Animator's Survival Kit*, de Richard Williams](https://cdn.shopify.com/s/files/1/0608/9647/7430/files/tracker-book_animator_s_survival_kit.pdf), el capítulo de animación de [*Game Engine Architecture*, de Jason Gregory](https://www.gameenginebook.com/toc.html), y el [módulo de personajes y animación de la Universidad de Surrey](https://catalogue.surrey.ac.uk/2027-8/module/DMA1020).
 
 ## En corto
 - **Animar es dar movimiento que se entienda:** qué es algo, cuánto pesa, qué está haciendo y qué va a hacer.
@@ -31,14 +31,14 @@ Los escribieron dos animadores de Disney, Frank Thomas y Ollie Johnston, en [*Th
 
 | Principio (inglés) | Qué es | En un juego |
 |---|---|---|
-| **Aplastar y estirar** (*squash and stretch*) | Deformar para mostrar velocidad y golpe | Muchos **motores** (el programa con el que se arma el juego) evitan agrandar huesos; la idea queda en las poses |
+| **Aplastar y estirar** (*squash and stretch*) | Deformar para mostrar velocidad y golpe | Muchos **motores** evitan agrandar huesos; la idea queda en las poses |
 | **Anticipación** (*anticipation*) | El gesto previo: agacharse antes de saltar | Se discute: ver abajo |
 | **Puesta en escena** (*staging*) | Que la idea se vea sin confusión | Directa solo en escenas filmadas; jugando, la reparten diseño de niveles y luz |
 | **De corrido o por poses** (*straight ahead / pose to pose*) | Dibujar cuadro tras cuadro, o primero las poses grandes | Conviene por poses: se cambia mucho |
 | **Arrastre y acciones encimadas** (*follow-through, overlapping*) | No todo arranca ni frena a la vez | Pelo y tela se pueden calcular solos |
 | **Arranque y frenada suaves** (*slow in, slow out*) | Acelerar y desacelerar | El arranque lento pelea con la respuesta: el peso se puede poner al final |
 | **Arcos** (*arcs*) | Las partes viajan en curvas | Limpiar capturas es en buena parte arreglar arcos |
-| **Acción secundaria** (*secondary action*) | Un detalle que acompaña: la cara de esfuerzo | Se suma como capa encima |
+| **Acción secundaria** (*secondary action*) | Un detalle que acompaña: la cara de esfuerzo | Se suma como **capa**: un movimiento encima de otro, sin reemplazarlo |
 | **Atractivo** (*appeal*) | Que dé gusto mirarlo, también al villano | Siluetas claras |
 | **Tiempo** (*timing*) | Cuántos cuadros dura: da peso y fuerza | Es también regla del juego (**deducción**) |
 | **Exageración** (*exaggeration*) | Más que la realidad, que copiada se ve floja | Ayuda a que se entienda (con la cámara lejos, más); con medida pareja en todo el juego |
@@ -118,7 +118,7 @@ El **patinaje de pies** (*foot sliding*) es el pie apoyado que se desliza: el cu
 ## La cara
 - **Ojos:** al mirar alrededor [se salta de punto en punto dos o tres veces por segundo](https://en.wikipedia.org/wiki/Saccade) (**sacadas**). *The Last of Us Part II* [animó esos saltitos sobre la mirada que apunta a algo](https://blog.playstation.com/2020/08/28/the-story-behind-the-last-of-us-part-iis-staggeringly-realistic-in-game-character-facial-animation/) para que parezca que la persona piensa.
 - **Parpadeo:** un estudio [cita unas 14 veces por minuto](https://pmc.ncbi.nlm.nih.gov/articles/PMC3156585) mirando al frente. Un personaje que no parpadea inquieta (**deducción**).
-- **Boca y habla** (*lip sync*): cada forma visible de la boca es un **visema**. Se hace a mano, con captura o automático. *Cyberpunk 2077* usó [JALI, un programa que anima la boca y los gestos de forma automática, en diez idiomas](https://www.windowscentral.com/cyberpunk-2077-uses-advanced-ai-its-lip-sync-performances-localized-10-languages); su jefe de animación [dijo que capturar la cara de todos los personajes secundarios era imposible](https://80.lv/articles/cyberpunk-2077-uses-jali-to-automate-facial-animation).
+- **Boca y habla** (*lip sync*): cada forma visible de la boca es un **visema**. Se hace a mano, con captura o automático. *Cyberpunk 2077* usó [JALI, un programa que anima la boca y los gestos de forma automática, en diez idiomas](https://www.windowscentral.com/cyberpunk-2077-uses-advanced-ai-its-lip-sync-performances-localized-10-languages); según su jefe de animación, [capturar la cara de todos los personajes que no maneja el jugador era imposible, entre otras cosas por logística](https://80.lv/articles/cyberpunk-2077-uses-jali-to-automate-facial-animation).
 - **Sistema para describir expresiones:** el [**FACS**](https://en.wikipedia.org/wiki/Facial_Action_Coding_System) (Ekman y Friesen, 1978, sobre el trabajo del anatomista Hjortsjö; revisado en 2002) parte la cara en **unidades de acción**, movimientos de músculos que se combinan. Así se arman muchas caras con formas de reemplazo. Ejemplo: la sonrisa que además achica los ojos (de Duchenne) frente a la de solo la boca.
 - **Expresiones por emoción:** en *The Last of Us Part II* el animador partió de [siete emociones que dio por universales, llegó a entre 15 y 20 grupos de emoción y unas 15.000 poses esculpidas](https://blog.playstation.com/2020/08/28/the-story-behind-the-last-of-us-part-iis-staggeringly-realistic-in-game-character-facial-animation/), con seis animaciones de respiración aparte.
 - **No hace falta realismo:** una cara de dos puntos y una raya comunica si los cambios son claros (**deducción**). El **valle inquietante** (lo casi humano que da rechazo), en [Personajes](juegos/personajes.md).
@@ -138,7 +138,7 @@ Se animan a mano, con huesos extra que se balancean como resortes, o con [simula
 | **Máquina de estados** (*state machine*) | [Estados como quieto, correr o saltar, y las reglas para pasar de uno a otro](https://dev.epicgames.com/documentation/en-us/unreal-engine/state-machines-in-unreal-engine) |
 | **Transición** | Fundir un clip en otro en un rato corto, a menudo décimas de segundo (**deducción**) |
 | **Mezcla continua** (*blend tree*, *blend space*) | [Combinar clips parecidos según un número](https://docs.unity3d.com/Manual/class-BlendTree.html), como la velocidad; los pies tienen que apoyar a la vez |
-| **Capas y partes del cuerpo** | [Las piernas corren mientras los brazos disparan](https://esotericsoftware.com/spine-in-depth); una capa sumada respira o apunta |
+| **Capas y partes del cuerpo** | [Las piernas corren mientras los brazos disparan](https://esotericsoftware.com/spine-in-depth); además, algo como respirar o apuntar puede agregarse encima del movimiento de base |
 | **Elegir el más parecido** (*motion matching*) | En cada momento [se busca en mucha captura el trozo que mejor sigue lo que se pide](https://www.ubisoft.com/en-us/studio/laforge/news/6xXL85Q3bF2vEj76xmnmIu/introducing-learned-motion-matching). Ubisoft lo presentó con [*For Honor*](https://www.gameanim.com/2016/05/03/motion-matching-ubisofts-honor/); pide mucha memoria, y luego probó reemplazar la búsqueda por una red entrenada (un programa que aprende de ejemplos) |
 | **Quién mueve a quién** | O el código mueve al personaje y la animación acompaña, o [el movimiento grabado lo arrastra](https://dev.epicgames.com/documentation/en-us/unreal-engine/root-motion-in-unreal-engine) (*root motion*) |
 | **Ajustar al lugar** | IK para pies y manos; **deformar el clip** (*motion warping*) para que [la mano caiga en ese borde](https://dev.epicgames.com/documentation/en-us/unreal-engine/motion-warping-in-unreal-engine) |
@@ -146,14 +146,14 @@ Se animan a mano, con huesos extra que se balancean como resortes, o con [simula
 Daniel Holden, programador de animación, explica el dilema de [quién mueve a quién](https://theorangeduck.com/page/code-vs-data-driven-displacement): mandado por el código responde, mandado por la animación no patina; hay caminos intermedios. En 2D vale igual, con menos mezcla si va cuadro por cuadro (**deducción**).
 
 ## Dos personajes a la vez
-- **Animación de a dos** (*paired*, sincronizada): un agarre o un remate donde [los dos siguen un mismo clip](https://critpoints.net/2020/03/24/what-the-fuck-is-paired-animation/). Se ve preciso, pero acomoda de golpe a los personajes, suele volverlos intocables y pide un clip para cada combinación.
+- **Animación de a dos** (*paired*, sincronizada): un agarre o un remate donde [los dos siguen un mismo clip](https://critpoints.net/2020/03/24/what-the-fuck-is-paired-animation/). Se ve preciso, pero acomoda de golpe a los personajes, suele volverlos intocables y, para golpear a varios a la vez, pide un clip aparte.
 - La otra: cada uno hace lo suyo, decide el choque y se ajusta con IK. Ese mismo artículo cita al equipo de *Assassin's Creed Origins*, que pasó a golpes libres donde importa la distancia.
 
 ## Muñeco de trapo
 El **muñeco de trapo** (*ragdoll*) es [el cuerpo convertido en piezas rígidas unidas, que la física hace caer](https://en.wikipedia.org/wiki/Ragdoll_physics). Distinto cada vez, pero flojo como un trapo. Variantes: empezar con un clip y soltar al final (*Halo 2*, *Call of Duty 4*), o el **activo**, que intenta mantener una pose mientras la física lo empuja y cuesta más.
 
 ## Avisar al juego
-Una animación lleva **marcas** (*notifies*, *events*) en cuadros precisos: aquí suena el paso, aquí pega la espada, aquí entra la bala. Ejemplo: [los avisos de Unreal](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-notifies-in-unreal-engine). Si el movimiento se corta, la marca no llega: lo que importa lo recuerda el juego (**deducción**). El sonido, en [El sonido en un juego](juegos/sonido.md).
+Una animación lleva **marcas** (*notifies*, *events*) en cuadros precisos: aquí suena el paso, aquí pega la espada, aquí entra la bala. Ejemplo: [los avisos de Unreal, un motor,](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-notifies-in-unreal-engine). Si el movimiento se corta, la marca no llega: lo que importa lo recuerda el juego (**deducción**). El sonido, en [El sonido en un juego](juegos/sonido.md).
 
 ## Qué cambia según el estilo, el género y el equipo (deducción)
 | Caso | Lo que manda |
@@ -163,7 +163,7 @@ Una animación lleva **marcas** (*notifies*, *events*) en cuadros precisos: aqu�
 | Aventura realista | Captura, transiciones, pies y manos que tocan |
 | Estrategia | Leerse chico y de lejos; muchas unidades, pocos clips |
 | Narrativo | Cara, mirada y manos |
-| Caricatura o pixel art | Exagerar, pocas poses fuertes |
+| Caricatura o *pixel art* (dibujo hecho punto por punto, a la vista) | Exagerar, pocas poses fuertes |
 | Una persona sola | Elegir un estilo que se pueda terminar; reusar; reglas y piezas |
 | Equipo grande | Captura, animadores por área, herramientas propias |
 
@@ -223,7 +223,7 @@ Cooper le dedica capítulos a la preproducción, la parte técnica, el juego, la
 - **Controles para animar y piel:** armar un *rig*; casos: un hombro que se deforma.
 - **Captura de movimiento:** profesional, casera y con video e IA; casos: limpiar un paso, comparar herramientas.
 - **Por reglas y física:** casos: patas que buscan el piso, muñeco activo.
-- **Locomoción:** quieto, caminar, correr, girar, saltar, trepar; casos: la espera sin parecer estatua, el patinaje, el aterrizaje.
+- **Locomoción:** quieto, caminar, correr, arrancar, frenar, girar, saltar, trepar; casos: la espera sin parecer estatua, el patinaje, el aterrizaje.
 - **Manos:** agarres, dedos y objetos; casos: agarrar en realidad virtual, una puerta, una palanca.
 - **Armas:** animar un arma y sus manos; casos: recargas, sacar y guardar; tiempos de recarga medidos en juegos y en la realidad, que comparte con combate.
 - **Cara:** ojos, parpadeo, boca y habla; casos: doblaje en varios idiomas, mirada.
