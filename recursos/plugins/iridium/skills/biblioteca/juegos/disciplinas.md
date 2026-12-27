@@ -91,7 +91,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 | Disciplina y qué hace | Necesita | Entrega | Entra |
 |---|---|---|---|
 | **Bases:** matemáticas, física e informática (algoritmos, datos, sistemas operativos), lo que sostiene mover, chocar y dibujar (lo cursan UPC, UCM y [DigiPen](https://redmond-digipen-catalog.cleancatalog.io/computer-science/bachelor-of-science/computer-science-and-game-design)) | — | Cálculos para todo lo de abajo | Antes de programar en serio |
-| **Programación del juego:** las reglas en código, controles, guardado ([Elegir el motor](juegos/motor.md), [Fluidez y guardado](juegos/fluidez-y-guardado.md)) | Diseño claro | El juego que anda | Preproducción |
+| **Programación del juego:** las reglas en código, controles, guardado ([Programar un juego](juegos/programacion.md), [Elegir el motor](juegos/motor.md), [Fluidez y guardado](juegos/fluidez-y-guardado.md)) | Diseño claro | El juego que anda | Preproducción |
 | **Controles y sensación:** que responder dé gusto ([Manos y armas](juegos/manos-y-armas.md)) | Código, animación y sonido juntos | La mano del jugador | Preproducción |
 | **Motores y herramientas:** elegir o construir el programa base y los editores | Saber qué juego es | Editores para que otros produzcan | Preproducción |
 | **IA de personajes:** percibir, decidir y moverse; a veces con aprendizaje automático (programas que aprenden de ejemplos; [UCM](https://www.ucm.es/estudios/2025-26/grado-videojuegos2019-estudios-estructura) lo cursa) | Reglas y niveles | Enemigos y habitantes que se comportan | Producción |
@@ -207,7 +207,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Combate y conflicto: distancia, cuerpo a cuerpo, sigilo, turnos.
 - IA de los personajes: técnicas, grupos y vida diaria.
 - Clima, física y sistemas que se cruzan.
-- Programar un juego: arquitectura, motores, herramientas, datos, plataformas y la matemática de base.
 - Gráficos y rendimiento, y el arte técnico.
 - Jugar con otros: red, comunidades y moderar.
 - Producción y pruebas: etapas, alcance, equipo, documentos y calidad.
