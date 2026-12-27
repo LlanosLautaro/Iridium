@@ -6,7 +6,7 @@
 **Fuente:** propia, una investigación (T-364) con las fuentes numeradas de abajo, en nuestras palabras; las abrió y corrigió otra IA. Cuatro no abrieron (24, 25, 26 y 29) y van con **(resumen)**
 **Revisada:** 2026-12-26
 
-**Qué está probado:** nada de esto se midió en un juego propio: es lo que cuentan los estudios, los diseñadores y los mapas de otros. Cómo generar un mapa que cambia y cómo armar casas por piezas está en `juegos/mundo.md`.
+**Qué está probado:** nada de esto se midió en un juego propio: es lo que cuentan los estudios, los diseñadores y los mapas de otros. Cómo generar un mapa que cambia y cómo armar casas por piezas está en `juegos/mundo.md`; cómo se arma un paisaje que se crea, según la región y la época, en `juegos/generar-mundos.md`.
 
 ## En corto
 - **Un mapa se decide de lo grande a lo chico:** para qué sirve, qué se hace en él, cómo se reparte, un modelo gris que se camina y recién después el arte. Lo caro es amueblar un lugar que después hay que mover.
