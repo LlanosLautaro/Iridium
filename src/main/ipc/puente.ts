@@ -1885,6 +1885,9 @@ export function registrarPuente(s: Servicios): Puente {
           ocupadas: () =>
             [...hablando.keys()].map((ruta) => ({ proyecto: ruta, por: 'se está sincronizando con GitHub' })),
           alDia: (ruta) => sincronia.alDia(ruta),
+          ...(process.env.IRIDIUM_TOPE_PAPELERA
+            ? { topePapelera: Number(process.env.IRIDIUM_TOPE_PAPELERA) }
+            : {}),
           avisar: (titulo, texto) => {
             // Las pruebas corren con datos aparte: no le muestran avisos a quien usa la PC.
             if (process.env.IRIDIUM_DATOS === undefined && Notification.isSupported())

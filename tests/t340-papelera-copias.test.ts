@@ -166,9 +166,9 @@ describe('cerrar una copia', () => {
     await escribir(c.carpeta, 'a.fbx', '12345')
     await borrarCopia(datos, c, false, { ahora: 10 * DIA, tope: 6 })
     const d = await crearCopia(datos, alfa, 'armas', 99_000)
-    await escribir(d.carpeta, 'b.fbx', '12345')
+    await escribir(d.carpeta, 'b.fbx', '67890')
     await expect(borrarCopia(datos, d, false, { ahora: 11 * DIA, tope: 6 })).rejects.toThrow('llena')
-    expect(await readFile(join(d.carpeta, 'b.fbx'), 'utf8')).toBe('12345')
+    expect(await readFile(join(d.carpeta, 'b.fbx'), 'utf8')).toBe('67890')
     expect(await papelera()).toHaveLength(1)
     // A los ocho días lo viejo deja lugar.
     await borrarCopia(datos, d, false, { ahora: 19 * DIA, tope: 6 })

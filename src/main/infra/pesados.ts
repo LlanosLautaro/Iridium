@@ -2,14 +2,14 @@
 // D-414, `modulos/paralelo/encargos.md` › Llevar un archivo). Siempre copias de verdad: los dos lados siguen vivos.
 // La `huella` de un archivo del proyecto dice cómo quedó la última vez que Iridium lo miró o lo llevó: es la base común
 // que permite saber quién cambió qué, y nunca pisar lo que cambió otro.
-import { createHash } from 'node:crypto'
 import { mkdir, realpath } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import { clave, enComun, limpia, loQueCambia, problemaDeRuta } from '../core/encargos'
-import { esNivel } from '../core/papelera'
+import { esNivel, type PapeleraSinLugar } from '../core/papelera'
 import { ignoradas, sinGit } from './copias'
-import { abrirArchivo, borrarTodo, copiarArchivo, leerCarpeta, mirar, renombrar } from './fs-sin-asar'
+import { borrarTodo, copiarArchivo, leerCarpeta, mirar, renombrar } from './fs-sin-asar'
 import { antesDe, faltaLugar, iguales, type OpcionesLugar, type QueEntrega, queCuidar } from './papelera'
+import { resumen } from './repetidos'
 
 export type Huellas = Record<string, string>
 type Par = { de: string; a: string }
@@ -22,22 +22,6 @@ const A_MEDIAS = '.iridium-a-medias'
 interface Medida {
   size: number
   mtimeMs: number
-}
-
-async function resumen(ruta: string): Promise<string> {
-  const f = await abrirArchivo(ruta)
-  try {
-    const h = createHash('sha256')
-    const p = Buffer.alloc(1024 * 1024)
-    for (let desde = 0; ; ) {
-      const { bytesRead } = await f.read(p, 0, p.length, desde)
-      if (bytesRead === 0) return h.digest('hex')
-      h.update(p.subarray(0, bytesRead))
-      desde += bytesRead
-    }
-  } finally {
-    await f.close()
-  }
 }
 
 const escribirHuella = (m: Medida, sha: string) => `${m.size}:${Math.round(m.mtimeMs)}:${sha}`
@@ -338,6 +322,8 @@ export interface Revision {
   antes: { relativa: string; bytes: number }[]
   /** Por qué no entra; el turno espera. */
   sinLugar: string | null
+  /** Si es la papelera la que no tiene lugar, qué se puede hacer (T-382). */
+  papelera?: PapeleraSinLugar
 }
 
 /**
@@ -368,8 +354,11 @@ export async function revisarEntrega(
     }
   }
   if (!(await antesDe(datos, q))) r.antes = await loDeAntes(q, pisa)
-  const bytes = r.antes.reduce((t, a) => t + a.bytes, 0)
-  r.sinLugar = await faltaLugar(datos, q.proyecto, bytes, llevar, lugar)
+  const falta = await faltaLugar(datos, q, r.antes, llevar, lugar)
+  if (falta) {
+    r.sinLugar = falta.motivo
+    if (falta.papelera) r.papelera = falta.papelera
+  }
   return r
 }
 

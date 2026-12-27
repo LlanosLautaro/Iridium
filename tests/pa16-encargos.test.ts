@@ -16,6 +16,7 @@ import { type ContextoMcp, HERRAMIENTAS, responderMensaje } from '../src/main/co
 import type { Proceso } from '../src/main/core/programas'
 import type { FinDeTrabajo } from '../src/main/core/sonido'
 import { mismaRuta } from '../src/main/infra/copias'
+import { enPapelera } from '../src/main/infra/papelera'
 import type { EstadoPrograma } from '../src/main/infra/programas'
 import { alCerrar } from './ayuda-cierre'
 
@@ -468,6 +469,83 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect((await m.usar(c, 'turno', { accion: 'soltar' })).ok).toBe(true)
     expect((await m.usar(c, 'encargo_cerrar', alCerrar('listo'))).ok).toBe(true)
   })
+
+  it('con la papelera llena espera sin perder nada, se avisa una sola vez y, al hacer lugar, sigue solo (T-382)', async () => {
+    m.encargos.cerrando()
+    await m.abrir({ topePapelera: 30 })
+    const donde = m.paralelo.carpetaPapelera(m.alfa)
+    const vieja = join(donde, 'otro-E-0-20261201-101010-001')
+    await mkdir(vieja, { recursive: true })
+    await writeFile(join(vieja, 'x.fbx'), 'x'.repeat(25))
+    const ficha = {
+      id: 'otro-E-0-20261201-101010-001',
+      proyecto: m.alfa,
+      frente: 'otro',
+      cuando: m.ahora - 60_000,
+      vence: m.ahora + 20 * 24 * 60 * 60_000,
+      archivos: 1,
+      bytes: 25,
+      nombres: ['x.fbx'],
+      antes: 'E-0',
+    }
+    await writeFile(`${vieja}.json`, JSON.stringify(ficha))
+    await mkdir(join(m.alfa, 'pesados'), { recursive: true })
+    for (const f of ['armas', 'mapa'])
+      await writeFile(join(m.alfa, 'pesados', `${f}.fbx`), `${f}-${'1'.repeat(9)}`)
+    for (const f of ['armas', 'mapa'])
+      await m.usar(m.alfa, 'encargo', pedido(f, { cambia: [`src/${f}`, `pesados/${f}.fbx`] }))
+    const copias = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    for (const [i, c] of copias.entries()) {
+      await guardar(c, `src/${i ? 'mapa' : 'armas'}/n.txt`, 'n\n')
+      const r = await m.usar(c, 'turno', { accion: 'pedir' })
+      if (i === 0) expect(r.texto).toMatch(/Todavía no: espera porque la papelera de Iridium está llena/)
+      await m.termina(c)
+      await vi.waitFor(
+        async () => expect((await m.encargoDe(`E-${i + 1}`)).pide?.papelera).toBeDefined(),
+        30_000,
+      )
+    }
+    // Ni entró nada ni se borró nada.
+    expect(existsSync(join(m.alfa, 'src/armas/n.txt'))).toBe(false)
+    expect(existsSync(join(vieja, 'x.fbx'))).toBe(true)
+    const avisos = () => m.avisos.filter((a) => a.includes('papelera'))
+    const anotado = () => m.registro.filter((r) => r.includes('papelera'))
+    expect(avisos()).toEqual(['Los encargos de Alfa esperan lugar en la papelera de Iridium'])
+    expect(anotado()).toHaveLength(2)
+
+    // Se prueba de nuevo varias veces, y también al reabrir: ni otro aviso ni otra línea por intento.
+    for (let i = 0; i < 3; i++) {
+      m.ahora += 20 * 60_000
+      await m.encargos.mirar()
+      await vi.waitFor(() => expect(m.encargos.tomada(m.alfa)).toBe(false), 30_000)
+    }
+    expect([avisos().length, anotado().length]).toEqual([1, 2])
+    m.encargos.cerrando()
+    await m.abrir({ topePapelera: 30 })
+    m.ahora += 20 * 60_000
+    await m.encargos.mirar()
+    await vi.waitFor(() => expect(anotado()).toHaveLength(4), 30_000)
+    expect(avisos()).toHaveLength(1)
+
+    // Lo dice donde se ven los encargos y a la IA del proyecto, con qué borrar.
+    const ver = (await m.usar(m.alfa, 'frentes_ver')).texto
+    expect(ver).toMatch(/E-1[^\n]*Espera porque la papelera de Iridium está llena/)
+    expect(ver).toContain('otro-E-0-20261201-101010-001')
+    const a = await m.encargos.verAhora(m.alfa)
+    expect(a?.necesita).toMatchObject([{ clave: 'papelera', papelera: true }])
+    expect(a?.necesita[0]?.titulo).toBe('2 encargos esperan porque la papelera de Iridium está llena')
+
+    // El usuario la borra: deja de pedírselo y entran enseguida, sin esperar al próximo intento.
+    await rm(vieja, { recursive: true })
+    expect((await m.encargos.verAhora(m.alfa))?.necesita).toEqual([])
+    await vi.waitFor(() => expect(existsSync(join(m.alfa, 'src/armas/n.txt'))).toBe(true), 30_000)
+    await vi.waitFor(async () => expect((await m.encargoDe('E-1')).pide).toBeUndefined(), 30_000)
+    const guardadas = await enPapelera(donde)
+    expect(guardadas.map((f) => f.antes)).toContain('E-1')
+    expect(await readFile(join(guardadas[0]?.carpeta ?? '', 'pesados/armas.fbx'), 'utf8')).toBe(
+      'armas-111111111',
+    )
+  }, 180_000)
 
   it('el motor lo usa uno por vez; al que esperaba se le escribe cuando termina el otro', async () => {
     await m.usar(m.alfa, 'encargo', pedido('armas', { motor: true }))

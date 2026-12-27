@@ -36,6 +36,7 @@ import {
   anotarFuera,
   anotarHijos,
   anotarHuellas,
+  anotarSinPapelera,
   anotarSolto,
   cambiar,
   cancelar,
@@ -119,12 +120,13 @@ import {
   textoDeFrentes,
   textosDe,
 } from '../core/encargos-textos'
+import type { PapeleraSinLugar } from '../core/papelera'
 import type { Copia } from '../core/paralelo'
 import { motoresAjenos, type Proceso } from '../core/programas'
 import type { FinDeTrabajo } from '../core/sonido'
 import { cambiadosDesde, commitDe, mismaRuta, sinGuardar } from '../infra/copias'
 import { ArchivoEncargos } from '../infra/encargos'
-import { guardarAntes, PapeleraLlena } from '../infra/papelera'
+import { guardarAntes, PapeleraLlena, sinBorrar } from '../infra/papelera'
 import {
   type Entrega,
   EntregaChoca,
@@ -236,6 +238,8 @@ export interface DependenciasEncargos {
   programas?: Programas
   /** Solo pruebas. */
   esperaHerramientaMs?: number
+  /** Cuánto entra en la papelera, en bytes. Solo pruebas. */
+  topePapelera?: number
 }
 
 interface Respuesta {
@@ -286,6 +290,8 @@ export class Encargos {
   private readonly cancelando = new Set<string>()
   /** Lo que no se pudo por ahora, por `claveTrabado`: cada vez espera más. */
   private readonly trabados = new Map<string, { motivo: string; hasta: number; veces: number }>()
+  /** Lo último que dijo el registro de cada trabado, hasta que sale. */
+  private readonly registrados = new Map<string, string>()
   /** Por qué no se le dio lo que pidió, para contestárselo a quien espera la herramienta. */
   private readonly negados = new Map<string, string>()
   /** Cómo estaba lo que chocó cuando se lo dijo: darlo por visto vale solo si sigue así. */
@@ -306,11 +312,13 @@ export class Encargos {
   private relojProgramas: ReturnType<typeof setTimeout> | null = null
   private readonly ahora: () => number
   private readonly programas: Programas
+  private readonly tope: { tope?: number }
 
   constructor(private readonly d: DependenciasEncargos) {
     this.archivo = new ArchivoEncargos(d.datos)
     this.ahora = d.ahora ?? Date.now
     this.programas = d.programas ?? losProgramas
+    this.tope = d.topePapelera === undefined ? {} : { tope: d.topePapelera }
   }
 
   // ── Los datos ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -450,6 +458,7 @@ export class Encargos {
   async verAhora(proyecto: string): Promise<AhoraEncargos | null> {
     await this.iniciar()
     if ((await this.rol(proyecto)) !== 'chat') return null
+    if (await this.mirarPapelera()) void this.mirar()
     const d = await this.leer()
     return verAhora(d, proyecto, await this.situacionVista(d), this.ahora())
   }
@@ -625,7 +634,9 @@ export class Encargos {
     }
     // Sin conexión o sin uso, volver a intentar enseguida falla igual.
     if (como.como === 'corte') this.trabar(e.id, 'Se cortó: vuelve a probar en un momento')
-    else if (como.como === 'bien') this.trabados.delete(e.id)
+    // Terminar de responder no da lugar en la papelera: eso ya está dicho.
+    else if (como.como === 'bien' && e.pide?.papelera) this.trabados.delete(e.id)
+    else if (como.como === 'bien') this.destrabar(e.id)
     this.mirarSiSeFreno(d, e)
     void this.mirar()
   }
@@ -717,6 +728,7 @@ export class Encargos {
 
   private async pasada(quienPide?: Quien): Promise<void> {
     await this.recogerSueltas()
+    await this.mirarPapelera()
     let d = await this.leer()
     const abiertos = d.programas.some((p) => p.termino === undefined)
     if (d.encargos.every(terminado) && !d.encargos.some((e) => e.copia) && !d.turnos.length && !abiertos)
@@ -787,7 +799,7 @@ export class Encargos {
         .then(async (salio) => {
           // El usuario le escribió justo antes, o la IA no pudo empezar: se mira de nuevo más tarde.
           if (!salio) return this.trabar(k, 'el chat no recibió lo que pasó')
-          this.trabados.delete(k)
+          this.destrabar(k)
           this.registrar(`${basename(proyecto)}: se despertó al chat (${resumenDelMotivo(motivo)})`)
           await this.cambiar((x) => desperto(x, proyecto, motivo))
         })
@@ -912,11 +924,39 @@ export class Encargos {
     return salen
   }
 
+  /**
+   * Si el usuario ya borró lo que se le dijo, no se le pide de nuevo y el encargo prueba enseguida, sin esperar su próximo
+   * intento. Devuelve si alguno puede probar.
+   */
+  private async mirarPapelera(): Promise<boolean> {
+    const cambios = (await this.leer()).encargos.flatMap((e) => {
+      const f = e.pide?.papelera
+      const quedan = f ? sinBorrar(this.d.datos, f.borrar) : []
+      return f && quedan.length < f.borrar.length ? [{ id: e.id, falta: { ...f, borrar: quedan } }] : []
+    })
+    if (!cambios.length) return false
+    await this.cambiar((d) =>
+      cambios.reduce((x, c) => anotarSinPapelera(x, c.id, c.falta.borrar.length ? c.falta : null), d),
+    )
+    const listos = cambios.filter((c) => !c.falta.borrar.length)
+    for (const c of listos) this.destrabar(c.id)
+    return listos.length > 0
+  }
+
   private trabar(cual: string, motivo: string): void {
     const veces = (this.trabados.get(cual)?.veces ?? 0) + 1
     const hasta = this.ahora() + Math.min(VUELTA_ENCARGOS_MS * 2 ** (veces - 1), ESPERA_MAXIMA_MS) - 1000
     this.trabados.set(cual, { motivo, hasta, veces })
+    // En cada intento se anotaría lo mismo: solo si cambió (T-382).
+    if (this.registrados.get(cual) === motivo) return
+    this.registrados.set(cual, motivo)
     this.registrar(`${cual} espera: ${motivo}`)
+  }
+
+  /** Salió: si se vuelve a trabar por lo mismo, es otra vez. */
+  private destrabar(cual: string): void {
+    this.trabados.delete(cual)
+    this.registrados.delete(cual)
   }
 
   private estaTrabado(cual: string): boolean {
@@ -1140,9 +1180,19 @@ export class Encargos {
       this.mirarSiSeFreno(n, e)
     }
     /** El turno vuelve y el pedido queda: se prueba de nuevo más tarde. */
-    const esperar = async (motivo: string) => {
-      await this.cambiar((x) => turnoDevuelto(x, q))
+    const esperar = async (motivo: string, papelera: PapeleraSinLugar | null = null) => {
+      let yaSabe = false
+      await this.cambiar((x) => {
+        yaSabe = x.encargos.some((o) => mismoProyecto(o.proyecto, e.proyecto) && o.pide?.papelera)
+        return anotarSinPapelera(turnoDevuelto(x, q), e.id, papelera)
+      })
       this.trabar(e.id, motivo)
+      // Una vez por freno: con otro del proyecto ya esperando por esto, el usuario lo sabe.
+      if (papelera && !yaSabe)
+        this.d.avisar?.(
+          `Los encargos de ${basename(e.proyecto)} esperan lugar en la papelera de Iridium`,
+          'Nada se perdió. En Frentes › Ahora dice qué puedes hacer.',
+        )
     }
 
     const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null
@@ -1184,16 +1234,20 @@ export class Encargos {
           )
       }
     }
+    // Los que no entran ni borrando todo no cuentan: pedir lugar para ellos sería en vano.
+    const otros = d.encargos
+      .filter((o) => o.id !== e.id && o.pide?.papelera?.borrar.length)
+      .reduce((t, o) => t + (o.pide?.papelera?.pide ?? 0), 0)
     let rev: Awaited<ReturnType<typeof revisarEntrega>>
     try {
-      rev = await revisarEntrega(this.d.datos, que, e.huellas)
+      rev = await revisarEntrega(this.d.datos, que, e.huellas, { ...this.tope, otros })
     } catch (x) {
       if (x instanceof RutaMala) return negar(x.message)
       throw x
     }
     if (rev.faltan.length) return negar(`en tu copia falta lo que ibas a entregar: ${lista(rev.faltan)}`)
     if (rev.chocan.length) return negar(await this.recordarChoque(e, rev.chocan))
-    if (rev.sinLugar) return esperar(rev.sinLugar)
+    if (rev.sinLugar) return esperar(rev.sinLugar, rev.papelera)
 
     // Ahora sí: queda anotado con dueño antes de tocar nada, así un corte no la deja suelta.
     if (!retoma) {
@@ -1201,7 +1255,7 @@ export class Encargos {
       if (!turnosDe(n, q).some((t) => t.que === 'carpeta' && t.paso === 'dando')) return
     }
     try {
-      await guardarAntes(this.d.datos, que, rev.antes)
+      await guardarAntes(this.d.datos, que, rev.antes, this.tope)
       const antes = await commitDe(e.proyecto)
       const j = await this.d.paralelo.juntarDeEncargo(c)
       if (j.resultado === 'choca')
@@ -1220,12 +1274,12 @@ export class Encargos {
         const dado = turnoDado(x, q, contesta.vale, this.ahora())
         return base ? anotarBase(dado, q, base) : dado
       })
-      this.trabados.delete(e.id)
+      this.destrabar(e.id)
       this.registrar(`${e.id} ${e.estado === 'trabajando' ? 'recibe la carpeta' : 'quedó junto'}`)
       if (!turnosDe(n, q).length) this.d.alSoltar?.(e.proyecto)
     } catch (x) {
       if (x instanceof EntregaChoca) return negar(await this.recordarChoque(e, x.archivos))
-      if (x instanceof PapeleraLlena) return esperar(x.message)
+      if (x instanceof PapeleraLlena) return esperar(x.message, x.falta)
       this.registrar(`${e.id}: falló al preparar la carpeta: ${motivoDe(x)}`)
       this.negados.set(deQuienEs(q), `falló al preparar la carpeta: ${motivoDe(x)}`)
       this.mirarSiSeFreno(await this.cambiar((y) => fallaAlDar(y, q, motivoDe(x), this.ahora())), e)

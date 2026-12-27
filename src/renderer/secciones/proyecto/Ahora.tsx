@@ -191,12 +191,28 @@ function Bloque({
 function Necesita({ ruta, n }: { ruta: string; n: NecesitaVisto }) {
   const citar = useCitar(ruta)
   const e = n.encargo
+  const [error, setError] = useState('')
+  const abrirPapelera = () => {
+    setError('')
+    void window.iridium
+      .abrirPapeleraParalelo(ruta, { entera: true })
+      .then((r) => r.tipo === 'error' && setError(r.mensaje))
+      .catch(() => setError('No se pudo abrir la papelera.'))
+  }
   return (
     <div className="fila con-detalle fila-encargo necesita">
       <Icono nombre="espera" />
       <span className="principal-fila">
         <span className="titulo-fila">{n.titulo}</span>
         <span className="detalle">{n.detalle}</span>
+        {n.papelera && (
+          <span className="botones-encargo">
+            <button type="button" className="boton secundario chico" onClick={abrirPapelera}>
+              Abrir la papelera
+            </button>
+            {error && <span role="alert">{error}</span>}
+          </span>
+        )}
         {e && (
           <span className="botones-encargo">
             <button

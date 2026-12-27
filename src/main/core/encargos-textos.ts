@@ -14,9 +14,11 @@ import {
   queEspera,
   quienEs,
   type Situacion,
+  sinPapelera,
   terminado,
   turnosDe,
 } from './encargos'
+import { comoHacerLugar } from './papelera'
 
 export type HerramientaEncargos = 'frentes_ver' | 'encargo' | 'turno' | 'correr' | 'encargo_cerrar'
 /** Quién usa las herramientas: el chat del proyecto o la IA de un frente con su encargo. */
@@ -282,6 +284,12 @@ export function textoDeFrentes(
           .join('\n')}`
       : 'No hay encargos abiertos.',
   )
+  const faltas = abiertos.flatMap((e) => sinPapelera(d, e) ?? [])
+  if (faltas.length)
+    partes.push(
+      'Hay encargos que esperan lugar en la papelera de Iridium. Díselo al usuario: qué se borra lo decide él, no la ' +
+        `borres tú. Le aparece en Frentes › Ahora. Lo que lee ahí: «${comoHacerLugar(faltas)}»`,
+    )
   const nombre = (id: string) =>
     id === 'chat' ? 'el chat del proyecto' : `${id} «${d.encargos.find((e) => e.id === id)?.titulo ?? ''}»`
   const turnos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))

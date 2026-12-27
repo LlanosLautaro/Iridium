@@ -6,7 +6,7 @@
  * borrar nunca: la promesa queda colgada (se vio con la copia de un frente, T-230). `original-fs` es el `fs` de Node
  * sin ese cambio; fuera de Electron (las pruebas), es el de siempre.
  */
-import type { Stats } from 'node:fs'
+import type { BigIntStats, Stats } from 'node:fs'
 import {
   copyFile as copyFileNode,
   cp as cpNode,
@@ -73,6 +73,16 @@ export function leerCarpeta(ruta: string) {
 /** Cómo es un archivo, una carpeta o un enlace (sin seguirlo), con los `.asar` como archivos. */
 export function mirar(ruta: string): Promise<Stats> {
   return promesas.lstat(ruta)
+}
+
+/** Lo mismo que `mirar`, con los números enteros: el del archivo en Windows no entra justo en un `number`. */
+export function mirarExacto(ruta: string): Promise<BigIntStats> {
+  return promesas.lstat(ruta, { bigint: true })
+}
+
+/** Otro nombre para el mismo archivo. Tira si el disco no puede. */
+export function enlazar(origen: string, destino: string): Promise<void> {
+  return promesas.link(origen, destino)
 }
 
 /** Copia un archivo de verdad: después, cambiar uno no cambia el otro. */
