@@ -102,6 +102,7 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-27, borrar un enlace desde Ideas (T-381, tu comentario R-240):** (movido de `estado.md`) el clic derecho en «Para revisar» termina en **Borrar del todo…**, con la misma confirmación que en Enlaces; si está en varios proyectos, avisa que se borra para todos. Otra IA lo comprobó (`evidencia/E-56.md`). Entra con la próxima versión.
 **2026-12-27, cuatro guías de juegos en la Biblioteca (T-370, T-371, T-361):** (movido de `estado.md`) que un juego suene de verdad, que un tiro o un golpe se sienta al pegar, las manos y armas en primera persona, y generar mundos según la época. El framework de un juego dice cuál leer antes de cada frente. Entran con la próxima versión.
 **2026-12-27, la wiki de juegos como una carrera (T-377, D-438):** el plan de 26 materias, comparado con cinco carreras, y su frente. Detalle: `modulos/wiki-juegos/plan.md`.
 **2026-12-27, tus respuestas (Q-554, Q-586, Q-587):** (movido de `estado.md`) lo que una IA escribe en la biblioteca entra directo y se puede deshacer (D-435); un modelo 3D se ve con su captura y un botón que abre el plugin en él (D-434); leer documentos y comentar maquetas quedan en la PC (D-433).
