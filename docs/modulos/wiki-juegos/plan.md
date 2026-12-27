@@ -34,8 +34,8 @@ En `recursos/plugins/iridium/skills/biblioteca/juegos/`. El número es el nombre
 | 9 | `direccion-de-arte.md` | Dirección de arte | **Hecha (E-51).** Estilo, forma, color, composición, realismo o no, concepto, referencias, coherencia | Producirlo (10), entorno (11), luz (12), interfaz (17) | `arte.md` |
 | 10 | `hacer-el-arte.md` | Hacer el arte | **Hecha (E-52).** De la idea a la pieza en el juego: dibujo y pixel art en 2D, modelar, texturas y materiales en 3D, personajes, ropa y objetos, límites, conseguirlo hecho | El esqueleto y el movimiento (13), vestir un lugar (11) | `arte.md` |
 | 11 | `entornos.md` | Entornos | **Hecha (E-53).** Terreno, naturaleza, arquitectura, interiores, desgaste, vestir un lugar y que cuente algo; cómo se arman por piezas y se reparten | Lo que cambia solo: clima, agua, fuego (20) | `generar-mundos.md`, `mundo.md`, `arte.md` |
-| 12 | `luz-y-camara.md` | Luz, cámara e imagen | Iluminar para guiar y emocionar, exposición, color final; encuadre, tipos de cámara y escenas | La cámara que responde al control (4), cómo se calcula la luz (22) | — |
-| 13 | `animacion.md` | Animación | Los principios; cuerpo, manos, cara y expresiones; esqueletos, captura, a mano, por reglas; mezclar y responder a la vez; animales y objetos | Qué comunica el gesto (7), la sensación al tocar (4) | `esqueletos-y-animaciones.md`, `manos-y-armas.md` |
+| 12 | `luz-y-camara.md` | Luz, cámara e imagen | **Hecha (E-54).** Iluminar para guiar y emocionar, exposición, color final; encuadre, tipos de cámara y escenas | La cámara que responde al control (4), cómo se calcula la luz (22) | — |
+| 13 | `animacion.md` | Animación | **Hecha (E-55).** Los principios; cuerpo, manos, cara y expresiones; esqueletos, captura, a mano, por reglas; mezclar y responder a la vez; animales y objetos | Qué comunica el gesto (7), la sensación al tocar (4) | `esqueletos-y-animaciones.md`, `manos-y-armas.md` |
 | 14 | `efectos-visuales.md` | Efectos visuales | Cómo se ven partículas, humo, fuego, polvo, sangre, agua, fogonazos, magia; qué comunica cada uno, su ritmo, su costo | Cómo se comportan solos (20) | `impacto-de-balas-y-golpes.md` |
 | 15 | `sonido.md` | Sonido | **Hecha (E-42).** Qué hace el sonido en un juego, grabar y diseñar, ambiente, clima (también cómo suena un trueno), pasos, voces, espacio, mezcla, silencio, que responda | La música (16), cuándo cae el rayo (20) | `sonido-y-tension.md`, `sonidos-realistas.md` |
 | 16 | `musica.md` | Música | Para qué está, temas, emoción, música que cambia con lo que pasa, transiciones, cuándo callar, encargarla o conseguirla | — | — |
@@ -92,7 +92,7 @@ Vale `referencias/investigar.md` del framework entero, y además:
 4. **Los bordes** son los de la tabla: lo de otra materia se cuenta en una frase y se enlaza, o se nombra sin enlace si esa página todavía no existe. Lo que toca a dos está repartido en › Cuando dos materias tocan lo mismo.
 5. **Lo que sigue:** «Temas que faltan» es el nivel 2 de esa materia, un renglón por tema con qué contestaría y qué casos del nivel 3 le cuelgan. Lo de › Lo que pidió el usuario que le toca a esa materia tiene que estar ahí.
 6. **El tamaño:** hasta 300 líneas, en palabras que entiende quien no sabe del tema; una palabra técnica se explica la primera vez. El modelo de forma es `juegos/mundos.md`.
-7. **Lo que falló en las primeras tandas,** para mirarlo antes de llamar al evaluador: palabras técnicas sin explicar (casi siempre), una frase que la fuente no dice, un desacuerdo armado con dos que en realidad no se contradicen, ejemplos cargados hacia los juegos de computadora y consola, y temas de las propias tablas de la página que después no están en «Temas que faltan» o van sin su caso. Lo que se corrige en la última vuelta se vuelve a leer contra su fuente.
+7. **Lo que falló en las tres primeras tandas,** para mirarlo antes de llamar al evaluador: palabras técnicas sin explicar (casi siempre), una frase que la fuente no dice, un desacuerdo armado con dos que en realidad no se contradicen, ejemplos cargados hacia la acción en 3D de equipos grandes (casi nada de celular, de realidad virtual, de granja o de gestión), una costumbre del oficio contada como si estuviera medida, un concepto que se repite entre los manuales y no se nombra, y temas de las propias tablas de la página que después no están en «Temas que faltan» o van sin su caso. Lo que se corrige en la última vuelta se vuelve a leer contra su fuente. Un sitio que rechaza al lector de páginas a veces se deja bajar con `curl`; un libro se enlaza en su editorial o en una enciclopedia, nunca en una copia suelta.
 8. **Los criterios propios de la página** van en su informe (`docs/evidencia/E-n.md`); en el `estado.md` del frente, solo el renglón de la ruta y uno en el log.
 9. **Qué se cambia:** la página nueva, su línea en el índice (`SKILL.md`), un enlace a ella en las páginas generales que ya la nombraban sin enlace, y el `estado.md` de este frente. Las guías que cuelgan no se tocan: Iridium ya muestra quién nombra a cada una. **Esta tabla no se cambia:** lo que esté mal se propone al cerrar, en `paraElChat`.
 
@@ -112,13 +112,13 @@ Lo mismo, y a medida que baja pesa más el dato que la teoría:
 |---|---|---|
 | 1 | 0 el mapa, 2 diseño de juegos, 15 sonido | hecha |
 | 2 · Qué es jugar y contar | 1 historia y estudio, 3 el jugador, 21 programar, 4 controles y sensación, 6 narrativa, 7 personajes | hecha |
-| 3 · Lo que se ve | 8 niveles, 9 dirección de arte, 10 hacer el arte, 11 entornos, 12 luz y cámara, 13 animación | en curso: 8 a 11, hechas y repasadas |
-| 4 · Lo que responde | 14 efectos, 16 música, 17 interfaz, 18 combate, 19 IA de los personajes, 20 clima y sistemas | pendiente |
+| 3 · Lo que se ve | 8 niveles, 9 dirección de arte, 10 hacer el arte, 11 entornos, 12 luz y cámara, 13 animación | hecha |
+| 4 · Lo que responde | 14 efectos, 16 música, 17 interfaz, 18 combate, 19 IA de los personajes, 20 clima y sistemas | en la cola |
 | 5 · Cómo se hace y llega | 22 gráficos, 23 jugar con otros, 24 producción, 25 publicar | pendiente |
 
 Programar se adelantó por lo que encontró el mapa: la UPC y la UCM la dan desde primer año, y controles, animación e IA se apoyan en ella. Si una se frena, para a las que siguen: se arregla o se cancela primero.
 
-**Lo que cuesta,** medido en las dos primeras tandas: la primera, unos 13 minutos y 420 mil tokens por página con su evaluador; la segunda, unos 18 minutos y 500 mil (se cuenta el tamaño final de cada conversación, como en `research/investigar-con-que-modelo.md`, sin lo que se relee en cada paso ni los ayudantes que leen fuentes). Las 16 que faltan serían unos 8 millones de tokens y casi 5 horas seguidas.
+**Lo que cuesta,** medido en las tres primeras tandas: la primera, unos 13 minutos y 420 mil tokens por página con su evaluador; la segunda, unos 18 minutos y 500 mil; la tercera, lo mismo, con 540 mil (se cuenta el tamaño final de cada conversación, como en `research/investigar-con-que-modelo.md`, sin lo que se relee en cada paso ni los ayudantes que leen fuentes). Las 10 que faltan serían unos 5 millones y medio de tokens y unas 3 horas seguidas.
 
 **Antes del nivel 2, la biblioteca aparte (T-372):** con ella cada página trae su propia línea del índice, y un índice de cien líneas en un solo archivo deja de hacer falta.
 

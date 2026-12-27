@@ -16,12 +16,12 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 4. UX | descartado (se ve en la sección Biblioteca) | — |
 | 5. Diseño técnico | descartado (sin código) | — |
 | 6. UI (solo si hay piezas nuevas) | descartado | — |
-| 7. Construcción | en curso (la tercera tanda) | este archivo |
+| 7. Construcción | en curso (la cuarta tanda) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay dieciséis hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara y la animación. Las dos primeras tandas están repasadas; la tercera, lo que se ve, tiene sus seis páginas y falta el repaso del chat del proyecto.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay dieciséis hechas: los mundos, el mapa, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles, la narrativa, los personajes, los niveles y mapas, la dirección de arte, hacer el arte, los entornos, la luz y la cámara y la animación. Las tres primeras tandas están repasadas; la cuarta, lo que responde, está en la cola: los efectos, la música, la interfaz, el combate, la IA de los personajes y el clima.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -45,6 +45,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I1 | La primera tanda: el mapa, el diseño de juegos y el sonido (T-377) | hecho |
 | WJ-I2 | La segunda tanda: la historia, el jugador, programar, los controles, la narrativa y los personajes (T-377) | hecho |
 | WJ-I3 | La tercera tanda: los niveles, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, y la animación (T-377) | hecho |
+| WJ-I4 | La cuarta tanda: los efectos, la música, la interfaz, el combate, la IA de los personajes, y el clima y los sistemas (T-377) | en curso |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -118,6 +119,11 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **La animación (E-55, 2026-12-27):** `juegos/animacion.md`, con su evaluador (`docs/evidencia/E-55.md`, dos vueltas; lo que marcó en la segunda, en los criterios 10 y 12, se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (33 de 33). Para las siguientes: Capcom, SuperCombo, Prima Games, esports.gg y Staffordshire rechazan la lectura.
 
+**El repaso de la tanda (2026-12-27, el chat del proyecto):** las seis contestan lo que se les pidió, respetan su fila y miden entre 236 y 271 líneas. Lo corregido después de la última vuelta de cada evaluador se leyó en las páginas y está. En la animación se cambió un enlace que llevaba a una copia suelta del índice de un libro. Flojo en casi todas: pocos juegos de celular y de realidad virtual. Para bajar a los temas: faltan medidas comparables de recargas y de ataques.
+
+### WJ-I4 — La cuarta tanda
+**Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
+
 ## Próximo paso
-El chat del proyecto repasa la animación y encarga la cuarta tanda, lo que responde (`plan.md` › En qué orden y cuántas a la vez), empezando por los efectos visuales.
+Las seis páginas de la cuarta tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez, empezando por los efectos visuales. Al terminar, el chat del proyecto repasa y encarga la quinta.
 **Leer antes:** `plan.md`.
