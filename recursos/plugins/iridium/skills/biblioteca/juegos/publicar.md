@@ -41,7 +41,7 @@
 **Motores** (el programa con el que se arma el juego): Godot es [libre, sin regalías, o sea sin pagar por venta](https://godotengine.org/license/). Unreal pide [5 % de lo que un juego recaude por encima de 1 millón de dólares](https://www.unrealengine.com/en-US/license) (las ventas en la tienda de Epic no pagan). Unity Personal es gratis [hasta 200.000 dólares de ingresos o fondos](https://unity.com/products/pricing-updates). Cambian: en 2023 Unity anunció un cobro por instalación y [lo canceló en 2024](https://en.wikipedia.org/wiki/Unity_(game_engine)).
 
 ## De dónde sale el dinero
-En la [encuesta de la GDC 2026](https://www.pocketgamer.biz/self-funding-rises-among-game-workers-as-layoffs-persist-and-union-interest-grows), más de un tercio se financiaba sobre todo con lo propio; seguían las editoras. Es una encuesta a gente de la industria, no al que hace juegos por su cuenta.
+En la [encuesta de la GDC 2026](https://www.pocketgamer.biz/self-funding-rises-among-game-workers-as-layoffs-persist-and-union-interest-grows), más de un tercio se financiaba sobre todo con lo propio; seguían las editoras. Contesta gente de la industria, de estudios de todos los tamaños.
 
 | Fuente | Da | Cuesta | Conviene cuando |
 |---|---|---|---|
@@ -61,7 +61,7 @@ Primero: qué hace falta que ponga y si no se consigue de otra forma. Qué mirar
 | Punto | Preguntar |
 |---|---|
 | **De quién es** | ¿Se cede la IP o solo una licencia? ¿Qué plataformas, países, plazo, secuelas y productos entran? |
-| **Reparto** | ¿Porcentaje de bruto o de neto? ¿Qué descuenta el neto? ¿También ampliaciones y mercancía? |
+| **Reparto** | ¿Porcentaje de bruto (todo lo que entra) o de neto? ¿Qué descuenta el neto? ¿También ampliaciones y mercancía? |
 | **Recupero** | ¿Qué gastos entran? ¿Cobras algo mientras recupera? |
 | **Cobro y control** | ¿Cada cuánto, con qué informe, con derecho a revisar las cuentas? |
 | **Entregas** | ¿Qué hay que entregar en cada hito (fecha con algo que mostrar), quién lo acepta y en cuántos días, qué pasa si lo rechaza? |
@@ -247,7 +247,7 @@ La lista para una persona sola en computadora; los tiempos son orientativos y lo
 |---|---|---|
 | Salir antes de estar listo | *Cyberpunk 2077* | Probar en el aparato más débil; atrasar |
 | Prometer de más | *No Man's Sky* | Mostrar solo lo que ya anda |
-| Gastar mucho sin saber si hay público | *Concord* | Probar con gente y medir interés temprano |
+| Gastar mucho sin saber si hay público | [*Concord*](https://en.wikipedia.org/wiki/Concord_(video_game)) | Probar con gente y medir interés temprano |
 | Depender de condiciones que otro cambia | Quienes usaban Unity en 2023 | Leer licencias y tener margen |
 | Compras sin querer o probabilidades escondidas | *Fortnite*, *Genshin Impact* | Confirmar cada compra, mostrar precio y azar |
 | Difundir recién al salir, o firmar sin entender «neto» | (**deducción**, sin caso) | Página meses antes; abogado y ejemplos con números |
@@ -260,7 +260,6 @@ La lista para una persona sola en computadora; los tiempos son orientativos y lo
 - Cada precio, porcentaje y ley de esta página se volvió a leer en su fuente.
 
 ## En qué no están de acuerdo
-- **Precio al dejar el acceso anticipado:** no hay regla; Valve cuenta que [muchos lo subieron y muchos lo bajaron](https://partner.steamgames.com/doc/store/earlyaccess?l=english).
 - **Azar pagado:** hay editoras que lo llaman [sorpresa, como abrir un juguete](https://en.wikipedia.org/wiki/Loot_box); reguladores de varios países, apuesta o práctica engañosa.
 - **Juegos que se apagan:** quienes piden conservarlos quieren obligación; la Comisión Europea y la industria, [voluntad](https://www.theregister.com/offbeat/2026/06/20/eu-wont-force-publishers-to-grant-dead-video-games-an-afterlife/5258163).
 
