@@ -69,7 +69,7 @@ En cada tabla, **Necesita** es lo que le llega de otras, **Entrega** lo que les 
 ### Que se vea
 | Disciplina y qué hace | Necesita | Entrega | Entra |
 |---|---|---|---|
-| **Dirección de arte:** el estilo y que todo parezca el mismo juego | La idea, el relato y lo que la máquina aguanta | Guía de estilo y referencias | Idea |
+| **Dirección de arte:** el estilo y que todo parezca el mismo juego ([Dirección de arte](juegos/direccion-de-arte.md)) | La idea, el relato y lo que la máquina aguanta | Guía de estilo y referencias | Idea |
 | **Arte conceptual:** bocetos de lo que se va a hacer | Dirección y personajes | Dibujos para quien produce | Preproducción |
 | **Arte 2D** (dibujo, pixel art, fotografía de referencia) y **3D** (modelar, texturas, materiales, escaneo con fotos) ([El arte con recursos gratis](juegos/arte.md)) | Concepto y límites técnicos | Personajes, objetos y piezas | Producción |
 | **Diseño gráfico y tipografía:** letras, íconos, carteles, logotipo ([IGDA](https://web.archive.org/web/20101231013823/http://wiki.igda.org/images/e/ee/Igda2008cf.pdf), UPC) | El estilo | Lo que se lee en la interfaz y en la tienda | Preproducción |
@@ -188,7 +188,6 @@ Antes de arrancar un juego, pasa fila por fila y anota quién hace cada discipli
 - Las carreras y estudios miran sobre todo a Europa y Norteamérica y a equipos con computadora; no se revisaron planes de Asia, África ni Brasil.
 
 ## Temas que faltan
-- Dirección de arte: estilo, color, composición y concepto.
 - Hacer el arte: 2D y 3D, de la idea a la pieza en el juego.
 - Entornos: terreno, naturaleza, arquitectura e interiores.
 - Luz, cámara e imagen: encuadre y lenguaje del cine.
