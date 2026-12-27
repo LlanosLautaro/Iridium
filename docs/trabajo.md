@@ -2035,9 +2035,10 @@ Estado: pendiente · Frente: Plugins · Fecha: 2026-12-26 · Origen: R-234
 La IA nombra en una pregunta o en el chat un modelo 3D que muestra un plugin del proyecto, y no hay forma de verlo desde ahí. Un plugin tampoco sabe abrirse en algo puntual: hoy solo recibe que se abrió su sección. Las opciones están en la pregunta.
 
 ## T-370 — Investigar cómo hacer sonidos realistas en un juego
-Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Estado: hecho · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Lo pidió el usuario para la biblioteca: una investigación profunda de cómo hacer que un juego en primera persona suene realista. La guía de hoy (sonido, clima y peligro) dice de dónde bajar sonidos y cómo sumar capas, pero no cómo se logra que suenen de verdad, y casi todo lo técnico es de Godot.
 Tendría que cubrir: 1) cómo se arma un sonido creíble por capas (disparo, paso, golpe, puerta, roce de la ropa) y cómo evitar que se repita; 2) el espacio: eco según el lugar, paredes que tapan, distancia, adentro y afuera, cola del disparo en bosque y en cuarto; 3) la mezcla: volúmenes parejos, qué se baja para que se oiga lo importante, rango entre silencio y disparo; 4) cómo se hace en Unreal 5 con lo que ya trae, cuánto le cuesta a la PC, y qué cambia en Godot; 5) fuentes gratis revisadas por dentro, con licencia que permita publicar, y qué conviene grabar en casa; 6) cómo lo hicieron juegos de referencia (Metro Exodus, STALKER 2, Hunt: Showdown), con fuentes; 7) cómo trabaja una IA que no oye: qué puede medir (volumen, cortes, ruido, repetición) y cómo darle al usuario muestras para elegir de oído.
+Hecho el 2026-12-27: está en Biblioteca › Juegos, «Sonidos que suenan de verdad». Cubre los siete temas; de Metro Exodus y STALKER 2 no hay fuentes que cuenten cómo lo hicieron, y lo dice. Trae un medidor que encuentra sonidos rotos y arma una página para elegir de oído, todo al mismo volumen.
 
 ## T-371 — Investigar cómo se siente el impacto de las balas
 Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26

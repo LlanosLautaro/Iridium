@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-27, la guía de sonidos realistas (T-370, PL-I16, avance solo):** capas, espacio, mezcla, Unreal y Godot, paquetes gratis medidos por dentro y un medidor para la IA que no oye. Detalle: `modulos/plantillas/estado.md` › PL-I16.
+
 **2026-12-27, el framework carga lo justo (T-363, PL-I15, avance solo):** de 78 a 27 mil caracteres en cada conversación, con un índice que dice qué leer y cuándo (D-431). Detalle: `modulos/plantillas/estado.md` › PL-I15.
 
 **2026-12-27, En paralelo y Biblioteca, listos para avanzar solos:** sus rutas quedaron en pasos de una sesión, con los pedidos de otros proyectos adentro (T-355, T-357, T-363, T-370, T-371).

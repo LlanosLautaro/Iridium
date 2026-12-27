@@ -83,6 +83,7 @@ describe('la biblioteca de Iridium', () => {
       'juegos/mundo.md',
       'juegos/pruebas-de-un-juego.md',
       'juegos/sonido-y-tension.md',
+      'juegos/sonidos-realistas.md',
       'recetas/actualizacion-en-esta-pc.md',
       'recetas/actualizacion-sola.md',
       'recetas/apk-al-celular.md',
@@ -260,10 +261,10 @@ describe('la biblioteca de Iridium', () => {
     expect(repaso).toContain('tres veces por segundo')
   })
 
-  // T-149, D-399: la parte de juegos; T-364 le sumó los mapas y los esqueletos.
+  // T-149, D-399: la parte de juegos; T-364 le sumó los mapas y los esqueletos; T-370, los sonidos realistas.
   it('las entradas de juegos son solo para juegos y se citan entre ellas sin rutas rotas', () => {
     const juegos = entradasReales.filter((e) => e.ruta.startsWith('juegos/'))
-    expect(juegos).toHaveLength(10)
+    expect(juegos).toHaveLength(11)
     const rutas = new Set(entradasReales.map((e) => e.ruta))
     for (const e of juegos) {
       expect(leerEntrada(e.texto).para, e.ruta).toMatch(/^juego · /)
@@ -290,11 +291,26 @@ describe('la biblioteca de Iridium', () => {
     expect(primera('esqueleto')[0]).toBe('juegos/esqueletos-y-animaciones.md')
     expect(primera('animaciones')).toContain('juegos/esqueletos-y-animaciones.md')
     expect(primera('sonido')).toContain('juegos/sonido-y-tension.md')
+    expect(primera('sonidos realistas')[0]).toBe('juegos/sonidos-realistas.md')
+    expect(primera('disparo')).toContain('juegos/sonidos-realistas.md')
     expect(primera('árboles')[0]).toBe('juegos/arte.md')
     expect(primera('guardar')).toContain('juegos/fluidez-y-guardado.md')
     expect(primera('pruebas')).toContain('juegos/pruebas-de-un-juego.md')
     for (const e of entradas.filter((x) => x.ruta.startsWith('juegos/')))
       expect(valePara(e.para, 'app'), e.ruta).toBe(false)
+  })
+
+  it('la guía de sonidos trae su medidor, que corre en la PC y se pide por su ruta (T-370)', () => {
+    const medidor = 'juegos/sonidos-realistas/medir.py'
+    expect(archivosReales).toContain(medidor)
+    const guia = leer('juegos/sonidos-realistas.md')
+    // Las órdenes que promete la guía son las que tiene el medidor.
+    for (const orden of ['medir', 'pagina', 'mezcla']) {
+      expect(guia).toMatch(new RegExp(`^\\| \`${orden} `, 'm'))
+      expect(leer(medidor)).toContain(`"${orden}": orden_${orden}`)
+    }
+    // La página que arma no pide nada a internet.
+    expect(leer(medidor)).not.toMatch(/https?:\/\//)
   })
 
   it('dónde buscar tiene diseño, con lo de la nube marcado', () => {
@@ -417,7 +433,7 @@ describe('el framework apunta a la biblioteca', () => {
   it('un juego va a la parte Juegos de la biblioteca desde su método, que nombra todas sus entradas (T-149, D-403)', () => {
     const seccion = readFileSync(join(MARCO, 'referencias', 'juego.md'), 'utf8')
     const entradas = mds(join(MARCO, '..', 'biblioteca', 'juegos'))
-    expect(entradas).toHaveLength(10)
+    expect(entradas).toHaveLength(11)
     for (const e of entradas) expect(seccion).toContain(`juegos/${basename(e)}`)
     // Un juego no recorre hitos: sus referencias ya no le hablan.
     const deHitos = mds(join(MARCO, 'referencias')).filter((r) => /^[0-9]{2}-/.test(basename(r)))

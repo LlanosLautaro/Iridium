@@ -23,6 +23,8 @@ El borrador usó OpenGameArt y los disparos de The Free Firearm Sound Library. D
 - Vienen de grabadores distintos: hay que emparejar el volumen y el ruido, y preparar la repetición de los que no lo traen.
 
 ## Cómo se arma
+Cómo se logra que cada sonido convenza (sus capas, el lugar, la mezcla), qué traen por dentro los paquetes gratis y un medidor para la IA que no oye, en `juegos/sonidos-realistas.md`.
+
 - **Por capas, no una grabación entera,** que cansa: [Hunt: Showdown](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown) suma gotas según el material, un fondo que las une, viento grave, ráfagas y truenos lejanos.
 - **Varias tomas y el tono un poco distinto** en pasos, impactos y gotas.
 - **Adentro y afuera, dos canales:** al cruzar la puerta, en un instante corto, el de afuera pierde los agudos y el de adentro sube. Cuánto se apaga puede depender del estado de la casa: así un arreglo se oye.

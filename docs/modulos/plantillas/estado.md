@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I16 hecha (2026-12-27, avance solo):** la guía de sonidos realistas, con un medidor para la IA, que no oye: encuentra los sonidos rotos y arma una página donde tocas cada opción al mismo volumen y eliges. T-370 hecho. Nadie juzgó de oído lo que sale de aplicarla: eso lo dices tú en un juego. Sigue la guía del impacto de las balas y los golpes (T-371).
 **PL-I15 hecha (2026-12-27, avance solo):** el framework carga lo justo. Lo que entra en cada conversación bajó de 78 a 27 mil caracteres y es un índice que dice qué leer y cuándo, según el proyecto y lo que se va a hacer (D-431). Ninguna regla cambió. T-363 hecho; sigue la guía de sonidos (T-370).
 **La biblioteca aparte, definida (2026-12-27, avance solo):** `definicion-biblioteca-aparte.md`. Vive en una carpeta tuya al lado de Ideas y Skills, la IA de cualquier proyecto la corrige con el conector y toda versión anterior se recupera (D-429). El zip sale solo cuando tocas Publicar, porque el repositorio es público y cada versión de Iridium se publica sola; lo que cambiaste nunca se pisa (D-430). Construirla espera Q-587; sigue T-363.
 **PL-I14 hecha (2026-12-27, avance solo):** dos guías más en la parte de juegos, diseñar un mapa y esqueletos y animaciones. T-364 hecho. Sigue definir la biblioteca aparte (T-372).
@@ -108,7 +109,7 @@
 - [ ] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, Q-587, mediano, sola)
 - [ ] El zip de la biblioteca junto con las releases, y que Iridium la ponga al día (T-372, Q-587, mediano, sola)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
-- [ ] La guía de sonidos realistas (T-370, mediano, sola)
+- [x] La guía de sonidos realistas (T-370, PL-I16)
 - [ ] La guía del impacto de las balas y los golpes (T-371, mediano, sola)
 - [ ] La guía de manos y armas en primera persona (T-361, mediano, sola)
 - [ ] La guía para generar mundos: montañas, ríos, bosques y ciudades según la época (T-361, mediano, sola)
@@ -141,8 +142,16 @@
 | PL-I13 | La parte de juegos: ocho entradas por tema, solo para juegos (T-149, D-399) | hecho |
 | PL-I14 | Dos guías de juegos más: diseñar un mapa, y esqueletos y animaciones (T-364) | hecho |
 | PL-I15 | El framework, un índice que carga lo justo (T-363, D-431) | hecho |
+| PL-I16 | La guía de sonidos realistas, con su medidor (T-370) | hecho |
 
 ## Log de iteraciones
+### PL-I16 — La guía de sonidos realistas (2026-12-27, avance solo)
+**Hecho:** `juegos/sonidos-realistas.md`, con los siete temas de T-370, y su medidor, `juegos/sonidos-realistas/medir.py` (Python, corre en la PC). Es el primer archivo de una entrada que no es un `.css`: el control y el conector ya lo aceptaban (D-370), y el índice ahora lo dice. La nombran el índice, el framework (`referencias/juego.md`) y `sonido-y-tension.md`.
+**De dónde sale:** cada dato lleva su enlace y una marca de cuánto confiar (documentación, alguien del oficio, medido, solo el buscador, deducción). Seis paquetes gratis se bajaron y se midieron. Los 56 disparos de la biblioteca más usada traen la onda aplastada y varios tiros por archivo, y entre dos paquetes de pasos hay unos 30 dB.
+**Lo que no se encontró,** y la guía lo dice: cómo se hizo el sonido de Metro Exodus y el de STALKER 2 contado por sus autores, cuánto le cuesta a la PC el sonido de Unreal en milisegundos y cuánto dura el eco de un tiro en un bosque. Sonniss y Kenney no se pudieron bajar: van como «sin revisar por dentro». Nada se probó dentro de Unreal ni de Godot.
+**Cómo se comprobó el medidor:** con doce sonidos hechos a propósito, uno por defecto, y un tono de volumen conocido; ahí se corrigieron el volumen de los sonidos mono y el aviso de toma repetida. La página se abrió en un navegador: suena, corta y vuelve sola. Con un tono puro de 30 Hz avisa «recortado» sin estarlo.
+**Pruebas:** `tests/pl-biblioteca.test.ts` (once entradas, el conector la encuentra con «sonidos realistas» y «disparo», y el medidor tiene las órdenes que la guía promete) y `tests/e2e/t289-catalogo-vivo.spec.ts` (se abre a 1024 sin salirse de costado). Vitest entero: 3076 en verde; las siete de Playwright de la Biblioteca, bien; typecheck y lint sin errores. Sin evaluador aparte: es texto y la pantalla no cambió. **Sin novedad:** ningún proyecto tiene que hacer nada.
+
 ### PL-I15 — El framework, un índice que carga lo justo (2026-12-27, avance solo)
 **Hecho:** `SKILL.md` pasó de 78 a 27 mil caracteres. Conserva dónde está la IA, los principios, el modelo, cómo se empieza y se cierra, y suma «Qué leer y cuándo». El método de cada tipo está en `referencias/app.md`, `juego.md` y `espacio.md`; los formatos largos, en `formatos/`; el avance solo, las copias en paralelo y lo que mira el control, en su referencia. El texto se movió sin cambiar las reglas. Cada título sigue en `SKILL.md` con lo mínimo y su archivo, así las citas de antes llevan a algo (D-431).
 **Cómo se comprobó:** tres IA nuevas, cada una con un proyecto de prueba. Una app en el hito 2 (la revisión del avance solo y un paso), un juego recién creado (abrir un frente, cerrar un trabajo) y un espacio (dos scripts y evaluar una idea). El control dio cero avisos en los tres. Leyeron el método de su tipo, no el de los otros, y cada formato antes de escribirlo. La del espacio encontró una regla que había quedado solo en el avance solo, cómo se escribe `Evaluada el …`: ahora está también en `formatos/trabajo.md`.
@@ -384,5 +393,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-T-370: la guía de sonidos realistas, investigada con sus fuentes; después, las otras guías de juegos, una por sesión. La biblioteca aparte ya está definida (T-372) y construirla espera Q-587. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+T-371: la guía del impacto de las balas y los golpes, investigada con sus fuentes; el sonido del golpe ya está en `juegos/sonidos-realistas.md` y se cita, no se repite. Después, las otras guías de juegos, una por sesión. La biblioteca aparte ya está definida (T-372) y construirla espera Q-587. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082). Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca.md` › La forma de una entrada, si se suma una; `definicion-biblioteca-aparte.md`, para T-372. De `trabajo.md`, el `T-n` del paso.
