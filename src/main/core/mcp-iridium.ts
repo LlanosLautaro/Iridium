@@ -10,6 +10,7 @@
 // de Iridium: `pedir_a_iridium`, un pedido de cambio a Iridium que el usuario ve en Ideas (D-374). Y las de Enlaces
 // (EN-I2, D-379), sobre `enlaces.json` de la carpeta Ideas: `enlaces_buscar`, `enlace_ficha` y `enlace_marcar`. En un
 // proyecto que trabaja por encargos (D-414), además las de `core/mcp-encargos.ts`.
+import { soloAPedido } from '../../compartido/biblioteca'
 import { palabrasDe, parecido, plano } from '../../compartido/buscar-palabras'
 import type { HerramientaEncargos, RolEncargos } from './encargos-textos'
 import { esDeEncargos, HERRAMIENTAS_ENCARGOS } from './mcp-encargos'
@@ -24,7 +25,7 @@ export const VERSIONES_MCP = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11
 export const MAXIMO_RESULTADOS = 8
 
 /** De las que coinciden y no entran, hasta cuántas se nombran. */
-export const MAXIMO_NOMBRADAS = 12
+export const MAXIMO_NOMBRADAS = 30
 
 /** Una entrada de la biblioteca como la usa el conector. */
 export interface EntradaParaIa {
@@ -434,7 +435,8 @@ const VACIAS = new Set(
 
 /** Cuánto suma una palabra según dónde está; el título le gana siempre a todo lo demás junto. */
 const PESOS = {
-  /** El título o el nombre del archivo; en los dos, suma `enLosDos`: es de lo que trata la entrada. */
+  /** El título o el nombre del archivo; en los dos, suma `enLosDos`: es de lo que trata la entrada. Una
+   * que se usa solo a pedido no lo suma: antes va la que vale siempre. */
   titulo: { igual: 10, familia: 8 },
   enLosDos: 3,
   resumen: { igual: 4, familia: 3 },
@@ -445,7 +447,7 @@ const PESOS = {
 /** Lo que suma una palabra buscada en una entrada, o 0 si no está en ninguna parte. */
 function puntosDe(
   buscada: string,
-  e: { titulo: string[]; archivo: string[]; resumen: string[]; cuerpo: string[] },
+  e: { titulo: string[]; archivo: string[]; resumen: string[]; cuerpo: string[]; aPedido: boolean },
 ): number {
   const mejor = (hay: string[], pesos: { igual: number; familia: number }) =>
     hay.reduce((max, p) => {
@@ -457,7 +459,7 @@ function puntosDe(
   const veces = e.cuerpo.filter((p) => parecido(buscada, p)).length
   return (
     Math.max(titulo, archivo) +
-    (titulo && archivo ? PESOS.enLosDos : 0) +
+    (titulo && archivo && !e.aPedido ? PESOS.enLosDos : 0) +
     mejor(e.resumen, PESOS.resumen) +
     PESOS.cuerpo * (veces / (veces + 10))
   )
@@ -482,7 +484,9 @@ function ordenarEntradas(entradas: readonly EntradaParaIa[], texto: string): Ent
       const archivo = palabrasDe(nombre)
       const resumen = palabrasDe(`${area} ${e.resumen ?? ''} ${e.clase ?? ''} ${e.seAplica ?? ''}`)
       const cuerpo = palabrasDe(e.texto)
-      const puntos = palabras.map((p) => puntosDe(p, { titulo, archivo, resumen, cuerpo }))
+      const puntos = palabras.map((p) =>
+        puntosDe(p, { titulo, archivo, resumen, cuerpo, aPedido: soloAPedido(e) }),
+      )
       return puntos.includes(0) ? [] : [{ e, i, puntos: puntos.reduce((a, b) => a + b, 0) }]
     })
     .sort((a, b) => b.puntos - a.puntos || a.i - b.i)
@@ -501,9 +505,9 @@ export function buscarEntradas(entradas: readonly EntradaParaIa[], texto: string
   return repartirEntradas(entradas, texto).muestra
 }
 
-/** La línea con las que coinciden y no se muestran, por su ruta; de muchas, las primeras y cuántas más. */
+/** La línea con las que coinciden y no se muestran, por su ruta sin `.md` (`biblioteca_leer` la acepta así); de muchas, las primeras y cuántas más. */
 function lineaDeAfuera(afuera: readonly EntradaParaIa[]): string {
-  const nombradas = afuera.slice(0, MAXIMO_NOMBRADAS).map((e) => `\`${e.ruta}\``)
+  const nombradas = afuera.slice(0, MAXIMO_NOMBRADAS).map((e) => e.ruta.replace(/\.md$/, ''))
   const resto = afuera.length - nombradas.length
   const cuantas =
     afuera.length === 1 ? 'Queda 1 más que coincide' : `Quedan ${afuera.length} más que coinciden`

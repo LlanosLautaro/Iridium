@@ -73,6 +73,8 @@ describe('la biblioteca para la IA', () => {
     expect(buscarEntradas(entradas, 'actualizacion publicadas')[0]?.ruta).toBe(
       'recetas/actualizacion-sola.md',
     )
+    // La que se aplica siempre, antes que la que es solo a pedido (lo encontró el evaluador de E-49).
+    expect(buscarEntradas(entradas, 'actualizar la app')[0]?.ruta).toBe('recetas/actualizacion-en-esta-pc.md')
     expect(buscarEntradas(entradas, 'zzzz inexistente')).toEqual([])
     expect(buscarEntradas(entradas, '')).toHaveLength(entradas.length)
   })
@@ -149,16 +151,16 @@ describe('la biblioteca para la IA', () => {
     expect(t.match(/^- `.*?`/gm)).toHaveLength(8)
     expect(t.match(/^- `(.*?)`/m)?.[1]).toBe('recetas/n20.md')
     const linea = t.split('\n').find((l) => l.startsWith('Quedan 12 más que coinciden: ')) ?? ''
-    expect(linea.match(/`recetas\/n\d+\.md`/g)).toHaveLength(12)
-    expect(linea).toContain('`recetas/n19.md`')
+    expect(linea.match(/recetas\/n\d+\b/g)).toHaveLength(12)
+    expect(linea).toContain('recetas/n19.')
     // Una sola afuera, en singular; ninguna, sin línea; con muchísimas, la línea sigue corta.
-    expect(await buscar('faro', es.slice(0, 9))).toContain('Queda 1 más que coincide: `recetas/n9.md`.')
+    expect(await buscar('faro', es.slice(0, 9))).toContain('Queda 1 más que coincide: recetas/n9.')
     expect(await buscar('faro', es.slice(0, 8))).not.toMatch(/Queda/)
     expect(await buscar('')).not.toMatch(/Queda/)
     const cien = Array.from({ length: 100 }, (_, i) =>
       inventada({ ruta: `recetas/n${i}.md`, resumen: 'un faro' }),
     )
-    expect(await buscar('faro', cien)).toMatch(/^Quedan 92 más .* y otras 80: busca con más palabras\.$/m)
+    expect(await buscar('faro', cien)).toMatch(/^Quedan 92 más .* y otras 62: busca con más palabras\.$/m)
   })
 
   it('dice si vale para el tipo del proyecto por su Para:', () => {

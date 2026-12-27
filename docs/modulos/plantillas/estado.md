@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-27
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I22 hecha (2026-12-27, T-379):** la búsqueda de la Biblioteca ya no confunde palabras parecidas. Primero sale la entrada que trata de lo que se busca, da igual escribir con tilde o sin tilde, y si coinciden más de ocho dice cuáles quedaron afuera. El buscador de la sección sigue la misma regla. Quien escribe una página nueva ya no tiene que esquivar palabras en su línea del índice.
 **PL-I21 hecha (2026-12-27, T-376, D-436, D-437):** la Biblioteca se navega como una wiki, y tiene su primera página general, cómo se hace el mundo de un videojuego, de la que cuelgan las guías de mapas, de mundos y de paisajes. La investigó Sonnet, que en la prueba a ciegas le ganó a Haiku. Desde ahora un encargo de investigación va con Sonnet, con su método y siempre con evaluador. Las páginas generales que faltan (T-377) son del frente Wiki de juegos.
 **PL-I20 hecha (2026-12-27, avance solo):** el framework de un juego dice qué guía leer antes de cada frente, con una tabla: el mapa, el terreno, la gente, las armas, el sonido, las pantallas… La guía queda anotada en el frente, así la encuentra quien lo retome. T-361 hecho. Si con esto la IA deja de saltearse pasos se ve en el próximo frente de un juego. Lo que queda del frente es construir la biblioteca aparte (Q-587, A).
 **PL-I19 hecha (2026-12-27, avance solo):** la guía para generar mundos: en qué orden se arma un paisaje, montañas gastadas por el agua, ríos, bosques, dónde nace un pueblo y qué cambia con la época. Trae una herramienta con la que la IA crea un relieve, lo mide, lo dibuja y traza caminos. Nada se probó dentro de un motor: si el lugar se cree lo dices tú mirándolo. Con esta quedan hechas las guías de T-361; sigue que el framework de un juego diga cuál leer antes de cada frente.
@@ -122,7 +123,7 @@
 - [x] Que el framework de un juego diga qué guía leer antes de cada frente (T-361, PL-I20)
 - [x] La Biblioteca como wiki, la primera página general y las investigaciones a fondo (T-376, PL-I21)
 - [x] Lo que encontró el evaluador al recorrer la wiki y el encargo de investigación (T-376, chico, sola)
-- [ ] Que la búsqueda no confunda palabras parecidas ni tape la guía que hace falta (T-379, chico, sola)
+- [x] Que la búsqueda no confunda palabras parecidas ni tape la guía que hace falta (T-379, PL-I22)
 - [x] Las páginas generales que faltan pasaron a su propio frente, Wiki de juegos (T-377, D-438)
 
 ## Cambios requeridos en documentos generales
@@ -158,6 +159,7 @@
 | PL-I19 | La guía para generar mundos, con su herramienta de relieves (T-361) | hecho |
 | PL-I20 | Qué guía leer antes de cada frente de un juego (T-361) | hecho |
 | PL-I21 | La Biblioteca como wiki, la primera página general y las investigaciones a fondo (T-376) | hecho |
+| PL-I22 | La búsqueda de la Biblioteca no confunde palabras parecidas (T-379) | hecho |
 
 ## Log de iteraciones
 ### PL-I22 — La búsqueda de la Biblioteca no confunde palabras parecidas (2026-12-27, T-379, E-49)
@@ -168,6 +170,11 @@
 4. Con tilde o sin tilde, los mismos resultados en el mismo orden.
 5. Si hay más resultados que los que se muestran, la respuesta dice cuántos quedaron afuera y los nombra en una línea.
 6. El buscador de la sección Biblioteca sigue la misma regla de palabras.
+
+**Hecho:** la regla de palabras, en un solo lugar (`src/compartido/buscar-palabras.ts`), para la búsqueda de la IA (`core/mcp-iridium.ts`) y el buscador de la sección (`compartido/biblioteca.ts`), que tenía el mismo error. Una palabra vale si empieza otra o es su plural; una de hasta tres letras, solo ella o su plural («sol» no es «solo»). Pesa el título o el nombre del archivo, después el resumen y al final el cuerpo, según cuánto se repite. El área («juegos/») cuenta como el resumen, porque la comparten muchas. Las palabras vacías («cómo», «para») no se buscan. Una entrada que se usa solo a pedido no le gana a la que vale siempre. De las que quedan afuera se nombran hasta treinta.
+**Cambia en la sección:** busca cada palabra por su lado, no la frase seguida: «receta sola» ahora encuentra una receta con «sola» en el título. El caso de `tests/e2e/pl4-biblioteca.spec.ts` que esperaba nada se cambió por eso.
+**Queda así:** se mezclan palabras que empiezan igual («montar» y «montañas»), y una entrada tiene que tener todas las palabras buscadas: una frase larga encuentra poco.
+**Pruebas:** `tests/t118-mcp-iridium.test.ts` (con entradas inventadas), `tests/pl-biblioteca.test.ts`, `tests/pl4-biblioteca-vista.test.ts` y los e2e `pl4-biblioteca` y `t376-wiki`. Vitest entero y los e2e, en verde también después de las correcciones. El evaluador, en `evidencia/E-49.md`: en la segunda vuelta, 13 de 15 búsquedas empiezan por la esperada. Fallan «paleta de colores» (la guía de estilos no dice «paleta») y «miedo y tensión», discutible.
 
 ### PL-I21 — La Biblioteca como wiki y las investigaciones a fondo (2026-12-27, T-376)
 **Hecho, la wiki:** los enlaces entre entradas se tocan (los nuevos y las rutas que ya nombraban las guías), se vuelve paso a paso y al pie dice cuáles la nombran. La clase `tema`, para la página general; el control marca un enlace roto. En `core/biblioteca.ts`, `app/biblioteca.ts` y la sección; la maqueta `biblioteca-entrada.html`, al día.

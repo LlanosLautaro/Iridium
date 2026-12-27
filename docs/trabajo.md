@@ -2097,5 +2097,10 @@ Estado: pendiente · Frente: Wiki de juegos · Fecha: 2026-12-27 · Origen: T-37
 Pedido del usuario del 2026-12-27: con las materias hechas, desglosarlas. Primero los temas (animación de manos y de la cara, IA de combate, estilos de interfaz, viento y tormenta…) y después los casos, con entrevistas de quienes hicieron los juegos y datos medidos (tiempos de recarga, el retraso del trueno, el disparo y el impacto). La lista sale de «Temas que faltan» de cada materia y de `modulos/wiki-juegos/plan.md` › Lo que pidió el usuario, y de dónde sale. Va después de la biblioteca aparte (T-372).
 
 ## T-379 — La búsqueda de la Biblioteca confunde palabras parecidas
-Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: T-377
+Estado: hecho · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: T-377
 Lo encontraron cuatro encargos de la wiki de juegos el 2026-12-27. `biblioteca_buscar` acepta un pedazo en el medio de una palabra («prueb» en «comprueba», «ríos» en «serios») y muestra ocho resultados con empates por orden del índice: cada página general nueva puede tapar la guía que hacía falta, y quien la escribe esquiva palabras en su línea del índice.
+Hecho el 2026-12-27: buscar en la Biblioteca ya no confunde palabras parecidas; primero sale la entrada que trata de eso, con o sin tilde, y dice cuáles quedaron afuera.
+
+## T-380 — Búsquedas de varias palabras en la Biblioteca
+Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: T-379
+Lo encontró el evaluador de E-49. La búsqueda de la IA deja afuera una entrada a la que le falta una sola de las palabras: «paleta de colores» no trae la guía de estilos, que no dice «paleta». Podría mostrar primero las que tienen todas y después las que tienen casi todas. Además, en una app las entradas que son solo para juegos ocupan lugar entre las ocho primeras, marcadas «NO vale para este tipo»: con cien temas de juegos pueden tapar las que sí valen.
