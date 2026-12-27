@@ -21,12 +21,12 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una ya hecha (los mundos). La primera tanda son tres, por encargos de investigación con Sonnet y su evaluador; van de a una. Ya está la primera, el mapa (`juegos/disciplinas.md`); sigue el diseño de juegos.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una ya hecha (los mundos). La primera tanda son tres, por encargos de investigación con Sonnet y su evaluador; van de a una. Ya están dos: el mapa (`juegos/disciplinas.md`) y el diseño de juegos (`juegos/diseno-de-juegos.md`); sigue el sonido.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
 - [x] El mapa: cómo se hace un videojuego y qué disciplinas tiene (T-377, mediano, sola)
-- [ ] El diseño de juegos (T-377, mediano, sola)
+- [x] El diseño de juegos en general: sus reglas, marcos, dificultad y equilibrio, con casos de juegos (T-377, mediano, sola)
 - [ ] El sonido (T-377, mediano, sola)
 - [ ] Repasar la primera tanda, corregir el plan y encargar la que sigue (T-377, chico, sola)
 - [ ] Qué es jugar: la historia de los juegos, el jugador, los controles y la sensación (T-377, grande, sola)
@@ -62,6 +62,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una y
 - Se entiende por dónde empezar según lo que uno quiera hacer.
 - Cada disciplina con página la enlaza; las que no la tienen van en «Temas que faltan».
 
+**El diseño de juegos (E-41, 2026-12-27):** `juegos/diseno-de-juegos.md`, con su evaluador (`docs/evidencia/E-41.md`, dos vueltas); `tests/pl-biblioteca.test.ts` pasó (33 de 33).
+
 **Además, los del diseño de juegos** (`juegos/diseno-de-juegos.md`, E-41):
 - Contesta: qué es un juego y qué es diseñarlo (con las definiciones que se discuten); los marcos y sus críticas; reglas, objetivos, decisiones con peso, bucles, sistemas y realimentación; progresión, dificultad, equilibrio y economía de adentro; qué cambia según el género; en qué orden se diseña y se prueba; qué sale mal, con casos de juegos de verdad; cómo se comprueba; en qué no están de acuerdo.
 - Cada marco dice quién lo propuso y al menos una crítica.
@@ -70,5 +72,5 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una y
 **El mapa (E-40, 2026-12-27):** `juegos/disciplinas.md`, con su evaluador (`docs/evidencia/E-40.md`, dos vueltas).
 
 ## Próximo paso
-El diseño de juegos, por su encargo; sigue el sonido. Al terminar las tres, el chat del proyecto repasa y encarga la tanda que sigue (`plan.md` › En qué orden y cuántas a la vez).
+El sonido, por su encargo. Al terminar, con las tres hechas, el chat del proyecto repasa y encarga la tanda que sigue (`plan.md` › En qué orden y cuántas a la vez).
 **Leer antes:** `plan.md`.
