@@ -16,24 +16,23 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 4. UX | descartado (se ve en la sección Biblioteca) | — |
 | 5. Diseño técnico | descartado (sin código) | — |
 | 6. UI (solo si hay piezas nuevas) | descartado | — |
-| 7. Construcción | en curso (la primera tanda) | este archivo |
+| 7. Construcción | en curso (la segunda tanda) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una ya hecha (los mundos). La primera tanda son tres, por encargos de investigación con Sonnet y su evaluador; van de a una. Ya están las tres: el mapa (`juegos/disciplinas.md`), el diseño de juegos (`juegos/diseno-de-juegos.md`) y el sonido (`juegos/sonido.md`); sigue el repaso.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. Hay cuatro hechas: los mundos y la primera tanda, el mapa (`juegos/disciplinas.md`), el diseño de juegos (`juegos/diseno-de-juegos.md`) y el sonido (`juegos/sonido.md`). Se repasó y se corrigió el plan; la segunda tanda, seis páginas, está en la cola.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
 - [x] El mapa: cómo se hace un videojuego y qué disciplinas tiene (T-377, mediano, sola)
 - [x] El diseño de juegos en general: sus reglas, marcos, dificultad y equilibrio, con casos de juegos (T-377, mediano, sola)
 - [x] El sonido en general: qué hace, sus familias, cómo responde y cómo se comprueba, también para quien no oye (T-377, mediano, sola)
-- [ ] Repasar la primera tanda, corregir el plan y encargar la que sigue (T-377, chico, sola)
-- [ ] Qué es jugar: la historia de los juegos, el jugador, los controles y la sensación (T-377, grande, sola)
-- [ ] El relato y el lugar: la narrativa, los personajes, los niveles (T-377, grande, sola)
-- [ ] Lo que se ve: dirección de arte, hacer el arte, entornos, luz y cámara, animación, efectos (T-377, grande, sola)
-- [ ] La música, la interfaz, el combate, la IA de los personajes, el clima y los sistemas (T-377, grande, sola)
-- [ ] Cómo se hace: programar, gráficos, jugar con otros, producción, publicar (T-377, grande, sola)
+- [x] Repasar la primera tanda, corregir el plan y encargar la que sigue (T-377, chico, sola)
+- [ ] Qué es jugar y contar: la historia de los juegos, el jugador, programar, los controles y la sensación, la narrativa, los personajes (T-377, grande, sola)
+- [ ] Lo que se ve: niveles, dirección de arte, hacer el arte, entornos, luz y cámara, animación (T-377, grande, sola)
+- [ ] Lo que responde: los efectos, la música, la interfaz, el combate, la IA de los personajes, el clima y los sistemas (T-377, grande, sola)
+- [ ] Cómo se hace y llega: gráficos, jugar con otros, producción, publicar (T-377, grande, sola)
 - [ ] Desglosar las materias en sus temas y, al final, los casos con entrevistas y datos medidos (T-378, grande, depende; cuando estén las materias y la biblioteca aparte, T-372)
 
 ## Cambios requeridos en documentos generales
@@ -43,7 +42,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una y
 ## Iteraciones
 | ID | Objetivo | Estado |
 |---|---|---|
-| WJ-I1 | La primera tanda: el mapa, el diseño de juegos y el sonido (T-377) | en curso |
+| WJ-I1 | La primera tanda: el mapa, el diseño de juegos y el sonido (T-377) | hecho |
+| WJ-I2 | La segunda tanda: la historia, el jugador, programar, los controles, la narrativa y los personajes (T-377) | en curso |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -79,6 +79,11 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, una y
 
 **El mapa (E-40, 2026-12-27):** `juegos/disciplinas.md`, con su evaluador (`docs/evidencia/E-40.md`, dos vueltas).
 
+**El repaso (2026-12-27, el chat del proyecto):** las tres contestan lo que se les pidió, respetan su fila y miden entre 210 y 222 líneas. Lo que se corrigió después de la última vuelta se leyó en las páginas: las palabras del mapa están explicadas y del sonido salió el desacuerdo que su fuente no sostenía. Los cambios al plan: programar se adelanta, y tienen dueño las plataformas, la matemática de base, la experiencia de usuario, el diseño gráfico, el aprendizaje automático y la industria.
+
+### WJ-I2 — La segunda tanda
+**Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
+
 ## Próximo paso
-Con las tres de la primera tanda hechas, el chat del proyecto repasa y encarga la tanda que sigue (`plan.md` › En qué orden y cuántas a la vez).
+Las seis páginas de la segunda tanda, de a una, en el orden de `plan.md` › En qué orden y cuántas a la vez. Al terminar, el chat del proyecto repasa y encarga la tercera.
 **Leer antes:** `plan.md`.

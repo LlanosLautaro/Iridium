@@ -18,14 +18,14 @@ Al final tiene que haber guías detalladas de, por lo menos: creación de mundos
 Una materia no baja al nivel 3: lo nombra, dice en una frase por qué importa y lo deja en «Temas que faltan».
 
 ## Las materias
-En `recursos/plugins/iridium/skills/biblioteca/juegos/`. El orden es el de la cola. «Cuelgan» son las guías que ya están: no se reescriben ni se repiten, se enlazan.
+En `recursos/plugins/iridium/skills/biblioteca/juegos/`. El número es el nombre de la fila; en qué orden se hacen está en › En qué orden y cuántas a la vez. «Cuelgan» son las guías que ya están: no se reescriben ni se repiten, se enlazan.
 
 | # | Página | Materia | Qué abarca | No es de acá | Cuelgan |
 |---|---|---|---|---|---|
-| 0 | `disciplinas.md` | Cómo se hace un videojuego | El mapa: todas las disciplinas, qué hace cada una, cómo se necesitan entre sí, en qué orden se aprenden y se usan | El desarrollo de cada una | todas |
+| 0 | `disciplinas.md` | Cómo se hace un videojuego | **Hecha (E-40).** El mapa: todas las disciplinas, qué hace cada una, cómo se necesitan entre sí, en qué orden se aprenden y se usan | El desarrollo de cada una | todas |
 | 1 | `estudio-de-juegos.md` | Historia y estudio de los juegos | De dónde vienen, géneros y cómo cambiaron, cómo se analiza y se critica un juego, cultura, representación, ética, juegos serios | Hacer uno (2) | — |
-| 2 | `diseno-de-juegos.md` | Diseño de juegos | Reglas, objetivos, decisiones, bucles, sistemas, progresión, dificultad, equilibrio, economía de adentro del juego | Los niveles (8), la mano (4) | `borrador-jugable.md` |
-| 3 | `jugador.md` | El jugador | Motivación, emociones y cómo se provocan, inmersión y presencia, cómo se aprende, atención, miedo, sorpresa, cansancio, mareo | Contar la historia (6) | — |
+| 2 | `diseno-de-juegos.md` | Diseño de juegos | **Hecha (E-41).** Reglas, objetivos, decisiones, bucles, sistemas, progresión, dificultad, equilibrio, economía de adentro del juego | Los niveles (8), la mano (4) | `borrador-jugable.md` |
+| 3 | `jugador.md` | El jugador | Motivación, emociones y cómo se provocan, inmersión y presencia, cómo se aprende, atención, miedo, sorpresa, cansancio, mareo; la psicología detrás de la experiencia de usuario | Contar la historia (6), probar con gente (24) | — |
 | 4 | `controles-y-sensacion.md` | Controles y sensación | Entrada, respuesta, movimiento, peso, cámara que responde al control, vibración, exagerar; mando, teclado, táctil, realidad virtual | Lo que se ve de un impacto (14), sus reglas (18) | `impacto-de-balas-y-golpes.md`, `manos-y-armas.md` |
 | 5 | `mundos.md` | Mundos | **Hecha: no va a la cola.** Comparar las estructuras con juegos de verdad es del nivel 2 | — | `mundo.md`, `generar-mundos.md`, `mapas.md` |
 | 6 | `narrativa.md` | Historia y narrativa | Qué es un relato, estructuras, tema, conflicto, ritmo; ramas, relato en el espacio, historias que salen solas, misiones, escribir diálogos, crear la ficción de un mundo | Quién es cada uno (7) | `historia-y-personajes.md` |
@@ -37,17 +37,17 @@ En `recursos/plugins/iridium/skills/biblioteca/juegos/`. El orden es el de la co
 | 12 | `luz-y-camara.md` | Luz, cámara e imagen | Iluminar para guiar y emocionar, exposición, color final; encuadre, tipos de cámara y escenas | La cámara que responde al control (4), cómo se calcula la luz (22) | — |
 | 13 | `animacion.md` | Animación | Los principios; cuerpo, manos, cara y expresiones; esqueletos, captura, a mano, por reglas; mezclar y responder a la vez; animales y objetos | Qué comunica el gesto (7), la sensación al tocar (4) | `esqueletos-y-animaciones.md`, `manos-y-armas.md` |
 | 14 | `efectos-visuales.md` | Efectos visuales | Cómo se ven partículas, humo, fuego, polvo, sangre, agua, fogonazos, magia; qué comunica cada uno, su ritmo, su costo | Cómo se comportan solos (20) | `impacto-de-balas-y-golpes.md` |
-| 15 | `sonido.md` | Sonido | Qué hace el sonido en un juego, grabar y diseñar, ambiente, clima (también cómo suena un trueno), pasos, voces, espacio, mezcla, silencio, que responda | La música (16), cuándo cae el rayo (20) | `sonido-y-tension.md`, `sonidos-realistas.md` |
+| 15 | `sonido.md` | Sonido | **Hecha (E-42).** Qué hace el sonido en un juego, grabar y diseñar, ambiente, clima (también cómo suena un trueno), pasos, voces, espacio, mezcla, silencio, que responda | La música (16), cuándo cae el rayo (20) | `sonido-y-tension.md`, `sonidos-realistas.md` |
 | 16 | `musica.md` | Música | Para qué está, temas, emoción, música que cambia con lo que pasa, transiciones, cuándo callar, encargarla o conseguirla | — | — |
-| 17 | `interfaz.md` | Interfaz | Información en pantalla, menús, mochila, mapa, estilos, letra, íconos, interfaz dentro del mundo, enseñar a jugar, accesibilidad del juego entero | Enseñar con el espacio (8), cómo se aprende (3) | — |
+| 17 | `interfaz.md` | Interfaz | La experiencia de usuario (UX) como oficio; información en pantalla, menús, mochila, mapa, estilos, diseño gráfico y tipografía, íconos, interfaz dentro del mundo, enseñar a jugar, accesibilidad del juego entero | Enseñar con el espacio (8), cómo se aprende (3) | — |
 | 18 | `combate.md` | Combate y conflicto | Qué lo hace interesante; a distancia, cuerpo a cuerpo, sigilo, por turnos; armas, tiempos de recarga, daño, mezcla de enemigos, justicia, conflicto sin violencia | Cómo decide el enemigo (19), el lugar (8), la sensación (4) | `impacto-de-balas-y-golpes.md`, `sonido-y-tension.md` |
-| 19 | `ia-de-personajes.md` | IA de los personajes | Percibir, decidir, moverse, grupos, combate, compañeros, vida diaria, memoria; técnicas y cuándo conviene cada una; parecer listo | Escribirlos (7) | `historia-y-personajes.md`, `mundo.md` |
+| 19 | `ia-de-personajes.md` | IA de los personajes | Percibir, decidir, moverse, grupos, combate, compañeros, vida diaria, memoria; técnicas y cuándo conviene cada una, también el aprendizaje automático; parecer listo | Escribirlos (7) | `historia-y-personajes.md`, `mundo.md` |
 | 20 | `naturaleza-y-sistemas.md` | Clima, física y sistemas que se cruzan | Cómo se comportan día y noche, estaciones, viento, lluvia, nieve, tormenta, fuego, agua, física, ecología; simular o fingir; sistemas que se combinan solos | Hacer el terreno (11), cómo se ve (14), cómo suena (15) | `generar-mundos.md`, `sonido-y-tension.md` |
-| 21 | `programacion.md` | Programar un juego | El ciclo, arquitectura, datos, motores, carga, guardado, herramientas, encontrar errores, dónde ayuda la IA | La red (23), dibujar (22) | `motor.md`, `fluidez-y-guardado.md` |
-| 22 | `graficos.md` | Gráficos y rendimiento | Cómo se dibuja un cuadro, la matemática que hace falta, luz y sombra calculadas, materiales, arte técnico, medir y que ande fluido | Decidir cómo se ve (9, 12) | `fluidez-y-guardado.md` |
+| 21 | `programacion.md` | Programar un juego | La matemática y la física de base; el ciclo, arquitectura, datos, motores, carga, guardado, herramientas, encontrar errores, dónde ayuda la IA; qué cambia en cada plataforma (computadora, consola, celular, navegador, realidad virtual) | La red (23), dibujar y su matemática (22) | `motor.md`, `fluidez-y-guardado.md` |
+| 22 | `graficos.md` | Gráficos y rendimiento | Cómo se dibuja un cuadro, la matemática que hace falta, luz y sombra calculadas, materiales, el arte técnico como oficio, medir y que ande fluido | Decidir cómo se ve (9, 12) | `fluidez-y-guardado.md` |
 | 23 | `multijugador.md` | Jugar con otros | Cooperar, competir, comunidades, economía entre jugadores; red, retraso, trampas, emparejar, moderar | La economía de adentro (2), cobrar (25) | — |
 | 24 | `produccion.md` | Producción y pruebas | De la idea al lanzamiento: etapas, prototipos, alcance, equipo o una persona sola, documentos, probar con gente, investigar a los jugadores y sus datos, control de calidad | — | `borrador-jugable.md`, `pruebas-de-un-juego.md` |
-| 25 | `publicar.md` | Publicar y sostener | Público, tiendas, precio, formas de cobrar y su ética, derechos, edades, traducir, comunidad, actualizar | — | — |
+| 25 | `publicar.md` | Publicar y sostener | Cómo funciona la industria, financiar y tratar con editoras; público, difusión, tiendas y lo que pide cada plataforma, precio, formas de cobrar y su ética, derechos, edades, traducir, comunidad, actualizar | — | — |
 
 ### Cuando dos materias tocan lo mismo
 | Tema | Quién cuenta qué |
@@ -59,6 +59,9 @@ En `recursos/plugins/iridium/skills/biblioteca/juegos/`. El orden es el de la co
 | Un encuentro con enemigos | 8, el lugar; 18, la mezcla y las reglas; 19, lo que decide cada uno |
 | Enseñar a jugar | 17; 3, cómo se aprende; 8, con el espacio |
 | Economía | 2, adentro del juego; 23, entre jugadores; 25, con dinero |
+| Plataformas | 21, qué puede cada una y qué obliga a cambiar; 4, sus controles; 17, su pantalla; 25, lo que exige cada tienda |
+| Cine y otros medios | 12, el lenguaje de la cámara; 6, contar entre juego, serie y cómic |
+| Experiencia de usuario | 17, el oficio y la pantalla; 3, la psicología; 24, investigar a quien juega |
 | Disparo e impacto | 4, la sensación; 14, lo que se ve; 15, lo que se oye; 18, reglas y daño |
 
 ### Lo que pidió el usuario, y de dónde sale
@@ -89,7 +92,9 @@ Vale `referencias/investigar.md` del framework entero, y además:
 4. **Los bordes** son los de la tabla: lo de otra materia se cuenta en una frase y se enlaza, o se nombra sin enlace si esa página todavía no existe. Lo que toca a dos está repartido en › Cuando dos materias tocan lo mismo.
 5. **Lo que sigue:** «Temas que faltan» es el nivel 2 de esa materia, un renglón por tema con qué contestaría y qué casos del nivel 3 le cuelgan. Lo de › Lo que pidió el usuario que le toca a esa materia tiene que estar ahí.
 6. **El tamaño:** hasta 300 líneas, en palabras que entiende quien no sabe del tema; una palabra técnica se explica la primera vez. El modelo de forma es `juegos/mundos.md`.
-7. **Qué se cambia:** la página nueva, su línea en el índice (`SKILL.md`), un enlace a ella en las páginas generales que ya la nombraban sin enlace, y el `estado.md` de este frente. Las guías que cuelgan no se tocan: Iridium ya muestra quién nombra a cada una. **Esta tabla no se cambia:** lo que esté mal se propone al cerrar, en `paraElChat`.
+7. **Lo que falló en la primera tanda,** para mirarlo antes de llamar al evaluador: palabras técnicas sin explicar (las tres veces), una frase que la fuente no dice, un desacuerdo armado con dos que en realidad no se contradicen, y ejemplos cargados hacia los juegos de computadora y consola. Lo que se corrige en la última vuelta se vuelve a leer contra su fuente.
+8. **Los criterios propios de la página** van en su informe (`docs/evidencia/E-n.md`); en el `estado.md` del frente, solo el renglón de la ruta y uno en el log.
+9. **Qué se cambia:** la página nueva, su línea en el índice (`SKILL.md`), un enlace a ella en las páginas generales que ya la nombraban sin enlace, y el `estado.md` de este frente. Las guías que cuelgan no se tocan: Iridium ya muestra quién nombra a cada una. **Esta tabla no se cambia:** lo que esté mal se propone al cerrar, en `paraElChat`.
 
 ## Cómo se hace un tema o un caso
 Lo mismo, y a medida que baja pesa más el dato que la teoría:
@@ -101,9 +106,19 @@ Lo mismo, y a medida que baja pesa más el dato que la teoría:
 ## En qué orden y cuántas a la vez
 **De a una, en una sola cola y en este frente (D-438).** Cada página enlaza a las anteriores y todas cambian el mismo índice: a la vez se repetirían o se dejarían huecos. Cada una arranca sola cuando termina la anterior, y los demás frentes siguen trabajando al lado.
 
-**En tandas, con un repaso en el medio.** La primera es la 0, la 2 y la 15: el mapa, una materia de pura teoría y una con guías que cuelgan y vecinas que se le parecen. Al terminar, el chat del proyecto mira los bordes, el tamaño, lo que dijo cada evaluador y lo que gastaron, corrige esta tabla con lo que propuso la 0 y encola de a cinco o seis en el orden de la tabla. Si una se frena, para a las que siguen: se arregla o se cancela primero.
+**En tandas, con un repaso en el medio.** Al terminar cada una, el chat del proyecto mira los bordes, el tamaño, lo que dijo cada evaluador y lo que gastaron, corrige la tabla y encola la que sigue.
 
-**Lo que cuesta:** en la única medida (`research/investigar-con-que-modelo.md`), unos 344 mil tokens y 12 minutos por página con su evaluador, sin correcciones ni esperas. Las 25 que faltan serían unos 8,6 millones de tokens y 5 horas seguidas.
+| Tanda | Páginas | Estado |
+|---|---|---|
+| 1 | 0 el mapa, 2 diseño de juegos, 15 sonido | hecha |
+| 2 · Qué es jugar y contar | 1 historia y estudio, 3 el jugador, 21 programar, 4 controles y sensación, 6 narrativa, 7 personajes | en la cola |
+| 3 · Lo que se ve | 8 niveles, 9 dirección de arte, 10 hacer el arte, 11 entornos, 12 luz y cámara, 13 animación | pendiente |
+| 4 · Lo que responde | 14 efectos, 16 música, 17 interfaz, 18 combate, 19 IA de los personajes, 20 clima y sistemas | pendiente |
+| 5 · Cómo se hace y llega | 22 gráficos, 23 jugar con otros, 24 producción, 25 publicar | pendiente |
+
+Programar se adelantó por lo que encontró el mapa: la UPC y la UCM la dan desde primer año, y controles, animación e IA se apoyan en ella. Si una se frena, para a las que siguen: se arregla o se cancela primero.
+
+**Lo que cuesta,** medido en la primera tanda: unos 13 minutos y 420 mil tokens por página con su evaluador (entre 380 y 455 mil; se cuenta el tamaño final de cada conversación, como en `research/investigar-con-que-modelo.md`, sin lo que se relee en cada paso), más ayudantes chicos con Haiku que leen fuentes en algunas. Las 22 que faltan serían unos 9 millones de tokens y casi 5 horas seguidas.
 
 **Antes del nivel 2, la biblioteca aparte (T-372):** con ella cada página trae su propia línea del índice, y un índice de cien líneas en un solo archivo deja de hacer falta.
 
