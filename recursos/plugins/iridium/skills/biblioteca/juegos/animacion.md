@@ -17,7 +17,7 @@
 - **Se prueba jugando,** no mirando el movimiento suelto.
 
 ## Qué hace, y qué cambia frente al cine
-Un **cuadro** (*frame*) es cada imagen que se muestra; los juegos suelen dibujar 30 o 60 por segundo. Un **fotograma clave** (*keyframe*) es una [pose que marca dónde empieza o termina un cambio](https://en.wikipedia.org/wiki/Key_frame); el programa o el dibujante rellena el medio (**interpolar**). Un **clip** es un movimiento guardado: un paso, un golpe. Un **ciclo** es un clip que se repite sin que se note el empalme.
+Un **cuadro** (*frame*) es cada imagen que se muestra; los juegos suelen dibujar 30 o 60 por segundo (**deducción**: es lo habitual, cada uno fija el suyo). Un **fotograma clave** (*keyframe*) es una [pose que marca dónde empieza o termina un cambio](https://en.wikipedia.org/wiki/Key_frame); el programa o el dibujante rellena el medio (**interpolar**). Un **clip** es un movimiento guardado: un paso, un golpe. Un **ciclo** es un clip que se repite sin que se note el empalme.
 
 | En una película | En un juego |
 |---|---|
@@ -31,7 +31,7 @@ Los escribieron dos animadores de Disney, Frank Thomas y Ollie Johnston, en [*Th
 
 | Principio (inglés) | Qué es | En un juego |
 |---|---|---|
-| **Aplastar y estirar** (*squash and stretch*) | Deformar para mostrar velocidad y golpe | Muchos motores evitan agrandar huesos; la idea queda en las poses |
+| **Aplastar y estirar** (*squash and stretch*) | Deformar para mostrar velocidad y golpe | Muchos **motores** (el programa con el que se arma el juego) evitan agrandar huesos; la idea queda en las poses |
 | **Anticipación** (*anticipation*) | El gesto previo: agacharse antes de saltar | Se discute: ver abajo |
 | **Puesta en escena** (*staging*) | Que la idea se vea sin confusión | Directa solo en escenas filmadas; jugando, la reparten diseño de niveles y luz |
 | **De corrido o por poses** (*straight ahead / pose to pose*) | Dibujar cuadro tras cuadro, o primero las poses grandes | Conviene por poses: se cambia mucho |
@@ -41,7 +41,7 @@ Los escribieron dos animadores de Disney, Frank Thomas y Ollie Johnston, en [*Th
 | **Acción secundaria** (*secondary action*) | Un detalle que acompaña: la cara de esfuerzo | Se suma como capa encima |
 | **Atractivo** (*appeal*) | Que dé gusto mirarlo, también al villano | Siluetas claras |
 | **Tiempo** (*timing*) | Cuántos cuadros dura: da peso y fuerza | Es también regla del juego (**deducción**) |
-| **Exageración** (*exaggeration*) | Más que la realidad, que copiada se ve floja | Ayuda a leer con la cámara lejos; con medida pareja en todo el juego |
+| **Exageración** (*exaggeration*) | Más que la realidad, que copiada se ve floja | Ayuda a que se entienda (con la cámara lejos, más); con medida pareja en todo el juego |
 | **Dibujo sólido** (*solid drawing*) | Volumen y equilibrio creíbles | Se reinterpreta como entender cómo se mueve un cuerpo |
 
 Los que más cambian son la anticipación, la puesta en escena y el arranque suave (**deducción** sobre ese repaso).
@@ -71,15 +71,15 @@ En los juegos de pelea se nombran tres tramos que sirven para cualquier acción:
 | **Cuadro por cuadro** | Cada pose es un dibujo | Libertad total de forma | Cambiar algo es redibujar | *Cuphead*, a mano: [anima a 24 por segundo y el juego corre a 60](https://en.wikipedia.org/wiki/Cuphead); un enemigo flor [pasó los 100 cuadros](https://gamedeveloper.com/design/the-unique-development-constraints-of-i-cuphead-i-s-painstakingly-hand-drawn-art) |
 | **Por piezas** (*cutout*, esqueleto 2D) | Partes del dibujo colgadas de huesos | [Menos memoria y dibujos, y se pueden mezclar](https://esotericsoftware.com/spine-in-depth) (lo dice Spine, que vende la herramienta) | Puede parecer un títere (**deducción**) | Herramientas como Spine |
 | **Calcado** (*rotoscoping*) | Dibujar sobre un video | Naturalidad | Atado a lo filmado | *Prince of Persia* (1989): el autor [filmó a su hermano; el ciclo de caminar usó 12 cuadros](https://en.wikipedia.org/wiki/Prince_of_Persia_(1989_video_game)) |
-| **3D pasado a 2D** | Animar un modelo y sacarle fotos | Rehacer es barato y se reusa | Armar la cadena | *Dead Cells*: [modelos simples dibujados muy chicos](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-), de unos 50 puntos de alto, con pocas poses clave |
+| **3D pasado a 2D** | Animar un modelo y sacarle fotos | Rehacer es barato y se reusa | Armar la cadena de pasos (del modelo a los dibujos) | *Dead Cells*: [modelos simples dibujados muy chicos](https://www.gamedeveloper.com/production/art-design-deep-dive-using-a-3d-pipeline-for-2d-animation-in-i-dead-cells-i-), de unos 50 puntos de alto, con pocas poses clave |
 
 ## En 3D
-- **Esqueleto** (*skeleton*, *rig*): huesos encadenados; mover el muslo arrastra la pierna. La **piel** es la malla de afuera, y cada punto [sigue a uno o más huesos con un peso](https://en.wikipedia.org/wiki/Skeletal_animation) (*skinning*). Qué huesos hacen falta y qué es caro cambiar, en [Esqueletos y animaciones](juegos/esqueletos-y-animaciones.md).
+- **Esqueleto** (*skeleton*, *rig*): huesos encadenados; mover el muslo arrastra la pierna. La **piel** es la **malla** de afuera (la superficie hecha de triángulos), y cada punto [sigue a uno o más huesos con un peso](https://en.wikipedia.org/wiki/Skeletal_animation) (*skinning*). Qué huesos hacen falta y qué es caro cambiar, en [Esqueletos y animaciones](juegos/esqueletos-y-animaciones.md).
 - **Controles para animar** (*animation rig*): manijas que quien anima mueve en lugar de tocar hueso por hueso.
 - **Cinemática directa** (FK): se gira hombro, codo y muñeca, y la mano cae donde cae. **Inversa** (IK): [se dice dónde va la mano y se calculan las articulaciones](https://en.wikipedia.org/wiki/Inverse_kinematics). Directa para arcos libres; inversa para pies en el piso y manos en un objeto (**deducción**).
 - **Formas de reemplazo** (*blendshapes* o *morph targets*): versiones de la malla que se mezclan, muy usadas en caras.
 - **Entre el archivo y la pantalla:** los clips se comprimen para que ocupen menos, se mezclan, se retocan después (*post-processing*) y obedecen **restricciones** (*constraints*), como un arma atada a la mano; el manual de Gregory [dedica un apartado a cada cosa](https://www.gameenginebook.com/toc.html).
-- **Estilo dibujado en 3D:** *Guilty Gear Xrd* rehízo [un juego de pelea 2D con modelos 3D](https://www.gamedeveloper.com/art/see-i-guilty-gear-xrd-i-s-striking-2d-3d-art-deconstructed-at-gdc-2015) y mostró las [poses clave sin suavizar el medio](https://game.watch.impress.co.jp/docs/news/20150307_691725.html), para que parezca dibujo animado.
+- **Estilo dibujado en 3D:** *Guilty Gear Xrd* rehízo [un juego de pelea 2D con modelos 3D](https://www.gamedeveloper.com/art/see-i-guilty-gear-xrd-i-s-striking-2d-3d-art-deconstructed-at-gdc-2015) y mostró las [poses clave sin calcular pasos intermedios](https://game.watch.impress.co.jp/docs/news/20150307_691725.html), para que parezca dibujo animado.
 
 ## De dónde sale el movimiento
 | Fuente | Conviene cuando | Cuidado con |
@@ -118,10 +118,10 @@ El **patinaje de pies** (*foot sliding*) es el pie apoyado que se desliza: el cu
 ## La cara
 - **Ojos:** al mirar alrededor [se salta de punto en punto dos o tres veces por segundo](https://en.wikipedia.org/wiki/Saccade) (**sacadas**). *The Last of Us Part II* [animó esos saltitos sobre la mirada que apunta a algo](https://blog.playstation.com/2020/08/28/the-story-behind-the-last-of-us-part-iis-staggeringly-realistic-in-game-character-facial-animation/) para que parezca que la persona piensa.
 - **Parpadeo:** un estudio [cita unas 14 veces por minuto](https://pmc.ncbi.nlm.nih.gov/articles/PMC3156585) mirando al frente. Un personaje que no parpadea inquieta (**deducción**).
-- **Boca y habla** (*lip sync*): cada forma visible de la boca es un **visema**. Se hace a mano, con captura o automático. *Cyberpunk 2077* usó [JALI, un programa que anima la boca y los gestos de forma automática, en diez idiomas](https://www.windowscentral.com/cyberpunk-2077-uses-advanced-ai-its-lip-sync-performances-localized-10-languages); su jefe de animación dijo que capturar la cara de cada personaje era imposible.
+- **Boca y habla** (*lip sync*): cada forma visible de la boca es un **visema**. Se hace a mano, con captura o automático. *Cyberpunk 2077* usó [JALI, un programa que anima la boca y los gestos de forma automática, en diez idiomas](https://www.windowscentral.com/cyberpunk-2077-uses-advanced-ai-its-lip-sync-performances-localized-10-languages); su jefe de animación [dijo que capturar la cara de todos los personajes secundarios era imposible](https://80.lv/articles/cyberpunk-2077-uses-jali-to-automate-facial-animation).
 - **Sistema para describir expresiones:** el [**FACS**](https://en.wikipedia.org/wiki/Facial_Action_Coding_System) (Ekman y Friesen, 1978, sobre el trabajo del anatomista Hjortsjö; revisado en 2002) parte la cara en **unidades de acción**, movimientos de músculos que se combinan. Así se arman muchas caras con formas de reemplazo. Ejemplo: la sonrisa que además achica los ojos (de Duchenne) frente a la de solo la boca.
-- **Expresiones por emoción:** en *The Last of Us Part II* el animador partió de [siete emociones que dio por universales, llegó a unos veinte estados y unas 15.000 poses esculpidas](https://blog.playstation.com/2020/08/28/the-story-behind-the-last-of-us-part-iis-staggeringly-realistic-in-game-character-facial-animation/), con seis animaciones de respiración aparte.
-- **No hace falta realismo:** una cara de dos puntos y una raya comunica si los cambios son claros (**deducción**). El **valle inquietante**, en [Personajes](juegos/personajes.md).
+- **Expresiones por emoción:** en *The Last of Us Part II* el animador partió de [siete emociones que dio por universales, llegó a entre 15 y 20 grupos de emoción y unas 15.000 poses esculpidas](https://blog.playstation.com/2020/08/28/the-story-behind-the-last-of-us-part-iis-staggeringly-realistic-in-game-character-facial-animation/), con seis animaciones de respiración aparte.
+- **No hace falta realismo:** una cara de dos puntos y una raya comunica si los cambios son claros (**deducción**). El **valle inquietante** (lo casi humano que da rechazo), en [Personajes](juegos/personajes.md).
 
 ## Ropa, pelo y lo que cuelga
 Se animan a mano, con huesos extra que se balancean como resortes, o con [simulación de tela](https://docs.unity3d.com/Manual/class-Cloth.html). En 2D, con cuadros dibujados. El riesgo es que atraviesen el cuerpo; se evita probando las poses extremas (**deducción**).
@@ -136,10 +136,10 @@ Se animan a mano, con huesos extra que se balancean como resortes, o con [simula
 | Recurso | Qué es |
 |---|---|
 | **Máquina de estados** (*state machine*) | [Estados como quieto, correr o saltar, y las reglas para pasar de uno a otro](https://dev.epicgames.com/documentation/en-us/unreal-engine/state-machines-in-unreal-engine) |
-| **Transición** | Fundir un clip en otro en unas décimas |
+| **Transición** | Fundir un clip en otro en un rato corto, a menudo décimas de segundo (**deducción**) |
 | **Mezcla continua** (*blend tree*, *blend space*) | [Combinar clips parecidos según un número](https://docs.unity3d.com/Manual/class-BlendTree.html), como la velocidad; los pies tienen que apoyar a la vez |
 | **Capas y partes del cuerpo** | [Las piernas corren mientras los brazos disparan](https://esotericsoftware.com/spine-in-depth); una capa sumada respira o apunta |
-| **Elegir el más parecido** (*motion matching*) | En cada momento [se busca en mucha captura el trozo que mejor sigue lo que se pide](https://www.ubisoft.com/en-us/studio/laforge/news/6xXL85Q3bF2vEj76xmnmIu/introducing-learned-motion-matching). Ubisoft lo presentó con [*For Honor*](https://www.gameanim.com/2016/05/03/motion-matching-ubisofts-honor/); pide mucha memoria, y luego probó reemplazar la búsqueda por una red entrenada |
+| **Elegir el más parecido** (*motion matching*) | En cada momento [se busca en mucha captura el trozo que mejor sigue lo que se pide](https://www.ubisoft.com/en-us/studio/laforge/news/6xXL85Q3bF2vEj76xmnmIu/introducing-learned-motion-matching). Ubisoft lo presentó con [*For Honor*](https://www.gameanim.com/2016/05/03/motion-matching-ubisofts-honor/); pide mucha memoria, y luego probó reemplazar la búsqueda por una red entrenada (un programa que aprende de ejemplos) |
 | **Quién mueve a quién** | O el código mueve al personaje y la animación acompaña, o [el movimiento grabado lo arrastra](https://dev.epicgames.com/documentation/en-us/unreal-engine/root-motion-in-unreal-engine) (*root motion*) |
 | **Ajustar al lugar** | IK para pies y manos; **deformar el clip** (*motion warping*) para que [la mano caiga en ese borde](https://dev.epicgames.com/documentation/en-us/unreal-engine/motion-warping-in-unreal-engine) |
 
@@ -175,7 +175,7 @@ Cooper le dedica capítulos a la preproducción, la parte técnica, el juego, la
 
 1. **Qué tiene que sentirse** y en qué estilo; referencias en video.
 2. **Lista de movimientos** con nombre, duración, si se puede cortar y sus marcas.
-3. **Esqueleto o tamaño de los dibujos,** y la cadena probada con un solo personaje.
+3. **Esqueleto o tamaño de los dibujos,** y el camino hasta el juego probado con un solo personaje.
 4. **Bloqueo** (*blocking*): poses clave, sin detalle, metidas ya en el juego. Para escenas, antes un **guion gráfico** (*storyboard*) o su versión filmada en borrador.
 5. **Tiempos y mezclas** jugando: quieto, caminar, correr, saltar, la acción principal.
 6. **Detalle:** arcos, arrastre, cara, manos.
@@ -192,7 +192,7 @@ Cooper le dedica capítulos a la preproducción, la parte técnica, el juego, la
 | Caras muertas o raras | Mirada, parpadeo, probar escena por escena |
 | No se ve qué va a hacer el enemigo | Silueta y anticipación |
 
-**Casos:** *Mass Effect: Andromeda* (2017) recibió [burlas por sus caras antes de salir, y varias reseñas señalaron las fallas](https://en.wikipedia.org/wiki/Mass_Effect:_Andromeda). *Just Cause 3* tuvo que [repartir entre obedecer y mostrar impulso](https://gamedeveloper.com/design/video-realizing-responsive-high-fidelity-character-movement-in-i-just-cause-3-i-).
+**Casos:** *Mass Effect: Andromeda* (2017) recibió [burlas por sus caras antes de salir, y varias reseñas señalaron las fallas](https://en.wikipedia.org/wiki/Mass_Effect:_Andromeda). En *Just Cause 3*, obedecer al instante y mostrar el impulso del cuerpo chocaban, y el equipo [tuvo que repartir entre las dos cosas](https://gamedeveloper.com/design/video-realizing-responsive-high-fidelity-character-movement-in-i-just-cause-3-i-).
 
 ## Cómo se comprueba
 - **Jugarlo,** cortando cada acción en la mitad.
@@ -205,12 +205,12 @@ Cooper le dedica capítulos a la preproducción, la parte técnica, el juego, la
 ## En qué no están de acuerdo
 - **Cuánta anticipación.** Quienes diseñan suelen pedir la menor posible y quienes animan, más cuadros ([Cooper](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games)).
 - **¿Se puede leer una emoción en la cara?** Juegos como *The Last of Us Part II* parten de caras «universales»; [Lisa Feldman Barrett y colegas revisaron la evidencia](https://www.psychologicalscience.org/publications/emotional-expressions-reconsidered-challenges-to-inferring-emotion-from-human-facial-movements.html) y concluyen que los movimientos de la cara no indican una emoción de forma fiable en todo contexto, persona y cultura. En el mismo número, otro grupo (Cowen y otros) propone un mapa más amplio de emociones. **Deducción:** en un juego esas caras sirven como convención si el contexto acompaña.
-- **Estilo a mano o captura y suavizado.** *Guilty Gear Xrd* quita el suavizado que en 3D se usa por costumbre; Spine presenta la fluidez de interpolar como ventaja.
+- **Quién mueve al personaje, el código o la animación.** Holden cuenta que es [un tema en el que muchos tienen opiniones fuertes](https://theorangeduck.com/page/code-vs-data-driven-displacement): lo primero responde mejor, lo segundo patina menos.
 - **De a dos o libre:** ver › Dos personajes a la vez.
 
 ## Lo que no se sabe
 - No se leyeron los libros enteros: de Cooper, el capítulo de principios y el índice; de Williams y Gregory, sus índices.
-- Las charlas de GDC citadas están en video y no se vieron: se leyeron sus anuncios o resúmenes.
+- Las charlas de GDC (el congreso anual de quienes hacen juegos) citadas están en video y no se vieron: se leyeron sus anuncios o resúmenes.
 - No apareció una medida comparable de tiempos de recarga o de ataques entre juegos; quedan como caso.
 - Con una sola fuente: casi todos los datos de cada juego y el parpadeo.
 - Los ejemplos pesan hacia computadora y consola; casi no hay móvil.
@@ -218,11 +218,12 @@ Cooper le dedica capítulos a la preproducción, la parte técnica, el juego, la
 ## Temas que faltan
 - **Principios aplicados:** cuáles y cuánto por género; casos: un salto, un golpe.
 - **Tiempo de las acciones:** cómo se reparte y se ajusta; casos: cuadros de un golpe en varios juegos de pelea y de acción.
-- **Animación 2D:** cuadro por cuadro y por piezas; casos: un personaje medido cuadro por cuadro.
+- **Animación 2D:** cuadro por cuadro, por piezas, calcado y 3D pasado a 2D; casos: un personaje medido cuadro por cuadro, un video calcado, un modelo convertido en dibujos.
+- **Animar a mano:** poses, curvas y tiempos; casos: un golpe de estilo caricatura.
 - **Controles para animar y piel:** armar un *rig*; casos: un hombro que se deforma.
 - **Captura de movimiento:** profesional, casera y con video e IA; casos: limpiar un paso, comparar herramientas.
 - **Por reglas y física:** casos: patas que buscan el piso, muñeco activo.
-- **Locomoción:** caminar, correr, girar, saltar, trepar; casos: el patinaje, el aterrizaje.
+- **Locomoción:** quieto, caminar, correr, girar, saltar, trepar; casos: la espera sin parecer estatua, el patinaje, el aterrizaje.
 - **Manos:** agarres, dedos y objetos; casos: agarrar en realidad virtual, una puerta, una palanca.
 - **Armas:** animar un arma y sus manos; casos: recargas, sacar y guardar; tiempos de recarga medidos en juegos y en la realidad, que comparte con combate.
 - **Cara:** ojos, parpadeo, boca y habla; casos: doblaje en varios idiomas, mirada.
@@ -230,10 +231,10 @@ Cooper le dedica capítulos a la preproducción, la parte técnica, el juego, la
 - **Ropa y pelo:** casos: capa, falda, cola.
 - **Criaturas y máquinas:** casos: un cuadrúpedo, muchas patas, algo sin forma.
 - **Objetos:** casos: cofre, ascensor, planta.
-- **Mezclar y elegir:** estados, capas, buscar el más parecido; casos: un personaje que corre y apunta.
+- **Mezclar y elegir:** estados, transiciones, mezcla continua, capas, buscar el más parecido, quién mueve a quién y ajustar al lugar; casos: un personaje que corre y apunta, caminar a trotar, apoyar la mano en un borde.
 - **Dos personajes:** casos: agarre, remate, abrazo, montar.
 - **Escenas filmadas:** actuación y guion gráfico; casos: una charla, una escena sin control.
-- **Cadena de trabajo:** nombrar, exportar, comprimir, probar; casos: traer un movimiento comprado.
+- **Pasos de trabajo:** nombrar, exportar, comprimir, probar; casos: traer un movimiento comprado.
 
 ## Dónde buscar más
 - El repaso de los doce principios para juegos: https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games
