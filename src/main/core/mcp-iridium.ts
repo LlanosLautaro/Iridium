@@ -12,6 +12,7 @@
 // proyecto que trabaja por encargos (D-414), además las de `core/mcp-encargos.ts`.
 import { soloAPedido } from '../../compartido/biblioteca'
 import { palabrasDe, parecido, plano } from '../../compartido/buscar-palabras'
+import { sinResumen } from './biblioteca'
 import type { HerramientaEncargos, RolEncargos } from './encargos-textos'
 import { esDeEncargos, HERRAMIENTAS_ENCARGOS } from './mcp-encargos'
 
@@ -35,7 +36,7 @@ export interface EntradaParaIa {
   clase: string | null
   para: string | null
   seAplica: string | null
-  /** Lo que dice de ella el índice (`SKILL.md`), después de la ruta; null si el índice no la nombra. */
+  /** Su línea del índice, el **Resumen:** de la entrada; null si le falta. */
   resumen: string | null
   /** El archivo entero. */
   texto: string
@@ -47,7 +48,7 @@ export interface EntradaParaIa {
 export interface ContextoMcp {
   /** La versión de Iridium, para `serverInfo`. */
   version: string
-  /** Las entradas de la biblioteca, leídas cada vez (son pocas); null si esta versión no la trae. */
+  /** Las entradas de la biblioteca, leídas cada vez (son pocas); null si no está la carpeta. */
   biblioteca(): Promise<EntradaParaIa[] | null>
   /** El tipo del proyecto de la conversación (`app`, `herramienta`, `juego`). */
   tipo(): Promise<string>
@@ -506,7 +507,8 @@ function ordenarEntradas(entradas: readonly EntradaParaIa[], texto: string): Ent
       const titulo = palabrasDe(e.titulo)
       const archivo = palabrasDe(nombre)
       const resumen = palabrasDe(`${area} ${e.resumen ?? ''} ${e.clase ?? ''} ${e.seAplica ?? ''}`)
-      const cuerpo = palabrasDe(e.texto)
+      // El resumen ya cuenta aparte.
+      const cuerpo = palabrasDe(sinResumen(e.texto))
       const puntos = palabras.map((p) =>
         puntosDe(p, { titulo, archivo, resumen, cuerpo, aPedido: soloAPedido(e) }),
       )
@@ -584,14 +586,14 @@ async function llamar(nombre: string, args: Record<string, unknown>, ctx: Contex
   switch (nombre) {
     case 'biblioteca_buscar': {
       const entradas = await ctx.biblioteca()
-      if (!entradas) return texto('Esta versión de Iridium no trae la biblioteca.', true)
+      if (!entradas) return texto('No se encontró la carpeta de la biblioteca de Iridium.', true)
       const buscado = typeof args.texto === 'string' ? args.texto : ''
       const { muestra, afuera } = repartirEntradas(entradas, buscado)
       return texto(textoDeBusqueda(muestra, buscado, await ctx.tipo(), afuera))
     }
     case 'biblioteca_leer': {
       const entradas = await ctx.biblioteca()
-      if (!entradas) return texto('Esta versión de Iridium no trae la biblioteca.', true)
+      if (!entradas) return texto('No se encontró la carpeta de la biblioteca de Iridium.', true)
       const pedida = typeof args.entrada === 'string' ? args.entrada.trim().replaceAll('\\', '/') : ''
       const e =
         entradas.find((x) => x.ruta === pedida) ??

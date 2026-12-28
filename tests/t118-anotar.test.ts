@@ -464,7 +464,7 @@ describe('por el conector', () => {
   it('anotar_trabajo llega al proyecto de la conversación y vuelve el T-n; un error, como error', async () => {
     const c = contextoMcp(carpeta, {
       version: '1',
-      biblioteca: 'no-hay',
+      biblioteca: async () => 'no-hay',
       numerar: (ruta, tipo) => darNumero(numeros, ruta, tipo),
       frenteDeCopia: async () => null,
     })

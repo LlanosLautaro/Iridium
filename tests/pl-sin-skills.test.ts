@@ -33,7 +33,7 @@ describe('el framework sin skills de diseño de afuera', () => {
     const novedad = lineas.filter((l) => l.startsWith('novedades.md: ') && l.includes('se quita'))
     expect(lineas.filter((l) => !novedad.includes(l))).toEqual([])
     // La atribución del repaso se mudó con él a la biblioteca (PL-I3, D-228).
-    const repaso = readFileSync(join(MARCO, '..', 'biblioteca', 'diseno', 'repaso-de-maquetas.md'), 'utf8')
+    const repaso = readFileSync('recursos/biblioteca/diseno/repaso-de-maquetas.md', 'utf8')
     expect(repaso).toMatch(/^\*\*Fuente:\*\* adapta, en nuestras palabras, las guías de impeccable/m)
   })
 

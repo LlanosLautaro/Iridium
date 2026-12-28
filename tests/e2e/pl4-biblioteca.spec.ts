@@ -32,11 +32,9 @@ async function escribir(carpeta: string, archivos: Record<string, string>) {
 }
 
 const datosDe = (clase: string, para: string, aplica: string, fuente: string, revisada: string) =>
-  `**Clase:** ${clase}\n**Para:** ${para}\n**Se aplica:** ${aplica}\n**Fuente:** ${fuente}\n**Revisada:** ${revisada}\n`
+  `**Resumen:** algo.\n**Clase:** ${clase}\n**Para:** ${para}\n**Se aplica:** ${aplica}\n**Fuente:** ${fuente}\n**Revisada:** ${revisada}\n`
 
 const BIBLIOTECA = {
-  'SKILL.md':
-    '# Biblioteca\n\n- `recetas/alfa.md`: algo.\n- `recetas/beta.md`: algo.\n- `diseno/gamma.md`: algo.\n- `fuentes/delta.md`: algo.\n',
   'recetas/alfa.md': `# Las pruebas de Alfa\n\n${datosDe('receta', 'todos · escritorio (Electron), página', 'al armar las pruebas.', 'propia (D-1)', '2026-11-27')}\nLas pruebas no se ven.\n\n## Cómo se prueba\nSe corren.\n\n## Dónde buscar más\n- Playwright: https://playwright.dev/docs/intro\n`,
   'recetas/beta.md': `# Beta se actualiza sola\n\n${datosDe('receta', 'app · escritorio', 'solo cuando el usuario la pide.', 'propia (D-2)', '2026-11-27')}\nTexto.\n\n## Cómo se prueba\nSe instala.\n\n## Dónde buscar más\n- Electron: https://www.electronjs.org/docs/latest\n`,
   'diseno/gamma.md': `# Repaso de Gamma\n\n${datosDe('guía', 'app, herramienta · escritorio', 'antes de mostrar una maqueta.', 'las guías de Ejemplo (https://ejemplo.com/guias), licencia MIT (https://opensource.org/license/mit)', '2024-10-14')}\nTexto.\n\n## Dónde buscar más\n- Ejemplo: https://ejemplo.com\n`,
@@ -226,7 +224,7 @@ test('con el teclado: buscar, abrir con Enter, Escape vuelve a la misma fila; el
 
 test('una biblioteca sin entradas lo dice, sin buscador ni filtros', async () => {
   await rm(biblioteca, { recursive: true, force: true })
-  await escribir(biblioteca, { 'SKILL.md': '# Biblioteca\n' })
+  await mkdir(biblioteca, { recursive: true })
   const { app, win } = await abrir()
   await expect(win.getByText('Alfa').first()).toBeVisible()
   await win.keyboard.press('Control+4')

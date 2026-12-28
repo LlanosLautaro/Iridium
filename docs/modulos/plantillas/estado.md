@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-27
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/biblioteca/` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/biblioteca-cambios.ts` · `src/main/infra/biblioteca.ts` · `src/main/infra/carpeta-iridium.ts` · `src/main/core/carpeta-iridium.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I23 hecha (2026-12-27, T-372, encargo E-73):** la biblioteca ya no vive dentro de la app: al abrir Iridium queda en su carpeta `Biblioteca`, al lado de Ideas y Skills, y de ahí la leen la sección, el conector y Citar. Cada cambio guarda la versión anterior, y una app nueva pone al día solo lo que no tocaste. Lo que se ve en la sección es lo mismo. Falta mostrar esas versiones y que las IA escriban. Informe, `evidencia/E-73.md`; detalle, en su log.
+
 **T-383 hecha (2026-12-27, encargo E-64):** la Biblioteca se abre desde la barra de cualquier proyecto, justo encima de Ajustes, sin salir de él y con su conversación al lado. Cada entrada tiene **Citar**, que la deja en ese chat sin enviarla, y cada proyecto recuerda la que estabas leyendo. Detalle en `ux-biblioteca.md` › BI-4; prueba, `tests/e2e/t383-biblioteca-en-proyecto.spec.ts`; informe, `evidencia/T-383.md`.
 **T-383, criterios (escritos antes de construir, 2026-12-27):**
 - Dentro de un proyecto, el ícono Biblioteca está justo encima de Ajustes y debajo de Ejecutar, si está; también en una carpeta simple.
@@ -122,7 +124,7 @@
 - [x] Definir la biblioteca aparte: dónde vive, cómo se pone al día sin pisar lo tuyo, cómo la editan otras IA y qué va en el zip (T-372, D-429, D-430; `definicion-biblioteca-aparte.md`)
 - [ ] Aclarar cinco huecos del framework: las preguntas de consulta, los scripts de administrador y otros tres (T-375, chico, sola)
 - [x] La Biblioteca en la barra de un proyecto, sobre los Ajustes (T-383, R-241, mediano, sola)
-- [ ] Sacar la biblioteca de la app a su carpeta, con la versión anterior de cada entrada (T-372, mediano, sola)
+- [x] Sacar la biblioteca de la app a su carpeta, con la versión anterior de cada entrada (T-372, PL-I23)
 - [ ] Las maquetas de la lista de cambios, las versiones de una entrada y Publicar (T-372, chico, sola)
 - [ ] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, mediano, sola)
 - [ ] El zip de la biblioteca junto con las releases, y que Iridium la ponga al día (T-372, mediano, sola)
@@ -145,7 +147,7 @@
 | `05-arquitectura.md` › Spikes | S-9 | — | sí |
 | `02-definicion.md` › Glosario | Biblioteca, Entrada | D-228 | sí |
 | `02-definicion.md` › Glosario | Biblioteca: en su carpeta, no en la app | D-429 | no: al construirla |
-| `05-arquitectura.md` › Datos y Seguridad | La carpeta `Biblioteca`, su único escritor y el zip publicado | D-429, D-430 | no: al construirla |
+| `05-arquitectura.md` › Datos y Seguridad | La carpeta `Biblioteca`, su único escritor y el zip publicado | D-429, D-430, D-440 | la carpeta y su escritor, sí; el zip, al construirlo |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -172,8 +174,32 @@
 | PL-I20 | Qué guía leer antes de cada frente de un juego (T-361) | hecho |
 | PL-I21 | La Biblioteca como wiki, la primera página general y las investigaciones a fondo (T-376) | hecho |
 | PL-I22 | La búsqueda de la Biblioteca no confunde palabras parecidas (T-379) | hecho |
+| PL-I23 | La biblioteca en su carpeta, fuera de la app (T-372, E-73) | hecho |
 
 ## Log de iteraciones
+### PL-I23 — La biblioteca en su carpeta, fuera de la app (2026-12-27, T-372, E-73)
+**Criterios (escritos antes de construir):**
+1. Con una carpeta Iridium vacía, al abrir la app aparece `Biblioteca`, al lado de Ideas y Skills, con todas las entradas y sus archivos (`.md`, `.css` y `.py`): los mismos y con el mismo texto que antes de mudarlos, salvo la línea `**Resumen:**`.
+2. El índice armado dice lo mismo que el de `SKILL.md`, entrada por entrada, en las mismas secciones y el mismo orden.
+3. Al abrir otra vez no cambia ningún archivo. Si la carpeta ya existía, nada de lo que tenía se pisa.
+4. Con una semilla más nueva: una entrada sin tocar se pone al día y su versión anterior queda guardada; una cambiada a mano queda como estaba y la nueva espera en `.iridium/nuevas/`; una borrada sigue borrada; una nueva llega. Cada fila de la tabla de la comparación tiene su prueba.
+5. Una entrada vuelve a una versión anterior, también si se borró. Lo editado por fuera queda anotado como «a mano», con su versión.
+6. Dos escrituras a la vez sobre la misma entrada: entra la primera y la segunda recibe que cambió.
+7. Un corte a mitad de camino no deja la carpeta a medias: al abrir se termina lo empezado, o queda como estaba.
+8. Al mudar la carpeta Iridium, `Biblioteca` va con ella, con sus versiones.
+9. `biblioteca_buscar` y `biblioteca_leer` contestan lo mismo que antes, con Claude y con Codex, y leen de la carpeta.
+10. La sección Biblioteca, sus catálogos vivos, los enlaces entre entradas y Citar se ven y andan igual.
+11. La app armada lleva la semilla y la encuentra. Con la semilla rota o a medias no se toca la carpeta.
+12. La skill `biblioteca` es una puerta corta, y ninguna ruta que cita el framework queda rota.
+
+**Hecho:** las entradas viajan con la app como semilla (`recursos/biblioteca/`) y al abrir quedan en la carpeta Biblioteca, al lado de Ideas y Skills. Desde ahí las leen la sección, el conector y Citar. Cada una lleva su `**Resumen:**` y el índice se arma al leer. Un solo escritor guarda la versión de cada cambio y puede volver a ella; una app nueva pone al día lo que no se tocó y deja esperando lo que choca (por la tabla de tres).
+**Decisiones de paso:** los `.py` viajan con lo publicado y una IA no los escribe (D-440); el orden de las entradas vive en `ORDEN_DE_ENTRADAS`.
+**Comparado con lo de antes:** 49 entradas y 13 archivos en los dos, ninguno distinto salvo el Resumen; 135 búsquedas, todas iguales.
+**Comprobado:** `evidencia/E-73.md`, 12 de 12 en la segunda vuelta. En la primera falló el corte a mitad de camino: quedaba un archivo suelto entre las entradas. Ahora lo que se escribe pasa por `.iridium/temporal/`, que se limpia al abrir. La carpeta también se crea más rápido: de 5 a 2 segundos.
+**Sin probar:** una IA con cuenta usando el conector en una conversación; Claude y Codex se conectaron sin cuenta.
+**Falta para el paso 3:** dos Iridium abiertos sobre la misma carpeta pueden pisarse (`definicion-biblioteca-aparte.md` › Los pasos).
+**Detalle conocido:** Codex conserva las variables con las que arrancó: si se muda la carpeta Iridium, sin el conector sigue viendo la ruta vieja hasta reabrir la app.
+
 ### PL-I22 — La búsqueda de la Biblioteca no confunde palabras parecidas (2026-12-27, T-379, E-49)
 **Criterios (escritos antes de construir):**
 1. Diez búsquedas reales sobre la Biblioteca, con `biblioteca_buscar`: la primera es la que esperaría quien busca.
@@ -467,5 +493,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Construir la biblioteca aparte (T-372), empezando por sacarla de la app a su carpeta con la versión anterior de cada entrada (ya elegiste que lo que escribe una IA entra directo, D-435). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+Hacer las maquetas de la lista de cambios, las versiones de una entrada, la versión nueva que espera y Publicar (T-372, paso 2 de `definicion-biblioteca-aparte.md`). La carpeta, el escritor y sus versiones ya están (PL-I23): falta mostrarlos. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372 y T-362.

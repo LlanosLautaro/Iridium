@@ -113,7 +113,9 @@ test('las de antes se siguen usando; Mover las lleva a .iridium con su enlace y 
   })
   await aviso.getByRole('button', { name: 'Mover' }).click()
   await expect(aviso.getByRole('button', { name: 'Mover' })).toBeEnabled()
-  expect(await readdir(raiz)).toEqual(['Alfa'])
+  // En `.iridium` está solo la Biblioteca, que no había dónde buscar (D-429).
+  expect((await readdir(raiz)).sort()).toEqual(['.iridium', 'Alfa'])
+  await expect.poll(() => readdir(join(raiz, '.iridium'))).toEqual(['Biblioteca'])
   expect((await readdir(anterior)).sort()).toEqual(['Ideas', 'Skills'])
 
   await app.evaluate(({ dialog }) => {
@@ -166,7 +168,8 @@ test('D-087: sin las de antes crea .iridium; con otra carpeta de proyectos, ofre
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible()
   // Sin las de antes, Iridium crea las suyas en .iridium, y la grilla no la muestra.
   const primera = join(raiz, '.iridium')
-  expect((await readdir(primera)).sort()).toEqual(['Ideas', 'Skills'])
+  await expect.poll(async () => (await readdir(primera)).sort()).toEqual(['Biblioteca', 'Ideas', 'Skills'])
+  await writeFile(join(primera, 'Biblioteca', 'juegos', 'mapas.md'), '# Mis mapas\n')
   await expect(win.locator('.tarjeta')).toHaveCount(1)
   await writeFile(join(primera, 'Ideas', 'nota.md'), 'mía\n')
 
@@ -193,12 +196,18 @@ test('D-087: sin las de antes crea .iridium; con otra carpeta de proyectos, ofre
   expect((await leerConfig()).carpetaIridium).toBe(primera)
   await win.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click()
   const aviso = win.getByRole('region', { name: 'Proyectos' }).locator('.recuadro.mudar')
-  await expect(aviso).toContainText('Ideas y Skills siguen donde estaban antes')
+  await expect(aviso).toContainText('Ideas, Skills y Biblioteca siguen donde estaban antes')
   await app.evaluate(({ dialog }) => {
     dialog.showMessageBox = (async () => ({ response: 0, checkboxChecked: false })) as never
   })
   await aviso.getByRole('button', { name: 'Mover' }).click()
   await expect(win.locator('.recuadro.mudar')).toContainText('Listo: se movieron a la carpeta de Iridium.')
   expect(await readFile(join(otra, '.iridium', 'Ideas', 'nota.md'), 'utf8')).toBe('mía\n')
+  // La Biblioteca va con ellas, con lo editado y sus versiones (D-429).
+  const mudada = join(otra, '.iridium', 'Biblioteca')
+  expect(await readFile(join(mudada, 'juegos', 'mapas.md'), 'utf8')).toBe('# Mis mapas\n')
+  expect(await readdir(join(mudada, '.iridium', 'versiones', 'juegos', 'mapas.md'))).toHaveLength(2)
+  expect(await readdir(primera)).toEqual([])
+  expect(await app.evaluate(() => process.env.IRIDIUM_CARPETA_BIBLIOTECA)).toBe(mudada)
   await app.close()
 })

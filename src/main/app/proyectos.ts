@@ -176,7 +176,10 @@ async function tarjetaDe(c: CarpetaProyecto): Promise<TarjetaProyecto> {
   })
 }
 
-const SIN_CARPETAS: CarpetasEnDisco = { rutas: { ideas: null, skills: null }, mudanza: null }
+const SIN_CARPETAS: CarpetasEnDisco = {
+  rutas: { ideas: null, skills: null, biblioteca: null },
+  mudanza: null,
+}
 
 /** La tarjeta de Ideas o de Skills (D-083), que no sale de la carpeta de proyectos. */
 async function tarjetaDeCarpeta(

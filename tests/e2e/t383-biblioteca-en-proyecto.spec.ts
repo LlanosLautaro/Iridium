@@ -19,7 +19,7 @@ const ficha = JSON.stringify({
 const estado =
   '# Estado del proyecto\n\n**Última actualización:** 2026-12-27\n\n## Hito actual\n7 — Construcción — en curso\n\n## Preguntas abiertas\n(ninguna)\n\n## Próximo paso\nSeguir.\n'
 const entrada = (titulo: string, cuerpo: string) =>
-  `# ${titulo}\n\n**Clase:** guía\n**Para:** juego · escritorio\n**Se aplica:** siempre.\n**Fuente:** propia (D-1)\n` +
+  `# ${titulo}\n\n**Resumen:** algo.\n**Clase:** guía\n**Para:** juego · escritorio\n**Se aplica:** siempre.\n**Fuente:** propia (D-1)\n` +
   `**Revisada:** 2026-12-27\n\n${cuerpo}\n\n## Dónde buscar más\n- Algo: https://ejemplo.com\n`
 
 test.beforeEach(async () => {
@@ -38,7 +38,6 @@ test.beforeEach(async () => {
     // Beta, una carpeta simple.
     'PROYECTOS/Beta/.proyecto.json': ficha,
     'datos/config.json': JSON.stringify({ version: 1, raiz: join(base, 'PROYECTOS') }),
-    'biblioteca/SKILL.md': '# B\n\n- `juegos/mundos.md`: a.\n- `juegos/mapas.md`: b.\n',
     'biblioteca/juegos/mundos.md': entrada('Los mundos', 'Las partes: [los mapas](juegos/mapas.md).'),
     'biblioteca/juegos/mapas.md': entrada('Mapas y niveles', 'Texto.\n\n'.repeat(80)),
   }

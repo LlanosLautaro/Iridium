@@ -28,6 +28,7 @@ import {
   ajusteParaAbrir,
   ajustePreferido,
   CANALES,
+  CARPETA_BIBLIOTECA,
   CARPETA_IRIDIUM,
   CARPETA_TEMA,
   type CuentaCodexVista,
@@ -160,7 +161,7 @@ import type { VistasDeSitios } from '../app/vista-de-sitio'
 import { paraLaVista, vistaDeEnlaceIdea } from '../app/vista-previa'
 import { armadoParaElAviso } from '../core/arranque'
 import { type AlDiaSolo, alCrearProyecto, apagado as apagadoElAvance, conProyecto } from '../core/avance'
-import { type Cual, rutasIridium } from '../core/carpeta-iridium'
+import { CUALES, type Cual, rutasIridium } from '../core/carpeta-iridium'
 import { PAQUETE_IRIDIUM } from '../core/celular'
 import { maquetaEn } from '../core/citado'
 import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
@@ -218,6 +219,7 @@ import {
   procesoVivo,
 } from '../infra/armados'
 import type { ArchivoArranques } from '../infra/arranques'
+import { CarpetaBiblioteca, VARIABLE_BIBLIOTECA } from '../infra/biblioteca'
 import type { ArchivoBorradores } from '../infra/borradores'
 import { archivoCapacidades, navegadoresConClaude, type PcEnLaPc } from '../infra/capacidades'
 import {
@@ -389,8 +391,11 @@ export interface Servicios {
   carpetaClaude: string
   /** Las plantillas del framework (`plantillas/` de la skill `iridium`), para Nuevo proyecto (R-14). */
   plantillas: string
-  /** La biblioteca de Iridium (la skill `biblioteca` que trae esta versión; en las pruebas, `IRIDIUM_BIBLIOTECA`). */
-  biblioteca: string
+  /**
+   * La biblioteca (D-429): `semilla`, la que trae esta versión, con la que se crea y se pone al día la carpeta
+   * Biblioteca; `fija`, solo en las pruebas (`IRIDIUM_BIBLIOTECA`), una carpeta que se lee tal cual y no se toca.
+   */
+  biblioteca: { semilla: string; fija: string | null }
   /**
    * La Tienda (T-182): el lector del catálogo, `%LOCALAPPDATA%` y lo que usa Instalar (dónde baja, la marca de
    * internet, correr el instalador y abrir la app instalada); null si esta Iridium no tiene catálogo.
@@ -548,6 +553,8 @@ export interface Puente {
   comentarPlugins: ComentarPlugins | null
   /** La carpeta Ideas, adonde el conector deja los pedidos a Iridium (D-374); null si no se conoce todavía. */
   carpetaIdeas(): Promise<string | null>
+  /** De dónde se lee la biblioteca (D-429): la carpeta Biblioteca o, si no la hay, la que trae la app. */
+  carpetaBiblioteca(): Promise<string>
   /** Los enlaces para la IA de una conversación (EN-I2): la de Ideas ve todos; la de un proyecto, los suyos. */
   enlacesParaIa(
     carpeta: string,
@@ -573,7 +580,34 @@ export function registrarPuente(s: Servicios): Puente {
   let vigilanciaIridium: Vigilancia | null = null
   let iridiumVigilada: string | null = null
   /** Las carpetas de Ideas y de Skills de la última lectura (D-083). */
-  let enDisco: CarpetasEnDisco = { rutas: { ideas: null, skills: null }, mudanza: null }
+  let enDisco: CarpetasEnDisco = { rutas: { ideas: null, skills: null, biblioteca: null }, mudanza: null }
+  /** El único que escribe en la carpeta Biblioteca (D-429). */
+  const biblioteca = new CarpetaBiblioteca({
+    semilla: s.biblioteca.semilla,
+    registrar: (t) => s.registro.escribir(t),
+  })
+  /** La carpeta Biblioteca que ya se abrió en esta corrida, y cuándo queda lista. */
+  let bibliotecaAbierta: { ruta: string; lista: Promise<void> } | null = null
+  /**
+   * Deja lista la carpeta Biblioteca la primera vez que se conoce, y cada vez que cambia de lugar: la crea o la pone al
+   * día sin que la lista de proyectos la espere. Las conversaciones que se abran la encuentran por su variable.
+   */
+  const abrirBiblioteca = (ruta: string | null) => {
+    if (s.biblioteca.fija || !ruta || bibliotecaAbierta?.ruta === ruta) return
+    process.env[VARIABLE_BIBLIOTECA] = ruta
+    const lista = biblioteca
+      .abrir(ruta)
+      .catch((e: unknown) => s.registro.escribir(`Biblioteca: no se pudo preparar — ${motivo(e)}`))
+    bibliotecaAbierta = { ruta, lista }
+  }
+  /** De dónde se lee la biblioteca; si no hay carpeta (falta la de proyectos, no se pudo crear), la que trae la app. */
+  const carpetaBiblioteca = async (): Promise<string> => {
+    if (s.biblioteca.fija) return s.biblioteca.fija
+    await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])
+    await bibliotecaAbierta?.lista
+    const ruta = enDisco.rutas.biblioteca
+    return ruta && (await existeCarpeta(ruta)) ? ruta : s.biblioteca.semilla
+  }
   /** La carpeta de una mascota propia (frente Mascotas, MS-9): una conversación como la del tema. */
   const deMascota = (ruta: string): boolean => (enDisco.mascotas ?? []).includes(ruta)
   /** Las carpetas de Iridium que no son proyectos: Ideas, Skills, Tema y las mascotas propias. */
@@ -882,6 +916,7 @@ export function registrarPuente(s: Servicios): Puente {
     const [actual, iridium, antes] = await Promise.all([raiz(), carpetaIridium(), anteriores()])
     // Sin la carpeta de proyectos no se crea `.iridium`: crearla de rebote escondería que falta (CO-4).
     enDisco = await prepararCarpetaIridium(iridium, !mudando && (await existeCarpeta(actual)), antes)
+    abrirBiblioteca(enDisco.rutas.biblioteca)
     discoListo()
     if (raizActual !== actual) recuerdo.olvidarTodo()
     raizActual = actual
@@ -960,6 +995,15 @@ export function registrarPuente(s: Servicios): Puente {
           // Cambió una mascota propia (MS-9): la IA guardó su dibujo, o se creó o se borró una.
           const deMascotas = cambios.get(CARPETA_MASCOTAS)
           if (deMascotas) avisarMascotas(iridium, deMascotas)
+          // Se editó una entrada por fuera: se guarda esa versión. Lo que escribe Iridium vuelve a pasar por acá, sin
+          // nada que anotar.
+          const deBiblioteca = cambios.get(CARPETA_BIBLIOTECA)
+          if ([...(deBiblioteca ?? [])].some((a) => !a.startsWith('.')))
+            void biblioteca
+              .notar(join(iridium, CARPETA_BIBLIOTECA))
+              .catch((e: unknown) =>
+                s.registro.escribir(`Biblioteca: no se pudo anotar un cambio — ${motivo(e)}`),
+              )
         },
       )
     }
@@ -3249,7 +3293,7 @@ export function registrarPuente(s: Servicios): Puente {
   // La biblioteca (PL-I4, D-236): solo lee. Abrir una entrada o su carpeta acepta solo lo de la última lectura.
   let entradasBiblioteca = new Set<string>()
   ipcMain.handle(CANALES.biblioteca, async () => {
-    const r = await leerBibliotecaVista(s.biblioteca)
+    const r = await leerBibliotecaVista(await carpetaBiblioteca())
     entradasBiblioteca = new Set(r.tipo === 'ok' ? r.entradas.map((e) => e.ruta) : [])
     return r
   })
@@ -3258,8 +3302,8 @@ export function registrarPuente(s: Servicios): Puente {
     if (!entradasBiblioteca.has(r)) throw new Error('Esa entrada no es de la biblioteca')
     return r
   }
-  ipcMain.handle(CANALES.entradaBiblioteca, (_, ruta: unknown) =>
-    abrirEntradaBiblioteca(s.biblioteca, entradaDeLaLista(ruta)),
+  ipcMain.handle(CANALES.entradaBiblioteca, async (_, ruta: unknown) =>
+    abrirEntradaBiblioteca(await carpetaBiblioteca(), entradaDeLaLista(ruta)),
   )
   // La Tienda (T-182): solo lee. La ficha, las imágenes y «Ver dónde se publica» aceptan solo apps de la última lista.
   let appsTienda = new Map<string, string | null>()
@@ -3655,10 +3699,11 @@ export function registrarPuente(s: Servicios): Puente {
     await shell.openExternal(pagina)
   })
   ipcMain.handle(CANALES.abrirCarpetaBiblioteca, async (_, ruta: unknown) => {
+    const raizBiblioteca = await carpetaBiblioteca()
     const carpeta =
       ruta === undefined || ruta === null
-        ? s.biblioteca
-        : join(s.biblioteca, ...dirname(entradaDeLaLista(ruta)).split('/'))
+        ? raizBiblioteca
+        : join(raizBiblioteca, ...dirname(entradaDeLaLista(ruta)).split('/'))
     const error = await shell.openPath(carpeta)
     if (error) throw new Error(error)
   })
@@ -4012,9 +4057,12 @@ export function registrarPuente(s: Servicios): Puente {
       }
     const avisos: string[] = []
     let movidas = 0
-    for (const { origen, destino } of pares) {
+    for (const { cual, origen, destino } of pares) {
       try {
-        await moverCarpeta(origen, destino)
+        // La Biblioteca se mueve sin que nadie escriba en ella mientras tanto.
+        await (cual === 'biblioteca'
+          ? biblioteca.aparte(() => moverCarpeta(origen, destino))
+          : moverCarpeta(origen, destino))
       } catch (e) {
         const mensaje = `No se pudo mover ${origen}: ${e instanceof Error ? e.message : String(e)}`
         s.registro.escribir(`Mudanza: ${mensaje}`)
@@ -4024,6 +4072,8 @@ export function registrarPuente(s: Servicios): Puente {
       }
       movidas++
       s.registro.escribir(`Mudanza: ${origen} → ${destino}`)
+      // De la Biblioteca no depende nada más: ni conversaciones, ni enlaces, ni pestañas.
+      if (cual === 'biblioteca') continue
       conversaciones.olvidar(origen)
       const fallas = await reenlazarSkills(s.carpetaClaude, origen, destino)
       if (fallas.length > 0) avisos.push(`No se pudieron rehacer los enlaces de: ${fallas.join(', ')}.`)
@@ -4052,7 +4102,7 @@ export function registrarPuente(s: Servicios): Puente {
     if (!mudanza) return { tipo: 'error', mensaje: 'No hay nada para mover.' }
     const iridium = await carpetaIridium()
     const destinos = rutasIridium(iridium)
-    const pares = (['ideas', 'skills'] as const).flatMap((cual) => {
+    const pares = CUALES.flatMap((cual) => {
       const origen = mudanza[cual]
       return origen ? [{ cual, origen, destino: destinos[cual] }] : []
     })
@@ -4061,7 +4111,7 @@ export function registrarPuente(s: Servicios): Puente {
       ? dialog.showMessageBox(v, {
           type: 'question',
           title: 'Mover a la carpeta de Iridium',
-          message: `¿Mover ${pares.map((p) => basename(p.origen)).join(' y ')} a ${iridium}?`,
+          message: `¿Mover ${new Intl.ListFormat('es').format(pares.map((p) => basename(p.origen)))} a ${iridium}?`,
           detail:
             'Se mueven enteras, con su historial de git, a la carpeta .iridium de tu carpeta de proyectos. Iridium ' +
             'rehace los enlaces de tus skills y se lleva las conversaciones de esas carpetas. Tus proyectos no se mueven.',
@@ -4080,7 +4130,17 @@ export function registrarPuente(s: Servicios): Puente {
   })
 
   // Al abrir, el motor se verifica aparte: la grilla no lo espera (05-arquitectura.md › Abrir la app).
-  void verificarMotor()
+  // La carpeta de la Biblioteca se sabe antes: Codex se abre al verificar y se queda con las variables de ese momento.
+  void (async () => {
+    if (s.biblioteca.fija) return
+    const [iridium, antes] = await Promise.all([carpetaIridium(), anteriores()])
+    const { rutas } = await prepararCarpetaIridium(iridium, false, antes)
+    // Se pone siempre: si a Iridium lo abrió otro Iridium, la que hereda es la del otro.
+    if (!bibliotecaAbierta)
+      process.env[VARIABLE_BIBLIOTECA] = rutas.biblioteca ?? rutasIridium(iridium).biblioteca
+  })()
+    .catch(() => {})
+    .then(() => verificarMotor())
   void arranque.iniciar()
   avance.iniciar()
   armados?.vigilar()
@@ -4118,6 +4178,7 @@ export function registrarPuente(s: Servicios): Puente {
     },
     vistasPlugins,
     comentarPlugins,
+    carpetaBiblioteca,
     async carpetaIdeas() {
       // Se conoce con la primera lista; si tarda, no se espera más que un momento.
       await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])

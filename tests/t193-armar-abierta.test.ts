@@ -221,14 +221,13 @@ describe('el vigía con la app abierta (T-193)', () => {
   })
 })
 
-const BIBLIOTECA = join(import.meta.dirname, '..', 'recursos', 'plugins', 'iridium', 'skills', 'biblioteca')
+const BIBLIOTECA = join(import.meta.dirname, '..', 'recursos', 'biblioteca')
 const FRAMEWORK = join(import.meta.dirname, '..', 'recursos', 'plugins', 'iridium', 'skills', 'iridium')
 
 describe('la receta en el framework', () => {
   it('la receta está en el índice y trae las dos piezas que se copian tal cual', async () => {
-    const indice = await readFile(join(BIBLIOTECA, 'SKILL.md'), 'utf8')
-    expect(indice).toContain('`recetas/actualizacion-en-esta-pc.md`')
     const receta = await readFile(join(BIBLIOTECA, 'recetas', 'actualizacion-en-esta-pc.md'), 'utf8')
+    expect(receta).toMatch(/^\*\*Resumen:\*\* toda app de escritorio/m)
     expect(receta).toContain('**Marca:** armar · abierta')
     expect(receta).toMatch(/```js\r?\n\/\/ actualizacion\.mjs/)
     expect(receta).toMatch(/```js\r?\n\/\/ actualizar\.mjs/)

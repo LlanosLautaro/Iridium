@@ -1,16 +1,26 @@
-// La carpeta Iridium (D-083): `Ideas` y `Skills`, aparte de la carpeta de proyectos. Acá, lo que no toca el disco:
+// La carpeta Iridium (D-083): `Ideas`, `Skills` y `Biblioteca` (D-429), aparte de la carpeta de proyectos. Acá, lo que no toca el disco:
 // los nombres, lo que llevan al crearse y cómo cambia una ruta al mudarse.
 import { join, relative, resolve } from 'node:path'
-import { CARPETA_GENERAL, CARPETA_SKILLS } from '../../compartido/puente'
+import { CARPETA_BIBLIOTECA, CARPETA_GENERAL, CARPETA_SKILLS } from '../../compartido/puente'
 
-export type Cual = 'ideas' | 'skills'
+export type Cual = 'ideas' | 'skills' | 'biblioteca'
+
+/** Las tres, en el orden en que se nombran. */
+export const CUALES: readonly Cual[] = ['ideas', 'skills', 'biblioteca']
 
 export function rutasIridium(carpeta: string): Record<Cual, string> {
-  return { ideas: join(carpeta, CARPETA_GENERAL), skills: join(carpeta, CARPETA_SKILLS) }
+  return {
+    ideas: join(carpeta, CARPETA_GENERAL),
+    skills: join(carpeta, CARPETA_SKILLS),
+    biblioteca: join(carpeta, CARPETA_BIBLIOTECA),
+  }
 }
 
-/** Lo que lleva cada carpeta al crearse: archivo relativo → texto. `skills/` se crea vacía aparte. */
-export const INICIALES: Record<Cual, Record<string, string>> = {
+/**
+ * Lo que lleva cada carpeta al crearse: archivo relativo → texto. `skills/` se crea vacía aparte, y la Biblioteca, con
+ * las entradas que trae la app (`infra/biblioteca.ts`).
+ */
+export const INICIALES: Record<Exclude<Cual, 'biblioteca'>, Record<string, string>> = {
   ideas: {
     'AGENTS.md': `# Ideas
 

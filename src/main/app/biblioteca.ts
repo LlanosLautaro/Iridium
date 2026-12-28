@@ -1,5 +1,5 @@
-// La biblioteca vista desde Iridium (frente Biblioteca, PL-I4, D-236): lee la skill `biblioteca` que trae esta versión
-// (en las pruebas, `IRIDIUM_BIBLIOTECA`) y arma lo que muestra la sección: las entradas con sus datos y lo que el
+// La biblioteca vista desde Iridium (frente Biblioteca, PL-I4, D-236): lee la carpeta Biblioteca (D-429; en las pruebas,
+// `IRIDIUM_BIBLIOTECA`) y arma lo que muestra la sección: las entradas con sus datos y lo que el
 // control marca en cada una (BI-1), y una entrada abierta como documento (BI-2). Solo lee.
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
@@ -12,9 +12,8 @@ import {
   muestraDeArchivo,
 } from '../../compartido/biblioteca'
 import {
-  AREAS,
+  enOrden,
   entradaDeArchivo,
-  entradasDelIndice,
   entradasNombradas,
   fechaValida,
   leerEntrada,
@@ -23,6 +22,7 @@ import {
   sinBom,
 } from '../core/biblioteca'
 import type { EntradaParaIa } from '../core/mcp-iridium'
+import { existeCarpeta } from '../infra/raiz'
 
 async function textoSiExiste(ruta: string): Promise<string | null> {
   try {
@@ -32,7 +32,10 @@ async function textoSiExiste(ruta: string): Promise<string | null> {
   }
 }
 
-/** Los `.md` de la carpeta y sus subcarpetas (o, con `otros`, los demás archivos), con la ruta relativa y `/`. */
+/**
+ * Los `.md` de la carpeta y sus subcarpetas (o, con `otros`, los demás archivos), con la ruta relativa y `/`. Lo que
+ * empieza con un punto no es de la biblioteca: `.iridium` lleva las versiones.
+ */
 async function markdowns(
   raiz: string,
   carpeta: string,
@@ -41,6 +44,7 @@ async function markdowns(
   const r: { ruta: string; texto: string }[] = []
   const hijos = await readdir(carpeta, { withFileTypes: true }).catch(() => [])
   for (const e of hijos.sort((a, b) => a.name.localeCompare(b.name))) {
+    if (e.name.startsWith('.')) continue
     const completa = join(carpeta, e.name)
     if (e.isDirectory()) r.push(...(await markdowns(raiz, completa, otros)))
     else if (e.isFile() && e.name.toLowerCase().endsWith('.md') !== otros) {
@@ -68,31 +72,22 @@ function vistaDe(ruta: string, texto: string, problemas: string[]): EntradaVista
   }
 }
 
-/** Todo lo de la biblioteca, cada vez (son pocas entradas). Sin el índice ni entradas: `falta`. */
+/** Todo lo de la biblioteca, cada vez (son pocas entradas). Sin la carpeta: `falta`. */
 async function leerTodo(carpeta: string): Promise<{
   entradas: EntradaVista[]
   textos: Map<string, string>
   archivos: { ruta: string; texto: string }[]
 } | null> {
-  const indice = await textoSiExiste(join(carpeta, 'SKILL.md'))
-  const leidas = (await markdowns(carpeta, carpeta)).filter((d) => d.ruta !== 'SKILL.md')
-  if (indice === null) return null
+  if (!(await existeCarpeta(carpeta))) return null
+  const leidas = await markdowns(carpeta, carpeta)
   // Los archivos de una entrada (los `.css` de un catálogo), al lado de ella: la IA los pide por su ruta.
   const archivos = await markdowns(carpeta, carpeta, true)
-  const problemas = revisarBiblioteca(indice, leidas, archivos)
+  const problemas = revisarBiblioteca(leidas, archivos)
   const de = (ruta: string) => problemas.filter((p) => p.archivo === ruta).map((p) => p.texto)
   // Lo que está fuera de un área no es una entrada: el control ya lo marca en el repo de Iridium.
-  // En el orden del índice: las áreas como sus filtros y, en cada una, como las nombra; las que no nombra, al final.
-  const enIndice = entradasDelIndice(indice).map((n) => n.archivo)
-  const lugar = (ruta: string) => {
-    const area = (AREAS as readonly string[]).indexOf(ruta.split('/')[0] ?? '')
-    const i = enIndice.indexOf(ruta)
-    return (area < 0 ? AREAS.length : area) * 10000 + (i < 0 ? 9999 : i)
-  }
-  const entradas = leidas
-    .filter((d) => d.ruta.includes('/'))
-    .sort((a, b) => lugar(a.ruta) - lugar(b.ruta))
-    .map((d) => vistaDe(d.ruta, d.texto, de(d.ruta)))
+  const entradas = enOrden(leidas.filter((d) => d.ruta.includes('/'))).map((d) =>
+    vistaDe(d.ruta, d.texto, de(d.ruta)),
+  )
   return { entradas, textos: new Map(leidas.map((d) => [d.ruta, d.texto])), archivos }
 }
 
@@ -150,7 +145,7 @@ export function cuerpoDeEntrada(texto: string): string {
   const lineas = sinBom(texto).split(/\r?\n/)
   let desde = /^# /.test(lineas[0] ?? '') ? 1 : 0
   for (let i = desde; i < Math.min(lineas.length, 12); i++)
-    if (/^\*\*(Clase|Para|Se aplica|Fuente|Revisada):\*\*/.test(lineas[i] ?? '')) desde = i + 1
+    if (/^\*\*(Resumen|Clase|Para|Se aplica|Fuente|Revisada):\*\*/.test(lineas[i] ?? '')) desde = i + 1
   return lineas.slice(desde).join('\n').trim()
 }
 
@@ -208,26 +203,19 @@ export async function abrirEntradaBiblioteca(carpeta: string, ruta: string): Pro
 }
 
 /**
- * Las entradas como las usa el conector de Iridium (T-118): sus datos, lo que dice de cada una el índice y su texto
+ * Las entradas como las usa el conector de Iridium (T-118): sus datos, su línea del índice y su texto
  * entero. null sin la biblioteca.
  */
 export async function leerBibliotecaParaIa(carpeta: string): Promise<EntradaParaIa[] | null> {
   const todo = await leerTodo(carpeta)
   if (!todo) return null
-  const indice = sinBom((await textoSiExiste(join(carpeta, 'SKILL.md'))) ?? '').split(/\r?\n/)
-  const resumenes = new Map(
-    entradasDelIndice(indice.join('\n')).map((n) => [
-      n.archivo,
-      (indice[n.linea - 1] ?? '').replace(/^- `[^`]+`:?\s*/, '').trim() || null,
-    ]),
-  )
   return todo.entradas.map((e) => ({
     ruta: e.ruta,
     titulo: e.titulo,
     clase: e.clase,
     para: e.para,
     seAplica: e.seAplica,
-    resumen: resumenes.get(e.ruta) ?? null,
+    resumen: leerEntrada(todo.textos.get(e.ruta) ?? '').resumen,
     texto: todo.textos.get(e.ruta) ?? '',
     archivos: todo.archivos.filter((a) => entradaDeArchivo(a.ruta) === e.ruta),
   }))

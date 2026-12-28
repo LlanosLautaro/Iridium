@@ -414,6 +414,8 @@ const turnoPc = new TurnoPc()
 // El conector de Iridium (T-118): la biblioteca y el control como herramientas de la IA, en cada conversación de
 // Claude y de Codex. Un servidor local con una llave por proyecto; si no abre, las conversaciones van sin él.
 let servidorMcp: ServidorMcp | null = null
+/** De dónde se lee la biblioteca: también la sabe el puente; mientras no está, la que trae la app. */
+let bibliotecaMcp: () => Promise<string> = async () => process.env.IRIDIUM_BIBLIOTECA ?? semillaBiblioteca()
 /** La carpeta Ideas, para los pedidos a Iridium (D-374): la sabe el puente, que se arma después. */
 let carpetaIdeasMcp: () => Promise<string | null> = async () => null
 /** Los enlaces del usuario para la IA (EN-I2): los tiene el puente, el único que los escribe. */
@@ -430,7 +432,7 @@ servirMcp(
   (carpeta) =>
     contextoMcp(carpeta, {
       version: app.getVersion(),
-      biblioteca: process.env.IRIDIUM_BIBLIOTECA ?? join(carpetaPlugins(), 'iridium', 'skills', 'biblioteca'),
+      biblioteca: () => bibliotecaMcp(),
       numerar: (carpeta, tipo) => darNumero(join(carpetaDatos, 'numeros'), carpeta, tipo),
       frenteDeCopia: async (carpeta) =>
         deQuien(await leerArchivoCopias(carpetaDatos), carpeta)?.frente ?? null,
@@ -547,6 +549,17 @@ async function pasarAlFrameworkFalso(carpeta: string, texto: string): Promise<vo
 /** Donde están armados los complementos (`pnpm build` › `out/plugins`; en la app, en sus recursos). */
 function carpetaPlugins(): string {
   return app.isPackaged ? join(process.resourcesPath, 'plugins') : join(app.getAppPath(), 'out', 'plugins')
+}
+
+/**
+ * La biblioteca que trae la app (`pnpm build` › `out/biblioteca`; en la app, en sus recursos), con la que se crea y se
+ * pone al día la carpeta Biblioteca (D-429). Las pruebas pueden traer otra (`IRIDIUM_SEMILLA`).
+ */
+function semillaBiblioteca(): string {
+  if (process.env.IRIDIUM_SEMILLA) return process.env.IRIDIUM_SEMILLA
+  return app.isPackaged
+    ? join(process.resourcesPath, 'biblioteca')
+    : join(app.getAppPath(), 'out', 'biblioteca')
 }
 
 /**
@@ -1261,7 +1274,7 @@ if (pasarALaInstalada) {
       // Las skills de la PC; las pruebas usan una carpeta de muestra (IRIDIUM_CLAUDE).
       carpetaClaude: process.env.IRIDIUM_CLAUDE ?? join(homedir(), '.claude'),
       plantillas: join(carpetaPlugins(), 'iridium', 'skills', 'iridium', 'plantillas'),
-      biblioteca: process.env.IRIDIUM_BIBLIOTECA ?? join(carpetaPlugins(), 'iridium', 'skills', 'biblioteca'),
+      biblioteca: { semilla: semillaBiblioteca(), fija: process.env.IRIDIUM_BIBLIOTECA ?? null },
       tienda: armarTienda(),
       cerrarVentana: () => {
         cerrarSinPreguntar = true
@@ -1365,6 +1378,7 @@ if (pasarALaInstalada) {
         : {}),
     })
     carpetaIdeasMcp = () => puente.carpetaIdeas()
+    bibliotecaMcp = () => puente.carpetaBiblioteca()
     enlacesMcp = (carpeta, herramienta, args) => puente.enlacesParaIa(carpeta, herramienta, args)
     encargosMcp = puente.encargosParaIa
     informeMcp = puente.informeParaIa

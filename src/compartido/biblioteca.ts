@@ -1,5 +1,5 @@
 // La biblioteca vista desde Iridium (frente Biblioteca, PL-I4, D-236; ux-biblioteca.md › BI-1 y BI-2): lo que el
-// proceso principal lee de la skill `biblioteca` y lo que la sección muestra, sin disco.
+// proceso principal lee de la carpeta Biblioteca y lo que la sección muestra, sin disco.
 
 import { tieneLoBuscado } from './buscar-palabras'
 
@@ -121,7 +121,7 @@ export function esDeAfuera(e: Pick<EntradaVista, 'fuente'>): boolean {
 }
 
 /**
- * **para revisar** (BI-1): una entrada de afuera revisada hace más de un año (la regla del índice de la biblioteca:
+ * **para revisar** (BI-1): una entrada de afuera revisada hace más de un año (la regla de la skill `biblioteca` › Cómo es una entrada:
  * «Una de afuera con más de un año se vuelve a revisar»).
  */
 export function paraRevisar(e: Pick<EntradaVista, 'fuente' | 'revisada'>, hoy: Date): boolean {

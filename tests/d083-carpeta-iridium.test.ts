@@ -42,7 +42,12 @@ describe('prepararCarpetaIridium', () => {
   it('sin nada, crea Ideas y Skills con lo mínimo y no hay mudanza', async () => {
     const r = await prepararCarpetaIridium(iridium)
     expect(r).toEqual({
-      rutas: { ideas: join(iridium, 'Ideas'), skills: join(iridium, 'Skills') },
+      // La Biblioteca (D-429) solo dice dónde va: la crea quien escribe en ella.
+      rutas: {
+        ideas: join(iridium, 'Ideas'),
+        skills: join(iridium, 'Skills'),
+        biblioteca: join(iridium, 'Biblioteca'),
+      },
       mudanza: null,
       // La carpeta Tema (T-75) no se crea sola: recién al hacer el tema.
       tema: null,
@@ -75,16 +80,27 @@ describe('prepararCarpetaIridium', () => {
     await archivo(join(anterior, 'Ideas', 'ideas.md'), '# Ideas\n')
     await archivo(join(anterior, 'Skills', 'CLAUDE.md'), '# Skills\n')
     const r = await prepararCarpetaIridium(iridium, true, [anterior])
-    expect(r.rutas).toEqual({ ideas: join(anterior, 'Ideas'), skills: join(anterior, 'Skills') })
-    expect(r.mudanza).toEqual(r.rutas)
+    const viejas = { ideas: join(anterior, 'Ideas'), skills: join(anterior, 'Skills') }
+    // La Biblioteca que todavía no hay va directo en la nueva: no se suma algo más para mover.
+    expect(r.rutas).toEqual({ ...viejas, biblioteca: join(iridium, 'Biblioteca') })
+    expect(r.mudanza).toEqual({ ...viejas, biblioteca: null })
     expect(await readdir(base)).not.toContain('Iridium')
   })
 
   it('si solo falta mudar una, la otra se crea en la carpeta Iridium', async () => {
     await archivo(join(anterior, 'Ideas', 'ideas.md'), '# Ideas\n')
     const r = await prepararCarpetaIridium(iridium, true, [anterior])
-    expect(r.rutas).toEqual({ ideas: join(anterior, 'Ideas'), skills: join(iridium, 'Skills') })
-    expect(r.mudanza).toEqual({ ideas: join(anterior, 'Ideas'), skills: null })
+    expect(r.rutas).toMatchObject({ ideas: join(anterior, 'Ideas'), skills: join(iridium, 'Skills') })
+    expect(r.mudanza).toEqual({ ideas: join(anterior, 'Ideas'), skills: null, biblioteca: null })
+  })
+
+  it('la Biblioteca de una carpeta anterior se usa y se ofrece mudar con las otras (D-429)', async () => {
+    await archivo(join(anterior, 'Biblioteca', 'juegos', 'a.md'), '# A\n')
+    const r = await prepararCarpetaIridium(iridium, true, [anterior])
+    expect(r.rutas.biblioteca).toBe(join(anterior, 'Biblioteca'))
+    expect(r.mudanza).toEqual({ ideas: null, skills: null, biblioteca: join(anterior, 'Biblioteca') })
+    // Sin la carpeta de proyectos no se crea nada, tampoco ella.
+    expect((await prepararCarpetaIridium(join(base, 'otra'), false)).rutas.biblioteca).toBeNull()
   })
 
   it('T-42: una carpeta Ideas en la carpeta de proyectos es un proyecto más, no la de antes', async () => {
@@ -102,7 +118,11 @@ describe('prepararCarpetaIridium', () => {
     await archivo(join(anterior, 'Ideas', 'ideas.md'), '# Ideas\n')
     await archivo(join(anterior, 'Skills', 'CLAUDE.md'), '# Skills\n')
     const r = await prepararCarpetaIridium(vault, true, [join(base, 'no-esta'), anterior])
-    expect(r.mudanza).toEqual({ ideas: join(anterior, 'Ideas'), skills: join(anterior, 'Skills') })
+    expect(r.mudanza).toEqual({
+      ideas: join(anterior, 'Ideas'),
+      skills: join(anterior, 'Skills'),
+      biblioteca: null,
+    })
     // Ya en .iridium, no hay nada para mudar aunque las viejas sigan.
     await archivo(join(vault, 'Ideas', 'ideas.md'), '# Ideas\n')
     await archivo(join(vault, 'Skills', 'CLAUDE.md'), '# Skills\n')
@@ -120,7 +140,7 @@ describe('listarProyectos con la carpeta Iridium', () => {
     expect(lista.iridium.carpeta).toBe(iridium)
     expect(lista.iridium.ideas?.ruta).toBe(join(anterior, 'Ideas'))
     expect(lista.iridium.skills?.ruta).toBe(join(iridium, 'Skills'))
-    expect(lista.iridium.mudanza).toEqual({ ideas: join(anterior, 'Ideas'), skills: null })
+    expect(lista.iridium.mudanza).toEqual({ ideas: join(anterior, 'Ideas'), skills: null, biblioteca: null })
   })
 
   it('sin carpeta de proyectos, Ideas y Skills igual están', async () => {

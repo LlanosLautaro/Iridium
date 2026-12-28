@@ -102,8 +102,7 @@ if (conResumir)
     await enlaces.anotar(u)
 const servidor = await servirMcp(() => ({
   version: 'prueba',
-  biblioteca: () =>
-    leerBibliotecaParaIa(join(process.cwd(), 'recursos', 'plugins', 'iridium', 'skills', 'biblioteca')),
+  biblioteca: () => leerBibliotecaParaIa(join(process.cwd(), 'recursos', 'biblioteca')),
   tipo: async () => 'herramienta',
   revisar: async () => {
     usadas.push('revisar_formatos')

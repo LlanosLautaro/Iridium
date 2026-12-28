@@ -18,7 +18,7 @@ Al final tiene que haber guías detalladas de, por lo menos: creación de mundos
 Una materia no baja al nivel 3: lo nombra, dice en una frase por qué importa y lo deja en «Temas que faltan».
 
 ## Las materias
-En `recursos/plugins/iridium/skills/biblioteca/juegos/`. El número es el nombre de la fila; en qué orden se hacen está en › En qué orden y cuántas a la vez. «Cuelgan» son las guías que ya están: no se reescriben ni se repiten, se enlazan.
+En `recursos/biblioteca/juegos/`, la parte de juegos de las entradas que viajan con Iridium (T-372). El número es el nombre de la fila; en qué orden se hacen está en › En qué orden y cuántas a la vez. «Cuelgan» son las guías que ya están: no se reescriben ni se repiten, se enlazan.
 
 | # | Página | Materia | Qué abarca | No es de acá | Cuelgan |
 |---|---|---|---|---|---|
@@ -94,7 +94,7 @@ Vale `referencias/investigar.md` del framework entero, y además:
 6. **El tamaño:** hasta 300 líneas, en palabras que entiende quien no sabe del tema; una palabra técnica se explica la primera vez. El modelo de forma es `juegos/mundos.md`.
 7. **Lo que falló en las cuatro primeras tandas,** para mirarlo antes de llamar al evaluador: palabras técnicas sin explicar (casi siempre), una frase que la fuente no dice, un desacuerdo armado con dos que en realidad no se contradicen, ejemplos cargados hacia la acción en 3D de equipos grandes (casi nada de celular, de realidad virtual, de granja o de gestión), una costumbre del oficio contada como si estuviera medida, un concepto que se repite entre los manuales y no se nombra, y temas de las propias tablas de la página que después no están en «Temas que faltan» o van sin su caso. Lo que se corrige en la última vuelta se vuelve a leer contra su fuente. Un sitio que rechaza al lector de páginas a veces se deja bajar con `curl`; un libro se enlaza en su editorial o en una enciclopedia, nunca en una copia suelta.
 8. **Los criterios propios de la página** van en su informe (`docs/evidencia/E-n.md`); en el `estado.md` del frente, solo el renglón de la ruta y uno en el log.
-9. **Qué se cambia:** la página nueva, su línea en el índice (`SKILL.md`), un enlace a ella en las páginas generales que ya la nombraban sin enlace, y el `estado.md` de este frente. Las guías que cuelgan no se tocan: Iridium ya muestra quién nombra a cada una. **Esta tabla no se cambia:** lo que esté mal se propone al cerrar, en `paraElChat`.
+9. **Qué se cambia:** la página nueva, su línea en el índice (el `**Resumen:**` de la misma página, después del título; no hay otro archivo que tocar) y su lugar en `ORDEN_DE_ENTRADAS` (`src/main/core/biblioteca.ts`; sin él, sale al final de Juegos), un enlace a ella en las páginas generales que ya la nombraban sin enlace, y el `estado.md` de este frente. Las guías que cuelgan no se tocan: Iridium ya muestra quién nombra a cada una. **Esta tabla no se cambia:** lo que esté mal se propone al cerrar, en `paraElChat`.
 
 ## Cómo se hace un tema o un caso
 Lo mismo, y a medida que baja pesa más el dato que la teoría:
@@ -120,7 +120,7 @@ Programar se adelantó por lo que encontró el mapa: la UPC y la UCM la dan desd
 
 **Lo que cuesta,** medido en las tres primeras tandas: la primera, unos 13 minutos y 420 mil tokens por página con su evaluador; la segunda, unos 18 minutos y 500 mil; la tercera, lo mismo, con 540 mil (se cuenta el tamaño final de cada conversación, como en `research/investigar-con-que-modelo.md`, sin lo que se relee en cada paso ni los ayudantes que leen fuentes). Lo que gastó cada una de las dos últimas tandas está en el informe de su evaluador.
 
-**Antes del nivel 2, la biblioteca aparte (T-372):** con ella cada página trae su propia línea del índice, y un índice de cien líneas en un solo archivo deja de hacer falta.
+**Antes del nivel 2, la biblioteca aparte (T-372; su primer paso, hecho el 2026-12-27):** con ella cada página trae su propia línea del índice, y un índice de cien líneas en un solo archivo deja de hacer falta.
 
 ## Con qué se armó
 Otra IA, que no lo escribió, lo comparó el 2026-12-27 con cinco carreras ([UPC](https://www.upc.edu/grau/es/346/grado-en-diseno-y-desarrollo-de-videojuegos.pdf), [UCM](https://www.ucm.es/estudios/2025-26/grado-videojuegos2019-estudios-estructura), [Abertay](https://www.abertay.ac.uk/study-apply/how-to-apply/terms-and-conditions/terms-and-conditions-2025-entry/ba-with-honours-in-game-design-and-production-terms-and-conditions/), [UNPAZ](https://www.unpaz.edu.ar/sites/default/files/inline-files/2022-07-20%20Planesdeestudioa4Lic%20Videojuegos.pdf), [DigiPen](https://redmond-digipen-catalog.cleancatalog.io/computer-science/bachelor-of-science/computer-science-and-game-design)) y con el [marco de la IGDA de 2008](https://www.slideshare.net/slideshow/curriculumframework2008/283364), leído en un resumen. De ahí salieron la 1, partir el arte y la técnica en dos, los repartos y las tandas.

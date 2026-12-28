@@ -32,9 +32,7 @@ describe('el cartel del instalador escondido', () => {
   })
 
   it('la receta de la biblioteca trae las mismas macros', async () => {
-    const receta = await leer(
-      join(raiz, 'recursos/plugins/iridium/skills/biblioteca/recetas/actualizacion-en-esta-pc.md'),
-    )
+    const receta = await leer(join(raiz, 'recursos/biblioteca/recetas/actualizacion-en-esta-pc.md'))
     const bloque = /```nsis\n([\s\S]*?)```/.exec(receta)?.[1] ?? ''
     const propio = await leer(join(raiz, 'build', 'instalador.nsh'))
     expect(codigo(bloque)).toBe(

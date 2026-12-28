@@ -27,7 +27,7 @@ Para la IA que hace una investigación: un encargo de tipo `investigacion`, o un
 1. Vuelve a abrir la fuente de las cinco afirmaciones que más pesan y comprueba que digan eso.
 2. Cada pregunta de tu lista está contestada o en lo que falta.
 3. Todos los enlaces abren.
-4. Si es para la Biblioteca, cumple el formato de una entrada (el índice de la biblioteca › Cómo se suma una entrada).
+4. Si es para la Biblioteca, cumple el formato de una entrada (la skill `biblioteca` › Cómo es una entrada), con su **Resumen:**, que es su línea en el índice.
 
 ## El evaluador
 Lo mira otra IA antes de entregar, con el pedido de `evaluador.md` y estos criterios: tomando al azar ocho afirmaciones, su fuente existe y dice eso; contesta las preguntas del encargo; es del tema en general y no de un caso; dice lo que no sabe; alguien que no conoce el tema puede empezar con esto. Su informe no lleva capturas: por cada criterio, qué miró.

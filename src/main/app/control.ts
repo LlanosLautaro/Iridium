@@ -133,10 +133,9 @@ async function leerCarpetaApk(ruta: string): Promise<NonNullable<ArchivosControl
 /** La biblioteca de Iridium, si el proyecto la trae (solo el repo de Iridium, D-228); null en los demás. */
 async function leerBiblioteca(ruta: string): Promise<NonNullable<ArchivosControl['biblioteca']> | null> {
   const carpeta = join(ruta, ...RUTA_BIBLIOTECA_EN_REPO.split('/'))
-  const indice = await textoSiExiste(join(carpeta, 'SKILL.md'))
-  const entradasLeidas = (await documentos(carpeta, carpeta)).filter((d) => d.ruta !== 'SKILL.md')
-  if (indice === null && entradasLeidas.length === 0) return null
-  return { indice, entradas: entradasLeidas, archivos: await otrosArchivos(carpeta, carpeta) }
+  const entradasLeidas = await documentos(carpeta, carpeta)
+  if (entradasLeidas.length === 0) return null
+  return { entradas: entradasLeidas, archivos: await otrosArchivos(carpeta, carpeta) }
 }
 
 /** Los archivos que no son `.md` (los `.css` de un catálogo), con la ruta relativa a `raiz` y `/`. */

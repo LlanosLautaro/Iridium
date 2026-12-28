@@ -353,6 +353,7 @@
 | D-438 | 2026-12-27 | Wiki de juegos | 10 (T-377) | La wiki de juegos se arma como una carrera: materias, temas y casos, de a una página y en tandas | vigente |
 | D-439 | 2026-12-27 | En paralelo | 10 (T-382) | Las copias de la papelera comparten lo que tienen igual, con enlaces duros solo entre ellas | vigente |
 | D-441 | 2026-12-28 | En paralelo | 10 (T-389) | El informe de avance lo junta Iridium y la marca avanza solo si la respuesta termina bien | vigente |
+| D-440 | 2026-12-27 | Biblioteca | PL-I23 | Las herramientas en Python de la biblioteca viajan con lo publicado, y una IA no las escribe con el conector | vigente |
 
 ---
 
@@ -7829,3 +7830,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Un commit viejo puede entrar hoy al juntar una copia, y las fechas de los documentos no tienen hora. Por eso los commits, los T-n, las D-n y las Q-n se comparan con los que había en el informe anterior, no por fecha.
 
 **Consecuencias:** La marca llega hasta que se juntó la lista; detenida o con error, no avanza y el próximo repite lo que faltó. Repetir uno anterior usa su lista guardada y no la mueve. Con algo de fondo, espera a que la IA retome y termine. Si una fuente no se leyó o ya no guarda todo el período, la lista lo dice. Una fuente nueva se suma en `core/informe.ts`. La marca es de cada PC.
+## D-440 — Las herramientas en Python de la biblioteca viajan con lo publicado, y una IA no las escribe con el conector
+
+- **Fecha:** 2026-12-27
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I23
+- **Estado:** vigente
+
+**Contexto:** La definición de la biblioteca aparte (D-429, D-430) decía que solo lleva `.md` y `.css`, pero tres guías de juegos ya traen una herramienta `.py` que la IA corre en la PC (los medidores de sonidos y de impactos, y el generador de relieves).
+
+**Opciones consideradas:**
+1. Viajan con la app y con el zip, y una IA no las escribe (elegida): siguen sirviendo, y ninguna IA deja código que otra corra sin pedir permiso
+2. Que una IA también las escriba: más cómodo, pero lo que copie de una página podría terminar corriendo en todos los proyectos
+3. Sacarlas de la biblioteca: las guías que las usan quedan a medias
+
+**Decisión:** La carpeta Biblioteca lleva `.md`, `.css` y `.py`. Los `.py` llegan solo con lo que trae la app o lo publicado, que pasa por el repositorio de Iridium o por el clic en Publicar. Lo que guarda una IA se limita a `.md` y `.css`: el escritor rechaza lo demás.
+
+**Motivo:** Las IA trabajan sin pedir permiso (P2): un texto se lee, un programa se corre.
+
+**Consecuencias:** Precisa la definición › Seguridad: el zip acepta también `.py`. Al publicar, Publicar tiene que mostrar qué `.py` cambió. Una herramienta nueva se suma desde el proyecto de Iridium.

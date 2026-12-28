@@ -1,4 +1,4 @@
-// Lo que el conector de Iridium (T-118) sabe de cada proyecto: la biblioteca que trae esta versión, el tipo de la
+// Lo que el conector de Iridium (T-118) sabe de cada proyecto: la carpeta de la biblioteca, el tipo de la
 // ficha y el mismo control del fin de turno; y dónde anota (`app/anotar.ts`), con los números de su cuenta.
 import { readFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
@@ -113,7 +113,8 @@ export function contextoMcp(
   carpeta: string,
   o: {
     version: string
-    biblioteca: string
+    /** De dónde se lee la biblioteca (D-429). */
+    biblioteca: () => Promise<string>
     controlar?: typeof controlarProyecto
     /** El número que sigue para esa carpeta (`darNumero`, la misma cuenta que `iridium-numero`). */
     numerar: (carpeta: string, tipo: TipoNumero) => Promise<string>
@@ -150,7 +151,7 @@ export function contextoMcp(
       ? { encargos: { rol: () => encargos.rol(carpeta), usar: (h, args) => encargos.usar(carpeta, h, args) } }
       : {}),
     version: o.version,
-    biblioteca: () => leerBibliotecaParaIa(o.biblioteca),
+    biblioteca: async () => leerBibliotecaParaIa(await o.biblioteca()),
     tipo: () => tipoDeProyecto(carpeta),
     revisar: async () => {
       const avisos = await (o.controlar ?? controlarProyecto)(carpeta)

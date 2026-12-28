@@ -11,7 +11,7 @@ import { dejar, escribirEncargos, leerEncargos, SIN_ENCARGOS } from '../src/main
 import { leerBorrador, mensajeDeEncargo } from '../src/main/core/encargos-textos'
 
 const entrada = (titulo: string, cuerpo: string, clase = 'guía') =>
-  `# ${titulo}\n\n**Clase:** ${clase}\n**Para:** juego · escritorio\n**Se aplica:** siempre.\n**Fuente:** propia (D-1)\n` +
+  `# ${titulo}\n\n**Resumen:** algo.\n**Clase:** ${clase}\n**Para:** juego · escritorio\n**Se aplica:** siempre.\n**Fuente:** propia (D-1)\n` +
   `**Revisada:** 2026-12-27\n\n${cuerpo}\n\n## Dónde buscar más\n- Algo: https://ejemplo.com\n`
 
 const MUNDOS = entrada(
@@ -27,10 +27,6 @@ describe('la biblioteca como wiki', () => {
   beforeEach(async () => {
     carpeta = await mkdtemp(join(tmpdir(), 'iridium-wiki-'))
     await mkdir(join(carpeta, 'juegos'))
-    await writeFile(
-      join(carpeta, 'SKILL.md'),
-      '# B\n\n- `juegos/mundos.md`: a.\n- `juegos/mapas.md`: b.\n- `juegos/relieve.md`: c.\n',
-    )
     await writeFile(join(carpeta, 'juegos', 'mundos.md'), MUNDOS)
     await writeFile(join(carpeta, 'juegos', 'mapas.md'), MAPAS)
     await writeFile(join(carpeta, 'juegos', 'relieve.md'), RELIEVE)
@@ -66,11 +62,9 @@ describe('la biblioteca como wiki', () => {
     expect(html).toContain('<a>el agua</a>')
     expect(html).toContain('<code>juegos/agua.md</code>')
     expect(html).not.toContain('data-entrada')
-    expect(
-      revisarBiblioteca('- `juegos/rota.md`: x.\n', [{ ruta: 'juegos/rota.md', texto: roto }]).map(
-        (p) => p.texto,
-      ),
-    ).toEqual(['enlaza a `juegos/agua.md`, que no existe: la ruta va desde la carpeta de la biblioteca'])
+    expect(revisarBiblioteca([{ ruta: 'juegos/rota.md', texto: roto }]).map((p) => p.texto)).toEqual([
+      'enlaza a `juegos/agua.md`, que no existe: la ruta va desde la carpeta de la biblioteca',
+    ])
   })
 })
 
