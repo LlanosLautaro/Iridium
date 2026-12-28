@@ -7,7 +7,9 @@ import type { HerramientaEncargos, RolEncargos } from '../core/encargos-textos'
 import type { ContextoMcp } from '../core/mcp-iridium'
 import { NOMBRE_ARCHIVO_METADATOS } from '../core/metadatos'
 import type { TipoNumero } from '../core/paralelo'
+import type { Privado } from '../core/repaso'
 import { leerSiExiste } from '../infra/documentos'
+import { datosDeLaPC, nombresDeProyectos } from '../infra/privado-de-la-pc'
 import { anotar } from './anotar'
 import { leerBibliotecaParaIa } from './biblioteca'
 import { controlarProyecto } from './control'
@@ -37,6 +39,22 @@ export async function nombreDeProyecto(carpeta: string): Promise<string> {
     // Sin ficha: el de la carpeta.
   }
   return basename(resolve(carpeta))
+}
+
+/**
+ * Lo privado que no puede decir una entrada de la Biblioteca (E-83): los nombres de todos los proyectos de la carpeta de
+ * proyectos y el de la conversación, esa carpeta, el usuario y su correo. «Iridium» es el producto, no un proyecto.
+ * @param esProyecto no lo son Ideas ni Skills: sus nombres son palabras comunes.
+ */
+export async function privadoDeEstaPc(raiz: string, proyecto: string, esProyecto = true): Promise<Privado> {
+  // Se miran los proyectos al lado de uno que no está: así no se saltea ninguno.
+  const nombres = nombresDeProyectos(join(raiz, '.ninguno'))
+  if (esProyecto) nombres.push(basename(proyecto), await nombreDeProyecto(proyecto))
+  return {
+    ...datosDeLaPC(proyecto),
+    carpetaProyectos: raiz,
+    proyectos: [...new Set(nombres)].filter((n) => n && !/^iridium$/i.test(n)),
+  }
 }
 
 const mismaCarpeta = (a: string, b: string) =>
@@ -130,6 +148,11 @@ export function contextoMcp(
       herramienta: HerramientaEnlaces,
       args: Record<string, unknown>,
     ) => Promise<{ ok: boolean; texto: string }>
+    /** Suma o corrige una entrada de la Biblioteca (E-83). */
+    guardarEnBiblioteca?: (
+      carpeta: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ ok: boolean; texto: string }>
     /** El informe de avance (T-389). */
     informe?: (carpeta: string, args: Record<string, unknown>) => Promise<{ ok: boolean; texto: string }>
     /** Los encargos (D-414): qué es la conversación de esa carpeta y lo que hacen sus herramientas. */
@@ -144,8 +167,9 @@ export function contextoMcp(
     hoy?: () => Date
   },
 ): ContextoMcp {
-  const { encargos, informe } = o
+  const { encargos, informe, guardarEnBiblioteca } = o
   return {
+    ...(guardarEnBiblioteca ? { guardarEnBiblioteca: (args) => guardarEnBiblioteca(carpeta, args) } : {}),
     ...(informe ? { informe: (args) => informe(carpeta, args) } : {}),
     ...(encargos
       ? { encargos: { rol: () => encargos.rol(carpeta), usar: (h, args) => encargos.usar(carpeta, h, args) } }

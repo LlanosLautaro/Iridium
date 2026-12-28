@@ -27,6 +27,7 @@ Con el conector `iridium`, que da el número y escribe el formato:
 | `Q-n` | `anotar_pregunta`, con tu frente | Algo que tiene que decidir, probar o hacer el usuario. Se entiende sola, sin abrir nada |
 | `T-n` | `anotar_trabajo`, con tu frente | Algo que encontraste y no es de tu encargo |
 | `D-n` | `anotar_decision` | Una decisión que otro tendría que respetar, con su porqué |
+| Una entrada de la biblioteca | `biblioteca_guardar` | Algo que aprendiste o investigaste y sirve a otros proyectos, o una entrada que usaste y estaba mal (la skill `biblioteca` › Sumar y corregir) |
 
 - Una `Q-n` de tu frente va a `## Preguntas abiertas` de su `estado.md`. Los detalles de cada tipo, en `formatos/preguntas.md`.
 - Un `T-n` que terminaste pasa a `hecho` en el mismo cambio, con `Hecho el AAAA-MM-DD: …` en palabras del usuario.

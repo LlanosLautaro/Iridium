@@ -14,6 +14,13 @@ export function palabrasDe(t: string): string[] {
     .filter(Boolean)
 }
 
+/** Las que no dicen de qué trata lo buscado: «cómo hacer que los ríos…» busca «hacer» y «ríos». */
+export const VACIAS = new Set(
+  'a al algo como con cual cuando de del desde donde el en es esta este la las lo los mas me mi no o para pero por que se si sin sobre son su sus un una uno y ya'.split(
+    ' ',
+  ),
+)
+
 /** Lo mismo en singular y en plural: «ríos» y «río», «motores» y «motor», «luces» y «luz». */
 function singular(p: string): string {
   if (p.length < 4) return p.replace(/z$/, 'c')

@@ -79,14 +79,19 @@ const sinFecha = (f: Record<string, string>) =>
       .map(([r, t]) => [r, t.slice(t.indexOf('|') + 1)]),
   )
 
-async function comoLaIa(app: ElectronApplication, name: string, args: Record<string, unknown>) {
+async function comoLaIa(
+  app: ElectronApplication,
+  name: string,
+  args: Record<string, unknown>,
+  proyecto = 'Alfa',
+) {
   const c = await app.evaluate(
     (_e, r) =>
       (globalThis as { conexionIridium?: (r: string) => unknown }).conexionIridium?.(r) as {
         url: string
         llave: string
       },
-    join(raiz, 'Alfa'),
+    join(raiz, proyecto),
   )
   const r = await fetch(c.url, {
     method: 'POST',
@@ -161,4 +166,71 @@ test('una versión nueva de la app pone al día lo que no se tocó y no pisa lo 
   await expect(win.locator('.bi-fila', { hasText: 'Mis mapas' })).toBeVisible()
   await win.screenshot({ path: 'test-results/pl23-al-dia.png' })
   await app.close()
+})
+
+// E-83 (T-372, T-362): lo que guarda una IA, con la app de verdad y otro Iridium abierto sobre la misma carpeta.
+test('una IA suma una entrada desde un proyecto y otro la encuentra; dos Iridium a la vez no se pisan', async () => {
+  await mkdir(join(raiz, 'Beta Azul'), { recursive: true })
+  const uno = await abrir()
+  const ruta = 'desarrollo/zarzuela.md'
+  const texto = (linea: string) =>
+    [
+      '# Zarzuela de prueba',
+      '',
+      '**Resumen:** una entrada de prueba. Todos.',
+      '**Clase:** guía',
+      '**Para:** todos',
+      '**Se aplica:** nunca.',
+      '**Fuente:** propia (D-1)',
+      '**Revisada:** 2026-12-28',
+      '',
+      linea,
+      '',
+      '## Dónde buscar más',
+      '- Algo: https://ejemplo.com',
+      '',
+    ].join('\n')
+  const porque = 'de prueba'
+  const mala = await comoLaIa(uno.app, 'biblioteca_guardar', {
+    entrada: ruta,
+    texto: texto('Salió de Beta Azul.'),
+    porque,
+  })
+  expect(mala).toContain('el nombre de un proyecto, en la línea 10')
+  expect(
+    await comoLaIa(uno.app, 'biblioteca_guardar', { entrada: ruta, texto: texto('Ronda.'), porque }),
+  ).toContain(`Entró \`${ruta}\``)
+  expect(await comoLaIa(uno.app, 'biblioteca_buscar', { texto: 'zarzuela' }, 'Beta Azul')).toContain(ruta)
+  await expect(uno.win.locator('.bi-fila', { hasText: 'Zarzuela de prueba' })).toBeVisible()
+
+  await cp(join(base, 'datos', 'config.json'), join(base, 'datos-2', 'config.json'))
+  const dos = await abrir({ IRIDIUM_DATOS: join(base, 'datos-2') })
+  try {
+    expect(await comoLaIa(dos.app, 'biblioteca_leer', { entrada: ruta })).toBe(texto('Ronda.'))
+    let huella = createHash('sha256').update(texto('Ronda.')).digest('hex').slice(0, 32)
+    for (let i = 0; i < 8; i++) {
+      const textos = [texto(`Ronda ${i}, uno.`), texto(`Ronda ${i}, dos.`)]
+      const r = await Promise.all(
+        [uno, dos].map((x, n) =>
+          comoLaIa(x.app, 'biblioteca_guardar', { entrada: ruta, texto: textos[n], huella, porque }),
+        ),
+      )
+      const gano = r.findIndex((t) => t.startsWith('Se corrigió'))
+      expect(r[1 - gano], JSON.stringify(r)).toContain('cambió desde que la leíste')
+      expect(await readFile(join(carpeta, ruta), 'utf8')).toBe(textos[gano])
+      huella = createHash('sha256')
+        .update(textos[gano] ?? '')
+        .digest('hex')
+        .slice(0, 32)
+    }
+    const cambios = (await readFile(join(carpeta, '.iridium', 'cambios.jsonl'), 'utf8'))
+      .trim()
+      .split('\n')
+      .map((l) => JSON.parse(l) as { entrada: string; de: string; proyecto?: string; porque?: string })
+      .filter((c) => c.entrada === ruta)
+    expect(cambios).toHaveLength(9)
+    for (const c of cambios) expect(c).toMatchObject({ de: 'ia', proyecto: 'Alfa', porque })
+  } finally {
+    await uno.app.close()
+  }
 })

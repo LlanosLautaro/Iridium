@@ -1,0 +1,414 @@
+// Lo que se comprueba cuando una IA suma o corrige una entrada de la Biblioteca con `biblioteca_guardar` (E-83, D-435;
+// `docs/modulos/plantillas/definicion-biblioteca-aparte.md` › Cómo la editan otras IA), sin disco: lo que pide, los
+// cambios «esto por esto», lo que quedaría mal escrito, lo privado y las que tratan lo mismo. La huella la mira el único
+// que escribe (`infra/biblioteca.ts`).
+import { palabrasDe, parecido, VACIAS } from '../../compartido/buscar-palabras'
+import {
+  archivosNombrados,
+  leerEntrada,
+  type ProblemaBiblioteca,
+  revisarBiblioteca,
+  sinBom,
+} from './biblioteca'
+import { rutaDeBiblioteca } from './biblioteca-cambios'
+import { type Privado, proyectosDistintivos, reglasDeRepaso } from './repaso'
+
+/** Lo que pide una IA, ya entendido. */
+export interface PedidoDeGuardar {
+  ruta: string
+  que: { texto: string } | { cambios: CambioDeTexto[] }
+  huella: string | null
+  porque: string
+}
+export interface CambioDeTexto {
+  antes: string
+  despues: string
+}
+
+/** Más que esto no es una entrada ni un estilo. */
+export const MAXIMO_LETRAS = 200_000
+const MAXIMO_PORQUE = 300
+
+const enUnaLinea = (t: string) => t.replace(/\s+/g, ' ').trim()
+/** Un pedazo de un texto para nombrarlo en un aviso. */
+const pedazo = (t: string) => {
+  const linea = enUnaLinea(t)
+  return linea.length > 80 ? `${linea.slice(0, 80)}…` : linea
+}
+/** Como se guarda: sin la marca BOM y con finales de línea de un solo tipo, para que «esto por esto» encuentre lo suyo. */
+export const comoSeGuarda = (t: string) => sinBom(t).replaceAll('\r\n', '\n')
+
+/** Entiende lo que mandó la IA; la ruta va primero. */
+export function leerPedido(args: Record<string, unknown>): PedidoDeGuardar | { error: string } {
+  const ruta = typeof args.entrada === 'string' ? args.entrada.trim().replaceAll('\\', '/') : ''
+  if (/\.py$/i.test(ruta))
+    return {
+      error:
+        `«${ruta}» es un programa: una IA no los escribe en la biblioteca, porque otra los correría. Si le falta ` +
+        'uno a una entrada, déjaselo a Iridium con pedir_a_iridium',
+    }
+  if (!rutaDeBiblioteca(ruta))
+    return {
+      error:
+        `«${ruta}» no es una ruta de la biblioteca: es \`área/nombre.md\` (recetas, diseno, desarrollo, juegos o ` +
+        'fuentes; el nombre, sin espacios ni tildes) o el estilo de una entrada, `diseno/estilos/papel.css`',
+    }
+  const { texto, cambios } = args
+  const huella = typeof args.huella === 'string' && args.huella.trim() ? args.huella.trim() : null
+  const porque = typeof args.porque === 'string' ? enUnaLinea(args.porque) : ''
+  if (!porque) return { error: 'falta `porque`: una frase con qué cambia y por qué' }
+  if (porque.length > MAXIMO_PORQUE)
+    return { error: `\`porque\` es una frase, de hasta ${MAXIMO_PORQUE} letras` }
+  if ((texto === undefined) === (cambios === undefined))
+    return { error: 'va `texto` (el archivo entero) o `cambios` (esto por esto), uno de los dos' }
+  if (cambios === undefined) {
+    if (typeof texto !== 'string' || !texto.trim()) return { error: '`texto` está vacío' }
+    if (texto.length > MAXIMO_LETRAS) return { error: 'es demasiado largo: se parte en dos entradas' }
+    return { ruta, que: { texto }, huella, porque }
+  }
+  if (!huella)
+    return { error: 'para corregir va la `huella` que devolvió biblioteca_leer con el texto que leíste' }
+  if (!Array.isArray(cambios) || !cambios.length) return { error: '`cambios` está vacío' }
+  const pares: CambioDeTexto[] = []
+  for (const [i, c] of cambios.entries()) {
+    const { antes, despues } = (c ?? {}) as Record<string, unknown>
+    if (typeof antes !== 'string' || !antes || typeof despues !== 'string')
+      return {
+        error: `el cambio ${i + 1} lleva \`antes\` (lo que dice ahora) y \`despues\` (lo que va a decir)`,
+      }
+    pares.push({ antes, despues })
+  }
+  return { ruta, que: { cambios: pares }, huella, porque }
+}
+
+/** Aplica los cambios en orden. Cada `antes` tiene que estar una sola vez: si no, no se sabe cuál es. */
+export function aplicarCambios(
+  texto: string,
+  cambios: readonly CambioDeTexto[],
+): { texto: string } | { error: string } {
+  let r = comoSeGuarda(texto)
+  for (const [i, c] of cambios.entries()) {
+    const antes = comoSeGuarda(c.antes)
+    const donde = r.indexOf(antes)
+    if (donde < 0)
+      return {
+        error: `el cambio ${i + 1} no se encuentra: la entrada no dice «${pedazo(antes)}». Cópialo tal cual de biblioteca_leer`,
+      }
+    if (r.indexOf(antes, donde + 1) >= 0)
+      return {
+        error: `el cambio ${i + 1} está más de una vez («${pedazo(antes)}»): suma lo de al lado para que sea uno solo`,
+      }
+    r = r.slice(0, donde) + comoSeGuarda(c.despues) + r.slice(donde + antes.length)
+  }
+  return { texto: r }
+}
+
+// ---------- El control ----------
+
+const esEntrada = (ruta: string) => ruta.endsWith('.md')
+const FALTAN = 'faltan sus datos de arriba: '
+
+/**
+ * Un problema partido en lo que se compara entre antes y después: al sumar uno de dos datos que faltaban, el que queda
+ * no es nuevo; ni lo es una entrada larga que sigue siéndolo.
+ */
+function partes(p: ProblemaBiblioteca): string[] {
+  if (p.texto.startsWith(FALTAN))
+    return p.texto
+      .slice(FALTAN.length)
+      .split(', ')
+      .map((c) => `${p.archivo} falta ${c}`)
+  return [`${p.archivo} ${p.texto.replace(/^tiene \d+ líneas/, 'tiene muchas líneas')}`]
+}
+
+function revisar(hay: ReadonlyMap<string, string>): ProblemaBiblioteca[] {
+  const todos = [...hay].map(([ruta, texto]) => ({ ruta, texto }))
+  const entradas = todos.filter((x) => esEntrada(x.ruta))
+  return [
+    ...revisarBiblioteca(
+      entradas,
+      todos.filter((x) => !esEntrada(x.ruta)),
+    ),
+    ...entradas.flatMap(({ ruta, texto }) =>
+      faltaDecirSiSeProbo(leerEntrada(texto).fuente)
+        ? [
+            {
+              archivo: ruta,
+              linea: null,
+              texto:
+                '**Fuente:** de lo investigado termina en ` · sin probar` o ` · probada en un proyecto`, para que quien ' +
+                'la lea sepa cuánto confiar',
+            },
+          ]
+        : [],
+    ),
+  ]
+}
+
+/** Lo investigado (de afuera, o una investigación propia) dice si alguien ya lo probó (T-362). */
+function faltaDecirSiSeProbo(fuente: string | null): boolean {
+  if (!fuente || (/^propia\b/i.test(fuente) && !/investigaci[oó]n/i.test(fuente))) return false
+  return !/ · (?:sin probar|probada en un proyecto)\.?$/i.test(fuente)
+}
+
+/** Si la fuente de una entrada dice que nadie la probó todavía. */
+export const sinProbar = (fuente: string | null): boolean => / · sin probar\.?$/i.test(fuente ?? '')
+
+/**
+ * Lo que quedaría mal escrito y antes no lo estaba, en cualquier entrada: un enlace roto se ve en la que lo tiene. Los
+ * estilos que una entrada nombra y todavía no están no la frenan (van después de ella, uno por uno): son `faltan`.
+ */
+export function problemasNuevos(
+  antes: ReadonlyMap<string, string>,
+  despues: ReadonlyMap<string, string>,
+  ruta: string,
+): { problemas: ProblemaBiblioteca[]; faltan: string[] } {
+  const habia = new Set(revisar(antes).flatMap(partes))
+  const faltan = esEntrada(ruta)
+    ? archivosNombrados(ruta, despues.get(ruta) ?? '').filter((a) => a.endsWith('.css') && !despues.has(a))
+    : []
+  const esperado = new Set(faltan.map((a) => `nombra \`${a}\`, que no existe`))
+  return {
+    problemas: revisar(despues).filter(
+      (p) => !(p.archivo === ruta && esperado.has(p.texto)) && partes(p).some((x) => !habia.has(x)),
+    ),
+    faltan,
+  }
+}
+
+// ---------- Lo privado ----------
+
+export interface ReglaPrivada {
+  que: string
+  re: RegExp
+}
+
+const BARRA = '(?:\\\\\\\\|\\\\|/)'
+/** Un usuario de ejemplo: `<usuario>`, `%USERNAME%` o `…` no empiezan con una letra, así que ya no cuentan. */
+const DE_EJEMPLO = '(?:Public|Default|usuario|tu-usuario|user|username|name)(?![\\p{L}\\p{N}._-])'
+
+/** Un nombre con espacios, también como suele quedar en una carpeta o en el código: «Mi Alfa», `mi-alfa`, `MiAlfa`. */
+const formasDe = (nombre: string): string[] => {
+  const palabras = nombre.split(/[\s_-]+/).filter(Boolean)
+  return palabras.length < 2 ? [nombre] : [nombre, ...[' ', '-', '_', ''].map((s) => palabras.join(s))]
+}
+
+/**
+ * Lo que no puede decir una entrada, porque llega a todos los proyectos y se puede publicar (D-082, D-430): lo del repaso
+ * de lo que se publica y, además, cualquier ruta de una PC, cualquier correo y más formas de clave.
+ * @param comunes lo ya publicado: un nombre de proyecto que aparece ahí es una palabra común («Scripts»).
+ */
+export function reglasPrivadas(p: Privado, comunes: string): ReglaPrivada[] {
+  const proyectos = proyectosDistintivos(p.proyectos, comunes).flatMap(formasDe)
+  const nombres: Record<string, string> = {
+    'carpeta-proyectos': 'una ruta de la PC',
+    'carpeta-usuario': 'una ruta de la PC',
+    'otra-carpeta-usuario': 'una ruta de la PC',
+    correo: 'un correo',
+    proyecto: 'el nombre de un proyecto',
+    clave: 'una clave',
+  }
+  return [
+    ...reglasDeRepaso({ ...p, proyectos }).map((r) => ({
+      que: nombres[r.tipo] ?? 'un dato privado',
+      re: r.re,
+    })),
+    {
+      que: 'una ruta de la PC',
+      re: new RegExp(
+        `(?<![\\p{L}\\p{N}])[A-Za-z]:${BARRA}(?!(?:Windows|Program Files|ProgramData)(?![\\p{L}\\p{N}])|Users${BARRA}(?:${DE_EJEMPLO}|[^\\p{L}\\p{N}]))[\\p{L}\\p{N}_.][^\\s\`"'<>|]{2,}`,
+        'giu',
+      ),
+    },
+    {
+      que: 'una ruta de la PC',
+      re: new RegExp(
+        `(?<![\\p{L}\\p{N}.])/(?:(?:mnt/)?[a-z]/Users|home|Users)/(?!${DE_EJEMPLO})[\\p{L}\\p{N}][\\p{L}\\p{N}._-]*`,
+        'giu',
+      ),
+    },
+    {
+      // Sin los de ejemplo, el `git@` de una dirección de git ni `icono@2x.png`.
+      que: 'un correo',
+      re: /(?<![\w.+-])(?!git@)[\w.+-]+@(?!(?:[\w-]+\.)*(?:example|ejemplo)\.[a-z]+)(?:[\w-]+\.)+(?!(?:png|jpe?g|webp|svg|gif|avif)\b)[a-z]{2,}\b/gi,
+    },
+    {
+      que: 'una clave',
+      re: /\b(?:AIza[\w-]{35}|xox[abprs]-[\w-]{10,}|glpat-[\w-]{20,}|npm_[A-Za-z0-9]{36}|(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}|eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,})/g,
+    },
+    {
+      que: 'una clave',
+      re: /(?:api[_-]?key|token|secret|password|passwd|contraseña|clave)["'`*]*\s*[:=]\s*["'`]?(?=[\w+/=.-]*\d)(?=[\w+/=.-]*[A-Za-z])[\w+/=.-]{20,}/gi,
+    },
+  ]
+}
+
+/** Qué clase de dato privado hay y en qué líneas (desde 1), sin repetir lo encontrado. */
+export function loPrivado(
+  texto: string,
+  reglas: readonly ReglaPrivada[],
+): { que: string; lineas: number[] }[] {
+  // Un nombre partido en dos renglones también cuenta; mide lo mismo, así que el lugar no cambia.
+  const seguido = texto.replaceAll('\n', ' ')
+  const r = new Map<string, Set<number>>()
+  for (const { que, re } of reglas)
+    for (const t of new Set([texto, seguido]))
+      for (const m of t.matchAll(re)) {
+        const lineas = r.get(que) ?? new Set()
+        lineas.add(texto.slice(0, m.index).split('\n').length)
+        r.set(que, lineas)
+      }
+  return [...r].map(([que, lineas]) => ({ que, lineas: [...lineas].sort((a, b) => a - b) }))
+}
+
+// ---------- Todo junto ----------
+
+/** El control y el repaso sobre cómo quedaría la biblioteca: el texto que se guarda, o por qué no va. */
+export function comprobar(
+  pedido: PedidoDeGuardar,
+  hay: ReadonlyMap<string, string>,
+  reglas: readonly ReglaPrivada[],
+): { texto: string; faltan: string[] } | { error: string } {
+  const { ruta, que } = pedido
+  const armado =
+    'cambios' in que
+      ? aplicarCambios(hay.get(ruta) ?? '', que.cambios)
+      : { texto: `${comoSeGuarda(que.texto).trimEnd()}\n` }
+  if ('error' in armado) return armado
+  const despues = new Map(hay).set(ruta, armado.texto)
+  const { problemas, faltan } = problemasNuevos(hay, despues, ruta)
+  if (problemas.length)
+    return {
+      error: [
+        'quedaría mal escrita (cómo es una entrada, en la skill `biblioteca`):',
+        ...problemas.map((p) => `- \`${p.archivo}\`${p.linea ? `, línea ${p.linea}` : ''}: ${p.texto}`),
+      ].join('\n'),
+    }
+  const privado = [
+    ...loPrivado(armado.texto, reglas).map(
+      (x) => `- ${x.que}, en ${x.lineas.length === 1 ? 'la línea' : 'las líneas'} ${x.lineas.join(', ')}`,
+    ),
+    ...loPrivado(ruta, reglas).map((x) => `- ${x.que}, en la ruta`),
+    // El porqué queda en la PC y puede nombrar el proyecto, pero una clave no se anota en ningún lado.
+    ...loPrivado(
+      pedido.porque,
+      reglas.filter((r) => r.que === 'una clave'),
+    ).map((x) => `- ${x.que}, en \`porque\``),
+  ]
+  if (privado.length)
+    return {
+      error: [
+        'lleva algo privado, y una entrada llega a todos los proyectos y se puede publicar:',
+        ...privado,
+        'Dilo sin nombrarlo: «un juego en primera persona», `%LOCALAPPDATA%\\…`, `<carpeta del proyecto>`.',
+      ].join('\n'),
+    }
+  return { texto: armado.texto, faltan }
+}
+
+// ---------- Las que tratan lo mismo ----------
+
+/** Desde cuánto comparten dos entradas para nombrarla (1: todo el título de una está en la otra). Medido con las 52 que trae la app: nombra una o dos. */
+const PARECIDA = 0.5
+const MAXIMO_PARECIDAS = 4
+
+const conSentido = (t: string) => [...new Set(palabrasDe(t).filter((p) => p.length > 2 && !VACIAS.has(p)))]
+
+/**
+ * Las entradas que tratan lo mismo que una nueva: las palabras del título de una que están en el título o el resumen de la
+ * otra. Una palabra que está en muchas entradas («juego») pesa menos que una de pocas («niebla»).
+ */
+export function entradasParecidas(
+  ruta: string,
+  texto: string,
+  hay: ReadonlyMap<string, string>,
+): { ruta: string; titulo: string }[] {
+  const datos = (r: string, t: string) => {
+    const e = leerEntrada(t)
+    const nombre = r.replace(/^.*\/|\.md$/g, '')
+    const titulo = conSentido(e.titulo ?? nombre)
+    return {
+      ruta: r,
+      titulo: e.titulo ?? nombre,
+      palabras: titulo,
+      todas: conSentido(`${e.titulo ?? ''} ${nombre} ${e.resumen ?? ''}`),
+    }
+  }
+  const nueva = datos(ruta, texto)
+  const otras = [...hay].filter(([r]) => esEntrada(r) && r !== ruta).map(([r, t]) => datos(r, t))
+  const pesos = new Map<string, number>()
+  const peso = (p: string) => {
+    const ya = pesos.get(p)
+    if (ya !== undefined) return ya
+    const cuantas = otras.filter((o) => o.todas.some((x) => parecido(p, x))).length
+    const n = Math.log((otras.length + 2) / (cuantas + 1))
+    pesos.set(p, n)
+    return n
+  }
+  const cubre = (de: string[], en: string[]) => {
+    const total = de.reduce((a, p) => a + peso(p), 0)
+    const estan = de.filter((p) => en.some((x) => parecido(p, x)))
+    return total ? estan.reduce((a, p) => a + peso(p), 0) / total : 0
+  }
+  return otras
+    .map((o) => ({ o, n: Math.max(cubre(nueva.palabras, o.todas), cubre(o.palabras, nueva.todas)) }))
+    .filter((x) => x.n >= PARECIDA)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, MAXIMO_PARECIDAS)
+    .map(({ o }) => ({ ruta: o.ruta, titulo: o.titulo }))
+}
+
+// ---------- Lo que se le contesta ----------
+
+export function textoDeGuardada(d: {
+  ruta: string
+  nueva: boolean
+  huella: string
+  parecidas: readonly { ruta: string; titulo: string }[]
+  faltan: readonly string[]
+}): string {
+  return [
+    `${d.nueva ? 'Entró' : 'Se corrigió'} \`${d.ruta}\`: desde ahora la leen todos los proyectos. Queda anotado tu ` +
+      `proyecto y tu porqué${d.nueva ? '' : ', y la versión anterior está guardada'}. Huella: ${d.huella}`,
+    ...(d.faltan.length
+      ? [
+          `Nombra ${d.faltan.map((f) => `\`${f}\``).join(', ')}, que todavía no ${d.faltan.length === 1 ? 'está' : 'están'}: ` +
+            'guárdalo ahora con biblioteca_guardar, o sácalo de la entrada.',
+        ]
+      : []),
+    ...(d.parecidas.length
+      ? [
+          'Ya había entradas que parecen tratar lo mismo:',
+          ...d.parecidas.map((p) => `- \`${p.ruta}\` — ${p.titulo}`),
+          'Míralas. Lo que se repite va en una sola: corrige esa con `cambios`, y deja en la nueva lo que es solo suyo, con ' +
+            'un enlace a la otra. Si toda la nueva sobra, dilo en tu respuesta: borrarla lo hace el usuario.',
+        ]
+      : []),
+  ].join('\n')
+}
+
+/** Alguien la cambió, ya estaba o ya no está: no se escribió nada. */
+export function textoDeCambio(d: { ruta: string; pedida: string | null; ahora: string | null }): string {
+  if (!d.ahora)
+    return `No se guardó: \`${d.ruta}\` ya no está en la biblioteca. Si va de nuevo, mándala sin \`huella\`.`
+  if (!d.pedida)
+    return (
+      `No se guardó: \`${d.ruta}\` ya está en la biblioteca. Para corregirla, léela con biblioteca_leer y manda su ` +
+      '`huella`; si es otra cosa, va con otro nombre.'
+    )
+  return (
+    `No se guardó: \`${d.ruta}\` cambió desde que la leíste. Vuelve a leerla con biblioteca_leer y haz tu cambio sobre lo ` +
+    'que dice ahora: otra IA o el usuario la tocó.'
+  )
+}
+
+/** La línea que acompaña a lo leído, para poder corregirlo. */
+export function textoDeHuella(ruta: string, huella: string, fuente: string | null): string {
+  const aviso = sinProbar(fuente)
+    ? 'Sin probar: es algo investigado que todavía nadie usó en un proyecto. '
+    : ''
+  const sola = ruta.endsWith('.py')
+    ? 'es un programa, y una IA no los cambia.'
+    : 'si algo está mal o falta, corrígelo con biblioteca_guardar y esta huella.'
+  return `${aviso}Huella de \`${ruta}\`: ${huella} — ${sola}`
+}

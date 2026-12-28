@@ -1,5 +1,6 @@
 // La carpeta Biblioteca en el disco (`docs/modulos/plantillas/definicion-biblioteca-aparte.md`, D-429, D-430): el único
-// que escribe en ella. Todo pasa por una cola, de a uno; antes de cambiar una entrada, su texto ya está en
+// que escribe en ella. Todo pasa por una cola, de a uno, y con un candado entre procesos (`infra/candado.ts`): dos Iridium
+// abiertos sobre la misma carpeta tampoco se pisan (E-83). Antes de cambiar una entrada, su texto ya está en
 // `.iridium/versiones/`; y cada cambio se arma aparte, en `.iridium/pendiente/`, y se aplica al final: si algo se corta
 // a la mitad, la próxima vez se termina.
 //
@@ -33,6 +34,7 @@ import {
   porEntrada,
   rutaDeBiblioteca,
 } from '../core/biblioteca-cambios'
+import { conCandado } from './candado'
 import { borrarTodo, renombrar } from './fs-sin-asar'
 import { existeCarpeta } from './raiz'
 
@@ -74,6 +76,14 @@ export type ResultadoEscribir =
   | { tipo: 'cambio'; huella: string | null }
   | { tipo: 'error'; texto: string }
 
+const SIN_CARPETA: ResultadoEscribir = {
+  tipo: 'error',
+  texto: 'la carpeta Biblioteca no está donde estaba: prueba en un momento',
+}
+
+/** Arma el texto que se guarda con el de cada archivo de ahora (por su ruta), o dice por qué no va. */
+export type ArmarTexto = (hay: ReadonlyMap<string, string>) => { texto: string } | { error: string }
+
 export interface VersionBiblioteca {
   /** El cambio del que salió. */
   id: string
@@ -88,6 +98,8 @@ export interface VersionBiblioteca {
 const noEsta = (e: unknown) => (e as NodeJS.ErrnoException).code === 'ENOENT'
 const huellasDe = (a: Archivos): Record<string, string> =>
   Object.fromEntries([...a].map(([r, x]) => [r, x.huella]))
+const textosDe = (a: Archivos): Map<string, string> =>
+  new Map([...a].map(([r, x]) => [r, x.datos.toString('utf8')]))
 const leido = (datos: Buffer): Leido => ({ datos, huella: huellaDe(datos.toString('utf8')) })
 const enDisco = (raiz: string, ruta: string) => join(raiz, ...ruta.split('/'))
 const json = (x: unknown) => `${JSON.stringify(x, null, 2)}\n`
@@ -234,16 +246,16 @@ export class CarpetaBiblioteca {
     },
   ) {}
 
-  /** De a uno, en orden. Que uno falle no frena a los que siguen. */
-  private enCola<T>(hacer: () => Promise<T>): Promise<T> {
-    const r = this.cola.then(hacer)
+  /** De a uno, en orden, también con los de otro Iridium. Que uno falle no frena a los que siguen. */
+  private enCola<T>(carpeta: string, hacer: () => Promise<T>): Promise<T> {
+    const r = this.cola.then(() => conCandado(carpeta, hacer))
     this.cola = r.catch(() => {})
     return r
   }
 
   /** Corre algo sin que nadie escriba mientras tanto (mudar la carpeta). */
-  aparte<T>(hacer: () => Promise<T>): Promise<T> {
-    return this.enCola(hacer)
+  aparte<T>(carpeta: string, hacer: () => Promise<T>): Promise<T> {
+    return this.enCola(carpeta, hacer)
   }
 
   private fecha(): string {
@@ -255,7 +267,7 @@ export class CarpetaBiblioteca {
    * editó por fuera y trae lo nuevo de la semilla sin tocar lo cambiado.
    */
   abrir(carpeta: string): Promise<void> {
-    return this.enCola(async () => {
+    return this.enCola(carpeta, async () => {
       const semilla = await leerPublicada(this.o.semilla).catch((e: unknown) => {
         this.o.registrar(`Biblioteca: no se usa la que trae la app — ${e instanceof Error ? e.message : e}`)
         return null
@@ -271,7 +283,7 @@ export class CarpetaBiblioteca {
 
   /** Anota lo que se editó por fuera desde la última vez, y guarda cómo quedó. */
   notar(carpeta: string): Promise<void> {
-    return this.enCola(async () => {
+    return this.enCola(carpeta, async () => {
       if (await existeCarpeta(carpeta)) await this.prepararse(carpeta)
     })
   }
@@ -279,23 +291,27 @@ export class CarpetaBiblioteca {
   /**
    * Suma o corrige una entrada o un archivo suyo. `huella` es la del texto que se leyó: si ya no es la de ahora, no se
    * escribe nada. Sin `huella`, el archivo tiene que ser nuevo. Una IA no escribe `.py`: es código que otra IA correría.
+   * `texto` puede armarse con lo que hay en ese momento, y ahí mismo decir que no va: nadie escribe entre esa revisión y
+   * la escritura.
    */
   guardar(
     carpeta: string,
     d: {
       ruta: string
-      texto: string
+      texto: string | ArmarTexto
       huella: string | null
       de: 'ia' | 'usuario'
       proyecto?: string
       porque?: string
     },
   ): Promise<ResultadoEscribir> {
-    return this.enCola(async () => {
+    return this.enCola(carpeta, async () => {
       if (!rutaDeBiblioteca(d.ruta))
         return { tipo: 'error', texto: `«${d.ruta}» no es la ruta de una entrada de la biblioteca` }
       if (d.de === 'ia' && !/\.(?:md|css)$/.test(d.ruta))
         return { tipo: 'error', texto: 'una IA guarda solo entradas (.md) y sus estilos (.css)' }
+      // Si se mudó o se borró, no se empieza otra con una sola entrada.
+      if (!(await existeCarpeta(carpeta))) return SIN_CARPETA
       const hay = await this.prepararse(carpeta)
       const actual = hay.get(d.ruta)
       if ((actual?.huella ?? null) !== d.huella) return { tipo: 'cambio', huella: actual?.huella ?? null }
@@ -304,26 +320,29 @@ export class CarpetaBiblioteca {
         return { tipo: 'error', texto: `falta la entrada ${entrada}, de la que sería ese archivo` }
       const casi = [...hay.keys()].find((r) => r !== d.ruta && r.toLowerCase() === d.ruta.toLowerCase())
       if (casi) return { tipo: 'error', texto: `ya está ${casi}, con otras mayúsculas` }
-      const nuevo = leido(Buffer.from(d.texto, 'utf8'))
+      const armado = typeof d.texto === 'string' ? { texto: d.texto } : d.texto(textosDe(hay))
+      if ('error' in armado) return { tipo: 'error', texto: armado.error }
+      const nuevo = leido(Buffer.from(armado.texto, 'utf8'))
       if (nuevo.huella === actual?.huella) return { tipo: 'ok', huella: nuevo.huella }
       const antes = porEntrada(huellasDe(hay)).get(entrada) ?? null
-      await this.hacer(
+      const tocadas = await this.hacer(
         carpeta,
         { cambios: [this.cambio(entrada, d, antes, { ...antes, [d.ruta]: nuevo.huella })] },
         new Map([[d.ruta, nuevo]]),
       )
-      return { tipo: 'ok', huella: nuevo.huella }
+      return tocadas.size ? this.cambiada(carpeta, d.ruta) : { tipo: 'ok', huella: nuevo.huella }
     })
   }
 
   /** Borra una entrada con sus archivos; sus versiones quedan. */
   borrar(carpeta: string, entrada: string, porque?: string): Promise<ResultadoEscribir> {
-    return this.enCola(async () => {
+    return this.enCola(carpeta, async () => {
+      if (!(await existeCarpeta(carpeta))) return SIN_CARPETA
       const antes = porEntrada(huellasDe(await this.prepararse(carpeta))).get(entrada)
       if (!antes) return { tipo: 'error', texto: `${entrada} ya no está en la biblioteca` }
       const c = this.cambio(entrada, { de: 'usuario', ...(porque ? { porque } : {}) }, antes, null)
-      await this.hacer(carpeta, { cambios: [c] }, new Map())
-      return { tipo: 'ok', huella: null }
+      const tocadas = await this.hacer(carpeta, { cambios: [c] }, new Map())
+      return tocadas.size ? this.cambiada(carpeta, entrada) : { tipo: 'ok', huella: null }
     })
   }
 
@@ -358,7 +377,8 @@ export class CarpetaBiblioteca {
    * había antes de volver.
    */
   volver(carpeta: string, id: string, a: 'antes' | 'despues'): Promise<ResultadoEscribir> {
-    return this.enCola(async () => {
+    return this.enCola(carpeta, async () => {
+      if (!(await existeCarpeta(carpeta))) return SIN_CARPETA
       const hay = huellasDe(await this.prepararse(carpeta))
       const c = (await this.cambios(carpeta)).find((x) => x.id === id)
       if (!c) return { tipo: 'error', texto: 'esa versión ya no está' }
@@ -374,13 +394,20 @@ export class CarpetaBiblioteca {
         textos.set(ruta, x)
       }
       const porque = `volver a la del ${c.fecha.slice(0, 10)}`
-      await this.hacer(
+      const tocadas = await this.hacer(
         carpeta,
         { cambios: [this.cambio(c.entrada, { de: 'usuario', porque }, ahora, destino)] },
         textos,
       )
+      if (tocadas.size) return this.cambiada(carpeta, c.entrada)
       return { tipo: 'ok', huella: destino?.[c.entrada] ?? null }
     })
+  }
+
+  /** Alguien editó el archivo por fuera justo al escribir: quedó lo suyo, y se dice. */
+  private async cambiada(carpeta: string, ruta: string): Promise<ResultadoEscribir> {
+    const texto = await readFile(enDisco(carpeta, ruta)).then(leido, () => null)
+    return { tipo: 'cambio', huella: texto?.huella ?? null }
   }
 
   private cambio(
@@ -517,13 +544,13 @@ export class CarpetaBiblioteca {
       )
   }
 
-  /** Deja el cambio entero escrito aparte y recién entonces lo aplica. */
+  /** Deja el cambio entero escrito aparte y recién entonces lo aplica. Devuelve las entradas que no se escribieron. */
   private async hacer(
     carpeta: string,
     plan: Plan,
     textos: Archivos,
     nuevas: Archivos = new Map(),
-  ): Promise<void> {
+  ): Promise<ReadonlySet<string>> {
     const interna = join(carpeta, INTERNA)
     const armando = join(interna, `${PENDIENTE}.tmp`)
     await borrarTodo(armando)
@@ -539,14 +566,15 @@ export class CarpetaBiblioteca {
     await mkdir(armando, { recursive: true })
     await writeFile(join(armando, PLAN), json(plan), { flush: true })
     await renombrar(armando, join(interna, PENDIENTE))
-    await this.aplicar(carpeta)
+    return this.aplicar(carpeta)
   }
 
   /**
    * Aplica lo que está en `pendiente/`. Se puede repetir desde cualquier punto: lo ya hecho se reconoce por su huella.
-   * Una entrada que alguien tocó mientras tanto no se pisa: queda como está, sin anotar el cambio y con su base.
+   * Una entrada que alguien tocó mientras tanto no se pisa: queda como está, sin anotar el cambio y con su base; son
+   * las que devuelve.
    */
-  private async aplicar(carpeta: string): Promise<void> {
+  private async aplicar(carpeta: string): Promise<ReadonlySet<string>> {
     const interna = join(carpeta, INTERNA)
     const pendiente = join(interna, PENDIENTE)
     const plan = leerPlan(
@@ -605,5 +633,6 @@ export class CarpetaBiblioteca {
     // Fuera de su nombre antes de borrarlo: cortado a la mitad del borrado no se toma por uno sin aplicar.
     await renombrar(pendiente, join(interna, `${PENDIENTE}.tmp`))
     await borrarTodo(join(interna, `${PENDIENTE}.tmp`))
+    return tocadas
   }
 }

@@ -471,7 +471,7 @@ describe('mudarla', () => {
     const otra = join(base, 'Otra', 'Biblioteca')
     const orden: string[] = []
     await Promise.all([
-      b.aparte(async () => {
+      b.aparte(carpeta, async () => {
         await mkdir(dirname(otra))
         await rename(carpeta, otra)
         orden.push('mudada')

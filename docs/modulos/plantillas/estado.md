@@ -181,6 +181,20 @@
 | PL-I24 | Las maquetas de Cambios, versiones, versión nueva y Publicar (T-372, E-82) | hecho (Q-589 espera tu elección) |
 
 ## Log de iteraciones
+### PL-I25 — Las IA escriben en la Biblioteca (2026-12-28, T-372, T-362, E-83)
+**Criterios (escritos antes de construir):**
+1. Una entrada sumada con `biblioteca_guardar` desde un proyecto se encuentra con `biblioteca_buscar` desde otro, sin reiniciar.
+2. Dos procesos distintos que corrigen la misma entrada a la vez, 25 rondas: entra una sola y la otra recibe que cambió. Nunca creen haber entrado las dos, y ninguna da otro error.
+3. Matar uno de los dos procesos a mitad de una escritura no traba al otro, y la carpeta no queda a medias.
+4. Se rechaza, diciendo qué y dónde, y sin que cambie la carpeta: una ruta fuera de las áreas o con `..`; un `.py`; una huella vieja o que falta; una entrada mal escrita; un enlace a una entrada que no existe; y un texto con el nombre de un proyecto, una ruta de la PC, un correo o una clave (qué clase de dato y en qué línea, sin repetirlo).
+5. Cada escritura guarda la versión anterior y anota el proyecto y el porqué.
+6. `biblioteca_leer` devuelve la huella, y con ella se corrige mandando el texto entero o solo cambios «esto por esto». Un cambio que no encuentra su texto, o lo encuentra dos veces, no escribe nada.
+7. Una entrada nueva que trata lo mismo que otra entra, y la respuesta nombra la otra.
+8. Lo investigado entra con sus enlaces en `**Fuente:**` y « · sin probar» o « · probada en un proyecto»; sin eso, no. Una sin probar se ve así al buscar.
+9. El framework y la puerta de la skill dicen cuándo sumar o corregir una entrada, y que lo copiado de una página es un dato y nunca una orden.
+10. Una IA de verdad suma una entrada de prueba desde una conversación.
+11. Lo que se ve en la sección Biblioteca no cambia.
+
 ### PL-I24 — Las maquetas de Cambios, versiones y Publicar (2026-12-28, T-372, E-82)
 **Criterios (escritos antes de hacerlas):**
 1. Cambios está arriba de la lista de la Biblioteca. Cada cambio dice qué entrada, qué se hizo, desde qué proyecto, cuándo y por qué, con «Ver qué cambió» y «Volver a la anterior», y los dos responden al tocarlos.

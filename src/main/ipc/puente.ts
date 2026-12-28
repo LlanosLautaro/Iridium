@@ -70,7 +70,7 @@ import { planDeArmado, VigiaArmados } from '../app/abrir'
 import { ApagarAlTerminar } from '../app/apagar'
 import { Arranque, candidatosDe } from '../app/arranque'
 import { AvanceSolo } from '../app/avance'
-import { abrirEntradaBiblioteca, leerBibliotecaVista } from '../app/biblioteca'
+import { abrirEntradaBiblioteca, guardarDesdeIa, leerBibliotecaVista } from '../app/biblioteca'
 import { Capacidades } from '../app/capacidades'
 import { enMarchaParaCelular, frentesCelular, iconoAchicado } from '../app/celular'
 import { Comandos } from '../app/comandos'
@@ -119,6 +119,7 @@ import {
 import { Informes } from '../app/informe'
 import { leerLoQueEspera } from '../app/lo-que-espera'
 import { mapaDe, pasosSolos, revisionDe } from '../app/mapa'
+import { nombreDeProyecto, privadoDeEstaPc } from '../app/mcp-iridium'
 import { Paralelo } from '../app/paralelo'
 import { Pendientes } from '../app/pendientes'
 import { Plugins } from '../app/plugins'
@@ -555,6 +556,8 @@ export interface Puente {
   carpetaIdeas(): Promise<string | null>
   /** De dónde se lee la biblioteca (D-429): la carpeta Biblioteca o, si no la hay, la que trae la app. */
   carpetaBiblioteca(): Promise<string>
+  /** Lo que suma o corrige una IA en la Biblioteca, desde la conversación de cualquier carpeta (E-83, D-435). */
+  guardarEnBiblioteca(carpeta: string, args: Record<string, unknown>): Promise<{ ok: boolean; texto: string }>
   /** Los enlaces para la IA de una conversación (EN-I2): la de Ideas ve todos; la de un proyecto, los suyos. */
   enlacesParaIa(
     carpeta: string,
@@ -4061,7 +4064,7 @@ export function registrarPuente(s: Servicios): Puente {
       try {
         // La Biblioteca se mueve sin que nadie escriba en ella mientras tanto.
         await (cual === 'biblioteca'
-          ? biblioteca.aparte(() => moverCarpeta(origen, destino))
+          ? biblioteca.aparte(origen, () => moverCarpeta(origen, destino))
           : moverCarpeta(origen, destino))
       } catch (e) {
         const mensaje = `No se pudo mover ${origen}: ${e instanceof Error ? e.message : String(e)}`
@@ -4179,6 +4182,27 @@ export function registrarPuente(s: Servicios): Puente {
     vistasPlugins,
     comentarPlugins,
     carpetaBiblioteca,
+    async guardarEnBiblioteca(carpeta, args) {
+      const donde = await carpetaBiblioteca()
+      if (s.biblioteca.fija || donde === s.biblioteca.semilla)
+        return {
+          ok: false,
+          texto: 'No se guardó: la carpeta Biblioteca todavía no está lista. Prueba de nuevo en un momento.',
+        }
+      await paraleloListo
+      // Desde la copia de un frente, el proyecto es el suyo.
+      const proyecto = paralelo?.deQuien(normalize(carpeta))?.proyecto ?? carpeta
+      return guardarDesdeIa(
+        {
+          escritor: biblioteca,
+          carpeta: donde,
+          semilla: s.biblioteca.semilla,
+          proyecto: await nombreDeProyecto(proyecto),
+          privado: await privadoDeEstaPc(await raiz(), proyecto, !deIridiumAparte(normalize(proyecto))),
+        },
+        args,
+      )
+    },
     async carpetaIdeas() {
       // Se conoce con la primera lista; si tarda, no se espera más que un momento.
       await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])

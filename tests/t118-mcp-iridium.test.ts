@@ -206,6 +206,7 @@ describe('lo que responde el conector', () => {
     expect(lista.result.tools.map((t) => t.name)).toEqual([
       'biblioteca_buscar',
       'biblioteca_leer',
+      'biblioteca_guardar',
       'revisar_formatos',
       'anotar_pregunta',
       'anotar_trabajo',
@@ -216,8 +217,9 @@ describe('lo que responde el conector', () => {
       'enlace_marcar',
       'informe_avance',
     ])
-    // Solo las de anotar, la del pedido a Iridium (D-374) las dos que cambian un enlace (EN-I2) y el informe, que queda anotado (T-389) escriben.
+    // Solo la que guarda en la biblioteca (E-83), las de anotar, la del pedido a Iridium (D-374) las dos que cambian un enlace (EN-I2) y el informe, que queda anotado (T-389) escriben.
     expect(lista.result.tools.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name)).toEqual([
+      'biblioteca_guardar',
       'anotar_pregunta',
       'anotar_trabajo',
       'anotar_decision',
@@ -226,7 +228,7 @@ describe('lo que responde el conector', () => {
       'enlace_marcar',
       'informe_avance',
     ])
-    expect(HERRAMIENTAS).toHaveLength(11)
+    expect(HERRAMIENTAS).toHaveLength(12)
   })
 
   it('las notificaciones no llevan respuesta; un método desconocido, su error', async () => {
@@ -361,7 +363,7 @@ describe('el servidor', () => {
     )
     expect(r.status).toBe(200)
     expect(r.headers.get('content-type')).toMatch(/application\/json/)
-    expect(((await r.json()) as { result: { tools: unknown[] } }).result.tools).toHaveLength(11)
+    expect(((await r.json()) as { result: { tools: unknown[] } }).result.tools).toHaveLength(12)
     expect(pedidas.at(-1)).toBe('C:\\Proyectos\\Gamma')
     const aviso = await post(
       url,

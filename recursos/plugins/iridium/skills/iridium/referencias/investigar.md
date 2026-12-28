@@ -29,5 +29,8 @@ Para la IA que hace una investigación: un encargo de tipo `investigacion`, o un
 3. Todos los enlaces abren.
 4. Si es para la Biblioteca, cumple el formato de una entrada (la skill `biblioteca` › Cómo es una entrada), con su **Resumen:**, que es su línea en el índice.
 
+## Que sirva a los demás
+Lo que investigaste para un proyecto y vale para otros va también a la Biblioteca, con `biblioteca_guardar` (la skill `biblioteca` › Sumar y corregir): sin lo que es solo de ese proyecto, con sus enlaces en `**Fuente:**` y ` · sin probar` al final, o ` · probada en un proyecto` si ya se usó y anduvo. En los documentos del proyecto queda la ruta de la entrada y lo propio, sin repetirla. En el repositorio de Iridium, o si el encargo dice dónde va, manda eso.
+
 ## El evaluador
 Lo mira otra IA antes de entregar, con el pedido de `evaluador.md` y estos criterios: tomando al azar ocho afirmaciones, su fuente existe y dice eso; contesta las preguntas del encargo; es del tema en general y no de un caso; dice lo que no sabe; alguien que no conoce el tema puede empezar con esto. Su informe no lleva capturas: por cada criterio, qué miró.

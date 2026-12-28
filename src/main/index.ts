@@ -422,6 +422,8 @@ let carpetaIdeasMcp: () => Promise<string | null> = async () => null
 let enlacesMcp: Puente['enlacesParaIa'] | null = null
 /** Los encargos (D-414): también los tiene el puente. */
 let encargosMcp: Puente['encargosParaIa'] | null = null
+/** Lo que una IA suma o corrige en la Biblioteca (E-83): escribe el puente, el único. */
+let guardarEnBibliotecaMcp: Puente['guardarEnBiblioteca'] | null = null
 /** El informe de avance (T-389): lo junta el puente. */
 let informeMcp: Puente['informeParaIa'] | null = null
 /** Quién pidió cada pedido que llegó al proyecto de Iridium (D-378): en los datos de esta PC, nunca en el repo. */
@@ -443,6 +445,11 @@ servirMcp(
           texto: 'Iridium todavía está abriendo: prueba en un momento.',
         },
       iridium: iridiumParaPedidos(),
+      guardarEnBiblioteca: async (carpeta, args) =>
+        guardarEnBibliotecaMcp?.(carpeta, args) ?? {
+          ok: false,
+          texto: 'Iridium todavía está abriendo: prueba en un momento.',
+        },
       informe: async (carpeta, args) =>
         informeMcp?.(carpeta, args) ?? {
           ok: false,
@@ -1382,6 +1389,7 @@ if (pasarALaInstalada) {
     enlacesMcp = (carpeta, herramienta, args) => puente.enlacesParaIa(carpeta, herramienta, args)
     encargosMcp = puente.encargosParaIa
     informeMcp = puente.informeParaIa
+    guardarEnBibliotecaMcp = puente.guardarEnBiblioteca
     // La suspensión de la PC, para el arranque (D-149 › 2): un momento que cayó durmiendo se hace al despertar.
     // El latido (T-184): cada minuto, la marca dice que sigue vivo con su uso y qué IA trabaja; con el procesador alto
     // tres minutos seguidos, el registro lo anota con lo que corre colgado de Iridium.

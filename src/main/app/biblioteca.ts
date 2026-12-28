@@ -1,6 +1,7 @@
 // La biblioteca vista desde Iridium (frente Biblioteca, PL-I4, D-236): lee la carpeta Biblioteca (D-429; en las pruebas,
 // `IRIDIUM_BIBLIOTECA`) y arma lo que muestra la sección: las entradas con sus datos y lo que el
-// control marca en cada una (BI-1), y una entrada abierta como documento (BI-2). Solo lee.
+// control marca en cada una (BI-1), y una entrada abierta como documento (BI-2). Y lo que guarda una IA desde cualquier
+// proyecto (E-83), con el único que escribe.
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import MarkdownIt from 'markdown-it'
@@ -21,7 +22,18 @@ import {
   revisarBiblioteca,
   sinBom,
 } from '../core/biblioteca'
+import {
+  comprobar,
+  entradasParecidas,
+  leerPedido,
+  reglasPrivadas,
+  textoDeCambio,
+  textoDeGuardada,
+} from '../core/biblioteca-guardar'
 import type { EntradaParaIa } from '../core/mcp-iridium'
+import type { Privado } from '../core/repaso'
+import type { CarpetaBiblioteca } from '../infra/biblioteca'
+import { CandadoTomado } from '../infra/candado'
 import { existeCarpeta } from '../infra/raiz'
 
 async function textoSiExiste(ruta: string): Promise<string | null> {
@@ -219,4 +231,78 @@ export async function leerBibliotecaParaIa(carpeta: string): Promise<EntradaPara
     texto: todo.textos.get(e.ruta) ?? '',
     archivos: todo.archivos.filter((a) => entradaDeArchivo(a.ruta) === e.ruta),
   }))
+}
+
+/** Lo que hace falta para que una IA escriba en la Biblioteca (E-83). */
+export interface ParaGuardar {
+  escritor: Pick<CarpetaBiblioteca, 'guardar'>
+  /** La carpeta Biblioteca. */
+  carpeta: string
+  /** La que trae la app, ya publicada: un nombre de proyecto que aparece ahí es una palabra común. */
+  semilla: string
+  /** El nombre del proyecto de la conversación. */
+  proyecto: string
+  privado: Privado
+}
+
+/** `biblioteca_guardar`: suma o corrige una entrada, o dice por qué no. Lo que vuelve es lo que lee la IA. */
+export async function guardarDesdeIa(
+  p: ParaGuardar,
+  args: Record<string, unknown>,
+): Promise<{ ok: boolean; texto: string }> {
+  const pedido = leerPedido(args)
+  if ('error' in pedido) return { ok: false, texto: `No se guardó: ${pedido.error}.` }
+  const publicadas = [
+    ...(await markdowns(p.semilla, p.semilla)),
+    ...(await markdowns(p.semilla, p.semilla, true)),
+  ]
+  const reglas = reglasPrivadas(p.privado, publicadas.map((x) => x.texto).join('\n'))
+  let parecidas: { ruta: string; titulo: string }[] = []
+  let faltan: string[] = []
+  const guardar = p.escritor.guardar(p.carpeta, {
+    ruta: pedido.ruta,
+    huella: pedido.huella,
+    de: 'ia',
+    proyecto: p.proyecto,
+    porque: pedido.porque,
+    texto: (hay) => {
+      const c = comprobar(pedido, hay, reglas)
+      if ('error' in c) return c
+      faltan = c.faltan
+      if (!pedido.huella && pedido.ruta.endsWith('.md'))
+        parecidas = entradasParecidas(pedido.ruta, c.texto, hay)
+      return { texto: c.texto }
+    },
+  })
+  const r = await guardar.catch((e: unknown) => ({
+    falla: e instanceof CandadoTomado ? 'antes' : 'medio',
+    e,
+  }))
+  if ('falla' in r) {
+    const motivo = r.e instanceof Error ? r.e.message : String(r.e)
+    return {
+      ok: false,
+      // Si falló al escribir, el cambio puede terminarse solo la próxima vez: que mire antes de repetirlo.
+      texto:
+        r.falla === 'antes'
+          ? `No se guardó: ${motivo}. Prueba de nuevo en un momento.`
+          : `No se pudo terminar de guardar: ${motivo}. Antes de repetirlo, lee \`${pedido.ruta}\` con biblioteca_leer: puede haber entrado.`,
+    }
+  }
+  if (r.tipo === 'error')
+    return { ok: false, texto: `No se guardó: ${r.texto}${/[.:]$/.test(r.texto) ? '' : '.'}` }
+  if (r.tipo === 'cambio')
+    return { ok: false, texto: textoDeCambio({ ruta: pedido.ruta, pedida: pedido.huella, ahora: r.huella }) }
+  if (r.huella === pedido.huella)
+    return { ok: true, texto: `\`${pedido.ruta}\` ya decía eso: no cambió nada.` }
+  return {
+    ok: true,
+    texto: textoDeGuardada({
+      ruta: pedido.ruta,
+      nueva: pedido.huella === null,
+      huella: r.huella ?? '',
+      parecidas,
+      faltan,
+    }),
+  }
 }

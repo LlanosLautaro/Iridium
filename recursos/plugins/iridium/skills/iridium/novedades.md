@@ -150,3 +150,7 @@ Si Windows no soltaba un archivo de la versión de antes, el instalador escondid
 ## 2026-12-26 — Una prueba muestra lo que pide mirar
 Solo si: docs/estado.md
 La tarjeta de una pregunta muestra, en la PC y en el celular, las imágenes del proyecto que cita por su ruta con la carpeta, entre comillas invertidas (`research/capturas/claro.jpg`, `evidencia/PR-I4/tarjeta.png`; `SKILL.md` › Las preguntas › Lo que se mira). El control marca la que no está, y la prueba con `Comprobado:` cuyo informe tiene capturas y no muestra ninguna. Repasá las `Q-n` abiertas: si una pide mirar algo que se ve y no lo cita así (nombra una carpeta, un archivo sin su carpeta o solo el informe), sumá a su `Contexto:` una o dos imágenes por su ruta, sin cambiar lo que se pregunta. Si todas lo muestran, no cambies nada.
+
+## 2026-12-28 — Lo que investigó un proyecto se suma a la biblioteca
+Solo si: docs/research
+La IA de cualquier proyecto suma y corrige entradas de la biblioteca con `biblioteca_guardar` (D-435; la skill `biblioteca` › Sumar y corregir). Mirá los títulos de `docs/research/`: si hay una investigación que le ahorraría trabajo a otro proyecto y la biblioteca todavía no la tiene (`biblioteca_buscar`), sumala, de a una por tema, sin lo que es solo de este proyecto y sin nada privado, con sus enlaces en `**Fuente:**` y ` · sin probar` o ` · probada en un proyecto`. No investigues nada nuevo para esto ni borres lo del proyecto. Si no hay ninguna así, no cambies nada.

@@ -92,6 +92,7 @@ export function ahoraDeHerramienta(nombre: string, entrada: Readonly<Record<stri
 
 /** Lo que hace la IA con una herramienta del conector de Iridium (T-118), en palabras del usuario. */
 export function ahoraDeIridium(herramienta: string): string {
+  if (herramienta === 'biblioteca_guardar') return 'Escribiendo en la biblioteca'
   if (herramienta.startsWith('biblioteca_')) return 'Consultando la biblioteca'
   if (herramienta === 'revisar_formatos') return 'Revisando los formatos'
   if (herramienta === 'anotar_pregunta') return 'Anotando una pregunta'
