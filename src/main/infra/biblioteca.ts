@@ -9,7 +9,8 @@
 //       ├── base.json       la última publicada que entró: la huella de cada archivo
 //       ├── cambios.jsonl   qué cambió, cuándo, quién y por qué
 //       ├── versiones/      el texto de cada versión: <ruta del archivo>/<huella>.<ext>
-//       └── nuevas/         lo publicado que no entró porque tocaste esa entrada
+//       ├── nuevas/         lo publicado que no entró porque tocaste esa entrada
+//       └── temporal/       lo que se está escribiendo; lo que deje un corte se borra la próxima vez
 import { randomBytes, randomUUID } from 'node:crypto'
 import { appendFile, lstat, mkdir, readdir, readFile, realpath, rm, rmdir, writeFile } from 'node:fs/promises'
 import { dirname, extname, join, relative } from 'node:path'
@@ -46,6 +47,7 @@ const VERSIONES = 'versiones'
 const NUEVAS = 'nuevas'
 const PENDIENTE = 'pendiente'
 const PLAN = 'plan.json'
+const TEMPORAL = 'temporal'
 
 interface Leido {
   huella: string
@@ -128,10 +130,12 @@ async function leerArchivos(raiz: string): Promise<Archivos> {
 
 /**
  * Escribe un archivo entero o nada, y espera a que esté en el disco: si se corta la luz justo después, un archivo vacío
- * pasaría por una entrada que tocaste.
+ * pasaría por una entrada que tocaste. Se escribe en `.iridium/temporal/` y no al lado: el resto de un corte quedaría
+ * entre las entradas para siempre.
  */
-async function escribirSeguro(destino: string, datos: Buffer | string): Promise<void> {
-  const temporal = `${destino}.${randomBytes(4).toString('hex')}.tmp`
+async function escribirSeguro(interna: string, destino: string, datos: Buffer | string): Promise<void> {
+  const temporal = join(interna, TEMPORAL, randomBytes(8).toString('hex'))
+  await mkdir(dirname(temporal), { recursive: true })
   await writeFile(temporal, datos, { flag: 'wx', flush: true })
   try {
     await renombrar(temporal, destino)
@@ -148,14 +152,14 @@ async function escribirAparte(destino: string, datos: Buffer): Promise<void> {
 }
 
 /** Escribe un archivo dentro de `raiz`; si su carpeta es un enlace a otro lado, no escribe. */
-async function escribirDentro(raiz: string, ruta: string, datos: Buffer): Promise<void> {
+async function escribirDentro(interna: string, raiz: string, ruta: string, datos: Buffer): Promise<void> {
   const destino = enDisco(raiz, ruta)
   await mkdir(dirname(destino), { recursive: true })
   const [real, carpeta] = await Promise.all([realpath(raiz), realpath(dirname(destino))])
   const r = relative(real, carpeta)
   if (r.startsWith('..') || /^[a-z]:/i.test(r))
     throw new Error(`${ruta} queda fuera de la carpeta Biblioteca`)
-  await escribirSeguro(destino, datos)
+  await escribirSeguro(interna, destino, datos)
 }
 
 /** Borra un archivo y, si quedó vacía, su carpeta (nunca la de un área). */
@@ -176,7 +180,7 @@ async function guardarVersion(interna: string, ruta: string, x: Leido): Promise<
   )
     return
   await mkdir(dirname(destino), { recursive: true })
-  await escribirSeguro(destino, x.datos)
+  await escribirSeguro(interna, destino, x.datos)
 }
 
 async function anotarCambios(interna: string, cambios: readonly CambioBiblioteca[]): Promise<void> {
@@ -421,6 +425,7 @@ export class CarpetaBiblioteca {
       ),
     )
     await writeFile(join(interna, BASE), json(ficha), { flush: true })
+    await borrarTodo(join(interna, TEMPORAL))
     await renombrar(armando, carpeta)
     this.o.registrar(`Biblioteca: creada en ${carpeta}, con ${archivos.size} archivos`)
   }
@@ -431,6 +436,7 @@ export class CarpetaBiblioteca {
     await mkdir(interna, { recursive: true })
     // Sin terminar de armarse: no había empezado a cambiar nada.
     await borrarTodo(join(interna, `${PENDIENTE}.tmp`))
+    await borrarTodo(join(interna, TEMPORAL))
     if (await existeCarpeta(join(interna, PENDIENTE))) {
       this.o.registrar('Biblioteca: se termina un cambio que había quedado cortado')
       await this.aplicar(carpeta).catch(async (e: unknown) => {
@@ -569,7 +575,7 @@ export class CarpetaBiblioteca {
         if (despues[ruta] === undefined) await borrarDentro(carpeta, ruta)
         else if (nuevo?.huella === despues[ruta]) {
           await guardarVersion(interna, ruta, nuevo)
-          await escribirDentro(carpeta, ruta, nuevo.datos)
+          await escribirDentro(interna, carpeta, ruta, nuevo.datos)
         } else throw new PendienteRoto(`falta el texto de ${ruta}`)
       }
       hechos.push(c)
@@ -578,7 +584,7 @@ export class CarpetaBiblioteca {
       const destino = join(interna, NUEVAS)
       const esperan = await leerArchivos(join(pendiente, NUEVAS))
       await borrarTodo(destino)
-      for (const [ruta, x] of esperan) await escribirDentro(interna, `${NUEVAS}/${ruta}`, x.datos)
+      for (const [ruta, x] of esperan) await escribirDentro(interna, interna, `${NUEVAS}/${ruta}`, x.datos)
     }
     if (plan.base) {
       const previa = porEntrada((await this.base(carpeta))?.archivos ?? {})
@@ -589,7 +595,7 @@ export class CarpetaBiblioteca {
         else archivos.delete(e)
       }
       const base = { ...plan.base, archivos: Object.assign({}, ...archivos.values()) as Huellas }
-      await escribirSeguro(join(interna, BASE), json(base))
+      await escribirSeguro(interna, join(interna, BASE), json(base))
     }
     const anotados = new Set((await this.cambios(carpeta)).map((c) => c.id))
     await anotarCambios(

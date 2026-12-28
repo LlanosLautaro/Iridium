@@ -6,7 +6,7 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, symlink, write
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   baseDespues,
   compararDeTres,
@@ -16,6 +16,19 @@ import {
   rutaDeBiblioteca,
 } from '../src/main/core/biblioteca-cambios'
 import { CarpetaBiblioteca, leerPublicada } from '../src/main/infra/biblioteca'
+
+// Desde dónde llega cada archivo a su lugar: para ver que nada se escribe al lado de las entradas.
+const { movidos } = vi.hoisted(() => ({ movidos: [] as [string, string][] }))
+vi.mock('../src/main/infra/fs-sin-asar', async (original) => {
+  const real = await original<typeof import('../src/main/infra/fs-sin-asar')>()
+  return {
+    ...real,
+    renombrar: (de: string, a: string, n?: number) => {
+      movidos.push([de, a])
+      return real.renombrar(de, a, n)
+    },
+  }
+})
 
 describe('la huella y las rutas', () => {
   it('los finales de línea y la marca BOM no cambian la huella; una letra, sí', () => {
@@ -424,6 +437,19 @@ describe('un corte a mitad de camino', () => {
     expect((await readdir(join(carpeta, '.iridium'))).filter((n) => n.startsWith('pendiente'))).toEqual([
       'pendiente.roto',
     ])
+  })
+  it('el resto de un corte nunca queda entre las entradas ni entre las versiones, y al abrir se borra', async () => {
+    await cortada()
+    const temporal = join(carpeta, '.iridium', 'temporal')
+    await mkdir(temporal, { recursive: true })
+    await writeFile(join(temporal, 'a-medias'), 'a med')
+    movidos.length = 0
+    await nuevo().abrir(carpeta)
+    const alDestino = movidos.filter(([, a]) => /\.(?:md|css|py|json)$/.test(a))
+    expect(alDestino.some(([, a]) => a === join(carpeta, 'diseno', 'estilos', 'papel.css'))).toBe(true)
+    expect(alDestino.filter(([de]) => dirname(de) !== temporal)).toEqual([])
+    expect(await hay('.iridium/temporal/a-medias')).toBe(false)
+    expect(await entradasDe()).toEqual(DOS)
   })
   it('una creación cortada no deja la carpeta a medias: se arma de nuevo', async () => {
     const armando = join(dirname(carpeta), '.Biblioteca.armando', 'juegos')
