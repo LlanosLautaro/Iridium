@@ -354,6 +354,8 @@
 | D-439 | 2026-12-27 | En paralelo | 10 (T-382) | Las copias de la papelera comparten lo que tienen igual, con enlaces duros solo entre ellas | vigente |
 | D-441 | 2026-12-28 | En paralelo | 10 (T-389) | El informe de avance lo junta Iridium y la marca avanza solo si la respuesta termina bien | vigente |
 | D-440 | 2026-12-27 | Biblioteca | PL-I23 | Las herramientas en Python de la biblioteca viajan con lo publicado, y una IA no las escribe con el conector | vigente |
+| D-442 | 2026-12-28 | Biblioteca | PL-I25 | Dos Iridium escriben en la Biblioteca de a uno, con un candado que Windows suelta solo | vigente |
+| D-443 | 2026-12-28 | Biblioteca | PL-I25 | Una entrada escrita por una IA no lleva ninguna ruta ni ningún correo, y lo investigado dice si se probó | vigente |
 
 ---
 
@@ -7849,3 +7851,42 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Las IA trabajan sin pedir permiso (P2): un texto se lee, un programa se corre.
 
 **Consecuencias:** Precisa la definición › Seguridad: el zip acepta también `.py`. Al publicar, Publicar tiene que mostrar qué `.py` cambió. Una herramienta nueva se suma desde el proyecto de Iridium.
+
+## D-442 — Dos Iridium escriben en la Biblioteca de a uno, con un candado que Windows suelta solo
+
+- **Fecha:** 2026-12-28
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I25
+- **Estado:** vigente
+
+**Contexto:** La cola que ordena las escrituras es de cada Iridium. Con el instalado y el de desarrollo abiertos sobre la misma carpeta, en 6 de 25 veces los dos creyeron haber entrado (E-73).
+
+**Opciones consideradas:**
+1. Un archivo de candado, como el de los números: simple, pero si un Iridium se cierra de golpe queda puesto, y hay que adivinar por su fecha si sigue vivo
+2. Un nombre de Windows (named pipe) que solo un proceso puede tener: se suelta solo al terminar el proceso, también de golpe, y no traba mudar la carpeta; solo vale dentro de una misma PC
+3. Que escriba uno solo de los dos Iridium: habría que elegir cuál y pasarle los pedidos
+
+**Decisión:** Toda escritura en la carpeta Biblioteca toma el nombre de Windows que le toca a esa carpeta (`infra/candado.ts`). Quien no lo consigue espera, y a los 30 segundos lo dice en vez de quedarse esperando.
+
+**Motivo:** Es la única de las tres en la que un cierre de golpe no deja nada trabado ni obliga a adivinar.
+
+**Consecuencias:** Una versión de Iridium anterior a esta no conoce el candado: hasta actualizar las dos, el riesgo sigue. No cubre dos PC sobre una carpeta de red. Otra carpeta que escriban dos Iridium puede usar el mismo candado.
+
+## D-443 — Una entrada escrita por una IA no lleva ninguna ruta ni ningún correo, y lo investigado dice si se probó
+
+- **Fecha:** 2026-12-28
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I25
+- **Estado:** vigente
+
+**Contexto:** El repaso de lo que se publica frena la carpeta de proyectos, la del usuario, su correo de git y las claves más comunes. Una entrada entra directo (D-435) y la escriben IA que trabajan sin pedir permiso.
+
+**Opciones consideradas:**
+1. Usar el mismo repaso: deja pasar otra ruta de la PC u otro correo del usuario
+2. Sumarle a la Biblioteca cualquier ruta absoluta, cualquier correo y más formas de clave: alguna vez frena algo inocente, y la IA lo dice de otra manera
+
+**Decisión:** Al guardar se rechaza cualquier ruta de una PC (salvo las de Windows y Program Files), cualquier correo que no sea de ejemplo, más formas de clave y los nombres de los proyectos también escritos con guiones o todo junto. Un nombre que ya aparece en la biblioteca que trae la app es una palabra común. La fuente de algo investigado termina en « · sin probar» o « · probada en un proyecto».
+
+**Motivo:** Frenar de más cuesta una frase distinta; frenar de menos puede terminar en internet.
+
+**Consecuencias:** Vale para lo que guarda una IA. Las entradas que ya estaban sin esa marca se pueden corregir sin sumarla. Un proyecto con un nombre de menos de cuatro letras no se busca (S-12). El repaso de publicar no cambió: al construir Publicar conviene que use estas mismas reglas.

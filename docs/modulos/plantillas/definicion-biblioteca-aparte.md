@@ -1,7 +1,7 @@
 # Definición: la biblioteca aparte de Iridium
 
 **Fecha:** 2026-12-27
-**Estado:** definida (T-372) y con cómo entra un cambio elegido en Q-587 (D-435): se construye por › Los pasos. El paso 1, hecho (PL-I23); las maquetas del paso 2, en Q-589.
+**Estado:** definida (T-372) y con cómo entra un cambio elegido en Q-587 (D-435): se construye por › Los pasos. El paso 1, hecho (PL-I23); las maquetas del paso 2, en Q-589; del paso 3, las IA ya escriben (PL-I25) y falta verlo en la sección.
 **Base:** tu comentario del 2026-12-27 en T-372, T-362 (lo investigado sirve a otros proyectos), D-083 (la carpeta Iridium), D-290 y D-291 (el conector), D-304 (el repaso de privacidad), D-370 (los archivos de una entrada), D-379 (un solo escritor). La forma de una entrada sigue siendo la de `definicion-biblioteca.md`, con un dato más.
 
 ## En pocas palabras
@@ -54,9 +54,9 @@ Una herramienta nueva del conector, `biblioteca_guardar`, para sumar y para corr
 Antes de escribir, en este orden; si algo falla no se escribe y la herramienta dice qué:
 1. **La ruta** es de un área y termina en `.md` o `.css`; nada fuera de la carpeta. Un `.py` no lo escribe una IA (D-440).
 2. **La huella** es la de ahora. Si no, «cambió, vuelve a leerla».
-3. **El control** de una entrada (el mismo de hoy) no encuentra nada nuevo mal escrito, tampoco un enlace a una entrada que no existe (D-437). Borrar o mudar una entrada avisa cuáles la nombran.
-4. **El repaso de privacidad** (`core/repaso.ts`): sin nombres de tus proyectos, rutas, correo ni claves. Dice qué clase de dato es y en qué línea.
-5. Guarda la versión anterior, anota el cambio y escribe, todo dentro de un solo turno de escritura.
+3. **El control** de una entrada (el mismo de hoy) no encuentra nada nuevo mal escrito, tampoco un enlace a una entrada que no existe (D-437). Un estilo que la entrada nombra y todavía no está no la frena: entra después, y la respuesta lo recuerda. Borrar o mudar una entrada avisa cuáles la nombran.
+4. **El repaso de privacidad** (`core/repaso.ts`): sin nombres de tus proyectos, rutas, correos ni claves (D-443). Dice qué clase de dato es y en qué línea.
+5. Guarda la versión anterior, anota el cambio y escribe, todo dentro de un solo turno de escritura, que vale también entre dos Iridium abiertos (D-442).
 
 - **Una entrada nueva parecida a otra:** la respuesta nombra las que tratan lo mismo, para que la IA corrija esa en vez de repetirla.
 - **Lo investigado (T-362)** entra igual: sus enlaces en `**Fuente:**`, que termina en ` · sin probar` o ` · probada en un proyecto`. Una sin probar se ve así en la lista y al leerla.
@@ -147,7 +147,7 @@ Iridium mira `biblioteca.json` cuando mira si hay versión nueva (al abrir y cad
 ## Los pasos
 1. **A su carpeta (hecho, PL-I23):** la semilla, `**Resumen:**`, la puerta, el escritor con versiones y la mudanza. La sección se ve igual que hoy.
 2. **Las maquetas (hechas, PL-I24; se aprueban en Q-589)** de Cambios, las versiones de una entrada, la versión nueva que espera y Publicar.
-3. **Que la escriban las IA:** `biblioteca_guardar`, que entra directo, y Cambios en la sección. Antes, que dos Iridium abiertos sobre la misma carpeta (el instalado y el de desarrollo) no se pisen: la cola es de cada uno y hoy no se ven (lo midió el evaluador de E-73).
+3. **Que la escriban las IA:** `biblioteca_guardar`, que entra directo, y que dos Iridium abiertos sobre la misma carpeta no se pisen (hecho, PL-I25). Falta Cambios y las versiones en la sección, con Q-589; ahí también, que una sin probar se note en la lista y que borrar avise cuáles la nombran.
 4. **El zip:** Publicar, bajar y la comparación de tres; la semilla sale del repo.
 
 ## Fuera de alcance

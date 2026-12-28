@@ -1985,11 +1985,12 @@ Recomendación: aprobar — son los temas donde hoy la IA improvisa o se saltea 
 Hecho el 2026-12-27: las guías de mapas, esqueletos y animaciones, manos y armas, y generar mundos están en la Biblioteca, y el framework de un juego dice cuál leer antes de cada frente.
 
 ## T-362 — Que lo investigado sirva a otros proyectos
-Estado: pendiente · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Estado: hecho · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Lo pidió el usuario: lo que una IA investiga para un proyecto queda en su carpeta y el próximo proyecto lo vuelve a buscar en internet. Una búsqueda dedicada rinde mucho más que buscar en medio del trabajo, y se pierde. Qué tendría que cambiar: que desde un proyecto se pueda proponer una investigación para la Biblioteca (con su tema, sus fuentes, su fecha y qué tan probada está), que el usuario la apruebe, y que desde ahí la encuentren todos los proyectos con la misma búsqueda de hoy. Hoy la Biblioteca solo se puede leer desde un proyecto.
 Evaluada el 2026-12-26: mediano a grande, del frente Biblioteca. Falta dónde guardar las guías propias (hoy la Biblioteca viaja dentro de la app y desde un proyecto solo se lee), que un proyecto pueda proponer una y tu visto bueno antes de que la usen los demás. Toca la pantalla de la Biblioteca, así que empieza por su definición.
 Recomendación: aprobar — lo que se investiga una vez serviría en todos tus proyectos, y es la base para que la Biblioteca crezca con tu trabajo. Iría antes que T-361.
 El 2026-12-27 quedó junto con la edición desde otros proyectos de T-372: es la misma pieza.
+Hecho el 2026-12-28: la IA de cualquier proyecto suma a la Biblioteca lo que investigó, con sus enlaces y si ya se probó, y las de los demás proyectos lo encuentran en el momento. Entra directo, como elegiste en Q-587.
 
 ## T-363 — El framework, un índice que carga lo justo
 Estado: hecho · Idea: usuario · Frente: Biblioteca · Fecha: 2026-12-26 · Origen: T-361, T-362
@@ -2060,6 +2061,7 @@ Partida el 2026-12-27 en definir, sacarla a su carpeta, editarla desde otros pro
 Definida el 2026-12-27 en `modulos/plantillas/definicion-biblioteca-aparte.md` (D-429, D-430). Muda de carpeta las entradas: no se construye mientras corre un encargo de Wiki de juegos, y va antes de que esa wiki baje a los temas (D-438).
 Primer paso hecho el 2026-12-27 (PL-I23, E-73): la biblioteca vive en su carpeta, con la versión anterior de cada entrada. Faltan las maquetas, que las IA la editen, y Publicar.
 Las maquetas, hechas el 2026-12-28 (E-82): esperan tu elección en Q-589.
+El 2026-12-28 (PL-I25, E-83) las IA de tus proyectos ya la editan con el conector, y dos Iridium abiertos no se pisan. Faltan ver los cambios en la sección y Publicar.
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
 Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
