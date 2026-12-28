@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Publicar la biblioteca</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="biblioteca-cambios.css">
+</head>
+<body data-marco="inicio" data-seccion="biblioteca">
+<main class="seccion"><div class="bc"></div></main>
+<template id="conversacion" data-titulo="Skills" data-detalle=""></template>
+<template id="compositor"><div class="compositor">
+  <div class="fichas" id="citado" hidden><span class="ficha"><i data-ic="biblioteca"></i><span class="nombre-ficha"><b>Corregir lo que frena</b> <span class="nota">2 entradas</span></span><button class="quitar" id="sacar" aria-label="Sacar lo citado"><i data-ic="cerrar"></i></button></span></div>
+  <textarea placeholder="Escribe a la IA…" aria-label="Mensaje para la IA"></textarea>
+  <div class="pie-comp"><button class="boton sin-fondo chico">Opus</button><button class="boton sin-fondo chico">Medio</button><button class="boton solo-icono chico enviar" aria-label="Enviar"><i data-ic="enviar"></i></button></div>
+</div></template>
+<script src="../piezas.js"></script>
+<script src="biblioteca-cambios.js"></script>
+<script>
+  const cabeza = `<header class="cabecera"><div class="fila-cab"><a class="boton sin-fondo volver" href="biblioteca-cambios.html">${icono('izquierda')}Biblioteca</a><h1>Publicar</h1></div></header>`
+  const que = '<p class="nota-bc">Sube la biblioteca a internet, junto a la última versión de Iridium. Cualquiera la puede bajar, y las demás copias de Iridium se ponen al día solas. Tu lista de cambios no se sube.</p>'
+  const e = (t, d, c) => ({ t, d, c })
+  const nuevas = [e('Viento, lluvia y tormenta', 'De la IA de Beta · hoy, 16:12', [[null, 'La entrada entera.']])]
+  const corregidas = [
+    e('El repaso antes de mostrar una maqueta', '2 cambios · el último, de la IA de Alfa, hoy, 18:40', [[null, 'Con la letra agrandada al 150 % nada se corta ni se pisa.'], ['Un vacío no necesita decir nada.', 'Un vacío dice por qué está vacío y qué hacer.']]),
+    e('Sonidos realistas', '1 cambio · a mano, hoy, 9:02', [['Un disparo lejano pierde los agudos.', 'Un disparo lejano pierde los agudos y llega más tarde.']]),
+  ]
+  const borradas = [e('Dónde buscar tipografías', 'La borraste tú · ayer, 10:20 · también se saca de las demás copias, salvo donde alguien la haya cambiado')]
+  const grupos = (n, c, b) => bloque(`Nuevas <span class="cuenta">${n[1]}</span>`, lista(n[0])) + bloque(`Corregidas <span class="cuenta">${c[1]}</span>`, lista(c[0]) + (c[2] ?? '')) + bloque(`Borradas <span class="cuenta">${b[1]}</span>`, lista(b[0]))
+  const pocos = grupos([nuevas, 1], [corregidas, 2], [borradas, 1])
+  const nombres = ['Diseñar un mapa', 'Esqueletos y animaciones', 'Manos y armas en primera persona', 'El impacto de las balas y los golpes', 'Generar mundos', 'Un mundo que no se repite', 'Historia y gente con memoria', 'Fluidez y guardado']
+  const muchos = grupos([[...nuevas, ...['Animar la cara de un personaje', 'Cuánto tarda en recargar cada arma', 'Luces de una ciudad de noche'].map((t) => e(t, 'De la IA de Beta · 27 dic', [[null, 'La entrada entera.']]))], 4], [[...corregidas, ...nombres.map((t, i) => e(t, `${i + 1} ${i ? 'cambios' : 'cambio'} · el último, de la IA de ${i % 2 ? 'Beta' : 'Alfa'}, 27 dic`, [['Una frase de la versión anterior.', 'La misma frase, más clara.']]))], 31, '<div style="margin-top: var(--esp-2)"><button class="boton secundario">Mostrar 21 más</button></div>'], [borradas, 1])
+
+  const linea = (clase, ic, t, d) => `<div class="fila ${clase}">${icono(ic)}<span class="principal-fila"><span>${t}</span><span class="detalle" style="white-space: normal">${d}</span></span></div>`
+  const repaso = (...l) => bloque('El repaso', `<div class="filas repaso-bc">${l.join('')}</div>`)
+  const privadoBien = linea('bien', 'ok', 'Nada privado', 'Sin nombres de tus proyectos, carpetas, correo ni claves.')
+  const formaBien = linea('bien', 'ok', 'Todas bien escritas', 'Las entradas se pueden leer y sus enlaces llevan a algún lado.')
+  const pie = (razon, botones) => `<footer class="pie-bc"><span class="razon" role="status">${razon}</span><span class="botones-pie">${botones}</span></footer>`
+  const publicar = (extra = '') => boton('Publicar', extra, 'principal')
+  const vista = (cuerpo, p) => `${cabeza}<div class="cuerpo-bc">${cuerpo}</div>${p}`
+  const freno = (t, d) => ({ t, d, senal: '<span class="senal rojo">frena</span>', botones: '<a class="boton sin-fondo chico" href="biblioteca-versiones.html#texto">Abrir la entrada</a>' })
+  const frena = (citado) => () => vista(
+    recuadro('error', 'error', 'No se puede publicar todavía', 'Dos entradas tienen algo que no puede salir de tu PC o están mal escritas. No se subió nada.', citado ? '' : boton('Pedir a la IA que lo corrija', 'data-va="pedido"', 'secundario chico'))
+    + (citado ? recuadro('', 'comentar', 'El pedido está en el chat, sin enviar', 'Cuando la IA lo corrija, repasa de nuevo.') : '')
+    + bloque('Lo que frena <span class="cuenta">2</span>', lista([freno('Viento, lluvia y tormenta', 'Dice el nombre de uno de tus proyectos, 2 veces'), freno('Sonidos realistas', 'Tiene un enlace a una entrada que ya no está')]))
+    + bloque('Para mirar <span class="cuenta">1</span>', lista([{ t: 'Generar mundos', d: 'Nombra una carpeta de otra persona. No frena: puede ser de un ejemplo', senal: '<span class="senal ambar">avisa</span>', botones: '<a class="boton sin-fondo chico" href="biblioteca-versiones.html#texto">Abrir la entrada</a>' }])) + pocos,
+    pie('Corrige las dos entradas que frenan y repasa de nuevo.', boton('Repasar de nuevo', 'data-va="repasando"', 'secundario') + publicar('disabled')))
+
+  estados({
+    listo: ['Listo para publicar', () => vista(que + repaso(privadoBien, formaBien) + pocos, pie('4 entradas cambiaron desde la última vez, el 26 dic.', publicar('data-va="subiendo"')))],
+    frena: ['El repaso frena', frena(false)],
+    pedido: ['Pedí que lo corrija', frena(true)],
+    muchos: ['Con muchos cambios', () => vista(que + repaso(privadoBien, formaBien) + muchos, pie('36 entradas cambiaron desde la última vez, el 26 dic.', publicar('data-va="subiendo"')))],
+    nada: ['Nada nuevo', () => vista(que + '<p class="nota-bc">No hay nada nuevo para publicar: lo que está en internet es igual a tu biblioteca. Se publicó el 26 dic, 9:00.</p>', '')],
+    primera: ['La primera vez', () => vista(que + repaso(privadoBien, formaBien) + bloque('Lo que sale <span class="cuenta">52</span>', '<p class="nota-bc">Todavía no la publicaste: sale entera, con sus 52 entradas.</p>'), pie('Es la primera vez.', publicar('data-va="subiendo"')))],
+    repasando: ['Repasando', () => vista(que + repaso(linea('', 'sync', 'Repasando 52 entradas…', 'Busca datos privados y entradas mal escritas.')) + pocos, pie('Publicar se prende cuando termine el repaso.', publicar('disabled')))],
+    subiendo: ['Subiendo', () => vista(que + repaso(privadoBien, formaBien) + pocos, pie('Subiendo la biblioteca…', publicar('disabled')))],
+    publicada: ['Publicada', () => vista(recuadro('', 'ok', 'La biblioteca está publicada', 'Hoy, 19:10, con 52 entradas. Las demás copias de Iridium se ponen al día solas en las próximas horas.', '<a class="boton secundario chico" href="biblioteca-cambios.html">Volver a la Biblioteca</a>'), '')],
+    fallo: ['No se pudo subir', () => vista(recuadro('error', 'error', 'No se pudo subir', 'Se cortó la conexión con GitHub. En internet sigue la versión del 26 dic y aquí no se perdió nada.') + repaso(privadoBien, formaBien) + pocos, pie('4 entradas cambiaron desde la última vez, el 26 dic.', boton('Volver a intentar', 'data-va="subiendo"', 'principal')))],
+  }, (k) => { document.getElementById('citado').hidden = k !== 'pedido' })
+  document.getElementById('sacar').onclick = () => { location.hash = 'frena' }
+</script>
+</body>
+</html>

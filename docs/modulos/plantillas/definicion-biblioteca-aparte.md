@@ -73,7 +73,21 @@ Una entrada nueva o una corrección entra directo y la usan todas tus IA desde e
 - **Si hay una publicada nueva de algo que tocaste:** «Hay una versión nueva», con **Quedarme con la mía**, **Usar la nueva** y **Pedir que las junte**, que deja el pedido citado en el chat (D-196).
 - **Publicar**, solo en la PC que publica Iridium: qué cambió desde la última vez y el resultado del repaso, antes de subir nada.
 
-Estas pantallas llevan su maqueta antes de construirse (› Los pasos).
+**Las maquetas (E-82):** `diseno/pantallas/biblioteca-cambios.html`, `biblioteca-versiones.html`, `biblioteca-version-nueva.html` y `biblioteca-publicar.html`, cada una con sus estados en la tira de abajo. Lo que precisan de lo de arriba:
+- **Volver a la anterior** está en el último cambio de cada entrada. En uno más viejo se perderían sin aviso los que vinieron después: ahí va **Ver sus versiones**. En una entrada nueva no hay anterior: va **Borrar**.
+- Lo que llega junto con la biblioteca publicada es un solo renglón que se abre. Al buscar o elegir un área, Cambios se aparta.
+- **Borrar** pregunta antes solo si otras entradas la nombran, y dice cuáles.
+
+**Lo que falta guardar para construirlas** (lo demás sale de `cambios.jsonl`, `versiones/`, `nuevas/` y `base.json`):
+| Para mostrar | Hoy | Falta |
+|---|---|---|
+| Quedarme con la mía | la nueva espera en `nuevas/` mientras difiera de la base | que el escritor la dé por vista (que la base de esa entrada pase a ser la nueva) y poder deshacerlo |
+| Usar la nueva | no hay cómo | que el escritor la entre como un cambio tuyo |
+| «6 entradas puestas al día» | un renglón por entrada, cada uno con su hora | un dato común a los que llegaron juntos |
+| «Volviste a la versión del…» | el porqué lleva la fecha del cambio que se tocó, no la de la versión a la que se volvió | anotar esa versión |
+| La última vez que se publicó, y la primera | `base.json` tiene la fecha de la última que entró, también si vino con la app | la fecha y las huellas de lo que se publicó desde esta PC |
+| Publicar solo en la PC que publica | nada lo dice | cómo se reconoce esa PC |
+| Qué IA fue (Claude o Codex) y en qué conversación | solo el proyecto | nada: la maqueta dice «la IA de Alfa» |
 
 ## Qué va en el zip y cómo se publica
 **`biblioteca.zip`:** las entradas y sus archivos, y nada más. Nunca `.iridium/`: ahí están los nombres de tus proyectos. Hoy son 178 KB sin comprimir.

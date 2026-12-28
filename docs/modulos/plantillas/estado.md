@@ -177,6 +177,18 @@
 | PL-I23 | La biblioteca en su carpeta, fuera de la app (T-372, E-73) | hecho |
 
 ## Log de iteraciones
+### E-82 — Las maquetas de Cambios, versiones y Publicar (2026-12-28, T-372)
+**Criterios (escritos antes de hacerlas):**
+1. Cambios está arriba de la lista de la Biblioteca. Cada cambio dice qué entrada, qué se hizo, desde qué proyecto, cuándo y por qué, con «Ver qué cambió» y «Volver a la anterior», y los dos responden al tocarlos.
+2. Cambios se ve también sin ningún cambio y con muchos.
+3. Una entrada muestra sus versiones, con «Volver a esta» y «Borrar». Borrar se puede deshacer. Se ve con una sola versión y con muchas.
+4. «Hay una versión nueva» muestra en qué se distinguen la tuya y la nueva, con «Quedarme con la mía», «Usar la nueva» y «Pedir que las junte». Lo último deja el pedido citado en el chat, sin enviarlo.
+5. Publicar muestra qué cambió desde la última vez y el resultado del repaso antes de subir nada. Se ve listo, frenado (dice en qué entrada y por qué, y no deja publicar), sin nada nuevo y con muchos cambios.
+6. Cada maqueta se abre sin errores, no pide nada de internet y usa solo los colores de `tokens.css` y las piezas de `piezas.css`; cada una tiene su fila en el README de Diseño.
+7. En ancho completo y con el chat al lado, también en la ventana más angosta que permite la app, ningún texto ni botón se corta, se pisa o queda afuera, en ningún estado.
+8. Los proyectos se llaman Alfa y Beta, y ningún texto pide saber programar.
+9. *(tu ojo)* Se entiende y te gusta.
+
 ### PL-I23 — La biblioteca en su carpeta, fuera de la app (2026-12-27, T-372, E-73)
 **Criterios (escritos antes de construir):**
 1. Con una carpeta Iridium vacía, al abrir la app aparece `Biblioteca`, al lado de Ideas y Skills, con todas las entradas y sus archivos (`.md`, `.css` y `.py`): los mismos y con el mismo texto que antes de mudarlos, salvo la línea `**Resumen:**`.

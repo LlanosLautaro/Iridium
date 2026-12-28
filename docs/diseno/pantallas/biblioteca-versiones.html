@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Las versiones de una entrada</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="biblioteca-cambios.css">
+</head>
+<body data-marco="inicio" data-seccion="biblioteca">
+<main class="seccion"><div class="bc"></div></main>
+<template id="conversacion" data-titulo="Skills" data-detalle="Sobre la entrada «El repaso antes de mostrar una maqueta»"></template>
+<script src="../piezas.js"></script>
+<script src="biblioteca-cambios.js"></script>
+<script>
+  const nombre = 'El repaso antes de mostrar una maqueta'
+  const esta = (cual) => boton('Volver a esta', `data-esta="${cual}"`)
+  const ahora = '<span class="senal blanco">La de ahora</span>'
+  const v = (t, d, p, c, extra = {}) => ({ t, d, p, c, enlace: '', botones: esta(t), ...extra })
+  const primeras = [
+    v('Hoy, 18:40', 'La corrigió la IA de Alfa', 'Faltaba mirar cómo se ve con la letra agrandada.', [[null, 'Con la letra agrandada al 150 % nada se corta ni se pisa.']], { senal: ahora, botones: '' }),
+    v('Ayer, 11:05', 'La corrigió la IA de Beta', 'Una frase se entendía al revés.', [['Un vacío no necesita decir nada.', 'Un vacío dice por qué está vacío y qué hacer.']]),
+    v('26 dic, 9:00', 'Llegó con la biblioteca publicada', '', [['Una sola acción por pantalla.', 'Una sola acción principal; lo que se usa poco va en un menú.']]),
+    v('24 dic, 20:31', 'Editada a mano, fuera de Iridium', '', [['Contraste suficiente.', 'Contraste de 4,5 a 1 en todo el texto.']]),
+  ]
+  const primera = v('20 dic, 8:30', 'La primera, llegó con Iridium', '')
+  const viejas = Array.from({ length: 10 }, (_, i) => v(`${23 - Math.floor(i / 4)} dic, ${19 - (i % 4) * 3}:1${i}`, `La corrigió la IA de ${i % 2 ? 'Beta' : 'Alfa'}`, ['Se repetía con otra guía.', 'Un ejemplo no se entendía.', 'Faltaba decir cuándo no va.'][i % 3], [['Una frase de la versión anterior.', 'La misma frase, más clara.']]))
+
+  const cabeza = (vista, n, borrar = boton('Borrar', 'data-velo="borrar"', 'sin-fondo', 'papelera')) => `<header class="cabecera"><div class="fila-cab"><a class="boton sin-fondo volver" href="biblioteca-cambios.html">${icono('izquierda')}Biblioteca</a><span class="acciones-cab"><button class="boton sin-fondo" title="Queda citada en la conversación, sin enviar">${icono('comentar')}Citar</button>${borrar}<button class="boton solo-icono" title="Abrir carpeta" aria-label="Abrir carpeta">${icono('carpeta')}</button></span></div>
+    <div class="pestanas"><a class="pestana${vista === 'texto' ? ' elegida' : ''}" href="#texto">Texto</a><a class="pestana${vista === 'versiones' ? ' elegida' : ''}" href="#versiones">Versiones <span class="cuenta">${n}</span></a></div></header>`
+  const titulo = (t = nombre) => `<div class="texto-doc"><h1 style="margin: 0">${t}</h1></div>`
+  const cuadro = `<div class="velo" id="borrar" data-se-cierra hidden><div class="cuadro" role="dialog" aria-labelledby="borrar-t"><h2 id="borrar-t">¿Borrar «${nombre}»?</h2><p>Tus IA dejan de usarla. Dos entradas la nombran y ese enlace deja de llevar a algún lado: «Estilos para empezar una dirección» y «Una dirección que no sea la de siempre».</p><p>Queda guardada: la recuperas cuando quieras desde Cambios.</p><div class="pie"><button class="boton sin-fondo" data-velo="borrar">Cancelar</button><button class="boton peligroso" data-va="borrada">Borrar la entrada</button></div></div></div>`
+  const aviso = '<div class="aviso-bc" hidden></div>'
+  const versiones = (n, filas, mas = '') => () => `${cabeza('versiones', n)}<div class="cuerpo-bc">${titulo()}${aviso}<p class="nota-bc">Volver a una no borra las demás: la de ahora queda guardada aquí.</p>${lista(filas)}${mas}</div>${cuadro}`
+  const cuerpo = `<div class="texto-doc"><p>La IA mira la maqueta en el navegador y la repasa con esta lista. Lo que no pasa se corrige antes de mostrarla.</p><h2>La lista</h2><ul><li>Lo que sobra: cada cosa se gana su lugar.</li><li>Los textos: un botón dice qué hace, también en una confirmación.</li><li>Un vacío dice por qué está vacío y qué hacer.</li><li>Con la letra agrandada al 150 % nada se corta ni se pisa.</li></ul></div>`
+  const texto = () => `${cabeza('texto', 5)}<div class="cuerpo-bc">${titulo()}<p class="nota-bc chica">Guía · Para app, herramienta, juego · La cambió la IA de Alfa hoy, 18:40</p>${cuerpo}</div>${cuadro}`
+  const una = () => `${cabeza('versiones', 1)}<div class="cuerpo-bc">${titulo()}${lista([{ ...primera, t: '20 dic, 8:30', d: 'Llegó con Iridium', senal: ahora, botones: '' }])}<p class="nota-bc">Es la única: nadie la cambió todavía. Cada cambio va a dejar aquí la versión anterior.</p></div>${cuadro}`
+  const borrada = () => `${cabeza('versiones', 6, '').replace('Texto</a>', 'Texto</a>').replace(/<button class="boton sin-fondo" title="Queda[\s\S]*?<\/button>/, '').replace(/<a class="pestana" href="#texto">Texto<\/a>/, '')}<div class="cuerpo-bc">${titulo()}${recuadro('', 'papelera', 'Borraste esta entrada hoy, 19:02', 'Tus IA ya no la usan. Sus versiones siguen guardadas.', boton('Deshacer', 'data-va="versiones"', 'secundario chico'))}${lista([v('Hoy, 19:02', 'La borraste tú', '', null, { botones: '' }), { ...primeras[0], senal: '', botones: esta('Hoy, 18:40') }, ...primeras.slice(1), primera])}</div>`
+  const fija = () => `${cabeza('versiones', 5, `<button class="boton sin-fondo" disabled>${icono('papelera')}Borrar</button>`)}<div class="cuerpo-bc">${titulo()}<p class="nota-bc">Esta no se puede borrar: el método de Iridium la usa. Sí se puede corregir y volver a otra versión.</p>${lista([...primeras, primera])}</div>`
+
+  estados({
+    versiones: ['Versiones', versiones(5, [...primeras, primera])],
+    texto: ['El texto', texto],
+    muchas: ['Con muchas', versiones(38, [...primeras, ...viejas], '<div><button class="boton secundario">Mostrar 24 más viejas</button></div>')],
+    una: ['Con una sola', una],
+    borrar: ['Al borrar', versiones(5, [...primeras, primera])],
+    borrada: ['Borrada', borrada],
+    fija: ['No se puede borrar', fija],
+  }, (k, zona) => { if (k === 'borrar') zona.querySelector('#borrar').hidden = false })
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-esta]')
+    if (b) {
+      if (!document.querySelector('.aviso-bc')) { location.hash = 'versiones'; return }
+      const a = document.querySelector('.aviso-bc')
+      a.innerHTML = recuadro('', 'ok', `Volviste a la versión: ${b.dataset.esta.toLowerCase()}`, 'Es la que usan tus IA desde ahora. La que tenías queda en la lista.', boton('Deshacer', 'data-deshacer', 'secundario chico'))
+      a.hidden = false
+      a.scrollIntoView({ block: 'nearest' })
+    }
+    if (e.target.closest('[data-deshacer]')) document.querySelector('.aviso-bc').hidden = true
+  })
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Biblioteca: Cambios</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="biblioteca-cambios.css">
+</head>
+<body data-marco="inicio" data-seccion="biblioteca">
+<main class="seccion"><div class="bc"></div></main>
+<template id="conversacion" data-titulo="Skills" data-detalle=""></template>
+<script src="../piezas.js"></script>
+<script src="biblioteca-cambios.js"></script>
+<script>
+  // «Volver a la anterior» va en el último cambio de cada entrada: en uno más viejo se perderían los que vinieron
+  // después sin decirlo, y para eso están sus versiones.
+  const volver = (nombre, a) => boton('Volver a la anterior', `data-volver="${nombre}" data-a="${a}"`)
+  const versiones = '<a class="boton sin-fondo chico" href="biblioteca-versiones.html#versiones">Ver sus versiones</a>'
+  const repaso = 'El repaso antes de mostrar una maqueta'
+  const sonidos = 'Sonidos realistas'
+  const pruebas = 'Las pruebas no ocupan la pantalla del usuario'
+  const hoy = [
+    { t: repaso, d: 'La corrigió la IA de Alfa · hoy, 18:40', p: 'Faltaba mirar cómo se ve con la letra agrandada.', c: [[null, 'Con la letra agrandada al 150 % nada se corta ni se pisa.'], ['Los textos: un botón dice qué hace.', 'Los textos: un botón dice qué hace, también en una confirmación.']], botones: volver(repaso, 'la de ayer, 11:05') },
+    { t: 'Viento, lluvia y tormenta', d: 'Entrada nueva, de la IA de Beta · hoy, 16:12', p: 'Lo investigó para Beta y le sirve a cualquier juego.', c: [[null, 'La entrada entera: cuánto tarda el trueno después del rayo, cómo se mueve el pasto con el viento y dónde escuchar grabaciones.']], botones: boton('Borrar', 'data-borrar="Viento, lluvia y tormenta"') },
+    { t: sonidos, d: 'Editada a mano, fuera de Iridium · se vio hoy, 9:02', p: '', c: [['Un disparo lejano pierde los agudos.', 'Un disparo lejano pierde los agudos y llega más tarde.']], botones: volver(sonidos, 'la del 27 dic') },
+  ]
+  const ayer = [
+    { t: repaso, d: 'La corrigió la IA de Beta · ayer, 11:05', p: 'Una frase se entendía al revés.', c: [['Un vacío no necesita decir nada.', 'Un vacío dice por qué está vacío y qué hacer.']], botones: versiones },
+    { t: 'Dónde buscar tipografías', d: 'La borraste tú · ayer, 10:20', p: '', enlace: 'biblioteca-versiones.html#borrada', botones: volver('Dónde buscar tipografías', 'la que tenías antes de borrarla') },
+    { t: pruebas, d: 'Volviste a la versión del 20 dic · ayer, 10:14', p: '', c: [['Las pruebas pueden abrir la ventana un momento.', 'Las pruebas nunca abren la ventana a la vista.']], botones: volver(pruebas, 'la que tenías antes de volver') },
+  ]
+  const grupo = `<div class="fila cambio"><span class="principal-fila"><span class="titulo-fila">6 entradas puestas al día</span><span class="detalle">Llegaron con la biblioteca publicada · 26 dic, 9:00</span><span class="porque">Ninguna la habías cambiado tú.</span></span><span class="acciones siempre"><button class="boton sin-fondo chico" data-pliega="seis" aria-expanded="false">Ver cuáles</button></span></div>
+    <div id="seis" hidden>${lista(['Diseñar un mapa', 'Esqueletos y animaciones', 'Manos y armas en primera persona', 'El impacto de las balas y los golpes', 'Generar mundos', 'Un mundo que no se repite'].map((t) => ({ t, d: 'Puesta al día · 26 dic, 9:00', c: [['El texto de la versión anterior.', 'El texto de la versión publicada.']], botones: volver(t, 'la del 20 dic') })))}</div>`
+
+  const areas = '<div class="filtros"><div class="filtros en-linea"><button class="filtro elegido">Todas <span class="cuenta">52</span></button><button class="filtro">Recetas <span class="cuenta">2</span></button><button class="filtro">Diseño <span class="cuenta">4</span></button><button class="filtro">Desarrollo <span class="cuenta">3</span></button><button class="filtro">Juegos <span class="cuenta">42</span></button><button class="filtro">Dónde buscar <span class="cuenta">1</span></button></div></div>'
+  const cabeza = (publicar = 'Publicar') => `<header class="cabecera"><div class="fila-cab"><h1>Biblioteca</h1><span class="acciones-cab"><input class="campo chico buscar-cab" placeholder="Buscar" aria-label="Buscar en la biblioteca"><button class="boton solo-icono" title="Abrir carpeta" aria-label="Abrir carpeta">${icono('carpeta')}</button><a class="boton secundario" href="biblioteca-publicar.html" title="Solo está en la PC que publica la biblioteca">${publicar}</a></span></div>${areas}</header>`
+  const entrada = (t, d, senal = '') => `<a class="fila con-detalle" href="biblioteca-versiones.html"><span class="principal-fila"><span class="titulo-fila">${t}</span><span class="detalle">${d}</span></span>${senal}</a>`
+  const entradas = (nueva) => bloque('Entradas', `<div class="filas con-lineas lista-entradas">${entrada(pruebas, 'receta · app, herramienta · escritorio, página · revisada el 27 nov')}${entrada('Que la app se actualice sola', 'receta · app · escritorio · solo a pedido · revisada el 27 nov')}${entrada(repaso, `guía · app, herramienta, juego · revisada el ${nueva ? 28 : 2} dic`)}${nueva ? entrada('Movimientos que dicen algo', 'catálogo · app, herramienta, juego · revisada el 19 dic', '<span class="senal ambar">versión nueva</span>').replace('biblioteca-versiones.html', 'biblioteca-version-nueva.html') : ''}${nueva ? entrada('Viento, lluvia y tormenta', 'guía · juego · sin probar · revisada el 28 dic') : ''}</div>`)
+  const espera = { t: 'Movimientos que dicen algo', d: 'La cambiaste tú y también cambió en la biblioteca publicada', enlace: 'biblioteca-version-nueva.html', senal: '<span class="senal ambar">Hay una versión nueva</span>', botones: '<a class="boton secundario chico" href="biblioteca-version-nueva.html">Elegir</a>' }
+
+  const conCambios = () => `${cabeza()}<div class="cuerpo-bc"><div class="aviso-bc" hidden></div>${bloque('Cambios <span class="cuenta">64</span>', lista([espera, ...hoy]), '<a class="boton sin-fondo chico" href="#todos">Ver todos</a>')}${entradas(true)}</div>`
+  const filtro = (n, q, elegido) => `<button class="filtro${elegido ? ' elegido' : ''}" data-quien="${n}">${n} <span class="cuenta">${q}</span></button>`
+  const todos = () => `<header class="cabecera"><div class="fila-cab"><a class="boton sin-fondo volver" href="#con-cambios">${icono('izquierda')}Biblioteca</a><h1>Cambios <span class="cuenta">64</span></h1></div><div class="filtros"><div class="filtros en-linea">${filtro('Todos', 64, true)}${filtro('De las IA', 41)}${filtro('Tuyos', 9)}${filtro('Publicados', 8)}${filtro('A mano', 6)}</div></div></header>
+    <div class="cuerpo-bc"><div class="aviso-bc" hidden></div>${bloque('Hoy', lista(hoy))}${bloque('Ayer', lista(ayer))}${bloque('26 de diciembre', `<div class="filas con-lineas">${grupo}</div>`)}
+    <div><button class="boton secundario">Mostrar 57 más viejos</button></div></div>`
+  const vacio = () => `${cabeza().replace('>52<', '>49<').replace('>42<', '>39<')}<div class="cuerpo-bc">${bloque('Cambios', '<p class="nota-bc">Nada cambió desde que llegó la biblioteca. Cuando una IA sume o corrija una entrada, o la cambies tú, lo vas a ver aquí y lo puedes deshacer.</p>')}${entradas(false)}</div>`
+
+  estados({ 'con-cambios': ['Con cambios', conCambios], todos: ['Todos, con muchos', todos], vacio: ['Sin cambios', vacio] })
+
+  // Los filtros y la búsqueda. Al buscar o elegir un área, Cambios se aparta: se vino a encontrar una entrada.
+  const deQuien = { 'De las IA': /IA de/, Tuyos: /borraste|volviste/i, Publicados: /publicada/, 'A mano': /a mano/ }
+  const areaDe = (d) => (/^receta/.test(d) ? 'Recetas' : /^guía · juego/.test(d) ? 'Juegos' : 'Diseño')
+  function filtrar() {
+    const f = document.querySelector('.bc .filtro.elegido')
+    const entradas = document.querySelector('.lista-entradas')
+    if (entradas) {
+      const area = f.firstChild.textContent.trim()
+      const q = document.querySelector('.buscar-cab').value.trim().toLowerCase()
+      for (const x of entradas.children) x.hidden = (area !== 'Todas' && areaDe(x.querySelector('.detalle').textContent) !== area) || !x.textContent.toLowerCase().includes(q)
+      document.querySelector('.cuerpo-bc > .bloque').hidden = area !== 'Todas' || q !== ''
+      return
+    }
+    const re = deQuien[f.dataset.quien]
+    for (const b of document.querySelectorAll('.cuerpo-bc > .bloque')) {
+      let quedan = 0
+      for (const x of b.querySelectorAll(':scope > .filas > .cambio')) {
+        x.hidden = Boolean(re) && !re.test(x.querySelector('.detalle').textContent)
+        if (x.hidden && x.nextElementSibling?.matches('.que-cambio')) x.nextElementSibling.hidden = true
+        if (!x.hidden) quedan++
+      }
+      b.hidden = quedan === 0
+    }
+  }
+  document.addEventListener('click', (e) => { if (e.target.closest('.filtro')) filtrar() })
+  document.addEventListener('input', (e) => { if (e.target.closest('.buscar-cab')) filtrar() })
+
+  // Volver o borrar pasa enseguida, y la misma línea lo deshace.
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-volver], [data-borrar]')
+    const aviso = document.querySelector('.aviso-bc')
+    if (b) {
+      const { volver: v, a, borrar } = b.dataset
+      aviso.innerHTML = recuadro('', 'ok', v ? `«${v}» volvió a ${a}` : `Borraste «${borrar}»`, 'Tus IA ya no usan la otra, pero queda guardada.', boton('Deshacer', 'data-deshacer', 'secundario chico'))
+      aviso.hidden = false
+      aviso.scrollIntoView({ block: 'nearest' })
+    }
+    if (e.target.closest('[data-deshacer]')) aviso.hidden = true
+  })
+</script>
+</body>
+</html>

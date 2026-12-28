@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hay una versión nueva</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="biblioteca-cambios.css">
+</head>
+<body data-marco="proyecto" data-seccion="biblioteca" data-nombre-seccion="Biblioteca" data-despues="scripts" data-proyecto="Alfa">
+<main class="seccion"><div class="bc"></div></main>
+<template id="conversacion" data-titulo="El menú de Alfa" data-detalle="Hoy, 18:40"></template>
+<template id="compositor"><div class="compositor">
+  <div class="fichas" id="citado" hidden><span class="ficha"><i data-ic="biblioteca"></i><span class="nombre-ficha"><b>Juntar las dos versiones</b> <span class="nota">Movimientos que dicen algo</span></span><button class="quitar" id="sacar" aria-label="Sacar lo citado"><i data-ic="cerrar"></i></button></span></div>
+  <textarea placeholder="Escribe a la IA…" aria-label="Mensaje para la IA"></textarea>
+  <div class="pie-comp"><button class="boton sin-fondo chico">Opus</button><button class="boton sin-fondo chico">Medio</button><button class="boton solo-icono chico enviar" aria-label="Enviar"><i data-ic="enviar"></i></button></div>
+</div></template>
+<script src="../piezas.js"></script>
+<script src="biblioteca-cambios.js"></script>
+<script>
+  const nombre = 'Movimientos que dicen algo'
+  const cabeza = `<header class="cabecera"><div class="fila-cab"><a class="boton sin-fondo volver" href="biblioteca-cambios.html">${icono('izquierda')}Biblioteca</a><span class="acciones-cab"><button class="boton sin-fondo" title="Queda citada en la conversación, sin enviar">${icono('comentar')}Citar</button><button class="boton solo-icono" title="Abrir carpeta" aria-label="Abrir carpeta">${icono('carpeta')}</button></span></div></header>`
+  const titulo = `<div class="texto-doc"><h1 style="margin: 0">${nombre}</h1></div>`
+  const salidas = (mia, nueva) => `<div class="salidas"><button class="boton secundario" data-va="mia">Quedarme con la mía</button><span>${mia}</span><button class="boton secundario" data-va="nueva">Usar la nueva</button><span>${nueva}</span><button class="boton secundario" data-va="juntar">Pedir que las junte</button><span>El pedido queda en el chat y lo envías tú.</span></div>`
+  const caja = (texto, extra) => `<div class="recuadro aviso" role="status">${icono('aviso')}<div class="cuerpo-recuadro"><strong>Hay una versión nueva</strong><span>${texto}</span>${extra}</div></div>`
+  const par = (h, a, b, donde) => `<div class="par"><h3>${h}</h3><div class="lados"><div class="lado${donde !== 'nueva' ? ' cambio-aca' : ''}"><b>La tuya</b>${a}</div><div class="lado${donde !== 'tuya' ? ' cambio-aca' : ''}"><b>La nueva</b>${b}</div></div></div>`
+  const pares = [
+    par('Lo cambiaste tú', 'El pulso tarda 3 segundos: más rápido, distrae.', 'El pulso tarda 2 segundos y medio.', 'tuya'),
+    par('Cambió en la nueva', 'La entrada escalonada va en listas cortas.', 'La entrada escalonada va en listas de hasta 8 renglones; en una más larga, todo entra junto.', 'nueva'),
+    par('Cambió en las dos', 'Con «menos movimiento», nada late ni gira.', 'Con «menos movimiento», lo que avisa se ve quieto: un punto o un texto.', 'dos'),
+  ]
+  const elegir = () => `${cabeza}<div class="cuerpo-bc">${titulo}${caja('Cambiaste esta entrada y también cambió en la biblioteca publicada. Tus IA usan la tuya hasta que elijas.', salidas('Te vuelve a avisar solo si sale otra.', 'La tuya queda en sus versiones.'))}${bloque('En qué se distinguen <span class="cuenta">3</span>', `<div class="pares">${pares.join('')}</div>`)}</div>`
+  const larga = 'Cada movimiento tiene su versión quieta, y se prueba con «menos movimiento» prendido en Windows. Si al apagarlo se pierde un aviso, el movimiento estaba diciendo algo que tenía que estar también escrito.'
+  const muchas = () => `${cabeza}<div class="cuerpo-bc">${titulo}${caja('Cambiaste esta entrada y también cambió en la biblioteca publicada. Tus IA usan la tuya hasta que elijas.', salidas('Te vuelve a avisar solo si sale otra.', 'La tuya queda en sus versiones.'))}${bloque('En qué se distinguen <span class="cuenta">23</span>', `<div class="pares">${pares.join('')}${par('Cambió en la nueva', 'Cada movimiento tiene su versión quieta.', larga, 'nueva')}${par('Lo cambiaste tú', larga, 'Cada movimiento tiene su versión quieta.', 'tuya')}${par('Solo está en la nueva', '<span class="gris-3">No está</span>', larga, 'nueva')}</div><div style="margin-top: var(--esp-4)"><button class="boton secundario">Mostrar 17 más</button></div>`)}</div>`
+  const mismoNombre = () => `${cabeza}<div class="cuerpo-bc">${titulo}${caja('Sumaste esta entrada y la biblioteca publicada trajo otra con el mismo nombre. Tus IA usan la tuya hasta que elijas.', salidas('Te vuelve a avisar solo si sale otra.', 'La tuya queda en sus versiones.'))}${bloque('Son dos textos distintos', `<div class="pares">${par('Cómo empieza cada una', 'Los movimientos que ya probé en Alfa, con lo que dura cada uno.', 'Seis movimientos para elegir con el usuario, cada uno con su versión quieta.', 'dos')}</div>`)}</div>`
+  const texto = '<div class="texto-doc"><p>Un movimiento dice algo o no va: aparece, se va, espera, cambió, llegó.</p></div>'
+  const listo = (t, d) => () => `${cabeza}<div class="cuerpo-bc">${titulo}${recuadro('', 'ok', t, d, boton('Deshacer', 'data-va="elegir"', 'secundario chico'))}${texto}</div>`
+  const juntar = () => `${cabeza}<div class="cuerpo-bc">${titulo}${recuadro('', 'comentar', 'El pedido está en el chat, sin enviar', 'Envíalo cuando quieras. Mientras tanto tus IA usan la tuya, y lo que junte la IA lo vas a ver en Cambios.', boton('Volver a elegir', 'data-va="elegir"', 'secundario chico'))}${bloque('En qué se distinguen <span class="cuenta">3</span>', `<div class="pares">${pares.join('')}</div>`)}</div>`
+
+  estados({
+    elegir: ['Para elegir', elegir],
+    muchas: ['Muy distintas', muchas],
+    nombre: ['Dos con el mismo nombre', mismoNombre],
+    mia: ['Me quedé con la mía', listo('Te quedaste con la tuya', 'Te vuelve a avisar solo si sale otra.')],
+    nueva: ['Usé la nueva', listo('Ahora se usa la nueva', 'La tuya queda en sus versiones y puedes volver a ella.')],
+    juntar: ['Pedí que las junte', juntar],
+  }, (k) => { document.getElementById('citado').hidden = k !== 'juntar' })
+  document.getElementById('sacar').onclick = () => { location.hash = 'elegir' }
+</script>
+</body>
+</html>
