@@ -19,7 +19,9 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-28, lo plegado del final, solo en su frente** (E-84; R-243): con un frente elegido en la Bandeja, «En pausa» y «Para probar con el uso» muestran solo las suyas, con su número, y no aparecen si no hay ninguna; en «Todos» salen todas. Un frente que solo tiene preguntas en pausa sigue sin filtro propio: las suyas se ven en «Todos». Informe: `evidencia/E-84.md`, 4 de 4.
+**2026-12-28, un frente solo con preguntas en pausa también se filtra** (E-85; T-390, R-243): tiene su botón en la Bandeja, sin número porque no espera nada, y muestra solo las suyas; si el frente elegido se queda solo con las en pausa, el filtro sigue en él. Con y sin número, los botones quedan a la misma altura. Informe: `evidencia/E-85.md`, 4 de 4.
+
+**2026-12-28, lo plegado del final, solo en su frente** (E-84; R-243): con un frente elegido en la Bandeja, «En pausa» y «Para probar con el uso» muestran solo las suyas, con su número, y no aparecen si no hay ninguna; en «Todos» salen todas. Un frente que solo tenía preguntas en pausa quedó sin filtro propio hasta E-85. Informe: `evidencia/E-84.md`, 4 de 4.
 
 **2026-12-26, una pregunta muestra las imágenes que cita** (T-352, D-424; R-228, R-234): por su ruta con la carpeta, hasta seis, en la Bandeja y en el celular. El control marca la que no está y la prueba cuyo informe tiene capturas y no muestra ninguna. Informe: `evidencia/T-352.md`.
 
@@ -68,7 +70,7 @@
 - [x] Citar una pregunta de la Bandeja en la conversación del proyecto, para hablarla antes de avanzar (T-296, R-216)
   - [x] Mirar si se entiende «Citar» (T-296, Q-534)
 - [x] Que una pregunta muestre las capturas de lo que te pide mirar, en la Bandeja y en el celular (T-352, D-424)
-- [ ] Que un frente que solo tiene preguntas en pausa, o para probar, también se pueda filtrar (T-390, R-243, chico, sola)
+- [x] Que un frente que solo tiene preguntas en pausa, o para probar, también se pueda filtrar (T-390, R-243)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -189,6 +191,14 @@
 - **Hecho:** el filtro (`filtros.ts` › `delFiltro`) se aplica antes de armar los grupos, así vale para todos; antes, los dos plegados lo salteaban.
 - **Lo comprobó otra IA** (`evidencia/E-84.md`): 4 de 4.
 - **Pruebas:** `or2-bandeja.spec.ts` › R-243, que falla sin el arreglo (en el Núcleo salían los dos grupos); con él pasan esa y las de `i3-pendientes.spec.ts` (25).
+- La versión no sube: no cierra un frente.
+
+### E-85 — Un frente solo con preguntas en pausa también se filtra (2026-12-28)
+- **De dónde:** lo que faltó de tu R-243 (T-390), que encontró el evaluador de E-84.
+- **Criterios** (escritos antes de la comprobación): 1) En un proyecto con un frente con preguntas abiertas, otro solo con preguntas en pausa y otro solo con preguntas para probar con el uso, los tres tienen su filtro, y elegir cada uno muestra solo lo suyo. 2) El filtro de un frente que no espera ninguna respuesta va sin número: no parece un pendiente. «Todos» y los demás cuentan solo lo que espera respuesta. 3) En un proyecto con preguntas abiertas en un solo frente y en pausa en otro, aparecen los filtros y se puede elegir cada uno. 4) Con un frente elegido que se queda sin preguntas abiertas pero con alguna en pausa, el filtro se queda en ese frente, no vuelve a «Todos».
+- **Hecho:** `filtros.ts` › `filtrosPorFrente` arma los filtros con todas las preguntas y cuenta solo las que esperan respuesta; sin ninguna, el botón va sin número (también el de un frente con todo respondido, que antes decía 0).
+- **Lo comprobó otra IA** (`evidencia/E-85.md`): 4 de 4. Vio que los botones sin número quedaban 1,8 px más abajo: corregido después en `piezas.css` (PZ-6), con su medida en la prueba.
+- **Pruebas:** `or2-bandeja.test.ts` y `or2-bandeja.spec.ts` › T-390; las primeras fallan sin el arreglo. `pnpm typecheck` limpio; `pnpm test`: 3175 bien y una falla ajena, `t220-voseo`, por «Pedí» en dos maquetas de la Biblioteca (E-82).
 - La versión no sube: no cierra un frente.
 
 ## Calidad (paso 8, 2026-12-14)

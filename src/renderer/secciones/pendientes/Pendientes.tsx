@@ -125,7 +125,7 @@ export function ListaPendientes({
   // La que espera que el usuario elija entre la suya y la de afuera no se mueve de su lugar (T-332).
   const pendientes = comoEstaban(p.ruta, datos.pendientes, cambios)
   const filtros = filtrosPorFrente(pendientes)
-  // Si el frente elegido ya no tiene preguntas, vuelve a Todos.
+  // Si el frente elegido ya no tiene ninguna pregunta, tampoco en pausa o para probar (T-390), vuelve a Todos.
   const elegido = filtros.some((f) => f.clave === filtro) ? filtro : TODOS
   // El frente elegido vale para todos los grupos, también los plegados del final (R-243).
   const visibles = pendientes.filter((x) => delFiltro(x, elegido)).sort(masNuevaPrimero)

@@ -2154,5 +2154,6 @@ Pedido del usuario: con el Director se trabaja mucho mientras no está, y no que
 Hecho el 2026-12-28: arriba del chat del proyecto, «Pedir informe» dice de cuándo es el último y si hay novedades, y deja el pedido citado para que lo envíes. Iridium junta la lista; al terminar la respuesta queda anotado que lo recibiste y el próximo empieza ahí. Pedirlo escribiendo sirve igual, y los anteriores se vuelven a leer (D-441). Informe: `evidencia/T-389.md`.
 
 ## T-390 — Filtro para un frente solo con preguntas en pausa
-Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-28 · Origen: R-243
+Estado: hecho · Frente: Preguntas · Fecha: 2026-12-28 · Origen: R-243
 Lo que faltó de R-243: el usuario quiere ver las preguntas en pausa solo en su frente o en «Todos», pero un frente que solo tiene preguntas en pausa, o para probar con el uso, no tiene botón de filtro y las suyas se ven solo en «Todos». Lo vio el evaluador de E-84.
+Hecho el 2026-12-28: un frente que solo tiene preguntas en pausa, o para probar con el uso, tiene su filtro en la Bandeja y muestra solo las suyas. Va sin número, porque no espera nada. Si el frente elegido se queda sin preguntas abiertas pero con alguna en pausa, el filtro se queda en él. Informe: `evidencia/E-85.md`.

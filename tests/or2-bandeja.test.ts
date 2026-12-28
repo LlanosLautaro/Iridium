@@ -11,7 +11,13 @@ import { cambiarEstado, serializarMetadatos } from '../src/main/core/edicion'
 import { armarTarjeta } from '../src/main/core/grilla'
 import { leerMetadatos } from '../src/main/core/metadatos'
 import { ArchivoBorradores } from '../src/main/infra/borradores'
-import { enPausa, filtrosPorFrente, NUCLEO, TODOS } from '../src/renderer/secciones/pendientes/filtros'
+import {
+  delFiltro,
+  enPausa,
+  filtrosPorFrente,
+  NUCLEO,
+  TODOS,
+} from '../src/renderer/secciones/pendientes/filtros'
 
 describe('la cuenta de la bandeja', () => {
   it('sin nada no se ve; con algo es gris; con algo que frena, amarilla', () => {
@@ -49,6 +55,24 @@ const ESTADO = `# Estado
 ## Próximo paso
 Seguir.
 `
+
+// Un frente con una abierta, otro solo con una en pausa y otro solo con una para probar (T-390).
+const SOLO_APARTE = `# Estado
+
+## Preguntas abiertas
+- **Q-1 — ¿A quién se lo mando?**
+  Tipo: consulta · Frente: Compartir
+- **Q-2 — ¿Lo vemos más adelante?**
+  Tipo: consulta · en pausa · Frente: Orden
+- **Q-3 — Probá el perfil**
+  Tipo: prueba · provisional · Frente: Perfil
+  - [ ] Anda
+
+## Próximo paso
+Seguir.
+`
+const PROVISIONAL =
+  '# Q-3 — Probá el perfil\n\n**Opción:** Aprobada provisionalmente\n\n> Procesada el 2026-12-02 → provisional\n'
 
 async function escribir(ruta: string, texto: string) {
   await mkdir(join(carpeta, ruta, '..'), { recursive: true })
@@ -101,8 +125,30 @@ describe('la Bandeja de entrada', () => {
   it('una respondida sin procesar sigue en su frente pero no suma', async () => {
     await escribir('docs/respuestas/Q-2.md', '# Q-2 — Invitá a la otra persona\n\n- [x] La invité\n')
     const filtros = filtrosPorFrente(await leer())
-    expect(filtros.find((f) => f.clave === 'Compartir')?.n).toBe(0)
+    // Sin número: un cero al lado del nombre no dice nada (T-390).
+    expect(filtros.find((f) => f.clave === 'Compartir')).toEqual({ clave: 'Compartir', nombre: 'Compartir' })
     expect(filtros[0]?.n).toBe(2)
+  })
+
+  it('T-390: un frente solo con preguntas en pausa, o para probar, también se elige, sin número', async () => {
+    await escribir('docs/estado.md', SOLO_APARTE)
+    await escribir('docs/respuestas/Q-3.md', PROVISIONAL)
+    const ps = await leer()
+    expect(filtrosPorFrente(ps)).toEqual([
+      { clave: TODOS, nombre: 'Todos', n: 1 },
+      { clave: 'Compartir', nombre: 'Compartir', n: 1 },
+      { clave: 'Orden', nombre: 'Orden' },
+      { clave: 'Perfil', nombre: 'Perfil' },
+    ])
+    const de = (frente: string) => ps.filter((p) => delFiltro(p, frente)).map((p) => p.codigo)
+    expect(de('Compartir')).toEqual(['Q-1'])
+    expect(de('Orden')).toEqual(['Q-2'])
+    expect(de('Perfil')).toEqual(['Q-3'])
+  })
+
+  it('T-390: con abiertas en un solo frente y en pausa en otro, hay filtros', async () => {
+    await escribir('docs/estado.md', SOLO_APARTE.replace(/- \*\*Q-3[\s\S]*?(?=\n## )/, ''))
+    expect(filtrosPorFrente(await leer()).map((f) => f.clave)).toEqual([TODOS, 'Compartir', 'Orden'])
   })
 })
 

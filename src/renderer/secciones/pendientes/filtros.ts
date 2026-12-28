@@ -25,25 +25,27 @@ export const delFiltro = (p: PendienteVista, elegido: string) =>
 
 /**
  * Los filtros por frente (H-9): solo si hay preguntas de más de uno, con lo que queda por responder de cada uno
- * («Todos 3 · Núcleo 2 · Compartir 1»). El núcleo va primero y los frentes, por nombre.
+ * («Todos 3 · Núcleo 2 · Compartir 1»). Uno que solo tiene preguntas en pausa o para probar también se elige, sin
+ * número: no espera nada (T-390). El núcleo va primero y los frentes, por nombre.
  */
 export function filtrosPorFrente(
   ps: readonly PendienteVista[],
-): { clave: string; nombre: string; n: number }[] {
-  const activas = ps.filter((p) => !aparte(p))
+): { clave: string; nombre: string; n?: number }[] {
+  const espera = (p: PendienteVista) => !aparte(p) && p.estado !== 'respondida'
   const cuentas = new Map<string, number>()
-  for (const p of activas) {
+  for (const p of ps) {
     const clave = p.frente ?? NUCLEO
-    cuentas.set(clave, (cuentas.get(clave) ?? 0) + (p.estado === 'respondida' ? 0 : 1))
+    cuentas.set(clave, (cuentas.get(clave) ?? 0) + (espera(p) ? 1 : 0))
   }
   if (cuentas.size < 2) return []
   const claves = [...cuentas.keys()].sort((a, b) =>
     a === NUCLEO ? -1 : b === NUCLEO ? 1 : a.localeCompare(b, 'es'),
   )
-  const sinResponder = activas.filter((p) => p.estado !== 'respondida').length
+  const filtro = (clave: string, nombre: string, n: number) =>
+    n > 0 ? { clave, nombre, n } : { clave, nombre }
   return [
-    { clave: TODOS, nombre: 'Todos', n: sinResponder },
-    ...claves.map((c) => ({ clave: c, nombre: c === NUCLEO ? 'Núcleo' : c, n: cuentas.get(c) ?? 0 })),
+    filtro(TODOS, 'Todos', ps.filter(espera).length),
+    ...claves.map((c) => filtro(c, c === NUCLEO ? 'Núcleo' : c, cuentas.get(c) ?? 0)),
   ]
 }
 
