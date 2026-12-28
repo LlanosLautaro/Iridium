@@ -199,6 +199,13 @@ const BARRA = '(?:\\\\\\\\|\\\\|/)'
 /** Un usuario de ejemplo: `<usuario>`, `%USERNAME%` o `…` no empiezan con una letra, así que ya no cuentan. */
 const DE_EJEMPLO = '(?:Public|Default|usuario|tu-usuario|user|username|name)(?![\\p{L}\\p{N}._-])'
 
+const CONTRASENA = '(?<![\\p{L}\\p{N}])(?:password|passwd|pwd|pass|contraseña)["\'`*]*\\s*'
+const CLAVE = CONTRASENA.replace('|contraseña', '|contraseña|clave')
+/** Lo que sigue es código y no un secreto: `process.env.CLAVE`, `z.string().min(8)`, `password: string`. */
+const NO_CODIGO = '(?!string\\b|[\\w$.]*\\(|[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)+)'
+/** Seis letras o más con algún número o signo: «La contraseña es obligatoria» no lo es. */
+const CON_NUMEROS = '(?=[^\\s"\'`«»]*[\\d!#%&*+?@^~])(?=[^\\s"\'`«»]*\\p{L})[\\p{L}\\p{N}][^\\s"\'`«»]{5,}'
+
 /** Un nombre con espacios, también como suele quedar en una carpeta o en el código: «Mi Alfa», `mi-alfa`, `MiAlfa`. */
 const formasDe = (nombre: string): string[] => {
   const palabras = nombre.split(/[\s_-]+/).filter(Boolean)
@@ -253,13 +260,29 @@ export function reglasPrivadas(p: Privado, comunes: string): ReglaPrivada[] {
       que: 'una ruta de la PC',
       re: /(?<![\\\w])\\\\[\w-]+\$?\\[\w$.-]+/g,
     },
+    // «password=…», «La clave es …», `--password …`, un PIN; no un ejemplo (`<clave>`, `$CLAVE`) ni código (`form.clave`).
     {
-      // «password=…», «La contraseña es …»; no un ejemplo (`<clave>`, `process.env…`, `$CLAVE`) ni una frase.
       que: 'una clave',
-      re: /(?<![\p{L}\p{N}])(?:password|passwd|pwd|contraseña)["'`*]*\s*(?:[:=]\s*|(?:es|is)\s*:?\s+)["'`«]?(?!process\.|import\.|string\b)(?=[^\s"'`«»]{6})(?:(?=[^\s"'`«»]*[\d!#%&*+?@^~-])[\p{L}\p{N}][^\s"'`«»]*|(?<=[=]\s*["'`«]?)[\p{L}\p{N}][^\s"'`«»(]*(?=["'`»\s]|$))/giu,
+      re: new RegExp(`${CLAVE}(?:[:=]\\s*|(?:es|is)\\s*:?\\s+)["'\`«]?${NO_CODIGO}${CON_NUMEROS}`, 'giu'),
+    },
+    {
+      que: 'una clave',
+      re: new RegExp(`${CONTRASENA}=\\s*["'\`«]?${NO_CODIGO}[\\p{L}\\p{N}][^\\s"'\`«»]{5,}`, 'giu'),
+    },
+    {
+      que: 'una clave',
+      re: new RegExp(`--(?:password|pass|token)[ =]["']?${NO_CODIGO}[\\p{L}\\p{N}][^\\s"'\`«»]{5,}`, 'giu'),
+    },
+    { que: 'una clave', re: /(?<![\p{L}\p{N}])PIN\s*(?:[:=]|es|is)\s*\d{4,8}(?!\d)/giu },
+    {
+      que: 'una clave',
+      re: /\bBasic\s+(?=[A-Za-z\d+/]*[A-Z\d])(?=[A-Za-z\d+/]*[a-z])[A-Za-z\d+/]{12,}={0,2}(?![\w-])/g,
     },
     { que: 'una clave', re: /\bBearer\s+(?=[\w.~+/-]*\d)[\w.~+/-]{12,}/gi },
-    { que: 'una clave', re: /\b[a-z][a-z\d+.-]*:\/\/[^\s/:@<{$]+:[^\s/@<{$]+@/gi },
+    {
+      que: 'una clave',
+      re: /\b[a-z][a-z\d+.-]*:\/\/[^\s/:@<{$]+:[^\s/@<{$]+@(?!(?:[\w-]+\.)*(?:example|ejemplo)\.)/gi,
+    },
     {
       que: 'una clave',
       re: /(?:api[_-]?key|token|secret|password|passwd|contraseña|clave)["'`*]*\s*[:=]\s*["'`]?(?=[\w+/=.-]*\d)(?=[\w+/=.-]*[A-Za-z])[\w+/=.-]{20,}/gi,
@@ -402,10 +425,11 @@ export function textoDeGuardada(d: {
   nueva: boolean
   huella: string
   parecidas: readonly { ruta: string; titulo: string }[]
-  /** Las demás, si ninguna se parece por sus palabras: «respaldar» y «copias de seguridad» solo las junta quien las lee. */
+  /** Todas, para que la IA compare por su cuenta: «respaldar» y «copias de seguridad» solo las junta quien las lee. */
   otras: readonly { ruta: string; titulo: string }[]
   faltan: readonly string[]
 }): string {
+  const otras = d.otras.filter((o) => !d.parecidas.some((p) => p.ruta === o.ruta))
   return [
     `${d.nueva ? 'Entró' : 'Se corrigió'} \`${d.ruta}\`: desde ahora la leen todos los proyectos. Queda anotado tu ` +
       `proyecto y tu porqué${d.nueva ? '' : ', y la versión anterior está guardada'}. Huella: ${d.huella}`,
@@ -423,11 +447,11 @@ export function textoDeGuardada(d: {
             'un enlace a la otra. Si toda la nueva sobra, dilo en tu respuesta: borrarla lo hace el usuario.',
         ]
       : []),
-    ...(!d.parecidas.length && d.otras.length
+    ...(otras.length
       ? [
-          'Ninguna se le parece por sus palabras. Mira los títulos: si una trata lo mismo dicho de otra manera, junta en ' +
-            'esa lo que se repite.',
-          ...d.otras.map((p) => `- \`${p.ruta}\` — ${p.titulo}`),
+          `${d.parecidas.length ? 'Estas son las demás' : 'Ninguna se le parece por sus palabras; estas son las que hay'}. Si una trata lo mismo ` +
+            'dicho de otra manera, junta en esa lo que se repite:',
+          ...otras.map((p) => `- \`${p.ruta}\` — ${p.titulo}`),
         ]
       : []),
   ].join('\n')

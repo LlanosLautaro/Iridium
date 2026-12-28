@@ -393,6 +393,9 @@ describe('biblioteca_guardar', () => {
     })
     expect(r.ok).toBe(true)
     expect(r.texto).toContain('- `juegos/mapas.md` — Diseñar un mapa')
+    // Las que no comparten palabras también se nombran, para que compare quien lee.
+    expect(r.texto).toContain('- `diseno/estilos.md` — Estilos para empezar')
+    expect(r.texto.match(/juegos\/mapas\.md/g)).toHaveLength(1)
     const otra = await guardar({
       entrada: 'desarrollo/colas.md',
       texto: entrada('Colas de mensajes'),
@@ -452,6 +455,23 @@ describe('lo que se comprueba', () => {
     expect(aplicarCambios('aaa', [{ antes: 'aa', despues: 'b' }])).toHaveProperty('error')
   })
 
+  it('una clave se reconoce de las formas en que se suele escribir', () => {
+    const reglas = reglasPrivadas({ proyectos: [] }, '')
+    for (const t of [
+      'La clave es Tr0mp0Az8l',
+      'clave: Tr0mp0Az8l',
+      'pass=trompo99x',
+      'psql --password trompoazul',
+      'Authorization: Basic cGVwZTpzZWNyZXRv',
+      'El PIN es 4821',
+      'password = "trompoazul"',
+    ])
+      expect(
+        loPrivado(t, reglas).map((x) => x.que),
+        t,
+      ).toContain('una clave')
+  })
+
   it('lo que parece privado y no lo es, pasa', () => {
     const reglas = reglasPrivadas(PRIVADO, 'Los scripts de una app')
     for (const t of [
@@ -464,6 +484,8 @@ describe('lo que se comprueba', () => {
       'const token = leerToken()',
       'password: string, password = process.env.CLAVE y password=<tu contraseña>',
       'La contraseña es obligatoria. Contraseña: la que elige el usuario',
+      'password: z.string().min(8), password = form.password.value',
+      'https://usuario:clave@ejemplo.com, la clave es el orden, y Basic authentication',
       'Bearer <token> y https://ejemplo.com:8080/a@b',
       "'\\\\n' y ~/.config/algo",
     ])

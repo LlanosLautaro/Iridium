@@ -20,7 +20,7 @@ Con `biblioteca_guardar` del conector, desde cualquier proyecto. Entra directo: 
 
 - **Cuándo se suma:** resolviste, probaste o investigaste algo que le ahorra trabajo a otro proyecto. Lo que es solo de este (sus decisiones, sus datos, su arte) queda en sus documentos.
 - **Cuándo se corrige:** usaste una entrada y algo estaba mal, viejo o faltaba. Corregila en el momento, con lo que comprobaste.
-- **Antes de sumar,** `biblioteca_buscar`: si ya hay una del tema, se corrige esa. La respuesta nombra las que se le parecen o te da los títulos: si una trata lo mismo, juntá lo repetido en una sola.
+- **Antes de sumar,** `biblioteca_buscar`: si ya hay una del tema, se corrige esa. La respuesta nombra las que se le parecen y los títulos de las demás: si una trata lo mismo, juntá lo repetido en una sola.
 - **Para corregir,** `biblioteca_leer` da la `huella`; se manda con `cambios` (esto por esto) o con el `texto` entero. Si dice que cambió, otra IA la tocó: volvé a leerla y hacé tu cambio sobre lo que dice ahora.
 - **Con sus estilos:** primero la entrada, que nombra cada `.css`, y después cada archivo. Un `.py` no lo escribe una IA.
 - **Nada privado:** ni nombres de proyectos, ni rutas de la PC, ni correos, ni claves. «Un juego en primera persona», no su nombre.

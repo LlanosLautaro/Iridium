@@ -201,6 +201,7 @@
 
 **Cómo quedó:** `infra/candado.ts` (D-442) envuelve la cola del escritor. `core/biblioteca-guardar.ts` tiene las comprobaciones, sin disco, y corren dentro del mismo turno de escritura: nadie cambia nada entre la revisión y la escritura. Solo frena lo que queda mal y antes no lo estaba, así una entrada vieja con un defecto se puede corregir igual.
 **Lo que precisa de la definición:** una entrada con estilos nuevos entra primero, aunque los nombre y no estén, y la respuesta dice cuáles faltan; si no, ninguno de los dos podría ir primero. Si alguien edita el archivo por fuera justo al escribir, ahora se contesta que cambió; antes decía que había entrado.
+**El evaluador** (`evidencia/E-83.md`): dos vueltas. Lo que encontró en la segunda se corrigió después y nadie lo volvió a mirar: más formas de escribir una clave («La clave es …», `--password …`, un PIN), el código con `password:` que se frenaba por error, y los títulos de las demás entradas, que ahora van siempre que se suma una. Una contraseña de solo letras contada en una frase («es caballogris») sigue entrando: no se distingue de «es obligatoria».
 **Con una IA de verdad:** Haiku, con `tools/probar-conector.ts … --guardar`, corrigió una entrada y sumó otra a la primera, sobre una copia de la Biblioteca (`npx jiti` no arrancó en esta copia: se armó con esbuild).
 **Pruebas:** `tests/e83-biblioteca-guardar.test.ts` (dos procesos, 25 rondas y 10 cortes; cada rechazo compara la carpeta entera) y, con dos Iridium de verdad, `tests/e2e/pl23-biblioteca-carpeta.spec.ts`.
 
