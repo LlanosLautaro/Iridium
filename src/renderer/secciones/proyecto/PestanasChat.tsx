@@ -74,7 +74,12 @@ function usePestanas(proyecto: string, actual: string | null): { director: Pesta
     const marca = marcaDe(d)
     const deSuyos = suyos.map((p) => ordenCorta(p.orden)).join(' · ')
     const programa = deSuyos ? esperaPrograma(deSuyos).replace(/^E/, 'e') : undefined
-    const detalle = marca === 'espera' ? (programa ?? enCola?.detalle) : undefined
+    const detalle =
+      marca === 'espera'
+        ? (programa ?? enCola?.detalle)
+        : marca === 'leer' && programa
+          ? `${DICHO.leer}, y ${programa}`
+          : undefined
     return {
       ruta,
       clave: claveChat(ruta),

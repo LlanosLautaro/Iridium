@@ -194,6 +194,17 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-391 — El chat dice que espera un programa (2026-12-28, E-88)
+Los criterios, los del encargo:
+- Una IA lanza un programa largo con `correr` y termina su turno: al final de su chat dice que espera, qué programa y que sigue sola cuando termine. La mascota está despierta, en la consola: ni duerme ni festeja.
+- Sin mascota elegida, va el ícono de siempre de esa línea.
+- Pasa igual en el chat del proyecto y en el de un frente, y al salir del proyecto y volver.
+- El programa de un frente no aparece en el chat del proyecto como suyo, ni al revés.
+- Si el programa todavía no arrancó porque espera las pruebas, el motor o la carpeta, el chat del frente dice qué espera y quién lo tiene.
+- La pestaña del proyecto, las pestañas del chat, la tarjeta de Inicio y la lista de la barra de abajo dicen que espera, y ninguna dice «Trabajando» ni «Avanzando sola».
+- Al terminar el programa, la línea se va sola y la IA sigue.
+- Sin nada corriendo, la mascota festeja y se duerme como antes, y «Esperando lo que dejó de fondo» sigue igual.
+
 ### T-389 — El informe de avance desde el último (2026-12-28, E-80)
 Los criterios:
 - Dos informes seguidos: el segundo trae solo lo posterior al primero, sin repetir ni perder nada.

@@ -357,6 +357,7 @@
 | D-442 | 2026-12-28 | Biblioteca | PL-I25 | Dos Iridium escriben en la Biblioteca de a uno, con un candado que Windows suelta solo | vigente |
 | D-443 | 2026-12-28 | Biblioteca | PL-I25 | Una entrada escrita por una IA no lleva ninguna ruta ni ningún correo, y lo investigado dice si se probó | vigente |
 | D-444 | 2026-12-28 | Biblioteca | PL-I26 | Una clave se reconoce por su nombre y su valor, y la de solo letras en una frase entra | vigente |
+| D-445 | 2026-12-28 | En paralelo | T-391 | Un programa que corre con su IA quieta se dice «Esperando» en todos lados | vigente |
 
 ---
 
@@ -7910,3 +7911,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Una frase con una palabra cualquiera no se distingue de «La contraseña es obligatoria». Frenar todo lo dudoso haría inútil guardar guías con código.
 
 **Consecuencias:** No es una garantía: la IA que escribe sigue siendo la que no tiene que poner claves. Una forma nueva se suma con su caso en `tests/e87-claves.test.ts`, y un ejemplo inocente al lado. Al construir Publicar conviene usar estas mismas reglas.
+
+## D-445 — Un programa que corre con su IA quieta se dice «Esperando» en todos lados
+
+- **Fecha:** 2026-12-28
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-391
+- **Estado:** vigente
+
+**Contexto:** En R-244 y R-245 contaste que la pestaña decía que una IA trabajaba, y el chat parecía terminado y su mascota dormía. La IA había lanzado un programa largo y esperaba. T-348 y T-373 lo llamaban «Trabajando», «Avanzando sola» o «1 programa corriendo», y las pestañas del chat, espera.
+
+**Opciones consideradas:**
+1. «Trabajando» en todos lados: algo trabaja de verdad, pero el chat diría que la IA escribe y no es así
+2. «Esperando» en todos lados, con qué programa (elegida): es la palabra que ya usa lo que la IA deja de fondo
+
+**Decisión:** Mientras corre un programa que lanzó una IA con `correr` y ella ya no escribe, se dice «Esperando», con el programa: en su chat, en las pestañas del chat y del proyecto, en la tarjeta de Inicio, en la barra de abajo y en Frentes. «Trabajando» queda para una IA que escribe; si en el proyecto hay de las dos, manda «Trabajando». El chat agrega «Sigue sola cuando termine» solo si va a seguir: no si la detuviste o frenaste la cola.
+
+**Motivo:** Con una sola palabra, los lugares no se contradicen y se sabe si hay que esperar a la IA o a un programa.
+
+**Consecuencias:** Cambia la palabra que eligieron T-348, T-353 y T-373. Al cerrar Iridium o apagar la PC, el programa sigue contando como algo en marcha. El celular queda como estaba.

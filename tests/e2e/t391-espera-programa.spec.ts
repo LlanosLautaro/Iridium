@@ -121,7 +121,14 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
-  await Promise.all(abiertas.map((a) => a.close().catch(() => {})))
+  // Sin la pregunta de cierre: si una prueba falla con algo en marcha, no se queda esperándola.
+  await Promise.all(
+    abiertas.map(async (a) => {
+      const w = a.windows()[0]
+      if (w) await cerrar(w)
+      await a.close().catch(() => {})
+    }),
+  )
   abiertas = []
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
@@ -144,7 +151,7 @@ async function prender(win: Page) {
 }
 
 /** Deja un encargo y espera su copia y que su IA de mentira termine el turno. */
-async function dejar(app: ElectronApplication, win: Page, frente: string): Promise<string> {
+async function dejar(app: ElectronApplication, frente: string): Promise<string> {
   await usar(app, alfa(), 'encargo', {
     frente,
     titulo: `Lo de ${frente}`,
@@ -172,7 +179,7 @@ test('el chat del frente dice qué espera, con mascota y sin ella, y todos los l
   test.setTimeout(150_000)
   const { app, win } = await abrir()
   await prender(win)
-  const copia = await dejar(app, win, 'armas')
+  const copia = await dejar(app, 'armas')
   corre(app, copia, 'ping -n 40 127.0.0.1')
   await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
 
@@ -193,7 +200,10 @@ test('el chat del frente dice qué espera, con mascota y sin ella, y todos los l
 
   // El chat del proyecto no lo muestra como suyo; el del frente, sí.
   await tarjeta.click()
-  await expect(pestana(win, 'Armas')).toHaveAttribute('aria-label', /Armas, (sin leer|espera que termine)/)
+  await expect(pestana(win, 'Armas')).toHaveAttribute(
+    'aria-label',
+    /Armas, .*espera que termine un programa: ping/,
+  )
   await expect(linea(win)).toHaveCount(0)
   await expect(win.locator('.hilo > .linea-mascota.sola')).toHaveCount(1)
   await win.locator('aside.chat').screenshot({ path: 'test-results/t391-director-sin-nada.png' })
@@ -236,8 +246,8 @@ test('el que espera su turno dice cuál y quién lo tiene', async () => {
   test.setTimeout(120_000)
   const { app, win } = await abrir()
   await prender(win)
-  const armas = await dejar(app, win, 'armas')
-  const mapa = await dejar(app, win, 'mapa')
+  const armas = await dejar(app, 'armas')
+  const mapa = await dejar(app, 'mapa')
   corre(app, armas, 'ping -n 40 127.0.0.1')
   await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
   corre(app, mapa, 'ping -n 3 127.0.0.1')
