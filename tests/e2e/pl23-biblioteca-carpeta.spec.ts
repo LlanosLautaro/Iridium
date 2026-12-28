@@ -49,7 +49,9 @@ async function abrir(extra: Record<string, string> = {}): Promise<{ app: Electro
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   delete env.IRIDIUM_BIBLIOTECA
-  const app = await electron.launch({ args: ['.'], env })
+  // Con IRIDIUM_ARMADA (la ruta de un `Iridium.exe` de `release/win-unpacked`), las mismas pruebas sobre la app armada.
+  const armada = process.env.IRIDIUM_ARMADA
+  const app = await electron.launch(armada ? { executablePath: armada, args: [], env } : { args: ['.'], env })
   abierta = app
   const win = await app.firstWindow()
   await win.setViewportSize({ width: 1440, height: 900 })

@@ -1,7 +1,7 @@
 # Definición: la biblioteca aparte de Iridium
 
 **Fecha:** 2026-12-27
-**Estado:** definida (T-372) y con cómo entra un cambio elegido en Q-587 (D-435): se construye por › Los pasos.
+**Estado:** definida (T-372) y con cómo entra un cambio elegido en Q-587 (D-435): se construye por › Los pasos. El paso 1, hecho (PL-I23).
 **Base:** tu comentario del 2026-12-27 en T-372, T-362 (lo investigado sirve a otros proyectos), D-083 (la carpeta Iridium), D-290 y D-291 (el conector), D-304 (el repaso de privacidad), D-370 (los archivos de una entrada), D-379 (un solo escritor). La forma de una entrada sigue siendo la de `definicion-biblioteca.md`, con un dato más.
 
 ## En pocas palabras
@@ -52,7 +52,7 @@ Una herramienta nueva del conector, `biblioteca_guardar`, para sumar y para corr
 | `porque` | una frase, para tu lista de cambios |
 
 Antes de escribir, en este orden; si algo falla no se escribe y la herramienta dice qué:
-1. **La ruta** es de un área y termina en `.md` o `.css`; nada fuera de la carpeta.
+1. **La ruta** es de un área y termina en `.md` o `.css`; nada fuera de la carpeta. Un `.py` no lo escribe una IA (D-440).
 2. **La huella** es la de ahora. Si no, «cambió, vuelve a leerla».
 3. **El control** de una entrada (el mismo de hoy) no encuentra nada nuevo mal escrito, tampoco un enlace a una entrada que no existe (D-437). Borrar o mudar una entrada avisa cuáles la nombran.
 4. **El repaso de privacidad** (`core/repaso.ts`): sin nombres de tus proyectos, rutas, correo ni claves. Dice qué clase de dato es y en qué línea.
@@ -97,18 +97,21 @@ Iridium mira `biblioteca.json` cuando mira si hay versión nueva (al abrir y cad
 | la cambiaste | cambió | queda la tuya, y la nueva espera en `nuevas/` con su aviso |
 | la cambiaste | dice lo mismo que la tuya | nada que hacer: pasa a ser la base |
 | la sumaste tú | no está | queda la tuya |
+| no la tenías | trae una nueva | entra |
 | la sumaste tú | trae otra con la misma ruta | queda la tuya, y la nueva espera |
 | la borraste | igual o cambió | sigue borrada |
 | igual a la base | ya no está | se saca; queda en versiones |
 | la cambiaste | ya no está | queda la tuya |
 
+- **Contra qué se compara:** la base de cada entrada cambia solo cuando la nueva entra (o la tuya ya dice lo mismo). Una que espera o que borraste conserva la suya. Los finales de línea y la marca BOM no cuentan como cambio.
+- **Una app más vieja** que la última que puso al día la carpeta no trae de vuelta sus entradas.
 - **Entra toda o nada:** se arma aparte y se cambia al final. Si se corta la luz, al abrir se retoma.
 - **En tu PC,** que es la que publica, lo publicado sale de ahí: no hay nada que bajar salvo que falte la carpeta, y entonces vuelve de GitHub.
 - **Un formato más nuevo** que el que entiende esa copia no se baja: sigue con la suya hasta actualizar la app.
 
 ## Seguridad (P2)
 - Se baja solo de la dirección de versiones de Iridium, por HTTPS y sin sesión, con cada redirección revisada como en la Tienda. Si la huella no coincide, se descarta.
-- Del zip se aceptan solo `.md` y `.css` dentro de las cinco áreas: sin rutas con `..`, sin enlaces, hasta 2000 archivos y 20 MB en total. Se revisa la lista antes de sacar nada.
+- Del zip se aceptan solo `.md`, `.css` y `.py` (las herramientas de una guía, D-440) dentro de las cinco áreas: sin rutas con `..`, sin enlaces, hasta 2000 archivos y 20 MB en total. Se revisa la lista antes de sacar nada.
 - La huella prueba que llegó entero, no quién lo hizo: la confianza es la misma que ya tiene la actualización de la app, que sale del mismo lugar.
 - Un `.css` se sigue mostrando como hoy, sin cargar nada de internet.
 
@@ -128,7 +131,7 @@ Iridium mira `biblioteca.json` cuando mira si hay versión nueva (al abrir y cad
 **La mudanza:** las entradas salen del complemento a `recursos/biblioteca/`, que viaja como semilla. La primera vez que abre, Iridium crea la carpeta con ella. Cuando exista el primer zip publicado, la semilla pasa a ser ese zip y las entradas salen del repo, para que no haya dos originales. Desde entonces también las guías que escribe el proyecto de Iridium entran con `biblioteca_guardar`.
 
 ## Los pasos
-1. **A su carpeta:** la semilla, `**Resumen:**`, la puerta, el escritor con versiones y la mudanza. La sección se ve igual que hoy.
+1. **A su carpeta (hecho, PL-I23):** la semilla, `**Resumen:**`, la puerta, el escritor con versiones y la mudanza. La sección se ve igual que hoy.
 2. **Las maquetas** de Cambios, las versiones de una entrada, la versión nueva que espera y Publicar.
 3. **Que la escriban las IA:** `biblioteca_guardar`, que entra directo, y Cambios en la sección.
 4. **El zip:** Publicar, bajar y la comparación de tres; la semilla sale del repo.

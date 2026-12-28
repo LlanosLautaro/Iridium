@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-27
 **Nivel de protección:** hereda P2
-**Toca:** `recursos/plugins/iridium/skills/biblioteca/juegos/` · `recursos/plugins/iridium/skills/biblioteca/SKILL.md`
+**Toca:** `recursos/biblioteca/juegos/`
 
 Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, se guarda y se publica es del frente Biblioteca (`../plantillas/estado.md`).
 

@@ -16,6 +16,8 @@ Que la IA de cualquier proyecto tenga a mano lo que Iridium sabe de diseño y de
 - Las dos recetas y el repaso de las maquetas siguen funcionando igual después de mudarse.
 
 ## Dónde vive (Q-349)
+> Desde PL-I23 (T-372) las entradas viven en la carpeta Biblioteca y la skill es solo la puerta: `definicion-biblioteca-aparte.md`.
+
 Una **skill propia, `biblioteca`, en el mismo complemento de Iridium** que el framework (`recursos/plugins/iridium/skills/biblioteca/`). Su `SKILL.md` es el índice; las entradas, archivos aparte en carpetas por área. Viaja con Iridium como el framework (el armado copia el complemento entero) y la usa cualquier conversación de Iridium, no solo las de un proyecto con framework.
 
 Por qué una skill aparte y no una carpeta adentro del framework: Claude tiene siempre a la vista solo la descripción de cada skill (unas líneas) y carga lo demás cuando le sirve. Así la biblioteca puede crecer a cientos de entradas sin pesar, se usa también en una carpeta simple o en el chat de Skills, y el framework queda en el método y los formatos. Es la «sub-skill» de tu nota.
