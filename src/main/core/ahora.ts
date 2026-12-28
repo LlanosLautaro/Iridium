@@ -1,13 +1,14 @@
 // «Ahora» de los encargos de un proyecto (T-339, T-353, PA-I22), sin disco: qué trabaja, qué espera y por qué, quién
 // tiene cada turno y qué necesita al usuario. Sale de los mismos datos y las mismas reglas con las que se reparte
 // (`core/encargos.ts`), así lo que se ve es lo que va a pasar.
-import type {
-  AhoraEncargos,
-  EncargoVisto,
-  NecesitaVisto,
-  ParteEncargo,
-  ResumenEncargos,
-  TurnoVisto,
+import {
+  type AhoraEncargos,
+  type EncargoVisto,
+  type NecesitaVisto,
+  ordenCorta,
+  type ParteEncargo,
+  type ResumenEncargos,
+  type TurnoVisto,
 } from '../../compartido/encargos-vista'
 import { estaAvisado } from './director'
 import {
@@ -36,19 +37,6 @@ const NOMBRE: Record<Recurso, string> = {
 }
 
 const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
-
-/** El programa como se lee en un renglón: sin las carpetas de cada ruta y sin pasarse de largo. */
-export function ordenCorta(orden: string): string {
-  const t = orden
-    .replace(/"([^"]*)"|(\S+)/g, (todo, entre: string | undefined, suelta: string | undefined) => {
-      const palabra = entre ?? suelta ?? todo
-      return /^[a-z]:[\\/]|^\.{1,2}[\\/]/i.test(palabra)
-        ? palabra.replace(/[\\/]+$/, '').replace(/^.*[\\/]/, '')
-        : todo
-    })
-    .trim()
-  return t.length > 60 ? `${t.slice(0, 59).trimEnd()}…` : t
-}
 
 /** Con su IA respondiendo, o quieta mientras corre un programa suyo (T-353). */
 const trabaja = (d: DatosEncargos, e: Encargo, s: Situacion): boolean =>
@@ -88,6 +76,7 @@ function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
   const frenada = estaFrenada(d, e.proyecto)
   const donde = conCarpeta ? 'en la carpeta del proyecto' : 'en su copia'
   let detalle: string
+  let espera: string | null = null
   if (necesitaAlUsuario(e)) detalle = e.frenadoPor === 'usuario' ? 'lo detuviste' : 'falló dos veces'
   else if (anda)
     detalle = programa
@@ -99,7 +88,7 @@ function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
         : `trabaja ${donde}`
   else if (frenada) detalle = yaEmpezo(e) ? 'a medias' : 'todavía no empezó'
   else {
-    const espera = queEspera(d, e.id, s)
+    espera = queEspera(d, e.id, s)
     detalle = espera
       ? minuscula(espera)
       : e.estado === 'hecho'
@@ -113,6 +102,9 @@ function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
     detalle,
     desde: desdeCuando(d, e, anda),
     ...(programa ? { programa: programa.orden } : {}),
+    ...(anda && programa && !s.respondiendo.has(e.id) ? { soloPrograma: true as const } : {}),
+    ...(e.copia ? { copia: e.copia } : {}),
+    ...(espera ? { espera } : {}),
     partes: partesDe(e, anda, conCarpeta, detalle),
     lograr: e.lograr,
     comprobar: e.comprobar,

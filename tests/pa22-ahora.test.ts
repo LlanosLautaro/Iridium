@@ -1,8 +1,8 @@
 // PA-I22 (En paralelo, parte 7; T-339, T-353): qué trabaja, qué espera y por qué, qué te necesita, y Frenar todo. Las
 // reglas, sin disco: lo que muestra Frentes sale de los mismos datos con los que se reparte.
 import { describe, expect, it } from 'vitest'
-import { haceCuanto, pieDeEncargos } from '../src/compartido/encargos-vista'
-import { ordenCorta, resumir, verAhora } from '../src/main/core/ahora'
+import { haceCuanto, ordenCorta, pieDeEncargos } from '../src/compartido/encargos-vista'
+import { resumir, verAhora } from '../src/main/core/ahora'
 import {
   type Borrador,
   cerrar,
@@ -94,6 +94,7 @@ describe('Ahora', () => {
     expect(ordenCorta('node tools/probar.mjs https://ejemplo.org/a')).toBe(
       'node tools/probar.mjs https://ejemplo.org/a',
     )
+    expect(ordenCorta('call herramientas\\probar.bat todo')).toBe('herramientas\\probar.bat todo')
     expect(ordenCorta('x'.repeat(90))).toHaveLength(60)
   })
 
@@ -101,6 +102,10 @@ describe('Ahora', () => {
     const v = verAhora(correr(dos()), P, s(), T0 + 20 * MIN)
     expect(v.trabajando.map((e) => [e.id, e.frente, e.programa])).toEqual([['E-1', 'armas', 'jugar.bat']])
     expect(v.trabajando[0]?.detalle).toBe('corre con el motor: jugar.bat')
+    // Se dice «Esperando» mientras su IA no escribe (T-391).
+    expect(v.trabajando[0]?.soloPrograma).toBe(true)
+    const escribe = verAhora(correr(dos()), P, s({ respondiendo: new Set(['E-1']) }), T0 + 20 * MIN)
+    expect(escribe.trabajando[0]?.soloPrograma).toBeUndefined()
     expect(v.trabajando[0]?.desde).toBe(T0 + 2 * MIN)
     expect(v.turnos.map((t) => [t.que, t.frente])).toEqual([['El motor', 'armas']])
     expect(v.cola.map((e) => [e.id, e.detalle])).toEqual([['E-2', 'espera a que termine «Lo de armas»']])
@@ -113,6 +118,10 @@ describe('Ahora', () => {
     const v = verAhora(d, P, s(), T0 + 20 * MIN)
     const e = v.cola.find((x) => x.id === 'E-3')
     expect(e?.detalle).toBe('espera el motor: lo tiene «Lo de armas»')
+    expect([e?.espera, e?.copia]).toEqual(['Espera el motor: lo tiene «Lo de armas»', 'D:/c/sonido'])
+    // Con la cola frenada no sigue sola: no se dice que espera (T-391).
+    const frenada = verAhora(ponerFrenada(d, P, true), P, s(), T0 + 20 * MIN)
+    expect(frenada.cola.find((x) => x.id === 'E-3')?.espera).toBeUndefined()
     expect(e?.desde).toBe(T0 + 5 * MIN)
     expect(v.turnos[0]?.sigue).toBe('sonido')
   })

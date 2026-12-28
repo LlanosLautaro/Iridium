@@ -1028,6 +1028,11 @@ export interface FichaSesion {
    * del proyecto («2 trabajando»).
    */
   deProyecto?: string
+  /**
+   * No es una IA escribiendo: es un programa que lanzó con `correr` y espera a que termine (`conProgramas`, T-391). La
+   * orden, corta. Se dice «Esperando», no «Trabajando».
+   */
+  programa?: string
 }
 
 /** Un reintento de Claude Code: `intento` de `maximo`; `causa`, sin conexión o el servidor de Claude con un error. */

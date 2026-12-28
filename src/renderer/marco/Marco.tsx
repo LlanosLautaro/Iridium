@@ -356,6 +356,18 @@ export function SenalSesion({ ficha, sinResponder }: { ficha: FichaSesion; sinRe
   )
 }
 
+/** «Esperando», y qué al pasar el mouse: un programa que lanzó la IA, que sigue sola cuando termine (T-391). */
+export function SenalEspera({ esperan, corto }: { esperan: readonly string[]; corto?: string | undefined }) {
+  return (
+    <span className={corto ? 'senal avanzando' : 'senal'} title={esperan.join('\n')}>
+      <Icono nombre="sync" gira />
+      <span className="paso-t">
+        {esperan.length > 1 ? `${esperan.length} esperando` : corto ? `Esperando · ${corto}` : 'Esperando'}
+      </span>
+    </span>
+  )
+}
+
 /**
  * El botón de arriba a la izquierda (D-041, R-22): el inicio, con un punto si algo espera en algún proyecto (04-ux.md ›
  * Un número que manda); gris, o ámbar si algo frena. El número, al pasar el mouse (R-50).
@@ -383,7 +395,7 @@ function BotonInicio() {
 }
 
 /**
- * El estado de un proyecto en su pestaña (D-043, W-4): trabajando, esperando lo de fondo o con error; si no, su cuenta de la bandeja (la
+ * El estado de un proyecto en su pestaña (D-043, W-4): trabajando, esperando (lo de fondo o un programa) o con error; si no, su cuenta de la bandeja (la
  * misma regla de color que el inicio) o, sin nada, terminada si todavía no se vio. Si no hay nada de eso, solo el
  * nombre. Las IA de sus copias en paralelo también cuentan (R-195), como en la tarjeta: «2 trabajando», con cuál es
  * cuál al pasar el mouse.
@@ -397,18 +409,20 @@ export function EstadoPestana({
   copias?: readonly FichaSesion[]
   preguntas: { sinResponder: number; frenan: number }
 }) {
-  if (copias.length > 0) {
-    const t = trabajoEn(ficha, copias)
+  const t = trabajoEn(ficha, copias)
+  if (copias.some((c) => !c.programa)) {
     const n = t.lineas.length
     return (
-      <span className="senal verde" title={t.lineas.join('\n')}>
+      <span className="senal verde" title={[...t.lineas, ...t.esperan].join('\n')}>
         <Icono nombre="sync" gira />
         {n === 1 ? 'Trabajando' : `${n} trabajando`}
       </span>
     )
   }
-  if (ficha?.estado === 'trabajando' || ficha?.estado === 'error' || ficha?.fondo?.length)
-    return <SenalSesion ficha={ficha} />
+  if (ficha?.estado === 'trabajando' || ficha?.estado === 'error') return <SenalSesion ficha={ficha} />
+  // Solo un programa que lanzó una IA: nadie trabaja, se espera (T-391).
+  if (t.esperan.length > 0) return <SenalEspera esperan={t.esperan} />
+  if (ficha?.fondo?.length) return <SenalSesion ficha={ficha} />
   if (preguntas.sinResponder > 0) return <Cuenta n={preguntas.sinResponder} frenan={preguntas.frenan} />
   if (ficha) return <SenalSesion ficha={ficha} sinResponder={preguntas.sinResponder} />
   return null

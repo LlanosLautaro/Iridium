@@ -267,13 +267,17 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
   const avance = useAvance(ruta)
   const fichas = usarEstado((s) => s.fichas)
   const copias = useCopias(ruta)
-  // Con los programas de los encargos: el frente trabaja aunque su IA espere a que terminen (T-353).
+  // Los programas de los encargos, aparte: su frente espera a que terminen (T-353, T-391).
   const programas = usarEstado((s) => s.programas)
-  const trabajando = frentesTrabajando(ruta, conProgramas(fichas, programas), copias, mismaCarpeta)
-  for (const e of ahora?.trabajando ?? []) trabajando.add(e.frente)
+  const trabajando = frentesTrabajando(ruta, fichas, copias, mismaCarpeta)
+  const esperando = frentesTrabajando(ruta, conProgramas([], programas), copias, mismaCarpeta)
+  for (const e of ahora?.trabajando ?? []) (e.soloPrograma ? esperando : trabajando).add(e.frente)
   const activos = m.frentes.filter((f) => !archivado(f))
   const deFrentes = tarjetasDeFrentes(m, { avance, trabajando })
-    .filter((t) => t.grupo !== 'archivados' || verArchivados || trabajando.has(t.clave))
+    .filter(
+      (t) => t.grupo !== 'archivados' || verArchivados || trabajando.has(t.clave) || esperando.has(t.clave),
+    )
+    .map((t) => (!t.trabajando && esperando.has(t.clave) ? { ...t, esperando: true } : t))
     .map((t) => conEncargo(t, ahora))
   const tarjetas = ahora && m.frentes.length > 0 ? [tarjetaAhora(ahora), ...deFrentes] : deFrentes
   // La que se dejó; si ya no está, la primera: los hitos antes del 10, si no el frente que cambió último (MA-3).
@@ -344,11 +348,12 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
 
 /** «Ahora», arriba de los frentes (PA-16): lo que trabaja y lo que espera, en una línea. */
 function tarjetaAhora(a: AhoraEncargos): Tarjeta {
-  const n = a.trabajando.length
+  const n = a.trabajando.filter((e) => !e.soloPrograma).length
+  const esperan = a.trabajando.length - n + a.cola.length
   const partes = [
     a.frenada && 'cola frenada',
     n > 0 && (n === 1 ? '1 trabaja' : `${n} trabajan`),
-    a.cola.length > 0 && (a.cola.length === 1 ? '1 espera' : `${a.cola.length} esperan`),
+    esperan > 0 && (esperan === 1 ? '1 espera' : `${esperan} esperan`),
   ].filter((x): x is string => !!x)
   const detalle = partes.join(' · ') || (a.necesita.length ? 'algo te necesita' : 'nada en marcha')
   return {
@@ -361,6 +366,7 @@ function tarjetaAhora(a: AhoraEncargos): Tarjeta {
     avance: null,
     motivo: null,
     trabajando: n > 0,
+    esperando: n === 0 && a.trabajando.length > 0,
     grupo: 'activos',
   }
 }
@@ -485,6 +491,7 @@ function ColumnaFrentes({
               {[
                 t.detalle,
                 t.trabajando && (t.clave === AHORA ? 'algo trabaja' : 'una IA trabaja en él'),
+                t.esperando && 'espera que termine un programa',
                 !!t.necesita &&
                   (t.necesita === 1 ? 'una cosa te necesita' : `${t.necesita} cosas te necesitan`),
                 t.preguntas > 0 &&
@@ -497,7 +504,7 @@ function ColumnaFrentes({
                 .join('; ')}
             </span>
           </span>
-          {(t.trabajando || t.avance || t.preguntas > 0 || !!t.necesita) && (
+          {(t.trabajando || t.esperando || t.avance || t.preguntas > 0 || !!t.necesita) && (
             <span className="marcas-tarjeta">
               {/* La ruedita de Trabajando de las pestañas (T-181, R-147). */}
               {t.trabajando && (
@@ -506,6 +513,11 @@ function ColumnaFrentes({
                   title={t.clave === AHORA ? 'Algo trabaja ahora' : 'Una IA trabaja en este frente'}
                 >
                   <Icono nombre="sync" gira />
+                </span>
+              )}
+              {t.esperando && (
+                <span className="senal" title="Espera que termine un programa">
+                  <Icono nombre="reloj" />
                 </span>
               )}
               {t.avance === 'sola' && (

@@ -21,6 +21,12 @@ export interface EncargoVisto {
   desde: number
   /** El programa que corre, entero. */
   programa?: string
+  /** Solo corre su programa: su IA espera a que termine (T-391). */
+  soloPrograma?: true
+  /** La carpeta de su copia, si ya la tiene: la de su conversación. */
+  copia?: string
+  /** Qué espera, si no trabaja y sigue cuando se dé: el motor, la carpeta, las pruebas. */
+  espera?: string
   partes: ParteEncargo[]
   lograr: string
   comprobar: string
@@ -70,6 +76,21 @@ export interface ResumenEncargos {
   esperan: number
   necesitan: number
   frenada: boolean
+}
+
+/** El programa como se lee en un renglón: sin las carpetas de cada ruta y sin pasarse de largo. */
+export function ordenCorta(orden: string): string {
+  const t = orden
+    .trim()
+    .replace(/^call\s+/i, '')
+    .replace(/"([^"]*)"|(\S+)/g, (todo, entre: string | undefined, suelta: string | undefined) => {
+      const palabra = entre ?? suelta ?? todo
+      return /^[a-z]:[\\/]|^\.{1,2}[\\/]/i.test(palabra)
+        ? palabra.replace(/[\\/]+$/, '').replace(/^.*[\\/]/, '')
+        : todo
+    })
+    .trim()
+  return t.length > 60 ? `${t.slice(0, 59).trimEnd()}…` : t
 }
 
 /** Cuánto hace, corto: «recién», «6 min», «2 h 5 min», «3 días». */

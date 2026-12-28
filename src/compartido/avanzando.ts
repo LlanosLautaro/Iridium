@@ -1,10 +1,11 @@
 // Lo que la ventana muestra de un paso del avance solo que trabaja (frente En paralelo, PA-3, D-229 › 6): la tarjeta de
 // Inicio, su menú (Frenar el avance) y la cuenta de la cabecera.
+import { ordenCorta } from './encargos-vista'
 import type { Entrada, FichaSesion } from './puente'
 
 /** Si la sesión es un paso del avance solo trabajando: su texto; si no (o la abrió el usuario), null. */
 export function avanceDe(ficha: FichaSesion | null): string | null {
-  return ficha?.estado === 'trabajando' && ficha.avance ? ficha.avance : null
+  return ficha?.estado === 'trabajando' && !ficha.programa && ficha.avance ? ficha.avance : null
 }
 
 /** Cuántas IA de las copias en paralelo de un proyecto trabajan (D-254 › 2), para su tarjeta de Inicio. */
@@ -22,7 +23,10 @@ export function trabajandoEn(ficha: FichaSesion | null, enParalelo: number): num
   return propia + enParalelo
 }
 
-/** Las IA que trabajan en las copias en paralelo de un proyecto (D-254 › 2): sus fichas. */
+/**
+ * Las IA que trabajan en las copias en paralelo de un proyecto (D-254 › 2): sus fichas. Con las de `conProgramas`,
+ * también los programas que esperan (`programa`), aunque los haya lanzado el chat del proyecto.
+ */
 export function copiasTrabajandoDe(fichas: readonly FichaSesion[], ruta: string): FichaSesion[] {
   const r = ruta.toLowerCase()
   return fichas.filter((f) => f.estado === 'trabajando' && f.deProyecto?.toLowerCase() === r)
@@ -36,15 +40,22 @@ export interface TrabajoEnProyecto {
   avances: string[]
   tuyas: number
   lineas: string[]
+  /** Los programas que corren sin su IA (T-391): no trabaja nadie, se espera a que terminen. Una línea por cada uno. */
+  esperan: string[]
 }
+
+/** Lo que se espera, con las mismas palabras en todos lados (T-391). */
+export const esperaPrograma = (orden: string): string => `Espera que termine un programa: ${orden}`
 
 export function trabajoEn(ficha: FichaSesion | null, copias: readonly FichaSesion[]): TrabajoEnProyecto {
   const avances: string[] = []
   const lineas: string[] = []
+  const esperan: string[] = []
   let tuyas = 0
   const sumar = (f: FichaSesion, donde: string) => {
     const a = avanceDe(f)
-    if (a) {
+    if (f.programa) esperan.push(`${esperaPrograma(f.programa)}${donde}`)
+    else if (a) {
       avances.push(a)
       lineas.push(`Avanzando sola: ${a}${donde}`)
     } else if (f.estado === 'trabajando') {
@@ -53,8 +64,16 @@ export function trabajoEn(ficha: FichaSesion | null, copias: readonly FichaSesio
     }
   }
   if (ficha) sumar(ficha, ' (chat del proyecto)')
-  for (const c of copias) sumar(c, c.frente ? ` (en paralelo: ${c.frente})` : ' (en paralelo)')
-  return { avances, tuyas, lineas }
+  for (const c of copias)
+    sumar(
+      c,
+      c.programa && c.ruta === c.deProyecto
+        ? ' (chat del proyecto)'
+        : c.frente
+          ? ` (en paralelo: ${c.frente})`
+          : ' (en paralelo)',
+    )
+  return { avances, tuyas, lineas, esperan }
 }
 
 /** «Avanzando sola · Ver las fotos» con uno; «2 avanzando solas · Ver las fotos, Pegar imágenes» con varios (PA-12). */
@@ -84,6 +103,20 @@ export interface ProgramaEnMarcha {
   copia: string
   frente: string | null
   titulo: string
+  /** La orden entera, como la lanzó. */
+  orden: string
+  /** Su IA sigue sola cuando termine: no la detuvo el usuario ni está frenada la cola (T-391). */
+  sigue: boolean
+}
+
+/** Lo que espera el chat de una conversación con programas corriendo y su IA quieta (T-391), en una línea. */
+export function textoEsperaPrograma(programas: readonly Pick<ProgramaEnMarcha, 'orden' | 'sigue'>[]): string {
+  const varios = programas.length > 1
+  const cuales = programas.map((p) => ordenCorta(p.orden)).join(' · ')
+  return (
+    `Esperando que ${varios ? `terminen ${programas.length} programas` : 'termine un programa'}: ${cuales}` +
+    (programas.every((p) => p.sigue) ? `. Sigue sola cuando ${varios ? 'terminen' : 'termine'}.` : '')
+  )
 }
 
 /** Un renglón de la lista de IA que trabajan (T-373): quién y qué hace. */
@@ -124,7 +157,7 @@ export function quienesTrabajan(
       frente: enCopia ? (f.frente ?? null) : null,
       enCopia,
       detalle: programa
-        ? `Corre un programa: ${avance}`
+        ? esperaPrograma(f.programa ?? '')
         : f.resumiendo
           ? 'Resumiendo la conversación'
           : avance
@@ -146,21 +179,21 @@ export function loQueHace(entradas: readonly Entrada[] | undefined): string {
   return ultima.tipo === 'herramienta' ? (ultima.ahora ?? ultima.accion) : 'Trabajando'
 }
 
-/** «3 IA trabajando en 2 proyectos», y los programas aparte: «1 IA trabajando y 1 programa corriendo». */
+/** «3 IA trabajando en 2 proyectos», y las que esperan un programa, aparte: «1 IA trabajando y 1 esperando» (T-391). */
 export function textoQuienes(grupos: readonly TrabajoDeProyecto[]): string {
   const todos = grupos.flatMap((g) => g.quienes)
   const programas = todos.filter((q) => q.programa).length
   const ias = todos.length - programas
-  const partes = [
-    ias > 0 && `${ias} IA trabajando`,
-    programas > 0 && `${programas} ${programas === 1 ? 'programa' : 'programas'} corriendo`,
-  ].filter(Boolean)
+  const partes = [ias > 0 && `${ias} IA trabajando`, programas > 0 && `${programas} esperando`].filter(
+    Boolean,
+  )
   return `${partes.join(' y ')}${grupos.length > 1 ? ` en ${grupos.length} proyectos` : ''}`
 }
 
 /**
- * Las fichas más los programas de los encargos que corren sin su IA (T-348): cuentan como trabajando en la pestaña, en la
- * tarjeta y para reiniciar, igual que al cerrar. El que lanzó una IA que sigue trabajando ya se ve con ella.
+ * Las fichas más los programas de los encargos que corren sin su IA (T-348): ocupan como una que trabaja, para que la
+ * pestaña y la tarjeta los muestren, y llevan `programa` para decir «Esperando» (T-391). El que lanzó una IA que sigue
+ * trabajando ya se ve con ella.
  */
 export function conProgramas(
   fichas: readonly FichaSesion[],
@@ -176,6 +209,7 @@ export function conProgramas(
       preguntas: [],
       motivo: null,
       avance: p.titulo,
+      programa: ordenCorta(p.orden),
       deProyecto: p.proyecto,
       ...(p.frente ? { frente: p.frente } : {}),
     })

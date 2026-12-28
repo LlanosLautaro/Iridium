@@ -1,6 +1,6 @@
 // Las IA que trabajan, en la barra de abajo (T-373): por proyecto, quién es cada una y cómo se dice el total.
 import { describe, expect, it } from 'vitest'
-import { loQueHace, quienesTrabajan, textoQuienes } from '../src/compartido/avanzando'
+import { loQueHace, quienesTrabajan, textoEsperaPrograma, textoQuienes } from '../src/compartido/avanzando'
 import type { FichaSesion } from '../src/compartido/puente'
 
 const ALFA = 'C:\\P\\Alfa'
@@ -19,6 +19,8 @@ const programa = (copia: string, frente: string | null) => ({
   copia,
   frente,
   titulo: 'Compilar',
+  orden: 'call C:\\Alfa\\compilar.bat todo',
+  sigue: true,
 })
 
 describe('quiénes trabajan (T-373)', () => {
@@ -57,10 +59,23 @@ describe('quiénes trabajan (T-373)', () => {
     )
     expect(g[0]?.quienes.map((q) => [q.frente, q.programa, q.detalle])).toEqual([
       ['armas', false, null],
-      ['mapa', true, 'Corre un programa: Compilar'],
+      ['mapa', true, 'Espera que termine un programa: compilar.bat todo'],
     ])
-    expect(textoQuienes(g)).toBe('1 IA trabajando y 1 programa corriendo')
-    expect(textoQuienes(quienesTrabajan([], [programa(MAPA, 'mapa')]))).toBe('1 programa corriendo')
+    expect(textoQuienes(g)).toBe('1 IA trabajando y 1 esperando')
+    expect(textoQuienes(quienesTrabajan([], [programa(MAPA, 'mapa')]))).toBe('1 esperando')
+  })
+
+  it('el chat dice qué programa espera, y que sigue sola solo si va a seguir (T-391)', () => {
+    const p = programa(ARMAS, 'armas')
+    expect(textoEsperaPrograma([p])).toBe(
+      'Esperando que termine un programa: compilar.bat todo. Sigue sola cuando termine.',
+    )
+    expect(textoEsperaPrograma([{ ...p, sigue: false }])).toBe(
+      'Esperando que termine un programa: compilar.bat todo',
+    )
+    expect(textoEsperaPrograma([p, { ...p, orden: 'pnpm test' }])).toBe(
+      'Esperando que terminen 2 programas: compilar.bat todo · pnpm test. Sigue sola cuando terminen.',
+    )
   })
 
   it('dice lo que hace con las palabras de su chat', () => {

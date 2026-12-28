@@ -5,6 +5,7 @@ import {
   corriendo,
   type DatosEncargos,
   type Encargo,
+  estaFrenada,
   mismoFrente,
   mismoProyecto,
   paraRetomar,
@@ -65,6 +66,16 @@ export function paraDespertar(d: DatosEncargos, proyecto: string, ahora: number)
   const urgentes = [...frenados.map(cuando), ...(carpeta === undefined ? [] : [carpeta])]
   if (urgentes.some((c) => ahora - c >= ESPERA_FRENADO_MS)) return motivo
   return terminaron.some((e) => ahora - cuando(e) >= ESPERA_TERMINADOS_MS) ? motivo : null
+}
+
+/**
+ * Si, al terminar el programa que lanzó el chat del proyecto, se lo va a despertar (T-391): por la carpeta que le queda en
+ * las manos, si no se lo despertó ya por ella.
+ */
+export function sigueAlTerminar(d: DatosEncargos, proyecto: string): boolean {
+  const turno = turnosDe(d, { proyecto, encargo: 'chat' }).find((t) => t.que === 'carpeta')
+  if (!turno || despertarDe(d, proyecto)?.carpeta === turno.desde) return false
+  return !estaDetenido(d, proyecto) && !estaFrenada(d, proyecto)
 }
 
 /** Si ya se lo despertó demasiadas veces seguidas sin que se cerrara nada. Algo terminado lo vuelve a habilitar. */

@@ -10,7 +10,7 @@ import type { ConsolaVista, PedidoCierre } from '../compartido/consolas'
 import type { ResumenEncargos } from '../compartido/encargos-vista'
 import type { FiltroEnlaces } from '../compartido/enlaces'
 import type { ListaMascotas } from '../compartido/mascotas'
-import { conMovimiento, type MovimientoChat, movimientoDe } from '../compartido/pestanas-chat'
+import { claveChat, conMovimiento, type MovimientoChat, movimientoDe } from '../compartido/pestanas-chat'
 import {
   type ActualizacionProyecto,
   ALTO_CONSOLAS,
@@ -351,7 +351,7 @@ interface EstadoApp {
   ponerMascotas(m: ListaMascotas): void
   /** Las consolas adentro (T-116, D-184): todas, de todos los proyectos. */
   consolas: ConsolaVista[]
-  /** Los programas de los encargos que corren (T-348): cuentan como trabajando aunque su IA ya no escriba. */
+  /** Los programas de los encargos que corren (T-348): se dicen «Esperando» aunque su IA ya no escriba (T-391). */
   programas: ProgramaEnMarcha[]
   /** Lo que trabaja, espera o te necesita en cada proyecto que trabaja por encargos (T-353). */
   encargos: ResumenEncargos[]
@@ -966,11 +966,16 @@ function aLaVista(s: Pick<EstadoApp, 'seccion' | 'proyectoAbierto' | 'lista'>, r
 /**
  * H-13: cuando la IA de un proyecto que no está a la vista termina o falla, aparece su aviso; las preguntas que dejó
  * llegan un momento después y lo completan. Si el proyecto está a la vista, no hay aviso: se ve en la conversación.
- * Si dejó algo de fondo, todavía no terminó: el aviso llega cuando retome y termine (T-65).
+ * Si dejó algo de fondo o espera un programa, todavía no terminó: el aviso llega cuando retome y termine (T-65, T-391).
  */
 function conAviso(s: EstadoApp, ruta: string, ficha: FichaSesion | null): AvisoSesion[] {
   const antes = s.fichas.find((f) => f.ruta === ruta)
   if (!ficha || ficha.estado === 'trabajando' || ficha.fondo?.length || aLaVista(s, ruta)) return s.avisos
+  if (
+    ficha.estado === 'terminada' &&
+    s.programas.some((p) => p.sigue && claveChat(p.copia) === claveChat(ruta))
+  )
+    return s.avisos
   // La copia de un frente en paralelo (PA-7) no es un proyecto de la lista: su estado lo dice el selector.
   if (s.lista?.tipo === 'lista' && !tarjetaDe(s.lista, ruta)) return s.avisos
   const preguntas = ficha.preguntas.length

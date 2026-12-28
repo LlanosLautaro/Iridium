@@ -98,7 +98,14 @@ describe('lo que trabaja sin que se viera (T-351)', () => {
     motivo: null,
     ...o,
   })
-  const programa = { proyecto: ALFA, copia: COPIA, frente: 'sonido', titulo: 'La lluvia bajo techo' }
+  const programa = {
+    proyecto: ALFA,
+    copia: COPIA,
+    frente: 'sonido',
+    titulo: 'La lluvia bajo techo',
+    orden: 'pnpm test',
+    sigue: true,
+  }
 
   it('el programa de un encargo cuenta aunque su IA no escriba, y no se cuenta dos veces si escribe', () => {
     const quieta = enMarchaParaCelular([], [ficha(COPIA, { deProyecto: ALFA })], [programa])

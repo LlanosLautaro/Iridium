@@ -38,6 +38,7 @@ import {
   nombreDelEvaluador,
   type PasoAgente,
 } from '../../../compartido/agentes'
+import { textoEsperaPrograma } from '../../../compartido/avanzando'
 import { type Cita, type EtiquetaCita, leerCitas, mensajeConCitas } from '../../../compartido/citas'
 import {
   type ComandoMotor,
@@ -84,6 +85,7 @@ import { Menu } from '../../ui/Menu'
 import { Perfil } from '../../ui/Perfil'
 import { cuandoFue, cuandoSera, hora, pc } from '../../ui/tiempo'
 import { type EnVisor, FichaCita, FichasCompositor, FichasEnviadas, Visor } from './Adjuntos'
+import { useAhora } from './Ahora'
 import { MedidorContexto, ModeloYEsfuerzo } from './AjustesIa'
 import { ColaDeMensajes } from './Cola'
 import { idOpcion, LineaEscondido, ListaComandos, useCapacidades, useListaComandos } from './Comandos'
@@ -1185,15 +1187,51 @@ function useFinDeTurno(
   })
 }
 
+/**
+ * Lo que espera esta conversación con su IA quieta (T-65, T-391): lo que dejó de fondo, el programa que lanzó con
+ * `correr` o el turno que pidió (el motor, las pruebas, la carpeta). Null si nada. Los de otro chat no son suyos.
+ */
+function useEspera(
+  ficha: FichaSesion | null,
+  ruta: string,
+  proyecto: string,
+): { texto: string; entero: string; deFondo: boolean } | null {
+  const programas = usarEstado((s) => s.programas)
+  const ahora = useAhora(proyecto)
+  if (ficha?.estado === 'trabajando') return null
+  const suyos = programas.filter((p) => mismaCarpeta(p.copia, ruta))
+  const ordenes = suyos.map((p) => p.orden)
+  if (ficha?.fondo?.length) {
+    const todo = [...ficha.fondo, ...ordenes]
+    return {
+      texto: `Esperando lo que dejó de fondo · ${fondoCorto(todo)}`,
+      entero: todo.join('\n\n'),
+      deFondo: true,
+    }
+  }
+  if (suyos.length) return { texto: textoEsperaPrograma(suyos), entero: ordenes.join('\n\n'), deFondo: false }
+  const turno = ahora?.cola.find((e) => e.copia && mismaCarpeta(e.copia, ruta))?.espera
+  if (!turno) return null
+  const que = turno.replace(/\.$/, '')
+  return {
+    texto: `${/^Espera\b/.test(que) ? que.replace(/^Espera/, 'Esperando') : `Esperando: ${que}`}. Sigue sola después.`,
+    entero: turno,
+    deFondo: false,
+  }
+}
+
 function Hilo({
   c,
   ficha,
   ruta,
+  proyecto,
   vacio,
 }: {
   c: ConversacionVista
   ficha: FichaSesion | null
   ruta: string
+  /** La carpeta del proyecto: la misma, o la de su copia si es el chat de un frente. */
+  proyecto: string
   vacio: ReactNode
 }) {
   const ref = useRef<HTMLElement>(null)
@@ -1206,6 +1244,7 @@ function Hilo({
   const esperaPc = trabajando && esperaLaPc(turnoPc, ruta)
   const mascota = useMascotaElegida()
   const finMascota = useFinDeTurno(c, ficha, ruta, trabajando)
+  const espera = useEspera(ficha, ruta, proyecto)
 
   // Al volver al proyecto, la conversación está donde quedó (H-6); lo nuevo se sigue si estaba al final.
   useLayoutEffect(() => {
@@ -1286,20 +1325,21 @@ function Hilo({
           {ficha.reintento.intento} de {ficha.reintento.maximo}. Puedes esperar o detenerla.
         </div>
       )}
-      {!trabajando && ficha?.fondo && ficha.fondo.length > 0 && (
-        // Terminó el turno pero dejó algo corriendo (T-65): cuando termine, sigue sola.
+      {espera && (
+        // Terminó el turno pero algo suyo sigue (T-65, T-391): cuando termine o le toque, sigue sola.
         // Con una mascota elegida, ella va en lugar de la ruedita, en la consola: lo de fondo es un comando (R-213).
         <div
           className={mascota ? 'ahora esperando linea-mascota' : 'ahora esperando'}
           role="status"
-          data-espera-fondo
-          title={ficha.fondo.join('\n\n')}
+          data-espera-fondo={espera.deFondo || undefined}
+          data-espera-programa={!espera.deFondo || undefined}
+          title={espera.entero}
         >
           {mascota ? <Mascota mascota={mascota} animacion="consola" /> : <Icono nombre="sync" gira />}
-          Esperando lo que dejó de fondo · {fondoCorto(ficha.fondo)}
+          <span>{espera.texto}</span>
         </div>
       )}
-      {mascota && !trabajando && !(ficha?.fondo && ficha.fondo.length > 0) && (
+      {mascota && !trabajando && !espera && (
         // Terminado el turno, la mascota queda sola debajo de la respuesta, en el mismo lugar (MS-W1): festeja unos
         // segundos y se duerme, o espera la pregunta que dejó. Decorativa: el final del turno ya lo dice el texto.
         <div className="ahora linea-mascota sola" data-mascota-sola={finMascota}>
@@ -2317,6 +2357,7 @@ export function Conversacion({
           c={enBlanco ? { ...c, entradas: [], anteriores: 0 } : c}
           ficha={ficha}
           ruta={ruta}
+          proyecto={p.ruta}
           vacio={vacio}
         />
       ) : (

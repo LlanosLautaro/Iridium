@@ -2,6 +2,8 @@
 // por frente que trabaja, espera algo que dejó en marcha o tiene algo sin leer. Si no entran, pasan a otro renglón.
 // Reemplazan al selector de PA-7. Las reglas, en `compartido/pestanas-chat.ts`.
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { esperaPrograma } from '../../../compartido/avanzando'
+import { ordenCorta } from '../../../compartido/encargos-vista'
 import {
   claveChat,
   type DatosPestana,
@@ -60,17 +62,19 @@ function usePestanas(proyecto: string, actual: string | null): { director: Pesta
   ): Pestana & { ve: boolean } => {
     const ficha = fichaDe(fichas, ruta)
     const enCola = copia && !ahora?.frenada ? ahora?.cola.find((e) => e.frente === copia.frente) : undefined
-    const enMarcha = copia ? ahora?.trabajando.find((e) => e.frente === copia.frente) : undefined
+    const suyos = programas.filter((p) => mismaCarpeta(p.copia, ruta))
     const movimiento = movimientos[claveChat(ruta)] ?? SIN_MOVIMIENTO
     const d: DatosPestana = {
       trabaja: ficha?.estado === 'trabajando',
-      espera: !!ficha?.fondo?.length || !!enCola || programas.some((p) => mismaCarpeta(p.copia, ruta)),
+      espera: !!ficha?.fondo?.length || !!enCola || suyos.length > 0,
       abierta: frente ? !!actual && mismaCarpeta(actual, ruta) : actual === null,
       choca: copia?.choca?.cuando ?? null,
       movimiento,
     }
     const marca = marcaDe(d)
-    const detalle = marca === 'espera' ? (enCola ?? enMarcha)?.detalle : undefined
+    const deSuyos = suyos.map((p) => ordenCorta(p.orden)).join(' · ')
+    const programa = deSuyos ? esperaPrograma(deSuyos).replace(/^E/, 'e') : undefined
+    const detalle = marca === 'espera' ? (programa ?? enCola?.detalle) : undefined
     return {
       ruta,
       clave: claveChat(ruta),

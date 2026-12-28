@@ -27,6 +27,7 @@ import {
   paraDespertar,
   resumenDelMotivo,
   seDetuvo,
+  sigueAlTerminar,
 } from '../core/director'
 import {
   abiertoDe,
@@ -443,13 +444,20 @@ export class Encargos {
 
   /** Los mismos, con el encargo de cada uno, para mostrarlos (T-348). */
   programasEnMarcha(): ProgramaEnMarcha[] {
+    const d = this.ultimo
     return this.corriendoAhora().map((p) => {
-      const e = this.ultimo?.encargos.find((x) => x.id === p.encargo && mismoProyecto(x.proyecto, p.proyecto))
+      const e = d?.encargos.find((x) => x.id === p.encargo && mismoProyecto(x.proyecto, p.proyecto))
       return {
         proyecto: p.proyecto,
         copia: e?.copia ?? p.proyecto,
         frente: e?.frente ?? null,
         titulo: e?.titulo ?? 'un programa que lanzó su IA',
+        orden: p.orden,
+        sigue:
+          !!d &&
+          (e
+            ? e.estado === 'trabajando' && !estaFrenada(d, p.proyecto)
+            : p.encargo === CHAT && sigueAlTerminar(d, p.proyecto)),
       }
     })
   }

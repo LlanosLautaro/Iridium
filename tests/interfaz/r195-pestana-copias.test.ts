@@ -34,6 +34,17 @@ describe('la pestaña cuenta las copias en paralelo (R-195)', () => {
     expect(t).not.toContain('2 trabajando')
   })
 
+  it('con solo un programa que corre, «Esperando»; con otra IA escribiendo, «Trabajando» (T-391)', () => {
+    const programa = { ...copia('demo', 'Compilar'), programa: 'pnpm test' }
+    const t = texto(null, [programa])
+    expect(t).toContain('Esperando')
+    expect(t).toContain('Espera que termine un programa: pnpm test (en paralelo: demo)')
+    expect(t).not.toContain('senal verde')
+    const conOtra = texto(null, [programa, copia('preguntas', null)])
+    expect(conOtra).toContain('Trabajando')
+    expect(conOtra).not.toContain('2 trabajando')
+  })
+
   it('sin copias, como antes: la cuenta de la Bandeja', () => {
     expect(texto(null, [], { sinResponder: 2, frenan: 0 })).not.toContain('Trabajando')
   })

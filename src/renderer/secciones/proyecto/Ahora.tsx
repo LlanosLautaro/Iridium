@@ -137,13 +137,17 @@ function FilaEncargo({
   ruta: string
   e: EncargoVisto
   f: Frentes
-  /** Su lugar en la cola; sin él, está trabajando. */
+  /** Su lugar en la cola; sin él, está trabajando o espera su programa. */
   orden?: number
 }) {
   const citar = useCitar(ruta)
   return (
     <div className="fila con-detalle fila-encargo">
-      {orden === undefined ? <Icono nombre="sync" gira /> : <span className="orden">{orden}</span>}
+      {orden === undefined ? (
+        <Icono nombre={e.soloPrograma ? 'reloj' : 'sync'} gira={!e.soloPrograma} />
+      ) : (
+        <span className="orden">{orden}</span>
+      )}
       <span className="principal-fila">
         <span className="titulo-fila">{e.titulo}</span>
         <span className="detalle" title={e.programa}>
@@ -244,6 +248,9 @@ function Necesita({ ruta, n }: { ruta: string; n: NecesitaVisto }) {
 
 export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: Frentes }) {
   const [verHechos, setVerHechos] = useState(false)
+  // Con su IA quieta y su programa corriendo no trabaja, espera: la misma palabra que en el chat (T-391).
+  const escriben = a.trabajando.filter((e) => !e.soloPrograma)
+  const esperan = a.trabajando.filter((e) => e.soloPrograma)
   const nada = a.trabajando.length + a.cola.length + a.necesita.length === 0
   return (
     <section className="frente-mapa" aria-label="Ahora">
@@ -263,14 +270,20 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
             : 'No hay nada trabajando ni en cola. Cuéntale a la IA qué quieres y ella lo reparte.'}
         </p>
       )}
-      {a.trabajando.length > 0 && (
-        <Bloque titulo="Trabajando" cuenta={<span className="cuenta">{a.trabajando.length}</span>}>
-          <div className="filas">
-            {a.trabajando.map((e) => (
-              <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} />
-            ))}
-          </div>
-        </Bloque>
+      {[
+        { titulo: 'Trabajando', lista: escriben },
+        { titulo: 'Esperando', lista: esperan },
+      ].map(
+        ({ titulo, lista }) =>
+          lista.length > 0 && (
+            <Bloque key={titulo} titulo={titulo} cuenta={<span className="cuenta">{lista.length}</span>}>
+              <div className="filas">
+                {lista.map((e) => (
+                  <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} />
+                ))}
+              </div>
+            </Bloque>
+          ),
       )}
       {a.cola.length > 0 && (
         <Bloque

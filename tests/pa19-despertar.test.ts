@@ -13,6 +13,7 @@ import {
   mensajeParaDespertar,
   paraDespertar,
   seDetuvo,
+  sigueAlTerminar,
 } from '../src/main/core/director'
 import {
   contados,
@@ -20,6 +21,7 @@ import {
   type Encargo,
   escribirEncargos,
   leerEncargos,
+  ponerFrenada,
   SIN_ENCARGOS,
 } from '../src/main/core/encargos'
 import { conNovedades, tituloSinLoDeIridium } from '../src/main/core/sesiones'
@@ -98,6 +100,15 @@ describe('cuándo se despierta', () => {
     const m = paraDespertar(d, P, T)
     expect(m?.carpeta).toBe(T)
     if (m) expect(paraDespertar(desperto(d, P, m), P, T)).toBeNull()
+  })
+
+  it('al terminar su programa sigue solo si le queda la carpeta y nada lo frena (T-391)', () => {
+    const d = datos()
+    expect(sigueAlTerminar(d, P)).toBe(false)
+    d.turnos = [{ que: 'carpeta', proyecto: P, encargo: 'chat', desde: T, paso: 'retenido' }]
+    expect(sigueAlTerminar(d, P)).toBe(true)
+    expect(sigueAlTerminar(ponerFrenada(d, P, true), P)).toBe(false)
+    expect(sigueAlTerminar(desperto(d, P, { terminaron: [], frenados: [], carpeta: T }), P)).toBe(false)
   })
   it('tres veces seguidas sin que nada se cierre y para; algo terminado o un mensaje lo habilitan', () => {
     let d = datos(frenado('E-1'))

@@ -57,6 +57,7 @@ describe('la tarjeta con varios pasos del avance (PA-12)', () => {
       avances: ['Sonar al terminar'],
       tuyas: 1,
       lineas: ['Trabajando (chat del proyecto)', 'Avanzando sola: Sonar al terminar (en paralelo: avisos)'],
+      esperan: [],
     })
   })
 
@@ -65,6 +66,7 @@ describe('la tarjeta con varios pasos del avance (PA-12)', () => {
       avances: [],
       tuyas: 0,
       lineas: [],
+      esperan: [],
     })
     expect(trabajoEn(ficha(ALFA, { avance: null }), []).tuyas).toBe(1)
   })
@@ -154,13 +156,23 @@ describe('el aviso al volver con una copia (D-274 › 8)', () => {
 })
 
 describe('el programa de un encargo se ve aunque su IA ya no escriba (T-348)', () => {
-  const programa = { proyecto: ALFA, copia: COPIA, frente: 'avisos', titulo: 'Sonar al terminar' }
+  const programa = {
+    proyecto: ALFA,
+    copia: COPIA,
+    frente: 'avisos',
+    titulo: 'Sonar al terminar',
+    orden: 'pnpm test',
+    sigue: true,
+  }
 
-  it('cuenta como trabajando en su proyecto, con el título del encargo', () => {
+  it('se ve en su proyecto como algo que se espera, no como una IA que trabaja (T-391)', () => {
     const copias = copiasTrabajandoDe(conProgramas([ficha(ALFA, { estado: 'terminada' })], [programa]), ALFA)
-    expect(trabajoEn(null, copias).lineas).toEqual([
-      'Avanzando sola: Sonar al terminar (en paralelo: avisos)',
-    ])
+    expect(trabajoEn(null, copias)).toEqual({
+      avances: [],
+      tuyas: 0,
+      lineas: [],
+      esperan: ['Espera que termine un programa: pnpm test (en paralelo: avisos)'],
+    })
     expect(copiasTrabajandoDe(conProgramas([], [programa]), 'C:\\P\\Beta')).toEqual([])
   })
 

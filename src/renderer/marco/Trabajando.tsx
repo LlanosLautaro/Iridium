@@ -1,5 +1,5 @@
 // Las IA que trabajan, en la barra de abajo (T-373, R-239): un robot con el total que se despliega en la lista, por
-// proyecto, con quién trabaja y qué hace; tocar uno abre su chat. Sin nada trabajando, no está.
+// proyecto, con quién trabaja y qué hace, o qué programa espera (T-391); tocar uno abre su chat. Sin nada, no está.
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import {
   loQueHace,
@@ -117,7 +117,7 @@ export function TrabajandoEnLaBarra() {
       enLista
       claseLista="arriba"
       boton={
-        <span className="senal verde">
+        <span className={grupos.some((g) => g.quienes.some((q) => !q.programa)) ? 'senal verde' : 'senal'}>
           <Icono nombre="robot" />
           {total}
           <span className="solo-lector"> {texto}</span>

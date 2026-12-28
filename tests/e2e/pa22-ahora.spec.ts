@@ -226,7 +226,7 @@ test('con la IA quieta y su programa corriendo, Frentes lo muestra (T-353)', asy
   await expect(ahora.locator('[title="ping -n 40 127.0.0.1"]')).toBeVisible()
   await expect(ahora).toContainText('Las pruebas pesadas')
   await expect(
-    win.getByRole('tab', { name: 'Armas', exact: true }).getByTitle('Una IA trabaja en este frente'),
+    win.getByRole('tab', { name: 'Armas', exact: true }).getByTitle('Espera que termine un programa'),
   ).toBeVisible()
   await win.screenshot({ path: 'test-results/pa22-programa.png' })
   await cerrar(win)
