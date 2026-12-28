@@ -21,6 +21,12 @@
 .bi-cuerpo > * {
   max-width: var(--ancho-lectura);
 }
+/* Fuera de lo que se desliza: siempre a la vista. */
+.bi-se-fue {
+  flex: none;
+  max-width: var(--ancho-lectura);
+  margin: var(--esp-3) var(--esp-6) var(--esp-4);
+}
 .bi-fila {
   width: 100%;
   text-align: left;

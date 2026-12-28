@@ -8,9 +8,30 @@ import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
 /** Las entradas que viajan con la app: la semilla de la carpeta Biblioteca de cada PC. */
 export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/biblioteca'
 
-/** La licencia de lo de afuera, con esa palabra o por su nombre: «(MIT)». */
-const DICE_LICENCIA =
-  /licen[cs]|dominio público|public domain|copyright|©|todos los derechos|(?<![\p{L}\p{N}])(?:MIT|ISC|Apache|[AL]?GPL|BSD|MPL|EPL|CC0|CC[ -]BY|Creative Commons|OFL|Unlicense|WTFPL|zlib|BSL)(?!\p{L})/iu
+/**
+ * Si la fuente dice la licencia de lo de afuera, con esa palabra o por su nombre: «(MIT)». Del MIT también es una
+ * universidad: «Curso del MIT», o un enlace a ella, no dice ninguna.
+ */
+function diceLicencia(fuente: string): boolean {
+  if (/licen[cs]|creativecommons\.org/i.test(fuente)) return true
+  const sinEnlaces = fuente.replace(/https?:\/\/[^\s),]+/g, ' ')
+  if (
+    /dominio público|public domain|copyright|©|todos los derechos|creative commons|unlicense/i.test(
+      sinEnlaces,
+    )
+  )
+    return true
+  if (
+    /(?<![\p{L}\p{N}])(?:ISC|Apache[ -]?2|[AL]?GPL|BSD|MPL|EPL|CC0|CC[ -]BY|OFL|WTFPL|BSL|zlib)(?!\p{L})/u.test(
+      sinEnlaces,
+    )
+  )
+    return true
+  return (
+    !/\bmit\.edu\b/i.test(fuente) &&
+    /(?:^|[(,;:·/]|\b[yoe]|\bbajo)\s*MIT(?=\s*(?:$|[),.;·/]|[yoe]\s))/u.test(sinEnlaces)
+  )
+}
 
 export const AREAS = ['recetas', 'diseno', 'desarrollo', 'juegos', 'fuentes'] as const
 /** `tema`: la página general de un tema, de la que salen las demás (T-376). */
@@ -197,7 +218,7 @@ export function revisarBiblioteca(
           null,
           '**Fuente:** le falta el enlace a lo de afuera (`https://…`); si es tuya, empieza con `propia`',
         )
-      if (!DICE_LICENCIA.test(e.fuente))
+      if (!diceLicencia(e.fuente))
         mal(
           ruta,
           null,

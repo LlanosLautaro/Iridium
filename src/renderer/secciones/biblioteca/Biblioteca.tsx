@@ -233,36 +233,44 @@ function DatosEntrada({ e }: { e: EntradaVista }) {
   )
 }
 
-/** Lo primero que se ve del texto de la entrada: qué dice y a qué altura está. */
+/** Los pedazos del texto de la entrada, en orden: qué dice y a qué altura está cada uno; y cuál es el primero a la vista. */
 interface Leyendo {
-  texto: string
-  /** Cuál es entre los pedazos del texto, por si lo que cambió es justo ese. */
-  lugar: number
-  alto: number
+  pedazos: { texto: string; alto: number }[]
+  primero: number
 }
-/** Los pedazos del texto en orden: párrafos, títulos, renglones de una lista o de una tabla. */
-const pedazosDe = (cuerpo: HTMLElement) => [
-  ...cuerpo.querySelectorAll<HTMLElement>(
-    '.bi-texto :is(p, h1, h2, h3, h4, h5, li, tr, pre, blockquote), .bi-la-nombran li',
-  ),
-]
+const PEDAZOS =
+  '.bi-texto :is(p, h1, h2, h3, h4, h5, li, tr, pre), .bi-la-nombran li, .bi-la-nombran h2, .bi-se-aplica'
+/** Párrafos, títulos, renglones de una lista o de una tabla; de uno dentro de otro, el de adentro. */
+const pedazosDe = (cuerpo: HTMLElement) =>
+  [...cuerpo.querySelectorAll<HTMLElement>(PEDAZOS)]
+    .filter((x) => !x.querySelector('p, li, pre'))
+    .map((x) => ({ texto: x.textContent?.trim() ?? '', alto: x.getBoundingClientRect().top, x }))
 function loQueSeLee(cuerpo: HTMLElement | null): Leyendo | null {
   // Arriba de todo no hay lugar que cuidar.
   if (!cuerpo || cuerpo.scrollTop === 0) return null
   const borde = cuerpo.getBoundingClientRect().top
   const pedazos = pedazosDe(cuerpo)
-  const lugar = pedazos.findIndex((x) => x.getBoundingClientRect().bottom > borde)
-  const x = pedazos[lugar]
-  return x ? { texto: x.textContent ?? '', lugar, alto: x.getBoundingClientRect().top } : null
+  const primero = pedazos.findIndex((p) => p.x.getBoundingClientRect().bottom > borde)
+  return primero < 0 ? null : { pedazos: pedazos.map(({ texto, alto }) => ({ texto, alto })), primero }
 }
-/** Deja lo que se leía a la misma altura; de los que dicen lo mismo, el más cercano a donde estaba. */
+/**
+ * Deja lo que se leía a la misma altura: el primero a la vista que siga diciendo lo mismo. Si cambiaron todos los que
+ * siguen, el de más arriba más cercano. Un texto repetido no sirve de guía: no se sabe cuál es.
+ */
 function seguirLeyendo(cuerpo: HTMLElement | null, l: Leyendo) {
   if (!cuerpo) return
-  const pedazos = pedazosDe(cuerpo)
-  const iguales = pedazos.flatMap((x, i) => (x.textContent === l.texto ? [i] : []))
-  const cual = iguales.sort((a, b) => Math.abs(a - l.lugar) - Math.abs(b - l.lugar))[0] ?? l.lugar
-  const x = pedazos[Math.min(cual, pedazos.length - 1)]
-  if (x) cuerpo.scrollTop += x.getBoundingClientRect().top - l.alto
+  const contar = (textos: string[]) => {
+    const n = new Map<string, number>()
+    for (const t of textos) n.set(t, (n.get(t) ?? 0) + 1)
+    return n
+  }
+  const ahora = pedazosDe(cuerpo)
+  const eran = contar(l.pedazos.map((p) => p.texto))
+  const son = contar(ahora.map((p) => p.texto))
+  const enOrden = [...l.pedazos.slice(l.primero), ...l.pedazos.slice(0, l.primero).reverse()]
+  const guia = enOrden.find((p) => p.texto && eran.get(p.texto) === 1 && son.get(p.texto) === 1)
+  const suyo = guia && ahora.find((p) => p.texto === guia.texto)
+  if (guia && suyo) cuerpo.scrollTop += suyo.alto - guia.alto
 }
 
 /**
@@ -410,15 +418,6 @@ function Entrada({
         )}
         {abierta?.tipo === 'ok' && (
           <>
-            {seFue && (
-              <div className="recuadro aviso" role="status">
-                <Icono nombre="espera" />
-                <div className="cuerpo-recuadro">
-                  <strong>Esta entrada ya no está en la biblioteca</strong>
-                  <span>Se borró mientras la leías. Lo que ves es lo último que decía.</span>
-                </div>
-              </div>
-            )}
             <DatosEntrada e={abierta.entrada} />
             {abierta.entrada.problemas.length > 0 && (
               <div className="recuadro aviso" role="note">
@@ -465,6 +464,16 @@ function Entrada({
           </>
         )}
       </div>
+      {/* Debajo del texto: se ve esté donde esté la lectura, y no la mueve. */}
+      {seFue && abierta?.tipo === 'ok' && (
+        <div className="recuadro aviso bi-se-fue" role="status">
+          <Icono nombre="espera" />
+          <div className="cuerpo-recuadro">
+            <strong>Esta entrada ya no está en la biblioteca</strong>
+            <span>Se borró mientras la leías. Lo que ves es lo último que decía.</span>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

@@ -436,6 +436,11 @@ describe('biblioteca_guardar', () => {
       const r = await con(`https://ejemplo.com/niebla ${l} · sin probar`, `niebla-${i}`)
       expect(r.ok, r.texto).toBe(true)
     }
+    for (const f of [
+      'Curso del MIT, https://ejemplo.com/a',
+      'MIT OpenCourseWare (https://ocw.mit.edu/x), MIT',
+    ])
+      expect((await con(`${f} · sin probar`, 'niebla')).texto).toContain('le falta la licencia')
     const sinLicencia = await con('https://ejemplo.com/niebla · sin probar', 'niebla')
     expect(sinLicencia.texto).toContain('le falta la licencia')
     expect(sinLicencia.texto).not.toContain('le falta el enlace')

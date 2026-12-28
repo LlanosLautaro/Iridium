@@ -1,7 +1,7 @@
 // E-87 con la app abierta y el motor falso (T-372): la sección Biblioteca se pone al día sola cuando una IA suma, corrige o
 // se borra una entrada, sin perder el lugar de la lista ni lo que se está leyendo; y el saludo del chat.
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
@@ -195,11 +195,34 @@ for (const donde of ['el inicio', 'un proyecto'] as const)
     expect(Math.abs(((await leido.boundingBox())?.y ?? 0) - alto)).toBeLessThan(2)
     expect(await cuerpo.evaluate((c) => c.scrollTop)).toBeGreaterThan(lugar + 20)
 
+    // La misma corrección cambia el primer párrafo a la vista y suma mucho más arriba: los que siguen no se mueven.
+    const guardado = await readFile(join(carpeta, ruta), 'utf8')
+    const sigue = win.getByText('Párrafo 42 de la entrada larga.')
+    const altoSigue = (await sigue.boundingBox())?.y ?? 0
+    await comoLaIa(app, 'biblioteca_guardar', {
+      entrada: ruta,
+      cambios: [
+        { antes: 'Párrafo 40 de la entrada larga.', despues: 'Párrafo cuarenta, dicho de otra manera.' },
+        {
+          antes: 'Párrafo 5 de',
+          despues: `${Array.from({ length: 30 }, (_, i) => `Sumado ${i}.`).join('\n\n')}\n\nPárrafo 5 de`,
+        },
+      ],
+      huella: huella(guardado),
+      porque,
+    })
+    await expect(cuerpo).toContainText('Párrafo cuarenta')
+    expect(Math.abs(((await sigue.boundingBox())?.y ?? 0) - altoSigue)).toBeLessThan(2)
+
     // Se borra: queda lo que se leía, con su aviso; al volver, ya no está en la lista.
     await rm(join(carpeta, ruta))
-    await expect(cuerpo).toContainText('Esta entrada ya no está en la biblioteca')
-    await expect(leido).toBeInViewport()
-    expect(Math.abs(((await leido.boundingBox())?.y ?? 0) - alto)).toBeLessThan(2)
+    await expect(win.locator('.bi-se-fue')).toBeInViewport({ ratio: 1 })
+    await expect(win.locator('.bi-se-fue')).toContainText('Esta entrada ya no está en la biblioteca')
+    await expect(sigue).toBeInViewport()
+    expect(Math.abs(((await sigue.boundingBox())?.y ?? 0) - altoSigue)).toBeLessThan(2)
+    await win.screenshot({
+      path: `test-results/e87-borrada-${donde === 'el inicio' ? 'inicio' : 'proyecto'}.png`,
+    })
     await win.keyboard.press('Escape')
     await expect(win.locator('.bi-fila').first()).toBeVisible()
     await expect(win.locator('.bi-fila', { hasText: 'Zarzuela de prueba' })).toHaveCount(0)

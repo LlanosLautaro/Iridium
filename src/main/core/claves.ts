@@ -1,8 +1,8 @@
 // Reconocer una clave escrita en un texto (E-83, E-87, D-443): por su forma («ghp_…»), o porque algo dice que lo es
 // («La clave es …», `DB_PASSWORD=…`, `--password …`). Lo segundo se decide mirando el nombre y el valor por separado: el
 // código común (`password: z.string()`, `token = leerToken()`) y los ejemplos (`<clave>`, `tu-contraseña`) no son claves.
-// Límite aceptado: una contraseña de solo letras en una frase o detrás de dos puntos («La contraseña es caballogris»)
-// no se distingue de «La contraseña es obligatoria», y entra.
+// Límite aceptado: una contraseña de solo letras dentro de una frase («La contraseña es caballogris») no se distingue de
+// «La contraseña es obligatoria», y entra. Sola en su renglón (`password: caballogris`) no entra.
 
 export interface ReglaDeClave {
   re: RegExp
@@ -19,12 +19,19 @@ const NOMBRA_LA_CLAVE =
   /contrase|passw|passphrase|passcode|^pwd|^pass$|clave|secret|token|api[-_]?key|credenc|credential/i
 /** Lo que se escribe donde va un tipo, un estado o un texto de relleno. */
 const PALABRAS_DE_CODIGO =
-  /^(?:string|str|text|texto|varchar|char|boolean|number|required|optional|hidden|visible|undefined|nullable|valor|value|input|nuev[ao]|usuario|admin|postgres|obligatori[ao]|incorrect[ao]|invalid[ao]?|vac[ií][ao])$/i
+  /^(?:string|str|text|texto|varchar|char|boolean|number|required|optional|hidden|visible|undefined|nullable|valor|value|input|hash\w*|encrypt\w*|cifrad[ao]|encriptad[ao]|opcional|requerid[ao]|buffer|bcrypt|siempre|ningun[ao]|nuev[ao]|usuario|admin|postgres|obligatori[ao]|incorrect[ao]|invalid[ao]?|vac[ií][ao])$/i
 /** Con números y letras, y no es una clave: una medida, una versión, un código del proyecto, un algoritmo, una tecla. */
 const CONOCIDO =
   /^(?:[a-z]{1,4}-\d+[a-z]?|v?\d+(?:\.\d+)+[\w.-]*|\d+x\d+(?:x\d+)?|\d+[a-z%]{1,4}|(?:sha|md|aes|rsa|base|utf|bcrypt|argon|scrypt|pbkdf|hs|rs|es|oauth|http|ipv|mp|h|f|win|ue|web|p)-?\d+[a-z]*(?:-\w+)?|(?:ctrl|alt|shift|cmd|win|mayús|control|tab)\+.*|\d{4}-\d\d(?:-\d\d.*)?)$/iu
 
+/** Las que todos ponen de muestra: `password123`, `test1234`, `12345678`. No dicen nada de nadie. */
+const DE_SIEMPRE =
+  /^(?:(?:password|contraseña|clave|test|demo|admin|user|usuario|abc|qwerty)?[-_]?1(?:2(?:3(?:4(?:5(?:6(?:7(?:89?)?)?)?)?)?)?)?!?)$/i
+
 const esEjemplo = (v: string) =>
+  DE_SIEMPRE.test(v) ||
+  // `!vault |`, de YAML.
+  /^!\p{L}+$/u.test(v) ||
   /^[<{$%[(*]/.test(v) ||
   DE_EJEMPLO.test(v) ||
   EMPIEZA_DE_EJEMPLO.test(v) ||
@@ -40,8 +47,8 @@ const esCodigo = (v: string) =>
 const conLetraYNumero = (t: string) => /\p{L}/u.test(t) && /\d/.test(t)
 /** Los pedazos de un valor: `juegos/mapas-2` son palabras, y ninguna mezcla letras y números. */
 const pedazos = (v: string) => v.split(/[-_./:+=,|~]+/)
-/** `proyecto1`, `Forward2`: una palabra con su número. */
-const PALABRA_NUMERADA = /^\p{L}\p{Ll}+\d$/u
+/** `proyecto1`, `Forward2`, `WebGL2`: un nombre con su número. */
+const PALABRA_NUMERADA = /^\p{L}+\d$/u
 
 /** Una palabra que mezcla letras con números como una contraseña, y no un nombre de código ni una medida. */
 const mezclado = (v: string) =>
@@ -56,6 +63,10 @@ const alAzar = (v: string) =>
   v.length >= 12 &&
   !CONOCIDO.test(v) &&
   pedazos(v).some((t) => t.length >= 8 && conLetraYNumero(t) && !/^\p{L}\p{Ll}+\d{1,4}$/u.test(t))
+
+/** `Perro2024`: con mayúsculas, minúsculas y varios números, aunque sea corta. */
+const deMemoria = (v: string) =>
+  mezclado(v) && /\p{Lu}/u.test(v) && /\p{Ll}/u.test(v) && (v.match(/\d/g)?.length ?? 0) > 1
 
 // ---------- Los nombres ----------
 
@@ -89,8 +100,7 @@ function valorDe(resto: string, hastaEt = false): Valor | null {
   const citado = /^[*_]*(?:"([^"\n]*)"|'([^'\n]*)'|`([^`\n]*)`|«([^»\n]*)»|“([^”\n]*)”)/.exec(resto)
   if (citado) {
     const texto = (citado.slice(1).find((x) => x !== undefined) ?? '').trim()
-    // Con espacios es una frase: «Escribe tu contraseña».
-    return texto && !/\s/.test(texto) ? { texto, citado: true } : null
+    return texto ? { texto, citado: true } : null
   }
   const suelto = /^(?:\*\*|__|[("'`«“])*([^\s"'`«»“”<|]+)/.exec(resto)?.[1]
   if (!suelto) return null
@@ -98,19 +108,40 @@ function valorDe(resto: string, hastaEt = false): Valor | null {
   return texto ? { texto, citado: false } : null
 }
 
-/** `separado`: el nombre y el valor con un signo entre medio, y si va pegado (`password=caballo`). */
-function esClave(clase: Clase, v: Valor, signo: 'pegado' | 'suelto' | 'frase' | 'nada'): boolean {
+/**
+ * `signo`: qué hay entre el nombre y el valor. `pegado` es `password=caballo`; `solo`, los dos sin nada más en su renglón
+ * (`password: caballogris`).
+ */
+function esClave(clase: Clase, v: Valor, signo: 'pegado' | 'solo' | 'suelto' | 'frase' | 'nada'): boolean {
   const t = v.texto
+  // Con espacios suele ser un texto para quien mira: «Mínimo 8 caracteres». «Perro 2024 azul» no.
+  if (/\s/.test(t)) {
+    const palabras = t.split(/\s+/)
+    return (
+      clase === 'contrasena' &&
+      (signo === 'pegado' || signo === 'suelto' || signo === 'solo') &&
+      palabras.length <= 5 &&
+      !NOMBRA_LA_CLAVE.test(t) &&
+      !DE_EJEMPLO.test(t) &&
+      palabras.some((p) => /^\d{4,}$/.test(p) || mezclado(p))
+    )
+  }
   if (esEjemplo(t) || (!v.citado && esCodigo(t))) return false
-  if (clase === 'secreto') return alAzar(t)
+  if (clase === 'secreto') return alAzar(t) || deMemoria(t)
+  // De solo números, una clave de seis o más; no un millón ni una fecha.
+  if (clase === 'clave' && signo !== 'nada' && /^\d{6,}$/.test(t))
+    return !/0{4}$/.test(t) && !/^(?:19|20)\d\d(?:0\d|1[0-2])[0-3]\d$/.test(t)
   if (signo === 'nada' || clase === 'clave') return mezclado(t)
   if (CONOCIDO.test(t) || PALABRAS_DE_CODIGO.test(t)) return false
   if (clase === 'pass')
     return t.length >= 6 && /\p{L}/u.test(t) && /[\d!#%&*?@^$]/.test(t) && !PALABRA_NUMERADA.test(t)
   if (/^\d{4,}$/.test(t)) return true
+  // `password: next2`, el nombre de otra cosa.
+  if (signo === 'suelto' && !v.citado && /^\p{Ll}+\d$/u.test(t)) return false
   if (/\p{L}/u.test(t) && /[\d!#%&*+?@^~$]/.test(t)) return t.length >= 5
   // De solo letras: solo si está claro que es un valor (`password=caballo`, `password: "caballo"`).
-  return (signo === 'pegado' || (v.citado && signo === 'suelto')) && /^\p{L}{6,}$/u.test(t)
+  if (signo === 'solo' && !v.citado) return /^\p{L}\p{Ll}{5,}$/u.test(t)
+  return (signo === 'pegado' || (v.citado && signo !== 'frase')) && /^\p{L}{6,}$/u.test(t)
 }
 
 // ---------- Las reglas ----------
@@ -119,6 +150,46 @@ const NOMBRES_EN_FRASE =
   'contrase[ñn]as?|password|passwd|passphrase|passcode|pass|clave|llave|token|secreto|secret|api[ -]?key|credenciales'
 const resto = (m: RegExpMatchArray) =>
   (m.input ?? '').slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 300)
+
+/** Si el nombre y el valor están solos en su renglón, como en una configuración; con una coma al final es código. */
+function solos(m: RegExpMatchArray, v: Valor): boolean {
+  const texto = m.input ?? ''
+  const desde = m.index ?? 0
+  const antes =
+    texto
+      .slice(Math.max(0, desde - 80), desde)
+      .split('\n')
+      .at(-1) ?? ''
+  const despues = resto(m).split('\n')[0] ?? ''
+  return /^[\s>*+-]*["'`]?$/.test(antes) && !m[0].includes('\n') && despues.replace(/\.?\s*$/, '') === v.texto
+}
+
+const celdas = (fila: string) =>
+  fila
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split('|')
+    .map((c) => c.trim())
+/** Una fila de una tabla con una clave bajo su columna: «Contraseña», «Clave de acceso». */
+function claveEnLaTabla(m: RegExpMatchArray): boolean {
+  const arriba = (m.input ?? '')
+    .slice(Math.max(0, (m.index ?? 0) - 10_000), m.index)
+    .split('\n')
+    .reverse()
+  const raya = arriba.findIndex((l) => l !== '' && !l.trim().startsWith('|'))
+  const tabla = (raya < 0 ? arriba : arriba.slice(0, raya)).filter((l) => l !== '')
+  const i = tabla.findIndex((l) => /^[\s|:-]+$/.test(l) && l.includes('-'))
+  const titulos = celdas(tabla[i + 1] ?? '')
+  if (i < 0) return false
+  return celdas(m[0]).some((c, n) => {
+    const nombre = new RegExp(`(?<![\\p{L}\\p{N}])(?:${NOMBRES_EN_FRASE})(?![\\p{L}\\p{N}])`, 'iu').exec(
+      titulos[n] ?? '',
+    )
+    const clase = nombre && claseDe(nombre[0].replace(/\s/g, '_'))
+    const v = clase && valorDe(c)
+    return !!clase && !!v && esClave(clase, v, 'suelto')
+  })
+}
 
 /** Lo que dice un `Basic …`: `usuario:clave` en base64. */
 const enBase64 = (t: string) => Buffer.from(t, 'base64').toString('latin1')
@@ -178,7 +249,7 @@ export const REGLAS_DE_CLAVE: readonly ReglaDeClave[] = [
       const clase = claseDe(m.groups?.nombre ?? '')
       const signo = m.groups?.signo ?? ''
       const v = clase && valorDe(resto(m), signo === '=')
-      return !!clase && !!v && esClave(clase, v, signo === '=' ? 'pegado' : 'suelto')
+      return !!clase && !!v && esClave(clase, v, signo === '=' ? 'pegado' : solos(m, v) ? 'solo' : 'suelto')
     },
   },
   // En una frase: «La clave es …», «la contraseña del servidor es: …».
@@ -188,18 +259,29 @@ export const REGLAS_DE_CLAVE: readonly ReglaDeClave[] = [
       'giu',
     ),
     vale: (m) => {
+      // `password: …`, sin nada en el medio, ya lo miró la regla de arriba.
+      if (/^\S+\s*[:=][\s*]*$/.test(m[0])) return false
       const clase = claseDe((m.groups?.nombre ?? '').replace(/\s/g, '_'))
       const v = clase && valorDe(resto(m))
       return !!clase && !!v && esClave(clase, v, 'frase')
     },
   },
-  // Al lado: «entra con la contraseña Perro2024», «clave `Tr0mp0`».
+  { re: /^[ \t]*\|[^\n]{3,2000}$/gm, vale: claveEnLaTabla },
+  // Al lado: «entra con la contraseña Perro2024», «cambié la clave por `Tr0mp0`».
   {
-    re: /(?<![\p{L}\p{N}])(?<nombre>contrase[ñn]a|password|passphrase|clave|llave|token|credenciales)["'`*]*\s+/giu,
+    re: /(?<![\p{L}\p{N}])(?<nombre>contrase[ñn]a|password|passphrase|passcode|clave|llave|token|credenciales)["'`*]*(?:\s+(?:nueva|vieja|actual|temporal|anterior))?\s+(?:(?:por|a|como|con|de|to|with|as)\s+)?/giu,
     vale: (m) => {
       const clase = claseDe(m.groups?.nombre ?? '')
       const v = clase && valorDe(resto(m))
       return !!clase && !!v && esClave(clase, v, 'nada')
+    },
+  },
+  // Al revés: «usa Perro2024 como contraseña», «Perro2024 es la clave».
+  {
+    re: /(?<![^\s"'`«“*(])(?<valor>[^\s"'`«»“”*()]{6,60})["'`»”*)]*\s+(?:como|es|era|fue|de|is|as|was)\s+(?:(?:la|el|mi|su|tu|una|the|my|a)\s+)?(?:nueva\s+)?(?:contrase[ñn]a|password|clave|passphrase)(?![\p{L}\p{N}])/giu,
+    vale: (m) => {
+      const texto = m.groups?.valor ?? ''
+      return !esEjemplo(texto) && !esCodigo(texto) && mezclado(texto)
     },
   },
   // En la consola: `--password …`, `-u usuario:clave`, `sshpass -p …`, `mysql -p…`.
@@ -218,6 +300,11 @@ export const REGLAS_DE_CLAVE: readonly ReglaDeClave[] = [
   {
     re: /\b(?:sshpass|mysql|mysqldump|mariadb)\b[^\n|]{0,300}?\s-p ?["']?(?<valor>[^\s"'<$-][^\s"'<$]{4,})/g,
     vale: (m) => !esEjemplo(m.groups?.valor ?? '') && (/^sshpass/.test(m[0]) || !/\s-p /.test(m[0])),
+  },
+  {
+    // `docker login -u pepe -p …`.
+    re: /\blogin\b[^\n|]{0,300}?\s-p[ =]?["']?(?<valor>[^\s"'<$`-][^\s"'<$`]{4,})/g,
+    vale: (m) => !esEjemplo(m.groups?.valor ?? ''),
   },
   {
     re: /(?<![\p{L}\p{N}])PIN["'`*]*(?:\s+(?:de|del|para|the|for|la|el)(?:\s+[\p{L}\p{N}]+){1,4}?)?\s*(?:[:=]|\s(?:es|is|fue|era))?[\s:*"'`«]*\d{4,8}(?!\d)/giu,
