@@ -201,6 +201,9 @@ test('una IA suma una entrada desde un proyecto y otro la encuentra; dos Iridium
     await comoLaIa(uno.app, 'biblioteca_guardar', { entrada: ruta, texto: texto('Ronda.'), porque }),
   ).toContain(`Entró \`${ruta}\``)
   expect(await comoLaIa(uno.app, 'biblioteca_buscar', { texto: 'zarzuela' }, 'Beta Azul')).toContain(ruta)
+  // La sección lee la carpeta al entrar.
+  await uno.win.keyboard.press('Control+1')
+  await uno.win.keyboard.press('Control+4')
   await expect(uno.win.locator('.bi-fila', { hasText: 'Zarzuela de prueba' })).toBeVisible()
 
   await cp(join(base, 'datos', 'config.json'), join(base, 'datos-2', 'config.json'))

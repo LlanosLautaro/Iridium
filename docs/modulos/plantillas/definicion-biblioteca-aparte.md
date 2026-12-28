@@ -147,7 +147,7 @@ Iridium mira `biblioteca.json` cuando mira si hay versión nueva (al abrir y cad
 ## Los pasos
 1. **A su carpeta (hecho, PL-I23):** la semilla, `**Resumen:**`, la puerta, el escritor con versiones y la mudanza. La sección se ve igual que hoy.
 2. **Las maquetas (hechas, PL-I24; se aprueban en Q-589)** de Cambios, las versiones de una entrada, la versión nueva que espera y Publicar.
-3. **Que la escriban las IA:** `biblioteca_guardar`, que entra directo, y que dos Iridium abiertos sobre la misma carpeta no se pisen (hecho, PL-I25). Falta Cambios y las versiones en la sección, con Q-589; ahí también, que una sin probar se note en la lista y que borrar avise cuáles la nombran.
+3. **Que la escriban las IA:** `biblioteca_guardar`, que entra directo, y que dos Iridium abiertos sobre la misma carpeta no se pisen (hecho, PL-I25). Falta Cambios y las versiones en la sección, con Q-589; ahí también, que una sin probar se note en la lista que borrar avise cuáles la nombran, y que la lista abierta se ponga al día sola: hoy lee la carpeta al entrar en la sección.
 4. **El zip:** Publicar, bajar y la comparación de tres; la semilla sale del repo.
 
 ## Fuera de alcance
