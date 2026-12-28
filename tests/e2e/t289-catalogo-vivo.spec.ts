@@ -26,7 +26,7 @@ test.beforeEach(async () => {
     ...process.env,
     IRIDIUM_DATOS: datos,
     IRIDIUM_CLAUDE: join(base, '.claude'),
-    IRIDIUM_BIBLIOTECA: resolve('recursos/plugins/iridium/skills/biblioteca'),
+    IRIDIUM_BIBLIOTECA: resolve('recursos/biblioteca'),
     IRIDIUM_MOTOR: 'falso',
     IRIDIUM_REVISION: 'no',
   } as Record<string, string>

@@ -19,7 +19,7 @@ import {
 import { abrirEntradaBiblioteca, cuerpoDeEntrada, leerBibliotecaVista } from '../src/main/app/biblioteca'
 import { CSS_ESCENA, CSS_TARJETA, ESCENAS } from '../src/renderer/secciones/biblioteca/escenas'
 
-const REAL = join('recursos', 'plugins', 'iridium', 'skills', 'biblioteca')
+const REAL = join('recursos', 'biblioteca')
 const HOY = new Date(2026, 11, 2)
 
 const entrada = (cambio: Partial<EntradaVista>): EntradaVista => ({
@@ -174,13 +174,14 @@ describe('lo que falla', () => {
     }
     return dir
   }
-  it('sin la carpeta o sin el índice: no se encontró', async () => {
+  it('sin la carpeta: no se encontró; lo de `.iridium` no son entradas', async () => {
     expect(await leerBibliotecaVista(join(tmpdir(), 'no-existe-la-biblioteca'))).toEqual({ tipo: 'falta' })
-    expect(await leerBibliotecaVista(armar({ 'recetas/a.md': '# A\n' }))).toEqual({ tipo: 'falta' })
+    const c = armar({ 'recetas/a.md': '# A\n', '.iridium/nuevas/recetas/a.md': '# B\n' })
+    const r = await leerBibliotecaVista(c)
+    expect(r.tipo === 'ok' && r.entradas.map((e) => e.ruta)).toEqual(['recetas/a.md'])
   })
   it('una entrada mal escrita sale con lo que marca el control y se puede abrir', async () => {
     const c = armar({
-      'SKILL.md': '# Índice\n- `recetas/a.md`: algo.\n',
       'recetas/a.md': 'sin título\n\nTexto.\n',
     })
     const r = await leerBibliotecaVista(c)
@@ -191,15 +192,15 @@ describe('lo que falla', () => {
     expect(abierta.tipo).toBe('ok')
   })
   it('una entrada que ya no está dice cuál', async () => {
-    const c = armar({ 'SKILL.md': '# Índice\n' })
+    const c = armar({ 'recetas/nota.txt': '' })
     expect(await abrirEntradaBiblioteca(c, 'recetas/otra.md')).toEqual({
       tipo: 'error',
       texto: 'La entrada recetas/otra.md ya no está en la biblioteca.',
     })
   })
   // Paso 8 (calidad): los casos raros.
-  it('una biblioteca con su índice y sin entradas se lee vacía (la vista lo dice, no es «no se encontró»)', async () => {
-    expect(await leerBibliotecaVista(armar({ 'SKILL.md': '# Índice\n' }))).toEqual({
+  it('una biblioteca sin entradas se lee vacía (la vista lo dice, no es «no se encontró»)', async () => {
+    expect(await leerBibliotecaVista(armar({ 'recetas/nota.txt': '' }))).toEqual({
       tipo: 'ok',
       entradas: [],
     })
@@ -207,7 +208,6 @@ describe('lo que falla', () => {
   it('una entrada guardada con BOM (el Bloc de notas) tiene su título y su cuerpo empieza después de los datos', async () => {
     const bom = String.fromCharCode(0xfeff)
     const c = armar({
-      'SKILL.md': '# Índice\n- `recetas/a.md`: algo.\n',
       'recetas/a.md': `${bom}# La receta A\r\n\r\n**Clase:** receta\r\n\r\nPrimer párrafo.\r\n`,
     })
     const r = await leerBibliotecaVista(c)
@@ -220,7 +220,6 @@ describe('lo que falla', () => {
   })
   it('una fecha que no existe no se muestra y el control la marca', async () => {
     const c = armar({
-      'SKILL.md': '# Índice\n- `recetas/a.md`: algo.\n',
       'recetas/a.md': '# A\n\n**Clase:** receta\n**Revisada:** 2026-13-45\n\nTexto.\n',
     })
     const r = await leerBibliotecaVista(c)
@@ -231,7 +230,6 @@ describe('lo que falla', () => {
   })
   it('un enlace que no es de la web no es enlace y el HTML crudo queda como texto', async () => {
     const c = armar({
-      'SKILL.md': '# Índice\n- `recetas/a.md`: algo.\n',
       'recetas/a.md': '# A\n\n[mal](javascript:alert(1)) y [archivo](file:///C:/x) y <b>crudo</b>\n',
     })
     const abierta = await abrirEntradaBiblioteca(c, 'recetas/a.md')
@@ -241,7 +239,7 @@ describe('lo que falla', () => {
   })
   it('el cuerpo deja afuera solo el título y los datos', () => {
     const t =
-      '# T\n\n**Clase:** guía\n**Para:** todos\n**Revisada:** 2026-01-01\n\nPrimer párrafo.\n\n## Más\n'
+      '# T\n\n**Resumen:** algo.\n**Clase:** guía\n**Para:** todos\n**Revisada:** 2026-01-01\n\nPrimer párrafo.\n\n## Más\n'
     expect(cuerpoDeEntrada(t)).toBe('Primer párrafo.\n\n## Más')
   })
 })

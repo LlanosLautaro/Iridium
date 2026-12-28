@@ -128,7 +128,7 @@ export interface CarpetasIridium {
    * Las de antes que faltan en `.iridium` (sueltas en la carpeta de proyectos, o en otra carpeta de Iridium): se ofrece
    * mudarlas y, mientras tanto, se usan ellas. null si no hay nada para mudar.
    */
-  mudanza: { ideas: string | null; skills: string | null } | null
+  mudanza: { ideas: string | null; skills: string | null; biblioteca: string | null } | null
 }
 
 export type ListaProyectos =
@@ -568,6 +568,8 @@ export const CARPETA_GENERAL = 'Ideas'
  * propias, instaladas como enlaces en `%USERPROFILE%\.claude\skills`.
  */
 export const CARPETA_SKILLS = 'Skills'
+/** La carpeta de la biblioteca, en la carpeta Iridium (D-429). */
+export const CARPETA_BIBLIOTECA = 'Biblioteca'
 
 /** La carpeta del tema propio (T-75, D-134), dentro de la carpeta Iridium: `tema.css`, su guía y las reglas para la IA. */
 export const CARPETA_TEMA = 'Tema'

@@ -105,7 +105,7 @@ describe('los pedidos al proyecto de Iridium', () => {
     const pedidas: string[] = []
     const ctx = contextoMcp(alfa, {
       version: '1.0.0',
-      biblioteca: raiz,
+      biblioteca: async () => raiz,
       numerar: async (carpeta) => {
         pedidas.push(carpeta)
         return 'T-310'

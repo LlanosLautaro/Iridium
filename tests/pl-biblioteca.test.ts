@@ -1,12 +1,14 @@
-// Frente Biblioteca (D-216, D-228, PL-I3): la skill `biblioteca` del complemento de Iridium, con su índice y una entrada
-// por tema. Cada entrada dice su clase, para qué proyectos vale, cuándo se aplica, su fuente y cuándo se revisó; el
-// índice nombra todas y ninguna de más; el framework la nombra donde se usa. El control lo marca (D-086).
+// Frente Biblioteca (D-216, D-228, D-429, PL-I3, PL-I23): las entradas que viajan con la app (`recursos/biblioteca`), una
+// por tema, y la skill `biblioteca`, que es la puerta. Cada entrada dice su línea del índice, su clase, para qué
+// proyectos vale, cuándo se aplica, su fuente y cuándo se revisó; el framework la nombra donde se usa. El control lo
+// marca (D-086).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  entradasDelIndice,
+  enOrden,
   leerEntrada,
+  ORDEN_DE_ENTRADAS,
   problemaDePara,
   revisarBiblioteca,
 } from '../src/main/core/biblioteca'
@@ -15,7 +17,7 @@ import { buscarEntradas, valePara } from '../src/main/core/mcp-iridium'
 
 const SKILLS = join('recursos', 'plugins', 'iridium', 'skills')
 const MARCO = join(SKILLS, 'iridium')
-const BIBLIOTECA = join(SKILLS, 'biblioteca')
+const BIBLIOTECA = join('recursos', 'biblioteca')
 
 function mds(dir: string): string[] {
   return readdirSync(dir).flatMap((a) => {
@@ -24,10 +26,11 @@ function mds(dir: string): string[] {
   })
 }
 
-const entradasReales = mds(BIBLIOTECA)
-  .map((r) => ({ ruta: relative(BIBLIOTECA, r).replace(/\\/g, '/'), texto: readFileSync(r, 'utf8') }))
-  .filter((e) => e.ruta !== 'SKILL.md')
-const indiceReal = readFileSync(join(BIBLIOTECA, 'SKILL.md'), 'utf8')
+const entradasReales = mds(BIBLIOTECA).map((r) => ({
+  ruta: relative(BIBLIOTECA, r).replace(/\\/g, '/'),
+  texto: readFileSync(r, 'utf8'),
+}))
+const puerta = readFileSync(join(SKILLS, 'biblioteca', 'SKILL.md'), 'utf8')
 
 function todos(dir: string): string[] {
   return readdirSync(dir).flatMap((a) => {
@@ -45,6 +48,7 @@ const buena = (clase = 'guía', extra = '') =>
   [
     '# Una entrada',
     '',
+    '**Resumen:** qué resuelve. Todos.',
     `**Clase:** ${clase}`,
     '**Para:** app, herramienta · escritorio (Electron), página',
     '**Se aplica:** siempre.',
@@ -55,15 +59,40 @@ const buena = (clase = 'guía', extra = '') =>
     '## Dónde buscar más',
     '- Algo: https://ejemplo.com',
   ].join('\n')
-const INDICE = '# Índice\n\n- `diseno/una.md`: qué resuelve. Todos.\n'
-const textos = (e: { ruta: string; texto: string }[], indice: string | null = INDICE) =>
-  revisarBiblioteca(indice, e).map((p) => `${p.archivo}${p.linea ? `:${p.linea}` : ''} ${p.texto}`)
+const textos = (e: { ruta: string; texto: string }[]) =>
+  revisarBiblioteca(e).map((p) => `${p.archivo}${p.linea ? `:${p.linea}` : ''} ${p.texto}`)
 
 describe('la biblioteca de Iridium', () => {
-  it('es una skill del complemento, con su nombre y para qué sirve', () => {
+  it('la skill es la puerta: su nombre, cuándo mirarla, el conector, la carpeta y cómo es una entrada', () => {
     // En una copia en paralelo nueva, git lo escribe con CRLF (core.autocrlf).
-    expect(indiceReal).toMatch(/^---\r?\nname: biblioteca\r?\ndescription: \S/)
-    expect(indiceReal).toContain('antes de armar las pruebas')
+    expect(puerta).toMatch(/^---\r?\nname: biblioteca\r?\ndescription: \S/)
+    for (const dice of [
+      'antes de armar las pruebas',
+      '`biblioteca_buscar`',
+      '`biblioteca_leer`',
+      '`IRIDIUM_CARPETA_BIBLIOTECA`',
+      '## Cómo es una entrada',
+      '**Resumen:**',
+    ])
+      expect(puerta).toContain(dice)
+    // Corta, y sin ninguna entrada al lado: se quedarían viejas.
+    expect(puerta.length).toBeLessThan(8000)
+    expect(readdirSync(join(SKILLS, 'biblioteca'))).toEqual(['SKILL.md'])
+  })
+
+  it('el índice se arma con el Resumen de cada una, en un orden que nombra solo entradas que están', () => {
+    for (const e of entradasReales) expect(leerEntrada(e.texto).resumen, e.ruta).toMatch(/\S{3}/)
+    const rutas = entradasReales.map((e) => e.ruta)
+    for (const r of ORDEN_DE_ENTRADAS) expect(rutas).toContain(r)
+    expect(new Set(ORDEN_DE_ENTRADAS).size).toBe(ORDEN_DE_ENTRADAS.length)
+    const mezcladas = ['juegos/zeta.md', 'varios/x.md', 'juegos/motor.md', 'recetas/b.md', 'juegos/alfa.md']
+    expect(enOrden(mezcladas.map((ruta) => ({ ruta }))).map((e) => e.ruta)).toEqual([
+      'recetas/b.md',
+      'juegos/motor.md',
+      'juegos/alfa.md',
+      'juegos/zeta.md',
+      'varios/x.md',
+    ])
   })
 
   it('trae las recetas, las guías de diseño, la parte de juegos y dónde buscar, sin nada mal escrito', () => {
@@ -96,13 +125,13 @@ describe('la biblioteca de Iridium', () => {
     ]
     expect(entradasReales.map((e) => e.ruta)).toEqual(expect.arrayContaining(base))
     const conTexto = archivosReales.map((ruta) => ({ ruta, texto: leer(ruta) }))
-    expect(revisarBiblioteca(indiceReal, entradasReales, conTexto)).toEqual([])
+    expect(revisarBiblioteca(entradasReales, conTexto)).toEqual([])
   })
 
   it('un archivo de una entrada va en la carpeta con su nombre y la entrada lo nombra (D-370)', () => {
     const catalogo = (extra: string) => ({ ruta: 'diseno/una.md', texto: buena('catálogo', extra) })
     const con = (texto: string, archivos: string[]) =>
-      revisarBiblioteca(INDICE, [catalogo(texto)], archivos).map((p) => `${p.archivo} ${p.texto}`)
+      revisarBiblioteca([catalogo(texto)], archivos).map((p) => `${p.archivo} ${p.texto}`)
     expect(con('El archivo: `diseno/una/azul.css`.\n', ['diseno/una/azul.css'])).toEqual([])
     expect(con('', ['diseno/una/azul.css'])).toEqual([
       'diseno/una.md no nombra `diseno/una/azul.css`, que está en su carpeta: cada archivo se nombra en su entrada, con su ruta',
@@ -118,7 +147,6 @@ describe('la biblioteca de Iridium', () => {
     const ruta = 'diseno/una/azul.css'
     const con = (texto: string) =>
       revisarBiblioteca(
-        INDICE,
         [{ ruta: 'diseno/una.md', texto: buena('catálogo', `El archivo: \`${ruta}\`.\n`) }],
         [{ ruta, texto }],
       ).map((p) => `${p.archivo} ${p.texto}`)
@@ -281,8 +309,7 @@ describe('la biblioteca de Iridium', () => {
 
   it('en un proyecto de tipo juego, el conector encuentra cada tema en su entrada', () => {
     const entradas = entradasReales.map((e) => {
-      const { titulo, clase, para, seAplica } = leerEntrada(e.texto)
-      const resumen = new RegExp(`^- \`${e.ruta}\`: (.*)$`, 'm').exec(indiceReal)?.[1] ?? null
+      const { titulo, clase, para, seAplica, resumen } = leerEntrada(e.texto)
       return { ruta: e.ruta, titulo: titulo ?? '', clase, para, seAplica, resumen, texto: e.texto }
     })
     const primera = (texto: string) =>
@@ -407,7 +434,7 @@ describe('el control de la biblioteca', () => {
       'diseno/una.md termina con `## Dónde buscar más` y de uno a tres enlaces',
     ])
     const fuentes = buena('fuentes').replace(/## Dónde buscar más[\s\S]*$/, '')
-    expect(textos([{ ruta: 'fuentes/una.md', texto: fuentes }], '- `fuentes/una.md`: x.')).toEqual([])
+    expect(textos([{ ruta: 'fuentes/una.md', texto: fuentes }])).toEqual([])
   })
 
   it('Para: todos o los tipos, y después cómo corre', () => {
@@ -417,7 +444,7 @@ describe('el control de la biblioteca', () => {
     expect(problemaDePara('app · móvil')).toMatch(/no «móvil»/)
   })
 
-  it('el índice que nombra de más o de menos, una entrada fuera de un área y una que creció de más', () => {
+  it('una entrada sin su línea del índice, una fuera de un área y una que creció de más', () => {
     const larga = `${buena()}\n${'línea\n'.repeat(300)}`
     expect(
       textos([
@@ -428,35 +455,29 @@ describe('el control de la biblioteca', () => {
     ).toEqual([
       'suelta.md la entrada va en la carpeta de su área (recetas, diseno, desarrollo, juegos, fuentes)',
       'varios/x.md la entrada va en la carpeta de su área (recetas, diseno, desarrollo, juegos, fuentes)',
-      'SKILL.md:3 nombra `diseno/una.md`, que no existe',
-      'SKILL.md no nombra `diseno/otra.md`: cada entrada lleva su línea',
-      'SKILL.md no nombra `suelta.md`: cada entrada lleva su línea',
-      'SKILL.md no nombra `varios/x.md`: cada entrada lleva su línea',
+    ])
+    expect(textos([{ ruta: 'diseno/una.md', texto: buena().replace(/^\*\*Resumen:.*\n/m, '') }])).toEqual([
+      'diseno/una.md faltan sus datos de arriba: **Resumen:**',
     ])
     expect(textos([{ ruta: 'diseno/una.md', texto: larga }])).toEqual([
       'diseno/una.md tiene 312 líneas; con más de 300, se parte en dos',
     ])
-    expect(textos([], null)).toEqual(['SKILL.md falta el índice de la biblioteca'])
-  })
-
-  it('el índice cuenta solo las líneas de lista que empiezan con un archivo', () => {
-    expect(
-      entradasDelIndice('- `recetas/a.md`: x\n  - `recetas/b.md`\nTexto `diseno/c.md`').map((e) => e.archivo),
-    ).toEqual(['recetas/a.md'])
+    expect(textos([])).toEqual([])
   })
 
   it('corre en el control, con la ruta del repo, solo donde está la biblioteca', () => {
     const base = { estados: [], trabajo: null, respuestas: new Map(), documentos: [], frentes: [] }
     expect(correrControl(base).filter((a) => a.regla === 'biblioteca')).toEqual([])
-    const avisos = correrControl({ ...base, biblioteca: { indice: INDICE, entradas: [] } }).filter(
+    const rota = { ruta: 'diseno/una.md', texto: buena().replace(/^# .*/, 'Sin título') }
+    const avisos = correrControl({ ...base, biblioteca: { entradas: [rota] } }).filter(
       (a) => a.regla === 'biblioteca',
     )
     expect(avisos).toEqual([
       {
         regla: 'biblioteca',
-        archivo: 'recursos/plugins/iridium/skills/biblioteca/SKILL.md',
-        linea: 3,
-        texto: 'nombra `diseno/una.md`, que no existe',
+        archivo: 'recursos/biblioteca/diseno/una.md',
+        linea: 1,
+        texto: 'la entrada empieza con su título: `# …`',
       },
     ])
   })
@@ -474,7 +495,7 @@ describe('el framework apunta a la biblioteca', () => {
 
   it('un juego va a la parte Juegos de la biblioteca desde su método, que nombra todas sus entradas (T-149, D-403)', () => {
     const seccion = readFileSync(join(MARCO, 'referencias', 'juego.md'), 'utf8')
-    const entradas = mds(join(MARCO, '..', 'biblioteca', 'juegos'))
+    const entradas = mds(join(BIBLIOTECA, 'juegos'))
     expect(entradas.length).toBeGreaterThanOrEqual(15)
     // Las páginas generales no se nombran una por una: las trae la regla de la sección (T-377).
     expect(seccion).toContain('de clase `tema`')
@@ -514,22 +535,23 @@ describe('el framework apunta a la biblioteca', () => {
     const citas = mds(MARCO)
       .filter((a) => !a.endsWith('novedades.md')) // las novedades viejas son historia
       .flatMap((a) => [
-        ...readFileSync(a, 'utf8').matchAll(
-          /`(?:\.\.\/biblioteca\/)?((?:recetas|diseno|desarrollo|juegos|fuentes)\/[\w-]+\.md)`/g,
-        ),
+        ...readFileSync(a, 'utf8').matchAll(/`((?:recetas|diseno|desarrollo|juegos|fuentes)\/[\w-]+\.md)`/g),
       ])
       .map((m) => m[1] ?? '')
     expect(citas.length).toBeGreaterThan(0)
+    // Las entradas ya no están al lado del framework (D-429).
+    for (const a of mds(MARCO).filter((x) => !x.endsWith('novedades.md')))
+      expect(readFileSync(a, 'utf8'), a).not.toContain('../biblioteca/')
     for (const c of citas) expect(existsSync(join(BIBLIOTECA, c)), c).toBe(true)
   })
 
   it('los hitos 4 y 6 mandan a la guía de dirección, y el 6 trae el movimiento en el sistema', () => {
     const ux = readFileSync(join(MARCO, 'referencias', '04-ux.md'), 'utf8')
     const ui = readFileSync(join(MARCO, 'referencias', '06-ui.md'), 'utf8')
-    expect(ux).toContain('`../biblioteca/diseno/direccion.md`')
-    expect(ux).toContain('`../biblioteca/diseno/estilos.md`')
+    expect(ux).toContain('`diseno/direccion.md`')
+    expect(ux).toContain('`diseno/estilos.md`')
     expect(ui).toContain('`diseno/movimiento.md`')
-    expect(ui).toContain('`../biblioteca/diseno/direccion.md`')
+    expect(ui).toContain('`diseno/direccion.md`')
     expect(ui).toContain('**Movimiento.**')
     expect(ui).toMatch(/`--dur-<uso>`/)
     expect(ui).toContain('prefers-reduced-motion: reduce')
@@ -539,13 +561,16 @@ describe('el framework apunta a la biblioteca', () => {
   it('06-ui.md deja el repaso en la biblioteca y conserva la sección que citan los demás', () => {
     const ui = readFileSync(join(MARCO, 'referencias', '06-ui.md'), 'utf8')
     expect(ui).toContain('## Repaso antes de mostrar una maqueta')
-    expect(ui).toContain('`../biblioteca/diseno/repaso-de-maquetas.md`')
+    expect(ui).toContain('`diseno/repaso-de-maquetas.md`')
     expect(ui).not.toContain('- **Lo que sobra:**')
   })
 
-  it('el armado lleva el complemento entero, con la biblioteca', () => {
-    expect(readFileSync(join('tools', 'armar-plugins.mjs'), 'utf8')).toContain(
-      "join('recursos', 'plugins', 'iridium')",
-    )
+  it('el armado lleva el complemento entero y, aparte, la biblioteca', () => {
+    const armado = readFileSync(join('tools', 'armar-plugins.mjs'), 'utf8')
+    expect(armado).toContain("join('recursos', 'plugins', 'iridium')")
+    expect(armado).toContain("join('recursos', 'biblioteca')")
+    const app = readFileSync('electron-builder.yml', 'utf8')
+    expect(app).toMatch(/- from: out\/biblioteca\r?\n {4}to: biblioteca/)
+    expect(app).toContain("'!out/biblioteca/**'")
   })
 })

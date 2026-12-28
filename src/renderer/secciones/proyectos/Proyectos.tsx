@@ -78,7 +78,7 @@ function useEnlacesPorVer(cambio: unknown): ReadonlyMap<string, PorVerDeProyecto
 }
 
 /**
- * La mudanza (D-083, D-087): Ideas y Skills siguen donde estaban antes (en otra carpeta de Iridium). Mover las lleva a `.iridium`, después de confirmarlo.
+ * La mudanza (D-083, D-087): Ideas, Skills y la Biblioteca siguen donde estaban antes (en otra carpeta de Iridium). Mover las lleva a `.iridium`, después de confirmarlo.
  */
 function Mudanza({ lista }: { lista: ListaProyectos }) {
   const ponerLista = usarEstado((s) => s.ponerLista)
@@ -92,7 +92,9 @@ function Mudanza({ lista }: { lista: ListaProyectos }) {
         {resultado}
       </p>
     ) : null
-  const nombres = [mudanza.ideas, mudanza.skills].filter((r) => r !== null).map((r) => r.split(/[\\/]/).pop())
+  const nombres = [mudanza.ideas, mudanza.skills, mudanza.biblioteca]
+    .filter((r) => r !== null)
+    .map((r) => r.split(/[\\/]/).pop() ?? '')
   const mover = async () => {
     setMoviendo(true)
     setResultado(null)
@@ -113,10 +115,10 @@ function Mudanza({ lista }: { lista: ListaProyectos }) {
       <Icono nombre="carpeta" />
       <div className="cuerpo-recuadro">
         <span>
-          <strong>{nombres.join(' y ')}</strong> {nombres.length > 1 ? 'siguen' : 'sigue'} donde{' '}
-          {nombres.length > 1 ? 'estaban' : 'estaba'} antes. Iridium ahora{' '}
-          {nombres.length > 1 ? 'las guarda' : 'la guarda'} en la carpeta de Iridium, dentro de tus proyectos:{' '}
-          <span className="fija">{carpeta}</span>.
+          <strong>{new Intl.ListFormat('es').format(nombres)}</strong>{' '}
+          {nombres.length > 1 ? 'siguen' : 'sigue'} donde {nombres.length > 1 ? 'estaban' : 'estaba'} antes.
+          Iridium ahora {nombres.length > 1 ? 'las guarda' : 'la guarda'} en la carpeta de Iridium, dentro de
+          tus proyectos: <span className="fija">{carpeta}</span>.
         </span>
         {resultado && <span className="senal rojo">{resultado}</span>}
         <span className="acciones-recuadro">

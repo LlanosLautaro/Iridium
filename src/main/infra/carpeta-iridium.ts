@@ -1,9 +1,10 @@
-// La carpeta Iridium en el disco (D-083): crear Ideas y Skills si faltan, y mudarlas con lo que depende de su ruta
+// La carpeta Iridium en el disco (D-083): crear Ideas y Skills si faltan, decir dónde va la Biblioteca (D-429), y mudarlas con lo que depende de su ruta
 // (los enlaces de las skills propias y las conversaciones de Claude Code).
 import { lstat, mkdir, readdir, readlink, rename, symlink, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { CARPETA_TEMA } from '../../compartido/puente'
 import {
+  CUALES,
   type Cual,
   carpetaDeConversaciones,
   INICIALES,
@@ -26,7 +27,7 @@ export interface CarpetasEnDisco {
 }
 
 /** Crea una de las dos con lo que lleva al empezar. Si ya existe, no toca nada. */
-async function crear(ruta: string, cual: Cual): Promise<void> {
+async function crear(ruta: string, cual: Exclude<Cual, 'biblioteca'>): Promise<void> {
   await mkdir(ruta, { recursive: true })
   for (const [archivo, texto] of Object.entries(INICIALES[cual]))
     await writeFile(join(ruta, archivo), texto, { flag: 'wx' }).catch((e: NodeJS.ErrnoException) => {
@@ -52,8 +53,9 @@ export async function pasarAAgents(ruta: string): Promise<void> {
 }
 
 /**
- * Qué carpeta se usa para Ideas y para Skills: la de `carpeta`; si falta y hay una de antes (en otra carpeta de
- * Iridium, `anteriores`), esa, y se ofrece mudarla; si no hay ninguna, se crea la nueva.
+ * Qué carpeta se usa para Ideas, para Skills y para la Biblioteca: la de `carpeta`; si falta y hay una de antes (en otra carpeta de
+ * Iridium, `anteriores`), esa, y se ofrece mudarla; si no hay ninguna, se crea la nueva. La Biblioteca solo se
+ * dice dónde va: la crea el único que escribe en ella (`infra/biblioteca.ts`).
  */
 export async function prepararCarpetaIridium(
   carpeta: string,
@@ -61,26 +63,27 @@ export async function prepararCarpetaIridium(
   anteriores: string[] = [],
 ): Promise<CarpetasEnDisco> {
   const nuevas = rutasIridium(carpeta)
-  const rutas: Record<Cual, string | null> = { ideas: null, skills: null }
-  const mudanza: Record<Cual, string | null> = { ideas: null, skills: null }
-  for (const cual of ['ideas', 'skills'] as const) {
+  const rutas: Record<Cual, string | null> = { ideas: null, skills: null, biblioteca: null }
+  const mudanza: Record<Cual, string | null> = { ideas: null, skills: null, biblioteca: null }
+  for (const cual of CUALES) {
     let vieja: string | null = null
     for (const posible of anteriores.map((a) => rutasIridium(a)[cual]))
       if (!vieja && (await existeCarpeta(posible))) vieja = posible
     if (await existeCarpeta(nuevas[cual])) rutas[cual] = nuevas[cual]
     else if (vieja) rutas[cual] = mudanza[cual] = vieja
+    else if (cual === 'biblioteca') rutas[cual] = crearSiFalta ? nuevas[cual] : null
     else if (crearSiFalta)
       rutas[cual] = await crear(nuevas[cual], cual).then(
         () => nuevas[cual],
         () => null,
       )
     const ruta = rutas[cual]
-    if (ruta) await pasarAAgents(ruta)
+    if (ruta && cual !== 'biblioteca') await pasarAAgents(ruta)
   }
   const tema = join(carpeta, CARPETA_TEMA)
   return {
     rutas,
-    mudanza: mudanza.ideas || mudanza.skills ? mudanza : null,
+    mudanza: CUALES.some((c) => mudanza[c]) ? mudanza : null,
     tema: (await existeCarpeta(tema)) ? tema : null,
     mascotas: await carpetasDeMascotas(carpeta),
   }

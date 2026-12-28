@@ -1,23 +1,26 @@
-// La biblioteca de Iridium (frente Biblioteca, D-216, D-228): una skill propia en el complemento de Iridium, con su
-// índice (`SKILL.md`) y una entrada por tema en la carpeta de su área. Este lector dice qué datos tiene cada entrada y
-// qué está mal; lo usan el control (en el repo de Iridium) y sus pruebas (D-086).
+// La biblioteca de Iridium (frente Biblioteca, D-216, D-228, D-429): una carpeta con una entrada por tema en la carpeta
+// de su área, y su índice, que no se escribe: se arma con el **Resumen:** de cada una. Este lector dice qué datos tiene
+// cada entrada y qué está mal; lo usan la sección, el conector, el control (en el repo de Iridium) y sus pruebas (D-086).
 
 import { problemaDeMuestra } from '../../compartido/biblioteca'
 import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
 
-export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/plugins/iridium/skills/biblioteca'
+/** Las entradas que viajan con la app: la semilla de la carpeta Biblioteca de cada PC. */
+export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/biblioteca'
 
 export const AREAS = ['recetas', 'diseno', 'desarrollo', 'juegos', 'fuentes'] as const
 /** `tema`: la página general de un tema, de la que salen las demás (T-376). */
 export const CLASES = ['tema', 'receta', 'guía', 'catálogo', 'fuentes'] as const
 const TIPOS: readonly string[] = TIPOS_PROYECTO
 const CORRE = ['escritorio', 'página', 'consola', 'celular']
-const CAMPOS = ['Clase', 'Para', 'Se aplica', 'Fuente', 'Revisada'] as const
+const CAMPOS = ['Resumen', 'Clase', 'Para', 'Se aplica', 'Fuente', 'Revisada'] as const
 /** Más líneas que esto y la entrada se parte en dos. */
 export const MAXIMO_LINEAS = 300
 
 export interface EntradaBiblioteca {
   titulo: string | null
+  /** Su línea en el índice: qué resuelve, cuándo se lee y para qué proyectos vale. */
+  resumen: string | null
   clase: string | null
   para: string | null
   seAplica: string | null
@@ -26,7 +29,7 @@ export interface EntradaBiblioteca {
 }
 
 export interface ProblemaBiblioteca {
-  /** Relativa a la carpeta de la biblioteca, con `/`: `recetas/pruebas-sin-ventanas.md` o `SKILL.md`. */
+  /** Relativa a la carpeta de la biblioteca, con `/`: `recetas/pruebas-sin-ventanas.md`. */
   archivo: string
   /** Desde 1; null si es del archivo entero. */
   linea: number | null
@@ -46,7 +49,7 @@ export function fechaValida(t: string): boolean {
 
 const lineasDe = (t: string) => sinBom(t).split(/\r?\n/)
 
-/** Los datos de arriba de una entrada: el título en la primera línea y los cinco campos debajo, en orden. */
+/** Los datos de arriba de una entrada: el título en la primera línea y los campos debajo, en orden. */
 export function leerEntrada(texto: string): EntradaBiblioteca {
   const lineas = lineasDe(texto)
   const titulo = /^# (\S.*)$/.exec(lineas[0] ?? '')?.[1]?.trim() ?? null
@@ -59,6 +62,7 @@ export function leerEntrada(texto: string): EntradaBiblioteca {
   }
   return {
     titulo,
+    resumen: campo('Resumen'),
     clase: campo('Clase'),
     para: campo('Para'),
     seAplica: campo('Se aplica'),
@@ -83,32 +87,88 @@ export function problemaDePara(para: string): string | null {
   return null
 }
 
-/** Los archivos que nombra el índice (entre comillas invertidas, al empezar una línea de lista). */
-export function entradasDelIndice(indice: string): { archivo: string; linea: number }[] {
-  return lineasDe(indice).flatMap((l, i) => {
-    const m = /^- `([\w-]+\/[\w-]+\.md)`/.exec(l)
-    return m?.[1] ? [{ archivo: m[1], linea: i + 1 }] : []
-  })
+/**
+ * El orden de las entradas dentro de su área, de lo primero que conviene leer a lo último. Una que no está acá va al
+ * final de la suya, por su nombre.
+ */
+export const ORDEN_DE_ENTRADAS: readonly string[] = [
+  'recetas/pruebas-sin-ventanas.md',
+  'recetas/actualizacion-en-esta-pc.md',
+  'recetas/apk-al-celular.md',
+  'recetas/actualizacion-sola.md',
+  'diseno/direccion.md',
+  'diseno/estilos.md',
+  'diseno/movimiento.md',
+  'diseno/repaso-de-maquetas.md',
+  'juegos/disciplinas.md',
+  'juegos/estudio-de-juegos.md',
+  'juegos/diseno-de-juegos.md',
+  'juegos/jugador.md',
+  'juegos/controles-y-sensacion.md',
+  'juegos/niveles.md',
+  'juegos/mundos.md',
+  'juegos/programacion.md',
+  'juegos/graficos.md',
+  'juegos/multijugador.md',
+  'juegos/produccion.md',
+  'juegos/publicar.md',
+  'juegos/borrador-jugable.md',
+  'juegos/motor.md',
+  'juegos/mapas.md',
+  'juegos/mundo.md',
+  'juegos/generar-mundos.md',
+  'juegos/narrativa.md',
+  'juegos/personajes.md',
+  'juegos/historia-y-personajes.md',
+  'juegos/direccion-de-arte.md',
+  'juegos/hacer-el-arte.md',
+  'juegos/entornos.md',
+  'juegos/luz-y-camara.md',
+  'juegos/arte.md',
+  'juegos/animacion.md',
+  'juegos/efectos-visuales.md',
+  'juegos/esqueletos-y-animaciones.md',
+  'juegos/manos-y-armas.md',
+  'juegos/sonido.md',
+  'juegos/musica.md',
+  'juegos/interfaz.md',
+  'juegos/combate.md',
+  'juegos/ia-de-personajes.md',
+  'juegos/naturaleza-y-sistemas.md',
+  'juegos/sonido-y-tension.md',
+  'juegos/sonidos-realistas.md',
+  'juegos/impacto-de-balas-y-golpes.md',
+  'juegos/fluidez-y-guardado.md',
+  'juegos/pruebas-de-un-juego.md',
+  'fuentes/donde-buscar.md',
+]
+
+/** Las entradas en el orden del índice: las áreas como sus filtros y, en cada una, `ORDEN_DE_ENTRADAS`. */
+export function enOrden<T extends { ruta: string }>(entradas: readonly T[]): T[] {
+  const lugar = (ruta: string) => {
+    const area = (AREAS as readonly string[]).indexOf(ruta.split('/')[0] ?? '')
+    const i = ORDEN_DE_ENTRADAS.indexOf(ruta)
+    return (area < 0 ? AREAS.length : area) * 10000 + (i < 0 ? 9999 : i)
+  }
+  return [...entradas].sort((a, b) => lugar(a.ruta) - lugar(b.ruta) || a.ruta.localeCompare(b.ruta))
 }
 
+/** El texto de una entrada sin su línea del índice: esa es un dato aparte, no parte de lo que cuenta. */
+export const sinResumen = (texto: string): string => texto.replace(/^\*\*Resumen:\*\*.*\r?\n/m, '')
+
 /**
- * Revisa la biblioteca: cada entrada con sus datos y en un área, y el índice que nombra todas y ninguna de más.
- * @param entradas los `.md` de la biblioteca salvo el índice, con la ruta relativa a su carpeta.
+ * Revisa la biblioteca: cada entrada con sus datos y en un área.
+ * @param entradas los `.md` de la biblioteca, con la ruta relativa a su carpeta.
  * @param archivos los demás archivos (los `.css` de un catálogo), con la ruta relativa a su carpeta; con su texto, se
  *   revisa además que su muestra se pueda ver.
  */
 export function revisarBiblioteca(
-  indice: string | null,
   entradas: readonly { ruta: string; texto: string }[],
   archivos: readonly (string | { ruta: string; texto: string })[] = [],
 ): ProblemaBiblioteca[] {
   const problemas: ProblemaBiblioteca[] = []
   const mal = (archivo: string, linea: number | null, texto: string) =>
     problemas.push({ archivo, linea, texto })
-  if (indice === null) {
-    mal('SKILL.md', null, 'falta el índice de la biblioteca')
-    return problemas
-  }
   for (const { ruta, texto } of entradas) {
     const area = ruta.split('/')[0] ?? ''
     if (!ruta.includes('/') || !(AREAS as readonly string[]).includes(area)) {
@@ -141,8 +201,9 @@ export function revisarBiblioteca(
       if (enlaces < 1 || enlaces > 3)
         mal(ruta, null, 'termina con `## Dónde buscar más` y de uno a tres enlaces')
     }
-    if (lineas.length > MAXIMO_LINEAS)
-      mal(ruta, null, `tiene ${lineas.length} líneas; con más de ${MAXIMO_LINEAS}, se parte en dos`)
+    const cuantas = lineasDe(sinResumen(texto)).length
+    if (cuantas > MAXIMO_LINEAS)
+      mal(ruta, null, `tiene ${cuantas} líneas; con más de ${MAXIMO_LINEAS}, se parte en dos`)
   }
   const existen = new Set(entradas.map((e) => e.ruta))
   for (const { ruta, texto } of entradas)
@@ -156,12 +217,6 @@ export function revisarBiblioteca(
     const falla = typeof a === 'string' ? null : problemaDeMuestra(a.ruta, a.texto)
     if (entrada && falla) mal(entrada, null, falla)
   }
-  const nombradas = entradasDelIndice(indice)
-  for (const n of nombradas)
-    if (!existen.has(n.archivo)) mal('SKILL.md', n.linea, `nombra \`${n.archivo}\`, que no existe`)
-  const enIndice = new Set(nombradas.map((n) => n.archivo))
-  for (const r of existen)
-    if (!enIndice.has(r)) mal('SKILL.md', null, `no nombra \`${r}\`: cada entrada lleva su línea`)
   return problemas
 }
 

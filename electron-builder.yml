@@ -9,6 +9,7 @@ files:
   - out/**
   - '!out/extension/**'
   - '!out/plugins/**'
+  - '!out/biblioteca/**'
   - package.json
   # De la consola nativa (T-116, I-10) va solo lo que usa Windows x64: sin las versiones de Mac ni de ARM, ni su código
   # fuente y lo que sirve para compilarla (se usa la versión lista, `npmRebuild: false`).
@@ -30,9 +31,12 @@ extraResources:
   # El comando de los números (D-254): Iridium lo copia a sus datos y pone esa carpeta en el PATH de las sesiones.
   - from: recursos/herramientas
     to: herramientas
-  # Los complementos de las conversaciones (D-086): la skill de Iridium y la guía de hitos.
+  # Los complementos de las conversaciones (D-086): el framework y la puerta de la biblioteca.
   - from: out/plugins
     to: plugins
+  # La biblioteca con la que Iridium crea y pone al día la carpeta Biblioteca de cada PC (D-429).
+  - from: out/biblioteca
+    to: biblioteca
   # El repaso de privacidad de la Tienda (T-182, D-295): el 7-Zip para abrir un instalador sin instalarlo y el OCR de
   # las capturas (los arma `tools/armar-tienda.mjs`).
   - from: out/tienda

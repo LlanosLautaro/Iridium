@@ -20,7 +20,7 @@ import { type ServidorMcp, servirMcp } from '../src/main/infra/mcp-iridium'
 import { conectorDeCodex, configDeSesion } from '../src/main/motor/codex'
 import { capacidadesDe, conectoresDeSesion } from '../src/main/motor/sdk'
 
-const BIBLIOTECA = join(process.cwd(), 'recursos', 'plugins', 'iridium', 'skills', 'biblioteca')
+const BIBLIOTECA = join(process.cwd(), 'recursos', 'biblioteca')
 
 const SIN_ANOTAR = { numerar: async () => 'Q-1', frenteDeCopia: async () => null }
 
@@ -290,7 +290,7 @@ describe('lo que responde el conector', () => {
     const carpetas: string[] = []
     const c = contextoMcp('C:\\Proyectos\\Alfa', {
       version: '1',
-      biblioteca: BIBLIOTECA,
+      biblioteca: async () => BIBLIOTECA,
       ...SIN_ANOTAR,
       controlar: async (ruta) => {
         carpetas.push(ruta)
@@ -303,7 +303,7 @@ describe('lo que responde el conector', () => {
     expect(t).toMatch(/docs\/estado\.md:3/)
     const sinFramework = contextoMcp('C:\\Beta', {
       version: '1',
-      biblioteca: BIBLIOTECA,
+      biblioteca: async () => BIBLIOTECA,
       ...SIN_ANOTAR,
       controlar: async () => null,
     })

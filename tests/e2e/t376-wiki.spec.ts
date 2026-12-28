@@ -16,7 +16,7 @@ const ficha = JSON.stringify({
   etiquetas: [],
 })
 const entrada = (titulo: string, clase: string, cuerpo: string) =>
-  `# ${titulo}\n\n**Clase:** ${clase}\n**Para:** juego · escritorio\n**Se aplica:** siempre.\n**Fuente:** propia (D-1)\n` +
+  `# ${titulo}\n\n**Resumen:** algo.\n**Clase:** ${clase}\n**Para:** juego · escritorio\n**Se aplica:** siempre.\n**Fuente:** propia (D-1)\n` +
   `**Revisada:** 2026-12-27\n\n${cuerpo}\n\n## Dónde buscar más\n- Algo: https://ejemplo.com\n`
 
 test.beforeEach(async () => {
@@ -27,8 +27,6 @@ test.beforeEach(async () => {
     'PROYECTOS/.iridium/Skills/.proyecto.json': ficha,
     'PROYECTOS/Alfa/.proyecto.json': ficha,
     'datos/config.json': JSON.stringify({ version: 1, raiz: join(base, 'PROYECTOS') }),
-    'biblioteca/SKILL.md':
-      '# B\n\n- `juegos/mundos.md`: a.\n- `juegos/mapas.md`: b.\n- `juegos/relieve.md`: c.\n',
     'biblioteca/juegos/mundos.md': entrada(
       'Cómo se hacen los mundos',
       'tema',
