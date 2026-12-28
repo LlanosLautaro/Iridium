@@ -183,8 +183,19 @@
 | PL-I23 | La biblioteca en su carpeta, fuera de la app (T-372, E-73) | hecho |
 | PL-I24 | Las maquetas de Cambios, versiones, versión nueva y Publicar (T-372, E-82) | hecho (Q-589 espera tu elección) |
 | PL-I25 | Las IA escriben en la Biblioteca, sin que dos Iridium se pisen (T-372, T-362, E-83) | hecho |
+| PL-I26 | Cerrar lo que quedó de escribir en la Biblioteca (T-372, E-87) | en curso |
 
 ## Log de iteraciones
+### PL-I26 — Cerrar lo que quedó de escribir en la Biblioteca (2026-12-28, T-372, E-87)
+**Criterios (escritos antes de construir):**
+1. Al guardar una entrada no entra ninguna clave con forma reconocible: las que se rechazaban en E-83 («La clave es Tr0mp0Az8l», `clave: …`, `pass=…`, `--password …`, `Authorization: Basic …`, un PIN, `password=…`, `Bearer …`, `https://usuario:clave@…`) y otras formas comunes que se prueben. Dice que es una clave y en qué línea, sin repetirla, y la carpeta no cambia. Límite aceptado: una contraseña de solo letras dentro de una frase («La contraseña es caballogris»).
+2. El código común y los ejemplos no se frenan: `password: z.string().min(8)`, `password = form.password.value`, `https://usuario:clave@ejemplo.com` y otros parecidos entran. Las 49 entradas que trae la app se pueden seguir corrigiendo.
+3. Una entrada nueva que trata lo mismo que otra entra, y la respuesta nombra la otra, también cuando se le parecen por las palabras otras que no tratan lo mismo.
+4. Una fuente de afuera con su enlace y «(MIT)», sin la palabra «licencia», entra. Si falta el enlace o la licencia, el mensaje dice cuál falta y cómo se escribe.
+5. El saludo del chat de la Biblioteca dice que se le puede pedir ahí mismo a la IA que cambie o sume una entrada, en palabras simples. Ningún otro texto de la sección dice que se hace en el proyecto de Iridium.
+6. Con la lista de la Biblioteca abierta, una entrada que una IA suma o corrige con el conector aparece sola, sin salir y volver, en el inicio y dentro de un proyecto. Quedan como estaban lo buscado, el área, el foco y el lugar de la lista.
+7. Con una entrada abierta a mitad de lectura, que se sume otra no mueve nada. Si se corrige la abierta, se ve el texto nuevo y lo que se estaba leyendo sigue a la misma altura. Si se borra, no salta a la lista: queda lo leído, con un aviso.
+
 ### PL-I25 — Las IA escriben en la Biblioteca (2026-12-28, T-372, T-362, E-83)
 **Criterios (escritos antes de construir):**
 1. Una entrada sumada con `biblioteca_guardar` desde un proyecto se encuentra con `biblioteca_buscar` desde otro, sin reiniciar.
