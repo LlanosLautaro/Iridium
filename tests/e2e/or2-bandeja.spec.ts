@@ -169,7 +169,7 @@ test('R-243: lo plegado del final (en pausa, para probar) sale solo en su frente
     '.proyecto.json': ficha,
     'docs/estado.md': estado(preguntas),
     'docs/respuestas/Q-6.md':
-      '# Q-6 — Probá el orden\n\n**Aprobada provisionalmente**\n\n> Procesada el 2026-12-02 → provisional\n',
+      '# Q-6 — Probá el orden\n\n**Opción:** Aprobada provisionalmente\n\n> Procesada el 2026-12-02 → provisional\n',
   })
   const { app, win } = await abrir()
   await win.locator('.tarjeta', { hasText: 'Delta' }).click()
