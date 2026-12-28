@@ -1,7 +1,7 @@
 # Estado del módulo: Preguntas
 
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
-**Última actualización:** 2026-12-21
+**Última actualización:** 2026-12-28
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/` · `src/main/core/comprobado.ts`
 
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-28, lo plegado del final, solo en su frente** (E-84; R-243): con un frente elegido en la Bandeja, «En pausa» y «Para probar con el uso» muestran solo las suyas, con su número, y no aparecen si no hay ninguna; en «Todos» salen todas. Un frente que solo tiene preguntas en pausa sigue sin filtro propio: las suyas se ven en «Todos». Informe: `evidencia/E-84.md`, 4 de 4.
+
 **2026-12-26, una pregunta muestra las imágenes que cita** (T-352, D-424; R-228, R-234): por su ruta con la carpeta, hasta seis, en la Bandeja y en el celular. El control marca la que no está y la prueba cuyo informe tiene capturas y no muestra ninguna. Informe: `evidencia/T-352.md`.
 
 **2026-12-21, citar una pregunta** (T-296, R-216, avance solo): cada pregunta de la Bandeja, también una respondida sin procesar, tiene «Citar» arriba a la derecha; la deja citada en la conversación del proyecto, sin enviar (D-196), para hablarla antes de avanzar. Lo comprobó otra IA (`evidencia/T-296.md`, 5 de 6); se entiende (Q-534): T-296 hecha, R-216 cerrado.
@@ -66,6 +68,7 @@
 - [x] Citar una pregunta de la Bandeja en la conversación del proyecto, para hablarla antes de avanzar (T-296, R-216)
   - [x] Mirar si se entiende «Citar» (T-296, Q-534)
 - [x] Que una pregunta muestre las capturas de lo que te pide mirar, en la Bandeja y en el celular (T-352, D-424)
+- [ ] Que un frente que solo tiene preguntas en pausa, o para probar, también se pueda filtrar (T-390, R-243, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -178,6 +181,14 @@
 - **Hecho:** `compartido/citas.ts` › `citaPregunta` (clave `pregunta:Q-n`, tipo «Pregunta», el título; a una respondida le suma dónde está su respuesta) y el botón en la cabecera de `Pendiente.tsx`, a la derecha (al lado del frente si lo tiene).
 - **Lo comprobó otra IA** (`evidencia/T-296.md`): 5 de 6; el 6 en Q-534.
 - **Pruebas:** `core-citas.test.ts` y de punta a punta `i3-pendientes.spec.ts`, con `test-results/t296-citar-pregunta.png`. `pnpm typecheck` y `pnpm lint` limpios; `pnpm test` (2533) con fallas por tiempo con todo a la vez, que pasan solas.
+- La versión no sube: no cierra un frente.
+
+### E-84 — Lo plegado del final, solo en su frente (2026-12-28)
+- **De dónde:** tu R-243: con un frente elegido en la Bandeja, «En pausa» mostraba también las de los otros.
+- **Criterios** (escritos antes de la comprobación): 1) con un frente elegido, «En pausa» muestra solo las de ese frente, con su número; 2) en un frente sin preguntas en pausa, o en el Núcleo si no tiene, el grupo no aparece; 3) en «Todos» salen todas, con el total; 4) «Para probar con el uso» se comporta igual en los tres casos.
+- **Hecho:** el filtro (`filtros.ts` › `delFiltro`) se aplica antes de armar los grupos, así vale para todos; antes, los dos plegados lo salteaban.
+- **Lo comprobó otra IA** (`evidencia/E-84.md`): 4 de 4.
+- **Pruebas:** `or2-bandeja.spec.ts` › R-243, que falla sin el arreglo (en el Núcleo salían los dos grupos); con él pasan esa y las de `i3-pendientes.spec.ts` (25).
 - La versión no sube: no cierra un frente.
 
 ## Calidad (paso 8, 2026-12-14)

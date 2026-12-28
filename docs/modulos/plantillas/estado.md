@@ -531,16 +531,6 @@
 ### Las pruebas que esperan, por el evaluador — 2026-12-13 (D-347)
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
-## Preguntas abiertas
-- **Q-589 — ¿Construyo Cambios, las versiones y Publicar de la Biblioteca como en estas maquetas?**
-  Tipo: decisión · Frente: Biblioteca
-  Decide: Cómo se ven las cuatro pantallas nuevas de la sección Biblioteca antes de construirlas: los cambios, arriba de la lista (`diseno/pantallas/biblioteca-cambios.html`); las versiones de una entrada y borrarla (`diseno/pantallas/biblioteca-versiones.html`); elegir cuando hay una versión nueva de algo que tocaste (`diseno/pantallas/biblioteca-version-nueva.html`); y Publicar (`diseno/pantallas/biblioteca-publicar.html`). Lo que agregué yo: «Volver a la anterior» está solo en el último cambio de cada entrada, porque en uno más viejo perderías los de después sin darte cuenta; ahí va «Ver sus versiones». Una entrada recién sumada no tiene anterior, así que lleva «Borrar». Y si el repaso frena, puedes pedirle a la IA que lo corrija.
-  Contexto: Lo que hace cada pantalla ya lo elegiste (D-429, D-430, D-435). Cada maqueta tiene abajo una tira punteada, «Solo en la maqueta, ver:», para pasar por sus casos: vacía, con muchos cambios, frenada. La tira no va en la app. Detalle: `modulos/plantillas/definicion-biblioteca-aparte.md` › Lo que ves en la sección Biblioteca.
-  Opciones:
-  A) Sí, así (recomendada: están todos los botones que definimos y entran con el chat al lado) — construyo Cambios y las versiones junto con que tus otras IA editen la biblioteca, y Publicar junto con el zip
-  B) Sí, pero Cambios en una pestaña aparte — la lista de entradas queda arriba como hoy y Cambios va al lado, con un número; ves menos de un vistazo lo que tocaron tus IA
-  C) Cambiar algo antes — me dices qué en la nota, corrijo las maquetas y te las vuelvo a mostrar; las pantallas esperan
-
 ## Próximo paso
 Con Q-589 respondida: Cambios y las versiones en la sección Biblioteca, según sus maquetas (T-372, lo que queda del paso 3 de `definicion-biblioteca-aparte.md`; los datos que falta guardar están en su › Lo que ves en la sección Biblioteca), y después el zip con Publicar, con las reglas de privacidad de `core/biblioteca-guardar.ts`. Mientras tanto pueden ir solos T-380 y T-375. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372 y T-362.

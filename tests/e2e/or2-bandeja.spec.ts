@@ -145,6 +145,66 @@ test('la Bandeja: filtros por frente con su cuenta, solo lo que frena en ámbar 
   await app.close()
 })
 
+test('R-243: lo plegado del final (en pausa, para probar) sale solo en su frente y en Todos, con su número', async () => {
+  const preguntas = `- **Q-1 — ¿Lista o grilla?**
+  Tipo: consulta
+  Contexto: la pantalla principal.
+- **Q-2 — ¿A quién se lo mando?**
+  Tipo: consulta · Frente: Compartir
+  Contexto: la primera versión.
+- **Q-3 — ¿Lo vemos más adelante?**
+  Tipo: consulta · en pausa · Frente: Compartir
+  Contexto: cuando termine Orden.
+- **Q-4 — ¿Y esto otro?**
+  Tipo: consulta · en pausa · Frente: Compartir
+  Contexto: cuando termine Orden.
+- **Q-5 — ¿Por fecha o por nombre?**
+  Tipo: consulta · Frente: Orden
+  Contexto: la lista.
+- **Q-6 — Probá el orden**
+  Tipo: prueba · provisional · Frente: Orden
+  Contexto: con el uso.
+  - [ ] Anda`
+  await proyecto('Delta', {
+    '.proyecto.json': ficha,
+    'docs/estado.md': estado(preguntas),
+    'docs/respuestas/Q-6.md':
+      '# Q-6 — Probá el orden\n\n**Opción:** Aprobada provisionalmente\n\n> Procesada el 2026-12-02 → provisional\n',
+  })
+  const { app, win } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Delta' }).click()
+  const pausa = win.locator('.en-pausa:not(.para-probar)')
+  const probar = win.locator('.para-probar')
+  const elegir = async (nombre: string) => {
+    await win.getByRole('button', { name: nombre }).click()
+    await expect(win.getByRole('button', { name: nombre })).toHaveAttribute('aria-pressed', 'true')
+  }
+
+  // Todos: salen todas.
+  await expect(pausa.locator('summary')).toHaveText(/En pausa\s*2$/)
+  await expect(probar.locator('summary')).toHaveText(/Para probar con el uso\s*1$/)
+
+  // El Núcleo no tiene ninguna: no sale ningún grupo plegado.
+  await elegir('Núcleo 1')
+  await expect(win.locator('.pregunta[data-q="Q-1"]')).toBeVisible()
+  await expect(win.locator('.en-pausa')).toHaveCount(0)
+
+  // Compartir: sus dos en pausa, y nada para probar.
+  await elegir('Compartir 1')
+  await expect(pausa.locator('summary')).toHaveText(/En pausa\s*2$/)
+  await expect(pausa.locator('.pregunta')).toHaveCount(2)
+  await expect(probar).toHaveCount(0)
+
+  // Orden: la suya para probar, y ninguna en pausa.
+  await elegir('Orden 1')
+  await expect(pausa).toHaveCount(0)
+  await expect(probar.locator('summary')).toHaveText(/Para probar con el uso\s*1$/)
+
+  await elegir('Todos 3')
+  await expect(win.locator('.en-pausa .pregunta')).toHaveCount(3)
+  await app.close()
+})
+
 test('R-55: el frente elegido en la Bandeja queda al cambiar de proyecto y al cerrar Iridium', async () => {
   let { app, win } = await abrir()
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()

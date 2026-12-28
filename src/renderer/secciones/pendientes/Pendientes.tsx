@@ -16,7 +16,7 @@ import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Cuenta } from '../../ui/Cuenta'
 import { Icono } from '../../ui/Icono'
 import { comoEstaban } from './cambioAfuera'
-import { aparte, enPausa, filtrosPorFrente, NUCLEO, paraProbar, TODOS } from './filtros'
+import { aparte, delFiltro, enPausa, filtrosPorFrente, paraProbar, TODOS } from './filtros'
 import { Pendiente } from './Pendiente'
 
 // Una a medias se queda en su grupo (R-130, R-131): lo que se escribe o se elige se guarda solo y antes la mandaba al
@@ -127,11 +127,12 @@ export function ListaPendientes({
   const filtros = filtrosPorFrente(pendientes)
   // Si el frente elegido ya no tiene preguntas, vuelve a Todos.
   const elegido = filtros.some((f) => f.clave === filtro) ? filtro : TODOS
-  const delFiltro = (x: PendienteVista) => elegido === TODOS || (x.frente ?? NUCLEO) === elegido
-  const activas = pendientes.filter((x) => !aparte(x) && delFiltro(x)).sort(masNuevaPrimero)
-  const pausadas = pendientes.filter(enPausa).sort(masNuevaPrimero)
-  const aProbar = pendientes.filter(paraProbar).sort(masNuevaPrimero)
-  const vacia = pendientes.length === pausadas.length + aProbar.length
+  // El frente elegido vale para todos los grupos, también los plegados del final (R-243).
+  const visibles = pendientes.filter((x) => delFiltro(x, elegido)).sort(masNuevaPrimero)
+  const activas = visibles.filter((x) => !aparte(x))
+  const pausadas = visibles.filter(enPausa)
+  const aProbar = visibles.filter(paraProbar)
+  const vacia = pendientes.every(aparte)
   const grupos = GRUPOS.map((g) => ({ ...g, ps: activas.filter(g.de) })).filter((g) => g.ps.length > 0)
   return (
     <>
