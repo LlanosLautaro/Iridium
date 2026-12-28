@@ -141,6 +141,12 @@ async function escribirSeguro(destino: string, datos: Buffer | string): Promise<
   }
 }
 
+/** Escribe un archivo de una carpeta que todavía se está armando: aparece entera al final, con su cambio de nombre. */
+async function escribirAparte(destino: string, datos: Buffer): Promise<void> {
+  await mkdir(dirname(destino), { recursive: true })
+  await writeFile(destino, datos, { flush: true })
+}
+
 /** Escribe un archivo dentro de `raiz`; si su carpeta es un enlace a otro lado, no escribe. */
 async function escribirDentro(raiz: string, ruta: string, datos: Buffer): Promise<void> {
   const destino = enDisco(raiz, ruta)
@@ -401,11 +407,13 @@ export class CarpetaBiblioteca {
     await borrarTodo(armando)
     const interna = join(armando, INTERNA)
     await mkdir(interna, { recursive: true })
-    for (const [ruta, x] of archivos) {
-      await mkdir(dirname(enDisco(armando, ruta)), { recursive: true })
-      await writeFile(enDisco(armando, ruta), x.datos, { flush: true })
-      await guardarVersion(interna, ruta, x)
-    }
+    // Todos a la vez: esperar al disco de a uno tardaba 5 s, y nada se ve hasta el cambio de nombre del final.
+    await Promise.all(
+      [...archivos].flatMap(([ruta, x]) => [
+        escribirAparte(enDisco(armando, ruta), x.datos),
+        guardarVersion(interna, ruta, x),
+      ]),
+    )
     await anotarCambios(
       interna,
       diferencias({}, ficha.archivos).map((d) =>
@@ -513,15 +521,15 @@ export class CarpetaBiblioteca {
     const interna = join(carpeta, INTERNA)
     const armando = join(interna, `${PENDIENTE}.tmp`)
     await borrarTodo(armando)
-    for (const [donde, grupo] of [
+    const grupos: [string, Archivos][] = [
       ['archivos', textos],
       [NUEVAS, nuevas],
-    ] as const)
-      for (const [ruta, x] of grupo) {
-        const destino = enDisco(join(armando, donde), ruta)
-        await mkdir(dirname(destino), { recursive: true })
-        await writeFile(destino, x.datos, { flush: true })
-      }
+    ]
+    await Promise.all(
+      grupos.flatMap(([donde, grupo]) =>
+        [...grupo].map(([ruta, x]) => escribirAparte(enDisco(join(armando, donde), ruta), x.datos)),
+      ),
+    )
     await mkdir(armando, { recursive: true })
     await writeFile(join(armando, PLAN), json(plan), { flush: true })
     await renombrar(armando, join(interna, PENDIENTE))
