@@ -128,6 +128,7 @@
 - [ ] Las maquetas de la lista de cambios, las versiones de una entrada y Publicar (T-372, chico, sola)
 - [ ] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, mediano, sola)
 - [ ] El zip de la biblioteca junto con las releases, y que Iridium la ponga al día (T-372, mediano, sola)
+- [ ] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, chico, sola)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
 - [x] La guía del impacto de las balas y los golpes (T-371, PL-I17)

@@ -146,6 +146,7 @@
 - [x] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360)
 - [x] Pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar (T-355, PA-I29, D-432)
 - [x] Que la papelera llena no frene los encargos, y que se avise (T-382, D-439)
+- [ ] Pedir el informe de avance con un botón, con lo que pasó desde el último y registrado (T-389, mediano, sola)
 - [ ] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, mediano, sola)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)

@@ -2104,7 +2104,7 @@ Lo encontraron cuatro encargos de la wiki de juegos el 2026-12-27. `biblioteca_b
 Hecho el 2026-12-27: buscar en la Biblioteca ya no confunde palabras parecidas; primero sale la entrada que trata de eso, con o sin tilde, y dice cuáles quedaron afuera.
 
 ## T-380 — Búsquedas de varias palabras en la Biblioteca
-Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: T-379
+Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: T-379
 Lo encontró el evaluador de E-49. La búsqueda de la IA deja afuera una entrada a la que le falta una sola de las palabras: «paleta de colores» no trae la guía de estilos, que no dice «paleta». Podría mostrar primero las que tienen todas y después las que tienen casi todas. Además, en una app las entradas que son solo para juegos ocupan lugar entre las ocho primeras, marcadas «NO vale para este tipo»: con cien temas de juegos pueden tapar las que sí valen.
 
 ## T-381 — Borrar un enlace desde «Para revisar» de Ideas
@@ -2124,13 +2124,27 @@ Pedido del usuario en la Revisión: el ícono de la Biblioteca también en la ba
 Hecho el 2026-12-27: dentro de cualquier proyecto, el ícono de la Biblioteca está justo encima de Ajustes. Se abre sin salir del proyecto, con su conversación al lado; «Citar» deja ahí la entrada que miras, sin enviarla, y al volver sigues donde estabas. Informe: `evidencia/T-383.md`.
 
 ## T-384 — Sumar a la biblioteca una guía de historias de referencia
-Estado: nueva · Idea: pedido · Fecha: 2026-12-27
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-27
 Un proyecto de juego investigó cómo cuentan su mundo y su historia Fallout 4, los STALKER, los Metro, Chernobylite, Green Hell y otras obras. Quedó una guía general, que no nombra al juego: una ficha por obra con sus fuentes, una tabla que las compara y los pasos para armar una historia, de la premisa al papel sobre una mesa. Otra IA comprobó las citas. Avisa que cuenta los finales. Sirve para cualquier juego con historia: conviene sumarla a la biblioteca, en lo de juegos. El archivo es la guía «historias de referencia» de la carpeta de investigación del proyecto que hace este pedido.
 
 ## T-385 — Al juntar copias no se dupliquen las listas
-Estado: nueva · Idea: pedido · Fecha: 2026-12-27
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-27
 El 2026-12-27, al juntar la copia de un frente, la lista de trabajo quedó entera dos veces y el control marcó más de 100 códigos repetidos. Las dos versiones tenían distinto final de línea (Windows y Unix), así que ninguna línea coincidía y se conservaron las dos completas. Haría falta igualar el final de línea antes de unir los documentos, y no entregar la unión si aparecen códigos repetidos que antes no estaban.
 
 ## T-386 — Sumar a la biblioteca una guía de IA creíble
-Estado: nueva · Idea: pedido · Fecha: 2026-12-27
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-27
 Un proyecto de juego terminó una guía general sobre cómo hacer creíble a la gente de un juego: percibir, decidir, pelear, actuar en grupo, la vida cuando no pelean, cómo se nota lo que piensan y los errores que las hacen parecer tontas. No nombra al proyecto, enlaza 26 fuentes y marca qué es deducción. Otra IA abrió las fuentes y la dio por buena; después se suavizaron dos frases. Le serviría a cualquier juego con personajes. Si se aprueba, Iridium puede pedirle el documento a ese proyecto.
+
+## T-387 — Entregar una carpeta no debe reemplazarla entera
+Estado: nueva · Idea: pedido · Fecha: 2026-12-27
+El 27/12/2026, un encargo decía entregar una carpeta que solo se puede armar en el proyecto (la versión jugable, de 7 GB). Iridium no da la carpeta del proyecto si eso no existe en la copia, tampoco nombrándola en «seQuedan» ni con «entrega» vacía. Con un archivo suelto en la copia, el pedido quiso mandar la del proyecto entera a la papelera; la frenó solo la falta de lugar. Hace falta: que un encargo pueda decir «esto se arma en el proyecto», que entregar una carpeta sume archivos en vez de reemplazarla (o avise antes), y poder cancelar un pedido que quedó en espera.
+
+## T-388 — Guía de balanceo y movilidad en primera persona
+Estado: nueva · Idea: pedido · Fecha: 2026-12-27
+Lo pidió el usuario para la biblioteca. En un juego en primera persona ya quedó escrita una guía general, lista para sumar como entrada de juegos: cuánto mover la vista y cuánto las manos, por qué conviene regularlos por separado, qué marea y qué opciones darle al jugador; saltar, agacharse, tirarse cuerpo a tierra y asomarse, con alturas, tiempos y teclas de otros juegos; el aliento, la carga y cómo se prueba. Completa la guía de manos y armas sin repetirla.
+
+Cada dato lleva su enlace o dice que es deducido o estimado. Otra IA abrió las fuentes: encontró dos citas mal y algunos detalles menores, ya corregidos. Los valores de balanceo son estimados: ningún juego actual publica los suyos, y todavía no se probaron en un motor. Está en el documento de investigación «Balanceo y movilidad en primera persona» del proyecto que hace este pedido, en su «Parte general», que no nombra el proyecto.
+
+## T-389 — Informe de avance desde el último que pediste
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-28 · Origen: chat del 2026-12-28
+Pedido del usuario: con el Director se trabaja mucho mientras no está, y no queda anotado cuándo recibió el último informe ni qué pasó desde entonces. Quiere pedirlo con un botón, para que no dependa de que la IA se acuerde, y que quede registrado, como en un trabajo real. Iridium junta lo que pasó desde el último informe, la IA lo cuenta y la marca avanza solo cuando el informe terminó de escribirse.
