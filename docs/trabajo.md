@@ -2160,5 +2160,10 @@ Lo que faltó de R-243: el usuario quiere ver las preguntas en pausa solo en su 
 Hecho el 2026-12-28: un frente que solo tiene preguntas en pausa, o para probar con el uso, tiene su filtro en la Bandeja y muestra solo las suyas. Va sin número, porque no espera nada. Si el frente elegido se queda sin preguntas abiertas pero con alguna en pausa, el filtro se queda en él. Informe: `evidencia/E-85.md`.
 
 ## T-391 — El chat dice cuando espera un programa que corre
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-28 · Origen: R-244
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-28 · Origen: R-244
 Pedido del usuario en la Revisión (R-244 y R-245): la pestaña dice que hay una IA trabajando, pero en el chat parece que terminó y la mascota duerme. Pasa cuando la IA lanzó un programa largo con `correr` y espera a que termine: la pestaña, la tarjeta y la barra de abajo lo cuentan, y el chat no. Hace falta que el chat, la mascota y los demás lugares digan lo mismo: que espera, y qué.
+Hecho el 2026-12-28: mientras corre un programa que lanzó la IA de un chat, ese chat dice al final «Esperando que termine un programa», cuál es y que sigue sola, con la mascota despierta. Si todavía espera su turno, dice qué espera y quién lo tiene. La pestaña, las pestañas del chat, la tarjeta, la barra de abajo y Frentes dicen también «Esperando» (D-445). Llega con la próxima versión. Informe: `evidencia/T-391.md`.
+
+## T-393 — Volver al chat donde estabas leyendo
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-28 · Origen: T-391
+Lo vio el evaluador de T-391 una vez: en el chat del proyecto, si subes a leer con los avisos del framework desplegados, sales y vuelves, el chat queda al final. Los avisos vuelven plegados, la conversación es más corta y el lugar guardado ya no existe. En el chat de un frente, sin nada desplegado, quedó donde estaba. Falta comprobar si ya pasaba antes de T-391 y si pasa sin avisos desplegados. Arreglo posible: recordar qué estaba desplegado, o guardar el mensaje que se leía y no los puntos.

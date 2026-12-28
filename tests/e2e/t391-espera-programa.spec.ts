@@ -269,10 +269,12 @@ test('el programa del chat del proyecto se dice en su chat y no en el de un fren
   await cuadro.fill('Probalo en vivo')
   await cuadro.press('Enter')
   await expect(win.getByText('Listo: dejé el estado al día.')).toBeVisible({ timeout: 20_000 })
+  // Más larga que la ventana, para que haya algo que tapar.
+  await win.setViewportSize({ width: 1440, height: 560 })
   await usar(app, alfa(), 'turno', { accion: 'pedir' })
-  corre(app, alfa(), 'ping -n 20 127.0.0.1')
+  corre(app, alfa(), 'ping -n 25 127.0.0.1')
   await expect(linea(win)).toHaveText(
-    'Esperando que termine un programa: ping -n 20 127.0.0.1. Sigue sola cuando termine.',
+    'Esperando que termine un programa: ping -n 25 127.0.0.1. Sigue sola cuando termine.',
     { timeout: 20_000 },
   )
   await expect(linea(win).locator('img.mascota')).toHaveAttribute('data-animacion', 'consola')
@@ -282,6 +284,13 @@ test('el programa del chat del proyecto se dice en su chat y no en el de un fren
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toContainText('Esperando · ping')
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await expect(linea(win)).toHaveCount(1)
+  // Al volver se ve entera: la franja de «Pedir informe», que llega después, no la deja tapada.
+  await expect(win.getByRole('button', { name: /Pedir informe/ })).toBeVisible()
+  const falta = () =>
+    win.locator('.hilo').evaluate((h) => Math.round(h.scrollHeight - h.scrollTop - h.clientHeight))
+  await win.waitForTimeout(500)
+  expect(await win.locator('.hilo').evaluate((h) => h.scrollHeight > h.clientHeight)).toBe(true)
+  expect(await falta()).toBeLessThanOrEqual(1)
   // Termina: la línea se va y Iridium despierta a la IA, que tiene la carpeta.
   await expect(linea(win)).toHaveCount(0, { timeout: 40_000 })
   await expect(win.locator('.hilo')).toContainText('la carpeta del proyecto quedó a su cargo', {

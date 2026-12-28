@@ -1254,6 +1254,17 @@ function Hilo({
     if (!pos || pos.alFinal) el.scrollTop = el.scrollHeight
     else el.scrollTop = pos.arriba
   })
+  // Lo que aparece después arriba o abajo (la franja de «Pedir informe») lo achica sin volver a dibujarlo: si estaba al
+  // final, sigue al final, y lo último no queda tapado (T-391).
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const alCambiar = new ResizeObserver(() => {
+      if (posiciones.get(ruta)?.alFinal ?? true) el.scrollTop = el.scrollHeight
+    })
+    alCambiar.observe(el)
+    return () => alCambiar.disconnect()
+  }, [ruta])
 
   const alDesplazar = () => {
     const el = ref.current

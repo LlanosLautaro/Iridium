@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-28, T-391 hecha (tus R-244 y R-245, D-445):** si la IA deja corriendo un programa largo, su chat dice que espera, cuál es y que sigue sola, con la mascota despierta. La pestaña, la tarjeta, la barra de abajo y Frentes dicen lo mismo, «Esperando». No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-28, T-389 hecha (D-441):** arriba del chat del proyecto, «Pedir informe» dice de cuándo es el último y si hay novedades. Iridium junta todo lo que pasó desde entonces y la IA te lo cuenta; queda anotado solo si la respuesta terminó bien. Pedirlo escribiendo sirve igual y los anteriores se vuelven a leer. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-27, T-382 hecha (D-439):** la papelera llena ya no frena los encargos en silencio. Lo que está igual en dos copias ocupa una sola vez, y lo repetido que ya hay guardado se junta solo cuando falta lugar. Si aun así no entra, sale un aviso y Frentes › Ahora dice qué borrar. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-27, PA-I29 hecha (T-355, D-432):** un frente puede pedir la carpeta y el motor para una sola corrida: Iridium los suelta al terminar, sin esperar a su IA. Al que se le devuelve la carpeta conserva su lugar en la fila. No te pide ninguna prueba. Sigue PA-I21.
@@ -148,7 +149,8 @@
 - [x] Pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar (T-355, PA-I29, D-432)
 - [x] Que la papelera llena no frene los encargos, y que se avise (T-382, D-439)
 - [x] Pedir el informe de avance con un botón, con lo que pasó desde el último y registrado (T-389, D-441)
-- [ ] Que el chat y la mascota digan que esperan un programa que corre (T-391, R-244, R-245, chico, sola)
+- [x] Que el chat y la mascota digan que esperan un programa que corre (T-391, R-244, R-245, D-445)
+- [ ] Que al volver a un chat quede donde estabas leyendo, aunque haya avisos desplegados (T-393, chico, sola)
 - [ ] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, mediano, sola)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
@@ -204,6 +206,13 @@ Los criterios, los del encargo:
 - La pestaña del proyecto, las pestañas del chat, la tarjeta de Inicio y la lista de la barra de abajo dicen que espera, y ninguna dice «Trabajando» ni «Avanzando sola».
 - Al terminar el programa, la línea se va sola y la IA sigue.
 - Sin nada corriendo, la mascota festeja y se duerme como antes, y «Esperando lo que dejó de fondo» sigue igual.
+
+- **Reproducido primero:** las tres pruebas nuevas (`t391-espera-programa`) fallan con el código de antes y pasan con el arreglo.
+- **Hecho:** el chat lee los programas que corren y lo que espera cada encargo (`useEspera`, en `Conversacion.tsx`); las palabras, en `compartido/avanzando.ts`. Dice «Sigue sola» solo si va a seguir. Frentes, que no estaba en el encargo, también dice «Esperando», para no contradecir a los demás. El aviso de «terminó» espera a que termine de verdad.
+- **El evaluador, primera vuelta** (`evidencia/T-391.md`): al volver al chat del proyecto, lo último quedaba tapado en parte. Pasaba desde antes: la franja de «Pedir informe» llega después y achica el chat. Corregido, con su prueba.
+- **Segunda vuelta:** los 8 criterios andan. Sumó un control aparte, volver a donde se estaba leyendo, que falló una vez con los avisos desplegados: queda en T-393.
+- **Verificado:** los tipos, el lint, la suite entera (3377 pasan; dos se vencieron por tiempo con la PC cargada y solas pasan) y 36 pruebas con la app abierta. De ellas, dos de varias IA a la vez (`pa9-avance-se-ve` y `t373-trabajando`) fallaron con la PC cargada y solas pasan; `pa9`, comparada con el código de antes, da igual. La suite corrió antes del último arreglo, el del chat tapado; después se repitieron los tipos, el lint y las pruebas de la mascota y de T-391.
+- **Límites:** con otra IA del proyecto escribiendo, la pestaña y la tarjeta dicen «Trabajando» y la espera se ve al pasar el mouse. El chat del proyecto no queda esperando un turno: si no se lo dan en el momento, la IA lo cuenta y termina.
 
 ### T-389 — El informe de avance desde el último (2026-12-28, E-80)
 Los criterios:
