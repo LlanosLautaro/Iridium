@@ -831,6 +831,17 @@
   overflow-wrap: anywhere;
   user-select: text;
 }
+/* Un informe de avance de antes (T-389) */
+.visor-adjunto .documento-visor {
+  max-height: calc(90vh - 120px);
+  overflow: auto;
+  user-select: text;
+}
+.documento-visor summary {
+  margin-top: var(--esp-4);
+  color: var(--texto-3);
+  cursor: pointer;
+}
 .visor-adjunto .pie {
   align-items: center;
 }
@@ -950,6 +961,23 @@
   background: var(--hover);
 }
 /* Lo que dice la conversación de un frente en paralelo: la copia que falta o lo que no se pudo juntar (PA-8) */
+/* El informe de avance (T-389): cuándo fue el último y pedir el que sigue, debajo de la cabecera del chat */
+.fila-informe {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  flex: none;
+  padding: 0 var(--esp-3) var(--esp-2) var(--esp-4);
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+}
+.fila-informe .estado-informe {
+  flex: 1;
+  min-width: 0;
+}
+.fila-informe .boton {
+  flex: none;
+}
 .aviso-copia {
   flex: none;
   margin: 0 var(--esp-4) var(--esp-2);

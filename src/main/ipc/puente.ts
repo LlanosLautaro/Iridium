@@ -115,6 +115,7 @@ import {
   type NombresDePedidos,
   pegarImagenIdea,
 } from '../app/ideas'
+import { Informes } from '../app/informe'
 import { leerLoQueEspera } from '../app/lo-que-espera'
 import { mapaDe, pasosSolos, revisionDe } from '../app/mapa'
 import { Paralelo } from '../app/paralelo'
@@ -175,7 +176,7 @@ import {
 } from '../core/diseno/pedidos'
 import { leerTokens } from '../core/diseno/tokens'
 import { carpetaVersiones, letraDe, proximasLetras, versionesDe } from '../core/diseno/versiones'
-import { MODELO_INVESTIGACION } from '../core/encargos'
+import { MODELO_INVESTIGACION, mismoProyecto } from '../core/encargos'
 import type { HerramientaEncargos, RolEncargos } from '../core/encargos-textos'
 import { temaParaMascota } from '../core/mascota'
 import { leerMetadatos } from '../core/metadatos'
@@ -239,12 +240,14 @@ import type { PapeleraDiseno } from '../infra/diseno/papelera'
 import { ESQUEMA_MAQUETA, type MaquetasAbiertas } from '../infra/diseno/protocolo'
 import type { ArchivoVistos } from '../infra/diseno/vistos'
 import { type EnConsola, ejecutarPlan } from '../infra/ejecutar'
+import { ARCHIVO_ENCARGOS } from '../infra/encargos'
 import type { ArchivoEscritos } from '../infra/escritos'
 import { leerTextoMetadatos } from '../infra/escritura'
 import { type Fotos, leerFoto } from '../infra/fotos'
 import { leerCommit, leerDiferencia, leerGit } from '../infra/git'
 import { githubFalso, githubReal, inicializarRepo, publicarRepo } from '../infra/github'
 import { ESQUEMA_IMAGEN_DOC, ImagenesDeDocs } from '../infra/imagenes-docs'
+import { ArchivoInformes } from '../infra/informes'
 import type { ArchivoListaRecordada } from '../infra/lista-recordada'
 import type { MandadasTienda } from '../infra/mandadas-tienda'
 import { ESQUEMA_MASCOTA, responderMascota } from '../infra/mascota-protocolo'
@@ -444,6 +447,8 @@ export interface Servicios {
   papeleraDiseno: PapeleraDiseno
   /** Cuándo se abrió cada versión y dirección (D-353); sin él, nada va solo a la papelera. */
   abiertosDiseno?: ArchivoAbiertos
+  /** La carpeta de los datos de Iridium, donde van los informes de avance (T-389). */
+  datosInformes: string
   /** Lo que pasó en cada momento del arranque (`arranques.json`, frente Arranque). */
   arranques: ArchivoArranques
   /**
@@ -549,6 +554,8 @@ export interface Puente {
     herramienta: HerramientaEnlaces,
     args: Record<string, unknown>,
   ): Promise<{ ok: boolean; texto: string }>
+  /** El informe de avance para la IA del chat de un proyecto (T-389). */
+  informeParaIa(carpeta: string, args: Record<string, unknown>): Promise<{ ok: boolean; texto: string }>
   /** Las herramientas de los encargos (D-414): qué es la IA de esa carpeta (null: su proyecto no los usa) y lo que hacen. */
   encargosParaIa: {
     rol(carpeta: string): Promise<RolEncargos | null>
@@ -1634,6 +1641,7 @@ export function registrarPuente(s: Servicios): Puente {
     proyectoDeCopia: (ruta) => paralelo?.deQuien(ruta)?.proyecto ?? null,
     novedades: async (ruta) => (await encargos?.novedades(ruta)) ?? null,
     enMarcha: async (ruta) => (await encargos?.enMarcha(ruta)) ?? null,
+    informe: (ruta, repetir) => informes.pedir(ruta, repetir),
     nombreDelModelo: (ajuste) => elegidoDe(modelosSabidos(estadoMotor) ?? [], ajuste, null)?.nombre ?? null,
     conContinuar: (ruta) => !deIridiumAparte(ruta),
     instruccionBase: (ruta) =>
@@ -1742,6 +1750,39 @@ export function registrarPuente(s: Servicios): Puente {
   const sinUsoHasta = { claude: 0, codex: 0 }
 
   const pendientes = new Pendientes(s.borradores, Date.now, docs)
+
+  // El informe de avance (T-389): qué pasó en un proyecto desde el último que recibió el usuario.
+  const informes = new Informes({
+    archivo: new ArchivoInformes(join(s.datosInformes, 'informes.json')),
+    encargos: async () => (await encargos?.datos()) ?? null,
+    pasos: async () => {
+      const [{ semana }, { momentos }] = await Promise.all([arranque.estado(), s.arranques.leer()])
+      const termino = new Map(momentos.map((m) => [m.cuando, m.termino]))
+      return { semana, termino: (cuando) => termino.get(cuando) }
+    },
+    preguntas: leerPreguntasAbiertas,
+    trabajando: (proyecto) =>
+      conversaciones.fichas().flatMap((f) => {
+        const copia = paralelo?.deQuien(f.ruta)
+        return f.estado === 'trabajando' &&
+          copia &&
+          !copia.encargo &&
+          !avanceDe(f) &&
+          mismoProyecto(copia.proyecto, proyecto)
+          ? [`La copia del frente ${copia.frente}, donde trabaja una IA que abrió el usuario`]
+          : []
+      }),
+    mismoProyecto,
+    archivos: {
+      encargos: join(s.datosInformes, ARCHIVO_ENCARGOS),
+      pasos: join(s.datosInformes, 'arranques.json'),
+    },
+    html: async (ruta) => {
+      const d = await docs.de(ruta)
+      return (texto) => d.htmlDelChat(texto)
+    },
+    alCambio: (ruta) => enviar(CANALES.informeCambio, { ruta }),
+  })
 
   // La demo de la primera vez (frente Demo, D-264): mira lo que pasa en Iridium y mueve el globo de la ventana.
   const demo = new Demo({
@@ -2415,6 +2456,10 @@ export function registrarPuente(s: Servicios): Puente {
 
   ipcMain.handle(CANALES.novedades, () => s.novedades?.leer() ?? null)
   ipcMain.handle(CANALES.novedadesVistas, () => s.novedades?.vistas())
+  ipcMain.handle(CANALES.informe, async (_, ruta: unknown) => informes.vista(await proyecto(ruta)))
+  ipcMain.handle(CANALES.leerInforme, async (_, ruta: unknown, n: unknown) =>
+    informes.leer(await proyecto(ruta), z.number().int().parse(n)),
+  )
   // Hasta dónde se miró Novedades en cada proyecto (T-214).
   ipcMain.handle(CANALES.novedadesProyectos, async () => (await novedadesProyectos?.leer()) ?? {})
   ipcMain.handle(CANALES.novedadesProyectoVistas, async (_, dato: unknown, hasta: unknown) => {
@@ -4077,6 +4122,24 @@ export function registrarPuente(s: Servicios): Puente {
       // Se conoce con la primera lista; si tarda, no se espera más que un momento.
       await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])
       return enDisco.rutas.ideas
+    },
+    async informeParaIa(carpeta, args) {
+      await paraleloListo
+      const ruta = normalize(carpeta)
+      if (deIridiumAparte(ruta) || paralelo?.deQuien(ruta))
+        return { ok: false, texto: 'El informe de avance se da en el chat del proyecto, no acá.' }
+      const n = args.repetir
+      const texto = await conversaciones.informePorHerramienta(
+        ruta,
+        Number.isInteger(n) ? (n as number) : null,
+      )
+      return texto === null
+        ? {
+            ok: false,
+            texto:
+              'El usuario no escribió en este turno, así que no lo va a leer ahora: el informe se da cuando lo pide él.',
+          }
+        : { ok: true, texto }
     },
     encargosParaIa: {
       async rol(carpeta) {

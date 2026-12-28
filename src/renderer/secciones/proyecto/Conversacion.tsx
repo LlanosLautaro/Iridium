@@ -89,6 +89,7 @@ import { ColaDeMensajes } from './Cola'
 import { idOpcion, LineaEscondido, ListaComandos, useCapacidades, useListaComandos } from './Comandos'
 import { duracionDelTramo, ultimoCuando } from './duracion-tramo'
 import { tocarEnlace } from './enlaces'
+import { InformeDeAvance } from './InformeDeAvance'
 import { AvisoCopia, mismaCarpeta, useCopias } from './Paralelo'
 import { Captura } from './Revision'
 import { UsarDesdeConversacion } from './VistaMascota'
@@ -1572,7 +1573,8 @@ function BotonApagar() {
 /** El ícono de la ficha de una cita, por lo que cita (Revisar, Idea, Comentario, Frente). */
 function iconoDeCita(
   tipo: string,
-): 'revision' | 'idea' | 'comentar' | 'mapa' | 'diseno' | 'marca' | 'biblioteca' | 'ficha' {
+): 'revision' | 'idea' | 'comentar' | 'mapa' | 'diseno' | 'marca' | 'biblioteca' | 'ficha' | 'novedades' {
+  if (tipo === 'Informe') return 'novedades'
   if (
     tipo === 'Diseño' ||
     tipo === 'Otra versión' ||
@@ -2305,6 +2307,7 @@ export function Conversacion({
           </button>
         )}
       </div>
+      {!general && !simple && !en && !leyendo && <InformeDeAvance ruta={ruta} ver={setEnVisor} />}
       {en && <AvisoCopia proyecto={p.ruta} carpeta={en} />}
       {leyendo ? (
         <HiloLeido l={leyendo} ruta={ruta} />

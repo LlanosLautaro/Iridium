@@ -16,11 +16,12 @@ import { FotoConZoom } from '../../ui/FotoConZoom'
 import { useFocoEnVentana } from '../../ui/focoEnVentana'
 import { Icono } from '../../ui/Icono'
 
-/** Lo que muestra el visor: una foto (por su ruta o ya leída) o un texto pegado. */
+/** Lo que muestra el visor: una foto (por su ruta o ya leída), un texto pegado o un informe de avance (T-389). */
 export type EnVisor =
   | { tipo: 'foto'; ruta: string; nombre: string }
   | { tipo: 'foto-leida'; src: string; nombre: string }
   | { tipo: 'texto'; texto: string; lineas: number }
+  | { tipo: 'documento'; nombre: string; contenido: ReactNode; acciones?: ReactNode }
 
 const kb = (bytes: number) =>
   bytes >= 2 ** 20 ? `${(bytes / 2 ** 20).toFixed(1).replace('.', ',')} MB` : `${Math.ceil(bytes / 1024)} KB`
@@ -83,7 +84,7 @@ export function Visor({ que, cerrar }: { que: EnVisor; cerrar: () => void }) {
     <div className="velo capa-cuadro" onClick={(e) => e.target === e.currentTarget && cerrar()}>
       <div
         ref={caja}
-        className={`cuadro visor-adjunto${que.tipo === 'texto' ? ' texto' : ''}${maximizada ? ' maximizada' : ''}`}
+        className={`cuadro visor-adjunto${que.tipo === 'texto' || que.tipo === 'documento' ? ' texto' : ''}${maximizada ? ' maximizada' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
@@ -103,6 +104,8 @@ export function Visor({ que, cerrar }: { que: EnVisor; cerrar: () => void }) {
           <>
             {que.tipo === 'texto' ? (
               <pre className="texto-pegado">{que.texto}</pre>
+            ) : que.tipo === 'documento' ? (
+              <div className="documento-visor">{que.contenido}</div>
             ) : (
               <p className="nota">
                 {grande === 'cargando'
@@ -110,7 +113,7 @@ export function Visor({ que, cerrar }: { que: EnVisor; cerrar: () => void }) {
                   : 'No se puede abrir: ya no está o no es una imagen.'}
               </p>
             )}
-            {pie(null)}
+            {pie(que.tipo === 'documento' ? que.acciones : null)}
           </>
         )}
       </div>

@@ -129,6 +129,8 @@ export function contextoMcp(
       herramienta: HerramientaEnlaces,
       args: Record<string, unknown>,
     ) => Promise<{ ok: boolean; texto: string }>
+    /** El informe de avance (T-389). */
+    informe?: (carpeta: string, args: Record<string, unknown>) => Promise<{ ok: boolean; texto: string }>
     /** Los encargos (D-414): qué es la conversación de esa carpeta y lo que hacen sus herramientas. */
     encargos?: {
       rol(carpeta: string): Promise<RolEncargos | null>
@@ -141,8 +143,9 @@ export function contextoMcp(
     hoy?: () => Date
   },
 ): ContextoMcp {
-  const encargos = o.encargos
+  const { encargos, informe } = o
   return {
+    ...(informe ? { informe: (args) => informe(carpeta, args) } : {}),
     ...(encargos
       ? { encargos: { rol: () => encargos.rol(carpeta), usar: (h, args) => encargos.usar(carpeta, h, args) } }
       : {}),

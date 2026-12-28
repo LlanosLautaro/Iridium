@@ -65,6 +65,8 @@ export interface ContextoMcp {
     herramienta: 'enlaces_buscar' | 'enlace_ficha' | 'enlace_marcar',
     args: Record<string, unknown>,
   ): Promise<{ ok: boolean; texto: string }>
+  /** La lista del informe de avance (T-389), que queda anotado al terminar bien la respuesta. */
+  informe?(args: Record<string, unknown>): Promise<{ ok: boolean; texto: string }>
   /**
    * Los encargos (T-339, D-414): quién es esta conversación para ellos y lo que hace cada herramienta. Sin esto, o con
    * `rol` null (el proyecto no trabaja por encargos), sus herramientas no aparecen.
@@ -101,9 +103,30 @@ const INSTRUCCIONES =
   'para este proyecto (sus plugins, el framework, el conector) o algo de Iridium falla, déjale el pedido; el ' +
   'usuario lo ve en Iridium › Ideas. enlaces_buscar: los enlaces que juntó el usuario para este proyecto y los generales; míralos ' +
   'antes de investigar, diseñar o elegir una herramienta. enlace_marcar: cuando usaste uno. enlace_ficha: su resumen ' +
-  'y sus etiquetas.'
+  'y sus etiquetas. informe_avance: lo que pasó desde el último informe, cuando el usuario pide saber qué hay de nuevo.'
 
 export const HERRAMIENTAS = [
+  {
+    name: 'informe_avance',
+    title: 'El informe de avance',
+    description:
+      'Lo que pasó en este proyecto desde el último informe que recibió el usuario, juntado por Iridium con sus datos: ' +
+      'los encargos, lo que avanzó solo, los trabajos terminados, las decisiones, los commits, las preguntas abiertas y ' +
+      'lo que está en marcha. Úsala siempre que el usuario pida qué hay de nuevo, qué se hizo o el informe, en vez de ' +
+      'armarlo de memoria, y solo entonces: al terminar tu respuesta queda anotado que lo recibió, y el próximo empieza ' +
+      'ahí. Si su mensaje ya trae la lista, no hace falta.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        repetir: {
+          type: 'integer',
+          description: 'El número de un informe anterior, si pide ese otra vez. Sin él, lo nuevo.',
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
   {
     name: 'biblioteca_buscar',
     title: 'Buscar en la biblioteca de Iridium',
@@ -601,6 +624,13 @@ async function llamar(nombre: string, args: Record<string, unknown>, ctx: Contex
     }
     case 'pedir_a_iridium': {
       const r = await ctx.pedir(args)
+      return texto(r.texto, !r.ok)
+    }
+    case 'informe_avance': {
+      const r = (await ctx.informe?.(args)) ?? {
+        ok: false,
+        texto: 'Iridium todavía está abriendo: prueba en un momento.',
+      }
       return texto(r.texto, !r.ok)
     }
     case 'enlaces_buscar':

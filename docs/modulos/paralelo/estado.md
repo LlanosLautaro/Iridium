@@ -192,6 +192,18 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-389 — El informe de avance desde el último (2026-12-28, E-80)
+Los criterios:
+- Dos informes seguidos: el segundo trae solo lo posterior al primero, sin repetir ni perder nada.
+- Algo que termina mientras se escribe el informe sale en el siguiente.
+- Una respuesta detenida o con error no mueve la marca.
+- Un encargo terminado, uno frenado y uno cancelado aparecen en la lista, igual que un paso del avance solo.
+- Pedirlo escribiendo da la misma lista y queda registrado.
+- El primer informe y un proyecto sin nada nuevo se entienden.
+- La marca sigue tras cerrar y abrir Iridium y es de cada proyecto.
+- Un informe anterior se puede volver a ver.
+- El botón dice desde cuándo es el último y si hay algo nuevo, deja el pedido citado sin enviar y no está en las pestañas de los frentes.
+
 ### T-382 — Que la papelera llena no frene los encargos (2026-12-27, E-63)
 Los criterios, del encargo (los dos últimos se miran con las pruebas, no en la app):
 - Con un encargo frenado porque su copia de antes no entra en la papelera, Frentes › Ahora lo dice en «Te necesita» y en la fila del encargo.

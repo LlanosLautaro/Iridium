@@ -23,6 +23,7 @@ import type {
   ResultadoAnotar,
 } from './enlaces'
 import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoAnotarIdea, ResultadoIdea } from './ideas'
+import type { InformeLeido, VistaInforme } from './informe'
 import type { ListaMascotas, MascotaElegida } from './mascotas'
 import type { ImagenDelPortapapeles, ImagenPegada, VistaDeEnlace } from './notas'
 import type { Changelog } from './novedades'
@@ -2015,6 +2016,9 @@ export const CANALES = {
   arranqueVisto: 'arranque:visto',
   novedades: 'app:novedades',
   novedadesVistas: 'app:novedades-vistas',
+  informe: 'informe:vista',
+  leerInforme: 'informe:leer',
+  informeCambio: 'informe:cambio',
   novedadesProyectos: 'novedades-proyecto:leer',
   novedadesProyectoVistas: 'novedades-proyecto:vistas',
   cancelarArmado: 'app:cancelar-armado',
@@ -2274,6 +2278,12 @@ export interface ApiIridium {
    * momento del último renglón visto, en ms.
    */
   novedadesProyectos(): Promise<Record<string, number>>
+  /** El informe de avance (T-389): cuándo fue el último de ese proyecto y si hay algo nuevo. */
+  informe(ruta: string): Promise<VistaInforme>
+  /** Uno anterior, para leerlo; null si ya no está. */
+  leerInforme(ruta: string, n: number): Promise<InformeLeido | null>
+  /** Se anotó un informe en ese proyecto. */
+  alCambiarInforme(f: (c: { ruta: string }) => void): () => void
   /** Al abrir la sección Novedades: lo que pasó hasta `hasta` queda visto en ese proyecto. */
   novedadesProyectoVistas(ruta: string, hasta: number): Promise<void>
   /** Se quiso cerrar la ventana con sesiones trabajando o consolas corriendo (F-6, I-10). */

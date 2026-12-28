@@ -420,6 +420,8 @@ let carpetaIdeasMcp: () => Promise<string | null> = async () => null
 let enlacesMcp: Puente['enlacesParaIa'] | null = null
 /** Los encargos (D-414): también los tiene el puente. */
 let encargosMcp: Puente['encargosParaIa'] | null = null
+/** El informe de avance (T-389): lo junta el puente. */
+let informeMcp: Puente['informeParaIa'] | null = null
 /** Quién pidió cada pedido que llegó al proyecto de Iridium (D-378): en los datos de esta PC, nunca en el repo. */
 const nombresPedidos = nombresDePedidos(join(carpetaDatos, 'pedidos.json'))
 /** El proyecto de Iridium en esta PC (la carpeta de su código, D-198), adonde van los pedidos; null en otra PC. */
@@ -439,6 +441,11 @@ servirMcp(
           texto: 'Iridium todavía está abriendo: prueba en un momento.',
         },
       iridium: iridiumParaPedidos(),
+      informe: async (carpeta, args) =>
+        informeMcp?.(carpeta, args) ?? {
+          ok: false,
+          texto: 'Iridium todavía está abriendo: prueba en un momento.',
+        },
       encargos: {
         rol: async (carpeta) => (await encargosMcp?.rol(carpeta)) ?? null,
         usar: async (carpeta, herramienta, args) =>
@@ -1290,6 +1297,7 @@ if (pasarALaInstalada) {
       segundosSinUso: () => uso.segundosSinUsar(),
       proyectoAbierto: (ruta) => uso.abrir(ruta),
       usadoEnIridium: (ruta, desde) => uso.usadoEnIridium(ruta, Date.now(), desde ?? null),
+      datosInformes: carpetaDatos,
       arranques: new ArchivoArranques(join(carpetaDatos, 'arranques.json')),
       // El plan de la cuenta (D-366); con el motor falso no se le pregunta a nadie.
       ...(process.env.IRIDIUM_MOTOR === 'falso' ? {} : { planDeLaCuenta: leerPlanDeLaCuenta }),
@@ -1359,6 +1367,7 @@ if (pasarALaInstalada) {
     carpetaIdeasMcp = () => puente.carpetaIdeas()
     enlacesMcp = (carpeta, herramienta, args) => puente.enlacesParaIa(carpeta, herramienta, args)
     encargosMcp = puente.encargosParaIa
+    informeMcp = puente.informeParaIa
     // La suspensión de la PC, para el arranque (D-149 › 2): un momento que cayó durmiendo se hace al despertar.
     // El latido (T-184): cada minuto, la marca dice que sigue vivo con su uso y qué IA trabaja; con el procesador alto
     // tres minutos seguidos, el registro lo anota con lo que corre colgado de Iridium.
