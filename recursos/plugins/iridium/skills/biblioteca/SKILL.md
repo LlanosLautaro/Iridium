@@ -20,7 +20,7 @@ Con `biblioteca_guardar` del conector, desde cualquier proyecto. Entra directo: 
 
 - **Cuándo se suma:** resolviste, probaste o investigaste algo que le ahorra trabajo a otro proyecto. Lo que es solo de este (sus decisiones, sus datos, su arte) queda en sus documentos.
 - **Cuándo se corrige:** usaste una entrada y algo estaba mal, viejo o faltaba. Corregila en el momento, con lo que comprobaste.
-- **Antes de sumar,** `biblioteca_buscar`: si ya hay una del tema, se corrige esa. Si la respuesta nombra otras que tratan lo mismo, juntá lo repetido en una sola.
+- **Antes de sumar,** `biblioteca_buscar`: si ya hay una del tema, se corrige esa. La respuesta nombra las que se le parecen o te da los títulos: si una trata lo mismo, juntá lo repetido en una sola.
 - **Para corregir,** `biblioteca_leer` da la `huella`; se manda con `cambios` (esto por esto) o con el `texto` entero. Si dice que cambió, otra IA la tocó: volvé a leerla y hacé tu cambio sobre lo que dice ahora.
 - **Con sus estilos:** primero la entrada, que nombra cada `.css`, y después cada archivo. Un `.py` no lo escribe una IA.
 - **Nada privado:** ni nombres de proyectos, ni rutas de la PC, ni correos, ni claves. «Un juego en primera persona», no su nombre.
@@ -46,7 +46,7 @@ Un archivo `.md` en la carpeta de su área, de una a unas trescientas líneas (s
 - **Clase:** `tema` (la página general, de la que salen las demás), `receta` (lleva `## Cómo se prueba`), `guía`, `catálogo` o `fuentes`.
 - **Para:** `todos`, o los tipos de proyecto separados por comas (`app`, `herramienta`, `juego`); después de ` · `, cómo corre (`escritorio`, `página`, `consola`, `celular`, con una aclaración entre paréntesis si hace falta).
 - **Se aplica:** cuándo se lee; si es solo a pedido, lo dice.
-- **Fuente:** `propia`, con la `D-n` o el spike que la probó; o lo de afuera con su enlace y su licencia, en nuestras palabras, nunca copiado. Lo de afuera y lo investigado termina en ` · sin probar` o ` · probada en un proyecto`; cuando un proyecto lo prueba, se corrige.
+- **Fuente:** `propia`, con la `D-n` o el spike que la probó; o lo de afuera con su enlace y su licencia, en nuestras palabras, nunca copiado. Lo de afuera y lo investigado lleva su enlace ahí mismo y termina en ` · sin probar` o ` · probada en un proyecto`; cuando un proyecto lo prueba, se corrige.
 - **Revisada:** la fecha en que se comprobó que sigue valiendo. Una de afuera con más de un año se vuelve a revisar.
 - Al final, salvo en `fuentes`, `## Dónde buscar más` con uno a tres enlaces.
 - **Sus archivos** (los `.css` de un catálogo, un script de una guía, listos para copiar) van en la carpeta con el nombre de la entrada, al lado de ella (`diseno/estilos.md` y `diseno/estilos/papel-y-tinta.css`), y la entrada nombra cada uno con su ruta entre comillas invertidas.

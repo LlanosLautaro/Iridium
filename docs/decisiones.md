@@ -7885,7 +7885,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 1. Usar el mismo repaso: deja pasar otra ruta de la PC u otro correo del usuario
 2. Sumarle a la Biblioteca cualquier ruta absoluta, cualquier correo y más formas de clave: alguna vez frena algo inocente, y la IA lo dice de otra manera
 
-**Decisión:** Al guardar se rechaza cualquier ruta de una PC (salvo las de Windows y Program Files), cualquier correo que no sea de ejemplo, más formas de clave y los nombres de los proyectos también escritos con guiones o todo junto. Un nombre que ya aparece en la biblioteca que trae la app es una palabra común. La fuente de algo investigado termina en « · sin probar» o « · probada en un proyecto».
+**Decisión:** Al guardar se rechaza cualquier ruta de una PC o de red (salvo las de Windows, Program Files y las que valen para cualquiera, como `~/` y `%APPDATA%`), cualquier correo que no sea de ejemplo, más formas de clave y los nombres de los proyectos también escritos con guiones o todo junto. Un nombre que ya aparece en la biblioteca que trae la app es una palabra común. El porqué queda en la PC y no se publica: solo no lleva claves. La fuente de algo investigado lleva su enlace y termina en « · sin probar» o « · probada en un proyecto».
 
 **Motivo:** Frenar de más cuesta una frase distinta; frenar de menos puede terminar en internet.
 

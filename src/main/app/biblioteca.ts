@@ -25,6 +25,7 @@ import {
 import {
   comprobar,
   entradasParecidas,
+  lasOtras,
   leerPedido,
   reglasPrivadas,
   textoDeCambio,
@@ -258,6 +259,7 @@ export async function guardarDesdeIa(
   ]
   const reglas = reglasPrivadas(p.privado, publicadas.map((x) => x.texto).join('\n'))
   let parecidas: { ruta: string; titulo: string }[] = []
+  let otras: { ruta: string; titulo: string }[] = []
   let faltan: string[] = []
   const guardar = p.escritor.guardar(p.carpeta, {
     ruta: pedido.ruta,
@@ -269,8 +271,10 @@ export async function guardarDesdeIa(
       const c = comprobar(pedido, hay, reglas)
       if ('error' in c) return c
       faltan = c.faltan
-      if (!pedido.huella && pedido.ruta.endsWith('.md'))
+      if (!pedido.huella && pedido.ruta.endsWith('.md')) {
         parecidas = entradasParecidas(pedido.ruta, c.texto, hay)
+        otras = lasOtras(pedido.ruta, hay)
+      }
       return { texto: c.texto }
     },
   })
@@ -302,6 +306,7 @@ export async function guardarDesdeIa(
       nueva: pedido.huella === null,
       huella: r.huella ?? '',
       parecidas,
+      otras,
       faltan,
     }),
   }

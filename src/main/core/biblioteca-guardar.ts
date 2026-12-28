@@ -5,6 +5,7 @@
 import { palabrasDe, parecido, VACIAS } from '../../compartido/buscar-palabras'
 import {
   archivosNombrados,
+  entradasNombradas,
   leerEntrada,
   type ProblemaBiblioteca,
   revisarBiblioteca,
@@ -130,25 +131,36 @@ function revisar(hay: ReadonlyMap<string, string>): ProblemaBiblioteca[] {
       todos.filter((x) => !esEntrada(x.ruta)),
     ),
     ...entradas.flatMap(({ ruta, texto }) =>
-      faltaDecirSiSeProbo(leerEntrada(texto).fuente)
-        ? [
-            {
-              archivo: ruta,
-              linea: null,
-              texto:
-                '**Fuente:** de lo investigado termina en ` · sin probar` o ` · probada en un proyecto`, para que quien ' +
-                'la lea sepa cuánto confiar',
-            },
-          ]
-        : [],
+      [...problemasDeFuente(leerEntrada(texto).fuente), ...citasRotas(texto, hay)].map((t) => ({
+        archivo: ruta,
+        linea: null,
+        texto: t,
+      })),
     ),
   ]
 }
 
-/** Lo investigado (de afuera, o una investigación propia) dice si alguien ya lo probó (T-362). */
-function faltaDecirSiSeProbo(fuente: string | null): boolean {
-  if (!fuente || (/^propia\b/i.test(fuente) && !/investigaci[oó]n/i.test(fuente))) return false
-  return !/ · (?:sin probar|probada en un proyecto)\.?$/i.test(fuente)
+/** La ruta sola entre comillas invertidas también es un enlace: si no está, no lleva a nada. */
+const citasRotas = (texto: string, hay: ReadonlyMap<string, string>): string[] => {
+  const { rutas, enlaces } = entradasNombradas(texto)
+  return rutas.filter((r) => !enlaces.includes(r) && !hay.has(r)).map((r) => `nombra \`${r}\`, que no existe`)
+}
+
+/** Lo investigado (de afuera, o una investigación propia) lleva sus enlaces y dice si alguien ya lo probó (T-362). */
+function problemasDeFuente(fuente: string | null): string[] {
+  if (!fuente) return []
+  const conEnlace = /https?:\/\//.test(fuente)
+  const investigada = /investig/i.test(fuente)
+  if (/^propia\b/i.test(fuente) && !conEnlace && !investigada) return []
+  return [
+    ...(investigada && !conEnlace ? ['**Fuente:** de lo investigado lleva el enlace de dónde salió'] : []),
+    ...(/ · (?:sin probar|probada en un proyecto)\.?$/i.test(fuente)
+      ? []
+      : [
+          '**Fuente:** de lo investigado termina en ` · sin probar` o ` · probada en un proyecto`, para que quien la lea ' +
+            'sepa cuánto confiar',
+        ]),
+  ]
 }
 
 /** Si la fuente de una entrada dice que nadie la probó todavía. */
@@ -236,6 +248,18 @@ export function reglasPrivadas(p: Privado, comunes: string): ReglaPrivada[] {
       que: 'una clave',
       re: /\b(?:AIza[\w-]{35}|xox[abprs]-[\w-]{10,}|glpat-[\w-]{20,}|npm_[A-Za-z0-9]{36}|(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}|eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,})/g,
     },
+    {
+      // De red: `\\\\servidor\\carpeta`. `~/` y `%APPDATA%` sí van: son de cualquiera y no dicen de quién es la PC.
+      que: 'una ruta de la PC',
+      re: /(?<![\\\w])\\\\[\w-]+\$?\\[\w$.-]+/g,
+    },
+    {
+      // «password=…», «La contraseña es …»; no un ejemplo (`<clave>`, `process.env…`, `$CLAVE`) ni una frase.
+      que: 'una clave',
+      re: /(?<![\p{L}\p{N}])(?:password|passwd|pwd|contraseña)["'`*]*\s*(?:[:=]\s*|(?:es|is)\s*:?\s+)["'`«]?(?!process\.|import\.|string\b)(?=[^\s"'`«»]{6})(?:(?=[^\s"'`«»]*[\d!#%&*+?@^~-])[\p{L}\p{N}][^\s"'`«»]*|(?<=[=]\s*["'`«]?)[\p{L}\p{N}][^\s"'`«»(]*(?=["'`»\s]|$))/giu,
+    },
+    { que: 'una clave', re: /\bBearer\s+(?=[\w.~+/-]*\d)[\w.~+/-]{12,}/gi },
+    { que: 'una clave', re: /\b[a-z][a-z\d+.-]*:\/\/[^\s/:@<{$]+:[^\s/@<{$]+@/gi },
     {
       que: 'una clave',
       re: /(?:api[_-]?key|token|secret|password|passwd|contraseña|clave)["'`*]*\s*[:=]\s*["'`]?(?=[\w+/=.-]*\d)(?=[\w+/=.-]*[A-Za-z])[\w+/=.-]{20,}/gi,
@@ -358,6 +382,19 @@ export function entradasParecidas(
     .map(({ o }) => ({ ruta: o.ruta, titulo: o.titulo }))
 }
 
+/** Hasta cuántos títulos se le muestran a la IA para que compare por su cuenta. */
+const MAXIMO_TITULOS = 80
+
+/** Los títulos de las demás entradas, primero los de su área. */
+export function lasOtras(ruta: string, hay: ReadonlyMap<string, string>): { ruta: string; titulo: string }[] {
+  const area = `${ruta.split('/')[0]}/`
+  return [...hay]
+    .filter(([r]) => esEntrada(r) && r !== ruta)
+    .map(([r, t]) => ({ ruta: r, titulo: leerEntrada(t).titulo ?? r }))
+    .sort((a, b) => Number(b.ruta.startsWith(area)) - Number(a.ruta.startsWith(area)))
+    .slice(0, MAXIMO_TITULOS)
+}
+
 // ---------- Lo que se le contesta ----------
 
 export function textoDeGuardada(d: {
@@ -365,6 +402,8 @@ export function textoDeGuardada(d: {
   nueva: boolean
   huella: string
   parecidas: readonly { ruta: string; titulo: string }[]
+  /** Las demás, si ninguna se parece por sus palabras: «respaldar» y «copias de seguridad» solo las junta quien las lee. */
+  otras: readonly { ruta: string; titulo: string }[]
   faltan: readonly string[]
 }): string {
   return [
@@ -382,6 +421,13 @@ export function textoDeGuardada(d: {
           ...d.parecidas.map((p) => `- \`${p.ruta}\` — ${p.titulo}`),
           'Míralas. Lo que se repite va en una sola: corrige esa con `cambios`, y deja en la nueva lo que es solo suyo, con ' +
             'un enlace a la otra. Si toda la nueva sobra, dilo en tu respuesta: borrarla lo hace el usuario.',
+        ]
+      : []),
+    ...(!d.parecidas.length && d.otras.length
+      ? [
+          'Ninguna se le parece por sus palabras. Mira los títulos: si una trata lo mismo dicho de otra manera, junta en ' +
+            'esa lo que se repite.',
+          ...d.otras.map((p) => `- \`${p.ruta}\` — ${p.titulo}`),
         ]
       : []),
   ].join('\n')

@@ -307,6 +307,32 @@ describe('biblioteca_guardar', () => {
       },
       /sin probar/,
     ],
+    [
+      'una ruta sola a una que no existe',
+      con('Ver `juegos/rios.md`.'),
+      /nombra `juegos\/rios\.md`, que no existe/,
+    ],
+    [
+      'una investigación sin su enlace',
+      {
+        entrada: 'juegos/nueva.md',
+        texto: entrada('Nueva', { fuente: 'propia, una investigación · sin probar' }),
+      },
+      /lleva el enlace/,
+    ],
+    [
+      'lo de afuera dicho como propio, sin marca',
+      {
+        entrada: 'juegos/nueva.md',
+        texto: entrada('Nueva', { fuente: 'propia, investigada en https://ejemplo.com' }),
+      },
+      /sin probar/,
+    ],
+    ['una contraseña', con('Entra con password=caballo.'), /una clave, en la línea 10/],
+    ['una contraseña contada', con('La contraseña es Perro2024.'), /una clave/],
+    ['una sesión', con('Manda `Authorization: Bearer abc123def456ghi789`.'), /una clave/],
+    ['una clave en una dirección', con('Baja de https://pepe:secreto1@sitio.com/x.'), /una clave/],
+    ['una ruta de red', con('Está en `\\\\servidor\\juegos`.'), /una ruta de la PC/],
     ['el nombre de un proyecto', con('Salió de alfa.'), /el nombre de un proyecto, en la línea 10/],
     ['un nombre con otra forma', con('Está en `beta-dos`.'), /el nombre de un proyecto, en la línea 10/],
     [
@@ -372,7 +398,8 @@ describe('biblioteca_guardar', () => {
       texto: entrada('Colas de mensajes'),
       porque,
     })
-    expect(otra.texto).not.toContain('tratan lo mismo')
+    expect(otra.texto).toContain('Ninguna se le parece')
+    expect(otra.texto).toContain('- `juegos/mapas.md` — Diseñar un mapa')
   })
 
   it('lo investigado entra con sus enlaces y si se probó; al buscarla y leerla se ve sin probar', async () => {
@@ -435,6 +462,10 @@ describe('lo que se comprueba', () => {
       'C:\\Users\\<usuario>\\AppData, C:\\Users\\Public y %LOCALAPPDATA%\\Alfabeto',
       'los scripts del proyecto, y el alfabeto',
       'const token = leerToken()',
+      'password: string, password = process.env.CLAVE y password=<tu contraseña>',
+      'La contraseña es obligatoria. Contraseña: la que elige el usuario',
+      'Bearer <token> y https://ejemplo.com:8080/a@b',
+      "'\\\\n' y ~/.config/algo",
     ])
       expect(loPrivado(t, reglas), t).toEqual([])
   })
