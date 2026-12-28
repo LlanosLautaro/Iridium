@@ -48,6 +48,7 @@ Este framework reemplaza a la guía `hitos-desarrollo-app` y a `gestor-proyectos
 | Investigar un tema a fondo (y no una duda suelta) | `referencias/investigar.md`; en un proyecto por encargos, déjalo como encargo de tipo `investigacion` |
 | Decidir cuánta protección hace falta | `referencias/perfil-proyecto.md` |
 | Un cierre de frente o cinco comentarios anotados | `referencias/ronda-ux.md` |
+| El usuario pregunta qué hay de nuevo, o pide el informe de avance | `informe_avance` del conector, que junta Iridium: no lo armes de memoria ni con el historial del chat |
 | Escribir un plugin | `referencias/plugins.md` |
 | Pasar una carpeta o un proyecto viejo al framework | `referencias/pasar-al-framework.md` |
 | Diseñar, elegir una herramienta, armar las pruebas, un problema común, o cualquier tema de un juego | la biblioteca (› La biblioteca) |

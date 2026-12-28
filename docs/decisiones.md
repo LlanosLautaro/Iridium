@@ -352,6 +352,7 @@
 | D-435 | 2026-12-27 | Biblioteca | 10 | Lo que una IA escribe en la biblioteca entra directo y se puede deshacer | vigente |
 | D-438 | 2026-12-27 | Wiki de juegos | 10 (T-377) | La wiki de juegos se arma como una carrera: materias, temas y casos, de a una página y en tandas | vigente |
 | D-439 | 2026-12-27 | En paralelo | 10 (T-382) | Las copias de la papelera comparten lo que tienen igual, con enlaces duros solo entre ellas | vigente |
+| D-441 | 2026-12-28 | En paralelo | 10 (T-389) | El informe de avance lo junta Iridium y la marca avanza solo si la respuesta termina bien | vigente |
 | D-440 | 2026-12-27 | Biblioteca | PL-I23 | Las herramientas en Python de la biblioteca viajan con lo publicado, y una IA no las escribe con el conector | vigente |
 
 ---
@@ -7810,6 +7811,25 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Precisa D-409 y D-414. Lo que se recupera se copia, no se mueve: movido dentro del mismo disco, cambiarlo cambiaría las otras copias que lo comparten. Borrar una carpeta libera solo lo que ninguna otra usa. En un disco sin enlaces, todo se copia como antes. La primera vez que se juntan muchas copias viejas puede tardar unos minutos.
 
+## D-441 — El informe de avance lo junta Iridium y la marca avanza solo si la respuesta termina bien
+
+- **Fecha:** 2026-12-28
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10 (T-389)
+- **Estado:** vigente
+
+**Contexto:** Con el Director se trabaja mucho mientras el usuario no está, y no quedaba anotado cuándo recibió el último informe ni qué pasó desde entonces.
+
+**Opciones consideradas:**
+1. Juntar la lista al mandar el pedido (elegida): sale al día aunque el pedido quede un rato citado, y no llena el cuadro
+2. Juntarla al tocar el botón: el usuario la ve antes de mandar, pero envejece si tarda en mandarla
+3. Usar `contado` de los encargos o lo visto de Novedades: dicen lo que ya sabe la IA o lo que se miró, no lo que el usuario recibió
+
+**Decisión:** Una fila debajo de la cabecera del chat del proyecto dice cuándo fue el último, si hay algo nuevo, y tiene Pedir informe y los anteriores. El pedido queda citado (D-196); Iridium lo reconoce por la marca de la cita y le suma la lista al mandarlo. Si el usuario lo pide escribiendo, la IA usa `informe_avance`, que da la misma lista y solo sirve en un turno en el que él escribió. `informes.json`, en los datos de esta PC, guarda por proyecto la marca y los últimos 30 informes, con su lista y lo que escribió la IA. El primero mira 7 días, lo que guarda el avance solo.
+
+**Motivo:** Un commit viejo puede entrar hoy al juntar una copia, y las fechas de los documentos no tienen hora. Por eso los commits, los T-n, las D-n y las Q-n se comparan con los que había en el informe anterior, no por fecha.
+
+**Consecuencias:** La marca llega hasta que se juntó la lista; detenida o con error, no avanza y el próximo repite lo que faltó. Repetir uno anterior usa su lista guardada y no la mueve. Con algo de fondo, espera a que la IA retome y termine. Si una fuente no se leyó o ya no guarda todo el período, la lista lo dice. Una fuente nueva se suma en `core/informe.ts`. La marca es de cada PC.
 ## D-440 — Las herramientas en Python de la biblioteca viajan con lo publicado, y una IA no las escribe con el conector
 
 - **Fecha:** 2026-12-27

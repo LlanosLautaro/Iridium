@@ -577,6 +577,12 @@ export class Encargos {
       await this.cambiar((d) => olvidarProyecto(d, proyecto))
   }
 
+  /** Todo lo guardado, para leerlo (el informe de avance, T-389). */
+  async datos(): Promise<DatosEncargos> {
+    await this.iniciar()
+    return this.leer()
+  }
+
   /** Lo que va delante del próximo mensaje del usuario al chat del proyecto; null si nada. */
   async novedades(carpeta: string): Promise<{ texto: string; dicho: () => Promise<void> } | null> {
     if ((await this.rol(carpeta)) !== 'chat') return null
