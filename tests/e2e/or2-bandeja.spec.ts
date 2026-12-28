@@ -205,6 +205,60 @@ test('R-243: lo plegado del final (en pausa, para probar) sale solo en su frente
   await app.close()
 })
 
+test('T-390: un frente solo con preguntas en pausa, o para probar, se elige, y el filtro se queda en él', async () => {
+  const abierta = `- **Q-1 — ¿A quién se lo mando?**
+  Tipo: consulta · Frente: Compartir
+  Contexto: la primera versión.`
+  const enPausa = `- **Q-2 — ¿Lo vemos más adelante?**
+  Tipo: consulta · en pausa · Frente: Orden
+  Contexto: cuando termine Perfil.`
+  const paraProbar = `- **Q-3 — Probá el perfil**
+  Tipo: prueba · provisional · Frente: Perfil
+  Contexto: con el uso.
+  - [ ] Anda`
+  const deOrden = `- **Q-4 — ¿Por fecha o por nombre?**
+  Tipo: consulta · Frente: Orden
+  Contexto: la lista.`
+  await proyecto('Delta', {
+    '.proyecto.json': ficha,
+    'docs/estado.md': estado([abierta, enPausa, paraProbar, deOrden].join('\n')),
+    'docs/respuestas/Q-3.md':
+      '# Q-3 — Probá el perfil\n\n**Opción:** Aprobada provisionalmente\n\n> Procesada el 2026-12-02 → provisional\n',
+  })
+  // Con abiertas en un solo frente y una en pausa en otro.
+  await proyecto('Gamma', { '.proyecto.json': ficha, 'docs/estado.md': estado(`${abierta}\n${enPausa}`) })
+  const { app, win } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Delta' }).click()
+  const filtros = win.getByRole('group', { name: 'Filtrar por frente' }).getByRole('button')
+  const preguntas = win.locator('[data-seccion="pendientes"] .pregunta')
+  const codigos = () => preguntas.evaluateAll((qs) => qs.map((q) => q.getAttribute('data-q')))
+  await expect(filtros).toHaveText(['Todos 2', 'Compartir 1', 'Orden 1', 'Perfil'])
+
+  // Orden, elegido, se queda sin preguntas abiertas: el filtro sigue en él, sin número, con la suya en pausa.
+  await filtros.nth(2).click()
+  await expect.poll(codigos).toEqual(['Q-4', 'Q-2'])
+  await proyecto('Delta', { 'docs/estado.md': estado([abierta, enPausa, paraProbar].join('\n')) })
+  await expect(filtros).toHaveText(['Todos 1', 'Compartir 1', 'Orden', 'Perfil'])
+  await expect(filtros.nth(2)).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(codigos).toEqual(['Q-2'])
+  await win.locator('.en-pausa summary').click()
+  await expect(preguntas).toBeVisible()
+
+  // Perfil, solo con una para probar; Compartir, solo con su abierta.
+  await filtros.nth(3).click()
+  await expect.poll(codigos).toEqual(['Q-3'])
+  await expect(win.locator('.para-probar summary')).toHaveText(/Para probar con el uso\s*1$/)
+  await filtros.nth(1).click()
+  await expect.poll(codigos).toEqual(['Q-1'])
+
+  await win.keyboard.press('Control+1')
+  await win.locator('.tarjeta', { hasText: 'Gamma' }).click()
+  await expect(filtros).toHaveText(['Todos 1', 'Compartir 1', 'Orden'])
+  await filtros.nth(2).click()
+  await expect.poll(codigos).toEqual(['Q-2'])
+  await app.close()
+})
+
 test('R-55: el frente elegido en la Bandeja queda al cambiar de proyecto y al cerrar Iridium', async () => {
   let { app, win } = await abrir()
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()

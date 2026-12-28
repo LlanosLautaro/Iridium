@@ -19,6 +19,12 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-28, un frente solo con preguntas en pausa también se filtra** (E-85; T-390, R-243), en curso. Criterios:
+1. En un proyecto con un frente con preguntas abiertas, otro solo con preguntas en pausa y otro solo con preguntas para probar con el uso, los tres tienen su filtro, y elegir cada uno muestra solo lo suyo.
+2. El filtro de un frente que no espera ninguna respuesta va sin número: no parece un pendiente. «Todos» y los demás cuentan solo lo que espera respuesta.
+3. En un proyecto con preguntas abiertas en un solo frente y en pausa en otro, aparecen los filtros y se puede elegir cada uno.
+4. Con un frente elegido que se queda sin preguntas abiertas pero con alguna en pausa, el filtro se queda en ese frente, no vuelve a «Todos».
+
 **2026-12-28, lo plegado del final, solo en su frente** (E-84; R-243): con un frente elegido en la Bandeja, «En pausa» y «Para probar con el uso» muestran solo las suyas, con su número, y no aparecen si no hay ninguna; en «Todos» salen todas. Un frente que solo tiene preguntas en pausa sigue sin filtro propio: las suyas se ven en «Todos». Informe: `evidencia/E-84.md`, 4 de 4.
 
 **2026-12-26, una pregunta muestra las imágenes que cita** (T-352, D-424; R-228, R-234): por su ruta con la carpeta, hasta seis, en la Bandeja y en el celular. El control marca la que no está y la prueba cuyo informe tiene capturas y no muestra ninguna. Informe: `evidencia/T-352.md`.
