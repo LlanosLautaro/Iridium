@@ -2158,3 +2158,7 @@ Hecho el 2026-12-28: arriba del chat del proyecto, «Pedir informe» dice de cu�
 Estado: hecho · Frente: Preguntas · Fecha: 2026-12-28 · Origen: R-243
 Lo que faltó de R-243: el usuario quiere ver las preguntas en pausa solo en su frente o en «Todos», pero un frente que solo tiene preguntas en pausa, o para probar con el uso, no tiene botón de filtro y las suyas se ven solo en «Todos». Lo vio el evaluador de E-84.
 Hecho el 2026-12-28: un frente que solo tiene preguntas en pausa, o para probar con el uso, tiene su filtro en la Bandeja y muestra solo las suyas. Va sin número, porque no espera nada. Si el frente elegido se queda sin preguntas abiertas pero con alguna en pausa, el filtro se queda en él. Informe: `evidencia/E-85.md`.
+
+## T-391 — El chat dice cuando espera un programa que corre
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-28 · Origen: R-244
+Pedido del usuario en la Revisión (R-244 y R-245): la pestaña dice que hay una IA trabajando, pero en el chat parece que terminó y la mascota duerme. Pasa cuando la IA lanzó un programa largo con `correr` y espera a que termine: la pestaña, la tarjeta y la barra de abajo lo cuentan, y el chat no. Hace falta que el chat, la mascota y los demás lugares digan lo mismo: que espera, y qué.
