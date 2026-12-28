@@ -68,6 +68,7 @@
 - [x] Citar una pregunta de la Bandeja en la conversación del proyecto, para hablarla antes de avanzar (T-296, R-216)
   - [x] Mirar si se entiende «Citar» (T-296, Q-534)
 - [x] Que una pregunta muestre las capturas de lo que te pide mirar, en la Bandeja y en el celular (T-352, D-424)
+- [ ] Que un frente que solo tiene preguntas en pausa, o para probar, también se pueda filtrar (T-390, R-243, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

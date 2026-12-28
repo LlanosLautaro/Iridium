@@ -2150,3 +2150,7 @@ Cada dato lleva su enlace o dice que es deducido o estimado. Otra IA abrió las 
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-28 · Origen: chat del 2026-12-28
 Pedido del usuario: con el Director se trabaja mucho mientras no está, y no queda anotado cuándo recibió el último informe ni qué pasó desde entonces. Quiere pedirlo con un botón, para que no dependa de que la IA se acuerde, y que quede registrado, como en un trabajo real. Iridium junta lo que pasó desde el último informe, la IA lo cuenta y la marca avanza solo cuando el informe terminó de escribirse.
 Hecho el 2026-12-28: arriba del chat del proyecto, «Pedir informe» dice de cuándo es el último y si hay novedades, y deja el pedido citado para que lo envíes. Iridium junta la lista; al terminar la respuesta queda anotado que lo recibiste y el próximo empieza ahí. Pedirlo escribiendo sirve igual, y los anteriores se vuelven a leer (D-441). Informe: `evidencia/T-389.md`.
+
+## T-390 — Filtro para un frente solo con preguntas en pausa
+Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-28 · Origen: R-243
+Lo que faltó de R-243: el usuario quiere ver las preguntas en pausa solo en su frente o en «Todos», pero un frente que solo tiene preguntas en pausa, o para probar con el uso, no tiene botón de filtro y las suyas se ven solo en «Todos». Lo vio el evaluador de E-84.
