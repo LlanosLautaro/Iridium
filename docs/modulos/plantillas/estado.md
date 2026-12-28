@@ -19,19 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
-**PL-I23, criterios (escritos antes de construir, 2026-12-27, encargo E-73; paso 1 de `definicion-biblioteca-aparte.md`):**
-1. Con una carpeta Iridium vacía, al abrir la app aparece `Biblioteca`, al lado de Ideas y Skills, con todas las entradas y sus archivos (`.md`, `.css` y `.py`): los mismos y con el mismo texto que antes de mudarlos, salvo la línea `**Resumen:**`.
-2. El índice armado dice lo mismo que el de `SKILL.md`, entrada por entrada, en las mismas secciones y el mismo orden.
-3. Al abrir otra vez no cambia ningún archivo. Si la carpeta ya existía, nada de lo que tenía se pisa.
-4. Con una semilla más nueva: una entrada sin tocar se pone al día y su versión anterior queda guardada; una cambiada a mano queda como estaba y la nueva espera en `.iridium/nuevas/`; una borrada sigue borrada; una nueva llega. Cada fila de la tabla de la comparación tiene su prueba.
-5. Una entrada vuelve a una versión anterior, también si se borró. Lo editado por fuera queda anotado como «a mano», con su versión.
-6. Dos escrituras a la vez sobre la misma entrada: entra la primera y la segunda recibe que cambió.
-7. Un corte a mitad de camino no deja la carpeta a medias: al abrir se termina lo empezado, o queda como estaba.
-8. Al mudar la carpeta Iridium, `Biblioteca` va con ella, con sus versiones.
-9. `biblioteca_buscar` y `biblioteca_leer` contestan lo mismo que antes, con Claude y con Codex, y leen de la carpeta.
-10. La sección Biblioteca, sus catálogos vivos, los enlaces entre entradas y Citar se ven y andan igual.
-11. La app armada lleva la semilla y la encuentra. Con la semilla rota o a medias no se toca la carpeta.
-12. La skill `biblioteca` es una puerta corta, y ninguna ruta que cita el framework queda rota.
+**PL-I23 hecha (2026-12-27, T-372, encargo E-73):** la biblioteca ya no vive dentro de la app: al abrir Iridium queda en su carpeta `Biblioteca`, al lado de Ideas y Skills, y de ahí la leen la sección, el conector y Citar. Cada cambio guarda la versión anterior, y una app nueva pone al día solo lo que no tocaste. Lo que se ve en la sección es lo mismo. Falta mostrar esas versiones y que las IA escriban. Informe, `evidencia/E-73.md`; detalle, en su log.
 
 **T-383 hecha (2026-12-27, encargo E-64):** la Biblioteca se abre desde la barra de cualquier proyecto, justo encima de Ajustes, sin salir de él y con su conversación al lado. Cada entrada tiene **Citar**, que la deja en ese chat sin enviarla, y cada proyecto recuerda la que estabas leyendo. Detalle en `ux-biblioteca.md` › BI-4; prueba, `tests/e2e/t383-biblioteca-en-proyecto.spec.ts`; informe, `evidencia/T-383.md`.
 **T-383, criterios (escritos antes de construir, 2026-12-27):**
@@ -185,14 +173,30 @@
 | PL-I20 | Qué guía leer antes de cada frente de un juego (T-361) | hecho |
 | PL-I21 | La Biblioteca como wiki, la primera página general y las investigaciones a fondo (T-376) | hecho |
 | PL-I22 | La búsqueda de la Biblioteca no confunde palabras parecidas (T-379) | hecho |
-| PL-I23 | La biblioteca en su carpeta, fuera de la app (T-372, E-73) | en curso |
+| PL-I23 | La biblioteca en su carpeta, fuera de la app (T-372, E-73) | hecho |
 
 ## Log de iteraciones
 ### PL-I23 — La biblioteca en su carpeta, fuera de la app (2026-12-27, T-372, E-73)
-**Criterios:** los de «En qué estamos ahora», escritos antes de construir.
+**Criterios (escritos antes de construir):**
+1. Con una carpeta Iridium vacía, al abrir la app aparece `Biblioteca`, al lado de Ideas y Skills, con todas las entradas y sus archivos (`.md`, `.css` y `.py`): los mismos y con el mismo texto que antes de mudarlos, salvo la línea `**Resumen:**`.
+2. El índice armado dice lo mismo que el de `SKILL.md`, entrada por entrada, en las mismas secciones y el mismo orden.
+3. Al abrir otra vez no cambia ningún archivo. Si la carpeta ya existía, nada de lo que tenía se pisa.
+4. Con una semilla más nueva: una entrada sin tocar se pone al día y su versión anterior queda guardada; una cambiada a mano queda como estaba y la nueva espera en `.iridium/nuevas/`; una borrada sigue borrada; una nueva llega. Cada fila de la tabla de la comparación tiene su prueba.
+5. Una entrada vuelve a una versión anterior, también si se borró. Lo editado por fuera queda anotado como «a mano», con su versión.
+6. Dos escrituras a la vez sobre la misma entrada: entra la primera y la segunda recibe que cambió.
+7. Un corte a mitad de camino no deja la carpeta a medias: al abrir se termina lo empezado, o queda como estaba.
+8. Al mudar la carpeta Iridium, `Biblioteca` va con ella, con sus versiones.
+9. `biblioteca_buscar` y `biblioteca_leer` contestan lo mismo que antes, con Claude y con Codex, y leen de la carpeta.
+10. La sección Biblioteca, sus catálogos vivos, los enlaces entre entradas y Citar se ven y andan igual.
+11. La app armada lleva la semilla y la encuentra. Con la semilla rota o a medias no se toca la carpeta.
+12. La skill `biblioteca` es una puerta corta, y ninguna ruta que cita el framework queda rota.
+
 **Hecho:** las entradas viajan con la app como semilla (`recursos/biblioteca/`) y al abrir quedan en la carpeta Biblioteca, al lado de Ideas y Skills. Desde ahí las leen la sección, el conector y Citar. Cada una lleva su `**Resumen:**` y el índice se arma al leer. Un solo escritor guarda la versión de cada cambio y puede volver a ella; una app nueva pone al día lo que no se tocó y deja esperando lo que choca (por la tabla de tres).
 **Decisiones de paso:** los `.py` viajan con lo publicado y una IA no los escribe (D-440); el orden de las entradas vive en `ORDEN_DE_ENTRADAS`.
 **Comparado con lo de antes:** 49 entradas y 13 archivos en los dos, ninguno distinto salvo el Resumen; 135 búsquedas, todas iguales.
+**Comprobado:** `evidencia/E-73.md`, 12 de 12 en la segunda vuelta. En la primera falló el corte a mitad de camino: quedaba un archivo suelto entre las entradas. Ahora lo que se escribe pasa por `.iridium/temporal/`, que se limpia al abrir. La carpeta también se crea más rápido: de 5 a 2 segundos.
+**Sin probar:** una IA con cuenta usando el conector en una conversación; Claude y Codex se conectaron sin cuenta.
+**Falta para el paso 3:** dos Iridium abiertos sobre la misma carpeta pueden pisarse (`definicion-biblioteca-aparte.md` › Los pasos).
 **Detalle conocido:** Codex conserva las variables con las que arrancó: si se muda la carpeta Iridium, sin el conector sigue viendo la ruta vieja hasta reabrir la app.
 
 ### PL-I22 — La búsqueda de la Biblioteca no confunde palabras parecidas (2026-12-27, T-379, E-49)
