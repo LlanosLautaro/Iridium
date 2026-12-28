@@ -234,6 +234,6 @@ test('una IA suma una entrada desde un proyecto y otro la encuentra; dos Iridium
     expect(cambios).toHaveLength(9)
     for (const c of cambios) expect(c).toMatchObject({ de: 'ia', proyecto: 'Alfa', porque })
   } finally {
-    await uno.app.close()
+    await Promise.all([uno.app.close(), dos.app.close()])
   }
 })
