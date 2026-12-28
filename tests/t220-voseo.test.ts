@@ -69,6 +69,8 @@ const LINEAS_BIEN: [string, string][] = [
   ['docs/diseno/pantallas/mascotas-crear.html', 'Escribí mascota.svg'],
   ['docs/diseno/pantallas/mascotas-crear-aviso.html', 'Escribí mascota.svg'],
   ['docs/diseno/pantallas/ideas.html', 'la última vez que abrí'],
+  ['docs/diseno/pantallas/biblioteca-publicar.html', 'Pedí que lo corrija'],
+  ['docs/diseno/pantallas/biblioteca-version-nueva.html', 'Pedí que las junte'],
   ['docs/diseno/pantallas/hilos.js', 'te digo cuáles abrí'],
   ['docs/diseno/pantallas/mapa-b.html', 'de si y escribí algo'],
   // Reconoce los mensajes de la Revisión que ya estaban en una conversación, escritos antes de T-220.
