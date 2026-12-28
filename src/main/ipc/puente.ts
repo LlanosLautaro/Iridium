@@ -1001,12 +1001,14 @@ export function registrarPuente(s: Servicios): Puente {
           // Se editó una entrada por fuera: se guarda esa versión. Lo que escribe Iridium vuelve a pasar por acá, sin
           // nada que anotar.
           const deBiblioteca = cambios.get(CARPETA_BIBLIOTECA)
-          if ([...(deBiblioteca ?? [])].some((a) => !a.startsWith('.')))
+          if ([...(deBiblioteca ?? [])].some((a) => !a.startsWith('.'))) {
+            enviar(CANALES.bibliotecaCambio, null)
             void biblioteca
               .notar(join(iridium, CARPETA_BIBLIOTECA))
               .catch((e: unknown) =>
                 s.registro.escribir(`Biblioteca: no se pudo anotar un cambio — ${motivo(e)}`),
               )
+          }
         },
       )
     }
@@ -3293,7 +3295,7 @@ export function registrarPuente(s: Servicios): Puente {
     // «Ver en Docs» es de los documentos de un proyecto: acá no va.
     return r.tipo === 'texto' ? { ...r, documento: false } : r
   })
-  // La biblioteca (PL-I4, D-236): solo lee. Abrir una entrada o su carpeta acepta solo lo de la última lectura.
+  // La biblioteca (PL-I4, D-236): desde la sección solo se lee. Abrir una entrada o su carpeta acepta solo lo de la última lectura.
   let entradasBiblioteca = new Set<string>()
   ipcMain.handle(CANALES.biblioteca, async () => {
     const r = await leerBibliotecaVista(await carpetaBiblioteca())

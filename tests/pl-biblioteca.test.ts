@@ -427,7 +427,7 @@ describe('el control de la biblioteca', () => {
     const receta = buena('receta').replace('**Fuente:** propia (D-1)', '**Fuente:** https://ejemplo.com')
     const sinEnlaces = buena().replace(/## Dónde buscar más[\s\S]*$/, '')
     expect(textos([{ ruta: 'diseno/una.md', texto: receta }])).toEqual([
-      'diseno/una.md **Fuente:** es `propia` (con su D-n) o lo de afuera con su enlace y su licencia',
+      'diseno/una.md **Fuente:** le falta la licencia de lo de afuera: `licencia MIT`, `CC BY 4.0`, `sin licencia`',
       'diseno/una.md una receta lleva `## Cómo se prueba`',
     ])
     expect(textos([{ ruta: 'diseno/una.md', texto: sinEnlaces }])).toEqual([

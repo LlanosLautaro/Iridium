@@ -43,7 +43,7 @@
     nombre: ['Dos con el mismo nombre', mismoNombre],
     mia: ['Me quedé con la mía', listo('Te quedaste con la tuya', 'Te vuelve a avisar solo si sale otra.')],
     nueva: ['Usé la nueva', listo('Ahora se usa la nueva', 'La tuya queda en sus versiones y puedes volver a ella.')],
-    juntar: ['Pedí que las junte', juntar],
+    juntar: ['Con el pedido en el chat', juntar],
   }, (k) => { document.getElementById('citado').hidden = k !== 'juntar' })
   document.getElementById('sacar').onclick = () => { location.hash = 'elegir' }
 </script>

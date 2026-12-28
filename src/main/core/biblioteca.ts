@@ -8,6 +8,10 @@ import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
 /** Las entradas que viajan con la app: la semilla de la carpeta Biblioteca de cada PC. */
 export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/biblioteca'
 
+/** La licencia de lo de afuera, con esa palabra o por su nombre: «(MIT)». */
+const DICE_LICENCIA =
+  /licen[cs]|dominio público|public domain|copyright|©|todos los derechos|(?<![\p{L}\p{N}])(?:MIT|ISC|Apache|[AL]?GPL|BSD|MPL|EPL|CC0|CC[ -]BY|Creative Commons|OFL|Unlicense|WTFPL|zlib|BSL)(?!\p{L})/iu
+
 export const AREAS = ['recetas', 'diseno', 'desarrollo', 'juegos', 'fuentes'] as const
 /** `tema`: la página general de un tema, de la que salen las demás (T-376). */
 export const CLASES = ['tema', 'receta', 'guía', 'catálogo', 'fuentes'] as const
@@ -186,12 +190,20 @@ export function revisarBiblioteca(
     if (para) mal(ruta, null, para)
     if (e.revisada && !fechaValida(e.revisada))
       mal(ruta, null, `**Revisada:** es una fecha AAAA-MM-DD que existe, no «${e.revisada}»`)
-    if (
-      e.fuente &&
-      !/^propia\b/i.test(e.fuente) &&
-      !(/https?:\/\//.test(e.fuente) && /licencia/i.test(e.fuente))
-    )
-      mal(ruta, null, '**Fuente:** es `propia` (con su D-n) o lo de afuera con su enlace y su licencia')
+    if (e.fuente && !/^propia\b/i.test(e.fuente)) {
+      if (!/https?:\/\//.test(e.fuente))
+        mal(
+          ruta,
+          null,
+          '**Fuente:** le falta el enlace a lo de afuera (`https://…`); si es tuya, empieza con `propia`',
+        )
+      if (!DICE_LICENCIA.test(e.fuente))
+        mal(
+          ruta,
+          null,
+          '**Fuente:** le falta la licencia de lo de afuera: `licencia MIT`, `CC BY 4.0`, `sin licencia`',
+        )
+    }
     const lineas = lineasDe(texto)
     if (e.clase === 'receta' && !lineas.includes('## Cómo se prueba'))
       mal(ruta, null, 'una receta lleva `## Cómo se prueba`')

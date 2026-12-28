@@ -12,6 +12,7 @@ import {
   sinBom,
 } from './biblioteca'
 import { rutaDeBiblioteca } from './biblioteca-cambios'
+import { deMuestra, REGLAS_DE_CLAVE } from './claves'
 import { type Privado, proyectosDistintivos, reglasDeRepaso } from './repaso'
 
 /** Lo que pide una IA, ya entendido. */
@@ -193,18 +194,13 @@ export function problemasNuevos(
 export interface ReglaPrivada {
   que: string
   re: RegExp
+  /** Lo que `re` encuentra y no es privado se descarta acá. */
+  vale?: (m: RegExpMatchArray) => boolean
 }
 
 const BARRA = '(?:\\\\\\\\|\\\\|/)'
 /** Un usuario de ejemplo: `<usuario>`, `%USERNAME%` o `…` no empiezan con una letra, así que ya no cuentan. */
 const DE_EJEMPLO = '(?:Public|Default|usuario|tu-usuario|user|username|name)(?![\\p{L}\\p{N}._-])'
-
-const CONTRASENA = '(?<![\\p{L}\\p{N}])(?:password|passwd|pwd|pass|contraseña)["\'`*]*\\s*'
-const CLAVE = CONTRASENA.replace('|contraseña', '|contraseña|clave')
-/** Lo que sigue es código y no un secreto: `process.env.CLAVE`, `z.string().min(8)`, `password: string`. */
-const NO_CODIGO = '(?!string\\b|[\\w$.]*\\(|[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)+)'
-/** Seis letras o más con algún número o signo: «La contraseña es obligatoria» no lo es. */
-const CON_NUMEROS = '(?=[^\\s"\'`«»]*[\\d!#%&*+?@^~])(?=[^\\s"\'`«»]*\\p{L})[\\p{L}\\p{N}][^\\s"\'`«»]{5,}'
 
 /** Un nombre con espacios, también como suele quedar en una carpeta o en el código: «Mi Alfa», `mi-alfa`, `MiAlfa`. */
 const formasDe = (nombre: string): string[] => {
@@ -231,6 +227,7 @@ export function reglasPrivadas(p: Privado, comunes: string): ReglaPrivada[] {
     ...reglasDeRepaso({ ...p, proyectos }).map((r) => ({
       que: nombres[r.tipo] ?? 'un dato privado',
       re: r.re,
+      ...(r.tipo === 'clave' ? { vale: (m: RegExpMatchArray) => !deMuestra(m[0]) } : {}),
     })),
     {
       que: 'una ruta de la PC',
@@ -252,41 +249,11 @@ export function reglasPrivadas(p: Privado, comunes: string): ReglaPrivada[] {
       re: /(?<![\w.+-])(?!git@)[\w.+-]+@(?!(?:[\w-]+\.)*(?:example|ejemplo)\.[a-z]+)(?:[\w-]+\.)+(?!(?:png|jpe?g|webp|svg|gif|avif)\b)[a-z]{2,}\b/gi,
     },
     {
-      que: 'una clave',
-      re: /\b(?:AIza[\w-]{35}|xox[abprs]-[\w-]{10,}|glpat-[\w-]{20,}|npm_[A-Za-z0-9]{36}|(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}|eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,})/g,
-    },
-    {
       // De red: `\\\\servidor\\carpeta`. `~/` y `%APPDATA%` sí van: son de cualquiera y no dicen de quién es la PC.
       que: 'una ruta de la PC',
       re: /(?<![\\\w])\\\\[\w-]+\$?\\[\w$.-]+/g,
     },
-    // «password=…», «La clave es …», `--password …`, un PIN; no un ejemplo (`<clave>`, `$CLAVE`) ni código (`form.clave`).
-    {
-      que: 'una clave',
-      re: new RegExp(`${CLAVE}(?:[:=]\\s*|(?:es|is)\\s*:?\\s+)["'\`«]?${NO_CODIGO}${CON_NUMEROS}`, 'giu'),
-    },
-    {
-      que: 'una clave',
-      re: new RegExp(`${CONTRASENA}=\\s*["'\`«]?${NO_CODIGO}[\\p{L}\\p{N}][^\\s"'\`«»]{5,}`, 'giu'),
-    },
-    {
-      que: 'una clave',
-      re: new RegExp(`--(?:password|pass|token)[ =]["']?${NO_CODIGO}[\\p{L}\\p{N}][^\\s"'\`«»]{5,}`, 'giu'),
-    },
-    { que: 'una clave', re: /(?<![\p{L}\p{N}])PIN\s*(?:[:=]|es|is)\s*\d{4,8}(?!\d)/giu },
-    {
-      que: 'una clave',
-      re: /\bBasic\s+(?=[A-Za-z\d+/]*[A-Z\d])(?=[A-Za-z\d+/]*[a-z])[A-Za-z\d+/]{12,}={0,2}(?![\w-])/g,
-    },
-    { que: 'una clave', re: /\bBearer\s+(?=[\w.~+/-]*\d)[\w.~+/-]{12,}/gi },
-    {
-      que: 'una clave',
-      re: /\b[a-z][a-z\d+.-]*:\/\/[^\s/:@<{$]+:[^\s/@<{$]+@(?!(?:[\w-]+\.)*(?:example|ejemplo)\.)/gi,
-    },
-    {
-      que: 'una clave',
-      re: /(?:api[_-]?key|token|secret|password|passwd|contraseña|clave)["'`*]*\s*[:=]\s*["'`]?(?=[\w+/=.-]*\d)(?=[\w+/=.-]*[A-Za-z])[\w+/=.-]{20,}/gi,
-    },
+    ...REGLAS_DE_CLAVE.map((r) => ({ que: 'una clave', ...r })),
   ]
 }
 
@@ -298,9 +265,10 @@ export function loPrivado(
   // Un nombre partido en dos renglones también cuenta; mide lo mismo, así que el lugar no cambia.
   const seguido = texto.replaceAll('\n', ' ')
   const r = new Map<string, Set<number>>()
-  for (const { que, re } of reglas)
+  for (const { que, re, vale } of reglas)
     for (const t of new Set([texto, seguido]))
       for (const m of t.matchAll(re)) {
+        if (vale && !vale(m)) continue
         const lineas = r.get(que) ?? new Set()
         lineas.add(texto.slice(0, m.index).split('\n').length)
         r.set(que, lineas)

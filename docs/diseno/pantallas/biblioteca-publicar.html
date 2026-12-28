@@ -50,7 +50,7 @@
   estados({
     listo: ['Listo para publicar', () => vista(que + repaso(privadoBien, formaBien) + pocos, pie('4 entradas cambiaron desde la última vez, el 26 dic.', publicar('data-va="subiendo"')))],
     frena: ['El repaso frena', frena(false)],
-    pedido: ['Pedí que lo corrija', frena(true)],
+    pedido: ['Con el pedido en el chat', frena(true)],
     muchos: ['Con muchos cambios', () => vista(que + repaso(privadoBien, formaBien) + muchos, pie('36 entradas cambiaron desde la última vez, el 26 dic.', publicar('data-va="subiendo"')))],
     nada: ['Nada nuevo', () => vista(que + '<p class="nota-bc">No hay nada nuevo para publicar: lo que está en internet es igual a tu biblioteca. Se publicó el 26 dic, 9:00.</p>', '')],
     primera: ['La primera vez', () => vista(que + repaso(privadoBien, formaBien) + bloque('Lo que sale <span class="cuenta">52</span>', '<p class="nota-bc">Todavía no la publicaste: sale entera, con sus 52 entradas.</p>'), pie('Es la primera vez.', publicar('data-va="subiendo"')))],

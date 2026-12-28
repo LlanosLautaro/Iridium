@@ -2050,6 +2050,7 @@ export const CANALES = {
   biblioteca: 'biblioteca:lista',
   entradaBiblioteca: 'biblioteca:entrada',
   abrirCarpetaBiblioteca: 'biblioteca:abrir-carpeta',
+  bibliotecaCambio: 'biblioteca:cambio',
   hayTienda: 'tienda:hay',
   tienda: 'tienda:lista',
   fichaTienda: 'tienda:ficha',
@@ -2576,6 +2577,8 @@ export interface ApiIridium {
   entradaBiblioteca(ruta: string): Promise<EntradaAbierta>
   /** Abre en el explorador la carpeta de la biblioteca, o la del área de una entrada de la lista. */
   abrirCarpetaBiblioteca(ruta?: string): Promise<void>
+  /** Avisa cuando algo sumó, corrigió o borró una entrada (una IA, otro Iridium o a mano): la sección se relee sola. */
+  alCambiarBiblioteca(escuchar: () => void): () => void
   /** Si esta Iridium tiene Tienda (`package.json` › `iridium.tienda`): sin catálogo, la sección no aparece (T-182). */
   hayTienda(): Promise<boolean>
   /** La Tienda (T-182, TI-H1): las apps del catálogo, bajado o lo último visto. */

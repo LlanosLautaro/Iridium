@@ -1,9 +1,17 @@
 // Biblioteca (frente Biblioteca, PL-I4, D-236; ux-biblioteca.md › BI-1 y BI-2; maquetas `biblioteca.html` y
 // `biblioteca-entrada.html`): lo que sabe Iridium, por áreas y con buscador; una entrada se abre en el mismo lugar como
-// documento. A la derecha, el chat de Skills, que con una entrada abierta dice «Sobre la entrada …». Solo lee: cambiar
-// una entrada se pide en el proyecto de Iridium (la biblioteca viaja con cada versión). Dentro de un proyecto (T-383) es una
+// documento. A la derecha, el chat de Skills, que con una entrada abierta dice «Sobre la entrada …». Acá solo se
+// lee: cambiar una entrada se le pide a la IA en el chat, y lo que cambia se ve solo (E-87). Dentro de un proyecto (T-383) es una
 // sección más: el mismo contenido con el chat de ese proyecto al lado, y cada entrada se puede citar en él.
-import { type CSSProperties, type MouseEvent, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  type CSSProperties,
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import {
   areasConEntradas,
   detalleDeEntrada,
@@ -131,7 +139,7 @@ function Lista({
           cuenta={0}
           nivel={nivel}
           acciones={<AbrirCarpeta />}
-          vacia="La biblioteca todavía no tiene entradas. Se suman en el proyecto de Iridium (frente Biblioteca) y llegan con cada versión."
+          vacia="La biblioteca todavía no tiene entradas. Pídele a la IA que sume una."
         />
       </section>
     )
@@ -225,6 +233,38 @@ function DatosEntrada({ e }: { e: EntradaVista }) {
   )
 }
 
+/** Lo primero que se ve del texto de la entrada: qué dice y a qué altura está. */
+interface Leyendo {
+  texto: string
+  /** Cuál es entre los pedazos del texto, por si lo que cambió es justo ese. */
+  lugar: number
+  alto: number
+}
+/** Los pedazos del texto en orden: párrafos, títulos, renglones de una lista o de una tabla. */
+const pedazosDe = (cuerpo: HTMLElement) => [
+  ...cuerpo.querySelectorAll<HTMLElement>(
+    '.bi-texto :is(p, h1, h2, h3, h4, h5, li, tr, pre, blockquote), .bi-la-nombran li',
+  ),
+]
+function loQueSeLee(cuerpo: HTMLElement | null): Leyendo | null {
+  // Arriba de todo no hay lugar que cuidar.
+  if (!cuerpo || cuerpo.scrollTop === 0) return null
+  const borde = cuerpo.getBoundingClientRect().top
+  const pedazos = pedazosDe(cuerpo)
+  const lugar = pedazos.findIndex((x) => x.getBoundingClientRect().bottom > borde)
+  const x = pedazos[lugar]
+  return x ? { texto: x.textContent ?? '', lugar, alto: x.getBoundingClientRect().top } : null
+}
+/** Deja lo que se leía a la misma altura; de los que dicen lo mismo, el más cercano a donde estaba. */
+function seguirLeyendo(cuerpo: HTMLElement | null, l: Leyendo) {
+  if (!cuerpo) return
+  const pedazos = pedazosDe(cuerpo)
+  const iguales = pedazos.flatMap((x, i) => (x.textContent === l.texto ? [i] : []))
+  const cual = iguales.sort((a, b) => Math.abs(a - l.lugar) - Math.abs(b - l.lugar))[0] ?? l.lugar
+  const x = pedazos[Math.min(cual, pedazos.length - 1)]
+  if (x) cuerpo.scrollTop += x.getBoundingClientRect().top - l.alto
+}
+
 /**
  * BI-2: una entrada abierta, con ‹ Biblioteca para volver y Abrir carpeta. Al abrirla el foco va a ‹ Biblioteca (la fila
  * tocada ya no está); Escape vuelve a la lista, salvo escribiendo en un campo. Si se llegó por un enlace de otra entrada
@@ -232,6 +272,8 @@ function DatosEntrada({ e }: { e: EntradaVista }) {
  */
 function Entrada({
   ruta,
+  lectura,
+  seFue,
   anterior,
   nivel,
   citar,
@@ -240,6 +282,10 @@ function Entrada({
   aLaLista,
 }: {
   ruta: string
+  /** Cambia con cada lectura de la carpeta. */
+  lectura: number
+  /** Ya no está en la biblioteca: la borraron mientras se leía. */
+  seFue: boolean
   anterior: string | null
   nivel: Nivel
   /** Dentro de un proyecto: la deja citada en su conversación. En el inicio no está: ahí el chat ya es sobre ella. */
@@ -249,19 +295,39 @@ function Entrada({
   aLaLista: () => void
 }) {
   const [abierta, setAbierta] = useState<EntradaAbierta | null>(null)
+  const cuerpo = useRef<HTMLDivElement>(null)
+  // Lo que se estaba leyendo, para dejarlo a la misma altura cuando entra el texto corregido.
+  const leyendo = useRef<Leyendo | null>(null)
   const atras = useRef<HTMLButtonElement>(null)
   useEffect(() => atras.current?.focus(), [])
   useEffect(() => {
+    // Se borró: queda lo que se estaba leyendo, con su aviso.
+    if (seFue) return
     let vigente = true
-    setAbierta(null)
+    // `lectura` cambia cuando algo cambió en la carpeta: se relee por detrás, sin vaciar la pantalla.
+    void lectura
+    const poner = (r: EntradaAbierta) => {
+      if (!vigente) return
+      setAbierta((antes) => {
+        if (antes?.tipo !== 'ok') return r
+        if (r.tipo === 'error' || JSON.stringify(r) === JSON.stringify(antes)) return antes
+        leyendo.current = loQueSeLee(cuerpo.current)
+        return r
+      })
+    }
     window.iridium
       .entradaBiblioteca(ruta)
-      .then((r) => vigente && setAbierta(r))
-      .catch(() => vigente && setAbierta({ tipo: 'error', texto: 'No se pudo leer la entrada.' }))
+      .then(poner)
+      .catch(() => poner({ tipo: 'error', texto: 'No se pudo leer la entrada.' }))
     return () => {
       vigente = false
     }
-  }, [ruta])
+  }, [ruta, lectura, seFue])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: después de cada texto nuevo.
+  useLayoutEffect(() => {
+    if (leyendo.current) seguirLeyendo(cuerpo.current, leyendo.current)
+    leyendo.current = null
+  }, [abierta])
   const e = abierta?.tipo === 'ok' ? abierta.entrada : null
   const tocar = (ev: MouseEvent) => {
     const otra = entradaTocada(ev)
@@ -311,7 +377,7 @@ function Entrada({
         }
         acciones={
           <>
-            {citar && e && (
+            {citar && e && !seFue && (
               <button
                 type="button"
                 className="boton sin-fondo"
@@ -327,7 +393,7 @@ function Entrada({
           </>
         }
       />
-      <div className="bi-cuerpo">
+      <div ref={cuerpo} className="bi-cuerpo">
         {!abierta && (
           <p className="bi-nada" role="status">
             Leyendo…
@@ -344,6 +410,15 @@ function Entrada({
         )}
         {abierta?.tipo === 'ok' && (
           <>
+            {seFue && (
+              <div className="recuadro aviso" role="status">
+                <Icono nombre="espera" />
+                <div className="cuerpo-recuadro">
+                  <strong>Esta entrada ya no está en la biblioteca</strong>
+                  <span>Se borró mientras la leías. Lo que ves es lo último que decía.</span>
+                </div>
+              </div>
+            )}
             <DatosEntrada e={abierta.entrada} />
             {abierta.entrada.problemas.length > 0 && (
               <div className="recuadro aviso" role="note">
@@ -355,7 +430,7 @@ function Entrada({
                       <li key={p}>{p}</li>
                     ))}
                   </ul>
-                  <span>Se corrige en el proyecto de Iridium (frente Biblioteca).</span>
+                  <span>Pídele a la IA en el chat que la corrija.</span>
                 </div>
               </div>
             )}
@@ -394,27 +469,53 @@ function Entrada({
   )
 }
 
-/** Las entradas (se leen al entrar) y la abierta, si sigue en la última lectura. */
+/** Las entradas y la abierta. Se leen al entrar y, por detrás, cada vez que algo cambia en la carpeta (E-87). */
 function useBiblioteca(vista: VistaBiblioteca) {
   const [lectura, setLectura] = useState<LecturaBiblioteca | null>(null)
-  const leer = useCallback(() => {
-    setLectura(null)
+  /** Cuántas lecturas se pidieron: vale solo la última, y con cada una se relee la entrada abierta. */
+  const pedidas = useRef(0)
+  const [cual, setCual] = useState(0)
+  const pedir = useCallback((porDetras: boolean) => {
+    pedidas.current++
+    const esta = pedidas.current
+    const poner = (l: LecturaBiblioteca) => {
+      if (esta !== pedidas.current) return
+      // Por detrás, una lectura que falla no borra lo que se está viendo.
+      setLectura((antes) => (porDetras && l.tipo !== 'ok' && antes?.tipo === 'ok' ? antes : l))
+      setCual(esta)
+    }
     window.iridium
       .biblioteca()
-      .then(setLectura)
-      .catch(() => setLectura({ tipo: 'falta' }))
+      .then(poner)
+      .catch(() => poner({ tipo: 'falta' }))
   }, [])
-  // Al entrar se lee todo (son pocas entradas); viene con la versión de Iridium, no cambia mientras está abierta.
+  const leer = useCallback(() => {
+    setLectura(null)
+    pedir(false)
+  }, [pedir])
   useEffect(leer, [leer])
+  useEffect(() => window.iridium.alCambiarBiblioteca(() => pedir(true)), [pedir])
   const entradas = lectura?.tipo === 'ok' ? lectura.entradas : null
-  // La entrada abierta tiene que estar en la última lectura: si no, se vuelve a la lista.
-  const abierta = entradas?.find((e) => e.ruta === vista.abierta) ?? null
-  return { falta: lectura?.tipo === 'falta', leer, entradas, abierta }
+  // Al entrar, una que ya no está lleva a la lista; si la borran mientras se lee, queda a la vista con su aviso.
+  const ultima = useRef<EntradaVista | null>(null)
+  const esta = entradas?.find((e) => e.ruta === vista.abierta) ?? null
+  const abierta = esta ?? (entradas && ultima.current?.ruta === vista.abierta ? ultima.current : null)
+  useEffect(() => {
+    ultima.current = abierta
+  }, [abierta])
+  return {
+    falta: lectura?.tipo === 'falta',
+    leer,
+    entradas,
+    abierta,
+    seFue: abierta !== null && !esta,
+    lectura: cual,
+  }
 }
 
 /** Lo que se ve de la biblioteca, igual en el inicio y dentro de un proyecto: la lista, una entrada o el aviso. */
 function Contenido({
-  leida: { falta, leer, entradas, abierta },
+  leida: { falta, leer, entradas, abierta, seFue, lectura },
   vista,
   cambiar,
   nivel,
@@ -464,6 +565,8 @@ function Contenido({
       citar={citar}
       key={abierta.ruta}
       ruta={abierta.ruta}
+      lectura={lectura}
+      seFue={seFue}
       anterior={entradas.find((e) => e.ruta === vista.camino.at(-1))?.titulo ?? null}
       ir={(ruta) => cambiar({ abierta: ruta, camino: [...vista.camino, abierta.ruta] })}
       volver={() => {

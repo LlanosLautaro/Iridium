@@ -19,13 +19,15 @@ Como usuario quiero ver la biblioteca por áreas para saber qué tiene la IA a m
 - [ ] Al elegirla: el título con el número de entradas, un buscador y las áreas como filtros (**Todas**, **Recetas**, **Diseño**, **Desarrollo**, **Juegos**, **Dónde buscar**), cada una con su número; un área sin entradas no aparece.
 - [ ] Cada entrada, una fila: el título y abajo la clase, para qué tipos vale, si es solo a pedido y cuándo se revisó.
 - [ ] Una entrada de afuera revisada hace más de un año lleva **para revisar** (la misma regla que anota la revisión del avance solo).
+- [x] Con la lista abierta, lo que una IA suma, corrige o borra se ve solo, y quedan como estaban lo buscado, el área, el foco y el lugar (E-87).
 - [ ] El buscador filtra por el título y la línea de abajo, en el área elegida; sin resultados dice «Nada con "…" en la biblioteca».
 
 ### BI-2 — Leer una entrada
 Como usuario quiero abrir una entrada y leerla como un documento.
 - [ ] Se abre en el mismo lugar, con **‹ Biblioteca** para volver y **Abrir carpeta**.
 - [ ] Arriba, el título y sus datos en una línea (clase, para qué, la fuente con su enlace, la fecha); después el texto como en Docs, con sus enlaces abriendo el navegador.
-- [ ] El chat de Skills dice **Sobre la entrada «…»** (como con una skill, SK-3): lo que preguntes va sobre ella. Cambiarla se pide en el proyecto de Iridium, como el framework: la biblioteca vive en su repo y viaja con cada versión.
+- [ ] El chat de Skills dice **Sobre la entrada «…»** (como con una skill, SK-3): lo que preguntes va sobre ella. También se le puede pedir ahí mismo que la cambie o que sume otra: la IA la guarda en la carpeta Biblioteca y la versión anterior queda (E-87).
+- [x] Si la corrigen mientras la lees, entra el texto nuevo y lo que leías sigue a la misma altura; si la borran, queda a la vista con el aviso «Esta entrada ya no está en la biblioteca» (E-87).
 - [ ] Una entrada que no se puede leer dice qué falló, con lo que marca el control.
 
 ### BI-3 — Ver vivo un catálogo (cuando exista, T-143)
@@ -53,4 +55,4 @@ Como usuario quiero la Biblioteca a mano desde cualquier proyecto para mirar una
 
 ## Fuera de esta parte
 - El catálogo de estilos y de movimiento en sí (T-143): la vista lo deja preparado; la maqueta del catálogo usa datos de muestra.
-- Editar una entrada desde la pantalla: se pide en el proyecto de Iridium (frente Biblioteca).
+- Editar una entrada a mano desde la pantalla: se le pide a la IA en el chat (E-87).

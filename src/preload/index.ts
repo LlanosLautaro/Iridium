@@ -267,6 +267,7 @@ const api: ApiIridium = {
   alCambiarMascotas: (f) => escuchar<ListaMascotas>(CANALES.mascotaCambio, f),
   alCambiarTema: (f) => escuchar<EstadoTema>(CANALES.temaCambio, f),
   biblioteca: () => ipcRenderer.invoke(CANALES.biblioteca),
+  alCambiarBiblioteca: (f) => escuchar<null>(CANALES.bibliotecaCambio, () => f()),
   entradaBiblioteca: (ruta) => ipcRenderer.invoke(CANALES.entradaBiblioteca, ruta),
   abrirCarpetaBiblioteca: (ruta) => ipcRenderer.invoke(CANALES.abrirCarpetaBiblioteca, ruta),
   hayTienda: () => ipcRenderer.invoke(CANALES.hayTienda),

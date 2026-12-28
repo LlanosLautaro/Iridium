@@ -423,6 +423,27 @@ describe('biblioteca_guardar', () => {
     expect(probada.ok, probada.texto).toBe(true)
   })
 
+  it('la licencia de lo de afuera vale por su nombre; si falta algo, dice qué', async () => {
+    const con = (fuente: string, n: string) =>
+      guardar({ entrada: `juegos/${n}.md`, texto: entrada('Niebla', { fuente }), porque })
+    for (const [i, l] of [
+      '(MIT)',
+      '(CC BY 4.0)',
+      'Apache 2.0',
+      'licencia propia',
+      'sin licencia',
+    ].entries()) {
+      const r = await con(`https://ejemplo.com/niebla ${l} · sin probar`, `niebla-${i}`)
+      expect(r.ok, r.texto).toBe(true)
+    }
+    const sinLicencia = await con('https://ejemplo.com/niebla · sin probar', 'niebla')
+    expect(sinLicencia.texto).toContain('le falta la licencia')
+    expect(sinLicencia.texto).not.toContain('le falta el enlace')
+    const sinEnlace = await con('el blog de alguien (MIT) · sin probar', 'niebla')
+    expect(sinEnlace.texto).toContain('le falta el enlace')
+    expect(sinEnlace.texto).not.toContain('le falta la licencia')
+  })
+
   it('sin la carpeta, no se empieza otra', async () => {
     await rm(carpeta, { recursive: true })
     expect(await guardar({ ...con('x'), porque })).toMatchObject({ ok: false })

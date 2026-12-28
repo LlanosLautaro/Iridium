@@ -2133,8 +2133,9 @@ export function Conversacion({
       </div>
       {chat === 'skills' && enBiblioteca ? (
         <p className="texto-doc conversacion">
-          Pregúntame por lo que sabe la biblioteca: elige una entrada a la izquierda y lo que escribas va
-          sobre ella. Las entradas vienen con Iridium: cambiar una se pide en el proyecto de Iridium.
+          Pregúntame por lo que sabe la biblioteca, o pídeme que cambie una entrada o que sume una nueva:
+          elige una a la izquierda y lo que escribas va sobre ella. Lo que cambie lo usan todos tus proyectos,
+          y la versión anterior queda guardada.
         </p>
       ) : chat === 'skills' ? (
         <p className="texto-doc conversacion">
