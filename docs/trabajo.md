@@ -2147,5 +2147,6 @@ Lo pidió el usuario para la biblioteca. En un juego en primera persona ya qued�
 Cada dato lleva su enlace o dice que es deducido o estimado. Otra IA abrió las fuentes: encontró dos citas mal y algunos detalles menores, ya corregidos. Los valores de balanceo son estimados: ningún juego actual publica los suyos, y todavía no se probaron en un motor. Está en el documento de investigación «Balanceo y movilidad en primera persona» del proyecto que hace este pedido, en su «Parte general», que no nombra el proyecto.
 
 ## T-389 — Informe de avance desde el último que pediste
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-28 · Origen: chat del 2026-12-28
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-28 · Origen: chat del 2026-12-28
 Pedido del usuario: con el Director se trabaja mucho mientras no está, y no queda anotado cuándo recibió el último informe ni qué pasó desde entonces. Quiere pedirlo con un botón, para que no dependa de que la IA se acuerde, y que quede registrado, como en un trabajo real. Iridium junta lo que pasó desde el último informe, la IA lo cuenta y la marca avanza solo cuando el informe terminó de escribirse.
+Hecho el 2026-12-28: arriba del chat del proyecto, «Pedir informe» dice de cuándo es el último y si hay novedades, y deja el pedido citado para que lo envíes. Iridium junta la lista; al terminar la respuesta queda anotado que lo recibiste y el próximo empieza ahí. Pedirlo escribiendo sirve igual, y los anteriores se vuelven a leer (D-441). Informe: `evidencia/T-389.md`.

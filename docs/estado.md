@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-27
+**Última actualización:** 2026-12-28
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -58,10 +58,10 @@
 | Wiki de juegos (`modulos/wiki-juegos/estado.md`) | plugin (el framework) | 7. Construcción (el plan, hecho, D-438; las páginas, por encargos, T-377: están las 26, repasadas; siguen los temas y los casos, T-378, después de la biblioteca aparte) | en curso |
 
 ## En qué estamos ahora
+**2026-12-28, la biblioteca ya vive fuera de la app (T-372, PL-I23):** al abrir, Iridium crea la carpeta `Biblioteca` al lado de Ideas y Skills, con las 49 entradas, y guarda la versión anterior de cada cambio. La sección se ve igual. Otra IA lo comprobó (`evidencia/E-73.md`); falta verlo con una IA con cuenta que la use en una conversación. Entra con la próxima versión. En marcha, por encargos: las maquetas de Cambios y Publicar, que tus IA escriban en ella, el informe de avance con un botón (T-389) y tu comentario R-243.
 **2026-12-27, la papelera llena ya no frena los encargos (T-382, D-439):** lo que está igual en dos copias de seguridad ocupa una sola vez, y lo repetido se junta solo cuando falta lugar. Si aun así no entra, te llega un aviso y Frentes dice qué puedes borrar. Otra IA lo comprobó (`evidencia/T-382.md`). Ya está en la versión 1.19.146, que entra al tocar **Actualizar**; en tu papelera de verdad no se probó.
 **2026-12-27, la Biblioteca desde cualquier proyecto (T-383, tu comentario R-241):** su ícono está justo encima de Ajustes y se abre sin salir del proyecto, con su chat al lado. **Citar** deja la entrada en ese chat, sin enviarla. Otra IA lo comprobó (`evidencia/T-383.md`). Entra con la próxima versión.
 **2026-12-27, la wiki de juegos como una carrera (T-377, D-438):** 26 materias, de lo general a lo particular; después sus temas y al final los casos con datos medidos. Están las 26, cada una mirada por otra IA: los mundos, el mapa de las disciplinas, el diseño de juegos, el sonido, el estudio de los juegos, el jugador, programar, los controles y la sensación, la narrativa, los personajes, los niveles, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, la animación, los efectos visuales, la música, la interfaz, el combate, la IA de los personajes, el clima con sus sistemas, los gráficos, jugar con otros, la producción y publicar. Antes de los temas va la biblioteca aparte (T-372), para que cualquier proyecto pueda sumar lo suyo. La búsqueda de la Biblioteca ya no confunde palabras parecidas (T-379); si falta una sola de las palabras buscadas, todavía deja afuera la guía (T-380, sin evaluar). Entran con la próxima versión.
-**2026-12-27, la Biblioteca como wiki (T-376, D-436, D-437):** de una entrada se llega a otra tocando, y cada una dice cuáles la nombran. Estrena su primera página general, cómo se hace el mundo de un videojuego. Los encargos de investigar van con Sonnet, con un método a fondo y siempre con evaluador: a ciegas le ganó por mucho a Haiku. Entra con la próxima versión.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -127,5 +127,5 @@
   - [ ] No te queda ningún momento en que algo trabaje y el celular no lo diga
 
 ## Próximo paso
-PA-I21, del frente En paralelo: la lista de lo que Iridium podría repartir solo, sin lanzar nada todavía (T-339). La biblioteca aparte (T-372) va por encargos, en Biblioteca: el primero la saca de la app a su carpeta; al terminar, repasarlo y encargar las maquetas y que la escriban las IA. Después, los temas de la wiki de juegos (T-378). También van solas ver un modelo 3D desde el chat (T-369) y, del Núcleo, la ronda de UX por el cierre de Biblioteca (T-359). Esperan tus respuestas Q-549 (grabar ideas habladas) y Q-552 (plugins que guardan cambios); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular.
+PA-I21, del frente En paralelo: la lista de lo que Iridium podría repartir solo, sin lanzar nada todavía (T-339). La biblioteca aparte (T-372) va por encargos, en Biblioteca: ya está en su carpeta; siguen, encargadas, las maquetas y que la escriban las IA; al terminar, repasarlas y encargar las pantallas aprobadas y el zip. También por encargos, el informe de avance (T-389) y R-243, que se cierra al juntarse. Después, los temas de la wiki de juegos (T-378). También van solas ver un modelo 3D desde el chat (T-369) y, del Núcleo, la ronda de UX por el cierre de Biblioteca (T-359). Esperan tus respuestas Q-549 (grabar ideas habladas) y Q-552 (plugins que guardan cambios); en Q-543 pruebas un conector con la voz de Claude. En Q-559, Q-562, Q-566, Q-567 y Q-581 miras lo nuevo del celular.
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso.

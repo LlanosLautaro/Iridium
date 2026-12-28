@@ -12,6 +12,7 @@ import {
 } from '../../compartido/adjuntos'
 import type { AgenteTrabajo } from '../../compartido/agentes'
 import { type CapacidadesMotor, type ComandoMotor, comandoDe, escondidoDe } from '../../compartido/comandos'
+import { leerPedidoInforme } from '../../compartido/informe'
 import {
   type AjusteIa,
   type CambioConversacion,
@@ -77,6 +78,8 @@ import type {
   UsoMotor,
 } from '../motor/motor'
 
+import type { InformePedido } from './informe'
+
 const SIN_AJUSTE: AjusteIa = { modelo: null, esfuerzo: null }
 /** Cuánto se espera, al cerrar la app, a que las sesiones frenadas terminen de guardar su estado (F-6). */
 const ESPERA_DETENER_MS = 3000
@@ -113,6 +116,11 @@ export interface DependenciasConversacion {
    * y `dicho` lo anota cuando salió. null si no hay nada que contar.
    */
   novedades?: (ruta: string) => Promise<{ texto: string; dicho: () => Promise<void> } | null>
+  /**
+   * El informe de avance (T-389): la lista de lo que pasó, que viaja con el mensaje que lo pide, y `terminar`, que anota que
+   * se recibió. `repetir`: uno anterior.
+   */
+  informe?: (ruta: string, repetir: number | null) => Promise<InformePedido>
   /** Los encargos del proyecto y sus turnos, para una conversación nueva que sigue a otra (PA-I20). */
   enMarcha?: (ruta: string) => Promise<string | null>
   /** Cómo se llama un modelo para el usuario («Opus 5.6»); null si no se sabe. */
@@ -256,6 +264,12 @@ interface Proyecto {
   aMedias: boolean
   /** La anterior, si Iridium abrió esta para seguirla (PA-I20): se guarda cuando la IA le da un id. */
   sigueDe: { id: string; modelo: string | null } | null
+  /** El informe de avance que está escribiendo (T-389), con lo que lleva dicho; se anota si el turno termina bien. */
+  informe: (InformePedido & { dicho: string[] }) | null
+  /** El usuario escribió en este turno: un informe pedido por la IA sola no cuenta como recibido. */
+  loPidioElUsuario: boolean
+  /** Cuántos turnos terminaron: para saber si sigue siendo el mismo. */
+  turnos: number
   /** Lo que se le manda en cuanto termine de resumirse (PA-I20). */
   trasResumir: { mensaje: string; linea: Entrada | null; dicho: () => Promise<void> } | null
 }
@@ -321,6 +335,9 @@ export class Conversaciones {
         frente: null,
         aMedias: false,
         sigueDe: null,
+        informe: null,
+        loPidioElUsuario: false,
+        turnos: 0,
         trasResumir: null,
       }
       this.proyectos.set(ruta, p)
@@ -931,6 +948,7 @@ export class Conversaciones {
           controlando: null,
           aMedias: false,
           sigueDe: null,
+          informe: null,
           trasResumir: null,
         })
         reiniciar = true
@@ -988,13 +1006,15 @@ export class Conversaciones {
           : texto
       const conAdjuntos = conAdjuntosDespuesDelComando(seguido, { pegados, archivos }, comando !== null)
       const novedades = comando ? null : ((await this.d.novedades?.(ruta).catch(() => null)) ?? null)
+      const informe = comando ? null : await this.informePedido(ruta, seguido)
+      const cuenta = [novedades?.texto, informe?.texto].filter(Boolean).join('\n\n')
       const paraLaIa = comando ? conAdjuntos : mensajeParaLaIa(conAdjuntos, p.detenida)
       // En una nueva, lo que la despierta va primero: de ahí sale su título.
       const mensaje =
         relevo !== null
           ? [paraLaIa, novedades && `## Lo que pasó\n${novedades.texto}`, relevo].filter(Boolean).join('\n\n')
-          : novedades
-            ? conNovedades(paraLaIa, novedades.texto)
+          : cuenta
+            ? conNovedades(paraLaIa, cuenta)
             : paraLaIa
       // Si el usuario escribe mientras se resume, su mensaje ya lleva lo que se le iba a contar.
       if (!comando) p.trasResumir = null
@@ -1004,6 +1024,9 @@ export class Conversaciones {
         p.detenida = false
       }
       p.soloComandos = comando !== null && (!this.trabajando(p) || p.soloComandos)
+      const suyo =
+        opciones.arranque === undefined && !opciones.motivo && !opciones.despierta && !opciones.encargo
+      p.loPidioElUsuario = suyo || (this.trabajando(p) && p.loPidioElUsuario)
       if (!this.trabajando(p)) {
         p.antes = new Set((await this.d.preguntas(ruta)).map((q) => q.codigo))
         p.ficha = { ruta, estado: 'trabajando', preguntas: [], motivo: null }
@@ -1037,10 +1060,65 @@ export class Conversaciones {
         await this.mandar(p, opciones.encargo ? MENSAJE_RESUMIR_FRENTE : MENSAJE_RESUMIR)
         return true
       }
+      if (informe) p.informe = { ...informe, dicho: [] }
       await this.mandar(p, mensaje, fotos)
       await novedades?.dicho().catch(() => {})
       return true
     })
+  }
+
+  /** Lo que va con un mensaje que pide el informe de avance (T-389); null si no lo pide. */
+  private async informePedido(ruta: string, texto: string): Promise<InformePedido | null> {
+    const pedido = this.d.informe ? leerPedidoInforme(texto) : null
+    if (!pedido || !this.d.informe) return null
+    try {
+      return await this.d.informe(ruta, pedido.repetir)
+    } catch (e) {
+      const motivo = e instanceof Error ? e.message : String(e)
+      this.d.registrar?.(`Informe de avance de ${basename(ruta)}: ${motivo}`)
+      return {
+        texto: `Iridium no pudo juntar la lista del informe de avance: ${motivo}. Díselo al usuario y no lo armes de memoria: puede pedirlo de nuevo.`,
+        terminar: async () => {},
+      }
+    }
+  }
+
+  /**
+   * El mismo informe, pedido por la IA con su herramienta porque el usuario se lo escribió (T-389). El que ya viajó con el
+   * mensaje se le vuelve a dar. null si en este turno el usuario no escribió: no lo va a leer.
+   */
+  async informePorHerramienta(ruta: string, repetir: number | null): Promise<string | null> {
+    const p = this.proyectos.get(ruta)
+    if (!p || !this.d.informe || !this.trabajando(p) || !p.loPidioElUsuario) return null
+    if (repetir !== null) return (await this.d.informe(ruta, repetir)).texto
+    if (p.informe) return p.informe.texto
+    const turno = p.turnos
+    const informe = await this.d.informe(ruta, null)
+    // Si mientras se juntaba terminó o lo detuvo, no hay respuesta que lo cuente.
+    if (this.trabajando(p) && p.turnos === turno) p.informe ??= { ...informe, dicho: [] }
+    return p.informe?.texto ?? informe.texto
+  }
+
+  /** Terminó un turno: si contó el informe entero, se anota que se recibió; si se cortó, el próximo lo cuenta. */
+  private cerrarInforme(p: Proyecto, resultado: 'ok' | 'detenida' | 'error'): void {
+    p.turnos++
+    const informe = p.informe
+    // Con algo de fondo todavía no terminó: retoma sola y sigue.
+    if (!informe || (resultado === 'ok' && p.fondo.length > 0)) return
+    p.informe = null
+    const dicho = informe.dicho.join('\n\n').trim()
+    if (resultado !== 'ok' || !dicho) return
+    // Ya lo recibió: lo que corrija después por el control no arranca otro.
+    p.loPidioElUsuario = false
+    const guardar = informe
+      .terminar(dicho)
+      .catch((e: unknown) =>
+        this.d.registrar?.(
+          `No se pudo anotar el informe de avance de ${basename(p.ruta)}: ${e instanceof Error ? e.message : e}`,
+        ),
+      )
+    this.guardando.add(guardar)
+    void guardar.then(() => this.guardando.delete(guardar))
   }
 
   /**
@@ -1383,6 +1461,7 @@ export class Conversaciones {
       }
       case 'mensaje':
         // Llegó algo de Claude: si estaba reintentando, ya pudo.
+        if (e.mensaje.tipo === 'ia') p.informe?.dicho.push(e.mensaje.texto)
         if (e.mensaje.tipo === 'herramienta') p.frente = frenteDeObjeto(e.mensaje.objeto) ?? p.frente
         if (p.ficha?.reintento) p.ficha = { ...p.ficha, reintento: null }
         this.emitir(p, [this.entradaDe(p, e.mensaje)])
@@ -1478,6 +1557,7 @@ export class Conversaciones {
           // Claude Code escribe sus últimas líneas al cerrar, a veces mucho después del turno (con algo de fondo): no
           // es que la conversación se usó afuera (R-54).
           this.usadaAhora(p)
+          p.informe = null
           if (habiaFondo) this.emitir(p, [])
         }
         return
@@ -1550,6 +1630,7 @@ export class Conversaciones {
     falla?: FallaMotor,
   ): void {
     this.contextoEnVivo(p, false)
+    this.cerrarInforme(p, resultado)
     const control = this.d.control
     if (control && p.controlando) {
       p.revisando = true
