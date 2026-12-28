@@ -180,6 +180,10 @@
 - **Pruebas:** `core-citas.test.ts` y de punta a punta `i3-pendientes.spec.ts`, con `test-results/t296-citar-pregunta.png`. `pnpm typecheck` y `pnpm lint` limpios; `pnpm test` (2533) con fallas por tiempo con todo a la vez, que pasan solas.
 - La versión no sube: no cierra un frente.
 
+### E-84 — Lo plegado del final, solo en su frente (2026-12-28)
+- **De dónde:** tu R-243: con un frente elegido en la Bandeja, «En pausa» mostraba también las de los otros.
+- **Criterios** (escritos antes de la comprobación): 1) con un frente elegido, «En pausa» muestra solo las de ese frente, con su número; 2) en un frente sin preguntas en pausa, o en el Núcleo si no tiene, el grupo no aparece; 3) en «Todos» salen todas, con el total; 4) «Para probar con el uso» se comporta igual en los tres casos.
+
 ## Calidad (paso 8, 2026-12-14)
 - **Pruebas:** `pnpm test` con 2376 pruebas, todas bien (siete que fallaron por tiempo con el armado corriendo a la vez pasaron solas); `pnpm typecheck` y `pnpm lint` limpios; de punta a punta, `t262-comprobado.spec.ts` con lo nuevo de R-208 y R-209.
 - **Lo probado por el usuario:** Q-494 (lo comprobado en la Bandeja), Q-496 (en el celular) y Q-507 (lo que se aprueba); lo demás, por el evaluador (Q-476, Q-481, Q-482).

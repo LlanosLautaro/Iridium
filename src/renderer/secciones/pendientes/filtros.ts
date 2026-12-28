@@ -19,6 +19,10 @@ export const aparte = (p: PendienteVista) => enPausa(p) || paraProbar(p)
 /** La clave del filtro del núcleo (las preguntas sin frente). */
 export const NUCLEO = ''
 
+/** Si una pregunta va con el filtro elegido. Vale para todos los grupos, también los plegados del final (R-243). */
+export const delFiltro = (p: PendienteVista, elegido: string) =>
+  elegido === TODOS || (p.frente ?? NUCLEO) === elegido
+
 /**
  * Los filtros por frente (H-9): solo si hay preguntas de más de uno, con lo que queda por responder de cada uno
  * («Todos 3 · Núcleo 2 · Compartir 1»). El núcleo va primero y los frentes, por nombre.
