@@ -198,7 +198,7 @@
 - **Criterios** (escritos antes de la comprobación): 1) En un proyecto con un frente con preguntas abiertas, otro solo con preguntas en pausa y otro solo con preguntas para probar con el uso, los tres tienen su filtro, y elegir cada uno muestra solo lo suyo. 2) El filtro de un frente que no espera ninguna respuesta va sin número: no parece un pendiente. «Todos» y los demás cuentan solo lo que espera respuesta. 3) En un proyecto con preguntas abiertas en un solo frente y en pausa en otro, aparecen los filtros y se puede elegir cada uno. 4) Con un frente elegido que se queda sin preguntas abiertas pero con alguna en pausa, el filtro se queda en ese frente, no vuelve a «Todos».
 - **Hecho:** `filtros.ts` › `filtrosPorFrente` arma los filtros con todas las preguntas y cuenta solo las que esperan respuesta; sin ninguna, el botón va sin número (también el de un frente con todo respondido, que antes decía 0).
 - **Lo comprobó otra IA** (`evidencia/E-85.md`): 4 de 4. Vio que los botones sin número quedaban 1,8 px más abajo: corregido después en `piezas.css` (PZ-6), con su medida en la prueba.
-- **Pruebas:** `or2-bandeja.test.ts` y `or2-bandeja.spec.ts` › T-390; las primeras fallan sin el arreglo.
+- **Pruebas:** `or2-bandeja.test.ts` y `or2-bandeja.spec.ts` › T-390; las primeras fallan sin el arreglo. `pnpm typecheck` limpio; `pnpm test`: 3175 bien y una falla ajena, `t220-voseo`, por «Pedí» en dos maquetas de la Biblioteca (E-82).
 - La versión no sube: no cierra un frente.
 
 ## Calidad (paso 8, 2026-12-14)
