@@ -108,27 +108,6 @@ const INSTRUCCIONES =
 
 export const HERRAMIENTAS = [
   {
-    name: 'informe_avance',
-    title: 'El informe de avance',
-    description:
-      'Lo que pasó en este proyecto desde el último informe que recibió el usuario, juntado por Iridium con sus datos: ' +
-      'los encargos, lo que avanzó solo, los trabajos terminados, las decisiones, los commits, las preguntas abiertas y ' +
-      'lo que está en marcha. Úsala siempre que el usuario pida qué hay de nuevo, qué se hizo o el informe, en vez de ' +
-      'armarlo de memoria, y solo entonces: al terminar tu respuesta queda anotado que lo recibió, y el próximo empieza ' +
-      'ahí. Si su mensaje ya trae la lista, no hace falta.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        repetir: {
-          type: 'integer',
-          description: 'El número de un informe anterior, si pide ese otra vez. Sin él, lo nuevo.',
-        },
-      },
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  },
-  {
     name: 'biblioteca_buscar',
     title: 'Buscar en la biblioteca de Iridium',
     description:
@@ -437,6 +416,27 @@ export const HERRAMIENTAS = [
         fue: { type: 'string', description: 'A dónde fue: «T-12», «D-40» o unas palabras.' },
       },
       required: ['url', 'estado'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'informe_avance',
+    title: 'El informe de avance',
+    description:
+      'Lo que pasó en este proyecto desde el último informe que recibió el usuario, juntado por Iridium con sus datos: ' +
+      'los encargos, lo que avanzó solo, los trabajos terminados, las decisiones, los commits, las preguntas abiertas y ' +
+      'lo que está en marcha. Úsala siempre que el usuario pida qué hay de nuevo, qué se hizo o el informe, en vez de ' +
+      'armarlo de memoria, y solo entonces: al terminar tu respuesta queda anotado que lo recibió, y el próximo empieza ' +
+      'ahí. Si su mensaje ya trae la lista, no hace falta.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        repetir: {
+          type: 'integer',
+          description: 'El número de un informe anterior, si pide ese otra vez. Sin él, lo nuevo.',
+        },
+      },
       additionalProperties: false,
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },

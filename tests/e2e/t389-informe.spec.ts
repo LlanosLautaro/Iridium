@@ -128,9 +128,11 @@ test('se pide con el botón, queda anotado, sigue al reabrir y se vuelve a leer'
   await expect.poll(async () => (await guardados()).length, { timeout: 30_000 }).toBe(2)
   await expect(fila).toContainText('nada nuevo')
   await win.screenshot({ path: 'test-results/t389-sin-novedades.png' })
-  // Sin un mensaje del usuario en marcha, no.
+  // Ya anotado, no arranca otro, aunque la IA siga corrigiendo lo que devolvió el control.
   expect(await herramienta(app)).toContain('no escribió en este turno')
 
+  // Con la IA trabajando, cerrar la ventana pregunta.
+  await expect(detener).toHaveCount(0, { timeout: 30_000 })
   await app.close()
   ;({ app, win } = await abrir())
   await expect(win.locator('.fila-informe')).toContainText(/Último informe: hoy .*nada nuevo/, {
@@ -157,4 +159,6 @@ test('la marca es de cada proyecto y un proyecto sin nada nuevo se entiende', as
   await win.getByRole('button', { name: 'Enviar', exact: true }).click()
   await expect.poll(async () => (await guardados()).length, { timeout: 30_000 }).toBe(1)
   expect((await guardados())[0]?.lista).toContain('No hay nada nuevo')
+  // Con la IA trabajando, cerrar la ventana pregunta.
+  await expect(win.getByRole('button', { name: 'Detener' })).toHaveCount(0, { timeout: 30_000 })
 })

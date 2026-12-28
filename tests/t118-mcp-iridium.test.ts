@@ -214,8 +214,9 @@ describe('lo que responde el conector', () => {
       'enlaces_buscar',
       'enlace_ficha',
       'enlace_marcar',
+      'informe_avance',
     ])
-    // Solo las de anotar, la del pedido a Iridium (D-374) y las dos que cambian un enlace (EN-I2) escriben.
+    // Solo las de anotar, la del pedido a Iridium (D-374) las dos que cambian un enlace (EN-I2) y el informe, que queda anotado (T-389) escriben.
     expect(lista.result.tools.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name)).toEqual([
       'anotar_pregunta',
       'anotar_trabajo',
@@ -223,8 +224,9 @@ describe('lo que responde el conector', () => {
       'pedir_a_iridium',
       'enlace_ficha',
       'enlace_marcar',
+      'informe_avance',
     ])
-    expect(HERRAMIENTAS).toHaveLength(10)
+    expect(HERRAMIENTAS).toHaveLength(11)
   })
 
   it('las notificaciones no llevan respuesta; un método desconocido, su error', async () => {
@@ -359,7 +361,7 @@ describe('el servidor', () => {
     )
     expect(r.status).toBe(200)
     expect(r.headers.get('content-type')).toMatch(/application\/json/)
-    expect(((await r.json()) as { result: { tools: unknown[] } }).result.tools).toHaveLength(10)
+    expect(((await r.json()) as { result: { tools: unknown[] } }).result.tools).toHaveLength(11)
     expect(pedidas.at(-1)).toBe('C:\\Proyectos\\Gamma')
     const aviso = await post(
       url,

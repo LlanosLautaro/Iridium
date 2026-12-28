@@ -975,9 +975,6 @@
   flex: 1;
   min-width: 0;
 }
-.fila-informe .boton {
-  flex: none;
-}
 .aviso-copia {
   flex: none;
   margin: 0 var(--esp-4) var(--esp-2);

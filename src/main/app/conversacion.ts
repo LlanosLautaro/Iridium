@@ -1108,6 +1108,8 @@ export class Conversaciones {
     p.informe = null
     const dicho = informe.dicho.join('\n\n').trim()
     if (resultado !== 'ok' || !dicho) return
+    // Ya lo recibió: lo que corrija después por el control no arranca otro.
+    p.loPidioElUsuario = false
     const guardar = informe
       .terminar(dicho)
       .catch((e: unknown) =>
