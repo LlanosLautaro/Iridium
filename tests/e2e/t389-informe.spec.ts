@@ -143,6 +143,8 @@ test('se pide con el botón, queda anotado, sigue al reabrir y se vuelve a leer'
   const cuadro = win.getByRole('dialog', { name: /Informe de avance nº 1/ })
   await cuadro.getByText('La lista que juntó Iridium').click()
   await expect(cuadro).toContainText('commit cero')
+  // Lo que se le indica a la IA no se le muestra al usuario.
+  await expect(cuadro).not.toContainText(/díselo/i)
   await win.screenshot({ path: 'test-results/t389-anterior.png' })
   await cuadro.getByRole('button', { name: 'Pedirlo otra vez' }).click()
   await expect(cuadro).toHaveCount(0)

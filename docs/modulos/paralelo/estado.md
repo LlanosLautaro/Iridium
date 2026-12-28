@@ -1,9 +1,9 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-27
+**Última actualización:** 2026-12-28
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/repetidos.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/cierre.ts` · `src/main/core/ahora.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx`
+**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/repetidos.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/cierre.ts` · `src/main/core/ahora.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx` · `src/main/core/informe.ts` · `src/main/app/informe.ts` · `src/main/infra/informes.ts` · `src/compartido/informe.ts` · `src/renderer/secciones/proyecto/InformeDeAvance.tsx`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-28, T-389 hecha (D-441):** arriba del chat del proyecto, «Pedir informe» dice de cuándo es el último y si hay novedades. Iridium junta todo lo que pasó desde entonces y la IA te lo cuenta; queda anotado solo si la respuesta terminó bien. Pedirlo escribiendo sirve igual y los anteriores se vuelven a leer. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-27, T-382 hecha (D-439):** la papelera llena ya no frena los encargos en silencio. Lo que está igual en dos copias ocupa una sola vez, y lo repetido que ya hay guardado se junta solo cuando falta lugar. Si aun así no entra, sale un aviso y Frentes › Ahora dice qué borrar. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-27, PA-I29 hecha (T-355, D-432):** un frente puede pedir la carpeta y el motor para una sola corrida: Iridium los suelta al terminar, sin esperar a su IA. Al que se le devuelve la carpeta conserva su lugar en la fila. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-27, T-360 hecha:** en la pestaña de un frente, el encargo y los avisos de Iridium son una línea suya que se despliega, y lo tuyo se distingue. No te pide ninguna prueba. Sigue T-355 (PA-I29).
@@ -146,7 +147,7 @@
 - [x] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360)
 - [x] Pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar (T-355, PA-I29, D-432)
 - [x] Que la papelera llena no frene los encargos, y que se avise (T-382, D-439)
-- [ ] Pedir el informe de avance con un botón, con lo que pasó desde el último y registrado (T-389, mediano, sola)
+- [x] Pedir el informe de avance con un botón, con lo que pasó desde el último y registrado (T-389, D-441)
 - [ ] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, mediano, sola)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
@@ -203,6 +204,10 @@ Los criterios:
 - La marca sigue tras cerrar y abrir Iridium y es de cada proyecto.
 - Un informe anterior se puede volver a ver.
 - El botón dice desde cuándo es el último y si hay algo nuevo, deja el pedido citado sin enviar y no está en las pestañas de los frentes.
+
+- **Hecho:** la lista y la marca, en `core/informe.ts`; cada proyecto guarda sus últimos 30 informes en `informes.json`. La marca avanza hasta cuando se juntó la lista y solo si la respuesta terminó bien. La herramienta del conector, `informe_avance`, solo responde si el usuario escribió en ese turno, y con el informe ya anotado no arranca otro mientras la IA corrige lo del control.
+- **El evaluador** (`evidencia/T-389.md`): los nueve criterios andan. Vio un «Díselo.» para la IA en la lista que lee el usuario; corregido después de su mirada, con su prueba en la app abierta.
+- **Sin comprobar:** que la IA de verdad use la herramienta sola al leer «qué hay de nuevo», y cómo cuenta la lista; se probó con el motor falso.
 
 ### T-382 — Que la papelera llena no frene los encargos (2026-12-27, E-63)
 Los criterios, del encargo (los dos últimos se miran con las pruebas, no en la app):

@@ -367,15 +367,13 @@ export function juntar(proyecto: string, f: Fuentes, marca: Marca | null, hasta:
   seccion('En marcha ahora', [...enMarcha, ...f.trabajando.map((t) => `- ${t}.`)])
 
   const cabeza = primero
-    ? `Es el primer informe de este proyecto: no había uno anterior, así que Iridium tomó los últimos ${DIAS_PRIMER_INFORME} días, desde el ${momento(desde)} hasta el ${momento(hasta)}. Díselo.`
+    ? `Es el primer informe de este proyecto: no había uno anterior, así que Iridium tomó los últimos ${DIAS_PRIMER_INFORME} días, desde el ${momento(desde)} hasta el ${momento(hasta)}.`
     : `Desde el último informe (${momento(desde)}) hasta el ${momento(hasta)}.`
   const lista = [
     cabeza,
     ...(nuevas ? [] : ['No hay nada nuevo en este período.']),
     ...(sinMirar.length
-      ? [
-          `### Lo que falta en esta lista (díselo)\n${sinMirar.map((x) => `- ${x.replace(/^- /, '')}`).join('\n')}`,
-        ]
+      ? [`### Lo que falta en esta lista\n${sinMirar.map((x) => `- ${x.replace(/^- /, '')}`).join('\n')}`]
       : []),
     ...secciones.map((s) => `### ${s.titulo}\n${s.lineas.join('\n')}`),
   ].join('\n\n')
@@ -385,7 +383,8 @@ export function juntar(proyecto: string, f: Fuentes, marca: Marca | null, hasta:
 const COMO_SE_CUENTA =
   'Cuéntaselo ahora, en tu respuesta y sin hacer otro trabajo, corto y en sus palabras: qué quedó hecho, qué se ' +
   'frenó y por qué, qué sigue y qué lo espera a él. No dejes afuera nada de la lista: lo chico se agrupa, pero se ' +
-  'nombra. Los commits de un mismo trabajo van con él, sin sus códigos. Lo que quedó sin comprobar, dilo. No sumes ' +
+  'nombra. Los commits de un mismo trabajo van con él, sin sus códigos. Lo que quedó sin comprobar, dilo, ' +
+  'y también desde cuándo cuenta y lo que falte en la lista. No sumes ' +
   'de memoria algo que no esté. Al terminar tu respuesta, Iridium anota que lo recibió: no lo escribas en ningún documento.'
 
 /** Lo que lee la IA con la lista. */
