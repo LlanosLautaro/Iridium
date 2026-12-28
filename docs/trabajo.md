@@ -2059,6 +2059,7 @@ Respuesta el 2026-12-27: se puede, y las dos cosas van juntas: la biblioteca en 
 Partida el 2026-12-27 en definir, sacarla a su carpeta, editarla desde otros proyectos y el zip. Lo que escribe una IA entra directo y se puede deshacer (Q-587, D-435). El zip queda armado por Iridium; publicarlo pasa solo cuando el usuario toca Publicar (D-430).
 Definida el 2026-12-27 en `modulos/plantillas/definicion-biblioteca-aparte.md` (D-429, D-430). Muda de carpeta las entradas: no se construye mientras corre un encargo de Wiki de juegos, y va antes de que esa wiki baje a los temas (D-438).
 Primer paso hecho el 2026-12-27 (PL-I23, E-73): la biblioteca vive en su carpeta, con la versión anterior de cada entrada. Faltan las maquetas, que las IA la editen, y Publicar.
+Las maquetas, hechas el 2026-12-28 (E-82): esperan tu elección en Q-589.
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
 Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola

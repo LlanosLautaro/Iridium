@@ -9,7 +9,7 @@
 </head>
 <body data-marco="inicio" data-seccion="biblioteca">
 <main class="seccion"><div class="bc"></div></main>
-<template id="conversacion" data-titulo="Skills" data-detalle="Sobre la entrada «El repaso antes de mostrar una maqueta»"></template>
+<template id="conversacion" data-titulo="Skills" data-detalle=""></template>
 <script src="../piezas.js"></script>
 <script src="biblioteca-cambios.js"></script>
 <script>
@@ -36,7 +36,7 @@
   const texto = () => `${cabeza('texto', 5)}<div class="cuerpo-bc">${titulo()}<p class="nota-bc chica">Guía · Para app, herramienta, juego · La cambió la IA de Alfa hoy, 18:40</p>${cuerpo}</div>${cuadro}`
   const una = () => `${cabeza('versiones', 1)}<div class="cuerpo-bc">${titulo()}${lista([{ ...primera, t: '20 dic, 8:30', d: 'Llegó con Iridium', senal: ahora, botones: '' }])}<p class="nota-bc">Es la única: nadie la cambió todavía. Cada cambio va a dejar aquí la versión anterior.</p></div>${cuadro}`
   const borrada = () => `${cabeza('versiones', 6, '').replace('Texto</a>', 'Texto</a>').replace(/<button class="boton sin-fondo" title="Queda[\s\S]*?<\/button>/, '').replace(/<a class="pestana" href="#texto">Texto<\/a>/, '')}<div class="cuerpo-bc">${titulo()}${recuadro('', 'papelera', 'Borraste esta entrada hoy, 19:02', 'Tus IA ya no la usan. Sus versiones siguen guardadas.', boton('Deshacer', 'data-va="versiones"', 'secundario chico'))}${lista([v('Hoy, 19:02', 'La borraste tú', '', null, { botones: '' }), { ...primeras[0], senal: '', botones: esta('Hoy, 18:40') }, ...primeras.slice(1), primera])}</div>`
-  const fija = () => `${cabeza('versiones', 5, `<button class="boton sin-fondo" disabled>${icono('papelera')}Borrar</button>`)}<div class="cuerpo-bc">${titulo()}<p class="nota-bc">Esta no se puede borrar: el método de Iridium la usa. Sí se puede corregir y volver a otra versión.</p>${lista([...primeras, primera])}</div>`
+  const fija = () => `${cabeza('versiones', 5, `<button class="boton sin-fondo" disabled>${icono('papelera')}Borrar</button>`)}<div class="cuerpo-bc">${titulo()}<p class="nota-bc">Esta no se puede borrar: el método de Iridium la usa. Sí se puede corregir y volver a otra versión.</p>${aviso}${lista([...primeras, primera])}</div>`
 
   estados({
     versiones: ['Versiones', versiones(5, [...primeras, primera])],
@@ -51,9 +51,14 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-esta]')
     if (b) {
-      if (!document.querySelector('.aviso-bc')) { location.hash = 'versiones'; return }
+      // Volver a una versión de una borrada la recupera: se ve otra vez entera, con el aviso arriba.
+      const deBorrada = location.hash === '#borrada'
+      if (deBorrada) {
+        history.replaceState(null, '', '#versiones')
+        dispatchEvent(new HashChangeEvent('hashchange'))
+      }
       const a = document.querySelector('.aviso-bc')
-      a.innerHTML = recuadro('', 'ok', `Volviste a la versión: ${b.dataset.esta.toLowerCase()}`, 'Es la que usan tus IA desde ahora. La que tenías queda en la lista.', boton('Deshacer', 'data-deshacer', 'secundario chico'))
+      a.innerHTML = recuadro('', 'ok', `Volviste a la versión: ${b.dataset.esta.toLowerCase()}`, 'Es la que usan tus IA desde ahora. La que tenías queda en la lista.', boton('Deshacer', deBorrada ? 'data-va="borrada"' : 'data-deshacer', 'secundario chico'))
       a.hidden = false
       a.scrollIntoView({ block: 'nearest' })
     }
