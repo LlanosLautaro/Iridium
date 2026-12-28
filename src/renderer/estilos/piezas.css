@@ -161,6 +161,8 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .filtros .derecha { margin-left: auto; display: flex; gap: var(--esp-2); align-items: center; }
 .filtros .en-linea { flex-wrap: nowrap; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-bottom: 1px; margin-bottom: -1px; }
 .en-linea .filtro { flex: none; white-space: nowrap; }
+/* El renglón de la cuenta, aunque no la tenga: con y sin número quedan a la misma altura (T-390). */
+.en-linea .filtro::before { content: '\200b' / ''; width: 0; margin-right: -6px; font: var(--estilo-codigo); font-size: var(--tam-chico); }
 .en-linea.mas-izq { mask-image: linear-gradient(to right, transparent, var(--texto) var(--esp-6)); }
 .en-linea.mas-der { mask-image: linear-gradient(to left, transparent, var(--texto) var(--esp-6)); }
 .en-linea.mas-izq.mas-der { mask-image: linear-gradient(to right, transparent, var(--texto) var(--esp-6), var(--texto) calc(100% - var(--esp-6)), transparent); }

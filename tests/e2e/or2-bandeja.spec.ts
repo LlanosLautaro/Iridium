@@ -233,6 +233,20 @@ test('T-390: un frente solo con preguntas en pausa, o para probar, se elige, y e
   const preguntas = win.locator('[data-seccion="pendientes"] .pregunta')
   const codigos = () => preguntas.evaluateAll((qs) => qs.map((q) => q.getAttribute('data-q')))
   await expect(filtros).toHaveText(['Todos 2', 'Compartir 1', 'Orden 1', 'Perfil'])
+  // Con y sin número, el nombre y el subrayado quedan a la misma altura.
+  const alturas = await filtros.evaluateAll((bs) =>
+    bs.map((b) => {
+      const nombre = document.createRange()
+      nombre.selectNode(b.firstChild as Node)
+      return [b.getBoundingClientRect().bottom, nombre.getBoundingClientRect().top]
+        .map((y) => y.toFixed(1))
+        .join()
+    }),
+  )
+  expect(new Set(alturas).size).toBe(1)
+  await win
+    .locator('[data-seccion="pendientes"] .cabecera')
+    .screenshot({ path: 'test-results/t390-filtros.png' })
 
   // Orden, elegido, se queda sin preguntas abiertas: el filtro sigue en él, sin número, con la suya en pausa.
   await filtros.nth(2).click()
