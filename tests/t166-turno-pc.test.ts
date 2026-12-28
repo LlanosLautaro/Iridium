@@ -196,7 +196,7 @@ describe('En la sesión de Claude Code', () => {
 describe('Con el motor falso', () => {
   it('dos conversaciones con «usar la pc»: la segunda espera a que la primera termine su turno', async () => {
     const t = new TurnoPc()
-    const motor = crearMotorFalso({ pasoMs: 5, turnoPc: t })
+    const motor = crearMotorFalso({ pasoMs: 25, turnoPc: t })
     const pc = { ejecutable: 'C:\\windows-mcp.exe' }
     const fin = (eventos: EventoMotor[]) =>
       new Promise<void>((r) => {
@@ -216,7 +216,8 @@ describe('Con el motor falso', () => {
         deA.push(e),
       )
       .enviar('usar la pc')
-    // La segunda empieza un poco después: cuando pide la PC, la tiene la primera.
+    // La segunda empieza un poco después: cuando pide la PC, la tiene la primera (con pasos de 25 ms, que su turno no
+    // termine antes).
     await new Promise((r) => setTimeout(r, 25))
     motor
       .abrir({ carpeta: BETA, conversacion: null, instruccion: '', ajuste: SIN, tono: null, pc }, (e) =>
