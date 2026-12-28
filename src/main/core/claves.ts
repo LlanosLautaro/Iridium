@@ -22,11 +22,11 @@ const PALABRAS_DE_CODIGO =
   /^(?:string|str|text|texto|varchar|char|boolean|number|required|optional|hidden|visible|undefined|nullable|valor|value|input|hash\w*|encrypt\w*|cifrad[ao]|encriptad[ao]|opcional|requerid[ao]|buffer|bcrypt|siempre|ningun[ao]|nuev[ao]|usuario|admin|postgres|obligatori[ao]|incorrect[ao]|invalid[ao]?|vac[ií][ao])$/i
 /** Con números y letras, y no es una clave: una medida, una versión, un código del proyecto, un algoritmo, una tecla. */
 const CONOCIDO =
-  /^(?:[a-z]{1,4}-\d+[a-z]?|v?\d+(?:\.\d+)+[\w.-]*|\d+x\d+(?:x\d+)?|\d+[a-z%]{1,4}|(?:sha|md|aes|rsa|base|utf|bcrypt|argon|scrypt|pbkdf|hs|rs|es|oauth|http|ipv|mp|h|f|win|ue|web|p)-?\d+[a-z]*(?:-\w+)?|(?:ctrl|alt|shift|cmd|win|mayús|control|tab)\+.*|\d{4}-\d\d(?:-\d\d.*)?)$/iu
+  /^(?:[a-z]{1,4}-\d+[a-z]?|v?\d+(?:\.\d+)+[\w.-]*|\d+x\d+(?:x\d+)?|\d+[a-z%]{1,4}|(?:sha|md|aes|rsa|base|utf|bcrypt|argon|scrypt|pbkdf|hs|rs|es|oauth|http|ipv|mp|h|f|win|ue|web|p)-?\d+[a-z]*(?:-\w+)?|direct[23]d\d*|directx\d*|(?:ctrl|alt|shift|cmd|win|mayús|control|tab)\+.*|hkey_.*|\d{4}-\d\d(?:-\d\d.*)?)$/iu
 
 /** Las que todos ponen de muestra: `password123`, `test1234`, `12345678`. No dicen nada de nadie. */
 const DE_SIEMPRE =
-  /^(?:(?:password|contraseña|clave|test|demo|admin|user|usuario|abc|qwerty)?[-_]?1(?:2(?:3(?:4(?:5(?:6(?:7(?:89?)?)?)?)?)?)?)?!?)$/i
+  /^(?:hunter2|(?:password|secret|contraseña|clave|test|demo|admin|user|usuario|abc|qwerty)?[-_]?1(?:2(?:3(?:4(?:5(?:6(?:7(?:89?)?)?)?)?)?)?)?!?)$/i
 
 const esEjemplo = (v: string) =>
   DE_SIEMPRE.test(v) ||
@@ -77,6 +77,9 @@ const DE_CONTRASENA =
 /** `pass` solo, o de alguien: `next_pass` y `renderPass` son de un motor gráfico. */
 const DE_PASS = /^(?:(?:user|db|admin|root|smtp|ftp|ssh|mysql|mail|my|login)[-_]?)?pass$/i
 const DE_CLAVE = /(?:^|[-_])(?:claves?|llaves?|credencial(?:es)?|credentials?)$/i
+/** `clave_wifi`, `claveMaestra`, `passwordWifi`; no `password_hash` ni `claveId`, que dicen otra cosa de ella. */
+const CLAVE_DE_ALGO =
+  /^(?:clave|llave|contrase[ñn]a|password)(?![-_]?(?:[Hh]ash|[Ii]d|[Ll]en|[Ll]argo|[Mm][ai][xn]|[Ff]ield|[Tt]ype|[Tt]ipo|[Ii]nput|[Pp]olicy|[Rr]eset|[Pp]rim|[Pp]úb|[Pp]ub|[Ff]or))(?:[-_]\p{L}+|\p{Lu}\p{Ll}+)+$/u
 const DE_SECRETO =
   /(?:secret|secreto|token|api[-_]?key|(?:access|account|secret|private|auth|encryption|signing|master|license|session|subscription)[-_]?key)$/i
 
@@ -85,7 +88,7 @@ function claseDe(nombre: string): Clase | null {
   const n = sinPuntas(nombre)
   if (DE_CONTRASENA.test(n)) return 'contrasena'
   if (DE_PASS.test(n)) return 'pass'
-  if (DE_CLAVE.test(n)) return 'clave'
+  if (DE_CLAVE.test(n) || CLAVE_DE_ALGO.test(n)) return 'clave'
   return DE_SECRETO.test(n) ? 'secreto' : null
 }
 
@@ -96,7 +99,9 @@ interface Valor {
 }
 
 /** El valor que empieza ahí: entre comillas, entero; suelto, hasta el espacio y sin la puntuación que lo sigue. */
-function valorDe(resto: string, hastaEt = false): Valor | null {
+function valorDe(crudo: string, hastaEt = false): Valor | null {
+  // En un bloque de código, el renglón de abajo.
+  const resto = crudo.replace(/^\s*```\w*\n\s*/, '')
   const citado = /^[*_]*(?:"([^"\n]*)"|'([^'\n]*)'|`([^`\n]*)`|«([^»\n]*)»|“([^”\n]*)”)/.exec(resto)
   if (citado) {
     const texto = (citado.slice(1).find((x) => x !== undefined) ?? '').trim()
@@ -119,14 +124,14 @@ function esClave(clase: Clase, v: Valor, signo: 'pegado' | 'solo' | 'suelto' | '
     const palabras = t.split(/\s+/)
     return (
       clase === 'contrasena' &&
-      (signo === 'pegado' || signo === 'suelto' || signo === 'solo') &&
+      signo !== 'nada' &&
       palabras.length <= 5 &&
       !NOMBRA_LA_CLAVE.test(t) &&
       !DE_EJEMPLO.test(t) &&
       palabras.some((p) => /^\d{4,}$/.test(p) || mezclado(p))
     )
   }
-  if (esEjemplo(t) || (!v.citado && esCodigo(t))) return false
+  if (esEjemplo(t) || (!v.citado && esCodigo(t)) || /^[\w.$]+\(.*\)$/.test(t)) return false
   if (clase === 'secreto') return alAzar(t) || deMemoria(t)
   // De solo números, una clave de seis o más; no un millón ni una fecha.
   if (clase === 'clave' && signo !== 'nada' && /^\d{6,}$/.test(t))
@@ -137,7 +142,7 @@ function esClave(clase: Clase, v: Valor, signo: 'pegado' | 'solo' | 'suelto' | '
     return t.length >= 6 && /\p{L}/u.test(t) && /[\d!#%&*?@^$]/.test(t) && !PALABRA_NUMERADA.test(t)
   if (/^\d{4,}$/.test(t)) return true
   // `password: next2`, el nombre de otra cosa.
-  if (signo === 'suelto' && !v.citado && /^\p{Ll}+\d$/u.test(t)) return false
+  if ((signo === 'suelto' || signo === 'solo') && !v.citado && /^\p{Ll}+\d$/u.test(t)) return false
   if (/\p{L}/u.test(t) && /[\d!#%&*+?@^~$]/.test(t)) return t.length >= 5
   // De solo letras: solo si está claro que es un valor (`password=caballo`, `password: "caballo"`).
   if (signo === 'solo' && !v.citado) return /^\p{L}\p{Ll}{5,}$/u.test(t)
@@ -244,7 +249,7 @@ export const REGLAS_DE_CLAVE: readonly ReglaDeClave[] = [
   { re: /[?&](?:sig|signature|X-Amz-Signature)=[\w%/+-]{20,}/gi, vale: (m) => /\d/.test(m[0]) },
   // Con un signo: `DB_PASSWORD=…`, `"clientSecret": "…"`, `| clave | … |`, `<password>…</password>`, `clave → …`.
   {
-    re: /(?<![\p{L}\p{N}_$-])(?<nombre>[\p{L}\p{N}_-]{3,60})["'`*\])]*(?<signo>[ \t]*(?::=|=>|->|[=:|→>])[ \t*]*)(?:\r?\n[ \t]*)?/gu,
+    re: /(?<![\p{L}\p{N}_-])(?<nombre>[\p{L}\p{N}_-]{3,60})["'`*\])]*(?<signo>[ \t]*(?::=|=>|->|[=:|→>])[ \t*]*)(?:\r?\n[ \t]*)?/gu,
     vale: (m) => {
       const clase = claseDe(m.groups?.nombre ?? '')
       const signo = m.groups?.signo ?? ''
@@ -255,7 +260,7 @@ export const REGLAS_DE_CLAVE: readonly ReglaDeClave[] = [
   // En una frase: «La clave es …», «la contraseña del servidor es: …».
   {
     re: new RegExp(
-      `(?<![\\p{L}\\p{N}])(?<nombre>${NOMBRES_EN_FRASE})["'\`*»]*(?:\\s+[\\p{L}\\p{N}.'-]{1,20}){0,6}?(?:\\s*:|\\s*=|\\s+(?:es|son|fue|era|será|sea|is|was)(?:\\s*:|(?=\\s)))[\\s*]*`,
+      `(?<![\\p{L}\\p{N}])(?<nombre>${NOMBRES_EN_FRASE})["'\`*»]*(?:\\s+[\\p{L}\\p{N}.'-]{1,20}){0,6}?(?:\\s*:|\\s*=|\\s+(?:es|son|fue|era|será|sea|is|was|qued[óa] en|qued[óa]|pas[óa] a ser|cambi[óo] a)(?:\\s*:|(?=\\s)))[\\s*]*`,
       'giu',
     ),
     vale: (m) => {
@@ -274,6 +279,23 @@ export const REGLAS_DE_CLAVE: readonly ReglaDeClave[] = [
       const clase = claseDe(m.groups?.nombre ?? '')
       const v = clase && valorDe(resto(m))
       return !!clase && !!v && esClave(clase, v, 'nada')
+    },
+  },
+  // De a dos: «Usuario y contraseña: pepe / Perro2024».
+  {
+    re: /(?<![\p{L}\p{N}])(?<nombre>contrase[ñn]a|password|clave|credenciales)["'`*]*\s*:[\s*"'`]*[^\s/|,"'`]{2,60}["'`]?\s*(?:[/|,]|\sy\s)\s*/giu,
+    vale: (m) => {
+      const v = valorDe(resto(m))
+      return !!v && esClave('clave', v, 'nada')
+    },
+  },
+  // El nombre y el valor uno al lado del otro en el código: `define('DB_PASSWORD', '…')`, `storePassword '…'`.
+  {
+    re: /(?<![\p{L}\p{N}_-])(?<nombre>[\p{L}\p{N}_-]{3,60})(?:["'`][ \t]*,|["'`]?[ \t])[ \t]*(?=["'])/gu,
+    vale: (m) => {
+      const clase = claseDe(m.groups?.nombre ?? '')
+      const v = clase && valorDe(resto(m))
+      return !!clase && !!v && !/\s/.test(v.texto) && esClave(clase, v, 'nada')
     },
   },
   // Al revés: «usa Perro2024 como contraseña», «Perro2024 es la clave».
@@ -303,7 +325,8 @@ export const REGLAS_DE_CLAVE: readonly ReglaDeClave[] = [
   },
   {
     // `docker login -u pepe -p …`.
-    re: /\blogin\b[^\n|]{0,300}?\s-p[ =]?["']?(?<valor>[^\s"'<$`-][^\s"'<$`]{4,})/g,
+    // `redis-cli -a …`.
+    re: /\b(?:login\b[^\n|]{0,300}?\s-p|redis-cli\b[^\n|]{0,300}?\s-a)[ =]?["']?(?<valor>[^\s"'<$`-][^\s"'<$`]{4,})/g,
     vale: (m) => !esEjemplo(m.groups?.valor ?? ''),
   },
   {

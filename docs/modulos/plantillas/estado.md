@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I26 hecha (2026-12-28, T-372, encargo E-87):** la lista de la Biblioteca se pone al día sola cuando una IA suma o corrige una entrada, sin mover lo que estás leyendo; si borran la que lees, queda a la vista con un aviso. El chat de la sección dice que le puedes pedir ahí mismo que cambie o sume una. Al guardar se reconocen muchas más formas de escribir una clave y se frena menos código inocente, con los límites escritos en D-444. Informe, `evidencia/E-87.md`.
+
 **PL-I25 hecha (2026-12-28, T-372, T-362, encargo E-83):** las IA de cualquier proyecto ya suman y corrigen entradas de la Biblioteca, y las demás las encuentran en el momento, sin reiniciar. Cada cambio guarda la versión anterior, el proyecto y el porqué. No entra nada mal escrito ni con el nombre de un proyecto, una ruta, un correo o una clave (D-443). Dos Iridium abiertos a la vez ya no se pisan (D-442). Falta verlo en la sección: la lista de Cambios y volver atrás esperan Q-589. Informe, `evidencia/E-83.md`.
 
 **PL-I24 hecha (2026-12-28, T-372, encargo E-82):** las maquetas de lo que falta mostrar de la biblioteca aparte: los cambios arriba de la lista, las versiones de una entrada, la versión nueva de algo que tocaste y Publicar, cada una con sus casos. Las apruebas o las cambias en Q-589; hasta entonces no se construyen. Los datos que falta guardar para hacerlas, en `definicion-biblioteca-aparte.md` › Lo que ves en la sección Biblioteca. Informe, `evidencia/E-82.md`.
@@ -132,6 +134,7 @@
 - [x] Las maquetas de la lista de cambios, las versiones de una entrada y Publicar (T-372, PL-I24)
 - [x] Que dos Iridium abiertos a la vez no se pisen al escribir en la biblioteca (T-372, PL-I25, D-442)
 - [x] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, PL-I25, D-443)
+- [x] Que la lista se ponga al día sola y cerrar lo que quedó de escribir en la Biblioteca (T-372, PL-I26, D-444)
 - [ ] Ver en la sección los cambios y las versiones de cada entrada, y volver atrás (T-372, Q-589, mediano)
 - [ ] El zip de la biblioteca junto con las releases, con Publicar, y que Iridium la ponga al día (T-372, Q-589, mediano)
 - [ ] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, chico, sola)
@@ -183,7 +186,7 @@
 | PL-I23 | La biblioteca en su carpeta, fuera de la app (T-372, E-73) | hecho |
 | PL-I24 | Las maquetas de Cambios, versiones, versión nueva y Publicar (T-372, E-82) | hecho (Q-589 espera tu elección) |
 | PL-I25 | Las IA escriben en la Biblioteca, sin que dos Iridium se pisen (T-372, T-362, E-83) | hecho |
-| PL-I26 | Cerrar lo que quedó de escribir en la Biblioteca (T-372, E-87) | en curso |
+| PL-I26 | Cerrar lo que quedó de escribir en la Biblioteca (T-372, E-87) | hecho |
 
 ## Log de iteraciones
 ### PL-I26 — Cerrar lo que quedó de escribir en la Biblioteca (2026-12-28, T-372, E-87)
@@ -195,6 +198,11 @@
 5. El saludo del chat de la Biblioteca dice que se le puede pedir ahí mismo a la IA que cambie o sume una entrada, en palabras simples. Ningún otro texto de la sección dice que se hace en el proyecto de Iridium.
 6. Con la lista de la Biblioteca abierta, una entrada que una IA suma o corrige con el conector aparece sola, sin salir y volver, en el inicio y dentro de un proyecto. Quedan como estaban lo buscado, el área, el foco y el lugar de la lista.
 7. Con una entrada abierta a mitad de lectura, que se sume otra no mueve nada. Si se corrige la abierta, se ve el texto nuevo y lo que se estaba leyendo sigue a la misma altura. Si se borra, no salta a la lista: queda lo leído, con un aviso.
+
+**Cómo quedó:** las claves salieron a `core/claves.ts`, que mira por separado el nombre y el valor (D-444). La vigilancia de la carpeta Iridium avisa a la ventana (`bibliotecaCambio`) y la sección relee por detrás; también sirve para lo que cambia otro Iridium o se edita a mano. Al entrar el texto corregido, lo que se leía se ubica por los párrafos que siguen diciendo lo mismo.
+**El evaluador** (`evidencia/E-87.md`): dos vueltas; 3, 5, 6 y 7 andan. Los que quedaron en `[ ]` (1, 2 y 4) se corrigieron después de la segunda y nadie los volvió a mirar: once formas más de clave, seis textos inocentes que se frenaban, y «(MIT)» con un enlace de `mit.edu`.
+**Límites:** D-444; y al sumar una entrada se nombran hasta 80 de las otras (hoy son 49): con más de 80, una de otra área puede quedar sin nombrar.
+**Pruebas:** `tests/e87-claves.test.ts` (cada forma de clave, y cada texto inocente) y `tests/e2e/e87-biblioteca-viva.spec.ts`.
 
 ### PL-I25 — Las IA escriben en la Biblioteca (2026-12-28, T-372, T-362, E-83)
 **Criterios (escritos antes de construir):**

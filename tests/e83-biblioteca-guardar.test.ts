@@ -428,6 +428,8 @@ describe('biblioteca_guardar', () => {
       guardar({ entrada: `juegos/${n}.md`, texto: entrada('Niebla', { fuente }), porque })
     for (const [i, l] of [
       '(MIT)',
+      'https://ocw.mit.edu/x (MIT)',
+      'BSD 3-Clause',
       '(CC BY 4.0)',
       'Apache 2.0',
       'licencia propia',
@@ -438,6 +440,7 @@ describe('biblioteca_guardar', () => {
     }
     for (const f of [
       'Curso del MIT, https://ejemplo.com/a',
+      'La BSD conference https://ejemplo.com/a',
       'MIT OpenCourseWare (https://ocw.mit.edu/x), MIT',
     ])
       expect((await con(`${f} · sin probar`, 'niebla')).texto).toContain('le falta la licencia')

@@ -22,11 +22,13 @@ function diceLicencia(fuente: string): boolean {
   )
     return true
   if (
-    /(?<![\p{L}\p{N}])(?:ISC|Apache[ -]?2|[AL]?GPL|BSD|MPL|EPL|CC0|CC[ -]BY|OFL|WTFPL|BSL|zlib)(?!\p{L})/u.test(
+    /(?<![\p{L}\p{N}])(?:ISC|Apache[ -]?2|[AL]?GPL|BSD(?!\s+\p{L}{3})|MPL|EPL|CC0|CC[ -]BY|OFL|WTFPL|BSL|zlib)(?!\p{L})/u.test(
       sinEnlaces,
     )
   )
     return true
+  // Con un enlace a la universidad, solo si va entre paréntesis.
+  if (/\(MIT\)/.test(sinEnlaces)) return true
   return (
     !/\bmit\.edu\b/i.test(fuente) &&
     /(?:^|[(,;:·/]|\b[yoe]|\bbajo)\s*MIT(?=\s*(?:$|[),.;·/]|[yoe]\s))/u.test(sinEnlaces)

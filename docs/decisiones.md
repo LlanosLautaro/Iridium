@@ -356,6 +356,7 @@
 | D-440 | 2026-12-27 | Biblioteca | PL-I23 | Las herramientas en Python de la biblioteca viajan con lo publicado, y una IA no las escribe con el conector | vigente |
 | D-442 | 2026-12-28 | Biblioteca | PL-I25 | Dos Iridium escriben en la Biblioteca de a uno, con un candado que Windows suelta solo | vigente |
 | D-443 | 2026-12-28 | Biblioteca | PL-I25 | Una entrada escrita por una IA no lleva ninguna ruta ni ningún correo, y lo investigado dice si se probó | vigente |
+| D-444 | 2026-12-28 | Biblioteca | PL-I26 | Una clave se reconoce por su nombre y su valor, y la de solo letras en una frase entra | vigente |
 
 ---
 
@@ -7890,3 +7891,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Frenar de más cuesta una frase distinta; frenar de menos puede terminar en internet.
 
 **Consecuencias:** Vale para lo que guarda una IA. Las entradas que ya estaban sin esa marca se pueden corregir sin sumarla. Un proyecto con un nombre de menos de cuatro letras no se busca (S-12). El repaso de publicar no cambió: al construir Publicar conviene que use estas mismas reglas.
+
+## D-444 — Una clave se reconoce por su nombre y su valor, y la de solo letras en una frase entra
+
+- **Fecha:** 2026-12-28
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I26
+- **Estado:** vigente
+
+**Contexto:** D-443 pide que una entrada no lleve claves, sin frenar el código común. Dos evaluaciones con más de 160 formas de escribir una clave encontraron siempre alguna nueva (E-83, E-87).
+
+**Opciones consideradas:**
+1. Un patrón por cada forma: cada una nueva frena de paso código inocente
+2. Mirar por separado el nombre (contraseña, token…) y el valor, y descartar lo que es código o ejemplo: cubre más con menos frenos por error
+
+**Decisión:** La segunda, en `core/claves.ts`. Quedan afuera a propósito: una contraseña de solo letras dentro de una frase («La contraseña es caballogris»), una clave sin nada que diga que lo es («pepe:Perro2024»), y las que todos usan de muestra (`password123`, `12345678`), que entran.
+
+**Motivo:** Una frase con una palabra cualquiera no se distingue de «La contraseña es obligatoria». Frenar todo lo dudoso haría inútil guardar guías con código.
+
+**Consecuencias:** No es una garantía: la IA que escribe sigue siendo la que no tiene que poner claves. Una forma nueva se suma con su caso en `tests/e87-claves.test.ts`, y un ejemplo inocente al lado. Al construir Publicar conviene usar estas mismas reglas.
