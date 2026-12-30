@@ -81,7 +81,7 @@ En *Half-Life* el empujón se achica cada cuadro a razón de (10 + la mitad de l
 | *Half-Life*, escopeta de un caño | 5° | 0,45 s | lo mismo |
 | *Half-Life*, revólver y dos caños | 10° | 0,81 s | lo mismo |
 | *Counter-Strike* 1.6, AK quieto | 1° y crece con la serie, hasta 5,75° | — | reconstrucción, abajo |
-| *Nuclear Throne* | La cámara retrocede 6 píxeles | Rápida, sin cifra | **equipo** ([Nijman](https://www.rockpapershotgun.com/interview-jan-willem-nijman-on-nuclear-thrones-feel)) |
+| *Nuclear Throne* | La cámara retrocede 6 píxeles | No lo dice | **equipo** ([Nijman](https://www.rockpapershotgun.com/interview-jan-willem-nijman-on-nuclear-thrones-feel)) |
 
 ### Con dibujo o al azar
 | | Qué da | Qué cuesta |
