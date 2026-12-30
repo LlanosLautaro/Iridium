@@ -124,7 +124,7 @@ Un programa que conversa y, a veces, elige la acción. **Primero mirar lo que co
 - **Falla:** inventa hechos, se sale del personaje y los jugadores lo empujan a propósito (**deducción** a partir de lo anterior). Que las reglas del juego sigan decidiendo lo que pasa y que haya una frase escrita si tarda o falla.
 
 ### Cómo elegir
-Pocas conductas, **estados**; un momento único, **guion**; muchas con prioridades, **árbol**; pesar necesidades u opciones, **utilidad**; encadenar pasos en un lugar con muchas salidas, **planificador**; turnos, **buscar jugadas**; vivir un día, **horario**. Hay mezclas hechas, como el StateTree de Unreal ([Qué nota un personaje](juegos/percibir-y-mostrar.md) › Con qué se arma). **Deducción:** pedir siempre «lo más simple que dé esta conducta».
+Pocas conductas, **estados**; un momento único, **guion**; muchas con prioridades, **árbol**; pesar necesidades u opciones, **utilidad**; encadenar pasos en un lugar con muchas salidas, **planificador**; turnos, **buscar jugadas**; vivir un día, **horario**. Hay mezclas hechas, como el StateTree de Unreal ([Qué nota un personaje](juegos/percibir-y-mostrar.md) › Con qué se arma). **Deducción:** pedir siempre «lo más simple que dé esta conducta»; al jugar casi nadie distingue la técnica, así que pesa lo cómoda que sea de construir y corregir.
 
 ## Moverse
 - **Buscar camino** (*pathfinding*): el algoritmo habitual es **A\*** («A estrella»), que [explora hacia la meta](https://www.redblobgames.com/pathfinding/a-star/introduction.html) el dibujo del mundo como puntos unidos. No sabe de puertas ni de saltos: eso se le agrega.

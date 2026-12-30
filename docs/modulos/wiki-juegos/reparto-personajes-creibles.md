@@ -6,6 +6,7 @@ La guía la escribió un proyecto de juego (230 líneas, 26 fuentes de afuera y 
 
 | Parte de la guía | Lo que pasó, y a dónde | Lo que quedó afuera por repetido |
 |---|---|---|
+| **En corto** | A la nueva: percibir de a poco, no parecer roto antes que listo. A `ia-de-personajes.md`: la técnica se elige por lo cómodo de construir y corregir | El resto resume las secciones de abajo |
 | **1. Qué hace que parezcan inteligentes** | A `ia-de-personajes.md`: el 83 % que no notó el azar, lo difícil parece más real, los complejos no parecen mejores, «ser siempre posible», las tres metas de *Halo*. A `ia-de-combate.md`: las dos filas que faltaban de la prueba de *Halo* | Aguantar más parece más listo; manda lo que el jugador cree |
 | **2. Percibir** | A la nueva: las formas de la vista, el punto del cuerpo, cuánto tarda el que nunca te vio, la luz, los grados de certeza, el oído fuera de pantalla con su porqué, los cambios que notan, *Metro: Last Light*, el orden de la búsqueda, lo corregido en *STALKER 2*. A `ia-de-personajes.md`: el conocimiento propio de *Halo* | El cono y su ángulo, el contador de 1 a 2 segundos, el sonido por los pasillos, el último lugar visto, los 5 metros y el paso de 2 minutos a 30 segundos |
 | **3. Decidir** | A `ia-de-personajes.md`: los tres estados de *F.E.A.R.*, las conductas chicas de *The Last of Us*, lo que dice el autor de *Halo 2*, los pesos como carácter. A la nueva: StateTree | Las otras cuatro maneras con lo que dan y cuestan, y cómo elegir |
