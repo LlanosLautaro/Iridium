@@ -58,7 +58,7 @@ Lo básico (pocos recuerdos, saber solo lo que se vio o se contó, que lo chico 
 - **Que se contagie.** En *Watch Dogs: Legion*, si ayudás a alguien, [sus parientes te quieren más](https://news.ubisoft.com/en-us/article/4po3S9Pwp1YcgBmGPmQxAh/watch-dogs-legion-the-tools-that-built-london) (**oficial**).
 - **Recordar mal.** El prototipo *Talk of the Town* simula más de un siglo de un pueblo antes de empezar, hasta unas 300 a 500 personas, que [ven, cuentan, confunden y olvidan](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter37_Simulating_Character_Knowledge_Phenomena_in_Talk_of_the_Town.pdf) según lo llamativo de cada cosa (**equipo**; su parte jugable estaba sin terminar).
 - **Una noticia necesita un testigo.** En *STALKER* las novedades de lo que pasaba lejos [se generaban solo si algún personaje podía ver el hecho o sus consecuencias](https://www.gamedeveloper.com/pc/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) (**equipo**).
-- **La fama llega antes que uno.** En *Metro Exodus*, otro grupo del mismo bando puede [saber ya cómo trataste al anterior](https://wccftech.com/lets-talk-metro-exodus-interview-with-the-developer/), y se nota en lo que dicen (**equipo**, Huw Beynon, por la prensa).
+- **La fama llega antes que uno.** En *Metro Exodus*, otro grupo del mismo bando puede [saber ya cómo trataste al anterior](https://wccftech.com/lets-talk-metro-exodus-interview-with-the-developer/), y se nota en lo que dicen (**prensa**: lo contó en una entrevista Huw Beynon, de la editora).
 - **Un rumor es** un dato, quién lo sabe y de quién lo oyó; viaja cuando dos se cruzan. Contar en voz alta deja que el jugador lo oiga (**deducción**).
 
 ## Reaccionar y volver a lo suyo

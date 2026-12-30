@@ -25,7 +25,7 @@ Los personajes que no maneja el jugador se llaman **NPC** (*non-player character
 | **IA de juegos** | Apoyar la experiencia que el juego quiere dar, con la apariencia de inteligencia |
 | **Modelo de lenguaje** (como los asistentes que conversan) | Generar texto que parece de una persona; en un juego es una pieza posible, no todo el personaje |
 
-Dill compara la IA de juegos con los dibujos animados: el coyote del Correcaminos no hace lo que más le conviene, y aun así le creemos. «Divertida» tampoco alcanza como meta: un juego puede querer miedo, poder o una historia.
+Dill compara la IA de juegos con los dibujos animados: el coyote del Correcaminos no hace lo que más le conviene, y aun así le creemos. «Divertida» tampoco alcanza como meta: un juego puede querer miedo, poder o una historia. El equipo de *Halo* se puso tres: que se entienda, que responda a lo que haces y [que no sea previsible](https://www.jmeiners.com/shamans/papers/ai/the_illusion_of_intelligence.pdf).
 
 ## Divertida y entendible antes que lista
 - **Lo peor es la estupidez evidente:** chocar contra una pared, trabarse o ignorar a quien dispara. En *Splinter Cell: Blacklist* lo dicen así: no ser tonto [no es ser listo, es ser siempre posible](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter28_Modeling_Perception_and_Awareness_in_Tom_Clancy%27s_Splinter_Cell_Blacklist.pdf). Dill avisa que hasta algo muy humano, como [cambiar de opinión](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter01_What_is_Game_AI.pdf), suele parecer una falla.
