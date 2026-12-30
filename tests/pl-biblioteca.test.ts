@@ -15,9 +15,10 @@ import {
 import { correrControl } from '../src/main/core/control'
 import {
   buscarEntradas,
+  type ContextoMcp,
   type EntradaParaIa,
   puedenFaltar,
-  textoDeBusqueda,
+  responderMensaje,
   valePara,
 } from '../src/main/core/mcp-iridium'
 
@@ -363,25 +364,38 @@ describe('la biblioteca de Iridium', () => {
       texto: `# ${titulo}\n\n${cuerpo}`,
     })
     const fichas = (t: string) => [...t.matchAll(/^- `(.*?)`/gm)].map((m) => m[1])
-    const rutas = (es: EntradaParaIa[], q: string, tipo: string) => fichas(textoDeBusqueda(es, q, tipo))
+    /** Lo que contesta el conector, como lo ve una IA. */
+    const buscar = async (es: EntradaParaIa[], q: string, tipo: string) => {
+      const r = (await responderMensaje(
+        {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'biblioteca_buscar', arguments: { texto: q } },
+        },
+        { biblioteca: async () => es, tipo: async () => tipo } as unknown as ContextoMcp,
+      )) as { result: { content: { text: string }[] } }
+      return r.result.content[0]?.text ?? ''
+    }
+    const rutas = async (es: EntradaParaIa[], q: string, tipo: string) => fichas(await buscar(es, q, tipo))
 
-    it('«paleta de colores» trae la guía de estilos, que no dice «paleta»', () => {
-      expect(rutas(reales, 'paleta de colores', 'app')).toContain('diseno/estilos.md')
+    it('«paleta de colores» trae la guía de estilos, que no dice «paleta»', async () => {
+      expect(await rutas(reales, 'paleta de colores', 'app')).toContain('diseno/estilos.md')
     })
 
-    it('primero las que tienen todas las palabras; después, y dicho, las que tienen casi todas', () => {
+    it('primero las que tienen todas las palabras; después, y dicho, las que tienen casi todas', async () => {
       const es = [
         inventada('desarrollo/a.md', 'El faro y el faro'),
         inventada('desarrollo/b.md', 'Otra cosa', 'todos', 'un faro rojo'),
         inventada('desarrollo/c.md', 'Nada que ver'),
       ]
-      const t = textoDeBusqueda(es, 'faro rojo', 'app')
+      const t = await buscar(es, 'faro rojo', 'app')
       expect(fichas(t)).toEqual(['desarrollo/b.md', 'desarrollo/a.md'])
       const aviso = t.indexOf('Con casi todas las palabras')
       expect(aviso).toBeGreaterThan(t.indexOf('desarrollo/b.md'))
       expect(aviso).toBeLessThan(t.indexOf('desarrollo/a.md'))
       // Sin ninguna con todas, también se dice.
-      expect(textoDeBusqueda(es, 'faro azul', 'app')).toMatch(/^Ninguna tiene todas las palabras/)
+      expect(await buscar(es, 'faro azul', 'app')).toMatch(/^Ninguna tiene todas las palabras/)
       expect(buscarEntradas(es, 'rojo')).toHaveLength(1)
     })
 
@@ -389,7 +403,7 @@ describe('la biblioteca de Iridium', () => {
       expect([1, 2, 3, 5, 6, 9].map(puedenFaltar)).toEqual([0, 1, 1, 1, 2, 3])
     })
 
-    it('en una app, las de juegos no les quitan lugar a las que valen y se nombran aparte', () => {
+    it('en una app, las de juegos no les quitan lugar a las que valen y se nombran aparte', async () => {
       const es = [
         ...Array.from({ length: 12 }, (_, i) =>
           inventada(`juegos/j${i}.md`, 'El faro rojo', 'juego · escritorio'),
@@ -397,33 +411,34 @@ describe('la biblioteca de Iridium', () => {
         inventada('desarrollo/a.md', 'Otra cosa', 'app, herramienta', 'un faro rojo'),
         inventada('desarrollo/b.md', 'Un faro', 'app, herramienta'),
       ]
-      const t = textoDeBusqueda(es, 'faro rojo', 'app')
+      const t = await buscar(es, 'faro rojo', 'app')
       expect(fichas(t)).toEqual(['desarrollo/a.md', 'desarrollo/b.md'])
       const linea = t.split('\n').find((l) => l.startsWith('Solo para juegos, NO valen')) ?? ''
       expect(linea.match(/juegos\/j\d+/g)).toHaveLength(12)
       // En un juego siguen arriba, y las que no entran se nombran.
-      const enJuego = textoDeBusqueda(es, 'faro rojo', 'juego')
+      const enJuego = await buscar(es, 'faro rojo', 'juego')
       expect(fichas(enJuego)).toEqual(Array.from({ length: 8 }, (_, i) => `juegos/j${i}.md`))
       expect(enJuego).not.toMatch(/Solo para juegos/)
       expect(enJuego).toMatch(/Quedan 5 más que coinciden: .*desarrollo\/a/)
       expect(enJuego).toMatch(/Queda 1 más con casi todas las palabras: desarrollo\/b\./)
       // Si solo hay de juegos, se muestran, con su marca.
-      const solas = textoDeBusqueda(es.slice(0, 3), 'faro', 'app')
+      const solas = await buscar(es.slice(0, 3), 'faro', 'app')
       expect(fichas(solas)).toHaveLength(3)
       expect(solas).toMatch(/NO vale para este tipo/)
     })
 
-    it('con la Biblioteca de verdad: «sonido» en una app no muestra juegos; en un juego, sí', () => {
-      const app = rutas(reales, 'sonido', 'app')
+    it('con la Biblioteca de verdad: «sonido» en una app no muestra juegos; en un juego, sí', async () => {
+      const app = await rutas(reales, 'sonido', 'app')
       expect(app.length).toBeGreaterThan(0)
       expect(app.filter((r) => r?.startsWith('juegos/'))).toEqual([])
-      expect(rutas(reales, 'sonido', 'juego')[0]).toBe('juegos/sonido.md')
+      expect((await rutas(reales, 'sonido', 'juego'))[0]).toBe('juegos/sonido.md')
     })
 
-    it('sin texto sale el índice entero, y una palabra sola sigue exacta', () => {
-      for (const tipo of ['app', 'juego']) expect(rutas(reales, '', tipo)).toEqual(reales.map((e) => e.ruta))
+    it('sin texto sale el índice entero, y una palabra sola sigue exacta', async () => {
+      for (const tipo of ['app', 'juego'])
+        expect(await rutas(reales, '', tipo)).toEqual(reales.map((e) => e.ruta))
       for (const q of ['ueba', 'torio', 'zzzz'])
-        expect(textoDeBusqueda(reales, q, 'app'), q).toMatch(/^La biblioteca no tiene entradas sobre/)
+        expect(await buscar(reales, q, 'app'), q).toMatch(/^La biblioteca no tiene entradas sobre/)
     })
   })
 
