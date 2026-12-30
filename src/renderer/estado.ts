@@ -148,6 +148,7 @@ const BIBLIOTECA_INICIAL: VistaBiblioteca = {
   sinSobre: null,
   pestana: 'texto',
   todos: false,
+  publicar: false,
   quien: '',
 }
 
@@ -236,6 +237,8 @@ export interface VistaBiblioteca {
   pestana: 'texto' | 'versiones' | 'nueva'
   /** Todos los cambios, en vez de la lista de entradas. */
   todos: boolean
+  /** Publicar la biblioteca (PL-I30), en vez de la lista. */
+  publicar: boolean
   /** De quién son los cambios que se ven ahí; `''` = de todos. */
   quien: string
 }

@@ -13,7 +13,8 @@ import { queCambio } from '../core/biblioteca-diferencias'
 import { armarPublicada, type Publicada, repasarBiblioteca } from '../core/biblioteca-publicar'
 import type { Privado } from '../core/repaso'
 import type { FotoBiblioteca } from '../infra/biblioteca'
-import { type BibliotecaPublicada, NoSubio } from '../infra/biblioteca-publicada'
+import type { BibliotecaPublicada } from '../infra/biblioteca-publicada'
+import { NoSubio } from '../infra/biblioteca-subir'
 import { huellasDe, marcaDe, mostrador, nombreDe, type ParaCambios } from './biblioteca-cambios'
 
 export interface ParaPublicar extends ParaCambios {

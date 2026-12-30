@@ -375,3 +375,53 @@
   font: var(--estilo-meta);
   color: var(--texto-3);
 }
+/* Publicar (PL-I30): la maqueta biblioteca-publicar. */
+.bi-revisado {
+  align-items: flex-start;
+  padding-block: var(--esp-2);
+}
+.bi-revisado .detalle {
+  white-space: normal;
+}
+.bi-revisado > .ic {
+  margin-top: 2px;
+}
+.bi-revisado.bi-bien > .ic {
+  color: var(--bien);
+}
+/* El renglón que frena, para decidir sin abrir la entrada. */
+.bi-lineas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  margin-top: var(--esp-1);
+}
+.bi-lineas > code {
+  display: flex;
+  gap: var(--esp-2);
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+.bi-num {
+  flex: none;
+  color: var(--texto-3);
+}
+.bi-pie {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+  padding: var(--esp-3) var(--esp-6);
+  border-top: 1px solid var(--borde);
+}
+.bi-razon {
+  flex: 1 1 200px;
+  font: var(--estilo-meta);
+  color: var(--texto-2);
+}
+.bi-botones-pie {
+  display: flex;
+  gap: var(--esp-2);
+  margin-left: auto;
+}

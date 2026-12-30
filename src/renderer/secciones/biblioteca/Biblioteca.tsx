@@ -41,6 +41,7 @@ import { type Acciones, AvisoDeAccion, PreguntaBorrar, useAcciones } from './acc
 import { type AbrirEntrada, TodosLosCambios, UltimosCambios } from './Cambios'
 import { useLugar } from './lugar'
 import { Muestras } from './Muestras'
+import { Publicar, usePublica } from './Publicar'
 import { useVersiones, Versiones, VersionNueva } from './Versiones'
 
 /** h1 en el inicio, h2 dentro de un proyecto (debajo de su nombre). */
@@ -135,6 +136,7 @@ function Lista({
   acciones,
   abrir,
   aviso,
+  publica,
 }: {
   entradas: EntradaVista[]
   /** Null: es una biblioteca que no se cambia. */
@@ -146,6 +148,8 @@ function Lista({
   acciones: Acciones
   abrir: AbrirEntrada
   aviso: ReactNode
+  /** Es la PC que publica Iridium. */
+  publica: boolean
 }) {
   const cuerpo = useLugar(entradas)
   const filas = useRef<HTMLDivElement>(null)
@@ -220,6 +224,16 @@ function Lista({
               }}
             />
             <AbrirCarpeta />
+            {publica && cambios && (
+              <button
+                type="button"
+                className="boton secundario"
+                title="Solo está en la PC que publica la biblioteca"
+                onClick={() => cambiar({ publicar: true })}
+              >
+                Publicar
+              </button>
+            )}
           </>
         }
         filtros={
@@ -354,7 +368,7 @@ function Entrada({
   acciones,
   aviso,
   chat,
-  deTodos,
+  de,
 }: {
   ruta: string
   nombre: string
@@ -377,8 +391,8 @@ function Entrada({
   aviso: ReactNode
   /** La conversación de al lado, para pedir que junte dos versiones. */
   chat: string | null
-  /** Se llegó desde Todos los cambios, y ‹ vuelve ahí. */
-  deTodos: boolean
+  /** El nombre de la pantalla desde la que se llegó: ‹ vuelve ahí. */
+  de: string
 }) {
   const [abierta, setAbierta] = useState<EntradaAbierta | null>(null)
   const cuerpo = useRef<HTMLDivElement>(null)
@@ -478,7 +492,7 @@ function Entrada({
             onClick={aLaLista}
           >
             <Icono nombre="atras" />
-            {deTodos ? 'Cambios' : 'Biblioteca'}
+            {de}
           </button>
           {anterior && (
             <button
@@ -766,6 +780,7 @@ function Contenido({
 }) {
   const acciones = useAcciones(vista.abierta ?? (vista.todos ? '(todos)' : '(lista)'), releer)
   const aviso = <AvisoDeAccion acciones={acciones} />
+  const publica = usePublica()
   const abrir: AbrirEntrada = (ruta, pestana = 'texto') => cambiar({ abierta: ruta, camino: [], pestana })
   // La entrada que se acaba de cerrar con ‹ Biblioteca o Escape: su fila recibe el foco en la lista.
   const [desde, setDesde] = useState<string | null>(null)
@@ -827,10 +842,18 @@ function Contenido({
         acciones={acciones}
         aviso={aviso}
         chat={chat}
-        deTodos={vista.todos}
+        de={vista.publicar ? 'Publicar' : vista.todos ? 'Cambios' : 'Biblioteca'}
       />
       {pregunta}
     </>
+  ) : vista.publicar && publica && cambios ? (
+    <Publicar
+      lectura={lectura}
+      abrir={abrir}
+      volver={() => cambiar({ publicar: false })}
+      nivel={nivel}
+      chat={chat}
+    />
   ) : vista.todos && cambios ? (
     <>
       <TodosLosCambios
@@ -857,6 +880,7 @@ function Contenido({
         acciones={acciones}
         abrir={abrir}
         aviso={aviso}
+        publica={publica}
       />
       {pregunta}
     </>

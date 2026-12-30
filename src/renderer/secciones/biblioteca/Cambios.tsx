@@ -1,7 +1,7 @@
 // Cambios de la Biblioteca (PL-I29, D-447; maqueta `biblioteca-cambios.html`): los últimos arriba de la lista y todos,
 // por día y por quién. Un renglón dice qué entrada, qué se hizo, desde qué proyecto, cuándo y por qué; se abre para ver
 // qué cambió, y el último de cada entrada se puede deshacer.
-import { type ReactNode, useEffect, useId, useState } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import {
   type CambiosBiblioteca,
   type CambioVisto,
@@ -52,20 +52,30 @@ export function TextoLargo({ texto }: { texto: string }) {
   )
 }
 
+/** De dónde salen los trozos, si no son los de un cambio anotado; se vuelven a pedir cuando cambia `clave`. */
+export interface PedirTrozos {
+  clave: string
+  pedir: () => Promise<TrozoCambio[] | null>
+}
+
 /** Lo que decía y lo que dice, en su lugar. */
-export function QueCambio({ id }: { id: string }) {
+export function QueCambio({ id, trozos: otros }: { id: string; trozos?: PedirTrozos | undefined }) {
   const [trozos, setTrozos] = useState<TrozoCambio[] | 'leyendo' | null>('leyendo')
   const [todos, setTodos] = useState(false)
+  const clave = otros?.clave ?? id
+  const pedir = useRef<PedirTrozos['pedir']>(() => Promise.resolve(null))
+  pedir.current = otros?.pedir ?? (() => window.iridium.queCambioBiblioteca(id))
   useEffect(() => {
+    void clave
     let vigente = true
-    window.iridium
-      .queCambioBiblioteca(id)
+    pedir
+      .current()
       .catch(() => null)
       .then((t) => vigente && setTrozos(t))
     return () => {
       vigente = false
     }
-  }, [id])
+  }, [clave])
   if (trozos === 'leyendo') return <p className="bi-nota chica">Leyendo…</p>
   if (!trozos) return <p className="bi-nota chica">No se pudo leer: una de las dos versiones ya no está.</p>
   if (!trozos.length)
@@ -123,6 +133,8 @@ export function Renglon({
   senal,
   verCambio = true,
   conFondo = false,
+  trozos,
+  debajo,
   children,
 }: {
   id: string
@@ -135,6 +147,8 @@ export function Renglon({
   verCambio?: boolean
   /** Sus botones tienen fondo: no se corren para quedar alineados con el texto. */
   conFondo?: boolean
+  trozos?: PedirTrozos
+  debajo?: ReactNode
   children?: ReactNode
 }) {
   const [abierto, setAbierto] = useState(false)
@@ -154,6 +168,7 @@ export function Renglon({
           </span>
           <span className="detalle">{detalle}</span>
           {porque && <span className="bi-porque">{porque}</span>}
+          {debajo}
         </span>
         {senal}
         {(verCambio || children) && (
@@ -175,7 +190,7 @@ export function Renglon({
         )}
       </div>
       <div className={abierto ? 'bi-que-cambio' : undefined} id={suId} hidden={!abierto}>
-        {abierto && <QueCambio id={id} />}
+        {abierto && <QueCambio id={id} trozos={trozos} />}
       </div>
     </div>
   )

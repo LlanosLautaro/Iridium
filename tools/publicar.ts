@@ -12,6 +12,9 @@
 // Y antes de crear la versión, el mismo repaso que cualquier app que publica (D-304, la receta
 // `recetas/actualizacion-sola.md`): `iridium-repaso` sobre el instalador ya armado, que mira también adentro de los
 // `.exe` y los archivos con claves; si frena o no pudo repasar, no publica y termina con error.
+// La versión lleva también la última Biblioteca publicada desde esta PC (PL-I30, D-430), adentro del instalador y al
+// lado: así las demás copias la encuentran siempre en la última versión. Si falta o no pasa el repaso, va la de antes;
+// sin ninguna, la app se publica igual con las entradas que trae.
 // Con `--repaso`, solo los dos repasos (arma el instalador y no sube nada). Los nombres de otros proyectos en las
 // notas se tapan («otro proyecto»).
 // La sesión de GitHub es la de git (D-081): si no hay, git abre su ventana.
@@ -23,8 +26,10 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, delimiter, join } from 'node:path'
 import { VERSIONES_PUBLICADAS, versionesParaBorrar } from '../src/compartido/versiones.ts'
+import type { Publicada } from '../src/main/core/biblioteca-publicar.ts'
 import { describirHallazgo } from '../src/main/core/repaso.ts'
-import { armarInstalador, versionDeApp } from './instalador.ts'
+import { subirBiblioteca } from '../src/main/infra/biblioteca-subir.ts'
+import { armarInstalador, bibliotecaPara, versionDeApp } from './instalador.ts'
 import { repasarApp } from './repaso.ts'
 
 const API = 'https://api.github.com'
@@ -157,6 +162,47 @@ async function borrarViejas(): Promise<void> {
   if (viejas.length) console.log(`Quedan las últimas ${VERSIONES_PUBLICADAS} versiones.`)
 }
 
+/** Pone la Biblioteca en una versión de GitHub, en lugar de la que tuviera. */
+async function ponerBiblioteca(id: number, p: Publicada): Promise<void> {
+  const de = `${API}/repos/${repo}/releases`
+  const pedir = async (metodo: string, url: string, body?: string | Buffer<ArrayBuffer>) => {
+    const r = await fetch(url, {
+      method: metodo,
+      headers: {
+        ...encabezados,
+        ...(body === undefined
+          ? {}
+          : { 'Content-Type': typeof body === 'string' ? 'application/json' : 'application/octet-stream' }),
+      },
+      ...(body === undefined ? {} : { body }),
+    })
+    if (!r.ok) throw new Error(`GitHub respondió ${r.status}`)
+    return r
+  }
+  type Archivo = { id: number; name: string; size: number }
+  const visto = (a: Archivo) => ({ id: String(a.id), nombre: a.name, bytes: a.size })
+  const { assets } = (await (await pedir('GET', `${de}/${id}`)).json()) as { assets: Archivo[] }
+  const subidas = `https://uploads.github.com/repos/${repo}/releases/${id}/assets`
+  await subirBiblioteca(
+    {
+      subir: async (_, nombre, datos) =>
+        visto(
+          (await (
+            await pedir('POST', `${subidas}?name=${encodeURIComponent(nombre)}`, Buffer.from(datos))
+          ).json()) as Archivo,
+        ),
+      renombrar: async (_, a, nombre) => {
+        await pedir('PATCH', `${de}/assets/${a.id}`, JSON.stringify({ name: nombre }))
+      },
+      borrarArchivo: async (_, a) => {
+        await pedir('DELETE', `${de}/assets/${a.id}`)
+      },
+    },
+    { ref: String(id), archivos: assets.map(visto) },
+    p,
+  )
+}
+
 // La etiqueta apunta al commit publicado: tiene que estar en GitHub. Con `--commit` y sin `--desde` (la app de uso
 // diario la publica sola, T-132), el commit de la versión en uso, que `main` ya puede haber pasado.
 if (!desde && largo === git('rev-parse', 'main')) {
@@ -225,6 +271,20 @@ try {
   await subir(instalador.exe, 'application/octet-stream')
   await subir(instalador.blockmap, 'application/octet-stream')
   await subir(instalador.latest, 'text/yaml')
+  // La de ahora: pudo salir otra mientras se armaba. Si no se puede subir, la app se publica igual.
+  let biblioteca = await bibliotecaPara(app)
+  const conBiblioteca = async () => {
+    if (!biblioteca) return
+    try {
+      await ponerBiblioteca(creada.id, biblioteca)
+      console.log(`     Con la biblioteca publicada el ${biblioteca.ficha.publicada}.`)
+    } catch (e) {
+      console.log(
+        `     La biblioteca no se pudo subir: ${e instanceof Error ? e.message : e}. Entra a Biblioteca › Publicar para subirla.`,
+      )
+    }
+  }
+  await conBiblioteca()
   const p = await fetch(`${API}/repos/${repo}/releases/${creada.id}`, {
     method: 'PATCH',
     headers: encabezados,
@@ -235,6 +295,10 @@ try {
     throw new Error(`GitHub no publicó la versión: ${p.status} ${await p.text()}`)
   }
   const publicada = (await p.json()) as { html_url: string }
+  // Si justo se tocó Publicar en la Biblioteca, fue a la versión de antes: se pasa a esta.
+  const subida = biblioteca?.ficha.huella
+  biblioteca = await bibliotecaPara(app)
+  if (biblioteca?.ficha.huella !== subida) await conBiblioteca()
   console.log('')
   console.log(`Listo: ${publicada.html_url}`)
   console.log(
