@@ -181,6 +181,7 @@ export const ORDEN_DE_ENTRADAS: readonly string[] = [
   'juegos/sensacion-de-pegar-y-recibir.md',
   'juegos/ia-de-personajes.md',
   'juegos/ia-de-combate.md',
+  'juegos/vida-diaria-de-los-personajes.md',
   'juegos/naturaleza-y-sistemas.md',
   'juegos/viento-y-tormenta.md',
   'juegos/lluvia-y-nieve.md',

@@ -1,7 +1,7 @@
 // Las IA que trabajan, en la barra de abajo (T-373): por proyecto, quién es cada una y cómo se dice el total.
 import { describe, expect, it } from 'vitest'
 import {
-  ahoraConFondo,
+  ahoraConEsperas,
   conEsperas,
   copiasTrabajandoDe,
   loQueHace,
@@ -142,11 +142,34 @@ describe('lo que una IA dejó de fondo se espera en todos lados (T-395)', () => 
         partes: [{ texto: 'Prepararlo en su copia', estado: 'anda', detalle: 'trabaja en su copia' }],
       }) as EncargoVisto
     const a = { trabajando: [encargo(ARMAS), encargo(MAPA)] } as AhoraEncargos
-    const [armas, mapa] = ahoraConFondo(a, [quieta]).trabajando
+    const [armas, mapa] = ahoraConEsperas(a, [quieta]).trabajando
     expect(armas).toMatchObject({ quieto: 'fondo', detalle: `e${ESPERA.slice(1)}` })
     // Su parte también: sin la ruedita verde de lo que trabaja.
     expect(armas?.partes[0]).toMatchObject({ estado: 'espera', detalle: armas?.detalle })
     expect(mapa?.quieto).toBeUndefined()
-    expect(ahoraConFondo(a, [])).toBe(a)
+    expect(ahoraConEsperas(a, [])).toEqual(a)
+  })
+
+  it('en Frentes, la parte del que solo espera su programa también espera; con su IA escribiendo, anda (T-396)', () => {
+    const detalle = 'corre sus pruebas: compilar.bat todo'
+    const encargo = (cambio: Partial<EncargoVisto>) =>
+      ({
+        copia: ARMAS,
+        detalle,
+        programa: 'compilar.bat todo',
+        partes: [
+          { texto: 'Prepararlo en su copia', estado: 'hecha', detalle: '' },
+          { texto: 'Meterlo en el proyecto', estado: 'anda', detalle },
+        ],
+        ...cambio,
+      }) as EncargoVisto
+    const a = { trabajando: [encargo({ quieto: 'programa' }), encargo({})] } as AhoraEncargos
+    const [espera, escribe] = ahoraConEsperas(a, []).trabajando
+    expect(espera).toMatchObject({ quieto: 'programa', detalle })
+    expect(espera?.partes.map((p) => [p.estado, p.detalle])).toEqual([
+      ['hecha', ''],
+      ['espera', detalle],
+    ])
+    expect(escribe?.partes.map((p) => p.estado)).toEqual(['hecha', 'anda'])
   })
 })
