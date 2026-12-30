@@ -89,6 +89,7 @@ La fuerza se cuenta con la **escala de Beaufort**, que la describe [por lo que s
 - **No sopla parejo:** una **ráfaga** (*gust*) es un [salto rápido de unos 18 km/h o más](https://forecast.weather.gov/glossary.php?word=gust) entre picos y calmas.
 - **Cerca del suelo es más flojo,** porque [edificios y plantas lo frenan](https://www.hko.gov.hk/en/education/weather/meteorology-basics/00449-the-higher-the-place-the-stronger-the-wind.html); se mide a 10 m. No siempre: en una tormenta las ráfagas abajo pueden ser mayores (misma página).
 - **Deducción:** una sola dirección y fuerza para todo el juego, con ráfagas que recorren el mapa y reparo detrás de las paredes, alcanza para casi todos.
+- **A fondo** (qué se mueve y en qué orden, reparo, cómo se oye, cuándo cambia las reglas): [El viento y la tormenta](juegos/viento-y-tormenta.md).
 
 ### Lluvia, nieve y niebla
 - **Para que llegue nieve al suelo** lo normal es que [el aire no pase de 0 °C en todo el camino](https://www.weather.gov/ama/WinterPrecipTypes), con excepciones; si hay una capa tibia se vuelve aguanieve, o lluvia que se congela al tocar.
@@ -106,7 +107,7 @@ La fuerza se cuenta con la **escala de Beaufort**, que la describe [por lo que s
 | 5 km | 15 segundos |
 | 10 km | 30 segundos |
 
-- **En el juego:** se sortea la distancia del rayo y de ella salen la demora y qué sonido toca (**deducción**). Acortar la espera puede evitar que luz y trueno parezcan cosas sueltas; no encontramos cifras publicadas.
+- **En el juego:** se sortea la distancia del rayo y de ella salen la demora y qué sonido toca (**deducción**). Acortar la espera puede evitar que luz y trueno parezcan cosas sueltas; lo que hacen juegos de verdad con ella, el rayo, el aviso y el peligro, en [El viento y la tormenta](juegos/viento-y-tormenta.md).
 
 ### Agua
 - **Flota lo que pesa menos que el agua que desplaza** (el [principio de Arquímedes](https://en.wikipedia.org/wiki/Buoyancy)). Un juego suele fingirlo con unos puntos de apoyo que empujan hacia arriba (**deducción**).
@@ -269,8 +270,6 @@ Tynan Sylvester, autor de *RimWorld*, sostiene que [lo que no llega a la cabeza 
 - **¿El azar que hace daño sin que el jugador lo controle?** Mathijs de Jonge, de Guerrilla, [sacó los rayos al azar de *Horizon* porque parecían injustos](https://www.gamesradar.com/horizon-zero-dawns-weather-system-nearly-had-random-lightning-strikes-but-it-just-felt-unfair): no había control y de golpe había mucho daño. Lévesque sostiene que, con el fuego de *Far Cry 2*, [la falta de control puede ser buena](https://gamedeveloper.com/game-platforms/interview-how-i-far-cry-2-i-s-fire-fuels-spreads), aunque el jugador quede rodeado por su propio incendio. **Deducción:** pesa que el fuego lo empieza el jugador y el rayo no.
 
 ## Temas que faltan
-- **Viento:** fuerza, ráfagas, reparo y qué mueve. Casos: pasto y árboles, un velero, la puntería a distancia.
-- **Tormenta:** rayo, trueno con su retraso, aviso y peligro. Casos: el trueno por distancia, una tormenta en el mar.
 - **Lluvia y nieve:** acumular, mojar, secar, resbalar, huellas. Casos: charcos, nevar en una montaña, llover bajo techo.
 - **Niebla y nubes:** formación, visión de jugadores y enemigos. Casos: un valle al amanecer.
 - **Día, noche y estaciones:** escala de tiempo, sol, luna, calendario y eventos. Casos: un juego de granja, una noche polar, un reloj real en el celular.
@@ -287,7 +286,7 @@ Tynan Sylvester, autor de *RimWorld*, sostiene que [lo que no llega a la cabeza 
 - **Simulación de lejos y ponerse al día:** resumir y reconstruir. Casos: volver una semana después.
 
 ## Lo que no sabemos
-No encontramos si los juegos acortan la demora del trueno ni cuánto ni cuántos segundos duran sus transiciones de clima, ni datos publicados de duración del día para muchos juegos grandes. Lo de *Minecraft* sale de su wiki; la duración del día de *Stardew Valley* y *Red Dead Redemption 2* y los efectos del clima en *Stardew*, de guías (GINX, PowerPyx, TheGamer); varios ejemplos (*Zelda*, *Rain World*, *Red Dead*, *Stardew*, *Advance Wars*, *Red Faction*) y datos (día según la latitud, temperatura según la altura, Lotka y Volterra, Arquímedes), de Wikipedia; lo de *Sea of Thieves*, de un adelanto. El reparto de qué se simula y qué se finge es nuestro. Casi no encontramos casos de celular ni de realidad virtual.
+No encontramos cuántos segundos duran sus transiciones de clima, ni datos publicados de duración del día para muchos juegos grandes. Lo de *Minecraft* sale de su wiki; la duración del día de *Stardew Valley* y *Red Dead Redemption 2* y los efectos del clima en *Stardew*, de guías (GINX, PowerPyx, TheGamer); varios ejemplos (*Zelda*, *Rain World*, *Red Dead*, *Stardew*, *Advance Wars*, *Red Faction*) y datos (día según la latitud, temperatura según la altura, Lotka y Volterra, Arquímedes), de Wikipedia; lo de *Sea of Thieves*, de un adelanto. El reparto de qué se simula y qué se finge es nuestro. Casi no encontramos casos de celular ni de realidad virtual.
 
 **Con qué se cotejaron los temas:** el libro de Millington, [*The Nature of Code*](https://natureofcode.com/introduction/) de Daniel Shiffman (azar, fuerzas, partículas, agentes, autómatas celulares; pensado como curso de 14 semanas), el índice de [*Game Engine Architecture*](https://www.gameenginebook.com/toc.html) de Jason Gregory (choques y cuerpos rígidos) y el curso de [simulación física de la Universidad de Utah](https://graphics.cs.utah.edu/courses/cs6660/) (cuerpos blandos, rígidos y fluidos).
 

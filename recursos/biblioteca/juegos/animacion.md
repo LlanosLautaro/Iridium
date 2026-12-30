@@ -118,6 +118,8 @@ El tema entero (agarres, contacto, armas, herramientas y cómo se comprueba), en
 - **Gestos:** señalar, saludar, contar. Qué comunican, en [Personajes](juegos/personajes.md).
 
 ## La cara
+A fondo (medidas, boca en varios idiomas, métodos, estilos y ejemplos), en [Animar la cara y las expresiones](juegos/animar-la-cara.md).
+
 - **Ojos:** al mirar alrededor [se salta de punto en punto dos o tres veces por segundo](https://en.wikipedia.org/wiki/Saccade) (**sacadas**). *The Last of Us Part II* [animó esos saltitos sobre la mirada que apunta a algo](https://blog.playstation.com/2020/08/28/the-story-behind-the-last-of-us-part-iis-staggeringly-realistic-in-game-character-facial-animation/) para que parezca que la persona piensa.
 - **Parpadeo:** un estudio [cita unas 14 veces por minuto](https://pmc.ncbi.nlm.nih.gov/articles/PMC3156585) mirando al frente. Un personaje que no parpadea inquieta (**deducción**).
 - **Boca y habla** (*lip sync*): cada forma visible de la boca es un **visema**. Se hace a mano, con captura o automático. *Cyberpunk 2077* usó [JALI, un programa que anima la boca y los gestos de forma automática, en diez idiomas](https://www.windowscentral.com/cyberpunk-2077-uses-advanced-ai-its-lip-sync-performances-localized-10-languages); según su jefe de animación, [capturar la cara de todos los personajes que no maneja el jugador era imposible, entre otras cosas por logística](https://80.lv/articles/cyberpunk-2077-uses-jali-to-automate-facial-animation).
@@ -226,8 +228,6 @@ Cooper le dedica capítulos a la preproducción, la parte técnica, el juego, la
 - **Captura de movimiento:** profesional, casera y con video e IA; casos: limpiar un paso, comparar herramientas.
 - **Por reglas y física:** casos: patas que buscan el piso, muñeco activo.
 - **Locomoción:** quieto, caminar, correr, arrancar, frenar, girar, saltar, trepar; casos: la espera sin parecer estatua, el patinaje, el aterrizaje.
-- **Cara:** ojos, parpadeo, boca y habla; casos: doblaje en varios idiomas, mirada.
-- **Expresiones:** qué se arma y con qué sistema (con personajes); casos: cara realista, caricatura, sin cara.
 - **Ropa y pelo:** casos: capa, falda, cola.
 - **Criaturas y máquinas:** casos: un cuadrúpedo, muchas patas, algo sin forma.
 - **Objetos:** casos: cofre, ascensor, planta.
