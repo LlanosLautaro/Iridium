@@ -80,7 +80,7 @@ El que la diseña en *Super Smash Bros.*, Masahiro Sakurai, la explica así ([su
 ## Cómo reacciona lo golpeado
 | Reacción | Cómo se hace bien | Caso |
 |---|---|---|
-| **Nada** | Solo para lo que aguanta: se tiene que ver que no le hizo | En *Avowed*, contra un enemigo muy superior el arma rebota como en un poste ([**equipo**](https://pcgamer.com/games/rpg/if-youve-been-worried-about-avowed-not-looking-punchy-enough-obsidians-combat-designer-has-a-hitstop-animation-superpower-that-might-reassure-you), Obsidian) |
+| **Nada** | Solo para lo que aguanta: se tiene que ver que no le hizo | En *Avowed*, contra un enemigo muy superior se siente como pegarle a un poste fijo ([**equipo**](https://pcgamer.com/games/rpg/if-youve-been-worried-about-avowed-not-looking-punchy-enough-obsidians-combat-designer-has-a-hitstop-animation-superpower-that-might-reassure-you), Obsidian) |
 | **Sobresalto** | Corto, sin cortar lo que hacía, sumado a su animación | [Animaciones que se suman](https://gamedeveloper.com/programming/the-role-of-animations-in-hit-effects) (**equipo** de *Epic of Kings*) |
 | **Tambaleo** | Corta lo que hacía; entra sin transición | El mismo artículo (**equipo**) |
 | **Retroceso** | Según el golpe y el peso | *DOOM*: empuje igual a daño ÷ masa; un monstruo de masa 1000 se corre la décima parte que uno de 100 ([**código**](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/p_inter.c)) |

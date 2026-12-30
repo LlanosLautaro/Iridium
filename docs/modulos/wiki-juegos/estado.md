@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). La de disparar y la de pegar y recibir están hechas; falta el terreno.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. La cuarta está hecha: la lluvia y la nieve (E-135), el fuego con el humo y las explosiones (E-136) y los mapas por género (E-137); falta repasar esta última.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -37,8 +37,10 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] Repasar esa tanda y elegir los temas que siguen (T-378, chico, sola)
 - [x] La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378, grande, sola)
 - [x] Repasar la segunda tanda y elegir los temas que siguen (T-378, chico, sola)
-- [ ] La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378, grande, sola)
-- [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la tercera tanda de temas)
+- [x] La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378, grande, sola)
+- [x] Repasar la tercera tanda y elegir los temas que siguen (T-378, chico, sola)
+- [x] La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378, grande, sola)
+- [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la cuarta tanda de temas)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -54,7 +56,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I5 | La quinta tanda: los gráficos, jugar con otros, la producción y publicar (T-377) | hecho |
 | WJ-I6 | La primera tanda de temas: la IA de combate, las manos y las armas, los estilos de interfaz (T-378) | hecho |
 | WJ-I7 | La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378) | hecho |
-| WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | en curso |
+| WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | hecho |
+| WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | hecho |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -186,6 +189,19 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Pegar y recibir (E-132, 2026-12-30):** `juegos/sensacion-de-pegar-y-recibir.md`, con su evaluador (`docs/evidencia/E-132.md`, dos vueltas; la segunda dio los 10 criterios, y los dos retoques menores que anotó se hicieron después sin volver a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: los cuadros de un golpe salen del código publicado o reconstruido (`zeldaret/oot`, `NoelFB/Celeste`, `id-Software`, `ValveSoftware`); el glosario de Infil baja como datos en `glossary.infil.net/json/glossary.json`; la tabla de cuadros de Capcom para SF6 se lee con `curl`; Kotaku y la sección de Unreal de unrealengine.com rechazan la lectura. Queda flojo: plataformas con una sola fila (el análisis de un jefe), celular sin equipo que lo cuente y nada sobre juegos por turnos clásicos.
 
+**El terreno (E-133, 2026-12-30):** `juegos/terreno.md`, con su evaluador (`docs/evidencia/E-133.md`, dos vueltas; la segunda dio 9 de 10: faltaban dos marcas de deducción, puestas después y sin volver a mirar); `tests/pl-biblioteca.test.ts` pasó. Para las siguientes: el Servicio Forestal (usda.gov), stevivor, gtplanet, gamespot, medium y gamedev.net rechazan la lectura; la norma de senderos accesibles de access-board.gov y The Level Design Book (con `.md` al final) abren bien. Queda flojo: ninguna altura de montaña ni ancho de sendero de un juego publicado, y sin equipos de granja ni de celular que cuenten su suelo.
+
+**El repaso (2026-12-30):** lo corregido después de cada evaluador es lo que él pedía. Se sacó de `tiempos-de-recarga.md` un tema que ya tiene página y se corrigió una frase sobre *Avowed* en la de pegar.
+
+### WJ-I9 — La cuarta tanda de temas
+**Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
+
+**La lluvia y la nieve (E-135, 2026-12-30):** `juegos/lluvia-y-nieve.md`, con su evaluador (`docs/evidencia/E-135.md`, dos vueltas; la segunda dio 9 de 12: lo de los criterios 1, 2 y 6 se corrigió después, y el chat del proyecto vio en la página que está); `tests/pl-biblioteca.test.ts` pasó. Para las siguientes: la columna «La realidad» de un cuadro lleva enlace y marca en cada celda, y «En corto», marca en cada línea; gamespot, trustedreviews, redbull y nrcs.usda.gov rechazan la lectura. Queda flojo: sin tiempo real de secado de charcos, barro o pavimento, sin cifra de una nevada corriente, y casi cada dato de un juego tiene una sola fuente.
+
+**Fuego, humo y explosiones (E-136, 2026-12-30):** `juegos/fuego-humo-y-explosiones.md`, con su evaluador (`docs/evidencia/E-136.md`, dos vueltas, los 11 criterios); `tests/pl-biblioteca.test.ts` pasó. Para las siguientes: nwcg.gov, liquipedia.net, natural-resources.canada.ca, gematsu.com y dotesports.com rechazan la lectura; las duraciones y medidas de explosiones salen bien del código publicado (DOOM, Quake III, Half-Life, OpenRCT2). Queda flojo: ninguna medida real de fuegos más grandes que una vela ni de las fases de una explosión, juegos actuales sin cifras, y sin equipos de celular ni de granja.
+
+**Los mapas por género (E-137, 2026-12-30):** `juegos/mapas-por-genero.md`, con su evaluador (`docs/evidencia/E-137.md`, dos vueltas; lo de los criterios 3 y 5 se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: la norma de circuitos de la FIA se baja por `fia.com/file/51951/download`; la wiki de Stardew Valley y fandom rechazan la lectura. Queda flojo: casi ningún género tiene distancias publicadas, y terror, granja y rol van casi sin medidas.
+
 ## Próximo paso
-Los encargos de la tercera tanda de temas (T-378), de a uno: la sensación de disparar y la de pegar y recibir (hechas), y el terreno. Al terminar, el chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la lluvia y la nieve, los efectos por familia, los mapas por género y la música que cambia.
+La cuarta tanda de temas (T-378) está hecha: lluvia y nieve, fuego, humo y explosiones, y mapas por género. El chat del proyecto repasa los mapas por género (lo corregido después del evaluador) y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la música que cambia, los demás efectos, provocar cada emoción y la vida diaria de los personajes.
 **Leer antes:** `plan.md`.

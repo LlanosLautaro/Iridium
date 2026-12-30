@@ -97,7 +97,7 @@ Un efecto puede vivir **dentro del mundo** (*diegético*: un hechizo que los per
 - **Fundir cuadros** de una hoja: con **vectores de movimiento** (un dato de cuánto se corre cada punto de un cuadro al otro, [aquí cómo se arma](https://80.lv/articles/tutorial-motion-vectors-for-time-warping-image-sequences)) el paso puede verse continuo con menos cuadros (**deducción**).
 
 ## Las familias
-Para cada una: qué dice, qué la hace creíble y un ejemplo. Donde no hay enlace en las dos primeras columnas es **deducción**.
+El fuego, el humo y las explosiones, a fondo en [Fuego, humo y explosiones](juegos/fuego-humo-y-explosiones.md). Para cada una: qué dice, qué la hace creíble y un ejemplo. Donde no hay enlace en las dos primeras columnas es **deducción**.
 
 | Familia | Qué comunica | Qué la hace creíble | Ejemplo |
 |---|---|---|---|
@@ -116,7 +116,7 @@ Para cada una: qué dice, qué la hace creíble y un ejemplo. Donde no hay enlac
 | **Interfaz y premios** | Ganaste, subiste, falta | Sale de donde pasó y viaja al contador | [*Hearthstone*](https://www.screenhub.com.au/news/features/making-magic-behind-the-vfx-that-empowers-the-players-of-hearthstone-262603-1429647/), que con efectos explica reglas difíciles en segundos |
 | **Ambiente** (hojas, insectos, motas) | Que el lugar está vivo, hay viento | Pocas, sin brillar, reaccionan a quien pasa | *Tsushima*: [hojas, ranas y cangrejos que se apartan](https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/) |
 
-- **La lluvia real** ([observaciones para *Remember Me*](https://seblagarde.wordpress.com/2012/12/10/observe-rainy-world/)): las gotas casi no se ven salvo contra una luz; las rayas largas son el desenfoque del ojo o la cámara; los anillos salen solo donde hay agua juntada; lo mojado se oscurece y brilla más, y no todo seca igual. Cómo se comporta solo, en [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md).
+- **La lluvia real** ([observaciones para *Remember Me*](https://seblagarde.wordpress.com/2012/12/10/observe-rainy-world/)): las gotas casi no se ven salvo contra una luz; las rayas largas son el desenfoque del ojo o la cámara; los anillos salen solo donde hay agua juntada; lo mojado se oscurece y brilla más, y no todo seca igual. Cómo se comporta solo, en [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md); cómo se hacen de punta a punta, en [La lluvia y la nieve](juegos/lluvia-y-nieve.md).
 - **Premiar puede engañar.** En las tragamonedas, perder parte de la apuesta con fanfarria [se siente como ganar y hace creer que se ganó más veces](https://pmc.ncbi.nlm.nih.gov/articles/PMC8144080). No festejar lo que no es un premio (**deducción**).
 - **La sangre pesa en la edad recomendada:** ESRB (la clasificación de EE. UU.) distingue [sangre «animada» (irreal) de sangre y vísceras](https://www.esrb.org/ratings-guide/). Ofrecer apagarla (**deducción**).
 
@@ -227,8 +227,6 @@ No hallamos una disputa publicada entre quienes hacen efectos con dos posturas c
 - **Tiempo de un efecto:** anticipo, golpe y disipación; casos: un golpe, una explosión.
 - **Partículas y hojas de cuadros:** casos: hornear un impacto, fundir cuadros.
 - **Materiales que se mueven:** casos: portal, líquido, escudo.
-- **Humo y fuego:** casos: fogata, incendio, columna de humo.
-- **Explosiones:** casos: barril, granada, edificio.
 - **Fogonazos:** por arma, con lo real; casos: el fogonazo de un disparo en varios juegos.
 - **Impactos:** por material y por estilo; casos: el impacto de un disparo, un espadazo en 2D.
 - **Chispas y electricidad:** casos: metal contra metal, cable cortado.
