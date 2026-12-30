@@ -215,11 +215,12 @@ Los criterios, escritos antes de tocar nada. Todo en proyectos de prueba, con la
 5. El control avisa que se saque el `depende` solo cuando no queda nada por esperar, y siempre que la lista dice que ya no espera nada: los dos dicen lo mismo de cada paso.
 6. Pedir la lista sigue sin abrir ninguna IA, ninguna copia ni ningún encargo.
 
-- **Hecho:** la lista y el control deciden con la misma regla, `mirarEspera` (`core/ruta.ts`; la explica `director-tecnico.md` › PA-I21). La lista tiene un motivo nuevo para lo que Iridium no puede comprobar: «puede que todavía espere algo». El framework (`formatos/ruta.md`, `control.md`) dice lo mismo que el control.
+- **Hecho:** la lista y el control deciden con la misma regla, `mirarEspera` (`core/ruta.ts`; D-453; la explica `director-tecnico.md` › PA-I21). La lista tiene un motivo nuevo para lo que Iridium no puede comprobar: «puede que todavía espere algo». El framework (`formatos/ruta.md`, `control.md`) dice lo mismo que el control.
 - **El evaluador** (`evidencia/E-124.md`): 1 de 6 en la primera vuelta y 2 de 6 en la segunda, con 229 pasos. La lista y el control coincidieron siempre. Lo que falló en la segunda son frases poco comunes o lo que se espera dicho en el nombre del paso, fuera del formato.
 - **Corregido después de la segunda vuelta,** sin que el evaluador lo volviera a mirar: lo que informó como falso, cada caso con su prueba en `e124-motivos`.
 - **Probado y no anduvo:** sumar palabras conocidas para entender cada frase. Siempre queda una que falta, y una de más suelta un paso que todavía espera. Por eso existe el motivo de la duda.
-- **Verificado:** los tipos, el lint, la suite entera y `pa21-lista` con la app abierta. Con el código de antes, las pruebas nuevas de la primera entrega fallaban todas.
+- **Queda anotado:** un paréntesis dentro de otro le borra las marcas a un paso (T-398).
+- **Verificado:** los tipos, el lint, `pa21-lista` con la app abierta y la suite entera (3863 pasan; una falló por tiempo con la PC cargada y sola pasa, 3 de 3). Con el código de antes, las pruebas nuevas de la primera entrega fallaban todas.
 
 ### PA-I21, primera parte — La lista de lo que podría repartir (2026-12-29, T-339, E-101)
 Los criterios, escritos antes de construir. Todo en proyectos de prueba:
