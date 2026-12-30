@@ -21,8 +21,8 @@ export interface EncargoVisto {
   desde: number
   /** El programa que corre, entero. */
   programa?: string
-  /** Solo corre su programa: su IA espera a que termine (T-391). */
-  soloPrograma?: true
+  /** Su IA no escribe: espera que termine su programa (T-391) o lo que dejó de fondo (T-395). */
+  quieto?: 'programa' | 'fondo'
   /** La carpeta de su copia, si ya la tiene: la de su conversación. */
   copia?: string
   /** Qué espera, si no trabaja y sigue cuando se dé: el motor, la carpeta, las pruebas. */

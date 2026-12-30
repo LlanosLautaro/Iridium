@@ -58,6 +58,7 @@ describe('la tarjeta con varios pasos del avance (PA-12)', () => {
       tuyas: 1,
       lineas: ['Trabajando (chat del proyecto)', 'Avanzando sola: Sonar al terminar (en paralelo: avisos)'],
       esperan: [],
+      espera: null,
     })
   })
 
@@ -67,6 +68,7 @@ describe('la tarjeta con varios pasos del avance (PA-12)', () => {
       tuyas: 0,
       lineas: [],
       esperan: [],
+      espera: null,
     })
     expect(trabajoEn(ficha(ALFA, { avance: null }), []).tuyas).toBe(1)
   })
@@ -172,6 +174,7 @@ describe('el programa de un encargo se ve aunque su IA ya no escriba (T-348)', (
       tuyas: 0,
       lineas: [],
       esperan: ['Espera que termine un programa: pnpm test (en paralelo: avisos)'],
+      espera: 'pnpm test',
     })
     expect(copiasTrabajandoDe(conProgramas([], [programa]), 'C:\\P\\Beta')).toEqual([])
   })

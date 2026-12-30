@@ -2,7 +2,8 @@
 // `hilos`, `hilos-te-necesita`, `hilos-frenado` y `hilos-hilo`): qué te necesita, qué trabaja, qué espera y por qué, quién
 // tiene los turnos y lo que terminó hoy; el encargo de cada frente; y Frenar todo. Qué va en cada lista lo dice
 // `main/core/ahora.ts`.
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { ahoraConFondo } from '../../../compartido/avanzando'
 import {
   type AhoraEncargos,
   type EncargoVisto,
@@ -48,9 +49,9 @@ export function useAhora(ruta: string): AhoraEncargos | null {
       clearInterval(reloj)
     }
   }, [ruta, porEncargos, encargos, fichas])
-  if (!porEncargos) return null
   // Al cambiar de proyecto, hasta leer el nuevo vale lo último que se leyó de él, nunca lo del anterior (R-232).
-  return leido?.ruta === ruta ? leido.ahora : (leidos.get(ruta) ?? null)
+  const ahora = !porEncargos ? null : leido?.ruta === ruta ? leido.ahora : (leidos.get(ruta) ?? null)
+  return useMemo(() => ahora && ahoraConFondo(ahora, fichas), [ahora, fichas])
 }
 
 /** Frenar todo y Reanudar la cola, en la cabecera de Frentes (PA-20): no pide confirmación porque no pierde nada. */
@@ -137,14 +138,14 @@ function FilaEncargo({
   ruta: string
   e: EncargoVisto
   f: Frentes
-  /** Su lugar en la cola; sin él, está trabajando o espera su programa. */
+  /** Su lugar en la cola; sin él, está trabajando o espera algo suyo. */
   orden?: number
 }) {
   const citar = useCitar(ruta)
   return (
     <div className="fila con-detalle fila-encargo">
       {orden === undefined ? (
-        <Icono nombre={e.soloPrograma ? 'reloj' : 'sync'} gira={!e.soloPrograma} />
+        <Icono nombre={e.quieto ? 'reloj' : 'sync'} gira={!e.quieto} />
       ) : (
         <span className="orden">{orden}</span>
       )}
@@ -248,9 +249,9 @@ function Necesita({ ruta, n }: { ruta: string; n: NecesitaVisto }) {
 
 export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: Frentes }) {
   const [verHechos, setVerHechos] = useState(false)
-  // Con su IA quieta y su programa corriendo no trabaja, espera: la misma palabra que en el chat (T-391).
-  const escriben = a.trabajando.filter((e) => !e.soloPrograma)
-  const esperan = a.trabajando.filter((e) => e.soloPrograma)
+  // Con su IA quieta y algo suyo en marcha no trabaja, espera: la misma palabra que en el chat (T-391, T-395).
+  const escriben = a.trabajando.filter((e) => !e.quieto)
+  const esperan = a.trabajando.filter((e) => e.quieto)
   const nada = a.trabajando.length + a.cola.length + a.necesita.length === 0
   return (
     <section className="frente-mapa" aria-label="Ahora">

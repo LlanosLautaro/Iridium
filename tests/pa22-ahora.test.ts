@@ -103,9 +103,9 @@ describe('Ahora', () => {
     expect(v.trabajando.map((e) => [e.id, e.frente, e.programa])).toEqual([['E-1', 'armas', 'jugar.bat']])
     expect(v.trabajando[0]?.detalle).toBe('corre con el motor: jugar.bat')
     // Se dice «Esperando» mientras su IA no escribe (T-391).
-    expect(v.trabajando[0]?.soloPrograma).toBe(true)
+    expect(v.trabajando[0]?.quieto).toBe('programa')
     const escribe = verAhora(correr(dos()), P, s({ respondiendo: new Set(['E-1']) }), T0 + 20 * MIN)
-    expect(escribe.trabajando[0]?.soloPrograma).toBeUndefined()
+    expect(escribe.trabajando[0]?.quieto).toBeUndefined()
     expect(v.trabajando[0]?.desde).toBe(T0 + 2 * MIN)
     expect(v.turnos.map((t) => [t.que, t.frente])).toEqual([['El motor', 'armas']])
     expect(v.cola.map((e) => [e.id, e.detalle])).toEqual([['E-2', 'espera a que termine «Lo de armas»']])

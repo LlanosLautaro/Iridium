@@ -45,6 +45,18 @@ describe('la pestaña cuenta las copias en paralelo (R-195)', () => {
     expect(conOtra).not.toContain('2 trabajando')
   })
 
+  it('con una copia que espera lo que dejó de fondo, «Esperando»; con otra IA escribiendo, «Trabajando» (T-395)', () => {
+    const quieta: FichaSesion = { ...copia('demo', null), estado: 'terminada', fondo: ['Pruebas'] }
+    const terminada: FichaSesion = { ...quieta, ruta: 'C:/P/Alfa', fondo: [] }
+    const t = texto(terminada, [quieta])
+    expect(t).toContain('Esperando')
+    expect(t).toContain('Espera lo que dejó de fondo · Pruebas (en paralelo: demo)')
+    expect(t).not.toContain('Terminada')
+    const conOtra = texto(terminada, [quieta, copia('preguntas', null)])
+    expect(conOtra).toContain('Trabajando')
+    expect(conOtra).not.toContain('Esperando')
+  })
+
   it('sin copias, como antes: la cuenta de la Bandeja', () => {
     expect(texto(null, [], { sinResponder: 2, frenan: 0 })).not.toContain('Trabajando')
   })

@@ -38,7 +38,7 @@ import {
   nombreDelEvaluador,
   type PasoAgente,
 } from '../../../compartido/agentes'
-import { textoEsperaPrograma } from '../../../compartido/avanzando'
+import { esperaFondo, textoEsperaPrograma } from '../../../compartido/avanzando'
 import { type Cita, type EtiquetaCita, leerCitas, mensajeConCitas } from '../../../compartido/citas'
 import {
   type ComandoMotor,
@@ -50,7 +50,6 @@ import {
   filtrarComandos,
 } from '../../../compartido/comandos'
 import { CITA_DEMO } from '../../../compartido/demo-pedidos'
-import { fondoCorto } from '../../../compartido/fondo'
 import { type Animacion, animacionDelTurno, FESTEJA_MS } from '../../../compartido/mascotas'
 import { leerMensaje, type MensajeComentario } from '../../../compartido/mensaje-revision'
 import {
@@ -1204,7 +1203,7 @@ function useEspera(
   if (ficha?.fondo?.length) {
     const todo = [...ficha.fondo, ...ordenes]
     return {
-      texto: `Esperando lo que dejó de fondo · ${fondoCorto(todo)}`,
+      texto: esperaFondo(todo).replace(/^Espera/, 'Esperando'),
       entero: todo.join('\n\n'),
       deFondo: true,
     }
