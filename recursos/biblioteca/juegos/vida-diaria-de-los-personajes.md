@@ -204,3 +204,7 @@ Ejemplo inventado, una taberna de puerto:
 - **Rumores y reputación:** cómo viajan y se desmienten; casos: un pueblo chico.
 - **Multitudes de ciudad:** aparecer y desaparecer sin que se note; casos: un mercado.
 - **Charlas entre personajes:** turnos, interrupciones; casos: un campamento.
+
+## Dónde buscar más
+- Los libros *Game AI Pro*, gratis por capítulo: http://www.gameaipro.com/
+- El código de las rutinas de *Ultima VII*, en Exult: https://github.com/exult/exult/blob/master/schedule.cc
