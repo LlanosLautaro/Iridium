@@ -258,8 +258,12 @@ test('la pestaña del chat que espera lleva el ícono de la del proyecto, y la q
   const proy = win.locator('.proy', { hasText: 'Alfa' })
   await expect(proy).toContainText('Esperando', { timeout: 40_000 })
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
-  // Al abrirla queda leída: lo que falta leer manda sobre lo que espera.
+  // Con algo sin leer lleva el mismo ícono, sin la × (T-399); al abrirla queda leída.
+  await expect(pestana(win, 'Armas')).toHaveAttribute('aria-label', /ping.*, y tiene algo sin leer$/)
+  await expect(pestana(win, 'Armas').locator('.marca-chat svg.gira')).toHaveCount(1)
+  await expect(win.getByRole('button', { name: 'Cerrar Armas' })).toHaveCount(0)
   await pestana(win, 'Armas').click()
+  await expect(pestana(win, 'Armas')).not.toHaveAttribute('aria-label', /sin leer/)
   await expect(pestana(win, 'Armas')).toHaveAttribute('aria-label', /espera que termine un programa: ping/)
   const icono = (l: ReturnType<Page['locator']>) =>
     l.evaluate((svg) => {
@@ -286,6 +290,86 @@ test('la pestaña del chat que espera lleva el ícono de la del proyecto, y la q
     expect(trabaja.color).not.toBe(delProyecto.color)
     await win.locator('.pestanas-chat').screenshot({ path: `test-results/t394-${reducedMotion}.png` })
   }
+  await cerrar(win)
+})
+
+test('trabajar y esperar se ven aunque haya algo sin leer, y el punto llega al terminar (T-399, R-247)', async () => {
+  test.setTimeout(240_000)
+  const FRENTES = ['Armas', 'Mapa', 'Sonido', 'Misiones']
+  for (const n of FRENTES) {
+    await mkdir(join(alfa(), 'docs/modulos', n.toLowerCase()), { recursive: true })
+    await writeFile(join(alfa(), 'docs/modulos', n.toLowerCase(), 'estado.md'), frente(n))
+  }
+  const filas = FRENTES.map(
+    (n) => `| ${n} (\`modulos/${n.toLowerCase()}/estado.md\`) | sección | 7. Construcción | en curso |`,
+  )
+  await writeFile(
+    join(alfa(), 'docs/estado.md'),
+    ESTADO.replace(/\| Armas[\s\S]*?en curso \|\n\| Mapa.*\n/, `${filas.join('\n')}\n`),
+  )
+  git(alfa(), 'add', '-A')
+  git(alfa(), 'commit', '-m', 'cuatro frentes')
+  const { win } = await abrir('900')
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible({ timeout: 30_000 })
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  const copias: Record<string, string> = {}
+  for (const n of FRENTES) {
+    const r = await win.evaluate(
+      ([p, f]) =>
+        (window as unknown as { iridium: ApiIridium }).iridium.empezarParalelo(p as string, f as string),
+      [alfa(), n.toLowerCase()],
+    )
+    expect(r.tipo === 'error' ? r.mensaje : r.tipo).toBe('ok')
+  }
+  for (const c of await win.evaluate(
+    (p) => (window as unknown as { iridium: ApiIridium }).iridium.paralelo(p),
+    alfa(),
+  ))
+    copias[c.nombre] = c.carpeta
+  const seguir = (n: string, texto: string) =>
+    win.evaluate(
+      ([r, t]) =>
+        void (window as unknown as { iridium: ApiIridium }).iridium.seguir(r as string, {
+          texto: t as string,
+        }),
+      [copias[n] as string, texto],
+    )
+  const marca = (n: string) => pestana(win, n).locator('.marca-chat')
+  const cierra = (n: string) => win.getByRole('button', { name: `Cerrar ${n}` })
+  // Las cuatro terminan su primer turno sin que se miren; Misiones se lee.
+  for (const n of FRENTES)
+    await expect(pestana(win, n)).toHaveAttribute('aria-label', `${n}, sin leer`, { timeout: 60_000 })
+  await pestana(win, 'Misiones').click()
+  await pestana(win, 'Director').click()
+
+  // Mapa deja algo de fondo y Armas vuelve a trabajar, las dos con algo sin leer.
+  await seguir('Mapa', 'Corré las pruebas de fondo')
+  await expect(pestana(win, 'Mapa')).toHaveAttribute(
+    'aria-label',
+    /^Mapa, espera lo que dejó de fondo · .*, y tiene algo sin leer$/,
+    { timeout: 40_000 },
+  )
+  await seguir('Armas', 'Hola')
+  await expect(pestana(win, 'Armas')).toHaveAttribute(
+    'aria-label',
+    'Armas, trabajando, y tiene algo sin leer',
+  )
+  await expect(marca('Armas')).toHaveClass(/trabaja/)
+  await expect(marca('Mapa').locator('svg.gira')).toHaveCount(1)
+  await expect(marca('Mapa')).not.toHaveClass(/trabaja/)
+  await expect(marca('Mapa').locator('.punto')).toHaveCount(0)
+  await expect(marca('Sonido').locator('.punto')).toHaveCount(1)
+  await expect(marca('Misiones')).toHaveCount(0)
+  await win.locator('.pestanas-chat').screenshot({ path: 'test-results/t399-las-cuatro.png' })
+  await win.screenshot({ path: 'test-results/t399-ventana.png' })
+  // La que espera con algo sin leer no se pierde; la leída sí se puede cerrar.
+  await expect(cierra('Mapa')).toHaveCount(0)
+  await expect(cierra('Misiones')).toHaveCount(1)
+
+  // Al terminar lo que esperaba, aparece el punto solo.
+  await expect(marca('Mapa').locator('.punto')).toHaveCount(1, { timeout: 60_000 })
+  await expect(pestana(win, 'Mapa')).toHaveAttribute('aria-label', 'Mapa, sin leer')
+  await win.locator('.pestanas-chat').screenshot({ path: 'test-results/t399-termino.png' })
   await cerrar(win)
 })
 

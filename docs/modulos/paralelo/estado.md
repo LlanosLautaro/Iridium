@@ -211,6 +211,16 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-399 — Trabajar y esperar, siempre a la vista en las pestañas (2026-12-30, E-152)
+Los criterios, los del encargo, escritos antes de construir:
+- Una pestaña del chat cuya IA trabaja lleva la ruedita verde aunque tenga algo sin leer.
+- Una que espera algo (un programa, un turno o lo que dejó de fondo) lleva la ruedita gris aunque tenga algo sin leer, no el puntito.
+- El puntito queda solo para la que ya no trabaja ni espera y tiene algo sin leer. La leída y quieta no lleva ninguna marca.
+- Si además hay algo sin leer, la que trabaja o espera lo dice al pasar el mouse y al lector de pantalla, junto con qué hace. Una vez abierta, ya no lo dice.
+- Al terminar lo que esperaba una pestaña con algo sin leer que no se está mirando, aparece el puntito solo.
+- Una que espera y tiene algo sin leer no se pierde: no muestra la × ni se va con «Cerrar las leídas».
+- La pestaña de un proyecto, arriba, dice «Esperando» si una de sus IA espera algo, aunque haya terminado un turno sin ver o tenga preguntas.
+
 ### T-396 — La ruedita verde de un encargo que espera (2026-12-30, E-129)
 Los criterios, los del encargo, escritos antes de construir:
 - En Frentes, al abrir un frente cuyo encargo solo espera que termine un programa lanzado con `correr`, su parte («Prepararlo en su copia» u otra) lleva el reloj gris y no hay ninguna ruedita verde.

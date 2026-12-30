@@ -11,6 +11,7 @@ import {
   type MarcaChat,
   marcaDe,
   ordenar,
+  porLeer,
   SIN_MOVIMIENTO,
   seCierra,
   seVe,
@@ -24,8 +25,8 @@ import { mismaCarpeta, releerCopias, Terminar, useParalelo } from './Paralelo'
 
 const DICHO: Record<MarcaChat, string> = {
   trabaja: 'trabajando',
-  leer: 'sin leer',
   espera: 'espera algo que dejó en marcha',
+  leer: 'sin leer',
   quieta: 'leída',
 }
 
@@ -39,6 +40,8 @@ interface Pestana {
   dicho: string
   abierta: boolean
   leer: boolean
+  /** Se puede cerrar: no trabaja ni tiene algo sin leer. */
+  cierra: boolean
   /** Se cerró: si se vuelve a abrir, se queda hasta cerrarla de nuevo. */
   cerrada: boolean
   /** La carpeta del frente en `docs/modulos/`; null, la del Director. */
@@ -82,21 +85,19 @@ function usePestanas(proyecto: string, actual: string | null): { director: Pesta
           ? esperaPrograma(deSuyos)
           : ''
     ).replace(/^E/, 'e')
-    const detalle =
-      marca === 'espera'
-        ? enMarcha || enCola?.detalle
-        : marca === 'leer' && enMarcha
-          ? `${DICHO.leer}, y ${enMarcha}`
-          : undefined
+    const hace = (marca === 'espera' && (enMarcha || enCola?.detalle)) || DICHO[marca]
+    // El punto no se ve mientras trabaja o espera: que hay algo nuevo se dice acá (R-247).
+    const dicho = marca !== 'leer' && porLeer(d) ? `${hace}, y tiene algo sin leer` : hace
     return {
       ruta,
       clave: claveChat(ruta),
       nombre,
       marca,
-      dicho: copia?.falta ? 'la copia ya no está' : (detalle ?? DICHO[marca]),
+      dicho: copia?.falta ? 'la copia ya no está' : dicho,
       abierta: d.abierta,
       frente,
       leer: faltaLeer(d),
+      cierra: seCierra(d),
       cerrada: movimiento.cerrada > 0,
       copia,
       movio: movimiento.movio || (copia?.desde ?? 0),
@@ -173,7 +174,7 @@ export function PestanasChat({ proyecto, actual }: { proyecto: string; actual: s
     const todas = [director, ...frentes]
     const i = todas.indexOf(abierta)
     if (e.key === 'Delete') {
-      if (!abierta.frente || !seCierra(abierta.marca)) return
+      if (!abierta.frente || !abierta.cierra) return
       cerrar([abierta])
     } else {
       const a: Record<string, number> = {
@@ -191,9 +192,9 @@ export function PestanasChat({ proyecto, actual }: { proyecto: string; actual: s
   }
 
   const delMenu = menu ? frentes.find((p) => p.clave === menu.clave) : undefined
-  const leidas = frentes.filter((p) => seCierra(p.marca) && !p.abierta)
+  const leidas = frentes.filter((p) => p.cierra && !p.abierta)
   const pestana = (p: Pestana) => {
-    const cerrable = p.frente !== null && seCierra(p.marca)
+    const cerrable = p.frente !== null && p.cierra
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: el menú también se abre con el teclado, desde la pestaña.
       <div
