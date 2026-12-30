@@ -234,13 +234,16 @@ const corridas: unknown[] = []
           }, 10)
         })
         const uso = process.cpuUsage(cpu)
+        // Apagar el perfil también traba: antes se deja de medir y se espera lo que esté en camino.
+        await new Promise((ok) => setTimeout(ok, 150))
+        await w.executeJavaScript('void (window.__m.medir = false)')
+        await new Promise((ok) => setTimeout(ok, 100))
         const perfil = await new Promise<unknown>((ok) => s.post('Profiler.stop', (_e, x) => ok(x?.profile)))
         s.disconnect()
         return { planeadas, trabas, perfil, cpu: (uso.user + uso.system) / 10 / ms }
       }, seg * 1000)
       await new Promise((x) => setTimeout(x, 500))
       if (carga) clearInterval(carga)
-      await enTablero('void (window.__m.medir = false)')
       const m = (await enTablero('window.__m')) as {
         rueda: [number, number][]
         suma: number

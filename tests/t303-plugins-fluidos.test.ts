@@ -1,7 +1,7 @@
 // T-303: lo que hacía esperar a la rueda y a los pedidos de un plugin sale del proceso principal (git, las tarjetas y
 // el control, en un hilo) y lo que queda no se repite de más. La medición entera: `tools/medir-plugin.ts`.
 import { execFile } from 'node:child_process'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -124,6 +124,11 @@ describe('lanzar un programa desde el hilo', () => {
       env: { ...process.env, T303: 'si' },
     })
     expect(r.texto.trim().toLowerCase()).toBe(`${raiz}|si`.toLowerCase())
+  })
+
+  it('ningún módulo de los que corren git seguido lo lanza desde el proceso principal', async () => {
+    for (const m of ['git', 'copias', 'armados', 'sincronia', 'sin-armar'])
+      expect(await readFile(`src/main/infra/${m}.ts`, 'utf8'), m).not.toMatch(/\bexecFile\(\s*'git'/)
   })
 
   it('git, desde los módulos de siempre, sale por el hilo y anda', async () => {
