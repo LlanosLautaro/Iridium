@@ -2181,5 +2181,6 @@ Pedido del usuario en la Revisión (R-246): las pestañas del chat muestran un r
 Hecho el 2026-12-29: la pestaña del chat que espera lleva el mismo ícono que gira de las pestañas de los proyectos, en gris, y la que trabaja lo lleva en verde. Llega con la próxima versión. Informe: `evidencia/T-394.md`.
 
 ## T-395 — Decir qué quedó de fondo en las pestañas
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-29 · Origen: T-394
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-29 · Origen: T-394
 Lo vio el evaluador de T-394; ya pasaba antes. Cuando la IA deja algo de fondo (no un programa de Iridium), la pestaña del chat dice al pasar el mouse «espera algo que dejó en marcha», sin decir qué, aunque el chat, abajo, sí lo dice. Y si es la de un frente, la pestaña del proyecto, arriba, dice «Terminada» en vez de «Esperando». Informe: `evidencia/T-394.md`.
+Hecho el 2026-12-30: si una IA termina su turno y deja algo de fondo, su pestaña del chat dice qué espera, y la del proyecto, la tarjeta de Inicio, la barra de abajo y Frentes dicen «Esperando», también si es de un frente (D-449). Llega con la próxima versión. Informe: `evidencia/T-395.md`.

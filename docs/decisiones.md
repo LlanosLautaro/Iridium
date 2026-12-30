@@ -361,6 +361,7 @@
 | D-446 | 2026-12-29 | plugins | T-369 | Lo que la IA nombra de un plugin se cita con un enlace, y el plugin no declara que sabe recibirlo | vigente |
 | D-448 | 2026-12-30 | En paralelo | PA-I21 | La lista de lo que se podría repartir sale del cálculo del avance solo, y por ahora la ve solo el chat del proyecto | vigente |
 | D-447 | 2026-12-30 | Biblioteca | T-372 | Cambios, las versiones y Publicar de la Biblioteca se construyen como en sus maquetas | vigente |
+| D-449 | 2026-12-30 | En paralelo | T-395 | Lo que una IA dejó de fondo también se dice «Esperando» en todos lados | vigente |
 
 ---
 
@@ -7991,3 +7992,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo eligió el usuario.
 
 **Consecuencias:** Se hace en dos encargos: primero Cambios, las versiones y la versión nueva; después el zip con Publicar. Nada se sube a internet sin el clic del usuario (D-430).
+
+## D-449 — Lo que una IA dejó de fondo también se dice «Esperando» en todos lados
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-395
+- **Estado:** vigente
+
+**Contexto:** D-445 juntó en una palabra los programas que una IA lanza con `correr`. Lo que ella deja de fondo por su cuenta quedó afuera: si era de un frente, la pestaña del proyecto decía «Terminada», y la del chat no decía qué esperaba.
+
+**Opciones consideradas:**
+1. Avisar solo en la pestaña del chat: menos cambio, pero los lugares se seguirían contradiciendo
+2. Contarlo igual que un programa en todos lados (elegida): una sola regla para todo lo que se espera
+
+**Decisión:** Amplía D-445. Una IA que terminó su turno y dejó algo de fondo cuenta como «Esperando», con qué espera, en su pestaña del chat, la del proyecto, la tarjeta de Inicio, la barra de abajo y Frentes. Si otra IA del proyecto escribe, manda «Trabajando». Si la misma espera algo de fondo y un programa, cuenta una sola vez y dice las dos cosas.
+
+**Motivo:** Para quien mira es lo mismo: nadie escribe, y algo sigue en marcha.
+
+**Consecuencias:** La barra de abajo ahora también cuenta a estas IA, como «esperando». Un lugar nuevo que diga cómo va una IA tiene que usar la misma cuenta (`src/compartido/avanzando.ts`). El celular queda como estaba.

@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-30, T-395 hecha (lo que faltaba de tu R-245, D-449):** si una IA termina su turno y deja algo de fondo, su pestaña del chat dice qué espera. La pestaña del proyecto, la tarjeta, la barra de abajo y Frentes dicen «Esperando», también si es de un frente. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
 **2026-12-30, PA-I21, primera parte, hecha (D-448):** en un proyecto por encargos, puedes preguntarle al chat qué podría avanzar solo. Iridium arma la lista en orden y dice por qué no va cada una de las demás. Todavía no reparte nada. No te pide ninguna prueba. Sigue la segunda parte.
 **2026-12-29, T-394 hecha (tu R-246):** la pestaña del chat que espera ya no lleva un reloj. Lleva el ícono que gira de las pestañas de los proyectos, en gris; la que trabaja lo lleva en verde. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-28, T-391 hecha (tus R-244 y R-245, D-445):** si la IA deja corriendo un programa largo, su chat dice que espera, cuál es y que sigue sola, con la mascota despierta. La pestaña, la tarjeta, la barra de abajo y Frentes dicen lo mismo, «Esperando». No te pide ninguna prueba. Sigue PA-I21.
@@ -157,7 +158,7 @@
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
 - [ ] Ver en Iridium esa lista y por qué no avanza lo demás (T-339, PA-I21, Q-591, mediano)
 - [x] El ícono de espera de las pestañas del chat, el mismo que en las de los proyectos (T-394, R-246, chico, sola)
-- [ ] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, chico, sola)
+- [x] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, D-449, chico, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
 - [ ] Dejar dos motores livianos juntos (T-357, mediano, depende; si la medición dice que tu PC los aguanta)
 - [ ] Las notas de un frente a otro y pausar un frente (T-339, PA-I23, mediano, sola)
@@ -220,13 +221,18 @@ Los criterios, escritos antes de construir. Todo en proyectos de prueba:
 
 ### T-395 — Las pestañas dicen qué quedó de fondo (2026-12-30, E-107)
 Los criterios, los del encargo, escritos antes de construir:
-- [ ] Un frente deja algo de fondo y termina su turno: su pestaña del chat, al pasar el mouse y en el lector de pantalla, dice qué espera, con las palabras del chat («lo que dejó de fondo · Pruebas con la app abierta»).
-- [ ] En ese momento, la pestaña del proyecto (arriba), su tarjeta de Inicio, la lista de la barra de abajo y Frentes dicen «Esperando»; ninguno dice «Terminada» ni «Trabajando».
-- [ ] Lo mismo cuando lo deja el Director: su pestaña del chat, la del proyecto, la tarjeta y la barra de abajo.
-- [ ] Con otra IA del mismo proyecto escribiendo a la vez, la pestaña del proyecto y la tarjeta dicen «Trabajando».
-- [ ] El aviso de «terminó» no sale mientras espera; sale cuando termina de verdad.
-- [ ] Al terminar lo de fondo, la espera se va sola de todos esos lugares.
-- [ ] Con un programa lanzado con `correr` y con un turno, todo dice lo mismo que antes.
+- Un frente deja algo de fondo y termina su turno: su pestaña del chat, al pasar el mouse y en el lector de pantalla, dice qué espera, con las palabras del chat («lo que dejó de fondo · Pruebas con la app abierta»).
+- En ese momento, la pestaña del proyecto (arriba), su tarjeta de Inicio, la lista de la barra de abajo y Frentes dicen «Esperando»; ninguno dice «Terminada» ni «Trabajando».
+- Lo mismo cuando lo deja el Director: su pestaña del chat, la del proyecto, la tarjeta y la barra de abajo.
+- Con otra IA del mismo proyecto escribiendo a la vez, la pestaña del proyecto y la tarjeta dicen «Trabajando».
+- El aviso de «terminó» no sale mientras espera; sale cuando termina de verdad.
+- Al terminar lo de fondo, la espera se va sola de todos esos lugares.
+- Con un programa lanzado con `correr` y con un turno, todo dice lo mismo que antes.
+
+- **Reproducido primero:** las tres pruebas nuevas con la app abierta (`t395-de-fondo`) fallan con el código de antes y pasan con el arreglo.
+- **Hecho (D-449):** lo que una IA dejó de fondo se cuenta en un solo lugar, `compartido/avanzando.ts`, y de ahí lo toman la pestaña del chat, la del proyecto, la tarjeta, la barra de abajo y Frentes. «Ahora» se arma con las fichas que la ventana ya tiene al día, sin cambiar el proceso principal. El aviso de «terminó» ya esperaba: quedó con su prueba.
+- **Límites:** Frentes muestra a los frentes, no al Director: lo que él espera se ve en su pestaña, la tarjeta y la barra de abajo, igual que con un programa. Con algo sin leer, la pestaña del chat muestra el punto y dice «sin leer, y espera…».
+- **Para quien escriba una prueba parecida:** el proyecto de prueba tiene que pasar el control de formatos. Si no, Iridium le devuelve el error a la IA de mentira y ese mensaje corta lo de fondo.
 
 ### T-394 — El ícono de espera, igual en las pestañas del chat (2026-12-29, E-93)
 Los criterios, los del encargo:
