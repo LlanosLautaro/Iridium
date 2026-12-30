@@ -42,7 +42,7 @@ const alfa = () => join(raiz, 'Alfa')
 const git = (...args: string[]) => execFileSync('git', args, { cwd: alfa(), stdio: 'ignore' })
 type Ventana = { iridium: ApiIridium }
 
-async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
+async function abrir(pasoMs = '4000'): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
@@ -50,7 +50,7 @@ async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
     IRIDIUM_REVISION: 'no',
     IRIDIUM_FALSO_PERIODO: 'cerrado',
     // Lo de fondo dura tres pasos: 12 segundos para mirar todos los lugares.
-    IRIDIUM_FALSO_PASO_MS: '4000',
+    IRIDIUM_FALSO_PASO_MS: pasoMs,
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   const app = await electron.launch({ args: ['.'], env })
@@ -71,7 +71,7 @@ test.beforeEach(async () => {
     'docs/trabajo.md': '# Trabajo\n',
     'docs/10-operacion.md': '# Operación\n',
     'docs/modulos/armas/estado.md':
-      '# Estado del módulo: Armas\n\n## Ruta\n- [ ] Lo que sigue de Armas (chico, sola)\n',
+      '# Estado del módulo: Armas\n\n**Toca:** `src/armas/`\n\n## Ruta\n- [ ] Lo que sigue de Armas (chico, sola)\n',
   }
   for (const [ruta, texto] of Object.entries(archivos)) {
     await mkdir(join(alfa(), ruta, '..'), { recursive: true })
@@ -194,7 +194,8 @@ test('lo que dejó de fondo el Director: el aviso sale recién cuando termina de
 
 test('en Frentes, el encargo que espera lo de fondo está en «Esperando»', async () => {
   test.setTimeout(150_000)
-  const { app, win } = await abrir()
+  // Leer un encargo le lleva a la IA de mentira muchos más pasos que un mensaje.
+  const { app, win } = await abrir('2500')
   await tarjeta(win).click({ button: 'right' })
   await win.getByRole('menuitemcheckbox', { name: 'Trabaja por encargos (en prueba)' }).click()
   await expect(win.getByText(/Alfa trabaja por encargos/)).toBeVisible()
@@ -236,7 +237,7 @@ test('en Frentes, el encargo que espera lo de fondo está en «Esperando»', asy
   await win.getByRole('button', { name: 'Frentes', exact: false }).first().click()
   const ahora = win.getByRole('region', { name: 'Ahora' })
   await expect(ahora.getByRole('heading', { name: /^Trabajando/ })).toBeVisible({ timeout: 40_000 })
-  await expect(ahora.getByRole('heading', { name: /^Esperando/ })).toBeVisible({ timeout: 60_000 })
+  await expect(ahora.getByRole('heading', { name: /^Esperando/ })).toBeVisible({ timeout: 90_000 })
   await expect(ahora.getByRole('heading', { name: /^Trabajando/ })).toHaveCount(0)
   await expect(ahora).toContainText(`espera lo que dejó de fondo · ${TAREA}`)
   await expect(
