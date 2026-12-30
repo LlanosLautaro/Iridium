@@ -111,8 +111,9 @@ export class Enlaces {
   /** Lo que contestaron y todavía no pasó a la lista. */
   private readonly llegados = new Map<string, string | null>()
   private tandaDeTitulos: NodeJS.Timeout | null = null
-  /** No había internet: no se pide más hasta que se vuelva a abrir la sección. */
-  private sinInternet = false
+  /** Cuántas veces se abrió la sección, y en cuál no había internet: en esa no se pide más. */
+  private apertura = 0
+  private sinInternetEn = -1
 
   constructor(private readonly d: DepsEnlaces) {}
 
@@ -373,7 +374,7 @@ export class Enlaces {
   async lista(): Promise<ListaEnlaces> {
     const { actual, proyectos } = await this.alDia()
     const m = actual.mudanza
-    this.sinInternet = false
+    this.apertura++
     this.completarTitulos()
     return {
       enlaces: actual.enlaces,
@@ -430,17 +431,26 @@ export class Enlaces {
 
   /**
    * Le pide el título a un sitio (T-313). Queda como pedido lo haya dado o no, salvo que no haya internet: ahí no se
-   * anota nada y se vuelve a pedir otra vez que se abra la sección.
+   * anota nada y se vuelve a pedir otra vez que se abra la sección. Si no contestó nadie pero hay internet, se prueba una
+   * vez más: la conexión pudo volver mientras se esperaba.
    */
   private async pedirTitulo(id: string, url: string): Promise<void> {
-    if (!this.d.titulo || this.pidiendo.has(id)) return
+    const { titulo, hayInternet } = this.d
+    if (!titulo || this.pidiendo.has(id)) return
+    const { apertura } = this
+    const pedir = () => titulo(url).catch((): TituloDeSitio => ({ respondio: false, titulo: null }))
+    const hay = async () => (hayInternet ? hayInternet().catch(() => false) : true)
     this.pidiendo.set(id, reglas.sitioParaPedir(url))
     try {
-      const r = await this.d.titulo(url).catch((): TituloDeSitio => ({ respondio: false, titulo: null }))
-      const conto =
-        r.respondio || (await (this.d.hayInternet?.() ?? Promise.resolve(true)).catch(() => false))
-      if (conto) this.llegados.set(id, r.titulo)
-      else this.sinInternet = true
+      let r = await pedir()
+      let cuenta = r.respondio || (await hay())
+      if (cuenta && !r.respondio) {
+        r = await pedir()
+        cuenta = r.respondio || (await hay())
+      }
+      if (cuenta) this.llegados.set(id, r.titulo)
+      // Uno de una apertura anterior no frena a la de ahora: la conexión pudo volver.
+      else this.sinInternetEn = Math.max(this.sinInternetEn, apertura)
     } finally {
       this.pidiendo.delete(id)
     }
@@ -452,7 +462,7 @@ export class Enlaces {
    */
   private completarTitulos(): void {
     if (!this.d.titulo || !this.a || !this.ruta) return
-    while (this.pidiendo.size < TITULOS_A_LA_VEZ && !this.sinInternet) {
+    while (this.pidiendo.size < TITULOS_A_LA_VEZ && this.sinInternetEn !== this.apertura) {
       const ocupados = new Set(this.pidiendo.values())
       const e = reglas
         .sinPedirTitulo(this.a)

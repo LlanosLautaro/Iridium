@@ -563,8 +563,9 @@ describe('los títulos que faltan (T-313)', () => {
       .poll(async () => (await enDisco()).every((x) => x.tituloPedido), { timeout: 10_000 })
       .toBe(true)
     expect(juntas).toBe(3)
+    // Al que no contestó, con internet, se le prueba una vez más y nunca más.
     expect(new Set(pedidas).size).toBe(18)
-    expect(pedidas).toHaveLength(18)
+    expect(pedidas).toHaveLength(19)
     expect((await enDisco()).filter((x) => !x.titulo).map((x) => x.url)).toEqual([
       'https://sin-titulo.org',
       'https://no-contesta.org',
@@ -572,7 +573,7 @@ describe('los títulos que faltan (T-313)', () => {
     expect((await enDisco())[0]?.cambio).toBe(r.fechaDe(T0))
     await crear(pedir).lista()
     await espera(40)
-    expect(pedidas).toHaveLength(18)
+    expect(pedidas).toHaveLength(19)
   })
 
   it('sin internet no cuenta como pedido: frena, y al volver se completan', async () => {
@@ -596,6 +597,35 @@ describe('los títulos que faltan (T-313)', () => {
       .poll(async () => (await enDisco()).every((x) => x.titulo === 'Llegó'), { timeout: 10_000 })
       .toBe(true)
     expect(pedidas).toBe(13)
+  })
+
+  it('la red colgada: si vuelve mientras se esperaba se prueba otra vez, y lo de antes no frena al reabrir', async () => {
+    await sembrar(Array.from({ length: 8 }, (_, i) => `https://s${i}.org/`))
+    let hay = false
+    const colgados: (() => void)[] = []
+    const pedir = () =>
+      hay ? Promise.resolve(da('Llegó')) : new Promise<TituloDeSitio>((x) => colgados.push(() => x(mudo)))
+    const todos = () =>
+      expect
+        .poll(async () => (await enDisco()).every((x) => x.titulo === 'Llegó'), { timeout: 10_000 })
+        .toBe(true)
+    const e = crear(pedir, { hayInternet: async () => hay })
+    await e.lista()
+    expect(colgados).toHaveLength(3)
+    hay = true
+    for (const x of colgados) x()
+    await todos()
+
+    // Lo mismo, pero lo que se pidió antes de volver a entrar termina diciendo que no había internet.
+    await sembrar(Array.from({ length: 8 }, (_, i) => `https://s${i}.org/`))
+    hay = false
+    colgados.length = 0
+    const otra = crear(pedir, { hayInternet: async () => false })
+    await otra.lista()
+    hay = true
+    await otra.lista()
+    for (const x of colgados) x()
+    await todos()
   })
 
   it('el del usuario no se toca ni se pide, tampoco si lo dejó vacío', async () => {

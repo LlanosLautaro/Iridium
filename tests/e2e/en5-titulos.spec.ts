@@ -215,7 +215,8 @@ test('183 sin título se completan de a pocos, sin que la lista salte ni se trab
   await expect(fila(5)).toHaveText('mudo5.org/una/direccion/5')
   await expect(fila(6)).toHaveText('El mío')
   await expect(fila(7)).toHaveText('sitio7.org/una/direccion/7')
-  expect(pedidas).toHaveLength(181)
+  // Al que tarda, con internet, se le prueba una vez más; al reabrir, a nadie.
+  expect(pedidas).toHaveLength(182)
   expect(new Set(pedidas).size).toBe(181)
   await cerrar()
   // Nada más cambió.
@@ -223,7 +224,7 @@ test('183 sin título se completan de a pocos, sin que la lista salte ni se trab
   expect(sinTitulo(await guardados())).toEqual(sinTitulo(antes))
   const { win: otra } = await entrar()
   await otra.waitForTimeout(2000)
-  expect(pedidas).toHaveLength(181)
+  expect(pedidas).toHaveLength(182)
   await otra.locator('.en-fila[data-id="n0"]').scrollIntoViewIfNeeded()
   await otra.screenshot({ path: 'test-results/en5-reabierta.png' })
 })

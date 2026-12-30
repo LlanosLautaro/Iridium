@@ -104,7 +104,7 @@
 2. Mientras está y no está en pausa, `infra/portapapeles.ts` lee el texto copiado cada segundo; solo mira si cambió desde la última lectura (al prender, lo que ya estaba copiado no cuenta).
 3. Las direcciones del texto (`direccionesDe` del plugin, que pasa a `core/enlaces.ts`) se comparan por clave: nueva → se anota primera en «Por ver», con el sonido; en la lista → «toc», se resalta y se abre; en el historial → el aviso con Volver a mirarlo.
 4. Después de guardar, se pide el título del sitio con la vista previa (solo el título; sin red, queda la dirección, sin aviso).
-5. Los que no tienen título y nunca se pidieron se completan al abrir la sección (T-313): hasta tres sitios a la vez y a un mismo sitio de a uno, y lo que llega se muestra y se guarda junto, una vez por segundo. Si un sitio no contesta, se mira si hay internet (un pedido vacío a GitHub, de donde Iridium ya baja sus versiones): si hay, cuenta como pedido; si no, se frena todo y se vuelve a pedir la próxima vez que se abra.
+5. Los que no tienen título y nunca se pidieron se completan al abrir la sección (T-313): hasta tres sitios a la vez y a un mismo sitio de a uno, y lo que llega se muestra y se guarda junto, una vez por segundo. Si un sitio no contesta, se mira si hay internet (un pedido vacío a GitHub, de donde Iridium ya baja sus versiones): si hay, se le prueba una vez más (la conexión pudo volver recién) y cuenta como pedido; si no, se frena todo y se vuelve a pedir la próxima vez que se abra.
 
 ### Resumir los nuevos (EN-7, EN-12)
 1. El botón deja citado en la conversación del inicio: «Resumí los N enlaces sin resumen de Enlaces» con la explicación corta de las herramientas.
