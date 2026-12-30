@@ -159,6 +159,8 @@
 - [ ] Ver en Iridium esa lista y por qué no avanza lo demás (T-339, PA-I21, Q-591, mediano)
 - [x] El ícono de espera de las pestañas del chat, el mismo que en las de los proyectos (T-394, R-246, chico, sola)
 - [x] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, D-449, chico, sola)
+- [ ] Que un encargo que solo espera un programa no lleve la ruedita verde al abrir su frente (T-396, chico, sola)
+- [ ] Que al recargarse la ventana se vea enseguida qué IA trabaja o espera (T-397, chico, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
 - [ ] Dejar dos motores livianos juntos (T-357, mediano, depende; si la medición dice que tu PC los aguanta)
 - [ ] Las notas de un frente a otro y pausar un frente (T-339, PA-I23, mediano, sola)
@@ -232,6 +234,8 @@ Los criterios, los del encargo, escritos antes de construir:
 - **Reproducido primero:** las tres pruebas nuevas con la app abierta (`t395-de-fondo`) fallan con el código de antes y pasan con el arreglo.
 - **Hecho (D-449):** lo que una IA dejó de fondo se cuenta en un solo lugar, `compartido/avanzando.ts`, y de ahí lo toman la pestaña del chat, la del proyecto, la tarjeta, la barra de abajo y Frentes. «Ahora» se arma con las fichas que la ventana ya tiene al día, sin cambiar el proceso principal. El aviso de «terminó» ya esperaba: quedó con su prueba.
 - **Límites:** Frentes muestra a los frentes, no al Director: lo que él espera se ve en su pestaña, la tarjeta y la barra de abajo, igual que con un programa. Con algo sin leer, la pestaña del chat muestra el punto y dice «sin leer, y espera…».
+- **El evaluador, primera vuelta** (`evidencia/T-395.md`): 5 de 7. Al abrir un frente, la parte de su encargo seguía con la ruedita verde: corregido, con su prueba. Con un programa pasa igual y no era de este encargo: queda en T-396.
+- **Queda así a propósito:** sin encargos, la fila de un frente lleva solo el reloj y lo dice al pasar el mouse, como con un programa. Y si el Director termina mientras un frente espera, sale «terminó»: él sí terminó, y como un frente no tiene aviso propio, callarlo lo perdería.
 - **Para quien escriba una prueba parecida:** el proyecto de prueba tiene que pasar el control de formatos. Si no, Iridium le devuelve el error a la IA de mentira y ese mensaje corta lo de fondo.
 
 ### T-394 — El ícono de espera, igual en las pestañas del chat (2026-12-29, E-93)
