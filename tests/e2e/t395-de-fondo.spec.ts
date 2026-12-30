@@ -24,6 +24,8 @@ const ficha = JSON.stringify({
 })
 const ESTADO = `# Estado del proyecto
 
+**Última actualización:** 2099-01-01
+
 ## Hito actual
 10 — Operación — en curso
 
