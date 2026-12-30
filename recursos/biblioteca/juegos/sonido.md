@@ -118,7 +118,7 @@ En una película el sonido está fijo; en un juego se arma mientras pasa. Se dis
 
 En 2D vale lo mismo, más simple: alcanza con izquierda y derecha y el volumen según la distancia a la cámara (**deducción**).
 
-**Con qué se arma:** el propio motor del juego o un programa aparte de sonido (**middleware**, como FMOD o Wwise). Un autor que defiende los segundos admite que [el motor alcanza para ciertos juegos](https://www.gamedeveloper.com/audio/audio-middleware-why-would-i-want-it-in-my-game-) y los ve superiores para diálogos y música que cambia.
+**Con qué se arma:** el propio motor del juego o un programa aparte de sonido (**middleware**, como FMOD o Wwise). Un autor que defiende los segundos admite que [el motor alcanza para ciertos juegos](https://www.gamedeveloper.com/audio/audio-middleware-why-would-i-want-it-in-my-game-) y los ve superiores para diálogos y música que cambia (cómo se arma, en [La música que cambia](juegos/musica-que-cambia.md)).
 
 ## La mezcla
 Mezclar es decidir qué se oye cuando suena todo junto.

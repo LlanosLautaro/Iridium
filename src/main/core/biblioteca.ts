@@ -164,6 +164,7 @@ export const ORDEN_DE_ENTRADAS: readonly string[] = [
   'juegos/manos-y-armas.md',
   'juegos/sonido.md',
   'juegos/musica.md',
+  'juegos/musica-que-cambia.md',
   'juegos/interfaz.md',
   'juegos/estilos-de-interfaz.md',
   'juegos/combate.md',
