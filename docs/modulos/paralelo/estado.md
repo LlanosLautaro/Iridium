@@ -192,7 +192,7 @@
 | PA-I18 | Compartir código no frena; el interruptor espera y cambia solo (T-339, D-415) | hecho |
 | PA-I19 | El chat del proyecto se despierta solo (T-339, D-416) | hecho (probado en Q-580, todo bien) |
 | PA-I20 | Seguir en su conversación, resumirla o abrir una nueva (T-339) | hecho |
-| PA-I21 | La lista de lo que se podría repartir y por qué no lo demás (T-339, D-448); repartir de ella, después | primera parte hecha |
+| PA-I21 | La lista de lo que se podría repartir y por qué no lo demás (T-339, D-448); repartir de ella, después | en curso |
 | PA-I22 | Ver en Frentes qué trabaja y qué espera, y Frenar todo (T-339, T-353) | hecho |
 | PA-I25 | Las pestañas del chat, una por frente (T-354, D-420) | hecho |
 | PA-I26 | La conversación de un frente, entre una parte y otra de su encargo (T-339, D-421) | hecho |
