@@ -637,7 +637,7 @@ Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proye
 - **Q-592 — Tu primer Publicar de la Biblioteca**
   Tipo: prueba · Frente: Biblioteca
   Decide: Si anda, las entradas que trae la app salen del repositorio y queda una sola Biblioteca, la tuya.
-  Contexto: Lo haces tú porque sube tu Biblioteca a internet, donde cualquiera la puede bajar; hasta ahora se probó solo con un GitHub de mentira. Se hace con esta versión de Iridium ya en uso y publicada, en la PC donde se arma. Cómo funciona: `modulos/plantillas/definicion-biblioteca-aparte.md` › Qué va en el zip y cómo se publica.
+  Contexto: Lo haces tú porque sube tu Biblioteca a internet, donde cualquiera la puede bajar; hasta ahora se probó solo con un GitHub de mentira. Se hace con esta versión de Iridium ya en uso y publicada, en la PC donde se arma. Cómo funciona: `modulos/plantillas/definicion-biblioteca-aparte.md` › Qué va en el zip y cómo se publica. Así se ve antes y después de publicar: `evidencia/E-113/11-listo.png`, `evidencia/E-113/11-publicada.png`.
   Comprobado: `evidencia/E-113.md`
   - [ ] Abre Biblioteca y toca Publicar: el repaso termina sin nada que frene y se entiende qué va a salir
   - [ ] Toca Publicar abajo: dice que la biblioteca está publicada, con la hora y cuántas entradas
