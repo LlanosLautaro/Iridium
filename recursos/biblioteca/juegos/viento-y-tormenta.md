@@ -46,13 +46,13 @@
 
 ### Que todo obedezca al mismo viento
 - **Una sola fuente:** dirección, fuerza de fondo y ráfaga, que cada cosa lee y traduce a su modo. Si la lluvia cae para un lado y el humo sube para otro, se nota (**deducción**).
-- **Creíble antes que exacto.** El equipo de *Tsushima* cuenta que [no calcula el aire como un fluido](https://gamedeveloper.com/design/using-vorticles-to-simulate-wind-in-i-ghost-of-tsushima-i-): casi todo es una sola dirección con ruido. Para remolinos y explosiones suma «vórtices», bolitas de viento invisibles que empujan partículas; y para que las hojas no se metan en una montaña, mira el terreno adelante y las levanta.
+- **Creíble antes que exacto** ([simular o fingir](juegos/naturaleza-y-sistemas.md)). El equipo de *Tsushima* cuenta que [no calcula el aire como un fluido](https://gamedeveloper.com/design/using-vorticles-to-simulate-wind-in-i-ghost-of-tsushima-i-): casi todo es una sola dirección con ruido. Para remolinos y explosiones suma «vórtices», bolitas de viento invisibles que empujan partículas; y para que las hojas no se metan en una montaña, mira el terreno adelante y las levanta.
 - **O un cálculo entero.** *God of War* (2018) usó una [simulación del aire en tres dimensiones](https://gdcvault.com/play/1025972/Wind-Simulation-in-God-of). Su artista técnico contó los objetivos: que [el jugador vea que sus golpes mueven el aire, hacia dónde sopla y que no sopla igual en todos lados](https://80.lv/articles/santa-monica-studio-showed-how-interactive-wind-and-vegetation-were-made-for-god-of-war), buscando lo creíble y no lo real.
 - **Fuentes puestas a mano:** en *Crysis* el diseñador [pone vientos en un punto, en una zona o atados a algo, como un helicóptero](https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis).
 - **Reparo barato** (**deducción**): zonas marcadas donde la fuerza baja, adentro de casas y detrás de paredes grandes; no hace falta calcular el aire.
 
 ## Cómo se oye
-- **Capas, no una grabación.** El equipo de *Hunt: Showdown* arma su tormenta con [viento grave que envuelve, ráfagas violentas, árboles que gimen, maleza que roza, truenos lejanos y aullidos por puertas y ventanas](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown), y cuida que nada de eso tape a los enemigos.
+- **Capas, no una grabación.** El equipo de *Hunt: Showdown* arma su tormenta con [viento grave que envuelve, ráfagas violentas, árboles que gimen, maleza que roza, truenos lejanos y aullidos por puertas y ventanas](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown), y cuida que nada de eso tape a los enemigos (la receta por capas, en [Sonido, clima y peligro](juegos/sonido-y-tension.md)).
 - **El silbido sale de lo delgado.** Al pasar por un cable, el aire hace un tono que sube con la velocidad: [más o menos 0,2 × velocidad ÷ grosor](https://en.wikipedia.org/wiki/Aeolian_sound). Con 15 m/s en un cable de 5 mm, unos 600 ciclos por segundo, un tono medio (cuenta nuestra).
 - **Deducción:** lo que se ve y lo que se oye suben con la misma ráfaga; adentro, el viento baja y quedan lo que golpea y lo que silba.
 
@@ -87,14 +87,16 @@ El rayo calienta el aire de golpe, y ese aire al abrirse [es el trueno](https://
 | 5 km | 14,6 s | 15,1 s |
 | 16 km | 47 s | 48 s |
 
+**Con una sola fuente** en esta página: los grados de rayos por minuto, las veinte descargas, las 5 a 10 veces y los 16 km del rayo lejano.
+
 **Hasta dónde se oye:** el servicio de EE. UU. dice [unos 16 km](https://www.weather.gov/safety/lightning-science-thunder); su laboratorio de tormentas, [hasta 40](https://www.nssl.noaa.gov/education/svrwx101/lightning/). No coinciden: depende del aire y del ruido. **De cerca a lejos:** muy cerca, algo que [se rasga y un chasquido seco](https://www.nssl.noaa.gov/education/svrwx101/lightning/); los agudos se pierden antes, y lo lejano queda en un retumbo grave que puede pasar de [30 segundos](https://en.wikipedia.org/wiki/Thunder), porque el rayo mide kilómetros y sus partes llegan en distinto momento.
 
 ## La realidad al lado de los juegos
 | | La realidad | Lo que se ve en juegos |
 |---|---|---|
-| Espera del trueno | Unos 3 s por km | De nada a la real dentro de lo que se ve (abajo) |
-| Cada cuánto, en tormenta | 1 a más de 12 rayos a tierra por minuto | De uno cada 35 a 69 s hasta unos 10 por minuto |
-| Destello | Menos de medio segundo, con parpadeo | No debe pasar de [3 por segundo](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118) |
+| Espera del trueno | Unos 3 s por km | Algunos, ninguna; otros, casi la real, pero con rayos que caen cerca (abajo) |
+| Cada cuánto, en tormenta | De 1 a 12 o más rayos a tierra por minuto (grados de peligro de una sola oficina) | De uno cada 35 a 69 s hasta unos 10 por minuto |
+| Destello | Menos de medio segundo, con parpadeo | Se apaga en unos 0,25 s (*Morrowind*, [comentario del código](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwworld/weather.cpp)) o en 1 s (*SuperTuxKart*, [código](https://github.com/supertuxkart/stk-code/blob/master/src/graphics/weather.hpp)) |
 | Duración de la tormenta | Unos 30 a 60 minutos por celda | *Minecraft*: los truenos quedan activados [3 a 13 minutos](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Storm) (wiki) |
 | Hasta dónde se oye | 16 a 40 km, según la fuente | De lo que se dibuja (*S.T.A.L.K.E.R.*) a todo el mapa o casi (*Minecraft*) |
 
@@ -102,10 +104,10 @@ El rayo calienta el aire de golpe, y ese aire al abrirse [es el trueno](https://
 | Juego | Destello y trueno | Cada cuánto | De dónde sale |
 |---|---|---|---|
 | Motor de *S.T.A.L.K.E.R.*, en su versión comunitaria OpenXRay | Espera = distancia ÷ 300 (3,3 s por km); el rayo se sortea dentro de la distancia que se dibuja | Un período con ±30 % de azar; a veces un segundo destello enseguida | [En el código](https://github.com/OpenXRay/xray-16/blob/dev/src/xrEngine/thunderbolt.cpp) |
-| *RollerCoaster Tycoon 2* (2D isométrico), en OpenRCT2 | No mira distancia: entre 1,1 y 2,6 s al azar | Unos 10 truenos por minuto a velocidad normal | [En el código](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/world/Weather.cpp); las cuentas son nuestras |
+| *RollerCoaster Tycoon 2* (2D visto en diagonal desde arriba), en OpenRCT2 | No mira distancia: entre 1,1 y 2,6 s al azar | Unos 10 truenos por minuto a velocidad normal; cerca de 1 de cada 4 suena sin destello | [En el código](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/world/Weather.cpp); las cuentas son nuestras |
 | *Morrowind* (rol 3D), en OpenMW | Juntos. La «distancia» son 4 sonidos y 4 brillos: más brillante, más cerca | Unos 10 por minuto con la frecuencia puesta en 1, según un comentario del código | [En el código](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwworld/weather.cpp) |
 | *SuperTuxKart* (carreras, de código abierto) | Juntos, un solo sonido | Cada 35 a 69 s | [En el código](https://github.com/supertuxkart/stk-code/blob/master/src/graphics/weather.cpp) |
-| *Minecraft* | Juntos, y se oye al instante hasta [160.000 bloques](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Weather) | No lo dice esa página | La wiki |
+| *Minecraft* | Juntos, y se oye al instante hasta [160.000 bloques](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Weather) | Unos [2,4 rayos por minuto](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Storm) en la zona activa alrededor de un jugador, de promedio | La wiki |
 | *Ultra Dynamic Weather*, un complemento de clima que se compra para el motor Unreal | De fábrica, una espera muy corta; se puede [subir a la real](https://udswebsite.pages.dev/Documentation/V9/9-3.html) | Se ajusta | Su manual |
 
 Las versiones abiertas copian el comportamiento del original, pero no prueban que el original haga lo mismo cuadro por cuadro. No encontramos que ningún equipo haya explicado **por qué** acorta o quita la espera. **Deducción:**
@@ -116,7 +118,7 @@ Las versiones abiertas copian el comportamiento del original, pero no prueban qu
 | **Acortada** (la mitad, o con un tope) | Se quiere la sensación de distancia sin perder la unión | La cuenta de segundos deja de ser cierta |
 | **Sin espera** | Estilo de dibujo, partidas cortas, el trueno como señal | De cerca y de lejos se sienten iguales si no cambia el sonido |
 
-En los tres, la distancia sorteada tiene que elegir además el sonido, el volumen y el brillo, como hace *Morrowind*.
+En los tres, la distancia sorteada tiene que elegir además el sonido y el brillo, como hace *Morrowind*, y también el volumen (**deducción**).
 
 ## Cómo llega y cómo se va
 - **Avisar por etapas** (**deducción**): cielo que se oscurece de un lado y destellos mudos; después ráfagas y truenos lejanos; después lluvia y rayos cerca. Al irse, al revés y más lento; el suelo queda mojado.
@@ -143,15 +145,15 @@ En los tres, la distancia sorteada tiene que elegir además el sonido, el volume
 | **Equipo de una persona** | Un viento de un solo número, tres capas de sonido y el destello con trueno por distancia rinden antes que cualquier simulación |
 
 ## Lo que cuesta
-- **Plantas:** lo común es calcular el movimiento en la placa de video, punto por punto; *Crysis* usa [ondas triangulares, más baratas que las curvas suaves](https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis), y suma las fuentes de viento una vez por planta, no por punto.
+- **Plantas** (**deducción** lo de «lo común»): lo común es calcular el movimiento en la placa de video, punto por punto; *Crysis* usa [ondas triangulares, más baratas que las curvas suaves](https://developer.nvidia.com/gpugems/gpugems3/part-iii-rendering/chapter-16-vegetation-procedural-animation-and-shading-crysis), y suma las fuentes de viento una vez por planta, no por punto.
 - **Partículas que leen remolinos:** *Tsushima* [recorre la lista entera y aguanta hasta cientos](https://gamedeveloper.com/design/using-vorticles-to-simulate-wind-in-i-ghost-of-tsushima-i-).
 - **Simular el aire** es lo más caro de hacer y de afinar: solo si el jugador va a jugar con eso.
 - **Rayo** (**deducción**): el destello es casi gratis; una luz que además haga sombras, lo caro. El trueno cuesta memoria de sonidos.
 
 ## Mareo, destellos y quien no oye
-- **Destellos:** unas [1 de cada 4000 personas puede tener una convulsión](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118). Falla más de unos 3 por segundo en cerca del 20 % de la pantalla, contando como destello un cambio de brillo del 10 %. Mejor quitarlos que avisar.
+- **Destellos:** como mucho [unos 3 por segundo](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118) en una parte grande de la pantalla; el detalle y el porqué, en [Efectos visuales](juegos/efectos-visuales.md). Un rayo que parpadea puede pasarse.
 - **Una opción para apagarlos:** la tienen *LEGO Star Wars: The Skywalker Saga* ([rayos y luces estroboscópicas](https://legogamessupport.wbgames.com/hc/en-us/articles/5203935759507-LEGO-Star-Wars-The-Skywalker-Saga-Accessibility-Options)), *Disney Dreamlight Valley* (sin destellos, [la tormenta se ve como lluvia común](https://press-start.com.au/news/playstation/2022/11/02/disney-dreamlight-valleys-latest-update-backtracks-on-an-annoying-feature), prensa) y OpenRCT2 ([en su código](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/world/Weather.cpp)).
-- **Mareo:** que las [sacudidas y balanceos de cámara se puedan apagar](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117). El viento mueve las cosas, no la cámara.
+- **Mareo:** que las [sacudidas y balanceos de cámara se puedan apagar](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117). **Deducción:** el viento mueve las cosas, no la cámara.
 - **Quien no oye:** lo que informa algo va [por más de un sentido](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103) y los sonidos importantes [con texto y de qué lado vienen](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/104). *Minecraft* (edición Bedrock) sumó [subtítulos de sonidos con dirección](https://www.minecraft.net/en-us/article/closed-captions-for-bedrock-edition).
 - **Quien se sobresalta:** volumen del clima aparte y tope al chasquido cercano (**deducción**).
 
