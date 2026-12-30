@@ -7,7 +7,7 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-30
 
-**Qué está probado:** nada se midió en un juego propio. Cada dato dice de dónde sale: **oficial** (quien hace el juego o el aparato), **código** (leído en el programa publicado), **comunidad** (hecho por jugadores), **equipo** (lo contó quien trabajó en el juego), **estudio**, **prensa**, **deducción** (nuestra) o **cuenta nuestra** (un cálculo sobre el dato). El tiro visto desde el arma está en [La sensación de disparar](juegos/sensacion-de-disparar.md); la bala en un juego realista, en [Impacto de balas y golpes](juegos/impacto-de-balas-y-golpes.md).
+**Qué está probado:** nada se midió en un juego propio. Cada dato dice de dónde sale: **oficial** (quien hace el juego o el aparato), **código** (leído en el programa publicado), **comunidad** (hecho por jugadores), **equipo** (lo contó quien trabajó en el juego), **estudio**, **prensa**, **otro estudio** (alguien del oficio que mira un juego en el que no trabajó), **deducción** (nuestra) o **cuenta nuestra** (un cálculo sobre el dato). El tiro visto desde el arma está en [La sensación de disparar](juegos/sensacion-de-disparar.md); la bala en un juego realista, en [Impacto de balas y golpes](juegos/impacto-de-balas-y-golpes.md).
 
 ## En corto
 - **Lo que más dice que pegó es lo golpeado:** se frena, cambia de postura, se corre.
@@ -37,20 +37,24 @@
 | **4. Consecuencia** | La vuelta: el cuerpo se recoge | Retroceso, tambaleo, caída o muerte |
 | **5. Lo que queda** | Puede encadenar o queda expuesto | Marca, vida que falta, instantes sin daño |
 
-Cuánto aviso dar y por qué, en [Combate](juegos/combate.md) › El tiempo de una acción.
+El cuchillo y el hacha en un juego realista, y recibir un tiro paso a paso, están en [Impacto de balas y golpes](juegos/impacto-de-balas-y-golpes.md) › 4 y 5. Cuánto aviso dar y por qué, en [Combate](juegos/combate.md) › El tiempo de una acción.
 
 ### Cuadros medidos
-| Golpe | Contacto | Vuelta | De dónde |
-|---|---|---|---|
-| Puño flojo de Ryu, *Street Fighter 6* (lucha, 60 cuadros por segundo) | Del cuadro 4 al 6 | 7 cuadros | **oficial** ([tabla de Capcom](https://www.streetfighter.com/6/character/ryu/frame), leída el 2026-12-30) |
-| Puño medio | Del 6 al 9 | 11 (2 más si erra) | la misma |
-| Puño fuerte | Del 10 al 14 | 18 (1 más si lo bloquean) | la misma |
-| Patada fuerte | Del 12 al 15 | 20 | la misma |
-| Puñetazo de *DOOM* (1993), primera persona, 35 pasos por segundo | A los 4 pasos (0,11 s) | 18 pasos; apretado, uno cada 17 (0,49 s) | **código** ([estados](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/info.c)); cuenta nuestra |
-| Barreta de *Half-Life*, primera persona | El choque se calcula al apretar; la marca, 0,2 s después | 0,25 s si pega, **0,5 s si erra** | **código** ([crowbar.cpp](https://github.com/ValveSoftware/halflife/blob/master/dlls/crowbar.cpp)) |
+| Golpe | Preparación | Contacto | Vuelta | De dónde |
+|---|---|---|---|---|
+| Puño flojo de Ryu, *Street Fighter 6* (lucha, 60 cuadros por segundo) | 3 | 3 (del 4 al 6) | 7 | **oficial** ([tabla de Capcom](https://www.streetfighter.com/6/character/ryu/frame) del 2026-12-30; cambia con los parches) |
+| Puño medio | 5 | 4 | 11 (2 más si erra) | la misma |
+| Puño fuerte | 9 | 5 | 18 (1 más si lo bloquean) | la misma |
+| Patada fuerte | 11 | 4 | 20 | la misma |
+| Espadazo de Link a una mano, *Ocarina of Time* (1998, acción en tercera persona, 20 por segundo) | 1 | Del cuadro 1 al 4 | Otra animación, sin medir | **código** reconstruido ([z_player.c](https://github.com/zeldaret/oot/blob/main/src/overlays/actors/ovl_player_actor/z_player.c)) |
+| Remate a dos manos de Link | 1 | Del 1 al 7 | Igual | el mismo |
+| Ataque corto de Hornet, jefe de *Hollow Knight* (plataformas, contado a 30) | 15 | 10 | 10 | **comunidad** ([análisis de GDKeys](https://gdkeys.com/keys-to-combat-design-1-anatomy-of-an-attack/)) |
+| Puñetazo de *DOOM* (1993), primera persona, 35 pasos por segundo | 4 (0,11 s) | 1 | 18; apretado, uno cada 17 (0,49 s) | **código** ([estados](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/info.c)); cuenta nuestra |
+| Barreta de *Half-Life*, primera persona | 0 | Al apretar; la marca, 0,2 s después | 0,25 s si pega, **0,5 s si erra** | **código** ([crowbar.cpp](https://github.com/ValveSoftware/halflife/blob/master/dlls/crowbar.cpp)) |
 
-- **Lo que enseña la tabla:** más fuerte es más lento en las tres partes, y errar cuesta más que acertar.
-- En plataformas, el aviso y la vuelta de un jefe de *Hollow Knight*, medidos por un diseñador, están en [Combate](juegos/combate.md).
+- Los números sin unidad son cuadros de cada juego. La preparación de *Street Fighter 6* es cuenta nuestra: los cuadros antes del primero que toca.
+- **Lo que enseña la tabla:** en *Street Fighter 6*, más fuerte es más lento en preparar y volver; errar puede costar más (la barreta, el puño medio).
+- El que juega en *Hollow Knight* pega casi sin preparación ni vuelta, según el mismo análisis: un héroe de plataformas suele ir mucho más rápido que un jefe.
 
 ## La pausa al golpear
 El que la diseña en *Super Smash Bros.*, Masahiro Sakurai, la explica así ([su columna, traducida](https://sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/), **equipo**):
@@ -67,20 +71,20 @@ El que la diseña en *Super Smash Bros.*, Masahiro Sakurai, la explica así ([su
 | *Guilty Gear Xrd*: golpe flojo / fuerte | 7 / cerca de 10 cuadros | **estudio** ([Lin y otros](https://arxiv.org/pdf/2208.06155)) |
 | *Guilty Gear Strive*, un derrumbe especial | 16 cuadros | **comunidad** ([Dustloop](https://www.dustloop.com/w/GGST/Damage)) |
 | *Dead Cells* (2D), golpe crítico | 1 cuadro y unas décimas en cámara lenta | **equipo** ([Sébastien Bénard](https://www.gamedeveloper.com/design/designing-each-of-the-50-weapons-in-i-dead-cells-i-to-feel-distinctive)) |
-| *Nuclear Throne* (desde arriba), al pegar un tiro | 10 a 20 ms | **equipo** ([en la página de disparar](juegos/sensacion-de-disparar.md)) |
+| *Nuclear Throne* (desde arriba), al pegar un tiro | 10 a 20 ms | **equipo** ([Nijman, en 2013](https://www.rockpapershotgun.com/interview-jan-willem-nijman-on-nuclear-thrones-feel)) |
 
 - **Las cifras de dos juegos no se comparan solas:** cambian el daño, la cámara y cuántos golpes por segundo hay.
-- En *God of War* (2018), al pegar, el blanco salta a la pose del golpe y los dos quedan en ese primer cuadro un instante; no es real, pero subraya el contacto y simula resistencia ([un diseñador de Naughty Dog](https://blog.playstation.com/?p=370399), **equipo** de otro estudio).
-- **Para empezar** (**deducción**, a 60 cuadros): golpe flojo 3 a 5; fuerte 8 a 12; remate 12 a 20; en ráfagas y multitudes, casi nada.
+- En *God of War* (2018), al pegar, el blanco salta a la pose del golpe y los dos quedan en ese primer cuadro un instante; no es real, pero subraya el contacto y simula resistencia ([un diseñador de Naughty Dog](https://blog.playstation.com/?p=370399), **otro estudio**).
+- **Para empezar** (**deducción**, a 60 cuadros): golpe flojo 3 a 5; fuerte 8 a 12; remate 12 a 20; en ráfagas y multitudes, casi nada. Son para juegos que exageran: en uno realista, [Impacto de balas y golpes](juegos/impacto-de-balas-y-golpes.md) › 5 recomienda 2 a 4 y solo en el arma y el brazo.
 
 ## Cómo reacciona lo golpeado
 | Reacción | Cómo se hace bien | Caso |
 |---|---|---|
 | **Nada** | Solo para lo que aguanta: se tiene que ver que no le hizo | En *Avowed*, contra un enemigo muy superior el arma rebota como en un poste ([**equipo**](https://pcgamer.com/games/rpg/if-youve-been-worried-about-avowed-not-looking-punchy-enough-obsidians-combat-designer-has-a-hitstop-animation-superpower-that-might-reassure-you), Obsidian) |
-| **Sobresalto** | Corto, sin cortar lo que hacía, sumado a su animación | [Animaciones que se suman](https://gamedeveloper.com/programming/the-role-of-animations-in-hit-effects) |
-| **Tambaleo** | Corta lo que hacía; entra sin transición | El mismo artículo |
+| **Sobresalto** | Corto, sin cortar lo que hacía, sumado a su animación | [Animaciones que se suman](https://gamedeveloper.com/programming/the-role-of-animations-in-hit-effects) (**equipo** de *Epic of Kings*) |
+| **Tambaleo** | Corta lo que hacía; entra sin transición | El mismo artículo (**equipo**) |
 | **Retroceso** | Según el golpe y el peso | *DOOM*: empuje igual a daño ÷ masa; un monstruo de masa 1000 se corre la décima parte que uno de 100 ([**código**](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/p_inter.c)) |
-| **Caída o vuelo** | Exagerado si el juego no es realista | *God of War* deja poses imposibles, volteretas y golpes en el aire (**equipo**, el mismo diseñador) |
+| **Caída o vuelo** | Exagerado si el juego no es realista | *God of War* deja poses imposibles, volteretas y golpes en el aire (**otro estudio**, el mismo diseñador) |
 | **Muerte** | Distinta de un tambaleo, y que no estorbe la mira | [Impacto de balas y golpes](juegos/impacto-de-balas-y-golpes.md) › 3 |
 
 - **No siempre reaccionan:** en *DOOM* cada monstruo tiene una probabilidad de sobresaltarse: el zombi 200 de 256 (78 %), el ciberdemonio, un jefe, 20 de 256 (8 %). El sobresalto del zombi dura 6 pasos (0,17 s), el del diablillo, 4 ([**código**](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/info.c)). Así los grandes no quedan trabados por tiros.
@@ -92,7 +96,7 @@ El que la diseña en *Super Smash Bros.*, Masahiro Sakurai, la explica así ([su
 | Canal | Qué hacer | Fuente |
 |---|---|---|
 | **Sonido** | Que cambie según acierte, roce o erre, y según el material; varias versiones | La barreta de *Half-Life* tiene sonidos distintos para carne y para el mundo, y otro para el aire ([**código**](https://github.com/ValveSoftware/halflife/blob/master/dlls/crowbar.cpp)); capas en [Sonidos realistas](juegos/sonidos-realistas.md) |
-| **Cámara** | Lejos y con muchos enemigos, poca sacudida y más sonido y animación | *God of War* la aleja y la sacude mucho menos, para que se lea el combate (**equipo**, [el diseñador de arriba](https://blog.playstation.com/?p=370399)) |
+| **Cámara** | Lejos y con muchos enemigos, poca sacudida y más sonido y animación | *God of War* la aleja y la sacude mucho menos, para que se lea el combate (**otro estudio**, [el diseñador de arriba](https://blog.playstation.com/?p=370399)) |
 | **Efecto** | Sale del punto de contacto, dura poco y no tapa la pose | [Efectos visuales](juegos/efectos-visuales.md) |
 | **Vibración** | Corta, a la vez, más fuerte cuanto más pesa lo que choca | Apple separa golpe leve, medio y pesado [según el peso de lo que choca](https://developer.apple.com/design/human-interface-guidelines/playing-haptics.md) (**oficial**) |
 
@@ -134,8 +138,8 @@ Quien tira no toca nada: la confirmación hace de contacto. Las marcas y la reac
 | Pregunta | Recurso | Caso (**código**) |
 |---|---|---|
 | **Cuánto** | Destello o tinte que crece con el daño | *DOOM*: rojo según el daño acumulado, tope 100, que baja 1 por paso (de 100, casi 3 s) |
-| **Desde dónde** | La cara del personaje, una marca en el borde o la vista empujada | *DOOM* gira la cara de la barra hacia el atacante 1 s; *Half-Life* dibuja un arco en el borde que se apaga en unos 0,3 s ([health.cpp](https://github.com/ValveSoftware/halflife/blob/master/cl_dll/health.cpp)) |
-| **Qué tan grave** | El mismo aviso, más fuerte cuanta menos vida queda | *Quake III*: la vista se sacude hacia el lado del golpe en 0,1 s y vuelve en 0,4; crece al bajar la vida, hasta llegar a 40 ([cg_view.c](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_view.c)) |
+| **Desde dónde** | La cara del personaje, una marca en pantalla o la vista empujada | *DOOM* gira la cara de la barra hacia el atacante 1 s; *Half-Life* dibuja una marca del lado del golpe, alrededor del centro de la pantalla, que se apaga en unos 0,3 s ([health.cpp](https://github.com/ValveSoftware/halflife/blob/master/cl_dll/health.cpp)) |
+| **Qué tan grave** | El mismo aviso, más fuerte cuanta menos vida queda | *Quake III*: la vista se sacude hacia el lado del golpe en 0,1 s y vuelve en 0,4 ([cg_local.h](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_local.h)); la sacudida crece al bajar la vida y deja de crecer en 40 ([cg_playerstate.c](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_playerstate.c)) |
 
 Los valores de *DOOM* salen de [st_stuff.c](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/st_stuff.c) y [p_user.c](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/p_user.c). Los 0,3 s de *Half-Life* son cuenta nuestra.
 - **El aviso no puede ser solo un color:** dos canales a la vez ([**oficial**, Xbox 103](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103)). La pantalla roja que se queda tapa justo cuando hay que escapar (**deducción**).
@@ -165,7 +169,7 @@ Los valores de *DOOM* salen de [st_stuff.c](https://github.com/id-Software/DOOM/
 
 ### Morir y volver
 - ***Super Meat Boy*** (plataformas): su autor lo cuenta: morir y reaparecer es [casi instantáneo](https://www.gamedeveloper.com/game-platforms/-i-super-meat-boy-i-s-mcmillen-explains-why-so-hard-), los niveles son chicos y la repetición de todos los intentos juntos hace de premio (**equipo**, Edmund McMillen).
-- ***Quake III*** (en línea): 1,7 s como mínimo y después espera que se apriete disparar ([**código**](https://github.com/id-Software/Quake-III-Arena/blob/master/code/game/g_active.c)).
+- ***Quake III*** (en línea): 1,7 s como mínimo ([**código**](https://github.com/id-Software/Quake-III-Arena/blob/master/code/game/g_combat.c)) y después espera que se apriete disparar ([g_active.c](https://github.com/id-Software/Quake-III-Arena/blob/master/code/game/g_active.c)); de fábrica, a los 20 s revive solo ([g_main.c](https://github.com/id-Software/Quake-III-Arena/blob/master/code/game/g_main.c)).
 - **Deducción:** cuanto más se muere, más corto. Antes de volver, que se entienda qué mató.
 
 ## En cada manera de jugar
@@ -212,14 +216,14 @@ Resumen nuestro (**deducción**) de lo de arriba.
 ## Qué exagerar, qué cansa y qué hace daño
 - **Exagerar:** la pose del golpeado, el grave del remate, la diferencia entre flojo y fuerte.
 - **Cansa:** la misma pausa larga en cada golpe de una ráfaga, el mismo sonido, la vibración continua.
-- **Marea:** la sacudida y la cámara que se mueve sola. Halo Infinite deja graduarla de 0 a 100 % y la guía pide evitarla o dejar apagarla ([**oficial**, Xbox 117](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117)).
-- **Destellos:** más de unos tres por segundo en cerca del 20 % de la pantalla pueden provocar convulsiones; un cambio de 10 % de brillo ya cuenta, y destellos más suaves fallan si duran ([**oficial**, Xbox 118](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118)). El destello blanco del golpeado en una ráfaga es el caso típico (**deducción**).
+- **Marea:** la sacudida y la cámara que se mueve sola: evitarlas o dejar apagarlas ([**oficial**, Xbox 117](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117)).
+- **Destellos:** pueden provocar convulsiones; el límite con sus números está en [disparar](juegos/sensacion-de-disparar.md) › Que no moleste ni haga daño. El destello blanco del golpeado en una ráfaga es el caso típico (**deducción**).
 - **Ofrecer:** bajar sacudida, destellos, sangre y vibración. *The Last of Us Part II* gradúa la sacudida de 1 a 10 y apaga el parpadeo de los indicadores ([**oficial**](https://blog.playstation.com/2020/06/09/the-last-of-us-part-ii-accessibility-features-detailed)).
 
 ## Un orden para ajustar un golpe desde cero
 **Deducción.** Una sala vacía, un muñeco que aguanta y un número por cosa que se cambie jugando.
 1. **Qué tiene que sentirse:** rápido, pesado, preciso.
-2. **Tres tramos,** con figuras sin arte: flojo, contacto en el cuadro 4 a 6 y vuelta 7 a 12; fuerte, 10 a 20 y 18 a 30.
+2. **Cuánto dura cada tramo,** a 60 cuadros y con figuras sin arte. Flojo: preparar 3 a 5, tocar 2 a 4, volver 7 a 12. Fuerte: preparar 10 a 20, tocar 3 a 5, volver 18 a 30.
 3. **Zonas** que pegan y reciben, a la vista mientras se prueba.
 4. **La reacción:** pose distinta en el mismo cuadro, y retroceso según peso.
 5. **Pausa:** 4 cuadros al flojo, 10 al fuerte; mover de a 2.
@@ -248,19 +252,19 @@ Resumen nuestro (**deducción**) de lo de arriba.
 
 ## En qué no están de acuerdo
 - **Cuánta pausa:** la franquicia de *Monster Hunter* la bajó y la subió según quién se quejaba; Sakurai la querría más larga y se frena.
-- **Sacudir la cámara:** sí cerca y contra uno (*The Last of Us Part II* la usa, con cámara pegada), poco de lejos (*God of War*).
-- **Qué pesa más:** el sonido (el autor de *Nuclear Throne*), la reacción del blanco (Naughty Dog) o pausa, sonido y cámara (el estudio).
+- **Sacudir la cámara:** sí cerca y contra uno (*The Last of Us Part II* la usa, con cámara pegada), poco de lejos (*God of War*), según [un diseñador de Naughty Dog](https://blog.playstation.com/?p=370399).
+- **Qué pesa más:** el sonido ([el autor de *Nuclear Throne*](https://www.rockpapershotgun.com/interview-jan-willem-nijman-on-nuclear-thrones-feel)), la reacción del blanco ([Naughty Dog](https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Mattson_Derek_ASecondShot_Notes.pdf), sobre armas de fuego) o pausa, sonido y cámara (el estudio).
 - **Realismo:** ningún cuerpo se congela al recibir un golpe; casi todos estos juegos lo hacen igual.
 
 ## Lo que no se sabe
 - Capcom no publica la pausa de *Street Fighter 6* en su tabla; casi ningún equipo publica instantes sin daño ni cuánto control quita.
 - Las cifras de *Smash* y *Guilty Gear* son de la comunidad o de un estudio; *Mario* y *Sonic* son reconstrucciones.
 - Sin fuente de un equipo sobre la sensación en celular, en juegos por turnos clásicos ni al romper cosas.
-- No se hallaron medidas de cuadros de golpes en un juego de plataformas publicadas por su estudio.
+- Ningún estudio publicó cuadros de golpes de un juego de plataformas: la fila es el análisis de un diseñador. La de acción en tercera persona es un código reconstruido.
 - Los números para empezar son nuestros y no se probaron.
 
 ## Temas que faltan
-- **Cuadros por golpe en juegos de acción:** medidas de varios. Casos: un combo, un remate.
+- **Cuadros por golpe en juegos de acción:** medidas de varios. Casos: una serie de golpes encadenados (*combo*), un remate.
 - **Esquivar y desviar:** ventanas medidas. Casos: rodar, el desvío justo.
 - **Pegar en realidad virtual:** peso, rebote y armas. Casos: una espada, un puño.
 - **Marcas de daño y números flotantes:** cuándo ayudan. Casos: un indicador de dirección, cifras sobre el enemigo.
