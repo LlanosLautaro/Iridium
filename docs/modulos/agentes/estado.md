@@ -40,6 +40,7 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - [-] Sus críticas a la vista: una conversación propia y el registro del avance solo, con su chip de color
 - [-] La lista de UI/UX, apoyada en el design system y en las referencias de Diseño
 - [-] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista
+- [ ] El teléfono emulado para probar las apps de Android de tus otros proyectos (T-323, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -59,5 +60,5 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - **2026-12-13 — El gasto del evaluador.** El informe (`docs/evidencia/<ID>.md`) lleva `**Gasto:** 52 mil tokens en 9 min`, una pasada por « · », o `sin medir` y por qué; lo escribe la IA que abrió al evaluador con lo que dice el resultado del subagente (`referencias/evaluador.md`). Iridium lo lee (`core/comprobado.ts`, `leerGasto`: las pasadas y la suma) y el control marca uno que no se entiende y, en un proyecto al día con la novedad «El informe del evaluador anota cuánto gastó», uno que falta. PR-I4 y PR-I5 quedaron `sin medir`. Sin nada para ver en la app: no pasó por el evaluador. Pruebas en `tests/t262-comprobado.test.ts`.
 
 ## Próximo paso
-Nada por hacer: el evaluador sigue como está (D-410). Si su costo vuelve a subir, medirlo otra vez con sus informes.
+El teléfono emulado para las otras apps (T-323). Lo demás: Nada por hacer: el evaluador sigue como está (D-410). Si su costo vuelve a subir, medirlo otra vez con sus informes.
 **Leer antes:** `medicion.md` › La segunda medición (2026-12-24).

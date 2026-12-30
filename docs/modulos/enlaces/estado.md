@@ -49,6 +49,7 @@
 - [x] El repaso de calidad de la sección y el cierre del frente: las historias con su prueba, los errores, el teclado y con muchos enlaces (T-297)
 - [x] Cuántos enlaces por ver tiene cada proyecto en su tarjeta, y renombrar o juntar etiquetas (EN-I4, T-317)
 - [x] Borrar un enlace con el clic derecho en «Para revisar» de Ideas (T-381, R-240)
+- [ ] Que los enlaces muestren su nombre y no su dirección (T-313, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -165,5 +166,5 @@
 **Verificado (2026-12-22).** Las seis pruebas de la sección con la app abierta, los tipos y el estilo, bien. De las 2650 y pico pruebas de reglas y disco, una sola no pasó en la tanda grande, por tiempo (`d081-github`, publicar en GitHub); se la repitió sola.
 
 ## Próximo paso
-Nada por hacer: lo que surja con el uso entra como un trabajo nuevo.
+El nombre de los enlaces en vez de su dirección (T-313). Después, Nada por hacer: lo que surja con el uso entra como un trabajo nuevo.
 **Leer antes:** `definicion.md` › Could, si se quiere sumar algo.

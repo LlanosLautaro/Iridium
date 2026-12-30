@@ -1527,10 +1527,11 @@ En R-213 notaste que los cuadros del evaluador (PR-I9) reusan la mascota princip
 Rechazada el 2026-12-27 por el usuario.
 
 ## T-288 — Iridium con menos movimiento de Windows
-Estado: nueva · Idea: IA · Frente: Pulido · Fecha: 2026-12-19 · Origen: D-369
+Estado: descartado · Idea: IA · Frente: Pulido · Fecha: 2026-12-19 · Origen: D-369
 Evaluada el 2026-12-19: mediana, del frente Pulido. Hoy solo la mascota mira «menos movimiento»; hay nueve hojas de estilo con animaciones que repasar con la regla del hito 6 (D-369), comprobado con capturas. Si la apruebas, va sola.
 Recomendación: aprobar — le pedimos a tus proyectos algo que Iridium todavía no cumple. Va sola, y si no usas «menos movimiento» en Windows no cambia nada de lo que ves.
 Las guías nuevas piden que con «menos movimiento» de Windows nada lata, gire ni se deslice. Iridium solo lo respeta en la mascota y algunas maquetas: el pulso del mapa, «corriendo», los menús y los paneles se siguen moviendo. Repasar sus piezas con la regla del hito 6.
+Rechazada el 2026-12-30 por el usuario.
 
 ## T-289 — El catálogo vivo en la Biblioteca de Iridium
 Estado: hecho · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-19 · Origen: PL-I11
@@ -1615,7 +1616,7 @@ Recomendación: aprobar — es una falla real: una app puede quedar vieja sin qu
 Hecho el 2026-12-22: la app que fallaba ya se arma en la copia aparte, sin esperar a la IA, cuando su proyecto anota qué necesita (lo pide una novedad del framework, D-386). Si la actualización de una app espera algo, su tarjeta dice qué.
 
 ## T-303 — Los plugins fluidos con Iridium ocupada
-Estado: nueva · Idea: pedido · Fecha: 2026-12-22 · Frente: Plugins
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-22 · Frente: Plugins
 Evaluada el 2026-12-22: mediana, del frente Plugins. Primero medir cuánto se traba el proceso principal mientras se usa un plugin; después sacar de ahí lo que pese (la lista de proyectos es la sospechosa: tardó 16 y 8 segundos). Va sola.
 Recomendación: aprobar — si la causa es la que se sospecha, no sufren solo los plugins sino toda la ventana mientras la IA trabaja. Primero se mide, para no arreglar a ciegas.
 El usuario siente «tremendamente lento» un plugin con vista propia (un tablero con zoom y arrastre). Medido aparte, en Edge con la misma placa, va fluido. Sospecha, sin medir dentro de Iridium: los clics, la rueda y cada pedido de `$` pasan por el proceso principal, que el 2026-12-22 con el avance solo trabajando llegó por momentos al 70 % de un núcleo, y en el registro leer la lista de proyectos tardó 16,1 s (10:46) y 8,3 s (10:48). Pedido: medir cuánto se traba el proceso principal mientras se usa un plugin y sacar de ahí el trabajo pesado (leer la lista de proyectos, por ejemplo).
@@ -1657,7 +1658,7 @@ Evaluada el 2026-12-22: grande, del frente Android, en dos pasos: el conector pa
 Recomendación: aprobar — hablas con la voz de Claude y la IA de cada proyecto hace el trabajo en la PC, sin construir la voz. Se empieza a construir solo si la prueba anda en tu celular.
 
 ## T-311 — Guías de Ideas, Enlaces y la Tienda
-Estado: nueva · Idea: IA · Fecha: 2026-12-22 · Frente: Demo · Origen: T-308
+Estado: pendiente · Idea: IA · Fecha: 2026-12-22 · Frente: Demo · Origen: T-308
 Evaluada el 2026-12-22: chica, del frente Demo. En Ajustes › Guías hay una por casi cada sección, pero no de Ideas, de Enlaces ni de la Tienda, que son de las que más hacen. Van con la forma de las que ya hay; si la apruebas, va sola.
 Recomendación: aprobar — son las secciones más nuevas y con más gestos que no se ven (copiar anota, el tilde, el historial).
 
@@ -1668,7 +1669,7 @@ También el texto de las ideas de la IA (ronda 7, T-316): se ven las comillas in
 Hecho el 2026-12-22: la nota, el texto de la IA, su recomendación y los comentarios se leen con su formato; las marcas aparecen solo en el párrafo donde escribes. Con la idea abierta, el título sale una sola vez, en la nota, donde se edita. Leer no cambia el archivo.
 
 ## T-313 — Que los enlaces muestren su nombre y no su dirección
-Estado: nueva · Idea: IA · Fecha: 2026-12-22 · Frente: Enlaces · Origen: T-308
+Estado: pendiente · Idea: IA · Fecha: 2026-12-22 · Frente: Enlaces · Origen: T-308
 Evaluada el 2026-12-22: chica, del frente Enlaces. Los 183 que llegaron del plugin no tienen título, porque Iridium solo lo busca al anotar uno nuevo: la lista son direcciones y hay que abrir cada una para saber qué es. Haría falta pedirle el título a cada sitio, de a pocos y una sola vez, al abrir Enlaces; el que no lo da queda como está. Va sola.
 Recomendación: aprobar — es lo que más cuesta al mirar la lista, y no gasta uso de la IA: solo entra una vez a cada sitio que ya guardaste.
 
@@ -1689,10 +1690,12 @@ Lo que quedó sin hacer de la definición de Enlaces (`modulos/enlaces/definicio
 Hecho el 2026-12-23: la tarjeta dice «3 enlaces por ver» y te lleva a ellos; en Enlaces, el lápiz al lado de las etiquetas abre Ordenar las etiquetas, para renombrar o juntar.
 
 ## T-318 — Usar un estilo del catálogo en un proyecto
-Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-22 · Origen: PL-I12
+Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-22 · Origen: PL-I12
 En la Biblioteca los estilos y los movimientos ya se ven vivos. Falta lo otro que preveía la UX (`modulos/plantillas/ux-biblioteca.md` › BI-3): tocar uno para verlo grande y, con «Usar en un proyecto», elegir el proyecto y que el pedido quede citado en su conversación, para mandarlo tú.
 Evaluada el 2026-12-23: mediano, del frente Biblioteca, y puede ir sola: la pantalla ya está pensada en la UX y dejar un pedido citado en otro proyecto ya se hace en otras secciones. Falta la muestra en grande y elegir el proyecto.
 Recomendación: aprobar — hoy, si un estilo te gusta, tienes que acordarte del nombre y pedirlo a mano en el otro proyecto; así pasas de mirarlo a usarlo en dos toques.
+Comentario el 2026-12-30: sí, pero no es tan forzoso como obligar a usar un estilo, pueden simplemente mencionarse en el chat uno o varios de ellos y la IA simplemente los tiene ahí a su alcance
+Respuesta el 2026-12-30: de acuerdo, cambia lo que se construye: desde la Biblioteca mencionas uno o varios estilos en el chat del proyecto que elijas, y la IA los tiene a mano como referencia, sin obligación de usarlos. Ya no es un pedido de «usa este estilo».
 
 ## T-319 — F8 sin captura ni texto en apps Tauri
 Estado: hecho · Idea: pedido · Fecha: 2026-12-22
@@ -1726,7 +1729,7 @@ Criterios de aceptación:
 Hecho el 2026-12-23: la captura o la maqueta que nombra la IA se ve en chico debajo de su renglón y se abre al tocarla, en la PC y en el celular (app 0.25.1, D-402); la que no está o está dañada queda como su ruta. De paso, las miniaturas de Diseño ya no salen a mitad de una animación de entrada. Comprobado por otra IA (`evidencia/T-322.md`); el tamaño lo miras en Q-567.
 
 ## T-323 — El teléfono emulado para tus otras apps
-Estado: nueva · Idea: IA · Fecha: 2026-12-23
+Estado: pendiente · Idea: IA · Fecha: 2026-12-23 · Frente: Agentes
 Las apps de Android de otros proyectos también se prueban solo en el celular del usuario. Pasar `tools/telefono.ts` a una receta de la biblioteca, para que su evaluador use el mismo teléfono emulado de esta PC, y sumarlo a la guía del evaluador, que hoy da el celular por inalcanzable. Lleva su novedad del framework, solo para los proyectos que arman un APK.
 Evaluada el 2026-12-23: mediano, del Núcleo (el framework y la biblioteca), y puede ir sola. El teléfono ya está armado y probado con Iridium; falta que sirva para cualquier APK.
 Recomendación: aprobar — en Iridium encontró en su primer uso un error que cinco revisiones en el navegador no vieron, y a ti te quedan menos pruebas a mano.
@@ -1821,7 +1824,7 @@ Criterios de aceptación:
 Hecho el 2026-12-24: sin nada escrito, la pregunta muestra el archivo que no cuenta y por qué; Enviar no lo pisa y «Reemplazar con la mía» guarda la tuya. Se va solo si el archivo se borra o pasa a responderla, y plegada la pregunta también lo dice. De paso, lo que escribes después de «Aprobar provisionalmente» es lo que se guarda al reemplazar. Comprobado en `evidencia/T-337.md`. El celular queda en T-338.
 
 ## T-338 — El celular también avisa del archivo que no cuenta
-Estado: nueva · Idea: IA · Frente: Android · Fecha: 2026-12-24 · Origen: T-337
+Estado: pendiente · Idea: IA · Frente: Android · Fecha: 2026-12-24 · Origen: T-337
 Evaluada el 2026-12-25: chico, del frente Android, y puede ir sola. Leído en el código: el celular manda la respuesta como si hubiera visto el archivo, así que la PC lo reemplaza sin preguntar. La PC ya sabe por qué no cuenta; falta pasárselo al celular, mostrarlo ahí y pedir «Reemplazar con la mía». Se comprueba en el Android emulado.
 Recomendación: aprobar — hoy, al contestar desde el celular, puedes borrar sin enterarte algo que ya estaba escrito, y en la PC eso ya está cuidado.
 Si una pregunta sin responder tiene un archivo de respuesta que no cuenta (otro título, vacío), la PC lo muestra desde T-337, pero el celular la enseña sin decir nada y, por lo que se lee en el código, contestarla desde ahí reemplaza ese archivo sin preguntar. Falta comprobarlo en el celular emulado y mostrar el mismo aviso.
@@ -1910,7 +1913,7 @@ Comentario el 2026-12-26: que cualquier IA usada aqui, no solo clude
 Respuesta el 2026-12-26: de acuerdo, vale para cualquier IA que uses en Iridium, Claude o Codex. La prueba del principio mira las dos.
 
 ## T-350 — Los comandos del chat, plegados en el celular
-Estado: nueva · Idea: usuario · Frente: Android · Fecha: 2026-12-25
+Estado: pendiente · Idea: usuario · Frente: Android · Fecha: 2026-12-25
 Evaluada el 2026-12-26: chico, del frente Android, y puede ir sola. Leído en el código: el celular muestra cada comando en su renglón y nunca los junta; en la PC, al terminar la respuesta quedan plegados en «Proceso». Falta hacer lo mismo en el celular: a la vista mientras trabaja, y al terminar, en una línea que se abre al tocarla. Se comprueba en el Android emulado.
 Recomendación: aprobar — en una pantalla chica molesta más que en la PC: hoy hay que pasar por todos los comandos para llegar a la respuesta.
 
@@ -1949,7 +1952,7 @@ Pasó a la ruta el 2026-12-27: el usuario pidió en el chat organizar los pedido
 Hecho el 2026-12-27: un frente puede pedir la carpeta y el motor para una sola corrida, que se sueltan solos al terminar, y al que se le devuelve la carpeta conserva su lugar en la fila. Devolverla solo si toca lo suyo quedó afuera (D-415).
 
 ## T-356 — Avisarle al plugin que su sección se ocultó
-Estado: nueva · Idea: pedido · Frente: Plugins · Fecha: 2026-12-25
+Estado: pendiente · Idea: pedido · Frente: Plugins · Fecha: 2026-12-25
 Evaluada el 2026-12-26: chico, del frente Plugins, y puede ir sola. Leído en el código: Iridium ya sabe cuándo la sección de un plugin deja de verse, pero no se lo dice. Falta avisarle al ocultarse y al volver, y corregir la guía, que dice que la página se cierra. El freno del navegador no conviene: se sacó a propósito para que Enlaces siga andando con Iridium tapado por otra ventana (T-283).
 Recomendación: aprobar — un plugin con dibujos en 3D dejaría de gastar la placa de video cuando no lo miras, y es un cambio chico.
 Al pasar a otra sección, la página de una vista propia queda montada y oculta, pero no se entera: no le llega ningún evento, document.hidden sigue en falso y sus animaciones siguen corriendo, porque se abre con backgroundThrottling en falso. Un plugin que dibuja en 3D sigue usando la placa de video sin que se vea. La guía dice, además, que con la sección cerrada la página no existe. Haría falta un evento $.al('ocultar', …) (y que 'mostrar' llegue siempre al volver), o dejarle a la vista propia el freno normal del navegador. Visto el 2026-12-25 con la versión de ese día. Mientras tanto, el plugin adivina: frena si pierde el foco y nadie lo toca por 3 segundos.
@@ -2133,23 +2136,23 @@ Pedido del usuario en la Revisión: el ícono de la Biblioteca también en la ba
 Hecho el 2026-12-27: dentro de cualquier proyecto, el ícono de la Biblioteca está justo encima de Ajustes. Se abre sin salir del proyecto, con su conversación al lado; «Citar» deja ahí la entrada que miras, sin enviarla, y al volver sigues donde estabas. Informe: `evidencia/T-383.md`.
 
 ## T-384 — Sumar a la biblioteca una guía de historias de referencia
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-27
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
 Un proyecto de juego investigó cómo cuentan su mundo y su historia Fallout 4, los STALKER, los Metro, Chernobylite, Green Hell y otras obras. Quedó una guía general, que no nombra al juego: una ficha por obra con sus fuentes, una tabla que las compara y los pasos para armar una historia, de la premisa al papel sobre una mesa. Otra IA comprobó las citas. Avisa que cuenta los finales. Sirve para cualquier juego con historia: conviene sumarla a la biblioteca, en lo de juegos. El archivo es la guía «historias de referencia» de la carpeta de investigación del proyecto que hace este pedido.
 
 ## T-385 — Al juntar copias no se dupliquen las listas
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-27
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: En paralelo
 El 2026-12-27, al juntar la copia de un frente, la lista de trabajo quedó entera dos veces y el control marcó más de 100 códigos repetidos. Las dos versiones tenían distinto final de línea (Windows y Unix), así que ninguna línea coincidía y se conservaron las dos completas. Haría falta igualar el final de línea antes de unir los documentos, y no entregar la unión si aparecen códigos repetidos que antes no estaban.
 
 ## T-386 — Sumar a la biblioteca una guía de IA creíble
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-27
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
 Un proyecto de juego terminó una guía general sobre cómo hacer creíble a la gente de un juego: percibir, decidir, pelear, actuar en grupo, la vida cuando no pelean, cómo se nota lo que piensan y los errores que las hacen parecer tontas. No nombra al proyecto, enlaza 26 fuentes y marca qué es deducción. Otra IA abrió las fuentes y la dio por buena; después se suavizaron dos frases. Le serviría a cualquier juego con personajes. Si se aprueba, Iridium puede pedirle el documento a ese proyecto.
 
 ## T-387 — Entregar una carpeta no debe reemplazarla entera
-Estado: nueva · Idea: pedido · Fecha: 2026-12-27
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: En paralelo
 El 27/12/2026, un encargo decía entregar una carpeta que solo se puede armar en el proyecto (la versión jugable, de 7 GB). Iridium no da la carpeta del proyecto si eso no existe en la copia, tampoco nombrándola en «seQuedan» ni con «entrega» vacía. Con un archivo suelto en la copia, el pedido quiso mandar la del proyecto entera a la papelera; la frenó solo la falta de lugar. Hace falta: que un encargo pueda decir «esto se arma en el proyecto», que entregar una carpeta sume archivos en vez de reemplazarla (o avise antes), y poder cancelar un pedido que quedó en espera.
 
 ## T-388 — Guía de balanceo y movilidad en primera persona
-Estado: nueva · Idea: pedido · Fecha: 2026-12-27
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
 Lo pidió el usuario para la biblioteca. En un juego en primera persona ya quedó escrita una guía general, lista para sumar como entrada de juegos: cuánto mover la vista y cuánto las manos, por qué conviene regularlos por separado, qué marea y qué opciones darle al jugador; saltar, agacharse, tirarse cuerpo a tierra y asomarse, con alturas, tiempos y teclas de otros juegos; el aliento, la carga y cómo se prueba. Completa la guía de manos y armas sin repetirla.
 
 Cada dato lleva su enlace o dice que es deducido o estimado. Otra IA abrió las fuentes: encontró dos citas mal y algunos detalles menores, ya corregidos. Los valores de balanceo son estimados: ningún juego actual publica los suyos, y todavía no se probaron en un motor. Está en el documento de investigación «Balanceo y movilidad en primera persona» del proyecto que hace este pedido, en su «Parte general», que no nombra el proyecto.
@@ -2174,7 +2177,7 @@ Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-28 · Origen: T-391
 Lo vio el evaluador de T-391 una vez: en el chat del proyecto, si subes a leer con los avisos del framework desplegados, sales y vuelves, el chat queda al final. Los avisos vuelven plegados, la conversación es más corta y el lugar guardado ya no existe. En el chat de un frente, sin nada desplegado, quedó donde estaba. Falta comprobar si ya pasaba antes de T-391 y si pasa sin avisos desplegados. Arreglo posible: recordar qué estaba desplegado, o guardar el mensaje que se leía y no los puntos.
 
 ## T-392 — Guía: a qué velocidad dispara una persona
-Estado: nueva · Idea: pedido · Fecha: 2026-12-28
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-28 · Frente: Wiki de juegos
 Para la biblioteca, sección de juegos. Un juego en primera persona quiere que la velocidad de disparo con armas semiautomáticas dependa de la experiencia del personaje, dentro de lo humano. Hace falta una guía con fuentes: cuánto tarda entre tiro y tiro alguien sin experiencia, alguien entrenado y un experto; cuánto cambia si además tiene que acertar; cuánto tarda en volver la mira después del retroceso; y cómo se mejora con la práctica. Por dónde empezar: un trabajo forense de 2010 que midió a tiradores con y sin experiencia (https://www.aafs.org/sites/default/files/media/documents/AAFS-2010-D22.pdf) y las marcas de competencia (https://www.speer.com/speer-stories/improving-split-times.html).
 
 ## T-394 — El ícono de espera, igual en las pestañas del chat
@@ -2196,5 +2199,9 @@ Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-395
 Lo vio el evaluador de T-395; ya pasaba antes. Si la ventana de Iridium se recarga sola tras una falla, las pestañas, las tarjetas y la barra de abajo no dicen que una IA trabaja o espera hasta que esa IA hace algo nuevo: la ventana no pide los estados al arrancar. Informe: `evidencia/T-395.md`.
 
 ## T-398 — Un paréntesis dentro de otro borra las marcas
-Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-30 · Origen: E-124
+Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-30 · Origen: E-124
 Un paso de una ruta con un paréntesis dentro del de las marcas, «(chico, depende; después de T-7 (el plano) y T-8)», pierde su tamaño y su `depende`, y el control no avisa: la lista dice que nadie anotó el tamaño. Conviene que el control lo marque; leerlo igual cambiaría lo que toma el avance solo. De paso, en Frentes esos pasos se ven cortados, «Paso 1 (después de y)», porque se les sacan los códigos. Se ve en `evidencia/E-124.md` › Fuera de los criterios.
+
+## T-399 — En las pestañas del chat, trabajar y esperar se ven siempre
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: R-247
+Hoy, si una pestaña espera algo y además tiene cosas sin leer, gana el puntito verde y no se sabe si sigue en marcha. El ícono de trabajar o esperar tiene que ganar siempre; el puntito queda para la que terminó y tiene algo nuevo.

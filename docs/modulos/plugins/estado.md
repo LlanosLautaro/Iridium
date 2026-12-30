@@ -62,6 +62,8 @@
 - [x] Comentar un elemento de un plugin, como con F8, para que la IA lo resuelva (T-300, D-387)
 - [x] Proponer cómo un plugin escribe solo en una carpeta acotada del proyecto, y dejar la pregunta con tu visto bueno al permiso nuevo (T-300; `diseno-tecnico.md` › Escribir en una carpeta acotada)
 - [ ] Que un plugin escriba en esa carpeta, con el permiso que apruebes (T-300, Q-552, mediano, sola)
+- [ ] Que los plugins anden fluidos con Iridium ocupada: primero medir, después sacar lo que pesa (T-303, mediano, sola)
+- [ ] Avisarle a un plugin cuando su sección se oculta y cuando vuelve (T-356, chico, sola)
 - [x] Ver un modelo 3D de un plugin desde la pregunta o el chat que lo nombra (T-369, D-434, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -146,5 +148,5 @@ Criterios, escritos antes de construir:
 - Pruebas: `plugin-enlaces.test.ts` (va solo a los sin clasificar, una vez) y `t283-enlaces.spec.ts` (con la sección escondida la IA propone dos: el sin proyecto lo toma y el filtro lo muestra, el que ya tenía no cambia).
 
 ## Próximo paso
-Con Q-552 respondida, construir que un plugin escriba en una carpeta acotada del proyecto (T-300, va sola); si la respuesta es que no, descartar ese paso y cerrar T-300. Lo que salga del uso de los plugins (y de la parte de fondo) va a `trabajo.md` con `Frente: Plugins`.
+Medir por qué un plugin va lento con Iridium ocupada (T-303) y después avisarle que se ocultó (T-356). Con Q-552 respondida, construir que un plugin escriba en una carpeta acotada del proyecto (T-300, va sola); si la respuesta es que no, descartar ese paso y cerrar T-300. Lo que salga del uso de los plugins (y de la parte de fondo) va a `trabajo.md` con `Frente: Plugins`.
 **Leer antes:** `respuestas/Q-552.md`; `diseno-tecnico.md` › Escribir en una carpeta acotada y › Seguridad.

@@ -118,6 +118,8 @@
 - [ ] Probar en tu celular compartir algo con Iridium (Q-566, chico)
 - [x] Que se vea todo lo que trabaja: el chat, un proyecto y la lista (T-351, AN-I18)
   - [x] Mirar en tu celular si se entiende qué trabaja (Q-581, chico)
+- [ ] Que el celular avise del archivo de respuesta que no cuenta, y no lo pise sin preguntar (T-338, chico, sola)
+- [ ] Los comandos del chat plegados al terminar la respuesta, como en la PC (T-350, chico, sola)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 - [ ] Registrar la app con tu cuenta de Google (T-331, chico, depende; cuando la verificación de Android llegue a Argentina, en 2027)
 - [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543, chico)
@@ -444,5 +446,5 @@
 (ninguna)
 
 ## Próximo paso
-Con tu respuesta a Q-549 se construye la grabación de ideas habladas. Leer los documentos y comentar maquetas quedan en la PC (Q-554). Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-562 y Q-566) y la prueba de la voz (Q-543).
+El aviso del archivo que no cuenta (T-338) y los comandos plegados (T-350). Con tu respuesta a Q-549 se construye la grabación de ideas habladas. Leer los documentos y comentar maquetas quedan en la PC (Q-554). Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-562 y Q-566) y la prueba de la voz (Q-543).
 **Leer antes:** `paridad.md` › Qué falta, en orden; `diseno-tecnico.md`.
