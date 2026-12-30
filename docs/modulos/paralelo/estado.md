@@ -1,9 +1,9 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-29
+**Última actualización:** 2026-12-30
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/repetidos.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/cierre.ts` · `src/main/core/ahora.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx` · `src/main/core/informe.ts` · `src/main/app/informe.ts` · `src/main/infra/informes.ts` · `src/compartido/informe.ts` · `src/renderer/secciones/proyecto/InformeDeAvance.tsx`
+**Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/repetidos.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/cierre.ts` · `src/main/core/ahora.ts` · `src/main/core/repartir.ts` · `src/main/app/repartir.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx` · `src/main/core/informe.ts` · `src/main/app/informe.ts` · `src/main/infra/informes.ts` · `src/compartido/informe.ts` · `src/renderer/secciones/proyecto/InformeDeAvance.tsx`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-30, PA-I21, primera parte, hecha (D-448):** en un proyecto por encargos, puedes preguntarle al chat qué podría avanzar solo. Iridium arma la lista en orden y dice por qué no va cada una de las demás. Todavía no reparte nada. No te pide ninguna prueba. Sigue la segunda parte.
 **2026-12-29, T-394 hecha (tu R-246):** la pestaña del chat que espera ya no lleva un reloj. Lleva el ícono que gira de las pestañas de los proyectos, en gris; la que trabaja lo lleva en verde. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-28, T-391 hecha (tus R-244 y R-245, D-445):** si la IA deja corriendo un programa largo, su chat dice que espera, cuál es y que sigue sola, con la mascota despierta. La pestaña, la tarjeta, la barra de abajo y Frentes dicen lo mismo, «Esperando». No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-28, T-389 hecha (D-441):** arriba del chat del proyecto, «Pedir informe» dice de cuándo es el último y si hay novedades. Iridium junta todo lo que pasó desde entonces y la IA te lo cuenta; queda anotado solo si la respuesta terminó bien. Pedirlo escribiendo sirve igual y los anteriores se vuelven a leer. No te pide ninguna prueba. Sigue PA-I21.
@@ -152,7 +153,7 @@
 - [x] Pedir el informe de avance con un botón, con lo que pasó desde el último y registrado (T-389, D-441)
 - [x] Que el chat y la mascota digan que esperan un programa que corre (T-391, R-244, R-245, D-445)
 - [ ] Que al volver a un chat quede donde estabas leyendo, aunque haya avisos desplegados (T-393, chico, sola)
-- [ ] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, mediano, sola)
+- [x] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, D-448)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
 - [x] El ícono de espera de las pestañas del chat, el mismo que en las de los proyectos (T-394, R-246, chico, sola)
 - [ ] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, chico, sola)
@@ -191,6 +192,7 @@
 | PA-I18 | Compartir código no frena; el interruptor espera y cambia solo (T-339, D-415) | hecho |
 | PA-I19 | El chat del proyecto se despierta solo (T-339, D-416) | hecho (probado en Q-580, todo bien) |
 | PA-I20 | Seguir en su conversación, resumirla o abrir una nueva (T-339) | hecho |
+| PA-I21 | La lista de lo que se podría repartir y por qué no lo demás (T-339, D-448); repartir de ella, después | primera parte hecha |
 | PA-I22 | Ver en Frentes qué trabaja y qué espera, y Frenar todo (T-339, T-353) | hecho |
 | PA-I25 | Las pestañas del chat, una por frente (T-354, D-420) | hecho |
 | PA-I26 | La conversación de un frente, entre una parte y otra de su encargo (T-339, D-421) | hecho |
@@ -633,7 +635,7 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-PA-I21, primera parte: que Iridium arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339). Después, que reparta solo de esa lista. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** para T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

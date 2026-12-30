@@ -33,6 +33,27 @@ La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué
 - **Frenar todo** (D-419) guarda el proyecto en `frenadas`. Lo que trabajaba queda «a medias» y vuelve primero.
 - **Detener uno** lo deja frenado por el usuario, también si su IA está quieta con un programa corriendo o si justo se le estaba escribiendo.
 
+## PA-I21, primera parte — La lista de lo que podría repartir (D-448)
+**De dónde sale.** `AvanceSolo.paraRepartir` usa la misma cuenta con que el avance solo elige (`elegirPaso`, `fila`): el primero es lo que tomaría, el segundo lo que tomaría sin ese, y así. Los pasos los da `pasosMirados` (`app/mapa.ts`), que recorre la ruta una vez y dice por qué no se puede tomar cada uno; `pasosSolos`, lo de siempre, se queda con los que sí. `core/repartir.ts` suma los encargos.
+
+**Un solo motivo por cosa,** el que más explica, en este orden:
+
+| Mira | Dice |
+|---|---|
+| Sus documentos | espera una `Q-n` o que se procese su respuesta, depende, va después de otro paso, su frente está en pausa, no le toca todavía por el hito, es tu visto bueno, le falta el tamaño, necesita algo de ti |
+| Los encargos | ya tiene uno, falló dos veces, lo detuviste, su frente trabaja aparte, choca con lo que trabaja, no dice qué toca, espera la carpeta |
+| El uso | no entra en lo que queda, ese tamaño no lo elegiste, se intentó hace poco |
+| Lo que frena a todo | la cola frenada, el avance solo apagado, el horario, usas el proyecto, una versión nueva, sin uso, sin sesión, sin lugar, apagar al terminar |
+
+**Lo que hay que saber**
+- **Un frente con un encargo abierto queda afuera entero:** los encargos no se enlazan con los pasos de la ruta. Una respuesta, un comentario o un trabajo del Núcleo queda afuera si un encargo lo nombra en su título o en lo que hay que lograr.
+- **Un comentario no dice su frente.** Se lo pone si el archivo que señala lo toca uno solo; si no, va «sin frente».
+- **Solo mira:** no lee el uso de nuevo, no pone la cola en marcha y no anota nada.
+
+**Quién la ve.** El chat del proyecto, con `frentes_ver` y `repartir`. Le dice que es para contarla.
+
+**Dónde se vería (propuesta, sin dibujar).** En Frentes › Ahora, debajo de la cola y plegada: «Podría seguir con 3 cosas». Desplegada, los renglones de la cola con su frente y su tamaño, y al final «12 esperan otra cosa», cada una con su motivo. Si algo frena a todo, lo dice una sola línea arriba. En el camino de cada frente, el motivo iría en su paso.
+
 ## PA-I19 — Despertarlo
 **Cuándo.** Se mira en cada pasada de los encargos, con lo que el chat todavía no sabe (`sinContarAlChat`):
 

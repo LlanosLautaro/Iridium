@@ -390,4 +390,5 @@ Maqueta: `diseno/pantallas/chat-pestanas.html`. Sale de R-229 (T-354); aprobada 
 - «Reanudar la cola» en vez de «Seguir» (`director.md` › 10. Los frenos), que se confundía con Continuar.
 
 ## Lo que falta dibujar
+- La lista de lo que Iridium podría repartir solo y por qué no lo demás (PA-I21): por ahora la cuenta el chat. La propuesta, en `director-tecnico.md` › PA-I21.
 - La prioridad entre proyectos y el cartel nuevo del Enjambre: llegan con la etapa 6.

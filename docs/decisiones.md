@@ -359,6 +359,7 @@
 | D-444 | 2026-12-28 | Biblioteca | PL-I26 | Una clave se reconoce por su nombre y su valor, y la de solo letras en una frase entra | vigente |
 | D-445 | 2026-12-28 | En paralelo | T-391 | Un programa que corre con su IA quieta se dice «Esperando» en todos lados | vigente |
 | D-446 | 2026-12-29 | plugins | T-369 | Lo que la IA nombra de un plugin se cita con un enlace, y el plugin no declara que sabe recibirlo | vigente |
+| D-448 | 2026-12-30 | En paralelo | PA-I21 | La lista de lo que se podría repartir sale del cálculo del avance solo, y por ahora la ve solo el chat del proyecto | vigente |
 
 ---
 
@@ -7950,3 +7951,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Sirve igual para un modelo, un sonido o un punto de un mapa, y un plugin viejo sigue andando sin tocarlo.
 
 **Consecuencias:** Que un plugin no sabe abrirse ahí se descubre al tocar el botón; en las preguntas lo avisa antes el control. Si cambia la forma de citar, cambian juntos el lector, el control y `referencias/plugins.md`.
+
+## D-448 — La lista de lo que se podría repartir sale del cálculo del avance solo, y por ahora la ve solo el chat del proyecto
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I21
+- **Estado:** vigente
+
+**Contexto:** PA-I21 pide una lista de lo que Iridium podría repartir solo y por qué no lo demás, antes de repartir nada. ux.md no dice dónde se ve, y un proyecto por encargos queda fuera del avance solo, así que nadie calculaba qué le tocaría.
+
+**Opciones consideradas:**
+1. Un cálculo propio para los encargos: más libre, pero con el tiempo diría otra cosa que el avance solo
+2. El mismo cálculo del avance solo, y encima lo que saben los encargos (elegida)
+3. Dibujar ya una pantalla: se vería antes, pero nadie aprobó cómo
+
+**Decisión:** El orden, el uso, el horario y los frenos son los del avance solo, también las 12 horas sin repetir. Los comentarios de la Revisión, que él no mira, van después de las respuestas. Cada cosa da un solo motivo: primero lo que dicen sus documentos, después los encargos, después el uso y al final lo que frena a todo. Un frente con un encargo abierto queda afuera entero. Que responda el chat del proyecto no frena, porque es quien pide la lista. La pide con `frentes_ver` y `repartir`, y se le dice que no reparta de ahí.
+
+**Motivo:** La primera parte se comprueba contra lo que hoy elige el avance solo, y con una sola cuenta no se pueden separar.
+
+**Consecuencias:** Al repartir de la lista hay que decidir si las 12 horas siguen valiendo: director.md › 10 las reemplaza por los dos fallos. También dónde se ve; la propuesta está en director-tecnico.md › PA-I21.
