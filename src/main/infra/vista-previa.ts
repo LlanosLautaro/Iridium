@@ -17,6 +17,38 @@ const REDIRECCIONES = 5
 // (probado con `tools/probar-vista-previa.ts`). Reddit da su vista previa solo a los programas que conoce.
 const AGENTE = 'Iridium (vista previa de enlaces)'
 
+/** Las pruebas sin un sitio de prueba: es como no tener internet. */
+export class SinInternet extends Error {}
+
+/** Si el error es que no contestó nadie (sin conexión, el dominio ya no existe, tardó demasiado) y no lo que dijo el sitio. */
+export function nadieContesto(e: unknown): boolean {
+  return (
+    e instanceof SinInternet ||
+    e instanceof TypeError ||
+    (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError'))
+  )
+}
+
+/**
+ * Si hay internet (T-313): se le pregunta a GitHub, de donde Iridium ya baja sus versiones, sin mandarle nada. Cualquier
+ * respuesta alcanza. Que Windows diga que hay red no sirve: una red virtual la da por conectada sin internet.
+ */
+export async function hayInternet(url = 'https://github.com/', pedirCon: Pedir = fetch): Promise<boolean> {
+  try {
+    const r = await pedirCon(url, {
+      method: 'HEAD',
+      redirect: 'manual',
+      credentials: 'omit',
+      signal: AbortSignal.timeout(TIEMPO_MAXIMO_MS),
+      headers: { 'User-Agent': AGENTE },
+    })
+    await r.body?.cancel().catch(() => undefined)
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** Pide la dirección siguiendo las redirecciones a mano, cada una revisada. */
 async function pedir(
   url: string,

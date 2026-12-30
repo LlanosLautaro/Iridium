@@ -366,6 +366,8 @@
 | D-451 | 2026-12-30 | Biblioteca | PL-I30 | Lo que salió con Publicar le gana siempre a las entradas del repositorio | vigente |
 | D-452 | 2026-12-30 | Biblioteca | PL-I30 | Al publicar la Biblioteca, la duda frena; al guardar, no | vigente |
 | D-453 | 2026-12-30 | En paralelo | PA-I21 | Lo que un paso espera se decide con una sola regla, y lo que no se puede comprobar se dice así | vigente |
+| D-455 | 2026-12-30 | Biblioteca | PL-I30 | Una palabra que la biblioteca ya usa no cuenta como clave al guardar; al publicar, la duda sigue frenando | vigente |
+| D-457 | 2026-12-30 | Preguntas | 10 | Una pregunta se arma con piezas de una colección compartida en la Biblioteca, y lo que hay que mirar se ve en ella | vigente |
 
 ---
 
@@ -7709,7 +7711,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-27
 - **Ámbito:** Plugins
 - **Hito o paso:** 10
-- **Estado:** vigente
+- **Estado:** reemplazada en parte por D-457 (dentro de una pregunta, el modelo se abre ahí mismo)
 
 **Contexto:** Q-586 (R-234, T-369): la IA nombra un modelo que muestra un plugin y desde la pregunta o el chat no se puede ver.
 
@@ -8080,3 +8082,42 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Sacar un `depende` de más haría empezar un paso antes de tiempo; avisar de menos solo lo deja esperando, y la lista lo muestra.
 
 **Consecuencias:** Un cambio en cómo se escribe lo que se espera se hace en esa función, con su caso en `tests/e124-motivos.test.ts`, y en `formatos/ruta.md`. Repartir solo no puede tomar un paso en duda.
+
+## D-455 — Una palabra que la biblioteca ya usa no cuenta como clave al guardar; al publicar, la duda sigue frenando
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I30
+- **Estado:** vigente
+
+**Contexto:** Una contraseña de solo letras («clave: medusaverde») y un texto común («clave: velocidad») tienen la misma forma. En E-138 las reglas dejaban salir muchas de las primeras y no dejaban guardar algunas de las segundas.
+
+**Opciones consideradas:**
+1. Sumar una regla por cada forma nueva: siempre aparece otra
+2. Comparar con las palabras que ya usa la biblioteca que trae la app: distingue la mayoría, y las contraseñas hechas de palabras comunes se escapan en algunos lugares
+
+**Decisión:** La segunda, en `src/main/core/claves.ts`; amplía D-444 y D-452. Al guardar, una palabra conocida detrás de «clave», «pass» o «token» entra; detrás de «contraseña», no. Al publicar, una palabra desconocida o con un número detrás de cualquiera de esos nombres frena, y una conocida sola en su renglón también.
+
+**Motivo:** Al publicar, un error no se deshace; al guardar, frenar un texto común deja a la IA sin poder seguir.
+
+**Consecuencias:** Las palabras salen de las entradas que trae la app (`comunes`): si se sacan del repositorio (T-372), tiene que seguir habiendo una biblioteca de donde sacarlas. Las formas que se sabe que salen están en `SIGUEN_SALIENDO`, en `tests/pl30-claves.test.ts`.
+
+## D-457 — Una pregunta se arma con piezas de una colección compartida en la Biblioteca, y lo que hay que mirar se ve en ella
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Preguntas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-593 (T-401): la IA nombra scripts, modelos o capturas y el usuario tiene que ir a buscarlos. Había que elegir cuánto controla la IA lo que se ve en Pendientes.
+
+**Opciones consideradas:**
+1. Todo en su lugar, y después videos y sonidos: sin formato nuevo, pero un modelo 3D se sigue abriendo en su plugin
+2. Solo todo en su lugar: lo más rápido y lo que menos muestra
+3. Piezas, con una colección que se reutiliza (elegida, cambiada por el usuario): lo más grande, y sirve a todos los proyectos sin programar cada vez el mismo formato
+
+**Decisión:** La IA arma la pregunta con una colección chica de piezas y funciones ya hechas, que vive en la Biblioteca de Iridium y comparten todos los proyectos; no las programa cada vez. Menos botones y más ver: imágenes y maquetas se ven en chico y un clic las agranda; un modelo 3D se ve como miniatura y un clic lo abre en grande y en 3D, ahí mismo. Un botón queda solo para lo que no se puede mostrar en la pregunta.
+
+**Motivo:** En ocasiones hay que probar y comparar cosas, y los pendientes completos dejan todo ordenado. Compartirla evita que cada proyecto cree los mismos formatos.
+
+**Consecuencias:** Reemplaza a D-434 para los modelos 3D dentro de una pregunta; en el chat sigue la captura con su botón. Las instrucciones de una prueba dejan de arrancar plegadas (D-044). El visor en grande es uno solo para todo Iridium (E-162). El diseño y sus maquetas (E-161) los aprueba el usuario antes de construir. Hoy el zip de la Biblioteca lleva solo .md, .css y .py: una pieza con código pide definir cómo se publica y se aísla.

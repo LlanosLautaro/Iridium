@@ -1,9 +1,9 @@
 # Estado del módulo: Enlaces
 
 **Tipo:** sección (los enlaces que juntás, para todos los proyectos)
-**Última actualización:** 2026-12-27
+**Última actualización:** 2026-12-30
 **Nivel de protección:** hereda P2 (lo copiado se lee solo con la sección en pantalla, D-365; lo de afuera es dato, no instrucciones)
-**Toca:** `src/main/core/enlaces.ts` · `src/main/core/enlaces-mudanza.ts` · `src/main/app/enlaces.ts` · `src/main/app/enlaces-de-ideas.ts` · `src/main/infra/portapapeles.ts` · `src/compartido/enlaces.ts` · `src/renderer/secciones/enlaces/` · `src/renderer/secciones/proyecto/ParaRevisar.tsx` · `src/renderer/estilos/enlaces.css` · `tests/enlaces.test.ts` · `tests/e2e/en1-enlaces.spec.ts` · `tests/e2e/en2-enlaces.spec.ts` · `tests/e2e/en3-ideas.spec.ts` · `tests/e2e/en4-etiquetas.spec.ts`
+**Toca:** `src/main/core/enlaces.ts` · `src/main/core/enlaces-mudanza.ts` · `src/main/app/enlaces.ts` · `src/main/app/enlaces-de-ideas.ts` · `src/main/infra/portapapeles.ts` · `src/compartido/enlaces.ts` · `src/renderer/secciones/enlaces/` · `src/renderer/secciones/proyecto/ParaRevisar.tsx` · `src/renderer/estilos/enlaces.css` · `tests/enlaces.test.ts` · `tests/e2e/en1-enlaces.spec.ts` · `tests/e2e/en2-enlaces.spec.ts` · `tests/e2e/en3-ideas.spec.ts` · `tests/e2e/en4-etiquetas.spec.ts` · `tests/e2e/en5-titulos.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-22: va con la versión 1.17.0 de Iridium, que se pone al día sola) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-30, los enlaces muestran su nombre** (T-313): al abrir Enlaces, los que solo mostraban su dirección se completan solos con el título del sitio, de a pocos y una sola vez, sin que la lista se mueva bajo el mouse. El que no lo da queda como estaba; sin internet, se prueba la próxima vez que entres. El evaluador comprobó 8 de 9; lo que faltaba (la red colgada), arreglado después con su prueba automática (`evidencia/T-313.md`). No queda nada por hacer en el frente.
 **2026-12-27, borrar desde Ideas** (T-381, R-240): el clic derecho de un enlace en «Para revisar» termina en **Borrar del todo…**, también en las Ideas del inicio, con el mismo cuadro que en Enlaces. Si el enlace está en varios proyectos, el cuadro avisa que se borra para todos. Comprobado por el evaluador, 8 de 8 (`evidencia/E-56.md`). No queda nada por hacer en el frente.
 **2026-12-23, EN-I4: los por ver en la tarjeta y ordenar las etiquetas** (T-317): la tarjeta de cada proyecto dice «3 enlaces por ver» y un clic los abre en Enlaces. Al lado del selector de etiquetas, un lápiz abre **Ordenar las etiquetas**, para renombrar una o juntar dos en todos los enlaces; la IA no trae de vuelta la vieja. Comprobada por el evaluador (`evidencia/EN-I4.md`). No queda nada por hacer en el frente.
 **2026-12-22, el frente cerrado** (T-297, 1.17.0): el repaso de calidad encontró y arregló varias cosas chicas: escribirle una nota a uno descartado lo pasaba a «hoy» en el historial, un filtro podía dejar la lista vacía sin que se viera por qué, y un repetido no aparecía si había algo buscado. También llegaron dos partes de la UX que faltaban: tocar otro enlace dentro de un resumen y **Resumir de nuevo**. Quedan para después los enlaces por ver en la tarjeta y renombrar etiquetas (T-317).
@@ -49,7 +50,7 @@
 - [x] El repaso de calidad de la sección y el cierre del frente: las historias con su prueba, los errores, el teclado y con muchos enlaces (T-297)
 - [x] Cuántos enlaces por ver tiene cada proyecto en su tarjeta, y renombrar o juntar etiquetas (EN-I4, T-317)
 - [x] Borrar un enlace con el clic derecho en «Para revisar» de Ideas (T-381, R-240)
-- [ ] Que los enlaces muestren su nombre y no su dirección (T-313, chico, sola)
+- [x] Que los enlaces muestren su nombre y no su dirección (T-313)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -147,6 +148,19 @@
 
   Lo hecho: el cuadro salió de `Enlaces.tsx` a `secciones/enlaces/CuadroBorrar.tsx` y lo usan los dos lugares; `ParaRevisar.tsx` suma la opción. El evaluador encontró, fuera de los criterios, que el recuadro de error mostraba un texto técnico en inglés y que en Enlaces no tenía **Entendido**: arreglados después, con su prueba. Si el archivo no se puede escribir, el enlace sale igual y el borrado se guarda cuando se pueda, como los demás cambios (EN-14). Prueba: `tests/e2e/en3-ideas.spec.ts`. Informe: `evidencia/E-56.md`.
 
+- 2026-12-30 — **T-313: los enlaces muestran su nombre** (E-147). Criterios de aceptación (escritos antes de construir):
+  1. Al abrir Enlaces con muchos enlaces sin título, sus filas pasan solas de la dirección al título del sitio, de a pocos: nunca más de tres sitios a la vez, ni dos pedidos juntos al mismo.
+  2. Uno que falla, uno que tarda demasiado y uno que no tiene título quedan con su dirección, sin aviso, y no frenan a los demás.
+  3. Al cerrar y volver a abrir Iridium y Enlaces, no se le pide nada otra vez a ningún sitio, tampoco a esos tres.
+  4. Sin internet no se marca ninguno como pedido: al volver la conexión y abrir Enlaces de nuevo, se completan.
+  5. El título que escribió el usuario no cambia, y si lo dejó vacío tampoco se pide.
+  6. Si se cierra Iridium a la mitad, al volver sigue con los que faltaban, sin repetir los que ya estaban guardados.
+  7. Mientras llegan los títulos, la lista no salta: con el mouse sobre una fila y la lista desplazada, esa fila sigue en su lugar; tampoco se mueve con una ficha abierta ni con algo buscado mientras el mouse está encima.
+  8. Mientras llegan, la lista responde: abrir una ficha, buscar y cambiar de filtro andan sin trabas, también con cientos de enlaces.
+  9. El estado, las etiquetas, el resumen y la nota de los enlaces no cambian.
+
+  Lo hecho: cada enlace recuerda cuándo se le pidió el título (`tituloPedido`), y `app/enlaces.ts` › `completarTitulos` pide los que faltan (`diseno-tecnico.md` › Datos y › los pasos de la captura). Con algo buscado y el mouse sobre la lista, lo que llega espera a que el mouse salga; una ficha abierta no suma el renglón del título largo ni cambia el nombre de los enlaces que nombra su resumen hasta reabrirla. Al sitio que no contesta habiendo internet se le prueba una vez más, y nunca más. El evaluador encontró, en la primera vuelta, que volver a entrar antes de 5 segundos sin internet no pedía nada y que la ficha crecía con los nombrados: arreglados y vueltos a mirar. En la segunda, que con la red colgada (no contesta en vez de cortar) tres quedaban como pedidos o los pedidos viejos frenaban a los nuevos: arreglado después, con su prueba en `tests/enlaces.test.ts`, sin otra vuelta. Lo que no anduvo: mirar si Windows dice que hay red no alcanza (una red virtual la da por conectada), por eso se le pregunta a GitHub. Pruebas: `tests/enlaces.test.ts` › los títulos que faltan, `tests/e2e/en5-titulos.spec.ts`; informe, `evidencia/T-313.md`.
+
 ## Calidad (paso 8, 2026-12-22)
 **Historias.** EN-1 a EN-9 ya tenían sus pruebas (`tests/enlaces.test.ts`, `tests/e2e/en1-enlaces.spec.ts`, `en2` y `en3`), sus informes (`evidencia/EN-I1.md` a `EN-I3.md`) y tu prueba (Q-542). Este repaso suma `tests/e2e/en-calidad.spec.ts` (6); otra IA lo comprobó: `evidencia/EN-calidad.md`. Faltaban dos cosas de `ux.md`, hechas ahora: el otro enlace guardado que nombra un resumen, como etiqueta que abre su ficha (EN-3), y **Resumir de nuevo** en «…» (EN-5).
 
@@ -166,5 +180,5 @@
 **Verificado (2026-12-22).** Las seis pruebas de la sección con la app abierta, los tipos y el estilo, bien. De las 2650 y pico pruebas de reglas y disco, una sola no pasó en la tanda grande, por tiempo (`d081-github`, publicar en GitHub); se la repitió sola.
 
 ## Próximo paso
-El nombre de los enlaces en vez de su dirección (T-313). Después, Nada por hacer: lo que surja con el uso entra como un trabajo nuevo.
+Nada por hacer: lo que surja con el uso entra como un trabajo nuevo.
 **Leer antes:** `definicion.md` › Could, si se quiere sumar algo.

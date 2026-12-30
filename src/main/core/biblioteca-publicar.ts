@@ -120,46 +120,73 @@ const DICHO: Record<string, string> = {
   'una clave': 'Tiene algo que parece una clave',
   'una carpeta de otra persona': 'Nombra una carpeta de otra persona. No frena: puede ser de un ejemplo',
 }
+const DE_OTRA = 'una carpeta de otra persona'
 const LARGO_RENGLON = 160
 /** Lo que se ve antes y después de lo encontrado en un renglón largo: una clave puede estar justo después. */
 const ANTES = 50
 const DESPUES = 90
 type Trozo = LoHallado['renglones'][number]
-/** Un renglón para mirarlo: entero, o si es largo, el pedazo donde está lo encontrado (`de` y `a`, letras del texto). */
-function renglon(texto: string, de: number, a: number): Trozo {
-  const inicio = texto.lastIndexOf('\n', de - 1) + 1
-  const fin = texto.indexOf('\n', de)
-  const t = texto.slice(inicio, fin < 0 ? texto.length : fin).trimEnd()
-  const linea = lineaDe(texto, de)
-  if (t.length <= LARGO_RENGLON) return { linea, texto: t.trim() }
-  const desde = Math.max(0, de - inicio - ANTES)
-  const hasta = Math.max(a - inicio + DESPUES, desde + LARGO_RENGLON)
-  return {
-    linea,
-    texto: `${desde > 0 ? '…' : ''}${t.slice(desde, hasta).trim()}${hasta < t.length ? '…' : ''}`,
-  }
+/** Un pedazo de un renglón: de qué letra a qué letra del texto. */
+interface Pedazo {
+  inicio: number
+  desde: number
+  hasta: number
+  fin: number
 }
-/** Los renglones de lo encontrado; si sigue abajo («Contraseña» y la clave en el otro renglón), también ese. */
-function renglonesDe(texto: string, lugares: readonly LugarPrivado[]): Trozo[] {
-  const r: Trozo[] = []
-  const sumar = (x: Trozo) => {
-    if (x.texto && !r.some((y) => y.linea === x.linea && y.texto === x.texto)) r.push(x)
-  }
-  // El que ya se ve en el pedazo de otro no va de nuevo.
-  let visto = -1
-  for (const { desde, hasta } of [...lugares].sort((a, b) => a.desde - b.desde)) {
-    if (r.length >= MAXIMO_RENGLONES) break
-    if (desde < visto) continue
-    const corte = texto.slice(desde, hasta).trimEnd().indexOf('\n')
-    const termina = corte < 0 ? hasta : desde + corte
-    sumar(renglon(texto, desde, termina))
-    if (texto.slice(desde, hasta).includes('\n')) {
-      const abajo = hasta + (/^\s*/.exec(texto.slice(hasta, hasta + 200))?.[0].length ?? 0)
-      sumar(renglon(texto, abajo, abajo))
+/** Un renglón para mirarlo: entero, o si es largo, el pedazo donde está lo encontrado (`de` y `a`, letras del texto). */
+function pedazoDe(texto: string, de: number, a: number): Pedazo {
+  const inicio = texto.lastIndexOf('\n', de - 1) + 1
+  const corte = texto.indexOf('\n', de)
+  const fin = inicio + texto.slice(inicio, corte < 0 ? texto.length : corte).trimEnd().length
+  if (fin - inicio <= LARGO_RENGLON) return { inicio, desde: inicio, hasta: fin, fin }
+  const desde = Math.max(inicio, de - ANTES)
+  return { inicio, desde, hasta: Math.min(fin, Math.max(a + DESPUES, desde + LARGO_RENGLON)), fin }
+}
+/**
+ * Los renglones de lo encontrado; si sigue abajo («Contraseña» y la clave en el otro renglón), también ese.
+ * @param todos lo encontrado de cualquier clase en ese archivo: un renglón con un correo y un enlace roto es uno solo.
+ * @param mostrados los que ya salieron con lo anterior, para no repetirlos.
+ */
+function renglonesDe(
+  texto: string,
+  lugares: readonly LugarPrivado[],
+  todos: readonly LugarPrivado[],
+  mostrados: Set<number>,
+): Trozo[] {
+  const r: Pedazo[] = []
+  // Dos pedazos del mismo renglón que se pisan se muestran como uno solo.
+  const sumar = (x: Pedazo) => {
+    const otro = r.find((y) => y.inicio === x.inicio && x.desde <= y.hasta && y.desde <= x.hasta)
+    if (!otro) {
+      if (x.hasta > x.desde) r.push(x)
+      return
     }
-    visto = termina
+    otro.desde = Math.min(otro.desde, x.desde)
+    otro.hasta = Math.max(otro.hasta, x.hasta)
+  }
+  const suyos: number[] = []
+  for (const l of [...todos].sort((a, b) => a.desde - b.desde)) {
+    const corte = texto.slice(l.desde, l.hasta).trimEnd().indexOf('\n')
+    const donde = [pedazoDe(texto, l.desde, corte < 0 ? l.hasta : l.desde + corte)]
+    if (texto.slice(l.desde, l.hasta).includes('\n')) {
+      const abajo = l.hasta + (/^\s*/.exec(texto.slice(l.hasta, l.hasta + 200))?.[0].length ?? 0)
+      donde.push(pedazoDe(texto, abajo, abajo))
+    }
+    for (const x of donde) {
+      sumar(x)
+      if (lugares.includes(l)) suyos.push(x.desde)
+    }
   }
   return r
+    .filter((x) => !mostrados.has(x.desde) && suyos.some((d) => d >= x.desde && d <= x.hasta))
+    .slice(0, MAXIMO_RENGLONES)
+    .map((x) => {
+      mostrados.add(x.desde)
+      return {
+        linea: lineaDe(texto, x.desde),
+        texto: `${x.desde > x.inicio ? '…' : ''}${texto.slice(x.desde, x.hasta).trim()}${x.hasta < x.fin ? '…' : ''}`,
+      }
+    })
 }
 const MAXIMO_RENGLONES = 6
 
@@ -182,17 +209,24 @@ function tapar(texto: string, reglas: readonly ReglaPrivada[]): string {
 
 /** Dónde está lo mal escrito, si es algo que está y no algo que falta: el dato de arriba, o el enlace que no lleva a nada. */
 function dondeEsta(texto: string, p: { linea: number | null; texto: string }): number | null {
-  const lineas = texto.split('\n')
+  // Lo de un bloque de código es un ejemplo, no el enlace; tapado mide lo mismo.
+  const lineas = texto.replace(/^```[\s\S]*?^```/gm, (b) => b.replace(/[^\n]/g, ' ')).split('\n')
   const lugar = (i: number, que = '') =>
     lineas.slice(0, i).reduce((n, l) => n + l.length + 1, 0) + Math.max(0, (lineas[i] ?? '').indexOf(que))
   if (p.linea) return lugar(p.linea - 1)
   const dato = /^\*\*[^*]+:\*\*/.exec(p.texto)?.[0]
   const nombrado = /^(?:enlaza a|nombra) `([^`]+)`/.exec(p.texto)?.[1]
+  const escrito =
+    nombrado && ['(', '`'].map((s) => s + nombrado).find((x) => lineas.some((l) => l.includes(x)))
   const titulo = /^termina con `([^`]+)`/.exec(p.texto)?.[1]
   const i = lineas.findIndex((l) =>
-    dato ? l.startsWith(dato) : nombrado ? l.includes(nombrado) : titulo !== undefined && l === titulo,
+    dato
+      ? l.startsWith(dato)
+      : nombrado
+        ? l.includes(escrito || nombrado)
+        : titulo !== undefined && l === titulo,
   )
-  return i < 0 ? null : lugar(i, nombrado)
+  return i < 0 ? null : lugar(i, escrito || nombrado)
 }
 const enLineas = (l: readonly number[]) =>
   l.length === 1 ? `la línea ${l[0]}` : `las líneas ${l.slice(0, -1).join(', ')} y ${l.at(-1)}`
@@ -234,14 +268,35 @@ export async function repasarBiblioteca(p: ParaRepasar): Promise<Hallado[]> {
         true,
         `Su nombre no sirve para publicarla: va sin espacios ni tildes, en la carpeta de su área (${EXTENSIONES_BIBLIOTECA.join(', ')})`,
       )
-  for (const x of malEscritas(p.textos)) {
+  const privados = new Map<string, LugarPrivado[]>()
+  for (const [ruta, texto] of p.textos) {
+    await p.respiro?.()
+    privados.set(ruta, lugaresPrivados(texto, reglas))
+  }
+  const malas = malEscritas(p.textos).map((x) => {
+    const lugar = dondeEsta(p.textos.get(x.archivo) ?? '', x)
+    return { ...x, lugar, lugares: lugar === null ? [] : [{ que: '', desde: lugar, hasta: lugar }] }
+  })
+  const mostrados = new Map<string, Set<number>>()
+  // Lo que frena y lo que avisa van en tarjetas aparte: cada una muestra sus renglones.
+  const ver = (ruta: string, frena: boolean, lugares: readonly LugarPrivado[]) => {
+    const clave = `${frena} ${ruta}`
+    const ya = mostrados.get(clave) ?? new Set<number>()
+    mostrados.set(clave, ya)
+    const todos = [
+      ...(frena ? malas.filter((m) => m.archivo === ruta).flatMap((m) => m.lugares) : []),
+      ...(privados.get(ruta) ?? []).filter((l) => (l.que !== DE_OTRA) === frena),
+    ]
+    return renglonesDe(p.textos.get(ruta) ?? '', lugares, todos, ya)
+  }
+  for (const x of malas) {
     const texto = p.textos.get(x.archivo) ?? ''
-    const lugar = dondeEsta(texto, x)
+    const { lugar } = x
     sumar(
       x.archivo,
       true,
       `Está mal escrita${lugar === null ? '' : `, en la línea ${lineaDe(texto, lugar)}`}: ${tapar(sinMarcas(x.texto), reglas)}`,
-      lugar === null ? [] : renglonesDe(texto, [{ que: '', desde: lugar, hasta: lugar }]),
+      ver(x.archivo, true, x.lugares),
     )
   }
   for (const ruta of p.fijas)
@@ -249,8 +304,7 @@ export async function repasarBiblioteca(p: ParaRepasar): Promise<Hallado[]> {
       sumar(ruta, true, 'No está, y el framework la nombra: recupérala de sus versiones')
 
   for (const [ruta, texto] of p.textos) {
-    await p.respiro?.()
-    const lugares = lugaresPrivados(texto, reglas)
+    const lugares = privados.get(ruta) ?? []
     for (const que of new Set(lugares.map((l) => l.que))) {
       const suyos = lugares.filter((l) => l.que === que)
       const lineas = [...new Set(suyos.map((l) => lineaDe(texto, l.desde)))].sort((a, b) => a - b)
@@ -258,9 +312,9 @@ export async function repasarBiblioteca(p: ParaRepasar): Promise<Hallado[]> {
       const [antes = dicho, ...resto] = dicho.split('. ')
       sumar(
         ruta,
-        que !== 'una carpeta de otra persona',
+        que !== DE_OTRA,
         [`${antes}, en ${enLineas(lineas)}`, ...resto].join('. '),
-        renglonesDe(texto, suyos),
+        ver(ruta, que !== DE_OTRA, suyos),
       )
     }
     for (const { que } of loPrivado(ruta, reglas))

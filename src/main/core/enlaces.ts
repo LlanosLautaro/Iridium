@@ -329,6 +329,39 @@ export function ponerTitulo(a: ArchivoEnlaces, id: string, titulo: string): Arch
   return reemplazar(a, { ...e, titulo: t })
 }
 
+/**
+ * Los que muestran su dirección y a los que nunca se les pidió el título (T-313): primero los que están a la vista y
+ * después los del historial, cada grupo en el orden de la lista. Uno que el usuario dejó sin título es suyo: no entra.
+ */
+export function sinPedirTitulo(a: ArchivoEnlaces): Enlace[] {
+  const faltan = a.enlaces.filter((e) => !e.titulo && !e.tituloPedido && !e.deUsuario.includes('titulo'))
+  return [...faltan.filter((e) => !enHistorial(e)), ...faltan.filter(enHistorial)]
+}
+
+/** El sitio de una dirección, para no pedirle dos cosas a la vez. */
+export function sitioParaPedir(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+/**
+ * Lo que contestó el sitio (null: falló o no tiene título) y que ya se le pidió. `cambio` no avanza: no es algo que haya
+ * tocado el usuario, y no le tiene que ganar a lo de otra PC.
+ */
+export function anotarTituloPedido(
+  a: ArchivoEnlaces,
+  id: string,
+  titulo: string | null,
+  ahora: number,
+): ArchivoEnlaces {
+  const n = titulo ? ponerTitulo(a, id, titulo) : a
+  const e = n.enlaces.find((x) => x.id === id)
+  return e ? reemplazar(n, { ...e, tituloPedido: fechaDe(ahora) }) : a
+}
+
 /** Los pasos que se pueden dar (EN-11). Volver a por ver y Borrar del todo van aparte. */
 export function sePuede(desde: EstadoEnlace, hacia: EstadoEnlace): boolean {
   if (desde === hacia) return false
@@ -428,6 +461,14 @@ export function proyectoPorNombre(
   return iguales.length === 1 ? (iguales[0] ?? null) : null
 }
 
+/** El que gana al juntar, con el título del sitio que ya había conseguido el otro (T-313): no mueve su `cambio`. */
+function conTituloDe(gana: Enlace, otro: Enlace): Enlace {
+  const titulo = gana.titulo ?? (gana.deUsuario.includes('titulo') ? null : otro.titulo)
+  const tituloPedido = gana.tituloPedido ?? otro.tituloPedido
+  if (titulo === gana.titulo && tituloPedido === gana.tituloPedido) return gana
+  return { ...gana, titulo, ...(tituloPedido ? { tituloPedido } : {}) }
+}
+
 /**
  * Junta lo de esta PC con lo que llegó al disco (otra PC que sincroniza la carpeta Ideas, diseño técnico › Datos):
  * enlace por enlace gana el `cambio` más nuevo; los que solo están en uno quedan, salvo que este los haya borrado
@@ -442,7 +483,8 @@ export function juntar(
   for (const d of disco.enlaces) {
     if (borrados.has(d.id)) continue
     const l = porId.get(d.id)
-    if (!l || d.cambio > l.cambio) porId.set(d.id, d)
+    if (!l) porId.set(d.id, d)
+    else porId.set(d.id, d.cambio > l.cambio ? conTituloDe(d, l) : conTituloDe(l, d))
   }
   // Una etiqueta que acá se renombró o se juntó no vuelve con lo de la otra PC, y al revés (EN-15).
   const antesDe = (c: ClaseEtiqueta, l: 'tipos' | 'temas') => {

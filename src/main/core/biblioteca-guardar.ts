@@ -13,7 +13,7 @@ import {
   sinBom,
 } from './biblioteca.ts'
 import { rutaDeBiblioteca } from './biblioteca-cambios.ts'
-import { deMuestra, REGLAS_DE_CLAVE, REGLAS_EN_DUDA } from './claves.ts'
+import { deMuestra, esPalabraComun, palabrasConocidas, REGLAS_DE_CLAVE, REGLAS_EN_DUDA } from './claves.ts'
 import { type Privado, proyectosDistintivos, reglasDeRepaso } from './repaso.ts'
 
 /** Lo que pide una IA, ya entendido. */
@@ -221,12 +221,14 @@ const formasDe = (nombre: string): string[] => {
 /**
  * Lo que no puede decir una entrada, porque llega a todos los proyectos y se puede publicar (D-082, D-430): lo del repaso
  * de lo que se publica y, además, cualquier ruta de una PC, cualquier correo y más formas de clave.
- * @param comunes lo ya publicado: un nombre de proyecto que aparece ahí es una palabra común («Scripts»).
+ * @param comunes lo ya publicado: un nombre de proyecto que aparece ahí es una palabra común («Scripts»), y una palabra
+ *   suelta de ahí no es una clave («clave: velocidad»). Al publicar, sola en su renglón, igual frena.
  * @param o `enDuda`, al publicar: también lo que podría ser una clave. Una carpeta de otra persona va aparte, porque
  *   suele ser de un ejemplo y ahí solo avisa.
  */
 export function reglasPrivadas(p: Privado, comunes: string, o: { enDuda?: boolean } = {}): ReglaPrivada[] {
   const proyectos = proyectosDistintivos(p.proyectos, comunes).flatMap(formasDe)
+  const conocidas = palabrasConocidas(comunes)
   const nombres: Record<string, string> = {
     'carpeta-proyectos': 'una ruta de la PC',
     'carpeta-usuario': 'una ruta de la PC',
@@ -258,15 +260,25 @@ export function reglasPrivadas(p: Privado, comunes: string, o: { enDuda?: boolea
     {
       // Sin los de ejemplo, el `git@` de una dirección de git ni `icono@2x.png`.
       que: 'un correo',
-      // Ni el final de una dirección con usuario y clave: `https://usuario:contraseña@servidor.com`.
-      re: /(?<![\w.+-])(?<!:\/\/[^\s/@]{0,200}:[^\s/@]{0,200})(?!git@)[\w.+-]+@(?!(?:[\w-]+\.)*(?:example|ejemplo)\.[a-z]+)(?:[\w-]+\.)+(?!(?:png|jpe?g|webp|svg|gif|avif)\b)[a-z]{2,}\b/gi,
+      re: /(?<![\w.+-])(?!git@)[\w.+-]+@(?!(?:[\w-]+\.)*(?:example|ejemplo)\.[a-z]+)(?:[\w-]+\.)+(?!(?:png|jpe?g|webp|svg|gif|avif)\b)[a-z]{2,}\b/gi,
+      // Ni el final de una dirección con usuario y clave: `https://usuario:contraseña@servidor.com`. Se mira después de
+      // encontrarlo: antes, un texto largo sin espacios tardaba segundos.
+      vale: (m) =>
+        !/:\/\/[^\s/@]{0,200}:[^\s/@]{0,200}$/.test(
+          (m.input ?? '').slice(Math.max(0, (m.index ?? 0) - 410), m.index),
+        ),
     },
     {
       // De red: `\\\\servidor\\carpeta`. `~/` y `%APPDATA%` sí van: son de cualquiera y no dicen de quién es la PC.
       que: 'una ruta de la PC',
       re: /(?<![\\\w])\\\\[\w-]+\$?\\[\w$.-]+/g,
     },
-    ...[...REGLAS_DE_CLAVE, ...(o.enDuda ? REGLAS_EN_DUDA : [])].map((r) => ({ que: 'una clave', ...r })),
+    ...[...REGLAS_DE_CLAVE, ...(o.enDuda ? REGLAS_EN_DUDA : [])].map(({ re, vale }) => ({
+      que: 'una clave',
+      re,
+      vale: (m: RegExpMatchArray) =>
+        (!vale || vale(m, conocidas)) && (!!o.enDuda || !esPalabraComun(m, conocidas)),
+    })),
   ]
   if (!o.enDuda) return reglas
   const deOtra = (m: RegExpMatchArray) => {
