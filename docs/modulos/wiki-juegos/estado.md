@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. La cuarta está hecha: la lluvia y la nieve (E-135), el fuego con el humo y las explosiones (E-136) y los mapas por género (E-137); falta repasar esta última.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. La cuarta está hecha: la lluvia y la nieve (E-135), el fuego con el humo y las explosiones (E-136) y los mapas por género (E-137). También está repasada. Sigue la quinta, de a una: la música que cambia (E-139), provocar cada emoción (E-140) y la vida diaria de los personajes (E-141).
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -58,6 +58,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I7 | La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378) | hecho |
 | WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | hecho |
 | WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | hecho |
+| WJ-I10 | La quinta tanda: la música que cambia, provocar cada emoción, la vida diaria de los personajes (T-378) | en curso |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -202,6 +203,11 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Los mapas por género (E-137, 2026-12-30):** `juegos/mapas-por-genero.md`, con su evaluador (`docs/evidencia/E-137.md`, dos vueltas; lo de los criterios 3 y 5 se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: la norma de circuitos de la FIA se baja por `fia.com/file/51951/download`; la wiki de Stardew Valley y fandom rechazan la lectura. Queda flojo: casi ningún género tiene distancias publicadas, y terror, granja y rol van casi sin medidas.
 
+**El repaso de la tanda (2026-12-30, el chat del proyecto):** las tres contestan lo que se les pidió. Lo corregido después de cada evaluador se leyó en la página y está: en la lluvia, las marcas de cada ejemplo de las reglas, *Slime Rancher 2* y las 8 capas; en los mapas, las cinco marcas de deducción y el cuadro de medidos sin las tres filas que no eran de un mapa. El cuadro por género de `niveles.md` se deja: tiene reglas y casos que la página nueva no repite, y ella lo enlaza por su nombre. Flojo en las tres: celular y granja; y casi nadie publica medidas de sus mapas.
+
+### WJ-I10 — La quinta tanda de temas
+**Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
+
 ## Próximo paso
-La cuarta tanda de temas (T-378) está hecha: lluvia y nieve, fuego, humo y explosiones, y mapas por género. El chat del proyecto repasa los mapas por género (lo corregido después del evaluador) y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la música que cambia, los demás efectos, provocar cada emoción y la vida diaria de los personajes.
+La quinta tanda de temas (T-378), de a una: la música que cambia (E-139), provocar cada emoción (E-140) y la vida diaria de los personajes (E-141). Al terminar, el chat del proyecto las repasa y elige las que siguen; de lo pedido por su nombre quedan, entre otros, la inmersión, los demás efectos, los sonidos por familia y los estilos de arte. Dónde se escribe cada página, en `plan.md` › En qué orden y cuántas a la vez.
 **Leer antes:** `plan.md`.
