@@ -166,6 +166,7 @@ export const ORDEN_DE_ENTRADAS: readonly string[] = [
   'juegos/ia-de-personajes.md',
   'juegos/ia-de-combate.md',
   'juegos/naturaleza-y-sistemas.md',
+  'juegos/viento-y-tormenta.md',
   'juegos/sonido-y-tension.md',
   'juegos/sonidos-realistas.md',
   'juegos/impacto-de-balas-y-golpes.md',
