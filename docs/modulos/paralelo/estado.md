@@ -206,6 +206,14 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-396 — La ruedita verde de un encargo que espera (2026-12-30, E-129)
+Los criterios, los del encargo, escritos antes de construir:
+- En Frentes, al abrir un frente cuyo encargo solo espera que termine un programa lanzado con `correr`, su parte («Prepararlo en su copia» u otra) lleva el reloj gris y no hay ninguna ruedita verde.
+- Al terminar el programa y seguir su IA, la ruedita verde vuelve sola a esa parte.
+- Con la IA escribiendo, también si su programa corre a la vez, la parte lleva la ruedita verde.
+- Un encargo que espera un turno (la carpeta, el motor, las pruebas) lleva el reloj gris en su parte y ninguna ruedita verde.
+- Con algo que la IA dejó de fondo, la parte lleva el reloj gris, igual que antes.
+
 ### Los motivos de la lista, comprobados (2026-12-30, T-339, E-124)
 Los criterios, escritos antes de tocar nada. Todo en proyectos de prueba, con la lista (`frentes_ver` y `repartir`) y el control de formatos sobre los mismos documentos:
 1. Un paso `depende` que espera dos o tres cosas, con solo algunas hechas o llegadas, nunca sale como que ya no espera nada; la lista dice cuáles ya están.
