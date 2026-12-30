@@ -2221,3 +2221,7 @@ En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, 
 ## T-405 — El evaluador de fondo no queda vacío
 Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
 Al abrir una conversación guardada, un subagente que trabajó de fondo (el evaluador casi siempre) sale solo con su nombre: ni lo que dijo, ni sus pasos, ni su respuesta. Claude Code guarda su final en un aviso aparte y no en el resultado de la herramienta, que es lo único que lee Iridium.
+
+## T-406 — Lo hablado antes del resumen se pierde
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: T-405
+Al reabrir algunas conversaciones que Claude Code resumió, se ve solo desde el resumen: lo de antes no aparece, aunque está guardado. Pasa cuando al resumir conserva el último mensaje de la IA: `antesDelResumen` (`src/main/motor/sdk.ts`) se encuentra con ese, que ya está en el historial, y deja de buscar hacia atrás. Visto en dos conversaciones reales (E-168). El arreglo: seguir de largo por los que ya están, con una prueba en `tests/t309-resumir.test.ts`.
