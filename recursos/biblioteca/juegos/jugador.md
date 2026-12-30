@@ -54,7 +54,7 @@ Para juegos, Jonathan Frome [separa cuatro clases](https://dl.digra.org/index.ph
 También distingue al que **observa** del que **actúa**, que cambia lo que pasa. **Deducción:** orgullo, culpa y vergüenza piden lo segundo.
 
 ### Con qué se provoca cada una
-Ninguna receta asegura una emoción: es lo que hicieron juegos concretos.
+Ninguna receta asegura una emoción: es lo que hicieron juegos concretos. A fondo, cómo prepararla, qué la rompe y un orden para diseñar un momento: [Provocar emociones](juegos/provocar-emociones.md).
 
 | Emoción | Con qué | Ejemplo |
 |---|---|---|
@@ -174,16 +174,7 @@ También se apega uno por medio del **avatar** (la figura que se maneja), de per
 - El orden de trabajo, «qué la arma» y varios consejos son deducción.
 
 ## Temas que faltan
-- Tensión: cómo se avisa, se estira y se descarga, medido en varios juegos.
-- Miedo y susto: qué asusta, cómo no se gasta y qué defensas quitar.
-- Alegría y humor: qué hace reír a solas y en grupo.
-- Orgullo: qué dificultad y qué señal convierten un logro en triunfo.
-- Tristeza: cómo se prepara una pérdida para que duela, con entrevistas.
-- Ternura: cómo se logra apego por un compañero o una mascota.
-- Culpa: qué hace que el jugador se sienta responsable y no forzado.
-- Sorpresa: qué se puede ocultar, cuánto y cuántas veces.
-- Calma: qué quitar para que nada apremie.
-- Asombro: cómo dar escala y misterio.
+- Cada emoción a fondo, con casos y medidas: lo que sigue a [Provocar emociones](juegos/provocar-emociones.md), que lista qué le falta a cada una.
 - Inmersión y presencia: qué las arma y las rompe en pantalla y en realidad virtual, con casos medidos.
 - Motivación y tipos de jugadores: los modelos frente a frente, para qué sirve cada uno y qué cambia entre culturas.
 - Atención, memoria y percepción: cuánto cabe en pantalla a la vez, señales que se ven y que se pierden.

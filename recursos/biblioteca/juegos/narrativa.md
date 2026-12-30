@@ -54,7 +54,7 @@ Las palabras no se usan igual en todos lados. Para trabajar (**deducción**):
 | Transmedia | Contar una ficción entre varios medios |
 
 ## Para qué está en un juego
-Da un porqué a lo que se hace, orienta, hace que importe alguien y deja recuerdo (**deducción**). Cómo se provocan las emociones es de [El jugador](juegos/jugador.md). Si va en un juego se discutió mucho: Henry Jenkins cuenta la pelea entre quienes estudiaban [las reglas](juegos/estudio-de-juegos.md) y quienes estudiaban los relatos, cita a Costikyan («la historia es la antítesis del juego») y propone que no todos los juegos cuentan y que los que cuentan [lo hacen de otra manera](https://electronicbookreview.com/essay/game-design-as-narrative-architecture/), sobre todo con el espacio.
+Da un porqué a lo que se hace, orienta, hace que importe alguien y deja recuerdo (**deducción**). Cómo se provoca cada emoción, con casos, es de [Provocar emociones](juegos/provocar-emociones.md). Si va en un juego se discutió mucho: Henry Jenkins cuenta la pelea entre quienes estudiaban [las reglas](juegos/estudio-de-juegos.md) y quienes estudiaban los relatos, cita a Costikyan («la historia es la antítesis del juego») y propone que no todos los juegos cuentan y que los que cuentan [lo hacen de otra manera](https://electronicbookreview.com/essay/game-design-as-narrative-architecture/), sobre todo con el espacio.
 
 ## Tema, conflicto, ritmo y punto de vista
 - **Conflicto.** Para Skolnick la historia [necesita conflicto](https://emshort.blog/2017/07/04/video-game-storytelling-evan-skolnick/). Puede ser contra alguien, contra el mundo o contra uno mismo. En un juego, **deducción:** conviene que el conflicto de la historia sea el mismo que se juega.
