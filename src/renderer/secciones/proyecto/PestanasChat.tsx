@@ -138,10 +138,10 @@ export function PestanasChat({ proyecto, actual }: { proyecto: string; actual: s
   const frentes = ordenar(sueltas, fijas)
   const abierta = [director, ...frentes].find((p) => p.abierta) ?? director
 
-  // Lo que llega a la que se está viendo ya se lee.
+  // Lo que llega a la que se está viendo ya se lee, también mientras trabaja: al salir no vuelve a decirlo (T-399).
   useEffect(() => {
-    if (abierta.leer && abierta.marca !== 'trabaja') moverChats([abierta.ruta], { visto: Date.now() })
-  }, [abierta.leer, abierta.marca, abierta.ruta, moverChats])
+    if (abierta.leer) moverChats([abierta.ruta], { visto: Date.now() })
+  }, [abierta.leer, abierta.ruta, moverChats])
 
   // Abrir una cerrada (Ver en paralelo) la trae de vuelta: se queda aunque después se mire otra.
   useEffect(() => {

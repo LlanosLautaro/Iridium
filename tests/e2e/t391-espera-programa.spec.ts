@@ -378,6 +378,13 @@ test('trabajar y esperar se ven aunque haya algo sin leer, y el punto llega al t
   await expect(cierra('Mapa')).toHaveCount(0)
   await expect(cierra('Misiones')).toHaveCount(1)
 
+  // Leída mientras trabaja, al salir no vuelve a decir que falta leerla.
+  await pestana(win, 'Armas').click()
+  await expect(pestana(win, 'Armas')).toHaveAttribute('aria-label', 'Armas, trabajando')
+  await pestana(win, 'Director').click()
+  await expect(pestana(win, 'Director')).toHaveAttribute('aria-selected', 'true')
+  await expect(pestana(win, 'Armas')).toHaveAttribute('aria-label', 'Armas, trabajando')
+
   // Al terminar lo que esperaba, aparece el punto solo.
   await expect(marca('Mapa').locator('.punto')).toHaveCount(1, { timeout: 60_000 })
   await expect(pestana(win, 'Mapa')).toHaveAttribute('aria-label', 'Mapa, sin leer')
