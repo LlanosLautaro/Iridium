@@ -1,0 +1,163 @@
+Cada paso de prueba, con lo que dicen la lista y el control. «espero» es lo que corresponde leyendo el paso: L, ya no espera nada; E, todavía espera algo dicho en palabras (vale «depende» o «puede que todavía espere»); C, espera algo con código que falta (tiene que decir «depende»); Q, espera una pregunta. «<<MAL», la lista dice otra cosa; «<<DUDA», ya no espera nada y la lista dice que no lo puede comprobar; «<<DISTINTO», la lista y el control no coinciden.
+
+=== hito 10 — Operación — en curso
+
+[6] (chico, depende; cuando Armas haga AR-I1)
+   espero: L
+   lista: «Paso 1» → lo que esperaba ya no lo frena: cuando Armas haga AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+   control: «Paso 1 (cuando Armas haga)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[7] (chico, depende; cuando esté AR-I1 del frente Armas)
+   espero: L
+   lista: «Paso 2» → lo que esperaba ya no lo frena: cuando esté AR-I1 «El cargador» (ya hecha) del frente Armas. Falta que la IA lo anote en su ruta.
+   control: «Paso 2 (cuando esté del frente Armas)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[8] (chico, depende; después de AR-I1 y AR-I3 de Armas)
+   espero: C
+   lista: «Paso 3» → depende de otra cosa: después de AR-I1 «El cargador» (ya hecha) y AR-I3 «El arco» de Armas.
+   control: —
+
+[9] (chico, depende; cuando Armas termine AR-I1 y T-8)
+   espero: C
+   lista: «Paso 4» → depende de otra cosa: cuando Armas termine AR-I1 «El cargador» (ya hecha) y T-8 «Guardar partidas».
+   control: —
+
+[10] (chico, depende; cuando Armas termine AR-I2)
+   espero: C
+   lista: «Paso 5» → depende de otra cosa: cuando Armas termine AR-I2 «La mira, por dentro» (hecha solo en parte).
+   control: —
+
+[11] (chico, depende; cuando en Armas esté AR-I1)
+   espero: L
+   lista: «Paso 6» → lo que esperaba ya no lo frena: cuando en Armas esté AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+   control: «Paso 6 (cuando en Armas esté)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[12] (chico, depende; cuando Armas tenga AR-I1)
+   espero: L <<DUDA
+   lista: «Paso 7» → puede que todavía espere algo, y eso Iridium no lo puede comprobar: cuando Armas tenga AR-I1 «El cargador» (ya hecha).
+   control: —
+
+[13] (chico, depende; cuando esté la espada, AR-I7)
+   espero: L
+   lista: «Paso 8» → lo que esperaba ya no lo frena: cuando esté la espada, AR-I7 «La espada» (ya hecha). Falta que la IA lo anote en su ruta.
+   control: «Paso 8 (cuando esté la espada)» es `depende`, pero lo que espera (AR-I7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[14] (chico, depende; cuando esté AR-I9)
+   espero: C
+   lista: «Paso 9» → depende de otra cosa: cuando esté AR-I9.
+   control: —
+
+[15] (chico, depende; cuando esté AR-I10)
+   espero: L
+   lista: «Paso 10» → lo que esperaba ya no lo frena: cuando esté AR-I10 «El casco» (ya hecha). Falta que la IA lo anote en su ruta.
+   control: «Paso 10 (cuando esté)» es `depende`, pero lo que espera (AR-I10) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[16] (chico, depende; cuando esté AR-I11)
+   espero: E
+   lista: «Paso 11» → puede que todavía espere algo, y eso Iridium no lo puede comprobar: cuando esté AR-I11 (la nombra un paso hecho).
+   control: —
+
+[17] (chico, depende; cuando esté el escudo, AR-I8)
+   espero: C
+   lista: «Paso 12» → depende de otra cosa: cuando esté el escudo, AR-I8 «El escudo».
+   control: —
+
+[18] (chico, depende; cuando esté AR-I12)
+   espero: C
+   lista: «Paso 13» → depende de otra cosa: cuando esté AR-I12 «La capa».
+   control: —
+
+[19] (chico, depende; después de T-7 de Armas)
+   espero: L
+   lista: «Paso 14» → lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho) de Armas. Falta que la IA lo anote en su ruta.
+   control: «Paso 14 (después de de Armas)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[20] (chico, depende; después de AR-I1 y lo de Armas)
+   espero: E
+   lista: «Paso 15» → puede que todavía espere algo, y eso Iridium no lo puede comprobar: después de AR-I1 «El cargador» (ya hecha) y lo de Armas.
+   control: —
+
+[21] (chico, depende; después de AR-I1, AR-I6 y AR-I7)
+   espero: L
+   lista: «Paso 16» → lo que esperaba ya no lo frena: después de AR-I1 «El cargador» (ya hecha), AR-I6 «Construir la soga» (ya hecha) y AR-I7 «La espada» (ya hecha). Falta que la IA lo anote en su ruta.
+   control: «Paso 16 (después de, y)» es `depende`, pero lo que espera (AR-I1, AR-I6, AR-I7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+=== La ruta de Armas y sus iteraciones
+# Estado del módulo: Armas
+
+## Ruta
+- [x] El cargador (AR-I1, chico, sola)
+- [x] La mira, por dentro (AR-I2, chico)
+- [ ] La mira, lo que se ve (AR-I2, chico, sola)
+- [ ] El arco (AR-I3, chico, sola)
+- [-] La honda (AR-I4)
+- [x] La mochila, en Armas (AR-I5, chico)
+- [x] AR-I6: construir la soga
+- [x] Diseñar lo que hace falta antes de AR-I8
+- [x] Preparar lo que usa AR-I11
+- [ ] Afinar el filo (chico, depende; cuando esté AR-I1)
+
+## Progreso de iteraciones
+| ID | Iteración | Estado |
+|---|---|---|
+| AR-I1 | El cargador | hecho |
+| AR-I7 | La espada | hecho |
+| AR-I8 | El escudo | pendiente |
+| AR-I10 | El casco | hecho (probado en Q-5, todo bien) |
+| AR-I12 | La capa | en curso |
+
+=== La lista entera
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-6» (Mapa, chico; de docs/respuestas/Q-6.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «La mira, lo que se ve» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+4. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mochila, en Mapa» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 5): depende de otra cosa: cuando haya un juego.
+- «Paso 1» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 6): lo que esperaba ya no lo frena: cuando Armas haga AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Paso 2» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 7): lo que esperaba ya no lo frena: cuando esté AR-I1 «El cargador» (ya hecha) del frente Armas. Falta que la IA lo anote en su ruta.
+- «Paso 3» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): depende de otra cosa: después de AR-I1 «El cargador» (ya hecha) y AR-I3 «El arco» de Armas.
+- «Paso 4» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 9): depende de otra cosa: cuando Armas termine AR-I1 «El cargador» (ya hecha) y T-8 «Guardar partidas».
+- «Paso 5» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 10): depende de otra cosa: cuando Armas termine AR-I2 «La mira, por dentro» (hecha solo en parte).
+- «Paso 6» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11): lo que esperaba ya no lo frena: cuando en Armas esté AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Paso 7» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 12): puede que todavía espere algo, y eso Iridium no lo puede comprobar: cuando Armas tenga AR-I1 «El cargador» (ya hecha).
+- «Paso 8» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 13): lo que esperaba ya no lo frena: cuando esté la espada, AR-I7 «La espada» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Paso 9» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 14): depende de otra cosa: cuando esté AR-I9.
+- «Paso 10» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 15): lo que esperaba ya no lo frena: cuando esté AR-I10 «El casco» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Paso 11» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 16): puede que todavía espere algo, y eso Iridium no lo puede comprobar: cuando esté AR-I11 (la nombra un paso hecho).
+- «Paso 12» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 17): depende de otra cosa: cuando esté el escudo, AR-I8 «El escudo».
+- «Paso 13» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 18): depende de otra cosa: cuando esté AR-I12 «La capa».
+- «Paso 14» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 19): lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho) de Armas. Falta que la IA lo anote en su ruta.
+- «Paso 15» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 20): puede que todavía espere algo, y eso Iridium no lo puede comprobar: después de AR-I1 «El cargador» (ya hecha) y lo de Armas.
+- «Paso 16» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 21): lo que esperaba ya no lo frena: después de AR-I1 «El cargador» (ya hecha), AR-I6 «Construir la soga» (ya hecha) y AR-I7 «La espada» (ya hecha). Falta que la IA lo anote en su ruta.
+- «El arco» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «La mira, lo que se ve», que todavía no está hecho.
+- «Afinar el filo» (Armas, chico; de docs/modulos/armas/estado.md, línea 13): lo que esperaba ya no lo frena: cuando esté AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Los sonidos» (Núcleo, sin tamaño; de docs/trabajo.md, línea 15): nadie anotó si es chico, mediano o grande.
+
+=== El control entero
+Con framework.
+- [preguntas] docs/estado.md:30 — Q-4: falta marcar la opción (recomendada)
+- [preguntas] docs/estado.md:30 — Q-4: las opciones A, B no dicen qué cambia: cada una en su renglón, `A) Texto — lo que hace la IA después y lo que se gana o se pierde`
+- [preguntas] docs/estado.md:28 — Q-4: una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)
+- [preguntas] docs/estado.md:33 — Q-6: falta marcar la opción (recomendada)
+- [preguntas] docs/estado.md:33 — Q-6: las opciones A, B no dicen qué cambia: cada una en su renglón, `A) Texto — lo que hace la IA después y lo que se gana o se pierde`
+- [preguntas] docs/estado.md:31 — Q-6: una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)
+- [evidencia] docs/evidencia/Q-7.md — falta «**Quién:**»: otra IA (cuál) o «la misma IA» si no se pudo abrir otra, para que el usuario sepa cuánto confiar
+- [evidencia] docs/evidencia/Q-7.md — falta «**Gasto:**»: lo que costó cada pasada del evaluador, `52 mil tokens en 9 min` (las vueltas separadas por « · »), o `sin medir` y por qué
+- [evidencia] docs/evidencia/Q-7.md — no tiene criterios: uno por renglón, `- [x] Lo que se comprobó — `evidencia/…/captura.png``
+- [campos] docs/estado.md — falta `**Última actualización:** AAAA-MM-DD`
+- [ruta] docs/modulos/armas/estado.md:13 — «Afinar el filo (cuando esté)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:6 — «Paso 1 (cuando Armas haga)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:7 — «Paso 2 (cuando esté del frente Armas)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:11 — «Paso 6 (cuando en Armas esté)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:13 — «Paso 8 (cuando esté la espada)» es `depende`, pero lo que espera (AR-I7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:15 — «Paso 10 (cuando esté)» es `depende`, pero lo que espera (AR-I10) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:19 — «Paso 14 (después de de Armas)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:21 — «Paso 16 (después de, y)» es `depende`, pero lo que espera (AR-I1, AR-I6, AR-I7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [toca] docs/modulos/armas/estado.md — al frente le falta `**Toca:**` en su cabecera: las carpetas y archivos que suele cambiar, entre comillas invertidas y separados por « · », o «nada fuera de su carpeta» (así Iridium sabe con qué frentes puede ir a la vez)
+- [toca] docs/modulos/mapa/estado.md — al frente le falta `**Toca:**` en su cabecera: las carpetas y archivos que suele cambiar, entre comillas invertidas y separados por « · », o «nada fuera de su carpeta» (así Iridium sabe con qué frentes puede ir a la vez)
+20 avisos.
+Leído en 11 ms y revisado en 32 ms (8 documentos).

@@ -41,7 +41,7 @@ import {
   mirarEspera,
   origenDeFrente,
   type PasoRuta,
-  sinEsperaEnElTexto,
+  sinEsperaSuelta,
   textoSinCodigos,
 } from '../core/ruta'
 import {
@@ -617,7 +617,7 @@ function loQueYaEsta(d: DocumentosProyecto, preguntas: PreguntaNueva[], hito: nu
 
 /** El texto de un paso; en uno `depende`, sin el paréntesis con lo que espera, que va en su motivo. */
 const sinLoQueEspera = (p: PasoRuta) =>
-  (p.depende && !p.sola ? sinEsperaEnElTexto(p.texto.replace(/\s*\([^()]*\)\s*$/, '')) : p.texto) || p.texto
+  (p.depende && !p.sola ? sinEsperaSuelta(p.texto.replace(/\s*\([^()]*\)\s*$/, '')) : p.texto) || p.texto
 
 const codigosDe = (p: PasoRuta) => [...p.trabajo, ...(p.iteracion ? [p.iteracion] : [])]
 

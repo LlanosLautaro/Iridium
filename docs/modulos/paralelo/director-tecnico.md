@@ -52,7 +52,8 @@ La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué
   - **No está:** una iteración con un paso hecho y otro por hacer, que se muestra «hecha solo en parte».
   - **Otra cosa dicha en palabras** Iridium no la puede comprobar. Si lo que nombra ya está, la lista contesta «puede que todavía espere algo» (`sin-saber`) y el control no avisa: ninguno afirma lo que no sabe. Ante la duda se elige eso, porque sacar un `depende` de más haría empezar un paso antes de tiempo. Las palabras que son el título o el frente de lo nombrado («el cielo, CL-I1») no cuentan como otra cosa.
   - **Una iteración sin paso propio** se busca en la tabla de iteraciones de su frente. Si solo la menciona un paso hecho, queda en duda.
-  - **De los dos lados de la marca, y antes del paréntesis:** se lee todo. Los códigos sueltos de antes de la marca son los del paso.
+  - **De los dos lados de la marca** se lee todo. Los códigos sueltos de antes son los del paso.
+  - **En el nombre del paso,** fuera del paréntesis, no es como lo pide el formato. Si nombra algo («La torre, después de T-8») se lee igual; si no («Un sonido, tras cada partida»), puede ser lo que hace el paso, y queda en duda.
 - **Un frente sin `Toca:` espera también a un encargo detenido o que falló:** lo que cambió sigue en su copia, sin juntar.
 - **Que se usó el proyecto hace poco se mira al final:** pedir la lista en el chat ya cuenta como usarlo, y taparía los demás frenos.
 - **Un comentario no dice su frente.** Se lo pone si el archivo que señala lo toca uno solo; si no, va «sin frente».

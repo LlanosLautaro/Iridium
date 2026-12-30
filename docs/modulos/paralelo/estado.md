@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-30, los motivos de la lista, comprobados (E-124):** lo que podría avanzar solo ya no dice que un paso no espera nada si todavía falta algo, y si Iridium no lo puede saber, lo dice. El control de formatos usa la misma regla. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
 **2026-12-30, T-395 hecha (lo que faltaba de tu R-245, D-449):** si una IA termina su turno y deja algo de fondo, su pestaña del chat dice qué espera. La pestaña del proyecto, la tarjeta, la barra de abajo y Frentes dicen «Esperando», también si es de un frente. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
 **2026-12-30, PA-I21, primera parte, hecha (D-448):** en un proyecto por encargos, puedes preguntarle al chat qué podría avanzar solo. Iridium arma la lista en orden y dice por qué no va cada una de las demás. Todavía no reparte nada. No te pide ninguna prueba. Sigue la segunda parte.
 **2026-12-29, T-394 hecha (tu R-246):** la pestaña del chat que espera ya no lleva un reloj. Lleva el ícono que gira de las pestañas de los proyectos, en gris; la que trabaja lo lleva en verde. No te pide ninguna prueba. Sigue PA-I21.
@@ -213,6 +214,12 @@ Los criterios, escritos antes de tocar nada. Todo en proyectos de prueba, con la
 4. Con variantes (un trabajo descartado, un hito al que se llegó o que terminó, texto sin códigos, texto y código mezclados, una pregunta abierta o ya procesada), ningún motivo de la lista es falso, y se entiende sin saber de programación.
 5. El control avisa que se saque el `depende` solo cuando no queda nada por esperar, y siempre que la lista dice que ya no espera nada: los dos dicen lo mismo de cada paso.
 6. Pedir la lista sigue sin abrir ninguna IA, ninguna copia ni ningún encargo.
+
+- **Hecho:** la lista y el control deciden con la misma regla, `mirarEspera` (`core/ruta.ts`; la explica `director-tecnico.md` › PA-I21). La lista tiene un motivo nuevo para lo que Iridium no puede comprobar: «puede que todavía espere algo». El framework (`formatos/ruta.md`, `control.md`) dice lo mismo que el control.
+- **El evaluador** (`evidencia/E-124.md`): 1 de 6 en la primera vuelta y 2 de 6 en la segunda, con 229 pasos. La lista y el control coincidieron siempre. Lo que falló en la segunda son frases poco comunes o lo que se espera dicho en el nombre del paso, fuera del formato.
+- **Corregido después de la segunda vuelta,** sin que el evaluador lo volviera a mirar: lo que informó como falso, cada caso con su prueba en `e124-motivos`.
+- **Probado y no anduvo:** sumar palabras conocidas para entender cada frase. Siempre queda una que falta, y una de más suelta un paso que todavía espera. Por eso existe el motivo de la duda.
+- **Verificado:** los tipos, el lint, la suite entera y `pa21-lista` con la app abierta. Con el código de antes, las pruebas nuevas de la primera entrega fallaban todas.
 
 ### PA-I21, primera parte — La lista de lo que podría repartir (2026-12-29, T-339, E-101)
 Los criterios, escritos antes de construir. Todo en proyectos de prueba:

@@ -69,6 +69,7 @@ async function mirar(pasos: string[], hito = '6 — UI — en curso') {
     const m = lista.find((x) => x.documento === documento && x.paso.linea === linea)
     return {
       motivo: m?.motivo,
+      nombre: m?.paso.texto,
       detalle: m?.detalle ?? '',
       suelta: avisos
         .filter(
@@ -84,6 +85,9 @@ type Caso = [paso: string, motivo: 'depende' | 'sin-saber' | 'ya-paso', cuenta: 
 
 const CASOS: Record<string, Caso[]> = {
   'dos o tres cosas': [
+    ['(chico, depende; después de T-7 con listas)', 'sin-saber', 'listas'],
+    ['(chico, depende; después del plano y del puente, T-7)', 'sin-saber', 'del puente'],
+    ['(chico, depende; después de T-7 y T-8, con música o sin ella)', 'depende', 'T-8'],
     ['(chico, depende; después de T-7 y cuando esté la lista)', 'sin-saber', 'la lista'],
     ['(chico, depende; después de T-7 y de la lista de espera)', 'sin-saber', 'la lista de espera'],
     ['(chico, depende; después de T-7 y del cierre)', 'sin-saber', 'del cierre'],
@@ -130,9 +134,15 @@ const CASOS: Record<string, Caso[]> = {
     ['(chico, depende; cuando esté AR-I9)', 'depende', 'cuando esté AR-I9'],
   ],
   'dicho antes de la marca': [
+    [' después de T-8 (chico, depende)', 'depende', 'T-8'],
+    ['. Después de T-8 (chico, depende)', 'depende', 'T-8'],
+    [', con T-8 hecho (chico, depende)', 'depende', 'T-8'],
+    [', si llega T-8 (chico, depende; después de T-7)', 'depende', 'T-8'],
+    [' cuando lleguen los sonidos (chico, depende; después de T-7)', 'sin-saber', 'T-7'],
+    [', tras cada partida (chico, depende; después de T-8)', 'depende', 'después de T-8'],
     [', después de T-8 (chico, depende)', 'depende', 'después de T-8'],
     [' (después de T-8) (chico, depende)', 'depende', 'después de T-8'],
-    [', cuando lleguen los sonidos (chico, depende; después de T-7)', 'sin-saber', 'los sonidos'],
+    [', cuando lleguen los sonidos (chico, depende; después de T-7)', 'sin-saber', 'T-7'],
     ['(después de T-8, chico, depende)', 'depende', 'después de T-8'],
     ['(después de T-7, chico, depende)', 'ya-paso', 'después de T-7'],
     ['(después de T-7, T-8, chico, depende)', 'depende', 'T-8 «Guardar partidas»'],
@@ -166,6 +176,12 @@ const CASOS: Record<string, Caso[]> = {
     ['(chico, depende)', 'depende', ''],
   ],
   'un hito': [
+    ['(chico, depende; cuando el proyecto llegue al hito 6 y termine T-7)', 'ya-paso', '(ya llegó)'],
+    [
+      '(chico, depende; cuando el proyecto llegue al hito 6 y esté la lista)',
+      'sin-saber',
+      'hito 6 (ya llegó)',
+    ],
     ['(chico, depende; desde el hito 6)', 'ya-paso', '(ya llegó)'],
     ['(chico, depende; cuando el proyecto esté en el hito 6)', 'ya-paso', '(ya llegó)'],
     ['(chico, depende; cuando el juego llegue al hito 6)', 'ya-paso', '(ya llegó)'],
@@ -218,6 +234,19 @@ describe('la lista y el control dicen lo mismo de lo que espera un paso', () => 
       '10 — Operación — en curso',
     )
     expect([despues?.motivo, despues?.suelta.length]).toEqual(['ya-paso', 1])
+  })
+
+  it('el nombre del paso queda entero, salvo el final suelto de lo que espera', async () => {
+    const r = await mirar([
+      'Un sonido, tras cada partida (chico, depende; después de T-8)',
+      'La torre, después de T-8 (chico, depende)',
+      'El muelle cuando lleguen los sonidos (chico, depende; después de T-7)',
+    ])
+    expect(r.map((x) => x.nombre)).toEqual([
+      'Un sonido, tras cada partida',
+      'La torre',
+      'El muelle cuando lleguen los sonidos',
+    ])
   })
 
   it('«después del hito 6» se cumple cuando el hito 6 está hecho', async () => {

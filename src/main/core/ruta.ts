@@ -110,21 +110,34 @@ function partirParentesis(dentro: string): { propias: string[]; espera: string[]
   return { propias, espera: [...espera, ...resto] }
 }
 
-/**
- * Lo que se espera, dicho en el texto del paso antes del paréntesis de las marcas: «La torre, después de T-8 (chico,
- * depende)». El formato lo pide adentro; se lee igual para no decir que no espera nada.
- */
-const ESPERA_EN_EL_TEXTO =
-  /\s*(?:[,;:(]|\s[—–-])\s*((?:despu[eé]s de|luego de|tras|cuando|hasta que|una vez|apenas|en cuanto|espera[r]?)\s[^()]*?)\s*\)?\s*$/i
+const EMPIEZA_A_ESPERAR = String.raw`(?:despu[eé]s de|luego de|tras|cuando|hasta|una vez|apenas|en cuanto|esperar?|si|con)\s`
+const ALGO_NOMBRADO = String.raw`(?:\b(?:T-\d+|Q-\d+|[A-Z]{1,3}-I\d+|I-\d+)\b|\b[Hh]itos?\s+\d)`
 
-/** El texto de un paso sin lo que espera, si lo dice ahí: «La torre». */
-export const sinEsperaEnElTexto = (texto: string) => texto.replace(ESPERA_EN_EL_TEXTO, '')
+/**
+ * Lo que se espera, dicho en el nombre del paso y no en el paréntesis: «La torre, después de T-8 (chico, depende)». El
+ * formato lo pide adentro; si nombra algo, se lee igual.
+ */
+const ESPERA_EN_EL_NOMBRE = new RegExp(
+  `(?:^|[\\s(])(${EMPIEZA_A_ESPERAR}[^()]*?${ALGO_NOMBRADO}[^()]*)\\)?\\s*$`,
+  'i',
+)
+/** Sin nombrar nada no se sabe si es lo que espera o lo que el paso hace: «Un sonido, tras cada partida». */
+const QUIZAS_ESPERA = new RegExp(`(?:^|[\\s(])${EMPIEZA_A_ESPERAR.replace('|si|con', '|si')}`, 'i')
+
+const nombreDelPaso = (plano: string) => plano.replace(/\s*\([^()]*\)\s*$/, '')
+
+/** El nombre de un paso que espera, sin el final que queda suelto al sacarle los códigos: «La torre, después de». */
+export const sinEsperaSuelta = (texto: string) =>
+  texto.replace(
+    /[\s,;:.—–-]+(?:despu[eé]s de|luego de|tras|cuando|hasta|una vez|apenas|en cuanto|si|con)(?:\s+(?:est[eé]n?|lleguen?|llega|terminen?|terminad[oa]|hech[oa]|el|la|los|las))*\s*$/i,
+    '',
+  )
 
 /** Lo que dice que espera un paso `depende`, a los dos lados de la marca, con sus códigos: «después de T-259». */
 export function motivoDeDepende(texto: string): string {
-  const plano = textoPlano(texto)
   if (!marcasDe(texto).depende) return ''
-  const antes = ESPERA_EN_EL_TEXTO.exec(plano.replace(/\s*\([^()]*\)\s*$/, ''))?.[1]
+  const plano = textoPlano(texto)
+  const antes = ESPERA_EN_EL_NOMBRE.exec(nombreDelPaso(plano))?.[1]
   return [...(antes ? [antes] : []), ...partirParentesis(finalDe(plano)?.dentro ?? '').espera].join(', ')
 }
 
@@ -254,7 +267,7 @@ const DE_ENLACE = new Set(
 )
 
 /** Un artículo con una palabra al lado la hace una cosa: «la lista», «del cierre». Ahí no enlaza, nombra. */
-const UNA_COSA = /(?<!\p{L})(?:del|el|la|los|las|un|una|al)\s+\p{L}/iu
+const UNA_COSA = /(?<!\p{L})(?:del|el|la|los|las|un|una|al|con)\s+\p{L}/iu
 
 /** Si unas palabras solo dicen de qué se trata lo que nombran: «el cielo, CL-I1» con CL-I1 «El cielo del juego». */
 function soloDescribe(palabras: string, n: Nombrado): boolean {
@@ -272,7 +285,7 @@ function hitoListo(codigo: string, antes: string, despues: string, e: LoQueYaEst
     /\b(?:lleg|empie|empez|comien|comenz|arran|entr|alcan|pas\w* al\b|esten? en\b|hasta\b|desde\b)/g
   const TERMINA = /\b(?:despues|luego|tras|termin|cierr|cerr|hech|list|complet|aprob|aprueb|pas|esten?\b)/g
   const ultima = (t: string, r: RegExp) => [...sinTildes(t).matchAll(r)].at(-1)?.index ?? -1
-  const alLado = /^[^,;]*/.exec(despues)?.[0] ?? ''
+  const alLado = /^(?:(?!\s[yo]\s)[^,;])*/.exec(despues)?.[0] ?? ''
   const conVerbo = ultima(alLado, LLEGA) + ultima(alLado, TERMINA) > -2 ? alLado : antes
   const termina = ultima(conVerbo, TERMINA) > ultima(conVerbo, LLEGA)
   if (hito === null) return null
@@ -325,8 +338,11 @@ export function mirarEspera(linea: string, e: LoQueYaEsta): EsperaMirada {
     const como = n.ya ?? n.nota
     return `${n.codigo}${n.titulo ? ` «${n.titulo}»` : ''}${como ? ` (${como})` : ''}`
   })
-  const algunaAlcanza = /\s[ou]\s/.test(marcado) && nombrados.some((n) => n.ya)
-  const lista = todoListo(soloNombrados(marcado, nombrados), nombrados)
+  const algunaAlcanza =
+    /\s[ou]\s/.test(marcado) && !/[,;]|\s[ye]\s/.test(marcado) && nombrados.some((n) => n.ya)
+  const nombre = nombreDelPaso(textoPlano(linea))
+  const enElNombre = QUIZAS_ESPERA.test(nombre) && !ESPERA_EN_EL_NOMBRE.test(nombre)
+  const lista = !enElNombre && todoListo(soloNombrados(marcado, nombrados), nombrados)
   const duda = nombrados.length > 0 && (algunaAlcanza || nombrados.every((n) => n.ya || n.dudoso))
   return {
     detalle,
@@ -365,6 +381,8 @@ function soloNombrados(marcado: string, nombrados: readonly Nombrado[]): string 
   return t.replace(/([^,;›]+),\s*‹(\d+)›/g, (todo, dicho: string, i: string) => {
     const n = de(i)
     if (!n?.titulo || !soloDescribe(dicho, n)) return todo
+    // «el plano y el puente, T-7» son dos cosas, salvo que el título también lo diga así.
+    if (/\S\s[ye]\s/.test(dicho.replace(/^\s+[yo]\s/, '')) && !/\s[ye]\s/.test(n.titulo)) return todo
     // El «y» o el «o» que lo une a lo de antes queda.
     return `${/^\s+[yo]\s/.exec(dicho)?.[0] ?? ' '}‹${i}›`
   })

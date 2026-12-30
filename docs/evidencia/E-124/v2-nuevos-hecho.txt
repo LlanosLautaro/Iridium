@@ -1,0 +1,98 @@
+Cada paso de prueba, con lo que dicen la lista y el control. «espero» es lo que corresponde leyendo el paso: L, ya no espera nada; E, todavía espera algo dicho en palabras (vale «depende» o «puede que todavía espere»); C, espera algo con código que falta (tiene que decir «depende»); Q, espera una pregunta. «<<MAL», la lista dice otra cosa; «<<DUDA», ya no espera nada y la lista dice que no lo puede comprobar; «<<DISTINTO», la lista y el control no coinciden.
+
+=== hito 6 — UI — hecho
+
+[6] (chico, depende; después de los hitos 5 y 6)
+   espero: L
+   lista: «Paso 1» → lo que esperaba ya no lo frena: después de los hitos 5 y 6 (ya terminó). Falta que la IA lo anote en su ruta.
+   control: «Paso 1 (después de los hitos 5 y 6)» es `depende`, pero ya no espera nada (hitos 5 y 6 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[7] (chico, depende; cuando empiece el hito 7)
+   espero: C
+   lista: «Paso 2» → depende de otra cosa: cuando empiece el hito 7.
+   control: —
+
+[8] (chico, depende; cuando el hito 6 esté aprobado)
+   espero: L
+   lista: «Paso 3» → lo que esperaba ya no lo frena: cuando el hito 6 (ya terminó) esté aprobado. Falta que la IA lo anote en su ruta.
+   control: «Paso 3 (cuando el hito 6 esté aprobado)» es `depende`, pero ya no espera nada (hito 6 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[9] (chico, depende; cuando apruebes el hito 6)
+   espero: L <<DUDA
+   lista: «Paso 4» → puede que todavía espere algo, y eso Iridium no lo puede comprobar: cuando apruebes el hito 6 (ya terminó).
+   control: —
+
+[10] (chico, depende; después del hito 7)
+   espero: C
+   lista: «Paso 5» → depende de otra cosa: después del hito 7.
+   control: —
+
+[11] (chico, depende; después del hito 6 y T-8)
+   espero: C
+   lista: «Paso 6» → depende de otra cosa: después del hito 6 (ya terminó) y T-8 «Guardar partidas».
+   control: —
+
+=== La ruta de Armas y sus iteraciones
+# Estado del módulo: Armas
+
+## Ruta
+- [x] El cargador (AR-I1, chico, sola)
+- [x] La mira, por dentro (AR-I2, chico)
+- [ ] La mira, lo que se ve (AR-I2, chico, sola)
+- [ ] El arco (AR-I3, chico, sola)
+- [-] La honda (AR-I4)
+- [x] La mochila, en Armas (AR-I5, chico)
+- [x] AR-I6: construir la soga
+- [x] Diseñar lo que hace falta antes de AR-I8
+- [x] Preparar lo que usa AR-I11
+- [ ] Afinar el filo (chico, depende; cuando esté AR-I1)
+
+## Progreso de iteraciones
+| ID | Iteración | Estado |
+|---|---|---|
+| AR-I1 | El cargador | hecho |
+| AR-I7 | La espada | hecho |
+| AR-I8 | El escudo | pendiente |
+| AR-I10 | El casco | hecho (probado en Q-5, todo bien) |
+| AR-I12 | La capa | en curso |
+
+=== La lista entera
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-6» (Mapa, chico; de docs/respuestas/Q-6.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «La mira, lo que se ve» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+4. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mochila, en Mapa» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 5): depende de otra cosa: cuando haya un juego.
+- «Paso 1» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 6): lo que esperaba ya no lo frena: después de los hitos 5 y 6 (ya terminó). Falta que la IA lo anote en su ruta.
+- «Paso 2» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 7): depende de otra cosa: cuando empiece el hito 7.
+- «Paso 3» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): lo que esperaba ya no lo frena: cuando el hito 6 (ya terminó) esté aprobado. Falta que la IA lo anote en su ruta.
+- «Paso 4» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 9): puede que todavía espere algo, y eso Iridium no lo puede comprobar: cuando apruebes el hito 6 (ya terminó).
+- «Paso 5» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 10): depende de otra cosa: después del hito 7.
+- «Paso 6» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11): depende de otra cosa: después del hito 6 (ya terminó) y T-8 «Guardar partidas».
+- «El arco» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «La mira, lo que se ve», que todavía no está hecho.
+- «Afinar el filo» (Armas, chico; de docs/modulos/armas/estado.md, línea 13): lo que esperaba ya no lo frena: cuando esté AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Los sonidos» (Núcleo, sin tamaño; de docs/trabajo.md, línea 15): nadie anotó si es chico, mediano o grande.
+
+=== El control entero
+Con framework.
+- [preguntas] docs/estado.md:30 — Q-4: falta marcar la opción (recomendada)
+- [preguntas] docs/estado.md:30 — Q-4: las opciones A, B no dicen qué cambia: cada una en su renglón, `A) Texto — lo que hace la IA después y lo que se gana o se pierde`
+- [preguntas] docs/estado.md:28 — Q-4: una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)
+- [preguntas] docs/estado.md:33 — Q-6: falta marcar la opción (recomendada)
+- [preguntas] docs/estado.md:33 — Q-6: las opciones A, B no dicen qué cambia: cada una en su renglón, `A) Texto — lo que hace la IA después y lo que se gana o se pierde`
+- [preguntas] docs/estado.md:31 — Q-6: una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)
+- [evidencia] docs/evidencia/Q-7.md — falta «**Quién:**»: otra IA (cuál) o «la misma IA» si no se pudo abrir otra, para que el usuario sepa cuánto confiar
+- [evidencia] docs/evidencia/Q-7.md — falta «**Gasto:**»: lo que costó cada pasada del evaluador, `52 mil tokens en 9 min` (las vueltas separadas por « · »), o `sin medir` y por qué
+- [evidencia] docs/evidencia/Q-7.md — no tiene criterios: uno por renglón, `- [x] Lo que se comprobó — `evidencia/…/captura.png``
+- [campos] docs/estado.md — falta `**Última actualización:** AAAA-MM-DD`
+- [ruta] docs/modulos/armas/estado.md:13 — «Afinar el filo (cuando esté)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:6 — «Paso 1 (después de los hitos 5 y 6)» es `depende`, pero ya no espera nada (hitos 5 y 6 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:8 — «Paso 3 (cuando el hito 6 esté aprobado)» es `depende`, pero ya no espera nada (hito 6 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [toca] docs/modulos/armas/estado.md — al frente le falta `**Toca:**` en su cabecera: las carpetas y archivos que suele cambiar, entre comillas invertidas y separados por « · », o «nada fuera de su carpeta» (así Iridium sabe con qué frentes puede ir a la vez)
+- [toca] docs/modulos/mapa/estado.md — al frente le falta `**Toca:**` en su cabecera: las carpetas y archivos que suele cambiar, entre comillas invertidas y separados por « · », o «nada fuera de su carpeta» (así Iridium sabe con qué frentes puede ir a la vez)
+15 avisos.
+Leído en 12 ms y revisado en 32 ms (9 documentos).
