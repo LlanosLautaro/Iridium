@@ -194,6 +194,21 @@
 | PL-I28 | Cinco huecos del framework (T-375, E-102) | hecho |
 
 ## Log de iteraciones
+### PL-I29 — Los cambios y las versiones en la Biblioteca (2026-12-30, T-372, E-112)
+**Criterios (escritos antes de construir):** con la app abierta y una Biblioteca de prueba en una carpeta temporal; lo que vale para la sección vale en el inicio y dentro de un proyecto.
+1. Una IA corrige una entrada y suma otra: las dos se ven en Cambios, arriba de la lista, sin salir y volver, con la entrada, qué se hizo, desde qué proyecto, cuándo y por qué. «Ver qué cambió» muestra lo que decía antes y lo que dice ahora.
+2. «Volver a la anterior» está solo en el último cambio de cada entrada y la deja como estaba, con sus archivos; en uno más viejo va «Ver sus versiones»; en una recién sumada, «Borrar». Volver y borrar se deshacen con «Deshacer».
+3. Lo que llegó junto con una biblioteca publicada es un renglón que se abre y muestra cada entrada. Al buscar o elegir un área, Cambios se aparta. Sin ningún cambio, Cambios dice por qué está vacío. Con más de cien, «Ver todos» los muestra por día y por quién los hizo, de a tandas.
+4. Una entrada abierta tiene sus versiones, con la de ahora marcada, «Volver a esta» y «Borrar». Borrar pregunta antes solo si otras entradas la nombran, y dice cuáles. Una borrada conserva sus versiones a la vista y se recupera. Una que nombra el framework no se puede borrar, y lo dice.
+5. De una entrada que tocaste y también cambió en la publicada se ve «Hay una versión nueva» en Cambios, en la lista y al abrirla, con en qué se distinguen. «Quedarme con la mía» y «Usar la nueva» hacen lo que dicen y se deshacen; la que se quedó con la suya no vuelve a avisar al reabrir Iridium con la misma publicada, y sí con otra.
+6. «Pedir que las junte» deja el pedido citado en el chat de al lado, con el nombre de la entrada, y no envía nada.
+7. Si una IA cambia una entrada mientras la miras, un clic sobre lo viejo no pisa su cambio: se avisa y no se toca nada. Un cambio que entra no mueve lo que estás leyendo, ni en la lista, ni en Cambios, ni en las versiones, ni en el texto.
+8. Una entrada sin probar se nota en la lista y al leerla.
+9. En 1440×900 y 1024×640, con y sin el chat al lado, nada se corta, se pisa ni queda afuera, en ninguna de esas pantallas.
+10. Todo se hace con el teclado, y el foco no se pierde después de volver, borrar o deshacer.
+11. Se ve como `biblioteca-cambios.html`, `biblioteca-versiones.html` y `biblioteca-version-nueva.html`.
+12. Un corte a la mitad de volver, borrar, elegir o deshacer termina entero al abrir de nuevo, y dos Iridium a la vez no se pisan.
+
 ### PL-I28 — Cinco huecos del framework (2026-12-30, T-375, E-102)
 **Criterios (escritos antes de cambiar el framework):** otra IA, solo con el framework, escribe en un proyecto de prueba y el control no marca nada:
 1. Una pregunta de tipo consulta y una de tipo formulario, sin adivinar qué lleva cada una.
