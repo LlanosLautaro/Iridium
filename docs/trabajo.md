@@ -2108,8 +2108,9 @@ Lo encontraron cuatro encargos de la wiki de juegos el 2026-12-27. `biblioteca_b
 Hecho el 2026-12-27: buscar en la Biblioteca ya no confunde palabras parecidas; primero sale la entrada que trata de eso, con o sin tilde, y dice cuáles quedaron afuera.
 
 ## T-380 — Búsquedas de varias palabras en la Biblioteca
-Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: T-379
+Estado: hecho · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: T-379
 Lo encontró el evaluador de E-49. La búsqueda de la IA deja afuera una entrada a la que le falta una sola de las palabras: «paleta de colores» no trae la guía de estilos, que no dice «paleta». Podría mostrar primero las que tienen todas y después las que tienen casi todas. Además, en una app las entradas que son solo para juegos ocupan lugar entre las ocho primeras, marcadas «NO vale para este tipo»: con cien temas de juegos pueden tapar las que sí valen.
+Hecho el 2026-12-29: al buscar en la Biblioteca con varias palabras, salen primero las entradas que las tienen todas y después, avisado, las que tienen casi todas. En una app, las de juegos ya no tapan a las que sirven: se nombran aparte. Informe: `evidencia/E-95.md`.
 
 ## T-381 — Borrar un enlace desde «Para revisar» de Ideas
 Estado: hecho · Frente: Enlaces · Fecha: 2026-12-27 · Origen: R-240

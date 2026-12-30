@@ -1,7 +1,7 @@
 # Estado del módulo: Biblioteca
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-28
+**Última actualización:** 2026-12-29
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/biblioteca/` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/biblioteca-cambios.ts` · `src/main/infra/biblioteca.ts` · `src/main/infra/candado.ts` · `src/main/core/biblioteca-guardar.ts` · `src/main/infra/carpeta-iridium.ts` · `src/main/core/carpeta-iridium.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
 
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I27 hecha (2026-12-29, T-380, encargo E-95):** cuando una IA busca en la Biblioteca con varias palabras, primero ve las entradas que las tienen todas y después, dicho, las que tienen casi todas: «paleta de colores» ya trae la guía de estilos. En un proyecto que no es un juego, las entradas de juegos ya no tapan a las que valen: se nombran en una línea al final. Informe, `evidencia/E-95.md`.
+
 **PL-I26 hecha (2026-12-28, T-372, encargo E-87):** la lista de la Biblioteca se pone al día sola cuando una IA suma o corrige una entrada, sin mover lo que estás leyendo; si borran la que lees, queda a la vista con un aviso. El chat de la sección dice que le puedes pedir ahí mismo que cambie o sume una. Al guardar se reconocen muchas más formas de escribir una clave y se frena menos código inocente, con los límites escritos en D-444. Informe, `evidencia/E-87.md`.
 
 **PL-I25 hecha (2026-12-28, T-372, T-362, encargo E-83):** las IA de cualquier proyecto ya suman y corrigen entradas de la Biblioteca, y las demás las encuentran en el momento, sin reiniciar. Cada cambio guarda la versión anterior, el proyecto y el porqué. No entra nada mal escrito ni con el nombre de un proyecto, una ruta, un correo o una clave (D-443). Dos Iridium abiertos a la vez ya no se pisan (D-442). Falta verlo en la sección: la lista de Cambios y volver atrás esperan Q-589. Informe, `evidencia/E-83.md`.
@@ -137,7 +139,7 @@
 - [x] Que la lista se ponga al día sola y cerrar lo que quedó de escribir en la Biblioteca (T-372, PL-I26, D-444)
 - [ ] Ver en la sección los cambios y las versiones de cada entrada, y volver atrás (T-372, Q-589, mediano)
 - [ ] El zip de la biblioteca junto con las releases, con Publicar, y que Iridium la ponga al día (T-372, Q-589, mediano)
-- [ ] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, chico, sola)
+- [x] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, PL-I27)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
 - [x] La guía del impacto de las balas y los golpes (T-371, PL-I17)
@@ -197,6 +199,12 @@
 4. En una app, una búsqueda que coincide con muchas entradas de juegos muestra primero las que valen; las de juegos no les quitan lugar y se nombran aparte.
 5. En un juego, las de juegos siguen arriba y no se esconde nada; con la búsqueda vacía sale el índice entero, en los dos tipos.
 6. Con una sola palabra, no sale nada por un pedazo en el medio de otra («ueba», «torio»), y una palabra que no está sigue diciendo que no hay.
+
+**Hecho:** a una entrada le puede faltar una palabra si se buscan de dos a cinco, y un tercio si son más; con una sola, ninguna. Las que tienen todas van siempre antes, y las otras llevan su propio título, que avisa que miren si tratan de eso. Las que no entran entre las ocho se nombran: hasta 30 de las que coinciden y hasta 10 de las que tienen casi todas, con cuántas más hay. En un proyecto que no es un juego, las que son solo para juegos van en una línea al final; si no hay otra cosa, se muestran con su marca «NO vale para este tipo».
+**Medido** sobre una copia de la Biblioteca de verdad (86 entradas), el puesto de la entrada esperada antes y después: siete de diez salían entre las ocho, ahora las diez, y ninguna bajó. «paleta de colores», no salía → 3; «animaciones de la interfaz», no salía → 8; «balas que pegan en la pared», no salía → 4; «sonido» en una app, 6 → 1; las otras seis, primeras antes y ahora.
+**Queda así:** «animaciones de la interfaz» entra última: su guía habla de «movimiento», y la búsqueda no sabe que son lo mismo. Con dos palabras y una que no existe salen las que tienen la otra, con el aviso de que ninguna las tiene todas.
+**Pruebas:** `tests/pl-biblioteca.test.ts` › la búsqueda con casi todas las palabras: preguntan por el conector; cinco de las seis fallan con el código de antes, y la sexta cuida lo que ya andaba (una sola palabra y el índice entero).
+**Comprobado:** `evidencia/E-95.md`, 6 de 6 en la primera vuelta.
 
 ### PL-I26 — Cerrar lo que quedó de escribir en la Biblioteca (2026-12-28, T-372, E-87)
 **Criterios (escritos antes de construir):**
@@ -561,5 +569,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Con Q-589 respondida: Cambios y las versiones en la sección Biblioteca, según sus maquetas (T-372, lo que queda del paso 3 de `definicion-biblioteca-aparte.md`; los datos que falta guardar están en su › Lo que ves en la sección Biblioteca), y después el zip con Publicar, con las reglas de privacidad de `core/biblioteca-guardar.ts`. Mientras tanto pueden ir solos T-380 y T-375. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+Con Q-589 respondida: Cambios y las versiones en la sección Biblioteca, según sus maquetas (T-372, lo que queda del paso 3 de `definicion-biblioteca-aparte.md`; los datos que falta guardar están en su › Lo que ves en la sección Biblioteca), y después el zip con Publicar, con las reglas de privacidad de `core/biblioteca-guardar.ts`. Mientras tanto puede ir solo T-375. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372 y T-362.
