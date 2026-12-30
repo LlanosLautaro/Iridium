@@ -330,7 +330,7 @@ describe('contestar desde el celular', () => {
 })
 
 describe('un archivo de respuesta que no cuenta (T-338)', () => {
-  const OTRO_TITULO = '# Q-9 — ¿Otra pregunta?\n\nLo que ya estaba escrito.\n'
+  const OTRO_TITULO = '# Q-7 — ¿Otra pregunta?\n\nLo que ya estaba escrito.\n'
   const archivo = () => join(ruta('Alfa'), 'docs', 'respuestas', 'Q-7.md')
   const dejar = async (texto: string) => {
     await mkdir(join(ruta('Alfa'), 'docs', 'respuestas'), { recursive: true })
@@ -429,7 +429,7 @@ describe('un archivo de respuesta que no cuenta (T-338)', () => {
   })
 
   it('uno larguísimo va recortado', async () => {
-    await dejar(`# Q-9 — Otra\n\n${'palabra '.repeat(3000)}`)
+    await dejar(`# Q-7 — ¿Otra?\n\n${'palabra '.repeat(3000)}`)
     const { sinContar } = await leerla()
     expect(sinContar?.cortado).toBe(true)
     expect(sinContar?.texto.length).toBeLessThan(7000)

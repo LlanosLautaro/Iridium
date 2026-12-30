@@ -1,6 +1,6 @@
 // El archivo de respuesta que no cuenta (T-338), con la pregunta abierta en el celular: qué se ve cuando la PC manda la
 // pregunta de nuevo, sin perder lo escrito ni pisar una respuesta que el usuario no vio.
-import type { PreguntaEntera } from '@iridium/src/compartido/celular'
+import type { PreguntaEntera } from '../../src/compartido/celular'
 
 /**
  * La pregunta que queda abierta al llegar `nueva` de la PC. Solo cambia por el archivo que no cuenta: si aparece o es

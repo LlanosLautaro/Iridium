@@ -510,6 +510,50 @@ test('las maquetas citadas se abren ahí mismo y la respuesta lleva fotos (T-320
   await expect.poll(() => readFile(respuesta('Q-7'), 'utf8')).not.toContain('![imagen')
 })
 
+test('un archivo que no cuenta aparece sin la PC: no se pisa, y al tocarla vuelve lo escrito (T-338)', async () => {
+  test.setTimeout(120_000)
+  const bandeja = pagina
+    .getByRole('navigation', { name: 'Secciones' })
+    .getByRole('button', { name: /Bandeja/ })
+  await bandeja.click()
+  await pagina.locator('.filtro', { hasText: 'Alfa' }).click()
+  const fila = pagina.locator('.q', { hasText: '¿La galería muestra una lista o una grilla?' })
+  await fila.click()
+  await expect(pagina.getByText('Esta pregunta ya tiene un archivo de respuesta')).toHaveCount(0)
+  await pagina.getByLabel(/B\) Grilla/).check()
+  await pagina.getByLabel('Nota').fill('Con fotos')
+  await pagina.getByLabel('Elegir fotos').setInputFiles({
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(PIXEL.split(',')[1] ?? '', 'base64'),
+  })
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible()
+  await apagarPc()
+  await pagina.getByRole('button', { name: 'Enviar', exact: true }).click()
+  await expect(pagina.getByText('En espera').first()).toBeVisible({ timeout: 15_000 })
+  const texto = '# Q-7 — ¿Otra pregunta?\n\nLo que ya estaba escrito.\n'
+  await mkdir(join(ruta('Alfa'), 'docs', 'respuestas'), { recursive: true })
+  await writeFile(respuesta('Q-7'), texto)
+  await prenderPc()
+  await pagina.getByRole('button', { name: 'Reintentar' }).click()
+  await expect(pagina.getByText(/ya hay un archivo de respuesta que no cuenta/)).toBeVisible()
+  expect(await readFile(respuesta('Q-7'), 'utf8')).toBe(texto)
+  await pagina.screenshot({ path: 'test-results/t338-movil-cola.png' })
+
+  // Se abre con lo escrito, su foto y el archivo a la vista.
+  await fila.click()
+  await expect(pagina.locator('.archivo-cel')).toContainText('Lo que ya estaba escrito.')
+  await expect(pagina.getByLabel(/B\) Grilla/)).toBeChecked()
+  await expect(pagina.getByLabel('Nota')).toHaveValue('Con fotos')
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/t338-movil-pregunta.png', fullPage: true })
+  await pagina.getByRole('button', { name: 'Reemplazar con la mía' }).click()
+  await expect
+    .poll(() => readFile(respuesta('Q-7'), 'utf8'))
+    .toMatch(/\*\*Opción:\*\* B\) Grilla[\s\S]*Con fotos\s+!\[imagen 1\]/)
+  await expect(pagina.getByText('No se guardó')).toHaveCount(0)
+})
+
 test('lo escrito y no mandado queda al volver; desde un proyecto, la pregunta se abre', async () => {
   await pagina.getByRole('button', { name: /Alfa/ }).click()
   await pagina.getByRole('button', { name: /Le ponemos sonido/ }).click()

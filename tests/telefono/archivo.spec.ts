@@ -18,7 +18,7 @@ import { conectar } from './pagina'
 
 const PUERTO = 47393
 const PREGUNTAS = ['¿Lista o grilla?', '¿Con sonido?', '¿Fondo oscuro?', '¿Con fechas?', '¿Con mapa?']
-const OTRO_TITULO = '# Q-90 — ¿Otra pregunta?\n\nLo que ya estaba escrito.\n'
+const otroTitulo = (n: number) => `# Q-${n} — ¿Otra pregunta?\n\nLo que ya estaba escrito.\n`
 
 let raiz: string
 let datos: string
@@ -48,9 +48,9 @@ test.beforeAll(async () => {
   )
   await writeFile(join(docs, 'README.md'), '# Docs\n\n**Framework:** 2026-12-01\n')
   await writeFile(join(docs, 'trabajo.md'), '# Trabajo\n')
-  await writeFile(archivo(1), OTRO_TITULO)
+  await writeFile(archivo(1), otroTitulo(1))
   await writeFile(archivo(2), '')
-  await writeFile(archivo(4), OTRO_TITULO)
+  await writeFile(archivo(4), otroTitulo(4))
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
@@ -105,7 +105,7 @@ if (process.env.IRIDIUM_APK_PRUEBA)
     await enviar().click()
     await expect(pagina.getByText(/archivo de respuesta que no cuenta/)).toBeVisible({ timeout: 20_000 })
     await captura('test-results/telefono-archivo-app-vieja-enviada.png')
-    expect(await leer(1)).toBe(OTRO_TITULO)
+    expect(await leer(1)).toBe(otroTitulo(1))
   })
 else {
   test('con otro título: se ve con su motivo, Enviar no lo pisa y Reemplazar guarda la mía', async () => {
@@ -122,10 +122,10 @@ else {
     await enviar().click()
     await expect(pagina.getByText('No se envió.')).toBeVisible()
     await captura('test-results/telefono-archivo-enviar.png')
-    expect(await leer(1)).toBe(OTRO_TITULO)
+    expect(await leer(1)).toBe(otroTitulo(1))
     await reemplazar.click()
     await expect.poll(() => leer(1), { timeout: 20_000 }).toContain('**Opción:** A)')
-    await expect(pagina.locator('.q.respondida', { hasText: PREGUNTAS[0] })).toBeVisible()
+    await expect(pagina.locator('.q.respondida', { hasText: PREGUNTAS[0] ?? '' })).toBeVisible()
     await captura('test-results/telefono-archivo-reemplazada.png')
   })
 
@@ -153,7 +153,7 @@ else {
     await expect.poll(() => leer(3).catch(() => ''), { timeout: 20_000 }).toContain('**Opción:** A)')
     await abrir(5)
     await expect(aviso()).toHaveCount(0)
-    await writeFile(archivo(5), OTRO_TITULO)
+    await writeFile(archivo(5), otroTitulo(5))
     await expect(aviso()).toBeVisible({ timeout: 30_000 })
     await gestoAtras()
     await expect(aviso()).toHaveCount(0)

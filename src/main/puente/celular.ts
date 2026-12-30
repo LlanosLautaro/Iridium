@@ -11,6 +11,7 @@ import { type AdjuntoPedido, MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import type {
   AnterioresCelular,
   AppDeProyecto,
+  ArchivoSinContar,
   AvanceDelProyecto,
   AvisosCelular,
   BorradorCelular,
@@ -93,6 +94,7 @@ import {
   proyectosCelular,
   puedeAvanzar,
   SIN_AVANCE,
+  sinContarCelular,
   sitiosDePreguntas,
   tambienTrabaja,
   type VistasParaCelular,
@@ -182,6 +184,13 @@ export function mismoBorrador(a: BorradorCelular, b: BorradorCelular): boolean {
     )
   )
 }
+
+/** Por qué no se guardó, con lo que lee una app de antes, que no conoce el motivo: «No se guardó: ….» (T-338). */
+const noSePisa = ({ porQue }: ArchivoSinContar): ResultadoRespuesta => ({
+  tipo: 'no',
+  motivo: 'sin-contar',
+  mensaje: `ya hay un archivo de respuesta que no cuenta (${porQue}). Míralo en la PC, o actualiza la app para verlo aquí`,
+})
 
 export interface DependenciasCelular {
   archivo: ArchivoCelular
@@ -945,9 +954,14 @@ export class Celular {
     const fotos = p.fotos ?? []
     const leidas = await this.d.preguntas(t.ruta)
     const q = leidas.tipo === 'ok' ? leidas.pendientes.find((x) => x.codigo === codigo) : undefined
+    // El archivo que no cuenta solo se pisa si el usuario lo vio y lo pidió (T-338). Una app de antes no lo muestra.
+    const archivo = q ? sinContarCelular(q) : null
+    if (archivo && !(p.reemplaza && p.huella === q?.huella)) return noSePisa(archivo)
+    // El que se iba a reemplazar ya no está: no hay nada que pisar.
+    const huella = p.reemplaza && q?.huella === '' ? '' : p.huella
     const imagenes = p.sinLasDeAntes ? [] : [...(q?.borrador.imagenes ?? [])]
     // Si la respuesta cambió desde que el celular la leyó, no se va a guardar: sus fotos tampoco.
-    if (fotos.length > 0 && q?.huella === p.huella) {
+    if (fotos.length > 0 && q?.huella === huella) {
       if (!this.d.pegar) return { tipo: 'no', motivo: 'error', mensaje: 'esta Iridium no recibe fotos' }
       for (const f of fotos) {
         const g = await this.d.pegar(t.ruta, codigo, f)
@@ -958,7 +972,7 @@ export class Celular {
     const r = await this.d.responder(t.ruta, {
       codigo,
       borrador: { ...p.borrador, imagenes },
-      huella: p.huella,
+      huella,
       forzar: false,
       provisional: p.provisional === true,
     })
@@ -974,6 +988,8 @@ export class Celular {
           ),
         }
       case 'cambio': {
+        const recien = sinContarCelular(r.pendiente)
+        if (recien) return noSePisa(recien)
         // Si lo guardado es lo mismo que manda, es este envío que ya había llegado (la PC se cerró en el medio).
         const enPc = preguntaEntera(t, r.pendiente)
         if (
