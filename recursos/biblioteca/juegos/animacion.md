@@ -120,11 +120,9 @@ El tema entero (agarres, contacto, armas, herramientas y cómo se comprueba), en
 ## La cara
 A fondo (medidas, boca en varios idiomas, métodos, estilos y ejemplos), en [Animar la cara y las expresiones](juegos/animar-la-cara.md).
 
-- **Ojos:** al mirar alrededor [se salta de punto en punto dos o tres veces por segundo](https://en.wikipedia.org/wiki/Saccade) (**sacadas**). *The Last of Us Part II* [animó esos saltitos sobre la mirada que apunta a algo](https://blog.playstation.com/2020/08/28/the-story-behind-the-last-of-us-part-iis-staggeringly-realistic-in-game-character-facial-animation/) para que parezca que la persona piensa.
-- **Parpadeo:** un estudio [cita unas 14 veces por minuto](https://pmc.ncbi.nlm.nih.gov/articles/PMC3156585) mirando al frente. Un personaje que no parpadea inquieta (**deducción**).
-- **Boca y habla** (*lip sync*): cada forma visible de la boca es un **visema**. Se hace a mano, con captura o automático. *Cyberpunk 2077* usó [JALI, un programa que anima la boca y los gestos de forma automática, en diez idiomas](https://www.windowscentral.com/cyberpunk-2077-uses-advanced-ai-its-lip-sync-performances-localized-10-languages); según su jefe de animación, [capturar la cara de todos los personajes que no maneja el jugador era imposible, entre otras cosas por logística](https://80.lv/articles/cyberpunk-2077-uses-jali-to-automate-facial-animation).
-- **Sistema para describir expresiones:** el [**FACS**](https://en.wikipedia.org/wiki/Facial_Action_Coding_System) (Ekman y Friesen, 1978, sobre el trabajo del anatomista Hjortsjö; revisado en 2002) parte la cara en **unidades de acción**, movimientos de músculos que se combinan. Así se arman muchas caras con formas de reemplazo. Ejemplo: la sonrisa que además achica los ojos (de Duchenne) frente a la de solo la boca.
-- **Expresiones por emoción:** en *The Last of Us Part II* el animador partió de [siete emociones que dio por universales, llegó a entre 15 y 20 grupos de emoción y unas 15.000 poses esculpidas](https://blog.playstation.com/2020/08/28/the-story-behind-the-last-of-us-part-iis-staggeringly-realistic-in-game-character-facial-animation/), con seis animaciones de respiración aparte.
+- **Ojos y parpadeo:** la mirada va a saltitos (**sacadas**) y se parpadea seguido; una mirada quieta que no parpadea inquieta (**deducción**).
+- **Boca y habla** (*lip sync*): cada forma visible de la boca es un **visema**. Se hace a mano, con captura o automático desde la voz.
+- **Expresiones:** se arman combinando movimientos de músculos. El sistema para nombrarlos es el [**FACS**](https://en.wikipedia.org/wiki/Facial_Action_Coding_System), que parte la cara en **unidades de acción**.
 - **No hace falta realismo:** una cara de dos puntos y una raya comunica si los cambios son claros (**deducción**). El **valle inquietante** (lo casi humano que da rechazo), en [Personajes](juegos/personajes.md).
 
 ## Ropa, pelo y lo que cuelga
