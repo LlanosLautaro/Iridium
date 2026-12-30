@@ -43,7 +43,7 @@ const pendiente = (
     puntosHtml: [],
     scripts: [],
     seDecide: null,
-    citado: { maquetas: [], capturas: [], dibujos: [], sitios: [], ...citado },
+    citado: { maquetas: [], capturas: [], dibujos: [], sitios: [], plugins: [], ...citado },
     borrador: { opcion: null, otro: '', nota: '', marcas: [], notas: [] },
     imagenes: {},
     huella: '',

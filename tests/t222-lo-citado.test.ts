@@ -154,6 +154,7 @@ describe('lo citado en la tarjeta (Pendientes)', () => {
       capturas: [],
       dibujos: [],
       sitios: [],
+      plugins: [],
     })
   })
 })

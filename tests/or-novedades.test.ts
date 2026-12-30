@@ -137,6 +137,7 @@ describe('el lector de novedades.md', () => {
       'El instalador escondido no se queda esperando un cartel',
       'Una prueba muestra lo que pide mirar',
       'Lo que investigó un proyecto se suma a la biblioteca',
+      'Un plugin se abre en lo que nombra la IA',
     ])
   })
 })
