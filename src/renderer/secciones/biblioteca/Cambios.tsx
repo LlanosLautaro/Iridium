@@ -18,7 +18,7 @@ import type { VistaBiblioteca } from '../../estado'
 import { Filtros } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { type Acciones, seDeshaceBorrando } from './acciones'
-import { useLugar, useTanda } from './lugar'
+import { seguirDespuesDe, useLugar, useTanda } from './lugar'
 
 /** Cuántos se ven arriba de la lista, y de a cuántos en Todos. */
 const ARRIBA = 3
@@ -38,7 +38,14 @@ export function TextoLargo({ texto }: { texto: string }) {
   return (
     <>
       {corto.trimEnd()}…{' '}
-      <button type="button" className="bi-enlace" onClick={() => setEntero(true)}>
+      <button
+        type="button"
+        className="bi-enlace"
+        onClick={(ev) => {
+          seguirDespuesDe(ev.currentTarget)
+          setEntero(true)
+        }}
+      >
         Ver entero
       </button>
     </>
@@ -89,8 +96,15 @@ export function QueCambio({ id }: { id: string }) {
         </div>
       ))}
       {trozos.length > visibles.length && (
-        <div>
-          <button type="button" className="boton secundario chico" onClick={() => setTodos(true)}>
+        <div className="bi-mas">
+          <button
+            type="button"
+            className="boton secundario chico"
+            onClick={(ev) => {
+              seguirDespuesDe(ev.currentTarget)
+              setTodos(true)
+            }}
+          >
             Mostrar {trozos.length - visibles.length} más
           </button>
         </div>
@@ -241,7 +255,11 @@ function Juntos({
   const id = useId()
   const nuevas = r.cambios.filter((c) => c.que === 'sumada').length
   const titulo =
-    nuevas === r.cambios.length ? `${nuevas} entradas nuevas` : `${r.cambios.length} entradas puestas al día`
+    nuevas === r.cambios.length
+      ? `${nuevas} entradas nuevas`
+      : r.cambios.every((c) => c.que === 'corregida')
+        ? `${r.cambios.length} entradas puestas al día`
+        : `${r.cambios.length} entradas con cambios`
   return (
     <div className="bi-renglon" data-ancla={`juntos-${r.id}`}>
       <div className="fila bi-cambio">
@@ -487,8 +505,15 @@ function Lista({
         </section>
       ))}
       {quedan > 0 && (
-        <div>
-          <button type="button" className="boton secundario" onClick={() => mas(TANDA)}>
+        <div className="bi-mas">
+          <button
+            type="button"
+            className="boton secundario"
+            onClick={(ev) => {
+              seguirDespuesDe(ev.currentTarget)
+              mas(TANDA)
+            }}
+          >
             {quedan > TANDA
               ? `Mostrar ${TANDA} más, de ${quedan} más viejos`
               : `Mostrar ${quedan} más viejos`}

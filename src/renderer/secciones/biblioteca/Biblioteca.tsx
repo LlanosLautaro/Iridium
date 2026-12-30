@@ -394,6 +394,14 @@ function Entrada({
   useEffect(() => {
     if (!borrada) atras.current?.focus()
   }, [borrada])
+  // Lo que tenía el foco se fue con su pestaña, como al deshacer una elección: sigue en la que se ve.
+  const seccion = useRef<HTMLElement>(null)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: después de cambiar de pestaña.
+  useEffect(() => {
+    const foco = document.activeElement
+    if (foco && foco !== document.body && !foco.closest('[hidden]')) return
+    seccion.current?.querySelector<HTMLElement>('.bi-cuerpo:not([hidden])')?.focus({ preventScroll: true })
+  }, [vista])
   // Cada pestaña recuerda por dónde iba la lectura del texto.
   const lugarDelTexto = useRef(0)
   useLayoutEffect(() => {
@@ -449,6 +457,7 @@ function Entrada({
   }
   return (
     <section
+      ref={seccion}
       className="bi-vista"
       aria-label={`La entrada ${titulo}`}
       aria-busy={!abierta && !borrada}

@@ -44,6 +44,20 @@ function reponer(cuerpo: HTMLElement | null, foto: Foto): void {
   }
 }
 
+/**
+ * Al tocar un «Mostrar más» que se va: el foco queda en lo último que ya se veía, justo antes de lo nuevo. Si el botón
+ * sigue ahí, no se mueve.
+ */
+export function seguirDespuesDe(boton: HTMLElement): void {
+  const antes = boton.closest('.bi-mas')?.previousElementSibling ?? boton.parentElement
+  const ultimo = [...(antes?.querySelectorAll<HTMLElement>('[data-ancla]') ?? [])].at(-1) ?? antes
+  setTimeout(() => {
+    if (boton.isConnected || !(ultimo instanceof HTMLElement)) return
+    ultimo.tabIndex = -1
+    ultimo.focus({ preventScroll: true })
+  })
+}
+
 /** La referencia para el `.bi-cuerpo` (con un `.bi-relleno` al final). `dato`: lo que muestra; al cambiar, cuida el lugar. */
 export function useLugar(dato: unknown) {
   const cuerpo = useRef<HTMLDivElement>(null)

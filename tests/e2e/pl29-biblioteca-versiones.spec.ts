@@ -163,11 +163,10 @@ async function nadaCortado(win: Page, donde: string) {
       .filter((x) => x.getClientRects().length && !x.closest('.bi-lamina, svg, .grupo-filtros, .solo-lector'))
       .filter((x) => {
         const r = x.getBoundingClientRect()
-        const deLista = x.closest('.bi-fila')
         return (
           r.right > caja.right + 1 ||
           r.left < caja.left - 1 ||
-          (!deLista && x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline')
+          (x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline')
         )
       })
       .map((x) => `${x.className || x.tagName}: ${x.textContent?.slice(0, 40)}`)
@@ -381,7 +380,7 @@ test('hay una versión nueva: las tres salidas, y juntar no envía nada', async 
     },
     '2026-12-26T12:00:00.000Z',
   )
-  const { win } = await abrir()
+  const { app: otra, win } = await abrir()
   const cambios = win.getByRole('region', { name: 'Cambios' })
   await expect(cambios.locator('.bi-cambio').first()).toContainText('Hay una versión nueva')
   await cambios.getByRole('button', { name: /Ver cuáles/ }).click()
@@ -402,8 +401,12 @@ test('hay una versión nueva: las tres salidas, y juntar no envía nada', async 
   await expect(win.locator('.bi-aviso')).toContainText('Te quedaste con la tuya')
   await expect(win.getByRole('tab', { name: 'Versión nueva' })).toHaveCount(0)
   expect(await leer(MOVIMIENTOS)).toBe(mia)
-  await win.getByRole('button', { name: 'Deshacer' }).click()
-  await win.getByRole('tab', { name: 'Versión nueva' }).click()
+  await win.keyboard.press('Enter')
+  // Deshacer vuelve a la versión nueva, con el foco ahí: Escape sigue llevando a la lista.
+  await expect(win.getByText('Hay una versión nueva')).toBeVisible()
+  await expect(win.locator('.bi-cuerpo:not([hidden])')).toBeFocused()
+  await win.keyboard.press('Escape')
+  await cambios.getByRole('button', { name: /^Elegir/ }).click()
   await win.getByRole('button', { name: 'Usar la nueva' }).click()
   await expect(win.locator('.bi-aviso')).toContainText('Ahora se usa la nueva')
   expect(await leer(MOVIMIENTOS)).toBe(nueva)
@@ -412,8 +415,26 @@ test('hay una versión nueva: las tres salidas, y juntar no envía nada', async 
   await win.getByRole('button', { name: 'Deshacer' }).click()
   await expect(win.locator('.bi-texto')).toContainText('3 segundos')
   expect(await leer(MOVIMIENTOS)).toBe(mia)
+  await expect(win.locator('.bi-cuerpo:not([hidden])')).toBeFocused()
 
+  // La IA corrige la que se está comparando: lo que se lee queda donde estaba.
   await win.getByRole('tab', { name: 'Versión nueva' }).click()
+  await win.setViewportSize({ width: 1024, height: 640 })
+  const enLasDos = win.locator('.bi-par').last()
+  await win.locator('.bi-cuerpo:not([hidden])').evaluate((x) => {
+    x.scrollTop = 260
+  })
+  const alto = (await enLasDos.boundingBox())?.y ?? 0
+  await corregir(
+    otra,
+    MOVIMIENTOS,
+    'más rápido, distrae.',
+    `más rápido, distrae. ${'Y cansa. '.repeat(40)}`,
+    'Más.',
+  )
+  await expect(win.locator('.bi-par').first()).toContainText('Y cansa.')
+  expect(Math.abs(((await enLasDos.boundingBox())?.y ?? 0) - alto)).toBeLessThan(2)
+  await win.setViewportSize({ width: 1440, height: 900 })
   await win.getByRole('button', { name: 'Pedir que las junte' }).click()
   await expect(win.locator('.chat .ficha', { hasText: 'Movimientos que dicen algo' }).first()).toBeVisible()
   await expect(win.locator('.chat')).toContainText('Juntar «Movimientos')
@@ -524,6 +545,8 @@ test('con más de cien cambios, por día y de a tandas', async () => {
   await fotos(win, 'muchas-versiones')
   await win.getByRole('button', { name: /Mostrar 117 más viejas/ }).click()
   await expect(win.locator('.bi-cambio')).toHaveCount(131)
+  // El botón se fue: el foco queda en la última que ya se veía.
+  await expect(win.locator('.bi-renglon').nth(13)).toBeFocused()
   await win.getByRole('button', { name: 'Cambios', exact: true }).click()
   await expect(win.getByRole('heading', { name: /^Cambios/ })).toBeVisible()
   await fotos(win, 'muchos')

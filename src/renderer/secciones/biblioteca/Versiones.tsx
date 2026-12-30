@@ -15,7 +15,7 @@ import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import type { Acciones } from './acciones'
 import { Renglon, TextoLargo } from './Cambios'
-import { useLugar, useTanda } from './lugar'
+import { seguirDespuesDe, useLugar, useTanda } from './lugar'
 
 const TANDA = 14
 /** Pares que se ven de entrada. */
@@ -146,8 +146,15 @@ export function Versiones({
         </p>
       )}
       {quedan > 0 && (
-        <div>
-          <button type="button" className="boton secundario" onClick={() => mas(quedan)}>
+        <div className="bi-mas">
+          <button
+            type="button"
+            className="boton secundario"
+            onClick={(ev) => {
+              seguirDespuesDe(ev.currentTarget)
+              mas(quedan)
+            }}
+          >
             Mostrar {quedan} más viejas
           </button>
         </div>
@@ -157,7 +164,18 @@ export function Versiones({
   )
 }
 
-function Par({ p }: { p: ParDeVersiones }) {
+/** Cada par, por lo que dice: uno que cambió mientras se leía no sirve de guía. Dos iguales llevan su número. */
+function conAncla(pares: readonly ParDeVersiones[]) {
+  const veces = new Map<string, number>()
+  return pares.map((p) => {
+    const base = JSON.stringify([p.archivo, p.tuya, p.nueva])
+    const n = veces.get(base) ?? 0
+    veces.set(base, n + 1)
+    return { p, ancla: `${n} ${base}` }
+  })
+}
+
+function Par({ p, ancla }: { p: ParDeVersiones; ancla: string }) {
   const lado = (nombre: string, texto: string | null, cambio: boolean) => (
     <div className={cambio ? 'bi-lado cambio-aca' : 'bi-lado'}>
       <b>{nombre}</b>
@@ -165,7 +183,7 @@ function Par({ p }: { p: ParDeVersiones }) {
     </div>
   )
   return (
-    <div className="bi-par">
+    <div className="bi-par" data-ancla={ancla}>
       <h3>
         {p.titulo}
         {p.archivo && `, en su archivo ${p.archivo}`}
@@ -317,14 +335,20 @@ export function VersionNueva({
             <p className="bi-nota">Dicen lo mismo: solo cambian espacios o renglones en blanco.</p>
           )}
           <div className="bi-pares">
-            {visibles.map((p, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: es una foto de la comparación, no se reordena.
-              <Par key={i} p={p} />
+            {conAncla(visibles).map(({ p, ancla }) => (
+              <Par key={ancla} p={p} ancla={ancla} />
             ))}
           </div>
           {pares.length > visibles.length && (
-            <div>
-              <button type="button" className="boton secundario" onClick={() => setTodos(true)}>
+            <div className="bi-mas">
+              <button
+                type="button"
+                className="boton secundario"
+                onClick={(ev) => {
+                  seguirDespuesDe(ev.currentTarget)
+                  setTodos(true)
+                }}
+              >
                 Mostrar {pares.length - visibles.length} más
               </button>
             </div>

@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-30
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/biblioteca/` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/biblioteca-cambios.ts` · `src/main/infra/biblioteca.ts` · `src/main/infra/candado.ts` · `src/main/core/biblioteca-guardar.ts` · `src/main/infra/carpeta-iridium.ts` · `src/main/core/carpeta-iridium.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/biblioteca/` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/biblioteca-cambios.ts` · `src/main/core/biblioteca-diferencias.ts` · `src/main/app/biblioteca-cambios.ts` · `src/main/infra/biblioteca.ts` · `src/main/infra/candado.ts` · `src/main/core/biblioteca-guardar.ts` · `src/main/infra/carpeta-iridium.ts` · `src/main/core/carpeta-iridium.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `src/compartido/citas.ts` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I29 hecha (2026-12-30, T-372, encargo E-112):** la sección Biblioteca muestra arriba de la lista los **Cambios**: qué entrada, quién la cambió, desde qué proyecto, cuándo y por qué, con lo que decía antes y lo que dice ahora. Cada entrada tiene sus **versiones**, y volver a una o borrar se deshace. Si tocaste una entrada y también cambió en la biblioteca publicada, ves en qué se distinguen y eliges: la tuya, la nueva, o pedirle a la IA que las junte. Falta el zip con Publicar. Informe, `evidencia/E-112.md`.
+
 **PL-I28 hecha (2026-12-30, T-375, encargo E-102):** el framework ya dice cinco cosas que las IA adivinaban: qué lleva una pregunta de consulta y una de formulario, cómo espera un paso a otro o a que elijas entre muestras que todavía no existen, dónde va un script y cómo corres uno de administrador (tocas el botón de la pregunta y aceptas el cartel de Windows), qué etiquetas lleva un juego sin motor y cómo se escribe el número de una decisión. Informe, `evidencia/E-102.md`.
 
 **PL-I27 hecha (2026-12-29, T-380, encargo E-95):** cuando una IA busca en la Biblioteca con varias palabras, primero ve las entradas que las tienen todas y después, dicho, las que tienen casi todas: «paleta de colores» ya trae la guía de estilos. En un proyecto que no es un juego, las entradas de juegos ya no tapan a las que valen: se nombran en una línea al final. Informe, `evidencia/E-95.md`.
@@ -139,7 +141,7 @@
 - [x] Que dos Iridium abiertos a la vez no se pisen al escribir en la biblioteca (T-372, PL-I25, D-442)
 - [x] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, PL-I25, D-443)
 - [x] Que la lista se ponga al día sola y cerrar lo que quedó de escribir en la Biblioteca (T-372, PL-I26, D-444)
-- [ ] Ver en la sección los cambios y las versiones de cada entrada, y volver atrás (T-372, mediano, sola)
+- [x] Ver en la sección los cambios y las versiones de cada entrada, y volver atrás (T-372, PL-I29)
 - [ ] El zip de la biblioteca junto con las releases, con Publicar, y que Iridium la ponga al día (T-372, mediano, sola)
 - [x] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, PL-I27)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
@@ -192,6 +194,7 @@
 | PL-I25 | Las IA escriben en la Biblioteca, sin que dos Iridium se pisen (T-372, T-362, E-83) | hecho |
 | PL-I26 | Cerrar lo que quedó de escribir en la Biblioteca (T-372, E-87) | hecho |
 | PL-I28 | Cinco huecos del framework (T-375, E-102) | hecho |
+| PL-I29 | Los cambios y las versiones en la Biblioteca (T-372, E-112) | hecho |
 
 ## Log de iteraciones
 ### PL-I29 — Los cambios y las versiones en la Biblioteca (2026-12-30, T-372, E-112)
@@ -208,6 +211,11 @@
 10. Todo se hace con el teclado, y el foco no se pierde después de volver, borrar o deshacer.
 11. Se ve como `biblioteca-cambios.html`, `biblioteca-versiones.html` y `biblioteca-version-nueva.html`.
 12. Un corte a la mitad de volver, borrar, elegir o deshacer termina entero al abrir de nuevo, y dos Iridium a la vez no se pisan.
+
+**Cómo quedó:** `app/biblioteca-cambios.ts` arma lo que se ve con lo que guarda el escritor, y `core/biblioteca-diferencias.ts` compara dos textos. Cada acción lleva el último cambio que se estaba viendo: si hubo otro, no se toca nada y se avisa. Lo que se eligió ante una versión nueva queda en `.iridium/elegidas.json`, que es lo que permite deshacerlo; si después llega otra publicada, ya no se deshace. Volver, borrar, elegir y deshacer pasan por el mismo plan que se termina al abrir si se cortó.
+**Queda así:** la entrada tiene pestañas propias (Texto, Versiones, Versión nueva), y su nombre pasó al cuerpo, como en las maquetas. «La IA de Alfa» no dice si fue Claude o Codex. Una publicada que cambia solo las mayúsculas del nombre de un archivo no se avisa. Volver a la versión que vino con la última publicada deja la entrada como sin tocar: la publicada siguiente entra sola. En la app el chat no se oculta, solo cambia de ancho.
+**Pruebas:** `tests/pl29-biblioteca-versiones.test.ts` (reglas y escritor, con cortes a la mitad y dos escritores a la vez) y `tests/e2e/pl29-biblioteca-versiones.spec.ts` (las tres pantallas con la app abierta, en los dos tamaños y con el teclado).
+**Comprobado:** `evidencia/E-112.md`.
 
 ### PL-I28 — Cinco huecos del framework (2026-12-30, T-375, E-102)
 **Criterios (escritos antes de cambiar el framework):** otra IA, solo con el framework, escribe en un proyecto de prueba y el control no marca nada:
@@ -599,5 +607,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Con Q-589 respondida (A, D-447), en dos encargos, E-112 y E-113: Cambios y las versiones en la sección Biblioteca, según sus maquetas (T-372, lo que queda del paso 3 de `definicion-biblioteca-aparte.md`; los datos que falta guardar están en su › Lo que ves en la sección Biblioteca), y después el zip con Publicar, con las reglas de privacidad de `core/biblioteca-guardar.ts`. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+El zip de la biblioteca con **Publicar** (T-372, encargo E-113): el paso 4 de `definicion-biblioteca-aparte.md`, según `diseno/pantallas/biblioteca-publicar.html` (D-447), con las reglas de privacidad de `core/biblioteca-guardar.ts`. Los dos datos que falta guardar están en esa definición › Lo que ves en la sección Biblioteca. La comparación con una publicada nueva y elegir entre las dos ya están (PL-I29). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372 y T-362.

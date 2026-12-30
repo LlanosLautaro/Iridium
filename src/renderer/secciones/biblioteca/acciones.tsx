@@ -12,6 +12,8 @@ interface Aviso {
   clase: '' | 'aviso' | 'error'
   titulo: string
   texto: string
+  /** El título de la entrada. */
+  entrada: string
   deshacer?: () => Promise<HechoBiblioteca>
 }
 interface Pregunta {
@@ -38,7 +40,7 @@ export function useAcciones(lugar: string, releer: () => void) {
     async (
       { titulo }: { titulo: string },
       pedir: () => Promise<HechoBiblioteca>,
-      listo: (r: HechoBiblioteca & { tipo: 'ok' }) => Omit<Aviso, 'donde' | 'clase'> | null,
+      listo: (r: HechoBiblioteca & { tipo: 'ok' }) => Omit<Aviso, 'donde' | 'clase' | 'entrada'> | null,
     ): Promise<HechoBiblioteca | null> => {
       // Un doble clic no lo hace dos veces.
       if (ocupado.current) return null
@@ -51,16 +53,23 @@ export function useAcciones(lugar: string, releer: () => void) {
         })
       if (r.tipo === 'ok') {
         const a = listo(r)
-        setAviso(a && { ...a, donde, clase: '' })
+        setAviso(a && { ...a, donde, clase: '', entrada: titulo })
       } else if (r.tipo === 'cambio')
         setAviso({
           donde,
           clase: 'aviso',
+          entrada: titulo,
           titulo: `«${titulo}» cambió mientras la mirabas`,
           texto: 'No se tocó nada. Mira lo que dice ahora y, si todavía quieres, hazlo de nuevo.',
         })
       else if (r.tipo === 'error')
-        setAviso({ donde, clase: 'error', titulo: 'No se pudo', texto: `${r.texto.replace(/\.$/, '')}.` })
+        setAviso({
+          donde,
+          clase: 'error',
+          entrada: titulo,
+          titulo: 'No se pudo',
+          texto: `${r.texto.replace(/\.$/, '')}.`,
+        })
       releer()
       return r
     },
@@ -122,7 +131,11 @@ export function useAcciones(lugar: string, releer: () => void) {
     )
 
   /** Deshacer lo del aviso; `despues`, a dónde va el foco (el botón ya no está). */
-  const deshacer = async (e: Entrada, pedir: () => Promise<HechoBiblioteca>, despues: () => void) => {
+  const deshacer = async (
+    e: { titulo: string },
+    pedir: () => Promise<HechoBiblioteca>,
+    despues: () => void,
+  ) => {
     const r = await hacer(e, pedir, () => null)
     if (r?.tipo === 'ok') despues()
   }
@@ -168,8 +181,9 @@ export function AvisoDeAccion({ acciones }: { acciones: Acciones }) {
               type="button"
               className="boton secundario chico"
               onClick={() => {
-                const cuerpo = caja.current?.parentElement?.querySelector<HTMLElement>('.bi-cuerpo')
-                void acciones.deshacer({ ruta: '', titulo: 'La entrada' }, deshacer, () => cuerpo?.focus())
+                const cuerpo =
+                  caja.current?.parentElement?.querySelector<HTMLElement>('.bi-cuerpo:not([hidden])')
+                void acciones.deshacer({ titulo: aviso.entrada }, deshacer, () => cuerpo?.focus())
               }}
             >
               Deshacer

@@ -240,6 +240,12 @@
   width: 100%;
   text-align: left;
 }
+/* Con el chat ancho, el nombre baja a otro renglón en vez de cortarse. */
+.bi-fila .titulo-fila,
+.bi-fila .detalle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .bi-nada {
   margin: 0;
   color: var(--texto-3);
