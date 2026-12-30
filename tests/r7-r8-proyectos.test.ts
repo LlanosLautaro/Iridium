@@ -162,7 +162,7 @@ describe('Nuevo proyecto (R-7, C-10, R-14)', () => {
     expect(claude).toContain('la skill `iridium`')
     expect(claude).not.toContain('Guardar en la raíz')
     expect(await readFile(join(r.ruta, 'docs', 'trabajo.md'), 'utf8')).not.toContain('T-1')
-    expect(await readFile(join(r.ruta, 'docs', 'decisiones.md'), 'utf8')).not.toContain('D-001')
+    expect(await readFile(join(r.ruta, 'docs', 'decisiones.md'), 'utf8')).not.toMatch(/^(\| D-|## D-)/m)
     expect(JSON.parse(await readFile(join(r.ruta, '.proyecto.json'), 'utf8'))).toMatchObject({
       estado: 'idea',
     })

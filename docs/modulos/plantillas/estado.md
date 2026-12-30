@@ -191,6 +191,15 @@
 | PL-I26 | Cerrar lo que quedó de escribir en la Biblioteca (T-372, E-87) | hecho |
 
 ## Log de iteraciones
+### PL-I28 — Cinco huecos del framework (2026-12-30, T-375, E-102)
+**Criterios (escritos antes de cambiar el framework):** otra IA, solo con el framework, escribe en un proyecto de prueba y el control no marca nada:
+1. Una pregunta de tipo consulta y una de tipo formulario, sin adivinar qué lleva cada una.
+2. La ruta de un frente con un paso que espera a otro de la misma ruta y uno en el que el usuario elige entre muestras que todavía no existen; y cómo queda esa ruta cuando las muestras están.
+3. Un script de uso frecuente guardado en su lugar y uno de administrador que el usuario corre desde la pregunta con un botón.
+4. La ficha de un juego que todavía no eligió motor, con sus etiquetas.
+5. Una decisión con el número escrito igual en la plantilla y en el formato.
+6. Ninguna de esas reglas está dicha en dos lugares, ni un lugar contradice a otro.
+
 ### PL-I27 — La búsqueda con casi todas las palabras (2026-12-29, T-380, E-95)
 **Criterios (escritos antes de construir):**
 1. Diez búsquedas reales sobre una copia de la Biblioteca de verdad, con la entrada que tiene que salir, fijadas antes de medir: ninguna que andaba empeora. En una app: «paleta de colores» (`diseno/estilos.md`), «actualizar la app» (`recetas/actualizacion-en-esta-pc.md`), «guardar contraseñas en Windows» (`desarrollo/datos-privados-en-windows.md`), «pruebas sin ventanas» (`recetas/pruebas-sin-ventanas.md`), «animaciones de la interfaz» (`diseno/movimiento.md`), «sincronizar el celular con la PC» (`desarrollo/sincronizar-celular-y-pc.md`) y «sonido» (`desarrollo/audio-de-windows.md`). En un juego: «tormenta con rayos» (`juegos/clima-rayos-y-truenos.md`), «balas que pegan en la pared» (`juegos/impacto-de-balas-y-golpes.md`) y «guardar la partida» (`juegos/fluidez-y-guardado.md`).

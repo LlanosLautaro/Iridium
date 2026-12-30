@@ -29,6 +29,17 @@ Todo lo que esperás del usuario es una `Q-n`: una decisión, una prueba, un mat
   - Una prueba o una tarea puede llevar `Decide:` cuando cierra algo («Si anda, el frente cierra»).
   - Las decisiones escritas antes de esta regla siguen valiendo sin `Decide:` (`Opciones: A) … · B) …` en una línea también se lee); el control la pide en toda decisión desde que el proyecto se pone al día con su novedad.
 - **Pruebas y tareas:** solo casillas, un `- [ ]` corto por cosa (la acción y lo que tiene que pasar), **sin** `Opciones:`: la casilla sin marcar y su nota ya dicen qué falló.
+- **Consultas y formularios:** el usuario contesta escribiendo, sin nada que marcar. Una `consulta` pide **una** cosa que solo él sabe o quiere contar; un `formulario`, **varios datos** de una vez. Los dos llevan el título, `Tipo:` y `Contexto:`, sin `Decide:` ni casillas:
+  ```markdown
+  - **Q-5 — ¿Qué te molesta de la app que usás hoy?**
+    Tipo: consulta
+    Contexto: con eso elijo qué resolver primero (`00-idea.md` › Problema). Unas líneas alcanzan.
+  - **Q-6 — Los datos para la factura**
+    Tipo: formulario · frena
+    Contexto: van en el encabezado. Contestá con el número de cada uno; el que no sepas, «no sé»: 1) nombre o razón social; 2) dirección; 3) moneda, por ejemplo pesos.
+  ```
+  - Los datos de un formulario van seguidos en el `Contexto:`, con `1)`, `2)`…: en renglones propios, Iridium los vuelve casillas. Hay un solo cuadro para contestar, donde también se pega una imagen.
+  - Una consulta puede llevar `Opciones:` si ayudan a contestar; la recomendada no hace falta. Si de la respuesta sale un camino u otro, es una decisión.
 - **Lo que ya comprobó otra IA** (D-341): una prueba que pasó por el evaluador aparte lleva, debajo del `Contexto:`, ``Comprobado: `evidencia/PR-I4.md` `` (relativo a `docs/`). La Bandeja y el celular no muestran el informe (D-356): el usuario ve solo sus casillas, que son lo que el evaluador no pudo comprobar, lo que necesita su ojo o su mundo real. El informe queda en `docs/evidencia/` para medir el evaluador. El informe y cómo se hace, en `referencias/evaluador.md`; el control marca un `Comprobado:` cuyo informe no está.
 - **Se acorta el contexto, nunca el formato:** el `Contexto:` cita el detalle (`ux/…` › Q-n) en vez de copiarlo.
 - **Lo que se mira, citalo para que se vea** (D-332, D-424). Una sola forma por cosa, y Iridium la muestra a la vista en la tarjeta, en la PC y en el celular (un dibujo de una sección, solo en la PC):

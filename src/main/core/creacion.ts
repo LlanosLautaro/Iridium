@@ -132,7 +132,7 @@ export function plantillaProyectoNuevo(
     },
     { ruta: 'docs/estado.md', texto: estado },
     { ruta: 'docs/trabajo.md', texto: `${hasta(de('trabajo.md'), '## T-1')}\n(nada todavía)\n` },
-    { ruta: 'docs/decisiones.md', texto: hasta(de('decisiones.md'), '| D-001') },
+    { ruta: 'docs/decisiones.md', texto: hasta(de('decisiones.md'), '| D-n') },
     ...(!conHitos(tipo)
       ? []
       : [

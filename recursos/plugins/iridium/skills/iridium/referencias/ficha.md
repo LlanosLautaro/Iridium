@@ -7,7 +7,7 @@ El formato de `.proyecto.json` está en `formatos/ficha.md`. Acá, cómo se llen
 | Campo | Regla |
 |---|---|
 | `descripcion` | Qué hace el proyecto y para qué, en una o dos frases y hasta **180 caracteres** (Iridium no acepta más). No cómo está hecho, sin repetir el nombre al principio. |
-| `etiquetas` | De 1 a 4, en minúscula y singular, hasta 24 caracteres cada una. Ver «Etiquetas». |
+| `etiquetas` | Hasta 4, en minúscula y singular, hasta 24 caracteres cada una. Ver «Etiquetas». |
 | `estado` | Ver «El estado». |
 | `tipo` | Ver «El tipo». Sin el campo, app. |
 | `archivado` | `true` la saca de la grilla a «Archivados». No cambia el estado ni toca la carpeta. |
@@ -51,6 +51,7 @@ Al editar, cambiá solo lo necesario: conservá los campos que no conozcas y el 
 ## Etiquetas
 
 - Dicen **tecnología o plataforma** (`electron`, `python`, `web`) o **familia** (los proyectos de una misma familia comparten su etiqueta).
+- De 1 a 4, salvo que todavía no haya qué decir: un juego que no eligió motor lleva solo lo que ya se sabe (la plataforma, `windows`; su familia) o, si no hay nada, `[]`. El motor (`godot`) se suma al elegirlo. No lleva `juego`: ya lo dice el `tipo`.
 - Antes de inventar una, mirá las fichas de las otras carpetas de la grilla (solo leerlas): mismo concepto, misma palabra (no `react` en una y `reactjs` en otra).
 - Con tildes si las lleva (`extensión`). Nada de estados ni prioridades: para eso está `estado`.
 
