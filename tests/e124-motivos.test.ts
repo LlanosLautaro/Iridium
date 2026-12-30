@@ -53,7 +53,8 @@ async function mirar(pasos: string[], hito = '6 — UI — en curso') {
     'docs/modulos/armas/estado.md',
     '# Estado del módulo: Armas\n\n## Ruta\n- [x] El cargador (AR-I1, chico, sola)\n- [x] La mira, por dentro (AR-I2)\n' +
       '- [ ] La mira, lo que se ve (AR-I2, chico, sola)\n- [ ] El arco (AR-I3, chico, sola)\n- [-] La honda (AR-I4)\n' +
-      '- [x] Preparar lo que usa AR-I3 (chico)\n',
+      '- [x] Preparar lo que usa AR-I3 (chico)\n- [x] Diseñar lo que hace falta antes de AR-I8\n- [x] Pensar AR-I10\n\n' +
+      '## Iteraciones\n| ID | Objetivo | Estado |\n|---|---|---|\n| AR-I7 | La soga | hecho |\n| AR-I8 | El escudo | pendiente |\n',
   )
   await escribir(
     'docs/modulos/mapa/estado.md',
@@ -78,78 +79,117 @@ async function mirar(pasos: string[], hito = '6 — UI — en curso') {
   })
 }
 
-/** Lo que dice que espera, si la lista dice que ya no lo frena y un pedazo de lo que cuenta. */
-type Caso = [paso: string, listo: boolean, cuenta: string]
+/** Lo que dice que espera, qué contesta la lista y un pedazo de lo que cuenta. */
+type Caso = [paso: string, motivo: 'depende' | 'sin-saber' | 'ya-paso', cuenta: string]
 
 const CASOS: Record<string, Caso[]> = {
   'dos o tres cosas': [
-    ['(chico, depende; después de T-7 y T-10)', true, 'T-7 «El plano del puente» (ya hecho) y T-10'],
-    ['(chico, depende; después de T-7 y T-8)', false, '(ya hecho) y T-8 «Guardar partidas»'],
-    ['(chico, depende; después de T-7, T-10 y T-8)', false, 'T-8 «Guardar partidas»'],
-    ['(chico, depende; después de T-7, T-10 y AR-I1)', true, 'AR-I1 «El cargador» (ya hecha)'],
-    ['(chico, depende; después de T-7 y cuando lleguen los sonidos)', false, 'cuando lleguen los sonidos'],
-    ['(chico, depende; cuando lleguen los sonidos, T-7)', false, 'cuando lleguen los sonidos'],
-    ['(chico, depende; después de T-7, con los sonidos del estudio)', false, 'los sonidos del estudio'],
-    ['(chico, depende; de T-7 a T-10)', false, 'T-8 «Guardar partidas»'],
-    ['(chico, depende; cuando termine el proyecto y T-7)', false, 'cuando termine el proyecto'],
+    ['(chico, depende; después de T-7 y cuando esté la lista)', 'sin-saber', 'la lista'],
+    ['(chico, depende; después de T-7 y de la lista de espera)', 'sin-saber', 'la lista de espera'],
+    ['(chico, depende; después de T-7 y del cierre)', 'sin-saber', 'del cierre'],
+    ['(chico, depende; después de T-7, el puente)', 'sin-saber', 'el puente'],
+    ['(chico, depende; después de T-7 y cuando termine)', 'sin-saber', 'termine'],
+    ['(chico, depende; después de T-7 y también de T-10)', 'ya-paso', 'T-10'],
+    ['(chico, depende; primero T-7, después T-10)', 'ya-paso', 'T-10'],
+    ['(chico, depende; después de los dos: T-7 y T-10)', 'ya-paso', 'T-10'],
+    ['(chico, depende; después de T-7 y T-10)', 'ya-paso', 'T-7 «El plano del puente» (ya hecho) y T-10'],
+    ['(chico, depende; después de T-7 y T-8)', 'depende', '(ya hecho) y T-8 «Guardar partidas»'],
+    ['(chico, depende; después de T-7, T-10 y T-8)', 'depende', 'T-8 «Guardar partidas»'],
+    ['(chico, depende; después de T-7, T-10 y AR-I1)', 'ya-paso', 'AR-I1 «El cargador» (ya hecha)'],
+    [
+      '(chico, depende; después de T-7 y cuando lleguen los sonidos)',
+      'sin-saber',
+      'cuando lleguen los sonidos',
+    ],
+    ['(chico, depende; cuando lleguen los sonidos, T-7)', 'sin-saber', 'cuando lleguen los sonidos'],
+    ['(chico, depende; después de T-7, con los sonidos del estudio)', 'sin-saber', 'los sonidos del estudio'],
+    ['(chico, depende; de T-7 a T-10)', 'depende', 'T-8 «Guardar partidas»'],
+    ['(chico, depende; cuando termine el proyecto y T-7)', 'sin-saber', 'cuando termine el proyecto'],
   ],
   'una de las dos alcanza': [
-    ['(chico, depende; después de T-7 o T-8)', true, '(ya hecho) o T-8'],
-    ['(chico, depende; después de T-8 o AR-I3)', false, 'T-8'],
-    ['(chico, depende; después de T-7, cuando lleguen los sonidos o la música)', false, 'la música'],
-    ['(chico, depende; cuando lleguen los sonidos o la música de T-7)', false, 'la música de T-7'],
+    ['(chico, depende; después de T-7 o T-8)', 'ya-paso', '(ya hecho) o T-8'],
+    ['(chico, depende; después de T-8 o AR-I3)', 'depende', 'T-8'],
+    ['(chico, depende; después de T-7, cuando lleguen los sonidos o la música)', 'sin-saber', 'la música'],
+    ['(chico, depende; cuando lleguen los sonidos o la música de T-7)', 'sin-saber', 'la música de T-7'],
   ],
   'una iteración de otro frente': [
-    ['(chico, depende; cuando esté AR-I1)', true, 'AR-I1 «El cargador» (ya hecha)'],
-    ['(chico, depende; cuando esté AR-I1 de Armas)', true, 'AR-I1'],
-    ['(chico, depende; cuando esté AR-I2)', false, '(hecha solo en parte)'],
-    ['(chico, depende; cuando esté AR-I3)', false, 'AR-I3 «El arco»'],
-    ['(chico, depende; cuando esté AR-I4)', true, 'AR-I4 «La honda» (se descartó)'],
-    ['(chico, depende; cuando esté el cielo, MA-I1)', true, 'MA-I1'],
-    ['(chico, depende; cuando esté AR-I9)', false, 'cuando esté AR-I9'],
+    ['(chico, depende; después de AR-I1, de Armas)', 'ya-paso', '(ya hecha)'],
+    ['(chico, depende; cuando esté el cargador de Armas, AR-I1)', 'ya-paso', '(ya hecha)'],
+    ['(chico, depende; cuando Armas termine AR-I1)', 'ya-paso', '(ya hecha)'],
+    ['(chico, depende; cuando el frente Armas termine AR-I1)', 'ya-paso', '(ya hecha)'],
+    ['(chico, depende; cuando estén las armas y AR-I1)', 'sin-saber', 'las armas'],
+    ['(chico, depende; cuando esté AR-I7)', 'ya-paso', 'AR-I7 «La soga» (ya hecha)'],
+    ['(chico, depende; cuando esté AR-I8)', 'depende', 'AR-I8 «El escudo»'],
+    ['(chico, depende; cuando esté AR-I10)', 'sin-saber', '(la nombra un paso hecho)'],
+    ['(chico, depende; cuando esté AR-I1)', 'ya-paso', 'AR-I1 «El cargador» (ya hecha)'],
+    ['(chico, depende; cuando esté AR-I1 de Armas)', 'ya-paso', 'AR-I1'],
+    ['(chico, depende; cuando esté AR-I2)', 'depende', '(hecha solo en parte)'],
+    ['(chico, depende; cuando esté AR-I3)', 'depende', 'AR-I3 «El arco»'],
+    ['(chico, depende; cuando esté AR-I4)', 'ya-paso', 'AR-I4 «La honda» (se descartó)'],
+    ['(chico, depende; cuando esté el cielo, MA-I1)', 'ya-paso', 'MA-I1'],
+    ['(chico, depende; cuando esté AR-I9)', 'depende', 'cuando esté AR-I9'],
   ],
   'dicho antes de la marca': [
-    ['(después de T-8, chico, depende)', false, 'después de T-8'],
-    ['(después de T-7, chico, depende)', true, 'después de T-7'],
-    ['(después de T-7, T-8, chico, depende)', false, 'T-8 «Guardar partidas»'],
-    ['(cuando lleguen los sonidos, chico, depende; después de T-7)', false, 'cuando lleguen los sonidos'],
-    ['(después de T-8, depende; T-7)', false, 'después de T-8'],
-    ['(T-10, chico, depende)', false, ''],
-    ['(T-7 y T-10, chico, depende)', false, ''],
+    [', después de T-8 (chico, depende)', 'depende', 'después de T-8'],
+    [' (después de T-8) (chico, depende)', 'depende', 'después de T-8'],
+    [', cuando lleguen los sonidos (chico, depende; después de T-7)', 'sin-saber', 'los sonidos'],
+    ['(después de T-8, chico, depende)', 'depende', 'después de T-8'],
+    ['(después de T-7, chico, depende)', 'ya-paso', 'después de T-7'],
+    ['(después de T-7, T-8, chico, depende)', 'depende', 'T-8 «Guardar partidas»'],
+    [
+      '(cuando lleguen los sonidos, chico, depende; después de T-7)',
+      'sin-saber',
+      'cuando lleguen los sonidos',
+    ],
+    ['(después de T-8, depende; T-7)', 'depende', 'después de T-8'],
+    ['(T-10, chico, depende)', 'depende', ''],
+    ['(T-7 y T-10, chico, depende)', 'depende', ''],
   ],
   'algo descartado, dicho con su título o en palabras': [
-    ['(chico, depende; después de T-9)', true, '(se descartó)'],
-    ['(chico, depende; después de T-9 y T-8)', false, 'T-8'],
-    ['(chico, depende; después del plano del puente, T-7)', true, 'T-7'],
+    ['(chico, depende; una vez terminado T-7)', 'ya-paso', 'T-7'],
+    ['(chico, depende; cuando T-7 esté cerrado)', 'ya-paso', 'T-7'],
+    ['(chico, depende; apenas esté T-7)', 'ya-paso', 'T-7'],
+    ['(chico, depende; con T-7 hecho)', 'ya-paso', 'T-7'],
+    ['(chico, depende; cuando esté aprobado T-7)', 'ya-paso', 'T-7'],
+    ['(chico, depende; cuando respondas Q-5)', 'ya-paso', '(ya respondida)'],
+    ['(chico, depende; con tu respuesta a Q-5)', 'ya-paso', '(ya respondida)'],
+    ['(chico, depende; después de T-9)', 'ya-paso', '(se descartó)'],
+    ['(chico, depende; después de T-9 y T-8)', 'depende', 'T-8'],
+    ['(chico, depende; después del plano del puente, T-7)', 'ya-paso', 'T-7'],
     [
       '(chico, depende; después de T-7 «El plano del puente»)',
-      true,
+      'ya-paso',
       'después de T-7 «El plano del puente» (ya',
     ],
-    ['(chico, depende; cuando haya un juego)', false, 'cuando haya un juego'],
-    ['(chico, depende de T-7)', true, 'T-7'],
-    ['(chico, depende)', false, ''],
+    ['(chico, depende; cuando haya un juego)', 'depende', 'cuando haya un juego'],
+    ['(chico, depende de T-7)', 'ya-paso', 'T-7'],
+    ['(chico, depende)', 'depende', ''],
   ],
   'un hito': [
-    ['(chico, depende; cuando el proyecto llegue al hito 6)', true, 'hito 6 (ya llegó)'],
-    ['(chico, depende; cuando el proyecto llegue al hito 8)', false, 'hito 8'],
-    ['(chico, depende; después del hito 6)', false, 'hito 6'],
-    ['(chico, depende; cuando el hito 6 esté terminado)', false, 'hito 6'],
-    ['(chico, depende; después del hito 5)', true, 'hito 5 (ya terminó)'],
-    ['(chico, depende; cuando estén los hitos 5 y 6)', false, 'hitos 5 y 6'],
-    ['(chico, depende; después de T-7 y cuando llegue al hito 6)', true, '(ya llegó)'],
-    ['(chico, depende; después de T-8 y cuando llegue al hito 6)', false, 'T-8'],
+    ['(chico, depende; desde el hito 6)', 'ya-paso', '(ya llegó)'],
+    ['(chico, depende; cuando el proyecto esté en el hito 6)', 'ya-paso', '(ya llegó)'],
+    ['(chico, depende; cuando el juego llegue al hito 6)', 'ya-paso', '(ya llegó)'],
+    ['(chico, depende; cuando lleguemos al hito 6)', 'ya-paso', '(ya llegó)'],
+    ['(chico, depende; cuando se apruebe el hito 5)', 'ya-paso', '(ya terminó)'],
+    ['(chico, depende; cuando el proyecto llegue al hito 6)', 'ya-paso', 'hito 6 (ya llegó)'],
+    ['(chico, depende; cuando el proyecto llegue al hito 8)', 'depende', 'hito 8'],
+    ['(chico, depende; después del hito 6)', 'depende', 'hito 6'],
+    ['(chico, depende; cuando el hito 6 esté terminado)', 'depende', 'hito 6'],
+    ['(chico, depende; después del hito 5)', 'ya-paso', 'hito 5 (ya terminó)'],
+    ['(chico, depende; cuando estén los hitos 5 y 6)', 'depende', 'hitos 5 y 6'],
+    ['(chico, depende; después de T-7 y cuando llegue al hito 6)', 'ya-paso', '(ya llegó)'],
+    ['(chico, depende; después de T-8 y cuando llegue al hito 6)', 'depende', 'T-8'],
   ],
 }
 
 describe('la lista y el control dicen lo mismo de lo que espera un paso', () => {
   for (const [grupo, casos] of Object.entries(CASOS))
     it(grupo, async () => {
-      const r = await mirar(casos.map(([p], i) => `Paso ${i} ${p}`))
-      casos.forEach(([paso, listo, cuenta], i) => {
-        expect([paso, r[i]?.motivo], paso).toEqual([paso, listo ? 'ya-paso' : 'depende'])
-        expect(r[i]?.detalle, paso).toContain(cuenta)
-        expect(r[i]?.suelta.length, `el control, en ${paso}`).toBe(listo ? 1 : 0)
+      const r = await mirar(casos.map(([p], i) => `Paso ${i}${p.startsWith('(') ? ' ' : ''}${p}`))
+      casos.forEach(([paso, motivo, cuenta], i) => {
+        expect.soft([paso, r[i]?.motivo], paso).toEqual([paso, motivo])
+        expect.soft(r[i]?.detalle, paso).toContain(cuenta)
+        expect.soft(r[i]?.suelta.length, `el control, en ${paso}`).toBe(motivo === 'ya-paso' ? 1 : 0)
       })
     })
 
@@ -178,6 +218,15 @@ describe('la lista y el control dicen lo mismo de lo que espera un paso', () => 
       '10 — Operación — en curso',
     )
     expect([despues?.motivo, despues?.suelta.length]).toEqual(['ya-paso', 1])
+  })
+
+  it('«después del hito 6» se cumple cuando el hito 6 está hecho', async () => {
+    const pasos = ['Uno (chico, depende; después del hito 6)', 'Dos (chico, depende; después del hito 7)']
+    const r = await mirar(pasos, '6 — UI — hecho')
+    expect(r.map((x) => [x.motivo, x.suelta.length])).toEqual([
+      ['ya-paso', 1],
+      ['depende', 0],
+    ])
   })
 
   it('el control dice cómo quedó lo que esperaba', async () => {

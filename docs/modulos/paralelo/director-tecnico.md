@@ -50,8 +50,9 @@ La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué
 - **Lo que un paso `depende` espera** lo decide `mirarEspera` (`core/ruta.ts`), la misma regla para la lista y para el control (E-124): los dos dicen siempre lo mismo de un paso. Ya no espera nada solo si está todo lo que nombra y no pide nada más.
   - **Está:** un trabajo hecho o descartado, una iteración hecha o descartada en la ruta de cualquier frente o de un hito, un hito al que se llegó («después del hito 5», cuando se lo pasó) y una `Q-n` procesada. Con «T-7 o T-8» alcanza una.
   - **No está:** una iteración con un paso hecho y otro por hacer, que se muestra «hecha solo en parte».
-  - **Otra cosa dicha en palabras** Iridium no sabe si pasó: el paso sigue esperando, y la lista dice qué parte ya está. Las palabras que son el título de lo nombrado («el cielo, CL-I1») no cuentan como otra cosa.
-  - **De los dos lados de la marca:** se lee lo de antes y lo de después. Los códigos sueltos de antes son los del paso.
+  - **Otra cosa dicha en palabras** Iridium no la puede comprobar. Si lo que nombra ya está, la lista contesta «puede que todavía espere algo» (`sin-saber`) y el control no avisa: ninguno afirma lo que no sabe. Ante la duda se elige eso, porque sacar un `depende` de más haría empezar un paso antes de tiempo. Las palabras que son el título o el frente de lo nombrado («el cielo, CL-I1») no cuentan como otra cosa.
+  - **Una iteración sin paso propio** se busca en la tabla de iteraciones de su frente. Si solo la menciona un paso hecho, queda en duda.
+  - **De los dos lados de la marca, y antes del paréntesis:** se lee todo. Los códigos sueltos de antes de la marca son los del paso.
 - **Un frente sin `Toca:` espera también a un encargo detenido o que falló:** lo que cambió sigue en su copia, sin juntar.
 - **Que se usó el proyecto hace poco se mira al final:** pedir la lista en el chat ya cuenta como usarlo, y taparía los demás frenos.
 - **Un comentario no dice su frente.** Se lo pone si el archivo que señala lo toca uno solo; si no, va «sin frente».

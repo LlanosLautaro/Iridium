@@ -1,6 +1,7 @@
 // La ruta de un frente (Mapa, D-139, D-145; `modulos/mapa/diseno-tecnico.md`): la sección `## Ruta` del `estado.md`
 // de un frente, una lista de casillas en orden con sus ramas. Los códigos de cada línea no se muestran: dicen qué
 // pregunta espera, qué trabajo es y a qué iteración lleva. Sin disco.
+import { leerIteraciones } from './mapa'
 import { lineasFueraDeCodigo, partirLineas, textoPlano } from './visor/lineas'
 
 export type MarcaRuta = 'hecho' | 'viene' | 'descartado' | 'otro'
@@ -109,16 +110,30 @@ function partirParentesis(dentro: string): { propias: string[]; espera: string[]
   return { propias, espera: [...espera, ...resto] }
 }
 
+/**
+ * Lo que se espera, dicho en el texto del paso antes del paréntesis de las marcas: «La torre, después de T-8 (chico,
+ * depende)». El formato lo pide adentro; se lee igual para no decir que no espera nada.
+ */
+const ESPERA_EN_EL_TEXTO =
+  /\s*(?:[,;:(]|\s[—–-])\s*((?:despu[eé]s de|luego de|tras|cuando|hasta que|una vez|apenas|en cuanto|espera[r]?)\s[^()]*?)\s*\)?\s*$/i
+
+/** El texto de un paso sin lo que espera, si lo dice ahí: «La torre». */
+export const sinEsperaEnElTexto = (texto: string) => texto.replace(ESPERA_EN_EL_TEXTO, '')
+
 /** Lo que dice que espera un paso `depende`, a los dos lados de la marca, con sus códigos: «después de T-259». */
 export function motivoDeDepende(texto: string): string {
-  return partirParentesis(finalDe(textoPlano(texto))?.dentro ?? '').espera.join(', ')
+  const plano = textoPlano(texto)
+  if (!marcasDe(texto).depende) return ''
+  const antes = ESPERA_EN_EL_TEXTO.exec(plano.replace(/\s*\([^()]*\)\s*$/, ''))?.[1]
+  return [...(antes ? [antes] : []), ...partirParentesis(finalDe(plano)?.dentro ?? '').espera].join(', ')
 }
 
 /** Una iteración, por los pasos de las rutas que la llevan: `parte`, con uno hecho y otro por hacer. */
 export interface IteracionDeRutas {
   titulo: string
   frente: string | null
-  estado: 'hecha' | 'parte' | 'falta' | 'descartada'
+  /** `nombrada`: ningún paso la lleva, pero uno hecho termina con ella; no alcanza para darla por hecha. */
+  estado: 'hecha' | 'parte' | 'falta' | 'descartada' | 'nombrada'
 }
 
 /** Las iteraciones que un paso lleva como suyas: al empezar o sueltas en un paréntesis, no las que solo menciona. */
@@ -140,7 +155,9 @@ export function iteracionesDeRutas(
   documentos: readonly { texto: string; frente: string | null }[],
 ): Map<string, IteracionDeRutas> {
   const r = new Map<string, IteracionDeRutas>()
-  // Las que un paso hecho dice al final, sin paréntesis («Hacer AR-I1»): valen si ningún paso las lleva como suyas.
+  // Si ningún paso la lleva como suya: lo que dice la tabla de iteraciones de su documento, y si tampoco está ahí, un
+  // paso hecho que termina con ella («Hacer AR-I1», pero también «Preparar lo que usa AR-I1»).
+  const deTabla = new Map<string, IteracionDeRutas>()
   const alFinal = new Map<string, IteracionDeRutas>()
   for (const { texto, frente } of documentos) {
     const lineas = texto.split(/\r?\n/)
@@ -157,14 +174,22 @@ export function iteracionesDeRutas(
             else if (estado !== 'descartada' && ya.estado !== estado) ya.estado = 'parte'
           }
           const final = /(\S+)\s*(?:\([^()]*\)\s*)?$/.exec(textoPlano(linea))?.[1] ?? ''
-          if (estado === 'hecha' && DE_ITERACION.test(final)) alFinal.set(final, { titulo, frente, estado })
+          if (estado === 'hecha' && DE_ITERACION.test(final))
+            alFinal.set(final, { titulo: '', frente, estado: 'nombrada' })
         }
         recorrer(p.ramas)
       }
     }
     recorrer(leerRuta(texto)?.pasos ?? [])
+    for (const { codigo, texto: t, estado } of leerIteraciones(texto, null, true))
+      if (codigo)
+        deTabla.set(codigo, {
+          titulo: t.slice(codigo.length).replace(/^\s*—\s*/, ''),
+          frente,
+          estado: estado === 'hecho' ? 'hecha' : estado === 'saltado' ? 'descartada' : 'falta',
+        })
   }
-  for (const [c, i] of alFinal) if (!r.has(c)) r.set(c, i)
+  for (const [c, i] of [...deTabla, ...alFinal]) if (!r.has(c)) r.set(c, i)
   return r
 }
 
@@ -177,6 +202,8 @@ export interface LoQueYaEsta {
   trabajos: ReadonlyMap<string, { titulo: string; estado: string | null; frente?: string | null }>
   iteraciones: ReadonlyMap<string, IteracionDeRutas>
   hito: number | null
+  /** Si el hito actual ya está hecho: «6 — UI — hecho». */
+  hitoHecho: boolean
   /** Si una `Q-n` ya se respondió y se procesó. */
   procesada: (q: string) => boolean
 }
@@ -189,13 +216,18 @@ interface Nombrado {
   ya: string | null
   /** Lo que se muestra al lado cuando todavía falta: «hecha solo en parte». */
   nota?: string
+  /** No se sabe si está. */
+  dudoso?: boolean
 }
 
 export interface EsperaMirada {
   /** Lo que espera, con el título de lo que nombra y lo que ya está; vacío si no lo dice. */
   detalle: string
-  /** No queda nada por esperar. Con algo más dicho en palabras, eso no lo sabe Iridium: sigue esperando. */
-  lista: boolean
+  /**
+   * `lista`, no queda nada por esperar. `duda`, lo que nombra ya está y dice algo más que Iridium no puede comprobar: no
+   * se afirma ni que espera ni que no.
+   */
+  estado: 'falta' | 'duda' | 'lista'
   /** Lo que nombra y ya está, con cómo está cada cosa. */
   ya: { codigo: string; como: string }[]
 }
@@ -215,30 +247,37 @@ const palabrasDe = (t: string) =>
 const DE_ENLACE = new Set(
   (
     'despues de del luego tras cuando este esten termine terminen se haga hagan cierre cierren terminado terminada ' +
-    'terminados terminadas hecho hecha hechos hechas listo lista listos listas que y e o u a al el la los las lo ' +
-    'espera esperar hasta llegue lleguen empiece pase haya hayan'
+    'terminados terminadas cerrado cerrada cerrados cerradas aprobado aprobada aprobados aprobadas hecho hecha ' +
+    'hechos hechas listo lista listos listas que y e o u a al el la los las en con ya tambien primero apenas desde ' +
+    'cuanto espera esperar hasta llegue lleguen lleguemos estemos empiece pase apruebe aprueben haya hayan'
   ).split(' '),
 )
+
+/** Un artículo con una palabra al lado la hace una cosa: «la lista», «del cierre». Ahí no enlaza, nombra. */
+const UNA_COSA = /(?<!\p{L})(?:del|el|la|los|las|un|una|al)\s+\p{L}/iu
 
 /** Si unas palabras solo dicen de qué se trata lo que nombran: «el cielo, CL-I1» con CL-I1 «El cielo del juego». */
 function soloDescribe(palabras: string, n: Nombrado): boolean {
   const suyas = new Set(palabrasDe(n.titulo ?? ''))
-  return palabrasDe(palabras).every((p) => suyas.has(p))
+  const dichas = palabrasDe(palabras)
+  return dichas.length > 0 && dichas.every((p) => suyas.has(p))
 }
 
 /** Un hito está cuando se llegó a él; el que tiene que terminar («después del hito 5»), cuando se lo pasó. */
-function hitoListo(codigo: string, antes: string, despues: string, hito: number | null): string | null {
+function hitoListo(codigo: string, antes: string, despues: string, e: LoQueYaEsta): string | null {
+  const { hito, hitoHecho } = e
   const numeros = (codigo.match(/\d+/g) ?? []).map(Number)
   const n = / o /.test(codigo) ? Math.min(...numeros) : Math.max(...numeros)
   const LLEGA =
     /\b(?:lleg|empie|empez|comien|comenz|arran|entr|alcan|pas\w* al\b|esten? en\b|hasta\b|desde\b)/g
-  const TERMINA = /\b(?:despues|luego|tras|termin|cierr|cerr|hech|list|complet|aprob|pas|esten?\b)/g
+  const TERMINA = /\b(?:despues|luego|tras|termin|cierr|cerr|hech|list|complet|aprob|aprueb|pas|esten?\b)/g
   const ultima = (t: string, r: RegExp) => [...sinTildes(t).matchAll(r)].at(-1)?.index ?? -1
   const alLado = /^[^,;]*/.exec(despues)?.[0] ?? ''
   const conVerbo = ultima(alLado, LLEGA) + ultima(alLado, TERMINA) > -2 ? alLado : antes
   const termina = ultima(conVerbo, TERMINA) > ultima(conVerbo, LLEGA)
   if (hito === null) return null
-  return termina ? (hito > n ? 'ya terminó' : null) : hito >= n ? 'ya llegó' : null
+  const paso = hito > n || (hito === n && hitoHecho)
+  return termina ? (paso ? 'ya terminó' : null) : hito >= n ? 'ya llegó' : null
 }
 
 /**
@@ -249,7 +288,7 @@ export function mirarEspera(linea: string, e: LoQueYaEsta): EsperaMirada {
   const nombrados: Nombrado[] = []
   const uno = (c: string, antes: string, despues: string): Nombrado => {
     const nada = { codigo: c, titulo: null, frente: null, ya: null }
-    if (/^hito/i.test(c)) return { ...nada, ya: hitoListo(c, antes, despues, e.hito) }
+    if (/^hito/i.test(c)) return { ...nada, ya: hitoListo(c, antes, despues, e) }
     if (c.startsWith('Q-')) return { ...nada, ya: e.procesada(c) ? 'ya respondida' : null }
     if (c.startsWith('T-')) {
       const t = e.trabajos.get(c)
@@ -258,6 +297,7 @@ export function mirarEspera(linea: string, e: LoQueYaEsta): EsperaMirada {
     }
     const i = e.iteraciones.get(c)
     if (!i) return nada
+    if (i.estado === 'nombrada') return { ...nada, nota: 'la nombra un paso hecho', dudoso: true }
     const ya = i.estado === 'hecha' ? 'ya hecha' : i.estado === 'descartada' ? 'se descartó' : null
     return { codigo: c, ...i, ya, ...(i.estado === 'parte' ? { nota: 'hecha solo en parte' } : {}) }
   }
@@ -285,9 +325,12 @@ export function mirarEspera(linea: string, e: LoQueYaEsta): EsperaMirada {
     const como = n.ya ?? n.nota
     return `${n.codigo}${n.titulo ? ` «${n.titulo}»` : ''}${como ? ` (${como})` : ''}`
   })
+  const algunaAlcanza = /\s[ou]\s/.test(marcado) && nombrados.some((n) => n.ya)
+  const lista = todoListo(soloNombrados(marcado, nombrados), nombrados)
+  const duda = nombrados.length > 0 && (algunaAlcanza || nombrados.every((n) => n.ya || n.dudoso))
   return {
     detalle,
-    lista: todoListo(soloNombrados(marcado, nombrados), nombrados),
+    estado: lista ? 'lista' : duda ? 'duda' : 'falta',
     ya: nombrados.flatMap((n) => (n.ya ? [{ codigo: n.codigo, como: n.ya }] : [])),
   }
 }
@@ -295,30 +338,49 @@ export function mirarEspera(linea: string, e: LoQueYaEsta): EsperaMirada {
 /** Saca las palabras que solo describen lo que está nombrado al lado: su título, su frente o qué es. */
 function soloNombrados(marcado: string, nombrados: readonly Nombrado[]): string {
   const de = (i: string) => nombrados[Number(i)]
-  return marcado
-    .replace(/(?:\bel\s+)?\bproyecto\b(?=[^,;‹]*‹(\d+)›)/gi, (todo, i: string) =>
+  let t = marcado
+    .replace(/(?:\bel\s+)?\b(?:proyecto|juego)\b(?=[^,;‹]*‹(\d+)›)/gi, (todo, i: string) =>
       /^hito/i.test(de(i)?.codigo ?? '') ? '' : todo,
     )
     .replace(/\b(?:el trabajo|la tarea|la iteraci[oó]n|el paso|la idea|la pregunta)\s+(?=‹)/gi, '')
-    .replace(/‹(\d+)›\s+(?:del?|en)\s+([^,;‹]*?)(?=\s+y\s|\s+o\s|[,;]|$)/g, (todo, i: string, t: string) => {
-      const suyas = new Set(palabrasDe(`frente ${de(i)?.frente ?? ''}`))
-      return de(i)?.frente && palabrasDe(t).every((p) => suyas.has(p)) ? `‹${i}›` : todo
-    })
-    .replace(/([^,;›]+),\s*‹(\d+)›/g, (todo, t: string, i: string) => {
-      const n = de(i)
-      if (!n?.titulo || !soloDescribe(t, n)) return todo
-      // El «y» o el «o» que lo une a lo de antes queda.
-      return `${/^\s+[yo]\s/.exec(t)?.[0] ?? ' '}‹${i}›`
-    })
-    .replace(/‹(\d+)›,([^,;‹]+)(?=[,;]|$)/g, (todo, i: string, t: string) => {
-      const n = de(i)
-      return n?.titulo && soloDescribe(t, n) ? `‹${i}›` : todo
-    })
+    .replace(
+      /\b(?:respondas|contestes|respondan|(?:est[eé] )?tu respuesta) (?:a )?(?=‹(\d+)›)/gi,
+      (todo, i: string) => (de(i)?.codigo.startsWith('Q-') ? '' : todo),
+    )
+    .replace(/\buna vez\b/gi, '')
+    .replace(/\blos dos\b:?/gi, (todo) => (nombrados.length === 2 ? '' : todo))
+  // El frente de lo que nombra: «AR-I1 de Armas», «cuando Armas termine AR-I1».
+  for (const f of new Set(nombrados.flatMap((n) => (n.frente ? [n.frente] : [])))) {
+    const nombre = f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    t = t
+      .replace(new RegExp(`(?:del|de|en)\\s+(?:el\\s+)?(?:frente\\s+)?${nombre}(?![\\p{L}\\d])`, 'giu'), '')
+      .replace(
+        new RegExp(
+          `(?:el\\s+)?(?:frente\\s+)?(?<!\\p{L})${nombre}\\s+(?=(?:termin|cierr|haga)\\p{L}*\\s+‹)`,
+          'giu',
+        ),
+        '',
+      )
+  }
+  return t.replace(/([^,;›]+),\s*‹(\d+)›/g, (todo, dicho: string, i: string) => {
+    const n = de(i)
+    if (!n?.titulo || !soloDescribe(dicho, n)) return todo
+    // El «y» o el «o» que lo une a lo de antes queda.
+    return `${/^\s+[yo]\s/.exec(dicho)?.[0] ?? ' '}‹${i}›`
+  })
 }
 
 function todoListo(texto: string, nombrados: readonly Nombrado[]): boolean {
-  /** Un pedazo que nombra algo, todo ya está y no dice nada más. */
-  const pura = (t: string) => /‹/.test(t) && palabrasDe(t.replace(/‹\d+›/g, ' ')).length === 0
+  /** Un pedazo que solo nombra: cada parte, entre comas o «y», nombra algo y no dice nada más. */
+  const pura = (t: string) =>
+    /‹/.test(t) &&
+    !UNA_COSA.test(t) &&
+    t
+      .split(/[,;]/)
+      .filter((p) => p.trim())
+      .every((p) =>
+        p.split(/\s[ye]\s/).every((x) => /‹/.test(x) && palabrasDe(x.replace(/‹\d+›/g, ' ')).length === 0),
+      )
   const esta = (t: string) =>
     pura(t) && [...t.matchAll(/‹(\d+)›/g)].every((m) => nombrados[Number(m[1])]?.ya != null)
   if (esta(texto)) return true

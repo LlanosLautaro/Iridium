@@ -18,7 +18,7 @@ import {
   type RutaLeida,
   trabajoDeRuta,
 } from '../ruta'
-import { construyeAntes, esVistoBueno, hitoDelProyecto, pasoAdelantado } from '../ruta-hito'
+import { construyeAntes, esVistoBueno, hitoActualHecho, hitoDelProyecto, pasoAdelantado } from '../ruta-hito'
 import { leerTrabajo } from '../trabajo'
 import { estaProcesada } from '../visor/respuestas'
 import { type ArchivosControl, type Aviso, type Regla, sinAcentos, sinHitos } from './tipos'
@@ -99,6 +99,7 @@ export function loQueYaEsta(a: ArchivosControl): LoQueYaEsta {
         }),
     ),
     hito: general && !sinHitos(a) ? hitoDelProyecto(general.texto) : null,
+    hitoHecho: hitoActualHecho(general?.texto ?? ''),
     procesada: (q) => {
       const respuesta = a.respuestas.get(q)
       return respuesta === undefined
@@ -170,7 +171,7 @@ export function avisosDePasos(
           texto: `«${p.texto}» es \`depende\`, pero espera al usuario: deja la \`Q-n\` que se lo pregunta y nómbrala en el paso en lugar de \`depende\``,
         })
       const espera = mirarEspera(lineas[p.linea - 1] ?? '', ya)
-      if (espera.lista && !esperaOtraCosa(p)) {
+      if (espera.estado === 'lista' && !esperaOtraCosa(p)) {
         const hecho = espera.ya.every((x) => /^ya hech[oa]$/.test(x.como))
         const que = espera.ya.map((x) => (hecho ? x.codigo : `${x.codigo} ${x.como}`)).join(', ')
         const descartado = espera.ya.some((x) => x.como === 'se descartó')

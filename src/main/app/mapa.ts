@@ -41,11 +41,13 @@ import {
   mirarEspera,
   origenDeFrente,
   type PasoRuta,
+  sinEsperaEnElTexto,
   textoSinCodigos,
 } from '../core/ruta'
 import {
   construyeAntes,
   esVistoBueno,
+  hitoActualHecho,
   hitoDelProyecto,
   hitoQueEspera,
   hitosEnCurso,
@@ -577,9 +579,10 @@ function queEspera(
 ): (p: PasoRuta) => PorQuePaso {
   const lineas = texto.split(/\r?\n/)
   return (p) => {
-    const { detalle, lista } = mirarEspera(lineas[p.linea - 1] ?? '', ya)
-    if (lista && construye(p)) return ESPERA_CONSTRUIR
-    return { motivo: lista ? 'ya-paso' : 'depende', ...(detalle ? { detalle } : {}) }
+    const { detalle, estado } = mirarEspera(lineas[p.linea - 1] ?? '', ya)
+    if (estado !== 'falta' && construye(p)) return ESPERA_CONSTRUIR
+    const motivo = { falta: 'depende', duda: 'sin-saber', lista: 'ya-paso' } as const
+    return { motivo: motivo[estado], ...(detalle ? { detalle } : {}) }
   }
 }
 
@@ -602,6 +605,7 @@ function loQueYaEsta(d: DocumentosProyecto, preguntas: PreguntaNueva[], hito: nu
         }),
     ),
     hito,
+    hitoHecho: hitoActualHecho(d.texto(ESTADO) ?? ''),
     procesada: (q) => {
       const respuesta = d.texto(rutaRespuesta(q))
       return respuesta === null
@@ -613,7 +617,7 @@ function loQueYaEsta(d: DocumentosProyecto, preguntas: PreguntaNueva[], hito: nu
 
 /** El texto de un paso; en uno `depende`, sin el paréntesis con lo que espera, que va en su motivo. */
 const sinLoQueEspera = (p: PasoRuta) =>
-  (p.depende && !p.sola ? p.texto.replace(/\s*\([^()]*\)\s*$/, '') : p.texto) || p.texto
+  (p.depende && !p.sola ? sinEsperaEnElTexto(p.texto.replace(/\s*\([^()]*\)\s*$/, '')) : p.texto) || p.texto
 
 const codigosDe = (p: PasoRuta) => [...p.trabajo, ...(p.iteracion ? [p.iteracion] : [])]
 

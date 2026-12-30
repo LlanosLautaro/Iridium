@@ -532,8 +532,8 @@ describe('por qué no, según los documentos', () => {
     ])
     // Con otra cosa al lado, no se sabe si ya pasó todo: dice lo que ya está.
     expect(motivo(l, 'Las voces')).toEqual([
-      'depende',
-      'depende de otra cosa: después de T-7 «Las tablas» (ya hecho) y cuando lleguen los sonidos del estudio',
+      'sin-saber',
+      'puede que todavía espere algo, y eso Iridium no lo puede comprobar: después de T-7 «Las tablas» (ya hecho) y cuando lleguen los sonidos del estudio',
     ])
     // La iteración de otro frente.
     expect(motivo(l, 'El cañón')[0]).toBe('ya-paso')
