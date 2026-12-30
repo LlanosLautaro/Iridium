@@ -31,7 +31,7 @@
 | **Háptica** | Lo que se siente en la mano: vibración y gatillos con resistencia |
 
 ## Un tiro, paso a paso
-Los tiempos de la columna «Para empezar» son **deducción**, para probar; los que miden un juego están más abajo.
+Los tiempos de la columna «Para empezar» son **deducción**, para probar; los que miden un juego están más abajo. El mismo instante contado hasta el impacto, en un juego realista, está en [Impacto de balas y golpes](juegos/impacto-de-balas-y-golpes.md) › 1; la preparación, el golpe y la recuperación de cualquier ataque, en [Combate](juegos/combate.md).
 
 | Parte | Qué pasa | Para empezar |
 |---|---|---|
@@ -67,11 +67,21 @@ En una [tesis de 2025 con 10 desarrolladores](https://www.diva-portal.org/smash/
 ### Cómo se recupera
 | Modelo | Qué pasa | Caso |
 |---|---|---|
-| **Vuelve solo** | La patada se deshace sola | *Half-Life*: la vista sube y baja sola; los tiros salen torcidos mientras dura ([código](https://github.com/ValveSoftware/halflife/blob/master/dlls/glock.cpp)) |
+| **Vuelve solo** | La patada se deshace sola | *Half-Life*: la vista sube y baja sola; los tiros salen torcidos mientras dura ([código](https://github.com/ValveSoftware/halflife/blob/master/dlls/player.cpp)) |
 | **Lo corrige quien juega** | La vista queda donde la dejó la patada | *SCP: 5K*: el arma dibujada vuelve, la cámara no; si volviera sola, quien ya compensó se pasaría ([tesis](https://www.diva-portal.org/smash/get/diva2:1971715/FULLTEXT01.pdf), **equipo**) |
-| **Sin retroceso** | El peso se cuenta de otra forma | *The Signal From Tölva*: son robots; luz, trazadoras y sonido ([**equipo**](https://www.pcgamer.com/the-secret-to-the-signal-from-tlvas-punchy-combat)) |
+| **Sin retroceso** | El peso se cuenta de otra forma | *The Signal From Tölva*: son robots; luz, balas que dejan estela y sonido ([**equipo**: Jim Rossignol](https://www.pcgamer.com/the-secret-to-the-signal-from-tlvas-punchy-combat)) |
 
 En *Half-Life* el empujón se achica cada cuadro a razón de (10 + la mitad de lo que queda) grados por segundo ([código](https://github.com/ValveSoftware/halflife/blob/master/pm_shared/pm_shared.c)). Cuenta nuestra: una pistola de 2° vuelve en 0,19 s; una escopeta de 5°, en 0,45; una de 10°, en 0,81. Cuanto más grande, más rápido arranca la vuelta.
+
+### Cuánto patea
+| Arma | Patada por tiro | Vuelta | De dónde |
+|---|---|---|---|
+| Arma real | No encontramos grados medidos | — | — |
+| *Half-Life*, pistola | 2° | 0,19 s | **código** ([efectos](https://github.com/ValveSoftware/halflife/blob/master/cl_dll/ev_hldm.cpp)); la vuelta, cuenta nuestra |
+| *Half-Life*, escopeta de un caño | 5° | 0,45 s | lo mismo |
+| *Half-Life*, revólver y dos caños | 10° | 0,81 s | lo mismo |
+| *Counter-Strike* 1.6, AK quieto | 1° y crece con la serie, hasta 5,75° | — | reconstrucción, abajo |
+| *Nuclear Throne* | La cámara retrocede 6 píxeles | Rápida, sin cifra | **equipo** ([Nijman](https://www.rockpapershotgun.com/interview-jan-willem-nijman-on-nuclear-thrones-feel)) |
 
 ### Con dibujo o al azar
 | | Qué da | Qué cuesta |
@@ -85,6 +95,8 @@ En *Half-Life* el empujón se achica cada cuadro a razón de (10 + la mitad de l
 - En la [tesis](https://www.diva-portal.org/smash/get/diva2:1971715/FULLTEXT01.pdf) hay desacuerdo: uno prefiere azar, con dibujos fijos solo en competición; otro, un dibujo fijo con algo de variación (**equipo**).
 
 ## Cadencia
+Las armas reales son de enciclopedia (Wikipedia) y de un fabricante.
+
 | Arma real | Tiros por minuto | Entre tiros | Fuente |
 |---|---|---|---|
 | AK-47 | 600 | 0,10 s | [Wikipedia](https://en.wikipedia.org/wiki/AK-47) |
@@ -92,7 +104,7 @@ En *Half-Life* el empujón se achica cada cuadro a razón de (10 + la mitad de l
 | Subfusil MP5 | 800 | 0,075 s | [Wikipedia](https://en.wikipedia.org/wiki/Heckler_%26_Koch_MP5) |
 | Ametralladora MG 42 | 1200 (900 a 1500 según el cerrojo) | 0,05 s | [Wikipedia](https://en.wikipedia.org/wiki/MG_42) |
 | Giratoria M134 | 2000 a 6000 | 0,01 a 0,03 s | [Wikipedia](https://en.wikipedia.org/wiki/M134_Minigun) |
-| Pistola, a mano | Según quien tira | 0,12 a 0,15 s muy bueno; cerca de 0,25 con práctica; 0,4 al empezar | [Speer, fabricante de munición](https://www.speer.com/speer-stories/improving-split-times.html); una |
+| Pistola, a mano | Según quien tira | 0,12 a 0,15 s muy bueno; cerca de 0,25 con práctica; 0,4 al empezar | [Speer, fabricante de munición](https://www.speer.com/speer-stories/improving-split-times.html); una sola fuente |
 
 | En un juego | Entre tiros | Tiros por minuto (cuenta) | Fuente (**código**) |
 |---|---|---|---|
@@ -104,35 +116,33 @@ En *Half-Life* el empujón se achica cada cuadro a razón de (10 + la mitad de l
 | *Soldat*: MP5 / AK-74 / pistola / Desert Eagle | 0,1 / 0,18 / 0,17 / 0,4 s | 600 / 327 / 360 / 150 | [configuración](https://github.com/opensoldat/base/blob/master/server/configs/weapons.ini) |
 
 - El AK de *Counter-Strike* tira casi como el real; el MP5 de *Half-Life* y *Soldat*, más lento que el real (**deducción**): menos ruido, cada tiro se distingue y el cargador dura.
-- La patada en *Half-Life* crece con el tamaño del arma: 2° pistola, 5° escopeta, 10° revólver y dos caños ([código de efectos](https://github.com/ValveSoftware/halflife/blob/master/cl_dll/ev_hldm.cpp)).
-- Grados de retroceso de un arma real medidos para compararlos: no los encontramos.
 - Los tiempos de recarga, en [su página](juegos/tiempos-de-recarga.md).
 
 ## Lo que se ve
 | Recurso | Cómo se hace bien | Fuente |
 |---|---|---|
-| **Fogonazo** | Muy corto y distinto cada vez; inclinado hacia abajo ocupa menos pantalla | [tesis](https://www.diva-portal.org/smash/get/diva2:1971715/FULLTEXT01.pdf) (**equipo**); sus formas, en [Efectos visuales](juegos/efectos-visuales.md) |
+| **Fogonazo** | Que no tape: inclinado hacia abajo ocupa menos pantalla | [tesis](https://www.diva-portal.org/smash/get/diva2:1971715/FULLTEXT01.pdf) (**equipo**); su forma y su duración, en [Efectos visuales](juegos/efectos-visuales.md) |
 | **Que no se pierda** | A pocos cuadros por segundo un destello puede caer entre dos imágenes: dejar su centro unos cuadros más, apagándose | la misma |
 | **Humo** | Que no quede atrás al avanzar ni tape: mezclar el que se queda en el mundo con el que sigue al arma | la misma |
 | **Casquillos** | Expulsarlos hacia adelante para que duren en pantalla | la misma |
 | **El arma** | Retrocede, gira y vuelve; la de *Nuclear Throne* apenas se corre y vuelve enseguida | [Nijman](https://www.rockpapershotgun.com/interview-jan-willem-nijman-on-nuclear-thrones-feel) |
 | **La cámara** | Poco. Girarla (*roll*) mueve los bordes y deja quieto el centro | tesis |
 | **La bala** | Grande y rápida, si no se busca realismo | Nijman, abajo |
-| **El animado a la vuelta** | *Killing Floor 2* animó a muchos más cuadros que la pantalla para que se note cada patada en cámara lenta | [**equipo**](https://pcgamer.com/killing-floor-2-how-tripwire-aims-to-design-gamings-most-realistic-guns) |
+| **El animado a la vuelta** | *Killing Floor 2* animó a muchos más cuadros que la pantalla para que se note cada patada en cámara lenta | [**equipo**: Bill Munk](https://pcgamer.com/killing-floor-2-how-tripwire-aims-to-design-gamings-most-realistic-guns) |
 
 Cómo se anima la mano, en [Animar manos y armas](juegos/animar-manos-y-armas.md) y [Manos y armas](juegos/manos-y-armas.md).
 
-**El tiro básico de *Nuclear Throne*** (disparos desde arriba, pixel art), según [su diseñador en 2013](https://www.rockpapershotgun.com/interview-jan-willem-nijman-on-nuclear-thrones-feel), en una pantalla de 320×240 a 30 cuadros: la bala sale a 16 píxeles por cuadro con hasta 4° de desvío; el casquillo, a 2 a 4; la cámara retrocede 6 píxeles; se suma 4 de sacudida, que se apaga rápido; el dibujo del arma se corre un poco; al pegar, el juego se congela 10 a 20 ms. Para él lo más importante es un sonido «punchy» y grave.
+**El tiro básico de *Nuclear Throne*** (disparos desde arriba, pixel art), según [su diseñador en 2013](https://www.rockpapershotgun.com/interview-jan-willem-nijman-on-nuclear-thrones-feel), en una pantalla de 320×240 a 30 cuadros: la bala sale a 16 píxeles por cuadro con hasta 4° de desvío; el casquillo, a 2 a 4; la cámara retrocede 6 píxeles; se suma 4 de sacudida, que se apaga rápido; el dibujo del arma se corre un poco; al pegar, el juego se congela 10 a 20 ms. Para él lo más importante es un sonido grave y con pegada.
 
 ## El sonido
 Las capas y cómo grabarlas, en [Sonidos realistas](juegos/sonidos-realistas.md). Para la sensación:
 - **Grave para el peso y mecánica para que sea un arma.** Sin graves suena flojo; el tono se varía tiro a tiro en todo menos en el grave ([tesis](https://www.diva-portal.org/smash/get/diva2:1971715/FULLTEXT01.pdf), **equipo**, una persona).
-- **Que soltar se oiga:** en *Tölva* el final del disparo se corta al levantar el dedo ([**equipo**](https://www.pcgamer.com/the-secret-to-the-signal-from-tlvas-punchy-combat)).
-- **Que cambie con la situación:** *Call of Duty: Modern Warfare* (2019) elige sonidos según el lugar, la postura y cuánto hace que se dispara ([**equipo**](https://www.asoundeffect.com/call-of-duty-modern-warfare-sound/)).
+- **Que soltar se oiga:** en *Tölva* el final del disparo se corta al levantar el dedo ([**equipo**: Rossignol](https://www.pcgamer.com/the-secret-to-the-signal-from-tlvas-punchy-combat)).
+- **Que cambie con la situación:** *Call of Duty: Modern Warfare* (2019) elige sonidos según el lugar, la postura y cuánto hace que se dispara ([**equipo**: Tim Stasica, sonido](https://www.asoundeffect.com/call-of-duty-modern-warfare-sound/)).
 
 ## En la mano
 - **Vibración:** una señal corta por tiro; en automáticas, más suave y sin fundirse en un zumbido (**deducción**). Las reglas generales, en [Controles y sensación](juegos/controles-y-sensacion.md) › Vibración y gatillos.
-- **Gatillo con resistencia** (mando de PlayStation 5): en *Returnal*, a medio recorrido se apunta, se siente un clic y a fondo sale el disparo alternativo; un pulso avisa cuando está listo ([**equipo**](https://blog.playstation.com/2021/05/13/how-housemarque-created-returnals-immersive-dualsense-controller-effects/)).
+- **Gatillo con resistencia** (mando de PlayStation 5): en *Returnal*, a medio recorrido se apunta, se siente un clic y a fondo sale el disparo alternativo; un pulso avisa cuando está listo ([**equipo**: Henri Markus, diseño, y Harvey Scott, sonido](https://blog.playstation.com/2021/05/13/how-housemarque-created-returnals-immersive-dualsense-controller-effects/)).
 - **Reservar lo más fuerte** para las armas y amenazas mayores, así queda margen (el mismo equipo).
 
 ## Puntería y dispersión
@@ -144,7 +154,7 @@ Las capas y cómo grabarlas, en [Sonidos realistas](juegos/sonidos-realistas.md)
 | Que te peguen | *Soldat*: el cursor se agranda un instante en algunas armas |
 
 - **Mostrarlo:** la mira que se abre y se cierra dice lo mismo que el cono. Si el tiro sale del cono dibujado, el juego parece mentir (**deducción**).
-- **La retícula tiene que ser de fiar:** «la retícula es reina», dice una [charla de Naughty Dog](https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Mattson_Derek_ASecondShot_Notes.pdf) (**equipo**). En *The Last of Us Part II*, a 30 cuadros lo que se veía llegaba hasta 0,1 s tarde: si el tiro erra pero unos cuadros antes la mira pisaba un blanco, puede contarlo como acierto según cuánto lo pisaba; y un casi (91,84 % en su ejemplo) se redondea a seguro.
+- **La retícula tiene que ser de fiar:** «la retícula es reina», dice Derek Mattson en una [charla de Naughty Dog](https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Mattson_Derek_ASecondShot_Notes.pdf) (**equipo**). En *The Last of Us Part II*, a 30 cuadros lo que se veía llegaba hasta 0,1 s tarde: si el tiro erra pero unos cuadros antes la mira pisaba un blanco, puede contarlo como acierto según cuánto lo pisaba; y un casi (91,84 % en su ejemplo) se redondea a seguro.
 - **Ayuda al apuntar,** en [Controles y sensación](juegos/controles-y-sensacion.md).
 
 ## El retraso
@@ -154,7 +164,7 @@ Del botón al fogonazo suman el mando, el juego, el dibujo y la pantalla; cuánt
 - Un arranque a propósito (cargar, girar los cañones) tiene que **contestar al instante** con sonido o movimiento (**deducción**).
 
 ## Pesada, liviana, precisa o torpe
-La tabla junta [la tesis](https://www.diva-portal.org/smash/get/diva2:1971715/FULLTEXT01.pdf) (peso: cuánto tarda en sacarse, en apuntar y en estar lista, y cuánto patea; balanceo: si el arma guía al girar parece de alguien experto, si va atrás, no) y **deducción** nuestra.
+La tabla es **deducción** nuestra, apoyada en [la tesis](https://www.diva-portal.org/smash/get/diva2:1971715/FULLTEXT01.pdf) (peso: cuánto tarda en sacarse, en apuntar y en estar lista, y cuánto patea; balanceo: si el arma guía al girar parece de alguien experto, si va atrás, no).
 
 | Se quiere | Arranque | Cadencia | Patada | Balanceo | Sonido |
 |---|---|---|---|---|---|
@@ -170,8 +180,8 @@ La tabla junta [la tesis](https://www.diva-portal.org/smash/get/diva2:1971715/FU
 ## Armas que no son de fuego
 | Arma | Lo que hace la sensación | Caso |
 |---|---|---|
-| **Arco** | Tensar, sostener y soltar: el tiempo apretado es la fuerza o la precisión | *The Pathless* (arquería veloz): [soltar antes baja la precisión](https://giantsquidstudios.com/Archery-in-The-Pathless-Timing-Not-Aiming), «acertar es tiempo, no puntería» (**equipo**) |
-| **Flecha en tercera persona** | La curva tiene que coincidir con la mira | *The Last of Us Part II*: sin gravedad los primeros cuadros y con un rastreo del choque algo más grueso ([**equipo**](https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Mattson_Derek_ASecondShot_Notes.pdf)) |
+| **Arco** | Tensar, sostener y soltar: el tiempo apretado es la fuerza o la precisión | *The Pathless* (arquería veloz): [soltar antes baja la precisión](https://giantsquidstudios.com/Archery-in-The-Pathless-Timing-Not-Aiming), «acertar es tiempo, no puntería» (**equipo**: Matt Nava) |
+| **Flecha en tercera persona** | La curva tiene que coincidir con la mira | *The Last of Us Part II*: sin gravedad los primeros cuadros y con un rastreo del choque algo más grueso ([**equipo**: Mattson](https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Mattson_Derek_ASecondShot_Notes.pdf)) |
 | **Láser o rayo** | No hay bala que esperar: el peso va en luz, zumbido continuo y lo que pasa donde toca | *Tölva*, un haz que barre; en la [tesis](https://www.diva-portal.org/smash/get/diva2:1971715/FULLTEXT01.pdf), un primer cuadro tan brillante que oscurece el resto |
 | **Magia** | Preparación que anuncia, lanzamiento y resto en el aire | **Deducción**; sin fuente de un equipo |
 | **Lanzar** (granada, lanza) | Se ve la mano tomar impulso y el arco de vuelo | **Deducción** |
@@ -182,19 +192,21 @@ Con proyectiles lentos, se ve el viaje: el peso está en la bala y no en la pata
 | Caso | Qué cambia | De dónde |
 |---|---|---|
 | **Primera persona** | Todo se juega en manos, arma y cámara; el fogonazo tapa | tesis; [Manos y armas](juegos/manos-y-armas.md) |
-| **Tercera persona** | La cámara y el arma no están en el mismo sitio: la mira sale de la cámara, el tiro del personaje; puede haber algo en medio | [**equipo**, TLOU 2](https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Mattson_Derek_ASecondShot_Notes.pdf) |
+| **Tercera persona** | La cámara y el arma no están en el mismo sitio: la mira sale de la cámara, el tiro del personaje; puede haber algo en medio | [**equipo**: Mattson](https://media.gdcvault.com/gdc2024/Slides/GDC+slide+presentations/Mattson_Derek_ASecondShot_Notes.pdf) |
 | **2D y pixel art** | Se exagera con píxeles: bala grande, cámara corrida, un cuadro en blanco en el blanco | *Nuclear Throne*; [Nijman](https://gamedeveloper.com/design/vlambeer-co-founder-shares-advice-on-building-better-action-games) mostró 30 cambios chicos a un tiroteo soso, como sacudir al revés del tiro |
-| **La patada como movimiento** | Disparar para frenar la caída o impulsarse | *Downwell* (2D), botas que disparan ([**equipo**](https://www.thumbsticks.com/gdc-2016-ojiro-fumoto-on-polishing-downwells-gun-boots/)) |
+| **La patada como movimiento** | Disparar para frenar la caída o impulsarse | *Downwell* (2D), botas que disparan ([**equipo**: Ojiro Fumoto](https://www.thumbsticks.com/gdc-2016-ojiro-fumoto-on-polishing-downwells-gun-boots/)) |
 | **Naves y desde arriba** | Chorros densos y rápidos, sin sacudir tanto que no se vean las balas enemigas (**deducción**); zonas de acierto generosas | [Guía de la comunidad de *shmups*](https://shmups.wiki/library/Boghog's_bullet_hell_shmup_101) (juegos de naves) |
-| **Ritmo del arma** | Que aprender cada cadencia y recarga sea parte del juego | *Enter the Gungeon* sacó la recarga automática ([**equipo**](https://www.gamedeveloper.com/design/q-a-the-guns-and-dungeons-of-i-enter-the-gungeon-i-)) |
+| **Ritmo del arma** | Que aprender cada cadencia y recarga sea parte del juego | *Enter the Gungeon* sacó la recarga automática ([**equipo**: Dave Crooks](https://www.gamedeveloper.com/design/q-a-the-guns-and-dungeons-of-i-enter-the-gungeon-i-)) |
 | **Celular** | Con los pulgares cuesta seguir y disparar: el disparo automático o asistido libera para lo demás | [artículo de diseño](https://www.gamedeveloper.com/game-platforms/ux-deep-dive-painful-reality-of-building-fps-experiences-on-mobile-part-1); blancos y tamaños en [Controles](juegos/controles-y-sensacion.md) |
-| **Realidad virtual** | La mano es la de verdad: no se puede imponer la animación de recarga; a dos manos se apunta con la línea entre ambas, con tolerancia | [Ubisoft, *Space Junkies*](https://developers.meta.com/horizon/blog/part-4-vr-fps-design-with-ubisoft-game-director-sebastien-morin/) (**equipo**); [Meta](https://developers.meta.com/vr/blog/be-generous-vr-design-tips-to-reduce-player-frustration/) (**oficial**) |
+| **Realidad virtual** | La mano es la de verdad: no se puede imponer la animación de recarga; a dos manos se apunta con la línea entre ambas, con tolerancia | [Ubisoft, *Space Junkies*](https://developers.meta.com/horizon/blog/part-4-vr-fps-design-with-ubisoft-game-director-sebastien-morin/) (**equipo**: Sébastien Morin); [Meta](https://developers.meta.com/vr/blog/be-generous-vr-design-tips-to-reduce-player-frustration/) (**oficial**) |
 | **Teclado y ratón contra mando** | La misma patada se controla distinto | *Destiny 2* cambió mucho el retroceso en PC ([prensa, citando al equipo](https://www.pcgamesn.com/destiny-2/destiny-2-no-recoil-pc)) |
 | **Miedo** | Disparar no tiene que dar seguridad | abajo |
 
-**Cuando disparar da miedo** (deducción apoyada en dos casos): pocas balas, arma que no responde del todo, apuntar cuesta y el ruido atrae. En *Crow Country* hay que pararse a apuntar, no hay recarga automática (el «clic» en vacío asusta) y la mira se mece al azar, a propósito ([**equipo**](https://gamedeveloper.com/design/designing-a-clunky-combat-system-on-purpose-in-crow-country)). En *Alien: Isolation* no hay armas pesadas: solo lo que se encuentra, y disparar con ruido complica ([**equipo**](https://news.xbox.com/en-us/2014/10/07/games-aliens-isolation-interview/)). Torpe no es lo mismo que irresponsivo: el botón contesta igual (**deducción**).
+**Cuando disparar da miedo** (deducción apoyada en dos casos): pocas balas, arma que no responde del todo, apuntar cuesta y el ruido atrae. En *Crow Country* hay que pararse a apuntar, no hay recarga automática (el «clic» en vacío asusta) y la mira se mece al azar, a propósito ([**equipo**: Adam Vian](https://gamedeveloper.com/design/designing-a-clunky-combat-system-on-purpose-in-crow-country)). En *Alien: Isolation* no hay armas pesadas: solo lo que se encuentra, y disparar con ruido complica ([**equipo**: Gary Napper](https://news.xbox.com/en-us/2014/10/07/games-aliens-isolation-interview/)). Torpe no es lo mismo que irresponsivo: el botón contesta igual (**deducción**).
 
 ## Juegos comparados
+Resumen nuestro (**deducción**) de lo contado y leído arriba.
+
 | Juego | Para que se sienta hace sobre todo | Y cede |
 |---|---|---|
 | *DOOM* (1993) | Fogonazo que alumbra, primer tiro exacto, ritmo corto | Sin retroceso que corregir |
@@ -206,7 +218,7 @@ Con proyectiles lentos, se ve el viaje: el peso está en la bala y no en la pata
 | *Tölva* | Luz, rayos, sonido y eco | Retroceso |
 | *Crow Country* | Balanceo y quietud al apuntar | Comodidad |
 
-*The Last of Us Part II* sostiene que la sensación del arma es casi toda reacción al impacto, y que sin ella los efectos solo tapan el problema (**equipo**).
+Sobre *The Last of Us Part II*, Mattson sostiene que la sensación del arma es casi toda reacción al impacto, y que sin ella los efectos solo tapan el problema (**equipo**).
 
 ## Qué exagerar y qué no
 | Exagerar | Con cuidado | No |
@@ -215,7 +227,7 @@ Con proyectiles lentos, se ve el viaje: el peso está en la bala y no en la pata
 | Que la bala y el impacto se vean | Congelar el juego (en automáticas, casi nada) | Patada que no se pueda controlar |
 | La diferencia entre armas | Retroceso de puntería | Demorar el tiro para que la animación luzca |
 
-(**Deducción**.) Cuánto es demasiado, con estudios, en [Controles y sensación](juegos/controles-y-sensacion.md) › Exagerar. El retroceso visual fuerte de *Call of Duty: Modern Warfare 2* (2022) se criticó porque costaba apuntar; para *Modern Warfare 4* el equipo dice haberlo cuidado: armas potentes que no frustren ([prensa, con el equipo](https://www.techradar.com/gaming/consoles-pc/modern-warfare-4-developer-breaks-down-the-most-advanced-weapon-simulation-in-call-of-duty-history-we-want-them-to-feel-like-real-weapons-but-they-shouldnt-feel-frustrating)).
+(**Deducción**.) Cuánto es demasiado, con estudios, en [Controles y sensación](juegos/controles-y-sensacion.md) › Exagerar. El retroceso visual fuerte de *Call of Duty: Modern Warfare 2* (2022) se criticó porque costaba apuntar; para *Modern Warfare 4* el equipo dice haberlo cuidado: armas potentes que no frustren ([prensa, citando a Joe Cecot](https://www.techradar.com/gaming/consoles-pc/modern-warfare-4-developer-breaks-down-the-most-advanced-weapon-simulation-in-call-of-duty-history-we-want-them-to-feel-like-real-weapons-but-they-shouldnt-feel-frustrating)).
 
 ## Que no moleste ni haga daño
 - **Destellos:** riesgo si hay más de unos tres por segundo en cerca del 20 % de la pantalla o más; uno cuenta desde un cambio de 10 % de brillo, y los más suaves también pueden fallar si duran ([**oficial**, Xbox 118](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118)). Un fogonazo automático a oscuras es el caso típico (**deducción**): chico y suave, y se prueba.
@@ -227,12 +239,12 @@ Con proyectiles lentos, se ve el viaje: el peso está en la bala y no en la pata
 **Deducción.** Una sala vacía, un blanco quieto y uno que se mueve; un número por cosa, en un archivo que se cambie jugando.
 1. **El papel:** para qué distancia y qué defecto tiene.
 2. **Que responda:** clic, tiro y un sonido provisorio en el mismo cuadro.
-3. **Cadencia:** pistola 0,15 a 0,3 s; automática 0,08 a 0,15; escopeta 0,7 a 1; francotirador 1 a 2 (ejemplos arriba).
-4. **Puntería:** cono del primer tiro, cuánto crece y cuánto tarda en cerrarse.
+3. **Cadencia:** pistola 0,15 a 0,3 s; automática 0,08 a 0,15; escopeta 0,7 a 1; francotirador 1 a 4 (el Barrett de *Soldat*, 3,75).
+4. **Puntería:** cono del primer tiro 0° a 1° (arma precisa), 3° a 6° (automática), 10° (escopeta); crece 0,3° a 0,5° por tiro y se cierra en 0,3 a 0,4 s. Los conos de 1°, 3°, 6° y 10° son de *Half-Life* y el tiempo se parece al de *Valorant*.
 5. **Retroceso de puntería:** de partida 1° a 2° en pistola o automática, 5° en escopeta; decidir quién lo corrige.
 6. **Sonido:** golpe grave, mecánica, cola; tres o cuatro variantes.
-7. **Lo que se ve:** arma, fogonazo, casquillo; la cámara al final y poca.
-8. **Mano:** vibración corta.
+7. **Lo que se ve:** el arma va atrás y vuelve en unos 0,15 s; fogonazo de 1 o 2 cuadros; casquillo a un costado y adelante; la cámara al final, 0° a 1°.
+8. **Mano:** vibración de 50 a 100 ms por tiro; en automáticas, la mitad.
 9. **El blanco:** marca, reacción y aviso de acierto (sin esto, nada alcanza).
 10. **Segunda arma** muy distinta, y compararlas.
 11. **Opciones** para bajar destellos, sacudida y vibración.
