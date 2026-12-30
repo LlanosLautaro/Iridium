@@ -23,6 +23,7 @@ let pedidas: string[] = []
 let juntas = 0
 let masJuntas = 0
 let conConexion = true
+let demora = 60
 
 test.setTimeout(120_000)
 
@@ -31,6 +32,7 @@ test.beforeEach(async () => {
   juntas = 0
   masJuntas = 0
   conConexion = true
+  demora = 60
   sitio = createServer((q, r) => {
     // Sin conexión: se corta sin contestar, como cuando no hay internet.
     if (!conConexion) return void q.socket.destroy()
@@ -49,7 +51,7 @@ test.beforeEach(async () => {
       r.end(
         url.includes('mudo') ? '<body>Nada</body>' : `<title>Página ${new URL(url).hostname}${largo}</title>`,
       )
-    }, 60)
+    }, demora)
   })
   await new Promise<void>((listo) => sitio.listen(0, '127.0.0.1', listo))
   puerto = (sitio.address() as AddressInfo).port
@@ -230,6 +232,8 @@ test('sin conexión no cuenta como pedido; cerrar a la mitad sigue con los que f
   await win.waitForTimeout(1500)
   expect(await sinPedir()).toBe(60)
   await win.screenshot({ path: 'test-results/en5-sin-conexion.png' })
+  // Los sitios tardan más que lo que Iridium tarda en cerrarse.
+  demora = 800
   // Vuelve la conexión: al entrar otra vez a la sección, empieza. Se cierra con algunos ya guardados.
   conConexion = true
   await win.waitForTimeout(5000)
@@ -239,6 +243,7 @@ test('sin conexión no cuenta como pedido; cerrar a la mitad sigue con los que f
   await cerrar()
   const faltaban = await sinPedir()
   expect(faltaban).toBeGreaterThan(0)
+  demora = 60
   const yaPedidas = pedidas.length
   await entrar()
   await expect.poll(sinPedir, { timeout: 20_000 }).toBe(0)
