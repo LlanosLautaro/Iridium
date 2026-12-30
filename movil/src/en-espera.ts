@@ -19,6 +19,8 @@ export type EnEspera =
       pregunta: string
       tipoPregunta: string
       pedido: PedidoRespuesta
+      /** La PC no la guardó porque hay un archivo que no cuenta (T-338): se abre con lo escrito, para verlo y elegir. */
+      sinContar?: true
     })
   | (Comun & {
       tipo: 'idea'

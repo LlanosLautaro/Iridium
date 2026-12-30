@@ -252,6 +252,18 @@ export interface PreguntaEntera extends PreguntaCelular {
   imagenes?: number
   /** La PC sabe recibir fotos en una respuesta (T-320); una de antes no lo dice y no se ofrecen. */
   puedeFotos?: true
+  /** Ya hay un archivo de respuesta que no cuenta (T-338): se muestra, y solo un envío con `reemplaza` lo pisa. */
+  sinContar?: ArchivoSinContar
+}
+
+/** El archivo de respuesta que no cuenta como respuesta (T-338), para mostrarlo en el celular. */
+export interface ArchivoSinContar {
+  /** Por qué no cuenta, para seguir una frase: «el archivo está vacío». */
+  porQue: string
+  /** Lo que dice, tal cual; vacío si no dice nada. */
+  texto: string
+  /** Es más largo que el tope: lo demás se lee en la PC. */
+  cortado?: true
 }
 
 /**
@@ -323,6 +335,11 @@ export const PedidoRespuesta = z
     fotos: z.array(FotoCelular).max(MAXIMO_FOTOS).optional(),
     /** Quitar las imágenes que ya tenía; sin esto, siguen. */
     sinLasDeAntes: z.boolean().optional(),
+    /**
+     * «Reemplazar con la mía» (T-338): el usuario vio el archivo que no cuenta y lo quiere pisar. Sin esto la PC no lo
+     * pisa, tampoco si lo manda una app de antes, que no lo muestra.
+     */
+    reemplaza: z.boolean().optional(),
   })
   .strict()
 export type PedidoRespuesta = z.infer<typeof PedidoRespuesta>
@@ -330,11 +347,16 @@ export type PedidoRespuesta = z.infer<typeof PedidoRespuesta>
 /**
  * Lo que contesta la PC a una respuesta: guardada (con la pregunta como quedó) o por qué no. `ya-respondida`: alguien
  * la contestó en la PC desde que el celular la leyó; `ya-procesada`: la IA ya la procesó; `no-esta`: ya no está entre
- * las preguntas abiertas.
+ * las preguntas abiertas; `sin-contar`: hay un archivo de respuesta que no cuenta y no se pidió reemplazarlo (T-338).
+ * Una app de antes no conoce este último y muestra su `mensaje`.
  */
 export type ResultadoRespuesta =
   | { tipo: 'guardada'; pregunta: PreguntaEntera }
-  | { tipo: 'no'; motivo: 'ya-respondida' | 'ya-procesada' | 'no-esta' | 'error'; mensaje?: string }
+  | {
+      tipo: 'no'
+      motivo: 'ya-respondida' | 'ya-procesada' | 'no-esta' | 'sin-contar' | 'error'
+      mensaje?: string
+    }
 
 /** `POST /api/ideas`: lo escrito y sus fotos, en un proyecto (su id) o suelta (null, las ideas del inicio). */
 export const PedidoIdea = z
