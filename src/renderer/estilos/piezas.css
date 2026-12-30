@@ -595,7 +595,8 @@ img[data-ruta][role="button"], img[data-agranda] { cursor: zoom-in; } /* la de u
 .visor .zoom { display: flex; min-width: 0; min-height: 0; }
 .visor .zoom > * { flex: none; margin: auto; } /* el margen automático la centra sin cortarla cuando no entra */
 .visor .zoom img { display: block; max-width: 100%; max-height: calc(90vh - var(--ancho-vista-imagen)); object-fit: contain; cursor: zoom-in; user-select: none; }
-.visor.fija:not(.maximizada) :is(.zoom, .aviso-visor) { flex: 0 1 1100px; aspect-ratio: 16 / 10; max-height: calc(90vh - var(--ancho-vista-imagen)); }
+.visor.fija:not(.maximizada) { width: 1200px; }
+.visor.fija:not(.maximizada) :is(.zoom, .aviso-visor) { flex: 1; aspect-ratio: 16 / 10; max-height: calc(90vh - var(--ancho-vista-imagen)); }
 .visor.maximizada .zoom { flex: 1; overflow: auto; scrollbar-width: none; }
 .visor .zoom.acercada img { cursor: grab; }
 .visor .zoom.acercada:active img { cursor: grabbing; }
