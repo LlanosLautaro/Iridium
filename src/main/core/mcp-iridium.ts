@@ -13,6 +13,7 @@
 // proyecto que trabaja por encargos (D-414), además las de `core/mcp-encargos.ts`.
 import { soloAPedido } from '../../compartido/biblioteca'
 import { palabrasDe, parecido, plano, VACIAS } from '../../compartido/buscar-palabras'
+import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
 import { leerEntrada, sinResumen } from './biblioteca'
 import { huellaDe } from './biblioteca-cambios'
 import { sinProbar, textoDeHuella } from './biblioteca-guardar'
@@ -30,6 +31,9 @@ export const MAXIMO_RESULTADOS = 8
 
 /** De las que coinciden y no entran, hasta cuántas se nombran. */
 export const MAXIMO_NOMBRADAS = 30
+
+/** De las que tienen casi todas las palabras y no entran, hasta cuántas se nombran: son muchas y sirven menos. */
+export const MAXIMO_NOMBRADAS_CASI = 10
 
 /** Una entrada de la biblioteca como la usa el conector. */
 export interface EntradaParaIa {
@@ -118,7 +122,8 @@ export const HERRAMIENTAS = [
     title: 'Buscar en la biblioteca de Iridium',
     description:
       'Busca en la biblioteca de Iridium (recetas probadas, guías, catálogos y dónde buscar) las entradas que tratan ' +
-      'un tema, y dice cuáles valen para el tipo de este proyecto. Sin texto, devuelve todas, como un índice. Úsala ' +
+      'un tema, y dice cuáles valen para el tipo de este proyecto. Sin texto, devuelve todas, como un índice. ' +
+      'Primero van las que tienen todas las palabras y después, aparte, las que tienen casi todas. Úsala ' +
       'antes de diseñar una pantalla o una maqueta, antes de armar las pruebas y antes de resolver algo que suena a ' +
       'problema común (actualizar una app, guardar datos, empaquetar). Después lee solo la que sirve con biblioteca_leer.',
     inputSchema: {
@@ -508,6 +513,11 @@ export function valePara(para: string | null, tipo: string): boolean {
   return tipos.includes('todos') || tipos.includes(plano(tipo))
 }
 
+/** Si es solo para juegos, por su `Para:`. */
+const soloJuegos = (e: EntradaParaIa) =>
+  valePara(e.para, 'juego') && TIPOS_NO_JUEGO.every((t) => !valePara(e.para, t))
+const TIPOS_NO_JUEGO = TIPOS_PROYECTO.filter((t) => t !== 'juego')
+
 /** Cuánto suma una palabra según dónde está; el título le gana siempre a todo lo demás junto. */
 const PESOS = {
   /** El título o el nombre del archivo; en los dos, suma `enLosDos`: es de lo que trata la entrada. Una
@@ -540,19 +550,27 @@ function puntosDe(
   )
 }
 
+/** Cuántas de las palabras buscadas le pueden faltar a una entrada para tener «casi todas»: ninguna si es una sola. */
+export function puedenFaltar(palabras: number): number {
+  return palabras < 2 ? 0 : Math.max(1, Math.floor(palabras / 3))
+}
+
 /**
- * Todas las entradas que tienen lo buscado, la que más primero (T-379): una palabra pesa más en el título y el nombre
- * del archivo que en el resumen, y ahí más que en el cuerpo, donde cuenta cuánto se repite. Vale si empieza una palabra
- * de la entrada (`parecido`); una que no está en ninguna parte la deja afuera. Sin palabras, todas, en el orden del
- * índice, que también desempata.
+ * Las entradas que tienen lo buscado, la que más primero (T-379): una palabra pesa más en el título y el nombre del
+ * archivo que en el resumen, y ahí más que en el cuerpo, donde cuenta cuánto se repite. Vale si empieza una palabra de
+ * la entrada (`parecido`). `todas` tiene cada palabra; `casi`, menos alguna (`puedenFaltar`, T-380), primero a las que
+ * les faltan menos. Sin palabras, todas, en el orden del índice, que también desempata.
  */
-function ordenarEntradas(entradas: readonly EntradaParaIa[], texto: string): EntradaParaIa[] {
-  const todas = palabrasDe(texto)
-  const conSentido = todas.filter((p) => !VACIAS.has(p))
-  const palabras = [...new Set(conSentido.length ? conSentido : todas)]
-  if (!palabras.length) return [...entradas]
-  return entradas
-    .flatMap((e, i) => {
+function ordenarEntradas(
+  entradas: readonly EntradaParaIa[],
+  texto: string,
+): { todas: EntradaParaIa[]; casi: EntradaParaIa[] } {
+  const escritas = palabrasDe(texto)
+  const conSentido = escritas.filter((p) => !VACIAS.has(p))
+  const palabras = [...new Set(conSentido.length ? conSentido : escritas)]
+  if (!palabras.length) return { todas: [...entradas], casi: [] }
+  const orden = entradas
+    .map((e, i) => {
       // El área («juegos/») la comparten muchas: cuenta como el resumen, no como el nombre.
       const [area = '', nombre = ''] = e.ruta.replace(/\.md$/, '').split('/')
       const titulo = palabrasDe(e.titulo)
@@ -563,67 +581,153 @@ function ordenarEntradas(entradas: readonly EntradaParaIa[], texto: string): Ent
       const puntos = palabras.map((p) =>
         puntosDe(p, { titulo, archivo, resumen, cuerpo, aPedido: soloAPedido(e) }),
       )
-      return puntos.includes(0) ? [] : [{ e, i, puntos: puntos.reduce((a, b) => a + b, 0) }]
+      return { e, i, faltan: puntos.filter((p) => !p).length, puntos: puntos.reduce((a, b) => a + b, 0) }
     })
-    .sort((a, b) => b.puntos - a.puntos || a.i - b.i)
-    .map((x) => x.e)
+    .filter((x) => x.faltan <= puedenFaltar(palabras.length))
+    .sort((a, b) => a.faltan - b.faltan || b.puntos - a.puntos || a.i - b.i)
+  return {
+    todas: orden.filter((x) => !x.faltan).map((x) => x.e),
+    casi: orden.filter((x) => x.faltan).map((x) => x.e),
+  }
 }
 
-/** Las de `ordenarEntradas`, separadas en las que se muestran y las que quedan afuera; sin nada buscado, todas. */
-function repartirEntradas(entradas: readonly EntradaParaIa[], texto: string) {
+/** Lo que encontró una búsqueda, repartido entre lo que se muestra y lo que solo se nombra. */
+interface Encontradas {
+  /** Las que se muestran con todas las palabras; sin nada buscado, el índice entero. */
+  todas: EntradaParaIa[]
+  /** Las que se muestran con casi todas, si queda lugar. */
+  casi: EntradaParaIa[]
+  /** Las que no entraron. */
+  afuera: { todas: EntradaParaIa[]; casi: EntradaParaIa[] }
+  /** En un proyecto que no es un juego y con otras que valen, las que son solo para juegos: no ocupan lugar. */
+  juegos: { todas: EntradaParaIa[]; casi: EntradaParaIa[] }
+}
+
+function repartirEntradas(entradas: readonly EntradaParaIa[], texto: string, tipo: string): Encontradas {
   const orden = ordenarEntradas(entradas, texto)
-  const cuantas = palabrasDe(texto).length ? MAXIMO_RESULTADOS : orden.length
-  return { muestra: orden.slice(0, cuantas), afuera: orden.slice(cuantas) }
+  if (!palabrasDe(texto).length)
+    return { ...orden, afuera: { todas: [], casi: [] }, juegos: { todas: [], casi: [] } }
+  const aparte = (e: EntradaParaIa) => soloJuegos(e) && !valePara(e.para, tipo)
+  // Si solo hay de juegos, se muestran: es todo lo que hay, y cada una dice que no vale.
+  const separar = [...orden.todas, ...orden.casi].some((e) => !aparte(e))
+  const queda = (es: EntradaParaIa[]) => (separar ? es.filter((e) => !aparte(e)) : es)
+  const juegos = (es: EntradaParaIa[]) => (separar ? es.filter(aparte) : [])
+  const todas = queda(orden.todas)
+  const casi = queda(orden.casi)
+  const lugar = Math.max(0, MAXIMO_RESULTADOS - todas.length)
+  return {
+    todas: todas.slice(0, MAXIMO_RESULTADOS),
+    casi: casi.slice(0, lugar),
+    afuera: { todas: todas.slice(MAXIMO_RESULTADOS), casi: casi.slice(lugar) },
+    juegos: { todas: juegos(orden.todas), casi: juegos(orden.casi) },
+  }
 }
 
-/** Las primeras que tienen lo buscado, las que se muestran; sin nada buscado, todas. */
-export function buscarEntradas(entradas: readonly EntradaParaIa[], texto: string): EntradaParaIa[] {
-  return repartirEntradas(entradas, texto).muestra
+/** Las que se muestran, en orden: las que tienen todas las palabras y después las que tienen casi todas. */
+export function buscarEntradas(
+  entradas: readonly EntradaParaIa[],
+  texto: string,
+  tipo = 'juego',
+): EntradaParaIa[] {
+  const { todas, casi } = repartirEntradas(entradas, texto, tipo)
+  return [...todas, ...casi]
 }
 
-/** La línea con las que coinciden y no se muestran, por su ruta sin `.md` (`biblioteca_leer` la acepta así); de muchas, las primeras y cuántas más. */
-function lineaDeAfuera(afuera: readonly EntradaParaIa[]): string {
-  const nombradas = afuera.slice(0, MAXIMO_NOMBRADAS).map((e) => e.ruta.replace(/\.md$/, ''))
-  const resto = afuera.length - nombradas.length
-  const cuantas =
-    afuera.length === 1 ? 'Queda 1 más que coincide' : `Quedan ${afuera.length} más que coinciden`
-  return `${cuantas}: ${nombradas.join(', ')}${resto ? ` y otras ${resto}: busca con más palabras` : ''}.`
+/** Las rutas sin `.md` (`biblioteca_leer` las acepta así); de muchas, las primeras y cuántas más. */
+function nombrar(es: readonly EntradaParaIa[], maximo: number, consejo = ''): string {
+  const nombradas = es.slice(0, maximo).map((e) => e.ruta.replace(/\.md$/, ''))
+  const resto = es.length - nombradas.length
+  return `${nombradas.join(', ')}${resto ? ` y otras ${resto}${consejo}` : ''}.`
+}
+
+/** Las líneas con las que coinciden y no se muestran. */
+function lineasDeAfuera({ afuera, juegos }: Encontradas): string[] {
+  const lineas: string[] = []
+  const una = (es: EntradaParaIa[], singular: string, plural: string, maximo: number, consejo = '') => {
+    if (es.length)
+      lineas.push(
+        `${es.length === 1 ? singular : plural.replace('#', `${es.length}`)}: ${nombrar(es, maximo, consejo)}`,
+      )
+  }
+  una(
+    afuera.todas,
+    'Queda 1 más que coincide',
+    'Quedan # más que coinciden',
+    MAXIMO_NOMBRADAS,
+    ': busca con más palabras',
+  )
+  una(
+    afuera.casi,
+    'Queda 1 más con casi todas las palabras',
+    'Quedan # más con casi todas las palabras',
+    MAXIMO_NOMBRADAS_CASI,
+  )
+  una(
+    juegos.todas,
+    'Solo para juegos, NO vale para este tipo, 1 que coincide',
+    'Solo para juegos, NO valen para este tipo, # que coinciden',
+    MAXIMO_NOMBRADAS,
+  )
+  una(
+    juegos.casi,
+    'Solo para juegos, NO vale para este tipo, 1 con casi todas las palabras',
+    'Solo para juegos, NO valen para este tipo, # con casi todas las palabras',
+    MAXIMO_NOMBRADAS_CASI,
+  )
+  return lineas
+}
+
+/** Una entrada en la respuesta: su ruta, sus datos y su línea del índice. */
+function fichaDeEntrada(e: EntradaParaIa, tipo: string): string {
+  const datos = [
+    e.clase,
+    e.para ? `para ${e.para}` : null,
+    valePara(e.para, tipo) ? null : 'NO vale para este tipo',
+    sinProbar(leerEntrada(e.texto).fuente) ? 'sin probar' : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const lineas = [`- \`${e.ruta}\` — ${e.titulo}${datos ? ` (${datos})` : ''}`]
+  if (e.resumen) lineas.push(`  ${e.resumen}`)
+  if (e.seAplica) lineas.push(`  Se aplica: ${e.seAplica}`)
+  return lineas.join('\n')
 }
 
 /** El texto que devuelve `biblioteca_buscar`. */
-export function textoDeBusqueda(
-  encontradas: readonly EntradaParaIa[],
-  buscado: string,
-  tipo: string,
-  afuera: readonly EntradaParaIa[] = [],
-): string {
-  if (!encontradas.length)
+export function textoDeBusqueda(entradas: readonly EntradaParaIa[], texto: string, tipo: string): string {
+  const encontradas = repartirEntradas(entradas, texto, tipo)
+  const { todas, casi } = encontradas
+  const buscado = texto.trim()
+  if (!todas.length && !casi.length)
     return (
-      `La biblioteca no tiene entradas sobre «${buscado.trim()}». Prueba con otras palabras o sin texto para ver ` +
+      `La biblioteca no tiene entradas sobre «${buscado}». Prueba con otras palabras o sin texto para ver ` +
       'todas; si nada sirve, lee «fuentes/donde-buscar.md».'
     )
-  const cabeza = buscado.trim()
-    ? `Entradas sobre «${buscado.trim()}» (este proyecto es de tipo ${tipo}):`
-    : `Todas las entradas de la biblioteca (este proyecto es de tipo ${tipo}):`
+  const deTipo = `(este proyecto es de tipo ${tipo})`
+  const fichas = (es: EntradaParaIa[]) => es.map((e) => fichaDeEntrada(e, tipo))
   return [
-    cabeza,
-    '',
-    ...encontradas.map((e) => {
-      const datos = [
-        e.clase,
-        e.para ? `para ${e.para}` : null,
-        valePara(e.para, tipo) ? null : 'NO vale para este tipo',
-        sinProbar(leerEntrada(e.texto).fuente) ? 'sin probar' : null,
-      ]
-        .filter(Boolean)
-        .join(' · ')
-      const lineas = [`- \`${e.ruta}\` — ${e.titulo}${datos ? ` (${datos})` : ''}`]
-      if (e.resumen) lineas.push(`  ${e.resumen}`)
-      if (e.seAplica) lineas.push(`  Se aplica: ${e.seAplica}`)
-      return lineas.join('\n')
-    }),
-    '',
-    ...(afuera.length ? [lineaDeAfuera(afuera)] : []),
+    ...(todas.length
+      ? [
+          buscado
+            ? `Entradas sobre «${buscado}» ${deTipo}:`
+            : `Todas las entradas de la biblioteca ${deTipo}:`,
+          '',
+          ...fichas(todas),
+          '',
+        ]
+      : []),
+    ...(casi.length
+      ? [
+          todas.length
+            ? 'Con casi todas las palabras; a estas les falta alguna, mira si tratan de lo que buscas:'
+            : `Ninguna ${encontradas.juegos.todas.length ? 'que valga ' : ''}tiene todas las palabras de «${buscado}» ${deTipo}. ` +
+              'A estas les falta alguna, mira si tratan de lo que buscas:',
+          '',
+          ...fichas(casi),
+          '',
+        ]
+      : []),
+    ...lineasDeAfuera(encontradas),
     'Lee solo la que sirve con biblioteca_leer.',
   ].join('\n')
 }
@@ -640,8 +744,7 @@ async function llamar(nombre: string, args: Record<string, unknown>, ctx: Contex
       const entradas = await ctx.biblioteca()
       if (!entradas) return texto('No se encontró la carpeta de la biblioteca de Iridium.', true)
       const buscado = typeof args.texto === 'string' ? args.texto : ''
-      const { muestra, afuera } = repartirEntradas(entradas, buscado)
-      return texto(textoDeBusqueda(muestra, buscado, await ctx.tipo(), afuera))
+      return texto(textoDeBusqueda(entradas, buscado, await ctx.tipo()))
     }
     case 'biblioteca_leer': {
       const entradas = await ctx.biblioteca()
