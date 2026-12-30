@@ -2,8 +2,8 @@
 // de su área, y su índice, que no se escribe: se arma con el **Resumen:** de cada una. Este lector dice qué datos tiene
 // cada entrada y qué está mal; lo usan la sección, el conector, el control (en el repo de Iridium) y sus pruebas (D-086).
 
-import { problemaDeMuestra } from '../../compartido/biblioteca'
-import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
+import { problemaDeMuestra } from '../../compartido/biblioteca.ts'
+import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto.ts'
 
 /** Las entradas que viajan con la app: la semilla de la carpeta Biblioteca de cada PC. */
 export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/biblioteca'

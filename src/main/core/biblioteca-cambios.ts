@@ -2,7 +2,7 @@
 // de un archivo, qué archivos son de cada entrada, la comparación de tres (la tuya, la base y la nueva) y lo que dice el
 // registro de cambios. El único que escribe es `infra/biblioteca.ts`.
 import { createHash } from 'node:crypto'
-import { AREAS, sinBom } from './biblioteca'
+import { AREAS, sinBom } from './biblioteca.ts'
 
 /** Los archivos que lleva la biblioteca: las entradas, los estilos de un catálogo y las herramientas de una guía. */
 export const EXTENSIONES_BIBLIOTECA = ['.md', '.css', '.py'] as const

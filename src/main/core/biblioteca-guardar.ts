@@ -2,8 +2,8 @@
 // `docs/modulos/plantillas/definicion-biblioteca-aparte.md` › Cómo la editan otras IA), sin disco: lo que pide, los
 // cambios «esto por esto», lo que quedaría mal escrito, lo privado y las que tratan lo mismo. La huella la mira el único
 // que escribe (`infra/biblioteca.ts`).
-import { sinProbar } from '../../compartido/biblioteca'
-import { palabrasDe, parecido, VACIAS } from '../../compartido/buscar-palabras'
+import { sinProbar } from '../../compartido/biblioteca.ts'
+import { palabrasDe, parecido, VACIAS } from '../../compartido/buscar-palabras.ts'
 import {
   archivosNombrados,
   entradasNombradas,
@@ -11,10 +11,10 @@ import {
   type ProblemaBiblioteca,
   revisarBiblioteca,
   sinBom,
-} from './biblioteca'
-import { rutaDeBiblioteca } from './biblioteca-cambios'
-import { deMuestra, REGLAS_DE_CLAVE } from './claves'
-import { type Privado, proyectosDistintivos, reglasDeRepaso } from './repaso'
+} from './biblioteca.ts'
+import { rutaDeBiblioteca } from './biblioteca-cambios.ts'
+import { deMuestra, REGLAS_DE_CLAVE, REGLAS_EN_DUDA } from './claves.ts'
+import { type Privado, proyectosDistintivos, reglasDeRepaso } from './repaso.ts'
 
 /** Lo que pide una IA, ya entendido. */
 export interface PedidoDeGuardar {
@@ -210,8 +210,9 @@ const formasDe = (nombre: string): string[] => {
  * Lo que no puede decir una entrada, porque llega a todos los proyectos y se puede publicar (D-082, D-430): lo del repaso
  * de lo que se publica y, además, cualquier ruta de una PC, cualquier correo y más formas de clave.
  * @param comunes lo ya publicado: un nombre de proyecto que aparece ahí es una palabra común («Scripts»).
+ * @param o `enDuda`, al publicar: también lo que podría ser una clave.
  */
-export function reglasPrivadas(p: Privado, comunes: string): ReglaPrivada[] {
+export function reglasPrivadas(p: Privado, comunes: string, o: { enDuda?: boolean } = {}): ReglaPrivada[] {
   const proyectos = proyectosDistintivos(p.proyectos, comunes).flatMap(formasDe)
   const nombres: Record<string, string> = {
     'carpeta-proyectos': 'una ruta de la PC',
@@ -230,7 +231,7 @@ export function reglasPrivadas(p: Privado, comunes: string): ReglaPrivada[] {
     {
       que: 'una ruta de la PC',
       re: new RegExp(
-        `(?<![\\p{L}\\p{N}])[A-Za-z]:${BARRA}(?!(?:Windows|Program Files|ProgramData)(?![\\p{L}\\p{N}])|Users${BARRA}(?:${DE_EJEMPLO}|[^\\p{L}\\p{N}]))[\\p{L}\\p{N}_.][^\\s\`"'<>|]{2,}`,
+        `(?<![\\p{L}\\p{N}])[A-Za-z]:${BARRA}(?![sdwbnt][+*?{\\\\]|(?:Windows|Program Files|ProgramData)(?![\\p{L}\\p{N}])|Users${BARRA}(?:${DE_EJEMPLO}|[^\\p{L}\\p{N}]))[\\p{L}\\p{N}_.][^\\s\`"'<>|]{2,}`,
         'giu',
       ),
     },
@@ -251,7 +252,7 @@ export function reglasPrivadas(p: Privado, comunes: string): ReglaPrivada[] {
       que: 'una ruta de la PC',
       re: /(?<![\\\w])\\\\[\w-]+\$?\\[\w$.-]+/g,
     },
-    ...REGLAS_DE_CLAVE.map((r) => ({ que: 'una clave', ...r })),
+    ...[...REGLAS_DE_CLAVE, ...(o.enDuda ? REGLAS_EN_DUDA : [])].map((r) => ({ que: 'una clave', ...r })),
   ]
 }
 

@@ -1,7 +1,7 @@
 // La biblioteca vista desde Iridium (frente Biblioteca, PL-I4, D-236; ux-biblioteca.md › BI-1 y BI-2): lo que el
 // proceso principal lee de la carpeta Biblioteca y lo que la sección muestra, sin disco.
 
-import { tieneLoBuscado } from './buscar-palabras'
+import { tieneLoBuscado } from './buscar-palabras.ts'
 
 /** Las áreas, en el orden de los filtros; la clave es la carpeta de la entrada. */
 export const AREAS_BIBLIOTECA = [
