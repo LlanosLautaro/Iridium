@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**Las entradas parecidas, con la wiki crecida (2026-12-30, encargo E-130):** cuando una IA guarda una entrada, Iridium le nombra las que tratan lo mismo de verdad: una página y su general, o dos temas vecinos. Ya no salen las que solo comparten una palabra como «videojuego». La prueba no hay que tocarla cada vez que la wiki suma páginas. Detalle en su log (D-456); informe, `evidencia/E-130.md`.
+
 **Las claves al publicar, miradas otra vez (2026-12-30, encargo E-138):** el repaso de Publicar reconoce muchas más maneras de escribir una clave, muestra una sola vez el renglón que frena, y pasa entera una copia de tu Biblioteca sumada a las entradas de la app: no hay nada que frene ni nada privado a la vista. No es una garantía: una contraseña hecha de una palabra común, muy corta o de muestra (`admin123`) todavía puede salir. Informe, `evidencia/E-138.md`.
 
 **PL-I30 hecha (2026-12-30, T-372, encargo E-113):** en la PC donde armas Iridium, la Biblioteca tiene **Publicar**. Muestra qué cambió desde la última vez, repasa que no salga nada privado ni mal escrito, y con tu clic la sube a la última versión de Iridium en GitHub. Las demás copias la bajan solas y se ponen al día sin pisar lo que alguien cambió, y las versiones que siguen salen con esa misma. Se probó con un GitHub de mentira: el primero de verdad lo haces tú (Q-592). Informe, `evidencia/E-113.md`.
@@ -212,6 +214,12 @@
 4. Con unas veinte páginas de tema más, agregadas en memoria, sigue todo lo anterior y la prueba pasa sin subir ningún tope.
 5. La prueba falla si la función empieza a nombrar de más, y también si deja de nombrar las que tratan lo mismo.
 6. De los pares que se nombraban antes y ya no, ninguno hacía falta.
+
+**Qué pasaba:** bastaba con que medio título de una estuviera en la otra. «El sonido en un videojuego» se quedaba en dos palabras, y con «videojuego» sola alcanzaba. De los 94 pares que nombraba, 48 se juzgaron de palabras sueltas; y faltaban algunos buenos, como el arte con cómo hacerlo.
+**Cómo quedó** (D-456)**:** se comparan el título y el resumen enteros, con las palabras raras pesando más; hace falta más de una palabra de los títulos, y «videojuego» es «juego». Una página y la general de la que dice ser parte se nombran siempre.
+**Cómo se mide:** el promedio por página sube solo cuando la wiki suma temas vecinos, aunque todo esté bien nombrado. La prueba usa pares fijos juzgados a mano: 33 que tratan lo mismo (tiene que nombrar el 85 %; hoy, todos) y 48 que no (como mucho el 10 %; hoy, uno). Se repite con veinte páginas de tema inventadas, con cinco de otro tema que no tienen que encontrar nada y con una copia de cada entrada. Con `VER=1` muestra lo que nombra.
+**Límites:** sobran unos pocos que comparten una palabra en los títulos (`mundos` con `sonido`, `motor` con `sonidos-realistas`). Un tema que su materia no nombra en el resumen puede no encontrarla: tres de las veinte inventadas no encuentran ninguna. La IA recibe igual la lista de los demás títulos para comparar.
+**Probado y no anduvo:** comparar las páginas enteras (une las que hablan de muchos temas), un piso de largo para los resúmenes cortos y un tope por palabra (los dos perdían pares buenos).
 
 ### Repaso de PL-I30 — Las claves al publicar, miradas otra vez (2026-12-30, E-138)
 **Criterios (de E-113, los que se corrigieron sin volver a mirar):** con carpetas temporales y un GitHub de mentira en la PC; nada sale a internet y la Biblioteca de esta PC no se escribe.

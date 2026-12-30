@@ -367,6 +367,7 @@
 | D-452 | 2026-12-30 | Biblioteca | PL-I30 | Al publicar la Biblioteca, la duda frena; al guardar, no | vigente |
 | D-453 | 2026-12-30 | En paralelo | PA-I21 | Lo que un paso espera se decide con una sola regla, y lo que no se puede comprobar se dice así | vigente |
 | D-455 | 2026-12-30 | Biblioteca | PL-I30 | Una palabra que la biblioteca ya usa no cuenta como clave al guardar; al publicar, la duda sigue frenando | vigente |
+| D-456 | 2026-12-30 | Biblioteca | PL-I25 | Dos entradas de la Biblioteca se parecen por todo lo que dicen su título y su resumen, no por el título solo | vigente |
 
 ---
 
@@ -8100,3 +8101,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Al publicar, un error no se deshace; al guardar, frenar un texto común deja a la IA sin poder seguir.
 
 **Consecuencias:** Las palabras salen de las entradas que trae la app (`comunes`): si se sacan del repositorio (T-372), tiene que seguir habiendo una biblioteca de donde sacarlas. Las formas que se sabe que salen están en `SIGUEN_SALIENDO`, en `tests/pl30-claves.test.ts`.
+
+## D-456 — Dos entradas de la Biblioteca se parecen por todo lo que dicen su título y su resumen, no por el título solo
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I25
+- **Estado:** vigente
+
+**Contexto:** Al guardar una entrada, Iridium le nombra a la IA las que ya tratan lo mismo. Bastaba con que medio título de una estuviera en la otra: con títulos de dos palabras alcanzaba una sola, como «videojuego». Con la wiki crecida nombraba 94 pares, la mitad sin relación, y su prueba medía el promedio por página, que sube solo al sumar temas vecinos (E-130).
+
+**Opciones consideradas:**
+1. Subir el tope del promedio: no arregla nada y vuelve a fallar con cada tanda
+2. Comparar el texto entero de las páginas: une las que hablan de muchos temas y separa peor
+3. Comparar título y resumen enteros, con las palabras raras pesando más: separa mejor y es rápido
+
+**Decisión:** Se comparan el título y el resumen enteros. Una palabra suelta no alcanza: tiene que haber una en los dos títulos, o dos que estén en el título de alguna. Una página y la general de la que dice ser parte se nombran siempre. La prueba usa pares fijos juzgados a mano (33 que tratan lo mismo y 48 que solo comparten palabras), veinte páginas inventadas y cinco de otros temas.
+
+**Motivo:** Los pares fijos no cambian al crecer la Biblioteca, y fallan tanto si se nombra de más como si se deja de nombrar.
+
+**Consecuencias:** Si la prueba falla, se revisa la función o el par, nunca el tope. Si una entrada cambia de nombre, se corrige en las listas de la prueba. Cuando las entradas salgan del repositorio, esas listas necesitan una muestra propia.
