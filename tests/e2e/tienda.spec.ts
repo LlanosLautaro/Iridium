@@ -421,6 +421,19 @@ test('una captura desde una maqueta de Diseño, y Poner al día desde el … de 
     1440, 900,
   ])
   await expect(ventana.locator('.asi-se-ve .tira-capturas img')).toHaveCount(1)
+  // Se agranda en el visor, encima de la ventana; Esc cierra solo el visor (T-402).
+  const enLaVista = ventana.locator('.asi-se-ve .tira-capturas img')
+  await enLaVista.click()
+  const visor = win.locator('.visor')
+  await expect(visor.locator('img')).toBeVisible()
+  await win.keyboard.press('Tab')
+  await expect(visor.getByRole('button', { name: 'Acercar' })).toBeFocused()
+  await win.waitForTimeout(300)
+  await win.screenshot({ path: 'test-results/t402-publicar.png' })
+  await win.keyboard.press('Escape')
+  await expect(visor).toHaveCount(0)
+  await expect(ventana).toBeVisible()
+  await expect(enLaVista).toBeFocused()
   await expect(ventana.locator('[data-linea="capturas"]')).not.toContainText('sin capturas', {
     timeout: 30_000,
   })
