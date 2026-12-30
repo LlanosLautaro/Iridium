@@ -208,6 +208,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 ### WJ-I10 — La quinta tanda de temas
 **Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
 
+**La música que cambia (E-139, 2026-12-30):** `juegos/musica-que-cambia.md`, con su evaluador (`docs/evidencia/E-139.md`, dos vueltas, los 11 criterios; una frase del cuadro de juegos se ajustó después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: las reglas y los tiempos salen bien del código publicado (`zeldaret/oot`, `n64decomp/sm64`, Veloren en gitlab.com, OpenMW, Mindustry, SuperTuxKart, Shattered Pixel Dungeon); audiokinetic.com y audiotechnology.com rechazan la lectura y la documentación de fmod.com no carga sin navegador. Queda flojo: ningún equipo publicó cuánto esperar para volver a la calma, y nada de celular, realidad virtual ni granja contado por quien lo hizo.
+
 ## Próximo paso
 La quinta tanda de temas (T-378), de a una: la música que cambia (E-139), provocar cada emoción (E-140) y la vida diaria de los personajes (E-141). Al terminar, el chat del proyecto las repasa y elige las que siguen; de lo pedido por su nombre quedan, entre otros, la inmersión, los demás efectos, los sonidos por familia y los estilos de arte. Dónde se escribe cada página, en `plan.md` › En qué orden y cuántas a la vez.
 **Leer antes:** `plan.md`.
