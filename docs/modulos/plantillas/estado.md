@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I30 hecha (2026-12-30, T-372, encargo E-113):** en la PC donde armas Iridium, la Biblioteca tiene **Publicar**. Muestra qué cambió desde la última vez, repasa que no salga nada privado ni mal escrito, y con tu clic la sube a la última versión de Iridium en GitHub. Las demás copias la bajan solas y se ponen al día sin pisar lo que alguien cambió, y las versiones que siguen salen con esa misma. Se probó con un GitHub de mentira: el primero de verdad lo haces tú (Q-592). Informe, `evidencia/E-113.md`.
+
 **PL-I29 hecha (2026-12-30, T-372, encargo E-112):** la sección Biblioteca muestra arriba de la lista los **Cambios**: qué entrada, quién la cambió, desde qué proyecto, cuándo y por qué, con lo que decía antes y lo que dice ahora. Cada entrada tiene sus **versiones**, y volver a una o borrar se deshace. Si tocaste una entrada y también cambió en la biblioteca publicada, ves en qué se distinguen y eliges: la tuya, la nueva, o pedirle a la IA que las junte. Falta el zip con Publicar. Informe, `evidencia/E-112.md`.
 
 **PL-I28 hecha (2026-12-30, T-375, encargo E-102):** el framework ya dice cinco cosas que las IA adivinaban: qué lleva una pregunta de consulta y una de formulario, cómo espera un paso a otro o a que elijas entre muestras que todavía no existen, dónde va un script y cómo corres uno de administrador (tocas el botón de la pregunta y aceptas el cartel de Windows), qué etiquetas lleva un juego sin motor y cómo se escribe el número de una decisión. Informe, `evidencia/E-102.md`.
@@ -639,5 +641,5 @@ Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proye
   - [ ] En tu otra PC, con esta versión de Iridium abierta, en unas horas llegan solas las entradas que cambiaste
 
 ## Próximo paso
-El zip de la biblioteca con **Publicar** (T-372, encargo E-113): el paso 4 de `definicion-biblioteca-aparte.md`, según `diseno/pantallas/biblioteca-publicar.html` (D-447), con las reglas de privacidad de `core/biblioteca-guardar.ts`. Los dos datos que falta guardar están en esa definición › Lo que ves en la sección Biblioteca. La comparación con una publicada nueva y elegir entre las dos ya están (PL-I29). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
-**Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372 y T-362.
+Espera tu primer Publicar (Q-592). Cuando ande, el paso que queda de la Ruta: sacar del repositorio las entradas que trae la app (T-372), como dice `definicion-biblioteca-aparte.md` › Sacar la semilla. Hasta ese momento, y también después, una entrada nueva o corregida entra con `biblioteca_guardar`: desde el primer Publicar, lo que se escriba en `recursos/biblioteca` ya no le llega a nadie (D-451). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+**Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372; D-450 a D-452.

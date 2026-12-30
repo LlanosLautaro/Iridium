@@ -2065,6 +2065,7 @@ Las maquetas, hechas el 2026-12-28 (E-82), aprobadas en Q-589 (D-447): se constr
 El 2026-12-28 (PL-I25, E-83) las IA de tus proyectos ya la editan con el conector, y dos Iridium abiertos no se pisan. Faltan ver los cambios en la sección y Publicar.
 El mismo día (PL-I26, E-87) la lista se pone al día sola cuando una IA cambia algo, y el chat de la Biblioteca dice que se lo puedes pedir ahí.
 El 2026-12-30 (PL-I29, E-112) la sección muestra los cambios y las versiones de cada entrada, y todo se deshace. Falta el zip con Publicar (E-113).
+El mismo día (PL-I30, E-113) quedó Publicar: con tu clic la biblioteca sale a internet y las demás copias se ponen al día solas. Falta tu primer Publicar (Q-592) y, después, sacar del repositorio las entradas que trae la app.
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
 Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
