@@ -18,7 +18,7 @@
 - **Pocos con historia y muchos de fondo,** con distinto gasto (**deducción**).
 
 ## Qué hace creer que alguien vive, y qué lo delata
-| Lo hace creer (**deducción** salvo enlace) | Lo delata |
+| Lo hace creer (**deducción** salvo enlace) | Lo delata (**deducción** salvo enlace) |
 |---|---|
 | Ir a un sitio por un motivo que se entiende: a la fragua, a comer | Caminar al azar o repetir un solo gesto: el herrero que martilla todo el juego ([**equipo**](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter36_Breathing_Life_into_Your_Background_Characters.pdf), David «Rez» Graham) |
 | Usar cosas suyas: su cama, su puesto | Dos en la misma silla, o usar la cama ajena |
@@ -34,7 +34,7 @@ El líder de IA de *Kingdom Come: Deliverance* resumía, antes de salir el juego
 Un **horario** es una lista de tramos: «a esta hora, ir ahí y hacer esto».
 - **Pocos tramos alcanzan.** *Ultima VII* (rol en 2D visto desde arriba, 1992) parte el día en [ocho tramos de tres horas](https://github.com/exult/exult/blob/master/gamewin.cc), y cada persona tiene [como mucho ocho cambios](https://www.wiki.ultimacodex.com/wiki/Ultima_VII_internal_formats_%E2%80%93_SCHEDULE.DAT), cada uno con un tipo y un lugar (**código** y **comunidad**). Entre los tipos: dormir, comer en la posada, atender la tienda, labrar, forjar, coser, servir mesas, predicar, patrullar, juegos de chicos.
 - **Horarios que miran lo que pasó.** En la reconstrucción de *Majora's Mask*, cada horario es un guion chico que pregunta [la hora y qué hizo ya el jugador](https://github.com/zeldaret/mm/blob/main/src/code/z_schedule.c) antes de elegir dónde estar (**código**).
-- **Plantillas.** Un horario de «guardia» que se copia y se cambia solo en lo distinto ahorra escribir el mismo sueño cien veces ([**equipo**](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter36_Breathing_Life_into_Your_Background_Characters.pdf), *The Sims Medieval*).
+- **Plantillas.** Un horario de «guardia» que se copia y se cambia solo en lo distinto ahorra escribir el mismo sueño cien veces ([**equipo**](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter36_Breathing_Life_into_Your_Background_Characters.pdf), lo propone Graham).
 - **Desparramar la hora.** Si todos cenan a las 18, todos van juntos. Graham propone sortear cada cambio alrededor de la hora fijada; en *The Sims Medieval* dejaban terminar lo que se estaba haciendo antes de ir a lo siguiente (**equipo**).
 
 ### Necesidades
@@ -63,17 +63,17 @@ Lo básico (pocos recuerdos, saber solo lo que se vio o se contó, que lo chico 
 | Qué pasa | Qué hacen | De dónde sale |
 |---|---|---|
 | **El jugador pasa** | Saludar mirándolo, una vez. *Morrowind*, en su reimplementación OpenMW: cada [0,25 segundos](https://gitlab.com/OpenMW/openmw/-/blob/master/apps/openmw/mwmechanics/actors.cpp) revisa distancia, línea de vista y si lo notó; saluda a la segunda vez que sí, lo mira mientras dura y no repite hasta que se aleja bastante | **código** |
-| **Saca un arma** | Uno saca la suya, avisa o huye, según quién sea (*Kingdom Come*, antes de salir) | **equipo** |
+| **Saca un arma** | El que lo ve saca la suya, avisa o huye, según lo que tenga escrito (*Kingdom Come*, antes de salir) | **prensa** (PC Games) |
 | **Anochece** | En *Ultima VII* [prenden y apagan faroles y abren y cierran postigos](https://github.com/exult/exult/blob/master/schedule.cc), con su frase | **código** |
 | **Llueve o nieva** | En *OpenRCT2* (parque de diversiones) los visitantes con lluvia [no rechazan un paraguas por caro](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/entity/Guest.cpp), y caminan con él abierto; en *Terraria* (2D), en la ventisca [se quedan en casa como de noche](https://terraria.wiki.gg/wiki/Blizzard) | **código**; **comunidad** |
 | **Un robo** | En *Skyrim*, solo si hay testigo: avisa a la guardia y queda una multa en esa comarca; [los chicos van a contarle a un adulto](https://en.uesp.net/wiki/Skyrim:Crime); entrando donde no se debe hay un aviso y, a los 30 segundos, multa | **comunidad** |
-| **Le falta una herramienta** | El herrero de *Kingdom Come* podía ir a denunciar el robo | **equipo** |
+| **Le falta una herramienta** | El herrero de *Kingdom Come* podía ir a denunciar el robo, antes de salir | **prensa** (PC Games) |
 | **Una pelea o un disparo** | La multitud de *Hitman* reacciona por [zonas alrededor del hecho](https://gamedeveloper.com/design/the-ai-of-hitman-2016-): mirar, apartarse, asustarse, tirarse al piso; huyen hacia salidas ya calculadas | **prensa** |
 
 **Volver.** La regla de Graham: un ataque [tira el horario por la ventana y, pasada la amenaza, se retoma](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter36_Breathing_Life_into_Your_Background_Characters.pdf) (**equipo**). Para que no se note el corte (**deducción**): volver al tramo de **la hora actual**, no al que se dejó; recoger lo soltado; comentar un rato; y recordar solo lo grave. Qué se hace cuando ya no hay a dónde volver (se quemó la casa) se escribe antes. La lluvia en sí, en [Lluvia y nieve](juegos/lluvia-y-nieve.md); el clima como sistema, en [Clima y sistemas](juegos/naturaleza-y-sistemas.md).
 
 ## Las charlas y las frases que se repiten
-- **Cada frase con sus condiciones,** la más específica primero y una general de respaldo: en [Historia y personajes](juegos/historia-y-personajes.md). Cómo se usan en combate, en [La IA de los personajes](juegos/ia-de-personajes.md).
+- **Cada frase con sus condiciones,** la más específica primero y una general de respaldo (**deducción** sobre lo que cuentan [Historia y personajes](juegos/historia-y-personajes.md)). Cómo se usan en combate, en [La IA de los personajes](juegos/ia-de-personajes.md); cómo se escribe un diálogo, en [Historia y narrativa](juegos/narrativa.md).
 - **La frase que todos oyen se gasta.** El guardia de *Skyrim* de la flecha en la rodilla la dice a quien el juego marcó como aventurero. El equipo esperaba que se oyera [de vez en cuando, si acaso](https://www.gamesradar.com/skyrim-dev-explains-that-an-arrow-to-the-knee-was-never-supposed-to-be-a-meme/), pero casi todos limpian una mazmorra antes de llegar a esa ciudad, que queda cerca del inicio (**equipo**, Mark Lampert). **Contar cuántas veces oye cada frase un jugador normal,** no cuántas hay escritas (**deducción**).
 - **Entre ellos:** dos que se hablan, con turnos y miradas, valen más que dos monólogos; la charla se corta si pasa algo y no se reinicia de cero (**deducción**).
 - **Lo que un compañero repite cansa aunque sea importante.** En las pruebas anticipadas de *Baldur's Gate 3*, dos compañeros [hablaban demasiado de sus ex](https://www.techradar.com/gaming/consoles-pc/baldurs-gate-3s-wyll-and-gale-talked-too-much-about-their-exes-in-early-access-so-larian-made-changes), sobre todo en las escenas románticas, y Larian lo cambió (**equipo**, por la prensa).
@@ -100,24 +100,26 @@ Tres salidas (**deducción** sobre los casos):
 - *Origins* (**oficial**) tiene tres estados: cerca (menos de 80 metros), completo en cada cuadro (cada imagen en pantalla); más lejos, visible sin detalle, cada dos cuadros a la vista y una vez por segundo si no; fuera de vista, solo datos que se actualizan [cada 5 a 15 segundos](https://news.ubisoft.com/en-us/article/1fBJdvSr4f7pMNH3EQ8Z2Y/assassins-creed-origins-building-living-worlds-through-artificial-intelligence).
 - *STALKER* (**equipo**): detalle completo en un radio [de unos 150 metros](https://www.gamedeveloper.com/pc/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-), que varía por zona; el resto, sin animaciones y con peleas resueltas por fórmula.
 - *Ultima VII* (**código**): a quien tiene que ir de un sitio fuera de pantalla a otro fuera de pantalla [se lo mueve de golpe](https://github.com/exult/exult/blob/master/schedule.cc).
-- *Kingdom Come* (**equipo**, antes de salir): si el jugador adelanta horas, se calcula la lógica y se saltean las animaciones.
+- *Kingdom Come* (**prensa**, PC Games, antes de salir): si el jugador adelanta horas, se calcula la lógica y se saltean las animaciones.
 
-**La regla (deducción):** lo que el jugador puede comprobar (dónde vive, si sigue vivo, qué perdió) se guarda; el resto se puede inventar de nuevo.
+**La regla (deducción):** lo que el jugador puede comprobar (dónde vive, si sigue vivo, qué perdió) se guarda; el resto se puede inventar de nuevo. Los habitantes de un mundo entero, en [Mundos](juegos/mundos.md).
 
 ## Cuántos hacen falta
 - **Para que un lugar parezca habitado:** Graham estima que cuatro o cinco caminando no convencen de que es una ciudad, y [veinte o treinta quizás sí](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter36_Breathing_Life_into_Your_Background_Characters.pdf) (**equipo**; es su opinión, no una medición). No hallamos un estudio que lo mida, ni una cifra para un pueblo o una taberna.
 - **Cuántos importan:** los que el jugador puede nombrar o necesitar. El resto se ve como gente (**deducción**). *Origins* lo dice así: no hay misión propia para cada uno, y miles cuentan su vida sin hablar (**oficial**).
 
 ## Juegos comparados
+Las tres primeras filas salen del código; de los otros no leímos código y van con lo que se publicó.
+
 | Juego (marca) | Cuántos personajes (según su marca) | Horarios o estados (según su marca) | Cada cuánto decide o se actualiza (según su marca) |
 |---|---|---|---|
-| *Ultima VII*, 2D (**código**, **comunidad**) | No hallado | 8 tramos de 3 h; hasta 8 cambios por persona | Al cambiar la hora del juego, y al terminar cada acción |
+| *Ultima VII*, 2D (**código**, **comunidad**) | La tabla de horarios tiene [256 lugares](https://www.wiki.ultimacodex.com/wiki/Ultima_VII_internal_formats_%E2%80%93_SCHEDULE.DAT) | 8 tramos de 3 h; hasta 8 cambios por persona | Al cambiar la hora del juego, y al terminar cada acción |
 | *OpenRCT2*, parque (**código**) | No hallado | Sin horario: necesidades | 40 pasos por segundo; cada visitante repasa lo suyo [cada 128 pasos (3,2 s)](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/entity/Peep.cpp), elige y piensa cada 512 (12,8 s) y anota hambre, sed o cansancio cada 1.024 (25,6 s); guarda 5 pensamientos |
-| *Morrowind* en OpenMW (**código**) | No hallado | No revisado | Saludo: cada 0,25 s |
+| *CorsixTH*, hospital (**código**) | No hallado | Sin horario: necesidades y humor | La sed y el humor se repasan [una vez por día del juego](https://github.com/CorsixTH/CorsixTH/blob/master/CorsixTH/Lua/entities/humanoids/patient.lua) |
 | *Assassin's Creed Origins* (**oficial**) | «Miles» | Metas propias según la hora | Cuadro, cuadro por medio, 1 s o 5–15 s según distancia |
 | *Hitman* 2016 (**prensa**) | [Más de 1.000 de multitud y más de 300 con conducta completa](https://gamedeveloper.com/design/the-ai-of-hitman-2016-) | La multitud: quieto, caminando o esperando paso | Los lejanos, menos seguido |
 | *Watch Dogs: Legion* (**oficial**) | Todos los de la ciudad: «millones» | Un horario generado para cada uno | No publicado |
-| *Project Highrise*, 2D (**equipo**) | Meta: hasta 1.000 a 60 imágenes por segundo | Guiones de rutina por hora | No hallado |
+| *Project Highrise*, 2D (**equipo**) | Meta: hasta 1.000 a 60 imágenes por segundo | Guiones de rutina por hora | Cuando se le vacía la cola de acciones, [elige de nuevo](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter34_1000_NPCs_at_60_FPS.pdf) |
 
 No hallamos ningún juego que publique cuántos horarios distintos escribió.
 
@@ -125,12 +127,12 @@ No hallamos ningún juego que publique cuántos horarios distintos escribió.
 | Lugar | Qué mirar primero (**deducción** salvo enlace) | Un detalle de un juego real |
 |---|---|---|
 | **Pueblo** | Que cada casa tenga dueño y cada oficio, un puesto; de noche, casi nadie | En *Ultima VII* quien va a dormir busca la cama libre más cercana y, si no hay, [duerme en el piso](https://github.com/exult/exult/blob/master/schedule.cc) (**código**) |
-| **Taberna** | Sillas contadas; alguien que sirve; entrar y salir escalonados | El mismo juego: si no hay plato, el cliente [deambula hasta que haya](https://github.com/exult/exult/blob/master/schedule.cc) (**código**) |
+| **Taberna** | Sillas contadas; alguien que sirve; entrar y salir escalonados | El mismo juego: el cliente primero se sienta y, si no puede, [lo reintenta unos segundos después](https://github.com/exult/exult/blob/master/schedule.cc) (**código**) |
 | **Oficina** | Llegar, escritorio, almuerzo, irse; charlas junto a la cafetera | *CorsixTH* (hospital, reconstrucción de *Theme Hospital*): el empleado va a la sala de descanso cuando su cansancio pasa el [límite que fija el jugador](https://github.com/CorsixTH/CorsixTH/blob/master/CorsixTH/Lua/entities/humanoids/staff.lua), y su humor mira sueldo, plantas y sillones (**código**) |
 | **Granja** | Que el día y la estación cambien la tarea; los animales también tienen rutina | *Ultima VII* tiene tipos aparte para labrar y para pastar (**código**). La wiki de *Stardew Valley* rechazó la lectura |
 | **Ciudad con multitud** | Dos niveles: muchos baratos y algunos completos que se cambian cuando hace falta | En *Hitman*, cualquiera de la multitud puede [pasar a la conducta completa](https://gamedeveloper.com/design/the-ai-of-hitman-2016-) si la situación lo pide (**prensa**) |
 | **Colonia** | El jugador tiene que poder leer por qué alguien está mal y arreglarlo | *RimWorld*: necesidades, humor y opiniones visibles (**comunidad**) |
-| **Campamento de compañeros** | Pocos y con nombre; lo nuevo para contar después de cada salida; poder irse sin oír todo | El ajuste de *Baldur's Gate 3* de arriba |
+| **Campamento de compañeros** | Pocos y con nombre; lo nuevo para contar después de cada salida; poder irse sin oír todo | El ajuste de *Baldur's Gate 3* de arriba (**equipo**, por la prensa) |
 
 ## Qué cambia en cada tipo de juego (deducción salvo enlace)
 - **2D de costado:** un camino de ida y vuelta; «entrar» puede ser desaparecer en una puerta.
@@ -146,7 +148,7 @@ Una persona sola puede (**deducción**): 5 a 8 habitantes, 3 o 4 tramos al día,
 
 ## Modelos de lenguaje
 Primero, lo que corre en la PC de quien juega (juegos que ya lo probaron, en la [página madre](juegos/ia-de-personajes.md)). Para la vida diaria (**deducción**): **sirven** para variar cómo se dice algo que las reglas ya decidieron, o para escribir por adelantado montones de frases que después revisás; **no** para decidir el horario ni para guardar quién sabe qué.
-- En un trabajo de 2025, personajes con modelos chicos en una placa RTX 2070 Super contestaban en [unos 0,8 a 1,9 segundos](https://arxiv.org/abs/2511.10277); uno de 1,9 s acertó un 55 % en datos del personaje, juzgado por otro modelo y no por gente (**estudio**).
+- En un trabajo de 2025, personajes con modelos chicos en una placa RTX 2070 Super contestaban en [unos 0,8 a 1,9 segundos](https://arxiv.org/abs/2511.10277); uno de 1,9 s acertó un 55 % en datos del personaje, y uno más grande (Mistral 7B) acertó casi todo pero tardó 5,49 s; lo juzgó otro modelo y no gente (**estudio**).
 - En «Generative Agents», 25 habitantes manejados por un modelo en la nube [vivieron dos días de juego](https://arxiv.org/abs/2304.03442): costó miles de dólares y varios días de cálculo, a veces adornaron lo que sabían y algunos entraron a tiendas ya cerradas (**estudio**, 2023).
 
 ## Qué contaron los equipos y qué recortaron
@@ -155,11 +157,11 @@ Primero, lo que corre en la PC de quien juega (juegos que ya lo probaron, en la 
 | *Shenmue* | Todos los de un barrio iban a desayunar al mismo local a la misma hora y [no podían salir](https://www.engadget.com/2014/03/21/shenmue-development-bugs-included-cats-walking-like-people-and-e/): la zona quedaba vacía. Lo arreglaron agrandando la puerta automática y poniendo un tope de ocupantes; muchos llegaban tarde al trabajo | **equipo** (Yu Suzuki), por la prensa |
 | *STALKER* | Quedaron fuera hambre, sueño, los encargos dados por comerciantes y las balas limitadas; ver a un personaje cruzar de zona y comerciar [no llegó al juego final](https://www.gamedeveloper.com/pc/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) | **equipo** |
 | *Kingdom Come* | El camino a caballo se hizo para [los únicos dos personajes con caballo](https://gamesradar.com/games/rpg/kingdom-come-deliverance-had-to-add-complex-pathfinding-for-just-2-npcs-that-owned-horses-if-you-want-to-do-this-feature-you-have-to-support-it): «si querés la función, hay que sostenerla» | **equipo**, por la prensa |
-| *Skyrim* | Si muere un personaje de un encargo, un pariente puede tomar su lugar | **equipo** (Nesmith) |
-| *Oblivion* | Lo que se recortó de su libertad, en la [página madre](juegos/ia-de-personajes.md) | |
+| *Skyrim* | Si muere un personaje de un encargo, [un pariente puede tomar su lugar](https://frvr.com/blog/news/elder-scrolls-designer-explains-that-radiant-ai-is-an-enormous-investment-for-bethesda-but-every-improvement-actually-makes-it-less-noticeable-to-players/) | **equipo** (Nesmith), por la prensa |
+| *Oblivion* | Lo que se recortó de su libertad, en la [página madre](juegos/ia-de-personajes.md) | **enciclopedia** (la que cita esa página) |
 
 ## Qué sale mal
-| Falla | Cómo se ve | Cómo se evita (**deducción**) |
+| Falla | Cómo se ve (**deducción** salvo marca) | Cómo se evita (**deducción**) |
 |---|---|---|
 | **Todos a la vez** | Fila en la puerta, calles vacías (*Shenmue*, **equipo**) | Sortear la hora y poner tope de ocupantes |
 | **Puertas** | Cerrada, trabada, dos a la vez. OpenMW recorta los puntos de paseo tras una puerta cerrada y su código anota que [falta recuperarlos al abrirla](https://gitlab.com/OpenMW/openmw/-/blob/master/apps/openmw/mwmechanics/aiwander.cpp) (**código**) | Que la puerta avise su estado; un plan si no se pasa; probar con dos en el mismo marco |
@@ -175,7 +177,7 @@ Quien no programa pide y mira (**deducción**):
 - **Volver al mismo sitio a tres horas distintas:** ¿cambió algo?
 - **Romperle el día:** robarle la silla, cerrarle la puerta, sacar un arma, llover, matar a su vecino. ¿Qué hace y cuándo vuelve?
 - **Dejar correr muchos días solos** y leer un parte: quién no llegó, quién quedó trabado, quién no durmió, qué frase sonó más. Lo hace la IA que programa sin mirar la pantalla ([pruebas de un juego](juegos/pruebas-de-un-juego.md)).
-- **Una pantalla de depuración** con su tramo, su meta, lo que recuerda y por qué eligió. *Kingdom Come* lo seguía en el editor (**equipo**).
+- **Una pantalla de depuración** con su tramo, su meta, lo que recuerda y por qué eligió. En *Kingdom Come* los probadores tenían que [seguir de cerca a dónde iba cada uno, qué hacía y qué quería hacer](https://www.pcgames.de/Kingdom-Come-Deliverance-Spiel-16151/Specials/Kingdom-Come-Deliverance-Interview-Special-Teil-5-Kuenstlich-intelligenter-Ehebruch-und-denkende-Tueren-1156484/) (**equipo**).
 - **Alguien que no conoce el juego** dice qué hace cada uno. Que parezca vivo no lo comprueba ninguna prueba automática.
 
 ## En qué orden darle vida a un lugar (deducción)
