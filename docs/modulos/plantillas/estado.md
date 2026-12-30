@@ -202,7 +202,7 @@
 **Criterios (escritos antes de construir):** con un GitHub de mentira en la PC y carpetas temporales; nada sale a internet. Lo que se ve vale en 1440×900 y 1024×640.
 1. En la PC que publica Iridium, la sección tiene **Publicar**; en cualquier otra, no está.
 2. Publicar muestra qué entradas son nuevas, cuáles se corrigieron y cuáles se borraron desde la última vez, con quién y cuándo, y «Ver qué cambió». La primera vez dice que sale entera. Si no hay nada nuevo, lo dice y no hay botón. Un programa (`.py`) que cambió se nombra aparte.
-3. El repaso corre antes, solo. Si algo frena, Publicar queda apagado y dice en qué entrada, qué es y en qué línea, sin repetir el dato. «Pedir a la IA que lo corrija» deja el pedido citado y no lo envía. «Repasar de nuevo» lo vuelve a mirar.
+3. El repaso corre antes, solo. Si algo frena, Publicar queda apagado y dice en qué entrada, qué es y en qué línea, y muestra ese renglón para decidir sin abrirla. «Pedir a la IA que lo corrija» deja el pedido citado y no lo envía; ni el pedido ni el registro llevan el dato. «Repasar de nuevo» lo vuelve a mirar.
 4. Sin el clic no se pide ni se sube nada a GitHub que cambie algo. Con el clic suben `biblioteca.zip` y `biblioteca.json` a la última versión, en lugar de los que tenía. Si la biblioteca cambió después del repaso, no se sube: se repasa otra vez.
 5. El zip abierto tiene solo entradas y sus archivos: ni `.iridium/`, ni nombres de proyectos, rutas, correos o claves.
 6. Si se corta la subida, dice que no se pudo, qué sigue en internet, y «Volver a intentar» la termina.

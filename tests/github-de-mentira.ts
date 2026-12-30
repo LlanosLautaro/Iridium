@@ -90,6 +90,11 @@ export class GithubDeMentira {
       const v = this.versiones.at(-1)
       return v ? { estado: 200, cuerpo: JSON.stringify({ id: v.id, assets: v.archivos.map(visto) }) } : no
     }
+    const una = new RegExp(`^/api\\.github\\.com${repo}/(\\d+)$`).exec(ruta)
+    if (una && metodo === 'GET') {
+      const v = this.versiones.find((x) => x.id === Number(una[1]))
+      return v ? { estado: 200, cuerpo: JSON.stringify({ id: v.id, assets: v.archivos.map(visto) }) } : no
+    }
     const sube = new RegExp(`^/uploads\\.github\\.com${repo}/(\\d+)/assets$`).exec(ruta)
     if (sube && metodo === 'POST') {
       const v = this.versiones.find((x) => x.id === Number(sube[1]))

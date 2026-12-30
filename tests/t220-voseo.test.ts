@@ -73,6 +73,8 @@ const LINEAS_BIEN: [string, string][] = [
   ['docs/diseno/pantallas/mapa-b.html', 'de si y escribí algo'],
   // Reconoce los mensajes de la Revisión que ya estaban en una conversación, escritos antes de T-220.
   ['src/compartido/mensaje-revision.ts', '(?:ciérralo|cerralo)'],
+  // Las reglas de claves reconocen cómo lo escribe cualquiera: «entrás con …» (E-113).
+  ['src/main/core/claves.ts', 'entr(?:a|o|as|ar|é|á|e|en|ás)'],
 ]
 
 function archivos(): string[] {

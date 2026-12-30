@@ -28,7 +28,7 @@ import { basename, delimiter, join } from 'node:path'
 import { VERSIONES_PUBLICADAS, versionesParaBorrar } from '../src/compartido/versiones.ts'
 import type { Publicada } from '../src/main/core/biblioteca-publicar.ts'
 import { describirHallazgo } from '../src/main/core/repaso.ts'
-import { subirBiblioteca } from '../src/main/infra/biblioteca-subir.ts'
+import { ponerEnLaVersion } from '../src/main/infra/biblioteca-subir.ts'
 import { armarInstalador, bibliotecaPara, versionDeApp } from './instalador.ts'
 import { repasarApp } from './repaso.ts'
 
@@ -162,47 +162,6 @@ async function borrarViejas(): Promise<void> {
   if (viejas.length) console.log(`Quedan las últimas ${VERSIONES_PUBLICADAS} versiones.`)
 }
 
-/** Pone la Biblioteca en una versión de GitHub, en lugar de la que tuviera. */
-async function ponerBiblioteca(id: number, p: Publicada): Promise<void> {
-  const de = `${API}/repos/${repo}/releases`
-  const pedir = async (metodo: string, url: string, body?: string | Buffer<ArrayBuffer>) => {
-    const r = await fetch(url, {
-      method: metodo,
-      headers: {
-        ...encabezados,
-        ...(body === undefined
-          ? {}
-          : { 'Content-Type': typeof body === 'string' ? 'application/json' : 'application/octet-stream' }),
-      },
-      ...(body === undefined ? {} : { body }),
-    })
-    if (!r.ok) throw new Error(`GitHub respondió ${r.status}`)
-    return r
-  }
-  type Archivo = { id: number; name: string; size: number }
-  const visto = (a: Archivo) => ({ id: String(a.id), nombre: a.name, bytes: a.size })
-  const { assets } = (await (await pedir('GET', `${de}/${id}`)).json()) as { assets: Archivo[] }
-  const subidas = `https://uploads.github.com/repos/${repo}/releases/${id}/assets`
-  await subirBiblioteca(
-    {
-      subir: async (_, nombre, datos) =>
-        visto(
-          (await (
-            await pedir('POST', `${subidas}?name=${encodeURIComponent(nombre)}`, Buffer.from(datos))
-          ).json()) as Archivo,
-        ),
-      renombrar: async (_, a, nombre) => {
-        await pedir('PATCH', `${de}/assets/${a.id}`, JSON.stringify({ name: nombre }))
-      },
-      borrarArchivo: async (_, a) => {
-        await pedir('DELETE', `${de}/assets/${a.id}`)
-      },
-    },
-    { ref: String(id), archivos: assets.map(visto) },
-    p,
-  )
-}
-
 // La etiqueta apunta al commit publicado: tiene que estar en GitHub. Con `--commit` y sin `--desde` (la app de uso
 // diario la publica sola, T-132), el commit de la versión en uso, que `main` ya puede haber pasado.
 if (!desde && largo === git('rev-parse', 'main')) {
@@ -276,7 +235,7 @@ try {
   const conBiblioteca = async () => {
     if (!biblioteca) return
     try {
-      await ponerBiblioteca(creada.id, biblioteca)
+      await ponerEnLaVersion({ repo, id: creada.id, encabezados }, biblioteca)
       console.log(`     Con la biblioteca publicada el ${biblioteca.ficha.publicada}.`)
     } catch (e) {
       console.log(

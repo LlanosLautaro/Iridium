@@ -20,7 +20,8 @@ import {
   paraLaVersion,
   ponerEnLaApp,
 } from '../src/main/infra/biblioteca-guardada'
-import { githubDePrueba } from '../src/main/infra/github-de-prueba'
+import { ponerEnLaVersion } from '../src/main/infra/biblioteca-subir'
+import { githubDePrueba, REPO_DE_PRUEBA } from '../src/main/infra/github-de-prueba'
 import {
   A,
   B,
@@ -412,6 +413,19 @@ describe('lo que lleva cada versión de Iridium', () => {
     const nueva = new Copia('nueva')
     await new CarpetaBiblioteca({ semilla: app, registrar: () => {} }).abrir(nueva.carpeta)
     expect((await nueva.entradas())[A]).toContain('Dos.')
+  })
+  it('al publicar una versión se sube con ella, y si ya tenía otra queda en su lugar', async () => {
+    const falso = githubDePrueba(github.base)
+    if (!falso) throw new Error()
+    github.versiones.push({ id: 7, archivos: [] })
+    const a = { repo: REPO_DE_PRUEBA, id: 7, encabezados: {}, pedir: falso.pedir }
+    for (const p of [de('Uno.', 20), de('Dos.', 21)]) {
+      await ponerEnLaVersion(a, p)
+      expect(github.ultima.archivos.map((x) => x.name).sort()).toEqual(['biblioteca.json', 'biblioteca.zip'])
+      expect(github.de('biblioteca.zip')?.equals(p.zip)).toBe(true)
+    }
+    const otra = new Copia('otra')
+    expect(await otra.nube.mirar()).toMatchObject({ tipo: 'nueva' })
   })
   it('si la última no pasa el repaso o está rota, va la anterior, y se dice sin el dato', async () => {
     const carpeta = join(base, 'datos')

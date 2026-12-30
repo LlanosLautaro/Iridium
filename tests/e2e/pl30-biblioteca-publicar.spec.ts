@@ -260,6 +260,14 @@ test('Publicar en sus diez estados, con el teclado, y otra copia que se pone al 
   await fotos(win, '09-con-el-pedido')
   expect(github.cambios).toHaveLength(4)
 
+  // Con el teclado, el foco no se pierde: Escape sigue volviendo.
+  await pie.getByRole('button', { name: 'Repasar de nuevo' }).focus()
+  await win.keyboard.press('Enter')
+  await expect(vista).toContainText('No se puede publicar todavía', { timeout: 30_000 })
+  await win.keyboard.press('Escape')
+  await expect(abrirla).toBeVisible()
+  await abrirla.click()
+
   // Corregido a mano: se repasa solo, y el pedido que no se envió se va.
   await poner(ENTRADA, entrada('Banderas y humo', 'Todo sigue al mismo viento.'))
   await expect(boton).toBeEnabled({ timeout: 30_000 })

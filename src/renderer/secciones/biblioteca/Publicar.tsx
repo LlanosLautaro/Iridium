@@ -335,6 +335,11 @@ export function Publicar({
 }) {
   const { por, repaso, hecho, cambio, repasar, publicar } = usePublicar(lectura)
   const cuerpo = useLugar(por)
+  /** El botón tocado se va o se apaga: el foco queda en la pantalla, y Escape sigue andando. */
+  const conElFoco = (hacer: () => void) => () => {
+    cuerpo.current?.focus({ preventScroll: true })
+    hacer()
+  }
   const citar = usarEstado((s) => s.citar)
   const quitarCita = usarEstado((s) => s.quitarCita)
   const pedido = usarEstado(
@@ -406,7 +411,7 @@ export function Publicar({
           icono="error"
           titulo="No se pudo ver qué cambió"
           acciones={
-            <button type="button" className="boton secundario chico" onClick={repasar}>
+            <button type="button" className="boton secundario chico" onClick={conElFoco(repasar)}>
               <Icono nombre="reintentar" />
               Reintentar
             </button>
@@ -551,7 +556,7 @@ export function Publicar({
           </span>
           <span className="bi-botones-pie">
             {(frenado || repaso?.tipo === 'error') && (
-              <button type="button" className="boton secundario" onClick={repasar}>
+              <button type="button" className="boton secundario" onClick={conElFoco(repasar)}>
                 Repasar de nuevo
               </button>
             )}
@@ -559,7 +564,7 @@ export function Publicar({
               type="button"
               className="boton principal"
               disabled={!sePuede}
-              onClick={() => listo && void publicar(listo.foto)}
+              onClick={conElFoco(() => listo && void publicar(listo.foto))}
             >
               {fallo ? 'Volver a intentar' : 'Publicar'}
             </button>
