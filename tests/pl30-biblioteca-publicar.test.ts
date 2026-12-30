@@ -186,11 +186,58 @@ describe('publicar', () => {
     github.pedidos = []
     expect(await una.publicador.publicar(una.para(), r.foto)).toEqual({ tipo: 'cambio' })
     expect(github.cambios).toEqual([])
-    const cita = citaCorregir(
-      r.hallados.map((h) => ({ ruta: h.ruta, titulo: h.titulo, que: h.que.map((q) => q.texto) })),
-    )
+    const cita = citaCorregir(r.hallados.map((h) => ({ ...h.sinDato, que: h.que.map((q) => q.texto) })))
     expect(cita.texto).toContain(A)
     expect(`${cita.nombre} ${cita.texto} ${registro.join()}`).not.toContain('Zafiro')
+  })
+  it('lo privado en el título y en el nombre del archivo tampoco va en el pedido; una mal escrita dice dónde', async () => {
+    const ruta = 'juegos/zz-zafiro-nublado.md'
+    const hallados = await repasarBiblioteca({
+      textos: new Map([
+        ...Object.entries(TRES),
+        [ruta, entrada('Granizo del Zafiro Nublado')],
+        [B, entrada('Mundos', `Ver \`juegos/no-esta.md\`.`)],
+        ['juegos/d.md', entrada('La clave es Tr0mp0Az8l')],
+      ]),
+      privado: PRIVADO,
+      comunes: '',
+      fijas: new Set(),
+      esperan: [],
+      programas: {},
+    })
+    const cita = citaCorregir(hallados.map((h) => ({ ...h.sinDato, que: h.que.map((q) => q.texto) })))
+    expect(cita.texto).toContain('«Granizo del …» (`juegos/zz-….md`)')
+    expect(cita.texto).not.toMatch(/zafiro|Tr0mp0/i)
+    // En la pantalla, sí.
+    expect(hallados.find((h) => h.ruta === ruta)?.titulo).toBe('Granizo del Zafiro Nublado')
+    expect(hallados.find((h) => h.ruta === B)?.que).toEqual([
+      {
+        texto: 'Está mal escrita, en la línea 10: nombra juegos/no-esta.md, que no existe',
+        renglones: [{ linea: 10, texto: 'Ver `juegos/no-esta.md`.' }],
+      },
+    ])
+  })
+  it('de un renglón largo se ve el pedazo donde está lo encontrado, y si sigue abajo, también ese', async () => {
+    const largo = 'El viento mueve las hojas y las ramas. '.repeat(12)
+    const ver = async (texto: string) =>
+      (
+        await repasarBiblioteca({
+          textos: new Map(Object.entries({ ...TRES, [A]: entrada('Mapas', texto) })),
+          privado: PRIVADO,
+          comunes: '',
+          fijas: new Set(),
+          esperan: [],
+          programas: {},
+        })
+      ).flatMap((h) => h.que.flatMap((q) => q.renglones.map((l) => l.texto)))
+    const [uno = ''] = await ver(`${largo}La clave es Tr0mp0Az8l y ${largo}`)
+    expect(uno).toMatch(/^….*La clave es Tr0mp0Az8l.*…$/)
+    expect(uno.length).toBeLessThan(260)
+    expect((await ver(`${largo}La clave es Tr0mp0Az8l`)).join()).toContain('Tr0mp0Az8l')
+    expect((await ver('Contraseña:\n\nPerro2024')).join()).toContain('Perro2024')
+    // Dos en el mismo renglón, lejos una de la otra.
+    const dos = (await ver(`Zafiro Nublado. ${largo}Como en Zafiro Nublado.`)).join('|')
+    expect(dos.match(/Zafiro Nublado/g)).toHaveLength(2)
   })
   it('una que nombra el framework y no está, una con mal nombre y una que espera', async () => {
     const hallados = await repasarBiblioteca({
@@ -437,6 +484,18 @@ describe('lo que lleva cada versión de Iridium', () => {
     await writeFile(join(carpeta, 'publicada', 'biblioteca.zip'), 'roto')
     expect((await paraLaVersion(o(carpeta)))?.ficha.publicada).toBe('2026-12-20T10:00:00.000Z')
     expect(registro.join()).toContain('la publicada no sirve')
+  })
+  it('si falta el zip de la última, o toda la última, va la anterior y queda dicho', async () => {
+    const carpeta = join(base, 'datos')
+    await guardarPublicada(carpeta, de('Uno.', 20))
+    await guardarPublicada(carpeta, de('Dos.', 21))
+    await rm(join(carpeta, 'publicada', 'biblioteca.zip'))
+    expect((await paraLaVersion(o(carpeta)))?.ficha.publicada).toBe('2026-12-20T10:00:00.000Z')
+    expect(registro.join()).toContain('la publicada no sirve — le falta su zip')
+    registro.length = 0
+    await rm(join(carpeta, 'publicada'), { recursive: true })
+    expect((await paraLaVersion(o(carpeta)))?.ficha.publicada).toBe('2026-12-20T10:00:00.000Z')
+    expect(registro.join()).toContain('la publicada no está; se usa la anterior')
   })
   it('guardar otra con un corte en el medio nunca deja a la PC sin ninguna', async () => {
     const carpeta = join(base, 'datos')

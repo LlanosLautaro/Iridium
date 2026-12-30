@@ -169,6 +169,8 @@ export type PorPublicar =
 export interface Hallado {
   ruta: string
   titulo: string
+  /** Los dos sin lo privado que digan: así se la nombra en el pedido y en el registro. */
+  sinDato: { ruta: string; titulo: string }
   /** Si no, solo avisa. */
   frena: boolean
   /** La entrada está y se puede abrir. */

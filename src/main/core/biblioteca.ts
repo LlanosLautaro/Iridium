@@ -13,10 +13,11 @@ export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/biblioteca'
  * universidad: «Curso del MIT», o un enlace a ella, no dice ninguna.
  */
 function diceLicencia(fuente: string): boolean {
-  if (/licen[cs]|creativecommons\.org/i.test(fuente)) return true
+  if (/creativecommons\.org/i.test(fuente)) return true
+  // Lo que dice una dirección (`…/licencias-de-musica`) no es la licencia de lo que se tomó de ahí.
   const sinEnlaces = fuente.replace(/https?:\/\/[^\s),]+/g, ' ')
   if (
-    /dominio público|public domain|copyright|©|todos los derechos|creative commons|unlicense/i.test(
+    /licen[cs]|dominio público|public domain|copyright|©|todos los derechos|creative commons|unlicense/i.test(
       sinEnlaces,
     )
   )

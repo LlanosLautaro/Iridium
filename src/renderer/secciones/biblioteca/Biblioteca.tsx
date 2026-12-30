@@ -122,6 +122,9 @@ function FilaEntrada({
   )
 }
 
+/** Fuera del componente: así corre una sola vez, al aparecer. */
+const enfocar = (b: HTMLButtonElement | null) => b?.focus()
+
 /**
  * BI-1: el título con el número de entradas, el buscador, las áreas y una fila por entrada. `desde`: la entrada que se
  * acaba de cerrar, que recibe el foco al volver (con el teclado se sigue donde se estaba).
@@ -137,6 +140,7 @@ function Lista({
   abrir,
   aviso,
   publica,
+  dePublicar,
 }: {
   entradas: EntradaVista[]
   /** Null: es una biblioteca que no se cambia. */
@@ -150,6 +154,8 @@ function Lista({
   aviso: ReactNode
   /** Es la PC que publica Iridium. */
   publica: boolean
+  /** Se acaba de volver de Publicar: el foco va a su botón. */
+  dePublicar: boolean
 }) {
   const cuerpo = useLugar(entradas)
   const filas = useRef<HTMLDivElement>(null)
@@ -229,6 +235,7 @@ function Lista({
                 type="button"
                 className="boton secundario"
                 title="Solo está en la PC que publica la biblioteca"
+                ref={dePublicar ? enfocar : undefined}
                 onClick={() => cambiar({ publicar: true })}
               >
                 Publicar
@@ -784,9 +791,11 @@ function Contenido({
   const abrir: AbrirEntrada = (ruta, pestana = 'texto') => cambiar({ abierta: ruta, camino: [], pestana })
   // La entrada que se acaba de cerrar con ‹ Biblioteca o Escape: su fila recibe el foco en la lista.
   const [desde, setDesde] = useState<string | null>(null)
+  const [dePublicar, setDePublicar] = useState(false)
   // El foco vuelve a la fila por la que se entró, aunque después se hayan seguido enlaces.
   const aLaLista = (ruta: string) => {
     setDesde(vista.camino[0] ?? ruta)
+    setDePublicar(false)
     cambiar({ abierta: null, camino: [], sinSobre: null, pestana: 'texto' })
   }
   const verVersiones = () => {
@@ -850,7 +859,11 @@ function Contenido({
     <Publicar
       lectura={lectura}
       abrir={abrir}
-      volver={() => cambiar({ publicar: false })}
+      volver={() => {
+        setDesde(null)
+        setDePublicar(true)
+        cambiar({ publicar: false })
+      }}
       nivel={nivel}
       chat={chat}
     />
@@ -881,6 +894,7 @@ function Contenido({
         abrir={abrir}
         aviso={aviso}
         publica={publica}
+        dePublicar={dePublicar}
       />
       {pregunta}
     </>

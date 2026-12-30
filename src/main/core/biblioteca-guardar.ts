@@ -282,22 +282,35 @@ export function reglasPrivadas(p: Privado, comunes: string, o: { enDuda?: boolea
   )
 }
 
+/** Dónde está algo privado: de qué letra a qué letra del texto. Una clave puede estar justo después de `hasta`. */
+export interface LugarPrivado {
+  que: string
+  desde: number
+  hasta: number
+}
+
+export function lugaresPrivados(texto: string, reglas: readonly ReglaPrivada[]): LugarPrivado[] {
+  // Un nombre partido en dos renglones también cuenta; mide lo mismo, así que el lugar no cambia.
+  const seguido = texto.replaceAll('\n', ' ')
+  return reglas.flatMap(({ que, re, vale }) =>
+    [...new Set([texto, seguido])].flatMap((t) =>
+      [...t.matchAll(re)]
+        .filter((m) => !vale || vale(m))
+        .map((m) => ({ que, desde: m.index, hasta: m.index + m[0].length })),
+    ),
+  )
+}
+
+export const lineaDe = (texto: string, lugar: number) => texto.slice(0, lugar).split('\n').length
+
 /** Qué clase de dato privado hay y en qué líneas (desde 1), sin repetir lo encontrado. */
 export function loPrivado(
   texto: string,
   reglas: readonly ReglaPrivada[],
 ): { que: string; lineas: number[] }[] {
-  // Un nombre partido en dos renglones también cuenta; mide lo mismo, así que el lugar no cambia.
-  const seguido = texto.replaceAll('\n', ' ')
   const r = new Map<string, Set<number>>()
-  for (const { que, re, vale } of reglas)
-    for (const t of new Set([texto, seguido]))
-      for (const m of t.matchAll(re)) {
-        if (vale && !vale(m)) continue
-        const lineas = r.get(que) ?? new Set()
-        lineas.add(texto.slice(0, m.index).split('\n').length)
-        r.set(que, lineas)
-      }
+  for (const { que, desde } of lugaresPrivados(texto, reglas))
+    r.set(que, (r.get(que) ?? new Set()).add(lineaDe(texto, desde)))
   return [...r].map(([que, lineas]) => ({ que, lineas: [...lineas].sort((a, b) => a - b) }))
 }
 

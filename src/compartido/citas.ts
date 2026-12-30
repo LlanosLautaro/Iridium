@@ -122,7 +122,7 @@ export function citaCorregir(entradas: readonly { ruta: string; titulo: string; 
     texto: [
       'Quiero publicar la Biblioteca de Iridium y el repaso la frena. Corrige esto en cada entrada:',
       ...entradas.map((e) => `- «${e.titulo}» (\`${e.ruta}\`): ${e.que.join('; ')}.`),
-      'Lee cada una con `biblioteca_leer` y corrígela con `biblioteca_guardar`, cambiando solo eso. Lo privado se dice sin nombrarlo: «un juego en primera persona», `<carpeta del proyecto>`, `<tu clave>`. No repitas en el chat el dato que encuentres. Si algo no lo puedes corregir así, dime qué y dónde. Después, yo repaso de nuevo.',
+      'Lee cada una con `biblioteca_leer` y corrígela con `biblioteca_guardar`, cambiando solo eso. Donde dice «…» hay algo privado que no te escribo: encuentra la entrada con `biblioteca_buscar`. Si lo privado está en el nombre del archivo, guárdala con otro nombre y dime cuál es la vieja, que la borro yo. Lo privado se dice sin nombrarlo: «un juego en primera persona», `<carpeta del proyecto>`, `<tu clave>`. No repitas en el chat el dato que encuentres. Si algo no lo puedes corregir así, dime qué y dónde. Después, yo repaso de nuevo.',
     ].join('\n'),
   }
 }

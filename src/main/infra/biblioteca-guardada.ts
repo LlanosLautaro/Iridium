@@ -2,7 +2,7 @@
 // datos de Iridium, `biblioteca/publicada/` (`biblioteca.json` y `biblioteca.zip`, tal como están en GitHub), con la de
 // antes al lado, en `anterior/`. De acá salen: contra qué se compara lo que cambió, el zip que lleva cada versión de
 // Iridium y la carpeta Biblioteca si falta. Lo usan la app y `tools/`, que lo cargan con Node solo.
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { AREAS } from '../core/biblioteca.ts'
 import {
@@ -28,7 +28,10 @@ const noEsta = (e: unknown) => (e as NodeJS.ErrnoException).code === 'ENOENT'
 async function leerDe(carpeta: string): Promise<Publicada | null> {
   try {
     const ficha = leerFichaPublicada(await readFile(join(carpeta, FICHA_BIBLIOTECA), 'utf8'))
-    return abrirPublicada(ficha, await readFile(join(carpeta, ZIP_BIBLIOTECA)))
+    const zip = await readFile(join(carpeta, ZIP_BIBLIOTECA)).catch((e: unknown) => {
+      throw noEsta(e) ? new Error('le falta su zip') : e
+    })
+    return abrirPublicada(ficha, zip)
   } catch (e) {
     if (noEsta(e)) return null
     throw e
@@ -38,6 +41,7 @@ async function leerDe(carpeta: string): Promise<Publicada | null> {
 /** Las que hay, comprobadas, la última primero; una rota se dice y se saltea. */
 async function lasQueHay(carpeta: string, registrar: (t: string) => void): Promise<Publicada[]> {
   const r: Publicada[] = []
+  let falta = false
   // `nueva` entera es de un corte entre los dos cambios de nombre.
   for (const cual of [ULTIMA, NUEVA, ANTERIOR]) {
     const p = await leerDe(join(carpeta, cual)).catch((e: unknown) => {
@@ -45,6 +49,11 @@ async function lasQueHay(carpeta: string, registrar: (t: string) => void): Promi
         registrar(`Biblioteca publicada: la ${cual} no sirve — ${e instanceof Error ? e.message : e}`)
       return null
     })
+    if (cual === ULTIMA)
+      falta = p === null && !(await stat(join(carpeta, ULTIMA, FICHA_BIBLIOTECA)).catch(() => null))
+    // Sin la última y con la de antes: alguien la borró. Sin ninguna, todavía no se publicó.
+    if (cual === ANTERIOR && p && falta && !r.length)
+      registrar(`Biblioteca publicada: la ${ULTIMA} no está; se usa la anterior`)
     if (p && !r.some((x) => x.ficha.huella === p.ficha.huella)) r.push(p)
   }
   return r
@@ -109,7 +118,7 @@ export async function paraLaVersion(o: {
     const frenan = hallados.filter((h) => h.frena)
     if (frenan.length) {
       o.registrar(
-        `Biblioteca publicada: la del ${p.ficha.publicada} no pasa el repaso y no va — ${frenan.map((h) => `${h.ruta} (${h.que.map((q) => q.texto).join('; ')})`).join(' · ')}`,
+        `Biblioteca publicada: la del ${p.ficha.publicada} no pasa el repaso y no va — ${frenan.map((h) => `${h.sinDato.ruta} (${h.que.map((q) => q.texto).join('; ')})`).join(' · ')}`,
       )
       continue
     }

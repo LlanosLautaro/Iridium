@@ -300,6 +300,7 @@ test('Publicar en sus diez estados, con el teclado, y otra copia que se pone al 
   await expect(vista).toContainText('La biblioteca está publicada', { timeout: 30_000 })
   await vista.getByRole('button', { name: 'Volver a la Biblioteca' }).click()
   await expect(win.locator('.bi-fila').first()).toBeVisible()
+  await expect(win.getByRole('button', { name: 'Publicar', exact: true })).toBeFocused()
 
   // Otra copia: se abre con lo que trae la app y se pone al día sola, sin reiniciar.
   const otra = await abrir('otra', false)

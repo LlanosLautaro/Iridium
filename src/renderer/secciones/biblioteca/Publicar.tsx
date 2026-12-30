@@ -455,8 +455,7 @@ export function Publicar({
                           chat,
                           citaCorregir(
                             frenan.map((h) => ({
-                              ruta: h.ruta,
-                              titulo: h.titulo,
+                              ...h.sinDato,
                               que: h.que.map((q) => q.texto),
                             })),
                           ),
