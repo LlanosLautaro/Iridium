@@ -12,7 +12,7 @@
 ## En corto
 - **Primero se decide cuánta cara hace falta:** de eso salen el costo y el método.
 - **Los ojos antes que la boca** (deducción): a quién mira, cuándo parpadea, qué hacen cejas y párpados.
-- **La boca se puede automatizar; la actuación se dirige.** Los juegos grandes de esta página combinan las dos cosas.
+- **La boca se puede automatizar; la actuación se dirige.** Varios juegos grandes automatizan y después retocan; otros apuestan a capturar y no tocar.
 - **Una cara sola no asegura que se entienda la emoción:** van con ella el cuerpo, la voz y lo que está pasando.
 - **Sin cara también se puede:** máscara, casco, robot o silueta, si el cuerpo y la voz hacen el trabajo.
 - **Dos palabras de toda la página:** un **cuadro** es cada una de las imágenes que se muestran, decenas por segundo; el ***rig*** es el conjunto de controles con que se mueve un personaje.
@@ -70,19 +70,15 @@ Al mirar alrededor el ojo no se desliza: [pega saltos (**sacadas**) dos o tres v
 
 ### Varios idiomas
 La boca animada para un idioma no sirve para otro, y las frases no duran lo mismo.
-
-| Juego | Qué hicieron | Quién lo cuenta |
-|---|---|---|
-| *Cyberpunk 2077* | [Animación automática en diez idiomas, que los animadores pueden retocar](https://80.lv/articles/cyberpunk-2077-uses-jali-to-automate-facial-animation) | La prensa, con el jefe de animación |
-| *Hogwarts Legacy* | [Más de 50.000 frases por idioma en 8 idiomas; en las escenas capturadas en inglés reemplazan solo la zona de la boca](https://www.speech-graphics.com/client-projects/hogwarts-legacy) | El estudio, en la página del proveedor |
-| *The Witcher 3* | [La línea de tiempo de cada diálogo se estira o encoge según el idioma](https://pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm) | La prensa, sobre una charla del equipo |
+- *Hogwarts Legacy*: en las escenas capturadas en inglés, [reemplazaron en los otros idiomas solo la zona de la boca](https://www.speech-graphics.com/client-projects/hogwarts-legacy).
+- *The Witcher 3*: [la línea de tiempo de cada diálogo se estira o encoge según el idioma](https://pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm).
 
 **Deducción:** la decisión se toma antes de grabar. Guardar aparte la boca, la emoción y el cuerpo permite cambiar un idioma sin tocar lo demás.
 
 ## Cómo se arma una expresión
 | Sistema | Cómo es | A favor y en contra |
 |---|---|---|
-| **Dibujos o texturas que se cambian** | Juegos de ojos, cejas y bocas que se combinan | Barato y muy legible; no hay intermedios |
+| **Dibujos que se cambian** (o **texturas**: las imágenes pegadas sobre el modelo) | Juegos de ojos, cejas y bocas que se combinan | Barato y muy legible; no hay intermedios |
 | **Huesos** | Puntos ocultos que arrastran la piel (**malla**, la superficie del modelo) | Livianos y sirven para varios personajes; finezas difíciles |
 | **Formas esculpidas** (*blendshapes*) | Copias de la cara ya deformada, que se mezclan con la neutra | Control exacto de cada gesto; ocupan memoria y hay que esculpir muchas |
 | **Mixto** | Huesos para la mandíbula y el grueso; formas para labios, párpados y arreglos | Lo más común en caras detalladas (deducción) |
@@ -101,7 +97,7 @@ Las ventajas y contras de la tabla son deducción. Speech Graphics cuenta que [m
 | Asco | 9 + 15 + 17 | Nariz arrugada, comisuras abajo, mentón arriba |
 | Desprecio | 12 y 14, de un solo lado | Media sonrisa torcida |
 
-**Qué no se puede prometer:** que alguien lea esa emoción solo por la cara. Las combinaciones son un punto de partida; la discusión sobre si las caras son universales y el valle inquietante están en [Personajes](juegos/personajes.md).
+**Qué no se puede prometer:** que alguien lea esa emoción solo por la cara. Las combinaciones son un punto de partida; la discusión sobre si las caras son universales, y el **valle inquietante** (lo casi humano que da rechazo), están en [Personajes](juegos/personajes.md).
 
 ## A mano, capturado, desde la voz o con IA
 | Método | Qué es | Cuesta | Conviene (deducción) |
@@ -114,10 +110,27 @@ Las ventajas y contras de la tabla son deducción. Speech Graphics cuenta que [m
 
 No encontramos precios publicados de las herramientas comerciales ni horas por minuto de diálogo comparables entre métodos.
 
-- **Captura con cabeza entera:** *L.A. Noire* filmó a cada actor [sentado entre 32 cámaras, a hasta 30 imágenes por segundo](https://spectrum.ieee.org/amazing-new-motion-capture-tech-makes-games-look-like-films). El jefe del estudio cuenta que [el resultado entra al juego sin retoque y la cabeza se une al esqueleto](https://gamedeveloper.com/console/interview-making-faces-with-team-bondi-s-mcnamara-i-l-a-noire-i-). Deducción: cara y cuerpo salen de tomas distintas, y eso puede notarse.
+- **Captura con cabeza entera:** según la empresa que vende el sistema, *L.A. Noire* filmó las caras [con 32 cámaras, a hasta 30 imágenes por segundo](https://spectrum.ieee.org/amazing-new-motion-capture-tech-makes-games-look-like-films). El jefe del estudio cuenta que [el resultado entra al juego sin retoque y la cabeza se une al esqueleto](https://gamedeveloper.com/console/interview-making-faces-with-team-bondi-s-mcnamara-i-l-a-noire-i-). Deducción: cara y cuerpo salen de tomas distintas, y eso puede notarse.
 - **Captura con poco equipo:** para *Hellblade*, Ninja Theory, que [al decidir hacerlo tenía 13 personas](https://www.engadget.com/2017-08-08-ninja-theory-hellblade-motion-capture-demo-video.html), armó su estudio de captura en una sala de reuniones y puso la cara completa en una sola protagonista. Para una demostración en vivo, con socios especializados en el *rig* y el seguimiento, [una cámara sujeta a la cabeza de la actriz movía al personaje](https://www.fxguide.com/?p=185219).
 - **Desde la voz:** la empresa de *SGX* cuenta que [funciona con cualquier idioma y saca también parpadeos, cabeza y gestos](https://80.lv/articles/a-deep-dive-into-speech-graphics-facial-animation-solutions); su versión en vivo responde con 50 milésimas de segundo de demora y ahorra guardar la animación.
 - **IA:** NVIDIA [liberó Audio2Face, que saca boca y emoción del audio](https://developer.nvidia.com/blog/nvidia-open-sources-audio2face-animation-model) y puede correr en la propia PC o en la nube. Que sea libre no dice cuánto retoque pide en un personaje propio.
+
+## Juegos comparados
+«Sin cifra» quiere decir que no la hallamos en lo leído. Los que no muestran cara están más abajo, en «Sin cara».
+
+| Juego | Método | Cuánto | Quién lo cuenta |
+|---|---|---|---|
+| *The Last of Us Part II* | Poses a mano por emoción, con transiciones | [Unas 15.000 poses, 25 personajes](https://blog.playstation.com/2020/08/28/the-story-behind-the-last-of-us-part-iis-staggeringly-realistic-in-game-character-facial-animation/) | Su animador |
+| *L.A. Noire* | Captura de la cara con 32 cámaras | [Puede procesar hasta 20 minutos de animación por día](https://spectrum.ieee.org/amazing-new-motion-capture-tech-makes-games-look-like-films) | La empresa que vende el sistema |
+| *Hellblade* | Captura, una protagonista con cara completa | [13 personas al decidir hacerlo](https://www.engadget.com/2017-08-08-ninja-theory-hellblade-motion-capture-demo-video.html) | La prensa |
+| *The Witcher 3* | Biblioteca, generador y retoque a mano | [2400 animaciones, 1463 charlas](https://pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm) | La prensa y el equipo |
+| *Cyberpunk 2077* | Automático desde la voz, retocable | [Diez idiomas](https://80.lv/articles/cyberpunk-2077-uses-jali-to-automate-facial-animation) | La prensa, con el jefe de animación |
+| *Hogwarts Legacy* | Desde la voz (*SGX*) | [Más de 50.000 frases por idioma, 8 idiomas](https://www.speech-graphics.com/client-projects/hogwarts-legacy) | El estudio, en la página del proveedor |
+| *Half-Life 2* | Ojos que apuntan y enfocan | Sin cifra | [Su equipo](https://www.pcgamer.com/meet-the-minds-behind-half-life-2/4) |
+| *The Wind Waker* | Formas de ojos y boca que se cambian | Sin cifra | [Su equipo](https://iwataasks.nintendo.com/interviews/wiiu/wind-waker/0/2) |
+| *Project SEKAI* (celular, 2D) | Ilustración movible | [Hasta tres personajes a la vez, de unos 10.000 polígonos (pedacitos planos) cada uno](https://automaton-media.com/en/interviews/the-secret-behind-project-sekai-colorful-stage-feat-hatsune-mikus-super-expressive-animations-we-asked-the-devs-how-live2d-makes-it-happen/) | Su equipo, nota pagada |
+| *Emberstoria* (celular, 2D) | Boca por vocales, calculada en vivo | [Solo los personajes principales, por ahora](https://automaton-media.com/en/interviews/square-enixs-emberstoria-switched-to-elaborate-lip-syncing-technology-only-6-months-before-launch-achieving-a-level-of-realism-rarely-seen-in-mobile-games/) | Su equipo, nota pagada |
+| *Ikenfell* (pixel art) | Retratos dibujados | Unas pocas expresiones por personaje principal | [Su equipo](https://gamedeveloper.com/design/the-art-visual-language-of-ikenfell) |
 
 ## Pasar de una expresión a otra
 Una cara hace varias cosas a la vez. Se ordenan en **capas**, de lo que dura a lo que pasa (deducción):
@@ -133,10 +146,10 @@ Una cara hace varias cosas a la vez. Se ordenan en **capas**, de lo que dura a l
 - **Voz y cuerpo a la vez:** *Hogwarts Legacy* usó [la altura, la intensidad y las pausas de la voz para disparar gestos del cuerpo](https://www.speech-graphics.com/client-projects/hogwarts-legacy) y para entrar y salir del habla sin perder la emoción.
 
 ## Estilos: realista, dibujo, retratos y sin cara
-- **Realista:** cuanto más parecida a una persona, más se nota lo que falta. La voz también cuenta: en un estudio con 48 personas, [una cara humana con voz artificial, o un robot con voz humana, resultaron más inquietantes](https://pmc.ncbi.nlm.nih.gov/articles/PMC3485769) que cuando coincidían.
+- **Realista:** cuanto más parecida a una persona, más se nota lo que falta (deducción). La voz también cuenta: en un estudio con 48 personas, [una cara humana con voz artificial, o un robot con voz humana, resultaron más inquietantes](https://pmc.ncbi.nlm.nih.gov/articles/PMC3485769) que cuando coincidían.
 - **Caricatura:** el equipo de *The Wind Waker* cuenta que con ese estilo [podían hacer cualquier gesto sin que chocara, y que agrandaron los ojos y sumaron formas de ojos y boca](https://iwataasks.nintendo.com/interviews/wiiu/wind-waker/0/2).
 - **Ilustración 2D movible:** el dibujo se corta en partes que se deforman. *Project SEKAI*, de celular, contó en una nota pagada que [ojos, boca y cejas tienen controles separados que se combinan](https://automaton-media.com/en/interviews/the-secret-behind-project-sekai-colorful-stage-feat-hatsune-mikus-super-expressive-animations-we-asked-the-devs-how-live2d-makes-it-happen/), incluso para muchas clases de sonrisa.
-- **Pixel art:** el equipo de *Ikenfell*, un juego chico, cuenta que [les sacaron los ojos a las figuras porque a ese tamaño se veían todos iguales, y la cara pasó a retratos](https://gamedeveloper.com/design/the-art-visual-language-of-ikenfell). Los bocetaron en lápiz; con simetría exacta se veían raros.
+- **Pixel art** (dibujo hecho punto por punto, con los puntos a la vista): el equipo de *Ikenfell*, un juego chico, cuenta que [les sacaron los ojos a las figuras porque a ese tamaño se veían todos iguales, y la cara pasó a retratos](https://gamedeveloper.com/design/the-art-visual-language-of-ikenfell). Los bocetaron en lápiz; con simetría exacta se veían raros.
 - **Retratos de diálogo:** el mismo equipo cuenta que la cara entra antes que el texto, así primero se ve el gesto, y que las frases cortas dejan cambiarlo dentro de una misma charla.
 
 ### Sin cara
@@ -156,14 +169,15 @@ Una cara hace varias cosas a la vez. Se ordenan en **capas**, de lo que dura a l
 | Persona entera en pantalla | Hacia dónde apunta la cabeza; a lo sumo, boca abre y cierra |
 | Lejos o multitud | Nada en la cara |
 
-Los juegos 3D cambian el modelo por uno más liviano al alejarse (**nivel de detalle**, *LOD*). En la guía de Epic para sus personajes realistas, la cara baja de [713 huesos en el nivel más cercano a 26 en el más lejano, y las formas esculpidas (669) solo existen en el más cercano](https://dev.epicgames.com/documentation/en-us/metahuman/platform-support-and-lod-specifications-for-metahumans). Es una guía de un motor, no una norma.
+Los juegos 3D cambian el modelo por uno más liviano al alejarse (**nivel de detalle**, *LOD*). En la guía de Epic para sus personajes realistas, la cara baja de [713 huesos en el nivel más cercano a 26 en el más lejano, y las formas esculpidas (669) solo existen en el más cercano](https://dev.epicgames.com/documentation/en-us/metahuman/platform-support-and-lod-specifications-for-metahumans). Es la guía de un **motor** (el programa con que se arma el juego), no una norma.
 
 En realidad virtual quien juega puede acercar la cabeza: la distancia no la decide el juego. En una pantalla de celular, una cara a media distancia mide pocos puntos (deducción): se compensa con retratos o primeros planos.
 
 ## Muchos personajes con poca plata
+Salvo lo de *The Witcher 3*, los consejos son deducción.
 - **Una biblioteca de piezas.** *The Witcher 3* armó sus diálogos con [2400 animaciones reutilizables y un generador que da la primera pasada](https://pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm); el núcleo eran 14 personas. El responsable aclaró que [las 1463 charlas se retocaron a mano](https://pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm) y que en muchas no se usó el generador.
 - **El mismo *rig* para todos,** así una expresión hecha una vez sirve a cien caras.
-- **Parámetros combinables** en vez de dibujos sueltos.
+- **Controles que se combinan** (cuánto se abre el ojo, cuánto sube la ceja) en vez de dibujos sueltos.
 - **Gastar donde se mira:** protagonistas a fondo; vendedores con parpadeo, mirada y boca automática; multitud sin cara.
 
 Para un equipo de una persona (deducción): retratos con cuatro a seis expresiones, o una cara de ojos y boca que se cambian, con parpadeo y mirada hechos por el programa.
@@ -186,9 +200,9 @@ Para un equipo de una persona (deducción): retratos con cuatro a seis expresion
 | Solo se mueve la boca | Se automatizó el habla y nada más | Cejas, párpados y cabeza con la frase |
 | Boca de títere | Cada sonido llega a su forma completa | Coarticulación |
 | Sonríe en un entierro | La emoción se marcó línea por línea sin estado de fondo | La capa de fondo |
-| Anda en la PC del autor y mal en el celular | No se probó ahí | Probar en el aparato: *Project SEKAI* contó que, al actualizar su herramienta, [el parpadeo salía bien en el editor y mal en el teléfono](https://automaton-media.com/en/interviews/the-secret-behind-project-sekai-colorful-stage-feat-hatsune-mikus-super-expressive-animations-we-asked-the-devs-how-live2d-makes-it-happen/) |
+| Anda en la PC del autor y mal en el celular | No se probó ahí | Probar en el aparato: *Project SEKAI* contó que, al actualizar su herramienta, [el parpadeo salía bien en el programa donde se arma y mal en el teléfono](https://automaton-media.com/en/interviews/the-secret-behind-project-sekai-colorful-stage-feat-hatsune-mikus-super-expressive-animations-we-asked-the-devs-how-live2d-makes-it-happen/) |
 
-## Cómo se comprueba
+## Cómo se comprueba (deducción)
 - **Sin sonido:** mostrar la escena muda y preguntar qué siente cada uno.
 - **Sin escena:** mostrar la expresión sola y ver con qué la confunden.
 - **Con todo:** la misma, con cuerpo, voz y situación. Si solo ahí se entiende, está bien: así se va a ver.
