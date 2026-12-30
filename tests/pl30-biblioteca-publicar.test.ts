@@ -9,11 +9,12 @@ import { detalleDePublicar } from '../src/compartido/biblioteca'
 import { citaCorregir } from '../src/compartido/citas'
 import { repoDeLasVersiones } from '../src/compartido/versiones'
 import { leerPorPublicar, leerQueSePublica } from '../src/main/app/biblioteca-publicar'
-import { huellaDe } from '../src/main/core/biblioteca-cambios'
+import { huellaDe, rutaDeBiblioteca } from '../src/main/core/biblioteca-cambios'
 import { armarPublicada, repasarBiblioteca } from '../src/main/core/biblioteca-publicar'
 import { leerZip } from '../src/main/core/zip'
 import { CarpetaBiblioteca } from '../src/main/infra/biblioteca'
 import {
+  entradasDelFramework,
   guardarPublicada,
   leerGuardada,
   paraLaVersion,
@@ -204,6 +205,20 @@ describe('publicar', () => {
       ['juegos/falta.md', true],
       [B, false],
     ])
+  })
+  it('las entradas que trae la app pasan enteras, también las de antes de pedir si se probaron', async () => {
+    const reales = join('recursos', 'biblioteca')
+    const textos = new Map(Object.entries(await todo(reales)).filter(([r]) => rutaDeBiblioteca(r)))
+    expect(textos.size).toBeGreaterThan(50)
+    const hallados = await repasarBiblioteca({
+      textos,
+      privado: PRIVADO,
+      comunes: '',
+      fijas: await entradasDelFramework(join('recursos', 'plugins', 'iridium', 'skills')),
+      esperan: [],
+      programas: {},
+    })
+    expect(hallados.filter((h) => h.frena)).toEqual([])
   })
   it('lo que ya se publicó y la última versión de Iridium no tiene se vuelve a subir igual', async () => {
     const { una } = await dosCopias()

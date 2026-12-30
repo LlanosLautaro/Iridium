@@ -124,8 +124,8 @@ function partes(p: ProblemaBiblioteca): string[] {
   return [`${p.archivo} ${p.texto.replace(/^tiene \d+ líneas/, 'tiene muchas líneas')}`]
 }
 
-/** Todo lo que está mal escrito en la biblioteca. */
-export function problemasDeBiblioteca(hay: ReadonlyMap<string, string>): ProblemaBiblioteca[] {
+/** Lo que impide leer una entrada o seguir un enlace. Es lo que frena al publicar (PL-I30). */
+export function malEscritas(hay: ReadonlyMap<string, string>): ProblemaBiblioteca[] {
   const todos = [...hay].map(([ruta, texto]) => ({ ruta, texto }))
   const entradas = todos.filter((x) => esEntrada(x.ruta))
   return [
@@ -134,12 +134,23 @@ export function problemasDeBiblioteca(hay: ReadonlyMap<string, string>): Problem
       todos.filter((x) => !esEntrada(x.ruta)),
     ),
     ...entradas.flatMap(({ ruta, texto }) =>
-      [...problemasDeFuente(leerEntrada(texto).fuente), ...citasRotas(texto, hay)].map((t) => ({
-        archivo: ruta,
-        linea: null,
-        texto: t,
-      })),
+      citasRotas(texto, hay).map((t) => ({ archivo: ruta, linea: null, texto: t })),
     ),
+  ]
+}
+
+/**
+ * Y lo que se le pide a una que entra: decir si alguien ya la probó. Las de antes de esa regla (T-362) no lo dicen, y no
+ * por eso dejan de publicarse.
+ */
+function problemasDeBiblioteca(hay: ReadonlyMap<string, string>): ProblemaBiblioteca[] {
+  return [
+    ...malEscritas(hay),
+    ...[...hay]
+      .filter(([ruta]) => esEntrada(ruta))
+      .flatMap(([ruta, texto]) =>
+        problemasDeFuente(leerEntrada(texto).fuente).map((t) => ({ archivo: ruta, linea: null, texto: t })),
+      ),
   ]
 }
 
