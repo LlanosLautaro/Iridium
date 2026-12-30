@@ -215,7 +215,9 @@
 **Cómo quedó:** `app/biblioteca-cambios.ts` arma lo que se ve con lo que guarda el escritor, y `core/biblioteca-diferencias.ts` compara dos textos. Cada acción lleva el último cambio que se estaba viendo: si hubo otro, no se toca nada y se avisa. Lo que se eligió ante una versión nueva queda en `.iridium/elegidas.json`, que es lo que permite deshacerlo; si después llega otra publicada, ya no se deshace. Volver, borrar, elegir y deshacer pasan por el mismo plan que se termina al abrir si se cortó.
 **Queda así:** la entrada tiene pestañas propias (Texto, Versiones, Versión nueva), y su nombre pasó al cuerpo, como en las maquetas. «La IA de Alfa» no dice si fue Claude o Codex. Una publicada que cambia solo las mayúsculas del nombre de un archivo no se avisa. Volver a la versión que vino con la última publicada deja la entrada como sin tocar: la publicada siguiente entra sola. En la app el chat no se oculta, solo cambia de ancho.
 **Pruebas:** `tests/pl29-biblioteca-versiones.test.ts` (reglas y escritor, con cortes a la mitad y dos escritores a la vez) y `tests/e2e/pl29-biblioteca-versiones.spec.ts` (las tres pantallas con la app abierta, en los dos tamaños y con el teclado).
-**Comprobado:** `evidencia/E-112.md`.
+**Comprobado:** `evidencia/E-112.md`, 10 de 12 en dos vueltas. Los dos que quedan en `[ ]` se dejan así:
+- **7:** arriba de todo, sin haber bajado, lo que entra se ve entrar y empuja lo de abajo. Es a propósito: el criterio 1 pide verlo. Ya bajando o con algo abierto, nada se mueve.
+- **9:** la ficha del pedido de juntar, en el chat, corta un nombre largo; entero sale al pasar el mouse. Es la ficha de toda la app, no de esta sección.
 
 ### PL-I28 — Cinco huecos del framework (2026-12-30, T-375, E-102)
 **Criterios (escritos antes de cambiar el framework):** otra IA, solo con el framework, escribe en un proyecto de prueba y el control no marca nada:
