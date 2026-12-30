@@ -566,6 +566,8 @@ const HABLA_DE_UNA_CUENTA =
 /** En medio de una dirección de internet (`…/index.php?title=…`): lo que va en ella lo miran las reglas de siempre. */
 const enDireccion = (m: RegExpMatchArray) =>
   /:\/\/\S*$/.test((m.input ?? '').slice(Math.max(0, (m.index ?? 0) - 300), m.index))
+/** El dibujo de un ícono: `9v10h14V9M10h4`. */
+const DE_UN_DIBUJO = /^[MLHVCSQTAZ\d-]+$/i
 const renglonDe = (m: RegExpMatchArray) => {
   const t = m.input ?? ''
   const i = m.index ?? 0
@@ -660,15 +662,14 @@ export const REGLAS_EN_DUDA: readonly ReglaDeClave[] = [
     re: /(?<![\w/+=.%?&~-])(?=[\w+/-]{0,20}\d)(?=[\w+/-]{0,40}[a-z])(?=[\w+/-]{0,40}[A-Z])[A-Za-z\d][\w+/-]{23,200}={0,2}(?![\w/])/g,
     vale: (m) =>
       !/^sha\d+-/.test(m[0]) &&
+      !DE_UN_DIBUJO.test(m[0]) &&
       !deMuestra(m[0]) &&
       m[0].split(/[-_/+]/).some((t) => t.length >= 16 && (t.match(/\d+/g)?.length ?? 0) >= 3),
   },
   // Uno más corto, suelto, donde se alternan todo el tiempo: `Qx7Lm2Vt9Rb4Kd8Zp3Ws`.
   {
     re: /(?<![\w/+=.%?&~:-])(?=[A-Za-z\d]*[a-z])(?=[A-Za-z\d]*[A-Z])[A-Za-z\d]{16,23}(?![\w/=-])/g,
-    // El dibujo de un ícono (`9v10h14V9M10h4`) tampoco.
-    vale: (m) =>
-      (m[0].match(/\d+/g)?.length ?? 0) >= 4 && !deMuestra(m[0]) && !/^[MLHVCSQTAZ\d]+$/i.test(m[0]),
+    vale: (m) => (m[0].match(/\d+/g)?.length ?? 0) >= 4 && !deMuestra(m[0]) && !DE_UN_DIBUJO.test(m[0]),
   },
   // La huella de una contraseña, que se puede probar hasta dar con ella.
   { re: /\$(?:2[abxy]?|5|6|apr1|argon2id?)\$[\w./=,$-]{20,}/g },
