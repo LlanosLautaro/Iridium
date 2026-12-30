@@ -58,6 +58,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I7 | La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378) | hecho |
 | WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | hecho |
 | WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | en curso |
+| WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | en curso |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -193,6 +194,11 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **El repaso (2026-12-30):** lo corregido después de cada evaluador es lo que él pedía. Se sacó de `tiempos-de-recarga.md` un tema que ya tiene página y se corrigió una frase sobre *Avowed* en la de pegar.
 
+### WJ-I9 — La cuarta tanda de temas
+**Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
+
+**La lluvia y la nieve (E-135, 2026-12-30):** `juegos/lluvia-y-nieve.md`, con su evaluador (`docs/evidencia/E-135.md`, dos vueltas); `tests/pl-biblioteca.test.ts` pasó. Para las siguientes: la columna «La realidad» de un cuadro lleva enlace y marca en cada celda, y «En corto», marca en cada línea; gamespot, trustedreviews, redbull y nrcs.usda.gov rechazan la lectura. Queda flojo: sin tiempo real de secado de charcos, barro o pavimento, sin cifra de una nevada corriente, y casi cada dato de un juego tiene una sola fuente.
+
 ## Próximo paso
-Los encargos de la cuarta tanda de temas (T-378), de a uno: la lluvia y la nieve, el fuego con el humo y las explosiones, y los mapas por género. Al terminar, el chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la música que cambia, los demás efectos, provocar cada emoción y la vida diaria de los personajes.
+La lluvia y la nieve ya está (E-135). Siguen los encargos de la cuarta tanda de temas (T-378), de a uno: el fuego con el humo y las explosiones, y los mapas por género. Al terminar, el chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la música que cambia, los demás efectos, provocar cada emoción y la vida diaria de los personajes.
 **Leer antes:** `plan.md`.
