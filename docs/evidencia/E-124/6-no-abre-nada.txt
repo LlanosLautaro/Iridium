@@ -1,0 +1,52 @@
+Antes:
+{
+ "copias": 1,
+ "ramas": "* dev",
+ "commits": "1",
+ "cambios": "",
+ "datos": [
+  "registros\\sesion-abierta.json"
+ ],
+ "conversaciones": "no hay archivo",
+ "iaTrabajando": 0,
+ "encargos": "No hay encargos abiertos.\n\nNadie tiene la carpeta, el motor ni las pruebas.\n\nLos frentes del proyecto: `armas`, `mapa`."
+}
+
+Después de pedirla 10 veces y esperar 15 s:
+{
+ "copias": 1,
+ "ramas": "* dev",
+ "commits": "1",
+ "cambios": "",
+ "datos": [
+  "registros\\sesion-abierta.json"
+ ],
+ "conversaciones": "no hay archivo",
+ "iaTrabajando": 0,
+ "encargos": "No hay encargos abiertos.\n\nNadie tiene la carpeta, el motor ni las pruebas.\n\nLos frentes del proyecto: `armas`, `mapa`."
+}
+
+Iguales: true
+
+=== La lista que se pidió
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-6» (Mapa, chico; de docs/respuestas/Q-6.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «La mira, lo que se ve» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+4. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mochila, en Mapa» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 5): depende de otra cosa: cuando haya un juego.
+- «Paso 1» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 6): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y T-8 «Guardar partidas».
+- «Paso 2» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 7): lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho), T-10 «Las luces» (ya hecho) y AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Paso 3» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho), T-8 «Guardar partidas» y T-11 «Los sonidos».
+- «Paso 4» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 9): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y cuando lleguen los sonidos del estudio.
+- «Paso 5» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 10): depende de otra cosa: cuando lleguen los sonidos del estudio y después de T-7 «El plano del puente» (ya hecho).
+- «Paso 6» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11): depende de otra cosa: T-7 «El plano del puente» (ya hecho), cuando lleguen los sonidos.
+- «Paso 7» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 12): depende de otra cosa: T-7 «El plano del puente» (ya hecho) + T-8 «Guardar partidas».
+- «Paso 8» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 13): depende de otra cosa: T-7 «El plano del puente» (ya hecho)/T-8 «Guardar partidas».
+- «El arco» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «La mira, lo que se ve», que todavía no está hecho.
+- «Afinar el filo» (Armas, chico; de docs/modulos/armas/estado.md, línea 12): lo que esperaba ya no lo frena: cuando esté AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Los sonidos» (Núcleo, sin tamaño; de docs/trabajo.md, línea 15): nadie anotó si es chico, mediano o grande.
