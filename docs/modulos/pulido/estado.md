@@ -3,6 +3,7 @@
 **Tipo:** sección (atraviesa toda la app)
 **Última actualización:** 2026-12-30
 **Nivel de protección:** hereda P2.
+**Toca:** `src/renderer/ui` · `src/renderer/marco` · `src/renderer/estilos` · `docs/diseno/piezas.css` · `docs/diseno/tokens.css`
 
 ## Progreso
 | Paso | Estado | Documento |

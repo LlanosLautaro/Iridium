@@ -594,8 +594,8 @@ img[data-ruta][role="button"], img[data-agranda] { cursor: zoom-in; } /* la de u
 .visor.maximizada .lienzo-visor { flex: 1; }
 .visor .zoom { display: flex; min-width: 0; min-height: 0; }
 .visor .zoom > * { flex: none; margin: auto; } /* el margen automático la centra sin cortarla cuando no entra */
-.visor .zoom img { display: block; max-width: 100%; max-height: calc(90vh - 120px); object-fit: contain; cursor: zoom-in; user-select: none; }
-.visor.fija:not(.maximizada) :is(.zoom, .aviso-visor) { flex: 0 1 1100px; aspect-ratio: 16 / 10; max-height: calc(90vh - 120px); }
+.visor .zoom img { display: block; max-width: 100%; max-height: calc(90vh - var(--ancho-vista-imagen)); object-fit: contain; cursor: zoom-in; user-select: none; }
+.visor.fija:not(.maximizada) :is(.zoom, .aviso-visor) { flex: 0 1 1100px; aspect-ratio: 16 / 10; max-height: calc(90vh - var(--ancho-vista-imagen)); }
 .visor.maximizada .zoom { flex: 1; overflow: auto; scrollbar-width: none; }
 .visor .zoom.acercada img { cursor: grab; }
 .visor .zoom.acercada:active img { cursor: grabbing; }
@@ -608,7 +608,7 @@ img[data-ruta][role="button"], img[data-agranda] { cursor: zoom-in; } /* la de u
 .visor .pie-visor { min-width: 0; margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zoom-visor { display: flex; flex: none; align-items: center; gap: var(--esp-1); }
 .cuanto-zoom { min-width: 6ch; text-align: center; font-variant-numeric: tabular-nums; }
-.visor :is(.texto-pegado, .documento-visor) { flex: 1; min-width: 0; max-height: calc(90vh - 120px); margin: 0; overflow: auto; user-select: text; }
+.visor :is(.texto-pegado, .documento-visor) { flex: 1; min-width: 0; max-height: calc(90vh - var(--ancho-vista-imagen)); margin: 0; overflow: auto; user-select: text; }
 .visor .texto-pegado { font: var(--estilo-codigo); white-space: pre-wrap; overflow-wrap: anywhere; }
 .documento-visor summary { margin-top: var(--esp-4); color: var(--texto-3); cursor: pointer; }
 
