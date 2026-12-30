@@ -200,7 +200,7 @@ Todo lo de arriba es de diseño antes que de presupuesto (**deducción**). *Flor
 - **Un caso no alcanza:** probar con varias personas que no conozcan el juego (**deducción**).
 
 ## Lo que no se sabe
-- Ningún estudio compara con qué parte del juego conviene provocar cada emoción.
+- No hallamos un estudio que compare con qué parte del juego conviene provocar cada emoción.
 - No hallamos que alguien publicara cuánto dura una emoción en un juego, salvo ritmos de diseño como el de *Left 4 Dead*.
 - Los estudios son chicos, casi todos con adultos jóvenes, y varios no son de juegos.
 - El humor y la ternura casi no tienen estudios; de realidad virtual y celular hay poco contado por equipos.
@@ -209,9 +209,9 @@ Todo lo de arriba es de diseño antes que de presupuesto (**deducción**). *Flor
 ## Temas que faltan
 - Tensión: medir en varios juegos cuánto sube y descansa cada ciclo (casos: *Left 4 Dead*, *Alien*, juegos de gestión).
 - Miedo y susto: qué no se gasta; realidad virtual y 2D (casos: *Amnesia*, *Alyx*).
-- Alegría y humor: chistes que aguantan repetirse; risa en grupo y a solas; con casos.
+- Alegría y humor: chistes que aguantan repetirse; risa en grupo y a solas (casos: *Untitled Goose Game*).
 - Orgullo: señales de logro y dificultad ajustable (casos: *Demon's Souls*, *Celeste*).
-- Tristeza: preparar una pérdida; despedidas y finales, con entrevistas.
+- Tristeza: preparar una pérdida; despedidas y finales (casos: *Brothers*, *Planetfall*, *Florence*).
 - Ternura y apego: compañeros y mascotas, con juegos de granja y de criar.
 - Culpa: dilemas sin respuesta obvia; juegos de gestión.
 - Sorpresa: giros que aguantan y se pueden adivinar (casos: *Alien*, *Portal*).
