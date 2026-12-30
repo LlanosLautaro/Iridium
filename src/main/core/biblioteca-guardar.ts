@@ -258,7 +258,8 @@ export function reglasPrivadas(p: Privado, comunes: string, o: { enDuda?: boolea
     {
       // Sin los de ejemplo, el `git@` de una dirección de git ni `icono@2x.png`.
       que: 'un correo',
-      re: /(?<![\w.+-])(?!git@)[\w.+-]+@(?!(?:[\w-]+\.)*(?:example|ejemplo)\.[a-z]+)(?:[\w-]+\.)+(?!(?:png|jpe?g|webp|svg|gif|avif)\b)[a-z]{2,}\b/gi,
+      // Ni el final de una dirección con usuario y clave: `https://usuario:contraseña@servidor.com`.
+      re: /(?<![\w.+-])(?<!:\/\/[^\s/@]{0,200}:[^\s/@]{0,200})(?!git@)[\w.+-]+@(?!(?:[\w-]+\.)*(?:example|ejemplo)\.[a-z]+)(?:[\w-]+\.)+(?!(?:png|jpe?g|webp|svg|gif|avif)\b)[a-z]{2,}\b/gi,
     },
     {
       // De red: `\\\\servidor\\carpeta`. `~/` y `%APPDATA%` sí van: son de cualquiera y no dicen de quién es la PC.

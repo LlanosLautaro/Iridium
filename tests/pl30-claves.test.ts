@@ -137,7 +137,20 @@ const CLAVES = [
   'clave: zorro-gris-47',
   'La clave es zorro-gris-47',
   'clave: Zx-Qw-88',
-  'clave: nube7',
+  'clave: nube77',
+  'Contraseña: tres tristes tigres 33',
+  'clave: pulpo.rojo.88',
+  'La frase secreta es "Pulpo88"',
+  'SECRET_KEY=medusaverde',
+  'mi pin es el 8832',
+  'clave: LAGARTO',
+  'Clave: Medusa Verde 88',
+  'clave="medusaverde"',
+  'pass: medusaverde',
+  'ansible_ssh_pass=Pulpo88',
+  'Contraseña: medusa verde 88',
+  'passphrase = "medusa verde 88"',
+  'keyring set servicio ana Lagarto2025',
   'clave: 7391',
   'clave: caballogris',
   'pass=caballogris',
@@ -175,8 +188,13 @@ const DUDAS = [
   '| Panel | pepe | Perro2024 |\n\n',
   'contraseña: caballo.azul',
   'La clave es 4821',
-  'Contraseña: tres tristes tigres 33',
   'secret: caballogris',
+  'clave: nube7',
+  '"clave": "medusaverde"',
+  'pin de la tarjeta 7391',
+  'clave de la wifi: medusaverde',
+  'clave: zorro-azul-gris-luna',
+  '| Clave | medusaverde |',
   'clave: Caballo',
   'Va con Qx7Lm2Vt9Rb4Kd8Zp3Ws y listo',
   'La contraseña es caballogris',
@@ -292,6 +310,10 @@ const INOCENTES = [
   'Pon Unity2022 en la lista y 2 capas en clave',
   'docker run --user:1000 imagen',
   'token: string',
+  'second pass: blur3x3',
+  'pass: shadow-map-2',
+  '| clave | significado |\n|---|---|\n| mapa | lugar |',
+  'pin de la placa 2040',
   '<path d="M5 9v10h14V9M10h4v12h16V9M10h4" />',
   'secret: hidden',
   'AudioStreamPlayer3D, GPUParticles3D, CharacterBody3D',
@@ -372,4 +394,16 @@ describe('la duda, al publicar', () => {
       loPrivado(t.repeat(Math.ceil(200_000 / t.length)), enDuda)
     expect(Date.now() - desde).toBeLessThan(15_000)
   }, 20_000)
+})
+
+it('una dirección con usuario y clave de ejemplo no es un correo; un correo, sí', () => {
+  expect(loPrivado('Va https://usuario:contraseña@servidor.com', reglas)).toEqual([])
+  expect(loPrivado('Escribe a pepe@servidor.com', reglas)).toMatchObject([{ que: 'un correo' }])
+})
+// Al guardar no se distinguen del nombre de algo o de una frase; al publicar, frenan (D-452).
+it('lo que se parece demasiado a otra cosa entra al guardar', () => {
+  for (const t of ['clave: mapa2', 'clave: tomar la llave 12']) {
+    expect(esClave(t)).toBe(false)
+    expect(esClave(t, enDuda)).toBe(true)
+  }
 })

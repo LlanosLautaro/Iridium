@@ -98,9 +98,10 @@ const IDENTIFICADOR = /^(?!0{8})[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f
 const sinPuntas = (t: string) => t.replace(/^[-_]+|[-_]+$/g, '')
 /** `password`, `DB_PASSWORD`, `dbPassword`, `contraseña`. */
 const DE_CONTRASENA =
-  /(?:password|passwd|passphrase|passcode|passwort|kennwort|contrase(?:ñ|n)as?|(?:store|key|require)pass|frase_de_(?:paso|acceso|contrase[ñn]a))\d?$|(?:^|[-_])(?:pwd|pswd|psw|pw|psk|senha|keymaterial)$|[a-z]Pwd$/i
+  /(?:password|passwd|passphrase|passcode|passwort|kennwort|contrase(?:ñ|n)as?|(?:store|key|require)pass|frase_(?:secreta|de_(?:paso|acceso|contrase[ñn]a)))\d?$|(?:^|[-_])(?:pwd|pswd|psw|pw|psk|senha|keymaterial)$|[a-z]Pwd$/i
 /** `pass` solo, o de alguien: `next_pass` y `renderPass` son de un motor gráfico. */
-const DE_PASS = /^(?:(?:user|db|admin|root|smtp|ftp|ssh|mysql|mail|my|login)[-_]?)?pass$/i
+const DE_PASS =
+  /^(?:(?:[a-z]+[-_])*(?:user|db|admin|root|smtp|ftp|ssh|mysql|mail|my|login|sudo|become)[-_]?)?pass$/i
 const DE_CLAVE = /(?:^|[-_])(?:claves?|llaves?|credencial(?:es)?|credentials?)$/i
 /** `clave_wifi`, `claveMaestra`, `passwordWifi`; no `password_hash` ni `claveId`, que dicen otra cosa de ella. */
 const CLAVE_DE_ALGO =
@@ -124,12 +125,16 @@ function claseDe(nombre: string): Clase | null {
 const alternada = (v: string) => v.length >= 8 && /^(?:\p{L}+\d+){3,}\p{L}*$|^(?:\d+\p{L}+){3,}\d*$/u.test(v)
 
 /** `zorro-gris-47`, `Zx-Qw-88`: palabras con un número al final; no `nivel-02` ni `mapa-grande-02`. */
-const PALABRAS_Y_NUMERO = /^\p{L}+(?:-\p{L}+)+-[1-9]\d+$/u
+const PALABRAS_Y_NUMERO = /^\p{L}+(?:[-.]\p{L}+)+[-.][1-9]\d+$/u
 /** `correct-horse-battery-staple`. */
 const CUATRO_PALABRAS = /^\p{Ll}{3,}(?:-\p{Ll}{3,}){3,}$/u
 /** Lo que dibuja un motor gráfico en una pasada: `pass=transparent`. */
 const DE_UNA_PASADA =
-  /shadow|light|opaque|transpar|post|depth|bloom|geometry|forward|deferred|colou?r|render|sombra|luz|color|through/i
+  /shadow|light|opaque|transpar|post|depth|bloom|geometry|forward|deferred|colou?r|render|sombra|luz|through|blur|ssao|fxaa|mesh|half/i
+/** `shadow-map-2`, `blur3x3`: el nombre de una pasada, y no una clave con esa palabra. */
+const nombraUnaPasada = (v: string) => DE_UNA_PASADA.test(v) && !/\p{Lu}|\d\d|[!#%&*?@^$]/u.test(v)
+/** `medusa verde 88`: palabras y un número al final. */
+const VARIAS_Y_NUMERO = /^(?:\p{L}{3,} ){1,4}\d{2,6}$/u
 /** Los números que no son una clave: un año, uno redondo, un tamaño. */
 const NUMERO_COMUN = /0{2}$|^(?:19|20)\d\d$|^(?:1024|2048|4096|8192)$/
 
@@ -172,7 +177,8 @@ function esClave(clase: Clase, v: Valor, signo: 'pegado' | 'solo' | 'suelto' | '
       palabras.length <= 5 &&
       !NOMBRA_LA_CLAVE.test(t) &&
       !DE_EJEMPLO.test(t) &&
-      palabras.some((p) => /^\d{4,}$/.test(p) || mezclado(p))
+      (palabras.some((p) => /^\d{4,}$/.test(p) || mezclado(p)) ||
+        (VARIAS_Y_NUMERO.test(t) && !DE_LARGO.test(t) && !CON_SU_ANIO.test(t)))
     )
   }
   // `String("Perro2024")`: lo de adentro; lo que se lee de otro lado no es la clave.
@@ -182,23 +188,35 @@ function esClave(clase: Clase, v: Valor, signo: 'pegado' | 'solo' | 'suelto' | '
   if (adentro?.[1]) return suena(adentro[1])
   if (esEjemplo(t) || (!v.citado && esCodigo(t)) || /^[\w.$]+\(.*\)$/.test(t)) return false
   if (clase === 'secreto')
-    return alAzar(t) || suena(t) || deMemoria(t) || IDENTIFICADOR.test(t) || alternada(t)
+    return (
+      alAzar(t) ||
+      suena(t) ||
+      deMemoria(t) ||
+      IDENTIFICADOR.test(t) ||
+      alternada(t) ||
+      // `SECRET_KEY=medusaverde`
+      (signo === 'pegado' && /^\p{Ll}{8,}$/u.test(t) && !DICE_COMO_ES.test(t) && !PALABRAS_DE_CODIGO.test(t))
+    )
   // De solo números, una clave de seis o más; no un millón ni una fecha.
   if (clase === 'clave' && signo !== 'nada' && /^\d{6,}$/.test(t))
     return !/0{4}$/.test(t) && !/^(?:19|20)\d\d(?:0\d|1[0-2])[0-3]\d$/.test(t)
   if (signo === 'nada') return mezclado(t) || EN_PARTES.test(t)
   if (clase === 'clave') {
     if (mezclado(t) || partida(t) || PALABRAS_Y_NUMERO.test(t)) return true
-    // Sola en su renglón, como en una configuración: `clave: nube7`, `clave: 7391`, `clave: caballogris`.
+    // `clave="medusaverde"`
+    if (signo === 'pegado' && v.citado) return /^\p{Ll}{8,}$/u.test(t) && !DICE_COMO_ES.test(t)
+    // Sola en su renglón, como en una configuración: `clave: 7391`, `clave: caballogris`. Con un solo número
+    // (`clave: nube7`) no se distingue del nombre de algo (`clave: mapa2`): eso frena al publicar.
     if (signo !== 'solo' || CONOCIDO.test(t) || PALABRAS_DE_CODIGO.test(t) || CON_SU_ANIO.test(t))
       return false
     if (/^\d{4,5}$/.test(t)) return !NUMERO_COMUN.test(t)
-    return /^\p{Ll}{4,}\d+$/u.test(t) || (/^\p{Ll}{8,}$/u.test(t) && !DICE_COMO_ES.test(t))
+    return /^\p{Ll}{4,}\d{2,}$/u.test(t) || (/^(?:\p{Ll}{8,}|\p{Lu}{7,})$/u.test(t) && !DICE_COMO_ES.test(t))
   }
   if (CONOCIDO.test(t) || PALABRAS_DE_CODIGO.test(t)) return false
   if (clase === 'contrasena' && CUATRO_PALABRAS.test(t)) return true
   // `pass=caballogris`
-  if (clase === 'pass' && signo === 'pegado' && /^\p{Ll}{8,}$/u.test(t))
+  if (clase === 'pass' && nombraUnaPasada(t)) return false
+  if (clase === 'pass' && (signo === 'pegado' || signo === 'solo') && /^\p{Ll}{8,}$/u.test(t))
     return !DE_UNA_PASADA.test(t) && !DICE_COMO_ES.test(t)
   if (clase === 'pass')
     return t.length >= 6 && /\p{L}/u.test(t) && /[\d!#%&*?@^$]/.test(t) && !PALABRA_NUMERADA.test(t)
@@ -217,7 +235,7 @@ function esClave(clase: Clase, v: Valor, signo: 'pegado' | 'solo' | 'suelto' | '
 const limpio = (v = '') => v.replace(/[),.;:!?*}\]\\]+$/, '')
 
 const NOMBRES_EN_FRASE =
-  'frase de (?:paso|acceso|contrase[ñn]a)|contrase[ñn]as?|password|passwd|passphrase|passcode|pass|clave|llave|token|secreto|secret|api[ -]?key|access[ -]key|credenciales'
+  'frase (?:secreta|de (?:paso|acceso|contrase[ñn]a))|contrase[ñn]as?|password|passwd|passphrase|passcode|pass|clave|llave|token|secreto|secret|api[ -]?key|access[ -]key|credenciales'
 const resto = (m: RegExpMatchArray) =>
   (m.input ?? '').slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 300)
 
@@ -474,9 +492,13 @@ export const REGLAS_DE_CLAVE: readonly ReglaDeClave[] = [
   },
   // Con un espacio en el medio, sola en su renglón: `Contraseña: Lagarto 2025`.
   {
-    re: /^[ \t>*+-]*(?:contrase[ñn]a|password|passphrase|clave)[*"'`]*\s*[:=][ \t*]*(?<valor>\p{L}{3,20} \d{4})[.*]*[ \t]*$/gimu,
-    vale: (m) =>
-      !CON_SU_ANIO.test((m.groups?.valor ?? '').replace(' ', '')) && !DE_LARGO.test(m.groups?.valor ?? ''),
+    re: /^[ \t>*+-]*(?:(?:contrase[ñn]a|password|passphrase)[*"'`]*\s*[:=][ \t*]*(?<valor>(?:\p{L}{3,20} ){1,4}\d{2,6})|clave[*"'`]*\s*[:=][ \t*]*(?<otro>\p{L}{3,20} (?:\p{L}{3,20} \d{2}|\d{4})))[.*]*[ \t]*$/gimu,
+    vale: (m) => {
+      const v = m.groups?.valor ?? m.groups?.otro ?? ''
+      // «Clave: Medusa Verde 88»; «clave: tomar la llave 12» es una frase.
+      const nombre = m.groups?.valor !== undefined || / \d{4}$/.test(v) || /^\p{Lu}\p{Ll}+ \p{Lu}/u.test(v)
+      return nombre && !CON_SU_ANIO.test(v.replace(' ', '')) && !DE_LARGO.test(v)
+    },
   },
   // En la consola: `--password …`, `-u usuario:clave`, `sshpass -p …`, `mysql -p…`.
   {
@@ -524,9 +546,13 @@ export const REGLAS_DE_CLAVE: readonly ReglaDeClave[] = [
     vale: (m) => !esEjemplo(m.groups?.valor ?? ''),
   },
   {
-    re: /(?<![\p{L}\p{N}])PIN["'`*]*(?:\s+(?:de|del|para|the|for|la|el)(?:\s+[\p{L}\p{N}]+){1,4}?)?\s*(?:[:=]|\s(?:es|is|fue|era))?[\s:*"'`«]*\d{4,8}(?!\d)/giu,
+    re: /(?<![\p{L}\p{N}])PIN["'`*]*(?:\s+(?:de|del|para|the|for|la|el)(?:\s+[\p{L}\p{N}]+){1,4}?)?\s*(?:[:=]|\s(?:es|is|fue|era)(?:\s+(?:el|la|the))?)?[\s:*"'`«]*\d{4,8}(?!\d)/giu,
     // «pin 2040» de una placa va en minúsculas y sin decir que es: ese no.
     vale: (m) => /^PIN/.test(m[0]) || /[:=]|\s(?:es|is|fue|era)\s/i.test(m[0]),
+  },
+  {
+    re: /\bkeyring\s+set\s+\S{1,60}\s+\S{1,60}\s+["']?(?<valor>[^\s"'<$|]{5,60})/g,
+    vale: (m) => !esEjemplo(m.groups?.valor ?? ''),
   },
   {
     re: /\bBasic\s+(?<valor>[A-Za-z\d+/]{8,}={0,2})(?![\w-])/g,
@@ -625,7 +651,7 @@ export const REGLAS_EN_DUDA: readonly ReglaDeClave[] = [
     vale: (m) => !DE_LARGO.test(m.groups?.valor ?? '') && !CON_SU_ANIO.test(m.groups?.valor ?? ''),
   },
   {
-    re: /^[ \t>*+-]*["'`]?[\p{L}\d_-]{0,40}?(?:secret[oa]?|token|clave|llave|pass|credencial)[*"'`]*\s*[:=][ \t*]*["'`]?(?<valor>\p{L}{6,40})["'`]?[.*]*[ \t]*$/gimu,
+    re: /^[ \t>*+-]*["'`]?[\p{L}\d_-]{0,40}?(?:secret[oa]?|token|clave|llave|pass|credencial)[*"'`]*(?:\s+del?\s+(?:(?:la|el)\s+)?[\p{L}-]{2,20})?\s*[:=][ \t*]*["'`]?(?<valor>\p{L}{6,40}|\p{Ll}{4,}\d|\p{Ll}{3,20}(?:-\p{Ll}{3,20}){3,})["'`]?[.*]*[ \t]*$/gimu,
     vale: (m) => {
       const v = m.groups?.valor ?? ''
       return (
@@ -636,6 +662,18 @@ export const REGLAS_EN_DUDA: readonly ReglaDeClave[] = [
         !/^\p{L}+\p{Ll}\p{Lu}/u.test(v)
       )
     },
+  },
+  // `| Clave | medusaverde |`; no los títulos de una tabla.
+  {
+    re: /^[ \t]*\|[ \t*]*(?:clave|llave|contrase[ñn]a|password|pass|secreto|secret|token)[ \t*]*\|[ \t*`]*(?<valor>\p{Ll}{8,40})[ \t*`]*\|/gimu,
+    vale: (m) =>
+      !DICE_COMO_ES.test(m.groups?.valor ?? '') &&
+      !PALABRAS_DE_CODIGO.test(m.groups?.valor ?? '') &&
+      !/^[^\n]*\n[ \t]*\|[\s|:-]+(?:\n|$)/.test(resto(m)),
+  },
+  // «pin de la tarjeta 7391»; no el de una placa.
+  {
+    re: /(?<![\p{L}\p{N}])pin\s+del?\s+(?:(?:la|el|mi)\s+)?(?!placa|gpio|micro|chip|conector)\p{L}{3,20}\s+\d{4,8}(?!\d)/giu,
   },
   { re: /(?<!\S)-p[ =]?["']?(?<valor>[^\s"'<$|]{6,60})/g, vale: (m) => suena(m.groups?.valor ?? '') },
   // `pepe:Perro2024`, `pepe / Perro2024`, sin decir qué es.

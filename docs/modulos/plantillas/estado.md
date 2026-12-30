@@ -218,6 +218,8 @@
 **Cómo quedó:** `core/biblioteca-publicar.ts` arma y comprueba el zip con su ficha, y hace el repaso; `core/zip.ts` lo abre en memoria, sin escribir nada hasta que todo está bien (D-451). `infra/biblioteca-publicada.ts` lo baja, `infra/biblioteca-subir.ts` lo sube (primero con otro nombre, después el cambio) e `infra/biblioteca-guardada.ts` guarda la última y la anterior en los datos de Iridium: de ahí sale lo que lleva cada versión. `app/biblioteca-publicar.ts` mira siempre la misma foto de la carpeta: si algo cambia después del repaso, no se sube.
 **Queda así:** la PC que publica se reconoce sola (D-450). La duda frena solo al publicar (D-452). El repaso mira toda la biblioteca, no solo lo que cambió, y no frena las entradas de antes de pedir si se probaron. Un `.py` cambiado avisa, no frena.
 **Para probar:** `IRIDIUM_BIBLIOTECA_GITHUB=http://127.0.0.1:<puerto>` cambia GitHub por uno de mentira en la misma PC (`tests/github-de-mentira.ts`), y `IRIDIUM_RELEASE=<carpeta>` hace de PC que publica.
+**Comprobado** (`evidencia/E-113.md`)**:** dos vueltas; en la segunda andan el 1, 2, 4, 6, 7, 8, 9 y 11. Los demás fallaban en casos sueltos: más formas de escribir una clave, cuatro textos inocentes que se frenaban, un renglón que no llegaba a mostrar el enlace roto y la palabra «licencias» en un título. Se corrigieron después y nadie los volvió a mirar. Sin comprobar: el instalador terminado, que en la copia no se arma por el largo de la ruta.
+**Límites:** reconocer una clave no es una garantía (D-444): siempre aparece una forma nueva. Al guardar entran `clave: nube7`, que no se distingue de `clave: mapa2`, y una de solo letras en una frase; al publicar, las dos frenan.
 **Pruebas:** `tests/pl30-biblioteca-publicar.test.ts` (publicar, los cortes de la subida, la tabla de punta a punta y lo que lleva cada versión), `tests/pl30-biblioteca-bajada.test.ts` (todo lo malo que puede traer lo bajado), `tests/pl30-claves.test.ts` y `tests/e2e/pl30-biblioteca-publicar.spec.ts` (los diez estados en los dos tamaños, y otra copia que se pone al día).
 
 ### PL-I29 — Los cambios y las versiones en la Biblioteca (2026-12-30, T-372, E-112)
@@ -636,6 +638,7 @@ Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proye
   Tipo: prueba · Frente: Biblioteca
   Decide: Si anda, las entradas que trae la app salen del repositorio y queda una sola Biblioteca, la tuya.
   Contexto: Lo haces tú porque sube tu Biblioteca a internet, donde cualquiera la puede bajar; hasta ahora se probó solo con un GitHub de mentira. Se hace con esta versión de Iridium ya en uso y publicada, en la PC donde se arma. Cómo funciona: `modulos/plantillas/definicion-biblioteca-aparte.md` › Qué va en el zip y cómo se publica.
+  Comprobado: `evidencia/E-113.md`
   - [ ] Abre Biblioteca y toca Publicar: el repaso termina sin nada que frene y se entiende qué va a salir
   - [ ] Toca Publicar abajo: dice que la biblioteca está publicada, con la hora y cuántas entradas
   - [ ] En tu otra PC, con esta versión de Iridium abierta, en unas horas llegan solas las entradas que cambiaste

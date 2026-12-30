@@ -17,7 +17,7 @@ function diceLicencia(fuente: string): boolean {
   // Lo que dice una dirección (`…/licencias-de-musica`) no es la licencia de lo que se tomó de ahí.
   const sinEnlaces = fuente.replace(/https?:\/\/[^\s),]+/g, ' ')
   if (
-    /licen[cs]|dominio público|public domain|copyright|©|todos los derechos|creative commons|unlicense/i.test(
+    /(?<!\p{L})licen(?:cia|[cs]ed?|sing)(?!\p{L})|dominio público|public domain|copyright|©|todos los derechos|creative commons|unlicense/iu.test(
       sinEnlaces,
     )
   )

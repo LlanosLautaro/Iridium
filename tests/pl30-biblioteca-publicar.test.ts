@@ -235,6 +235,7 @@ describe('publicar', () => {
     expect(uno.length).toBeLessThan(260)
     expect((await ver(`${largo}La clave es Tr0mp0Az8l`)).join()).toContain('Tr0mp0Az8l')
     expect((await ver('Contraseña:\n\nPerro2024')).join()).toContain('Perro2024')
+    expect((await ver(`${largo}ver \`juegos/no-esta.md\``)).join()).toContain('no-esta.md')
     // Dos en el mismo renglón, lejos una de la otra.
     const dos = (await ver(`Zafiro Nublado. ${largo}Como en Zafiro Nublado.`)).join('|')
     expect(dos.match(/Zafiro Nublado/g)).toHaveLength(2)

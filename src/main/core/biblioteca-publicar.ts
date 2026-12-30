@@ -183,14 +183,16 @@ function tapar(texto: string, reglas: readonly ReglaPrivada[]): string {
 /** Dónde está lo mal escrito, si es algo que está y no algo que falta: el dato de arriba, o el enlace que no lleva a nada. */
 function dondeEsta(texto: string, p: { linea: number | null; texto: string }): number | null {
   const lineas = texto.split('\n')
-  if (p.linea) return p.linea
+  const lugar = (i: number, que = '') =>
+    lineas.slice(0, i).reduce((n, l) => n + l.length + 1, 0) + Math.max(0, (lineas[i] ?? '').indexOf(que))
+  if (p.linea) return lugar(p.linea - 1)
   const dato = /^\*\*[^*]+:\*\*/.exec(p.texto)?.[0]
   const nombrado = /^(?:enlaza a|nombra) `([^`]+)`/.exec(p.texto)?.[1]
   const titulo = /^termina con `([^`]+)`/.exec(p.texto)?.[1]
   const i = lineas.findIndex((l) =>
     dato ? l.startsWith(dato) : nombrado ? l.includes(nombrado) : titulo !== undefined && l === titulo,
   )
-  return i < 0 ? null : i + 1
+  return i < 0 ? null : lugar(i, nombrado)
 }
 const enLineas = (l: readonly number[]) =>
   l.length === 1 ? `la línea ${l[0]}` : `las líneas ${l.slice(0, -1).join(', ')} y ${l.at(-1)}`
@@ -234,18 +236,12 @@ export async function repasarBiblioteca(p: ParaRepasar): Promise<Hallado[]> {
       )
   for (const x of malEscritas(p.textos)) {
     const texto = p.textos.get(x.archivo) ?? ''
-    const linea = dondeEsta(texto, x)
-    const lugar = linea
-      ? texto
-          .split('\n')
-          .slice(0, linea - 1)
-          .join('\n').length + (linea > 1 ? 1 : 0)
-      : 0
+    const lugar = dondeEsta(texto, x)
     sumar(
       x.archivo,
       true,
-      `Está mal escrita${linea ? `, en la línea ${linea}` : ''}: ${tapar(sinMarcas(x.texto), reglas)}`,
-      linea ? renglonesDe(texto, [{ que: '', desde: lugar, hasta: lugar }]) : [],
+      `Está mal escrita${lugar === null ? '' : `, en la línea ${lineaDe(texto, lugar)}`}: ${tapar(sinMarcas(x.texto), reglas)}`,
+      lugar === null ? [] : renglonesDe(texto, [{ que: '', desde: lugar, hasta: lugar }]),
     )
   }
   for (const ruta of p.fijas)

@@ -442,6 +442,8 @@ describe('biblioteca_guardar', () => {
       'Curso del MIT, https://ejemplo.com/a',
       'La BSD conference https://ejemplo.com/a',
       'https://ejemplo.com/licencias-de-musica',
+      '[Licencias de música](https://ejemplo.com/x)',
+      'Cómo licenciar un juego, https://ejemplo.com/x',
       'MIT OpenCourseWare (https://ocw.mit.edu/x), MIT',
     ])
       expect((await con(`${f} · sin probar`, 'niebla')).texto).toContain('le falta la licencia')
