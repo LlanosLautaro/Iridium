@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas; falta repasar la tanda.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. Sigue la cuarta, de a una: la lluvia y la nieve, el fuego con el humo y las explosiones, y los mapas por género.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -37,8 +37,10 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] Repasar esa tanda y elegir los temas que siguen (T-378, chico, sola)
 - [x] La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378, grande, sola)
 - [x] Repasar la segunda tanda y elegir los temas que siguen (T-378, chico, sola)
-- [ ] La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378, grande, sola)
-- [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la tercera tanda de temas)
+- [x] La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378, grande, sola)
+- [x] Repasar la tercera tanda y elegir los temas que siguen (T-378, chico, sola)
+- [ ] La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378, grande, sola)
+- [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la cuarta tanda de temas)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -54,7 +56,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I5 | La quinta tanda: los gráficos, jugar con otros, la producción y publicar (T-377) | hecho |
 | WJ-I6 | La primera tanda de temas: la IA de combate, las manos y las armas, los estilos de interfaz (T-378) | hecho |
 | WJ-I7 | La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378) | hecho |
-| WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | en curso |
+| WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | hecho |
+| WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | en curso |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -188,6 +191,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **El terreno (E-133, 2026-12-30):** `juegos/terreno.md`, con su evaluador (`docs/evidencia/E-133.md`, dos vueltas; la segunda dio 9 de 10: faltaban dos marcas de deducción, puestas después y sin volver a mirar); `tests/pl-biblioteca.test.ts` pasó. Para las siguientes: el Servicio Forestal (usda.gov), stevivor, gtplanet, gamespot, medium y gamedev.net rechazan la lectura; la norma de senderos accesibles de access-board.gov y The Level Design Book (con `.md` al final) abren bien. Queda flojo: ninguna altura de montaña ni ancho de sendero de un juego publicado, y sin equipos de granja ni de celular que cuenten su suelo.
 
+**El repaso (2026-12-30):** lo corregido después de cada evaluador es lo que él pedía. Se sacó de `tiempos-de-recarga.md` un tema que ya tiene página y se corrigió una frase sobre *Avowed* en la de pegar.
+
 ## Próximo paso
-Los encargos de la tercera tanda de temas (T-378) están hechos: la sensación de disparar, la de pegar y recibir y el terreno. El chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la lluvia y la nieve, los efectos por familia, los mapas por género y la música que cambia.
+Los encargos de la cuarta tanda de temas (T-378), de a uno: la lluvia y la nieve, el fuego con el humo y las explosiones, y los mapas por género. Al terminar, el chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la música que cambia, los demás efectos, provocar cada emoción y la vida diaria de los personajes.
 **Leer antes:** `plan.md`.
