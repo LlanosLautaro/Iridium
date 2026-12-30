@@ -6,6 +6,7 @@
 // un enlace (PZ-17), que Iridium baja una vez y guarda en sus datos; sin ella, la dirección.
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { esCaptura, paginaDe } from '../../../compartido/captura-juego'
+import { textoDeVer } from '../../../compartido/plugins'
 import type { CitadoAVista, Destino, VistaDeSitio } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
@@ -273,6 +274,35 @@ function Capturas({ capturas: citadas }: { capturas: CitadoAVista['capturas'] })
   )
 }
 
+/** Lo que cita de un plugin (T-369): su captura y el botón que lo abre ahí (lo atiende la tarjeta, `tocarPlugin`). */
+function DePlugin({ p }: { p: CitadoAVista['plugins'][number] }) {
+  const [danada, setDanada] = useState(false)
+  return (
+    <div className="mirar-chat en-plugin">
+      {p.captura && !danada && (
+        <img
+          src={p.captura.src}
+          alt={p.nombre}
+          data-ruta={p.captura.ruta}
+          loading="lazy"
+          onError={() => setDanada(true)}
+          {...SE_AGRANDA}
+          title={`Ver en grande: ${p.captura.ruta}`}
+        />
+      )}
+      <button
+        type="button"
+        className="boton secundario chico"
+        data-plugin={p.carpeta}
+        data-que={p.que}
+        data-nombre={p.nombre}
+      >
+        {textoDeVer(p.nombre, p.plugin)}
+      </button>
+    </div>
+  )
+}
+
 /** Lo citado a la vista de una pregunta; nada si no cita nada que se mire. */
 export function LoCitado({
   ruta,
@@ -283,11 +313,14 @@ export function LoCitado({
   citado: CitadoAVista
   abrirDoc: (d: Destino) => void
 }) {
-  const { maquetas, capturas, dibujos, sitios } = citado
-  if (maquetas.length + capturas.length + dibujos.length + sitios.length === 0) return null
+  const { maquetas, capturas, plugins, dibujos, sitios } = citado
+  if (maquetas.length + capturas.length + plugins.length + dibujos.length + sitios.length === 0) return null
   return (
     <div className="citado-q">
       {maquetas.length > 0 && <Maquetas ruta={ruta} maquetas={maquetas} />}
+      {plugins.map((p) => (
+        <DePlugin key={`${p.carpeta}/${p.que}`} p={p} />
+      ))}
       {capturas.length > 0 && <Capturas capturas={capturas} />}
       {dibujos.map((d) => (
         <div key={`${d.ruta}#${d.ancla}`} className="dibujo-citado">

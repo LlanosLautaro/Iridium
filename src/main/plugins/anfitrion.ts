@@ -45,7 +45,8 @@ export interface DesdeLaPagina {
   listo(): void
   /** No cargó, un error sin atrapar o la página se cayó. */
   fallo(motivo: string): void
-  terminado(id: number, error: string | null): void
+  /** `ver`: en el evento `ver`, si no lo recibe o no tiene lo que se le pidió (T-369). */
+  terminado(id: number, error: string | null, ver?: 'no-sabe' | 'no-esta'): void
   pedir(pedido: unknown): Promise<unknown>
   /** La página se cerró sola (el `webview` de una vista propia se desmontó): se duerme, sin contar falla. */
   cerrada(): void
@@ -91,7 +92,9 @@ export interface TiemposFondo {
 }
 
 /** `cuenta: false`: no fue culpa del plugin (se durmió, se recargó, se cerró Iridium): no suma una falla. */
-export type ResultadoEvento = { ok: true } | { ok: false; motivo: string; cuenta?: boolean }
+export type ResultadoEvento =
+  | { ok: true; ver?: 'no-sabe' | 'no-esta' }
+  | { ok: false; motivo: string; cuenta?: boolean }
 
 export interface OpcionesAnfitrion {
   abrir: AbrirPagina
@@ -352,13 +355,15 @@ export class Anfitrion {
         }
         this.o.alFallaSuelta(p, motivo)
       },
-      terminado: (id, error) => {
+      terminado: (id, error, ver) => {
         // Un error por su parte de fondo que ya falló (se cayó, se colgó) no cuenta dos veces.
         const yaContado = error !== null && (d.esperas.get(id)?.inicio ?? Infinity) <= d.ultimaFallaFondo
         this.terminar(
           d,
           id,
-          error ? { ok: false, motivo: error, ...(yaContado ? { cuenta: false } : {}) } : { ok: true },
+          error
+            ? { ok: false, motivo: error, ...(yaContado ? { cuenta: false } : {}) }
+            : { ok: true, ...(ver ? { ver } : {}) },
         )
       },
       pedir: (pedido) => this.pedir(d, pedido),

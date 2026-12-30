@@ -31,13 +31,15 @@ export class Documentos {
     private readonly imagenes: (carpeta: string) => DireccionDe = () => () => null,
     /** Lo mismo con lo que nombra la IA en el chat: también una maqueta de Diseño (T-322). */
     private readonly mirar: (carpeta: string) => (ruta: string) => ParaMirar | null = () => () => null,
+    /** Cómo se llama un plugin del proyecto, por su carpeta (T-369); null si no está. */
+    private readonly plugins: (carpeta: string) => (plugin: string) => string | null = () => () => null,
   ) {}
 
   /** Los documentos del proyecto, releídos si algo cambió. */
   async de(ruta: string): Promise<DocumentosProyecto> {
     let d = this.proyectos.get(ruta)
     if (!d) {
-      d = new DocumentosProyecto(ruta, this.imagenes(ruta), this.mirar(ruta))
+      d = new DocumentosProyecto(ruta, this.imagenes(ruta), this.mirar(ruta), this.plugins(ruta))
       this.proyectos.set(ruta, d)
     }
     await d.cargar()

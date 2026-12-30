@@ -5,6 +5,8 @@
 // Todo el HTML propio se arma acá y se escapa; la pestaña solo lo inserta.
 // Iridium exporta `documentoCitado` y `seccionCitada` para las citas de Pendientes (core/citas.ts).
 import MarkdownIt, { type StateCore, type Token } from 'markdown-it'
+import { textoDeVer } from '../../../compartido/plugins'
+import { esDePlugin, leerDestino } from '../cita-plugin'
 import { rutasQueSeMiran, TOPE_EN_EL_CHAT } from '../citado'
 import { CITA, type Encabezado, type Indice, normalizarCodigo, resolverCodigo } from './codigos'
 
@@ -30,6 +32,8 @@ export interface EntornoRender {
    * no está. Con esto, lo que nombra un renglón se ve en chico debajo.
    */
   mirar?: (ruta: string) => ParaMirar | null
+  /** En el chat (T-369): cómo se llama un plugin del proyecto, por su carpeta; null si no está. */
+  plugin?: (carpeta: string) => string | null
   /** Marcar las preguntas de "Preguntas abiertas" para montar sus tarjetas (solo al mostrar un `estado.md`). */
   preguntas: boolean
   /** Scripts de `docs/scripts.md` (D-039): el cuerpo de cada sección se reemplaza por el lugar de su tarjeta. */
@@ -72,7 +76,7 @@ md.core.ruler.push('gp_enlaces', (state) => {
 
 md.core.ruler.push('gp_mirar', (state) => {
   const env = state.env.gp as EntornoRender | undefined
-  if (env?.mirar) mostrarLoNombrado(state, env.mirar)
+  if (env?.mirar) mostrarLoNombrado(state, env.mirar, env.plugin)
 })
 
 /** Convierte un documento entero. */
@@ -332,8 +336,16 @@ export function seccionCitada(
 
 /** Enlaces Markdown: a un `.md` → visor; a otro archivo del proyecto → editor; a internet → navegador. */
 function clasificarEnlace(t: Token, env: EntornoRender): void {
-  const href = decodificar(String(t.attrGet('href') ?? ''))
+  const destino = String(t.attrGet('href') ?? '')
+  const href = decodificar(destino)
   t.attrSet('href', '#')
+  // Algo de un plugin (T-369): al tocarlo se abre ahí; sin `data-que`, la cita está mal escrita y se dice.
+  if (esDePlugin(destino)) {
+    const c = leerDestino(destino)
+    t.attrSet('data-plugin', c?.carpeta ?? '')
+    if (c) t.attrSet('data-que', c.que)
+    return
+  }
   if (/^(https?:|mailto:)/i.test(href)) {
     t.attrSet('data-externo', href)
     t.attrSet('title', href)
@@ -389,11 +401,29 @@ function imagen(state: StateCore, t: Token, env: EntornoRender, enEnlace: boolea
   return html
 }
 
+/** El texto de un enlace que abre en `hijos[n]`. */
+function textoDelEnlace(hijos: readonly Token[], n: number): string {
+  const fin = hijos.findIndex((t, i) => i > n && t.type === 'link_close')
+  return hijos
+    .slice(n + 1, fin < 0 ? undefined : fin)
+    .map((t) => (t.type === 'text' || t.type === 'code_inline' ? t.content : ''))
+    .join('')
+    .trim()
+}
+
+/** El botón que abre un plugin en lo que nombró la IA (T-369); lo atiende la ventana (`tocarPlugin`). */
+const botonDePlugin = (carpeta: string, que: string, nombre: string, plugin: string): string =>
+  `<button type="button" class="boton secundario chico" data-plugin="${esc(carpeta)}" data-que="${esc(que)}" data-nombre="${esc(nombre)}">${esc(textoDeVer(nombre, plugin))}</button>`
+
 /**
  * Lo que nombra cada renglón y se mira (T-322), en chico debajo: una imagen o una maqueta del proyecto, una vez por
  * mensaje. Lo que no está no agrega nada: queda su ruta. Lo que el mensaje ya muestra como imagen no se repite.
  */
-function mostrarLoNombrado(state: StateCore, mirar: NonNullable<EntornoRender['mirar']>): void {
+function mostrarLoNombrado(
+  state: StateCore,
+  mirar: NonNullable<EntornoRender['mirar']>,
+  plugin: EntornoRender['plugin'],
+): void {
   const vistas = new Set<string>()
   const buscar = (ruta: string): ParaMirar | null => mirar(ruta) ?? mirar(`docs/${ruta}`)
   const hijosDe = state.tokens.map((t) => (t.type === 'inline' ? (t.children ?? []) : []))
@@ -408,7 +438,24 @@ function mostrarLoNombrado(state: StateCore, mirar: NonNullable<EntornoRender['m
     const bloque = state.tokens[i]
     if (!bloque || hijos.length === 0) continue
     const html: string[] = []
-    for (const t of hijos) {
+    // Lo de un plugin (T-369): su captura, la primera imagen que sigue en su renglón, con el botón que lo abre ahí.
+    const tarjetas: { boton: string; captura: string }[] = []
+    let abierta: (typeof tarjetas)[number] | null = null
+    for (const [n, t] of hijos.entries()) {
+      if (t.type === 'softbreak' || t.type === 'hardbreak') abierta = null
+      const carpeta = t.type === 'link_open' ? String(t.attrGet('data-plugin') ?? '') : ''
+      const que = carpeta ? String(t.attrGet('data-que') ?? '') : ''
+      if (carpeta && que) {
+        abierta = null
+        const clave = `plugin:${carpeta}/${que}`
+        if (vistas.has(clave) || quedan <= 0) continue
+        vistas.add(clave)
+        quedan--
+        const nombre = textoDelEnlace(hijos, n) || que
+        abierta = { boton: botonDePlugin(carpeta, que, nombre, plugin?.(carpeta) ?? carpeta), captura: '' }
+        tarjetas.push(abierta)
+        continue
+      }
       const nombradas =
         t.type === 'code_inline' || t.type === 'text'
           ? rutasQueSeMiran(t.content, t.type === 'code_inline')
@@ -419,19 +466,22 @@ function mostrarLoNombrado(state: StateCore, mirar: NonNullable<EntornoRender['m
         const p = quedan > 0 ? buscar(nombrada) : null
         if (!p || vistas.has(p.ruta.toLowerCase())) continue
         vistas.add(p.ruta.toLowerCase())
-        quedan--
+        if (!abierta || abierta.captura) quedan--
         const nombre = p.ruta.split('/').pop() ?? p.ruta
         const [que, vivo] = p.maqueta
           ? [`Maqueta ${nombre}`, ` data-maqueta="${esc(p.maqueta)}"`]
           : [nombre, '']
-        html.push(
-          `<img src="${esc(p.src)}" alt="${esc(que)}" data-ruta="${esc(p.ruta)}"${vivo} loading="lazy"${SE_AGRANDA}>`,
-        )
+        const img = `<img src="${esc(p.src)}" alt="${esc(que)}" data-ruta="${esc(p.ruta)}"${vivo} loading="lazy"${SE_AGRANDA}>`
+        if (abierta && !abierta.captura) abierta.captura = img
+        else html.push(img)
       }
     }
-    if (html.length === 0) continue
+    if (html.length + tarjetas.length === 0) continue
     const abajo = new state.Token('html_inline', '', 0)
-    abajo.content = `<span class="mirar-chat">${html.join('')}</span>`
+    abajo.content = [
+      ...tarjetas.map((x) => `<span class="mirar-chat en-plugin">${x.captura}${x.boton}</span>`),
+      ...(html.length > 0 ? [`<span class="mirar-chat">${html.join('')}</span>`] : []),
+    ].join('')
     bloque.children = [...hijos, abajo]
   }
 }

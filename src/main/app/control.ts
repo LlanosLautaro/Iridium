@@ -83,6 +83,7 @@ export async function leerArchivosControl(ruta: string): Promise<ArchivosControl
       texto: f.texto,
       conCodigo: f.conCodigo,
       fondo: f.fondo,
+      ...(f.recibeVer === undefined ? {} : { recibeVer: f.recibeVer }),
     })),
     apk: await leerCarpetaApk(ruta),
     evidencia: await archivosDe(join(docs, 'evidencia'), 'evidencia'),

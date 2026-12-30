@@ -20,7 +20,7 @@ import type { ResultadoScript } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono, type NombreIcono } from '../../ui/Icono'
-import { usarPlugins, usePanelPlugin, usePlugins } from './plugins'
+import { usarPlugins, usePanelPlugin, usePlugins, useVerEnPlugin } from './plugins'
 
 /** Cuánto queda a la vista que algo corrió bien (un error queda hasta volver a tocarlo). */
 const AVISO_MS = 8000
@@ -383,6 +383,7 @@ function VistaPropia({ ruta, p }: { ruta: string; p: PluginVista }) {
     w.addEventListener('did-finish-load', listo)
     return () => w.removeEventListener('did-finish-load', listo)
   }, [vista])
+  useVerEnPlugin(ruta, p.carpeta, lista)
   useEffect(() => {
     if (lista) {
       setVerCargando(false)
@@ -459,6 +460,7 @@ function Contenido({
   corriendo: string | null
 }) {
   const panel = usePanelPlugin(ruta, p.carpeta, true)
+  useVerEnPlugin(ruta, p.carpeta, true)
   const pedirArreglo = usePedirArreglo(ruta, p, panel.error)
   const [confirmando, setConfirmando] = useState<{
     fila: FilaPieza
@@ -628,9 +630,32 @@ function Comentar({ ruta, p }: { ruta: string; p: PluginVista }) {
   )
 }
 
+/** Se abrió desde lo que nombró la IA y no se pudo mostrar justo eso (T-369): qué pasó, hasta cerrarlo. */
+function NoSePudoVer({ ruta, p }: { ruta: string; p: PluginVista }) {
+  const clave = `${ruta}|${p.carpeta}`
+  const que = usarPlugins((s) => s.sinVer[clave])
+  const poner = usarPlugins((s) => s.ponerSinVer)
+  if (!que) return null
+  return (
+    <div className="recuadro aviso" role="status">
+      <Icono nombre="info" />
+      <div className="cuerpo-recuadro">
+        {que.motivo === 'no-sabe'
+          ? `${p.nombre} todavía no sabe abrirse justo en «${que.nombre}»: búscalo aquí.`
+          : `«${que.nombre}» no está en ${p.nombre}: puede que se haya borrado o que haya cambiado de nombre.`}
+      </div>
+      <button type="button" className="boton sin-fondo chico" onClick={() => poner(clave, null)}>
+        Entendido
+      </button>
+    </div>
+  )
+}
+
 export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }) {
   const p = usePlugins(ruta).find((x) => x.carpeta === carpeta)
   const { ultima, correr } = useCorridas(ruta, carpeta)
+  // Uno sin código no recibe nada: se pide acá y contesta que no sabe.
+  useVerEnPlugin(ruta, carpeta, p !== undefined && !p.conCodigo)
   if (!p?.pide) return null
   const botones = p.pide.botones
   const corriendo = ultima?.estado === 'corriendo' ? ultima.id : null
@@ -682,6 +707,7 @@ export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }
               <div className="cuerpo-recuadro">{errorBoton}</div>
             </div>
           )}
+          <NoSePudoVer ruta={ruta} p={p} />
           <VistaPropia ruta={ruta} p={p} />
         </div>
       ) : (
@@ -696,6 +722,7 @@ export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }
                 <div className="cuerpo-recuadro">{errorBoton}</div>
               </div>
             )}
+            <NoSePudoVer ruta={ruta} p={p} />
             {p.conCodigo ? (
               <Contenido ruta={ruta} p={p} correr={(id) => void correr(id)} corriendo={corriendo} />
             ) : (

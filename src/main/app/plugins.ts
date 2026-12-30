@@ -34,6 +34,7 @@ import {
   prender,
   puedeLeer,
   puedeListar,
+  type ResultadoVer,
   sinFallas,
   TopeAvisos,
 } from '../../compartido/plugins'
@@ -129,6 +130,8 @@ export class Plugins {
   private enPantalla = new Set<string>()
   private corriendo = new Map<string, AbortController>()
   private tope = new TopeAvisos()
+  /** El `mostrar` en marcha de cada uno: `ver` espera a que termine de dibujar, para que no lo tape (T-369). */
+  private mostrando = new Map<string, Promise<ResultadoEvento | null>>()
 
   constructor(private readonly d: DependenciasPlugins) {}
 
@@ -255,8 +258,7 @@ export class Plugins {
     for (const a of avisos) this.d.alAviso(a)
     // Uno recargado con su panel a la vista se muestra de nuevo con lo nuevo (diseño técnico › Recargar).
     for (const c of recargados) {
-      if (this.visibles.has(clave(ruta, c)) && siguen.has(clave(ruta, c)))
-        void this.despertarCon(ruta, c, { evento: 'mostrar' })
+      if (this.visibles.has(clave(ruta, c)) && siguen.has(clave(ruta, c))) void this.mostrar(ruta, c)
     }
     return vistas
   }
@@ -349,8 +351,40 @@ export class Plugins {
     else this.visibles.delete(k)
     this.d.anfitrion?.visible(k, visible)
     // La vista propia se despierta sola: la página de su `webview` es la suya (`adoptar`).
-    if (visible && this.leidos.get(k)?.ficha?.vista !== 'propia')
-      void this.despertarCon(ruta, carpeta, { evento: 'mostrar' })
+    if (visible && this.leidos.get(k)?.ficha?.vista !== 'propia') void this.mostrar(ruta, carpeta)
+  }
+
+  private mostrar(
+    ruta: string,
+    carpeta: string,
+    antes?: () => Promise<boolean>,
+  ): Promise<ResultadoEvento | null> {
+    const k = clave(ruta, carpeta)
+    const p = (async () => {
+      if (antes && !(await antes())) return null
+      return this.despertarCon(ruta, carpeta, { evento: 'mostrar' })
+    })()
+    this.mostrando.set(k, p)
+    const listo = () => {
+      if (this.mostrando.get(k) === p) this.mostrando.delete(k)
+    }
+    p.then(listo, listo)
+    return p
+  }
+
+  /**
+   * Mostrar en su sección lo que nombró la IA (T-369): el plugin lo recibe en `$.al('ver', …)` después de `mostrar`.
+   * `que` es solo un dato: lo que el plugin pida con él pasa por `$` y su ficha, como siempre.
+   */
+  async ver(ruta: string, carpeta: string, que: string): Promise<ResultadoVer> {
+    const v = (this.vistas.get(ruta) ?? (await this.lista(ruta))).find((x) => x.carpeta === carpeta)
+    if (v?.estado !== 'prendido') return 'apagado'
+    if (!v.conCodigo) return 'no-sabe'
+    const mostro = await this.mostrando.get(clave(ruta, carpeta))
+    // Si recién falló al mostrarse, su panel ya lo dice: pedirle otra cosa contaría una falla más.
+    if (mostro?.ok === false) return 'fallo'
+    const r = await this.despertarCon(ruta, carpeta, { evento: 'ver', dato: { que } })
+    return r.ok ? (r.ver ?? 'ok') : 'fallo'
   }
 
   /** Su sección quedó en pantalla o dejó de estarlo (cambió de sección, de proyecto o se cerró) (T-283). */
@@ -369,10 +403,12 @@ export class Plugins {
 
   /** La página del `webview` de su sección es la suya: el anfitrión la adopta y le manda `mostrar`. */
   async adoptar(ruta: string, carpeta: string, abrir: AbrirPagina): Promise<void> {
-    const p = await this.paraVista(ruta, carpeta)
-    if (!p || !this.d.anfitrion) return
-    this.d.anfitrion.adoptar(p, abrir)
-    await this.despertarCon(ruta, carpeta, { evento: 'mostrar' })
+    await this.mostrar(ruta, carpeta, async () => {
+      const p = await this.paraVista(ruta, carpeta)
+      if (!p || !this.d.anfitrion) return false
+      this.d.anfitrion.adoptar(p, abrir)
+      return true
+    })
   }
 
   /** Reintentar, desde la línea de error del panel. */
@@ -383,7 +419,7 @@ export class Plugins {
       this.d.anfitrion?.dormir(clave(ruta, carpeta))
       return Promise.resolve()
     }
-    return this.despertarCon(ruta, carpeta, { evento: 'mostrar' }).then(() => {})
+    return this.mostrar(ruta, carpeta).then(() => {})
   }
 
   /** Terminó un botón suyo en la consola: lo despierta con el resultado. */

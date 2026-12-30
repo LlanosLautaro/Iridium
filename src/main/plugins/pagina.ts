@@ -51,8 +51,8 @@ window.addEventListener('unhandledrejection', (e) => puente.fallo(limpio(e.reaso
 puente.alEvento(async (id, e) => {
   try {
     const fn = manejadores[e.evento]
-    if (fn) await fn(e.dato)
-    puente.terminado(id, null)
+    const r = fn ? await fn(e.dato) : undefined
+    puente.terminado(id, null, e.evento !== 'ver' ? null : !fn ? 'no-sabe' : r === false ? 'no-esta' : null)
   } catch (err) {
     puente.terminado(id, limpio(err))
   }
@@ -147,9 +147,15 @@ function registrarCanales(): void {
   ipcMain.on('plugin:fallo', (e, motivo: unknown) =>
     paginas.get(e.sender.id)?.fallo(String(motivo).slice(0, 4000)),
   )
-  ipcMain.on('plugin:terminado', (e, id: unknown, error: unknown) => {
+  ipcMain.on('plugin:terminado', (e, id: unknown, error: unknown, ver: unknown) => {
     if (typeof id !== 'number') return
-    paginas.get(e.sender.id)?.terminado(id, error === null ? null : String(error).slice(0, 4000))
+    paginas
+      .get(e.sender.id)
+      ?.terminado(
+        id,
+        error === null ? null : String(error).slice(0, 4000),
+        ver === 'no-sabe' || ver === 'no-esta' ? ver : undefined,
+      )
   })
 }
 

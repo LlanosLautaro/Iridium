@@ -28,7 +28,7 @@ import type { ListaMascotas, MascotaElegida } from './mascotas'
 import type { ImagenDelPortapapeles, ImagenPegada, VistaDeEnlace } from './notas'
 import type { Changelog } from './novedades'
 import type { Movimientos } from './pestanas-chat'
-import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from './plugins'
+import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista, ResultadoVer } from './plugins'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
 import type {
@@ -1249,6 +1249,14 @@ export interface CitadoAVista {
   maquetas: { archivo: string; nombre: string; falta: boolean }[]
   /** Las imágenes del proyecto que cita por su ruta y están (T-352, R-234); la relativa a la carpeta y su dirección. */
   capturas: { ruta: string; src: string }[]
+  /** Lo que cita de un plugin (T-369): cómo se llama, el plugin (su nombre) y su captura, si la tiene. */
+  plugins: {
+    carpeta: string
+    que: string
+    nombre: string
+    plugin: string
+    captura: { ruta: string; src: string } | null
+  }[]
   /** El bloque de la sección citada en HTML seguro (un `mermaid` se dibuja solo, R-191), con la cita para «Ver entero». */
   dibujos: { tipo: 'diagrama' | 'dibujo'; etiqueta: string; ruta: string; ancla: string; html: string }[]
   /** Los enlaces enteros, con su sitio (`tailscale.com`); la vista previa se pide aparte (`vistaDeSitio`). */
@@ -1922,6 +1930,7 @@ export const CANALES = {
   panelPluginVisible: 'plugins:panel-visible',
   pluginALaVista: 'plugins:a-la-vista',
   accionPlugin: 'plugins:accion',
+  verEnPlugin: 'plugins:ver',
   reintentarPlugin: 'plugins:reintentar',
   panelPluginCambio: 'plugins:panel-cambio',
   vistaPlugin: 'plugins:vista',
@@ -2449,6 +2458,8 @@ export interface ApiIridium {
   /** La acción de una fila de su panel (solo una que el plugin mostró; las peligrosas, después de confirmar). */
   accionPlugin(ruta: string, carpeta: string, accion: string, fila: string): Promise<ResultadoScript>
   reintentarPlugin(ruta: string, carpeta: string): Promise<void>
+  /** Le pide a un plugin que muestre lo que nombró la IA, con su sección ya abierta (T-369). */
+  verEnPlugin(ruta: string, carpeta: string, que: string): Promise<ResultadoVer>
   alCambiarPanelPlugin(f: (c: { ruta: string; carpeta: string; panel: PanelPluginVista }) => void): () => void
   /** La vista propia de un plugin (D-268): la partición y la dirección de su `webview`; null si no la tiene. */
   vistaPlugin(ruta: string, carpeta: string): Promise<{ particion: string; src: string } | null>

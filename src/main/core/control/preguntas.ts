@@ -3,6 +3,7 @@
 import { esCaptura } from '../../../compartido/captura-juego'
 import { tipoDeFicha } from '../../../compartido/tipos-proyecto'
 import { queFallaEnPregunta } from '../cabezas'
+import { citasDePlugin, citasMalEscritas, sinCitasDePlugin } from '../cita-plugin'
 import { capturasCitadas, maquetasCitadas, sitiosCitados } from '../citado'
 import { avisosDeInforme, informeCitado, leerInforme, NOVEDAD_GASTO } from '../comprobado'
 import { leerTipo, TIPOS_PREGUNTA } from '../pendientes'
@@ -241,6 +242,7 @@ export const reglaPreguntas: Regla = (a) => {
     ...avisosDeEstado(e, frentes, vistas, alDia),
     ...maquetasQueFaltan(e, a.diseno ?? null, tipoDeFicha(a.ficha) === 'juego'),
     ...comprobadosQueFaltan(e, a.documentos ?? []),
+    ...citasDePlugins(e, a),
     ...loQueNoSeVe(e, a, alDiaConNovedad(readme, NOVEDAD_A_LA_VISTA)),
   ])
 }
@@ -261,7 +263,7 @@ const textosDe = (q: PreguntaLeida) => [
 export function imagenesDePregunta(q: PreguntaLeida): string[] {
   return /^(tarea|formulario)/i.test(leerTipo(q.contexto).tipo)
     ? []
-    : capturasCitadas(textosDe(q)).filter((r) => !/(^|\/)diseno\/app-hoy\//i.test(r))
+    : capturasCitadas(textosDe(q).map(sinCitasDePlugin)).filter((r) => !/(^|\/)diseno\/app-hoy\//i.test(r))
 }
 
 /**
@@ -282,11 +284,43 @@ function loQueNoSeVe(e: ArchivoLeido, a: ArchivosControl, alDia: boolean): Aviso
       ? (a.documentos ?? []).find((d) => d.ruta.toLowerCase() === `docs/${informe}`.toLowerCase())?.texto
       : null
     if (!texto || !leerInforme(texto).criterios.some((c) => c.capturas.length > 0)) continue
-    const t = textosDe(q)
+    const t = textosDe(q).map(sinCitasDePlugin)
     if (capturasCitadas(t).length + maquetasCitadas(t).length + sitiosCitados(t).length === 0)
       av(
         `pide mirar algo y no lo muestra: cita en el \`Contexto:\` una o dos capturas de \`${informe}\` por su ruta (\`evidencia/…/x.png\`)`,
       )
+  }
+  return avisos
+}
+
+/**
+ * Lo que una pregunta nombra de un plugin (T-369): la cita mal escrita, el plugin que no está o no recibe qué mostrar, la
+ * que va sin su captura y la que está donde no se abre (el título o una opción).
+ */
+function citasDePlugins(e: ArchivoLeido, a: ArchivosControl): Aviso[] {
+  const avisos: Aviso[] = []
+  for (const q of leerPreguntas(e.texto)) {
+    const av = (texto: string) =>
+      avisos.push({ regla: 'preguntas', archivo: e.ruta, linea: q.linea + 1, texto: `${q.codigo}: ${texto}` })
+    for (const mal of textosDe(q).flatMap(citasMalEscritas))
+      av(
+        `cita mal algo de un plugin (${mal}): va \`[La mochila](plugin:<carpeta del plugin>/<qué mostrar>)\`, con \`<…>\` alrededor del destino si lleva espacios`,
+      )
+    if (textosDe({ ...q, contexto: '' }).some((t) => citasDePlugin(t).length > 0))
+      av('cita algo de un plugin en el título o en una opción, donde no se puede tocar: va en el `Contexto:`')
+    for (const c of citasDePlugin(q.contexto)) {
+      const p = a.plugins?.find((x) => x.carpeta === c.carpeta)
+      if (a.plugins && !p)
+        av(`cita «${c.nombre}» del plugin \`${c.carpeta}\`, que no está en \`.iridium/plugins/\``)
+      else if (p?.recibeVer === false)
+        av(
+          `cita «${c.nombre}» del plugin \`${c.carpeta}\`, que todavía no recibe qué mostrar: súmale \`$.al('ver', …)\` (\`referencias/plugins.md\` › Mostrar lo que nombra la IA)`,
+        )
+      if (capturasCitadas([c.resto]).length === 0)
+        av(
+          `cita «${c.nombre}» de un plugin sin su captura: va después, en el mismo renglón, por su ruta (\`evidencia/…/x.png\`)`,
+        )
+    }
   }
   return avisos
 }

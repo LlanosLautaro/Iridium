@@ -623,6 +623,17 @@ export type EventoPlugin =
   | { evento: 'archivos'; dato: { rutas: string[] } }
   /** Lo que su parte de fondo le manda sin que lo pida (`$.pantalla` del fondo, D-373). */
   | { evento: 'fondo'; dato: unknown }
+  /** Qué mostrar: lo que nombró la IA y el usuario tocó (T-369). Un dato, tal como está en la cita. */
+  | { evento: 'ver'; dato: { que: string } }
+
+/** Hasta cuántas letras lleva lo que se le pide mostrar a un plugin (T-369). */
+export const MAX_QUE_VER = 300
+
+/**
+ * Cómo terminó pedirle a un plugin que muestre algo (T-369): lo mostró; no recibe el pedido (uno de antes); no lo tiene;
+ * no está prendido; o falló (lo dice su panel).
+ */
+export type ResultadoVer = 'ok' | 'no-sabe' | 'no-esta' | 'apagado' | 'fallo'
 
 /** Lo que un plugin le pide a Iridium por `$` (contrato 1). El anfitrión lo revisa con este esquema antes de atenderlo. */
 export const esquemaPedido = z.discriminatedUnion('que', [
@@ -763,6 +774,9 @@ export function ultimasLineas(texto: string, n: number): string {
   return lineas.slice(-n).join('\n')
 }
 
+/** Lo que dice el botón que abre un plugin en lo que nombró la IA (T-369), en el chat y en la Bandeja. */
+export const textoDeVer = (nombre: string, plugin: string): string => `Ver ${nombre} en ${plugin}`
+
 /** El id de la sección de un plugin en la barra del proyecto. */
 export function seccionDePlugin(carpeta: string): `plugin:${string}` {
   return `plugin:${carpeta}`
@@ -797,8 +811,11 @@ export interface AvisoPlugin {
   carpeta: string
   nombre: string
   descripcion: string | null
-  /** Los de Iridium al encontrarlo; `propio`, el que da el plugin con `$.avisar`; `apagado`, se apagó solo (PG-I2). */
-  tipo: AvisoEncontrado | 'propio' | 'apagado'
+  /**
+   * Los de Iridium al encontrarlo; `propio`, el que da el plugin con `$.avisar`; `apagado`, se apagó solo (PG-I2);
+   * `sin-abrir` y `no-hay`, no se puede mostrar lo que nombró la IA: está sin prender o no existe (T-369).
+   */
+  tipo: AvisoEncontrado | 'propio' | 'apagado' | 'sin-abrir' | 'no-hay'
   nuevo: string[]
   /** El texto del aviso de un plugin, o el motivo del apagado. */
   texto?: string

@@ -36,8 +36,8 @@ Todo lo que esperás del usuario es una `Q-n`: una decisión, una prueba, un mat
   - una **pantalla**, por la ruta de su maqueta (`diseno/pantallas/tienda.html`): hasta 4;
   - un **sitio** o algo para bajar, con el enlace entero (`https://…`): hasta 3;
   - un **recorrido o un wireframe**, por su sección (`04-ux.md` › F-12): hasta 2;
-  - un **modelo 3D, un sonido o lo que muestra un plugin**: todavía no se ve en la tarjeta. Citá una captura suya y decí en qué sección del proyecto está («en Modelos, la mochila»).
-  Una prueba de algo que se ve lleva siempre una: si pasó por el evaluador, una o dos de sus capturas. El título dice dónde mirar («en la app», «en estas capturas»). El control marca la maqueta o la imagen citada que no está, y la prueba cuyo informe tiene capturas y no muestra ninguna. En una **tarea**, la ruta de una imagen puede ser donde el usuario la tiene que dejar: no se marca.
+  - un **modelo 3D, un sonido o lo que muestra un plugin**, con su enlace y su captura en el mismo renglón: ``[La mochila](plugin:modelos/mochila) (`evidencia/T-12/mochila.png`)``: hasta 6. La tarjeta muestra la captura con un botón que abre el plugin justo ahí; va en el `Contexto:` o en una casilla (`referencias/plugins.md` › Mostrar lo que nombra la IA).
+  Una prueba de algo que se ve lleva siempre una: si pasó por el evaluador, una o dos de sus capturas. El título dice dónde mirar («en la app», «en estas capturas»). El control marca la maqueta, la imagen o el plugin citados que no están, y la prueba cuyo informe tiene capturas y no muestra ninguna. En una **tarea**, la ruta de una imagen puede ser donde el usuario la tiene que dejar: no se marca.
 - El número lo da Iridium (`formatos/codigos.md` › Los números); sin él, es el más alto del proyecto + 1 (mirá los `estado.md` y `respuestas/`). Nunca se reutiliza. Si la pregunta cambia (no una errata), lleva otro número: el viejo puede tener respuesta.
 
 ## Las respuestas: `docs/respuestas/Q-n.md`

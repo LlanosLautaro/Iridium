@@ -74,6 +74,7 @@ import {
 import type { FichaApk } from '../core/apk-proyecto'
 import { comienzoDelDia, DIAS_GUARDADOS } from '../core/arranque'
 import { idDeProyecto } from '../core/celular'
+import { sinCitasDePlugin } from '../core/cita-plugin'
 
 /** Lo que el celular muestra de las preguntas: sin las que están en pausa ni las aprobadas a probar con el uso. */
 const seMuestra = (q: PendienteVista) => !q.enPausa && !q.paraProbar
@@ -518,7 +519,7 @@ const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"
  */
 export const htmlParaCelular = (html: string): string =>
   html
-    .replace(/<span class="mirar-chat">([\s\S]*?)<\/span>/g, (_, imagenes: string) => {
+    .replace(/<span class="mirar-chat(?: en-plugin)?">([\s\S]*?)<\/span>/g, (_, imagenes: string) => {
       const lugares = [...imagenes.matchAll(IMAGEN_DEL_PROYECTO)].map((m) =>
         lugarParaVer(m[0], m[1] ?? '', ''),
       )
@@ -571,7 +572,7 @@ export function seDecideCelular(q: PendienteVista): SeDecideCelular | null {
 
 /** Una casilla en texto: sin las marcas de Markdown que se verían como símbolos. */
 export function sinMarcas(texto: string): string {
-  return texto
+  return sinCitasDePlugin(texto)
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/`([^`]+)`/g, '$1')
     .trim()
@@ -591,14 +592,19 @@ export type VistasParaCelular = ReadonlyMap<string, VistaDeSitio>
  */
 export function citadoCelular(q: PendienteVista, vistas: VistasParaCelular): CitadoCelular | null {
   const c = q.citado
-  if (!c || c.maquetas.length + c.capturas.length + c.sitios.length === 0) return null
+  if (!c) return null
+  // Lo de un plugin, solo su captura: el plugin se abre en la PC (T-369).
+  const capturas = [
+    ...new Set([...c.plugins.flatMap((p) => p.captura ?? []), ...c.capturas].map((x) => x.ruta)),
+  ]
+  if (c.maquetas.length + capturas.length + c.sitios.length === 0) return null
   return {
     maquetas: c.maquetas.map((m) => ({
       nombre: m.nombre,
       falta: m.falta,
       ...(m.falta ? {} : { archivo: m.archivo }),
     })),
-    ...(c.capturas.length > 0 ? { capturas: c.capturas.map((x) => x.ruta) } : {}),
+    ...(capturas.length > 0 ? { capturas } : {}),
     sitios: c.sitios.map((s) => {
       const v = vistas.get(s.url)
       if (v?.tipo !== 'ok') return { url: s.url, sitio: s.sitio }

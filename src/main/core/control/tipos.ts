@@ -33,6 +33,8 @@ export interface ArchivosControl {
     /** Si tiene `plugin.js` y cuál es su parte de fondo (D-373); sin el dato, no se revisa. */
     conCodigo?: boolean
     fondo?: 'fondo.js' | 'fondo.mjs' | null
+    /** Si su código recibe qué mostrar, `$.al('ver', …)` (T-369); sin el dato, no se revisa. */
+    recibeVer?: boolean
   }[]
   /**
    * `.iridium/apk/` (frente Android, T-236): `apk.json` (null si falta) y los nombres de lo que hay en la carpeta; null

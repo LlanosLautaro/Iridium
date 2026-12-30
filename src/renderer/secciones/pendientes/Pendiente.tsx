@@ -21,6 +21,7 @@ import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
 import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { SE_AGRANDA } from '../../ui/seAgranda'
+import { tocarPlugin } from '../proyecto/plugins'
 import { Meta, useCorrida } from '../proyecto/Scripts'
 import { LoCitado } from './Citado'
 import {
@@ -553,7 +554,9 @@ export function Pendiente({
       // Las marcas de la demo (pasos 5 y 7): la pregunta o la prueba sin contestar a la que apunta el globo.
       data-demo={p.estado === 'respondida' ? undefined : /^prueba/i.test(p.tipo) ? 'prueba' : 'pregunta'}
       aria-label={`${p.codigo}: ${p.pregunta}`}
-      onClick={(e) => alTocarEnlace(e, abrirDoc)}
+      onClick={(e) => {
+        if (!tocarPlugin(e, ruta)) alTocarEnlace(e, abrirDoc)
+      }}
     >
       <div className="cab-q">
         <span className="cuenta">{p.codigo}</span>

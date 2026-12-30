@@ -5,6 +5,7 @@ import { NOMBRE_CONECTOR } from '../../compartido/capacidades'
 import { LARGO_NOMBRE_REPO } from '../../compartido/github'
 import { ESTADOS_DESDE_IDEAS } from '../../compartido/ideas'
 import { CHATS_RECORDADOS } from '../../compartido/pestanas-chat'
+import { MAX_QUE_VER } from '../../compartido/plugins'
 import {
   ALTO_CONSOLAS,
   ANCHO_COLUMNA_FRENTES,
@@ -170,6 +171,9 @@ export const IdPieza = z
   .max(60)
 
 /** La huella de lo que pide un plugin, como la calcula `compartido/plugins.ts`. */
+
+/** Lo que se le pide mostrar a un plugin (T-369): un texto corto, sin interpretarlo. */
+export const QueVer = z.string().min(1).max(MAX_QUE_VER)
 
 export const HuellaPlugin = z.string().regex(/^[0-9a-f]{16}$/)
 

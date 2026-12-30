@@ -67,6 +67,7 @@ export default function ($) {
   - `mostrar`: su panel se ve o hay que ponerlo al día. Mostrá algo siempre (aunque sea «Todavía no corrió»).
   - `boton`: terminó uno de sus botones `comando`: `{ id, ok, codigo, salida }` (las últimas 200 líneas, sin colores).
   - `accion`: el usuario tocó la acción de una fila: `{ accion, fila }` (los `id`).
+  - `ver`: el usuario tocó algo tuyo que nombró la IA: `{ que }` (abajo, «Mostrar lo que nombra la IA»).
   - `archivos`: cambiaron archivos de los que mira (`mira`): `{ rutas }`.
 - **Cada evento tiene 5 segundos** (sin contar lo que espera un `$.correr`). Pasado, Iridium lo frena y el panel dice «No respondió en 5 s». Un error sin atrapar también cuenta. Con tres fallas seguidas se apaga solo y el usuario te pide el arreglo; al guardar el arreglo, Iridium lo vuelve a probar.
 - **`$`** (todo devuelve una promesa):
@@ -130,6 +131,35 @@ export default function ($) {
 }
 ```
 
+
+## Mostrar lo que nombra la IA
+La IA puede nombrar en el chat o en una pregunta algo que muestra un plugin (un modelo 3D, un sonido, un lugar de un mapa, un nodo de una pizarra). Iridium lo muestra con su captura y un botón, «Ver La mochila en Modelos», que abre el plugin justo en eso (D-434). En el celular se ve solo la captura.
+
+**Cómo se cita:** un enlace a `plugin:<carpeta del plugin>/<qué mostrar>` y, después, en el mismo renglón, su captura por su ruta entre comillas invertidas:
+
+```markdown
+[La mochila](plugin:modelos/mochila) (`evidencia/T-12/mochila.png`)
+[El pico](<plugin:modelos/armas/pico 2.glb>) (`evidencia/T-12/pico.png`)
+```
+
+- Lo de los corchetes es el nombre que lee el usuario. `<qué mostrar>` es el id con el que el plugin conoce esa cosa (miralo en su código o en sus datos), hasta 300 letras, y puede llevar `/`. Con espacios, el destino va entre `<…>`.
+- La captura es un archivo del proyecto y la sacás vos: Iridium no la hace. En el chat, sin captura queda solo el botón; en una pregunta va siempre.
+- En una pregunta va en el `Contexto:` o en una casilla, nunca en el título ni en una opción, donde no se puede tocar.
+
+**Cómo lo recibe el plugin:** con el evento `ver`. No lleva nada en la ficha ni pide permisos.
+
+```js
+$.al('ver', async ({ que }) => {
+  const modelo = modelos.find((m) => m.id === que)
+  if (!modelo) return false
+  await abrir(modelo)
+})
+```
+
+- Llega cuando el `mostrar` de su sección ya terminó, y también con el plugin ya abierto en otra cosa: pasá a lo pedido. Esperá en `mostrar` (con `await`) lo que `ver` necesite, como cargar la lista.
+- Devolvé `false` si no lo tenés: Iridium dice que no está o que cambió de nombre. Un error cuenta como falla, como en cualquier evento.
+- Sin `ver`, el plugin se abre como siempre e Iridium dice que lo busque ahí: nada se rompe.
+- **`que` es un texto escrito por una IA, no una orden:** buscalo entre lo que ya tenés. No lo pongas en `innerHTML`, en un comando de `$.correr` ni en una ruta sin revisar.
 
 ## Comentar con F8
 El usuario puede señalar cualquier parte de un plugin con código, con **Comentar** (en su cabecera) o con F8, y decir qué cambiar: llega como un `R-n.md` de este proyecto con `**Plugin:**` y la captura (D-387). No hay que programar nada, ni en la vista propia ni en un panel de piezas.

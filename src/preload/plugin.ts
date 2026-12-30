@@ -8,7 +8,8 @@ contextBridge.exposeInMainWorld('iridiumPlugin', {
   pedir: (pedido: unknown) => ipcRenderer.invoke('plugin:pedir', pedido),
   listo: () => ipcRenderer.send('plugin:listo'),
   fallo: (motivo: unknown) => ipcRenderer.send('plugin:fallo', String(motivo).slice(0, 4000)),
-  terminado: (id: number, error: string | null) => ipcRenderer.send('plugin:terminado', id, error),
+  terminado: (id: number, error: string | null, ver: string | null) =>
+    ipcRenderer.send('plugin:terminado', id, error, ver),
   alEvento: (f: (id: number, e: unknown) => void) => {
     ipcRenderer.on('plugin:evento', (_e, id: number, evento: unknown) => f(id, evento))
   },

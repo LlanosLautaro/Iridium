@@ -2,6 +2,7 @@
 // el aviso de que cambió un documento del proyecto (para releer sin perder la posición).
 import { type MouseEvent, useEffect } from 'react'
 import { usarEstado } from '../../estado'
+import { tocarPlugin } from './plugins'
 
 /** Las rutas de Windows llegan con `\` o `/` y con otra caja: se comparan iguales. */
 export function mismaRuta(a: string, b: string): boolean {
@@ -19,10 +20,11 @@ export function rutaEntera(carpeta: string, archivo: string): string {
 }
 
 /**
- * Un clic en un enlace: un código o una cita abren Docs en su sección (un `T-n`, `trabajo.md` en ese ítem: sin Trabajo, D-112); un archivo del proyecto, Archivos; uno de
+ * Un clic en un enlace: algo de un plugin lo abre ahí (T-369); un código o una cita abren Docs en su sección (un `T-n`, `trabajo.md` en ese ítem: sin Trabajo, D-112); un archivo del proyecto, Archivos; uno de
  * internet, el navegador. `arriba`: dónde estaba lo que se lee, para volver ahí con Atrás.
  */
 export function tocarEnlace(e: MouseEvent, ruta: string, arriba?: () => number): void {
+  if (tocarPlugin(e, ruta)) return
   const a = (e.target as HTMLElement).closest('a')
   if (!a) return
   e.preventDefault()

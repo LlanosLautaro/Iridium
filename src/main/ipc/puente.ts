@@ -259,7 +259,14 @@ import { abrirEnNavegador } from '../infra/navegador'
 import { archivoNovedadesProyectos } from '../infra/novedades-proyectos'
 import { darNumero, instruccionNumeros } from '../infra/numeros'
 import { PapeleraLlena } from '../infra/papelera'
-import { ArchivoDePlugins, correrEscondido, DatosDePlugins, gitDePlugin, leerFichas } from '../infra/plugins'
+import {
+  ArchivoDePlugins,
+  correrEscondido,
+  DatosDePlugins,
+  gitDePlugin,
+  leerFichas,
+  nombreDePlugin,
+} from '../infra/plugins'
 import { leerImagenDelPortapapeles, leerTextoCopiado } from '../infra/portapapeles'
 import { existeCarpeta } from '../infra/raiz'
 import type { RedLocal } from '../infra/red-local'
@@ -324,6 +331,7 @@ import {
   PedidoDisenoEsquema,
   PedidoPublicar,
   PedidoResponder,
+  QueVer,
   Ruta,
   RutaAbsoluta,
   RutaArchivo,
@@ -1362,6 +1370,7 @@ export function registrarPuente(s: Servicios): Puente {
   const docs = new Documentos(
     (carpeta) => imagenesDocs.de(carpeta),
     (carpeta) => imagenesDocs.mirar(carpeta),
+    (carpeta) => (plugin) => nombreDePlugin(carpeta, plugin),
   )
 
   // Hasta dónde se miró Novedades en cada proyecto (T-214); lo que muestra sale del arranque.
@@ -2957,6 +2966,9 @@ export function registrarPuente(s: Servicios): Puente {
     confirmaciones.get(id)?.(si === true)
     confirmaciones.delete(id)
   })
+  ipcMain.handle(CANALES.verEnPlugin, async (_, ruta: unknown, carpeta: unknown, que: unknown) =>
+    plugins ? plugins.ver(await proyecto(ruta), CarpetaPlugin.parse(carpeta), QueVer.parse(que)) : 'apagado',
+  )
   ipcMain.handle(CANALES.reintentarPlugin, async (_, ruta: unknown, carpeta: unknown) =>
     plugins?.reintentar(await proyecto(ruta), CarpetaPlugin.parse(carpeta)),
   )

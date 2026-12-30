@@ -154,3 +154,7 @@ La tarjeta de una pregunta muestra, en la PC y en el celular, las imágenes del 
 ## 2026-12-28 — Lo que investigó un proyecto se suma a la biblioteca
 Solo si: docs/research
 La IA de cualquier proyecto suma y corrige entradas de la biblioteca con `biblioteca_guardar` (D-435; la skill `biblioteca` › Sumar y corregir). Mirá los títulos de `docs/research/`: si hay una investigación que le ahorraría trabajo a otro proyecto y la biblioteca todavía no la tiene (`biblioteca_buscar`), sumala, de a una por tema, sin lo que es solo de este proyecto y sin nada privado, con sus enlaces en `**Fuente:**` y ` · sin probar` o ` · probada en un proyecto`. No investigues nada nuevo para esto ni borres lo del proyecto. Si no hay ninguna así, no cambies nada.
+
+## 2026-12-29 — Un plugin se abre en lo que nombra la IA
+Solo si: .iridium/plugins
+La IA cita algo que muestra un plugin con `[La mochila](plugin:modelos/mochila)` y su captura en el mismo renglón, y el usuario lo abre justo ahí desde el chat o desde la pregunta (D-434; `referencias/plugins.md` › Mostrar lo que nombra la IA). Una sola vez, por cada plugin del proyecto que muestra varias cosas entre las que se elige (modelos, sonidos, lugares de un mapa, nodos): sumale el evento `ver`, que recibe el id y pasa a eso, o devuelve `false` si no lo tiene. Uno que muestra una sola cosa, o solo botones, queda como está. Después repasá las `Q-n` abiertas que nombran algo de un plugin: citalo así en su `Contexto:`, sin cambiar lo que se pregunta. Si ningún plugin es así, no cambies nada.

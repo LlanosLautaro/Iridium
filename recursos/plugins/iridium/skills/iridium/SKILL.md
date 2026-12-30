@@ -183,7 +183,7 @@ El usuario comenta la interfaz con F8. Leé los abiertos al empezar y resolvelos
 La tarjeta sale de `.proyecto.json` en la raíz: obligatorios, `version` (1) y `estado` (`idea`, `en-desarrollo`, `en-uso`, `pausado`, `descontinuado`, `en-rescate`, `para-eliminar`). El usuario también la cambia desde Iridium: releela antes de tocarla y dejá los campos que no conozcas. Entero: `formatos/ficha.md`.
 
 ### Los plugins: `.iridium/plugins/`
-Un plugin suma a Iridium una sección propia del proyecto, con sus botones y, con código, un panel y avisos. Se escribe cuando el usuario lo pide, con `referencias/plugins.md` leído antes.
+Un plugin suma a Iridium una sección propia del proyecto, con sus botones y, con código, un panel y avisos. Se escribe cuando el usuario lo pide, con `referencias/plugins.md` leído antes. Algo que muestra un plugin se cita, en el chat y en una pregunta, ``[La mochila](plugin:modelos/mochila) (`evidencia/mochila.png`)``: se ve la captura y un botón que lo abre ahí.
 
 ### Las novedades del framework: `novedades.md`
 Lo que un cambio del framework les pide a los proyectos que ya lo siguen. Si te llega el pedido de ponerte al día, o si cambiás el framework: `formatos/novedades.md`.

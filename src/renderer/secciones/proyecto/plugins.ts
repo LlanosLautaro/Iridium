@@ -1,7 +1,7 @@
 // Los plugins de cada proyecto en la ventana (frente Plugins, PG-I1): la última lista que mandó el proceso principal,
 // los avisos de lo que aparece (W-4) y el «Prender» que un aviso pide abrir en Ajustes. Lo usan la barra, la vista del
 // proyecto, Ajustes › Este proyecto y los avisos.
-import { useEffect, useState } from 'react'
+import { type MouseEvent, useEffect, useState } from 'react'
 import { create } from 'zustand'
 import {
   type AvisoPlugin,
@@ -9,12 +9,22 @@ import {
   PANEL_VACIO,
   type PanelPluginVista,
   type PluginVista,
+  palabraDeEstado,
+  type ResultadoVer,
+  seccionDePlugin,
 } from '../../../compartido/plugins'
 import type { SeccionProyecto } from '../../estado'
-import { usarEstado, vistaDe } from '../../estado'
+import { tarjetaDe, usarEstado, vistaDe } from '../../estado'
 
 interface AvisoConId extends AvisoPlugin {
   id: number
+}
+
+/** Lo que nombró la IA y se tocó, para el plugin que lo muestra (T-369). */
+interface PedidoVer {
+  que: string
+  /** Cómo lo llamó la IA. */
+  nombre: string
 }
 
 interface EstadoPlugins {
@@ -26,6 +36,14 @@ interface EstadoPlugins {
   confirmaciones: ConfirmarPlugin[]
   /** Cuántas veces el anfitrión cerró la vista propia de cada plugin (`<ruta>|<carpeta>`): cambia y se vuelve a montar. */
   montajes: Record<string, number>
+  /** Lo que cada plugin tiene que mostrar cuando su sección esté lista (`<ruta>|<carpeta>`, T-369). */
+  porVer: Record<string, PedidoVer>
+  /** Lo último que no pudo mostrar cada uno, para decirlo en su sección. */
+  sinVer: Record<string, { nombre: string; motivo: 'no-sabe' | 'no-esta' }>
+  pedirVer(clave: string, p: PedidoVer): void
+  /** Saca el pedido para mandarlo; false si ya lo tomó otro. */
+  tomarVer(clave: string, p: PedidoVer): boolean
+  ponerSinVer(clave: string, s: { nombre: string; motivo: 'no-sabe' | 'no-esta' } | null): void
   pedirConfirmar(c: ConfirmarPlugin): void
   responderConfirmar(id: number, si: boolean): void
   remontar(ruta: string, carpeta: string): void
@@ -37,12 +55,35 @@ interface EstadoPlugins {
 
 let siguiente = 1
 
-export const usarPlugins = create<EstadoPlugins>((set) => ({
+function sinClave<T>(r: Record<string, T>, clave: string): Record<string, T> {
+  const { [clave]: _, ...resto } = r
+  return resto
+}
+
+export const usarPlugins = create<EstadoPlugins>((set, get) => ({
   porRuta: {},
   avisos: [],
   abrirEnAjustes: null,
   confirmaciones: [],
   montajes: {},
+  porVer: {},
+  sinVer: {},
+  pedirVer: (clave, p) =>
+    set((s) => ({
+      porVer: { ...s.porVer, [clave]: p },
+      sinVer: sinClave(s.sinVer, clave),
+      // Ya se puede abrir: el aviso de que no se podía sobra.
+      avisos: s.avisos.filter(
+        (a) => !((a.tipo === 'sin-abrir' || a.tipo === 'no-hay') && `${a.ruta}|${a.carpeta}` === clave),
+      ),
+    })),
+  tomarVer: (clave, p) => {
+    if (get().porVer[clave] !== p) return false
+    set((s) => ({ porVer: sinClave(s.porVer, clave) }))
+    return true
+  },
+  ponerSinVer: (clave, v) =>
+    set((s) => ({ sinVer: v ? { ...s.sinVer, [clave]: v } : sinClave(s.sinVer, clave) })),
   pedirConfirmar: (c) => set((s) => ({ confirmaciones: [...s.confirmaciones, c] })),
   responderConfirmar: (id, si) => {
     window.iridium.responderConfirmarPlugin(id, si)
@@ -172,4 +213,80 @@ export function verPlugin(a: Pick<AvisoPlugin, 'ruta' | 'carpeta'>, prendido: bo
   }
   usarPlugins.getState().pedirAjustes({ ruta: a.ruta, carpeta: a.carpeta })
   e.abrirAjustes('proyecto')
+}
+
+/**
+ * Abre el plugin en lo que nombró la IA (T-369): su sección queda delante y, cuando está lista, lo recibe. Si no está o
+ * no está prendido, lo dice un aviso y no se cambia de sección.
+ */
+export async function abrirEnPlugin(
+  ruta: string,
+  carpeta: string,
+  que: string,
+  nombre: string,
+): Promise<void> {
+  const { avisar, pedirVer } = usarPlugins.getState()
+  const proyecto = tarjetaDe(usarEstado.getState().lista, ruta)?.nombre ?? ruta.split(/[\\/]/).pop() ?? ruta
+  const p = carpeta ? (await leerPlugins(ruta)).find((x) => x.carpeta === carpeta) : undefined
+  const base = { ruta, carpeta, descripcion: null, nuevo: [] }
+  if (!p) {
+    avisar({
+      ...base,
+      nombre: `No se puede abrir ${nombre}`,
+      tipo: 'no-hay',
+      texto: carpeta
+        ? `${proyecto} no tiene un plugin «${carpeta}».`
+        : 'La IA lo citó mal: no dice en qué plugin está. Pídele que lo cite de nuevo.',
+    })
+    return
+  }
+  if (p.estado !== 'prendido') {
+    avisar({
+      ...base,
+      nombre: `No se puede abrir ${nombre}`,
+      tipo: 'sin-abrir',
+      texto: `Está en el plugin ${p.nombre}, que no está prendido (${palabraDeEstado(p)}).`,
+    })
+    return
+  }
+  pedirVer(`${ruta}|${carpeta}`, { que, nombre })
+  const e = usarEstado.getState()
+  if (e.seccion !== 'proyecto' || e.proyectoAbierto !== ruta) e.abrirProyecto(ruta)
+  e.abrirSeccion(ruta, seccionDePlugin(carpeta))
+}
+
+/**
+ * Un clic en lo que la IA nombró de un plugin (su enlace o su botón, en el HTML del chat, de una pregunta o de un
+ * documento). true si era eso. En la conversación de un frente en paralelo, `ruta` es la de su copia: el plugin que se
+ * abre es el del proyecto a la vista.
+ */
+export function tocarPlugin(e: MouseEvent, ruta: string): boolean {
+  const t = (e.target as HTMLElement).closest<HTMLElement>('[data-plugin][data-que], a[data-plugin]')
+  if (!t) return false
+  e.preventDefault()
+  const s = usarEstado.getState()
+  const donde = (s.seccion === 'proyecto' ? s.proyectoAbierto : null) ?? ruta
+  const { plugin = '', que = '', nombre } = t.dataset
+  void abrirEnPlugin(donde, plugin, que, nombre ?? t.textContent ?? que)
+  return true
+}
+
+/**
+ * Le manda al plugin lo que tiene que mostrar, cuando su sección está lista (T-369). Va después de `usePanelPlugin`: el
+ * `mostrar` sale primero. Lo que no pudo mostrar queda para decirlo en su sección.
+ */
+export function useVerEnPlugin(ruta: string, carpeta: string, listo: boolean): void {
+  const clave = `${ruta}|${carpeta}`
+  const pedido = usarPlugins((s) => s.porVer[clave])
+  useEffect(() => {
+    if (!pedido || !listo || !usarPlugins.getState().tomarVer(clave, pedido)) return
+    void window.iridium
+      .verEnPlugin(ruta, carpeta, pedido.que)
+      .catch((): ResultadoVer => 'fallo')
+      .then((r) => {
+        // Si mientras tanto se tocó otra cosa, manda la nueva.
+        if ((r === 'no-sabe' || r === 'no-esta') && !usarPlugins.getState().porVer[clave])
+          usarPlugins.getState().ponerSinVer(clave, { nombre: pedido.nombre, motivo: r })
+      })
+  }, [pedido, listo, clave, ruta, carpeta])
 }

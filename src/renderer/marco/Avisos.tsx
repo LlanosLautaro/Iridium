@@ -360,6 +360,8 @@ function AvisoDePlugin({ a }: { a: AvisoDePluginVista }) {
   const propio = a.tipo === 'propio'
   // El de sumado y el de un plugin se van solos (W-4); el de nuevo, pide más y apagado esperan a que los toques.
   const seVa = sumado || propio
+  // Lo que nombró la IA y no se puede abrir (T-369).
+  const sinVer = a.tipo === 'sin-abrir' || a.tipo === 'no-hay'
   useEffect(() => {
     if (!seVa || encima || !enUso) return
     const t = setTimeout(() => quitar(a.id), DURA_MS.otro)
@@ -373,13 +375,15 @@ function AvisoDePlugin({ a }: { a: AvisoDePluginVista }) {
         ? `${a.nombre} · ${nombre}`
         : a.tipo === 'apagado'
           ? `${a.nombre} se apagó: falló 3 veces seguidas`
-          : `${a.nombre} pide más`
+          : sinVer
+            ? a.nombre
+            : `${a.nombre} pide más`
   const detalle =
     a.tipo === 'nuevo'
       ? `${a.nombre}${a.descripcion ? `: ${a.descripcion}` : ''}`
       : a.tipo === 'pide-mas'
         ? `${nombre}: ${a.nuevo.join('; ')}`
-        : a.tipo === 'propio' || a.tipo === 'apagado'
+        : a.tipo === 'propio' || a.tipo === 'apagado' || sinVer
           ? (a.texto ?? null)
           : a.descripcion
   const estado =
@@ -445,16 +449,18 @@ function AvisoDePlugin({ a }: { a: AvisoDePluginVista }) {
             Pedir arreglo
           </button>
         )}
-        <button
-          type="button"
-          className="boton principal chico"
-          onClick={() => {
-            quitar(a.id)
-            verPlugin(a, sumado || propio)
-          }}
-        >
-          Ver
-        </button>
+        {a.tipo !== 'no-hay' && (
+          <button
+            type="button"
+            className="boton principal chico"
+            onClick={() => {
+              quitar(a.id)
+              verPlugin(a, sumado || propio)
+            }}
+          >
+            {a.tipo === 'sin-abrir' ? 'Ver en Ajustes' : 'Ver'}
+          </button>
+        )}
       </div>
     </div>
   )

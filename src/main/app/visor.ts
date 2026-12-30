@@ -108,6 +108,7 @@ export class DocumentosProyecto {
     readonly carpeta: string,
     private readonly direccion: DireccionDe,
     private readonly mirar: (ruta: string) => ParaMirar | null = () => null,
+    private readonly plugin: (carpeta: string) => string | null = () => null,
   ) {}
 
   /**
@@ -301,7 +302,9 @@ export class DocumentosProyecto {
 
   /** Un mensaje de la IA: como `html`, con las imágenes y las maquetas que nombra en chico debajo (T-322). */
   htmlDelChat(texto: string): string {
-    return texto.trim() === '' ? '' : renderizar(texto, { ...this.entorno('', false), mirar: this.mirar })
+    return texto.trim() === ''
+      ? ''
+      : renderizar(texto, { ...this.entorno('', false), mirar: this.mirar, plugin: this.plugin })
   }
 
   private entorno(ruta: string, preguntas: boolean): EntornoRender {
@@ -409,6 +412,11 @@ export class DocumentosProyecto {
   imagenCitada(ruta: string): ParaMirar | null {
     const p = this.mirar(ruta) ?? this.mirar(`docs/${ruta}`)
     return p && !p.maqueta ? p : null
+  }
+
+  /** Cómo se llama un plugin del proyecto (T-369); si no está, su carpeta: al tocarlo se dice que no hay. */
+  nombreDePlugin(carpeta: string): string {
+    return this.plugin(carpeta) ?? carpeta
   }
 
   /** Un tramo en línea (el contexto de una pregunta) con los códigos y las citas como enlaces. */

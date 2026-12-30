@@ -199,6 +199,7 @@ const api: ApiIridium = {
     ipcRenderer.send(CANALES.pluginALaVista, ruta, carpeta, aLaVista),
   accionPlugin: (ruta, carpeta, accion, fila) =>
     ipcRenderer.invoke(CANALES.accionPlugin, ruta, carpeta, accion, fila),
+  verEnPlugin: (ruta, carpeta, que) => ipcRenderer.invoke(CANALES.verEnPlugin, ruta, carpeta, que),
   reintentarPlugin: (ruta, carpeta) => ipcRenderer.invoke(CANALES.reintentarPlugin, ruta, carpeta),
   alCambiarPanelPlugin: (f) =>
     escuchar<{ ruta: string; carpeta: string; panel: PanelPluginVista }>(CANALES.panelPluginCambio, f),

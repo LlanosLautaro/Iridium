@@ -18,6 +18,7 @@ import type {
 import { type Borrador, borradorVacio, PROVISIONAL, tieneAlgo } from '../../compartido/respuestas'
 import { tipoDeFicha } from '../../compartido/tipos-proyecto'
 import type { ContenidoDocumento, ScriptVista } from '../../compartido/visor'
+import { citasDePlugin, sinCitasDePlugin } from '../core/cita-plugin'
 import {
   capturasCitadas,
   dibujoDe,
@@ -357,12 +358,29 @@ async function disenoDe(ruta: string, d: DocumentosProyecto): Promise<DisenoDelP
  */
 function citadoDe(
   d: DocumentosProyecto,
-  textos: string[],
+  conCitas: string[],
   documento: string,
   propio: string,
   diseno: DisenoDelProyecto,
   yaSeVe: (ruta: string, ancla: string) => boolean = () => false,
 ): CitadoAVista {
+  // Lo de un plugin va con su captura, que no se repite con las demás (T-369).
+  const plugins: CitadoAVista['plugins'] = []
+  for (const c of conCitas.flatMap(citasDePlugin)) {
+    if (plugins.length >= TOPE_CAPTURAS_CITADAS) break
+    if (plugins.some((x) => x.carpeta === c.carpeta && x.que === c.que)) continue
+    const p = capturasCitadas([c.resto])
+      .map((r) => d.imagenCitada(r))
+      .find((x) => x !== null)
+    plugins.push({
+      carpeta: c.carpeta,
+      que: c.que,
+      nombre: c.nombre,
+      plugin: d.nombreDePlugin(c.carpeta),
+      captura: p ? { ruta: p.ruta, src: p.src } : null,
+    })
+  }
+  const textos = conCitas.map(sinCitasDePlugin)
   const maquetas = maquetasCitadas(textos)
     .filter((archivo) => diseno.juego || !esCaptura(archivo))
     .slice(0, TOPE_MAQUETAS)
@@ -375,6 +393,7 @@ function citadoDe(
   for (const cual of capturasCitadas(textos)) {
     const p = capturas.length < TOPE_CAPTURAS_CITADAS ? d.imagenCitada(cual) : null
     if (!p || capturas.some((x) => x.ruta === p.ruta)) continue
+    if (plugins.some((x) => x.captura?.ruta === p.ruta)) continue
     // Una captura del juego ya va con las maquetas (T-347).
     if (diseno.juego && /^docs\/diseno\/app-hoy\/[^/]+$/i.test(p.ruta)) continue
     capturas.push({ ruta: p.ruta, src: p.src })
@@ -400,7 +419,7 @@ function citadoDe(
   const sitios = sitiosCitados(textos)
     .slice(0, TOPE_SITIOS)
     .map((url) => ({ url, sitio: sitioDe(url) }))
-  return { maquetas, capturas, dibujos, sitios }
+  return { maquetas, capturas, plugins, dibujos, sitios }
 }
 
 /**

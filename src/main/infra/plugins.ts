@@ -3,6 +3,7 @@
 // prendido de esta PC en los datos de Iridium.
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { copyFile, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import {
@@ -17,7 +18,9 @@ import {
   firmaDe,
   type GitDePlugin,
   LINEAS_CORRER,
+  leerFicha,
   MAX_GUARDADO,
+  NOMBRE_CARPETA,
   TIEMPO_CORRER_MS,
   ultimasLineas,
 } from '../../compartido/plugins'
@@ -33,6 +36,8 @@ export interface FichaEnDisco {
   conCodigo: boolean
   /** Su parte de fondo con Node (D-373): `fondo.js` o `fondo.mjs`, o null si no tiene. */
   fondo: ArchivoFondo | null
+  /** Su código recibe qué mostrar, `$.al('ver', …)` (T-369): lo mira el control. */
+  recibeVer?: boolean
   /** La firma de su ficha y su código (PG-I2): si cambia, se recarga y uno apagado solo vuelve a probar. */
   firma: string
 }
@@ -81,10 +86,24 @@ export async function leerFichas(proyecto: string): Promise<FichaEnDisco[]> {
       texto,
       conCodigo: await existe(join(carpeta, 'plugin.js')),
       fondo,
+      recibeVer: codigo.some((x) => /\bal\(\s*(['"`])ver\1/.test(x)),
       firma: firmaDe([texto ?? '', ...codigo]),
     })
   }
   return r.sort((a, b) => a.carpeta.localeCompare(b.carpeta))
+}
+
+/** Cómo se llama un plugin del proyecto, por su carpeta (T-369); null si no está o no carga. En el momento, para el chat. */
+export function nombreDePlugin(proyecto: string, carpeta: string): string | null {
+  if (!NOMBRE_CARPETA.test(carpeta)) return null
+  try {
+    const l = leerFicha(
+      readFileSync(join(proyecto, ...CARPETA_PLUGINS.split('/'), carpeta, ARCHIVO_FICHA), 'utf8'),
+    )
+    return l.tipo === 'ok' ? l.ficha.nombre : l.nombre
+  } catch {
+    return null
+  }
 }
 
 /** Hasta cuántas entradas del reflog se miran para saber qué trajo un commit (las más viejas, primero). */
