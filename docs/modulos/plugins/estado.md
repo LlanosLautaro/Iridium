@@ -90,6 +90,19 @@
 
 - **Comentar un elemento (2026-12-23, avance solo, T-300, D-387):** criterios (se escribieron después de construir, no antes como pide la guía; el evaluador los recibió sin saber cómo se hizo): el botón y F8, el comentario en el proyecto del plugin con su elemento y su captura, lo mismo en un panel de piezas, el clic que no llega al plugin, el borrador, el plugin que no puede prender el modo, Revisión que abre su sección y Enviar ahora. `main/plugins/comentar.ts` mete el selector de la extensión en un mundo aislado de la vista propia; en las piezas, la sección dice de quién es; `Revision.comentarioDePlugin` guarda. **Encontrado por el evaluador y arreglado:** un plugin que escuchaba primero en la ventana veía el clic que señala, y podía apagar el modo con un Esc inventado; ahora Iridium escucha antes y solo valen los gestos de verdad. **Queda así:** el código de un plugin puede enterarse de las teclas que escribes en la tarjeta sobre él (el comentario ya queda en su proyecto, donde podría leerlo). Pruebas: `tests/t300-comentar-plugin.test.ts` y `tests/e2e/t300-comentar-plugin.spec.ts`.
 
+### Ver en un plugin lo que nombra la IA (2026-12-29, E-97, T-369, D-434)
+Criterios, escritos antes de construir:
+1. En el chat, si la IA cita algo de un plugin con su captura, debajo del renglón se ven la captura y un botón que dice qué abre y en qué plugin; la captura se agranda al tocarla.
+2. En una pregunta de la Bandeja se ven la misma captura y el mismo botón, sin repetir la captura aparte.
+3. El botón abre la sección del plugin (vista propia) justo en lo nombrado, con su sección cerrada, y también si ya estaba abierta en otra cosa.
+4. Lo mismo con un plugin que muestra piezas de Iridium.
+5. Con el plugin apagado, el botón lo dice y ofrece ir a prenderlo; con uno que no existe en el proyecto, lo dice. Nada se rompe ni cambia de sección.
+6. Un plugin viejo, que no recibe nada, se abre igual que siempre y una línea dice que lo busques ahí; no cuenta como falla.
+7. Si lo nombrado ya no está en el plugin, se abre y una línea lo dice.
+8. Una cita mal escrita en una pregunta la marca el control y dice cómo se escribe; en el chat no rompe el mensaje.
+9. Una cita con código adentro (HTML, comillas, una ruta que sale del proyecto) llega al plugin como texto: no corre nada ni lee afuera de sus permisos.
+10. En el celular, en el chat y en la pregunta, se ve la captura sin el botón y sin restos de la cita.
+
 ## Calidad (paso 8, 2026-12-04)
 **Historias.** PG-H1 a PG-H7 tienen su prueba desde PG-I1 y PG-I2 (`tests/plugins.test.ts`, `tests/plugins-codigo.test.ts`, `tests/e2e/pg1-plugins.spec.ts` y `pg2-plugins.spec.ts`); lo que solo se ve con el uso, en Q-389 y Q-390.
 
