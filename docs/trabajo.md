@@ -2214,3 +2214,7 @@ Lo contaste en el chat el 2026-12-30: la IA nombra un script y tienes que ir a b
 ## T-401 — Cada pregunta trae lo que hace falta
 Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
+
+## T-404 — La pestaña del proyecto dice si espera un turno
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-399
+Lo vio el evaluador de T-399; no lo causó ese cambio. Si lo único que espera una IA es su turno (la carpeta, el motor o las pruebas), su pestaña del chat dice que espera, pero la del proyecto, arriba, no: muestra solo la cuenta de preguntas o nada. La cuenta común (`compartido/avanzando.ts`) suma los programas y lo de fondo, no los turnos; hay que sumarlos ahí para que la pestaña, la tarjeta de Inicio y la barra de abajo digan lo mismo (D-445, D-449). Informe: `evidencia/T-399.md`.
