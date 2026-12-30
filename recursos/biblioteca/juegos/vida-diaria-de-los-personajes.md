@@ -7,7 +7,7 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-30
 
-**Qué está probado:** nada se midió en un juego propio. Cada dato dice de dónde sale: **código** (leído en código publicado o en una reconstrucción hecha por aficionados, que puede no ser igual al original), **equipo** (lo contó quien hizo el juego), **oficial** (una nota de la empresa), **estudio** (un trabajo académico), **prensa** (una nota o análisis de otro), **comunidad** (una wiki de jugadores), **deducción** (nuestra). Cómo decide un personaje (estados, árboles, utilidad, planificar) está en [La IA de los personajes](juegos/ia-de-personajes.md); cómo pelea, en [La IA de combate](juegos/ia-de-combate.md). Acá va lo que hace el resto del día.
+**Qué está probado:** nada se midió en un juego propio. Cada dato dice de dónde sale: **código** (leído en código publicado o en una reconstrucción hecha por aficionados, que puede no ser igual al original), **equipo** (lo contó quien hizo el juego), **oficial** (una nota de la empresa), **estudio** (un trabajo académico), **prensa** (una nota o análisis de otro), **comunidad** (una wiki de jugadores), **enciclopedia** (Wikipedia), **deducción** (nuestra). Cómo decide un personaje (estados, árboles, utilidad, planificar) está en [La IA de los personajes](juegos/ia-de-personajes.md); cómo pelea, en [La IA de combate](juegos/ia-de-combate.md). Acá va lo que hace el resto del día.
 
 ## En corto
 - **Se cree lo que se ve hacer,** no lo que el personaje «tiene dentro» (**deducción**).
@@ -109,13 +109,18 @@ Tres salidas (**deducción** sobre los casos):
 - **Cuántos importan:** los que el jugador puede nombrar o necesitar. El resto se ve como gente (**deducción**). *Origins* lo dice así: no hay misión propia para cada uno, y miles cuentan su vida sin hablar (**oficial**).
 
 ## Juegos comparados
-Las tres primeras filas salen del código; de los otros no leímos código y van con lo que se publicó.
+**Leídos en su código:**
 
 | Juego (marca) | Cuántos personajes (según su marca) | Horarios o estados (según su marca) | Cada cuánto decide o se actualiza (según su marca) |
 |---|---|---|---|
 | *Ultima VII*, 2D (**código**, **comunidad**) | La tabla de horarios tiene [256 lugares](https://www.wiki.ultimacodex.com/wiki/Ultima_VII_internal_formats_%E2%80%93_SCHEDULE.DAT) | 8 tramos de 3 h; hasta 8 cambios por persona | Al cambiar la hora del juego, y al terminar cada acción |
 | *OpenRCT2*, parque (**código**) | No hallado | Sin horario: necesidades | 40 pasos por segundo; cada visitante repasa lo suyo [cada 128 pasos (3,2 s)](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/entity/Peep.cpp), elige y piensa cada 512 (12,8 s) y anota hambre, sed o cansancio cada 1.024 (25,6 s); guarda 5 pensamientos |
 | *CorsixTH*, hospital (**código**) | No hallado | Sin horario: necesidades y humor | La sed y el humor se repasan [una vez por día del juego](https://github.com/CorsixTH/CorsixTH/blob/master/CorsixTH/Lua/entities/humanoids/patient.lua) |
+
+**No leídos en código:** lo que publicó la empresa, contó el equipo o analizó la prensa, sin medir.
+
+| Juego (marca) | Cuántos personajes (según su marca) | Horarios o estados (según su marca) | Cada cuánto decide o se actualiza (según su marca) |
+|---|---|---|---|
 | *Assassin's Creed Origins* (**oficial**) | «Miles» | Metas propias según la hora | Cuadro, cuadro por medio, 1 s o 5–15 s según distancia |
 | *Hitman* 2016 (**prensa**) | [Más de 1.000 de multitud y más de 300 con conducta completa](https://gamedeveloper.com/design/the-ai-of-hitman-2016-) | La multitud: quieto, caminando o esperando paso | Los lejanos, menos seguido |
 | *Watch Dogs: Legion* (**oficial**) | Todos los de la ciudad: «millones» | Un horario generado para cada uno | No publicado |
