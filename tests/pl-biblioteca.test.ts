@@ -13,7 +13,13 @@ import {
   revisarBiblioteca,
 } from '../src/main/core/biblioteca'
 import { correrControl } from '../src/main/core/control'
-import { buscarEntradas, valePara } from '../src/main/core/mcp-iridium'
+import {
+  buscarEntradas,
+  type EntradaParaIa,
+  puedenFaltar,
+  textoDeBusqueda,
+  valePara,
+} from '../src/main/core/mcp-iridium'
 
 const SKILLS = join('recursos', 'plugins', 'iridium', 'skills')
 const MARCO = join(SKILLS, 'iridium')
@@ -340,6 +346,85 @@ describe('la biblioteca de Iridium', () => {
     expect(primera('rios')).toEqual(primera('ríos'))
     for (const e of entradas.filter((x) => x.ruta.startsWith('juegos/')))
       expect(valePara(e.para, 'app'), e.ruta).toBe(false)
+  })
+
+  describe('la búsqueda con casi todas las palabras (T-380)', () => {
+    const reales: EntradaParaIa[] = enOrden(entradasReales).map((e) => {
+      const { titulo, clase, para, seAplica, resumen } = leerEntrada(e.texto)
+      return { ruta: e.ruta, titulo: titulo ?? '', clase, para, seAplica, resumen, texto: e.texto }
+    })
+    const inventada = (ruta: string, titulo: string, para = 'todos', cuerpo = ''): EntradaParaIa => ({
+      ruta,
+      titulo,
+      clase: 'guía',
+      para,
+      seAplica: null,
+      resumen: null,
+      texto: `# ${titulo}\n\n${cuerpo}`,
+    })
+    const fichas = (t: string) => [...t.matchAll(/^- `(.*?)`/gm)].map((m) => m[1])
+    const rutas = (es: EntradaParaIa[], q: string, tipo: string) => fichas(textoDeBusqueda(es, q, tipo))
+
+    it('«paleta de colores» trae la guía de estilos, que no dice «paleta»', () => {
+      expect(rutas(reales, 'paleta de colores', 'app')).toContain('diseno/estilos.md')
+    })
+
+    it('primero las que tienen todas las palabras; después, y dicho, las que tienen casi todas', () => {
+      const es = [
+        inventada('desarrollo/a.md', 'El faro y el faro'),
+        inventada('desarrollo/b.md', 'Otra cosa', 'todos', 'un faro rojo'),
+        inventada('desarrollo/c.md', 'Nada que ver'),
+      ]
+      const t = textoDeBusqueda(es, 'faro rojo', 'app')
+      expect(fichas(t)).toEqual(['desarrollo/b.md', 'desarrollo/a.md'])
+      const aviso = t.indexOf('Con casi todas las palabras')
+      expect(aviso).toBeGreaterThan(t.indexOf('desarrollo/b.md'))
+      expect(aviso).toBeLessThan(t.indexOf('desarrollo/a.md'))
+      // Sin ninguna con todas, también se dice.
+      expect(textoDeBusqueda(es, 'faro azul', 'app')).toMatch(/^Ninguna tiene todas las palabras/)
+      expect(buscarEntradas(es, 'rojo')).toHaveLength(1)
+    })
+
+    it('cuántas palabras pueden faltar: ninguna de una, una de hasta cinco, dos de seis', () => {
+      expect([1, 2, 3, 5, 6, 9].map(puedenFaltar)).toEqual([0, 1, 1, 1, 2, 3])
+    })
+
+    it('en una app, las de juegos no les quitan lugar a las que valen y se nombran aparte', () => {
+      const es = [
+        ...Array.from({ length: 12 }, (_, i) =>
+          inventada(`juegos/j${i}.md`, 'El faro rojo', 'juego · escritorio'),
+        ),
+        inventada('desarrollo/a.md', 'Otra cosa', 'app, herramienta', 'un faro rojo'),
+        inventada('desarrollo/b.md', 'Un faro', 'app, herramienta'),
+      ]
+      const t = textoDeBusqueda(es, 'faro rojo', 'app')
+      expect(fichas(t)).toEqual(['desarrollo/a.md', 'desarrollo/b.md'])
+      const linea = t.split('\n').find((l) => l.startsWith('Solo para juegos, NO valen')) ?? ''
+      expect(linea.match(/juegos\/j\d+/g)).toHaveLength(12)
+      // En un juego siguen arriba, y las que no entran se nombran.
+      const enJuego = textoDeBusqueda(es, 'faro rojo', 'juego')
+      expect(fichas(enJuego)).toEqual(Array.from({ length: 8 }, (_, i) => `juegos/j${i}.md`))
+      expect(enJuego).not.toMatch(/Solo para juegos/)
+      expect(enJuego).toMatch(/Quedan 5 más que coinciden: .*desarrollo\/a/)
+      expect(enJuego).toMatch(/Queda 1 más con casi todas las palabras: desarrollo\/b\./)
+      // Si solo hay de juegos, se muestran, con su marca.
+      const solas = textoDeBusqueda(es.slice(0, 3), 'faro', 'app')
+      expect(fichas(solas)).toHaveLength(3)
+      expect(solas).toMatch(/NO vale para este tipo/)
+    })
+
+    it('con la Biblioteca de verdad: «sonido» en una app no muestra juegos; en un juego, sí', () => {
+      const app = rutas(reales, 'sonido', 'app')
+      expect(app.length).toBeGreaterThan(0)
+      expect(app.filter((r) => r?.startsWith('juegos/'))).toEqual([])
+      expect(rutas(reales, 'sonido', 'juego')[0]).toBe('juegos/sonido.md')
+    })
+
+    it('sin texto sale el índice entero, y una palabra sola sigue exacta', () => {
+      for (const tipo of ['app', 'juego']) expect(rutas(reales, '', tipo)).toEqual(reales.map((e) => e.ruta))
+      for (const q of ['ueba', 'torio', 'zzzz'])
+        expect(textoDeBusqueda(reales, q, 'app'), q).toMatch(/^La biblioteca no tiene entradas sobre/)
+    })
   })
 
   it('la guía de sonidos trae su medidor, que corre en la PC y se pide por su ruta (T-370)', () => {

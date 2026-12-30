@@ -189,6 +189,15 @@
 | PL-I26 | Cerrar lo que quedó de escribir en la Biblioteca (T-372, E-87) | hecho |
 
 ## Log de iteraciones
+### PL-I27 — La búsqueda con casi todas las palabras (2026-12-29, T-380, E-95)
+**Criterios (escritos antes de construir):**
+1. Diez búsquedas reales sobre una copia de la Biblioteca de verdad, con la entrada que tiene que salir, fijadas antes de medir: ninguna que andaba empeora. En una app: «paleta de colores» (`diseno/estilos.md`), «actualizar la app» (`recetas/actualizacion-en-esta-pc.md`), «guardar contraseñas en Windows» (`desarrollo/datos-privados-en-windows.md`), «pruebas sin ventanas» (`recetas/pruebas-sin-ventanas.md`), «animaciones de la interfaz» (`diseno/movimiento.md`), «sincronizar el celular con la PC» (`desarrollo/sincronizar-celular-y-pc.md`) y «sonido» (`desarrollo/audio-de-windows.md`). En un juego: «tormenta con rayos» (`juegos/clima-rayos-y-truenos.md`), «balas que pegan en la pared» (`juegos/impacto-de-balas-y-golpes.md`) y «guardar la partida» (`juegos/fluidez-y-guardado.md`).
+2. «paleta de colores», en una app, muestra `diseno/estilos.md`.
+3. Primero salen las que tienen todas las palabras y después las que tienen casi todas, y la respuesta dice cuáles son esas.
+4. En una app, una búsqueda que coincide con muchas entradas de juegos muestra primero las que valen; las de juegos no les quitan lugar y se nombran aparte.
+5. En un juego, las de juegos siguen arriba y no se esconde nada; con la búsqueda vacía sale el índice entero, en los dos tipos.
+6. Con una sola palabra, no sale nada por un pedazo en el medio de otra («ueba», «torio»), y una palabra que no está sigue diciendo que no hay.
+
 ### PL-I26 — Cerrar lo que quedó de escribir en la Biblioteca (2026-12-28, T-372, E-87)
 **Criterios (escritos antes de construir):**
 1. Al guardar una entrada no entra ninguna clave con forma reconocible: las que se rechazaban en E-83 («La clave es Tr0mp0Az8l», `clave: …`, `pass=…`, `--password …`, `Authorization: Basic …`, un PIN, `password=…`, `Bearer …`, `https://usuario:clave@…`) y otras formas comunes que se prueben. Dice que es una clave y en qué línea, sin repetirla, y la carpeta no cambia. Límite aceptado: una contraseña de solo letras dentro de una frase («La contraseña es caballogris»).
