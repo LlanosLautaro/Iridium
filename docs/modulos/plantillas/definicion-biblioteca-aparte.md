@@ -1,7 +1,7 @@
 # Definición: la biblioteca aparte de Iridium
 
 **Fecha:** 2026-12-27
-**Estado:** definida (T-372) y con cómo entra un cambio elegido en Q-587 (D-435): se construye por › Los pasos. El paso 1, hecho (PL-I23); las maquetas del paso 2, aprobadas en Q-589 (D-447); el paso 3, hecho (PL-I25, PL-I29). Falta el 4, el zip.
+**Estado:** definida (T-372) y con cómo entra un cambio elegido en Q-587 (D-435): se construye por › Los pasos. El paso 1, hecho (PL-I23); las maquetas del paso 2, aprobadas en Q-589 (D-447); el paso 3, hecho (PL-I25, PL-I29); el 4, el zip con Publicar, hecho (PL-I30). Falta el 5, sacar la semilla del repo, después de tu primer Publicar.
 **Base:** tu comentario del 2026-12-27 en T-372, T-362 (lo investigado sirve a otros proyectos), D-083 (la carpeta Iridium), D-290 y D-291 (el conector), D-304 (el repaso de privacidad), D-370 (los archivos de una entrada), D-379 (un solo escritor). La forma de una entrada sigue siendo la de `definicion-biblioteca.md`, con un dato más.
 
 ## En pocas palabras
@@ -79,15 +79,15 @@ Una entrada nueva o una corrección entra directo y la usan todas tus IA desde e
 - Lo que llega junto con la biblioteca publicada es un solo renglón que se abre. Al buscar o elegir un área, Cambios se aparta.
 - **Borrar** pregunta antes solo si otras entradas la nombran, y dice cuáles.
 
-**Lo que guarda cada cosa que se ve** (lo demás sale de `cambios.jsonl`, `versiones/`, `nuevas/` y `base.json`; faltan los dos de Publicar):
+**Lo que guarda cada cosa que se ve** (lo demás sale de `cambios.jsonl`, `versiones/`, `nuevas/` y `base.json`):
 | Para mostrar | Hoy | Falta |
 |---|---|---|
 | Quedarme con la mía | la base de esa entrada pasa a ser la nueva, y `elegidas.json` guarda lo de antes para deshacerlo mientras no llegue otra (PL-I29) | nada |
 | Usar la nueva | entra como un cambio tuyo, con `que: nueva` (PL-I29) | nada |
 | «6 entradas puestas al día» | los que llegaron juntos comparten `junto`; en los de antes, las publicadas seguidas a menos de un minuto (PL-I29) | nada |
 | «Volviste a la versión del…» | el cambio lleva `que: volver` y la fecha de esa versión; uno de antes dice «Volviste a otra versión» (PL-I29) | nada |
-| La última vez que se publicó, y la primera | `base.json` tiene la fecha de la última que entró, también si vino con la app | la fecha y las huellas de lo que se publicó desde esta PC |
-| Publicar solo en la PC que publica | nada lo dice | cómo se reconoce esa PC |
+| La última vez que se publicó, y la primera | lo publicado, entero, en los datos de Iridium (`biblioteca/publicada/`), con el de antes en `anterior/` (PL-I30) | nada |
+| Publicar solo en la PC que publica | donde se arma Iridium y git tiene la sesión de la cuenta dueña de su repositorio (D-450) | nada |
 | Qué IA fue (Claude o Codex) y en qué conversación | solo el proyecto | nada: la maqueta dice «la IA de Alfa» |
 
 ## Qué va en el zip y cómo se publica
@@ -97,8 +97,8 @@ Una entrada nueva o una corrección entra directo y la usan todas tus IA desde e
 **El problema:** el repositorio es público y cada versión que usas se publica sola (T-132). Si el zip se armara solo con ella, lo que escribió una IA a la mañana estaría en internet a la tarde sin que lo mires.
 
 **Lo decidido:** se publica **lo que marcaste con Publicar**.
-1. El clic pasa el control y el repaso. Si algo frena, no sube y dice en qué entrada.
-2. Arma el zip, lo guarda como «lo publicado» y lo sube a la última versión de Iridium en GitHub, en lugar del que tenía. No hace falta una versión nueva de la app.
+1. Al entrar a Publicar corren el control y el repaso, sobre toda la biblioteca. Si algo frena, el botón no se prende y dice en qué entrada, qué es y en qué línea; ante la duda, frena (D-452). Si algo cambia antes del clic, se repasa otra vez.
+2. Arma el zip y lo sube a la última versión de Iridium en GitHub, en lugar del que tenía; si salió bien, lo guarda como «lo publicado». No hace falta una versión nueva de la app. Primero sube los dos archivos con otro nombre y después los cambia: si se corta antes, en internet sigue lo de antes; si se corta en el cambio, lo dice, nadie baja una mezcla y **Volver a intentar** lo termina.
 3. Cada versión siguiente de Iridium lleva ese mismo zip hasta tu próximo Publicar, también adentro del instalador, para que una copia nueva la tenga sin internet.
 4. Al publicar la app, si el zip falta o no pasa el repaso, la app sale igual con el último bueno y queda en el registro.
 
@@ -121,12 +121,13 @@ Iridium mira `biblioteca.json` cuando mira si hay versión nueva (al abrir y cad
 - **Contra qué se compara:** la base de cada entrada cambia solo cuando la nueva entra (o la tuya ya dice lo mismo). Una que espera o que borraste conserva la suya. Los finales de línea y la marca BOM no cuentan como cambio.
 - **Una app más vieja** que la última que puso al día la carpeta no trae de vuelta sus entradas.
 - **Entra toda o nada:** se arma aparte y se cambia al final. Si se corta la luz, al abrir se retoma.
-- **En tu PC,** que es la que publica, lo publicado sale de ahí: no hay nada que bajar salvo que falte la carpeta, y entonces vuelve de GitHub.
+- **En tu PC,** que es la que publica, lo publicado sale de ahí y pasa a ser la base. Si falta la carpeta, vuelve con lo último publicado, que Iridium guarda en sus datos; sin eso, con lo de GitHub.
+- **Lo que trae el repo no le gana a lo publicado,** aunque se haya armado después (D-451).
 - **Un formato más nuevo** que el que entiende esa copia no se baja: sigue con la suya hasta actualizar la app.
 
 ## Seguridad (P2)
 - Se baja solo de la dirección de versiones de Iridium, por HTTPS y sin sesión, con cada redirección revisada como en la Tienda. Si la huella no coincide, se descarta.
-- Del zip se aceptan solo `.md`, `.css` y `.py` (las herramientas de una guía, D-440) dentro de las cinco áreas: sin rutas con `..`, sin enlaces, hasta 2000 archivos y 20 MB en total. Se revisa la lista antes de sacar nada.
+- Del zip se aceptan solo `.md`, `.css` y `.py` (las herramientas de una guía, D-440) dentro de las cinco áreas: sin rutas con `..`, sin enlaces, hasta 2000 archivos y 20 MB en total. El zip se revisa entero en memoria, con un tope al descomprimir: hasta que todo está bien no se escribe nada.
 - La huella prueba que llegó entero, no quién lo hizo: la confianza es la misma que ya tiene la actualización de la app, que sale del mismo lugar.
 - Un `.css` se sigue mostrando como hoy, sin cargar nada de internet.
 
@@ -135,7 +136,9 @@ Iridium mira `biblioteca.json` cuando mira si hay versión nueva (al abrir y cad
 |---|---|
 | `core/biblioteca.ts` | `**Resumen:**` en la entrada; el índice se arma, no se lee; la comparación de tres (pura, con la tabla de arriba como pruebas) |
 | `infra/biblioteca.ts` (nuevo) | el único que escribe: la cola, versiones, cambios, propuestas |
-| `infra/biblioteca-publicada.ts` (nuevo) | bajar, comprobar y abrir el zip con el 7-Zip que ya trae Iridium; sin dependencias nuevas |
+| `core/zip.ts` y `core/biblioteca-publicar.ts` (nuevos) | armar y abrir el zip en memoria, sin 7-Zip, que saca los archivos a una carpeta antes de poder revisarlos (D-451); la ficha y el repaso |
+| `infra/biblioteca-publicada.ts`, `infra/biblioteca-subir.ts` e `infra/biblioteca-guardada.ts` (nuevos) | bajar y comprobar; subir; guardar lo publicado y elegir el que lleva cada versión |
+| `app/biblioteca-publicar.ts` y `Publicar.tsx` (nuevos) | qué cambió, el repaso y la subida; la pantalla |
 | `core/mcp-iridium.ts` y `app/mcp-iridium.ts` | `biblioteca_guardar`; `biblioteca_leer` suma la huella |
 | `infra/carpeta-iridium.ts` | crear `Biblioteca` y mudarla con las otras |
 | `app/biblioteca.ts` y su sección | leer de la carpeta; Cambios, versiones y Publicar |
@@ -143,13 +146,23 @@ Iridium mira `biblioteca.json` cuando mira si hay versión nueva (al abrir y cad
 | `control/biblioteca.ts` | sale del control del repo: corre al guardar y al publicar |
 | `tests/pl-biblioteca.test.ts` | las del código, con una biblioteca de muestra; las del contenido (el contraste de los estilos, las fichas de los movimientos) pasan a reglas del control. Al publicar se comprueba que esté todo lo que nombra el framework |
 
-**La mudanza:** las entradas salen del complemento a `recursos/biblioteca/`, que viaja como semilla. La primera vez que abre, Iridium crea la carpeta con ella. Cuando exista el primer zip publicado, la semilla pasa a ser ese zip y las entradas salen del repo, para que no haya dos originales. Desde entonces también las guías que escribe el proyecto de Iridium entran con `biblioteca_guardar`.
+**La mudanza:** las entradas salen del complemento a `recursos/biblioteca/`, que viaja como semilla. La primera vez que abre, Iridium crea la carpeta con ella. Cuando exista el primer zip publicado, la semilla pasa a ser ese zip y las entradas salen del repo, para que no haya dos originales.
+
+### Sacar la semilla (después del primer Publicar)
+**Desde el primer Publicar, lo que se escriba en `recursos/biblioteca/` ya no llega a nadie** (D-451): las guías, también las del proyecto de Iridium, entran con `biblioteca_guardar`. Mientras tanto la carpeta del repo no molesta, pero confunde: conviene sacarla enseguida.
+1. **Antes de empezar:** que la última versión de Iridium en GitHub tenga `biblioteca.zip`, y que lo publicado traiga todo lo de `recursos/biblioteca/`. Lo que falte (una guía que un frente sumó al repo) entra con `biblioteca_guardar` y se publica de nuevo.
+2. **El armado:** `tools/armar-plugins.mjs` deja en `out/biblioteca/` lo último publicado (`paraLaVersion` y `ponerEnLaApp`, de `infra/biblioteca-guardada.ts`) en vez de copiar `recursos/biblioteca/`. En una PC que nunca publicó, baja la de GitHub. Sin ninguna, el armado falla y lo dice.
+3. **Las pruebas** que leen `recursos/biblioteca/` (`grep -rl recursos/biblioteca tests tools`) pasan a una biblioteca de muestra en `tests/`; las que miran el contenido, a reglas del control, que ya corre al guardar y al publicar.
+4. **El control del repo** (`core/control/biblioteca.ts`) y lo que el framework y la puerta (`skills/biblioteca/SKILL.md`) digan de `recursos/biblioteca/` salen en el mismo cambio.
+5. **Borrar `recursos/biblioteca/`** al final, con una versión ya armada y abierta con la semilla nueva: su carpeta recién creada tiene las mismas entradas que lo publicado.
+
 
 ## Los pasos
 1. **A su carpeta (hecho, PL-I23):** la semilla, `**Resumen:**`, la puerta, el escritor con versiones y la mudanza. La sección se ve igual que hoy.
 2. **Las maquetas (hechas, PL-I24; aprobadas en Q-589, D-447)** de Cambios, las versiones de una entrada, la versión nueva que espera y Publicar.
 3. **Que la escriban las IA:** `biblioteca_guardar`, que entra directo, y que dos Iridium abiertos sobre la misma carpeta no se pisen (hecho, PL-I25). La lista abierta se pone al día sola (hecho, PL-I26). Cambios, las versiones de una entrada y la versión nueva que espera, en la sección (hecho, PL-I29).
-4. **El zip:** Publicar, bajar y la comparación de tres; la semilla sale del repo.
+4. **El zip (hecho, PL-I30):** Publicar, bajar solo y ponerse al día por la comparación de tres.
+5. **Sacar la semilla del repo,** cuando ya exista un primer zip publicado: › Sacar la semilla.
 
 ## Fuera de alcance
 - **Juntar lo que escribes en dos PC tuyas.** Lo que cambies en la otra PC queda ahí, sin perderse, y no llega a la que publica. Si hace falta, el camino es git en la carpeta, como Ideas.

@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-30
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/biblioteca/` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/biblioteca-cambios.ts` · `src/main/core/biblioteca-diferencias.ts` · `src/main/app/biblioteca-cambios.ts` · `src/main/infra/biblioteca.ts` · `src/main/infra/candado.ts` · `src/main/core/biblioteca-guardar.ts` · `src/main/infra/carpeta-iridium.ts` · `src/main/core/carpeta-iridium.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `src/compartido/citas.ts` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/biblioteca/` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/biblioteca-cambios.ts` · `src/main/core/biblioteca-diferencias.ts` · `src/main/app/biblioteca-cambios.ts` · `src/main/infra/biblioteca.ts` · `src/main/infra/candado.ts` · `src/main/core/zip.ts` · `src/main/core/claves.ts` · `src/main/core/biblioteca-publicar.ts` · `src/main/app/biblioteca-publicar.ts` · `src/main/infra/biblioteca-publicada.ts` · `src/main/infra/biblioteca-subir.ts` · `src/main/infra/biblioteca-guardada.ts` · `src/main/infra/github-de-prueba.ts` · `src/main/core/biblioteca-guardar.ts` · `src/main/infra/carpeta-iridium.ts` · `src/main/core/carpeta-iridium.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `src/compartido/citas.ts` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -142,7 +142,8 @@
 - [x] Que la IA de cualquier proyecto sume y corrija entradas, también lo que investigó (T-362, T-372, PL-I25, D-443)
 - [x] Que la lista se ponga al día sola y cerrar lo que quedó de escribir en la Biblioteca (T-372, PL-I26, D-444)
 - [x] Ver en la sección los cambios y las versiones de cada entrada, y volver atrás (T-372, PL-I29)
-- [ ] El zip de la biblioteca junto con las releases, con Publicar, y que Iridium la ponga al día (T-372, mediano, sola)
+- [x] El zip de la biblioteca junto con las releases, con Publicar, y que Iridium la ponga al día (T-372, PL-I30)
+- [ ] Sacar del repo las entradas que trae la app, cuando ya exista tu primera biblioteca publicada (T-372, mediano, espera Q-NNN)
 - [x] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, PL-I27)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
@@ -162,7 +163,7 @@
 | `05-arquitectura.md` › Spikes | S-9 | — | sí |
 | `02-definicion.md` › Glosario | Biblioteca, Entrada | D-228 | sí |
 | `02-definicion.md` › Glosario | Biblioteca: en su carpeta, no en la app | D-429 | no: al construirla |
-| `05-arquitectura.md` › Datos y Seguridad | La carpeta `Biblioteca`, su único escritor y el zip publicado | D-429, D-430, D-440 | la carpeta y su escritor, sí; el zip, al construirlo |
+| `05-arquitectura.md` › Datos y Seguridad | La carpeta `Biblioteca`, su único escritor y el zip publicado | D-429, D-430, D-440, D-450, D-451 | sí |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -195,7 +196,7 @@
 | PL-I26 | Cerrar lo que quedó de escribir en la Biblioteca (T-372, E-87) | hecho |
 | PL-I28 | Cinco huecos del framework (T-375, E-102) | hecho |
 | PL-I29 | Los cambios y las versiones en la Biblioteca (T-372, E-112) | hecho |
-| PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | en curso |
+| PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | hecho |
 
 ## Log de iteraciones
 ### PL-I30 — Publicar la Biblioteca y ponerla al día (2026-12-30, T-372, E-113)
@@ -211,6 +212,11 @@
 9. La versión siguiente de Iridium y su instalador llevan ese mismo zip. Si falta o no pasa el repaso, la app sale igual con el último bueno y queda dicho en el registro. Las entradas del repo no vuelven atrás lo publicado.
 10. Las formas comunes de escribir una clave no entran al guardar, el código común y los ejemplos sí, y una fuente de `mit.edu` con «(MIT)» vale. Al publicar, ante la duda se frena y se dice la línea; las entradas que trae la app no se frenan.
 11. Se ve como `biblioteca-publicar.html` en sus diez estados, nada se corta ni se pisa, y todo se hace con el teclado.
+
+**Cómo quedó:** `core/biblioteca-publicar.ts` arma y comprueba el zip con su ficha, y hace el repaso; `core/zip.ts` lo abre en memoria, sin escribir nada hasta que todo está bien (D-451). `infra/biblioteca-publicada.ts` lo baja, `infra/biblioteca-subir.ts` lo sube (primero con otro nombre, después el cambio) e `infra/biblioteca-guardada.ts` guarda la última y la anterior en los datos de Iridium: de ahí sale lo que lleva cada versión. `app/biblioteca-publicar.ts` mira siempre la misma foto de la carpeta: si algo cambia después del repaso, no se sube.
+**Queda así:** la PC que publica se reconoce sola (D-450). La duda frena solo al publicar (D-452). El repaso mira toda la biblioteca, no solo lo que cambió, y no frena las entradas de antes de pedir si se probaron. Un `.py` cambiado avisa, no frena.
+**Para probar:** `IRIDIUM_BIBLIOTECA_GITHUB=http://127.0.0.1:<puerto>` cambia GitHub por uno de mentira en la misma PC (`tests/github-de-mentira.ts`), y `IRIDIUM_RELEASE=<carpeta>` hace de PC que publica.
+**Pruebas:** `tests/pl30-biblioteca-publicar.test.ts` (publicar, los cortes de la subida, la tabla de punta a punta y lo que lleva cada versión), `tests/pl30-biblioteca-bajada.test.ts` (todo lo malo que puede traer lo bajado), `tests/pl30-claves.test.ts` y `tests/e2e/pl30-biblioteca-publicar.spec.ts` (los diez estados en los dos tamaños, y otra copia que se pone al día).
 
 ### PL-I29 — Los cambios y las versiones en la Biblioteca (2026-12-30, T-372, E-112)
 **Criterios (escritos antes de construir):** con la app abierta y una Biblioteca de prueba en una carpeta temporal; lo que vale para la sección vale en el inicio y dentro de un proyecto.

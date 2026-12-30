@@ -362,6 +362,9 @@
 | D-448 | 2026-12-30 | En paralelo | PA-I21 | La lista de lo que se podría repartir sale del cálculo del avance solo, y por ahora la ve solo el chat del proyecto | vigente |
 | D-447 | 2026-12-30 | Biblioteca | T-372 | Cambios, las versiones y Publicar de la Biblioteca se construyen como en sus maquetas | vigente |
 | D-449 | 2026-12-30 | En paralelo | T-395 | Lo que una IA dejó de fondo también se dice «Esperando» en todos lados | vigente |
+| D-450 | 2026-12-30 | Biblioteca | PL-I30 | Publica la Biblioteca la PC donde se arma Iridium, con la cuenta dueña de su repositorio | vigente |
+| D-451 | 2026-12-30 | Biblioteca | PL-I30 | Lo que salió con Publicar le gana siempre a las entradas del repositorio | vigente |
+| D-452 | 2026-12-30 | Biblioteca | PL-I30 | Al publicar la Biblioteca, la duda frena; al guardar, no | vigente |
 
 ---
 
@@ -8011,3 +8014,53 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Para quien mira es lo mismo: nadie escribe, y algo sigue en marcha.
 
 **Consecuencias:** La barra de abajo ahora también cuenta a estas IA, como «esperando». Un lugar nuevo que diga cómo va una IA tiene que usar la misma cuenta (`src/compartido/avanzando.ts`). El celular queda como estaba.
+
+## D-450 — Publica la Biblioteca la PC donde se arma Iridium, con la cuenta dueña de su repositorio
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I30
+- **Estado:** vigente
+
+**Contexto:** Publicar está solo en la PC que publica Iridium (D-430), y nada decía cuál es (T-372, E-113).
+
+**Opciones consideradas:**
+1. Las dos señales que ya existen: Iridium se arma en esa PC (su carpeta `release`) y git tiene la sesión de la cuenta dueña del repositorio de donde se actualiza. A favor: no hay nada que configurar y sin permiso para subir no hay botón. En contra: mirar las cuentas de git tarda un momento
+2. Un interruptor en Ajustes. A favor: explícito. En contra: se puede prender donde no se puede subir, y hay que acordarse
+3. Solo la sesión de GitHub. En contra: el botón saldría también en otra PC del usuario, con una biblioteca distinta
+
+**Decisión:** Hacen falta las dos señales: la PC tiene la carpeta donde se arma Iridium y git tiene la sesión de la cuenta dueña del repositorio que dice `app-update.yml`. Sin las dos, el botón no está y el proceso principal rechaza el pedido.
+
+**Motivo:** Son las mismas condiciones con las que esa PC ya publica las versiones de Iridium, y no piden nada al usuario.
+
+**Consecuencias:** Si Iridium se arma en otra PC, el botón pasa a esa. En desarrollo no hay `app-update.yml`: el botón no sale, y las pruebas usan un GitHub de mentira con `IRIDIUM_BIBLIOTECA_GITHUB`, que solo acepta una dirección de la misma PC.
+
+## D-451 — Lo que salió con Publicar le gana siempre a las entradas del repositorio
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I30
+- **Estado:** vigente
+
+**Contexto:** Hasta sacar la semilla hay dos orígenes: lo publicado y `recursos/biblioteca`, que lleva la fecha del armado. Comparando solo fechas, cada versión de Iridium volvería atrás lo publicado (T-372, E-113). Además, la definición abría el zip con 7-Zip.
+
+**Decisión:** La ficha de lo publicado lleva la huella de su zip, y la que tiene huella le gana a la que no, sin mirar la fecha. Entre dos publicadas, la más nueva. La última publicada y la anterior quedan guardadas en los datos de Iridium: con ellas se compara, se arma cada versión y se rehace la carpeta si falta. Después de publicar, lo publicado pasa a ser la base, y una versión nueva que esperaba deja de esperar. El zip se arma y se abre con código propio, en memoria, sin 7-Zip.
+
+**Motivo:** Un solo origen después del primer Publicar. Con el zip en memoria nada toca el disco hasta que todo está revisado, y uno que miente su tamaño no llena la PC.
+
+**Consecuencias:** Desde el primer Publicar, lo que se escriba en `recursos/biblioteca` ya no llega a la carpeta Biblioteca de nadie: las guías entran con `biblioteca_guardar`. Por eso la semilla se saca del repositorio enseguida (`modulos/plantillas/definicion-biblioteca-aparte.md` › Sacar la semilla).
+
+## D-452 — Al publicar la Biblioteca, la duda frena; al guardar, no
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I30
+- **Estado:** vigente
+
+**Contexto:** Una regla de claves más dura al guardar frena código inocente y la IA no puede seguir sola; al publicar, una clave que se escapa queda en internet (D-443, D-444, T-372, E-113).
+
+**Decisión:** Amplía D-444. Al guardar se frena lo que tiene forma de clave. Al publicar se frena también lo que podría serlo, en toda la biblioteca, y la pantalla muestra el renglón para decidir. El pedido a la IA y el registro dicen la entrada, qué es y la línea, nunca el dato. Una carpeta de otra persona, un programa cambiado y una entrada con una versión nueva sin elegir solo avisan. Las reglas de escritura que se sumaron después no frenan las entradas de antes.
+
+**Motivo:** Al publicar hay alguien mirando la pantalla y un error no se deshace; al guardar no hay nadie, y todo se deshace.
+
+**Consecuencias:** Algún aviso será en falso: se arregla cambiando ese renglón. Si uno se repite, se corrige la regla en `src/main/core/claves.ts`, con su caso en `tests/pl30-claves.test.ts`.
