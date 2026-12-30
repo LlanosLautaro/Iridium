@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-30, T-396 hecha (lo último de tu R-245):** al abrir un frente cuyo encargo solo espera que termine un programa, su parte lleva el reloj gris en vez de la ruedita verde, que vuelve sola cuando la IA sigue. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
 **2026-12-30, los motivos de la lista, comprobados (E-124):** lo que podría avanzar solo ya no dice que un paso no espera nada si todavía falta algo, y si Iridium no lo puede saber, lo dice. El control de formatos usa la misma regla. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
 **2026-12-30, T-395 hecha (lo que faltaba de tu R-245, D-449):** si una IA termina su turno y deja algo de fondo, su pestaña del chat dice qué espera. La pestaña del proyecto, la tarjeta, la barra de abajo y Frentes dicen «Esperando», también si es de un frente. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
 **2026-12-30, PA-I21, primera parte, hecha (D-448):** en un proyecto por encargos, puedes preguntarle al chat qué podría avanzar solo. Iridium arma la lista en orden y dice por qué no va cada una de las demás. Todavía no reparte nada. No te pide ninguna prueba. Sigue la segunda parte.
@@ -154,13 +155,17 @@
 - [x] Que la papelera llena no frene los encargos, y que se avise (T-382, D-439)
 - [x] Pedir el informe de avance con un botón, con lo que pasó desde el último y registrado (T-389, D-441)
 - [x] Que el chat y la mascota digan que esperan un programa que corre (T-391, R-244, R-245, D-445)
+- [ ] Que entregar una carpeta sume archivos y no la reemplace, y poder armar algo directo en el proyecto (T-387, mediano, sola)
+- [ ] Que al juntar una copia no se dupliquen las listas (T-385, chico, sola)
+- [ ] Que en las pestañas del chat se vea siempre si trabaja o espera, aunque haya algo sin leer (T-399, chico, sola)
+- [ ] Que el control avise de un paréntesis dentro de otro en un paso de la ruta (T-398, chico, sola)
 - [ ] Que al volver a un chat quede donde estabas leyendo, aunque haya avisos desplegados (T-393, chico, sola)
 - [x] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, D-448)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
 - [ ] Ver en Iridium esa lista y por qué no avanza lo demás (T-339, PA-I21, Q-591, mediano)
 - [x] El ícono de espera de las pestañas del chat, el mismo que en las de los proyectos (T-394, R-246, chico, sola)
 - [x] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, D-449, chico, sola)
-- [ ] Que un encargo que solo espera un programa no lleve la ruedita verde al abrir su frente (T-396, chico, sola)
+- [x] Que un encargo que solo espera un programa no lleve la ruedita verde al abrir su frente (T-396, chico, sola)
 - [ ] Que al recargarse la ventana se vea enseguida qué IA trabaja o espera (T-397, chico, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
 - [ ] Dejar dos motores livianos juntos (T-357, mediano, depende; si la medición dice que tu PC los aguanta)
@@ -206,6 +211,19 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-396 — La ruedita verde de un encargo que espera (2026-12-30, E-129)
+Los criterios, los del encargo, escritos antes de construir:
+- En Frentes, al abrir un frente cuyo encargo solo espera que termine un programa lanzado con `correr`, su parte («Prepararlo en su copia» u otra) lleva el reloj gris y no hay ninguna ruedita verde.
+- Al terminar el programa y seguir su IA, la ruedita verde vuelve sola a esa parte.
+- Con la IA escribiendo, también si su programa corre a la vez, la parte lleva la ruedita verde.
+- Un encargo que espera un turno (la carpeta, el motor, las pruebas) lleva el reloj gris en su parte y ninguna ruedita verde.
+- Con algo que la IA dejó de fondo, la parte lleva el reloj gris, igual que antes.
+
+- **Reproducido primero:** con el código de antes, las dos pruebas con la app abierta (`t391-espera-programa`) fallan en la parte del que espera su programa; con el arreglo pasan. El que espera un turno ya llevaba el reloj: solo suma su prueba.
+- **Hecho:** la cuenta común (`ahoraConEsperas`, en `compartido/avanzando.ts`) pone en espera la parte de todo encargo quieto, por un programa o por lo de fondo. Los textos no cambian.
+- **El evaluador** (`evidencia/T-396.md`): 5 de 5 en una vuelta. Vio aparte que, entre un turno de la IA y el siguiente, la parte muestra el reloj menos de medio segundo («sigue en un momento»); no se comprobó si ya pasaba antes.
+- **Verificado:** los tipos, el lint y la suite entera (3859 pasan, 3 salteadas; 6 fallaron por tiempo con la PC cargada, en 5 archivos, y esos 5 repetidos aparte pasan enteros). Con la app abierta, las 11 de `t391-espera-programa`, `t395-de-fondo` y `pa22-ahora`.
+
 ### Los motivos de la lista, comprobados (2026-12-30, T-339, E-124)
 Los criterios, escritos antes de tocar nada. Todo en proyectos de prueba, con la lista (`frentes_ver` y `repartir`) y el control de formatos sobre los mismos documentos:
 1. Un paso `depende` que espera dos o tres cosas, con solo algunas hechas o llegadas, nunca sale como que ya no espera nada; la lista dice cuáles ya están.
@@ -681,7 +699,7 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+Lo aprobado el 2026-12-30, por encargos: T-387, T-385, T-399 y T-398. Después, PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** para T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

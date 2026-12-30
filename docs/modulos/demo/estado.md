@@ -75,6 +75,7 @@
 - [x] Mirar las guías y elegir dónde van: una pestaña Guías en Ajustes (T-216, Q-521 A, D-364)
 - [x] Construir las guías de cada sección y la pestaña Ajustes › Guías, con la demo arriba (T-216, D-364, DE-I4)
 - [x] Mirar las guías: los textos, dónde queda el globo y las secciones vacías (T-216, Q-526)
+- [ ] Las guías de Ideas, Enlaces y la Tienda (T-311, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -131,5 +132,5 @@
 **Verificado:** Vitest de la demo 31; Vitest entero 2150 (cinco de actualizaciones y de otro frente fallaron con la PC cargada por otra IA: las de actualizaciones solas pasan, y `t229-modelo-preferido` falla igual sin este cambio); Playwright entero 328 bien (las del celular no corren en esta copia sin `movil/dist`; `i1-esqueleto` e `i6-uso` están desactualizadas por cambios de otros frentes, anotadas en T-245 (dos pruebas desactualizadas)), las 11 de la demo bien con lo último armado; typecheck y lint en verde.
 
 ## Próximo paso
-Esperar tu mirada a las guías (Q-526); si te sirven, T-216 queda hecha y el frente vuelve a operación.
+Las guías de Ideas, Enlaces y la Tienda (T-311), con T-313 ya hecha. Lo de antes: Esperar tu mirada a las guías (Q-526); si te sirven, T-216 queda hecha y el frente vuelve a operación.
 **Leer antes:** `respuestas/Q-526.md` y `ux.md` › Las guías de cada sección.
