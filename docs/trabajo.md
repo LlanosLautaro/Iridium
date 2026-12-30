@@ -2191,8 +2191,9 @@ Lo vio el evaluador de T-394; ya pasaba antes. Cuando la IA deja algo de fondo (
 Hecho el 2026-12-30: si una IA termina su turno y deja algo de fondo, su pestaña del chat dice qué espera, y la del proyecto, la tarjeta de Inicio, la barra de abajo y Frentes dicen «Esperando», también si es de un frente (D-449). Llega con la próxima versión. Informe: `evidencia/T-395.md`.
 
 ## T-396 — La ruedita verde de un encargo que espera un programa
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-395
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-395
 Lo vio el evaluador de T-395; ya pasaba antes. En Frentes, al abrir un frente cuyo encargo solo espera que termine un programa, su parte («Prepararlo en su copia») sigue con la ruedita verde de trabajar. Con algo de fondo ya lleva el reloj. Informe: `evidencia/T-395.md`.
+Hecho el 2026-12-30: al abrir un frente cuyo encargo solo espera que termine un programa, su parte lleva el reloj gris; cuando el programa termina y la IA sigue, vuelve la ruedita verde. Con un turno ya estaba bien. Llega con la próxima versión. Informe: `evidencia/T-396.md`.
 
 ## T-397 — Los estados de las IA al recargarse la ventana
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-395

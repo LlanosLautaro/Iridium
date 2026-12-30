@@ -1,6 +1,6 @@
 // Lo que la ventana muestra de un paso del avance solo que trabaja (frente En paralelo, PA-3, D-229 › 6): la tarjeta de
 // Inicio, su menú (Frenar el avance) y la cuenta de la cabecera.
-import { type AhoraEncargos, ordenCorta } from './encargos-vista'
+import { type AhoraEncargos, type EncargoVisto, ordenCorta } from './encargos-vista'
 import { fondoCorto, tareaCorta } from './fondo'
 import type { Entrada, FichaSesion } from './puente'
 
@@ -259,26 +259,27 @@ export function conEsperas(
   )
 }
 
+/** Un encargo en marcha que solo espera: tampoco trabaja la parte en la que está (T-395, T-396). */
+const quieto = (e: EncargoVisto, por: 'programa' | 'fondo', detalle: string): EncargoVisto => ({
+  ...e,
+  detalle,
+  quieto: por,
+  partes: e.partes.map((p) => (p.estado === 'anda' ? { ...p, estado: 'espera', detalle } : p)),
+})
+
 /**
- * «Ahora» con los encargos cuya IA terminó su turno y espera lo que dejó de fondo: siguen en marcha, pero esperan
- * (T-395). Lo dicen las fichas, que la ventana tiene al día.
+ * «Ahora» con los encargos cuya IA terminó su turno y espera su programa (T-396) o lo que dejó de fondo (T-395): siguen
+ * en marcha, pero esperan. Lo de fondo lo dicen las fichas, que la ventana tiene al día.
  */
-export function ahoraConFondo(a: AhoraEncargos, fichas: readonly FichaSesion[]): AhoraEncargos {
-  if (!fichas.some((f) => deFondoDe(f).length > 0)) return a
+export function ahoraConEsperas(a: AhoraEncargos, fichas: readonly FichaSesion[]): AhoraEncargos {
   return {
     ...a,
     trabajando: a.trabajando.map((e) => {
       const copia = e.copia?.toLowerCase()
       const fondo = deFondoDe(fichas.find((f) => f.ruta.toLowerCase() === copia) ?? null)
-      if (fondo.length === 0) return e
+      if (fondo.length === 0) return e.quieto ? quieto(e, e.quieto, e.detalle) : e
       const espera = esperaFondo(e.programa ? [...fondo, e.programa] : fondo)
-      const detalle = espera.charAt(0).toLowerCase() + espera.slice(1)
-      return {
-        ...e,
-        detalle,
-        quieto: 'fondo' as const,
-        partes: e.partes.map((p) => (p.estado === 'anda' ? { ...p, estado: 'espera' as const, detalle } : p)),
-      }
+      return quieto(e, 'fondo', espera.charAt(0).toLowerCase() + espera.slice(1))
     }),
   }
 }
