@@ -97,7 +97,7 @@ Un efecto puede vivir **dentro del mundo** (*diegético*: un hechizo que los per
 - **Fundir cuadros** de una hoja: con **vectores de movimiento** (un dato de cuánto se corre cada punto de un cuadro al otro, [aquí cómo se arma](https://80.lv/articles/tutorial-motion-vectors-for-time-warping-image-sequences)) el paso puede verse continuo con menos cuadros (**deducción**).
 
 ## Las familias
-Para cada una: qué dice, qué la hace creíble y un ejemplo. Donde no hay enlace en las dos primeras columnas es **deducción**.
+El fuego, el humo y las explosiones, a fondo en [Fuego, humo y explosiones](juegos/fuego-humo-y-explosiones.md). Para cada una: qué dice, qué la hace creíble y un ejemplo. Donde no hay enlace en las dos primeras columnas es **deducción**.
 
 | Familia | Qué comunica | Qué la hace creíble | Ejemplo |
 |---|---|---|---|
@@ -227,8 +227,6 @@ No hallamos una disputa publicada entre quienes hacen efectos con dos posturas c
 - **Tiempo de un efecto:** anticipo, golpe y disipación; casos: un golpe, una explosión.
 - **Partículas y hojas de cuadros:** casos: hornear un impacto, fundir cuadros.
 - **Materiales que se mueven:** casos: portal, líquido, escudo.
-- **Humo y fuego:** casos: fogata, incendio, columna de humo.
-- **Explosiones:** casos: barril, granada, edificio.
 - **Fogonazos:** por arma, con lo real; casos: el fogonazo de un disparo en varios juegos.
 - **Impactos:** por material y por estilo; casos: el impacto de un disparo, un espadazo en 2D.
 - **Chispas y electricidad:** casos: metal contra metal, cable cortado.

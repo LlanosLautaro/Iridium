@@ -157,6 +157,7 @@ export const ORDEN_DE_ENTRADAS: readonly string[] = [
   'juegos/animar-manos-y-armas.md',
   'juegos/animar-la-cara.md',
   'juegos/efectos-visuales.md',
+  'juegos/fuego-humo-y-explosiones.md',
   'juegos/esqueletos-y-animaciones.md',
   'juegos/manos-y-armas.md',
   'juegos/sonido.md',

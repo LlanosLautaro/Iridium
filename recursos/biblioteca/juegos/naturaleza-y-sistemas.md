@@ -118,7 +118,7 @@ La fuerza se cuenta con la **escala de Beaufort**, que la describe [por lo que s
 
 ### Fuego
 - **Arde si hay calor, oxígeno y combustible;** cómo avanza depende del [combustible, el tiempo y el relieve](https://www.nps.gov/articles/wildland-fire-behavior.htm): la humedad es lo que más pesa, el viento lo empuja y le da aire, y sube más rápido por una pendiente que baja.
-- **Se apaga** quitando uno de los tres: mojar, ahogar o dejar una franja sin nada que arda.
+- **Se apaga** quitando uno de los tres: mojar, ahogar o dejar una franja sin nada que arda. Cómo se ven la llama, el humo y una explosión: [Fuego, humo y explosiones](juegos/fuego-humo-y-explosiones.md).
 - **En un juego:** *Far Cry 2* usa [viento, pendiente, humedad y lluvia reciente](https://gamedeveloper.com/game-platforms/interview-how-i-far-cry-2-i-s-fire-fuels-spreads), y le puso un tope porque sin él un disparo quemaba kilómetros y la máquina se arrastraba.
 
 ## Cuánto dura en el juego
