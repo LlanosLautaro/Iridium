@@ -222,7 +222,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 ### WJ-I11 — Las guías que hizo un proyecto
 **Criterios de la guía de personajes creíbles (E-150, T-386), escritos antes de sumarla:**
-- 1. Cada idea útil de la guía está en una página de la Biblioteca o en la lista de lo que quedó afuera, con su porqué (`docs/evidencia/T-386-reparto.md`).
+- 1. Cada idea útil de la guía está en una página de la Biblioteca o en la lista de lo que quedó afuera, con su porqué (`reparto-personajes-creibles.md`).
 - 2. Nada quedó repetido: lo que ya decía otra página se enlaza o se nombra en una frase, no se vuelve a contar.
 - 3. Al menos diez afirmaciones pasadas dicen lo que dice su fuente, abriéndola.
 - 4. Fuente, equipo y deducción siguen separados, con su marca, en la página nueva y en lo sumado a las otras.

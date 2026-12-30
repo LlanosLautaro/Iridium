@@ -28,9 +28,9 @@ Los personajes que no maneja el jugador se llaman **NPC** (*non-player character
 Dill compara la IA de juegos con los dibujos animados: el coyote del Correcaminos no hace lo que más le conviene, y aun así le creemos. «Divertida» tampoco alcanza como meta: un juego puede querer miedo, poder o una historia.
 
 ## Divertida y entendible antes que lista
-- **Lo peor es la estupidez evidente:** chocar contra una pared, trabarse o ignorar a quien dispara. Dill avisa que hasta algo muy humano, como [cambiar de opinión](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter01_What_is_Game_AI.pdf), suele parecer una falla.
+- **Lo peor es la estupidez evidente:** chocar contra una pared, trabarse o ignorar a quien dispara. En *Splinter Cell: Blacklist* lo dicen así: no ser tonto [no es ser listo, es ser siempre posible](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter28_Modeling_Perception_and_Awareness_in_Tom_Clancy%27s_Splinter_Cell_Blacklist.pdf). Dill avisa que hasta algo muy humano, como [cambiar de opinión](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter01_What_is_Game_AI.pdf), suele parecer una falla.
 - **El jugador pone de su parte.** Steve Rabin cuenta que la gente [quiere creer y le atribuye intenciones](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter01_The_Illusion_of_Intelligence.pdf) a lo que se mueve como persona, mientras no vea un error grosero.
-- **Más complejo no es más listo a los ojos de quien juega.** En una [prueba con un juego de estrategia por turnos](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter04_Player_Perception_of_AI_Opponents.pdf), los jugadores no supieron estimar qué rival era mejor: uno que elegía al azar quedó entre los calificados como más difíciles. Es un solo estudio.
+- **Más complejo no es más listo a los ojos de quien juega.** En una [prueba con un juego de estrategia por turnos](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter04_Player_Perception_of_AI_Opponents.pdf), los jugadores no supieron estimar qué rival era mejor: uno que elegía al azar quedó entre los calificados como más difíciles, y el 83 % no se dio cuenta de que era azar. El que parecía más difícil también parecía más real; los complejos ganaban más sin parecer más reales ni más divertidos. Es un solo estudio, con 12 estudiantes de diseño de juegos.
 - **Previsible tiene valor:** en sigilo, el jugador planea porque sabe cómo va a responder el guardia (**deducción**).
 
 ## El ciclo: percibir, decidir, actuar
@@ -43,18 +43,18 @@ Dill compara la IA de juegos con los dibujos animados: el coyote del Correcamino
 Se repite todo el tiempo. **Deducción:** ante una falla, preguntar en cuál de los tres pasos está; desde afuera se parecen.
 
 ## Percibir
-La forma barata es que el programa le diga dónde está el jugador. La creíble es darle **sentidos con límites**:
+A fondo, con lo que muestra cada cambio de idea: [Qué nota un personaje](juegos/percibir-y-mostrar.md). La forma barata es que el programa le diga dónde está el jugador. La creíble es darle **sentidos con límites**:
 - **Vista.** Se suele usar un **cono de visión** (un triángulo delante de los ojos) y se comprueba que nada tape. Un cono solo ve mal de cerca: en *The Last of Us* (acción y sigilo en 3D) [abrieron el ángulo de cerca y lo cerraron de lejos](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf). *Alien: Isolation* (terror) usa [cuatro conos](https://www.gamedeveloper.com/design/revisiting-the-ai-of-alien-isolation) y cuentan la luz y el humo.
 - **Ver no es reconocer.** Un contador sube mientras te ve y baja cuando te pierde; en *The Last of Us* un enemigo corriente tarda [1 o 2 segundos](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf), menos en combate. En *Splinter Cell: Blacklist* ese contador [se dibuja en pantalla](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter28_Modeling_Perception_and_Awareness_in_Tom_Clancy%27s_Splinter_Cell_Blacklist.pdf) y da tiempo a reaccionar.
 - **Oído.** Cada ruido tiene un alcance. Que no atraviese paredes: en *Mark of the Ninja* (sigilo en 2D) el sonido [sigue los pasillos libres](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter32_How_to_Catch_a_Ninja_NPC_Awareness_in_a_2D_Stealth_Platformer.pdf). El mismo juego hace el olfato de los perros con una vista de muy corto alcance.
-- **Por otro.** Un grito o un aviso pasa lo que uno sabe a los demás. En *The Last of Us*, si ninguno ve al jugador, [su posición no se actualiza](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf).
+- **Por otro.** Un grito o un aviso pasa lo que uno sabe a los demás; se cree más si alguien tiene que gritarlo (**deducción**). En *The Last of Us*, si ninguno ve al jugador, [su posición no se actualiza](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf).
 - **Cambios del lugar:** una puerta abierta o una luz apagada que [alguien nota y comenta](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter28_Modeling_Perception_and_Awareness_in_Tom_Clancy%27s_Splinter_Cell_Blacklist.pdf).
 - **Tiempo de reacción humano.** Rabin propone como base [unos 0,2 segundos para responder a algo esperado y 0,4 si hay que distinguir amigo de enemigo](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter05_Agent_Reaction_Time_How_Fast_Should_An_AI_React.pdf), más si está distraído o se ve mal.
 
 **Mostrar lo que sabe:** mira hacia donde cree que estás, lo dice («creo que se fue por el fondo»), cambia de postura o lleva un signo sobre la cabeza. El equipo de *Blacklist* concluyó que manda [lo que el jugador cree que el guardia pudo ver u oír](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter28_Modeling_Perception_and_Awareness_in_Tom_Clancy%27s_Splinter_Cell_Blacklist.pdf), aunque la simulación diga otra cosa: a los guardias fuera de pantalla y lejos les bajaron el oído.
 
 ## Memoria y olvido
-- **Un recuerdo es poco:** qué, dónde, cuándo y cómo se supo. *The Last of Us* guarda [posición y hora de la última vez](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf).
+- **Un recuerdo es poco:** qué, dónde, cuándo y cómo se supo. *The Last of Us* guarda [posición y hora de la última vez](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf). En *Halo* cada uno tiene [su propio conocimiento, sin trampa, y por eso se lo puede engañar](https://www.jmeiners.com/shamans/papers/ai/the_illusion_of_intelligence.pdf).
 - **Intuición prestada:** dejar que sepa tu posición unos [2 o 3 segundos después de perderte](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter27_Looking_for_Trouble_Making_NPCs_Search_Realistically.pdf) parece natural y es barato.
 - **Recordar al jugador entre encuentros:** en *Shadow of Mordor* los orcos [recuerdan lo que pasó entre ustedes](https://en.wikipedia.org/wiki/Middle-earth:_Shadow_of_Mordor) y vuelven a buscarte.
 - **Olvidar también es diseño** (**deducción**): un guardia que al rato vuelve a su ronda deja seguir jugando; uno que no olvida castiga un solo error para siempre. Qué se olvida, cómo viaja una noticia y cómo se arregla un agravio, en [Historia y personajes con memoria](juegos/historia-y-personajes.md).
@@ -73,18 +73,18 @@ El personaje está en **un estado** (patrullar, investigar, atacar) y pasa a otr
 - **Conviene:** pocos comportamientos claros. Un [repaso del oficio](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf) (2013) la daba como la más usada: simple, barata y fácil de dibujar.
 - **Cuesta:** casi nada de máquina.
 - **Falla:** con 10, 20 o 30 estados, sumar uno se vuelve difícil y se rompe solo.
-- **Casos:** los fantasmas de *Pac-Man* (2D) alternan [perseguir, dispersarse y huir](https://pacman.holenet.info/), cada uno con su forma de perseguir. Los enemigos humanos de *The Last of Us* usan [estados por prioridad](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf).
+- **Casos:** los fantasmas de *Pac-Man* (2D) alternan [perseguir, dispersarse y huir](https://pacman.holenet.info/), cada uno con su forma de perseguir. Los enemigos humanos de *The Last of Us* usan [estados por prioridad](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf) y, debajo, conductas chicas que se reutilizan (ir a un lugar, cubrirse, disparar parado).
 
 ### Árbol de comportamiento (*behavior tree*)
 Una lista ordenada de cosas que podría hacer, unas dentro de otras; toma la primera que se puede, y una más urgente la interrumpe.
 - **Conviene:** muchos comportamientos con prioridades claras; se suman ramas sin tocar el resto.
 - **Cuesta:** se [recorre desde arriba cada vez](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf), y lo que necesita recordar pide cuidado.
 - **Falla:** ir y venir entre dos conductas, como el que huye del combate y vuelve sin fin.
-- **Casos:** con *Halo 2* (disparos) [se extendió el nombre](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter09_Overcoming_Pitfalls_in_Behavior_Tree_Design.pdf); el suyo tenía [unos 50 comportamientos](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai). El monstruo de *Alien: Isolation* tiene [más de 100 pasos y condiciones (nodos), con ramas cerradas que se abren con el tiempo](https://www.gamedeveloper.com/design/the-perfect-organism-the-ai-of-alien-isolation) y dan la impresión de que aprende.
+- **Casos:** con *Halo 2* (disparos) [se extendió el nombre](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter09_Overcoming_Pitfalls_in_Behavior_Tree_Design.pdf); el suyo tenía [unos 50 comportamientos](https://www.gamedeveloper.com/programming/gdc-2005-proceeding-handling-complexity-in-the-i-halo-2-i-ai): su autor dice que cuantos más, más sentido común parece tener, y más cuesta que se entienda y que ande rápido. El monstruo de *Alien: Isolation* tiene [más de 100 pasos y condiciones (nodos), con ramas cerradas que se abren con el tiempo](https://www.gamedeveloper.com/design/the-perfect-organism-the-ai-of-alien-isolation) y dan la impresión de que aprende.
 
 ### Por utilidad (*utility*)
 Cada acción posible recibe **una nota** según la situación (hambre, distancia, balas) y gana la mejor, o se sortea entre las mejores.
-- **Conviene:** muchas opciones sin una sola correcta: simulación, rol, estrategia.
+- **Conviene:** muchas opciones sin una sola correcta: simulación, rol, estrategia. Con otros pesos, el mismo cuerpo tiene otro carácter (**deducción**).
 - **Cuesta:** ajustar las notas es [más arte que ciencia](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf).
 - **Falla:** es algo imprevisible; si una escena pide una acción justa, hay que forzarla.
 - **Casos:** *The Sims* puntúa lo que [cada objeto ofrece según las necesidades](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf); *Mafia III* (mundo abierto) elige así [dónde pararse y a quién apuntar](http://www.gameaipro.com/GameAIProOnlineEdition2021/GameAIProOnlineEdition2021_Chapter16_Open-world_Enemy_AI_in_Mafia_III.pdf).
@@ -94,7 +94,7 @@ Se le dan **metas** y **acciones** (qué pide cada una y qué cambia), y el prog
 - **Conviene:** muchos personajes distintos con las mismas piezas y lugares que permiten varios caminos.
 - **Cuesta:** describir bien cada acción y ejecutar la búsqueda.
 - **Falla:** puede armar planes válidos que [arruinan la escena que se quería](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf).
-- **Casos:** *F.E.A.R.* (disparos) lo hizo famoso, con [soldados, asesinos y ratas que se portan distinto con las mismas metas](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf). HTN se usó en [*Killzone 2* y *Transformers: Fall of Cybertron*](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf). El equipo de *Project Highrise* (gestión de un edificio, 2D) probó un planificador y [lo cambió por horarios escritos](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter34_1000_NPCs_at_60_FPS.pdf): quería decidir cuándo pasaba cada cosa.
+- **Casos:** *F.E.A.R.* (disparos) lo hizo famoso, con [soldados, asesinos y ratas que se portan distinto con las mismas metas](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf) y solo tres estados debajo: ir a un lugar, hacer un movimiento, usar un objeto. HTN se usó en [*Killzone 2* y *Transformers: Fall of Cybertron*](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter04_Behavior_Selection_Algorithms.pdf). El equipo de *Project Highrise* (gestión de un edificio, 2D) probó un planificador y [lo cambió por horarios escritos](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter34_1000_NPCs_at_60_FPS.pdf): quería decidir cuándo pasaba cada cosa.
 
 ### Por reglas
 Muchas reglas sueltas del tipo «si hay trigo y horno, hacer pan».
@@ -124,7 +124,7 @@ Un programa que conversa y, a veces, elige la acción. **Primero mirar lo que co
 - **Falla:** inventa hechos, se sale del personaje y los jugadores lo empujan a propósito (**deducción** a partir de lo anterior). Que las reglas del juego sigan decidiendo lo que pasa y que haya una frase escrita si tarda o falla.
 
 ### Cómo elegir
-Pocas conductas, **estados**; un momento único, **guion**; muchas con prioridades, **árbol**; pesar necesidades u opciones, **utilidad**; encadenar pasos en un lugar con muchas salidas, **planificador**; turnos, **buscar jugadas**; vivir un día, **horario**. **Deducción:** pedir siempre «lo más simple que dé esta conducta».
+Pocas conductas, **estados**; un momento único, **guion**; muchas con prioridades, **árbol**; pesar necesidades u opciones, **utilidad**; encadenar pasos en un lugar con muchas salidas, **planificador**; turnos, **buscar jugadas**; vivir un día, **horario**. Hay mezclas hechas, como el StateTree de Unreal ([Qué nota un personaje](juegos/percibir-y-mostrar.md) › Con qué se arma). **Deducción:** pedir siempre «lo más simple que dé esta conducta».
 
 ## Moverse
 - **Buscar camino** (*pathfinding*): el algoritmo habitual es **A\*** («A estrella»), que [explora hacia la meta](https://www.redblobgames.com/pathfinding/a-star/introduction.html) el dibujo del mundo como puntos unidos. No sabe de puertas ni de saltos: eso se le agrega.
@@ -212,11 +212,11 @@ El cuadro es **deducción** salvo lo enlazado y el caso de *Warcraft*, del capí
 - **Frases cortas** (*barks*): «¡granada!», «¡lo perdí!». Explican lo que hacen y por qué no hacen nada.
 - **Mejor un diálogo que un grito suelto.** En *F.E.A.R.* uno preguntaba y otro contestaba; el equipo nunca programó pedir refuerzos, solo la frase, y [las reseñas creyeron que existía](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter02_Combat_Dialogue_in_FEAR_The_Illusion_of_Communication.pdf).
 - **Que no se repitan:** *Blacklist* gasta primero las frases [específicas y después las genéricas](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter28_Modeling_Perception_and_Awareness_in_Tom_Clancy%27s_Splinter_Cell_Blacklist.pdf) («¿eh?»).
-- **La cabeza y el ritmo:** mirar a dos enemigos antes de elegir, moverse rápido si está nervioso, [una ceja levantada ante lo que no entiende](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter01_The_Illusion_of_Intelligence.pdf).
+- **La cabeza y el ritmo:** mirar a dos enemigos antes de elegir, moverse rápido si está nervioso, [una ceja levantada ante lo que no entiende](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter01_The_Illusion_of_Intelligence.pdf). Qué gesto y qué frase para cada idea, en [Qué nota un personaje](juegos/percibir-y-mostrar.md).
 
 ## Lo que cuesta en la máquina
 - Lo caro suele ser **comprobar qué se ve** y **buscar caminos**, más que decidir (**deducción**). *The Last of Us* hacía [20 a 40 caminos por cuadro](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf) (cada imagen en pantalla) y un análisis fino por vez, con turnos.
-- **Repartir en el tiempo:** no todos piensan en el mismo cuadro. **Los lejanos, más simples** (**nivel de detalle** de la IA): actualizar menos, mover sin esquivar o solo anotar dónde estarían. La distancia sola no basta: [importa cuánto lo recuerda el jugador](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter14_Phenomenal_AI_Level-of-Detail_Control_with_the_LOD_Trader.pdf).
+- **Repartir en el tiempo:** no todos piensan en el mismo cuadro, y decidir cada décima de segundo no se nota y cuesta mucho menos (**deducción**). **Los lejanos, más simples** (**nivel de detalle** de la IA): actualizar menos, mover sin esquivar o solo anotar dónde estarían. La distancia sola no basta: [importa cuánto lo recuerda el jugador](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter14_Phenomenal_AI_Level-of-Detail_Control_with_the_LOD_Trader.pdf).
 
 ## Qué cambia según el género, el aparato y el equipo (deducción salvo enlace)
 | Caso | Lo que manda |
@@ -275,7 +275,7 @@ Quien no programa pide y mira así:
 - Cuántos usan de verdad modelos de lenguaje y cuánto gustan: sin datos.
 
 ## Temas que faltan
-- **Percepción:** vista, oído y conciencia con medidas; casos: un guardia, un perro.
+- **Percepción con medidas:** lo que ya está, en [Qué nota un personaje](juegos/percibir-y-mostrar.md); casos: un guardia, un perro.
 - **Cada técnica a fondo:** estados, árboles, utilidad, planificadores, reglas, guion; casos: el mismo enemigo hecho de tres maneras.
 - **Buscar jugadas:** turnos, cartas, tableros; casos: un rival de cartas que se equivoca bien.
 - **Moverse:** mallas, caminos, esquivar, saltar, trepar, volar, tamaños; casos: un plataformas 2D, una criatura gigante.
