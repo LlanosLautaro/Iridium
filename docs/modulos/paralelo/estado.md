@@ -197,6 +197,13 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-394 — El ícono de espera, igual en las pestañas del chat (2026-12-29, E-93)
+Los criterios, los del encargo:
+- Una pestaña del chat que espera algo lleva el mismo ícono, movimiento y color que la pestaña de su proyecto, arriba, cuando dice «Esperando». Ya no lleva un reloj.
+- Con una pestaña que espera y otra que trabaja a la vez, se distinguen a simple vista: la que trabaja va en verde y la que espera, no.
+- Con el movimiento reducido de Windows también se distinguen.
+- Al pasar el mouse y en el lector de pantalla, la que espera dice qué espera y la que trabaja, «trabajando».
+
 ### T-391 — El chat dice que espera un programa (2026-12-28, E-88)
 Los criterios, los del encargo:
 - Una IA lanza un programa largo con `correr` y termina su turno: al final de su chat dice que espera, qué programa y que sigue sola cuando termine. La mascota está despierta, en la consola: ni duerme ni festeja.

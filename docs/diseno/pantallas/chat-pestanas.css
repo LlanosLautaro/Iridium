@@ -10,6 +10,7 @@
 .pch-lugar { display: grid; place-items: center; width: 14px; height: 14px; flex: none; color: var(--texto-3); }
 .pch-lugar .ic { width: 13px; height: 13px; }
 .pch-lugar .ruedita { color: var(--bien); animation: hl-gira 1.4s linear infinite; }
+.pch-lugar .ruedita.espera { color: inherit; }
 .pch-cerrar { display: grid; place-items: center; width: 18px; height: 18px; margin-right: var(--esp-1); padding: 0; background: none; border: 0; border-radius: var(--esp-1); color: var(--texto-3); cursor: pointer; }
 .pch-cerrar .ic { width: 12px; height: 12px; }
 .pch-cerrar:hover { color: var(--texto); background: var(--hover); }

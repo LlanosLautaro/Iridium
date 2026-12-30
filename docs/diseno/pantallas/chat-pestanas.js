@@ -23,7 +23,7 @@ Object.assign(CHATS, {
 })
 const DICE = { trabaja: 'trabajando', espera: 'espera algo que dejó en marcha', leer: 'sin leer', '': 'leída' }
 const como = (p) => (p.e === 'trabaja' && !frenado ? 'trabaja' : p.sinLeer ? 'leer' : p.e === 'espera' ? 'espera' : '')
-const lugar = (c) => (c ? `<span class="pch-lugar" title="${DICE[c][0].toUpperCase() + DICE[c].slice(1)}">${c === 'trabaja' ? icono('sync', 'ic ruedita') : c === 'espera' ? icono('reloj') : '<span class="punto acento"></span>'}</span>` : '')
+const lugar = (c) => (c ? `<span class="pch-lugar" title="${DICE[c][0].toUpperCase() + DICE[c].slice(1)}">${c === 'leer' ? '<span class="punto acento"></span>' : icono('sync', `ic ruedita${c === 'espera' ? ' espera' : ''}`)}</span>` : '')
 
 function pestana(p) {
   const c = p.fija ? '' : como(p)
