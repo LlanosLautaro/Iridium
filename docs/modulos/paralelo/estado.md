@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-28
+**Última actualización:** 2026-12-29
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/repetidos.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/cierre.ts` · `src/main/core/ahora.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx` · `src/main/core/informe.ts` · `src/main/app/informe.ts` · `src/main/infra/informes.ts` · `src/compartido/informe.ts` · `src/renderer/secciones/proyecto/InformeDeAvance.tsx`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-29, T-394 hecha (tu R-246):** la pestaña del chat que espera ya no lleva un reloj. Lleva el ícono que gira de las pestañas de los proyectos, en gris; la que trabaja lo lleva en verde. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-28, T-391 hecha (tus R-244 y R-245, D-445):** si la IA deja corriendo un programa largo, su chat dice que espera, cuál es y que sigue sola, con la mascota despierta. La pestaña, la tarjeta, la barra de abajo y Frentes dicen lo mismo, «Esperando». No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-28, T-389 hecha (D-441):** arriba del chat del proyecto, «Pedir informe» dice de cuándo es el último y si hay novedades. Iridium junta todo lo que pasó desde entonces y la IA te lo cuenta; queda anotado solo si la respuesta terminó bien. Pedirlo escribiendo sirve igual y los anteriores se vuelven a leer. No te pide ninguna prueba. Sigue PA-I21.
 **2026-12-27, T-382 hecha (D-439):** la papelera llena ya no frena los encargos en silencio. Lo que está igual en dos copias ocupa una sola vez, y lo repetido que ya hay guardado se junta solo cuando falta lugar. Si aun así no entra, sale un aviso y Frentes › Ahora dice qué borrar. No te pide ninguna prueba. Sigue PA-I21.
@@ -153,7 +154,8 @@
 - [ ] Que al volver a un chat quede donde estabas leyendo, aunque haya avisos desplegados (T-393, chico, sola)
 - [ ] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, mediano, sola)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
-- [ ] El ícono de espera de las pestañas del chat, el mismo que en las de los proyectos (T-394, R-246, chico, sola)
+- [x] El ícono de espera de las pestañas del chat, el mismo que en las de los proyectos (T-394, R-246, chico, sola)
+- [ ] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, chico, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
 - [ ] Dejar dos motores livianos juntos (T-357, mediano, depende; si la medición dice que tu PC los aguanta)
 - [ ] Las notas de un frente a otro y pausar un frente (T-339, PA-I23, mediano, sola)
@@ -203,6 +205,9 @@ Los criterios, los del encargo:
 - Con una pestaña que espera y otra que trabaja a la vez, se distinguen a simple vista: la que trabaja va en verde y la que espera, no.
 - Con el movimiento reducido de Windows también se distinguen.
 - Al pasar el mouse y en el lector de pantalla, la que espera dice qué espera y la que trabaja, «trabajando».
+
+- **Hecho:** la que espera usa el mismo ícono que la que trabaja, sin el verde (`Marca`, en `PestanasChat.tsx`). La maqueta y `ux.md`, al día. La app sigue girando con el movimiento reducido (D-197): las distingue el color.
+- **El evaluador** (`evidencia/T-394.md`): 3 de 4. Lo que falla ya pasaba y las palabras no eran de este encargo: con algo de fondo, la pestaña no dice qué. Queda en T-395, con la pestaña del proyecto, que ahí dice «Terminada».
 
 ### T-391 — El chat dice que espera un programa (2026-12-28, E-88)
 Los criterios, los del encargo:

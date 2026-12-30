@@ -2173,5 +2173,10 @@ Estado: nueva · Idea: pedido · Fecha: 2026-12-28
 Para la biblioteca, sección de juegos. Un juego en primera persona quiere que la velocidad de disparo con armas semiautomáticas dependa de la experiencia del personaje, dentro de lo humano. Hace falta una guía con fuentes: cuánto tarda entre tiro y tiro alguien sin experiencia, alguien entrenado y un experto; cuánto cambia si además tiene que acertar; cuánto tarda en volver la mira después del retroceso; y cómo se mejora con la práctica. Por dónde empezar: un trabajo forense de 2010 que midió a tiradores con y sin experiencia (https://www.aafs.org/sites/default/files/media/documents/AAFS-2010-D22.pdf) y las marcas de competencia (https://www.speer.com/speer-stories/improving-split-times.html).
 
 ## T-394 — El ícono de espera, igual en las pestañas del chat
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-29 · Origen: R-246
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-29 · Origen: R-246
 Pedido del usuario en la Revisión (R-246): las pestañas del chat muestran un reloj cuando su IA espera algo. Tiene que ser el mismo ícono que usan las pestañas de los proyectos, arriba.
+Hecho el 2026-12-29: la pestaña del chat que espera lleva el mismo ícono que gira de las pestañas de los proyectos, en gris, y la que trabaja lo lleva en verde. Llega con la próxima versión. Informe: `evidencia/T-394.md`.
+
+## T-395 — Decir qué quedó de fondo en las pestañas
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-29 · Origen: T-394
+Lo vio el evaluador de T-394; ya pasaba antes. Cuando la IA deja algo de fondo (no un programa de Iridium), la pestaña del chat dice al pasar el mouse «espera algo que dejó en marcha», sin decir qué, aunque el chat, abajo, sí lo dice. Y si es la de un frente, la pestaña del proyecto, arriba, dice «Terminada» en vez de «Esperando». Informe: `evidencia/T-394.md`.
