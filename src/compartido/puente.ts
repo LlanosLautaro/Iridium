@@ -8,7 +8,10 @@ import type { ProgramaEnMarcha } from './avanzando'
 import type {
   EntradaAbierta,
   HechoBiblioteca,
+  HechoPublicar,
   LecturaBiblioteca,
+  PorPublicar,
+  RepasoPublicar,
   TrozoCambio,
   VersionesDeEntrada,
   VersionNuevaBiblioteca,
@@ -2079,6 +2082,11 @@ export const CANALES = {
   borrarBiblioteca: 'biblioteca:borrar',
   elegirBiblioteca: 'biblioteca:elegir',
   deshacerEleccionBiblioteca: 'biblioteca:deshacer-eleccion',
+  publicaBiblioteca: 'biblioteca:publica',
+  porPublicarBiblioteca: 'biblioteca:por-publicar',
+  queSePublicaBiblioteca: 'biblioteca:que-se-publica',
+  repasarBiblioteca: 'biblioteca:repasar',
+  publicarBiblioteca: 'biblioteca:publicar',
   hayTienda: 'tienda:hay',
   tienda: 'tienda:lista',
   fichaTienda: 'tienda:ficha',
@@ -2626,6 +2634,16 @@ export interface ApiIridium {
     huella: string,
   ): Promise<HechoBiblioteca>
   deshacerEleccionBiblioteca(ruta: string, ultimo: string | null): Promise<HechoBiblioteca>
+  /** Si esta es la PC que publica Iridium: solo ahí la sección tiene Publicar (PL-I30). */
+  publicaBiblioteca(): Promise<boolean>
+  /** Qué cambió en la biblioteca desde la última vez que se publicó. */
+  porPublicarBiblioteca(): Promise<PorPublicar>
+  /** Lo que decía lo publicado de una entrada y lo que va a decir. */
+  queSePublicaBiblioteca(ruta: string): Promise<TrozoCambio[] | null>
+  /** El repaso de antes de publicar: lo privado y lo mal escrito. */
+  repasarBiblioteca(): Promise<RepasoPublicar>
+  /** Sube la biblioteca que se repasó (`foto`) a la última versión de Iridium en GitHub. */
+  publicarBiblioteca(foto: string): Promise<HechoPublicar>
   /** Abre en el explorador la carpeta de la biblioteca, o la del área de una entrada de la lista. */
   abrirCarpetaBiblioteca(ruta?: string): Promise<void>
   /** Avisa cuando algo sumó, corrigió o borró una entrada (una IA, otro Iridium o a mano): la sección se relee sola. */

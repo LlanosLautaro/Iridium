@@ -1,8 +1,6 @@
 // Lo que cambió en la Biblioteca y las versiones de cada entrada, para la sección (PL-I29, T-372, D-447): lo que guarda
 // `infra/biblioteca.ts` en `.iridium/`, dicho como lo muestra la pantalla; y lo que hace el usuario desde ahí (volver,
 // borrar, elegir y deshacer), siempre con el único que escribe y diciendo qué se veía, para no pisar lo de una IA.
-import { readdir, readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import type {
   CambiosBiblioteca,
   CambioVisto,
@@ -12,7 +10,7 @@ import type {
   VersionesDeEntrada,
   VersionNuevaBiblioteca,
 } from '../../compartido/biblioteca'
-import { AREAS, entradasNombradas, leerEntrada } from '../core/biblioteca'
+import { entradasNombradas, leerEntrada } from '../core/biblioteca'
 import {
   type CambioBiblioteca,
   entradaDe,
@@ -34,19 +32,7 @@ export interface ParaCambios {
   fijas: ReadonlySet<string>
 }
 
-/** Las entradas que nombra el framework (los `.md` de sus skills), por su ruta: si faltaran, no llevaría a nada. */
-export async function entradasDelFramework(skills: string): Promise<ReadonlySet<string>> {
-  const ruta = new RegExp(`(?<![\\w/-])(?:${AREAS.join('|')})/[\\w-]+\\.md(?![\\w-])`, 'g')
-  const hijos = await readdir(skills, { withFileTypes: true, recursive: true }).catch(() => [])
-  const textos = await Promise.all(
-    hijos
-      .filter((h) => h.isFile() && h.name.endsWith('.md'))
-      .map((h) => readFile(join(h.parentPath, h.name), 'utf8').catch(() => '')),
-  )
-  return new Set(textos.flatMap((t) => t.match(ruta) ?? []))
-}
-
-const nombreDe = (ruta: string) => (ruta.split('/').pop() ?? ruta).replace(/\.md$/i, '')
+export const nombreDe = (ruta: string) => (ruta.split('/').pop() ?? ruta).replace(/\.md$/i, '')
 
 function queSeHizo(c: CambioBiblioteca): QueCambio {
   if (!c.despues) return 'borrada'
@@ -56,7 +42,7 @@ function queSeHizo(c: CambioBiblioteca): QueCambio {
 }
 
 /** Cada cambio como se muestra. */
-function mostrador(
+export function mostrador(
   p: ParaCambios,
   cambios: readonly CambioBiblioteca[],
   titulos: ReadonlyMap<string, string>,
@@ -155,10 +141,10 @@ export async function leerQueCambio(p: ParaCambios, id: string): Promise<TrozoCa
 
 const deEntrada = (textos: ReadonlyMap<string, string>, ruta: string) =>
   new Map([...textos].filter(([r]) => entradaDe(r) === ruta))
-const huellasDe = (textos: ReadonlyMap<string, string>): Huellas =>
+export const huellasDe = (textos: ReadonlyMap<string, string>): Huellas =>
   Object.fromEntries([...textos].map(([r, t]) => [r, huellaDe(t)]))
 /** Una sola marca para una entrada con sus archivos. */
-const marcaDe = (h: Huellas) =>
+export const marcaDe = (h: Huellas) =>
   huellaDe(JSON.stringify(Object.entries(h).sort(([a], [b]) => (a < b ? -1 : 1))))
 
 /** En qué se distinguen la tuya y la nueva que espera. */

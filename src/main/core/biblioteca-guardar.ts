@@ -124,7 +124,8 @@ function partes(p: ProblemaBiblioteca): string[] {
   return [`${p.archivo} ${p.texto.replace(/^tiene \d+ líneas/, 'tiene muchas líneas')}`]
 }
 
-function revisar(hay: ReadonlyMap<string, string>): ProblemaBiblioteca[] {
+/** Todo lo que está mal escrito en la biblioteca. */
+export function problemasDeBiblioteca(hay: ReadonlyMap<string, string>): ProblemaBiblioteca[] {
   const todos = [...hay].map(([ruta, texto]) => ({ ruta, texto }))
   const entradas = todos.filter((x) => esEntrada(x.ruta))
   return [
@@ -174,13 +175,13 @@ export function problemasNuevos(
   despues: ReadonlyMap<string, string>,
   ruta: string,
 ): { problemas: ProblemaBiblioteca[]; faltan: string[] } {
-  const habia = new Set(revisar(antes).flatMap(partes))
+  const habia = new Set(problemasDeBiblioteca(antes).flatMap(partes))
   const faltan = esEntrada(ruta)
     ? archivosNombrados(ruta, despues.get(ruta) ?? '').filter((a) => a.endsWith('.css') && !despues.has(a))
     : []
   const esperado = new Set(faltan.map((a) => `nombra \`${a}\`, que no existe`))
   return {
-    problemas: revisar(despues).filter(
+    problemas: problemasDeBiblioteca(despues).filter(
       (p) => !(p.archivo === ruta && esperado.has(p.texto)) && partes(p).some((x) => !habia.has(x)),
     ),
     faltan,
@@ -210,7 +211,8 @@ const formasDe = (nombre: string): string[] => {
  * Lo que no puede decir una entrada, porque llega a todos los proyectos y se puede publicar (D-082, D-430): lo del repaso
  * de lo que se publica y, además, cualquier ruta de una PC, cualquier correo y más formas de clave.
  * @param comunes lo ya publicado: un nombre de proyecto que aparece ahí es una palabra común («Scripts»).
- * @param o `enDuda`, al publicar: también lo que podría ser una clave.
+ * @param o `enDuda`, al publicar: también lo que podría ser una clave. Una carpeta de otra persona va aparte, porque
+ *   suele ser de un ejemplo y ahí solo avisa.
  */
 export function reglasPrivadas(p: Privado, comunes: string, o: { enDuda?: boolean } = {}): ReglaPrivada[] {
   const proyectos = proyectosDistintivos(p.proyectos, comunes).flatMap(formasDe)
@@ -222,7 +224,7 @@ export function reglasPrivadas(p: Privado, comunes: string, o: { enDuda?: boolea
     proyecto: 'el nombre de un proyecto',
     clave: 'una clave',
   }
-  return [
+  const reglas: ReglaPrivada[] = [
     ...reglasDeRepaso({ ...p, proyectos }).map((r) => ({
       que: nombres[r.tipo] ?? 'un dato privado',
       re: r.re,
@@ -254,6 +256,19 @@ export function reglasPrivadas(p: Privado, comunes: string, o: { enDuda?: boolea
     },
     ...[...REGLAS_DE_CLAVE, ...(o.enDuda ? REGLAS_EN_DUDA : [])].map((r) => ({ que: 'una clave', ...r })),
   ]
+  if (!o.enDuda) return reglas
+  const deOtra = (m: RegExpMatchArray) => {
+    const quien = /(?:^|[\\/])(?:Users|home)[\\/]+([^\\/]+)/i.exec(m[0])?.[1]
+    return quien !== undefined && quien.toLowerCase() !== p.usuario?.toLowerCase()
+  }
+  return reglas.flatMap((r) =>
+    r.que === 'una ruta de la PC'
+      ? [
+          { ...r, vale: (m: RegExpMatchArray) => !deOtra(m) },
+          { ...r, que: 'una carpeta de otra persona', vale: deOtra },
+        ]
+      : [r],
+  )
 }
 
 /** Qué clase de dato privado hay y en qué líneas (desde 1), sin repetir lo encontrado. */

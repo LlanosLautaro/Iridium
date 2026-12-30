@@ -31,6 +31,13 @@ export function appUpdateYml(repo: string, nombre = 'iridium'): string {
   return `owner: ${dueño}\nrepo: ${nombreRepo}\nprovider: github\nupdaterCacheDirName: ${nombre}-updater\n`
 }
 
+/** De qué repo de GitHub baja sus versiones una copia instalada, por su `app-update.yml`; null si no lo dice. */
+export function repoDeLasVersiones(yml: string): string | null {
+  const dato = (k: string) => new RegExp(`^${k}:\\s*([\\w.-]+)\\s*$`, 'm').exec(yml)?.[1]
+  const [owner, repo] = [dato('owner'), dato('repo')]
+  return owner && repo ? `${owner}/${repo}` : null
+}
+
 /** Le suma a `latest.yml` el commit y su primera línea, que la copia instalada muestra en el aviso de versión nueva. */
 export function completarLatest(texto: string, commit: string, mensaje: string): string {
   const sin = texto.replace(/^(commit|releaseNotes):.*\n?/gm, '').replace(/\n*$/, '\n')

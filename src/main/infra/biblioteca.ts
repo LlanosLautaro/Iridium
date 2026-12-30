@@ -24,6 +24,7 @@ import {
   diferencias,
   type Elegida,
   entradaDe,
+  esDeAntes,
   esDeBiblioteca,
   type FichaPublicada,
   FORMATO_BIBLIOTECA,
@@ -246,6 +247,21 @@ function leerPlan(texto: string): Plan {
   throw new PendienteRoto('su plan está roto')
 }
 
+/** Una biblioteca que llega de afuera, ya comprobada: su ficha y el contenido de cada archivo. */
+export interface BibliotecaNueva {
+  ficha: FichaPublicada
+  archivos: ReadonlyMap<string, Buffer>
+}
+/** Lo que hay en un momento. `base`: lo último publicado que entró. */
+export interface FotoBiblioteca {
+  textos: Map<string, string>
+  huellas: Huellas
+  base: Huellas
+}
+
+const leidos = (archivos: ReadonlyMap<string, Buffer>): Archivos =>
+  new Map([...archivos].map(([r, d]) => [r, leido(d)]))
+
 export class CarpetaBiblioteca {
   private cola: Promise<unknown> = Promise.resolve()
 
@@ -253,6 +269,8 @@ export class CarpetaBiblioteca {
     private readonly o: {
       /** La biblioteca que trae la app (`leerPublicada`). */
       semilla: string
+      /** La última publicada que conoce esta PC (`infra/biblioteca-guardada.ts`), si hay. */
+      publicada?: () => Promise<BibliotecaNueva | null>
       registrar: (texto: string) => void
       ahora?: () => Date
     },
@@ -275,8 +293,9 @@ export class CarpetaBiblioteca {
   }
 
   /**
-   * Al abrir Iridium: crea la carpeta con la semilla si no está; si está, termina lo que quedó cortado, anota lo que se
-   * editó por fuera y trae lo nuevo de la semilla sin tocar lo cambiado.
+   * Al abrir Iridium: crea la carpeta si no está; si está, termina lo que quedó cortado, anota lo que se editó por fuera
+   * y trae lo nuevo sin tocar lo cambiado. Lo nuevo es la última publicada que se bajó o lo que trae la app, lo que sea
+   * más nuevo.
    */
   abrir(carpeta: string): Promise<void> {
     return this.enCola(carpeta, async () => {
@@ -284,12 +303,56 @@ export class CarpetaBiblioteca {
         this.o.registrar(`Biblioteca: no se usa la que trae la app — ${e instanceof Error ? e.message : e}`)
         return null
       })
-      if (!(await existeCarpeta(carpeta))) {
-        if (semilla) await this.crear(carpeta, semilla)
-        return
-      }
+      const bajada = await this.o.publicada?.().catch(() => null)
+      const nueva =
+        bajada && !(semilla && esDeAntes(bajada.ficha, semilla.ficha))
+          ? { ficha: bajada.ficha, archivos: leidos(bajada.archivos) }
+          : semilla
+      if (nueva) await this.traerla(carpeta, nueva)
+      else if (await existeCarpeta(carpeta)) await this.prepararse(carpeta)
+    })
+  }
+
+  /** Trae una publicada recién bajada, con las mismas reglas que al abrir. Dice si cambió algo. */
+  traer(carpeta: string, p: BibliotecaNueva): Promise<boolean> {
+    return this.enCola(carpeta, () => this.traerla(carpeta, { ficha: p.ficha, archivos: leidos(p.archivos) }))
+  }
+
+  private async traerla(
+    carpeta: string,
+    nueva: { ficha: FichaPublicada; archivos: Archivos },
+  ): Promise<boolean> {
+    if (!(await existeCarpeta(carpeta))) {
+      await this.crear(carpeta, nueva)
+      return true
+    }
+    await this.prepararse(carpeta)
+    return this.ponerAlDia(carpeta, nueva)
+  }
+
+  /** Todo lo que hay en este momento, para publicarlo: nadie escribe mientras se lee. Null si falta la carpeta. */
+  foto(carpeta: string): Promise<FotoBiblioteca | null> {
+    return this.enCola(carpeta, async () => {
+      if (!(await existeCarpeta(carpeta))) return null
+      const hay = await this.prepararse(carpeta)
+      const base = await this.base(carpeta)
+      return { textos: textosDe(hay), huellas: huellasDe(hay), base: base?.archivos ?? {} }
+    })
+  }
+
+  /**
+   * Después de Publicar: lo publicado pasa a ser la base, porque salió de acá. Así, lo que cambies después no parece
+   * tocado en los dos lados cuando vuelva con la versión siguiente de Iridium. Una versión nueva que esperaba deja de
+   * esperar (salió la tuya) y queda guardada.
+   */
+  publicada(carpeta: string, ficha: FichaPublicada): Promise<void> {
+    return this.enCola(carpeta, async () => {
+      if (!(await existeCarpeta(carpeta))) return
       await this.prepararse(carpeta)
-      if (semilla) await this.ponerAlDia(carpeta, semilla)
+      const interna = join(carpeta, INTERNA)
+      for (const [ruta, x] of await leerArchivos(join(interna, NUEVAS)))
+        await guardarVersion(interna, ruta, x)
+      await this.hacer(carpeta, { cambios: [], base: ficha, nuevas: {}, elegidas: {} }, new Map())
     })
   }
 
@@ -682,11 +745,11 @@ export class CarpetaBiblioteca {
   private async ponerAlDia(
     carpeta: string,
     nueva: { ficha: FichaPublicada; archivos: Archivos },
-  ): Promise<void> {
+  ): Promise<boolean> {
     const base = await this.base(carpeta)
-    if (Math.max(nueva.ficha.formato, base?.formato ?? 0) > FORMATO_BIBLIOTECA) return
-    // Una app de antes no trae de vuelta sus entradas viejas.
-    if (base && base.publicada > nueva.ficha.publicada) return
+    if (Math.max(nueva.ficha.formato, base?.formato ?? 0) > FORMATO_BIBLIOTECA) return false
+    // Una app de antes no trae de vuelta sus entradas viejas, ni la del repo le gana a lo publicado.
+    if (base && esDeAntes(nueva.ficha, base)) return false
     const hay = huellasDe(await leerArchivos(carpeta))
     const filas = compararDeTres(hay, base?.archivos ?? {}, nueva.ficha.archivos)
     const cambian = filas.filter((f) => f.que === 'entra' || f.que === 'sale')
@@ -702,7 +765,7 @@ export class CarpetaBiblioteca {
       iguales(nuevas, esperaban) &&
       iguales(archivos, base.archivos)
     )
-      return
+      return false
     const textos: Archivos = new Map()
     for (const f of cambian)
       for (const [ruta, huella] of Object.entries(f.nueva ?? {})) {
@@ -714,7 +777,12 @@ export class CarpetaBiblioteca {
       carpeta,
       {
         cambios: cambian.map((f) => this.cambio(f.entrada, { de: 'publicada', junto }, f.tuya, f.nueva)),
-        base: { formato: FORMATO_BIBLIOTECA, publicada: nueva.ficha.publicada, archivos },
+        base: {
+          formato: FORMATO_BIBLIOTECA,
+          publicada: nueva.ficha.publicada,
+          ...(nueva.ficha.huella ? { huella: nueva.ficha.huella } : {}),
+          archivos,
+        },
         nuevas,
       },
       textos,
@@ -725,6 +793,7 @@ export class CarpetaBiblioteca {
       this.o.registrar(
         `Biblioteca al día: entraron ${cuantas('entra')}, salieron ${cuantas('sale')} y esperan ${cuantas('espera')}`,
       )
+    return true
   }
 
   /** Deja el cambio entero escrito aparte y recién entonces lo aplica. Devuelve las entradas que no se escribieron. */

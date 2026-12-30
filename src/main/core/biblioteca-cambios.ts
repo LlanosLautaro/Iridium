@@ -236,6 +236,8 @@ export interface FichaPublicada {
   formato: number
   /** ISO, en UTC: se comparan como texto. */
   publicada: string
+  /** La de su zip (SHA-256). Solo la tiene lo que salió con Publicar; la que trae la app armada del repo, no. */
+  huella?: string
   archivos: Huellas
 }
 
@@ -247,9 +249,19 @@ export function leerFicha(texto: string): FichaPublicada {
   if (
     typeof f?.formato !== 'number' ||
     typeof f.publicada !== 'string' ||
+    (f.huella !== undefined && typeof f.huella !== 'string') ||
     !f.archivos ||
     !huellasONull(f.archivos)
   )
     throw new Error('la ficha de la biblioteca está mal escrita')
   return f
+}
+
+/**
+ * ¿Esta es de antes de la que ya entró? Lo que salió con Publicar le gana siempre a lo que trae la app armada del repo,
+ * que lleva la fecha del armado: si no, cada armado volvería atrás lo publicado.
+ */
+export function esDeAntes(nueva: FichaPublicada, base: FichaPublicada): boolean {
+  if (!nueva.huella !== !base.huella) return !nueva.huella
+  return nueva.publicada < base.publicada
 }

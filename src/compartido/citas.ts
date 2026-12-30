@@ -107,6 +107,26 @@ export function citaJuntar(e: { ruta: string; titulo: string }): Cita {
   }
 }
 
+/** La clave de «Corregir lo que frena». */
+export const CLAVE_CORREGIR_BIBLIOTECA = 'biblioteca-corregir'
+
+/**
+ * Pedirle a la IA que corrija lo que no deja publicar la Biblioteca (PL-I30): queda en el chat, sin enviar (D-196). Dice
+ * la entrada, qué clase de cosa es y en qué línea, nunca lo encontrado.
+ */
+export function citaCorregir(entradas: readonly { ruta: string; titulo: string; que: string[] }[]): Cita {
+  return {
+    clave: CLAVE_CORREGIR_BIBLIOTECA,
+    tipo: 'Corregir lo que frena',
+    nombre: entradas.length === 1 ? '1 entrada' : `${entradas.length} entradas`,
+    texto: [
+      'Quiero publicar la Biblioteca de Iridium y el repaso la frena. Corrige esto en cada entrada:',
+      ...entradas.map((e) => `- «${e.titulo}» (\`${e.ruta}\`): ${e.que.join('; ')}.`),
+      'Lee cada una con `biblioteca_leer` y corrígela con `biblioteca_guardar`, cambiando solo eso. Lo privado se dice sin nombrarlo: «un juego en primera persona», `<carpeta del proyecto>`, `<tu clave>`. No repitas en el chat el dato que encuentres. Si algo no lo puedes corregir así, dime qué y dónde. Después, yo repaso de nuevo.',
+    ].join('\n'),
+  }
+}
+
 /**
  * Citar una pregunta de la Bandeja (T-296, R-216): queda citada en la conversación del proyecto, sin enviar (D-196),
  * para hablarla con la IA antes de avanzar. Una respondida sin procesar le dice a la IA dónde está la respuesta.

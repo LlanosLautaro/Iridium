@@ -75,13 +75,18 @@ import {
   borrarEntrada,
   deshacerEleccion,
   elegirVersion,
-  entradasDelFramework,
   leerQueCambio,
   leerVersiones,
   leerVersionNueva,
   type ParaCambios,
   volverA,
 } from '../app/biblioteca-cambios'
+import {
+  leerPorPublicar,
+  leerQueSePublica,
+  type ParaPublicar as ParaPublicarBiblioteca,
+  Publicador,
+} from '../app/biblioteca-publicar'
 import { Capacidades } from '../app/capacidades'
 import { enMarchaParaCelular, frentesCelular, iconoAchicado } from '../app/celular'
 import { Comandos } from '../app/comandos'
@@ -234,7 +239,9 @@ import {
   procesoVivo,
 } from '../infra/armados'
 import type { ArchivoArranques } from '../infra/arranques'
-import { CarpetaBiblioteca, VARIABLE_BIBLIOTECA } from '../infra/biblioteca'
+import { CarpetaBiblioteca, leerPublicada, VARIABLE_BIBLIOTECA } from '../infra/biblioteca'
+import { entradasDelFramework } from '../infra/biblioteca-guardada'
+import type { BibliotecaPublicada } from '../infra/biblioteca-publicada'
 import type { ArchivoBorradores } from '../infra/borradores'
 import { archivoCapacidades, navegadoresConClaude, type PcEnLaPc } from '../infra/capacidades'
 import {
@@ -418,7 +425,15 @@ export interface Servicios {
    * La biblioteca (D-429): `semilla`, la que trae esta versión, con la que se crea y se pone al día la carpeta
    * Biblioteca; `fija`, solo en las pruebas (`IRIDIUM_BIBLIOTECA`), una carpeta que se lee tal cual y no se toca.
    */
-  biblioteca: { semilla: string; fija: string | null }
+  biblioteca: {
+    semilla: string
+    fija: string | null
+    /**
+     * La publicada en GitHub (PL-I30): de ahí se pone al día la carpeta, y ahí la sube Publicar, solo donde `publica`
+     * dice que sí. Null si esta Iridium no se actualiza de GitHub. `primeraMs`: cuándo se mira la primera vez.
+     */
+    nube: { publicada: BibliotecaPublicada; publica: () => Promise<boolean>; primeraMs: number } | null
+  }
   /**
    * La Tienda (T-182): el lector del catálogo, `%LOCALAPPDATA%` y lo que usa Instalar (dónde baja, la marca de
    * internet, correr el instalador y abrir la app instalada); null si esta Iridium no tiene catálogo.
@@ -599,6 +614,9 @@ export interface Puente {
   }
 }
 
+/** Cada cuánto se mira si hay una biblioteca publicada más nueva: lo mismo que las versiones de Iridium. */
+const CADA_CUANTO_MS = 6 * 60 * 60_000
+
 export function registrarPuente(s: Servicios): Puente {
   let vigilancia: Vigilancia | null = null
   let raizVigilada: string | null = null
@@ -609,8 +627,25 @@ export function registrarPuente(s: Servicios): Puente {
   /** El único que escribe en la carpeta Biblioteca (D-429). */
   const biblioteca = new CarpetaBiblioteca({
     semilla: s.biblioteca.semilla,
+    publicada: async () => (await s.biblioteca.nube?.publicada.guardada()) ?? null,
     registrar: (t) => s.registro.escribir(t),
   })
+  /** Baja la publicada si hay una más nueva y pone al día la carpeta (D-430). Si algo falla, queda como estaba. */
+  const ponerAlDiaBiblioteca = async () => {
+    const nube = s.biblioteca.nube
+    const ruta = bibliotecaAbierta?.ruta
+    if (!nube || !ruta) return
+    await bibliotecaAbierta?.lista
+    const m = await nube.publicada.mirar()
+    if (m.tipo === 'error') s.registro.escribir(`Biblioteca publicada: no se puso al día — ${m.motivo}`)
+    if (m.tipo === 'nueva' && (await biblioteca.traer(ruta, m.publicada)))
+      enviar(CANALES.bibliotecaCambio, null)
+  }
+  const mirarPublicada = () =>
+    void ponerAlDiaBiblioteca().catch((e: unknown) =>
+      s.registro.escribir(`Biblioteca publicada: no se puso al día — ${motivo(e)}`),
+    )
+  if (s.biblioteca.nube) setInterval(mirarPublicada, CADA_CUANTO_MS).unref()
   /** La carpeta Biblioteca que ya se abrió en esta corrida, y cuándo queda lista. */
   let bibliotecaAbierta: { ruta: string; lista: Promise<void> } | null = null
   /**
@@ -624,6 +659,7 @@ export function registrarPuente(s: Servicios): Puente {
       .abrir(ruta)
       .catch((e: unknown) => s.registro.escribir(`Biblioteca: no se pudo preparar — ${motivo(e)}`))
     bibliotecaAbierta = { ruta, lista }
+    if (s.biblioteca.nube) setTimeout(mirarPublicada, s.biblioteca.nube.primeraMs).unref()
   }
   /** De dónde se lee la biblioteca; si no hay carpeta (falta la de proyectos, no se pudo crear), la que trae la app. */
   const carpetaBiblioteca = async (): Promise<string> => {
@@ -3430,6 +3466,33 @@ export function registrarPuente(s: Servicios): Puente {
   )
   ipcMain.handle(CANALES.deshacerEleccionBiblioteca, async (_, ruta: unknown, ultimo: unknown) =>
     deshacerEleccion(await cambiosDeLaBiblioteca(), RutaEntrada.parse(ruta), Ultimo.parse(ultimo)),
+  )
+  // Publicar (PL-I30, D-430): solo en la PC que publica Iridium, y se sube solo lo que pasó el repaso.
+  const publicador = new Publicador()
+  const publicaAca = async () => !s.biblioteca.fija && !!(await s.biblioteca.nube?.publica())
+  const paraPublicar = async (): Promise<ParaPublicarBiblioteca> => {
+    const nube = s.biblioteca.nube
+    if (!nube || !(await publicaAca())) throw new Error('Esta no es la PC que publica Iridium')
+    return {
+      ...(await cambiosDeLaBiblioteca()),
+      nube: nube.publicada,
+      privado: async () => {
+        const carpeta = await raiz()
+        return privadoDeEstaPc(carpeta, carpeta, false)
+      },
+      comunes: async () =>
+        [...(await leerPublicada(s.biblioteca.semilla)).archivos.values()].map((x) => x.datos).join('\n'),
+      registrar: (t) => s.registro.escribir(t),
+    }
+  }
+  ipcMain.handle(CANALES.publicaBiblioteca, publicaAca)
+  ipcMain.handle(CANALES.porPublicarBiblioteca, async () => leerPorPublicar(await paraPublicar()))
+  ipcMain.handle(CANALES.queSePublicaBiblioteca, async (_, ruta: unknown) =>
+    leerQueSePublica(await paraPublicar(), RutaEntrada.parse(ruta)),
+  )
+  ipcMain.handle(CANALES.repasarBiblioteca, async () => publicador.repasar(await paraPublicar()))
+  ipcMain.handle(CANALES.publicarBiblioteca, async (_, foto: unknown) =>
+    publicador.publicar(await paraPublicar(), z.string().parse(foto)),
   )
   // La Tienda (T-182): solo lee. La ficha, las imágenes y «Ver dónde se publica» aceptan solo apps de la última lista.
   let appsTienda = new Map<string, string | null>()

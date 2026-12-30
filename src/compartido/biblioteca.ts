@@ -136,6 +136,103 @@ export type HechoBiblioteca =
   | { tipo: 'nombrada'; por: { ruta: string; titulo: string }[] }
   | { tipo: 'error'; texto: string }
 
+// ---------- Publicar (PL-I30, D-430, D-447) ----------
+
+/** Una entrada que cambió desde la última vez que se publicó. */
+export interface RenglonPublicar {
+  ruta: string
+  titulo: string
+  /** Cuántos cambios tuvo desde entonces; 0 si no se sabe. */
+  cuantos: number
+  /** El último; null si no se sabe. */
+  ultimo: CambioVisto | null
+  /** Los programas de la entrada que cambiaron, por su nombre: otra IA los corre (D-440). */
+  programas: string[]
+}
+export type PorPublicar =
+  | {
+      tipo: 'ok'
+      /** La marca de lo que se mira: se publica eso y no lo que haya cambiado después. */
+      foto: string
+      /** Cuántas entradas tiene la biblioteca. */
+      total: number
+      /** Cuándo se publicó por última vez (ISO); null si nunca. */
+      publicada: string | null
+      nuevas: RenglonPublicar[]
+      corregidas: RenglonPublicar[]
+      borradas: RenglonPublicar[]
+    }
+  /** No se sabe qué hay publicado (sin internet y sin la última guardada), o falta la carpeta. */
+  | { tipo: 'error'; motivo: string }
+
+/** Lo que encontró el repaso en una entrada. */
+export interface Hallado {
+  ruta: string
+  titulo: string
+  /** Si no, solo avisa. */
+  frena: boolean
+  /** La entrada está y se puede abrir. */
+  abre: boolean
+  que: LoHallado[]
+}
+export interface LoHallado {
+  /** En palabras, sin lo encontrado: «Dice el nombre de uno de tus proyectos, en la línea 12». */
+  texto: string
+  /** Los renglones, solo para mirarlos en la pantalla: no van en ningún pedido ni al registro. */
+  renglones: { linea: number; texto: string }[]
+}
+export type RepasoPublicar =
+  | {
+      tipo: 'ok'
+      foto: string
+      hallados: Hallado[]
+      /** Se publicó antes, y la última versión de Iridium en GitHub no la tiene. */
+      falta: boolean
+    }
+  | { tipo: 'error'; motivo: string }
+
+export type HechoPublicar =
+  | { tipo: 'ok'; publicada: string; entradas: number }
+  /** Cambió después del repaso: no se subió nada, se repasa otra vez. */
+  | { tipo: 'cambio' }
+  /** `aMedias`: se cortó cambiando los archivos, y en internet no está entera. */
+  | { tipo: 'error'; motivo: string; aMedias: boolean }
+
+/** Quién y cuándo, para una que se va a publicar: «2 cambios · el último, de la IA de Alfa, hoy, 18:40». */
+export function detalleDePublicar(
+  r: RenglonPublicar,
+  que: 'nueva' | 'corregida' | 'borrada',
+  hoy: Date,
+): string {
+  const c = r.ultimo
+  const cuando = c ? cuandoCambio(c.fecha, hoy) : ''
+  const deQuien = !c
+    ? ''
+    : c.de === 'ia'
+      ? `de ${c.proyecto ? `la IA de ${c.proyecto}` : 'una IA'}`
+      : c.de === 'a-mano'
+        ? 'a mano'
+        : c.de === 'usuario'
+          ? 'tuyo'
+          : 'con la que trae Iridium'
+  const partes =
+    que === 'borrada'
+      ? [
+          c?.de === 'usuario' ? 'La borraste tú' : c?.de === 'a-mano' ? 'Borrada a mano' : 'Ya no está',
+          cuando,
+          'también se saca de las demás copias, salvo donde alguien la haya cambiado',
+        ]
+      : que === 'nueva'
+        ? [c?.de === 'usuario' ? 'La sumaste tú' : mayusculaInicial(deQuien), cuando]
+        : [
+            r.cuantos > 1 ? `${r.cuantos} cambios` : r.cuantos === 1 ? '1 cambio' : '',
+            [r.cuantos > 1 ? 'el último' : '', deQuien, cuando].filter(Boolean).join(', '),
+          ]
+  return [...partes, programasEnPalabras(r.programas)].filter(Boolean).join(' · ')
+}
+const programasEnPalabras = (p: readonly string[]) =>
+  p.length === 0 ? '' : `cambia ${p.length === 1 ? 'el programa' : 'los programas'} ${p.join(', ')}`
+
 const mismoDia = (a: Date, b: Date) => a.toDateString() === b.toDateString()
 
 /** Cuándo, corto: «hoy, 9:02», «ayer, 11:05», «26 dic, 9:00»; de otro año, con el año. */

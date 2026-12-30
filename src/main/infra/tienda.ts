@@ -78,7 +78,7 @@ function interpretarRecordado(texto: string): Recordado {
 }
 
 /** Pide la dirección siguiendo las redirecciones a mano, cada una revisada. Devuelve también los 304. */
-async function pedir(
+export async function pedir(
   url: string,
   para: 'catalogo' | 'versiones',
   pedirCon: Pedir,

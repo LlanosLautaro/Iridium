@@ -20,6 +20,7 @@ import {
 } from 'electron'
 import { CANALES } from '../compartido/puente'
 import { PUERTO_REVISION } from '../compartido/revision'
+import { repoDeLasVersiones } from '../compartido/versiones'
 import { controlarProyecto } from './app/control'
 import { nombresDePedidos } from './app/ideas'
 import { contextoMcp } from './app/mcp-iridium'
@@ -34,7 +35,7 @@ import { ENCABEZADO_CONTROL } from './core/control'
 import { ID_DE_WINDOWS } from './core/identidad'
 import { padresQueVigilar, procesoVive, vigilarPadres } from './core/padre'
 import { resumirUso, textoUso, VigiaUsoAlto } from './core/salud'
-import { repoDeInstaladores, repoDelCatalogo } from './core/tienda'
+import { esDuenoDelCatalogo, repoDeInstaladores, repoDelCatalogo } from './core/tienda'
 import { abrirDeFondo, UsoDeIridium } from './core/uso-iridium'
 import { comoAbrir, type VentanaGuardada } from './core/ventana'
 import { zoomSiguiente } from './core/zoom'
@@ -46,6 +47,8 @@ import { lectorApks } from './infra/apk-proyectos'
 import { CARPETA_APP_CELULAR } from './infra/app-celular'
 import { ArchivoArmados } from './infra/armados'
 import { ArchivoArranques } from './infra/arranques'
+import { CARPETA_PUBLICADA } from './infra/biblioteca-guardada'
+import { BibliotecaPublicada } from './infra/biblioteca-publicada'
 import { ArchivoBorradores } from './infra/borradores'
 import { buscarPc } from './infra/capacidades'
 import { ClonCatalogo, cuentasDeGithub, type RemotoCatalogo, remotoDeGithub } from './infra/catalogo-tienda'
@@ -63,6 +66,7 @@ import { ArchivoVistos } from './infra/diseno/vistos'
 import { ArchivoEscritos } from './infra/escritos'
 import { Fotos } from './infra/fotos'
 import { githubFalso, githubReal } from './infra/github'
+import { githubDePrueba, REPO_DE_PRUEBA } from './infra/github-de-prueba'
 import { imagenesElectron } from './infra/imagenes'
 import { ESQUEMA_IMAGENES_DOCS } from './infra/imagenes-docs'
 import { type ApiDeInstaladores, apiDeGithub, apiEnCarpeta } from './infra/instaladores-tienda'
@@ -568,6 +572,34 @@ function semillaBiblioteca(): string {
     ? join(process.resourcesPath, 'biblioteca')
     : join(app.getAppPath(), 'out', 'biblioteca')
 }
+
+/**
+ * La Biblioteca publicada (PL-I30, D-430): sale de donde esta copia baja sus versiones (`app-update.yml`), así que en
+ * desarrollo no hay. Publica la PC donde se arma Iridium (`carpetaRelease`), con la sesión de GitHub de la cuenta dueña
+ * del repo. Las pruebas usan un GitHub de mentira en la PC (`IRIDIUM_BIBLIOTECA_GITHUB`).
+ */
+function bibliotecaEnLaNube(): Parameters<typeof registrarPuente>[0]['biblioteca']['nube'] {
+  const prueba = process.env.IRIDIUM_BIBLIOTECA_GITHUB
+  const falso = prueba ? githubDePrueba(prueba) : null
+  if (prueba && !falso) return null
+  const repo = falso ? REPO_DE_PRUEBA : instalada ? repoDeLasVersiones(leerAppUpdate()) : null
+  if (!repo) return null
+  const cuentas = falso?.cuentas ?? cuentasDeGithub
+  return {
+    publicada: new BibliotecaPublicada({
+      carpeta: join(carpetaDatos, CARPETA_PUBLICADA),
+      repo,
+      ...(falso ? { pedir: falso.pedir } : {}),
+      api: falso ? apiDeGithub(repo, falso) : apiDeGithub(repo),
+      registrar: (t) => registro.escribir(t),
+    }),
+    // Sin mirar las cuentas si no es la PC donde se arma: abre un proceso de git.
+    publica: async () => release !== null && esDuenoDelCatalogo(repo, await cuentas()) !== null,
+    // Después del arranque; en las pruebas, enseguida.
+    primeraMs: falso ? 500 : 20_000,
+  }
+}
+const leerAppUpdate = () => readFileSync(join(process.resourcesPath, 'app-update.yml'), 'utf8')
 
 /**
  * Las consolas adentro (T-116, D-184): Scripts y el inicio de sesión corren en el panel de abajo. Lo que pasa se manda
@@ -1281,7 +1313,11 @@ if (pasarALaInstalada) {
       // Las skills de la PC; las pruebas usan una carpeta de muestra (IRIDIUM_CLAUDE).
       carpetaClaude: process.env.IRIDIUM_CLAUDE ?? join(homedir(), '.claude'),
       plantillas: join(carpetaPlugins(), 'iridium', 'skills', 'iridium', 'plantillas'),
-      biblioteca: { semilla: semillaBiblioteca(), fija: process.env.IRIDIUM_BIBLIOTECA ?? null },
+      biblioteca: {
+        semilla: semillaBiblioteca(),
+        fija: process.env.IRIDIUM_BIBLIOTECA ?? null,
+        nube: bibliotecaEnLaNube(),
+      },
       tienda: armarTienda(),
       cerrarVentana: () => {
         cerrarSinPreguntar = true

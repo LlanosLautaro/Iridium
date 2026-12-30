@@ -8,6 +8,7 @@ import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/p
 import { join } from 'node:path'
 import { LEEME_INSTALADORES, planDeSubida, REPO_GITHUB } from '../core/tienda'
 import { type Credencial, credencial, ErrorGithub, recordar } from './github'
+import type { Pedir } from './tienda'
 
 /** Un archivo de una versión de GitHub. */
 export interface ArchivoDeVersion {
@@ -25,6 +26,8 @@ export interface ApiDeInstaladores {
   crearRepo(): Promise<void>
   /** La versión de una app con sus archivos; null si no está. */
   version(id: string): Promise<{ ref: string; archivos: ArchivoDeVersion[] } | null>
+  /** La última versión publicada del repo; null si no hay ninguna. */
+  ultima(): Promise<{ ref: string; archivos: ArchivoDeVersion[] } | null>
   crearVersion(id: string, nombre: string): Promise<{ ref: string; archivos: ArchivoDeVersion[] }>
   subir(ref: string, nombre: string, contenido: string | Buffer): Promise<ArchivoDeVersion>
   renombrar(ref: string, archivo: ArchivoDeVersion, nombre: string): Promise<void>
@@ -122,13 +125,19 @@ const archivosDe = (assets: unknown): ArchivoDeVersion[] =>
       : [],
   )
 
-/** La API de GitHub con la sesión de git (la pide una vez y la recuerda mientras dura la operación). */
-export function apiDeGithub(repo: string): ApiDeInstaladores {
+/**
+ * La API de GitHub con la sesión de git (la pide una vez y la recuerda mientras dura la operación). `con`: las pruebas
+ * ponen un GitHub de mentira y su sesión.
+ */
+export function apiDeGithub(
+  repo: string,
+  con: { pedir: Pedir; sesion: () => Promise<Credencial> } = { pedir: fetch, sesion: credencial },
+): ApiDeInstaladores {
   if (!REPO_GITHUB.test(repo)) throw new Error('el repo de instaladores no es un repo de GitHub')
   const [dueno = '', nombre = ''] = repo.split('/')
   let sesion: Promise<Credencial> | null = null
   const llave = () => {
-    sesion ??= credencial().catch((e: unknown) => {
+    sesion ??= con.sesion().catch((e: unknown) => {
       sesion = null
       throw e
     })
@@ -143,7 +152,7 @@ export function apiDeGithub(repo: string): ApiDeInstaladores {
     const c = await llave()
     let r: Response
     try {
-      r = await fetch(url, {
+      r = await con.pedir(url, {
         method: metodo,
         headers: {
           Authorization: `Bearer ${c.clave}`,
@@ -168,7 +177,7 @@ export function apiDeGithub(repo: string): ApiDeInstaladores {
       throw new ErrorGithub('No se pudo conectar con GitHub. ¿Hay internet?')
     }
     if (r.status === 401) {
-      await recordar(c, false)
+      if (con.sesion === credencial) await recordar(c, false)
       sesion = null
       throw new ErrorGithub(
         'GitHub no aceptó la sesión guardada. Prueba de nuevo: se abre la ventana para iniciarla.',
@@ -221,6 +230,16 @@ export function apiDeGithub(repo: string): ApiDeInstaladores {
         assets?: unknown
       }
       if (typeof d.id !== 'number') throw new ErrorGithub('GitHub no dijo cuál es la versión de la app.')
+      return { ref: String(d.id), archivos: archivosDe(d.assets) }
+    },
+    async ultima() {
+      const r = await pedir('GET', `${API}/repos/${repo}/releases/latest`)
+      if (r.status === 404) {
+        await r.body?.cancel().catch(() => undefined)
+        return null
+      }
+      const d = (await (await bien(r, 'leer la última versión')).json()) as { id?: unknown; assets?: unknown }
+      if (typeof d.id !== 'number') throw new ErrorGithub('GitHub no dijo cuál es la última versión.')
       return { ref: String(d.id), archivos: archivosDe(d.assets) }
     },
     async crearVersion(id, titulo) {
@@ -319,6 +338,10 @@ export function apiEnCarpeta(
     async version(id) {
       anotar('version', id)
       return leer(id)
+    },
+    async ultima() {
+      anotar('ultima')
+      return leer('ultima')
     },
     async crearVersion(id) {
       anotar('crearVersion', id)

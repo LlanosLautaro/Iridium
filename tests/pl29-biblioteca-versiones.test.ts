@@ -18,7 +18,6 @@ import {
   borrarEntrada,
   deshacerEleccion,
   elegirVersion,
-  entradasDelFramework,
   leerCambiosVista,
   leerQueCambio,
   leerVersiones,
@@ -29,6 +28,7 @@ import {
 import { type CambioBiblioteca, huellaDe, juntos, sinLaLlegada } from '../src/main/core/biblioteca-cambios'
 import { enLimpio, enQueSeDistinguen, queCambio } from '../src/main/core/biblioteca-diferencias'
 import { CarpetaBiblioteca } from '../src/main/infra/biblioteca'
+import { entradasDelFramework } from '../src/main/infra/biblioteca-guardada'
 
 const R = 'juegos/a.md'
 const de = (t: string, ruta = R) => new Map([[ruta, t]])
