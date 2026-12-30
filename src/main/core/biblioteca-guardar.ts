@@ -386,8 +386,14 @@ const PESO_DEL_TITULO = 0.2
 const DICE_ALGO = 0.01
 const MAXIMO_PARECIDAS = 4
 
-/** La página general de la que una entrada dice ser parte («Es una parte de `juegos/mundos.md`, la página general»). */
-const suGeneral = (t: string) => /^Es una parte de `([^`]+\.md)`/m.exec(t)?.[1] ?? null
+/**
+ * La página general de la que una entrada dice ser parte, en las formas que usa la wiki: «Es una parte de `juegos/mundos.md`»
+ * y «La materia (de la que cuelga esta página) es [La animación](juegos/animacion.md)».
+ */
+const suGeneral = (t: string) =>
+  /(?:\bEs una parte de|\bLa materia(?: de la que cuelga esta página)? es) (?:`|\[[^\]]*\]\()([\w/-]+\.md)[`)]/.exec(
+    t,
+  )?.[1] ?? null
 /** Lo que valen al menos una página y su general: van entre las primeras, detrás de una copia. */
 const ES_SU_GENERAL = 0.5
 

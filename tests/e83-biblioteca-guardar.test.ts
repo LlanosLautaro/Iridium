@@ -910,19 +910,22 @@ describe('lo que se comprueba', () => {
   })
 
   it('una página y la general de la que dice ser parte se nombran, para los dos lados', () => {
-    const parte = entrada('Los relieves gastados', {
-      resumen: 'montañas viejas.',
-      cuerpo: 'Es una parte de `juegos/lugares.md`, la página general.',
-    })
     const general = entrada('Los lugares', { resumen: 'dónde se juega.' })
-    const hay = new Map([
-      ['juegos/relieves.md', parte],
-      ['juegos/lugares.md', general],
-      ['juegos/otra.md', entrada('La música', { resumen: 'qué suena.' })],
-    ])
-    const de = (r: string, t: string) => entradasParecidas(r, t, hay).map((x) => x.ruta)
-    expect(de('juegos/relieves.md', parte)).toEqual(['juegos/lugares.md'])
-    expect(de('juegos/lugares.md', general)).toEqual(['juegos/relieves.md'])
+    for (const cuerpo of [
+      'Es una parte de `juegos/lugares.md`, la página general.',
+      '**Qué está probado:** nada. La materia de la que cuelga esta página es [Los lugares](juegos/lugares.md).',
+      'La materia es [Los lugares](juegos/lugares.md): qué son.',
+    ]) {
+      const parte = entrada('Los relieves gastados', { resumen: 'montañas viejas.', cuerpo })
+      const hay = new Map([
+        ['juegos/relieves.md', parte],
+        ['juegos/lugares.md', general],
+        ['juegos/otra.md', entrada('La música', { resumen: 'qué suena.' })],
+      ])
+      const de = (r: string, t: string) => entradasParecidas(r, t, hay).map((x) => x.ruta)
+      expect(de('juegos/relieves.md', parte), cuerpo).toEqual(['juegos/lugares.md'])
+      expect(de('juegos/lugares.md', general), cuerpo).toEqual(['juegos/relieves.md'])
+    }
   })
 
   it('una copia apenas cambiada de una entrada la encuentra, y primera', async () => {
