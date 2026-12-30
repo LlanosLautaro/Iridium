@@ -23,6 +23,7 @@ import {
 import { basename, dirname, isAbsolute, join, normalize, relative, sep } from 'node:path'
 import { z } from 'zod'
 import { escribirAtomico, leerDatos } from './escritura'
+import { execFileAparte } from './programas-aparte'
 
 const Ultimo = z.object({
   cuando: z.number(),
@@ -138,7 +139,7 @@ export async function fechaDe(archivo: string): Promise<number | null> {
 
 function correr(programa: string, args: string[], cwd?: string): Promise<string | null> {
   return new Promise((listo) => {
-    execFile(
+    execFileAparte(
       programa,
       args,
       { cwd, encoding: 'utf8', windowsHide: true, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' } },
@@ -163,7 +164,7 @@ export const COPIA_ARMADO = 'copia'
 
 function git(args: string[], cwd?: string): Promise<string> {
   return new Promise((listo, fallo) =>
-    execFile(
+    execFileAparte(
       'git',
       args,
       {

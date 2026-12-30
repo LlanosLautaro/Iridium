@@ -1,5 +1,6 @@
 // Los documentos de cada proyecto en memoria (lectores de la app anterior, D-026), compartidos por Pendientes, Docs, el Mapa
 // y la conversación: en cada pedido solo se releen los que cambiaron en el disco.
+import { compararNaturalSinAcentos } from '../../compartido/orden'
 import type { ParaMirar } from '../core/visor/markdown'
 import { type DireccionDe, DocumentosProyecto } from './visor'
 
@@ -20,7 +21,7 @@ export function ordenDeDocumentos(rutas: readonly string[]): string[] {
   }
   return rutas
     .filter((r) => !r.startsWith('docs/respuestas/'))
-    .sort((a, b) => peso(a) - peso(b) || a.localeCompare(b, 'es', { numeric: true, sensitivity: 'base' }))
+    .sort((a, b) => peso(a) - peso(b) || compararNaturalSinAcentos(a, b))
 }
 
 export class Documentos {

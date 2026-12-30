@@ -1,5 +1,6 @@
 // Copiado de la app anterior de proyectos (D-026).
 // Documentos del visor: árbol del explorador, documento inicial y sección para la vista previa de un código.
+import { compararNaturalSinAcentos } from '../../../compartido/orden'
 import type { NodoArbol } from '../../../compartido/visor'
 import type { EntradaCodigo, Indice } from './codigos'
 import { lineasFueraDeCodigo, partirLineas } from './lineas'
@@ -11,7 +12,7 @@ export function compararNombres(a: string, b: string): number {
   const pa = PRIMEROS.indexOf(a.toLowerCase())
   const pb = PRIMEROS.indexOf(b.toLowerCase())
   if (pa !== pb) return (pa < 0 ? PRIMEROS.length : pa) - (pb < 0 ? PRIMEROS.length : pb)
-  return a.localeCompare(b, 'es', { numeric: true, sensitivity: 'base' })
+  return compararNaturalSinAcentos(a, b)
 }
 
 /** ¿Es una ruta de documento que el visor puede abrir? Relativa, con `/`, sin subir de carpeta y terminada en `.md`. */
