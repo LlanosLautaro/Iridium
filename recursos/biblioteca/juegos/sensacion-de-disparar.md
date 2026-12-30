@@ -7,7 +7,7 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-30
 
-**Qué está probado:** nada se midió en un juego propio. Cada dato dice de dónde sale: **oficial** (nota o guía de quien hace el juego o el aparato), **código** (leído en el programa publicado), **comunidad** (hecho por jugadores), **equipo** (lo contó quien trabajó en el juego), **prensa** o **deducción** (nuestra). Esta página es el lado de **quien dispara**; lo que le pasa a quien recibe el tiro es otro tema (la materia, en [Impacto de balas y golpes](juegos/impacto-de-balas-y-golpes.md)).
+**Qué está probado:** nada se midió en un juego propio. Cada dato dice de dónde sale: **oficial** (nota o guía de quien hace el juego o el aparato), **código** (leído en el programa publicado), **comunidad** (hecho por jugadores), **equipo** (lo contó quien trabajó en el juego), **prensa** o **deducción** (nuestra). Esta página es el lado de **quien dispara**; lo que le pasa a quien recibe el tiro está en [La sensación de pegar y recibir](juegos/sensacion-de-pegar-y-recibir.md).
 
 ## En corto
 - **El tiro tiene que salir ya** y sonar, verse y empujar en el mismo instante; lo demás (volver, humo, casquillo) viene después.
@@ -279,7 +279,6 @@ Sobre *The Last of Us Part II*, Mattson sostiene que la sensación del arma es c
 - Las cadencias reales son de una sola fuente cada una.
 
 ## Temas que faltan
-- **Pegar y recibir:** pausa al golpear, reacción del blanco, aviso de daño.
 - **Retroceso por juego:** dibujos medidos. Casos: un fusil automático, en táctico y en acción.
 - **Miras y retículas:** qué muestran y cuándo. Casos: mira que se abre, punto fijo, sin mira.
 - **Arcos y armas de carga:** tiempos de tensado. Casos: un arco, un rayo cargado.
