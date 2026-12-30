@@ -109,6 +109,15 @@ Criterios, escritos antes de construir:
 **Hecho (2026-12-29):** `core/cita-plugin.ts` lee la cita; el evento `ver` llega al plugin después de su `mostrar`; el chat, la Bandeja y el celular la muestran, y el control marca la que está mal en una pregunta (`diseno-tecnico.md` › Ver lo que nombra la IA). Informe del evaluador: `evidencia/E-97.md`. En la primera vuelta encontró que el celular dejaba escrita la ruta de la captura; arreglado, con su prueba.
 **Sin probar:** un teléfono y una IA de verdad. Una vez, la prueba del plugin viejo tardó 13 s en vez de 2; no se repitió en tres corridas y no se encontró la causa.
 
+### Los plugins fluidos con Iridium ocupada (2026-12-30, E-145, T-303)
+Criterios, escritos antes de construir. Se miden con `tools/medir-plugin.ts`: un tablero con zoom y arrastre, y cuatro proyectos grandes en los que se escribe como si trabajaran varias IA. Tres corridas antes y tres después, iguales:
+1. Con esa carga, la rueda llega al plugin sin tirones: el peor caso de cada corrida queda por debajo de 100 ms y al menos cinco veces mejor que antes.
+2. Un pedido de `$` (`$.recuperar`) contesta igual: el peor caso por debajo de 100 ms y al menos cinco veces mejor que antes.
+3. El proceso principal no se traba 100 ms o más de una vez en ninguna corrida.
+4. Con la app abierta y la carga puesta, el tablero hace zoom con la rueda y se arrastra, y lo que guarda sigue al volver a su sección.
+5. La lista de proyectos se sigue poniendo al día sola cuando cambia un documento, con los mismos avisos del control que antes.
+6. La seguridad de los plugins no cambió: sus pruebas pasan sin tocarlas.
+
 ## Calidad (paso 8, 2026-12-04)
 **Historias.** PG-H1 a PG-H7 tienen su prueba desde PG-I1 y PG-I2 (`tests/plugins.test.ts`, `tests/plugins-codigo.test.ts`, `tests/e2e/pg1-plugins.spec.ts` y `pg2-plugins.spec.ts`); lo que solo se ve con el uso, en Q-389 y Q-390.
 
