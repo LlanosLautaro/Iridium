@@ -142,6 +142,8 @@ La forma del suelo al aire libre (pendientes, bordes sin pared invisible, cómo 
 Ejemplos medidos (*Skyrim*, *Dead Cells*, *Spelunky*) en [Mundos](juegos/mundos.md); armar por piezas y repartir lo que se encuentra, en [Un mundo que cambia](juegos/mundo.md).
 
 ## Qué cambia según el género
+Cada género con sus piezas, medidas, casos y error común: [Los mapas según el género](juegos/mapas-por-genero.md).
+
 | Género | Lo que manda | Regla y de dónde sale |
 |---|---|---|
 | Plataformas (2D) | La distancia del salto | En *Specter of Torment* el personaje salta 5 casillas (baldosas), pero el nivel rara vez pide [más de 3 o 4](https://www.yachtclubgames.com/blog/specter-of-torment-level-design-deep-dive-5-of-5): si no se puede, no debe parecer que sí |
@@ -232,18 +234,8 @@ De la [lista de guías de accesibilidad](https://gameaccessibilityguidelines.com
 - No se vieron charlas en video, ni se consultó el libro de Totten ni el de Kremers más allá de sus índices y un artículo.
 
 ## Temas que faltan
-**Por género** (cada uno con sus casos):
-- Plataformas: saltos, ritmo y secretos; casos: *Celeste*, *Mario*, *Hollow Knight*.
-- Disparos con niveles: encuentros en cadena; casos: *Half-Life 2*, *Halo*.
-- Mapas para varios jugadores: carriles, equilibrio y aparición; casos: *Dust II*, arenas, mapas de estrategia.
-- Sigilo y simulación inmersiva: rutas y guardias; casos: *Dishonored*, *Hitman*.
-- Estrategia por turnos: tableros que se leen enteros; casos: *Into the Breach*.
-- Rompecabezas: el orden de las salas; casos: *Portal*, *The Witness*.
-- Terror: tensión en el lugar; casos: *Alien: Isolation*.
-- Carreras: trazado; casos: circuitos de *Mario Kart*.
-- Rol y aventura: mazmorras y ciudades; casos: los santuarios de *Zelda*.
+**Por género:** la comparación de todos y por dónde arrancar está en [Los mapas según el género](juegos/mapas-por-genero.md); cada género a fondo, en sus temas que faltan. Queda acá:
 - Niveles en 2D vistos de lado y desde arriba: la pantalla y la cámara; casos: *Hollow Knight*, el primer *Zelda*, *Hotline Miami*.
-- Celular y sesiones cortas; casos: *Monument Valley*, juegos casuales de niveles.
 
 **Por tamaño:**
 - La sala o pantalla: qué entra y cómo se lee; casos: las cámaras de *Portal*, los tableros de *Into the Breach*.

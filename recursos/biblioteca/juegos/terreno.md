@@ -7,7 +7,7 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-30
 
-**Qué está probado:** nada se midió en un juego propio. En cada dato se ve de quién es: **real** (ciencia u organismo), **equipo** (lo contó quien hizo el juego), **código** (leído en el programa publicado), **documentación** (del motor o la tienda), **manual** (The Level Design Book) y **Deducción** (nuestro, sin fuente). Los lugares enteros están en [Los entornos](juegos/entornos.md); generar relieve, ríos y pueblos, en [Generar un mundo](juegos/generar-mundos.md); el recorrido, en [Niveles y mapas](juegos/niveles.md) y [Diseñar un mapa](juegos/mapas.md).
+**Qué está probado:** nada se midió en un juego propio. En cada dato se ve de quién es: **real** (ciencia u organismo), **equipo** (lo contó quien hizo el juego), **código** (leído en el programa publicado), **documentación** (del motor o la tienda), **manual** (The Level Design Book) y **Deducción** (nuestro, sin fuente). Los lugares enteros están en [Los entornos](juegos/entornos.md); generar relieve, ríos y pueblos, en [Generar un mundo](juegos/generar-mundos.md); el recorrido, en [Niveles y mapas](juegos/niveles.md) y [Diseñar un mapa](juegos/mapas.md); qué le pide cada género, en [Los mapas según el género](juegos/mapas-por-genero.md).
 
 ## En corto
 - **El suelo es diseño antes que paisaje:** decide qué se ve, por dónde se va y cuánto se tarda.
