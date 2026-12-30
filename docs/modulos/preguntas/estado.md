@@ -1,7 +1,7 @@
 # Estado del módulo: Preguntas
 
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
-**Última actualización:** 2026-12-28
+**Última actualización:** 2026-12-30
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/` · `src/main/core/comprobado.ts`
 
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-30, que cada pregunta traiga lo que hace falta:** contaste que la IA nombra algo y tienes que ir a buscarlo. Se midió en 86 preguntas y la propuesta está en `propuesta-todo-a-mano.md`. El script sin botón se arregla ya (T-400); lo demás espera Q-593 (T-401).
+
 **2026-12-28, un frente solo con preguntas en pausa también se filtra** (E-85; T-390, R-243): tiene su botón en la Bandeja, sin número porque no espera nada, y muestra solo las suyas; si el frente elegido se queda solo con las en pausa, el filtro sigue en él. Con y sin número, los botones quedan a la misma altura. Informe: `evidencia/E-85.md`, 4 de 4.
 
 **2026-12-28, lo plegado del final, solo en su frente** (E-84; R-243): con un frente elegido en la Bandeja, «En pausa» y «Para probar con el uso» muestran solo las suyas, con su número, y no aparecen si no hay ninguna; en «Todos» salen todas. Un frente que solo tenía preguntas en pausa quedó sin filtro propio hasta E-85. Informe: `evidencia/E-84.md`, 4 de 4.
@@ -71,6 +73,8 @@
   - [x] Mirar si se entiende «Citar» (T-296, Q-534)
 - [x] Que una pregunta muestre las capturas de lo que te pide mirar, en la Bandeja y en el celular (T-352, D-424)
 - [x] Que un frente que solo tiene preguntas en pausa, o para probar, también se pueda filtrar (T-390, R-243)
+- [ ] Que un script nombrado en una pregunta tenga siempre su botón, y que el control avise cuando no se reconoce (T-400, chico, sola)
+- [ ] Dibujar y construir la pregunta con todo a mano: instrucciones a la vista y cada cosa junto a su casilla o su opción (T-401, Q-593, grande)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

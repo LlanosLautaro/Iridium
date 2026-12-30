@@ -182,7 +182,7 @@ En *Left 4 Dead* los compañeros automáticos [saben tan poco como una persona y
 | **Entre ellos** | Se saludan, se cuentan lo que vieron, recuerdan | [Talk of the Town](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter37_Simulating_Character_Knowledge_Phenomena_in_Talk_of_the_Town.pdf) |
 | **Ante el jugador** | Lo miran, se apartan, comentan el arma en la mano | [Historia y personajes con memoria](juegos/historia-y-personajes.md) |
 
-**Cuidado con soltarlos:** *Oblivion* (rol) les dio metas y libertad para cumplirlas (un hambriento sin plata podía robar); en juegos posteriores se recortó porque [terminaban matándose por los robos](https://en.wikipedia.org/wiki/The_Elder_Scrolls_IV:_Oblivion).
+**Cuidado con soltarlos:** *Oblivion* (rol) les dio metas y libertad para cumplirlas (un hambriento sin plata podía robar); en juegos posteriores se recortó porque [terminaban matándose por los robos](https://en.wikipedia.org/wiki/The_Elder_Scrolls_IV:_Oblivion). A fondo: [La vida diaria de los personajes](juegos/vida-diaria-de-los-personajes.md).
 
 ## Animales
 - **Con vida propia:** en *Rain World* (supervivencia en 2D) las criaturas [comen, pelean y buscan refugio aunque no las veas](https://gamedeveloper.com/design/crafting-the-complex-chaotic-ecosystem-of-i-rain-world-i-). El equipo cuenta el precio: a veces arman situaciones imposibles, y la que se necesita no aparece.
