@@ -211,6 +211,12 @@ Los criterios, escritos antes de construir. Todo en proyectos de prueba:
 6. En un proyecto que no trabaja por encargos no hay lista, y el avance solo toma lo mismo que antes.
 7. La IA del proyecto puede pedir la lista, y se le dice que es para contarla: de ahí no se reparte nada todavía.
 
+- **Hecho:** el chat de un proyecto por encargos pide la lista con `frentes_ver` y `repartir`. Sale de la misma cuenta que el avance solo, y lo que saben los encargos se suma en `core/repartir.ts` (D-448). Dónde se vería queda propuesto en `director-tecnico.md`, sin dibujar.
+- **El evaluador** (`evidencia/E-101.md`): 6 de 7 en sus dos vueltas. El que falla es el de los motivos. En la primera, un paso que depende de algo no decía de qué ni que ya había pasado, y un frente sin `Toca:` decía chocar con lo que trabajaba, sin nadie trabajando. En la segunda eso andaba, y encontró otros casos de pasos que dependen: esperar dos cosas con una hecha, esperar algo de otro frente y decirlo antes de la marca.
+- **Corregido después de la segunda vuelta,** sin que el evaluador lo volviera a mirar: esos tres casos, cada uno con su prueba automática, y el ajuste incompleto de `pa21-lista`, que dejaba el avance solo apagado.
+- **Falló una vez y repetida pasa:** el borde de la columna de los frentes que se arrastra (R-162), con la app abierta; sola, 3 de 3.
+- **Verificado:** VERIF
+
 ### T-394 — El ícono de espera, igual en las pestañas del chat (2026-12-29, E-93)
 Los criterios, los del encargo:
 - Una pestaña del chat que espera algo lleva el mismo ícono, movimiento y color que la pestaña de su proyecto, arriba, cuando dice «Esperando». Ya no lleva un reloj.

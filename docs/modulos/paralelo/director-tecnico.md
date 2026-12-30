@@ -47,7 +47,7 @@ La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué
 
 **Lo que hay que saber**
 - **Un frente con un encargo abierto queda afuera entero:** los encargos no se enlazan con los pasos de la ruta. Una respuesta, un comentario o un trabajo del Núcleo queda afuera si un encargo lo nombra en su título o en lo que hay que lograr.
-- **Lo que un paso `depende` espera** se dice con el título del trabajo que nombra. Si ya pasó, se dice eso (`ya-paso`), con la misma cuenta que el control de formatos (`core/ruta.ts` › `iteracionesHechas`).
+- **Lo que un paso `depende` espera** se dice con el título del trabajo que nombra. Si ya pasó, se dice eso (`ya-paso`), solo si todo lo que nombra está hecho y no pide nada más: con otra cosa al lado, Iridium no sabe si pasó, y dice cuál ya está. Cuentan las iteraciones de todos los frentes.
 - **Un frente sin `Toca:` espera también a un encargo detenido o que falló:** lo que cambió sigue en su copia, sin juntar.
 - **Que se usó el proyecto hace poco se mira al final:** pedir la lista en el chat ya cuenta como usarlo, y taparía los demás frenos.
 - **Un comentario no dice su frente.** Se lo pone si el archivo que señala lo toca uno solo; si no, va «sin frente».
