@@ -81,6 +81,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [-] La UX y el diseño técnico de /consulta (Q-502: no va; alcanza con pedirle a la IA que no edite, D-362)
 - [-] Construir /consulta, con Claude y con Codex (D-362)
 - [-] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, Q-564)
+- [ ] Que el evaluador que trabajó de fondo no salga vacío al reabrir la conversación (T-405, chico, sola)
 - [ ] La prueba de un mouse propio para la IA, con Claude y con Codex (T-349, mediano, sola)
 - [ ] Usar en un proyecto un conector instalado en la app de Claude, como el de Blender (T-330, mediano, sola)
 
@@ -199,4 +200,5 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 
 ## Próximo paso
 La cuenta de tokens en vivo anda (Q-506) y su desglose aproximado también (Q-523). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Ver en vivo lo que la IA produce (T-56) tampoco va (Q-564): alcanza con lo que hay y con T-322. Sin fecha: un comando de una skill con una foto con el real (D-169 › 7).
-**Leer antes:** nada más; el frente no tiene nada pendiente.
+Sigue T-405, el evaluador que sale vacío (R-249).
+**Leer antes:** de `trabajo.md`, T-405.

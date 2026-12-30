@@ -162,7 +162,7 @@
 - [ ] Que al volver a un chat quede donde estabas leyendo, aunque haya avisos desplegados (T-393, chico, sola)
 - [x] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, D-448)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
-- [ ] Ver en Iridium esa lista y por qué no avanza lo demás (T-339, PA-I21, Q-591, mediano)
+- [-] Ver en Iridium esa lista y por qué no avanza lo demás (T-339, PA-I21, Q-591: se pregunta en el chat, D-458)
 - [x] El ícono de espera de las pestañas del chat, el mismo que en las de los proyectos (T-394, R-246, chico, sola)
 - [x] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, D-449, chico, sola)
 - [x] Que un encargo que solo espera un programa no lleve la ruedita verde al abrir su frente (T-396, chico, sola)

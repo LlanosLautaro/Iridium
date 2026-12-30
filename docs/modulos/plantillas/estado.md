@@ -150,7 +150,7 @@
 - [x] Ver en la sección los cambios y las versiones de cada entrada, y volver atrás (T-372, PL-I29)
 - [x] El zip de la biblioteca junto con las releases, con Publicar, y que Iridium la ponga al día (T-372, PL-I30)
 - [ ] Mencionar uno o varios estilos de la Biblioteca en el chat de un proyecto, para que la IA los tenga a mano (T-318, mediano, sola)
-- [ ] Sacar del repo las entradas que trae la app, cuando ya exista tu primera biblioteca publicada (T-372, mediano, espera Q-592)
+- [ ] Sacar del repo las entradas que trae la app, ahora que la tuya está publicada (T-372, mediano, sola)
 - [x] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, PL-I27)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
@@ -668,17 +668,6 @@
 ### Las pruebas que esperan, por el evaluador — 2026-12-13 (D-347)
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
-## Preguntas abiertas
-- **Q-592 — Tu primer Publicar de la Biblioteca**
-  Tipo: prueba · Frente: Biblioteca
-  Decide: Si anda, las entradas que trae la app salen del repositorio y queda una sola Biblioteca, la tuya.
-  Contexto: Lo haces tú porque sube tu Biblioteca a internet, donde cualquiera la puede bajar; hasta ahora se probó solo con un GitHub de mentira. Se hace con esta versión de Iridium ya en uso y publicada, en la PC donde se arma. Cómo funciona: `modulos/plantillas/definicion-biblioteca-aparte.md` › Qué va en el zip y cómo se publica. Así se ve antes y después de publicar: `evidencia/E-113/11-listo.png`, `evidencia/E-113/11-publicada.png`.
-  Comprobado: `evidencia/E-113.md`
-  - [ ] Abre Biblioteca: arriba de la lista entiendes qué cambió cada IA y por qué, y en una entrada encuentras cómo volver a una versión anterior
-  - [ ] Toca Publicar: el repaso termina sin nada que frene y se entiende qué va a salir
-  - [ ] Toca Publicar abajo: dice que la biblioteca está publicada, con la hora y cuántas entradas
-  - [ ] En tu otra PC, con esta versión de Iridium abierta, en unas horas llegan solas las entradas que cambiaste
-
 ## Próximo paso
-Espera tu primer Publicar (Q-592). Cuando ande, el paso que queda de la Ruta: sacar del repositorio las entradas que trae la app (T-372), como dice `definicion-biblioteca-aparte.md` › Sacar la semilla. Hasta ese momento, y también después, una entrada nueva o corregida entra con `biblioteca_guardar`: desde el primer Publicar, lo que se escriba en `recursos/biblioteca` ya no le llega a nadie (D-451). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Mencionar estilos en el chat de un proyecto (T-318) está aprobado y no espera a Publicar.
+Tu primer Publicar anduvo (Q-592). Sigue el paso que queda de la Ruta: sacar del repositorio las entradas que trae la app (T-372), como dice `definicion-biblioteca-aparte.md` › Sacar la semilla. Una entrada nueva o corregida entra con `biblioteca_guardar`: desde el primer Publicar, lo que se escriba en `recursos/biblioteca` ya no le llega a nadie (D-451). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Mencionar estilos en el chat de un proyecto (T-318) está aprobado y no espera a Publicar.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372; D-450 a D-452.
