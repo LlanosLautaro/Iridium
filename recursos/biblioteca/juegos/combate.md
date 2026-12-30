@@ -72,6 +72,8 @@ En los juegos de pelea se nombran [tres tramos](https://glossary.infil.net/) que
 | Muchas unidades | Qué producir y dónde poner cada grupo | *Clash Royale* (celular) |
 
 ### A distancia
+Cómo se logra que el tiro se sienta, en [La sensación de disparar](juegos/sensacion-de-disparar.md).
+
 | Concepto | Qué es | A decidir |
 |---|---|---|
 | **Papel de cada arma** | La situación en que es la mejor | Que ninguna gane en todas |
