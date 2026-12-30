@@ -71,6 +71,17 @@ import { ApagarAlTerminar } from '../app/apagar'
 import { Arranque, candidatosDe } from '../app/arranque'
 import { AvanceSolo } from '../app/avance'
 import { abrirEntradaBiblioteca, guardarDesdeIa, leerBibliotecaVista } from '../app/biblioteca'
+import {
+  borrarEntrada,
+  deshacerEleccion,
+  elegirVersion,
+  entradasDelFramework,
+  leerQueCambio,
+  leerVersiones,
+  leerVersionNueva,
+  type ParaCambios,
+  volverA,
+} from '../app/biblioteca-cambios'
 import { Capacidades } from '../app/capacidades'
 import { enMarchaParaCelular, frentesCelular, iconoAchicado } from '../app/celular'
 import { Comandos } from '../app/comandos'
@@ -163,6 +174,7 @@ import type { VistasDeSitios } from '../app/vista-de-sitio'
 import { paraLaVista, vistaDeEnlaceIdea } from '../app/vista-previa'
 import { armadoParaElAviso } from '../core/arranque'
 import { type AlDiaSolo, alCrearProyecto, apagado as apagadoElAvance, conProyecto } from '../core/avance'
+import { rutaDeBiblioteca } from '../core/biblioteca-cambios'
 import { CUALES, type Cual, rutasIridium } from '../core/carpeta-iridium'
 import { PAQUETE_IRIDIUM } from '../core/celular'
 import { maquetaEn } from '../core/citado'
@@ -1012,12 +1024,13 @@ export function registrarPuente(s: Servicios): Puente {
           // nada que anotar.
           const deBiblioteca = cambios.get(CARPETA_BIBLIOTECA)
           if ([...(deBiblioteca ?? [])].some((a) => !a.startsWith('.'))) {
-            enviar(CANALES.bibliotecaCambio, null)
             void biblioteca
               .notar(join(iridium, CARPETA_BIBLIOTECA))
               .catch((e: unknown) =>
                 s.registro.escribir(`Biblioteca: no se pudo anotar un cambio — ${motivo(e)}`),
               )
+              // Después de anotarlo: la sección lee la entrada y su cambio juntos.
+              .then(() => enviar(CANALES.bibliotecaCambio, null))
           }
         },
       )
@@ -3349,10 +3362,11 @@ export function registrarPuente(s: Servicios): Puente {
     // «Ver en Docs» es de los documentos de un proyecto: acá no va.
     return r.tipo === 'texto' ? { ...r, documento: false } : r
   })
-  // La biblioteca (PL-I4, D-236): desde la sección solo se lee. Abrir una entrada o su carpeta acepta solo lo de la última lectura.
+  // La biblioteca (PL-I4, D-236). Abrir una entrada o su carpeta acepta solo lo de la última lectura.
   let entradasBiblioteca = new Set<string>()
   ipcMain.handle(CANALES.biblioteca, async () => {
-    const r = await leerBibliotecaVista(await carpetaBiblioteca())
+    const donde = await carpetaBiblioteca()
+    const r = await leerBibliotecaVista(donde, (await paraCambios(donde)) ?? undefined)
     entradasBiblioteca = new Set(r.tipo === 'ok' ? r.entradas.map((e) => e.ruta) : [])
     return r
   })
@@ -3363,6 +3377,59 @@ export function registrarPuente(s: Servicios): Puente {
   }
   ipcMain.handle(CANALES.entradaBiblioteca, async (_, ruta: unknown) =>
     abrirEntradaBiblioteca(await carpetaBiblioteca(), entradaDeLaLista(ruta)),
+  )
+  // Lo que cambió y las versiones (PL-I29, D-447): lo que hace el usuario pasa por el único que escribe.
+  let delFramework: Promise<ReadonlySet<string>> | null = null
+  const paraCambios = async (carpeta: string): Promise<ParaCambios | null> => {
+    if (s.biblioteca.fija || carpeta === s.biblioteca.semilla) return null
+    delFramework ??= entradasDelFramework(dirname(dirname(s.plantillas)))
+    return { escritor: biblioteca, carpeta, fijas: await delFramework }
+  }
+  const cambiosDeLaBiblioteca = async (): Promise<ParaCambios> => {
+    const p = await paraCambios(await carpetaBiblioteca())
+    if (!p) throw new Error('La carpeta Biblioteca todavía no está lista')
+    return p
+  }
+  const RutaEntrada = z.string().refine((r) => r.endsWith('.md') && rutaDeBiblioteca(r))
+  const Ultimo = z.string().nullable()
+  ipcMain.handle(CANALES.versionesBiblioteca, async (_, ruta: unknown) =>
+    leerVersiones(await cambiosDeLaBiblioteca(), RutaEntrada.parse(ruta)),
+  )
+  ipcMain.handle(CANALES.queCambioBiblioteca, async (_, id: unknown) =>
+    leerQueCambio(await cambiosDeLaBiblioteca(), z.string().parse(id)),
+  )
+  ipcMain.handle(CANALES.nuevaBiblioteca, async (_, ruta: unknown) =>
+    leerVersionNueva(await cambiosDeLaBiblioteca(), RutaEntrada.parse(ruta)),
+  )
+  ipcMain.handle(CANALES.volverBiblioteca, async (_, id: unknown, a: unknown, ultimo: unknown) =>
+    volverA(
+      await cambiosDeLaBiblioteca(),
+      z.string().parse(id),
+      z.enum(['antes', 'despues']).parse(a),
+      z.string().parse(ultimo),
+    ),
+  )
+  ipcMain.handle(CANALES.borrarBiblioteca, async (_, ruta: unknown, ultimo: unknown, aunque: unknown) =>
+    borrarEntrada(
+      await cambiosDeLaBiblioteca(),
+      RutaEntrada.parse(ruta),
+      Ultimo.parse(ultimo),
+      z.array(z.string()).parse(aunque),
+    ),
+  )
+  ipcMain.handle(
+    CANALES.elegirBiblioteca,
+    async (_, ruta: unknown, cual: unknown, ultimo: unknown, huella: unknown) =>
+      elegirVersion(
+        await cambiosDeLaBiblioteca(),
+        RutaEntrada.parse(ruta),
+        z.enum(['mia', 'nueva']).parse(cual),
+        Ultimo.parse(ultimo),
+        z.string().parse(huella),
+      ),
+  )
+  ipcMain.handle(CANALES.deshacerEleccionBiblioteca, async (_, ruta: unknown, ultimo: unknown) =>
+    deshacerEleccion(await cambiosDeLaBiblioteca(), RutaEntrada.parse(ruta), Ultimo.parse(ultimo)),
   )
   // La Tienda (T-182): solo lee. La ficha, las imágenes y «Ver dónde se publica» aceptan solo apps de la última lista.
   let appsTienda = new Map<string, string | null>()

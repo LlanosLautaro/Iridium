@@ -203,6 +203,7 @@ describe('lo que falla', () => {
     expect(await leerBibliotecaVista(armar({ 'recetas/nota.txt': '' }))).toEqual({
       tipo: 'ok',
       entradas: [],
+      cambios: null,
     })
   })
   it('una entrada guardada con BOM (el Bloc de notas) tiene su título y su cuerpo empieza después de los datos', async () => {

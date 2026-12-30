@@ -2,6 +2,7 @@
 // `docs/modulos/plantillas/definicion-biblioteca-aparte.md` › Cómo la editan otras IA), sin disco: lo que pide, los
 // cambios «esto por esto», lo que quedaría mal escrito, lo privado y las que tratan lo mismo. La huella la mira el único
 // que escribe (`infra/biblioteca.ts`).
+import { sinProbar } from '../../compartido/biblioteca'
 import { palabrasDe, parecido, VACIAS } from '../../compartido/buscar-palabras'
 import {
   archivosNombrados,
@@ -163,9 +164,6 @@ function problemasDeFuente(fuente: string | null): string[] {
         ]),
   ]
 }
-
-/** Si la fuente de una entrada dice que nadie la probó todavía. */
-export const sinProbar = (fuente: string | null): boolean => / · sin probar\.?$/i.test(fuente ?? '')
 
 /**
  * Lo que quedaría mal escrito y antes no lo estaba, en cualquier entrada: un enlace roto se ve en la que lo tiene. Los

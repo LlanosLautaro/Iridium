@@ -1,11 +1,13 @@
 // Biblioteca (frente Biblioteca, PL-I4, D-236; ux-biblioteca.md › BI-1 y BI-2; maquetas `biblioteca.html` y
 // `biblioteca-entrada.html`): lo que sabe Iridium, por áreas y con buscador; una entrada se abre en el mismo lugar como
-// documento. A la derecha, el chat de Skills, que con una entrada abierta dice «Sobre la entrada …». Acá solo se
-// lee: cambiar una entrada se le pide a la IA en el chat, y lo que cambia se ve solo (E-87). Dentro de un proyecto (T-383) es una
+// documento. A la derecha, el chat de Skills, que con una entrada abierta dice «Sobre la entrada …». Cambiar
+// una entrada se le pide a la IA en el chat, y lo que cambia se ve solo (E-87); desde acá se vuelve a otra versión, se
+// borra y se elige ante una nueva publicada (PL-I29, `Cambios.tsx` y `Versiones.tsx`). Dentro de un proyecto (T-383) es una
 // sección más: el mismo contenido con el chat de ese proyecto al lado, y cada entrada se puede citar en él.
 import {
   type CSSProperties,
   type MouseEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -14,24 +16,32 @@ import {
 } from 'react'
 import {
   areasConEntradas,
+  type CambiosBiblioteca,
+  cuandoCambio,
   detalleDeEntrada,
   type EntradaAbierta,
   type EntradaVista,
   esDeAfuera,
   filtrarEntradas,
+  fraseDeCambio,
   type LecturaBiblioteca,
   paraEnPalabras,
   paraRevisar,
   revisadaEnPalabras,
+  sinProbar,
   soloAPedido,
 } from '../../../compartido/biblioteca'
 import { citaEntrada } from '../../../compartido/citas'
-import { usarEstado, type VistaBiblioteca, vistaDe } from '../../estado'
+import { rutaSkills, usarEstado, type VistaBiblioteca, vistaDe } from '../../estado'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
 import { Icono } from '../../ui/Icono'
 import { ChatSkills } from '../skills/Skills'
+import { type Acciones, AvisoDeAccion, PreguntaBorrar, useAcciones } from './acciones'
+import { type AbrirEntrada, TodosLosCambios, UltimosCambios } from './Cambios'
+import { useLugar } from './lugar'
 import { Muestras } from './Muestras'
+import { useVersiones, Versiones, VersionNueva } from './Versiones'
 
 /** h1 en el inicio, h2 dentro de un proyecto (debajo de su nombre). */
 type Nivel = 1 | 2
@@ -61,25 +71,37 @@ function AbrirCarpeta({ ruta }: { ruta?: string }) {
       )}
       <button
         type="button"
-        className="boton sin-fondo"
+        className="boton solo-icono"
+        title="Abrir carpeta"
         onClick={() => {
           setError(null)
           window.iridium.abrirCarpetaBiblioteca(ruta).catch(() => setError('No se pudo abrir la carpeta.'))
         }}
       >
-        <Icono nombre="carpeta" />
-        Abrir carpeta
+        <Icono nombre="carpeta" etiqueta="Abrir carpeta" />
       </button>
     </>
   )
 }
 
-function FilaEntrada({ e, hoy, abrir }: { e: EntradaVista; hoy: Date; abrir: () => void }) {
+function FilaEntrada({
+  e,
+  hoy,
+  espera,
+  abrir,
+}: {
+  e: EntradaVista
+  hoy: Date
+  /** Cambió también en la publicada, y espera que elijas. */
+  espera: boolean
+  abrir: () => void
+}) {
   return (
     <button
       type="button"
       className="fila con-detalle bi-fila"
       data-ruta={e.ruta}
+      data-ancla={e.ruta}
       // La guía de la Biblioteca (T-216) señala un catálogo; si no hay, una entrada.
       data-demo={/^cat[aá]logo/i.test(e.clase ?? '') ? 'catalogo' : 'entrada-biblioteca'}
       onClick={abrir}
@@ -88,6 +110,7 @@ function FilaEntrada({ e, hoy, abrir }: { e: EntradaVista; hoy: Date; abrir: () 
         <span className="titulo-fila">{e.titulo}</span>
         <span className="detalle">{detalleDeEntrada(e, hoy)}</span>
       </span>
+      {espera && <span className="senal ambar">versión nueva</span>}
       {e.problemas.length > 0 && <span className="senal rojo">mal escrita</span>}
       {paraRevisar(e, hoy) && (
         <span className="senal ambar" title="De afuera y revisada hace más de un año">
@@ -104,17 +127,27 @@ function FilaEntrada({ e, hoy, abrir }: { e: EntradaVista; hoy: Date; abrir: () 
  */
 function Lista({
   entradas,
+  cambios,
   desde,
   vista,
   cambiar,
   nivel,
+  acciones,
+  abrir,
+  aviso,
 }: {
   entradas: EntradaVista[]
+  /** Null: es una biblioteca que no se cambia. */
+  cambios: CambiosBiblioteca | null
   desde: string | null
   vista: VistaBiblioteca
   cambiar: (cambio: Partial<VistaBiblioteca>) => void
   nivel: Nivel
+  acciones: Acciones
+  abrir: AbrirEntrada
+  aviso: ReactNode
 }) {
+  const cuerpo = useLugar(entradas)
   const filas = useRef<HTMLDivElement>(null)
   const hoy = new Date()
   const areas = areasConEntradas(entradas)
@@ -131,7 +164,7 @@ function Lista({
     fila?.scrollIntoView({ block: 'nearest' })
   }, [desde])
   // Una biblioteca sin entradas (el índice está, sus áreas no): ni buscador ni filtros, que no tendrían qué mostrar.
-  if (entradas.length === 0)
+  if (entradas.length === 0 && !cambios?.renglones.length)
     return (
       <section className="bi-vista" aria-label="Biblioteca">
         <Cabecera
@@ -142,6 +175,27 @@ function Lista({
           vacia="La biblioteca todavía no tiene entradas. Pídele a la IA que sume una."
         />
       </section>
+    )
+  // Buscando o con un área elegida se vino a encontrar una entrada: Cambios se aparta.
+  const conCambios = cambios && !busqueda && !area
+  const esperan = new Set(cambios?.esperan.map((e) => e.ruta))
+  const lista =
+    vistas.length > 0 ? (
+      <div ref={filas} className="filas con-lineas bi-filas">
+        {vistas.map((e) => (
+          <FilaEntrada
+            key={e.ruta}
+            e={e}
+            hoy={hoy}
+            espera={esperan.has(e.ruta)}
+            abrir={() => abrir(e.ruta, esperan.has(e.ruta) ? 'nueva' : 'texto')}
+          />
+        ))}
+      </div>
+    ) : (
+      <p className="bi-nada">
+        {busqueda ? `Nada con "${busqueda}" en la biblioteca.` : 'Todavía no hay entradas en esta área.'}
+      </p>
     )
   return (
     <section className="bi-vista" aria-label="Biblioteca">
@@ -174,30 +228,33 @@ function Lista({
             elegido={area}
             elegir={(clave) => cambiar({ area: clave })}
             etiqueta="Filtrar por área"
+            enLinea
           />
         }
       />
-      <div className="bi-cuerpo">
+      {aviso}
+      <div ref={cuerpo} className="bi-cuerpo bi-ancho" tabIndex={-1}>
         {/* El lector de pantalla oye cuántas quedan al buscar o cambiar de área; la vista ya lo muestra. */}
         <p className="solo-lector" role="status">
           {busqueda || area ? (vistas.length === 1 ? '1 entrada' : `${vistas.length} entradas`) : ''}
         </p>
-        {vistas.length > 0 ? (
-          <div ref={filas} className="filas con-lineas bi-filas">
-            {vistas.map((e) => (
-              <FilaEntrada
-                key={e.ruta}
-                e={e}
-                hoy={hoy}
-                abrir={() => cambiar({ abierta: e.ruta, camino: [] })}
-              />
-            ))}
-          </div>
-        ) : (
-          <p className="bi-nada">
-            {busqueda ? `Nada con "${busqueda}" en la biblioteca.` : 'Todavía no hay entradas en esta área.'}
-          </p>
+        {conCambios && (
+          <UltimosCambios
+            cambios={cambios}
+            acciones={acciones}
+            abrir={abrir}
+            verTodos={() => cambiar({ todos: true, quien: '' })}
+          />
         )}
+        {cambios ? (
+          <section className="bloque bi-bloque" aria-label="Entradas">
+            <h2 className="bloque-titulo">Entradas</h2>
+            {lista}
+          </section>
+        ) : (
+          lista
+        )}
+        <div className="bi-relleno" />
       </div>
     </section>
   )
@@ -206,7 +263,7 @@ function Lista({
 const mayuscula = (t: string) => (t[0]?.toUpperCase() ?? '') + t.slice(1)
 
 /** Los datos de una entrada en una línea (BI-2): la clase, para qué, la fuente con su enlace y la fecha. */
-function DatosEntrada({ e }: { e: EntradaVista }) {
+function DatosEntrada({ e, ultimo }: { e: EntradaVista; ultimo: string | null }) {
   const hoy = new Date()
   const enlace = e.fuente?.match(/https?:\/\/[^\s),]+/)?.[0]
   const para = paraEnPalabras(e.para)
@@ -228,6 +285,8 @@ function DatosEntrada({ e }: { e: EntradaVista }) {
         </span>
       )}
       {revisada && <span>{mayuscula(revisada)}</span>}
+      {ultimo && <span>{ultimo}</span>}
+      {sinProbar(e.fuente) && <span className="senal ambar">sin probar</span>}
       {paraRevisar(e, hoy) && <span className="senal ambar">para revisar</span>}
     </p>
   )
@@ -280,6 +339,7 @@ function seguirLeyendo(cuerpo: HTMLElement | null, l: Leyendo) {
  */
 function Entrada({
   ruta,
+  nombre,
   lectura,
   seFue,
   anterior,
@@ -288,8 +348,16 @@ function Entrada({
   ir,
   volver,
   aLaLista,
+  cambios,
+  pestana,
+  verPestana,
+  acciones,
+  aviso,
+  chat,
+  deTodos,
 }: {
   ruta: string
+  nombre: string
   /** Cambia con cada lectura de la carpeta. */
   lectura: number
   /** Ya no está en la biblioteca: la borraron mientras se leía. */
@@ -301,13 +369,36 @@ function Entrada({
   ir: (ruta: string) => void
   volver: () => void
   aLaLista: () => void
+  /** Null: es una biblioteca que no se cambia, y no hay versiones ni Borrar. */
+  cambios: CambiosBiblioteca | null
+  pestana: VistaBiblioteca['pestana']
+  verPestana: (p: VistaBiblioteca['pestana']) => void
+  acciones: Acciones
+  aviso: ReactNode
+  /** La conversación de al lado, para pedir que junte dos versiones. */
+  chat: string | null
+  /** Se llegó desde Todos los cambios, y ‹ vuelve ahí. */
+  deTodos: boolean
 }) {
   const [abierta, setAbierta] = useState<EntradaAbierta | null>(null)
   const cuerpo = useRef<HTMLDivElement>(null)
   // Lo que se estaba leyendo, para dejarlo a la misma altura cuando entra el texto corregido.
   const leyendo = useRef<Leyendo | null>(null)
   const atras = useRef<HTMLButtonElement>(null)
-  useEffect(() => atras.current?.focus(), [])
+  const versiones = useVersiones(cambios ? ruta : null, lectura)
+  const espera = !seFue && Boolean(cambios?.esperan.some((x) => x.ruta === ruta))
+  // Una que ya eligió no tiene nada para elegir: se ve su texto. De una borrada quedan sus versiones.
+  const borrada = seFue && pestana === 'versiones'
+  const vista = !cambios || (pestana === 'nueva' && !espera) ? 'texto' : pestana
+  // Al abrirla y al recuperarla: el botón que se tocó ya no está.
+  useEffect(() => {
+    if (!borrada) atras.current?.focus()
+  }, [borrada])
+  // Cada pestaña recuerda por dónde iba la lectura del texto.
+  const lugarDelTexto = useRef(0)
+  useLayoutEffect(() => {
+    if (vista === 'texto' && cuerpo.current) cuerpo.current.scrollTop = lugarDelTexto.current
+  }, [vista])
   useEffect(() => {
     // Se borró: queda lo que se estaba leyendo, con su aviso.
     if (seFue) return
@@ -337,6 +428,20 @@ function Entrada({
     leyendo.current = null
   }, [abierta])
   const e = abierta?.tipo === 'ok' ? abierta.entrada : null
+  const titulo = e?.titulo ?? versiones?.titulo ?? nombre
+  const hoy = new Date()
+  const cambio = cambios?.renglones.flatMap((r) => r.cambios).find((c) => c.ruta === ruta)
+  const ultimo = versiones?.versiones[0]?.id ?? null
+  const tituloDoc = (
+    <div className="texto-doc bi-titulo">
+      <h1 aria-level={nivel === 1 ? undefined : 2}>{titulo}</h1>
+    </div>
+  )
+  const verVersiones = () => verPestana('versiones')
+  const borrar = async () => {
+    const r = await acciones.borrar({ ruta, titulo }, ultimo, [], true)
+    if (r?.tipo === 'ok') verVersiones()
+  }
   const tocar = (ev: MouseEvent) => {
     const otra = entradaTocada(ev)
     tocarEnlace(ev)
@@ -345,8 +450,8 @@ function Entrada({
   return (
     <section
       className="bi-vista"
-      aria-label={e ? `La entrada ${e.titulo}` : 'Una entrada de la biblioteca'}
-      aria-busy={!abierta}
+      aria-label={`La entrada ${titulo}`}
+      aria-busy={!abierta && !borrada}
       onKeyDown={(ev) => {
         if (ev.key !== 'Escape' || ev.defaultPrevented) return
         const t = ev.target as HTMLElement
@@ -355,36 +460,30 @@ function Entrada({
         volver()
       }}
     >
-      <Cabecera
-        titulo={e?.titulo ?? 'Biblioteca'}
-        nivel={nivel}
-        icono={
-          <>
+      <header className="cabecera">
+        <div className="fila-cab">
+          <button
+            ref={anterior ? undefined : atras}
+            type="button"
+            className="boton sin-fondo bi-volver"
+            onClick={aLaLista}
+          >
+            <Icono nombre="atras" />
+            {deTodos ? 'Cambios' : 'Biblioteca'}
+          </button>
+          {anterior && (
             <button
-              ref={anterior ? undefined : atras}
+              ref={atras}
               type="button"
-              className="boton sin-fondo bi-volver"
-              onClick={aLaLista}
+              className="boton sin-fondo bi-anterior"
+              title={`Volver a ${anterior}`}
+              onClick={volver}
             >
               <Icono nombre="atras" />
-              Biblioteca
+              <span className="bi-anterior-titulo">{anterior}</span>
             </button>
-            {anterior && (
-              <button
-                ref={atras}
-                type="button"
-                className="boton sin-fondo bi-anterior"
-                title={`Volver a ${anterior}`}
-                onClick={volver}
-              >
-                <Icono nombre="atras" />
-                <span className="bi-anterior-titulo">{anterior}</span>
-              </button>
-            )}
-          </>
-        }
-        acciones={
-          <>
+          )}
+          <span className="acciones-cab">
             {citar && e && !seFue && (
               <button
                 type="button"
@@ -397,11 +496,62 @@ function Entrada({
                 Citar
               </button>
             )}
-            <AbrirCarpeta ruta={ruta} />
-          </>
-        }
-      />
-      <div ref={cuerpo} className="bi-cuerpo">
+            {cambios && !seFue && (
+              <button
+                type="button"
+                className="boton sin-fondo"
+                disabled={!versiones || versiones.fija}
+                title={
+                  versiones?.fija
+                    ? 'No se puede borrar: el método de Iridium la usa'
+                    : 'Se puede deshacer: queda guardada'
+                }
+                onClick={() => void borrar()}
+              >
+                <Icono nombre="eliminar" />
+                Borrar
+              </button>
+            )}
+            {!seFue && <AbrirCarpeta ruta={ruta} />}
+          </span>
+        </div>
+        {cambios && (
+          <Pestanas
+            elegida={vista}
+            elegir={verPestana}
+            cuales={[
+              ...(borrada ? [] : [{ clave: 'texto' as const, nombre: 'Texto' }]),
+              { clave: 'versiones' as const, nombre: 'Versiones', n: versiones?.versiones.length },
+              ...(espera ? [{ clave: 'nueva' as const, nombre: 'Versión nueva', avisa: true }] : []),
+            ]}
+          />
+        )}
+      </header>
+      {aviso}
+      {vista === 'versiones' && versiones && (
+        <Versiones datos={versiones} ruta={ruta} borrada={borrada} titulo={tituloDoc} acciones={acciones} />
+      )}
+      {vista === 'nueva' && (
+        <VersionNueva
+          ruta={ruta}
+          nombre={titulo}
+          lectura={lectura}
+          ultimo={ultimo}
+          titulo={tituloDoc}
+          acciones={acciones}
+          chat={chat}
+        />
+      )}
+      <div
+        ref={cuerpo}
+        className="bi-cuerpo"
+        hidden={vista !== 'texto'}
+        tabIndex={-1}
+        onScroll={(ev) => {
+          if (vista === 'texto') lugarDelTexto.current = ev.currentTarget.scrollTop
+        }}
+      >
+        {tituloDoc}
         {!abierta && (
           <p className="bi-nada" role="status">
             Leyendo…
@@ -418,7 +568,10 @@ function Entrada({
         )}
         {abierta?.tipo === 'ok' && (
           <>
-            <DatosEntrada e={abierta.entrada} />
+            <DatosEntrada
+              e={abierta.entrada}
+              ultimo={cambio ? `${fraseDeCambio(cambio, hoy)}, ${cuandoCambio(cambio.fecha, hoy)}` : null}
+            />
             {abierta.entrada.problemas.length > 0 && (
               <div className="recuadro aviso" role="note">
                 <Icono nombre="espera" />
@@ -465,16 +618,71 @@ function Entrada({
         )}
       </div>
       {/* Debajo del texto: se ve esté donde esté la lectura, y no la mueve. */}
-      {seFue && abierta?.tipo === 'ok' && (
+      {seFue && vista === 'texto' && abierta?.tipo === 'ok' && (
         <div className="recuadro aviso bi-se-fue" role="status">
           <Icono nombre="espera" />
           <div className="cuerpo-recuadro">
             <strong>Esta entrada ya no está en la biblioteca</strong>
             <span>Se borró mientras la leías. Lo que ves es lo último que decía.</span>
+            {cambios && (
+              <div className="acciones-recuadro">
+                <button type="button" className="boton secundario chico" onClick={verVersiones}>
+                  Ver sus versiones
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
     </section>
+  )
+}
+
+type Pestana = VistaBiblioteca['pestana']
+/** Texto, Versiones y, si espera una, Versión nueva: con ← → se pasa de una a otra. */
+function Pestanas({
+  cuales,
+  elegida,
+  elegir,
+}: {
+  cuales: { clave: Pestana; nombre: string; n?: number | undefined; avisa?: boolean }[]
+  elegida: Pestana
+  elegir: (p: Pestana) => void
+}) {
+  const barra = useRef<HTMLDivElement>(null)
+  return (
+    <div
+      ref={barra}
+      className="pestanas bi-pestanas"
+      role="tablist"
+      aria-label="Vistas de la entrada"
+      onKeyDown={(ev) => {
+        const paso = ev.key === 'ArrowLeft' ? -1 : ev.key === 'ArrowRight' ? 1 : 0
+        if (!paso) return
+        ev.preventDefault()
+        const i = cuales.findIndex((c) => c.clave === elegida)
+        const otra = cuales[(i + paso + cuales.length) % cuales.length]
+        if (otra) elegir(otra.clave)
+        requestAnimationFrame(() =>
+          barra.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus(),
+        )
+      }}
+    >
+      {cuales.map((c) => (
+        <button
+          key={c.clave}
+          type="button"
+          role="tab"
+          aria-selected={c.clave === elegida}
+          tabIndex={c.clave === elegida ? 0 : -1}
+          className={c.clave === elegida ? 'pestana elegida' : 'pestana'}
+          onClick={() => elegir(c.clave)}
+        >
+          {c.avisa ? <span className="senal ambar">{c.nombre}</span> : c.nombre}
+          {c.n !== undefined && <span className="cuenta">{c.n}</span>}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -506,16 +714,25 @@ function useBiblioteca(vista: VistaBiblioteca) {
   useEffect(() => window.iridium.alCambiarBiblioteca(() => pedir(true)), [pedir])
   const entradas = lectura?.tipo === 'ok' ? lectura.entradas : null
   // Al entrar, una que ya no está lleva a la lista; si la borran mientras se lee, queda a la vista con su aviso.
-  const ultima = useRef<EntradaVista | null>(null)
+  const cambios = lectura?.tipo === 'ok' ? lectura.cambios : null
+  const ultima = useRef<{ ruta: string; titulo: string } | null>(null)
   const esta = entradas?.find((e) => e.ruta === vista.abierta) ?? null
-  const abierta = esta ?? (entradas && ultima.current?.ruta === vista.abierta ? ultima.current : null)
+  // De una borrada se pueden mirar sus versiones, también al llegar desde Cambios.
+  const borrada =
+    (vista.pestana === 'versiones' &&
+      cambios?.renglones.flatMap((r) => r.cambios).find((c) => c.ruta === vista.abierta)) ||
+    null
+  const abierta: { ruta: string; titulo: string } | null =
+    esta ?? (entradas && ultima.current?.ruta === vista.abierta ? ultima.current : null) ?? borrada
   useEffect(() => {
     ultima.current = abierta
   }, [abierta])
   return {
     falta: lectura?.tipo === 'falta',
     leer,
+    releer: useCallback(() => pedir(true), [pedir]),
     entradas,
+    cambios,
     abierta,
     seFue: abierta !== null && !esta,
     lectura: cual,
@@ -524,25 +741,34 @@ function useBiblioteca(vista: VistaBiblioteca) {
 
 /** Lo que se ve de la biblioteca, igual en el inicio y dentro de un proyecto: la lista, una entrada o el aviso. */
 function Contenido({
-  leida: { falta, leer, entradas, abierta, seFue, lectura },
+  leida: { falta, leer, releer, entradas, cambios, abierta, seFue, lectura },
   vista,
   cambiar,
   nivel,
   citar,
+  chat,
 }: {
   leida: ReturnType<typeof useBiblioteca>
   vista: VistaBiblioteca
   cambiar: (cambio: Partial<VistaBiblioteca>) => void
   nivel: Nivel
   citar?: (e: EntradaVista) => void
+  chat: string | null
 }) {
+  const acciones = useAcciones(vista.abierta ?? (vista.todos ? '(todos)' : '(lista)'), releer)
+  const aviso = <AvisoDeAccion acciones={acciones} />
+  const abrir: AbrirEntrada = (ruta, pestana = 'texto') => cambiar({ abierta: ruta, camino: [], pestana })
   // La entrada que se acaba de cerrar con ‹ Biblioteca o Escape: su fila recibe el foco en la lista.
   const [desde, setDesde] = useState<string | null>(null)
   // El foco vuelve a la fila por la que se entró, aunque después se hayan seguido enlaces.
   const aLaLista = (ruta: string) => {
     setDesde(vista.camino[0] ?? ruta)
-    cambiar({ abierta: null, camino: [], sinSobre: null })
+    cambiar({ abierta: null, camino: [], sinSobre: null, pestana: 'texto' })
   }
+  const verVersiones = () => {
+    if (vista.abierta) cambiar({ pestana: 'versiones' })
+  }
+  const pregunta = <PreguntaBorrar acciones={acciones} alBorrar={verVersiones} />
   return falta ? (
     <section className="bi-vista" aria-label="Biblioteca">
       <Cabecera titulo="Biblioteca" nivel={nivel} />
@@ -569,24 +795,62 @@ function Contenido({
       <Cabecera titulo="Biblioteca" nivel={nivel} />
     </section>
   ) : abierta ? (
-    <Entrada
-      nivel={nivel}
-      citar={citar}
-      key={abierta.ruta}
-      ruta={abierta.ruta}
-      lectura={lectura}
-      seFue={seFue}
-      anterior={entradas.find((e) => e.ruta === vista.camino.at(-1))?.titulo ?? null}
-      ir={(ruta) => cambiar({ abierta: ruta, camino: [...vista.camino, abierta.ruta] })}
-      volver={() => {
-        const antes = vista.camino.at(-1)
-        if (antes) return cambiar({ abierta: antes, camino: vista.camino.slice(0, -1) })
-        aLaLista(abierta.ruta)
-      }}
-      aLaLista={() => aLaLista(abierta.ruta)}
-    />
+    <>
+      <Entrada
+        nivel={nivel}
+        citar={citar}
+        key={abierta.ruta}
+        ruta={abierta.ruta}
+        nombre={abierta.titulo}
+        lectura={lectura}
+        seFue={seFue}
+        anterior={entradas.find((e) => e.ruta === vista.camino.at(-1))?.titulo ?? null}
+        ir={(ruta) => cambiar({ abierta: ruta, camino: [...vista.camino, abierta.ruta], pestana: 'texto' })}
+        volver={() => {
+          const antes = vista.camino.at(-1)
+          if (antes) return cambiar({ abierta: antes, camino: vista.camino.slice(0, -1), pestana: 'texto' })
+          aLaLista(abierta.ruta)
+        }}
+        aLaLista={() => aLaLista(abierta.ruta)}
+        cambios={cambios}
+        pestana={vista.pestana}
+        verPestana={(pestana) => cambiar({ pestana })}
+        acciones={acciones}
+        aviso={aviso}
+        chat={chat}
+        deTodos={vista.todos}
+      />
+      {pregunta}
+    </>
+  ) : vista.todos && cambios ? (
+    <>
+      <TodosLosCambios
+        cambios={cambios}
+        quien={vista.quien}
+        cambiarQuien={(quien) => cambiar({ quien })}
+        acciones={acciones}
+        abrir={abrir}
+        volver={() => cambiar({ todos: false })}
+        nivel={nivel}
+        aviso={aviso}
+      />
+      {pregunta}
+    </>
   ) : (
-    <Lista entradas={entradas} desde={desde} vista={vista} cambiar={cambiar} nivel={nivel} />
+    <>
+      <Lista
+        entradas={entradas}
+        cambios={cambios}
+        desde={desde}
+        vista={vista}
+        cambiar={cambiar}
+        nivel={nivel}
+        acciones={acciones}
+        abrir={abrir}
+        aviso={aviso}
+      />
+      {pregunta}
+    </>
   )
 }
 
@@ -594,6 +858,7 @@ export function Biblioteca() {
   const vista = usarEstado((s) => s.biblioteca)
   const cambiar = usarEstado((s) => s.cambiarBiblioteca)
   const ancho = useAnchoConversacion('skills')
+  const chat = usarEstado((s) => rutaSkills(s.lista))
   const leida = useBiblioteca(vista)
   const { abierta } = leida
   const sobre =
@@ -604,7 +869,7 @@ export function Biblioteca() {
   return (
     <main className="trabajo proyecto" style={{ '--ancho-chat': `${ancho}px` } as CSSProperties}>
       <div className="zona-principal bi-zona">
-        <Contenido leida={leida} vista={vista} cambiar={cambiar} nivel={1} />
+        <Contenido leida={leida} vista={vista} cambiar={cambiar} nivel={1} chat={chat} />
       </div>
       <Divisor vista="skills" ancho={ancho} />
       <aside className="chat" aria-label="Chat de Skills">
@@ -629,6 +894,7 @@ export function BibliotecaDelProyecto({ ruta }: { ruta: string }) {
       cambiar={(cambio) => cambiarVista(ruta, { biblioteca: { ...vista, ...cambio } })}
       nivel={2}
       citar={(e) => citar(ruta, citaEntrada(e))}
+      chat={ruta}
     />
   )
 }

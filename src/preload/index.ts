@@ -270,6 +270,16 @@ const api: ApiIridium = {
   biblioteca: () => ipcRenderer.invoke(CANALES.biblioteca),
   alCambiarBiblioteca: (f) => escuchar<null>(CANALES.bibliotecaCambio, () => f()),
   entradaBiblioteca: (ruta) => ipcRenderer.invoke(CANALES.entradaBiblioteca, ruta),
+  versionesBiblioteca: (ruta) => ipcRenderer.invoke(CANALES.versionesBiblioteca, ruta),
+  queCambioBiblioteca: (id) => ipcRenderer.invoke(CANALES.queCambioBiblioteca, id),
+  nuevaBiblioteca: (ruta) => ipcRenderer.invoke(CANALES.nuevaBiblioteca, ruta),
+  volverBiblioteca: (id, a, ultimo) => ipcRenderer.invoke(CANALES.volverBiblioteca, id, a, ultimo),
+  borrarBiblioteca: (ruta, ultimo, aunque) =>
+    ipcRenderer.invoke(CANALES.borrarBiblioteca, ruta, ultimo, aunque),
+  elegirBiblioteca: (ruta, cual, ultimo, huella) =>
+    ipcRenderer.invoke(CANALES.elegirBiblioteca, ruta, cual, ultimo, huella),
+  deshacerEleccionBiblioteca: (ruta, ultimo) =>
+    ipcRenderer.invoke(CANALES.deshacerEleccionBiblioteca, ruta, ultimo),
   abrirCarpetaBiblioteca: (ruta) => ipcRenderer.invoke(CANALES.abrirCarpetaBiblioteca, ruta),
   hayTienda: () => ipcRenderer.invoke(CANALES.hayTienda),
   tienda: () => ipcRenderer.invoke(CANALES.tienda),

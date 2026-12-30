@@ -5,7 +5,14 @@ import type { AdjuntoPedido, AdjuntoVista } from './adjuntos'
 import type { AgenteTrabajo } from './agentes'
 import type { AnchosConversacion } from './ancho-conversacion'
 import type { ProgramaEnMarcha } from './avanzando'
-import type { EntradaAbierta, LecturaBiblioteca } from './biblioteca'
+import type {
+  EntradaAbierta,
+  HechoBiblioteca,
+  LecturaBiblioteca,
+  TrozoCambio,
+  VersionesDeEntrada,
+  VersionNuevaBiblioteca,
+} from './biblioteca'
 import type { Navegador, VistaCapacidades } from './capacidades'
 import type { EstadoCelular, OfertaAppCelular } from './celular'
 import type { CapacidadesMotor, ComandoMotor, ListaComandos } from './comandos'
@@ -2065,6 +2072,13 @@ export const CANALES = {
   entradaBiblioteca: 'biblioteca:entrada',
   abrirCarpetaBiblioteca: 'biblioteca:abrir-carpeta',
   bibliotecaCambio: 'biblioteca:cambio',
+  versionesBiblioteca: 'biblioteca:versiones',
+  queCambioBiblioteca: 'biblioteca:que-cambio',
+  nuevaBiblioteca: 'biblioteca:nueva',
+  volverBiblioteca: 'biblioteca:volver',
+  borrarBiblioteca: 'biblioteca:borrar',
+  elegirBiblioteca: 'biblioteca:elegir',
+  deshacerEleccionBiblioteca: 'biblioteca:deshacer-eleccion',
   hayTienda: 'tienda:hay',
   tienda: 'tienda:lista',
   fichaTienda: 'tienda:ficha',
@@ -2591,6 +2605,27 @@ export interface ApiIridium {
   biblioteca(): Promise<LecturaBiblioteca>
   /** Una entrada de la biblioteca como documento (BI-2); `ruta`, una de la última lectura. */
   entradaBiblioteca(ruta: string): Promise<EntradaAbierta>
+  /** Las versiones de una entrada, también de una borrada (PL-I29). */
+  versionesBiblioteca(ruta: string): Promise<VersionesDeEntrada>
+  /** Lo que decía y lo que dice una entrada en un cambio; null si esa versión ya no está guardada. */
+  queCambioBiblioteca(id: string): Promise<TrozoCambio[] | null>
+  /** En qué se distinguen la tuya y la publicada que espera. */
+  nuevaBiblioteca(ruta: string): Promise<VersionNuevaBiblioteca>
+  /**
+   * Deja la entrada como estaba antes o después de un cambio. `ultimo`: el último cambio de la entrada que se veía; si
+   * hubo otro después, no se toca nada.
+   */
+  volverBiblioteca(id: string, a: 'antes' | 'despues', ultimo: string): Promise<HechoBiblioteca>
+  /** Borra una entrada. `aunque`: las que la nombran y ya se avisaron; si hay otra, vuelve a preguntar. */
+  borrarBiblioteca(ruta: string, ultimo: string | null, aunque: string[]): Promise<HechoBiblioteca>
+  /** Ante una versión nueva: quedarse con la tuya o usar la nueva (`huella`: la que se miró). */
+  elegirBiblioteca(
+    ruta: string,
+    cual: 'mia' | 'nueva',
+    ultimo: string | null,
+    huella: string,
+  ): Promise<HechoBiblioteca>
+  deshacerEleccionBiblioteca(ruta: string, ultimo: string | null): Promise<HechoBiblioteca>
   /** Abre en el explorador la carpeta de la biblioteca, o la del área de una entrada de la lista. */
   abrirCarpetaBiblioteca(ruta?: string): Promise<void>
   /** Avisa cuando algo sumó, corrigió o borró una entrada (una IA, otro Iridium o a mano): la sección se relee sola. */

@@ -86,6 +86,27 @@ export function citaEntrada(e: { ruta: string; titulo: string }): Cita {
   }
 }
 
+/** La clave de lo citado al pedir que junte dos versiones: por ella se sabe si el pedido sigue en el chat. */
+export const claveJuntar = (ruta: string) => `biblioteca-juntar:${ruta}`
+
+/**
+ * Pedirle a la IA que junte la entrada del usuario con la nueva publicada (PL-I29): queda en el chat, sin enviar (D-196).
+ * La nueva no la da el conector: está en la carpeta Biblioteca, que la conversación conoce por su variable.
+ */
+export function citaJuntar(e: { ruta: string; titulo: string }): Cita {
+  return {
+    clave: claveJuntar(e.ruta),
+    tipo: 'Biblioteca',
+    nombre: `Juntar «${e.titulo}»`,
+    texto: [
+      `Junta las dos versiones de la entrada «${e.titulo}» de la Biblioteca de Iridium (\`${e.ruta}\`). La cambié yo y también cambió en la biblioteca publicada.`,
+      `- La mía, la que se usa ahora: léela con \`biblioteca_leer\`, que además da su huella.`,
+      `- La nueva, que espera: está en la carpeta de la variable \`IRIDIUM_CARPETA_BIBLIOTECA\`, en \`.iridium/nuevas/${e.ruta}\`. Solo se lee. Si tiene estilos propios, están en la carpeta con su nombre, al lado.`,
+      'Quédate con lo bueno de cada una. Si se contradicen, vale la mía, y dime en qué. Guárdala con `biblioteca_guardar` y esa huella, y cuéntame en pocas líneas qué tomaste de la nueva. Después, yo toco «Quedarme con la mía» en la Biblioteca.',
+    ].join('\n'),
+  }
+}
+
 /**
  * Citar una pregunta de la Bandeja (T-296, R-216): queda citada en la conversación del proyecto, sin enviar (D-196),
  * para hablarla con la IA antes de avanzar. Una respondida sin procesar le dice a la IA dónde está la respuesta.

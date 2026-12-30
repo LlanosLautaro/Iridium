@@ -30,7 +30,173 @@ export interface EntradaVista {
   problemas: string[]
 }
 
-export type LecturaBiblioteca = { tipo: 'ok'; entradas: EntradaVista[] } | { tipo: 'falta' }
+export type LecturaBiblioteca =
+  | {
+      tipo: 'ok'
+      entradas: EntradaVista[]
+      /** Lo que cambió; null si se lee una que no se cambia (la que trae la app, la fija de las pruebas). */
+      cambios: CambiosBiblioteca | null
+    }
+  | { tipo: 'falta' }
+
+/** Lo que cambió en la Biblioteca (PL-I29, D-447), sin la llegada de la primera. */
+export interface CambiosBiblioteca {
+  /** Lo último primero. */
+  renglones: RenglonCambios[]
+  /** Las que tocaste y también cambiaron en la publicada: esperan que elijas. */
+  esperan: EsperaBiblioteca[]
+}
+export interface EsperaBiblioteca {
+  ruta: string
+  titulo: string
+  /** De cuándo es la biblioteca publicada que la trajo (ISO). */
+  fecha: string | null
+}
+/** Un cambio, o los que llegaron juntos con una biblioteca publicada. */
+export interface RenglonCambios {
+  id: string
+  cambios: CambioVisto[]
+}
+
+/** Qué se hizo con la entrada. */
+export type QueCambio = 'sumada' | 'corregida' | 'borrada' | 'volvio' | 'recuperada' | 'usa-nueva'
+
+/** Un cambio de una entrada, como lo muestran Cambios y sus versiones. */
+export interface CambioVisto {
+  id: string
+  ruta: string
+  titulo: string
+  /** ISO. */
+  fecha: string
+  de: 'publicada' | 'ia' | 'usuario' | 'a-mano'
+  que: QueCambio
+  proyecto: string | null
+  porque: string | null
+  /** Al volver: de cuándo es la versión a la que se volvió; null si no se sabe. */
+  version: string | null
+  /** De cuándo es la versión que había antes de este cambio; null si no había o no se sabe. */
+  anterior: string | null
+  /** Es el último de su entrada: se puede volver a la anterior sin perder nada por el camino. */
+  ultimo: boolean
+  /** La nombra el framework: no se borra. */
+  fija: boolean
+}
+
+/** Una versión de una entrada: cómo quedó después de un cambio. */
+export interface VersionVista extends CambioVisto {
+  /** La que se usa ahora. */
+  deAhora: boolean
+  /** No es la última, y dice lo mismo que la de ahora. */
+  igual: boolean
+  /** La primera de todas. */
+  primera: boolean
+}
+export interface VersionesDeEntrada {
+  titulo: string
+  /** Lo último primero. */
+  versiones: VersionVista[]
+  fija: boolean
+}
+
+/** Lo que cambió, de a un trozo: lo que decía y lo que dice; null si no había o ya no está. */
+export interface TrozoCambio {
+  /** El archivo de la entrada, si no es su texto (un estilo). */
+  archivo: string | null
+  antes: string | null
+  ahora: string | null
+}
+
+/** La tuya y la nueva, donde no dicen lo mismo. */
+export interface ParDeVersiones {
+  titulo: string
+  archivo: string | null
+  /** Quién lo cambió. */
+  de: 'tuya' | 'nueva' | 'dos'
+  tuya: string | null
+  nueva: string | null
+}
+export type VersionNuevaBiblioteca =
+  | {
+      tipo: 'ok'
+      pares: ParDeVersiones[]
+      dosTextos: boolean
+      /** La habías sumado tú, y la publicada trajo otra con el mismo nombre. */
+      laSumaste: boolean
+      /** La que se miró: se elige esa y no otra que haya llegado después. */
+      huella: string
+    }
+  | { tipo: 'no' }
+
+/** Lo que pasó al volver, borrar, elegir o deshacer. */
+export type HechoBiblioteca =
+  | { tipo: 'ok'; cambio: string | null; version: string | null }
+  /** Le pasó algo mientras la mirabas: no se tocó nada. */
+  | { tipo: 'cambio' }
+  /** Otras la nombran: se pregunta antes de borrarla. */
+  | { tipo: 'nombrada'; por: { ruta: string; titulo: string }[] }
+  | { tipo: 'error'; texto: string }
+
+const mismoDia = (a: Date, b: Date) => a.toDateString() === b.toDateString()
+
+/** Cuándo, corto: «hoy, 9:02», «ayer, 11:05», «26 dic, 9:00»; de otro año, con el año. */
+export function cuandoCambio(iso: string, hoy: Date): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return 'sin fecha'
+  const hora = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`
+  if (mismoDia(d, hoy)) return `hoy, ${hora}`
+  if (mismoDia(d, new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1))) return `ayer, ${hora}`
+  const anio = d.getFullYear() === hoy.getFullYear() ? '' : ` ${d.getFullYear()}`
+  return `${d.getDate()} ${MESES[d.getMonth()]}${anio}, ${hora}`
+}
+
+/** «de hoy, 9:02», «de ayer, 11:05», «del 26 dic, 9:00». */
+export function deCuando(iso: string, hoy: Date): string {
+  const c = cuandoCambio(iso, hoy)
+  return /^\d/.test(c) ? `del ${c}` : `de ${c}`
+}
+
+const MESES_ENTEROS =
+  'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ')
+/** El título de un día en Cambios: «Hoy», «Ayer», «26 de diciembre». */
+export function diaDeCambio(iso: string, hoy: Date): string {
+  const c = cuandoCambio(iso, hoy)
+  if (!/^\d/.test(c)) return mayusculaInicial(c.split(',')[0] ?? c)
+  const d = new Date(iso)
+  const anio = d.getFullYear() === hoy.getFullYear() ? '' : ` de ${d.getFullYear()}`
+  return `${d.getDate()} de ${MESES_ENTEROS[d.getMonth()]}${anio}`
+}
+
+/** Qué se hizo y quién, sin cuándo: «La corrigió la IA de Alfa». */
+export function fraseDeCambio(c: CambioVisto, hoy: Date): string {
+  const ia = c.proyecto ? `la IA de ${c.proyecto}` : 'una IA'
+  if (c.de === 'ia') return c.que === 'sumada' ? `Entrada nueva, de ${ia}` : `La corrigió ${ia}`
+  if (c.de === 'a-mano')
+    return `${c.que === 'sumada' ? 'Sumada' : c.que === 'borrada' ? 'Borrada' : 'Editada'} a mano, fuera de Iridium`
+  if (c.de === 'publicada')
+    return c.que === 'sumada'
+      ? 'Llegó con la biblioteca publicada'
+      : c.que === 'borrada'
+        ? 'Ya no viene en la biblioteca publicada'
+        : 'Puesta al día con la biblioteca publicada'
+  const cual = c.version ? `la versión ${deCuando(c.version, hoy)}` : 'otra versión'
+  if (c.que === 'borrada') return 'La borraste tú'
+  if (c.que === 'recuperada') return `La recuperaste: ${cual}`
+  if (c.que === 'volvio') return `Volviste a ${cual}`
+  if (c.que === 'usa-nueva') return 'Elegiste la nueva de la biblioteca publicada'
+  return c.que === 'sumada' ? 'La sumaste tú' : 'La cambiaste tú'
+}
+
+/** Los filtros de Cambios: quién lo hizo. */
+export const QUIENES = [
+  { clave: '', nombre: 'Todos', de: null },
+  { clave: 'ia', nombre: 'De las IA', de: 'ia' },
+  { clave: 'usuario', nombre: 'Tuyos', de: 'usuario' },
+  { clave: 'publicada', nombre: 'Publicados', de: 'publicada' },
+  { clave: 'a-mano', nombre: 'A mano', de: 'a-mano' },
+] as const
+
+/** Lo investigado que nadie usó todavía en un proyecto: su **Fuente:** termina en ` · sin probar` (D-443). */
+export const sinProbar = (fuente: string | null): boolean => / · sin probar\.?$/i.test(fuente ?? '')
 
 export type EntradaAbierta =
   | {
@@ -156,6 +322,7 @@ export function detalleDeEntrada(e: EntradaVista, hoy: Date): string {
     e.clase,
     paraEnPalabras(e.para),
     soloAPedido(e) ? 'solo a pedido' : null,
+    sinProbar(e.fuente) ? 'sin probar' : null,
     revisadaEnPalabras(e.revisada, hoy),
   ]
     .filter(Boolean)

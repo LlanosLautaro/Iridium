@@ -129,8 +129,59 @@ export interface CambioBiblioteca {
   /** El proyecto desde el que se hizo, si lo hizo una IA. */
   proyecto?: string
   porque?: string
+  /** Lo que hizo el usuario y no se ve en las huellas: volver a otra versión, o quedarse con la nueva publicada. */
+  que?: 'volver' | 'nueva'
+  /** Al volver: cuándo había quedado así la versión a la que se volvió (ISO); sin él, no se sabe. */
+  version?: string
+  /** Lo que llegó junto con una biblioteca publicada lleva el mismo dato. */
+  junto?: string
   antes: Huellas | null
   despues: Huellas | null
+}
+
+/** Lo que se eligió ante una versión nueva que esperaba, para poder deshacerlo (`.iridium/elegidas.json`). */
+export interface Elegida {
+  cual: 'mia' | 'nueva'
+  /** La base que tenía la entrada; null si la habías sumado tú. */
+  base: Huellas | null
+  tuya: Huellas
+  nueva: Huellas
+}
+
+/** Cuándo quedó una entrada como estaba antes de un cambio: la fecha del que la dejó así, o null si no se sabe. */
+export function fechaDeLaAnterior(cambios: readonly CambioBiblioteca[], c: CambioBiblioteca): string | null {
+  const suyos = cambios.filter((x) => x.entrada === c.entrada)
+  const antes = suyos.slice(
+    0,
+    suyos.findIndex((x) => x.id === c.id),
+  )
+  return antes.findLast((x) => iguales(x.despues, c.antes))?.fecha ?? null
+}
+
+/** Lo que llegó junto sin su dato (antes de PL-I29) se reconoce por la hora: se anotaba todo seguido. */
+const SEGUIDO_MS = 60_000
+
+/** Los cambios en grupos: cada uno solo, y los que llegaron con una misma biblioteca publicada, juntos. */
+export function juntos(cambios: readonly CambioBiblioteca[]): CambioBiblioteca[][] {
+  const r: CambioBiblioteca[][] = []
+  for (const c of cambios) {
+    const grupo = r.at(-1)
+    const previo = grupo?.at(-1)
+    const seguido =
+      previo?.de === 'publicada' &&
+      c.de === 'publicada' &&
+      previo.junto === c.junto &&
+      (c.junto !== undefined || Math.abs(Date.parse(c.fecha) - Date.parse(previo.fecha)) <= SEGUIDO_MS)
+    if (grupo && seguido) grupo.push(c)
+    else r.push([c])
+  }
+  return r
+}
+
+/** Los grupos de cambios sin la llegada de la biblioteca: lo primero de todo, si vino publicado y no pisó nada. */
+export function sinLaLlegada(grupos: readonly CambioBiblioteca[][]): CambioBiblioteca[][] {
+  const llegada = grupos[0]?.every((c) => c.de === 'publicada' && c.antes === null)
+  return grupos.slice(llegada ? 1 : 0)
 }
 
 const huellasONull = (x: unknown): x is Huellas | null =>
