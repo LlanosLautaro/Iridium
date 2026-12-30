@@ -168,6 +168,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 ### WJ-I7 — La segunda tanda de temas
 **Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
 
+**La cara y las expresiones (E-126, 2026-12-30):** `juegos/animar-la-cara.md`, con su evaluador (`docs/evidencia/E-126.md`, dos vueltas, los 9 criterios; dos retoques de palabras en el cuadro se hicieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: el PDF de «Eyes Alive» ya no está en la Universidad de Pensilvania (redirige a otro sitio) y su repositorio rechaza al lector; PubMed pide cookies (el resumen se lee por europepmc.org); itch.io rechaza la lectura. Queda flojo: retratos de diálogo sin cifras y personajes con casco de juegos grandes sin fuente.
+
 ## Próximo paso
 Los encargos de la segunda tanda (T-378), de a uno: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos. Al terminar, el chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la sensación de disparar y pegar, el terreno, la lluvia y la nieve, y los efectos por familia.
 **Leer antes:** `plan.md`.

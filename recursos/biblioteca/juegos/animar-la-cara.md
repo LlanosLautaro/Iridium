@@ -124,13 +124,13 @@ No encontramos precios publicados de las herramientas comerciales ni horas por m
 | *L.A. Noire* | Captura de la cara con 32 cámaras | [Puede procesar hasta 20 minutos de animación por día](https://spectrum.ieee.org/amazing-new-motion-capture-tech-makes-games-look-like-films) | La empresa que vende el sistema |
 | *Hellblade* | Captura, una protagonista con cara completa | [13 personas al decidir hacerlo](https://www.engadget.com/2017-08-08-ninja-theory-hellblade-motion-capture-demo-video.html) | La prensa |
 | *The Witcher 3* | Biblioteca, generador y retoque a mano | [2400 animaciones, 1463 charlas](https://pcgamer.com/most-of-the-witcher-3s-dialogue-scenes-was-animated-by-an-algorithm) | La prensa y el equipo |
-| *Cyberpunk 2077* | Automático desde la voz, retocable | [Diez idiomas](https://80.lv/articles/cyberpunk-2077-uses-jali-to-automate-facial-animation) | La prensa, con el jefe de animación |
+| *Cyberpunk 2077* | Automático (*JALI*), retocable | [Diez idiomas](https://80.lv/articles/cyberpunk-2077-uses-jali-to-automate-facial-animation) | La prensa, con el jefe de animación |
 | *Hogwarts Legacy* | Desde la voz (*SGX*) | [Más de 50.000 frases por idioma, 8 idiomas](https://www.speech-graphics.com/client-projects/hogwarts-legacy) | El estudio, en la página del proveedor |
 | *Half-Life 2* | Ojos que apuntan y enfocan | Sin cifra | [Su equipo](https://www.pcgamer.com/meet-the-minds-behind-half-life-2/4) |
 | *The Wind Waker* | Formas de ojos y boca que se cambian | Sin cifra | [Su equipo](https://iwataasks.nintendo.com/interviews/wiiu/wind-waker/0/2) |
 | *Project SEKAI* (celular, 2D) | Ilustración movible | [Hasta tres personajes a la vez, de unos 10.000 polígonos (pedacitos planos) cada uno](https://automaton-media.com/en/interviews/the-secret-behind-project-sekai-colorful-stage-feat-hatsune-mikus-super-expressive-animations-we-asked-the-devs-how-live2d-makes-it-happen/) | Su equipo, nota pagada |
 | *Emberstoria* (celular, 2D) | Boca por vocales, calculada en vivo | [Solo los personajes principales, por ahora](https://automaton-media.com/en/interviews/square-enixs-emberstoria-switched-to-elaborate-lip-syncing-technology-only-6-months-before-launch-achieving-a-level-of-realism-rarely-seen-in-mobile-games/) | Su equipo, nota pagada |
-| *Ikenfell* (pixel art) | Retratos dibujados | Unas pocas expresiones por personaje principal | [Su equipo](https://gamedeveloper.com/design/the-art-visual-language-of-ikenfell) |
+| *Ikenfell* (2D, dibujo punto por punto) | Retratos dibujados | Unas pocas expresiones por personaje principal | [Su equipo](https://gamedeveloper.com/design/the-art-visual-language-of-ikenfell) |
 
 ## Pasar de una expresión a otra
 Una cara hace varias cosas a la vez. Se ordenan en **capas**, de lo que dura a lo que pasa (deducción):
