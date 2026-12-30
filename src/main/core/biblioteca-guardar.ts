@@ -3,7 +3,7 @@
 // cambios «esto por esto», lo que quedaría mal escrito, lo privado y las que tratan lo mismo. La huella la mira el único
 // que escribe (`infra/biblioteca.ts`).
 import { sinProbar } from '../../compartido/biblioteca.ts'
-import { palabrasDe, parecido, VACIAS } from '../../compartido/buscar-palabras.ts'
+import { palabrasDe, VACIAS } from '../../compartido/buscar-palabras.ts'
 import {
   archivosNombrados,
   entradasNombradas,
@@ -374,50 +374,96 @@ export function comprobar(
 
 // ---------- Las que tratan lo mismo ----------
 
-/** Desde cuánto comparten dos entradas para nombrarla (1: todo el título de una está en la otra). Medido con las 52 que trae la app: nombra una o dos. */
-const PARECIDA = 0.5
+/**
+ * Desde cuánto se parecen dos entradas para nombrarla (1: dicen lo mismo). Medido en E-130 con 32 pares que tratan lo mismo
+ * y 48 que solo comparten palabras de juegos, juzgados a mano (están en `tests/e83-biblioteca-guardar.test.ts`): por
+ * encima quedan 31 de los primeros y uno de los segundos, y con veinte páginas más da lo mismo.
+ */
+const PARECIDA = 0.11
+/** Cuánto cuenta el parecido de los títulos solos: junta una página con la general de su materia («mundo», «personajes»). */
+const PESO_DEL_TITULO = 0.2
+/** Desde cuánto suma una palabra para decir de qué trata. */
+const DICE_ALGO = 0.01
 const MAXIMO_PARECIDAS = 4
 
-const conSentido = (t: string) => [...new Set(palabrasDe(t).filter((p) => p.length > 2 && !VACIAS.has(p)))]
+/** Las palabras que dicen algo, sin plural y cortadas para que «animar» y «animación» queden cerca; «videojuego» es «juego». */
+const conSentido = (t: string) =>
+  palabrasDe(t)
+    .filter((p) => p.length > 2 && !VACIAS.has(p))
+    .map((p) =>
+      p
+        .replace(/^videojuego/, 'juego')
+        .replace(/e?s$/, '')
+        .replace(/e$/, '')
+        .slice(0, 6),
+    )
+
+/** Cada texto como sus palabras con su peso, de largo 1: una que está en muchos («juego») pesa menos que una de pocos («niebla»). */
+function pesar(textos: readonly string[]): Map<string, number>[] {
+  const veces = textos.map((t) => {
+    const m = new Map<string, number>()
+    for (const p of conSentido(t)) m.set(p, (m.get(p) ?? 0) + 1)
+    return m
+  })
+  const enCuantos = new Map<string, number>()
+  for (const m of veces) for (const p of m.keys()) enCuantos.set(p, (enCuantos.get(p) ?? 0) + 1)
+  return veces.map((m) => {
+    const pesos = [...m].map(
+      ([p, n]) => [p, (1 + Math.log(n)) * Math.log((textos.length + 1) / (enCuantos.get(p) ?? 1))] as const,
+    )
+    const largo = Math.hypot(...pesos.map(([, w]) => w)) || 1
+    return new Map(pesos.map(([p, w]) => [p, w / largo]))
+  })
+}
+
+/** Un texto pesado: cada palabra y cuánto vale en él. */
+type Pesado = ReadonlyMap<string, number>
+const NADA: Pesado = new Map()
 
 /**
- * Las entradas que tratan lo mismo que una nueva: las palabras del título de una que están en el título o el resumen de la
- * otra. Una palabra que está en muchas entradas («juego») pesa menos que una de pocas («niebla»).
+ * Cuánto comparten dos entradas, de 0 a 1. Una palabra suelta no alcanza, por rara que sea: tiene que haber una que esté
+ * en los dos títulos, o dos que estén en el título de alguna. Las que están en casi todas («juego») no cuentan para eso.
  */
+function cuantoSeParecen(
+  a: { entera: Pesado; titulo: Pesado },
+  b: { entera: Pesado; titulo: Pesado },
+): number {
+  let n = 0
+  let deTitulos = 0
+  for (const [p, w] of a.entera) {
+    const enTitulos = PESO_DEL_TITULO * (a.titulo.get(p) ?? 0) * (b.titulo.get(p) ?? 0)
+    const suma = (1 - PESO_DEL_TITULO) * w * (b.entera.get(p) ?? 0) + enTitulos
+    n += suma
+    if (suma >= DICE_ALGO) deTitulos += Number(a.titulo.has(p)) + Number(b.titulo.has(p))
+  }
+  return deTitulos >= 2 ? n : 0
+}
+
+/** Las entradas que tratan lo mismo que una nueva, por su título y su resumen enteros; primero la que más. */
 export function entradasParecidas(
   ruta: string,
   texto: string,
   hay: ReadonlyMap<string, string>,
 ): { ruta: string; titulo: string }[] {
-  const datos = (r: string, t: string) => {
-    const e = leerEntrada(t)
-    const nombre = r.replace(/^.*\/|\.md$/g, '')
-    const titulo = conSentido(e.titulo ?? nombre)
-    return {
-      ruta: r,
-      titulo: e.titulo ?? nombre,
-      palabras: titulo,
-      todas: conSentido(`${e.titulo ?? ''} ${nombre} ${e.resumen ?? ''}`),
-    }
-  }
-  const nueva = datos(ruta, texto)
-  const otras = [...hay].filter(([r]) => esEntrada(r) && r !== ruta).map(([r, t]) => datos(r, t))
-  const pesos = new Map<string, number>()
-  const peso = (p: string) => {
-    const ya = pesos.get(p)
-    if (ya !== undefined) return ya
-    const cuantas = otras.filter((o) => o.todas.some((x) => parecido(p, x))).length
-    const n = Math.log((otras.length + 2) / (cuantas + 1))
-    pesos.set(p, n)
-    return n
-  }
-  const cubre = (de: string[], en: string[]) => {
-    const total = de.reduce((a, p) => a + peso(p), 0)
-    const estan = de.filter((p) => en.some((x) => parecido(p, x)))
-    return total ? estan.reduce((a, p) => a + peso(p), 0) / total : 0
-  }
-  return otras
-    .map((o) => ({ o, n: Math.max(cubre(nueva.palabras, o.todas), cubre(o.palabras, nueva.todas)) }))
+  const todas = [[ruta, texto] as const, ...[...hay].filter(([r]) => esEntrada(r) && r !== ruta)].map(
+    ([r, t]) => {
+      const e = leerEntrada(t)
+      const nombre = r.replace(/^.*\/|\.md$/g, '')
+      return {
+        ruta: r,
+        titulo: e.titulo ?? nombre,
+        deTitulo: `${e.titulo ?? ''} ${nombre}`,
+        resumen: e.resumen ?? '',
+      }
+    },
+  )
+  // El título cuenta dos veces: es de lo que trata.
+  const enteras = pesar(todas.map((e) => `${e.deTitulo} ${e.deTitulo} ${e.resumen}`))
+  const titulos = pesar(todas.map((e) => e.deTitulo))
+  const pesada = (i: number) => ({ entera: enteras[i] ?? NADA, titulo: titulos[i] ?? NADA })
+  return todas
+    .map((o, i) => ({ o, n: cuantoSeParecen(pesada(0), pesada(i)) }))
+    .slice(1)
     .filter((x) => x.n >= PARECIDA)
     .sort((a, b) => b.n - a.n)
     .slice(0, MAXIMO_PARECIDAS)

@@ -204,6 +204,15 @@
 | PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | hecho |
 
 ## Log de iteraciones
+### Repaso de PL-I25 — Las entradas parecidas, con la wiki crecida (2026-12-30, E-130)
+**Criterios (escritos antes de construir):** se comprueban con las entradas de `recursos/biblioteca`, sin cambiarlas y sin escribir en la Biblioteca de esta PC.
+1. Al guardar una entrada, se nombran las que tratan lo mismo: una página de tema y la materia de la que cuelga, o dos temas vecinos. No se nombran las que solo comparten palabras comunes de juegos.
+2. Una guía de mapas encuentra `juegos/mapas.md`; una de pruebas que no abren ventanas, `recetas/pruebas-sin-ventanas.md`; una de cobrar con tarjeta, ninguna.
+3. Una copia apenas cambiada de cualquier entrada que ya está la encuentra, y primera.
+4. Con unas veinte páginas de tema más, agregadas en memoria, sigue todo lo anterior y la prueba pasa sin subir ningún tope.
+5. La prueba falla si la función empieza a nombrar de más, y también si deja de nombrar las que tratan lo mismo.
+6. De los pares que se nombraban antes y ya no, ninguno hacía falta.
+
 ### Repaso de PL-I30 — Las claves al publicar, miradas otra vez (2026-12-30, E-138)
 **Criterios (de E-113, los que se corrigieron sin volver a mirar):** con carpetas temporales y un GitHub de mentira en la PC; nada sale a internet y la Biblioteca de esta PC no se escribe.
 1. Cada forma de clave que en la segunda vuelta de E-113 se publicaba o entraba al guardar, una por una, frena al publicar; y otras nuevas que invente el evaluador. Al publicar pesa más que no salga ninguna; al guardar, que no frene código común.
