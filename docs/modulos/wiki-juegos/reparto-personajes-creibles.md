@@ -24,4 +24,4 @@ La guía la escribió un proyecto de juego (230 líneas, 26 fuentes de afuera y 
 - **La luz y el fondo:** la guía no encontraba cómo descontar el clima; el mismo capítulo de Rabin que citaba sí dice cómo restar por mala luz y por confundirse con el fondo. Lluvia y niebla siguen sin fuente.
 - **El estudio de los rivales por turnos** fue con 12 estudiantes de diseño de juegos: se agregó, porque dice cuánto pesa.
 - **Behavior Tree:** «vigente» no tenía fuente leída; quedó en que la documentación de otras piezas lo sigue usando.
-- **Cambiar de idea a cada instante:** citaba también un capítulo que no trata eso con esas palabras; quedó solo *Days Gone*, y el tiempo mínimo por decisión, como deducción.
+- **Cambiar de idea a cada instante:** citaba también un capítulo que no trata eso con esas palabras; se quitó esa cita. El caso de *Days Gone* ya estaba en `ia-de-combate.md`, y el tiempo mínimo por decisión quedó como deducción.

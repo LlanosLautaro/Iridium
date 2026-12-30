@@ -80,7 +80,7 @@ Mirar una pared, correr todos al mismo ruido y otras fallas con su caso, en [La 
 | **AI Perception** | Ver, oír, recibir daño | Guarda lo percibido y [lo olvida pasado un tiempo, si se le activa](https://dev.epicgames.com/documentation/en-us/unreal-engine/ai-perception-in-unreal-engine) (**oficial**). En los ajustes de la vista no hay nada de luz ni de clima: hay que agregarlo (**motor**) |
 | **EQS** (*Environment Query System*) | Elegir un lugar | [Genera puntos y los compara con pruebas](https://dev.epicgames.com/documentation/en-us/unreal-engine/environment-query-system-in-unreal-engine), como tener a la vista al jugador o la cobertura más cercana (**oficial**) |
 | **Smart Objects** | Usar una silla, un fogón | Actividades puestas en el nivel que [se reservan antes de usarse](https://dev.epicgames.com/documentation/en-us/unreal-engine/smart-objects-in-unreal-engine) (**oficial**) |
-| **GameplayInteractions** | Que personajes y jugador usen cosas del lugar | Marcada como experimental (**motor**) |
+| **GameplayInteractions** | Que personajes y jugador usen cosas del lugar | Marcada como experimental (**motor**); para qué sirve, **deducción** por su descripción |
 | **LearningAgents** | Entrenar a un personaje con ejemplos o premios, en vez de escribirle reglas | Experimental (**motor**) |
 | **StateTreeToolset** | Que una IA conectada al editor pueda revisar un StateTree | Experimental (**motor**); para qué sirve, **deducción** por su descripción |
 
