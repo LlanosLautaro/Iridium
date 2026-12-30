@@ -489,9 +489,20 @@ describe('por qué no, según los documentos', () => {
   it('antes de operación: el visto bueno es tuyo, y construir espera su hito', async () => {
     await proyecto(
       { galeria: { ruta: ['- [ ] Construir la galería (mediano, sola)'] } },
-      { hito: '4 — UX — en curso' },
+      {
+        hito: '4 — UX — en curso\n\n## Progreso de hitos\n| # | Hito | Estado | Documento |\n|---|---|---|---|\n| 4 | UX | en curso | `04-ux.md` |',
+      },
+    )
+    await escribir(
+      'docs/04-ux.md',
+      '# UX\n\n## Ruta\n- [ ] Las pantallas (chico, sola)\n- [ ] El visto bueno del portón (chico, sola)\n',
     )
     const l = await (await mundo({})).lista()
+    expect(la(l, 'Las pantallas (hito 4)').motivo).toBeNull()
+    expect(motivo(l, 'El visto bueno del portón (hito 4)')).toEqual([
+      'visto-bueno',
+      'es tu visto bueno: lo das tú',
+    ])
     expect(motivo(l, 'Construir la galería')).toEqual([
       'hito',
       'todavía no le toca: construye, y eso empieza en el hito 7',
