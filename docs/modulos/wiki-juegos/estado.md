@@ -1,7 +1,7 @@
 # Estado del módulo: Wiki de juegos
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-29
+**Última actualización:** 2026-12-30
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/biblioteca/juegos/`
 
@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas, y los estilos de interfaz (faltan).
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (falta).
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -157,6 +157,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **La IA de combate (E-99, 2026-12-29):** `juegos/ia-de-combate.md`, con su evaluador (`docs/evidencia/E-99.md`, dos vueltas; la segunda marcó el 7, una frase que no se entendía, y una observación menor en el 3: las dos se corrigieron después y no se volvieron a mirar). Los ejemplos van de 2001 a 2021: falta alguno de los años 80 o 90. Para las siguientes: los capítulos de Game AI Pro se bajan con `curl` y se leen con `pdftotext`; fortnite.com, rpgcodex y medium rechazan la lectura.
 
+**Animar manos y armas (E-103, 2026-12-30):** `juegos/animar-manos-y-armas.md`, con su evaluador (`docs/evidencia/E-103.md`, dos vueltas; después de la segunda se cambió el título, que no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: el título no lleva una palabra que ya lleve a otra entrada (la búsqueda cuenta «mano» y «manos» como la misma, y el título y el archivo pesan más que nada); la prueba deja de mirar en el primer fallo, así que se corre hasta que pase entera. moddb.com, fandomwire.com y attackofthefanboy.com rechazan la lectura, y developer.valvesoftware.com pide una comprobación contra robots; las páginas de developers.meta.com abren con el lector de páginas. Queda flojo: casi nada de celular, y arcos y 2D con armas con poco contado por quien los hizo.
+
 ## Próximo paso
-Lo que falta de la primera tanda de temas (T-378), de a uno y por encargos: animar las manos y las armas, y después los estilos de interfaz. Después, el chat del proyecto la repasa y elige la que sigue de «Temas que faltan» de cada página.
+Lo que falta de la primera tanda de temas (T-378), por encargo: los estilos de interfaz. Después, el chat del proyecto la repasa y elige la que sigue de «Temas que faltan» de cada página.
 **Leer antes:** `plan.md`.
