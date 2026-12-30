@@ -2206,3 +2206,11 @@ Un paso de una ruta con un paréntesis dentro del de las marcas, «(chico, depen
 ## T-399 — En las pestañas del chat, trabajar y esperar se ven siempre
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: R-247
 Hoy, si una pestaña espera algo y además tiene cosas sin leer, gana el puntito verde y no se sabe si sigue en marcha. El ícono de trabajar o esperar tiene que ganar siempre; el puntito queda para la que terminó y tiene algo nuevo.
+
+## T-400 — Un script nombrado, siempre con su botón
+Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
+Lo contaste en el chat el 2026-12-30: la IA nombra un script y tienes que ir a buscarlo a Scripts. El botón ya existe (T-169), pero sale solo si la IA lo escribe de una forma exacta: en un proyecto, 3 de las 22 preguntas que nombran uno quedaron sin él, y el control no avisa. Leer también las otras formas en que lo escribe, y que el control marque un script que no se reconoce y una sección citada que no existe. Lo medido, en `modulos/preguntas/propuesta-todo-a-mano.md`.
+
+## T-401 — Cada pregunta trae lo que hace falta
+Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
+Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
