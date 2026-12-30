@@ -200,3 +200,8 @@ Todo esto es **deducción** a partir de los cuadros.
 - **Cambiar de arma:** cuánto tarda contra recargar. Casos: a pistola, en táctico y en acción.
 - **Recarga activa:** ventanas de tiempo y premios. Casos: *Gears* y sus copias.
 - **Recargas en rol y en celular:** medidas. Casos: un arco, un bastón.
+
+## Dónde buscar más
+- El código de *Half-Life* publicado por Valve, con los tiempos de cada arma: https://github.com/ValveSoftware/halflife/tree/master/dlls
+- Las armas de *Soldat*, con su modo realista: https://github.com/opensoldat/base/tree/master/server/configs
+- Cómo cuentan los entrenadores una recarga de pistola: https://blog.krtraining.com/the-reloading-pause-fallacy/
