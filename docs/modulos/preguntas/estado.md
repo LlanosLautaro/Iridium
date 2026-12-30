@@ -95,6 +95,9 @@
 
 ## Log de iteraciones
 
+### T-400 — Un script nombrado, siempre con su botón (E-160, 2026-12-30)
+- **Criterios** (escritos antes de construir), con un script «Jugar el borrador» que existe: 1) la pregunta muestra su botón a la vista cuando lo nombra como «Jugar el borrador» (`scripts.md`); 2) también como Scripts › Jugar el borrador (`docs/scripts.md`); 3) también como Scripts › «Jugar el borrador», sin nombrar el archivo; 4) también con `scripts.md` › «Jugar el borrador», y con mayúsculas distintas; 5) el botón lo corre en la consola de adentro; 6) una frase parecida («jugar el borrador viejo», Scripts › Jugar) o una sección de `scripts.md` que no se ejecuta no lleva botón; 7) el control avisa del script que no se reconoce y de la sección citada que no existe, dice la forma correcta y no avisa de lo bien citado.
+
 - Q-481 cerrada por el evaluador el 2026-12-13 (evidencia/Q-481.md). Q-476: lo de la Bandeja lo comprobó el evaluador (evidencia/Q-476.md); queda el celular.
 - Q-476 cerrada por el evaluador el 2026-12-13 (evidencia/Q-476.md, segunda recorrida, con la app del celular).
 - Q-482 cerrada por el evaluador el 2026-12-13 (evidencia/Q-482.md). Instalar la app del celular ya va en Q-505 (0.12.0) y que un sitio abra el navegador de Android pasó a Q-496.

@@ -5,11 +5,14 @@ import { tipoDeFicha } from '../../../compartido/tipos-proyecto'
 import { queFallaEnPregunta } from '../cabezas'
 import { citasDePlugin, citasMalEscritas, sinCitasDePlugin } from '../cita-plugin'
 import { capturasCitadas, maquetasCitadas, sitiosCitados } from '../citado'
+import { citasDe, citasSinSeccion, type EntornoCitas } from '../citas'
 import { avisosDeInforme, informeCitado, leerInforme, NOVEDAD_GASTO } from '../comprobado'
 import { leerTipo, TIPOS_PREGUNTA } from '../pendientes'
-import { partesDelContexto } from '../responder'
+import { partesDelContexto, textosConScripts } from '../responder'
+import { type Encabezado, encabezadosDe, normalizarCodigo } from '../visor/codigos'
 import { lineasFueraDeCodigo, partirLineas, titulos } from '../visor/lineas'
 import { leerOpciones, leerPreguntas, type PreguntaLeida } from '../visor/preguntas'
+import { leerScripts, RUTA_SCRIPTS } from '../visor/scripts'
 import {
   type ArchivoLeido,
   type ArchivosControl,
@@ -243,6 +246,7 @@ export const reglaPreguntas: Regla = (a) => {
     ...maquetasQueFaltan(e, a.diseno ?? null, tipoDeFicha(a.ficha) === 'juego'),
     ...comprobadosQueFaltan(e, a.documentos ?? []),
     ...citasDePlugins(e, a),
+    ...loQueNoSeEncuentra(e, a.documentos ?? []),
     ...loQueNoSeVe(e, a, alDiaConNovedad(readme, NOVEDAD_A_LA_VISTA)),
   ])
 }
@@ -288,6 +292,75 @@ function loQueNoSeVe(e: ArchivoLeido, a: ArchivosControl, alDia: boolean): Aviso
     if (capturasCitadas(t).length + maquetasCitadas(t).length + sitiosCitados(t).length === 0)
       av(
         `pide mirar algo y no lo muestra: cita en el \`Contexto:\` una o dos capturas de \`${informe}\` por su ruta (\`evidencia/…/x.png\`)`,
+      )
+  }
+  return avisos
+}
+
+/** Un código con el que empieza lo citado (`04-ux.md` › F-12). */
+const CODIGO_CITADO = /^([A-Z]{1,4})-?(\d{1,4})(?![\w-])/
+
+/**
+ * Lo que una pregunta nombra y la tarjeta no encuentra (T-400): un script sin su botón, porque no se reconoce ninguno con
+ * ese nombre, y una sección que no está en el documento citado. Un código que está en ese documento (la fila de una
+ * tabla, un ítem) sí se encuentra; un documento que no está en `docs/` no se mira: puede ser de la raíz.
+ */
+function loQueNoSeEncuentra(e: ArchivoLeido, documentos: readonly ArchivoLeido[]): Aviso[] {
+  const preguntas = leerPreguntas(e.texto).map((q) => ({ q, textos: textosConScripts(q) }))
+  if (!preguntas.some(({ textos }) => textos.some((t) => /\.md`|scripts/i.test(t)))) return []
+  const textoDe = new Map(documentos.map((d) => [d.ruta, d.texto]))
+  const encabezados = new Map<string, Encabezado[]>()
+  // Solo los títulos de los documentos que se citan: el control corre al terminar cada turno.
+  const citados = preguntas.flatMap(({ textos }) => textos).join('\n')
+  for (const d of documentos)
+    if (d.ruta === RUTA_SCRIPTS || citados.includes(d.ruta.split('/').at(-1) ?? d.ruta))
+      encabezados.set(d.ruta, encabezadosDe(d.texto))
+  const lineas = new Set(leerScripts(textoDe.get(RUTA_SCRIPTS) ?? '').map((s) => s.linea))
+  const scripts = (encabezados.get(RUTA_SCRIPTS) ?? []).filter((x) => lineas.has(x.n))
+  const anclas = new Set(scripts.map((x) => x.ancla))
+  const ejemplo = `\`scripts.md\` › ${scripts[0]?.texto ?? 'Nombre'}`
+  const avisos: Aviso[] = []
+  for (const { q, textos } of preguntas) {
+    const dichos = new Set<string>()
+    const av = (texto: string) => {
+      if (dichos.has(texto)) return
+      dichos.add(texto)
+      avisos.push({ regla: 'preguntas', archivo: e.ruta, linea: q.linea + 1, texto: `${q.codigo}: ${texto}` })
+    }
+    const env: EntornoCitas = {
+      indice: { codigos: new Map(), encabezados, filas: new Map(), preguntas: new Map() },
+      existe: (r) => textoDe.has(r),
+      desde: e.ruta,
+      propio: q.codigo,
+    }
+    const faltan = textos.flatMap((t) => citasSinSeccion(t, env))
+    for (const f of faltan) {
+      if (f.ruta === RUTA_SCRIPTS) {
+        av(
+          `nombra el script «${f.texto}» y no sale su botón: no hay uno que se llame así en \`docs/scripts.md\`. Va con su nombre exacto y un punto, una coma o un paréntesis después: ${ejemplo}`,
+        )
+        continue
+      }
+      const c = CODIGO_CITADO.exec(f.texto)
+      if (c?.[1] && c[2]) {
+        const codigo = normalizarCodigo(c[1], c[2])
+        const enTexto = (textoDe.get(f.ruta) ?? '').matchAll(/(?<![\w-])([A-Z]{1,4})-?(\d{1,4})(?![\w-])/g)
+        if ([...enTexto].some((m) => normalizarCodigo(m[1] ?? '', m[2] ?? '') === codigo)) continue
+      }
+      av(
+        `cita «${f.texto}» de \`${f.ruta}\`, que no tiene un título así: corrige la cita con el título como está escrito (\`archivo.md\` › Título), o cita el documento solo`,
+      )
+    }
+    if (faltan.some((f) => f.ruta === RUTA_SCRIPTS)) continue
+    const deScripts = textos
+      .flatMap((t) => citasDe(t, env))
+      .filter((c) => c.tipo !== 'falta' && c.ruta === RUTA_SCRIPTS)
+    if (
+      textos.some((t) => /`(?:docs\/)?scripts\.md`/i.test(t)) &&
+      !deScripts.some((c) => c.tipo === 'seccion' && anclas.has(c.ancla))
+    )
+      av(
+        `cita \`scripts.md\` y no se reconoce ningún script, así que no sale su botón: va con el nombre exacto de uno que tenga \`**Ejecutar:**\` o \`**Abrir:**\`, ${ejemplo}. Si hablas del archivo y no de un script, nómbralo sin comillas invertidas`,
       )
   }
   return avisos
