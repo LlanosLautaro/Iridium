@@ -58,7 +58,6 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I7 | La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378) | hecho |
 | WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | hecho |
 | WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | en curso |
-| WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | en curso |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -197,7 +196,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 ### WJ-I9 — La cuarta tanda de temas
 **Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
 
-**La lluvia y la nieve (E-135, 2026-12-30):** `juegos/lluvia-y-nieve.md`, con su evaluador (`docs/evidencia/E-135.md`, dos vueltas); `tests/pl-biblioteca.test.ts` pasó. Para las siguientes: la columna «La realidad» de un cuadro lleva enlace y marca en cada celda, y «En corto», marca en cada línea; gamespot, trustedreviews, redbull y nrcs.usda.gov rechazan la lectura. Queda flojo: sin tiempo real de secado de charcos, barro o pavimento, sin cifra de una nevada corriente, y casi cada dato de un juego tiene una sola fuente.
+**La lluvia y la nieve (E-135, 2026-12-30):** `juegos/lluvia-y-nieve.md`, con su evaluador (`docs/evidencia/E-135.md`, dos vueltas; la segunda dio 9 de 12: lo de los criterios 1, 2 y 6 se corrigió después, y el chat del proyecto vio en la página que está); `tests/pl-biblioteca.test.ts` pasó. Para las siguientes: la columna «La realidad» de un cuadro lleva enlace y marca en cada celda, y «En corto», marca en cada línea; gamespot, trustedreviews, redbull y nrcs.usda.gov rechazan la lectura. Queda flojo: sin tiempo real de secado de charcos, barro o pavimento, sin cifra de una nevada corriente, y casi cada dato de un juego tiene una sola fuente.
 
 **Fuego, humo y explosiones (E-136, 2026-12-30):** `juegos/fuego-humo-y-explosiones.md`, con su evaluador (`docs/evidencia/E-136.md`, dos vueltas, los 11 criterios); `tests/pl-biblioteca.test.ts` pasó. Para las siguientes: nwcg.gov, liquipedia.net, natural-resources.canada.ca, gematsu.com y dotesports.com rechazan la lectura; las duraciones y medidas de explosiones salen bien del código publicado (DOOM, Quake III, Half-Life, OpenRCT2). Queda flojo: ninguna medida real de fuegos más grandes que una vela ni de las fases de una explosión, juegos actuales sin cifras, y sin equipos de celular ni de granja.
 
