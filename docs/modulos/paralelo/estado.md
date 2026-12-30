@@ -199,6 +199,16 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### PA-I21, primera parte — La lista de lo que podría repartir (2026-12-29, T-339, E-101)
+Los criterios, escritos antes de construir. Todo en proyectos de prueba:
+1. En un proyecto por encargos sin ninguno abierto, lo primero de la lista es lo mismo que elige el avance solo, y sin eso, lo segundo también. Los comentarios de la Revisión, que el avance solo no mira, van después de las respuestas.
+2. Cada cosa dice qué es, su frente si lo tiene, su tamaño y de dónde sale.
+3. Lo que queda afuera dice un motivo verdadero, en palabras que se entienden sin saber de programación: espera una Q-n, depende de otro paso, su frente está en pausa, ya tiene un encargo, choca con lo que trabaja, falló dos veces, el horario, el uso que se deja libre.
+4. Una respuesta sin procesar y un comentario abierto aparecen en la lista, y salen al procesarse.
+5. Pedir la lista llena no abre ninguna IA, ninguna copia ni ningún encargo.
+6. En un proyecto que no trabaja por encargos no hay lista, y el avance solo toma lo mismo que antes.
+7. La IA del proyecto puede pedir la lista, y se le dice que es para contarla: de ahí no se reparte nada todavía.
+
 ### T-394 — El ícono de espera, igual en las pestañas del chat (2026-12-29, E-93)
 Los criterios, los del encargo:
 - Una pestaña del chat que espera algo lleva el mismo ícono, movimiento y color que la pestaña de su proyecto, arriba, cuando dice «Esperando». Ya no lleva un reloj.
