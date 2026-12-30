@@ -857,6 +857,13 @@ function FichaEnlace({
   const [nota, setNota] = useState(e.nota)
   // Uno que llega con la ficha ya abierta no suma su renglón: correría lo que se está mirando (T-313).
   const [conTitulo] = useState(() => !!e.titulo)
+  // Lo mismo con los que nombra el resumen: siguen como estaban al abrirla.
+  const [nombres] = useState(() => new Map<string, string>())
+  const nombreAlAbrir = (p: Enlace) => {
+    const nombre = nombres.get(p.id) ?? tituloDe(p)
+    nombres.set(p.id, nombre)
+    return nombre
+  }
   const [pide, setPide] = useState<'absorbido' | 'descartado' | null>(null)
   const [porque, setPorque] = useState('')
   const [detalleDe, setDetalleDe] = useState<string | null>(null)
@@ -941,7 +948,7 @@ function FichaEnlace({
                     }}
                   >
                     <Icono nombre="enlace" />
-                    {tituloDe(p)}
+                    {nombreAlAbrir(p)}
                   </button>
                 ),
               )

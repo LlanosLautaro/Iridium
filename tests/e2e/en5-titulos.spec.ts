@@ -174,10 +174,12 @@ const altura = (win: Page, id: string) =>
   win.locator(`.en-fila[data-id="${id}"]`).evaluate((e) => Math.round(e.getBoundingClientRect().top))
 
 test('183 sin título se completan de a pocos, sin que la lista salte ni se trabe; al reabrir no se repiten (T-313)', async () => {
-  const raros: Record<number, string> = { 3: 'falla', 4: 'tarda', 5: 'mudo', 60: 'largo' }
+  const raros: Record<number, string> = { 3: 'falla', 4: 'tarda', 5: 'mudo', 60: 'largo', 90: 'largo' }
   await sembrar(
     Array.from({ length: 183 }, (_, n) =>
       enlace(n, `https://${raros[n] ?? 'sitio'}${n}.org/una/direccion/${n}`, {
+        // La ficha abierta nombra a otro: su título largo no la hace crecer.
+        ...(n === 60 ? { resumen: 'Se parece a https://largo90.org/una/direccion/90 y a otros.' } : {}),
         ...(n === 6 ? { titulo: 'El mío', deUsuario: ['titulo'] } : {}),
         ...(n === 7 ? { deUsuario: ['titulo'] } : {}),
       }),
@@ -189,6 +191,7 @@ test('183 sin título se completan de a pocos, sin que la lista salte ni se trab
   await win.locator('.en-fila[data-id="n60"] .en-abrir').click()
   await win.locator('.en-fila[data-id="n62"]').hover()
   await win.screenshot({ path: 'test-results/en5-empieza.png' })
+  await expect(win.locator('.en-otro')).toHaveText('largo90.org/una/direccion/90')
   const lugar = await altura(win, 'n62')
   expect(await win.locator('.en-fila[data-id="n60"] .titulo-fila').textContent()).toContain('largo60.org/una')
   let trabado = 0
@@ -236,7 +239,6 @@ test('sin conexión no cuenta como pedido; cerrar a la mitad sigue con los que f
   demora = 800
   // Vuelve la conexión: al entrar otra vez a la sección, empieza. Se cierra con algunos ya guardados.
   conConexion = true
-  await win.waitForTimeout(5000)
   await win.keyboard.press('Control+1')
   await win.keyboard.press('Control+6')
   await expect.poll(sinPedir, { intervals: [30] }).toBeLessThan(60)
@@ -258,7 +260,7 @@ test('con algo buscado y el mouse encima, los títulos que llegan esperan a que 
   ])
   conConexion = false
   const { win } = await entrar()
-  await win.waitForTimeout(5200)
+  await win.waitForTimeout(1000)
   await win.getByRole('searchbox', { name: 'Buscar o anotar un enlace' }).fill('página')
   await expect(win.locator('.en-fila')).toHaveCount(4)
   conConexion = true

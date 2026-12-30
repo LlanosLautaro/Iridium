@@ -82,8 +82,6 @@ export interface DepsEnlaces {
   hayInternet?: () => Promise<boolean>
   /** Cada cuánto se muestran y se guardan los títulos que van llegando (ms): juntos, la lista se redibuja menos. */
   tanda?: number
-  /** Sin internet, cuánto se espera como mínimo antes de volver a pedir (ms). */
-  pausaSinInternet?: number
   /** La lista cambió: la sección (y «Para revisar» de Ideas) se redibuja. */
   alCambiar: () => void
   registrar: (texto: string) => void
@@ -113,8 +111,8 @@ export class Enlaces {
   /** Lo que contestaron y todavía no pasó a la lista. */
   private readonly llegados = new Map<string, string | null>()
   private tandaDeTitulos: NodeJS.Timeout | null = null
-  /** Sin internet: hasta cuándo no se pide. */
-  private sinInternetHasta = 0
+  /** No había internet: no se pide más hasta que se vuelva a abrir la sección. */
+  private sinInternet = false
 
   constructor(private readonly d: DepsEnlaces) {}
 
@@ -375,6 +373,7 @@ export class Enlaces {
   async lista(): Promise<ListaEnlaces> {
     const { actual, proyectos } = await this.alDia()
     const m = actual.mudanza
+    this.sinInternet = false
     this.completarTitulos()
     return {
       enlaces: actual.enlaces,
@@ -441,7 +440,7 @@ export class Enlaces {
       const conto =
         r.respondio || (await (this.d.hayInternet?.() ?? Promise.resolve(true)).catch(() => false))
       if (conto) this.llegados.set(id, r.titulo)
-      else this.sinInternetHasta = this.ahora() + (this.d.pausaSinInternet ?? 5000)
+      else this.sinInternet = true
     } finally {
       this.pidiendo.delete(id)
     }
@@ -453,7 +452,7 @@ export class Enlaces {
    */
   private completarTitulos(): void {
     if (!this.d.titulo || !this.a || !this.ruta) return
-    while (this.pidiendo.size < TITULOS_A_LA_VEZ && this.ahora() >= this.sinInternetHasta) {
+    while (this.pidiendo.size < TITULOS_A_LA_VEZ && !this.sinInternet) {
       const ocupados = new Set(this.pidiendo.values())
       const e = reglas
         .sinPedirTitulo(this.a)

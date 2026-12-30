@@ -522,7 +522,6 @@ describe('los títulos que faltan (T-313)', () => {
       registrar: () => {},
       espera: 5,
       tanda: 10,
-      pausaSinInternet: 0,
       // Leer el archivo mientras se escribe puede frenar un guardado en Windows: se repite enseguida.
       reintento: 20,
       titulo,
@@ -585,14 +584,13 @@ describe('los títulos que faltan (T-313)', () => {
         pedidas++
         return hay ? da('Llegó') : mudo
       },
-      { hayInternet: async () => hay, pausaSinInternet: 50 },
+      { hayInternet: async () => hay },
     )
     await e.lista()
     await espera(30)
     expect(pedidas).toBe(3)
     expect((await enDisco()).some((x) => x.tituloPedido)).toBe(false)
     hay = true
-    await espera(40)
     await e.lista()
     await expect
       .poll(async () => (await enDisco()).every((x) => x.titulo === 'Llegó'), { timeout: 10_000 })
