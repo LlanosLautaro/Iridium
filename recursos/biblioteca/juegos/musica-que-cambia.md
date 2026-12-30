@@ -222,3 +222,7 @@ Para probar (**deducción**): entrar y salir de peligro diez veces seguidas; mor
 - **Los programas de audio:** FMOD, Wwise y lo del motor; caso: el mismo sistema en cada uno.
 - **Música generada:** reglas, azar y límites; caso: un generador chico.
 - **Diegética que cambia:** radios y músicos del mundo; caso: la taberna que se oye distinta al entrar.
+
+## Dónde buscar más
+- La serie de Winifred Phillips sobre capas, trozos y transiciones: https://www.gamedeveloper.com/audio/horizontal-resequencing-and-dynamic-transitions-for-game-music-composers-from-spyder-to-sackboy-gdc-2021-
+- Las transiciones que trae un motor libre: https://docs.godotengine.org/en/stable/classes/class_audiostreaminteractive.html
