@@ -21,7 +21,7 @@ import {
 import type { EnlacesDeIdeas } from '../src/compartido/ideas'
 import { detalleParaRevisar } from '../src/compartido/ideas'
 import { ideasCelular } from '../src/main/app/celular'
-import { Enlaces, fuentesDelPlugin, huellaDeProyecto } from '../src/main/app/enlaces'
+import { Enlaces, fuentesDelPlugin, huellaDeProyecto, type TituloDeSitio } from '../src/main/app/enlaces'
 import { cerrarMudados, enlacesDeAntes } from '../src/main/app/enlaces-de-ideas'
 import { lugarDeProyecto, lugarDeSueltas } from '../src/main/app/ideas'
 import * as r from '../src/main/core/enlaces'
@@ -31,6 +31,7 @@ import {
   proyectoDeDestino,
   tablaDeEtiquetas,
 } from '../src/main/core/enlaces-mudanza'
+import { hayInternet, nadieContesto, traerPagina } from '../src/main/infra/vista-previa'
 
 const T0 = new Date(2026, 11, 20, 10, 0, 0).getTime()
 const PROYECTOS = [
@@ -369,7 +370,7 @@ describe('el guardado en la carpeta Ideas (app/enlaces.ts)', () => {
   afterEach(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }))
 
   it('anota, guarda una vez después de dos cambios seguidos y se vuelve a leer igual', async () => {
-    const e = crear({ titulo: async () => 'La página' })
+    const e = crear({ titulo: async () => ({ respondio: true, titulo: 'La página' }) })
     const r1 = await e.anotar('mirá https://a.org/uno.')
     expect(r1.tipo).toBe('nuevo')
     await e.anotar('https://b.org/dos')
@@ -491,6 +492,167 @@ describe('el guardado en la carpeta Ideas (app/enlaces.ts)', () => {
     await writeFile(join(datos, huellaDeProyecto(proyecto), 'enlaces.json'), '{"guardado":{"enlaces":[]}}')
     const f = await fuentesDelPlugin([proyecto, join(dir, 'Beta')], datos)
     expect(f).toEqual([{ datos: { guardado: { enlaces: [] } }, resumenes: '{"enlaces":{}}' }])
+  })
+})
+
+describe('los títulos que faltan (T-313)', () => {
+  let dir: string
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'enlaces-titulos-'))
+  })
+  afterEach(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }))
+
+  const sembrar = async (urls: string[], mas: Partial<ReturnType<typeof r.enlaceNuevo>>[] = []) => {
+    const a = r.archivoVacio()
+    a.mudanza.plugin = '2026-12-01'
+    a.enlaces = urls.map((u, i) => ({ ...r.enlaceNuevo(u, T0), id: `e${i}`, ...mas[i] }))
+    await writeFile(join(dir, 'enlaces.json'), r.escribirEnlaces(a))
+  }
+  const enDisco = async () => {
+    const l = r.leerEnlaces(await readFile(join(dir, 'enlaces.json'), 'utf8'))
+    if (l.tipo !== 'ok') throw new Error('roto')
+    return l.archivo.enlaces
+  }
+  const crear = (titulo: (url: string) => Promise<TituloDeSitio>, extra = {}) =>
+    new Enlaces({
+      carpeta: async () => dir,
+      proyectos: async () => PROYECTOS,
+      fuentesPlugin: async () => [],
+      alCambiar: () => {},
+      registrar: () => {},
+      espera: 5,
+      tanda: 10,
+      pausaSinInternet: 0,
+      // Leer el archivo mientras se escribe puede frenar un guardado en Windows: se repite enseguida.
+      reintento: 20,
+      titulo,
+      hayInternet: async () => true,
+      ...extra,
+    })
+  const da = (titulo: string | null): TituloDeSitio => ({ respondio: true, titulo })
+  const mudo: TituloDeSitio = { respondio: false, titulo: null }
+  const espera = (ms: number) => new Promise((x) => setTimeout(x, ms))
+
+  it('de a tres y a un mismo sitio de a uno; el que falla o no da título no se repite al reabrir', async () => {
+    await sembrar([
+      ...Array.from({ length: 12 }, (_, i) => `https://s${i}.org/x`),
+      ...Array.from({ length: 4 }, (_, i) => `https://www.igual.org/${i}`),
+      'https://sin-titulo.org',
+      'https://no-contesta.org',
+    ])
+    const pedidas: string[] = []
+    const ahora = new Map<string, number>()
+    let juntas = 0
+    const pedir = async (url: string) => {
+      pedidas.push(url)
+      const sitio = new URL(url).hostname
+      ahora.set(sitio, (ahora.get(sitio) ?? 0) + 1)
+      expect(ahora.get(sitio)).toBe(1)
+      juntas = Math.max(
+        juntas,
+        [...ahora.values()].reduce((x, y) => x + y, 0),
+      )
+      await espera(3)
+      ahora.set(sitio, 0)
+      if (url.includes('no-contesta')) return mudo
+      return da(url.includes('sin-titulo') ? null : `T ${url}`)
+    }
+    const e = crear(pedir)
+    // Abrir la sección dos veces seguidas no pide dos veces.
+    await Promise.all([e.lista(), e.lista()])
+    await expect
+      .poll(async () => (await enDisco()).every((x) => x.tituloPedido), { timeout: 10_000 })
+      .toBe(true)
+    expect(juntas).toBe(3)
+    expect(new Set(pedidas).size).toBe(18)
+    expect(pedidas).toHaveLength(18)
+    expect((await enDisco()).filter((x) => !x.titulo).map((x) => x.url)).toEqual([
+      'https://sin-titulo.org',
+      'https://no-contesta.org',
+    ])
+    expect((await enDisco())[0]?.cambio).toBe(r.fechaDe(T0))
+    await crear(pedir).lista()
+    await espera(40)
+    expect(pedidas).toHaveLength(18)
+  })
+
+  it('sin internet no cuenta como pedido: frena, y al volver se completan', async () => {
+    await sembrar(Array.from({ length: 10 }, (_, i) => `https://s${i}.org/`))
+    let hay = false
+    let pedidas = 0
+    const e = crear(
+      async () => {
+        pedidas++
+        return hay ? da('Llegó') : mudo
+      },
+      { hayInternet: async () => hay, pausaSinInternet: 50 },
+    )
+    await e.lista()
+    await espera(30)
+    expect(pedidas).toBe(3)
+    expect((await enDisco()).some((x) => x.tituloPedido)).toBe(false)
+    hay = true
+    await espera(40)
+    await e.lista()
+    await expect
+      .poll(async () => (await enDisco()).every((x) => x.titulo === 'Llegó'), { timeout: 10_000 })
+      .toBe(true)
+    expect(pedidas).toBe(13)
+  })
+
+  it('el del usuario no se toca ni se pide, tampoco si lo dejó vacío', async () => {
+    await sembrar(
+      ['https://a.org', 'https://b.org', 'https://c.org'],
+      [{ titulo: 'El mío', deUsuario: ['titulo'] }, { deUsuario: ['titulo'] }],
+    )
+    const pedidas: string[] = []
+    const e = crear(async (u) => {
+      pedidas.push(u)
+      return da('Del sitio')
+    })
+    await e.lista()
+    await expect
+      .poll(async () => (await enDisco()).map((x) => x.titulo))
+      .toEqual(['El mío', null, 'Del sitio'])
+    expect(pedidas).toEqual(['https://c.org'])
+  })
+
+  it('si se cierra a la mitad, guarda lo que llegó y sigue con los que faltaban', async () => {
+    await sembrar(Array.from({ length: 6 }, (_, i) => `https://s${i}.org/`))
+    let n = 0
+    const e = crear((u) => (n++ < 2 ? Promise.resolve(da(u)) : new Promise(() => {})), { tanda: 60_000 })
+    await e.lista()
+    await espera(20)
+    await e.guardarYa()
+    expect((await enDisco()).filter((x) => x.titulo)).toHaveLength(2)
+    const despues: string[] = []
+    await crear(async (u) => {
+      despues.push(u)
+      return da(u)
+    }).lista()
+    await expect.poll(async () => (await enDisco()).every((x) => x.titulo), { timeout: 10_000 }).toBe(true)
+    expect(despues.sort()).toEqual([2, 3, 4, 5].map((i) => `https://s${i}.org/`))
+  })
+
+  it('al juntar con lo de otra PC no se pierde el título ni que ya se pidió', () => {
+    const base = { ...r.archivoVacio(), enlaces: [{ ...r.enlaceNuevo('https://a.org', T0), id: 'a' }] }
+    const conTitulo = r.anotarTituloPedido(base, 'a', 'La A', T0)
+    const otra = r.cambiar(base, 'a', { nota: 'de la otra' }, T0 + 60_000)
+    for (const j of [r.juntar(conTitulo, otra, new Set()), r.juntar(otra, conTitulo, new Set())])
+      expect(j.enlaces[0]).toMatchObject({ titulo: 'La A', nota: 'de la otra', tituloPedido: r.fechaDe(T0) })
+  })
+
+  it('distingue que el sitio contestó mal de que no contestó nadie', async () => {
+    const error = (pedir: () => Promise<Response>) =>
+      traerPagina('https://a.org/', pedir).then(
+        () => null,
+        (e) => nadieContesto(e),
+      )
+    expect(await error(async () => new Response('', { status: 500 }))).toBe(false)
+    expect(await error(async () => Promise.reject(new TypeError('fetch failed')))).toBe(true)
+    expect(await error(async () => Promise.reject(new DOMException('tardó', 'TimeoutError')))).toBe(true)
+    expect(await hayInternet('https://a.org/', async () => new Response(null, { status: 503 }))).toBe(true)
+    expect(await hayInternet('https://a.org/', async () => Promise.reject(new TypeError('x')))).toBe(false)
   })
 })
 

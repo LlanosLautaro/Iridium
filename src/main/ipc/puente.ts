@@ -176,7 +176,7 @@ import type { TurnoPc } from '../app/turno-pc'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
 import type { VistasDeSitios } from '../app/vista-de-sitio'
-import { paraLaVista, vistaDeEnlaceIdea } from '../app/vista-previa'
+import { internetParaLaVista, paraLaVista, vistaDeEnlaceIdea } from '../app/vista-previa'
 import { armadoParaElAviso } from '../core/arranque'
 import { type AlDiaSolo, alCrearProyecto, apagado as apagadoElAvance, conProyecto } from '../core/avance'
 import { rutaDeBiblioteca } from '../core/biblioteca-cambios'
@@ -310,6 +310,7 @@ import { leerEstadoTema, ponerGuia, prepararTema } from '../infra/tema'
 import type { LectorTienda } from '../infra/tienda'
 import { choquesQueFrenan } from '../infra/toca'
 import { type Vigilancia, vigilar } from '../infra/vigilancia'
+import { nadieContesto } from '../infra/vista-previa'
 import { abrirEnVsCode } from '../infra/vscode'
 import type { Motor } from '../motor/motor'
 import { Anfitrion } from '../plugins/anfitrion'
@@ -3797,9 +3798,14 @@ export function registrarPuente(s: Servicios): Puente {
       else if (ideas) await cerrarMudados(lugarDeSueltas(ideas), codigos)
     },
     titulo: async (url) => {
-      const p = await paraLaVista(s.fotos.imagenes).pagina(url)
-      return leerVistaPrevia(p.html, p.url).titulo ?? null
+      try {
+        const p = await paraLaVista(s.fotos.imagenes).pagina(url)
+        return { respondio: true, titulo: leerVistaPrevia(p.html, p.url).titulo ?? null }
+      } catch (e) {
+        return { respondio: !nadieContesto(e), titulo: null }
+      }
     },
+    hayInternet: () => internetParaLaVista(),
     alCambiar: () => enviar(CANALES.enlacesCambio, null),
     registrar: (t) => s.registro.escribir(t),
   })
