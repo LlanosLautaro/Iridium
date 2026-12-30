@@ -104,10 +104,10 @@ const IDENTIFICADOR = /^(?!0{8})[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f
 const sinPuntas = (t: string) => t.replace(/^[-_]+|[-_]+$/g, '')
 /** `password`, `DB_PASSWORD`, `dbPassword`, `contraseña`. */
 const DE_CONTRASENA =
-  /(?:password|passwd|psswd|passw|passphrase|passcode|passwort|kennwort|cont?r?ase(?:ñ|n|ni|nh)as?|(?:store|key|require)pass|frase_(?:secreta|de_(?:paso|acceso|contrase[ñn]a)))\d?$|(?:^|[-_])(?:pwd|pswd|psw|pw|psk|senha|passe|пароль|密码|keymaterial)$|[a-z]Pwd$/i
+  /(?:password|pass?word|pass?wd|wachtwoord|heslo|parola|cotnrase[ñn]a|passwd|psswd|passw|passphrase|passcode|passwort|kennwort|cont?r?ase(?:ñ|n|ni|nh)as?|(?:store|key|require)pass|frase_(?:secreta|de_(?:paso|acceso|contrase[ñn]a)))\d?$|(?:^|[-_])(?:pwd|pswd|psw|pw|psk|senha|passe|пароль|密码|keymaterial)$|[a-z]Pwd$/i
 /** `pass` solo, o de alguien: `next_pass` y `renderPass` son de un motor gráfico. */
 const DE_PASS =
-  /^(?:(?:[a-z]+[-_])*(?:user|db|admin|root|smtp|ftp|ssh|mysql|mail|my|login|sudo|become)[-_]?)?pass$/i
+  /^(?:(?:[a-z]+[-_])*(?:user|wifi|db|admin|root|smtp|ftp|ssh|mysql|mail|my|login|sudo|become)[-_]?)?pass$/i
 const DE_CLAVE = /(?:^|[-_])(?:claves?|llaves?|credencial(?:es)?|credentials?)$/i
 /** `clave_wifi`, `claveMaestra`, `passwordWifi`; no `password_hash` ni `claveId`, que dicen otra cosa de ella. */
 const CLAVE_DE_ALGO =
@@ -136,7 +136,7 @@ const PALABRAS_Y_NUMERO = /^\p{L}+(?:[-.]\p{L}+)+[-.][1-9]\d+$/u
 const CUATRO_PALABRAS = /^\p{Ll}{3,}(?:-\p{Ll}{3,}){3,}$/u
 /** Lo que dibuja un motor gráfico en una pasada: `pass=transparent`. */
 const DE_UNA_PASADA =
-  /volum|raym|raytr|vignet|transluc|skybox|outline|decal|reflect|ambient|gbuffer|composit|shadow|light|opaque|transpar|post|depth|bloom|geometry|forward|deferred|colou?r|render|sombra|luz|through|blur|ssao|fxaa|mesh|half/i
+  /caustic|wirefram|occlus|tessell|godray|volum|raym|raytr|vignet|transluc|skybox|outline|decal|reflect|ambient|gbuffer|composit|shadow|light|opaque|transpar|post|depth|bloom|geometry|forward|deferred|colou?r|render|sombra|luz|through|blur|ssao|fxaa|mesh|half/i
 /** `shadow-map-2`, `blur3x3`: el nombre de una pasada, y no una clave con esa palabra. */
 const nombraUnaPasada = (v: string) => DE_UNA_PASADA.test(v) && !/\p{Lu}|\d\d|[!#%&*?@^$]/u.test(v)
 /** `medusa verde 88`: palabras y un número al final. */
@@ -617,7 +617,7 @@ const renglonDe = (m: RegExpMatchArray) => {
 
 /** Cómo termina una palabra que nombra una cosa o una acción: «iluminación», «velocidad», «iterar». */
 const POR_SU_FORMA =
-  /(?:i[óo]n(?:es)?|oide[oa]?s?|[dt]ad(?:es)?|mientos?|eza|ura|[ae]ncia|ismo)$|^\p{L}{2,7}[aeí]r$/iu
+  /(?:i[óo]n(?:es)?|oide[oa]?s?|punto|edros?|[dt]ad(?:es)?|mientos?|eza|ura|[ae]ncia|ismo)$|^\p{L}{2,7}[aeí]r$/iu
 /** Una frase, y no varias palabras elegidas al azar. */
 const DE_UNA_FRASE =
   /^(?:que|del?|las?|los|una?|unos|unas|con|sin|por|para|como|cada|son|est[áa]n?|hay|tiene|más|muy|pero|todo|toda|sus?|the|and|for|with|from|this|that|your|is|are)$/i
@@ -706,7 +706,7 @@ function esTarjeta(t: string): boolean {
 /** «La palabra clave», «luz clave», «fotogramas clave»: ahí no es una contraseña. */
 const NO_LA_NOMBRA =
   '(?<!(?:palabras?|luz|luces|poses?|fotogramas?|cuadros?|im[áa]gen(?:es)?|momentos?|puntos?|ideas?|preguntas?|datos?|temas?|piezas?|acci[óo]n(?:es)?|personajes?|escenas?|decisi[óo]n(?:es)?|render|shadow|base|depth|second|first|en)\\s)'
-const EN_DUDA = `${NOMBRES_EN_FRASE}|psswd|passw|pw|pwd|psk|(?<=la\\s)contra(?=\\s+(?:es|era)\\s)|contra(?=\\s+del?\\s+(?:la\\s+)?(?:wi-?fi|router|panel|servidor|cuenta|correo|mail|pc|vpn))|creds`
+const EN_DUDA = `${NOMBRES_EN_FRASE}|pasword|pass?wd|clabe|cotnrase[ñn]a|wachtwoord|heslo|parola|psswd|passw|pw|pwd|psk|(?<=la\\s)contra(?=\\s+(?:es|era)\\s)|contra(?=\\s+del?\\s+(?:la\\s+)?(?:wi-?fi|router|panel|servidor|cuenta|correo|mail|pc|vpn))|creds`
 const DONDE_SE_ABRE =
   'tarjeta|celular|tel[ée]fono|sim|chip|banco|cajero|alarma|puerta|port[óo]n|caja|candado|cerradura|valija|locker|casillero|garaje'
 
@@ -990,6 +990,38 @@ export const REGLAS_EN_DUDA: readonly ReglaDeClave[] = [
       !/(?:md5|sha|guid|uuid|hash|huella|commit|checksum|sum|\bid)["'`)]*[ \t]*[:=]?[ \t"'`]*$/i.test(
         (m.input ?? '').slice(Math.max(0, (m.index ?? 0) - 30), m.index),
       ),
+  },
+  // `ana/trompeta4`, «Login ana - trompeta4», «ana@… / trompeta4», «entrá con ana y trompeta4», «protegido con trompeta4».
+  {
+    re: /(?<![^\s"'`«“*(])(?:[\p{Ll}\d_.@-]{2,60}(?:\/|[ \t]+[/:][ \t]+)|(?:login|cuenta|usuario|user|wi-?fi|ssid)[ \t:]+\S{2,40}[ \t]+(?:-|–|→|y)[ \t]+|entr\p{L}{1,3}[ \t]+con[ \t]+\S{2,40}[ \t]+y[ \t]+|(?:protegid[oa]|cifrad[oa]|cerrad[oa])[ \t]+con[ \t]+)(?<valor>[^\s"'`«»“”()<>|/:]{5,40})(?![\p{L}\p{N}/:])/giu,
+    vale: (m, conocidas) => !enDireccion(m) && conNumero(limpio(m.groups?.valor), conocidas),
+  },
+  // En la consola y en el código, sin decir qué es: `rar a -hp…`, `/p:…`, `-a ana:…`, `<<< …`, `/login …`, `send_keys("…")`.
+  {
+    re: /(?:(?<!\S)(?:-{1,2}|\/)(?:hp|upw|opw|p|pw|pass|password)[ \t:=]?|(?<!\S)-a[ \t]+[\w.-]{1,40}:|<<<[ \t]*|(?<!\S)\/(?:login|register)[ \t]+|\b(?:unlock|vncpasswd)[ \t]+|\becho[ \t]+(?=\S+[ \t]*>[^\n]*(?:clave|pass|secret))|\/user:\S{1,40}[ \t]+\(?|\.(?:autenticar|send_keys|write|type)\([^()\n]{0,60}?)["']?(?<valor>[^\s"'`<>|()/,]{5,60})/giu,
+    vale: (m, conocidas) => conNumero(m.groups?.valor ?? '', conocidas),
+  },
+  // `#define WIFI_PASS "violinrojo"`, `char PASS[] = "violin7"`.
+  {
+    re: /(?<![\p{L}\p{N}_-])(?<nombre>[\p{L}\p{N}_-]{3,60})(?:\[\d*\])?[ \t]*=?[ \t]*["'](?<valor>[^\s"']{5,60})["']/gu,
+    vale: (m, conocidas) =>
+      claseDe(m.groups?.nombre ?? '') !== null &&
+      !nombraOtraCosa(m) &&
+      dudoso(m.groups?.valor ?? '', conocidas),
+  },
+  {
+    re: /(?:pregunta|respuesta)[ \t][^\n]{0,40}?(?:secreta|seguridad)[^\n]{0,60}?(?:[ \t]es|[?:])[ \t]+\p{Lu}\p{L}{3,20}[ \t.]*$/gmu,
+  },
+  // `kX9-fQ2-pL7-wZ4`: de a pedazos, cada uno con letras y números.
+  {
+    re: /(?<![\w/.-])[A-Za-z\d]{3,6}(?:-[A-Za-z\d]{3,6}){2,7}(?![\w/.-])/g,
+    vale: (m) =>
+      /[a-z]/.test(m[0]) && /[A-Z]/.test(m[0]) && m[0].split('-').every(conLetraYNumero) && !deMuestra(m[0]),
+  },
+  // La llave que va en una dirección: `?key=9f8a7b6c5d4e`.
+  {
+    re: /[?&](?:key|apikey|token|auth|pass|clave)=(?<valor>[\w-]{6,200})/gi,
+    vale: (m, conocidas) => alAzar(m.groups?.valor ?? '') || conNumero(m.groups?.valor ?? '', conocidas),
   },
   // De números: «pin tarjeta 7391», «PIN: 88 32», «combinación de la caja 32-14-08», «clave de la alarma 8832».
   {
