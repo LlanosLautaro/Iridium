@@ -2214,3 +2214,7 @@ Lo contaste en el chat el 2026-12-30: la IA nombra un script y tienes que ir a b
 ## T-401 — Cada pregunta trae lo que hace falta
 Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
+
+## T-403 — Prender la sincronización de Git la mira siempre
+Estado: pendiente · Fecha: 2026-12-30 · Origen: T-303 · Tamaño: chico, sola
+Al prender la sincronización sola de un proyecto (Ajustes › Git) que se miró hace menos de 5 s, Iridium no lo vuelve a mirar: un commit recién hecho no sube hasta la próxima vuelta. Visto en E-145: `tests/e2e/i5-git.spec.ts` › T-153 falla siempre por eso (3 de 3, también con la versión anterior a T-303) y pasa si se esperan 5,5 s antes de prenderla. Decidir si prenderla se salta el margen (`mirarYa` en `src/main/app/sincronia.ts`) y dejar la prueba pasando.

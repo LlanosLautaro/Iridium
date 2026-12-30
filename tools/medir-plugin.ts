@@ -7,9 +7,10 @@
 // (Windows se la da a ese mismo hilo).
 // Uso: node --experimental-strip-types tools/medir-plugin.ts [--veces 3] [--seg 15] [--sin-carga] [--perfil]
 //        [--app <otra carpeta con package.json y out/>, para comparar con una versión guardada]
+//        [--exe <Iridium.exe>, para medir la app empaquetada]
 // Deja todo en tools/salida/plugin/. No correrla con otra prueba a la vez: se mide el tiempo.
 import { execFile } from 'node:child_process'
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -24,6 +25,9 @@ const numero = (nombre: string, otro: number) => {
 const veces = numero('--veces', 3)
 const seg = numero('--seg', 15)
 const apps = args.includes('--app') ? String(args[args.indexOf('--app') + 1]) : '.'
+const exe = args.includes('--exe') ? args[args.indexOf('--exe') + 1] : undefined
+if (exe?.split(/[\\/]/).includes('release'))
+  throw new Error('No con la app de release/: traba la actualización (docs/herramientas-ia.md).')
 const conCarga = !args.includes('--sin-carga')
 const salida = join('tools', 'salida', 'plugin')
 mkdirSync(salida, { recursive: true })
@@ -150,7 +154,7 @@ const corridas: unknown[] = []
     IRIDIUM_PADRE: String(process.pid),
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
-  const app = await electron.launch({ args: [apps], env })
+  const app = await electron.launch(exe ? { executablePath: exe, args: [], env } : { args: [apps], env })
   let carga: NodeJS.Timeout | null = null
   try {
     const win = await app.firstWindow()
@@ -282,5 +286,11 @@ const corridas: unknown[] = []
 }
 writeFileSync(join(salida, 'ultima.json'), JSON.stringify(corridas, null, 2))
 paso('la app, cerrada')
+// Si un hilo aparte se cayó, la app siguió leyendo en el proceso principal y lo anotó.
+const registros = join(base, 'datos', 'registros')
+const caidas = readdirSync(registros)
+  .flatMap((n) => readFileSync(join(registros, n), 'utf8').split('\n'))
+  .filter((l) => l.includes('el hilo aparte se cayó'))
+console.log(`Hilos caídos: ${caidas.length}${caidas.length ? `\n${caidas.join('\n')}` : ''}`)
 await rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch(() => {})
 paso('listo')
