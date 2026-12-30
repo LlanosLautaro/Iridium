@@ -132,6 +132,7 @@ export const ORDEN_DE_ENTRADAS: readonly string[] = [
   'juegos/estudio-de-juegos.md',
   'juegos/diseno-de-juegos.md',
   'juegos/jugador.md',
+  'juegos/provocar-emociones.md',
   'juegos/controles-y-sensacion.md',
   'juegos/niveles.md',
   'juegos/mapas-por-genero.md',
