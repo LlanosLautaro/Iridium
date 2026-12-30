@@ -54,6 +54,8 @@ El mismo libro cuenta que antes del 2000 quien diseñaba el nivel solía hacer t
 | Paralaje (*parallax*) | Capas de fondo que se mueven a distinta velocidad y dan profundidad |
 
 ## El terreno
+A fondo (qué hace en un juego, medidas, maneras de hacerlo, pintarlo y cerrar bordes): [Diseñar y hacer el terreno](juegos/terreno.md).
+
 ### Cómo se forma, lo que hay que saber
 - **Montañas:** casi todas las cordilleras son [largas y angostas porque nacen donde se juntan placas o sobre puntos volcánicos](https://www.nps.gov/subjects/mountains/geology.htm) (las placas son los trozos en que está partida la corteza de la Tierra). Las jóvenes y altas suelen ser empinadas y gastarse rápido; las viejas, más bajas y suaves. Los glaciares dejan valles en U y crestas filosas (misma página).
 - **Ríos:** la cuenca es la zona que junta agua en un río; al costado hay un llano que [se inunda y se rellena de sedimento](https://www.nps.gov/subjects/geology/fluvial-landforms.htm) (arena y barro que trae el agua). En una curva, el agua [come la orilla de afuera y deposita arena adentro](https://www.nps.gov/articles/meandering-stream.htm), y una curva cortada queda como laguna en forma de herradura.
@@ -235,7 +237,6 @@ Quien no dibuja puede pedirlo y mirarlo (**deducción** sobre lo anterior):
 - **¿Cuánto carga el entorno con la historia?** Carson sostiene que en un ambiente temático [el espacio físico hace buena parte del trabajo de contarla](https://www.gamedeveloper.com/design/environmental-storytelling-creating-immersive-3d-worlds-using-lessons-learned-from-the-theme-park-industry); una crítica en Electron Dance sostiene, en cambio, que [solo sugiere, que hasta juegos hechos de eso necesitaron voces y textos, y que un mundo de audios y cadáveres es un atajo](https://www.electrondance.com/the-beautiful-dead/) para no simular personajes.
 
 ## Temas que faltan
-- **Terreno:** montañas, valles, ríos, costas, suelos y rocas, con su forma y cómo se modelan. Casos: una sierra, un delta, un desierto, una cueva de caliza.
 - **Naturaleza:** vegetación por clima, estratos, sucesión y pasto. Casos: un bosque templado, una selva, una estepa, un fondo submarino.
 - **Interiores:** distribución, escala y objetos con dueño. Casos: una casa, una nave, un taller, un palacio.
 - **Arquitectura por época y cultura:** materiales y estructura. Casos: una aldea medieval, una casa japonesa, una ciudad islámica, una ciudad soviética, un lugar andino.

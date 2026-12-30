@@ -130,6 +130,8 @@ Una **puerta lógica** (*gate*) es [cualquier cosa que frena el paso](https://bo
 
 En **2D** el jugador ve casi todo a la vez: se guía con qué entra en la pantalla y con la forma del suelo. En **3D** no ve lo que tiene atrás: hacen falta señas y sonido, y el encuadre y la cámara son otra materia, la de luz y cámara, sin página todavía. El **motor** es el programa con que se arma el juego (Unity, Unreal, Godot). Un juego visto desde arriba o isométrico (dibujado en diagonal) está en el medio. La Complutense separa además mapas [en una línea, planos, con plantas y en 3D completo](https://www.fdi.ucm.es/profesor/fpeinado/courses/gamedesign/gamedesign_levels_es.pdf).
 
+La forma del suelo al aire libre (pendientes, bordes sin pared invisible, cómo se hace): [Diseñar y hacer el terreno](juegos/terreno.md).
+
 ## A mano, por piezas o generado
 | Camino | Se gana | Se paga |
 |---|---|---|

@@ -150,6 +150,7 @@ export const ORDEN_DE_ENTRADAS: readonly string[] = [
   'juegos/direccion-de-arte.md',
   'juegos/hacer-el-arte.md',
   'juegos/entornos.md',
+  'juegos/terreno.md',
   'juegos/luz-y-camara.md',
   'juegos/arte.md',
   'juegos/animacion.md',
