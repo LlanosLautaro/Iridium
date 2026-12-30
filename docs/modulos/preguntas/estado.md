@@ -19,7 +19,9 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-30, que cada pregunta traiga lo que hace falta:** contaste que la IA nombra algo y tienes que ir a buscarlo. Se midió en 86 preguntas y la propuesta está en `propuesta-todo-a-mano.md`. El script sin botón se arregla ya (T-400); lo demás espera Q-593 (T-401).
+**2026-12-30, un script nombrado lleva su botón** (T-400, E-160): la tarjeta lo muestra también cuando la IA escribe «Nombre» (`scripts.md`), Scripts › Nombre (`docs/scripts.md`) o Scripts › «Nombre», esté en el título, en «Qué se decide», en el contexto, en una casilla o en una opción. Solo con el nombre exacto de uno que se ejecuta o se abre. El control avisa del que no se reconoce y de la sección citada que no existe, y `anotar_pregunta` no escribe esa pregunta hasta que se corrige. Informe: `evidencia/T-400.md`.
+
+**2026-12-30, que cada pregunta traiga lo que hace falta:** contaste que la IA nombra algo y tienes que ir a buscarlo. Se midió en 86 preguntas y la propuesta está en `propuesta-todo-a-mano.md`. El script sin botón ya está arreglado (T-400); lo demás espera Q-593 (T-401).
 
 **2026-12-28, un frente solo con preguntas en pausa también se filtra** (E-85; T-390, R-243): tiene su botón en la Bandeja, sin número porque no espera nada, y muestra solo las suyas; si el frente elegido se queda solo con las en pausa, el filtro sigue en él. Con y sin número, los botones quedan a la misma altura. Informe: `evidencia/E-85.md`, 4 de 4.
 
@@ -73,7 +75,7 @@
   - [x] Mirar si se entiende «Citar» (T-296, Q-534)
 - [x] Que una pregunta muestre las capturas de lo que te pide mirar, en la Bandeja y en el celular (T-352, D-424)
 - [x] Que un frente que solo tiene preguntas en pausa, o para probar, también se pueda filtrar (T-390, R-243)
-- [ ] Que un script nombrado en una pregunta tenga siempre su botón, y que el control avise cuando no se reconoce (T-400, chico, sola)
+- [x] Que un script nombrado en una pregunta tenga siempre su botón, y que el control avise cuando no se reconoce (T-400, chico, sola)
 - [ ] Dibujar y construir la pregunta con todo a mano: instrucciones a la vista y cada cosa junto a su casilla o su opción (T-401, Q-593, grande)
 
 ## Cambios requeridos en documentos generales
@@ -97,6 +99,13 @@
 
 ### T-400 — Un script nombrado, siempre con su botón (E-160, 2026-12-30)
 - **Criterios** (escritos antes de construir), con un script «Jugar el borrador» que existe: 1) la pregunta muestra su botón a la vista cuando lo nombra como «Jugar el borrador» (`scripts.md`); 2) también como Scripts › Jugar el borrador (`docs/scripts.md`); 3) también como Scripts › «Jugar el borrador», sin nombrar el archivo; 4) también con `scripts.md` › «Jugar el borrador», y con mayúsculas distintas; 5) el botón lo corre en la consola de adentro; 6) una frase parecida («jugar el borrador viejo», Scripts › Jugar) o una sección de `scripts.md` que no se ejecuta no lleva botón; 7) el control avisa del script que no se reconoce y de la sección citada que no existe, dice la forma correcta y no avisa de lo bien citado.
+- **Lector** (`core/citas.ts`): el script se reconoce por su nombre entero, sin distinguir mayúsculas. Sin comillas, después del nombre va un signo o una palabra que corta («y», «para», «cuando»…); si sigue otra palabra, es otro nombre y no lleva botón, porque correría lo que no es. Un título con aclaración entre paréntesis vale también sin ella (R-169).
+- **Una sección se cita por el comienzo de su título** si es el de uno solo: «Etapa 3» por «Etapa 3. Aguantar…», «Log» por «Log de iteraciones» (`core/visor/markdown.ts`; también en Docs). Un script, no.
+- **Control:** mira los mismos textos que la tarjeta (`textosConScripts`). No avisa de un documento que no está en `docs/` (puede ser de la raíz) ni de un código que está en el documento citado. Sobre los proyectos reales de la PC dio un solo aviso, y era justo.
+- **No anduvo:** exigir el título completo, sin aceptarlo sin su aclaración, le sacaba el botón a scripts que ya lo tenían.
+- **Framework:** el script en `formatos/preguntas.md` › Lo que se mira, y su novedad del 2026-12-30.
+- **Lo comprobó otra IA** (`evidencia/T-400.md`): en la primera vuelta el control callaba si había otro script bien nombrado, y con «Scripts › » y una sección que no se ejecuta; se arregló y lo volvió a mirar.
+- **Pruebas:** `core-citas`, `app-pendientes`, `t400-control-citas`, `t118-anotar` y, con la app abierta, `t400-script-nombrado.spec.ts`.
 
 - Q-481 cerrada por el evaluador el 2026-12-13 (evidencia/Q-481.md). Q-476: lo de la Bandeja lo comprobó el evaluador (evidencia/Q-476.md); queda el celular.
 - Q-476 cerrada por el evaluador el 2026-12-13 (evidencia/Q-476.md, segunda recorrida, con la app del celular).
@@ -214,5 +223,5 @@
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Próximo paso
-Nada abierto: lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
+Con Q-593 respondida, dibujar la maqueta de la pregunta con todo a mano (T-401, `propuesta-todo-a-mano.md`). Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
 **Leer antes:** este archivo; `src/main/core/citado.ts` (qué reconoce y muestra una pregunta).
