@@ -94,7 +94,7 @@ El rayo calienta el aire de golpe, y ese aire al abrirse [es el trueno](https://
 ## La realidad al lado de los juegos
 | | La realidad | Lo que se ve en juegos |
 |---|---|---|
-| Espera del trueno | Unos 3 s por km | Algunos, ninguna; otros, casi la real, pero con rayos que caen cerca (abajo) |
+| Espera del trueno | Unos 3 s por km | Ninguna, una corta al azar o casi la real, pero con rayos que caen cerca (abajo) |
 | Cada cuánto, en tormenta | De 1 a 12 o más rayos a tierra por minuto (grados de peligro de una sola oficina) | De uno cada 35 a 69 s hasta unos 10 por minuto |
 | Destello | Menos de medio segundo, con parpadeo | Se apaga en unos 0,25 s (*Morrowind*, [comentario del código](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwworld/weather.cpp)) o en 1 s (*SuperTuxKart*, [código](https://github.com/supertuxkart/stk-code/blob/master/src/graphics/weather.hpp)) |
 | Duración de la tormenta | Unos 30 a 60 minutos por celda | *Minecraft*: los truenos quedan activados [3 a 13 minutos](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Storm) (wiki) |
@@ -151,7 +151,7 @@ En los tres, la distancia sorteada tiene que elegir además el sonido y el brill
 - **Rayo** (**deducción**): el destello es casi gratis; una luz que además haga sombras, lo caro. El trueno cuesta memoria de sonidos.
 
 ## Mareo, destellos y quien no oye
-- **Destellos:** como mucho [unos 3 por segundo](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118) en una parte grande de la pantalla; el detalle y el porqué, en [Efectos visuales](juegos/efectos-visuales.md). Un rayo que parpadea puede pasarse.
+- **Destellos:** como mucho [unos 3 por segundo](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118) en una parte grande de la pantalla; el detalle y el porqué, en [Efectos visuales](juegos/efectos-visuales.md). **Deducción:** un rayo que parpadea puede pasarse.
 - **Una opción para apagarlos:** la tienen *LEGO Star Wars: The Skywalker Saga* ([rayos y luces estroboscópicas](https://legogamessupport.wbgames.com/hc/en-us/articles/5203935759507-LEGO-Star-Wars-The-Skywalker-Saga-Accessibility-Options)), *Disney Dreamlight Valley* (sin destellos, [la tormenta se ve como lluvia común](https://press-start.com.au/news/playstation/2022/11/02/disney-dreamlight-valleys-latest-update-backtracks-on-an-annoying-feature), prensa) y OpenRCT2 ([en su código](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/world/Weather.cpp)).
 - **Mareo:** que las [sacudidas y balanceos de cámara se puedan apagar](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117). **Deducción:** el viento mueve las cosas, no la cámara.
 - **Quien no oye:** lo que informa algo va [por más de un sentido](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103) y los sonidos importantes [con texto y de qué lado vienen](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/104). *Minecraft* (edición Bedrock) sumó [subtítulos de sonidos con dirección](https://www.minecraft.net/en-us/article/closed-captions-for-bedrock-edition).
