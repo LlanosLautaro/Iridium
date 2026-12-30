@@ -118,6 +118,18 @@ Criterios, escritos antes de construir. Se miden con `tools/medir-plugin.ts`: un
 5. La lista de proyectos se sigue poniendo al día sola cuando cambia un documento, con los mismos avisos del control que antes.
 6. La seguridad de los plugins no cambió: sus pruebas pasan sin tocarlas.
 
+**Hecho hasta ahora (D-454):** `git`, las tarjetas y el control salieron del proceso principal a hilos aparte, y el índice de documentos relee solo el que cambió. Tres corridas de 10 s con cada versión, el peor caso de cada una:
+
+| | Antes | Después |
+|---|---|---|
+| La rueda | 929, 891 y 489 ms | 39, 27 y 23 ms |
+| Un pedido de `$` | 927, 893 y 508 ms | 33, 13 y 20 ms |
+| Veces trabado 100 ms o más | 11, 14 y 16 | 0, 0 y 0 |
+| Tiempo trabado (sumando trabas de 50 ms o más) | 3,1, 3,3 y 4,3 s | 0,05, 0,06 y 0 s |
+
+El Iridium instalado, sondeado desde afuera 50 s con IA trabajando de verdad: 18 trabas de 50 ms o más, la peor de 617 ms. Pasan `pnpm typecheck`, `pnpm lint` y `pnpm test` (en tres partes).
+**No servía:** sacar solo la lista de proyectos, que era la sospecha: `git` pesaba tanto como ella. **Falta:** las pruebas con la app abierta (`tools/salida/e2e.sh`, por `correr`), probar el hilo en la app empaquetada y el evaluador.
+
 ## Calidad (paso 8, 2026-12-04)
 **Historias.** PG-H1 a PG-H7 tienen su prueba desde PG-I1 y PG-I2 (`tests/plugins.test.ts`, `tests/plugins-codigo.test.ts`, `tests/e2e/pg1-plugins.spec.ts` y `pg2-plugins.spec.ts`); lo que solo se ve con el uso, en Q-389 y Q-390.
 
