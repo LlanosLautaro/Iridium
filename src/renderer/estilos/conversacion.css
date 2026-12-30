@@ -938,7 +938,7 @@
   width: 13px;
   height: 13px;
 }
-.pestana-chat .marca-chat .gira {
+.pestana-chat .marca-chat.trabaja {
   color: var(--bien);
 }
 .pestana-chat .cerrar {

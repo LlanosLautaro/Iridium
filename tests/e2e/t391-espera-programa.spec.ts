@@ -242,6 +242,47 @@ test('el chat del frente dice qué espera, con mascota y sin ella, y todos los l
   await cerrar(win)
 })
 
+test('la pestaña del chat que espera lleva el ícono de la del proyecto, y la que trabaja va en verde (T-394)', async () => {
+  test.setTimeout(150_000)
+  const { app, win } = await abrir('1200')
+  await prender(win)
+  const copia = await dejar(app, 'armas')
+  corre(app, copia, 'ping -n 60 127.0.0.1')
+  await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
+  const proy = win.locator('.proy', { hasText: 'Alfa' })
+  await expect(proy).toContainText('Esperando', { timeout: 40_000 })
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  // Al abrirla queda leída: lo que falta leer manda sobre lo que espera.
+  await pestana(win, 'Armas').click()
+  await expect(pestana(win, 'Armas')).toHaveAttribute('aria-label', /espera que termine un programa: ping/)
+  const icono = (l: ReturnType<Page['locator']>) =>
+    l.evaluate((svg) => {
+      const { color, animationName, animationDuration } = getComputedStyle(svg)
+      return { dibujo: svg.innerHTML, color, animationName, animationDuration }
+    })
+  const marca = (nombre: string) => icono(pestana(win, nombre).locator('.marca-chat svg'))
+  const delProyecto = await icono(proy.locator('.senal svg'))
+  expect(delProyecto.animationName).toBe('gira')
+  expect(await marca('Armas')).toEqual(delProyecto)
+
+  // El Director trabaja a la vez: el mismo ícono, en verde, como la pestaña del proyecto al trabajar.
+  await pestana(win, 'Director').click()
+  const cuadro = win.getByLabel('Mensaje para la IA')
+  await cuadro.fill('Probalo en vivo')
+  await cuadro.press('Enter')
+  await expect(pestana(win, 'Director')).toHaveAttribute('aria-label', /trabajando/)
+  await expect(proy).toContainText('Trabajando')
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    await win.emulateMedia({ reducedMotion })
+    expect(await marca('Armas')).toEqual(delProyecto)
+    const trabaja = await marca('Director')
+    expect(trabaja).toEqual(await icono(proy.locator('.senal.verde svg')))
+    expect(trabaja.color).not.toBe(delProyecto.color)
+    await win.locator('.pestanas-chat').screenshot({ path: `test-results/t394-${reducedMotion}.png` })
+  }
+  await cerrar(win)
+})
+
 test('el que espera su turno dice cuál y quién lo tiene', async () => {
   test.setTimeout(120_000)
   const { app, win } = await abrir()

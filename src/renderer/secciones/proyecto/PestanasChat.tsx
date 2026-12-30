@@ -105,18 +105,13 @@ function usePestanas(proyecto: string, actual: string | null): { director: Pesta
   }
 }
 
-/** `fija`, la del Director: guarda su lugar aunque esté quieta, para que al trabajar no corra a las demás. */
+/** `fija`, la del Director: guarda su lugar aunque esté quieta, para que al trabajar no corra a las demás.
+ * Esperar lleva el ícono de trabajar sin el verde, como la pestaña de un proyecto (R-246). */
 function Marca({ marca, fija }: { marca: MarcaChat; fija: boolean }) {
   if (marca === 'quieta') return fija ? <span className="marca-chat" /> : null
   return (
-    <span className="marca-chat">
-      {marca === 'trabaja' ? (
-        <Icono nombre="sync" gira />
-      ) : marca === 'espera' ? (
-        <Icono nombre="reloj" />
-      ) : (
-        <span className="punto acento" />
-      )}
+    <span className={marca === 'trabaja' ? 'marca-chat trabaja' : 'marca-chat'}>
+      {marca === 'leer' ? <span className="punto acento" /> : <Icono nombre="sync" gira />}
     </span>
   )
 }
