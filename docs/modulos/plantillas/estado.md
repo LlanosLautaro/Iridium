@@ -25,7 +25,7 @@
 
 **PL-I25 hecha (2026-12-28, T-372, T-362, encargo E-83):** las IA de cualquier proyecto ya suman y corrigen entradas de la Biblioteca, y las demás las encuentran en el momento, sin reiniciar. Cada cambio guarda la versión anterior, el proyecto y el porqué. No entra nada mal escrito ni con el nombre de un proyecto, una ruta, un correo o una clave (D-443). Dos Iridium abiertos a la vez ya no se pisan (D-442). Falta verlo en la sección: la lista de Cambios y volver atrás esperan Q-589. Informe, `evidencia/E-83.md`.
 
-**PL-I24 hecha (2026-12-28, T-372, encargo E-82):** las maquetas de lo que falta mostrar de la biblioteca aparte: los cambios arriba de la lista, las versiones de una entrada, la versión nueva de algo que tocaste y Publicar, cada una con sus casos. Las apruebas o las cambias en Q-589; hasta entonces no se construyen. Los datos que falta guardar para hacerlas, en `definicion-biblioteca-aparte.md` › Lo que ves en la sección Biblioteca. Informe, `evidencia/E-82.md`.
+**PL-I24 hecha (2026-12-28, T-372, encargo E-82):** las maquetas de lo que falta mostrar de la biblioteca aparte: los cambios arriba de la lista, las versiones de una entrada, la versión nueva de algo que tocaste y Publicar, cada una con sus casos. Aprobadas en Q-589 (D-447). Los datos que falta guardar para hacerlas, en `definicion-biblioteca-aparte.md` › Lo que ves en la sección Biblioteca. Informe, `evidencia/E-82.md`.
 
 **PL-I23 hecha (2026-12-27, T-372, encargo E-73):** la biblioteca ya no vive dentro de la app: al abrir Iridium queda en su carpeta `Biblioteca`, al lado de Ideas y Skills, y de ahí la leen la sección, el conector y Citar. Cada cambio guarda la versión anterior, y una app nueva pone al día solo lo que no tocaste. Lo que se ve en la sección es lo mismo. Falta mostrar esas versiones y que las IA escriban. Informe, `evidencia/E-73.md`; detalle, en su log.
 
@@ -186,7 +186,7 @@
 | PL-I21 | La Biblioteca como wiki, la primera página general y las investigaciones a fondo (T-376) | hecho |
 | PL-I22 | La búsqueda de la Biblioteca no confunde palabras parecidas (T-379) | hecho |
 | PL-I23 | La biblioteca en su carpeta, fuera de la app (T-372, E-73) | hecho |
-| PL-I24 | Las maquetas de Cambios, versiones, versión nueva y Publicar (T-372, E-82) | hecho (Q-589 espera tu elección) |
+| PL-I24 | Las maquetas de Cambios, versiones, versión nueva y Publicar (T-372, E-82) | hecho (aprobadas en Q-589, D-447) |
 | PL-I25 | Las IA escriben en la Biblioteca, sin que dos Iridium se pisen (T-372, T-362, E-83) | hecho |
 | PL-I26 | Cerrar lo que quedó de escribir en la Biblioteca (T-372, E-87) | hecho |
 
@@ -569,5 +569,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Con Q-589 respondida: Cambios y las versiones en la sección Biblioteca, según sus maquetas (T-372, lo que queda del paso 3 de `definicion-biblioteca-aparte.md`; los datos que falta guardar están en su › Lo que ves en la sección Biblioteca), y después el zip con Publicar, con las reglas de privacidad de `core/biblioteca-guardar.ts`. Mientras tanto puede ir solo T-375. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
+Con Q-589 respondida (A, D-447), en dos encargos, E-112 y E-113: Cambios y las versiones en la sección Biblioteca, según sus maquetas (T-372, lo que queda del paso 3 de `definicion-biblioteca-aparte.md`; los datos que falta guardar están en su › Lo que ves en la sección Biblioteca), y después el zip con Publicar, con las reglas de privacidad de `core/biblioteca-guardar.ts`. Mientras tanto puede ir solo T-375. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Usar un estilo en un proyecto (T-318) espera tu sí o tu no en Ideas.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372 y T-362.
