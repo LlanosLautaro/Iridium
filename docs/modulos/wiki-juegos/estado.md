@@ -1,7 +1,7 @@
 # Estado del módulo: Wiki de juegos
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-27
+**Última actualización:** 2026-12-29
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/biblioteca/juegos/`
 
@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate, las manos y las armas, y los estilos de interfaz.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas, y los estilos de interfaz (faltan).
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -49,6 +49,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I3 | La tercera tanda: los niveles, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, y la animación (T-377) | hecho |
 | WJ-I4 | La cuarta tanda: los efectos, la música, la interfaz, el combate, la IA de los personajes, y el clima y los sistemas (T-377) | hecho |
 | WJ-I5 | La quinta tanda: los gráficos, jugar con otros, la producción y publicar (T-377) | hecho |
+| WJ-I6 | La primera tanda de temas: la IA de combate, las manos y las armas, los estilos de interfaz (T-378) | en curso |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -151,6 +152,11 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **El repaso de la tanda (2026-12-27, el chat del proyecto):** las cuatro contestan lo que se les pidió, respetan su fila y miden entre 263 y 297 líneas; jugar con otros, producción e interfaz ya enlazan a publicar. Lo corregido después de la última vuelta de cada evaluador se leyó en las páginas y está. En publicar queda sin fuente propia el reparto de Steam (2018) y el de Microsoft (2021), que salen de la prensa, y la página lo avisa. Para bajar a los temas: poco de celular, realidad virtual, granja y gestión en casi todas; ventas y contratos con editoras con una sola fuente; trabajo a distancia, gente según el tamaño del juego y atrasos, sin datos firmes. Precios, porcentajes y leyes de publicar cambian: se vuelven a leer antes de usarlos.
 
+### WJ-I6 — La primera tanda de temas
+**Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
+
+**La IA de combate (E-99, 2026-12-29):** `juegos/ia-de-combate.md`, con su evaluador (`docs/evidencia/E-99.md`, dos vueltas; la segunda marcó el 7, una frase que no se entendía, y una observación menor en el 3: las dos se corrigieron después y no se volvieron a mirar). Los ejemplos van de 2001 a 2021: falta alguno de los años 80 o 90. Para las siguientes: los capítulos de Game AI Pro se bajan con `curl` y se leen con `pdftotext`; fortnite.com, rpgcodex y medium rechazan la lectura.
+
 ## Próximo paso
-La primera tanda de temas (T-378), de a uno y por encargos: la IA de combate, las manos y las armas, los estilos de interfaz. Después, el chat del proyecto la repasa y elige la que sigue de «Temas que faltan» de cada página.
+Lo que falta de la primera tanda de temas (T-378), de a uno y por encargos: animar las manos y las armas, y después los estilos de interfaz. Después, el chat del proyecto la repasa y elige la que sigue de «Temas que faltan» de cada página.
 **Leer antes:** `plan.md`.
