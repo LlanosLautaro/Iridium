@@ -11,7 +11,7 @@
 
 ## En corto
 - **La lluvia se ve sobre todo por lo que hace** (lo observó el equipo de *Remember Me*): salpicaduras, brillo y halos; con lluvia suave la gota casi no se ve.
-- **Secar es lento:** la ropa de un maniquí tardó horas (estudio); un juego abierto parte de media hora de juego (código). Acortarlo es una elección (**deducción**).
+- **Secar es lento:** la ropa de un maniquí tardó horas (estudio); un juego de código abierto parte de media hora de juego (código). Acortarlo es una elección (**deducción**).
 - **Bajo techo no llueve** (**deducción**): ni gotas, ni salpicaduras, ni suelo mojado.
 - **La nieve tapa lo que mira al cielo** y guarda el rastro de quien pasó (**deducción**).
 - **Si no cambia ninguna decisión es decorado,** y está bien si se decide así (**deducción**).
@@ -41,7 +41,7 @@ La **llovizna** tiene gotas de menos de 0,5 mm, muchísimas, y quita mucha más 
 - **Forma:** no es una lágrima. Las chicas son [esféricas; las grandes se aplastan como un pan de hamburguesa y las muy grandes se rompen](https://www.usgs.gov/special-topics/water-science-school/science/are-raindrops-shaped-teardrops) (oficial). La raya que se ve es el [desenfoque de movimiento del ojo o la cámara](https://seblagarde.wordpress.com/2012/12/10/observe-rainy-world/).
 - **Qué se ve** (observaciones del equipo): con lluvia suave las gotas [casi no se ven, salvo contra una luz, y sí las salpicaduras](https://seblagarde.wordpress.com/2012/12/10/observe-rainy-world/); con lluvia fuerte aparece una bruma, las luces hacen un halo y algunos objetos quedan con una neblina encima.
 - **De lejos** (**deducción**): no se distinguen gotas; se ve una cortina gris que borra el fondo y baja desde una nube.
-- **Cómo empieza y termina:** la lluvia de nubes de tormenta [cae en chaparrones que cambian rápido de fuerza y duran poco; la de un cielo cubierto es más pareja](https://en.wikipedia.org/wiki/Rain) (enciclopedia). Al parar siguen [goteando techos y árboles](https://seblagarde.wordpress.com/2012/12/27/water-drop-2a-dynamic-rain-and-its-effects/).
+- **Cómo empieza y termina:** la lluvia de nubes de tormenta [cae en chaparrones que cambian rápido de fuerza y duran poco; la de un cielo cubierto es más pareja](https://en.wikipedia.org/wiki/Rain) (enciclopedia). OpenMW hace entrar la lluvia nueva recién cuando el cambio de clima pasó un umbral ([sin umbral puesto, la mitad](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwworld/weather.cpp); en el código). Al parar siguen [goteando techos y árboles](https://seblagarde.wordpress.com/2012/12/27/water-drop-2a-dynamic-rain-and-its-effects/).
 
 ## Cómo se dibuja la lluvia
 | Parte | Cómo se suele hacer | Fuente del ejemplo |
@@ -128,8 +128,7 @@ El vidrio tiene que frenar la lluvia aunque se vea a través ([*Remember Me*](ht
 |---|---|---|---|
 | Velocidad de la gota | [2 a 9 m/s](https://en.wikipedia.org/wiki/Rain) (enciclopedia) | *Remember Me*: [3 a 9 m/s](https://seblagarde.wordpress.com/2012/12/27/water-drop-2a-dynamic-rain-and-its-effects/) | Equipo |
 | Secar la ropa | [104 a 353 min según tela y método](https://store.astm.org/stp162420190082.html) (maniquí, estudio) | *Cataclysm: DDA*: [base de 30 min de juego](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/src/character_body.cpp) | Código |
-| Llegada de la lluvia | [Chaparrones cortos que cambian rápido](https://en.wikipedia.org/wiki/Rain) (enciclopedia) | OpenMW: la lluvia nueva entra cuando el cambio de clima pasó un umbral; [sin umbral puesto, 0,5: la mitad](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwworld/weather.cpp) | Código |
-| Cuánto se junta de nieve | [5 a 8 cm por hora o más](https://www.weather.gov/safety/winter-lake-effect-snow) en una nevada intensa (oficial) | *Minecraft* (Java): [una sola capa de fábrica, ampliable a 8 o más](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Snow) | Wiki |
+| Cuánto se junta de nieve | [5 a 8 cm por hora o más](https://www.weather.gov/safety/winter-lake-effect-snow) en una nevada intensa (oficial) | *Minecraft* (Java): [una sola capa de fábrica, ampliable hasta un bloque entero (8 capas)](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Snow) | Wiki |
 | Derretirse | [3 a 5 mm de agua por día y grado](https://egusphere.copernicus.org/preprints/2025/egusphere-2025-1214/) (estudio, nieve profunda) | *Minecraft* (Java): [con luz de bloques de 12 o más, todas las capas de golpe](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Snow) | Wiki |
 | Ver con nieve | [Nevada fuerte: menos de 500 m](https://glossary.ametsoc.org/wiki/Snow) (oficial) | *Cataclysm: DDA* multiplica el [castigo a la vista por 1,3 con nevada (1,1 con lluvia, 1,7 con niebla)](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/data/json/weather_type.json) | Código |
 
@@ -138,14 +137,14 @@ Las versiones abiertas copian al original, pero no prueban que haga lo mismo.
 ## Lo que cambian en las reglas
 | Regla | Ejemplo | Cómo se avisa (**deducción**) |
 |---|---|---|
-| **Resbalar y frenar** | Pista mojada en [*Gran Turismo 7*](juegos/naturaleza-y-sistemas.md) | Suelo que brilla, sonido y la primera patinada suave |
-| **Ver menos** | El castigo a la vista de *Cataclysm: DDA* (cuadro de arriba); en *Hunt*, [niebla con la tormenta](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown) | La cortina se ve venir y borra primero lo lejano |
-| **Oír menos** | En *Hunt* la lluvia [tapa los pasos](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown); *Cataclysm: DDA* [resta 4 al oído con lluvia y 8 con tormenta](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/data/json/weather_type.json) (número interno); en *Hunt*, a la vez, los pasos chapotean y delatan | Que el jugador note que él tampoco oye |
-| **Borrar rastros** | *Cataclysm: DDA*: la lluvia [hace desvanecer antes el olor y lo que queda en el suelo, más cuanto más fuerte](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/src/weather.cpp) | Huellas que se llenan a la vista |
-| **Fuego** | *Minecraft*: la lluvia [apaga fuegos y flechas encendidas; la nieve no apaga a quien arde](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Weather) | Vapor y siseo |
-| **Frío** | Ropa mojada en *The Long Dark* (arriba) | Tiritar, vaho, un medidor |
-| **Cultivos y agua** | *Minecraft*: [riega la tierra arada y llena calderos](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Weather); *Cataclysm: DDA* [llena embudos que juntan agua](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/src/weather.cpp) | Que se vea la tierra oscura y el recipiente lleno |
-| **Gente y enemigos que se refugian** | OpenRCT2: con lluvia los visitantes [abren paraguas, no compran helados ni globos y prefieren juegos con algo de techo](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/entity/Guest.cpp); en *Minecraft* el enderman, un enemigo al que el agua daña, [se teletransporta hasta un lugar seco](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Weather) | Ver a otros correr avisa antes que un texto |
+| **Resbalar y frenar** | Pista mojada en [*Gran Turismo 7*](juegos/naturaleza-y-sistemas.md) (la prensa) | Suelo que brilla, sonido y la primera patinada suave |
+| **Ver menos** | El castigo a la vista de *Cataclysm: DDA* (código; cuadro de arriba); en *Hunt*, [niebla con la tormenta](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown) (equipo) | La cortina se ve venir y borra primero lo lejano |
+| **Oír menos** | En *Hunt* (equipo) la lluvia [tapa los pasos](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown); *Cataclysm: DDA* [resta 4 al oído con lluvia y 8 con tormenta](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/data/json/weather_type.json) (código; número interno); en *Hunt*, a la vez, los pasos chapotean y delatan | Que el jugador note que él tampoco oye |
+| **Borrar rastros** | *Cataclysm: DDA* (código): la lluvia [hace desvanecer antes el olor y lo que queda en el suelo, más cuanto más fuerte](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/src/weather.cpp) | Huellas que se llenan a la vista |
+| **Fuego** | *Minecraft* (wiki): la lluvia [apaga fuegos y flechas encendidas; la nieve no apaga a quien arde](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Weather) | Vapor y siseo |
+| **Frío** | Ropa mojada en *The Long Dark* (equipo; arriba) | Tiritar, vaho, un medidor |
+| **Cultivos y agua** | *Minecraft* (wiki): [riega la tierra arada y llena calderos](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Weather); *Cataclysm: DDA* (código) [llena embudos que juntan agua](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/src/weather.cpp) | Que se vea la tierra oscura y el recipiente lleno |
+| **Gente y enemigos que se refugian** | OpenRCT2 (código): con lluvia los visitantes [abren paraguas, no compran helados ni globos y prefieren juegos con algo de techo](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/entity/Guest.cpp); en *Minecraft* (wiki) el enderman, una criatura que pelea si la provocan y a la que el agua daña, [se teletransporta hasta un lugar seco](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Weather) | Ver a otros correr avisa antes que un texto |
 | **Por turnos** | *Pokémon*: la lluvia que se invoca dura [5 turnos (8 con un objeto), sube 50 % los ataques de agua y baja 50 % los de fuego](https://bulbapedia.bulbagarden.net/wiki/Rain) (wiki) | Un mensaje: el ataque de fuego «se apagó» |
 
 **Deducción:** antes de que decida algo, se anuncia: cielo, un pronóstico o un personaje ([Clima, física y sistemas](juegos/naturaleza-y-sistemas.md)). Una primera vez sin castigo enseña la regla.
@@ -183,7 +182,7 @@ Las versiones abiertas copian al original, pero no prueban que haga lo mismo.
 | *Cataclysm: DDA* (turnos, desde arriba) | Mojado por parte del cuerpo, olor que se borra | Sí, muchas | Código |
 | *RollerCoaster Tycoon 2* (gestión) | Cielo que oscurece, paraguas | Sí: la conducta del público | Código |
 | *Minecraft* (bloques) | Nieve en capas, riego, fuego | Sí | Wiki |
-| *Slime Rancher 2* (color, primera persona) | Charcos, nieve con surcos | No lo cuentan las notas leídas | Equipo |
+| *Slime Rancher 2* (color, primera persona) | Charcos, nieve con surcos | Sí: al superponer climas cambian conductas | Equipo |
 
 ## Qué sale mal y cómo se comprueba
 **Deducción,** salvo lo citado.
