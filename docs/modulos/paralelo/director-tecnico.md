@@ -47,7 +47,11 @@ La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué
 
 **Lo que hay que saber**
 - **Un frente con un encargo abierto queda afuera entero:** los encargos no se enlazan con los pasos de la ruta. Una respuesta, un comentario o un trabajo del Núcleo queda afuera si un encargo lo nombra en su título o en lo que hay que lograr.
-- **Lo que un paso `depende` espera** se dice con el título del trabajo que nombra. Si ya pasó, se dice eso (`ya-paso`), solo si todo lo que nombra está hecho y no pide nada más: con otra cosa al lado, Iridium no sabe si pasó, y dice cuál ya está. Cuentan las iteraciones de todos los frentes.
+- **Lo que un paso `depende` espera** lo decide `mirarEspera` (`core/ruta.ts`), la misma regla para la lista y para el control (E-124): los dos dicen siempre lo mismo de un paso. Ya no espera nada solo si está todo lo que nombra y no pide nada más.
+  - **Está:** un trabajo hecho o descartado, una iteración hecha o descartada en la ruta de cualquier frente o de un hito, un hito al que se llegó («después del hito 5», cuando se lo pasó) y una `Q-n` procesada. Con «T-7 o T-8» alcanza una.
+  - **No está:** una iteración con un paso hecho y otro por hacer, que se muestra «hecha solo en parte».
+  - **Otra cosa dicha en palabras** Iridium no sabe si pasó: el paso sigue esperando, y la lista dice qué parte ya está. Las palabras que son el título de lo nombrado («el cielo, CL-I1») no cuentan como otra cosa.
+  - **De los dos lados de la marca:** se lee lo de antes y lo de después. Los códigos sueltos de antes son los del paso.
 - **Un frente sin `Toca:` espera también a un encargo detenido o que falló:** lo que cambió sigue en su copia, sin juntar.
 - **Que se usó el proyecto hace poco se mira al final:** pedir la lista en el chat ya cuenta como usarlo, y taparía los demás frenos.
 - **Un comentario no dice su frente.** Se lo pone si el archivo que señala lo toca uno solo; si no, va «sin frente».
