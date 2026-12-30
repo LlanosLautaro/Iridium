@@ -1,9 +1,9 @@
 # Animar manos y lo que llevan
 
-**Resumen:** cómo se animan las manos y lo que sostienen en cualquier juego: cómo es una mano, formas de agarrar, quién manda entre la mano y el objeto, que no flote ni atraviese, a mano, capturado o por reglas, primera y tercera persona, 2D y realidad virtual, sacar, apuntar, disparar y recargar un arma, armas blancas, arcos y herramientas, piezas sueltas, avisos al juego y al sonido y qué sale mal. Antes de decidir cómo se ven las manos, y cuando un agarre se ve falso o una acción no se puede cortar. Juego · escritorio.
+**Resumen:** cómo se anima una mano y lo que sostiene en cualquier juego: su anatomía, formas de agarrar, quién manda entre la mano y el objeto, que no flote ni atraviese, a mano, capturado o por reglas, primera y tercera persona, 2D y realidad virtual, sacar, apuntar, disparar y recargar un arma, armas blancas, arcos y herramientas, piezas sueltas, avisos al juego y al sonido y qué sale mal. Antes de decidir cómo se ve la mano, y cuando un agarre se ve falso o una acción no se puede cortar. Juego · escritorio.
 **Clase:** tema
 **Para:** juego · escritorio
-**Se aplica:** antes de decidir si las manos se ven y cómo, al sumar el primer objeto que se agarra o la primera arma de cualquier tipo, y cuando un agarre se ve falso, una mano atraviesa algo o una acción deja trabado al jugador.
+**Se aplica:** antes de decidir si la mano se ve y cómo, al sumar el primer objeto que se agarra o la primera arma de cualquier tipo, y cuando un agarre se ve falso, una mano atraviesa algo o una acción deja trabado al jugador.
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-30
 
