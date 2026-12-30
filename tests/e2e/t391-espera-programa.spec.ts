@@ -170,6 +170,12 @@ const corre = (app: ElectronApplication, carpeta: string, orden: string) =>
 const linea = (win: Page) => win.locator('.hilo [data-espera-programa]')
 const pestana = (win: Page, nombre: string) =>
   win.getByRole('tablist', { name: 'Con quién hablas' }).getByRole('tab', { name: nombre })
+/** Abre un frente en Frentes: las partes de su encargo. */
+async function partesDe(win: Page, nombre: string) {
+  await win.getByRole('button', { name: 'Frentes', exact: false }).first().click()
+  await win.locator('.tarjeta-frente', { hasText: nombre }).click()
+  return win.locator('.partes-encargo')
+}
 const cerrar = (win: Page) =>
   win
     .evaluate(() => void (window as unknown as { iridium: ApiIridium }).iridium.cerrarIgual())
@@ -283,6 +289,39 @@ test('la pestaña del chat que espera lleva el ícono de la del proyecto, y la q
   await cerrar(win)
 })
 
+test('al abrir su frente, el encargo que espera un programa lleva el reloj, y la ruedita al volver a trabajar (T-396)', async () => {
+  test.setTimeout(150_000)
+  // Cada paso de la IA de mentira se alcanza a ver.
+  const { app, win } = await abrir('1200')
+  await prender(win)
+  const copia = await dejar(app, 'armas')
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  const partes = await partesDe(win, 'Armas')
+  const parte = partes.locator('li').first()
+  const detalle = win.locator('.mapa-int')
+
+  // Lanza el programa con la IA todavía escribiendo: trabaja.
+  corre(app, copia, 'ping -n 45 127.0.0.1')
+  await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
+  await expect(parte).toHaveClass('anda')
+  await expect(parte.locator('svg.gira')).toHaveCount(1)
+  await detalle.screenshot({ path: 'test-results/t396-escribe.png' })
+
+  // Termina su turno y solo queda el programa: espera.
+  await expect(parte).toHaveClass('espera', { timeout: 40_000 })
+  await expect(parte).toContainText('Prepararlo en su copia, espera')
+  await expect(parte).toContainText('ping -n 45 127.0.0.1')
+  await expect(partes.locator('svg.gira')).toHaveCount(0)
+  await detalle.screenshot({ path: 'test-results/t396-programa.png' })
+  expect((await guardado()).programas[0]?.termino).toBeFalsy()
+
+  // Termina el programa y su IA sigue: vuelve la ruedita, sola.
+  await expect(parte).toHaveClass('anda', { timeout: 60_000 })
+  await expect(parte.locator('svg.gira')).toHaveCount(1)
+  await detalle.screenshot({ path: 'test-results/t396-termino.png' })
+  await cerrar(win)
+})
+
 test('el que espera su turno dice cuál y quién lo tiene', async () => {
   test.setTimeout(120_000)
   const { app, win } = await abrir()
@@ -298,6 +337,13 @@ test('el que espera su turno dice cuál y quién lo tiene', async () => {
     timeout: 20_000,
   })
   await win.locator('aside.chat').screenshot({ path: 'test-results/t391-turno.png' })
+  // Al abrir su frente, el que espera el turno y el que espera su programa llevan el reloj (T-396).
+  for (const nombre of ['Mapa', 'Armas']) {
+    const partes = await partesDe(win, nombre)
+    await expect(partes.locator('li').first()).toHaveClass('espera')
+    await expect(partes.locator('svg.gira')).toHaveCount(0)
+    await win.locator('.mapa-int').screenshot({ path: `test-results/t396-turno-${nombre}.png` })
+  }
   await cerrar(win)
 })
 

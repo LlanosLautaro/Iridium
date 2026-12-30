@@ -3,7 +3,7 @@
 // tiene los turnos y lo que terminó hoy; el encargo de cada frente; y Frenar todo. Qué va en cada lista lo dice
 // `main/core/ahora.ts`.
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
-import { ahoraConFondo } from '../../../compartido/avanzando'
+import { ahoraConEsperas } from '../../../compartido/avanzando'
 import {
   type AhoraEncargos,
   type EncargoVisto,
@@ -51,7 +51,7 @@ export function useAhora(ruta: string): AhoraEncargos | null {
   }, [ruta, porEncargos, encargos, fichas])
   // Al cambiar de proyecto, hasta leer el nuevo vale lo último que se leyó de él, nunca lo del anterior (R-232).
   const ahora = !porEncargos ? null : leido?.ruta === ruta ? leido.ahora : (leidos.get(ruta) ?? null)
-  return useMemo(() => ahora && ahoraConFondo(ahora, fichas), [ahora, fichas])
+  return useMemo(() => ahora && ahoraConEsperas(ahora, fichas), [ahora, fichas])
 }
 
 /** Frenar todo y Reanudar la cola, en la cabecera de Frentes (PA-20): no pide confirmación porque no pierde nada. */
