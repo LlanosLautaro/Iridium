@@ -2034,9 +2034,10 @@ Recomendación: rechazar — gastaría más y el Director perdería la vista de 
 Rechazada el 2026-12-26 por el usuario.
 
 ## T-369 — Citar un modelo 3D de un plugin
-Estado: pendiente · Frente: Plugins · Fecha: 2026-12-26 · Origen: R-234
+Estado: hecho · Frente: Plugins · Fecha: 2026-12-26 · Origen: R-234
 La IA nombra en una pregunta o en el chat un modelo 3D que muestra un plugin del proyecto, y no hay forma de verlo desde ahí. Un plugin tampoco sabe abrirse en algo puntual: hoy solo recibe que se abrió su sección.
 Elegido el 2026-12-27 (Q-586, D-434): una captura del modelo y un botón que abre el plugin justo en él; en el celular se ve la captura.
+Hecho el 2026-12-29: cuando la IA nombra algo de un plugin, en el chat o en una pregunta, se ve su captura con un botón que abre el plugin justo ahí. Sirve también para sonidos, mapas o pizarras. Si el plugin está apagado, no está o todavía no sabe abrirse ahí, lo dice. En el celular se ve la captura. Cada plugin que ya tengas necesita un cambio chico de su IA, una vez. Informe: `evidencia/E-97.md`.
 
 ## T-370 — Investigar cómo hacer sonidos realistas en un juego
 Estado: hecho · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26

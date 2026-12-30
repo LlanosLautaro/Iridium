@@ -1,9 +1,9 @@
 # Estado del módulo: Plugins
 
 **Tipo:** sección (el sistema de plugins de cada proyecto)
-**Última actualización:** 2026-12-23
+**Última actualización:** 2026-12-29
 **Nivel de protección:** hereda P2 (con acceso completo como riesgo aceptado, D-262; código de terceros lo subiría)
-**Toca:** `src/main/plugins/` · `src/main/app/plugins.ts` · `src/main/infra/plugins.ts` · `src/compartido/plugins.ts` · `src/compartido/plugins-piezas.ts` · `src/main/core/control/plugins.ts` · `src/renderer/secciones/proyecto/plugins.ts` · `src/preload/plugin.ts` · `src/renderer/marco/ajustes/PluginsProyecto.tsx` · `src/renderer/secciones/proyecto/PanelPlugin.tsx` · `.iridium/plugins/pruebas/` · `tests/plugins.test.ts` · `tests/plugins-codigo.test.ts` · `tests/e2e/pg-calidad.spec.ts` · `tests/e2e/t283-portapapeles.spec.ts` · `tests/plugins-fondo.test.ts` · `tests/e2e/pg4-fondo.spec.ts` · `tests/muestras/plugin-sistema.ts` · `tests/t300-comentar-plugin.test.ts` · `tests/e2e/t300-comentar-plugin.spec.ts`
+**Toca:** `src/main/plugins/` · `src/main/app/plugins.ts` · `src/main/infra/plugins.ts` · `src/compartido/plugins.ts` · `src/compartido/plugins-piezas.ts` · `src/main/core/control/plugins.ts` · `src/renderer/secciones/proyecto/plugins.ts` · `src/preload/plugin.ts` · `src/renderer/marco/ajustes/PluginsProyecto.tsx` · `src/renderer/secciones/proyecto/PanelPlugin.tsx` · `.iridium/plugins/pruebas/` · `tests/plugins.test.ts` · `tests/plugins-codigo.test.ts` · `tests/e2e/pg-calidad.spec.ts` · `tests/e2e/t283-portapapeles.spec.ts` · `tests/plugins-fondo.test.ts` · `tests/e2e/pg4-fondo.spec.ts` · `tests/muestras/plugin-sistema.ts` · `tests/t300-comentar-plugin.test.ts` · `tests/e2e/t300-comentar-plugin.spec.ts` · `src/main/core/cita-plugin.ts` · `tests/t369-ver-en-plugin.test.ts` · `tests/e2e/t369-ver-en-plugin.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-05; entra con Armar, como cada versión; 1.9.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-29, ver en un plugin lo que nombra la IA (T-369, D-434, D-446):** cuando la IA nombra un modelo, un sonido o un punto de un mapa que muestra un plugin, en el chat o en una pregunta, ves su captura y un botón que abre el plugin justo ahí. Si está apagado, te lleva a prenderlo; si no está, no lo encuentra o todavía no sabe recibirlo, lo dice. En el celular se ve la captura. Los plugins que ya tienes andan igual; para abrirse en algo puntual, la IA de cada proyecto les suma un cambio chico, una vez (lo pide la novedad del framework). Lo comprobó otra IA (`evidencia/E-97.md`); no queda nada para tu ojo. Sigue lo que elijas en Q-552.
 **2026-12-23, la propuesta para que un plugin escriba (T-300; avance solo):** un plugin podría guardar cambios en la carpeta del proyecto que diga su ficha (mover un nodo de una pizarra y que la IA lo lea), solo archivos de datos y texto, sin escribir código ni tocar lo que Iridium lee, y sin pisar lo que la IA cambió. No está construido: espera que elijas en Q-552 si se suma el permiso y cómo se prende.
 **2026-12-23, comentar un plugin con F8 (T-300, D-387; avance solo):** todo plugin con código tiene **Comentar** en su cabecera (o F8). Señalas algo, escribes qué cambiar y queda como un comentario más de la Revisión del proyecto, con el plugin, el elemento y la captura; desde Revisión se vuelve a su sección. Anda sin tocar los plugins que ya tienes; si uno le pone nombre a lo suyo (`data-ref`, el nodo de una pizarra), el comentario dice cuál es. Lo comprobó otra IA (`evidencia/T-300.md`). Sigue proponer cómo un plugin escribe en una carpeta del proyecto.
 **2026-12-21, PG-I4 hecha: la parte de fondo con Node (T-294, D-373, D-375; avance solo):** un plugin con acceso completo y `"fondo": true` corre su `fondo.js` con Node entero en un proceso aparte («Iridium · <plugin>» en el Administrador de tareas, unos 100 MB), mientras su pantalla sigue encerrada. Arranca con el plugin, se corta al dormirse, recargarse, apagarse o cerrar Iridium, con todo lo que lanzó. Si se cuelga (10 s sin señales), no contesta en 30 s o se cae, cuenta como falla; a las tres, se apaga solo y Pedir arreglo nombra `fondo.js`. El ejemplo, «Sistema», muestra la memoria y el procesador al día cada 5 s. Lo comprobó otra IA (`evidencia/PG-I4.md`, 9 de 9 en la segunda vuelta): encontró que un programa lanzado por `cmd` quedaba suelto al recargarse; ya está arreglado y la prueba lo vigila. La guía del framework lo explica (`referencias/plugins.md` › La parte de fondo), con su novedad.
@@ -61,7 +62,7 @@
 - [x] Comentar un elemento de un plugin, como con F8, para que la IA lo resuelva (T-300, D-387)
 - [x] Proponer cómo un plugin escribe solo en una carpeta acotada del proyecto, y dejar la pregunta con tu visto bueno al permiso nuevo (T-300; `diseno-tecnico.md` › Escribir en una carpeta acotada)
 - [ ] Que un plugin escriba en esa carpeta, con el permiso que apruebes (T-300, Q-552, mediano, sola)
-- [ ] Ver un modelo 3D de un plugin desde la pregunta o el chat que lo nombra (T-369, D-434, mediano, sola)
+- [x] Ver un modelo 3D de un plugin desde la pregunta o el chat que lo nombra (T-369, D-434, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -102,6 +103,9 @@ Criterios, escritos antes de construir:
 8. Una cita mal escrita en una pregunta la marca el control y dice cómo se escribe; en el chat no rompe el mensaje.
 9. Una cita con código adentro (HTML, comillas, una ruta que sale del proyecto) llega al plugin como texto: no corre nada ni lee afuera de sus permisos.
 10. En el celular, en el chat y en la pregunta, se ve la captura sin el botón y sin restos de la cita.
+
+**Hecho (2026-12-29):** `core/cita-plugin.ts` lee la cita; el evento `ver` llega al plugin después de su `mostrar`; el chat, la Bandeja y el celular la muestran, y el control marca la que está mal en una pregunta (`diseno-tecnico.md` › Ver lo que nombra la IA). Informe del evaluador: `evidencia/E-97.md`. En la primera vuelta encontró que el celular dejaba escrita la ruta de la captura; arreglado, con su prueba.
+**Sin probar:** un teléfono y una IA de verdad. Una vez, la prueba del plugin viejo tardó 13 s en vez de 2; no se repitió en tres corridas y no se encontró la causa.
 
 ## Calidad (paso 8, 2026-12-04)
 **Historias.** PG-H1 a PG-H7 tienen su prueba desde PG-I1 y PG-I2 (`tests/plugins.test.ts`, `tests/plugins-codigo.test.ts`, `tests/e2e/pg1-plugins.spec.ts` y `pg2-plugins.spec.ts`); lo que solo se ve con el uso, en Q-389 y Q-390.

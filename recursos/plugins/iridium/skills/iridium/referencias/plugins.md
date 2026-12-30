@@ -135,7 +135,7 @@ export default function ($) {
 ## Mostrar lo que nombra la IA
 La IA puede nombrar en el chat o en una pregunta algo que muestra un plugin (un modelo 3D, un sonido, un lugar de un mapa, un nodo de una pizarra). Iridium lo muestra con su captura y un botón, «Ver La mochila en Modelos», que abre el plugin justo en eso (D-434). En el celular se ve solo la captura.
 
-**Cómo se cita:** un enlace a `plugin:<carpeta del plugin>/<qué mostrar>` y, después, en el mismo renglón, su captura por su ruta entre comillas invertidas:
+**Cómo se cita:** un enlace a `plugin:<carpeta del plugin>/<qué mostrar>` y, después, en el mismo renglón, su captura por su ruta entre comillas invertidas y entre paréntesis, pegada al enlace (así el celular muestra la captura sin dejar escrita la ruta):
 
 ```markdown
 [La mochila](plugin:modelos/mochila) (`evidencia/T-12/mochila.png`)
