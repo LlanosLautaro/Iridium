@@ -61,6 +61,7 @@ import {
   vaEnLugar,
 } from '../core/avance'
 import { LINEA_DEPENDENCIAS } from '../core/paralelo'
+import type { CosaPorRepartir, FrenoRepartir, ListaPorRepartir, PasoMirado } from '../core/repartir'
 import { gastoDeLosTamanos, planParaMedir, recordarMedidas, reservasDe } from '../core/tamanos'
 import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
 import { IaOcupada } from './conversacion'
@@ -203,6 +204,26 @@ export interface CopiasDelAvance {
   abrir: (proyecto: string, frente: string) => Promise<string>
   /** Terminó el paso de esa copia: se junta y, si quedó todo juntado, se borra. */
   cerrar: (carpeta: string) => Promise<void>
+}
+
+/** Lo leído de un proyecto que trabaja por encargos, para saber qué se podría repartir en él (PA-I21). */
+export interface LecturaParaRepartir {
+  ruta: string
+  nombre: string
+  /** Todo lo que falta en sus rutas, también lo que no se puede tomar. */
+  pasos: PasoMirado[]
+  /** Sus respuestas sin procesar; null si no hay. */
+  respuestas: RespuestasSolas | null
+  /** El frente de cada pregunta respondida, por su código. */
+  frenteDe: Record<string, { nombre: string; carpeta: string }>
+  /** Los comentarios de la Revisión abiertos. */
+  comentarios: { codigo: string; titulo: string; frente: { nombre: string; carpeta: string } | null }[]
+  revision: RevisionSola
+  alDia: AlDiaSolo | null
+  /** Lo que apagó el usuario, sin contar que un proyecto por encargos no lo toma el avance solo. */
+  apagados: AvanceApagado
+  /** Su conversación se usó fuera de Iridium hace poco. */
+  afuera: boolean
 }
 
 /** Las dos IA con que puede trabajar un paso (D-244). */
@@ -860,6 +881,209 @@ export class AvanceSolo {
     return [...porRuta.values()]
   }
 
+  /**
+   * Lo que se podría repartir en un proyecto que trabaja por encargos, y por qué no lo demás (PA-I21): el mismo cálculo
+   * con que el avance solo elige, sobre ese proyecto. No toma nada, no abre nada ni lee el uso de nuevo.
+   */
+  async paraRepartir(l: LecturaParaRepartir): Promise<ListaPorRepartir> {
+    const ajuste = await this.d.ajuste()
+    const sePueden = new Map<PasoMirado, PasoSolo>()
+    for (const x of l.pasos)
+      if (x.motivo === null && x.paso.tamano) sePueden.set(x, { ...x.paso, tamano: x.paso.tamano })
+    const fila = await this.fila(ajuste, null, true, {
+      apagados: l.apagados,
+      bandeja: l.respuestas ? [l.respuestas] : [],
+      pasos: [...sePueden.values()],
+      revisiones: [l.revision],
+      alDia: l.alDia ? [l.alDia] : [],
+    })
+    const { conCodex, esperaClaude, esperaCodex } = this.conQue(ajuste)
+    const { iaDe, reservasIa, reserva, libreCodex } = await this.medios(
+      // Con la revisión siempre, aunque esté vacía: así se sabe con qué IA va el proyecto.
+      { ...fila, revisiones: [l.revision] },
+      ajuste,
+      conCodex,
+      esperaCodex,
+    )
+    const ia = iaDe(l.ruta)
+    const conocido = this.d.usoActual()
+    const libreIa =
+      ia === 'codex'
+        ? esperaCodex
+          ? 0
+          : libreCodex
+        : esperaClaude
+          ? 0
+          : conocido
+            ? (disponible(conocido, ajuste, this.ahora()) ?? 0)
+            : 100
+    const freno = await this.frenoParaRepartir(l, ajuste, ia, libreIa)
+    // Sin nada de uso, eso frena a todo: cada cosa dice lo suyo, no cuánto le falta.
+    const libre = (freno?.motivo === 'sin-uso' ? 100 : libreIa) - reserva(ia)
+    // El orden: lo que elegiría, y después lo que elegiría sin eso.
+    const tomados = new Set(fila.tomados)
+    const orden = new Map<string, number>()
+    for (;;) {
+      const e = elegirPaso(
+        fila.bandeja,
+        fila.pasos,
+        libre,
+        ajuste,
+        tomados,
+        fila.revisiones,
+        fila.alDia,
+        () => reservasIa(ia),
+      )
+      if (!e) break
+      orden.set(claveDe(e), orden.size)
+      tomados.add(claveDe(e))
+    }
+    /** Por qué no entra una cosa, si su documento la deja. */
+    const porque = (c: Candidato): Pick<CosaPorRepartir, 'motivo' | 'detalle'> => {
+      if (c.motivo === 'apagado') return { motivo: 'apagado-aca' }
+      if (c.motivo) return { motivo: 'trabajando' }
+      if (orden.has(claveDe(c.e))) return { motivo: null }
+      return fila.tomados.has(claveDe(c.e)) ? { motivo: 'reciente' } : porTamano(tamanoDe(c.e))
+    }
+    const porTamano = (t: TamanoPaso): Pick<CosaPorRepartir, 'motivo' | 'detalle'> => {
+      if (!ajuste.tamanos.includes(t)) return { motivo: 'tamano' }
+      const pide = reservasIa(ia)[t]
+      return libre > pide
+        ? { motivo: null }
+        : {
+            motivo: 'uso',
+            detalle: `pide más de ${Math.round(pide)} % libre y hay ${Math.max(0, Math.round(libre))} %`,
+          }
+    }
+    const lugar = (e: Eleccion) => orden.get(claveDe(e)) ?? Number.MAX_SAFE_INTEGER
+    const comunes = { carpeta: '', codigos: [] as string[], toca: null }
+    const cosas: { orden: number; cosa: CosaPorRepartir }[] = []
+    const candidato = (tipo: Eleccion['tipo'], es: (e: Eleccion) => boolean = () => true) =>
+      fila.candidatos.find((c) => c.e.tipo === tipo && es(c.e))
+    const bandeja = candidato('bandeja')
+    // Cada respuesta por separado, aunque se tomen juntas: cada una es de un frente.
+    for (const q of bandeja ? (l.respuestas?.preguntas ?? []) : [])
+      cosas.push({
+        orden: -2,
+        cosa: {
+          ...comunes,
+          tipo: 'respuesta',
+          que: `Tu respuesta a ${q}`,
+          frente: l.frenteDe[q]?.nombre ?? null,
+          carpeta: l.frenteDe[q]?.carpeta ?? '',
+          tamano: 'chico',
+          de: `docs/respuestas/${q}.md`,
+          codigos: [q],
+          ...porque(bandeja as Candidato),
+        },
+      })
+    // El avance solo no mira los comentarios: van con las respuestas, que también son lo que dijo el usuario.
+    for (const c of l.comentarios)
+      cosas.push({
+        orden: -1,
+        cosa: {
+          ...comunes,
+          tipo: 'comentario',
+          que: `Tu comentario ${c.codigo}: ${c.titulo}`,
+          frente: c.frente?.nombre ?? null,
+          carpeta: c.frente?.carpeta ?? '',
+          tamano: 'chico',
+          de: `docs/revision/${c.codigo}.md`,
+          codigos: [c.codigo],
+          ...(apagado(l.apagados, l.ruta) ? { motivo: 'apagado-aca' as const } : porTamano('chico')),
+        },
+      })
+    for (const tipo of ['al-dia', 'revision'] as const) {
+      const c = candidato(tipo)
+      if (c)
+        cosas.push({
+          orden: lugar(c.e),
+          cosa: {
+            ...comunes,
+            tipo,
+            que: tipo === 'al-dia' ? TEXTO_AL_DIA : TEXTO_REVISION,
+            frente: null,
+            tamano: tamanoDe(c.e),
+            de:
+              tipo === 'al-dia'
+                ? 'las novedades del framework'
+                : 'docs/trabajo.md y las rutas de los frentes',
+            ...porque(c),
+          },
+        })
+    }
+    for (const x of l.pasos) {
+      const suyo = sePueden.get(x)
+      const c = suyo && candidato('paso', (e) => e.tipo === 'paso' && e.paso === suyo)
+      cosas.push({
+        orden: c ? lugar(c.e) : Number.MAX_SAFE_INTEGER,
+        cosa: {
+          tipo: 'paso',
+          que: x.paso.texto,
+          frente: x.paso.frente,
+          carpeta: x.paso.carpeta,
+          tamano: x.paso.tamano,
+          de: `${x.documento}, línea ${x.paso.linea}`,
+          codigos: x.codigos,
+          toca: x.toca,
+          ...(c ? porque(c) : { motivo: x.motivo, ...(x.detalle ? { detalle: x.detalle } : {}) }),
+        },
+      })
+    }
+    return {
+      freno,
+      cosas: cosas
+        .map((c, i) => ({ ...c, i }))
+        .sort((a, b) => a.orden - b.orden || a.i - b.i)
+        .map((c) => c.cosa),
+    }
+  }
+
+  /** Lo que ahora frena a todo un proyecto por encargos: lo mismo que frena al avance solo, sin tocar su espera. */
+  private async frenoParaRepartir(
+    l: LecturaParaRepartir,
+    ajuste: AjusteAvance,
+    ia: Ia,
+    libre: number,
+  ): Promise<ListaPorRepartir['freno']> {
+    if (this.d.quieto?.()) return { motivo: 'apagar' }
+    const { tuyas: _, ...sesiones } = await this.sesiones()
+    const porQue = porQueNoMira({
+      ajuste,
+      ahora: this.ahora(),
+      segundosSinUsar: this.d.segundosSinUsar(),
+      sinUsarS: this.d.sinUsarS ?? null,
+      ...sesiones,
+      uso: null,
+    })
+    const FRENOS: Record<NonNullable<typeof porQue>, FrenoRepartir> = {
+      apagado: 'apagado',
+      horario: 'horario',
+      lleno: 'lleno',
+      usando: 'usando-iridium',
+      tuyas: 'tuyas',
+      'sin-uso': 'sin-uso',
+    }
+    if (porQue)
+      return {
+        motivo: FRENOS[porQue],
+        ...(porQue === 'horario' && ajuste.horario
+          ? { detalle: `de ${ajuste.horario.desde} a ${ajuste.horario.hasta}` }
+          : {}),
+      }
+    const version = esperarVersion(this.version, {
+      enCamino: this.d.esperaActualizar?.() ?? false,
+      enCursoSuyos: this.enCurso.size,
+      ahora: this.ahora(),
+    })
+    if (version && 'espera' in version) return { motivo: 'actualizar' }
+    if (l.afuera) return { motivo: 'afuera' }
+    if (this.d.usadoEnIridium?.(l.ruta, null)) return { motivo: 'en-uso' }
+    if (libre <= 0) return { motivo: 'sin-uso' }
+    if (ia === 'claude' && !(await this.d.sesionLista().catch(() => true))) return { motivo: 'sin-sesion' }
+    return null
+  }
+
   /** No tomó: anota por qué para el enjambre (R-182). `freno` null y sin `esperan`, el tope lleno: no cuenta. */
   private no(
     freno: FrenoEnjambre | null,
@@ -914,15 +1138,22 @@ export class AvanceSolo {
     enjambre: number | null,
     /** Para la vista previa: también por qué no entra cada cosa que no entra (`candidatos`). */
     detallado = false,
+    /**
+     * Solo de un proyecto que trabaja por encargos, ya leído (PA-I21). Ahí cada frente trabaja en su copia: ni su chat
+     * respondiendo ni las copias de los encargos ocupan su carpeta (eso lo mira `core/repartir.ts`).
+     */
+    solo:
+      | (Pick<Fila, 'bandeja' | 'pasos' | 'revisiones' | 'alDia'> & { apagados: AvanceApagado })
+      | null = null,
   ): Promise<Fila> {
     const [apagados, bandeja, pasos, revisiones, alDia, datos, paralelo] = await Promise.all([
-      this.d.apagados(),
-      this.d.bandeja(),
-      this.d.pasos(),
-      this.d.revisiones?.() ?? Promise.resolve([]),
-      this.d.alDia?.().catch(() => []) ?? Promise.resolve([]),
+      solo ? solo.apagados : this.d.apagados(),
+      solo ? solo.bandeja : this.d.bandeja(),
+      solo ? solo.pasos : this.d.pasos(),
+      solo ? solo.revisiones : (this.d.revisiones?.() ?? Promise.resolve([])),
+      solo ? solo.alDia : (this.d.alDia?.().catch(() => []) ?? Promise.resolve([])),
       this.d.archivo.leer().catch(() => ({ momentos: [] as RenglonArranque[], revisados: [], medidas: [] })),
-      this.d.paralelo?.().catch(() => null) ?? Promise.resolve(null),
+      solo ? null : (this.d.paralelo?.().catch(() => null) ?? Promise.resolve(null)),
     ])
     const ahora = this.ahora()
     const tomados = new Set<string>()
@@ -946,7 +1177,8 @@ export class AvanceSolo {
       revisados.get(k)?.add(r.clave)
     }
     const revisadosDe = (ruta: string): ReadonlySet<string> => revisados.get(normal(ruta)) ?? new Set()
-    const enMarcha = new Set(this.d.enMarcha().map(normal))
+    const enMarcha = new Set(solo ? [] : this.d.enMarcha().map(normal))
+    const usado = (ruta: string) => !solo && (this.d.usadoEnIridium?.(ruta, enjambre) ?? false)
     const enCarpeta = new Map(
       [...this.enCurso].filter(([, t]) => !t.copia).map(([lugar, t]) => [normal(lugar), t] as const),
     )
@@ -1016,7 +1248,7 @@ export class AvanceSolo {
         lugares.set(
           k,
           lugarDe({
-            usado: this.d.usadoEnIridium?.(ruta, enjambre) ?? false,
+            usado: usado(ruta),
             carpeta: delAvance ? { avance: delAvance.frente || null } : enMarcha.has(k) ? 'tuya' : 'libre',
             copiaTrabajando: copiaTrabajando.has(k),
             frentesEnParalelo: ajuste.frentesEnParalelo,
@@ -1105,7 +1337,7 @@ export class AvanceSolo {
         ? 'apagado'
         : trabajaElAvance.has(k) || copiaTrabajando.has(k)
           ? 'trabajando'
-          : (this.d.usadoEnIridium?.(ruta, enjambre) ?? false) || enMarcha.has(k)
+          : usado(ruta) || enMarcha.has(k)
             ? 'usando'
             : // Con sus frentes apagados uno por uno, también apagado.
               pasos.filter((x) => normal(x.ruta) === k).every((x) => apagado(apagados, x.ruta, x.carpeta)) &&

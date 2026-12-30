@@ -119,11 +119,13 @@ import {
   novedadesEnTexto,
   type RolEncargos,
   textoDeFrentes,
+  textoParaRepartir,
   textosDe,
 } from '../core/encargos-textos'
 import type { PapeleraSinLugar } from '../core/papelera'
 import type { Copia } from '../core/paralelo'
 import { motoresAjenos, type Proceso } from '../core/programas'
+import { conLosEncargos, type ListaPorRepartir } from '../core/repartir'
 import type { FinDeTrabajo } from '../core/sonido'
 import { cambiadosDesde, commitDe, mismaRuta, sinGuardar } from '../infra/copias'
 import { ArchivoEncargos } from '../infra/encargos'
@@ -232,6 +234,8 @@ export interface DependenciasEncargos {
   alSoltar?: (proyecto: string) => void
   /** Cambiaron los programas de los encargos que corren (T-348). */
   alCambiarProgramas?: (programas: ProgramaEnMarcha[]) => void
+  /** Lo que el avance solo tomaría en ese proyecto y por qué no lo demás (PA-I21); null si no se pudo leer. */
+  paraRepartir?: (proyecto: string) => Promise<ListaPorRepartir | null>
   /** Cambió algo de los encargos: lo que muestran Frentes e Inicio (T-353). */
   alCambiar?: () => void
   registrar?: (texto: string) => void
@@ -1367,7 +1371,7 @@ export class Encargos {
     }
     // La que tuvo por una orden que ya terminó se suelta antes: si no, lo que pida ahora contaría con ella.
     await this.soltarSola(q)
-    if (h === 'frentes_ver') return rol === 'chat' ? this.ver(carpeta) : no('Es del chat del proyecto.')
+    if (h === 'frentes_ver') return rol === 'chat' ? this.ver(carpeta, args) : no('Es del chat del proyecto.')
     if (h === 'encargo') return rol === 'chat' ? this.encargo(carpeta, args) : no('Es del chat del proyecto.')
     if (h === 'encargo_cerrar')
       return rol === 'frente' ? this.cerrarEncargo(q, args) : no('La usa el frente que hace el encargo.')
@@ -1389,7 +1393,30 @@ export class Encargos {
     return hay.filter((x) => x.isDirectory()).map((x) => x.name)
   }
 
-  private async ver(proyecto: string): Promise<Respuesta> {
+  /**
+   * Lo que se podría repartir solo en un proyecto y por qué no lo demás (PA-I21); null si no trabaja por encargos o no se
+   * pudo leer. Solo mira: no deja encargos ni pone la cola en marcha.
+   */
+  async paraRepartir(proyecto: string): Promise<ListaPorRepartir | null> {
+    if ((await this.rol(proyecto)) !== 'chat') return null
+    const lista = await this.d.paraRepartir?.(proyecto)
+    if (!lista) return null
+    const d = await this.leer()
+    const s = await this.situacionVista(d)
+    const abiertos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto) && !terminado(e))
+    const tocan = [...new Set(lista.cosas.flatMap((c) => c.toca ?? []))]
+    const deAUno = new Set(s.deAUno)
+    for (const e of abiertos)
+      for (const r of enComun(loQueCambia(e), tocan))
+        if (await vaDeAUno(proyecto, r)) deAUno.add(claveDeRuta(proyecto, r))
+    return conLosEncargos(lista, d, proyecto, { ...s, deAUno })
+  }
+
+  private async ver(proyecto: string, args: Record<string, unknown>): Promise<Respuesta> {
+    if (args.repartir === true) {
+      const lista = await this.paraRepartir(proyecto)
+      return lista ? si(textoParaRepartir(lista)) : no('No se pudieron leer los documentos del proyecto.')
+    }
     await this.mirar()
     return si(await this.comoEstan(proyecto))
   }

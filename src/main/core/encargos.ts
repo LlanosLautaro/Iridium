@@ -683,7 +683,7 @@ function trabaDelPedido(d: DatosEncargos, q: Quien, p: Pedido, s: Situacion): st
 }
 
 /** Los que ya no dejan arrancar a otro que se pisa: en marcha, o con su IA o su copia todavía en movimiento. */
-const ocupaLugar = (e: Encargo, s: Situacion): boolean => enMarcha(e) || s.respondiendo.has(e.id)
+export const ocupaLugar = (e: Encargo, s: Situacion): boolean => enMarcha(e) || s.respondiendo.has(e.id)
 
 /** Por qué uno de la cola todavía no arranca, sin mirar el lugar ni el uso; null si puede. */
 function trabaDeLaCola(

@@ -12,6 +12,7 @@ import type {
   PasoCamino,
   PreguntaMapa,
   PreguntaNueva,
+  TamanoPaso,
 } from '../../compartido/puente'
 import { conHitos, nombreDelHito, type TipoProyecto } from '../../compartido/tipos-proyecto'
 import { MIRAR_QUIETOS_CADA_MS, type PasoSolo, type RevisionSola } from '../core/avance'
@@ -30,6 +31,7 @@ import {
   nombreDeModulo,
   type PasoLeido,
 } from '../core/mapa'
+import type { MotivoPaso, PasoMirado } from '../core/repartir'
 import { leerRuta, listasDelMapa, origenDeFrente, type PasoRuta, textoSinCodigos } from '../core/ruta'
 import {
   construyeAntes,
@@ -79,10 +81,6 @@ function esperasDe(d: DocumentosProyecto, preguntas: PreguntaNueva[]): Esperas {
     sinProcesar: new Set(respondidas.map((x) => x.pregunta.codigo)),
   }
 }
-
-/** Si alguna de estas preguntas frena el paso: el avance solo no lo toma. */
-const frenado = (codigos: readonly string[], e: Esperas) =>
-  codigos.some((q) => e.abiertas.has(q) || e.sinProcesar.has(q))
 
 /** El documento de un hito tal como lo nombra la tabla, si existe: `04-ux.md` → `docs/04-ux.md`. */
 function documentoDe(d: DocumentosProyecto, nombre: string | null): string | null {
@@ -439,40 +437,57 @@ export function pasosSolos(
   proyecto: { ruta: string; nombre: string },
   tipo: TipoProyecto = 'app',
 ): PasoSolo[] {
+  return pasosMirados(d, preguntas, proyecto, tipo).flatMap((x) =>
+    x.motivo === null && x.paso.tamano ? [{ ...x.paso, tamano: x.paso.tamano }] : [],
+  )
+}
+
+/**
+ * Todos los pasos sin hacer de un proyecto, en ese mismo orden, cada uno con por qué no se puede tomar o null si se
+ * puede (PA-I21). El avance solo se queda con los que se pueden: es la misma cuenta, así la lista nunca dice otra cosa.
+ */
+export function pasosMirados(
+  d: DocumentosProyecto,
+  preguntas: PreguntaNueva[],
+  proyecto: { ruta: string; nombre: string },
+  tipo: TipoProyecto = 'app',
+): PasoMirado[] {
   const mapa = mapaDe(d, preguntas, tipo)
   if (mapa.tipo !== 'mapa') return []
   const esperas = esperasDe(d, preguntas)
-  const r: PasoSolo[] = []
+  const r: PasoMirado[] = []
   const estado = d.texto(ESTADO) ?? ''
   // Antes de operación (T-165): primero los pasos de la ruta del hito en curso, que cuenta como el frente en curso.
   if (conHitos(tipo)) r.push(...pasosDelHitoEnCurso(d, estado, esperas, proyecto))
   const hito = conHitos(tipo) ? hitoDelProyecto(estado) : null
   for (const f of mapa.frentes) {
-    if (f.estado === 'en pausa' || f.error) continue
+    if (f.error) continue
     const texto = d.texto(f.documento)
     const ruta = texto ? leerRuta(texto) : null
     if (!texto || !ruta) continue
     // Un frente que se adelanta al proyecto no se toma (el control lo marca): su paso espera el hito.
-    if (pasoAdelantado(texto, hito)) continue
+    const adelantado = pasoAdelantado(texto, hito)
+    const delFrente: PorQuePaso | null =
+      f.estado === 'en pausa'
+        ? { motivo: 'pausa' }
+        : adelantado
+          ? { motivo: 'hito', detalle: `el frente va adelantado (${adelantado})` }
+          : null
     const fecha = leerGuia(texto)?.actualizado
     const actualizado = fecha ? new Date(`${fecha}T00:00:00`).getTime() : null
     // La ruta va en orden (D-243): del camino solo entra el primer paso que se puede tomar, con sus ramas; si no, lo
     // chico (la calidad, al final) se tomaría antes que lo mediano que tiene que estar hecho primero.
-    let tomoDelCamino = false
-    const juntar = (pasos: PasoRuta[], camino: boolean) => {
-      for (const p of pasos) {
-        const puede =
-          p.marca === 'viene' &&
-          p.sola &&
-          p.tamano &&
-          !frenado(p.preguntas, esperas) &&
-          !construyeAntes(p, hito)
-        if (camino && puede) {
-          if (tomoDelCamino) continue
-          tomoDelCamino = true
-        }
-        if (puede && p.tamano)
-          r.push({
+    mirarCamino(
+      ruta.pasos,
+      (p) =>
+        delFrente ??
+        porQueNoSePuede(p, p.preguntas, esperas) ??
+        (construyeAntes(p, hito)
+          ? { motivo: 'hito', detalle: 'construye, y eso empieza en el hito 7' }
+          : null),
+      (p, porque) =>
+        r.push({
+          paso: {
             ruta: proyecto.ruta,
             proyecto: proyecto.nombre,
             frente: f.nombre,
@@ -482,22 +497,19 @@ export function pasosSolos(
             linea: p.linea,
             enCurso: f.estado === 'en curso',
             actualizado,
-          })
-        juntar(p.ramas, false)
-      }
-    }
-    juntar(ruta.pasos, true)
-  }
-  for (const i of nucleoAbierto(d))
-    if (
-      i.sola &&
-      i.tamano &&
-      !frenado(
-        [...`${i.titulo} ${i.texto}`.matchAll(/\bQ-\d+\b/g)].map((m) => m[0]),
-        esperas,
-      )
+          },
+          documento: f.documento,
+          codigos: codigosDe(p),
+          toca: f.toca,
+          motivo: null,
+          ...porque,
+        }),
     )
-      r.push({
+  }
+  for (const i of nucleoAbierto(d)) {
+    const nombra = [...`${i.titulo} ${i.texto}`.matchAll(/\bQ-\d+\b/g)].map((m) => m[0])
+    r.push({
+      paso: {
         ruta: proyecto.ruta,
         proyecto: proyecto.nombre,
         frente: 'Núcleo',
@@ -508,8 +520,62 @@ export function pasosSolos(
         enCurso: false,
         actualizado: i.fecha ? new Date(`${i.fecha}T00:00:00`).getTime() : null,
         codigo: i.codigo,
-      })
+      },
+      documento: TRABAJO,
+      codigos: [i.codigo],
+      toca: null,
+      motivo: null,
+      ...porQueNoSePuede(i, nombra, esperas),
+    })
+  }
   return r
+}
+
+type PorQuePaso = Pick<PasoMirado, 'detalle'> & { motivo: MotivoPaso }
+
+/** Por qué un paso sin hacer no lo puede tomar el avance solo, por lo que dice su línea; null si puede. */
+function porQueNoSePuede(
+  p: { sola: boolean; tamano: TamanoPaso | null; depende?: boolean },
+  nombra: readonly string[],
+  e: Esperas,
+): PorQuePaso | null {
+  const abierta = nombra.find((q) => e.abiertas.has(q))
+  if (abierta) return { motivo: 'pregunta', detalle: abierta }
+  const sinProcesar = nombra.find((q) => e.sinProcesar.has(q))
+  if (sinProcesar) return { motivo: 'respuesta', detalle: sinProcesar }
+  if (!p.sola && p.depende) return { motivo: 'depende' }
+  if (!p.tamano) return { motivo: 'sin-tamano' }
+  return p.sola ? null : { motivo: 'no-sola' }
+}
+
+const codigosDe = (p: PasoRuta) => [...p.trabajo, ...(p.iteracion ? [p.iteracion] : [])]
+
+/**
+ * Recorre lo que falta de un camino. Los pasos van en orden (D-243): del camino se puede tomar solo el primero, con sus
+ * ramas; los que siguen esperan a que esté hecho.
+ */
+function mirarCamino(
+  pasos: readonly PasoRuta[],
+  porQueNo: (p: PasoRuta) => PorQuePaso | null,
+  sumar: (p: PasoRuta, porque: PorQuePaso | null) => void,
+): void {
+  let primero: PasoRuta | null = null
+  /** `despues`: el paso del camino del que cuelgan espera su turno, y ellas con él. */
+  const juntar = (de: readonly PasoRuta[], camino: boolean, despues: PorQuePaso | null) => {
+    for (const p of de) {
+      let espera = despues
+      if (p.marca === 'viene') {
+        const porque = porQueNo(p)
+        if (camino && !porque) {
+          if (primero) espera = { motivo: 'orden', detalle: primero.texto }
+          else primero = p
+        }
+        sumar(p, porque ?? espera)
+      }
+      juntar(p.ramas, false, espera)
+    }
+  }
+  juntar(pasos, true, null)
 }
 
 /**
@@ -537,26 +603,17 @@ function pasosDelHitoEnCurso(
   estado: string,
   esperas: Esperas,
   proyecto: { ruta: string; nombre: string },
-): PasoSolo[] {
-  const r: PasoSolo[] = []
+): PasoMirado[] {
+  const r: PasoMirado[] = []
   for (const h of rutasDeHitos(d, estado)) {
     if (!h.ruta) continue
-    let tomoDelCamino = false
-    const juntar = (pasos: PasoRuta[], camino: boolean) => {
-      for (const p of pasos) {
-        // El visto bueno del portón nunca, aunque diga `sola` por error (el control lo marca): es del usuario.
-        const puede =
-          p.marca === 'viene' &&
-          p.sola &&
-          p.tamano &&
-          !esVistoBueno(p.texto) &&
-          !frenado(p.preguntas, esperas)
-        if (camino && puede) {
-          if (tomoDelCamino) continue
-          tomoDelCamino = true
-        }
-        if (puede && p.tamano)
-          r.push({
+    mirarCamino(
+      h.ruta.pasos,
+      // El visto bueno del portón nunca, aunque diga `sola` por error (el control lo marca): es del usuario.
+      (p) => (esVistoBueno(p.texto) ? { motivo: 'visto-bueno' } : porQueNoSePuede(p, p.preguntas, esperas)),
+      (p, porque) =>
+        r.push({
+          paso: {
             ruta: proyecto.ruta,
             proyecto: proyecto.nombre,
             frente: `Hito ${h.numero} — ${h.nombre}`,
@@ -567,11 +624,14 @@ function pasosDelHitoEnCurso(
             enCurso: true,
             actualizado: null,
             hito: { numero: h.numero, nombre: h.nombre, documento: h.documento, paso: p.texto },
-          })
-        juntar(p.ramas, false)
-      }
-    }
-    juntar(h.ruta.pasos, true)
+          },
+          documento: h.documento,
+          codigos: codigosDe(p),
+          toca: null,
+          motivo: null,
+          ...porque,
+        }),
+    )
   }
   return r
 }

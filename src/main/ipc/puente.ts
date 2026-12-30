@@ -138,6 +138,7 @@ import {
   sacar as sacarDeTienda,
   subirVersionNueva,
 } from '../app/publicar-tienda'
+import { leerParaRepartir } from '../app/repartir'
 import { Comentarios } from '../app/revision/comentarios'
 import { VigiaSincronia } from '../app/sincronia'
 import { leerSeccionSkills, proyectosConFramework, skillsDelProyecto } from '../app/skills'
@@ -184,6 +185,7 @@ import { temaParaMascota } from '../core/mascota'
 import { leerMetadatos } from '../core/metadatos'
 import { frenteHecho, lugarDeCopia } from '../core/paralelo'
 import { RecuerdoTarjetas } from '../core/recuerdo-tarjetas'
+import type { ListaPorRepartir } from '../core/repartir'
 import { sinApilar } from '../core/salud'
 import {
   INSTRUCCION_CARPETA_SIMPLE,
@@ -1922,9 +1924,11 @@ export function registrarPuente(s: Servicios): Puente {
   // Los encargos (En paralelo, parte 7; T-339, D-414): en los proyectos que lo tienen prendido, los frentes preparan a la
   // vez y entran de a uno a la carpeta y al motor. Sin ninguno prendido, no hace nada.
   const conEncargos = async () => (await s.config.leer()).porEncargos.map((x) => x.ruta)
+  let paraRepartir: (ruta: string) => Promise<ListaPorRepartir | null> = async () => null
   encargos =
     paralelo && s.copias
       ? new Encargos({
+          paraRepartir: (ruta) => paraRepartir(ruta),
           datos: s.copias,
           proyectos: conEncargos,
           paralelo,
@@ -2253,16 +2257,19 @@ export function registrarPuente(s: Servicios): Puente {
     return candidatosDe(libres, {
       enMarcha: () => conversaciones.enMarcha(),
       usadaAfuera: (ruta) => conversaciones.usadaAfuera(ruta),
-      pendientes: async (ruta) => {
-        const p = await pendientes.proyecto(ruta)
-        return p.tipo === 'ok' ? p.pendientes : null
-      },
-      fechaRespuesta: (ruta, codigo) =>
-        stat(join(ruta, 'docs', 'respuestas', `${codigo}.md`)).then(
-          (e) => e.mtimeMs,
-          () => null,
-        ),
+      ...susRespuestas,
     })
+  }
+  const susRespuestas = {
+    pendientes: async (ruta: string) => {
+      const p = await pendientes.proyecto(ruta)
+      return p.tipo === 'ok' ? p.pendientes : null
+    },
+    fechaRespuesta: (ruta: string, codigo: string) =>
+      stat(join(ruta, 'docs', 'respuestas', `${codigo}.md`)).then(
+        (e) => e.mtimeMs,
+        () => null,
+      ),
   }
 
   // El arranque del período de 5 horas (frente Arranque, D-149): espera el próximo momento y arranca como Nueva.
@@ -2479,6 +2486,36 @@ export function registrarPuente(s: Servicios): Puente {
     detener: async (lugar) => conversaciones.detener(await conversacionDe(lugar)),
   })
   enjambreActivo = () => avance.enjambreActivo
+  // La lista de lo que se podría repartir en un proyecto por encargos (PA-I21): solo se lee, no se lanza nada.
+  paraRepartir = async (ruta) => {
+    const lista = await listaDelAvance()
+    const t = lista.tipo === 'lista' ? lista.proyectos.find((x) => mismaRuta(x.ruta, ruta)) : undefined
+    if (!t || t.archivado || t.framework === null || t.framework === 'viejo') return null
+    const [documentos, preguntas, afuera, comentariosAbiertos, config, respuestas] = await Promise.all([
+      docs.de(t.ruta),
+      leerPreguntasAbiertas(t.ruta),
+      conversaciones.usadaAfuera(t.ruta),
+      comentarios.losAbiertos(t.ruta),
+      s.config.leer(),
+      // Con su chat respondiendo también: es él quien pide la lista.
+      candidatosDe([t], { enMarcha: () => [], usadaAfuera: async () => false, ...susRespuestas }),
+    ])
+    const proyecto = { ruta: t.ruta, nombre: t.nombre }
+    const novedades = typeof t.framework === 'object' ? (t.framework.novedades ?? []) : []
+    return avance.paraRepartir(
+      leerParaRepartir({
+        proyecto,
+        tipo: t.tipo,
+        documentos,
+        preguntas,
+        respuestas: respuestas[0] ?? null,
+        comentarios: comentariosAbiertos,
+        alDia: novedades.length > 0 ? { ...proyecto, novedades } : null,
+        apagados: config.avanceApagado,
+        afuera,
+      }),
+    )
+  }
   // El enjambre (T-197, D-284): **Enjambre** en Proyectos lo lanza y lo termina, con un cartel que confirma (Q-419).
   ipcMain.handle(CANALES.enjambre, () => avance.estadoEnjambre())
   ipcMain.handle(CANALES.enjambreVista, () => avance.vista())

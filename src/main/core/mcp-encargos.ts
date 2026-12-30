@@ -17,8 +17,19 @@ const VER = {
   title: 'Ver los encargos y los turnos',
   description:
     'Los encargos abiertos de este proyecto, qué espera cada uno, quién tiene la carpeta, el motor y las pruebas, los ' +
-    'últimos que terminaron con su resumen y los nombres de los frentes. Mírala antes de dejar un encargo.',
-  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    'últimos que terminaron con su resumen y los nombres de los frentes. Mírala antes de dejar un encargo. Con ' +
+    '`repartir`, en su lugar, lo que Iridium podría repartir solo y por qué no lo demás: úsala si el usuario pregunta ' +
+    'qué se podría hacer sin él o por qué algo no avanza.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      repartir: {
+        type: 'boolean',
+        description: 'Con true, la lista de lo que se podría repartir. No reparte nada.',
+      },
+    },
+    additionalProperties: false,
+  },
   annotations: { readOnlyHint: true, openWorldHint: false },
 }
 

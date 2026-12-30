@@ -19,6 +19,7 @@ import {
   turnosDe,
 } from './encargos'
 import { comoHacerLugar } from './papelera'
+import { type CosaPorRepartir, type ListaPorRepartir, porQueNo } from './repartir'
 
 export type HerramientaEncargos = 'frentes_ver' | 'encargo' | 'turno' | 'correr' | 'encargo_cerrar'
 /** Quién usa las herramientas: el chat del proyecto o la IA de un frente con su encargo. */
@@ -308,6 +309,41 @@ export function textoDeFrentes(
   partes.push(
     frentes.length ? `Los frentes del proyecto: ${lista(frentes)}.` : 'El proyecto todavía no tiene frentes.',
   )
+  return partes.join('\n\n')
+}
+
+/** Cuántas cosas entran en la lista: una ruta larga no puede llenar la conversación. */
+const TOPE_LISTA = 40
+
+/** `frentes_ver` con `repartir` (PA-I21): lo que Iridium podría repartir solo y por qué no lo demás. */
+export function textoParaRepartir(l: ListaPorRepartir): string {
+  const cosa = (c: CosaPorRepartir) =>
+    `«${c.que}» (${[c.frente ?? 'sin frente', c.tamano ?? 'sin tamaño'].join(', ')}; de ${c.de})`
+  const listaDe = (cs: readonly CosaPorRepartir[], linea: (c: CosaPorRepartir, i: number) => string) =>
+    [
+      ...cs.slice(0, TOPE_LISTA).map(linea),
+      ...(cs.length > TOPE_LISTA ? [`Y ${cs.length - TOPE_LISTA} más, en las rutas de sus frentes.`] : []),
+    ].join('\n')
+  const freno = l.freno
+  const entran = l.cosas.filter((c) => c.motivo === (freno?.motivo ?? null))
+  const afuera = l.cosas.filter((c) => !entran.includes(c))
+  const partes = [
+    'Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte ' +
+      'nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.',
+  ]
+  const numerada = listaDe(entran, (c, i) => `${i + 1}. ${cosa(c)}`)
+  if (freno)
+    partes.push(
+      `Ahora no repartiría nada: ${porQueNo(freno)}.${entran.length ? ` Cuando eso pase, iría en este orden:\n${numerada}` : ''}`,
+    )
+  else
+    partes.push(
+      entran.length ? `Podría repartir, en este orden:\n${numerada}` : 'No hay nada para repartir ahora.',
+    )
+  if (afuera.length)
+    partes.push(
+      `Lo que queda afuera y por qué:\n${listaDe(afuera, (c) => `- ${cosa(c)}: ${c.motivo ? porQueNo({ motivo: c.motivo, ...(c.detalle ? { detalle: c.detalle } : {}) }) : ''}.`)}`,
+    )
   return partes.join('\n\n')
 }
 
