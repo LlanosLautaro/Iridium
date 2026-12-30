@@ -7,7 +7,7 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-30
 
-**Qué está probado:** nada se midió en un juego propio. «El equipo cuenta» lo dicen quienes hicieron el juego; «la prensa» o «la wiki», terceros; «en el código» es algo que leímos en el programa publicado; **deducción:** es nuestro. La materia de la que cuelga es [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md): ahí están la escala del viento y la cuenta del trueno. Cómo se ven las partículas, en [Efectos visuales](juegos/efectos-visuales.md); las capas de sonido, en [El sonido](juegos/sonido.md); el aviso de una tormenta y su miedo, en [Sonido, clima y peligro](juegos/sonido-y-tension.md).
+**Qué está probado:** nada se midió en un juego propio. «El equipo cuenta» lo dicen quienes hicieron el juego; «la prensa» o «la wiki», terceros; «en el código» es algo que leímos en el programa publicado; **deducción:** es nuestro. La materia de la que cuelga es [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md): ahí están la escala del viento y la cuenta del trueno. Mojar, secar y la nieve, en [La lluvia y la nieve](juegos/lluvia-y-nieve.md). Cómo se ven las partículas, en [Efectos visuales](juegos/efectos-visuales.md); las capas de sonido, en [El sonido](juegos/sonido.md); el aviso de una tormenta y su miedo, en [Sonido, clima y peligro](juegos/sonido-y-tension.md).
 
 ## En corto
 - **Un solo viento** mueve todo: dirección y fuerza, de donde leen plantas, ropa, humo, lluvia, agua y sonido.
@@ -183,7 +183,6 @@ En los tres, la distancia sorteada tiene que elegir además el sonido y el brill
 - Con una sola fuente: casi todos los datos de cada juego, la definición de ráfaga y el reparo.
 
 ## Temas que faltan
-- **Lluvia y nieve:** acumular, mojar, secar; casos: llover bajo techo, huellas.
 - **Niebla:** cuánto tapa y a quién; casos: un frente que llega.
 - **Mar con temporal:** olas, barco y rayos sobre el agua; casos: un velero, un bote.
 - **Plantas al viento:** casos: un campo de pasto, un árbol caído por una ráfaga.

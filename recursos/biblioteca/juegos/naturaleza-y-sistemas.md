@@ -95,6 +95,7 @@ La fuerza se cuenta con la **escala de Beaufort**, que la describe [por lo que s
 - **Para que llegue nieve al suelo** lo normal es que [el aire no pase de 0 °C en todo el camino](https://www.weather.gov/ama/WinterPrecipTypes), con excepciones; si hay una capa tibia se vuelve aguanieve, o lluvia que se congela al tocar.
 - **Lo mojado sigue mojado:** al parar, los charcos [duran más que el resto y no todo seca igual](https://seblagarde.wordpress.com/2012/12/10/observe-rainy-world/); las paredes casi no se mojan.
 - **Niebla** es, para el Met Office, [una nube al ras del suelo que deja ver menos de 1000 m](https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/fog) (densa, menos de 100). Las hay de noche despejada y sin viento, de valle y de aire húmedo sobre algo frío: ponerla ahí la hace creíble.
+- **A fondo** la lluvia y la nieve (dibujar, mojar, secar, huellas, reglas): [La lluvia y la nieve](juegos/lluvia-y-nieve.md).
 
 ### Tormenta y trueno
 - **El trueno llega tarde** porque la luz se ve al instante y el sonido tarda [unos 3 segundos por kilómetro](https://www.noaa.gov/jetstream/learning-lesson-determining-distance-to-thunderstorm) (5 por milla). Es una aproximación: la velocidad del sonido cambia con la temperatura (misma página).
@@ -270,7 +271,6 @@ Tynan Sylvester, autor de *RimWorld*, sostiene que [lo que no llega a la cabeza 
 - **¿El azar que hace daño sin que el jugador lo controle?** Mathijs de Jonge, de Guerrilla, [sacó los rayos al azar de *Horizon* porque parecían injustos](https://www.gamesradar.com/horizon-zero-dawns-weather-system-nearly-had-random-lightning-strikes-but-it-just-felt-unfair): no había control y de golpe había mucho daño. Lévesque sostiene que, con el fuego de *Far Cry 2*, [la falta de control puede ser buena](https://gamedeveloper.com/game-platforms/interview-how-i-far-cry-2-i-s-fire-fuels-spreads), aunque el jugador quede rodeado por su propio incendio. **Deducción:** pesa que el fuego lo empieza el jugador y el rayo no.
 
 ## Temas que faltan
-- **Lluvia y nieve:** acumular, mojar, secar, resbalar, huellas. Casos: charcos, nevar en una montaña, llover bajo techo.
 - **Niebla y nubes:** formación, visión de jugadores y enemigos. Casos: un valle al amanecer.
 - **Día, noche y estaciones:** escala de tiempo, sol, luna, calendario y eventos. Casos: un juego de granja, una noche polar, un reloj real en el celular.
 - **Temperatura y cuerpo:** frío, calor, abrigo y refugio. Casos: una ventisca.
