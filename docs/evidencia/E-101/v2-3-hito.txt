@@ -1,0 +1,25 @@
+=== La ruta del hito 7
+- [ ] Armar el esqueleto (mediano, depende; después de T-8)
+- [ ] Los tonos (chico, depende; después de T-7)
+- [ ] Pulir (chico, sola)
+- [ ] Tu visto bueno del portón
+
+=== La ruta de Mapa
+- [ ] El diseño del tablero (mediano, depende; cuando el proyecto llegue al hito 5)
+- [ ] Lanzarlo (chico, depende; cuando el proyecto llegue al hito 9)
+
+=== La lista (el proyecto está en el hito 7)
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+2. «Pulir (hito 7)» (Hito 7 — Construcción, chico; de docs/07-construccion.md, línea 6)
+3. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «Armar el esqueleto (hito 7)» (Hito 7 — Construcción, mediano; de docs/07-construccion.md, línea 4): depende de otra cosa: después de T-8 «Guardar partidas».
+- «Los tonos (hito 7)» (Hito 7 — Construcción, chico; de docs/07-construccion.md, línea 5): lo que esperaba ya pasó (después de T-7 «El plano del puente»); falta que la IA lo anote en su ruta.
+- «Tu visto bueno del portón (hito 7)» (Hito 7 — Construcción, sin tamaño; de docs/07-construccion.md, línea 7): es tu visto bueno: lo das tú.
+- «El diseño del tablero» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): lo que esperaba ya pasó (cuando el proyecto llegue al hito 5); falta que la IA lo anote en su ruta.
+- «Lanzarlo» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): depende de otra cosa: cuando el proyecto llegue al hito 9.
+

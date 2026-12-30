@@ -45,6 +45,18 @@ Seguir.
 const frente = (n: string, mas = '') =>
   `# Estado del módulo: ${n}\n\n## Ruta\n- [ ] Lo que sigue de ${n} (chico, sola)\n${mas}`
 const COMENTARIO = '# R-3 — Más grande\n\n**Estado:** abierto\n\n## Comentario\nMás grande\n'
+// Entero: con un ajuste a medias, Iridium lo toma como apagado y la prueba no diría nada.
+const avance = {
+  prendido: true,
+  horario: null,
+  minutosSinUsar: 10,
+  libre: 0,
+  semana: 100,
+  tamanos: ['chico', 'mediano', 'grande'],
+  // Estas pruebas son las del avance solo de antes de En paralelo: uno a la vez y solo sin usar Iridium (D-229 › 2).
+  aLaVez: 1,
+  soloSinUsar: true,
+}
 const git = (en: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
 
@@ -119,10 +131,7 @@ test.beforeEach(async () => {
   git(alfa, 'config', 'user.name', 'Prueba')
   git(alfa, 'add', '-A')
   git(alfa, 'commit', '-m', 'primero')
-  await writeFile(
-    join(datos, 'config.json'),
-    JSON.stringify({ version: 1, raiz, avanceSolo: { prendido: true } }),
-  )
+  await writeFile(join(datos, 'config.json'), JSON.stringify({ version: 1, raiz, avanceSolo: avance }))
 })
 
 test.afterEach(async () => {
@@ -148,6 +157,7 @@ test('la lista sale de los documentos, sigue lo que pasa y no reparte nada', asy
   ).toMatchObject({ tipo: 'ok' })
 
   const l = await lista(app, alfa)
+  expect(l).not.toContain('apagado en Ajustes')
   expect(l).toContain('1. «Tu respuesta a Q-4» (Armas, chico; de docs/respuestas/Q-4.md)')
   expect(l).toContain('2. «Tu comentario R-3: Más grande» (sin frente, chico; de docs/revision/R-3.md)')
   expect(l).toContain('«Lo que sigue de Armas» (Armas, chico; de docs/modulos/armas/estado.md, línea 4)')

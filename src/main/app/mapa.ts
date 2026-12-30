@@ -33,14 +33,13 @@ import {
 } from '../core/mapa'
 import type { MotivoPaso, PasoMirado } from '../core/repartir'
 import {
-  esperaDeDepende,
   iteracionesHechas,
   leerRuta,
   listasDelMapa,
   motivoDeDepende,
   origenDeFrente,
   type PasoRuta,
-  type RutaLeida,
+  soloLoQueNombra,
   textoSinCodigos,
 } from '../core/ruta'
 import {
@@ -471,6 +470,7 @@ export function pasosMirados(
   if (conHitos(tipo)) r.push(...pasosDelHitoEnCurso(d, estado, esperas, proyecto))
   const hito = conHitos(tipo) ? hitoDelProyecto(estado) : null
   const trabajos = new Map(leerTrabajo(d.texto(TRABAJO) ?? '').items.map((i) => [i.codigo, i]))
+  const hechas = iteracionesDeTodos(d)
   for (const f of mapa.frentes) {
     if (f.error) continue
     const texto = d.texto(f.documento)
@@ -486,7 +486,7 @@ export function pasosMirados(
           : null
     const fecha = leerGuia(texto)?.actualizado
     const actualizado = fecha ? new Date(`${fecha}T00:00:00`).getTime() : null
-    const depende = queEspera(texto, ruta, trabajos, hito)
+    const depende = queEspera(texto, trabajos, hechas, hito)
     // La ruta va en orden (D-243): del camino solo entra el primer paso que se puede tomar, con sus ramas; si no, lo
     // chico (la calidad, al final) se tomaría antes que lo mediano que tiene que estar hecho primero.
     mirarCamino(
@@ -563,33 +563,48 @@ function porQueNoSePuede(
 }
 
 /**
- * Qué espera cada paso `depende` de una ruta, con el título de los trabajos que nombra. Si ya pasó, lo dice: con la
- * misma cuenta que el control (D-361) para lo hecho, y la de la revisión (T-165) para el hito que ya llegó.
+ * Qué espera cada paso `depende` de una ruta, con el título de los trabajos que nombra y cuáles ya están. Solo dice que
+ * ya pasó si todo lo que nombra está y el paso no pide nada más: con otra cosa al lado, eso no lo sabe Iridium.
  */
 function queEspera(
   texto: string,
-  ruta: RutaLeida,
   trabajos: ReadonlyMap<string, { titulo: string; estado: string | null }>,
+  /** Las iteraciones de los pasos hechos, de todos los frentes. */
+  hechas: ReadonlySet<string>,
   hito: number | null,
 ): (p: PasoRuta) => PorQuePaso {
   const lineas = texto.split(/\r?\n/)
-  const hechas = iteracionesHechas(ruta, lineas)
-  const listo = (c: string) => {
-    const estado = trabajos.get(c)?.estado
-    return c.startsWith('T-') ? estado === 'hecho' || estado === 'descartado' : hechas.has(c)
-  }
   return (p) => {
-    const linea = lineas[p.linea - 1] ?? ''
-    const espera = esperaDeDepende(linea)
-    const suHito = hitoQueEspera(p.texto)
-    const yaPaso =
-      espera.length > 0 ? espera.every(listo) : suHito !== null && hito !== null && hito >= suHito
-    const detalle = motivoDeDepende(linea).replace(/\bT-\d+\b/g, (c) => {
-      const titulo = trabajos.get(c)?.titulo
-      return titulo ? `${c} «${titulo}»` : c
+    const dice = motivoDeDepende(lineas[p.linea - 1] ?? '')
+    let nombra = 0
+    let faltan = 0
+    const uno = (que: string, ya: string | null) => {
+      nombra++
+      if (!ya) faltan++
+      return ya ? `${que} (${ya})` : que
+    }
+    const detalle = dice.replace(/\b(?:T-\d+|[A-Z]{1,3}-I\d+|I-\d+|[Hh]ito\s+\d+)\b/g, (c) => {
+      if (/^hito/i.test(c))
+        return uno(c, hito !== null && hito >= Number(c.replace(/\D/g, '')) ? 'ya llegó' : null)
+      if (!c.startsWith('T-')) return uno(c, hechas.has(c) ? 'ya hecha' : null)
+      const t = trabajos.get(c)
+      const ya = t?.estado === 'hecho' ? 'ya hecho' : t?.estado === 'descartado' ? 'se descartó' : null
+      return uno(t ? `${c} «${t.titulo}»` : c, ya)
     })
+    const yaPaso = nombra > 0 && faltan === 0 && soloLoQueNombra(dice)
     return { motivo: yaPaso ? 'ya-paso' : 'depende', ...(detalle ? { detalle } : {}) }
   }
+}
+
+/** Las iteraciones de los pasos hechos de todas las rutas: un paso puede esperar una de otro frente. */
+function iteracionesDeTodos(d: DocumentosProyecto): Set<string> {
+  const r = new Set<string>()
+  for (const documento of d.rutas().filter((x) => frenteDeEstado(x) !== null)) {
+    const texto = d.texto(documento)
+    const ruta = texto ? leerRuta(texto) : null
+    if (texto && ruta) for (const c of iteracionesHechas(ruta, texto.split(/\r?\n/))) r.add(c)
+  }
+  return r
 }
 
 /** El texto de un paso; en uno `depende`, sin el paréntesis con lo que espera, que va en su motivo. */
@@ -654,9 +669,10 @@ function pasosDelHitoEnCurso(
 ): PasoMirado[] {
   const r: PasoMirado[] = []
   const trabajos = new Map(leerTrabajo(d.texto(TRABAJO) ?? '').items.map((i) => [i.codigo, i]))
+  const hechas = iteracionesDeTodos(d)
   for (const h of rutasDeHitos(d, estado)) {
     if (!h.ruta) continue
-    const depende = queEspera(d.texto(h.documento) ?? '', h.ruta, trabajos, hitoDelProyecto(estado))
+    const depende = queEspera(d.texto(h.documento) ?? '', trabajos, hechas, hitoDelProyecto(estado))
     mirarCamino(
       h.ruta.pasos,
       // El visto bueno del portón nunca, aunque diga `sola` por error (el control lo marca): es del usuario.

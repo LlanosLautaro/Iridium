@@ -1,0 +1,6 @@
+=== Antes de pedirla 10 veces (avance solo prendido, mirando cada segundo)
+{"copiasGit":1,"ramas":1,"commits":"1","sinGuardar":"","conversaciones":0,"encargos":0,"momentos":0}
+
+=== 12 segundos después
+{"copiasGit":1,"ramas":1,"commits":"1","sinGuardar":"","conversaciones":0,"encargos":0,"momentos":0}
+

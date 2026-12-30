@@ -1,0 +1,56 @@
+=== Sin encargos
+Podría repartir, en este orden:
+1. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8)
+2. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+3. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+4. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 9): va después de «Recargar el arma», que todavía no está hecho.
+
+=== Se deja uno a Armas
+Quedó E-1 «Lo de armas», del frente armas. Arranca ahora. Cuéntaselo al usuario; no hace falta que esperes.
+
+=== Trabajando
+Podría repartir, en este orden:
+1. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8): ya tiene un encargo abierto: E-1 «Lo de armas».
+- «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7): se pisaría con E-1 «Lo de armas»: los dos cambian Content/Nivel.umap, que no se puede mezclar.
+- «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6): su frente no dice qué archivos toca, y podría pisarse con un encargo sin terminar: E-1 «Lo de armas».
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 9): va después de «Recargar el arma», que todavía no está hecho.
+
+=== Detenido (frenado, por usuario), sin nadie trabajando
+Podría repartir, en este orden:
+1. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8): detuviste su encargo: E-1 «Lo de armas».
+- «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7): se pisaría con E-1 «Lo de armas»: los dos cambian Content/Nivel.umap, que no se puede mezclar.
+- «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6): su frente no dice qué archivos toca, y podría pisarse con un encargo sin terminar: E-1 «Lo de armas».
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 9): va después de «Recargar el arma», que todavía no está hecho.
+
+=== Con Frenar todo
+Ahora no repartiría nada: frenaste la cola con Frenar todo. Cuando eso pase, iría en este orden:
+1. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8): detuviste su encargo: E-1 «Lo de armas».
+- «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7): se pisaría con E-1 «Lo de armas»: los dos cambian Content/Nivel.umap, que no se puede mezclar.
+- «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6): su frente no dice qué archivos toca, y podría pisarse con un encargo sin terminar: E-1 «Lo de armas».
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 9): va después de «Recargar el arma», que todavía no está hecho.
+
+=== La IA cancela el encargo
+E-1 cancelado. Lo hecho queda en la rama `apartado/` de git.
+
+=== Cancelado (["cancelado"])
+Ahora no repartiría nada: usaste este proyecto hace menos de 10 minutos. Cuando eso pase, iría en este orden:
+1. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8)
+2. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+3. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+4. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 9): va después de «Recargar el arma», que todavía no está hecho.
+

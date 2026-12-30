@@ -494,9 +494,14 @@ describe('por qué no, según los documentos', () => {
             '- [ ] Los dos (mediano, depende; después de T-7 y T-8)',
             '- [ ] El faro (mediano, depende; después de GA-I1)',
             '- [ ] La isla (mediano, depende)',
+            '- [ ] La torre (después de T-8, chico, depende)',
+            '- [ ] Las voces (mediano, depende; después de T-7 y cuando lleguen los sonidos del estudio)',
+            '- [ ] El cañón (T-9, mediano, depende; cuando esté AR-I1)',
+            '- [ ] La mina (mediano, depende; cuando esté AR-I2)',
             '- [ ] El muelle (mediano, depende; cuando el proyecto llegue al hito 5)',
           ],
         },
+        armas: { ruta: ['- [x] El arco (AR-I1)', '- [ ] La flecha (AR-I2, chico, sola)'] },
       },
       {
         trabajo:
@@ -511,12 +516,28 @@ describe('por qué no, según los documentos', () => {
     ])
     expect(motivo(l, 'El puente')).toEqual([
       'ya-paso',
-      'lo que esperaba ya pasó (después de T-7 «Las tablas»); falta que la IA lo anote en su ruta',
+      'ya no espera nada: después de T-7 «Las tablas» (ya hecho). Falta que la IA lo anote en su ruta',
     ])
     expect(motivo(l, 'Los dos')[0]).toBe('depende')
     expect(motivo(l, 'El faro')[0]).toBe('ya-paso')
-    expect(motivo(l, 'La isla')).toEqual(['depende', 'depende de otra cosa, y su ruta no dice de cuál'])
+    expect(motivo(l, 'La isla')).toEqual([
+      'depende',
+      'está anotado que depende de otra cosa, sin decir aparte de cuál',
+    ])
     expect(motivo(l, 'El muelle')[0]).toBe('ya-paso')
+    // Lo que espera, escrito antes de la marca.
+    expect(motivo(l, 'La torre')).toEqual([
+      'depende',
+      'depende de otra cosa: después de T-8 «Guardar partidas»',
+    ])
+    // Con otra cosa al lado, no se sabe si ya pasó todo: dice lo que ya está.
+    expect(motivo(l, 'Las voces')).toEqual([
+      'depende',
+      'depende de otra cosa: después de T-7 «Las tablas» (ya hecho) y cuando lleguen los sonidos del estudio',
+    ])
+    // La iteración de otro frente.
+    expect(motivo(l, 'El cañón')[0]).toBe('ya-paso')
+    expect(motivo(l, 'La mina')).toEqual(['depende', 'depende de otra cosa: cuando esté AR-I2'])
   })
 
   it('antes de operación: el visto bueno es tuyo, y construir espera su hito', async () => {

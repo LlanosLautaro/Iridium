@@ -1,0 +1,29 @@
+=== Antes de prender los encargos: pedir la lista
+{"code":-32602,"message":"No hay una herramienta «frentes_ver»"}
+
+=== La lista
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-4» (Armas, chico; de docs/respuestas/Q-4.md)
+2. «Tu comentario R-3: Más grande» (sin frente, chico; de docs/revision/R-3.md)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8)
+4. «El viento» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 9)
+5. «Los pasos al caminar» (Sonido, mediano; de docs/modulos/sonido/estado.md, línea 7)
+6. «La niebla» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 8)
+7. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 9): va después de «Recargar el arma», que todavía no está hecho.
+- «El puente» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): lo que esperaba ya pasó (después de T-7 «El plano del puente»); falta que la IA lo anote en su ruta.
+- «La luz» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 10): espera tu respuesta a Q-9.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+
+=== Lo que tomó el avance solo, de a uno, en el mismo proyecto sin encargos
+1. ["Q-4"] · arranco
+2. «Recargar el arma» (Armas) · arranco
+3. «El viento» (Mapa) · arranco
+4. «Los pasos al caminar» (Sonido) · arranco
+5. «La niebla» (Mapa) · arranco
+6. «Guardar partidas» (Núcleo) · arranco
+

@@ -71,22 +71,48 @@ export function marcasDe(texto: string): {
  * un `depende` que espera algo que ya se hizo (D-361).
  */
 export function esperaDeDepende(texto: string): string[] {
-  return (motivoDeDepende(texto).match(CODIGO) ?? []).filter((c) =>
-    /^(?:T-\d+|[A-Z]{1,3}-I\d+|I-\d+)$/.test(c),
-  )
+  return (partesDeDepende(texto)?.despues.match(CODIGO) ?? []).filter((c) => DE_TRABAJO.test(c))
 }
 
-/** Lo que dice un paso `depende` después de la marca, con sus códigos y sin otras marcas: «después de T-259». */
-export function motivoDeDepende(texto: string): string {
+const DE_TRABAJO = /^(?:T-\d+|[A-Z]{1,3}-I\d+|I-\d+)$/
+
+/** El paréntesis final de un paso `depende`, a cada lado de la marca; null si no la lleva. */
+function partesDeDepende(texto: string): { antes: string; despues: string } | null {
   const dentro = finalDe(textoPlano(texto))?.dentro ?? ''
   const m = /(?:^|[\s,;·])depende(?=$|[\s,;·])/.exec(dentro)
-  if (!m) return ''
-  return dentro
-    .slice(m.index + m[0].length)
-    .split(/\s*[,;·]\s*/)
-    .filter((p) => p && !MARCA.test(p))
-    .join(', ')
+  return m && { antes: dentro.slice(0, m.index), despues: dentro.slice(m.index + m[0].length) }
 }
+
+/**
+ * Lo que dice que espera un paso `depende`, con sus códigos y sin las otras marcas: «después de T-259». Va después de la
+ * marca; si ahí no hay nada, lo que esté antes, menos los códigos sueltos, que son los del paso.
+ */
+export function motivoDeDepende(texto: string): string {
+  const partes = partesDeDepende(texto)
+  if (!partes) return ''
+  const sinMarcas = (t: string) => t.split(/\s*[,;·]\s*/).filter((p) => p.trim() && !MARCA.test(p.trim()))
+  const despues = sinMarcas(partes.despues)
+  const dichas = despues.length
+    ? despues
+    : sinMarcas(partes.antes).filter((p) => p.replace(CODIGO, '').trim())
+  return dichas.join(', ').trim()
+}
+
+/** Si el motivo de un `depende` no dice nada más que lo que nombra: «después de T-7 y T-8», «cuando llegue al hito 5». */
+export function soloLoQueNombra(motivo: string): boolean {
+  const resto = motivo
+    .replace(CODIGO, ' ')
+    .replace(/\bhitos?\s+\d+/gi, ' ')
+    .match(/[\p{L}\d]+/gu)
+  return (resto ?? []).every((p) => DE_ENLACE.has(p.toLowerCase()))
+}
+
+const DE_ENLACE = new Set(
+  (
+    'después despues de del luego tras cuando esté este estén esten termine terminen se haga hagan cierre cierren ' +
+    'hecho hecha hechos listo lista listos que y e a al el la los las espera esperar hasta proyecto llegue pase'
+  ).split(' '),
+)
 
 /** Las iteraciones de los pasos hechos de una ruta: lo que un `depende` de ese frente ya no espera (D-361). */
 export function iteracionesHechas(ruta: RutaLeida, lineas: readonly string[]): Set<string> {

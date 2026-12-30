@@ -1,0 +1,75 @@
+=== docs/trabajo.md
+## T-7 — El plano del puente
+Estado: hecho · Fecha: 2026-12-01 · Frente: Armas
+
+## T-8 — Guardar partidas
+Estado: pendiente · Fecha: 2026-12-01 · Tamaño: mediano, sola
+
+## T-9 — La cueva vieja
+Estado: descartado · Fecha: 2026-12-01
+
+=== La ruta de Armas
+- [x] El cargador (AR-I1, chico, sola)
+- [ ] Recargar el arma (AR-I2, chico, sola)
+- [ ] La mira (chico, sola)
+
+=== La ruta de Mapa
+- [x] El terreno (MA-I1, chico, sola)
+- [ ] El río (mediano, depende; después de T-8)
+- [ ] El puente (mediano, depende; después de T-7)
+- [ ] El faro (mediano, depende; después de guardar partidas, T-8)
+- [ ] La isla que va después del faro (mediano, depende)
+- [ ] La cueva (chico, depende; después de T-9)
+- [ ] El muelle (chico, depende; después de T-7 y T-8)
+- [ ] La costa (chico, depende; cuando esté MA-I1)
+- [ ] El bosque (chico, depende; cuando esté AR-I1)
+- [ ] El monte (chico, depende; cuando esté AR-I2)
+- [ ] La nieve (depende; después de T-8, chico)
+- [ ] La música del valle (chico, depende; después de T-7 y cuando lleguen los sonidos del estudio)
+- [ ] La torre (después de T-8, chico, depende)
+- [ ] El pozo (chico, depende; cuando haya un juego de verdad)
+- [ ] El molino (chico, depende; cuando el proyecto llegue al hito 5)
+- [ ] El lago (T-8, chico, depende)
+- [ ] Las nubes (chico, depende; Q-9)
+- [ ] El eco (chico, depende; después de T-77)
+
+=== La lista
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+2. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8)
+3. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 9): va después de «Recargar el arma», que todavía no está hecho.
+- «El río» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 8): depende de otra cosa: después de T-8 «Guardar partidas».
+- «El puente» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): lo que esperaba ya pasó (después de T-7 «El plano del puente»); falta que la IA lo anote en su ruta.
+- «El faro» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de otra cosa: después de guardar partidas, T-8 «Guardar partidas».
+- «La isla que va después del faro» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 11): depende de otra cosa, y su ruta no dice de cuál.
+- «La cueva» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 12): lo que esperaba ya pasó (después de T-9 «La cueva vieja»); falta que la IA lo anote en su ruta.
+- «El muelle» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 13): depende de otra cosa: después de T-7 «El plano del puente» y T-8 «Guardar partidas».
+- «La costa» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 14): lo que esperaba ya pasó (cuando esté MA-I1); falta que la IA lo anote en su ruta.
+- «El bosque» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 15): depende de otra cosa: cuando esté AR-I1.
+- «El monte» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 16): depende de otra cosa: cuando esté AR-I2.
+- «La nieve» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 17): depende de otra cosa: después de T-8 «Guardar partidas».
+- «La música del valle» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 18): lo que esperaba ya pasó (después de T-7 «El plano del puente» y cuando lleguen los sonidos del estudio); falta que la IA lo anote en su ruta.
+- «La torre» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 19): depende de otra cosa, y su ruta no dice de cuál.
+- «El pozo» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 20): depende de otra cosa: cuando haya un juego de verdad.
+- «El molino» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 21): lo que esperaba ya pasó (cuando el proyecto llegue al hito 5); falta que la IA lo anote en su ruta.
+- «El lago» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 22): depende de otra cosa, y su ruta no dice de cuál.
+- «Las nubes» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 23): espera tu respuesta a Q-9.
+- «El eco» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 24): depende de otra cosa: después de T-77.
+
+=== El control de formatos
+El control de Iridium encontró 8 cosas mal escritas:
+
+- `docs/estado.md:17` — Q-9: falta marcar la opción (recomendada)
+- `docs/estado.md:17` — Q-9: las opciones A, B no dicen qué cambia: cada una en su renglón, `A) Texto — lo que hace la IA después y lo que se gana o se pierde`
+- `docs/estado.md:15` — Q-9: una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)
+- `docs/modulos/mapa/estado.md:24` — T-77 no está en `trabajo.md`
+- `docs/modulos/mapa/estado.md:9` — «El puente (después de)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- `docs/modulos/mapa/estado.md:12` — «La cueva (después de)» es `depende`, pero lo que espera (T-9) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- `docs/modulos/mapa/estado.md:14` — «La costa (cuando esté)» es `depende`, pero lo que espera (MA-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- `docs/modulos/mapa/estado.md:18` — «La música del valle (después de y cuando lleguen los sonidos del estudio)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+

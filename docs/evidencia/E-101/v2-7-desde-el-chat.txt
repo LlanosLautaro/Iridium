@@ -1,0 +1,77 @@
+=== nada que frene: antes de escribir en el chat
+Podría repartir, en este orden:
+
+=== nada que frene: la IA la pide mientras responde
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: usaste este proyecto hace menos de 10 minutos. Cuando eso pase, iría en este orden:
+1. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8)
+2. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+3. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 9): va después de «Recargar el arma», que todavía no está hecho.
+
+=== La herramienta, como la ve la IA
+{
+ "name": "frentes_ver",
+ "title": "Ver los encargos y los turnos",
+ "description": "Los encargos abiertos de este proyecto, qué espera cada uno, quién tiene la carpeta, el motor y las pruebas, los últimos que terminaron con su resumen y los nombres de los frentes. Mírala antes de dejar un encargo. Con `repartir`, en su lugar, lo que Iridium podría repartir solo y por qué no lo demás: úsala si el usuario pregunta qué se podría hacer sin él o por qué algo no avanza.",
+ "inputSchema": {
+  "type": "object",
+  "properties": {
+   "repartir": {
+    "type": "boolean",
+    "description": "Con true, la lista de lo que se podría repartir. No reparte nada."
+   }
+  },
+  "additionalProperties": false
+ },
+ "annotations": {
+  "readOnlyHint": true,
+  "openWorldHint": false
+ }
+}
+
+=== uso: 34 % gastado y se deja libre 90 %: antes de escribir en el chat
+Ahora no repartiría nada: no queda uso de la IA, contando lo que dejas libre. Cuando eso pase, iría en este orden:
+
+=== uso: 34 % gastado y se deja libre 90 %: la IA la pide mientras responde
+Ahora no repartiría nada: no queda uso de la IA, contando lo que dejas libre. Cuando eso pase, iría en este orden:
+1. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8)
+
+=== fuera del horario: antes de escribir en el chat
+Ahora no repartiría nada: está fuera del horario que elegiste (de 03:00 a 03:05). Cuando eso pase, iría en este orden:
+
+=== fuera del horario: la IA la pide mientras responde
+Ahora no repartiría nada: está fuera del horario que elegiste (de 03:00 a 03:05). Cuando eso pase, iría en este orden:
+1. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8)
+
+=== avance solo apagado: antes de escribir en el chat
+Ahora no repartiría nada: el avance solo está apagado en Ajustes. Cuando eso pase, iría en este orden:
+
+=== avance solo apagado: la IA la pide mientras responde
+Ahora no repartiría nada: el avance solo está apagado en Ajustes. Cuando eso pase, iría en este orden:
+1. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8)
+
+=== una sola IA a la vez: antes de escribir en el chat
+Podría repartir, en este orden:
+
+=== una sola IA a la vez: la IA la pide mientras responde
+Ahora no repartiría nada: usaste este proyecto hace menos de 10 minutos. Cuando eso pase, iría en este orden:
+1. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8)
+
+=== solo sin usar Iridium, y se deja libre 90 %: antes de escribir en el chat
+Ahora no repartiría nada: estás usando Iridium, y elegiste que avance solo cuando no lo usas.
+
+=== solo sin usar Iridium, y se deja libre 90 %: la IA la pide mientras responde
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: estás usando Iridium, y elegiste que avance solo cuando no lo usas.
+
+Lo que queda afuera y por qué:
+- «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 8): no entra en el uso que queda: pide más de 10 % libre y hay 0 %.
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 9): va después de «Recargar el arma», que todavía no está hecho.
+- «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6): no entra en el uso que queda: pide más de 10 % libre y hay 0 %.
+- «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6): no entra en el uso que queda: pide más de 40 % libre y hay 0 %.
+
