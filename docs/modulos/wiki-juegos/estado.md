@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. Los temas y los casos (T-378) esperan a la biblioteca aparte (T-372), que hace el frente Biblioteca.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate, las manos y las armas, y los estilos de interfaz.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -33,7 +33,9 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] Lo que se ve: niveles, dirección de arte, hacer el arte, entornos, luz y cámara, animación (T-377, grande, sola)
 - [x] Lo que responde: los efectos, la música, la interfaz, el combate, la IA de los personajes, el clima y los sistemas (T-377, grande, sola)
 - [x] Cómo se hace y llega: gráficos, jugar con otros, producción, publicar (T-377, grande, sola)
-- [ ] Desglosar las materias en sus temas y, al final, los casos con entrevistas y datos medidos (T-378, grande, depende; cuando estén las materias y la biblioteca aparte, T-372)
+- [ ] Los primeros temas: la IA de combate, animar las manos y las armas, los estilos de interfaz (T-378, grande, sola)
+- [ ] Repasar esa tanda y elegir los temas que siguen (T-378, chico, sola)
+- [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la primera tanda de temas)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -150,5 +152,5 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 **El repaso de la tanda (2026-12-27, el chat del proyecto):** las cuatro contestan lo que se les pidió, respetan su fila y miden entre 263 y 297 líneas; jugar con otros, producción e interfaz ya enlazan a publicar. Lo corregido después de la última vuelta de cada evaluador se leyó en las páginas y está. En publicar queda sin fuente propia el reparto de Steam (2018) y el de Microsoft (2021), que salen de la prensa, y la página lo avisa. Para bajar a los temas: poco de celular, realidad virtual, granja y gestión en casi todas; ventas y contratos con editoras con una sola fuente; trabajo a distancia, gente según el tamaño del juego y atrasos, sin datos firmes. Precios, porcentajes y leyes de publicar cambian: se vuelven a leer antes de usarlos.
 
 ## Próximo paso
-Esperar a la biblioteca aparte (T-372, del frente Biblioteca) y recién entonces bajar a los temas (T-378): la lista sale de «Temas que faltan» de cada página, y el chat del proyecto la ordena en tandas.
+La primera tanda de temas (T-378), de a uno y por encargos: la IA de combate, las manos y las armas, los estilos de interfaz. Después, el chat del proyecto la repasa y elige la que sigue de «Temas que faltan» de cada página.
 **Leer antes:** `plan.md`.

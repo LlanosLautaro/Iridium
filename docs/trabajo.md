@@ -2167,3 +2167,11 @@ Hecho el 2026-12-28: mientras corre un programa que lanzó la IA de un chat, ese
 ## T-393 — Volver al chat donde estabas leyendo
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-28 · Origen: T-391
 Lo vio el evaluador de T-391 una vez: en el chat del proyecto, si subes a leer con los avisos del framework desplegados, sales y vuelves, el chat queda al final. Los avisos vuelven plegados, la conversación es más corta y el lugar guardado ya no existe. En el chat de un frente, sin nada desplegado, quedó donde estaba. Falta comprobar si ya pasaba antes de T-391 y si pasa sin avisos desplegados. Arreglo posible: recordar qué estaba desplegado, o guardar el mensaje que se leía y no los puntos.
+
+## T-392 — Guía: a qué velocidad dispara una persona
+Estado: nueva · Idea: pedido · Fecha: 2026-12-28
+Para la biblioteca, sección de juegos. Un juego en primera persona quiere que la velocidad de disparo con armas semiautomáticas dependa de la experiencia del personaje, dentro de lo humano. Hace falta una guía con fuentes: cuánto tarda entre tiro y tiro alguien sin experiencia, alguien entrenado y un experto; cuánto cambia si además tiene que acertar; cuánto tarda en volver la mira después del retroceso; y cómo se mejora con la práctica. Por dónde empezar: un trabajo forense de 2010 que midió a tiradores con y sin experiencia (https://www.aafs.org/sites/default/files/media/documents/AAFS-2010-D22.pdf) y las marcas de competencia (https://www.speer.com/speer-stories/improving-split-times.html).
+
+## T-394 — El ícono de espera, igual en las pestañas del chat
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-29 · Origen: R-246
+Pedido del usuario en la Revisión (R-246): las pestañas del chat muestran un reloj cuando su IA espera algo. Tiene que ser el mismo ícono que usan las pestañas de los proyectos, arriba.
