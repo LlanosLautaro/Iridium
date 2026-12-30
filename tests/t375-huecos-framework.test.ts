@@ -68,7 +68,10 @@ describe('los ejemplos del framework (T-375)', () => {
     expect(control('', hechas).join()).toContain('CL-I2')
     const q12 = '- **Q-12 — ¿Qué lluvia va?**\n  Tipo: consulta\n  Contexto: las tres.\n'
     expect(
-      control(q12, hechas.replace('(T-9, chico, depende; después de CL-I2)', '(Q-12, T-9, chico)')),
+      control(
+        q12,
+        hechas.replace('(T-9, chico, depende; cuando estén las lluvias, CL-I2)', '(Q-12, T-9, chico)'),
+      ),
     ).toEqual([])
   })
 

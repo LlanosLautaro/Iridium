@@ -42,4 +42,4 @@ Una vez, o cuando la IA lo pida.
     exit $p.ExitCode
   }
   ```
-  Lo que sigue corre en otra ventana, que se cierra al terminar, y desde otra carpeta: usá rutas desde `$PSScriptRoot` y dejá el resultado en un archivo al lado (`scripts/limpiar.log`), para leerlo al procesar la respuesta. La descripción del script y el `Contexto:` de la `Q-n` (de tipo tarea) avisan que Windows va a pedir permiso.
+  Lo que sigue corre en otra ventana, que se cierra al terminar, y desde otra carpeta: usá rutas desde `$PSScriptRoot` y dejá el resultado en un archivo al lado (`scripts/limpiar.log`, que git ignora), para leerlo al procesar la respuesta. La descripción del script y el `Contexto:` de la `Q-n` (de tipo tarea) avisan que Windows va a pedir permiso.

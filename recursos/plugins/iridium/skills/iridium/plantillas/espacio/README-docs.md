@@ -14,7 +14,7 @@ Un espacio son trabajos sueltos sobre algo del usuario, sin una app que terminar
 | `estado.md` | En qué estamos, preguntas abiertas, próximo paso |
 | `trabajo.md` | Cada trabajo (`T-n`), con su estado y, si está hecho, su resultado |
 | `decisiones.md` | Registro de decisiones con su porqué |
-| `scripts.md` | Lo que el usuario ejecuta a mano y usa seguido |
+| `scripts.md` | Lo que el usuario ejecuta a mano |
 | `respuestas/` | Respuestas del usuario a las preguntas `Q-n`, con sus adjuntos |
 
 ## Códigos

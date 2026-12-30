@@ -49,7 +49,7 @@ Del hito 1 al 9, el documento del hito en curso (`03-investigacion.md`, `04-ux.m
 - [ ] Los flujos principales y sus errores (mediano, sola)
   - [ ] Investigar cómo resuelven el vacío otras apps parecidas (chico, sola)
 - [ ] Las maquetas de cada pantalla principal, con la dirección provisional (Q-13, grande)
-- [ ] Repasar con vos los flujos y las maquetas (Q-15)
+- [ ] Repasar con vos los flujos y las maquetas (chico, depende; cuando estén las maquetas)
 - [ ] El visto bueno del portón
 ```
 
