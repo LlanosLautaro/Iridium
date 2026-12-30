@@ -139,6 +139,8 @@ El encuadre y las escenas son de [luz y cámara](juegos/luz-y-camara.md); acá, 
 - **Que la opción exista desde el principio** (**deducción**): separar «saltar» de «tal botón» sale barato al empezar.
 
 ## Según el género
+Disparar (retroceso, cadencia, sonido), en [La sensación de disparar](juegos/sensacion-de-disparar.md); pegar y recibir (cuadros, pausa, reacción, aviso de daño), en [La sensación de pegar y recibir](juegos/sensacion-de-pegar-y-recibir.md).
+
 | Género | Qué pesa (**deducción** salvo el enlace) |
 |---|---|
 | Plataformas | Salto, margen de perdón, cámara |
@@ -192,9 +194,6 @@ El encuadre y las escenas son de [luz y cámara](juegos/luz-y-camara.md); acá, 
 - Del libro de Swink se leyó el primer capítulo y del de Fullerton, nada.
 
 ## Temas que faltan
-- Disparar: retroceso, fogonazo y ritmo de un arma, con tiempos de varios juegos (cuadran con [impacto de balas y golpes](juegos/impacto-de-balas-y-golpes.md) y con [los tiempos de recarga](juegos/tiempos-de-recarga.md), que ya están).
-- Pegar: pausa al golpear, cuadros de preparación y de vuelta, ventanas, en lucha, acción y plataformas.
-- Recibir: cómo se avisa el daño y cuánto control se quita, con casos.
 - Saltar y correr: curvas, márgenes de perdón y medidas por juego.
 - Apuntado asistido: tipos, medidas por juego y juego contra otros.
 - Retraso: cuánto aguanta cada género y cómo medirlo y bajarlo.

@@ -7,7 +7,7 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-27
 
-**Qué está probado:** nada se midió en un juego propio. Es lo que cuentan equipos de juegos, manuales y referencias. **Deducción:** marca lo que sacamos nosotros, sin fuente. Las reglas, el daño y la mezcla de enemigos se cuentan aquí; el lugar de la pelea, en [Niveles y mapas](juegos/niveles.md); lo que se siente al pegar, en [Controles y sensación](juegos/controles-y-sensacion.md); lo que decide cada enemigo, en [La inteligencia artificial de los personajes](juegos/ia-de-personajes.md) y, peleando, en [La IA de combate](juegos/ia-de-combate.md).
+**Qué está probado:** nada se midió en un juego propio. Es lo que cuentan equipos de juegos, manuales y referencias. **Deducción:** marca lo que sacamos nosotros, sin fuente. Las reglas, el daño y la mezcla de enemigos se cuentan aquí; el lugar de la pelea, en [Niveles y mapas](juegos/niveles.md); lo que se siente al pegar y al recibir, en [La sensación de pegar y recibir](juegos/sensacion-de-pegar-y-recibir.md); lo que decide cada enemigo, en [La inteligencia artificial de los personajes](juegos/ia-de-personajes.md) y, peleando, en [La IA de combate](juegos/ia-de-combate.md).
 
 ## En corto
 - **Conflicto** es querer algo y que alguien o algo lo impida respondiendo. Pelear es una de sus formas.
@@ -72,6 +72,8 @@ En los juegos de pelea se nombran [tres tramos](https://glossary.infil.net/) que
 | Muchas unidades | Qué producir y dónde poner cada grupo | *Clash Royale* (celular) |
 
 ### A distancia
+Cómo se logra que el tiro se sienta, en [La sensación de disparar](juegos/sensacion-de-disparar.md).
+
 | Concepto | Qué es | A decidir |
 |---|---|---|
 | **Papel de cada arma** | La situación en que es la mejor | Que ninguna gane en todas |

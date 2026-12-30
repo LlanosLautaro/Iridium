@@ -164,6 +164,8 @@ export const ORDEN_DE_ENTRADAS: readonly string[] = [
   'juegos/estilos-de-interfaz.md',
   'juegos/combate.md',
   'juegos/tiempos-de-recarga.md',
+  'juegos/sensacion-de-disparar.md',
+  'juegos/sensacion-de-pegar-y-recibir.md',
   'juegos/ia-de-personajes.md',
   'juegos/ia-de-combate.md',
   'juegos/naturaleza-y-sistemas.md',
