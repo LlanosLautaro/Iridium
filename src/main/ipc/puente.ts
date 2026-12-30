@@ -2511,7 +2511,12 @@ export function registrarPuente(s: Servicios): Puente {
         respuestas: respuestas[0] ?? null,
         comentarios: comentariosAbiertos,
         alDia: novedades.length > 0 ? { ...proyecto, novedades } : null,
-        apagados: config.avanceApagado,
+        // Al prender los encargos, el avance solo se apaga y se guarda cómo estaba: vale eso, que es lo que eligió.
+        apagados: conProyecto(
+          config.avanceApagado,
+          t.ruta,
+          config.porEncargos.find((x) => mismaRuta(x.ruta, t.ruta))?.avance ?? true,
+        ),
         afuera,
       }),
     )
