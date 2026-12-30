@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
+import { AJUSTE_AVANCE_INICIAL } from '../../src/main/core/avance'
 
 let raiz: string
 let datos: string
@@ -298,7 +299,10 @@ test('trabajar y esperar se ven aunque haya algo sin leer, y el punto llega al t
   const FRENTES = ['Armas', 'Mapa', 'Sonido', 'Misiones']
   for (const n of FRENTES) {
     await mkdir(join(alfa(), 'docs/modulos', n.toLowerCase()), { recursive: true })
-    await writeFile(join(alfa(), 'docs/modulos', n.toLowerCase(), 'estado.md'), frente(n))
+    await writeFile(
+      join(alfa(), 'docs/modulos', n.toLowerCase(), 'estado.md'),
+      frente(n).replace('## Ruta', `**Toca:** \`src/${n}/\`\n\n## Ruta`),
+    )
   }
   const filas = FRENTES.map(
     (n) => `| ${n} (\`modulos/${n.toLowerCase()}/estado.md\`) | sección | 7. Construcción | en curso |`,
@@ -309,7 +313,12 @@ test('trabajar y esperar se ven aunque haya algo sin leer, y el punto llega al t
   )
   git(alfa(), 'add', '-A')
   git(alfa(), 'commit', '-m', 'cuatro frentes')
-  const { win } = await abrir('900')
+  await writeFile(
+    join(datos, 'config.json'),
+    JSON.stringify({ version: 1, raiz, avanceSolo: { ...AJUSTE_AVANCE_INICIAL, aLaVez: 4 } }),
+  )
+  // Lo de fondo dura tres pasos y tiene que pasar el control del final del turno, que se ve como trabajar.
+  const { win } = await abrir('4000')
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible({ timeout: 30_000 })
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   const copias: Record<string, string> = {}
@@ -347,7 +356,7 @@ test('trabajar y esperar se ven aunque haya algo sin leer, y el punto llega al t
   await expect(pestana(win, 'Mapa')).toHaveAttribute(
     'aria-label',
     /^Mapa, espera lo que dejó de fondo · .*, y tiene algo sin leer$/,
-    { timeout: 40_000 },
+    { timeout: 60_000 },
   )
   await seguir('Armas', 'Hola')
   await expect(pestana(win, 'Armas')).toHaveAttribute(
