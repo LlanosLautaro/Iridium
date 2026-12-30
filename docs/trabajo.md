@@ -2078,10 +2078,11 @@ Criterios de aceptación (2026-12-27):
 - Se maneja con el teclado: Enter lo abre, las flechas recorren, Esc lo cierra; y con muchas IA la lista no se sale de la ventana.
 
 ## T-375 — Aclarar cinco huecos del framework
-Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: PL-I15
+Estado: hecho · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-27 · Origen: PL-I15
 Los encontraron tres IA que usaron el framework en proyectos de prueba; ya estaban antes de T-363. Falta decir: qué lleva una pregunta de tipo consulta y una de tipo formulario; qué espera un paso cuando el usuario tiene que elegir entre muestras que todavía no existen, o cuando espera a otro paso de la misma ruta; dónde se guarda un script de uso frecuente y cómo corre el usuario uno de administrador desde la pregunta; qué etiquetas lleva un juego sin motor elegido; y que la plantilla de decisiones dice D-001 y el formato, D-n.
 Evaluada el 2026-12-27: chico, de Biblioteca, y puede ir sola: son aclaraciones de texto en cinco lugares del framework.
 Recomendación: aprobar — la IA deja de adivinar en esos casos, y dos de ellos te llegan a ti (las preguntas de consulta y los scripts de administrador).
+Hecho el 2026-12-30: el framework dice los cinco casos, cada uno en un solo lugar. Lo que notas tú: un script que necesita administrador llega como un botón en la pregunta, y solo aceptas el cartel de Windows.
 
 ## T-376 — La Biblioteca como wiki y las investigaciones a fondo
 Estado: hecho · Idea: usuario · Frente: Biblioteca · Fecha: 2026-12-27
