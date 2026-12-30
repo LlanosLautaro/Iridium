@@ -222,7 +222,7 @@ Los criterios, los del encargo, escritos antes de construir:
 - **Reproducido primero:** con el código de antes, las dos pruebas con la app abierta (`t391-espera-programa`) fallan en la parte del que espera su programa; con el arreglo pasan. El que espera un turno ya llevaba el reloj: solo suma su prueba.
 - **Hecho:** la cuenta común (`ahoraConEsperas`, en `compartido/avanzando.ts`) pone en espera la parte de todo encargo quieto, por un programa o por lo de fondo. Los textos no cambian.
 - **El evaluador** (`evidencia/T-396.md`): 5 de 5 en una vuelta. Vio aparte que, entre un turno de la IA y el siguiente, la parte muestra el reloj menos de medio segundo («sigue en un momento»); no se comprobó si ya pasaba antes.
-- **Verificado:** PENDIENTE
+- **Verificado:** los tipos, el lint y la suite entera (3859 pasan, 3 salteadas; 6 fallaron por tiempo con la PC cargada, en 5 archivos, y esos 5 repetidos aparte pasan enteros). Con la app abierta, las 11 de `t391-espera-programa`, `t395-de-fondo` y `pa22-ahora`.
 
 ### Los motivos de la lista, comprobados (2026-12-30, T-339, E-124)
 Los criterios, escritos antes de tocar nada. Todo en proyectos de prueba, con la lista (`frentes_ver` y `repartir`) y el control de formatos sobre los mismos documentos:
