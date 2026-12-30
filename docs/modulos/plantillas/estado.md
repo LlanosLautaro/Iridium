@@ -195,8 +195,23 @@
 | PL-I26 | Cerrar lo que quedó de escribir en la Biblioteca (T-372, E-87) | hecho |
 | PL-I28 | Cinco huecos del framework (T-375, E-102) | hecho |
 | PL-I29 | Los cambios y las versiones en la Biblioteca (T-372, E-112) | hecho |
+| PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | en curso |
 
 ## Log de iteraciones
+### PL-I30 — Publicar la Biblioteca y ponerla al día (2026-12-30, T-372, E-113)
+**Criterios (escritos antes de construir):** con un GitHub de mentira en la PC y carpetas temporales; nada sale a internet. Lo que se ve vale en 1440×900 y 1024×640.
+1. En la PC que publica Iridium, la sección tiene **Publicar**; en cualquier otra, no está.
+2. Publicar muestra qué entradas son nuevas, cuáles se corrigieron y cuáles se borraron desde la última vez, con quién y cuándo, y «Ver qué cambió». La primera vez dice que sale entera. Si no hay nada nuevo, lo dice y no hay botón. Un programa (`.py`) que cambió se nombra aparte.
+3. El repaso corre antes, solo. Si algo frena, Publicar queda apagado y dice en qué entrada, qué es y en qué línea, sin repetir el dato. «Pedir a la IA que lo corrija» deja el pedido citado y no lo envía. «Repasar de nuevo» lo vuelve a mirar.
+4. Sin el clic no se pide ni se sube nada a GitHub que cambie algo. Con el clic suben `biblioteca.zip` y `biblioteca.json` a la última versión, en lugar de los que tenía. Si la biblioteca cambió después del repaso, no se sube: se repasa otra vez.
+5. El zip abierto tiene solo entradas y sus archivos: ni `.iridium/`, ni nombres de proyectos, rutas, correos o claves.
+6. Si se corta la subida, dice que no se pudo, qué sigue en internet, y «Volver a intentar» la termina.
+7. Otra copia de Iridium la baja sola y se pone al día sin reiniciar: cada fila de la tabla de «Cómo se pone al día sin pisar lo tuyo» termina como dice.
+8. Sin internet, con la huella mal, con rutas `..`, enlaces, otros archivos, demasiado grande, de un formato más nuevo o cortado a la mitad: la biblioteca queda como estaba. Si falta la carpeta, vuelve con lo publicado.
+9. La versión siguiente de Iridium y su instalador llevan ese mismo zip. Si falta o no pasa el repaso, la app sale igual con el último bueno y queda dicho en el registro. Las entradas del repo no vuelven atrás lo publicado.
+10. Las formas comunes de escribir una clave no entran al guardar, el código común y los ejemplos sí, y una fuente de `mit.edu` con «(MIT)» vale. Al publicar, ante la duda se frena y se dice la línea; las entradas que trae la app no se frenan.
+11. Se ve como `biblioteca-publicar.html` en sus diez estados, nada se corta ni se pisa, y todo se hace con el teclado.
+
 ### PL-I29 — Los cambios y las versiones en la Biblioteca (2026-12-30, T-372, E-112)
 **Criterios (escritos antes de construir):** con la app abierta y una Biblioteca de prueba en una carpeta temporal; lo que vale para la sección vale en el inicio y dentro de un proyecto.
 1. Una IA corrige una entrada y suma otra: las dos se ven en Cambios, arriba de la lista, sin salir y volver, con la entrada, qué se hizo, desde qué proyecto, cuándo y por qué. «Ver qué cambió» muestra lo que decía antes y lo que dice ahora.
