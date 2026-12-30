@@ -146,6 +146,9 @@ const BIBLIOTECA_INICIAL: VistaBiblioteca = {
   abierta: null,
   camino: [],
   sinSobre: null,
+  pestana: 'texto',
+  todos: false,
+  quien: '',
 }
 
 const VISTA_INICIAL: VistaProyecto = {
@@ -229,6 +232,12 @@ export interface VistaBiblioteca {
   camino: string[]
   /** La entrada a la que se le sacó «Sobre la entrada …» con la ✕; al abrir otra, vuelve. */
   sinSobre: string | null
+  /** Qué se ve de la abierta: su texto, sus versiones o en qué se distingue de la publicada que espera (PL-I29). */
+  pestana: 'texto' | 'versiones' | 'nueva'
+  /** Todos los cambios, en vez de la lista de entradas. */
+  todos: boolean
+  /** De quién son los cambios que se ven ahí; `''` = de todos. */
+  quien: string
 }
 
 /** Lo que recuerda la sección Enlaces mientras Iridium está abierto (EN-6: los filtros se recuerdan al volver). */

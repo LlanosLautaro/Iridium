@@ -36,6 +36,7 @@ import type { Privado } from '../core/repaso'
 import type { CarpetaBiblioteca } from '../infra/biblioteca'
 import { CandadoTomado } from '../infra/candado'
 import { existeCarpeta } from '../infra/raiz'
+import { leerCambiosVista, type ParaCambios } from './biblioteca-cambios'
 
 async function textoSiExiste(ruta: string): Promise<string | null> {
   try {
@@ -104,10 +105,21 @@ async function leerTodo(carpeta: string): Promise<{
   return { entradas, textos: new Map(leidas.map((d) => [d.ruta, d.texto])), archivos }
 }
 
-export async function leerBibliotecaVista(carpeta: string): Promise<LecturaBiblioteca> {
+/** `conCambios`: la carpeta es la que se escribe, y se muestra también lo que cambió en ella (PL-I29). */
+export async function leerBibliotecaVista(
+  carpeta: string,
+  conCambios?: ParaCambios,
+): Promise<LecturaBiblioteca> {
   const todo = await leerTodo(carpeta)
-  return todo ? { tipo: 'ok', entradas: todo.entradas } : { tipo: 'falta' }
+  if (!todo) return { tipo: 'falta' }
+  return {
+    tipo: 'ok',
+    entradas: todo.entradas,
+    cambios: conCambios ? await leerCambiosVista(conCambios, titulosPorRuta(todo.entradas)) : null,
+  }
 }
+
+const titulosPorRuta = (entradas: readonly EntradaVista[]) => new Map(entradas.map((e) => [e.ruta, e.titulo]))
 
 const md = new MarkdownIt({ html: false, linkify: true, typographer: false, breaks: false })
 // Los de la web se abren en el navegador (la ventana nunca navega): solo http y https. Los de otra entrada, en la sección.

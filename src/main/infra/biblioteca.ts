@@ -11,6 +11,7 @@
 //       ├── cambios.jsonl   qué cambió, cuándo, quién y por qué
 //       ├── versiones/      el texto de cada versión: <ruta del archivo>/<huella>.<ext>
 //       ├── nuevas/         lo publicado que no entró porque tocaste esa entrada
+//       ├── elegidas.json   lo último que elegiste ante una de esas, para deshacerlo
 //       └── temporal/       lo que se está escribiendo; lo que deje un corte se borra la próxima vez
 import { randomBytes, randomUUID } from 'node:crypto'
 import { appendFile, lstat, mkdir, readdir, readFile, realpath, rm, rmdir, writeFile } from 'node:fs/promises'
@@ -21,10 +22,12 @@ import {
   type CambioBiblioteca,
   compararDeTres,
   diferencias,
+  type Elegida,
   entradaDe,
   esDeBiblioteca,
   type FichaPublicada,
   FORMATO_BIBLIOTECA,
+  fechaDeLaAnterior,
   type Huellas,
   huellaDe,
   iguales,
@@ -47,6 +50,7 @@ const BASE = 'base.json'
 const CAMBIOS = 'cambios.jsonl'
 const VERSIONES = 'versiones'
 const NUEVAS = 'nuevas'
+const ELEGIDAS = 'elegidas.json'
 const PENDIENTE = 'pendiente'
 const PLAN = 'plan.json'
 const TEMPORAL = 'temporal'
@@ -68,10 +72,18 @@ interface Plan {
   base?: FichaPublicada
   /** Lo que queda esperando en `nuevas/`; sin él, no cambia. */
   nuevas?: Huellas
+  /** Cómo queda `elegidas.json`; sin él, no cambia. */
+  elegidas?: Record<string, Elegida>
 }
 
 export type ResultadoEscribir =
-  | { tipo: 'ok'; huella: string | null }
+  | {
+      tipo: 'ok'
+      huella: string | null
+      /** Lo que hizo el usuario: el cambio anotado (para deshacerlo) y, al volver, de cuándo es la versión. */
+      cambio?: string | null
+      version?: string | null
+    }
   /** Alguien la cambió desde que la leíste: no se escribió nada. */
   | { tipo: 'cambio'; huella: string | null }
   | { tipo: 'error'; texto: string }
@@ -334,15 +346,177 @@ export class CarpetaBiblioteca {
     })
   }
 
-  /** Borra una entrada con sus archivos; sus versiones quedan. */
-  borrar(carpeta: string, entrada: string, porque?: string): Promise<ResultadoEscribir> {
+  /**
+   * Borra una entrada con sus archivos; sus versiones quedan. `revisar` mira cómo está la biblioteca en ese momento y
+   * puede decir por qué no va.
+   */
+  borrar(
+    carpeta: string,
+    entrada: string,
+    o: { ultimo?: string | null; revisar?: (hay: ReadonlyMap<string, string>) => string | null } = {},
+  ): Promise<ResultadoEscribir> {
     return this.enCola(carpeta, async () => {
       if (!(await existeCarpeta(carpeta))) return SIN_CARPETA
-      const antes = porEntrada(huellasDe(await this.prepararse(carpeta))).get(entrada)
+      const hay = await this.prepararse(carpeta)
+      const antes = porEntrada(huellasDe(hay)).get(entrada)
+      if (await this.paso(carpeta, entrada, o.ultimo))
+        return { tipo: 'cambio', huella: antes?.[entrada] ?? null }
       if (!antes) return { tipo: 'error', texto: `${entrada} ya no está en la biblioteca` }
-      const c = this.cambio(entrada, { de: 'usuario', ...(porque ? { porque } : {}) }, antes, null)
+      const falla = o.revisar?.(textosDe(hay))
+      if (falla) return { tipo: 'error', texto: falla }
+      const c = this.cambio(entrada, { de: 'usuario' }, antes, null)
       const tocadas = await this.hacer(carpeta, { cambios: [c] }, new Map())
-      return tocadas.size ? this.cambiada(carpeta, entrada) : { tipo: 'ok', huella: null }
+      return tocadas.size ? this.cambiada(carpeta, entrada) : { tipo: 'ok', huella: null, cambio: c.id }
+    })
+  }
+
+  /** ¿Le pasó algo a la entrada después del último cambio que se vio? Sin `ultimo`, no se mira. */
+  private async paso(carpeta: string, entrada: string, ultimo: string | null | undefined): Promise<boolean> {
+    if (ultimo === undefined) return false
+    const suyo = (await this.cambios(carpeta)).findLast((c) => c.entrada === entrada)
+    return (suyo?.id ?? null) !== ultimo
+  }
+
+  /** Los textos guardados de una versión, por su ruta, sin los que ya están así; o por qué no se puede. */
+  private async guardados(
+    carpeta: string,
+    destino: Huellas | null,
+    ahora: Huellas | null,
+  ): Promise<Archivos | { error: string }> {
+    const r: Archivos = new Map()
+    for (const [ruta, huella] of Object.entries(destino ?? {})) {
+      if (ahora?.[ruta] === huella) continue
+      const guardada = enDisco(join(carpeta, INTERNA, VERSIONES), rutaDeVersion(ruta, huella))
+      const x = await readFile(guardada).then(leido, () => null)
+      if (x?.huella !== huella) return { error: `no está guardada esa versión de ${ruta}` }
+      r.set(ruta, x)
+    }
+    return r
+  }
+
+  /** El texto de cada archivo de una versión; null si alguno no está guardado. */
+  async textos(carpeta: string, archivos: Huellas | null): Promise<Map<string, string> | null> {
+    const r = await this.guardados(carpeta, archivos, null)
+    return 'error' in r ? null : textosDe(r)
+  }
+
+  /** Lo publicado que no entró porque tocaste esas entradas, y de cuándo es esa biblioteca. */
+  async esperan(carpeta: string): Promise<{ publicada: string | null; textos: Map<string, string> }> {
+    const textos = textosDe(await leerArchivos(join(carpeta, INTERNA, NUEVAS)))
+    return { publicada: (await this.base(carpeta))?.publicada ?? null, textos }
+  }
+
+  /** La última publicada que entró de una entrada: contra ella se compara lo que cambió cada lado. */
+  async baseDe(carpeta: string, entrada: string): Promise<Huellas | null> {
+    return porEntrada((await this.base(carpeta))?.archivos ?? {}).get(entrada) ?? null
+  }
+
+  private async elegidas(carpeta: string): Promise<Record<string, Elegida>> {
+    const texto = await readFile(join(carpeta, INTERNA, ELEGIDAS), 'utf8').catch((e) => {
+      if (noEsta(e)) return '{}'
+      throw e
+    })
+    try {
+      return JSON.parse(texto) as Record<string, Elegida>
+    } catch {
+      // Solo sirve para deshacer: roto, no se deshace.
+      return {}
+    }
+  }
+
+  /**
+   * Ante una versión nueva que espera: quedarse con la tuya (pasa a estar vista: vuelve a avisar solo si sale otra) o
+   * usar la nueva, que entra como un cambio tuyo. `nueva`: las huellas de la que se miró.
+   */
+  elegir(
+    carpeta: string,
+    entrada: string,
+    cual: 'mia' | 'nueva',
+    o: { ultimo?: string | null; nueva?: Huellas } = {},
+  ): Promise<ResultadoEscribir> {
+    return this.enCola(carpeta, async () => {
+      if (!(await existeCarpeta(carpeta))) return SIN_CARPETA
+      const tuya = porEntrada(huellasDe(await this.prepararse(carpeta))).get(entrada)
+      const esperan = await leerArchivos(join(carpeta, INTERNA, NUEVAS))
+      const nueva = porEntrada(huellasDe(esperan)).get(entrada)
+      const base = await this.base(carpeta)
+      if ((await this.paso(carpeta, entrada, o.ultimo)) || (o.nueva && nueva && !iguales(o.nueva, nueva)))
+        return { tipo: 'cambio', huella: tuya?.[entrada] ?? null }
+      if (!tuya) return { tipo: 'error', texto: `${entrada} ya no está en la biblioteca` }
+      if (!nueva || !base) return { tipo: 'error', texto: 'ya no hay una versión nueva esperando' }
+      const suyos = new Map([...esperan].filter(([ruta]) => entradaDe(ruta) === entrada))
+      // Para deshacerlo: la que esperaba deja de estar en `nuevas/`.
+      for (const [ruta, x] of suyos) await guardarVersion(join(carpeta, INTERNA), ruta, x)
+      const bases = porEntrada(base.archivos)
+      const elegida: Elegida = { cual, base: bases.get(entrada) ?? null, tuya, nueva }
+      bases.set(entrada, nueva)
+      const quedan = new Map([...esperan].filter(([ruta]) => !suyos.has(ruta)))
+      const c = this.cambio(entrada, { de: 'usuario', que: 'nueva' }, tuya, nueva)
+      const cambia = cual === 'nueva' && !iguales(tuya, nueva)
+      const tocadas = await this.hacer(
+        carpeta,
+        {
+          cambios: cambia ? [c] : [],
+          base: { ...base, archivos: Object.assign({}, ...bases.values()) as Huellas },
+          nuevas: huellasDe(quedan),
+          elegidas: { ...(await this.elegidas(carpeta)), [entrada]: elegida },
+        },
+        cambia ? suyos : new Map(),
+        quedan,
+      )
+      if (tocadas.size) return this.cambiada(carpeta, entrada)
+      return {
+        tipo: 'ok',
+        huella: (cambia ? nueva : tuya)[entrada] ?? null,
+        cambio: cambia ? c.id : null,
+      }
+    })
+  }
+
+  /** Deshace lo último que se eligió para una entrada: la nueva vuelve a esperar y, si se usó, vuelve la tuya. */
+  deshacerEleccion(carpeta: string, entrada: string, ultimo?: string | null): Promise<ResultadoEscribir> {
+    return this.enCola(carpeta, async () => {
+      if (!(await existeCarpeta(carpeta))) return SIN_CARPETA
+      const ahora = porEntrada(huellasDe(await this.prepararse(carpeta))).get(entrada) ?? null
+      const { [entrada]: e, ...otras } = await this.elegidas(carpeta)
+      const base = await this.base(carpeta)
+      const bases = porEntrada(base?.archivos ?? {})
+      const esperaban = await leerArchivos(join(carpeta, INTERNA, NUEVAS))
+      const llegoOtra = [...esperaban.keys()].some((r) => entradaDe(r) === entrada)
+      if (!e || !base || llegoOtra || !iguales(bases.get(entrada), e.nueva))
+        return { tipo: 'error', texto: 'ya no se puede deshacer: después llegó otra biblioteca publicada' }
+      const vuelve = e.cual === 'nueva' && !iguales(ahora, e.tuya)
+      if (vuelve && (await this.paso(carpeta, entrada, ultimo)))
+        return { tipo: 'cambio', huella: ahora?.[entrada] ?? null }
+      const textos = vuelve ? await this.guardados(carpeta, e.tuya, ahora) : (new Map() as Archivos)
+      const nueva = await this.guardados(carpeta, e.nueva, null)
+      if ('error' in textos) return { tipo: 'error', texto: textos.error }
+      if ('error' in nueva) return { tipo: 'error', texto: nueva.error }
+      if (e.base) bases.set(entrada, e.base)
+      else bases.delete(entrada)
+      const cambios = await this.cambios(carpeta)
+      const elegido = cambios.findLast((x) => x.entrada === entrada && x.que === 'nueva')
+      const version = elegido ? fechaDeLaAnterior(cambios, elegido) : null
+      const c = this.cambio(
+        entrada,
+        { de: 'usuario', que: 'volver', ...(version ? { version } : {}) },
+        ahora,
+        e.tuya,
+      )
+      const esperan = new Map([...esperaban, ...nueva])
+      const tocadas = await this.hacer(
+        carpeta,
+        {
+          cambios: vuelve ? [c] : [],
+          base: { ...base, archivos: Object.assign({}, ...bases.values()) as Huellas },
+          nuevas: huellasDe(esperan),
+          elegidas: otras,
+        },
+        textos,
+        esperan,
+      )
+      if (tocadas.size) return this.cambiada(carpeta, entrada)
+      return { tipo: 'ok', huella: e.tuya[entrada] ?? null, cambio: vuelve ? c.id : null }
     })
   }
 
@@ -374,33 +548,37 @@ export class CarpetaBiblioteca {
 
   /**
    * Deja la entrada como estaba antes o después de un cambio, con sus archivos. También una borrada, y también lo que
-   * había antes de volver.
+   * había antes de volver. `ultimo`: el último cambio de la entrada que se vio; si hubo otro después, no se toca nada.
    */
-  volver(carpeta: string, id: string, a: 'antes' | 'despues'): Promise<ResultadoEscribir> {
+  volver(
+    carpeta: string,
+    id: string,
+    a: 'antes' | 'despues',
+    ultimo?: string | null,
+  ): Promise<ResultadoEscribir> {
     return this.enCola(carpeta, async () => {
       if (!(await existeCarpeta(carpeta))) return SIN_CARPETA
       const hay = huellasDe(await this.prepararse(carpeta))
-      const c = (await this.cambios(carpeta)).find((x) => x.id === id)
+      const cambios = await this.cambios(carpeta)
+      const c = cambios.find((x) => x.id === id)
       if (!c) return { tipo: 'error', texto: 'esa versión ya no está' }
       const destino = c[a]
       const ahora = porEntrada(hay).get(c.entrada) ?? null
-      if (iguales(ahora, destino)) return { tipo: 'ok', huella: destino?.[c.entrada] ?? null }
-      const textos: Archivos = new Map()
-      for (const [ruta, huella] of Object.entries(destino ?? {})) {
-        if (ahora?.[ruta] === huella) continue
-        const guardada = enDisco(join(carpeta, INTERNA, VERSIONES), rutaDeVersion(ruta, huella))
-        const x = await readFile(guardada).then(leido, () => null)
-        if (x?.huella !== huella) return { tipo: 'error', texto: `no está guardada esa versión de ${ruta}` }
-        textos.set(ruta, x)
-      }
-      const porque = `volver a la del ${c.fecha.slice(0, 10)}`
-      const tocadas = await this.hacer(
-        carpeta,
-        { cambios: [this.cambio(c.entrada, { de: 'usuario', porque }, ahora, destino)] },
-        textos,
+      if (await this.paso(carpeta, c.entrada, ultimo))
+        return { tipo: 'cambio', huella: ahora?.[c.entrada] ?? null }
+      const version = destino && (a === 'despues' ? c.fecha : fechaDeLaAnterior(cambios, c))
+      const listo = { tipo: 'ok' as const, huella: destino?.[c.entrada] ?? null, version }
+      if (iguales(ahora, destino)) return { ...listo, cambio: null }
+      const textos = await this.guardados(carpeta, destino, ahora)
+      if ('error' in textos) return { tipo: 'error', texto: textos.error }
+      const nuevo = this.cambio(
+        c.entrada,
+        { de: 'usuario', que: 'volver', ...(version ? { version } : {}) },
+        ahora,
+        destino,
       )
-      if (tocadas.size) return this.cambiada(carpeta, c.entrada)
-      return { tipo: 'ok', huella: destino?.[c.entrada] ?? null }
+      const tocadas = await this.hacer(carpeta, { cambios: [nuevo] }, textos)
+      return tocadas.size ? this.cambiada(carpeta, c.entrada) : { ...listo, cambio: nuevo.id }
     })
   }
 
@@ -412,11 +590,11 @@ export class CarpetaBiblioteca {
 
   private cambio(
     entrada: string,
-    quien: Pick<CambioBiblioteca, 'de' | 'proyecto' | 'porque'>,
+    quien: Pick<CambioBiblioteca, 'de' | 'proyecto' | 'porque' | 'que' | 'version' | 'junto'>,
     antes: Huellas | null,
     despues: Huellas | null,
   ): CambioBiblioteca {
-    const { de, proyecto, porque } = quien
+    const { de, proyecto, porque, que, version, junto } = quien
     return {
       id: randomUUID(),
       fecha: this.fecha(),
@@ -424,6 +602,9 @@ export class CarpetaBiblioteca {
       de,
       ...(proyecto ? { proyecto } : {}),
       ...(porque ? { porque } : {}),
+      ...(que ? { que } : {}),
+      ...(version ? { version } : {}),
+      ...(junto ? { junto } : {}),
       antes,
       despues,
     }
@@ -445,10 +626,11 @@ export class CarpetaBiblioteca {
         guardarVersion(interna, ruta, x),
       ]),
     )
+    const junto = randomUUID()
     await anotarCambios(
       interna,
       diferencias({}, ficha.archivos).map((d) =>
-        this.cambio(d.entrada, { de: 'publicada' }, null, d.despues),
+        this.cambio(d.entrada, { de: 'publicada', junto }, null, d.despues),
       ),
     )
     await writeFile(join(interna, BASE), json(ficha), { flush: true })
@@ -527,10 +709,11 @@ export class CarpetaBiblioteca {
         const x = nueva.archivos.get(ruta)
         if (x && f.tuya?.[ruta] !== huella) textos.set(ruta, x)
       }
+    const junto = randomUUID()
     await this.hacer(
       carpeta,
       {
-        cambios: cambian.map((f) => this.cambio(f.entrada, { de: 'publicada' }, f.tuya, f.nueva)),
+        cambios: cambian.map((f) => this.cambio(f.entrada, { de: 'publicada', junto }, f.tuya, f.nueva)),
         base: { formato: FORMATO_BIBLIOTECA, publicada: nueva.ficha.publicada, archivos },
         nuevas,
       },
@@ -611,9 +794,13 @@ export class CarpetaBiblioteca {
     if (plan.nuevas) {
       const destino = join(interna, NUEVAS)
       const esperan = await leerArchivos(join(pendiente, NUEVAS))
-      await borrarTodo(destino)
+      // De a uno, y no la carpeta entera: la de una entrada que no se pudo escribir sigue esperando.
+      for (const [ruta, x] of await leerArchivos(destino))
+        if (!tocadas.has(entradaDe(ruta)) && esperan.get(ruta)?.huella !== x.huella)
+          await borrarDentro(destino, ruta)
       for (const [ruta, x] of esperan) await escribirDentro(interna, interna, `${NUEVAS}/${ruta}`, x.datos)
     }
+    if (plan.elegidas) await escribirSeguro(interna, join(interna, ELEGIDAS), json(plan.elegidas))
     if (plan.base) {
       const previa = porEntrada((await this.base(carpeta))?.archivos ?? {})
       const archivos = porEntrada(plan.base.archivos)

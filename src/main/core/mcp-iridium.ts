@@ -11,12 +11,12 @@
 // (EN-I2, D-379), sobre `enlaces.json` de la carpeta Ideas: `enlaces_buscar`, `enlace_ficha` y `enlace_marcar`. Y
 // `biblioteca_guardar` (E-83, D-435), que suma o corrige una entrada en la carpeta Biblioteca. En un
 // proyecto que trabaja por encargos (D-414), además las de `core/mcp-encargos.ts`.
-import { soloAPedido } from '../../compartido/biblioteca'
+import { sinProbar, soloAPedido } from '../../compartido/biblioteca'
 import { palabrasDe, parecido, plano, VACIAS } from '../../compartido/buscar-palabras'
 import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
 import { leerEntrada, sinResumen } from './biblioteca'
 import { huellaDe } from './biblioteca-cambios'
-import { sinProbar, textoDeHuella } from './biblioteca-guardar'
+import { textoDeHuella } from './biblioteca-guardar'
 import type { HerramientaEncargos, RolEncargos } from './encargos-textos'
 import { esDeEncargos, HERRAMIENTAS_ENCARGOS } from './mcp-encargos'
 

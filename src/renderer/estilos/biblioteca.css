@@ -2,6 +2,7 @@
    áreas con buscador o una entrada abierta, y el chat de Skills a la derecha. Las piezas son las de piezas.css: acá
    solo lo que es de la sección (el ancho del buscador, la lista y la lectura). */
 .bi-vista {
+  container-type: inline-size;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -9,6 +10,8 @@
 }
 .bi-buscar {
   width: 240px;
+  min-width: 0;
+  flex: 0 1 auto;
 }
 .bi-cuerpo {
   flex: 1;
@@ -21,6 +24,212 @@
 .bi-cuerpo > * {
   max-width: var(--ancho-lectura);
 }
+.bi-cuerpo[hidden] {
+  display: none;
+}
+/* El foco llega acá cuando se fue el botón que se tocó: no es algo que se elija. */
+.bi-cuerpo:focus {
+  outline: none;
+}
+/* Cambios, versiones y versión nueva (PL-I29): las maquetas biblioteca-cambios, -versiones y -version-nueva. */
+.bi-ancho {
+  gap: var(--esp-5);
+  /* El lugar de lo que se lee lo cuida `lugar.ts`. */
+  overflow-anchor: none;
+}
+.bi-ancho > * {
+  flex: none;
+  width: 100%;
+  max-width: var(--ancho-centrado);
+}
+.bi-ancho > .bi-bloque {
+  margin-top: 0;
+}
+.bi-relleno {
+  height: 0;
+  margin-top: calc(-1 * var(--esp-5));
+}
+.bi-titulo h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bi-pestanas {
+  margin-bottom: var(--esp-2);
+}
+.bi-nota {
+  margin: 0;
+  color: var(--texto-2);
+  max-width: var(--ancho-lectura);
+}
+.bi-nota.chica {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.bi-ver-todos {
+  margin-block: calc(-1 * var(--esp-1));
+}
+.bi-aviso {
+  flex: none;
+  width: calc(100% - 2 * var(--esp-6));
+  max-width: var(--ancho-centrado);
+  margin: var(--esp-3) var(--esp-6) 0;
+}
+/* Un cambio o una versión: el texto baja de renglón entero (el porqué es lo que se viene a leer) y los botones pasan
+   abajo cuando no entran al lado. */
+.bi-renglon + .bi-renglon {
+  border-top: 1px solid var(--borde-suave);
+}
+.bi-cambio {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  row-gap: var(--esp-1);
+  padding-block: var(--esp-3);
+}
+.bi-cambio > .principal-fila {
+  flex: 1 1 300px;
+}
+.bi-cambio .titulo-fila,
+.bi-cambio .detalle {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.bi-porque {
+  display: block;
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+.bi-cambio > .bi-senal {
+  white-space: normal;
+  min-height: var(--alto-control-chico);
+}
+.bi-titulo-cambio {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.bi-titulo-cambio:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--texto-3);
+  text-underline-offset: 3px;
+}
+.bi-juntos {
+  padding-left: var(--esp-4);
+}
+@container (max-width: 520px) {
+  .bi-cambio > .bi-botones {
+    margin-left: calc(-1 * var(--esp-2));
+  }
+}
+/* Qué cambió: lo que salió y lo que entró, con su signo además del color. */
+.bi-que-cambio {
+  padding: 0 var(--esp-2) var(--esp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+.bi-trozo {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-bloque);
+  overflow: hidden;
+}
+.bi-trozo > p {
+  margin: 0;
+  padding: var(--esp-2) var(--esp-3);
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--esp-2);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.bi-trozo > p > b {
+  font: var(--estilo-meta);
+  color: var(--texto-2);
+}
+.bi-trozo > .bi-de-archivo {
+  display: block;
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.bi-antes {
+  background: var(--cod-resta);
+  color: var(--texto-2);
+}
+.bi-ahora {
+  background: var(--cod-suma);
+}
+/* La tuya y la nueva, lado a lado; una debajo de la otra cuando no entran. */
+.bi-pares {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+.bi-par {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+.bi-par h3 {
+  margin: 0;
+  font: var(--estilo-cuerpo);
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+.bi-lados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-bloque);
+  overflow: hidden;
+}
+.bi-lado {
+  padding: var(--esp-3) var(--esp-4);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.bi-lado + .bi-lado {
+  border-left: 1px solid var(--borde);
+}
+.bi-lado b {
+  display: block;
+  font: var(--estilo-rotulo);
+  color: var(--texto-3);
+  margin-bottom: var(--esp-1);
+}
+.bi-lado.cambio-aca {
+  background: var(--cod-suma);
+}
+.bi-lado.cambio-aca b {
+  color: var(--texto-2);
+}
+.bi-no-esta {
+  color: var(--texto-3);
+}
+/* Tres salidas, cada una con lo que pasa si se elige. */
+.bi-salidas {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--esp-2) var(--esp-4);
+  align-items: center;
+  margin-top: var(--esp-2);
+}
+.bi-salidas > button {
+  justify-content: center;
+}
+@container (max-width: 640px) {
+  .bi-lados {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bi-lado + .bi-lado {
+    border-left: 0;
+    border-top: 1px solid var(--borde);
+  }
+}
 /* Fuera de lo que se desliza: siempre a la vista. */
 .bi-se-fue {
   flex: none;
@@ -30,6 +239,12 @@
 .bi-fila {
   width: 100%;
   text-align: left;
+}
+/* Con el chat ancho, el nombre baja a otro renglón en vez de cortarse. */
+.bi-fila .titulo-fila,
+.bi-fila .detalle {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .bi-nada {
   margin: 0;
