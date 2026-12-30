@@ -130,7 +130,7 @@ Amplía el cuadro corto de [Los entornos](juegos/entornos.md). Cuándo conviene 
 - **Cerca y lejos** son dos trabajos: *Wildlands* hizo texturas distintas para el primer plano y para el horizonte, cuidando que coincidan.
 
 ## Por dónde se pasa y cómo se cierra un borde
-**Leer el paso:** contraste entre suelo y pared, el mismo color o material para lo mismo, y ningún declive que [parezca trepable y no lo sea](https://book.leveldesignbook.com/process/blockout/massing/landscape) (el manual lo pone entre lo que hay que buscar al probar). La pintura en las paredes, en [Niveles y mapas](juegos/niveles.md) › En qué no están de acuerdo.
+**Leer el paso:** contraste entre suelo y pared y el mismo color o material para lo mismo (**deducción**), y ningún declive que [parezca trepable y no lo sea](https://book.leveldesignbook.com/process/blockout/massing/landscape) (el manual lo pone entre lo que hay que buscar al probar). La pintura en las paredes, en [Niveles y mapas](juegos/niveles.md) › En qué no están de acuerdo.
 
 El cuadro es **deducción** salvo la fila de la pared invisible.
 
@@ -169,6 +169,8 @@ Sin enlace, **deducción**.
 | **Realidad virtual** | El piso mueve el estómago | Meta pide [llano; evitar rampas y escaleras, y si hay que subir, rampa suave antes que escalones](https://developers.meta.com/horizon/design/locomotion-virtual-environments/) |
 
 ## Juegos comparados por cómo hicieron el suelo
+La última columna es **deducción**.
+
 | Juego | Cómo | Qué enseña |
 |---|---|---|
 | *Breath of the Wild* | Lomas en tres tamaños que tapan y muestran | Diseñar la vista |
