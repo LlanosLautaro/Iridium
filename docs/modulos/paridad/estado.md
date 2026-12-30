@@ -195,6 +195,14 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **Verificado:** `pnpm test` (1109: 1108 pasan y 1 se salta, como siempre), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (255 pasan, en dos tandas porque la primera se cortó por tiempo; cinco de versión nueva y Actualizar caían por T-137 y quedaron arregladas con las muestras completas; `h8-teclado` › los menús y `or2-ancho`, que fallan a veces con la tanda cargada, pasan solas). El control del framework, sin avisos (marcó Q-291 y Q-292 sin su línea «Procesada»: agregada).
 
 
+**T-405, los criterios** (2026-12-30, E-168; escritos antes de probar el arreglo):
+1. Al reabrir una conversación guardada, un evaluador que trabajó de fondo muestra lo que fue diciendo, sus comandos, su respuesta final y, arriba, cuánto tardó y gastó.
+2. Si la IA lo volvió a llamar, se ven las dos vueltas en orden: lo que hizo y respondió en la primera, y debajo lo que hizo y respondió en la segunda. La primera respuesta no se borra.
+3. Otro subagente que trabajó de fondo (no el evaluador) muestra «Terminó en…», sus pasos y sus tokens, y desplegado, lo que hizo.
+4. Uno de fondo que se cortó a la mitad dice que se detuvo o que no se sabe si terminó; nunca que terminó.
+5. Un evaluador del que no quedó nada guardado lo dice en su burbuja en vez de quedar vacía.
+6. Los que no trabajaron de fondo se ven como antes, en vivo y al reabrir.
+
 ## Preguntas abiertas
 (ninguna)
 
