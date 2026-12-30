@@ -7,14 +7,14 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-30
 
-**Qué está probado:** nada se midió en un juego propio. «Oficial» es un servicio o glosario meteorológico; «el equipo cuenta», quienes hicieron el juego; «la prensa» o «la wiki», terceros; «en el código», leído en el programa publicado; **deducción:** es nuestro. La materia es [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md). El viento, el rayo y el trueno: [El viento y la tormenta](juegos/viento-y-tormenta.md). Las partículas: [Efectos visuales](juegos/efectos-visuales.md).
+**Qué está probado:** nada se midió en un juego propio. «Oficial» es un servicio o glosario meteorológico; «el equipo cuenta», quienes hicieron el juego; «la prensa» o «la wiki», terceros; «en el código», leído en el programa publicado; **deducción:** es nuestro. La materia es [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md). El viento, el rayo y el trueno: [El viento y la tormenta](juegos/viento-y-tormenta.md). Las partículas: [Efectos visuales](juegos/efectos-visuales.md). Reflejos y *shaders*: [Gráficos](juegos/graficos.md). Cómo el clima cambia un lugar: [Entornos](juegos/entornos.md).
 
 ## En corto
-- **La lluvia se ve sobre todo por lo que hace:** salpicaduras, charcos, brillo y sonido; la gota suelta casi no se ve.
-- **Mojar es rápido; secar, lento.** Los juegos secan mucho antes que la realidad.
-- **Bajo techo no llueve:** ni gotas, ni salpicaduras, ni suelo mojado.
-- **La nieve tapa lo que mira al cielo** y guarda el rastro de quien pasó.
-- **Si no cambia ninguna decisión es decorado,** y está bien si se decide así.
+- **La lluvia se ve sobre todo por lo que hace** (lo observó el equipo de *Remember Me*): salpicaduras, brillo y halos; con lluvia suave la gota casi no se ve.
+- **Secar es lento:** la ropa de un maniquí tardó horas (estudio); un juego abierto parte de media hora de juego (código). Acortarlo es una elección (**deducción**).
+- **Bajo techo no llueve** (**deducción**): ni gotas, ni salpicaduras, ni suelo mojado.
+- **La nieve tapa lo que mira al cielo** y guarda el rastro de quien pasó (**deducción**).
+- **Si no cambia ninguna decisión es decorado,** y está bien si se decide así (**deducción**).
 
 ## Palabras
 | Palabra | Qué es |
@@ -23,7 +23,7 @@
 | Partícula | Un punto suelto con posición y velocidad: una gota, un copo |
 | Capa (de lluvia) | Una imagen con muchas rayas que se desliza delante de la cámara |
 | Calcomanía (*decal*) | Una imagen pegada sobre una superficie: un charco |
-| Aguanieve y graupel | Copos a medio derretir y vueltos a helar; bolitas blandas de nieve escarchada |
+| Granitos de hielo y graupel | Copos a medio derretir y vueltos a helar; bolitas blandas de nieve escarchada |
 | Ventisca (*blizzard*) | Viento fuerte con nieve que casi no deja ver |
 
 ## La lluvia de verdad
@@ -71,7 +71,7 @@ La **llovizna** tiene gotas de menos de 0,5 mm, muchísimas, y quita mucha más 
 
 - **Barro** (**deducción**): aparece donde hay tierra, después de un rato de lluvia, y dura más que ella. Deformarlo, en [El terreno](juegos/terreno.md).
 - **Tiempos para un juego** (**deducción**): mojarse en segundos o pocos minutos; secarse varias veces más lento, que se note al salir del agua o volver a un lugar. En un recorrido que no vuelve atrás, el secado casi no se ve.
-- No encontramos una medida seria de cuánto tarda en secarse un pavimento.
+- No encontramos una medida seria de cuánto tardan en secarse un charco, el barro o un pavimento, ni de cuánto tarda algo en empaparse bajo la lluvia.
 
 ## Que no llueva bajo techo
 | Manera | Cómo | Quién la usa |
@@ -86,11 +86,11 @@ El vidrio tiene que frenar la lluvia aunque se vea a través ([*Remember Me*](ht
 ## Cómo suena
 - **Según dónde pega.** El equipo de *Hunt: Showdown* cuenta que una grabación de lluvia real [cansa y queda atada a su lugar](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown). Tira líneas desde arriba alrededor del jugador y donde tocan pone un sonido de goteo según el material (madera, metal, piedra, hojas), sobre un fondo suave que une todo.
 - **Desde adentro:** ahí mismo, los interiores [ganan sonido y ambiente, con agua que se cuela por grietas](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown), y los pasos pasan a chapotear.
-- **Sobre el agua** (oficial): bajo la superficie, hasta la llovizna es [muy ruidosa, por las burbujitas agudas que atrapan las gotas de 0,8 a 1,2 mm](https://science.nasa.gov/earth/earth-observatory/listening-to-raindrops/); sirve para un juego de buceo.
-- **Deducción:** afuera un rumor ancho; bajo chapa, golpes fuertes; tras una ventana, apagado; al parar, gotas sueltas. Las capas, en [El sonido](juegos/sonido.md) y [Sonido, clima y peligro](juegos/sonido-y-tension.md).
+- **Sobre el agua** (oficial): bajo la superficie, hasta una lluvia muy suave es [muy ruidosa, por las burbujitas agudas que atrapan las gotas chicas, de 0,8 a 1,2 mm](https://science.nasa.gov/earth/earth-observatory/listening-to-raindrops/); sirve para un juego de buceo.
+- **Deducción:** afuera un rumor ancho; bajo chapa, golpes fuertes; tras una ventana, apagado; al parar, gotas sueltas. Grabar e imitar, en [Sonidos realistas](juegos/sonidos-realistas.md). Las capas, en [El sonido](juegos/sonido.md) y [Sonido, clima y peligro](juegos/sonido-y-tension.md).
 
 ## La nieve de verdad
-**Cuándo nieva** (oficial): lo normal es que [el aire no pase de 0 °C en todo el camino](https://www.weather.gov/ama/WinterPrecipTypes), con excepciones cerca de 0 °C que dan nieve húmeda; si atraviesa una capa tibia llega como aguanieve o como lluvia que se hiela al tocar. Las nevadas grandes suelen darse [con -9 °C o más cerca de 0](https://nsidc.org/learn/parts-cryosphere/snow/science-snow), porque el aire más templado lleva más agua.
+**Cuándo nieva** (oficial): lo normal es que [el aire no pase de 0 °C en todo el camino](https://www.weather.gov/ama/WinterPrecipTypes), con excepciones cerca de 0 °C que dan nieve húmeda; si atraviesa una capa tibia llega como granitos de hielo o como lluvia que se hiela al tocar. Las nevadas grandes suelen darse [con -9 °C o más cerca de 0](https://nsidc.org/learn/parts-cryosphere/snow/science-snow), porque el aire más templado lleva más agua.
 
 | Tipo | Cómo es ([centro de nieve y hielo de EE. UU.](https://nsidc.org/learn/parts-cryosphere/snow/science-snow)) |
 |---|---|
@@ -101,16 +101,16 @@ El vidrio tiene que frenar la lluvia aunque se vea a través ([*Remember Me*](ht
 | Nieve vieja | Granos que ya no muestran el copo |
 
 - **Cae despacio:** los copos apelmazados, [de 0,4 a 1,2 m/s](https://acp.copernicus.org/articles/25/16729/2025/) (estudio que cita medidas anteriores), contra hasta 9 de la lluvia. **Deducción:** por eso flota, gira y cambia de rumbo con cada ráfaga.
-- **Cuánto se junta:** la regla de «10 cm de nieve son 1 cm de agua» falla mucho: [25 cm de nieve nueva pueden tener apenas 0,25 cm de agua](https://nsidc.org/learn/parts-cryosphere/snow/science-snow). La nieve nueva es [90 a 95 % aire](https://nsidc.org/learn/parts-cryosphere/snow/why-snow-matters).
+- **Cuánto se junta** (oficial): las bandas angostas de nieve que salen de los Grandes Lagos dejan [5 a 8 cm por hora o más](https://www.weather.gov/safety/winter-lake-effect-snow), de lo más intenso; para una nevada corriente no tenemos cifra. El agua que trae varía mucho: [25 cm de nieve nueva pueden tener apenas 0,25 cm](https://nsidc.org/learn/parts-cryosphere/snow/science-snow), y la nieve nueva es [90 a 95 % aire](https://nsidc.org/learn/parts-cryosphere/snow/why-snow-matters).
 - **Dónde:** el viento la rompe, la apelmaza y la amontona en bancos y cornisas ([NSIDC](https://nsidc.org/learn/parts-cryosphere/snow/science-snow)). En pendientes de más de 50° [se desprende seguido en aludes chicos](https://avalanche.org/avalanche-encyclopedia/terrain/slope-characteristics/slope-angle/).
-- **Cómo se va:** un estudio da [de 3 a 5 mm de agua derretida por día y por cada grado sobre 0](https://egusphere.copernicus.org/preprints/2025/egusphere-2025-1214/) donde la nieve es profunda (versión sin revisar; en otros climas varía mucho más). La nieve sucia [se va antes, porque absorbe más sol](https://nsidc.org/learn/parts-cryosphere/snow/why-snow-matters).
+- **Cómo se va:** un estudio da [de 3 a 5 mm de agua derretida por día y por cada grado sobre 0](https://egusphere.copernicus.org/preprints/2025/egusphere-2025-1214/) donde la nieve es profunda (estudio; en otros climas varía mucho más). La nieve sucia [se va antes, porque absorbe más sol](https://nsidc.org/learn/parts-cryosphere/snow/why-snow-matters).
 
 ## Cubrir, pisar y dejar huellas
 **Cubrir un lugar** (**deducción**): blanco en lo que mira hacia arriba; nada bajo techos, menos bajo árboles; poco en paredes; más contra los obstáculos a sotavento; se rompe el borde donde pasa gente. Si todo tiene la misma capa, parece pintura. Que no entierre lo que hay que ver: *Slime Rancher 2* (equipo) pone [zonas invisibles que mantienen la nieve baja sobre nidos, huertas y adornos](https://www.gamedeveloper.com/design/slime-rancher-2-snow-particle-effects).
 
 **Huellas y surcos.**
 - *Slime Rancher 2* (equipo): una [vista desde arriba anota por dónde pasan jugador y criaturas](https://www.gamedeveloper.com/design/slime-rancher-2-snow-particle-effects), y una malla de nieve encima del suelo baja ahí y sube en los bordes. Solo cerca del jugador y con menos detalle a lo lejos.
-- *God of War Ragnarök* (equipo): [nieve profunda que se hunde de verdad en la forma del terreno](https://80.lv/articles/santa-monica-s-senior-programmer-on-how-god-of-war-ragnar-k-s-snow-system-was-made); las mismas formas simples que llevan los personajes la tallan con objetos que caen. No hace que las cosas se apoyen sobre la nieve.
+- *God of War Ragnarök* (equipo): [nieve profunda que se hunde de verdad en la forma del terreno](https://80.lv/articles/santa-monica-s-senior-programmer-on-how-god-of-war-ragnar-k-s-snow-system-was-made); los objetos que caen llevan las mismas formas simples que los personajes y la tallan. No hace que las cosas se apoyen sobre la nieve.
 - El método de *Batman: Arkham Origins*, en [El terreno](juegos/terreno.md).
 
 **Pisar y hundirse** (**deducción**): el hundimiento se lee en las piernas, la velocidad y el sonido antes que en la huella. Si frena, que se vea dónde está honda. El crujido es [más fuerte cuanto más frío; cerca de 0 °C casi no suena](https://nsidc.org/learn/parts-cryosphere/snow/science-snow).
@@ -126,13 +126,12 @@ El vidrio tiene que frenar la lluvia aunque se vea a través ([*Remember Me*](ht
 ## La realidad al lado de los juegos
 | Qué | La realidad | Un juego | De dónde sale lo del juego |
 |---|---|---|---|
-| Secar la ropa | Unos 100 a 220 min (maniquí) | *Cataclysm: DDA*: base de 30 min de juego | Código |
-| Secar un charco | Dura mucho más que el resto | Demo del método de *Remember Me*: [animación de 60 s](https://seblagarde.wordpress.com/2013/01/03/water-drop-2b-dynamic-rain-and-its-effects/) (no es el juego) | Equipo |
-| Llegada de la lluvia | Chaparrones que cambian rápido | OpenMW: la lluvia nueva recién entra cuando el cambio de clima pasó un umbral; [sin umbral puesto, la mitad](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwworld/weather.cpp) | Código |
-| Orden al cambiar | Primero nubes (**deducción**) | *RollerCoaster Tycoon 2* en OpenRCT2: [temperatura, después oscuridad y al final la lluvia, de a un escalón](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/world/Weather.cpp) | Código |
-| Capas de nieve | Según agua, aire y viento | *Minecraft* (Java): [una sola capa de fábrica](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Snow) | Wiki |
-| Derretirse | Días, según temperatura y sol | *Minecraft*: se derrite [con suficiente luz de antorchas u otros bloques](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Snow) | Wiki |
-| Lluvia fuerte y visión | La llovizna y la bruma tapan | *Cataclysm: DDA* multiplica su [castigo a la vista por 1,1 con lluvia, 1,3 con nevada y 1,7 con niebla](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/data/json/weather_type.json) | Código |
+| Velocidad de la gota | [2 a 9 m/s](https://en.wikipedia.org/wiki/Rain) (enciclopedia) | *Remember Me*: [3 a 9 m/s](https://seblagarde.wordpress.com/2012/12/27/water-drop-2a-dynamic-rain-and-its-effects/) | Equipo |
+| Secar la ropa | [104 a 353 min según tela y método](https://store.astm.org/stp162420190082.html) (maniquí, estudio) | *Cataclysm: DDA*: [base de 30 min de juego](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/src/character_body.cpp) | Código |
+| Llegada de la lluvia | [Chaparrones cortos que cambian rápido](https://en.wikipedia.org/wiki/Rain) (enciclopedia) | OpenMW: la lluvia nueva entra cuando el cambio de clima pasó un umbral; [sin umbral puesto, 0,5: la mitad](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwworld/weather.cpp) | Código |
+| Cuánto se junta de nieve | [5 a 8 cm por hora o más](https://www.weather.gov/safety/winter-lake-effect-snow) en una nevada intensa (oficial) | *Minecraft* (Java): [una sola capa de fábrica, ampliable a 8 o más](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Snow) | Wiki |
+| Derretirse | [3 a 5 mm de agua por día y grado](https://egusphere.copernicus.org/preprints/2025/egusphere-2025-1214/) (estudio, nieve profunda) | *Minecraft* (Java): [con luz de bloques de 12 o más, todas las capas de golpe](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Snow) | Wiki |
+| Ver con nieve | [Nevada fuerte: menos de 500 m](https://glossary.ametsoc.org/wiki/Snow) (oficial) | *Cataclysm: DDA* multiplica el [castigo a la vista por 1,3 con nevada (1,1 con lluvia, 1,7 con niebla)](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/data/json/weather_type.json) | Código |
 
 Las versiones abiertas copian al original, pero no prueban que haga lo mismo.
 
@@ -140,15 +139,16 @@ Las versiones abiertas copian al original, pero no prueban que haga lo mismo.
 | Regla | Ejemplo | Cómo se avisa (**deducción**) |
 |---|---|---|
 | **Resbalar y frenar** | Pista mojada en [*Gran Turismo 7*](juegos/naturaleza-y-sistemas.md) | Suelo que brilla, sonido y la primera patinada suave |
-| **Oír menos** | En *Hunt* la lluvia [tapa los pasos](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown); *Cataclysm: DDA* [resta 4 al oído con lluvia y 8 con tormenta](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/data/json/weather_type.json) (número interno) | Que el jugador note que él tampoco oye |
+| **Ver menos** | El castigo a la vista de *Cataclysm: DDA* (cuadro de arriba); en *Hunt*, [niebla con la tormenta](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown) | La cortina se ve venir y borra primero lo lejano |
+| **Oír menos** | En *Hunt* la lluvia [tapa los pasos](https://huntshowdown.com/news/behind-the-storm-technical-design-of-thundershower-in-hunt-showdown); *Cataclysm: DDA* [resta 4 al oído con lluvia y 8 con tormenta](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/data/json/weather_type.json) (número interno); en *Hunt*, a la vez, los pasos chapotean y delatan | Que el jugador note que él tampoco oye |
 | **Borrar rastros** | *Cataclysm: DDA*: la lluvia [hace desvanecer antes el olor y lo que queda en el suelo, más cuanto más fuerte](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/src/weather.cpp) | Huellas que se llenan a la vista |
 | **Fuego** | *Minecraft*: la lluvia [apaga fuegos y flechas encendidas; la nieve no apaga a quien arde](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Weather) | Vapor y siseo |
 | **Frío** | Ropa mojada en *The Long Dark* (arriba) | Tiritar, vaho, un medidor |
 | **Cultivos y agua** | *Minecraft*: [riega la tierra arada y llena calderos](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Weather); *Cataclysm: DDA* [llena embudos que juntan agua](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/src/weather.cpp) | Que se vea la tierra oscura y el recipiente lleno |
-| **Gente que se refugia** | OpenRCT2: con lluvia los visitantes [abren paraguas, no compran helados ni globos y prefieren juegos bastante techados](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/entity/Guest.cpp) | Ver a otros correr avisa antes que un texto |
-| **Por turnos** | *Pokémon*: la lluvia dura [5 turnos, sube 50 % los ataques de agua y baja 50 % los de fuego](https://bulbapedia.bulbagarden.net/wiki/Rain) (wiki) | Un mensaje: el ataque de fuego «se apagó» |
+| **Gente y enemigos que se refugian** | OpenRCT2: con lluvia los visitantes [abren paraguas, no compran helados ni globos y prefieren juegos con algo de techo](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/entity/Guest.cpp); en *Minecraft* el enderman, un enemigo al que el agua daña, [se teletransporta hasta un lugar seco](https://wiki.ronlab.site/content/minecraftwiki_en_all_maxi_2025-11/Weather) | Ver a otros correr avisa antes que un texto |
+| **Por turnos** | *Pokémon*: la lluvia que se invoca dura [5 turnos (8 con un objeto), sube 50 % los ataques de agua y baja 50 % los de fuego](https://bulbapedia.bulbagarden.net/wiki/Rain) (wiki) | Un mensaje: el ataque de fuego «se apagó» |
 
-Antes de que decida algo, se anuncia: cielo, un pronóstico o un personaje ([Clima, física y sistemas](juegos/naturaleza-y-sistemas.md)). Una primera vez sin castigo enseña la regla (**deducción**).
+**Deducción:** antes de que decida algo, se anuncia: cielo, un pronóstico o un personaje ([Clima, física y sistemas](juegos/naturaleza-y-sistemas.md)). Una primera vez sin castigo enseña la regla.
 
 ## El humor y las estaciones
 - **No es siempre tristeza.** El equipo de *Slime Rancher 2* diseñó [seis climas, de una lluvia serena a tormentas](https://www.gamedeveloper.com/programming/the-art-and-science-of-creating-weather-in-slime-rancher-2), para que el mismo lugar provoque otra cosa.
@@ -170,7 +170,7 @@ Antes de que decida algo, se anuncia: cielo, un pronóstico o un personaje ([Cli
 | **Por turnos** | El clima es un estado con duración en turnos y efectos escritos |
 
 ## Lo que cuesta, y si es una persona sola
-- *Remember Me* en PlayStation 3 (equipo): [capas de lluvia 1,69 ms, foto desde arriba 0,32, salpicaduras fuertes 0,33](https://seblagarde.wordpress.com/2012/12/27/water-drop-2a-dynamic-rain-and-its-effects/) y gotas en la lente 0,32. A 60 cuadros por segundo hay 16,7 ms para todo (cuenta nuestra). Las capas cuestan lo mismo con poca o mucha lluvia; las partículas, no.
+- *Remember Me* en PlayStation 3 (equipo): [capas de lluvia 1,69 ms, foto desde arriba 0,32, salpicaduras fuertes 0,33](https://seblagarde.wordpress.com/2012/12/27/water-drop-2a-dynamic-rain-and-its-effects/) y gotas en la lente 0,32. Ese juego iba a 30 cuadros por segundo, con 33 ms por cuadro; a 60 hay 16,7 (cuenta nuestra). Las capas cuestan lo mismo con poca o mucha lluvia; las partículas, no.
 - En *God of War Ragnarök* la nieve [tenía que rendir en PS4 y crecer en PS5](https://80.lv/articles/santa-monica-s-senior-programmer-on-how-god-of-war-ragnar-k-s-snow-system-was-made), y el equipo buscó que activarla fuera casi marcar una casilla (equipo).
 - **Deducción:** lo que encarece es la transparencia encimada, los reflejos y la nieve con relieve. Una persona sola: dos capas de gotas, salpicaduras en el suelo, un oscurecido con brillo, dos sonidos (adentro y afuera) y una zona seca bajo techo. Huellas como calcomanías antes que deformar.
 
@@ -183,7 +183,7 @@ Antes de que decida algo, se anuncia: cielo, un pronóstico o un personaje ([Cli
 | *Cataclysm: DDA* (turnos, desde arriba) | Mojado por parte del cuerpo, olor que se borra | Sí, muchas | Código |
 | *RollerCoaster Tycoon 2* (gestión) | Cielo que oscurece, paraguas | Sí: la conducta del público | Código |
 | *Minecraft* (bloques) | Nieve en capas, riego, fuego | Sí | Wiki |
-| *Slime Rancher 2* (color, primera persona) | Charcos, nieve con surcos | El equipo habla de combinar climas | Equipo |
+| *Slime Rancher 2* (color, primera persona) | Charcos, nieve con surcos | No lo cuentan las notas leídas | Equipo |
 
 ## Qué sale mal y cómo se comprueba
 **Deducción,** salvo lo citado.
@@ -216,7 +216,7 @@ En *Slime Rancher 2* el equipo [hizo una herramienta para encender varios climas
 
 ## Lo que no se sabe
 - No encontramos cuánto tardan en mojarse y secarse las cosas en juegos comerciales grandes, ni un equipo que explique por qué eligió sus tiempos.
-- Sin fuente seria: el secado de pavimento y piel.
+- Sin fuente seria: el secado de charcos, barro, pavimento y piel; cuánto se tarda en mojarse; cuántos centímetros junta una nevada corriente.
 - Poco de celular y realidad virtual; de granja solo lo de *Minecraft*; de pixel art, lo que cuentan dos autores a la prensa.
 - Con una sola fuente: casi cada dato de un juego, el secado de la ropa y la nieve en pendientes.
 - De *Tsushima* se leyó una nota que resume la entrevista, no la entrevista.
