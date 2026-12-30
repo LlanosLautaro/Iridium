@@ -2194,3 +2194,7 @@ Lo vio el evaluador de T-395; ya pasaba antes. En Frentes, al abrir un frente cu
 ## T-397 — Los estados de las IA al recargarse la ventana
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-395
 Lo vio el evaluador de T-395; ya pasaba antes. Si la ventana de Iridium se recarga sola tras una falla, las pestañas, las tarjetas y la barra de abajo no dicen que una IA trabaja o espera hasta que esa IA hace algo nuevo: la ventana no pide los estados al arrancar. Informe: `evidencia/T-395.md`.
+
+## T-398 — Un paréntesis dentro de otro borra las marcas
+Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-30 · Origen: E-124
+Un paso de una ruta con un paréntesis dentro del de las marcas, «(chico, depende; después de T-7 (el plano) y T-8)», pierde su tamaño y su `depende`, y el control no avisa: la lista dice que nadie anotó el tamaño. Conviene que el control lo marque; leerlo igual cambiaría lo que toma el avance solo. De paso, en Frentes esos pasos se ven cortados, «Paso 1 (después de y)», porque se les sacan los códigos. Se ve en `evidencia/E-124.md` › Fuera de los criterios.

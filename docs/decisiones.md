@@ -365,6 +365,7 @@
 | D-450 | 2026-12-30 | Biblioteca | PL-I30 | Publica la Biblioteca la PC donde se arma Iridium, con la cuenta dueña de su repositorio | vigente |
 | D-451 | 2026-12-30 | Biblioteca | PL-I30 | Lo que salió con Publicar le gana siempre a las entradas del repositorio | vigente |
 | D-452 | 2026-12-30 | Biblioteca | PL-I30 | Al publicar la Biblioteca, la duda frena; al guardar, no | vigente |
+| D-453 | 2026-12-30 | En paralelo | PA-I21 | Lo que un paso espera se decide con una sola regla, y lo que no se puede comprobar se dice así | vigente |
 
 ---
 
@@ -8064,3 +8065,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Al publicar hay alguien mirando la pantalla y un error no se deshace; al guardar no hay nadie, y todo se deshace.
 
 **Consecuencias:** Algún aviso será en falso: se arregla cambiando ese renglón. Si uno se repite, se corrige la regla en `src/main/core/claves.ts`, con su caso en `tests/pl30-claves.test.ts`.
+
+## D-453 — Lo que un paso espera se decide con una sola regla, y lo que no se puede comprobar se dice así
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I21
+- **Estado:** vigente
+
+**Contexto:** La lista de lo que se podría repartir y el control miraban por separado si un `depende` todavía esperaba algo, y se contradecían. Además, un motivo escrito en palabras no se puede entender siempre (E-101, E-124; completa D-361 y D-448).
+
+**Decisión:** Los dos usan `mirarEspera`. Si lo que nombra el paso ya está pero dice algo más, la lista contesta «puede que todavía espere algo» y el control no avisa.
+
+**Motivo:** Sacar un `depende` de más haría empezar un paso antes de tiempo; avisar de menos solo lo deja esperando, y la lista lo muestra.
+
+**Consecuencias:** Un cambio en cómo se escribe lo que se espera se hace en esa función, con su caso en `tests/e124-motivos.test.ts`, y en `formatos/ruta.md`. Repartir solo no puede tomar un paso en duda.

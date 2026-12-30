@@ -6,18 +6,22 @@
 import type { Estado } from '../estados'
 import { frenteDeEstado, leerFrentes, nombreDeModulo } from '../mapa'
 import {
-  esperaDeDepende,
-  iteracionesHechas,
+  iteracionesDeRutas,
+  type LoQueYaEsta,
   leerRuta,
+  llevaIteraciones,
   marcasDe,
   marcasDudosas,
+  mirarEspera,
   origenDeFrente,
   type PasoRuta,
   type RutaLeida,
   trabajoDeRuta,
 } from '../ruta'
+import { construyeAntes, esVistoBueno, hitoActualHecho, hitoDelProyecto, pasoAdelantado } from '../ruta-hito'
 import { leerTrabajo } from '../trabajo'
-import { type Aviso, type Regla, sinAcentos } from './tipos'
+import { estaProcesada } from '../visor/respuestas'
+import { type ArchivosControl, type Aviso, type Regla, sinAcentos, sinHitos } from './tipos'
 
 /**
  * Las `Q-n` que existen salen de todos los `estado.md`: en una copia en paralelo, las del frente van en el suyo
@@ -69,6 +73,43 @@ const ESPERA_AL_USUARIO =
   /\bcuando\s+(?:(?:tú|el usuario)\s+)?(?:(?:lo|la|los|las)\s+)?(?:quieras|arranques|decidas|elijas|digas|pidas|quiera|decida|elija|diga|pida)(?![a-záéíóúñ])/i
 
 /**
+ * Lo que ya está en el proyecto, para saber si un `depende` todavía espera algo: con la misma regla que la lista de lo
+ * que se podría repartir (`mirarEspera`, E-124).
+ */
+export function loQueYaEsta(a: ArchivosControl): LoQueYaEsta {
+  const general = a.estados.find((e) => e.ruta === 'docs/estado.md')
+  const abiertas = codigosQueExisten(
+    a.estados.map((e) => e.texto),
+    null,
+    a.respuestas,
+  ).abiertas
+  const conRuta = new Map(
+    [...(a.documentos ?? []), ...a.estados]
+      .filter((x) => llevaIteraciones(x.ruta))
+      .map((x) => [x.ruta, x.texto]),
+  )
+  return {
+    trabajos: new Map(leerTrabajo(a.trabajo ?? '').items.map((i) => [i.codigo, i])),
+    iteraciones: iteracionesDeRutas(
+      [...conRuta]
+        .sort(([x], [y]) => x.localeCompare(y))
+        .map(([ruta, texto]) => {
+          const carpeta = frenteDeEstado(ruta)
+          return { texto, frente: carpeta && nombreDeModulo(texto, carpeta) }
+        }),
+    ),
+    hito: general && !sinHitos(a) ? hitoDelProyecto(general.texto) : null,
+    hitoHecho: hitoActualHecho(general?.texto ?? ''),
+    procesada: (q) => {
+      const respuesta = a.respuestas.get(q)
+      return respuesta === undefined
+        ? !abiertas.has(q) && (a.evidencia?.has(`evidencia/${q}.md`) ?? false)
+        : estaProcesada(respuesta)
+    },
+  }
+}
+
+/**
  * Lo que se revisa de los pasos de una ruta, la de un frente o la de un hito (T-165): las marcas, que los códigos
  * existan y que lo que sigue vaya solo o diga qué espera. `alTrabajo`, por cada `T-n` que nombra un paso.
  */
@@ -78,9 +119,8 @@ export function avisosDePasos(
   ruta: RutaLeida,
   existen: ReturnType<typeof codigosQueExisten>,
   enPausa: boolean,
+  ya: LoQueYaEsta,
   alTrabajo?: (codigo: string, p: PasoRuta) => void,
-  /** Los `T-n` `hecho` o `descartado` de `trabajo.md`: un `depende` que solo espera eso ya no espera nada (D-361). */
-  cerrados: ReadonlySet<string> = new Set(),
 ): Aviso[] {
   const avisos: Aviso[] = []
   const lineas = texto.split(/\r?\n/)
@@ -116,8 +156,11 @@ export function avisosDePasos(
       texto: `«${sigue.texto}» es lo que sigue, no va \`sola\` y no nombra una pregunta abierta con lo que espera del usuario: deja la \`Q-n\` con lo que le pides y nómbrala en el paso, o márcalo \`sola\` si no hace falta (pártelo si una parte puede ir sola); si espera otro frente o algo que tiene que pasar, \`depende\` y de qué en el paso`,
     })
   // Un `depende` que espera algo que ya se hizo (D-361): el frente se ve quieto, «depende de otra cosa», aunque ya
-  // podría seguir. Cuenta lo que nombra el motivo: los `T-n` cerrados y las iteraciones de un paso hecho de esta ruta.
-  const hechas = iteracionesHechas(ruta, lineas)
+  // podría seguir. Solo si no queda nada por esperar: ni otra cosa dicha en palabras, ni una pregunta, ni su hito.
+  const deFrente = frenteDeEstado(archivo) !== null
+  const esperaOtraCosa = (p: PasoRuta) =>
+    p.preguntas.some((q) => existen.abiertas.has(q) && !ya.procesada(q)) ||
+    (deFrente ? pasoAdelantado(texto, ya.hito) !== null || construyeAntes(p, ya.hito) : esVistoBueno(p.texto))
   if (!enPausa)
     for (const p of enOrden(ruta.pasos).filter((x) => x.marca === 'viene' && x.depende)) {
       if (ESPERA_AL_USUARIO.test(lineas[p.linea - 1] ?? ''))
@@ -127,15 +170,18 @@ export function avisosDePasos(
           linea: p.linea,
           texto: `«${p.texto}» es \`depende\`, pero espera al usuario: deja la \`Q-n\` que se lo pregunta y nómbrala en el paso en lugar de \`depende\``,
         })
-      const espera = esperaDeDepende(lineas[p.linea - 1] ?? '')
-      const listo = (c: string) => (c.startsWith('T-') ? cerrados.has(c) : hechas.has(c))
-      if (espera.length > 0 && espera.every(listo))
+      const espera = mirarEspera(lineas[p.linea - 1] ?? '', ya)
+      if (espera.estado === 'lista' && !esperaOtraCosa(p)) {
+        const hecho = espera.ya.every((x) => /^ya hech[oa]$/.test(x.como))
+        const que = espera.ya.map((x) => (hecho ? x.codigo : `${x.codigo} ${x.como}`)).join(', ')
+        const descartado = espera.ya.some((x) => x.como === 'se descartó')
         avisos.push({
           regla: 'ruta',
           archivo,
           linea: p.linea,
-          texto: `«${p.texto}» es \`depende\`, pero lo que espera (${espera.join(', ')}) ya está hecho: sácale el \`depende\` y ponle \`sola\` si va sin el usuario, o nombra la \`Q-n\` con lo que le pides (pártelo si una parte puede ir sola)`,
+          texto: `«${p.texto}» es \`depende\`, pero ${hecho ? `lo que espera (${que}) ya está hecho` : `ya no espera nada (${que})`}: sácale el \`depende\` y ponle \`sola\` si va sin el usuario, o nombra la \`Q-n\` con lo que le pides (pártelo si una parte puede ir sola)${descartado ? '; si sin eso ya no tiene sentido, descártalo (`[-]`)' : ''}`,
         })
+      }
     }
   return avisos
 }
@@ -152,11 +198,7 @@ export const reglaRuta: Regla = (a) => {
     a.evidencia,
   )
   const estadoDe = new Map(leerTrabajo(a.trabajo ?? '').items.map((i) => [i.codigo, i]))
-  const cerrados = new Set(
-    [...estadoDe.values()]
-      .filter((i) => i.estado === 'hecho' || i.estado === 'descartado')
-      .map((i) => i.codigo),
-  )
+  const ya = loQueYaEsta(a)
   const filas = leerFrentes(general?.texto ?? '', true).map((f) => ({
     ...f,
     carpeta:
@@ -215,18 +257,11 @@ export const reglaRuta: Regla = (a) => {
           texto: `${item.codigo} está \`${item.estado}\` en el frente ${fila?.nombre ?? nombreDeModulo(e.texto, carpeta)} y su ruta no lo nombra: súmalo a \`${e.ruta}\` › Ruta como un paso \`[ ]\` donde le toca, con su tamaño (y \`sola\` si va sin el usuario)`,
         })
     avisos.push(
-      ...avisosDePasos(
-        e.ruta,
-        e.texto,
-        ruta,
-        existen,
-        fila?.estado === 'en pausa',
-        (c, p) =>
-          pasosDe.set(c, [
-            ...(pasosDe.get(c) ?? []),
-            { archivo: e.ruta, linea: p.linea, hecho: p.marca === 'hecho' },
-          ]),
-        cerrados,
+      ...avisosDePasos(e.ruta, e.texto, ruta, existen, fila?.estado === 'en pausa', ya, (c, p) =>
+        pasosDe.set(c, [
+          ...(pasosDe.get(c) ?? []),
+          { archivo: e.ruta, linea: p.linea, hecho: p.marca === 'hecho' },
+        ]),
       ),
     )
   }

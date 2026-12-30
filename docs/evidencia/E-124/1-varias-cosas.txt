@@ -1,0 +1,214 @@
+Cada paso de prueba, con lo que dicen la lista y el control. «espero» es lo que corresponde leyendo el paso: E, todavía espera algo; L, ya no espera nada; Q, espera una pregunta. «<<LISTA» marca donde la lista dice otra cosa; «<<DISTINTO», donde la lista y el control no coinciden (no pasó).
+
+=== Alfa · hito 10 — Operación — en curso
+
+[6] (chico, depende; después de T-7 y T-8)
+   espero: E
+   lista: «Paso 1» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y T-8 «Guardar partidas».
+   control: —
+
+[7] (chico, depende; después de T-7, T-10 y AR-I1)
+   espero: L
+   lista: «Paso 2» → lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho), T-10 «Las luces» (ya hecho) y AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+   control: «Paso 2 (después de, y)» es `depende`, pero lo que espera (T-7, T-10, AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[8] (chico, depende; después de T-7, T-8 y T-11)
+   espero: E
+   lista: «Paso 3» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho), T-8 «Guardar partidas» y T-11 «Los sonidos».
+   control: —
+
+[9] (chico, depende; después de T-7 y cuando lleguen los sonidos del estudio)
+   espero: E
+   lista: «Paso 4» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y cuando lleguen los sonidos del estudio.
+   control: —
+
+[10] (chico, depende; cuando lleguen los sonidos del estudio y después de T-7)
+   espero: E
+   lista: «Paso 5» → depende de otra cosa: cuando lleguen los sonidos del estudio y después de T-7 «El plano del puente» (ya hecho).
+   control: —
+
+[11] (chico, depende; T-7; cuando lleguen los sonidos)
+   espero: E
+   lista: «Paso 6» → depende de otra cosa: T-7 «El plano del puente» (ya hecho), cuando lleguen los sonidos.
+   control: —
+
+[12] (chico, depende; T-7 + T-8)
+   espero: E
+   lista: «Paso 7» → depende de otra cosa: T-7 «El plano del puente» (ya hecho) + T-8 «Guardar partidas».
+   control: —
+
+[13] (chico, depende; T-7/T-8)
+   espero: E
+   lista: «Paso 8» → depende de otra cosa: T-7 «El plano del puente» (ya hecho)/T-8 «Guardar partidas».
+   control: —
+
+[14] (chico, depende; T-7 + T-10)
+   espero: L
+   lista: «Paso 9» → lo que esperaba ya no lo frena: T-7 «El plano del puente» (ya hecho) + T-10 «Las luces» (ya hecho). Falta que la IA lo anote en su ruta.
+   control: «Paso 9 (+)» es `depende`, pero lo que espera (T-7, T-10) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[15] (chico, depende; después de T-7 y también de T-10)
+   espero: L <<LISTA
+   lista: «Paso 10» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y también de T-10 «Las luces» (ya hecho).
+   control: —
+
+[16] (chico, depende; primero T-7, después T-10)
+   espero: L <<LISTA
+   lista: «Paso 11» → depende de otra cosa: primero T-7 «El plano del puente» (ya hecho), después T-10 «Las luces» (ya hecho).
+   control: —
+
+[17] (chico, depende; cuando T-7 y T-10 estén hechos)
+   espero: L
+   lista: «Paso 12» → lo que esperaba ya no lo frena: cuando T-7 «El plano del puente» (ya hecho) y T-10 «Las luces» (ya hecho) estén hechos. Falta que la IA lo anote en su ruta.
+   control: «Paso 12 (cuando y estén hechos)» es `depende`, pero lo que espera (T-7, T-10) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[18] (chico, depende; T-7 al T-10)
+   espero: E
+   lista: «Paso 13» → depende de otra cosa: T-7 «El plano del puente» (ya hecho), T-8 «Guardar partidas», T-9 «La cueva vieja» (se descartó) y T-10 «Las luces» (ya hecho).
+   control: —
+
+[19] (chico, depende; AR-I1 a AR-I3)
+   espero: E
+   lista: «Paso 14» → depende de otra cosa: AR-I1 «El cargador» (ya hecha), AR-I2 «La mira, por dentro» (hecha solo en parte) y AR-I3 «El arco».
+   control: —
+
+[20] (chico, depende; después de T-7 y la mira)
+   espero: E
+   lista: «Paso 15» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y la mira.
+   control: —
+
+[21] (chico, depende; después de los dos: T-7 y T-10)
+   espero: L <<LISTA
+   lista: «Paso 16» → depende de otra cosa: después de los dos: T-7 «El plano del puente» (ya hecho) y T-10 «Las luces» (ya hecho).
+   control: —
+
+[22] (chico, depende; después de T-7 y T-8 o T-11)
+   espero: E
+   lista: «Paso 17» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y T-8 «Guardar partidas» o T-11 «Los sonidos».
+   control: —
+
+[23] (chico, depende; después de T-10, el río y T-7)
+   espero: E
+   lista: «Paso 18» → depende de otra cosa: después de T-10 «Las luces» (ya hecho), el río y T-7 «El plano del puente» (ya hecho).
+   control: —
+
+[24] (chico, depende; cuando estén los sonidos, T-11, y las luces, T-10)
+   espero: E
+   lista: «Paso 19» → depende de otra cosa: cuando estén los sonidos, T-11 «Los sonidos», y las luces, T-10 «Las luces» (ya hecho).
+   control: —
+
+[25] (chico, depende; después de T-7 y dos pruebas)
+   espero: E
+   lista: «Paso 20» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y dos pruebas.
+   control: —
+
+[26] (chico, depende; después de T-7 y cuando esté la lista)
+   espero: E <<LISTA
+   lista: «Paso 21» → lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho) y cuando esté la lista. Falta que la IA lo anote en su ruta.
+   control: «Paso 21 (después de y cuando esté la lista)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[27] (chico, depende; después de T-7 y del cierre)
+   espero: E <<LISTA
+   lista: «Paso 22» → lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho) y del cierre. Falta que la IA lo anote en su ruta.
+   control: «Paso 22 (después de y del cierre)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[28] (chico, depende; después de T-7 y de la lista de espera)
+   espero: E <<LISTA
+   lista: «Paso 23» → lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho) y de la lista de espera. Falta que la IA lo anote en su ruta.
+   control: «Paso 23 (después de y de la lista de espera)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[29] (chico, depende; después de T-7 y cuando esté la lista de armas)
+   espero: E
+   lista: «Paso 24» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y cuando esté la lista de armas.
+   control: —
+
+[30] (chico, depende; después de T-7, el puente)
+   espero: E <<LISTA
+   lista: «Paso 25» → lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho), el puente. Falta que la IA lo anote en su ruta.
+   control: «Paso 25 (después de, el puente)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[31] (chico, depende; después de T-7, el plano del puente y los sonidos)
+   espero: E
+   lista: «Paso 26» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho), el plano del puente y los sonidos.
+   control: —
+
+[32] (chico, depende; después de T-7 y T-12)
+   espero: E
+   lista: «Paso 27» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y T-12 «El clima».
+   control: —
+
+[33] (chico, depende; después de T-7, T-9 y T-10)
+   espero: L
+   lista: «Paso 28» → lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho), T-9 «La cueva vieja» (se descartó) y T-10 «Las luces» (ya hecho). Falta que la IA lo anote en su ruta.
+   control: «Paso 28 (después de, y)» es `depende`, pero ya no espera nada (T-7 ya hecho, T-9 se descartó, T-10 ya hecho): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola); si sin eso ya no tiene sentido, descártalo (`[-]`)
+
+(7 marcados)
+
+=== La lista entera
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+No hay nada para repartir ahora.
+
+Lo que queda afuera y por qué:
+- «Tu respuesta a Q-6» (Mapa, chico; de docs/respuestas/Q-6.md): el avance solo todavía trabaja en este proyecto.
+- «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes): el avance solo todavía trabaja en este proyecto.
+- «La mochila, en Mapa» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 5): depende de otra cosa: cuando haya un juego.
+- «Paso 1» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 6): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y T-8 «Guardar partidas».
+- «Paso 2» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 7): lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho), T-10 «Las luces» (ya hecho) y AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Paso 3» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho), T-8 «Guardar partidas» y T-11 «Los sonidos».
+- «Paso 4» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 9): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y cuando lleguen los sonidos del estudio.
+- «Paso 5» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 10): depende de otra cosa: cuando lleguen los sonidos del estudio y después de T-7 «El plano del puente» (ya hecho).
+- «Paso 6» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11): depende de otra cosa: T-7 «El plano del puente» (ya hecho), cuando lleguen los sonidos.
+- «Paso 7» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 12): depende de otra cosa: T-7 «El plano del puente» (ya hecho) + T-8 «Guardar partidas».
+- «Paso 8» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 13): depende de otra cosa: T-7 «El plano del puente» (ya hecho)/T-8 «Guardar partidas».
+- «Paso 9» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 14): lo que esperaba ya no lo frena: T-7 «El plano del puente» (ya hecho) + T-10 «Las luces» (ya hecho). Falta que la IA lo anote en su ruta.
+- «Paso 10» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 15): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y también de T-10 «Las luces» (ya hecho).
+- «Paso 11» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 16): depende de otra cosa: primero T-7 «El plano del puente» (ya hecho), después T-10 «Las luces» (ya hecho).
+- «Paso 12» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 17): lo que esperaba ya no lo frena: cuando T-7 «El plano del puente» (ya hecho) y T-10 «Las luces» (ya hecho) estén hechos. Falta que la IA lo anote en su ruta.
+- «Paso 13» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 18): depende de otra cosa: T-7 «El plano del puente» (ya hecho), T-8 «Guardar partidas», T-9 «La cueva vieja» (se descartó) y T-10 «Las luces» (ya hecho).
+- «Paso 14» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 19): depende de otra cosa: AR-I1 «El cargador» (ya hecha), AR-I2 «La mira, por dentro» (hecha solo en parte) y AR-I3 «El arco».
+- «Paso 15» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 20): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y la mira.
+- «Paso 16» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 21): depende de otra cosa: después de los dos: T-7 «El plano del puente» (ya hecho) y T-10 «Las luces» (ya hecho).
+- «Paso 17» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 22): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y T-8 «Guardar partidas» o T-11 «Los sonidos».
+- «Paso 18» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 23): depende de otra cosa: después de T-10 «Las luces» (ya hecho), el río y T-7 «El plano del puente» (ya hecho).
+- «Paso 19» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 24): depende de otra cosa: cuando estén los sonidos, T-11 «Los sonidos», y las luces, T-10 «Las luces» (ya hecho).
+- «Paso 20» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 25): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y dos pruebas.
+- «Paso 21» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 26): lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho) y cuando esté la lista. Falta que la IA lo anote en su ruta.
+- «Paso 22» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 27): lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho) y del cierre. Falta que la IA lo anote en su ruta.
+- «Paso 23» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 28): lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho) y de la lista de espera. Falta que la IA lo anote en su ruta.
+- «Paso 24» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 29): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y cuando esté la lista de armas.
+- «Paso 25» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 30): lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho), el puente. Falta que la IA lo anote en su ruta.
+- «Paso 26» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 31): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho), el plano del puente y los sonidos.
+- «Paso 27» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 32): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y T-12 «El clima».
+- «Paso 28» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 33): lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho), T-9 «La cueva vieja» (se descartó) y T-10 «Las luces» (ya hecho). Falta que la IA lo anote en su ruta.
+- «La mira, lo que se ve» (Armas, chico; de docs/modulos/armas/estado.md, línea 6): el avance solo todavía trabaja en este proyecto.
+- «El arco» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «La mira, lo que se ve», que todavía no está hecho.
+- «Afinar el filo» (Armas, chico; de docs/modulos/armas/estado.md, línea 12): lo que esperaba ya no lo frena: cuando esté AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6): el avance solo todavía trabaja en este proyecto.
+- «Los sonidos» (Núcleo, sin tamaño; de docs/trabajo.md, línea 15): nadie anotó si es chico, mediano o grande.
+
+=== El control entero
+Con framework.
+- [preguntas] docs/estado.md:30 — Q-4: falta marcar la opción (recomendada)
+- [preguntas] docs/estado.md:30 — Q-4: las opciones A, B no dicen qué cambia: cada una en su renglón, `A) Texto — lo que hace la IA después y lo que se gana o se pierde`
+- [preguntas] docs/estado.md:28 — Q-4: una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)
+- [preguntas] docs/estado.md:33 — Q-6: falta marcar la opción (recomendada)
+- [preguntas] docs/estado.md:33 — Q-6: las opciones A, B no dicen qué cambia: cada una en su renglón, `A) Texto — lo que hace la IA después y lo que se gana o se pierde`
+- [preguntas] docs/estado.md:31 — Q-6: una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)
+- [evidencia] docs/evidencia/Q-7.md — falta «**Quién:**»: otra IA (cuál) o «la misma IA» si no se pudo abrir otra, para que el usuario sepa cuánto confiar
+- [evidencia] docs/evidencia/Q-7.md — falta «**Gasto:**»: lo que costó cada pasada del evaluador, `52 mil tokens en 9 min` (las vueltas separadas por « · »), o `sin medir` y por qué
+- [evidencia] docs/evidencia/Q-7.md — no tiene criterios: uno por renglón, `- [x] Lo que se comprobó — `evidencia/…/captura.png``
+- [campos] docs/estado.md — falta `**Última actualización:** AAAA-MM-DD`
+- [ruta] docs/modulos/armas/estado.md:12 — «Afinar el filo (cuando esté)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:7 — «Paso 2 (después de, y)» es `depende`, pero lo que espera (T-7, T-10, AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:14 — «Paso 9 (+)» es `depende`, pero lo que espera (T-7, T-10) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:17 — «Paso 12 (cuando y estén hechos)» es `depende`, pero lo que espera (T-7, T-10) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:26 — «Paso 21 (después de y cuando esté la lista)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:27 — «Paso 22 (después de y del cierre)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:28 — «Paso 23 (después de y de la lista de espera)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:30 — «Paso 25 (después de, el puente)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:33 — «Paso 28 (después de, y)» es `depende`, pero ya no espera nada (T-7 ya hecho, T-9 se descartó, T-10 ya hecho): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola); si sin eso ya no tiene sentido, descártalo (`[-]`)
+- [toca] docs/modulos/armas/estado.md — al frente le falta `**Toca:**` en su cabecera: las carpetas y archivos que suele cambiar, entre comillas invertidas y separados por « · », o «nada fuera de su carpeta» (así Iridium sabe con qué frentes puede ir a la vez)
+- [toca] docs/modulos/mapa/estado.md — al frente le falta `**Toca:**` en su cabecera: las carpetas y archivos que suele cambiar, entre comillas invertidas y separados por « · », o «nada fuera de su carpeta» (así Iridium sabe con qué frentes puede ir a la vez)
+21 avisos.
+Leído en 21 ms y revisado en 45 ms (8 documentos).

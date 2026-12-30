@@ -1,0 +1,266 @@
+Cada paso de prueba, con lo que dicen la lista y el control. «espero» es lo que corresponde leyendo el paso: E, todavía espera algo; L, ya no espera nada; Q, espera una pregunta. «<<LISTA» marca donde la lista dice otra cosa; «<<DISTINTO», donde la lista y el control no coinciden (no pasó).
+
+=== Beta · hito 6 — UI — en curso
+
+[6] (chico, depende; cuando el proyecto llegue al hito 6)
+   espero: L
+   lista: «Paso 1» → lo que esperaba ya no lo frena: cuando el proyecto llegue al hito 6 (ya llegó). Falta que la IA lo anote en su ruta.
+   control: «Paso 1 (cuando el proyecto llegue al hito 6)» es `depende`, pero ya no espera nada (hito 6 ya llegó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[7] (chico, depende; cuando el proyecto llegue al hito 7)
+   espero: E
+   lista: «Paso 2» → depende de otra cosa: cuando el proyecto llegue al hito 7.
+   control: —
+
+[8] (chico, depende; después del hito 6)
+   espero: E
+   lista: «Paso 3» → depende de otra cosa: después del hito 6.
+   control: —
+
+[9] (chico, depende; después del hito 5)
+   espero: L
+   lista: «Paso 4» → lo que esperaba ya no lo frena: después del hito 5 (ya terminó). Falta que la IA lo anote en su ruta.
+   control: «Paso 4 (después del hito 5)» es `depende`, pero ya no espera nada (hito 5 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[10] (chico, depende; cuando termine el hito 5)
+   espero: L
+   lista: «Paso 5» → lo que esperaba ya no lo frena: cuando termine el hito 5 (ya terminó). Falta que la IA lo anote en su ruta.
+   control: «Paso 5 (cuando termine el hito 5)» es `depende`, pero ya no espera nada (hito 5 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[11] (chico, depende; cuando el hito 6 termine)
+   espero: E
+   lista: «Paso 6» → depende de otra cosa: cuando el hito 6 termine.
+   control: —
+
+[12] (chico, depende; desde el hito 6)
+   espero: L <<LISTA
+   lista: «Paso 7» → depende de otra cosa: desde el hito 6 (ya llegó).
+   control: —
+
+[13] (chico, depende; a partir del hito 6)
+   espero: L <<LISTA
+   lista: «Paso 8» → depende de otra cosa: a partir del hito 6 (ya llegó).
+   control: —
+
+[14] (chico, depende; cuando el proyecto esté en el hito 6)
+   espero: L <<LISTA
+   lista: «Paso 9» → depende de otra cosa: cuando el proyecto esté en el hito 6 (ya llegó).
+   control: —
+
+[15] (chico, depende; en el hito 6)
+   espero: L <<LISTA
+   lista: «Paso 10» → depende de otra cosa: en el hito 6 (ya llegó).
+   control: —
+
+[16] (chico, depende; cuando pase al hito 6)
+   espero: L
+   lista: «Paso 11» → lo que esperaba ya no lo frena: cuando pase al hito 6 (ya llegó). Falta que la IA lo anote en su ruta.
+   control: «Paso 11 (cuando pase al hito 6)» es `depende`, pero ya no espera nada (hito 6 ya llegó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[17] (chico, depende; cuando empiece el hito 6)
+   espero: L
+   lista: «Paso 12» → lo que esperaba ya no lo frena: cuando empiece el hito 6 (ya llegó). Falta que la IA lo anote en su ruta.
+   control: «Paso 12 (cuando empiece el hito 6)» es `depende`, pero ya no espera nada (hito 6 ya llegó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[18] (chico, depende; cuando se apruebe el hito 5)
+   espero: L <<LISTA
+   lista: «Paso 13» → depende de otra cosa: cuando se apruebe el hito 5 (ya llegó).
+   control: —
+
+[19] (chico, depende; cuando se apruebe el hito 6)
+   espero: E
+   lista: «Paso 14» → depende de otra cosa: cuando se apruebe el hito 6 (ya llegó).
+   control: —
+
+[20] (chico, depende; cuando esté aprobado el hito 5)
+   espero: L <<LISTA
+   lista: «Paso 15» → depende de otra cosa: cuando esté aprobado el hito 5 (ya terminó).
+   control: —
+
+[21] (chico, depende; cuando el juego llegue al hito 6)
+   espero: L <<LISTA
+   lista: «Paso 16» → depende de otra cosa: cuando el juego llegue al hito 6 (ya llegó).
+   control: —
+
+[22] (chico, depende; cuando la app llegue al hito 6)
+   espero: L <<LISTA
+   lista: «Paso 17» → depende de otra cosa: cuando la app llegue al hito 6 (ya llegó).
+   control: —
+
+[23] (chico, depende; cuando el proyecto llegue a la UI, hito 6)
+   espero: L <<LISTA
+   lista: «Paso 18» → depende de otra cosa: cuando el proyecto llegue a la UI, hito 6 (ya llegó).
+   control: —
+
+[24] (chico, depende; cuando lleguemos al hito 6)
+   espero: L <<LISTA
+   lista: «Paso 19» → depende de otra cosa: cuando lleguemos al hito 6 (ya llegó).
+   control: —
+
+[25] (chico, depende; cuando se cierre el hito 5)
+   espero: L
+   lista: «Paso 20» → lo que esperaba ya no lo frena: cuando se cierre el hito 5 (ya terminó). Falta que la IA lo anote en su ruta.
+   control: «Paso 20 (cuando se cierre el hito 5)» es `depende`, pero ya no espera nada (hito 5 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[26] (chico, depende; cuando estén los hitos 5 y 6)
+   espero: E
+   lista: «Paso 21» → depende de otra cosa: cuando estén los hitos 5 y 6.
+   control: —
+
+[27] (chico, depende; cuando el proyecto llegue al hito 6 y T-8)
+   espero: E
+   lista: «Paso 22» → depende de otra cosa: cuando el proyecto llegue al hito 6 (ya llegó) y T-8 «Guardar partidas».
+   control: —
+
+[28] (chico, depende; cuando el proyecto llegue al hito 6 y termine T-7)
+   espero: L <<LISTA
+   lista: «Paso 23» → depende de otra cosa: cuando el proyecto llegue al hito 6 y termine T-7 «El plano del puente» (ya hecho).
+   control: —
+
+[29] (chico, depende; después de T-7 y del hito 6)
+   espero: E
+   lista: «Paso 24» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y del hito 6.
+   control: —
+
+[30] (chico, depende; hito 5)
+   espero: L
+   lista: «Paso 25» → lo que esperaba ya no lo frena: hito 5 (ya llegó). Falta que la IA lo anote en su ruta.
+   control: «Paso 25 (hito 5)» es `depende`, pero ya no espera nada (hito 5 ya llegó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[31] (chico, depende; hito 6)
+   espero: L
+   lista: «Paso 26» → lo que esperaba ya no lo frena: hito 6 (ya llegó). Falta que la IA lo anote en su ruta.
+   control: «Paso 26 (hito 6)» es `depende`, pero ya no espera nada (hito 6 ya llegó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[32] (chico, depende; cuando esté el hito 6)
+   espero: E
+   lista: «Paso 27» → depende de otra cosa: cuando esté el hito 6.
+   control: —
+
+[33] (chico, depende; cuando cierre el 6)
+   espero: E
+   lista: «Paso 28» → depende de otra cosa: cuando cierre el 6.
+   control: —
+
+[5] (chico, depende; cuando estén las maquetas, UX-I1)
+   espero: L
+   lista: «Del hito 1 (hito 6)» → lo que esperaba ya no lo frena: cuando estén las maquetas, UX-I1 «Las maquetas de cada pantalla principal» (ya hecha). Falta que la IA lo anote en su ruta.
+   control: «Del hito 1 (cuando estén las maquetas)» es `depende`, pero lo que espera (UX-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[6] (chico, depende; después de T-7 y T-8)
+   espero: E
+   lista: «Del hito 2 (hito 6)» → depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y T-8 «Guardar partidas».
+   control: —
+
+[7] (chico, depende; cuando esté AR-I1)
+   espero: L
+   lista: «Del hito 3 (hito 6)» → lo que esperaba ya no lo frena: cuando esté AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+   control: «Del hito 3 (cuando esté)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[8] (chico, depende; cuando esté AR-I2)
+   espero: E
+   lista: «Del hito 4 (hito 6)» → depende de otra cosa: cuando esté AR-I2 «La mira, por dentro» (hecha solo en parte).
+   control: —
+
+[9] (después de T-8, chico, depende)
+   espero: E
+   lista: «Del hito 5 (hito 6)» → depende de otra cosa: después de T-8 «Guardar partidas».
+   control: —
+
+[10] (chico, depende; después del hito 6)
+   espero: E
+   lista: «Del hito 6 (hito 6)» → depende de otra cosa: después del hito 6.
+   control: —
+
+[11] (chico, depende; cuando apruebes la maqueta)
+   espero: E
+   lista: «Del hito 7 (hito 6)» → depende de otra cosa: cuando apruebes la maqueta.
+   control: —
+
+[12] Construir la muestra (chico, depende; después de T-7)
+   espero: L
+   lista: «Del hito 8 Construir la muestra (hito 6)» → lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho). Falta que la IA lo anote en su ruta.
+   control: «Del hito 8 Construir la muestra (después de)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+(11 marcados)
+
+=== La lista entera
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-6» (Mapa, chico; de docs/respuestas/Q-6.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «La mira, lo que se ve» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+4. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «Del hito 1 (hito 6)» (Hito 6 — UI, chico; de docs/06-doc.md, línea 5): lo que esperaba ya no lo frena: cuando estén las maquetas, UX-I1 «Las maquetas de cada pantalla principal» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Del hito 2 (hito 6)» (Hito 6 — UI, chico; de docs/06-doc.md, línea 6): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y T-8 «Guardar partidas».
+- «Del hito 3 (hito 6)» (Hito 6 — UI, chico; de docs/06-doc.md, línea 7): lo que esperaba ya no lo frena: cuando esté AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Del hito 4 (hito 6)» (Hito 6 — UI, chico; de docs/06-doc.md, línea 8): depende de otra cosa: cuando esté AR-I2 «La mira, por dentro» (hecha solo en parte).
+- «Del hito 5 (hito 6)» (Hito 6 — UI, chico; de docs/06-doc.md, línea 9): depende de otra cosa: después de T-8 «Guardar partidas».
+- «Del hito 6 (hito 6)» (Hito 6 — UI, chico; de docs/06-doc.md, línea 10): depende de otra cosa: después del hito 6.
+- «Del hito 7 (hito 6)» (Hito 6 — UI, chico; de docs/06-doc.md, línea 11): depende de otra cosa: cuando apruebes la maqueta.
+- «Del hito 8 Construir la muestra (hito 6)» (Hito 6 — UI, chico; de docs/06-doc.md, línea 12): lo que esperaba ya no lo frena: después de T-7 «El plano del puente» (ya hecho). Falta que la IA lo anote en su ruta.
+- «El visto bueno del portón (hito 6)» (Hito 6 — UI, sin tamaño; de docs/06-doc.md, línea 13): es tu visto bueno: lo das tú.
+- «La mochila, en Mapa» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 5): depende de otra cosa: cuando haya un juego.
+- «Paso 1» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 6): lo que esperaba ya no lo frena: cuando el proyecto llegue al hito 6 (ya llegó). Falta que la IA lo anote en su ruta.
+- «Paso 2» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 7): depende de otra cosa: cuando el proyecto llegue al hito 7.
+- «Paso 3» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): depende de otra cosa: después del hito 6.
+- «Paso 4» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 9): lo que esperaba ya no lo frena: después del hito 5 (ya terminó). Falta que la IA lo anote en su ruta.
+- «Paso 5» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 10): lo que esperaba ya no lo frena: cuando termine el hito 5 (ya terminó). Falta que la IA lo anote en su ruta.
+- «Paso 6» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11): depende de otra cosa: cuando el hito 6 termine.
+- «Paso 7» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 12): depende de otra cosa: desde el hito 6 (ya llegó).
+- «Paso 8» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 13): depende de otra cosa: a partir del hito 6 (ya llegó).
+- «Paso 9» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 14): depende de otra cosa: cuando el proyecto esté en el hito 6 (ya llegó).
+- «Paso 10» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 15): depende de otra cosa: en el hito 6 (ya llegó).
+- «Paso 11» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 16): lo que esperaba ya no lo frena: cuando pase al hito 6 (ya llegó). Falta que la IA lo anote en su ruta.
+- «Paso 12» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 17): lo que esperaba ya no lo frena: cuando empiece el hito 6 (ya llegó). Falta que la IA lo anote en su ruta.
+- «Paso 13» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 18): depende de otra cosa: cuando se apruebe el hito 5 (ya llegó).
+- «Paso 14» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 19): depende de otra cosa: cuando se apruebe el hito 6 (ya llegó).
+- «Paso 15» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 20): depende de otra cosa: cuando esté aprobado el hito 5 (ya terminó).
+- «Paso 16» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 21): depende de otra cosa: cuando el juego llegue al hito 6 (ya llegó).
+- «Paso 17» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 22): depende de otra cosa: cuando la app llegue al hito 6 (ya llegó).
+- «Paso 18» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 23): depende de otra cosa: cuando el proyecto llegue a la UI, hito 6 (ya llegó).
+- «Paso 19» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 24): depende de otra cosa: cuando lleguemos al hito 6 (ya llegó).
+- «Paso 20» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 25): lo que esperaba ya no lo frena: cuando se cierre el hito 5 (ya terminó). Falta que la IA lo anote en su ruta.
+- «Paso 21» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 26): depende de otra cosa: cuando estén los hitos 5 y 6.
+- «Paso 22» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 27): depende de otra cosa: cuando el proyecto llegue al hito 6 (ya llegó) y T-8 «Guardar partidas».
+- «Paso 23» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 28): depende de otra cosa: cuando el proyecto llegue al hito 6 y termine T-7 «El plano del puente» (ya hecho).
+- «Paso 24» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 29): depende de otra cosa: después de T-7 «El plano del puente» (ya hecho) y del hito 6.
+- «Paso 25» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 30): lo que esperaba ya no lo frena: hito 5 (ya llegó). Falta que la IA lo anote en su ruta.
+- «Paso 26» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 31): lo que esperaba ya no lo frena: hito 6 (ya llegó). Falta que la IA lo anote en su ruta.
+- «Paso 27» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 32): depende de otra cosa: cuando esté el hito 6.
+- «Paso 28» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 33): depende de otra cosa: cuando cierre el 6.
+- «El arco» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «La mira, lo que se ve», que todavía no está hecho.
+- «Afinar el filo» (Armas, chico; de docs/modulos/armas/estado.md, línea 12): lo que esperaba ya no lo frena: cuando esté AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+Y 1 más, en las rutas de sus frentes.
+
+=== El control entero
+Con framework.
+- [preguntas] docs/estado.md:30 — Q-4: falta marcar la opción (recomendada)
+- [preguntas] docs/estado.md:30 — Q-4: las opciones A, B no dicen qué cambia: cada una en su renglón, `A) Texto — lo que hace la IA después y lo que se gana o se pierde`
+- [preguntas] docs/estado.md:28 — Q-4: una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)
+- [preguntas] docs/estado.md:33 — Q-6: falta marcar la opción (recomendada)
+- [preguntas] docs/estado.md:33 — Q-6: las opciones A, B no dicen qué cambia: cada una en su renglón, `A) Texto — lo que hace la IA después y lo que se gana o se pierde`
+- [preguntas] docs/estado.md:31 — Q-6: una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)
+- [evidencia] docs/evidencia/Q-7.md — falta «**Quién:**»: otra IA (cuál) o «la misma IA» si no se pudo abrir otra, para que el usuario sepa cuánto confiar
+- [evidencia] docs/evidencia/Q-7.md — falta «**Gasto:**»: lo que costó cada pasada del evaluador, `52 mil tokens en 9 min` (las vueltas separadas por « · »), o `sin medir` y por qué
+- [evidencia] docs/evidencia/Q-7.md — no tiene criterios: uno por renglón, `- [x] Lo que se comprobó — `evidencia/…/captura.png``
+- [campos] docs/estado.md — falta `**Última actualización:** AAAA-MM-DD`
+- [ruta] docs/modulos/armas/estado.md:12 — «Afinar el filo (cuando esté)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:6 — «Paso 1 (cuando el proyecto llegue al hito 6)» es `depende`, pero ya no espera nada (hito 6 ya llegó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:9 — «Paso 4 (después del hito 5)» es `depende`, pero ya no espera nada (hito 5 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:10 — «Paso 5 (cuando termine el hito 5)» es `depende`, pero ya no espera nada (hito 5 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:16 — «Paso 11 (cuando pase al hito 6)» es `depende`, pero ya no espera nada (hito 6 ya llegó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:17 — «Paso 12 (cuando empiece el hito 6)» es `depende`, pero ya no espera nada (hito 6 ya llegó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:25 — «Paso 20 (cuando se cierre el hito 5)» es `depende`, pero ya no espera nada (hito 5 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:30 — «Paso 25 (hito 5)» es `depende`, pero ya no espera nada (hito 5 ya llegó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:31 — «Paso 26 (hito 6)» es `depende`, pero ya no espera nada (hito 6 ya llegó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/06-doc.md:5 — «Del hito 1 (cuando estén las maquetas)» es `depende`, pero lo que espera (UX-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/06-doc.md:7 — «Del hito 3 (cuando esté)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/06-doc.md:12 — «Del hito 8 Construir la muestra (después de)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [toca] docs/modulos/armas/estado.md — al frente le falta `**Toca:**` en su cabecera: las carpetas y archivos que suele cambiar, entre comillas invertidas y separados por « · », o «nada fuera de su carpeta» (así Iridium sabe con qué frentes puede ir a la vez)
+- [toca] docs/modulos/mapa/estado.md — al frente le falta `**Toca:**` en su cabecera: las carpetas y archivos que suele cambiar, entre comillas invertidas y separados por « · », o «nada fuera de su carpeta» (así Iridium sabe con qué frentes puede ir a la vez)
+24 avisos.
+Leído en 15 ms y revisado en 36 ms (9 documentos).

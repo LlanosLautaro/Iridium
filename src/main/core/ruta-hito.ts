@@ -27,6 +27,16 @@ export function hitoDelProyecto(estado: string): number | null {
   return leerGuia(estado)?.hito ?? null
 }
 
+/** Si el hito actual ya está hecho («6 — UI — hecho», o su fila de la tabla), y todavía no empezó el que sigue. */
+export function hitoActualHecho(estado: string): boolean {
+  const guia = leerGuia(estado)
+  if (!guia || guia.hito === null) return false
+  return (
+    /^(?:hecho|completo)\b/i.test(guia.estadoHito ?? '') ||
+    leerHitos(estado, true).some((h) => h.numero === guia.hito && h.estado === 'completo')
+  )
+}
+
 /**
  * Los hitos en curso antes de operación, del 1 al 9 (el 0 es del usuario: la idea la cuenta él). Normalmente uno; el 5 y
  * el 6 pueden ir a la vez. Con el proyecto en operación (o más allá), ninguno.

@@ -1,0 +1,70 @@
+Cada paso de prueba, con lo que dicen la lista y el control. «espero» es lo que corresponde leyendo el paso: E, todavía espera algo; L, ya no espera nada; Q, espera una pregunta. «<<LISTA» marca donde la lista dice otra cosa; «<<DISTINTO», donde la lista y el control no coinciden (no pasó).
+
+=== Beta2 · hito 6 — UI — en curso
+
+[6] (chico, depende; cuando el proyecto llegue a la construcción)
+   espero: E
+   lista: «Paso 1» → depende de otra cosa: cuando el proyecto llegue a la construcción.
+   control: —
+
+[7] (chico, depende; cuando el proyecto pase el hito 6)
+   espero: E
+   lista: «Paso 2» → depende de otra cosa: cuando el proyecto pase el hito 6.
+   control: —
+
+[8] (chico, depende; cuando el proyecto pase el hito 5)
+   espero: L
+   lista: «Paso 3» → lo que esperaba ya no lo frena: cuando el proyecto pase el hito 5 (ya terminó). Falta que la IA lo anote en su ruta.
+   control: «Paso 3 (cuando el proyecto pase el hito 5)» es `depende`, pero ya no espera nada (hito 5 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+
+[9] Construir el puente (chico, depende; después de T-7)
+   espero: E
+   lista: «Construir el puente» → todavía no le toca: construye, y eso empieza en el hito 7.
+   control: —
+
+[10] Construir el muelle (chico, depende; cuando el proyecto llegue al hito 6)
+   espero: E
+   lista: «Construir el muelle» → todavía no le toca: construye, y eso empieza en el hito 7.
+   control: —
+
+(0 marcados)
+
+=== La lista entera
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-6» (Mapa, chico; de docs/respuestas/Q-6.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «La mira, lo que se ve» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+4. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «El visto bueno del portón (hito 6)» (Hito 6 — UI, sin tamaño; de docs/06-doc.md, línea 6): es tu visto bueno: lo das tú.
+- «La mochila, en Mapa» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 5): depende de otra cosa: cuando haya un juego.
+- «Paso 1» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 6): depende de otra cosa: cuando el proyecto llegue a la construcción.
+- «Paso 2» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 7): depende de otra cosa: cuando el proyecto pase el hito 6.
+- «Paso 3» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): lo que esperaba ya no lo frena: cuando el proyecto pase el hito 5 (ya terminó). Falta que la IA lo anote en su ruta.
+- «Construir el puente» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 9): todavía no le toca: construye, y eso empieza en el hito 7.
+- «Construir el muelle» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 10): todavía no le toca: construye, y eso empieza en el hito 7.
+- «El arco» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «La mira, lo que se ve», que todavía no está hecho.
+- «Afinar el filo» (Armas, chico; de docs/modulos/armas/estado.md, línea 12): lo que esperaba ya no lo frena: cuando esté AR-I1 «El cargador» (ya hecha). Falta que la IA lo anote en su ruta.
+- «Los sonidos» (Núcleo, sin tamaño; de docs/trabajo.md, línea 15): nadie anotó si es chico, mediano o grande.
+
+=== El control entero
+Con framework.
+- [preguntas] docs/estado.md:30 — Q-4: falta marcar la opción (recomendada)
+- [preguntas] docs/estado.md:30 — Q-4: las opciones A, B no dicen qué cambia: cada una en su renglón, `A) Texto — lo que hace la IA después y lo que se gana o se pierde`
+- [preguntas] docs/estado.md:28 — Q-4: una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)
+- [preguntas] docs/estado.md:33 — Q-6: falta marcar la opción (recomendada)
+- [preguntas] docs/estado.md:33 — Q-6: las opciones A, B no dicen qué cambia: cada una en su renglón, `A) Texto — lo que hace la IA después y lo que se gana o se pierde`
+- [preguntas] docs/estado.md:31 — Q-6: una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)
+- [evidencia] docs/evidencia/Q-7.md — falta «**Quién:**»: otra IA (cuál) o «la misma IA» si no se pudo abrir otra, para que el usuario sepa cuánto confiar
+- [evidencia] docs/evidencia/Q-7.md — falta «**Gasto:**»: lo que costó cada pasada del evaluador, `52 mil tokens en 9 min` (las vueltas separadas por « · »), o `sin medir` y por qué
+- [evidencia] docs/evidencia/Q-7.md — no tiene criterios: uno por renglón, `- [x] Lo que se comprobó — `evidencia/…/captura.png``
+- [campos] docs/estado.md — falta `**Última actualización:** AAAA-MM-DD`
+- [ruta] docs/modulos/armas/estado.md:12 — «Afinar el filo (cuando esté)» es `depende`, pero lo que espera (AR-I1) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [ruta] docs/modulos/mapa/estado.md:8 — «Paso 3 (cuando el proyecto pase el hito 5)» es `depende`, pero ya no espera nada (hito 5 ya terminó): sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- [toca] docs/modulos/armas/estado.md — al frente le falta `**Toca:**` en su cabecera: las carpetas y archivos que suele cambiar, entre comillas invertidas y separados por « · », o «nada fuera de su carpeta» (así Iridium sabe con qué frentes puede ir a la vez)
+- [toca] docs/modulos/mapa/estado.md — al frente le falta `**Toca:**` en su cabecera: las carpetas y archivos que suele cambiar, entre comillas invertidas y separados por « · », o «nada fuera de su carpeta» (así Iridium sabe con qué frentes puede ir a la vez)
+14 avisos.
+Leído en 23 ms y revisado en 40 ms (9 documentos).

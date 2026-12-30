@@ -32,6 +32,9 @@ export const CARPETA_RESPUESTAS = 'docs/respuestas'
 const PROCESADA = /^\s*>\s*Procesada el\s+(\d{4}-\d{2}-\d{2})\s*(?:(?:→|->)\s*(.*?))?\s*$/i
 const OPCION = /^\s*\*\*Opción:\*\*\s*(.*?)\s*$/i
 
+/** Si la IA ya procesó una respuesta: tiene su línea «> Procesada el …». */
+export const estaProcesada = (respuesta: string) => partirLineas(respuesta).some((l) => PROCESADA.test(l))
+
 export function esCodigoDePregunta(codigo: string): boolean {
   return /^Q-[1-9]\d{0,3}$/.test(codigo)
 }

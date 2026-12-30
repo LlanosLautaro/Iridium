@@ -516,7 +516,7 @@ describe('por qué no, según los documentos', () => {
     ])
     expect(motivo(l, 'El puente')).toEqual([
       'ya-paso',
-      'ya no espera nada: después de T-7 «Las tablas» (ya hecho). Falta que la IA lo anote en su ruta',
+      'lo que esperaba ya no lo frena: después de T-7 «Las tablas» (ya hecho). Falta que la IA lo anote en su ruta',
     ])
     expect(motivo(l, 'Los dos')[0]).toBe('depende')
     expect(motivo(l, 'El faro')[0]).toBe('ya-paso')
@@ -532,12 +532,12 @@ describe('por qué no, según los documentos', () => {
     ])
     // Con otra cosa al lado, no se sabe si ya pasó todo: dice lo que ya está.
     expect(motivo(l, 'Las voces')).toEqual([
-      'depende',
-      'depende de otra cosa: después de T-7 «Las tablas» (ya hecho) y cuando lleguen los sonidos del estudio',
+      'sin-saber',
+      'puede que todavía espere algo, y eso Iridium no lo puede comprobar: después de T-7 «Las tablas» (ya hecho) y cuando lleguen los sonidos del estudio',
     ])
     // La iteración de otro frente.
     expect(motivo(l, 'El cañón')[0]).toBe('ya-paso')
-    expect(motivo(l, 'La mina')).toEqual(['depende', 'depende de otra cosa: cuando esté AR-I2'])
+    expect(motivo(l, 'La mina')).toEqual(['depende', 'depende de otra cosa: cuando esté AR-I2 «La flecha»'])
   })
 
   it('antes de operación: el visto bueno es tuyo, y construir espera su hito', async () => {

@@ -47,7 +47,13 @@ La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué
 
 **Lo que hay que saber**
 - **Un frente con un encargo abierto queda afuera entero:** los encargos no se enlazan con los pasos de la ruta. Una respuesta, un comentario o un trabajo del Núcleo queda afuera si un encargo lo nombra en su título o en lo que hay que lograr.
-- **Lo que un paso `depende` espera** se dice con el título del trabajo que nombra. Si ya pasó, se dice eso (`ya-paso`), solo si todo lo que nombra está hecho y no pide nada más: con otra cosa al lado, Iridium no sabe si pasó, y dice cuál ya está. Cuentan las iteraciones de todos los frentes.
+- **Lo que un paso `depende` espera** lo decide `mirarEspera` (`core/ruta.ts`), la misma regla para la lista y para el control (E-124): los dos dicen siempre lo mismo de un paso. Ya no espera nada solo si está todo lo que nombra y no pide nada más.
+  - **Está:** un trabajo hecho o descartado, una iteración hecha o descartada en la ruta de cualquier frente o de un hito, un hito al que se llegó («después del hito 5», cuando se lo pasó) y una `Q-n` procesada. Con «T-7 o T-8» alcanza una.
+  - **No está:** una iteración con un paso hecho y otro por hacer, que se muestra «hecha solo en parte».
+  - **Otra cosa dicha en palabras** Iridium no la puede comprobar. Si lo que nombra ya está, la lista contesta «puede que todavía espere algo» (`sin-saber`) y el control no avisa: ninguno afirma lo que no sabe. Ante la duda se elige eso, porque sacar un `depende` de más haría empezar un paso antes de tiempo. Las palabras que son el título o el frente de lo nombrado («el cielo, CL-I1») no cuentan como otra cosa.
+  - **Una iteración sin paso propio** se busca en la tabla de iteraciones de su frente. Si solo la menciona un paso hecho, queda en duda.
+  - **De los dos lados de la marca** se lee todo. Los códigos sueltos de antes son los del paso.
+  - **En el nombre del paso,** fuera del paréntesis, no es como lo pide el formato. Si nombra algo («La torre, después de T-8») se lee igual; si no («Un sonido, tras cada partida»), puede ser lo que hace el paso, y queda en duda.
 - **Un frente sin `Toca:` espera también a un encargo detenido o que falló:** lo que cambió sigue en su copia, sin juntar.
 - **Que se usó el proyecto hace poco se mira al final:** pedir la lista en el chat ya cuenta como usarlo, y taparía los demás frenos.
 - **Un comentario no dice su frente.** Se lo pone si el archivo que señala lo toca uno solo; si no, va «sin frente».
