@@ -113,7 +113,30 @@ const enfocarMas = (desde: Element) => {
   requestAnimationFrame(() => renglon?.querySelector<HTMLElement>('.con-menu > button')?.focus())
 }
 
-function useLista() {
+/** Si el mouse está sobre la lista: con algo buscado, un título que llega puede sumar una fila y correr las demás. */
+function useMouseEncima() {
+  const encima = useRef(false)
+  useEffect(() => {
+    const entra = (e: PointerEvent) => {
+      encima.current = e.target instanceof Element && !!e.target.closest('.en-cuerpo')
+    }
+    const sale = (e: PointerEvent) => {
+      if (!e.relatedTarget) encima.current = false
+    }
+    document.addEventListener('pointerover', entra, true)
+    document.addEventListener('pointerout', sale, true)
+    return () => {
+      document.removeEventListener('pointerover', entra, true)
+      document.removeEventListener('pointerout', sale, true)
+    }
+  }, [])
+  return encima
+}
+
+function useLista(buscado: boolean) {
+  const encima = useMouseEncima()
+  const buscadoRef = useRef(buscado)
+  buscadoRef.current = buscado
   const [lista, setLista] = useState<ListaEnlaces | null>(null)
   const [falla, setFalla] = useState<string | null>(null)
   const leer = useCallback(() => {
@@ -127,15 +150,17 @@ function useLista() {
   }, [])
   useEffect(() => {
     leer()
-    // Cambió por la captura, el título del sitio, la IA u otra PC: se redibuja cuando no se está escribiendo.
+    // Cambió por la captura, el título del sitio, la IA u otra PC: se redibuja cuando no se está escribiendo
+    // ni con algo buscado y el mouse encima (T-313).
     let pendiente = false
+    const quieta = () => buscadoRef.current && encima.current
     const alSalir = () => {
-      if (!pendiente) return
+      if (!pendiente || quieta()) return
       pendiente = false
       leer()
     }
     const quitar = window.iridium.alCambiarEnlaces(() => {
-      if (escribiendoAca()) {
+      if (escribiendoAca() || quieta()) {
         pendiente = true
         // Si algo no se pudo guardar, se dice ya, aunque se siga escribiendo (EN-14).
         window.iridium
@@ -146,12 +171,20 @@ function useLista() {
       }
       leer()
     })
+    // El mouse que sale de la lista; si se sigue escribiendo en ella, espera a que salga el foco.
+    const alMover = () => {
+      if (!escribiendoAca()) alSalir()
+    }
     document.addEventListener('focusout', alSalir)
+    document.addEventListener('pointerover', alMover)
+    document.addEventListener('pointerout', alMover)
     return () => {
       quitar()
       document.removeEventListener('focusout', alSalir)
+      document.removeEventListener('pointerover', alMover)
+      document.removeEventListener('pointerout', alMover)
     }
-  }, [leer])
+  }, [leer, encima])
   return { lista, falla, leer, setLista }
 }
 
@@ -207,7 +240,7 @@ export function Enlaces() {
 function ListaDeEnlaces() {
   const vista = usarEstado((s) => s.enlaces)
   const cambiarVista = usarEstado((s) => s.cambiarEnlaces)
-  const { lista, falla, leer } = useLista()
+  const { lista, falla, leer } = useLista(vista.busqueda.trim() !== '')
   const [abierta, setAbierta] = useState<string | null>(null)
   const [resaltada, setResaltada] = useState<string | null>(null)
   const [vuelve, setVuelve] = useState<Enlace | null>(null)
@@ -822,6 +855,15 @@ function FichaEnlace({
   const general = usarEstado((s) => rutaGeneral(s.lista))
   const citar = usarEstado((s) => s.citar)
   const [nota, setNota] = useState(e.nota)
+  // Uno que llega con la ficha ya abierta no suma su renglón: correría lo que se está mirando (T-313).
+  const [conTitulo] = useState(() => !!e.titulo)
+  // Lo mismo con los que nombra el resumen: siguen como estaban al abrirla.
+  const [nombres] = useState(() => new Map<string, string>())
+  const nombreAlAbrir = (p: Enlace) => {
+    const nombre = nombres.get(p.id) ?? tituloDe(p)
+    nombres.set(p.id, nombre)
+    return nombre
+  }
   const [pide, setPide] = useState<'absorbido' | 'descartado' | null>(null)
   const [porque, setPorque] = useState('')
   const [detalleDe, setDetalleDe] = useState<string | null>(null)
@@ -885,7 +927,7 @@ function FichaEnlace({
         cerrar()
       }}
     >
-      {e.titulo && tituloDe(e).length > 60 && <p className="en-titulo-entero">{tituloDe(e)}</p>}
+      {conTitulo && e.titulo && tituloDe(e).length > 60 && <p className="en-titulo-entero">{tituloDe(e)}</p>}
       <p className={e.resumen ? 'en-resumen' : 'en-resumen falta'}>
         {e.noLeido
           ? `No se pudo leer: ${e.noLeido}`
@@ -906,7 +948,7 @@ function FichaEnlace({
                     }}
                   >
                     <Icono nombre="enlace" />
-                    {tituloDe(p)}
+                    {nombreAlAbrir(p)}
                   </button>
                 ),
               )

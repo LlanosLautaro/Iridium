@@ -74,6 +74,8 @@ export const Enlace = z.object({
   propuesto: texto(200).nullable(),
   /** Los que propuso antes de ese: si el usuario los sacó, no vuelven. */
   propuestosAntes: z.array(texto(200)).max(50).optional(),
+  /** Cuándo se le pidió el título al sitio (T-313), lo haya dado o no: no se le vuelve a pedir. */
+  tituloPedido: texto(40).optional(),
 })
 export type Enlace = z.infer<typeof Enlace>
 
