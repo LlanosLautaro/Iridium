@@ -358,6 +358,7 @@
 | D-443 | 2026-12-28 | Biblioteca | PL-I25 | Una entrada escrita por una IA no lleva ninguna ruta ni ningún correo, y lo investigado dice si se probó | vigente |
 | D-444 | 2026-12-28 | Biblioteca | PL-I26 | Una clave se reconoce por su nombre y su valor, y la de solo letras en una frase entra | vigente |
 | D-445 | 2026-12-28 | En paralelo | T-391 | Un programa que corre con su IA quieta se dice «Esperando» en todos lados | vigente |
+| D-446 | 2026-12-29 | plugins | T-369 | Lo que la IA nombra de un plugin se cita con un enlace, y el plugin no declara que sabe recibirlo | vigente |
 
 ---
 
@@ -7930,3 +7931,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Con una sola palabra, los lugares no se contradicen y se sabe si hay que esperar a la IA o a un programa.
 
 **Consecuencias:** Cambia la palabra que eligieron T-348, T-353 y T-373. Al cerrar Iridium o apagar la PC, el programa sigue contando como algo en marcha. El celular queda como estaba.
+
+## D-446 — Lo que la IA nombra de un plugin se cita con un enlace, y el plugin no declara que sabe recibirlo
+
+- **Fecha:** 2026-12-29
+- **Ámbito:** plugins
+- **Hito o paso:** T-369
+- **Estado:** vigente
+
+**Contexto:** D-434 eligió la captura con un botón que abre el plugin justo en lo nombrado. Faltaba cómo lo escribe la IA y cómo sabe Iridium si un plugin lo recibe, sin romper los que ya hay.
+
+**Opciones consideradas:**
+1. Un campo nuevo en la ficha del plugin: el botón sabría de antemano si puede, pero una Iridium anterior no carga una ficha con un campo que no conoce, y habría que cambiar cada ficha
+2. Un enlace `[La mochila](plugin:modelos/mochila)` y el evento `ver`, que se descubre al abrirlo (elegida): el mismo texto se lee bien donde no hay botón, y las fichas quedan como están
+
+**Decisión:** La IA cita con un enlace de Markdown que nombra la carpeta del plugin y lo que tiene que mostrar, con su captura en el mismo renglón. El plugin lo recibe con el evento `ver`; si no lo atiende, se abre como siempre y una línea lo dice. Lo que sigue a la carpeta es texto para el plugin: Iridium no lo interpreta. No cambian ni los permisos ni lo que se aprueba al prenderlo.
+
+**Motivo:** Sirve igual para un modelo, un sonido o un punto de un mapa, y un plugin viejo sigue andando sin tocarlo.
+
+**Consecuencias:** Que un plugin no sabe abrirse ahí se descubre al tocar el botón; en las preguntas lo avisa antes el control. Si cambia la forma de citar, cambian juntos el lector, el control y `referencias/plugins.md`.

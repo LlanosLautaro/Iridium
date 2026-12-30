@@ -24,6 +24,7 @@
 | `plugins(ruta)` → la lista con su estado, lo que piden y su último panel | Ajustes › Este proyecto, la barra del proyecto |
 | `prenderPlugin(ruta, nombre, huella)`, `apagarPlugin(ruta, nombre)`, `quitarPlugin(ruta, nombre)` (Should) | Ajustes |
 | `botonPlugin(ruta, nombre, boton)`, `accionPlugin(ruta, nombre, accion, fila)`, `reintentarPlugin(ruta, nombre)` | El panel |
+| `verEnPlugin(ruta, nombre, que)` → si lo mostró, no sabe, no está, está apagado o falló | El botón de una cita, en el chat y en la Bandeja |
 | `panelVisible(ruta, nombre, visible)` | El panel (despierta al plugin y lo deja dormir) |
 | Evento `plugins-cambiaron(ruta)` y `panel-plugin(ruta, nombre, panel)` | La barra, Ajustes y el panel |
 | Evento `aviso-plugin` | `Avisos.tsx` |
@@ -171,6 +172,18 @@ F8 (o **Comentar**, en la cabecera de todo plugin con código) prende el modo co
 3. **La tecla:** en la vista propia, F8 la atiende el proceso principal antes que la página (`before-input-event`); una tecla inventada por el plugin no prende nada.
 4. **Lo que no lleva:** archivo, línea ni componentes, porque los de React son de Iridium.
 
+### Ver lo que nombra la IA (D-434, D-446, T-369)
+La IA cita algo de un plugin con un enlace, `[La mochila](plugin:modelos/mochila)`, y su captura en el mismo renglón. En el chat y en la Bandeja se ven la captura y un botón, «Ver La mochila en Modelos».
+
+1. **La cita** la leen las reglas de `core/cita-plugin.ts`, las mismas en el chat, la Bandeja, el celular y el control. Lo que sigue a la carpeta (`que`, hasta 300 letras, sin saltos ni controles) es texto para el plugin: Iridium no lo interpreta.
+2. **El botón** pide `verEnPlugin(ruta, carpeta, que)`. Con el plugin apagado o ausente, un aviso lo dice y no se cambia de sección; el apagado lleva a Ajustes.
+3. **El evento `ver`** (`$.al('ver', ({ que }) => …)`) le llega al plugin con su sección a la vista, después de que termine el `mostrar` en marcha: si no, la lista que dibuja `mostrar` taparía lo elegido.
+4. **Lo que contesta:** sin manejador, `no-sabe` (un plugin viejo: se abre como siempre, no cuenta como falla); si devuelve `false`, `no-esta`. Las dos se dicen en una línea en su sección, con **Entendido**. Un error o una demora cuentan como falla, igual que en los otros eventos.
+5. **En el celular**, la captura sin el botón; la cita queda como su nombre.
+6. **El control** marca en una pregunta la cita mal escrita, la de un plugin que no está, la de uno que no recibe `ver` y la que no lleva captura.
+
+En la conversación de una copia en paralelo se abre el plugin del proyecto que está a la vista.
+
 ### Escribir en una carpeta acotada
 **Propuesta (T-300), espera Q-552; sin construir.** Lo que ve el usuario, en `definicion.md` › Escribir en una carpeta del proyecto.
 
@@ -204,6 +217,7 @@ Sigue P2: los plugins los escribe la IA del usuario en sus proyectos y carpetas 
 | Una acción no se hace sin tu clic | `accionPlugin` sale solo de un clic sobre una fila que el plugin mostró; las peligrosas, con confirmación |
 | No tumba Iridium | Cada plugin en su página (también la del `webview` de la vista propia, que corre en su propio proceso, D-268); el tiempo por evento lo frena; las piezas se revisan y se dibujan como texto (React, sin HTML); sus comandos tienen tope de tiempo y de salida |
 | Un comentario va siempre al proyecto del plugin, y solo lo deja el usuario | El plugin y su proyecto salen del `webContents` que lo manda, no de lo que dice; el puente vive en un mundo aislado y el modo comentar no se prende desde la página (D-387) |
+| Una cita de la IA no corre nada ni da más permisos | Lo nombrado viaja como texto en el evento `ver`; se escapa al dibujarlo, y si el plugin lo usa de ruta pasa por los mismos límites de `$.leer` (D-446) |
 | No inunda | Tope de avisos, de tamaño de lo que lee, guarda y muestra |
 | Su parte de fondo no tumba Iridium ni queda suelta | Corre en su propio proceso (`utilityProcess`), sin canales de la ventana; se corta con su pantalla, con el árbol de lo que lanzó; un latido que falta o una caída la cortan y cuentan falla (D-373, › La parte de fondo con Node) |
 
