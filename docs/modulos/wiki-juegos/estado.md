@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133).
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). La de disparar está hecha.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -54,6 +54,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I5 | La quinta tanda: los gráficos, jugar con otros, la producción y publicar (T-377) | hecho |
 | WJ-I6 | La primera tanda de temas: la IA de combate, las manos y las armas, los estilos de interfaz (T-378) | hecho |
 | WJ-I7 | La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378) | hecho |
+| WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | en curso |
 | WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | en curso |
 
 ## Log de iteraciones
@@ -179,6 +180,11 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **El repaso (2026-12-30):** lo corregido en E-128 después de su evaluador coincide con los cuadros de la página. «La cara» de `animacion.md` quedó en un resumen que enlaza `animar-la-cara.md`, sin repetir sus datos.
 
+### WJ-I8 — La tercera tanda de temas
+**Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
+
+**La sensación de disparar (E-131, 2026-12-30):** `juegos/sensacion-de-disparar.md`, con su evaluador (`docs/evidencia/E-131.md`, dos vueltas; la segunda dio 9 de 10: falló el 1 por un dato del cuadro de retroceso, corregido después y sin volver a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: el PDF de la tesis de diva-portal rechaza `curl` y solo lo baja el lector de páginas (después, `pdftotext`); videogameschronicle.com y unrealengine.com rechazan la lectura. Queda flojo: retroceso de armas reales en grados, magia y armas arrojadizas sin un equipo que las cuente, y casi nada de celular.
+
 ## Próximo paso
-Los encargos de la tercera tanda de temas (T-378), de a uno: la sensación de disparar, la de pegar y recibir, y el terreno. Al terminar, el chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la lluvia y la nieve, los efectos por familia, los mapas por género y la música que cambia.
+Los encargos de la tercera tanda de temas (T-378), de a uno: la sensación de disparar (hecha), la de pegar y recibir, y el terreno. Al terminar, el chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la lluvia y la nieve, los efectos por familia, los mapas por género y la música que cambia.
 **Leer antes:** `plan.md`.
