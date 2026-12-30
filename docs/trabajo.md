@@ -2214,3 +2214,4 @@ Lo contaste en el chat el 2026-12-30: la IA nombra un script y tienes que ir a b
 ## T-401 — Cada pregunta trae lo que hace falta
 Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
+En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). La diseña E-161, con maquetas para aprobar.
