@@ -277,7 +277,7 @@ export function ahoraConFondo(a: AhoraEncargos, fichas: readonly FichaSesion[]):
         ...e,
         detalle,
         quieto: 'fondo' as const,
-        partes: e.partes.map((p) => (p.estado === 'anda' ? { ...p, detalle } : p)),
+        partes: e.partes.map((p) => (p.estado === 'anda' ? { ...p, estado: 'espera' as const, detalle } : p)),
       }
     }),
   }

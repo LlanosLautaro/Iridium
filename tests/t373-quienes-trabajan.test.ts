@@ -144,7 +144,8 @@ describe('lo que una IA dejó de fondo se espera en todos lados (T-395)', () => 
     const a = { trabajando: [encargo(ARMAS), encargo(MAPA)] } as AhoraEncargos
     const [armas, mapa] = ahoraConFondo(a, [quieta]).trabajando
     expect(armas).toMatchObject({ quieto: 'fondo', detalle: `e${ESPERA.slice(1)}` })
-    expect(armas?.partes[0]?.detalle).toBe(armas?.detalle)
+    // Su parte también: sin la ruedita verde de lo que trabaja.
+    expect(armas?.partes[0]).toMatchObject({ estado: 'espera', detalle: armas?.detalle })
     expect(mapa?.quieto).toBeUndefined()
     expect(ahoraConFondo(a, [])).toBe(a)
   })

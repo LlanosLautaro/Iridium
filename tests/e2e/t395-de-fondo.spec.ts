@@ -247,5 +247,11 @@ test('en Frentes, el encargo que espera lo de fondo está en «Esperando»', asy
   ).toHaveAttribute('title', `Espera lo que dejó de fondo · ${TAREA}`)
   await expect(proyecto(win)).toContainText('Esperando')
   await win.screenshot({ path: 'test-results/t395-frentes.png' })
-  await expect(ahora.getByRole('heading', { name: /^Esperando/ })).toHaveCount(0, { timeout: 40_000 })
+  // Al abrir el frente, lo que hace su encargo tampoco lleva la ruedita de trabajar.
+  await win.locator('.tarjeta-frente', { hasText: 'Armas' }).click()
+  const parte = win.locator('.partes-encargo li').first()
+  await expect(parte).toHaveClass('espera')
+  await expect(parte).toContainText(`espera lo que dejó de fondo · ${TAREA}`)
+  await win.screenshot({ path: 'test-results/t395-frente-encargo.png' })
+  await expect(proyecto(win)).not.toContainText('Esperando', { timeout: 40_000 })
 })
