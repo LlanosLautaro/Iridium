@@ -375,9 +375,9 @@ export function comprobar(
 // ---------- Las que tratan lo mismo ----------
 
 /**
- * Desde cuánto se parecen dos entradas para nombrarla (1: dicen lo mismo). Medido en E-130 con 32 pares que tratan lo mismo
+ * Desde cuánto se parecen dos entradas para nombrarla (1: dicen lo mismo). Medido en E-130 con 33 pares que tratan lo mismo
  * y 48 que solo comparten palabras de juegos, juzgados a mano (están en `tests/e83-biblioteca-guardar.test.ts`): por
- * encima quedan 31 de los primeros y uno de los segundos, y con veinte páginas más da lo mismo.
+ * encima quedan todos los primeros y uno de los segundos, y con veinte páginas más da lo mismo.
  */
 const PARECIDA = 0.11
 /** Cuánto cuenta el parecido de los títulos solos: junta una página con la general de su materia («mundo», «personajes»). */
@@ -385,6 +385,11 @@ const PESO_DEL_TITULO = 0.2
 /** Desde cuánto suma una palabra para decir de qué trata. */
 const DICE_ALGO = 0.01
 const MAXIMO_PARECIDAS = 4
+
+/** La página general de la que una entrada dice ser parte («Es una parte de `juegos/mundos.md`, la página general»). */
+const suGeneral = (t: string) => /^Es una parte de `([^`]+\.md)`/m.exec(t)?.[1] ?? null
+/** Lo que valen al menos una página y su general: van entre las primeras, detrás de una copia. */
+const ES_SU_GENERAL = 0.5
 
 /** Las palabras que dicen algo, sin plural y cortadas para que «animar» y «animación» queden cerca; «videojuego» es «juego». */
 const conSentido = (t: string) =>
@@ -454,6 +459,7 @@ export function entradasParecidas(
         titulo: e.titulo ?? nombre,
         deTitulo: `${e.titulo ?? ''} ${nombre}`,
         resumen: e.resumen ?? '',
+        general: suGeneral(t),
       }
     },
   )
@@ -461,8 +467,12 @@ export function entradasParecidas(
   const enteras = pesar(todas.map((e) => `${e.deTitulo} ${e.deTitulo} ${e.resumen}`))
   const titulos = pesar(todas.map((e) => e.deTitulo))
   const pesada = (i: number) => ({ entera: enteras[i] ?? NADA, titulo: titulos[i] ?? NADA })
+  const general = suGeneral(texto)
   return todas
-    .map((o, i) => ({ o, n: cuantoSeParecen(pesada(0), pesada(i)) }))
+    .map((o, i) => {
+      const n = cuantoSeParecen(pesada(0), pesada(i))
+      return { o, n: o.ruta === general || o.general === ruta ? Math.max(n, ES_SU_GENERAL) : n }
+    })
     .slice(1)
     .filter((x) => x.n >= PARECIDA)
     .sort((a, b) => b.n - a.n)
