@@ -4,12 +4,18 @@
 // Límite aceptado al guardar: una contraseña de solo letras dentro de una frase («La contraseña es caballogris») no se
 // distingue de «La contraseña es obligatoria», y entra. Sola en su renglón (`password: caballogris`) no entra.
 // Al publicar (PL-I30) la duda frena: `REGLAS_EN_DUDA` suma lo que podría ser una clave y al guardar se deja pasar.
+// Una contraseña de solo letras se distingue de una palabra por las `Conocidas` (E-138): las que ya usa la biblioteca que
+// trae la app. «clave: velocidad» es un texto; «clave: medusaverde», al publicar, una duda.
 
 export interface ReglaDeClave {
   re: RegExp
   /** Si lo encontrado es de verdad una clave; sin él, siempre. */
-  vale?: (m: RegExpMatchArray) => boolean
+  vale?: (m: RegExpMatchArray, conocidas: Conocidas) => boolean
 }
+/** Las palabras que ya usa la biblioteca que trae la app, en minúsculas. */
+export type Conocidas = ReadonlySet<string>
+export const palabrasConocidas = (texto: string): Conocidas =>
+  new Set(texto.toLowerCase().match(/(?<![\p{L}\p{N}_])\p{L}{3,}(?![\p{L}\p{N}_])/gu) ?? [])
 
 // ---------- Los valores ----------
 
@@ -98,7 +104,7 @@ const IDENTIFICADOR = /^(?!0{8})[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f
 const sinPuntas = (t: string) => t.replace(/^[-_]+|[-_]+$/g, '')
 /** `password`, `DB_PASSWORD`, `dbPassword`, `contraseña`. */
 const DE_CONTRASENA =
-  /(?:password|passwd|passphrase|passcode|passwort|kennwort|contrase(?:ñ|n)as?|(?:store|key|require)pass|frase_(?:secreta|de_(?:paso|acceso|contrase[ñn]a)))\d?$|(?:^|[-_])(?:pwd|pswd|psw|pw|psk|senha|keymaterial)$|[a-z]Pwd$/i
+  /(?:password|passwd|psswd|passw|passphrase|passcode|passwort|kennwort|contrase(?:ñ|n|ni|nh)as?|(?:store|key|require)pass|frase_(?:secreta|de_(?:paso|acceso|contrase[ñn]a)))\d?$|(?:^|[-_])(?:pwd|pswd|psw|pw|psk|senha|passe|пароль|密码|keymaterial)$|[a-z]Pwd$/i
 /** `pass` solo, o de alguien: `next_pass` y `renderPass` son de un motor gráfico. */
 const DE_PASS =
   /^(?:(?:[a-z]+[-_])*(?:user|db|admin|root|smtp|ftp|ssh|mysql|mail|my|login|sudo|become)[-_]?)?pass$/i
@@ -110,7 +116,7 @@ const CLAVE_DE_ALGO =
 const CLAVE_DE_ALGO_EN_MAYUSCULAS =
   /^(?:CLAVE|LLAVE|CONTRASE[ÑN]A|PASSWORD|PASSWD|PASS|PWD)_(?!HASH|ID|LEN|LARGO|MIN|MAX|FIELD|TYPE|TIPO|INPUT|POLICY|RESET|URL|FILE|PATH|FOR)[A-Z\d_]+$/
 const DE_SECRETO =
-  /(?:session[-_]?id|(?:^|[-_])(?:sid|jwt|cookie|session)|^authorization|secret|secreto|token|api[-_]?key|(?:access|account|secret|private|auth|encryption|signing|master|license|session|subscription)[-_]?key)$/i
+  /(?:sess(?:ion)?[-_]?id|(?:^|[-_])(?:sid|jwt|cookie|session)|^authorization|secret|secreto|token|api[-_]?key|(?:access|account|secret|private|auth|encryption|signing|master|license|session|subscription)[-_]?key)$/i
 
 type Clase = 'contrasena' | 'pass' | 'clave' | 'secreto'
 function claseDe(nombre: string): Clase | null {
@@ -235,7 +241,7 @@ function esClave(clase: Clase, v: Valor, signo: 'pegado' | 'solo' | 'suelto' | '
 const limpio = (v = '') => v.replace(/[),.;:!?*}\]\\]+$/, '')
 
 const NOMBRES_EN_FRASE =
-  'frase (?:secreta|de (?:paso|acceso|contrase[ñn]a))|contrase[ñn]as?|password|passwd|passphrase|passcode|pass|clave|llave|token|secreto|secret|api[ -]?key|access[ -]key|credenciales'
+  'frase (?:secreta|de (?:paso|acceso|contrase[ñn]a))|contrase(?:[ñn]|ni|nh)as?|password|passwd|passphrase|passcode|pass|clave|llave|token|secreto|secret|api[ -]?key|access[ -]key|credenciales'
 const resto = (m: RegExpMatchArray) =>
   (m.input ?? '').slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 300)
 
@@ -259,7 +265,13 @@ const celdas = (fila: string) =>
     .split('|')
     .map((c) => c.trim())
 /** Una fila de una tabla con una clave bajo su columna: «Contraseña», «Clave de acceso». */
-function claveEnLaTabla(m: RegExpMatchArray): boolean {
+function claveEnLaTabla(
+  m: RegExpMatchArray,
+  es = (clase: Clase, celda: string) => {
+    const v = valorDe(celda)
+    return !!v && esClave(clase, v, 'suelto')
+  },
+): boolean {
   const arriba = (m.input ?? '')
     .slice(Math.max(0, (m.index ?? 0) - 10_000), m.index)
     .split('\n')
@@ -274,8 +286,7 @@ function claveEnLaTabla(m: RegExpMatchArray): boolean {
       titulos[n] ?? '',
     )
     const clase = nombre && claseDe(nombre[0].replace(/\s/g, '_'))
-    const v = clase && valorDe(c)
-    return !!clase && !!v && esClave(clase, v, 'suelto')
+    return !!clase && es(clase, c)
   })
 }
 
@@ -364,7 +375,7 @@ export const REGLAS_DE_CLAVE: readonly ReglaDeClave[] = [
       return !!clase && !!v && esClave(clase, v, 'frase')
     },
   },
-  { re: /^[ \t]*\|[^\n]{3,2000}$/gm, vale: claveEnLaTabla },
+  { re: /^[ \t]*\|[^\n]{3,2000}$/gm, vale: (m) => claveEnLaTabla(m) },
   // Al lado: «entra con la contraseña Perro2024», «cambié la clave por `Tr0mp0`».
   {
     re: /(?<![\p{L}\p{N}])(?<nombre>contrase[ñn]a|password|passphrase|passcode|clave|llave|token|credenciales)["'`*]*(?:\s+(?:nueva|vieja|actual|temporal|anterior))?\s+(?:(?:por|a|como|con|de|to|with|as)\s+)?/giu,
@@ -451,6 +462,8 @@ export const REGLAS_DE_CLAVE: readonly ReglaDeClave[] = [
     re: /(?<![\p{L}\p{N}])(?:2FA|MFA|T?OTP|dos\s+pasos|dos\s+factores|two[- ]factor|authenticator|autenticador)(?![\p{L}\p{N}])[^\n:=]{0,40}[:=]\s*["'`*]*(?<valor>[A-Z2-7]{4}(?: ?[A-Z2-7]{4}){3,15})(?![\p{L}\p{N}])/gu,
     vale: (m) => /[2-7]/.test(m.groups?.valor ?? '') && /[A-Z]/.test(m.groups?.valor ?? ''),
   },
+  // El código QR de un wifi.
+  { re: /\bWIFI:(?=[^\n]{0,200}?\bP:[^;\s<]{4,})[^\n]{0,200}?;;/g },
   { re: /otpauth:\/\/\S*[?&]secret=[A-Z2-7]{16,}/gi },
   // La de un programa comprado: `A1B2C-D3E4F-…`.
   {
@@ -582,7 +595,7 @@ function deEjemplo(quien = '', clave = ''): boolean {
 
 /** Lo que se dice de una contraseña sin decirla: «la contraseña es obligatoria», «la contraseña es la del panel». */
 const DICE_COMO_ES =
-  /^(?:(?:un[ao]?|el|la|l[oa]s|que|de|del|en|si|no|se|es|y|o|a|al|con|sin|por|para|m[ií][ao]?s?|muy|m[áa]s|menos|ya|solo|tan|tu|su|otr[ao]|cualquier\p{L}*|algun\p{L}*|siempre|nunca|también|the|an?|not|too|only|always|never|your|in|on|to|for|like|what|when)|\p{L}*(?:ad[ao]|id[ao]|ble|ori[ao]|ent[eo]|ant[eo]|iv[ao]|al|os[ao]|ct[ao]|ed|ing|ous))$|^(?:m[íi]nim[ao]|m[áa]xim[ao]|hasta|desde|usar|larga|corta|d[ée]bil|fuerte|segur[ao]|secret[ao]|nueva|vieja|igual|distint[ao]|[úu]nic[ao]|fija|propia|buen[ao]|mal[ao]|f[áa]cil|dif[íi]cil|v[áa]lida|inv[áa]lida|text[oa]?|campo|cosa|algo|parte|sola|libre|p[úu]blic[ao]|complet[ao]|requerid[ao]|short|long|weak|strong|wrong|correct|empty|safe|unique|mandatory|simple|null|true|false|string|text)$/iu
+  /^(?:(?:un[ao]?|el|la|l[oa]s|que|de|del|en|si|no|se|es|y|o|a|al|con|sin|por|para|m[ií][ao]?s?|muy|m[áa]s|menos|ya|solo|tan|tu|su|otr[ao]|cualquier\p{L}*|algun\p{L}*|siempre|nunca|también|the|an?|not|too|only|always|never|your|in|on|to|for|like|what|when)|\p{L}*(?:ad[ao]|id[ao]|ble|ori[ao]|ent[eo]|ant[eo]|iv[ao]|al|os[ao]|ct[ao]|ed|ing|ous))$|^(?:m[íi]nim[ao]|m[áa]xim[ao]|hasta|desde|usar|larga|corta|d[ée]bil|fuerte|segur[ao]|sencill[ao]|secret[ao]|nueva|vieja|igual|distint[ao]|[úu]nic[ao]|fija|propia|buen[ao]|mal[ao]|f[áa]cil|dif[íi]cil|v[áa]lida|inv[áa]lida|text[oa]?|campo|cosa|algo|parte|sola|libre|p[úu]blic[ao]|complet[ao]|requerid[ao]|short|long|weak|strong|wrong|correct|empty|safe|unique|mandatory|simple|null|true|false|string|text)$/iu
 /** «Mínimo 8», «hasta 64», «de 12»: cómo tiene que ser, no cuál es. */
 const DE_LARGO =
   /(?<![\p{L}])(?:m[íi]n(?:imo)?|m[áa]x(?:imo)?|hasta|desde|menos|m[áa]s|entre|al|de|a|con|usar|largo|letras|caracteres|versi[óo]n|paso|nivel|cap[íi]tulo|a[ñn]o|min|max|length|step|least|most)(?![\p{L}])/iu
@@ -600,6 +613,95 @@ const renglonDe = (m: RegExpMatchArray) => {
   const desde = Math.max(t.lastIndexOf('\n', i) + 1, i - 200)
   const fin = t.indexOf('\n', i + m[0].length)
   return t.slice(desde, Math.min(fin < 0 ? t.length : fin, i + m[0].length + 200))
+}
+
+/** Cómo termina una palabra que nombra una cosa o una acción: «iluminación», «velocidad», «iterar». */
+const POR_SU_FORMA =
+  /(?:[cs]i[óo]n(?:es)?|[dt]ad(?:es)?|mientos?|eza|ura|[ae]ncia|ismo)$|^\p{L}{2,7}[aeí]r$/iu
+/** Una frase, y no varias palabras elegidas al azar. */
+const DE_UNA_FRASE =
+  /^(?:que|del?|las?|los|una?|unos|unas|con|sin|por|para|como|cada|son|est[áa]n?|hay|tiene|más|muy|pero|todo|toda|sus?|the|and|for|with|from|this|that|your|is|are)$/i
+const DE_UN_ARCHIVO =
+  /\.(?:md|css|js|ts|tsx|json|py|cs|cpp|h|html?|png|jpe?g|webp|svg|wav|ogg|mp3|mp4|fbx|glb|gltf|blend|uasset|umap|exe|dll|zip|pdf|ya?ml|txt|com|org|net|io|dev)$/i
+
+const DEL_LENGUAJE =
+  /^(?:await|async|return|const|static|public|private|protected|function|typeof|import|export|super)$/
+
+/** `pulpo88`, `Pulpo_88`, `ana.140387`: letras y un número de dos cifras o más; no `nivel_02`, `RTX4090` ni `60fps`. */
+const conNumero = (v: string) =>
+  v.length >= 5 &&
+  (v.match(/\p{L}/gu)?.length ?? 0) >= 3 &&
+  (v.match(/\d/g)?.length ?? 0) >= 2 &&
+  !/(?:^|[-_.])0\d|[/\\]|^\p{Lu}{2,4}-?\d+\p{Lu}*$/u.test(v) &&
+  !CONOCIDO.test(v) &&
+  !CON_SU_ANIO.test(v) &&
+  !DE_UN_ARCHIVO.test(v) &&
+  !esEjemplo(v) &&
+  !esCodigo(v)
+const esConocida = (p: string, conocidas: Conocidas) =>
+  conocidas.has(p.toLowerCase()) || conocidas.has(p.toLowerCase().replace(/e?s$/, ''))
+/** Una palabra, o varias con guiones, que la biblioteca no usa: `medusaverde`, `pulpo-azul`. */
+const noEsPalabra = (v: string, conocidas: Conocidas, largo = 5) =>
+  v.length >= largo &&
+  /^\p{L}+(?:[-.]\p{L}+)*$/u.test(v) &&
+  !/^\p{Ll}+\p{Lu}/u.test(v) &&
+  !DICE_COMO_ES.test(v) &&
+  !POR_SU_FORMA.test(v) &&
+  !PALABRAS_DE_CODIGO.test(v) &&
+  !DE_UNA_PASADA.test(v) &&
+  !DE_UN_ARCHIVO.test(v) &&
+  !DEL_LENGUAJE.test(v) &&
+  !esEjemplo(v) &&
+  !esCodigo(v) &&
+  v.split(/[-.]/).some((p) => !esConocida(p, conocidas))
+/** `medusa verde luna`: varias palabras sueltas, y no una frase. */
+const palabrasSueltas = (v: string, conocidas: Conocidas) => {
+  const p = v.trim().split(/\s+/)
+  return (
+    p.length > 1 &&
+    p.length < 9 &&
+    p.every((x) => /^\p{L}{3,}$/u.test(x) && !DE_UNA_FRASE.test(x)) &&
+    !esEjemplo(v) &&
+    p.some((x) => noEsPalabra(x, conocidas))
+  )
+}
+const dudoso = (v: string, conocidas: Conocidas) => conNumero(v) || noEsPalabra(v, conocidas)
+/** Lo que sigue a lo encontrado: el valor o, si el renglón es solo eso, sus palabras. */
+function dudosoDespues(m: RegExpMatchArray, conocidas: Conocidas, hastaEt = false): boolean {
+  const r = resto(m)
+  const v = valorDe(r, hastaEt)
+  if (v && dudoso(v.texto, conocidas)) return !/^\s*\(/.test(r.slice(r.indexOf(v.texto) + v.texto.length))
+  const varias = v?.citado ? v.texto : (r.split('\n')[0] ?? '').replace(/[\s.*|]+$/, '')
+  return palabrasSueltas(varias, conocidas) || (!!v?.citado && varias.split(' ').some(conNumero))
+}
+
+const NOMBRES_DE_OTRA_COSA =
+  /(?:palabras?|luz|luces|poses?|fotogramas?|cuadros?|im[áa]gen(?:es)?|momentos?|puntos?|ideas?|preguntas?|datos?|temas?|piezas?|acci[óo]n(?:es)?|personajes?|escenas?|decisi[óo]n(?:es)?|render|shadow|base|depth|second|first|en)\s+$/iu
+const nombraOtraCosa = (m: RegExpMatchArray) =>
+  NOMBRES_DE_OTRA_COSA.test((m.input ?? '').slice(Math.max(0, (m.index ?? 0) - 20), m.index))
+/** La cuenta con la que se comprueba el número de una tarjeta. */
+function esTarjeta(t: string): boolean {
+  const n = [...t.replace(/\D/g, '')].reverse().map(Number)
+  if (n.length < 15 || new Set(n).size < 4) return false
+  return n.reduce((s, d, i) => s + (i % 2 ? (d * 2 > 9 ? d * 2 - 9 : d * 2) : d), 0) % 10 === 0
+}
+/** «La palabra clave», «luz clave», «fotogramas clave»: ahí no es una contraseña. */
+const NO_LA_NOMBRA =
+  '(?<!(?:palabras?|luz|luces|poses?|fotogramas?|cuadros?|im[áa]gen(?:es)?|momentos?|puntos?|ideas?|preguntas?|datos?|temas?|piezas?|acci[óo]n(?:es)?|personajes?|escenas?|decisi[óo]n(?:es)?|render|shadow|base|depth|second|first|en)\\s)'
+const EN_DUDA = `${NOMBRES_EN_FRASE}|psswd|passw|pw|pwd|psk|contra(?=\\s+del?\\s+(?:la\\s+)?(?:wi-?fi|router|panel|servidor|cuenta|correo|mail|pc|vpn))|creds`
+const DONDE_SE_ABRE =
+  'tarjeta|celular|tel[ée]fono|sim|chip|banco|cajero|alarma|puerta|port[óo]n|caja|candado|cerradura|valija|locker|casillero|garaje'
+
+/**
+ * Si lo que se dio por clave es una palabra de la biblioteca («clave: velocidad», `token=superficie`). Con «contraseña»
+ * no se mira: ahí una palabra común también puede serlo.
+ */
+export function esPalabraComun(m: RegExpMatchArray, conocidas: Conocidas): boolean {
+  const clase = claseDe((m.groups?.nombre ?? '').replace(/\s/g, '_'))
+  if (!clase || clase === 'contrasena') return false
+  const v = m.groups?.valor ?? valorDe(resto(m))?.texto ?? ''
+  // Con mayúscula (`clave: Caballo`) no alcanza con que se conozca.
+  return /^\p{L}+$/u.test(v) && (conocidas.has(v) || POR_SU_FORMA.test(v))
 }
 
 /**
@@ -651,7 +753,7 @@ export const REGLAS_EN_DUDA: readonly ReglaDeClave[] = [
     vale: (m) => !DE_LARGO.test(m.groups?.valor ?? '') && !CON_SU_ANIO.test(m.groups?.valor ?? ''),
   },
   {
-    re: /^[ \t>*+-]*["'`]?[\p{L}\d_-]{0,40}?(?:secret[oa]?|token|clave|llave|pass|credencial)[*"'`]*(?:\s+del?\s+(?:(?:la|el)\s+)?[\p{L}-]{2,20})?\s*[:=][ \t*]*["'`]?(?<valor>\p{L}{6,40}|\p{Ll}{4,}\d|\p{Ll}{3,20}(?:-\p{Ll}{3,20}){3,})["'`]?[.*]*[ \t]*$/gimu,
+    re: /^[ \t>*+-]*["'`]?[\p{L}\d_-]{0,40}?(?<nombre>secret[oa]?|token|clave|llave|pass|credencial)[*"'`]*(?:\s+del?\s+(?:(?:la|el)\s+)?[\p{L}-]{2,20})?\s*[:=][ \t*]*["'`]?(?<valor>\p{L}{6,40}|\p{Ll}{4,}\d|\p{Ll}{3,20}(?:-\p{Ll}{3,20}){3,})["'`]?[.*]*[ \t]*$/gimu,
     vale: (m) => {
       const v = m.groups?.valor ?? ''
       return (
@@ -665,7 +767,7 @@ export const REGLAS_EN_DUDA: readonly ReglaDeClave[] = [
   },
   // `| Clave | medusaverde |`; no los títulos de una tabla.
   {
-    re: /^[ \t]*\|[ \t*]*(?:clave|llave|contrase[ñn]a|password|pass|secreto|secret|token)[ \t*]*\|[ \t*`]*(?<valor>\p{Ll}{8,40})[ \t*`]*\|/gimu,
+    re: /^[ \t]*\|[ \t*]*(?<nombre>clave|llave|contrase[ñn]a|password|pass|secreto|secret|token)[ \t*]*\|[ \t*`]*(?<valor>\p{Ll}{8,40})[ \t*`]*\|/gimu,
     vale: (m) =>
       !DICE_COMO_ES.test(m.groups?.valor ?? '') &&
       !PALABRAS_DE_CODIGO.test(m.groups?.valor ?? '') &&
@@ -708,6 +810,153 @@ export const REGLAS_EN_DUDA: readonly ReglaDeClave[] = [
   {
     re: /(?<![\w/+=.%?&~:-])(?=[A-Za-z\d]*[a-z])(?=[A-Za-z\d]*[A-Z])[A-Za-z\d]{16,23}(?![\w/=-])/g,
     vale: (m) => (m[0].match(/\d+/g)?.length ?? 0) >= 4 && !deMuestra(m[0]) && !DE_UN_DIBUJO.test(m[0]),
+  },
+  // Con un signo, de letras que no son una palabra o con un número: `clave_wifi=medusaverde`, `"pass":"medusa"`.
+  {
+    re: /(?<![\p{L}\p{N}_-])(?<nombre>[\p{L}\p{N}_-]{2,60})["'`*\])]*(?:[ \t]*\([^()\n]{1,30}\))?(?<signo>[ \t]*(?::=|=>|->|[=:：|→>])[ \t*]*|[ \t]+[–—-][ \t]+)(?:\r?\n[ \t]*)?/gu,
+    vale: (m, conocidas) =>
+      claseDe(m.groups?.nombre ?? '') !== null &&
+      !/^[^\n]*\n[ \t]*\|[\s|:-]+(?:\n|$)/.test(m.groups?.signo?.includes('|') ? resto(m) : '') &&
+      !nombraOtraCosa(m) &&
+      // «cookie: chocolate», «session: tarde»: con esos nombres, solo con un número.
+      !(/(?:cookie|session)$/i.test(m.groups?.nombre ?? '') && !/^\S*\d/.test(resto(m))) &&
+      dudosoDespues(m, conocidas, m.groups?.signo === '='),
+  },
+  // En una frase: «la clave del router es medusaverde», «Nueva clave: pulpoverde», «la clave sigue siendo pulpo88».
+  {
+    re: new RegExp(
+      `(?<![\\p{L}\\p{N}_-])${NO_LA_NOMBRA}(?:${EN_DUDA})["'\`*»\\])]*(?:[ \\t,(]+[\\p{L}.'-]{1,20}\\)?){0,6}?(?:[ \\t]*(?:→|->|=>|[:=?])|[ \\t]+(?:es|son|era|fue|is|was|siendo|qued[óa](?: en)?)(?=[ \\t]))[ \\t*]*`,
+      'giu',
+    ),
+    vale: dudosoDespues,
+  },
+  // Con los dos puntos más lejos: «la contraseña es la misma: pulpoverde».
+  {
+    re: /(?<![\p{L}\p{N}_-])(?:contrase[ñn]a|password|clave|pass)[ \t](?:[\p{L}.'-]{1,20}[ \t]+){0,6}?[\p{L}.'-]{1,20}:[ \t*"'`«]+(?<valor>[^\s"'`«»()<>|]{5,40})[*"'`».]*[ \t]*$/gimu,
+    vale: (m, conocidas) => !nombraOtraCosa(m) && dudoso(limpio(m.groups?.valor), conocidas),
+  },
+  // `machine sitio.com login ana password medusa`, el archivo de claves de la consola.
+  {
+    re: /\blogin[ \t]+\S{1,60}\s+password[ \t]+(?<valor>[^\s"'`<>|]{4,60})/gi,
+    vale: (m) => !esEjemplo(m.groups?.valor ?? '') && !DICE_COMO_ES.test(m.groups?.valor ?? ''),
+  },
+  // Sin signo, con un número: «pass del panel pulpo88», «clave [Pulpo88]».
+  {
+    re: new RegExp(
+      `(?<![\\p{L}\\p{N}_-])${NO_LA_NOMBRA}(?:${EN_DUDA})["'\`*»)]*(?:[ \\t,(]+[\\p{L}.'-]{1,20}\\)?){0,6}?[ \\t,;:([*"'\`«–—-]+(?<valor>(?=[^\\s"'\`»”]{0,40}\\d)[^\\s"'\`«»“”()\\[\\]<>|]{5,60})`,
+      'giu',
+    ),
+    vale: (m) => conNumero(limpio(m.groups?.valor)),
+  },
+  // Pegada a su nombre: «contraseña medusaverde», «clave wifi medusaverde», «keyPassword 'medusa'».
+  {
+    re: new RegExp(
+      `(?<![\\p{L}\\p{N}_-])${NO_LA_NOMBRA}(?:contrase[ñn]a|(?:key|store)?password|passphrase|pw|clave|wpa_passphrase[ \\t]+\\S{1,40})(?:[ \\t]+(?:del?[ \\t]+)?(?:wi-?fi|fiscal|router|panel|servidor|bancaria))?["'\`*»]*[ \\t]+["'\`*«]*(?<valor>\\p{L}{6,40})(?![\\p{L}\\p{N}(_.-])`,
+      'giu',
+    ),
+    vale: (m, conocidas) => noEsPalabra(m.groups?.valor ?? '', conocidas, /["'`]\p{L}+$/u.test(m[0]) ? 6 : 8),
+  },
+  // Al revés: «medusaverde es la contraseña», «usa medusaverde como contraseña».
+  {
+    re: /(?<![\p{L}\p{N}._/-])(?<valor>\p{L}{8,40})["'`»”*]*[ \t]+(?:como|es|era|de)[ \t]+(?:(?:la|mi|tu|su)[ \t]+)?(?:contrase[ñn]a|password|clave|passphrase)(?![\p{L}\p{N}])/giu,
+    vale: (m, conocidas) => noEsPalabra(m.groups?.valor ?? '', conocidas),
+  },
+  // El usuario y su clave: «credenciales: ana medusaverde», «usuario/clave: ana/medusaverde», «u: ana p: Pulpo88», `root:medusa`.
+  {
+    re: /(?<![\p{L}\p{N}_-])(?:credenciales|creds|(?:usuario|user|login)\s*(?:y|and|\/|\+)\s*(?:contrase[ñn]a|password|clave|pass))[*"'`]*(?:[ \t]*[:=]|[ \t]+(?:son|es))?[ \t*"'`]+[\p{L}\p{N}@._-]{2,40}["'`]?(?:[ \t]*[/|,:][ \t]*|[ \t]+(?:y[ \t]+)?)["'`]?(?<valor>[^\s"'`«»()<>|/:,]{5,40})/giu,
+    vale: (m, conocidas) => dudoso(limpio(m.groups?.valor), conocidas),
+  },
+  {
+    re: /(?<![\p{L}\p{N}_./-])(?:u|user|usuario)[:=][ \t]*\S{2,40}[ \t,;]+(?:p|pw|pass)[:=][ \t]*(?<valor>[^\s"'`<>|]{5,40})/giu,
+    vale: (m, conocidas) => dudoso(limpio(m.groups?.valor), conocidas),
+  },
+  {
+    re: /(?<![\p{L}\p{N}_./-])(?:root|admin|administrador)(?::|[ \t]?\/[ \t]?)(?<valor>[\p{L}\d][^\s"'`<>|/:]{4,40})(?![\p{L}\p{N}/])/gu,
+    vale: (m, conocidas) => dudoso(limpio(m.groups?.valor), conocidas),
+  },
+  // `ana/Pulpo88`: con una sola barra, no la ruta de una carpeta.
+  {
+    re: /(?<![^\s"'`«“*(])\p{Ll}{2,20}\/(?<valor>[^\s"'`«»“”()<>|/:.]{6,40})(?![\p{L}\p{N}/])/gu,
+    vale: (m) =>
+      suena(limpio(m.groups?.valor)) ||
+      (/^\p{Lu}/u.test(m.groups?.valor ?? '') && conNumero(limpio(m.groups?.valor))),
+  },
+  // «desbloquea con Pulpo88», «el zip se abre con pulpo88».
+  {
+    re: /(?<![\p{L}\p{N}])(?:abren?|desbloque\p{L}{1,3}|descomprim\p{L}{1,3}|descifr\p{L}{1,3}|unlock)[ \t]+(?:con|with|usando)[ \t]+["'`*«]*(?<valor>[^\s"'`«»()<>|]{5,40})/giu,
+    vale: (m, conocidas) => {
+      const v = limpio(m.groups?.valor)
+      return conNumero(v) || noEsPalabra(v, conocidas, 8)
+    },
+  },
+  // `--passphrase "medusa verde"`.
+  {
+    re: /(?<![\w-])--?(?:password|passphrase|pass)[ \t]+["'](?<valor>[^"'\n]{5,60})["']/gi,
+    vale: (m, conocidas) =>
+      dudoso(m.groups?.valor ?? '', conocidas) || palabrasSueltas(m.groups?.valor ?? '', conocidas),
+  },
+  // En una tabla, bajo su columna: `| panel | ana | medusaverde |`.
+  {
+    re: /^[ \t]*\|[^\n]{3,2000}$/gm,
+    vale: (m, conocidas) =>
+      claveEnLaTabla(m, (_, celda) => {
+        const v = valorDe(celda)
+        return v && (v.texto === celda.replace(/^[*"'`]+|[*"'`.]+$/g, '') || v.citado)
+          ? dudoso(v.texto, conocidas)
+          : palabrasSueltas(celda, conocidas)
+      }),
+  },
+  // De números: «pin tarjeta 7391», «PIN: 88 32», «combinación de la caja 32-14-08», «clave de la alarma 8832».
+  {
+    re: new RegExp(
+      `(?<![\\p{L}\\p{N}])(?:pin|clave|c[óo]digo|combinaci[óo]n)[ \\t:]+(?:del?[ \\t]+)?(?:(?:la|el|mi)[ \\t]+)?(?:${DONDE_SE_ABRE})(?:[ \\t]+\\p{L}{1,15}){0,2}?[ \\t]*[:=]?[ \\t*]*(?:\\d{4,8}|\\d{1,2}(?:[- ]\\d{1,2}){2,3})(?![\\p{L}\\d.])`,
+      'giu',
+    ),
+  },
+  {
+    re: new RegExp(
+      `(?<![\\p{L}\\p{N}])pin(?:[ \\t]*[:=][ \\t]*|[ \\t]+(?:es[ \\t]+)?)(?:\\d{2}[- ]\\d{2}(?![\\d.])|\\d{4,8}[ \\t]+(?:del?|para)[ \\t]+(?:(?:la|el|mi)[ \\t]+)?(?:${DONDE_SE_ABRE}))`,
+      'giu',
+    ),
+  },
+  {
+    re: /^\s*\|[^\n]*(?<![\p{L}\p{N}])PIN(?![\p{L}\p{N}])[^\n]*\|\s*\n[ \t]*\|[\s|:-]+\n(?:[^\n]*\n){0,40}?[^\n]*\|[ \t]*\d{4,8}[ \t]*\|/gmu,
+  },
+  // Las palabras con las que se recupera una cuenta: doce o más sueltas, sin ninguna de las que arman una frase.
+  {
+    re: /(?<![\p{L}\p{N}])(?:\p{Ll}{3,8} ){11}\p{Ll}{3,8}(?![\p{L}\p{N}])/gu,
+    vale: (m) => !m[0].split(' ').some((p) => DE_UNA_FRASE.test(p) || DICE_COMO_ES.test(p)),
+  },
+  // `https://9f8e7d6c…@github.com`, sin usuario.
+  { re: /:\/\/(?=[\w-]*\d)[\w-]{20,200}@[\w-]+\./g, vale: (m) => !deMuestra(m[0]) },
+  // Una llave al azar con un nombre que solo dice `key`, y la que va en una dirección.
+  {
+    re: /(?:(?<![\p{L}\p{N}_-])|(?<=[?&]))(?:key|salt|x-[\w-]{1,30}(?:key|token))["']?[ \t]*[:=][ \t]*["'`]?(?<valor>[\w-]{16,200})/giu,
+    vale: (m) =>
+      alAzar(m.groups?.valor ?? '') && /\d\D+\d\D+\d/.test(m.groups?.valor ?? '') && !deMuestra(m[0]),
+  },
+  {
+    re: /\bBearer[ \t]+(?<valor>\p{L}{8,60})(?![\p{L}\p{N}])/gu,
+    vale: (m, conocidas) => noEsPalabra(m.groups?.valor ?? '', conocidas),
+  },
+  {
+    re: /(?:2FA|authenticator|autenticador|dos pasos)[^\n]{0,20}?[ \t](?=[A-Z2-7]*[2-7])[A-Z2-7]{16,64}(?![\p{L}\p{N}])/giu,
+  },
+  // La licencia de un programa, de a cuatro: `4F2A-99B1-C3D7-E8F0`.
+  {
+    re: /(?<![\w-])[A-Z\d]{4}(?:-[A-Z\d]{4}){3,7}(?![\w-])/g,
+    vale: (m) => /\d/.test(m[0]) && /[A-Z]/.test(m[0]) && !/X{4}|(.)\1{3}|1234/.test(m[0]),
+  },
+  // Una tarjeta, con su número de control o con su nombre, y una cuenta de banco.
+  {
+    re: /(?<![\p{L}\p{N}])(?:tarjeta|visa|mastercard)[^\n\d]{0,20}\d{4}([ -]?)\d{4}\1\d{4}\1\d{3,4}(?![\d.-])/giu,
+  },
+  { re: /(?<![\d.-])[3-6]\d{3}([ -]?)\d{4}\1\d{4}\1\d{3,4}(?![\d.-])/g, vale: (m) => esTarjeta(m[0]) },
+  { re: /(?<![\p{L}\p{N}])(?:CBU|CVU|CLABE|IBAN)[ \t:=*]+(?:[A-Z]{2})?\d[\d ]{15,30}/giu },
+  // En el código: `jwt.sign(x, 'medusaverde')`, `.auth('ana', 'medusa')`.
+  {
+    re: /(?:\.auth|\.sign|\.verify|\blogin|\blogon|\bsign_?in)\s*\([^()\n"']{0,80}(?:["'][^"'\n]{1,60}["'])?\s*,\s*["'](?<valor>[^"'\s]{5,60})["']/gi,
+    vale: (m, conocidas) => dudoso(m.groups?.valor ?? '', conocidas),
   },
   // La huella de una contraseña, que se puede probar hasta dar con ella.
   { re: /\$(?:2[abxy]?|5|6|apr1|argon2id?)\$[\w./=,$-]{20,}/g },

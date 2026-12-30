@@ -239,6 +239,13 @@ describe('publicar', () => {
     // Dos en el mismo renglón, lejos una de la otra.
     const dos = (await ver(`Zafiro Nublado. ${largo}Como en Zafiro Nublado.`)).join('|')
     expect(dos.match(/Zafiro Nublado/g)).toHaveLength(2)
+    // Dos cerca en un renglón largo: un solo pedazo con las dos, y no dos que se pisan.
+    const cerca = await ver(`${largo}Zafiro Nublado y ${largo.slice(0, 60)} Zafiro Nublado. ${largo}`)
+    expect(cerca).toHaveLength(1)
+    expect(cerca.join().match(/Zafiro Nublado/g)).toHaveLength(2)
+    // El enlace roto, y no el mismo nombre en un ejemplo de código de más arriba.
+    const ejemplo = '```\njuegos/no-esta.md\n```\n'
+    expect((await ver(`${ejemplo}${largo}ver [algo](juegos/no-esta.md)`)).join()).toContain('ver [algo](')
   })
   it('una que nombra el framework y no está, una con mal nombre y una que espera', async () => {
     const hallados = await repasarBiblioteca({

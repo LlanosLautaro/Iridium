@@ -202,6 +202,14 @@
 | PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | hecho |
 
 ## Log de iteraciones
+### Repaso de PL-I30 — Las claves al publicar, miradas otra vez (2026-12-30, E-138)
+**Criterios (de E-113, los que se corrigieron sin volver a mirar):** con carpetas temporales y un GitHub de mentira en la PC; nada sale a internet y la Biblioteca de esta PC no se escribe.
+1. Cada forma de clave que en la segunda vuelta de E-113 se publicaba o entraba al guardar, una por una, frena al publicar; y otras nuevas que invente el evaluador. Al publicar pesa más que no salga ninguna; al guardar, que no frene código común.
+2. Los cuatro textos inocentes que se frenaban (`second pass: blur3x3`, `pass: shadow-map-2`, `clave: mapa2`, `https://usuario:contraseña@servidor.com`) entran al guardar, y otros textos y códigos comunes también.
+3. De un enlace roto lejos del comienzo de un renglón largo se ve el pedazo que lo tiene, y ningún renglón sale dos veces.
+4. Una fuente con «Licencias» o «licenciar» en su título y sin decir su licencia no entra, y dice que falta; con la licencia, entra.
+5. El repaso de verdad, sobre una copia temporal de la Biblioteca de esta PC sumada a las entradas de `recursos/biblioteca`: qué frena, y si es algo privado o un aviso en falso.
+
 ### PL-I30 — Publicar la Biblioteca y ponerla al día (2026-12-30, T-372, E-113)
 **Criterios (escritos antes de construir):** con un GitHub de mentira en la PC y carpetas temporales; nada sale a internet. Lo que se ve vale en 1440×900 y 1024×640.
 1. En la PC que publica Iridium, la sección tiene **Publicar**; en cualquier otra, no está.

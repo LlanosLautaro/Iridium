@@ -125,41 +125,49 @@ const LARGO_RENGLON = 160
 const ANTES = 50
 const DESPUES = 90
 type Trozo = LoHallado['renglones'][number]
+/** Un pedazo de un renglón: de qué letra a qué letra del texto. */
+interface Pedazo {
+  inicio: number
+  desde: number
+  hasta: number
+  fin: number
+}
 /** Un renglón para mirarlo: entero, o si es largo, el pedazo donde está lo encontrado (`de` y `a`, letras del texto). */
-function renglon(texto: string, de: number, a: number): Trozo {
+function pedazoDe(texto: string, de: number, a: number): Pedazo {
   const inicio = texto.lastIndexOf('\n', de - 1) + 1
-  const fin = texto.indexOf('\n', de)
-  const t = texto.slice(inicio, fin < 0 ? texto.length : fin).trimEnd()
-  const linea = lineaDe(texto, de)
-  if (t.length <= LARGO_RENGLON) return { linea, texto: t.trim() }
-  const desde = Math.max(0, de - inicio - ANTES)
-  const hasta = Math.max(a - inicio + DESPUES, desde + LARGO_RENGLON)
-  return {
-    linea,
-    texto: `${desde > 0 ? '…' : ''}${t.slice(desde, hasta).trim()}${hasta < t.length ? '…' : ''}`,
-  }
+  const corte = texto.indexOf('\n', de)
+  const fin = inicio + texto.slice(inicio, corte < 0 ? texto.length : corte).trimEnd().length
+  if (fin - inicio <= LARGO_RENGLON) return { inicio, desde: inicio, hasta: fin, fin }
+  const desde = Math.max(inicio, de - ANTES)
+  return { inicio, desde, hasta: Math.min(fin, Math.max(a + DESPUES, desde + LARGO_RENGLON)), fin }
 }
 /** Los renglones de lo encontrado; si sigue abajo («Contraseña» y la clave en el otro renglón), también ese. */
 function renglonesDe(texto: string, lugares: readonly LugarPrivado[]): Trozo[] {
-  const r: Trozo[] = []
-  const sumar = (x: Trozo) => {
-    if (x.texto && !r.some((y) => y.linea === x.linea && y.texto === x.texto)) r.push(x)
+  const r: Pedazo[] = []
+  // Dos pedazos del mismo renglón que se pisan se muestran como uno solo.
+  const sumar = (x: Pedazo) => {
+    const otro = r.find((y) => y.inicio === x.inicio && x.desde <= y.hasta && y.desde <= x.hasta)
+    if (!otro) {
+      if (x.hasta > x.desde) r.push(x)
+      return
+    }
+    otro.desde = Math.min(otro.desde, x.desde)
+    otro.hasta = Math.max(otro.hasta, x.hasta)
   }
-  // El que ya se ve en el pedazo de otro no va de nuevo.
-  let visto = -1
   for (const { desde, hasta } of [...lugares].sort((a, b) => a.desde - b.desde)) {
     if (r.length >= MAXIMO_RENGLONES) break
-    if (desde < visto) continue
     const corte = texto.slice(desde, hasta).trimEnd().indexOf('\n')
     const termina = corte < 0 ? hasta : desde + corte
-    sumar(renglon(texto, desde, termina))
+    sumar(pedazoDe(texto, desde, termina))
     if (texto.slice(desde, hasta).includes('\n')) {
       const abajo = hasta + (/^\s*/.exec(texto.slice(hasta, hasta + 200))?.[0].length ?? 0)
-      sumar(renglon(texto, abajo, abajo))
+      sumar(pedazoDe(texto, abajo, abajo))
     }
-    visto = termina
   }
-  return r
+  return r.map((x) => ({
+    linea: lineaDe(texto, x.desde),
+    texto: `${x.desde > x.inicio ? '…' : ''}${texto.slice(x.desde, x.hasta).trim()}${x.hasta < x.fin ? '…' : ''}`,
+  }))
 }
 const MAXIMO_RENGLONES = 6
 
@@ -182,17 +190,24 @@ function tapar(texto: string, reglas: readonly ReglaPrivada[]): string {
 
 /** Dónde está lo mal escrito, si es algo que está y no algo que falta: el dato de arriba, o el enlace que no lleva a nada. */
 function dondeEsta(texto: string, p: { linea: number | null; texto: string }): number | null {
-  const lineas = texto.split('\n')
+  // Lo de un bloque de código es un ejemplo, no el enlace; tapado mide lo mismo.
+  const lineas = texto.replace(/^```[\s\S]*?^```/gm, (b) => b.replace(/[^\n]/g, ' ')).split('\n')
   const lugar = (i: number, que = '') =>
     lineas.slice(0, i).reduce((n, l) => n + l.length + 1, 0) + Math.max(0, (lineas[i] ?? '').indexOf(que))
   if (p.linea) return lugar(p.linea - 1)
   const dato = /^\*\*[^*]+:\*\*/.exec(p.texto)?.[0]
   const nombrado = /^(?:enlaza a|nombra) `([^`]+)`/.exec(p.texto)?.[1]
+  const escrito =
+    nombrado && ['(', '`'].map((s) => s + nombrado).find((x) => lineas.some((l) => l.includes(x)))
   const titulo = /^termina con `([^`]+)`/.exec(p.texto)?.[1]
   const i = lineas.findIndex((l) =>
-    dato ? l.startsWith(dato) : nombrado ? l.includes(nombrado) : titulo !== undefined && l === titulo,
+    dato
+      ? l.startsWith(dato)
+      : nombrado
+        ? l.includes(escrito || nombrado)
+        : titulo !== undefined && l === titulo,
   )
-  return i < 0 ? null : lugar(i, nombrado)
+  return i < 0 ? null : lugar(i, escrito || nombrado)
 }
 const enLineas = (l: readonly number[]) =>
   l.length === 1 ? `la línea ${l[0]}` : `las líneas ${l.slice(0, -1).join(', ')} y ${l.at(-1)}`
