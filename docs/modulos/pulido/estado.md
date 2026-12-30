@@ -52,6 +52,22 @@ Reabierto el 2026-12-30 por T-402 (E-162): un solo visor para ver en grande una 
 5. Una maqueta citada en la Bandeja o nombrada en el chat se abre viva en ese mismo visor (se puede tocar), con acercar y maximizar, y «Abrir en Diseño» la abre en Diseño.
 6. Un texto pegado y un informe de avance se siguen leyendo en el visor, sin botones de acercar.
 
+**Los lugares, con lo que usaba cada uno y lo que usa ahora:**
+
+| Lugar | Antes | Ahora |
+|---|---|---|
+| Imágenes de un documento (Docs, Bandeja, chat, Biblioteca), las que cita una pregunta, la captura de un plugin, las pegadas en una respuesta o en Ideas, Archivos | el visor de los adjuntos, de a una | el visor, con ← y → entre las del mismo texto o fila |
+| Fotos adjuntas en el chat, antes y después de mandarlas; imágenes de la nota de una idea | el visor de los adjuntos, de a una | el visor, con ← y → |
+| Texto pegado, cita mandada, informe de avance | el visor de los adjuntos | el visor (se lee, sin zoom) |
+| Maquetas citadas en la Bandeja y nombradas en el chat | `MaquetaGrande`, aparte y sin zoom | el visor, vivas, con acercar y maximizar |
+| Capturas de una app en la Tienda | `CapturaGrande`, aparte y sin zoom | el visor |
+| Vista previa de Publicar en la tienda | no se agrandaba | el visor |
+| Detalle de un comentario de la Revisión | no se agrandaba | el visor |
+
+**Lo que queda distinto, y por qué:** la maqueta grande de Diseño es una sección, con versiones, dirección y comentarios (F8); la captura en la lista de la Revisión y en la tarjeta del chat es parte del botón que abre el comentario; la tira chica de Publicar se ordena arrastrando, y al lado está la vista previa que sí se agranda; la imagen de un sitio citado o de un enlace lleva al sitio; el «Visor» de Git y el de Archivos son el panel donde se lee un archivo; los íconos, los perfiles y la mascota no son para mirar en grande. El celular sigue con el suyo, con gestos.
+
+**Cómo quedó:** `ui/Visor.tsx` (el visor y `useVisor`), `ui/zoomDelVisor.tsx` (acercar) y `ui/MaquetaViva.tsx`; la pieza «El visor» está en el design system. Un video o un modelo 3D (T-401) es un tipo más de contenido. `tests/t402-un-solo-visor.test.ts` falla si una pantalla vuelve a mostrar algo en grande por su cuenta: probado con los dos visores viejos.
+
 ### Cierre — 2026-11-26
 - Q-307 volvió con todo marcado: el acento y su brillo, los colores de las tarjetas, el radar de Frentes, «corriendo», lo que entra, elegir el acento y las pestañas que se corren; nada se siente lento ni recargado. Con la calidad ya medida, el frente queda `hecho` y la versión sube a 1.2.0 (D-182).
 
