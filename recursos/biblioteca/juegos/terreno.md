@@ -55,19 +55,23 @@ El [manual de diseño de niveles](https://book.leveldesignbook.com/process/block
 **Un truco de escala** (equipo): el director de *Breath of the Wild* puso sobre el prototipo un mapa de Kioto, su ciudad, [para que todos compartieran una idea de las distancias](https://www.gamesradar.com/breath-of-the-wild-map-started-life-as-a-scale-version-of-kyoto) (lo recoge la prensa de un video, no de una entrevista directa). **Deducción:** calcar un barrio conocido sobre el plano sirve a cualquiera.
 
 ## Las formas reales y lo que las delata
-| Forma | Cómo es de verdad | Qué la delata como falsa (**deducción**) |
+Cómo se forma cada una está en [Los entornos](juegos/entornos.md) › El terreno; acá va cómo se reconoce en un juego. La columna de lo falso es **deducción**.
+
+| Forma | La seña que la hace creíble | Qué la delata como falsa |
 |---|---|---|
-| **Cordillera** | [Larga y angosta](https://www.nps.gov/subjects/mountains/geology.htm), porque nace donde chocan las placas (los trozos de la corteza) o sobre puntos volcánicos | Un anillo de picos iguales, o montañas sueltas en cualquier lado |
-| **Valle de glaciar** | [Paredes empinadas y fondo plano, en U](https://www.nps.gov/subjects/mountains/geology.htm) | Todos los valles iguales, o en U en un clima que nunca tuvo hielo |
-| **Río** | A su lado hay un [llano que se inunda](https://www.nps.gov/subjects/geology/fluvial-landforms.htm) y recibe barro; según pendiente y arrastre, da vueltas o se trenza en brazos | Corre cuesta arriba, o no tiene orillas. Las reglas: [Generar un mundo](juegos/generar-mundos.md) |
-| **Costa** | Depende de [olas, mareas, arena que llega, pendiente del fondo e historia geológica](https://www.nps.gov/subjects/geology/coastal-landforms.htm) | Playa idéntica en toda la isla |
-| **Dunas** | Suben suaves del lado del viento y caen del otro lado [hasta 34°, lo máximo que aguanta la arena seca suelta](https://www.nps.gov/slbe/learn/nature/sand-dune-geology.htm) | Lomos simétricos, paredes de arena casi verticales |
-| **Cueva** | Las más comunes las [disuelve el agua en la roca](https://www.nps.gov/subjects/caves/park-resources.htm) (caliza y parecidas); también hay tubos de lava y huecos entre piedras caídas | Galerías con piso de cemento y techo redondo sin motivo |
-| **Roca y suelo suelto** | Lo suelto se apila hasta un [ángulo máximo](https://en.wikipedia.org/wiki/Angle_of_repose): arena seca unos 34°, grava partida unos 45° | Montones de piedra suelta más empinados que eso; una roca apoyada sobre el pasto sin hundirse |
+| **Cordillera** | Es [una hilera larga y angosta](https://www.nps.gov/subjects/mountains/geology.htm) | Un anillo de picos iguales, o montañas sueltas en cualquier lado |
+| **Valle** | El de glaciar tiene [paredes empinadas y fondo plano, en U](https://www.nps.gov/subjects/mountains/geology.htm) | Todos los valles iguales, o en U donde nunca hubo hielo |
+| **Río** | A su lado hay un [llano que se inunda](https://www.nps.gov/subjects/geology/fluvial-landforms.htm) | Corre cuesta arriba o no tiene orillas. Las reglas: [Generar un mundo](juegos/generar-mundos.md) |
+| **Costa** | Cambia con [las olas, las mareas, la arena y el fondo](https://www.nps.gov/subjects/geology/coastal-landforms.htm) | La misma playa en toda la isla |
+| **Desierto de arena** | Las dunas suben suaves del lado del viento y caen del otro [hasta 34°](https://www.nps.gov/slbe/learn/nature/sand-dune-geology.htm) | Lomos simétricos, paredes de arena casi verticales |
+| **Desierto de piedra** | [Mesetas de cima plana con un lado empinado, abanicos de piedras donde sale un arroyo de la montaña, y lagos secos muy llanos](https://www.nps.gov/subjects/geology/arid-landforms.htm) | Arena en todas partes, mesetas sin pie de escombros |
+| **Cueva** | Las más comunes las [disuelve el agua en la roca](https://www.nps.gov/subjects/caves/park-resources.htm); hay también tubos de lava y huecos entre piedras caídas | Galerías de piso liso y techo redondo sin motivo |
+| **Roca suelta** | Se apila hasta un [ángulo máximo](https://en.wikipedia.org/wiki/Angle_of_repose): arena seca unos 34°, grava partida unos 45° | Montones más empinados, una roca apoyada sobre el pasto sin hundirse |
+| **Suelo** | Cambia con la roca, el agua y la pendiente ([Los entornos](juegos/entornos.md)); en el desierto puede ser [una costra de piedritas apretadas](https://www.nps.gov/subjects/geology/arid-landforms.htm) | El mismo color de tierra en la cima, el llano y la orilla |
 
-**Lluvia y sombra de lluvia:** la ladera que recibe el viento húmedo se moja y la de atrás [queda seca](https://book.leveldesignbook.com/process/blockout/massing/landscape); arriba de cierta altura no crecen árboles (manual). **Deducción:** dos laderas pintadas distinto cuentan de dónde viene el viento.
+**Lluvia y sombra de lluvia:** la ladera que recibe el viento húmedo se moja y la de atrás [queda seca](https://book.leveldesignbook.com/process/blockout/massing/landscape) (manual). **Deducción:** dos laderas pintadas distinto cuentan de dónde viene el viento.
 
-**¿Cuánto mide un cerro?** No hay respuesta oficial: el servicio geológico de EE. UU. dice que [no hay definiciones oficiales de colina, montaña ni pico](https://www.usgs.gov/faqs/what-difference-between-mountain-hill-and-peak-lake-and-pond-or-river-and-creek). Como referencia de tamaño real, una sola duna puede ser [una pared de unos 34 m](https://www.nps.gov/slbe/learn/nature/sand-dune-geology.htm). La altura de las montañas de los juegos casi nunca se publica.
+**¿Cuánto mide un cerro?** No hay respuesta oficial: el servicio geológico de EE. UU. dice que [no hay definiciones oficiales de colina, montaña ni pico](https://www.usgs.gov/faqs/what-difference-between-mountain-hill-and-peak-lake-and-pond-or-river-and-creek). Un ejemplo real: la isla de Tsushima llega a [649 m en el monte Yatate](https://en.wikipedia.org/wiki/Tsushima_Island); cuánto miden sus montañas en *Ghost of Tsushima* no está publicado, y en general las alturas de los juegos no se publican. **Deducción:** importa más cuánto tarda en subirse y qué se ve desde arriba.
 
 ## Lo real al lado de los juegos
 | Qué | En la realidad | En juegos | De dónde sale |
@@ -77,6 +81,7 @@ El [manual de diseño de niveles](https://book.leveldesignbook.com/process/block
 | **Subir en zigzag** | Según un modelo, pasados unos [14° conviene zigzaguear](https://pmc.ncbi.nlm.nih.gov/articles/PMC6762191/) en vez de ir derecho; la gente, probada, elige más derecho que lo ideal | Se sube derecho (**deducción**) | Dos estudios, uno de ellos teórico |
 | **Escalón** | Escalera común en EE. UU.: [18 cm de alto](https://book.leveldesignbook.com/process/blockout/metrics) | Source sube sin saltar [18 unidades](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/shared/movevars_shared.cpp): unos 46 cm si cada una es una pulgada | Manual; código |
 | **Ancho de sendero** | Accesible: [91 cm libres como mínimo](https://www.access-board.gov/files/aba/guides/outdoor-guide.pdf) | El cuerpo en Unreal mide [60 cm de ancho](https://book.leveldesignbook.com/process/blockout/metrics); con cámara atrás conviene 2 a 3 m (**deducción**) | Norma; manual |
+| **Altura de un cerro** | Sin definición oficial; en Tsushima, hasta 649 m | No publicada | Arriba |
 | **Duna o montón suelto** | 34° la arena seca | Si se camina hasta 45°, el jugador trepa paredes de arena que no existen (**deducción**) | NPS; código |
 | **Velocidad en ladera** | Una fórmula clásica da [5 km/h en llano y 6 en bajada suave](https://en.wikipedia.org/wiki/Tobler%27s_hiking_function) | Muchos juegos corren igual subiendo que bajando (**deducción**) | Enciclopedia |
 | **Trepar** | De caminar a escalar hay [cinco clases](https://en.wikipedia.org/wiki/Yosemite_Decimal_System): sendero, ayudarse con las manos, trepada, escalada simple con cuerda a menudo, y escalada técnica | Un botón trepa casi todo, o nada (**deducción**) | Enciclopedia |
@@ -92,20 +97,22 @@ Caminando a 5 km/h, 10 km son dos horas. Por eso casi nadie copia a tamaño real
 | *Enshrouded* (2024) | De 8 × 8 km a 10 × 10 km | [El equipo, en preguntas del público](https://enshrouded.com/de-DE/news/enshrouded-world-design-team-reddit-ama-recap): habían amontonado demasiado cerca del borde |
 | *Kingdom Come: Deliverance* (2018) | 16 km² | [Entrevista al estudio](https://www.adventurecorner.de/articles/8334/interview-mit-warhorse-studios-zu-kingdom-come-deliverance-englische-version): sacaron «partes aburridas» y acercaron aldeas |
 | *American Truck Simulator* | Escala 1:35, después 1:20 (75 % más de ruta fuera de las ciudades) | [El estudio](https://blog.scssoft.com/2016/06/the-rescale.html) (2016): la misma que su *Euro Truck Simulator 2* |
-| *Ghost of Tsushima* (2020) | No publicado; la isla real mide [unos 709 km²](https://en.wikipedia.org/wiki/Tsushima_Island) | El equipo dice que [no copió la isla ladrillo por ladrillo](https://www.yahoo.com/entertainment/ghost-tsushima-sucker-punch-built-200513734.html) |
+| *Ghost of Tsushima* (2020) | No publicado; la isla real mide [unos 709 km²](https://en.wikipedia.org/wiki/Tsushima_Island) | Según la prensa que habló con el equipo, [no copia la isla ladrillo por ladrillo](https://www.yahoo.com/entertainment/ghost-tsushima-sucker-punch-built-200513734.html) |
 
 - **Se puede agrandar sin agrandar:** en *Ghost of Yōtei* (2025) el mapa mide [más o menos como el de *Tsushima*](https://automaton-media.com/en/news/ghost-of-yoteis-map-is-about-the-same-size-as-ghost-of-tsushimas-the-devs-didnt-want-to-compromise-on-density-for-a-larger-map/) y el equipo puso llanuras y cordilleras de fondo para que parezca mayor.
 - **Las montañas estorban:** en *Tsushima*, llenar de montañas una isla montañosa [habría trabado el paso](https://www.yahoo.com/entertainment/ghost-tsushima-sucker-punch-built-200513734.html), y un llano de una sola hierba les salió memorable.
 - **Cifras de comunidad:** circulan áreas medidas por jugadores de muchos juegos; no están acá porque no se pueden comprobar.
 
 ## Maneras de hacerlo
+Amplía el cuadro corto de [Los entornos](juegos/entornos.md). Cuándo conviene y el cuidado son **deducción** salvo donde hay enlace.
+
 | Manera | Conviene cuando | Cuidado | Quién |
 |---|---|---|---|
 | **A mano** (esculpir) | Área chica, o cada metro se juega | Lento de cambiar | *Enshrouded* parte de [un modelo base esculpido y después coloca a mano](https://enshrouded.com/de-DE/news/enshrouded-world-design-team-reddit-ama-recap) lo importante; lo menor lo sortea de una lista |
 | **Curvas editables** (líneas que levantan lomas, cavan valles o aplanan) | Se va a cambiar mucho; equipo chico | Hay que tener o hacer la herramienta | *Alba* (2020, [según su artista de entornos, citada por el manual](https://book.leveldesignbook.com/process/blockout/massing/landscape)) |
 | **Alturas reales** (satélite) | El lugar existe | Trae partes aburridas; hay que recortar | *Kingdom Come* |
 | **Generado y retocado** | Área grande | Lo retocado a mano se pierde al volver a generar si no se protege | *Ghost Recon Wildlands*, [con 11 ecosistemas](https://80.lv/articles/landscape-and-material-pipeline-of-ghost-recon-wildlands/) |
-| **Por piezas** (rocas y acantilados que se encastran) | Interiores, cuevas, estilo de pocos polígonos | Repetición | [Los entornos](juegos/entornos.md) › Piezas que se combinan |
+| **Por piezas** (rocas y acantilados que se encastran) | Interiores, cuevas, estilo de pocos polígonos (las caras planas con que se arma un modelo) | Repetición | [Los entornos](juegos/entornos.md) › Piezas que se combinan |
 | **Bloques o vóxeles** | El jugador cava o construye | Cuesta máquina; el aspecto es de bloques o redondeado | *Minecraft*, *Enshrouded* |
 | **Baldosas en 2D** | Vista de lado o desde arriba | Cortes visibles entre baldosas | Casi todo el 2D |
 
@@ -125,6 +132,8 @@ Caminando a 5 km/h, 10 km son dos horas. Por eso casi nadie copia a tamaño real
 ## Por dónde se pasa y cómo se cierra un borde
 **Leer el paso:** contraste entre suelo y pared, el mismo color o material para lo mismo, y ningún declive que [parezca trepable y no lo sea](https://book.leveldesignbook.com/process/blockout/massing/landscape) (el manual lo pone entre lo que hay que buscar al probar). La pintura en las paredes, en [Niveles y mapas](juegos/niveles.md) › En qué no están de acuerdo.
 
+El cuadro es **deducción** salvo la fila de la pared invisible.
+
 | Borde | Cómo se cierra sin pared invisible | Cuidado |
 |---|---|---|
 | Acantilado o ladera muy empinada | Caída o pared que claramente no se sube | Que ninguna grieta deje treparla |
@@ -137,6 +146,8 @@ Caminando a 5 km/h, 10 km son dos horas. Por eso casi nadie copia a tamaño real
 **Los enemigos también leen el suelo.** En *Death Stranding* (2019), que se juega sobre todo caminando por piedras, el programador de la IA contó que los ladrones [rodean las rocas porque se les pone un «costo» alto, suben escalones hasta la rodilla y pueden tropezar](https://www.gamedeveloper.com/programming/in-i-death-stranding-i-navigating-the-world-was-harder-for-npcs-than-players) como el jugador. **Deducción:** probar el terreno también con quien no es el jugador.
 
 ## El suelo que cambia
+Sin enlace, **deducción**.
+
 | Cambio | Cómo se hace | Qué cuesta o limita |
 |---|---|---|
 | **Huellas en nieve o barro** | En *Batman: Arkham Origins* (2013) una cámara a la altura de los tobillos [mira desde abajo qué toca la nieve y lo anota en un mapa de alturas](https://www.slideshare.net/colinbb/gdc2014-deformable-snow-rendering-in-batman-arkham-origins), que se rellena de a poco | Solo donde está el jugador o se ve; el dibujo cambia, el piso que se pisa no (**deducción**) |
@@ -149,7 +160,7 @@ Caminando a 5 km/h, 10 km son dos horas. Por eso casi nadie copia a tamaño real
 ## Qué cambia según el juego
 | Caso | El suelo es… | Lo propio |
 |---|---|---|
-| **2D de lado** | Baldosas y pendientes | Las rampas complican el choque: [*Mega Man X* solo deja cortarlas a la mitad en ciertos puntos](http://higherorderfun.com/blog/2012/05/20/the-guide-to-implementing-2d-platformers/) (guía que aclara que parte se dedujo del juego, no de su código) |
+| **2D de lado** | Baldosas y pendientes | Las rampas complican el choque: [*Mega Man X* no permite que una rampa se corte a mitad de una baldosa](http://higherorderfun.com/blog/2012/05/20/the-guide-to-implementing-2d-platformers/) (guía que aclara que parte se dedujo del juego, no de su código) |
 | **2D desde arriba o isométrico** (en diagonal) | Capas de baldosas | La altura se lee en pocos píxeles: bordes, sombra y escaleras claras (**deducción**). Godot [elige la baldosa de unión por las vecinas](https://docs.godotengine.org/en/stable/tutorials/2d/using_tilesets.html) (documentación) |
 | **Estrategia** | Un tablero que da ventajas | Altura, rampas y pasos estrechos son reglas ([*StarCraft II*](https://news.blizzard.com/en-us/article/4546768/game-guide-map-elements)); tienen que verse de un vistazo |
 | **Granja y construcción** | Una cuadrícula que el jugador cambia | Terreno llano, bordes claros y saber qué casilla se toca (**deducción**); no encontramos un equipo que lo cuente |
@@ -162,7 +173,7 @@ Caminando a 5 km/h, 10 km son dos horas. Por eso casi nadie copia a tamaño real
 |---|---|---|
 | *Breath of the Wild* | Lomas en tres tamaños que tapan y muestran | Diseñar la vista |
 | *Kingdom Come* | Satélite de Bohemia, recortado | Lo real se edita |
-| *Ghost Recon Wildlands* | Generado por reglas, con [nunca más de 15 artistas de niveles](https://80.lv/articles/procedural-technology-in-ghost-recon-wildlands/) | Bloquear lo generado antes de tocarlo |
+| *Ghost Recon Wildlands* | Generado por reglas, en París [nunca más de 15 artistas de niveles](https://80.lv/articles/procedural-technology-in-ghost-recon-wildlands/) (hubo equipos en otras ciudades) | Bloquear lo generado antes de tocarlo |
 | *Far Cry 5* | Herramientas que arman [agua dulce, acantilados y vegetación](https://blog.playstation.com/2018/03/22/the-procedural-world-generation-of-far-cry-5/), con ajuste a mano en los lugares chicos | Todo sale de la montaña y el agua |
 | *Enshrouded* | Vóxeles, base esculpida y lugares a mano | Cavar obliga a otra técnica |
 | *Alba* | Curvas y pintura por reglas, estudio chico | Se puede sin satélite ni ejército |
@@ -175,6 +186,8 @@ Caminando a 5 km/h, 10 km son dos horas. Por eso casi nadie copia a tamaño real
 - **El rendimiento:** se mide en la máquina destino; cómo, en [Gráficos y rendimiento](juegos/graficos.md).
 
 ## En qué orden se hace
+Propuesta nuestra (**deducción**) con los pasos del manual donde se nombra.
+
 1. **Ficha:** qué se hace encima, medidas del personaje, minutos de punta a punta, causa de cada forma.
 2. **Plano** a mano: llano, altura, agua, meta, bordes.
 3. **Maqueta lisa**, con el manual: [subir y bajar masas, suavizar, y primero lo grande](https://book.leveldesignbook.com/process/blockout/massing/landscape); para una pendiente, escalones que después se alisan. Sin pinceles de erosión todavía: no diseñan el nivel.
@@ -185,9 +198,11 @@ Caminando a 5 km/h, 10 km son dos horas. Por eso casi nadie copia a tamaño real
 8. **Probar** con alguien que no lo conoce.
 
 ## Qué sale mal
+**Deducción** salvo donde se cita.
+
 | Falla | Cómo se nota | Qué hacer |
 |---|---|---|
-| Ruido sin causa | Lomas iguales, pozos sin salida | Dejar que el agua lo gaste ([Generar un mundo](juegos/generar-mundos.md)) |
+| Ruido (números al azar suavizados) sin causa | Lomas iguales, pozos sin salida | Dejar que el agua lo gaste ([Generar un mundo](juegos/generar-mundos.md)) |
 | Ladera que engaña | Se intenta trepar y resbala, o se trepa lo que no iba | Un ángulo y un color por cada cosa |
 | Jugador atrapado | Grietas entre rocas, pozos | Buscarlos a propósito (el manual lo pide) |
 | Mapa enorme y vacío | Minutos sin nada | Achicar el vacío |
