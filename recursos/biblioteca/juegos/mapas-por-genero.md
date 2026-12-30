@@ -39,7 +39,7 @@ Las columnas «Manda», «Forma típica» y «Error común» son **deducción** 
 ## Cada género
 
 ### Plataformas
-- **Pide:** que la distancia se lea antes de saltar. Shovel Knight: Specter of Torment busca que lo difícil sea [saltar el pozo y no adivinar dónde está el borde](https://www.yachtclubgames.com/blog/specter-of-torment-level-design-deep-dive-2-5) **[equipo]**, con margen libre a la entrada y salida de cada pantalla y junto a los puntos de control.
+- **Pide:** que la distancia se lea antes de saltar (**deducción**). Shovel Knight: Specter of Torment busca que lo difícil sea [saltar el pozo y no adivinar dónde está el borde](https://www.yachtclubgames.com/blog/specter-of-torment-level-design-deep-dive-2-5) **[equipo]**, con margen libre a la entrada y salida de cada pantalla y junto a los puntos de control.
 - **Forma, ritmo y guía:** ese juego avanza por salas, y el ritmo alterna salas que exigen con otras que dejan respirar (**deducción**); en el cambio de sala el personaje camina solo un momento, y el equipo lo usa para [adelantar lo que viene](https://www.yachtclubgames.com/blog/specter-of-torment-level-design-deep-dive-2-5) **[equipo]**. Cómo presenta una idea nueva está en [Niveles y mapas](juegos/niveles.md) › Enseñar con el lugar.
 - **Medidas:** cada nivel tiene [unas 26 salas normales y 6 secretas](https://www.yachtclubgames.com/blog/specter-of-torment-level-design-deep-dive-1-5), contadas a partir de Mega Man (25) para que duren parecido **[equipo]**. En *Celeste* el código publicado da [carrera máxima de 90 unidades por segundo](https://github.com/NoelFB/Celeste/blob/master/Source/Player/Player.cs), salto que se puede sostener 0,2 s y 0,1 s de gracia para saltar después de dejar el borde **[código]**: mide las tuyas igual.
 - **Qué contó un equipo:** al hacer que un personaje nuevo rompiera los bloques al saltar de ellos, [cada pasarela de tierra se volvió peligrosa](https://www.yachtclubgames.com/blog/specter-of-torment-level-design-deep-dive-1-5), y enemigos pensados para un nivel pasaron a otro donde andaban mejor **[equipo]**. El mismo equipo dice que [cerca del 90 % de disponer un nivel es acomodar espacios](https://www.yachtclubgames.com/blog/specter-of-torment-level-design-deep-dive-2-5) **[equipo]**.
@@ -53,7 +53,7 @@ Las columnas «Manda», «Forma típica» y «Error común» son **deducción** 
 - **Error y comprobación** (**deducción**): un solo camino con cobertura, o arenas iguales y sin flanco. Jugar cada una de tres maneras (de frente, rodeando y quieto en el mejor puesto).
 
 ### Mapas para varios jugadores
-- **Pide:** que ambos bandos tengan una oportunidad. Lo más simple es la [simetría; lo asimétrico cuesta mucho más](https://book.leveldesignbook.com/process/combat/balance.md) **[manual]**. Un diseñador de *Overwatch* dice que los mapas de control [necesitan simetría, los de escolta un camino principal](https://overwatch.blizzard.com/en-us/news/23609156/next-stop-kanezaka/), y en ambos el viaje desde la base al objetivo tiene que estar bien medido (*feel just right*) **[equipo]**, sin dar cifra.
+- **Pide:** que ambos bandos tengan una oportunidad (**deducción**). Lo más simple es la [simetría; lo asimétrico cuesta mucho más](https://book.leveldesignbook.com/process/combat/balance.md) **[manual]**. Un diseñador de *Overwatch* dice que los mapas de control [necesitan simetría, los de escolta un camino principal](https://overwatch.blizzard.com/en-us/news/23609156/next-stop-kanezaka/), y en ambos el viaje desde la base al objetivo tiene que estar bien medido (*feel just right*) **[equipo]**, sin dar cifra.
 - **Forma, ritmo y guía:** **Deducción:** dos o tres rutas con un punto donde chocar; el ritmo lo marca la ronda; cada ruta con nombre propio y una seña distinta, para poder avisar por voz. Red y justicia en línea: [Jugar con otros](juegos/multijugador.md).
 - **Medidas:** no encontramos cifra oficial de cuánto tarda rotar entre puntos; lo que circula es de guías de aficionados y no lo ponemos.
 - **Qué contó un equipo:** el autor de *Dust II* (2001) cuenta que copió la [forma del mapa anterior, un ocho con brazos](https://www.johnsto.co.uk/design/making-dust2), puso un lugar para pelear de cerca y otro para tiros largos, y los arcos hacen de cuello y cortan líneas de tiro; sumó flechas a las bases por consejo de otro estudio, y abrió un hueco para que la segunda se recorriera mejor **[equipo]**. En *Fracture* de *Valorant*, la primera versión dejaba a los defensores [una sola vuelta por su base y los atacantes los encerraban](https://playvalorant.com/en-us/news/dev/controlled-ruptures-making-valorant-s-fracture/): agregaron otra más segura **[equipo]**. En *High Ground* de *Halo 3*, la [altura de la torre del francotirador se fijó para que se llegara con la plataforma de salto](https://www.pcgamer.com/uk/what-made-halo-3s-high-ground-a-great-map-according-to-the-people-who-made-it) **[equipo]**.
@@ -61,7 +61,7 @@ Las columnas «Manda», «Forma típica» y «Error común» son **deducción** 
 
 ### Sigilo y simulación inmersiva
 (*Simulación inmersiva:* juegos con muchas maneras de resolver, como *Dishonored*.)
-- **Pide:** ver al guardia, planear y poder huir. *Mark of the Ninja* (2012, de lado) hace la [luz y la sombra de todo o nada](https://gamedeveloper.com/design/-i-mark-of-the-ninja-i-s-five-stealth-design-rules) y dibuja el campo de visión del guardia y el aro que hará un ruido antes de hacerlo **[equipo]**.
+- **Pide:** ver al guardia, planear y poder huir (**deducción**). *Mark of the Ninja* (2012, de lado) hace la [luz y la sombra de todo o nada](https://gamedeveloper.com/design/-i-mark-of-the-ninja-i-s-five-stealth-design-rules) y dibuja el campo de visión del guardia y el aro que hará un ruido antes de hacerlo **[equipo]**.
 - **Forma, ritmo y guía:** **Deducción:** varias entradas, escondites y bucles; se alterna mirar desde un lugar seguro y actuar; guían las luces, las sombras y un puesto alto desde donde ver. Las rutas que se ven entre sí de *Dishonored 2*: [Niveles y mapas](juegos/niveles.md) › Qué cambia según el género.
 - **Medidas:** el mismo equipo pone el espacio de un encuentro en 2D en [la pantalla más media o tres cuartos en cada dirección](https://gamedeveloper.com/design/-i-mark-of-the-ninja-i-s-five-stealth-design-rules); más grande, la gente se pierde. Es una observación suya, sin estudio **[equipo]**.
 - **Qué contó un equipo:** los niveles abiertos en 2D les salieron muy mal y los cambiaron por espacios chicos; y pusieron [un punto de guardado entre cada encuentro](https://gamedeveloper.com/design/-i-mark-of-the-ninja-i-s-five-stealth-design-rules), porque quien pierde minutos repite lo seguro y no prueba **[equipo]**. *Deathloop* tiene cuatro zonas que [cambian con la hora y dan 16 variantes](https://www.gamesradar.com/how-deathloops-murder-puzzle-turns-4-levels-into-16-using-secrets-you-might-not-even-find/) **[equipo]** (contado a la revista Edge).
@@ -76,7 +76,7 @@ Las columnas «Manda», «Forma típica» y «Error común» son **deducción** 
 
 ### Estrategia por turnos
 - **Pide:** que el tablero se lea entero y la jugada del rival se anticipe (**deducción**). *Into the Breach* (2018) [muestra lo que harán los enemigos](https://gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-) **[equipo]**.
-- **Forma, ritmo y guía:** tablero chico y peleas cortas (**deducción**, por *Into the Breach*), con pocos tipos de terreno y cada uno con un efecto visible.
+- **Forma, ritmo y guía:** tablero chico y peleas cortas, con pocos tipos de terreno y cada uno con un efecto visible (**deducción**, a partir de *Into the Breach*).
 - **Medidas:** [8 × 8 casillas](https://www.gamedeveloper.com/design/reimagining-failure-in-strategy-game-design-in-i-into-the-breach-i-); con ese tamaño les salía más barato hacer 100 mapas a mano que un generador **[equipo]**.
 - **Qué contó un equipo:** prohibieron [dos edificios en diagonal o en L](https://www.gamedeveloper.com/design/reimagining-failure-in-strategy-game-design-in-i-into-the-breach-i-), porque un enemigo metido en el rincón dejaba sin respuesta; y avisan que [un enemigo de más pasa una pelea de divertida a imposible](https://gamedeveloper.com/game-platforms/road-to-the-igf-subset-games-i-into-the-breach-i-) **[equipo]**.
 - **Error y comprobación** (**deducción**): situaciones sin salida. Para cada comienzo, comprobar que exista al menos una salida.
@@ -89,10 +89,10 @@ Las columnas «Manda», «Forma típica» y «Error común» son **deducción** 
 - **Error y comprobación** (**deducción**): no saber qué se puede tocar, y resolver al azar o por un atajo. Pedir al que prueba que diga qué cree que hay que hacer antes de tocar.
 
 ### Terror
-- **Pide:** vista cortada, sonido y poco alivio ([Diseñar un mapa](juegos/mapas.md)). La tensión en el lugar: [Sonido y tensión](juegos/sonido-y-tension.md); el guardado que se usa como amenaza y los tiempos de pico y alivio: [Diseñar un mapa](juegos/mapas.md).
+- **Pide:** vista cortada, sonido y poco alivio (**deducción**; [Diseñar un mapa](juegos/mapas.md)). La tensión en el lugar: [Sonido y tensión](juegos/sonido-y-tension.md); el guardado que se usa como amenaza y los tiempos de pico y alivio: [Diseñar un mapa](juegos/mapas.md).
 - **Forma, ritmo y guía:** la mansión de *Resident Evil* (1996) es un laberinto que [se vuelve contra quien juega con pasillos estrechos, trampas y cámaras fijas](https://www.gamesradar.com/hostile-architecture-resident-evils-spencer-mansion-wants-to-kill-you) **[comunidad]** (análisis de prensa). El ritmo alterna pasillos tensos con un cuarto de respiro, y guían las puertas cerradas y el mapa que se completa (**deducción**).
 - **Medidas:** no encontramos ninguna publicada.
-- **Qué contó un equipo:** el director de *Amnesia* cuenta que [no conviene detallar temprano porque todo cambia](https://www.gamedeveloper.com/design/four-ways-to-design-for-horror-from-i-amnesia-i-dev-frictional-games), que en su juego siguiente, *Soma*, planifican cada nivel en una hoja (luz, ánimo, cuántos enemigos), que las pruebas de ajenos dicen poco del miedo y lo juegan ellos de noche, y que tiraron partes grandes muy tarde **[equipo]**.
+- **Qué contó un equipo:** el director de *Amnesia* cuenta que [no conviene detallar temprano porque todo cambia](https://www.gamedeveloper.com/design/four-ways-to-design-for-horror-from-i-amnesia-i-dev-frictional-games), que en su juego siguiente, *Soma*, planifican cada nivel en una hoja (luz, ánimo, cuántos enemigos), que las pruebas de ajenos dicen poco del miedo y lo juegan ellos de noche, y que en *Amnesia* tiraron partes grandes muy tarde **[equipo]**.
 - **Error y comprobación** (**deducción**): espacio vacío que ya no asusta. Jugarlo entero de una sentada y marcar dónde ya no pasa nada.
 
 ### Carreras
@@ -109,7 +109,7 @@ Las columnas «Manda», «Forma típica» y «Error común» son **deducción** 
 - **Error y comprobación** (**deducción**): salas copiadas y pegadas. Pedir que alguien vuelva a un sitio sin mapa; si no sabe, falta una seña.
 
 ### Mundo abierto y supervivencia
-- **Pide:** un motivo para ir y algo visible que guíe. Cómo se reparte un mundo: [Mundos](juegos/mundos.md); señas, densidad y siete mapas medidos: [Diseñar un mapa](juegos/mapas.md); la forma del suelo: [El terreno](juegos/terreno.md).
+- **Pide:** un motivo para ir y algo visible que guíe (**deducción**). Cómo se reparte un mundo: [Mundos](juegos/mundos.md); señas, densidad y siete mapas medidos: [Diseñar un mapa](juegos/mapas.md); la forma del suelo: [El terreno](juegos/terreno.md).
 - **Forma, ritmo y guía:** zonas con peligro creciente desde el inicio; el ritmo es salir y volver (**deducción**). Cómo guía *Ghost of Tsushima* sin minimapa está en [Mundos](juegos/mundos.md).
 - **Medidas:** no encontramos una distancia publicada entre un lugar y el siguiente que valga para otro juego; las de densidad están en [Diseñar un mapa](juegos/mapas.md).
 - **Qué contó un equipo:** en *Ghost of Tsushima*, el viento que hoy guía nació como idea de estilo en el primer mes y, años después, al probarlo como guía, [en una semana andaba](https://www.androidcentral.com/ghost-tsushima-creative-director-interview) **[equipo]**.
@@ -132,14 +132,11 @@ Las columnas «Manda», «Forma típica» y «Error común» son **deducción** 
 | Juego (año) | Dato | De dónde sale |
 |---|---|---|
 | *Specter of Torment* (2017) | 26 salas y 6 secretas por nivel | **[equipo]** (blog de Yacht Club) |
-| *Celeste* (2018) | Correr 90 unidades/s; salto sostenido 0,2 s | **[código]** (`Player.cs` publicado) |
 | *Halo* (2001) | 20 a 25 personajes en escena | **[equipo]** (diapositivas de Bungie) |
 | *Mark of the Ninja* (2012) | Encuentro: pantalla + 0,5 a 0,75 | **[equipo]** (Klei, en Game Developer) |
 | *Deathloop* (2021) | 4 zonas, 16 variantes | **[equipo]** (Arkane a Edge, vía GamesRadar) |
 | *StarCraft II* (2010) | 1 contra 1: 120 a 140 casillas de lado | **[comunidad]** (guía en Tuts+) |
 | *Into the Breach* (2018) | Tablero de 8 × 8 | **[equipo]** (Subset, en Game Developer) |
-| *The Witness* (2016) | Más de 600 rompecabezas | **[comunidad]** (nota del blog de PlayStation) |
-| *Monument Valley* (2014) | Se completa en unos 90 minutos | **[comunidad]** (nota de PocketGamer.biz) |
 | *Skyrim* (2011) | La IA sube pendientes de hasta 60° | **[equipo]** (charla de Bethesda) |
 | *Like a Dragon* (2020) | La ciudad, 3 a 4 veces la anterior | **[equipo]** (Famitsu, vía Siliconera) |
 
