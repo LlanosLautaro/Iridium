@@ -64,6 +64,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | hecho |
 | WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | hecho |
 | WJ-I10 | La quinta tanda: la música que cambia, provocar cada emoción, la vida diaria de los personajes (T-378) | hecho |
+| WJ-I11 | Las guías que hizo un proyecto: los personajes creíbles, las historias de referencia, el balanceo y la movilidad (T-386, T-384, T-388) | en curso |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -218,6 +219,17 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 **Provocar cada emoción (E-140, 2026-12-30):** `juegos/provocar-emociones.md`, con su evaluador (`docs/evidencia/E-140.md`, dos vueltas, los 12 criterios; tres frases menores se ajustaron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: PubMed Central pide comprobar que no eres un robot, y esos artículos se leen por Europe PMC. Queda flojo: el humor y la ternura casi no tienen estudios, y hay poco de celular y de realidad virtual contado por equipos.
 
 **La vida diaria de los personajes (E-141, 2026-12-30):** `juegos/vida-diaria-de-los-personajes.md`, con su evaluador (`docs/evidencia/E-141.md`, dos vueltas; la segunda dio 10 de 11: el 4 pide datos medidos o leídos en código, y después se partió el cuadro de juegos en lo leído en código (tres juegos) y lo publicado sin medir, sin volver a mirar). Para las siguientes: las rutinas de juegos salen bien del código publicado (Exult para *Ultima VII*, OpenRCT2, CorsixTH, OpenMW, `zeldaret/mm`); wccftech e Intel rechazan la lectura, y la wiki de Terraria rechazó al evaluador. Queda flojo: solo una opinión sobre cuánta gente hace falta, nada publicado sobre cuántos horarios se escriben, y casi nada de granja, celular o turnos.
+
+### WJ-I11 — Las guías que hizo un proyecto
+**Criterios de la guía de personajes creíbles (E-150, T-386), escritos antes de sumarla:**
+- 1. Cada idea útil de la guía está en una página de la Biblioteca o en la lista de lo que quedó afuera, con su porqué (`docs/evidencia/T-386-reparto.md`).
+- 2. Nada quedó repetido: lo que ya decía otra página se enlaza o se nombra en una frase, no se vuelve a contar.
+- 3. Al menos diez afirmaciones pasadas dicen lo que dice su fuente, abriéndola.
+- 4. Fuente, equipo y deducción siguen separados, con su marca, en la página nueva y en lo sumado a las otras.
+- 5. Lo de Unreal dice de qué versión es y que no se probó.
+- 6. La página nueva se sostiene sola: dice cuándo leerla, explica las palabras técnicas y le sirve a quien no sabe del tema.
+- 7. Ninguna página pasa de 299 líneas ni nombra un proyecto del usuario o su carpeta.
+- 8. La página nueva está en `ORDEN_DE_ENTRADAS`, enlazada desde las de IA, y `tests/pl-biblioteca.test.ts` pasa.
 
 ## Próximo paso
 El chat del proyecto repasa la quinta tanda (E-139, E-140 y E-141). Después, de a una porque todas tocan el orden de las entradas: la guía de personajes creíbles (T-386, comparando con `vida-diaria-de-los-personajes.md`, que trata lo mismo), la de historias de referencia (T-384), la de balanceo y movilidad (T-388) y a qué velocidad dispara una persona (T-392, que se enlaza desde `sensacion-de-disparar.md`). Las tres primeras están escritas en el proyecto que las pidió: se leen ahí sin cambiar nada, se compara qué repiten y no se nombra ese proyecto. Luego se elige la tanda que sigue; de lo pedido por su nombre quedan, entre otros, la inmersión, los demás efectos, los sonidos por familia y los estilos de arte. Dónde se escribe cada página, en `plan.md` › En qué orden y cuántas a la vez.
