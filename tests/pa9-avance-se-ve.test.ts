@@ -172,6 +172,7 @@ describe('el programa de un encargo se ve aunque su IA ya no escriba (T-348)', (
       tuyas: 0,
       lineas: [],
       esperan: ['Espera que termine un programa: pnpm test (en paralelo: avisos)'],
+      espera: 'pnpm test',
     })
     expect(copiasTrabajandoDe(conProgramas([], [programa]), 'C:\\P\\Beta')).toEqual([])
   })

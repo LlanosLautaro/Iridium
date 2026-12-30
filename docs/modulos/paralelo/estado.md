@@ -218,6 +218,16 @@ Los criterios, escritos antes de construir. Todo en proyectos de prueba:
 - **Falló una vez y repetida pasa:** el borde de la columna de los frentes que se arrastra (R-162), con la app abierta; sola, 3 de 3.
 - **Verificado:** los tipos, el lint y la suite entera (3431 pasan, 3 salteadas). Con la app abierta, `pa21-lista` y las 3 de `fs2-avance`; `pa16-encargos` y `pa10-enjambre`, antes de lo corregido por el evaluador. Con una IA de verdad no se probó.
 
+### T-395 — Las pestañas dicen qué quedó de fondo (2026-12-30, E-107)
+Los criterios, los del encargo, escritos antes de construir:
+- [ ] Un frente deja algo de fondo y termina su turno: su pestaña del chat, al pasar el mouse y en el lector de pantalla, dice qué espera, con las palabras del chat («lo que dejó de fondo · Pruebas con la app abierta»).
+- [ ] En ese momento, la pestaña del proyecto (arriba), su tarjeta de Inicio, la lista de la barra de abajo y Frentes dicen «Esperando»; ninguno dice «Terminada» ni «Trabajando».
+- [ ] Lo mismo cuando lo deja el Director: su pestaña del chat, la del proyecto, la tarjeta y la barra de abajo.
+- [ ] Con otra IA del mismo proyecto escribiendo a la vez, la pestaña del proyecto y la tarjeta dicen «Trabajando».
+- [ ] El aviso de «terminó» no sale mientras espera; sale cuando termina de verdad.
+- [ ] Al terminar lo de fondo, la espera se va sola de todos esos lugares.
+- [ ] Con un programa lanzado con `correr` y con un turno, todo dice lo mismo que antes.
+
 ### T-394 — El ícono de espera, igual en las pestañas del chat (2026-12-29, E-93)
 Los criterios, los del encargo:
 - Una pestaña del chat que espera algo lleva el mismo ícono, movimiento y color que la pestaña de su proyecto, arriba, cuando dice «Esperando». Ya no lleva un reloj.

@@ -2,7 +2,7 @@
 // por frente que trabaja, espera algo que dejó en marcha o tiene algo sin leer. Si no entran, pasan a otro renglón.
 // Reemplazan al selector de PA-7. Las reglas, en `compartido/pestanas-chat.ts`.
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { esperaPrograma } from '../../../compartido/avanzando'
+import { deFondoDe, esperaFondo, esperaPrograma } from '../../../compartido/avanzando'
 import { ordenCorta } from '../../../compartido/encargos-vista'
 import {
   claveChat,
@@ -72,13 +72,21 @@ function usePestanas(proyecto: string, actual: string | null): { director: Pesta
       movimiento,
     }
     const marca = marcaDe(d)
+    const fondo = deFondoDe(ficha)
     const deSuyos = suyos.map((p) => ordenCorta(p.orden)).join(' · ')
-    const programa = deSuyos ? esperaPrograma(deSuyos).replace(/^E/, 'e') : undefined
+    // Con las palabras de su chat (`useEspera`): lo de fondo primero (T-395).
+    const enMarcha = (
+      fondo.length > 0
+        ? esperaFondo([...fondo, ...suyos.map((p) => p.orden)])
+        : deSuyos
+          ? esperaPrograma(deSuyos)
+          : ''
+    ).replace(/^E/, 'e')
     const detalle =
       marca === 'espera'
-        ? (programa ?? enCola?.detalle)
-        : marca === 'leer' && programa
-          ? `${DICHO.leer}, y ${programa}`
+        ? enMarcha || enCola?.detalle
+        : marca === 'leer' && enMarcha
+          ? `${DICHO.leer}, y ${enMarcha}`
           : undefined
     return {
       ruta,

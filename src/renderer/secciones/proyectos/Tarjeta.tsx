@@ -7,7 +7,7 @@
 // cuenta, tenue si espera (R-196).
 
 import type { MouseEvent } from 'react'
-import { avanceDe, textoAvances, trabajoEn } from '../../../compartido/avanzando'
+import { avanceDe, deFondoDe, textoAvances, trabajoEn } from '../../../compartido/avanzando'
 import { marcaDeBandeja, TEXTO_MARCA, textoDeCuenta } from '../../../compartido/cuentas'
 import { pieDeEncargos, type ResumenEncargos } from '../../../compartido/encargos-vista'
 import { textoPorVer } from '../../../compartido/enlaces'
@@ -263,8 +263,8 @@ export function Tarjeta({
   // Lo que trabaja (PA-12): si todo es del avance solo, «▶ N avanzando solas»; si hay una IA tuya, «● N trabajando».
   const t = trabajoEn(ficha, copias)
   const varias = t.tuyas + t.avances.length
-  const enCopias = copias.filter((c) => !c.programa).length
-  // Solo corre un programa que lanzó una IA: se espera, no trabaja nadie (T-391).
+  const enCopias = copias.filter((c) => c.estado === 'trabajando' && !c.programa).length
+  // Solo corre un programa que lanzó una IA, o lo que dejó de fondo: se espera, no trabaja nadie (T-391, T-395).
   const conEspera = varias === 0 && t.esperan.length > 0
   const soloAvance = t.tuyas === 0 && t.avances.length > 0
   // «● N trabajando» con una copia trabajando o con una IA tuya junto al avance; con una sola, la de la carpeta va
@@ -275,7 +275,7 @@ export function Tarjeta({
     ficha !== null &&
     !avanceDe(ficha) &&
     !(ficha.estado === 'trabajando' && (enCopias > 0 || varias > 1)) &&
-    !(conEspera && ficha.estado !== 'error')
+    !((conEspera || deFondoDe(ficha).length > 0) && ficha.estado !== 'error')
   const conAvisos = avisos !== null && p.framework !== null && p.framework !== 'viejo'
   // Un archivado no espera nada: sin marca.
   const marca = p.archivado ? 'cuenta' : marcaDeBandeja(p.preguntas, p.hito !== null)
@@ -427,9 +427,7 @@ export function Tarjeta({
               {p.framework === 'viejo' && <span className="senal viejo">framework viejo</span>}
               {soloAvance && <SenalAvance pasos={t.avances} />}
               {conSesion && <SenalSesion ficha={ficha} sinResponder={p.preguntas.sinResponder} />}
-              {conEspera && (
-                <SenalEspera esperan={t.esperan} corto={copias.find((c) => c.programa)?.programa} />
-              )}
+              {conEspera && <SenalEspera esperan={t.esperan} corto={t.espera ?? undefined} />}
               {conVarias && (
                 <SenalVarias
                   n={varias}

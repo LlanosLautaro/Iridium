@@ -102,7 +102,7 @@ function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
     detalle,
     desde: desdeCuando(d, e, anda),
     ...(programa ? { programa: programa.orden } : {}),
-    ...(anda && programa && !s.respondiendo.has(e.id) ? { soloPrograma: true as const } : {}),
+    ...(anda && programa && !s.respondiendo.has(e.id) ? { quieto: 'programa' as const } : {}),
     ...(e.copia ? { copia: e.copia } : {}),
     ...(espera ? { espera } : {}),
     partes: partesDe(e, anda, conCarpeta, detalle),
