@@ -39,6 +39,8 @@ export class BibliotecaPublicada {
       api: ApiDeInstaladores
       registrar: (t: string) => void
       ahora?: () => Date
+      /** Entre un intento y otro, si se corta. */
+      espera?: number
     },
   ) {}
 
@@ -93,7 +95,7 @@ export class BibliotecaPublicada {
       })
       if (!v) throw new NoSubio('Iridium todavía no tiene ninguna versión en GitHub', false)
       if (v.ref === hecha) break
-      await subirBiblioteca(this.o.api, v, p, motivoDe)
+      await subirBiblioteca(this.o.api, v, p, motivoDe, this.o.espera)
       hecha = v.ref
     }
     await guardarPublicada(this.o.carpeta, p)

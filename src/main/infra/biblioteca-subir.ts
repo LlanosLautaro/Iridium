@@ -19,13 +19,13 @@ export class NoSubio extends Error {
 
 const NUEVO = '.nuevo'
 /** Un pedido corto que falla por la red se repite: a mitad del cambio es peor quedarse. */
-async function conInsistencia<T>(hacer: () => Promise<T>): Promise<T> {
+async function conInsistencia<T>(hacer: () => Promise<T>, espera: number): Promise<T> {
   for (let vez = 1; ; vez++)
     try {
       return await hacer()
     } catch (e) {
       if (vez === 3) throw e
-      await new Promise((r) => setTimeout(r, 500 * vez))
+      await new Promise((r) => setTimeout(r, espera * vez))
     }
 }
 
@@ -35,6 +35,7 @@ export async function subirBiblioteca(
   v: { ref: string; archivos: readonly ArchivoDeVersion[] },
   p: Publicada,
   motivoDe: (e: unknown) => string = (e) => (e instanceof Error ? e.message : String(e)),
+  espera = 500,
 ): Promise<void> {
   const buscar = (n: string) => v.archivos.find((a) => a.nombre === n)
   const nuevos: [string, ArchivoDeVersion][] = []
@@ -55,8 +56,8 @@ export async function subirBiblioteca(
     // Primero el zip: con la ficha vieja y el zip nuevo, quien lo baje ve que no coinciden y no toca nada.
     for (const [nombre, nuevo] of nuevos) {
       const viejo = buscar(nombre)
-      if (viejo) await conInsistencia(() => api.borrarArchivo(v.ref, viejo))
-      await conInsistencia(() => api.renombrar(v.ref, nuevo, nombre))
+      if (viejo) await conInsistencia(() => api.borrarArchivo(v.ref, viejo), espera)
+      await conInsistencia(() => api.renombrar(v.ref, nuevo, nombre), espera)
     }
   } catch (e) {
     throw new NoSubio(motivoDe(e), true)

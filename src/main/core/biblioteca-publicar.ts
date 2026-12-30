@@ -60,6 +60,8 @@ export const textoDeFicha = (f: FichaPublicada): string => `${JSON.stringify(f, 
 /** La ficha de una publicada, que viene de afuera: revisada antes de pedir su zip. */
 export function leerFichaPublicada(texto: string): Publicada['ficha'] {
   const f = leerFicha(texto)
+  if (f.formato > FORMATO_BIBLIOTECA)
+    throw new Error('es de un formato más nuevo: entra cuando Iridium se actualice')
   const { huella } = f
   if (!huella || !/^[a-f\d]{64}$/.test(huella)) throw new Error('la ficha no dice la huella de su zip')
   if (!/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(f.publicada) || Number.isNaN(Date.parse(f.publicada)))
@@ -116,9 +118,8 @@ const renglon = (texto: string, linea: number) => {
 }
 const enLineas = (l: readonly number[]) =>
   l.length === 1 ? `la línea ${l[0]}` : `las líneas ${l.slice(0, -1).join(', ')} y ${l.at(-1)}`
-const mayuscula = (t: string) => (t[0]?.toUpperCase() ?? '') + t.slice(1)
-/** Un problema de la biblioteca sin las marcas de Markdown: «Enlaza a juegos/mapas.md, que no existe». */
-const sinMarcas = (t: string) => mayuscula(t.replace(/\*\*|`/g, ''))
+/** Un problema de la biblioteca sin las marcas de Markdown: «enlaza a juegos/mapas.md, que no existe». */
+const sinMarcas = (t: string) => t.replace(/\*\*|`/g, '')
 
 /**
  * El repaso de antes de publicar: nada mal escrito (en ninguna entrada, no solo en lo que cambió) y nada privado, con la
@@ -151,7 +152,8 @@ export async function repasarBiblioteca(p: ParaRepasar): Promise<Hallado[]> {
         true,
         `Su nombre no sirve para publicarla: va sin espacios ni tildes, en la carpeta de su área (${EXTENSIONES_BIBLIOTECA.join(', ')})`,
       )
-  for (const x of problemasDeBiblioteca(p.textos)) sumar(x.archivo, true, sinMarcas(x.texto))
+  for (const x of problemasDeBiblioteca(p.textos))
+    sumar(x.archivo, true, `Está mal escrita: ${sinMarcas(x.texto)}`)
   for (const ruta of p.fijas)
     if (!p.textos.has(ruta))
       sumar(ruta, true, 'No está, y el framework la nombra: recupérala de sus versiones')
