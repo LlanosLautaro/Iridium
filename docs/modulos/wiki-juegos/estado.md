@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. Sigue la cuarta, de a una: la lluvia y la nieve, el fuego con el humo y las explosiones, y los mapas por género.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. La cuarta está hecha: la lluvia y la nieve (E-135), el fuego con el humo y las explosiones (E-136) y los mapas por género (E-137); falta repasar esta última.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -39,7 +39,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] Repasar la segunda tanda y elegir los temas que siguen (T-378, chico, sola)
 - [x] La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378, grande, sola)
 - [x] Repasar la tercera tanda y elegir los temas que siguen (T-378, chico, sola)
-- [ ] La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378, grande, sola)
+- [x] La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378, grande, sola)
 - [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la cuarta tanda de temas)
 
 ## Cambios requeridos en documentos generales
@@ -57,7 +57,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I6 | La primera tanda de temas: la IA de combate, las manos y las armas, los estilos de interfaz (T-378) | hecho |
 | WJ-I7 | La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378) | hecho |
 | WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | hecho |
-| WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | en curso |
+| WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | hecho |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -200,6 +200,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Fuego, humo y explosiones (E-136, 2026-12-30):** `juegos/fuego-humo-y-explosiones.md`, con su evaluador (`docs/evidencia/E-136.md`, dos vueltas, los 11 criterios); `tests/pl-biblioteca.test.ts` pasó. Para las siguientes: nwcg.gov, liquipedia.net, natural-resources.canada.ca, gematsu.com y dotesports.com rechazan la lectura; las duraciones y medidas de explosiones salen bien del código publicado (DOOM, Quake III, Half-Life, OpenRCT2). Queda flojo: ninguna medida real de fuegos más grandes que una vela ni de las fases de una explosión, juegos actuales sin cifras, y sin equipos de celular ni de granja.
 
+**Los mapas por género (E-137, 2026-12-30):** `juegos/mapas-por-genero.md`, con su evaluador (`docs/evidencia/E-137.md`, dos vueltas; lo de los criterios 3 y 5 se corrigió después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: la norma de circuitos de la FIA se baja por `fia.com/file/51951/download`; la wiki de Stardew Valley y fandom rechazan la lectura. Queda flojo: casi ningún género tiene distancias publicadas, y terror, granja y rol van casi sin medidas.
+
 ## Próximo paso
-La lluvia y la nieve (E-135) y el fuego, humo y explosiones (E-136) ya están. Sigue el último encargo de la cuarta tanda de temas (T-378): los mapas por género. Al terminar, el chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la música que cambia, los demás efectos, provocar cada emoción y la vida diaria de los personajes.
+La cuarta tanda de temas (T-378) está hecha: lluvia y nieve, fuego, humo y explosiones, y mapas por género. El chat del proyecto repasa los mapas por género (lo corregido después del evaluador) y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la música que cambia, los demás efectos, provocar cada emoción y la vida diaria de los personajes.
 **Leer antes:** `plan.md`.
