@@ -205,6 +205,15 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### Los motivos de la lista, comprobados (2026-12-30, T-339, E-124)
+Los criterios, escritos antes de tocar nada. Todo en proyectos de prueba, con la lista (`frentes_ver` y `repartir`) y el control de formatos sobre los mismos documentos:
+1. Un paso `depende` que espera dos o tres cosas, con solo algunas hechas o llegadas, nunca sale como que ya no espera nada; la lista dice cuáles ya están.
+2. Uno que espera una iteración ya hecha en otro frente dice que ya no espera nada. Una iteración con una parte hecha y otra por hacer no está hecha.
+3. Uno que dice lo que espera antes de la marca `depende` lo dice en la lista, y no lo pierde aunque después de la marca diga otra cosa.
+4. Con variantes (un trabajo descartado, un hito al que se llegó o que terminó, texto sin códigos, texto y código mezclados, una pregunta abierta o ya procesada), ningún motivo de la lista es falso, y se entiende sin saber de programación.
+5. El control avisa que se saque el `depende` solo cuando no queda nada por esperar, y siempre que la lista dice que ya no espera nada: los dos dicen lo mismo de cada paso.
+6. Pedir la lista sigue sin abrir ninguna IA, ninguna copia ni ningún encargo.
+
 ### PA-I21, primera parte — La lista de lo que podría repartir (2026-12-29, T-339, E-101)
 Los criterios, escritos antes de construir. Todo en proyectos de prueba:
 1. En un proyecto por encargos sin ninguno abierto, lo primero de la lista es lo mismo que elige el avance solo, y sin eso, lo segundo también. Los comentarios de la Revisión, que el avance solo no mira, van después de las respuestas.
