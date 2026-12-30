@@ -238,6 +238,7 @@ Los criterios, los del encargo, escritos antes de construir:
 - **Segunda vuelta:** la ruedita ya no está. El criterio de Frentes sigue sin tildar por un solo punto, el primero de los que quedan a propósito.
 - **Queda así a propósito:** sin encargos, la fila de un frente lleva solo el reloj y lo dice al pasar el mouse, como con un programa. Y si el Director termina mientras un frente espera, sale «terminó»: él sí terminó, y como un frente no tiene aviso propio, callarlo lo perdería.
 - **Para quien escriba una prueba parecida:** el proyecto de prueba tiene que pasar el control de formatos. Si no, Iridium le devuelve el error a la IA de mentira y ese mensaje corta lo de fondo.
+- **Verificado, sobre el código unido con el proyecto:** los tipos, el lint y la suite entera (3439 pasan, 1 salteada, 3 fallaron). Dos fallaron por tiempo con la PC cargada (`pa16-encargos` y `publicar-tienda`) y repetidas aparte pasan. La tercera sigue fallando y no es de T-395: `e83-biblioteca-guardar` pide menos de 1,5 entradas parecidas por página de la biblioteca; ya daba 1,54 antes de este encargo y con las dos páginas nuevas de juegos da 1,70. Con la app abierta, antes de unir: las 3 de `t395-de-fondo` y 18 vecinas.
 
 ### T-394 — El ícono de espera, igual en las pestañas del chat (2026-12-29, E-93)
 Los criterios, los del encargo:
