@@ -168,7 +168,7 @@ Escribirlos es de la [narrativa](juegos/narrativa.md). En la pantalla, según la
 Un movimiento dice que algo cambió, de dónde viene o que se puede tocar. En aplicaciones se aconseja [de 100 a 500 milésimas de segundo (ms); una respuesta simple, unas 100](https://www.nngroup.com/articles/animation-duration/); **deducción:** en un juego los premios pueden durar más si no bloquean. Schell llama **jugosidad** (*juiciness*) a que cada gesto reciba mucha respuesta. Poder apagar lo que [parpadea, se desplaza solo o sacude](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117). Sonidos distintos para aceptar, negar y avisar ([Sonido](juegos/sonido.md)); los [principios de animación](juegos/animacion.md) y los [efectos](juegos/efectos-visuales.md) valen igual.
 
 ## Estilos, con un juego de cada uno
-El estilo de la interfaz sale de la [dirección de arte](juegos/direccion-de-arte.md) del juego. El costo es **deducción** salvo donde hay enlace.
+El estilo de la interfaz sale de la [dirección de arte](juegos/direccion-de-arte.md) del juego; el catálogo comparado, con cómo elegir y mezclar, en [Los estilos de interfaz](juegos/estilos-de-interfaz.md). El costo es **deducción** salvo donde hay enlace.
 
 | Estilo | Ejemplo | Conviene cuando | Qué cuesta |
 |---|---|---|---|
@@ -248,7 +248,6 @@ Un **patrón oscuro** (*dark pattern*) es diseño que sirve a quien hace el jueg
 - **¿Hace falta tutorial?** Fan lo cree decisivo para quien no juega mucho; el estudio de *Foldit* solo halló efecto claro en el juego más raro.
 
 ## Temas que faltan
-- **Catálogo de estilos de interfaz con juegos comparados:** qué reglas tiene cada uno y cuánto cuesta. Casos: mínimo, dentro del mundo, ilustrado, técnico, de época, retro, recargado, plano (formas lisas, sin relieve ni sombra), por género.
 - **La información en pantalla:** qué y cuándo. Casos: la vida, la munición, el mapa, los números de daño, comparar capturas de varios juegos.
 - **Menús y navegación:** mapas de pantallas y foco. Casos: menú de pausa, opciones, rueda de armas.
 - **Mochila, tienda, mejoras y árbol de habilidades.** Casos: cuadrícula contra lista, árboles grandes.
