@@ -58,7 +58,7 @@ No son comparables sin mirar la columna de condiciones: unos cuentan hasta que s
 Los segundos por tiro de arco, ballesta y mosquete son **deducción** (60 dividido los tiros por minuto). No encontramos un tiempo de recarga suelto de cerrojo (el *Mad Minute* cuenta aciertos: 36 por minuto es cerca de 1,7 s por tiro, recargas incluidas), ni uno de revólver de alguien común, ni un estudio con muchas personas de ninguna arma.
 
 ## En los juegos
-Segundos hasta que se puede volver a disparar. «Con bala» y «vacía» separados solo cuando la fuente los separa. **Cuántas fuentes:** cada fila de juegos tiene **una sola**, salvo el AK de *Call of Duty 4* (dos). **De cuándo:** *Team Fortress 2* (2007), *Soldat* (2002) e *Insurgency* (2018) se leyeron el 30-12-2026 y ninguna fuente dice de qué versión son sus valores.
+Segundos hasta que se puede volver a disparar. «Con bala» y «vacía» separados solo cuando la fuente los separa. **Cuántas fuentes:** cada fila de juegos tiene **una sola**, salvo el AK de *Call of Duty 4* (dos). **De cuándo:** Los valores de *Soldat* (2002) son los de sus configuraciones, versión 1.7.1; los de *Team Fortress 2* (2007) e *Insurgency* (2018) se leyeron el 30-12-2026 y su fuente no dice de qué versión son.
 
 ### Pistolas y revólveres
 | Juego | Arma | Con bala | Vacía | De dónde sale |
@@ -112,11 +112,11 @@ Todo es **deducción** comparando los cuadros; las condiciones no son iguales.
 
 | Arma | Realidad | *Half-Life*, *Team Fortress 2*, *Soldat* | *Counter-Strike* 1.6 y *Call of Duty 4* | *Insurgency* |
 |---|---|---|---|---|
-| Pistola o revólver | 1 a 1,5 (campeón), 2 a 3 (hábil) | 1,0 a 2,0 (*Soldat* realista, 1,2 a 1,8): como alguien muy entrenado | 2,2 a 2,7: como alguien hábil | 2,3 a 3,6: hábil o más lento |
-| Fusil o subfusil | Menos de 3 | 1,5 a 2,6: más rápido | 2,0 a 3,25: igual o algo más rápido | 2,7 a 5,4: igual o más lento |
+| Pistola o revólver | 1 a 1,5 (campeón), 2 a 3 (hábil) | 1,0 a 2,0 (*Soldat* realista, 1,2 a 1,8): como alguien muy entrenado | 2,2 a 2,7: como alguien hábil | 2,6 a 3,6: hábil o más lento |
+| Fusil o subfusil | Menos de 3 | 1,5 a 2,5: más rápido | 2,0 a 3,25: igual o algo más rápido | 2,7 a 5,4: igual o más lento |
 | Escopeta, por cartucho | Cerca de 1 (profesionales, menos de 0,4) | 0,5: entre los dos | 0,3 a 0,45: como un profesional | 0,8: cerca |
 | Escopeta de dos caños | Sin datos | *DOOM II* (no está en la columna), 1,6 entre disparos | — | — |
-| Cerrojo y francotirador | Solo cadencia: cerca de 1,7 por tiro, recargas incluidas | *Barrett* 1,2 (realista 2,8) | AWP 2,5, Scout 2,0 | 2,5 a 3,5 la primera bala: no comparable |
+| Cerrojo y francotirador | Sin tiempo de recarga real (no se puede decir hacia dónde se apartan) | *Barrett* 1,2 (realista 2,8) | AWP 2,5, Scout 2,0 | 2,5 a 3,5 la primera bala |
 | Ballesta | 10 a 30 por virote | *Half-Life*, 4,5 los cinco: muchísimo más rápido | — | — |
 | Arco | 5 a 10 por flecha | 0,42 en *Soldat*: diez veces o más | — | — |
 
