@@ -24,6 +24,9 @@
 | Hoja de cuadros (*flipbook*) | Una imagen con los dibujos de una animación, que se pasan en orden |
 | Partículas | Muchas piezas chicas con vida, velocidad y color propios |
 | Simulación horneada | La física se calcula antes y se guarda como imágenes |
+| Emisor | El punto o la zona que lanza partículas |
+| Cartel | Una imagen plana que gira para mirar siempre a la cámara |
+| Vista isométrica | Desde arriba y en diagonal, sin que lo lejano se achique |
 | Volumen | Humo que ocupa lugar en tres dimensiones, no una foto de frente |
 | Onda expansiva | El frente de aire comprimido que sale de una detonación |
 | Hollín | Carbón en polvo fino que no llegó a quemarse |
@@ -55,6 +58,8 @@ Las llamas que suben por su propio calor **laten**: el frente se infla, se corta
 | Un cuarto entero | De una llama chica a que [todo prenda casi a la vez puede pasar en 3 a 5 minutos](https://en.wikipedia.org/wiki/Flashover) (enciclopedia) |
 | Un incendio de campo | El frente avanza [hasta 10,8 km/h en bosque y 22 en pastizal](https://en.wikipedia.org/wiki/Wildfire) (enciclopedia) |
 
+No encontramos medidas publicadas que sirvan aquí de cuánto mide la llama de una antorcha, una fogata o un incendio. Para la escala, compararla con lo que tiene al lado: una puerta, una persona, un árbol (**deducción**).
+
 ### Qué ilumina
 - Una vela da [cerca de 1 candela](https://en.wikipedia.org/wiki/Candela) (enciclopedia), la unidad de intensidad de luz. A doble distancia llega un cuarto (**deducción**, por la ley del cuadrado).
 - Su luz se ve como la de un cuerpo a [unos 1850 K; la de un fósforo, 1700](https://en.wikipedia.org/wiki/Color_temperature) (enciclopedia). Es la *temperatura de color*, un nombre para el tono (cuanto menor, más naranja), no la temperatura de la llama.
@@ -77,7 +82,7 @@ No hay acuerdo ni entre bomberos, y conviene saberlo antes de fijar un código:
 
 | Postura | Qué dice |
 |---|---|
-| [El color dice cuánto se calentó, no qué arde](https://www.fireengineering.com/firefighter-training/the-art-of-reading-smoke-understanding-the-color/) (revista de bomberos) | Negro: en plena combustión. Gris: parte del negro quedó filtrado en el camino. Blanco limpio que se va rápido: vapor |
+| [El color dice cuánto se calentó, no qué arde](https://www.fireengineering.com/firefighter-training/the-art-of-reading-smoke-understanding-the-color/) (revista de bomberos) | Negro: muy calentado o ardiendo mal. Gris: parte del negro quedó filtrado en el camino. Blanco limpio que se va rápido: vapor |
 | [El color da pistas del material](https://www.fireengineering.com/firefighter-training/training-bulletin-reading-smoke/) (la misma revista, otro autor) | Blanco al empezar; marrón, madera; gris, plástico o pintura; negro, derivados del petróleo o fuego avanzado |
 
 En juegos, el equipo de *Just Cause 4* separa por lo que estalla: la [nafta deja humo oscuro, revuelto, lento y que dura; el propano arde rápido y brillante](https://www.pcgamer.com/how-great-game-explosions-are-made/) (el equipo cuenta). **Consejo** (**deducción**): elegir pocos colores, que cada uno signifique algo y sostenerlo.
@@ -85,7 +90,7 @@ En juegos, el equipo de *Just Cause 4* separa por lo que estalla: la [nafta deja
 ### Cómo sube y se va (deducción salvo enlace)
 - Sale caliente, **sube rápido y denso** junto al fuego; al alejarse **se ensancha, frena, aclara** y toma la dirección del viento.
 - Sin viento sube casi derecho; cuánto se inclina según la fuerza, en [El viento y la tormenta](juegos/viento-y-tormenta.md).
-- *Ghost of Tsushima* mete [la misma dirección del viento en casi todos los efectos](https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/): humo, fuego y chispas van para el mismo lado, y el humo de lejos señala misiones (el equipo cuenta).
+- Un solo viento para humo, fuego y chispas los hace creíbles; el caso de *Ghost of Tsushima* está en [Efectos visuales](juegos/efectos-visuales.md).
 
 ### En un cuarto cerrado
 El humo caliente [sube, se extiende por el techo y la capa crece hacia abajo](https://en.wikipedia.org/wiki/Flashover); su calor puede prender de golpe todo lo de abajo, entre **500 y 600 °C** (el *flashover*, enciclopedia). Abrir una puerta a un fuego sin aire [puede avivarlo de golpe](https://www.nist.gov/el/fire-research-division-73300/firegov-fire-service/fire-dynamics) (oficial).
@@ -100,16 +105,16 @@ El humo caliente [sube, se extiende por el techo y la capa crece hacia abajo](ht
 ### Qué pasa en cada instante
 Dos cosas distintas se llaman igual. Un explosivo potente **detona**: un [frente de presión más rápido que el sonido y después un tirón hacia adentro](https://en.wikipedia.org/wiki/Blast_wave). La pólvora y los combustibles **arden muy rápido** sin ese frente ([misma página](https://en.wikipedia.org/wiki/Blast_wave); enciclopedia).
 
-| Fase | Qué se ve (**deducción**) | Cuánto dura en el juego (**deducción**) |
-|---|---|---|
-| Aviso | La mecha, un pitido, la pieza que se hincha | 0,3 a 3 s |
-| Destello | Un punto muy claro que ilumina alrededor | 1 a 3 cuadros |
-| Bola | Crece de golpe y después despacio | 0,1 a 0,5 s |
-| Onda y polvo | Un anillo que sale por el suelo y levanta polvo | 0,2 a 0,6 s |
-| Restos y chispas | Salen en arco y caen | 0,5 a 2 s |
-| Humo y marca | Sube, se abre; queda una mancha | segundos; la marca, más |
+| Fase | Qué se ve (**deducción**) | En la realidad | En el juego (**deducción**) |
+|---|---|---|---|
+| Aviso | La mecha, un pitido, la pieza que se hincha | Granada M67: [4 a 5 s](https://en.wikipedia.org/wiki/M67_grenade) (enciclopedia) | 0,3 a 3 s |
+| Destello | Un punto muy claro que ilumina alrededor | Sin dato | 1 a 3 cuadros |
+| Bola | Crece de golpe y después despacio | Sin dato | 0,1 a 0,5 s |
+| Onda y polvo | Un anillo que sale por el suelo y levanta polvo | El frente de presión pasa en [unos pocos milésimos de segundo](https://en.wikipedia.org/wiki/Blast_wave) (enciclopedia) | 0,2 a 0,6 s |
+| Restos y chispas | Salen en arco y caen | Sin dato | 0,5 a 2 s |
+| Humo y marca | Sube, se abre; queda una mancha | Sin dato | segundos; la marca, más |
 
-No encontramos una medición publicada de cuánto dura cada fase en una granada real.
+«Sin dato»: no encontramos una medición publicada. Los tiempos del juego son un punto de partida nuestro.
 
 ### Cine contra realidad
 - Una granada de verdad es, a la vista, [una bocanada de humo con metal a alta velocidad](https://www.wearethemighty.com/gear-tech/grenades-movies-real-life-difference); el cine usa [nafta, gasoil o aceite según el color y el humo que quiere](https://www.wearethemighty.com/gear-tech/grenades-movies-real-life-difference) (prensa).
@@ -125,9 +130,8 @@ El sonido va a unos [343 m/s a 20 °C](https://en.wikipedia.org/wiki/Speed_of_so
 | **Espera antes de estallar** | Granada M67: [4 a 5 s de retardo](https://en.wikipedia.org/wiki/M67_grenade) (enciclopedia) | *Quake III*: la granada lanzada estalla a los [2,5 s](https://github.com/id-Software/Quake-III-Arena/blob/master/code/game/g_missile.c) (en el código) |
 | **Hasta dónde hace daño** | M67: [mata a 5 m, hiere a 15 y algún fragmento llega a 230](https://en.wikipedia.org/wiki/M67_grenade) (enciclopedia) | *Half-Life*: el radio es [2,5 veces el daño](https://github.com/ValveSoftware/halflife/blob/master/dlls/combat.cpp), baja con la distancia y solo alcanza lo que está a la vista (en el código) |
 | **Cuánto se ve la explosión** | Granada: una bocanada de humo, [sin bola grande](https://www.wearethemighty.com/gear-tech/grenades-movies-real-life-difference) (prensa); sin tiempo publicado | *Quake III*: [0,6 s la granada y 1 s el cohete](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_weapons.c) (en el código) |
-| **Luz** | Con detonación, poca bola de fuego (**deducción**) | *Quake III*: en el cohete, luz naranja de [300 unidades, plena la primera mitad y apagándose en la segunda](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_localents.c) (en el código) |
-
-| **Ritmo del fuego** | Cerca de [1,5 latidos por segundo en 1 m de ancho](https://arxiv.org/pdf/1803.10400) (estudio) | *DOOM*: las llamas de un monstruo [cambian de dibujo cada 2 pasos, unas 17 veces por segundo](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/info.c) (en el código) |
+| **Luz** | Sin cifra publicada que hayamos encontrado; con detonación, poca bola de fuego (**deducción**) | *Quake III*: en el cohete, luz naranja de [300 unidades, plena la primera mitad y apagándose en la segunda](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_localents.c) (en el código) |
+| **Ritmo del fuego** | Cerca de [1,5 latidos por segundo en 1 m de ancho](https://arxiv.org/pdf/1803.10400) (estudio) | *DOOM*: las llamas de un monstruo [cambian de dibujo cada 2 pasos, unas 17 veces por segundo (un cambio de dibujo no es un latido)](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/info.c) (en el código) |
 | **Sonido a distancia** | A 340 m, [cerca de 1 s](https://en.wikipedia.org/wiki/Speed_of_sound) (enciclopedia; cuenta nuestra) | *PUBG*: [1 s a 340 m en los disparos](https://www.pcgamer.com/how-gunshot-sounds-work-in-playerunknowns-battlegrounds/) (el equipo cuenta) |
 
 Las unidades de cada juego no son metros.
@@ -144,7 +148,7 @@ Las unidades de cada juego no son metros.
 ## Juegos comparados
 | Juego | Vista | Cómo lo hace | Dato |
 |---|---|---|---|
-| *DOOM* (1993) | Primera persona, dibujos planos | Pocos dibujos cambiados en orden | El cohete, [3 dibujos en unos 0,5 s; el barril, 5 en 1 s, y daña recién a los 0,43](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/info.c) (en el código; 35 pasos por segundo) |
+| *DOOM* (1993) | Primera persona, dibujos planos | Pocos dibujos cambiados en orden | El cohete, [3 dibujos en unos 0,5 s; el barril, 5 en 1 s, y daña recién a los 0,43](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/info.c) (en el código; [35 pasos por segundo](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/doomdef.h)) |
 | *Quake III* | Primera persona 3D | Sprite o modelo, luz y marca | Cada copia [gira al azar y arranca hasta 0,06 s corrida](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_effects.c) (en el código) |
 | *Half-Life* | Primera persona 3D | Bola de sprites a 15 cuadros por segundo | El [humo entra 0,3 s después y saltan de 0 a 3 chispas](https://github.com/ValveSoftware/halflife/blob/master/dlls/ggrenade.cpp) (en el código) |
 | *OpenRCT2* (parque de atracciones, rehecho libre) | Desde arriba, isométrica | Nube y llamarada al estrellarse un vagón | [La nube vive 36 pasos (0,9 s) y la llamarada 124 (3,1 s)](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/entity/Particle.cpp), a [40 por segundo](https://github.com/OpenRCT2/OpenRCT2/blob/develop/src/openrct2/Game.h) (en el código) |
@@ -154,7 +158,7 @@ Las unidades de cada juego no son metros.
 | *Divinity: Original Sin II* | Táctico por turnos | Emisores y superficies que reaccionan | [Tres variantes por explosión; aceite y fuego dan otra](https://www.pcgamer.com/how-great-game-explosions-are-made/) (el equipo cuenta) |
 
 ## Maneras de hacerlos
-| Manera | Conviene | Cuesta |
+| Manera | Conviene (**deducción**) | Cuesta (**deducción** salvo enlace) |
 |---|---|---|
 | **Cuadro por cuadro** | Pixel art, caricatura, pocas explosiones con carácter | Cada variante es otro dibujo |
 | **Hoja de cuadros** (filmada o simulada) | Fuego y humo ricos a poco cálculo | Memoria. Lo filmado [no se puede retocar y tironea en cámara lenta](https://80.lv/articles/the-secrets-of-vfx-production-for-doom/) (*DOOM* de 2016, el equipo cuenta) |
@@ -162,8 +166,8 @@ Las unidades de cada juego no son metros.
 | **Sprites con luz desde seis lados** | Humo que responde a las luces del lugar | Sigue siendo [plano; para fondo, vapor y explosiones](https://unity.com/blog/engine-platform/realistic-smoke-with-6-way-lighting-in-vfx-graph) (oficial de Unity) |
 | **Simulación en vivo o volumen** | Humo que rodea obstáculos o decide quién ve | Lo más caro; [en vivo es posible con la placa de video](https://developer.nvidia.com/gpugems/gpugems3/part-v-physics-simulation/chapter-30-real-time-simulation-and-rendering-3d-fluids) (artículo de NVIDIA) |
 
-- **Se mezclan:** una explosión son [emisores separados de fuego, humo, restos, chispas y onda](https://80.lv/articles/the-secrets-of-vfx-production-for-doom/) (*DOOM* 2016).
-- **Lo animado con lo calculado:** en *Just Cause 4* primero prueban [el tiempo y el movimiento con puntos sueltos, y después suman fuego y humo](https://www.pcgamer.com/how-great-game-explosions-are-made/).
+- **Se mezclan:** una explosión son [emisores separados de fuego, humo, restos, chispas y onda](https://80.lv/articles/the-secrets-of-vfx-production-for-doom/) (*DOOM* de 2016, el equipo cuenta).
+- **Lo animado con lo calculado:** en *Just Cause 4* primero prueban [el tiempo y el movimiento con puntos sueltos, y después suman fuego y humo](https://www.pcgamer.com/how-great-game-explosions-are-made/) (el equipo cuenta).
 
 ## Según el caso (deducción salvo enlace)
 | Caso | Lo que cambia |
@@ -192,7 +196,7 @@ La sobrepintura y las palancas generales están en [Efectos visuales](juegos/efe
 5. **Cantidad** de capas. Nunca el aviso, el borde del daño ni el humo que tapa.
 
 ## Destellos y mareo
-- Tope de Xbox y de la norma web: [no más de unos 3 destellos por segundo](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118) en una parte grande de la pantalla (oficial; el detalle en [Efectos](juegos/efectos-visuales.md)). Cuidado con varias explosiones seguidas y con el rojo.
+- Tope de Xbox, y de la [norma web WCAG](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html): [no más de unos 3 destellos por segundo](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118) en una parte grande de la pantalla (oficial; el detalle en [Efectos](juegos/efectos-visuales.md)). Cuidado con varias explosiones seguidas y con el rojo.
 - **Deducción:** opciones para bajar el destello, la sacudida y el velo de pantalla; la sacudida, menor cuanto más lejos; en realidad virtual no mover la cámara.
 
 ## Una explosión desde cero (deducción)
@@ -201,7 +205,7 @@ Ejemplo para un barril; los tiempos son un punto de partida, no una medida.
 2. **Círculo de prueba** en el juego con ese radio.
 3. **Aviso:** 0,5 s en que el barril brilla y silba.
 4. **Destello:** un círculo casi blanco que llena la mitad del radio durante 2 cuadros, más una luz naranja.
-5. **Bola:** amarilla y naranja, llega al borde del radio en 0,15 s y sigue creciendo despacio hasta 0,4 s.
+5. **Bola:** amarilla y naranja, llega a dos tercios del radio en 0,15 s y sigue creciendo despacio hasta tocar el borde a los 0,4 s, sin pasarlo.
 6. **Onda:** anillo de polvo por el suelo, del centro al borde en 0,3 s.
 7. **Restos:** 6 a 15 piezas en arco, distintas cada vez, que caen en 1 s.
 8. **Humo:** oscuro, entra a los 0,2 s, sube, se abre y se borra en 2 a 4 s.
