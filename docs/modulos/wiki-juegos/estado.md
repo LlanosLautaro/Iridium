@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. La cuarta está hecha: la lluvia y la nieve (E-135), el fuego con el humo y las explosiones (E-136) y los mapas por género (E-137). También está repasada. Sigue la quinta, de a una: la música que cambia (E-139), provocar cada emoción (E-140) y la vida diaria de los personajes (E-141).
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. La cuarta está hecha: la lluvia y la nieve (E-135), el fuego con el humo y las explosiones (E-136) y los mapas por género (E-137). También está repasada. De la quinta están la música que cambia (E-139) y provocar cada emoción (E-140); falta la vida diaria de los personajes (E-141). Después van cuatro guías que aprobaste: tres ya las escribió un proyecto y se suman (T-386, T-384, T-388), y una se investiga (T-392).
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -40,7 +40,12 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378, grande, sola)
 - [x] Repasar la tercera tanda y elegir los temas que siguen (T-378, chico, sola)
 - [x] La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378, grande, sola)
-- [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la cuarta tanda de temas)
+- [ ] La quinta tanda: la vida diaria de los personajes, y repasarla con la música y las emociones (T-378, mediano, sola)
+- [ ] Sumar la guía de personajes creíbles que hizo un proyecto, sin repetir las de IA que ya están (T-386, chico, sola)
+- [ ] Sumar la guía de historias de referencia que hizo un proyecto (T-384, chico, sola)
+- [ ] Sumar la guía de balanceo y movilidad en primera persona que hizo un proyecto (T-388, chico, sola)
+- [ ] Investigar a qué velocidad dispara una persona, según su experiencia (T-392, mediano, sola)
+- [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la quinta tanda de temas)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -210,6 +215,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **La música que cambia (E-139, 2026-12-30):** `juegos/musica-que-cambia.md`, con su evaluador (`docs/evidencia/E-139.md`, dos vueltas, los 11 criterios; una frase del cuadro de juegos se ajustó después y no se volvió a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: las reglas y los tiempos salen bien del código publicado (`zeldaret/oot`, `n64decomp/sm64`, Veloren en gitlab.com, OpenMW, Mindustry, SuperTuxKart, Shattered Pixel Dungeon); audiokinetic.com y audiotechnology.com rechazan la lectura y la documentación de fmod.com no carga sin navegador. Queda flojo: ningún equipo publicó cuánto esperar para volver a la calma, y nada de celular, realidad virtual ni granja contado por quien lo hizo.
 
+**Provocar cada emoción (E-140, 2026-12-30):** `juegos/provocar-emociones.md`, con su evaluador (`docs/evidencia/E-140.md`, dos vueltas, los 12 criterios; tres frases menores se ajustaron después y no se volvieron a mirar). Para las siguientes: PubMed Central pide comprobar que no eres un robot, y esos artículos se leen por Europe PMC. Queda flojo: el humor y la ternura casi no tienen estudios, y hay poco de celular y de realidad virtual contado por equipos.
+
 ## Próximo paso
-La quinta tanda de temas (T-378), de a una: la música que cambia (E-139), provocar cada emoción (E-140) y la vida diaria de los personajes (E-141). Al terminar, el chat del proyecto las repasa y elige las que siguen; de lo pedido por su nombre quedan, entre otros, la inmersión, los demás efectos, los sonidos por familia y los estilos de arte. Dónde se escribe cada página, en `plan.md` › En qué orden y cuántas a la vez.
+La vida diaria de los personajes (E-141); al terminar, el chat del proyecto repasa la quinta tanda. Después, de a una porque todas tocan el orden de las entradas: la guía de personajes creíbles (T-386, detrás de E-141, que trata lo mismo), la de historias de referencia (T-384), la de balanceo y movilidad (T-388) y a qué velocidad dispara una persona (T-392, que se enlaza desde `sensacion-de-disparar.md`). Las tres primeras están escritas en el proyecto que las pidió: se leen ahí sin cambiar nada, se compara qué repiten y no se nombra ese proyecto. Luego se elige la tanda que sigue; de lo pedido por su nombre quedan, entre otros, la inmersión, los demás efectos, los sonidos por familia y los estilos de arte. Dónde se escribe cada página, en `plan.md` › En qué orden y cuántas a la vez.
 **Leer antes:** `plan.md`.
