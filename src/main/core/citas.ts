@@ -148,8 +148,11 @@ function leerCitas(contexto: string, env: EntornoCitas): { citas: Cita[]; sinSec
       if (antes && s) {
         anotarScript(antes.index, s.ancla)
         tapar(antes.index, pos - antes.index)
-      } else if (ruta) anotar(pos, { tipo: 'documento', etiqueta: sinDocs(ruta), ruta }, ruta)
-      else anotar(pos, { tipo: 'falta', etiqueta: citado }, citado)
+      } else if (ruta) {
+        // «Elegir la luz» (`scripts.md`), sin un script que se llame así.
+        if (antes) sinSeccion.push({ ruta, texto: nombreEntreComillas(antes[0])?.nombre ?? antes[0] })
+        anotar(pos, { tipo: 'documento', etiqueta: sinDocs(ruta), ruta }, ruta)
+      } else anotar(pos, { tipo: 'falta', etiqueta: citado }, citado)
     } else if (!ruta) {
       const etiqueta = `${citado} › ${textoCitado(resto)}`
       anotar(pos, { tipo: 'falta', etiqueta }, etiqueta)

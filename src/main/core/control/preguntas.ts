@@ -356,7 +356,7 @@ function loQueNoSeEncuentra(e: ArchivoLeido, documentos: readonly ArchivoLeido[]
       .flatMap((t) => citasDe(t, env))
       .filter((c) => c.tipo !== 'falta' && c.ruta === RUTA_SCRIPTS)
     if (
-      textos.some((t) => /`(?:docs\/)?scripts\.md`/i.test(t)) &&
+      (deScripts.length > 0 || textos.some((t) => /`(?:docs\/)?scripts\.md`/i.test(t))) &&
       !deScripts.some((c) => c.tipo === 'seccion' && anclas.has(c.ancla))
     )
       av(

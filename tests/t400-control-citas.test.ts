@@ -45,6 +45,9 @@ describe('lo que nombra una pregunta y no se encuentra (T-400)', () => {
     ['en Scripts › Elegir la luz.', 'Elegir la luz'],
     ['con `scripts.md` › «Elegir la luz».', 'Elegir la luz'],
     ['en Scripts › Jugar el borrador viejo.', 'Jugar el borrador viejo'],
+    ['con «Elegir la luz» (`scripts.md`).', 'Elegir la luz'],
+    ['con «Jugar el borrador» (`scripts.md`) y «Elegir la luz» (`scripts.md`).', 'Elegir la luz'],
+    ['con «Elegir la luz» (`scripts.md`) y `scripts.md` › Jugar el borrador.', 'Elegir la luz'],
   ])('avisa del script que no existe y dice la forma correcta: %s', (contexto, nombre) => {
     const r = avisos(contexto)
     expect(r).toHaveLength(1)
@@ -52,7 +55,7 @@ describe('lo que nombra una pregunta y no se encuentra (T-400)', () => {
     expect(r[0]).toContain('`scripts.md` › Jugar el borrador')
   })
 
-  it.each(['el de la luz está en `scripts.md`.', 'con `scripts.md` › Notas.'])(
+  it.each(['el de la luz está en `scripts.md`.', 'con `scripts.md` › Notas.', 'en Scripts › Notas.'])(
     'avisa si cita scripts.md y no se reconoce ningún script: %s',
     (contexto) => {
       expect(avisos(contexto)).toEqual([expect.stringContaining('no se reconoce ningún script')])
