@@ -2162,3 +2162,11 @@ Hecho el 2026-12-28: un frente que solo tiene preguntas en pausa, o para probar 
 ## T-391 — El chat dice cuando espera un programa que corre
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-28 · Origen: R-244
 Pedido del usuario en la Revisión (R-244 y R-245): la pestaña dice que hay una IA trabajando, pero en el chat parece que terminó y la mascota duerme. Pasa cuando la IA lanzó un programa largo con `correr` y espera a que termine: la pestaña, la tarjeta y la barra de abajo lo cuentan, y el chat no. Hace falta que el chat, la mascota y los demás lugares digan lo mismo: que espera, y qué.
+
+## T-392 — Guía: a qué velocidad dispara una persona
+Estado: nueva · Idea: pedido · Fecha: 2026-12-28
+Para la biblioteca, sección de juegos. Un juego en primera persona quiere que la velocidad de disparo con armas semiautomáticas dependa de la experiencia del personaje, dentro de lo humano. Hace falta una guía con fuentes: cuánto tarda entre tiro y tiro alguien sin experiencia, alguien entrenado y un experto; cuánto cambia si además tiene que acertar; cuánto tarda en volver la mira después del retroceso; y cómo se mejora con la práctica. Por dónde empezar: un trabajo forense de 2010 que midió a tiradores con y sin experiencia (https://www.aafs.org/sites/default/files/media/documents/AAFS-2010-D22.pdf) y las marcas de competencia (https://www.speer.com/speer-stories/improving-split-times.html).
+
+## T-394 — El ícono de espera, igual en las pestañas del chat
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-29 · Origen: R-246
+Pedido del usuario en la Revisión (R-246): las pestañas del chat muestran un reloj cuando su IA espera algo. Tiene que ser el mismo ícono que usan las pestañas de los proyectos, arriba.
