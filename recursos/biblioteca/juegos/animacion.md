@@ -110,7 +110,7 @@ Pasar un movimiento de un esqueleto a otro se llama *retargeting*: [cómo se hac
 El **patinaje de pies** (*foot sliding*) es el pie apoyado que se desliza: el cuerpo avanza a una velocidad y las piernas animan otra (**deducción**). Se corrige igualando velocidades y con IK.
 
 ## Las manos
-El tema entero (agarres, contacto, armas, herramientas y cómo se comprueba), en [Animar manos y lo que llevan](juegos/animar-manos-y-armas.md).
+El tema entero (agarres, contacto, armas, herramientas y cómo se comprueba), en [Animar agarres y armas](juegos/animar-manos-y-armas.md).
 - **Agarrar:** los que estudian la mano llegaron a [33 maneras de agarrar, ordenadas en 17 grupos](https://www.csc.kth.se/grasp/taxonomyGRASP.pdf). Para un juego, pocas poses bien elegidas: puño cerrado en un mango, pinza, mano que sostiene desde abajo (**deducción**).
 - **Objetos:** la palma y los dedos tienen que tocar de verdad; se guarda un agarre por objeto (**deducción**).
 - **Armas:** se anima el arma y las manos juntas, y los cambios de mano del cargador se sincronizan. En primera persona las animaciones [suelen ser otras que las que ven los demás](https://www.wolfire.com/blog/2013/04/GDC13-Summary-Animation-Bootcamp-Part-5-6), y los tiempos de recargar y de apuntar cuentan el peso del arma. El detalle está en [Manos y armas](juegos/manos-y-armas.md).
