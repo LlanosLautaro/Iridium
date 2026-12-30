@@ -146,7 +146,7 @@ Pocas conductas, **estados**; un momento único, **guion**; muchas con prioridad
 | **Parecerlo** | Se reparten respuestas distintas al mismo ruido y hablan entre ellos | [*Mark of the Ninja*](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter32_How_to_Catch_a_Ninja_NPC_Awareness_in_a_2D_Stealth_Platformer.pdf): uno ordena, otro va, el resto mira; no hay grupo que administrar |
 
 ## Combate
-Las reglas y los papeles de enemigos están en [Combate](juegos/combate.md). Lo que decide cada uno:
+Las reglas y los papeles de enemigos están en [Combate](juegos/combate.md); cómo pelea, a fondo, en [La IA de combate](juegos/ia-de-combate.md). Lo que decide cada uno:
 - **Cubrirse:** puntuar refugios y descartar los que obligan a [correr hacia el jugador para llegar](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf).
 - **Flanquear:** que el camino encarezca el frente, y rodean solos (mismo capítulo).
 - **Retirarse y dudar:** un enemigo que [a veces retrocede o mide al otro](http://www.gameaipro.com/GameAIPro3/GameAIPro3_Chapter01_The_Illusion_of_Intelligence.pdf) es mejor rival que el que embiste siempre.
@@ -280,7 +280,6 @@ Quien no programa pide y mira así:
 - **Buscar jugadas:** turnos, cartas, tableros; casos: un rival de cartas que se equivoca bien.
 - **Moverse:** mallas, caminos, esquivar, saltar, trepar, volar, tamaños; casos: un plataformas 2D, una criatura gigante.
 - **Grupos y multitudes:** manadas, formaciones, turnos, papeles; casos: una horda, una escuadra, una calle llena.
-- **Combate:** cubrirse, flanquear, retirarse, apuntar, avisar, jefes; casos: un tirador, un enemigo con espada, un jefe.
 - **Sigilo:** sospecha, búsqueda y calma; casos: una ronda, una búsqueda en una casa.
 - **Compañeros:** seguir, ayudar, hablar; casos: una escolta, una mascota.
 - **Vida diaria:** rutinas, necesidades, trabajo, memoria, reacciones; casos: un pueblo, una taberna, un edificio de oficinas.
