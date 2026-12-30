@@ -122,7 +122,7 @@ Acá, qué dice; dibujarlo y modelarlo es de [hacer el arte](juegos/hacer-el-art
 - **Todos juntos.** Las clases de Granada piden una [fila comparando a todo el elenco](https://grados.ugr.es/sites/grados/default/public/guias-firmadas/2025-2026/26011F1.pdf) (*line up*): ahí se ve quién se parece demasiado.
 
 ## La actuación: postura, gesto, mirada y cara
-Acá, qué comunica; cómo se mueve es de [animación](juegos/animacion.md).
+Acá, qué comunica; cómo se mueve es de [animación](juegos/animacion.md), y la cara a fondo, de [Animar la cara y las expresiones](juegos/animar-la-cara.md).
 
 | Canal | Qué suele decir (deducción) |
 |---|---|
@@ -227,7 +227,7 @@ Todo **deducción**, sobre lo que piden las escuelas (siluetas, fila de todo el 
 - Los ejemplos pesan hacia Estados Unidos, Europa y Japón; poco de celular y de mesa.
 
 ## Temas que faltan
-- Expresiones (con animación): ¿qué gesto y qué cara se entienden para cada emoción, y en qué culturas? Casos: caras realistas, caricatura, sin cara.
+- Qué gesto y qué cara se entienden para cada emoción en distintas culturas (cómo se arman está en [Animar la cara](juegos/animar-la-cara.md)).
 - El protagonista: ¿cuánto definirlo? Casos: callados, creados, con historia.
 - Enemigos: ¿cómo se hace legible cada tipo? Casos: fantasmas de *Pac-Man*, clases de *Team Fortress 2*.
 - Jefes: ¿qué los hace personajes? Casos: jefes con historia, jefes que vuelven.
