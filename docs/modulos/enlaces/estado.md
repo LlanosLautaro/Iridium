@@ -147,6 +147,17 @@
 
   Lo hecho: el cuadro salió de `Enlaces.tsx` a `secciones/enlaces/CuadroBorrar.tsx` y lo usan los dos lugares; `ParaRevisar.tsx` suma la opción. El evaluador encontró, fuera de los criterios, que el recuadro de error mostraba un texto técnico en inglés y que en Enlaces no tenía **Entendido**: arreglados después, con su prueba. Si el archivo no se puede escribir, el enlace sale igual y el borrado se guarda cuando se pueda, como los demás cambios (EN-14). Prueba: `tests/e2e/en3-ideas.spec.ts`. Informe: `evidencia/E-56.md`.
 
+- 2026-12-30 — **T-313: los enlaces muestran su nombre** (E-147). Criterios de aceptación (escritos antes de construir):
+  1. Al abrir Enlaces con muchos enlaces sin título, sus filas pasan solas de la dirección al título del sitio, de a pocos: nunca más de tres sitios a la vez, ni dos pedidos juntos al mismo.
+  2. Uno que falla, uno que tarda demasiado y uno que no tiene título quedan con su dirección, sin aviso, y no frenan a los demás.
+  3. Al cerrar y volver a abrir Iridium y Enlaces, no se le pide nada otra vez a ningún sitio, tampoco a esos tres.
+  4. Sin internet no se marca ninguno como pedido: al volver la conexión y abrir Enlaces de nuevo, se completan.
+  5. El título que escribió el usuario no cambia, y si lo dejó vacío tampoco se pide.
+  6. Si se cierra Iridium a la mitad, al volver sigue con los que faltaban, sin repetir los que ya estaban guardados.
+  7. Mientras llegan los títulos, la lista no salta: con el mouse sobre una fila y la lista desplazada, esa fila sigue en su lugar; tampoco se mueve con una ficha abierta ni con algo buscado mientras el mouse está encima.
+  8. Mientras llegan, la lista responde: abrir una ficha, buscar y cambiar de filtro andan sin trabas, también con cientos de enlaces.
+  9. El estado, las etiquetas, el resumen y la nota de los enlaces no cambian.
+
 ## Calidad (paso 8, 2026-12-22)
 **Historias.** EN-1 a EN-9 ya tenían sus pruebas (`tests/enlaces.test.ts`, `tests/e2e/en1-enlaces.spec.ts`, `en2` y `en3`), sus informes (`evidencia/EN-I1.md` a `EN-I3.md`) y tu prueba (Q-542). Este repaso suma `tests/e2e/en-calidad.spec.ts` (6); otra IA lo comprobó: `evidencia/EN-calidad.md`. Faltaban dos cosas de `ux.md`, hechas ahora: el otro enlace guardado que nombra un resumen, como etiqueta que abre su ficha (EN-3), y **Resumir de nuevo** en «…» (EN-5).
 
