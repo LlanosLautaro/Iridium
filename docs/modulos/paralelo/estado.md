@@ -215,7 +215,7 @@ Los criterios, escritos antes de construir. Todo en proyectos de prueba:
 - **El evaluador** (`evidencia/E-101.md`): 6 de 7 en sus dos vueltas. El que falla es el de los motivos. En la primera, un paso que depende de algo no decía de qué ni que ya había pasado, y un frente sin `Toca:` decía chocar con lo que trabajaba, sin nadie trabajando. En la segunda eso andaba, y encontró otros casos de pasos que dependen: esperar dos cosas con una hecha, esperar algo de otro frente y decirlo antes de la marca.
 - **Corregido después de la segunda vuelta,** sin que el evaluador lo volviera a mirar: esos tres casos, cada uno con su prueba automática, y el ajuste incompleto de `pa21-lista`, que dejaba el avance solo apagado.
 - **Falló una vez y repetida pasa:** el borde de la columna de los frentes que se arrastra (R-162), con la app abierta; sola, 3 de 3.
-- **Verificado:** VERIF
+- **Verificado:** los tipos, el lint y la suite entera (3431 pasan, 3 salteadas). Con la app abierta, `pa21-lista` y las 3 de `fs2-avance`; `pa16-encargos` y `pa10-enjambre`, antes de lo corregido por el evaluador. Con una IA de verdad no se probó.
 
 ### T-394 — El ícono de espera, igual en las pestañas del chat (2026-12-29, E-93)
 Los criterios, los del encargo:
