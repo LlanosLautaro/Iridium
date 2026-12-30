@@ -226,7 +226,7 @@ El resto de las opciones del juego es de [la interfaz](juegos/interfaz.md).
 - **La guía de estilo completa:** qué lleva en un equipo con encargos. Casos: guías publicadas.
 - **Coherencia con recursos comprados y con IA:** cómo unificar y medirlo. Casos: un juego armado con paquetes, antes y después.
 - **Historia del arte para juegos:** movimientos y culturas que sirven de referencia. Casos: un movimiento y los juegos que lo tomaron.
-- **Producir en 2D y en 3D** (de [Hacer el arte](juegos/hacer-el-arte.md)), **vestir lugares** ([Los entornos](juegos/entornos.md)), **luz y color final** ([luz y cámara](juegos/luz-y-camara.md)) y **estilos de interfaz** ([interfaz](juegos/interfaz.md)).
+- **Producir en 2D y en 3D** (de [Hacer el arte](juegos/hacer-el-arte.md)), **vestir lugares** ([Los entornos](juegos/entornos.md)), **luz y color final** ([luz y cámara](juegos/luz-y-camara.md)) y **estilos de interfaz** (hechos, en [su catálogo](juegos/estilos-de-interfaz.md)).
 
 ## Lo que no sabemos
 Los índices de los manuales y varios temarios se leyeron solo en sus listas, no sus capítulos. No encontramos estudios que midan la lectura por valor o por silueta mientras se juega, ni el costo en dinero de un estilo frente a otro, ni cuánto envejece cada uno. Varios datos salen de una enciclopedia (se ve en su enlace): entre ellos *Resident Evil 5*, *The Wind Waker*, *Ōkami* y el origen de varios estilos.
