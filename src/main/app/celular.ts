@@ -74,7 +74,7 @@ import {
 import type { FichaApk } from '../core/apk-proyecto'
 import { comienzoDelDia, DIAS_GUARDADOS } from '../core/arranque'
 import { idDeProyecto } from '../core/celular'
-import { sinCitasDePlugin } from '../core/cita-plugin'
+import { sinCapturasDeCitas, sinCitasDePlugin } from '../core/cita-plugin'
 
 /** Lo que el celular muestra de las preguntas: sin las que están en pausa ni las aprobadas a probar con el uso. */
 const seMuestra = (q: PendienteVista) => !q.enPausa && !q.paraProbar
@@ -510,6 +510,19 @@ function lugarParaVer(img: string, ruta: string, texto: string): string {
 
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }
 
+const RUTA_DE_CITA =
+  /(<a\b[^>]*\sdata-plugin="[^"]*"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>)\s*\(\s*<code>(?:<a\b[^>]*>)?([^<]+)(?:<\/a>)?<\/code>\s*\)/g
+
+/** Si una ruta nombrada (desde la raíz o desde `docs/`) está entre las imágenes que ya se ven. */
+const entreLasQueSeVen = (rutas: readonly string[]) => {
+  const vistas = new Set(rutas.map((r) => r.toLowerCase()))
+  return (ruta: string) => [ruta, `docs/${ruta}`].some((r) => vistas.has(r.trim().toLowerCase()))
+}
+
+/** Sin la ruta de la captura de una cita de un plugin, si la captura se ve (T-369): en el celular es un resto. */
+const sinRutasDeCitas = (html: string, seVe: (ruta: string) => boolean): string =>
+  html.replace(RUTA_DE_CITA, (todo, cita: string, ruta: string) => (seVe(ruta) ? cita : todo))
+
 /**
  * El texto de la IA para el celular (T-320). En un proyecto con framework, la PC escribe todos sus enlaces con
  * `href="#"` y los abre la ventana: acá un sitio (`data-externo`) recupera su dirección, y lo que lleva a un documento,
@@ -518,7 +531,7 @@ const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"
  * de antes no ve nada en el lugar de lo que nombra un renglón, y «Imagen: …» en el de una imagen del mensaje.
  */
 export const htmlParaCelular = (html: string): string =>
-  html
+  sinRutasDeCitas(html, entreLasQueSeVen([...html.matchAll(IMAGEN_DEL_PROYECTO)].map((m) => m[1] ?? '')))
     .replace(/<span class="mirar-chat(?: en-plugin)?">([\s\S]*?)<\/span>/g, (_, imagenes: string) => {
       const lugares = [...imagenes.matchAll(IMAGEN_DEL_PROYECTO)].map((m) =>
         lugarParaVer(m[0], m[1] ?? '', ''),
@@ -636,6 +649,7 @@ export function preguntaEntera(
 ): PreguntaEntera {
   const citado = citadoCelular(q, vistas)
   const seDecide = seDecideCelular(q)
+  const seVe = entreLasQueSeVen(citado?.capturas ?? [])
   return {
     codigo: q.codigo,
     pregunta: q.pregunta,
@@ -644,15 +658,15 @@ export function preguntaEntera(
     estado: q.estado,
     frente: q.frente,
     proyecto: { id: idDeProyecto(t.ruta), nombre: t.nombre },
-    contexto: textoPlano(q.contextoHtml),
-    ...(q.decideHtml ? { decide: textoPlano(q.decideHtml) } : {}),
+    contexto: textoPlano(sinRutasDeCitas(q.contextoHtml, seVe)),
+    ...(q.decideHtml ? { decide: textoPlano(sinRutasDeCitas(q.decideHtml, seVe)) } : {}),
     opciones: q.opciones.map((o) => ({
       letra: o.letra,
       texto: o.texto,
       recomendada: o.recomendada,
       ...(o.cambia ? { cambia: o.cambia } : {}),
     })),
-    puntos: q.puntos.map(sinMarcas),
+    puntos: q.puntos.map((p) => sinMarcas(sinCapturasDeCitas(p, seVe))),
     borrador: borradorCelular(q),
     huella: q.huella,
     provisional: q.provisional,

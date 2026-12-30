@@ -56,6 +56,13 @@ export function citasDePlugin(texto: string): CitaEnTexto[] {
 /** El texto con cada cita como su nombre: para donde no se abre nada (el celular) y para buscar otras rutas. */
 export const sinCitasDePlugin = (texto: string): string => texto.replace(ENLACE, '$1')
 
+/** Una cita con su captura entre paréntesis, pegada: la ruta es parte de la cita, no del texto. */
+const CON_CAPTURA = new RegExp(`(${ENLACE.source})\\s*\\(\\s*\`([^\`\n]+)\`\\s*\\)`, 'gi')
+
+/** El texto sin la ruta de las capturas que ya se ven aparte (el celular). La que no se ve queda escrita. */
+export const sinCapturasDeCitas = (texto: string, seVe: (ruta: string) => boolean): string =>
+  texto.replace(CON_CAPTURA, (todo, cita: string, ...m) => (seVe(String(m[3])) ? cita : todo))
+
 /** Lo que quiso ser una cita y no se entiende, como está escrito. */
 export function citasMalEscritas(texto: string): string[] {
   const mal = [...texto.matchAll(ENLACE)].filter((m) => !leerDestino(m[2] ?? m[3] ?? '')).map((m) => m[0])

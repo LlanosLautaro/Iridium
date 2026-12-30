@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { citadoCelular, htmlParaCelular, sinMarcas } from '../src/main/app/celular'
+import { citadoCelular, htmlParaCelular, preguntaEntera, sinMarcas } from '../src/main/app/celular'
 import { controlarProyecto } from '../src/main/app/control'
 import { Documentos } from '../src/main/app/documentos'
 import { Pendientes } from '../src/main/app/pendientes'
@@ -114,7 +114,15 @@ describe('en el chat', () => {
       'docs/evidencia/otra.png',
     ])
     expect(cel).not.toMatch(/button|plugin/)
-    expect(cel).toContain('Quedó La mochila (')
+    // Tampoco la ruta de la captura, que ya se ve; la que no está queda escrita.
+    expect(cel).toContain('Quedó La mochila')
+    expect(cel).not.toMatch(/La mochila\s*\(/)
+    const lejos = '[La mochila](plugin:modelos/mochila) y [el sitio](https://a.com) (`evidencia/otra.png`)'
+    expect(htmlParaCelular(d.htmlDelChat(lejos))).toContain('evidencia/otra.png</code>)')
+    const falta = htmlParaCelular(
+      d.htmlDelChat('Va [La mochila](plugin:modelos/mochila) (`evidencia/no.png`).'),
+    )
+    expect(falta).toMatch(/La mochila \(<code>evidencia\/no\.png<\/code>\)/)
     expect(sinMarcas('Mira [La mochila](plugin:modelos/mochila)')).toBe('Mira La mochila')
   })
   it('sin captura, el botón solo; de un plugin que no está, con su carpeta; con código adentro, es texto', async () => {
@@ -149,6 +157,14 @@ it('en una pregunta: la captura con su botón, sin repetirla; en el celular, la 
   const cel = citadoCelular(q, new Map())
   expect(cel?.capturas).toEqual(['docs/evidencia/mochila.png', 'docs/evidencia/otra.png'])
   expect(JSON.stringify(cel)).not.toContain('odelos')
+  const enCelular = (x: typeof q) =>
+    preguntaEntera({ ruta: alfa, nombre: 'Alfa' } as Parameters<typeof preguntaEntera>[0], x)
+  expect(enCelular(q).contexto).toBe('La mochila, al lado de evidencia/otra.png.')
+  const punto = 'Se ve [La mochila](<plugin:modelos/mochila>) (`evidencia/mochila.png`) entera'
+  expect(enCelular({ ...q, puntos: [punto] }).puntos).toEqual(['Se ve La mochila entera'])
+  expect(enCelular({ ...q, puntos: [punto.replace('mochila.png', 'no.png')] }).puntos).toEqual([
+    'Se ve La mochila (evidencia/no.png) entera',
+  ])
 })
 
 it('el control marca la mal escrita, sin captura, del plugin que no está o no recibe, y en una opción', async () => {
