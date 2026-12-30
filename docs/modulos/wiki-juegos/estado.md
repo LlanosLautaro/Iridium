@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está entera y falta repasarla.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. Sigue la segunda: la cara y las expresiones, el viento y la tormenta, y los tiempos de recarga medidos.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -33,9 +33,10 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] Lo que se ve: niveles, dirección de arte, hacer el arte, entornos, luz y cámara, animación (T-377, grande, sola)
 - [x] Lo que responde: los efectos, la música, la interfaz, el combate, la IA de los personajes, el clima y los sistemas (T-377, grande, sola)
 - [x] Cómo se hace y llega: gráficos, jugar con otros, producción, publicar (T-377, grande, sola)
-- [ ] Los primeros temas: la IA de combate, animar las manos y las armas, los estilos de interfaz (T-378, grande, sola)
-- [ ] Repasar esa tanda y elegir los temas que siguen (T-378, chico, sola)
-- [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la primera tanda de temas)
+- [x] Los primeros temas: la IA de combate, animar las manos y las armas, los estilos de interfaz (T-378, grande, sola)
+- [x] Repasar esa tanda y elegir los temas que siguen (T-378, chico, sola)
+- [ ] La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378, grande, sola)
+- [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la segunda tanda de temas)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -49,7 +50,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I3 | La tercera tanda: los niveles, la dirección de arte, hacer el arte, los entornos, la luz y la cámara, y la animación (T-377) | hecho |
 | WJ-I4 | La cuarta tanda: los efectos, la música, la interfaz, el combate, la IA de los personajes, y el clima y los sistemas (T-377) | hecho |
 | WJ-I5 | La quinta tanda: los gráficos, jugar con otros, la producción y publicar (T-377) | hecho |
-| WJ-I6 | La primera tanda de temas: la IA de combate, las manos y las armas, los estilos de interfaz (T-378) | en curso |
+| WJ-I6 | La primera tanda de temas: la IA de combate, las manos y las armas, los estilos de interfaz (T-378) | hecho |
+| WJ-I7 | La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378) | en curso |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -161,6 +163,11 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **Los estilos de interfaz (E-104, 2026-12-30):** `juegos/estilos-de-interfaz.md`, con su evaluador (`docs/evidencia/E-104.md`, dos vueltas; las dos fallas de la segunda, en los criterios 1 y 5, se corrigieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: artofthetitle.com tiene entrevistas largas con quienes diseñan interfaces; ESPN no baja con `curl`, y las páginas de Meta solo abren con el lector de páginas.
 
+**El repaso de la tanda (2026-12-30, el chat del proyecto):** las tres contestan lo que se les pidió. En los estilos de interfaz, los dos juegos sumados después de la última vuelta (*Alien: Isolation* y *Monument Valley*) se cotejaron con sus fuentes y lo dicen; las preguntas para elegir se leyeron y ya no mandan a un estilo que no sirve. La dirección de arte enlaza al catálogo, e `interfaz.md` dice lo mismo que él de lo retro en pantalla chica; su tabla corta de estilos se deja, porque tiene ejemplos que el catálogo no. Flojo: las formas de agarrar sin ejemplos de juegos, arcos y 2D con armas con uno o dos, y poco de celular.
+
+### WJ-I7 — La segunda tanda de temas
+**Criterios de cada página:** los de WJ-I1 › Criterios de cada página, y los propios de su encargo, que quedan en su informe.
+
 ## Próximo paso
-El chat del proyecto repasa la primera tanda de temas (T-378: IA de combate, animar manos y armas, estilos de interfaz) y elige los temas que siguen de «Temas que faltan» de cada página.
+Los encargos de la segunda tanda (T-378), de a uno: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos. Al terminar, el chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la sensación de disparar y pegar, el terreno, la lluvia y la nieve, y los efectos por familia.
 **Leer antes:** `plan.md`.
