@@ -309,7 +309,10 @@ test('trabajar y esperar se ven aunque haya algo sin leer, y el punto llega al t
   )
   await writeFile(
     join(alfa(), 'docs/estado.md'),
-    ESTADO.replace(/\| Armas[\s\S]*?en curso \|\n\| Mapa.*\n/, `${filas.join('\n')}\n`),
+    ESTADO.replace('\n## Hito', '\n**Última actualización:** 2099-01-01\n\n## Hito').replace(
+      /\| Armas[\s\S]*?en curso \|\n\| Mapa.*\n/,
+      `${filas.join('\n')}\n`,
+    ),
   )
   git(alfa(), 'add', '-A')
   git(alfa(), 'commit', '-m', 'cuatro frentes')
@@ -317,7 +320,7 @@ test('trabajar y esperar se ven aunque haya algo sin leer, y el punto llega al t
     join(datos, 'config.json'),
     JSON.stringify({ version: 1, raiz, avanceSolo: { ...AJUSTE_AVANCE_INICIAL, aLaVez: 4 } }),
   )
-  // Lo de fondo dura tres pasos y tiene que pasar el control del final del turno, que se ve como trabajar.
+  // Lo de fondo dura tres pasos. Con la fecha en el estado, el control no marca nada: su pedido cortaría lo de fondo.
   const { win } = await abrir('4000')
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible({ timeout: 30_000 })
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
