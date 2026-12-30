@@ -120,6 +120,7 @@ const DICHO: Record<string, string> = {
   'una clave': 'Tiene algo que parece una clave',
   'una carpeta de otra persona': 'Nombra una carpeta de otra persona. No frena: puede ser de un ejemplo',
 }
+const DE_OTRA = 'una carpeta de otra persona'
 const LARGO_RENGLON = 160
 /** Lo que se ve antes y después de lo encontrado en un renglón largo: una clave puede estar justo después. */
 const ANTES = 50
@@ -141,8 +142,17 @@ function pedazoDe(texto: string, de: number, a: number): Pedazo {
   const desde = Math.max(inicio, de - ANTES)
   return { inicio, desde, hasta: Math.min(fin, Math.max(a + DESPUES, desde + LARGO_RENGLON)), fin }
 }
-/** Los renglones de lo encontrado; si sigue abajo («Contraseña» y la clave en el otro renglón), también ese. */
-function renglonesDe(texto: string, lugares: readonly LugarPrivado[]): Trozo[] {
+/**
+ * Los renglones de lo encontrado; si sigue abajo («Contraseña» y la clave en el otro renglón), también ese.
+ * @param todos lo encontrado de cualquier clase en ese archivo: un renglón con un correo y un enlace roto es uno solo.
+ * @param mostrados los que ya salieron con lo anterior, para no repetirlos.
+ */
+function renglonesDe(
+  texto: string,
+  lugares: readonly LugarPrivado[],
+  todos: readonly LugarPrivado[],
+  mostrados: Set<number>,
+): Trozo[] {
   const r: Pedazo[] = []
   // Dos pedazos del mismo renglón que se pisan se muestran como uno solo.
   const sumar = (x: Pedazo) => {
@@ -154,20 +164,29 @@ function renglonesDe(texto: string, lugares: readonly LugarPrivado[]): Trozo[] {
     otro.desde = Math.min(otro.desde, x.desde)
     otro.hasta = Math.max(otro.hasta, x.hasta)
   }
-  for (const { desde, hasta } of [...lugares].sort((a, b) => a.desde - b.desde)) {
-    if (r.length >= MAXIMO_RENGLONES) break
-    const corte = texto.slice(desde, hasta).trimEnd().indexOf('\n')
-    const termina = corte < 0 ? hasta : desde + corte
-    sumar(pedazoDe(texto, desde, termina))
-    if (texto.slice(desde, hasta).includes('\n')) {
-      const abajo = hasta + (/^\s*/.exec(texto.slice(hasta, hasta + 200))?.[0].length ?? 0)
-      sumar(pedazoDe(texto, abajo, abajo))
+  const suyos: number[] = []
+  for (const l of [...todos].sort((a, b) => a.desde - b.desde)) {
+    const corte = texto.slice(l.desde, l.hasta).trimEnd().indexOf('\n')
+    const donde = [pedazoDe(texto, l.desde, corte < 0 ? l.hasta : l.desde + corte)]
+    if (texto.slice(l.desde, l.hasta).includes('\n')) {
+      const abajo = l.hasta + (/^\s*/.exec(texto.slice(l.hasta, l.hasta + 200))?.[0].length ?? 0)
+      donde.push(pedazoDe(texto, abajo, abajo))
+    }
+    for (const x of donde) {
+      sumar(x)
+      if (lugares.includes(l)) suyos.push(x.desde)
     }
   }
-  return r.map((x) => ({
-    linea: lineaDe(texto, x.desde),
-    texto: `${x.desde > x.inicio ? '…' : ''}${texto.slice(x.desde, x.hasta).trim()}${x.hasta < x.fin ? '…' : ''}`,
-  }))
+  return r
+    .filter((x) => !mostrados.has(x.desde) && suyos.some((d) => d >= x.desde && d <= x.hasta))
+    .slice(0, MAXIMO_RENGLONES)
+    .map((x) => {
+      mostrados.add(x.desde)
+      return {
+        linea: lineaDe(texto, x.desde),
+        texto: `${x.desde > x.inicio ? '…' : ''}${texto.slice(x.desde, x.hasta).trim()}${x.hasta < x.fin ? '…' : ''}`,
+      }
+    })
 }
 const MAXIMO_RENGLONES = 6
 
@@ -249,14 +268,35 @@ export async function repasarBiblioteca(p: ParaRepasar): Promise<Hallado[]> {
         true,
         `Su nombre no sirve para publicarla: va sin espacios ni tildes, en la carpeta de su área (${EXTENSIONES_BIBLIOTECA.join(', ')})`,
       )
-  for (const x of malEscritas(p.textos)) {
+  const privados = new Map<string, LugarPrivado[]>()
+  for (const [ruta, texto] of p.textos) {
+    await p.respiro?.()
+    privados.set(ruta, lugaresPrivados(texto, reglas))
+  }
+  const malas = malEscritas(p.textos).map((x) => {
+    const lugar = dondeEsta(p.textos.get(x.archivo) ?? '', x)
+    return { ...x, lugar, lugares: lugar === null ? [] : [{ que: '', desde: lugar, hasta: lugar }] }
+  })
+  const mostrados = new Map<string, Set<number>>()
+  // Lo que frena y lo que avisa van en tarjetas aparte: cada una muestra sus renglones.
+  const ver = (ruta: string, frena: boolean, lugares: readonly LugarPrivado[]) => {
+    const clave = `${frena} ${ruta}`
+    const ya = mostrados.get(clave) ?? new Set<number>()
+    mostrados.set(clave, ya)
+    const todos = [
+      ...(frena ? malas.filter((m) => m.archivo === ruta).flatMap((m) => m.lugares) : []),
+      ...(privados.get(ruta) ?? []).filter((l) => (l.que !== DE_OTRA) === frena),
+    ]
+    return renglonesDe(p.textos.get(ruta) ?? '', lugares, todos, ya)
+  }
+  for (const x of malas) {
     const texto = p.textos.get(x.archivo) ?? ''
-    const lugar = dondeEsta(texto, x)
+    const { lugar } = x
     sumar(
       x.archivo,
       true,
       `Está mal escrita${lugar === null ? '' : `, en la línea ${lineaDe(texto, lugar)}`}: ${tapar(sinMarcas(x.texto), reglas)}`,
-      lugar === null ? [] : renglonesDe(texto, [{ que: '', desde: lugar, hasta: lugar }]),
+      ver(x.archivo, true, x.lugares),
     )
   }
   for (const ruta of p.fijas)
@@ -264,8 +304,7 @@ export async function repasarBiblioteca(p: ParaRepasar): Promise<Hallado[]> {
       sumar(ruta, true, 'No está, y el framework la nombra: recupérala de sus versiones')
 
   for (const [ruta, texto] of p.textos) {
-    await p.respiro?.()
-    const lugares = lugaresPrivados(texto, reglas)
+    const lugares = privados.get(ruta) ?? []
     for (const que of new Set(lugares.map((l) => l.que))) {
       const suyos = lugares.filter((l) => l.que === que)
       const lineas = [...new Set(suyos.map((l) => lineaDe(texto, l.desde)))].sort((a, b) => a - b)
@@ -273,9 +312,9 @@ export async function repasarBiblioteca(p: ParaRepasar): Promise<Hallado[]> {
       const [antes = dicho, ...resto] = dicho.split('. ')
       sumar(
         ruta,
-        que !== 'una carpeta de otra persona',
+        que !== DE_OTRA,
         [`${antes}, en ${enLineas(lineas)}`, ...resto].join('. '),
-        renglonesDe(texto, suyos),
+        ver(ruta, que !== DE_OTRA, suyos),
       )
     }
     for (const { que } of loPrivado(ruta, reglas))

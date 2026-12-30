@@ -222,7 +222,7 @@ const formasDe = (nombre: string): string[] => {
  * Lo que no puede decir una entrada, porque llega a todos los proyectos y se puede publicar (D-082, D-430): lo del repaso
  * de lo que se publica y, además, cualquier ruta de una PC, cualquier correo y más formas de clave.
  * @param comunes lo ya publicado: un nombre de proyecto que aparece ahí es una palabra común («Scripts»), y una palabra
- *   suelta de ahí no es una clave («clave: velocidad»).
+ *   suelta de ahí no es una clave («clave: velocidad»). Al publicar, sola en su renglón, igual frena.
  * @param o `enDuda`, al publicar: también lo que podría ser una clave. Una carpeta de otra persona va aparte, porque
  *   suele ser de un ejemplo y ahí solo avisa.
  */
@@ -276,7 +276,8 @@ export function reglasPrivadas(p: Privado, comunes: string, o: { enDuda?: boolea
     ...[...REGLAS_DE_CLAVE, ...(o.enDuda ? REGLAS_EN_DUDA : [])].map(({ re, vale }) => ({
       que: 'una clave',
       re,
-      vale: (m: RegExpMatchArray) => (!vale || vale(m, conocidas)) && !esPalabraComun(m, conocidas),
+      vale: (m: RegExpMatchArray) =>
+        (!vale || vale(m, conocidas)) && (!!o.enDuda || !esPalabraComun(m, conocidas)),
     })),
   ]
   if (!o.enDuda) return reglas

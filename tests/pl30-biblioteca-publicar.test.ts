@@ -243,6 +243,15 @@ describe('publicar', () => {
     const cerca = await ver(`${largo}Zafiro Nublado y ${largo.slice(0, 60)} Zafiro Nublado. ${largo}`)
     expect(cerca).toHaveLength(1)
     expect(cerca.join().match(/Zafiro Nublado/g)).toHaveLength(2)
+    // Con un proyecto, un correo, una clave y dos enlaces rotos en el mismo renglón, sale una sola vez, con todo.
+    for (const l of ['', largo]) {
+      const todo = await ver(
+        `${l}Zafiro Nublado, pepe@sitio.com, contraseña Perro2024, \`juegos/no-esta.md\` y \`juegos/tampoco.md\``,
+      )
+      expect(todo).toHaveLength(1)
+      for (const x of ['Zafiro', 'pepe@', 'Perro2024', 'no-esta.md', 'tampoco.md'])
+        expect(todo[0]).toContain(x)
+    }
     // El enlace roto, y no el mismo nombre en un ejemplo de código de más arriba.
     const ejemplo = '```\njuegos/no-esta.md\n```\n'
     expect((await ver(`${ejemplo}${largo}ver [algo](juegos/no-esta.md)`)).join()).toContain('ver [algo](')
