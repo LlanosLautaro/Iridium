@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**Las claves al publicar, miradas otra vez (2026-12-30, encargo E-138):** el repaso de Publicar reconoce muchas más maneras de escribir una clave, muestra una sola vez el renglón que frena, y pasa entera una copia de tu Biblioteca sumada a las entradas de la app: no hay nada que frene ni nada privado a la vista. No es una garantía: una contraseña hecha de una palabra común, muy corta o de muestra (`admin123`) todavía puede salir. Informe, `evidencia/E-138.md`.
+
 **PL-I30 hecha (2026-12-30, T-372, encargo E-113):** en la PC donde armas Iridium, la Biblioteca tiene **Publicar**. Muestra qué cambió desde la última vez, repasa que no salga nada privado ni mal escrito, y con tu clic la sube a la última versión de Iridium en GitHub. Las demás copias la bajan solas y se ponen al día sin pisar lo que alguien cambió, y las versiones que siguen salen con esa misma. Se probó con un GitHub de mentira: el primero de verdad lo haces tú (Q-592). Informe, `evidencia/E-113.md`.
 
 **PL-I29 hecha (2026-12-30, T-372, encargo E-112):** la sección Biblioteca muestra arriba de la lista los **Cambios**: qué entrada, quién la cambió, desde qué proyecto, cuándo y por qué, con lo que decía antes y lo que dice ahora. Cada entrada tiene sus **versiones**, y volver a una o borrar se deshace. Si tocaste una entrada y también cambió en la biblioteca publicada, ves en qué se distinguen y eliges: la tuya, la nueva, o pedirle a la IA que las junte. Falta el zip con Publicar. Informe, `evidencia/E-112.md`.
@@ -202,6 +204,19 @@
 | PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | hecho |
 
 ## Log de iteraciones
+### Repaso de PL-I30 — Las claves al publicar, miradas otra vez (2026-12-30, E-138)
+**Criterios (de E-113, los que se corrigieron sin volver a mirar):** con carpetas temporales y un GitHub de mentira en la PC; nada sale a internet y la Biblioteca de esta PC no se escribe.
+1. Cada forma de clave que en la segunda vuelta de E-113 se publicaba o entraba al guardar, una por una, frena al publicar; y otras nuevas que invente el evaluador. Al publicar pesa más que no salga ninguna; al guardar, que no frene código común.
+2. Los cuatro textos inocentes que se frenaban (`second pass: blur3x3`, `pass: shadow-map-2`, `clave: mapa2`, `https://usuario:contraseña@servidor.com`) entran al guardar, y otros textos y códigos comunes también.
+3. De un enlace roto lejos del comienzo de un renglón largo se ve el pedazo que lo tiene, y ningún renglón sale dos veces.
+4. Una fuente con «Licencias» o «licenciar» en su título y sin decir su licencia no entra, y dice que falta; con la licencia, entra.
+5. El repaso de verdad, sobre una copia temporal de la Biblioteca de esta PC sumada a las entradas de `recursos/biblioteca`: qué frena, y si es algo privado o un aviso en falso.
+
+**Cómo quedó:** una clave de solo letras se distingue de una palabra por las que ya usa la biblioteca de la app (D-455). Los renglones de un archivo se arman una vez con todo lo encontrado, así dos problemas cerca no lo repiten. Lo que dice el título de una fuente no cuenta como su licencia (`core/biblioteca.ts`). La regla de los correos tardaba segundos con un texto largo sin espacios; ya no.
+**Comprobado** (`evidencia/E-138.md`)**:** dos vueltas; en la segunda andan el 3, el 4 y el 5. Las 22 claves de E-113 frenan todas; de 367 inventadas salían 57, y no entraban al guardar 4 de 391 textos comunes. Eso se corrigió después y nadie lo volvió a mirar: con los mismos textos que se pudieron repetir (354 claves, contando las de E-113, y 390 comunes) salen 18 y entran al guardar todos.
+**Límites:** las que se sabe que salen están en `SIGUEN_SALIENDO`, en `tests/pl30-claves.test.ts`. Al publicar, una palabra sola detrás de «clave» o «pass» frena aunque sea inocente (`clave: sprite`). El repaso no busca ocho nombres de proyectos, por cortos o por ser palabras que ya usa la app, ni el nombre del usuario suelto.
+**Probado y no anduvo:** exigir la licencia sin mirar «sin licencia para copiar» frenaba cuatro guías buenas; frenar cualquier palabra rara detrás de «contraseña» frenaba «contraseña proteja».
+
 ### PL-I30 — Publicar la Biblioteca y ponerla al día (2026-12-30, T-372, E-113)
 **Criterios (escritos antes de construir):** con un GitHub de mentira en la PC y carpetas temporales; nada sale a internet. Lo que se ve vale en 1440×900 y 1024×640.
 1. En la PC que publica Iridium, la sección tiene **Publicar**; en cualquier otra, no está.
