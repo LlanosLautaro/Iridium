@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. Sigue la segunda: la cara y las expresiones, el viento y la tormenta, y los tiempos de recarga medidos.
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133).
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -35,8 +35,10 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] Cómo se hace y llega: gráficos, jugar con otros, producción, publicar (T-377, grande, sola)
 - [x] Los primeros temas: la IA de combate, animar las manos y las armas, los estilos de interfaz (T-378, grande, sola)
 - [x] Repasar esa tanda y elegir los temas que siguen (T-378, chico, sola)
-- [ ] La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378, grande, sola)
-- [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la segunda tanda de temas)
+- [x] La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378, grande, sola)
+- [x] Repasar la segunda tanda y elegir los temas que siguen (T-378, chico, sola)
+- [ ] La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378, grande, sola)
+- [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la tercera tanda de temas)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -51,7 +53,8 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I4 | La cuarta tanda: los efectos, la música, la interfaz, el combate, la IA de los personajes, y el clima y los sistemas (T-377) | hecho |
 | WJ-I5 | La quinta tanda: los gráficos, jugar con otros, la producción y publicar (T-377) | hecho |
 | WJ-I6 | La primera tanda de temas: la IA de combate, las manos y las armas, los estilos de interfaz (T-378) | hecho |
-| WJ-I7 | La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378) | en curso |
+| WJ-I7 | La segunda tanda: la cara y las expresiones, el viento y la tormenta, los tiempos de recarga medidos (T-378) | hecho |
+| WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | en curso |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -172,6 +175,10 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **El viento y la tormenta (E-127, 2026-12-30):** `juegos/viento-y-tormenta.md`, con su evaluador (`docs/evidencia/E-127.md`, dos vueltas, los 10 criterios; dos retoques menores se hicieron después y no se volvieron a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39). Para las siguientes: lo que un juego hace y nadie publicó se puede leer en el código de los juegos abiertos (OpenRCT2, OpenMW, SuperTuxKart, OpenXRay); `minecraft.wiki` rechaza y hay copia en wiki.ronlab.site; worms2d.info y fandom rechazan; Wikipedia corta las descargas seguidas (`api/rest_v1/page/html/`, con pausas y un nombre de lector genérico). Queda flojo: poco de celular, nada de realidad virtual, y ningún equipo que explique por qué acorta la espera del trueno.
 
+**Los tiempos de recarga (E-128, 2026-12-30):** `juegos/tiempos-de-recarga.md`, con su evaluador (`docs/evidencia/E-128.md`, dos vueltas; la segunda dio 8 de 9: falló el 6 por un rango de la comparación, corregido después junto con la versión de *Soldat* y sin volver a mirar); `tests/pl-biblioteca.test.ts` pasó (39 de 39) y el control de tipos también. Para las siguientes: fandom, wiki.gg, la wiki de Valorant y Lucky Gunner rechazan la lectura, y las notas de Supercell no cargan sin navegador; los tiempos de juegos salen bien del código publicado (Half-Life, OpenSoldat, DOOM; el de Counter-Strike 1.6 es una reconstrucción de aficionados). Queda flojo: la realidad casi con una sola fuente, nada medido de Call of Duty, Battlefield o Apex actuales, y sin cifras de rol ni realidad virtual.
+
+**El repaso (2026-12-30):** lo corregido en E-128 después de su evaluador coincide con los cuadros de la página. «La cara» de `animacion.md` quedó en un resumen que enlaza `animar-la-cara.md`, sin repetir sus datos.
+
 ## Próximo paso
-El encargo que falta de la segunda tanda (T-378): los tiempos de recarga medidos. Al terminar, el chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la sensación de disparar y pegar, el terreno, la lluvia y la nieve, y los efectos por familia.
+Los encargos de la tercera tanda de temas (T-378), de a uno: la sensación de disparar, la de pegar y recibir, y el terreno. Al terminar, el chat del proyecto los repasa y elige los que siguen; de lo pedido por su nombre quedan, entre otros, la lluvia y la nieve, los efectos por familia, los mapas por género y la música que cambia.
 **Leer antes:** `plan.md`.

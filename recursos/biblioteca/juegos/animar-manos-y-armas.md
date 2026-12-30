@@ -105,7 +105,7 @@ Qué tiene que lograr cada acción y qué decidir es **deducción**, salvo lo qu
 **Lo que cuesta.** Un animador de *Call of Duty* contó que [el 75 % o más del tiempo de animar un arma se iba en las recargas](https://www.pcgamer.com/informative-infinity-ward-animator-talks-fps-design-animations), y que antes de animar el arma pasa por quien la modela y quien le pone huesos. En *Halo 2* la lista base de un arma son unos [quince archivos](https://learn.microsoft.com/en-us/halo-master-chief-collection/h2/art/animation/animationsfpanims), con dos recargas (llena y vacía; la documentación anota que la vacía reusa la animación de la llena).
 
 ### Qué compone una recarga y por qué se cambia
-El tiempo es la suma de lo que se ve (bajar el arma, sacar, traer, poner, accionar el cerrojo si quedó vacía, volver a sostener) y (**deducción**) lo importante no es la suma sino **en qué momento cuentan las balas** y **desde cuándo se puede hacer otra cosa**. Las etapas, en [Manos y armas](juegos/manos-y-armas.md) › 6. Por qué se alejan de la realidad:
+El tiempo es la suma de lo que se ve (bajar el arma, sacar, traer, poner, accionar el cerrojo si quedó vacía, volver a sostener) y (**deducción**) lo importante no es la suma sino **en qué momento cuentan las balas** y **desde cuándo se puede hacer otra cosa**. Las etapas, en [Manos y armas](juegos/manos-y-armas.md) › 6; los segundos, en [Tiempos de recarga](juegos/tiempos-de-recarga.md). Por qué se alejan de la realidad:
 
 | Motivo | Caso |
 |---|---|
@@ -181,12 +181,11 @@ Es **deducción**, salvo lo que lleva enlace.
 
 ## Lo que no se sabe
 - No se vio en video ninguna charla: la de *Overwatch* se conoce por su [descripción](https://www.gdcvault.com/play/1024319/) (pregunta si se puede recargar un revólver en 45 cuadros) y por la prensa.
-- No apareció quién publicara tiempos de recarga o de golpes comparables entre juegos.
+- No apareció quién publicara tiempos de golpes comparables entre juegos; los de recarga, reunidos de varias fuentes, están en [Tiempos de recarga](juegos/tiempos-de-recarga.md).
 - Casi no apareció nada de celular, ni de cómo anima manos un equipo de 2D con armas; de arcos, poco contado por quien los hizo.
 - Con una sola fuente: casi todos los datos de cada juego.
 
 ## Temas que faltan
-- **Recargas medidas:** tiempos juego por juego y en la realidad; casos: pistola, escopeta, ballesta.
 - **Interactuar con el lugar:** casos: una puerta, una palanca, una escalera.
 - **Agarrar en realidad virtual:** casos: a distancia, con dos manos, sin mandos.
 - **Golpes cuerpo a cuerpo:** casos: cuadros de una espada en varios juegos, el recorrido que hace daño.

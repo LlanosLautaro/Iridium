@@ -83,7 +83,7 @@ En los juegos de pelea se nombran [tres tramos](https://glossary.infil.net/) que
 | **Puntería y ayudas** | Que el juego corrija un poco | Las ayudas que no se ven, en [Controles](juegos/controles-y-sensacion.md) |
 | **Munición** | Cuánto se lleva y dónde se consigue | Escasa obliga a elegir; abundante, a moverse |
 
-**La recarga es una decisión:** durante ella no se dispara. Obliga a elegir cuándo (a mitad de cargador o vacío), dónde (a cubierto) y si conviene cambiar de arma. Se puede volver juego: en *Gears of War* (disparos con coberturas) un segundo toque en el momento justo [da más daño y fallarlo traba el arma](https://en.wikipedia.org/wiki/Gears_of_War_(video_game)). O se puede quitar: el *DOOM* de 2016 [se planta contra la recarga, las coberturas y la vida que vuelve sola](https://gdcvault.com/play/1024940/Embracing-Push-Forward-Combat-in) para empujar a avanzar. Un cambio chico pesa: Bungie dedicó una charla a [pasar de 0,5 a 0,7 segundos la recarga, el tiempo entre tiro y tiro, del rifle de francotirador de *Halo 3*](https://www.gamedeveloper.com/design/video-how-changing-i-halo-3-i-s-sniper-rifle-fire-rate-by-0-2-seconds-changed-the-game). Cómo se anima y se corta una recarga está en [Manos y armas](juegos/manos-y-armas.md); cómo se ve y se siente el impacto, en [Impacto de balas y golpes](juegos/impacto-de-balas-y-golpes.md). En realidad virtual la mano es la de quien juega: ver [Animación](juegos/animacion.md) › Las manos.
+**La recarga es una decisión:** durante ella no se dispara. Obliga a elegir cuándo (a mitad de cargador o vacío), dónde (a cubierto) y si conviene cambiar de arma. Se puede volver juego: en *Gears of War* (disparos con coberturas) un segundo toque en el momento justo [da más daño y fallarlo traba el arma](https://en.wikipedia.org/wiki/Gears_of_War_(video_game)). O se puede quitar: el *DOOM* de 2016 [se planta contra la recarga, las coberturas y la vida que vuelve sola](https://gdcvault.com/play/1024940/Embracing-Push-Forward-Combat-in) para empujar a avanzar. Un cambio chico pesa: Bungie dedicó una charla a [pasar de 0,5 a 0,7 segundos la recarga, el tiempo entre tiro y tiro, del rifle de francotirador de *Halo 3*](https://www.gamedeveloper.com/design/video-how-changing-i-halo-3-i-s-sniper-rifle-fire-rate-by-0-2-seconds-changed-the-game). Cuánto tarda, en la realidad y en juegos, está en [Tiempos de recarga](juegos/tiempos-de-recarga.md); cómo se anima y se corta, en [Manos y armas](juegos/manos-y-armas.md); cómo se ve y se siente el impacto, en [Impacto de balas y golpes](juegos/impacto-de-balas-y-golpes.md). En realidad virtual la mano es la de quien juega: ver [Animación](juegos/animacion.md) › Las manos.
 
 ### Cuerpo a cuerpo
 - **Alcance y distancia** (*spacing*): quedar donde tú llegas y el otro no. En los juegos de pelea la disputa por ese espacio se llama *footsies*.
@@ -235,14 +235,13 @@ The Level Design Book recomienda [primero enemigos, después encuentros, cobertu
 - **¿La violencia en juegos hace violenta a la gente?** La Asociación Estadounidense de Psicología encontró un [vínculo pequeño y fiable con la agresión, pero no prueba suficiente con la violencia](https://en.wikipedia.org/wiki/Violence_and_video_games); en 2013 más de 230 académicos pidieron revisar su postura, y un estudio de Oxford (Przybylski, 2014) halló que subía la hostilidad la frustración y no el contenido violento (leído en el resumen de Wikipedia).
 
 ## Lo que no se sabe
-- No se encontraron cifras comparables de recargas, avisos ni recuperaciones entre juegos: quedan como caso.
+- No se encontraron cifras comparables de avisos ni recuperaciones entre juegos: quedan como caso. Las de recarga están en [Tiempos de recarga](juegos/tiempos-de-recarga.md).
 - De los manuales: de Adams, el índice; de Rogers, nada (el sitio rechazó la lectura); de las charlas en video (*DOOM*, *Halo*), sus anuncios.
 - Persuasión y negociación como combate, y la mezcla de enemigos en juegos de celular, sin fuente primaria leída.
 - Con una sola fuente: casi todo dato de un juego y la regla de reacción de GDKeys.
 - Los ejemplos pesan hacia acción en computadora y consola; poco de gestión, granja y mesa.
 
 ## Temas que faltan
-- **Tiempos de recarga:** medidos en varios juegos y en la realidad, por tipo de arma, con y sin cargador; por qué los juegos los cambian. Casos: una pistola, un fusil, una escopeta de a una, un arco.
 - **Tiempo de las acciones:** aviso, golpe y recuperación medidos en juegos de pelea y de acción. Casos: un golpe ligero y uno fuerte, el desvío, la esquiva.
 - **Armas a distancia:** papeles, caída, dispersión y retroceso; casos: el arsenal de un juego, un patrón de retroceso.
 - **Cuerpo a cuerpo:** combos, defensa, distancia; casos: un sistema de desvío, un agarre.
