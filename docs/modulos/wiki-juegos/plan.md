@@ -116,7 +116,8 @@ Lo mismo, y a medida que baja pesa más el dato que la teoría:
 | 4 · Lo que responde | 14 efectos, 16 música, 17 interfaz, 18 combate, 19 IA de los personajes, 20 clima y sistemas | hecha |
 | 5 · Cómo se hace y llega | 22 gráficos, 23 jugar con otros, 24 producción, 25 publicar | hecha |
 | 6 · Los primeros temas (nivel 2) | la IA de combate (de la 19), las manos y las armas (de la 13), los estilos de interfaz (de la 17) | hecha |
-| 7 · Lo que pediste por su nombre | la cara y las expresiones (de la 13, con la 7), el viento y la tormenta (de la 20), los tiempos de recarga medidos (de la 18, el primer caso del nivel 3) | en curso |
+| 7 · Lo que pediste por su nombre | la cara y las expresiones (de la 13, con la 7), el viento y la tormenta (de la 20), los tiempos de recarga medidos (de la 18, el primer caso del nivel 3) | hecha |
+| 8 · Más de lo que pediste por su nombre | la sensación de disparar, y la de pegar y recibir (de la 4), el terreno (de la 11) | en curso |
 
 Programar se adelantó por lo que encontró el mapa: la UPC y la UCM la dan desde primer año, y controles, animación e IA se apoyan en ella. Si una se frena, para a las que siguen: se arregla o se cancela primero.
 
