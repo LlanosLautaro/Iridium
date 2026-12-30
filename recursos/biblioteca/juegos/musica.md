@@ -88,7 +88,7 @@ El mundo del juego, la época y el tono deciden el conjunto de instrumentos (la 
 - **Nombrar y pagar** a los músicos (**deducción**).
 
 ## Música que cambia
-Se la llama **adaptativa**: [cambia con lo que pasa](https://en.wikipedia.org/wiki/Adaptive_music). Un **bucle** (*loop*) es un trozo que se repite sin costura.
+Se la llama **adaptativa**: [cambia con lo que pasa](https://en.wikipedia.org/wiki/Adaptive_music). Un **bucle** (*loop*) es un trozo que se repite sin costura. Cómo se arma el sistema (estados, transiciones, tiempos medidos y casos), en [La música que cambia con lo que pasa](juegos/musica-que-cambia.md).
 
 | Técnica | Cómo suena | Ejemplo | Conviene cuando | Cuesta |
 |---|---|---|---|---|
@@ -243,7 +243,6 @@ No encontramos una medida independiente de qué sale bien. **Deducción:** bocet
 - Precios y condiciones de IA cambian rápido: revisar al usarlos.
 
 ## Temas que faltan
-- **Música que cambia:** cómo diseñar el sistema (estados, capas, transiciones, golpes); casos: explorar y combatir, el jefe por fases, el menú y la pausa, un mundo abierto, música generada por reglas.
 - **Emoción e inmersión:** qué música para cada emoción y cuándo mete o saca del juego; casos: tensión, miedo, tristeza, triunfo, calma.
 - **Teoría para pedirla:** escuchar y nombrar modo, tempo, textura y forma; caso: el mismo tema en cinco versiones.
 - **Temas y motivos:** cómo se crean, enseñan y transforman; casos: el tema del héroe, el del villano, el de un lugar.
