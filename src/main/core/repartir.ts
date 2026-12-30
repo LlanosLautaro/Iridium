@@ -191,7 +191,7 @@ const POR_QUE: Record<MotivoRepartir, (detalle: string) => string> = {
   respuesta: (q) => `espera a que la IA procese tu respuesta a ${q}`,
   depende: (que) =>
     que ? `depende de otra cosa: ${que}` : 'está anotado que depende de otra cosa, sin decir aparte de cuál',
-  'ya-paso': (que) => `ya no espera nada: ${que}. Falta que la IA lo anote en su ruta`,
+  'ya-paso': (que) => `lo que esperaba ya no lo frena: ${que}. Falta que la IA lo anote en su ruta`,
   orden: (antes) => `va después de «${antes}», que todavía no está hecho`,
   hito: (que) => `todavía no le toca: ${que}`,
   'visto-bueno': () => 'es tu visto bueno: lo das tú',
