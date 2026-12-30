@@ -132,11 +132,11 @@ test('la lista, la ficha con su versión y las capturas, y una app sin versiones
 
   // La ampliada: ← → pasan, Esc la cierra sin salir de la ficha.
   await capturas.nth(0).click()
-  const grande = win.getByRole('dialog', { name: /Captura 1 de 3 de Alfa/ })
+  const grande = win.getByRole('dialog', { name: 'Captura de Alfa, 1 de 3' })
   await expect(grande).toBeVisible()
   await expect(grande.locator('img')).toBeVisible()
   await win.keyboard.press('ArrowRight')
-  await expect(win.getByRole('dialog', { name: /Captura 2 de 3 de Alfa/ })).toBeVisible()
+  await expect(win.getByRole('dialog', { name: 'Captura de Alfa, 2 de 3' })).toBeVisible()
   await win.screenshot({ path: 'test-results/tienda-captura.png' })
   await win.keyboard.press('Escape')
   await expect(win.getByRole('dialog')).toHaveCount(0)

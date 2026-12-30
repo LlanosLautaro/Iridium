@@ -2214,3 +2214,7 @@ Lo contaste en el chat el 2026-12-30: la IA nombra un script y tienes que ir a b
 ## T-401 — Cada pregunta trae lo que hace falta
 Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
+
+## T-402 — Un solo visor para ver en grande
+Estado: en curso · Frente: Pulido · Fecha: 2026-12-30 · Origen: el chat del 2026-12-30
+Lo pediste en el chat el 2026-12-30: hay muchos componentes que muestran una imagen y hacen lo mismo, verla grande al tocarla, rehechos en distintos lugares. Que haya uno solo, con lo mejor de cada uno: acercar con la rueda y arrastrar, maximizar, pasar con ← y → cuando hay varias, Esc o un clic afuera para cerrar, y que el foco vuelva. Sirve para una imagen o una maqueta viva y queda listo para un video o un modelo 3D (T-401).

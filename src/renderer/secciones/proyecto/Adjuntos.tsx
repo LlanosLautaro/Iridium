@@ -1,8 +1,8 @@
 // Los adjuntos del chat (frente Paridad, PA-2 a PA-5; maquetas `paridad-adjuntos.html` y `paridad-enviado.html`): las
 // fichas arriba del cuadro (la Ficha, PZ-16: la foto como miniatura, el archivo con su ícono y su nombre, la ✕ que lo
-// saca), las mismas sin ✕ en un mensaje mandado y el visor, el cuadro de siempre (PZ-8) con la foto o el texto adentro.
+// saca) y las mismas sin ✕ en un mensaje mandado. Un clic las abre en el visor (`ui/Visor.tsx`).
 // La ventana no lee el disco: las miniaturas y la foto grande las da el puente.
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import {
   type AdjuntoPedido,
   type AdjuntoVista,
@@ -10,116 +10,9 @@ import {
   nombreDe,
   textoLineas,
 } from '../../../compartido/adjuntos'
-import type { FotoGrande } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
-import { FotoConZoom } from '../../ui/FotoConZoom'
-import { useFocoEnVentana } from '../../ui/focoEnVentana'
 import { Icono } from '../../ui/Icono'
-
-/** Lo que muestra el visor: una foto (por su ruta o ya leída), un texto pegado o un informe de avance (T-389). */
-export type EnVisor =
-  | { tipo: 'foto'; ruta: string; nombre: string }
-  | { tipo: 'foto-leida'; src: string; nombre: string }
-  | { tipo: 'texto'; texto: string; lineas: number }
-  | { tipo: 'documento'; nombre: string; contenido: ReactNode; acciones?: ReactNode }
-
-const kb = (bytes: number) =>
-  bytes >= 2 ** 20 ? `${(bytes / 2 ** 20).toFixed(1).replace('.', ',')} MB` : `${Math.ceil(bytes / 1024)} KB`
-
-/** El visor (`ux.md` › El visor): grande y centrado sobre el velo; Esc o un clic afuera lo cierran. */
-export function Visor({ que, cerrar }: { que: EnVisor; cerrar: () => void }) {
-  const [grande, setGrande] = useState<FotoGrande | null | 'cargando'>(
-    que.tipo === 'foto' ? 'cargando' : null,
-  )
-  const [maximizada, setMaximizada] = useState(false)
-  const caja = useRef<HTMLDivElement>(null)
-  // Tab no sale del cuadro y, al cerrar, el foco vuelve a donde estaba (la ficha que lo abrió), como en Ajustes. Esc lo
-  // cierra aunque el foco no esté adentro (como el menú del clic derecho).
-  useFocoEnVentana(caja)
-  const alCerrar = useRef(cerrar)
-  alCerrar.current = cerrar
-  useEffect(() => {
-    const tecla = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.preventDefault()
-      e.stopPropagation()
-      alCerrar.current()
-    }
-    document.addEventListener('keydown', tecla, true)
-    return () => document.removeEventListener('keydown', tecla, true)
-  }, [])
-  useEffect(() => {
-    caja.current?.focus()
-    if (que.tipo !== 'foto') return
-    let vigente = true
-    void window.iridium
-      .fotoGrande(que.ruta)
-      .then((g) => vigente && setGrande(g))
-      .catch(() => vigente && setGrande(null))
-    return () => {
-      vigente = false
-    }
-  }, [que])
-  const titulo = que.tipo === 'texto' ? 'Texto pegado' : que.nombre
-  const foto = que.tipo === 'foto-leida' ? que.src : grande && grande !== 'cargando' ? grande.src : null
-  const pie = (controles: ReactNode) => (
-    <div className="pie">
-      <span className="nota pie-visor">
-        {titulo}
-        {que.tipo === 'texto' && ` · ${textoLineas(que.lineas)}`}
-        {que.tipo === 'foto' &&
-          grande &&
-          grande !== 'cargando' &&
-          ` · ${grande.ancho}×${grande.alto} · ${kb(grande.bytes)}`}
-      </span>
-      {controles}
-      <button type="button" className="boton sin-fondo" onClick={cerrar}>
-        Cerrar
-      </button>
-    </div>
-  )
-  return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: el velo solo cierra con un clic afuera del cuadro.
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Esc lo atiende la página entera, mientras está abierto.
-    <div className="velo capa-cuadro" onClick={(e) => e.target === e.currentTarget && cerrar()}>
-      <div
-        ref={caja}
-        className={`cuadro visor-adjunto${que.tipo === 'texto' || que.tipo === 'documento' ? ' texto' : ''}${maximizada ? ' maximizada' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={titulo}
-        tabIndex={-1}
-      >
-        {foto !== null ? (
-          <FotoConZoom
-            src={foto}
-            nombre={que.tipo === 'texto' ? '' : que.nombre}
-            maximizada={maximizada}
-            maximizar={setMaximizada}
-            cerrar={cerrar}
-          >
-            {pie}
-          </FotoConZoom>
-        ) : (
-          <>
-            {que.tipo === 'texto' ? (
-              <pre className="texto-pegado">{que.texto}</pre>
-            ) : que.tipo === 'documento' ? (
-              <div className="documento-visor">{que.contenido}</div>
-            ) : (
-              <p className="nota">
-                {grande === 'cargando'
-                  ? 'Abriendo la foto…'
-                  : 'No se puede abrir: ya no está o no es una imagen.'}
-              </p>
-            )}
-            {pie(que.tipo === 'documento' ? que.acciones : null)}
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
+import { type EnVisor, useVisor, type Ver } from '../../ui/Visor'
 
 /** Las miniaturas ya pedidas, por ruta: al volver al proyecto no se piden de nuevo. */
 const miniaturas = new Map<string, string | null>()
@@ -152,6 +45,13 @@ function nombreDeFoto(ruta: string, pegada: boolean): string {
 
 /** Si una ruta es de una foto pegada (se guardan en `pegadas/` de los datos de Iridium con este nombre). */
 const esPegada = (ruta: string) => /[\\/]pegadas[\\/]pegada-[^\\/]+$/i.test(ruta)
+
+/** Una foto del cuadro para el visor: la grande la da el puente. */
+const fotoAdjunta = (ruta: string): EnVisor => ({
+  tipo: 'foto',
+  nombre: nombreDeFoto(ruta, esPegada(ruta)),
+  src: () => window.iridium.fotoGrande(ruta),
+})
 
 /** Una foto del compositor: la miniatura o, si no se puede leer, el borde rojo y por qué no va. */
 function FichaFoto({
@@ -230,10 +130,12 @@ export function FichasCompositor({
 }: {
   adjuntos: AdjuntoPedido[]
   quitar: (i: number) => void
-  ver: (que: EnVisor) => void
+  ver: Ver
   alNoVa: (ruta: string, noVa: boolean) => void
   antes?: ReactNode
 }) {
+  // Con varias fotos, el visor pasa de una a otra.
+  const fotos = adjuntos.flatMap((a) => (a.tipo === 'foto' ? [a.ruta] : []))
   return (
     <div className="fichas">
       {antes}
@@ -266,7 +168,7 @@ export function FichasCompositor({
             key={a.ruta}
             ruta={a.ruta}
             quitar={() => quitar(i)}
-            abrir={() => ver({ tipo: 'foto', ruta: a.ruta, nombre: nombreDeFoto(a.ruta, esPegada(a.ruta)) })}
+            abrir={() => ver(fotos.map(fotoAdjunta), fotos.indexOf(a.ruta))}
             alNoVa={(n) => alNoVa(a.ruta, n)}
           />
         ) : (
@@ -317,7 +219,8 @@ function FichaArchivoEnviada({ ruta, archivo }: { ruta: string; archivo: string 
 
 /** Las fichas de un mensaje mandado (PA-5): sin ✕, la foto un poco más grande. */
 export function FichasEnviadas({ ruta, adjuntos }: { ruta: string; adjuntos: AdjuntoVista[] }) {
-  const [enVisor, setEnVisor] = useState<EnVisor | null>(null)
+  const [visor, ver] = useVisor()
+  const fotos = adjuntos.filter((a) => a.tipo === 'foto')
   return (
     <div className="fichas enviadas">
       {adjuntos.map((a, i) =>
@@ -329,7 +232,12 @@ export function FichasEnviadas({ ruta, adjuntos }: { ruta: string; adjuntos: Adj
             className="ficha foto"
             title={a.nombre ?? 'Foto'}
             aria-label={`Ver ${a.nombre ?? 'la foto'}`}
-            onClick={() => setEnVisor({ tipo: 'foto-leida', src: a.src, nombre: a.nombre ?? 'Foto' })}
+            onClick={() =>
+              ver(
+                fotos.map((f) => ({ tipo: 'foto', nombre: f.nombre ?? 'Foto', src: f.src })),
+                fotos.indexOf(a),
+              )
+            }
           >
             <img src={a.src} alt="" />
           </button>
@@ -343,7 +251,7 @@ export function FichasEnviadas({ ruta, adjuntos }: { ruta: string; adjuntos: Adj
             type="button"
             className="ficha"
             title="Abrir para leerlo"
-            onClick={() => setEnVisor({ tipo: 'texto', texto: a.texto, lineas: a.lineas })}
+            onClick={() => ver({ tipo: 'texto', texto: a.texto, lineas: a.lineas })}
           >
             <Icono nombre="docs" />
             <b>Texto pegado</b>
@@ -351,7 +259,7 @@ export function FichasEnviadas({ ruta, adjuntos }: { ruta: string; adjuntos: Adj
           </button>
         ),
       )}
-      {enVisor && <Visor que={enVisor} cerrar={() => setEnVisor(null)} />}
+      {visor}
     </div>
   )
 }

@@ -4,35 +4,17 @@
 // con ← → entre las que cita, Esc y «Abrir en Diseño». Un diagrama o un dibujo en texto de una sección citada, solo el
 // dibujo (los diagramas los dibuja el vigía de `ui/diagramas.ts`), con «Ver entero». Los sitios, con la Vista previa de
 // un enlace (PZ-17), que Iridium baja una vez y guarda en sus datos; sin ella, la dirección.
-import { type RefObject, useEffect, useRef, useState } from 'react'
-import { esCaptura, paginaDe } from '../../../compartido/captura-juego'
+import { useEffect, useRef, useState } from 'react'
+import { esCaptura } from '../../../compartido/captura-juego'
 import { textoDeVer } from '../../../compartido/plugins'
 import type { CitadoAVista, Destino, VistaDeSitio } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
-import { clicAfueraDeLaCaptura, PasarCaptura } from '../../ui/PasarCaptura'
+import { MaquetaViva, urlDeMaqueta } from '../../ui/MaquetaViva'
 import { SE_AGRANDA } from '../../ui/seAgranda'
-
-/** Para qué tamaño se dibujan las maquetas (como en Diseño, `Miniatura.tsx`). */
-const ANCHO_MAQUETA = 1440
-const ALTO_MAQUETA = 900
+import { useVisor } from '../../ui/Visor'
 
 type Maqueta = CitadoAVista['maquetas'][number]
-
-/** La escala para que una maqueta de 1440 de ancho entre en el ancho del elemento; sigue sus cambios de tamaño. */
-function useEscala(ref: RefObject<HTMLElement | null>): number {
-  const [escala, setEscala] = useState(0)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const medir = () => setEscala(el.clientWidth / ANCHO_MAQUETA)
-    medir()
-    const o = new ResizeObserver(medir)
-    o.observe(el)
-    return () => o.disconnect()
-  }, [ref])
-  return escala
-}
 
 /** La base `maqueta://<id>/` del proyecto, pedida una vez por tarjeta. */
 function useBase(ruta: string, hace: boolean): string | null {
@@ -51,103 +33,27 @@ function useBase(ruta: string, hace: boolean): string | null {
   return base
 }
 
-/** La maqueta viva dentro de un marco: aislada, sin red, a la escala de su marco. */
-function MaquetaViva({ url, nombre, tocable }: { url: string; nombre: string; tocable: boolean }) {
-  const marco = useRef<HTMLDivElement>(null)
-  const escala = useEscala(marco)
-  return (
-    <div ref={marco} className="marco-maqueta">
-      {escala > 0 && (
-        <iframe
-          title={nombre}
-          src={url}
-          sandbox="allow-scripts"
-          tabIndex={tocable ? 0 : -1}
-          aria-hidden={tocable ? undefined : true}
-          style={{
-            width: ANCHO_MAQUETA,
-            height: ALTO_MAQUETA,
-            transform: `scale(${escala})`,
-            pointerEvents: tocable ? 'auto' : 'none',
-          }}
-        />
-      )}
-    </div>
-  )
-}
-
-const urlDe = (base: string, archivo: string) =>
-  new URL(paginaDe(archivo).split('/').map(encodeURIComponent).join('/'), base).href
-
-/** La maqueta ampliada sobre la Bandeja oscurecida: viva, con ← → entre las que cita la pregunta. */
-export function MaquetaGrande({
-  base,
-  maquetas,
-  inicial,
-  cerrar,
-  abrirEnDiseno,
-}: {
-  base: string
-  maquetas: Maqueta[]
-  inicial: number
-  cerrar: () => void
-  /** null: la maqueta no es del proyecto abierto (la copia de un frente, T-322), y Diseño no la tiene. */
-  abrirEnDiseno: ((archivo: string) => void) | null
-}) {
-  const [i, setI] = useState(inicial)
-  const botonCerrar = useRef<HTMLButtonElement>(null)
-  const m = maquetas[i]
-  useEffect(() => {
-    botonCerrar.current?.focus()
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
-        cerrar()
-      } else if (e.key === 'ArrowRight') setI((x) => Math.min(maquetas.length - 1, x + 1))
-      else if (e.key === 'ArrowLeft') setI((x) => Math.max(0, x - 1))
-    }
-    window.addEventListener('keydown', tecla, true)
-    return () => window.removeEventListener('keydown', tecla, true)
-  }, [maquetas.length, cerrar])
-  if (!m) return null
-  return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: el velo cierra con un clic afuera; con el teclado, Esc (arriba).
-    <div className="velo" onClick={(e) => clicAfueraDeLaCaptura(e) && cerrar()}>
-      <figure className="captura-grande maqueta-grande" role="dialog" aria-modal="true" aria-label={m.nombre}>
-        <div className="marco-captura">
-          <div className="imagen">
-            <MaquetaViva key={m.archivo} url={urlDe(base, m.archivo)} nombre={m.nombre} tocable />
-          </div>
-          {maquetas.length > 1 && <PasarCaptura i={i} total={maquetas.length} ir={setI} />}
-        </div>
-        <figcaption className="pie-captura">
-          <span>
-            {m.nombre}
-            {maquetas.length > 1 && ` · ${i + 1} de ${maquetas.length}`}
-          </span>
-          {abrirEnDiseno && (
-            <button type="button" className="boton secundario chico" onClick={() => abrirEnDiseno(m.archivo)}>
-              <Icono nombre="diseno" />
-              Abrir en Diseño
-            </button>
-          )}
-          <button type="button" ref={botonCerrar} className="boton sin-fondo chico" onClick={cerrar}>
-            Cerrar
-          </button>
-        </figcaption>
-      </figure>
-    </div>
-  )
-}
-
 function Maquetas({ ruta, maquetas }: { ruta: string; maquetas: Maqueta[] }) {
   const base = useBase(
     ruta,
     maquetas.some((m) => !m.falta),
   )
-  const [grande, setGrande] = useState<number | null>(null)
+  const [visor, ver] = useVisor()
+  const tira = useRef<HTMLDivElement>(null)
   const abrirMaqueta = usarEstado((s) => s.abrirMaqueta)
   const vivas = maquetas.filter((m) => !m.falta)
+  const agrandar = (i: number) =>
+    base &&
+    ver(
+      vivas.map((m) => ({
+        tipo: 'maqueta',
+        nombre: m.nombre,
+        url: urlDeMaqueta(base, m.archivo),
+        abrirEnDiseno: () => abrirMaqueta(ruta, m.archivo),
+      })),
+      i,
+      (ultima) => tira.current?.querySelectorAll<HTMLElement>('.captura.maqueta')[ultima]?.focus(),
+    )
   const n = maquetas.length
   const que = maquetas.every((m) => esCaptura(m.archivo)) ? 'captura' : 'maqueta'
   return (
@@ -156,7 +62,7 @@ function Maquetas({ ruta, maquetas }: { ruta: string; maquetas: Maqueta[] }) {
         <span className="que">{n === 1 ? `1 ${que}` : `${n} ${que}s`}</span>
         <span>de Diseño</span>
       </div>
-      <div className="tira-capturas maquetas-citadas">
+      <div className="tira-capturas maquetas-citadas" ref={tira}>
         {maquetas.map((m) =>
           m.falta ? (
             <div key={m.archivo} className="maqueta-citada">
@@ -174,27 +80,18 @@ function Maquetas({ ruta, maquetas }: { ruta: string; maquetas: Maqueta[] }) {
                 data-maqueta={m.archivo}
                 aria-label={`Agrandar la maqueta ${m.nombre}`}
                 title={`diseno/${m.archivo}`}
-                onClick={() => base && setGrande(vivas.indexOf(m))}
+                onClick={() => agrandar(vivas.indexOf(m))}
               >
-                {base && <MaquetaViva url={urlDe(base, m.archivo)} nombre={m.nombre} tocable={false} />}
+                {base && (
+                  <MaquetaViva url={urlDeMaqueta(base, m.archivo)} nombre={m.nombre} tocable={false} />
+                )}
               </button>
               <span className="nombre-maqueta">{m.nombre}</span>
             </div>
           ),
         )}
       </div>
-      {grande !== null && base && (
-        <MaquetaGrande
-          base={base}
-          maquetas={vivas}
-          inicial={grande}
-          cerrar={() => setGrande(null)}
-          abrirEnDiseno={(archivo) => {
-            setGrande(null)
-            abrirMaqueta(ruta, archivo)
-          }}
-        />
-      )}
+      {visor}
     </>
   )
 }

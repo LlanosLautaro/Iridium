@@ -381,9 +381,9 @@ test('Pegar una imagen en el campo de arriba (R-87, R-88): queda debajo, se saca
     await win.screenshot({ path: 'test-results/r87-campo-con-imagen.png' })
     // Un clic la abre en grande y Esc la cierra, con lo escrito en su lugar (R-231).
     await pegadas.first().click()
-    await expect(win.locator('.visor-adjunto img')).toBeVisible()
+    await expect(win.locator('.visor img')).toBeVisible()
     await win.keyboard.press('Escape')
-    await expect(win.locator('.visor-adjunto')).toHaveCount(0)
+    await expect(win.locator('.visor')).toHaveCount(0)
     await expect(campo).toHaveValue('Un botón como este\nEl de la captura')
     await ideas.getByRole('button', { name: 'Sacar la imagen 2' }).click()
     await expect(pegadas).toHaveCount(1)

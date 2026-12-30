@@ -169,9 +169,9 @@ test('la pregunta muestra a la vista las maquetas, el diagrama, el dibujo y el s
       if (!c) throw new Error('no se ve')
       return c
     }
-    const imagen = await caja(grande.locator('.imagen'))
-    const antes = await caja(grande.locator('.pasar-captura.anterior'))
-    const despues = await caja(grande.locator('.pasar-captura.siguiente'))
+    const imagen = await caja(grande.locator('.zoom'))
+    const antes = await caja(grande.getByRole('button', { name: 'Anterior' }))
+    const despues = await caja(grande.getByRole('button', { name: 'Siguiente' }))
     for (const f of [antes, despues]) {
       expect(Math.abs(f.height - imagen.height)).toBeLessThan(2)
       expect(f.width).toBeLessThan(60)
@@ -187,7 +187,7 @@ test('la pregunta muestra a la vista las maquetas, el diagrama, el dibujo y el s
   const otra = win.getByRole('dialog', { name: 'La ficha de una app' })
   await expect(otra.frameLocator('iframe').locator('#titulo')).toHaveText('Maqueta de la ficha')
   // En la última, un clic de más en la franja no la cierra.
-  const franja = await otra.locator('.pasar-captura.siguiente').boundingBox()
+  const franja = await otra.getByRole('button', { name: 'Siguiente' }).boundingBox()
   if (franja) await win.mouse.click(franja.x + 10, franja.y + 100)
   await expect(otra).toBeVisible()
   await win.keyboard.press('Escape')

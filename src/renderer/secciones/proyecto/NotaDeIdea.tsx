@@ -36,7 +36,7 @@ import {
   pegarTexto,
 } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
-import { type EnVisor, Visor } from './Adjuntos'
+import { useVisor } from '../../ui/Visor'
 
 interface Props {
   ruta: string
@@ -54,7 +54,7 @@ interface Props {
 
 export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, alFallo, alListo }: Props) {
   const editor = useRef<HTMLDivElement>(null)
-  const [enVisor, setEnVisor] = useState<EnVisor | null>(null)
+  const [visor, ver] = useVisor()
   const molde = useRef<HTMLSpanElement>(null)
   const inicial = useRef({ titulo, nota, imagenes })
   /** El renglón de la nota que repite el título: no se muestra, pero sigue en el archivo. */
@@ -220,7 +220,11 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
     const img = (e.target as HTMLElement).closest('.nota-imagen img')
     if (img instanceof HTMLImageElement) {
       e.preventDefault()
-      setEnVisor({ tipo: 'foto-leida', src: img.src, nombre: 'Imagen de la idea' })
+      const todas = [...e.currentTarget.querySelectorAll<HTMLImageElement>('.nota-imagen img')]
+      ver(
+        todas.map((x) => ({ tipo: 'foto', nombre: 'Imagen de la idea', src: x.src })),
+        todas.indexOf(img),
+      )
       return
     }
     // Un clic en una vista previa abre su enlace (PZ-17); su ✕ la saca de la nota.
@@ -267,7 +271,7 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
         onMouseDown={alApretar}
         onClick={alTocar}
       />
-      {enVisor && <Visor que={enVisor} cerrar={() => setEnVisor(null)} />}
+      {visor}
     </>
   )
 }

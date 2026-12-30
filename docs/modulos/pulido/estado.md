@@ -1,7 +1,7 @@
 # Estado del módulo: Pulido
 
 **Tipo:** sección (atraviesa toda la app)
-**Última actualización:** 2026-11-26
+**Última actualización:** 2026-12-30
 **Nivel de protección:** hereda P2.
 
 ## Progreso
@@ -18,7 +18,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.2.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-Frente cerrado (2026-11-26, 1.2.0): el acento con su brillo, los colores de las tarjetas, el mapa que late, «corriendo», la casilla, lo que entra, elegir el acento en Ajustes › Apariencia y las pestañas que se corren al arrastrar una. Probado en Q-307, todo bien; la calidad, medida. En operación, con el hito 10.
+Reabierto el 2026-12-30 por T-402 (E-162): un solo visor para ver en grande una imagen o una maqueta, en lugar de los tres que había. Lo demás del frente está cerrado (2026-11-26, 1.2.0): el acento, los colores y el movimiento, probados en Q-307.
 
 ## Ruta
 - [x] Decidir cuánto color y cuánto movimiento lleva, y qué entra (Q-299, Q-300, Q-301)
@@ -28,6 +28,7 @@ Frente cerrado (2026-11-26, 1.2.0): el acento con su brillo, los colores de las 
 - [x] Elegir el acento en Ajustes y las pestañas que se corren al arrastrar una (PU-I2)
 - [x] Probarlo en la app (Q-307)
 - [x] Medir la calidad: la app no se pone lenta con el movimiento
+- [ ] Un solo visor para ver en grande en toda la app (T-402) (mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -42,6 +43,15 @@ Frente cerrado (2026-11-26, 1.2.0): el acento con su brillo, los colores de las 
 | PU-I2 | El acento en Ajustes › Apariencia y las pestañas de la barra que se corren al arrastrar | hecho (2026-11-26; probada en Q-307) |
 
 ## Log de iteraciones
+### T-402: un solo visor para ver en grande — 2026-12-30 (E-162)
+**Criterios, escritos antes de construir:**
+1. Un clic abre la imagen en el mismo visor desde cada lugar: un documento de Docs, el chat (lo que nombra la IA, y la foto adjunta antes y después de mandarla), la Bandeja (la imagen que cita una pregunta y la pegada en una respuesta), Ideas (la pegada en el campo y la de la nota), Archivos, la Tienda, la vista previa de Publicar en la tienda y el detalle de un comentario de la Revisión.
+2. En el visor, la rueda acerca hacia el mouse, acercada se arrastra, y Maximizar la lleva a toda la ventana y Achicar la vuelve.
+3. Con varias, las franjas de los costados y las teclas ← y → pasan de una a otra, el pie dice «2 de 3», y en la primera y la última la franja que no tiene a dónde ir se apaga sin cerrar nada.
+4. Esc cierra solo el visor (lo que está debajo sigue abierto) y un clic fuera de la imagen también; el foco vuelve a la imagen que se tocó o, si se pasó a otra, a la última que se miró.
+5. Una maqueta citada en la Bandeja o nombrada en el chat se abre viva en ese mismo visor (se puede tocar), con acercar y maximizar, y «Abrir en Diseño» la abre en Diseño.
+6. Un texto pegado y un informe de avance se siguen leyendo en el visor, sin botones de acercar.
+
 ### Cierre — 2026-11-26
 - Q-307 volvió con todo marcado: el acento y su brillo, los colores de las tarjetas, el radar de Frentes, «corriendo», lo que entra, elegir el acento y las pestañas que se corren; nada se siente lento ni recargado. Con la calidad ya medida, el frente queda `hecho` y la versión sube a 1.2.0 (D-182).
 
@@ -67,5 +77,5 @@ Frente cerrado (2026-11-26, 1.2.0): el acento con su brillo, los colores de las 
 - La maqueta `pulido.html` usa ahora las piezas (solo le queda lo propio de la muestra). En `.impeccable/config.json`, el brillo, el pulso y la luz quedan permitidos en las piezas, el marco y las consolas, como en la maqueta (Q-299, Q-300).
 
 ## Próximo paso
-En operación, con el hito 10. Lo que falle o haga falta ajustar del color o del movimiento se anota como `T-n` con `Frente: Pulido`; T-143 (el catálogo de estilos y movimiento para el framework) espera tu aprobación en Ideas.
-**Leer antes:** este archivo › Log de iteraciones › Calidad.
+Terminar T-402 (E-162): unir los visores, probarlo desde cada lugar y cerrarlo.
+**Leer antes:** este archivo › Log de iteraciones › T-402.
