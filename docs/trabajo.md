@@ -1917,7 +1917,7 @@ Recomendación: aprobar — en una pantalla chica molesta más que en la PC: hoy
 ## T-351 — Ver en el celular todo lo que trabaja
 Estado: hecho · Frente: Android · Fecha: 2026-12-25 · Origen: tu mensaje en el chat
 En el celular faltaban señales de que la IA trabaja: el chat no decía que había frentes avanzando ni que la IA esperaba algo que dejó corriendo, los programas largos de un encargo no llegaban, y la app no se enteraba de que algo que avanza solo había empezado o terminado.
-Hecho el 2026-12-25: el chat, un proyecto y la lista dicen todo lo que trabaja y lo que se espera, y se ponen al día solos (app 0.26.0, con la próxima versión de Iridium). Comprobado en `evidencia/AN-I18.md`; lo miras en Q-581.
+Hecho el 2026-12-25: el chat, un proyecto y la lista dicen todo lo que trabaja y lo que se espera, y se ponen al día solos (app 0.26.0, con la próxima versión de Iridium). Comprobado en `evidencia/AN-I18.md`; probado en Q-581, todo bien.
 
 ## T-352 — Una pregunta muestra lo que te pide mirar
 Estado: hecho · Frente: Preguntas · Fecha: 2026-12-25 · Origen: R-228
@@ -2061,7 +2061,7 @@ Respuesta el 2026-12-27: se puede, y las dos cosas van juntas: la biblioteca en 
 Partida el 2026-12-27 en definir, sacarla a su carpeta, editarla desde otros proyectos y el zip. Lo que escribe una IA entra directo y se puede deshacer (Q-587, D-435). El zip queda armado por Iridium; publicarlo pasa solo cuando el usuario toca Publicar (D-430).
 Definida el 2026-12-27 en `modulos/plantillas/definicion-biblioteca-aparte.md` (D-429, D-430). Muda de carpeta las entradas: no se construye mientras corre un encargo de Wiki de juegos, y va antes de que esa wiki baje a los temas (D-438).
 Primer paso hecho el 2026-12-27 (PL-I23, E-73): la biblioteca vive en su carpeta, con la versión anterior de cada entrada. Faltan las maquetas, que las IA la editen, y Publicar.
-Las maquetas, hechas el 2026-12-28 (E-82): esperan tu elección en Q-589.
+Las maquetas, hechas el 2026-12-28 (E-82), aprobadas en Q-589 (D-447): se construyen en dos encargos, Cambios con las versiones (E-112) y Publicar con el zip (E-113).
 El 2026-12-28 (PL-I25, E-83) las IA de tus proyectos ya la editan con el conector, y dos Iridium abiertos no se pisan. Faltan ver los cambios en la sección y Publicar.
 El mismo día (PL-I26, E-87) la lista se pone al día sola cuando una IA cambia algo, y el chat de la Biblioteca dice que se lo puedes pedir ahí.
 
@@ -2154,7 +2154,7 @@ Cada dato lleva su enlace o dice que es deducido o estimado. Otra IA abrió las 
 ## T-389 — Informe de avance desde el último que pediste
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-28 · Origen: chat del 2026-12-28
 Pedido del usuario: con el Director se trabaja mucho mientras no está, y no queda anotado cuándo recibió el último informe ni qué pasó desde entonces. Quiere pedirlo con un botón, para que no dependa de que la IA se acuerde, y que quede registrado, como en un trabajo real. Iridium junta lo que pasó desde el último informe, la IA lo cuenta y la marca avanza solo cuando el informe terminó de escribirse.
-Hecho el 2026-12-28: arriba del chat del proyecto, «Pedir informe» dice de cuándo es el último y si hay novedades, y deja el pedido citado para que lo envíes. Iridium junta la lista; al terminar la respuesta queda anotado que lo recibiste y el próximo empieza ahí. Pedirlo escribiendo sirve igual, y los anteriores se vuelven a leer (D-441). Informe: `evidencia/T-389.md`.
+Hecho el 2026-12-28: arriba del chat del proyecto, «Pedir informe» dice de cuándo es el último y si hay novedades, y deja el pedido citado para que lo envíes. Iridium junta la lista; al terminar la respuesta queda anotado que lo recibiste y el próximo empieza ahí. Pedirlo escribiendo sirve igual, y los anteriores se vuelven a leer (D-441). Informe: `evidencia/T-389.md`; probado en Q-590, todo bien.
 
 ## T-390 — Filtro para un frente solo con preguntas en pausa
 Estado: hecho · Frente: Preguntas · Fecha: 2026-12-28 · Origen: R-243

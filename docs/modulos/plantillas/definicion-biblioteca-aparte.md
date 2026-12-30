@@ -1,7 +1,7 @@
 # Definición: la biblioteca aparte de Iridium
 
 **Fecha:** 2026-12-27
-**Estado:** definida (T-372) y con cómo entra un cambio elegido en Q-587 (D-435): se construye por › Los pasos. El paso 1, hecho (PL-I23); las maquetas del paso 2, en Q-589; del paso 3, las IA ya escriben (PL-I25) y falta verlo en la sección.
+**Estado:** definida (T-372) y con cómo entra un cambio elegido en Q-587 (D-435): se construye por › Los pasos. El paso 1, hecho (PL-I23); las maquetas del paso 2, aprobadas en Q-589 (D-447); del paso 3, las IA ya escriben (PL-I25) y falta verlo en la sección.
 **Base:** tu comentario del 2026-12-27 en T-372, T-362 (lo investigado sirve a otros proyectos), D-083 (la carpeta Iridium), D-290 y D-291 (el conector), D-304 (el repaso de privacidad), D-370 (los archivos de una entrada), D-379 (un solo escritor). La forma de una entrada sigue siendo la de `definicion-biblioteca.md`, con un dato más.
 
 ## En pocas palabras
@@ -146,7 +146,7 @@ Iridium mira `biblioteca.json` cuando mira si hay versión nueva (al abrir y cad
 
 ## Los pasos
 1. **A su carpeta (hecho, PL-I23):** la semilla, `**Resumen:**`, la puerta, el escritor con versiones y la mudanza. La sección se ve igual que hoy.
-2. **Las maquetas (hechas, PL-I24; se aprueban en Q-589)** de Cambios, las versiones de una entrada, la versión nueva que espera y Publicar.
+2. **Las maquetas (hechas, PL-I24; aprobadas en Q-589, D-447)** de Cambios, las versiones de una entrada, la versión nueva que espera y Publicar.
 3. **Que la escriban las IA:** `biblioteca_guardar`, que entra directo, y que dos Iridium abiertos sobre la misma carpeta no se pisen (hecho, PL-I25). Falta Cambios y las versiones en la sección, con Q-589; ahí también, que una sin probar se note en la lista que borrar avise cuáles la nombran, y que la lista abierta se ponga al día sola: hoy lee la carpeta al entrar en la sección. El saludo del chat de la Biblioteca todavía dice que cambiar una entrada se pide en el proyecto de Iridium.
 4. **El zip:** Publicar, bajar y la comparación de tres; la semilla sale del repo.
 

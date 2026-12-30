@@ -360,6 +360,7 @@
 | D-445 | 2026-12-28 | En paralelo | T-391 | Un programa que corre con su IA quieta se dice «Esperando» en todos lados | vigente |
 | D-446 | 2026-12-29 | plugins | T-369 | Lo que la IA nombra de un plugin se cita con un enlace, y el plugin no declara que sabe recibirlo | vigente |
 | D-448 | 2026-12-30 | En paralelo | PA-I21 | La lista de lo que se podría repartir sale del cálculo del avance solo, y por ahora la ve solo el chat del proyecto | vigente |
+| D-447 | 2026-12-30 | Biblioteca | T-372 | Cambios, las versiones y Publicar de la Biblioteca se construyen como en sus maquetas | vigente |
 
 ---
 
@@ -7971,3 +7972,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** La primera parte se comprueba contra lo que hoy elige el avance solo, y con una sola cuenta no se pueden separar.
 
 **Consecuencias:** Al repartir de la lista hay que decidir si las 12 horas siguen valiendo: director.md › 10 las reemplaza por los dos fallos. También dónde se ve; la propuesta está en director-tecnico.md › PA-I21.
+## D-447 — Cambios, las versiones y Publicar de la Biblioteca se construyen como en sus maquetas
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Biblioteca
+- **Hito o paso:** T-372
+- **Estado:** vigente
+
+**Contexto:** Q-589: cómo se ven las cuatro pantallas que le faltan a la sección Biblioteca (PL-I24, `evidencia/E-82.md`).
+
+**Opciones consideradas:**
+1. Como en las maquetas, con Cambios arriba de la lista (elegida): están todos los botones definidos y entran con el chat al lado
+2. Cambios en una pestaña aparte: la lista queda como hoy, pero se ve menos de un vistazo lo que tocaron las IA
+3. Cambiar algo antes de construir
+
+**Decisión:** Se construyen como en `biblioteca-cambios.html`, `biblioteca-versiones.html`, `biblioteca-version-nueva.html` y `biblioteca-publicar.html`. «Volver a la anterior» está solo en el último cambio de cada entrada; en uno más viejo va «Ver sus versiones» y en una entrada recién sumada, «Borrar».
+
+**Motivo:** Lo eligió el usuario.
+
+**Consecuencias:** Se hace en dos encargos: primero Cambios, las versiones y la versión nueva; después el zip con Publicar. Nada se sube a internet sin el clic del usuario (D-430).
