@@ -208,6 +208,7 @@ Los criterios, los del encargo:
 
 - **Hecho:** la que espera usa el mismo ícono que la que trabaja, sin el verde (`Marca`, en `PestanasChat.tsx`). La maqueta y `ux.md`, al día. La app sigue girando con el movimiento reducido (D-197): las distingue el color.
 - **El evaluador** (`evidencia/T-394.md`): 3 de 4. Lo que falla ya pasaba y las palabras no eran de este encargo: con algo de fondo, la pestaña no dice qué. Queda en T-395, con la pestaña del proyecto, que ahí dice «Terminada».
+- **Verificado:** los tipos, el lint y la suite entera (3375 pasan, 3 salteadas; 4 fallaron con la PC cargada y, repetidas sin el evaluador a la vez, pasan). Con la app abierta, las 4 de `t391-espera-programa` y las 4 de `pa25-pestanas`; una de las primeras falló al correr de a tres y sola pasa.
 
 ### T-391 — El chat dice que espera un programa (2026-12-28, E-88)
 Los criterios, los del encargo:
