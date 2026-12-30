@@ -196,7 +196,6 @@ Todo esto es **deducción** a partir de los cuadros.
 - **Por qué:** pocas notas de parche dan el motivo; ninguna charla de un equipo explica cómo eligió sus tiempos iniciales.
 
 ## Temas que faltan
-- **Disparo y cadencia:** tiempos entre tiros de varios juegos y armas reales. Casos: una pistola, un fusil.
 - **Cambiar de arma:** cuánto tarda contra recargar. Casos: a pistola, en táctico y en acción.
 - **Recarga activa:** ventanas de tiempo y premios. Casos: *Gears* y sus copias.
 - **Recargas en rol y en celular:** medidas. Casos: un arco, un bastón.
