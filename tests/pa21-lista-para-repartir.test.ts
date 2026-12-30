@@ -477,13 +477,46 @@ describe('por qué no, según los documentos', () => {
     ])
     // Una rama de un paso que espera su turno, espera con él.
     expect(motivo(l, 'Por fecha')[0]).toBe('orden')
-    expect(motivo(l, 'Venderlas (cuando haya cuentas)')).toEqual([
-      'depende',
-      'depende de algo que todavía no pasó',
-    ])
+    expect(motivo(l, 'Venderlas')).toEqual(['depende', 'depende de otra cosa: cuando haya cuentas'])
     expect(motivo(l, 'Mirarlas contigo')[0]).toBe('no-sola')
     expect(motivo(l, 'Medirlas')[0]).toBe('sin-tamano')
     expect(motivo(l, 'Sonar')).toEqual(['pausa', 'su frente está en pausa'])
+  })
+
+  it('lo que depende dice de qué, y si ya pasó lo dice', async () => {
+    await proyecto(
+      {
+        galeria: {
+          ruta: [
+            '- [x] Pegar imágenes (GA-I1)',
+            '- [ ] El río (mediano, depende; después de T-8)',
+            '- [ ] El puente (mediano, depende; después de T-7)',
+            '- [ ] Los dos (mediano, depende; después de T-7 y T-8)',
+            '- [ ] El faro (mediano, depende; después de GA-I1)',
+            '- [ ] La isla (mediano, depende)',
+            '- [ ] El muelle (mediano, depende; cuando el proyecto llegue al hito 5)',
+          ],
+        },
+      },
+      {
+        trabajo:
+          '## T-7 — Las tablas\nEstado: hecho · Fecha: 2026-12-01\n\n' +
+          '## T-8 — Guardar partidas\nEstado: pendiente · Fecha: 2026-12-01\n',
+      },
+    )
+    const l = await (await mundo({})).lista()
+    expect(motivo(l, 'El río')).toEqual([
+      'depende',
+      'depende de otra cosa: después de T-8 «Guardar partidas»',
+    ])
+    expect(motivo(l, 'El puente')).toEqual([
+      'ya-paso',
+      'lo que esperaba ya pasó (después de T-7 «Las tablas»); falta que la IA lo anote en su ruta',
+    ])
+    expect(motivo(l, 'Los dos')[0]).toBe('depende')
+    expect(motivo(l, 'El faro')[0]).toBe('ya-paso')
+    expect(motivo(l, 'La isla')).toEqual(['depende', 'depende de otra cosa, y su ruta no dice de cuál'])
+    expect(motivo(l, 'El muelle')[0]).toBe('ya-paso')
   })
 
   it('antes de operación: el visto bueno es tuyo, y construir espera su hito', async () => {
@@ -564,7 +597,17 @@ describe('por qué no, según los encargos', () => {
       avisos: { ruta: ['- [ ] Sonar (chico, sola)'] },
     })
     const l = await (await mundo({ encargos: conEncargos([borrador('galeria'), EN_MARCHA]) })).lista()
-    expect(motivo(l, 'Sonar')[0]).toBe('sin-toca')
+    const porque = [
+      'sin-toca',
+      'su frente no dice qué archivos toca, y podría pisarse con un encargo sin terminar: E-1 «Lo de galeria»',
+    ]
+    expect(motivo(l, 'Sonar')).toEqual(porque)
+    // Detenido, nadie trabaja, pero lo que cambió sigue en su copia.
+    const detenido = conEncargos([
+      borrador('galeria'),
+      { ...EN_MARCHA, estado: 'frenado', frenadoPor: 'usuario' },
+    ])
+    expect(motivo(await (await mundo({ encargos: detenido })).lista(), 'Sonar')).toEqual(porque)
     expect(la(await (await mundo({ encargos: SIN_ENCARGOS })).lista(), 'Sonar').motivo).toBeNull()
   })
 
@@ -640,6 +683,17 @@ describe('lo que frena a todo, y el uso', () => {
       // Lo que ya esperaba otra cosa dice la suya.
       expect(motivo(l, 'Elegir')[0]).toBe('pregunta')
     })
+
+  it('usar el proyecto no tapa otro freno: pedir la lista en el chat ya cuenta como usarlo', async () => {
+    await uno()
+    for (const [o, espera] of [
+      [{ usado: 100 }, 'sin-uso'],
+      [{ hayUso: false }, 'sin-uso'],
+      [{ aLaVez: 0 }, 'lleno'],
+      [{ sesion: false }, 'sin-sesion'],
+    ] as const)
+      expect((await (await mundo({ ...o, enUso: true })).lista()).freno?.motivo).toBe(espera)
+  })
 
   it('no entra en el uso que queda, no es de un tamaño elegido, o se intentó hace poco', async () => {
     await uno()

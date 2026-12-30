@@ -7,6 +7,7 @@ import type { Estado } from '../estados'
 import { frenteDeEstado, leerFrentes, nombreDeModulo } from '../mapa'
 import {
   esperaDeDepende,
+  iteracionesHechas,
   leerRuta,
   marcasDe,
   marcasDudosas,
@@ -116,11 +117,7 @@ export function avisosDePasos(
     })
   // Un `depende` que espera algo que ya se hizo (D-361): el frente se ve quieto, «depende de otra cosa», aunque ya
   // podría seguir. Cuenta lo que nombra el motivo: los `T-n` cerrados y las iteraciones de un paso hecho de esta ruta.
-  const iteracionesHechas = new Set(
-    enOrden(ruta.pasos)
-      .filter((p) => p.marca === 'hecho')
-      .flatMap((p) => (lineas[p.linea - 1] ?? '').match(/\b(?:[A-Z]{1,3}-I\d+|I-\d+)\b/g) ?? []),
-  )
+  const hechas = iteracionesHechas(ruta, lineas)
   if (!enPausa)
     for (const p of enOrden(ruta.pasos).filter((x) => x.marca === 'viene' && x.depende)) {
       if (ESPERA_AL_USUARIO.test(lineas[p.linea - 1] ?? ''))
@@ -131,7 +128,7 @@ export function avisosDePasos(
           texto: `«${p.texto}» es \`depende\`, pero espera al usuario: deja la \`Q-n\` que se lo pregunta y nómbrala en el paso en lugar de \`depende\``,
         })
       const espera = esperaDeDepende(lineas[p.linea - 1] ?? '')
-      const listo = (c: string) => (c.startsWith('T-') ? cerrados.has(c) : iteracionesHechas.has(c))
+      const listo = (c: string) => (c.startsWith('T-') ? cerrados.has(c) : hechas.has(c))
       if (espera.length > 0 && espera.every(listo))
         avisos.push({
           regla: 'ruta',

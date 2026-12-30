@@ -1077,10 +1077,11 @@ export class AvanceSolo {
       ahora: this.ahora(),
     })
     if (version && 'espera' in version) return { motivo: 'actualizar' }
-    if (l.afuera) return { motivo: 'afuera' }
-    if (this.d.usadoEnIridium?.(l.ruta, null)) return { motivo: 'en-uso' }
     if (libre <= 0) return { motivo: 'sin-uso' }
     if (ia === 'claude' && !(await this.d.sesionLista().catch(() => true))) return { motivo: 'sin-sesion' }
+    // Lo último: quien pide la lista desde el chat acaba de usar el proyecto, y eso taparía lo demás.
+    if (l.afuera) return { motivo: 'afuera' }
+    if (this.d.usadoEnIridium?.(l.ruta, null)) return { motivo: 'en-uso' }
     return null
   }
 

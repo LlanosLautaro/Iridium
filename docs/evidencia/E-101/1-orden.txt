@@ -1,0 +1,145 @@
+=== «todo junto»: la lista
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-4» (Armas, chico; de docs/respuestas/Q-4.md)
+2. «Tu respuesta a Q-5» (sin frente, chico; de docs/respuestas/Q-5.md)
+3. «Tu comentario R-3: Más grande» (sin frente, chico; de docs/revision/R-3.md)
+4. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+5. «Los pasos al caminar» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 6)
+6. «Renombrar los archivos» (Núcleo, chico; de docs/trabajo.md, línea 3)
+7. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+8. «La niebla» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «Recargar el arma», que todavía no está hecho.
+- «Un paso sin tamaño» (Mapa, sin tamaño; de docs/modulos/mapa/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 6): su frente está en pausa.
+
+=== «todo junto»: lo que tomó el avance solo, uno a la vez, en el mismo proyecto sin encargos
+1. las respuestas Q-4, Q-5 · arranco
+2. «Revisar las ideas y los frentes» (Revisión) · arranco
+3. «Los pasos al caminar» (Sonido) · arranco
+4. «Renombrar los archivos» (Núcleo) · arranco
+5. «Recargar el arma» (Armas) · arranco
+6. «La niebla» (Mapa) · arranco
+
+=== «solo pasos, sin chicos»: la lista
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «La niebla» (Mapa, grande; de docs/modulos/mapa/estado.md, línea 6)
+2. «Los pasos al caminar» (Sonido, mediano; de docs/modulos/sonido/estado.md, línea 6)
+3. «Recargar el arma» (Armas, mediano; de docs/modulos/armas/estado.md, línea 6)
+
+=== «solo pasos, sin chicos»: lo que tomó el avance solo, uno a la vez, en el mismo proyecto sin encargos
+1. «La niebla» (Mapa) · arranco
+2. «Los pasos al caminar» (Sonido) · arranco
+3. «Recargar el arma» (Armas) · arranco
+
+=== «novedades del framework»: la lista
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Ponerse al día con el framework» (sin frente, chico; de las novedades del framework)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 6)
+4. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «Un paso sin tamaño» (Mapa, sin tamaño; de docs/modulos/mapa/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+
+=== «novedades del framework»: lo que tomó el avance solo, uno a la vez, en el mismo proyecto sin encargos
+1. «Ponerse al día con el framework» (Framework) · arranco
+2. «Revisar las ideas y los frentes» (Revisión) · arranco
+3. «La niebla» (Mapa) · arranco
+4. «Recargar el arma» (Armas) · arranco
+
+=== Solo pasos: antes de hacer lo primero
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Los pasos al caminar» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 6)
+2. «Renombrar los archivos» (Núcleo, chico; de docs/trabajo.md, línea 3)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+4. «La niebla» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «Recargar el arma», que todavía no está hecho.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 6): su frente está en pausa.
+
+=== Solo pasos: con «Los pasos al caminar» ya hecho
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Renombrar los archivos» (Núcleo, chico; de docs/trabajo.md, línea 3)
+2. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+3. «La niebla» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «Recargar el arma», que todavía no está hecho.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 6): su frente está en pausa.
+
+=== «queda 66 % del uso»: la lista
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Los pasos al caminar» (Sonido, mediano; de docs/modulos/sonido/estado.md, línea 6)
+2. «Recargar el arma» (Armas, mediano; de docs/modulos/armas/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La niebla» (Mapa, grande; de docs/modulos/mapa/estado.md, línea 6): no entra en el uso que queda: pide más de 70 % libre y hay 66 %.
+
+=== «queda 66 % del uso»: lo que tomó el avance solo, uno a la vez, en el mismo proyecto sin encargos
+1. «Los pasos al caminar» (Sonido) · arranco
+2. «Recargar el arma» (Armas) · arranco
+
+=== «el frente Sonido apagado»: la lista
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+2. «Renombrar los archivos» (Núcleo, chico; de docs/trabajo.md, línea 3)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+4. «La niebla» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «Recargar el arma», que todavía no está hecho.
+- «Un paso sin tamaño» (Mapa, sin tamaño; de docs/modulos/mapa/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Los pasos al caminar» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 6): lo apagaste para que no avance solo.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 6): su frente está en pausa.
+
+=== «el frente Sonido apagado»: lo que tomó el avance solo, uno a la vez, en el mismo proyecto sin encargos
+1. «Revisar las ideas y los frentes» (Revisión) · arranco
+2. «Renombrar los archivos» (Núcleo) · arranco
+3. «Recargar el arma» (Armas) · arranco
+4. «La niebla» (Mapa) · arranco
+
+=== «solo chicos y medianos»: la lista
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Los pasos al caminar» (Sonido, mediano; de docs/modulos/sonido/estado.md, línea 6)
+2. «Recargar el arma» (Armas, mediano; de docs/modulos/armas/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La niebla» (Mapa, grande; de docs/modulos/mapa/estado.md, línea 6): elegiste que no avance solo con trabajos de ese tamaño.
+
+=== «solo chicos y medianos»: lo que tomó el avance solo, uno a la vez, en el mismo proyecto sin encargos
+1. «Los pasos al caminar» (Sonido) · arranco
+2. «Recargar el arma» (Armas) · arranco
+
+=== «en construcción, con la ruta del hito»: la lista
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+2. «Armar el esqueleto (hito 7)» (Hito 7 — Construcción, mediano; de docs/07-construccion.md, línea 4)
+
+Lo que queda afuera y por qué:
+- «Pulir (hito 7)» (Hito 7 — Construcción, chico; de docs/07-construccion.md, línea 5): va después de «Armar el esqueleto», que todavía no está hecho.
+
+=== «en construcción, con la ruta del hito»: lo que tomó el avance solo, uno a la vez, en el mismo proyecto sin encargos
+1. «Recargar el arma» (Armas) · arranco
+2. «Armar el esqueleto (hito 7)» (Hito 7 — Construcción) · arranco
+

@@ -1,0 +1,33 @@
+=== Antes de pedirla 10 veces (el avance solo está prendido y mira cada segundo)
+{
+ "copiasGit": 1,
+ "ramas": 1,
+ "commits": "1",
+ "sinGuardar": "?? docs/respuestas/\n?? docs/revision/R-4.md",
+ "conversaciones": 0,
+ "encargos": 0,
+ "copias": 0,
+ "momentos": 0,
+ "archivoEncargos": true
+}
+
+=== 15 segundos después
+{
+ "copiasGit": 1,
+ "ramas": 1,
+ "commits": "1",
+ "sinGuardar": "?? docs/respuestas/\n?? docs/revision/R-4.md",
+ "conversaciones": 0,
+ "encargos": 0,
+ "copias": 0,
+ "momentos": 0,
+ "archivoEncargos": true
+}
+
+=== frentes_ver, sin repartir
+No hay encargos abiertos.
+
+Nadie tiene la carpeta, el motor ni las pruebas.
+
+Los frentes del proyecto: `armas`, `mapa`, `sonido`, `tienda`.
+

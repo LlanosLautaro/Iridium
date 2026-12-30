@@ -1,0 +1,28 @@
+=== T-7 está hecho y T-8 pendiente. La ruta de Mapa dice
+- [ ] El río (mediano, depende; después de T-8)
+- [ ] El puente (mediano, depende; después de T-7)
+- [ ] El faro (mediano, depende; después de guardar partidas, T-8)
+- [ ] La isla que va después del faro (mediano, depende)
+
+=== La lista
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+2. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+3. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+4. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 7)
+
+Lo que queda afuera y por qué:
+- «El río (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 8): depende de algo que todavía no pasó.
+- «El faro (después de guardar partidas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «La isla que va después del faro» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+
+=== Lo que dice el control de formatos
+El control de Iridium encontró 3 cosas mal escritas:
+
+- `docs/estado.md` — falta `**Última actualización:** AAAA-MM-DD`
+- `docs/modulos/mapa/estado.md:8` — «El puente (después de)» es `depende`, pero lo que espera (T-7) ya está hecho: sácale el `depende` y ponle `sola` si va sin el usuario, o nombra la `Q-n` con lo que le pides (pártelo si una parte puede ir sola)
+- `docs/modulos/final/estado.md` — al frente le falta `**Toca:**` en su cabecera: las carpetas y archivos que suele cambiar, entre comillas invertidas y separados por « · », o «nada fuera de su carpeta» (así Iridium sabe con qué frentes puede ir a la vez)
+

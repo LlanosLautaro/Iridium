@@ -1,0 +1,322 @@
+=== Fuera del horario — apenas se abre la app
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: está fuera del horario que elegiste (de 03:00 a 06:00). Cuando eso pase, iría en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Fuera del horario — a los 6 segundos
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: está fuera del horario que elegiste (de 03:00 a 06:00). Cuando eso pase, iría en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Uso: 34 % gastado y nada reservado — apenas se abre la app
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Uso: 34 % gastado y nada reservado — a los 6 segundos
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Uso: 34 % gastado y se deja libre 50 % — apenas se abre la app
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Uso: 34 % gastado y se deja libre 50 % — a los 6 segundos
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Uso: 34 % gastado y se deja libre 90 % — apenas se abre la app
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: no queda uso de la IA, contando lo que dejas libre. Cuando eso pase, iría en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Uso: 34 % gastado y se deja libre 90 % — a los 6 segundos
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: no queda uso de la IA, contando lo que dejas libre. Cuando eso pase, iría en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Semana: 61 % gastado y hasta 50 % — apenas se abre la app
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: no queda uso de la IA, contando lo que dejas libre. Cuando eso pase, iría en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Semana: 61 % gastado y hasta 50 % — a los 6 segundos
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: no queda uso de la IA, contando lo que dejas libre. Cuando eso pase, iría en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Avance solo apagado en Ajustes — apenas se abre la app
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: el avance solo está apagado en Ajustes. Cuando eso pase, iría en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Avance solo apagado en Ajustes — a los 6 segundos
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: el avance solo está apagado en Ajustes. Cuando eso pase, iría en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Solo tamaño chico — apenas se abre la app
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+
+=== Solo tamaño chico — a los 6 segundos
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-8» (Mapa, chico; de docs/respuestas/Q-8.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7)
+4. «La niebla» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 11)
+5. «Que persigan» (Enemigos, chico; de docs/modulos/enemigos/estado.md, línea 7)
+6. «Los disparos» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 7)
+7. «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, mediano; de docs/modulos/armas/estado.md, línea 8): va después de «Recargar el arma», que todavía no está hecho.
+- «La luz» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): espera tu respuesta a Q-9.
+- «La lluvia» (Mapa, chico; de docs/modulos/mapa/estado.md, línea 8): espera a que la IA procese tu respuesta a Q-8.
+- «El río (después de la mira de Armas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 7): su frente está en pausa.
+- «Elegir juntos el dibujo» (Menú, chico; de docs/modulos/menu/estado.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+- «Un paso pelado» (Menú, sin tamaño; de docs/modulos/menu/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Guardar partidas» (Núcleo, grande; de docs/trabajo.md, línea 7): necesita algo de ti: su ruta no dice que la IA pueda hacerlo sola.
+

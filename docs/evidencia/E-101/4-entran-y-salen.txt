@@ -1,0 +1,49 @@
+=== Q-4 y Q-5 sin responder, R-3 abierto
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu comentario R-3: Más grande» (sin frente, chico; de docs/revision/R-3.md)
+2. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+3. «Los pasos al caminar» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 6)
+4. «Renombrar los archivos» (Núcleo, chico; de docs/trabajo.md, línea 3)
+5. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+6. «La niebla» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «Recargar el arma», que todavía no está hecho.
+- «Un paso sin tamaño» (Mapa, sin tamaño; de docs/modulos/mapa/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 6): su frente está en pausa.
+
+=== Se responde Q-4 y se deja R-4
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Tu respuesta a Q-4» (Armas, chico; de docs/respuestas/Q-4.md)
+2. «Tu comentario R-3: Más grande» (sin frente, chico; de docs/revision/R-3.md)
+3. «Tu comentario R-4: El botón más abajo» (sin frente, chico; de docs/revision/R-4.md)
+4. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+5. «Los pasos al caminar» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 6)
+6. «Renombrar los archivos» (Núcleo, chico; de docs/trabajo.md, línea 3)
+7. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+8. «La niebla» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «Recargar el arma», que todavía no está hecho.
+- «Un paso sin tamaño» (Mapa, sin tamaño; de docs/modulos/mapa/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 6): su frente está en pausa.
+
+=== Procesados: Q-4 sacada de las preguntas, R-3 cerrado y R-4 anotado
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Podría repartir, en este orden:
+1. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+2. «Los pasos al caminar» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 6)
+3. «Renombrar los archivos» (Núcleo, chico; de docs/trabajo.md, línea 3)
+4. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+5. «La niebla» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «Recargar el arma», que todavía no está hecho.
+- «Un paso sin tamaño» (Mapa, sin tamaño; de docs/modulos/mapa/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 6): su frente está en pausa.
+

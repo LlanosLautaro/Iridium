@@ -22,6 +22,7 @@ export type MotivoPaso =
   | 'pregunta'
   | 'respuesta'
   | 'depende'
+  | 'ya-paso'
   | 'orden'
   | 'hito'
   | 'visto-bueno'
@@ -104,6 +105,9 @@ export interface ListaPorRepartir {
 /** Lo que solo espera un rato: si además tiene un encargo o choca, eso explica más. */
 const PASAJEROS: ReadonlySet<MotivoRepartir> = new Set(['reciente', 'tamano', 'uso'])
 
+/** Que se usó hace poco va último: pedir la lista en el chat ya cuenta como usarlo, y taparía lo demás. */
+const DE_PASO: ReadonlySet<FrenoRepartir> = new Set(['en-uso', 'afuera'])
+
 const nombra = (e: Encargo, codigos: readonly string[]) =>
   codigos.some((c) => new RegExp(`\\b${c}\\b`).test(`${e.titulo}\n${e.lograr}`))
 
@@ -138,8 +142,10 @@ function porLosEncargos(
   if (s.copiasAjenas.some((x) => mismoProyecto(x.proyecto, proyecto) && clave(x.frente) === clave(c.carpeta)))
     return { motivo: 'copia-abierta' }
   const enMarcha = abiertos.filter((e) => ocupaLugar(e, s))
-  if (enMarcha.length === 0) return null
-  if (!c.toca) return { motivo: 'sin-toca' }
+  const [primero] = enMarcha
+  if (!primero) return null
+  // También uno detenido o que falló: lo que cambió sigue en su copia, sin juntar.
+  if (!c.toca) return { motivo: 'sin-toca', detalle: cual(primero) }
   for (const e of enMarcha) {
     const en = sePisan(e, { cambia: c.toca, entrega: [] }, s.deAUno)
     if (en.length) return { motivo: 'choca', detalle: `${cual(e)}: los dos cambian ${en.join(' y ')}` }
@@ -160,12 +166,13 @@ export function conLosEncargos(
   const abiertos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto) && !terminado(e))
   const freno: ListaPorRepartir['freno'] = estaFrenada(d, proyecto)
     ? { motivo: 'frenada' }
-    : (lista.freno ??
-      (!s.hayUso
+    : lista.freno && !DE_PASO.has(lista.freno.motivo)
+      ? lista.freno
+      : !s.hayUso
         ? { motivo: 'sin-uso' }
         : s.aLaVez - s.otrosTrabajando - s.respondiendo.size <= 0
           ? { motivo: 'lleno' }
-          : null))
+          : lista.freno
   const cosas = lista.cosas.map((c): CosaPorRepartir => {
     const suyo =
       c.motivo === null || PASAJEROS.has(c.motivo) ? porLosEncargos(c, abiertos, d, proyecto, s) : null
@@ -182,7 +189,9 @@ const POR_QUE: Record<MotivoRepartir, (detalle: string) => string> = {
   pausa: () => 'su frente está en pausa',
   pregunta: (q) => `espera tu respuesta a ${q}`,
   respuesta: (q) => `espera a que la IA procese tu respuesta a ${q}`,
-  depende: () => 'depende de algo que todavía no pasó',
+  depende: (que) =>
+    que ? `depende de otra cosa: ${que}` : 'depende de otra cosa, y su ruta no dice de cuál',
+  'ya-paso': (que) => `lo que esperaba ya pasó${que && ` (${que})`}; falta que la IA lo anote en su ruta`,
   orden: (antes) => `va después de «${antes}», que todavía no está hecho`,
   hito: (que) => `todavía no le toca: ${que}`,
   'visto-bueno': () => 'es tu visto bueno: lo das tú',
@@ -207,7 +216,8 @@ const POR_QUE: Record<MotivoRepartir, (detalle: string) => string> = {
   detenido: (e) => `detuviste su encargo: ${e}`,
   'copia-abierta': () => 'su frente ya trabaja aparte, en paralelo',
   choca: (e) => `se pisaría con ${e}, que no se puede mezclar`,
-  'sin-toca': () => 'su frente no dice qué archivos toca, y podría pisarse con lo que ya trabaja',
+  'sin-toca': (e) =>
+    `su frente no dice qué archivos toca, y podría pisarse con un encargo sin terminar: ${e}`,
   carpeta: (e) => `espera a que ${e} deje libre la carpeta del proyecto`,
   reciente: () => 'ya se intentó hace poco y no quedó hecho',
   tamano: () => 'elegiste que no avance solo con trabajos de ese tamaño',

@@ -32,7 +32,17 @@ import {
   type PasoLeido,
 } from '../core/mapa'
 import type { MotivoPaso, PasoMirado } from '../core/repartir'
-import { leerRuta, listasDelMapa, origenDeFrente, type PasoRuta, textoSinCodigos } from '../core/ruta'
+import {
+  esperaDeDepende,
+  iteracionesHechas,
+  leerRuta,
+  listasDelMapa,
+  motivoDeDepende,
+  origenDeFrente,
+  type PasoRuta,
+  type RutaLeida,
+  textoSinCodigos,
+} from '../core/ruta'
 import {
   construyeAntes,
   esVistoBueno,
@@ -460,6 +470,7 @@ export function pasosMirados(
   // Antes de operación (T-165): primero los pasos de la ruta del hito en curso, que cuenta como el frente en curso.
   if (conHitos(tipo)) r.push(...pasosDelHitoEnCurso(d, estado, esperas, proyecto))
   const hito = conHitos(tipo) ? hitoDelProyecto(estado) : null
+  const trabajos = new Map(leerTrabajo(d.texto(TRABAJO) ?? '').items.map((i) => [i.codigo, i]))
   for (const f of mapa.frentes) {
     if (f.error) continue
     const texto = d.texto(f.documento)
@@ -475,13 +486,14 @@ export function pasosMirados(
           : null
     const fecha = leerGuia(texto)?.actualizado
     const actualizado = fecha ? new Date(`${fecha}T00:00:00`).getTime() : null
+    const depende = queEspera(texto, ruta, trabajos, hito)
     // La ruta va en orden (D-243): del camino solo entra el primer paso que se puede tomar, con sus ramas; si no, lo
     // chico (la calidad, al final) se tomaría antes que lo mediano que tiene que estar hecho primero.
     mirarCamino(
       ruta.pasos,
       (p) =>
         delFrente ??
-        porQueNoSePuede(p, p.preguntas, esperas) ??
+        porQueNoSePuede(p, p.preguntas, esperas, depende) ??
         (construyeAntes(p, hito)
           ? { motivo: 'hito', detalle: 'construye, y eso empieza en el hito 7' }
           : null),
@@ -492,7 +504,7 @@ export function pasosMirados(
             proyecto: proyecto.nombre,
             frente: f.nombre,
             carpeta: f.clave,
-            texto: p.texto,
+            texto: sinLoQueEspera(p),
             tamano: p.tamano,
             linea: p.linea,
             enCurso: f.estado === 'en curso',
@@ -535,18 +547,54 @@ type PorQuePaso = Pick<PasoMirado, 'detalle'> & { motivo: MotivoPaso }
 
 /** Por qué un paso sin hacer no lo puede tomar el avance solo, por lo que dice su línea; null si puede. */
 function porQueNoSePuede(
-  p: { sola: boolean; tamano: TamanoPaso | null; depende?: boolean },
+  p: PasoRuta | { sola: boolean; tamano: TamanoPaso | null },
   nombra: readonly string[],
   e: Esperas,
+  /** Qué espera un paso `depende` (`queEspera`); un trabajo del Núcleo no lleva esa marca. */
+  depende?: (p: PasoRuta) => PorQuePaso,
 ): PorQuePaso | null {
   const abierta = nombra.find((q) => e.abiertas.has(q))
   if (abierta) return { motivo: 'pregunta', detalle: abierta }
   const sinProcesar = nombra.find((q) => e.sinProcesar.has(q))
   if (sinProcesar) return { motivo: 'respuesta', detalle: sinProcesar }
-  if (!p.sola && p.depende) return { motivo: 'depende' }
+  if (!p.sola && 'depende' in p && p.depende) return depende?.(p) ?? { motivo: 'depende' }
   if (!p.tamano) return { motivo: 'sin-tamano' }
   return p.sola ? null : { motivo: 'no-sola' }
 }
+
+/**
+ * Qué espera cada paso `depende` de una ruta, con el título de los trabajos que nombra. Si ya pasó, lo dice: con la
+ * misma cuenta que el control (D-361) para lo hecho, y la de la revisión (T-165) para el hito que ya llegó.
+ */
+function queEspera(
+  texto: string,
+  ruta: RutaLeida,
+  trabajos: ReadonlyMap<string, { titulo: string; estado: string | null }>,
+  hito: number | null,
+): (p: PasoRuta) => PorQuePaso {
+  const lineas = texto.split(/\r?\n/)
+  const hechas = iteracionesHechas(ruta, lineas)
+  const listo = (c: string) => {
+    const estado = trabajos.get(c)?.estado
+    return c.startsWith('T-') ? estado === 'hecho' || estado === 'descartado' : hechas.has(c)
+  }
+  return (p) => {
+    const linea = lineas[p.linea - 1] ?? ''
+    const espera = esperaDeDepende(linea)
+    const suHito = hitoQueEspera(p.texto)
+    const yaPaso =
+      espera.length > 0 ? espera.every(listo) : suHito !== null && hito !== null && hito >= suHito
+    const detalle = motivoDeDepende(linea).replace(/\bT-\d+\b/g, (c) => {
+      const titulo = trabajos.get(c)?.titulo
+      return titulo ? `${c} «${titulo}»` : c
+    })
+    return { motivo: yaPaso ? 'ya-paso' : 'depende', ...(detalle ? { detalle } : {}) }
+  }
+}
+
+/** El texto de un paso; en uno `depende`, sin el paréntesis con lo que espera, que va en su motivo. */
+const sinLoQueEspera = (p: PasoRuta) =>
+  (p.depende && !p.sola ? p.texto.replace(/\s*\([^()]*\)\s*$/, '') : p.texto) || p.texto
 
 const codigosDe = (p: PasoRuta) => [...p.trabajo, ...(p.iteracion ? [p.iteracion] : [])]
 
@@ -605,12 +653,15 @@ function pasosDelHitoEnCurso(
   proyecto: { ruta: string; nombre: string },
 ): PasoMirado[] {
   const r: PasoMirado[] = []
+  const trabajos = new Map(leerTrabajo(d.texto(TRABAJO) ?? '').items.map((i) => [i.codigo, i]))
   for (const h of rutasDeHitos(d, estado)) {
     if (!h.ruta) continue
+    const depende = queEspera(d.texto(h.documento) ?? '', h.ruta, trabajos, hitoDelProyecto(estado))
     mirarCamino(
       h.ruta.pasos,
       // El visto bueno del portón nunca, aunque diga `sola` por error (el control lo marca): es del usuario.
-      (p) => (esVistoBueno(p.texto) ? { motivo: 'visto-bueno' } : porQueNoSePuede(p, p.preguntas, esperas)),
+      (p) =>
+        esVistoBueno(p.texto) ? { motivo: 'visto-bueno' } : porQueNoSePuede(p, p.preguntas, esperas, depende),
       (p, porque) =>
         r.push({
           paso: {
@@ -618,7 +669,7 @@ function pasosDelHitoEnCurso(
             proyecto: proyecto.nombre,
             frente: `Hito ${h.numero} — ${h.nombre}`,
             carpeta: '',
-            texto: `${p.texto} (hito ${h.numero})`,
+            texto: `${sinLoQueEspera(p)} (hito ${h.numero})`,
             tamano: p.tamano,
             linea: p.linea,
             enCurso: true,

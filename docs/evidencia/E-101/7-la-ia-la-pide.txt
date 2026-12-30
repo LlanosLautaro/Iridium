@@ -1,0 +1,60 @@
+=== Lo que ve la IA del proyecto (tools/list)
+{
+ "name": "frentes_ver",
+ "title": "Ver los encargos y los turnos",
+ "description": "Los encargos abiertos de este proyecto, qué espera cada uno, quién tiene la carpeta, el motor y las pruebas, los últimos que terminaron con su resumen y los nombres de los frentes. Mírala antes de dejar un encargo. Con `repartir`, en su lugar, lo que Iridium podría repartir solo y por qué no lo demás: úsala si el usuario pregunta qué se podría hacer sin él o por qué algo no avanza.",
+ "inputSchema": {
+  "type": "object",
+  "properties": {
+   "repartir": {
+    "type": "boolean",
+    "description": "Con true, la lista de lo que se podría repartir. No reparte nada."
+   }
+  },
+  "additionalProperties": false
+ },
+ "annotations": {
+  "readOnlyHint": true,
+  "openWorldHint": false
+ }
+}
+
+=== Avance solo apagado en Ajustes: lo que contesta
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: el avance solo está apagado en Ajustes. Cuando eso pase, iría en este orden:
+1. «Tu respuesta a Q-4» (Armas, chico; de docs/respuestas/Q-4.md)
+2. «Tu respuesta a Q-5» (sin frente, chico; de docs/respuestas/Q-5.md)
+3. «Tu comentario R-3: Más grande» (sin frente, chico; de docs/revision/R-3.md)
+4. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+5. «Los pasos al caminar» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 6)
+6. «Renombrar los archivos» (Núcleo, chico; de docs/trabajo.md, línea 3)
+7. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+8. «La niebla» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «Recargar el arma», que todavía no está hecho.
+- «Un paso sin tamaño» (Mapa, sin tamaño; de docs/modulos/mapa/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 6): su frente está en pausa.
+
+=== La IA de un frente (no es el chat del proyecto) la pide
+{"code":-32602,"message":"No hay una herramienta «frentes_ver»"}
+
+=== El usuario acaba de escribirle al chat y la IA pide la lista mientras responde
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: usaste este proyecto hace menos de 10 minutos. Cuando eso pase, iría en este orden:
+1. «Tu respuesta a Q-4» (Armas, chico; de docs/respuestas/Q-4.md)
+2. «Tu respuesta a Q-5» (sin frente, chico; de docs/respuestas/Q-5.md)
+3. «Tu comentario R-3: Más grande» (sin frente, chico; de docs/revision/R-3.md)
+4. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+5. «Los pasos al caminar» (Sonido, chico; de docs/modulos/sonido/estado.md, línea 6)
+6. «Renombrar los archivos» (Núcleo, chico; de docs/trabajo.md, línea 3)
+7. «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 6)
+8. «La niebla» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 6)
+
+Lo que queda afuera y por qué:
+- «La mira» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): va después de «Recargar el arma», que todavía no está hecho.
+- «Un paso sin tamaño» (Mapa, sin tamaño; de docs/modulos/mapa/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Vender» (Tienda, chico; de docs/modulos/tienda/estado.md, línea 6): su frente está en pausa.
+

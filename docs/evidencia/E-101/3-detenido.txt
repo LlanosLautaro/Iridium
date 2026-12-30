@@ -1,0 +1,15 @@
+=== Se detiene el único encargo; 8 segundos después (estado frenado, usuario), sin nadie trabajando
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: usaste este proyecto hace menos de 10 minutos. Cuando eso pase, iría en este orden:
+1. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+2. «Guardar partidas» (Núcleo, mediano; de docs/trabajo.md, línea 7)
+
+Lo que queda afuera y por qué:
+- «Recargar el arma» (Armas, chico; de docs/modulos/armas/estado.md, línea 7): detuviste su encargo: E-1 «Lo de armas».
+- «Los créditos» (Final, chico; de docs/modulos/final/estado.md, línea 6): su frente no dice qué archivos toca, y podría pisarse con lo que ya trabaja.
+- «El río (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 7): depende de algo que todavía no pasó.
+- «El puente (después de)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 8): depende de algo que todavía no pasó.
+- «El faro (después de guardar partidas)» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 9): depende de algo que todavía no pasó.
+- «La isla que va después del faro» (Mapa, mediano; de docs/modulos/mapa/estado.md, línea 10): depende de algo que todavía no pasó.
+

@@ -71,11 +71,31 @@ export function marcasDe(texto: string): {
  * un `depende` que espera algo que ya se hizo (D-361).
  */
 export function esperaDeDepende(texto: string): string[] {
+  return (motivoDeDepende(texto).match(CODIGO) ?? []).filter((c) =>
+    /^(?:T-\d+|[A-Z]{1,3}-I\d+|I-\d+)$/.test(c),
+  )
+}
+
+/** Lo que dice un paso `depende` después de la marca, con sus códigos y sin otras marcas: «después de T-259». */
+export function motivoDeDepende(texto: string): string {
   const dentro = finalDe(textoPlano(texto))?.dentro ?? ''
   const m = /(?:^|[\s,;·])depende(?=$|[\s,;·])/.exec(dentro)
-  if (!m) return []
-  const motivo = dentro.slice(m.index + m[0].length)
-  return (motivo.match(CODIGO) ?? []).filter((c) => /^(?:T-\d+|[A-Z]{1,3}-I\d+|I-\d+)$/.test(c))
+  if (!m) return ''
+  return dentro
+    .slice(m.index + m[0].length)
+    .split(/\s*[,;·]\s*/)
+    .filter((p) => p && !MARCA.test(p))
+    .join(', ')
+}
+
+/** Las iteraciones de los pasos hechos de una ruta: lo que un `depende` de ese frente ya no espera (D-361). */
+export function iteracionesHechas(ruta: RutaLeida, lineas: readonly string[]): Set<string> {
+  const todos = (ps: PasoRuta[]): PasoRuta[] => ps.flatMap((p) => [p, ...todos(p.ramas)])
+  return new Set(
+    todos(ruta.pasos)
+      .filter((p) => p.marca === 'hecho')
+      .flatMap((p) => (lineas[p.linea - 1] ?? '').match(/\b(?:[A-Z]{1,3}-I\d+|I-\d+)\b/g) ?? []),
+  )
 }
 
 /** Las palabras del paréntesis final que parecen una marca mal escrita (`chica`, `solo`, `Mediano`…). */

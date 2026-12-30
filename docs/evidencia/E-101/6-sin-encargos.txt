@@ -1,0 +1,9 @@
+=== Herramientas de Alfa antes de prender los encargos
+biblioteca_buscar, biblioteca_leer, biblioteca_guardar, revisar_formatos, anotar_pregunta, anotar_trabajo, anotar_decision, pedir_a_iridium, enlaces_buscar, enlace_ficha, enlace_marcar, informe_avance
+
+=== Pedir la lista igual
+{"code":-32602,"message":"No hay una herramienta «frentes_ver»"}
+
+=== Prendido en Alfa y no en Beta: Beta
+{"code":-32602,"message":"No hay una herramienta «frentes_ver»"}
+

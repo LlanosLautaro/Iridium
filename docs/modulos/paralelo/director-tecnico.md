@@ -40,13 +40,16 @@ La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué
 
 | Mira | Dice |
 |---|---|
-| Sus documentos | espera una `Q-n` o que se procese su respuesta, depende, va después de otro paso, su frente está en pausa, no le toca todavía por el hito, es tu visto bueno, le falta el tamaño, necesita algo de ti |
+| Sus documentos | espera una `Q-n` o que se procese su respuesta, depende de otra cosa (o eso ya pasó y falta anotarlo), va después de otro paso, su frente está en pausa, no le toca todavía por el hito, es tu visto bueno, le falta el tamaño, necesita algo de ti |
 | Los encargos | ya tiene uno, falló dos veces, lo detuviste, su frente trabaja aparte, choca con lo que trabaja, no dice qué toca, espera la carpeta |
 | El uso | no entra en lo que queda, ese tamaño no lo elegiste, se intentó hace poco |
 | Lo que frena a todo | la cola frenada, el avance solo apagado, el horario, usas el proyecto, una versión nueva, sin uso, sin sesión, sin lugar, apagar al terminar |
 
 **Lo que hay que saber**
 - **Un frente con un encargo abierto queda afuera entero:** los encargos no se enlazan con los pasos de la ruta. Una respuesta, un comentario o un trabajo del Núcleo queda afuera si un encargo lo nombra en su título o en lo que hay que lograr.
+- **Lo que un paso `depende` espera** se dice con el título del trabajo que nombra. Si ya pasó, se dice eso (`ya-paso`), con la misma cuenta que el control de formatos (`core/ruta.ts` › `iteracionesHechas`).
+- **Un frente sin `Toca:` espera también a un encargo detenido o que falló:** lo que cambió sigue en su copia, sin juntar.
+- **Que se usó el proyecto hace poco se mira al final:** pedir la lista en el chat ya cuenta como usarlo, y taparía los demás frenos.
 - **Un comentario no dice su frente.** Se lo pone si el archivo que señala lo toca uno solo; si no, va «sin frente».
 - **Solo mira:** no lee el uso de nuevo, no pone la cola en marcha y no anota nada.
 
