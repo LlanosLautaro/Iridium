@@ -8,16 +8,23 @@ import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto.ts'
 /** Las entradas que viajan con la app: la semilla de la carpeta Biblioteca de cada PC. */
 export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/biblioteca'
 
+/** El texto de un enlace que es la licencia y no el título de algo. */
+const SOLO_LICENCIA =
+  /^(?:(?:con |bajo |sin )?licen(?:cia|se)\s*)?(?:(?:the\s+)?(?:MIT|ISC|Apache|[AL]?GPL|BSD|MPL|EPL|CC0|CC[ -]BY|OFL|zlib|Unlicense|Creative Commons|dominio público|public domain|propia)(?:[ .-]*(?:\d[\d.]*|Clause|BY|SA|NC|ND|International|or later))*)?(?:\s+licen(?:se|cia))?$/i
 /**
  * Si la fuente dice la licencia de lo de afuera, con esa palabra o por su nombre: «(MIT)». Del MIT también es una
  * universidad: «Curso del MIT», o un enlace a ella, no dice ninguna.
  */
 function diceLicencia(fuente: string): boolean {
   if (/creativecommons\.org/i.test(fuente)) return true
-  // Lo que dice una dirección (`…/licencias-de-musica`) no es la licencia de lo que se tomó de ahí.
-  const sinEnlaces = fuente.replace(/https?:\/\/[^\s),]+/g, ' ')
+  // Lo que dice una dirección (`…/licencias-de-musica`) o el título de lo de afuera («La licencia de tu juego») no es la
+  // licencia de lo que se tomó de ahí; un enlace que es la licencia (`[CC BY 4.0](…)`, `[licencia MIT](…)`), sí.
+  const sinEnlaces = fuente
+    .replace(/\[([^\]]*)\]\(https?:[^)]*\)/g, (_, t: string) => (SOLO_LICENCIA.test(t.trim()) ? t : ' '))
+    .replace(/«[^»]*»|“[^”]*”/g, (t) => (SOLO_LICENCIA.test(t.slice(1, -1).trim()) ? t : ' '))
+    .replace(/https?:\/\/[^\s),]+/g, ' ')
   if (
-    /(?<!\p{L})licen(?:cia|[cs]ed?|sing)(?!\p{L})|dominio público|public domain|copyright|©|todos los derechos|creative commons|unlicense/iu.test(
+    /(?<!\p{L})(?:sin|con|bajo) licencia(?!\p{L})|(?<!\p{L})licen(?:cia|[cs]ed?)(?!\p{L}|\s+(?:y|para|en|guide|for|de\s+(?:tu|un|una|los|las))(?!\p{L}))|dominio público|public domain|copyright|©|todos los derechos|creative commons|unlicense/iu.test(
       sinEnlaces,
     )
   )

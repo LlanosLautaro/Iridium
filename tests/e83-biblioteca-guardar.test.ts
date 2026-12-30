@@ -434,6 +434,9 @@ describe('biblioteca_guardar', () => {
       'Apache 2.0',
       'licencia propia',
       'sin licencia',
+      '[CC BY 4.0](https://ejemplo.com/licencia)',
+      '[licencia MIT](https://ejemplo.com/licencia)',
+      'sin licencia para copiar',
     ].entries()) {
       const r = await con(`https://ejemplo.com/niebla ${l} · sin probar`, `niebla-${i}`)
       expect(r.ok, r.texto).toBe(true)
@@ -444,6 +447,11 @@ describe('biblioteca_guardar', () => {
       'https://ejemplo.com/licencias-de-musica',
       '[Licencias de música](https://ejemplo.com/x)',
       'Cómo licenciar un juego, https://ejemplo.com/x',
+      '[La licencia de tu juego](https://ejemplo.com/x)',
+      '[Licensing music](https://ejemplo.com/x)',
+      '[GPL explicada](https://ejemplo.com/x)',
+      '«Copyright para músicos», https://ejemplo.com/x',
+      'Licencia y derechos en los juegos, https://ejemplo.com/x',
       'MIT OpenCourseWare (https://ocw.mit.edu/x), MIT',
     ])
       expect((await con(`${f} · sin probar`, 'niebla')).texto).toContain('le falta la licencia')

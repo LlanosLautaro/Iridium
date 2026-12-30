@@ -1669,9 +1669,10 @@ También el texto de las ideas de la IA (ronda 7, T-316): se ven las comillas in
 Hecho el 2026-12-22: la nota, el texto de la IA, su recomendación y los comentarios se leen con su formato; las marcas aparecen solo en el párrafo donde escribes. Con la idea abierta, el título sale una sola vez, en la nota, donde se edita. Leer no cambia el archivo.
 
 ## T-313 — Que los enlaces muestren su nombre y no su dirección
-Estado: pendiente · Idea: IA · Fecha: 2026-12-22 · Frente: Enlaces · Origen: T-308
+Estado: hecho · Idea: IA · Fecha: 2026-12-22 · Frente: Enlaces · Origen: T-308
 Evaluada el 2026-12-22: chica, del frente Enlaces. Los 183 que llegaron del plugin no tienen título, porque Iridium solo lo busca al anotar uno nuevo: la lista son direcciones y hay que abrir cada una para saber qué es. Haría falta pedirle el título a cada sitio, de a pocos y una sola vez, al abrir Enlaces; el que no lo da queda como está. Va sola.
 Recomendación: aprobar — es lo que más cuesta al mirar la lista, y no gasta uso de la IA: solo entra una vez a cada sitio que ya guardaste.
+Hecho el 2026-12-30: al abrir Enlaces, los que no tienen nombre lo van mostrando solos, de a pocos y sin que la lista se mueva bajo el mouse. El sitio que no lo da queda con su dirección y no se le vuelve a pedir; sin internet, se prueba la próxima vez que entres. Lo que escribiste tú no cambia, y no gasta uso de la IA.
 
 ## T-315 — Volver a mirar el uso continuo de la PC
 Estado: nueva · Idea: IA · Fecha: 2026-12-22 · Origen: T-276
@@ -2216,3 +2217,4 @@ Lo contaste en el chat el 2026-12-30: la IA nombra un script y tienes que ir a b
 ## T-401 — Cada pregunta trae lo que hace falta
 Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
+En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). La diseña E-161, con maquetas para aprobar.
