@@ -20,7 +20,7 @@ Es una parte de `juegos/mundos.md`, la página general.
 | Dos o tres situaciones por lugar (intacto, saqueado, ocupado) | Cuál toca |
 | Las reglas: qué va cerca de qué | El relieve, la vegetación y los caminos |
 
-Cómo se diseña un mapa (el ritmo, orientarse, el combate, los bordes) está en `juegos/mapas.md`; que las montañas, los ríos, los bosques y los pueblos se crean, en `juegos/generar-mundos.md`.
+Cómo se diseña un mapa (el ritmo, orientarse, el combate, los bordes) está en `juegos/mapas.md`; que las montañas, los ríos, los bosques y los pueblos se crean, en `juegos/generar-mundos.md`; qué hace esa gente durante el día, en `juegos/vida-diaria-de-los-personajes.md`.
 
 ## El orden en que se arma
 1. El relieve y el borde, con un motivo para no pasar (un río, un barranco).
