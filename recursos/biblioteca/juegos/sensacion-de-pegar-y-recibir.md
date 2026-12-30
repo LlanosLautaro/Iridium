@@ -49,12 +49,12 @@ El cuchillo y el hacha en un juego realista, y recibir un tiro paso a paso, est�
 | Espadazo de Link a una mano, *Ocarina of Time* (1998, acción en tercera persona, 20 por segundo) | 1 | Del cuadro 1 al 4 | Otra animación, sin medir | **código** reconstruido ([z_player.c](https://github.com/zeldaret/oot/blob/main/src/overlays/actors/ovl_player_actor/z_player.c)) |
 | Remate a dos manos de Link | 1 | Del 1 al 7 | Igual | el mismo |
 | Ataque corto de Hornet, jefe de *Hollow Knight* (plataformas, contado a 30) | 15 | 10 | 10 | **comunidad** ([análisis de GDKeys](https://gdkeys.com/keys-to-combat-design-1-anatomy-of-an-attack/)) |
-| Puñetazo de *DOOM* (1993), primera persona, 35 pasos por segundo | 4 (0,11 s) | 1 | 18; apretado, uno cada 17 (0,49 s) | **código** ([estados](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/info.c)); cuenta nuestra |
+| Puñetazo de *DOOM* (1993), primera persona, 35 pasos por segundo | 4 (0,11 s) | Un instante | 18; apretado, uno cada 17 (0,49 s) | **código** ([estados](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/info.c)); cuenta nuestra |
 | Barreta de *Half-Life*, primera persona | 0 | Al apretar; la marca, 0,2 s después | 0,25 s si pega, **0,5 s si erra** | **código** ([crowbar.cpp](https://github.com/ValveSoftware/halflife/blob/master/dlls/crowbar.cpp)) |
 
 - Los números sin unidad son cuadros de cada juego. La preparación de *Street Fighter 6* es cuenta nuestra: los cuadros antes del primero que toca.
 - **Lo que enseña la tabla:** en *Street Fighter 6*, más fuerte es más lento en preparar y volver; errar puede costar más (la barreta, el puño medio).
-- El que juega en *Hollow Knight* pega casi sin preparación ni vuelta, según el mismo análisis: un héroe de plataformas suele ir mucho más rápido que un jefe.
+- El que juega en *Hollow Knight* pega casi sin preparación ni vuelta, según el mismo análisis: un héroe de plataformas suele ir mucho más rápido que un jefe (**deducción**).
 
 ## La pausa al golpear
 El que la diseña en *Super Smash Bros.*, Masahiro Sakurai, la explica así ([su columna, traducida](https://sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/), **equipo**):
