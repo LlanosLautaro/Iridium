@@ -10,7 +10,7 @@
 [Una o dos frases]
 
 ## Ruta
-- [ ] [El primer paso concreto, en palabras del usuario: «Tres lluvias para comparar»] (mediano, sola)
+- [ ] [El primer paso concreto, en palabras del usuario: «Tres lluvias para comparar»] (CL-I1, mediano, sola)
 - [ ] [El siguiente]
 
 ## Lo hecho

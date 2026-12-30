@@ -48,8 +48,8 @@ Del hito 1 al 9, el documento del hito en curso (`03-investigacion.md`, `04-ux.m
 - [ ] Las historias de usuario de lo Must (mediano, sola)
 - [ ] Los flujos principales y sus errores (mediano, sola)
   - [ ] Investigar cómo resuelven el vacío otras apps parecidas (chico, sola)
-- [ ] Las maquetas de cada pantalla principal, con la dirección provisional (Q-13, grande)
-- [ ] Repasar con vos los flujos y las maquetas (chico, depende; cuando estén las maquetas)
+- [ ] Las maquetas de cada pantalla principal, con la dirección provisional (UX-I1, Q-13, grande)
+- [ ] Repasar con vos los flujos y las maquetas (chico, depende; cuando estén las maquetas, UX-I1)
 - [ ] El visto bueno del portón
 ```
 
