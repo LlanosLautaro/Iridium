@@ -16,6 +16,7 @@
 - **Basta que se vea bien desde donde se mira.** Desde otro lado puede estar roto.
 - **Un arma es una lista de acciones** (sacar, guardar, apuntar, disparar, recargar, revisar), y cada una tiene que poder cortarse de alguna manera.
 - **El juego manda sobre las reglas; la animación avisa** el momento en que pasa cada cosa.
+- **Dos palabras de toda la página:** un **cuadro** es cada una de las imágenes que se muestran, decenas por segundo; una **mezcla** es el paso gradual de una animación a otra, o dos a la vez.
 
 ## La mano por dentro
 Una mano tiene [27 huesos](https://en.wikipedia.org/wiki/Hand): los de la muñeca, los de la palma y los de los dedos. Quitando las articulaciones de la base de la palma, quedan [15, con más de 20 formas independientes de moverse](https://www.eng.yale.edu/grablab/pubs/Feix_THMS2016.pdf) (**grados de libertad**: cada una es un número que alguien o algo tiene que decidir). Por eso animar dedos a mano es lento.
@@ -30,7 +31,7 @@ Una mano tiene [27 huesos](https://en.wikipedia.org/wiki/Hand): los de la muñec
 **Deducción:** la mano no se anima sola. El codo y el hombro dicen de dónde viene, y un antebrazo que no gira se nota ([cómo se arman esos huesos](juegos/esqueletos-y-animaciones.md)).
 
 ## Las formas de agarrar
-Napier separó en 1956 el agarre **de fuerza** (la mano envuelve: un martillo) del **de precisión** (con las puntas: una llave), [como lo recoge esta revisión](https://www.eng.yale.edu/grablab/pubs/Feix_THMS2016.pdf). Una clasificación posterior reunió las anteriores en [33 agarres de una mano, quietos](https://www.eng.yale.edu/grablab/pubs/Feix_THMS2016.pdf), y conservó una clase intermedia que otros habían sumado. También mira **contra qué aprieta** la mano:
+Napier separó en 1956 el agarre **de fuerza** (la mano envuelve: un martillo) del **de precisión** (con las puntas: una aguja), [como lo recoge esta revisión](https://www.eng.yale.edu/grablab/pubs/Feix_THMS2016.pdf). Una clasificación posterior reunió las anteriores en [33 agarres de una mano, quietos](https://www.eng.yale.edu/grablab/pubs/Feix_THMS2016.pdf), y conservó una clase intermedia que otros habían sumado. También mira **contra qué aprieta** la mano:
 
 | Se aprieta con | Ejemplo (deducción) |
 |---|---|
@@ -67,14 +68,14 @@ Esa lista deja fuera las dos manos a la vez, el objeto que se mueve dentro de lo
 ## A mano, capturado o por reglas
 | De dónde sale | Sirve para | Ejemplo |
 |---|---|---|
-| **A mano, pose por pose** | Exagerar y marcar el ritmo | *Call of Duty: Modern Warfare* (2019): según la prensa, recargas y apuntado [sin captura o casi](https://gamesradar.com/call-of-duty-modern-warfare-animation-director-details-the-reboots-slick-gun-animations), con libertad para el ritmo |
+| **A mano, pose por pose** | Exagerar y marcar el ritmo | *Call of Duty: Modern Warfare* (2019): según la prensa, recargas y apuntado casi o del todo sin **captura de movimiento** (grabar a una persona), [hechos a mano](https://gamesradar.com/call-of-duty-modern-warfare-animation-director-details-the-reboots-slick-gun-animations), con libertad para el ritmo |
 | **Dibujado cuadro por cuadro** | Estilo marcado en 2D | *Metal Slug*: su artista cuenta que un programador le pedía [dejar de dibujar animaciones largas porque el juego se ponía lento](https://automaton-media.com/en/news/metal-slug-artist-akio-says-his-elaborate-pixel-animations-made-his-programmers-want-to-rip-their-hair-out-but-it-was-so-worth-it/) |
-| **Fotografiado** | Objetos con volumen sin modelar en 3D | *Doom* (1993): las armas eran [juguetes, y el brazo que las sostiene, el de Kevin Cloud](https://en.wikipedia.org/wiki/Development_of_Doom), del equipo |
+| **Fotografiado** | Objetos con volumen sin modelar en 3D | *Doom* (1993), según Wikipedia: las armas eran [juguetes, y el brazo que las sostiene, el de Kevin Cloud](https://en.wikipedia.org/wiki/Development_of_Doom), uno de sus artistas |
 | **3D pasado a 2D** | Cambiar rápido | *Dead Cells*: [3D dibujado como píxeles](https://www.gamedeveloper.com/design/designing-each-of-the-50-weapons-in-i-dead-cells-i-to-feel-distinctive) (› Armas blancas) |
 | **Por reglas** (*procedural*: el programa lo calcula) | Lo que depende de dónde y cuándo | El hacha de *God of War* [se sacude por código 0,1 segundos](https://www.gamedeveloper.com/design/recalling-the-leviathan-axe) antes de salir de donde quedó clavada |
 | **Capturado del jugador** | Realidad virtual: la mano es la suya | *Half-Life: Alyx* (abajo) |
 
-**Deducción:** la captura de movimiento (grabar a una persona) da brazos creíbles pero pide retoque en los dedos; lo general, en [La animación](juegos/animacion.md) › De dónde sale el movimiento.
+**Deducción:** la captura de movimiento da brazos creíbles pero pide retoque en los dedos; lo general, en [La animación](juegos/animacion.md) › De dónde sale el movimiento.
 
 ## Según cómo se mira
 | Vista | Qué manda | Ejemplo |
@@ -89,6 +90,8 @@ Esa lista deja fuera las dos manos a la vez, el objeto que se mueve dentro de lo
 - **Seguir las manos sin mandos** falla cuando una [tapa a la otra o sale de la vista de las cámaras](https://developers.meta.com/horizon/design/hands-limitations-mitigations/): hay que decidir qué pasa con lo que se sostenía.
 
 ## Un arma y sus manos
+Qué tiene que lograr cada acción y qué decidir es **deducción**, salvo lo que lleva enlace.
+
 | Acción | Qué tiene que lograr | Qué decidir |
 |---|---|---|
 | **Sacar** | Que se sepa qué arma es | Cuánto tarda en poder usarse |
@@ -96,13 +99,13 @@ Esa lista deja fuera las dos manos a la vez, el objeto que se mueve dentro de lo
 | **Quieta** | Que se vea viva | Variantes. El director de animación de *Modern Warfare* llama [«quieto activo»](https://blog.activision.com/call-of-duty/2019-07/Modern-Warfare-Initial-Intel-Detailing-Advancements-in-Animation-and-Authenticity) a movimientos cortos de músculo en lugar de un balanceo |
 | **Apuntar** | Que la mira y el tiro coincidan | Si se puede recargar apuntando: ese juego lo sumó y [necesitó animaciones nuevas](https://gamesradar.com/call-of-duty-modern-warfare-animation-director-details-the-reboots-slick-gun-animations) |
 | **Disparar** | Fuerza | En *Halo 2* la de primera persona [comparte el tiempo con la de tercera](https://learn.microsoft.com/en-us/halo-master-chief-collection/h2/art/animation/animationsfpanims) |
-| **Recargar** | Que se entienda qué falta | Con bala o vacía (son dos animaciones) y qué pasa si se corta |
+| **Recargar** | Que se entienda qué falta | Con bala o vacía (suelen ser dos animaciones) y qué pasa si se corta |
 | **Revisar** (mirar el arma) | Carácter, información | Que ceda enseguida ante cualquier orden (deducción) |
 
-**Lo que cuesta.** Un animador de *Call of Duty* contó que [el 75 % o más del tiempo de animar un arma se iba en las recargas](https://www.pcgamer.com/informative-infinity-ward-animator-talks-fps-design-animations), y que antes de animar el arma pasa por quien la modela y quien le pone huesos. En *Halo 2* la lista base de un arma son unos [quince archivos](https://learn.microsoft.com/en-us/halo-master-chief-collection/h2/art/animation/animationsfpanims), con dos recargas (llena y vacía).
+**Lo que cuesta.** Un animador de *Call of Duty* contó que [el 75 % o más del tiempo de animar un arma se iba en las recargas](https://www.pcgamer.com/informative-infinity-ward-animator-talks-fps-design-animations), y que antes de animar el arma pasa por quien la modela y quien le pone huesos. En *Halo 2* la lista base de un arma son unos [quince archivos](https://learn.microsoft.com/en-us/halo-master-chief-collection/h2/art/animation/animationsfpanims), con dos recargas (llena y vacía; la documentación anota que la vacía reusa la animación de la llena).
 
 ### Qué compone una recarga y por qué se cambia
-El tiempo es la suma de lo que se ve (bajar el arma, sacar, traer, poner, accionar el cerrojo si quedó vacía, volver a sostener) y lo importante no es la suma sino **en qué momento cuentan las balas** y **desde cuándo se puede hacer otra cosa**. Las etapas, en [Manos y armas](juegos/manos-y-armas.md) › 6. Por qué se alejan de la realidad:
+El tiempo es la suma de lo que se ve (bajar el arma, sacar, traer, poner, accionar el cerrojo si quedó vacía, volver a sostener) y (**deducción**) lo importante no es la suma sino **en qué momento cuentan las balas** y **desde cuándo se puede hacer otra cosa**. Las etapas, en [Manos y armas](juegos/manos-y-armas.md) › 6. Por qué se alejan de la realidad:
 
 | Motivo | Caso |
 |---|---|
@@ -115,7 +118,7 @@ El tiempo es la suma de lo que se ve (bajar el arma, sacar, traer, poner, accion
 | Que sea el juego | *Receiver* pide una tecla por paso: llenar el cargador, meterlo, correr la corredera y quitar el seguro. Una nota de prensa calculó [unos 30 segundos](https://www.vice.com/en/article/video-game-guns-get-everything-wrong-038) para empezar |
 
 ### Cortar una acción a la mitad
-- **Decidirlo al diseñarla,** no después: desde qué cuadro se puede y adónde vuelven las manos.
+- **Decidirlo al diseñarla,** no después ([Esqueletos y animaciones](juegos/esqueletos-y-animaciones.md) › 9): desde qué cuadro se puede y adónde vuelven las manos.
 - *Halo 2* trae, para los dos primeros golpes de una cadena de tres, [un regreso rápido aparte por si se interrumpe](https://learn.microsoft.com/en-us/halo-master-chief-collection/h2/art/animation/animationsfpanims).
 - En *God of War* la primera versión de llamar el hacha [dejaba quieto al jugador](https://www.gamedeveloper.com/design/recalling-the-leviathan-axe); la pasaron a una animación **aditiva** (que se suma encima de la que ya corre) para poder moverse, cubrirse o esquivar.
 - **Deducción:** cada corte posible es un caso a probar: balas, objeto en la mano y pose.
@@ -124,10 +127,10 @@ El tiempo es la suma de lo que se ve (bajar el arma, sacar, traer, poner, accion
 **Cuerpo a cuerpo.** Todo golpe tiene preparación, golpe y vuelta ([sus tiempos](juegos/animacion.md) › El tiempo de una acción).
 - El peso se ajusta en cuadros. En *Dead Cells*, contó su equipo, agregar [un cuadro o dos, unas 0,2 segundos](https://www.gamedeveloper.com/design/designing-each-of-the-50-weapons-in-i-dead-cells-i-to-feel-distinctive), hace sentir pesada un arma, y con 3D dibujado como píxeles probar el cambio lleva de media hora a una hora en lugar de tres o cuatro días de redibujar.
 - El golpe se refuerza con lo que no es la mano: en ese juego, un golpe crítico [congela la imagen un cuadro y después va en cámara lenta](https://www.gamedeveloper.com/design/designing-each-of-the-50-weapons-in-i-dead-cells-i-to-feel-distinctive). Más en [Controles y sensación](juegos/controles-y-sensacion.md).
-- Dónde se pone el arma puede ser la orden misma: en *For Honor* [se elige con la palanca derecha el lado donde se la sostiene](https://www.ubisoft.com/en-us/game/for-honor/news-updates/3i9GE9e7XGWHqKQH2wUtZc/for-honor-the-art-of-battle).
+- Dónde se pone el arma puede ser la orden misma: en *For Honor*, cuenta Ubisoft, [se elige con la palanca derecha el lado donde se la sostiene](https://www.ubisoft.com/en-us/game/for-honor/news-updates/3i9GE9e7XGWHqKQH2wUtZc/for-honor-the-art-of-battle).
 - **Deducción:** qué toca el filo lo decide el juego siguiendo el recorrido del arma entre cuadros, no mirando un solo cuadro: un golpe rápido puede saltarse a la víctima. Reglas y daño, en [Combate](juegos/combate.md).
 
-**Arcos (deducción).** Tensar dura lo que quiera el jugador: se arma en tres partes (entrar, sostener repitiendo, soltar), y la cuerda y la flecha se mueven aparte, atadas a los dedos hasta el cuadro en que salen. En realidad virtual, *Horizon Call of the Mountain* usa la [vibración para contar la tensión](https://blog.playstation.com/?p=375472) y muestra los mecanismos del arco porque se ven de cerca.
+**Arcos.** **Deducción:** tensar dura lo que quiera el jugador: se arma en tres partes (entrar, sostener repitiendo, soltar), y la cuerda y la flecha se mueven aparte, atadas a los dedos hasta el cuadro en que salen. Un caso contado por sus autores: en *Horizon Call of the Mountain*, de realidad virtual, [la vibración cuenta la tensión y el arco se hizo con todos sus mecanismos porque se ve de cerca](https://blog.playstation.com/?p=375472).
 
 **Herramientas y objetos.** Un pico, una linterna o un vaso piden lo mismo que un arma: sacar, usar, guardar y un punto de contacto. *Alyx* reserva la otra mano para [linterna, herramienta o los guantes que atraen objetos](https://uploadvr.com/valve-interview-half-life-alyx/) y el arma principal se usa con una. Y una mano ocupada cambia cómo se hace todo lo demás: en *GTA 6* se abre una puerta [con la cadera si se llevan bebidas](https://www.pcgamer.com/games/grand-theft-auto/grand-theft-auto-6-took-so-long-to-make-partly-because-of-all-the-different-ways-jason-and-lucia-can-hold-stuff-it-was-a-massive-pain/).
 
@@ -138,7 +141,7 @@ El arma no es un bloque: corredera, cerrojo, tambor, vainas, correa, cadena, cue
 
 ## Cómo avisa al juego y al sonido
 - En los motores, la animación lleva **marcas** en cuadros precisos (*notifies* en [Unreal](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-notifies-in-unreal-engine)): aquí sale la vaina, aquí entra el cargador, aquí suena. También hay marcas que duran un tramo, útiles para decir «desde aquí se puede cortar» (deducción).
-- **El juego guarda el estado** (balas, qué hay en la mano); si la animación se corta, la marca no llega.
+- **Deducción:** **el juego guarda el estado** (balas, qué hay en la mano); si la animación se corta, la marca no llega.
 - **El sonido pegado a la cosa que se mueve:** el hacha de *God of War* [se oye acercarse y su sonido sigue la velocidad del giro](https://www.gamedeveloper.com/design/recalling-the-leviathan-axe), y la vibración es distinta al llamarla, en el vuelo y al agarrarla. Qué hace sonar un arma, en [El sonido](juegos/sonido.md).
 
 ## En qué orden se hace (deducción)
@@ -156,17 +159,19 @@ El arma no es un bloque: corredera, cerrojo, tambor, vainas, correa, cadena, cue
 | Dedos adentro del objeto o en el aire | Pose por objeto; mirar de cerca y los cuadros intermedios de una mezcla |
 | El agarre salta al cambiar de animación | Un punto de contacto igual en todas, o IK al final |
 | Las manos tapan lo que hay que ver | Probar en la pantalla real, con el arma más grande |
-| El objeto pasa de una mano a otra en el aire | Cambiar de dueño cuando las dos posiciones coinciden |
+| El objeto pasa de una mano a otra en el aire | Cambiar de dueño cuando las dos posiciones coinciden ([cómo](juegos/esqueletos-y-animaciones.md)) |
 | Balas que aparecen o se pierden al cortar | La cuenta cambia en una marca, y el juego la guarda |
 | Las manos quedan trabadas | Toda acción tiene una salida hacia la pose quieta |
 | En realidad virtual, la mano no hace lo que hace la mía | No moverla sola; esconderla si no se puede |
 | En 2D, el arma girada se ve rota | Dibujar algunos ángulos o girar a más resolución |
 
 ## Cómo se comprueba
+Es **deducción**, salvo lo que lleva enlace.
+
 - **Jugar cortando cada acción** en cada tramo, con cada arma y objeto.
 - **Cámara lenta y desde afuera,** aunque el jugador nunca lo vea: así se sabe qué es trampa y qué es error.
 - **Alguien de fuera:** ¿qué está haciendo la mano?, ¿cuánto pesa?, ¿ya puedes disparar?
-- **Automático:** comparar, cuadro por cuadro, dónde queda cada articulación antes y después de un cambio, para cada combinación de mezclas e IK; Creative Assembly describió [pruebas así para su sistema de animación](https://diglib.eg.org/bitstreams/cab00a91-2823-4dab-b7dd-e1022e9d2ddb/download) para no depender solo de mirar. Que existan las marcas y que las balas siempre cierren también se prueba solo (deducción).
+- **Automático:** comparar, cuadro por cuadro, dónde queda cada articulación antes y después de un cambio, para cada combinación de mezclas e IK; Creative Assembly describió [pruebas así para su sistema de animación](https://diglib.eg.org/bitstreams/cab00a91-2823-4dab-b7dd-e1022e9d2ddb/download) para no depender solo de mirar. Que existan las marcas y que las balas siempre cierren también se prueba solo.
 - **En las dos manos y con una:** *Alyx* sumó un [modo para jugar con una mano](https://uploadvr.com/valve-interview-half-life-alyx/).
 
 ## En qué no están de acuerdo
