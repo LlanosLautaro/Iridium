@@ -62,7 +62,7 @@ const pendiente = (codigo: string, pregunta: string): PendienteVista =>
     borrador: { opcion: null, otro: '', nota: '', marcas: [], notas: [] },
     huella: 'h',
     provisional: false,
-    citado: { maquetas: [], capturas: [], dibujos: [], sitios: [] },
+    citado: { maquetas: [], capturas: [], dibujos: [], sitios: [], plugins: [] },
   }) as unknown as PendienteVista
 
 test.beforeAll(async () => {

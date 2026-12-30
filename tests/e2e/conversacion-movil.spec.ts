@@ -230,7 +230,13 @@ const conCaptura = (...rutas: string[]) =>
     borrador: { opcion: null, otro: '', nota: '', marcas: [false], notas: [''] },
     huella: 'h',
     provisional: false,
-    citado: { maquetas: [], capturas: rutas.map((ruta) => ({ ruta, src: '' })), dibujos: [], sitios: [] },
+    citado: {
+      maquetas: [],
+      capturas: rutas.map((ruta) => ({ ruta, src: '' })),
+      dibujos: [],
+      sitios: [],
+      plugins: [],
+    },
   }) as unknown as PendienteVista
 
 test.beforeEach(async () => {
