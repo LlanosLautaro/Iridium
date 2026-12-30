@@ -367,6 +367,7 @@
 | D-452 | 2026-12-30 | Biblioteca | PL-I30 | Al publicar la Biblioteca, la duda frena; al guardar, no | vigente |
 | D-453 | 2026-12-30 | En paralelo | PA-I21 | Lo que un paso espera se decide con una sola regla, y lo que no se puede comprobar se dice así | vigente |
 | D-454 | 2026-12-30 | Plugins | T-303 | Lo pesado no corre en el proceso principal: git, las tarjetas y el control van en hilos aparte | vigente |
+| D-455 | 2026-12-30 | Biblioteca | PL-I30 | Una palabra que la biblioteca ya usa no cuenta como clave al guardar; al publicar, la duda sigue frenando | vigente |
 
 ---
 
@@ -8101,3 +8102,21 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo que hacía esperar a toda la ventana, no solo a los plugins. Los permisos y el encierro de los plugins no cambian.
 
 **Consecuencias:** Código nuevo que corra `git` seguido usa `execFileAparte`, y uno que recorra documentos enteros va al hilo. Un programa que ya se pidió no se repite si el hilo se cae: falla y se avisa. Lo cuida `tests/t303-plugins-fluidos.test.ts`; los tiempos se miran con `tools/medir-plugin.ts`.
+## D-455 — Una palabra que la biblioteca ya usa no cuenta como clave al guardar; al publicar, la duda sigue frenando
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I30
+- **Estado:** vigente
+
+**Contexto:** Una contraseña de solo letras («clave: medusaverde») y un texto común («clave: velocidad») tienen la misma forma. En E-138 las reglas dejaban salir muchas de las primeras y no dejaban guardar algunas de las segundas.
+
+**Opciones consideradas:**
+1. Sumar una regla por cada forma nueva: siempre aparece otra
+2. Comparar con las palabras que ya usa la biblioteca que trae la app: distingue la mayoría, y las contraseñas hechas de palabras comunes se escapan en algunos lugares
+
+**Decisión:** La segunda, en `src/main/core/claves.ts`; amplía D-444 y D-452. Al guardar, una palabra conocida detrás de «clave», «pass» o «token» entra; detrás de «contraseña», no. Al publicar, una palabra desconocida o con un número detrás de cualquiera de esos nombres frena, y una conocida sola en su renglón también.
+
+**Motivo:** Al publicar, un error no se deshace; al guardar, frenar un texto común deja a la IA sin poder seguir.
+
+**Consecuencias:** Las palabras salen de las entradas que trae la app (`comunes`): si se sacan del repositorio (T-372), tiene que seguir habiendo una biblioteca de donde sacarlas. Las formas que se sabe que salen están en `SIGUEN_SALIENDO`, en `tests/pl30-claves.test.ts`.
