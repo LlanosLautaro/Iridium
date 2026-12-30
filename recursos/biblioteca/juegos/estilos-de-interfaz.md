@@ -46,8 +46,7 @@ Lo mismo en cada apartado: cómo se reconoce, sus reglas, qué hace sentir, dón
 | *Into the Breach* (estrategia por turnos) | El equipo cuenta que [sacrificaban ideas buenas por claridad](https://gamedeveloper.com/design/-i-into-the-breach-i-dev-on-ui-design-sacrifice-cool-ideas-for-the-sake-of-clarity-every-time-) y que una animación que muestra cómo pega un arma sirvió donde tres frases no se entendían. Claro, pero no vacío |
 | *Pokémon GO* (celular) | Masahiro Sakurai (creador de *Super Smash Bros.*, no de este juego) escribe que [sacrifica casi todo el adorno](https://sourcegaming.info/2016/11/24/the-aims-of-ui-sakurais-famitsu-column-vol-515/) y que para un público tan amplio fue acertado (traducción de aficionados) |
 | *Ghost of Tsushima* (acción en mundo abierto) | La prensa cuenta que quitaron el minimapa (el mapa chico en una esquina) y guían con el viento y el humo ([Mundos](juegos/mundos.md) › Recorrido) |
-
-De un segundo equipo que explique su interfaz mínima no leímos nada.
+| *Alien: Isolation* (terror), solo una parte | Su jefe de interfaz cuenta que lo que la protagonista sabe de sí (salud, inventario) va en una [capa mínima y fácil de usar](https://www.artofthetitle.com/title/alien-isolation/), al revés que sus computadoras |
 
 ## Plano
 Formas lisas de color parejo, sin relieve, sombra ni textura (en inglés, *flat*).
@@ -60,7 +59,7 @@ Formas lisas de color parejo, sin relieve, sombra ni textura (en inglés, *flat*
 | Juego | Lo que se contó |
 |---|---|
 | *Mini Metro* (gestión de una red de subte; celular y computadora) | Se parece a un [mapa de transporte](https://en.wikipedia.org/wiki/Mini_Metro_(video_game)) (enciclopedia). En una versión de prueba cambiaron la pantalla de mapas por grandes puntos de color; a la gente le gustaban los mapas y [volvieron atrás](https://dinopoloclub.com/2023/07/20/a-chat-with-the-devs-part-two/) (lo cuenta su diseñador). Su artista dio una [charla sobre lo que anduvo y lo que no](https://gamedeveloper.com/design/video-behind-the-minimalistic-visual-design-of-i-mini-metro-i-): el diseño arranca preguntando de qué va el juego |
-| *Monument Valley* (rompecabezas, celular) | Ejemplo de formas limpias; de su interfaz no leímos a ningún equipo, así que de lo plano hay uno solo contado |
+| *Monument Valley* (rompecabezas, celular) | Su director cuenta que se obligaron a que [cada nivel se viera como una pieza de diseño gráfico](https://gamedeveloper.com/design/designing-the-surprise-mobile-game-hit-i-monument-valley-i-), pensando en gente que no suele jugar (habla del juego entero, no solo de la interfaz) |
 
 ## Dentro del mundo
 Los datos son cosas de la ficción: una pantalla, un traje, un objeto en la mano (las clases, en [La interfaz](juegos/interfaz.md)).
@@ -71,7 +70,7 @@ Los datos son cosas de la ficción: una pantalla, un traje, un objeto en la mano
 
 | Juego | Lo que contó el equipo |
 |---|---|
-| *Dead Space* (terror, visto desde atrás del personaje) | Dino Ignacio, jefe de interfaz, explica que como el personaje está siempre en cuadro, [los datos tenían que ir en él](https://www.killscreen.com/how-dead-space-3-pulled-dieter-rams-and-instagram/) (la vida en el traje, las balas en el arma), que y que su regla era simplificar y esconder. El periodista agrega que en el terror cada recordatorio de que es un juego baja el miedo. Hay una [charla sobre los intentos previos](https://gamedeveloper.com/design/video-designing-i-dead-space-i-s-immersive-user-interface) |
+| *Dead Space* (terror, visto desde atrás del personaje) | Dino Ignacio, jefe de interfaz, explica que como el personaje está siempre en cuadro, [los datos tenían que ir en él](https://www.killscreen.com/how-dead-space-3-pulled-dieter-rams-and-instagram/) (la vida en el traje, las balas en el arma), y que su regla era simplificar y esconder. El periodista agrega que en el terror cada recordatorio de que es un juego baja el miedo. Hay una [charla sobre los intentos previos](https://gamedeveloper.com/design/video-designing-i-dead-space-i-s-immersive-user-interface) |
 | *Job Simulator* (realidad virtual) | El estudio [rediseñó objetos de todos los días](https://developers.meta.com/horizon/blog/developer-perspectives-job-simulator) para que se usen con las manos (la cafetera tiene un solo botón) y buscó no obligar a pasar por menús para ajustar la sala de juego. Usaron [texto grande y claro y resaltados de colores vivos](https://developers.meta.com/vr/blog/vision-accessibility-cosmonious-high-owlchemy-labs-meta-quest/) en lo que se puede usar |
 | *Cosmonious High* (realidad virtual, mismo estudio) | Como muchos jugadores con poca visión quizá no veían esos resaltados, [sumaron vibración al acercar la mano y lectura en voz alta](https://developers.meta.com/vr/blog/vision-accessibility-cosmonious-high-owlchemy-labs-meta-quest/) de los objetos |
 
@@ -165,7 +164,8 @@ Contesta en orden. Cada respuesta que sea «sí» quita o propone estilos; **si 
 | ¿Son ratos cortos, con premios, para todo público? | De golosina |
 | ¿La gracia son los menús y hay pocos? | Recargado |
 | ¿Lo hace una persona o un equipo chico? | Entre lo que quedó, plano, mínimo o retro |
-| ¿No quedó ninguno, o quedaron varios? | Plano: es el más barato de cambiar después |
+| ¿Quedaron varios? | El que más se parezca al estilo del juego; si sigue la duda, probar dos |
+| ¿No quedó ninguno? | Mínimo, que es el que menos choca con cualquier mundo |
 
 Después, **prueba dos en el juego, no en un dibujo suelto:** la pantalla más cargada (mochila, tienda) y la de juego, en el aparato real. *Frostpunk* muestra que cambiar de aparato cambia la interfaz: al pasar a mando, su autor, del equipo, cuenta que [probaron cinco esquemas sin éxito](https://gamedeveloper.com/design/the-simple-most-difficult-challenge-of-bringing-frostpunk-to-consoles) hasta agrupar por lo que se quiere hacer, y fueron meses de trabajo.
 
