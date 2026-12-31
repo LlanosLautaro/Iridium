@@ -1,0 +1,99 @@
+{
+ "parte": "memoria",
+ "fecha": "2026-12-31T11:06:34.776Z",
+ "proyectos": 40,
+ "vueltas": 450,
+ "serie": [
+  {
+   "mb": 691,
+   "porProceso": {
+    "Browser": 382,
+    "GPU": 98,
+    "Utility": 12,
+    "Tab": 57
+   },
+   "principalMB": 33,
+   "ventanaMB": 7,
+   "nodos": 1314,
+   "oyentes": 289
+  },
+  {
+   "mb": 1003,
+   "porProceso": {
+    "Browser": 333,
+    "GPU": 137,
+    "Utility": 12,
+    "Tab": 307
+   },
+   "principalMB": 87,
+   "ventanaMB": 14,
+   "nodos": 2213,
+   "oyentes": 337
+  },
+  {
+   "mb": 1099,
+   "porProceso": {
+    "Browser": 572,
+    "GPU": 136,
+    "Utility": 12,
+    "Tab": 258
+   },
+   "principalMB": 172,
+   "ventanaMB": 15,
+   "nodos": 2207,
+   "oyentes": 337
+  },
+  {
+   "mb": 1103,
+   "porProceso": {
+    "Browser": 445,
+    "GPU": 140,
+    "Utility": 12,
+    "Tab": 298
+   },
+   "principalMB": 164,
+   "ventanaMB": 15,
+   "nodos": 2213,
+   "oyentes": 337
+  },
+  {
+   "mb": 1318,
+   "porProceso": {
+    "Browser": 654,
+    "GPU": 144,
+    "Utility": 12,
+    "Tab": 314
+   },
+   "principalMB": 258,
+   "ventanaMB": 15,
+   "nodos": 2207,
+   "oyentes": 355
+  },
+  {
+   "mb": 1382,
+   "porProceso": {
+    "Browser": 728,
+    "GPU": 143,
+    "Utility": 12,
+    "Tab": 310
+   },
+   "principalMB": 331,
+   "ventanaMB": 15,
+   "nodos": 2203,
+   "oyentes": 336
+  },
+  {
+   "mb": 1445,
+   "porProceso": {
+    "Browser": 796,
+    "GPU": 136,
+    "Utility": 12,
+    "Tab": 315
+   },
+   "principalMB": 418,
+   "ventanaMB": 16,
+   "nodos": 2207,
+   "oyentes": 367
+  }
+ ]
+}
