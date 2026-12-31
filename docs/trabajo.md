@@ -2206,8 +2206,9 @@ Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-30 · Ori
 Un paso de una ruta con un paréntesis dentro del de las marcas, «(chico, depende; después de T-7 (el plano) y T-8)», pierde su tamaño y su `depende`, y el control no avisa: la lista dice que nadie anotó el tamaño. Conviene que el control lo marque; leerlo igual cambiaría lo que toma el avance solo. De paso, en Frentes esos pasos se ven cortados, «Paso 1 (después de y)», porque se les sacan los códigos. Se ve en `evidencia/E-124.md` › Fuera de los criterios.
 
 ## T-399 — En las pestañas del chat, trabajar y esperar se ven siempre
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: R-247
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-30 · Origen: R-247
 Hoy, si una pestaña espera algo y además tiene cosas sin leer, gana el puntito verde y no se sabe si sigue en marcha. El ícono de trabajar o esperar tiene que ganar siempre; el puntito queda para la que terminó y tiene algo nuevo.
+Hecho el 2026-12-31: en las pestañas del chat, la que trabaja o espera lleva siempre su ícono; el puntito queda solo para la que ya no hace nada y tiene algo sin leer. Que además hay algo nuevo lo dice al pasar el mouse, y no se cierra sin leerlo. Llega con la próxima versión. Informe: `evidencia/T-399.md`.
 
 ## T-400 — Un script nombrado, siempre con su botón
 Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
