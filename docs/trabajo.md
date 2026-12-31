@@ -2353,3 +2353,11 @@ Los nombres de los meses están escritos en 9 archivos y «hoy, ayer, 5 nov» se
 ## T-429 — Un encargo abierto no llena la papelera solo
 Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-459
 El usuario avisó el 2026-12-31 que la papelera se llenó otra vez y que nadie avisa. Un juego estuvo parado de 02:26 a 08:48 con la versión vieja y siguió solo con la 1.20.126, que trae T-407. Queda un hueco: las copias de un encargo abierto no se borran nunca solas, y las nueve de E-134 ocupan unos 11,6 de los 20 GB. Cada vez que vuelve a empaquetar el juego puede sumar 3,5 GB. Falta que las intermedias de un encargo abierto se puedan borrar, y comprobar que el aviso llega.
+
+## T-430 — Una versión lista entra siempre en un plazo
+Estado: pendiente · Frente: Orden · Fecha: 2026-12-31 · Origen: D-122
+El usuario avisó el 2026-12-31 que a veces Iridium nunca se actualiza porque hay IA esperando, y pidió una solución definitiva. Mirado con un evaluador: una IA que solo espera no frena el reinicio; lo frenan los programas de los encargos (casi siempre hay uno; uno colgado estuvo 10 h 34 min) y los commits nuevos, que tapan la versión ya lista. Los encargos no le ceden el paso. Una versión esperó 10 h 46 min y las siguientes, 7 h 36 min. El arreglo de la papelera (T-407) estaba en esa espera, con un encargo frenado por lo que arreglaba.
+
+## T-431 — La papelera no guarda lo que se rehace
+Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-464
+El usuario preguntó el 2026-12-31 qué sentido tiene la papelera. Lo tiene para lo que git no guarda y una entrega pisa; no para una versión armada, que se vuelve a armar. Un encargo de un juego nombró sus versiones armadas en `cambia` y no en `arma`, y se copiaron 10,9 GB por turno, diez veces, también con T-407. Falta que Iridium lo note y se lo diga a la IA.

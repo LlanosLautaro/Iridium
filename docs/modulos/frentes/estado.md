@@ -57,6 +57,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que la papelera llena se vacíe sola y los encargos sigan (T-407, D-459)
 - [ ] Que un frente pueda esperar a otro, a la vista (T-344, mediano, sola)
 - [ ] Que un encargo abierto no llene la papelera solo, y que el aviso llegue (T-429, mediano, sola)
+- [ ] Que la papelera no guarde en cada turno lo que se vuelve a armar (T-431, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
