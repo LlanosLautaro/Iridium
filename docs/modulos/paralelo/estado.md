@@ -246,6 +246,7 @@ Los criterios, los del encargo, escritos antes de construir:
 - **Dos nombres por paso:** `entero` es el que muestra Frentes; `texto`, sin ningún código, queda como estaba porque el avance solo reconoce los pasos por él.
 - **El evaluador** (`evidencia/T-398.md`): 4 de 5 en la primera vuelta. Un nombre con códigos fuera del `depende`, «Pintar cuando esté T-8», seguía cortado; ahora solo se sacan los códigos sueltos. En la segunda, 4 de 5: queda cortada una sola forma, que el formato no usa, con los códigos solos en un paréntesis en medio del nombre: «Pintar después de (T-7 y T-8) (chico, sola)».
 - **Probado y no anduvo:** reconocer las frases que esperan algo para conservar sus códigos. Siempre queda una forma sin cubrir.
+- **Verificado:** los tipos, el lint y la suite entera con el código final (4070 pasan, 3 salteadas). El control sobre este repo da 0 avisos.
 
 ### T-396 — La ruedita verde de un encargo que espera (2026-12-30, E-129)
 Los criterios, los del encargo, escritos antes de construir:
