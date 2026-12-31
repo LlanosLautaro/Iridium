@@ -233,7 +233,7 @@ Los criterios, los del encargo:
 - **El chat del proyecto no entra:** no se queda esperando un turno; si está ocupado, se le contesta que no.
 - **El evaluador** (`evidencia/T-404.md`): 6 de 6 en la primera vuelta.
 - **Para quien escriba una prueba con turnos:** un frente de mentira que termina dos veces sin pedir ni cerrar nada se frena, y después ya no puede pedir: el turno se pide apenas tiene su copia.
-- **Verificado:** en curso, la última corrida con todo junto.
+- **Verificado:** con la app abierta, 16 de las 17 de `t391-espera-programa`, `pa25-pestanas`, `t373-trabajando` y `pa22-ahora`, con los dos casos nuevos. La otra es la de T-409: acá falló las 3 veces, siempre por encontrar dos veces «Listo: dejé el estado al día.», antes de pedir ningún turno. Los tipos, el lint y la suite entera (4091 pruebas); una falló por tiempo con la PC cargada (`app-conversacion`, T-184) y pasó al repetir su archivo solo.
 
 ### T-399 — Trabajar y esperar, siempre a la vista en las pestañas (2026-12-30, E-152)
 Los criterios, los del encargo, escritos antes de construir:
