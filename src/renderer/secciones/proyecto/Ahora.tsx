@@ -272,7 +272,7 @@ function Borro({ v }: { v: VezBorrada }) {
               <li key={`${c.proyecto}-${c.id}`}>
                 <span className="titulo-fila">{c.id}</span>
                 <span className="detalle">
-                  {c.proyecto} · de {cuandoFue(c.cuando)} · {tamanoLegible(c.libero)}
+                  {c.proyecto} · guardada {cuandoFue(c.cuando)} · {tamanoLegible(c.libero)}
                 </span>
               </li>
             ))}
