@@ -167,6 +167,7 @@
 - [x] Lo que encontró el evaluador al recorrer la wiki y el encargo de investigación (T-376, chico, sola)
 - [x] Que la búsqueda no confunda palabras parecidas ni tape la guía que hace falta (T-379, PL-I22)
 - [x] Las páginas generales que faltan pasaron a su propio frente, Wiki de juegos (T-377, D-438)
+- [ ] Que en la PC que publica la Biblioteca no aparezca «Hay una versión nueva» (T-433, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
