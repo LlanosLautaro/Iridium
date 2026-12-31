@@ -43,7 +43,7 @@ Con framework.
 - [ruta] docs/modulos/armas/estado.md:18 — un paréntesis dentro del de las marcas hace que el paso pierda `chico`, `depende`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(chico, depende; después de T-8)`
 - [ruta] docs/modulos/armas/estado.md:19 — un paréntesis dentro del de las marcas hace que el paso pierda `chico`, `depende`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(chico, depende; después de T-7 «el plano» y T-8)`
 11 avisos.
-Leído en 13 ms y revisado en 17 ms (5 documentos).
+Leído en 28 ms y revisado en 64 ms (5 documentos).
 
 
 CORREGIDA COMO DICE EL AVISO
@@ -80,7 +80,7 @@ CORREGIDA COMO DICE EL AVISO
 CONTROL
 Con framework.
 0 avisos.
-Leído en 14 ms y revisado en 21 ms (5 documentos).
+Leído en 212 ms y revisado en 91 ms (5 documentos).
 
 
 EN FRENTES, CORREGIDA (nombre | pie)
