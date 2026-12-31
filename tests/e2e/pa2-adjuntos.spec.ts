@@ -128,6 +128,8 @@ test('con dos fotos, al cerrar el visor el foco queda en la última que se miró
   await cuadro.press('Enter')
   const enviadas = win.locator('.turno.usuario .fichas.enviadas').first()
   await expect(enviadas.locator('.ficha.foto')).toHaveCount(2)
+  // Con la IA contestando, Iridium no se cierra solo.
+  await expect(win.locator('.hilo .respuesta-ia').last()).toContainText('Vi 2 fotos', { timeout: 10_000 })
   await pasarYCerrar(enviadas)
   await app.close()
 })
