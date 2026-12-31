@@ -149,6 +149,7 @@ Criterios, escritos antes de construir. Con la app abierta y un plugin de prueba
 **Hecho (2026-12-31):** `ocultar` y el `mostrar` de volver salen de `app/plugins.ts` (`diseno-tecnico.md` › Ocultarse y volver). Medido con la app abierta: oculto sin usar los avisos, 145 cuadros por segundo; usándolos, 0; con la ventana minimizada, 1 por segundo, sin aviso.
 **Encontrado y arreglado:** el evaluador vio, en la primera vuelta, el error falso «no terminó de cargar en 5 s» al cambiar el código de una vista propia: el tiempo de carga de una página ya cerrada seguía corriendo (`anfitrion.ts`). Las pruebas de siempre encontraron que `ver` se adelantaba al `mostrar` en un panel de piezas, un error que había metido este cambio.
 **Después de la última vuelta del evaluador:** vio que un plugin de piezas que no escucha `ocultar` y se había dormido oculto se despertaba y se redibujaba al volver (criterio 4). Corregido: a los que no escuchan no les llega nada, tampoco dormidos; lo vigilan `plugins-codigo.test.ts` y `pg-calidad.spec.ts`.
+**Una prueba que fallaba con la PC cargada:** «hasta cuatro despiertos» (`plugins-codigo.test.ts`, de PG-I2) esperaba 50 ms de verdad y un plugin se dormía antes de que mirara; ahora usa un reloj simulado.
 **Sin medir:** Iridium tapado por otra ventana.
 
 ## Calidad (paso 8, 2026-12-04)

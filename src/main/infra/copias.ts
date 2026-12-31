@@ -4,18 +4,25 @@
 // que puede chocar se junta en la copia (trae lo del proyecto) y el proyecto solo avanza (`--ff-only`).
 // Nunca pasa por una consola: los argumentos van tal cual.
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { type FichaPapelera, ignoradasDeEstado, sinGitDeEstado } from '../core/papelera'
 import {
   type Copia,
+  conFinalDeLinea,
   type DatosCopias,
   escribirCopias,
+  finalMasUsado,
+  LARGO_MARCA,
   leerCopias,
   nombreSeguro,
+  partirChoques,
   ramaDeCopia,
+  repetidosNuevos,
   rutasDeEstado,
   SIN_COPIAS,
+  separarTramo,
 } from '../core/paralelo'
 import { escribirAtomico, leerDatos } from './escritura'
 import { borrarTodo } from './fs-sin-asar'
@@ -222,8 +229,8 @@ export type Juntado =
   | { resultado: 'al-dia' }
   /** `hechos`: los commits de la copia que entraron al proyecto (solo al juntar con el proyecto, para Novedades). */
   | { resultado: 'juntado'; commits: number; hechos?: string[] }
-  /** Las dos cambiaron lo mismo: no se tocó nada. */
-  | { resultado: 'choca'; archivos: string[] }
+  /** Las dos cambiaron lo mismo, o la unión dejaría códigos `repetidos` (T-385): no se tocó nada. */
+  | { resultado: 'choca'; archivos: string[]; repetidos?: string[] }
   /** No se pudo ahora (cambios sin commit, otra rama, la copia ya no está): se prueba en la próxima vuelta. */
   | { resultado: 'espera'; motivo: string }
 
@@ -241,7 +248,7 @@ export async function mergeAMedias(carpeta: string): Promise<boolean> {
 
 /**
  * El paso 1: la copia trae lo del proyecto (`git merge <base>`), con `decisiones.md` y `trabajo.md` sumando. Si choca,
- * lo deshace y devuelve los archivos. Se hace también antes de cada turno de la IA de la copia.
+ * lo deshace y devuelve los archivos; si la unión dejaría códigos repetidos, no empieza (T-385). Se hace también antes de cada turno de la IA de la copia.
  */
 export async function traerALaCopia(c: Copia): Promise<Juntado> {
   if (!existsSync(c.carpeta)) return { resultado: 'espera', motivo: 'La copia ya no está' }
@@ -272,15 +279,168 @@ export async function marcaDeJuntar(carpeta: string): Promise<string> {
   return resolve(carpeta, ruta)
 }
 
+/** Un archivo como está guardado en un commit, sin pasar por los filtros de git; null si no está. */
+async function guardadoEn(carpeta: string, commit: string, ruta: string): Promise<string | null> {
+  const r = await correr(carpeta, ['cat-file', 'blob', `${commit}:${ruta}`])
+  return r.codigo === 0 ? r.texto : null
+}
+
+interface Unido {
+  ruta: string
+  texto: string
+  /** Si se puede escribir: uno que no es UTF-8 saldría cambiado, así que lo une git (lo repetido se ve igual). */
+  escribible: boolean
+  repetidos: string[]
+}
+
+/**
+ * Cómo quedan, juntando la base, los documentos que se juntan sumando y cambiaron de los dos lados: unidos sin mirar el
+ * final de línea, que queda como el del proyecto (T-385). No toca nada.
+ * @param punta el commit de la base que se trae.
+ */
+async function unirSumando(c: Copia, punta: string): Promise<Unido[]> {
+  const comun = await texto(c.carpeta, ['merge-base', 'HEAD', punta])
+  if (!comun) return []
+  const salen: Unido[] = []
+  for (const ruta of SE_JUNTAN_SUMANDO) {
+    const [antes, copia, proyecto] = await Promise.all(
+      [comun, 'HEAD', punta].map((x) => guardadoEn(c.carpeta, x, ruta)),
+    )
+    if (copia == null || proyecto == null) continue
+    if (copia === proyecto || copia === antes || proyecto === antes) continue
+    const partes = [copia, antes ?? '', proyecto]
+    const unido = await unir(c.carpeta, partes)
+    if (unido === null) continue
+    // Con `text` en los atributos, git lo guarda siempre con el de Unix: con otro quedaría como cambiado sin guardar.
+    const siempreLf = / text: set$/m.test((await texto(c.carpeta, ['check-attr', 'text', '--', ruta])) ?? '')
+    salen.push({
+      ruta,
+      texto: conFinalDeLinea(unido, siempreLf ? 'lf' : finalMasUsado(proyecto)),
+      escribible: !partes.some((x) => x.includes('\uFFFD')),
+      repetidos: repetidosNuevos(ruta, unido, [copia, proyecto]),
+    })
+  }
+  return salen
+}
+
+/**
+ * Une tres textos (lo de la copia, lo de antes, lo del proyecto) sumando, con final de línea de Unix; null si git no
+ * puede. Cada ítem nuevo va entero (`separarTramo`).
+ */
+async function unir(carpeta: string, partes: readonly string[]): Promise<string | null> {
+  const parejas = partes.map((p) => {
+    const lf = conFinalDeLinea(p, 'lf')
+    return lf && !lf.endsWith('\n') ? `${lf}\n` : lf
+  })
+  const conMarcas = await mergeFile(carpeta, parejas, ['--diff3', `--marker-size=${LARGO_MARCA}`])
+  if (conMarcas === null) return null
+  let unido = ''
+  for (const t of partirChoques(conMarcas)) {
+    if (typeof t === 'string') {
+      unido += t
+      continue
+    }
+    const s = separarTramo(t) ?? { resto: t, nuevos: '' }
+    const resto = await mergeFile(carpeta, [s.resto.copia, s.resto.antes, s.resto.proyecto], ['--union'])
+    if (resto === null) return null
+    unido += resto + s.nuevos
+  }
+  return unido
+}
+
+/** `git merge-file` con tres textos; null si falló (un número hasta 127 son los choques que marcó). */
+async function mergeFile(
+  carpeta: string,
+  partes: readonly string[],
+  opciones: readonly string[],
+): Promise<string | null> {
+  const temporal = await mkdtemp(join(tmpdir(), 'iridium-unir-'))
+  try {
+    const rutas = partes.map((_, i) => join(temporal, String(i)))
+    for (const [i, ruta] of rutas.entries()) await writeFile(ruta, partes[i] ?? '')
+    const r = await correr(carpeta, ['merge-file', ...opciones, '-p', ...rutas])
+    return r.codigo >= 0 && r.codigo <= 127 ? r.texto : null
+  } finally {
+    await rm(temporal, { recursive: true, force: true })
+  }
+}
+
+/** Deja en el merge en marcha un documento ya unido, tal cual, en git y en la carpeta. Tira si no pudo. */
+async function ponerUnido(carpeta: string, u: Unido): Promise<void> {
+  const temporal = await mkdtemp(join(tmpdir(), 'iridium-unir-'))
+  try {
+    const archivo = join(temporal, 'unido')
+    await writeFile(archivo, u.texto)
+    const id = await texto(carpeta, ['hash-object', '-w', '--no-filters', '--', archivo])
+    const modo = (await texto(carpeta, ['ls-files', '-s', '--', u.ruta]))?.split(' ')[0]
+    if (!id || !modo) throw new Error(`No se pudo unir ${u.ruta}`)
+    for (const args of [
+      ['update-index', '--cacheinfo', `${modo},${id},${u.ruta}`],
+      ['checkout-index', '--force', '--', u.ruta],
+    ]) {
+      const r = await correr(carpeta, args)
+      if (r.codigo !== 0) throw new Error(`No se pudo unir ${u.ruta}: ${primeraLinea(r.error)}`)
+    }
+  } finally {
+    await rm(temporal, { recursive: true, force: true })
+  }
+}
+
+const deshacer = async (carpeta: string) => {
+  if (await texto(carpeta, ['rev-parse', '-q', '--verify', 'MERGE_HEAD']))
+    await correr(carpeta, ['merge', '--abort'])
+}
+
+const chocanRepetidos = (con: readonly { ruta: string; repetidos: string[] }[]): Juntado => ({
+  resultado: 'choca',
+  archivos: con.map((u) => u.ruta),
+  repetidos: con.flatMap((u) => u.repetidos),
+})
+
 async function traerLaBase(c: Copia, atras: string): Promise<Juntado> {
-  const r = await correr(c.carpeta, ['merge', '--no-edit', '--quiet', c.base])
-  if (r.codigo === 0) return { resultado: 'juntado', commits: Number(atras) }
+  const punta = await texto(c.carpeta, ['rev-parse', '--verify', '--quiet', `${c.base}^{commit}`])
+  if (!punta) return { resultado: 'espera', motivo: `No se encontró la rama ${c.base} del proyecto` }
+  const unidos = await unirSumando(c, punta)
+  const conRepetidos = unidos.filter((u) => u.repetidos.length)
+  if (conRepetidos.length) return chocanRepetidos(conRepetidos)
+  const propios = unidos.filter((u) => u.escribible)
+  const r = await correr(c.carpeta, [
+    'merge',
+    '--no-edit',
+    '--quiet',
+    // El mismo commit que se unió arriba: si la base avanzó mientras tanto, lo nuevo entra en la próxima vuelta.
+    ...(propios.length ? ['--no-commit', '-m', `Merge branch '${c.base}' into ${c.rama}`, punta] : [c.base]),
+  ])
+  if (r.codigo === 0) {
+    if (propios.length)
+      try {
+        for (const u of propios) await ponerUnido(c.carpeta, u)
+        // `git merge` no corre los controles del proyecto para un commit (`pre-commit`): este tampoco.
+        const g = await correr(c.carpeta, ['commit', '--no-edit', '--quiet', '--no-verify'])
+        if (g.codigo !== 0) throw new Error(primeraLinea(g.error || g.texto))
+      } catch (e) {
+        await deshacer(c.carpeta)
+        throw e
+      }
+    return { resultado: 'juntado', commits: Number(atras) }
+  }
   const archivos = await archivosEnChoque(c.carpeta)
-  if (await texto(c.carpeta, ['rev-parse', '-q', '--verify', 'MERGE_HEAD']))
-    await correr(c.carpeta, ['merge', '--abort'])
+  await deshacer(c.carpeta)
   if (archivos.length) return { resultado: 'choca', archivos }
   // No empezó: lo que traía pisaba cambios sin commit de la copia (la IA todavía no cerró su turno).
   return { resultado: 'espera', motivo: 'La copia tiene cambios sin guardar' }
+}
+
+/** Los documentos con códigos repetidos en la copia que en el proyecto no lo están, también si la unión se hizo a mano. */
+async function repetidosEnLaCopia(c: Copia): Promise<{ ruta: string; repetidos: string[] }[]> {
+  const salen: { ruta: string; repetidos: string[] }[] = []
+  for (const ruta of SE_JUNTAN_SUMANDO) {
+    const [copia, proyecto] = await Promise.all([c.rama, c.base].map((x) => guardadoEn(c.proyecto, x, ruta)))
+    if (copia == null || copia === proyecto) continue
+    const repetidos = repetidosNuevos(ruta, copia, [proyecto ?? ''])
+    if (repetidos.length) salen.push({ ruta, repetidos })
+  }
+  return salen
 }
 
 /**
@@ -304,6 +464,8 @@ export async function juntar(c: Copia): Promise<Juntado> {
     // ¿La base se movió después del paso 1? Entonces la copia no la contiene y hay que traer otra vez.
     const contiene = await correr(c.proyecto, ['merge-base', '--is-ancestor', c.base, c.rama])
     if (contiene.codigo !== 0) continue
+    const conRepetidos = await repetidosEnLaCopia(c)
+    if (conRepetidos.length) return chocanRepetidos(conRepetidos)
     const hechos = ((await texto(c.proyecto, ['rev-list', `${c.base}..${c.rama}`])) ?? '')
       .split(/\r?\n/)
       .filter(Boolean)

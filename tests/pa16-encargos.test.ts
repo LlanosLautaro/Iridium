@@ -1211,6 +1211,46 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(await readFile(join(m.alfa, 'src/armas/base.txt'), 'utf8')).toBe('de los dos\n')
   })
 
+  it('con códigos que quedarían repetidos, ni la carpeta ni el cierre: los nombra y dice cómo seguir (T-385)', async () => {
+    const items = (...ts: string[]) =>
+      `# Trabajo\n${ts.map((t) => `\n## ${t}\nEstado: pendiente\n`).join('')}`
+    await guardar(m.alfa, 'docs/trabajo.md', items('T-1 — Una'))
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'docs/trabajo.md', items('T-1 — Una', 'T-2 — Del frente'))
+    await guardar(m.alfa, 'docs/trabajo.md', items('T-1 — Una', 'T-2 — Del proyecto'))
+    const antes = git(m.alfa, 'rev-parse', 'HEAD')
+    const nombra = async (r: { ok: boolean; texto: string }) => {
+      expect(r.ok).toBe(false)
+      expect(r.texto).toContain('códigos repetidos en `docs/trabajo.md`: T-2.')
+      expect(r.texto).toContain('iridium-numero')
+      expect(git(m.alfa, 'rev-parse', 'HEAD')).toBe(antes)
+      expect((await m.leer()).turnos).toEqual([])
+    }
+    await nombra(await m.usar(c, 'turno', { accion: 'pedir' }))
+    // Con código de los dos lados se prueba junto antes de entrar: ese aviso también los nombra.
+    await guardar(c, 'src/armas/a.txt', 'del frente\n')
+    await writeFile(join(m.alfa, 'src-otro.txt'), 'del proyecto\n')
+    git(m.alfa, 'add', '-A')
+    git(m.alfa, 'commit', '-qm', 'otro')
+    const ahora = git(m.alfa, 'rev-parse', 'HEAD')
+    for (const r of [
+      await m.usar(c, 'turno', { accion: 'pedir' }),
+      await m.usar(c, 'encargo_cerrar', alCerrar('listo')),
+    ])
+      expect(r).toMatchObject({ ok: false, texto: expect.stringContaining('`docs/trabajo.md`: T-2.') })
+    expect(git(m.alfa, 'rev-parse', 'HEAD')).toBe(ahora)
+
+    await guardar(c, 'docs/trabajo.md', items('T-1 — Una', 'T-3 — Del frente'))
+    await m.usar(c, 'turno', { accion: 'pedir' })
+    expect((await m.usar(c, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
+    expect((await readFile(join(m.alfa, 'docs/trabajo.md'), 'utf8')).match(/T-\d/g)?.sort()).toEqual([
+      'T-1',
+      'T-2',
+      'T-3',
+    ])
+  })
+
   it('con el motor del usuario abierto en el proyecto, no entra nadie', async () => {
     await m.usar(m.alfa, 'encargo', pedido('armas'))
     const c = await m.copiaDe('E-1')
