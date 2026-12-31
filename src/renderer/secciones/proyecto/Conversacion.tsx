@@ -1302,9 +1302,13 @@ function Hilo({
   const alDesplazar = () => {
     const el = ref.current
     if (!el) return
+    const antes = posiciones.get(ruta)
+    // Estaba al final y no subió: lo que cambió es el alto (una franja que aparece justo cuando baja solo), y sigue al
+    // final. Si no, lo último quedaba tapado (T-409).
+    const sigueAlFinal = antes?.alFinal === true && el.scrollTop >= antes.arriba
     posiciones.set(ruta, {
       arriba: el.scrollTop,
-      alFinal: el.scrollHeight - el.scrollTop - el.clientHeight < 40,
+      alFinal: sigueAlFinal || el.scrollHeight - el.scrollTop - el.clientHeight < 40,
     })
   }
 

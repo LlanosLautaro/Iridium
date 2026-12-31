@@ -12,6 +12,7 @@ import {
   rutaDeArchivoValida,
   rutaDeDocumentoValida,
 } from '../../src/main/app/visor'
+import { tardaMenosDe } from '../preparar/velocidad'
 
 const ESTADO = `# Estado
 
@@ -294,7 +295,7 @@ describe('rendimiento', () => {
         ms = Math.min(ms, performance.now() - t0)
         expect(d.tipo).toBe('ok')
       }
-      expect(ms).toBeLessThan(100)
+      tardaMenosDe(ms, 100)
     },
   )
 })

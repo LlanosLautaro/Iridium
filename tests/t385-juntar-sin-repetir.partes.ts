@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect } from 'vitest'
 import { comoSacarRepetidos, pedidoJuntarChoca } from '../src/compartido/juntar'
 import { Paralelo } from '../src/main/app/paralelo'
 import {
@@ -15,6 +15,8 @@ import {
   repetidosNuevos,
 } from '../src/main/core/paralelo'
 import { crearCopia, guardarCopias, juntar, traerALaCopia } from '../src/main/infra/copias'
+import { it } from './preparar/partes'
+import { repoModelo } from './preparar/repo-modelo'
 
 const TRABAJO = 'docs/trabajo.md'
 const DECISIONES = 'docs/decisiones.md'
@@ -49,15 +51,20 @@ async function armar(trabajo: string, decisiones = decision(1)): Promise<Copia> 
   return crearCopia(datos, alfa, 'biblioteca')
 }
 
+/** Alfa recién iniciado, sin ningún commit: cada prueba escribe sus listas. */
+const alfaVacio = repoModelo(async (en) => {
+  await mkdir(join(en, 'docs'), { recursive: true })
+  git(en, 'init', '-q', '-b', 'dev')
+  git(en, 'config', 'user.name', 'Prueba')
+  git(en, 'config', 'user.email', 'prueba@ejemplo.com')
+  git(en, 'config', 'core.autocrlf', 'false')
+})
+
 beforeEach(async () => {
   raiz = await mkdtemp(join(tmpdir(), 'iridium-t385-'))
   alfa = join(raiz, 'Alfa')
   datos = join(raiz, 'datos')
-  await mkdir(join(alfa, 'docs'), { recursive: true })
-  git(alfa, 'init', '-q', '-b', 'dev')
-  git(alfa, 'config', 'user.name', 'Prueba')
-  git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
-  git(alfa, 'config', 'core.autocrlf', 'false')
+  await alfaVacio(alfa)
 })
 
 afterEach(async () => {

@@ -4,7 +4,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Entrada } from '../src/compartido/puente'
 import { Conversaciones } from '../src/main/app/conversacion'
 import { leerDespertar } from '../src/main/core/director'
@@ -34,6 +34,7 @@ import {
 import { loHablado, MENSAJE_RESUMIR_FRENTE } from '../src/main/core/relevo'
 import { ArchivoSesiones } from '../src/main/infra/sesiones'
 import { crearMotorFalso, type Motor } from '../src/main/motor/motor'
+import { quieta } from './ayuda-conversaciones'
 
 const MIN = 60_000
 const P = 'C:/Alfa'
@@ -210,12 +211,7 @@ describe('en su conversación', () => {
     })
     expect(salio).toBe(true)
     const trabaja = c.avanzando().map((x) => x.paso)
-    const fin = Date.now() + 3000
-    while (c.ocupadaEn(copia)) {
-      if (Date.now() > fin) throw new Error('No terminó')
-      await new Promise((r) => setTimeout(r, 5))
-    }
-    await new Promise((r) => setTimeout(r, 40))
+    await quieta(c, copia)
     return trabaja
   }
   const forma = (es: readonly Entrada[]) =>
@@ -237,8 +233,7 @@ describe('en su conversación', () => {
     await mandar(c, ENCARGO, { nueva: true })
     const vieja = c.idDe(copia)
     await c.seguir(copia, { texto: 'Que sea turquesa' })
-    while (c.ocupadaEn(copia)) await new Promise((r) => setTimeout(r, 5))
-    await new Promise((r) => setTimeout(r, 40))
+    await quieta(c, copia)
     ahora = 60 * MIN
     abiertas.length = 0
     expect(await mandar(c, PARTE, { encargo: ENCARGO, entrePartes: true })).toEqual(['La pistola'])
@@ -257,13 +252,10 @@ describe('en su conversación', () => {
     expect(antes.entradas.find((e) => e.tipo === 'aviso')).toMatchObject({
       texto: expect.stringContaining('conversación nueva con opus'),
     })
-    // Con la PC cargada, lo que se guarda al terminar tarda un poco más.
-    const otra = await vi.waitFor(async () => {
-      const reabierta = armar(motor)
-      expect(forma((await reabierta.abrir(copia)).entradas)).toEqual(vista)
-      // Al mirarla de nuevo conserva su título (lo encontró el evaluador de T-360).
-      return reabierta.abrir(copia)
-    }, 5000)
+    const reabierta = armar(motor)
+    expect(forma((await reabierta.abrir(copia)).entradas)).toEqual(vista)
+    // Al mirarla de nuevo conserva su título (lo encontró el evaluador de T-360).
+    const otra = await reabierta.abrir(copia)
     expect(otra.id).toBe(nueva)
     // Terminado el encargo, su pestaña la muestra entera, con el título de la primera.
     const leida = await armar(motor).leerDeCopia('C:/Alfa', { nombre: 'Armas', carpeta: copia })

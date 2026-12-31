@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, vi } from 'vitest'
 import type { ProgramaEnMarcha } from '../src/compartido/avanzando'
 import { type DependenciasEncargos, Encargos, RECORDAR_PAPELERA_MS } from '../src/main/app/encargos'
 import { Paralelo } from '../src/main/app/paralelo'
@@ -19,6 +19,8 @@ import { mismaRuta } from '../src/main/infra/copias'
 import { enPapelera } from '../src/main/infra/papelera'
 import type { EstadoPrograma } from '../src/main/infra/programas'
 import { alCerrar } from './ayuda-cierre'
+import { enLaPrimera, it } from './preparar/partes'
+import { repoModelo } from './preparar/repo-modelo'
 
 const git = (en: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
@@ -209,6 +211,23 @@ const pedido = (frente: string, mas: Record<string, unknown> = {}) => ({
   ...mas,
 })
 
+/** Alfa, con tres frentes. */
+const alfaDeMuestra = repoModelo(async (alfa) => {
+  for (const f of ['armas', 'mapa', 'sonido']) {
+    await mkdir(join(alfa, 'docs', 'modulos', f), { recursive: true })
+    await writeFile(join(alfa, 'docs', 'modulos', f, 'estado.md'), `# ${f}\n`)
+    await mkdir(join(alfa, 'src', f), { recursive: true })
+    await writeFile(join(alfa, 'src', f, 'base.txt'), 'base\n')
+  }
+  await writeFile(join(alfa, '.gitignore'), 'pesados/\n')
+  git(alfa, 'init', '-b', 'dev')
+  git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
+  git(alfa, 'config', 'user.name', 'Prueba')
+  git(alfa, 'config', 'core.autocrlf', 'false')
+  git(alfa, 'add', '-A')
+  git(alfa, 'commit', '-m', 'primero')
+})
+
 describe('los encargos andando', { timeout: 60_000 }, () => {
   let raiz: string
   let m: Mundo
@@ -216,19 +235,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
   beforeEach(async () => {
     raiz = await mkdtemp(join(tmpdir(), 'iridium-pa16-'))
     const alfa = join(raiz, 'Alfa')
-    for (const f of ['armas', 'mapa', 'sonido']) {
-      await mkdir(join(alfa, 'docs', 'modulos', f), { recursive: true })
-      await writeFile(join(alfa, 'docs', 'modulos', f, 'estado.md'), `# ${f}\n`)
-      await mkdir(join(alfa, 'src', f), { recursive: true })
-      await writeFile(join(alfa, 'src', f, 'base.txt'), 'base\n')
-    }
-    await writeFile(join(alfa, '.gitignore'), 'pesados/\n')
-    git(alfa, 'init', '-b', 'dev')
-    git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
-    git(alfa, 'config', 'user.name', 'Prueba')
-    git(alfa, 'config', 'core.autocrlf', 'false')
-    git(alfa, 'add', '-A')
-    git(alfa, 'commit', '-m', 'primero')
+    await alfaDeMuestra(alfa)
     m = new Mundo(join(raiz, 'datos'), alfa)
     await mkdir(m.datos, { recursive: true })
     await m.abrir()
@@ -1493,39 +1500,41 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
   })
 })
 
-describe('las herramientas en el conector', () => {
-  const contexto = (
-    rol: 'chat' | 'frente' | null,
-    usar = vi.fn(async () => ({ ok: true, texto: 'hecho' })),
-  ) => ({ version: '1', encargos: { rol: async () => rol, usar } }) as unknown as ContextoMcp
-  const nombres = async (c: ContextoMcp) => {
-    const r = await responderMensaje({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, c)
-    return ((r?.result ?? { tools: [] }) as { tools: { name: string }[] }).tools.map((t) => t.name)
-  }
-  const llamar = (c: ContextoMcp, name: string) =>
-    responderMensaje({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } }, c)
+enLaPrimera((it) => {
+  describe('las herramientas en el conector', () => {
+    const contexto = (
+      rol: 'chat' | 'frente' | null,
+      usar = vi.fn(async () => ({ ok: true, texto: 'hecho' })),
+    ) => ({ version: '1', encargos: { rol: async () => rol, usar } }) as unknown as ContextoMcp
+    const nombres = async (c: ContextoMcp) => {
+      const r = await responderMensaje({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, c)
+      return ((r?.result ?? { tools: [] }) as { tools: { name: string }[] }).tools.map((t) => t.name)
+    }
+    const llamar = (c: ContextoMcp, name: string) =>
+      responderMensaje({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } }, c)
 
-  it('aparecen solo en un proyecto con encargos, las de cada uno', async () => {
-    const siempre = HERRAMIENTAS.map((h) => h.name)
-    expect(await nombres(contexto(null))).toEqual(siempre)
-    expect(await nombres({ version: '1' } as ContextoMcp)).toEqual(siempre)
-    expect((await nombres(contexto('chat'))).slice(siempre.length)).toEqual(
-      HERRAMIENTAS_ENCARGOS.chat.map((h) => h.name),
-    )
-    expect((await nombres(contexto('frente'))).slice(siempre.length)).toEqual([
-      'turno',
-      'correr',
-      'encargo_cerrar',
-    ])
-  })
+    it('aparecen solo en un proyecto con encargos, las de cada uno', async () => {
+      const siempre = HERRAMIENTAS.map((h) => h.name)
+      expect(await nombres(contexto(null))).toEqual(siempre)
+      expect(await nombres({ version: '1' } as ContextoMcp)).toEqual(siempre)
+      expect((await nombres(contexto('chat'))).slice(siempre.length)).toEqual(
+        HERRAMIENTAS_ENCARGOS.chat.map((h) => h.name),
+      )
+      expect((await nombres(contexto('frente'))).slice(siempre.length)).toEqual([
+        'turno',
+        'correr',
+        'encargo_cerrar',
+      ])
+    })
 
-  it('una que no le toca no existe para esa conversación', async () => {
-    const usar = vi.fn(async () => ({ ok: true, texto: 'hecho' }))
-    expect((await llamar(contexto('frente', usar), 'encargo'))?.error).toBeTruthy()
-    expect((await llamar(contexto(null, usar), 'turno'))?.error).toBeTruthy()
-    expect(usar).not.toHaveBeenCalled()
-    expect((await llamar(contexto('frente', usar), 'turno'))?.result).toMatchObject({
-      content: [{ type: 'text', text: 'hecho' }],
+    it('una que no le toca no existe para esa conversación', async () => {
+      const usar = vi.fn(async () => ({ ok: true, texto: 'hecho' }))
+      expect((await llamar(contexto('frente', usar), 'encargo'))?.error).toBeTruthy()
+      expect((await llamar(contexto(null, usar), 'turno'))?.error).toBeTruthy()
+      expect(usar).not.toHaveBeenCalled()
+      expect((await llamar(contexto('frente', usar), 'turno'))?.result).toMatchObject({
+        content: [{ type: 'text', text: 'hecho' }],
+      })
     })
   })
 })

@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loPrivado, reglasPrivadas } from '../src/main/core/biblioteca-guardar'
+import { tardaMenosDe } from './preparar/velocidad'
 
 const RAIZ = join(__dirname, '..', 'recursos', 'biblioteca')
 const TEXTOS = readdirSync(RAIZ, { recursive: true, withFileTypes: true })
@@ -1478,8 +1479,8 @@ describe('la duda, al publicar', () => {
       'aB1',
     ])
       loPrivado(t.repeat(Math.ceil(200_000 / t.length)), enDuda)
-    expect(Date.now() - desde).toBeLessThan(15_000)
-  }, 20_000)
+    tardaMenosDe(Date.now() - desde, 15_000)
+  })
 })
 
 it('una dirección con usuario y clave de ejemplo no es un correo; un correo, sí', () => {

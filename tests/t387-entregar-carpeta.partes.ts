@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, vi } from 'vitest'
 import { Encargos } from '../src/main/app/encargos'
 import { Paralelo } from '../src/main/app/paralelo'
 import {
@@ -24,6 +24,8 @@ import {
 import { mensajeDeEncargo } from '../src/main/core/encargos-textos'
 import { enPapelera } from '../src/main/infra/papelera'
 import { alCerrar } from './ayuda-cierre'
+import { it } from './preparar/partes'
+import { repoModelo } from './preparar/repo-modelo'
 
 const git = (en: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
@@ -184,6 +186,18 @@ describe('con repositorios y copias de verdad', { timeout: 90_000 }, () => {
   }
   const ENTREGA = { entrega: [{ de: 'pesados/juego' }], hoja: HOJA }
 
+  const alfaDeMuestra = repoModelo(async (en) => {
+    for (const f of ['armas', 'mapa']) await escribir(en, `docs/modulos/${f}/estado.md`, `# ${f}\n`)
+    await escribir(en, '.gitignore', 'pesados/\n')
+    git(en, 'init', '-b', 'dev')
+    git(en, 'config', 'user.email', 'prueba@ejemplo.com')
+    git(en, 'config', 'user.name', 'Prueba')
+    git(en, 'config', 'core.autocrlf', 'false')
+    git(en, 'add', '-A')
+    git(en, 'commit', '-m', 'primero')
+    for (const n of ['a', 'b', 'c']) await escribir(en, `pesados/juego/${n}.bin`, `${n} del proyecto`)
+  })
+
   beforeEach(async () => {
     raiz = await mkdtemp(join(tmpdir(), 'iridium-t387-'))
     alfa = join(raiz, 'Alfa')
@@ -191,15 +205,7 @@ describe('con repositorios y copias de verdad', { timeout: 90_000 }, () => {
     ocupadas = new Set()
     lanzadas = []
     await mkdir(datos, { recursive: true })
-    for (const f of ['armas', 'mapa']) await escribir(alfa, `docs/modulos/${f}/estado.md`, `# ${f}\n`)
-    await escribir(alfa, '.gitignore', 'pesados/\n')
-    git(alfa, 'init', '-b', 'dev')
-    git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
-    git(alfa, 'config', 'user.name', 'Prueba')
-    git(alfa, 'config', 'core.autocrlf', 'false')
-    git(alfa, 'add', '-A')
-    git(alfa, 'commit', '-m', 'primero')
-    for (const n of ['a', 'b', 'c']) await escribir(alfa, `pesados/juego/${n}.bin`, `${n} del proyecto`)
+    await alfaDeMuestra(alfa)
     await abrir()
   })
   afterEach(async () => {
