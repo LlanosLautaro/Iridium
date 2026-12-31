@@ -2388,3 +2388,36 @@ Quien pide la carpeta y las pruebas juntas puede esperar horas: E-173 pidió el 
 ## T-439 — En Frentes, el ícono de los que esperan
 Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: R-252
 En la lista de Frentes, el que trabaja lleva su ícono y los que esperan no llevan ninguno: «mostrar el icono de espera en las que estén en espera». Además, que al pasar el mouse se entienda que la IA no está corriendo ni gasta: espera Iridium, y la despierta cuando toca.
+
+## T-440 — Una marca distinta para cada espera
+Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Solo gira la IA encendida. Un programa corriendo, el que está en la fila y el que no empezó llevan cada uno su marca quieta, en las pestañas, Frentes, el robot, el celular y lo que contesta `frentes_ver`. Detalle: `modulos/paralelo/auditoria-esperas.md` › 1. Que cada marca diga la verdad.
+
+## T-441 — La cola del Director: tope, orden y condiciones
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+El Director empieza un encargo ya o lo deja en la cola, la ordena y le pone condiciones; Iridium no abre otro mientras haya varios a medias en la fila. Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige.
+
+## T-442 — Las pruebas que fallan solas
+Estado: pendiente · Frente: Orden · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Solo 13 de 38 corridas de la suite entera salieron en verde; casi siempre fallan las mismas nueve pruebas, por tiempo. Detalle: `modulos/paralelo/auditoria-esperas.md` › 3. Pruebas en las que se puede confiar.
+
+## T-443 — Las pruebas cortas, sin hacer la fila larga
+Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+65 de 144 corridas de un día duraron menos de 3 minutos y esperaron detrás de las largas. Un segundo lugar solo para ellas, que se cierra cuando corre una medida (T-434) o el motor. Además, avisar antes de entrar en la fila si a la copia le falta instalar lo que usa la prueba («vitest not found», cinco encargos). Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige.
+
+## T-444 — Resumir antes de llamar al evaluador
+Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Con todo guardado en git, la IA de un encargo resume su conversación antes de abrir al evaluador y no a mitad del trabajo: ahorra un 3,7 % medido. Detalle: `modulos/paralelo/auditoria-esperas.md` › 4. Menos tokens por encargo.
+
+## T-445 — Un frente arranca con lo justo
+Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Cada encargo nace con unos 46 mil tokens y unos 11 mil son skills, agentes y conectores que su frente no usa. Darle solo los de su trabajo. Detalle: `modulos/paralelo/auditoria-esperas.md` › 4. Menos tokens por encargo.
+
+## T-446 — La segunda vuelta del evaluador, cuando hace falta
+Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+26 de 37 segundas vueltas miraron una corrección de 20 líneas de código o menos. Con una prueba automática que cubra la falla, alcanza con esa prueba. Detalle: `modulos/paralelo/auditoria-esperas.md` › 4. Menos tokens por encargo.
+
+## T-447 — Medir un evaluador más chico en lo chico
+Estado: pendiente · Idea: IA · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+El evaluador es el 35 % del gasto de los encargos y casi siempre usa el modelo grande. Probar uno más chico en diez encargos chicos, contra el grande, y contar qué deja pasar antes de decidir.
+Comentario el 2026-12-31: podemos usar sonnet, el más nuevo es bastante capaz, solo ajustar el modo de razonamiento para las pruebas, creo que podemos conseguir un buen resultado a bajo costo

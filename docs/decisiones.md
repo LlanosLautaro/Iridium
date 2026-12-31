@@ -384,6 +384,10 @@
 | D-469 | 2026-12-31 | Frentes | 10 (T-431) | Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma | vigente |
 | D-471 | 2026-12-31 | Preguntas | PR-I10 | Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden | vigente |
 | D-472 | 2026-12-31 | Pulido | 10 (T-422) | Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito | vigente |
+| D-477 | 2026-12-31 | En paralelo | 10 (T-441) | El Director manda sobre la cola: empieza ya, ordena y pone condiciones | vigente |
+| D-478 | 2026-12-31 | En paralelo | 10 (T-441) | Con tres encargos en la fila, no se abre otro | vigente |
+| D-479 | 2026-12-31 | Mapa | 10 (T-440) | Los que están en la fila van en un solo botón del chat | vigente |
+| D-480 | 2026-12-31 | Agentes | 10 (T-446) | La segunda vuelta del evaluador, solo cuando hace falta | vigente |
 
 ---
 
@@ -8440,3 +8444,74 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Se cierra rápido y nunca se pierde lo escrito.
 
 **Consecuencias:** Se hace en T-422, sobre la pieza única de los cuadros (T-421), en la tanda 6 de la auditoría. Con Q-598 (opción A) van las seis tandas, una detrás de otra.
+
+## D-477 — El Director manda sobre la cola: empieza ya, ordena y pone condiciones
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10 (T-441)
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió el 2026-12-31 aprovechar «el trabajo solo» para encolar, que el orquestador pueda iniciar un encargo a la fuerza o mandarlo a la cola y ordenarla con condiciones, y que una IA apagada no se muestre como esperando. La auditoría encontró diez encargos a medias en la fila de las pruebas y el Director con «después de» como única herramienta.
+
+**Opciones consideradas:**
+1. Que Iridium decida solo el orden, como hoy: no hay que pensar en la cola, pero nadie puede adelantar lo urgente ni frenar la fila
+2. Volver al avance solo de antes, sin encargos: se pierde hablar con el Director y repartir varias cosas a la vez
+3. La lista del avance solo (D-448) alimenta la cola y el Director manda sobre ella (elegida)
+
+**Decisión:** El Director, al dejar un encargo, elige empezarlo ya o mandarlo a la cola; la ordena, deja uno para empezar a mano y le pone condiciones. El usuario puede lo mismo desde Frentes › Ahora. Empezar a la fuerza no salta los turnos de la carpeta, el motor ni las pruebas. Lo único que gira en la pantalla es una IA encendida; lo que está en la fila es un estado propio.
+
+**Consecuencias:** Se construye en T-440 y T-441. Reemplaza la ruedita gris de D-449 para la fila y ajusta D-420 si en Q-599 elige el botón. El tope de encargos a medias espera Q-600. Si cambia, revisar `queToca`, la herramienta `encargo` y lo que contesta `frentes_ver`.
+
+## D-478 — Con tres encargos en la fila, no se abre otro
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10 (T-441)
+- **Estado:** vigente
+
+**Contexto:** Q-600. El 31 había diez encargos empezados y todos esperaban las mismas pruebas: cada uno que entraba en la fila dejaba su lugar y se abría otro.
+
+**Opciones consideradas:**
+1. Tres: la espera sumada baja de 73 a 50 horas y las de más de 55 minutos, de 28 a 5 (elegida)
+2. Dos: 45 horas y 4 largas, pero la PC puede quedarse sin nada para probar
+3. Sin tope: la fila sigue creciendo
+
+**Decisión:** Con tres encargos a medias en la fila, Iridium no abre otro, salvo que el Director lo empiece a la fuerza. El número se puede cambiar, y queda registrado cómo le fue a la fila con cada uno: el usuario quiere subirlo a 4, 5 o 6 cuando los registros muestren que anda bien.
+
+**Consecuencias:** Se construye en T-441. En el repaso de los 30 encargos (`modulos/paralelo/auditoria-esperas.md` › El orden) se mira si conviene subirlo y se le propone.
+
+## D-479 — Los que están en la fila van en un solo botón del chat
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Mapa
+- **Hito o paso:** 10 (T-440)
+- **Estado:** vigente
+
+**Contexto:** Q-599. Diez frentes con su IA apagada se veían con la misma ruedita que una IA trabajando.
+
+**Opciones consideradas:**
+1. Un solo botón, «En la fila 3», que abre la lista en orden (elegida)
+2. Cada uno en su pestaña, en gris y con su lugar: no esconde ninguno, pero con diez ocupa tres renglones
+
+**Decisión:** Arriba del chat quedan el Director, los que trabajan, los que corren un programa y los que terminaron sin leer; los de la fila van juntos en «En la fila 3», que al tocarlo muestra la lista en orden. Lo único que gira es una IA encendida; un programa lleva la consola quieta y sus minutos; el robot cuenta solo las IA encendidas. Como `diseno/pantallas/esperas.html`.
+
+**Consecuencias:** Ajusta D-420 (una pestaña por frente) solo para los que están en la fila, y reemplaza la ruedita gris de D-449 y R-246. T-437 suma después lo que falte del progreso.
+
+## D-480 — La segunda vuelta del evaluador, solo cuando hace falta
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Agentes
+- **Hito o paso:** 10 (T-446)
+- **Estado:** vigente
+
+**Contexto:** Q-601. El evaluador es el 35 % del gasto de los encargos, y 26 de 37 segundas vueltas miraron una corrección de 20 líneas de código o menos.
+
+**Opciones consideradas:**
+1. Solo si la corrección es grande o ninguna prueba la cubre: ahorra hasta un 6 % (elegida)
+2. Siempre, como hasta ahora
+3. Que lo chico lo corrija el evaluador: ahorra cerca del 0,7 % y nadie más mira lo que corrige
+
+**Decisión:** Lo que el evaluador encuentra lo arregla la IA que hizo el trabajo. Si la corrección toca 20 líneas de código o menos y una prueba automática que fallaba antes la cubre, cierra sin otra vuelta, y el informe dice qué prueba fue. Si es más grande o no hay prueba que la cubra, el evaluador vuelve a mirar, una sola vez.
+
+**Consecuencias:** Ajusta D-341 y D-410. Se mide en los diez encargos siguientes qué dejó pasar y se le muestra al usuario; si deja pasar fallas, se vuelve atrás.

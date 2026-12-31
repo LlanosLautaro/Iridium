@@ -33,6 +33,7 @@ Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas
 - [x] Avisarle a la IA lo que la espera al abrir un chat (T-148, OR-I6, Q-356)
 - [x] Aprobar una prueba provisionalmente (T-164, OR-I7, Q-356)
 - [x] Que una versión lista entre sola en un plazo, sin cortar trabajo (T-430, grande, sola)
+- [ ] Que ninguna prueba falle sola: las nueve que fallan por tiempo (T-442, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
