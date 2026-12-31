@@ -197,11 +197,11 @@ test('un encargo frenado por la papelera llena dice qué pasa y qué hacer, y al
 
   await irAFrentes(win)
   const ahora = win.getByRole('region', { name: 'Ahora' })
-  await expect(ahora).toContainText('Un encargo espera porque la papelera de Iridium está llena', {
+  await expect(ahora).toContainText('Un encargo está frenado porque la papelera de Iridium está llena', {
     timeout: 40_000,
   })
   await expect(ahora).toContainText(id)
-  await expect(ahora).toContainText('Armas · espera porque la papelera de Iridium está llena', {
+  await expect(ahora).toContainText('Armas · frenado porque la papelera de Iridium está llena', {
     timeout: 40_000,
   })
   await ahora.getByRole('button', { name: 'Abrir la papelera' }).click()

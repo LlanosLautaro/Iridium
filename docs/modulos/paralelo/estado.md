@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-30
+**Última actualización:** 2026-12-31
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/repetidos.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/cierre.ts` · `src/main/core/ahora.ts` · `src/main/core/repartir.ts` · `src/main/app/repartir.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx` · `src/main/core/informe.ts` · `src/main/app/informe.ts` · `src/main/infra/informes.ts` · `src/compartido/informe.ts` · `src/renderer/secciones/proyecto/InformeDeAvance.tsx`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-31, T-399 hecha (tu R-247):** en las pestañas del chat, la que trabaja o espera lleva siempre su ícono, aunque tenga algo sin leer; el puntito queda para la que ya no hace nada. No te pide ninguna prueba. Quedó anotado que la pestaña del proyecto no dice «Esperando» si una IA solo espera su turno (T-404).
 **2026-12-30, T-396 hecha (lo último de tu R-245):** al abrir un frente cuyo encargo solo espera que termine un programa, su parte lleva el reloj gris en vez de la ruedita verde, que vuelve sola cuando la IA sigue. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
 **2026-12-30, los motivos de la lista, comprobados (E-124):** lo que podría avanzar solo ya no dice que un paso no espera nada si todavía falta algo, y si Iridium no lo puede saber, lo dice. El control de formatos usa la misma regla. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
 **2026-12-30, T-395 hecha (lo que faltaba de tu R-245, D-449):** si una IA termina su turno y deja algo de fondo, su pestaña del chat dice qué espera. La pestaña del proyecto, la tarjeta, la barra de abajo y Frentes dicen «Esperando», también si es de un frente. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
@@ -152,21 +153,23 @@
 - [x] Que la noche avance en todos los proyectos: los encargos y una versión nueva en espera no frenan el avance solo (T-358)
 - [x] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360)
 - [x] Pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar (T-355, PA-I29, D-432)
-- [x] Que la papelera llena no frene los encargos, y que se avise (T-382, D-439)
+- [x] Que la papelera llena no frene los encargos, y que se avise (T-382, D-439; desde D-459 además se vacía sola, T-407 del frente Frentes)
 - [x] Pedir el informe de avance con un botón, con lo que pasó desde el último y registrado (T-389, D-441)
 - [x] Que el chat y la mascota digan que esperan un programa que corre (T-391, R-244, R-245, D-445)
 - [ ] Que una corrida de pruebas colgada se corte sola y avise (T-408, mediano, sola)
 - [ ] Que entregar una carpeta sume archivos y no la reemplace, y poder armar algo directo en el proyecto (T-387, mediano, sola)
 - [ ] Que al juntar una copia no se dupliquen las listas (T-385, chico, sola)
-- [ ] Que en las pestañas del chat se vea siempre si trabaja o espera, aunque haya algo sin leer (T-399, chico, sola)
+- [x] Que en las pestañas del chat se vea siempre si trabaja o espera, aunque haya algo sin leer (T-399, chico, sola)
 - [ ] Que el control avise de un paréntesis dentro de otro en un paso de la ruta (T-398, chico, sola)
 - [ ] Que al volver a un chat quede donde estabas leyendo, aunque haya avisos desplegados (T-393, chico, sola)
+- [ ] Que la prueba del programa del chat no falle a veces, y ver si tapa lo último (T-409, chico, sola)
 - [x] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, D-448)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
 - [-] Ver en Iridium esa lista y por qué no avanza lo demás (T-339, PA-I21, Q-591: se pregunta en el chat, D-458)
 - [x] El ícono de espera de las pestañas del chat, el mismo que en las de los proyectos (T-394, R-246, chico, sola)
 - [x] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, D-449, chico, sola)
 - [x] Que un encargo que solo espera un programa no lleve la ruedita verde al abrir su frente (T-396, chico, sola)
+- [ ] Que la pestaña del proyecto diga «Esperando» también si una IA solo espera su turno (T-404, chico, sola)
 - [ ] Que al recargarse la ventana se vea enseguida qué IA trabaja o espera (T-397, chico, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
 - [ ] Dejar dos motores livianos juntos (T-357, mediano, depende; si la medición dice que tu PC los aguanta)
@@ -212,6 +215,22 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-399 — Trabajar y esperar, siempre a la vista en las pestañas (2026-12-30, E-152)
+Los criterios, los del encargo, escritos antes de construir:
+- Una pestaña del chat cuya IA trabaja lleva la ruedita verde aunque tenga algo sin leer.
+- Una que espera algo (un programa, un turno o lo que dejó de fondo) lleva la ruedita gris aunque tenga algo sin leer, no el puntito.
+- El puntito queda solo para la que ya no trabaja ni espera y tiene algo sin leer. La leída y quieta no lleva ninguna marca.
+- Si además hay algo sin leer, la que trabaja o espera lo dice al pasar el mouse y al lector de pantalla, junto con qué hace. Una vez abierta, ya no lo dice.
+- Al terminar lo que esperaba una pestaña con algo sin leer que no se está mirando, aparece el puntito solo.
+- Una que espera y tiene algo sin leer no se pierde: no muestra la × ni se va con «Cerrar las leídas».
+- La pestaña de un proyecto, arriba, dice «Esperando» si una de sus IA espera algo, aunque haya terminado un turno sin ver o tenga preguntas.
+
+- **Hecho:** la marca de una pestaña (`marcaDe`, en `compartido/pestanas-chat.ts`) mira primero si trabaja, después si espera y al final si falta leerla. La que espera con algo sin leer no muestra la × ni se va con «Cerrar las leídas». Lo que abres mientras su IA trabaja queda leído también al salir.
+- **Las pestañas de los proyectos** no tenían el problema: «Esperando» ya iba antes que las preguntas y «Terminada». Solo suma su prueba.
+- **El evaluador** (`evidencia/T-399.md`): 5 de 7 y, después de un arreglo, 6 de 7. Lo que falla ya pasaba antes y quedó en T-404: la pestaña del proyecto no cuenta al que solo espera un turno, porque la cuenta común no suma los turnos.
+- **Para quien escriba una prueba con algo de fondo:** el `estado.md` de muestra lleva su fecha; sin ella el control le pide a la IA de mentira que lo corrija, y eso corta lo que había dejado de fondo.
+- **Verificado:** con la app abierta, las 13 de `t391-espera-programa`, `t395-de-fondo` y `pa25-pestanas`. Con el último arreglo, los tipos, el lint y la suite entera (3886 pruebas); la de los 300 proyectos falló por tiempo con la PC cargada y pasó al repetirla sola.
+
 ### T-396 — La ruedita verde de un encargo que espera (2026-12-30, E-129)
 Los criterios, los del encargo, escritos antes de construir:
 - En Frentes, al abrir un frente cuyo encargo solo espera que termine un programa lanzado con `correr`, su parte («Prepararlo en su copia» u otra) lleva el reloj gris y no hay ninguna ruedita verde.
@@ -700,7 +719,7 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Lo aprobado el 2026-12-30, por encargos: T-387, T-385, T-399 y T-398. Después, PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+Lo aprobado el 2026-12-30, por encargos: T-387, T-385 y T-398; y lo que salió de T-399, T-404. Después, PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** para T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

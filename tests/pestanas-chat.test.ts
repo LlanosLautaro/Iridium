@@ -9,7 +9,9 @@ import {
   marcaDe,
   movimientoDe,
   ordenar,
+  porLeer,
   SIN_MOVIMIENTO,
+  seCierra,
   seVe,
 } from '../src/compartido/pestanas-chat'
 
@@ -23,11 +25,21 @@ const datos = (d: Partial<DatosPestana> = {}, m = {}): DatosPestana => ({
 })
 
 describe('la marca', () => {
-  it('manda trabajar, después lo que falta leer y después lo que espera', () => {
-    expect(marcaDe(datos({ trabaja: true, espera: true }, { termino: 5 }))).toBe('trabaja')
-    expect(marcaDe(datos({ espera: true }, { termino: 5 }))).toBe('leer')
-    expect(marcaDe(datos({ espera: true }, { termino: 5, visto: 5 }))).toBe('espera')
-    expect(marcaDe(datos({}, { termino: 5, visto: 6 }))).toBe('quieta')
+  // R-247: el punto, solo en la que ya no hace nada. La que tiene algo sin leer no se cierra sola ni con las leídas.
+  it.each([
+    { trabaja: true, espera: true, sinLeer: true, marca: 'trabaja', cierra: false },
+    { trabaja: true, espera: true, sinLeer: false, marca: 'trabaja', cierra: false },
+    { trabaja: true, espera: false, sinLeer: true, marca: 'trabaja', cierra: false },
+    { trabaja: true, espera: false, sinLeer: false, marca: 'trabaja', cierra: false },
+    { trabaja: false, espera: true, sinLeer: true, marca: 'espera', cierra: false },
+    { trabaja: false, espera: true, sinLeer: false, marca: 'espera', cierra: true },
+    { trabaja: false, espera: false, sinLeer: true, marca: 'leer', cierra: false },
+    { trabaja: false, espera: false, sinLeer: false, marca: 'quieta', cierra: true },
+  ])('trabaja $trabaja, espera $espera, sin leer $sinLeer: $marca', (c) => {
+    const d = datos({ trabaja: c.trabaja, espera: c.espera }, { termino: 5, visto: c.sinLeer ? 0 : 6 })
+    expect(marcaDe(d)).toBe(c.marca)
+    expect(seCierra(d)).toBe(c.cierra)
+    expect(porLeer(d)).toBe(c.sinLeer)
   })
   it('la que está abierta no queda sin leer, y una que no se pudo juntar sí', () => {
     expect(marcaDe(datos({ abierta: true }, { termino: 5 }))).toBe('quieta')
@@ -45,6 +57,8 @@ describe('cuáles se ven', () => {
     // La que espera algo también se cierra (Q-585): vuelve cuando se mueva.
     expect(seVe(datos({ espera: true }, cerrada))).toBe(false)
     expect(seVe(datos({ abierta: true }, cerrada))).toBe(true)
+    // Pero no si además tiene algo sin leer: no se puede perder.
+    expect(seVe(datos({ espera: true, choca: 8 }, cerrada))).toBe(true)
     expect(seVe(datos({ choca: 8 }, cerrada))).toBe(true)
     expect(seVe(datos({}, { ...cerrada, movio: 9, termino: 9, visto: 10 }))).toBe(true)
   })

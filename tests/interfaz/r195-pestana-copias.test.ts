@@ -57,6 +57,18 @@ describe('la pestaña cuenta las copias en paralelo (R-195)', () => {
     expect(conOtra).not.toContain('Esperando')
   })
 
+  it('esperar manda sobre el turno terminado y las preguntas, como en las pestañas del chat (R-247)', () => {
+    const propia: FichaSesion = { ...copia('demo', null), estado: 'terminada', fondo: ['Pruebas'] }
+    for (const [ficha, copias] of [
+      [propia, []],
+      [{ ...propia, fondo: [] }, [{ ...copia('demo', null), programa: 'pnpm test' }]],
+    ] as [FichaSesion, FichaSesion[]][]) {
+      const t = texto(ficha, copias, { sinResponder: 3, frenan: 1 })
+      expect(t).toContain('Esperando')
+      expect(t).not.toContain('Terminada')
+    }
+  })
+
   it('sin copias, como antes: la cuenta de la Bandeja', () => {
     expect(texto(null, [], { sinResponder: 2, frenan: 0 })).not.toContain('Trabajando')
   })

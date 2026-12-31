@@ -1228,7 +1228,7 @@ function useEspera(
   if (!turno) return null
   const que = turno.replace(/\.$/, '')
   return {
-    texto: `${/^Espera\b/.test(que) ? que.replace(/^Espera/, 'Esperando') : `Esperando: ${que}`}. Sigue sola después.`,
+    texto: `${/^Frenado\b/.test(que) ? que : /^Espera\b/.test(que) ? que.replace(/^Espera/, 'Esperando') : `Esperando: ${que}`}. Sigue sola después.`,
     entero: turno,
     deFondo: false,
   }

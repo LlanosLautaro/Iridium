@@ -10,6 +10,7 @@ import { Session } from 'node:inspector'
 import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { dirname } from 'node:path'
 import { ipcMain } from 'electron'
+import { observador } from './programas-aparte'
 
 /** Un pedido de la ventana: el canal, a los cuántos ms del arranque llegó y cuánto tardó (null, sin contestar). */
 interface Pedido {
@@ -89,6 +90,14 @@ export function anotarEsperas(desde: number, sonda: string): EsperasDelArranque 
     }
   }
   syncBuiltinESMExports()
+  // Los que salen del hilo aparte (T-303): lo que se esperan, sin trabar.
+  observador.alLanzar = (programa, args) => {
+    const espera: Espera = { que: 'aparte', dato: `${programa} ${corto(args)}`.trim(), a: ahora(), ms: null }
+    e.programas.push(espera)
+    return () => {
+      espera.ms = ahora() - espera.a
+    }
+  }
   // La fila del disco: una consulta mínima cada 250 ms; lo que tarda de más es lo que esperan las demás lecturas.
   const medir = setInterval(() => {
     const a = ahora()
