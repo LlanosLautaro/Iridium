@@ -1616,10 +1616,11 @@ Recomendación: aprobar — es una falla real: una app puede quedar vieja sin qu
 Hecho el 2026-12-22: la app que fallaba ya se arma en la copia aparte, sin esperar a la IA, cuando su proyecto anota qué necesita (lo pide una novedad del framework, D-386). Si la actualización de una app espera algo, su tarjeta dice qué.
 
 ## T-303 — Los plugins fluidos con Iridium ocupada
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-22 · Frente: Plugins
+Estado: hecho · Idea: pedido · Fecha: 2026-12-22 · Frente: Plugins
 Evaluada el 2026-12-22: mediana, del frente Plugins. Primero medir cuánto se traba el proceso principal mientras se usa un plugin; después sacar de ahí lo que pese (la lista de proyectos es la sospechosa: tardó 16 y 8 segundos). Va sola.
 Recomendación: aprobar — si la causa es la que se sospecha, no sufren solo los plugins sino toda la ventana mientras la IA trabaja. Primero se mide, para no arreglar a ciegas.
 El usuario siente «tremendamente lento» un plugin con vista propia (un tablero con zoom y arrastre). Medido aparte, en Edge con la misma placa, va fluido. Sospecha, sin medir dentro de Iridium: los clics, la rueda y cada pedido de `$` pasan por el proceso principal, que el 2026-12-22 con el avance solo trabajando llegó por momentos al 70 % de un núcleo, y en el registro leer la lista de proyectos tardó 16,1 s (10:46) y 8,3 s (10:48). Pedido: medir cuánto se traba el proceso principal mientras se usa un plugin y sacar de ahí el trabajo pesado (leer la lista de proyectos, por ejemplo).
+Hecho el 2026-12-31: un plugin con zoom y arrastre ya no va a tirones mientras las IA trabajan. Lo trababa Iridium, que en el mismo lugar por donde pasan la rueda y los clics lanzaba `git`, revisaba los proyectos y releía todos sus documentos cada vez que una IA escribía uno; ahora eso corre aparte (D-454). El peor caso de la rueda pasó de entre 155 y 1.043 ms a entre 25 y 74 ms, y el de un pedido del plugin, de entre 144 y 1.050 ms a entre 7 y 64 ms.
 
 ## T-304 — «Predeterminado» dice el modelo que Claude Code usa de verdad
 Estado: hecho · Fecha: 2026-12-22 · Origen: R-217 · Tamaño: chico, sola
@@ -2152,8 +2153,9 @@ Un proyecto de juego terminó una guía general sobre cómo hacer creíble a la 
 Hecho el 2026-12-30: la Biblioteca tiene una página nueva, «Qué nota un personaje, y que se le note»: cómo se dan cuenta de las cosas de a poco, qué gesto o frase muestra cada idea, lo que los hace parecer tontos y qué trae Unreal 5.9. Lo demás de la guía pasó a las páginas de la IA, el combate, la vida diaria y los golpes, y lo que ya estaba no se repitió. A dónde fue cada parte: `modulos/wiki-juegos/reparto-personajes-creibles.md`. Informe: `evidencia/T-386.md`.
 
 ## T-387 — Entregar una carpeta no debe reemplazarla entera
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: En paralelo
+Estado: hecho · Idea: pedido · Fecha: 2026-12-27 · Frente: En paralelo
 El 27/12/2026, un encargo decía entregar una carpeta que solo se puede armar en el proyecto (la versión jugable, de 7 GB). Iridium no da la carpeta del proyecto si eso no existe en la copia, tampoco nombrándola en «seQuedan» ni con «entrega» vacía. Con un archivo suelto en la copia, el pedido quiso mandar la del proyecto entera a la papelera; la frenó solo la falta de lugar. Hace falta: que un encargo pueda decir «esto se arma en el proyecto», que entregar una carpeta sume archivos en vez de reemplazarla (o avise antes), y poder cancelar un pedido que quedó en espera.
+Hecho el 2026-12-31: entregar una carpeta suma y cambia los archivos que trae la copia, y la papelera guarda solo los que se pisan. Para borrar uno hay que nombrarlo. Un encargo puede decir que algo se arma en el proyecto, y entonces no se le exige en la copia. Un pedido en espera se corrige sin perder el lugar, o se cancela (D-464). Informe: `evidencia/T-387.md`.
 
 ## T-388 — Guía de balanceo y movilidad en primera persona
 Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
@@ -2208,8 +2210,9 @@ Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-30 · Ori
 Un paso de una ruta con un paréntesis dentro del de las marcas, «(chico, depende; después de T-7 (el plano) y T-8)», pierde su tamaño y su `depende`, y el control no avisa: la lista dice que nadie anotó el tamaño. Conviene que el control lo marque; leerlo igual cambiaría lo que toma el avance solo. De paso, en Frentes esos pasos se ven cortados, «Paso 1 (después de y)», porque se les sacan los códigos. Se ve en `evidencia/E-124.md` › Fuera de los criterios.
 
 ## T-399 — En las pestañas del chat, trabajar y esperar se ven siempre
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: R-247
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-30 · Origen: R-247
 Hoy, si una pestaña espera algo y además tiene cosas sin leer, gana el puntito verde y no se sabe si sigue en marcha. El ícono de trabajar o esperar tiene que ganar siempre; el puntito queda para la que terminó y tiene algo nuevo.
+Hecho el 2026-12-31: en las pestañas del chat, la que trabaja o espera lleva siempre su ícono; el puntito queda solo para la que ya no hace nada y tiene algo sin leer. Que además hay algo nuevo lo dice al pasar el mouse, y no se cierra sin leerlo. Llega con la próxima versión. Informe: `evidencia/T-399.md`.
 
 ## T-400 — Un script nombrado, siempre con su botón
 Estado: hecho · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
@@ -2219,14 +2222,27 @@ Hecho el 2026-12-30: el botón sale con todas las formas en que la IA lo escrib�
 ## T-401 — Cada pregunta trae lo que hace falta
 Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
+
+## T-404 — La pestaña del proyecto dice si espera un turno
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-399
+Lo vio el evaluador de T-399; no lo causó ese cambio. Si lo único que espera una IA es su turno (la carpeta, el motor o las pruebas), su pestaña del chat dice que espera, pero la del proyecto, arriba, no: muestra solo la cuenta de preguntas o nada. La cuenta común (`compartido/avanzando.ts`) suma los programas y lo de fondo, no los turnos; hay que sumarlos ahí para que la pestaña, la tarjeta de Inicio y la barra de abajo digan lo mismo (D-445, D-449). Informe: `evidencia/T-399.md`.
+## T-403 — Prender la sincronización de Git la mira siempre
+Estado: pendiente · Fecha: 2026-12-30 · Origen: T-303 · Tamaño: chico, sola
+Al prender la sincronización sola de un proyecto (Ajustes › Git) que se miró hace menos de 5 s, Iridium no lo vuelve a mirar: un commit recién hecho no sube hasta la próxima vuelta. Visto en E-145: `tests/e2e/i5-git.spec.ts` › T-153 falla siempre por eso (3 de 3, también con la versión anterior a T-303) y pasa si se esperan 5,5 s antes de prenderla. Decidir si prenderla se salta el margen (`mirarYa` en `src/main/app/sincronia.ts`) y dejar la prueba pasando.
 En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). La diseña E-161, con maquetas para aprobar.
 
 ## T-405 — El evaluador de fondo no queda vacío
-Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
+Estado: hecho · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
 Al abrir una conversación guardada, un subagente que trabajó de fondo (el evaluador casi siempre) sale solo con su nombre: ni lo que dijo, ni sus pasos, ni su respuesta. Claude Code guarda su final en un aviso aparte y no en el resultado de la herramienta, que es lo único que lee Iridium.
+Hecho el 2026-12-31: al abrir una conversación guardada, el evaluador que trabajó de fondo muestra lo que dijo, sus comandos, su respuesta, cuánto tardó y cuánto gastó, y si la IA lo volvió a llamar, las dos vueltas. Los otros agentes de fondo muestran sus pasos y cómo terminaron. El que se cortó dice que se detuvo o que no se sabe, y el que no dejó nada lo dice. En vivo, su respuesta también queda. En algunas conversaciones resumidas todavía no se ve nada de lo anterior al resumen: es T-406. Informe: `evidencia/T-405.md`.
+
+## T-406 — Lo hablado antes del resumen se pierde
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: T-405
+Al reabrir algunas conversaciones que Claude Code resumió, se ve solo desde el resumen: lo de antes no aparece, aunque está guardado. Pasa cuando al resumir conserva el último mensaje de la IA: `antesDelResumen` (`src/main/motor/sdk.ts`) se encuentra con ese, que ya está en el historial, y deja de buscar hacia atrás. Visto en dos conversaciones reales (E-168). El arreglo: seguir de largo por los que ya están, con una prueba en `tests/t309-resumir.test.ts`.
 
 ## T-407 — La papelera llena se vacía sola
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes
+Estado: hecho · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes
+Hecho el 2026-12-31: cuando falta lugar, Iridium borra solo las copias más viejas, las que hagan falta, y el encargo sigue sin esperarte. Nunca borra solas las 3 últimas de cada proyecto ni las de encargos abiertos (D-459). Frentes › Ahora dice qué borró, cuándo y cuánto liberó. Si ni así alcanza, te avisa con cuántos encargos están frenados, y figuran así. Llega con la próxima versión. Informe: `evidencia/T-407.md`.
 Qué pasó: el 30 de diciembre de 2026 la papelera se quedó sin lugar para la copia de seguridad que se guarda antes de que un encargo cambie el proyecto. Ese encargo se frenó y otros diez quedaron en la cola detrás, directamente o en cadena. Nada avanzaba, y el usuario se enteró porque preguntó. Para seguir hay que borrar a mano las 48 copias más viejas, o esperar hasta el 4 de enero.
 
 Qué tendría que cambiar: que cuando falte lugar, Iridium borre solo las copias más viejas, las justas para que entre la nueva, y el encargo siga sin esperar al usuario.
@@ -2238,3 +2254,7 @@ También ayudaría que un encargo frenado por la papelera no figure como «traba
 ## T-408 — Una corrida de pruebas colgada no frena todo
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30
 El 2026-12-30 una corrida de E-145 retuvo el turno de las pruebas más de diez horas (13:12 a 23:40) y nueve encargos quedaron esperándola como «trabajando», sin aviso. El guion de su evaluador (`tools/salida/ev-app.ts`) abrió la app de prueba por segunda vez, no vio la tarjeta en 60 segundos y no cerró esa segunda app: node la esperó para siempre. La salida no cambió desde las 13:15. Tiene que quedar: que Iridium note una corrida que no avanza (sin salida nueva por mucho tiempo, sin confundirla con una prueba lenta), la corte con todo lo que abrió, libere el turno, se lo diga al encargo y le avise al usuario; y que Frentes muestre desde cuándo corre. Al evaluador, que sus guiones cierren también la app que no terminó de abrir y tengan un tope de tiempo.
+
+## T-409 — La prueba del programa del chat falla a veces
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-391
+`tests/e2e/t391-espera-programa.spec.ts`, «el programa del chat del proyecto se dice en su chat y no en el de un frente», falla de a ratos en `dev`: 2 de 3 veces el 2026-12-31. A veces encuentra dos veces «Listo: dejé el estado al día.» (línea 358). Otras, el hilo queda a 95 px del final después de esperar (línea 380): puede ser que lo último del chat quede tapado de verdad, así que hay que mirarlo antes de aflojar la prueba. Lo encontró E-169.

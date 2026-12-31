@@ -81,7 +81,7 @@ export function leerToca(texto: string, carpeta: string | null = null): TocaLeid
 
 /** Si `a` es `b` o la carpeta que lo contiene. */
 function cubre(a: string, b: string): boolean {
-  return a === b || b.startsWith(`${a}/`)
+  return b.startsWith(a) && (b.length === a.length || b[a.length] === '/')
 }
 
 /** Lo que comparten dos frentes: de cada par que se cruza, la ruta más precisa (el archivo, no su carpeta). */

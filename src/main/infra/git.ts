@@ -1,7 +1,6 @@
 // Git del proyecto (H-16): corre el `git` del sistema en la carpeta del proyecto, solo con comandos que leen. Nunca
 // pasa por una consola (los argumentos van tal cual), no toma el candado del índice (GIT_OPTIONAL_LOCKS=0: la IA
 // puede estar trabajando en el mismo repo) y la ventana solo puede pedir archivos que git nombró en ese commit.
-import { execFile } from 'node:child_process'
 import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type {
@@ -32,6 +31,7 @@ import {
   remotoElegido,
   SIN_GUARDAR,
 } from '../core/git'
+import { execFileAparte } from './programas-aparte'
 
 /** Más que esto de salida y git se corta (un diff enorme no traba la app). */
 const LIMITE_SALIDA = 32 * 1024 * 1024
@@ -50,7 +50,7 @@ interface Salida {
 /** Corre `git` en una carpeta, solo con comandos que leen (también lo usan los plugins, PG-I1). */
 export function correr(carpeta: string, args: string[], aceptar: number[] = [0]): Promise<string> {
   return new Promise((listo, fallo) => {
-    execFile(
+    execFileAparte(
       'git',
       ['-c', 'core.quotepath=off', '-c', 'color.ui=never', '-c', 'core.pager=cat', '--no-pager', ...args],
       {

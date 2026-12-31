@@ -37,6 +37,7 @@ encargos.json  { version: 1, encargos: Encargo[], turnos: Turno[], programas: Pr
 Encargo   id · proyecto · frente · titulo
           lograr · sabe · comprobar · noTocar       (texto)
           cambia[] · trae[] · entrega[{de, a}]      (rutas relativas)
+          arma[]? · borra[]?                        (lo que se arma en el proyecto; lo que hay que borrar de él; D-464)
           hoja?                                     (el documento con los datos de lo que entrega)
           motor: sí/no · tamano · despuesDe[]       (otros encargos)
           estado · orden · copia? · huellas{}       (cómo estaba cada destino)
@@ -47,7 +48,7 @@ Turno     que: carpeta / motor / pruebas · proyecto? · encargo o «chat» · d
 Programa  pid · nacio · hijos[] · orden · carpeta · encargo · turno · salida (archivo) · termino? · codigo?
 ```
 - **Rutas:** relativas, sin `..`, fuera de `.git` y sin pasar por un enlace que salga del proyecto. Una que no cumple rechaza el encargo y dice cuál es.
-- **`cambia` incluye los destinos de `entrega`,** aunque no se repitan.
+- **Lo que cambia un encargo incluye los destinos de `entrega` y lo de `arma`,** aunque no se repitan. La copia de antes, no: ver T-387, abajo.
 - **Un programa se reconoce por su número y su hora de nacimiento:** Windows vuelve a usar los números. Mientras corre se anotan también los que lanzó: si un `.bat` termina y deja Unreal abierto, ese Unreal sigue siendo del encargo.
 - **Los terminados** quedan 30 días.
 
@@ -77,7 +78,7 @@ cola → preparar (copia) → pide turno → meter en el juego (carpeta) → cer
 
 Después se anota el turno como **dando**, y recién ahí se hace:
 
-5. Se guarda **la copia de antes:** de lo que `cambia`, lo que git ignora o está sin guardar. Los niveles del proyecto, siempre.
+5. Se guarda **la copia de antes:** de lo que nombra `cambia`, lo que git ignora o está sin guardar; de lo que entrega, solo lo que se pisa o se borra (D-464). Los niveles del proyecto, siempre.
 6. Se junta la copia. Si choca, la carpeta no cambió: el turno se devuelve y el frente lo resuelve en su copia.
 7. Se llevan los archivos, anotando la huella de cada uno al terminarlo. El turno queda **dado**.
 
@@ -200,7 +201,7 @@ Las tres primeras no cambian nada de lo que usas hoy.
 - **Hasta que está entera lleva otro nombre;** si se corta, se hace de nuevo, y la que nadie retomó se borra al día siguiente.
 - **No se ve en Git del proyecto** ni se le cuenta a la IA como algo que nadie llevó. Mostrarla es de la etapa 4.
 - **En el disco tiene que sobrar 1 GB** después de copiar; si no, el turno espera y lo dice.
-- **Lo que ya no está en la copia no se borra del proyecto.** Un enlace dentro de lo que se entrega se rechaza.
+- **Lo que ya no está en la copia no se borra del proyecto:** se borra solo lo que se nombra en `borra` (D-464). Un enlace dentro de lo que se entrega se rechaza.
 
 ### PA-I15 (2026-12-24)
 - **Un acompañante corre la orden** (un PowerShell escondido) y la mete en un grupo de procesos de Windows. Por quién lanzó a quién no alcanza: un `.bat` que abre algo y termina enseguida lo dejaba sin dueño, y pasó en la primera prueba. El acompañante anota quiénes están en el grupo cada segundo y al final, y se va cuando termina la orden.
@@ -237,11 +238,20 @@ Las tres primeras no cambian nada de lo que usas hoy.
 - **Con el modo en espera de apagarse, el chat no puede dejar encargos nuevos:** si no, no terminaría nunca.
 - **Solo documentos no piden prueba:** `docs/` y los `.md` no cuentan.
 
+### T-387 (2026-12-31, D-464)
+- **Nunca se borró nada del proyecto por entregar una carpeta:** lo que pesaba era la copia de antes, que guardaba el destino entero. Ahora guarda solo lo que se pisa.
+- **`cambia` se sigue guardando entero.** Un encargo que nombra la misma carpeta en `cambia` y en `entrega` la guarda toda: es lo que protege lo que se cambia ahí con el motor.
+- **Lo que va en `arma`** no se mira al abrir, no se lleva, no se trae al soltar y no se guarda antes, salvo los niveles. Puede estar dentro de una carpeta que se entrega o que el encargo trae.
+- **Uno que otro borró del proyecto y el frente cambió en su copia también choca:** antes reaparecía sin avisar. Mirado y nombrado en `vistos`, se lleva.
+- **`borra` nombra archivos, no carpetas,** de una carpeta que se entrega y ya borrados de la copia. Si el del proyecto cambió por otro lado, choca como los demás. Hecho una vez, se olvida: si alguien lo vuelve a poner, no se borra.
+- **Corregir es volver a pedir.** `seQuedan` saca una entrega solo si la nombra tal cual: con la carpeta de arriba habla de lo demás que hay ahí. Sin nada que entregar, la hoja deja de pedirse.
+- **Cancelar a mitad de dar la carpeta espera a que termine** y dice que la suelte: cortarlo la dejaría a medias.
+
 ## Riesgos
 - **Dos IA guardan en git a la vez en la misma carpeta** (el chat del proyecto y el frente con el turno): si git está ocupado, se reintenta, y cada una nombra sus archivos. Se prueba en PA-I17.
 - **Un frente escribe en la carpeta principal sin turno.** Nada se lo impide por dentro. Se ve al soltar o juntar, porque queda algo cambiado que nadie dijo, y se avisa. Impedirlo de verdad se mira si pasa.
 - **Un programa que lanza otro y termina muy rápido** se escapaba de la lista de hijos: resuelto en PA-I15 con el grupo de Windows. Queda uno que se abra cuando la orden ya terminó, desde otro que también se cerró: quedaría como tuyo, y nadie lo cerraría.
-- **La copia de antes ocupa disco:** cuenta en los 20 GB de la papelera (D-409). Lo que ya está igual en otra copia no ocupa de nuevo (D-439). Si no entra, o el disco no tiene lugar, el turno espera y lo dice.
+- **La copia de antes ocupa disco:** cuenta en los 20 GB de la papelera (D-409). Lo que ya está igual en otra copia no ocupa de nuevo (D-439). Si no entra, Iridium borra solo las más viejas que hagan falta, con los cuidados de D-459; si ni así, el encargo queda frenado y lo dice. Si es el disco el que no tiene lugar, el turno espera.
 - **Lanzar un programa suelto y sin ventana en Windows** puede mostrar una consola: probado en PA-I15, ni la suya ni la de lo que abre se ven.
 
 ## Descartado

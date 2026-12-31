@@ -4,6 +4,7 @@
 
 import { enOrden, queSigue, quieto } from '../../compartido/frentes'
 import { comentariosDe, comentariosSinResponder, leerRecomendacion } from '../../compartido/ideas'
+import { mismoNombre } from '../../compartido/orden'
 import type {
   EstadoHito,
   EstadoPaso,
@@ -70,7 +71,7 @@ const ESTADO = 'docs/estado.md'
 /** Desde este hito el Mapa son los frentes (D-142). */
 const OPERACION = 10
 
-const igual = (a: string, b: string) => a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0
+const igual = mismoNombre
 
 /** La primera pregunta sin responder que nombra un texto: el paso «Te espera» (MA-2). */
 function esperaDe(texto: string, abiertas: ReadonlySet<string>): string | null {

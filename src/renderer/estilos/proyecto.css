@@ -289,6 +289,22 @@
 .fila-encargo.necesita .titulo-fila {
   white-space: normal;
 }
+/* Las copias que Iridium borró solo de su papelera (T-407) */
+.copias-borradas {
+  display: grid;
+  gap: var(--esp-2);
+  margin: var(--esp-2) 0 var(--esp-1);
+  padding: 0;
+  list-style: none;
+}
+.copias-borradas .titulo-fila {
+  font: var(--estilo-codigo);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.copias-borradas .detalle {
+  display: block;
+}
 .botones-encargo {
   display: flex;
   flex-wrap: wrap;
