@@ -45,7 +45,7 @@ export interface DesdeLaPagina {
   listo(): void
   /** No cargó, un error sin atrapar o la página se cayó. */
   fallo(motivo: string): void
-  /** `ver`: en el evento `ver`, si no lo recibe o no tiene lo que se le pidió (T-369). */
+  /** `ver`: en el evento `ver`, si no lo recibe o no tiene lo que se le pidió (T-369); en `ocultar`, si no lo escucha. */
   terminado(id: number, error: string | null, ver?: 'no-sabe' | 'no-esta'): void
   pedir(pedido: unknown): Promise<unknown>
   /** La página se cerró sola (el `webview` de una vista propia se desmontó): se duerme, sin contar falla. */
@@ -147,6 +147,8 @@ interface Despierto {
   p: PluginADespertar
   pagina: Pagina | null
   cargado: Promise<ResultadoEvento>
+  /** Termina la espera de la carga, si sigue: después, ni su tiempo ni la página la cambian. */
+  terminarCarga(r: ResultadoEvento): void
   esperas: Map<number, Espera>
   /** Cuántos `correr` esperan: mientras tanto, el reloj de los eventos está parado. */
   corriendo: number
@@ -315,6 +317,12 @@ export class Anfitrion {
       cargado: new Promise((r) => {
         alCargar = r
       }),
+      terminarCarga: (r) => {
+        if (!cargando) return
+        cargando = false
+        clearTimeout(relojCarga)
+        alCargar(r)
+      },
       esperas: new Map(),
       corriendo: 0,
       ultimoUso: Date.now(),
@@ -620,6 +628,8 @@ export class Anfitrion {
     if (d.cerrado) return
     d.cerrado = true
     if (d.dormir) clearTimeout(d.dormir)
+    // Cerrada a medio cargar (se recargó, pasó a su sección): no es una falla, y su tiempo no sigue corriendo (T-356).
+    d.terminarCarga({ ok: false, motivo, cuenta: false })
     // Su parte de fondo vive con su página: se corta con ella, sin contar falla (D-373 › 5).
     if (d.fondo) this.cortarFondo(d, d.fondo, graciaFondo, `su parte de fondo se cortó (${motivo})`)
     if (this.despiertos.get(d.p.clave) === d) this.despiertos.delete(d.p.clave)

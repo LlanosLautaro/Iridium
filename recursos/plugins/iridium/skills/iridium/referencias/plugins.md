@@ -64,7 +64,8 @@ export default function ($) {
 ```
 
 - **Cuándo corre:** se despierta con un evento y se duerme solo al minuto sin uso; lo guardado sigue. `$.al(evento, fn)`:
-  - `mostrar`: su panel se ve o hay que ponerlo al día. Mostrá algo siempre (aunque sea «Todavía no corrió»).
+  - `mostrar`: su panel se ve o hay que ponerlo al día. Mostrá algo siempre (aunque sea «Todavía no corrió»). Si escuchás `ocultar`, también llega cada vez que la sección vuelve a verse: con `{ vuelve: true }` si la página siguió ahí, sin él si es una página nueva (se había dormido) o se vuelve desde otro proyecto o Inicio.
+  - `ocultar`: su sección dejó de verse y la página sigue viva: frená lo que dibuja o mira seguido (abajo, «Con la sección oculta»). No despierta a uno dormido.
   - `boton`: terminó uno de sus botones `comando`: `{ id, ok, codigo, salida }` (las últimas 200 líneas, sin colores).
   - `accion`: el usuario tocó la acción de una fila: `{ accion, fila }` (los `id`).
   - `ver`: el usuario tocó algo tuyo que nombró la IA: `{ que }` (abajo, «Mostrar lo que nombra la IA»).
@@ -95,7 +96,8 @@ export default function ($) {
 ## La vista propia (`"vista": "propia"`)
 Cuando las piezas no alcanzan (íconos o imágenes en una lista, una tabla, un gráfico, una grilla de tarjetas), el plugin dibuja su propia pantalla: su página (la misma donde corre `plugin.js`) se ve en su sección, debajo de la cabecera con sus botones, a todo el ancho y el alto, con su propio desplazamiento. Usá las piezas mientras alcancen: la vista propia es para lo que no.
 
-- **Dibujá en `document.body`** al cargar o en `mostrar` (llega cada vez que se abre su sección). `$.mostrar` no se usa: tira un error. Con la sección cerrada, la página no existe: un `boton`, `accion` o `archivos` la despierta escondida (guardá con `$.guardar` lo que hay que mostrar después), y al volver a la sección carga de nuevo.
+- **Dibujá en `document.body`** al cargar o en `mostrar`. `$.mostrar` no se usa: tira un error.
+- **La página no siempre está:** nace al abrir su sección y sigue viva, oculta, mientras se miran otras secciones del proyecto. Se cierra al ir a Inicio o a otro proyecto, si cambia su código o si hacen falta otros plugins (hay hasta cuatro despiertos), y al volver carga de nuevo. Cerrada, un `boton`, `accion` o `archivos` la despierta escondida. Lo que haya que mostrar después, guardalo con `$.guardar`.
 - **Se ve como Iridium sin pedirlo:** la página ya trae el diseño de Iridium (sus colores, la letra, el fondo, el margen de la sección) y sus piezas como clases. Usalas, así se ve igual que el resto y le llegan los cambios de diseño:
   - Botones: `<button class="boton principal">` (uno por pantalla), `boton secundario`, `boton sin-fondo chico` (los de una fila), `boton peligroso`.
   - Filas: `<div class="filas con-lineas">` con `<div class="fila con-detalle"><img …><span class="principal-fila"><span class="titulo-fila">Alfa</span><span class="detalle">lo que es</span></span><span class="acciones siempre">…botones…</span></div>`.
@@ -131,6 +133,37 @@ export default function ($) {
 }
 ```
 
+
+### Con la sección oculta
+Al pasar a otra sección del proyecto, la página queda viva y **sigue corriendo a toda marcha**: `requestAnimationFrame` y `setInterval` no se frenan y `document.hidden` sigue en `false`. Lo que dibuja seguido (3D, un `canvas`, una animación) gasta la placa de video sin que nadie lo vea. Si tu plugin hace algo así, frenalo con los dos avisos:
+
+```js
+export default function ($) {
+  document.body.innerHTML = '<canvas width="300" height="150"></canvas>'
+  const lienzo = document.querySelector('canvas').getContext('2d')
+  let pedido = 0
+  let x = 0
+  function cuadro() {
+    pedido = requestAnimationFrame(cuadro)
+    lienzo.clearRect(0, 0, 300, 150)
+    lienzo.fillStyle = 'white'
+    lienzo.fillRect((x = (x + 2) % 280), 60, 20, 20)
+  }
+  $.al('mostrar', () => {
+    if (!pedido) cuadro()
+  })
+  $.al('ocultar', () => {
+    cancelAnimationFrame(pedido)
+    pedido = 0
+  })
+}
+```
+
+- Llega un `ocultar` cada vez que se oculta y un `mostrar` cada vez que vuelve. Empezá a dibujar en `mostrar`, no al cargar: la página también puede cargar escondida, y entonces `ocultar` llega después de ese `mostrar`.
+- Si `mostrar` rearma toda la pantalla, al volver se pierde lo escrito y lo desplazado: con `{ vuelve: true }` seguí con lo que había. `$.al('mostrar', async (e) => { if (!e?.vuelve) await armar($); seguir() })`. Si `armar` tarda, `ocultar` puede llegar en el medio: anotá en una variable si se ve y miralo antes de `seguir()`.
+- **Sin escuchar `ocultar`**, volver a la sección no manda nada: la página sigue como estaba. Si no dibuja ni mira nada seguido, no hace falta.
+- Al ir a Inicio o a otro proyecto, la página se cierra y deja de gastar sola: `ocultar` puede no llegar, no lo uses para guardar.
+- **Minimizar Iridium o taparlo con otra ventana no es ocultarse:** no llega ningún aviso. Minimizado, `requestAnimationFrame` baja solo a cerca de un cuadro por segundo; `setInterval` sigue a su ritmo. Tapado, no cuentes con que se frene.
 
 ## Mostrar lo que nombra la IA
 La IA puede nombrar en el chat o en una pregunta algo que muestra un plugin (un modelo 3D, un sonido, un lugar de un mapa, un nodo de una pizarra). Iridium lo muestra con su captura y un botón, «Ver La mochila en Modelos», que abre el plugin justo en eso (D-434). En el celular se ve solo la captura.
