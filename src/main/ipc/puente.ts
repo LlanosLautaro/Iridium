@@ -201,6 +201,7 @@ import type { HerramientaEncargos, RolEncargos } from '../core/encargos-textos'
 import { temaParaMascota } from '../core/mascota'
 import { leerMetadatos } from '../core/metadatos'
 import { frenteHecho, lugarDeCopia } from '../core/paralelo'
+import { plazosRapidos } from '../core/programas'
 import { RecuerdoTarjetas } from '../core/recuerdo-tarjetas'
 import type { ListaPorRepartir } from '../core/repartir'
 import { sinApilar } from '../core/salud'
@@ -2041,6 +2042,10 @@ export function registrarPuente(s: Servicios): Puente {
           ocupadas: () =>
             [...hablando.keys()].map((ruta) => ({ proyecto: ruta, por: 'se está sincronizando con GitHub' })),
           alDia: (ruta) => sincronia.alDia(ruta),
+          // Los tiempos para dar por colgado un programa, divididos por eso: 600 hace de 20 minutos, dos segundos.
+          ...(process.env.IRIDIUM_COLGADO_RAPIDO
+            ? { plazos: plazosRapidos(Number(process.env.IRIDIUM_COLGADO_RAPIDO)) }
+            : {}),
           ...(process.env.IRIDIUM_TOPE_PAPELERA
             ? { topePapelera: Number(process.env.IRIDIUM_TOPE_PAPELERA) }
             : {}),

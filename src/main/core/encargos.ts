@@ -7,7 +7,7 @@ import { type PapeleraSinLugar, porQueNoEntra } from './papelera'
 import { compartido, noSeMezcla } from './toca'
 
 export type EstadoEncargo = 'cola' | 'trabajando' | 'hecho' | 'frenado' | 'cancelado'
-export type FrenadoPor = 'usuario' | 'sin-cerrar' | 'error'
+export type FrenadoPor = 'usuario' | 'sin-cerrar' | 'error' | 'colgado'
 export type Recurso = 'carpeta' | 'motor' | 'pruebas'
 export type TamanoEncargo = 'chico' | 'mediano' | 'grande'
 
@@ -22,14 +22,19 @@ export interface Pedido {
   turnos: Recurso[]
   desde: number
   orden?: string
+  /** Cuánto dijo que puede tardar la orden, si es más de lo normal (T-408). */
+  minutos?: number
   /** No se le da la carpeta porque su copia de antes no entra en la papelera (T-382): qué puede hacer el usuario. */
   papelera?: PapeleraSinLugar
 }
 
 /** Por qué hay que volver a escribirle a un frente que quedó quieto. */
 export interface Aviso {
-  por: 'turno' | 'programa' | 'cerrar' | 'negado' | 'soltar'
+  por: 'turno' | 'programa' | 'cerrar' | 'negado' | 'soltar' | 'duda' | 'colgado'
   detalle?: string
+  /** De un programa colgado o que puede estarlo (T-408): por qué se piensa eso, y lo último que escribió. */
+  motivo?: string
+  final?: string
   /** Terminó una parte: lo de su copia ya está guardado y junto, y recién ahora entra a la carpeta del proyecto. */
   parte?: true
   /** Cómo salió la orden que tuvo la carpeta solo para ella, y si se soltó. */
@@ -95,6 +100,8 @@ export interface Encargo extends Borrador {
   /** Las veces que se frenó sin que lo detuviera el usuario. */
   frenos: number
   frenadoPor?: FrenadoPor
+  /** Las veces que Iridium le cortó un programa colgado: a la segunda queda frenado (T-408). */
+  colgados?: number
   /** Las veces que, ya cerrado, no se pudo juntar. */
   vueltas: number
   /** Cancelado sin conservar lo hecho: falta apartar su rama y limpiar la copia. */
@@ -155,6 +162,12 @@ export interface Programa {
   suelta?: true
   /** Cómo quedó la carpeta al terminar, para decírselo a quien la corrió. */
   solto?: string
+  /** Cuánto dijo su IA que puede tardar. */
+  minutos?: number
+  /** Ya se avisó que puede estar colgado (T-408). */
+  avisado?: number
+  /** Iridium lo cortó por colgado: por qué. */
+  colgado?: string
 }
 
 export interface DatosEncargos {
@@ -226,6 +239,7 @@ function leerPedido(v: unknown): Pedido | null {
     turnos,
     desde: p.desde,
     ...(esTexto(p.orden) ? { orden: p.orden } : {}),
+    ...(cuenta(p.minutos) ? { minutos: cuenta(p.minutos) } : {}),
     ...(papelera ? { papelera } : {}),
   }
 }
@@ -267,7 +281,7 @@ function leerEncargo(c: Suelto): Encargo | null {
     orden: esNumero(c.orden) ? c.orden : 0,
     huellas,
     avisos: lista(c.avisos).flatMap((a): Aviso[] => {
-      const por = uno(a.por, ['turno', 'programa', 'cerrar', 'negado', 'soltar'] as const)
+      const por = uno(a.por, ['turno', 'programa', 'cerrar', 'negado', 'soltar', 'duda', 'colgado'] as const)
       return por
         ? [
             {
@@ -275,6 +289,8 @@ function leerEncargo(c: Suelto): Encargo | null {
               ...(esTexto(a.detalle) ? { detalle: a.detalle } : {}),
               ...(a.parte === true ? { parte: true as const } : {}),
               ...(esTexto(a.quedo) ? { quedo: a.quedo } : {}),
+              ...(esTexto(a.motivo) ? { motivo: a.motivo } : {}),
+              ...(esTexto(a.final) ? { final: a.final } : {}),
             },
           ]
         : []
@@ -306,11 +322,12 @@ function leerEncargo(c: Suelto): Encargo | null {
   if (c.pidioSoltar === true) e.pidioSoltar = true
   if (c.cortado === true) e.cortado = true
   if (c.descartar === true) e.descartar = true
+  if (cuenta(c.colgados)) e.colgados = cuenta(c.colgados)
   const pide = leerPedido(c.pide)
   if (pide) e.pide = pide
   if (esNumero(c.lugar)) e.lugar = c.lugar
   if (estado === 'frenado')
-    e.frenadoPor = uno(c.frenadoPor, ['usuario', 'sin-cerrar', 'error'] as const) ?? 'error'
+    e.frenadoPor = uno(c.frenadoPor, ['usuario', 'sin-cerrar', 'error', 'colgado'] as const) ?? 'error'
   return e
 }
 
@@ -348,6 +365,9 @@ export function leerEncargos(contenido: string): DatosEncargos {
       ...(esNumero(p.codigo) ? { codigo: p.codigo } : {}),
       ...(p.suelta === true ? { suelta: true as const } : {}),
       ...(esTexto(p.solto) ? { solto: p.solto } : {}),
+      ...(cuenta(p.minutos) ? { minutos: cuenta(p.minutos) } : {}),
+      ...(esNumero(p.avisado) ? { avisado: p.avisado } : {}),
+      ...(esTexto(p.colgado) ? { colgado: p.colgado } : {}),
     })
   }
   const turnos: Turno[] = []
@@ -608,6 +628,10 @@ export const vivos = (d: DatosEncargos, q: Quien): Programa[] =>
 export const corriendo = (d: DatosEncargos, q: Quien): Programa[] =>
   vivos(d, q).filter((p) => p.ordenTermino === undefined)
 
+/** Lo que corre con ese turno, el motor o las pruebas: la carpeta la usa su IA, no un programa. */
+export const programaDelTurno = (d: DatosEncargos, t: Turno): Programa | undefined =>
+  d.programas.find((p) => p.termino === undefined && p.turno === t.que && esDe(p, t))
+
 export const pedidoDe = (d: DatosEncargos, q: Quien): Pedido | undefined =>
   q.encargo === 'chat'
     ? d.pedidosChat.find((p) => mismoProyecto(p.proyecto, q.proyecto))
@@ -851,7 +875,9 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
   if (e.estado === 'frenado' && !paraRetomar(e))
     return e.frenadoPor === 'usuario'
       ? 'Lo detuviste: escríbele para que siga'
-      : 'Se frenó dos veces: no sigue solo'
+      : e.frenadoPor === 'colgado'
+        ? 'Sus pruebas se colgaron dos veces: no sigue solo'
+        : 'Se frenó dos veces: no sigue solo'
   if (s.respondiendo.has(e.id)) return null
   const programa = corriendo(d, q)[0]
   if (programa) return `Espera a que termine «${programa.orden}»`
@@ -969,7 +995,9 @@ function frenar(d: DatosEncargos, e: Encargo, por: FrenadoPor, ahora: number): v
   delete e.pidioCierre
   if (por !== 'usuario') e.frenos++
   retener(d, quienEs(e))
-  if (e.frenos >= MAXIMO_FRENOS && por !== 'usuario') pasarAlChat(d, quienEs(e))
+  // La que tenía solo para la orden que se colgó se suelta sola (`porSoltar`): nadie tiene que ordenar nada.
+  const solaSeSuelta = por === 'colgado' && turnosDe(d, quienEs(e)).some((t) => t.porOrden)
+  if (e.frenos >= MAXIMO_FRENOS && por !== 'usuario' && !solaSeSuelta) pasarAlChat(d, quienEs(e))
   contar(e, ahora, `frenado: ${por}`)
 }
 
@@ -1081,6 +1109,7 @@ export function escribioElUsuario(d: DatosEncargos, id: string, ahora: number): 
   return con(n, id, (e) => {
     e.frenos = 0
     e.vueltas = 0
+    delete e.colgados
     delete e.pidioCierre
   })
 }
@@ -1096,6 +1125,7 @@ export function pedir(
   turnos: readonly Recurso[],
   ahora: number,
   orden?: string,
+  minutos?: number,
 ): Resultado {
   if (q.encargo !== 'chat') {
     const e = d.encargos.find((x) => x.id === q.encargo && mismoProyecto(x.proyecto, q.proyecto))
@@ -1139,7 +1169,12 @@ export function pedir(
   if (ya) return { ok: true, datos: d }
   const n = structuredClone(d)
   const lugar = pide.includes('carpeta') ? n.encargos.find((x) => x.id === q.encargo)?.lugar : undefined
-  const pedido: Pedido = { turnos: pide, desde: lugar ?? ahora, ...(orden ? { orden } : {}) }
+  const pedido: Pedido = {
+    turnos: pide,
+    desde: lugar ?? ahora,
+    ...(orden ? { orden } : {}),
+    ...(orden && minutos ? { minutos } : {}),
+  }
   if (q.encargo === 'chat') n.pedidosChat.push({ ...pedido, proyecto: q.proyecto })
   else {
     const e = n.encargos.find((x) => x.id === q.encargo)
@@ -1414,6 +1449,7 @@ export function queSiga(d: DatosEncargos, id: string, ahora: number): DatosEncar
     e.cortado = true
     e.frenos = 0
     e.vueltas = 0
+    delete e.colgados
     delete e.frenadoPor
     contar(e, ahora, 'que siga')
   })
@@ -1497,8 +1533,11 @@ export function anotarSolto(d: DatosEncargos, q: Quien, texto: string): DatosEnc
   p.solto = texto
   const aviso = n.encargos
     .find((e) => e.id === q.encargo)
-    ?.avisos.findLast((a) => a.por === 'programa' && a.detalle === p.orden)
-  if (aviso) aviso.quedo = `${p.codigo === undefined ? 'Se cortó' : `Salió con código ${p.codigo}`}. ${texto}`
+    ?.avisos.findLast((a) => (a.por === 'programa' || a.por === 'colgado') && a.detalle === p.orden)
+  if (aviso)
+    aviso.quedo = p.colgado
+      ? texto
+      : `${p.codigo === undefined ? 'Se cortó' : `Salió con código ${p.codigo}`}. ${texto}`
   return n
 }
 
@@ -1531,7 +1570,13 @@ export function programaLanzado(d: DatosEncargos, p: Programa, ahora: number): D
   const n = structuredClone(d)
   const q: Quien = { proyecto: p.proyecto, encargo: p.encargo }
   const suelta = turnosDe(n, q).some((t) => t.porOrden)
-  n.programas.push({ ...structuredClone(p), ...(suelta ? { suelta: true as const } : {}) })
+  const pedido = pedidoDe(n, q)
+  const minutos = pedido?.orden === p.orden ? pedido.minutos : undefined
+  n.programas.push({
+    ...structuredClone(p),
+    ...(suelta ? { suelta: true as const } : {}),
+    ...(minutos ? { minutos } : {}),
+  })
   if (!n.turnos.some((t) => mismoTurno(t, p.turno, p.proyecto)))
     n.turnos.push({ que: p.turno, proyecto: p.proyecto, encargo: p.encargo, desde: ahora, paso: 'dado' })
   if (pedidoDe(n, q)?.orden === p.orden) sacarPedido(n, q)
@@ -1603,6 +1648,8 @@ export function programaTermino(
     turnosDe(n, q).some((t) => t.que === 'carpeta' && !t.porOrden)
   if (!sigue) n.turnos = n.turnos.filter((t) => !esDe(t, q) || t.que !== p.turno)
   if (e) {
+    // Que podía estar colgado ya no importa.
+    e.avisos = e.avisos.filter((a) => a.por !== 'duda')
     contar(e, ahora, `terminó: ${p.orden}${codigo === undefined ? '' : ` (${codigo})`}`)
     if (e.estado === 'trabajando') {
       delete e.pidioCierre
@@ -1610,6 +1657,72 @@ export function programaTermino(
       if (!contesto && p.ordenTermino === undefined) e.avisos.push({ por: 'programa', detalle: p.orden })
     }
   }
+  return n
+}
+
+/** Cuántas veces se le corta un programa colgado antes de dejarlo frenado. */
+export const MAXIMO_COLGADOS = 2
+
+/**
+ * Iridium cortó un programa colgado (T-408): su turno pasa al que sigue y a su encargo se le dice por qué y qué llegó a
+ * escribir. La segunda vez queda frenado: arreglarlo solo ya no salió.
+ */
+export function programaColgado(
+  d: DatosEncargos,
+  cual: { pid: number; nacio: number },
+  motivo: string,
+  final: string,
+  ahora: number,
+): DatosEncargos {
+  if (!d.programas.some((x) => x.pid === cual.pid && x.nacio === cual.nacio && x.termino === undefined))
+    return d
+  const n = programaTermino(d, cual, undefined, true, ahora)
+  const p = n.programas.find((x) => x.pid === cual.pid && x.nacio === cual.nacio)
+  if (!p) return n
+  p.colgado = motivo
+  const e = n.encargos.find((x) => x.id === p.encargo)
+  if (!e) return n
+  contar(e, ahora, `se cortó colgado: ${p.orden} (${motivo})`)
+  e.colgados = (e.colgados ?? 0) + 1
+  if (e.estado !== 'trabajando') return n
+  if (e.colgados < MAXIMO_COLGADOS) {
+    e.avisos.push({ por: 'colgado', detalle: p.orden, motivo, final })
+    return n
+  }
+  // No se arregla solo: no se lo vuelve a lanzar.
+  e.frenos = Math.max(e.frenos, MAXIMO_FRENOS - 1)
+  frenar(n, e, 'colgado', ahora)
+  return n
+}
+
+/** Puede estar colgado (T-408): se le dice una vez a quien lo corrió, que es quien sabe si es normal. */
+export function programaEnDuda(
+  d: DatosEncargos,
+  cual: { pid: number; nacio: number },
+  motivo: string,
+  final: string,
+  ahora: number,
+): DatosEncargos {
+  const n = structuredClone(d)
+  const p = n.programas.find((x) => x.pid === cual.pid && x.nacio === cual.nacio && x.termino === undefined)
+  if (!p || p.avisado !== undefined) return n
+  p.avisado = ahora
+  const e = n.encargos.find((x) => x.id === p.encargo)
+  if (e?.estado === 'trabajando') e.avisos.push({ por: 'duda', detalle: p.orden, motivo, final })
+  return n
+}
+
+/** Su IA dice que es normal y cuánto puede tardar en total. */
+export function vaALargo(
+  d: DatosEncargos,
+  cual: { pid: number; nacio: number },
+  minutos: number,
+): DatosEncargos {
+  const n = structuredClone(d)
+  const p = n.programas.find((x) => x.pid === cual.pid && x.nacio === cual.nacio)
+  if (!p) return n
+  p.minutos = minutos
+  delete p.avisado
   return n
 }
 

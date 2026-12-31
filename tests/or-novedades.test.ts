@@ -140,6 +140,7 @@ describe('el lector de novedades.md', () => {
       'Un plugin se abre en lo que nombra la IA',
       'Un script nombrado en una pregunta lleva su botón',
       'Un plugin se entera de que su sección se ocultó',
+      'Los guiones de prueba terminan siempre',
     ])
   })
 })

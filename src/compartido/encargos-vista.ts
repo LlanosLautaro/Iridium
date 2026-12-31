@@ -54,6 +54,8 @@ export interface TurnoVisto {
   frente: string | null
   quien: string
   desde: number
+  /** Lo que corre con él y desde cuándo (T-408); `orden`, solo si es de este proyecto. */
+  corre?: { desde: number; orden?: string }
   /** Cómo lo tiene, si no lo está usando. */
   detalle: string
   /** El frente que sigue en la fila. */

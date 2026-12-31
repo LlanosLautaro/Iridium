@@ -9,6 +9,7 @@ import {
   type EncargoVisto,
   haceCuanto,
   type NecesitaVisto,
+  ordenCorta,
   type VezBorrada,
 } from '../../../compartido/encargos-vista'
 import { tamanoLegible } from '../../../compartido/tamanos'
@@ -401,8 +402,11 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
                 <Icono nombre="reloj" />
                 <span className="principal-fila">
                   <span className="titulo-fila">{t.que}</span>
-                  <span className="detalle">
-                    {t.frente ? <DeFrente carpeta={t.frente} f={f} /> : t.quien} · desde las {hora(t.desde)}
+                  <span className="detalle" title={t.corre?.orden}>
+                    {t.frente ? <DeFrente carpeta={t.frente} f={f} /> : t.quien} ·{' '}
+                    {t.corre
+                      ? `corre hace ${haceCuanto(t.corre.desde, Date.now()).replace('recién', 'un momento')}, desde las ${hora(t.corre.desde)}${t.corre.orden ? `: ${ordenCorta(t.corre.orden)}` : ''}`
+                      : `desde las ${hora(t.desde)}`}
                     {t.detalle && `, ${t.detalle}`}
                   </span>
                 </span>
