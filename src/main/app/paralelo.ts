@@ -176,6 +176,8 @@ export class Paralelo {
   private readonly probadas = new Map<string, number>()
   /** Las que la ventana ya muestra frenadas. */
   private readonly mostradas = new Set<string>()
+  /** Los proyectos con algo de sus copias andando (abrir, juntar, borrar), y cuántas cosas. */
+  private readonly enCurso = new Map<string, { proyecto: string; cuantos: number }>()
   private reloj: ReturnType<typeof setInterval> | null = null
   private readonly ahora: () => number
 
@@ -193,10 +195,23 @@ export class Paralelo {
     if (this.datos) await guardarCopias(this.d.datos, this.datos)
   }
 
+  /** Los proyectos con una copia que se está abriendo o juntando: cortarlo la dejaría a medias (T-430). */
+  aMitad(): string[] {
+    return [...this.enCurso.values()].map((x) => x.proyecto)
+  }
+
   private enFila<T>(proyecto: string, f: () => Promise<T>): Promise<T> {
     const clave = proyecto.toLowerCase()
     const antes = this.filas.get(clave) ?? Promise.resolve()
-    const p = antes.catch(() => {}).then(f)
+    this.enCurso.set(clave, { proyecto, cuantos: (this.enCurso.get(clave)?.cuantos ?? 0) + 1 })
+    const p = antes
+      .catch(() => {})
+      .then(f)
+      .finally(() => {
+        const cuantos = (this.enCurso.get(clave)?.cuantos ?? 1) - 1
+        if (cuantos > 0) this.enCurso.set(clave, { proyecto, cuantos })
+        else this.enCurso.delete(clave)
+      })
     this.filas.set(
       clave,
       p.catch(() => {}),

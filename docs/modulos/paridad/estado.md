@@ -85,6 +85,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [-] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, Q-564)
 - [x] Que el evaluador que trabajó de fondo no salga vacío al reabrir la conversación (T-405)
 - [x] Que al reabrir una conversación resumida se vea también lo de antes del resumen (T-406)
+- [ ] Un interruptor para usar la memoria completa del modelo en una conversación (T-448, D-481, chico, sola)
 - [ ] La prueba de un mouse propio para la IA, con Claude y con Codex (T-349, mediano, sola)
 - [ ] Usar en un proyecto un conector instalado en la app de Claude, como el de Blender (T-330, mediano, sola)
 

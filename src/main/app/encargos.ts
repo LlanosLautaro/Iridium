@@ -265,6 +265,8 @@ export interface DependenciasEncargos {
   hayUso: () => boolean | Promise<boolean>
   /** Si el usuario ya sacó Trabaja por encargos en ese proyecto y espera a que terminen los que hay (D-415). */
   sacandose?: (proyecto: string) => Promise<boolean>
+  /** Si una versión nueva de Iridium está por entrar (T-430): nada nuevo empieza hasta que entre o se suelte. */
+  porEntrar?: () => boolean
   /** Las carpetas que Iridium usa ahora para otra cosa (hablar con GitHub). */
   ocupadas?: () => { proyecto: string; por: string }[]
   /** Antes de abrir una copia: el proyecto al día con GitHub. */
@@ -373,7 +375,7 @@ export class Encargos {
   /** Quienes esperan un programa con la herramienta abierta: lo mira ella. */
   private readonly esperanPrograma = new Set<string>()
   /** Las carpetas dadas para una sola orden que se están soltando, por quién la tenía (PA-I29). */
-  private readonly soltando = new Map<string, Promise<void>>()
+  private readonly soltando = new Map<string, { proyecto: string; hecho: Promise<void> }>()
   /** Los proyectos frenados por la papelera: qué se avisó y cuándo toca de nuevo. Al reabrir Iridium empieza de cero. */
   private readonly porPapelera = new Map<string, { proximo: number; dicho?: AvisoPapelera }>()
   /** Los juntados frenados, de la última vez que se miró (E-185). */
@@ -517,6 +519,33 @@ export class Encargos {
     return (this.ultimo?.programas ?? []).filter(
       (p) => p.termino === undefined && p.ordenTermino === undefined,
     )
+  }
+
+  /** Los proyectos con algo de los encargos a mitad: cortarlo ahora los dejaría a medias (T-430). */
+  aMitad(): string[] {
+    const de = (id: string) => this.ultimo?.encargos.find((e) => e.id === id)?.proyecto
+    return [
+      ...new Set([
+        ...[...this.dandose.values()].map((x) => x.quien.proyecto),
+        ...[...this.soltando.values()].map((x) => x.proyecto),
+        ...[...this.enMano].flatMap((id) => de(id) ?? []),
+      ]),
+    ]
+  }
+
+  /**
+   * Espera la vuelta en marcha y lo que quedó a mitad, hasta `ms`. Quien llama ya hizo que no empiece nada nuevo
+   * (`porEntrar` o `cerrando`).
+   */
+  async quietos(ms: number): Promise<void> {
+    const hasta = Date.now() + ms
+    await Promise.race([this.fila, espera(ms)])
+    while (this.aMitad().length && Date.now() < hasta) await espera(100)
+  }
+
+  /** Lo que esperaba a que entrara la versión puede seguir. */
+  seguir(): void {
+    void this.mirar()
   }
 
   /** Los mismos, con el encargo de cada uno, para mostrarlos (T-348). */
@@ -869,7 +898,7 @@ export class Encargos {
   }
 
   private async despertarChats(): Promise<void> {
-    if (!this.d.despertar || this.cerrado) return
+    if (!this.d.despertar || this.cerrado || this.d.porEntrar?.()) return
     const d = await this.leer()
     if (!d.encargos.length && !d.turnos.length) return
     for (const proyecto of await this.d.proyectos()) {
@@ -1115,6 +1144,7 @@ export class Encargos {
       motoresAjenos: procesos ? motoresAjenos(procesos, this.propios, proyectos) : [],
       ...(quienPide ? { quienPide } : {}),
       dandose: [...this.dandose.values()].map((x) => x.quien.proyecto),
+      porEntrar: this.d.porEntrar?.() === true,
       trabados: new Map([...this.trabados].filter(([, t]) => t.hasta > ahora).map(([k, t]) => [k, t.motivo])),
       frenos: this.frenos,
     }
@@ -1354,7 +1384,7 @@ export class Encargos {
     void (async () => {
       const suyo = this.ultimo?.encargos.find((x) => x.id === id)
       // Se le escribe con su carpeta ya suelta: si no, leería que todavía la tiene.
-      if (suyo) await this.soltando.get(deQuienEs(quienEs(suyo)))
+      if (suyo) await this.soltando.get(deQuienEs(quienEs(suyo)))?.hecho
       const d = await this.leer()
       const e = d.encargos.find((x) => x.id === id)
       if (!e) return
@@ -2274,13 +2304,13 @@ export class Encargos {
   private soltarSola(q: Quien): Promise<void> {
     const k = deQuienEs(q)
     const ya = this.soltando.get(k)
-    if (ya) return ya
+    if (ya) return ya.hecho
     if (!this.ultimo || !porSoltar(this.ultimo).some((x) => mismoQuien(x, q))) return Promise.resolve()
     const hecho = this.soltarLaDeSuOrden(q)
       // Si no se pudo ni anotar, se prueba en la próxima vuelta, no enseguida.
       .catch((x: unknown) => this.registrar(`${q.encargo}: no se pudo soltar la carpeta: ${motivoDe(x)}`))
       .finally(() => this.soltando.delete(k))
-    this.soltando.set(k, hecho)
+    this.soltando.set(k, { proyecto: q.proyecto, hecho })
     return hecho
   }
 

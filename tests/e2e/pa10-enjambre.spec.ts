@@ -207,7 +207,10 @@ test('el borde de la columna de los frentes se arrastra y se recuerda (R-162)', 
   await expect.poll(async () => (await leerJson('config.json')).anchoColumnaFrentes).toBeGreaterThan(380)
   // Con las flechas también, y doble clic vuelve al de entrada.
   await borde.focus()
+  const arrastrado = Number(await borde.getAttribute('aria-valuenow'))
   await win.keyboard.press('ArrowLeft')
+  // La flecha corre el borde: el doble clic tiene que caer donde quedó, no donde estaba.
+  await expect(borde).toHaveAttribute('aria-valuenow', String(arrastrado - 20))
   await borde.dblclick()
   await expect.poll(async () => (await leerJson('config.json')).anchoColumnaFrentes).toBe(280)
   await win.screenshot({ path: 'test-results/pa10-borde-frentes.png' })

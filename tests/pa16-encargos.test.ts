@@ -260,6 +260,48 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     git(en, 'commit', '-m', mensaje)
   }
 
+  it('con una versión de Iridium por entrar no empieza nada; lo pedido queda y sigue después (T-430)', async () => {
+    let porEntrar = false
+    m.encargos.cerrando()
+    await m.abrir({ porEntrar: () => porEntrar })
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const armas = await m.copiaDe('E-1')
+    porEntrar = true
+    // Uno nuevo queda en la cola, y dice por qué.
+    const nuevo = await m.usar(m.alfa, 'encargo', pedido('mapa'))
+    expect(nuevo.texto).toContain('Espera a que entre la versión nueva de Iridium')
+    // Lo que pide el que ya trabaja queda guardado: ni la carpeta ni un programa.
+    const orden = await m.usar(armas, 'correr', { orden: 'node a.cjs', con: 'pruebas' })
+    expect(orden.texto).toContain('Todavía no: espera a que entre la versión nueva de Iridium')
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('entre la versión nueva de Iridium')
+    await m.termina(armas)
+    await m.encargos.mirar()
+    await m.encargos.quietos(5_000)
+    expect(m.encargos.aMitad()).toEqual([])
+    expect((await m.leer()).programas).toEqual([])
+    expect((await m.encargoDe('E-2')).estado).toBe('cola')
+    expect(m.mandados).toHaveLength(1)
+
+    // Se reinicia y ya no hay nada por entrar: los dos siguen.
+    m.encargos.cerrando()
+    porEntrar = false
+    await m.abrir({ porEntrar: () => porEntrar })
+    await m.copiaDe('E-2')
+    await vi.waitFor(async () => expect((await m.leer()).programas).toHaveLength(1), { timeout: 20_000 })
+  })
+
+  it('una carpeta que se está dando cuenta como a mitad hasta que termina (T-430)', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const armas = await m.copiaDe('E-1')
+    await guardar(armas, 'src/armas/nuevo.txt', 'x\n')
+    const pide = m.usar(armas, 'turno', { accion: 'pedir' })
+    await vi.waitFor(() => expect(m.encargos.aMitad()).toEqual([m.alfa]), { timeout: 10_000, interval: 5 })
+    await m.encargos.quietos(20_000)
+    expect(m.encargos.aMitad()).toEqual([])
+    expect((await m.leer()).turnos).toMatchObject([{ que: 'carpeta', encargo: 'E-1', paso: 'dado' }])
+    expect((await pide).texto).toContain('Tienes la carpeta')
+  })
+
   it('dos frentes preparan a la vez y entran de a uno; al cerrar, todo queda junto y sin copias', async () => {
     const r1 = await m.usar(m.alfa, 'encargo', pedido('armas'))
     expect(r1).toMatchObject({ ok: true })
