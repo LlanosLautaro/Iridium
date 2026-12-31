@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Cuando algo no se puede mostrar</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+
+<link rel="stylesheet" href="pregunta-piezas.css">
+</head>
+<body data-marco="proyecto" data-seccion="bandeja" data-proyecto="Alfa">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada <span class="cuenta">1</span></h1></div></header>
+  <div class="contenido centrado"><div>
+    <article class="pregunta" data-grupo="q616">
+      <div class="cab-q"><span class="cuenta">Q-616</span><span class="senal">prueba</span><span class="senal derecha">Catálogo</span></div>
+      <h3>Mira las lámparas nuevas del catálogo</h3>
+      <div class="cuerpo-q">
+        <p class="instrucciones">Gira cada una y fíjate en lo que dice su casilla.</p>
+        <div>
+        <div class="punto-pz">
+          <label class="casilla"><input type="checkbox" id="p1"><span>La recta se ve bien por debajo</span></label><input class="campo chico" aria-label="Nota de la casilla 1" placeholder="Nota, si falló">
+          <div class="suyo"><figure class="cosa-pz"><div class="mini-pz falta"><i data-ic="reloj"></i>Dibujando la miniatura…</div><figcaption class="nombre-pz">Lámpara recta</figcaption></figure></div>
+        </div>
+        <div class="punto-pz">
+          <label class="casilla"><input type="checkbox" id="p2"><span>La doble no se cruza con el estante</span></label><input class="campo chico" aria-label="Nota de la casilla 2" placeholder="Nota, si falló">
+          <div class="suyo"><figure class="cosa-pz"><div class="mini-pz falta"><i data-ic="error"></i>No está en esta PC. Se hizo en la copia de otro frente y todavía no llegó.</div><figcaption class="nombre-pz">Lámpara doble · <code>modelos/doble.glb</code></figcaption></figure></div>
+        </div>
+        <div class="punto-pz">
+          <label class="casilla"><input type="checkbox" id="p3"><span>La de pie entra en el rincón</span></label><input class="campo chico" aria-label="Nota de la casilla 3" placeholder="Nota, si falló">
+          <div class="suyo"><figure class="cosa-pz"><div class="mini-pz falta"><i data-ic="aviso"></i>Pesa 412 MB: es demasiado para abrirla aquí. La IA tiene que dejar una más liviana.</div><figcaption class="nombre-pz">Lámpara de pie · <code>modelos/pie.glb</code></figcaption></figure></div>
+        </div>
+        <div class="punto-pz">
+          <label class="casilla"><input type="checkbox" id="p4"><span>La colgante cuelga derecha</span></label><input class="campo chico" aria-label="Nota de la casilla 4" placeholder="Nota, si falló">
+          <div class="suyo"><figure class="cosa-pz"><div class="mini-pz falta"><i data-ic="error"></i>El archivo está dañado: no se pudo abrir.</div><figcaption class="nombre-pz">Lámpara colgante · <code>modelos/colgante.glb</code></figcaption></figure></div>
+        </div>
+        <div class="punto-pz">
+          <label class="casilla"><input type="checkbox" id="p5"><span>La cónica y la redonda miden lo mismo</span></label><input class="campo chico" aria-label="Nota de la casilla 5" placeholder="Nota, si falló">
+          <div class="suyo"><figure class="cosa-pz" data-pieza="modelo" data-que="conica" data-nombre="Cónica" data-de="p5"></figure><figure class="cosa-pz" data-pieza="modelo" data-que="redonda" data-nombre="Redonda" data-de="p5"></figure><p class="ayuda-pz" style="flex-basis:100%">Esta Iridium no tiene la pieza «regla», que las medía: aquí van sueltas. Llega al actualizar la Biblioteca.</p></div>
+        </div>
+        </div>
+        <div class="pie-q"><input class="campo" aria-label="Nota" placeholder="Nota (opcional)"><button type="button" class="boton principal enviar-q">Enviar</button></div>
+      </div>
+    </article>
+
+  </div></div>
+</main>
+
+<template id="conversacion" data-titulo="Lámparas nuevas" data-detalle="Hoy, 11:20" data-seguir="no">
+<div class="mensaje-yo">Muéstrame las lámparas nuevas</div>
+<div class="mensaje-ia"><div class="quien">IA</div><div class="texto-doc conversacion"><p>Las cinco están en Q-616.</p></div></div>
+</template>
+<script src="../piezas.js"></script>
+<script src="pregunta-piezas.js"></script>
+</body>
+</html>

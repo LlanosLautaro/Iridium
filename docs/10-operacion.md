@@ -102,6 +102,7 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-31, unas pruebas colgadas ya no frenan todo (T-408, D-462, E-170):** (movido de `estado.md`) si pasan 20 minutos sin escribir nada, se cortan solas, el turno pasa al que sigue y te llega un aviso; a la segunda vez, el encargo queda frenado. El motor de un juego nunca se corta. Llega con la próxima versión: hasta entonces, una corrida colgada todavía frena la fila.
 **2026-12-31, al juntar una copia, sin listas dobles (T-385, D-465, E-151):** (movido de `estado.md`) si quedarían códigos repetidos, no entra nada y se dice cuáles. Lo último corregido lo cuidan solo sus pruebas automáticas. Al juntar dos PC por GitHub no cambia nada todavía (T-413, idea nueva).
 **2026-12-31, mencionar estilos en el chat (T-318, D-463, E-148):** (movido de `estado.md`) tocas un estilo o un movimiento de la Biblioteca, lo ves en grande y lo mencionas en el chat, solo o con otros, sin que la IA tenga que usarlo. Si en grande se entiende mejor, lo miras en Q-594. No se probó con una IA de verdad.
 **2026-12-31, un plugin sabe cuándo dejaste de verlo (T-356, E-154):** (movido de `estado.md`) el que usa el aviso deja de dibujar escondido y sigue al volver; los demás andan igual. Falta que guardar el arreglo de uno que no cargó quite su cartel solo (T-411).

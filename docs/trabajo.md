@@ -2225,8 +2225,9 @@ Lo contaste en el chat el 2026-12-30: la IA nombra un script y tienes que ir a b
 Hecho el 2026-12-30: el botón sale con todas las formas en que la IA lo escribía, y si nombra uno que no existe, Iridium se lo dice para que lo corrija.
 
 ## T-401 — Cada pregunta trae lo que hace falta
-Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
+Estado: en curso · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
+En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). El diseño y las maquetas están hechos (E-161) y esperan que los apruebes: `modulos/preguntas/definicion-piezas.md`.
 
 ## T-402 — Un solo visor para ver en grande
 Estado: hecho · Frente: Pulido · Fecha: 2026-12-30 · Origen: el chat del 2026-12-30
@@ -2239,7 +2240,6 @@ Hecho el 2026-12-31: si una IA solo espera su turno, la pestaña del proyecto, s
 ## T-403 — Prender la sincronización de Git la mira siempre
 Estado: pendiente · Fecha: 2026-12-30 · Origen: T-303 · Tamaño: chico, sola
 Al prender la sincronización sola de un proyecto (Ajustes › Git) que se miró hace menos de 5 s, Iridium no lo vuelve a mirar: un commit recién hecho no sube hasta la próxima vuelta. Visto en E-145: `tests/e2e/i5-git.spec.ts` › T-153 falla siempre por eso (3 de 3, también con la versión anterior a T-303) y pasa si se esperan 5,5 s antes de prenderla. Decidir si prenderla se salta el margen (`mirarYa` en `src/main/app/sincronia.ts`) y dejar la prueba pasando.
-En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). La diseña E-161, con maquetas para aprobar.
 
 ## T-405 — El evaluador de fondo no queda vacío
 Estado: hecho · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
@@ -2289,3 +2289,11 @@ T-385 arregló las listas que quedaban dos veces al juntar la copia de un frente
 ## T-414 — Nombres de pasos cortados fuera de Frentes
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-398
 El cartel «Mientras no estabas» y la lista de lo que se podría repartir todavía cortan el nombre de un paso que nombra otros trabajos: «Paso A (después de y)». T-398 lo arregló solo en Frentes. Usan el texto con que el avance solo reconoce cada paso, que no se puede cambiar: hay que mostrar `entero` (`src/main/core/ruta.ts`), que ya trae el nombre completo, y seguir reconociendo con el de siempre. Se ve en `evidencia/T-398.md` › Fuera de los criterios.
+
+## T-415 — El pie del visor sale con letra de código
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: T-402
+Visto al hacer las maquetas de E-161, en `docs/diseno/piezas.css`: el visor con varias imágenes o con una maqueta lleva la clase `.fija` (T-402), y esa clase ya era la letra de código (`code, .fija`). Por eso su pie sale en letra de código y un poco más chico. Darle otro nombre a una de las dos en `piezas.css` (la de la app también) y en `src/renderer/ui/Visor.tsx`; en `pantallas/pregunta-piezas.css` hay un arreglo provisorio que se saca entonces.
+
+## T-416 — Un plugin no puede mostrar un sonido
+Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-401
+El framework dice que un plugin puede mostrar un sonido (`referencias/plugins.md` › Mostrar lo que nombra la IA), pero su página no lo deja: `src/main/plugins/pagina.ts` no entrega archivos de audio ni de video (no están en `TIPOS`) y su política no tiene `media-src`. Sumar los tipos y `media-src` solo para su propio protocolo, con lectura por partes, y una prueba con un sonido de verdad.
