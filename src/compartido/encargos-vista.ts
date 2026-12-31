@@ -86,6 +86,16 @@ export interface AhoraEncargos {
   borradas?: VezBorrada[]
 }
 
+/** Una IA que pidió un turno (la carpeta, el motor o las pruebas) y no puede seguir hasta tenerlo (T-404). */
+export interface TurnoEsperado {
+  proyecto: string
+  /** La carpeta de su conversación. */
+  copia: string
+  frente: string
+  /** Qué espera, con las palabras de su chat: «Espera las pruebas: las tiene «Lo de armas»». */
+  espera: string
+}
+
 /** Lo mismo en números, de cada proyecto con algo abierto: para Inicio. */
 export interface ResumenEncargos {
   proyecto: string
@@ -93,6 +103,8 @@ export interface ResumenEncargos {
   esperan: number
   necesitan: number
   frenada: boolean
+  /** Los que esperan un turno: también cuentan en `esperan`. */
+  turnos?: TurnoEsperado[]
 }
 
 /** El programa como se lee en un renglón: sin las carpetas de cada ruta y sin pasarse de largo. */
@@ -123,15 +135,19 @@ export function haceCuanto(desde: number, ahora: number): string {
 
 /**
  * El pie de la tarjeta en Inicio por los encargos (T-353); null si no hay nada que decir. Lo que trabaja ya tiene su
- * señal: con algo trabajando, lo que espera se suma corto.
+ * señal: con algo trabajando, lo que espera se suma corto. `dichos`: los encargos que ya dice «Esperando» en la misma
+ * tarjeta, para no contarlos dos veces (T-404).
  */
 export function pieDeEncargos(
   r: ResumenEncargos | undefined,
+  dichos = 0,
 ): { texto: string; tono: 'ambar' | 'gris'; icono: 'espera' | 'pausa' | 'reloj' } | null {
   if (!r) return null
+  const conSenal = r.trabajando + dichos
+  const esperan = r.esperan - dichos
   if (r.necesitan)
     return {
-      texto: r.trabajando
+      texto: conSenal
         ? r.necesitan === 1
           ? '1 te necesita'
           : `${r.necesitan} te necesitan`
@@ -142,11 +158,11 @@ export function pieDeEncargos(
       icono: 'espera',
     }
   if (r.frenada) return { texto: 'Cola frenada', tono: 'ambar', icono: 'pausa' }
-  if (!r.esperan) return null
-  if (r.trabajando)
-    return { texto: r.esperan === 1 ? '1 espera' : `${r.esperan} esperan`, tono: 'gris', icono: 'reloj' }
+  if (esperan <= 0) return null
+  if (conSenal)
+    return { texto: esperan === 1 ? '1 espera' : `${esperan} esperan`, tono: 'gris', icono: 'reloj' }
   return {
-    texto: r.esperan === 1 ? 'Un encargo espera' : `${r.esperan} encargos esperan`,
+    texto: esperan === 1 ? 'Un encargo espera' : `${esperan} encargos esperan`,
     tono: 'gris',
     icono: 'reloj',
   }
