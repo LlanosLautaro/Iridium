@@ -1692,12 +1692,13 @@ Lo que quedó sin hacer de la definición de Enlaces (`modulos/enlaces/definicio
 Hecho el 2026-12-23: la tarjeta dice «3 enlaces por ver» y te lleva a ellos; en Enlaces, el lápiz al lado de las etiquetas abre Ordenar las etiquetas, para renombrar o juntar.
 
 ## T-318 — Usar un estilo del catálogo en un proyecto
-Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-22 · Origen: PL-I12
+Estado: hecho · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-22 · Origen: PL-I12
 En la Biblioteca los estilos y los movimientos ya se ven vivos. Falta lo otro que preveía la UX (`modulos/plantillas/ux-biblioteca.md` › BI-3): tocar uno para verlo grande y, con «Usar en un proyecto», elegir el proyecto y que el pedido quede citado en su conversación, para mandarlo tú.
 Evaluada el 2026-12-23: mediano, del frente Biblioteca, y puede ir sola: la pantalla ya está pensada en la UX y dejar un pedido citado en otro proyecto ya se hace en otras secciones. Falta la muestra en grande y elegir el proyecto.
 Recomendación: aprobar — hoy, si un estilo te gusta, tienes que acordarte del nombre y pedirlo a mano en el otro proyecto; así pasas de mirarlo a usarlo en dos toques.
 Comentario el 2026-12-30: sí, pero no es tan forzoso como obligar a usar un estilo, pueden simplemente mencionarse en el chat uno o varios de ellos y la IA simplemente los tiene ahí a su alcance
 Respuesta el 2026-12-30: de acuerdo, cambia lo que se construye: desde la Biblioteca mencionas uno o varios estilos en el chat del proyecto que elijas, y la IA los tiene a mano como referencia, sin obligación de usarlos. Ya no es un pedido de «usa este estilo».
+Hecho el 2026-12-31: tocas un estilo o un movimiento de la Biblioteca y lo ves en grande; desde ahí lo mencionas en el chat del proyecto abierto o, desde el inicio, en los que elijas. Van uno o varios, sin enviar, y la IA los recibe como referencia a mano, sin que le pida usarlos (D-463).
 
 ## T-319 — F8 sin captura ni texto en apps Tauri
 Estado: hecho · Idea: pedido · Fecha: 2026-12-22

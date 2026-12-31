@@ -86,6 +86,29 @@ export function citaEntrada(e: { ruta: string; titulo: string }): Cita {
   }
 }
 
+/** La clave de una muestra mencionada: por ella se sabe si sigue en el chat. */
+export const claveMuestra = (ruta: string) => `biblioteca-muestra:${ruta}`
+
+/**
+ * Mencionar un estilo o un movimiento de un catálogo en el chat de un proyecto (T-318, D-196): una cita por cada uno. Es
+ * una referencia a mano, no un pedido: dice cuál es y dónde se lee, y usarla o no sale de lo que el usuario escriba.
+ */
+export function citaMuestra(
+  m: { que: 'estilo' | 'movimiento'; ruta: string; nombre: string; detalle: string },
+  entrada: { ruta: string; titulo: string },
+): Cita {
+  const que = m.que === 'estilo' ? 'El estilo' : 'El movimiento'
+  return {
+    clave: claveMuestra(m.ruta),
+    tipo: m.que === 'estilo' ? 'Estilo' : 'Animación',
+    nombre: m.nombre,
+    texto: [
+      `${que} «${m.nombre}» de la Biblioteca de Iridium, como referencia a mano.${m.detalle ? ` ${m.detalle}.` : ''}`,
+      `Se lee con \`biblioteca_leer\`: el archivo es \`${m.ruta}\`, y cuándo va y cuándo no lo dice \`${entrada.ruta}\` («${entrada.titulo}»). Es solo una mención: puede servir o no.`,
+    ].join('\n'),
+  }
+}
+
 /** La clave de lo citado al pedir que junte dos versiones: por ella se sabe si el pedido sigue en el chat. */
 export const claveJuntar = (ruta: string) => `biblioteca-juntar:${ruta}`
 
