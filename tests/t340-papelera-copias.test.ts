@@ -175,7 +175,7 @@ describe('cerrar una copia', () => {
     // Otras tres más nuevas, vacías: la primera deja de estar entre las últimas del proyecto (T-407).
     for (const i of [1, 2, 3]) {
       const x = await crearCopia(datos, alfa, 'mapa', i * 1000)
-      await escribir(x.carpeta, `${i}.txt`, '')
+      await escribir(x.carpeta, `${i}.fbx`, '')
       await borrarCopia(datos, x, false, { ahora: 10 * DIA + i, tope: 6 })
     }
     const d = await crearCopia(datos, alfa, 'armas', 99_000)
@@ -185,7 +185,7 @@ describe('cerrar una copia', () => {
     expect(await papelera()).toHaveLength(4)
     // A los ocho días lo viejo deja lugar.
     await borrarCopia(datos, d, false, { ahora: 19 * DIA, tope: 6 })
-    expect((await papelera()).map((f) => f.nombres[0])).toEqual(['b.fbx', '3.txt', '2.txt', '1.txt'])
+    expect((await papelera()).map((f) => f.nombres[0])).toEqual(['b.fbx', '3.fbx', '2.fbx', '1.fbx'])
     await limpiarPapelera(datos, 48 * DIA)
     expect(await papelera()).toHaveLength(1)
     await limpiarPapelera(datos, 50 * DIA)
