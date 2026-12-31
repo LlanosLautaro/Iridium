@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**Las entradas parecidas, con la wiki crecida (2026-12-30, encargo E-130):** cuando una IA guarda una entrada, Iridium le nombra las que tratan lo mismo de verdad: una página y su general, o dos temas vecinos. Ya no salen las que solo comparten una palabra como «videojuego». La prueba no hay que tocarla cada vez que la wiki suma páginas. Detalle en su log (D-456); informe, `evidencia/E-130.md`.
+
 **Las claves al publicar, miradas otra vez (2026-12-30, encargo E-138):** el repaso de Publicar reconoce muchas más maneras de escribir una clave, muestra una sola vez el renglón que frena, y pasa entera una copia de tu Biblioteca sumada a las entradas de la app: no hay nada que frene ni nada privado a la vista. No es una garantía: una contraseña hecha de una palabra común, muy corta o de muestra (`admin123`) todavía puede salir. Informe, `evidencia/E-138.md`.
 
 **PL-I30 hecha (2026-12-30, T-372, encargo E-113):** en la PC donde armas Iridium, la Biblioteca tiene **Publicar**. Muestra qué cambió desde la última vez, repasa que no salga nada privado ni mal escrito, y con tu clic la sube a la última versión de Iridium en GitHub. Las demás copias la bajan solas y se ponen al día sin pisar lo que alguien cambió, y las versiones que siguen salen con esa misma. Se probó con un GitHub de mentira: el primero de verdad lo haces tú (Q-592). Informe, `evidencia/E-113.md`.
@@ -148,7 +150,7 @@
 - [x] Ver en la sección los cambios y las versiones de cada entrada, y volver atrás (T-372, PL-I29)
 - [x] El zip de la biblioteca junto con las releases, con Publicar, y que Iridium la ponga al día (T-372, PL-I30)
 - [ ] Mencionar uno o varios estilos de la Biblioteca en el chat de un proyecto, para que la IA los tenga a mano (T-318, mediano, sola)
-- [ ] Sacar del repo las entradas que trae la app, cuando ya exista tu primera biblioteca publicada (T-372, mediano, espera Q-592)
+- [ ] Sacar del repo las entradas que trae la app, ahora que la tuya está publicada (T-372, mediano, sola)
 - [x] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, PL-I27)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
@@ -204,6 +206,23 @@
 | PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | hecho |
 
 ## Log de iteraciones
+### Repaso de PL-I25 — Las entradas parecidas, con la wiki crecida (2026-12-30, E-130)
+**Criterios (escritos antes de construir):** se comprueban con las entradas de `recursos/biblioteca`, sin cambiarlas y sin escribir en la Biblioteca de esta PC.
+1. Al guardar una entrada, se nombran las que tratan lo mismo: una página de tema y la materia de la que cuelga, o dos temas vecinos. No se nombran las que solo comparten palabras comunes de juegos.
+2. Una guía de mapas encuentra `juegos/mapas.md`; una de pruebas que no abren ventanas, `recetas/pruebas-sin-ventanas.md`; una de cobrar con tarjeta, ninguna.
+3. Una copia apenas cambiada de cualquier entrada que ya está la encuentra, y primera.
+4. Con unas veinte páginas de tema más, agregadas en memoria, sigue todo lo anterior y la prueba pasa sin subir ningún tope.
+5. La prueba falla si la función empieza a nombrar de más, y también si deja de nombrar las que tratan lo mismo.
+6. De los pares que se nombraban antes y ya no, ninguno hacía falta.
+
+**Qué pasaba:** bastaba con que medio título de una estuviera en la otra. «El sonido en un videojuego» se quedaba en dos palabras, y con «videojuego» sola alcanzaba. De los 94 pares que nombraba, 48 se juzgaron de palabras sueltas; y faltaban algunos buenos, como el arte con cómo hacerlo.
+**Cómo quedó** (D-456)**:** se comparan el título y el resumen enteros, con las palabras raras pesando más; hace falta más de una palabra de los títulos, y «videojuego» es «juego». Una página y la general de la que dice ser parte se nombran siempre.
+**Cómo se mide:** el promedio por página sube solo cuando la wiki suma temas vecinos, aunque todo esté bien nombrado. La prueba usa pares fijos juzgados a mano: 33 que tratan lo mismo (tiene que nombrar el 85 %; hoy, todos) y 48 que no (como mucho el 10 %; hoy, uno). Se repite con veinte páginas de tema inventadas, con cinco de otro tema que no tienen que encontrar nada y con una copia de cada entrada. Con `VER=1` muestra lo que nombra.
+**Límites:** sobran unos pocos que comparten una palabra en los títulos (`mundos` con `sonido`, `motor` con `sonidos-realistas`). Un tema que su materia no nombra en el resumen puede no encontrarla: tres de las veinte inventadas no encuentran ninguna. La IA recibe igual la lista de los demás títulos para comparar.
+**Comprobado** (`evidencia/E-130.md`)**:** dos vueltas; en la segunda andan 5 de 6. El que falla, nombrar solo las que tratan lo mismo, es por lo de Límites y porque `tiempos-de-recarga` no encuentra a `combate`. Después se corrigió, sin que nadie lo volviera a mirar, que reconozca también «La materia de la que cuelga esta página es…» y «La materia es…».
+**Verificado:** los tipos, el lint y la suite entera (3869 pasan, 3 fallaron por tiempo con la PC cargada: una de `or-calidad` y dos de `pa16-encargos`; repetidas aparte, pasan).
+**Probado y no anduvo:** comparar las páginas enteras (une las que hablan de muchos temas), un piso de largo para los resúmenes cortos y un tope por palabra (los dos perdían pares buenos).
+
 ### Repaso de PL-I30 — Las claves al publicar, miradas otra vez (2026-12-30, E-138)
 **Criterios (de E-113, los que se corrigieron sin volver a mirar):** con carpetas temporales y un GitHub de mentira en la PC; nada sale a internet y la Biblioteca de esta PC no se escribe.
 1. Cada forma de clave que en la segunda vuelta de E-113 se publicaba o entraba al guardar, una por una, frena al publicar; y otras nuevas que invente el evaluador. Al publicar pesa más que no salga ninguna; al guardar, que no frene código común.
@@ -649,17 +668,6 @@
 ### Las pruebas que esperan, por el evaluador — 2026-12-13 (D-347)
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
-## Preguntas abiertas
-- **Q-592 — Tu primer Publicar de la Biblioteca**
-  Tipo: prueba · Frente: Biblioteca
-  Decide: Si anda, las entradas que trae la app salen del repositorio y queda una sola Biblioteca, la tuya.
-  Contexto: Lo haces tú porque sube tu Biblioteca a internet, donde cualquiera la puede bajar; hasta ahora se probó solo con un GitHub de mentira. Se hace con esta versión de Iridium ya en uso y publicada, en la PC donde se arma. Cómo funciona: `modulos/plantillas/definicion-biblioteca-aparte.md` › Qué va en el zip y cómo se publica. Así se ve antes y después de publicar: `evidencia/E-113/11-listo.png`, `evidencia/E-113/11-publicada.png`.
-  Comprobado: `evidencia/E-113.md`
-  - [ ] Abre Biblioteca: arriba de la lista entiendes qué cambió cada IA y por qué, y en una entrada encuentras cómo volver a una versión anterior
-  - [ ] Toca Publicar: el repaso termina sin nada que frene y se entiende qué va a salir
-  - [ ] Toca Publicar abajo: dice que la biblioteca está publicada, con la hora y cuántas entradas
-  - [ ] En tu otra PC, con esta versión de Iridium abierta, en unas horas llegan solas las entradas que cambiaste
-
 ## Próximo paso
-Espera tu primer Publicar (Q-592). Cuando ande, el paso que queda de la Ruta: sacar del repositorio las entradas que trae la app (T-372), como dice `definicion-biblioteca-aparte.md` › Sacar la semilla. Hasta ese momento, y también después, una entrada nueva o corregida entra con `biblioteca_guardar`: desde el primer Publicar, lo que se escriba en `recursos/biblioteca` ya no le llega a nadie (D-451). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Mencionar estilos en el chat de un proyecto (T-318) está aprobado y no espera a Publicar.
+Tu primer Publicar anduvo (Q-592). Sigue el paso que queda de la Ruta: sacar del repositorio las entradas que trae la app (T-372), como dice `definicion-biblioteca-aparte.md` › Sacar la semilla. Una entrada nueva o corregida entra con `biblioteca_guardar`: desde el primer Publicar, lo que se escriba en `recursos/biblioteca` ya no le llega a nadie (D-451). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Mencionar estilos en el chat de un proyecto (T-318) está aprobado y no espera a Publicar.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372; D-450 a D-452.
