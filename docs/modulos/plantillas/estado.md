@@ -230,6 +230,16 @@
 **Pruebas:** `tests/t433-biblioteca-oficial.test.ts` (12; seis fallan sin el arreglo) y `tests/e2e/t433-biblioteca-oficial.spec.ts` (2, con la app abierta). Las demás pasan; nueve fallaron con la PC cargada y pasaron solas.
 **Evaluador, una vuelta:** `evidencia/T-433.md`, los siete criterios andan.
 
+### PL-I34 — Las entradas salen del repositorio (2026-12-31, T-372, E-184)
+**Criterios (escritos antes de empezar):**
+1. La última versión de Iridium en GitHub tiene `biblioteca.zip` y su ficha; el zip coincide con la huella que dice la ficha.
+2. Todo lo de `recursos/biblioteca/` está en lo publicado: ningún archivo falta y, en los que difieren, lo publicado no perdió nada.
+3. `recursos/biblioteca/` no está en el repositorio, y nada del código, el armado, las herramientas, las pruebas o el framework la lee.
+4. El armado deja en `out/biblioteca/` lo último publicado, igual archivo por archivo. En una PC que nunca publicó baja lo de GitHub, comprobado contra su huella; sin ninguna, falla, lo dice y no deja una biblioteca a medias.
+5. Una versión armada así se abre, y una carpeta Biblioteca recién creada tiene las mismas entradas que lo publicado.
+6. Lo que las pruebas miraban del contenido (el contraste de los estilos, las fichas de los movimientos) lo frena el control al guardar, y no frena lo que ya está publicado.
+7. `pnpm typecheck`, `pnpm lint` y `pnpm test` bien, y las pruebas con la app abierta que usan la Biblioteca.
+
 ### PL-I32 — Lo que estaba solo en el repositorio, a la Biblioteca (2026-12-31, T-372, E-167)
 El encargo era sacar `recursos/biblioteca/` entera. El primer paso, comprobar que esté publicada, dio que no: se hizo solo lo que no depende de eso.
 

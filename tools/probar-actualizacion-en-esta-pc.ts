@@ -17,16 +17,7 @@ const NOMBRE = 'iridium-prueba-sola'
 const PRODUCTO = 'IridiumPruebaSola'
 const raiz = join(import.meta.dirname, '..')
 const receta = await readFile(
-  join(
-    raiz,
-    'recursos',
-    'plugins',
-    'iridium',
-    'skills',
-    'biblioteca',
-    'recetas',
-    'actualizacion-en-esta-pc.md',
-  ),
+  join(raiz, 'out', 'biblioteca', 'recetas', 'actualizacion-en-esta-pc.md'),
   'utf8',
 )
 const locales = process.env.LOCALAPPDATA ?? ''

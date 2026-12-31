@@ -1,4 +1,4 @@
-// T-289 con la app abierta (ux-biblioteca.md › BI-3): los catálogos de estilos y movimiento de la biblioteca de verdad, vivos
+// T-289 con la app abierta (ux-biblioteca.md › BI-3): los catálogos de estilos y movimiento de la biblioteca de muestra, vivos
 // en su entrada, con «Verlo sin movimiento», menos movimiento de Windows y la ventana en su ancho mínimo.
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -26,7 +26,7 @@ test.beforeEach(async () => {
     ...process.env,
     IRIDIUM_DATOS: datos,
     IRIDIUM_CLAUDE: join(base, '.claude'),
-    IRIDIUM_BIBLIOTECA: resolve('recursos/biblioteca'),
+    IRIDIUM_BIBLIOTECA: resolve('tests/muestras/biblioteca'),
     IRIDIUM_MOTOR: 'falso',
     IRIDIUM_REVISION: 'no',
   } as Record<string, string>
@@ -147,9 +147,8 @@ test('con menos movimiento en Windows empiezan quietos, y el resto de las entrad
 test('la parte de juegos: su área con sus entradas, que se abren enteras y entran en el ancho mínimo (T-149)', async () => {
   const areas = win.getByRole('group', { name: 'Filtrar por área' }).getByRole('button')
   const juegos = areas.filter({ hasText: 'Juegos' })
-  // Las que dice el filtro: la biblioteca de verdad crece.
   const cuantas = Number(await juegos.locator('.cuenta').innerText())
-  expect(cuantas).toBeGreaterThanOrEqual(15)
+  expect(cuantas).toBeGreaterThanOrEqual(4)
   await juegos.click()
   const filas = win.locator('.bi-fila')
   await expect(filas).toHaveCount(cuantas)

@@ -6,6 +6,8 @@
 ; nadie veía (2026-12-09, 2026-12-14 y 2026-12-16: quince minutos y la versión no entraba). Acá se contesta solo y el
 ; instalador termina con 2: la ventanita (`tools/ventana-actualizando.ps1`) ve que no entró y prueba una vez más.
 ; Instalando a mano, el cartel se ve igual que siempre.
+; La Biblioteca trae estas macros para las demás apps (`recetas/actualizacion-en-esta-pc.md`): si cambian acá, se corrigen
+; también ahí, con `biblioteca_guardar`.
 !macro iridiumRevisarDesinstalado
   ${if} ${Errors}
     DetailPrint `Uninstall was not successful. Not able to launch uninstaller!`

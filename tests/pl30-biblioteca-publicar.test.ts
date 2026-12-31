@@ -271,15 +271,18 @@ describe('publicar', () => {
       [B, false],
     ])
   })
-  it('las entradas que trae la app pasan enteras, también las de antes de pedir si se probaron', async () => {
-    const reales = join('recursos', 'biblioteca')
-    const textos = new Map(Object.entries(await todo(reales)).filter(([r]) => rutaDeBiblioteca(r)))
-    expect(textos.size).toBeGreaterThan(50)
+  it('una biblioteca entera pasa, también lo de antes de pedir si se probó', async () => {
+    const muestra = await todo(join('tests', 'muestras', 'biblioteca'))
+    const textos = new Map(Object.entries(muestra).filter(([r]) => rutaDeBiblioteca(r)))
+    expect(textos.size).toBeGreaterThan(20)
+    const deAntes = '**Fuente:** propia, una investigación (https://ejemplo.com)'
+    textos.set(A, entrada('Mapas').replace('**Fuente:** propia (D-1)', deAntes))
+    expect(textos.get(A)).toContain(deAntes)
     const hallados = await repasarBiblioteca({
       textos,
       privado: PRIVADO,
       comunes: '',
-      fijas: await entradasDelFramework(join('recursos', 'plugins', 'iridium', 'skills')),
+      fijas: new Set(['juegos/motor.md']),
       esperan: [],
       programas: {},
     })
