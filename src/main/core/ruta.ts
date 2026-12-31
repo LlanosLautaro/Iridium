@@ -533,6 +533,22 @@ export function marcasPerdidas(texto: string): { marcas: string[]; bien: string 
   return { marcas: suyas, bien: `(${adentro.dentro.trim()}; ${dentro.slice(0, adentro.desde).trim()})` }
 }
 
+const AL_EMPEZAR = new RegExp(`^(?:${CODIGO.source})(?:\\s*[:—–]\\s*|\\s+(?=\\p{Lu}\\p{Ll}))`, 'u')
+
+/** El nombre sin los códigos sueltos, al empezar o en un paréntesis. Los de una frase, «Unir T-7 con T-8», quedan. */
+function nombreEntero(nombre: string): string {
+  const limpio = nombre
+    .trim()
+    .replace(AL_EMPEZAR, '')
+    .replace(/\s*\(([^()]*)\)/g, (todo, dentro: string) =>
+      dentro.match(CODIGO) && partesDe(dentro).every(esSuelta) ? '' : todo,
+    )
+    .trim()
+  return limpio.replace(/^\p{Ll}/u, (letra) =>
+    AL_EMPEZAR.test(nombre.trim()) ? letra.toLocaleUpperCase('es') : letra,
+  )
+}
+
 /**
  * El nombre de un paso para mirarlo en Frentes (T-398): sin las marcas ni los códigos sueltos, pero con los que son parte
  * de lo que dice. `textoSinCodigos` los saca todos y deja «(después de y)»; ese lo usa el avance solo para reconocerlo.
@@ -540,12 +556,7 @@ export function marcasPerdidas(texto: string): { marcas: string[]; bien: string 
 export function textoEntero(crudo: string): string {
   const plano = textoPlano(crudo)
   const final = ultimoParentesis(plano)
-  const nombre = final ? plano.slice(0, final.desde).trim() : plano
-  // Lo que espera, dicho en el nombre: «La torre, después de T-8 (chico, depende)».
-  const espera = marcasDe(crudo).depende ? ESPERA_EN_EL_NOMBRE.exec(nombre) : null
-  const limpio = espera
-    ? `${sacarCodigos(nombre.slice(0, espera.index))} ${nombre.slice(espera.index).trim()}`
-    : sacarCodigos(nombre)
+  const limpio = nombreEntero(final ? plano.slice(0, final.desde) : plano)
   if (!final) return limpio
   const quedan: string[] = []
   let trasDepende = false

@@ -77,12 +77,18 @@ describe('el nombre en Frentes se lee entero', () => {
     ['Paso (chico, depende; cuando esté el cielo, CL-I1)', 'Paso (cuando esté el cielo, CL-I1)'],
     ['La torre, después de T-8 (chico, depende)', 'La torre, después de T-8'],
     [EJEMPLO, 'Paso (después de T-7 (el plano) y T-8)'],
+    ['Pintar (después de T-7 y T-8) (chico, sola)', 'Pintar (después de T-7 y T-8)'],
+    ['Pintar cuando esté T-8 (chico, sola)', 'Pintar cuando esté T-8'],
+    ['Pintar, necesita T-8 y T-9 (chico, depende)', 'Pintar, necesita T-8 y T-9'],
+    ['Unir T-7 con T-8 (chico, sola)', 'Unir T-7 con T-8'],
+    ['T-7 y T-8 en uno solo (chico)', 'T-7 y T-8 en uno solo'],
     // Lo que no es parte de una frase sigue sin mostrarse.
     ['Paso (T-9, D-3, chico, sola)', 'Paso'],
     ['Medir Orden (OR-I4 y Q-146)', 'Medir Orden'],
     ['Definir (D-141; antes del hito 10)', 'Definir (antes del hito 10)'],
     ['Medir (antes del martes, T-5, chico, sola)', 'Medir (antes del martes)'],
     ['PG-I4: construir la parte aparte (T-294)', 'Construir la parte aparte'],
+    ['MA-I1 Dibujar el camino (T-5) nuevo (chico)', 'Dibujar el camino nuevo'],
     ['Hacer la versión (grande) del norte (chico)', 'Hacer la versión (grande) del norte'],
   ])('%s', (crudo, entero) => {
     expect(textoEntero(crudo)).toBe(entero)
