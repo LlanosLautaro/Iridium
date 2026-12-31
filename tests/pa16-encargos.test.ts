@@ -645,6 +645,18 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     await m.encargos.mirar()
     await vi.waitFor(() => expect(m.encargos.tomada(m.alfa)).toBe(false), 30_000)
     expect(avisos()).toHaveLength(3)
+    // Si al reabrir no puede ni probar (la carpeta está en otra cosa), a los pocos minutos se avisa igual.
+    m.encargos.cerrando()
+    await m.abrir({ topePapelera: 30, ocupadas: () => [{ proyecto: m.alfa, por: 'se está sincronizando' }] })
+    await m.encargos.mirar()
+    expect(avisos()).toHaveLength(3)
+    m.ahora += 6 * 60_000
+    await m.encargos.mirar()
+    await m.encargos.mirar()
+    expect(avisos()).toHaveLength(4)
+    m.encargos.cerrando()
+    await m.abrir({ topePapelera: 30 })
+    await vi.waitFor(() => expect(avisos()).toHaveLength(5), 30_000)
 
     // Lo dice donde se ven los encargos y a la IA del proyecto, con qué borrar.
     const ver = (await m.usar(m.alfa, 'frentes_ver')).texto
