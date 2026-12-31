@@ -45,7 +45,7 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 - [ ] Las funciones chicas repetidas, en un solo lugar (T-425, chico, sola)
 - [ ] Que las fechas y los tamaños se escriban igual en la PC y en el celular (T-428, mediano, sola)
 - [ ] Un índice de piezas y una prueba que avisa de lo repetido (T-426, chico, sola)
-- [ ] Que los cuadros se cierren y nombren sus botones igual (T-422, Q-597, chico)
+- [ ] Que los cuadros se cierren y nombren sus botones igual (T-422, chico, depende; cuando esté la pieza de los cuadros, T-421)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
