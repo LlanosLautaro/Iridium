@@ -48,6 +48,7 @@ export interface AnfitrionDePlugins {
   evento(p: PluginADespertar, e: EventoPlugin, o?: { sinUso?: boolean }): Promise<ResultadoEvento>
   visible(clave: string, visible: boolean): void
   dormir(clave: string): void
+  estaDespierto(clave: string): boolean
   recargar(clave: string): boolean
   /** La vista propia (D-268): la página del `webview` de su sección pasa a ser la suya. */
   adoptar(p: PluginADespertar, abrir: AbrirPagina): void
@@ -128,6 +129,16 @@ export class Plugins {
   private visibles = new Set<string>()
   /** Los que tienen su sección en pantalla, no solo montada y escondida (T-283): solo esos leen el portapapeles. */
   private enPantalla = new Set<string>()
+  /** Los que tuvieron su sección a la vista y ahora no (T-356). */
+  private ocultos = new Set<string>()
+  /** A los que ya se les mandó `ocultar`: al volver les toca `mostrar`. */
+  private sabenOcultos = new Set<string>()
+  /** Los que otro evento despertó estando ocultos: su página nueva todavía no se mostró nunca. */
+  private sinMostrarse = new Set<string>()
+  /** Los que escuchan `ocultar`: solo a esos les llega algo al volver. */
+  private escuchanOcultar = new Set<string>()
+  /** Los que tienen un `mostrar` de abrir su sección por mandarse: al volver no les hace falta otro. */
+  private porMostrar = new Set<string>()
   private corriendo = new Map<string, AbortController>()
   private tope = new TopeAvisos()
   /** El `mostrar` en marcha de cada uno: `ver` espera a que termine de dibujar, para que no lo tape (T-369). */
@@ -350,6 +361,8 @@ export class Plugins {
     if (visible) this.visibles.add(k)
     else this.visibles.delete(k)
     this.d.anfitrion?.visible(k, visible)
+    // Recién montada: le toca su `mostrar` de siempre, no el de volver.
+    if (visible) this.sabenOcultos.delete(k)
     // La vista propia se despierta sola: la página de su `webview` es la suya (`adoptar`).
     if (visible && this.leidos.get(k)?.ficha?.vista !== 'propia') void this.mostrar(ruta, carpeta)
   }
@@ -360,16 +373,93 @@ export class Plugins {
     antes?: () => Promise<boolean>,
   ): Promise<ResultadoEvento | null> {
     const k = clave(ruta, carpeta)
+    this.porMostrar.add(k)
     const p = (async () => {
       if (antes && !(await antes())) return null
-      return this.despertarCon(ruta, carpeta, { evento: 'mostrar' })
-    })()
+      return this.despertarCon(
+        ruta,
+        carpeta,
+        { evento: 'mostrar' },
+        {
+          alMandar: (e) => {
+            this.porMostrar.delete(k)
+            this.sabenOcultos.delete(k)
+            return e
+          },
+        },
+      )
+    })().finally(() => this.porMostrar.delete(k))
+    this.anotarMostrando(k, p)
+    // Se mostró estando oculto (cambió su código, o se ocultó mientras cargaba): que no quede dibujando escondido.
+    p.then(
+      (r) => {
+        if (r?.ok) this.avisarOculto(ruta, carpeta)
+      },
+      () => {},
+    )
+    return p
+  }
+
+  private anotarMostrando(k: string, p: Promise<ResultadoEvento | null>): void {
     this.mostrando.set(k, p)
     const listo = () => {
       if (this.mostrando.get(k) === p) this.mostrando.delete(k)
     }
     p.then(listo, listo)
-    return p
+  }
+
+  /**
+   * `ocultar` (T-356), una vez por cada vez que se oculta. No despierta a uno dormido ni lo mantiene despierto. Si vale
+   * se decide al mandarlo, no al pedirlo: con idas y vueltas rápidas, el último aviso es siempre el de cómo quedó.
+   */
+  private avisarOculto(ruta: string, carpeta: string): void {
+    const k = clave(ruta, carpeta)
+    const alMandar = (e: EventoPlugin) => {
+      if (!this.ocultos.has(k) || this.sabenOcultos.has(k)) return null
+      this.sabenOcultos.add(k)
+      return e
+    }
+    void this.despertarCon(ruta, carpeta, { evento: 'ocultar' }, { sinUso: true, alMandar }).then(
+      (r) => {
+        if (r.ok && r.ver === 'no-sabe') this.escuchanOcultar.delete(k)
+        else if (r.ok) this.escuchanOcultar.add(k)
+      },
+      () => {},
+    )
+  }
+
+  /**
+   * `mostrar` al volver, si se le había dicho que estaba oculto: con `vuelve` si es la misma página que se había
+   * mostrado; si mientras tanto se durmió o la despertó otra cosa, el de siempre.
+   */
+  private avisarQueVuelve(ruta: string, carpeta: string): void {
+    const k = clave(ruta, carpeta)
+    const antes = this.mostrando.get(k)
+    const p = (async () => {
+      let mandado = false
+      const r = await this.despertarCon(
+        ruta,
+        carpeta,
+        { evento: 'mostrar' },
+        {
+          // La vista propia se despierta sola, con la página de su `webview`.
+          sinUso: this.leidos.get(k)?.ficha?.vista === 'propia',
+          alMandar: (e) => {
+            if (this.porMostrar.has(k)) return null
+            const nueva = !this.d.anfitrion?.estaDespierto(k) || this.sinMostrarse.has(k)
+            const sabia = this.sabenOcultos.delete(k)
+            mandado = !this.ocultos.has(k) && (nueva ? this.escuchanOcultar.has(k) : sabia)
+            // Se ocultó de nuevo antes de mandarlo: sigue sabiendo que está oculto.
+            if (!mandado && sabia) this.sabenOcultos.add(k)
+            if (!mandado) return null
+            return nueva ? e : { evento: 'mostrar', dato: { vuelve: true } }
+          },
+        },
+      )
+      // Si no hizo falta, `ver` espera al `mostrar` que ya estaba en marcha.
+      return mandado ? r : ((await antes) ?? null)
+    })()
+    this.anotarMostrando(k, p)
   }
 
   /**
@@ -390,8 +480,14 @@ export class Plugins {
   /** Su sección quedó en pantalla o dejó de estarlo (cambió de sección, de proyecto o se cerró) (T-283). */
   aLaVista(ruta: string, carpeta: string, si: boolean): void {
     const k = clave(ruta, carpeta)
-    if (si) this.enPantalla.add(k)
-    else this.enPantalla.delete(k)
+    if (si) {
+      this.enPantalla.add(k)
+      if (this.ocultos.delete(k)) this.avisarQueVuelve(ruta, carpeta)
+      return
+    }
+    if (!this.enPantalla.delete(k)) return
+    this.ocultos.add(k)
+    this.avisarOculto(ruta, carpeta)
   }
 
   /** El plugin de una vista propia (D-268), si está prendido, con código y con `"vista": "propia"`. */
@@ -407,6 +503,7 @@ export class Plugins {
       const p = await this.paraVista(ruta, carpeta)
       if (!p || !this.d.anfitrion) return false
       this.d.anfitrion.adoptar(p, abrir)
+      this.sabenOcultos.delete(p.clave)
       return true
     })
   }
@@ -488,14 +585,19 @@ export class Plugins {
     ruta: string,
     carpeta: string,
     e: EventoPlugin,
-    o: { sinUso?: boolean } = {},
+    /** `alMandar`: se pregunta justo antes de mandarlo qué se manda; null si ya no hace falta. */
+    { alMandar, ...o }: { sinUso?: boolean; alMandar?: (e: EventoPlugin) => EventoPlugin | null } = {},
   ): Promise<ResultadoEvento> {
     const p = await this.aDespertar(ruta, carpeta)
     if (!p || !this.d.anfitrion) return { ok: false, motivo: 'no está prendido', cuenta: false }
     const antes = await this.panel(ruta, carpeta)
+    const mando = alMandar ? alMandar(e) : e
+    if (!mando) return { ok: false, motivo: 'ya no hace falta', cuenta: false }
+    if (mando.evento === 'mostrar') this.sinMostrarse.delete(p.clave)
+    else if (!o.sinUso && !this.d.anfitrion.estaDespierto(p.clave)) this.sinMostrarse.add(p.clave)
     const espera = e.evento === 'mostrar' && !antes.piezas
     if (espera) this.ponerPanel(ruta, carpeta, { cargando: true })
-    const r = await this.d.anfitrion.evento(p, e, o)
+    const r = await this.d.anfitrion.evento(p, mando, o)
     if (espera) this.ponerPanel(ruta, carpeta, { cargando: false })
     if (r.ok) {
       if (this.panelEnMemoria(ruta, carpeta).error) this.ponerPanel(ruta, carpeta, { error: null })

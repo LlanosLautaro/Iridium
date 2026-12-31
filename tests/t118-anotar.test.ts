@@ -142,7 +142,21 @@ describe('anotar una pregunta', () => {
     expect(await avisosDeFormato()).toEqual([])
   })
 
+  it('con un script que no se reconoce no se escribe, y dice cómo citarlo (T-400)', async () => {
+    await writeFile(join(carpeta, 'docs', 'scripts.md'), '# Scripts\n\n## Abrir\n**Ejecutar:** `x`\n')
+    const r = await anotar(
+      carpeta,
+      'pregunta',
+      { titulo: 'Prueba', tipo: 'prueba', contexto: 'Con Scripts › Mirar.', casillas: ['Anda'] },
+      deps(),
+    )
+    expect(r.texto).toContain('nombra el script «Mirar» y no sale su botón')
+    expect(r.texto).toContain('`scripts.md` › Abrir')
+    expect(await leer('docs/estado.md')).toBe(ESTADO)
+  })
+
   it('una prueba con sus casillas va después de la anterior; el número sigue al más alto escrito', async () => {
+    await writeFile(join(carpeta, 'docs', 'scripts.md'), '# Scripts\n\n## Abrir\n**Ejecutar:** `x`\n')
     await writeFile(
       join(carpeta, 'docs', 'estado.md'),
       ESTADO.replace('(ninguna)', '- **Q-7 — Prueba algo**\n  Tipo: prueba\n  Contexto: x.\n  - [ ] Anda'),

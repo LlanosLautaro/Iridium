@@ -1,5 +1,6 @@
 // Lo que se les dice a las IA de los encargos (T-339, D-414; `modulos/paralelo/encargos.md`): el mensaje con que empieza
 // un frente, los que lo despiertan, lo que ve el chat del proyecto y cómo se lee lo que pasan a las herramientas.
+import { haceCuanto, ordenCorta } from '../../compartido/encargos-vista'
 import { cierreEnTexto } from './cierre'
 import { ENCABEZADO, NO_LO_ESCRIBIO } from './director'
 import {
@@ -9,8 +10,10 @@ import {
   type DatosEncargos,
   type Encargo,
   estaFrenada,
+  frenadosPorPapelera,
   loQueCambia,
   mismoProyecto,
+  programaDelTurno,
   queEspera,
   quienEs,
   type Situacion,
@@ -55,7 +58,10 @@ function comoSeTrabaja(proyecto: string, e: Encargo): string {
       `\`turno\`${e.motor ? ' (con `motor: true` si vas a abrir el motor)' : ''}. Antes de dártela, Iridium junta tu ` +
       'copia y lleva lo que entregas. Pídela con todo preparado: mientras la tienes, los demás frentes esperan. Lo que ' +
       'git no guarda (modelos, texturas) no lo copies tú al proyecto: si no está en lo que entregas, nómbralo en ' +
-      '`entrega` al pedirla, y lo lleva Iridium sin pisar lo de otro.',
+      '`entrega` al pedirla, y lo lleva Iridium sin pisar lo de otro. Una carpeta suma y cambia lo que trae tu copia; ' +
+      'del proyecto se borra solo lo que nombres en `borra`. Lo que se arma en el proyecto y no en tu copia (una versión ' +
+      'jugable) va en `arma`, y queda solo en el proyecto: no vuelve a tu copia. Si te equivocaste, vuelve a pedirla con lo corregido o retira el pedido con la acción ' +
+      '`cancelar`.',
     '3. Con la carpeta, trabaja en ella por su ruta, solo sobre lo que dice el encargo, y guarda en git nombrando tus ' +
       'archivos (nunca `git add -A`: otra IA puede tener algo suyo ahí). El motor y las pruebas pesadas se abren con ' +
       '`correr`, nunca por tu cuenta. Si en la carpeta solo necesitas correr algo (compilar, probar, sacar fotos con el ' +
@@ -107,6 +113,10 @@ export function mensajeDeEncargo(e: Encargo, m: DatosMensaje): string {
   if (e.trae.length) archivos.push(`- Ya están en tu copia, traídos del proyecto: ${lista(e.trae)}`)
   for (const x of e.entrega)
     archivos.push(`- Entregas: \`${x.de}\` de tu copia va a \`${x.a}\` del proyecto (lo lleva Iridium)`)
+  if (e.arma?.length)
+    archivos.push(
+      `- Se arma en el proyecto, no en tu copia: ${lista(e.arma)}. No hace falta tenerlo en la copia para pedir la carpeta, y no vuelve a ella al soltarla`,
+    )
   if (e.hoja)
     archivos.push(
       `- La hoja de datos, \`${e.hoja}\`: medidas, ejes, puntos de agarre y nombres de lo que entregas, para que otra ` +
@@ -132,6 +142,21 @@ function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
       )
     case 'programa':
       return `Terminó «${a.detalle ?? 'lo que corría'}». Mira cómo salió con \`correr\`, sin orden.${a.quedo ? ` ${a.quedo}` : ''}`
+    case 'colgado':
+      return (
+        `Iridium cortó «${a.detalle ?? 'lo que corría'}» por colgado: ${a.motivo ?? 'no avanzaba'}. Cerró todo lo que ` +
+        `había abierto y soltó el turno, que otros esperaban.${a.quedo ? ` ${a.quedo}` : ''} Busca qué lo dejó esperando y ` +
+        'arréglalo antes de volver a correrlo: que cierre también lo que no terminó de abrir y que tenga un tope de ' +
+        'tiempo propio. Si se cuelga otra vez, el encargo queda frenado. Si no estaba colgado, di con `minutos` cuánto ' +
+        `puede tardar.\n\nLo último que escribió:\n${a.final || '(nada)'}`
+      )
+    case 'duda':
+      return (
+        `«${a.detalle ?? 'Lo que corre'}» puede estar colgado: ${a.motivo ?? 'no avanza'}. Sigue abierto, con su turno. ` +
+        'Mira si avanza: si está colgado, ciérralo con `correr` y `cerrar: true`, y corrígelo; si es normal, usa ' +
+        '`correr` sin orden y con `minutos`: cuánto puede tardar en total. Después termina tu respuesta.\n\n' +
+        `Lo último que escribió:\n${a.final || '(nada)'}`
+      )
     case 'negado':
       return `No se te pudo dar la carpeta: ${a.detalle ?? 'algo no coincide'}. Arréglalo en tu copia y vuelve a pedirla.`
     case 'soltar':
@@ -187,6 +212,8 @@ const DE_IRIDIUM = [
   /^No se te pudo dar la carpeta: /,
   /^El usuario abrió [\s\S]* en la PC\. Guarda lo tuyo/,
   /^Terminaste de responder sin cerrar el encargo E-\d+ /,
+  /^Iridium cortó «[\s\S]*» por colgado: /,
+  /^«[\s\S]*» puede estar colgado: [\s\S]*Sigue abierto, con su turno\./,
 ]
 /** Si a la IA de un frente se lo escribió Iridium, no el usuario. */
 export const esDeEncargos = (texto: string): boolean => DE_IRIDIUM.some((x) => x.test(texto))
@@ -209,6 +236,11 @@ const CUENTA: [RegExp, (m: RegExpMatchArray) => string][] = [
   [
     /Terminaste de responder sin cerrar el encargo (E-\d+) /g,
     (m) => `respondió sin cerrar el encargo ${m[1]}`,
+  ],
+  [/Iridium cortó «([\s\S]*?)» por colgado: /g, (m) => `se cortó «${corto(m[1])}», que estaba colgado`],
+  [
+    /«([^«»]*)» puede estar colgado: [^\n]*Sigue abierto, con su turno\./g,
+    (m) => `«${corto(m[1])}» puede estar colgado`,
   ],
 ]
 function corto(texto = ''): string {
@@ -256,12 +288,22 @@ const ESTADO: Record<Encargo['estado'], string> = {
   cancelado: 'cancelado',
 }
 
+const cuando = (ms: number) =>
+  new Date(ms).toLocaleString('es-AR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+
 /** `frentes_ver`. */
 export function textoDeFrentes(
   d: DatosEncargos,
   proyecto: string,
   s: Situacion,
   frentes: readonly string[],
+  ahora = Date.now(),
 ): string {
   const suyos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto))
   const abiertos = suyos.filter((e) => !terminado(e)).sort((a, b) => a.orden - b.orden)
@@ -277,8 +319,12 @@ export function textoDeFrentes(
             const espera = queEspera(d, e.id, s)
             const cambia = loQueCambia(e)
             const estado = e.estado === 'cola' && e.cortado ? 'se cortó y sigue solo' : ESTADO[e.estado]
+            // Sin lugar en la papelera no trabaja: lo dice su motivo (T-407).
+            const como = sinPapelera(d, e)
+              ? `${espera?.replace(/^F/, 'f')}.`
+              : `${estado}.${espera ? ` ${espera}.` : ''}`
             return (
-              `- ${e.id} «${e.titulo}» (${e.frente}): ${estado}.${espera ? ` ${espera}.` : ''}` +
+              `- ${e.id} «${e.titulo}» (${e.frente}): ${como}` +
               `${cambia.length ? ` Cambia ${corta(cambia, 6)}.` : ''}`
             )
           })
@@ -286,20 +332,32 @@ export function textoDeFrentes(
       : 'No hay encargos abiertos.',
   )
   const faltas = abiertos.flatMap((e) => sinPapelera(d, e) ?? [])
-  if (faltas.length)
+  if (faltas.length) {
+    const { esperan, detras } = frenadosPorPapelera(d, proyecto, s)
+    const deAtras = detras.length ? ` Detrás esperan: ${detras.map((e) => e.id).join(', ')}.` : ''
     partes.push(
-      'Hay encargos que esperan lugar en la papelera de Iridium. Díselo al usuario: qué se borra lo decide él, no la ' +
-        `borres tú. Le aparece en Frentes › Ahora. Lo que lee ahí: «${comoHacerLugar(faltas)}»`,
+      `Frenados por la papelera de Iridium: ${esperan.length + detras.length}. Sin lugar: ` +
+        `${esperan.map((e) => e.id).join(', ')}.${deAtras} Iridium ya borra solo lo viejo y no alcanzó. Díselo al ` +
+        'usuario: lo que queda lo decide él, no lo borres tú. Le aparece en Frentes › Ahora. Lo que lee ahí: ' +
+        `«${comoHacerLugar(faltas)}»`,
     )
+  }
   const nombre = (id: string) =>
     id === 'chat' ? 'el chat del proyecto' : `${id} «${d.encargos.find((e) => e.id === id)?.titulo ?? ''}»`
   const turnos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
   const QUE = { carpeta: 'La carpeta del proyecto', motor: 'El motor', pruebas: 'Las pruebas pesadas' }
-  for (const t of turnos)
+  for (const t of turnos) {
+    const deAca = mismoProyecto(t.proyecto, proyecto)
+    const p = programaDelTurno(d, t)
+    const corre = p
+      ? `, corre ${deAca ? `«${ordenCorta(p.orden)}» ` : ''}desde hace ${haceCuanto(p.nacio, ahora).replace('recién', 'un momento')} ` +
+        `(${cuando(p.nacio)})${p.avisado ? '. Puede estar colgado: ya se avisó' : ''}`
+      : ''
     partes.push(
-      `${QUE[t.que]}: ${mismoProyecto(t.proyecto, proyecto) ? nombre(t.encargo) : 'un frente de otro proyecto'}` +
-        `${t.paso === 'dando' ? ', se está preparando' : t.paso === 'retenido' ? ', sin nadie trabajando' : ''}.`,
+      `${QUE[t.que]}: ${deAca ? nombre(t.encargo) : 'un frente de otro proyecto'}` +
+        `${t.paso === 'dando' ? ', se está preparando' : p ? corre : t.paso === 'retenido' ? ', sin nadie trabajando' : ''}.`,
     )
+  }
   if (!turnos.length) partes.push('Nadie tiene la carpeta, el motor ni las pruebas.')
   const ultimos = suyos.filter((e) => e.estado === 'hecho' && e.juntado !== undefined).slice(-5)
   if (ultimos.length)
@@ -364,7 +422,13 @@ export function novedadesEnTexto(
       : `- ${e.id} «${e.titulo}» (${e.frente}) quedó frenado${
           e.frenadoPor === 'usuario'
             ? ' porque el usuario lo detuvo'
-            : `: ${e.frenadoPor === 'error' ? 'falló' : 'no cerró ni dijo qué esperaba'}, y no sigue solo`
+            : `: ${
+                e.frenadoPor === 'colgado'
+                  ? 'lo que corre se colgó dos veces e Iridium lo cortó'
+                  : e.frenadoPor === 'error'
+                    ? 'falló'
+                    : 'no cerró ni dijo qué esperaba'
+              }, y no sigue solo`
         }`,
   )
   const chat = { proyecto, encargo: 'chat' }
@@ -393,7 +457,7 @@ export function leerCambios(args: Record<string, unknown>): Partial<Omit<Borrado
   for (const k of ['titulo', 'lograr', 'sabe', 'comprobar', 'sinEvaluador', 'noTocar', 'hoja'] as const)
     if (typeof args[k] === 'string' && ((k !== 'hoja' && k !== 'sinEvaluador') || textoDe(args[k])))
       c[k] = textoDe(args[k])
-  for (const k of ['cambia', 'trae', 'despuesDe'] as const)
+  for (const k of ['cambia', 'trae', 'arma', 'despuesDe'] as const)
     if (args[k] !== undefined) c[k] = textosDe(args[k])
   if (Array.isArray(args.entrega))
     c.entrega = args.entrega.map((x) => {

@@ -27,6 +27,8 @@ export interface EncargoVisto {
   copia?: string
   /** Qué espera, si no trabaja y sigue cuando se dé: el motor, la carpeta, las pruebas. */
   espera?: string
+  /** No sigue hasta que haya lugar en la papelera de las copias, aunque su IA todavía escriba (T-407). */
+  frenado?: true
   partes: ParteEncargo[]
   lograr: string
   comprobar: string
@@ -52,10 +54,23 @@ export interface TurnoVisto {
   frente: string | null
   quien: string
   desde: number
+  /** Lo que corre con él y desde cuándo (T-408); `orden`, solo si es de este proyecto. */
+  corre?: { desde: number; orden?: string }
   /** Cómo lo tiene, si no lo está usando. */
   detalle: string
   /** El frente que sigue en la fila. */
   sigue: string | null
+}
+
+/** Una vez que Iridium borró solo copias viejas de su papelera porque faltaba lugar (T-407). */
+export interface VezBorrada {
+  cuando: number
+  /** Los bytes que se liberaron de verdad. */
+  libero: number
+  /** Para qué hizo falta, en palabras. */
+  para: string
+  /** `id`, el nombre de su carpeta; `cuando`, de cuándo era. */
+  copias: { proyecto: string; id: string; cuando: number; libero: number }[]
 }
 
 export interface AhoraEncargos {
@@ -67,6 +82,8 @@ export interface AhoraEncargos {
   turnos: TurnoVisto[]
   /** Los que terminaron hoy, el último primero. */
   hechos: { id: string; titulo: string; frente: string; resumen: string }[]
+  /** Lo que se borró solo de la papelera en el último mes, de todos los proyectos: es una sola. La última vez primero. */
+  borradas?: VezBorrada[]
 }
 
 /** Lo mismo en números, de cada proyecto con algo abierto: para Inicio. */

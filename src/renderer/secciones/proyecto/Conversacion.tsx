@@ -6,6 +6,7 @@ import {
   type ClipboardEvent,
   type CSSProperties,
   createContext,
+  Fragment,
   type KeyboardEvent,
   memo,
   type ReactNode,
@@ -37,6 +38,7 @@ import {
   nombreDeAgente,
   nombreDelEvaluador,
   type PasoAgente,
+  sinLoUltimoQueDijo,
 } from '../../../compartido/agentes'
 import { esperaFondo, textoEsperaPrograma } from '../../../compartido/avanzando'
 import { type Cita, type EtiquetaCita, leerCitas, mensajeConCitas } from '../../../compartido/citas'
@@ -260,13 +262,15 @@ type ConEvaluador = Extract<Entrada, { tipo: 'herramienta' }> & {
 const esEvaluador = (e: Entrada): e is ConEvaluador => e.tipo === 'herramienta' && !!e.agente?.evaluador
 
 /** Lo que hizo el evaluador, en orden (T-281): lo que dijo y, entre medio, sus herramientas seguidas juntas. */
-type ParteEvaluador = { tipo: 'dice'; html: string } | { tipo: 'pasos'; lista: PasoAgente[] }
+type ParteEvaluador =
+  | { tipo: 'dice'; html: string; respuesta: boolean }
+  | { tipo: 'pasos'; lista: PasoAgente[] }
 
 function partesDelEvaluador(pasos: readonly PasoAgente[]): ParteEvaluador[] {
   const partes: ParteEvaluador[] = []
   for (const p of pasos) {
     if (p.dice !== undefined) {
-      partes.push({ tipo: 'dice', html: p.dice })
+      partes.push({ tipo: 'dice', html: p.dice, respuesta: !!p.respuesta })
       continue
     }
     const ultima = partes.at(-1)
@@ -325,16 +329,26 @@ function Evaluador({ h }: { h: ConEvaluador }) {
   const trabajando = a.estado === 'trabajando'
   // Una conversación guardada antes de T-281 no tiene lo que dijo entre pasos: queda lo primero que dijo.
   const conTexto = a.pasos.some((p) => p.dice !== undefined)
-  let pasos = a.pasos
-  if (!trabajando && ev.respuesta) {
-    // Lo que dijo después de su última herramienta es su respuesta, que va abajo entera: no se repite.
-    const ultima = pasos.findLastIndex((p) => p.dice === undefined)
-    pasos = pasos.slice(0, ultima + 1)
-  }
+  // Lo que dijo después de su última herramienta es su respuesta, que va abajo entera: no se repite.
+  const pasos = !trabajando && ev.respuesta ? sinLoUltimoQueDijo(a.pasos) : a.pasos
   const partes = partesDelEvaluador(pasos)
   const ultima = partes.at(-1)
   const enMarcha = trabajando && ultima?.tipo === 'pasos' ? ultima.lista.at(-1) : undefined
   const animacion: Animacion = enMarcha ? 'probando' : 'pensando'
+  // Nunca queda vacía (T-405): si no se guardó nada, lo dice; si se cortó, no parece que terminó.
+  const vacia = !ev.dice && !ev.respuesta && partes.length === 0
+  const aviso =
+    a.estado === 'fallo'
+      ? 'Falló'
+      : a.estado === 'detenido'
+        ? 'Se detuvo'
+        : trabajando
+          ? null
+          : vacia
+            ? 'No quedó guardado lo que hizo'
+            : a.estado === null
+              ? 'No se sabe si terminó'
+              : null
   return (
     <section
       className="turno ia mensaje-ia mensaje-evaluador"
@@ -366,7 +380,7 @@ function Evaluador({ h }: { h: ConEvaluador }) {
             <div
               // biome-ignore lint/suspicious/noArrayIndexKey: las partes solo se suman al final.
               key={i}
-              className="texto-doc conversacion nota-ia"
+              className={`texto-doc conversacion ${p.respuesta ? 'respuesta-ia respuesta-ev' : 'nota-ia'}`}
               // biome-ignore lint/security/noDangerouslySetInnerHtml: lo arma markdown-it en el proceso principal, sin HTML crudo.
               dangerouslySetInnerHTML={{ __html: p.html }}
             />
@@ -398,10 +412,12 @@ function Evaluador({ h }: { h: ConEvaluador }) {
           dangerouslySetInnerHTML={{ __html: ev.respuesta }}
         />
       )}
-      {(a.estado === 'fallo' || a.estado === 'detenido') && (
+      {aviso && (
         <p className="estado-ev">
-          <Icono nombre={a.estado === 'fallo' ? 'error' : 'pausa'} />
-          {a.estado === 'fallo' ? 'Falló' : 'Se detuvo'}
+          {a.estado !== 'listo' && a.estado !== null && (
+            <Icono nombre={a.estado === 'fallo' ? 'error' : 'pausa'} />
+          )}
+          {aviso}
         </p>
       )}
     </section>
@@ -864,24 +880,41 @@ function Tramo({
 }) {
   const ultima = entradas.findLastIndex((e) => e.tipo === 'herramienta')
   const corte = enCurso ? entradas.length : ultima + 1
-  const pasos: Paso[] = []
+  // Si se resumió a mitad del trabajo, la línea va donde pasó: parte el proceso en dos (T-406).
+  const partes: { pasos: Paso[]; resumida: Exclude<EntradaIa, Paso> | null }[] = [
+    { pasos: [], resumida: null },
+  ]
   const sueltas: Exclude<EntradaIa, Paso>[] = []
   for (const e of entradas.slice(0, corte)) {
-    if (e.tipo === 'ia' || e.tipo === 'herramienta') pasos.push(e)
+    if (e.tipo === 'ia' || e.tipo === 'herramienta') partes.at(-1)?.pasos.push(e)
+    else if (e.tipo === 'aviso' && e.clase === 'resumida') partes.push({ pasos: [], resumida: e })
     else sueltas.push(e)
   }
+  const inicios = partes.map((_, i) => (i === 0 ? desde : ultimoCuando(partes[i - 1]?.pasos ?? [])))
   const respuesta = entradas.slice(corte)
   const hayRespuesta = respuesta.some((e) => e.tipo === 'ia')
   return (
     <>
-      {pasos.length > 0 && (
-        <Proceso
-          pasos={pasos}
-          plegable={!enCurso && hayRespuesta}
-          enVivo={enCurso && enMarcha(entradas)}
-          duracion={enCurso ? null : duracionDelTramo(entradas, desde)}
-        />
-      )}
+      {partes.map(({ pasos, resumida }, i) => {
+        const esUltima = i === partes.length - 1
+        return (
+          <Fragment key={resumida?.id ?? 'inicio'}>
+            {resumida && <Final e={resumida} ruta={ruta} />}
+            {pasos.length > 0 && (
+              <Proceso
+                pasos={pasos}
+                plegable={!enCurso && hayRespuesta}
+                enVivo={enCurso && esUltima && enMarcha(entradas)}
+                duracion={
+                  enCurso
+                    ? null
+                    : duracionDelTramo(esUltima ? [...pasos, ...respuesta] : pasos, inicios[i] ?? null)
+                }
+              />
+            )}
+          </Fragment>
+        )
+      })}
       {sueltas.map((e) => (
         <Final key={e.id} e={e} ruta={ruta} />
       ))}
@@ -1213,7 +1246,7 @@ function useEspera(
   if (!turno) return null
   const que = turno.replace(/\.$/, '')
   return {
-    texto: `${/^Espera\b/.test(que) ? que.replace(/^Espera/, 'Esperando') : `Esperando: ${que}`}. Sigue sola después.`,
+    texto: `${/^Frenado\b/.test(que) ? que : /^Espera\b/.test(que) ? que.replace(/^Espera/, 'Esperando') : `Esperando: ${que}`}. Sigue sola después.`,
     entero: turno,
     deFondo: false,
   }
@@ -1637,7 +1670,7 @@ function iconoDeCita(
     return 'diseno'
   // Pasar al framework (T-139): la marca, como en el menú de la tarjeta.
   if (tipo === 'Framework') return 'marca'
-  if (tipo === 'Biblioteca') return 'biblioteca'
+  if (tipo === 'Biblioteca' || tipo === 'Estilo' || tipo === 'Animación') return 'biblioteca'
   return tipo === 'Revisar'
     ? 'revision'
     : tipo === 'Idea'
@@ -1843,7 +1876,12 @@ export function Conversacion({
   const antes = useRef(citas)
   useEffect(() => {
     if (citas !== antes.current && citas.length > 0 && citas.length >= antes.current.length)
-      requestAnimationFrame(() => caja.current?.focus())
+      requestAnimationFrame(() => {
+        caja.current?.focus()
+        // Con muchas, las fichas se deslizan: la que se sumó queda a la vista.
+        const fichas = caja.current?.closest('.compositor')?.querySelectorAll('.fichas-compositor > .citado')
+        if (fichas?.length) fichas[fichas.length - 1]?.scrollIntoView({ block: 'nearest' })
+      })
     antes.current = citas
   }, [citas])
 

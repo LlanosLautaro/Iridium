@@ -1,9 +1,9 @@
 # Estado del módulo: Plugins
 
 **Tipo:** sección (el sistema de plugins de cada proyecto)
-**Última actualización:** 2026-12-29
+**Última actualización:** 2026-12-31
 **Nivel de protección:** hereda P2 (con acceso completo como riesgo aceptado, D-262; código de terceros lo subiría)
-**Toca:** `src/main/plugins/` · `src/main/app/plugins.ts` · `src/main/infra/plugins.ts` · `src/compartido/plugins.ts` · `src/compartido/plugins-piezas.ts` · `src/main/core/control/plugins.ts` · `src/renderer/secciones/proyecto/plugins.ts` · `src/preload/plugin.ts` · `src/renderer/marco/ajustes/PluginsProyecto.tsx` · `src/renderer/secciones/proyecto/PanelPlugin.tsx` · `.iridium/plugins/pruebas/` · `tests/plugins.test.ts` · `tests/plugins-codigo.test.ts` · `tests/e2e/pg-calidad.spec.ts` · `tests/e2e/t283-portapapeles.spec.ts` · `tests/plugins-fondo.test.ts` · `tests/e2e/pg4-fondo.spec.ts` · `tests/muestras/plugin-sistema.ts` · `tests/t300-comentar-plugin.test.ts` · `tests/e2e/t300-comentar-plugin.spec.ts` · `src/main/core/cita-plugin.ts` · `tests/t369-ver-en-plugin.test.ts` · `tests/e2e/t369-ver-en-plugin.spec.ts`
+**Toca:** `src/main/plugins/` · `src/main/app/plugins.ts` · `src/main/infra/plugins.ts` · `src/compartido/plugins.ts` · `src/compartido/plugins-piezas.ts` · `src/main/core/control/plugins.ts` · `src/renderer/secciones/proyecto/plugins.ts` · `src/preload/plugin.ts` · `src/renderer/marco/ajustes/PluginsProyecto.tsx` · `src/renderer/secciones/proyecto/PanelPlugin.tsx` · `.iridium/plugins/pruebas/` · `tests/plugins.test.ts` · `tests/plugins-codigo.test.ts` · `tests/e2e/pg-calidad.spec.ts` · `tests/e2e/t283-portapapeles.spec.ts` · `tests/plugins-fondo.test.ts` · `tests/e2e/pg4-fondo.spec.ts` · `tests/muestras/plugin-sistema.ts` · `tests/t300-comentar-plugin.test.ts` · `tests/e2e/t300-comentar-plugin.spec.ts` · `src/main/core/cita-plugin.ts` · `tests/t369-ver-en-plugin.test.ts` · `tests/e2e/t369-ver-en-plugin.spec.ts` · `tests/e2e/t356-ocultar-plugin.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (2026-12-05; entra con Armar, como cada versión; 1.9.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-31, un plugin se entera de que dejaste de verlo (T-356):** al pasar a otra sección, un plugin que dibuja en 3D seguía usando la placa de video escondido. Ahora recibe un aviso al ocultarse y otro al volver: uno que los usa deja de dibujar y después sigue donde estaba. Los que ya tienes andan igual; la novedad del framework le pide a la IA de cada proyecto que lo sume a los que dibujan seguido. De paso se arregló un error falso, «no terminó de cargar en 5 s», que aparecía al cambiar el código de un plugin con pantalla propia. Lo comprobó otra IA (`evidencia/T-356.md`).
+**2026-12-31, los plugins responden con Iridium ocupada (T-303, D-454):** la rueda y los pedidos de un plugin esperaban a que Iridium lanzara `git`, revisara los proyectos y releyera sus documentos cada vez que una IA escribía. Ahora eso corre aparte. Con cuatro proyectos escribiéndose a la vez, lo peor que tarda la rueda pasó de entre 0,2 y 1 s a menos de 0,1 s. Lo comprobó otra IA (`evidencia/T-303.md`). Falta medirlo en tu Iridium instalado, con IA trabajando de verdad.
 **2026-12-29, ver en un plugin lo que nombra la IA (T-369, D-434, D-446):** cuando la IA nombra un modelo, un sonido o un punto de un mapa que muestra un plugin, en el chat o en una pregunta, ves su captura y un botón que abre el plugin justo ahí. Si está apagado, te lleva a prenderlo; si no está, no lo encuentra o todavía no sabe recibirlo, lo dice. En el celular se ve la captura. Los plugins que ya tienes andan igual; para abrirse en algo puntual, la IA de cada proyecto les suma un cambio chico, una vez (lo pide la novedad del framework). Lo comprobó otra IA (`evidencia/E-97.md`); no queda nada para tu ojo. Sigue lo que elijas en Q-552.
 **2026-12-23, la propuesta para que un plugin escriba (T-300; avance solo):** un plugin podría guardar cambios en la carpeta del proyecto que diga su ficha (mover un nodo de una pizarra y que la IA lo lea), solo archivos de datos y texto, sin escribir código ni tocar lo que Iridium lee, y sin pisar lo que la IA cambió. No está construido: espera que elijas en Q-552 si se suma el permiso y cómo se prende.
 **2026-12-23, comentar un plugin con F8 (T-300, D-387; avance solo):** todo plugin con código tiene **Comentar** en su cabecera (o F8). Señalas algo, escribes qué cambiar y queda como un comentario más de la Revisión del proyecto, con el plugin, el elemento y la captura; desde Revisión se vuelve a su sección. Anda sin tocar los plugins que ya tienes; si uno le pone nombre a lo suyo (`data-ref`, el nodo de una pizarra), el comentario dice cuál es. Lo comprobó otra IA (`evidencia/T-300.md`). Sigue proponer cómo un plugin escribe en una carpeta del proyecto.
@@ -62,8 +64,9 @@
 - [x] Comentar un elemento de un plugin, como con F8, para que la IA lo resuelva (T-300, D-387)
 - [x] Proponer cómo un plugin escribe solo en una carpeta acotada del proyecto, y dejar la pregunta con tu visto bueno al permiso nuevo (T-300; `diseno-tecnico.md` › Escribir en una carpeta acotada)
 - [ ] Que un plugin escriba en esa carpeta, con el permiso que apruebes (T-300, Q-552, mediano, sola)
-- [ ] Que los plugins anden fluidos con Iridium ocupada: primero medir, después sacar lo que pesa (T-303, mediano, sola)
-- [ ] Avisarle a un plugin cuando su sección se oculta y cuando vuelve (T-356, chico, sola)
+- [x] Que los plugins anden fluidos con Iridium ocupada: primero medir, después sacar lo que pesa (T-303, D-454, `evidencia/T-303.md`)
+- [x] Avisarle a un plugin cuando su sección se oculta y cuando vuelve (T-356, `evidencia/T-356.md`)
+- [ ] Que guardar el arreglo de un plugin con pantalla propia que no cargó quite su error solo, sin tocar Reintentar (T-411, chico, sola)
 - [x] Ver un modelo 3D de un plugin desde la pregunta o el chat que lo nombra (T-369, D-434, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -109,6 +112,46 @@ Criterios, escritos antes de construir:
 **Hecho (2026-12-29):** `core/cita-plugin.ts` lee la cita; el evento `ver` llega al plugin después de su `mostrar`; el chat, la Bandeja y el celular la muestran, y el control marca la que está mal en una pregunta (`diseno-tecnico.md` › Ver lo que nombra la IA). Informe del evaluador: `evidencia/E-97.md`. En la primera vuelta encontró que el celular dejaba escrita la ruta de la captura; arreglado, con su prueba.
 **Sin probar:** un teléfono y una IA de verdad. Una vez, la prueba del plugin viejo tardó 13 s en vez de 2; no se repitió en tres corridas y no se encontró la causa.
 
+### Los plugins fluidos con Iridium ocupada (2026-12-30, E-145, T-303)
+Criterios, escritos antes de construir. Se miden con `tools/medir-plugin.ts`: un tablero con zoom y arrastre, y cuatro proyectos grandes en los que se escribe como si trabajaran varias IA. Tres corridas antes y tres después, iguales:
+1. Con esa carga, la rueda llega al plugin sin tirones: el peor caso de cada corrida queda por debajo de 100 ms y al menos cinco veces mejor que antes.
+2. Un pedido de `$` (`$.recuperar`) contesta igual: el peor caso por debajo de 100 ms y al menos cinco veces mejor que antes.
+3. El proceso principal no se traba 100 ms o más de una vez en ninguna corrida.
+4. Con la app abierta y la carga puesta, el tablero hace zoom con la rueda y se arrastra, y lo que guarda sigue al volver a su sección.
+5. La lista de proyectos se sigue poniendo al día sola cuando cambia un documento, con los mismos avisos del control que antes.
+6. La seguridad de los plugins no cambió: sus pruebas pasan sin tocarlas.
+
+**Hecho hasta ahora (D-454):** `git`, las tarjetas y el control salieron del proceso principal a hilos aparte, y el índice de documentos relee solo el que cambió. Tres corridas de 10 s con cada versión, el peor caso de cada una:
+
+| | Antes | Después |
+|---|---|---|
+| La rueda | 929, 891 y 489 ms | 39, 27 y 23 ms |
+| Un pedido de `$` | 927, 893 y 508 ms | 33, 13 y 20 ms |
+| Veces trabado 100 ms o más | 11, 14 y 16 | 0, 0 y 0 |
+| Tiempo trabado (sumando trabas de 50 ms o más) | 3,1, 3,3 y 4,3 s | 0,05, 0,06 y 0 s |
+
+El Iridium instalado, sondeado desde afuera 50 s con IA trabajando de verdad: 18 trabas de 50 ms o más, la peor de 617 ms. Pasan `pnpm typecheck`, `pnpm lint` y `pnpm test` (en tres partes).
+**No servía:** sacar solo la lista de proyectos, que era la sospecha: `git` pesaba tanto como ella.
+**Después (2026-12-30):** la app empaquetada responde igual (rueda, 27 a 52 ms; `$`, 20 a 46 ms) y ningún hilo se cayó. Las pruebas de plugins pasan: 29 con la app abierta y 141 sin ella. La corrida que se colgó diez horas era del guion del evaluador: al reabrir, Iridium vuelve solo al último proyecto y el guion esperaba las tarjetas de Inicio; ahora espera el proyecto, cierra toda app que lanzó y se corta a los 4 minutos. Reabierta con la carga puesta, el tablero queda igual, con la versión de antes y con la nueva.
+**El evaluador (`evidencia/T-303.md`):** 4 de 6. En 1 y 2 se cumple lo de quedar por debajo de 100 ms, pero no lo de «cinco veces mejor» en una de las tres corridas (2,5 y 3 veces): esa vez la versión de antes se trabó poco. El criterio no se cambió.
+**Medido de nuevo con el código final (2026-12-31):** la rueda, 47, 28 y 74 ms; `$`, 28, 7 y 64 ms; ninguna traba de 100 ms o más. Lo que el evaluador dejó abierto no era del cambio: «la IA puede avanzar sola» aparece sin tocar nada a los 10 u 11 s de abrir, igual con la versión de antes. En la corrida completa de `pnpm test`, 4 de 3.891 se pasaron de tiempo con la PC cargada; repetidas solas, pasan.
+
+### Avisarle al plugin que su sección se ocultó (2026-12-31, E-154, T-356)
+Criterios, escritos antes de construir. Con la app abierta y un plugin de prueba con vista propia que cuenta sus cuadros:
+1. Al pasar a otra sección del proyecto le llega un `ocultar`, uno solo; al volver, un `mostrar`, uno solo.
+2. Lo mismo al pasar a otro proyecto y volver, y al ir a Inicio y volver. *(Precisado al construir, antes de que lo mirara el evaluador: esos dos caminos no ocultan la página de una vista propia, la cierran, y no queda a quién avisarle. Vale así: deja de existir, nada sigue dibujando, y al volver carga con un solo `mostrar`.)*
+3. Si usa los avisos, oculto deja de dibujar (sus cuadros no suben) y al volver sigue, con lo que tenía en pantalla.
+4. Un plugin que no escucha `ocultar` anda como hoy: al volver no le llega nada nuevo, no se redibuja y conserva lo escrito y lo desplazado.
+5. Si su código cambia mientras está oculto, no queda dibujando escondido, y al volver se ve y dibuja.
+6. Al minimizar la ventana se sabe qué pasa y la guía lo dice.
+7. La guía de plugins cuenta lo que pasa de verdad con la sección oculta y cómo frenar los dibujos, con un ejemplo que anda tal cual.
+
+**Hecho (2026-12-31):** `ocultar` y el `mostrar` de volver salen de `app/plugins.ts` (`diseno-tecnico.md` › Ocultarse y volver). Medido con la app abierta: oculto sin usar los avisos, 145 cuadros por segundo; usándolos, 0; con la ventana minimizada, 1 por segundo, sin aviso.
+**Encontrado y arreglado:** el evaluador vio, en la primera vuelta, el error falso «no terminó de cargar en 5 s» al cambiar el código de una vista propia: el tiempo de carga de una página ya cerrada seguía corriendo (`anfitrion.ts`). Las pruebas de siempre encontraron que `ver` se adelantaba al `mostrar` en un panel de piezas, un error que había metido este cambio.
+**Después de la última vuelta del evaluador:** vio que un plugin de piezas que no escucha `ocultar` y se había dormido oculto se despertaba y se redibujaba al volver (criterio 4). Corregido: a los que no escuchan no les llega nada, tampoco dormidos; lo vigilan `plugins-codigo.test.ts` y `pg-calidad.spec.ts`.
+**Una prueba que fallaba con la PC cargada:** «hasta cuatro despiertos» (`plugins-codigo.test.ts`, de PG-I2) esperaba 50 ms de verdad y un plugin se dormía antes de que mirara; ahora usa un reloj simulado.
+**Sin medir:** Iridium tapado por otra ventana.
+
 ## Calidad (paso 8, 2026-12-04)
 **Historias.** PG-H1 a PG-H7 tienen su prueba desde PG-I1 y PG-I2 (`tests/plugins.test.ts`, `tests/plugins-codigo.test.ts`, `tests/e2e/pg1-plugins.spec.ts` y `pg2-plugins.spec.ts`); lo que solo se ve con el uso, en Q-389 y Q-390.
 
@@ -148,5 +191,5 @@ Criterios, escritos antes de construir:
 - Pruebas: `plugin-enlaces.test.ts` (va solo a los sin clasificar, una vez) y `t283-enlaces.spec.ts` (con la sección escondida la IA propone dos: el sin proyecto lo toma y el filtro lo muestra, el que ya tenía no cambia).
 
 ## Próximo paso
-Medir por qué un plugin va lento con Iridium ocupada (T-303) y después avisarle que se ocultó (T-356). Con Q-552 respondida, construir que un plugin escriba en una carpeta acotada del proyecto (T-300, va sola); si la respuesta es que no, descartar ese paso y cerrar T-300. Lo que salga del uso de los plugins (y de la parte de fondo) va a `trabajo.md` con `Frente: Plugins`.
+Que guardar el arreglo de un plugin que no cargó quite su error solo (T-411, chico, va sola). Con Q-552 respondida, construir que un plugin escriba en una carpeta acotada del proyecto (T-300, va sola); si la respuesta es que no, descartar ese paso y cerrar T-300. Lo que salga del uso de los plugins (y de la parte de fondo) va a `trabajo.md` con `Frente: Plugins`.
 **Leer antes:** `respuestas/Q-552.md`; `diseno-tecnico.md` › Escribir en una carpeta acotada y › Seguridad.

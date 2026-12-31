@@ -16,10 +16,12 @@ import {
   type DatosEncargos,
   type Encargo,
   estaFrenada,
+  frenadosPorPapelera,
   loQueCambia,
   mismoProyecto,
   motorQueLoFrena,
   paraRetomar,
+  programaDelTurno,
   queEspera,
   quienEs,
   type Recurso,
@@ -41,6 +43,11 @@ const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 /** Con su IA respondiendo, o quieta mientras corre un programa suyo (T-353). */
 const trabaja = (d: DatosEncargos, e: Encargo, s: Situacion): boolean =>
   e.estado !== 'frenado' && (s.respondiendo.has(e.id) || corriendo(d, quienEs(e)).length > 0)
+
+/** Frenado por la papelera llena: no cuenta como trabajando aunque su IA todavía escriba, porque no puede entregar (T-407). */
+const sinLugar = (d: DatosEncargos, e: Encargo): boolean => sinPapelera(d, e) !== null
+
+const avanza = (d: DatosEncargos, e: Encargo, s: Situacion): boolean => trabaja(d, e, s) && !sinLugar(d, e)
 
 const necesitaAlUsuario = (e: Encargo) => e.estado === 'frenado' && !paraRetomar(e)
 
@@ -70,14 +77,20 @@ function partesDe(e: Encargo, anda: boolean, conCarpeta: boolean, detalle: strin
 }
 
 function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
-  const anda = trabaja(d, e, s)
+  const anda = avanza(d, e, s)
   const conCarpeta = turnosDe(d, quienEs(e)).some((t) => t.que === 'carpeta')
   const programa = corriendo(d, quienEs(e))[0]
   const frenada = estaFrenada(d, e.proyecto)
   const donde = conCarpeta ? 'en la carpeta del proyecto' : 'en su copia'
   let detalle: string
   let espera: string | null = null
-  if (necesitaAlUsuario(e)) detalle = e.frenadoPor === 'usuario' ? 'lo detuviste' : 'falló dos veces'
+  if (necesitaAlUsuario(e))
+    detalle =
+      e.frenadoPor === 'usuario'
+        ? 'lo detuviste'
+        : e.frenadoPor === 'colgado'
+          ? 'se colgó dos veces'
+          : 'falló dos veces'
   else if (anda)
     detalle = programa
       ? programa.turno === 'motor'
@@ -105,6 +118,7 @@ function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
     ...(anda && programa && !s.respondiendo.has(e.id) ? { quieto: 'programa' as const } : {}),
     ...(e.copia ? { copia: e.copia } : {}),
     ...(espera ? { espera } : {}),
+    ...(sinLugar(d, e) ? { frenado: true as const } : {}),
     partes: partesDe(e, anda, conCarpeta, detalle),
     lograr: e.lograr,
     comprobar: e.comprobar,
@@ -136,15 +150,20 @@ function loQueNecesita(
   const faltas = abiertos.flatMap((e) => sinPapelera(d, e) ?? [])
   if (faltas.length) {
     const seBorra = faltas.some((f) => f.borrar.length > 0)
-    const n = faltas.length
+    const { esperan, detras } = frenadosPorPapelera(d, proyecto, s)
+    const n = esperan.length + detras.length
+    const cadena = detras.length
+      ? `${esperan.length === 1 ? 'Uno espera' : `${esperan.length} esperan`} lugar y ` +
+        `${detras.length === 1 ? 'otro espera' : `otros ${detras.length} esperan`} detrás. `
+      : ''
     salen.push({
       clave: 'papelera',
       titulo:
-        `${n === 1 ? 'Un encargo espera' : `${n} encargos esperan`} porque ` +
+        `${n === 1 ? 'Un encargo está frenado' : `${n} encargos están frenados`} porque ` +
         (seBorra
           ? 'la papelera de Iridium está llena'
-          : `${n === 1 ? 'su copia no entra' : 'sus copias no entran'} en la papelera de Iridium`),
-      detalle: comoHacerLugar(faltas),
+          : 'una copia de seguridad no entra en la papelera de Iridium'),
+      detalle: cadena + comoHacerLugar(faltas),
       ...(seBorra ? { papelera: true as const } : {}),
     })
   }
@@ -153,14 +172,20 @@ function loQueNecesita(
     const tuyo = e.frenadoPor === 'usuario'
     salen.push({
       clave: e.id,
-      titulo: tuyo ? `«${e.titulo}» está detenido` : `«${e.titulo}» falló dos veces`,
+      titulo: tuyo
+        ? `«${e.titulo}» está detenido`
+        : e.frenadoPor === 'colgado'
+          ? `«${e.titulo}» se colgó dos veces`
+          : `«${e.titulo}» falló dos veces`,
       detalle: tuyo
         ? carpeta?.porOrden
           ? 'Lo detuviste. Lo que corre en la carpeta del proyecto termina solo, y ahí queda libre.'
           : carpeta
             ? 'Lo detuviste con la carpeta del proyecto a medias: hasta que siga o se cierre, nadie más puede entrar.'
             : 'Lo detuviste. Lo que hizo está guardado en su copia.'
-        : 'No sigue solo. La IA del proyecto te cuenta qué pasó.',
+        : e.frenadoPor === 'colgado'
+          ? 'Iridium cortó lo que corría, y los demás siguen. Este no vuelve solo: la IA del proyecto te cuenta qué pasó.'
+          : 'No sigue solo. La IA del proyecto te cuenta qué pasó.',
       encargo: ver(d, e, s),
       seguir: true,
     })
@@ -186,6 +211,7 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
     const sigue = vienen(t.que, t.encargo)[0]
     if (!deAca && !sigue) return []
     const e = deAca ? d.encargos.find((x) => x.id === t.encargo) : undefined
+    const p = programaDelTurno(d, t)
     const quieto = e
       ? !trabaja(d, e, s)
       : deAca && !s.chatRespondiendo.some((p) => mismoProyecto(p, proyecto))
@@ -195,7 +221,17 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
         frente: e?.frente ?? null,
         quien: deAca ? 'La IA del proyecto' : 'Un frente de otro proyecto',
         desde: t.desde,
-        detalle: t.paso === 'dando' ? 'se está preparando' : quieto ? 'sin nadie trabajando' : '',
+        ...(p ? { corre: { desde: p.nacio, ...(deAca ? { orden: p.orden } : {}) } } : {}),
+        detalle:
+          t.paso === 'dando'
+            ? 'se está preparando'
+            : p
+              ? p.avisado
+                ? 'puede estar colgado'
+                : ''
+              : quieto
+                ? 'sin nadie trabajando'
+                : '',
         sigue: sigue?.frente ?? null,
       },
     ]
@@ -219,8 +255,8 @@ export function verAhora(d: DatosEncargos, proyecto: string, s: Situacion, ahora
   return {
     frenada: estaFrenada(d, proyecto),
     necesita: loQueNecesita(d, proyecto, abiertos, s),
-    trabajando: deLaCola.filter((e) => trabaja(d, e, s)).map((e) => ver(d, e, s)),
-    cola: deLaCola.filter((e) => !trabaja(d, e, s)).map((e) => ver(d, e, s)),
+    trabajando: deLaCola.filter((e) => avanza(d, e, s)).map((e) => ver(d, e, s)),
+    cola: deLaCola.filter((e) => !avanza(d, e, s)).map((e) => ver(d, e, s)),
     turnos: losTurnos(d, proyecto, abiertos, s),
     hechos: d.encargos
       .filter(

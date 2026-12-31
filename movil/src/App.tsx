@@ -105,7 +105,7 @@ import type { HojaChat } from './pantallas/ControlesChat'
 import { Conversacion, type ImagenesDelChat } from './pantallas/Conversacion'
 import { Diseno, type ImagenMaqueta, Maqueta, Visor } from './pantallas/Diseno'
 import { Emparejar } from './pantallas/Emparejar'
-import { olvidarFotos } from './pantallas/Fotos'
+import { olvidarFotos, recordarFotos } from './pantallas/Fotos'
 import { CaminoFrente, Frentes, olvidarLugar } from './pantallas/Frentes'
 import { type AccionDeIdea, IdeaAbierta } from './pantallas/IdeaAbierta'
 import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
@@ -219,6 +219,8 @@ export function App() {
   /** La PC ya contestó: lo último visto no pone una fila que ella no mandó. */
   const contesto = useRef(false)
   const [bandeja, setBandeja] = useState<PreguntaEntera[] | null>(null)
+  /** La pregunta abierta, como la mandó la PC la última vez (T-338). */
+  const [fresca, setFresca] = useState<PreguntaEntera | null>(null)
   const [cola, setCola] = useState<EnEspera[]>([])
   const [filtroBandeja, setFiltroBandeja] = useState<string | null>(null)
   const [lugarIdeas, setLugarIdeas] = useState<string | null>(null)
@@ -1078,13 +1080,36 @@ export function App() {
     }
   }
 
+  /**
+   * Muestra una pregunta. Si la PC no guardó su respuesta por un archivo que no cuenta (T-338), lo escrito vuelve al
+   * formulario y sale de la cola: se elige ahí, con el archivo a la vista.
+   */
+  const mostrarPregunta = async (q: PreguntaEntera) => {
+    const clave = `${q.proyecto.id}:${q.codigo}`
+    const frenada = cola.find(
+      (e) =>
+        e.tipo === 'respuesta' && e.sinContar && e.proyecto.id === q.proyecto.id && e.codigo === q.codigo,
+    )
+    if (frenada?.tipo === 'respuesta') {
+      const { borrador, fotos = [] } = frenada.pedido
+      await guardarBorrador(clave, borrador)
+      if (fotos.length)
+        recordarFotos(
+          `pregunta:${clave}`,
+          fotos.map((f) => ({ ...f, vista: `data:${f.mime};base64,${f.base64}` })),
+        )
+      await sacar(frenada.id)
+    }
+    abrirCapa({ tipo: 'pregunta', q })
+  }
+
   /** Abre una pregunta; `alNoEstar`, si ya no espera respuesta (la IA la procesó). */
   const abrirPregunta = async (proyectoId: string, q: PreguntaCelular, alNoEstar = () => {}) => {
     const entera = bandeja?.find((x) => x.proyecto.id === proyectoId && x.codigo === q.codigo)
-    if (entera) return abrirCapa({ tipo: 'pregunta', q: entera })
+    if (entera) return mostrarPregunta(entera)
     if (!vinculo) return
     try {
-      abrirCapa({ tipo: 'pregunta', q: (await pedirPregunta(vinculo, proyectoId, q.codigo)).datos })
+      await mostrarPregunta((await pedirPregunta(vinculo, proyectoId, q.codigo)).datos)
     } catch (e) {
       if (e instanceof NoEmparejado) await quitado()
       else if (e instanceof Rechazado && e.estado === 404) alNoEstar()
@@ -1094,6 +1119,39 @@ export function App() {
       }
     }
   }
+
+  // La pregunta abierta se vuelve a pedir mientras se ve (T-338): la PC no avisa cuando aparece, cambia o se borra un
+  // archivo de respuesta que no cuenta.
+  const conPregunta = arriba?.tipo === 'pregunta' ? arriba.q : null
+  const proyectoDeEsa = conPregunta?.proyecto.id
+  const codigoDeEsa = conPregunta?.codigo
+  useEffect(() => {
+    if (!proyectoDeEsa || !codigoDeEsa) return
+    let vivo = true
+    let pidiendo = false
+    const una = async () => {
+      const v = ultimoVinculo.current
+      if (!v || pidiendo || document.visibilityState !== 'visible') return
+      pidiendo = true
+      try {
+        const { datos } = await pedirPregunta(v, proyectoDeEsa, codigoDeEsa)
+        if (vivo) setFresca(datos)
+      } catch (e) {
+        // Sin la PC, o si ya no espera respuesta, queda como estaba: lo dice al enviar.
+        if (e instanceof NoEmparejado) void quitado()
+        else if (!(e instanceof SinPc) && !(e instanceof Rechazado)) void contarError('mirar una pregunta', e)
+      } finally {
+        pidiendo = false
+      }
+    }
+    void una()
+    const reloj = setInterval(() => void una(), RITMO_FRENTES_MS)
+    return () => {
+      vivo = false
+      clearInterval(reloj)
+      setFresca(null)
+    }
+  }, [proyectoDeEsa, codigoDeEsa, quitado])
 
   /** Abre entera una maqueta que cita la pregunta (T-320), o pasa a otra de las que cita. */
   const verCitada = (q: PreguntaEntera, archivo: string) => {
@@ -1123,9 +1181,12 @@ export function App() {
   const responder = async (
     q: PreguntaEntera,
     b: BorradorCelular,
-    provisional: boolean,
+    {
+      provisional,
+      sinLasDeAntes,
+      reemplaza,
+    }: { provisional: boolean; sinLasDeAntes: boolean; reemplaza: boolean },
     fotos: FotoLista[],
-    sinLasDeAntes: boolean,
   ) => {
     const id = nuevoIdPedido()
     await agregarACola({
@@ -1143,6 +1204,7 @@ export function App() {
         ...(provisional ? { provisional: true } : {}),
         ...(fotos.length ? { fotos: fotos.map(({ mime, base64 }) => ({ mime, base64 })) } : {}),
         ...(sinLasDeAntes ? { sinLasDeAntes } : {}),
+        ...(reemplaza ? { reemplaza } : {}),
       },
     })
     await guardarBorrador(`${q.proyecto.id}:${q.codigo}`, null)
@@ -1428,14 +1490,13 @@ export function App() {
           <Pregunta
             key={`${id}:${q.codigo}`}
             q={q}
+            nueva={fresca?.proyecto.id === id && fresca.codigo === q.codigo ? fresca : undefined}
             enEspera={enCola(id, q.codigo)}
             sinPc={sinPc}
             cargando={cargando}
             alVolver={volver}
             alReintentar={reintentar}
-            alEnviar={(b, provisional, fotos, sinLasDeAntes) =>
-              void responder(q, b, provisional, fotos, sinLasDeAntes)
-            }
+            alEnviar={(...envio) => void responder(...envio)}
             imagenes={(archivo) => imagenesMaq[`${id}:mini:${archivo}`]}
             alVerMaqueta={(archivo) => void traerImagen(id, archivo, 'mini')}
             alAbrirMaqueta={(archivo) => verCitada(q, archivo)}
@@ -1830,7 +1891,7 @@ export function App() {
           sinPc={sinPc}
           cargando={cargando}
           alFiltrar={setFiltroBandeja}
-          alAbrir={(q) => abrirCapa({ tipo: 'pregunta', q })}
+          alAbrir={(q) => void mostrarPregunta(q)}
           alReintentar={reintentar}
           alDescartar={(id) => void sacar(id)}
         />

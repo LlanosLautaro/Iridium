@@ -4,7 +4,7 @@
 import { execFile } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { mkdir, open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, extname, join, relative } from 'node:path'
 import { GUARDAR_MS, type Programa } from '../core/encargos'
 import { abiertosDe, CON_COMANDO, type Proceso } from '../core/programas'
 
@@ -40,16 +40,17 @@ export async function procesos(): Promise<Proceso[]> {
       '$l=foreach($p in Get-CimInstance Win32_Process){',
       '$n=if($p.CreationDate){[DateTimeOffset]::new($p.CreationDate).ToUnixTimeMilliseconds()}else{0}',
       `$c=if($p.Name -match '${CON_COMANDO}'){[string]$p.CommandLine}else{''}`,
-      ',@([long]$p.ProcessId,[long]$p.ParentProcessId,$n,$p.Name,$c)}',
+      ',@([long]$p.ProcessId,[long]$p.ParentProcessId,$n,$p.Name,$c,[long]$p.WriteTransferCount)}',
       'ConvertTo-Json -Compress -InputObject @($l)',
     ].join('\n'),
   )
-  const lista = (JSON.parse(texto) as [number, number, number, string, string][]).map(
-    ([pid, padre, nacio, nombre, comando]) => ({
+  const lista = (JSON.parse(texto) as [number, number, number, string, string, number][]).map(
+    ([pid, padre, nacio, nombre, comando, escribio]) => ({
       pid,
       padre,
       nacio,
       nombre,
+      escribio,
       ...(comando ? { comando } : {}),
     }),
   )
@@ -259,9 +260,73 @@ export async function cerrarPrograma(p: Programa): Promise<EstadoPrograma> {
   return e
 }
 
+/** Cuándo cambió su archivo de salida y cuánto ocupa. */
+export async function salidaTocada(p: Programa): Promise<{ cuando: number; tamano: number }> {
+  const s = await stat(p.salida)
+  return { cuando: s.mtimeMs, tamano: s.size }
+}
+
+/** Lo que no dice si una corrida avanza, y es mucho para mirar. */
+const SIN_MIRAR = new Set(['.git', 'node_modules'])
+
+/**
+ * El archivo de una carpeta que cambió último después de `desde`, para saber si una corrida que no escribe en su salida
+ * avanza (T-408). `entero`: false si no se llegó a mirar todo en `maximoMs` o algo no se pudo leer.
+ */
+export async function ultimoArchivo(
+  carpeta: string,
+  desde: number,
+  maximoMs = 20_000,
+  sirve: (nombre: string) => boolean = () => true,
+): Promise<{ archivo: { ruta: string; cuando: number } | null; entero: boolean }> {
+  const fin = Date.now() + maximoMs
+  let archivo: { ruta: string; cuando: number } | null = null
+  let entero = true
+  const faltan = [carpeta]
+  for (let c = faltan.pop(); c !== undefined; c = faltan.pop()) {
+    const de = c
+    const hay = await readdir(de, { withFileTypes: true }).catch(() => null)
+    // Una carpeta que se borró mientras se miraba no esconde nada; la de la corrida, sí.
+    if (!hay) {
+      if (de === carpeta) entero = false
+      continue
+    }
+    for (const x of hay) if (x.isDirectory() && !SIN_MIRAR.has(x.name)) faltan.push(join(de, x.name))
+    const archivos = hay.filter((x) => x.isFile() && sirve(x.name)).map((x) => join(de, x.name))
+    for (let i = 0; i < archivos.length; i += 64) {
+      if (Date.now() > fin) return { archivo, entero: false }
+      const tandas = archivos.slice(i, i + 64)
+      for (const [j, s] of (await Promise.all(tandas.map((a) => stat(a).catch(() => null)))).entries())
+        if (s && s.mtimeMs > desde && s.mtimeMs > (archivo?.cuando ?? 0))
+          archivo = { ruta: tandas[j] as string, cuando: s.mtimeMs }
+    }
+  }
+  return { archivo, entero }
+}
+
+const DE_TEXTO = new Set(['.txt', '.log', '.out', '.md'])
+
+/**
+ * Lo último que escribió una corrida que se colgó: el final de su salida y, si mandaba lo suyo a otro archivo de su
+ * carpeta, también el de ese.
+ */
+export async function finalDe(p: Programa, maximo = 1_500): Promise<string> {
+  const suya = (await salidaDe(p, maximo)).trim()
+  const { archivo } = await ultimoArchivo(p.carpeta, p.nacio, 10_000, (n) =>
+    DE_TEXTO.has(extname(n).toLowerCase()),
+  )
+  if (!archivo) return suya
+  const otra = (await finalDelArchivo(archivo.ruta, maximo)).trim()
+  return `${suya}\n\nEl final de \`${relative(p.carpeta, archivo.ruta).replace(/\\/g, '/')}\`, lo último que cambió en su carpeta:\n${otra}`
+}
+
 /** El final de lo que escribió. */
-export async function salidaDe(p: Programa, maximo = 8_000): Promise<string> {
-  const f = await open(p.salida, 'r').catch(() => null)
+export function salidaDe(p: Programa, maximo = 8_000): Promise<string> {
+  return finalDelArchivo(p.salida, maximo)
+}
+
+async function finalDelArchivo(ruta: string, maximo: number): Promise<string> {
+  const f = await open(ruta, 'r').catch(() => null)
   if (!f) return ''
   try {
     const { size } = await f.stat()

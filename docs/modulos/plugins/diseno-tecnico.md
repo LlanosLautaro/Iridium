@@ -172,6 +172,16 @@ F8 (o **Comentar**, en la cabecera de todo plugin con código) prende el modo co
 3. **La tecla:** en la vista propia, F8 la atiende el proceso principal antes que la página (`before-input-event`); una tecla inventada por el plugin no prende nada.
 4. **Lo que no lleva:** archivo, línea ni componentes, porque los de React son de Iridium.
 
+### Ocultarse y volver (T-356)
+Las secciones de un proyecto quedan montadas y escondidas al cambiar de una a otra: la página de una vista propia sigue viva. Ir a Inicio o a otro proyecto la desmonta y la cierra.
+
+1. **Quién lo sabe:** la ventana ya avisaba qué sección está en pantalla (`pluginALaVista`, T-283). `app/plugins.ts` manda `ocultar` cuando deja de estarlo y `mostrar` con `{ vuelve: true }` cuando vuelve.
+2. **Uno cada vez:** si el aviso vale se decide al mandarlo, no al pedirlo, y se recuerda a quién se le dijo que estaba oculto. Con idas y vueltas rápidas, el último aviso es el de cómo quedó. Los avisos de la ventana se atienden de a uno y en orden. `ver` espera a los que ya llegaron, para que su `mostrar` no tape lo pedido. Si mientras estaba oculto se durmió o lo despertó otra cosa, al volver le llega el `mostrar` de siempre, sin `vuelve`, solo si escucha `ocultar` (la página contesta `no-sabe` cuando no).
+3. **Un `mostrar` con la sección oculta** (cambió su código, o se volvió al proyecto por otra sección) lleva su `ocultar` detrás.
+4. **Los de antes:** el arranque de la página pasa el `mostrar` de volver solo si el plugin escucha `ocultar`. Los demás no se redibujan ni pierden lo escrito.
+5. `ocultar` no despierta a uno dormido ni lo mantiene despierto. Una página cerrada a medio cargar no cuenta como falla. Un error o una demora cuentan como falla, como en los otros eventos.
+6. `backgroundThrottling` sigue en falso (T-283). Minimizar o tapar Iridium no es ocultarse.
+
 ### Ver lo que nombra la IA (D-434, D-446, T-369)
 La IA cita algo de un plugin con un enlace, `[La mochila](plugin:modelos/mochila)`, y su captura en el mismo renglón. En el chat y en la Bandeja se ven la captura y un botón, «Ver La mochila en Modelos».
 
@@ -203,6 +213,9 @@ En la conversación de una copia en paralelo se abre el plugin del proyecto que 
 **Qué toca:** `compartido/plugins.ts` (la ficha, `Pide`, la huella, `pideMas`, `puedeEscribir`), `app/plugins.ts` (el pedido `escribir` y `archivosCambiaron`), Ajustes › Plugins, el control y, en el mismo cambio, `referencias/plugins.md` con su novedad (D-086, D-092). De los documentos generales, `05-arquitectura.md` › Seguridad.
 
 **Pruebas:** reglas para cada carpeta y archivo que no se acepta, la ruta que sale con `..` o por un enlace, el archivo que cambió en el medio, el que nunca se leyó, la huella y lo que pide de más. Con la app abierta, un plugin de muestra que mueve algo, lo guarda y lo muestra igual al volver; la IA (un cambio de afuera) edita el archivo a la vez y no se pierde; e intentos de escribir afuera, en `.iridium/` y en `docs/respuestas/`, rechazados.
+
+### Que responda con Iridium ocupada (T-303)
+La rueda, los clics y cada pedido de `$` pasan por el proceso principal: lo que lo ocupa los hace esperar. Por eso `git` se lanza desde un hilo (`infra/programas-aparte.ts`), las tarjetas y el control corren en otro (`main/hilo-proyectos.ts`, que se pide por `infra/hilo-proyectos.ts`) y el índice de documentos relee solo el que cambió. Nada de esto toca la página del plugin ni sus permisos. Se mide con `tools/medir-plugin.ts`.
 
 ## Seguridad
 Sigue P2: los plugins los escribe la IA del usuario en sus proyectos y carpetas (D-249). Con la C de Q-383 y el acceso completo (D-262), el anfitrión ya no cierra el acceso de todos: cuida que un plugin roto no tumbe Iridium y que lo que llega de otra PC no corra sin verlo. Cada promesa, con lo que la cumple:

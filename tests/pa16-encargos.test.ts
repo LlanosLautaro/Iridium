@@ -39,6 +39,8 @@ class Mundo {
   readonly ocupadas = new Set<string>()
   readonly chats = new Map<string, string>()
   readonly avisos: string[] = []
+  /** El programa que Windows no deja cerrar. */
+  noCierra = false
   readonly registro: string[] = []
   readonly corren: ProgramaEnMarcha[][] = []
   readonly programas = new Map<number, EstadoPrograma>()
@@ -136,7 +138,11 @@ class Mundo {
             })
           return this.comoEsta(p.pid)
         },
+        salidaTocada: async (p: Programa) => ({ cuando: p.nacio, tamano: 0 }),
+        ultimoArchivo: async () => ({ archivo: null, entero: true }),
+        finalDe: async () => 'se quedó acá',
         cerrarPrograma: async (p: Programa) => {
+          if (this.noCierra) return this.comoEsta(p.pid)
           this.programas.set(p.pid, { abierto: false, ordenTermino: true, hijos: [], quedan: [] })
           return this.comoEsta(p.pid)
         },
@@ -308,6 +314,103 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(n?.texto).toContain('Quedó la Colt')
     await n?.dicho()
     expect((await m.encargos.novedades(m.alfa))?.texto ?? '').not.toContain('Quedó la Colt')
+  })
+
+  /** Pasa el tiempo y Iridium mira cada tanto, como con el reloj de verdad. */
+  const pasan = async (minutos: number) => {
+    for (let i = 0; i < minutos; i += 2) {
+      m.ahora += 2 * 60_000
+      await m.encargos.mirar()
+    }
+  }
+  const dosConPruebas = async () => {
+    // Los programas de mentira nacen en la hora de mentira.
+    m.ahora = 0
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await m.usar(m.alfa, 'encargo', pedido('mapa'))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await m.usar(c1, 'correr', { orden: 'probar.bat', con: 'pruebas' })
+    expect((await m.usar(c2, 'correr', { orden: 'otra.bat', con: 'pruebas' })).texto).toContain('Todavía no')
+    await m.termina(c1)
+    await m.termina(c2)
+    return [c1, c2] as const
+  }
+  const conPruebas = async () =>
+    (await m.leer()).turnos.filter((t) => t.que === 'pruebas').map((t) => t.encargo)
+
+  it('unas pruebas colgadas se cortan: pasa el que sigue, se le dice por qué y hay un aviso; a la segunda, frenado (T-408)', async () => {
+    const [c1] = await dosConPruebas()
+    await pasan(18)
+    expect(await conPruebas()).toEqual(['E-1'])
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toMatch(
+      /Las pruebas pesadas: E-1 «Lo de armas», corre «probar\.bat» desde hace 1\d min \(/,
+    )
+    expect(m.avisos).toEqual([])
+    await pasan(8)
+    await vi.waitFor(async () => expect(await conPruebas()).toEqual(['E-2']), 10_000)
+    const dicho = await m.mensaje(c1, 2)
+    expect(dicho).toMatch(/Iridium cortó «probar\.bat» por colgado: lleva 2\d min sin escribir nada/)
+    expect(dicho).toContain('se quedó acá')
+    expect(m.avisos).toEqual(['Se cortó una corrida colgada'])
+    expect((await m.usar(c1, 'correr')).texto).toContain('Iridium lo cortó por colgado')
+
+    // La corrige y se cuelga otra vez: no vuelve a empezar solo.
+    m.programas.set(101, { abierto: false, ordenTermino: true, codigo: 0, hijos: [], quedan: [] })
+    await m.encargos.mirar()
+    await m.usar(c1, 'correr', { orden: 'probar.bat', con: 'pruebas' })
+    await m.termina(c1)
+    const antes = m.mensajes(c1).length
+    await pasan(30)
+    const e = await m.encargoDe('E-1')
+    expect([e.estado, e.frenadoPor]).toEqual(['frenado', 'colgado'])
+    expect(await conPruebas()).not.toContain('E-1')
+    expect(m.avisos.at(-1)).toBe('«Lo de armas» se colgó otra vez y quedó frenado')
+    await pasan(30)
+    expect(m.mensajes(c1)).toHaveLength(antes)
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('Sus pruebas se colgaron dos veces')
+  })
+
+  it('unas pruebas ya colgadas al abrir Iridium se cortan también, sin decidir apenas abre (T-408)', async () => {
+    const [c1] = await dosConPruebas()
+    m.encargos.cerrando()
+    // Su conversación ya no está al reabrir: sigue en otra, con el encargo entero y lo que pasó.
+    m.perdidos.add((await m.encargoDe('E-1')).chat as string)
+    m.ahora += 10 * 60 * 60_000
+    await m.abrir()
+    await m.encargos.mirar()
+    expect(await conPruebas()).toEqual(['E-1'])
+    await pasan(14)
+    expect(await conPruebas()).toEqual(['E-2'])
+    expect(m.avisos).toEqual(['Se cortó una corrida colgada'])
+    const dicho = await m.mensaje(c1, 2)
+    expect(dicho).toContain('su conversación se perdió')
+    expect(dicho).toMatch(/Iridium cortó «probar\.bat» por colgado: [\s\S]*se quedó acá/)
+  })
+
+  it('dijo cuánto tarda: no se corta; y si Windows no lo deja cerrar, el turno sigue ocupado y se avisa (T-408)', async () => {
+    const [c1] = await dosConPruebas()
+    expect((await m.usar(c1, 'correr', { minutos: 60 })).texto).toContain('puede tardar 60 min')
+    await pasan(50)
+    expect(await conPruebas()).toEqual(['E-1'])
+    expect(m.avisos).toEqual([])
+    m.noCierra = true
+    await pasan(30)
+    expect(await conPruebas()).toEqual(['E-1'])
+    expect(m.avisos).toEqual(['Unas pruebas pueden estar colgadas'])
+  })
+
+  it('el motor quieto no se corta: se avisa una vez y se le pide a su IA que lo mire (T-408)', async () => {
+    m.ahora = 0
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await m.usar(c, 'correr', { orden: 'motor.exe' })
+    await m.termina(c)
+    await pasan(80)
+    expect(m.programas.get(100)?.abierto).toBe(true)
+    expect(m.avisos).toEqual(['Lo que corre con el motor puede estar colgado'])
+    expect(await m.mensaje(c, 2)).toMatch(
+      /«motor\.exe» puede estar colgado: lleva 4\d min[\s\S]*Sigue abierto/,
+    )
   })
 
   it('la instrucción del chat del proyecto le dice que reparta; la de un frente y la de otro proyecto, no', async () => {
@@ -498,7 +601,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     for (const [i, c] of copias.entries()) {
       await guardar(c, `src/${i ? 'mapa' : 'armas'}/n.txt`, 'n\n')
       const r = await m.usar(c, 'turno', { accion: 'pedir' })
-      if (i === 0) expect(r.texto).toMatch(/Todavía no: espera porque la papelera de Iridium está llena/)
+      if (i === 0) expect(r.texto).toMatch(/Todavía no: frenado porque la papelera de Iridium está llena/)
       await m.termina(c)
       await vi.waitFor(
         async () => expect((await m.encargoDe(`E-${i + 1}`)).pide?.papelera).toBeDefined(),
@@ -510,7 +613,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(existsSync(join(vieja, 'x.fbx'))).toBe(true)
     const avisos = () => m.avisos.filter((a) => a.includes('papelera'))
     const anotado = () => m.registro.filter((r) => r.includes('papelera'))
-    expect(avisos()).toEqual(['Los encargos de Alfa esperan lugar en la papelera de Iridium'])
+    expect(avisos()).toEqual(['La papelera de Iridium frena 1 encargo de Alfa'])
     expect(anotado()).toHaveLength(2)
 
     // Se prueba de nuevo varias veces, y también al reabrir: ni otro aviso ni otra línea por intento.
@@ -529,11 +632,11 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
 
     // Lo dice donde se ven los encargos y a la IA del proyecto, con qué borrar.
     const ver = (await m.usar(m.alfa, 'frentes_ver')).texto
-    expect(ver).toMatch(/E-1[^\n]*Espera porque la papelera de Iridium está llena/)
+    expect(ver).toMatch(/E-1[^\n]*: frenado porque la papelera de Iridium está llena/)
     expect(ver).toContain('otro-E-0-20261201-101010-001')
     const a = await m.encargos.verAhora(m.alfa)
     expect(a?.necesita).toMatchObject([{ clave: 'papelera', papelera: true }])
-    expect(a?.necesita[0]?.titulo).toBe('2 encargos esperan porque la papelera de Iridium está llena')
+    expect(a?.necesita[0]?.titulo).toBe('2 encargos están frenados porque la papelera de Iridium está llena')
 
     // El usuario la borra: deja de pedírselo y entran enseguida, sin esperar al próximo intento.
     await rm(vieja, { recursive: true })
@@ -545,6 +648,62 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(await readFile(join(guardadas[0]?.carpeta ?? '', 'pesados/armas.fbx'), 'utf8')).toBe(
       'armas-111111111',
     )
+  }, 180_000)
+
+  it('con la papelera llena de esta semana borra solo lo más viejo y sigue, también el que ya esperaba (T-407)', async () => {
+    m.encargos.cerrando()
+    // Con este tope no entra ni borrando: así queda frenado, con dos detrás, como los que ya esperaban al actualizar.
+    await m.abrir({ topePapelera: 30 })
+    const donde = m.paralelo.carpetaPapelera(m.alfa)
+    const viejas: string[] = []
+    for (const d of [5, 4, 3, 2, 1]) {
+      const id = `otro-E-9${d}-20261201-101010-00${d}`
+      const carpeta = join(donde, id)
+      await mkdir(carpeta, { recursive: true })
+      await writeFile(join(carpeta, 'x.fbx'), `${d}`.repeat(15))
+      const cuando = m.ahora - d * 24 * 60 * 60_000
+      const ficha = { id, proyecto: m.alfa, frente: 'otro', cuando, vence: cuando + 30 * 24 * 60 * 60_000 }
+      await writeFile(
+        `${carpeta}.json`,
+        JSON.stringify({ ...ficha, archivos: 1, bytes: 15, nombres: ['x.fbx'], antes: `E-9${d}` }),
+      )
+      viejas.push(carpeta)
+    }
+    await mkdir(join(m.alfa, 'pesados'), { recursive: true })
+    await writeFile(join(m.alfa, 'pesados', 'armas.fbx'), 'armas-111111111')
+    await m.usar(m.alfa, 'encargo', pedido('armas', { cambia: ['src/armas', 'pesados/armas.fbx'] }))
+    await m.usar(m.alfa, 'encargo', pedido('mapa', { despuesDe: ['E-1'] }))
+    await m.usar(m.alfa, 'encargo', pedido('sonido', { despuesDe: ['E-2'] }))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'src/armas/n.txt', 'n\n')
+    expect((await m.usar(c, 'turno', { accion: 'pedir' })).texto).toContain('papelera de Iridium está llena')
+    expect(m.avisos).toEqual(['La papelera de Iridium frena 3 encargos de Alfa'])
+    const antes = await m.encargos.verAhora(m.alfa)
+    expect([antes?.trabajando, antes?.borradas]).toEqual([[], []])
+    expect(viejas.every((v) => existsSync(v))).toBe(true)
+    await m.termina(c)
+    expect((await m.encargoDe('E-1')).pide?.papelera).toBeDefined()
+
+    // Iridium se abre de nuevo y ahora sí alcanza borrando: sin que nadie toque nada, recibe la carpeta.
+    m.encargos.cerrando()
+    await m.abrir({ topePapelera: 60 })
+    await vi.waitFor(() => expect(existsSync(join(m.alfa, 'src/armas/n.txt'))).toBe(true), 30_000)
+    await vi.waitFor(async () => expect((await m.encargoDe('E-1')).pide).toBeUndefined(), 30_000)
+    expect(viejas.map((v) => existsSync(v))).toEqual([false, false, true, true, true])
+    expect(m.avisos).toHaveLength(1)
+    const v = await m.encargos.verAhora(m.alfa)
+    expect(v?.necesita).toEqual([])
+    expect(v?.borradas).toMatchObject([
+      {
+        libero: 30,
+        para: 'para el encargo E-1 de Alfa',
+        copias: [{ proyecto: 'Alfa' }, { proyecto: 'Alfa' }],
+      },
+    ])
+    // Y sigue dicho al reabrir.
+    m.encargos.cerrando()
+    await m.abrir({ topePapelera: 60 })
+    expect((await m.encargos.verAhora(m.alfa))?.borradas).toEqual(v?.borradas)
   }, 180_000)
 
   it('el motor lo usa uno por vez; al que esperaba se le escribe cuando termina el otro', async () => {
@@ -1050,6 +1209,46 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     }
     expect((await m.usar(c, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
     expect(await readFile(join(m.alfa, 'src/armas/base.txt'), 'utf8')).toBe('de los dos\n')
+  })
+
+  it('con códigos que quedarían repetidos, ni la carpeta ni el cierre: los nombra y dice cómo seguir (T-385)', async () => {
+    const items = (...ts: string[]) =>
+      `# Trabajo\n${ts.map((t) => `\n## ${t}\nEstado: pendiente\n`).join('')}`
+    await guardar(m.alfa, 'docs/trabajo.md', items('T-1 — Una'))
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'docs/trabajo.md', items('T-1 — Una', 'T-2 — Del frente'))
+    await guardar(m.alfa, 'docs/trabajo.md', items('T-1 — Una', 'T-2 — Del proyecto'))
+    const antes = git(m.alfa, 'rev-parse', 'HEAD')
+    const nombra = async (r: { ok: boolean; texto: string }) => {
+      expect(r.ok).toBe(false)
+      expect(r.texto).toContain('códigos repetidos en `docs/trabajo.md`: T-2.')
+      expect(r.texto).toContain('iridium-numero')
+      expect(git(m.alfa, 'rev-parse', 'HEAD')).toBe(antes)
+      expect((await m.leer()).turnos).toEqual([])
+    }
+    await nombra(await m.usar(c, 'turno', { accion: 'pedir' }))
+    // Con código de los dos lados se prueba junto antes de entrar: ese aviso también los nombra.
+    await guardar(c, 'src/armas/a.txt', 'del frente\n')
+    await writeFile(join(m.alfa, 'src-otro.txt'), 'del proyecto\n')
+    git(m.alfa, 'add', '-A')
+    git(m.alfa, 'commit', '-qm', 'otro')
+    const ahora = git(m.alfa, 'rev-parse', 'HEAD')
+    for (const r of [
+      await m.usar(c, 'turno', { accion: 'pedir' }),
+      await m.usar(c, 'encargo_cerrar', alCerrar('listo')),
+    ])
+      expect(r).toMatchObject({ ok: false, texto: expect.stringContaining('`docs/trabajo.md`: T-2.') })
+    expect(git(m.alfa, 'rev-parse', 'HEAD')).toBe(ahora)
+
+    await guardar(c, 'docs/trabajo.md', items('T-1 — Una', 'T-3 — Del frente'))
+    await m.usar(c, 'turno', { accion: 'pedir' })
+    expect((await m.usar(c, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
+    expect((await readFile(join(m.alfa, 'docs/trabajo.md'), 'utf8')).match(/T-\d/g)?.sort()).toEqual([
+      'T-1',
+      'T-2',
+      'T-3',
+    ])
   })
 
   it('con el motor del usuario abierto en el proyecto, no entra nadie', async () => {
