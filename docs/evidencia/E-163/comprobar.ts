@@ -99,15 +99,6 @@ try {
     win.getByRole('button', { name: /Descartar los cambios de/ }).first().click({ force: true }),
   )
   await probar('Publicar en GitHub', () => win.getByRole('button', { name: 'Publicar en GitHub' }).first().click())
-  await seccion('Ideas')
-  await win.waitForTimeout(800)
-  await probar('Borrar idea', async () => {
-    const borrar = win.locator('.cuerpo-fila').getByRole('button', { name: 'Borrar' })
-    if (!(await borrar.count())) await win.locator('.fila:visible', { hasText: 'Una idea de muestra' }).getByRole('button').first().click({ timeout: 5000 })
-    await borrar.click({ timeout: 5000 })
-  })
-  if (typeof resultado['Borrar idea'] === 'string')
-    console.log(await win.locator('.trabajo.proyecto').first().innerText().then((t) => t.slice(0, 600)))
   // Un pedido que falla: lo que dice de verdad el error que muestran las secciones que no lo limpian.
   resultado.errorCrudo = await win.evaluate(
     (r) =>

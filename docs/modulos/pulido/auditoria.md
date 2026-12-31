@@ -8,7 +8,7 @@
 - **Los errores se leen con texto de máquina.** En vez de «R-1 ya no está» aparece «Error invoking remote method 'revision:eliminar': Error: R-1 ya no está». En cuatro lugares se había arreglado, cada vez por su cuenta; en 19 no.
 - **Pegar una imagen no anda igual en todos lados.** En Ideas, si el pegado no trae la imagen, Iridium la busca en el portapapeles de Windows; en el chat y en la Bandeja no pasa nada.
 - **La app trabaja de más por cosas que no estás mirando.** Archivos, una vez abierto, consulta git cada 4 segundos aunque mires otra sección. Y si cambia otro proyecto, el tuyo relee y vuelve a dibujar todas sus preguntas.
-- **Lo que está bien:** abrir la app (1,3 s), entrar a la Bandeja con 80 preguntas (menos de medio segundo), escribir, cambiar de sección@MEMCORTO@. Copiado letra por letra hay muy poco (0,42 % de los renglones), y no sobra ninguna dependencia.
+- **Lo que está bien:** abrir la app (1,3 s), entrar a la Bandeja con 80 preguntas (menos de medio segundo), escribir, cambiar de sección, y la memoria: después de mucho ir y venir, vuelve a lo de antes. Copiado letra por letra hay muy poco (0,42 % de los renglones), y no sobra ninguna dependencia.
 - **Por qué pasa:** las pruebas cuidan que los colores y los estilos salgan de un solo lugar, pero nada cuida lo mismo con el comportamiento. Quien construye algo nuevo no tiene dónde ver que ya existe.
 
 ## Los arreglos, en orden
@@ -125,7 +125,8 @@ Cada nombre se buscó en la app, el celular, la extensión, las herramientas, lo
 | Otro proyecto cambia 5 veces, con la Bandeja de 80 abierta (`bandeja`) | relee 5 veces, 1,6 MB, 8.630 piezas dibujadas de nuevo | **no** (T-420) |
 | Lo mismo, con Frentes también abierto (`disco`) | relee 10 veces, dos por cambio | **no** (T-420) |
 | Este proyecto cambia un documento 5 veces, con todas las secciones abiertas (`disco`) | 44 lecturas, 2,6 MB, 7.791 piezas dibujadas de nuevo | se releen también las secciones tapadas; ver «Lo dudoso» |
-@MEMFILA@
+| Memoria de la ventana, 450 veces cambiando de proyecto y sección (`memoria`) | 14 MB a las 75 vueltas y 16 a las 450; los elementos, fijos en unos 2.200 | sí |
+| Memoria del proceso principal, 125 vueltas seguidas (`principal`) | sube a 183 MB mientras tiene lecturas en cola y vuelve sola a 37 a los 20 s de quedar quieta | sí |
 
 **De dónde sale cada uno:**
 - **Conversación:** `enTurnos` (`Conversacion.tsx:155`) arma todos los turnos de nuevo cada vez que llega algo, y `Turnos` (`:1131`) dibuja cada uno sin fijarse si cambió. En una charla de 60 turnos, un solo mensaje dibujó 246 veces la respuesta de la IA: unas ocho vueltas a la charla entera.
@@ -142,9 +143,11 @@ Cada nombre se buscó en la app, el celular, la extensión, las herramientas, lo
 2. Una prueba que avisa si aparece un velo fuera de las piezas, un error limpiado aparte, otro `plural` u otra forma de quitar acentos, y si la tabla nombra un archivo que ya no está. El aviso dice qué usar en su lugar.
 
 ## Lo dudoso (no se anotó como trabajo)
+- **Las lecturas de Frentes se apilan.** Las de git y las de la Bandeja, si se piden de nuevo mientras corren, se comparten; las de Frentes no. Solo se notó con una prueba más rápida que una persona. Es un renglón: conviene sumarlo cuando se toque ese archivo.
 - **La primera lectura de los proyectos, 12 s.** Pasa solo sin lista guardada, y con 40 proyectos recién creados a la vez. No se sabe cuánto tarda en una PC nueva de verdad.
 - **Las secciones tapadas que se releen cuando cambia un documento.** Es lo que hace que estén al día al volver. Apagarlas ahorraría trabajo, pero al volver habría una espera. Conviene volver a medir después de T-419 y T-420.
 - **Juntar los dos menús, los buscadores y lo demás de «Lo repetido, 6»:** no hay nada que ganes hoy.
 
 ## Lo que pareció una falla y no era
-La primera medición de memoria mostró a la ventana juntando elementos sin parar, de 1.300 a 622.000. Era el medidor, que retenía cada pantalla que miraba (`waitForSelector` de Playwright devuelve el elemento y no lo suelta). Corregido, quedan fijos en unos 2.200.
+- **La ventana parecía juntar elementos sin parar**, de 1.300 a 622.000. Era el medidor, que retenía cada pantalla que miraba (`waitForSelector` de Playwright devuelve el elemento y no lo suelta). Corregido, quedan fijos.
+- **El proceso principal parecía crecer sin parar**, de 33 a 418 MB en 450 vueltas. Comparando qué guardaba en dos momentos, eran los `estado.md` de los frentes, de decenas de lecturas de Frentes todavía en cola: la prueba entraba a un proyecto varias veces por segundo. Al parar, se libera.
