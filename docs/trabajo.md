@@ -2356,8 +2356,9 @@ Hecho el 2026-12-31: si falta lugar, Iridium borra solo también las copias del 
 El usuario avisó el 2026-12-31 que la papelera se llenó otra vez y que nadie avisa. Un juego estuvo parado de 02:26 a 08:48 con la versión vieja y siguió solo con la 1.20.126, que trae T-407. Queda un hueco: las copias de un encargo abierto no se borran nunca solas, y las nueve de E-134 ocupan unos 11,6 de los 20 GB. Cada vez que vuelve a empaquetar el juego puede sumar 3,5 GB. Falta que las intermedias de un encargo abierto se puedan borrar, y comprobar que el aviso llega.
 
 ## T-430 — Una versión lista entra siempre en un plazo
-Estado: pendiente · Frente: Orden · Fecha: 2026-12-31 · Origen: D-122
+Estado: hecho · Frente: Orden · Fecha: 2026-12-31 · Origen: D-122
 El usuario avisó el 2026-12-31 que a veces Iridium nunca se actualiza porque hay IA esperando, y pidió una solución definitiva. Mirado con un evaluador: una IA que solo espera no frena el reinicio; lo frenan los programas de los encargos (casi siempre hay uno; uno colgado estuvo 10 h 34 min) y los commits nuevos, que tapan la versión ya lista. Los encargos no le ceden el paso. Una versión esperó 10 h 46 min y las siguientes, 7 h 36 min. El arreglo de la papelera (T-407) estaba en esa espera, con un encargo frenado por lo que arreglaba.
+Hecho el 2026-12-31: una versión lista entra sola aunque haya una corrida de un encargo, que sigue y se retoma. Si en 30 minutos no encontró lugar, nada nuevo empieza hasta que entre. Si en una hora no pudo, un aviso nombra qué falta, con «Actualizar ahora», y los encargos siguen un rato antes de volver a probar. No se reinicia dos veces en menos de 2 horas ni mientras usas Iridium, y la barra de abajo dice qué espera. Informe: `evidencia/T-430.md`.
 
 ## T-431 — La papelera no guarda lo que se rehace
 Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-464
