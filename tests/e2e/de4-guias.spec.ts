@@ -129,7 +129,9 @@ const carpetaIdeas = () => join(raiz, '.iridium', 'Ideas')
 async function conDatos() {
   await mkdir(carpetaIdeas(), { recursive: true })
   await writeFile(join(carpetaIdeas(), 'sueltas.md'), SUELTAS)
-  await writeFile(join(carpetaIdeas(), 'enlaces.json'), JSON.stringify({
+  await writeFile(
+    join(carpetaIdeas(), 'enlaces.json'),
+    JSON.stringify({
       version: 1,
       vocabulario: { tipos: ['App'], temas: ['diseño'] },
       mudanza: {
@@ -140,7 +142,8 @@ async function conDatos() {
         cuentas: { plugin: 0, ideas: 0 },
       },
       enlaces: ENLACES,
-    }))
+    }),
+  )
 }
 
 async function abrir(tienda = true): Promise<{ app: ElectronApplication; win: Page }> {
@@ -232,8 +235,7 @@ async function bienUbicado(win: Page, id: string, n: number, marcas: readonly st
             if (a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight)
               return 'el globo se sale de la ventana'
             if (b.top < 0 || b.bottom > innerHeight) return 'lo señalado no está a la vista'
-            const separados =
-              a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom
+            const separados = a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom
             return separados ? 'bien' : 'el globo tapa lo que señala'
           },
           [id, n, [...marcas]] as const,
