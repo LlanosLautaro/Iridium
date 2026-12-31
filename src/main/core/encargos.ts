@@ -230,6 +230,7 @@ function leerSinLugar(v: unknown): PapeleraSinLugar | null {
     pide: p.pide,
     tope: p.tope,
     borrar: textos(p.borrar),
+    ...(textos(p.mirar).length ? { mirar: textos(p.mirar) } : {}),
     ...(esNumero(p.sola) ? { sola: p.sola } : {}),
   }
 }
@@ -840,6 +841,39 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
 /** Lo que espera ese encargo por la papelera llena; null si no es eso, o si igual frenaste la cola. */
 export const sinPapelera = (d: DatosEncargos, e: Encargo): PapeleraSinLugar | null =>
   estaFrenada(d, e.proyecto) ? null : (e.pide?.papelera ?? null)
+
+/**
+ * Los encargos de un proyecto que no siguen por la papelera llena (T-407): los que esperan lugar y los que esperan detrás
+ * de uno de esos, directamente o en cadena. Mira lo mismo que `trabaDeLaCola` y los turnos que ellos tienen.
+ */
+export function frenadosPorPapelera(
+  d: DatosEncargos,
+  proyecto: string,
+  s: Situacion,
+): { esperan: Encargo[]; detras: Encargo[] } {
+  const abiertos = d.encargos.filter((e) => !terminado(e))
+  const esperan = abiertos.filter((e) => sinPapelera(d, e))
+  const frenados = new Set(esperan)
+  const loFrena = (o: Encargo, e: Encargo): boolean => {
+    if (e.pide?.turnos.some((r) => turnosDe(d, quienEs(o)).some((t) => mismoTurno(t, r, e.proyecto))))
+      return true
+    if (e.estado !== 'cola' || enMarcha(e)) return false
+    if (e.despuesDe.includes(o.id)) return true
+    if (!ocupaLugar(o, s) || !mismoProyecto(o.proyecto, e.proyecto)) return false
+    return mismoFrente(o, e) || sePisan(o, e, s.deAUno).length > 0
+  }
+  for (let antes = -1; antes !== frenados.size; ) {
+    antes = frenados.size
+    for (const e of abiertos)
+      if (!frenados.has(e) && !estaFrenada(d, e.proyecto) && [...frenados].some((o) => loFrena(o, e)))
+        frenados.add(e)
+  }
+  const deAca = [...frenados].filter((e) => mismoProyecto(e.proyecto, proyecto))
+  return {
+    esperan: deAca.filter((e) => esperan.includes(e)),
+    detras: deAca.filter((e) => !esperan.includes(e)),
+  }
+}
 
 /** El motor que el usuario tiene abierto y frena lo que pide ese encargo; null si no es eso lo que espera. */
 export function motorQueLoFrena(d: DatosEncargos, e: Encargo, s: Situacion): string | null {
