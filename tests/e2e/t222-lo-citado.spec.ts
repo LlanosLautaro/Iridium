@@ -194,10 +194,10 @@ test('la pregunta muestra a la vista las maquetas, el diagrama, el dibujo y el s
   await otra.frameLocator('iframe').locator('#titulo').click()
   await expect(otra).toBeVisible()
   // El Esc de Playwright va directo a la página de la maqueta; este entra a la ventana, como el del teclado.
-  await app.evaluate(({ BrowserWindow }) => {
-    const [v] = BrowserWindow.getAllWindows()
-    v?.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' })
-    v?.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Escape' })
+  const ventana = await app.browserWindow(win)
+  await ventana.evaluate((v) => {
+    v.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' })
+    v.webContents.sendInputEvent({ type: 'keyUp', keyCode: 'Escape' })
   })
   await expect(otra).toHaveCount(0)
   await q4.getByRole('button', { name: 'Agrandar la maqueta La ficha de una app' }).click()
