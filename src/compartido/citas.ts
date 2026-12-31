@@ -100,7 +100,7 @@ export function citaMuestra(
   const que = m.que === 'estilo' ? 'El estilo' : 'El movimiento'
   return {
     clave: claveMuestra(m.ruta),
-    tipo: m.que === 'estilo' ? 'Estilo' : 'Movimiento',
+    tipo: m.que === 'estilo' ? 'Estilo' : 'Animación',
     nombre: m.nombre,
     texto: [
       `${que} «${m.nombre}» de la Biblioteca de Iridium, como referencia a mano.${m.detalle ? ` ${m.detalle}.` : ''}`,

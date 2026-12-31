@@ -1652,7 +1652,7 @@ function iconoDeCita(
     return 'diseno'
   // Pasar al framework (T-139): la marca, como en el menú de la tarjeta.
   if (tipo === 'Framework') return 'marca'
-  if (tipo === 'Biblioteca' || tipo === 'Estilo' || tipo === 'Movimiento') return 'biblioteca'
+  if (tipo === 'Biblioteca' || tipo === 'Estilo' || tipo === 'Animación') return 'biblioteca'
   return tipo === 'Revisar'
     ? 'revision'
     : tipo === 'Idea'
