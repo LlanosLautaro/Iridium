@@ -161,6 +161,7 @@
 - [ ] Que en las pestañas del chat se vea siempre si trabaja o espera, aunque haya algo sin leer (T-399, chico, sola)
 - [ ] Que el control avise de un paréntesis dentro de otro en un paso de la ruta (T-398, chico, sola)
 - [ ] Que al volver a un chat quede donde estabas leyendo, aunque haya avisos desplegados (T-393, chico, sola)
+- [ ] Que la prueba del programa del chat no falle a veces, y ver si tapa lo último (T-409, chico, sola)
 - [x] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, D-448)
 - [ ] Que reparta solo de esa lista, con el horario, el uso y los frenos del avance solo (T-339, PA-I21, mediano, sola)
 - [-] Ver en Iridium esa lista y por qué no avanza lo demás (T-339, PA-I21, Q-591: se pregunta en el chat, D-458)
