@@ -2256,3 +2256,7 @@ El 2026-12-30 una corrida de E-145 retuvo el turno de las pruebas más de diez h
 ## T-409 — La prueba del programa del chat falla a veces
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-391
 `tests/e2e/t391-espera-programa.spec.ts`, «el programa del chat del proyecto se dice en su chat y no en el de un frente», falla de a ratos en `dev`: 2 de 3 veces el 2026-12-31. A veces encuentra dos veces «Listo: dejé el estado al día.» (línea 358). Otras, el hilo queda a 95 px del final después de esperar (línea 380): puede ser que lo último del chat quede tapado de verdad, así que hay que mirarlo antes de aflojar la prueba. Lo encontró E-169.
+
+## T-411 — Guardar el arreglo de un plugin quita su error
+Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-356
+Si un plugin con vista propia no carga (un error en su código), guardar el arreglo no quita el cartel ni lo vuelve a montar: hay que tocar Reintentar. Lo vio el evaluador de T-356. Leído en el código: al cambiar su carpeta, Iridium solo vuelve a montar la vista si la página estaba despierta, y una que no cargó ya está cerrada (`Plugins.revisar`, `recargar`).

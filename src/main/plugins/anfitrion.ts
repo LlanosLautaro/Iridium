@@ -45,7 +45,7 @@ export interface DesdeLaPagina {
   listo(): void
   /** No cargó, un error sin atrapar o la página se cayó. */
   fallo(motivo: string): void
-  /** `ver`: en el evento `ver`, si no lo recibe o no tiene lo que se le pidió (T-369). */
+  /** `ver`: en el evento `ver`, si no lo recibe o no tiene lo que se le pidió (T-369); en `ocultar`, si no lo escucha. */
   terminado(id: number, error: string | null, ver?: 'no-sabe' | 'no-esta'): void
   pedir(pedido: unknown): Promise<unknown>
   /** La página se cerró sola (el `webview` de una vista propia se desmontó): se duerme, sin contar falla. */

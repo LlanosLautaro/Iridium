@@ -135,6 +135,8 @@ export class Plugins {
   private sabenOcultos = new Set<string>()
   /** Los que otro evento despertó estando ocultos: su página nueva todavía no se mostró nunca. */
   private sinMostrarse = new Set<string>()
+  /** Los que escuchan `ocultar`: solo a esos les llega algo al volver. */
+  private escuchanOcultar = new Set<string>()
   /** Los que tienen un `mostrar` de abrir su sección por mandarse: al volver no les hace falta otro. */
   private porMostrar = new Set<string>()
   private corriendo = new Map<string, AbortController>()
@@ -417,7 +419,13 @@ export class Plugins {
       this.sabenOcultos.add(k)
       return e
     }
-    void this.despertarCon(ruta, carpeta, { evento: 'ocultar' }, { sinUso: true, alMandar }).catch(() => {})
+    void this.despertarCon(ruta, carpeta, { evento: 'ocultar' }, { sinUso: true, alMandar }).then(
+      (r) => {
+        if (r.ok && r.ver === 'no-sabe') this.escuchanOcultar.delete(k)
+        else if (r.ok) this.escuchanOcultar.add(k)
+      },
+      () => {},
+    )
   }
 
   /**
@@ -440,7 +448,7 @@ export class Plugins {
             if (this.porMostrar.has(k)) return null
             const nueva = !this.d.anfitrion?.estaDespierto(k) || this.sinMostrarse.has(k)
             const sabia = this.sabenOcultos.delete(k)
-            mandado = !this.ocultos.has(k) && (sabia || nueva)
+            mandado = !this.ocultos.has(k) && (nueva ? this.escuchanOcultar.has(k) : sabia)
             // Se ocultó de nuevo antes de mandarlo: sigue sabiendo que está oculto.
             if (!mandado && sabia) this.sabenOcultos.add(k)
             if (!mandado) return null

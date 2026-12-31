@@ -66,6 +66,7 @@
 - [ ] Que un plugin escriba en esa carpeta, con el permiso que apruebes (T-300, Q-552, mediano, sola)
 - [x] Que los plugins anden fluidos con Iridium ocupada: primero medir, después sacar lo que pesa (T-303, D-454, `evidencia/T-303.md`)
 - [x] Avisarle a un plugin cuando su sección se oculta y cuando vuelve (T-356, `evidencia/T-356.md`)
+- [ ] Que guardar el arreglo de un plugin con pantalla propia que no cargó quite su error solo, sin tocar Reintentar (T-411, chico, sola)
 - [x] Ver un modelo 3D de un plugin desde la pregunta o el chat que lo nombra (T-369, D-434, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -147,7 +148,7 @@ Criterios, escritos antes de construir. Con la app abierta y un plugin de prueba
 
 **Hecho (2026-12-31):** `ocultar` y el `mostrar` de volver salen de `app/plugins.ts` (`diseno-tecnico.md` › Ocultarse y volver). Medido con la app abierta: oculto sin usar los avisos, 145 cuadros por segundo; usándolos, 0; con la ventana minimizada, 1 por segundo, sin aviso.
 **Encontrado y arreglado:** el evaluador vio, en la primera vuelta, el error falso «no terminó de cargar en 5 s» al cambiar el código de una vista propia: el tiempo de carga de una página ya cerrada seguía corriendo (`anfitrion.ts`). Las pruebas de siempre encontraron que `ver` se adelantaba al `mostrar` en un panel de piezas, un error que había metido este cambio.
-**Cambia para los de piezas:** uno que se había dormido con su sección oculta ahora se despierta y se pone al día al volver; antes mostraba lo último.
+**Después de la última vuelta del evaluador:** vio que un plugin de piezas que no escucha `ocultar` y se había dormido oculto se despertaba y se redibujaba al volver (criterio 4). Corregido: a los que no escuchan no les llega nada, tampoco dormidos; lo vigilan `plugins-codigo.test.ts` y `pg-calidad.spec.ts`.
 **Sin medir:** Iridium tapado por otra ventana.
 
 ## Calidad (paso 8, 2026-12-04)
@@ -189,5 +190,5 @@ Criterios, escritos antes de construir. Con la app abierta y un plugin de prueba
 - Pruebas: `plugin-enlaces.test.ts` (va solo a los sin clasificar, una vez) y `t283-enlaces.spec.ts` (con la sección escondida la IA propone dos: el sin proyecto lo toma y el filtro lo muestra, el que ya tenía no cambia).
 
 ## Próximo paso
-Con Q-552 respondida, construir que un plugin escriba en una carpeta acotada del proyecto (T-300, va sola); si la respuesta es que no, descartar ese paso y cerrar T-300. Lo que salga del uso de los plugins (y de la parte de fondo) va a `trabajo.md` con `Frente: Plugins`.
+Que guardar el arreglo de un plugin que no cargó quite su error solo (T-411, chico, va sola). Con Q-552 respondida, construir que un plugin escriba en una carpeta acotada del proyecto (T-300, va sola); si la respuesta es que no, descartar ese paso y cerrar T-300. Lo que salga del uso de los plugins (y de la parte de fondo) va a `trabajo.md` con `Frente: Plugins`.
 **Leer antes:** `respuestas/Q-552.md`; `diseno-tecnico.md` › Escribir en una carpeta acotada y › Seguridad.

@@ -297,12 +297,10 @@ test('cinco plugins despiertos: quedan cuatro, y lo que ocupa cada uno', async (
   // El que se ve (Cinco) está despierto; los primeros en quedar quietos se durmieron.
   expect(despues.plugins.map((p) => p.carpeta)).toContain('cinco')
   expect(despues.plugins.map((p) => p.carpeta)).not.toContain('teclado')
-  // Volver a uno dormido lo despierta y muestra lo suyo.
+  // Volver a uno dormido muestra lo último suyo; como no escucha `ocultar`, no lo despierta ni redibuja (T-356).
   await abrirSeccion(win, 'Alfa', 'Teclado')
   await expect(win.getByText('Mis cosas')).toBeVisible({ timeout: 15_000 })
-  // Su página tarda un momento en tener dirección (lo último que mostró se ve antes).
-  await expect
-    .poll(async () => (await medir()).plugins.map((p) => p.carpeta), { timeout: 15_000 })
-    .toContain('teclado')
-  expect((await medir()).plugins).toHaveLength(4)
+  await win.waitForTimeout(1500)
+  const alVolver = (await medir()).plugins.map((p) => p.carpeta)
+  expect(alVolver.sort()).toEqual(despues.plugins.map((p) => p.carpeta).sort())
 })

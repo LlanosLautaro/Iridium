@@ -53,7 +53,8 @@ puente.alEvento(async (id, e) => {
     // T-356: volver a verse solo le llega a uno que escucha \`ocultar\`; los demás siguen como estaban, sin redibujarse.
     const fn = e.dato && e.dato.vuelve && !manejadores.ocultar ? null : manejadores[e.evento]
     const r = fn ? await fn(e.dato) : undefined
-    puente.terminado(id, null, e.evento !== 'ver' ? null : !fn ? 'no-sabe' : r === false ? 'no-esta' : null)
+    const noSabe = !fn && (e.evento === 'ver' || e.evento === 'ocultar')
+    puente.terminado(id, null, noSabe ? 'no-sabe' : e.evento === 'ver' && r === false ? 'no-esta' : null)
   } catch (err) {
     puente.terminado(id, limpio(err))
   }

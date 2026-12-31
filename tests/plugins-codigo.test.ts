@@ -441,7 +441,7 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
     }
   }
 
-  function armar(eventos: { evento: string }[] = [], estaDespierto = () => true) {
+  function armar(eventos: { evento: string }[] = [], estaDespierto = () => true, alOcultar?: 'no-sabe') {
     const plugins = new Plugins({
       archivo: new ArchivoDePlugins(join(base, 'datos', 'plugins.json')),
       leerFichas,
@@ -455,7 +455,7 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
       anfitrion: {
         evento: async (_p, e) => {
           eventos.push(e)
-          return { ok: true }
+          return { ok: true, ...(alOcultar && e.evento === 'ocultar' ? { ver: alOcultar } : {}) }
         },
         visible: () => {},
         dormir: () => {},
@@ -697,6 +697,23 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
     p.aLaVista(proyecto, 'pruebas', true)
     await asentar()
     expect(eventos).toEqual([{ evento: 'mostrar' }])
+  })
+
+  it('uno que no escucha `ocultar` y se durmió oculto no se despierta al volver (T-356)', async () => {
+    const eventos: { evento: string }[] = []
+    let despierto = true
+    const p = armar(eventos, () => despierto, 'no-sabe')
+    await p.lista(proyecto)
+    p.panelVisible(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    p.aLaVista(proyecto, 'pruebas', false)
+    await asentar()
+    despierto = false
+    eventos.length = 0
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos).toEqual([])
   })
 
   it('con idas y vueltas rápidas, el último aviso dice cómo quedó (T-356)', async () => {
