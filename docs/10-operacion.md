@@ -102,6 +102,9 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-30, los enlaces muestran su nombre (T-313, E-147):** (movido de `estado.md`) al abrir Enlaces, los que solo mostraban su dirección se completan solos con el título del sitio, de a pocos y sin que la lista se mueva. Sin internet, se prueba la próxima vez; con una red colgada, que no contesta, lo cuida solo una prueba automática: nadie lo volvió a mirar.
+**2026-12-31, un script nombrado, siempre con su botón (T-400, E-160):** (movido de `estado.md`) una pregunta que nombra un script lo trae listo para tocar, y el control le avisa a la IA si nombra uno que no existe. A veces avisa de más, con una frase entre comillas pegada a `scripts.md`.
+
 **2026-12-30, lo que queda de fondo:** si una IA termina y deja algo corriendo, todos los lugares dicen «Esperando», también si es de un frente, y su pestaña del chat dice qué (T-395, D-449; lo que faltaba de tu R-245). Al abrir un frente que solo espera un programa, su parte también lleva el reloj (T-396). Entra con la próxima versión.
 
 **2026-12-30, dos encargos más:** (movido de `estado.md`) en un proyecto por encargos puedes preguntarle al chat qué podría avanzar solo y por qué no lo demás; todavía no reparte nada (PA-I21, primera parte, D-448). Los motivos ya usan la misma regla que el control, y lo que Iridium no puede saber lo dice así (E-124, D-453). Unas frases poco comunes se corrigieron al final, con pruebas automáticas, y otra IA las mira antes de que reparta solo. El framework dice cinco cosas que las IA adivinaban (T-375). Entra con la próxima versión.
