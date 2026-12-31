@@ -485,13 +485,11 @@ test('la pestaña del proyecto, la tarjeta y la barra dicen que un frente espera
   await conPregunta()
   const { app, win } = await abrir()
   await prender(win)
-  const mapa = await dejar(app, 'mapa')
-  const proy = win.locator('.proy', { hasText: 'Alfa' })
-  // Con su turno terminado y nada pedido, manda la pregunta.
-  await expect(proy).toContainText('1', { timeout: 40_000 })
-  await expect(proy).not.toContainText('Esperando')
+  // El chat primero: un frente que termina su turno sin pedir ni cerrar nada se frena y ya no puede pedir.
   await usar(app, alfa(), 'turno', { accion: 'pedir' })
-  void usar(app, mapa, 'turno', { accion: 'pedir' }).catch(() => '')
+  const mapa = await dejar(app, 'mapa')
+  expect(await usar(app, mapa, 'turno', { accion: 'pedir' })).toContain('la tiene')
+  const proy = win.locator('.proy', { hasText: 'Alfa' })
   const que = 'la carpeta: la tiene el chat del proyecto'
   await todosEsperan(win, que, 't404-carpeta')
   // Con las palabras de su pestaña del chat.
