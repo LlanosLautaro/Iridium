@@ -1519,7 +1519,11 @@ export class Conversaciones {
         // Un subagente dio un paso, gastó o terminó: su línea en la conversación cambia (T-156).
         const antes = p.entradas.findLast((x) => x.tipo === 'herramienta' && x.agente?.id === e.agente.id)
         if (antes?.tipo === 'herramienta')
-          this.reemplazar(p, { ...antes, agente: agenteParaVer(e.agente, p.html) })
+          this.reemplazar(p, {
+            ...antes,
+            // El tipo lo dijo la IA al lanzarlo: uno que vuelve a llamar en otro turno no lo trae (T-405).
+            agente: agenteParaVer({ ...e.agente, tipo: e.agente.tipo ?? antes.agente?.tipo ?? null }, p.html),
+          })
         return
       }
       case 'fondo':

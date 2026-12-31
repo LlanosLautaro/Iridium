@@ -37,6 +37,7 @@ import {
   nombreDeAgente,
   nombreDelEvaluador,
   type PasoAgente,
+  sinLoUltimoQueDijo,
 } from '../../../compartido/agentes'
 import { esperaFondo, textoEsperaPrograma } from '../../../compartido/avanzando'
 import { type Cita, type EtiquetaCita, leerCitas, mensajeConCitas } from '../../../compartido/citas'
@@ -260,13 +261,15 @@ type ConEvaluador = Extract<Entrada, { tipo: 'herramienta' }> & {
 const esEvaluador = (e: Entrada): e is ConEvaluador => e.tipo === 'herramienta' && !!e.agente?.evaluador
 
 /** Lo que hizo el evaluador, en orden (T-281): lo que dijo y, entre medio, sus herramientas seguidas juntas. */
-type ParteEvaluador = { tipo: 'dice'; html: string } | { tipo: 'pasos'; lista: PasoAgente[] }
+type ParteEvaluador =
+  | { tipo: 'dice'; html: string; respuesta: boolean }
+  | { tipo: 'pasos'; lista: PasoAgente[] }
 
 function partesDelEvaluador(pasos: readonly PasoAgente[]): ParteEvaluador[] {
   const partes: ParteEvaluador[] = []
   for (const p of pasos) {
     if (p.dice !== undefined) {
-      partes.push({ tipo: 'dice', html: p.dice })
+      partes.push({ tipo: 'dice', html: p.dice, respuesta: !!p.respuesta })
       continue
     }
     const ultima = partes.at(-1)
@@ -325,16 +328,26 @@ function Evaluador({ h }: { h: ConEvaluador }) {
   const trabajando = a.estado === 'trabajando'
   // Una conversación guardada antes de T-281 no tiene lo que dijo entre pasos: queda lo primero que dijo.
   const conTexto = a.pasos.some((p) => p.dice !== undefined)
-  let pasos = a.pasos
-  if (!trabajando && ev.respuesta) {
-    // Lo que dijo después de su última herramienta es su respuesta, que va abajo entera: no se repite.
-    const ultima = pasos.findLastIndex((p) => p.dice === undefined)
-    pasos = pasos.slice(0, ultima + 1)
-  }
+  // Lo que dijo después de su última herramienta es su respuesta, que va abajo entera: no se repite.
+  const pasos = !trabajando && ev.respuesta ? sinLoUltimoQueDijo(a.pasos) : a.pasos
   const partes = partesDelEvaluador(pasos)
   const ultima = partes.at(-1)
   const enMarcha = trabajando && ultima?.tipo === 'pasos' ? ultima.lista.at(-1) : undefined
   const animacion: Animacion = enMarcha ? 'probando' : 'pensando'
+  // Nunca queda vacía (T-405): si no se guardó nada, lo dice; si se cortó, no parece que terminó.
+  const vacia = !ev.dice && !ev.respuesta && partes.length === 0
+  const aviso =
+    a.estado === 'fallo'
+      ? 'Falló'
+      : a.estado === 'detenido'
+        ? 'Se detuvo'
+        : trabajando
+          ? null
+          : vacia
+            ? 'No quedó guardado lo que hizo'
+            : a.estado === null
+              ? 'No se sabe si terminó'
+              : null
   return (
     <section
       className="turno ia mensaje-ia mensaje-evaluador"
@@ -366,7 +379,7 @@ function Evaluador({ h }: { h: ConEvaluador }) {
             <div
               // biome-ignore lint/suspicious/noArrayIndexKey: las partes solo se suman al final.
               key={i}
-              className="texto-doc conversacion nota-ia"
+              className={`texto-doc conversacion ${p.respuesta ? 'respuesta-ia respuesta-ev' : 'nota-ia'}`}
               // biome-ignore lint/security/noDangerouslySetInnerHtml: lo arma markdown-it en el proceso principal, sin HTML crudo.
               dangerouslySetInnerHTML={{ __html: p.html }}
             />
@@ -398,10 +411,12 @@ function Evaluador({ h }: { h: ConEvaluador }) {
           dangerouslySetInnerHTML={{ __html: ev.respuesta }}
         />
       )}
-      {(a.estado === 'fallo' || a.estado === 'detenido') && (
+      {aviso && (
         <p className="estado-ev">
-          <Icono nombre={a.estado === 'fallo' ? 'error' : 'pausa'} />
-          {a.estado === 'fallo' ? 'Falló' : 'Se detuvo'}
+          {a.estado !== 'listo' && a.estado !== null && (
+            <Icono nombre={a.estado === 'fallo' ? 'error' : 'pausa'} />
+          )}
+          {aviso}
         </p>
       )}
     </section>
