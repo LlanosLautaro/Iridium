@@ -7,6 +7,7 @@ import type { CarpetasIridium, ListaProyectos, PreguntaNueva, TarjetaProyecto } 
 import { leerTipo } from '../../compartido/tipos-proyecto'
 import { queEjecuta } from '../core/abrir'
 import { dondeDe } from '../core/control'
+import { enCurso } from '../core/en-curso'
 import { armarTarjeta, ordenarTarjetas } from '../core/grilla'
 import { rutaIconoSegura } from '../core/metadatos'
 import { novedadesDelProyecto } from '../core/novedades-framework'
@@ -14,7 +15,9 @@ import { contarPendientes, preguntasSinResponder } from '../core/pendientes'
 import type { CarpetaProyecto } from '../core/proyectos'
 import type { RecuerdoTarjetas } from '../core/recuerdo-tarjetas'
 import { CARPETA_REVISION, leerComentario } from '../core/revision/comentario'
+import { sinApilarPorClave } from '../core/salud'
 import { fechaDelFramework, ultimaDelFramework } from '../core/skills'
+import { leerPreguntas } from '../core/visor/preguntas'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import type { CarpetasEnDisco } from '../infra/carpeta-iridium'
 import { enHilo } from '../infra/hilo-proyectos'
@@ -61,7 +64,10 @@ async function leerIcono(c: CarpetaProyecto): Promise<string | null> {
   }
 }
 
-/** Los `estado.md` del proyecto (el general y los de sus módulos) y sus respuestas. */
+/**
+ * Los `estado.md` del proyecto (el general y los de sus módulos) y las respuestas de las preguntas que nombran. Las
+ * demás respuestas no se leen: con cientos, cada lectura tardaba tanto que se juntaban muchas a la vez (T-455).
+ */
 async function leerEstadosYRespuestas(
   ruta: string,
 ): Promise<{ estados: string[]; respuestas: Map<string, string> }> {
@@ -75,13 +81,14 @@ async function leerEstadosYRespuestas(
   }
   const estados = (await Promise.all(rutasEstado.map(textoSiExiste))).filter((t) => t !== null)
   const respuestas = new Map<string, string>()
-  if (estados.length === 0) return { estados, respuestas }
+  const nombradas = new Set(estados.flatMap((t) => leerPreguntas(t).map((q) => q.codigo.toUpperCase())))
+  if (nombradas.size === 0) return { estados, respuestas }
   try {
     for (const e of await readdir(join(docs, 'respuestas'), { withFileTypes: true })) {
-      const codigo = /^(Q-\d+)\.md$/i.exec(e.name)?.[1]
-      if (!e.isFile() || !codigo) continue
+      const codigo = /^(Q-\d+)\.md$/i.exec(e.name)?.[1]?.toUpperCase()
+      if (!e.isFile() || !codigo || !nombradas.has(codigo)) continue
       const texto = await textoSiExiste(join(docs, 'respuestas', e.name))
-      if (texto !== null) respuestas.set(codigo.toUpperCase(), texto)
+      if (texto !== null) respuestas.set(codigo, texto)
     }
   } catch {
     // Sin respuestas.
@@ -94,10 +101,18 @@ async function leerPendientes(ruta: string): Promise<TarjetaProyecto['preguntas'
   return contarPendientes(estados, (codigo) => respuestas.get(codigo) ?? null)
 }
 
-/** Las `Q-n` sin responder del proyecto, con su tipo y si frenan. */
-export async function leerPreguntasAbiertas(ruta: string): Promise<PreguntaNueva[]> {
+const leerAbiertasDe = sinApilarPorClave(async (ruta: string): Promise<PreguntaNueva[]> => {
   const { estados, respuestas } = await leerEstadosYRespuestas(ruta)
   return preguntasSinResponder(estados, (codigo) => respuestas.get(codigo) ?? null)
+})
+
+/**
+ * Las `Q-n` sin responder del proyecto, con su tipo y si frenan. Se pide con cada renglón de cada IA en paralelo: los
+ * pedidos que llegan mientras se lee comparten la lectura siguiente. Sin eso se apilaban por cientos, cada uno con
+ * todos los `estado.md` en memoria, y llenaban la del proceso principal (T-455).
+ */
+export function leerPreguntasAbiertas(ruta: string): Promise<PreguntaNueva[]> {
+  return enCurso.llevar(`preguntas de ${basename(ruta)}`, () => leerAbiertasDe(ruta))
 }
 
 /** Los comentarios de la Revisión abiertos (`docs/revision/R-n.md` cuyo estado no es «cerrado»). */
