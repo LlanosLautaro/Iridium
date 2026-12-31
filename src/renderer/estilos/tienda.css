@@ -220,9 +220,6 @@
   --alto-captura: 120px;
   gap: var(--esp-4);
 }
-.asi-se-ve .tira-capturas .captura {
-  cursor: default;
-}
 .repaso {
   border-top: 1px solid var(--borde-suave);
   padding: var(--esp-3) var(--esp-5);

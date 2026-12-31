@@ -82,6 +82,7 @@ const PIEZAS = [
   'opcion-mascota',
   'animaciones-mascota',
   'animacion-mascota',
+  'visor',
 ]
 
 /** Las variantes del Botón (PZ-1), que van solas en el HTML junto a `.boton`: una sección no las usa para otra cosa. */

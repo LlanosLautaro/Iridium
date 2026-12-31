@@ -10,20 +10,20 @@ function abrirAmpliada(tira, i) {
   const velo = document.createElement('div')
   velo.className = 'velo'
   velo.innerHTML = `
-    <figure class="captura-grande" role="dialog" aria-label="Capturas de ${nombre}">
-      <button class="boton solo-icono cerrar-captura" aria-label="Cerrar">${icono('cerrar')}</button>
-      <div class="marco-captura">
-        <div class="imagen"></div>
-        <button class="pasar-captura anterior" aria-label="Anterior">${icono('izquierda')}</button>
-        <button class="pasar-captura siguiente" aria-label="Siguiente">${icono('derecha')}</button>
+    <div class="cuadro visor fija" role="dialog" aria-label="Capturas de ${nombre}">
+      <div class="lienzo-visor">
+        <button class="pasar-visor anterior" aria-label="Anterior">${icono('izquierda')}</button>
+        <div class="zoom"></div>
+        <button class="pasar-visor siguiente" aria-label="Siguiente">${icono('derecha')}</button>
       </div>
-      <figcaption class="pie-captura">
-        <span class="cuenta-captura"></span>
-      </figcaption>
-    </figure>`
+      <div class="pie">
+        <span class="nota pie-visor"></span>
+        <button class="boton sin-fondo cerrar-visor">Cerrar</button>
+      </div>
+    </div>`
   const mostrar = () => {
-    velo.querySelector('.imagen').innerHTML = capturas[i].innerHTML
-    velo.querySelector('.cuenta-captura').textContent = `Captura ${i + 1} de ${capturas.length} · ${nombre}`
+    velo.querySelector('.zoom').innerHTML = capturas[i].innerHTML
+    velo.querySelector('.pie-visor').textContent = `Captura ${i + 1} de ${capturas.length} · ${nombre}`
   }
   const pasar = (d) => { i = (i + d + capturas.length) % capturas.length; mostrar() }
   const cerrar = () => { velo.remove(); document.removeEventListener('keydown', teclas); capturas[i].focus() }
@@ -35,7 +35,7 @@ function abrirAmpliada(tira, i) {
   velo.addEventListener('click', (e) => {
     if (e.target.closest('.anterior')) pasar(-1)
     else if (e.target.closest('.siguiente')) pasar(1)
-    else if (e.target.closest('.cerrar-captura') || !e.target.closest('.captura-grande')) cerrar()
+    else if (e.target.closest('.cerrar-visor') || !e.target.closest('.visor')) cerrar()
   })
   document.addEventListener('keydown', teclas)
   document.body.append(velo)

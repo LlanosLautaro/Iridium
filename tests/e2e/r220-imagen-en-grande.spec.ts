@@ -1,10 +1,10 @@
 // R-220 y T-302, con la app abierta y el motor falso: una imagen de un documento se abre en grande con un clic o con el
 // teclado; y la tarjeta y Ajustes dicen qué espera la actualización de una app con cambios sin armar.
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
 
 let raiz: string
 let datos: string
@@ -18,6 +18,18 @@ test.afterEach(async () => {
   for (const c of [raiz, datos])
     await rm(c, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
+
+/**
+ * `taskkill` da error aunque la haya cerrado si uno de sus procesos terminó solo en el medio. Se anota y no se lanza:
+ * un error al cerrar taparía el de la prueba. La que quede viva la cierra la limpieza (`limpiar-huerfanas.ts`).
+ */
+function cortarApp(app: ElectronApplication) {
+  const r = spawnSync('taskkill', ['/PID', String(app.process().pid), '/T', '/F'], {
+    encoding: 'latin1',
+    windowsHide: true,
+  })
+  if (r.status !== 0) console.log(`taskkill terminó con ${r.status}: ${r.stderr.trim()}`)
+}
 
 /** `cortar`: con una consola abierta, cerrar la ventana pregunta antes; se corta el proceso. */
 async function conLaApp(que: (win: Page) => Promise<void>, cortar = false) {
@@ -35,11 +47,7 @@ async function conLaApp(que: (win: Page) => Promise<void>, cortar = false) {
     await win.setViewportSize({ width: 1440, height: 900 })
     await que(win)
   } finally {
-    if (cortar)
-      execFileSync('taskkill', ['/PID', String(app.process().pid), '/T', '/F'], {
-        stdio: 'ignore',
-        windowsHide: true,
-      })
+    if (cortar) cortarApp(app)
     else await app.close()
   }
 }
@@ -95,7 +103,7 @@ test('una imagen de Docs se abre en grande y se cierra (R-220)', async () => {
     await win.keyboard.press('Enter')
     await expect(visor).toBeVisible()
     // Tab no sale del cuadro.
-    for (const nombre of ['Acercar', 'Maximizar', 'Cerrar', 'Acercar']) {
+    for (const nombre of ['Siguiente', 'Acercar', 'Maximizar', 'Cerrar', 'Siguiente']) {
       await win.keyboard.press('Tab')
       await expect(visor.getByRole('button', { name: nombre })).toBeFocused()
     }

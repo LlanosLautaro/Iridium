@@ -13,6 +13,7 @@ import type { ListaComentarios, VistaComentario } from '../../../compartido/puen
 import { usarEstado, vistaDe } from '../../estado'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
+import { SE_AGRANDA } from '../../ui/seAgranda'
 import { useDocsCambian } from './enlaces'
 import { BotonAtras } from './Lector'
 
@@ -98,7 +99,10 @@ export function Captura({
     )
   return (
     <span className={`cap ${clase}`} aria-busy={url === undefined}>
-      {url && <img src={url} alt={`Captura de ${codigo}`} />}
+      {url && (
+        // En la lista y en el chat, la captura es parte del botón que abre el comentario.
+        <img src={url} alt={`Captura de ${codigo}`} {...(clase === 'grande' ? SE_AGRANDA : {})} />
+      )}
     </span>
   )
 }

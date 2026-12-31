@@ -51,8 +51,9 @@
   /* Un sitio citado: la Vista previa de un enlace (PZ-17), sin la ✕ (la pregunta no se edita). */
   .citado-q .nota-vista { margin: 0; }
   .citado-q .nota-vista .sin-imagen { width: var(--ancho-vista-imagen); flex: none; display: grid; place-items: center; border-radius: var(--radio-control); background: var(--tarjeta); color: var(--texto-3); font-size: var(--tam-titulo); font-weight: 600; }
-  /* La maqueta ampliada, sobre la Bandeja oscurecida (la de PZ-19), con la maqueta viva y usable. */
-  .captura-grande .imagen iframe { width: 1440px; height: 900px; border: 0; transform: scale(.7639); transform-origin: 0 0; }
+  /* La maqueta ampliada, sobre la Bandeja oscurecida (El visor), con la maqueta viva y usable. */
+  .visor .zoom { overflow: hidden; }
+  .visor .zoom iframe { flex: none; margin: 0; width: 1440px; height: 900px; border: 0; transform: scale(.7639); transform-origin: 0 0; }
 </style>
 </head>
 <body data-marco="proyecto" data-seccion="bandeja">
@@ -165,11 +166,10 @@
 
 <!-- La maqueta ampliada sobre la Bandeja: viva (se puede tocar), con ← → entre las que cita y Abrir en Diseño. -->
 <div class="velo" id="velo-maqueta" data-se-cierra hidden>
-  <figure class="captura-grande">
-    <button class="boton sin-fondo cerrar-captura" data-velo="velo-maqueta" aria-label="Cerrar"><i data-ic="cerrar"></i></button>
-    <div class="marco-captura"><div class="imagen"><iframe src="tienda.html" title="La Tienda"></iframe></div><button class="pasar-captura anterior" aria-label="Anterior" disabled><i data-ic="izquierda"></i></button><button class="pasar-captura siguiente" aria-label="Siguiente"><i data-ic="derecha"></i></button></div>
-    <figcaption class="pie-captura"><span>La Tienda · 1 de 2</span><button class="boton secundario chico"><i data-ic="diseno"></i>Abrir en Diseño</button></figcaption>
-  </figure>
+  <div class="cuadro visor fija">
+    <div class="lienzo-visor"><button class="pasar-visor" aria-label="Anterior" disabled><i data-ic="izquierda"></i></button><div class="zoom"><iframe src="tienda.html" title="La Tienda"></iframe></div><button class="pasar-visor" aria-label="Siguiente"><i data-ic="derecha"></i></button></div>
+    <div class="pie"><span class="nota pie-visor">La Tienda · 1 de 2</span><button class="boton secundario"><i data-ic="diseno"></i>Abrir en Diseño</button><button class="boton sin-fondo" data-velo="velo-maqueta">Cerrar</button></div>
+  </div>
 </div>
 <script src="../piezas.js"></script>
 </body>
