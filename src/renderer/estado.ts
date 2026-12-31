@@ -42,6 +42,7 @@ import {
 import type { Borrador } from '../compartido/respuestas'
 import { CITA_PASAR_AL_FRAMEWORK, citaPonerseAlDia, type NovedadFramework } from '../compartido/skills'
 import { type ColaConversacion, type EnCola, type FinDeTurno, finDeTurno, pedidoDe } from './cola'
+import { conservar, iguales } from './conservar'
 import {
   alDia,
   type CambioAfuera,
@@ -714,10 +715,14 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   },
   ponerPendientes: (p) =>
     set((s) => {
-      const pendientes = { ...s.pendientes, [p.ruta]: p }
-      if (p.tipo !== 'ok') return { pendientes }
       const previos = s.pendientes[p.ruta]
       const antes = previos?.tipo === 'ok' ? previos.pendientes : []
+      // Las preguntas que no cambiaron siguen siendo las mismas: su tarjeta no se vuelve a dibujar (T-420).
+      const pendientes = {
+        ...s.pendientes,
+        [p.ruta]: p.tipo === 'ok' ? { ...p, pendientes: conservar(antes, p.pendientes, (x) => x.codigo) } : p,
+      }
+      if (p.tipo !== 'ok') return { pendientes }
       const cambios = alDia(s.cambiosAfuera, p.ruta, p.pendientes, s.borradores)
       const cambiosAfuera = respondidasAfuera(cambios, p.ruta, antes, p.pendientes, s.borradores)
       const borradores = conLoDeAMedias(s.borradores, cambiosAfuera, p.ruta, antes, p.pendientes)
@@ -816,7 +821,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
       ...(paso.comentario !== undefined ? { comentario: paso.comentario } : {}),
     })
   },
-  ponerLista: (lista) => set({ lista }),
+  ponerLista: (lista) => set((s) => ({ lista: conLasDeAntes(s.lista, lista) })),
   ponerMotor: (motor) => set({ motor }),
   iniciarSesion: () => {
     if (get().iniciandoSesion) return
@@ -1131,6 +1136,24 @@ export function totalBandeja(lista: ListaProyectos | null): { n: number; frenan:
     frenan += p.preguntas.frenan
   }
   return { n, frenan }
+}
+
+/**
+ * La lista nueva con las tarjetas de antes en los proyectos que no cambiaron (T-420): la lista llega entera cuando
+ * cambia uno solo, y sin esto el proyecto abierto releía y redibujaba lo suyo por un cambio ajeno.
+ */
+function conLasDeAntes(antes: ListaProyectos | null, nueva: ListaProyectos): ListaProyectos {
+  if (!antes) return nueva
+  const { iridium: va } = antes
+  const iridium = { ...nueva.iridium }
+  for (const cual of ['ideas', 'skills', 'tema'] as const) {
+    const vieja = va[cual]
+    if (vieja && iguales(vieja, iridium[cual])) iridium[cual] = vieja
+  }
+  if (iridium.mascotas) iridium.mascotas = conservar(va.mascotas ?? [], iridium.mascotas, (m) => m.ruta)
+  if (nueva.tipo !== 'lista') return { ...nueva, iridium }
+  const proyectos = antes.tipo === 'lista' ? antes.proyectos : []
+  return { ...nueva, iridium, proyectos: conservar(proyectos, nueva.proyectos, (t) => t.ruta) }
 }
 
 /** Suma las entradas nuevas; una que ya estaba (la del control al terminar de corregir, W-12) se cambia en su lugar. */

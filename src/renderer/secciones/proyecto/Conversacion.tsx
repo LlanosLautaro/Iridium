@@ -96,6 +96,14 @@ import { tocarEnlace } from './enlaces'
 import { InformeDeAvance } from './InformeDeAvance'
 import { AvisoCopia, mismaCarpeta, useCopias } from './Paralelo'
 import { Captura } from './Revision'
+import {
+  type ConEvaluador,
+  conservarTurnos,
+  type EntradaIa,
+  enTurnos,
+  esEvaluador,
+  type Turno,
+} from './turnos'
 import { UsarDesdeConversacion } from './VistaMascota'
 
 /** Dónde quedó cada conversación: la posición y si estaba pegada al final (para seguir lo que llega). */
@@ -129,53 +137,6 @@ function fechaCorta(ms: number): string {
 }
 
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
-
-type Turno =
-  | { quien: 'usuario'; clave: string; entrada: Extract<Entrada, { tipo: 'usuario' }> }
-  | { quien: 'ia'; clave: string; entradas: EntradaIa[] }
-  /** El evaluador aparte (D-358): habla con su propia burbuja, entre lo que la IA dice antes y después. */
-  | { quien: 'evaluador'; clave: string; entrada: ConEvaluador }
-  /** Iridium le escribió a la IA (D-416, T-360): una línea suya, que no parece ni un mensaje tuyo ni de la IA. */
-  | { quien: 'iridium'; clave: string; entrada: Extract<Entrada, { tipo: 'desperto' }> }
-
-/**
- * El aviso de que falta la sesión (de Claude o de Codex) vale solo mientras es lo último que pasó (R-223): con otro más nuevo, o si
- * ya se mandó algo después, no se muestra. Así no se acumulan.
- */
-function sinAvisosViejos(entradas: readonly Entrada[]): Entrada[] {
-  const deSesion = (e: Entrada) => e.tipo === 'sin-sesion' || (e.tipo === 'aviso' && e.sesion === true)
-  const ultimo = entradas.findLastIndex((e) => e.tipo === 'usuario' || deSesion(e))
-  return entradas.filter((e, i) => !deSesion(e) || i === ultimo)
-}
-
-/**
- * Junta las entradas en turnos: lo que escribió el usuario y, después, todo lo que hizo la IA. La entrada del control
- * cierra el turno de la IA: lo que corrige después es otro turno (W-12).
- */
-function enTurnos(entradas: readonly Entrada[]): Turno[] {
-  const turnos: Turno[] = []
-  let cortar = false
-  for (const e of sinAvisosViejos(entradas)) {
-    if (e.tipo === 'usuario') {
-      turnos.push({ quien: 'usuario', clave: e.id, entrada: e })
-      continue
-    }
-    if (e.tipo === 'desperto') {
-      turnos.push({ quien: 'iridium', clave: e.id, entrada: e })
-      continue
-    }
-    if (esEvaluador(e)) {
-      turnos.push({ quien: 'evaluador', clave: e.id, entrada: e })
-      cortar = true
-      continue
-    }
-    const ultimo = turnos.at(-1)
-    if (ultimo?.quien === 'ia' && !cortar) ultimo.entradas.push(e)
-    else turnos.push({ quien: 'ia', clave: e.id, entradas: [e] })
-    cortar = e.tipo === 'control' || e.tipo === 'llego'
-  }
-  return turnos
-}
 
 function Herramientas({
   lista,
@@ -256,12 +217,6 @@ function EnMarcha({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta' }>[
 const RutaConversacion = createContext<string | null>(null)
 
 type ConAgente = Extract<Entrada, { tipo: 'herramienta' }> & { agente: AgenteTrabajo }
-type ConEvaluador = Extract<Entrada, { tipo: 'herramienta' }> & {
-  agente: AgenteTrabajo & { evaluador: DichoEvaluador }
-}
-
-const esEvaluador = (e: Entrada): e is ConEvaluador => e.tipo === 'herramienta' && !!e.agente?.evaluador
-
 /** Lo que hizo el evaluador, en orden (T-281): lo que dijo y, entre medio, sus herramientas seguidas juntas. */
 type ParteEvaluador =
   | { tipo: 'dice'; html: string; respuesta: boolean }
@@ -321,7 +276,7 @@ function PasosEvaluador({ lista }: { lista: PasoAgente[] }) {
  * nombre, con cuánto tardó y gastó; debajo, en orden, lo que va diciendo y los comandos que usa. Mientras trabaja, la
  * mascota elegida (o la ruedita) con el comando en marcha; al terminar, su respuesta.
  */
-function Evaluador({ h }: { h: ConEvaluador }) {
+const Evaluador = memo(function Evaluador({ h }: { h: ConEvaluador }) {
   const mascota = useMascotaElegida()
   const a = h.agente
   const ev = a.evaluador
@@ -423,7 +378,7 @@ function Evaluador({ h }: { h: ConEvaluador }) {
       )}
     </section>
   )
-}
+})
 
 const ICONO_AGENTE = { trabajando: 'sync', listo: 'check', fallo: 'error', detenido: 'pausa' } as const
 
@@ -629,7 +584,6 @@ function UsoAgotado({ entrada }: { entrada: Extract<Entrada, { tipo: 'uso-agotad
   )
 }
 
-type EntradaIa = Exclude<Entrada, { tipo: 'usuario' | 'desperto' }>
 type Paso = Extract<Entrada, { tipo: 'ia' | 'herramienta' }>
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
@@ -811,7 +765,7 @@ function Quien({ ia = false }: { ia?: boolean }) {
  * Si la IA respondió y después siguió (un hook de fin de turno le pidió algo más), cada respuesta cierra su tramo, con
  * su proceso plegado arriba (R-72).
  */
-function TurnoIa({
+const TurnoIa = memo(function TurnoIa({
   turno,
   ruta,
   enCurso,
@@ -849,7 +803,7 @@ function TurnoIa({
       </div>
     </RutaConversacion.Provider>
   )
-}
+})
 
 /** Corta el turno después de cada respuesta final (`final`) que tiene herramientas más adelante (R-72). */
 function tramosDe(entradas: EntradaIa[]): EntradaIa[][] {
@@ -1023,7 +977,7 @@ function CitasEnviadas({ citas, etiquetas }: { citas: string[]; etiquetas: (Etiq
  * Lo que escribió el usuario. Un comentario de la Revisión, enviado desde la extensión o citado desde la sección
  * (R-101), se ve como tarjeta; lo demás citado, como cita arriba de lo escrito.
  */
-function MensajePropio({
+const MensajePropio = memo(function MensajePropio({
   ruta,
   texto,
   quien,
@@ -1089,10 +1043,10 @@ function MensajePropio({
       )}
     </>
   )
-}
+})
 
 /** Lo que Iridium le escribió a la IA: una línea gris; si es de un encargo, se despliega para leerlo entero (T-360). */
-function DeIridium({ entrada }: { entrada: Extract<Entrada, { tipo: 'desperto' }> }) {
+const DeIridium = memo(function DeIridium({ entrada }: { entrada: Extract<Entrada, { tipo: 'desperto' }> }) {
   const [abierto, setAbierto] = useState(false)
   if (!entrada.entero)
     return (
@@ -1122,11 +1076,11 @@ function DeIridium({ entrada }: { entrada: Extract<Entrada, { tipo: 'desperto' }
       )}
     </div>
   )
-}
+})
 
 /**
  * Los mensajes del hilo. Aparte y memorizados: si no, cada letra del campo redibujaba toda la conversación (con 500
- * mensajes, 51 ms por tecla; hito 8, Defecto 11).
+ * mensajes, 51 ms por tecla; hito 8, Defecto 11). Cada turno, también: un mensaje nuevo dibuja solo lo suyo (T-417).
  */
 const Turnos = memo(function Turnos({
   turnos,
@@ -1253,6 +1207,16 @@ function useEspera(
   }
 }
 
+/** Los turnos de lo que va llegando: los que no cambiaron son los mismos de antes, y no se vuelven a dibujar (T-417). */
+function useTurnos(entradas: readonly Entrada[]): Turno[] {
+  const antes = useRef<Turno[]>([])
+  const turnos = useMemo(() => conservarTurnos(antes.current, enTurnos(entradas)), [entradas])
+  useEffect(() => {
+    antes.current = turnos
+  }, [turnos])
+  return turnos
+}
+
 function Hilo({
   c,
   ficha,
@@ -1270,7 +1234,7 @@ function Hilo({
   const ref = useRef<HTMLElement>(null)
   const sumarAnteriores = usarEstado((s) => s.sumarAnteriores)
   const trabajando = ficha?.estado === 'trabajando'
-  const turnos = useMemo(() => enTurnos(c.entradas), [c.entradas])
+  const turnos = useTurnos(c.entradas)
   const ultimaHerramienta = c.entradas.at(-1)?.tipo === 'herramienta' ? c.entradas.at(-1) : null
   // Esperando la PC sin herramienta en marcha (Codex la anuncia recién cuando la tiene, T-234).
   const turnoPc = useTurnoPc()

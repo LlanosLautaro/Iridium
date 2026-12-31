@@ -60,6 +60,15 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 | PU-I2 | El acento en Ajustes › Apariencia y las pestañas de la barra que se corren al arrastrar | hecho (2026-11-26; probada en Q-307) |
 
 ## Log de iteraciones
+### E-182: primera tanda de la auditoría (T-417 a T-420) — 2026-12-31
+**Criterios, escritos antes de construir:**
+1. En una conversación de 200 turnos o más, mandar un mensaje no vuelve a dibujar los turnos anteriores, y la conversación se ve y se usa igual: desplegar el proceso o las herramientas de un turno viejo, ver los mensajes anteriores y seguir pegada al final.
+2. Cuando un pedido falla, el cuadro o la sección dice solo el motivo: ni «Error invoking remote method» ni «Error:» adelante, tampoco al enviar una respuesta en la Bandeja.
+3. Con Archivos ya abierto y otra sección a la vista, git se consulta solo al ritmo de la barra (cada 10 s); con Archivos o Git a la vista, cada 4 s y una sola consulta por vez para todos.
+4. Las letras de Git en Archivos, la lista de la sección Git y el número de la barra siguen al día: al cambiar un archivo, al guardar un commit y al volver a la sección.
+5. Cuando cambia otro proyecto, el que está abierto no relee sus preguntas ni las vuelve a dibujar, con la Bandeja o con Frentes abiertos.
+6. Cuando cambia este proyecto (una pregunta nueva, una respuesta escrita afuera), la Bandeja y Frentes se ponen al día con una sola lectura, y lo que se estaba escribiendo no se pierde.
+
 ### E-163: auditoría de lo repetido y lo lento — 2026-12-31
 **Criterios, escritos antes de empezar:**
 1. Diez hallazgos de `auditoria.md` tomados al azar son ciertos al abrirlos en el código: están donde dice, y la diferencia entre los repetidos está bien contada.
