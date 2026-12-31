@@ -2224,7 +2224,8 @@ Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
 Al abrir una conversación guardada, un subagente que trabajó de fondo (el evaluador casi siempre) sale solo con su nombre: ni lo que dijo, ni sus pasos, ni su respuesta. Claude Code guarda su final en un aviso aparte y no en el resultado de la herramienta, que es lo único que lee Iridium.
 
 ## T-407 — La papelera llena se vacía sola
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes
+Estado: hecho · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes
+Hecho el 2026-12-31: cuando falta lugar, Iridium borra solo las copias más viejas, las que hagan falta, y el encargo sigue sin esperarte. Nunca borra solas las 3 últimas de cada proyecto ni las de encargos abiertos (D-459). Frentes › Ahora dice qué borró, cuándo y cuánto liberó. Si ni así alcanza, te avisa con cuántos encargos están frenados, y figuran así. Llega con la próxima versión. Informe: `evidencia/T-407.md`.
 Qué pasó: el 30 de diciembre de 2026 la papelera se quedó sin lugar para la copia de seguridad que se guarda antes de que un encargo cambie el proyecto. Ese encargo se frenó y otros diez quedaron en la cola detrás, directamente o en cadena. Nada avanzaba, y el usuario se enteró porque preguntó. Para seguir hay que borrar a mano las 48 copias más viejas, o esperar hasta el 4 de enero.
 
 Qué tendría que cambiar: que cuando falte lugar, Iridium borre solo las copias más viejas, las justas para que entre la nueva, y el encargo siga sin esperar al usuario.
