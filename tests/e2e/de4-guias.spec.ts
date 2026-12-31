@@ -129,7 +129,18 @@ const carpetaIdeas = () => join(raiz, '.iridium', 'Ideas')
 async function conDatos() {
   await mkdir(carpetaIdeas(), { recursive: true })
   await writeFile(join(carpetaIdeas(), 'sueltas.md'), SUELTAS)
-  await writeFile(join(carpetaIdeas(), 'enlaces.json'), JSON.stringify({ version: 1, enlaces: ENLACES }))
+  await writeFile(join(carpetaIdeas(), 'enlaces.json'), JSON.stringify({
+      version: 1,
+      vocabulario: { tipos: ['App'], temas: ['diseño'] },
+      mudanza: {
+        plugin: '2026-12-01',
+        ideas: [],
+        avisoVisto: true,
+        etiquetas: {},
+        cuentas: { plugin: 0, ideas: 0 },
+      },
+      enlaces: ENLACES,
+    }))
 }
 
 async function abrir(tienda = true): Promise<{ app: ElectronApplication; win: Page }> {
