@@ -622,6 +622,77 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
     expect(eventos).toEqual([{ evento: 'mostrar' }])
   })
 
+  /** Espera a que se manden los avisos en marcha. */
+  const asentar = () => new Promise((r) => setTimeout(r, 80))
+  const OCULTAR = { evento: 'ocultar' }
+  const VUELVE = { evento: 'mostrar', dato: { vuelve: true } }
+
+  it('avisa una vez al ocultarse su sección y una al volver, y nada al abrirla (T-356)', async () => {
+    const eventos: { evento: string }[] = []
+    const p = armar(eventos)
+    await p.lista(proyecto)
+    p.panelVisible(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos).toEqual([{ evento: 'mostrar' }])
+    p.aLaVista(proyecto, 'pruebas', false)
+    p.aLaVista(proyecto, 'pruebas', false)
+    await asentar()
+    p.aLaVista(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos.slice(1)).toEqual([OCULTAR, VUELVE])
+    // Se desmontó (otro proyecto) y se abre de nuevo: el `mostrar` de siempre, sin otro de más.
+    p.panelVisible(proyecto, 'pruebas', false)
+    p.aLaVista(proyecto, 'pruebas', false)
+    await asentar()
+    p.panelVisible(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos.slice(3)).toEqual([OCULTAR, { evento: 'mostrar' }])
+  })
+
+  it('con idas y vueltas rápidas, el último aviso dice cómo quedó (T-356)', async () => {
+    const eventos: { evento: string }[] = []
+    const p = armar(eventos)
+    await p.lista(proyecto)
+    p.panelVisible(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    for (const fin of [false, true]) {
+      eventos.length = 0
+      for (let i = 0; i < 7; i++) p.aLaVista(proyecto, 'pruebas', i % 2 === 0 ? fin : !fin)
+      await asentar()
+      expect(eventos).toEqual([fin ? VUELVE : OCULTAR])
+    }
+  })
+
+  it('si se muestra de nuevo estando oculta (cambió su código), le dice que está oculta (T-356)', async () => {
+    const eventos: { evento: string }[] = []
+    const p = armar(eventos)
+    await escribir({
+      '.iridium/plugins/tres/plugin.json': JSON.stringify({ contrato: 1, nombre: 'Tres', vista: 'propia' }),
+      '.iridium/plugins/tres/plugin.js': 'export default function ($) {}',
+    })
+    await p.lista(proyecto)
+    const adoptar = () =>
+      p.adoptar(proyecto, 'tres', () => {
+        throw new Error('no se usa')
+      })
+    p.panelVisible(proyecto, 'tres', true)
+    p.aLaVista(proyecto, 'tres', true)
+    await adoptar()
+    p.aLaVista(proyecto, 'tres', false)
+    await asentar()
+    eventos.length = 0
+    await adoptar()
+    await asentar()
+    expect(eventos).toEqual([{ evento: 'mostrar' }, OCULTAR])
+    p.aLaVista(proyecto, 'tres', true)
+    await asentar()
+    expect(eventos.slice(2)).toEqual([VUELVE])
+  })
+
   it('el portapapeles y el navegador: solo si su ficha los pide, y lo copiado solo con su sección a la vista (T-283)', async () => {
     await escribir({
       '.iridium/plugins/enlaces/plugin.json': JSON.stringify({

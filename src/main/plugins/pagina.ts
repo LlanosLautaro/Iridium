@@ -50,7 +50,8 @@ window.addEventListener('error', (e) => puente.fallo(limpio(e.error || e.message
 window.addEventListener('unhandledrejection', (e) => puente.fallo(limpio(e.reason)))
 puente.alEvento(async (id, e) => {
   try {
-    const fn = manejadores[e.evento]
+    // T-356: volver a verse solo le llega a uno que escucha \`ocultar\`; los demás siguen como estaban, sin redibujarse.
+    const fn = e.dato && e.dato.vuelve && !manejadores.ocultar ? null : manejadores[e.evento]
     const r = fn ? await fn(e.dato) : undefined
     puente.terminado(id, null, e.evento !== 'ver' ? null : !fn ? 'no-sabe' : r === false ? 'no-esta' : null)
   } catch (err) {

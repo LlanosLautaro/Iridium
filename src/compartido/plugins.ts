@@ -617,7 +617,10 @@ export class TopeAvisos {
 
 /** Lo que despierta a un plugin con código (diseño técnico › `$` › `al`). */
 export type EventoPlugin =
-  | { evento: 'mostrar' }
+  /** `vuelve`: su sección estaba oculta con la página viva y se ve de nuevo; solo le llega a uno que escucha `ocultar`. */
+  | { evento: 'mostrar'; dato?: { vuelve: true } }
+  /** Su sección dejó de verse (otra sección, otro proyecto, Inicio) y su página puede seguir viva (T-356). */
+  | { evento: 'ocultar' }
   | { evento: 'boton'; dato: { id: string; ok: boolean; codigo: number; salida: string } }
   | { evento: 'accion'; dato: { accion: string; fila: string } }
   | { evento: 'archivos'; dato: { rutas: string[] } }
