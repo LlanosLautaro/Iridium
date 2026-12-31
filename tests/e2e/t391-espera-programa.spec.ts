@@ -57,7 +57,15 @@ setInterval(() => {
   if (Date.now() > hasta || existsSync(${JSON.stringify(senal())}) || !existsSync(${JSON.stringify(datos)})) process.exit(0)
 }, 100)
 `
-const terminaElLargo = () => writeFile(senal(), '')
+/** Lo que contesta `correr` al que lanzó el largo. */
+let contesto: Promise<unknown> = Promise.resolve()
+/**
+ * Lo termina cuando `correr` ya contestó «sigue»: mientras espera (40 s), el final lo dice la herramienta y no el chat.
+ */
+const terminaElLargo = async () => {
+  await contesto
+  await writeFile(senal(), '')
+}
 const git = (en: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
 
@@ -143,7 +151,7 @@ test.beforeEach(async () => {
 
 test.afterEach(async () => {
   // Si una prueba falla con el programa corriendo, su carpeta quedaría tomada.
-  await terminaElLargo()
+  await writeFile(senal(), '')
   // Sin la pregunta de cierre: si una prueba falla con algo en marcha, no se queda esperándola.
   await Promise.all(
     abiertas.map(async (a) => {
@@ -187,8 +195,10 @@ async function dejar(app: ElectronApplication, frente: string, proyecto = alfa()
   await expect.poll(suya, { timeout: 40_000 }).toBeTruthy()
   return (await suya()) as string
 }
-const corre = (app: ElectronApplication, carpeta: string, orden: string) =>
-  void usar(app, carpeta, 'correr', { orden, con: 'pruebas' }).catch(() => '')
+const corre = (app: ElectronApplication, carpeta: string, orden: string) => {
+  const r = usar(app, carpeta, 'correr', { orden, con: 'pruebas' }).catch(() => '')
+  if (orden === LARGO) contesto = r
+}
 
 const linea = (win: Page) => win.locator('.hilo [data-espera-programa]')
 const pestana = (win: Page, nombre: string) =>
@@ -538,7 +548,7 @@ test('un frente que espera las pruebas que tiene otro proyecto también se dice 
   corre(app, mapa, 'ping -n 3 127.0.0.1')
   await todosEsperan(win, 'las pruebas: las tiene «Lo de armas»', 't404-pruebas')
   // Le toca, corre lo suyo y queda la pregunta.
-  await terminaElLargo()
+  await writeFile(senal(), '')
   const proy = win.locator('.proy', { hasText: 'Alfa' })
   await expect(proy.locator('[title*="las pruebas"]')).toHaveCount(0, { timeout: 60_000 })
   await expect(proy).not.toContainText(/Esperando|Trabajando/, { timeout: 60_000 })
