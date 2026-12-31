@@ -34,6 +34,15 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - El mismo aviso llega a la lista de avisos del celular, también cuando se recuerda.
 - Los textos de Frentes › Ahora dicen qué se cuida ahora, y siguen valiendo las reglas de T-407 (las 3 últimas de cada proyecto y la semana de lo que quedó al cerrar una copia).
 
+### Criterios de T-431 (E-176), escritos antes de construir
+- Al dejar un encargo que nombra en `cambia` una carpeta pesada que git ignora, y también al cambiarlo, la respuesta dice qué carpeta es, cuánto pesa y cuándo corresponde pasarla a `arma`.
+- Al darle la carpeta del proyecto, la IA del frente recibe lo mismo, también si la recibe después de esperar o solo para una orden; de cada carpeta se lo dice una vez.
+- Una carpeta chica, una que guarda git o una que ya está en `arma` no avisa.
+- Con el encargo trabajando, pasarla a `arma` desde el chat del proyecto, esté en `cambia` o en `entrega`, o al pedir el turno, vale desde el turno siguiente: la papelera ya no la copia.
+- Un nivel que está dentro de lo que se arma se sigue copiando.
+- Sin pasarla a `arma`, se sigue copiando igual que antes: Iridium avisa y no decide solo.
+- Con la papelera cerca de su tope, Frentes › Ahora dice qué encargo ocupa más, cuánto, y qué se puede hacer; lejos del tope no dice nada.
+
 ## Ruta
 - [x] Pensar cómo la IA trabaja sola y cómo se ve qué sigue
 - [x] Aprobar qué hace el avance solo y qué muestra el tablero (Q-263)
