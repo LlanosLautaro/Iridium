@@ -304,15 +304,7 @@ export function frenteDeObjeto(objeto: string | null): string | null {
 
 // ── Los documentos que se juntan sumando (T-385) ─────────────────────────────────────────────────────────────────
 
-/** El final de línea de un texto; null si no tiene ninguno. */
-export function finalDeLinea(texto: string): 'lf' | 'crlf' | 'mezcla' | null {
-  const todos = texto.split('\n').length - 1
-  if (todos === 0) return null
-  const crlf = texto.split('\r\n').length - 1
-  return crlf === 0 ? 'lf' : crlf === todos ? 'crlf' : 'mezcla'
-}
-
-/** El que más usa un texto. */
+/** El final de línea que más usa un texto. */
 export function finalMasUsado(texto: string): 'lf' | 'crlf' {
   const crlf = texto.split('\r\n').length - 1
   return crlf * 2 > texto.split('\n').length - 1 ? 'crlf' : 'lf'

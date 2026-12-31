@@ -16,7 +16,7 @@ export function comoSacarRepetidos(
   return (
     `al juntar tu copia con el proyecto quedarían códigos repetidos en ${archivos.map((a) => `\`${a}\``).join(' y ')}: ` +
     `${listaCorta(repetidos)}. No entró nada. Mira cada uno en tu copia y en el proyecto ` +
-    `(\`git show ${base}:${archivos[0] ?? 'docs/trabajo.md'}\`). Si son dos cosas distintas, dale otro número a la tuya, con ` +
+    `(${archivos.map((a) => `\`git show ${base}:${a}\``).join(' y ')}). Si son dos cosas distintas, dale otro número a la tuya, con ` +
     '`iridium-numero`, también donde la citas. Si es la misma, trae lo del proyecto a tu copia con ' +
     `\`${traerAMano(base)}\` y deja una sola, con lo que cambió cada lado. Guarda con un commit`
   )

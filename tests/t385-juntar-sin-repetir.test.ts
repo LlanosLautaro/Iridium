@@ -117,6 +117,33 @@ describe('el final de línea no cuenta', () => {
     expect(final.match(/Estado: \w+/g)).toEqual(['Estado: hecho', ...Array(3).fill('Estado: pendiente')])
   })
 
+  it('dos decisiones con renglones iguales entran enteras, sin mezclar sus textos', async () => {
+    const d = (n: number, que: string) =>
+      `\n## D-${n} — ${que}\n- **Fecha:** 2026-12-31\n- **Estado:** vigente\n\n**Contexto:** ${que}.\n\n**Decisión:** ${que}, sí.\n`
+    const c = await armar(lista(1), `# Decisiones\n${d(1, 'Inicio')}`)
+    for (const [i, pasar] of [(t: string) => t, win].entries()) {
+      const antes = (await leer(alfa, DECISIONES)).replaceAll('\r\n', '\n')
+      const [suya, otra] = [d(10 + i, `De la copia ${i}`), d(20 + i, `Del proyecto ${i}`)]
+      await poner(c.carpeta, DECISIONES, pasar(antes + suya))
+      commit(c.carpeta, 'la copia')
+      await poner(alfa, DECISIONES, antes + otra)
+      commit(alfa, 'el proyecto')
+      expect(await juntar(c)).toMatchObject({ resultado: 'juntado' })
+      expect(await leer(alfa, DECISIONES)).toBe(antes + suya + otra)
+    }
+  })
+
+  it('lo que las dos ya tenían igual no se repite', async () => {
+    const c = await armar(lista(1))
+    // Las dos sumaron el T-2 por su lado, idéntico, y cada una algo más.
+    await poner(c.carpeta, TRABAJO, lista(1, 2, 3))
+    commit(c.carpeta, 'la copia')
+    await poner(alfa, TRABAJO, lista(1, 2, 4))
+    commit(alfa, 'el proyecto')
+    expect(await juntar(c)).toMatchObject({ resultado: 'juntado' })
+    expect(codigos(await leer(alfa, TRABAJO))).toEqual([1, 2, 3, 4].map((n) => [`T-${n}`, 1]))
+  })
+
   it('un choque en otro archivo la deja como estaba', async () => {
     const c = await armar(lista(1))
     await poner(c.carpeta, TRABAJO, win(lista(1, 2)))

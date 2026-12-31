@@ -13,7 +13,6 @@ import {
   conFinalDeLinea,
   type DatosCopias,
   escribirCopias,
-  finalDeLinea,
   finalMasUsado,
   leerCopias,
   nombreSeguro,
@@ -286,8 +285,8 @@ async function guardadoEn(carpeta: string, commit: string, ruta: string): Promis
 interface Unido {
   ruta: string
   texto: string
-  /** Lo de los dos lados o lo de antes no tienen el mismo final de línea: git no reconocería ninguna línea igual. */
-  distintos: boolean
+  /** Si se puede escribir: uno que no es UTF-8 saldría cambiado, así que lo une git (lo repetido se ve igual). */
+  escribible: boolean
   repetidos: string[]
 }
 
@@ -307,29 +306,42 @@ async function unirSumando(c: Copia, punta: string): Promise<Unido[]> {
     if (copia == null || proyecto == null) continue
     if (copia === proyecto || copia === antes || proyecto === antes) continue
     const partes = [copia, antes ?? '', proyecto]
-    const unido = await unir(c.carpeta, partes)
+    // Lo que agregó cada lado va entero: buscando renglones iguales, como hace git, dos decisiones de la misma fecha
+    // quedan con los textos mezclados. Solo si así se repite algo que está en los dos, se buscan.
+    let unido: string | null = null
+    let repetidos: string[] = []
+    for (const enteros of [true, false]) {
+      unido = await unir(c.carpeta, partes, enteros)
+      repetidos = unido === null ? [] : repetidosNuevos(ruta, unido, [copia, proyecto])
+      if (unido !== null && !repetidos.length) break
+    }
     if (unido === null) continue
-    const finales = new Set(partes.map(finalDeLinea).filter((f) => f !== null))
     // Con `text` en los atributos, git lo guarda siempre con el de Unix: con otro quedaría como cambiado sin guardar.
     const siempreLf = / text: set$/m.test((await texto(c.carpeta, ['check-attr', 'text', '--', ruta])) ?? '')
     salen.push({
       ruta,
       texto: conFinalDeLinea(unido, siempreLf ? 'lf' : finalMasUsado(proyecto)),
-      // Uno que no es UTF-8 no se podría volver a escribir igual: lo une git, y lo repetido se ve igual.
-      distintos: (finales.size > 1 || finales.has('mezcla')) && !partes.some((x) => x.includes('\uFFFD')),
-      repetidos: repetidosNuevos(ruta, unido, [copia, proyecto]),
+      escribible: !partes.some((x) => x.includes('\uFFFD')),
+      repetidos,
     })
   }
   return salen
 }
 
 /** Une tres textos (lo de la copia, lo de antes, lo del proyecto) sumando, con final de línea de Unix; null si git no puede. */
-async function unir(carpeta: string, partes: readonly string[]): Promise<string | null> {
+async function unir(carpeta: string, partes: readonly string[], enteros: boolean): Promise<string | null> {
   const temporal = await mkdtemp(join(tmpdir(), 'iridium-unir-'))
   try {
     const rutas = partes.map((_, i) => join(temporal, String(i)))
     for (const [i, ruta] of rutas.entries()) await writeFile(ruta, conFinalDeLinea(partes[i] ?? '', 'lf'))
-    const r = await correr(carpeta, ['merge-file', '--union', '-p', ...rutas])
+    const r = await correr(carpeta, [
+      'merge-file',
+      '--union',
+      // Con `--diff3` git no parte un agregado por sus renglones iguales; con `--union` no deja marcas.
+      ...(enteros ? ['--diff3'] : []),
+      '-p',
+      ...rutas,
+    ])
     return r.codigo === 0 ? r.texto : null
   } finally {
     await rm(temporal, { recursive: true, force: true })
@@ -374,7 +386,7 @@ async function traerLaBase(c: Copia, atras: string): Promise<Juntado> {
   const unidos = await unirSumando(c, punta)
   const conRepetidos = unidos.filter((u) => u.repetidos.length)
   if (conRepetidos.length) return chocanRepetidos(conRepetidos)
-  const propios = unidos.filter((u) => u.distintos)
+  const propios = unidos.filter((u) => u.escribible)
   const r = await correr(c.carpeta, [
     'merge',
     '--no-edit',

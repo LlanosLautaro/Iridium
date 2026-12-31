@@ -8257,9 +8257,9 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Opciones consideradas:**
 1. Fijar el final de línea del proyecto o la configuración de su git: cambia archivos del usuario que nadie pidió tocar
 2. Pedirle a git que ignore el final de línea en todo el merge: alcanza a los demás archivos y deja la lista con los dos finales mezclados
-3. Unir Iridium esos dos documentos cuando el final de línea no coincide, y revisar los códigos siempre: es más código, pero no toca nada más
+3. Unir Iridium esos dos documentos, y revisar los códigos siempre: es más código, pero no toca nada más
 
-**Decisión:** Cuando los dos lados cambiaron uno de esos documentos y el final de línea no coincide, Iridium lo une sin mirarlo y deja el que usa el proyecto. Antes de traer lo del proyecto a la copia y antes de llevar la copia al proyecto, cuenta los códigos: si alguno quedaría repetido más veces que antes, no junta nada, nombra los códigos y le dice a la IA de la copia cómo seguir. Un merge a mano también se revisa al entrar.
+**Decisión:** Cuando los dos lados cambiaron uno de esos documentos, Iridium lo une sin mirar el final de línea, deja el que usa el proyecto y pone entero lo que agregó cada lado, porque git mezclaba los textos de dos decisiones con renglones iguales. Antes de traer lo del proyecto a la copia y antes de llevar la copia al proyecto, cuenta los códigos: si alguno quedaría repetido más veces que antes, no junta nada, nombra los códigos y le dice a la IA de la copia cómo seguir. Un merge a mano también se revisa al entrar.
 
 **Motivo:** Una lista repetida no choca para git, así que entra callada y después cuesta separarla. Frenarla antes deja el arreglo en la copia, donde está quien sabe qué escribió.
 
