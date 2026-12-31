@@ -7,6 +7,7 @@ import { execFile, spawn } from 'node:child_process'
 import { readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { SinArmar } from '../../compartido/puente'
+import { execFileAparte } from './programas-aparte'
 import { leerVersionNueva } from './version-nueva'
 
 /** Cada cuánto se mira: dos `git rev-parse` y un archivo. */
@@ -22,7 +23,7 @@ const COMANDO =
 
 function git(carpeta: string, args: string[]): Promise<string | null> {
   return new Promise((listo) => {
-    execFile(
+    execFileAparte(
       'git',
       ['--no-pager', ...args],
       { cwd: carpeta, encoding: 'utf8', windowsHide: true, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' } },

@@ -2,7 +2,6 @@
 // tanto, solo si se puede poner encima sin juntar nada), hacer un commit y subirlo, y Sincronizar (traer, juntar y
 // subir). Lo que hace sola no abre ventanas: sin sesión de GitHub, lo dice. Lo que pide el usuario sí puede abrir la
 // del Administrador de credenciales, como Publicar (D-081). Nunca pasa por una consola: los argumentos van tal cual.
-import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -17,6 +16,7 @@ import { mensajeSugerido } from '../../compartido/sincronia'
 import { esHashValido, estadoDe } from '../core/git'
 import { ladosDe, motivoAlGuardar, motivoAlJuntar, motivoDeRed, queTraer } from '../core/sincronia'
 import { tieneRepo } from './git'
+import { execFileAparte } from './programas-aparte'
 
 /** Lo que puede tardar traer o subir (un repositorio grande, la ventana para iniciar sesión). */
 const ESPERA_MS = 3 * 60_000
@@ -39,7 +39,7 @@ function correr(
   extra: Record<string, string> = {},
 ): Promise<Salida> {
   return new Promise((listo, fallo) => {
-    execFile(
+    execFileAparte(
       'git',
       ['-c', 'core.quotepath=off', '-c', 'color.ui=never', '--no-pager', ...args],
       {

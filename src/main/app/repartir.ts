@@ -1,5 +1,6 @@
 // Lo que se lee de un proyecto que trabaja por encargos para armar la lista de lo que se podría repartir (PA-I21): los
 // mismos documentos y las mismas cuentas que el avance solo, más los comentarios de la Revisión. No escribe nada.
+import { mismoNombre } from '../../compartido/orden'
 import type { AvanceApagado, PreguntaNueva } from '../../compartido/puente'
 import type { TipoProyecto } from '../../compartido/tipos-proyecto'
 import type { AlDiaSolo, RespuestasSolas } from '../core/avance'
@@ -27,7 +28,7 @@ export function leerParaRepartir(p: {
 }): LecturaParaRepartir {
   const mapa = mapaDe(p.documentos, p.preguntas, p.tipo)
   const frentes = mapa.tipo === 'mapa' ? mapa.frentes : []
-  const igual = (a: string, b: string) => a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0
+  const igual = mismoNombre
   const comoFrente = (f: (typeof frentes)[number]) => ({ nombre: f.nombre, carpeta: f.clave })
   const frenteDe: LecturaParaRepartir['frenteDe'] = {}
   for (const { documento, pregunta } of p.documentos.preguntasLeidas()) {

@@ -204,6 +204,9 @@ En la conversación de una copia en paralelo se abre el plugin del proyecto que 
 
 **Pruebas:** reglas para cada carpeta y archivo que no se acepta, la ruta que sale con `..` o por un enlace, el archivo que cambió en el medio, el que nunca se leyó, la huella y lo que pide de más. Con la app abierta, un plugin de muestra que mueve algo, lo guarda y lo muestra igual al volver; la IA (un cambio de afuera) edita el archivo a la vez y no se pierde; e intentos de escribir afuera, en `.iridium/` y en `docs/respuestas/`, rechazados.
 
+### Que responda con Iridium ocupada (T-303)
+La rueda, los clics y cada pedido de `$` pasan por el proceso principal: lo que lo ocupa los hace esperar. Por eso `git` se lanza desde un hilo (`infra/programas-aparte.ts`), las tarjetas y el control corren en otro (`main/hilo-proyectos.ts`, que se pide por `infra/hilo-proyectos.ts`) y el índice de documentos relee solo el que cambió. Nada de esto toca la página del plugin ni sus permisos. Se mide con `tools/medir-plugin.ts`.
+
 ## Seguridad
 Sigue P2: los plugins los escribe la IA del usuario en sus proyectos y carpetas (D-249). Con la C de Q-383 y el acceso completo (D-262), el anfitrión ya no cierra el acceso de todos: cuida que un plugin roto no tumbe Iridium y que lo que llega de otra PC no corra sin verlo. Cada promesa, con lo que la cumple:
 
