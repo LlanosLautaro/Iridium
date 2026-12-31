@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.2.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-Auditoría hecha (E-163, 2026-12-31): qué hay repetido, qué sobra y qué es lento en toda la app, con once arreglos en tandas chicas (`auditoria.md`). No se tocó la app.
+Auditoría hecha (E-163, 2026-12-31): qué hay repetido, qué sobra y qué es lento en toda la app, con doce arreglos en tandas chicas (`auditoria.md`). No se tocó la app.
 
 Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta, en lugar de los tres que había (T-402, E-162, 2026-12-31, 1.20.0). Lo anterior, el acento, los colores y el movimiento, se probó en Q-307 (2026-11-26, 1.2.0).
 
@@ -43,6 +43,7 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 - [ ] Pegar una imagen anda igual en el chat, la Bandeja e Ideas (T-423, mediano, sola)
 - [ ] Que la sección Git no quede esperando para siempre (T-427, mediano, sola)
 - [ ] Las funciones chicas repetidas, en un solo lugar (T-425, chico, sola)
+- [ ] Que las fechas y los tamaños se escriban igual en la PC y en el celular (T-428, mediano, sola)
 - [ ] Un índice de piezas y una prueba que avisa de lo repetido (T-426, chico, sola)
 - [ ] Que los cuadros se cierren y nombren sus botones igual (T-422, Q-597, chico)
 

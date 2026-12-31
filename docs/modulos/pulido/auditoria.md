@@ -5,8 +5,9 @@
 ## Lo más importante
 - **Tenías razón con las imágenes, y no era el único caso.** El peor son los cuadros del centro («¿Borrar…?», «Nuevo proyecto»): hay 23 y cada uno está hecho aparte. Se ven iguales, pero en 17 la tecla Tab se escapa y recorre lo que está tapado, dos no se cierran con Esc y solo dos se cierran con un clic afuera.
 - **Una conversación larga pone más pesada la app.** Cada mensaje vuelve a dibujar todos los anteriores: con 500 turnos, la ventana trabaja unas seis veces más por mensaje que con 20. Escribir sigue fluido.
-- **Los errores se leen con texto de máquina.** En vez de «R-1 ya no está» aparece «Error invoking remote method 'revision:eliminar': Error: R-1 ya no está». En cuatro lugares se había arreglado, cada vez por su cuenta; en 19 no.
+- **Los errores se leen con texto de máquina.** En vez de «R-1 ya no está» aparece «Error invoking remote method 'revision:eliminar': Error: R-1 ya no está». En cuatro lugares se había arreglado, cada vez por su cuenta; en 21 archivos no.
 - **Pegar una imagen no anda igual en todos lados.** En Ideas, si el pegado no trae la imagen, Iridium la busca en el portapapeles de Windows; en el chat y en la Bandeja no pasa nada.
+- **La misma fecha se escribe de varias formas.** «sep» y «sept», «hoy 14:32» y «hoy a las 14:32»: los meses están escritos en 9 archivos.
 - **La app trabaja de más por cosas que no estás mirando.** Archivos, una vez abierto, consulta git cada 4 segundos aunque mires otra sección. Y si cambia otro proyecto, el tuyo relee y vuelve a dibujar todas sus preguntas.
 - **Lo que está bien:** abrir la app (1,3 s), entrar a la Bandeja con 80 preguntas (menos de medio segundo), escribir, cambiar de sección, y la memoria: después de mucho ir y venir, vuelve a lo de antes. Copiado letra por letra hay muy poco (0,42 % de los renglones), y no sobra ninguna dependencia.
 - **Por qué pasa:** las pruebas cuidan que los colores y los estilos salgan de un solo lugar, pero nada cuida lo mismo con el comportamiento. Quien construye algo nuevo no tiene dónde ver que ya existe.
@@ -22,11 +23,12 @@ De lo que más ganas a lo que menos, contra el riesgo y el tamaño.
 | 4 | Git se consulta una vez y solo a la vista | menos trabajo de fondo todo el tiempo | bajo | chico | 1 | T-419 |
 | 5 | Una sola pieza para los cuadros | Tab y Esc andan igual en los 23 | medio: toca muchos lugares | mediano | 2 | T-421 |
 | 6 | Pegar una imagen anda igual en los cuatro lugares | pegar una captura en el chat o en la Bandeja no falla callado | medio | mediano | 3 | T-423 |
-| 7 | Los cuadros se cierran y nombran igual | no tienes que mirar cada vez cuál botón es cuál | bajo | chico | 5 | T-422, espera Q-597 |
-| 8 | Un índice de piezas y una prueba que avisa | que esto no vuelva a juntarse | bajo | chico | 5 | T-426 |
-| 9 | Una lectura de git colgada se corta | la sección Git no queda esperando para siempre | medio | mediano | 3 | T-427 |
-| 10 | Sacar lo que nadie usa | nada a la vista; menos para leer y mantener | bajo | chico | 2 | T-424 |
-| 11 | Las funciones chicas, en un solo lugar | nada a la vista; un arreglo vale para todas | bajo | chico | 4 | T-425 |
+| 7 | Los cuadros se cierran y nombran igual | no tienes que mirar cada vez cuál botón es cuál | bajo | chico | 6 | T-422, espera Q-597 |
+| 8 | Las fechas se escriben igual en todos lados | lees siempre la misma forma, en la PC y en el celular | bajo | mediano | 5 | T-428 |
+| 9 | Un índice de piezas y una prueba que avisa | que esto no vuelva a juntarse | bajo | chico | 6 | T-426 |
+| 10 | Una lectura de git colgada se corta | la sección Git no queda esperando para siempre | medio | mediano | 3 | T-427 |
+| 11 | Sacar lo que nadie usa | nada a la vista; menos para leer y mantener | bajo | chico | 2 | T-424 |
+| 12 | Las funciones chicas, en un solo lugar | nada a la vista; un arreglo vale para todas | bajo | chico | 4 | T-425 |
 
 **Las tandas.** Dentro de una tanda, dos trabajos no tocan el mismo archivo; cada tanda empieza con la anterior terminada.
 
@@ -34,9 +36,10 @@ De lo que más ganas a lo que menos, contra el riesgo y el tamaño.
 |---|---|
 | 1 | T-417 (`Conversacion.tsx`) · T-418 (`src/preload`, `Guias.tsx`, `CartelDemo.tsx`, `CuadroBorrar.tsx`, `tienda/Publicar.tsx`) · T-419 (`proyecto/Git.tsx`, `Archivos.tsx`, `Marco.tsx`) · T-420 (`Pendientes.tsx`, `Pendiente.tsx`, `Mapa.tsx`, `Resumen.tsx`) |
 | 2 | T-421 (`ui/Cuadro.tsx`, nuevo, y los archivos de los 23 cuadros) · T-424 (los dos `puente.ts`, `src/preload`, cuatro hojas de estilo y las declaraciones de la lista) |
-| 3 | T-423 (`Conversacion.tsx`, `Pendiente.tsx`, `IdeasProyecto.tsx`, `NotaDeIdea.tsx`, `ui/hoja.ts`) · T-427 (los ocho de `src/main/infra`) |
+| 3 | T-423 (`Conversacion.tsx`, `Pendiente.tsx`, `IdeasProyecto.tsx`, `NotaDeIdea.tsx`, `ui/hoja.ts`) · T-427 (los nueve de `src/main/infra`) |
 | 4 | T-425 (los lugares de «Lo repetido, 5») |
-| 5 | T-422 (`ui/Cuadro.tsx` y las palabras de los 23) · T-426 (`AGENTS.md`, `docs/piezas-de-codigo.md` y una prueba nueva) |
+| 5 | T-428 (los lugares de «Lo repetido, 6») |
+| 6 | T-422 (`ui/Cuadro.tsx` y las palabras de los 23) · T-426 (`AGENTS.md`, `docs/piezas-de-codigo.md` y una prueba nueva) |
 
 ## Lo repetido
 Las rutas sin más son de `src/renderer/`; las secciones, de `src/renderer/secciones/`.
@@ -63,7 +66,7 @@ Las rutas sin más son de `src/renderer/`; las secciones, de `src/renderer/secci
 
 ### 2. Limpiar el mensaje de un error (T-418)
 **Dónde se limpia:** `marco/ajustes/Guias.tsx:154`, `marco/demo/CartelDemo.tsx:26`, `enlaces/CuadroBorrar.tsx:43`, `tienda/Publicar.tsx:36`, y para los plugins `src/main/plugins/pagina.ts:32`.
-**Dónde no (19 archivos):** `FinDemo`, `DescartarArchivo`, `ElegirArchivos`, `GuardadoAparte`, `IdeasProyecto`, `NotaDeIdea`, `PanelPlugin`, `Paralelo`, `QuedarmeConLaNube`, `Revision`, `SkillsProyecto`, `diseno/Diseno`, `proyecto/ejecutar.ts`, `EliminarProyecto`, `Enjambre`, `MenuTarjeta`, `NuevoProyecto`, `Tienda` y `tienda/instalar.ts`.
+**Dónde no (21 archivos):** `FinDemo`, `DescartarArchivo`, `ElegirArchivos`, `GuardadoAparte`, `IdeasProyecto`, `NotaDeIdea`, `PanelPlugin`, `Paralelo`, `QuedarmeConLaNube`, `Revision`, `SkillsProyecto`, `diseno/Diseno`, `proyecto/ejecutar.ts`, `EliminarProyecto`, `Enjambre`, `MenuTarjeta`, `NuevoProyecto`, `Tienda`, `tienda/instalar.ts`, `pendientes/Pendiente.tsx` (`:469` y `:491`) y `ParaRevisar`.
 **¿Tiene motivo?** No. **Cuál queda:** ninguna de las cuatro: se limpia una vez en `src/preload/index.ts`, por donde salen los 243 pedidos. La de los plugins queda, porque su página no pasa por ahí.
 
 ### 3. Pegar una imagen (T-423)
@@ -78,8 +81,8 @@ Las rutas sin más son de `src/renderer/`; las secciones, de `src/renderer/secci
 **¿Tiene motivo?** Dónde se guarda cada imagen, sí. Buscarla y leerla, no. **Cuál queda:** lo de Ideas (Q-189), en una función que usen los cuatro.
 
 ### 4. Correr git (T-427)
-**Dónde:** en `src/main/infra/`, `git.ts:51`, `copias.ts:46`, `sincronia.ts:35`, `github.ts:21`, `sin-armar.ts:24`, `armados.ts:165`, `numeros.ts:37` y `catalogo-tienda.ts:37`.
-**En qué se diferencian:** el tope de tiempo (lo tienen `copias`, `sincronia`, `github` y `catalogo-tienda`; los otros cuatro no), qué hacen si falla (error, nada o el código) y dónde corren (`github` y `numeros` no usan el hilo aparte).
+**Dónde:** en `src/main/infra/`, `git.ts:51`, `copias.ts:46`, `sincronia.ts:35`, `github.ts:21`, `sin-armar.ts:24`, `armados.ts:165`, `numeros.ts:37`, `catalogo-tienda.ts:37` y `privado-de-la-pc.ts:46` y `:60`.
+**En qué se diferencian:** el tope de tiempo (lo tienen `copias`, `sincronia`, `github` y `catalogo-tienda`; los otros cinco no), qué hacen si falla (error, nada o el código) y dónde corren (`github` y `numeros` no usan el hilo aparte, y `privado-de-la-pc` frena todo hasta que git contesta).
 **¿Tiene motivo?** Escribir, pedir la cuenta de GitHub o clonar necesitan opciones propias; no tener tope, no. **Cuál queda:** uno, a partir del de `copias.ts`, que devuelve el código y tiene tope.
 
 ### 5. Funciones chicas (T-425)
@@ -88,15 +91,22 @@ Las rutas sin más son de `src/renderer/`; las secciones, de `src/renderer/secci
 |---|---|---|
 | «1 archivo / 3 archivos» (`plural`) | 7: `Conversacion.tsx:635`, `ElegirArchivos.tsx:11`, `Git.tsx:46`, `GuardadoAparte.tsx:9`, `QuedarmeConLaNube.tsx:8`, `src/compartido/sincronia.ts:8`, `movil/src/pantallas/Conversacion.tsx:73` | una en `src/compartido/texto.ts` |
 | Quitar acentos | 18, casi todos en `src/main/core` y `src/compartido` (`plano` de `enlaces.ts:301` es el más completo). Unos además recortan o sacan símbolos: eso se conserva | `plano` |
-| Mayúscula inicial | unos 20, seis de ellos funciones con nombre (`Biblioteca.tsx:285`, `biblioteca/Publicar.tsx:122`, `Versiones.tsx:23`, `Conversacion.tsx:131`, `src/compartido/biblioteca.ts:328`, `movil/src/pantallas/AvanceSolo.tsx:12`) | una en `texto.ts` |
+| Mayúscula inicial | unos 20, siete de ellos funciones con nombre (`Biblioteca.tsx:285`, `biblioteca/Publicar.tsx:122`, `Versiones.tsx:23`, `Conversacion.tsx:131`, `src/compartido/biblioteca.ts:328`, `src/compartido/novedades.ts:80`, `movil/src/pantallas/AvanceSolo.tsx:12`) | una en `texto.ts` |
 | Cuenta atrás de un código | 2 iguales: `marco/ajustes/BajarLaApp.tsx:12` y `Celular.tsx:15` | una en `ui/tiempo.ts` |
 
-### 6. Repetido, pero no conviene tocarlo ahora
+### 6. Fechas y tamaños (T-428)
+**Los meses, en 9 archivos:** en `src/compartido/`, `biblioteca.ts:258` y `:400`, `captura-juego.ts:36`, `enlaces.ts:453`, `fechas.ts:23` y `tienda.ts:90`; en la ventana, `proyecto/Revision.tsx:25` y `ui/tiempo.ts:6`; en `movil/src/pantallas/`, `Diseno.tsx:10` e `Ideas.tsx:29`.
+**«Hoy, ayer, 5 nov», aparte en:** `diaCorto` (dos con el mismo nombre: `src/compartido/fechas.ts:34` y `captura-juego.ts:39`), `cuandoCambio` (`src/compartido/biblioteca.ts:241`), `fechaCorta` (`src/compartido/enlaces.ts:470` y `Conversacion.tsx:122`), `fechaComentario` (`Revision.tsx:28`), `cuandoFue` (`ui/tiempo.ts:25`) y `dia` (`movil/src/pantallas/Ideas.tsx:32`).
+**En qué se diferencian:** «sep» o «sept»; «hoy 14:32», «hoy, 9:02» u «hoy a las 09:50». **¿Tiene motivo?** Que unas lleven la hora y otras no, sí. La forma, no.
+**El tamaño de un archivo («3 MB»), en 5:** `Archivos.tsx:175`, `ui/Visor.tsx:52`, `marco/ajustes/BajarLaApp.tsx:19` (cuenta de a 1.000 y no de a 1.024), `src/compartido/tienda.ts:120` y `movil/src/apps.ts:23`.
+**Cuál queda:** `src/compartido/fechas.ts`, que ya usan la PC y el celular; el tamaño, en `src/compartido/texto.ts`.
+
+### 7. Repetido, pero no conviene tocarlo ahora
 - **Los dos menús** (`ui/Menu.tsx`, `ui/MenuContextual.tsx`): uno sale de un botón y el otro del clic derecho. Comparten el recorrido con las flechas (15 renglones); juntarlos no te cambia nada.
 - **Los buscadores** (`Biblioteca.tsx:219`, `Enlaces.tsx:480`, `BuscarArchivo` en `Archivos.tsx:291`): el de Enlaces además anota un enlace y el de Archivos abre una lista. La diferencia tiene motivo.
 - **Lo que se ve mientras carga:** la silueta es la misma pieza y cada sección dibuja la suya, con motivo. «Cargando…» tras medio segundo está hecho dos veces en `PanelPlugin.tsx` (363 y 479) y una en `Tienda.tsx:148`.
 - **Seguir una corrida de un script** (`Scripts.tsx:21`, `PanelPlugin.tsx:33`) e **iniciar sesión en Codex** (`marco/ajustes/Capacidades.tsx`, `marco/ajustes/Ia.tsx`): dos veces cada uno. Se juntan cuando alguno se toque.
-- **El logo o su inicial:** `Tarjeta.tsx:339`, `Marco.tsx:593`, tres en `Tienda.tsx` y dos en el celular. Son un renglón cada uno, con tamaños distintos.
+- **El logo o su inicial:** `Tarjeta.tsx:339`, `Marco.tsx:593`, tres en `Tienda.tsx`, `skills/Framework.tsx:33` y dos en el celular. Son un renglón cada uno, con tamaños distintos.
 - **El celular** usa los estilos, los íconos y varios textos de la PC, como tiene que ser. La cabecera con Volver está escrita en cada pantalla (`Diseno`, `Proyecto`, `Conversacion`, `Anteriores`, `AvanceSolo`, `Frentes`).
 - **El molde de `src/main/app/ideas.ts`** (leer, cambiar, guardar) está cinco veces, con mensajes propios.
 - **Los visores de imágenes** ya son uno solo (T-402).
@@ -110,7 +120,7 @@ Cada nombre se buscó en la app, el celular, la extensión, las herramientas, lo
 - **Dependencias:** ninguna sobra. `@openai/codex`, `@capacitor/android` y `@vitest/coverage-v8` parecen sueltas, pero se usan por su nombre o por comando.
 
 ## Lo lento
-**Cómo se midió:** la app armada (`pnpm build`), escondida, con el motor falso y 40 proyectos de muestra. Uno lleva los documentos de este repo y otro, 80 preguntas. `docs/evidencia/E-163/medir.ts <parte>` repite cada una; los números quedan en `docs/evidencia/E-163/datos/`. Los tiempos cambian con lo cargada que esté la PC: entre corridas, hasta un 50 %. Lo que vale es la forma en que crecen y las cuentas (lecturas, dibujos), que se repiten iguales.
+**Cómo se midió:** la app armada (`pnpm build`), escondida, con el motor falso y 40 proyectos de muestra. Uno lleva los documentos de este repo y otro, 80 preguntas. `docs/evidencia/E-163/medir.ts <parte>` repite cada una; los números quedan en `docs/evidencia/E-163/datos/`. Los tiempos cambian con lo cargada que esté la PC: entre corridas, hasta un 50 %, y las consultas a git, más (de 4,8 a 17,5 s). Lo que vale es la forma en que crecen y las cuentas de lecturas y dibujos: en `bandeja` y `conversacion` salen iguales; en `disco` varían un poco, porque dependen de cuántos avisos junta Iridium.
 
 | Qué (parte) | Resultado | ¿Está bien? |
 |---|---|---|
@@ -121,10 +131,10 @@ Cada nombre se buscó en la app, el celular, la extensión, las herramientas, lo
 | Cambiar de sección (`secciones`) | 26 a 123 ms la primera vez, hasta 102 después | sí |
 | Un mensaje en una conversación de 20, 200 y 500 turnos (`conversacion`) | 143, 391 y 881 ms de trabajo de la ventana; en otra corrida, 113, 333 y 726 | **no: crece con el largo** (T-417) |
 | Escribir en esa conversación (`conversacion`) | 5, 6 y 18 ms por letra | sí |
-| Con la app quieta 15 s, tras abrir todas las secciones (`disco`) | 6 consultas a git, 4,8 s de trabajo en total | **no** (T-419) |
+| Con la app quieta 15 s, tras abrir todas las secciones (`disco`) | 6 consultas a git, siempre; de 4,8 a 17,5 s de trabajo en total | **no** (T-419) |
 | Otro proyecto cambia 5 veces, con la Bandeja de 80 abierta (`bandeja`) | relee 5 veces, 1,6 MB, 8.630 piezas dibujadas de nuevo | **no** (T-420) |
-| Lo mismo, con Frentes también abierto (`disco`) | relee 10 veces, dos por cambio | **no** (T-420) |
-| Este proyecto cambia un documento 5 veces, con todas las secciones abiertas (`disco`) | 44 lecturas, 2,6 MB, 7.791 piezas dibujadas de nuevo | se releen también las secciones tapadas; ver «Lo dudoso» |
+| Lo mismo, con Frentes también abierto (`disco`) | relee 10 a 12 veces, dos por cambio | **no** (T-420) |
+| Este proyecto cambia un documento 5 veces, con todas las secciones abiertas (`disco`) | 38 a 44 lecturas, 2,4 a 2,6 MB, 5.600 a 7.800 piezas dibujadas de nuevo | se releen también las secciones tapadas; ver «Lo dudoso» |
 | Memoria de la ventana, 450 veces cambiando de proyecto y sección (`memoria`) | 14 MB a las 75 vueltas y 16 a las 450; los elementos, fijos en unos 2.200 | sí |
 | Memoria del proceso principal, 125 vueltas seguidas (`principal`) | sube a 183 MB mientras tiene lecturas en cola y vuelve sola a 37 a los 20 s de quedar quieta | sí |
 
@@ -146,7 +156,7 @@ Cada nombre se buscó en la app, el celular, la extensión, las herramientas, lo
 - **Las lecturas de Frentes se apilan.** Las de git y las de la Bandeja, si se piden de nuevo mientras corren, se comparten; las de Frentes no. Solo se notó con una prueba más rápida que una persona. Es un renglón: conviene sumarlo cuando se toque ese archivo.
 - **La primera lectura de los proyectos, 12 s.** Pasa solo sin lista guardada, y con 40 proyectos recién creados a la vez. No se sabe cuánto tarda en una PC nueva de verdad.
 - **Las secciones tapadas que se releen cuando cambia un documento.** Es lo que hace que estén al día al volver. Apagarlas ahorraría trabajo, pero al volver habría una espera. Conviene volver a medir después de T-419 y T-420.
-- **Juntar los dos menús, los buscadores y lo demás de «Lo repetido, 6»:** no hay nada que ganes hoy.
+- **Juntar los dos menús, los buscadores y lo demás de «Lo repetido, 7»:** no hay nada que ganes hoy.
 
 ## Lo que pareció una falla y no era
 - **La ventana parecía juntar elementos sin parar**, de 1.300 a 622.000. Era el medidor, que retenía cada pantalla que miraba (`waitForSelector` de Playwright devuelve el elemento y no lo suelta). Corregido, quedan fijos.

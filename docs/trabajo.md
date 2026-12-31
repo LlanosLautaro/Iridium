@@ -2305,7 +2305,7 @@ Cada mensaje vuelve a dibujar todos los anteriores, y el trabajo de la ventana c
 
 ## T-418 — Los errores se leen sin texto de máquina
 Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
-Cuando un pedido falla, 19 archivos de la ventana muestran «Error invoking remote method 'revision:eliminar': Error: R-1 ya no está» en vez de «R-1 ya no está». Otros cuatro lo limpian, cada uno con su copia. Limpiarlo una sola vez donde sale todo pedido (`src/preload`), sacar esas cuatro copias y sumar una prueba. La lista, en `modulos/pulido/auditoria.md` › Lo repetido, 2.
+Cuando un pedido falla, 21 archivos de la ventana muestran «Error invoking remote method 'revision:eliminar': Error: R-1 ya no está» en vez de «R-1 ya no está». Otros cuatro lo limpian, cada uno con su copia. Limpiarlo una sola vez donde sale todo pedido (`src/preload`), sacar esas cuatro copias y sumar una prueba. La lista, en `modulos/pulido/auditoria.md` › Lo repetido, 2.
 
 ## T-419 — Git se consulta una vez y a la vista
 Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
@@ -2341,4 +2341,8 @@ Para que no se repita: una tabla corta, `docs/piezas-de-codigo.md`, con «para e
 
 ## T-427 — Una lectura de git colgada se corta
 Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
-Correr git está hecho en 8 archivos, y los que leen (`git.ts`, `sin-armar.ts`, `armados.ts`, `numeros.ts`) no tienen tope de tiempo. Leído en el código, sin reproducirlo: si una lectura se cuelga, la sección Git de ese proyecto espera para siempre, porque las siguientes esperan a esa (`sinApilar`). Un solo `correrGit` en `src/main/infra`, con tope siempre y las opciones que hoy difieren con motivo (escribir, pedir la cuenta de GitHub, clonar) como parámetros.
+Correr git está hecho en 9 archivos, y los que leen (`git.ts`, `sin-armar.ts`, `armados.ts`, `numeros.ts`, `privado-de-la-pc.ts`) no tienen tope de tiempo. Leído en el código, sin reproducirlo: si una lectura se cuelga, la sección Git de ese proyecto espera para siempre, porque las siguientes esperan a esa (`sinApilar`). Un solo `correrGit` en `src/main/infra`, con tope siempre y las opciones que hoy difieren con motivo (escribir, pedir la cuenta de GitHub, clonar) como parámetros.
+
+## T-428 — Las fechas se escriben igual en todos lados
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Los nombres de los meses están escritos en 9 archivos y «hoy, ayer, 5 nov» se arma aparte en unas siete funciones, con diferencias que se ven: «sep» en el celular y «sept» en la PC, «hoy 14:32» en la Revisión y «hoy a las 14:32» en el resto. Llevarlas a `src/compartido/fechas.ts`, que ya usan la PC y el celular; lo mismo con el tamaño de un archivo («3 MB»), hecho en 5 lugares, a `src/compartido/texto.ts`. Los lugares, en `modulos/pulido/auditoria.md` › Lo repetido, 6.
