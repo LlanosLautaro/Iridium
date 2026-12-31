@@ -102,6 +102,11 @@ try {
   app.on('close', () => {
     cerrada = true
   })
+  // Lo último que dice V8 si se queda sin memoria.
+  app.process().stderr?.on('data', (d) => {
+    const x = String(d)
+    if (/OOM|out of memory|Scavenge|Mark-Compact|FATAL/i.test(x)) di(`V8: ${x.trim().slice(0, 900)}`)
+  })
   pid = await app.evaluate(() => process.pid)
   const leer = () => app.evaluate(() => globalThis.__t455)
   const win = await app.firstWindow()
@@ -186,7 +191,7 @@ try {
   di(cerrada ? 'LA APP SE CERRÓ SOLA' : 'falló')
   // El volcado que deja al caerse, para leer su motivo; no va al repo.
   if (cerrada && args.includes('--volcado')) {
-    await esperar(3000)
+    await esperar(15_000)
     for (const v of (await readdir(datos, { recursive: true })).filter((r) => r.endsWith('.dmp')))
       await cp(join(datos, v), join(resolve(de('--volcado')), basename(v)))
   }
