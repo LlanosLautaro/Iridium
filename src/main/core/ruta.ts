@@ -13,6 +13,8 @@ export type TamanoPaso = 'chico' | 'mediano' | 'grande'
 export interface PasoRuta {
   /** Lo que se muestra: sin los códigos. */
   texto: string
+  /** El nombre para mirarlo en Frentes: con los códigos que son parte de una frase, «después de T-7 y T-8» (T-398). */
+  entero: string
   marca: MarcaRuta
   /** Las `Q-n`, los `T-n` y la iteración (`MA-I1`) que nombra la línea. */
   preguntas: string[]
@@ -428,7 +430,11 @@ export function textoSinCodigos(texto: string): string {
     const quedan = sinMarcas.map((p) => p.replace(CODIGO, '').trim()).filter(Boolean)
     return ` (${quedan.join(', ')})`
   })
-  const limpio = sinParentesis
+  return sacarCodigos(sinParentesis)
+}
+
+function sacarCodigos(texto: string): string {
+  const limpio = texto
     .replace(CODIGO, '')
     .replace(/\(\s*\)/g, '')
     .replace(/\(\s*[,;·]\s*/g, '(')
@@ -440,11 +446,128 @@ export function textoSinCodigos(texto: string): string {
   return limpio.replace(/^:\s*(\S)/, (_, letra: string) => letra.toLocaleUpperCase('es'))
 }
 
+/**
+ * El paréntesis con que termina un paso, con los que tenga adentro. `desde`, dónde abre. Uno que no se cierra llega al
+ * final, si lleva marcas; si no, el que vale es el último que sí se cierra.
+ */
+function ultimoParentesis(plano: string): { desde: number; dentro: string; anidado: boolean } | null {
+  let nivel = 0
+  let desde = -1
+  let hasta = -1
+  let anidado = false
+  for (let i = 0; i < plano.length; i++) {
+    if (plano[i] === '(') {
+      if (nivel++ === 0) {
+        desde = i
+        hasta = -1
+        anidado = false
+      } else anidado = true
+    } else if (plano[i] === ')' && nivel > 0 && --nivel === 0) hasta = i
+  }
+  if (desde < 0 || (hasta >= 0 && plano.slice(hasta + 1).trim())) return null
+  const cerrado = finalDe(plano)
+  const dentro = plano.slice(desde + 1, hasta < 0 ? undefined : hasta)
+  if (
+    hasta < 0 &&
+    (!anidado || cerrado?.palabras.some((p) => MARCA.test(p)) || marcasSueltas(dentro).length === 0)
+  )
+    return cerrado && { desde: plano.lastIndexOf('('), dentro: cerrado.dentro, anidado: false }
+  return { desde, dentro, anidado }
+}
+
+/** Las partes de un paréntesis, sin cortar las de los que tenga adentro. */
+function partesDe(dentro: string): string[] {
+  const partes = ['']
+  let nivel = 0
+  for (const c of dentro) {
+    if (c === '(') nivel++
+    else if (c === ')') nivel--
+    if (nivel <= 0 && /[,;·]/.test(c)) partes.push('')
+    else partes[partes.length - 1] += c
+  }
+  return partes.map((p) => p.trim()).filter(Boolean)
+}
+
+const sinAdentro = (t: string): string => {
+  const r = t.replace(/\([^()]*\)/g, ' ')
+  return r === t ? t.replace(/\(.*$/, ' ') : sinAdentro(r)
+}
+
+const marcasSueltas = (dentro: string): string[] =>
+  partesDe(dentro)
+    .map((p) => sinAdentro(p).trim())
+    .filter((p) => esSuelta(p) || /^depende\s/.test(p))
+    .flatMap((p) => p.split(/\s+/).filter((x) => MARCA.test(x)))
+
+/**
+ * Un paso con un paréntesis dentro del de las marcas (T-398): `marcasDe` no las encuentra. Dice cuáles pierde y cómo
+ * escribirlo; null si no pierde ninguna. No se leen igual: eso cambiaría lo que toma el avance solo.
+ */
+export function marcasPerdidas(texto: string): { marcas: string[]; bien: string } | null {
+  const plano = textoPlano(texto)
+  const final = ultimoParentesis(plano)
+  if (!final?.anidado || finalDe(plano)?.palabras.some((p) => MARCA.test(p))) return null
+  const { dentro } = final
+  const marcas = marcasSueltas(dentro)
+  if (marcas.length > 0) {
+    const conComillas = `(${dentro.replace(/\(/g, '«').replace(/\)/g, '»')})`
+    const leidas = marcasDe(conComillas)
+    const igual =
+      leidas.tamanos.length === marcas.filter((m) => m !== 'sola' && m !== 'depende').length &&
+      leidas.sola === marcas.includes('sola') &&
+      leidas.depende === marcas.includes('depende')
+    // Si lo de adentro nombra una marca («el grande del medio»), entre comillas se leería: va sin eso.
+    const sinEso = `(${sinAdentro(dentro)
+      .replace(/\s+/g, ' ')
+      .replace(/\s+([,;·])/g, '$1')
+      .trim()})`
+    return { marcas, bien: igual ? conComillas : sinEso }
+  }
+  // Las marcas en el de adentro, al final: «(después de T-7 (chico, depende))».
+  const adentro = ultimoParentesis(dentro)
+  if (!adentro || adentro.anidado) return null
+  const partes = partesDe(adentro.dentro)
+  const suyas = marcasSueltas(adentro.dentro)
+  // Una sola palabra, «(la versión (grande))», es texto.
+  if (suyas.length === 0 || partes.length < 2) return null
+  return { marcas: suyas, bien: `(${adentro.dentro.trim()}; ${dentro.slice(0, adentro.desde).trim()})` }
+}
+
+/**
+ * El nombre de un paso para mirarlo en Frentes (T-398): sin las marcas ni los códigos sueltos, pero con los que son parte
+ * de lo que dice. `textoSinCodigos` los saca todos y deja «(después de y)»; ese lo usa el avance solo para reconocerlo.
+ */
+export function textoEntero(crudo: string): string {
+  const plano = textoPlano(crudo)
+  const final = ultimoParentesis(plano)
+  const nombre = final ? plano.slice(0, final.desde).trim() : plano
+  // Lo que espera, dicho en el nombre: «La torre, después de T-8 (chico, depende)».
+  const espera = marcasDe(crudo).depende ? ESPERA_EN_EL_NOMBRE.exec(nombre) : null
+  const limpio = espera
+    ? `${sacarCodigos(nombre.slice(0, espera.index))} ${nombre.slice(espera.index).trim()}`
+    : sacarCodigos(nombre)
+  if (!final) return limpio
+  const quedan: string[] = []
+  let trasDepende = false
+  let conPalabras = false
+  for (const p of partesDe(final.dentro)) {
+    if (MARCA.test(p)) trasDepende ||= p === 'depende'
+    else if (!esSuelta(p)) {
+      quedan.push(p)
+      conPalabras = true
+    }
+    // «después de T-7, T-8 y T-9»: los que siguen a uno nombrado son de la misma frase.
+    else if (trasDepende || quedan.at(-1)?.match(CODIGO)) quedan.push(p)
+  }
+  return conPalabras ? `${limpio} (${quedan.join(', ')})`.trim() : limpio
+}
+
 function paso(linea: number, marca: MarcaRuta, crudo: string): PasoRuta {
   const codigos = textoPlano(crudo).match(CODIGO) ?? []
   const { tamano, sola, depende } = marcasDe(crudo)
   return {
     texto: textoSinCodigos(crudo) || textoPlano(crudo).trim(),
+    entero: textoEntero(crudo) || textoPlano(crudo).trim(),
     marca,
     preguntas: codigos.filter((c) => c.startsWith('Q-')),
     trabajo: codigos.filter((c) => c.startsWith('T-')),

@@ -233,6 +233,14 @@ Los criterios, los del encargo, escritos antes de construir:
 - **Para quien escriba una prueba con algo de fondo:** el `estado.md` de muestra lleva su fecha; sin ella el control le pide a la IA de mentira que lo corrija, y eso corta lo que había dejado de fondo.
 - **Verificado:** con la app abierta, las 13 de `t391-espera-programa`, `t395-de-fondo` y `pa25-pestanas`. Con el último arreglo, los tipos, el lint y la suite entera (3886 pruebas); la de los 300 proyectos falló por tiempo con la PC cargada y pasó al repetirla sola.
 
+### T-398 — El paréntesis que borra las marcas de un paso (2026-12-31, E-153)
+Los criterios, los del encargo, escritos antes de construir:
+- Un paso por hacer con un paréntesis dentro del de las marcas, «Paso (chico, depende; después de T-7 (el plano) y T-8)», sale marcado por el control de formatos una sola vez, con su archivo, su línea y cómo escribirlo bien. Escrito como dice el aviso, ya no se marca y el paso recupera sus marcas.
+- Un paréntesis en el texto del paso, fuera del de las marcas, no se marca. Un paso ya hecho o descartado, tampoco.
+- El control corrido sobre las rutas de este repo no trae avisos de más.
+- En Frentes, el nombre de un paso que nombra otros trabajos en lo que espera se lee entero: ni «Paso 1 (después de y)» ni palabras sueltas.
+- El avance solo toma los mismos pasos que antes.
+
 ### T-396 — La ruedita verde de un encargo que espera (2026-12-30, E-129)
 Los criterios, los del encargo, escritos antes de construir:
 - En Frentes, al abrir un frente cuyo encargo solo espera que termine un programa lanzado con `correr`, su parte («Prepararlo en su copia» u otra) lleva el reloj gris y no hay ninguna ruedita verde.
