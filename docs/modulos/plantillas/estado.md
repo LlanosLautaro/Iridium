@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
-**PL-I34 hecha (2026-12-31, T-372, D-475, encargo E-184):** las entradas de la Biblioteca salieron del repositorio. Tu Biblioteca está en GitHub (con la 1.20.165, 121 archivos) y traía todo lo que había acá. Desde ahora Iridium se arma con lo último que publicaste: el único original es tu carpeta. Lo que se guardó después de publicar llega a tu otra PC cuando vuelvas a tocar Publicar. Informe, `evidencia/E-184.md`.
+**PL-I34, falta comprobarla (2026-12-31, T-372, D-475, encargo E-184):** las entradas de la Biblioteca salieron del repositorio. Tu Biblioteca está en GitHub (con la 1.20.165, 121 archivos) y traía todo lo que había acá. Desde ahora Iridium se arma con lo último que publicaste: el único original es tu carpeta. Lo que se guardó después de publicar llega a tu otra PC cuando vuelvas a tocar Publicar. Faltan las pruebas enteras y el evaluador.
 
 **PL-I33 hecha (2026-12-31, T-433, R-251, encargo E-179):** en la PC desde la que publicas, «Hay una versión nueva» no sale más. Tu carpeta es la oficial: lo que trae Iridium o lo publicado nunca reemplaza ni borra una entrada, y solo suma una que no tuviste nunca. Las que esperaban dejan de esperar al abrir, con su texto guardado. En otra PC todo sigue igual (D-470). Informe, `evidencia/T-433.md`.
 
@@ -158,6 +158,7 @@
 - [x] Mencionar uno o varios estilos de la Biblioteca en el chat de un proyecto, para que la IA los tenga a mano (T-318, PL-I31, D-463; lo miras en Q-594)
 - [x] Pasar a tu Biblioteca lo que estaba solo en el repositorio, y que la prueba de las entradas parecidas tenga su muestra (T-372, PL-I32)
 - [x] Sacar del repo las entradas que trae la app (T-372, PL-I34, D-475)
+- [ ] Comprobar lo de sacar las entradas del repositorio: todas las pruebas, una versión armada que se abre con la carpeta nueva y el evaluador (T-372, PL-I34, chico, sola)
 - [x] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, PL-I27)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
@@ -214,7 +215,7 @@
 | PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | hecho |
 | PL-I32 | Lo que estaba solo en el repositorio, a la Biblioteca (T-372, E-167) | hecho |
 | PL-I33 | En la PC que publica, la carpeta manda (T-433, E-179) | hecho |
-| PL-I34 | Las entradas salen del repositorio (T-372, E-184) | hecho |
+| PL-I34 | Las entradas salen del repositorio (T-372, E-184) | en curso |
 
 ## Log de iteraciones
 ### PL-I33 — En la PC que publica, la carpeta manda (T-433, R-251, E-179)
@@ -770,5 +771,5 @@ Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proye
 Ninguna.
 
 ## Próximo paso
-La biblioteca aparte (T-372) quedó entera: no queda ningún paso en la ruta. Una entrada nueva o corregida entra con `biblioteca_guardar`; en el repositorio no hay entradas (D-475). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`: antes de armar, se guarda y el usuario toca Publicar.
+Terminar de comprobar PL-I34 (T-372): todas las pruebas, una versión armada que se abre con la carpeta nueva y el evaluador, con los criterios de su log. Con eso, T-372 pasa a hecho. Una entrada nueva o corregida entra con `biblioteca_guardar`; en el repositorio no hay entradas (D-475). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`: antes de armar, se guarda y el usuario toca Publicar.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372; D-450 a D-452.
