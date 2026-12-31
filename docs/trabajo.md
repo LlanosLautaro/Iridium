@@ -2388,6 +2388,7 @@ Quien pide la carpeta y las pruebas juntas puede esperar horas: E-173 pidió el 
 ## T-439 — En Frentes, el ícono de los que esperan
 Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: R-252
 En la lista de Frentes, el que trabaja lleva su ícono y los que esperan no llevan ninguno: «mostrar el icono de espera en las que estén en espera». Además, que al pasar el mouse se entienda que la IA no está corriendo ni gasta: espera Iridium, y la despierta cuando toca.
+Lo hace E-190 junto con T-440: E-187, que lo hacía aparte, se canceló en Q-602 y no entró a la app.
 
 ## T-440 — Una marca distinta para cada espera
 Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
