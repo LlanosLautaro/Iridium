@@ -306,18 +306,52 @@ export function documentoCitado(
   return null
 }
 
+/** Un nombre entre comillas (o en negrita, o como código) al empezar: `«Jugar el borrador»`. */
+const ENTRE_COMILLAS = /^(?:«([^«»]+)»|“([^“”]+)”|"([^"]+)"|\*\*([^*]+)\*\*|`([^`]+)`)/
+
+/** El nombre entre comillas con el que empieza un texto, y lo que ocupa con ellas; null si no empieza así. */
+export function nombreEntreComillas(resto: string): { nombre: string; largo: number } | null {
+  const m = ENTRE_COMILLAS.exec(resto)
+  const nombre = m?.slice(1).find((x) => x !== undefined)
+  return m && nombre ? { nombre: nombre.replace(/\s+/g, ' ').trim(), largo: m[0].length } : null
+}
+
+/** Un título sin su aclaración final entre paréntesis (R-169). */
+export const sinAclaracion = (titulo: string) => titulo.replace(/\s*\([^()]*\)\s*$/, '')
+
+/** El comienzo de un título, hasta su primer corte: `Etapa 3. Aguantar la noche` → `Etapa 3`; null si no tiene. */
+const comienzoDe = (titulo: string) => /^(.*?\S)(?:[.:]\s|\s[—–-]\s)/.exec(titulo)?.[1] ?? null
+
+/** El único título que se llama así: entero, sin su aclaración o, si no, por su comienzo (T-400). */
+function tituloLlamado(nombre: string, encabezados: readonly Encabezado[]): Encabezado | null {
+  const n = nombre.toLowerCase()
+  const entero = encabezados.find((e) => [e.texto, sinAclaracion(e.texto)].some((t) => t.toLowerCase() === n))
+  if (entero) return entero
+  const cortados = encabezados.filter((e) => comienzoDe(e.texto)?.toLowerCase() === n)
+  if (cortados.length > 0) return cortados.length === 1 ? (cortados[0] ?? null) : null
+  if (n.length < 3) return null
+  const empiezan = encabezados.filter(
+    (e) => e.texto.toLowerCase().startsWith(n) && !/[\p{L}\p{N}]/u.test(e.texto.charAt(n.length)),
+  )
+  return empiezan.length === 1 ? (empiezan[0] ?? null) : null
+}
+
 /** Título del documento citado que coincide con el texto más largo posible después de ›. */
 export function seccionCitada(
   resto: string,
   encabezados: Encabezado[],
 ): { ancla: string; texto: string } | null {
+  const comillas = nombreEntreComillas(resto)
+  if (comillas) {
+    const e = tituloLlamado(comillas.nombre, encabezados)
+    if (e) return { ancla: e.ancla, texto: resto.slice(0, comillas.largo) }
+  }
   let mejor: { ancla: string; texto: string } | null = null
   const minus = resto.toLowerCase()
   for (const e of encabezados) {
     // Un título con una aclaración al final (`## La marca de internet (`investigacion.md` › punto 6)`) se cita
     // por su nombre, sin ella (R-169).
-    const sinAclaracion = e.texto.replace(/\s*\([^()]*\)\s*$/, '')
-    for (const t of new Set([e.texto, sinAclaracion])) {
+    for (const t of new Set([e.texto, sinAclaracion(e.texto)])) {
       if (t === '' || !minus.startsWith(t.toLowerCase())) continue
       if (/[\p{L}\p{N}]/u.test(resto.charAt(t.length))) continue
       if (!mejor || t.length > mejor.texto.length) mejor = { ancla: e.ancla, texto: resto.slice(0, t.length) }
@@ -330,6 +364,17 @@ export function seccionCitada(
     const codigo = normalizarCodigo(m[1], m[2])
     const e = encabezados.find((x) => x.codigo === codigo)
     if (e) return { ancla: e.ancla, texto: m[0] }
+  }
+  // `diseno.md › Etapa 3`, con el título «Etapa 3. Aguantar la noche»: su comienzo, si es el de uno solo (T-400).
+  // Lo citado hasta el primer signo («Log.» por «Log de iteraciones») o, si la frase sigue, hasta el corte del título.
+  const frase = (/^[^.,;:()\n]+/.exec(resto)?.[0] ?? '').trimEnd()
+  const comienzos = encabezados
+    .flatMap((e) => comienzoDe(e.texto) ?? [])
+    .filter((c) => minus.startsWith(c.toLowerCase()) && !/^[.,]?[\p{L}\p{N}]/u.test(resto.slice(c.length)))
+    .sort((a, b) => b.length - a.length)
+  for (const c of [frase, ...comienzos.slice(0, 1)]) {
+    const e = c === '' ? null : tituloLlamado(c, encabezados)
+    if (e) return { ancla: e.ancla, texto: resto.slice(0, c.length) }
   }
   return null
 }
