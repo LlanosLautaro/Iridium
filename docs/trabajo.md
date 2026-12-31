@@ -2454,3 +2454,7 @@ Mirado el 2026-12-31 a las 18:27: Iridium escucha en 127.0.0.1:47321 desde que s
 ## T-455 — Iridium se cierra solo por falta de memoria
 Estado: pendiente · Frente: Revisión de la app · Fecha: 2026-12-31
 El 2026-12-31 a las 18:20:11 el proceso principal se cayó por falta de memoria de JavaScript («MarkCompactCollector: young object promotion failed», volcado 7ba401c6), con cinco frentes trabajando. La misma falla está en el volcado del 2026-12-27 a las 13:54 (0ea7922c). En los dos, 1,3 a 1,4 GB eran objetos grandes, de 1,7 a 1,9 GB usados. Falta encontrar qué los llena.
+
+## T-459 — Que las IA no llenen el disco C
+Estado: pendiente · Fecha: 2026-12-31 · Origen: T-407 · Tamaño: mediano
+El 2026-12-31 el usuario avisó que C se llenaba: 22 GB libres de 446. Temp tenía 43,5 GB en 6827 entradas, 38,7 sin cambios hace más de un día: capturas y copias que dejan las IA y sus evaluadores (`dxjuego` 9,7, `luz_*` unos 17, 686 `playwright-artifacts`). La papelera está bien: 191 GB aparentes, unos 19 reales por los enlaces. Las copias en paralelo no tienen tope: 25,3 GB las de un juego (21,5 una sola) y 11,1 reales las de Iridium. Falta: que cada conversación tenga su carpeta temporal y Iridium la borre al terminar, que avise cuando quede poco lugar y diga qué ocupa, y ver si copias y papelera pueden ir en el disco del proyecto (los enlaces piden que estén en el mismo).
