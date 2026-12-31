@@ -120,6 +120,7 @@
   - [x] Mirar en tu celular si se entiende qué trabaja (Q-581, chico)
 - [ ] Que el celular avise del archivo de respuesta que no cuenta, y no lo pise sin preguntar (T-338, chico, sola)
 - [ ] Los comandos del chat plegados al terminar la respuesta, como en la PC (T-350, chico, sola)
+- [ ] Pedir el informe de avance desde el celular, con de cuándo es el último (T-450, chico, sola)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 - [ ] Registrar la app con tu cuenta de Google (T-331, chico, depende; cuando la verificación de Android llegue a Argentina, en 2027)
 - [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543, chico)

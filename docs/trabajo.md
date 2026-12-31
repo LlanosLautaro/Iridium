@@ -2422,6 +2422,7 @@ Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditor�
 Estado: pendiente · Idea: IA · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
 El evaluador es el 35 % del gasto de los encargos y casi siempre usa el modelo grande. Probar uno más chico en diez encargos chicos, contra el grande, y contar qué deja pasar antes de decidir.
 Comentario el 2026-12-31: podemos usar sonnet, el más nuevo es bastante capaz, solo ajustar el modo de razonamiento para las pruebas, creo que podemos conseguir un buen resultado a bajo costo
+Respuesta el 2026-12-31: sí, la medición se hace con el Sonnet más nuevo y con más de un nivel de razonamiento, en los mismos diez encargos y contra el modelo grande; con lo que deje pasar y lo que cueste cada nivel, se elige.
 
 ## T-448 — Usar la memoria completa en auditorías profundas
 Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-12-31
@@ -2430,3 +2431,7 @@ Evaluada el 2026-12-31: chica, del frente Paridad, y va directo a hacerse. El l�
 ## T-449 — Que un tropiezo al armar se reintente solo
 Estado: pendiente · Fecha: 2026-12-31 · Origen: aviso del usuario en el chat (2026-12-31) · Tamaño: chico, sola
 El 2026-12-31 a las 14:48 no se armó la versión nueva: el programa que convierte el ícono (`icon-tool.js`, de electron-builder) se cayó al cerrarse (3221225477), con el ícono ya hecho. Repetido 12 veces, salió bien las 12. Iridium no reintenta un commit que falló hasta que llegue otro. Que vuelva a probar una vez si la falla es de un programa que se cayó y no del código, y dejar el `.ico` ya hecho para no convertirlo en cada armado.
+
+## T-450 — Pedir el informe de avance desde el celular
+Estado: pendiente · Frente: Android · Fecha: 2026-12-31 · Origen: aviso del usuario en el chat (2026-12-31)
+El usuario pidió el informe desde el celular y el botón «Pedir informe» del chat (T-389, D-441) no está ahí. Sumarlo al chat del proyecto en la app, con de cuándo es el último y si hay novedades. Mientras tanto, pedirlo escribiendo sirve igual. Va después de E-155, que cambia la misma pantalla.
