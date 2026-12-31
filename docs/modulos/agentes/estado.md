@@ -43,6 +43,10 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - [-] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista
 - [ ] El teléfono emulado para probar las apps de Android de tus otros proyectos (T-323, mediano, sola)
 - [ ] Que los guiones y las pruebas que abren Iridium lo cierren siempre y tengan un tope de tiempo (T-432, mediano, sola)
+- [ ] Que la IA resuma su conversación antes de llamar al evaluador, y no a mitad del trabajo (T-444, chico, sola)
+- [ ] Que la segunda vuelta del evaluador sea solo cuando hace falta (T-446, D-480, chico, sola)
+- [ ] Que un frente arranque solo con las skills y los conectores de su trabajo (T-445, mediano, sola)
+- [ ] Medir a Sonnet, ajustando cuánto razona, como evaluador de los encargos chicos (T-447, mediano, depende; después de medir T-444 y T-446)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

@@ -205,8 +205,10 @@ export type EsperaVersion = { espera: number } | { sigueHasta: number } | null
  */
 export function esperarVersion(
   antes: EsperaVersion,
-  d: { enCamino: boolean; enCursoSuyos: number; ahora: number },
+  d: { enCamino: boolean; enCursoSuyos: number; ahora: number; porEntrar?: boolean },
 ): EsperaVersion {
+  // Ya esperó su plazo (T-430): el avance se queda quieto, y el límite lo pone Actualizar.
+  if (d.porEntrar) return antes && 'espera' in antes ? antes : { espera: d.ahora }
   if (!d.enCamino) return null
   if (antes && 'sigueHasta' in antes) return d.ahora < antes.sigueHasta ? antes : { espera: d.ahora }
   if (!antes || d.enCursoSuyos > 0) return { espera: d.ahora }

@@ -59,6 +59,8 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Frentes · una app, con su hito | Mapa y Frentes | pantallas/hilos-hito.html | — |
 | Frentes · una app espera tu visto bueno | Mapa y Frentes | pantallas/hilos-visto-bueno.html | — |
 | Frentes · una app en operación | Mapa y Frentes | pantallas/hilos-operacion.html | — |
+| Frentes · quién trabaja y qué está en la fila | Mapa y Frentes | pantallas/esperas.html | — |
+| Frentes · la fila, cada uno en su pestaña | Mapa y Frentes | pantallas/esperas-b.html | — |
 | Diseño | Diseño | pantallas/diseno.html | 2026-12-21 00:00 |
 | Diseño › una maqueta grande | Diseño | pantallas/diseno-grande.html | 2026-12-21 00:00 |
 | Diseño › Sistema | Diseño | pantallas/diseno-sistema.html | 2026-12-21 00:00 |

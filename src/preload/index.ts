@@ -1,7 +1,7 @@
 // El puente seguro: la única API que ve la ventana (`window.iridium`). No expone nada de Node ni de Electron.
 
 import { contextBridge, ipcRenderer, webFrame, webUtils } from 'electron'
-import type { VersionQueNoSalio } from '../compartido/actualizar'
+import type { EntradaVista, VersionQueNoSalio } from '../compartido/actualizar'
 import type { EstadoCelular } from '../compartido/celular'
 import type { ConsolaVista, PedidoCierre, SalidaConsola } from '../compartido/consolas'
 import type { EstadoDemo } from '../compartido/demo'
@@ -139,6 +139,9 @@ const api: ApiIridium = {
   noSalio: () => pedir(CANALES.noSalio),
   alCambiarNoSalio: (f) => escuchar<VersionQueNoSalio | null>(CANALES.noSalioCambio, f),
   noSalioVisto: (version) => pedir(CANALES.noSalioVisto, version),
+  entrada: () => pedir(CANALES.entrada),
+  alCambiarEntrada: (f) => escuchar<EntradaVista | null>(CANALES.entradaCambio, f),
+  entradaVisto: () => pedir(CANALES.entradaVisto),
   sinArmar: () => pedir(CANALES.sinArmar),
   alCambiarSinArmar: (f) => escuchar<SinArmar>(CANALES.sinArmarCambio, f),
   turnoPc: () => pedir(CANALES.turnoPc),

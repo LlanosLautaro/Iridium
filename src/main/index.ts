@@ -953,7 +953,8 @@ function crearVentana(puente: Puente, guardada: VentanaGuardada | null, deFondo:
   v.on('close', (e) => {
     guardarVentana(v)
     if (cerrarSinPreguntar) return
-    const trabajando = puente.enMarcha()
+    // Al reiniciar, los programas de los encargos siguen solos y se retoman (T-430): no hay nada que preguntar.
+    const trabajando = puente.enMarcha(reiniciar)
     const corriendo = consolas.corriendo()
     if (trabajando.length === 0 && corriendo === 0) return
     e.preventDefault()
@@ -1366,6 +1367,23 @@ if (pasarALaInstalada) {
       vistos: new ArchivoVistos(join(carpetaDatos, 'diseno.json')),
       papeleraDiseno,
       abiertosDiseno: new ArchivoAbiertos(join(carpetaDatos, 'diseno-abiertos.json')),
+      // Actualizar solo (T-430): nunca pregunta. Se mira justo antes de cerrar, sin nada en el medio.
+      reiniciarSolo: async (enjambre) => {
+        const deFondo = !!ventana && !ventana.isFocused() && !oculta
+        const antes = (await config.leer()).reinicioSolo
+        await config.guardar({
+          abrirDeFondo: deFondo ? Date.now() : null,
+          reinicioSolo: { cuando: Date.now(), enjambre },
+        })
+        if (!ventana || puente.enMarcha(true).length > 0 || consolas.corriendo() > 0) {
+          await config.guardar({ abrirDeFondo: null, reinicioSolo: antes }).catch(() => {})
+          return false
+        }
+        reiniciar = true
+        cerrarSinPreguntar = true
+        ventana.close()
+        return true
+      },
       reiniciarAhora: () => {
         reiniciar = true
         // Sin Iridium al frente (Actualizar solo, T-67), la versión nueva abre minimizada.

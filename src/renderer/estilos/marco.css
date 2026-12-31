@@ -398,6 +398,16 @@
 .estado-barra .motivo {
   color: var(--texto-3);
 }
+/* Se achica solo si no entra: el nombre de lo que falta va al final. */
+.estado-barra .actualizar-it {
+  min-width: 0;
+}
+.estado-barra .motivo.espera {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* Git no pudo juntar lo de las dos PC (D-222): el número en naranja, como el punto que frena. */
 .act > .cifra-act.ambar {
   color: var(--espera);

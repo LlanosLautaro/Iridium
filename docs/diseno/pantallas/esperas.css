@@ -1,0 +1,20 @@
+/* Quién trabaja de verdad y qué está en la fila (la auditoría de las esperas, modulos/paralelo/auditoria-esperas.md). Lo único que gira es
+   una IA encendida; un programa, su ícono quieto y sus minutos; la fila, su número. Pasa a piezas.css al construirla. */
+.es-num { font: var(--estilo-meta); font-variant-numeric: tabular-nums; color: var(--texto-3); }
+/* La fila empieza siempre en su renglón, para que no se mezcle con lo que trabaja. */
+.pestanas-chat .es-corte { flex-basis: 100%; height: 0; border-top: 1px solid var(--borde-suave); }
+.pch.en-fila { color: var(--texto-3); }
+.pch-lugar.es-ancho { width: auto; }
+.pch-lugar.es-min { display: inline-flex; width: auto; gap: 3px; }
+.es-boton-fila { align-self: center; margin-left: var(--esp-1); }
+.barra-proyectos .ruedita { color: var(--bien); }
+.barra-proyectos .es-num { margin-left: 2px; }
+.estado-barra .senal .ic.ruedita { animation: hl-gira 1.4s linear infinite; }
+.estado-barra .es-quieto { color: var(--texto-3); }
+.es-turno { display: flex; flex-direction: column; gap: 2px; margin-top: calc(-1 * var(--esp-1)); font: var(--estilo-meta); color: var(--texto-3); }
+.es-avance { height: 3px; max-width: 260px; margin-top: 6px; border-radius: var(--radio-pildora); background: var(--borde-fuerte); overflow: hidden; }
+.es-avance > span { display: block; height: 100%; background: var(--texto-2); }
+.hl-enc .es-mover { display: flex; }
+#menu-fila { min-width: 300px; }
+#menu-fila .titulo-fila { display: flex; gap: var(--esp-2); }
+@media (prefers-reduced-motion: reduce) { .estado-barra .senal .ic.ruedita { animation: none; } }
