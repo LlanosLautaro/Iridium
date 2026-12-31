@@ -2175,6 +2175,8 @@ export class Encargos {
     const revisado = await this.revisarCierre(c.carpeta, args)
     if ('mal' in revisado) return no(`Todavía no se cierra. ${revisado.mal.join('. ')}.`)
     const probar = await this.d.paralelo.traerParaProbar(c)
+    if (probar.repetidos.length)
+      return no(`Todavía no: ${comoSacarRepetidos(probar.documentos, probar.repetidos, c.base)}.`)
     if (probar.archivos.length) {
       const que = porProbar(probar, c.base, 'vuelve a cerrar el encargo')
       return no(`Todavía no: ${que}.`)

@@ -374,6 +374,7 @@
 | D-459 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 | D-461 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 | D-464 | 2026-12-31 | En paralelo | 10 (T-387) | Entregar una carpeta suma y cambia; se borra solo lo que se nombra, y lo que se arma en el proyecto se dice aparte | vigente |
+| D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 
 ---
 
@@ -8243,3 +8244,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Que falte un archivo en la copia es lo normal, porque nadie trae 7 GB para cambiar uno, así que no puede significar «bórralo». Y guardar lo que no se toca llenaba la papelera sin proteger nada.
 
 **Consecuencias:** Lo que un frente cambie a mano o con el motor en una carpeta que entrega, y no venga de su copia, ya no queda guardado antes: para eso se nombra en `cambia`, que se sigue guardando entero. De lo que va en `arma` no hay vuelta atrás, así que ahí va solo lo que se vuelve a armar. Dos encargos que arman lo mismo van de a uno.
+
+## D-465 — Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-385
+- **Estado:** vigente
+
+**Contexto:** `decisiones.md` y `trabajo.md` se juntan sumando (D-254). Con final de línea de Windows en un lado y de Unix en el otro, ninguna línea coincidía y la lista quedaba entera dos veces, sin que nada lo frenara.
+
+**Opciones consideradas:**
+1. Fijar el final de línea del proyecto o la configuración de su git: cambia archivos del usuario que nadie pidió tocar
+2. Pedirle a git que ignore el final de línea en todo el merge: alcanza a los demás archivos y deja la lista con los dos finales mezclados
+3. Unir Iridium esos dos documentos cuando el final de línea no coincide, y revisar los códigos siempre: es más código, pero no toca nada más
+
+**Decisión:** Cuando los dos lados cambiaron uno de esos documentos y el final de línea no coincide, Iridium lo une sin mirarlo y deja el que usa el proyecto. Antes de traer lo del proyecto a la copia y antes de llevar la copia al proyecto, cuenta los códigos: si alguno quedaría repetido más veces que antes, no junta nada, nombra los códigos y le dice a la IA de la copia cómo seguir. Un merge a mano también se revisa al entrar.
+
+**Motivo:** Una lista repetida no choca para git, así que entra callada y después cuesta separarla. Frenarla antes deja el arreglo en la copia, donde está quien sabe qué escribió.
+
+**Consecuencias:** Dos IA que usaron el mismo número para cosas distintas ya no se juntan hasta que una lo cambie: antes entraba y lo marcaba el control. Si se suma otro documento a los que se juntan sumando, hay que decir cómo se cuentan sus códigos. Los merges a mano que Iridium pide llevan `-Xignore-cr-at-eol`.
