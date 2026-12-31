@@ -414,7 +414,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
   })
 
   /** E-3 corre pruebas; detrás esperan E-1, con la carpeta y las pruebas, y E-2, solo con las pruebas (T-438). */
-  const filaDeTres = async () => {
+  const filaDeTres = async (siguen: string[] = []) => {
     m.ahora = 0
     for (const f of ['armas', 'mapa', 'sonido']) await m.usar(m.alfa, 'encargo', pedido(f))
     const [c1, c2, c3] = [await m.copiaDe('E-1'), await m.copiaDe('E-2'), await m.copiaDe('E-3')]
@@ -423,7 +423,12 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     await m.usar(c1, 'correr', { orden: 'uno.bat', con: 'pruebas', carpeta: true })
     m.ahora++
     await m.usar(c2, 'correr', { orden: 'dos.bat', con: 'pruebas' })
-    for (const c of [c1, c2, c3]) await m.termina(c)
+    for (const [id, c] of [
+      ['E-1', c1],
+      ['E-2', c2],
+      ['E-3', c3],
+    ] as const)
+      if (!siguen.includes(id)) await m.termina(c)
     return [c1, c2] as const
   }
   const terminaPrograma = async (pid: number) => {
@@ -546,6 +551,27 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     await m.encargos.mirar()
     await corre('uno.bat')
     await terminaPrograma(101)
+    await corre('dos.bat')
+  })
+
+  it('si su propia IA todavía responde al liberarse las pruebas, se le guardan hasta 5 minutos (T-438)', async () => {
+    const [c1] = await filaDeTres(['E-1'])
+    await terminaPrograma(100)
+    await m.encargos.mirar()
+    expect(await corrieron()).toEqual(['tres.bat'])
+    // Termina de responder: las recibe en el momento.
+    await m.termina(c1)
+    await corre('uno.bat')
+    await terminaPrograma(101)
+    await corre('dos.bat')
+  })
+
+  it('si su propia IA sigue respondiendo pasado el tope, corre el que sigue (T-438)', async () => {
+    await filaDeTres(['E-1'])
+    await terminaPrograma(100)
+    await pasan(4)
+    expect(await corrieron()).toEqual(['tres.bat'])
+    await pasan(2)
     await corre('dos.bat')
   })
 

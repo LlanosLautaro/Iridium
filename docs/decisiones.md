@@ -8429,14 +8429,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Hito o paso:** T-438
 - **Estado:** vigente
 
-**Contexto:** Quien pedía la carpeta y las pruebas juntas podía esperar horas (E-173, el 2026-12-31): al liberarse las pruebas, Iridium lo elegía, pero mientras le preparaba la carpeta se las daba a otro. Lo mismo si en ese momento el chat del proyecto respondía o se sincronizaba con GitHub. La regla era «por orden de llegada, sin trabar la fila».
+**Contexto:** Quien pedía la carpeta y las pruebas juntas podía esperar horas (E-173, el 2026-12-31): al liberarse las pruebas, Iridium lo elegía, pero mientras le preparaba la carpeta se las daba a otro. Lo mismo si en ese momento su propia IA todavía terminaba de responder, el chat del proyecto respondía o se sincronizaba con GitHub. La regla era «por orden de llegada, sin trabar la fila».
 
 **Opciones consideradas:**
 1. Guardarle el lugar solo por algo corto y con un tope (elegida): el primero no pierde su turno, y los demás pierden como mucho unos minutos
 2. Guardárselo siempre, espere lo que espere: nadie se le adelanta, pero uno que espera un motor abierto frena a toda la PC
 3. Anotar el turno antes de preparar la carpeta: si Iridium se cierra a la mitad, hay que deshacerlo
 
-**Decisión:** Mientras Iridium le prepara la carpeta a un encargo, el motor o las pruebas que pidió con ella quedan guardados para él, hasta 10 minutos. Si solo le falta que el chat del proyecto termine de responder o que Iridium termine de sincronizar la carpeta, también, hasta 5 minutos seguidos. Lo guardado no se anota en disco. A quien espera algo largo (la carpeta que tiene otro, un motor abierto, uso, lugar en el disco) no se le guarda nada.
+**Decisión:** Mientras Iridium le prepara la carpeta a un encargo, el motor o las pruebas que pidió con ella quedan guardados para él, hasta 10 minutos. Si solo le falta que su IA o el chat del proyecto terminen de responder, o que Iridium termine de sincronizar la carpeta, también, hasta 5 minutos seguidos. Lo guardado no se anota en disco. A quien espera algo largo (la carpeta que tiene otro, un motor abierto, uso, lugar en el disco) no se le guarda nada.
 
 **Motivo:** El que llega primero tiene que recibir lo suyo apenas pueda, sin que una PC entera espere por algo que no se sabe cuándo termina.
 

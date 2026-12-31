@@ -652,7 +652,7 @@ export interface Apartado extends Quien {
   que: Recurso
 }
 
-/** Cuánto se le guarda el motor o las pruebas a quien solo espera algo corto: que el chat calle, una sincronización. */
+/** Cuánto se le guarda el motor o las pruebas a quien solo espera algo corto: que él o el chat callen, una sincronización. */
 export const RESERVA_MS = 5 * 60_000
 
 /** Lo de ahora, que no está en `encargos.json`. */
@@ -731,11 +731,13 @@ function motorQueEstorba(
   return null
 }
 
-/** Lo que tiene ocupada la carpeta un rato corto: el chat que responde o Iridium con ella, no quien la está recibiendo. */
+/** Lo que no deja darle la carpeta un rato corto: él mismo o el chat que responden, o Iridium con ella; no quien la está
+ * recibiendo. */
 const estorboCorto = (q: Quien, s: Situacion): boolean =>
   q.encargo !== 'chat' &&
   !s.dandose.some((x) => mismoProyecto(x, q.proyecto)) &&
-  (s.chatRespondiendo.some((x) => mismoProyecto(x, q.proyecto)) ||
+  (s.respondiendo.has(q.encargo) ||
+    s.chatRespondiendo.some((x) => mismoProyecto(x, q.proyecto)) ||
     s.ocupadas.some((x) => mismoProyecto(x.proyecto, q.proyecto)))
 
 /**
@@ -750,7 +752,8 @@ function apartarle(
   apartados: readonly Apartado[],
 ): Apartado[] {
   if (s.sinReserva?.has(claveTrabado(q)) || !p.turnos.includes('carpeta') || !estorboCorto(q, s)) return []
-  if (trabaDelPedido(d, q, p, { ...s, chatRespondiendo: [], ocupadas: [] }, apartados)) return []
+  const calma = { ...s, chatRespondiendo: [], ocupadas: [], respondiendo: new Set<string>() }
+  if (trabaDelPedido(d, q, p, calma, apartados)) return []
   const tiene = turnosDe(d, q).map((t) => t.que)
   if (tiene.includes('carpeta')) return []
   return p.turnos.filter((r) => r !== 'carpeta' && !tiene.includes(r)).map((que) => ({ que, ...q }))

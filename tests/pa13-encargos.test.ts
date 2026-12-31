@@ -351,7 +351,8 @@ describe('los turnos', () => {
     const d = conPruebas()
     const responde = situacion({ chatRespondiendo: [ALFA] })
     const sincroniza = situacion({ ocupadas: [{ proyecto: ALFA, por: 'se está sincronizando' }] })
-    for (const s of [responde, sincroniza]) {
+    const suya = situacion({ respondiendo: new Set(['E-1']) })
+    for (const s of [responde, sincroniza, suya]) {
       expect(quienes(queToca(d, s))).toEqual([])
       expect(quienes(queToca(d, { ...s, sinReserva: new Set(['E-1']) }))).toEqual(['E-2'])
       // Además espera algo largo: no se le guarda nada.

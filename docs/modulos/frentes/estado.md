@@ -51,6 +51,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - Si Iridium se cierra mientras prepara la carpeta, al reabrir la fila sigue y todos corren.
 - Si las pruebas se liberan mientras el chat del proyecto responde, quien pidió la carpeta y las pruebas conserva su lugar y las recibe apenas el chat termina.
 - Si el chat sigue respondiendo más del tope (5 minutos), el que sigue corre igual.
+- Si las pruebas se liberan mientras la IA del primero todavía termina de responder, conserva su lugar y las recibe apenas termina, con el mismo tope de 5 minutos. *(Sumado después de la primera vuelta del evaluador, que encontró que fallaba.)*
 - Quien espera algo largo (la carpeta que tiene otro) no frena a quien pide solo las pruebas.
 
 ## Ruta
