@@ -206,6 +206,22 @@
 | PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | hecho |
 
 ## Log de iteraciones
+### PL-I31 — Mencionar estilos en el chat (T-318, E-148)
+**Leer antes:** `trabajo.md` › T-318; `ux-biblioteca.md` › BI-3 y BI-4; `diseno/pantallas/biblioteca-grande.html`.
+**Criterios (escritos antes de construir, 2026-12-31):**
+1. En la Biblioteca, tocar un estilo o un movimiento lo muestra en grande y vivo: un estilo, sobre una pantalla de ejemplo con más cosas que la tarjeta; un movimiento, agrandado y moviéndose. Escape vuelve a la entrada, en el mismo lugar del texto y con el foco en la muestra tocada.
+2. En grande, los botones y las teclas ← → pasan a la anterior y a la siguiente de la misma clase, y dice cuál es de cuántas.
+3. Dentro de un proyecto, **Mencionar en el chat** la deja citada arriba del cuadro de su conversación. Dos o más mencionadas quedan una al lado de la otra. Mencionar la misma otra vez no la repite: el botón pasa a **Quitar del chat**.
+4. Desde el inicio, **Mencionar en un proyecto** abre la lista de proyectos sin archivar. Al elegir uno queda en su chat sin salir de la Biblioteca, y se dice en cuál, con un botón que lleva ahí. Se puede mencionar en más de uno.
+5. Nada se envía solo, y lo que ya estaba escrito en ese chat no se pierde.
+6. Cada mención se quita antes de enviar, con su ✕ en el chat o desde la Biblioteca, sin tocar las otras.
+7. El mensaje le lleva a la IA el nombre de cada una y cómo leerla, dicho como una referencia a mano: no le pide ni le ordena usarla.
+8. Todo se hace con el teclado: abrir, pasar, mencionar dos seguidas, elegir el proyecto, quitar y volver.
+9. Con «menos movimiento» de Windows, un movimiento se ve en grande en su versión quieta, y **Verlo con movimiento** lo mueve.
+10. Con la ventana en su ancho mínimo (1024 × 640) y el chat al lado, nada se corta ni se pisa.
+11. Lo de antes sigue igual: **Citar** la entrada, las muestras en chico y las entradas sin catálogo.
+12. *(tu ojo)* Viéndolo en grande se entiende mejor si un estilo gusta.
+
 ### Repaso de PL-I25 — Las entradas parecidas, con la wiki crecida (2026-12-30, E-130)
 **Criterios (escritos antes de construir):** se comprueban con las entradas de `recursos/biblioteca`, sin cambiarlas y sin escribir en la Biblioteca de esta PC.
 1. Al guardar una entrada, se nombran las que tratan lo mismo: una página de tema y la materia de la que cuelga, o dos temas vecinos. No se nombran las que solo comparten palabras comunes de juegos.
