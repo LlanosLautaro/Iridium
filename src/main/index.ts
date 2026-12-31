@@ -724,7 +724,9 @@ function crearMotorClaude(): Motor {
     // dura su caché: las que pesan (PA-I20).
     const inicial = Number(process.env.IRIDIUM_FALSO_CONTEXTO)
     const cacheMs = Number(process.env.IRIDIUM_FALSO_CACHE_MS)
-    return crearMotorFalso({
+    // IRIDIUM_FALSO_GUARDADAS=1: las conversaciones guardadas se leen como el de verdad, de `CLAUDE_CONFIG_DIR` (T-405).
+    const guardadas = process.env.IRIDIUM_FALSO_GUARDADAS === '1' ? crearMotorSdk() : null
+    const falso = crearMotorFalso({
       pasoMs,
       turnoPc,
       contexto: { ...(inicial ? { inicial, maximo: 1_000_000 } : {}), ...(cacheMs ? { cacheMs } : {}) },
@@ -752,6 +754,9 @@ function crearMotorClaude(): Motor {
       },
       ...(estado ? { estado } : {}),
     })
+    return guardadas
+      ? { ...falso, conversaciones: guardadas.conversaciones, mensajes: guardadas.mensajes }
+      : falso
   }
   try {
     const rutaClaude = rutaClaudeInstalado()
