@@ -67,6 +67,7 @@ import { ArchivoEscritos } from './infra/escritos'
 import { Fotos } from './infra/fotos'
 import { githubFalso, githubReal } from './infra/github'
 import { githubDePrueba, REPO_DE_PRUEBA } from './infra/github-de-prueba'
+import { fijarHiloProyectos } from './infra/hilo-proyectos'
 import { imagenesElectron } from './infra/imagenes'
 import { ESQUEMA_IMAGENES_DOCS } from './infra/imagenes-docs'
 import { type ApiDeInstaladores, apiDeGithub, apiEnCarpeta } from './infra/instaladores-tienda'
@@ -1281,6 +1282,8 @@ if (pasarALaInstalada) {
         ? muestraFramework
         : join(carpetaPlugins(), 'iridium', 'skills', 'iridium'),
     )
+    // Las tarjetas y el control, fuera del proceso principal (T-303).
+    fijarHiloProyectos(join(import.meta.dirname, 'hilo-proyectos.js'), (t) => registro.escribir(t))
     const escritos = new ArchivoEscritos(join(carpetaDatos, 'escritos.json'))
     // Las fotos pegadas sin mandar viven en los datos hasta mandarlas; al abrir se borran las que ningún escrito nombra.
     const fotos = new Fotos(join(carpetaDatos, 'pegadas'), imagenesElectron)

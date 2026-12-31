@@ -366,6 +366,7 @@
 | D-451 | 2026-12-30 | Biblioteca | PL-I30 | Lo que salió con Publicar le gana siempre a las entradas del repositorio | vigente |
 | D-452 | 2026-12-30 | Biblioteca | PL-I30 | Al publicar la Biblioteca, la duda frena; al guardar, no | vigente |
 | D-453 | 2026-12-30 | En paralelo | PA-I21 | Lo que un paso espera se decide con una sola regla, y lo que no se puede comprobar se dice así | vigente |
+| D-454 | 2026-12-30 | Plugins | T-303 | Lo pesado no corre en el proceso principal: git, las tarjetas y el control van en hilos aparte | vigente |
 | D-455 | 2026-12-30 | Biblioteca | PL-I30 | Una palabra que la biblioteca ya usa no cuenta como clave al guardar; al publicar, la duda sigue frenando | vigente |
 | D-456 | 2026-12-30 | Biblioteca | PL-I25 | Dos entradas de la Biblioteca se parecen por todo lo que dicen su título y su resumen, no por el título solo | vigente |
 | D-457 | 2026-12-30 | Preguntas | 10 | Una pregunta se arma con piezas de una colección compartida en la Biblioteca, y lo que hay que mirar se ve en ella | vigente |
@@ -8087,6 +8088,25 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Un cambio en cómo se escribe lo que se espera se hace en esa función, con su caso en `tests/e124-motivos.test.ts`, y en `formatos/ruta.md`. Repartir solo no puede tomar un paso en duda.
 
+## D-454 — Lo pesado no corre en el proceso principal: git, las tarjetas y el control van en hilos aparte
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Plugins
+- **Hito o paso:** T-303
+- **Estado:** vigente
+
+**Contexto:** Un plugin con zoom y arrastre se sentía muy lento con varias IA trabajando. Medido con `tools/medir-plugin.ts`: el proceso principal, que reparte la rueda, los clics y los pedidos de `$`, se trababa de 3,1 a 4,3 s de cada 10, con esperas de hasta 0,9 s. Lo causaban lanzar `git` (Windows traba al hilo que lanza un programa), el control de cada proyecto que cambiaba, y volver a leer todos los documentos del proyecto abierto cuando cambiaba uno, con una forma lenta de comparar nombres.
+
+**Opciones consideradas:**
+1. Hilos aparte dentro de Iridium (elegida): no cambia qué se lee ni cuándo; si un hilo se cae, las lecturas se hacen como antes y queda en el registro
+2. Leer menos seguido: baja la frecuencia de los tirones, no su largo, y la lista llega más tarde
+3. Un proceso aparte: aísla más, pero ocupa bastante más memoria para lo mismo
+
+**Decisión:** `git` se lanza con `execFileAparte` (`infra/programas-aparte.ts`); las tarjetas y el control corren en `main/hilo-proyectos.ts`; el índice de documentos relee solo el que cambió; y los nombres se comparan con `compartido/orden.ts`.
+
+**Motivo:** Es lo que hacía esperar a toda la ventana, no solo a los plugins. Los permisos y el encierro de los plugins no cambian.
+
+**Consecuencias:** Código nuevo que corra `git` seguido usa `execFileAparte`, y uno que recorra documentos enteros va al hilo. Un programa que ya se pidió no se repite si el hilo se cae: falla y se avisa. Lo cuida `tests/t303-plugins-fluidos.test.ts`; los tiempos se miran con `tools/medir-plugin.ts`.
 ## D-455 — Una palabra que la biblioteca ya usa no cuenta como clave al guardar; al publicar, la duda sigue frenando
 
 - **Fecha:** 2026-12-30
