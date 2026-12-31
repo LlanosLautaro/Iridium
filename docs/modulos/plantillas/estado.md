@@ -227,7 +227,8 @@
 7. Sin la carpeta Biblioteca, al abrir se rehace.
 
 **Hecho:** `infra/biblioteca-oficial.ts` dice si es la PC que publica y lo anota en `biblioteca/oficial.json`; sin nada anotado insiste tres veces antes de decir que no. `compararOficial` y `baseOficial` (`core/biblioteca-cambios.ts`) son la regla; `infra/biblioteca.ts` la usa al abrir y al traer una publicada, y suelta las que esperaban. Un Iridium en desarrollo en la misma PC usa lo anotado.
-**Pruebas:** `tests/t433-biblioteca-oficial.test.ts` (12; seis fallan sin el arreglo) y `tests/e2e/t433-biblioteca-oficial.spec.ts` (2, con la app abierta).
+**Pruebas:** `tests/t433-biblioteca-oficial.test.ts` (12; seis fallan sin el arreglo) y `tests/e2e/t433-biblioteca-oficial.spec.ts` (2, con la app abierta). Las demás pasan; nueve fallaron con la PC cargada y pasaron solas.
+**Evaluador, una vuelta:** `evidencia/T-433.md`, los siete criterios andan.
 
 ### PL-I32 — Lo que estaba solo en el repositorio, a la Biblioteca (2026-12-31, T-372, E-167)
 El encargo era sacar `recursos/biblioteca/` entera. El primer paso, comprobar que esté publicada, dio que no: se hizo solo lo que no depende de eso.
