@@ -1,7 +1,7 @@
 # Estado del módulo: Agentes
 
 **Tipo:** sección (el agente que revisa, prueba y critica lo que hizo la IA, y cómo se ven sus críticas; D-342)
-**Última actualización:** 2026-12-24
+**Última actualización:** 2026-12-30
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/referencias/evaluador.md` · `docs/evidencia/`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | descartado (D-410) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-30, en curso (T-408, E-170):** una corrida colgada se corta sola. Va por este frente para no esperar la cola de En paralelo. Sus criterios, en Log de iteraciones.
 **2026-12-24, cerrado (tu Q-571, D-410):** el evaluador sigue como está, sin lentes. Lo que quedaba por construir (las lentes, sus críticas a la vista, calibrarlo) se descarta. Cada informe sigue anotando su gasto, por si hay que volver a medir.
 **2026-12-24, la segunda medición (`medicion.md`):** de tus 18 pruebas nuevas falló 1, ninguna escapada; el evaluador encontró algo en 30 de 48 iteraciones, pero su costo subió de un quinto a la mitad de la iteración. Ninguna falla tuya pide las lentes. Lo decides en Q-571.
 **2026-12-15, tu Q-509 (D-354):** el evaluador sigue como está; las lentes esperan. Cuando haya diez respuestas más a pruebas con `Comprobado:`, vuelvo a medir y te traigo los números.
@@ -52,6 +53,14 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 |---|---|---|
 
 ## Log de iteraciones
+- **2026-12-30 — T-408, una corrida colgada se corta sola (E-170).** Criterios, escritos antes de construir (con programas falsos y tiempos cortos):
+  1. Un programa colgado que dejó un hijo gastando procesador, con el padre del medio ya muerto, se corta entero, y otro igual que no es suyo sigue vivo.
+  2. Al cortarlo, el turno de las pruebas pasa al que sigue, el encargo recibe qué pasó con el final de lo que escribió, y al usuario le llega un aviso.
+  3. Uno lento que avanza no se corta, tampoco si escribe solo en su propio archivo.
+  4. Uno que ya estaba colgado cuando se abre Iridium se corta también.
+  5. Si el mismo encargo se cuelga otra vez, queda frenado y Frentes lo dice; no vuelve a empezar solo.
+  6. Con el turno del motor nunca se corta: se avisa.
+  7. Frentes › Ahora › Turnos y `frentes_ver` dicen desde cuándo corre lo que tiene el turno.
 - **2026-12-24 — Cerrado.** Q-571: sigue como está. Los pasos de las lentes, descartados (D-410).
 - **2026-12-24 — La segunda medición (avance solo).** `medicion.md` › La segunda medición: 18 respuestas (a las quince previstas se sumaron Q-501, Q-506 y Q-508, contestadas después del cierre de la primera), 48 informes y el gasto de 43 iteraciones, con la misma cuenta que la primera vez. Decisión en Q-571.
 - **2026-12-15 — La medición, cerrada.** Las siete respuestas con `Comprobado:` (Q-492, Q-494, Q-496, Q-497, Q-503, Q-505, Q-507): 1 casilla de 14 falló, de juicio (Q-505), ninguna escapada. El gasto de la iteración misma, sacado de los registros de Claude de MS-I1, PR-I6 y AN-I6 (el reloj) con cada tipo de token ponderado por lo que cuesta: el evaluador, entre el 14 % y el 26 % de la iteración. Resultado y decisión en Q-509.

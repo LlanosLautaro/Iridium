@@ -20,6 +20,7 @@ import {
   mismoProyecto,
   motorQueLoFrena,
   paraRetomar,
+  programaDelTurno,
   queEspera,
   quienEs,
   type Recurso,
@@ -77,7 +78,13 @@ function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
   const donde = conCarpeta ? 'en la carpeta del proyecto' : 'en su copia'
   let detalle: string
   let espera: string | null = null
-  if (necesitaAlUsuario(e)) detalle = e.frenadoPor === 'usuario' ? 'lo detuviste' : 'falló dos veces'
+  if (necesitaAlUsuario(e))
+    detalle =
+      e.frenadoPor === 'usuario'
+        ? 'lo detuviste'
+        : e.frenadoPor === 'colgado'
+          ? 'se colgó dos veces'
+          : 'falló dos veces'
   else if (anda)
     detalle = programa
       ? programa.turno === 'motor'
@@ -153,14 +160,20 @@ function loQueNecesita(
     const tuyo = e.frenadoPor === 'usuario'
     salen.push({
       clave: e.id,
-      titulo: tuyo ? `«${e.titulo}» está detenido` : `«${e.titulo}» falló dos veces`,
+      titulo: tuyo
+        ? `«${e.titulo}» está detenido`
+        : e.frenadoPor === 'colgado'
+          ? `«${e.titulo}» se colgó dos veces`
+          : `«${e.titulo}» falló dos veces`,
       detalle: tuyo
         ? carpeta?.porOrden
           ? 'Lo detuviste. Lo que corre en la carpeta del proyecto termina solo, y ahí queda libre.'
           : carpeta
             ? 'Lo detuviste con la carpeta del proyecto a medias: hasta que siga o se cierre, nadie más puede entrar.'
             : 'Lo detuviste. Lo que hizo está guardado en su copia.'
-        : 'No sigue solo. La IA del proyecto te cuenta qué pasó.',
+        : e.frenadoPor === 'colgado'
+          ? 'Iridium cortó lo que corría, y los demás siguen. Este no vuelve solo: la IA del proyecto te cuenta qué pasó.'
+          : 'No sigue solo. La IA del proyecto te cuenta qué pasó.',
       encargo: ver(d, e, s),
       seguir: true,
     })
@@ -186,6 +199,7 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
     const sigue = vienen(t.que, t.encargo)[0]
     if (!deAca && !sigue) return []
     const e = deAca ? d.encargos.find((x) => x.id === t.encargo) : undefined
+    const p = programaDelTurno(d, t)
     const quieto = e
       ? !trabaja(d, e, s)
       : deAca && !s.chatRespondiendo.some((p) => mismoProyecto(p, proyecto))
@@ -195,7 +209,17 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
         frente: e?.frente ?? null,
         quien: deAca ? 'La IA del proyecto' : 'Un frente de otro proyecto',
         desde: t.desde,
-        detalle: t.paso === 'dando' ? 'se está preparando' : quieto ? 'sin nadie trabajando' : '',
+        ...(p ? { corre: { desde: p.nacio, ...(deAca ? { orden: p.orden } : {}) } } : {}),
+        detalle:
+          t.paso === 'dando'
+            ? 'se está preparando'
+            : p
+              ? p.avisado
+                ? 'puede estar colgado'
+                : ''
+              : quieto
+                ? 'sin nadie trabajando'
+                : '',
         sigue: sigue?.frente ?? null,
       },
     ]

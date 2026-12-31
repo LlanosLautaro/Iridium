@@ -177,7 +177,8 @@ const CORRER = {
     'corre en la carpeta del proyecto si la tienes; si no, en tu copia. Con `carpeta: true`, Iridium te da la carpeta solo ' +
     'para esa orden y la suelta al terminar. Si termina en unos segundos, contesta con lo que ' +
     'escribió; si no, dice que sigue: termina tu respuesta e Iridium te escribe cuando termine. Sin orden, dice cómo ' +
-    'va la última. Nunca abras el motor de otra forma.',
+    'va la última. Si con «pruebas» pasa 20 minutos sin escribir nada, ni en su salida ni en un archivo de la carpeta ' +
+    'donde corre, Iridium lo da por colgado y lo corta. Nunca abras el motor de otra forma.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -195,6 +196,12 @@ const CORRER = {
         description:
           'El frente, si la orden tiene que correr en la carpeta del proyecto y no necesitas cambiar nada ahí a mano: ' +
           'Iridium junta tu copia, lleva lo que entregas, corre la orden y la suelta. No la pidas antes con `turno`.',
+      },
+      minutos: {
+        type: 'number',
+        description:
+          'Cuánto puede tardar, si es más de 20 minutos sin escribir nada o más de una hora y media en total: así no se ' +
+          'lo toma por colgado. Sin orden, vale para lo que ya corre.',
       },
       ...AL_PEDIRLA,
       cerrar: {

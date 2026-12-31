@@ -176,7 +176,9 @@ function porQueSeFreno(e: Encargo): string {
       ? 'lo detuvo el usuario'
       : e.frenadoPor === 'sin-cerrar'
         ? 'terminó de responder sin cerrar ni decir qué esperaba'
-        : 'falló'
+        : e.frenadoPor === 'colgado'
+          ? 'lo que corre se colgó dos veces'
+          : 'falló'
   const motivo = e.historia.filter((h) => /^no se pudo/.test(h.que)).at(-1)?.que
   return `se frenó: ${porque}${motivo ? ` (${plano(motivo)})` : ''}. No sigue solo.${
     e.resumen ? ` ${conPunto(plano(e.resumen))}` : ''
