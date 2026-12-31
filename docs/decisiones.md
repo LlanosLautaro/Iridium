@@ -389,6 +389,7 @@
 | D-479 | 2026-12-31 | Mapa | 10 (T-440) | Los que están en la fila van en un solo botón del chat | vigente |
 | D-480 | 2026-12-31 | Agentes | 10 (T-446) | La segunda vuelta del evaluador, solo cuando hace falta | vigente |
 | D-481 | 2026-12-31 | Paridad | 10 (T-448) | La memoria completa se prende por conversación; lo normal sigue en 400 mil | vigente |
+| D-483 | 2026-12-31 | Orden | 10 (Q-603) | Cada encargo prueba lo que tocó; la suite completa corre cada 5 | vigente |
 
 ---
 
@@ -8534,3 +8535,24 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** Cada conversación tiene un interruptor «Memoria completa», apagado de entrada. Prendido, Claude Code la resume recién cerca del máximo del modelo; apagado, a los 400 mil. Los frentes, los evaluadores y el avance solo trabajan siempre con lo normal. No se toca la configuración de Claude Code de la PC.
 
 **Consecuencias:** Una conversación nueva empieza apagada. Si Claude Code cambia su valor de fábrica, lo normal lo sigue. Revisar si aparece un modelo que cobra más por contexto largo, como Haiku 5.5 desde los 100 mil.
+
+## D-483 — Cada encargo prueba lo que tocó; la suite completa corre cada 5
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Orden
+- **Hito o paso:** 10 (Q-603)
+- **Estado:** vigente
+
+**Contexto:** Q-603. La suite completa ocupó el 35 % del tiempo de pruebas en 60 horas, y 35 de 52 corridas salieron en rojo, casi siempre por pruebas que fallan solas.
+
+**Opciones consideradas:**
+1. Cada encargo prueba lo que tocó y la completa corre cada 5 encargos juntados (elegida)
+2. Lo mismo, con la completa antes de cada versión: ningún error que las pruebas vean llega a la app de uso diario, pero ahorra menos
+3. La completa cada 5 versiones: lo más rápido, y los errores los encuentra el usuario
+4. Seguir igual hasta que las pruebas dejen de fallar solas
+
+**Decisión:** Cada encargo de Iridium prueba solo lo que tocó. Iridium corre la completa cada 5 encargos juntados, y antes si se tocó algo que usa toda la app. Si sale en rojo, se busca cuál lo causó y se le encarga el arreglo.
+
+**Motivo:** Ataca lo que más se repite en la fila y un error queda acotado a pocos encargos.
+
+**Consecuencias:** Un error puede llegar a la app de uso diario y estar ahí hasta la próxima completa. Lo construye E-195, después de E-188. Revisar si llegan errores que la completa habría visto.

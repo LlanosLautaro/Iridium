@@ -27,6 +27,7 @@ Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108)
 - [x] F8 en las apps Tauri (D-320; probado en una app tuya, Q-469)
 - [x] F8 en apps Tauri con datos privados: sin captura, sin texto y con interruptor (T-319, D-400)
 - [x] Que un comentario no guarde nombres de tus otros proyectos, y limpiar los que ya están (T-301, D-381)
+- [ ] Que Iridium no se cierre solo por falta de memoria (T-455, mediano, sola)
 - [ ] F8 en juegos y programas sin página web (T-346, mediano, sola)
 
 ## Cambios requeridos en documentos generales
