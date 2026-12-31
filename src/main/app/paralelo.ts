@@ -75,6 +75,8 @@ export interface DependenciasParalelo {
   ultimoEstado?: (proyecto: string) => Promise<number | null>
   /** Se borró una copia (a mano o sola, D-274 › 6): la conversación de esa carpeta se olvida. */
   alTerminar?: (carpeta: string) => void
+  /** Cuánto entra en la papelera, en bytes. Solo pruebas. */
+  topePapelera?: number
 }
 
 /**
@@ -607,7 +609,10 @@ export class Paralelo {
 
   /** Borra la copia (lo ignorado, a la papelera) y la anota como terminada. Va en la fila del proyecto. */
   private async borrar(c: Copia, descartar: boolean): Promise<void> {
-    const guardado = await borrarCopia(this.d.datos, c, descartar, { ahora: this.ahora() })
+    const guardado = await borrarCopia(this.d.datos, c, descartar, {
+      ahora: this.ahora(),
+      ...(this.d.topePapelera === undefined ? {} : { tope: this.d.topePapelera }),
+    })
     if (guardado)
       this.d.registrar?.(
         `En paralelo: ${guardado.archivos} archivos ignorados de ${c.frente} fueron a la papelera (${guardado.id})`,

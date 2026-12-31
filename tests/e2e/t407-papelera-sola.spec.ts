@@ -152,6 +152,8 @@ const prender = async (win: Page) => {
   await expect(win.getByText(/Alfa trabaja por encargos/)).toBeVisible()
 }
 const irAFrentes = async (win: Page) => {
+  // Al reabrir puede volver directo al proyecto.
+  await win.getByRole('button', { name: 'Inicio', exact: true }).click()
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await win.getByRole('button', { name: 'Frentes', exact: false }).first().click()
 }
