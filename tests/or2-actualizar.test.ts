@@ -8,6 +8,7 @@ import {
   actualizarSolo,
   avanceEsperaActualizar,
   estadoActualizar,
+  PLAZOS_ENTRADA,
   queHacerSolo,
   SOLO,
   tiempoArmando,
@@ -142,7 +143,8 @@ describe('Actualizar solo (T-67)', () => {
   it('prendido salvo con «no»; un número es la espera de las pruebas, sin esperar a que Iridium quede sin usar', () => {
     expect(actualizarSolo(undefined)).toEqual(SOLO)
     expect(actualizarSolo('no')).toBeNull()
-    expect(actualizarSolo('500')).toEqual({ esperaMs: 500, quietoSeg: 0 })
+    expect(actualizarSolo('500')).toEqual({ esperaMs: 500, quietoSeg: 0, plazos: PLAZOS_ENTRADA })
+    expect(actualizarSolo('x60')).toMatchObject({ esperaMs: 1000, quietoSeg: 3, plazos: { entra: 30_000 } })
     expect(actualizarSolo('cualquier cosa')).toEqual(SOLO)
   })
 })

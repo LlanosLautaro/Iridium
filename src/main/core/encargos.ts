@@ -672,6 +672,8 @@ export interface Situacion {
   trabados: ReadonlyMap<string, string>
   /** Las carpetas compartidas que son de niveles, modelos o texturas (`claveDeRuta`): ahí van de a uno. */
   deAUno?: ReadonlySet<string>
+  /** Una versión nueva de Iridium está por entrar (T-430): los frentes no empiezan nada; lo que está en marcha termina. */
+  porEntrar?: boolean
 }
 
 export type Paso =
@@ -701,6 +703,7 @@ export const estaFrenada = (d: DatosEncargos, proyecto: string): boolean =>
   d.frenadas?.some((p) => mismoProyecto(p, proyecto)) ?? false
 
 const COLA_FRENADA = 'Espera a que reanudes la cola'
+const POR_ENTRAR = 'Espera a que entre la versión nueva de Iridium: sigue solo después'
 
 /** El motor abierto por el usuario que estorba a esos turnos: cualquiera para el motor; para la carpeta, si se pisan (el
  * chat del proyecto no dice qué cambia: ahí está el usuario). */
@@ -723,6 +726,8 @@ function motorQueEstorba(
 function trabaDelPedido(d: DatosEncargos, q: Quien, p: Pedido, s: Situacion): string | null {
   const e = d.encargos.find((x) => x.id === q.encargo)
   if (e && estaFrenada(d, e.proyecto)) return COLA_FRENADA
+  // El chat del proyecto sí: lo que pide es de su turno, que ya está en marcha.
+  if (e && s.porEntrar) return POR_ENTRAR
   const faltan = p.turnos.filter((r) => !turnosDe(d, q).some((t) => t.que === r))
   for (const r of faltan) {
     const t = d.turnos.find((x) => mismoTurno(x, r, q.proyecto))
@@ -817,6 +822,8 @@ export function queToca(datos: DatosEncargos, s: Situacion): Paso[] {
     else pasos.push({ que: 'dar', quien, turnos: faltan })
   }
 
+  if (s.porEntrar) return pasos
+
   for (const e of datos.encargos) {
     if (e.estado !== 'trabajando' || e.pidioSoltar || estaFrenada(datos, e.proyecto)) continue
     const tiene = turnosDe(datos, quienEs(e)).map((t) => t.que)
@@ -890,6 +897,7 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
   const programa = corriendo(d, q)[0]
   if (programa) return `Espera a que termine «${programa.orden}»`
   if (e.estado === 'trabajando' && estaFrenada(d, e.proyecto)) return COLA_FRENADA
+  if (s.porEntrar && !estaFrenada(d, e.proyecto)) return POR_ENTRAR
   if (paraRetomar(e) || (e.estado === 'trabajando' && e.avisos.length))
     return estaFrenada(d, e.proyecto) ? COLA_FRENADA : (s.trabados.get(e.id) ?? sinLugar())
   if (e.estado === 'cola')

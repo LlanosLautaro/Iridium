@@ -129,6 +129,31 @@ describe('la espera por una versión nueva', () => {
   })
 })
 
+describe('la versión ya esperó su plazo (T-430)', () => {
+  it('el enjambre no toma nada pero no termina: sigue cuando entra o se suelta', async () => {
+    let porEntrar = true
+    const e = armar({ porEntrar: () => porEntrar })
+    await e.a.enjambre(true)
+    await e.a.mirar()
+    expect(e.tomados).toEqual([])
+    expect(e.a.estadoEnjambre()).toMatchObject({ activo: true, freno: 'actualizar' })
+    porEntrar = false
+    await e.a.mirar()
+    expect(e.tomados.length).toBeGreaterThan(0)
+  })
+
+  it('el avance de siempre no la da por perdida a la media hora', async () => {
+    const e = armar({ esperaActualizar: () => true, porEntrar: () => true })
+    await e.a.mirar()
+    e.pasar(35 * MIN)
+    await e.a.mirar()
+    expect(e.tomados).toEqual([])
+    expect(textoDelAvance(e.a.estado())).toBe(
+      'Ahora no toma nada: le deja lugar a una versión nueva de Iridium.',
+    )
+  })
+})
+
 describe('por qué no toma nada', () => {
   it('al volver, sigue diciendo lo que lo frenó mientras no estabas', async () => {
     const e = armar()

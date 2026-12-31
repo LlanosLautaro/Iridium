@@ -1,7 +1,12 @@
 // Los avisos de H-13 (abajo a la derecha, W-4), el aviso al volver del arranque (AR-4) y la confirmación de cerrar con
 // sesiones trabajando (F-6).
 import { useEffect, useRef, useState } from 'react'
-import { textoDeNoSalio, type VersionQueNoSalio } from '../../compartido/actualizar'
+import {
+  type EntradaVista,
+  textoDelAvisoDeEntrada,
+  textoDeNoSalio,
+  type VersionQueNoSalio,
+} from '../../compartido/actualizar'
 import { textoDeCierre } from '../../compartido/consolas'
 import { textoArreglo } from '../../compartido/plugins'
 import type { ArmadoSinUsarVista, RenglonArranqueVista } from '../../compartido/puente'
@@ -585,6 +590,40 @@ function AvisoDeNoSalio({ v }: { v: VersionQueNoSalio }) {
   )
 }
 
+/** La versión lista no encontró un hueco en su plazo (T-430): qué falta, y cómo ponerla ya. */
+function AvisoDeEntrada({ v }: { v: EntradaVista }) {
+  const reiniciarAhora = usarEstado((s) => s.reiniciarAhora)
+  const { titulo, que, hacer } = textoDelAvisoDeEntrada(v)
+  return (
+    <div className="aviso-flotante fijo" role="status" data-aviso-entrada>
+      <Icono nombre="bajar" />
+      <b className="t">{titulo}</b>
+      <span className="d">
+        {que} {hacer}
+      </span>
+      <div className="pie">
+        <button
+          type="button"
+          className="boton sin-fondo chico"
+          onClick={() => void window.iridium.entradaVisto()}
+        >
+          Ahora no
+        </button>
+        <button
+          type="button"
+          className="boton principal chico"
+          onClick={() => {
+            void window.iridium.entradaVisto()
+            reiniciarAhora()
+          }}
+        >
+          Actualizar ahora
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function Avisos() {
   const avisos = usarEstado((s) => s.avisos)
   const delArranque = usarEstado((s) => s.arranque?.aviso) ?? []
@@ -594,6 +633,7 @@ export function Avisos() {
   const dePlugins = usarPlugins((s) => s.avisos)
   const deTienda = usarInstalar((s) => s.aviso)
   const noSalio = usarEstado((s) => s.noSalio)
+  const entrada = usarEstado((s) => (s.entrada?.aviso && !s.reiniciando ? s.entrada : null))
   const apagar = usarEstado((s) => (s.apagar.armado && s.apagar.apagaEn !== null) || !!s.apagar.fallo)
   const cerrar = usarEstado((s) => s.cerrarAlTerminar.armado && s.cerrarAlTerminar.apagaEn !== null)
   // A la izquierda de la conversación que esté a la vista (la del proyecto, la general o la de Skills): no tapa el
@@ -625,6 +665,7 @@ export function Avisos() {
     !deEjecutar &&
     !deTienda &&
     !noSalio &&
+    !entrada &&
     dePlugins.length === 0 &&
     !apagar &&
     !cerrar
@@ -635,6 +676,7 @@ export function Avisos() {
       {cerrar && <AvisoCerrar />}
       {apagar && <AvisoApagar />}
       {noSalio && <AvisoDeNoSalio v={noSalio} />}
+      {entrada && <AvisoDeEntrada v={entrada} />}
       {avisos.map((a) => (
         <Aviso key={a.id} a={a} />
       ))}
