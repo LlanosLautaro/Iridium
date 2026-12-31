@@ -58,7 +58,7 @@ function comoSeTrabaja(proyecto: string, e: Encargo): string {
       'git no guarda (modelos, texturas) no lo copies tú al proyecto: si no está en lo que entregas, nómbralo en ' +
       '`entrega` al pedirla, y lo lleva Iridium sin pisar lo de otro. Una carpeta suma y cambia lo que trae tu copia; ' +
       'del proyecto se borra solo lo que nombres en `borra`. Lo que se arma en el proyecto y no en tu copia (una versión ' +
-      'jugable) va en `arma`. Si te equivocaste, vuelve a pedirla con lo corregido o retira el pedido con la acción ' +
+      'jugable) va en `arma`, y queda solo en el proyecto: no vuelve a tu copia. Si te equivocaste, vuelve a pedirla con lo corregido o retira el pedido con la acción ' +
       '`cancelar`.',
     '3. Con la carpeta, trabaja en ella por su ruta, solo sobre lo que dice el encargo, y guarda en git nombrando tus ' +
       'archivos (nunca `git add -A`: otra IA puede tener algo suyo ahí). El motor y las pruebas pesadas se abren con ' +
@@ -113,7 +113,7 @@ export function mensajeDeEncargo(e: Encargo, m: DatosMensaje): string {
     archivos.push(`- Entregas: \`${x.de}\` de tu copia va a \`${x.a}\` del proyecto (lo lleva Iridium)`)
   if (e.arma?.length)
     archivos.push(
-      `- Se arma en el proyecto, no en tu copia: ${lista(e.arma)}. No hace falta tenerlo en la copia para pedir la carpeta`,
+      `- Se arma en el proyecto, no en tu copia: ${lista(e.arma)}. No hace falta tenerlo en la copia para pedir la carpeta, y no vuelve a ella al soltarla`,
     )
   if (e.hoja)
     archivos.push(

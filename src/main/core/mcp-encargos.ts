@@ -104,7 +104,7 @@ const ENCARGO = {
       },
       arma: rutas(
         'Lo que git no guarda y se arma en el proyecto, no en la copia: una versión jugable, algo que solo sale con el ' +
-          'proyecto entero. No va en `entrega`: no hace falta que esté en la copia para recibir la carpeta. No se guarda ' +
+          'proyecto entero. No va en `entrega`: no hace falta que esté en la copia para recibir la carpeta, y no vuelve a ella al soltarla. No se guarda ' +
           'una copia de lo que había ahí (salvo los niveles), porque se vuelve a armar: nombra solo eso.',
       ),
       hoja: {
@@ -131,7 +131,7 @@ const ENCARGO = {
 /** Lo que se nombra al pedir la carpeta, con `turno` o para una sola orden. */
 const AL_PEDIRLA = {
   vistos: rutas(
-    'Al volver a pedir, si te dijo que un archivo del proyecto cambió por otro lado: los que ya miraste y uniste en ' +
+    'Al volver a pedir, si te dijo que un archivo del proyecto cambió por otro lado o se borró: los que ya miraste y uniste en ' +
       'tu copia. Los tuyos los reemplazan.',
   ),
   entrega: rutas(
@@ -141,8 +141,8 @@ const AL_PEDIRLA = {
   ),
   arma: rutas(
     'El frente, al pedir: lo que git no guarda y vas a armar en el proyecto, no en tu copia (una versión jugable). No se ' +
-      'exige que esté en tu copia; si tu encargo lo tenía en `entrega`, sale de ahí. De lo que había en ese lugar no se ' +
-      'guarda una copia: nombra solo lo que se vuelve a armar.',
+      'exige que esté en tu copia; si tu encargo lo tenía en `entrega`, sale de ahí. Queda solo en el proyecto: no vuelve a ' +
+      'tu copia al soltar. De lo que había en ese lugar no se guarda una copia, salvo los niveles: nombra solo lo que se vuelve a armar.',
   ),
   borra: rutas(
     'El frente, al pedir: archivos del proyecto que git no guarda y hay que borrar, de una carpeta que entregas. Uno por ' +

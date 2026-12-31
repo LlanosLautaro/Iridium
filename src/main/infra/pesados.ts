@@ -204,7 +204,7 @@ export async function traer(
     const hay = await archivosBajo(q.proyecto, p.en)
     if (p.pedido && !hay?.archivos.length) r.faltan.push(p.en)
     for (const f of hay?.archivos ?? []) {
-      if (!p.pedido && seArmaDentro(f, p.en, q.arma)) continue
+      if (seArmaDentro(f, p.en, q.arma)) continue
       const suyo = cambiarRaiz(f, p.en, p.copia)
       if (vistos.has(clave(suyo))) continue
       vistos.add(clave(suyo))
@@ -262,7 +262,8 @@ async function queHacer(origen: string, destino: string, base: string | undefine
   if (md && !md.isFile()) return { que: 'choca' }
   if (md && (await sonIguales(origen, mo, destino, md, base))) return { que: 'igual' }
   if (await sigueComo(origen, mo, base)) return { que: 'ajeno' }
-  if (!md) return { que: 'llevar', antes: null, bytes: mo.size }
+  // Estaba y ya no: otro lo borró, y borrar también es un cambio.
+  if (!md) return base ? { que: 'choca' } : { que: 'llevar', antes: null, bytes: mo.size }
   return (await sigueComo(destino, md, base))
     ? { que: 'llevar', antes: md, bytes: mo.size }
     : { que: 'choca' }
@@ -308,10 +309,15 @@ async function porBorrar(
     const ruta = join(q.proyecto, a)
     const m = await mirar(ruta).catch(noEsta)
     if (!m) continue
-    if (!m.isFile()) throw new RutaMala(`«${a}» no es un archivo: para borrar se nombra cada archivo`)
+    if (!m.isFile())
+      throw new RutaMala(
+        `«${a}» no es un archivo: para borrar se nombra cada archivo. Sácalo nombrándolo en \`seQuedan\``,
+      )
     const enCopia = await mirar(join(q.copia, cambiarRaiz(a, limpia(x.a), limpia(x.de)))).catch(noEsta)
     if (enCopia)
-      throw new RutaMala(`«${a}» se iba a borrar del proyecto y sigue en tu copia: bórralo también ahí`)
+      throw new RutaMala(
+        `«${a}» se iba a borrar del proyecto y sigue en tu copia: bórralo también ahí, o nómbralo en \`seQuedan\` si no va a borrarse`,
+      )
     salen.push({ a, antes: m, choca: !(await sigueComo(ruta, m, huellas[clave(a)])) })
   }
   return salen

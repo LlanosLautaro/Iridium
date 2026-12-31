@@ -2,7 +2,7 @@
 // dice que toca. Una pasada mira cómo está todo, da los pasos que se pueden dar y, cuando uno termina, vuelve a mirar.
 // Lo que tarda (abrir una copia, llevar los archivos) corre aparte, así un frente no espera al otro.
 import { existsSync } from 'node:fs'
-import { readdir, readFile } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { ProgramaEnMarcha } from '../../compartido/avanzando'
 import type { AhoraEncargos, ResumenEncargos } from '../../compartido/encargos-vista'
@@ -1349,9 +1349,12 @@ export class Encargos {
   }
 
   private async recordarChoque(e: Encargo, archivos: string[]): Promise<string> {
-    this.chocaron.set(e.id, await mirarDestinos(e.proyecto, archivos).catch(() => ({})))
+    // Los que ya no están van vacíos: si vuelven a aparecer, es otro cambio.
+    const noEstan = Object.fromEntries(archivos.map((r) => [clave(r), '']))
+    const estan = await mirarDestinos(e.proyecto, archivos).catch((): Huellas => ({}))
+    this.chocaron.set(e.id, { ...noEstan, ...estan })
     return (
-      `en el proyecto cambió por otro lado algo que ibas a entregar: ${lista(archivos)}. Compáralo con el tuyo ` +
+      `en el proyecto cambió por otro lado, o se borró, algo que ibas a entregar o a borrar: ${lista(archivos)}. Compáralo con el tuyo ` +
       `(el del proyecto está en \`${e.proyecto}\`), une en tu copia lo que haga falta y vuelve a pedir la carpeta con esos ` +
       'archivos en `vistos`'
     )
@@ -1657,6 +1660,17 @@ export class Encargos {
         `No está dentro de una carpeta que entregas: ${lista(fuera)}. En \`borra\` van solo archivos del proyecto de una ` +
         'carpeta que entregas; los que guarda git se borran en tu copia.'
       )
+    const carpetas = await Promise.all(
+      borra.map((r) =>
+        stat(join(e.proyecto, r)).then(
+          (s) => s.isDirectory(),
+          () => false,
+        ),
+      ),
+    )
+    const enteras = borra.filter((_, i) => carpetas[i])
+    if (enteras.length)
+      return `Es una carpeta: ${lista(enteras)}. En \`borra\` se nombra cada archivo. No se anotó nada.`
     const hoja = typeof args.hoja === 'string' && args.hoja.trim() ? { hoja: args.hoja } : {}
     const falta = await this.intentar((x) =>
       cambiar(
@@ -1812,7 +1826,11 @@ export class Encargos {
       this.chocaron.set(e.id, { ...antes, ...h })
       return `Volvió a cambiar en el proyecto después de que te lo dijera: ${lista(otros)}. Míralo de nuevo.`
     }
-    await this.cambiar((d) => anotarHuellas(d, e.id, h))
+    // Uno que otro borró, ya mirado, se lleva como nuevo.
+    const borrados = Object.keys(antes ?? {}).filter(
+      (k) => antes?.[k] === '' && h[k] === undefined && vistos.some((v) => estaEn(k, limpia(v))),
+    )
+    await this.cambiar((d) => anotarHuellas(d, e.id, h, borrados))
     return null
   }
 
@@ -1884,6 +1902,7 @@ export class Encargos {
     return si(
       [
         'Lo que cambiaste en el proyecto ya está en tu copia.',
+        e.arma?.length ? `Lo que se arma en el proyecto queda solo ahí, no se trae: ${lista(e.arma)}.` : '',
         t?.conservados.length
           ? `Estos los habías cambiado también en tu copia y quedó el tuyo: ${lista(t.conservados)}.`
           : '',

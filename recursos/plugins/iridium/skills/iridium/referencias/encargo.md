@@ -22,7 +22,7 @@ No leas el `estado.md` general, `trabajo.md` entero ni otros frentes para ponert
 ## Llevar lo que git no guarda
 - **Entregar una carpeta suma y cambia** los archivos que trae tu copia. Los demás que tenga en el proyecto quedan como están, y antes de llevarla Iridium guarda solo lo que pisa. Lo que cambies ahí a mano o con el motor no queda guardado, salvo que esté en lo que tu encargo cambia.
 - **Borrar es a propósito:** borra el archivo de tu copia y nómbralo en `borra` al pedir la carpeta. Que falte en tu copia no borra nada. Lo que guarda git se borra en tu copia con git.
-- **Lo que se arma en el proyecto** (una versión jugable, algo que solo sale con el proyecto entero) va en `arma`, no en `entrega`: no se te exige tenerlo en la copia. De lo que había en ese lugar no se guarda una copia, así que nombra solo lo que se vuelve a armar.
+- **Lo que se arma en el proyecto** (una versión jugable, algo que solo sale con el proyecto entero) va en `arma`, no en `entrega`: no se te exige tenerlo en la copia, y no vuelve a ella al soltar la carpeta. De lo que había en ese lugar no se guarda una copia, salvo los niveles, así que nombra solo lo que se vuelve a armar.
 - **Si te equivocaste,** vuelve a pedir la carpeta con lo corregido, también mientras esperas: `seQuedan` saca algo de lo que entregas y `arma` lo pasa a lo que se arma. Para dejar de esperar, `turno` con la acción `cancelar`.
 
 ## Lo que se anota

@@ -251,6 +251,42 @@ describe('con repositorios y copias de verdad', { timeout: 90_000 }, () => {
     expect((await datosDe()).turnos).toEqual([])
   })
 
+  it('uno que otro borró y el frente cambió no reaparece sin avisar; ya mirado, se lleva', async () => {
+    const c = await encargar('armas', ENTREGA)
+    await escribir(c, 'pesados/juego/a.bin', 'nueva')
+    await rm(join(alfa, 'pesados/juego/a.bin'))
+    const vistos = ['pesados/juego/a.bin']
+    expect((await turno(c, 'pedir')).texto).toMatch(/se borró[^.]*pesados\/juego\/a\.bin/)
+    expect(existsSync(join(alfa, 'pesados/juego/a.bin'))).toBe(false)
+    // Volvió a aparecer después de decírselo: eso no lo miró.
+    await escribir(alfa, 'pesados/juego/a.bin', 'de otro')
+    expect((await turno(c, 'pedir', { vistos })).texto).toContain('Volvió a cambiar')
+    await rm(join(alfa, 'pesados/juego/a.bin'))
+    expect((await turno(c, 'pedir')).ok).toBe(false)
+    expect((await turno(c, 'pedir', { vistos })).texto).toContain('Tienes la carpeta')
+    expect(await leer(alfa, 'pesados/juego/a.bin')).toBe('nueva')
+  })
+
+  it('lo que se arma dentro de algo que el encargo trae tampoco vuelve a la copia, y se dice', async () => {
+    const c = await encargar('armas', { trae: ['pesados/juego'], arma: ['pesados/juego/pak'] })
+    expect(existsSync(join(c, 'pesados/juego/b.bin'))).toBe(true)
+    expect((await turno(c, 'pedir')).texto).toContain('Tienes la carpeta')
+    await escribir(alfa, 'pesados/juego/pak/juego.pak', 'armada')
+    const r = await turno(c, 'soltar')
+    expect(r.texto).toMatch(/queda solo ahí[^.]*pesados\/juego\/pak/)
+    expect(existsSync(join(c, 'pesados/juego/pak'))).toBe(false)
+  })
+
+  it('una carpeta nombrada en `borra` se rechaza y no queda anotada', async () => {
+    const c = await encargar('armas', ENTREGA)
+    await escribir(c, 'pesados/juego/a.bin', 'nueva')
+    await escribir(alfa, 'pesados/juego/sub/x.bin', 'x')
+    expect((await turno(c, 'pedir', { borra: ['pesados/juego/sub'] })).texto).toContain('Es una carpeta')
+    expect((await encargoDe('E-1')).borra).toBeUndefined()
+    expect((await turno(c, 'pedir')).texto).toContain('Tienes la carpeta')
+    expect(existsSync(join(alfa, 'pesados/juego/sub/x.bin'))).toBe(true)
+  })
+
   it('se borra solo lo que nombra, con lo borrado en la papelera', async () => {
     const c = await encargar('armas', { ...ENTREGA, trae: ['pesados/juego'] })
     await rm(join(c, 'pesados/juego/c.bin'))

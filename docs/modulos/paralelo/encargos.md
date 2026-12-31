@@ -241,7 +241,8 @@ Las tres primeras no cambian nada de lo que usas hoy.
 ### T-387 (2026-12-31, D-464)
 - **Nunca se borró nada del proyecto por entregar una carpeta:** lo que pesaba era la copia de antes, que guardaba el destino entero. Ahora guarda solo lo que se pisa.
 - **`cambia` se sigue guardando entero.** Un encargo que nombra la misma carpeta en `cambia` y en `entrega` la guarda toda: es lo que protege lo que se cambia ahí con el motor.
-- **Lo que va en `arma`** no se mira al abrir, no se lleva, no se trae al soltar y no se guarda antes, salvo los niveles. Puede estar dentro de una carpeta que se entrega.
+- **Lo que va en `arma`** no se mira al abrir, no se lleva, no se trae al soltar y no se guarda antes, salvo los niveles. Puede estar dentro de una carpeta que se entrega o que el encargo trae.
+- **Uno que otro borró del proyecto y el frente cambió en su copia también choca:** antes reaparecía sin avisar. Mirado y nombrado en `vistos`, se lleva.
 - **`borra` nombra archivos, no carpetas,** de una carpeta que se entrega y ya borrados de la copia. Si el del proyecto cambió por otro lado, choca como los demás. Hecho una vez, se olvida: si alguien lo vuelve a poner, no se borra.
 - **Corregir es volver a pedir.** `seQuedan` saca una entrega solo si la nombra tal cual: con la carpeta de arriba habla de lo demás que hay ahí. Sin nada que entregar, la hoja deja de pedirse.
 - **Cancelar a mitad de dar la carpeta espera a que termine** y dice que la suelte: cortarlo la dejaría a medias.
