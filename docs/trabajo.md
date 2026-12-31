@@ -2221,3 +2221,13 @@ En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, 
 ## T-405 — El evaluador de fondo no queda vacío
 Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
 Al abrir una conversación guardada, un subagente que trabajó de fondo (el evaluador casi siempre) sale solo con su nombre: ni lo que dijo, ni sus pasos, ni su respuesta. Claude Code guarda su final en un aviso aparte y no en el resultado de la herramienta, que es lo único que lee Iridium.
+
+## T-407 — La papelera llena se vacía sola
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes
+Qué pasó: el 30 de diciembre de 2026 la papelera se quedó sin lugar para la copia de seguridad que se guarda antes de que un encargo cambie el proyecto. Ese encargo se frenó y otros diez quedaron en la cola detrás, directamente o en cadena. Nada avanzaba, y el usuario se enteró porque preguntó. Para seguir hay que borrar a mano las 48 copias más viejas, o esperar hasta el 4 de enero.
+
+Qué tendría que cambiar: que cuando falte lugar, Iridium borre solo las copias más viejas, las justas para que entre la nueva, y el encargo siga sin esperar al usuario.
+
+Propuesta de la IA para que sea seguro: conservar siempre las copias más recientes de cada proyecto y las de encargos abiertos, y dejar dicho en Frentes qué se borró y cuándo. Si aun así no entra, avisar enseguida al usuario, con cuántos encargos están frenados por eso.
+
+También ayudaría que un encargo frenado por la papelera no figure como «trabajando», sino como frenado.
