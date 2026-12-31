@@ -627,7 +627,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
       /E-1[^\n]*frenado porque hay cambios sin guardar[^\n]*src\/armas\/base\.txt[\s\S]*Frenados sin poder juntarse[^\n]*E-1/,
     )
 
-    for (let i = 0; i < 5; i++) await pasaron(20)
+    for (let i = 0; i < 2; i++) await pasaron(50)
     expect(m.avisos).toHaveLength(1)
     await pasaron(RECORDAR_FRENO_MS / 60_000 - 100)
     await pasaron(1)
