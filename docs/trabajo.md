@@ -2230,7 +2230,7 @@ Hecho el 2026-12-30: el botón sale con todas las formas en que la IA lo escrib�
 ## T-401 — Cada pregunta trae lo que hace falta
 Estado: en curso · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
-En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). El diseño y las maquetas están hechos (E-161) y esperan que los apruebes: `modulos/preguntas/definicion-piezas.md`.
+En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). El diseño y las maquetas están hechos (E-161) y aprobados (Q-596, D-471): `modulos/preguntas/definicion-piezas.md`.
 
 ## T-402 — Un solo visor para ver en grande
 Estado: hecho · Frente: Pulido · Fecha: 2026-12-30 · Origen: el chat del 2026-12-30
@@ -2361,7 +2361,8 @@ El usuario avisó el 2026-12-31 que a veces Iridium nunca se actualiza porque ha
 Hecho el 2026-12-31: una versión lista entra sola aunque haya una corrida de un encargo, que sigue y se retoma. Si en 30 minutos no encontró lugar, nada nuevo empieza hasta que entre. Si en una hora no pudo, un aviso nombra qué falta, con «Actualizar ahora», y los encargos siguen un rato antes de volver a probar. No se reinicia dos veces en menos de 2 horas ni mientras usas Iridium, y la barra de abajo dice qué espera. Informe: `evidencia/T-430.md`.
 
 ## T-431 — La papelera no guarda lo que se rehace
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-464
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-464
+Hecho el 2026-12-31: si un encargo va a copiar en cada turno una carpeta pesada que git ignora, Iridium le dice a la IA cuál es, cuánto pesa y cuándo pasarla a lo que se arma, y desde el turno siguiente no se copia más, también con el encargo ya trabajando. Cerca del tope, Frentes › Ahora dice qué encargo ocupa más. Iridium avisa y decide la IA (D-469). Llega con la próxima versión. Informe: `evidencia/T-431.md`.
 El usuario preguntó el 2026-12-31 qué sentido tiene la papelera. Lo tiene para lo que git no guarda y una entrega pisa; no para una versión armada, que se vuelve a armar. Un encargo de un juego nombró sus versiones armadas en `cambia` y no en `arma`, y se copiaron 10,9 GB por turno, diez veces, también con T-407. Falta que Iridium lo note y se lo diga a la IA.
 
 ## T-432 — Los guiones que abren Iridium terminan siempre
@@ -2371,3 +2372,7 @@ Novedad del framework del 2026-12-31. Al repasar los guiones guardados en git: l
 ## T-433 — En tu PC, tu Biblioteca es la oficial
 Estado: en curso · Frente: Biblioteca · Fecha: 2026-12-31 · Origen: R-251
 El cartel «Hay una versión nueva» aparece seguido en la PC desde la que se publica la Biblioteca, y ahí no tendría que aparecer nunca: lo que suma cualquier proyecto de esa PC es la versión oficial. Compara con las entradas que trae la app, que son más viejas que la carpeta.
+
+## T-434 — Correr una medida sin otras pruebas al lado
+Estado: nueva · Idea: pedido · Fecha: 2026-12-31
+El turno del motor y el de las pruebas pesadas van por separado, así que una medida de fluidez o de tirones de un juego puede correr a la vez que la tanda pesada de otro proyecto. El 2026-12-31, entre las 11:41 y las 11:44, falló así una prueba de tiempo real y frenó una publicación: hubo que repetir media hora de pruebas. Haría falta que `correr` pueda pedir que no haya otra tanda pesada al lado mientras mide (por ejemplo «sola: true»), o que al terminar diga qué otras órdenes corrieron a la vez, para saber si la medida vale.

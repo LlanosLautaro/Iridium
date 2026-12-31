@@ -9,6 +9,7 @@ import {
   corriendo,
   type DatosEncargos,
   type Encargo,
+  estaEn,
   estaFrenada,
   frenadosPorPapelera,
   loQueCambia,
@@ -138,7 +139,7 @@ function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
     case 'turno':
       return (
         `Ya tienes la carpeta del proyecto (\`${proyecto}\`), con tu copia junta${e.entrega.length ? ' y lo que entregas en su lugar' : ''}. ` +
-        'Haz lo que te faltaba, comprueba que ande con lo que ya hay y suéltala con `turno`.'
+        `Haz lo que te faltaba, comprueba que ande con lo que ya hay y suéltala con \`turno\`.${a.pesado ? `\n\n${a.pesado}` : ''}`
       )
     case 'programa':
       return `Terminó «${a.detalle ?? 'lo que corría'}». Mira cómo salió con \`correr\`, sin orden.${a.quedo ? ` ${a.quedo}` : ''}`
@@ -190,6 +191,7 @@ export const mensajeDeParte = (e: Encargo, proyecto: string): string =>
 export function mensajeParaSeguir(e: Encargo, d: DatosEncargos): string {
   const q = quienEs(e)
   const carpeta = turnosDe(d, q).find((t) => t.que === 'carpeta')
+  const seCopian = (e.pesado?.dichas ?? []).filter((r) => !e.arma?.some((a) => estaEn(r, a)))
   return [
     mensajeDeEncargo(e, { proyecto: e.proyecto }),
     '## Lo que tienes ahora',
@@ -200,6 +202,12 @@ export function mensajeParaSeguir(e: Encargo, d: DatosEncargos): string {
           ? `- Tienes la carpeta del proyecto (\`${e.proyecto}\`): termina lo que hacías en ella y suéltala.`
           : '- No tienes la carpeta del proyecto: si la necesitas, pídela con `turno`.',
       ...corriendo(d, q).map((p) => `- Sigue corriendo «${p.orden}»: Iridium te avisa cuando termine.`),
+      ...(seCopian.length
+        ? [
+            `- Cada vez que recibes la carpeta, Iridium copia antes ${lista(seCopian)}, que pesa mucho y git ignora: si todo ` +
+              'lo que tiene se vuelve a armar en el proyecto, nómbralo en `arma` al pedirla; si no, déjalo así.',
+          ]
+        : []),
     ].join('\n'),
   ].join('\n\n')
 }

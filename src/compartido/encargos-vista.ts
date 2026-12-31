@@ -73,6 +73,12 @@ export interface VezBorrada {
   copias: { proyecto: string; id: string; cuando: number; libero: number }[]
 }
 
+/** El encargo que más ocupa en la papelera de las copias, cuando está cerca de su tope (T-431). */
+export interface OcupaMasVisto {
+  titulo: string
+  detalle: string
+}
+
 export interface AhoraEncargos {
   /** El usuario frenó la cola (PA-20). */
   frenada: boolean
@@ -84,6 +90,8 @@ export interface AhoraEncargos {
   hechos: { id: string; titulo: string; frente: string; resumen: string }[]
   /** Lo que se borró solo de la papelera en el último mes, de todos los proyectos: es una sola. La última vez primero. */
   borradas?: VezBorrada[]
+  /** La papelera es una sola: puede ser de otro proyecto. Sin esto, no está cerca de su tope. */
+  ocupaMas?: OcupaMasVisto
 }
 
 /** Una IA que pidió un turno (la carpeta, el motor o las pruebas) y no puede seguir hasta tenerlo (T-404). */

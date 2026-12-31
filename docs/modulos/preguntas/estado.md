@@ -247,15 +247,8 @@ Criterios, escritos antes de diseñar:
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Preguntas abiertas
-- **Q-596 — ¿Construyo las preguntas con sus piezas como en estas maquetas, con modelo 3D, video, sonido y comparar?**
-  Tipo: decisión · Frente: Preguntas
-  Decide: Cómo se ven tus pendientes y qué trae la primera colección (`modulos/preguntas/definicion-piezas.md` › La primera colección). Lo nuevo sobre lo que ya elegiste: las opciones que traen lo mismo van en columnas; en grande hay «Todas juntas» y se elige ahí mismo; un contexto corto se ve sin tocar nada; los gráficos esperan, porque ninguna de 86 preguntas los necesitó; y una pieza nueva no se usa hasta que la veas andar y toques Usar.
-  Contexto: Tócalas: gira una lámpara, escucha un sonido y pasa a otro. `diseno/pantallas/pregunta-modelos.html`, `diseno/pantallas/pregunta-prueba-a-mano.html`, `diseno/pantallas/pregunta-sonidos-videos.html` y `diseno/pantallas/movil-pregunta-piezas.html`. Los sonidos y los videos son de muestra. Un modelo real de 17 MB abre en 0,6 segundos y suelta la memoria al cerrarlo. El detalle, en `modulos/preguntas/diseno-tecnico-piezas.md` › En qué orden.
-  Opciones:
-  A) Así, las cuatro y en ese orden (recomendada: lo primero que notas es cada cosa junto a su casilla, y los modelos llegan con su seguridad ya probada) — Empiezo por ordenar la tarjeta con lo que ya se muestra; después sonido y video, comparar, el modelo 3D, la Biblioteca y el celular. Son siete pasos
-  B) Así, pero el modelo 3D primero — Lo giras antes, y sonidos y videos esperan. La tarjeta se ordena igual al principio, porque el modelo la necesita
-  C) Solo ordenar la tarjeta, sonido y video por ahora — Es lo más corto. Un modelo sigue abriéndose en su plugin y no hay colección en la Biblioteca hasta que la pidas
+Ninguna.
 
 ## Próximo paso
-Esperar Q-596. Si la apruebas, registrar las decisiones de `diseno-tecnico-piezas.md` › Lo que cambia al aprobarse y construir PR-I10 (T-401). Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
+Construir PR-I10 (T-401, aprobado en Q-596, D-471): lo hace el encargo E-183. Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
 **Leer antes:** este archivo; `definicion-piezas.md`; `diseno-tecnico-piezas.md`; `src/main/core/citado.ts` y `src/main/app/pendientes.ts` (qué reconoce y muestra una pregunta).

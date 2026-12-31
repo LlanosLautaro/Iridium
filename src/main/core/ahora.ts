@@ -5,12 +5,14 @@ import {
   type AhoraEncargos,
   type EncargoVisto,
   type NecesitaVisto,
+  type OcupaMasVisto,
   ordenCorta,
   type ParteEncargo,
   type ResumenEncargos,
   type TurnoEsperado,
   type TurnoVisto,
 } from '../../compartido/encargos-vista'
+import { tamanoLegible } from '../../compartido/tamanos'
 import { estaAvisado } from './director'
 import {
   corriendo,
@@ -31,7 +33,7 @@ import {
   terminado,
   turnosDe,
 } from './encargos'
-import { comoHacerLugar } from './papelera'
+import { comoHacerLugar, type OcupaMas } from './papelera'
 
 const NOMBRE: Record<Recurso, string> = {
   carpeta: 'La carpeta del proyecto',
@@ -240,6 +242,24 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
       },
     ]
   })
+}
+
+/** Quién ocupa más en la papelera, con lo que puede hacer el usuario (T-431). */
+export function verOcupaMas(d: DatosEncargos, proyecto: string, o: OcupaMas): OcupaMasVisto {
+  const e = d.encargos.find((x) => x.id === o.encargo && mismoProyecto(x.proyecto, o.proyecto))
+  const deOtro = mismoProyecto(o.proyecto, proyecto)
+    ? ''
+    : `, de ${o.proyecto.replace(/[\\/]+$/, '').replace(/^.*[\\/]/, '')}`
+  const queHacer =
+    e && !terminado(e)
+      ? 'Si guarda algo que se vuelve a armar, como una versión para jugar, pídele a la IA de ese proyecto que lo pase a «lo que se arma»: ya no se copia más.'
+      : 'Ya terminó: si falta lugar, sus copias más viejas se borran solas.'
+  return {
+    titulo: `El que más ocupa: ${e ? `«${e.titulo}» (${o.encargo})` : o.encargo}${deOtro}`,
+    detalle:
+      `${tamanoLegible(o.bytes)} en ${o.copias === 1 ? 'una copia' : `${o.copias} copias`}. La papelera tiene ` +
+      `${tamanoLegible(o.total)} de los ${tamanoLegible(o.tope)} que entran. ${queHacer}`,
+  }
 }
 
 const abiertosDe = (d: DatosEncargos, proyecto: string) =>
