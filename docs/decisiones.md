@@ -128,7 +128,7 @@
 | D-119 | 2026-11-12 | framework | 10, frente Diseño, paso 7 (T-63) | Las medidas fijas son tokens `--alto-*` y `--ancho-*`, y el control avisa de una repetida a mano | vigente |
 | D-120 | 2026-11-12 | Diseño | 10, frente Diseño, paso 7 (R-49) | Los botones principales van delineados: fondo negro, letra y borde en color | vigente (ajusta D-109) |
 | D-121 | 2026-11-13 | Diseño | 10, frente Diseño, paso 7 (DI-I3) | La app y las maquetas comparten un solo `tokens.css`; las piezas entran a la app sección por sección | vigente |
-| D-122 | 2026-11-15 | producto | 10, operación (T-67) | Actualizar arma y reinicia solo, cuando ninguna IA trabaja e Iridium no se usa | vigente (ajusta R-12 y CO-I6; ajustada por Q-167) |
+| D-122 | 2026-11-15 | producto | 10, operación (T-67) | Actualizar arma y reinicia solo, cuando ninguna IA trabaja e Iridium no se usa | vigente (ajusta R-12 y CO-I6; ajustada por Q-167 y D-468) |
 | D-123 | 2026-11-15 | proceso | 10, operación (T-68) | Chat nuevo por tamaño y tiempo, y arranque liviano | vigente |
 | D-124 | 2026-11-15 | Diseño | 10, frente Diseño, paso 7 (Q-171, R-56 a R-58) | Vuelve el color donde informa: medidores en verde, ámbar y rojo, enlaces azules, el código con colores y Ejecutar en verde | vigente (ajusta D-103 y D-108) |
 | D-125 | 2026-11-15 | Diseño | 10, frente Diseño, paso 7 (R-62, R-65 a R-68, R-70) | La Bandeja del proyecto es solo bandeja (los scripts, en su sección); el proyecto sin cabecera propia ni el hito repetido; el inicio lleva siempre a Proyectos | vigente (ajusta D-044) |
@@ -252,7 +252,7 @@
 | D-326 | 2026-12-09 | frente OpenAI | 10 (T-229) | La IA y el modelo preferidos en Ajustes › IA; lo elegido en el chat vale para esa conversación | vigente |
 | D-327 | 2026-12-09 | En paralelo | 10 | La IA abre un frente antes de operación y lo cuenta en una línea | vigente |
 | D-328 | 2026-12-09 | En paralelo | 10 | El avance solo usa lo medido desde 2 pasos y mide también los que corren a la vez | vigente |
-| D-329 | 2026-12-09 | En paralelo | PA-I11 | El enjambre muestra qué tomaría antes de lanzarse y no espera la actualización de Iridium | vigente |
+| D-329 | 2026-12-09 | En paralelo | PA-I11 | El enjambre muestra qué tomaría antes de lanzarse y no espera la actualización de Iridium | vigente (ajustada por D-468) |
 | D-331 | 2026-12-10 | Pantallas por hito | 10 | Se descarta el frente Pantallas por hito | vigente |
 | D-332 | 2026-12-10 | Preguntas | 10 | La pregunta muestra lo que ya cita, sin formato nuevo | vigente |
 | D-333 | 2026-12-10 | Android | 10 | Las apps de Android de los proyectos llegan al celular por Apps, con su APK en .iridium/apk/ | vigente |
@@ -340,7 +340,7 @@
 | D-422 | 2026-12-26 | En paralelo | PA-I27 | Con la caché vencida y la conversación pesada, un frente sigue siempre en otra, vuelva por lo que vuelva | vigente |
 | D-423 | 2026-12-26 | En paralelo | PA-I28 | Un encargo se entrega con partes fijas que Iridium revisa sin IA, y su IA lee una guía corta en lugar del framework entero | vigente |
 | D-424 | 2026-12-26 | Preguntas | 10 | Una pregunta muestra las imágenes que cita, y cada cosa que se mira se cita de una sola forma | vigente |
-| D-425 | 2026-12-26 | En paralelo | T-358 | El avance solo no espera sin límite: ni a los encargos ni a una versión nueva, y dice qué lo frena | vigente |
+| D-425 | 2026-12-26 | En paralelo | T-358 | El avance solo no espera sin límite: ni a los encargos ni a una versión nueva, y dice qué lo frena | vigente (ajustada por D-468) |
 | D-426 | 2026-12-26 | En paralelo | 10 | El reloj del chat muestra solo las conversaciones del hilo que se ve | vigente |
 | D-427 | 2026-12-26 | Enlaces | 10 | Un enlace sin proyecto es general: lo ven todos los proyectos | vigente |
 | D-428 | 2026-12-27 | general | 10 (T-373) | La barra de abajo dice cuántas IA trabajan, con la lista por proyecto | vigente |
@@ -378,6 +378,7 @@
 | D-464 | 2026-12-31 | En paralelo | 10 (T-387) | Entregar una carpeta suma y cambia; se borra solo lo que se nombra, y lo que se arma en el proyecto se dice aparte | vigente |
 | D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 | D-466 | 2026-12-31 | Compartir | T-412 | Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre | vigente |
+| D-468 | 2026-12-31 | Orden | 10 (T-430) | Una versión lista de Iridium entra en un plazo: a los 30 minutos nada nuevo empieza solo hasta que entre | vigente |
 
 ---
 
@@ -2943,7 +2944,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-11-15
 - **Ámbito:** producto (Actualizar, R-12 y CO-I6)
 - **Hito o paso:** 10, operación (T-67)
-- **Estado:** vigente (ajusta R-12 y CO-I6: el botón sigue, para hacerlo ya; ajustada el 2026-11-15 por Q-167)
+- **Estado:** vigente (ajusta R-12 y CO-I6: el botón sigue, para hacerlo ya; ajustada el 2026-11-15 por Q-167 y el 2026-12-31 por D-468)
 
 **Contexto:** el usuario pidió que las actualizaciones locales sean automáticas, con cuidado de que no pasen mientras la IA trabaja o espera. Hasta ahora, con commits sin armar aparecía **Actualizar** y había que tocarlo: armaba y reiniciaba en el acto.
 
@@ -5728,7 +5729,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-09
 - **Ámbito:** En paralelo
 - **Hito o paso:** PA-I11
-- **Estado:** vigente
+- **Estado:** vigente (ajustada por D-468)
 
 **Contexto:** El usuario (chat, 2026-12-09) vio que el enjambre no arrancaba en proyectos con frentes que llevan el robot del avance solo, sin saber por qué, y pidió un cartel que muestre qué califica antes de empezar. En el registro: el enjambre lanzado a las 22:00 quedó frenado en silencio porque Iridium tenía una versión nueva lista y esperaba para actualizarse (T-178), y la actualización no podía entrar porque el usuario tenía chats trabajando; a las 20:49 ya había pasado lo mismo media hora. Además, si una IA terminaba mientras el enjambre miraba, no se enteraba hasta un minuto después.
 
@@ -7556,7 +7557,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-26
 - **Ámbito:** En paralelo
 - **Hito o paso:** T-358
-- **Estado:** vigente
+- **Estado:** vigente (ajustada por D-468)
 
 **Contexto:** Esperabas que Iridium trabajara toda la noche en todos tus proyectos y entre las 23 y las 7 el avance solo no tomó nada. Las IA de los encargos contaban como si fueras tú trabajando, y una versión nueva lista lo frenaba hasta reiniciar, algo que con encargos toda la noche no llega nunca.
 
@@ -8325,3 +8326,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El diccionario no depende del texto que se repasa, así que un nombre que se cuela no se vuelve «común» por estar ahí.
 
 **Consecuencias:** Vale también para las apps de la Tienda, que usan el mismo repaso. Un nombre común escrito en minúsculas («en cloud») pasa: no se distingue de la palabra. El diccionario pesa 306 KB en la app; se cambia con tools/armar-palabras.ts.
+
+## D-468 — Una versión lista de Iridium entra en un plazo: a los 30 minutos nada nuevo empieza solo hasta que entre
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Orden
+- **Hito o paso:** 10 (T-430)
+- **Estado:** vigente
+
+**Contexto:** Con D-122 la versión lista entraba solo si encontraba un hueco sin nadie trabajando. Con encargos todo el día el hueco casi no llegaba: una esperó 10 h 46 min. La frenaban los programas de los encargos, que en realidad siguen solos, y los commits nuevos, que la tapaban. Medido en 1326 turnos de IA en copias, de 7 días: la mitad dura 1 minuto, 95 de cada 100 menos de 21 y 99 de cada 100 menos de 40.
+
+**Opciones consideradas:**
+1. Seguir esperando un hueco: no corta ni demora nada, pero puede no entrar nunca
+2. Cortar lo que trabaja al cumplirse el plazo: entra seguro, a costa de perder turnos a medias
+3. Dejar de empezar cosas nuevas al cumplirse el plazo, con un límite, un aviso y otra vuelta (elegida)
+
+**Decisión:** Ajusta D-122, D-329 y D-425. Un programa de `correr` ya no impide reiniciar: sigue solo y se retoma. Sí lo impiden una IA a mitad de un turno, lo que dejó de fondo, una consola, una carpeta que se da o se junta y una sincronización con GitHub. El plazo cuenta desde la primera versión lista. A los 30 minutos, y si no se está usando Iridium, queda «por entrar»: no se arma otra, y los encargos, el avance solo y el enjambre no empiezan nada; lo pedido queda guardado y el enjambre sigue al volver. A los 60 minutos sale un aviso que nombra qué falta, con Actualizar ahora. A los 40 minutos de estar por entrar, el trabajo se suelta una hora y se vuelve a probar. Dos reinicios solos van separados por 2 horas como mínimo. Con el usuario usando Iridium no se reinicia ni se frenan los encargos.
+
+**Motivo:** Los 40 minutos alcanzan para que termine 99 de cada 100 turnos. Frenar los encargos mientras el usuario la usa sería en vano: igual no se puede reiniciar. Las 2 horas dejan correr la vigilancia de programas colgados, que vuelve a empezar con cada reinicio, y la demora extra es la menor de las propuestas.
+
+**Consecuencias:** Con mucho trabajo, los encargos pueden quedar quietos hasta 40 minutos cada tanto, y Frentes lo dice. Una IA que nunca termina su turno todavía puede demorar la versión: sale el aviso. Los plazos están en `PLAZOS_ENTRADA` (`src/compartido/actualizar.ts`). Se revisa si una versión tarda más de unas 3 horas en entrar sin que nadie use Iridium.
