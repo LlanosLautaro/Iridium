@@ -1,7 +1,7 @@
 # Estado del módulo: Biblioteca
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-30
+**Última actualización:** 2026-12-31
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/biblioteca/` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/biblioteca-cambios.ts` · `src/main/core/biblioteca-diferencias.ts` · `src/main/app/biblioteca-cambios.ts` · `src/main/infra/biblioteca.ts` · `src/main/infra/candado.ts` · `src/main/core/zip.ts` · `src/main/core/claves.ts` · `src/main/core/biblioteca-publicar.ts` · `src/main/app/biblioteca-publicar.ts` · `src/main/infra/biblioteca-publicada.ts` · `src/main/infra/biblioteca-subir.ts` · `src/main/infra/biblioteca-guardada.ts` · `src/main/infra/github-de-prueba.ts` · `src/main/core/biblioteca-guardar.ts` · `src/main/infra/carpeta-iridium.ts` · `src/main/core/carpeta-iridium.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `src/compartido/citas.ts` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
 
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I31 hecha (2026-12-31, T-318, encargo E-148):** tocas un estilo o un movimiento de la Biblioteca y lo ves en grande: el estilo, sobre una pantalla entera; el movimiento, agrandado. Desde ahí lo mencionas en el chat del proyecto abierto o, desde el inicio, en los que elijas. Van uno o varios, sin enviar, y la IA los tiene a mano sin que le pida usarlos (D-463). Si en grande se entiende mejor lo miras en Q-594. Informe, `evidencia/T-318.md`.
+
 **Las entradas parecidas, con la wiki crecida (2026-12-30, encargo E-130):** cuando una IA guarda una entrada, Iridium le nombra las que tratan lo mismo de verdad: una página y su general, o dos temas vecinos. Ya no salen las que solo comparten una palabra como «videojuego». La prueba no hay que tocarla cada vez que la wiki suma páginas. Detalle en su log (D-456); informe, `evidencia/E-130.md`.
 
 **Las claves al publicar, miradas otra vez (2026-12-30, encargo E-138):** el repaso de Publicar reconoce muchas más maneras de escribir una clave, muestra una sola vez el renglón que frena, y pasa entera una copia de tu Biblioteca sumada a las entradas de la app: no hay nada que frene ni nada privado a la vista. No es una garantía: una contraseña hecha de una palabra común, muy corta o de muestra (`admin123`) todavía puede salir. Informe, `evidencia/E-138.md`.
@@ -149,7 +151,7 @@
 - [x] Que la lista se ponga al día sola y cerrar lo que quedó de escribir en la Biblioteca (T-372, PL-I26, D-444)
 - [x] Ver en la sección los cambios y las versiones de cada entrada, y volver atrás (T-372, PL-I29)
 - [x] El zip de la biblioteca junto con las releases, con Publicar, y que Iridium la ponga al día (T-372, PL-I30)
-- [ ] Mencionar uno o varios estilos de la Biblioteca en el chat de un proyecto, para que la IA los tenga a mano (T-318, mediano, sola)
+- [x] Mencionar uno o varios estilos de la Biblioteca en el chat de un proyecto, para que la IA los tenga a mano (T-318, PL-I31, D-463; lo miras en Q-594)
 - [ ] Sacar del repo las entradas que trae la app, ahora que la tuya está publicada (T-372, mediano, sola)
 - [x] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, PL-I27)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
@@ -221,6 +223,16 @@
 10. Con la ventana en su ancho mínimo (1024 × 640) y el chat al lado, nada se corta ni se pisa.
 11. Lo de antes sigue igual: **Citar** la entrada, las muestras en chico y las entradas sin catálogo.
 12. *(tu ojo)* Viéndolo en grande se entiende mejor si un estilo gusta.
+
+**Hecho (2026-12-31):**
+- `biblioteca/Muestras.tsx` (`MuestraGrande`): ocupa el lugar de la entrada, que queda escondida debajo, y por eso al volver está donde se la dejó. `escenas.ts` suma la pantalla de ejemplo de un estilo.
+- `biblioteca/Mencionar.tsx`: el botón dentro de un proyecto y la lista en el inicio. Con el mouse el cursor va al chat, como con todo lo citado; con el teclado el foco se queda, para mencionar otra con → y Enter.
+- `compartido/citas.ts` (`citaMuestra`): una cita por mención, «Estilo» o «Animación» en la ficha del chat. Es más corto que «Biblioteca» y así los nombres entran en la ventana mínima.
+- En el cuadro de escribir de cualquier chat, muchas citas o adjuntos ahora se deslizan: antes empujaban Enviar fuera de la ventana.
+
+**Evaluador, dos vueltas:** `evidencia/T-318.md`. Quedan marcadas dos cosas. Con el chat en su ancho normal las menciones van una debajo de la otra, como toda cita. En un mensaje ya enviado, en la ventana mínima, un nombre largo se corta (un clic lo muestra entero). Lo de las citas que se deslizan es posterior a su última vuelta.
+
+**Pruebas:** `tests/t318-mencionar-estilos.test.ts` y `tests/e2e/t318-mencionar-estilos.spec.ts`. En ellas la app se cierra con `app.close()`: cerrarla a la fuerza las colgaba.
 
 ### Repaso de PL-I25 — Las entradas parecidas, con la wiki crecida (2026-12-30, E-130)
 **Criterios (escritos antes de construir):** se comprueban con las entradas de `recursos/biblioteca`, sin cambiarlas y sin escribir en la Biblioteca de esta PC.
@@ -684,6 +696,13 @@
 ### Las pruebas que esperan, por el evaluador — 2026-12-13 (D-347)
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
+## Preguntas abiertas
+- **Q-594 — ¿Ver un estilo en grande te ayuda a saber si te gusta?**
+  Tipo: prueba · Frente: Biblioteca
+  Contexto: En la Biblioteca, un estilo se toca y se ve sobre una pantalla entera; desde ahí lo mencionas en el chat de un proyecto, solo o con otros, sin que la IA tenga que usarlo (T-318). Se ve en `evidencia/T-318/1-estilo-grande.png` y `evidencia/T-318/2-pasar.png`.
+  Comprobado: `evidencia/T-318.md`
+  - [ ] Abre Biblioteca › Estilos para empezar una dirección, toca uno y pasa a los otros con ← →: en grande se entiende si te gusta
+
 ## Próximo paso
-Tu primer Publicar anduvo (Q-592). Sigue el paso que queda de la Ruta: sacar del repositorio las entradas que trae la app (T-372), como dice `definicion-biblioteca-aparte.md` › Sacar la semilla. Una entrada nueva o corregida entra con `biblioteca_guardar`: desde el primer Publicar, lo que se escriba en `recursos/biblioteca` ya no le llega a nadie (D-451). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`. Mencionar estilos en el chat de un proyecto (T-318) está aprobado y no espera a Publicar.
+Tu primer Publicar anduvo (Q-592). Sigue el paso que queda de la Ruta: sacar del repositorio las entradas que trae la app (T-372), como dice `definicion-biblioteca-aparte.md` › Sacar la semilla. Una entrada nueva o corregida entra con `biblioteca_guardar`: desde el primer Publicar, lo que se escriba en `recursos/biblioteca` ya no le llega a nadie (D-451). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372; D-450 a D-452.
