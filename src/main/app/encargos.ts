@@ -39,6 +39,7 @@ import {
   anotarHijos,
   anotarHuellas,
   anotarPesadas,
+  anotarReservas,
   anotarSinPapelera,
   anotarSolto,
   cambiar,
@@ -86,6 +87,7 @@ import {
   pesadoDicho,
   podar,
   ponerFrenada,
+  porQueNoSeDio,
   porSoltar,
   programaColgado,
   programaEnDuda,
@@ -96,6 +98,7 @@ import {
   queSiga,
   queToca,
   quienEs,
+  RESERVA_MS,
   type Recurso,
   type Resultado,
   retirarPedido,
@@ -179,6 +182,8 @@ const ESPERA_HERRAMIENTA_MS = 40_000
 const ESPERA_PESADAS_MS = 10_000
 /** Lo más que se espera entre un intento y otro de algo que no se pudo. */
 const ESPERA_MAXIMA_MS = 15 * 60_000
+/** Cuánto se le guarda el motor o las pruebas a quien se le prepara la carpeta: si se traba, los demás siguen. */
+const RESERVA_PREPARAR_MS = 10 * 60_000
 /** Cada cuánto se vuelve a avisar de un freno por la papelera que sigue: uno solo, de madrugada, no lo ve nadie (T-429). */
 export const RECORDAR_PAPELERA_MS = 2 * 60 * 60_000
 /** Al abrir Iridium con un encargo ya frenado, cuánto se espera a que pruebe de nuevo antes de avisar igual. */
@@ -325,6 +330,9 @@ const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 /** Una carpeta que se está dando, y si quien la pidió todavía espera la respuesta de la herramienta. */
 interface Dandose {
   quien: Quien
+  /** Lo que recibe con la carpeta queda guardado para él mientras se prepara, hasta `RESERVA_PREPARAR_MS` (T-438). */
+  turnos: readonly Recurso[]
+  desde: number
   contesta: { vale: boolean }
   hecho: Promise<void>
 }
@@ -344,6 +352,8 @@ export class Encargos {
   /** Los que terminaron de responder y falta anotar cómo. */
   private readonly terminando = new Set<string>()
   private readonly dandose = new Map<string, Dandose>()
+  /** Desde cuándo se le guarda el motor o las pruebas a quien espera algo corto (`anotarReservas`). */
+  private reservas: ReadonlyMap<string, number> = new Map()
   /** Los que se están cancelando: no se les empieza a dar nada. */
   private readonly cancelando = new Set<string>()
   /** Lo que no se pudo por ahora, por `claveTrabado`: cada vez espera más. */
@@ -825,8 +835,11 @@ export class Encargos {
     for (const q of porSoltar(await this.leer()))
       if (!this.esperanPrograma.has(deQuienEs(q))) void this.soltarSola(q)
     await this.mirarQuietos()
+    // Antes de leer: una que termina de darse en el medio sigue contando, y al terminar se mira otra vez.
+    const dandose = [...this.dandose.values()]
     d = await this.leer()
-    const s = await this.situacion(d, procesos, quienPide)
+    const s = await this.situacion(d, procesos, quienPide, dandose)
+    this.reservas = anotarReservas(this.reservas, d, s, this.ahora())
     this.motoresVistos = s.motoresAjenos
     for (const paso of queToca(d, s)) await this.hacer(paso, quienPide)
     this.vigilarProgramas()
@@ -1075,6 +1088,7 @@ export class Encargos {
     d: DatosEncargos,
     procesos: readonly Proceso[] | null,
     quienPide?: Quien,
+    dandose: readonly Dandose[] = [...this.dandose.values()],
   ): Promise<Situacion> {
     const proyectos = await this.d.proyectos()
     const ahora = this.ahora()
@@ -1089,12 +1103,18 @@ export class Encargos {
       chatRespondiendo: proyectos.filter((p) => this.d.ocupada(p)),
       ocupadas: [
         ...(this.d.ocupadas?.() ?? []),
-        ...[...this.dandose.values()].map((x) => ({ proyecto: x.quien.proyecto, por: 'se está preparando' })),
+        ...dandose.map((x) => ({ proyecto: x.quien.proyecto, por: 'se está preparando' })),
       ],
       copiasAjenas: copias.flat().filter((c) => !c.encargo),
       motoresAjenos: procesos ? motoresAjenos(procesos, this.propios, proyectos) : [],
       ...(quienPide ? { quienPide } : {}),
-      dandose: [...this.dandose.values()].map((x) => x.quien.proyecto),
+      dandose: dandose.map((x) => x.quien.proyecto),
+      apartados: dandose
+        .filter((x) => ahora - x.desde < RESERVA_PREPARAR_MS)
+        .flatMap((x) => x.turnos.filter((t) => t !== 'carpeta').map((que) => ({ que, ...x.quien }))),
+      sinReserva: new Set(
+        [...this.reservas].filter(([, desde]) => ahora - desde >= RESERVA_MS).map(([k]) => k),
+      ),
       trabados: new Map([...this.trabados].filter(([, t]) => t.hasta > ahora).map(([k, t]) => [k, t.motivo])),
     }
   }
@@ -1205,7 +1225,7 @@ export class Encargos {
     switch (paso.que) {
       case 'dar': {
         const k = clave(paso.quien.proyecto)
-        if (this.cancelando.has(paso.quien.encargo)) return
+        if (this.cancelando.has(paso.quien.encargo)) return this.noSeDio(paso.quien, 'se está cancelando')
         const conCarpeta = paso.turnos.includes('carpeta')
         if ((conCarpeta && this.dandose.has(k)) || this.estaTrabado(claveTrabado(paso.quien))) return
         const contesta = { vale: quienPide !== undefined && mismoQuien(quienPide, paso.quien) }
@@ -1216,7 +1236,14 @@ export class Encargos {
             void this.mirar()
           })
         // El motor solo es anotarlo: no tarda.
-        if (conCarpeta) this.dandose.set(k, { quien: paso.quien, contesta, hecho })
+        if (conCarpeta)
+          this.dandose.set(k, {
+            quien: paso.quien,
+            turnos: paso.turnos,
+            desde: this.ahora(),
+            contesta,
+            hecho,
+          })
         else await hecho
         return
       }
@@ -1234,6 +1261,10 @@ export class Encargos {
       default:
         return this.aparte(paso)
     }
+  }
+
+  private noSeDio(q: Quien, motivo: string): void {
+    this.registrar(`${q.encargo} no recibe lo que le tocaba: ${motivo}`)
   }
 
   /** Los pasos de un encargo que tardan, sin frenar a los demás. */
@@ -1494,7 +1525,8 @@ export class Encargos {
     // Ahora sí: queda anotado con dueño antes de tocar nada, así un corte no la deja suelta.
     if (!retoma) {
       const n = await this.cambiar((x) => empezarADar(x, q, desde))
-      if (!turnosDe(n, q).some((t) => t.que === 'carpeta' && t.paso === 'dando')) return
+      if (!turnosDe(n, q).some((t) => t.que === 'carpeta' && t.paso === 'dando'))
+        return this.noSeDio(q, porQueNoSeDio(n, q, turnos))
     }
     try {
       await guardarAntes(this.d.datos, que, rev.antes, this.tope)
@@ -1536,12 +1568,17 @@ export class Encargos {
   /** Lo que no lleva archivos: el motor a quien ya tiene la carpeta, y todo lo del chat del proyecto. */
   private async darSinPreparar(q: Quien, turnos: Recurso[], contesta: { vale: boolean }): Promise<void> {
     const base = turnos.includes('carpeta') ? await this.comoEsta(q.proyecto) : null
+    let falta: string | null = null
     await this.cambiar((x) => {
       const n = empezarADar(x, q, this.ahora())
-      if (!turnos.every((r) => turnosDe(n, q).some((t) => t.que === r))) return x
+      if (!turnos.every((r) => turnosDe(n, q).some((t) => t.que === r))) {
+        falta = porQueNoSeDio(x, q, turnos)
+        return x
+      }
       const dado = turnoDado(n, q, contesta.vale, this.ahora())
       return base ? anotarBase(dado, q, base) : dado
     })
+    if (falta) this.noSeDio(q, falta)
   }
 
   private async comoEsta(proyecto: string): Promise<{ commit: string; sucios: string[] } | null> {

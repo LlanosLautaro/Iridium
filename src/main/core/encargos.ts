@@ -647,6 +647,14 @@ export const pedidoDe = (d: DatosEncargos, q: Quien): Pedido | undefined =>
 
 // ── Qué toca hacer ───────────────────────────────────────────────────────────────────────────────────────────────
 
+/** El motor o las pruebas, guardados para alguien que está por recibirlos. No se anota: si Iridium se cierra, se va. */
+export interface Apartado extends Quien {
+  que: Recurso
+}
+
+/** Cuánto se le guarda el motor o las pruebas a quien solo espera algo corto: que el chat calle, una sincronización. */
+export const RESERVA_MS = 5 * 60_000
+
 /** Lo de ahora, que no está en `encargos.json`. */
 export interface Situacion {
   /** Cuántas IA caben a la vez en toda la PC (Ajustes). */
@@ -668,6 +676,10 @@ export interface Situacion {
   quienPide?: Quien
   /** Las carpetas que se están dando en este momento, por proyecto. */
   dandose: readonly string[]
+  /** El motor o las pruebas de quien recibe ahora su carpeta: son suyos aunque todavía no esté anotado (T-438). */
+  apartados?: readonly Apartado[]
+  /** Quienes ya esperaron algo corto todo lo que se les guarda el lugar (`claveTrabado`). */
+  sinReserva?: ReadonlySet<string>
   /** Lo que el disco no deja hacer por ahora, por encargo (o `chat:<proyecto>`): espera sin frenar a los demás. */
   trabados: ReadonlyMap<string, string>
   /** Las carpetas compartidas que son de niveles, modelos o texturas (`claveDeRuta`): ahí van de a uno. */
@@ -719,13 +731,49 @@ function motorQueEstorba(
   return null
 }
 
+/** Lo que tiene ocupada la carpeta un rato corto: el chat que responde o Iridium con ella, no quien la está recibiendo. */
+const estorboCorto = (q: Quien, s: Situacion): boolean =>
+  q.encargo !== 'chat' &&
+  !s.dandose.some((x) => mismoProyecto(x, q.proyecto)) &&
+  (s.chatRespondiendo.some((x) => mismoProyecto(x, q.proyecto)) ||
+    s.ocupadas.some((x) => mismoProyecto(x.proyecto, q.proyecto)))
+
+/**
+ * Lo que se le guarda a uno que pide la carpeta con el motor o las pruebas y no puede recibirla solo por algo corto
+ * (T-438): si se lo llevara otro, al calmarse la carpeta esperaría una tanda entera más, y así cada vez.
+ */
+function apartarle(
+  d: DatosEncargos,
+  q: Quien,
+  p: Pedido,
+  s: Situacion,
+  apartados: readonly Apartado[],
+): Apartado[] {
+  if (s.sinReserva?.has(claveTrabado(q)) || !p.turnos.includes('carpeta') || !estorboCorto(q, s)) return []
+  if (trabaDelPedido(d, q, p, { ...s, chatRespondiendo: [], ocupadas: [] }, apartados)) return []
+  const tiene = turnosDe(d, q).map((t) => t.que)
+  if (tiene.includes('carpeta')) return []
+  return p.turnos.filter((r) => r !== 'carpeta' && !tiene.includes(r)).map((que) => ({ que, ...q }))
+}
+
 /** Por qué no se le puede dar lo que pide, o null si se puede ya. */
-function trabaDelPedido(d: DatosEncargos, q: Quien, p: Pedido, s: Situacion): string | null {
+function trabaDelPedido(
+  d: DatosEncargos,
+  q: Quien,
+  p: Pedido,
+  s: Situacion,
+  apartados: readonly Apartado[],
+): string | null {
   const e = d.encargos.find((x) => x.id === q.encargo)
   if (e && estaFrenada(d, e.proyecto)) return COLA_FRENADA
   const faltan = p.turnos.filter((r) => !turnosDe(d, q).some((t) => t.que === r))
   for (const r of faltan) {
-    const t = d.turnos.find((x) => mismoTurno(x, r, q.proyecto))
+    // Al chat no le frena lo guardado para uno de su proyecto, que quizás espera a que él calle.
+    const t =
+      d.turnos.find((x) => mismoTurno(x, r, q.proyecto)) ??
+      apartados.find(
+        (x) => x.que === r && !esDe(x, q) && !(q.encargo === 'chat' && mismoProyecto(x.proyecto, q.proyecto)),
+      )
     if (!t) continue
     const que = r === 'carpeta' ? 'la carpeta' : r === 'motor' ? 'el motor' : 'las pruebas'
     return `Espera ${que}: ${r === 'pruebas' ? 'las' : r === 'motor' ? 'lo' : 'la'} tiene ${nombreDe(d, t)}`
@@ -793,21 +841,17 @@ function pedidos(d: DatosEncargos): { quien: Quien; pedido: Pedido }[] {
   ].sort((a, b) => a.pedido.desde - b.pedido.desde)
 }
 
-/** Los pasos que se pueden dar ahora, todos a la vez. Lo que uno ocupa ya cuenta para los que siguen. */
-export function queToca(datos: DatosEncargos, s: Situacion): Paso[] {
-  const d = structuredClone(datos)
+/** Reparte los turnos por orden de llegada: qué se le da a cada uno y qué queda guardado para otro. */
+function repartir(datos: DatosEncargos, s: Situacion): { pasos: Paso[]; apartados: Apartado[] } {
+  const d = { ...datos, turnos: [...datos.turnos] }
   const pasos: Paso[] = []
-
-  for (const t of datos.turnos) {
-    if (t.que !== 'carpeta' || t.paso !== 'dando' || s.dandose.some((p) => mismoProyecto(p, t.proyecto)))
-      continue
-    const quien: Quien = { proyecto: t.proyecto, encargo: t.encargo }
-    pasos.push({ que: 'dar', quien, turnos: turnosDe(datos, quien).map((x) => x.que), retoma: true })
-  }
-
+  const apartados: Apartado[] = [...(s.apartados ?? [])]
   for (const { quien, pedido } of pedidos(datos)) {
     if (turnosDe(d, quien).some((t) => t.paso === 'dando')) continue
-    if (trabaDelPedido(d, quien, pedido, s)) continue
+    if (trabaDelPedido(d, quien, pedido, s, apartados)) {
+      apartados.push(...apartarle(d, quien, pedido, s, apartados))
+      continue
+    }
     const faltan = pedido.turnos.filter((r) => !turnosDe(d, quien).some((t) => t.que === r))
     for (const que of faltan) d.turnos.push({ que, ...quien, desde: pedido.desde, paso: 'dado' })
     const turno = pedido.turnos[0]
@@ -816,6 +860,41 @@ export function queToca(datos: DatosEncargos, s: Situacion): Paso[] {
       pasos.push({ que: 'lanzar', quien, turno, orden: pedido.orden })
     else pasos.push({ que: 'dar', quien, turnos: faltan })
   }
+  return { pasos, apartados }
+}
+
+/**
+ * Desde cuándo se le guarda algo a cada uno que espera algo corto, por `claveTrabado`. Sigue contando mientras dure lo que
+ * espera, aunque ya se le haya soltado: si no, cada `RESERVA_MS` volvería a frenar a los demás.
+ */
+export function anotarReservas(
+  antes: ReadonlyMap<string, number>,
+  d: DatosEncargos,
+  s: Situacion,
+  ahora: number,
+): Map<string, number> {
+  const { apartados } = repartir(d, s)
+  const n = new Map<string, number>()
+  for (const { quien, pedido } of pedidos(d)) {
+    if (!pedido.turnos.includes('carpeta') || !estorboCorto(quien, s)) continue
+    const k = claveTrabado(quien)
+    const desde = antes.get(k) ?? (apartados.some((x) => esDe(x, quien)) ? ahora : undefined)
+    if (desde !== undefined) n.set(k, desde)
+  }
+  return n
+}
+
+/** Los pasos que se pueden dar ahora, todos a la vez. Lo que uno ocupa ya cuenta para los que siguen. */
+export function queToca(datos: DatosEncargos, s: Situacion): Paso[] {
+  const pasos: Paso[] = []
+
+  for (const t of datos.turnos) {
+    if (t.que !== 'carpeta' || t.paso !== 'dando' || s.dandose.some((p) => mismoProyecto(p, t.proyecto)))
+      continue
+    const quien: Quien = { proyecto: t.proyecto, encargo: t.encargo }
+    pasos.push({ que: 'dar', quien, turnos: turnosDe(datos, quien).map((x) => x.que), retoma: true })
+  }
+  pasos.push(...repartir(datos, s).pasos)
 
   for (const e of datos.encargos) {
     if (e.estado !== 'trabajando' || e.pidioSoltar || estaFrenada(datos, e.proyecto)) continue
@@ -879,7 +958,7 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
   // Aunque además espere otra cosa: es lo único que no se arregla solo.
   const falta = sinPapelera(d, e)
   if (falta) return porQueNoEntra(falta)
-  if (e.pide) return trabaDelPedido(d, q, e.pide, s)
+  if (e.pide) return trabaDelPedido(d, q, e.pide, s, repartir(d, s).apartados)
   if (e.estado === 'frenado' && !paraRetomar(e))
     return e.frenadoPor === 'usuario'
       ? 'Lo detuviste: escríbele para que siga'
@@ -1202,6 +1281,13 @@ export function pedir(
     }
   }
   return { ok: true, datos: n }
+}
+
+/** Por qué no se le dio lo que se eligió darle, para el registro. */
+export function porQueNoSeDio(d: DatosEncargos, q: Quien, turnos: readonly Recurso[]): string {
+  if (!pedidoDe(d, q)) return 'ya no lo pide'
+  const t = d.turnos.find((x) => !esDe(x, q) && turnos.some((r) => mismoTurno(x, r, q.proyecto)))
+  return t ? `${t.que} ya es de ${t.encargo}` : 'lo que pide cambió'
 }
 
 /** Anota los turnos antes de tocar nada: la carpeta queda «dando», con dueño, aunque Iridium se corte. */
