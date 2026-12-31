@@ -185,14 +185,15 @@ test('el que pidió primero la carpeta y las pruebas las recibe juntas, aunque o
   test.setTimeout(180_000)
   const { app, win } = await abrir()
   await prender(win)
-  const armas = await dejar(app, 'armas', 'E-1')
-  const mapa = await dejar(app, 'mapa', 'E-2')
-  const sonido = await dejar(app, 'sonido', 'E-3')
   const correr = (carpeta: string, orden: string, mas: object = {}) =>
     usar(app, carpeta, 'correr', { orden, con: 'pruebas', ...mas })
+  // Cada uno pide apenas empieza: un frente que termina su turno sin pedir ni cerrar nada se frena y ya no puede pedir.
+  const sonido = await dejar(app, 'sonido', 'E-1')
   void correr(sonido, 'node larga.cjs').catch(() => '')
   await expect.poll(ordenes, { timeout: 30_000 }).toEqual(['node larga.cjs'])
+  const armas = await dejar(app, 'armas', 'E-2')
   expect(await correr(armas, 'node uno.cjs', { carpeta: true })).toContain('Todavía no')
+  const mapa = await dejar(app, 'mapa', 'E-3')
   expect(await correr(mapa, 'node dos.cjs')).toContain('Todavía no')
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await win.getByRole('button', { name: 'Frentes', exact: false }).first().click()
