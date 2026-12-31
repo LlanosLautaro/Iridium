@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-31, T-436 hecha (D-473):** si el trabajo de un frente no puede entrar al proyecto por algo que no se resuelve solo, a los 10 minutos sale un aviso en Windows y en el celular con el porqué, el archivo y cuántos encargos frena. Se repite cada 2 horas y al reabrir, se ve en Frentes y se va solo al resolverse. No te pide ninguna prueba. Sigue PA-I21, segunda parte.
 **2026-12-31, T-404 hecha (tus R-247 y R-250):** la pestaña del proyecto, su tarjeta y la barra de abajo dicen «Esperando» también si una IA solo espera su turno, con las palabras de su chat y aunque haya preguntas o algo sin ver. Si otra trabaja, gana trabajar. No te pide ninguna prueba. Sigue PA-I21, segunda parte.
 **2026-12-31, T-398 hecha:** si un paso de una ruta pierde su tamaño por un paréntesis dentro de otro, la IA recibe el aviso con la línea y cómo escribirlo. En Frentes, los nombres que nombran otros trabajos se leen enteros. No te pide ninguna prueba. Sigue T-404.
 **2026-12-31, T-385 hecha (D-465):** al juntar una copia, las listas de trabajo y de decisiones ya no quedan dos veces por el final de línea, y cada ítem nuevo entra entero. Si quedarían códigos repetidos, no entra nada: se ve cuáles son, y la IA de la copia sabe cómo seguir. No te pide ninguna prueba. Sigue T-398.
@@ -174,7 +175,7 @@
 - [x] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, D-449, chico, sola)
 - [x] Que un encargo que solo espera un programa no lleve la ruedita verde al abrir su frente (T-396, chico, sola)
 - [x] Que la pestaña del proyecto diga «Esperando» también si una IA solo espera su turno (T-404, chico, sola)
-- [ ] Avisar cuando un juntado queda frenado (T-436, D-473, mediano, sola)
+- [x] Avisar cuando un juntado queda frenado (T-436, D-473, mediano, sola)
 - [ ] Que el nombre de un paso se lea entero también en «Mientras no estabas» y en la lista para repartir (T-414, chico, sola)
 - [ ] Que al recargarse la ventana se vea enseguida qué IA trabaja o espera (T-397, chico, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
@@ -225,7 +226,8 @@
 Los criterios, en «Criterios de T-436».
 - **Hecho:** el freno se anota en la copia (`freno` en `copias.json`) la primera vez que no se puede juntar, con encargo o sin él, y se va al juntarse, al resolverse o si el encargo deja de pedir la carpeta. Qué lo frena se mira con `queFrena` (`infra/copias.ts`), aparte de `juntar`, para no cruzarse con E-181. Las palabras y los grupos están en `core/frenos.ts`; cuándo se avisa, en `recordarFrenos` (`app/encargos.ts`), que corre también en los proyectos sin encargos.
 - **Lo que solo se sabe probando** (git que falla) se vuelve a probar antes de avisar, por si ya se arregló.
-- **Pruebas:** las de E-185 en `tests/pa16-encargos.test.ts`, con reloj falso, y `tests/e2e/e185-juntado-frenado.spec.ts` con la app abierta.
+- **Pruebas:** las de E-185 en `tests/pa16-encargos.test.ts`, con reloj falso, y `tests/e2e/e185-juntado-frenado.spec.ts` con la app abierta. En la tanda completa fallaron 9 de 4132 por la carga de la PC; esos 8 archivos, corridos aparte, pasaron enteros.
+- **El evaluador** (`evidencia/T-436.md`): 8 de 8 en la primera vuelta. Iridium se cerró a mitad y se lo retomó; el gasto no cuenta los minutos de antes del corte. Vio que el panel de un frente sin encargo no dice qué lo frena (T-456, idea).
 
 ### T-404 — La pestaña del proyecto dice si espera turno (2026-12-31, E-171)
 Los criterios, los del encargo:
@@ -792,7 +794,7 @@ Se comprueban con repositorios y carpetas de prueba chicas, usando las herramien
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Lo aprobado el 2026-12-30, por encargos, ya está, también T-404. Sigue PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+Lo aprobado el 2026-12-30, por encargos, ya está, también T-404 y T-436. Sigue PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** para T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

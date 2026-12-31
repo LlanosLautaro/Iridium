@@ -2377,5 +2377,10 @@ Estado: nueva · Idea: pedido · Fecha: 2026-12-31
 El turno del motor y el de las pruebas pesadas van por separado, así que una medida de fluidez o de tirones de un juego puede correr a la vez que la tanda pesada de otro proyecto. El 2026-12-31, entre las 11:41 y las 11:44, falló así una prueba de tiempo real y frenó una publicación: hubo que repetir media hora de pruebas. Haría falta que `correr` pueda pedir que no haya otra tanda pesada al lado mientras mide (por ejemplo «sola: true»), o que al terminar diga qué otras órdenes corrieron a la vez, para saber si la medida vale.
 
 ## T-436 — Avisar cuando un juntado queda frenado
-Estado: en curso · Frente: En paralelo · Fecha: 2026-12-31
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-31
 El 2026-12-31 un cambio sin guardar en git frenó hora y media la entrega de dos encargos terminados y solo quedó en el registro. Si un frente lleva más de 10 minutos sin poder juntarse por algo que no se resuelve solo, y nadie trabaja en la carpeta, Iridium avisa en Windows y en el celular, y se ve frenado en Frentes (E-185).
+Hecho el 2026-12-31: si un frente lleva más de 10 minutos sin poder juntarse y nadie trabaja en la carpeta, sale un aviso en Windows y en el celular con el porqué, el archivo y cuántos encargos frena. Se repite cada 2 horas y al reabrir Iridium, y se va al resolverse. Mientras tanto se ve frenado en Frentes. Al anotar algo, la IA recibe el recordatorio de guardarlo en git. Llega con la próxima versión. Informe: `evidencia/T-436.md`.
+
+## T-456 — El panel del frente dice qué lo frena
+Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-436
+En un proyecto que no trabaja por encargos, un frente frenado dice «Frenado: no se puede juntar» en la lista, pero el porqué y el archivo salen solo al pasar el mouse. Al abrir el frente podrían leerse en su panel, como en Frentes › Ahora. Lo vio el evaluador de T-436 (`evidencia/T-436.md`).
