@@ -1953,6 +1953,9 @@ export function registrarPuente(s: Servicios): Puente {
         datos: s.copias,
         trabajando: enMarchaEn,
         tomada: (ruta) => encargos?.tomada(ruta) === true,
+        ...(process.env.IRIDIUM_TOPE_PAPELERA
+          ? { topePapelera: Number(process.env.IRIDIUM_TOPE_PAPELERA) }
+          : {}),
         mandar: async (ruta, texto, nueva) => {
           await conversaciones.seguir(ruta, nueva ? { nueva: true, texto } : { texto })
         },

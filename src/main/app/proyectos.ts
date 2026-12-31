@@ -17,12 +17,13 @@ import { CARPETA_REVISION, leerComentario } from '../core/revision/comentario'
 import { fechaDelFramework, ultimaDelFramework } from '../core/skills'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import type { CarpetasEnDisco } from '../infra/carpeta-iridium'
+import { enHilo } from '../infra/hilo-proyectos'
 import { nombreDePropia } from '../infra/mascotas'
 import { novedadesDelFramework } from '../infra/novedades-framework'
 import { leerArchivoGuia, leerArchivoMetadatos, leerCarpetas, RaizNoEncontrada } from '../infra/raiz'
 import { skillsEnProyecto } from '../infra/skills'
 import { leerUltimoCambio } from '../infra/ultimo-cambio'
-import { controlarProyecto } from './control'
+import { controlarAca } from './control'
 
 /** Un ícono más grande que esto no se manda a la ventana: se muestra la inicial. */
 const LIMITE_ICONO_BYTES = 512 * 1024
@@ -124,7 +125,7 @@ export async function contarRevisionAbiertos(ruta: string): Promise<number> {
 async function leerFramework(c: CarpetaProyecto): Promise<TarjetaProyecto['framework']> {
   if (c.guia === null) return null
   const [avisos, readme, todas] = await Promise.all([
-    controlarProyecto(c.ruta),
+    controlarAca(c.ruta),
     textoSiExiste(join(c.ruta, 'docs', 'README.md')),
     novedadesDelFramework(),
   ])
@@ -151,7 +152,12 @@ async function leerEjecutar(ruta: string): Promise<TarjetaProyecto['ejecutar']> 
   return texto === null ? null : queEjecuta(leerScripts(texto))
 }
 
-async function tarjetaDe(c: CarpetaProyecto): Promise<TarjetaProyecto> {
+/** La tarjeta de un proyecto, leída en un hilo aparte (T-303). */
+const tarjetaDe = (c: CarpetaProyecto): Promise<TarjetaProyecto> =>
+  enHilo('tarjeta', [c], () => leerTarjetaAca(c))
+
+/** Lo mismo, en este hilo. */
+export async function leerTarjetaAca(c: CarpetaProyecto): Promise<TarjetaProyecto> {
   const [icono, preguntas, revision, skills, framework, ultimoCambio, ejecutar] = await Promise.all([
     leerIcono(c),
     leerPendientes(c.ruta),

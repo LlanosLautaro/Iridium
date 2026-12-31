@@ -1,6 +1,7 @@
 // La ruta de un frente (Mapa, D-139, D-145; `modulos/mapa/diseno-tecnico.md`): la sección `## Ruta` del `estado.md`
 // de un frente, una lista de casillas en orden con sus ramas. Los códigos de cada línea no se muestran: dicen qué
 // pregunta espera, qué trabajo es y a qué iteración lleva. Sin disco.
+import { mismoNombre } from '../../compartido/orden'
 import { leerIteraciones } from './mapa'
 import { lineasFueraDeCodigo, partirLineas, textoPlano } from './visor/lineas'
 
@@ -555,7 +556,7 @@ export interface ListasDelMapa {
   }
 }
 
-const mismo = (a: string, b: string) => a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0
+const mismo = mismoNombre
 
 export function listasDelMapa(
   conCarpeta: readonly FrenteConRuta[],

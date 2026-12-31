@@ -10,10 +10,12 @@ import {
   haceCuanto,
   type NecesitaVisto,
   ordenCorta,
+  type VezBorrada,
 } from '../../../compartido/encargos-vista'
+import { tamanoLegible } from '../../../compartido/tamanos'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
-import { hora } from '../../ui/tiempo'
+import { cuandoFue, hora } from '../../ui/tiempo'
 
 /** La tarjeta de arriba de la columna. Lleva «:», como la de los Hitos: ninguna carpeta se llama así. */
 export const AHORA = ':ahora'
@@ -146,7 +148,7 @@ function FilaEncargo({
   return (
     <div className="fila con-detalle fila-encargo">
       {orden === undefined ? (
-        <Icono nombre={e.quieto ? 'reloj' : 'sync'} gira={!e.quieto} />
+        <Icono nombre={e.frenado ? 'pausa' : e.quieto ? 'reloj' : 'sync'} gira={!e.quieto && !e.frenado} />
       ) : (
         <span className="orden">{orden}</span>
       )}
@@ -248,11 +250,93 @@ function Necesita({ ruta, n }: { ruta: string; n: NecesitaVisto }) {
   )
 }
 
+/** Cuántas veces que se hizo lugar se ven sin tocar nada. */
+const VECES_A_LA_VISTA = 3
+
+/** Una vez que Iridium borró copias viejas para hacer lugar: cuándo, cuánto y para qué; al abrirla, cuáles (T-407). */
+function Borro({ v }: { v: VezBorrada }) {
+  const [cuales, setCuales] = useState(false)
+  const n = v.copias.length
+  return (
+    <div className="fila con-detalle fila-encargo">
+      <Icono nombre="eliminar" />
+      <span className="principal-fila">
+        <span className="titulo-fila">
+          {n === 1 ? 'Se borró una copia vieja' : `Se borraron ${n} copias viejas`}
+        </span>
+        <span className="detalle">
+          {cuandoFue(v.cuando)} · liberó {tamanoLegible(v.libero)}, {v.para}
+        </span>
+        {cuales && (
+          <ul className="copias-borradas">
+            {v.copias.map((c) => (
+              <li key={`${c.proyecto}-${c.id}`}>
+                <span className="titulo-fila">{c.id}</span>
+                <span className="detalle">
+                  {c.proyecto} · guardada {cuandoFue(c.cuando)} · {tamanoLegible(c.libero)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </span>
+      <span className="acciones siempre">
+        <button
+          type="button"
+          className="boton sin-fondo chico"
+          aria-expanded={cuales}
+          onClick={() => setCuales(!cuales)}
+        >
+          {cuales ? 'Ocultar' : n === 1 ? 'Ver cuál' : 'Ver cuáles'}
+        </button>
+      </span>
+    </div>
+  )
+}
+
+/** Lo que Iridium borró solo de su papelera en el último mes. */
+function Borradas({ veces }: { veces: VezBorrada[] }) {
+  const [todas, setTodas] = useState(false)
+  const demas = veces.length - VECES_A_LA_VISTA
+  return (
+    <Bloque
+      titulo="Lugar en la papelera"
+      cuenta={
+        <button type="button" className="info" aria-label="Por qué se borran solas">
+          <Icono nombre="info" />
+          <span className="globo">
+            Antes de que un encargo cambie el proyecto, Iridium guarda una copia de seguridad. Si falta lugar,
+            borra las más viejas, de cualquier proyecto. El proyecto no cambia.
+          </span>
+        </button>
+      }
+    >
+      <div className="filas">
+        {(todas ? veces : veces.slice(0, VECES_A_LA_VISTA)).map((v) => (
+          <Borro key={`${v.cuando}-${v.para}`} v={v} />
+        ))}
+      </div>
+      {demas > 0 && (
+        <button
+          type="button"
+          className="boton sin-fondo mas-hechos"
+          aria-expanded={todas}
+          onClick={() => setTodas(!todas)}
+        >
+          {todas ? 'Ver solo las últimas' : `Ver las ${demas} anteriores`}
+        </button>
+      )}
+    </Bloque>
+  )
+}
+
 export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: Frentes }) {
   const [verHechos, setVerHechos] = useState(false)
   // Con su IA quieta y algo suyo en marcha no trabaja, espera: la misma palabra que en el chat (T-391, T-395).
   const escriben = a.trabajando.filter((e) => !e.quieto)
   const esperan = a.trabajando.filter((e) => e.quieto)
+  const frenados = a.cola.filter((e) => e.frenado)
+  const enCola = a.cola.filter((e) => !e.frenado)
   const nada = a.trabajando.length + a.cola.length + a.necesita.length === 0
   return (
     <section className="frente-mapa" aria-label="Ahora">
@@ -275,6 +359,7 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
       {[
         { titulo: 'Trabajando', lista: escriben },
         { titulo: 'Esperando', lista: esperan },
+        { titulo: 'Frenados', lista: frenados },
       ].map(
         ({ titulo, lista }) =>
           lista.length > 0 && (
@@ -287,13 +372,13 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
             </Bloque>
           ),
       )}
-      {a.cola.length > 0 && (
+      {enCola.length > 0 && (
         <Bloque
           titulo={a.frenada ? 'En cola, frenada' : 'En cola'}
-          cuenta={<span className="cuenta">{a.cola.length}</span>}
+          cuenta={<span className="cuenta">{enCola.length}</span>}
         >
           <div className="filas">
-            {a.cola.map((e, i) => (
+            {enCola.map((e, i) => (
               <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} orden={i + 1} />
             ))}
           </div>
@@ -331,6 +416,7 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
           </div>
         </Bloque>
       )}
+      {!!a.borradas?.length && <Borradas veces={a.borradas} />}
       {a.hechos.length > 0 && (
         <section className="bloque">
           <button

@@ -63,6 +63,7 @@ import {
   estaFrenada,
   type Fin,
   fallaAlDar,
+  frenadosPorPapelera,
   limpia,
   loQueCambia,
   MAXIMO_FRENOS,
@@ -125,7 +126,7 @@ import {
   textoParaRepartir,
   textosDe,
 } from '../core/encargos-textos'
-import type { PapeleraSinLugar } from '../core/papelera'
+import { type PapeleraSinLugar, porQueNoEntra, verBorradas } from '../core/papelera'
 import type { Copia } from '../core/paralelo'
 import {
   alBuscar,
@@ -142,7 +143,7 @@ import { conLosEncargos, type ListaPorRepartir } from '../core/repartir'
 import type { FinDeTrabajo } from '../core/sonido'
 import { cambiadosDesde, commitDe, mismaRuta, sinGuardar } from '../infra/copias'
 import { ArchivoEncargos } from '../infra/encargos'
-import { guardarAntes, PapeleraLlena, sinBorrar } from '../infra/papelera'
+import { guardarAntes, lasBorradas, PapeleraLlena, sinBorrar } from '../infra/papelera'
 import {
   type Entrega,
   EntregaChoca,
@@ -495,7 +496,10 @@ export class Encargos {
     if ((await this.rol(proyecto)) !== 'chat') return null
     if (await this.mirarPapelera()) void this.mirar()
     const d = await this.leer()
-    return verAhora(d, proyecto, await this.situacionVista(d), this.ahora())
+    return {
+      ...verAhora(d, proyecto, await this.situacionVista(d), this.ahora()),
+      borradas: verBorradas(await lasBorradas(this.d.datos), this.ahora()),
+    }
   }
 
   /** Los números de cada proyecto con encargos, para Inicio. */
@@ -1175,7 +1179,12 @@ export class Encargos {
       } else if (paso.que === 'limpiar-copia') await this.limpiarCopia(e)
       else await this.cerrarCopia(e, paso.copia)
     })()
-      .catch((e: unknown) => this.trabar(id, motivoDe(e)))
+      .catch((e: unknown) => {
+        // Su copia no se pudo cerrar: tampoco se arregla sin el usuario. Una vez, como los demás avisos.
+        if (e instanceof PapeleraLlena && !this.registrados.has(id))
+          this.d.avisar?.(`La copia de ${id} no se pudo cerrar`, e.message)
+        this.trabar(id, motivoDe(e))
+      })
       .finally(async () => {
         this.enMano.delete(id)
         // El turno pudo terminar antes: detenido queda igual.
@@ -1332,17 +1341,21 @@ export class Encargos {
     /** El turno vuelve y el pedido queda: se prueba de nuevo más tarde. */
     const esperar = async (motivo: string, papelera: PapeleraSinLugar | null = null) => {
       let yaSabe = false
-      await this.cambiar((x) => {
+      const n = await this.cambiar((x) => {
         yaSabe = x.encargos.some((o) => mismoProyecto(o.proyecto, e.proyecto) && o.pide?.papelera)
         return anotarSinPapelera(turnoDevuelto(x, q), e.id, papelera)
       })
       this.trabar(e.id, motivo)
       // Una vez por freno: con otro del proyecto ya esperando por esto, el usuario lo sabe.
-      if (papelera && !yaSabe)
+      if (papelera && !yaSabe) {
+        const f = frenadosPorPapelera(n, e.proyecto, await this.situacion(n, null))
+        const cuantos = f.esperan.length + f.detras.length
         this.d.avisar?.(
-          `Los encargos de ${basename(e.proyecto)} esperan lugar en la papelera de Iridium`,
-          'Nada se perdió. En Frentes › Ahora dice qué puedes hacer.',
+          `La papelera de Iridium frena ${cuantos === 1 ? '1 encargo' : `${cuantos} encargos`} de ${basename(e.proyecto)}`,
+          `${porQueNoEntra(papelera).replace(/^Frenado/, cuantos === 1 ? 'Está frenado' : 'Están frenados')}, y borrar ` +
+            'solo lo viejo no alcanza. Nada se perdió: en Frentes › Ahora dice qué puedes hacer.',
         )
+      }
     }
 
     const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null
@@ -1772,7 +1785,8 @@ export class Encargos {
   private async queLeFalta(d: DatosEncargos, q: Quien): Promise<string> {
     const procesos = await this.programas.procesos().catch(() => null)
     const s = await this.situacion(d, procesos, q)
-    if (q.encargo !== CHAT) return (queEspera(d, q.encargo, s) ?? 'espera su turno').replace(/^E/, 'e')
+    if (q.encargo !== CHAT)
+      return (queEspera(d, q.encargo, s) ?? 'espera su turno').replace(/^[EF]/, (l) => l.toLowerCase())
     const p = pedidoDe(d, q)
     const otro = d.turnos.find(
       (t) =>
