@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Comparar sonidos y videos</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+
+<link rel="stylesheet" href="pregunta-piezas.css">
+</head>
+<body data-marco="proyecto" data-seccion="bandeja" data-proyecto="Alfa">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada <span class="cuenta">2</span></h1></div></header>
+  <div class="contenido centrado"><div>
+    <article class="pregunta" data-grupo="q614">
+      <div class="cab-q"><span class="cuenta">Q-614</span><span class="senal">decisión</span><span class="senal derecha">Avisos</span></div>
+      <h3>¿Con qué sonido avisa que terminó la copia?</h3>
+      <div class="cuerpo-q">
+        <div class="decide"><span class="rotulo">Qué se decide</span><p>El sonido que vas a oír cada vez que termina una copia, solo y con música de fondo.</p></div>
+        <div role="radiogroup" aria-label="Opciones"><div class="fila-pz"><label class="opcion"><input type="radio" name="q614" id="q614-0"><span>A) Campana <span class="senal recomendada">★ recomendada</span><span class="cambia">Se oye desde otro cuarto.</span></span></label>
+          <div class="ondas-pz"><button class="onda-pz" data-que="campana" data-nombre="Solo" data-dice="Campana, solo"></button><button class="onda-pz" data-que="campana" data-musica data-nombre="Con música" data-dice="Campana, con música"></button></div></div><div class="fila-pz"><label class="opcion"><input type="radio" name="q614" id="q614-1"><span>B) Madera <span class="cambia">Corta y seca: pasa casi sin notarse.</span></span></label>
+          <div class="ondas-pz"><button class="onda-pz" data-que="madera" data-nombre="Solo" data-dice="Madera, solo"></button><button class="onda-pz" data-que="madera" data-musica data-nombre="Con música" data-dice="Madera, con música"></button></div></div><div class="fila-pz"><label class="opcion"><input type="radio" name="q614" id="q614-2"><span>C) Aire <span class="cambia">Entra de a poco: no sobresalta.</span></span></label>
+          <div class="ondas-pz"><button class="onda-pz" data-que="aire" data-nombre="Solo" data-dice="Aire, solo"></button><button class="onda-pz" data-que="aire" data-musica data-nombre="Con música" data-dice="Aire, con música"></button></div></div></div>
+        <p class="ayuda-pz">Al pasar de uno a otro, sigue en el mismo momento.</p>
+        <div class="otro-pz"><label class="opcion"><input type="radio" name="q614"><span>Otro</span></label></div>
+        <div class="pie-q"><input class="campo" aria-label="Nota" placeholder="Nota (opcional)"><button type="button" class="boton principal enviar-q">Enviar</button></div>
+      </div>
+    </article>
+    <article class="pregunta" data-grupo="q615">
+      <div class="cab-q"><span class="cuenta">Q-615</span><span class="senal">decisión</span><span class="senal derecha">Catálogo</span></div>
+      <h3>¿Cómo entra la ficha de un producto?</h3>
+      <div class="cuerpo-q">
+        <div class="decide"><span class="rotulo">Qué se decide</span><p>El movimiento de la ficha al tocar un producto. Los tres duran lo mismo.</p></div>
+        <div class="comparar-pz" role="radiogroup" aria-label="Opciones"><div class="opcion-pz">
+            <figure class="cosa-pz" data-pieza="video" data-que="desliza" data-nombre="A) Desde el costado" data-de="q615-0" data-sin-nombre></figure>
+            <label class="opcion"><input type="radio" name="q615" id="q615-0"><span>A) Desde el costado <span class="senal recomendada">★ recomendada</span><span class="cambia">Se entiende de dónde sale y a dónde vuelve.</span></span></label>
+          </div><div class="opcion-pz">
+            <figure class="cosa-pz" data-pieza="video" data-que="funde" data-nombre="B) Aparece en su lugar" data-de="q615-1" data-sin-nombre></figure>
+            <label class="opcion"><input type="radio" name="q615" id="q615-1"><span>B) Aparece en su lugar <span class="cambia">No se mueve nada: es el más tranquilo.</span></span></label>
+          </div><div class="opcion-pz">
+            <figure class="cosa-pz" data-pieza="video" data-que="crece" data-nombre="C) Crece" data-de="q615-2" data-sin-nombre></figure>
+            <label class="opcion"><input type="radio" name="q615" id="q615-2"><span>C) Crece <span class="cambia">Es el que más llama la atención.</span></span></label>
+          </div></div>
+        <div data-tiempo="los tres"></div>
+        <div class="otro-pz"><label class="opcion"><input type="radio" name="q615"><span>Otro</span></label></div>
+        <div class="pie-q"><input class="campo" aria-label="Nota" placeholder="Nota (opcional)"><button type="button" class="boton principal enviar-q">Enviar</button></div>
+      </div>
+    </article>
+
+  </div></div>
+</main>
+
+<template id="conversacion" data-titulo="Avisos y catálogo" data-detalle="Hoy, 11:20" data-seguir="no">
+<div class="mensaje-yo">Quiero oír los avisos antes de elegir</div>
+<div class="mensaje-ia"><div class="quien">IA</div><div class="texto-doc conversacion"><p>Te dejé los tres en Q-614, solos y con música. En Q-615, los tres movimientos de la ficha.</p></div></div>
+</template>
+<script src="../piezas.js"></script>
+<script src="pregunta-piezas.js"></script>
+</body>
+</html>

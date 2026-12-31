@@ -7,7 +7,7 @@
 // cuenta, tenue si espera (R-196).
 
 import type { MouseEvent } from 'react'
-import { avanceDe, deFondoDe, textoAvances, trabajoEn } from '../../../compartido/avanzando'
+import { avanceDe, quedaEsperando, textoAvances, trabajoEn } from '../../../compartido/avanzando'
 import { marcaDeBandeja, TEXTO_MARCA, textoDeCuenta } from '../../../compartido/cuentas'
 import { pieDeEncargos, type ResumenEncargos } from '../../../compartido/encargos-vista'
 import { textoPorVer } from '../../../compartido/enlaces'
@@ -252,20 +252,23 @@ export function Tarjeta({
   const novedades = p.archivado ? null : textoNovedades(p.framework)
   const listaNovedades = p.framework !== null && p.framework !== 'viejo' ? (p.framework.novedades ?? []) : []
   const enlaces = porVer && !p.archivado ? textoPorVer(porVer.n) : null
-  const pie = p.archivado ? null : pieDeEncargos(encargos)
   const actualiza =
     actualizacion?.armando != null ||
     actualizacion?.fallo === true ||
     actualizacion?.lista === true ||
     (actualizacion?.espera ?? null) !== null
-  const conSenales =
-    p.framework === 'viejo' || ficha !== null || copias.length > 0 || actualiza || pie !== null
   // Lo que trabaja (PA-12): si todo es del avance solo, «▶ N avanzando solas»; si hay una IA tuya, «● N trabajando».
   const t = trabajoEn(ficha, copias)
   const varias = t.tuyas + t.avances.length
   const enCopias = copias.filter((c) => c.estado === 'trabajando' && !c.programa).length
-  // Solo corre un programa que lanzó una IA, o lo que dejó de fondo: se espera, no trabaja nadie (T-391, T-395).
+  // Solo corre un programa que lanzó una IA, lo que dejó de fondo o su turno: se espera, no trabaja nadie (T-391, T-395, T-404).
   const conEspera = varias === 0 && t.esperan.length > 0
+  // El que espera su turno ya lo dice «Esperando»: el pie no lo cuenta otra vez.
+  const pie = p.archivado
+    ? null
+    : pieDeEncargos(encargos, conEspera ? copias.filter((c) => c.turno && quedaEsperando(c)).length : 0)
+  const conSenales =
+    p.framework === 'viejo' || ficha !== null || copias.length > 0 || actualiza || pie !== null
   const soloAvance = t.tuyas === 0 && t.avances.length > 0
   // «● N trabajando» con una copia trabajando o con una IA tuya junto al avance; con una sola, la de la carpeta va
   // con su señal de siempre (SenalSesion).
@@ -275,7 +278,7 @@ export function Tarjeta({
     ficha !== null &&
     !avanceDe(ficha) &&
     !(ficha.estado === 'trabajando' && (enCopias > 0 || varias > 1)) &&
-    !((conEspera || deFondoDe(ficha).length > 0) && ficha.estado !== 'error')
+    !((conEspera || quedaEsperando(ficha)) && ficha.estado !== 'error')
   const conAvisos = avisos !== null && p.framework !== null && p.framework !== 'viejo'
   // Un archivado no espera nada: sin marca.
   const marca = p.archivado ? 'cuenta' : marcaDeBandeja(p.preguntas, p.hito !== null)

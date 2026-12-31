@@ -68,6 +68,7 @@
 - [x] Avisarle a un plugin cuando su sección se oculta y cuando vuelve (T-356, `evidencia/T-356.md`)
 - [ ] Que guardar el arreglo de un plugin con pantalla propia que no cargó quite su error solo, sin tocar Reintentar (T-411, chico, sola)
 - [x] Ver un modelo 3D de un plugin desde la pregunta o el chat que lo nombra (T-369, D-434, mediano, sola)
+- [ ] Que un plugin pueda mostrar un sonido, como dice el framework (T-416, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

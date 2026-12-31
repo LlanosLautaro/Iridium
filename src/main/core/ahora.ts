@@ -8,6 +8,7 @@ import {
   ordenCorta,
   type ParteEncargo,
   type ResumenEncargos,
+  type TurnoEsperado,
   type TurnoVisto,
 } from '../../compartido/encargos-vista'
 import { estaAvisado } from './director'
@@ -37,6 +38,9 @@ const NOMBRE: Record<Recurso, string> = {
   motor: 'El motor',
   pruebas: 'Las pruebas pesadas',
 }
+
+/** Pidió un turno y ya nada lo traba: se le da en la próxima vuelta. */
+const SIGUE_YA = 'Sigue en un momento'
 
 const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 
@@ -106,7 +110,7 @@ function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
       ? minuscula(espera)
       : e.estado === 'hecho'
         ? 'terminado, falta juntarlo'
-        : 'sigue en un momento'
+        : minuscula(SIGUE_YA)
   }
   return {
     id: e.id,
@@ -271,6 +275,20 @@ export function verAhora(d: DatosEncargos, proyecto: string, s: Situacion, ahora
   }
 }
 
+/**
+ * Los frentes de un proyecto que esperan un turno (T-404), como lo dice su pestaña del chat. Uno de la cola que no empezó
+ * no pidió nada, y el chat del proyecto no espera: si no hay turno, se le dice que no. Si su IA todavía escribe, lo sabe
+ * la ventana (`conEsperas`).
+ */
+function esperanTurno(d: DatosEncargos, proyecto: string, s: Situacion): TurnoEsperado[] {
+  if (estaFrenada(d, proyecto)) return []
+  return abiertosDe(d, proyecto).flatMap((e) =>
+    e.pide && e.copia && !necesitaAlUsuario(e)
+      ? [{ proyecto, copia: e.copia, frente: e.frente, espera: queEspera(d, e.id, s) ?? SIGUE_YA }]
+      : [],
+  )
+}
+
 /** Los números de cada proyecto con algo abierto o la cola frenada, para Inicio. */
 export function resumir(
   d: DatosEncargos,
@@ -280,12 +298,14 @@ export function resumir(
 ): ResumenEncargos[] {
   return proyectos.flatMap((proyecto) => {
     const v = verAhora(d, proyecto, s, ahora)
+    const turnos = esperanTurno(d, proyecto, s)
     const r = {
       proyecto,
       trabajando: v.trabajando.length,
       esperan: v.cola.length,
       necesitan: v.necesita.length,
       frenada: v.frenada,
+      ...(turnos.length ? { turnos } : {}),
     }
     return r.trabajando || r.esperan || r.necesitan || r.frenada ? [r] : []
   })
