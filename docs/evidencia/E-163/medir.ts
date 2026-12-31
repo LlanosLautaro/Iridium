@@ -1,6 +1,6 @@
 // E-163: mide la app armada (`pnpm build`) con una carpeta de proyectos de muestra grande y el motor falso, escondida.
 // Uso, desde la raíz del repo: node --experimental-strip-types docs/evidencia/E-163/medir.ts <parte> [salida.json]
-// Partes: arranque · bandeja · secciones · conversacion · disco · memoria. Cada una arma lo suyo en una temporal y tarda
+// Partes: arranque · bandeja · secciones · conversacion · disco · memoria · principal (fotos del montón en E163_FOTOS). Cada una arma lo suyo en una temporal y tarda
 // alrededor de un minuto (memoria, unos cuatro). Una por vez y sin otra prueba al lado: mide tiempos.
 // Cuenta también, con lo que trae React para sus herramientas, cuántos componentes se redibujan, y cuántos pedidos
 // cruzan entre la ventana y el proceso principal y cuánto pesan.
@@ -308,7 +308,7 @@ try {
   } else {
     const { app, win } = await abrir()
     await esperar(3000)
-    await contarPedidos(app)
+    if (parte !== 'principal') await contarPedidos(app)
     if (parte === 'bandeja') {
       const veces: number[] = []
       for (let i = 0; i < 4; i++) {
@@ -438,7 +438,7 @@ try {
       }
       anotar('otroCambia5', { dibujos: await dibujos(win), ...corto(await pedidos(app)) })
     } else if (parte === 'memoria') {
-      const VUELTAS = 450
+      const VUELTAS = Number(process.env.E163_VUELTAS ?? 450)
       const serie: unknown[] = [await memoria(app, win)]
       const lista = ['Alfa', 'Beta', 'Muestra 01', 'Muestra 02', 'Muestra 03']
       const secciones = ['Frentes', 'Docs', 'Archivos', 'Git', 'Bandeja']
@@ -458,6 +458,24 @@ try {
         await cdp.send('HeapProfiler.takeHeapSnapshot')
         writeFileSync(process.env.E163_MONTON, partes.join(''))
       }
+    } else if (parte === 'principal') {
+      // Sin los contadores: dos fotos del montón del proceso principal, para comparar qué se fue juntando.
+      const foto = (n: string) =>
+        app.evaluate((_, archivo) => {
+          process.getBuiltinModule('node:v8').writeHeapSnapshot(archivo)
+          return Math.round(process.memoryUsage().heapUsed / 1048576)
+        }, join(process.env.E163_FOTOS ?? tmpdir(), n))
+      const lista = ['Alfa', 'Beta', 'Muestra 01', 'Muestra 02', 'Muestra 03']
+      const secciones = ['Frentes', 'Docs', 'Archivos', 'Git', 'Bandeja']
+      for (let i = 0; i < 125; i++) {
+        await entrar(win, lista[i % lista.length] as string)
+        await boton(win, secciones[Math.floor(i / lista.length) % secciones.length] as string).click()
+        await esperar(90)
+        if (i === 24) anotar('a25', await foto('principal-1.heapsnapshot'))
+      }
+      anotar('a125', await foto('principal-2.heapsnapshot'))
+      await esperar(20_000)
+      anotar('a125yQuieta', await foto('principal-3.heapsnapshot'))
     }
     await app.close()
   }
