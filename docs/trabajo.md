@@ -1692,12 +1692,13 @@ Lo que quedó sin hacer de la definición de Enlaces (`modulos/enlaces/definicio
 Hecho el 2026-12-23: la tarjeta dice «3 enlaces por ver» y te lleva a ellos; en Enlaces, el lápiz al lado de las etiquetas abre Ordenar las etiquetas, para renombrar o juntar.
 
 ## T-318 — Usar un estilo del catálogo en un proyecto
-Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-22 · Origen: PL-I12
+Estado: hecho · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-22 · Origen: PL-I12
 En la Biblioteca los estilos y los movimientos ya se ven vivos. Falta lo otro que preveía la UX (`modulos/plantillas/ux-biblioteca.md` › BI-3): tocar uno para verlo grande y, con «Usar en un proyecto», elegir el proyecto y que el pedido quede citado en su conversación, para mandarlo tú.
 Evaluada el 2026-12-23: mediano, del frente Biblioteca, y puede ir sola: la pantalla ya está pensada en la UX y dejar un pedido citado en otro proyecto ya se hace en otras secciones. Falta la muestra en grande y elegir el proyecto.
 Recomendación: aprobar — hoy, si un estilo te gusta, tienes que acordarte del nombre y pedirlo a mano en el otro proyecto; así pasas de mirarlo a usarlo en dos toques.
 Comentario el 2026-12-30: sí, pero no es tan forzoso como obligar a usar un estilo, pueden simplemente mencionarse en el chat uno o varios de ellos y la IA simplemente los tiene ahí a su alcance
 Respuesta el 2026-12-30: de acuerdo, cambia lo que se construye: desde la Biblioteca mencionas uno o varios estilos en el chat del proyecto que elijas, y la IA los tiene a mano como referencia, sin obligación de usarlos. Ya no es un pedido de «usa este estilo».
+Hecho el 2026-12-31: tocas un estilo o un movimiento de la Biblioteca y lo ves en grande; desde ahí lo mencionas en el chat del proyecto abierto o, desde el inicio, en los que elijas. Van uno o varios, sin enviar, y la IA los recibe como referencia a mano, sin que le pida usarlos (D-463).
 
 ## T-319 — F8 sin captura ni texto en apps Tauri
 Estado: hecho · Idea: pedido · Fecha: 2026-12-22
@@ -1954,10 +1955,11 @@ Pasó a la ruta el 2026-12-27: el usuario pidió en el chat organizar los pedido
 Hecho el 2026-12-27: un frente puede pedir la carpeta y el motor para una sola corrida, que se sueltan solos al terminar, y al que se le devuelve la carpeta conserva su lugar en la fila. Devolverla solo si toca lo suyo quedó afuera (D-415).
 
 ## T-356 — Avisarle al plugin que su sección se ocultó
-Estado: pendiente · Idea: pedido · Frente: Plugins · Fecha: 2026-12-25
+Estado: hecho · Idea: pedido · Frente: Plugins · Fecha: 2026-12-25
 Evaluada el 2026-12-26: chico, del frente Plugins, y puede ir sola. Leído en el código: Iridium ya sabe cuándo la sección de un plugin deja de verse, pero no se lo dice. Falta avisarle al ocultarse y al volver, y corregir la guía, que dice que la página se cierra. El freno del navegador no conviene: se sacó a propósito para que Enlaces siga andando con Iridium tapado por otra ventana (T-283).
 Recomendación: aprobar — un plugin con dibujos en 3D dejaría de gastar la placa de video cuando no lo miras, y es un cambio chico.
 Al pasar a otra sección, la página de una vista propia queda montada y oculta, pero no se entera: no le llega ningún evento, document.hidden sigue en falso y sus animaciones siguen corriendo, porque se abre con backgroundThrottling en falso. Un plugin que dibuja en 3D sigue usando la placa de video sin que se vea. La guía dice, además, que con la sección cerrada la página no existe. Haría falta un evento $.al('ocultar', …) (y que 'mostrar' llegue siempre al volver), o dejarle a la vista propia el freno normal del navegador. Visto el 2026-12-25 con la versión de ese día. Mientras tanto, el plugin adivina: frena si pierde el foco y nadie lo toca por 3 segundos.
+Hecho el 2026-12-31: al pasar a otra sección, un plugin que escucha «ocultar» se entera y puede dejar de dibujar; al volver se entera otra vez y sigue donde estaba. Los plugins que ya tienes andan igual hasta que la IA de su proyecto les sume el aviso (lo pide la novedad del framework). La guía cuenta lo que pasa de verdad, también al minimizar.
 
 ## T-357 — Dos motores a la vez si son livianos
 Estado: pendiente · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-25
@@ -2252,9 +2254,14 @@ Propuesta de la IA para que sea seguro: conservar siempre las copias más recien
 También ayudaría que un encargo frenado por la papelera no figure como «trabajando», sino como frenado.
 
 ## T-408 — Una corrida de pruebas colgada no frena todo
-Estado: en curso · Frente: En paralelo · Fecha: 2026-12-30
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-30
+Hecho el 2026-12-31: unas pruebas que pasan 20 minutos sin escribir nada se cortan solas con todo lo que abrieron, el turno pasa al que sigue, su IA recibe qué pasó y a ti te llega un aviso. Si el mismo encargo se cuelga otra vez, queda frenado. El motor de un juego nunca se corta: se avisa. También vale para lo que ya estaba colgado al abrir Iridium, y Frentes dice desde cuándo corre lo que tiene el turno (D-462). Llega con la próxima versión. Informe: `evidencia/T-408.md`.
 El 2026-12-30 una corrida de E-145 retuvo el turno de las pruebas más de diez horas (13:12 a 23:40) y nueve encargos quedaron esperándola como «trabajando», sin aviso. El guion de su evaluador (`tools/salida/ev-app.ts`) abrió la app de prueba por segunda vez, no vio la tarjeta en 60 segundos y no cerró esa segunda app: node la esperó para siempre. La salida no cambió desde las 13:15. Tiene que quedar: que Iridium note una corrida que no avanza (sin salida nueva por mucho tiempo, sin confundirla con una prueba lenta), la corte con todo lo que abrió, libere el turno, se lo diga al encargo y le avise al usuario; y que Frentes muestre desde cuándo corre. Al evaluador, que sus guiones cierren también la app que no terminó de abrir y tengan un tope de tiempo.
 
 ## T-409 — La prueba del programa del chat falla a veces
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-391
 `tests/e2e/t391-espera-programa.spec.ts`, «el programa del chat del proyecto se dice en su chat y no en el de un frente», falla de a ratos en `dev`: 2 de 3 veces el 2026-12-31. A veces encuentra dos veces «Listo: dejé el estado al día.» (línea 358). Otras, el hilo queda a 95 px del final después de esperar (línea 380): puede ser que lo último del chat quede tapado de verdad, así que hay que mirarlo antes de aflojar la prueba. Lo encontró E-169.
+
+## T-411 — Guardar el arreglo de un plugin quita su error
+Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-356
+Si un plugin con vista propia no carga (un error en su código), guardar el arreglo no quita el cartel ni lo vuelve a montar: hay que tocar Reintentar. Lo vio el evaluador de T-356. Leído en el código: al cambiar su carpeta, Iridium solo vuelve a montar la vista si la página estaba despierta, y una que no cargó ya está cerrada (`Plugins.revisar`, `recargar`).

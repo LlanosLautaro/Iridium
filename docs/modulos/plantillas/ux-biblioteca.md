@@ -3,7 +3,7 @@
 **Fecha:** 2026-12-02
 **Estado:** aprobada (Q-357, D-236): con un ícono propio en la barra de la izquierda.
 **Base:** D-228 (verla desde Iridium es Should), D-231 (los datos de una entrada), la UX de Skills (`modulos/skills/ux.md`, SK-1 a SK-4) y D-196 (un pedido a la IA desde una sección queda citado, no se manda solo).
-**Maquetas:** `docs/diseno/pantallas/biblioteca.html`, `biblioteca-entrada.html` y `biblioteca-catalogo.html` (grupo «Biblioteca (propuesta)» en Diseño).
+**Maquetas:** `docs/diseno/pantallas/biblioteca.html`, `biblioteca-entrada.html`, `biblioteca-catalogo.html` y `biblioteca-grande.html` (grupo «Biblioteca (propuesta)» en Diseño).
 
 ## Dónde va
 | Opción | Ventaja | Desventaja |
@@ -32,9 +32,11 @@ Como usuario quiero abrir una entrada y leerla como un documento.
 
 ### BI-3 — Ver vivo un catálogo (cuando exista, T-143)
 Como usuario quiero ver las opciones de un catálogo como pantallas vivas para elegir mirándolas.
-**En la app desde PL-I12 (2026-12-22):** las muestras van arriba del texto de la entrada, con su nombre y su frase, y los movimientos llevan **Verlo sin movimiento** (con «menos movimiento» en Windows empiezan quietos). Lo segundo, verla en grande y **Usar en un proyecto**, es la idea T-318.
+**En la app desde PL-I12 (2026-12-22):** las muestras van arriba del texto de la entrada, con su nombre y su frase, y los movimientos llevan **Verlo sin movimiento** (con «menos movimiento» en Windows empiezan quietos). Verla en grande y mencionarla en un chat, desde PL-I31 (2026-12-31, T-318, D-463).
 - [ ] Un catálogo muestra sus maquetas en miniatura, con su nombre y una línea, como Diseño.
-- [ ] Al tocar una, se abre grande y viva, como Diseño › una maqueta grande, con **Usar en un proyecto**: elegís el proyecto y el pedido queda citado en su conversación (D-196); lo mandás vos.
+- [x] Al tocar una, se abre grande y viva en el lugar de la entrada: un estilo, sobre una pantalla entera; un movimiento, agrandado. Los botones y ← → pasan a la anterior y a la siguiente de su clase; Escape vuelve a la entrada, donde estaba (`biblioteca-grande.html`).
+- [x] Desde ahí se menciona en el chat, una o varias: cada una queda citada arriba del cuadro, sin enviar (D-196), y escribes lo que quieras alrededor. Dentro de un proyecto, **Mencionar en el chat**; en el inicio, **Mencionar en un proyecto**, con la lista para elegir uno o más, sin salir de la Biblioteca. Se quita con la ✕ del chat o con **Quitar del chat**.
+- [x] A la IA le llega cuál es y dónde leerla, como referencia a mano. El texto no le pide ni le ordena usarla (D-463).
 
 ### BI-4 — Abrirla sin salir de un proyecto (T-383, R-241)
 Como usuario quiero la Biblioteca a mano desde cualquier proyecto para mirar una entrada y hablarla ahí.
@@ -49,7 +51,7 @@ Como usuario quiero la Biblioteca a mano desde cualquier proyecto para mirar una
 ```
 [Biblioteca] → lista (área y búsqueda)
    ├─ una entrada   → su texto; el chat, «Sobre la entrada …» → ‹ Biblioteca
-   └─ un catálogo   → miniaturas → una grande → Usar en un proyecto → la cita en ese proyecto
+   └─ un catálogo   → miniaturas → una grande → Mencionar, una o varias → citadas en el chat del proyecto, sin enviar
 ```
 - **La biblioteca no se puede leer** (falta la carpeta del complemento): «No se encontró la biblioteca de Iridium», con **Reintentar**.
 

@@ -372,6 +372,7 @@
 | D-457 | 2026-12-30 | Preguntas | 10 | Una pregunta se arma con piezas de una colección compartida en la Biblioteca, y lo que hay que mirar se ve en ella | vigente |
 | D-458 | 2026-12-30 | En paralelo | PA-I21 | Lo que Iridium podría hacer solo se pregunta en el chat, sin pantalla propia | vigente |
 | D-462 | 2026-12-30 | agentes | T-408 | Una corrida de pruebas sin nada escrito en 20 minutos se corta; el motor nunca | vigente |
+| D-463 | 2026-12-31 | Biblioteca | PL-I31 | Los estilos de la Biblioteca se mencionan en el chat como referencia, no se piden | vigente |
 | D-459 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 | D-461 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 | D-464 | 2026-12-31 | En paralelo | 10 (T-387) | Entregar una carpeta suma y cambia; se borra solo lo que se nombra, y lo que se arma en el proyecto se dice aparte | vigente |
@@ -8205,6 +8206,24 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** 20 minutos en silencio total está lejos de lo que hacen las corridas sanas, y ante cualquier señal dudosa se avisa primero. Un juego abierto a propósito se ve igual que uno colgado, y cerrarlo puede perder trabajo.
 
 **Consecuencias:** Una prueba larga y callada tiene que escribir por dónde va o decir sus `minutos`. Los tiempos están en `PLAZOS` (`src/main/core/programas.ts`): si se corta una sana, se cambian ahí con las corridas guardadas en `programas/`.
+## D-463 — Los estilos de la Biblioteca se mencionan en el chat como referencia, no se piden
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I31
+- **Estado:** vigente
+
+**Contexto:** La UX preveía «Usar en un proyecto» (BI-3): elegir un estilo dejaba citado el pedido de usarlo. Al aprobar T-318 el usuario lo cambió: «no es tan forzoso como obligar a usar un estilo, pueden simplemente mencionarse en el chat uno o varios de ellos y la IA simplemente los tiene ahí a su alcance».
+
+**Opciones consideradas:**
+1. Usar en un proyecto, un pedido con un solo estilo: directo, pero obliga y no deja comparar
+2. Mencionar uno o varios, cada uno como una cita aparte (elegida): el usuario escribe alrededor lo que quiera, y saca uno sin tocar los otros
+
+**Decisión:** Un estilo o un movimiento se ve en grande y desde ahí se menciona. Dentro de un proyecto va a su chat; desde el inicio se elige el proyecto, y puede ser más de uno, sin salir de la Biblioteca. Cada mención es una cita con la misma pieza de Citar, sin enviar (D-196). Su texto dice cuál es, qué es y dónde leerlo, y que es solo una mención: nunca pide ni ordena usarlo.
+
+**Motivo:** Lo pidió el usuario: la IA los tiene a mano y qué hacer con ellos sale de lo que él escriba.
+
+**Consecuencias:** Una prueba cuida que el texto de una mención no lleve una orden. Citar una entrada entera sigue igual: ahí sí se pide leerla, porque se quiere hablar de ella. Un catálogo nuevo con muestras vivas trae la mención sin nada más.
 ## D-459 — La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana
 
 - **Fecha:** 2026-12-30
