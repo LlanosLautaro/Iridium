@@ -1044,6 +1044,11 @@ export interface FichaSesion {
    * orden, corta. Se dice «Esperando», no «Trabajando».
    */
   programa?: string
+  /**
+   * Con su turno terminado, qué espera por el turno que pidió (la carpeta, el motor o las pruebas), con las palabras de
+   * su chat: «Espera las pruebas: las tiene …». Lo pone `conEsperas` (T-404).
+   */
+  turno?: string
 }
 
 /** Un reintento de Claude Code: `intento` de `maximo`; `causa`, sin conexión o el servidor de Claude con un error. */

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Una prueba con todo en su lugar</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+
+<link rel="stylesheet" href="pregunta-piezas.css">
+</head>
+<body data-marco="proyecto" data-seccion="bandeja" data-proyecto="Alfa">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada <span class="cuenta">1</span></h1></div></header>
+  <div class="contenido centrado"><div>
+    <article class="pregunta">
+      <div class="cab-q"><span class="cuenta">Q-612</span><span class="senal">prueba</span><span class="senal derecha">Catálogo</span></div>
+      <h3>Prueba el buscador nuevo del catálogo</h3>
+      <div class="cuerpo-q">
+        <div class="instrucciones"><ol><li>Abre el catálogo de prueba.</li><li>Escribe «lám» y después borra letra por letra con Retroceso.</li><li>Entra en la primera lámpara de la lista y termina la compra.</li></ol></div>
+        <div class="script-q"><button type="button" class="boton secundario"><i data-ic="seguir"></i>Abrir el catálogo de prueba</button><span>Abre una ventana aparte; no toca tus datos</span></div>
+        <div>
+        <div class="punto-pz">
+          <label class="casilla"><input type="checkbox" id="p1"><span>Con tres letras queda solo lo que buscas</span></label><input class="campo chico" aria-label="Nota de la casilla 1" placeholder="Nota, si falló">
+          <div class="suyo"><figure class="cosa-pz" data-pieza="imagen" data-que="buscar" data-nombre="Así tiene que quedar la lista" data-de="p1"></figure></div>
+        </div>
+        <div class="punto-pz">
+          <label class="casilla"><input type="checkbox" id="p2"><span>Al borrar, la lista vuelve sin saltos</span></label><input class="campo chico" aria-label="Nota de la casilla 2" placeholder="Nota, si falló">
+          <div class="suyo"><figure class="cosa-pz" data-pieza="video" data-que="borrar" data-nombre="Cómo vuelve al borrar" data-de="p2"></figure></div>
+        </div>
+        <div class="punto-pz">
+          <label class="casilla"><input type="checkbox" id="p3"><span>La lámpara de la ficha es esta, también de atrás</span></label><input class="campo chico" aria-label="Nota de la casilla 3" placeholder="Nota, si falló">
+          <div class="suyo"><figure class="cosa-pz" data-pieza="modelo" data-que="conica" data-nombre="Lámpara cónica" data-de="p3"></figure></div>
+        </div>
+        <div class="punto-pz">
+          <label class="casilla"><input type="checkbox" id="p4"><span>Al terminar la compra suena este aviso, y no molesta</span></label><input class="campo chico" aria-label="Nota de la casilla 4" placeholder="Nota, si falló">
+          <div class="suyo"><button class="onda-pz" data-que="campana" data-nombre="Aviso de compra"></button></div>
+        </div>
+        </div>
+        <div class="pie-q"><input class="campo" aria-label="Nota general" placeholder="Nota general (opcional)"><button type="button" class="boton sin-fondo">Aprobar provisionalmente</button><button type="button" class="boton principal enviar-q">Enviar</button></div>
+      </div>
+    </article>
+
+  </div></div>
+</main>
+
+<template id="conversacion" data-titulo="Buscador del catálogo" data-detalle="Hoy, 11:20" data-seguir="no">
+<div class="mensaje-yo">¿Cómo pruebo el buscador?</div>
+<div class="mensaje-ia"><div class="quien">IA</div>
+  <div class="texto-doc conversacion"><p>Con Scripts › «Abrir el catálogo de prueba». Escribe «lám» y borra letra por letra; lo que tienes que ver está en Q-612.</p></div>
+  <div class="script-q" style="margin-top:8px"><button type="button" class="boton secundario chico"><i data-ic="seguir"></i>Abrir el catálogo de prueba</button></div>
+</div>
+</template>
+<script src="../piezas.js"></script>
+<script src="pregunta-piezas.js"></script>
+</body>
+</html>
