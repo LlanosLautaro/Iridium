@@ -37,7 +37,9 @@ const env = {
   ANDROID_SDK_ROOT: sdk,
   GRADLE_USER_HOME: join(herramientas, 'gradle'),
 }
-env.PATH = `${join(java, 'bin')};${env.PATH ?? ''}`
+// Desde la consola de Windows se llama `Path`: con las dos, valdría solo la nueva y `npx` no aparece.
+delete env.Path
+env.PATH = `${join(java, 'bin')};${process.env.PATH ?? ''}`
 // Los .exe van directo; `npx` y `gradlew.bat` piden la consola de Windows (y sus argumentos con espacios, comillas).
 const correr = (programa, args, cwd = aca) =>
   execFileSync(programa, args, {
