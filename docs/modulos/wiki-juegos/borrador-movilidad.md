@@ -55,7 +55,7 @@ Lo del arma (que se atrase al girar, que respire) está en [Manos y armas](juego
 - **El peso de la mochila en la inercia y en el sonido,** no solo en la velocidad.
 
 ### Qué marea y qué se le deja cambiar
-- **La guía de Xbox** pide evitar, o dejar apagar, el balanceo y las sacudidas de cámara y el desenfoque; evitar todo vaivén repetido que no sea central para el juego (nombra el del arma y el de la cámara), y dar un campo de visión ajustable, que es cuánto se ve a lo ancho. Cuenta que *Elder Scrolls Online* regula el balanceo con una barra y que *Halo Infinite* tiene la suya, de 0 a 100 %, para las sacudidas ([XAG 117](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117); la página avisa que ya no se actualiza).
+- **La guía de Xbox** pide poder apagar el balanceo, y lo que pide para la cabeza y el arma está en [Manos y armas](juegos/manos-y-armas.md) › 4. Un ejemplo de cómo darlo: *Elder Scrolls Online* regula el balanceo de la vista con una barra ([XAG 117](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117); la página avisa que ya no se actualiza).
 - **Otra guía** suma la inclinación de la cámara y todo cambio de mirada que el jugador no pidió, y dice que cuantas más de esas cosas haya, más probable es que caiga mal ([Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/avoid-or-provide-option-to-disable-any-difference-between-controller-movement-and-camera-movement/)).
 - Por qué se marea la gente, en [El jugador](juegos/jugador.md).
 
@@ -67,7 +67,7 @@ Lo del arma (que se atrase al girar, que respire) está en [Manos y armas](juego
 | Balanceo de las manos | 0 a 100, aparte |
 | Sacudidas | 0 a 100 |
 | Inclinar la imagen al asomarse | sí o no |
-| Campo de visión | ajustable |
+| Campo de visión (cuánto se ve a lo ancho) | ajustable |
 | Desenfoque | apagado de entrada |
 | Correr, agacharse, tirarse, asomarse | mantener la tecla o alternar |
 
@@ -84,7 +84,7 @@ Lo del arma (que se atrase al girar, que respire) está en [Manos y armas](juego
 | Agachado | 1,5 / 2 cm | 0,3° | 0,8 / 0,8 cm | paso corto y lento |
 | Arrastrándose | 1 / 2 cm | 0,5° | 1,5 cm, alternando de lado | va por empujes, no por pasos |
 
-- **Es menos que una cabeza de verdad,** que sube y baja unos 4 cm caminando lento (0,8 m/s) y unos 10 rápido (2 m/s), y va unos 5 de lado a lado ([estudio](https://vislab.isr.tecnico.ulisboa.pt/wp-content/uploads/2016/09/falotico2016ar.pdf), página 2). El ojo lo compensa; la pantalla, no [D].
+- **Es menos que una cabeza de verdad,** que sube y baja unos 4 cm caminando lento (0,8 m/s) y unos 10 rápido (2 m/s), y va unos 5 de lado a lado entre 1,4 y 1,8 m/s ([estudio](https://vislab.isr.tecnico.ulisboa.pt/wp-content/uploads/2016/09/falotico2016ar.pdf), página 2). El ojo lo compensa; la pantalla, no [D].
 - **El ritmo también cambia con la postura.** Doom 3 y Enemy Territory hacen avanzar el ciclo más rápido agachado que caminando (0,5 contra 0,3 en sus unidades), y Enemy Territory más lento cuerpo a tierra, 0,2 ([Doom 3](https://raw.githubusercontent.com/id-Software/DOOM-3/master/neo/game/gamesys/SysCvar.cpp), [Enemy Territory](https://raw.githubusercontent.com/id-Software/Enemy-Territory/master/src/game/bg_pmove.c)). Es ritmo, no tamaño.
 
 ## 2. Saltar, agacharse, cuerpo a tierra
@@ -102,8 +102,8 @@ De código público. Se copia la proporción contra estar de pie [D]; las unidad
 ### Saltar
 | Qué | En los juegos | Para empezar [E] |
 |---|---|---|
-| Altura | Half-Life 2, unas 21 unidades ([código](https://raw.githubusercontent.com/ValveSoftware/source-sdk-2013/master/src/game/shared/gamemovement.cpp)); Doom 3, unas 48 ([código](https://raw.githubusercontent.com/id-Software/DOOM-3/master/neo/game/gamesys/SysCvar.cpp)). Contra la altura de sus ojos, de 0,5 a 1,2 m [D] | 0,40 m los pies; son unos 0,57 s en el aire [D] |
-| Repetirlo | Enemy Territory espera 0,85 s entre saltos, y cada uno gasta un octavo del aliento ([código](https://raw.githubusercontent.com/id-Software/Enemy-Territory/master/src/game/bg_pmove.c)). Squad hizo más bajo y más corto cada salto seguido, hasta el cuarto ([PCGamesN](https://www.pcgamesn.com/squad/squad-update-extends-maps-nerfs-bunnyhopping)) | 0,6 s de espera al aterrizar; gasta 10 % |
+| Altura | Half-Life 2, unas 21 unidades ([código](https://raw.githubusercontent.com/ValveSoftware/source-sdk-2013/master/src/game/shared/gamemovement.cpp)); Doom 3, unas 48 ([código](https://raw.githubusercontent.com/id-Software/DOOM-3/master/neo/game/gamesys/SysCvar.cpp)). Contra la altura de sus ojos, de 0,5 a 1,1 m [D] | 0,40 m los pies; son unos 0,57 s en el aire [D] |
+| Repetirlo | Enemy Territory espera 0,85 s entre saltos, y cada uno gasta un octavo del aliento [D] ([código](https://raw.githubusercontent.com/id-Software/Enemy-Territory/master/src/game/bg_pmove.c), [tope](https://raw.githubusercontent.com/id-Software/Enemy-Territory/master/src/game/bg_public.h)). Squad hizo más bajo y más corto cada salto seguido, hasta el cuarto ([PCGamesN](https://www.pcgamesn.com/squad/squad-update-extends-maps-nerfs-bunnyhopping)) | 0,6 s de espera al aterrizar; gasta 10 % |
 | Tirado | Enemy Territory no deja saltar (el mismo código) | la tecla de saltar te levanta |
 
 ### Tiempos y velocidades
@@ -128,7 +128,7 @@ Que el cuerpo se asome solo al apuntar junto a un borde está en [Asomarse solo 
 | Qué | Enemy Territory ([código](https://raw.githubusercontent.com/id-Software/Enemy-Territory/master/src/game/bg_pmove.c)) y otros | Para empezar [E] |
 |---|---|---|
 | Cuánto se corre | hasta 28 unidades, con los ojos a 64; en proporción serían unos 70 cm, mucho para un torso [D] | 35 cm de pie, 30 agachado; baja 4 |
-| Cuánto se inclina la vista | la mitad del corrimiento, hasta 14° | 10°, y el arma lo mismo |
+| Cuánto se inclina la vista | la mitad del corrimiento: hasta 14° [D] | 10°, y el arma lo mismo |
 | Cuánto tarda | 0,2 s en ir, 0,3 en volver | 0,25 / 0,25 s |
 | Contra una pared | prueba con una caja el lugar al que iría la cabeza y recorta el asomo a lo que entra | igual, con una caja de unos 30 cm, también para el arma |
 | Tirar asomado | no deja, salvo granadas. *Rainbow Six Siege* se diseñó para poder apuntar y tirar siempre ([Ubisoft](https://www.ubisoft.com/pl-pl/game/rainbow-six/siege/news-updates/4MERFPCTtVYWfVgtrZX6iu/behind-the-wall-series-cover-and-lean), antes de su salida) | **sí:** es para lo que sirve [D] |
@@ -150,7 +150,7 @@ Que agachado se apunta mejor que de pie, y tirado mejor todavía, lo dice [Arma 
 | Agachado | sí | sí | sí | 70 % |
 | Tierra, quieto | sí | sí | sí | 40 % |
 | Arrastrándose | no | no | se corta | — |
-| Saltando o cambiando de postura | con mucha dispersión | no | sigue si ya estaba | — |
+| Saltando o cambiando de postura | con mucha dispersión: la bala se abre de donde apuntas | no | sigue si ya estaba | — |
 | Asomado | sí | sí | sí; se endereza si hay pared | 90 % |
 
 ## 5. Aliento y carga
@@ -198,7 +198,7 @@ Es deducción [D].
 
 ## Cómo comprobarlo
 Un cuarto con escalones, huecos bajos (de 1,2 y 0,7 m de alto [E]), una esquina, una mesa baja y una puerta [D].
-- **Sola, la IA:** en ninguna postura la cabeza cruza paredes ni techo; con la vista en 0 la cámara no se mueve al andar y las manos sí; asomado, la bala va adonde está la mira; los saltos seguidos respetan la espera; los tiempos dan igual a 30 y a 144 cuadros por segundo.
+- **Sola, la IA:** en ninguna postura la cabeza cruza paredes ni techo; con la vista en 0 la cámara no se mueve al andar y las manos sí; asomado, la bala va adonde está la mira; los saltos seguidos respetan la espera; los tiempos dan igual a 30 y a 144 cuadros por segundo, que son las imágenes que dibuja la PC.
 - **Con alguien jugando:** cinco minutos asomándose y tirando; media hora para el mareo; y si distingue una postura de otra sin que nadie se lo diga [E].
 
 ## Errores comunes
