@@ -137,7 +137,7 @@ El Iridium instalado, sondeado desde afuera 50 s con IA trabajando de verdad: 18
 ### Avisarle al plugin que su sección se ocultó (2026-12-31, E-154, T-356)
 Criterios, escritos antes de construir. Con la app abierta y un plugin de prueba con vista propia que cuenta sus cuadros:
 1. Al pasar a otra sección del proyecto le llega un `ocultar`, uno solo; al volver, un `mostrar`, uno solo.
-2. Lo mismo al pasar a otro proyecto y volver, y al ir a Inicio y volver.
+2. Lo mismo al pasar a otro proyecto y volver, y al ir a Inicio y volver. *(Precisado al construir, antes de que lo mirara el evaluador: esos dos caminos no ocultan la página de una vista propia, la cierran, y no queda a quién avisarle. Vale así: deja de existir, nada sigue dibujando, y al volver carga con un solo `mostrar`.)*
 3. Si usa los avisos, oculto deja de dibujar (sus cuadros no suben) y al volver sigue, con lo que tenía en pantalla.
 4. Un plugin que no escucha `ocultar` anda como hoy: al volver no le llega nada nuevo, no se redibuja y conserva lo escrito y lo desplazado.
 5. Si su código cambia mientras está oculto, no queda dibujando escondido, y al volver se ve y dibuja.

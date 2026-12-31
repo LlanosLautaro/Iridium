@@ -173,7 +173,8 @@ test('al cambiar de sección le llega un aviso, frena, y al volver sigue; otro p
     }, que)
   expect(await ventana('minimize')).toBe(true)
   await win.waitForTimeout(500)
-  console.log('minimizada, cuadros por segundo:', await porSegundo(app, win, 'tres'))
+  // Chromium baja solo los cuadros de una ventana minimizada (medido: 1 por segundo); la guía lo dice.
+  expect(await porSegundo(app, win, 'tres')).toBeLessThan(5)
   expect(await llego(app, 'tres')).toHaveLength(5)
   await ventana('restore')
 
@@ -206,7 +207,8 @@ test('uno que no escucha «ocultar» sigue como antes, y uno que cambia oculto n
   await enLaVista(app, 'viejo', `document.getElementById('nota').value = 'mío', true`)
   await irA(win, 'Tres')
   await expect.poll(() => llego(app, 'tres'), { timeout: 20_000 }).toEqual(['mostrar'])
-  console.log('sin avisos, oculto, cuadros por segundo:', await porSegundo(app, win, 'viejo'))
+  // Lo que cuesta no escucharlo: sigue dibujando escondido.
+  expect(await porSegundo(app, win, 'viejo')).toBeGreaterThan(5)
   await irA(win, 'Viejo')
   await win.waitForTimeout(800)
   expect(await llego(app, 'viejo')).toEqual(['mostrar'])

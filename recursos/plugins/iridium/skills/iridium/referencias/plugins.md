@@ -163,7 +163,7 @@ export default function ($) {
 - Si `mostrar` rearma toda la pantalla, al volver se pierde lo escrito y lo desplazado: con `{ vuelve: true }` seguí con lo que había. `$.al('mostrar', async (e) => { if (!e?.vuelve) await armar($); seguir() })`. Si `armar` tarda, `ocultar` puede llegar en el medio: anotá en una variable si se ve y miralo antes de `seguir()`.
 - **Sin escuchar `ocultar`**, volver a la sección no manda nada: la página sigue como estaba. Si no dibuja ni mira nada seguido, no hace falta.
 - Al ir a Inicio o a otro proyecto, la página se cierra y deja de gastar sola: `ocultar` puede no llegar, no lo uses para guardar.
-- **Minimizar Iridium o taparlo con otra ventana no es ocultarse:** no llega ningún aviso.
+- **Minimizar Iridium o taparlo con otra ventana no es ocultarse:** no llega ningún aviso. Minimizado, `requestAnimationFrame` baja solo a cerca de un cuadro por segundo; `setInterval` sigue a su ritmo. Tapado, no cuentes con que se frene.
 
 ## Mostrar lo que nombra la IA
 La IA puede nombrar en el chat o en una pregunta algo que muestra un plugin (un modelo 3D, un sonido, un lugar de un mapa, un nodo de una pizarra). Iridium lo muestra con su captura y un botón, «Ver La mochila en Modelos», que abre el plugin justo en eso (D-434). En el celular se ve solo la captura.
