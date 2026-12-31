@@ -12,6 +12,7 @@ import {
   llevaIteraciones,
   marcasDe,
   marcasDudosas,
+  marcasPerdidas,
   mirarEspera,
   origenDeFrente,
   type PasoRuta,
@@ -50,7 +51,7 @@ export function codigosQueExisten(
 
 /**
  * Las marcas del paso que viene (Frentes, D-178): una palabra parecida que no es la marca, dos tamaños, o `sola` sin
- * tamaño (el avance solo no sabría si cabe). Lo hecho o descartado no se avisa.
+ * tamaño (el avance solo no sabría si cabe), o las que se pierden por un paréntesis adentro (T-398). Lo hecho o descartado no se avisa.
  */
 function avisosDeMarcas(linea: string, p: PasoRuta): string[] {
   if (p.marca !== 'viene') return []
@@ -58,6 +59,11 @@ function avisosDeMarcas(linea: string, p: PasoRuta): string[] {
     (x) =>
       `«${x}» no es una marca de la ruta: \`chico\`, \`mediano\`, \`grande\`, \`sola\` o \`depende\`, en minúscula`,
   )
+  const perdidas = marcasPerdidas(linea)
+  if (perdidas)
+    r.push(
+      `un paréntesis dentro del de las marcas hace que el paso pierda ${perdidas.marcas.map((m) => `\`${m}\``).join(', ')}: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: \`${perdidas.bien}\``,
+    )
   const { tamanos } = marcasDe(linea)
   if (tamanos.length > 1)
     r.push(`el paso tiene ${tamanos.length} tamaños: uno solo (\`chico\`, \`mediano\` o \`grande\`)`)

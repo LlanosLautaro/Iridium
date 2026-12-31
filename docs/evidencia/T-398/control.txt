@@ -1,0 +1,108 @@
+RUTA
+1: # Estado del módulo: Armas
+2: 
+3: **Última actualización:** 2026-12-31
+4: **Toca:** nada fuera de su carpeta
+5: 
+6: ## Ruta
+7: - [x] Hecho (chico, depende; después de T-7 (el plano) y T-8)
+8: - [-] Descartado (chico, depende; después de T-7 (el plano) y T-8)
+9: - [ ] Paso (chico, depende; después de T-7 (el plano) y T-8)
+10: - [ ] Uno (T-8, chico (una tarde), sola)
+11: - [ ] Dos (sola, chico; antes de T-8 (las luces))
+12: - [ ] Tres (mediano, depende; después de T-7 (el plano) y T-8 (las luces))
+13: - [ ] Cuatro (grande, depende; después de T-7 (el plano (viejo)) y T-8)
+14: - [ ] **Cinco** (chico, depende; después de T-8 (las luces), de Armas)
+15: - [ ] Seis (el largo) (chico, sola; con el plano (viejo))
+16: - [ ] Siete (chico, depende; después de T-7 (el plano y T-8)
+17: - [ ] Ocho (después de T-8 (chico, depende))
+18: - [ ] Nueve (chico, depende; después de T-8 (la sola luz grande))
+19:   - [ ] Rama (chico, depende; después de T-7 (el plano) y T-8)
+20: - [ ] Pintar el puente (el largo) (chico, sola)
+21: - [ ] Pintar (el largo (de piedra)) (chico, sola)
+22: - [ ] Pintar el puente (el grande (de piedra)) de noche
+23: - [ ] Pintar el puente (el largo (de piedra)) de noche (T-8, chico, sola)
+24: - [ ] Pintar el puente (de piedra (grande))
+25: - [ ] Elegir el tamaño (chico o grande (según la pantalla))
+26: - [ ] Medir f(x) y g(h(x)) (chico, sola)
+27: - [ ] Probar la partida (con música (la nueva))
+28: - [ ] Ver el plano (chico, sola; con [el plano](a.md))
+29: 
+
+CONTROL
+Con framework.
+- [ruta] docs/modulos/armas/estado.md:9 — un paréntesis dentro del de las marcas hace que el paso pierda `chico`, `depende`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(chico, depende; después de T-7 «el plano» y T-8)`
+- [ruta] docs/modulos/armas/estado.md:10 — un paréntesis dentro del de las marcas hace que el paso pierda `chico`, `sola`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(T-8, chico «una tarde», sola)`
+- [ruta] docs/modulos/armas/estado.md:11 — un paréntesis dentro del de las marcas hace que el paso pierda `sola`, `chico`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(sola, chico; antes de T-8 «las luces»)`
+- [ruta] docs/modulos/armas/estado.md:12 — un paréntesis dentro del de las marcas hace que el paso pierda `mediano`, `depende`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(mediano, depende; después de T-7 «el plano» y T-8 «las luces»)`
+- [ruta] docs/modulos/armas/estado.md:13 — un paréntesis dentro del de las marcas hace que el paso pierda `grande`, `depende`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(grande, depende; después de T-7 «el plano «viejo»» y T-8)`
+- [ruta] docs/modulos/armas/estado.md:14 — un paréntesis dentro del de las marcas hace que el paso pierda `chico`, `depende`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(chico, depende; después de T-8 «las luces», de Armas)`
+- [ruta] docs/modulos/armas/estado.md:15 — un paréntesis dentro del de las marcas hace que el paso pierda `chico`, `sola`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(chico, sola; con el plano «viejo»)`
+- [ruta] docs/modulos/armas/estado.md:16 — un paréntesis dentro del de las marcas hace que el paso pierda `chico`, `depende`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(chico, depende; después de T-7 «el plano y T-8»)`
+- [ruta] docs/modulos/armas/estado.md:17 — un paréntesis dentro del de las marcas hace que el paso pierda `chico`, `depende`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(chico, depende; después de T-8)`
+- [ruta] docs/modulos/armas/estado.md:18 — un paréntesis dentro del de las marcas hace que el paso pierda `chico`, `depende`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(chico, depende; después de T-8)`
+- [ruta] docs/modulos/armas/estado.md:19 — un paréntesis dentro del de las marcas hace que el paso pierda `chico`, `depende`: van en un solo paréntesis al final, sin otro adentro. Escríbelo así: `(chico, depende; después de T-7 «el plano» y T-8)`
+11 avisos.
+Leído en 28 ms y revisado en 64 ms (5 documentos).
+
+
+CORREGIDA COMO DICE EL AVISO
+1: # Estado del módulo: Armas
+2: 
+3: **Última actualización:** 2026-12-31
+4: **Toca:** nada fuera de su carpeta
+5: 
+6: ## Ruta
+7: - [x] Hecho (chico, depende; después de T-7 (el plano) y T-8)
+8: - [-] Descartado (chico, depende; después de T-7 (el plano) y T-8)
+9: - [ ] Paso (chico, depende; después de T-7 «el plano» y T-8)
+10: - [ ] Uno (T-8, chico «una tarde», sola)
+11: - [ ] Dos (sola, chico; antes de T-8 «las luces»)
+12: - [ ] Tres (mediano, depende; después de T-7 «el plano» y T-8 «las luces»)
+13: - [ ] Cuatro (grande, depende; después de T-7 «el plano «viejo»» y T-8)
+14: - [ ] **Cinco** (chico, depende; después de T-8 «las luces», de Armas)
+15: - [ ] Seis (el largo) (chico, sola; con el plano «viejo»)
+16: - [ ] Siete (chico, depende; después de T-7 «el plano y T-8»)
+17: - [ ] Ocho (chico, depende; después de T-8)
+18: - [ ] Nueve (chico, depende; después de T-8)
+19:   - [ ] Rama (chico, depende; después de T-7 «el plano» y T-8)
+20: - [ ] Pintar el puente (el largo) (chico, sola)
+21: - [ ] Pintar (el largo (de piedra)) (chico, sola)
+22: - [ ] Pintar el puente (el grande (de piedra)) de noche
+23: - [ ] Pintar el puente (el largo (de piedra)) de noche (T-8, chico, sola)
+24: - [ ] Pintar el puente (de piedra (grande))
+25: - [ ] Elegir el tamaño (chico o grande (según la pantalla))
+26: - [ ] Medir f(x) y g(h(x)) (chico, sola)
+27: - [ ] Probar la partida (con música (la nueva))
+28: - [ ] Ver el plano (chico, sola; con [el plano](a.md))
+29: 
+
+CONTROL
+Con framework.
+0 avisos.
+Leído en 212 ms y revisado en 91 ms (5 documentos).
+
+
+EN FRENTES, CORREGIDA (nombre | pie)
+Hecho (después de T-7 (el plano) y T-8) | T-7
+Descartado (después de T-7 (el plano) y T-8) | T-7
+Paso (después de T-7 «el plano» y T-8) | T-7chico
+Uno (chico «una tarde») | T-8chicosola
+Dos (antes de T-8 «las luces») | T-8chicosola
+Tres (después de T-7 «el plano» y T-8 «las luces») | T-7mediano
+Cuatro (después de T-7 «el plano «viejo»» y T-8) | T-7grande
+Cinco (después de T-8 «las luces», de Armas) | T-8chico
+Seis (el largo) (con el plano «viejo») | chicosola
+Siete (después de T-7 «el plano y T-8») | T-7chico
+Ocho (después de T-8) | T-8chico
+Nueve (después de T-8) | T-8chico
+Rama (después de T-7 «el plano» y T-8) | T-7chico
+Pintar el puente (el largo) | chicosola
+Pintar (el largo (de piedra)) | chicosola
+Pintar el puente (el grande (de piedra)) de noche | -
+Pintar el puente (el largo (de piedra)) de noche | T-8chicosola
+Pintar el puente (de piedra (grande)) | -
+Elegir el tamaño (chico o grande (según la pantalla)) | -
+Medir f(x) y g(h(x)) | chicosola
+Probar la partida (con música (la nueva)) | -
+Ver el plano (con el plano) | chicosola

@@ -6,6 +6,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { alLlegar } from '../movil/src/archivo-respuesta'
 import type {
   BandejaCelular,
   IdeasCelular,
@@ -13,7 +14,7 @@ import type {
   ResultadoIdeaCelular,
   ResultadoRespuesta,
 } from '../src/compartido/celular'
-import type { TarjetaProyecto } from '../src/compartido/puente'
+import type { PendienteVista, TarjetaProyecto } from '../src/compartido/puente'
 import { PROVISIONAL, borradorVacio as vacioPc } from '../src/compartido/respuestas'
 import { ordenBandeja, sinMarcas, textoPlano } from '../src/main/app/celular'
 import { anotarIdea, ideasDeProyecto, lugarDeSueltas } from '../src/main/app/ideas'
@@ -23,6 +24,7 @@ import { ArchivoBorradores } from '../src/main/infra/borradores'
 import { archivoCelular } from '../src/main/infra/celular'
 import { redFalsa } from '../src/main/infra/red-local'
 import { Celular, mismoBorrador } from '../src/main/puente/celular'
+import { porQueNoCuenta } from '../src/renderer/secciones/pendientes/cambioAfuera'
 
 const ESTADO = `# Estado
 
@@ -324,6 +326,141 @@ describe('contestar desde el celular', () => {
       sinClave: true,
     })
     expect(sinClave.status).toBe(401)
+  })
+})
+
+describe('un archivo de respuesta que no cuenta (T-338)', () => {
+  const OTRO_TITULO = '# Q-7 — ¿Otra pregunta?\n\nLo que ya estaba escrito.\n'
+  const archivo = () => join(ruta('Alfa'), 'docs', 'respuestas', 'Q-7.md')
+  const dejar = async (texto: string) => {
+    await mkdir(join(ruta('Alfa'), 'docs', 'respuestas'), { recursive: true })
+    await writeFile(archivo(), texto)
+  }
+  const leerla = async () => (await (await pedir(`/api/preguntas/${alfa()}/Q-7`)).json()) as PreguntaEntera
+  const mia = { ...borradorVacio(0), opcion: 'B', nota: 'La grilla' }
+
+  it.each([
+    ['con otro título', OTRO_TITULO, 'el título del archivo no coincide con esta pregunta'],
+    ['vacío', '', 'el archivo está vacío'],
+    [
+      'sin lo que se contesta',
+      '# Q-7 — ¿La galería muestra una lista o una grilla?\n',
+      'al archivo le falta lo que se contesta',
+    ],
+  ])('%s: viaja con su motivo, y una app de antes no lo pisa', async (_, texto, porQue) => {
+    await dejar(texto)
+    const q = await leerla()
+    expect(q).toMatchObject({ estado: 'sin-responder', sinContar: { porQue, texto: texto.trim() } })
+    // El mismo motivo que dice la PC.
+    const enPc = await pendientes.proyecto(ruta('Alfa'))
+    const p = enPc.tipo === 'ok' ? enPc.pendientes.find((x) => x.codigo === 'Q-7') : undefined
+    expect(porQueNoCuenta(p as PendienteVista).toLowerCase()).toContain(porQue)
+
+    // Lo que manda una app de antes: la huella que leyó, sin decir que reemplaza.
+    const viejo = await responder(alfa(), 'Q-7', { pedido: 'pedido-0101', huella: q.huella, borrador: mia })
+    expect(viejo).toMatchObject({ status: 409, datos: { tipo: 'no', motivo: 'sin-contar' } })
+    expect((viejo.datos as { mensaje?: string }).mensaje).toContain(porQue)
+    expect(await readFile(archivo(), 'utf8')).toBe(texto)
+  })
+
+  it('«Reemplazar con la mía» guarda la respuesta, solo sobre el archivo que se vio', async () => {
+    await dejar(OTRO_TITULO)
+    const { huella } = await leerla()
+    await dejar(`${OTRO_TITULO}Y algo más.\n`)
+    const cambiado = await responder(alfa(), 'Q-7', {
+      pedido: 'pedido-0102',
+      huella,
+      borrador: mia,
+      reemplaza: true,
+    })
+    expect(cambiado).toMatchObject({ status: 409, datos: { motivo: 'sin-contar' } })
+    expect(await readFile(archivo(), 'utf8')).toContain('Y algo más')
+
+    const r = await responder(alfa(), 'Q-7', {
+      pedido: 'pedido-0103',
+      huella: (await leerla()).huella,
+      borrador: mia,
+      reemplaza: true,
+    })
+    expect(r).toMatchObject({ status: 200, datos: { tipo: 'guardada', pregunta: { estado: 'respondida' } } })
+    expect((r.datos as { pregunta: PreguntaEntera }).pregunta.sinContar).toBeUndefined()
+    expect(await readFile(archivo(), 'utf8')).toContain('**Opción:** B) Grilla')
+  })
+
+  it('si aparece después de leer la pregunta, no lo pisa ni dice que ya la contestaste', async () => {
+    const { huella } = await leerla()
+    await dejar(OTRO_TITULO)
+    const foto = { mime: 'image/png', base64: 'iVBORw0KGgo=' }
+    const r = await responder(alfa(), 'Q-7', {
+      pedido: 'pedido-0104',
+      huella,
+      borrador: mia,
+      fotos: [foto],
+    })
+    expect(r).toMatchObject({ status: 409, datos: { motivo: 'sin-contar' } })
+    expect(await readFile(archivo(), 'utf8')).toBe(OTRO_TITULO)
+    await expect(readdir(join(ruta('Alfa'), 'docs', 'respuestas', 'Q-7'))).rejects.toThrow()
+  })
+
+  it('si se borró mientras esperaba la PC, la respuesta se guarda; si pasó a contar, no la pisa', async () => {
+    await dejar(OTRO_TITULO)
+    const { huella } = await leerla()
+    await rm(archivo())
+    const cuerpo = { huella, borrador: mia, reemplaza: true }
+    expect(await responder(alfa(), 'Q-7', { ...cuerpo, pedido: 'pedido-0105' })).toMatchObject({
+      status: 200,
+      datos: { tipo: 'guardada' },
+    })
+    const cuenta = '# Q-7 — ¿La galería muestra una lista o una grilla?\n\n**Opción:** A) Lista\n'
+    await dejar(cuenta)
+    expect(await responder(alfa(), 'Q-7', { ...cuerpo, pedido: 'pedido-0106' })).toMatchObject({
+      status: 409,
+      datos: { motivo: 'ya-respondida' },
+    })
+    expect(await readFile(archivo(), 'utf8')).toBe(cuenta)
+  })
+
+  it('sin archivo, o con una respuesta que cuenta, no viaja nada', async () => {
+    expect((await leerla()).sinContar).toBeUndefined()
+    await responder(alfa(), 'Q-7', { pedido: 'pedido-0107', huella: '', borrador: mia })
+    const q = await leerla()
+    expect(q.estado).toBe('respondida')
+    expect(q.sinContar).toBeUndefined()
+  })
+
+  it('uno larguísimo va recortado', async () => {
+    await dejar(`# Q-7 — ¿Otra?\n\n${'palabra '.repeat(3000)}`)
+    const { sinContar } = await leerla()
+    expect(sinContar?.cortado).toBe(true)
+    expect(sinContar?.texto.length).toBeLessThan(7000)
+  })
+})
+
+describe('la pregunta abierta en el celular, cuando la PC la manda de nuevo (T-338)', () => {
+  const q = (c: Partial<PreguntaEntera>) =>
+    ({ codigo: 'Q-7', estado: 'sin-responder', huella: '', ...c }) as PreguntaEntera
+  const conArchivo = q({ huella: 'a', sinContar: { porQue: 'el archivo está vacío', texto: '' } })
+
+  it('el archivo aparece o cambia: se ve; se borra o pasa a contar: el aviso se va', () => {
+    expect(alLlegar(q({}), conArchivo, true)).toBe(conArchivo)
+    const otro = { ...conArchivo, huella: 'b' }
+    expect(alLlegar(conArchivo, otro, true)).toBe(otro)
+    expect(alLlegar(conArchivo, q({}), true)).toEqual(q({}))
+    const respondida = q({ huella: 'c', estado: 'respondida' })
+    expect(alLlegar(conArchivo, respondida, false)).toBe(respondida)
+  })
+
+  it('con algo escrito, una respuesta que ahora cuenta no se pisa: queda la huella de antes', () => {
+    const r = alLlegar(conArchivo, q({ huella: 'c', estado: 'respondida' }), true)
+    expect(r.sinContar).toBeUndefined()
+    expect(r.huella).toBe('a')
+  })
+
+  it('sin un archivo que no cuenta, lo abierto no cambia', () => {
+    const abierta = q({})
+    expect(alLlegar(abierta, q({ huella: 'c', estado: 'respondida' }), false)).toBe(abierta)
+    expect(alLlegar(abierta, undefined, false)).toBe(abierta)
+    expect(alLlegar(conArchivo, { ...conArchivo }, true)).toBe(conArchivo)
   })
 })
 

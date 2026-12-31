@@ -90,6 +90,7 @@ export function Bandeja({
       tipo={q.tipo}
       titulo={q.pregunta}
       respondida={q.estado === 'respondida'}
+      senal={q.sinContar && <span className="derecha senal ambar">Su archivo no cuenta</span>}
       alAbrir={() => alAbrir(q)}
     />
   )
@@ -172,7 +173,7 @@ export function Bandeja({
                           </span>
                         )
                       }
-                      alAbrir={q && !e.problema ? () => alAbrir(q) : undefined}
+                      alAbrir={q && (!e.problema || e.sinContar) ? () => alAbrir(q) : undefined}
                     />
                     {e.problema && (
                       <div className="problema-cola">
