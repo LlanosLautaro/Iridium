@@ -162,6 +162,8 @@ describe('lo repetido no ocupa dos veces', () => {
 
   it('si para entrar hay que borrar la vieja con la que comparte, lo compartido no se pierde', async () => {
     const a = await antes(1, { ahora: HOY - 10 * DIA })
+    // Las tres últimas nunca se borran solas (T-407).
+    for (const i of [11, 12, 13]) await vieja(i, { 'v.txt': '' }, HOY - i)
     await writeFile(join(alfa, 'arte/arma.uasset'), 'arma-dos..')
     const b = await antes(2, { tope: 20 })
     expect(existsSync(a.carpeta)).toBe(false)
@@ -209,19 +211,19 @@ describe('la papelera llena', () => {
     for (const b of [b1, b2]) expect(await texto(b, 'arte/arma.uasset')).toBe('arma-uno..')
   })
 
-  it('llena de cosas distintas no borra nada, no entrega y dice qué borrar', async () => {
+  it('llena con las tres últimas del proyecto no borra nada, no entrega y dice qué borrar', async () => {
     const x = await vieja(1, { 'a.uasset': 'aaaaaaaaaa' }, HOY - 3 * DIA)
     const y = await vieja(2, { 'a.uasset': 'bbbbbbbbbb' }, HOY - 2 * DIA)
     const z = await vieja(3, { 'a.uasset': 'cccccccccc' }, HOY - 1 * DIA)
     const o = { ahora: HOY, tope: 35 }
     const f = await faltaLugar(datos, q(9), await lista(alfa), 0, o)
     expect(f?.motivo).toBe(PAPELERA_LLENA)
-    // Con las dos más viejas alcanza (10 + 20 ≤ 35), y al séptimo día de la segunda se hace lugar sola.
+    // Con las dos más viejas alcanza (10 + 20 ≤ 35). Son de las últimas: solas se van recién al cumplir su mes.
     expect(f?.papelera?.borrar.map((n) => n.split(/[\\/]/).at(-1))).toEqual([
       idDeAntes('armas', 'E-1', 1),
       idDeAntes('armas', 'E-1', 2),
     ])
-    expect(f?.papelera?.sola).toBe(HOY + 5 * DIA + 1)
+    expect(f?.papelera?.sola).toBe(HOY + 28 * DIA)
     await expect(antes(9, o)).rejects.toBeInstanceOf(PapeleraLlena)
     for (const c of [x, y, z]) expect(existsSync(join(c, 'a.uasset'))).toBe(true)
     expect(await enPapelera(donde())).toHaveLength(3)
@@ -258,7 +260,8 @@ describe('las cuentas, sin disco', () => {
     partes: new Map(Object.entries(partes)),
   })
   it('lo compartido cuenta una vez, y no se borra una vieja que no da lugar', () => {
-    const hay = [f('a', 20, { x: 5 }), f('b', 15, { y: 5 }), f('c', 2, { x: 5 })]
+    const ultimas = [f('u1', 1, {}), f('u2', 1, {})]
+    const hay = [f('a', 20, { x: 5 }), f('b', 15, { y: 5 }), f('c', 2, { x: 5 }), ...ultimas]
     // Ocupan 10; borrar «a» no libera nada porque «c» usa lo mismo.
     expect(hacerLugar(hay, 5, HOY, 15)).toMatchObject({ entra: true, sobran: [] })
     const r = hacerLugar(hay, 5, HOY, 10)
@@ -268,13 +271,15 @@ describe('las cuentas, sin disco', () => {
   })
   it('dice qué puede hacer el usuario; si es más grande que la papelera, que borrar no alcanza', () => {
     const hay = [f('a', 3, { x: 5 }), f('b', 2, { y: 5 })]
-    const una = queHacerSinLugar(hay, 5, HOY, 12, new Map(), (x) => x.id)
+    const una = queHacerSinLugar(hay, 5, HOY, 12, (x) => x.id)
     expect(una.borrar).toEqual(['a'])
-    expect(comoHacerLugar([una])).toContain('borra la copia más vieja: «a»')
-    expect(comoHacerLugar([una])).toContain('Si no borras nada, esperan hasta el')
-    const enorme = queHacerSinLugar(hay, 50, HOY, 12, new Map(), (x) => x.id)
+    expect(comoHacerLugar([una])).toContain('borra esta copia: «a»')
+    expect(comoHacerLugar([una])).toContain('Si no borras nada, esperan como mucho hasta el')
+    // Quedó al cerrar una copia: puede ser trabajo sin entregar.
+    expect(comoHacerLugar([una])).toContain('Antes de borrar «a», ábrela')
+    const enorme = queHacerSinLugar(hay, 50, HOY, 12, (x) => x.id)
     expect(enorme).toEqual({ pide: 50, tope: 12, borrar: [] })
-    expect(comoHacerLugar([una, enorme])).toMatch(/borra la copia más vieja: «a»[\s\S]*borrar no alcanza/)
+    expect(comoHacerLugar([una, enorme])).toMatch(/borra esta copia: «a»[\s\S]*borrar no alcanza/)
     expect(comoHacerLugar([enorme])).toMatch(/borrar no alcanza[\s\S]*sigue esperando/)
     expect(comoHacerLugar([enorme])).not.toContain('Abre la papelera')
     expect([porQueNoEntra(una), porQueNoEntra(enorme)]).toEqual([
@@ -284,7 +289,7 @@ describe('las cuentas, sin disco', () => {
   })
   it('con otro encargo esperando lo mismo, dice de una vez lo que hace falta para los dos', () => {
     const hay = [f('a', 4, { x: 5 }), f('b', 3, { y: 5 }), f('c', 2, { z: 5 })]
-    const con = (otros: number) => queHacerSinLugar(hay, 5, HOY, 15, new Map(), (x) => x.id, otros)
+    const con = (otros: number) => queHacerSinLugar(hay, 5, HOY, 15, (x) => x.id, { otros })
     expect(con(0).borrar).toEqual(['a'])
     expect(con(5).borrar).toEqual(['a', 'b'])
     // Si juntos no entran ni borrando todo, el de este.

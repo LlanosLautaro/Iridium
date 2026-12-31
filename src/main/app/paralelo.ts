@@ -352,14 +352,17 @@ export class Paralelo {
       this.d.registrar?.(
         `En paralelo: no se pudo cerrar la copia de ${c.frente}: ${e instanceof Error ? e.message : String(e)}`,
       )
-      // Lo que solo puede resolver el usuario se le dice en Git (T-340).
-      if (e instanceof PapeleraLlena && c.noCierra !== e.message) {
-        c.noCierra = e.message
-        await this.guardar()
-        this.d.alCambio(c.proyecto)
-      }
+      await this.anotarNoCierra(c, e)
       return false
     }
+  }
+
+  /** Lo que solo puede resolver el usuario se le dice en Git (T-340). */
+  private async anotarNoCierra(c: Copia, e: unknown): Promise<void> {
+    if (!(e instanceof PapeleraLlena) || c.noCierra === e.message) return
+    c.noCierra = e.message
+    await this.guardar()
+    this.d.alCambio(c.proyecto)
   }
 
   /** El usuario le escribió a la conversación de una copia del avance: la copia pasa a ser suya (D-274 › 6). */
@@ -644,6 +647,7 @@ export class Paralelo {
         await this.borrar(suya, true)
       } else if (suya) {
         suya.encargo = encargo
+        delete suya.noCierra
         await this.guardar()
         return { copia: suya, nueva: false }
       }
@@ -690,9 +694,18 @@ export class Paralelo {
 
   /** Cierra la copia de un encargo ya junto. Tira con lo que falta, sin borrarla. */
   async cerrarDeEncargo(c: Copia): Promise<void> {
-    await this.enFila(c.proyecto, () => this.borrar(c, false))
+    await this.enFila(c.proyecto, () => this.borrarDeEncargo(c, false))
     this.d.alTerminar?.(c.carpeta)
     this.d.alCambio(c.proyecto)
+  }
+
+  private async borrarDeEncargo(c: Copia, descartar: boolean): Promise<void> {
+    try {
+      await this.borrar(c, descartar)
+    } catch (e) {
+      await this.anotarNoCierra(c, e)
+      throw e
+    }
   }
 
   /** Cierra la copia de un encargo cancelado: lo hecho queda en otra rama, que devuelve. */
@@ -701,7 +714,7 @@ export class Paralelo {
       if (this.copiaSana(c.carpeta))
         await guardarLoSuelto(c, `Sin terminar: ${encargo}, apartado al cancelarlo`)
       const r = await apartarRama(c, encargo)
-      await this.borrar(c, true)
+      await this.borrarDeEncargo(c, true)
       return r
     })
     this.d.registrar?.(

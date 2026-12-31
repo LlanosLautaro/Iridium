@@ -45,10 +45,17 @@ describe('lo que se calcula sin disco', () => {
     ])
   })
 
-  it('hace lugar con lo vencido y lo más viejo de más de una semana; lo de esta semana no se toca', () => {
+  it('hace lugar con lo vencido y lo más viejo de más de una semana; lo que quedó al cerrar conserva su semana', () => {
     const f = (id: string, dias: number, bytes: number) => ({ id, cuando: 100 * DIA - dias * DIA, bytes })
     const ids = (r: { sobran: { id: string }[]; entra: boolean }) => [r.sobran.map((x) => x.id), r.entra]
-    const hay = [f('vencida', 31, 1), f('vieja', 20, 5), f('media', 10, 3), f('nueva', 2, 2)]
+    // Con las tres últimas, que nunca se borran solas (T-407).
+    const hay = [
+      f('vencida', 31, 1),
+      f('vieja', 20, 5),
+      f('media', 10, 3),
+      f('nueva', 2, 2),
+      ...['x', 'y', 'z'].map((id) => f(id, 1, 0)),
+    ]
     expect(ids(hacerLugar(hay, 1, 100 * DIA, 20))).toEqual([['vencida'], true])
     expect(ids(hacerLugar(hay, 3, 100 * DIA, 10))).toEqual([['vencida', 'vieja'], true])
     expect(ids(hacerLugar(hay, 9, 100 * DIA, 10))).toEqual([['vencida'], false])
@@ -165,14 +172,20 @@ describe('cerrar una copia', () => {
     const c = await crearCopia(datos, alfa, 'armas', 5)
     await escribir(c.carpeta, 'a.fbx', '12345')
     await borrarCopia(datos, c, false, { ahora: 10 * DIA, tope: 6 })
+    // Otras tres más nuevas, vacías: la primera deja de estar entre las últimas del proyecto (T-407).
+    for (const i of [1, 2, 3]) {
+      const x = await crearCopia(datos, alfa, 'mapa', i * 1000)
+      await escribir(x.carpeta, `${i}.txt`, '')
+      await borrarCopia(datos, x, false, { ahora: 10 * DIA + i, tope: 6 })
+    }
     const d = await crearCopia(datos, alfa, 'armas', 99_000)
     await escribir(d.carpeta, 'b.fbx', '67890')
     await expect(borrarCopia(datos, d, false, { ahora: 11 * DIA, tope: 6 })).rejects.toThrow('llena')
     expect(await readFile(join(d.carpeta, 'b.fbx'), 'utf8')).toBe('67890')
-    expect(await papelera()).toHaveLength(1)
+    expect(await papelera()).toHaveLength(4)
     // A los ocho días lo viejo deja lugar.
     await borrarCopia(datos, d, false, { ahora: 19 * DIA, tope: 6 })
-    expect((await papelera()).map((f) => f.nombres[0])).toEqual(['b.fbx'])
+    expect((await papelera()).map((f) => f.nombres[0])).toEqual(['b.fbx', '3.txt', '2.txt', '1.txt'])
     await limpiarPapelera(datos, 48 * DIA)
     expect(await papelera()).toHaveLength(1)
     await limpiarPapelera(datos, 50 * DIA)

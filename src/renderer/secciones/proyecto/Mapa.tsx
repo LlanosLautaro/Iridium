@@ -283,6 +283,12 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
   for (const e of ahora?.trabajando ?? [])
     if (!e.quieto) trabajando.add(e.frente)
     else if (!esperando.has(e.frente)) esperando.set(e.frente, ESPERA_PROGRAMA)
+  // Sin lugar en la papelera no avanza, aunque su IA todavía escriba (T-407).
+  for (const e of ahora?.cola ?? [])
+    if (e.frenado) {
+      trabajando.delete(e.frente)
+      esperando.set(e.frente, e.espera ?? 'Frenado')
+    }
   const activos = m.frentes.filter((f) => !archivado(f))
   const deFrentes = tarjetasDeFrentes(m, { avance, trabajando })
     .filter(
@@ -363,10 +369,12 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
 /** «Ahora», arriba de los frentes (PA-16): lo que trabaja y lo que espera, en una línea. */
 function tarjetaAhora(a: AhoraEncargos): Tarjeta {
   const n = a.trabajando.filter((e) => !e.quieto).length
-  const esperan = a.trabajando.length - n + a.cola.length
+  const frenados = a.cola.filter((e) => e.frenado).length
+  const esperan = a.trabajando.length - n + a.cola.length - frenados
   const partes = [
     a.frenada && 'cola frenada',
     n > 0 && (n === 1 ? '1 trabaja' : `${n} trabajan`),
+    frenados > 0 && (frenados === 1 ? '1 frenado' : `${frenados} frenados`),
     esperan > 0 && (esperan === 1 ? '1 espera' : `${esperan} esperan`),
   ].filter((x): x is string => !!x)
   const detalle = partes.join(' · ') || (a.necesita.length ? 'algo te necesita' : 'nada en marcha')
@@ -392,7 +400,7 @@ function conEncargo(t: Tarjeta, a: AhoraEncargos | null): Tarjeta {
   const tuyos = (a?.necesita ?? []).filter((n) => n.encargo?.frente === t.clave)
   if (tuyos[0]) return { ...t, detalle: tuyos[0].titulo, necesita: tuyos.length }
   const e = [...(a?.trabajando ?? []), ...(a?.cola ?? [])].find((x) => x.frente === t.clave)
-  return e ? { ...t, detalle: e.titulo } : t
+  return e ? { ...t, detalle: e.frenado ? `Frenado: ${e.titulo}` : e.titulo } : t
 }
 
 /**
