@@ -213,6 +213,16 @@
 | PL-I32 | Lo que estaba solo en el repositorio, a la Biblioteca (T-372, E-167) | hecho |
 
 ## Log de iteraciones
+### PL-I33 — En la PC que publica, la carpeta manda (T-433, R-251, E-179)
+**Criterios (escritos antes de mirar la app):**
+1. En la PC que publica, con una entrada cambiada en la carpeta y también en lo que trae la app, no sale «Hay una versión nueva» en la lista, en Cambios ni al abrir la entrada, y tampoco ninguna cuenta. La entrada queda como en la carpeta.
+2. Sigue así al cerrar y volver a abrir, y al llegar otra biblioteca publicada.
+3. En esa PC, una entrada sin tocar que la app trae distinta no se reemplaza, y una que la app ya no trae no se borra.
+4. En esa PC, una entrada que la carpeta no tuvo nunca entra; una que se borró no vuelve.
+5. Con una que ya esperaba (la carpeta abierta antes como otra PC), al abrir en la PC que publica deja de esperar: `.iridium/nuevas/` queda sin ella y su texto está en `.iridium/versiones/`.
+6. En una PC que no publica, el cartel sale y andan Quedarme con la mía, Usar la nueva y Pedir que las junte.
+7. Sin la carpeta Biblioteca, al abrir se rehace.
+
 ### PL-I32 — Lo que estaba solo en el repositorio, a la Biblioteca (2026-12-31, T-372, E-167)
 El encargo era sacar `recursos/biblioteca/` entera. El primer paso, comprobar que esté publicada, dio que no: se hizo solo lo que no depende de eso.
 

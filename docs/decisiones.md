@@ -379,6 +379,7 @@
 | D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 | D-466 | 2026-12-31 | Compartir | T-412 | Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre | vigente |
 | D-467 | 2026-12-31 | Frentes | 10 (T-429) | De un encargo abierto se cuidan la primera copia y las 2 últimas, y el freno por la papelera se recuerda | vigente |
+| D-470 | 2026-12-31 | Biblioteca | T-433 | En la PC que publica la Biblioteca, la carpeta manda: nada espera, nada la cambia ni le borra | vigente |
 
 ---
 
@@ -8346,3 +8347,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** La primera sirve para deshacer el encargo entero y las últimas, para volver un paso atrás; las del medio casi no se usan. Cada copia guarda solo lo que pisó esa entrega, así que una del medio puede tener el único original de un archivo: por eso pasa a la primera. Un solo aviso de madrugada se pierde entre los demás.
 
 **Consecuencias:** Ajusta D-459; siguen iguales los 20 GB, las 3 últimas de cada proyecto, la semana de lo que quedó al cerrar una copia y, si no se puede leer `encargos.json`, cuidar todas. La primera copia puede sumar archivos que el encargo creó después, no solo los que ya estaban. Ya no se puede volver a cualquier entrega del medio de un encargo abierto. El celular recibe este aviso como «te espera», sin actualizar su app.
+
+## D-470 — En la PC que publica la Biblioteca, la carpeta manda: nada espera, nada la cambia ni le borra
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Biblioteca
+- **Hito o paso:** T-433
+- **Estado:** vigente
+
+**Contexto:** R-251: el cartel «Hay una versión nueva» salía seguido en la PC desde la que se publica. La carpeta se comparaba con las entradas que trae la app, casi siempre más viejas, y con las reglas de cualquier otra PC (D-430). Pero lo que hay en esa carpeta es la versión oficial: de ahí sale lo publicado.
+
+**Opciones consideradas:**
+1. Esconder solo el cartel. A favor: poco cambio. En contra: las entradas seguirían esperando por dentro y frenarían Publicar, y una que no tocaste se seguiría reemplazando
+2. No traer nunca nada en esa PC. A favor: lo más simple. En contra: una entrada nueva que solo trae la app no llegaría nunca
+3. La carpeta manda y solo entra lo que nunca tuvo (elegida)
+
+**Decisión:** En la PC que publica (las dos señales de D-450), lo que trae la app o lo publicado no deja nada esperando, no reemplaza y no borra. Entra solo una entrada que esa carpeta no tuvo nunca; una que se borró no vuelve. Las que ya esperaban dejan de esperar al abrir, como si se eligiera «Quedarme con la mía»: su texto queda en `.iridium/versiones/`. Que la PC es esa queda anotado en los datos de Iridium (`biblioteca/oficial.json`): si git no contesta al abrir, vale lo anotado, y deja de valer solo si contesta con otra cuenta o si Iridium ya no se arma ahí.
+
+**Motivo:** Lo publicado sale de esa carpeta: nunca puede ser más nuevo que ella. Y una lectura fallida de la cuenta no puede cambiar las reglas de un arranque al otro.
+
+**Consecuencias:** Ajusta D-430 y D-451 solo en esa PC; en las demás siguen el cartel, sus tres opciones y la tabla. Si dos PC cumplieran las dos señales, cada una manda en su carpeta: lo que corrigió la otra no entra solo, y el repaso de Publicar muestra la diferencia antes de subir. Si la carpeta falta, se rehace como antes.
