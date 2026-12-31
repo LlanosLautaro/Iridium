@@ -83,6 +83,7 @@
 - **`deUsuario`:** los campos que tocó el usuario (`resumen`, `tipo`, `temas`, `proyectos`, `nota`). La IA no los cambia nunca; si propone otro, se descarta en silencio (definición › Resumir).
 - **`propuesto`:** el proyecto que la IA propuso una vez, como el `sugerido` del plugin: se pone solo si el enlace no tiene ninguno; si el usuario lo saca, no vuelve; si la IA propone otro, sí.
 - **`vocabulario.antes`:** las etiquetas renombradas o juntadas (la de antes → la de ahora), por tipo y tema. Con eso la IA, u otra PC que guardó antes, no trae de vuelta la vieja; si el usuario la escribe otra vez, se olvida (EN-15).
+- **`tituloPedido`:** cuándo se le pidió el título al sitio, lo haya dado o no; con eso no se le vuelve a pedir (T-313). No está si nunca se le pidió o si no había internet. Ni él ni el título que llega mueven `cambio`; al juntar con otra PC, el que gana conserva el título que ya tenía el otro.
 - **`noLeido`:** «No se pudo leer: <por qué>» cuando la IA no pudo (pide cuenta, no existe): se muestra en lugar del resumen (EN-12).
 - **Tamaño:** unos 600 bytes por enlace con su resumen: 5000 enlaces son 3 MB, que se leen en menos de 100 ms y se buscan en memoria en unos pocos ms. No hace falta base de datos ni índice aparte; si algún día pasa de 20 000, se parte por año.
 - **Leer con tolerancia:** un enlace roto se salta y se registra (no se pierden los demás); un archivo que no es JSON no se pisa: se renombra a `enlaces.roto-AAAA-MM-DD.json`, la sección lo dice en un Recuadro de error y empieza vacía, y la mudanza no corre otra vez.
@@ -103,6 +104,7 @@
 2. Mientras está y no está en pausa, `infra/portapapeles.ts` lee el texto copiado cada segundo; solo mira si cambió desde la última lectura (al prender, lo que ya estaba copiado no cuenta).
 3. Las direcciones del texto (`direccionesDe` del plugin, que pasa a `core/enlaces.ts`) se comparan por clave: nueva → se anota primera en «Por ver», con el sonido; en la lista → «toc», se resalta y se abre; en el historial → el aviso con Volver a mirarlo.
 4. Después de guardar, se pide el título del sitio con la vista previa (solo el título; sin red, queda la dirección, sin aviso).
+5. Los que no tienen título y nunca se pidieron se completan al abrir la sección (T-313): hasta tres sitios a la vez y a un mismo sitio de a uno, y lo que llega se muestra y se guarda junto, una vez por segundo. Si un sitio no contesta, se mira si hay internet (un pedido vacío a GitHub, de donde Iridium ya baja sus versiones): si hay, se le prueba una vez más (la conexión pudo volver recién) y cuenta como pedido; si no, se frena todo y se vuelve a pedir la próxima vez que se abra.
 
 ### Resumir los nuevos (EN-7, EN-12)
 1. El botón deja citado en la conversación del inicio: «Resumí los N enlaces sin resumen de Enlaces» con la explicación corta de las herramientas.

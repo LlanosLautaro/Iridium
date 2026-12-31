@@ -54,6 +54,15 @@ const Marcar = z.object({
   fue: z.string().max(300).optional(),
 })
 
+/** Lo que pasó al pedirle el título a un sitio; `respondio: false`, no contestó nadie (el sitio, o no hay internet). */
+export interface TituloDeSitio {
+  respondio: boolean
+  titulo: string | null
+}
+
+/** A cuántos sitios se les pide el título a la vez (T-313). */
+export const TITULOS_A_LA_VEZ = 3
+
 export type ProyectoParaEnlaces = ProyectoElegible & { otroNombre?: string }
 
 export interface DepsEnlaces {
@@ -67,8 +76,12 @@ export interface DepsEnlaces {
   fuentesIdeas?: (solo?: string | null) => Promise<FuenteIdeas[]>
   /** Pasa a `hecho` los que ya están guardados en Enlaces. */
   cerrarIdeas?: (fuente: FuenteIdeas, codigos: string[]) => Promise<void>
-  /** El título del sitio (la vista previa); null si no da o no hay red. */
-  titulo?: (url: string) => Promise<string | null>
+  /** El título del sitio (la vista previa). */
+  titulo?: (url: string) => Promise<TituloDeSitio>
+  /** Si hay internet: se mira solo cuando un sitio no contesta, para no darlo por pedido sin conexión. */
+  hayInternet?: () => Promise<boolean>
+  /** Cada cuánto se muestran y se guardan los títulos que van llegando (ms): juntos, la lista se redibuja menos. */
+  tanda?: number
   /** La lista cambió: la sección (y «Para revisar» de Ideas) se redibuja. */
   alCambiar: () => void
   registrar: (texto: string) => void
@@ -93,6 +106,14 @@ export class Enlaces {
   private mudando: Promise<void> | null = null
   /** Lo último copiado que se miró (D-365: solo mientras la sección lo pide). */
   private ultimoCopiado: string | null = null
+  /** A quiénes se les está pidiendo el título: el enlace → su sitio (T-313). */
+  private readonly pidiendo = new Map<string, string>()
+  /** Lo que contestaron y todavía no pasó a la lista. */
+  private readonly llegados = new Map<string, string | null>()
+  private tandaDeTitulos: NodeJS.Timeout | null = null
+  /** Cuántas veces se abrió la sección, y en cuál no había internet: en esa no se pide más. */
+  private apertura = 0
+  private sinInternetEn = -1
 
   constructor(private readonly d: DepsEnlaces) {}
 
@@ -227,6 +248,7 @@ export class Enlaces {
 
   /** Guarda ya lo que haya sin guardar (al cerrar Iridium, o antes de que otro lea). */
   guardarYa(): Promise<void> {
+    this.volcarTitulos()
     if (this.temporizador) clearTimeout(this.temporizador)
     this.temporizador = null
     this.guardando = this.guardando.then(async () => {
@@ -352,6 +374,8 @@ export class Enlaces {
   async lista(): Promise<ListaEnlaces> {
     const { actual, proyectos } = await this.alDia()
     const m = actual.mudanza
+    this.apertura++
+    this.completarTitulos()
     return {
       enlaces: actual.enlaces,
       vocabulario: actual.vocabulario,
@@ -399,11 +423,72 @@ export class Enlaces {
     return r
   }
 
+  /** El título de uno recién anotado: se muestra apenas llega. */
   private async buscarTitulo(id: string, url: string): Promise<void> {
-    if (!this.d.titulo) return
-    const t = await this.d.titulo(url).catch(() => null)
-    if (!t || !this.a) return
-    this.cambio(reglas.ponerTitulo(this.a, id, t))
+    await this.pedirTitulo(id, url)
+    this.volcarTitulos()
+  }
+
+  /**
+   * Le pide el título a un sitio (T-313). Queda como pedido lo haya dado o no, salvo que no haya internet: ahí no se
+   * anota nada y se vuelve a pedir otra vez que se abra la sección. Si no contestó nadie pero hay internet, se prueba una
+   * vez más: la conexión pudo volver mientras se esperaba.
+   */
+  private async pedirTitulo(id: string, url: string): Promise<void> {
+    const { titulo, hayInternet } = this.d
+    if (!titulo || this.pidiendo.has(id)) return
+    const { apertura } = this
+    const pedir = () => titulo(url).catch((): TituloDeSitio => ({ respondio: false, titulo: null }))
+    const hay = async () => (hayInternet ? hayInternet().catch(() => false) : true)
+    this.pidiendo.set(id, reglas.sitioParaPedir(url))
+    try {
+      let r = await pedir()
+      let cuenta = r.respondio || (await hay())
+      if (cuenta && !r.respondio) {
+        r = await pedir()
+        cuenta = r.respondio || (await hay())
+      }
+      if (cuenta) this.llegados.set(id, r.titulo)
+      // Uno de una apertura anterior no frena a la de ahora: la conexión pudo volver.
+      else this.sinInternetEn = Math.max(this.sinInternetEn, apertura)
+    } finally {
+      this.pidiendo.delete(id)
+    }
+  }
+
+  /**
+   * Los que llegaron sin título (T-313): al abrir la sección se les pide de a pocos y a un mismo sitio, de a uno. Los que
+   * faltan salen siempre de la lista de ahora, así que si se cierra a la mitad sigue por donde iba.
+   */
+  private completarTitulos(): void {
+    if (!this.d.titulo || !this.a || !this.ruta) return
+    while (this.pidiendo.size < TITULOS_A_LA_VEZ && this.sinInternetEn !== this.apertura) {
+      const ocupados = new Set(this.pidiendo.values())
+      const e = reglas
+        .sinPedirTitulo(this.a)
+        .find(
+          (x) =>
+            !this.pidiendo.has(x.id) &&
+            !this.llegados.has(x.id) &&
+            !ocupados.has(reglas.sitioParaPedir(x.url)),
+        )
+      if (!e) break
+      void this.pedirTitulo(e.id, e.url).then(() => {
+        this.tandaDeTitulos ??= setTimeout(() => this.volcarTitulos(), this.d.tanda ?? 1000)
+        this.completarTitulos()
+      })
+    }
+  }
+
+  /** Pasa a la lista, de una vez, los títulos que llegaron. */
+  private volcarTitulos(): void {
+    if (this.tandaDeTitulos) clearTimeout(this.tandaDeTitulos)
+    this.tandaDeTitulos = null
+    if (!this.a || !this.llegados.size) return
+    let a = this.a
+    for (const [id, titulo] of this.llegados) a = reglas.anotarTituloPedido(a, id, titulo, this.ahora())
+    this.llegados.clear()
+    this.cambio(a)
   }
 
   async cambiar(id: string, c: CambioEnlace): Promise<void> {

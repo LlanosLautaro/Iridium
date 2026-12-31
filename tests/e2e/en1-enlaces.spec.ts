@@ -174,14 +174,15 @@ test('Enlaces: la mudanza, anotar lo copiado, uno que ya estaba, la ficha, el hi
   await win.keyboard.press('Escape')
   await seccion.getByRole('button', { name: 'Entendido' }).click()
   await expect(seccion.getByText('Llegaron 2 enlaces del plugin')).toHaveCount(0)
+  // Llegó sin título: se le pide al sitio al abrir la sección (T-313).
   // El de la pizarra trae su resumen, su tipo, su tema y su proyecto emparejado («Beta · El tablero»).
-  const pizarra = seccion.locator('.en-fila', { hasText: 'github.com/alfa/pizarra' })
-  await expect(pizarra.locator('.detalle')).toHaveText('Librería · diseño')
+  const pizarra = seccion.locator('.en-fila', { hasText: 'La página de github.com' })
+  await expect(pizarra.locator('.detalle')).toHaveText('github.com · Librería · diseño')
   await expect(pizarra.locator('.proyectos-fila')).toHaveText('Beta · El tablero')
 
   // Copiar uno nuevo lo anota primero en Por ver, con el sonido, y busca su título.
   await win.waitForTimeout(1200)
-  expect(await titulos(win)).not.toContain('viejo.org/ya-estaba')
+  expect((await titulos(win)).some((t) => t.includes('viejo.org'))).toBe(false)
   const copiado = Date.now()
   await copiar(app, 'Mirá esto: https://nuevo.org/una-cosa.')
   await expect(seccion.locator('.en-fila').first()).toContainText(/nuevo\.org/, { timeout: 5000 })
@@ -229,7 +230,7 @@ test('Enlaces: la mudanza, anotar lo copiado, uno que ya estaba, la ficha, el hi
   // Buscar filtra; con algo en el historial lo dice.
   await seccion.getByRole('searchbox', { name: 'Buscar o anotar un enlace' }).fill('guia')
   await seccion.getByRole('button', { name: /Todos/ }).click()
-  expect(await titulos(win)).toEqual(['ejemplo.org/guia'])
+  expect(await titulos(win)).toEqual(['La página de ejemplo.org'])
   await seccion.getByRole('searchbox', { name: 'Buscar o anotar un enlace' }).fill('')
 
   // En pausa no anota nada; en otra sección tampoco.

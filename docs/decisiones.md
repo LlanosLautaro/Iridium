@@ -368,6 +368,9 @@
 | D-453 | 2026-12-30 | En paralelo | PA-I21 | Lo que un paso espera se decide con una sola regla, y lo que no se puede comprobar se dice así | vigente |
 | D-454 | 2026-12-30 | Plugins | T-303 | Lo pesado no corre en el proceso principal: git, las tarjetas y el control van en hilos aparte | vigente |
 | D-455 | 2026-12-30 | Biblioteca | PL-I30 | Una palabra que la biblioteca ya usa no cuenta como clave al guardar; al publicar, la duda sigue frenando | vigente |
+| D-456 | 2026-12-30 | Biblioteca | PL-I25 | Dos entradas de la Biblioteca se parecen por todo lo que dicen su título y su resumen, no por el título solo | vigente |
+| D-457 | 2026-12-30 | Preguntas | 10 | Una pregunta se arma con piezas de una colección compartida en la Biblioteca, y lo que hay que mirar se ve en ella | vigente |
+| D-458 | 2026-12-30 | En paralelo | PA-I21 | Lo que Iridium podría hacer solo se pregunta en el chat, sin pantalla propia | vigente |
 
 ---
 
@@ -7711,7 +7714,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-27
 - **Ámbito:** Plugins
 - **Hito o paso:** 10
-- **Estado:** vigente
+- **Estado:** reemplazada en parte por D-457 (dentro de una pregunta, el modelo se abre ahí mismo)
 
 **Contexto:** Q-586 (R-234, T-369): la IA nombra un modelo que muestra un plugin y desde la pregunta o el chat no se puede ver.
 
@@ -8120,3 +8123,60 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Al publicar, un error no se deshace; al guardar, frenar un texto común deja a la IA sin poder seguir.
 
 **Consecuencias:** Las palabras salen de las entradas que trae la app (`comunes`): si se sacan del repositorio (T-372), tiene que seguir habiendo una biblioteca de donde sacarlas. Las formas que se sabe que salen están en `SIGUEN_SALIENDO`, en `tests/pl30-claves.test.ts`.
+
+## D-456 — Dos entradas de la Biblioteca se parecen por todo lo que dicen su título y su resumen, no por el título solo
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I25
+- **Estado:** vigente
+
+**Contexto:** Al guardar una entrada, Iridium le nombra a la IA las que ya tratan lo mismo. Bastaba con que medio título de una estuviera en la otra: con títulos de dos palabras alcanzaba una sola, como «videojuego». Con la wiki crecida nombraba 94 pares, la mitad sin relación, y su prueba medía el promedio por página, que sube solo al sumar temas vecinos (E-130).
+
+**Opciones consideradas:**
+1. Subir el tope del promedio: no arregla nada y vuelve a fallar con cada tanda
+2. Comparar el texto entero de las páginas: une las que hablan de muchos temas y separa peor
+3. Comparar título y resumen enteros, con las palabras raras pesando más: separa mejor y es rápido
+
+**Decisión:** Se comparan el título y el resumen enteros. Una palabra suelta no alcanza: tiene que haber una en los dos títulos, o dos que estén en el título de alguna. Una página y la general de la que dice ser parte se nombran siempre. La prueba usa pares fijos juzgados a mano (33 que tratan lo mismo y 48 que solo comparten palabras), veinte páginas inventadas y cinco de otros temas.
+
+**Motivo:** Los pares fijos no cambian al crecer la Biblioteca, y fallan tanto si se nombra de más como si se deja de nombrar.
+
+**Consecuencias:** Si la prueba falla, se revisa la función o el par, nunca el tope. Si una entrada cambia de nombre, se corrige en las listas de la prueba. Cuando las entradas salgan del repositorio, esas listas necesitan una muestra propia.
+## D-457 — Una pregunta se arma con piezas de una colección compartida en la Biblioteca, y lo que hay que mirar se ve en ella
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Preguntas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-593 (T-401): la IA nombra scripts, modelos o capturas y el usuario tiene que ir a buscarlos. Había que elegir cuánto controla la IA lo que se ve en Pendientes.
+
+**Opciones consideradas:**
+1. Todo en su lugar, y después videos y sonidos: sin formato nuevo, pero un modelo 3D se sigue abriendo en su plugin
+2. Solo todo en su lugar: lo más rápido y lo que menos muestra
+3. Piezas, con una colección que se reutiliza (elegida, cambiada por el usuario): lo más grande, y sirve a todos los proyectos sin programar cada vez el mismo formato
+
+**Decisión:** La IA arma la pregunta con una colección chica de piezas y funciones ya hechas, que vive en la Biblioteca de Iridium y comparten todos los proyectos; no las programa cada vez. Menos botones y más ver: imágenes y maquetas se ven en chico y un clic las agranda; un modelo 3D se ve como miniatura y un clic lo abre en grande y en 3D, ahí mismo. Un botón queda solo para lo que no se puede mostrar en la pregunta.
+
+**Motivo:** En ocasiones hay que probar y comparar cosas, y los pendientes completos dejan todo ordenado. Compartirla evita que cada proyecto cree los mismos formatos.
+
+**Consecuencias:** Reemplaza a D-434 para los modelos 3D dentro de una pregunta; en el chat sigue la captura con su botón. Las instrucciones de una prueba dejan de arrancar plegadas (D-044). El visor en grande es uno solo para todo Iridium (E-162). El diseño y sus maquetas (E-161) los aprueba el usuario antes de construir. Hoy el zip de la Biblioteca lleva solo .md, .css y .py: una pieza con código pide definir cómo se publica y se aísla.
+
+## D-458 — Lo que Iridium podría hacer solo se pregunta en el chat, sin pantalla propia
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I21
+- **Estado:** vigente
+
+**Contexto:** La lista de lo que Iridium podría repartir solo, con el motivo de cada cosa que queda afuera, ya se arma (D-448), pero solo la ve la IA. Q-591 preguntaba dónde verla.
+
+**Opciones consideradas:**
+1. En Frentes › Ahora, debajo de la cola y plegada (recomendada): al lado de lo que trabaja, con maqueta antes
+2. En el camino de cada frente, al lado de cada paso: para ver todo hay que recorrer los frentes
+3. Solo en el chat, como ahora (elegida): no se dibuja nada
+
+**Decisión:** Queda solo en el chat: cuando el usuario quiere saberlo, se lo pregunta a la IA del proyecto. No se dibuja ninguna pantalla.
+
+**Consecuencias:** Se descarta el paso de verla en Iridium de PA-I21. Que Iridium reparta solo de esa lista sigue igual y no espera nada.
