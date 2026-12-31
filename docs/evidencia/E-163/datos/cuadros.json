@@ -23,6 +23,6 @@
   "clicAfueraCierra": false,
   "escCierra": true
  },
- "Borrar idea": "no se pudo: locator.click: Timeout 30000ms exceeded.",
+ "Borrar idea": "no se pudo: locator.click: Timeout 5000ms exceeded.",
  "errorCrudo": "Error invoking remote method 'revision:eliminar': Error: R-1 ya no está"
 }

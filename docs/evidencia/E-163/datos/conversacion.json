@@ -1,29 +1,29 @@
 {
  "parte": "conversacion",
- "fecha": "2026-12-31T10:56:40.740Z",
+ "fecha": "2026-12-31T11:03:15.945Z",
  "proyectos": 40,
  "con10": {
   "turnos": 20,
-  "ocupadaPorMensajeMs": 113,
+  "ocupadaPorMensajeMs": 143,
   "escribirMs": {
-   "mediana": 4,
-   "peor": 8
+   "mediana": 5,
+   "peor": 10
   }
  },
  "con100": {
   "turnos": 200,
-  "ocupadaPorMensajeMs": 333,
+  "ocupadaPorMensajeMs": 391,
   "escribirMs": {
-   "mediana": 5,
-   "peor": 9
+   "mediana": 6,
+   "peor": 11
   }
  },
  "con250": {
   "turnos": 500,
-  "ocupadaPorMensajeMs": 726,
+  "ocupadaPorMensajeMs": 881,
   "escribirMs": {
-   "mediana": 9,
-   "peor": 16
+   "mediana": 18,
+   "peor": 26
   }
  },
  "turnosAlVolver": 60,

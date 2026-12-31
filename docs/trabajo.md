@@ -2298,3 +2298,47 @@ Visto al hacer las maquetas de E-161, en `docs/diseno/piezas.css`: el visor con 
 ## T-416 — Un plugin no puede mostrar un sonido
 Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-401
 El framework dice que un plugin puede mostrar un sonido (`referencias/plugins.md` › Mostrar lo que nombra la IA), pero su página no lo deja: `src/main/plugins/pagina.ts` no entrega archivos de audio ni de video (no están en `TIPOS`) y su política no tiene `media-src`. Sumar los tipos y `media-src` solo para su propio protocolo, con lectura por partes, y una prueba con un sonido de verdad.
+
+## T-417 — La conversación larga no se dibuja entera
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Cada mensaje vuelve a dibujar todos los anteriores, y el trabajo de la ventana crece con el largo de la charla (números en `modulos/pulido/auditoria.md` › Lo lento). En `Conversacion.tsx`, `enTurnos` arma objetos nuevos cada vez y `TurnoIa` y `MensajePropio` no están memorizados: conservar los turnos que no cambiaron y memorizar los dos. Se comprueba con `evidencia/E-163/medir.ts conversacion`: con 500 turnos tiene que costar parecido a con 20.
+
+## T-418 — Los errores se leen sin texto de máquina
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Cuando un pedido falla, 19 archivos de la ventana muestran «Error invoking remote method 'revision:eliminar': Error: R-1 ya no está» en vez de «R-1 ya no está». Otros cuatro lo limpian, cada uno con su copia. Limpiarlo una sola vez donde sale todo pedido (`src/preload`), sacar esas cuatro copias y sumar una prueba. La lista, en `modulos/pulido/auditoria.md` › Lo repetido, 2.
+
+## T-419 — Git se consulta una vez y a la vista
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Después de abrir Archivos una vez, sigue consultando git cada 4 segundos aunque mires otra sección (`useMarcasGit` llama a `useGit(ruta, true)` en `Archivos.tsx`), y la barra y la sección Git consultan cada una por su lado. Que haya un solo lector por proyecto, que lo compartan los tres, y que Archivos deje de pedir cuando no se ve. Se comprueba con `evidencia/E-163/medir.ts disco`, parte `quieta15s`.
+
+## T-420 — Un cambio ajeno no relee tu Bandeja
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Cuando cambia otro proyecto, el que tienes abierto relee y vuelve a dibujar todas sus preguntas; si además abriste Frentes, las lee dos veces. `useLeerPendientes` (`Pendientes.tsx`) depende de la lista entera de proyectos: que dependa solo de lo suyo, que Bandeja y Frentes compartan la lectura y que `Pendiente` no se redibuje si su pregunta no cambió. Se comprueba con `evidencia/E-163/medir.ts bandeja` y `disco`.
+
+## T-421 — Una sola pieza para los cuadros
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Hay 23 cuadros que tapan la ventana y cada uno rehace el foco, Esc y el pie: en 17, Tab se sale del cuadro y recorre lo de atrás, y los dos de la demo no se cierran con Esc. Hacer `ui/Cuadro.tsx` (con `useFocoEnVentana`, Esc, el pie y los botones de `Confirmar` de `PanelPlugin.tsx`) y pasar los 23, sin cambiar sus palabras ni el clic afuera. El visor y Ajustes siguen aparte. La lista, en `modulos/pulido/auditoria.md` › Lo repetido, 1.
+
+## T-422 — Los cuadros se cierran y nombran igual
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Con la pieza única hecha, unificar en ella lo que hoy cambia de un cuadro a otro: si un clic afuera cancela, las palabras de los botones y el color del que borra. Va como lo elija el usuario en su pregunta.
+
+## T-423 — Pegar una imagen anda igual siempre
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+En Ideas y en su nota, si el pegado no trae la imagen, Iridium la busca en el portapapeles de Windows (Q-189); en el chat y en la Bandeja no, y no pasa nada. Además el chat toma solo la primera imagen. Un solo `usePegarImagenes` para los cuatro lugares (`Conversacion.tsx`, `Pendiente.tsx`, `IdeasProyecto.tsx`, `NotaDeIdea.tsx`), con un solo paso a base64, el de `ui/hoja.ts`.
+
+## T-424 — Sacar lo que nadie usa
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Dos canales sin nadie que los llame, cuatro clases de estilo y doce declaraciones, cada uno comprobado: la lista está en `modulos/pulido/auditoria.md` › Lo que sobra. `.bloque.con-linea` sale también de `docs/diseno/piezas.css`. Lo que solo usan sus pruebas se mira caso por caso al hacerlo.
+
+## T-425 — Las funciones chicas, en un solo lugar
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Contar en singular o plural está escrito 7 veces, quitar acentos 18, la mayúscula inicial unas 20, y la cuenta atrás del código del celular, 2. Llevarlas a `src/compartido/texto.ts`; la cuenta atrás, a `src/renderer/ui/tiempo.ts`. Los lugares, en `modulos/pulido/auditoria.md` › Lo repetido, 5. Quitar acentos no es igual en todos: unos además recortan o sacan símbolos, y eso se conserva.
+
+## T-426 — Un índice de piezas y su aviso
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Para que no se repita: una tabla corta, `docs/piezas-de-codigo.md`, con «para esto, usa esto» (cuadro, menú, visor, pegar imágenes, errores, textos, git), y una sola línea en `AGENTS.md` que la nombra al construir. Una prueba avisa si aparece un `velo` fuera de las piezas, un `normalize('NFD')`, un `plural` propio o un `Error invoking` fuera de su lugar, y si la tabla nombra un archivo que no existe.
+
+## T-427 — Una lectura de git colgada se corta
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Correr git está hecho en 8 archivos, y los que leen (`git.ts`, `sin-armar.ts`, `armados.ts`, `numeros.ts`) no tienen tope de tiempo. Leído en el código, sin reproducirlo: si una lectura se cuelga, la sección Git de ese proyecto espera para siempre, porque las siguientes esperan a esa (`sinApilar`). Un solo `correrGit` en `src/main/infra`, con tope siempre y las opciones que hoy difieren con motivo (escribir, pedir la cuenta de GitHub, clonar) como parámetros.
