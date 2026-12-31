@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-31
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/biblioteca/` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/biblioteca-cambios.ts` · `src/main/core/biblioteca-diferencias.ts` · `src/main/app/biblioteca-cambios.ts` · `src/main/infra/biblioteca.ts` · `src/main/infra/candado.ts` · `src/main/core/zip.ts` · `src/main/core/claves.ts` · `src/main/core/biblioteca-publicar.ts` · `src/main/app/biblioteca-publicar.ts` · `src/main/infra/biblioteca-publicada.ts` · `src/main/infra/biblioteca-subir.ts` · `src/main/infra/biblioteca-guardada.ts` · `src/main/infra/biblioteca-oficial.ts` · `src/main/infra/github-de-prueba.ts` · `src/main/core/biblioteca-guardar.ts` · `src/main/infra/carpeta-iridium.ts` · `src/main/core/carpeta-iridium.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `src/compartido/citas.ts` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/biblioteca-cambios.ts` · `src/main/core/biblioteca-diferencias.ts` · `src/main/app/biblioteca-cambios.ts` · `src/main/infra/biblioteca.ts` · `src/main/infra/candado.ts` · `src/main/core/zip.ts` · `src/main/core/claves.ts` · `src/main/core/biblioteca-publicar.ts` · `src/main/app/biblioteca-publicar.ts` · `src/main/infra/biblioteca-publicada.ts` · `src/main/infra/biblioteca-subir.ts` · `src/main/infra/biblioteca-guardada.ts` · `src/main/infra/biblioteca-oficial.ts` · `src/main/infra/github-de-prueba.ts` · `src/main/core/biblioteca-guardar.ts` · `src/main/infra/carpeta-iridium.ts` · `src/main/core/carpeta-iridium.ts` · `src/main/core/biblioteca-catalogo.ts` · `src/main/infra/biblioteca-del-armado.ts` · `src/main/infra/bajar.ts` · `tests/muestras/biblioteca/` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `src/compartido/citas.ts` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,9 +19,9 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
-**PL-I33 hecha (2026-12-31, T-433, R-251, encargo E-179):** en la PC desde la que publicas, «Hay una versión nueva» no sale más. Tu carpeta es la oficial: lo que trae Iridium o lo publicado nunca reemplaza ni borra una entrada, y solo suma una que no tuviste nunca. Las que esperaban dejan de esperar al abrir, con su texto guardado. En otra PC todo sigue igual (D-470). Informe, `evidencia/T-433.md`.
+**PL-I34 hecha (2026-12-31, T-372, D-475, encargo E-184):** las entradas de la Biblioteca salieron del repositorio. Tu Biblioteca está en GitHub (con la 1.20.165, 121 archivos) y traía todo lo que había acá. Desde ahora Iridium se arma con lo último que publicaste: el único original es tu carpeta. Lo que se guardó después de publicar llega a tu otra PC cuando vuelvas a tocar Publicar. Informe, `evidencia/E-184.md`.
 
-**Sacar las entradas del repositorio, frenado (2026-12-31, T-372, encargo E-167):** tu Biblioteca todavía no está publicada en GitHub, aunque Q-592 decía que sí: la última versión de Iridium ahí es la 1.19.13 y no la lleva. Sin eso Iridium no se podría armar, así que la carpeta sigue. Espera que toques Publicar (Q-595). Además, desde el 27/12 ninguna versión de Iridium sale a GitHub (T-412): sin arreglarlo, tu otra PC no recibe nada. Lo que se pudo adelantar: tu Biblioteca ya tiene todo lo que estaba solo en el repositorio (una página nueva y cuatro ampliadas, sin pisar nada tuyo), y la prueba de las entradas parecidas usa su propia muestra.
+**PL-I33 hecha (2026-12-31, T-433, R-251, encargo E-179):** en la PC desde la que publicas, «Hay una versión nueva» no sale más. Tu carpeta es la oficial: lo que trae Iridium o lo publicado nunca reemplaza ni borra una entrada, y solo suma una que no tuviste nunca. Las que esperaban dejan de esperar al abrir, con su texto guardado. En otra PC todo sigue igual (D-470). Informe, `evidencia/T-433.md`.
 
 **PL-I31 hecha (2026-12-31, T-318, encargo E-148):** tocas un estilo o un movimiento de la Biblioteca y lo ves en grande: el estilo, sobre una pantalla entera; el movimiento, agrandado. Desde ahí lo mencionas en el chat del proyecto abierto o, desde el inicio, en los que elijas. Van uno o varios, sin enviar, y la IA los tiene a mano sin que le pida usarlos (D-463). Si en grande se entiende mejor lo miras en Q-594. Informe, `evidencia/T-318.md`.
 
@@ -157,7 +157,7 @@
 - [x] El zip de la biblioteca junto con las releases, con Publicar, y que Iridium la ponga al día (T-372, PL-I30)
 - [x] Mencionar uno o varios estilos de la Biblioteca en el chat de un proyecto, para que la IA los tenga a mano (T-318, PL-I31, D-463; lo miras en Q-594)
 - [x] Pasar a tu Biblioteca lo que estaba solo en el repositorio, y que la prueba de las entradas parecidas tenga su muestra (T-372, PL-I32)
-- [ ] Sacar del repo las entradas que trae la app, cuando la tuya esté publicada (T-372, Q-595, mediano, sola)
+- [x] Sacar del repo las entradas que trae la app (T-372, PL-I34, D-475)
 - [x] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, PL-I27)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
@@ -214,6 +214,7 @@
 | PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | hecho |
 | PL-I32 | Lo que estaba solo en el repositorio, a la Biblioteca (T-372, E-167) | hecho |
 | PL-I33 | En la PC que publica, la carpeta manda (T-433, E-179) | hecho |
+| PL-I34 | Las entradas salen del repositorio (T-372, E-184) | hecho |
 
 ## Log de iteraciones
 ### PL-I33 — En la PC que publica, la carpeta manda (T-433, R-251, E-179)
@@ -239,6 +240,11 @@
 5. Una versión armada así se abre, y una carpeta Biblioteca recién creada tiene las mismas entradas que lo publicado.
 6. Lo que las pruebas miraban del contenido (el contraste de los estilos, las fichas de los movimientos) lo frena el control al guardar, y no frena lo que ya está publicado.
 7. `pnpm typecheck`, `pnpm lint` y `pnpm test` bien, y las pruebas con la app abierta que usan la Biblioteca.
+
+**Antes de borrar:** la última versión en GitHub es la 1.20.165, con `biblioteca.zip` (768 466 bytes, publicada el 2026-12-31 a las 13:57 UTC) y su ficha; la huella coincide. De los 78 archivos del repositorio no falta ninguno: 68 son iguales y 10 páginas de juegos están ampliadas en lo publicado (`animar-manos-y-armas`, `controles-y-sensacion`, `graficos`, `luz-y-camara`, `manos-y-armas`, `narrativa`, `naturaleza-y-sistemas`, `sensacion-de-disparar`, `sonidos-realistas`, `tiempos-de-recarga`). Los renglones que solo tenía el repositorio son la versión de antes de esas correcciones. La carpeta tiene además tres entradas de `desarrollo/` y una ampliada, posteriores a Publicar.
+**Hecho:** `infra/biblioteca-del-armado.ts` elige la que lleva el armado; `infra/bajar.ts` tiene la bajada que ya usaba la Tienda, para que la cargue Node solo. Sale `core/control/biblioteca.ts`. Las reglas de estilos y movimientos, en `core/biblioteca-catalogo.ts`; las diez publicadas las pasan.
+**Lo que ya no se prueba:** que la receta de actualizarse traiga las mismas macros que `build/instalador.nsh` (queda dicho en ese archivo), y que `referencias/juego.md` nombre cada guía de juegos.
+**Pruebas:** `tests/t372-biblioteca-del-armado.test.ts` y las de la Biblioteca, sobre la muestra.
 
 ### PL-I32 — Lo que estaba solo en el repositorio, a la Biblioteca (2026-12-31, T-372, E-167)
 El encargo era sacar `recursos/biblioteca/` entera. El primer paso, comprobar que esté publicada, dio que no: se hizo solo lo que no depende de eso.
@@ -764,5 +770,5 @@ Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proye
 Ninguna.
 
 ## Próximo paso
-Publicaste la Biblioteca el 2026-12-31 (Q-595). Lo que sigue lo hace el encargo E-184: comprobar que la última versión de Iridium en GitHub tiene `biblioteca.zip` y seguir desde el paso 2 de `definicion-biblioteca-aparte.md` › Sacar la semilla (T-372); lo hecho y lo que falta, en el log de PL-I32. Para que llegue a otras PC hace falta T-412. Una entrada nueva o corregida entra con `biblioteca_guardar`, nunca en `recursos/biblioteca`. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`.
+La biblioteca aparte (T-372) quedó entera: no queda ningún paso en la ruta. Una entrada nueva o corregida entra con `biblioteca_guardar`; en el repositorio no hay entradas (D-475). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`: antes de armar, se guarda y el usuario toca Publicar.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372; D-450 a D-452.

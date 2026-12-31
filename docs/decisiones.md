@@ -383,6 +383,7 @@
 | D-469 | 2026-12-31 | Frentes | 10 (T-431) | Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma | vigente |
 | D-471 | 2026-12-31 | Preguntas | PR-I10 | Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden | vigente |
 | D-472 | 2026-12-31 | Pulido | 10 (T-422) | Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito | vigente |
+| D-475 | 2026-12-31 | Biblioteca | PL-I34 | Las entradas de la Biblioteca no están en el repositorio: Iridium se arma con lo último publicado | vigente |
 
 ---
 
@@ -8420,3 +8421,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Se cierra rápido y nunca se pierde lo escrito.
 
 **Consecuencias:** Se hace en T-422, sobre la pieza única de los cuadros (T-421), en la tanda 6 de la auditoría. Con Q-598 (opción A) van las seis tandas, una detrás de otra.
+
+## D-475 — Las entradas de la Biblioteca no están en el repositorio: Iridium se arma con lo último publicado
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I34
+- **Estado:** vigente
+
+**Contexto:** Con la Biblioteca ya publicada en GitHub (Q-595), `recursos/biblioteca/` era un segundo original que no llegaba a nadie (D-451, T-372, E-184). Faltaba decidir de dónde la saca el armado y qué pasa con las pruebas que miraban su contenido.
+
+**Decisión:** El armado pone en la app la última publicada que guarda esta PC, la de Publicar; si no hay ninguna que sirva, baja la de GitHub y la comprueba entera, sin guardarla en los datos de Iridium. Sin ninguna, el armado falla y lo dice. Las pruebas usan una biblioteca de muestra (`tests/muestras/biblioteca/`). Lo que miraban del contenido de los estilos y los movimientos se pide al guardar (`core/biblioteca-catalogo.ts`) y no frena Publicar por lo que ya estaba (D-452).
+
+**Motivo:** Un solo original: la carpeta Biblioteca de la PC que publica. Una app sin Biblioteca, o con una vieja sin que nadie se entere, es peor que un armado que se corta y dice por qué.
+
+**Consecuencias:** Una entrada nueva o corregida llega a las otras PC solo después de tocar Publicar. Para armar Iridium en una PC que nunca publicó hace falta internet la primera vez. Si el framework nombra una entrada nueva, primero se guarda y se publica: Publicar frena si falta y el armado lo avisa. Ninguna prueba compara ya la receta `recetas/actualizacion-en-esta-pc.md` con `build/instalador.nsh`: quien cambie uno corrige el otro.

@@ -1,7 +1,7 @@
 # Definición: la biblioteca aparte de Iridium
 
 **Fecha:** 2026-12-27
-**Estado:** definida (T-372) y con cómo entra un cambio elegido en Q-587 (D-435): se construye por › Los pasos. El paso 1, hecho (PL-I23); las maquetas del paso 2, aprobadas en Q-589 (D-447); el paso 3, hecho (PL-I25, PL-I29); el 4, el zip con Publicar, hecho (PL-I30). Falta el 5, sacar la semilla del repo, después de tu primer Publicar.
+**Estado:** definida (T-372) y con cómo entra un cambio elegido en Q-587 (D-435): se construye por › Los pasos. El paso 1, hecho (PL-I23); las maquetas del paso 2, aprobadas en Q-589 (D-447); el paso 3, hecho (PL-I25, PL-I29); el 4, el zip con Publicar, hecho (PL-I30). El 5, sacar la semilla del repo, hecho (PL-I34, D-475).
 **Base:** tu comentario del 2026-12-27 en T-372, T-362 (lo investigado sirve a otros proyectos), D-083 (la carpeta Iridium), D-290 y D-291 (el conector), D-304 (el repaso de privacidad), D-370 (los archivos de una entrada), D-379 (un solo escritor). La forma de una entrada sigue siendo la de `definicion-biblioteca.md`, con un dato más.
 
 ## En pocas palabras
@@ -145,28 +145,25 @@ Iridium mira `biblioteca.json` cuando mira si hay versión nueva (al abrir y cad
 | `infra/carpeta-iridium.ts` | crear `Biblioteca` y mudarla con las otras |
 | `app/biblioteca.ts` y su sección | leer de la carpeta; Cambios, versiones y Publicar |
 | `tools/publicar.ts` y `tools/instalador.ts` | sumar el zip publicado a la versión y al instalador |
-| `control/biblioteca.ts` | sale del control del repo: corre al guardar y al publicar |
+| `control/biblioteca.ts` | salió del control del repo: corre al guardar y al publicar |
+| `core/biblioteca-catalogo.ts` (nuevo) | lo que se le pide a un estilo o un movimiento al guardarlo |
+| `infra/biblioteca-del-armado.ts` e `infra/bajar.ts` (nuevos) | la que lleva el armado: la de esta PC o la de GitHub |
 | `tests/pl-biblioteca.test.ts` | las del código, con una biblioteca de muestra; las del contenido (el contraste de los estilos, las fichas de los movimientos) pasan a reglas del control. Al publicar se comprueba que esté todo lo que nombra el framework |
 
-**La mudanza:** las entradas salen del complemento a `recursos/biblioteca/`, que viaja como semilla. La primera vez que abre, Iridium crea la carpeta con ella. Cuando exista el primer zip publicado, la semilla pasa a ser ese zip y las entradas salen del repo, para que no haya dos originales.
+**La mudanza:** las entradas salen del complemento a `recursos/biblioteca/`, que viaja como semilla. La primera vez que abre, Iridium crea la carpeta con ella. Desde el primer zip publicado la semilla es ese zip y las entradas no están en el repo, para que no haya dos originales (PL-I34).
 
-### Sacar la semilla (después del primer Publicar)
-**Al 2026-12-31 (E-167):** el paso 1 se miró y la Biblioteca no está en GitHub: espera Q-595. Lo que faltaba en ella ya entró con `biblioteca_guardar`, y del paso 3 está hecha `tests/e83-biblioteca-guardar.test.ts`.
-
-**Desde el primer Publicar, lo que se escriba en `recursos/biblioteca/` ya no llega a nadie** (D-451): las guías, también las del proyecto de Iridium, entran con `biblioteca_guardar`. Mientras tanto la carpeta del repo no molesta, pero confunde: conviene sacarla enseguida.
-1. **Antes de empezar:** que la última versión de Iridium en GitHub tenga `biblioteca.zip`, y que lo publicado traiga todo lo de `recursos/biblioteca/`. Lo que falte (una guía que un frente sumó al repo) entra con `biblioteca_guardar` y se publica de nuevo.
-2. **El armado:** `tools/armar-plugins.mjs` deja en `out/biblioteca/` lo último publicado (`paraLaVersion` y `ponerEnLaApp`, de `infra/biblioteca-guardada.ts`) en vez de copiar `recursos/biblioteca/`. En una PC que nunca publicó, baja la de GitHub. Sin ninguna, el armado falla y lo dice.
-3. **Las pruebas** que leen `recursos/biblioteca/` (`grep -rl recursos/biblioteca tests tools`) pasan a una biblioteca de muestra en `tests/`; las que miran el contenido, a reglas del control, que ya corre al guardar y al publicar.
-4. **El control del repo** (`core/control/biblioteca.ts`) y lo que el framework y la puerta (`skills/biblioteca/SKILL.md`) digan de `recursos/biblioteca/` salen en el mismo cambio.
-5. **Borrar `recursos/biblioteca/`** al final, con una versión ya armada y abierta con la semilla nueva: su carpeta recién creada tiene las mismas entradas que lo publicado.
-
+### Sacar la semilla (hecho el 2026-12-31, PL-I34, D-475)
+- **De dónde sale la que lleva la app:** `tools/armar-plugins.mjs` deja en `out/biblioteca/` lo último publicado que guarda esta PC. En una que nunca publicó, baja la de GitHub y la comprueba. Sin ninguna, el armado falla y lo dice.
+- **Las guías,** también las del proyecto de Iridium, entran con `biblioteca_guardar` y llegan a las otras PC al tocar Publicar.
+- **Las pruebas** usan una biblioteca de muestra, `tests/muestras/biblioteca/`. Lo que miraban de los estilos (que se lean, cada token con su uso) y de los movimientos (su ficha, su versión quieta) se pide al guardar. No frena Publicar por lo que ya estaba (D-452).
+- **Una entrada nueva que nombre el framework** se guarda y se publica antes de armar: Publicar frena si falta y el armado lo avisa.
 
 ## Los pasos
 1. **A su carpeta (hecho, PL-I23):** la semilla, `**Resumen:**`, la puerta, el escritor con versiones y la mudanza. La sección se ve igual que hoy.
 2. **Las maquetas (hechas, PL-I24; aprobadas en Q-589, D-447)** de Cambios, las versiones de una entrada, la versión nueva que espera y Publicar.
 3. **Que la escriban las IA:** `biblioteca_guardar`, que entra directo, y que dos Iridium abiertos sobre la misma carpeta no se pisen (hecho, PL-I25). La lista abierta se pone al día sola (hecho, PL-I26). Cambios, las versiones de una entrada y la versión nueva que espera, en la sección (hecho, PL-I29).
 4. **El zip (hecho, PL-I30):** Publicar, bajar solo y ponerse al día por la comparación de tres.
-5. **Sacar la semilla del repo,** cuando ya exista un primer zip publicado: › Sacar la semilla.
+5. **Sacar la semilla del repo (hecho, PL-I34):** › Sacar la semilla.
 
 ## Fuera de alcance
 - **Juntar lo que escribes en dos PC tuyas.** Lo que cambies en la otra PC queda ahí, sin perderse, y no llega a la que publica. Si hace falta, el camino es git en la carpeta, como Ideas.

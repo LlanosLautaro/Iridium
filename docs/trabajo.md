@@ -2076,6 +2076,7 @@ El 2026-12-30 (PL-I29, E-112) la sección muestra los cambios y las versiones de
 El mismo día (PL-I30, E-113) quedó Publicar: con tu clic la biblioteca sale a internet y las demás copias se ponen al día solas. Falta tu primer Publicar (Q-592) y, después, sacar del repositorio las entradas que trae la app.
 Tu primer Publicar, hecho el 2026-12-30 (Q-592), también en tu otra PC. Queda sacar del repositorio las entradas que trae la app.
 El 2026-12-31 (PL-I32, E-167) se vio que en GitHub la Biblioteca no está, así que las entradas no se sacaron: espera que publiques (Q-595). Todo lo que estaba solo en el repositorio ya está en tu Biblioteca.
+El mismo día publicaste (Q-595) y las entradas salieron del repositorio (PL-I34, E-184): Iridium se arma con lo último que publicaste.
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
 Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
