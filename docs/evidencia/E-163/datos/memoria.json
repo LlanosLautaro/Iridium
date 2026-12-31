@@ -1,49 +1,49 @@
 {
  "parte": "memoria",
- "fecha": "2026-12-31T10:48:49.359Z",
+ "fecha": "2026-12-31T10:59:58.681Z",
  "proyectos": 40,
  "serieCada25": [
   {
-   "mb": 723,
+   "mb": 674,
    "ventanaMB": 7,
-   "nodos": 1314,
+   "nodos": 1320,
    "oyentes": 289
   },
   {
-   "mb": 1169,
-   "ventanaMB": 23,
-   "nodos": 97651,
-   "oyentes": 8632
+   "mb": 867,
+   "ventanaMB": 13,
+   "nodos": 2209,
+   "oyentes": 337
   },
   {
-   "mb": 1116,
-   "ventanaMB": 33,
-   "nodos": 202582,
-   "oyentes": 17224
+   "mb": 939,
+   "ventanaMB": 14,
+   "nodos": 2213,
+   "oyentes": 355
   },
   {
-   "mb": 1271,
-   "ventanaMB": 43,
-   "nodos": 307483,
-   "oyentes": 25823
+   "mb": 988,
+   "ventanaMB": 14,
+   "nodos": 2209,
+   "oyentes": 336
   },
   {
-   "mb": 1516,
-   "ventanaMB": 53,
-   "nodos": 412374,
-   "oyentes": 34414
+   "mb": 954,
+   "ventanaMB": 15,
+   "nodos": 2213,
+   "oyentes": 355
   },
   {
-   "mb": 1572,
-   "ventanaMB": 63,
-   "nodos": 517269,
-   "oyentes": 43023
+   "mb": 1028,
+   "ventanaMB": 15,
+   "nodos": 2209,
+   "oyentes": 337
   },
   {
-   "mb": 1717,
-   "ventanaMB": 73,
-   "nodos": 622170,
-   "oyentes": 51615
+   "mb": 1178,
+   "ventanaMB": 16,
+   "nodos": 2219,
+   "oyentes": 349
   }
  ]
 }

@@ -1,30 +1,42 @@
 {
  "parte": "conversacion",
- "fecha": "2026-12-31T10:44:19.756Z",
+ "fecha": "2026-12-31T10:56:40.740Z",
  "proyectos": 40,
  "con10": {
   "turnos": 20,
-  "ocupadaPorMensajeMs": 100,
+  "ocupadaPorMensajeMs": 113,
   "escribirMs": {
-   "mediana": 3,
-   "peor": 9
+   "mediana": 4,
+   "peor": 8
   }
  },
  "con100": {
   "turnos": 200,
-  "ocupadaPorMensajeMs": 297,
+  "ocupadaPorMensajeMs": 333,
   "escribirMs": {
    "mediana": 5,
-   "peor": 13
+   "peor": 9
   }
  },
  "con250": {
   "turnos": 500,
-  "ocupadaPorMensajeMs": 609,
+  "ocupadaPorMensajeMs": 726,
   "escribirMs": {
-   "mediana": 8,
-   "peor": 17
+   "mediana": 9,
+   "peor": 16
   }
  },
- "error": "page.waitForSelector: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator('.grilla:not(.carga) .tarjeta') to be visible\n\n    at contarDibujos (C:\\Users\\Lautaro\\AppData\\Roaming\\Centro de Desarrollo\\copias\\centro-de-desarrollo-dd7127\\pulido\\docs\\evidencia\\E-163\\medir.ts:189:13)\n    at async file:///C:/Users/Lautaro/AppData/Roaming/Centro%20de%20Desarrollo/copias/centro-de-desarrollo-dd7127/pulido/docs/evidencia/E-163/medir.ts:384:7"
+ "turnosAlVolver": 60,
+ "unMensaje": {
+  "veces": 19,
+  "componentes": 2203,
+  "mas": [
+   "Icono 427",
+   "MensajePropio 248",
+   "TurnoIa 246",
+   "Quien 246",
+   "Perfil$1 246",
+   "Tramo$1 246"
+  ]
+ }
 }

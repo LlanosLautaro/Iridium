@@ -1,7 +1,7 @@
 // E-163: mide la app armada (`pnpm build`) con una carpeta de proyectos de muestra grande y el motor falso, escondida.
 // Uso, desde la raíz del repo: node --experimental-strip-types docs/evidencia/E-163/medir.ts <parte> [salida.json]
 // Partes: arranque · bandeja · secciones · conversacion · disco · memoria. Cada una arma lo suyo en una temporal y tarda
-// alrededor de un minuto. Una por vez y sin otra prueba al lado: mide tiempos.
+// alrededor de un minuto (memoria, unos cuatro). Una por vez y sin otra prueba al lado: mide tiempos.
 // Cuenta también, con lo que trae React para sus herramientas, cuántos componentes se redibujan, y cuántos pedidos
 // cruzan entre la ventana y el proceso principal y cuánto pesan.
 import { execFile } from 'node:child_process'
@@ -268,15 +268,26 @@ async function escribir(win: Page, campo: ReturnType<Page['locator']>, texto: st
   return { mediana: Math.round(mediana(t)), peor: Math.round(Math.max(...t)) }
 }
 const memoria = async (app: ElectronApplication, win: Page) => {
-  const mb = await app.evaluate(({ app }) =>
-    Math.round(app.getAppMetrics().reduce((s, m) => s + (m.memory?.workingSetSize ?? 0), 0) / 1024),
-  )
+  // Por proceso, lo privado (lo que de verdad ocupa cada uno), y el montón del principal después de juntar su basura.
+  const { mb, porProceso, principalMB } = await app.evaluate(async ({ app }) => {
+    const v8 = process.getBuiltinModule('node:v8')
+    v8.setFlagsFromString('--expose-gc')
+    process.getBuiltinModule('node:vm').runInNewContext('gc')()
+    const l = app.getAppMetrics()
+    const porProceso: Record<string, number> = {}
+    for (const m of l) porProceso[m.type] = (porProceso[m.type] ?? 0) + Math.round((m.memory?.privateBytes ?? 0) / 1024)
+    return {
+      mb: Math.round(l.reduce((s, m) => s + (m.memory?.workingSetSize ?? 0), 0) / 1024),
+      porProceso,
+      principalMB: Math.round(process.memoryUsage().heapUsed / 1048576),
+    }
+  })
   const cdp = await win.context().newCDPSession(win)
   await cdp.send('HeapProfiler.collectGarbage')
   await cdp.send('Performance.enable')
   const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]))
   await cdp.detach()
-  return { mb, ventanaMB: Math.round((m.JSHeapUsedSize ?? 0) / 1048576), nodos: m.Nodes, oyentes: m.JSEventListeners }
+  return { mb, porProceso, principalMB, ventanaMB: Math.round((m.JSHeapUsedSize ?? 0) / 1048576), nodos: m.Nodes, oyentes: m.JSEventListeners }
 }
 
 try {
@@ -353,13 +364,18 @@ try {
       const mandar = async (i: number) => {
         await campo.fill(`Mensaje ${i}: ${'texto de relleno '.repeat(i % 7 === 0 ? 40 : 3)}`)
         await campo.press('Enter')
-        await win.waitForFunction(
-          (n) =>
-            (document.querySelector('.hilo')?.textContent ?? '').includes(`Mensaje ${n}:`) &&
-            !document.querySelector('.barra-proyectos .proy.elegido')?.textContent?.includes('Trabajando'),
-          i,
-          { timeout: 30_000 },
-        )
+        // Mira solo los últimos turnos y cada 50 ms: releer el hilo entero en cada cuadro cargaría la ventana por su cuenta.
+        const listo = () =>
+          win.evaluate((n) => {
+            const t = document.querySelector('.hilo')?.getElementsByClassName('turno')
+            const alguno = [1, 2, 3, 4].some((k) => t?.[t.length - k]?.textContent?.includes(`Mensaje ${n}:`))
+            return alguno && !document.querySelector('.barra-proyectos .proy.elegido')?.textContent?.includes('Trabajando')
+          }, i)
+        const t0 = performance.now()
+        while (!(await listo())) {
+          if (performance.now() - t0 > 30_000) throw new Error(`el mensaje ${i} no terminó`)
+          await esperar(50)
+        }
       }
       let i = 0
       for (const hasta of [10, 100, 250]) {
@@ -422,16 +438,18 @@ try {
       }
       anotar('otroCambia5', { dibujos: await dibujos(win), ...corto(await pedidos(app)) })
     } else if (parte === 'memoria') {
+      const VUELTAS = 450
       const serie: unknown[] = [await memoria(app, win)]
       const lista = ['Alfa', 'Beta', 'Muestra 01', 'Muestra 02', 'Muestra 03']
       const secciones = ['Frentes', 'Docs', 'Archivos', 'Git', 'Bandeja']
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < VUELTAS; i++) {
         await entrar(win, lista[i % lista.length] as string)
         await boton(win, secciones[Math.floor(i / lista.length) % secciones.length] as string).click()
         await esperar(90)
-        if (i % 25 === 24) serie.push(await memoria(app, win))
+        if (i % (VUELTAS / 6) === VUELTAS / 6 - 1) serie.push(await memoria(app, win))
       }
-      anotar('serieCada25', serie)
+      anotar('vueltas', VUELTAS)
+      anotar('serie', serie)
       const [a, b] = [serie[2], serie.at(-1)] as { nodos: number }[]
       if (process.env.E163_MONTON && a && b && b.nodos > a.nodos * 1.4) {
         const cdp = await win.context().newCDPSession(win)
