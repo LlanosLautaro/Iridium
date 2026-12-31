@@ -1,7 +1,7 @@
 # Estado del módulo: Demo
 
 **Tipo:** sección (la primera vez que se abre Iridium)
-**Última actualización:** 2026-12-21
+**Última actualización:** 2026-12-31
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/marco/demo/` · `src/main/app/demo.ts` · `src/main/core/demo.ts` · `src/main/infra/demo.ts` · `src/main/motor/grabado.ts` · `src/main/motor/demo-falsa.ts` · `src/compartido/demo.ts` · `src/compartido/demo-pedidos.ts` · `src/compartido/guias.ts` · `src/renderer/marco/ajustes/Guias.tsx` · `tests/demo.test.ts` · `tests/e2e/de1-demo.spec.ts` · `tests/e2e/de2-demo.spec.ts` · `tests/e2e/de3-demo.spec.ts` · `tests/e2e/de4-guias.spec.ts`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-13, 1.13.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-31, las guías de Ideas, la Tienda y Enlaces** (T-311): Ajustes › Guías tiene once. Ideas (4 globos) cuenta el tilde de un enlace, abrir una idea para aprobarla o rechazarla, el comentario a la IA y el botón que la cita; la Tienda (2), el orden y la ficha; Enlaces (4), la ficha con En uso, que copiar ya anota y el Historial. Se abren sin ningún proyecto; vacías, un globo dice qué va a haber; sin Tienda, su fila no está. Otra IA comprobó los 8 criterios (`evidencia/T-311.md`); de sus detalles, con una idea ya abierta el globo del comentario va ahora junto al campo, sin taparlo. Al empezar, la guía de Enlaces quita lo buscado y el filtro para encontrar qué señalar, y no los repone. Pruebas: `tests/e2e/de4-guias.spec.ts` (7) y `tests/demo.test.ts`.
 **2026-12-17, DE-I4: las guías de cada sección** (avance solo, T-216, D-364): Ajustes tiene una pestaña nueva, **Guías**. Arriba, **Tu primer proyecto** (la demo, que salió de Capacidades); debajo, ocho guías cortas sin IA: Cómo se trabaja con la IA, Revisión, Diseño, Novedades, Scripts, Ejecutar, Biblioteca y Ajustes, cada una con para qué sirve, cuántos pasos tiene y «vista» si ya la terminaste. Se miran sobre el proyecto abierto o el último que abriste (Cambiar elige otro); **Ver** abre la sección con el mismo globo de la demo, que señala cada cosa, y Continuar sigue. Una sección vacía tiene una guía de un globo que dice qué va a haber; sin proyectos, las de un proyecto dicen «Necesita un proyecto…». Al terminar o salir te quedas donde estás. Cuatro textos cambiaron al construirlas, para decir lo que la app hace de verdad (`ux.md` › Lo que cambió al construirlas). Otra IA recorrió las ocho y comprobó los 12 criterios (`evidencia/DE-I4.md`); de sus detalles, «Necesitan» pasó a singular y en Revisión y Scripts el globo va debajo. Pruebas: `tests/e2e/de4-guias.spec.ts` (3: recorre las ocho globo por globo y falla con el nombre de la marca que falte) y `tests/demo.test.ts` (35, cuatro nuevas). Lo miras en Q-526.
 **2026-12-16, la UX de las guías de cada sección** (avance solo, T-216): ocho guías cortas para lo que la demo no muestra (cómo se trabaja con la IA, Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca y Ajustes), de uno a cuatro globos, sin IA ni gasto, sobre un proyecto tuyo. Se lanzan desde una pestaña nueva, Ajustes › Guías, con la demo arriba. Una sección vacía tiene una guía de un globo que dice qué va a haber. Las maquetas, en Diseño › Guías (propuesta), con un guion común (`pantallas/guias.js`); el detalle, en `ux.md` › Las guías de cada sección. Repasadas en Edge a 1440 × 900. Dónde van y si te sirven, en Q-521.
 **2026-12-13, cerrado (1.13.0):** la pastilla «demo» de la tarjeta se lee entera aunque el nombre no entre: el nombre se corta con «…» y la pastilla queda al lado (T-269; la prueba de `de3-demo.spec.ts` lo mira con la ventana de 1440 × 900 y deja `test-results/t269-pastilla-demo.png`). Con eso el frente queda en operación y T-82 hecho; las guías de cada sección (T-216) esperan su diseño.
@@ -75,7 +76,7 @@
 - [x] Mirar las guías y elegir dónde van: una pestaña Guías en Ajustes (T-216, Q-521 A, D-364)
 - [x] Construir las guías de cada sección y la pestaña Ajustes › Guías, con la demo arriba (T-216, D-364, DE-I4)
 - [x] Mirar las guías: los textos, dónde queda el globo y las secciones vacías (T-216, Q-526)
-- [ ] Las guías de Ideas, Enlaces y la Tienda (T-311, chico, sola)
+- [x] Las guías de Ideas, Enlaces y la Tienda (T-311)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -107,11 +108,22 @@
 11. Las guías no gastan IA: ninguna abre una conversación ni manda o cita nada en el chat.
 12. *(tu ojo)* Los textos se entienden y cada guía sirve para saber para qué es su sección.
 
+## Criterios de T-311 (las guías de Ideas, la Tienda y Enlaces)
+1. Ajustes › Guías suma tres filas, Ideas, Tienda y Enlaces, con la misma forma que las demás; se abren también sin ningún proyecto. En una Iridium sin Tienda, su fila no está.
+2. Cada guía (Ideas 4 globos, Tienda 2, Enlaces 4) se recorre entera con Continuar; cada globo está junto a lo que nombra, sin taparlo y entero dentro de la ventana, en 1440 × 900 y en la más chica, 1024 × 640.
+3. Con la sección vacía, la guía es de un solo globo que dice qué va a haber.
+4. Lo que dicen los globos de Ideas pasa al hacerlo: un enlace pegado queda en Para revisar y su tilde lo marca visto; una idea abierta se aprueba o se rechaza; con clic derecho se mueve a un proyecto; el comentario queda en la idea y, con la respuesta de la IA, el renglón dice «Con respuesta»; el botón la cita en la conversación sin enviarla.
+5. Lo que dicen los de la Tienda pasa al hacerlo: la última publicada va primero; tocar una app abre su ficha, con su versión y sus capturas; Instalar la instala y después ofrece Abrir.
+6. Lo que dicen los de Enlaces pasa al hacerlo: con la sección abierta, copiar un enlace lo anota; con el interruptor apagado, no; En uso lo marca y tiene su filtro; uno descartado pasa al Historial con su porqué, y al volver a copiarlo avisa «Ya lo tuviste».
+7. La guía encuentra lo que señala aunque en Enlaces haya algo buscado o un filtro sin nada, o en la Tienda una ficha abierta.
+8. Los textos de las guías que ya estaban no cambian, y ninguna guía manda ni cita nada por su cuenta.
+
 ## Log de iteraciones
 - **DE-I1 (2026-12-07):** `core/demo.ts` (el modelo y la máquina de pasos), `infra/demo.ts` (`demo.json`), `app/demo.ts` (adoptar, mirar, avanzar, Abrir la página), la marca `demo` en la ficha (lector, `referencias/ficha.md`, `SKILL.md` y el control), el cartel, el globo (PZ-18), el cuadro final, la fila de Capacidades y las marcas `data-demo`; la IA falsa de la demo (`motor/demo-falsa.ts`). Pruebas: `tests/demo.test.ts` (16) y `tests/e2e/de1-demo.spec.ts` (3).
 - **DE-I2 (2026-12-08):** `motor/grabado.ts` (el guion de la panadería, `paginaPanaderia`, el motor grabado y `conGrabada`), `frases` y `sinDisparadores` en el motor falso, la grabada sin esperar la sesión de Claude (`app/conversacion.ts`), los cortes, el reloj, `demoGrabada`, `demoReintentar` y `demoEsperar` (`app/demo.ts`, `core/demo.ts`), `modo` en `demo.json`, el globo cortado (PZ-18), `RetomarDemo.tsx`, Ver la versión grabada en el cartel y en Capacidades, y «Versión grabada» en el selector de modelo. Pruebas: `tests/demo.test.ts` (28) y `tests/e2e/de2-demo.spec.ts` (4).
 - **DE-I3 (2026-12-09):** `MenuModeloDemo.tsx` (Cambiar, compartido por el cartel y Capacidades), la fila Demo con el modelo elegido, Seguir y Empezar de nuevo; `demo.empezar` deja el proyecto grabado anterior con el modelo de siempre; `demo.eliminado` (Eliminar en el puente: la demo termina, y se olvidan la sesión y el modelo del proyecto borrado); Borrar el proyecto de la demo en el menú de la tarjeta y su confirmación; el globo escondido con un cuadro abierto (`useTapado`); la pastilla «demo» sin cortarse; al abrir, una demo sin su carpeta termina. Pruebas: `tests/demo.test.ts` (31) y `tests/e2e/de3-demo.spec.ts` (2).
 - **DE-I4 (2026-12-17):** `compartido/guias.ts` (las ocho guías como datos), `GuiaSeccion.tsx` (el globo, con las piezas de `GuiaDemo.tsx`), `ajustes/Guias.tsx` (la pestaña, con la fila de la demo que salió de Capacidades), `guias` en `demo.json` y `demoGuiaVista`, las marcas `data-demo` nuevas (`diseno-tecnico.md` › Las guías de cada sección) y `.sobre-ventana` en PZ-18. Pruebas: `tests/e2e/de4-guias.spec.ts` (3), `tests/demo.test.ts` (35); las de la demo y de Capacidades pasan a Guías. Evaluador: `evidencia/DE-I4.md`.
+- **T-311 (2026-12-31):** tres guías más en `compartido/guias.ts` (`soloConTienda` para la de la Tienda), las marcas `idea`, `comentar-idea`, `enviar-idea`, `app-tienda`, `enlace`, `filtros-enlaces`, `anotando-enlaces` e `historial-enlaces`, y `GuiaSeccion.tsx` espera a que la sección cargue y trae a la vista lo que señala. Evaluador: `evidencia/T-311.md`.
 - Q-475 cerrada por el evaluador el 2026-12-13 (evidencia/Q-475.md): seis de siete andan; la pastilla «demo» se corta en la tarjeta, va en T-269.
 
 ## Calidad (paso 8, 2026-12-09, el avance solo)
@@ -132,5 +144,4 @@
 **Verificado:** Vitest de la demo 31; Vitest entero 2150 (cinco de actualizaciones y de otro frente fallaron con la PC cargada por otra IA: las de actualizaciones solas pasan, y `t229-modelo-preferido` falla igual sin este cambio); Playwright entero 328 bien (las del celular no corren en esta copia sin `movil/dist`; `i1-esqueleto` e `i6-uso` están desactualizadas por cambios de otros frentes, anotadas en T-245 (dos pruebas desactualizadas)), las 11 de la demo bien con lo último armado; typecheck y lint en verde.
 
 ## Próximo paso
-Las guías de Ideas, Enlaces y la Tienda (T-311), con T-313 ya hecha. Lo de antes: Esperar tu mirada a las guías (Q-526); si te sirven, T-216 queda hecha y el frente vuelve a operación.
-**Leer antes:** `respuestas/Q-526.md` y `ux.md` › Las guías de cada sección.
+Nada pendiente: el frente está en operación, con las once guías hechas. Una sección nueva suma su guía en `src/compartido/guias.ts` y sus textos en `ux.md` › Las guías de cada sección.
