@@ -2,7 +2,16 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { _electron as electron, expect, test } from '@playwright/test'
-import { guardarMuestra, RESUMIDA } from '../muestras/agentes-de-fondo'
+import {
+  dijo,
+  escribio,
+  guardarMuestra,
+  RESUMIDA,
+  resultado,
+  resume,
+  texto,
+  usa,
+} from '../muestras/agentes-de-fondo'
 
 let raiz: string
 let datos: string
@@ -120,6 +129,49 @@ test('Al reabrir una resumida dos veces se ve todo lo de antes, con su evaluador
     for (const p of partes.filter((x) => x !== 'Conversación resumida'))
       expect(todo.split(p), p).toHaveLength(2)
     await win.screenshot({ path: 'test-results/t406-reabierta.png' })
+  } finally {
+    await app.close()
+    await rm(claude, { recursive: true, force: true, maxRetries: 5 })
+  }
+})
+
+test('Resumida con la IA a mitad de un pedido, la línea queda donde pasó (T-406)', async () => {
+  const lee = (s: number, id: string, doc: string) => [
+    dijo(s, [texto(`Leo el ${doc}.`)]),
+    dijo(s + 1, [usa(id, 'Read', { file_path: `docs/${doc}.md` })]),
+    resultado(s + 2, id),
+  ]
+  const uno = [escribio(0, 'Revisá los tres'), ...lee(1, 'l1', 'uno')]
+  const dos = [...uno, ...resume(10, uno, 1), ...lee(20, 'l2', 'dos')]
+  const tres = [...dos, ...resume(30, dos, 1), ...lee(40, 'l3', 'tres'), dijo(50, [texto('Listo.')], true)]
+  const claude = await mkdtemp(join(tmpdir(), 'iridium-e2e-claude-'))
+  await guardarMuestra(claude, join(raiz, 'Alfa'), tres)
+  const env = {
+    ...process.env,
+    IRIDIUM_DATOS: datos,
+    IRIDIUM_MOTOR: 'falso',
+    IRIDIUM_FALSO_GUARDADAS: '1',
+    CLAUDE_CONFIG_DIR: claude,
+    IRIDIUM_REVISION: 'no',
+  } as Record<string, string>
+  delete env.ELECTRON_RUN_AS_NODE
+  const app = await electron.launch({ args: ['.'], env })
+  try {
+    const win = await app.firstWindow()
+    await win.setViewportSize({ width: 1440, height: 1900 })
+    await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+    const hilo = win.locator('.hilo')
+    await expect(hilo.locator('.proceso-cab')).toHaveCount(3, { timeout: 20_000 })
+    for (const cab of await hilo.locator('.proceso-cab').all()) await cab.click()
+    await expect(hilo.locator('.nota-ia, .linea-aviso.resumida, .respuesta-ia')).toHaveText([
+      'Leo el uno.',
+      /^Conversación resumida/,
+      'Leo el dos.',
+      /^Conversación resumida/,
+      'Leo el tres.',
+      'Listo.',
+    ])
+    await win.screenshot({ path: 'test-results/t406-a-mitad.png' })
   } finally {
     await app.close()
     await rm(claude, { recursive: true, force: true, maxRetries: 5 })
