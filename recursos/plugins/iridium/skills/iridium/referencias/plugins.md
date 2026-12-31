@@ -64,7 +64,7 @@ export default function ($) {
 ```
 
 - **Cuándo corre:** se despierta con un evento y se duerme solo al minuto sin uso; lo guardado sigue. `$.al(evento, fn)`:
-  - `mostrar`: su panel se ve o hay que ponerlo al día. Mostrá algo siempre (aunque sea «Todavía no corrió»). Si escuchás `ocultar`, también llega cada vez que la sección vuelve a verse: con `{ vuelve: true }` si la página siguió ahí, sin nada si se abre de nuevo desde otro proyecto o Inicio.
+  - `mostrar`: su panel se ve o hay que ponerlo al día. Mostrá algo siempre (aunque sea «Todavía no corrió»). Si escuchás `ocultar`, también llega cada vez que la sección vuelve a verse: con `{ vuelve: true }` si la página siguió ahí, sin él si es una página nueva (se había dormido) o se vuelve desde otro proyecto o Inicio.
   - `ocultar`: su sección dejó de verse y la página sigue viva: frená lo que dibuja o mira seguido (abajo, «Con la sección oculta»). No despierta a uno dormido.
   - `boton`: terminó uno de sus botones `comando`: `{ id, ok, codigo, salida }` (las últimas 200 líneas, sin colores).
   - `accion`: el usuario tocó la acción de una fila: `{ accion, fila }` (los `id`).

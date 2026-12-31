@@ -3065,9 +3065,12 @@ export function registrarPuente(s: Servicios): Puente {
     confirmaciones.get(id)?.(si === true)
     confirmaciones.delete(id)
   })
-  ipcMain.handle(CANALES.verEnPlugin, async (_, ruta: unknown, carpeta: unknown, que: unknown) =>
-    plugins ? plugins.ver(await proyecto(ruta), CarpetaPlugin.parse(carpeta), QueVer.parse(que)) : 'apagado',
-  )
+  ipcMain.handle(CANALES.verEnPlugin, async (_, ruta: unknown, carpeta: unknown, que: unknown) => {
+    if (!plugins) return 'apagado'
+    // Después de lo que la ventana ya avisó: si se adelantara al `mostrar` de su sección, este taparía lo pedido.
+    await seVe
+    return plugins.ver(await proyecto(ruta), CarpetaPlugin.parse(carpeta), QueVer.parse(que))
+  })
   ipcMain.handle(CANALES.reintentarPlugin, async (_, ruta: unknown, carpeta: unknown) =>
     plugins?.reintentar(await proyecto(ruta), CarpetaPlugin.parse(carpeta)),
   )

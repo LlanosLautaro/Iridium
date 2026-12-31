@@ -300,5 +300,9 @@ test('cinco plugins despiertos: quedan cuatro, y lo que ocupa cada uno', async (
   // Volver a uno dormido lo despierta y muestra lo suyo.
   await abrirSeccion(win, 'Alfa', 'Teclado')
   await expect(win.getByText('Mis cosas')).toBeVisible({ timeout: 15_000 })
+  // Su página tarda un momento en tener dirección (lo último que mostró se ve antes).
+  await expect
+    .poll(async () => (await medir()).plugins.map((p) => p.carpeta), { timeout: 15_000 })
+    .toContain('teclado')
   expect((await medir()).plugins).toHaveLength(4)
 })

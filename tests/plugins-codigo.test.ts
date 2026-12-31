@@ -441,7 +441,7 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
     }
   }
 
-  function armar(eventos: { evento: string }[] = []) {
+  function armar(eventos: { evento: string }[] = [], estaDespierto = () => true) {
     const plugins = new Plugins({
       archivo: new ArchivoDePlugins(join(base, 'datos', 'plugins.json')),
       leerFichas,
@@ -459,6 +459,7 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
         },
         visible: () => {},
         dormir: () => {},
+        estaDespierto,
         recargar: () => false,
         adoptar: () => {},
       },
@@ -600,6 +601,7 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
         },
         visible: () => {},
         dormir: () => {},
+        estaDespierto: () => true,
         recargar: () => false,
         adoptar: (x) => adoptados.push(x.carpeta),
       },
@@ -667,6 +669,34 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
     p.aLaVista(proyecto, 'pruebas', true)
     await asentar()
     expect(eventos.slice(3)).toEqual([OCULTAR, { evento: 'mostrar' }])
+  })
+
+  it('si se durmió, o lo despertó otra cosa oculto, al volver le llega el `mostrar` de siempre (T-356)', async () => {
+    const eventos: { evento: string }[] = []
+    let despierto = false
+    const p = armar(eventos, () => despierto)
+    await p.lista(proyecto)
+    p.panelVisible(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    despierto = true
+    p.aLaVista(proyecto, 'pruebas', false)
+    await asentar()
+    despierto = false
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos).toEqual([{ evento: 'mostrar' }, OCULTAR, { evento: 'mostrar' }])
+    // Oculto y dormido, un botón lo despierta: esa página nueva nunca se mostró.
+    despierto = true
+    p.aLaVista(proyecto, 'pruebas', false)
+    await asentar()
+    despierto = false
+    await p.alTerminarBoton(proyecto, 'pruebas', { id: 'correr', ok: true, codigo: 0, salida: '' })
+    despierto = true
+    eventos.length = 0
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos).toEqual([{ evento: 'mostrar' }])
   })
 
   it('con idas y vueltas rápidas, el último aviso dice cómo quedó (T-356)', async () => {
@@ -806,6 +836,7 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
         evento: async () => (falla ? { ok: false, motivo: 'No respondió en 5 s' } : { ok: true }),
         visible: () => {},
         dormir: () => {},
+        estaDespierto: () => true,
         recargar: () => false,
         adoptar: () => {},
       },
