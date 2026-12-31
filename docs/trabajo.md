@@ -1616,10 +1616,11 @@ Recomendación: aprobar — es una falla real: una app puede quedar vieja sin qu
 Hecho el 2026-12-22: la app que fallaba ya se arma en la copia aparte, sin esperar a la IA, cuando su proyecto anota qué necesita (lo pide una novedad del framework, D-386). Si la actualización de una app espera algo, su tarjeta dice qué.
 
 ## T-303 — Los plugins fluidos con Iridium ocupada
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-22 · Frente: Plugins
+Estado: hecho · Idea: pedido · Fecha: 2026-12-22 · Frente: Plugins
 Evaluada el 2026-12-22: mediana, del frente Plugins. Primero medir cuánto se traba el proceso principal mientras se usa un plugin; después sacar de ahí lo que pese (la lista de proyectos es la sospechosa: tardó 16 y 8 segundos). Va sola.
 Recomendación: aprobar — si la causa es la que se sospecha, no sufren solo los plugins sino toda la ventana mientras la IA trabaja. Primero se mide, para no arreglar a ciegas.
 El usuario siente «tremendamente lento» un plugin con vista propia (un tablero con zoom y arrastre). Medido aparte, en Edge con la misma placa, va fluido. Sospecha, sin medir dentro de Iridium: los clics, la rueda y cada pedido de `$` pasan por el proceso principal, que el 2026-12-22 con el avance solo trabajando llegó por momentos al 70 % de un núcleo, y en el registro leer la lista de proyectos tardó 16,1 s (10:46) y 8,3 s (10:48). Pedido: medir cuánto se traba el proceso principal mientras se usa un plugin y sacar de ahí el trabajo pesado (leer la lista de proyectos, por ejemplo).
+Hecho el 2026-12-31: un plugin con zoom y arrastre ya no va a tirones mientras las IA trabajan. Lo trababa Iridium, que en el mismo lugar por donde pasan la rueda y los clics lanzaba `git`, revisaba los proyectos y releía todos sus documentos cada vez que una IA escribía uno; ahora eso corre aparte (D-454). El peor caso de la rueda pasó de entre 155 y 1.043 ms a entre 25 y 74 ms, y el de un pedido del plugin, de entre 144 y 1.050 ms a entre 7 y 64 ms.
 
 ## T-304 — «Predeterminado» dice el modelo que Claude Code usa de verdad
 Estado: hecho · Fecha: 2026-12-22 · Origen: R-217 · Tamaño: chico, sola
