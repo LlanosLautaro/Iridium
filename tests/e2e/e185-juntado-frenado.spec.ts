@@ -215,7 +215,7 @@ test('un juntado frenado se avisa, se ve en Frentes con encargo y sin él, y se 
     .toEqual(['El frente mapa de Beta no se puede juntar'])
   await win.locator('.tarjeta', { hasText: 'Beta' }).click()
   await win.getByRole('button', { name: 'Frentes', exact: false }).first().click()
-  await expect(win.getByRole('tab', { name: /Mapa/ })).toContainText('Frenado: no se puede juntar')
+  await expect(win.getByRole('tab', { name: 'Mapa', exact: true })).toContainText('Frenado: no se puede juntar')
   await win.screenshot({ path: 'test-results/e185-sin-encargo.png' })
 
   await win.keyboard.press('Control+,')
