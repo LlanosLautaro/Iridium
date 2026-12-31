@@ -2388,6 +2388,7 @@ Quien pide la carpeta y las pruebas juntas puede esperar horas: E-173 pidió el 
 ## T-439 — En Frentes, el ícono de los que esperan
 Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: R-252
 En la lista de Frentes, el que trabaja lleva su ícono y los que esperan no llevan ninguno: «mostrar el icono de espera en las que estén en espera». Además, que al pasar el mouse se entienda que la IA no está corriendo ni gasta: espera Iridium, y la despierta cuando toca.
+Lo hace E-190 junto con T-440: E-187, que lo hacía aparte, se canceló en Q-602 y no entró a la app.
 
 ## T-440 — Una marca distinta para cada espera
 Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
@@ -2434,3 +2435,17 @@ El 2026-12-31 a las 14:48 no se armó la versión nueva: el programa que convier
 ## T-450 — Pedir el informe de avance desde el celular
 Estado: pendiente · Frente: Android · Fecha: 2026-12-31 · Origen: aviso del usuario en el chat (2026-12-31)
 El usuario pidió el informe desde el celular y el botón «Pedir informe» del chat (T-389, D-441) no está ahí. Sumarlo al chat del proyecto en la app, con de cuándo es el último y si hay novedades. Mientras tanto, pedirlo escribiendo sirve igual. Va después de E-155, que cambia la misma pantalla.
+
+## T-452 — Medidor de contexto en mobile
+Estado: nueva · Idea: usuario · Fecha: 2026-12-31
+
+## T-453 — pregunat, los worktrees actuales copian todo el proyecto entero o copian un original y luego hacen delibery de los archivos originales que pide ese agente?
+Estado: nueva · Idea: usuario · Fecha: 2026-12-31
+
+## T-454 — f8 dejó de funcionar, dice que iridium no está conectado o algo así
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-31
+Mirado el 2026-12-31 a las 18:27: Iridium escucha en 127.0.0.1:47321 desde que se reabrió a las 18:20:17. Falta saber si el aviso salió durante el cierre (T-455) o sigue; si sigue, revisar la extensión.
+
+## T-455 — Iridium se cierra solo por falta de memoria
+Estado: pendiente · Frente: Revisión de la app · Fecha: 2026-12-31
+El 2026-12-31 a las 18:20:11 el proceso principal se cayó por falta de memoria de JavaScript («MarkCompactCollector: young object promotion failed», volcado 7ba401c6), con cinco frentes trabajando. La misma falla está en el volcado del 2026-12-27 a las 13:54 (0ea7922c). En los dos, 1,3 a 1,4 GB eran objetos grandes, de 1,7 a 1,9 GB usados. Falta encontrar qué los llena.

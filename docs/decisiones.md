@@ -390,6 +390,7 @@
 | D-480 | 2026-12-31 | Agentes | 10 (T-446) | La segunda vuelta del evaluador, solo cuando hace falta | vigente |
 | D-481 | 2026-12-31 | Paridad | 10 (T-448) | La memoria completa se prende por conversación; lo normal sigue en 400 mil | vigente |
 | D-482 | 2026-12-31 | Orden | T-442 | Las pruebas que miden tiempo van en `pnpm velocidad`, y las largas en partes | vigente |
+| D-483 | 2026-12-31 | Orden | 10 (Q-603) | Cada encargo prueba lo que tocó; la suite completa corre cada 5 | vigente |
 
 ---
 
@@ -8555,3 +8556,24 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Un número medido con quince procesos al lado mide la PC y no a Iridium; y con un archivo largo, agregar procesadores no acorta nada.
 
 **Consecuencias:** Si tocas algo que se mide (el control, la lista de proyectos, las claves), corre también `pnpm velocidad`, sola. Una prueba nueva espera a que algo pase, nunca un tiempo fijo.
+
+## D-483 — Cada encargo prueba lo que tocó; la suite completa corre cada 5
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Orden
+- **Hito o paso:** 10 (Q-603)
+- **Estado:** vigente
+
+**Contexto:** Q-603. La suite completa ocupó el 35 % del tiempo de pruebas en 60 horas, y 35 de 52 corridas salieron en rojo, casi siempre por pruebas que fallan solas.
+
+**Opciones consideradas:**
+1. Cada encargo prueba lo que tocó y la completa corre cada 5 encargos juntados (elegida)
+2. Lo mismo, con la completa antes de cada versión: ningún error que las pruebas vean llega a la app de uso diario, pero ahorra menos
+3. La completa cada 5 versiones: lo más rápido, y los errores los encuentra el usuario
+4. Seguir igual hasta que las pruebas dejen de fallar solas
+
+**Decisión:** Cada encargo de Iridium prueba solo lo que tocó. Iridium corre la completa cada 5 encargos juntados, y antes si se tocó algo que usa toda la app. Si sale en rojo, se busca cuál lo causó y se le encarga el arreglo.
+
+**Motivo:** Ataca lo que más se repite en la fila y un error queda acotado a pocos encargos.
+
+**Consecuencias:** Un error puede llegar a la app de uso diario y estar ahí hasta la próxima completa. Lo construye E-195, después de E-188. Revisar si llegan errores que la completa habría visto.
