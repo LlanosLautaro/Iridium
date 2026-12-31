@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**Sacar las entradas del repositorio, frenado (2026-12-31, T-372, encargo E-167):** tu Biblioteca todavía no está publicada en GitHub, aunque Q-592 decía que sí: la última versión de Iridium ahí es la 1.19.13 y no la lleva. Sin eso Iridium no se podría armar, así que la carpeta sigue. Espera que toques Publicar (Q-595). Además, desde el 27/12 ninguna versión de Iridium sale a GitHub (T-412): sin arreglarlo, tu otra PC no recibe nada. Lo que se pudo adelantar: tu Biblioteca ya tiene todo lo que estaba solo en el repositorio (una página nueva y cuatro ampliadas, sin pisar nada tuyo), y la prueba de las entradas parecidas usa su propia muestra.
+
 **PL-I31 hecha (2026-12-31, T-318, encargo E-148):** tocas un estilo o un movimiento de la Biblioteca y lo ves en grande: el estilo, sobre una pantalla entera; el movimiento, agrandado. Desde ahí lo mencionas en el chat del proyecto abierto o, desde el inicio, en los que elijas. Van uno o varios, sin enviar, y la IA los tiene a mano sin que le pida usarlos (D-463). Si en grande se entiende mejor lo miras en Q-594. Informe, `evidencia/T-318.md`.
 
 **Las entradas parecidas, con la wiki crecida (2026-12-30, encargo E-130):** cuando una IA guarda una entrada, Iridium le nombra las que tratan lo mismo de verdad: una página y su general, o dos temas vecinos. Ya no salen las que solo comparten una palabra como «videojuego». La prueba no hay que tocarla cada vez que la wiki suma páginas. Detalle en su log (D-456); informe, `evidencia/E-130.md`.
@@ -152,7 +154,8 @@
 - [x] Ver en la sección los cambios y las versiones de cada entrada, y volver atrás (T-372, PL-I29)
 - [x] El zip de la biblioteca junto con las releases, con Publicar, y que Iridium la ponga al día (T-372, PL-I30)
 - [x] Mencionar uno o varios estilos de la Biblioteca en el chat de un proyecto, para que la IA los tenga a mano (T-318, PL-I31, D-463; lo miras en Q-594)
-- [ ] Sacar del repo las entradas que trae la app, ahora que la tuya está publicada (T-372, mediano, sola)
+- [x] Pasar a tu Biblioteca lo que estaba solo en el repositorio, y que la prueba de las entradas parecidas tenga su muestra (T-372, PL-I32)
+- [ ] Sacar del repo las entradas que trae la app, cuando la tuya esté publicada (T-372, Q-595, mediano)
 - [x] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, PL-I27)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
@@ -206,8 +209,39 @@
 | PL-I28 | Cinco huecos del framework (T-375, E-102) | hecho |
 | PL-I29 | Los cambios y las versiones en la Biblioteca (T-372, E-112) | hecho |
 | PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | hecho |
+| PL-I32 | Lo que estaba solo en el repositorio, a la Biblioteca (T-372, E-167) | hecho |
 
 ## Log de iteraciones
+### PL-I32 — Lo que estaba solo en el repositorio, a la Biblioteca (2026-12-31, T-372, E-167)
+El encargo era sacar `recursos/biblioteca/` entera. El primer paso, comprobar que esté publicada, dio que no: se hizo solo lo que no depende de eso.
+
+**Criterios (escritos antes de cambiar la prueba):**
+1. Ninguna entrada ni corrección de `recursos/biblioteca/` falta en la Biblioteca, y nada de lo que se corrigió en ella se perdió.
+2. La prueba de las entradas parecidas pasa sin leer `recursos/biblioteca/`, con los pares buenos y los malos.
+3. Esa prueba falla si la función nombra de más, si deja de nombrar las que tratan lo mismo y si el máximo de nombradas baja de 4 a 2.
+4. Una página que dice «La materia de la que cuelga esta página es…» o «La materia es…» se nombra con su general, para los dos lados.
+5. La Biblioteca de hoy pasa el repaso de Publicar sin nada que frene.
+
+**Lo que se miró antes de empezar (2026-12-31):** la última versión en GitHub es la 1.19.13 (27/12), con el instalador y sin `biblioteca.zip` ni `biblioteca.json`. En los datos de Iridium de esta PC no está `biblioteca/publicada/` y ningún registro dice «Biblioteca publicada». `release/publicar.log`: desde el 27/12 cada versión frena en el repaso (T-412).
+
+**Archivo por archivo (78 en `recursos/biblioteca/`):**
+| Qué | Cuáles | Por qué |
+|---|---|---|
+| Se pasó, nueva | `juegos/percibir-y-mostrar.md` | No estaba. Su **Fuente:** suma el enlace principal y « · sin probar», que `biblioteca_guardar` pide; el repositorio quedó igual |
+| Se pasaron, ampliadas | `juegos/ia-de-combate.md`, `ia-de-personajes.md`, `sensacion-de-pegar-y-recibir.md`, `vida-diaria-de-los-personajes.md` | Las de la Biblioteca eran las de antes de E-150, sin ninguna corrección propia. Quedaron con la misma huella que las del repositorio |
+| Gana la de la Biblioteca | `juegos/graficos.md` | Suma el enlace a la fluidez de un mundo grande |
+| Gana la de la Biblioteca | `juegos/manos-y-armas.md` | Suma lo probado en un motor con cinco armas |
+| Gana la de la Biblioteca | `juegos/narrativa.md` | Suma el enlace a los mundos arruinados |
+| Gana la de la Biblioteca | `juegos/sonidos-realistas.md` | Suma dos trampas encontradas al armar sonidos |
+| Gana la de la Biblioteca | `juegos/naturaleza-y-sistemas.md` | La juntó el chat el 2026-12-30, a pedido del usuario |
+| Iguales | las otras 68: 55 entradas, los 10 `.css` y los 3 `.py` | — |
+
+En `graficos`, `manos-y-armas`, `narrativa` y `sonidos-realistas`, la del repositorio no dice nada que la otra no tenga, salvo en `manos-y-armas` la frase «nada de esto se probó», que dejó de ser cierta.
+
+**La prueba:** `tests/muestras/entradas-parecidas.json` guarda el título, el resumen y la general de 65 entradas. De los dos pares dudosos, `animar-la-cara` con `personajes` pasa a los que tratan lo mismo (la función hoy no lo nombra: queda a la vista como el único que falta), y `musica` con `sonido` sigue afuera, porque cada página dice que la otra es otra materia. Se sacó de ahí la que buscaba algo privado en las entradas de la app: lo mira el repaso de Publicar, con más reglas.
+
+**Lo que falta del encargo, después de Q-595:** los pasos 2 a 5 de `definicion-biblioteca-aparte.md` › Sacar la semilla, con las demás pruebas que leen `recursos/biblioteca/`. Antes de borrar, comparar otra vez el contenido.
+
 ### PL-I31 — Mencionar estilos en el chat (T-318, E-148)
 **Leer antes:** `trabajo.md` › T-318; `ux-biblioteca.md` › BI-3 y BI-4; `diseno/pantallas/biblioteca-grande.html`.
 **Criterios (escritos antes de construir, 2026-12-31):**
@@ -702,7 +736,12 @@ Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proye
   Contexto: En la Biblioteca, un estilo se toca y se ve sobre una pantalla entera; desde ahí lo mencionas en el chat de un proyecto, solo o con otros, sin que la IA tenga que usarlo (T-318). Se ve en `evidencia/T-318/1-estilo-grande.png` y `evidencia/T-318/2-pasar.png`.
   Comprobado: `evidencia/T-318.md`
   - [ ] Abre Biblioteca › Estilos para empezar una dirección, toca uno y pasa a los otros con ← →: en grande se entiende si te gusta
+- **Q-595 — Publica la Biblioteca: en GitHub todavía no está**
+  Tipo: tarea · frena · Frente: Biblioteca
+  Contexto: En Q-592 marcaste que habías publicado, pero la última versión de Iridium en GitHub (la 1.19.13, del 27/12) no tiene la Biblioteca, y en esta PC tampoco quedó guardada ni anotada una publicación. Hasta que esté, no se pueden sacar del repositorio las entradas que trae la app: Iridium no se podría armar. Tu Biblioteca, con lo que faltaba ya sumado, pasa el repaso sin nada que frene. Lo que se miró está en `evidencia/E-167.md`.
+  - [ ] En esta PC, abre Biblioteca y toca Publicar: el repaso termina sin nada que frene
+  - [ ] Toca el Publicar de abajo y espera: dice que la Biblioteca está publicada, con la hora y unas 107 entradas. Si dice otra cosa, cópiala en tu respuesta
 
 ## Próximo paso
-Tu primer Publicar anduvo (Q-592). Sigue el paso que queda de la Ruta: sacar del repositorio las entradas que trae la app (T-372), como dice `definicion-biblioteca-aparte.md` › Sacar la semilla. Una entrada nueva o corregida entra con `biblioteca_guardar`: desde el primer Publicar, lo que se escriba en `recursos/biblioteca` ya no le llega a nadie (D-451). Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`.
+Espera que publiques la Biblioteca (Q-595). Con eso, comprobar que la última versión de Iridium en GitHub tiene `biblioteca.zip` y seguir desde el paso 2 de `definicion-biblioteca-aparte.md` › Sacar la semilla (T-372); lo hecho y lo que falta, en el log de PL-I32. Para que llegue a otras PC hace falta T-412. Una entrada nueva o corregida entra con `biblioteca_guardar`, nunca en `recursos/biblioteca`. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372; D-450 a D-452.
