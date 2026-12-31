@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Una decisión con un modelo 3D por opción</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+
+<link rel="stylesheet" href="pregunta-piezas.css">
+</head>
+<body data-marco="proyecto" data-seccion="bandeja" data-proyecto="Alfa">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada <span class="cuenta">1</span></h1></div></header>
+  <div class="contenido centrado"><div>
+    <article class="pregunta" data-grupo="q613">
+      <div class="cab-q"><span class="cuenta">Q-613</span><span class="senal">decisión</span><span class="senal ambar"><i data-ic="reloj"></i>Frena</span><span class="senal derecha">Catálogo</span></div>
+      <h3>¿Qué pantalla lleva la lámpara de mesa?</h3>
+      <div class="cuerpo-q">
+        <div class="decide"><span class="rotulo">Qué se decide</span><p>Con cuál de las tres sigue la lámpara. El pie y la luz son los mismos en todas; frena las fotos del catálogo.</p></div>
+        <div class="comparar-pz" role="radiogroup" aria-label="Opciones"><div class="opcion-pz">
+            <figure class="cosa-pz" data-pieza="modelo" data-que="conica" data-nombre="A) Cónica" data-de="q613-0" data-sin-nombre></figure>
+            <label class="opcion"><input type="radio" name="q613" id="q613-0"><span>A) Cónica <span class="senal recomendada">★ recomendada</span><span class="cambia">Alumbra solo la mesa. Es la que menos material lleva.</span></span></label>
+          </div><div class="opcion-pz">
+            <figure class="cosa-pz" data-pieza="modelo" data-que="redonda" data-nombre="B) Redonda" data-de="q613-1" data-sin-nombre></figure>
+            <label class="opcion"><input type="radio" name="q613" id="q613-1"><span>B) Redonda <span class="cambia">Alumbra parejo todo el cuarto. Cuesta más de limpiar.</span></span></label>
+          </div><div class="opcion-pz">
+            <figure class="cosa-pz" data-pieza="modelo" data-que="recta" data-nombre="C) Recta" data-de="q613-2" data-sin-nombre></figure>
+            <label class="opcion"><input type="radio" name="q613" id="q613-2"><span>C) Recta <span class="cambia">Alumbra arriba y abajo. Es la más ancha en el estante.</span></span></label>
+          </div></div>
+        <div class="otro-pz"><label class="opcion"><input type="radio" name="q613"><span>Otro</span></label></div>
+        <button type="button" class="boton sin-fondo chico detalles-q" data-pliega="ctx613" aria-expanded="false"><i data-ic="derecha"></i>Mostrar detalles · contexto</button>
+        <div class="texto-doc conversacion" id="ctx613" hidden><p>Las tres salen de las medidas de <code>research/lampara.md</code>.</p></div>
+        <div class="pie-q"><input class="campo" aria-label="Nota" placeholder="Nota (opcional)"><button type="button" class="boton principal enviar-q">Enviar</button></div>
+      </div>
+    </article>
+
+  </div></div>
+</main>
+
+<template id="conversacion" data-titulo="Lámpara de mesa" data-detalle="Hoy, 11:20" data-seguir="no">
+<div class="mensaje-yo">Haz tres pantallas para la lámpara</div>
+<div class="mensaje-ia"><div class="quien">IA</div><div class="texto-doc conversacion"><p>Están las tres en Q-613, para girarlas y elegir.</p></div></div>
+</template>
+<script src="../piezas.js"></script>
+<script src="pregunta-piezas.js"></script>
+</body>
+</html>
