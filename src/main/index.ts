@@ -48,6 +48,7 @@ import { CARPETA_APP_CELULAR } from './infra/app-celular'
 import { ArchivoArmados } from './infra/armados'
 import { ArchivoArranques } from './infra/arranques'
 import { CARPETA_PUBLICADA } from './infra/biblioteca-guardada'
+import { ARCHIVO_OFICIAL, bibliotecaOficial } from './infra/biblioteca-oficial'
 import { BibliotecaPublicada } from './infra/biblioteca-publicada'
 import { ArchivoBorradores } from './infra/borradores'
 import { buscarPc } from './infra/capacidades'
@@ -588,14 +589,21 @@ function semillaBiblioteca(): string {
  * desarrollo no hay. Publica la PC donde se arma Iridium (`carpetaRelease`), con la sesión de GitHub de la cuenta dueña
  * del repo. Las pruebas usan un GitHub de mentira en la PC (`IRIDIUM_BIBLIOTECA_GITHUB`).
  */
-function bibliotecaEnLaNube(): Parameters<typeof registrarPuente>[0]['biblioteca']['nube'] {
+function bibliotecaEnLaNube(): Pick<Parameters<typeof registrarPuente>[0]['biblioteca'], 'nube' | 'oficial'> {
   const prueba = process.env.IRIDIUM_BIBLIOTECA_GITHUB
   const falso = prueba ? githubDePrueba(prueba) : null
-  if (prueba && !falso) return null
-  const repo = falso ? REPO_DE_PRUEBA : instalada ? repoDeLasVersiones(leerAppUpdate()) : null
-  if (!repo) return null
+  const repo = falso ? REPO_DE_PRUEBA : instalada && !prueba ? repoDeLasVersiones(leerAppUpdate()) : null
   const cuentas = falso?.cuentas ?? cuentasDeGithub
-  return {
+  const oficial = bibliotecaOficial({
+    archivo: join(carpetaDatos, CARPETA_PUBLICADA, ARCHIVO_OFICIAL),
+    // Un Iridium en desarrollo en la misma PC no tiene `release`, y abre la misma carpeta.
+    seArmaAca: release !== null || leerCodigoLocal(carpetaDatos) !== null,
+    repo,
+    cuentas,
+    registrar: (t) => registro.escribir(t),
+  })
+  if (!repo) return { nube: null, oficial }
+  const nube = {
     publicada: new BibliotecaPublicada({
       carpeta: join(carpetaDatos, CARPETA_PUBLICADA),
       repo,
@@ -608,6 +616,7 @@ function bibliotecaEnLaNube(): Parameters<typeof registrarPuente>[0]['biblioteca
     // Después del arranque; en las pruebas, enseguida.
     primeraMs: falso ? 500 : 20_000,
   }
+  return { nube, oficial }
 }
 const leerAppUpdate = () => readFileSync(join(process.resourcesPath, 'app-update.yml'), 'utf8')
 
@@ -953,7 +962,8 @@ function crearVentana(puente: Puente, guardada: VentanaGuardada | null, deFondo:
   v.on('close', (e) => {
     guardarVentana(v)
     if (cerrarSinPreguntar) return
-    const trabajando = puente.enMarcha()
+    // Al reiniciar, los programas de los encargos siguen solos y se retoman (T-430): no hay nada que preguntar.
+    const trabajando = puente.enMarcha(reiniciar)
     const corriendo = consolas.corriendo()
     if (trabajando.length === 0 && corriendo === 0) return
     e.preventDefault()
@@ -1339,7 +1349,7 @@ if (pasarALaInstalada) {
       biblioteca: {
         semilla: semillaBiblioteca(),
         fija: process.env.IRIDIUM_BIBLIOTECA ?? null,
-        nube: bibliotecaEnLaNube(),
+        ...bibliotecaEnLaNube(),
       },
       tienda: armarTienda(),
       cerrarVentana: () => {
@@ -1366,6 +1376,23 @@ if (pasarALaInstalada) {
       vistos: new ArchivoVistos(join(carpetaDatos, 'diseno.json')),
       papeleraDiseno,
       abiertosDiseno: new ArchivoAbiertos(join(carpetaDatos, 'diseno-abiertos.json')),
+      // Actualizar solo (T-430): nunca pregunta. Se mira justo antes de cerrar, sin nada en el medio.
+      reiniciarSolo: async (enjambre) => {
+        const deFondo = !!ventana && !ventana.isFocused() && !oculta
+        const antes = (await config.leer()).reinicioSolo
+        await config.guardar({
+          abrirDeFondo: deFondo ? Date.now() : null,
+          reinicioSolo: { cuando: Date.now(), enjambre },
+        })
+        if (!ventana || puente.enMarcha(true).length > 0 || consolas.corriendo() > 0) {
+          await config.guardar({ abrirDeFondo: null, reinicioSolo: antes }).catch(() => {})
+          return false
+        }
+        reiniciar = true
+        cerrarSinPreguntar = true
+        ventana.close()
+        return true
+      },
       reiniciarAhora: () => {
         reiniciar = true
         // Sin Iridium al frente (Actualizar solo, T-67), la versión nueva abre minimizada.

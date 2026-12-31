@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-31, T-431 hecha (D-469, E-176):** si un encargo copia en cada turno una carpeta pesada que se vuelve a armar, Iridium se lo dice a la IA, que la pasa a lo que se arma y deja de copiarse, también con el encargo trabajando. Cerca del tope, Frentes › Ahora dice qué encargo ocupa más. No te pide ninguna prueba. Llega con la próxima versión.
+
 **2026-12-31, T-429 hecha (D-467, E-174):** un encargo abierto ya no puede llenar la papelera solo: de sus copias quedan siempre la primera y las 2 últimas, y las del medio se borran solo si hace falta lugar. El aviso del freno se repite cada 2 horas y al reabrir Iridium, y llega también al celular. No te pide ninguna prueba. Llega con la próxima versión.
 
 **2026-12-31, T-407 hecha (D-459):** la papelera llena ya no frena a los encargos: Iridium borra solo las copias más viejas que hagan falta y Frentes › Ahora dice cuáles. Si ni así alcanza, avisa con cuántos encargos están frenados. No te pide ninguna prueba. Llega con la próxima versión.
@@ -33,6 +35,15 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - Al reabrir Iridium con el encargo ya frenado, se avisa otra vez, una sola.
 - El mismo aviso llega a la lista de avisos del celular, también cuando se recuerda.
 - Los textos de Frentes › Ahora dicen qué se cuida ahora, y siguen valiendo las reglas de T-407 (las 3 últimas de cada proyecto y la semana de lo que quedó al cerrar una copia).
+
+### Criterios de T-431 (E-176), escritos antes de construir
+- Al dejar un encargo que nombra en `cambia` una carpeta pesada que git ignora, y también al cambiarlo, la respuesta dice qué carpeta es, cuánto pesa y cuándo corresponde pasarla a `arma`.
+- Al darle la carpeta del proyecto, la IA del frente recibe lo mismo, también si la recibe después de esperar o solo para una orden; de cada carpeta se lo dice una vez.
+- Una carpeta chica, una que guarda git o una que ya está en `arma` no avisa.
+- Con el encargo trabajando, pasarla a `arma` desde el chat del proyecto, esté en `cambia` o en `entrega`, o al pedir el turno, vale desde el turno siguiente: la papelera ya no la copia.
+- Un nivel que está dentro de lo que se arma se sigue copiando.
+- Sin pasarla a `arma`, se sigue copiando igual que antes: Iridium avisa y no decide solo.
+- Con la papelera cerca de su tope, Frentes › Ahora dice qué encargo ocupa más, cuánto, y qué se puede hacer; lejos del tope no dice nada.
 
 ## Ruta
 - [x] Pensar cómo la IA trabaja sola y cómo se ve qué sigue
@@ -68,7 +79,9 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que la papelera llena se vacíe sola y los encargos sigan (T-407, D-459)
 - [ ] Que un frente pueda esperar a otro, a la vista (T-344, mediano, sola)
 - [x] Que un encargo abierto no llene la papelera solo, y que el aviso llegue (T-429, D-467)
-- [ ] Que la papelera no guarde en cada turno lo que se vuelve a armar (T-431, mediano, sola)
+- [x] Que la papelera no guarde en cada turno lo que se vuelve a armar (T-431, D-469)
+- [ ] Que el primero de la fila no pierda su turno mientras Iridium le prepara la carpeta (T-438, chico, sola)
+- [ ] Que las pruebas cortas no esperen detrás de las largas (T-443, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -242,7 +255,14 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 - Sin comprobar: el cartel de esta versión en la pantalla y que suene en un teléfono de verdad.
 - Pruebas: Vitest `t407-papelera-sola`, `pa16-encargos` y `avisos-celular`; Playwright `t429-encargo-abierto.spec.ts`. Informe del evaluador: `evidencia/T-429.md` (los 7 criterios andan).
 
+### La papelera no guarda lo que se rehace (2026-12-31, T-431, D-469)
+- **Qué se podía antes:** pasar algo a `arma` al pedir el turno ya andaba. Desde el chat fallaba si estaba en `entrega`, y otro encargo en marcha que cambiara lo mismo lo frenaba.
+- **Dónde está:** `core/pesadas.ts` (qué carpetas y qué se dice), `infra/pesados.ts` › `lasPesadas`, `infra/papelera.ts` › `quienOcupaMas`. Lo que falta decirle a un frente queda en su encargo (`pesado`), así no se pierde si espera, corre una sola orden o se cierra Iridium.
+- **Queda así:** si el chat cambia el encargo en el mismo instante en que el frente pide la carpeta, el aviso puede llegarle en un mensaje aparte, después.
+- **Los encargos que ya están abiertos** reciben el aviso en su próximo turno con la versión nueva; nadie los corrige solo.
+- Pruebas: Vitest `t431-pesadas.test.ts`; Playwright `t431-pesadas.spec.ts` y `t407-papelera-sola.spec.ts` al día. Informe del evaluador: `evidencia/T-431.md` (los 7 criterios andan). Después de su mirada, las copias vacías dejaron de contarse en Ahora.
+
 ## Próximo paso
-Quedan en la ruta T-431, que la papelera no guarde en cada turno lo que se vuelve a armar (E-176), y T-344, que un frente pueda esperar a otro, a la vista.
+Queda en la ruta T-344, que un frente pueda esperar a otro, a la vista.
 T-285 y T-286 hechas (2026-12-19). Se ven con la próxima versión de Iridium: la primera noche, el avance junta la copia que quedó abierta y vuelve a tomar los frentes que chocaban con ella; lo mira el usuario en Q-531. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
 **Leer antes:** `modulos/frentes/estado.md` › La copia que no se juntaba y el aviso de los tamaños; D-368.
