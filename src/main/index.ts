@@ -431,6 +431,8 @@ let encargosMcp: Puente['encargosParaIa'] | null = null
 let guardarEnBibliotecaMcp: Puente['guardarEnBiblioteca'] | null = null
 /** El informe de avance (T-389): lo junta el puente. */
 let informeMcp: Puente['informeParaIa'] | null = null
+/** Lo que se escribe en las ideas queda solo en git (T-435): también lo guarda el puente. */
+let guardadoMcp: Puente['registroDeIdeas'] | null = null
 /** Quién pidió cada pedido que llegó al proyecto de Iridium (D-378): en los datos de esta PC, nunca en el repo. */
 const nombresPedidos = nombresDePedidos(join(carpetaDatos, 'pedidos.json'))
 /** El proyecto de Iridium en esta PC (la carpeta de su código, D-198), adonde van los pedidos; null en otra PC. */
@@ -439,12 +441,9 @@ const iridiumParaPedidos = () =>
     ? {
         carpeta: dirname(release),
         nombres: nombresPedidos,
-        alEscribir: (codigo: string) => guardarIdeaMcp(dirname(release), codigo),
+        ...(guardadoMcp ? { registro: guardadoMcp(dirname(release)) } : {}),
       }
     : null
-/** Los pedidos escritos antes de que el puente esté listo para guardarlos en git (T-435). */
-const pedidosTempranos: [string, string][] = []
-let guardarIdeaMcp: Puente['guardarIdea'] = (carpeta, codigo) => void pedidosTempranos.push([carpeta, codigo])
 servirMcp(
   (carpeta) =>
     contextoMcp(carpeta, {
@@ -1455,8 +1454,7 @@ if (pasarALaInstalada) {
     bibliotecaMcp = () => puente.carpetaBiblioteca()
     enlacesMcp = (carpeta, herramienta, args) => puente.enlacesParaIa(carpeta, herramienta, args)
     encargosMcp = puente.encargosParaIa
-    guardarIdeaMcp = puente.guardarIdea
-    for (const [carpeta, codigo] of pedidosTempranos.splice(0)) puente.guardarIdea(carpeta, codigo)
+    guardadoMcp = puente.registroDeIdeas
     informeMcp = puente.informeParaIa
     guardarEnBibliotecaMcp = puente.guardarEnBiblioteca
     // La suspensión de la PC, para el arranque (D-149 › 2): un momento que cayó durmiendo se hace al despertar.

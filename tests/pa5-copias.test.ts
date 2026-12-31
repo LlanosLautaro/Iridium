@@ -306,7 +306,7 @@ describe('juntar (PA-8)', () => {
     const r = await juntar(c)
     expect(r.resultado).toBe('espera')
     expect(r.resultado === 'espera' && r.motivo).toBe(
-      'El proyecto tiene cambios sin guardar en lo que trae la copia: src/lista.ts',
+      'El proyecto tiene cambios sin guardar en lo que trae la copia',
     )
     expect(await readFile(join(alfa, 'src/lista.ts'), 'utf8')).toBe('export const a = 1 // a medias\n')
     git(alfa, 'checkout', '--', 'src/lista.ts')

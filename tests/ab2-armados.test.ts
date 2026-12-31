@@ -181,6 +181,21 @@ describe('el vigía de los armados (AB-3, AB-4)', () => {
     expect(m.lanzados.map((l) => l.ruta)).toEqual(['A', 'B', 'A'])
   })
 
+  it('un commit solo de docs/ no vuelve a armar; el que sigue, sí (T-435)', async () => {
+    const m = await mundo(['A'])
+    m.d.soloDocs = async (_r, desde, hasta) => desde === 'c1' && hasta === 'c2'
+    await m.mirar()
+    m.fines.set('A', 'ok')
+    await m.mirar()
+    m.git.set('A', { commit: 'c2', fecha: 2000, limpio: true })
+    await m.mirar()
+    expect(m.lanzados).toHaveLength(1)
+    expect((await m.archivo.de('A')).commit).toBe('c1')
+    m.git.set('A', { commit: 'c3', fecha: 3000, limpio: true })
+    await m.mirar()
+    expect(m.lanzados).toHaveLength(2)
+  })
+
   it('la primera vez, con el .exe más nuevo que el commit, no arma', async () => {
     const m = await mundo(['A'])
     m.d.fechaExe = async () => 5000

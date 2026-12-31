@@ -379,6 +379,7 @@
 | D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 | D-466 | 2026-12-31 | Compartir | T-412 | Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre | vigente |
 | D-467 | 2026-12-31 | Frentes | 10 (T-429) | De un encargo abierto se cuidan la primera copia y las 2 últimas, y el freno por la papelera se recuerda | vigente |
+| D-474 | 2026-12-31 | ideas | T-435 | Lo que Iridium escribe en las ideas se guarda solo en git, T-n por T-n | vigente |
 
 ---
 
@@ -8346,3 +8347,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** La primera sirve para deshacer el encargo entero y las últimas, para volver un paso atrás; las del medio casi no se usan. Cada copia guarda solo lo que pisó esa entrega, así que una del medio puede tener el único original de un archivo: por eso pasa a la primera. Un solo aviso de madrugada se pierde entre los demás.
 
 **Consecuencias:** Ajusta D-459; siguen iguales los 20 GB, las 3 últimas de cada proyecto, la semana de lo que quedó al cerrar una copia y, si no se puede leer `encargos.json`, cuidar todas. La primera copia puede sumar archivos que el encargo creó después, no solo los que ya estaban. Ya no se puede volver a cualquier entrega del medio de un encargo abierto. El celular recibe este aviso como «te espera», sin actualizar su app.
+
+## D-474 — Lo que Iridium escribe en las ideas se guarda solo en git, T-n por T-n
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** ideas
+- **Hito o paso:** T-435
+- **Estado:** vigente
+
+**Contexto:** Un pedido escrito en docs/trabajo.md quedó sin commit y frenó dos encargos terminados (E-181). Las demás escrituras de Ideas tenían el mismo hueco.
+
+**Opciones consideradas:**
+1. Usar la fila de las respuestas con `git commit -- archivo`: poco código, pero se lleva lo que otro tenga en el mismo archivo y pierde lo pendiente si Iridium se cierra
+2. Esperar a que el archivo no tenga nada de otro: no mezcla, pero el pedido puede quedar suelto mucho rato
+3. Anotar cada T-n antes y después de escribirlo, y armar el commit con solo eso en un índice aparte: más código, no mezcla ni pierde nada
+
+**Decisión:** Cada escritura se anota antes de hacerse en `ideas-por-guardar.json`, en los datos de Iridium, y se borra de ahí cuando está en un commit. El commit «Ideas: T-n» se arma sobre la versión de git con solo los T-n y las notas que escribió Iridium, en un índice aparte y con el candado de git. Es local: lo sube la sincronización sola. Se guarda al escribir y, si no se pudo, al juntar una copia y al soltar la carpeta. Juntar, sincronizar y guardar van en una sola fila por proyecto. Un commit que solo cambia docs/ no vuelve a armar la app.
+
+**Motivo:** Es lo más simple que cumple las tres cosas a la vez: no llevarse nada ajeno, no perder un T-n si Iridium se cierra u otro descarta sus cambios, y no depender de internet.
+
+**Consecuencias:** Toda escritura nueva de Iridium en trabajo.md o docs/ideas/ tiene que pasar por el `registro` de su lugar (`LugarIdeas`). Lo que anota la IA con anotar_* no entra: lo guarda ella. Un T-n escrito por otro y sin guardar espera a que su dueño lo guarde. Si alguien borra a propósito un T-n que Iridium todavía no guardó, se rehace.

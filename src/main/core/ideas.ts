@@ -242,21 +242,6 @@ export function quitarIdea(texto: string, codigo: string): string | null {
 }
 
 /**
- * Si entre los dos textos solo cambian esos `T-n` (T-435): es lo que escribió Iridium y se puede guardar en git sin llevar
- * nada de otro. Un archivo que no estaba (`antes` vacío) puede traer además su título.
- */
-export function soloCambian(antes: string, ahora: string, codigos: readonly string[]): boolean {
-  const sinEllos = (texto: string) => {
-    let t = texto.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
-    for (const c of codigos) t = quitarIdea(t, c) ?? t
-    return t.replace(/\n{2,}/g, '\n\n').trim()
-  }
-  const a = sinEllos(antes)
-  const b = sinEllos(ahora)
-  return a === b || (a === '' && /^# .*$/.test(b))
-}
-
-/**
  * La nota de una idea que pasa de `de` a `a` (Mover a un proyecto, ID-7): sus imágenes están en la carpeta con el
  * código (`T-3/AAAA-MM-DD-n.png`), así que cada línea de imagen que apunta ahí pasa a la carpeta del código nuevo. El
  * resto del texto no se toca.

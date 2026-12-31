@@ -14,7 +14,13 @@ import { anotar } from './anotar'
 import { leerBibliotecaParaIa } from './biblioteca'
 import { controlarProyecto } from './control'
 import type { HerramientaEnlaces } from './enlaces'
-import { anotarPedido, lugarDeProyecto, lugarDeSueltas, type NombresDePedidos } from './ideas'
+import {
+  anotarPedido,
+  type LugarIdeas,
+  lugarDeProyecto,
+  lugarDeSueltas,
+  type NombresDePedidos,
+} from './ideas'
 
 /** El tipo de la ficha (`tipo`); sin el campo, o sin ficha, una app. */
 export async function tipoDeProyecto(carpeta: string): Promise<string> {
@@ -71,8 +77,8 @@ export interface IridiumEnEstaPc {
   /** El número que da Iridium para un `T-n` de ese proyecto. */
   numerar: () => Promise<string>
   nombres: NombresDePedidos
-  /** Guarda en git el pedido recién escrito (T-435). */
-  alEscribir?: (codigo: string) => void
+  /** Guarda solo en git el pedido (T-435). */
+  registro?: LugarIdeas['registro']
 }
 
 /**
@@ -103,7 +109,7 @@ export async function pedirAIridium(
     const lugar = {
       ...lugarDeProyecto(iridium.carpeta),
       numerar: iridium.numerar,
-      ...(iridium.alEscribir ? { alEscribir: iridium.alEscribir } : {}),
+      ...(iridium.registro ? { registro: iridium.registro } : {}),
     }
     const r = await anotarPedido(lugar, { titulo, texto, de: '' }, hoy)
     if (r.tipo === 'error') return { ok: false, texto: `No se anotó el pedido: ${r.mensaje}.` }

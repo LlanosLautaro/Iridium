@@ -30,12 +30,6 @@ export function mensajeSugerido(archivos: readonly Pick<ArchivoGit, 'ruta'>[]): 
   return `Cambios en ${plural(archivos.length, 'archivo', 'archivos')}`
 }
 
-/** El mensaje del commit de lo que Iridium escribió en las ideas (T-435): solo los `T-n`, que un título puede nombrar un proyecto (D-082). */
-export function mensajeDeIdeas(codigos: readonly string[]): string {
-  const unicos = [...new Set(codigos)].sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)))
-  return `Ideas: ${lista(unicos)}`
-}
-
 function lista(xs: readonly string[]): string {
   if (xs.length <= 1) return xs[0] ?? ''
   return `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`

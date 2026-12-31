@@ -82,20 +82,24 @@ test('una idea queda sola en git, también si Iridium se cierra antes', async ()
   ])
   expect(git('status', '--porcelain')).toBe('?? notas.md')
 
-  // Con un cambio de otro en trabajo.md no se guarda; se cierra Iridium y el otro deshace lo suyo.
+  // Con lo de otro en el mismo archivo y otro programa usando git, no se puede; se cierra Iridium sin guardarlo.
   const trabajo = join(alfa, 'docs/trabajo.md')
-  await writeFile(trabajo, `${await readFile(trabajo, 'utf8')}\nDe otro.\n`)
+  const candado = join(alfa, '.git/index.lock')
+  await writeFile(trabajo, `${await readFile(trabajo, 'utf8')}\n## T-8 — De otro\nEstado: pendiente\n`)
+  await writeFile(candado, '')
   await campo.fill('Otra idea')
   await campo.press('Enter')
-  await expect.poll(() => readFile(trabajo, 'utf8')).toContain('T-3 — Otra idea')
+  await expect.poll(() => readFile(trabajo, 'utf8')).toContain('T-9 — Otra idea')
   await app.close()
   expect(git('log', '-1', '--format=%s')).toBe('Ideas: T-2')
-  expect(await readFile(join(datos, 'ideas-por-guardar.json'), 'utf8')).toContain('T-3')
-  await writeFile(trabajo, (await readFile(trabajo, 'utf8')).replace('\nDe otro.\n', ''))
+  expect(await readFile(join(datos, 'ideas-por-guardar.json'), 'utf8')).toContain('T-9')
+  await rm(candado)
 
   await abrir()
   await expect
     .poll(() => git('log', '-1', '--format=%s'), { timeout: 60_000, intervals: [1000] })
-    .toBe('Ideas: T-3')
-  expect(git('status', '--porcelain')).toBe('?? notas.md')
+    .toBe('Ideas: T-9')
+  // Lo del otro sigue suelto y no entró.
+  expect(git('show', 'HEAD:docs/trabajo.md')).not.toContain('T-8')
+  expect(git('status', '--porcelain')).toBe('M docs/trabajo.md\n?? notas.md')
 })

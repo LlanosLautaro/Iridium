@@ -42,6 +42,7 @@ import {
   ultimoCambioDeEstado,
 } from '../infra/copias'
 import { carpetaFramework } from '../infra/novedades-framework'
+import { normalizarRuta } from '../infra/numeros'
 import {
   anotarDicha,
   enPapelera,
@@ -67,11 +68,10 @@ export interface DependenciasParalelo {
   aLaVez: () => Promise<number>
   /** Cambió algo de las copias de ese proyecto (para la ventana). */
   alCambio: (proyecto: string) => void
-  /**
-   * Guarda en git lo que Iridium escribió en las ideas del proyecto y todavía espera (T-435): suelto, frenaría el
-   * juntado. Va en la fila del proyecto, con su IA quieta.
-   */
-  guardarLoEscrito?: (proyecto: string) => Promise<void>
+  /** Guarda en git lo que Iridium escribió en las ideas del proyecto (T-435), ya en su fila. Devuelve si hizo un commit. */
+  guardarLoEscrito?: (proyecto: string) => Promise<boolean>
+  /** De esos archivos sin guardar del proyecto, los que no son solo lo que escribió Iridium. */
+  sinLoEscrito?: (proyecto: string, archivos: string[]) => Promise<string[]>
   /** Se juntó algo con el proyecto: sube solo como siempre (D-222). */
   alJuntar?: (proyecto: string) => void
   registrar?: (texto: string) => void
@@ -193,7 +193,7 @@ export class Paralelo {
   }
 
   private enFila<T>(proyecto: string, f: () => Promise<T>): Promise<T> {
-    const clave = proyecto.toLowerCase()
+    const clave = normalizarRuta(this.deQuien(proyecto)?.proyecto ?? proyecto)
     const antes = this.filas.get(clave) ?? Promise.resolve()
     const p = antes.catch(() => {}).then(f)
     this.filas.set(
@@ -203,21 +203,27 @@ export class Paralelo {
     return p
   }
 
-  /** Algo de git en un proyecto, sin cruzarse con un juntado. */
+  /** Algo de git en un proyecto (guardar, sincronizar), sin cruzarse con un juntado. */
   sinCruzarse<T>(proyecto: string, f: () => Promise<T>): Promise<T> {
     return this.enFila(proyecto, f)
   }
 
   /** Junta la copia, con lo que Iridium escribió en el proyecto ya guardado. Va en la fila del proyecto. */
-  private async juntarGuardando(c: Copia): Promise<Juntado> {
-    await this.d.guardarLoEscrito?.(c.proyecto).catch(() => {})
-    return juntar(c)
+  private juntarGuardando(c: Copia): Promise<Juntado> {
+    return juntar(c, async () => (await this.d.guardarLoEscrito?.(c.proyecto).catch(() => false)) ?? false)
   }
 
-  /** Guarda lo que Iridium escribió en el proyecto mientras un encargo tenía la carpeta, antes de soltarla (T-435). */
-  async guardarLoEscrito(proyecto: string): Promise<void> {
+  /** Los archivos sin guardar del proyecto que no son de Iridium, con lo suyo ya guardado si se pudo (T-435). */
+  async sinGuardarDeOtros(proyecto: string): Promise<string[]> {
     if (this.d.guardarLoEscrito)
       await this.enFila(proyecto, async () => this.d.guardarLoEscrito?.(proyecto)).catch(() => {})
+    const sucios = (await sinGuardar(proyecto)) ?? []
+    return (await this.d.sinLoEscrito?.(proyecto, sucios).catch(() => sucios)) ?? sucios
+  }
+
+  /** Las ramas de donde salieron las copias abiertas de un proyecto. */
+  async bases(proyecto: string): Promise<string[]> {
+    return [...new Set((await this.de(proyecto)).map((c) => c.base))]
   }
 
   /** Carga `copias.json` (al abrir Iridium); después `deQuien` contesta sin esperar. */

@@ -9,6 +9,8 @@ import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProgramaEnMarcha } from '../src/compartido/avanzando'
 import { type DependenciasEncargos, Encargos, RECORDAR_PAPELERA_MS } from '../src/main/app/encargos'
+import { GuardadoDeIdeas } from '../src/main/app/guardar-ideas'
+import { anotarIdea, lugarDeProyecto } from '../src/main/app/ideas'
 import { Paralelo } from '../src/main/app/paralelo'
 import { type DatosEncargos, type Encargo, type Programa, SIN_ENCARGOS } from '../src/main/core/encargos'
 import { HERRAMIENTAS_ENCARGOS } from '../src/main/core/mcp-encargos'
@@ -58,6 +60,7 @@ class Mundo {
   alPedirProcesos: () => Promise<void> = async () => {}
   ahora = Date.now()
   paralelo!: Paralelo
+  ideas!: GuardadoDeIdeas
   encargos!: Encargos
   private pid = 100
 
@@ -76,7 +79,20 @@ class Mundo {
       mandar: async () => {},
       aLaVez: async () => this.aLaVez,
       alCambio: () => {},
+      guardarLoEscrito: (r) => this.ideas.guardar(r),
+      sinLoEscrito: (r, xs) => this.ideas.sinLosDeIridium(r, xs),
     })
+    this.ideas = new GuardadoDeIdeas(
+      {
+        archivo: join(this.datos, 'ideas-por-guardar.json'),
+        ocupado: async (r) => this.encargos.tomada(r),
+        enFila: (r, f) => this.paralelo.sinCruzarse(r, f),
+        ramas: (r) => this.paralelo.bases(r),
+        registrar: () => {},
+        alGuardar: (r) => void this.encargos.seGuardo(r),
+      },
+      { guardar: 600_000, nota: 600_000, reintentar: 600_000 },
+    )
     await this.paralelo.iniciar()
     this.encargos = new Encargos({
       datos: this.datos,
@@ -247,6 +263,71 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     git(en, 'add', '--', archivo)
     git(en, 'commit', '-m', mensaje)
   }
+
+  describe('lo que Iridium escribe en trabajo.md mientras hay encargos (T-435)', () => {
+    const TRABAJO = '# Trabajo\n\n## T-1 — Algo\nEstado: pendiente\n'
+    const anotar = (titulo: string) =>
+      anotarIdea({ ...lugarDeProyecto(m.alfa), registro: m.ideas.registro(m.alfa) }, titulo)
+    beforeEach(async () => {
+      await guardar(m.alfa, 'docs/README.md', '# Docs\n\n**Framework:** 2026-11-16\n')
+      await guardar(m.alfa, 'docs/trabajo.md', TRABAJO)
+    })
+    afterEach(() => m.ideas.cerrar())
+
+    it('no se le pide a la IA que tiene la carpeta: al soltar, queda guardado', async () => {
+      await m.usar(m.alfa, 'encargo', pedido('armas'))
+      const c = await m.copiaDe('E-1')
+      await guardar(c, 'src/armas/colt.txt', 'colt\n')
+      expect((await m.usar(c, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
+      expect(await anotar('Mientras trabajaba\nCon nota')).toEqual({ tipo: 'ok', codigo: 'T-2' })
+      await m.ideas.ahora(m.alfa)
+      expect(git(m.alfa, 'log', '-1', '--format=%s')).not.toContain('Ideas')
+      const r = await m.usar(c, 'turno', { accion: 'soltar' })
+      expect(r.ok, r.texto).toBe(true)
+      expect(r.texto).not.toMatch(/T-2|trabajo\.md/)
+      expect(git(m.alfa, 'log', '-1', '--format=%s')).toBe('Ideas: T-2')
+      expect(git(m.alfa, 'status', '--porcelain')).toBe('')
+    })
+
+    it('si al soltar no se puede guardar, tampoco se le pide', async () => {
+      await m.usar(m.alfa, 'encargo', pedido('armas'))
+      const c = await m.copiaDe('E-1')
+      await guardar(c, 'src/armas/colt.txt', 'colt\n')
+      await m.usar(c, 'turno', { accion: 'pedir' })
+      await anotar('Mientras trabajaba')
+      await writeFile(join(m.alfa, '.git/index.lock'), '')
+      const r = await m.usar(c, 'turno', { accion: 'soltar' })
+      expect(r.ok, r.texto).toBe(true)
+      await rm(join(m.alfa, '.git/index.lock'))
+      expect(await m.ideas.pendientes(m.alfa)).toEqual(['T-2'])
+    })
+
+    it('al guardarse lo que frenaba, el que esperaba entra enseguida', async () => {
+      await m.usar(m.alfa, 'encargo', pedido('armas'))
+      const c = await m.copiaDe('E-1')
+      await guardar(c, 'src/armas/colt.txt', 'colt\n')
+      await guardar(c, 'docs/trabajo.md', `${TRABAJO}\n## T-9 — De la copia\nEstado: hecho\n`)
+      await anotar('Una idea')
+      const candado = join(m.alfa, '.git/index.lock')
+      await writeFile(candado, '')
+      expect((await m.usar(c, 'turno', { accion: 'pedir' })).ok).toBe(true)
+      await m.termina(c)
+      expect(m.registro.join(' | ')).toMatch(/E-1 espera: /)
+      expect(existsSync(join(m.alfa, 'src/armas/colt.txt'))).toBe(false)
+      await rm(candado)
+      // Sin que se guarde nada, sigue trabado hasta su próximo intento.
+      await m.encargos.mirar()
+      expect(existsSync(join(m.alfa, 'src/armas/colt.txt'))).toBe(false)
+      await m.ideas.ahora(m.alfa)
+      await vi.waitFor(() => expect(existsSync(join(m.alfa, 'src/armas/colt.txt'))).toBe(true), {
+        timeout: 20_000,
+        interval: 100,
+      })
+      const t = await readFile(join(m.alfa, 'docs/trabajo.md'), 'utf8')
+      expect(t).toMatch(/T-2 — Una idea/)
+      expect(t).toMatch(/T-9 — De la copia/)
+    })
+  })
 
   it('dos frentes preparan a la vez y entran de a uno; al cerrar, todo queda junto y sin copias', async () => {
     const r1 = await m.usar(m.alfa, 'encargo', pedido('armas'))
