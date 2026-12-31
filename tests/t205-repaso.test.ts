@@ -2,12 +2,13 @@
 // del usuario, ni su carpeta de proyectos, ni su carpeta de usuario, ni su correo, ni lleva claves (D-082, D-300).
 import { spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { tmpdir, userInfo } from 'node:os'
 import { join } from 'node:path'
 import asar from '@electron/asar'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   describirHallazgo,
+  esNombreComun,
   proyectosDistintivos,
   reglasDeRepaso,
   repasar,
@@ -39,7 +40,7 @@ describe('repasar', () => {
         {
           archivo: 'out/main/index.js',
           texto:
-            'cwd: "D:\\\\Datos\\\\Mis proyectos\\\\x" · D:/Datos/Mis proyectos/y · C:\\Users\\ana\\AppData · ana@ejemplo.com · pasó a Alfa Studio y a beta',
+            'cwd: "D:\\\\Datos\\\\Mis proyectos\\\\x" · D:/Datos/Mis proyectos/y · C:\\Users\\ana\\AppData · ana@ejemplo.com · pasó a alfa studio y a Beta',
         },
         { archivo: 'notas', texto: `ghp_${'a'.repeat(36)}` },
       ],
@@ -133,6 +134,86 @@ describe('repasarApp (lo que mira pnpm publicar)', () => {
     expect(r.notas).toBe('Ideas: como en otro proyecto (T-9)')
     expect(r.hallazgos.filter((h) => h.frena)).toEqual([])
   })
+})
+
+// T-412: del 2026-12-27 al 2026-12-31 ninguna versión salió. Cuatro guías usaban palabras comunes
+// (en una frase, en una sigla, en una dirección) y había proyectos que se llaman así. Acá, con nombres inventados.
+describe('un proyecto que se llama como una palabra común (T-412)', () => {
+  const COMUNES = ['Mi Faro', 'MI RED', 'Cebra', 'Cloud', 'notas']
+
+  it('es una sola palabra del diccionario, con o sin un «mi» delante', () => {
+    expect(COMUNES.filter(esNombreComun)).toEqual(COMUNES)
+    const propios = ['Alfa Studio', 'Zafirix', 'Mi Zafirix', 'mi-juego', 'Lista de Notas', 'Cebra 2']
+    expect(propios.filter(esNombreComun)).toEqual([])
+  })
+
+  const veces = (texto: string, proyectos: string[]) =>
+    repasar([{ archivo: 'guia.md', texto }], reglasDeRepaso({ proyectos }))[0]?.veces ?? 0
+
+  it('escrita como palabra no cuenta', () => {
+    for (const t of [
+      'Antes de decir «mi faro alumbra de noche»',
+      'Va a saltos al entrar al pueblo, en mi red (placa y procesador)',
+      '[RVO y CEBRA](http://www.ejemplo.com/RVO_and.pdf)',
+      'https://ejemplo.com/when-they-went-to-the-cloud-there-was-nothing',
+      'las notas de la versión',
+    ])
+      expect(veces(t, COMUNES), t).toBe(0)
+  })
+
+  it('escrita como nombre, sí', () => {
+    for (const t of [
+      'pasó en Mi Faro',
+      'lo de MI RED',
+      'como en Cebra',
+      'Cloud: su mapa',
+      'el proyecto Notas',
+    ])
+      expect(veces(t, COMUNES), t).toBe(1)
+  })
+
+  it('un nombre distintivo cuenta escrito de cualquier forma', () => {
+    const t = 'en Zafirix, en zafirix, en ZAFIRIX, en alfa studio y en mi zafirix'
+    expect(veces(t, ['Zafirix', 'Alfa Studio', ...COMUNES])).toBe(5)
+  })
+
+  it('en un mensaje de commit se tapa el nombre y no la palabra', () => {
+    expect(taparProyectos('Mi Faro: como en mi faro', COMUNES)).toBe('otro proyecto: como en mi faro')
+  })
+
+  /** Una app con una guía de la Biblioteca, en una carpeta de proyectos con «Mi Faro» y «Zafirix». */
+  async function conGuia(guia: (raiz: string) => string) {
+    const raiz = await temporal()
+    const repo = join(raiz, 'Iridium')
+    for (const p of ['Iridium', 'Mi Faro', 'Zafirix']) await mkdir(join(raiz, p))
+    spawnSync('git', ['init', '-q'], { cwd: repo })
+    spawnSync('git', ['config', 'user.email', 'ana@ejemplo.com'], { cwd: repo })
+    const fuente = join(raiz, 'fuente')
+    await mkdir(fuente)
+    await writeFile(join(fuente, 'index.js'), '')
+    const app = join(raiz, 'win-unpacked')
+    await mkdir(join(app, 'resources', 'biblioteca', 'juegos'), { recursive: true })
+    await writeFile(join(app, 'resources', 'biblioteca', 'juegos', 'guia.md'), guia(raiz))
+    await asar.createPackage(fuente, join(app, 'resources', 'app.asar'))
+    return repasarApp({ repo, app, notas: 'Versión nueva' }).hallazgos.filter((h) => h.frena)
+  }
+
+  it('la guía que usa la palabra sale; con algo privado de verdad, no', async () => {
+    expect(await conGuia(() => 'Antes de decir «mi faro alumbra de noche»')).toEqual([])
+    const usuario = userInfo().username
+    for (const [tipo, guia] of [
+      ['proyecto', () => 'como en zafirix'],
+      ['proyecto', () => 'como en Mi Faro'],
+      ['carpeta-proyectos', (raiz: string) => `está en ${raiz}\\algo`],
+      ['carpeta-usuario', () => `C:\\Users\\${usuario}\\algo`],
+      ['correo', () => 'escribe a ana@ejemplo.com'],
+      ['clave', () => `ghp_${'a'.repeat(36)}`],
+    ] as const)
+      expect(
+        (await conGuia(guia)).map((h) => `${h.tipo} ${h.archivo}`),
+        tipo,
+      ).toContain(`${tipo} resources/biblioteca/juegos/guia.md`)
+  }, 30_000)
 })
 
 describe('lo que carga Node solo', () => {

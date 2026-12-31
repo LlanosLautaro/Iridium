@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (con el hito 9, `09-lanzamiento.md`; portón aprobado en Q-111) | este archivo |
 
 ## En qué estamos ahora
+2026-12-31, T-412 hecho: el repaso de lo privado ya no toma palabras comunes por nombres de proyectos (D-466) e Iridium avisa si una versión no pudo salir. Falta ver salir la primera de verdad: la publica Iridium sola, unos cinco minutos después de abrirse actualizado. Se comprueba en las versiones del repo en GitHub (una posterior a la 1.19.13), con `noSalio: null` en `release/publicar-resultado.json` o con «Listo:» al final de `release/publicar.log`.
+
 La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (Q-111, 2026-11-02): el módulo está en uso y sigue con la operación del proyecto (hito 10). Con Q-103, la versión de Iridium pasó a su propia sección, Ajustes › Acerca de, al final.
 
 2026-11-04, a pedido del usuario: las copias compartidas se actualizan solas desde GitHub (D-085, CO-I7). Publicada la primera versión (`aca3668`) y probada de punta a punta con `tools/probar-compartida.ts`. Con Q-123 (A): repo privado y la otra persona como colaboradora; la copia avisa si falta iniciar sesión en GitHub. Publicada `c012989` y probada de nuevo.
@@ -39,7 +41,7 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 - [x] Numerar las versiones 1.0.x (T-121, D-182)
 - [x] La lista de cambios de cada versión (T-38, D-192)
 - [x] Tu Iridium instalado como el de la otra PC (CO-I11, D-198; Q-306)
-- [ ] Que las versiones vuelvan a salir a GitHub, y que avise si una no pudo (T-412, chico, sola)
+- [x] Que las versiones vuelvan a salir a GitHub, y que avise si una no pudo (T-412)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -61,6 +63,20 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 | CO-I11 | El Iridium de esta PC instalado, con el instalador de cada armado (Q-304 A, D-198) | hecho, aprobada (Q-306, 2026-11-26: abre instalado, con sus datos, se actualiza y el navegador anda) |
 
 ## Log de iteraciones
+### T-412 — Las versiones vuelven a salir a GitHub (E-173, 2026-12-31)
+**Criterios de aceptación** (escritos antes de construir):
+1. Con un proyecto cuyo nombre es una palabra común («Mi Faro», «Cebra»), una guía de la Biblioteca que la usa como palabra («mi faro», «CEBRA») no frena la publicación.
+2. Un nombre distintivo dentro de una guía frena, igual que la carpeta de proyectos, la del usuario, el correo y una clave.
+3. El repaso sobre la app armada en esta PC, con sus proyectos reales, termina sin nada que frene; con un dato privado agregado en una copia temporal, frena.
+4. El camino completo de publicar, contra un GitHub de mentira, termina bien y dice qué versión y qué archivos salen, sin subir nada a internet.
+5. Con la app abierta, una publicación frenada muestra un solo aviso, en palabras simples, con el motivo y qué hacer, sin nombrar el proyecto ni mostrar lo privado.
+6. Cerrado el aviso, no vuelve para esa versión, tampoco al abrir Iridium de nuevo; con otra versión frenada, aparece otra vez.
+7. El aviso se quita solo cuando una versión sale.
+
+**Hecho:** la causa eran nombres de proyectos que son palabras del diccionario. `core/repaso.ts` los cuenta solo escritos como nombre; el diccionario es aparte del texto que se repasa. Después había otro freno: el repaso del instalador miraba las notas sin descartar las palabras de las dependencias (frenó tres publicaciones); las notas las mira ahora solo el repaso de la app. `publicar.ts` deja cómo terminó y `VigiaPublicar` lo avisa. Si el instalador no se arma, el registro dice por qué.
+**Probado:** los siete criterios, por un evaluador aparte (`docs/evidencia/T-412.md`); Vitest 4096, typecheck, lint y `tests/e2e/t412-no-salio.spec.ts`. El ensayo con lo armado ese día y los proyectos reales diría v1.20.0 con el instalador (503 MB), su `.blockmap` y `latest.yml`.
+**No anduvo:** aplicar la regla nueva también al guardar en la Biblioteca (dejaba pasar un nombre en la ruta de una entrada): ahí sigue la de antes. Armar el instalador desde la copia de un frente: la ruta pasa de 260 letras y Windows no abre un archivo de electron-builder; se ensaya desde la carpeta del proyecto o un clon de ruta corta con el `origin` de GitHub (sin él no se escribe `latest.yml`).
+
 ### Arreglo y registros (2026-11-28)
 - **La publicación sola (D-191) no corría nunca:** cada armado traía `sinGuardar: true`. **Causa:** electron-vite deja `electron.vite.config.<hora>.mjs` en la raíz mientras carga la configuración, y `tools/armado.ts` mira `git status` justo en ese momento. **Arreglo:** el archivo va en `.gitignore`; prueba en `t132-actualizaciones` (falla sin el arreglo). El arreglo anterior del mismo día (Rollup) no alcanzaba: la regla quedaba en «nunca» porque `sinGuardar` era siempre verdadero.
 - **La 1.6.7 no entró al cerrar (12:38):** el instalador no la puso y no quedó rastro. **Registros nuevos:** el cierre se escribe antes de salir (se perdía), la ventanita anota en `registros/ventanita-<día>.log` y, si la versión no entra, qué seguía corriendo desde la carpeta de Iridium; cada armado guarda su log en `release/armados/` (20), `publicar.log` se suma y el registro dice por qué no se publica. Dónde mirar: `herramientas-ia.md` › Registros. La causa del cierre se ve con la próxima versión (Q-334).
