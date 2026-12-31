@@ -11,6 +11,7 @@ import { leerFrentes, nombreDeModulo } from '../core/mapa'
 import { RUTA_NOVEDADES_EN_REPO } from '../core/novedades-framework'
 import { leerPreguntas } from '../core/visor/preguntas'
 import { leerArchivosDiseno } from '../infra/diseno/archivos'
+import { enHilo } from '../infra/hilo-proyectos'
 import { leerFichas } from '../infra/plugins'
 
 async function textoSiExiste(ruta: string): Promise<string | null> {
@@ -156,12 +157,14 @@ async function otrosArchivos(raiz: string, carpeta: string): Promise<{ ruta: str
 
 /**
  * Los avisos del control, o null si el proyecto no pasó al framework (ahí no corre). En una copia en paralelo, `copia`
- * dice su frente y lo que cambió (Q-465).
+ * dice su frente y lo que cambió (Q-465). Corre en un hilo aparte (T-303).
  */
-export async function controlarProyecto(
-  ruta: string,
-  copia?: ArchivosControl['copia'],
-): Promise<Aviso[] | null> {
+export function controlarProyecto(ruta: string, copia?: ArchivosControl['copia']): Promise<Aviso[] | null> {
+  return enHilo('control', [ruta, copia ?? null], () => controlarAca(ruta, copia))
+}
+
+/** Lo mismo, en este hilo. */
+export async function controlarAca(ruta: string, copia?: ArchivosControl['copia']): Promise<Aviso[] | null> {
   if (!tieneFramework(await textoSiExiste(join(ruta, 'docs', 'README.md')))) return null
   return correrControl({ ...(await leerArchivosControl(ruta)), copia: copia ?? null })
 }

@@ -4,13 +4,19 @@
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, statfs } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
+import { clave, leerEncargos, terminado } from '../core/encargos'
 import {
+  type Borrada,
+  borradasDelMes,
+  comoCerrarla,
+  cuantoLibera,
   enGB,
   esDePaso,
   type FichaPapelera,
   hacerLugar,
   idDeAntes,
   idEnPapelera,
+  leerBorradas,
   leerFichaPapelera,
   MAXIMO_NOMBRES,
   PAPELERA_LLENA,
@@ -21,6 +27,7 @@ import {
   venceEn,
 } from '../core/papelera'
 import type { Copia } from '../core/paralelo'
+import { ARCHIVO_ENCARGOS } from './encargos'
 import { escribirAtomico } from './escritura'
 import {
   abrirArchivo,
@@ -43,7 +50,7 @@ import {
   partesDe,
 } from './repetidos'
 
-/** La papelera no tiene lugar y lo que hay es de esta semana: la copia queda como está. */
+/** La papelera no tiene lugar ni borrando lo que se puede borrar solo: la copia queda como está. */
 export class PapeleraLlena extends Error {
   constructor(
     motivo: string,
@@ -119,6 +126,67 @@ async function quitar(fichas: readonly { carpeta: string }[]): Promise<void> {
   for (const f of fichas) {
     await borrarTodo(f.carpeta, { maxRetries: 3, retryDelay: 100 })
     await borrarTodo(`${f.carpeta}.json`)
+  }
+}
+
+// ── Lo que se borra solo para hacer lugar (T-407) ────────────────────────────────────────────────────────────────
+
+const borradasEn = (datos: string): string => join(datos, 'papelera-borradas.json')
+
+/** Lo que se borró solo en el último mes, de todos los proyectos. */
+export const lasBorradas = async (datos: string): Promise<Borrada[]> =>
+  leerBorradas(await readFile(borradasEn(datos), 'utf8').catch(() => ''))
+
+/**
+ * Si una copia de antes es de un encargo abierto, según `encargos.json`. Si no se pudo leer o no se entiende, se cuidan
+ * todas: mejor esperar que borrar una que todavía hace falta.
+ */
+async function losAbiertos(datos: string): Promise<(f: FichaPapelera) => boolean> {
+  const de = (proyecto: string, encargo: string) => `${clave(proyecto)}|${encargo}`
+  try {
+    const texto = await readFile(join(datos, ARCHIVO_ENCARGOS), 'utf8')
+    const hay = new Set(
+      leerEncargos(texto).encargos.flatMap((e) => (terminado(e) ? [] : [de(e.proyecto, e.id)])),
+    )
+    return (f) => f.antes !== undefined && hay.has(de(f.proyecto, f.antes))
+  } catch (e) {
+    const noHay = (e as NodeJS.ErrnoException).code === 'ENOENT'
+    return () => !noHay
+  }
+}
+
+/** Una que se borra para que entre otra. */
+interface Sobra extends FichaPapelera {
+  carpeta: string
+  /** Lo que libera; sin esto, ya había cumplido su mes y no hace falta contarlo. */
+  libera?: number
+}
+
+/** Borra lo que sobra y anota lo que no había vencido, de a una: si se corta, lo ya borrado quedó dicho. */
+async function hacerleLugar(
+  datos: string,
+  sobran: readonly Sobra[],
+  para: Borrada['para'],
+  ahora: number,
+): Promise<void> {
+  const previas = borradasDelMes(await lasBorradas(datos), ahora)
+  const solas: Borrada[] = []
+  for (const f of sobran) {
+    await quitar([f])
+    if (f.libera === undefined) continue
+    solas.push({
+      proyecto: f.proyecto,
+      id: f.id,
+      frente: f.frente,
+      cuando: f.cuando,
+      ...(f.antes ? { antes: f.antes } : {}),
+      borrada: ahora,
+      libero: f.libera,
+      para,
+    })
+    // Sin poder anotarlo, la entrega sigue igual: el lugar ya está hecho.
+    const texto = `${JSON.stringify([...previas, ...solas], null, 2)}\n`
+    await escribirAtomico(borradasEn(datos), texto).catch(() => {})
   }
 }
 
@@ -247,11 +315,10 @@ export async function queCuidar(
 
 interface Lugar extends Encontrados {
   /** Lo que se borra para que entre. */
-  sobran: { carpeta: string }[]
-  entra: boolean
+  sobran: Sobra[]
   /** Los bytes que hay que copiar: lo que no está ya igual. */
   nuevos: number
-  /** Qué puede hacer el usuario, si no entra. */
+  /** No entra: qué puede hacer el usuario. */
   falta?: PapeleraSinLugar
 }
 
@@ -287,7 +354,7 @@ async function buscarLugar(
     // Sin compartir nada ya entra: no hace falta mirar los demás proyectos.
     const vivas = fichas.filter((f) => f.vence > ahora)
     if (vivas.reduce((t, f) => t + f.bytes, 0) + nuevos() <= tope)
-      return { ...hay, sobran: fichas.filter((f) => f.vence <= ahora), entra: true, nuevos: nuevos() }
+      return { ...hay, sobran: fichas.filter((f) => f.vence <= ahora), nuevos: nuevos() }
 
     const proyectos = new Map<string, Guardado>([[deEste, suyo]])
     for (const d of new Set(fichas.map((f) => dirname(f.carpeta))))
@@ -298,7 +365,9 @@ async function buscarLugar(
         partes: partesDe(proyectos.get(dirname(f.carpeta))?.copias.get(f.carpeta) ?? []),
       }))
     let medidas = conPartes()
-    const lugar = () => hacerLugar(medidas, nuevos(), ahora, tope, deVerdad, { comparte: hay.comparte })
+    const abierta = await losAbiertos(datos)
+    const lugar = () =>
+      hacerLugar(medidas, nuevos(), ahora, tope, deVerdad, { comparte: hay.comparte, abierta })
     let r = lugar()
     if (!r.entra || r.sobran.some((f) => f.vence > ahora)) {
       let junto = false
@@ -314,17 +383,22 @@ async function buscarLugar(
         r = lugar()
       }
     }
-    if (r.entra) return { ...hay, ...r, nuevos: nuevos() }
+    if (r.entra) {
+      const libera = cuantoLibera(medidas, r.sobran, hay.comparte)
+      const sobran = r.sobran.map(({ partes: _, ...f }, i) =>
+        f.vence > ahora ? { ...f, libera: libera[i] ?? 0 } : f,
+      )
+      return { ...hay, sobran, nuevos: nuevos() }
+    }
     const falta = queHacerSinLugar(
       medidas,
       nuevos(),
       ahora,
       tope,
-      hay.comparte,
       (f) => join(basename(dirname(f.carpeta)), f.id),
-      otros,
+      { comparte: hay.comparte, abierta, otros, deVerdad },
     )
-    return { ...hay, ...r, nuevos: nuevos(), falta }
+    return { ...hay, sobran: [], nuevos: nuevos(), falta }
   } finally {
     await huellas.guardar()
   }
@@ -378,18 +452,15 @@ async function guardar(
   const id = idEnPapelera(basename(c.carpeta), c.desde)
   const donde = papeleraDe(datos, dirname(c.carpeta))
   const carpeta = join(donde, id)
-  const { sobran, entra, iguales } = await buscarLugar(datos, carpeta, c.carpeta, archivos, {
+  const { sobran, falta, iguales } = await buscarLugar(datos, carpeta, c.carpeta, archivos, {
     ahora,
     tope,
     deVerdad: false,
   })
-  if (!entra)
-    throw new PapeleraLlena(
-      'La papelera está llena con archivos de esta semana. Ábrela y borra lo que no sirva: la copia sigue entera.',
-    )
+  if (falta) throw new PapeleraLlena(comoCerrarla(falta))
   // Lo que comparte con una que sobra se enlaza antes de borrarla.
   const faltan = await enlazarIguales(carpeta, archivos, iguales)
-  await quitar(sobran)
+  await hacerleLugar(datos, sobran, { proyecto: c.proyecto, frente: c.frente }, ahora)
   for (const a of faltan) await enlazarOCopiar(join(c.carpeta, a.relativa), join(carpeta, a.relativa))
   // Se cuenta lo que quedó en la carpeta: un reintento, con la copia ya medio borrada, suma a lo que se guardó antes.
   const estan = await archivosDe(carpeta)
@@ -520,7 +591,8 @@ async function copiarAntes(
   await mkdir(aMedias, { recursive: true })
   // Lo que comparte con una que sobra se enlaza antes de borrarla.
   const faltan = await enlazarIguales(aMedias, archivos, iguales)
-  await quitar(sobran)
+  const para = { proyecto: q.proyecto, frente: q.frente, encargo: q.encargo }
+  await hacerleLugar(datos, sobran, para, ahora)
   for (const a of faltan) await copiarArchivo(join(q.proyecto, a.relativa), join(aMedias, a.relativa))
   const ficha: FichaPapelera = {
     id: basename(carpeta),

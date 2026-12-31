@@ -3,7 +3,6 @@
 // el proyecto, terminarla o descartarla, y `copias.json`. Juntar nunca deja la carpeta del proyecto a medias: lo
 // que puede chocar se junta en la copia (trae lo del proyecto) y el proyecto solo avanza (`--ff-only`).
 // Nunca pasa por una consola: los argumentos van tal cual.
-import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
@@ -22,6 +21,7 @@ import { escribirAtomico, leerDatos } from './escritura'
 import { borrarTodo } from './fs-sin-asar'
 import { idDeCuenta, normalizarRuta } from './numeros'
 import { guardarEnPapelera, type OpcionesPapelera } from './papelera'
+import { execFileAparte } from './programas-aparte'
 
 export const ARCHIVO_COPIAS = 'copias.json'
 /** Los documentos que se juntan sumando (D-248): cada IA agrega al final, nunca pisa lo de la otra. */
@@ -38,7 +38,7 @@ export class SinGit extends Error {}
 /** Corre `git` en la carpeta; no falla por un código distinto de 0. */
 function correr(carpeta: string, args: string[]): Promise<Salida> {
   return new Promise((listo, fallo) => {
-    execFile(
+    execFileAparte(
       'git',
       ['-c', 'core.quotepath=off', '-c', 'color.ui=never', '--no-pager', ...args],
       {

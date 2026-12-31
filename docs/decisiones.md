@@ -366,11 +366,14 @@
 | D-451 | 2026-12-30 | Biblioteca | PL-I30 | Lo que salió con Publicar le gana siempre a las entradas del repositorio | vigente |
 | D-452 | 2026-12-30 | Biblioteca | PL-I30 | Al publicar la Biblioteca, la duda frena; al guardar, no | vigente |
 | D-453 | 2026-12-30 | En paralelo | PA-I21 | Lo que un paso espera se decide con una sola regla, y lo que no se puede comprobar se dice así | vigente |
+| D-454 | 2026-12-30 | Plugins | T-303 | Lo pesado no corre en el proceso principal: git, las tarjetas y el control van en hilos aparte | vigente |
 | D-455 | 2026-12-30 | Biblioteca | PL-I30 | Una palabra que la biblioteca ya usa no cuenta como clave al guardar; al publicar, la duda sigue frenando | vigente |
 | D-456 | 2026-12-30 | Biblioteca | PL-I25 | Dos entradas de la Biblioteca se parecen por todo lo que dicen su título y su resumen, no por el título solo | vigente |
 | D-457 | 2026-12-30 | Preguntas | 10 | Una pregunta se arma con piezas de una colección compartida en la Biblioteca, y lo que hay que mirar se ve en ella | vigente |
 | D-458 | 2026-12-30 | En paralelo | PA-I21 | Lo que Iridium podría hacer solo se pregunta en el chat, sin pantalla propia | vigente |
 | D-463 | 2026-12-31 | Biblioteca | PL-I31 | Los estilos de la Biblioteca se mencionan en el chat como referencia, no se piden | vigente |
+| D-459 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
+| D-461 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 
 ---
 
@@ -8086,6 +8089,25 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Un cambio en cómo se escribe lo que se espera se hace en esa función, con su caso en `tests/e124-motivos.test.ts`, y en `formatos/ruta.md`. Repartir solo no puede tomar un paso en duda.
 
+## D-454 — Lo pesado no corre en el proceso principal: git, las tarjetas y el control van en hilos aparte
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Plugins
+- **Hito o paso:** T-303
+- **Estado:** vigente
+
+**Contexto:** Un plugin con zoom y arrastre se sentía muy lento con varias IA trabajando. Medido con `tools/medir-plugin.ts`: el proceso principal, que reparte la rueda, los clics y los pedidos de `$`, se trababa de 3,1 a 4,3 s de cada 10, con esperas de hasta 0,9 s. Lo causaban lanzar `git` (Windows traba al hilo que lanza un programa), el control de cada proyecto que cambiaba, y volver a leer todos los documentos del proyecto abierto cuando cambiaba uno, con una forma lenta de comparar nombres.
+
+**Opciones consideradas:**
+1. Hilos aparte dentro de Iridium (elegida): no cambia qué se lee ni cuándo; si un hilo se cae, las lecturas se hacen como antes y queda en el registro
+2. Leer menos seguido: baja la frecuencia de los tirones, no su largo, y la lista llega más tarde
+3. Un proceso aparte: aísla más, pero ocupa bastante más memoria para lo mismo
+
+**Decisión:** `git` se lanza con `execFileAparte` (`infra/programas-aparte.ts`); las tarjetas y el control corren en `main/hilo-proyectos.ts`; el índice de documentos relee solo el que cambió; y los nombres se comparan con `compartido/orden.ts`.
+
+**Motivo:** Es lo que hacía esperar a toda la ventana, no solo a los plugins. Los permisos y el encierro de los plugins no cambian.
+
+**Consecuencias:** Código nuevo que corra `git` seguido usa `execFileAparte`, y uno que recorra documentos enteros va al hilo. Un programa que ya se pidió no se repite si el hilo se cae: falla y se avisa. Lo cuida `tests/t303-plugins-fluidos.test.ts`; los tiempos se miran con `tools/medir-plugin.ts`.
 ## D-455 — Una palabra que la biblioteca ya usa no cuenta como clave al guardar; al publicar, la duda sigue frenando
 
 - **Fecha:** 2026-12-30
@@ -8180,3 +8202,42 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo pidió el usuario: la IA los tiene a mano y qué hacer con ellos sale de lo que él escriba.
 
 **Consecuencias:** Una prueba cuida que el texto de una mención no lleve una orden. Citar una entrada entera sigue igual: ahí sí se pide leerla, porque se quiere hablar de ella. Un catálogo nuevo con muestras vivas trae la mención sin nada más.
+## D-459 — La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Frentes
+- **Hito o paso:** 10 (T-407)
+- **Estado:** vigente
+
+**Contexto:** D-409 y D-439 no dejaban borrar nada de menos de una semana. Con copias de seguridad grandes, los 20 GB se llenaron en días: un encargo se frenó, otros diez quedaron detrás y el usuario tenía que borrar 48 copias a mano o esperar cinco días. Pidió que se vacíe sola (T-407).
+
+**Opciones consideradas:**
+1. Seguir esperando la semana y avisar mejor: no se pierde nada reciente, pero todo queda parado hasta que el usuario borre
+2. Borrar solo lo más viejo sin límites: nunca se frena, pero puede dejar a un encargo abierto o a un proyecto sin vuelta atrás
+3. Borrar solo lo más viejo, las justas, cuidando lo reciente y lo abierto (elegida)
+
+**Decisión:** Cuando falta lugar, para un encargo o al cerrar una copia, Iridium junta lo repetido y borra en este orden hasta que entre: lo vencido, lo de más de una semana y las copias de antes de un encargo de menos de una semana. Nunca borra solas las 3 últimas de cada proyecto (3 copias de antes y, aparte, 3 de lo que quedó al cerrar) ni las de encargos abiertos. Lo que quedó al cerrar una copia conserva su semana. Si ni así entra, no borra nada, avisa al usuario con cuántos encargos frena y le pide solo lo que hace falta.
+
+**Motivo:** Una copia de antes solo sirve para volver atrás, y las que más se usan son las últimas; lo que quedó al cerrar puede ser trabajo que nadie entregó. Con 3, un proyecto con el que se trabaja a diario conserva varias vueltas atrás y no llena la papelera él solo.
+
+**Consecuencias:** Cambia el plazo de una semana de D-409 y D-439; siguen iguales los 20 GB, los 30 días y los enlaces duros. Las 3 últimas se cuidan también pasada la semana, hasta cumplir su mes. Lo borrado queda anotado un mes en `papelera-borradas.json` y se ve en Frentes › Ahora; lo que solo cumplió su mes no se anota. Si no se puede leer `encargos.json`, se cuidan todas las copias de antes.
+
+## D-461 — La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Frentes
+- **Hito o paso:** 10 (T-407)
+- **Estado:** vigente
+
+**Contexto:** D-409 y D-439 no dejaban borrar nada de menos de una semana. Con copias de seguridad grandes, los 20 GB se llenaron en días: un encargo se frenó, otros diez quedaron detrás y el usuario tenía que borrar 48 copias a mano o esperar cinco días. Pidió que se vacíe sola (T-407).
+
+**Opciones consideradas:**
+1. Seguir esperando la semana y avisar mejor: no se pierde nada reciente, pero todo queda parado hasta que el usuario borre
+2. Borrar solo lo más viejo sin límites: nunca se frena, pero puede dejar a un encargo abierto o a un proyecto sin vuelta atrás
+3. Borrar solo lo más viejo, las justas, cuidando lo reciente y lo abierto (elegida)
+
+**Decisión:** Cuando falta lugar, para un encargo o al cerrar una copia, Iridium junta lo repetido y borra en este orden hasta que entre: lo vencido, lo de más de una semana y las copias de antes de un encargo de menos de una semana. Nunca borra solas las 3 últimas de cada proyecto (3 copias de antes y, aparte, 3 de lo que quedó al cerrar) ni las de encargos abiertos. Lo que quedó al cerrar una copia conserva su semana. Si ni así entra, no borra nada, avisa al usuario con cuántos encargos frena y le pide solo lo que hace falta.
+
+**Motivo:** Una copia de antes solo sirve para volver atrás, y las que más se usan son las últimas; lo que quedó al cerrar puede ser trabajo que nadie entregó. Con 3, un proyecto con el que se trabaja a diario conserva varias vueltas atrás y no llena la papelera él solo.
+
+**Consecuencias:** Cambia el plazo de una semana de D-409 y D-439; siguen iguales los 20 GB, los 30 días y los enlaces duros. Las 3 últimas se cuidan también pasada la semana, hasta cumplir su mes. Lo borrado queda anotado un mes en `papelera-borradas.json` y se ve en Frentes › Ahora; lo que solo cumplió su mes no se anota. Si no se puede leer `encargos.json`, se cuidan todas las copias de antes.
