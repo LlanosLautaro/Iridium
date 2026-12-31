@@ -36,7 +36,7 @@ import {
 import { leerIndice } from '../core/diseno/indice'
 import { frenteDeEstado, nombreDeModulo } from '../core/mapa'
 import { leerTipo } from '../core/pendientes'
-import { armarRespuestaDe, borradorDeRespuesta, partesDelContexto } from '../core/responder'
+import { armarRespuestaDe, borradorDeRespuesta, partesDelContexto, textosConScripts } from '../core/responder'
 import { sinApilar } from '../core/salud'
 import { esRutaDeDocumento } from '../core/visor/documentos'
 import type { PreguntaLeida } from '../core/visor/preguntas'
@@ -174,7 +174,7 @@ export class Pendientes {
       opciones: q.opciones,
       puntos,
       puntosHtml: puntos.map((punto) => d.enLinea(punto, documento)),
-      scripts: scriptsCitados(d, [texto, ...puntos], documento, q.codigo),
+      scripts: scriptsCitados(d, textosConScripts(q), documento, q.codigo),
       seDecide,
       citado: citadoDe(
         d,
@@ -312,8 +312,8 @@ function ajustar(b: Borrador, puntos: number): Borrador {
 }
 
 /**
- * Los scripts de `docs/scripts.md` (con su Ejecutar o Abrir) que citan el contexto y las casillas, en el orden en que
- * aparecen y sin repetir, para correrlos desde la pregunta (T-169). Una sección de scripts.md que no es un script, no.
+ * Los scripts de `docs/scripts.md` (con su Ejecutar o Abrir) que cita la pregunta, en el orden en que aparecen y sin
+ * repetir, para correrlos desde ella (T-169, T-400). Una sección de scripts.md que no es un script, no.
  */
 function scriptsCitados(
   d: DocumentosProyecto,

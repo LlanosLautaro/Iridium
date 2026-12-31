@@ -2211,8 +2211,9 @@ Hoy, si una pestaña espera algo y además tiene cosas sin leer, gana el puntito
 Hecho el 2026-12-31: en las pestañas del chat, la que trabaja o espera lleva siempre su ícono; el puntito queda solo para la que ya no hace nada y tiene algo sin leer. Que además hay algo nuevo lo dice al pasar el mouse, y no se cierra sin leerlo. Llega con la próxima versión. Informe: `evidencia/T-399.md`.
 
 ## T-400 — Un script nombrado, siempre con su botón
-Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
+Estado: hecho · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo contaste en el chat el 2026-12-30: la IA nombra un script y tienes que ir a buscarlo a Scripts. El botón ya existe (T-169), pero sale solo si la IA lo escribe de una forma exacta: en un proyecto, 3 de las 22 preguntas que nombran uno quedaron sin él, y el control no avisa. Leer también las otras formas en que lo escribe, y que el control marque un script que no se reconoce y una sección citada que no existe. Lo medido, en `modulos/preguntas/propuesta-todo-a-mano.md`.
+Hecho el 2026-12-30: el botón sale con todas las formas en que la IA lo escribía, y si nombra uno que no existe, Iridium se lo dice para que lo corrija.
 
 ## T-401 — Cada pregunta trae lo que hace falta
 Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332

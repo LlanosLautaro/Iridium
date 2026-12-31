@@ -110,6 +110,30 @@ describe('Pendientes', () => {
     expect((await leer()).find((p) => p.codigo === 'Q-7')?.scripts).toEqual([])
   })
 
+  it.each([
+    ['«Ver la salida» (`scripts.md`)', true],
+    ['Scripts › Ver la salida (`docs/scripts.md`)', true],
+    ['Scripts › «Ver la salida»', true],
+    ['`scripts.md` › «ver la salida»', true],
+    ['quiero ver la salida de siempre', false],
+    ['Scripts › Ver la salida vieja', false],
+    ['Scripts › «Notas»', false],
+  ])('el botón del script nombrado como %s: %s (T-400)', async (cita, sale) => {
+    await escribir(
+      'docs/scripts.md',
+      '# Scripts\n\n## Notas\nNada.\n\n## Ver la salida\n**Abrir:** `salida`\n',
+    )
+    for (const cuerpo of [
+      `  Contexto: mira ${cita}.`,
+      `  Decide: si alcanza con ${cita}.`,
+      `  - [ ] Con ${cita}.`,
+    ]) {
+      await escribir('docs/estado.md', `## Preguntas abiertas\n- **Q-9 — Mira**\n  Tipo: prueba\n${cuerpo}\n`)
+      const q9 = (await leer()).find((p) => p.codigo === 'Q-9')
+      expect(q9?.scripts.map((s) => s.nombre)).toEqual(sale ? ['Ver la salida'] : [])
+    }
+  })
+
   it('responder escribe respuestas/Q-n.md con el formato de la guía y pasa a «respondida» (H-10)', async () => {
     const q7 = (await leer()).find((p) => p.codigo === 'Q-7')
     const r = await pendientes.responder(carpeta, {
