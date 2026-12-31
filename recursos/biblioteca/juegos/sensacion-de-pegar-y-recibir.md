@@ -151,6 +151,7 @@ Los valores de *DOOM* salen de [st_stuff.c](https://github.com/id-Software/DOOM/
 | *DOOM*, quien juega | Nada: solo empuja | — |
 | *Sonic* (1991) | Sale despedido sin control hasta tocar el suelo | Lo que dure el vuelo ([reconstrucción](https://github.com/sonicretro/s1disasm/blob/master/_incObj/01%20Sonic.asm)) |
 | *SuperTuxKart* (carreras), una explosión | El auto vuela y no se maneja | 1,5 s; la mitad si no fue directa ([configuración](https://github.com/supertuxkart/stk-code/blob/master/data/kart_characteristics.xml) y [programa](https://github.com/supertuxkart/stk-code/blob/master/src/karts/explosion_animation.cpp)) |
+| *The Last of Us* (acción) | Cada balazo recibido mueve el cuerpo entero, y no se maneja mientras tanto. Lo que más afectó a los jugadores [fue perder el control](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf), no el daño (**equipo**) | «Unos momentos»: no lo publica |
 | *Creed: Rise to Glory* (boxeo, realidad virtual) | Tras un golpe duro, los brazos del personaje responden peor | No lo publica ([**equipo**, Survios](https://www.tomshardware.com/news/survios-vr-phantom-melee-technology,36678.html)) |
 
 **Deducción:** quitar control es el castigo más caro. Que se vea venir, que dure menos que la paciencia (bajo 0,5 s para un golpe común) y que no se pueda encadenar hasta morir.
