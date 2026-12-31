@@ -379,6 +379,7 @@
 | D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 | D-466 | 2026-12-31 | Compartir | T-412 | Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre | vigente |
 | D-467 | 2026-12-31 | Frentes | 10 (T-429) | De un encargo abierto se cuidan la primera copia y las 2 últimas, y el freno por la papelera se recuerda | vigente |
+| D-469 | 2026-12-31 | Frentes | 10 (T-431) | Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma | vigente |
 
 ---
 
@@ -8346,3 +8347,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** La primera sirve para deshacer el encargo entero y las últimas, para volver un paso atrás; las del medio casi no se usan. Cada copia guarda solo lo que pisó esa entrega, así que una del medio puede tener el único original de un archivo: por eso pasa a la primera. Un solo aviso de madrugada se pierde entre los demás.
 
 **Consecuencias:** Ajusta D-459; siguen iguales los 20 GB, las 3 últimas de cada proyecto, la semana de lo que quedó al cerrar una copia y, si no se puede leer `encargos.json`, cuidar todas. La primera copia puede sumar archivos que el encargo creó después, no solo los que ya estaban. Ya no se puede volver a cualquier entrega del medio de un encargo abierto. El celular recibe este aviso como «te espera», sin actualizar su app.
+
+## D-469 — Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Frentes
+- **Hito o paso:** 10 (T-431)
+- **Estado:** vigente
+
+**Contexto:** Un encargo de un juego nombró en `cambia` dos carpetas de versiones armadas, y se copiaron 10,9 GB antes de cada turno, diez veces. D-464 ya permitía decir en `arma` lo que se vuelve a armar, pero nadie se lo recordaba a la IA.
+
+**Opciones consideradas:**
+1. Excluir solas las carpetas con nombre de versión armada: no depende de nadie, pero puede dejar sin copia algo que nadie rehace, como la única copia de una versión publicada
+2. Subir el tope de la papelera: no resuelve que se copie lo que no hace falta
+3. Avisar qué carpeta es y cuánto pesa, y que decida la IA, que sabe si se rehace (elegida)
+
+**Decisión:** Se avisa de una carpeta que git ignora, no está en `arma` y pesa desde 1/40 del tope (unos 500 MB). Al chat del proyecto, cada vez que deja o cambia el encargo; a la IA del frente, al recibir la carpeta o si la frena la papelera, una vez por carpeta. De lo que se entrega solo se avisa al dar la carpeta, con lo que pisa. Pasar algo a `arma` con el encargo trabajando vale desde el próximo turno, desde el chat o al pedirlo, aunque otro encargo en marcha ya cambiara lo mismo. Con la papelera al 80 % de su tope, Frentes › Ahora dice qué encargo ocupa más.
+
+**Motivo:** Por el nombre o el peso no se sabe si alguien puede rehacer una carpeta, y perderla es peor que copiarla de más. Al frente se le dice una vez porque, si se repite en cada turno, terminaría pasando a `arma` trabajo de verdad.
+
+**Consecuencias:** Completa D-464. Si la IA no hace caso, se sigue copiando y vale la limpieza de D-459 y D-467. Los niveles no cuentan en el peso avisado, porque se copian siempre. Al cambiar un encargo, `arma` reemplaza la lista que había, y lo que pasa de `cambia` sigue también ahí: si sale de `arma`, vuelve a copiarse.
