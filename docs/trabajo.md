@@ -1669,9 +1669,10 @@ También el texto de las ideas de la IA (ronda 7, T-316): se ven las comillas in
 Hecho el 2026-12-22: la nota, el texto de la IA, su recomendación y los comentarios se leen con su formato; las marcas aparecen solo en el párrafo donde escribes. Con la idea abierta, el título sale una sola vez, en la nota, donde se edita. Leer no cambia el archivo.
 
 ## T-313 — Que los enlaces muestren su nombre y no su dirección
-Estado: pendiente · Idea: IA · Fecha: 2026-12-22 · Frente: Enlaces · Origen: T-308
+Estado: hecho · Idea: IA · Fecha: 2026-12-22 · Frente: Enlaces · Origen: T-308
 Evaluada el 2026-12-22: chica, del frente Enlaces. Los 183 que llegaron del plugin no tienen título, porque Iridium solo lo busca al anotar uno nuevo: la lista son direcciones y hay que abrir cada una para saber qué es. Haría falta pedirle el título a cada sitio, de a pocos y una sola vez, al abrir Enlaces; el que no lo da queda como está. Va sola.
 Recomendación: aprobar — es lo que más cuesta al mirar la lista, y no gasta uso de la IA: solo entra una vez a cada sitio que ya guardaste.
+Hecho el 2026-12-30: al abrir Enlaces, los que no tienen nombre lo van mostrando solos, de a pocos y sin que la lista se mueva bajo el mouse. El sitio que no lo da queda con su dirección y no se le vuelve a pedir; sin internet, se prueba la próxima vez que entres. Lo que escribiste tú no cambia, y no gasta uso de la IA.
 
 ## T-315 — Volver a mirar el uso continuo de la PC
 Estado: nueva · Idea: IA · Fecha: 2026-12-22 · Origen: T-276
@@ -2069,6 +2070,7 @@ El 2026-12-28 (PL-I25, E-83) las IA de tus proyectos ya la editan con el conecto
 El mismo día (PL-I26, E-87) la lista se pone al día sola cuando una IA cambia algo, y el chat de la Biblioteca dice que se lo puedes pedir ahí.
 El 2026-12-30 (PL-I29, E-112) la sección muestra los cambios y las versiones de cada entrada, y todo se deshace. Falta el zip con Publicar (E-113).
 El mismo día (PL-I30, E-113) quedó Publicar: con tu clic la biblioteca sale a internet y las demás copias se ponen al día solas. Falta tu primer Publicar (Q-592) y, después, sacar del repositorio las entradas que trae la app.
+Tu primer Publicar, hecho el 2026-12-30 (Q-592), también en tu otra PC. Queda sacar del repositorio las entradas que trae la app.
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
 Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
@@ -2218,3 +2220,22 @@ Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pe
 ## T-402 — Un solo visor para ver en grande
 Estado: en curso · Frente: Pulido · Fecha: 2026-12-30 · Origen: el chat del 2026-12-30
 Lo pediste en el chat el 2026-12-30: hay muchos componentes que muestran una imagen y hacen lo mismo, verla grande al tocarla, rehechos en distintos lugares. Que haya uno solo, con lo mejor de cada uno: acercar con la rueda y arrastrar, maximizar, pasar con ← y → cuando hay varias, Esc o un clic afuera para cerrar, y que el foco vuelva. Sirve para una imagen o una maqueta viva y queda listo para un video o un modelo 3D (T-401).
+En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). La diseña E-161, con maquetas para aprobar.
+
+## T-405 — El evaluador de fondo no queda vacío
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
+Al abrir una conversación guardada, un subagente que trabajó de fondo (el evaluador casi siempre) sale solo con su nombre: ni lo que dijo, ni sus pasos, ni su respuesta. Claude Code guarda su final en un aviso aparte y no en el resultado de la herramienta, que es lo único que lee Iridium.
+
+## T-407 — La papelera llena se vacía sola
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes
+Qué pasó: el 30 de diciembre de 2026 la papelera se quedó sin lugar para la copia de seguridad que se guarda antes de que un encargo cambie el proyecto. Ese encargo se frenó y otros diez quedaron en la cola detrás, directamente o en cadena. Nada avanzaba, y el usuario se enteró porque preguntó. Para seguir hay que borrar a mano las 48 copias más viejas, o esperar hasta el 4 de enero.
+
+Qué tendría que cambiar: que cuando falte lugar, Iridium borre solo las copias más viejas, las justas para que entre la nueva, y el encargo siga sin esperar al usuario.
+
+Propuesta de la IA para que sea seguro: conservar siempre las copias más recientes de cada proyecto y las de encargos abiertos, y dejar dicho en Frentes qué se borró y cuándo. Si aun así no entra, avisar enseguida al usuario, con cuántos encargos están frenados por eso.
+
+También ayudaría que un encargo frenado por la papelera no figure como «trabajando», sino como frenado.
+
+## T-408 — Una corrida de pruebas colgada no frena todo
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30
+El 2026-12-30 una corrida de E-145 retuvo el turno de las pruebas más de diez horas (13:12 a 23:40) y nueve encargos quedaron esperándola como «trabajando», sin aviso. El guion de su evaluador (`tools/salida/ev-app.ts`) abrió la app de prueba por segunda vez, no vio la tarjeta en 60 segundos y no cerró esa segunda app: node la esperó para siempre. La salida no cambió desde las 13:15. Tiene que quedar: que Iridium note una corrida que no avanza (sin salida nueva por mucho tiempo, sin confundirla con una prueba lenta), la corte con todo lo que abrió, libere el turno, se lo diga al encargo y le avise al usuario; y que Frentes muestre desde cuándo corre. Al evaluador, que sus guiones cierren también la app que no terminó de abrir y tengan un tope de tiempo.
