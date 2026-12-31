@@ -277,6 +277,15 @@ describe('con repositorios y copias de verdad', { timeout: 90_000 }, () => {
     expect(existsSync(join(c, 'pesados/juego/pak'))).toBe(false)
   })
 
+  it('si trae una parte de lo que se arma, la recibe al empezar y lo armado no vuelve', async () => {
+    const c = await encargar('armas', { trae: ['pesados/juego/a.bin'], arma: ['pesados/juego'] })
+    expect(await leer(c, 'pesados/juego/a.bin')).toBe('a del proyecto')
+    await turno(c, 'pedir')
+    await escribir(alfa, 'pesados/juego/a.bin', 'armada')
+    expect((await turno(c, 'soltar')).texto).toContain('queda solo ahí')
+    expect(await leer(c, 'pesados/juego/a.bin')).toBe('a del proyecto')
+  })
+
   it('una carpeta nombrada en `borra` se rechaza y no queda anotada', async () => {
     const c = await encargar('armas', ENTREGA)
     await escribir(c, 'pesados/juego/a.bin', 'nueva')

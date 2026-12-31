@@ -1893,7 +1893,9 @@ export class Encargos {
     const abierto = vivos(await this.leer(), q)[0]
     if (abierto) return no(this.sigueAbierto(abierto))
     const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null
-    const t = c ? await traer({ ...queLleva(e), copia: c.carpeta, trae: e.trae }, e.huellas) : null
+    // Una parte de lo que se arma puede traerse al empezar, si la pide; lo que quedó armado no vuelve.
+    const trae = e.trae.filter((r) => !e.arma?.some((a) => estaEn(r, a)))
+    const t = c ? await traer({ ...queLleva(e), copia: c.carpeta, trae }, e.huellas) : null
     if (c) await this.d.paralelo.antesDeTurno(c.carpeta)
     const falta = await this.intentar((x) => soltar(x, q, 'todo', this.ahora(), t?.huellas))
     if (falta) return no(falta.join('. '))
