@@ -27,8 +27,12 @@ import {
 } from '@anthropic-ai/claude-agent-sdk'
 import {
   type AgenteTrabajo,
+  cerrarVuelta,
   esPedidoDeEvaluador,
+  type GastoAgente,
+  gastoConVueltas,
   type PasoAgente,
+  sinLoUltimoQueDijo,
   sumarPasos,
 } from '../../compartido/agentes'
 import {
@@ -832,8 +836,14 @@ function agenteLanzado(
     ? { de: 'Claude' as const, dice: null, respuesta: null }
     : undefined
   const guardado = agentes?.get(id)
-  if (guardado) return evaluador && !guardado.evaluador ? { ...guardado, evaluador } : guardado
   const tipo = (entrada as { subagent_type?: unknown } | null)?.subagent_type
+  if (guardado)
+    return {
+      ...guardado,
+      // De uno de fondo, Claude Code no guarda el tipo en el resultado (T-405): sale de lo que pidió la IA.
+      tipo: guardado.tipo ?? (typeof tipo === 'string' && tipo !== '' ? tipo : null),
+      ...(evaluador && !guardado.evaluador ? { evaluador } : {}),
+    }
   return {
     id,
     tipo: typeof tipo === 'string' && tipo !== '' ? tipo : null,
@@ -912,6 +922,19 @@ function conRespuesta(a: AgenteTrabajo, respuesta: string | null): AgenteTrabajo
   return a.evaluador && respuesta ? { ...a, evaluador: { ...a.evaluador, respuesta } } : a
 }
 
+/**
+ * La respuesta de uno de fondo que terminó: lo que dijo después de su última herramienta. Si no llegó, lo que trae el
+ * aviso, cuando es su informe (`summary_is_report`; si no, es una frase de Claude Code en inglés).
+ */
+function respuestaDelAviso(a: AgenteTrabajo, m: { summary?: string }): string | null {
+  const dijo = a.pasos
+    .slice(sinLoUltimoQueDijo(a.pasos).length)
+    .flatMap((p) => p.dice ?? [])
+    .at(-1)
+  const informe = (m as { summary_is_report?: unknown }).summary_is_report === true ? m.summary?.trim() : null
+  return dijo ?? (informe || null)
+}
+
 /** El evaluador con lo primero que dijo (qué va a hacer), si todavía no lo tenía (D-358). */
 export function conLoQueDice(a: AgenteTrabajo, contenido: unknown): AgenteTrabajo {
   if (!a.evaluador || a.evaluador.dice !== null) return a
@@ -927,12 +950,68 @@ export class AgentesEnVivo {
   private readonly porId = new Map<string, AgenteTrabajo>()
   /** El id de la tarea de Claude Code (`task_id`) de cada subagente, por el de su herramienta. */
   private readonly porTarea = new Map<string, string>()
+  /** Lo que llevaba gastado cada uno al terminar su vuelta anterior, si la IA lo volvió a llamar (T-405). */
+  private readonly antes = new Map<string, GastoAgente & { cuando: number | null }>()
+  /** Cuándo terminó cada uno. */
+  private readonly fin = new Map<string, number | null>()
 
-  constructor(private readonly carpeta: string) {}
+  constructor(
+    private readonly carpeta: string,
+    private readonly ahora: () => number = Date.now,
+  ) {}
 
   /** La IA lanzó un subagente: desde ahora se sigue. */
   lanzado(a: AgenteTrabajo): void {
     this.porId.set(a.id, a)
+  }
+
+  /**
+   * Si arranca un subagente que esta sesión no lanzó (T-405): la IA volvió a llamar a uno de un turno anterior, que se
+   * trae de lo guardado con `recordar`.
+   */
+  desconocido(m: SDKMessage): boolean {
+    return (
+      m.type === 'system' &&
+      m.subtype === 'task_started' &&
+      m.task_type === 'local_agent' &&
+      this.idDe(m.tool_use_id, m.task_id) === null &&
+      // Uno recién lanzado, o uno que lanzó otro subagente: no está en lo guardado de esta conversación.
+      m.parent_task_id === undefined
+    )
+  }
+
+  /** Los subagentes que ya estaban en la conversación, como quedaron. */
+  recordar(guardados: Iterable<AgenteGuardado>): void {
+    for (const { agentId, vueltas, ...a } of guardados) {
+      if (!agentId || this.porId.has(a.id)) continue
+      this.porId.set(a.id, a)
+      this.porTarea.set(agentId, a.id)
+      this.fin.set(a.id, vueltas.at(-1)?.hasta ?? null)
+    }
+  }
+
+  /** La IA lo volvió a llamar: su respuesta de antes queda en su lugar y sigue trabajando (T-405). */
+  private retomado(id: string): AgenteTrabajo[] {
+    const a = this.porId.get(id)
+    if (!a || a.estado === 'trabajando') return []
+    this.antes.set(id, {
+      usos: a.usos,
+      tokens: a.tokens,
+      duracionMs: a.duracionMs,
+      cuando: this.fin.get(id) ?? null,
+    })
+    return this.cambiar(id, ({ sinFinal: _, ...x }) => ({ ...cerrarVuelta(x), estado: 'trabajando' }))
+  }
+
+  private gasto(
+    id: string,
+    u: { tool_uses: number; total_tokens: number; duration_ms: number },
+  ): GastoAgente {
+    return gastoConVueltas(
+      this.antes.get(id) ?? null,
+      { usos: u.tool_uses, tokens: u.total_tokens, duracionMs: u.duration_ms },
+      this.ahora(),
+    )
   }
 
   /** El id de la herramienta de una tarea, si es de un subagente que se sigue. */
@@ -967,6 +1046,7 @@ export class AgentesEnVivo {
         (x) => x.type === 'tool_result' && this.idDe(x.tool_use_id, null),
       )
       if (!b?.tool_use_id) return []
+      this.fin.set(b.tool_use_id, this.ahora())
       return this.cambiar(b.tool_use_id, (a) => ({
         ...conRespuesta(a, r.respuesta),
         estado: b.is_error ? 'fallo' : r.estado,
@@ -980,28 +1060,24 @@ export class AgentesEnVivo {
     if (m.subtype === 'task_started') {
       if (typeof m.tool_use_id === 'string' && this.porId.has(m.tool_use_id))
         this.porTarea.set(m.task_id, m.tool_use_id)
-      return []
+      const id = this.idDe(m.tool_use_id, m.task_id)
+      return id ? this.retomado(id) : []
     }
     if (m.subtype === 'task_progress') {
       const id = this.idDe(m.tool_use_id, m.task_id)
       if (!id) return []
-      return this.cambiar(id, (a) => ({
-        ...a,
-        usos: m.usage.tool_uses,
-        tokens: m.usage.total_tokens,
-        duracionMs: m.usage.duration_ms,
-      }))
+      return this.cambiar(id, (a) => ({ ...a, ...this.gasto(id, m.usage) }))
     }
     if (m.subtype === 'task_notification') {
       const id = this.idDe(m.tool_use_id, m.task_id)
       if (!id) return []
       const estado = m.status === 'completed' ? 'listo' : m.status === 'failed' ? 'fallo' : 'detenido'
+      this.fin.set(id, this.ahora())
       return this.cambiar(id, (a) => ({
-        ...a,
+        // Uno de fondo no trae su respuesta en el resultado de la herramienta (T-405): es lo último que dijo.
+        ...(estado === 'listo' && !a.evaluador?.respuesta ? conRespuesta(a, respuestaDelAviso(a, m)) : a),
         estado,
-        ...(m.usage
-          ? { usos: m.usage.tool_uses, tokens: m.usage.total_tokens, duracionMs: m.usage.duration_ms }
-          : {}),
+        ...(m.usage ? this.gasto(id, m.usage) : {}),
       }))
     }
     if (m.subtype === 'task_updated') {
@@ -1073,8 +1149,9 @@ export function esTextoSinSesion(mensaje: unknown): boolean {
 }
 
 /** Cuándo se mandó un mensaje guardado (R-227): Claude Code lo escribe y el SDK lo devuelve, aunque no lo declare. */
-const horaGuardada = (m: SessionMessage): number | null => {
-  const { timestamp } = m as { timestamp?: unknown }
+const horaGuardada = (m: SessionMessage): number | null => horaDe((m as { timestamp?: unknown }).timestamp)
+
+function horaDe(timestamp: unknown): number | null {
   const cuando = typeof timestamp === 'string' ? Date.parse(timestamp) : Number.NaN
   return Number.isNaN(cuando) ? null : cuando
 }
@@ -1106,67 +1183,275 @@ export function mensajesDeHistorial(
 
 /**
  * Lo que se habló antes de que la conversación se resumiera (PA-I20): Claude Code devuelve solo desde el resumen, pero en
- * su archivo está todo. Vuelve hacia atrás por la cadena de mensajes, así no entra una rama abandonada.
+ * su archivo está todo. Vuelve hacia atrás por la cadena de mensajes, así no entra una rama abandonada. Al resumir,
+ * Claude Code conserva los últimos mensajes y los devuelve debajo del resumen: acá van en su lugar, antes (T-406), así
+ * que del historial hay que sacarlos (`conversacionEntera`).
  */
 export function antesDelResumen(jsonl: string, historial: readonly SessionMessage[]): SessionMessage[] {
   const primero = historial[0]?.uuid
   if (!primero || !jsonl.includes('compact_boundary')) return []
   type Linea = {
     type?: unknown
+    subtype?: unknown
     uuid?: unknown
     parentUuid?: unknown
     logicalParentUuid?: unknown
     isMeta?: unknown
     isSidechain?: unknown
+    timestamp?: unknown
+    message?: { id?: unknown; content?: unknown } | null
+    attachment?: {
+      type?: unknown
+      prompt?: unknown
+      source_uuid?: unknown
+      timestamp?: unknown
+      isMeta?: unknown
+    } | null
+    compactMetadata?: { preservedSegment?: { anchorUuid?: unknown; tailUuid?: unknown } | null } | null
   }
   const lineas = new Map<string, Linea>()
+  // Una respuesta de la IA son varias líneas, una por parte, con el mismo id de mensaje.
+  const respuestas = new Map<string, Linea[]>()
+  // Por el último mensaje que conservó cada resumen, el resumen.
+  const resumenes = new Map<string, string>()
   for (const linea of jsonl.split('\n')) {
+    let l: Linea
     try {
-      const l = JSON.parse(linea) as Linea
-      if (typeof l.uuid === 'string') lineas.set(l.uuid, l)
+      l = JSON.parse(linea) as Linea
     } catch {
-      // Una línea vacía o a medio escribir: se saltea.
+      continue // Una línea vacía o a medio escribir: se saltea.
+    }
+    if (typeof l?.uuid !== 'string') continue
+    lineas.set(l.uuid, l)
+    const id = l.type === 'assistant' && !l.isSidechain ? l.message?.id : null
+    if (typeof id === 'string') respuestas.set(id, [...(respuestas.get(id) ?? []), l])
+    const tramo = l.subtype === 'compact_boundary' ? l.compactMetadata?.preservedSegment : null
+    if (typeof tramo?.tailUuid === 'string' && typeof tramo.anchorUuid === 'string')
+      resumenes.set(tramo.tailUuid, tramo.anchorUuid)
+  }
+  const vistos = new Set<string>([primero])
+  const cadena: Linea[] = []
+  const anterior = (l: Linea | undefined) => l?.parentUuid ?? l?.logicalParentUuid
+  let l = lineas.get(primero)
+  for (;;) {
+    let id = anterior(l)
+    // Con /compact, lo que sigue cuelga del último conservado y no del resumen: se pasa antes por él.
+    const resumen = typeof id === 'string' && l?.subtype !== 'compact_boundary' ? resumenes.get(id) : null
+    if (resumen && !vistos.has(resumen) && lineas.has(resumen)) id = resumen
+    if (typeof id !== 'string' || vistos.has(id)) break
+    vistos.add(id)
+    l = lineas.get(id)
+    if (!l || l.isMeta || l.isSidechain) continue
+    if (l.type === 'user' || l.type === 'assistant') cadena.push(l)
+    // Lo que se escribió con la IA trabajando queda como un adjunto; Claude Code lo devuelve como un mensaje.
+    const a = l.type === 'attachment' && l.attachment?.type === 'queued_command' ? l.attachment : null
+    if (a?.prompt && !a.isMeta)
+      cadena.push({
+        type: 'user',
+        uuid: a.source_uuid ?? l.uuid,
+        timestamp: a.timestamp ?? l.timestamp,
+        message: { content: a.prompt },
+      })
+  }
+  // Si la IA usó varias herramientas a la vez, la cadena pasa por una sola: las otras entran por su respuesta.
+  const puestas = new Set<unknown>()
+  const antes: Linea[] = []
+  for (const m of cadena.reverse()) {
+    if (puestas.has(m.uuid)) continue
+    const id = m.type === 'assistant' ? m.message?.id : null
+    const partes = (typeof id === 'string' && respuestas.get(id)) || [m]
+    const dichas = new Set<string>()
+    for (const p of partes) {
+      if (puestas.has(p.uuid)) continue
+      puestas.add(p.uuid)
+      const contenido = JSON.stringify(p.message?.content)
+      if (partes.length > 1 && dichas.has(contenido)) continue
+      dichas.add(contenido)
+      antes.push(p)
     }
   }
-  const vistos = new Set(historial.map((m) => m.uuid as string))
-  const antes: SessionMessage[] = []
-  const anterior = (l: Linea | undefined) => l?.parentUuid ?? l?.logicalParentUuid
-  let id = anterior(lineas.get(primero))
-  while (typeof id === 'string' && !vistos.has(id)) {
-    vistos.add(id)
-    const l = lineas.get(id)
-    if ((l?.type === 'user' || l?.type === 'assistant') && !l.isMeta && !l.isSidechain)
-      antes.push({ ...l, parent_tool_use_id: null } as unknown as SessionMessage)
-    id = anterior(l)
+  return antes.map((m) => ({ ...m, parent_tool_use_id: null }) as unknown as SessionMessage)
+}
+
+/** Una conversación guardada, con lo de antes de cada resumen en su lugar y sin repetir lo que el resumen conservó. */
+export function conversacionEntera(jsonl: string, historial: readonly SessionMessage[]): SessionMessage[] {
+  const antes = antesDelResumen(jsonl, historial)
+  const puestos = new Set(antes.map((m) => m.uuid as string))
+  return [...antes, ...historial.filter((m) => !puestos.has(m.uuid))]
+}
+
+/** El aviso de que un subagente de fondo terminó una vuelta, como lo guarda Claude Code (T-405). */
+interface AvisoGuardado {
+  agentId: string
+  herramienta: string | null
+  estado: AgenteTrabajo['estado']
+  respuesta: string | null
+  gasto: GastoAgente | null
+}
+
+/**
+ * El `<task-notification>` de una línea del `.jsonl`; null si no trae uno. Llega como un mensaje, o como un adjunto
+ * (`queued_command`) si la IA estaba a mitad de un turno; antes queda en la cola (`queue-operation`), y si la sesión se
+ * cortó ahí es lo único que hay. Lo que alguien haya pegado en un mensaje no cuenta.
+ */
+function avisoGuardado(l: {
+  type?: unknown
+  operation?: unknown
+  content?: unknown
+  origin?: { kind?: unknown } | null
+  attachment?: { type?: unknown; prompt?: unknown } | null
+  message?: { content?: unknown } | null
+}): AvisoGuardado | null {
+  const contenido =
+    l.type === 'user' && l.origin?.kind === 'task-notification'
+      ? l.message?.content
+      : l.type === 'attachment' && l.attachment?.type === 'queued_command'
+        ? l.attachment.prompt
+        : l.type === 'queue-operation' && l.operation === 'enqueue'
+          ? l.content
+          : null
+  const texto = typeof contenido === 'string' ? contenido : contenido ? textoDeBloques(contenido) : null
+  if (!texto?.trimStart().startsWith('<task-notification>')) return null
+  // La respuesta puede nombrar cualquier marca: lo demás se busca afuera de ella.
+  const desde = texto.indexOf('<result>')
+  const hasta = texto.lastIndexOf('</result>')
+  const conResultado = desde >= 0 && hasta > desde
+  const marco = conResultado ? texto.slice(0, desde) + texto.slice(hasta) : texto
+  const dato = (n: string) => new RegExp(`<${n}>([^<]*)</${n}>`).exec(marco)?.[1]?.trim() || null
+  const cuenta = (n: string) => numero(Number(dato(n) ?? Number.NaN))
+  const agentId = dato('task-id')
+  if (!agentId) return null
+  const estado = dato('status')
+  const respuesta = conResultado
+    ? texto
+        .slice(desde + '<result>'.length, hasta)
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&')
+        .trim()
+    : ''
+  return {
+    agentId,
+    herramienta: dato('tool-use-id'),
+    estado: estado === 'completed' ? 'listo' : estado === 'failed' ? 'fallo' : 'detenido',
+    respuesta: respuesta || null,
+    gasto: marco.includes('<usage>')
+      ? { usos: cuenta('tool_uses'), tokens: cuenta('subagent_tokens'), duracionMs: cuenta('duration_ms') }
+      : null,
   }
-  return antes.reverse()
+}
+
+/**
+ * Un subagente de una conversación guardada, con el id de su propia conversación y cada vuelta que terminó: qué
+ * respondió y cuándo (T-405).
+ */
+export type AgenteGuardado = AgenteTrabajo & {
+  agentId: string | null
+  vueltas: { respuesta: string | null; hasta: number | null }[]
 }
 
 /**
  * Los subagentes de una conversación guardada (T-156), por el id de su herramienta: lo que Claude Code guardó en el
- * resultado (`toolUseResult`) y el id del subagente, para leer después lo que hizo.
+ * resultado (`toolUseResult`) y el id del subagente, para leer después lo que hizo. Uno de fondo (T-405) guarda ahí
+ * solo que arrancó: su final está en un aviso aparte, y si la IA lo volvió a llamar hay uno por vuelta.
  */
-export function agentesDeJsonl(jsonl: string): Map<string, AgenteTrabajo & { agentId: string | null }> {
-  const agentes = new Map<string, AgenteTrabajo & { agentId: string | null }>()
+export function agentesDeJsonl(jsonl: string): Map<string, AgenteGuardado> {
+  const agentes = new Map<string, AgenteGuardado>()
+  const porAgente = new Map<string, string>()
+  const vistos = new Set<string>()
+  const cambiar = (id: string, cambio: Partial<AgenteGuardado>, respuesta: string | null) => {
+    const a = agentes.get(id)
+    if (!a) return
+    const { sinFinal: _, ...resto } = a
+    agentes.set(id, {
+      ...resto,
+      ...cambio,
+      ...(a.evaluador ? { evaluador: { ...a.evaluador, respuesta } } : {}),
+    })
+  }
   for (const linea of jsonl.split('\n')) {
-    if (!linea.includes('totalToolUseCount') && !linea.includes('totalTokens')) continue
+    if (
+      !linea.includes('totalToolUseCount') &&
+      !linea.includes('totalTokens') &&
+      !linea.includes('async_launched') &&
+      !linea.includes('resumedAgentId') &&
+      !linea.includes('<task-notification>')
+    )
+      continue
     try {
       const l = JSON.parse(linea) as {
         type?: unknown
+        timestamp?: unknown
         toolUseResult?: unknown
         message?: { content?: unknown }
       }
+      const cuando = horaDe(l.timestamp)
+      const aviso = avisoGuardado(l)
+      if (aviso) {
+        // El mismo aviso queda guardado más de una vez (en la cola y al entregarlo).
+        const clave = JSON.stringify(aviso)
+        const id = porAgente.get(aviso.agentId) ?? aviso.herramienta
+        const a = id ? agentes.get(id) : undefined
+        if (!id || !a || vistos.has(clave)) continue
+        vistos.add(clave)
+        const ultima = a.vueltas.at(-1)
+        const gasto =
+          aviso.gasto && gastoConVueltas(ultima ? { ...a, cuando: ultima.hasta } : null, aviso.gasto, cuando)
+        cambiar(
+          id,
+          {
+            estado: aviso.estado,
+            ...(gasto ?? {}),
+            vueltas: [...a.vueltas, { respuesta: aviso.respuesta, hasta: cuando }],
+          },
+          aviso.respuesta,
+        )
+        continue
+      }
       if (l.type !== 'user') continue
+      const crudo = l.toolUseResult as
+        | { status?: unknown; agentId?: unknown; prompt?: unknown; resumedAgentId?: unknown }
+        | null
+        | undefined
+      // La IA lo volvió a llamar: hasta que llegue su aviso no se sabe si terminó.
+      const retomado = typeof crudo?.resumedAgentId === 'string' ? porAgente.get(crudo.resumedAgentId) : null
+      if (retomado) {
+        cambiar(retomado, { estado: null, sinFinal: true }, null)
+        continue
+      }
+      if (crudo?.status === 'async_launched' && typeof crudo.agentId === 'string') {
+        const id = bloques(l.message?.content).find((x) => x.type === 'tool_result')?.tool_use_id
+        if (!id) continue
+        porAgente.set(crudo.agentId, id)
+        agentes.set(id, {
+          id,
+          tipo: null,
+          estado: null,
+          sinFinal: true,
+          pasos: [],
+          usos: null,
+          tokens: null,
+          duracionMs: null,
+          agentId: crudo.agentId,
+          vueltas: [],
+          ...(esPedidoDeEvaluador(crudo.prompt)
+            ? { evaluador: { de: 'Claude' as const, dice: null, respuesta: null } }
+            : {}),
+        })
+        continue
+      }
       const r = resultadoDeAgente(l.toolUseResult)
       const b = bloques(l.message?.content).find((x) => x.type === 'tool_result')
       if (!r || !b?.tool_use_id) continue
       const { agentId, pedido, respuesta, ...resto } = r
+      if (agentId) porAgente.set(agentId, b.tool_use_id)
       agentes.set(b.tool_use_id, {
         id: b.tool_use_id,
         ...resto,
         estado: b.is_error ? 'fallo' : resto.estado,
         pasos: [],
         agentId,
+        vueltas: [{ respuesta, hasta: cuando }],
         ...(esPedidoDeEvaluador(pedido)
           ? { evaluador: { de: 'Claude' as const, dice: null, respuesta } }
           : {}),
@@ -1176,6 +1461,51 @@ export function agentesDeJsonl(jsonl: string): Map<string, AgenteTrabajo & { age
     }
   }
   return agentes
+}
+
+/**
+ * Un subagente guardado con lo que hizo, de su propia conversación (`mensajes`). Si la IA lo volvió a llamar (T-405), la
+ * respuesta de cada vuelta anterior queda en su lugar, entre lo que hizo antes y después.
+ */
+export function conLoQueHizo(
+  guardado: AgenteGuardado,
+  mensajes: readonly SessionMessage[],
+  carpeta: string,
+): AgenteTrabajo {
+  const { agentId: _, vueltas, ...a } = guardado
+  // La última respuesta va al final de la burbuja, salvo que después lo haya vuelto a llamar y no se sepa cómo siguió.
+  const cierres = a.sinFinal ? [...vueltas] : vueltas.slice(0, -1)
+  let agente = a.evaluador ? { ...a, evaluador: { ...a.evaluador, respuesta: null } } : a
+  const cerrar = (respuesta: string | null) => {
+    if (agente.evaluador) agente = cerrarVuelta({ ...agente, evaluador: { ...agente.evaluador, respuesta } })
+  }
+  for (const m of mensajes) {
+    if (m.type !== 'assistant') continue
+    const cuando = horaGuardada(m)
+    while (cuando !== null && cierres[0] && cierres[0].hasta !== null && cuando > cierres[0].hasta)
+      cerrar(cierres.shift()?.respuesta ?? null)
+    const contenido = (m.message as { content?: unknown } | null)?.content
+    agente = sumarPasos(
+      conLoQueDice(agente, contenido),
+      pasosDeMensaje(contenido, carpeta, !!agente.evaluador),
+    )
+  }
+  for (const c of cierres) cerrar(c.respuesta)
+  return a.evaluador && agente.evaluador
+    ? { ...agente, evaluador: { ...agente.evaluador, respuesta: a.evaluador.respuesta } }
+    : agente
+}
+
+/** Los subagentes de una conversación guardada, con lo que hizo cada uno: su propia conversación va aparte (T-156). */
+async function leerAgentes(carpeta: string, id: string, jsonl: string) {
+  return Promise.all(
+    [...agentesDeJsonl(jsonl).values()].map(async (guardado) => {
+      const suyos = guardado.agentId
+        ? await getSubagentMessages(id, guardado.agentId, { dir: carpeta }).catch(() => [])
+        : []
+      return { guardado, agente: conLoQueHizo(guardado, suyos, carpeta) }
+    }),
+  )
 }
 
 /** El `.jsonl` de una conversación guardada; vacío si no se encuentra (D-083: `projects\<ruta con guiones>`). */
@@ -1777,6 +2107,15 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
               anunciada = true
               alEvento({ tipo: 'conversacion', id: m.session_id })
             }
+            // La IA volvió a llamar a un subagente de un turno anterior: sigue en su burbuja (T-405).
+            if (conversacion && agentes.desconocido(m)) {
+              const guardados = await leerAgentes(
+                carpeta,
+                conversacion,
+                await leerJsonl(carpeta, conversacion),
+              )
+              agentes.recordar(guardados.map(({ guardado, agente }) => ({ ...guardado, ...agente })))
+            }
             avisarAgentes(agentes.mensaje(m))
             if (m.type === 'system' && m.subtype === 'background_tasks_changed') {
               // La lista entera cada vez (se reemplaza, no se suma): así un aviso perdido no deja nada colgado.
@@ -1957,25 +2296,11 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         getSessionMessages(id, { dir: carpeta }),
         leerJsonl(carpeta, id),
       ])
-      // Lo que hizo cada subagente: su propia conversación, guardada aparte (T-156).
-      const agentes = new Map<string, AgenteTrabajo>()
-      await Promise.all(
-        [...agentesDeJsonl(jsonl)].map(async ([idHerramienta, { agentId, ...a }]) => {
-          const suyos = agentId
-            ? await getSubagentMessages(id, agentId, { dir: carpeta }).catch(() => [])
-            : []
-          let conDicho: AgenteTrabajo = a
-          const pasos = suyos.flatMap((m) => {
-            if (m.type !== 'assistant') return []
-            const contenido = (m.message as { content?: unknown } | null)?.content
-            conDicho = conLoQueDice(conDicho, contenido)
-            return pasosDeMensaje(contenido, carpeta, !!conDicho.evaluador)
-          })
-          agentes.set(idHerramienta, sumarPasos(conDicho, pasos))
-        }),
+      const agentes = new Map(
+        (await leerAgentes(carpeta, id, jsonl)).map(({ agente }) => [agente.id, agente]),
       )
       return mensajesDeHistorial(
-        [...antesDelResumen(jsonl, historial), ...historial],
+        conversacionEntera(jsonl, historial),
         carpeta,
         salidasDeComandos(jsonl),
         agentes,

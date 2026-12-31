@@ -1,7 +1,14 @@
 // El informe de avance (En paralelo, T-389): qué pasó en un proyecto desde el último que recibió el usuario. La lista la
 // arma Iridium con sus datos, no la memoria de la IA. Sin disco: `app/informe.ts` lee las fuentes y guarda la marca.
 import type { PreguntaNueva } from '../../compartido/puente'
-import { type DatosEncargos, type Encargo, GUARDAR_MS, mismoProyecto, paraRetomar } from './encargos'
+import {
+  type DatosEncargos,
+  type Encargo,
+  GUARDAR_MS,
+  mismoProyecto,
+  paraRetomar,
+  sinPapelera,
+} from './encargos'
 import type { ItemTrabajo } from './trabajo'
 
 /** Lo que mira el primer informe de un proyecto: lo mismo que guarda el avance solo, así ninguna fuente llega corta. */
@@ -164,7 +171,7 @@ function deEncargos(d: DatosEncargos, proyecto: string, desde: number, hasta: nu
       else r.enMarcha.push(`${texto} Ya estaba frenado en el informe anterior.`)
     } else
       r.enMarcha.push(
-        `${nombre}: ${e.estado === 'frenado' || e.cortado ? 'se cortó y sigue solo' : NOMBRE_ESTADO[e.estado]}.${antes}`,
+        `${nombre}: ${e.estado === 'frenado' || e.cortado ? 'se cortó y sigue solo' : sinPapelera(d, e) ? 'frenado porque su copia de seguridad no entra en la papelera de Iridium' : NOMBRE_ESTADO[e.estado]}.${antes}`,
       )
   }
   return r
@@ -176,7 +183,9 @@ function porQueSeFreno(e: Encargo): string {
       ? 'lo detuvo el usuario'
       : e.frenadoPor === 'sin-cerrar'
         ? 'terminó de responder sin cerrar ni decir qué esperaba'
-        : 'falló'
+        : e.frenadoPor === 'colgado'
+          ? 'lo que corre se colgó dos veces'
+          : 'falló'
   const motivo = e.historia.filter((h) => /^no se pudo/.test(h.que)).at(-1)?.que
   return `se frenó: ${porque}${motivo ? ` (${plano(motivo)})` : ''}. No sigue solo.${
     e.resumen ? ` ${conPunto(plano(e.resumen))}` : ''

@@ -50,8 +50,8 @@ export function movimientoDe(
   return null
 }
 
-/** Trabaja, falta leerla, espera algo que dejó en marcha, o ya se leyó y está quieta. */
-export type MarcaChat = 'trabaja' | 'leer' | 'espera' | 'quieta'
+/** Trabaja, espera algo que dejó en marcha, falta leerla, o ya se leyó y está quieta. */
+export type MarcaChat = 'trabaja' | 'espera' | 'leer' | 'quieta'
 
 export interface DatosPestana {
   trabaja: boolean
@@ -67,18 +67,22 @@ export interface DatosPestana {
 export const faltaLeer = (d: Pick<DatosPestana, 'movimiento' | 'choca'>): boolean =>
   Math.max(d.movimiento.termino, d.choca ?? 0) > d.movimiento.visto
 
+/** Tiene algo sin leer y no es la que se está viendo. */
+export const porLeer = (d: DatosPestana): boolean => !d.abierta && faltaLeer(d)
+
+/** Trabajar o esperar manda siempre; el punto, solo para la que ya no hace nada (R-247). */
 export function marcaDe(d: DatosPestana): MarcaChat {
   if (d.trabaja) return 'trabaja'
-  if (!d.abierta && faltaLeer(d)) return 'leer'
-  return d.espera ? 'espera' : 'quieta'
+  if (d.espera) return 'espera'
+  return porLeer(d) ? 'leer' : 'quieta'
 }
 
-/** Si se puede cerrar: la que ya se leyó, también si espera algo (Q-585). */
-export const seCierra = (marca: MarcaChat): boolean => marca === 'quieta' || marca === 'espera'
+/** Si se puede cerrar: la que ya se leyó, también si espera algo (Q-585). La marca sola no alcanza: no dice si falta leerla. */
+export const seCierra = (d: DatosPestana): boolean => !d.trabaja && !porLeer(d)
 
 /** Si su pestaña se ve: la cerrada vuelve cuando trabaja, falta leerla o se abre. */
 export function seVe(d: DatosPestana): boolean {
-  if (d.abierta || !seCierra(marcaDe(d))) return true
+  if (d.abierta || !seCierra(d)) return true
   return d.movimiento.cerrada === 0 || d.movimiento.movio > d.movimiento.cerrada
 }
 

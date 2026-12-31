@@ -3,8 +3,10 @@
 // abierta, mostrar uno, la vista previa de un código, contar las preguntas sin responder y guardar las respuestas.
 // Los documentos se guardan en memoria; al cambiar algo en el disco solo se releen los archivos que cambiaron.
 // Iridium suma lo que necesita Pendientes (I-3): las preguntas con su respuesta, sus citas y el contexto en línea.
+
 import { readdir } from 'node:fs/promises'
 import { join, normalize } from 'node:path'
+import { compararNatural } from '../../compartido/orden'
 import { tamanoLegible } from '../../compartido/tamanos'
 import {
   type ContenidoDocumento,
@@ -21,7 +23,13 @@ import {
 import { scriptQueArma, scriptQueEjecuta } from '../core/abrir'
 import { type Cita, citasDe } from '../core/citas'
 import { sinApilar } from '../core/salud'
-import { construirIndice, entradaPorAncla, type Indice, resolverCodigo } from '../core/visor/codigos'
+import {
+  construirIndice,
+  entradaPorAncla,
+  type Indice,
+  type RecuerdoIndice,
+  resolverCodigo,
+} from '../core/visor/codigos'
 import {
   armarArbol,
   documentoInicial,
@@ -101,6 +109,8 @@ interface Documento {
 export class DocumentosProyecto {
   private docs = new Map<string, Documento>()
   private indice: Indice | null = null
+  /** Lo leído de cada documento para el índice: al cambiar uno, se relee solo ese (T-303). */
+  private readonly leidos: RecuerdoIndice = new Map()
   private conDocs = false
   private listaScripts: ScriptVista[] = []
 
@@ -258,8 +268,8 @@ export class DocumentosProyecto {
       const fuentes = [...this.docs.entries()]
         .filter(([, d]) => d.texto !== null)
         .map(([ruta, d]) => ({ ruta, texto: d.texto ?? '' }))
-        .sort((a, b) => a.ruta.localeCompare(b.ruta, 'es', { numeric: true }))
-      this.indice = construirIndice(fuentes)
+        .sort((a, b) => compararNatural(a.ruta, b.ruta))
+      this.indice = construirIndice(fuentes, this.leidos)
     }
     return this.indice
   }
@@ -346,7 +356,7 @@ export class DocumentosProyecto {
     const vistas = new Set<string>()
     const r: PreguntaVista[] = []
     const estados = [...indice.preguntas.keys()].sort((a, b) =>
-      a === 'docs/estado.md' ? -1 : b === 'docs/estado.md' ? 1 : a.localeCompare(b, 'es', { numeric: true }),
+      a === 'docs/estado.md' ? -1 : b === 'docs/estado.md' ? 1 : compararNatural(a, b),
     )
     for (const documento of estados) {
       for (const q of indice.preguntas.get(documento) ?? []) {
@@ -382,7 +392,7 @@ export class DocumentosProyecto {
     const vistas = new Set<string>()
     const r: { documento: string; pregunta: PreguntaLeida; respuesta: string | null }[] = []
     const estados = [...indice.preguntas.keys()].sort((a, b) =>
-      a === 'docs/estado.md' ? -1 : b === 'docs/estado.md' ? 1 : a.localeCompare(b, 'es', { numeric: true }),
+      a === 'docs/estado.md' ? -1 : b === 'docs/estado.md' ? 1 : compararNatural(a, b),
     )
     for (const documento of estados) {
       for (const pregunta of indice.preguntas.get(documento) ?? []) {

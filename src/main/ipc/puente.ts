@@ -201,6 +201,7 @@ import type { HerramientaEncargos, RolEncargos } from '../core/encargos-textos'
 import { temaParaMascota } from '../core/mascota'
 import { leerMetadatos } from '../core/metadatos'
 import { frenteHecho, lugarDeCopia } from '../core/paralelo'
+import { plazosRapidos } from '../core/programas'
 import { RecuerdoTarjetas } from '../core/recuerdo-tarjetas'
 import type { ListaPorRepartir } from '../core/repartir'
 import { sinApilar } from '../core/salud'
@@ -1952,6 +1953,9 @@ export function registrarPuente(s: Servicios): Puente {
         datos: s.copias,
         trabajando: enMarchaEn,
         tomada: (ruta) => encargos?.tomada(ruta) === true,
+        ...(process.env.IRIDIUM_TOPE_PAPELERA
+          ? { topePapelera: Number(process.env.IRIDIUM_TOPE_PAPELERA) }
+          : {}),
         mandar: async (ruta, texto, nueva) => {
           await conversaciones.seguir(ruta, nueva ? { nueva: true, texto } : { texto })
         },
@@ -2038,6 +2042,10 @@ export function registrarPuente(s: Servicios): Puente {
           ocupadas: () =>
             [...hablando.keys()].map((ruta) => ({ proyecto: ruta, por: 'se está sincronizando con GitHub' })),
           alDia: (ruta) => sincronia.alDia(ruta),
+          // Los tiempos para dar por colgado un programa, divididos por eso: 600 hace de 20 minutos, dos segundos.
+          ...(process.env.IRIDIUM_COLGADO_RAPIDO
+            ? { plazos: plazosRapidos(Number(process.env.IRIDIUM_COLGADO_RAPIDO)) }
+            : {}),
           ...(process.env.IRIDIUM_TOPE_PAPELERA
             ? { topePapelera: Number(process.env.IRIDIUM_TOPE_PAPELERA) }
             : {}),
@@ -3008,17 +3016,21 @@ export function registrarPuente(s: Servicios): Puente {
     if (!plugins) return null
     return plugins.panel(await proyecto(ruta), CarpetaPlugin.parse(carpeta))
   })
+  // De a uno y en orden: si uno se adelantara a otro, un plugin a la vista quedaría como oculto (T-356).
+  let seVe: Promise<void> = Promise.resolve()
+  const enOrden = (ruta: unknown, f: (r: string) => void) => {
+    seVe = seVe
+      .then(() => proyecto(ruta))
+      .then(f)
+      .catch(() => {})
+  }
   ipcMain.on(CANALES.panelPluginVisible, (_, ruta: unknown, carpeta: unknown, visible: unknown) => {
     if (!plugins || typeof visible !== 'boolean') return
-    void proyecto(ruta)
-      .then((r) => plugins.panelVisible(r, CarpetaPlugin.parse(carpeta), visible))
-      .catch(() => {})
+    enOrden(ruta, (r) => plugins.panelVisible(r, CarpetaPlugin.parse(carpeta), visible))
   })
   ipcMain.on(CANALES.pluginALaVista, (_, ruta: unknown, carpeta: unknown, aLaVista: unknown) => {
     if (!plugins || typeof aLaVista !== 'boolean') return
-    void proyecto(ruta)
-      .then((r) => plugins.aLaVista(r, CarpetaPlugin.parse(carpeta), aLaVista))
-      .catch(() => {})
+    enOrden(ruta, (r) => plugins.aLaVista(r, CarpetaPlugin.parse(carpeta), aLaVista))
   })
   ipcMain.handle(
     CANALES.accionPlugin,
@@ -3058,9 +3070,12 @@ export function registrarPuente(s: Servicios): Puente {
     confirmaciones.get(id)?.(si === true)
     confirmaciones.delete(id)
   })
-  ipcMain.handle(CANALES.verEnPlugin, async (_, ruta: unknown, carpeta: unknown, que: unknown) =>
-    plugins ? plugins.ver(await proyecto(ruta), CarpetaPlugin.parse(carpeta), QueVer.parse(que)) : 'apagado',
-  )
+  ipcMain.handle(CANALES.verEnPlugin, async (_, ruta: unknown, carpeta: unknown, que: unknown) => {
+    if (!plugins) return 'apagado'
+    // Después de lo que la ventana ya avisó: si se adelantara al `mostrar` de su sección, este taparía lo pedido.
+    await seVe
+    return plugins.ver(await proyecto(ruta), CarpetaPlugin.parse(carpeta), QueVer.parse(que))
+  })
   ipcMain.handle(CANALES.reintentarPlugin, async (_, ruta: unknown, carpeta: unknown) =>
     plugins?.reintentar(await proyecto(ruta), CarpetaPlugin.parse(carpeta)),
   )

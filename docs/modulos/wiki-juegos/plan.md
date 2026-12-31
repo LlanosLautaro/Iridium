@@ -121,7 +121,7 @@ Lo mismo, y a medida que baja pesa más el dato que la teoría:
 | 9 · Clima, efectos y mapas | la lluvia y la nieve (de la 20), el fuego, el humo y las explosiones (de la 14), los mapas por género (de la 8) | hecha |
 | 10 · Lo que suena, lo que se siente y quién vive ahí | la música que cambia (de la 16), provocar cada emoción (de la 3), la vida diaria de los personajes (de la 19) | en curso |
 
-**Dónde se escribe la página:** en `recursos/biblioteca/`, como dice › Cómo se hace la página de una materia, hasta el primer Publicar de la Biblioteca (Q-592). Después de ese día lo del repositorio ya no le llega a nadie (D-451): cada página, y los enlaces de sus vecinas, entran con `biblioteca_guardar`. Una que quede en el medio entra al sacar la semilla (`../plantillas/definicion-biblioteca-aparte.md` › Sacar la semilla).
+**Dónde se escribe la página:** directo en la Biblioteca, con `biblioteca_guardar`, también los enlaces de sus vecinas. En `recursos/biblioteca/` ya no se escribe: esa carpeta sale del repositorio cuando la Biblioteca esté publicada (Q-595; `../plantillas/definicion-biblioteca-aparte.md` › Sacar la semilla).
 
 Programar se adelantó por lo que encontró el mapa: la UPC y la UCM la dan desde primer año, y controles, animación e IA se apoyan en ella. Si una se frena, para a las que siguen: se arregla o se cancela primero.
 

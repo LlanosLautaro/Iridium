@@ -15,6 +15,8 @@ export default defineConfig({
         input: {
           index: resolve('src/main/index.ts'),
           'fondo-arranque': resolve('src/main/plugins/fondo-arranque.ts'),
+          // El hilo que lee las tarjetas y corre el control (T-303).
+          'hilo-proyectos': resolve('src/main/hilo-proyectos.ts'),
         },
         // El SDK queda fuera del paquete: trae su propio Claude Code (05-arquitectura.md › Despliegue).
         // La consola nativa (T-116) también: su .node y OpenConsole.exe van fuera del archivo comprimido.

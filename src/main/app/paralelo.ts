@@ -75,6 +75,8 @@ export interface DependenciasParalelo {
   ultimoEstado?: (proyecto: string) => Promise<number | null>
   /** Se borró una copia (a mano o sola, D-274 › 6): la conversación de esa carpeta se olvida. */
   alTerminar?: (carpeta: string) => void
+  /** Cuánto entra en la papelera, en bytes. Solo pruebas. */
+  topePapelera?: number
 }
 
 /**
@@ -114,6 +116,8 @@ export interface CopiaPorJuntar {
   carpeta: string
   base: string
   archivos: string[]
+  /** Los códigos que la unión dejaría repetidos (T-385). */
+  repetidos?: string[]
   /** No choca: ya tiene lo nuevo del proyecto y falta probarlos juntos (D-415), desde cuándo. */
   probar?: number
 }
@@ -352,14 +356,17 @@ export class Paralelo {
       this.d.registrar?.(
         `En paralelo: no se pudo cerrar la copia de ${c.frente}: ${e instanceof Error ? e.message : String(e)}`,
       )
-      // Lo que solo puede resolver el usuario se le dice en Git (T-340).
-      if (e instanceof PapeleraLlena && c.noCierra !== e.message) {
-        c.noCierra = e.message
-        await this.guardar()
-        this.d.alCambio(c.proyecto)
-      }
+      await this.anotarNoCierra(c, e)
       return false
     }
+  }
+
+  /** Lo que solo puede resolver el usuario se le dice en Git (T-340). */
+  private async anotarNoCierra(c: Copia, e: unknown): Promise<void> {
+    if (!(e instanceof PapeleraLlena) || c.noCierra === e.message) return
+    c.noCierra = e.message
+    await this.guardar()
+    this.d.alCambio(c.proyecto)
   }
 
   /** El usuario le escribió a la conversación de una copia del avance: la copia pasa a ser suya (D-274 › 6). */
@@ -438,6 +445,7 @@ export class Paralelo {
         carpeta: c.carpeta,
         base: c.base,
         archivos: (c.choca ?? c.probar)?.archivos ?? [],
+        ...(c.choca?.repetidos ? { repetidos: c.choca.repetidos } : {}),
         ...(c.probar && !c.choca ? { probar: c.probar.cuando } : {}),
       }))
     return { trabajando: [...new Set(trabajando)], frentes, quietas, chocan }
@@ -526,14 +534,22 @@ export class Paralelo {
 
   /**
    * Lo que un encargo tiene que volver a probar antes de entrar (D-415), ya traído a su copia; vacío si nada. `choca`:
-   * no se pudo traer solo, lo une el frente.
+   * no se pudo traer solo, lo une el frente. `repetidos`: la unión los dejaría así, en esos `documentos` (T-385).
    */
-  async traerParaProbar(c: Copia): Promise<{ archivos: string[]; choca: boolean }> {
+  async traerParaProbar(
+    c: Copia,
+  ): Promise<{ archivos: string[]; choca: boolean; repetidos: string[]; documentos: string[] }> {
     const r = await this.enFila(c.proyecto, async () => {
       const archivos = await faltaProbar(c)
       return { archivos, trajo: archivos.length ? await traerALaCopia(c) : null }
     })
-    return { archivos: r.archivos, choca: r.trajo !== null && r.trajo.resultado !== 'juntado' }
+    const repetidos = (r.trajo?.resultado === 'choca' && r.trajo.repetidos) || []
+    return {
+      archivos: r.archivos,
+      choca: r.trajo !== null && r.trajo.resultado !== 'juntado',
+      repetidos,
+      documentos: repetidos.length && r.trajo?.resultado === 'choca' ? r.trajo.archivos : [],
+    }
   }
 
   /** Anota en `copias.json` lo que salió y avisa si cambió algo para la ventana. */
@@ -543,11 +559,19 @@ export class Paralelo {
     if (!x) return
     let cambio = false
     if (r.resultado === 'choca') {
-      const igual = x.choca && x.choca.archivos.join('|') === r.archivos.join('|')
+      const cual = (y: { archivos: string[]; repetidos?: string[] }) =>
+        [...y.archivos, ...(y.repetidos ?? [])].join('|')
+      const igual = x.choca && cual(x.choca) === cual(r)
       if (!igual) {
-        x.choca = { cuando: this.ahora(), archivos: r.archivos }
+        x.choca = {
+          cuando: this.ahora(),
+          archivos: r.archivos,
+          ...(r.repetidos ? { repetidos: r.repetidos } : {}),
+        }
         cambio = true
-        this.d.registrar?.(`En paralelo: ${c.frente} no se pudo juntar (${r.archivos.join(', ')})`)
+        this.d.registrar?.(
+          `En paralelo: ${c.frente} no se pudo juntar (${r.archivos.join(', ')}${r.repetidos ? `: repetidos ${r.repetidos.join(', ')}` : ''})`,
+        )
       }
     } else if (r.resultado === 'juntado' || r.resultado === 'al-dia') {
       if (x.choca) {
@@ -604,7 +628,10 @@ export class Paralelo {
 
   /** Borra la copia (lo ignorado, a la papelera) y la anota como terminada. Va en la fila del proyecto. */
   private async borrar(c: Copia, descartar: boolean): Promise<void> {
-    const guardado = await borrarCopia(this.d.datos, c, descartar, { ahora: this.ahora() })
+    const guardado = await borrarCopia(this.d.datos, c, descartar, {
+      ahora: this.ahora(),
+      ...(this.d.topePapelera === undefined ? {} : { tope: this.d.topePapelera }),
+    })
     if (guardado)
       this.d.registrar?.(
         `En paralelo: ${guardado.archivos} archivos ignorados de ${c.frente} fueron a la papelera (${guardado.id})`,
@@ -644,6 +671,7 @@ export class Paralelo {
         await this.borrar(suya, true)
       } else if (suya) {
         suya.encargo = encargo
+        delete suya.noCierra
         await this.guardar()
         return { copia: suya, nueva: false }
       }
@@ -690,9 +718,18 @@ export class Paralelo {
 
   /** Cierra la copia de un encargo ya junto. Tira con lo que falta, sin borrarla. */
   async cerrarDeEncargo(c: Copia): Promise<void> {
-    await this.enFila(c.proyecto, () => this.borrar(c, false))
+    await this.enFila(c.proyecto, () => this.borrarDeEncargo(c, false))
     this.d.alTerminar?.(c.carpeta)
     this.d.alCambio(c.proyecto)
+  }
+
+  private async borrarDeEncargo(c: Copia, descartar: boolean): Promise<void> {
+    try {
+      await this.borrar(c, descartar)
+    } catch (e) {
+      await this.anotarNoCierra(c, e)
+      throw e
+    }
   }
 
   /** Cierra la copia de un encargo cancelado: lo hecho queda en otra rama, que devuelve. */
@@ -701,7 +738,7 @@ export class Paralelo {
       if (this.copiaSana(c.carpeta))
         await guardarLoSuelto(c, `Sin terminar: ${encargo}, apartado al cancelarlo`)
       const r = await apartarRama(c, encargo)
-      await this.borrar(c, true)
+      await this.borrarDeEncargo(c, true)
       return r
     })
     this.d.registrar?.(

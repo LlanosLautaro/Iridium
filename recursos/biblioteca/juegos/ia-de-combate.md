@@ -7,7 +7,7 @@
 **Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
 **Revisada:** 2026-12-29
 
-**Qué está probado:** nada se midió en un juego propio. Los datos son de equipos que contaron cómo lo hicieron; lo que sale de la prensa o de aficionados se dice. **Deducción:** marca lo que sacamos nosotros. Cómo percibe y con qué técnica decide un personaje está en [La IA de los personajes](juegos/ia-de-personajes.md); las reglas, el daño y la mezcla de enemigos, en [Combate](juegos/combate.md); el lugar de la pelea, en [Niveles y mapas](juegos/niveles.md).
+**Qué está probado:** nada se midió en un juego propio. Los datos son de equipos que contaron cómo lo hicieron; lo que sale de la prensa o de aficionados se dice. **Deducción:** marca lo que sacamos nosotros. Con qué técnica decide un personaje está en [La IA de los personajes](juegos/ia-de-personajes.md); qué nota y cómo lo muestra, en [Qué nota un personaje](juegos/percibir-y-mostrar.md); las reglas, el daño y la mezcla de enemigos, en [Combate](juegos/combate.md); el lugar de la pelea, en [Niveles y mapas](juegos/niveles.md).
 
 ## En corto
 - El enemigo no busca ganar: busca que **el jugador tenga una buena pelea**.
@@ -23,6 +23,8 @@ Lo contó Bungie sobre *Halo* (disparos, 2001): en sus pruebas, con [25 a 35 per
 |---|---|---|
 | Les pareció demasiado fácil | 36 % | 0 % |
 | Les pareció la IA muy inteligente | 8 % | 43 % |
+| Algo inteligente | 72 % | 57 % |
+| Nada inteligente | 20 % | 0 % |
 
 Se cambiaron dos cosas a la vez y es un solo equipo ([sus diapositivas](https://www.jmeiners.com/shamans/papers/ai/the_illusion_of_intelligence.pdf) y [notas](https://halo.bungie.org/misc/gdc.2002.haloai/talk.html?page=16)). La misma charla avisa que lo sutil no existe: nadie notaba que los *grunts* (soldados chicos) [huían al morir su jefe](https://halo.bungie.org/misc/gdc.2002.haloai/talk.html?page=19) hasta que lo hicieron siempre, gritando y con los brazos en alto; aun así, calculan que menos de un tercio de los jugadores relacionó una cosa con la otra.
 
@@ -36,7 +38,9 @@ Se cambiaron dos cosas a la vez y es un solo equipo ([sus diapositivas](https://
 (El cuadro es **deducción** que junta lo que sigue.)
 
 ## A quién atacar y desde dónde
-Lo habitual es **puntuar**: a cada objetivo y a cada puesto se le dan notas y gana el mejor. Un **puesto** es un punto donde pararse o agacharse.
+Lo habitual es **puntuar**: a cada objetivo y a cada puesto se le dan notas y gana el mejor. Un **puesto** es un punto donde pararse o agacharse. Moverse es [lo que más se ve de la IA, sobre todo en un juego de disparos](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter26_Tactical_Position_Selection.pdf), escribe Matthew Jack: conviene que se mueva bien antes de que apunte bien (**deducción**).
+
+*Halo* pesaba [línea de tiro, distancia, cobertura cerca, amigos y enemigos](https://www.jmeiners.com/shamans/papers/ai/the_illusion_of_intelligence.pdf). *The Last of Us* juntaba [las 20 coberturas más cercanas que dan la espalda a la amenaza](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf), descartaba aquellas desde donde no se podía tirar y puntuaba el resto según lo que cada uno estaba haciendo: tenía 17 maneras de puntuar.
 
 En *Mafia III* (mundo abierto, 2016) el equipo [puntuaba puestos y objetivos con el mismo sistema](http://www.gameaipro.com/GameAIProOnlineEdition2021/GameAIProOnlineEdition2021_Chapter16_Open-world_Enemy_AI_in_Mafia_III.pdf): distancia, línea de tiro (si desde ahí puede dispararle), cuánto protege, cuánto cuesta llegar. Multiplicaban las notas, así una sola en cero descarta el puesto. Un tirador corriente miraba hasta unos 300 puestos en niveles complejos, y las comprobaciones caras solo se hacían a los mejores. El que ya iba hacia un puesto se detenía si su nota caía a la mitad: cambiar de destino en marcha se veía errático.
 
@@ -47,10 +51,12 @@ En *Mafia III* (mundo abierto, 2016) el equipo [puntuaba puestos y objetivos con
 ## Cubrirse, flanquear, retirarse y pedir ayuda
 La base (puntuar refugios, encarecer el frente para que rodeen) está en [la materia](juegos/ia-de-personajes.md). Encima de eso:
 
-- **Cubrirse sin parecer un blanco de feria.** En *F.E.A.R.* (disparos, 2005) los soldados [no dejan la cobertura salvo que los amenacen y haya otra](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf), disparan a ciegas si les pegan, y uno dispara para sujetar al jugador mientras otros se mueven. El autor lo compara con un juego anterior donde asomaban y se escondían al azar.
-- **Flanquear** puede salir solo. El mismo equipo dice que [no programó maniobras complejas](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf): al ir cada uno a la cobertura libre más cercana al jugador, a veces llegan por los dos lados y parece una pinza.
+- **Cubrirse sin parecer un blanco de feria.** En *F.E.A.R.* (disparos, 2005) los soldados [no dejan la cobertura salvo que los amenacen y haya otra](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf), disparan a ciegas si les pegan, y uno dispara para sujetar al jugador mientras otros se mueven. El autor lo compara con un juego anterior donde asomaban y se escondían al azar. *STALKER 2* tuvo que corregirlo después de salir: su versión 1.4 anunció que [usan los árboles, intentan cubrirse antes de tirar y no corren hacia adelante sin necesidad](https://playday.one/2025/05/15/stalker-2-patch-notes-1-4/) (lo dice la lista de cambios; no se comprobó jugando).
+- **Flanquear** puede salir solo. El mismo equipo dice que [no programó maniobras complejas](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf): al ir cada uno a la cobertura libre más cercana al jugador, a veces llegan por los dos lados y parece una pinza. Las órdenes de grupo eran cuatro y simples: cubrirse, avanzar de cobertura en cobertura, avanzar en fila y buscar de a dos. Cada uno podía no cumplirla si tenía algo más urgente, como huir.
 - **Que el jugador pueda ver el flanqueo.** *Days Gone* (mundo abierto, 2019) traza un [**frente**](http://www.gameaipro.com/GameAIProOnlineEdition2021/GameAIProOnlineEdition2021_Chapter12_Squad_Coordination_in_Days_Gone.pdf): una línea que separa los bandos, con un carril por soldado. Cuando alguien flanquea, el otro grupo lo deja un rato antes de reaccionar, porque buscan una pelea que se vea bien y no la más eficaz. Y quien rodea deja una salida por detrás.
-- **Retirarse.** En el mismo juego cada uno calcula su **confianza** (cuánto cree que su bando gana), en cinco niveles, con las fuerzas y las bajas de cada lado. Con poca, el grupo retrocede por tandas: la mitad se mueve y la otra cubre. Si el jugador carga, la confianza baja; si se queda quieto, sube y lo presionan. Así quien toma la iniciativa se ve premiado.
+- **Retirarse.** En el mismo juego cada uno calcula su **confianza** (cuánto cree que su bando gana), en cinco niveles, con las fuerzas y las bajas de cada lado. Con poca, el grupo retrocede por tandas: la mitad se mueve y la otra cubre. Si el jugador carga, la confianza baja; si se queda quieto, sube y lo presionan. Así quien toma la iniciativa se ve premiado. El pánico [se contagia](http://www.gameaipro.com/GameAIProOnlineEdition2021/GameAIProOnlineEdition2021_Chapter12_Squad_Coordination_in_Days_Gone.pdf) y suele romper al grupo entero.
+- **Quebrarse y rendirse.** En *Halo*, al llegar a su [punto de quiebre](https://www.jmeiners.com/shamans/papers/ai/the_illusion_of_intelligence.pdf) huyen, se enfurecen, se retiran o se defienden. En *Metro Exodus*, cuando quedan unos pocos, [dejan de tirar y se rinden](https://www.psu.com/news/metro-exodus-gameplay-6-new-things-discovered-first-5-hours/), según la prensa.
+- **Cuidar un lugar.** *Days Gone* deja marcar una [zona a defender](http://www.gameaipro.com/GameAIProOnlineEdition2021/GameAIProOnlineEdition2021_Chapter12_Squad_Coordination_in_Days_Gone.pdf): afuera de ella la confianza baja con el tiempo, hasta que vuelven solos. Salvo en la atadura más fuerte, no hay una línea invisible que los frene de golpe, y no te persiguen para siempre.
 - **Pedir ayuda.** A veces no hace falta que lleguen refuerzos: basta con que el enemigo los pida en voz alta (el caso, en [la materia](juegos/ia-de-personajes.md)). En *Shadow of the Tomb Raider*, en difícil, los enemigos te ven enseguida y [piden apoyo por radio](https://gamedaily.biz/?p=2241).
 
 ## Repartirse el ataque
@@ -151,6 +157,7 @@ Las cifras no se pueden comparar entre sí: cada una mide otra cosa. No se halla
 | El compañero gana solo | Ellie | Daño solo cuando se ve |
 | El turno enemigo aburre o marea | *Gears Tactics* | Planear y agrupar lo que se ve junto |
 | Cambian de plan sin parar | El frente de *Days Gone* | Moverlo solo si el cambio es grande |
+| Usan siempre la misma cobertura y son un blanco fácil | Ninguno: es **deducción** | Restarle nota a la que ya usó (**deducción**) |
 | Van y vienen de puesto | *Mafia III* | Si el puesto se arruina en el camino, detenerse y disparar |
 
 ## Cómo se comprueba
@@ -163,7 +170,7 @@ Las cifras no se pueden comparar entre sí: cada una mide otra cosa. No se halla
 ## En qué no están de acuerdo
 - **¿Aguantar más es parecer listo?** *Halo* halló que sí. El equipo de *The Last of Us* [evitó enemigos que aguantan mucho](http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter34_Human_Enemy_AI_in_The_Last_of_Us.pdf), porque rompía la creencia de pelear contra personas; prefirió que cada tiro fuera peligroso.
 - **¿Atacar de a uno o a la vez?** El artículo de cuerpo a cuerpo halla que en la mayoría no atacan a la vez; en *Aztez* sí, y el jugador tiene defensas para sacarle provecho.
-- **¿Que salga solo o escrito a mano?** En *F.E.A.R.* los diseñadores [arman el espacio y no escriben de antemano qué hace cada uno](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf). El equipo de *Uncharted 4* probó calcular solo las posiciones fuertes y la búsqueda, [no dio resultados parejos](https://gangles.ca/2019/04/15/combat-design-uncharted-4/) y volvió a mezclar con lo escrito a mano.
+- **¿Que salga solo o escrito a mano?** En *F.E.A.R.* los diseñadores [arman el espacio y no escriben de antemano qué hace cada uno](https://pages.cs.wisc.edu/~dyer/cs540/handouts/gdc2006_orkin_jeff_fear.pdf). El equipo de *Uncharted 4* probó calcular solo las posiciones fuertes y la búsqueda, [no dio resultados parejos](https://gangles.ca/2019/04/15/combat-design-uncharted-4/) y volvió a mezclar con lo escrito a mano. El programador de *STALKER* quería [pasar de imitar el trabajo en equipo a hacerlo de verdad](https://www.gamedeveloper.com/pc/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-), aunque fueran pocas acciones.
 
 ## Lo que no se sabe
 - Casi cada dato es de un solo equipo y sobre su propio juego; no hay comparaciones independientes.

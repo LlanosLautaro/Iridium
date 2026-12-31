@@ -88,7 +88,10 @@ const ENCARGO = {
         type: 'array',
         description:
           'Lo que git no guarda y lleva de su copia al proyecto. Iridium lo lleva al darle la carpeta, sin pisar lo que ' +
-          'haya cambiado otro. Nómbralo siempre que el frente vaya a hacer algo así, aunque todavía no exista.',
+          'haya cambiado otro. Nómbralo siempre que el frente vaya a hacer algo así, aunque todavía no exista. Una carpeta ' +
+          'suma y cambia los archivos que trae la copia; los demás que tenga en el proyecto quedan como están, y antes de ' +
+          'llevarla se guarda solo lo que pisa. Si además va a cambiar a mano o con el motor otros archivos de esa ' +
+          'carpeta, nómbralos en `cambia`, que sí se guardan antes. Lo que no se puede hacer en la copia va en `arma`.',
         items: {
           type: 'object',
           properties: {
@@ -99,6 +102,11 @@ const ENCARGO = {
           additionalProperties: false,
         },
       },
+      arma: rutas(
+        'Lo que git no guarda y se arma en el proyecto, no en la copia: una versión jugable, algo que solo sale con el ' +
+          'proyecto entero. No va en `entrega`: no hace falta que esté en la copia para recibir la carpeta, y no vuelve a ella al soltarla. No se guarda ' +
+          'una copia de lo que había ahí (salvo los niveles), porque se vuelve a armar: nombra solo eso.',
+      ),
       hoja: {
         type: 'string',
         description:
@@ -123,12 +131,22 @@ const ENCARGO = {
 /** Lo que se nombra al pedir la carpeta, con `turno` o para una sola orden. */
 const AL_PEDIRLA = {
   vistos: rutas(
-    'Al volver a pedir, si te dijo que un archivo del proyecto cambió por otro lado: los que ya miraste y uniste en ' +
+    'Al volver a pedir, si te dijo que un archivo del proyecto cambió por otro lado o se borró: los que ya miraste y uniste en ' +
       'tu copia. Los tuyos los reemplazan.',
   ),
   entrega: rutas(
     'El frente, al pedir: lo que git no guarda, hizo en su copia y su encargo no nombra (un modelo, una textura). ' +
-      'Iridium lo lleva al mismo lugar del proyecto; no lo copies tú.',
+      'Iridium lo lleva al mismo lugar del proyecto; no lo copies tú. Una carpeta suma y cambia lo que trae tu copia: lo ' +
+      'que falte en ella no se borra del proyecto.',
+  ),
+  arma: rutas(
+    'El frente, al pedir: lo que git no guarda y vas a armar en el proyecto, no en tu copia (una versión jugable). No se ' +
+      'exige que esté en tu copia; si tu encargo lo tenía en `entrega`, sale de ahí. Queda solo en el proyecto: no vuelve a ' +
+      'tu copia al soltar. De lo que había en ese lugar no se guarda una copia, salvo los niveles: nombra solo lo que se vuelve a armar.',
+  ),
+  borra: rutas(
+    'El frente, al pedir: archivos del proyecto que git no guarda y hay que borrar, de una carpeta que entregas. Uno por ' +
+      'uno, no carpetas, y borrados ya de tu copia. Iridium los guarda en su papelera antes de borrarlos.',
   ),
   hoja: {
     type: 'string',
@@ -136,7 +154,10 @@ const AL_PEDIRLA = {
       'Con `entrega`, si el encargo no nombra una: el documento con los datos de lo que entregas (medidas, ejes, ' +
       'nombres).',
   },
-  seQuedan: rutas('El frente, al pedir: lo que git no guarda y no va al proyecto (pruebas, algo de paso).'),
+  seQuedan: rutas(
+    'El frente, al pedir: lo que git no guarda y no va al proyecto (pruebas, algo de paso). Si nombras algo que ibas a ' +
+      'entregar, tal como está en tu encargo, deja de entregarse; y si ibas a borrarlo, no se borra.',
+  ),
 }
 
 const TURNO = {
@@ -145,14 +166,16 @@ const TURNO = {
   description:
     'La carpeta del proyecto la tiene uno por vez, y el motor del juego, uno en toda la PC. Pídela antes de cambiar algo ' +
     'en ella y suéltala apenas termines. Contesta enseguida si la tienes; si no, dice qué espera: termina tu respuesta ' +
-    'y no insistas.',
+    'y no insistas. Mientras espera, un frente puede pedirla otra vez para corregir lo que entrega, sin perder su lugar, ' +
+    'o cancelar el pedido.',
   inputSchema: {
     type: 'object',
     properties: {
       accion: {
         type: 'string',
-        enum: ['pedir', 'soltar', 'tomar'],
+        enum: ['pedir', 'soltar', 'cancelar', 'tomar'],
         description:
+          '«cancelar», solo un frente: retira lo que pidió y todavía espera, la carpeta o una orden de `correr`. ' +
           '«tomar», solo desde el chat del proyecto: la carpeta que quedó en manos de un encargo frenado, si el usuario ' +
           'lo pide.',
       },
@@ -177,7 +200,8 @@ const CORRER = {
     'corre en la carpeta del proyecto si la tienes; si no, en tu copia. Con `carpeta: true`, Iridium te da la carpeta solo ' +
     'para esa orden y la suelta al terminar. Si termina en unos segundos, contesta con lo que ' +
     'escribió; si no, dice que sigue: termina tu respuesta e Iridium te escribe cuando termine. Sin orden, dice cómo ' +
-    'va la última. Nunca abras el motor de otra forma.',
+    'va la última. Si con «pruebas» pasa 20 minutos sin escribir nada, ni en su salida ni en un archivo de la carpeta ' +
+    'donde corre, Iridium lo da por colgado y lo corta. Nunca abras el motor de otra forma.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -195,6 +219,12 @@ const CORRER = {
         description:
           'El frente, si la orden tiene que correr en la carpeta del proyecto y no necesitas cambiar nada ahí a mano: ' +
           'Iridium junta tu copia, lleva lo que entregas, corre la orden y la suelta. No la pidas antes con `turno`.',
+      },
+      minutos: {
+        type: 'number',
+        description:
+          'Cuánto puede tardar, si es más de 20 minutos sin escribir nada o más de una hora y media en total: así no se ' +
+          'lo toma por colgado. Sin orden, vale para lo que ya corre.',
       },
       ...AL_PEDIRLA,
       cerrar: {
@@ -245,7 +275,9 @@ const CERRAR = {
           'Lo que tiene que hacer el chat del proyecto: un documento general que quedó viejo, algo que le sirve a otro ' +
           'frente. Vacío si nada.',
       },
-      seQuedan: rutas('Si te dijo que hay archivos que git no guarda: los que no van al proyecto.'),
+      seQuedan: rutas(
+        'Si te dijo que hay archivos que git no guarda, o que falta algo que ibas a entregar: los que no van al proyecto.',
+      ),
     },
     required: ['hecho', 'sinVolverAMirar', 'noAnduvo', 'falta', 'paraElChat'],
     additionalProperties: false,

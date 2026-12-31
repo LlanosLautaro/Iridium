@@ -274,6 +274,7 @@ describe('listasDelMapa', () => {
             pasos: [
               {
                 texto: 'x',
+                entero: 'x',
                 marca: 'viene',
                 preguntas: [],
                 trabajo: ['T-1'],

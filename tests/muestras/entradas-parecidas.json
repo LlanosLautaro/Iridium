@@ -1,0 +1,335 @@
+[
+  {
+    "ruta": "recetas/pruebas-sin-ventanas.md",
+    "titulo": "Las pruebas no ocupan la pantalla del usuario",
+    "resumen": "mientras corren las pruebas no aparece ninguna ventana ni consola, no se roba el foco ni suena nada. Todos los proyectos · escritorio, página."
+  },
+  {
+    "ruta": "recetas/actualizacion-en-esta-pc.md",
+    "titulo": "La app de escritorio se pone al día sola",
+    "resumen": "toda app de escritorio se usa instalada y se pone al día sola en la PC de su código; abierta, avisa «Versión nueva lista» y entra al cerrarla. Siempre, desde que hay algo para usar. App, herramienta, juego · escritorio."
+  },
+  {
+    "ruta": "recetas/apk-al-celular.md",
+    "titulo": "La app de Android llega al celular desde Iridium",
+    "resumen": "la app de Android de un proyecto llega al celular desde Iridium, por la Wi-Fi de la casa: en Apps del celular, Instalar, Actualizar o Abrir, sin tiendas ni internet. Desde que arma un APK. App, herramienta, juego · celular."
+  },
+  {
+    "ruta": "recetas/actualizacion-sola.md",
+    "titulo": "Una app de escritorio que se actualiza sola en todas las PC",
+    "resumen": "sobre la anterior, la app se pone al día también en otras PC desde sus versiones publicadas; solo si el usuario la pide. App, herramienta · escritorio."
+  },
+  {
+    "ruta": "diseno/direccion.md",
+    "titulo": "Una dirección que no sea la de siempre",
+    "resumen": "cómo proponer una dirección visual que no sea la de siempre: nombrar lo habitual y alejarse con una idea del mundo de la app, dos o tres direcciones a distancias distintas y tres preguntas antes de mostrarlas. Al proponer o afinar una dirección (hitos 4 y 6). Todos los que tienen interfaz."
+  },
+  {
+    "ruta": "diseno/estilos.md",
+    "titulo": "Estilos para empezar una dirección",
+    "resumen": "cuatro estilos listos para empezar una dirección (Negro de instrumento, Vidrio esmerilado, Papel y tinta, Consola de película), cada uno un archivo de tokens con su uso, su contraste calculado, cuándo va y cuándo no; se cruzan con la idea de la app, no la reemplazan. Al proponer direcciones (hitos 4 y 6) o cuando el usuario pide ver estilos. Todos los que tienen interfaz."
+  },
+  {
+    "ruta": "diseno/movimiento.md",
+    "titulo": "Movimientos que dicen algo",
+    "resumen": "seis movimientos que dicen algo (pulso, brillo, luz que cruza, entrada escalonada, barrido de radar, datos que corren), cada uno una pieza para copiar con su ficha y su versión quieta. Al sumar el movimiento al design system (hito 6) o cuando una pieza tiene que avisar que espera, carga o busca. Todos los que tienen interfaz."
+  },
+  {
+    "ruta": "diseno/repaso-de-maquetas.md",
+    "titulo": "El repaso antes de mostrar una maqueta",
+    "resumen": "la lista para repasar una maqueta antes de mostrarla (lo que sobra, el ruido, los textos, la letra, los espacios, el piso, el movimiento y lo que no va). Todos los que tienen interfaz."
+  },
+  {
+    "ruta": "juegos/disciplinas.md",
+    "titulo": "Cómo se hace un videojuego: el mapa de las disciplinas",
+    "resumen": "el mapa de todas las disciplinas con las que se hace un videojuego: qué hace cada una, qué necesita de las otras y qué les da, cuándo entra, en qué orden aprenderlas, qué cambia entre una persona y un equipo, en qué no se ponen de acuerdo y por dónde empezar según lo que uno quiera hacer. Es la puerta de entrada a la parte Juegos. Al empezar de cero, al repartir el trabajo y para saber qué otra entrada leer. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/estudio-de-juegos.md",
+    "titulo": "El estudio de los juegos: de dónde vienen y cómo se miran",
+    "resumen": "la página general del estudio de los juegos: de dónde vienen (de mesa y electrónicos, también fuera de Estados Unidos, Europa y Japón), qué cambió en cada etapa para quien los hace, los géneros, las corrientes que los estudian, cómo analizar un juego paso a paso, representación, ética, violencia, adicción, juegos para enseñar o entrenar, gamificación y conservación. Al buscar referencias, al elegir género, al analizar un juego ajeno y al tocar un tema delicado o querer enseñar algo. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/diseno-de-juegos.md",
+    "titulo": "El diseño de juegos",
+    "resumen": "la página general del diseño de cualquier juego: qué es un juego, los marcos para pensarlo y sus críticas, reglas, decisiones, bucles y sistemas, progresión, dificultad, equilibrio y economía, qué cambia según el género, en qué orden se prueba y qué sale mal, con casos de juegos de verdad. Al inventar o revisar las reglas, y cuando algo anda pero aburre o se resuelve siempre igual. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/jugador.md",
+    "titulo": "El jugador: emociones, inmersión y aprendizaje",
+    "resumen": "la página general de quien juega: por qué juega y los tipos de jugadores, qué emociones provoca un juego y con qué (tensión, miedo, alegría, orgullo, tristeza, ternura, culpa, sorpresa, calma, asombro), inmersión y presencia, flujo, atención, memoria y aprendizaje, frustración, cansancio y mareo, hábitos y daño, edad y discapacidad, y cómo se comprueba que se sintió. Al decidir qué tiene que sentir el jugador, y cuando un juego confunde, asusta de más, marea o no engancha. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/provocar-emociones.md",
+    "titulo": "Provocar emociones en un juego",
+    "resumen": "cómo se provoca cada emoción en un juego de cualquier género (tensión, miedo y susto, alegría y humor, orgullo, tristeza, ternura, culpa, sorpresa, calma, asombro, enojo buscado y no buscado): qué la dispara, con qué se hace, cuánto dura, qué la rompe, qué contaron equipos que la buscaron, cómo ordenarlas en una partida, ética, y un orden para diseñar un momento. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/controles-y-sensacion.md",
+    "titulo": "Controles y sensación de juego",
+    "resumen": "la página general de cómo se maneja cualquier juego y qué se siente al hacerlo: qué es la sensación de juego y quién la discute, cuánto retraso se nota, movimiento y ayudas que no se ven, cuánto exagerar, la cámara que sigue, vibración, cada aparato (mando, teclado, táctil, realidad virtual, volante), cambiar controles, qué cambia según el género y cómo se mide. Al decidir los controles y cuando responder se siente lento, resbaloso o sin peso. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/niveles.md",
+    "titulo": "Niveles y mapas: el lugar donde se juega",
+    "resumen": "la página general de los niveles y mapas de cualquier juego: qué es un nivel, el espacio y lo que provoca, recorridos, ritmo, orientarse y ayudar al que se pierde, enseñar con el lugar, el sitio de un encuentro, secretos y llaves, 2D y 3D, qué cambia por género y tamaño, el orden para un primer nivel, medidas, accesibilidad, qué sale mal y en qué no se ponen de acuerdo. Antes del primer nivel y cuando la gente se pierde o se aburre. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/mapas-por-genero.md",
+    "titulo": "Los mapas según el género",
+    "resumen": "qué cambia al diseñar un nivel o un mapa según el género: plataformas, disparos, varios jugadores, sigilo, estrategia, rompecabezas, terror, carreras, rol, mundo abierto, granja y gestión y celular. Qué pide cada uno al espacio, medidas con su fuente, casos de equipos y el error común. Para elegir y arrancar. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/mundos.md",
+    "titulo": "Cómo se hace el mundo de un videojuego",
+    "resumen": "la página general de los mundos de cualquier juego: qué partes tienen y cómo se arrastran entre sí, qué estructuras hay (niveles en fila, centro con ramas, mundo abierto, arena, generado…), a mano o generado, en qué orden se hacen, qué sale mal, cómo se comprueba y en qué no se ponen de acuerdo, con enlaces a lo que desarrolla cada parte. Al empezar a pensar el mundo, antes de elegir su estructura y su tamaño. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/programacion.md",
+    "titulo": "Programar un juego: cómo funciona por dentro y qué se decide",
+    "resumen": "la página general de programar cualquier juego: el ciclo y el tiempo, la matemática y la física de base, choques, cómo se organiza el código y los datos, motores y lenguajes (también hacer sin motor), cargar y guardar sin romper partidas, herramientas y archivos pesados, encontrar errores, qué cambia en computadora, consola, celular, navegador y realidad virtual, y dónde ayuda y falla la IA. Al decidir con qué y cómo se arma, al sumar una plataforma y cuando algo falla por dentro. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/graficos.md",
+    "titulo": "Los gráficos y el rendimiento en un juego",
+    "resumen": "la página general de los gráficos y el rendimiento de cualquier juego, en 2D y 3D: cómo se dibuja un cuadro, procesador y placa de video, la matemática que hace falta, shaders, materiales y memoria, luz, sombra y trazado de rayos, estilos no realistas, transparencias, bordes dentados, escalado y cuadros inventados, HDR, arte técnico, cuadros por segundo, tirones, demora, medir, formas de aliviar, opciones y qué cambia en celular, consola, navegador y realidad virtual. Antes de producir arte pesado y cuando va lento, se traba o calienta. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/multijugador.md",
+    "titulo": "Jugar con otros en un videojuego",
+    "resumen": "la página general de jugar con otros en cualquier juego: cooperar y competir, en el mismo aparato, por turnos, en red, dejando huellas o en mundos persistentes, público, retraso explicado sin programar, quién manda (servidor o anfitrión), trampas, emparejar, comercio entre jugadores, comunidades, moderar, menores, servidores y su cierre, y si tu juego debería tenerlo. Antes de sumar a otra persona y cuando online se siente lento, injusto, vacío o con maltrato. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/produccion.md",
+    "titulo": "Producir y probar un juego",
+    "resumen": "la página general de producir y probar cualquier juego: etapas y qué hay que tener para pasar, hallar la diversión, alcance y recortes, estimar, organizarse, equipos, una persona sola o con varias IA, documentos, versiones, trabajo de más, cancelar, probar con gente, datos y privacidad, control de calidad, riesgos, casos y el plan de un juego chico. Al planear, antes de mostrarlo a alguien y cuando se atrasa o crece. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/publicar.md",
+    "titulo": "Publicar y sostener un juego",
+    "resumen": "la página general de publicar y sostener cualquier juego: quién es quién en la industria y qué se queda cada uno, de dónde sale el dinero, tratos con editoras, público y ventas estimadas, difusión, lo que pide y cobra cada tienda, precio, formas de cobrar y su ética, derechos, IA, edades, datos, traducir, el lanzamiento, lo que viene después, casos y el orden hacia atrás desde la salida. Al decidir dónde vender y cómo cobrar, meses antes de salir y antes de firmar. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/borrador-jugable.md",
+    "titulo": "Un borrador para jugar antes que nada",
+    "resumen": "cómo encarar un juego: la frase que lo sostiene, los frentes juntos y en chico, y un borrador feo que se juega entero antes que nada, con el orden en que conviene armarlo. Al empezar un juego y al armar sus frentes. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/motor.md",
+    "titulo": "Elegir el motor de un juego",
+    "resumen": "elegir el motor: Godot, Unreal y Unity por lo que cambia para el usuario, lo medido con la misma escena y la prueba que decide. Al elegirlo, antes de construir en serio. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/mapas.md",
+    "titulo": "Diseñar un mapa, de lo grande a lo chico",
+    "resumen": "diseñar un mapa o un nivel: los pasos en orden, qué cambia según el tipo de juego, orientarse, tensión y descanso, combate, atajos y bordes, cómo se reparten siete mapas famosos y una lista para revisarlo. Antes de construir un mapa y al revisarlo. Juego · escritorio.",
+    "general": "Es una parte de `juegos/mundos.md`."
+  },
+  {
+    "ruta": "juegos/mundo.md",
+    "titulo": "Un mundo que cambia sin salir vacío ni repetido",
+    "resumen": "el mundo y sus lugares: un mapa que cambia en cada partida sin salir vacío ni repetido, casas por piezas, qué se encuentra en cada una, caminos para la gente y cómo lo comprueba la IA. Juego · escritorio.",
+    "general": "Es una parte de `juegos/mundos.md`."
+  },
+  {
+    "ruta": "juegos/generar-mundos.md",
+    "titulo": "Generar un mundo: montañas, ríos, bosques y ciudades según la época",
+    "resumen": "que un paisaje se crea: en qué orden se genera, montañas gastadas por el agua, ríos que bajan y se juntan, bosques con manchas y claros, dónde nace un pueblo y qué cambia con la época (romana, medieval, del tren, del auto, soviética, abandonada), alturas reales gratis, qué trae Unreal 5 y qué cambia en Godot, y una herramienta (`juegos/generar-mundos/relieve.py`) que crea un relieve, lo mide, lo dibuja y traza caminos. Antes de hacer el terreno y al sumar ríos, bosques, caminos o pueblos. Juego · escritorio.",
+    "general": "Es una parte de `juegos/mundos.md`."
+  },
+  {
+    "ruta": "juegos/narrativa.md",
+    "titulo": "Historia y narrativa",
+    "resumen": "la página general de la historia y la narrativa de cualquier juego: relato, historia y trama, tema, conflicto, ritmo y punto de vista, las estructuras (tres actos, viaje del héroe, kishōtenketsu) con sus críticas, ramas, consecuencias y finales, contar con el espacio y los sistemas, misiones, diálogos y frases sueltas, mundos de ficción, contar sin palabras, el trabajo con el equipo, la IA y cómo saber si se entiende. Al decidir qué cuenta un juego y cómo, y cuando no se entiende o no importa. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/personajes.md",
+    "titulo": "Los personajes de un juego",
+    "resumen": "la página general de los personajes de cualquier juego: qué hace que importen, deseo, defectos y arco, relaciones y voz, el que se maneja (con historia, vacío o creado), enemigos, compañeros, vendedores, extras y multitudes, sin palabras, silueta y color, lo que dicen postura y cara, el valle inquietante, estereotipos, la ficha, el orden de trabajo y qué preguntarle a quien juega. Antes de inventar o dibujar a alguien, y cuando nadie se acuerda de nadie. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/historia-y-personajes.md",
+    "titulo": "Historia y personajes con memoria",
+    "resumen": "la historia y los personajes: cómo contarla en un mundo que cambia, gente con motivos y memoria sin IA conversacional, y charlas que no se rompen. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/direccion-de-arte.md",
+    "titulo": "Dirección de arte: decidir cómo se ve un juego",
+    "resumen": "la página general de cómo se ve cualquier juego: qué es dirigir el arte, forma, silueta, valor, color, contraste y composición (lo estudiado y lo que es costumbre), los estilos con su costo (realista, caricatura, pocos polígonos, pixel art, tinta, abstracto y más), realismo o estilo, pilares, referencias y guía de estilo de una hoja, coherencia con recursos comprados o IA, otras culturas y accesibilidad. Al elegir el aspecto, antes de producir arte y cuando no parece el mismo juego. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/hacer-el-arte.md",
+    "titulo": "Hacer el arte: de la idea a la pieza que anda en el juego",
+    "resumen": "la página general de cómo se produce el arte de cualquier juego, en 2D y en 3D: el camino de una pieza hasta el juego, dibujo, pixel art, vectores, hojas y capas, modelar, rehacer la malla, texturas, niveles de detalle, choques, escala y formatos, límites con cifras, conseguirlo hecho, IA y derechos, programas, nombres y control de lo que entra. Antes de producir, encargar o pedir piezas, y cuando una pesa demasiado o se ve mal. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/entornos.md",
+    "titulo": "Los entornos: terreno, naturaleza y lugares",
+    "resumen": "la página general de los lugares de cualquier juego: cómo se forma un terreno, qué crece dónde, por qué un edificio es como es, interiores, pueblos, desgaste, vestir un lugar en grande, mediano y chico, que cuente algo, lugares inventados, referencias de épocas, kits sin que se note la repetición, fondos en 2D y qué sale mal. Al inventar o producir un lugar, y cuando se ve falso, repetido o confuso. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/terreno.md",
+    "titulo": "Diseñar y hacer el terreno de un juego",
+    "resumen": "el suelo de cualquier juego, en 3D o en 2D: qué hace (guiar, esconder, frenar, mostrar, contar), cómo se decide antes de modelar, qué delata una montaña, un río, una costa, un desierto o una cueva falsos, pendientes y senderos reales al lado de los juegos, cuánto se achica un lugar, las maneras de hacerlo, pintar el suelo, cerrar bordes, el suelo que cambia y cómo se comprueba. Antes de dar forma al piso de un nivel o un mapa. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/luz-y-camara.md",
+    "titulo": "Luz, cámara e imagen",
+    "resumen": "la página general de la luz, la cámara y la imagen de cualquier juego: qué hace la luz (ver, guiar, dar forma, emocionar, decir hora y lugar), sus bases, luz natural y de cada época, oscuridad jugable, niebla, exposición, color final y efectos, luz en 2D, puntos de vista con lo que gana y pierde cada uno, el lenguaje del cine, escenas, modo foto, mareo y destellos, y qué está estudiado sobre emociones e inmersión. Al iluminar, elegir la cámara o planear una escena, y cuando no se ve o marea. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/arte.md",
+    "titulo": "El arte de un juego con recursos gratis",
+    "resumen": "el arte con recursos gratis: de dónde salen modelos, texturas, personas y animaciones, con sus licencias, y qué mejora más el aspecto (la luz, el desgaste, los árboles). Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/animacion.md",
+    "titulo": "La animación en un videojuego",
+    "resumen": "la página general de la animación de cualquier juego: qué cambia frente al cine, los principios clásicos, el tiempo de una acción, peso, 2D y 3D, captura, a mano y por reglas, cuerpo, manos, armas, cara y expresiones, ropa, animales y objetos, cómo se mezclan y avisan al juego, lo que cuesta y qué sale mal. Antes de producir o comprar movimientos, y cuando algo se ve tieso, resbala o responde tarde. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/animar-manos-y-armas.md",
+    "titulo": "Animar agarres y armas en un videojuego",
+    "resumen": "cómo se animan las manos y lo que sostienen en cualquier juego: cómo es una mano, formas de agarrar, quién manda entre la mano y el objeto, que no flote ni atraviese, a mano, capturado o por reglas, primera y tercera persona, 2D y realidad virtual, sacar, apuntar, disparar y recargar un arma, armas blancas, arcos y herramientas, piezas sueltas, avisos al juego y al sonido y qué sale mal. Antes de decidir cómo se ven las manos, y cuando un agarre se ve falso o una acción no se puede cortar. Juego · escritorio.",
+    "general": "La materia de la que cuelga esta página es [La animación](juegos/animacion.md)."
+  },
+  {
+    "ruta": "juegos/animar-la-cara.md",
+    "titulo": "Animar la cara y las expresiones en un videojuego",
+    "resumen": "cómo se anima una cara en cualquier juego: qué se mueve, mirada y parpadeo con sus medidas, boca y habla en varios idiomas, cómo se arma una expresión (huesos, formas esculpidas, FACS), a mano, con captura, desde la voz o con IA, pasar de un gesto a otro, caricatura, pixel art, retratos y personajes sin cara, cuánta cara según la distancia, muchos personajes con poco, y qué sale mal. Antes de decidir qué caras tendrá el juego, y cuando una se ve muerta. Juego · escritorio.",
+    "general": "La materia de la que cuelga esta página es [La animación](juegos/animacion.md)."
+  },
+  {
+    "ruta": "juegos/efectos-visuales.md",
+    "titulo": "Los efectos visuales de un juego",
+    "resumen": "la página general de los efectos visuales de cualquier juego: qué son y para qué están, forma, valor, color y tiempo, cómo se leen muchos a la vez y se distingue lo propio, lo enemigo y lo peligroso, con qué se hacen (partículas, hojas de cuadros, materiales, calcomanías), las familias (humo, fuego, explosiones, fogonazos, impactos, sangre, agua, clima, magia, curas, premios, ambiente), estilos 2D y 3D, costo, destellos y accesibilidad, qué sale mal y cómo se comprueba. Antes de producir o comprar efectos, y cuando no se entiende qué pasó o tapan la pantalla. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/fuego-humo-y-explosiones.md",
+    "titulo": "Fuego, humo y explosiones en un juego",
+    "resumen": "cómo se ven el fuego, el humo y las explosiones en un juego de cualquier género: color, parpadeo, tamaño y luz del fuego, humo que sube, se encierra o tapa la vista, qué pasa en cada instante de una explosión y el retraso del sonido, lo real y lo de juegos con números leídos en su código, dibujo cuadro por cuadro, partículas, simulación y volumen, 2D, desde arriba, celular y realidad virtual, costo, destellos, errores y cómo armar una explosión desde cero. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/esqueletos-y-animaciones.md",
+    "titulo": "Esqueletos y animaciones: qué se decide y en qué orden",
+    "resumen": "esqueletos y animaciones de personas y de brazos en primera persona: qué huesos hacen falta, qué es caro cambiar después, probar las posturas antes de la ropa, y si manda el arma o la mano. Antes del primer personaje y cuando un modelo se deforma. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/manos-y-armas.md",
+    "titulo": "Manos y armas en primera persona",
+    "resumen": "manos y armas en primera persona, paso a paso: brazos sueltos o cuerpo entero, dónde van en la pantalla, que no atraviesen paredes, el peso y el vaivén por capas, apuntar, recargar por etapas, las manos sin arma, qué trae Unreal 5 y qué cambia en Godot, y qué comprueba la IA sola. Antes de la primera arma u objeto en la mano, y cuando las manos flotan, se sienten pegadas o marean. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/sonido.md",
+    "titulo": "El sonido en un videojuego",
+    "resumen": "la página general del sonido en cualquier juego: qué hace (informar, dar peso, emocionar, situar), la teoría (dentro o fuera del mundo, escucha, silencio), qué pide cada familia (ambiente, clima, pasos, objetos, armas, interfaz, voces), de dónde salen y cómo se diseñan, cómo responde al juego, la mezcla, el orden de trabajo, qué sale mal y cómo se comprueba, también para quien no oye. Al empezar a pensar el sonido y antes de juntar sonidos. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/musica.md",
+    "titulo": "La música de un videojuego",
+    "resumen": "la página general de la música de cualquier juego: para qué está, dentro o fuera del mundo, melodía, armonía, ritmo, tempo y timbre para poder pedirla, qué provoca y qué es costumbre, temas y motivos, estilos y músicas de otras culturas, música que cambia (capas, saltos, golpes musicales, generada), bucles, silencio, juegos de ritmo, historia, producirla, encargarla, licencias, transmisiones e IA. Al decidir la música, antes de conseguirla y cuando cansa o no acompaña. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/musica-que-cambia.md",
+    "titulo": "La música que cambia con lo que pasa",
+    "resumen": "cómo se arma la música que responde al juego en cualquier género: cuándo alcanza una pista fija, qué la hace cambiar y cuántos estados usar, capas, trozos, transiciones, golpes y azar, cuánto tarda cada cambio en juegos leídos en su código, cuánto esperar antes de volver a la calma, qué pedirle a quien compone, el silencio, los diálogos, los casos, cuánta memoria ocupa y un orden para armarla desde cero. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/interfaz.md",
+    "titulo": "La interfaz de un juego: saber y mandar",
+    "resumen": "la página general de la interfaz de cualquier juego: qué es la experiencia de usuario, las cuatro clases según estén o no en el mundo, qué mostrar y qué esconder, jerarquía y respuesta, tamaños de letra y botones por aparato, íconos, menús y lista de pantallas, mochila, mando, ratón, dedo y mirada, tutoriales, subtítulos, estilos con ejemplos, accesibilidad del juego entero y patrones oscuros. Al planear pantallas, elegir su estilo o cuando no se entiende o no se lee. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/estilos-de-interfaz.md",
+    "titulo": "Los estilos de interfaz, comparados",
+    "resumen": "catálogo de los estilos de interfaz de un juego (mínimo, plano, dentro del mundo, ilustrado, de golosina, técnico, de época, retro y recargado): cómo se reconoce cada uno, sus reglas de forma, letra, color y movimiento, qué hace sentir, dónde anda, qué cuesta, cómo se lee en pantalla chica y con poca vista, juegos con lo que contó su equipo, un cuadro para compararlos, cómo elegir y mezclar. Al decidir cómo se ven las pantallas de un juego. Juego · escritorio.",
+    "general": "La materia es [La interfaz](juegos/interfaz.md)."
+  },
+  {
+    "ruta": "juegos/combate.md",
+    "titulo": "El combate y el conflicto en un juego",
+    "resumen": "la página general del combate y el conflicto en cualquier juego: qué hace interesante una pelea, sus piezas, aviso, golpe y recuperación, a distancia (armas, recarga), cuerpo a cuerpo, sigilo, turnos, magia, vehículos y muchas unidades, daño, armadura y azar, mezcla de enemigos, jefes, justicia, ritmo, equilibrio, violencia, conflicto sin violencia y cómo armar el primer encuentro. Antes del primer enemigo o arma, y cuando las peleas se sienten injustas o iguales. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/tiempos-de-recarga.md",
+    "titulo": "Cuánto se tarda en recargar: la realidad y los juegos",
+    "resumen": "tiempos de recarga en segundos, de la realidad y de juegos, con la fuente de cada número: pistola, revólver, fusil, escopeta de a un cartucho, cerrojo, ballesta, arco y mosquete; con bala y vacía, cuándo cuenta la bala, qué se puede cortar, qué cambia por género, parches que los cambiaron, juegos sin recarga y cómo elegir un tiempo propio y probarlo. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/sensacion-de-disparar.md",
+    "titulo": "La sensación de disparar",
+    "resumen": "cómo se logra que disparar se sienta bien en cualquier juego: cuánto dura cada parte de un tiro, retroceso (con dibujo o al azar), cadencias reales y de juegos, fogonazo, casquillos, sonido, mando, puntería y dispersión, retraso, armas pesadas o torpes, arco, láser y magia, 2D, celular, realidad virtual y terror, lo que contaron los equipos y un orden para ajustar un arma. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/sensacion-de-pegar-y-recibir.md",
+    "titulo": "La sensación de pegar y de recibir",
+    "resumen": "cómo se logra que un golpe o un tiro se sienta al llegar, para quien lo da y para quien lo recibe, en cualquier juego: cuadros de preparación, contacto y vuelta, pausa al golpear con medidas, reacción de lo golpeado, cámara, sonido, vibración, márgenes de ayuda, avisar el daño, quitar el control, instantes sin daño, morir y volver, lo que contaron los equipos y un orden para ajustar un golpe. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/ia-de-personajes.md",
+    "titulo": "La inteligencia artificial de los personajes",
+    "resumen": "la página general de la inteligencia artificial de los personajes de cualquier juego (NPC, enemigos, compañeros, habitantes, animales, rivales): percibir, memoria, las técnicas para decidir (guion, estados, *behavior trees*, utilidad, planificar, reglas, turnos, aprendizaje automático, modelos de lenguaje), moverse y buscar camino, grupos, combate, sigilo, vida diaria, director, trampas, costo y qué pedir para ver lo que piensan. Antes del primer personaje que se mueve solo, y cuando se ven tontos, injustos o sin vida. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/percibir-y-mostrar.md",
+    "titulo": "Qué nota un personaje, y que se le note",
+    "resumen": "cómo un personaje que no maneja nadie se da cuenta de las cosas de a poco (ver, oír, notar un cambio, buscar) y cómo muestra lo que piensa con gestos, voz y sonido antes de actuar; los errores que lo hacen parecer tonto, qué contar para encontrarlos y qué trae Unreal 5.9 para armarlo. Al hacer guardias, enemigos o vecinos que reaccionan, y cuando parecen ciegos, adivinos o rotos. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/ia-de-combate.md",
+    "titulo": "La inteligencia artificial de combate",
+    "resumen": "cómo pelean los personajes que no maneja el jugador, en cualquier juego: parecer listo y a la vez justo, elegir a quién atacar y desde dónde, cubrirse, flanquear, retirarse, turnarse para atacar, fallar a propósito, avisar, turnos, muchas unidades, compañeros, jefes, dificultad y un cuadro de juegos con sus datos. Antes de programar el primer enemigo que ataca, y cuando pelea tonto o injusto. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/vida-diaria-de-los-personajes.md",
+    "titulo": "La vida diaria de los personajes",
+    "resumen": "cómo se hace que la gente que no maneja nadie parezca vivir, en juegos de cualquier género: horarios, lugares, necesidades, objetos, relaciones, memoria y rumores; cómo reacciona al jugador, al clima, a la noche, a un robo y cómo vuelve a lo suyo; frases y charlas; las maneras de hacerlo comparadas, los que están lejos, cuántos hacen falta, pueblo, taberna, oficina, granja, multitud, colonia y campamento, modelos de lenguaje, fallas, pruebas y orden de trabajo. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/naturaleza-y-sistemas.md",
+    "titulo": "El clima, la física y los sistemas que se cruzan",
+    "resumen": "la página general del clima, la física y los sistemas que se cruzan en cualquier juego: día y noche, estaciones, viento, lluvia, nieve, niebla, tormenta y trueno, agua, fuego, física, ecología, simular o fingir, cuánto dura un día, pasar de un clima a otro, azar, guardado, rendimiento, accesibilidad y qué sale mal. Al pensar el clima o una regla que corre sola. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/viento-y-tormenta.md",
+    "titulo": "El viento y la tormenta en un juego",
+    "resumen": "cómo se hacen el viento, el rayo y el trueno en un juego de cualquier género: la fuerza real del viento, ráfagas y reparo, qué se mueve y en qué orden, un solo viento para todo, cómo se oye y cuándo cambia las reglas; las etapas de una tormenta, el relámpago, el retraso del trueno (la cuenta real y lo que hacen juegos de verdad), el aviso, el peligro justo, 2D, celular y turnos, costo, destellos y quien no oye. Juego · escritorio.",
+    "general": "La materia de la que cuelga es [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md)."
+  },
+  {
+    "ruta": "juegos/lluvia-y-nieve.md",
+    "titulo": "La lluvia y la nieve en un juego",
+    "resumen": "cómo se hacen la lluvia y la nieve en un juego de cualquier género: cuánto cae de verdad y cómo se ve, cómo se dibuja y qué la delata, mojar y secar con sus tiempos, que no llueva bajo techo, cómo suena, tipos de nieve, acumular, derretir y dejar huellas, ventisca, qué cambian en las reglas y en el humor, 2D, celular, realidad virtual y turnos, costo, qué sale mal y cómo se comprueba. Juego · escritorio.",
+    "general": "La materia es [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md)."
+  },
+  {
+    "ruta": "juegos/sonido-y-tension.md",
+    "titulo": "Sonido, clima y peligro que se sienten justos",
+    "resumen": "el sonido del ambiente, el clima, el cuerpo del jugador y un combate justo: de dónde salen los sonidos, cómo se arman por capas y cómo se avisa el peligro. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/sonidos-realistas.md",
+    "titulo": "Sonidos que suenan de verdad: capas, espacio, mezcla y cómo elegirlos",
+    "resumen": "que un disparo, un paso, un golpe o una puerta suenen de verdad: sus capas, no repetirse, el eco de cada lugar, las paredes y la distancia, la mezcla, qué trae Unreal 5 y qué cambia en Godot, paquetes gratis revisados por dentro, y un medidor (`juegos/sonidos-realistas/medir.py`) que encuentra sonidos rotos y arma la página para que el usuario elija de oído. Al hacer los sonidos y cuando suenan falsos o repetidos. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/impacto-de-balas-y-golpes.md",
+    "titulo": "Que un tiro o un golpe se sienta al pegar",
+    "resumen": "que un tiro o un golpe se sienta al pegar en un juego realista: qué pasa en cada instante, la bala contra cada material y contra una persona, recibir el tiro, cuchillo y hacha, qué es real y qué conviene exagerar, qué trae Unreal 5 y qué cambia en Godot, y un medidor (`juegos/impacto-de-balas-y-golpes/cuadros.py`) para que la IA mire un tiro cuadro por cuadro. Al hacer las armas y las reacciones, y cuando se sienten flojas. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/fluidez-y-guardado.md",
+    "titulo": "Un juego fluido y partidas que no se rompen",
+    "resumen": "que ande fluido y que guardar no rompa partidas: cómo medir, lo que más rindió, las reglas aparte del motor y las versiones del guardado. Al decidir cómo se arma por dentro y cuando el juego se traba. Juego · escritorio."
+  },
+  {
+    "ruta": "juegos/pruebas-de-un-juego.md",
+    "titulo": "Un jugador automático que prueba el juego",
+    "resumen": "receta de un jugador automático que juega solo, sin ventana a la vista ni sonido, y no da por bueno lo que no corrió. Desde el primer borrador que se juega. Juego · escritorio."
+  },
+  {
+    "ruta": "fuentes/donde-buscar.md",
+    "titulo": "Dónde buscar cuando falta algo o hay un error",
+    "resumen": "la documentación oficial de Electron, la interfaz, las pruebas y el código, para cuando falta algo o hay un error; y las galerías de diseño para mirar antes de proponer una dirección (las de la nube, marcadas). Todos."
+  }
+]

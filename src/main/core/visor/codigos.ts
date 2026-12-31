@@ -87,8 +87,41 @@ export function encabezadosDe(texto: string): Encabezado[] {
   })
 }
 
-/** Arma el índice de todos los documentos. Se rearma entero en cada cambio (D-028). */
-export function construirIndice(documentos: readonly DocumentoFuente[]): Indice {
+/** Lo que el índice saca de un documento por su cuenta, sin mirar los demás. */
+interface LeidoDeDocumento {
+  texto: string
+  encabezados: Encabezado[]
+  /** Las filas de tabla que empiezan con un código. */
+  filas: { codigo: string; n: number; titulo: string }[]
+}
+/** Lo leído de cada documento, por su ruta: con el mismo texto, no se vuelve a leer (T-303). */
+export type RecuerdoIndice = Map<string, LeidoDeDocumento>
+
+function leerParaElIndice(texto: string): LeidoDeDocumento {
+  const filas: LeidoDeDocumento['filas'] = []
+  for (const { n, texto: linea } of lineasFueraDeCodigo(partirLineas(texto))) {
+    const m = EN_TABLA.exec(linea)
+    if (!m?.[1] || !m[2]) continue
+    const codigo = normalizarCodigo(m[1], m[2])
+    if (esNivelDeProteccion(codigo)) continue
+    const celdas = linea
+      .trim()
+      .replace(/^\||\|$/g, '')
+      .split('|')
+      .map((c) => c.trim())
+    filas.push({ codigo, n, titulo: celdas.slice(0, 2).join(' — ') })
+  }
+  return { texto, encabezados: encabezadosDe(texto), filas }
+}
+
+/**
+ * Arma el índice de todos los documentos. Se rearma entero en cada cambio (D-028); con `recuerdo`, de los que no
+ * cambiaron usa lo ya leído.
+ */
+export function construirIndice(
+  documentos: readonly DocumentoFuente[],
+  recuerdo: RecuerdoIndice = new Map(),
+): Indice {
   const encabezados = new Map<string, Encabezado[]>()
   const enTitulos = new Map<string, EntradaCodigo[]>()
   const enFilas = new Map<string, EntradaCodigo[]>()
@@ -96,7 +129,12 @@ export function construirIndice(documentos: readonly DocumentoFuente[]): Indice 
   const preguntas = new Map<string, PreguntaLeida[]>()
 
   for (const doc of documentos) {
-    const es = encabezadosDe(doc.texto)
+    let leido = recuerdo.get(doc.ruta)
+    if (leido?.texto !== doc.texto) {
+      leido = leerParaElIndice(doc.texto)
+      recuerdo.set(doc.ruta, leido)
+    }
+    const es = leido.encabezados
     encabezados.set(doc.ruta, es)
     for (const e of es) {
       if (!e.codigo || e.ancla !== e.codigo.toLowerCase()) continue
@@ -112,25 +150,9 @@ export function construirIndice(documentos: readonly DocumentoFuente[]): Indice 
       })
       enTitulos.set(e.codigo, lista)
     }
-    for (const { n, texto } of lineasFueraDeCodigo(partirLineas(doc.texto))) {
-      const m = EN_TABLA.exec(texto)
-      if (!m?.[1] || !m[2]) continue
-      const codigo = normalizarCodigo(m[1], m[2])
-      if (esNivelDeProteccion(codigo)) continue
-      const celdas = texto
-        .trim()
-        .replace(/^\||\|$/g, '')
-        .split('|')
-        .map((c) => c.trim())
+    for (const { codigo, n, titulo } of leido.filas) {
       const lista = enFilas.get(codigo) ?? []
-      lista.push({
-        codigo,
-        ruta: doc.ruta,
-        nace: 'tabla',
-        n,
-        ancla: codigo.toLowerCase(),
-        titulo: celdas.slice(0, 2).join(' — '),
-      })
+      lista.push({ codigo, ruta: doc.ruta, nace: 'tabla', n, ancla: codigo.toLowerCase(), titulo })
       enFilas.set(codigo, lista)
     }
     if (esDocumentoDeEstado(doc.ruta)) {
@@ -149,6 +171,10 @@ export function construirIndice(documentos: readonly DocumentoFuente[]): Indice 
       }
     }
   }
+
+  // Los borrados no quedan recordados.
+  if (recuerdo.size > encabezados.size)
+    for (const ruta of [...recuerdo.keys()]) if (!encabezados.has(ruta)) recuerdo.delete(ruta)
 
   const codigos = new Map<string, EntradaCodigo[]>()
   for (const [c, e] of enPreguntas) codigos.set(c, [e])
