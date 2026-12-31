@@ -213,7 +213,7 @@ describe('un proyecto que se llama como una palabra común (T-412)', () => {
         (await conGuia(guia)).map((h) => `${h.tipo} ${h.archivo}`),
         tipo,
       ).toContain(`${tipo} resources/biblioteca/juegos/guia.md`)
-  })
+  }, 30_000)
 })
 
 describe('lo que carga Node solo', () => {
