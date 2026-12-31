@@ -9,6 +9,7 @@ import {
   type DatosEncargos,
   type Encargo,
   estaFrenada,
+  frenadosPorPapelera,
   loQueCambia,
   mismoProyecto,
   queEspera,
@@ -277,8 +278,12 @@ export function textoDeFrentes(
             const espera = queEspera(d, e.id, s)
             const cambia = loQueCambia(e)
             const estado = e.estado === 'cola' && e.cortado ? 'se cortó y sigue solo' : ESTADO[e.estado]
+            // Sin lugar en la papelera no trabaja: lo dice su motivo (T-407).
+            const como = sinPapelera(d, e)
+              ? `${espera?.replace(/^F/, 'f')}.`
+              : `${estado}.${espera ? ` ${espera}.` : ''}`
             return (
-              `- ${e.id} «${e.titulo}» (${e.frente}): ${estado}.${espera ? ` ${espera}.` : ''}` +
+              `- ${e.id} «${e.titulo}» (${e.frente}): ${como}` +
               `${cambia.length ? ` Cambia ${corta(cambia, 6)}.` : ''}`
             )
           })
@@ -286,11 +291,16 @@ export function textoDeFrentes(
       : 'No hay encargos abiertos.',
   )
   const faltas = abiertos.flatMap((e) => sinPapelera(d, e) ?? [])
-  if (faltas.length)
+  if (faltas.length) {
+    const { esperan, detras } = frenadosPorPapelera(d, proyecto, s)
+    const deAtras = detras.length ? ` Detrás esperan: ${detras.map((e) => e.id).join(', ')}.` : ''
     partes.push(
-      'Hay encargos que esperan lugar en la papelera de Iridium. Díselo al usuario: qué se borra lo decide él, no la ' +
-        `borres tú. Le aparece en Frentes › Ahora. Lo que lee ahí: «${comoHacerLugar(faltas)}»`,
+      `Frenados por la papelera de Iridium: ${esperan.length + detras.length}. Sin lugar: ` +
+        `${esperan.map((e) => e.id).join(', ')}.${deAtras} Iridium ya borra solo lo viejo y no alcanzó. Díselo al ` +
+        'usuario: lo que queda lo decide él, no lo borres tú. Le aparece en Frentes › Ahora. Lo que lee ahí: ' +
+        `«${comoHacerLugar(faltas)}»`,
     )
+  }
   const nombre = (id: string) =>
     id === 'chat' ? 'el chat del proyecto' : `${id} «${d.encargos.find((e) => e.id === id)?.titulo ?? ''}»`
   const turnos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
