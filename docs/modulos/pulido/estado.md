@@ -45,6 +45,16 @@ Cerrado: toda la app usa un solo visor para ver en grande una imagen o una maque
 | PU-I2 | El acento en Ajustes › Apariencia y las pestañas de la barra que se corren al arrastrar | hecho (2026-11-26; probada en Q-307) |
 
 ## Log de iteraciones
+### E-163: auditoría de lo repetido y lo lento — 2026-12-31
+**Criterios, escritos antes de empezar:**
+1. Diez hallazgos de `auditoria.md` tomados al azar son ciertos al abrirlos en el código: están donde dice, y la diferencia entre los repetidos está bien contada.
+2. Lo que figura como «nadie lo usa» no se usa de verdad: tampoco por nombre, desde las pruebas, el celular, la extensión, las herramientas o los plugins.
+3. Dos mediciones repetidas como dice el documento dan un número parecido.
+4. Buscando por su cuenta, el evaluador no encuentra un repetido importante que la auditoría no nombre.
+5. Cada arreglo propuesto como trabajo tiene su `T-n`, su paso en la ruta de su frente y su tamaño, y las tandas no cambian los mismos archivos a la vez.
+6. Arriba de todo está lo más importante, en palabras del usuario, y la tabla va ordenada por lo que gana él contra el riesgo y el tamaño.
+7. `revisar_formatos` no da avisos, y el código de la app y sus dependencias quedan como estaban.
+
 ### T-402: un solo visor para ver en grande — 2026-12-30 (E-162)
 **Criterios, escritos antes de construir:**
 1. Un clic abre la imagen en el mismo visor desde cada lugar: un documento de Docs, el chat (lo que nombra la IA, y la foto adjunta antes y después de mandarla), la Bandeja (la imagen que cita una pregunta y la pegada en una respuesta), Ideas (la pegada en el campo y la de la nota), Archivos, la Tienda, la vista previa de Publicar en la tienda y el detalle de un comentario de la Revisión.
