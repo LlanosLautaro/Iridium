@@ -116,6 +116,8 @@ export interface CopiaPorJuntar {
   carpeta: string
   base: string
   archivos: string[]
+  /** Los códigos que la unión dejaría repetidos (T-385). */
+  repetidos?: string[]
   /** No choca: ya tiene lo nuevo del proyecto y falta probarlos juntos (D-415), desde cuándo. */
   probar?: number
 }
@@ -443,6 +445,7 @@ export class Paralelo {
         carpeta: c.carpeta,
         base: c.base,
         archivos: (c.choca ?? c.probar)?.archivos ?? [],
+        ...(c.choca?.repetidos ? { repetidos: c.choca.repetidos } : {}),
         ...(c.probar && !c.choca ? { probar: c.probar.cuando } : {}),
       }))
     return { trabajando: [...new Set(trabajando)], frentes, quietas, chocan }
@@ -531,14 +534,22 @@ export class Paralelo {
 
   /**
    * Lo que un encargo tiene que volver a probar antes de entrar (D-415), ya traído a su copia; vacío si nada. `choca`:
-   * no se pudo traer solo, lo une el frente.
+   * no se pudo traer solo, lo une el frente. `repetidos`: la unión los dejaría así, en esos `documentos` (T-385).
    */
-  async traerParaProbar(c: Copia): Promise<{ archivos: string[]; choca: boolean }> {
+  async traerParaProbar(
+    c: Copia,
+  ): Promise<{ archivos: string[]; choca: boolean; repetidos: string[]; documentos: string[] }> {
     const r = await this.enFila(c.proyecto, async () => {
       const archivos = await faltaProbar(c)
       return { archivos, trajo: archivos.length ? await traerALaCopia(c) : null }
     })
-    return { archivos: r.archivos, choca: r.trajo !== null && r.trajo.resultado !== 'juntado' }
+    const repetidos = (r.trajo?.resultado === 'choca' && r.trajo.repetidos) || []
+    return {
+      archivos: r.archivos,
+      choca: r.trajo !== null && r.trajo.resultado !== 'juntado',
+      repetidos,
+      documentos: repetidos.length && r.trajo?.resultado === 'choca' ? r.trajo.archivos : [],
+    }
   }
 
   /** Anota en `copias.json` lo que salió y avisa si cambió algo para la ventana. */
@@ -548,11 +559,19 @@ export class Paralelo {
     if (!x) return
     let cambio = false
     if (r.resultado === 'choca') {
-      const igual = x.choca && x.choca.archivos.join('|') === r.archivos.join('|')
+      const cual = (y: { archivos: string[]; repetidos?: string[] }) =>
+        [...y.archivos, ...(y.repetidos ?? [])].join('|')
+      const igual = x.choca && cual(x.choca) === cual(r)
       if (!igual) {
-        x.choca = { cuando: this.ahora(), archivos: r.archivos }
+        x.choca = {
+          cuando: this.ahora(),
+          archivos: r.archivos,
+          ...(r.repetidos ? { repetidos: r.repetidos } : {}),
+        }
         cambio = true
-        this.d.registrar?.(`En paralelo: ${c.frente} no se pudo juntar (${r.archivos.join(', ')})`)
+        this.d.registrar?.(
+          `En paralelo: ${c.frente} no se pudo juntar (${r.archivos.join(', ')}${r.repetidos ? `: repetidos ${r.repetidos.join(', ')}` : ''})`,
+        )
       }
     } else if (r.resultado === 'juntado' || r.resultado === 'al-dia') {
       if (x.choca) {

@@ -1,5 +1,6 @@
 // Lo que se les dice a las IA de los encargos (T-339, D-414; `modulos/paralelo/encargos.md`): el mensaje con que empieza
 // un frente, los que lo despiertan, lo que ve el chat del proyecto y cómo se lee lo que pasan a las herramientas.
+import { haceCuanto, ordenCorta } from '../../compartido/encargos-vista'
 import { cierreEnTexto } from './cierre'
 import { ENCABEZADO, NO_LO_ESCRIBIO } from './director'
 import {
@@ -12,6 +13,7 @@ import {
   frenadosPorPapelera,
   loQueCambia,
   mismoProyecto,
+  programaDelTurno,
   queEspera,
   quienEs,
   type Situacion,
@@ -140,6 +142,21 @@ function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
       )
     case 'programa':
       return `Terminó «${a.detalle ?? 'lo que corría'}». Mira cómo salió con \`correr\`, sin orden.${a.quedo ? ` ${a.quedo}` : ''}`
+    case 'colgado':
+      return (
+        `Iridium cortó «${a.detalle ?? 'lo que corría'}» por colgado: ${a.motivo ?? 'no avanzaba'}. Cerró todo lo que ` +
+        `había abierto y soltó el turno, que otros esperaban.${a.quedo ? ` ${a.quedo}` : ''} Busca qué lo dejó esperando y ` +
+        'arréglalo antes de volver a correrlo: que cierre también lo que no terminó de abrir y que tenga un tope de ' +
+        'tiempo propio. Si se cuelga otra vez, el encargo queda frenado. Si no estaba colgado, di con `minutos` cuánto ' +
+        `puede tardar.\n\nLo último que escribió:\n${a.final || '(nada)'}`
+      )
+    case 'duda':
+      return (
+        `«${a.detalle ?? 'Lo que corre'}» puede estar colgado: ${a.motivo ?? 'no avanza'}. Sigue abierto, con su turno. ` +
+        'Mira si avanza: si está colgado, ciérralo con `correr` y `cerrar: true`, y corrígelo; si es normal, usa ' +
+        '`correr` sin orden y con `minutos`: cuánto puede tardar en total. Después termina tu respuesta.\n\n' +
+        `Lo último que escribió:\n${a.final || '(nada)'}`
+      )
     case 'negado':
       return `No se te pudo dar la carpeta: ${a.detalle ?? 'algo no coincide'}. Arréglalo en tu copia y vuelve a pedirla.`
     case 'soltar':
@@ -195,6 +212,8 @@ const DE_IRIDIUM = [
   /^No se te pudo dar la carpeta: /,
   /^El usuario abrió [\s\S]* en la PC\. Guarda lo tuyo/,
   /^Terminaste de responder sin cerrar el encargo E-\d+ /,
+  /^Iridium cortó «[\s\S]*» por colgado: /,
+  /^«[\s\S]*» puede estar colgado: [\s\S]*Sigue abierto, con su turno\./,
 ]
 /** Si a la IA de un frente se lo escribió Iridium, no el usuario. */
 export const esDeEncargos = (texto: string): boolean => DE_IRIDIUM.some((x) => x.test(texto))
@@ -217,6 +236,11 @@ const CUENTA: [RegExp, (m: RegExpMatchArray) => string][] = [
   [
     /Terminaste de responder sin cerrar el encargo (E-\d+) /g,
     (m) => `respondió sin cerrar el encargo ${m[1]}`,
+  ],
+  [/Iridium cortó «([\s\S]*?)» por colgado: /g, (m) => `se cortó «${corto(m[1])}», que estaba colgado`],
+  [
+    /«([^«»]*)» puede estar colgado: [^\n]*Sigue abierto, con su turno\./g,
+    (m) => `«${corto(m[1])}» puede estar colgado`,
   ],
 ]
 function corto(texto = ''): string {
@@ -264,12 +288,22 @@ const ESTADO: Record<Encargo['estado'], string> = {
   cancelado: 'cancelado',
 }
 
+const cuando = (ms: number) =>
+  new Date(ms).toLocaleString('es-AR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+
 /** `frentes_ver`. */
 export function textoDeFrentes(
   d: DatosEncargos,
   proyecto: string,
   s: Situacion,
   frentes: readonly string[],
+  ahora = Date.now(),
 ): string {
   const suyos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto))
   const abiertos = suyos.filter((e) => !terminado(e)).sort((a, b) => a.orden - b.orden)
@@ -312,11 +346,18 @@ export function textoDeFrentes(
     id === 'chat' ? 'el chat del proyecto' : `${id} «${d.encargos.find((e) => e.id === id)?.titulo ?? ''}»`
   const turnos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
   const QUE = { carpeta: 'La carpeta del proyecto', motor: 'El motor', pruebas: 'Las pruebas pesadas' }
-  for (const t of turnos)
+  for (const t of turnos) {
+    const deAca = mismoProyecto(t.proyecto, proyecto)
+    const p = programaDelTurno(d, t)
+    const corre = p
+      ? `, corre ${deAca ? `«${ordenCorta(p.orden)}» ` : ''}desde hace ${haceCuanto(p.nacio, ahora).replace('recién', 'un momento')} ` +
+        `(${cuando(p.nacio)})${p.avisado ? '. Puede estar colgado: ya se avisó' : ''}`
+      : ''
     partes.push(
-      `${QUE[t.que]}: ${mismoProyecto(t.proyecto, proyecto) ? nombre(t.encargo) : 'un frente de otro proyecto'}` +
-        `${t.paso === 'dando' ? ', se está preparando' : t.paso === 'retenido' ? ', sin nadie trabajando' : ''}.`,
+      `${QUE[t.que]}: ${deAca ? nombre(t.encargo) : 'un frente de otro proyecto'}` +
+        `${t.paso === 'dando' ? ', se está preparando' : p ? corre : t.paso === 'retenido' ? ', sin nadie trabajando' : ''}.`,
     )
+  }
   if (!turnos.length) partes.push('Nadie tiene la carpeta, el motor ni las pruebas.')
   const ultimos = suyos.filter((e) => e.estado === 'hecho' && e.juntado !== undefined).slice(-5)
   if (ultimos.length)
@@ -381,7 +422,13 @@ export function novedadesEnTexto(
       : `- ${e.id} «${e.titulo}» (${e.frente}) quedó frenado${
           e.frenadoPor === 'usuario'
             ? ' porque el usuario lo detuvo'
-            : `: ${e.frenadoPor === 'error' ? 'falló' : 'no cerró ni dijo qué esperaba'}, y no sigue solo`
+            : `: ${
+                e.frenadoPor === 'colgado'
+                  ? 'lo que corre se colgó dos veces e Iridium lo cortó'
+                  : e.frenadoPor === 'error'
+                    ? 'falló'
+                    : 'no cerró ni dijo qué esperaba'
+              }, y no sigue solo`
         }`,
   )
   const chat = { proyecto, encargo: 'chat' }

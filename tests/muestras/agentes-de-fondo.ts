@@ -24,6 +24,18 @@ const linea = (s: number, x: Linea): Linea => ({
 
 export const escribio = (s: number, texto: string) =>
   linea(s, { type: 'user', message: { role: 'user', content: texto } })
+/** Lo que el usuario mandó a mitad de un turno: queda como un adjunto. */
+export const escribioTrabajando = (s: number, prompt: string) =>
+  linea(s, {
+    type: 'attachment',
+    attachment: {
+      type: 'queued_command',
+      prompt,
+      source_uuid: `00000000-0000-4000-9000-${String(++n).padStart(12, '0')}`,
+      commandMode: 'prompt',
+      timestamp: hora(s),
+    },
+  })
 export const dijo = (s: number, content: Linea[], fin = false) =>
   linea(s, {
     type: 'assistant',
@@ -173,6 +185,67 @@ export const CONVERSACION = [
   dijo(330, [texto('Listo: dejé el estado al día.')], true),
 ]
 
+/**
+ * Claude Code resume lo hablado (T-406). `conserva`: cuántos de los últimos mensajes deja sin resumir, que después
+ * devuelve debajo del resumen. Con `/compact` (`pedido`), lo que sigue cuelga del último conservado; si resumió solo, del resumen.
+ */
+export function resume(s: number, lineas: readonly Linea[], conserva: number, pedido = false): Linea[] {
+  const mensajes = lineas.filter((l) => l.type === 'user' || l.type === 'assistant')
+  const ultimo = mensajes.at(-1)?.uuid
+  const conservados = conserva ? mensajes.slice(-conserva).map((l) => l.uuid) : []
+  const resumen = linea(s + 2, {
+    type: 'user',
+    isCompactSummary: true,
+    isVisibleInTranscriptOnly: true,
+    message: {
+      role: 'user',
+      content:
+        'This session is being continued from a previous conversation that ran out of context. Summary: …',
+    },
+  })
+  const corte = linea(s, {
+    type: 'system',
+    subtype: 'compact_boundary',
+    content: 'Conversation compacted',
+    parentUuid: null,
+    logicalParentUuid: ultimo,
+    compactMetadata: {
+      trigger: pedido ? 'manual' : 'auto',
+      preTokens: 150_000,
+      ...(conserva
+        ? {
+            preservedSegment: { headUuid: conservados[0], anchorUuid: resumen.uuid, tailUuid: ultimo },
+            preservedMessages: { anchorUuid: resumen.uuid, uuids: conservados, allUuids: conservados },
+          }
+        : {}),
+    },
+  })
+  const nota = linea(s + 3, {
+    type: 'user',
+    isMeta: true,
+    message: { role: 'user', content: '<local-command-caveat>…</local-command-caveat>' },
+    ...(pedido && conserva ? { parentUuid: ultimo } : {}),
+  })
+  return pedido
+    ? [corte, resumen, nota]
+    : [corte, linea(s + 1, { type: 'attachment', attachment: { type: 'instructions' } }), resumen]
+}
+
+/** La misma conversación, resumida dos veces: el evaluador quedó antes de los dos resúmenes. */
+const primerTramo = [...CONVERSACION, ...resume(340, CONVERSACION, 1, true)]
+const segundoTramo = [
+  ...primerTramo,
+  escribio(350, 'Ahora el menú'),
+  dijo(355, [texto('Miro el menú.')]),
+  dijo(360, [texto('El menú quedó listo.')], true),
+]
+export const RESUMIDA = [
+  ...segundoTramo,
+  ...resume(370, segundoTramo, 2),
+  escribio(380, '¿Qué falta?'),
+  dijo(385, [texto('No falta nada.')], true),
+]
+
 const DE_CADA_UNO: Record<string, Linea[]> = {
   aev: DEL_EVALUADOR,
   aotro: [
@@ -190,11 +263,15 @@ const DE_CADA_UNO: Record<string, Linea[]> = {
 }
 
 /** Escribe la muestra en una carpeta de Claude Code de prueba (`CLAUDE_CONFIG_DIR`), para el proyecto `carpeta`. */
-export async function guardarMuestra(config: string, carpeta: string): Promise<void> {
+export async function guardarMuestra(
+  config: string,
+  carpeta: string,
+  conversacion: readonly Linea[] = CONVERSACION,
+): Promise<void> {
   const donde = join(config, 'projects', carpeta.replace(/[^a-zA-Z0-9]/g, '-'))
   await mkdir(join(donde, SESION, 'subagents'), { recursive: true })
-  const con = (ls: Linea[]) => ls.map((l) => (l.uuid ? { ...l, cwd: carpeta } : l))
-  await writeFile(join(donde, `${SESION}.jsonl`), jsonl(con(CONVERSACION)))
+  const con = (ls: readonly Linea[]) => ls.map((l) => (l.uuid ? { ...l, cwd: carpeta } : l))
+  await writeFile(join(donde, `${SESION}.jsonl`), jsonl(con(conversacion)))
   for (const [id, ls] of Object.entries(DE_CADA_UNO))
     await writeFile(
       join(donde, SESION, 'subagents', `agent-${id}.jsonl`),

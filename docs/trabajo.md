@@ -2146,8 +2146,9 @@ Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
 Un proyecto de juego investigó cómo cuentan su mundo y su historia Fallout 4, los STALKER, los Metro, Chernobylite, Green Hell y otras obras. Quedó una guía general, que no nombra al juego: una ficha por obra con sus fuentes, una tabla que las compara y los pasos para armar una historia, de la premisa al papel sobre una mesa. Otra IA comprobó las citas. Avisa que cuenta los finales. Sirve para cualquier juego con historia: conviene sumarla a la biblioteca, en lo de juegos. El archivo es la guía «historias de referencia» de la carpeta de investigación del proyecto que hace este pedido.
 
 ## T-385 — Al juntar copias no se dupliquen las listas
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: En paralelo
+Estado: hecho · Idea: pedido · Fecha: 2026-12-27 · Frente: En paralelo
 El 2026-12-27, al juntar la copia de un frente, la lista de trabajo quedó entera dos veces y el control marcó más de 100 códigos repetidos. Las dos versiones tenían distinto final de línea (Windows y Unix), así que ninguna línea coincidía y se conservaron las dos completas. Haría falta igualar el final de línea antes de unir los documentos, y no entregar la unión si aparecen códigos repetidos que antes no estaban.
+Hecho el 2026-12-31: las listas de trabajo y de decisiones se unen bien aunque un lado use el final de línea de Windows y el otro el de Unix, y cada ítem nuevo entra entero. Si la unión dejaría códigos repetidos que antes no estaban, no entra nada al proyecto: Iridium los nombra y le dice a la IA de la copia cómo seguir (D-465). Informe: `evidencia/T-385.md`.
 
 ## T-386 — Sumar a la biblioteca una guía de IA creíble
 Estado: hecho · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
@@ -2240,8 +2241,10 @@ Al abrir una conversación guardada, un subagente que trabajó de fondo (el eval
 Hecho el 2026-12-31: al abrir una conversación guardada, el evaluador que trabajó de fondo muestra lo que dijo, sus comandos, su respuesta, cuánto tardó y cuánto gastó, y si la IA lo volvió a llamar, las dos vueltas. Los otros agentes de fondo muestran sus pasos y cómo terminaron. El que se cortó dice que se detuvo o que no se sabe, y el que no dejó nada lo dice. En vivo, su respuesta también queda. En algunas conversaciones resumidas todavía no se ve nada de lo anterior al resumen: es T-406. Informe: `evidencia/T-405.md`.
 
 ## T-406 — Lo hablado antes del resumen se pierde
-Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: T-405
+Estado: hecho · Frente: Paridad · Fecha: 2026-12-30 · Origen: T-405
 Al reabrir algunas conversaciones que Claude Code resumió, se ve solo desde el resumen: lo de antes no aparece, aunque está guardado. Pasa cuando al resumir conserva el último mensaje de la IA: `antesDelResumen` (`src/main/motor/sdk.ts`) se encuentra con ese, que ya está en el historial, y deja de buscar hacia atrás. Visto en dos conversaciones reales (E-168). El arreglo: seguir de largo por los que ya están, con una prueba en `tests/t309-resumir.test.ts`.
+Hecho el 2026-12-31: al reabrir una conversación resumida, una o varias veces, se ve todo lo de antes, en orden y una sola vez, con sus evaluadores y agentes de fondo. También lo que escribiste con la IA trabajando. La línea «Conversación resumida» queda donde pasó, aunque la IA estuviera a mitad de un pedido. Llega con la próxima versión. Informe: `evidencia/T-406.md`.
+
 
 ## T-407 — La papelera llena se vacía sola
 Estado: hecho · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes
@@ -2255,7 +2258,8 @@ Propuesta de la IA para que sea seguro: conservar siempre las copias más recien
 También ayudaría que un encargo frenado por la papelera no figure como «trabajando», sino como frenado.
 
 ## T-408 — Una corrida de pruebas colgada no frena todo
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-30
+Hecho el 2026-12-31: unas pruebas que pasan 20 minutos sin escribir nada se cortan solas con todo lo que abrieron, el turno pasa al que sigue, su IA recibe qué pasó y a ti te llega un aviso. Si el mismo encargo se cuelga otra vez, queda frenado. El motor de un juego nunca se corta: se avisa. También vale para lo que ya estaba colgado al abrir Iridium, y Frentes dice desde cuándo corre lo que tiene el turno (D-462). Llega con la próxima versión. Informe: `evidencia/T-408.md`.
 El 2026-12-30 una corrida de E-145 retuvo el turno de las pruebas más de diez horas (13:12 a 23:40) y nueve encargos quedaron esperándola como «trabajando», sin aviso. El guion de su evaluador (`tools/salida/ev-app.ts`) abrió la app de prueba por segunda vez, no vio la tarjeta en 60 segundos y no cerró esa segunda app: node la esperó para siempre. La salida no cambió desde las 13:15. Tiene que quedar: que Iridium note una corrida que no avanza (sin salida nueva por mucho tiempo, sin confundirla con una prueba lenta), la corte con todo lo que abrió, libere el turno, se lo diga al encargo y le avise al usuario; y que Frentes muestre desde cuándo corre. Al evaluador, que sus guiones cierren también la app que no terminó de abrir y tengan un tope de tiempo.
 
 ## T-409 — La prueba del programa del chat falla a veces
@@ -2269,3 +2273,6 @@ Si un plugin con vista propia no carga (un error en su código), guardar el arre
 ## T-412 — Las versiones de Iridium no salen a GitHub
 Estado: pendiente · Fecha: 2026-12-31 · Origen: Q-592 · Tamaño: chico, sola
 Urgente. Desde el 2026-12-27 ninguna versión sube: la última en GitHub es la 1.19.13, y tu otra PC no puede tener nada posterior. El repaso de `tools/publicar.ts` frena siempre por cuatro guías de la Biblioteca (`estudio-de-juegos`, `graficos`, `ia-de-personajes` y `mundos`): toma palabras comunes de su texto por nombres de otros proyectos. Nada lo avisa: solo queda en `release/publicar.log`. Hay que hacer que una palabra común no frene (el repaso de la Biblioteca ya lo resuelve con sus palabras de siempre), con su prueba, y que Iridium avise cuando una versión no pudo salir. Sin esto las otras PC no reciben Publicar ni la Biblioteca publicada, aunque la publiques.
+## T-413 — Al juntar dos PC, sin listas duplicadas
+Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-385
+T-385 arregló las listas que quedaban dos veces al juntar la copia de un frente (D-465). Al juntar con GitHub lo de dos PC (`src/main/infra/sincronia.ts`), `trabajo.md` y `decisiones.md` se siguen uniendo con el `merge=union` de git, sin igualar el final de línea ni frenar los códigos repetidos. Leído en el código, sin reproducirlo: si una PC guarda con el final de línea de Windows y la otra con el de Unix, podría pasar lo mismo. Haría falta reproducirlo y, si pasa, usar ahí la misma unión.
