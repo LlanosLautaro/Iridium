@@ -38,6 +38,59 @@ export const CSS_TARJETA = `
 }
 `
 
+/** En grande (T-318), un estilo se ve sobre una pantalla entera: la barra, la lista, los botones, un campo y los avisos. */
+export const PANTALLA = `
+<div class="pantalla">
+  <div class="panel lado">
+    <div class="titulo">Proyecto Alfa</div>
+    <div class="fila activa"><i></i><b>Editor de notas</b></div>
+    <div class="fila"><i></i><b>Exportar a PDF</b></div>
+    <div class="fila"><i></i><b>Buscar en todo</b></div>
+    <div class="fila"><i></i><b>Compartir</b></div>
+  </div>
+  <div class="panel centro">
+    <div class="titulo">Editor de notas</div>
+    <p>Una nota se guarda sola mientras la escribes, y vuelve a donde la dejaste.</p>
+    <p class="segundo">La cambiaste hoy. Tiene tres versiones guardadas.</p>
+    <div class="campo">Buscar en la nota</div>
+    <div class="avisos"><span class="bien">Guardada</span><span class="espera">Falta un título</span><span class="error">Sin conexión</span></div>
+    <code>nota-0042 · 1.284 palabras</code>
+    <div class="botones"><div class="boton">Seguir</div><div class="boton otro">Ver versiones</div></div>
+  </div>
+</div>`
+
+export const CSS_PANTALLA = `
+.pantalla { position: absolute; inset: 0; box-sizing: border-box; display: grid; overflow: hidden;
+  grid-template-columns: minmax(190px, 1fr) minmax(0, 2.4fr); gap: 16px; padding: 24px; align-items: stretch;
+  background: var(--fondo-imagen), var(--fondo); color: var(--texto); font: var(--estilo-cuerpo); }
+.pantalla .panel { display: flex; flex-direction: column; gap: 8px; padding: 20px; box-shadow: var(--sombra);
+  overflow: hidden; }
+.pantalla .lado { padding: 20px 12px; }
+.pantalla .lado .titulo { padding-left: 8px; }
+.pantalla .centro { gap: 12px; }
+.pantalla .fila { flex: none; padding: 6px 8px; }
+.pantalla p { margin: 0; }
+.pantalla .segundo { color: var(--texto-2); }
+.campo { max-width: 320px; padding: 6px 12px; color: var(--texto-3); border: var(--ancho-borde) solid var(--borde-control);
+  border-radius: var(--radio-control); }
+.avisos { display: flex; flex-wrap: wrap; gap: 4px 16px; font: var(--estilo-meta); }
+.bien { color: var(--bien); }
+.espera { color: var(--espera); }
+.error { color: var(--error); }
+code { font: var(--estilo-codigo); color: var(--texto-3); }
+.botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.botones .boton { margin: 0; border: var(--ancho-borde) solid var(--principal); }
+.botones .otro { background: none; color: var(--texto); border-color: var(--borde-control); }
+@container (max-width: 520px) {
+  .pantalla { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .pantalla .lado { display: none; }
+  .pantalla .panel { padding: 14px; }
+}
+`
+
+/** En grande, un movimiento se ve agrandado entero: también sus líneas y su letra. */
+export const CSS_AGRANDADO = '.escena { zoom: 2.4; }'
+
 const LINEAS = ['0x3F2A  ok', 'sync 12/40', 'leer  docs/', '0x91C0  ok', 'armar  1.4', 'sync 13/40'].join(
   '<br>',
 )

@@ -6,6 +6,7 @@ import { readdir, readFile, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { ProgramaEnMarcha } from '../../compartido/avanzando'
 import type { AhoraEncargos, ResumenEncargos } from '../../compartido/encargos-vista'
+import { comoSacarRepetidos, traerAMano } from '../../compartido/juntar'
 import { resumir, verAhora } from '../core/ahora'
 import {
   type Cierre,
@@ -84,6 +85,8 @@ import {
   podar,
   ponerFrenada,
   porSoltar,
+  programaColgado,
+  programaEnDuda,
   programaLanzado,
   programaTermino,
   type Quien,
@@ -106,6 +109,7 @@ import {
   turnoDevuelto,
   turnoNegado,
   turnosDe,
+  vaALargo,
   vivos,
   volverAJuntar,
   yaBorro,
@@ -128,7 +132,17 @@ import {
 } from '../core/encargos-textos'
 import { type PapeleraSinLugar, porQueNoEntra, verBorradas } from '../core/papelera'
 import type { Copia } from '../core/paralelo'
-import { motoresAjenos, type Proceso } from '../core/programas'
+import {
+  alBuscar,
+  alMirar,
+  comoAnda,
+  MAXIMO_MINUTOS,
+  motoresAjenos,
+  PLAZOS,
+  type Plazos,
+  type Proceso,
+  type Vigilado,
+} from '../core/programas'
 import { conLosEncargos, type ListaPorRepartir } from '../core/repartir'
 import type { FinDeTrabajo } from '../core/sonido'
 import { cambiadosDesde, commitDe, mismaRuta, sinGuardar } from '../infra/copias'
@@ -180,6 +194,9 @@ type Programas = Pick<
   | 'mirarPrograma'
   | 'esperarPrograma'
   | 'cerrarPrograma'
+  | 'salidaTocada'
+  | 'ultimoArchivo'
+  | 'finalDe'
   | 'salidaDe'
   | 'sinAnotar'
   | 'limpiarProgramas'
@@ -249,6 +266,8 @@ export interface DependenciasEncargos {
   esperaHerramientaMs?: number
   /** Cuánto entra en la papelera, en bytes. Solo pruebas. */
   topePapelera?: number
+  /** Con qué tiempos se da por colgado un programa. Solo pruebas. */
+  plazos?: Plazos
 }
 
 interface Respuesta {
@@ -265,7 +284,7 @@ const NO_SE_LANZO = 'no se pudo lanzar'
 const porProbar = (p: { archivos: string[]; choca: boolean }, base: string, despues: string) =>
   `mientras trabajabas, el proyecto cambió por otro lado (${lista(p.archivos)}). ` +
   (p.choca
-    ? `Tráelo a tu copia con \`git merge ${base}\`, uniendo lo de los dos`
+    ? `Tráelo a tu copia con \`${traerAMano(base)}\`, uniendo lo de los dos`
     : 'Iridium ya lo trajo a tu copia') +
   '. Compila y prueba ahí que ande todo junto (lo que necesite el motor, cuando tengas la carpeta), guarda en git lo ' +
   `que corrijas y ${despues}`
@@ -276,6 +295,11 @@ const queLleva = (e: Encargo) => ({
   ...(e.arma ? { arma: e.arma } : {}),
 })
 const deQuienEs = (q: Quien) => `${clave(q.proyecto)}|${q.encargo}`
+const cualEs = (p: { pid: number; nacio: number }) => `${p.pid}:${p.nacio}`
+const minutosDe = (args: Record<string, unknown>): number | undefined =>
+  typeof args.minutos === 'number' && args.minutos >= 1
+    ? Math.min(Math.round(args.minutos), MAXIMO_MINUTOS)
+    : undefined
 const mismoQuien = (a: Quien, b: Quien) => deQuienEs(a) === deQuienEs(b)
 const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
@@ -877,7 +901,116 @@ export class Encargos {
       if (e.abierto) for (const pid of [p.pid, ...e.hijos.map((h) => h.pid)]) this.propios.add(pid)
       if (this.esperanPrograma.has(deQuienEs(p))) continue
       await this.anotarPrograma(p, e, false)
+      if (e.abierto)
+        // Si algo de esto falla, no se decide nada: se mira de nuevo en la próxima vuelta.
+        await this.vigilar(p, e, procesos).catch((x: unknown) =>
+          this.registrar(`no se pudo ver si «${p.orden}» avanza: ${motivoDe(x)}`),
+        )
     }
+    const siguen = new Set((this.ultimo?.programas ?? []).filter((p) => p.termino === undefined).map(cualEs))
+    for (const k of this.vigilados.keys()) if (!siguen.has(k)) this.vigilados.delete(k)
+  }
+
+  // ── Los que se cuelgan (T-408) ─────────────────────────────────────────────────────────────────────────────────
+
+  /** Cómo viene cada programa abierto. */
+  private readonly vigilados = new Map<string, Vigilado>()
+  /** Los que se están buscando en su carpeta, y cuándo se buscó por última vez. */
+  private readonly buscados = new Map<string, number>()
+
+  /** Mira si un programa avanza; si está colgado lo corta, y si puede estarlo avisa una vez. */
+  private async vigilar(
+    p: Programa,
+    e: losProgramas.EstadoPrograma,
+    procesos: readonly Proceso[],
+  ): Promise<void> {
+    const plazos = this.d.plazos ?? PLAZOS
+    const k = cualEs(p)
+    const ahora = this.ahora()
+    const suyos = new Set(e.hijos.map((h) => h.pid))
+    const v = alMirar(
+      this.vigilados.get(k) ?? null,
+      p,
+      {
+        ahora,
+        salida: await this.programas.salidaTocada(p),
+        procesos: procesos.filter((x) => suyos.has(x.pid)),
+      },
+      plazos,
+    )
+    this.vigilados.set(k, v)
+    if (ahora - v.avance >= plazos.archivos) this.buscarEnSuCarpeta(p, k, v.avance, plazos)
+    const como = comoAnda(v, (await this.programa(p)) ?? p, plazos)
+    if (como.como === 'anda' || (como.como === 'duda' && p.avisado !== undefined)) return
+    // Entre que se miró y ahora pudo terminar o cambiar: se decide con lo de ahora.
+    const suyo = await this.programa(p)
+    if (!suyo || suyo.termino !== undefined) return
+    if (como.como === 'colgado') await this.cortarColgado(suyo, como.porque)
+    else await this.avisarDuda(suyo, como.porque)
+  }
+
+  private async programa(p: Programa): Promise<Programa | undefined> {
+    return (await this.leer()).programas.find((x) => cualEs(x) === cualEs(p))
+  }
+
+  /** Aparte: en un proyecto grande tarda, y la vuelta de los encargos no espera. */
+  private buscarEnSuCarpeta(p: Programa, k: string, desde: number, plazos: Plazos): void {
+    const cuando = this.ahora()
+    if (cuando - (this.buscados.get(k) ?? 0) < plazos.archivos) return
+    // Mientras dura no empieza otra.
+    this.buscados.set(k, Number.POSITIVE_INFINITY)
+    void this.programas
+      .ultimoArchivo(p.carpeta, desde)
+      .then((r) => {
+        const v = this.vigilados.get(k)
+        if (v) this.vigilados.set(k, alBuscar(v, cuando, r))
+      })
+      .catch((x: unknown) => this.registrar(`no se pudo mirar la carpeta de «${p.orden}»: ${motivoDe(x)}`))
+      .finally(() => {
+        if (this.vigilados.has(k)) this.buscados.set(k, cuando)
+        else this.buscados.delete(k)
+      })
+  }
+
+  private async avisarDuda(p: Programa, porque: string): Promise<void> {
+    const final = await this.programas.finalDe(p)
+    const d = await this.cambiar((x) => programaEnDuda(x, p, porque, final, this.ahora()))
+    const e = d.encargos.find((x) => x.id === p.encargo)
+    this.registrar(`${p.encargo}: «${p.orden}» puede estar colgado, ${porque}`)
+    this.d.avisar?.(
+      p.turno === 'motor'
+        ? 'Lo que corre con el motor puede estar colgado'
+        : 'Unas pruebas pueden estar colgadas',
+      `«${e?.titulo ?? basename(p.proyecto)}» ${porque}. ${e ? 'Ya se le pidió a su IA que lo mire' : 'Lo lanzó la IA del proyecto'}: Iridium no lo cerró, por si es normal.`,
+    )
+  }
+
+  private async cortarColgado(p: Programa, porque: string): Promise<void> {
+    const final = await this.programas.finalDe(p)
+    const e = await this.programas.cerrarPrograma(p)
+    if (e.abierto) {
+      // No se pudo: el turno sigue ocupado de verdad. Se prueba de nuevo más tarde.
+      this.vigilados.delete(cualEs(p))
+      this.registrar(`${p.encargo}: no se pudo cerrar «${p.orden}», que está colgado`)
+      if (p.avisado === undefined) await this.avisarDuda(p, porque)
+      return
+    }
+    // Terminó solo justo antes: no estaba colgado.
+    if (e.codigo !== undefined && p.ordenTermino === undefined) return this.anotarPrograma(p, e, false)
+    const d = await this.cambiar((x) => programaColgado(x, p, porque, final, this.ahora()))
+    this.registrar(`${p.encargo}: se cortó «${p.orden}» por colgado, ${porque}`)
+    const suyo = d.encargos.find((x) => x.id === p.encargo)
+    const que = p.turno === 'motor' ? 'lo que corría con el motor' : 'sus pruebas'
+    if (suyo?.estado === 'frenado')
+      this.d.avisar?.(
+        `«${suyo.titulo}» se colgó otra vez y quedó frenado`,
+        `Iridium cortó ${que} (${porque}) y los demás siguen. La IA del proyecto te cuenta qué pasó.`,
+      )
+    else
+      this.d.avisar?.(
+        'Se cortó una corrida colgada',
+        `«${suyo?.titulo ?? basename(p.proyecto)}» ${porque}. Iridium cerró ${que}, el turno quedó libre para el que sigue${suyo ? ' y su IA ya sabe qué corregir' : ''}.`,
+      )
   }
 
   private async anotarPrograma(
@@ -1267,6 +1400,7 @@ export class Encargos {
       // cerrado. Con las vueltas agotadas entra igual: volver a pedirlo lo frenaría con el trabajo hecho.
       if (e.estado !== 'cancelado' && e.vueltas < MAXIMO_VUELTAS) {
         const p = await this.d.paralelo.traerParaProbar(c)
+        if (p.repetidos.length) return negar(comoSacarRepetidos(p.documentos, p.repetidos, c.base))
         if (p.archivos.length)
           return negar(
             porProbar(
@@ -1301,10 +1435,12 @@ export class Encargos {
       await guardarAntes(this.d.datos, que, rev.antes, this.tope)
       const antes = await commitDe(e.proyecto)
       const j = await this.d.paralelo.juntarDeEncargo(c)
+      if (j.resultado === 'choca' && j.repetidos)
+        return negar(comoSacarRepetidos(j.archivos, j.repetidos, c.base))
       if (j.resultado === 'choca')
         return negar(
           `lo tuyo y lo del proyecto cambiaron lo mismo en ${lista(j.archivos)}. En tu copia, trae lo del proyecto ` +
-            `(\`git merge ${c.base}\`), resuelve conservando lo de los dos, compila, prueba y guarda`,
+            `(\`${traerAMano(c.base)}\`), resuelve conservando lo de los dos, compila, prueba y guarda`,
         )
       if (j.resultado === 'espera') return esperar(j.motivo)
       if (antes && j.resultado === 'juntado') {
@@ -1461,7 +1597,13 @@ export class Encargos {
   private async comoEstan(proyecto: string): Promise<string> {
     const d = await this.leer()
     const procesos = d.encargos.some((e) => e.pide) ? await this.programas.procesos().catch(() => null) : null
-    return textoDeFrentes(d, proyecto, await this.situacion(d, procesos), await this.frentesDe(proyecto))
+    return textoDeFrentes(
+      d,
+      proyecto,
+      await this.situacion(d, procesos),
+      await this.frentesDe(proyecto),
+      this.ahora(),
+    )
   }
 
   private async encargo(proyecto: string, args: Record<string, unknown>): Promise<Respuesta> {
@@ -1988,7 +2130,7 @@ export class Encargos {
         : no('No se pudo cerrar: sigue abierto.')
     }
     const orden = typeof args.orden === 'string' ? args.orden.trim() : ''
-    if (!orden) return this.comoVa(q)
+    if (!orden) return this.comoVa(q, minutosDe(args))
     if (/[\r\n]/.test(orden))
       return no('La orden va en una sola línea: si es larga, ponla en un archivo `.bat`.')
     const turno = args.con === 'pruebas' ? 'pruebas' : 'motor'
@@ -2000,7 +2142,7 @@ export class Encargos {
     const sinResolver = sola ? await this.antesDePedirla(q, args) : null
     if (sinResolver) return no(sinResolver)
     const turnos: Recurso[] = sola ? ['carpeta', turno] : [turno]
-    const falta = await this.intentar((d) => pedir(d, q, turnos, this.ahora(), orden))
+    const falta = await this.intentar((d) => pedir(d, q, turnos, this.ahora(), orden, minutosDe(args)))
     if (falta) return no(falta.join('. '))
     const hasta = Date.now() + (this.d.esperaHerramientaMs ?? ESPERA_HERRAMIENTA_MS)
     this.trabados.delete(claveTrabado(q))
@@ -2043,11 +2185,17 @@ export class Encargos {
   }
 
   /** Cómo va lo último que corrió. */
-  private async comoVa(q: Quien): Promise<Respuesta> {
+  private async comoVa(q: Quien, minutos?: number): Promise<Respuesta> {
     const d = await this.leer()
     const p = d.programas.filter((x) => mismoQuien(x, q)).at(-1)
     if (!p) return no('Todavía no corriste nada: falta la orden.')
     if (p.termino !== undefined || p.ordenTermino !== undefined) return si(await this.comoTerminoLaOrden(p))
+    if (minutos) {
+      await this.cambiar((x) => vaALargo(x, p, minutos))
+      return si(
+        `Anotado: «${p.orden}» puede tardar ${minutos} min en total. Termina tu respuesta: Iridium te escribe cuando termine.`,
+      )
+    }
     this.esperanPrograma.add(deQuienEs(q))
     try {
       return await this.esperarlo(q, p)
@@ -2092,7 +2240,7 @@ export class Encargos {
           '`turno`, corrige en tu copia y vuelve a pedirla. Mientras la tienes, los demás frentes esperan.'
         : ''
     return (
-      `«${p.orden}» terminó${p.codigo === undefined ? ', cortado' : ` con código ${p.codigo}`}.` +
+      `«${p.orden}» terminó${p.colgado ? `: Iridium lo cortó por colgado (${p.colgado})` : p.codigo === undefined ? ', cortado' : ` con código ${p.codigo}`}.` +
       (abierto
         ? ` Dejó abierto ${quedan.length ? lista(quedan) : 'algo'}, que sigue con tu turno: ciérralo cuando termines.${p.suelta ? ' Al cerrarlo se suelta también la carpeta.' : ''}`
         : '') +
@@ -2171,6 +2319,8 @@ export class Encargos {
     const revisado = await this.revisarCierre(c.carpeta, args)
     if ('mal' in revisado) return no(`Todavía no se cierra. ${revisado.mal.join('. ')}.`)
     const probar = await this.d.paralelo.traerParaProbar(c)
+    if (probar.repetidos.length)
+      return no(`Todavía no: ${comoSacarRepetidos(probar.documentos, probar.repetidos, c.base)}.`)
     if (probar.archivos.length) {
       const que = porProbar(probar, c.base, 'vuelve a cerrar el encargo')
       return no(`Todavía no: ${que}.`)

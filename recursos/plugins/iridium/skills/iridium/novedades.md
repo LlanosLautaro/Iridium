@@ -162,3 +162,11 @@ La IA cita algo que muestra un plugin con `[La mochila](plugin:modelos/mochila)`
 ## 2026-12-30 — Un script nombrado en una pregunta lleva su botón
 Solo si: docs/scripts.md
 Una pregunta que manda a correr un script lo cita siempre igual, `scripts.md` › y su nombre exacto (`formatos/preguntas.md` › Lo que se mira), y la tarjeta muestra su botón (T-400). El control marca el que no se reconoce y la sección citada que no está en su documento. Repasá las `Q-n` abiertas: si una nombra un script sin citarlo («corré el de la demo», «está en Scripts»), citalo así, sin cambiar lo que se pregunta. Si todas lo citan, no cambies nada.
+
+## 2026-12-31 — Un plugin se entera de que su sección se ocultó
+Solo si: .iridium/plugins
+Al pasar a otra sección, la página de un plugin con `"vista": "propia"` sigue viva y dibujando sin que se vea. Ahora le llegan `ocultar` y, al volver, `mostrar` (T-356; `referencias/plugins.md` › Con la sección oculta). Una sola vez, por cada plugin del proyecto que dibuja seguido (3D, un `canvas` animado, `requestAnimationFrame`) o que mira algo seguido con `setInterval` solo para mostrarlo: frenalo en `ocultar` y seguí en `mostrar`, sin rearmar la pantalla cuando llega `{ vuelve: true }`. Si para eso adivinaba (por el foco o por el tiempo sin tocarlo), sacá ese rodeo. Uno que tiene que seguir andando oculto, o que no dibuja seguido, queda como está. Si ninguno es así, no cambies nada.
+
+## 2026-12-31 — Los guiones de prueba terminan siempre
+Tipos: app · herramienta · juego
+Iridium corta la corrida de pruebas que pasa 20 minutos sin escribir nada, ni en su salida ni en un archivo de su carpeta (T-408). Repasá los guiones guardados en git que abren la app para probarla (los de `tools/`, los del evaluador): cada uno cierra en su `finally` todas las que abrió, también una que no terminó de abrir, y tiene un tope de tiempo que lo corta, como dice `referencias/evaluador.md` › Sus guiones terminan siempre. Los que corren con Playwright Test y cierran en `afterEach` ya tienen el tope de cada prueba: mirá solo que anoten la app apenas se lanza. Si ninguno abre la app o todos lo hacen, no cambies nada.

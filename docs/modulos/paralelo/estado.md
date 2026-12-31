@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-31, T-398 hecha:** si un paso de una ruta pierde su tamaño por un paréntesis dentro de otro, la IA recibe el aviso con la línea y cómo escribirlo. En Frentes, los nombres que nombran otros trabajos se leen enteros. No te pide ninguna prueba. Sigue T-404.
+**2026-12-31, T-385 hecha (D-465):** al juntar una copia, las listas de trabajo y de decisiones ya no quedan dos veces por el final de línea, y cada ítem nuevo entra entero. Si quedarían códigos repetidos, no entra nada: se ve cuáles son, y la IA de la copia sabe cómo seguir. No te pide ninguna prueba. Sigue T-398.
 **2026-12-31, T-387 hecha (D-464):** entregar una carpeta suma y cambia lo que trae la copia, y la papelera guarda solo lo que se pisa. Un encargo puede decir que algo se arma en el proyecto, y un frente puede corregir lo que entrega o cancelar un pedido en espera. No te pide ninguna prueba. Siguen T-385 y T-398.
 **2026-12-31, T-399 hecha (tu R-247):** en las pestañas del chat, la que trabaja o espera lleva siempre su ícono, aunque tenga algo sin leer; el puntito queda para la que ya no hace nada. No te pide ninguna prueba. Quedó anotado que la pestaña del proyecto no dice «Esperando» si una IA solo espera su turno (T-404).
 **2026-12-30, T-396 hecha (lo último de tu R-245):** al abrir un frente cuyo encargo solo espera que termine un programa, su parte lleva el reloj gris en vez de la ruedita verde, que vuelve sola cuando la IA sigue. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
@@ -157,11 +159,11 @@
 - [x] Que la papelera llena no frene los encargos, y que se avise (T-382, D-439; desde D-459 además se vacía sola, T-407 del frente Frentes)
 - [x] Pedir el informe de avance con un botón, con lo que pasó desde el último y registrado (T-389, D-441)
 - [x] Que el chat y la mascota digan que esperan un programa que corre (T-391, R-244, R-245, D-445)
-- [ ] Que una corrida de pruebas colgada se corte sola y avise (T-408, mediano, sola)
+- [x] Que una corrida de pruebas colgada se corte sola y avise (T-408, D-462, mediano, sola)
 - [x] Que entregar una carpeta sume archivos y no la reemplace, y poder armar algo directo en el proyecto (T-387, D-464, mediano, sola)
-- [ ] Que al juntar una copia no se dupliquen las listas (T-385, chico, sola)
+- [x] Que al juntar una copia no se dupliquen las listas (T-385)
 - [x] Que en las pestañas del chat se vea siempre si trabaja o espera, aunque haya algo sin leer (T-399, chico, sola)
-- [ ] Que el control avise de un paréntesis dentro de otro en un paso de la ruta (T-398, chico, sola)
+- [x] Que el control avise de un paréntesis dentro de otro en un paso de la ruta (T-398, chico, sola)
 - [ ] Que al volver a un chat quede donde estabas leyendo, aunque haya avisos desplegados (T-393, chico, sola)
 - [ ] Que la prueba del programa del chat no falle a veces, y ver si tapa lo último (T-409, chico, sola)
 - [x] Que arme la lista de lo que podría repartir y por qué no lo demás, sin lanzar nada todavía (T-339, PA-I21, D-448)
@@ -171,6 +173,7 @@
 - [x] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, D-449, chico, sola)
 - [x] Que un encargo que solo espera un programa no lleve la ruedita verde al abrir su frente (T-396, chico, sola)
 - [ ] Que la pestaña del proyecto diga «Esperando» también si una IA solo espera su turno (T-404, chico, sola)
+- [ ] Que el nombre de un paso se lea entero también en «Mientras no estabas» y en la lista para repartir (T-414, chico, sola)
 - [ ] Que al recargarse la ventana se vea enseguida qué IA trabaja o espera (T-397, chico, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
 - [ ] Dejar dos motores livianos juntos (T-357, mediano, depende; si la medición dice que tu PC los aguanta)
@@ -231,6 +234,20 @@ Los criterios, los del encargo, escritos antes de construir:
 - **El evaluador** (`evidencia/T-399.md`): 5 de 7 y, después de un arreglo, 6 de 7. Lo que falla ya pasaba antes y quedó en T-404: la pestaña del proyecto no cuenta al que solo espera un turno, porque la cuenta común no suma los turnos.
 - **Para quien escriba una prueba con algo de fondo:** el `estado.md` de muestra lleva su fecha; sin ella el control le pide a la IA de mentira que lo corrija, y eso corta lo que había dejado de fondo.
 - **Verificado:** con la app abierta, las 13 de `t391-espera-programa`, `t395-de-fondo` y `pa25-pestanas`. Con el último arreglo, los tipos, el lint y la suite entera (3886 pruebas); la de los 300 proyectos falló por tiempo con la PC cargada y pasó al repetirla sola.
+
+### T-398 — El paréntesis que borra las marcas de un paso (2026-12-31, E-153)
+Los criterios, los del encargo, escritos antes de construir:
+- Un paso por hacer con un paréntesis dentro del de las marcas, «Paso (chico, depende; después de T-7 (el plano) y T-8)», sale marcado por el control de formatos una sola vez, con su archivo, su línea y cómo escribirlo bien. Escrito como dice el aviso, ya no se marca y el paso recupera sus marcas.
+- Un paréntesis en el texto del paso, fuera del de las marcas, no se marca. Un paso ya hecho o descartado, tampoco.
+- El control corrido sobre las rutas de este repo no trae avisos de más.
+- En Frentes, el nombre de un paso que nombra otros trabajos en lo que espera se lee entero: ni «Paso 1 (después de y)» ni palabras sueltas.
+- El avance solo toma los mismos pasos que antes.
+
+- **Hecho:** `marcasPerdidas` (`core/ruta.ts`) encuentra las marcas que se pierden y arma la forma correcta; la usa el control. Leerlas igual queda descartado: cambiaría lo que toma el avance solo.
+- **Dos nombres por paso:** `entero` es el que muestra Frentes; `texto`, sin ningún código, queda como estaba porque el avance solo reconoce los pasos por él.
+- **El evaluador** (`evidencia/T-398.md`): 4 de 5 en la primera vuelta. Un nombre con códigos fuera del `depende`, «Pintar cuando esté T-8», seguía cortado; ahora solo se sacan los códigos sueltos. En la segunda, 4 de 5: queda cortada una sola forma, que el formato no usa, con los códigos solos en un paréntesis en medio del nombre: «Pintar después de (T-7 y T-8) (chico, sola)».
+- **Probado y no anduvo:** reconocer las frases que esperan algo para conservar sus códigos. Siempre queda una forma sin cubrir.
+- **Verificado:** los tipos, el lint y la suite entera con el código final (4070 pasan, 3 salteadas). El control sobre este repo da 0 avisos.
 
 ### T-396 — La ruedita verde de un encargo que espera (2026-12-30, E-129)
 Los criterios, los del encargo, escritos antes de construir:
@@ -698,6 +715,15 @@ Criterios de aceptación, escritos antes de construir:
 
 **Verificado:** Vitest entero 2296 de 2297 (la de publicar en GitHub, `d081`, falló por tiempo con todo junto y pasa sola); `pnpm typecheck`; `pnpm lint` sin errores; las e2e del Mapa y los frentes (`pa12-calidad`, `ma2-mapa`, `i4-tres-paneles`, `i8-frentes`, `fs1-avance`, `fs3-tablero`, `co6-sin-armar`, `d061-chat-legible`, `pg-calidad`) pasan. Las del celular no corren en esta copia (le faltan las dependencias de `movil/`). Las pruebas viejas que leían el texto entero de un paso ahora leen su nombre; la de Capacidades (`fs1-avance` › T-122) seguía esperando lo de antes de T-246 (los chicos con 2 pasos ya cuentan) y quedó al día.
 
+## Criterios de T-385 (E-151)
+Se comprueban con repositorios de prueba chicos y las funciones con las que Iridium junta una copia y le trae lo del proyecto.
+- La misma lista con final de línea de Windows de un lado y de Unix del otro, con un ítem nuevo en cada lado, queda una sola vez y con los dos ítems, al llevar la copia al proyecto y al traer el proyecto a la copia. Vale para `docs/trabajo.md` y `docs/decisiones.md`, y sin importar qué lado tiene cuál.
+- Al juntar así, los demás archivos conservan su final de línea y la configuración de git del proyecto no cambia.
+- Si la unión sumaría códigos repetidos, no entra: el proyecto y la copia quedan como estaban, y el mensaje nombra los códigos y dice cómo seguir.
+- Siguiendo lo que dice el mensaje, la copia se junta.
+- Una unión hecha a mano en la copia que dejó códigos repetidos tampoco entra al proyecto.
+- Un código que ya estaba repetido en el proyecto no frena.
+
 ## Criterios de T-387 (E-144)
 Se comprueban con repositorios y carpetas de prueba chicas, usando las herramientas del conector (`encargo`, `turno`, `correr`, `encargo_cerrar`) como las usa una IA.
 - Entregar una carpeta de la que la copia tiene un solo archivo deja en el proyecto todos los demás, y la papelera guarda solo el que se pisó.
@@ -732,7 +758,7 @@ Se comprueban con repositorios y carpetas de prueba chicas, usando las herramien
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Lo aprobado el 2026-12-30, por encargos: T-385 y T-398; y lo que salió de T-399, T-404. Después, PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+Lo aprobado el 2026-12-30, por encargos, ya está; queda lo que salió de T-399, T-404. Después, PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** para T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

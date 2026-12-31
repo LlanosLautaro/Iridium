@@ -235,7 +235,7 @@ export function FichasCompositor({
   antes?: ReactNode
 }) {
   return (
-    <div className="fichas">
+    <div className="fichas fichas-compositor">
       {antes}
       {adjuntos.map((a, i) =>
         a.tipo === 'pegado' ? (

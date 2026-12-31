@@ -8,6 +8,8 @@ import { achicarFoto, type FotoLista } from '../fotos'
 /** Las elegidas y sin mandar, por pantalla: pesan mucho para guardarlas con cada cambio. */
 const sinMandar = new Map<string, FotoLista[]>()
 export const olvidarFotos = (clave: string) => void sinMandar.delete(clave)
+/** Las que la PC no guardó vuelven a su pantalla (T-338). */
+export const recordarFotos = (clave: string, fotos: FotoLista[]) => void sinMandar.set(clave, fotos)
 
 /** Una foto elegida, o cómo traerla (la que comparte otra app); null si no se pudo. */
 type FotoPorSumar = Blob | (() => Promise<Blob | null>)

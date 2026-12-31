@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import {
   type AvisoPlugin,
   coincide,
@@ -343,6 +343,23 @@ describe('el anfitrión', () => {
     expect(await a.evento(plugin('pregunta'), { evento: 'mostrar' })).toEqual({ ok: true })
   })
 
+  it('cerrar una página a medio cargar no cuenta como falla cuando vence su tiempo (T-356)', async () => {
+    const a = new Anfitrion({
+      abrir: () => ({ enviar: () => {}, cerrar: () => {}, frenar: () => {} }),
+      atender: async () => null,
+      alFallaSuelta: () => {},
+      tiempoMs: 60,
+    })
+    const r = a.evento(plugin('apps'), { evento: 'mostrar' })
+    a.adoptar(plugin('apps'), (_p, desde) => {
+      setTimeout(() => desde.listo(), 0)
+      return { enviar: (id) => desde.terminado(id, null), cerrar: () => {}, frenar: () => {} }
+    })
+    expect(await r).toMatchObject({ ok: false, cuenta: false })
+    await new Promise((x) => setTimeout(x, 100))
+    expect(a.estaDespierto('R|apps')).toBe(true)
+  })
+
   it('la vista propia: adoptar cierra la escondida sin falla y le manda los eventos a la de la sección (D-268)', async () => {
     const escondida = paginaDeMentira((d, id) => d.terminado(id, null))
     const a = new Anfitrion({ abrir: escondida.abrir, atender: async () => null, alFallaSuelta: () => {} })
@@ -374,6 +391,16 @@ describe('el anfitrión', () => {
   })
 
   it('hasta cuatro despiertos: el quinto duerme al más quieto; sin uso se duerme solo', async () => {
+    // Con el reloj simulado: con la PC cargada, 50 ms de verdad vencían antes de mirar.
+    vi.useFakeTimers()
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
+    const mostrar = async (c: string) => {
+      const r = a.evento(plugin(c), { evento: 'mostrar' })
+      await vi.advanceTimersByTimeAsync(5)
+      expect(await r).toEqual({ ok: true })
+    }
     const m = paginaDeMentira((d, id) => d.terminado(id, null))
     const a = new Anfitrion({
       abrir: m.abrir,
@@ -381,11 +408,11 @@ describe('el anfitrión', () => {
       alFallaSuelta: () => {},
       dormirMs: 50,
     })
-    for (const c of ['a', 'b', 'c', 'd']) await a.evento(plugin(c), { evento: 'mostrar' })
+    for (const c of ['a', 'b', 'c', 'd']) await mostrar(c)
     a.visible('R|a', true)
-    await a.evento(plugin('e'), { evento: 'mostrar' })
+    await mostrar('e')
     expect(a.despiertosAhora().sort()).toEqual(['R|a', 'R|c', 'R|d', 'R|e'])
-    await new Promise((r) => setTimeout(r, 120))
+    await vi.advanceTimersByTimeAsync(120)
     // El que se ve no se duerme.
     expect(a.despiertosAhora()).toEqual(['R|a'])
     a.cerrarTodo()
@@ -424,7 +451,7 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
     }
   }
 
-  function armar(eventos: { evento: string }[] = []) {
+  function armar(eventos: { evento: string }[] = [], estaDespierto = () => true, alOcultar?: 'no-sabe') {
     const plugins = new Plugins({
       archivo: new ArchivoDePlugins(join(base, 'datos', 'plugins.json')),
       leerFichas,
@@ -438,10 +465,11 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
       anfitrion: {
         evento: async (_p, e) => {
           eventos.push(e)
-          return { ok: true }
+          return { ok: true, ...(alOcultar && e.evento === 'ocultar' ? { ver: alOcultar } : {}) }
         },
         visible: () => {},
         dormir: () => {},
+        estaDespierto,
         recargar: () => false,
         adoptar: () => {},
       },
@@ -583,6 +611,7 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
         },
         visible: () => {},
         dormir: () => {},
+        estaDespierto: () => true,
         recargar: () => false,
         adoptar: (x) => adoptados.push(x.carpeta),
       },
@@ -620,6 +649,122 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
     })
     expect(adoptados).toEqual(['apps'])
     expect(eventos).toEqual([{ evento: 'mostrar' }])
+  })
+
+  /** Espera a que se manden los avisos en marcha. */
+  const asentar = () => new Promise((r) => setTimeout(r, 80))
+  const OCULTAR = { evento: 'ocultar' }
+  const VUELVE = { evento: 'mostrar', dato: { vuelve: true } }
+
+  it('avisa una vez al ocultarse su sección y una al volver, y nada al abrirla (T-356)', async () => {
+    const eventos: { evento: string }[] = []
+    const p = armar(eventos)
+    await p.lista(proyecto)
+    p.panelVisible(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos).toEqual([{ evento: 'mostrar' }])
+    p.aLaVista(proyecto, 'pruebas', false)
+    p.aLaVista(proyecto, 'pruebas', false)
+    await asentar()
+    p.aLaVista(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos.slice(1)).toEqual([OCULTAR, VUELVE])
+    // Se desmontó (otro proyecto) y se abre de nuevo: el `mostrar` de siempre, sin otro de más.
+    p.panelVisible(proyecto, 'pruebas', false)
+    p.aLaVista(proyecto, 'pruebas', false)
+    await asentar()
+    p.panelVisible(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos.slice(3)).toEqual([OCULTAR, { evento: 'mostrar' }])
+  })
+
+  it('si se durmió, o lo despertó otra cosa oculto, al volver le llega el `mostrar` de siempre (T-356)', async () => {
+    const eventos: { evento: string }[] = []
+    let despierto = false
+    const p = armar(eventos, () => despierto)
+    await p.lista(proyecto)
+    p.panelVisible(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    despierto = true
+    p.aLaVista(proyecto, 'pruebas', false)
+    await asentar()
+    despierto = false
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos).toEqual([{ evento: 'mostrar' }, OCULTAR, { evento: 'mostrar' }])
+    // Oculto y dormido, un botón lo despierta: esa página nueva nunca se mostró.
+    despierto = true
+    p.aLaVista(proyecto, 'pruebas', false)
+    await asentar()
+    despierto = false
+    await p.alTerminarBoton(proyecto, 'pruebas', { id: 'correr', ok: true, codigo: 0, salida: '' })
+    despierto = true
+    eventos.length = 0
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos).toEqual([{ evento: 'mostrar' }])
+  })
+
+  it('uno que no escucha `ocultar` y se durmió oculto no se despierta al volver (T-356)', async () => {
+    const eventos: { evento: string }[] = []
+    let despierto = true
+    const p = armar(eventos, () => despierto, 'no-sabe')
+    await p.lista(proyecto)
+    p.panelVisible(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    p.aLaVista(proyecto, 'pruebas', false)
+    await asentar()
+    despierto = false
+    eventos.length = 0
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    expect(eventos).toEqual([])
+  })
+
+  it('con idas y vueltas rápidas, el último aviso dice cómo quedó (T-356)', async () => {
+    const eventos: { evento: string }[] = []
+    const p = armar(eventos)
+    await p.lista(proyecto)
+    p.panelVisible(proyecto, 'pruebas', true)
+    p.aLaVista(proyecto, 'pruebas', true)
+    await asentar()
+    for (const fin of [false, true]) {
+      eventos.length = 0
+      for (let i = 0; i < 7; i++) p.aLaVista(proyecto, 'pruebas', i % 2 === 0 ? fin : !fin)
+      await asentar()
+      expect(eventos).toEqual([fin ? VUELVE : OCULTAR])
+    }
+  })
+
+  it('si se muestra de nuevo estando oculta (cambió su código), le dice que está oculta (T-356)', async () => {
+    const eventos: { evento: string }[] = []
+    const p = armar(eventos)
+    await escribir({
+      '.iridium/plugins/tres/plugin.json': JSON.stringify({ contrato: 1, nombre: 'Tres', vista: 'propia' }),
+      '.iridium/plugins/tres/plugin.js': 'export default function ($) {}',
+    })
+    await p.lista(proyecto)
+    const adoptar = () =>
+      p.adoptar(proyecto, 'tres', () => {
+        throw new Error('no se usa')
+      })
+    p.panelVisible(proyecto, 'tres', true)
+    p.aLaVista(proyecto, 'tres', true)
+    await adoptar()
+    p.aLaVista(proyecto, 'tres', false)
+    await asentar()
+    eventos.length = 0
+    await adoptar()
+    await asentar()
+    expect(eventos).toEqual([{ evento: 'mostrar' }, OCULTAR])
+    p.aLaVista(proyecto, 'tres', true)
+    await asentar()
+    expect(eventos.slice(2)).toEqual([VUELVE])
   })
 
   it('el portapapeles y el navegador: solo si su ficha los pide, y lo copiado solo con su sección a la vista (T-283)', async () => {
@@ -718,6 +863,7 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
         evento: async () => (falla ? { ok: false, motivo: 'No respondió en 5 s' } : { ok: true }),
         visible: () => {},
         dormir: () => {},
+        estaDespierto: () => true,
         recargar: () => false,
         adoptar: () => {},
       },

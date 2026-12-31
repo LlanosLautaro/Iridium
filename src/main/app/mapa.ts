@@ -407,7 +407,7 @@ function pasoDeRuta(d: DocumentosProyecto, p: PasoRuta, documento: string, esper
   const espera = p.preguntas.find((q) => esperas.abiertas.has(q)) ?? null
   const procesar = espera ? undefined : p.preguntas.find((q) => esperas.sinProcesar.has(q))
   return {
-    texto: p.texto,
+    texto: p.entero,
     marca: p.marca,
     espera,
     ...(procesar ? { procesar } : {}),

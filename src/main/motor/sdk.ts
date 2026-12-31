@@ -1183,40 +1183,101 @@ export function mensajesDeHistorial(
 
 /**
  * Lo que se habló antes de que la conversación se resumiera (PA-I20): Claude Code devuelve solo desde el resumen, pero en
- * su archivo está todo. Vuelve hacia atrás por la cadena de mensajes, así no entra una rama abandonada.
+ * su archivo está todo. Vuelve hacia atrás por la cadena de mensajes, así no entra una rama abandonada. Al resumir,
+ * Claude Code conserva los últimos mensajes y los devuelve debajo del resumen: acá van en su lugar, antes (T-406), así
+ * que del historial hay que sacarlos (`conversacionEntera`).
  */
 export function antesDelResumen(jsonl: string, historial: readonly SessionMessage[]): SessionMessage[] {
   const primero = historial[0]?.uuid
   if (!primero || !jsonl.includes('compact_boundary')) return []
   type Linea = {
     type?: unknown
+    subtype?: unknown
     uuid?: unknown
     parentUuid?: unknown
     logicalParentUuid?: unknown
     isMeta?: unknown
     isSidechain?: unknown
+    timestamp?: unknown
+    message?: { id?: unknown; content?: unknown } | null
+    attachment?: {
+      type?: unknown
+      prompt?: unknown
+      source_uuid?: unknown
+      timestamp?: unknown
+      isMeta?: unknown
+    } | null
+    compactMetadata?: { preservedSegment?: { anchorUuid?: unknown; tailUuid?: unknown } | null } | null
   }
   const lineas = new Map<string, Linea>()
+  // Una respuesta de la IA son varias líneas, una por parte, con el mismo id de mensaje.
+  const respuestas = new Map<string, Linea[]>()
+  // Por el último mensaje que conservó cada resumen, el resumen.
+  const resumenes = new Map<string, string>()
   for (const linea of jsonl.split('\n')) {
+    let l: Linea
     try {
-      const l = JSON.parse(linea) as Linea
-      if (typeof l.uuid === 'string') lineas.set(l.uuid, l)
+      l = JSON.parse(linea) as Linea
     } catch {
-      // Una línea vacía o a medio escribir: se saltea.
+      continue // Una línea vacía o a medio escribir: se saltea.
+    }
+    if (typeof l?.uuid !== 'string') continue
+    lineas.set(l.uuid, l)
+    const id = l.type === 'assistant' && !l.isSidechain ? l.message?.id : null
+    if (typeof id === 'string') respuestas.set(id, [...(respuestas.get(id) ?? []), l])
+    const tramo = l.subtype === 'compact_boundary' ? l.compactMetadata?.preservedSegment : null
+    if (typeof tramo?.tailUuid === 'string' && typeof tramo.anchorUuid === 'string')
+      resumenes.set(tramo.tailUuid, tramo.anchorUuid)
+  }
+  const vistos = new Set<string>([primero])
+  const cadena: Linea[] = []
+  const anterior = (l: Linea | undefined) => l?.parentUuid ?? l?.logicalParentUuid
+  let l = lineas.get(primero)
+  for (;;) {
+    let id = anterior(l)
+    // Con /compact, lo que sigue cuelga del último conservado y no del resumen: se pasa antes por él.
+    const resumen = typeof id === 'string' && l?.subtype !== 'compact_boundary' ? resumenes.get(id) : null
+    if (resumen && !vistos.has(resumen) && lineas.has(resumen)) id = resumen
+    if (typeof id !== 'string' || vistos.has(id)) break
+    vistos.add(id)
+    l = lineas.get(id)
+    if (!l || l.isMeta || l.isSidechain) continue
+    if (l.type === 'user' || l.type === 'assistant') cadena.push(l)
+    // Lo que se escribió con la IA trabajando queda como un adjunto; Claude Code lo devuelve como un mensaje.
+    const a = l.type === 'attachment' && l.attachment?.type === 'queued_command' ? l.attachment : null
+    if (a?.prompt && !a.isMeta)
+      cadena.push({
+        type: 'user',
+        uuid: a.source_uuid ?? l.uuid,
+        timestamp: a.timestamp ?? l.timestamp,
+        message: { content: a.prompt },
+      })
+  }
+  // Si la IA usó varias herramientas a la vez, la cadena pasa por una sola: las otras entran por su respuesta.
+  const puestas = new Set<unknown>()
+  const antes: Linea[] = []
+  for (const m of cadena.reverse()) {
+    if (puestas.has(m.uuid)) continue
+    const id = m.type === 'assistant' ? m.message?.id : null
+    const partes = (typeof id === 'string' && respuestas.get(id)) || [m]
+    const dichas = new Set<string>()
+    for (const p of partes) {
+      if (puestas.has(p.uuid)) continue
+      puestas.add(p.uuid)
+      const contenido = JSON.stringify(p.message?.content)
+      if (partes.length > 1 && dichas.has(contenido)) continue
+      dichas.add(contenido)
+      antes.push(p)
     }
   }
-  const vistos = new Set(historial.map((m) => m.uuid as string))
-  const antes: SessionMessage[] = []
-  const anterior = (l: Linea | undefined) => l?.parentUuid ?? l?.logicalParentUuid
-  let id = anterior(lineas.get(primero))
-  while (typeof id === 'string' && !vistos.has(id)) {
-    vistos.add(id)
-    const l = lineas.get(id)
-    if ((l?.type === 'user' || l?.type === 'assistant') && !l.isMeta && !l.isSidechain)
-      antes.push({ ...l, parent_tool_use_id: null } as unknown as SessionMessage)
-    id = anterior(l)
-  }
-  return antes.reverse()
+  return antes.map((m) => ({ ...m, parent_tool_use_id: null }) as unknown as SessionMessage)
+}
+
+/** Una conversación guardada, con lo de antes de cada resumen en su lugar y sin repetir lo que el resumen conservó. */
+export function conversacionEntera(jsonl: string, historial: readonly SessionMessage[]): SessionMessage[] {
+  const antes = antesDelResumen(jsonl, historial)
+  const puestos = new Set(antes.map((m) => m.uuid as string))
+  return [...antes, ...historial.filter((m) => !puestos.has(m.uuid))]
 }
 
 /** El aviso de que un subagente de fondo terminó una vuelta, como lo guarda Claude Code (T-405). */
@@ -2239,7 +2300,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         (await leerAgentes(carpeta, id, jsonl)).map(({ agente }) => [agente.id, agente]),
       )
       return mensajesDeHistorial(
-        [...antesDelResumen(jsonl, historial), ...historial],
+        conversacionEntera(jsonl, historial),
         carpeta,
         salidasDeComandos(jsonl),
         agentes,

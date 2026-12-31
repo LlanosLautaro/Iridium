@@ -40,7 +40,8 @@ import { ChatSkills } from '../skills/Skills'
 import { type Acciones, AvisoDeAccion, PreguntaBorrar, useAcciones } from './acciones'
 import { type AbrirEntrada, TodosLosCambios, UltimosCambios } from './Cambios'
 import { useLugar } from './lugar'
-import { Muestras } from './Muestras'
+import { Mencionar } from './Mencionar'
+import { MuestraGrande, Muestras, useQuieta } from './Muestras'
 import { Publicar, usePublica } from './Publicar'
 import { useVersiones, Versiones, VersionNueva } from './Versiones'
 
@@ -366,6 +367,7 @@ function Entrada({
   anterior,
   nivel,
   citar,
+  proyecto,
   ir,
   volver,
   aLaLista,
@@ -387,6 +389,8 @@ function Entrada({
   nivel: Nivel
   /** Dentro de un proyecto: la deja citada en su conversación. En el inicio no está: ahí el chat ya es sobre ella. */
   citar?: ((e: EntradaVista) => void) | undefined
+  /** El proyecto abierto, a cuyo chat van los estilos mencionados; null en el inicio, donde se elige (T-318). */
+  proyecto: string | null
   ir: (ruta: string) => void
   volver: () => void
   aLaLista: () => void
@@ -425,9 +429,24 @@ function Entrada({
   }, [vista])
   // Cada pestaña recuerda por dónde iba la lectura del texto.
   const lugarDelTexto = useRef(0)
+  // Una muestra en grande (T-318) tapa la entrada, que sigue debajo: al volver está como se la dejó.
+  const movimiento = useQuieta()
+  const [pedida, setPedida] = useState<string | null>(null)
+  const muestras = abierta?.tipo === 'ok' ? abierta.muestras : []
+  const enGrande = !seFue && vista === 'texto' && muestras.some((m) => m.ruta === pedida) ? pedida : null
   useLayoutEffect(() => {
-    if (vista === 'texto' && cuerpo.current) cuerpo.current.scrollTop = lugarDelTexto.current
-  }, [vista])
+    if (vista === 'texto' && !enGrande && cuerpo.current) cuerpo.current.scrollTop = lugarDelTexto.current
+  }, [vista, enGrande])
+  const cerrarGrande = () => {
+    const clave = muestras.find((m) => m.ruta === enGrande)?.clave
+    setPedida(null)
+    // El foco vuelve a la que se estaba viendo.
+    requestAnimationFrame(() =>
+      seccion.current
+        ?.querySelector<HTMLElement>(`[data-muestra="${CSS.escape(clave ?? '')}"] .bi-agrandar`)
+        ?.focus({ preventScroll: true }),
+    )
+  }
   useEffect(() => {
     // Se borró: queda lo que se estaba leyendo, con su aviso.
     if (seFue) return
@@ -477,194 +496,209 @@ function Entrada({
     if (otra) ir(otra)
   }
   return (
-    <section
-      ref={seccion}
-      className="bi-vista"
-      aria-label={`La entrada ${titulo}`}
-      aria-busy={!abierta && !borrada}
-      onKeyDown={(ev) => {
-        if (ev.key !== 'Escape' || ev.defaultPrevented) return
-        const t = ev.target as HTMLElement
-        if (t.closest('input, textarea, select, [contenteditable="true"]')) return
-        ev.preventDefault()
-        volver()
-      }}
-    >
-      <header className="cabecera">
-        <div className="fila-cab">
-          <button
-            ref={anterior ? undefined : atras}
-            type="button"
-            className="boton sin-fondo bi-volver"
-            onClick={aLaLista}
-          >
-            <Icono nombre="atras" />
-            {de}
-          </button>
-          {anterior && (
-            <button
-              ref={atras}
-              type="button"
-              className="boton sin-fondo bi-anterior"
-              title={`Volver a ${anterior}`}
-              onClick={volver}
-            >
-              <Icono nombre="atras" />
-              <span className="bi-anterior-titulo">{anterior}</span>
-            </button>
-          )}
-          <span className="acciones-cab">
-            {citar && e && !seFue && (
-              <button
-                type="button"
-                className="boton sin-fondo"
-                title="Queda citada en la conversación, sin enviar"
-                aria-label="Citar la entrada en la conversación"
-                onClick={() => citar(e)}
-              >
-                <Icono nombre="comentar" />
-                Citar
-              </button>
-            )}
-            {cambios && !seFue && (
-              <button
-                type="button"
-                className="boton sin-fondo"
-                disabled={!versiones || versiones.fija}
-                title={
-                  versiones?.fija
-                    ? 'No se puede borrar: el método de Iridium la usa'
-                    : 'Se puede deshacer: queda guardada'
-                }
-                onClick={() => void borrar()}
-              >
-                <Icono nombre="eliminar" />
-                Borrar
-              </button>
-            )}
-            {!seFue && <AbrirCarpeta ruta={ruta} />}
-          </span>
-        </div>
-        {cambios && (
-          <Pestanas
-            elegida={vista}
-            elegir={verPestana}
-            cuales={[
-              ...(borrada ? [] : [{ clave: 'texto' as const, nombre: 'Texto' }]),
-              { clave: 'versiones' as const, nombre: 'Versiones', n: versiones?.versiones.length },
-              ...(espera ? [{ clave: 'nueva' as const, nombre: 'Versión nueva', avisa: true }] : []),
-            ]}
-          />
-        )}
-      </header>
-      {aviso}
-      {vista === 'versiones' && versiones && (
-        <Versiones datos={versiones} ruta={ruta} borrada={borrada} titulo={tituloDoc} acciones={acciones} />
-      )}
-      {vista === 'nueva' && (
-        <VersionNueva
-          ruta={ruta}
-          nombre={titulo}
-          lectura={lectura}
-          ultimo={ultimo}
-          titulo={tituloDoc}
-          acciones={acciones}
-          chat={chat}
+    <>
+      {enGrande && e && (
+        <MuestraGrande
+          muestras={muestras}
+          ruta={enGrande}
+          movimiento={movimiento}
+          entrada={titulo}
+          nivel={nivel}
+          elegir={setPedida}
+          volver={cerrarGrande}
+          mencionar={(m) => <Mencionar m={m} entrada={e} proyecto={proyecto} />}
         />
       )}
-      <div
-        ref={cuerpo}
-        className="bi-cuerpo"
-        hidden={vista !== 'texto'}
-        tabIndex={-1}
-        onScroll={(ev) => {
-          if (vista === 'texto') lugarDelTexto.current = ev.currentTarget.scrollTop
+      <section
+        ref={seccion}
+        className="bi-vista"
+        hidden={enGrande !== null}
+        aria-label={`La entrada ${titulo}`}
+        aria-busy={!abierta && !borrada}
+        onKeyDown={(ev) => {
+          if (ev.key !== 'Escape' || ev.defaultPrevented) return
+          const t = ev.target as HTMLElement
+          if (t.closest('input, textarea, select, [contenteditable="true"]')) return
+          ev.preventDefault()
+          volver()
         }}
       >
-        {tituloDoc}
-        {!abierta && (
-          <p className="bi-nada" role="status">
-            Leyendo…
-          </p>
+        <header className="cabecera">
+          <div className="fila-cab">
+            <button
+              ref={anterior ? undefined : atras}
+              type="button"
+              className="boton sin-fondo bi-volver"
+              onClick={aLaLista}
+            >
+              <Icono nombre="atras" />
+              {de}
+            </button>
+            {anterior && (
+              <button
+                ref={atras}
+                type="button"
+                className="boton sin-fondo bi-anterior"
+                title={`Volver a ${anterior}`}
+                onClick={volver}
+              >
+                <Icono nombre="atras" />
+                <span className="bi-anterior-titulo">{anterior}</span>
+              </button>
+            )}
+            <span className="acciones-cab">
+              {citar && e && !seFue && (
+                <button
+                  type="button"
+                  className="boton sin-fondo"
+                  title="Queda citada en la conversación, sin enviar"
+                  aria-label="Citar la entrada en la conversación"
+                  onClick={() => citar(e)}
+                >
+                  <Icono nombre="comentar" />
+                  Citar
+                </button>
+              )}
+              {cambios && !seFue && (
+                <button
+                  type="button"
+                  className="boton sin-fondo"
+                  disabled={!versiones || versiones.fija}
+                  title={
+                    versiones?.fija
+                      ? 'No se puede borrar: el método de Iridium la usa'
+                      : 'Se puede deshacer: queda guardada'
+                  }
+                  onClick={() => void borrar()}
+                >
+                  <Icono nombre="eliminar" />
+                  Borrar
+                </button>
+              )}
+              {!seFue && <AbrirCarpeta ruta={ruta} />}
+            </span>
+          </div>
+          {cambios && (
+            <Pestanas
+              elegida={vista}
+              elegir={verPestana}
+              cuales={[
+                ...(borrada ? [] : [{ clave: 'texto' as const, nombre: 'Texto' }]),
+                { clave: 'versiones' as const, nombre: 'Versiones', n: versiones?.versiones.length },
+                ...(espera ? [{ clave: 'nueva' as const, nombre: 'Versión nueva', avisa: true }] : []),
+              ]}
+            />
+          )}
+        </header>
+        {aviso}
+        {vista === 'versiones' && versiones && (
+          <Versiones datos={versiones} ruta={ruta} borrada={borrada} titulo={tituloDoc} acciones={acciones} />
         )}
-        {abierta?.tipo === 'error' && (
-          <div className="recuadro aviso" role="alert">
+        {vista === 'nueva' && (
+          <VersionNueva
+            ruta={ruta}
+            nombre={titulo}
+            lectura={lectura}
+            ultimo={ultimo}
+            titulo={tituloDoc}
+            acciones={acciones}
+            chat={chat}
+          />
+        )}
+        <div
+          ref={cuerpo}
+          className="bi-cuerpo"
+          hidden={vista !== 'texto'}
+          tabIndex={-1}
+          onScroll={(ev) => {
+            if (vista === 'texto' && !enGrande) lugarDelTexto.current = ev.currentTarget.scrollTop
+          }}
+        >
+          {tituloDoc}
+          {!abierta && (
+            <p className="bi-nada" role="status">
+              Leyendo…
+            </p>
+          )}
+          {abierta?.tipo === 'error' && (
+            <div className="recuadro aviso" role="alert">
+              <Icono nombre="espera" />
+              <div className="cuerpo-recuadro">
+                <strong>No se pudo leer la entrada</strong>
+                <span>{abierta.texto}</span>
+              </div>
+            </div>
+          )}
+          {abierta?.tipo === 'ok' && (
+            <>
+              <DatosEntrada
+                e={abierta.entrada}
+                ultimo={cambio ? `${fraseDeCambio(cambio, hoy)}, ${cuandoCambio(cambio.fecha, hoy)}` : null}
+              />
+              {abierta.entrada.problemas.length > 0 && (
+                <div className="recuadro aviso" role="note">
+                  <Icono nombre="espera" />
+                  <div className="cuerpo-recuadro">
+                    <strong>Esta entrada está mal escrita</strong>
+                    <ul className="bi-problemas">
+                      {abierta.entrada.problemas.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                    <span>Pídele a la IA en el chat que la corrija.</span>
+                  </div>
+                </div>
+              )}
+              {abierta.entrada.seAplica && (
+                <p className="texto-doc bi-se-aplica">
+                  <strong>Se aplica</strong> {abierta.entrada.seAplica}
+                </p>
+              )}
+              <Muestras muestras={abierta.muestras} movimiento={movimiento} agrandar={setPedida} />
+              <div
+                className="texto-doc bi-texto"
+                onClick={tocar}
+                onKeyDown={(ev) => ev.key === 'Enter' && tocar(ev as unknown as MouseEvent)}
+                role="document"
+                // biome-ignore lint/security/noDangerouslySetInnerHtml: el HTML lo arma el proceso principal con markdown-it sin HTML crudo y con solo enlaces de la web.
+                dangerouslySetInnerHTML={{ __html: abierta.html }}
+              />
+              {abierta.laNombran.length > 0 && (
+                <nav className="bi-la-nombran" aria-label="Entradas que la nombran">
+                  <h2>La nombran</h2>
+                  <ul>
+                    {abierta.laNombran.map((x) => (
+                      <li key={x.ruta}>
+                        <button type="button" className="bi-enlace" onClick={() => ir(x.ruta)}>
+                          {x.titulo}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
+            </>
+          )}
+        </div>
+        {/* Debajo del texto: se ve esté donde esté la lectura, y no la mueve. */}
+        {seFue && vista === 'texto' && abierta?.tipo === 'ok' && (
+          <div className="recuadro aviso bi-se-fue" role="status">
             <Icono nombre="espera" />
             <div className="cuerpo-recuadro">
-              <strong>No se pudo leer la entrada</strong>
-              <span>{abierta.texto}</span>
+              <strong>Esta entrada ya no está en la biblioteca</strong>
+              <span>Se borró mientras la leías. Lo que ves es lo último que decía.</span>
+              {cambios && (
+                <div className="acciones-recuadro">
+                  <button type="button" className="boton secundario chico" onClick={verVersiones}>
+                    Ver sus versiones
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
-        {abierta?.tipo === 'ok' && (
-          <>
-            <DatosEntrada
-              e={abierta.entrada}
-              ultimo={cambio ? `${fraseDeCambio(cambio, hoy)}, ${cuandoCambio(cambio.fecha, hoy)}` : null}
-            />
-            {abierta.entrada.problemas.length > 0 && (
-              <div className="recuadro aviso" role="note">
-                <Icono nombre="espera" />
-                <div className="cuerpo-recuadro">
-                  <strong>Esta entrada está mal escrita</strong>
-                  <ul className="bi-problemas">
-                    {abierta.entrada.problemas.map((p) => (
-                      <li key={p}>{p}</li>
-                    ))}
-                  </ul>
-                  <span>Pídele a la IA en el chat que la corrija.</span>
-                </div>
-              </div>
-            )}
-            {abierta.entrada.seAplica && (
-              <p className="texto-doc bi-se-aplica">
-                <strong>Se aplica</strong> {abierta.entrada.seAplica}
-              </p>
-            )}
-            <Muestras muestras={abierta.muestras} />
-            <div
-              className="texto-doc bi-texto"
-              onClick={tocar}
-              onKeyDown={(ev) => ev.key === 'Enter' && tocar(ev as unknown as MouseEvent)}
-              role="document"
-              // biome-ignore lint/security/noDangerouslySetInnerHtml: el HTML lo arma el proceso principal con markdown-it sin HTML crudo y con solo enlaces de la web.
-              dangerouslySetInnerHTML={{ __html: abierta.html }}
-            />
-            {abierta.laNombran.length > 0 && (
-              <nav className="bi-la-nombran" aria-label="Entradas que la nombran">
-                <h2>La nombran</h2>
-                <ul>
-                  {abierta.laNombran.map((x) => (
-                    <li key={x.ruta}>
-                      <button type="button" className="bi-enlace" onClick={() => ir(x.ruta)}>
-                        {x.titulo}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
-          </>
-        )}
-      </div>
-      {/* Debajo del texto: se ve esté donde esté la lectura, y no la mueve. */}
-      {seFue && vista === 'texto' && abierta?.tipo === 'ok' && (
-        <div className="recuadro aviso bi-se-fue" role="status">
-          <Icono nombre="espera" />
-          <div className="cuerpo-recuadro">
-            <strong>Esta entrada ya no está en la biblioteca</strong>
-            <span>Se borró mientras la leías. Lo que ves es lo último que decía.</span>
-            {cambios && (
-              <div className="acciones-recuadro">
-                <button type="button" className="boton secundario chico" onClick={verVersiones}>
-                  Ver sus versiones
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </section>
+      </section>
+    </>
   )
 }
 
@@ -776,6 +810,7 @@ function Contenido({
   cambiar,
   nivel,
   citar,
+  proyecto = null,
   chat,
 }: {
   leida: ReturnType<typeof useBiblioteca>
@@ -783,6 +818,7 @@ function Contenido({
   cambiar: (cambio: Partial<VistaBiblioteca>) => void
   nivel: Nivel
   citar?: (e: EntradaVista) => void
+  proyecto?: string | null
   chat: string | null
 }) {
   const acciones = useAcciones(vista.abierta ?? (vista.todos ? '(todos)' : '(lista)'), releer)
@@ -832,6 +868,7 @@ function Contenido({
       <Entrada
         nivel={nivel}
         citar={citar}
+        proyecto={proyecto}
         key={abierta.ruta}
         ruta={abierta.ruta}
         nombre={abierta.titulo}
@@ -941,6 +978,7 @@ export function BibliotecaDelProyecto({ ruta }: { ruta: string }) {
       cambiar={(cambio) => cambiarVista(ruta, { biblioteca: { ...vista, ...cambio } })}
       nivel={2}
       citar={(e) => citar(ruta, citaEntrada(e))}
+      proyecto={ruta}
       chat={ruta}
     />
   )

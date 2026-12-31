@@ -353,6 +353,32 @@
   flex-direction: column;
   gap: var(--esp-2);
 }
+.bi-muestra {
+  position: relative;
+}
+/* El nombre es el botón y ocupa la muestra entera. */
+.bi-agrandar {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bi-agrandar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-bloque);
+}
+.bi-agrandar:focus-visible {
+  outline: none;
+}
+.bi-agrandar:focus-visible::after {
+  outline: 2px solid var(--texto);
+  outline-offset: 2px;
+}
 .bi-lamina {
   position: relative;
   aspect-ratio: 16 / 10;
@@ -374,6 +400,67 @@
 .bi-muestra .detalle {
   font: var(--estilo-meta);
   color: var(--texto-3);
+}
+/* Una muestra en grande (T-318): la maqueta biblioteca-grande. */
+.bi-vista[hidden] {
+  display: none;
+}
+.bi-grande .bi-cuerpo > * {
+  flex: none;
+  max-width: var(--ancho-centrado);
+}
+.bi-grande .bi-cuerpo > .bi-lamina {
+  flex: 1 0 auto;
+  aspect-ratio: auto;
+  min-height: 380px;
+  max-height: 560px;
+}
+.bi-muestra:hover .bi-lamina {
+  border-color: var(--borde-control);
+}
+.bi-grande-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--esp-3);
+}
+.bi-grande-nombre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--esp-3);
+  min-width: 0;
+}
+.bi-grande-nombre h1 {
+  margin: 0;
+  font: var(--estilo-titulo);
+  overflow-wrap: anywhere;
+}
+.bi-grande-nombre .detalle {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.bi-grande-pasos {
+  flex: none;
+  display: flex;
+  gap: var(--esp-1);
+}
+.bi-mencionar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+}
+.bi-mencionar [role="menu"] {
+  max-height: min(300px, 45vh);
+  overflow: auto;
+}
+.bi-mencionado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--esp-3);
+  min-width: 0;
+  color: var(--texto-2);
 }
 /* Publicar (PL-I30): la maqueta biblioteca-publicar. */
 .bi-revisado {

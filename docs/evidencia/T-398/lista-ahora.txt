@@ -1,0 +1,148 @@
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: estás usando Iridium, y elegiste que avance solo cuando no lo usas. Cuando eso pase, iría en este orden:
+1. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+2. «Paso 11 (después de y)» (F13, chico; de docs/modulos/f13/estado.md, línea 7)
+3. «Rama de Paso 11 (después de y)» (F13, chico; de docs/modulos/f13/estado.md, línea 8)
+
+Lo que queda afuera y por qué:
+- «Paso 1» (F0, chico; de docs/modulos/f0/estado.md, línea 7): depende de otra cosa: después de T-7 «El plano» (ya hecho) y T-8 «Las luces».
+- «Rama de Paso 1» (F0, chico; de docs/modulos/f0/estado.md, línea 8): depende de otra cosa: después de T-7 «El plano» (ya hecho) y T-8 «Las luces».
+- «Después» (F0, sin tamaño; de docs/modulos/f0/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 2» (F1, chico; de docs/modulos/f1/estado.md, línea 7): depende de otra cosa: después de T-7 «El plano» (ya hecho), T-8 «Las luces» y T-9 «La torre».
+- «Rama de Paso 2» (F1, chico; de docs/modulos/f1/estado.md, línea 8): depende de otra cosa: después de T-7 «El plano» (ya hecho), T-8 «Las luces» y T-9 «La torre».
+- «Después» (F1, sin tamaño; de docs/modulos/f1/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 3» (F2, chico; de docs/modulos/f2/estado.md, línea 7): depende de otra cosa: cuando esté T-8 «Las luces».
+- «Rama de Paso 3» (F2, chico; de docs/modulos/f2/estado.md, línea 8): depende de otra cosa: cuando esté T-8 «Las luces».
+- «Después» (F2, sin tamaño; de docs/modulos/f2/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 4» (F3, chico; de docs/modulos/f3/estado.md, línea 7): depende de otra cosa: T-8 «Las luces».
+- «Rama de Paso 4» (F3, chico; de docs/modulos/f3/estado.md, línea 8): depende de otra cosa: T-8 «Las luces».
+- «Después» (F3, sin tamaño; de docs/modulos/f3/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 5» (F4, chico; de docs/modulos/f4/estado.md, línea 7): depende de otra cosa: T-7 «El plano» (ya hecho) y T-8 «Las luces».
+- «Rama de Paso 5» (F4, chico; de docs/modulos/f4/estado.md, línea 8): depende de otra cosa: T-7 «El plano» (ya hecho) y T-8 «Las luces».
+- «Después» (F4, sin tamaño; de docs/modulos/f4/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 6» (F5, chico; de docs/modulos/f5/estado.md, línea 7): depende de otra cosa: con T-8 «Las luces» hecho.
+- «Rama de Paso 6» (F5, chico; de docs/modulos/f5/estado.md, línea 8): depende de otra cosa: con T-8 «Las luces» hecho.
+- «Después» (F5, sin tamaño; de docs/modulos/f5/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 7» (F6, mediano; de docs/modulos/f6/estado.md, línea 7): depende de otra cosa: después de AR-I1 y de T-8 «Las luces».
+- «Rama de Paso 7» (F6, mediano; de docs/modulos/f6/estado.md, línea 8): depende de otra cosa: después de AR-I1 y de T-8 «Las luces».
+- «Después» (F6, sin tamaño; de docs/modulos/f6/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 8» (F7, chico; de docs/modulos/f7/estado.md, línea 7): depende de otra cosa: después de T-8 «Las luces», las luces.
+- «Rama de Paso 8» (F7, chico; de docs/modulos/f7/estado.md, línea 8): depende de otra cosa: después de T-8 «Las luces», las luces.
+- «Después» (F7, sin tamaño; de docs/modulos/f7/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «La torre» (F8, chico; de docs/modulos/f8/estado.md, línea 7): depende de otra cosa: después de T-8 «Las luces».
+- «Rama de La torre» (F8, chico; de docs/modulos/f8/estado.md, línea 8): depende de otra cosa: después de T-8 «Las luces».
+- «Después» (F8, sin tamaño; de docs/modulos/f8/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «El lago después de y» (F9, chico; de docs/modulos/f9/estado.md, línea 7): depende de otra cosa: después de T-8 «Las luces» y T-9 «La torre».
+- «Rama de El lago después de y» (F9, chico; de docs/modulos/f9/estado.md, línea 8): depende de otra cosa: después de T-8 «Las luces» y T-9 «La torre».
+- «Después» (F9, sin tamaño; de docs/modulos/f9/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «La niebla» (F10, chico; de docs/modulos/f10/estado.md, línea 7): depende de otra cosa: con T-8 «Las luces» hecho.
+- «Rama de La niebla» (F10, chico; de docs/modulos/f10/estado.md, línea 8): depende de otra cosa: con T-8 «Las luces» hecho.
+- «Después» (F10, sin tamaño; de docs/modulos/f10/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 9» (F11, chico; de docs/modulos/f11/estado.md, línea 7): depende de otra cosa: después de T-7 «El plano» (ya hecho), T-8 «Las luces».
+- «Rama de Paso 9» (F11, chico; de docs/modulos/f11/estado.md, línea 8): depende de otra cosa: después de T-7 «El plano» (ya hecho), T-8 «Las luces».
+- «Después» (F11, sin tamaño; de docs/modulos/f11/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 10» (F12, chico; de docs/modulos/f12/estado.md, línea 7): depende de otra cosa: después de T-7 «El plano» (ya hecho) y T-8 «Las luces».
+- «Rama de Paso 10» (F12, chico; de docs/modulos/f12/estado.md, línea 8): depende de otra cosa: después de T-7 «El plano» (ya hecho) y T-8 «Las luces».
+- «Después» (F12, sin tamaño; de docs/modulos/f12/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Después» (F13, sin tamaño; de docs/modulos/f13/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+Y 2 más, en las rutas de sus frentes.
+====
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: estás usando Iridium, y elegiste que avance solo cuando no lo usas. Cuando eso pase, iría en este orden:
+1. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+2. «Armar la torre después de» (F5, chico; de docs/modulos/f5/estado.md, línea 7)
+3. «Rama de: armar la torre después de» (F5, chico; de docs/modulos/f5/estado.md, línea 8)
+4. «Unir con» (F6, chico; de docs/modulos/f6/estado.md, línea 7)
+5. «Rama de Unir con» (F6, chico; de docs/modulos/f6/estado.md, línea 8)
+6. «Paso 17» (F7, chico; de docs/modulos/f7/estado.md, línea 7)
+7. «Rama de Paso 17» (F7, chico; de docs/modulos/f7/estado.md, línea 8)
+
+Lo que queda afuera y por qué:
+- «Paso 12 (después de y)» (F0, sin tamaño; de docs/modulos/f0/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Paso 12 (después de y)» (F0, sin tamaño; de docs/modulos/f0/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F0, sin tamaño; de docs/modulos/f0/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 13» (F1, chico; de docs/modulos/f1/estado.md, línea 7): depende de otra cosa: T-7 «El plano» (ya hecho) y T-8 «Las luces».
+- «Rama de Paso 13» (F1, chico; de docs/modulos/f1/estado.md, línea 8): depende de otra cosa: T-7 «El plano» (ya hecho) y T-8 «Las luces».
+- «Después» (F1, sin tamaño; de docs/modulos/f1/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 14» (F2, chico; de docs/modulos/f2/estado.md, línea 7): depende de otra cosa: después de D-3 y Q-5.
+- «Rama de Paso 14» (F2, chico; de docs/modulos/f2/estado.md, línea 8): depende de otra cosa: después de D-3 y Q-5.
+- «Después» (F2, sin tamaño; de docs/modulos/f2/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 15» (F3, chico; de docs/modulos/f3/estado.md, línea 7): depende de otra cosa: después de T-7 «El plano» (ya hecho) y T-8 «Las luces».
+- «Rama de Paso 15» (F3, chico; de docs/modulos/f3/estado.md, línea 8): depende de otra cosa: después de T-7 «El plano» (ya hecho) y T-8 «Las luces».
+- «Después» (F3, sin tamaño; de docs/modulos/f3/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso 16 (chico, depende; después de (el plano) y)» (F4, sin tamaño; de docs/modulos/f4/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Paso 16 (chico, depende; después de (el plano) y)» (F4, sin tamaño; de docs/modulos/f4/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F4, sin tamaño; de docs/modulos/f4/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Después» (F5, sin tamaño; de docs/modulos/f5/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Después» (F6, sin tamaño; de docs/modulos/f6/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Después» (F7, sin tamaño; de docs/modulos/f7/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Paso (chico, depende; después de (el plano) y)» (F8, sin tamaño; de docs/modulos/f8/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Paso (chico, depende; después de (el plano) y)» (F8, sin tamaño; de docs/modulos/f8/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F8, sin tamaño; de docs/modulos/f8/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Uno (chico (una tarde), sola)» (F9, sin tamaño; de docs/modulos/f9/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Uno (chico (una tarde), sola)» (F9, sin tamaño; de docs/modulos/f9/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F9, sin tamaño; de docs/modulos/f9/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Dos (sola, chico; antes de (las luces))» (F10, sin tamaño; de docs/modulos/f10/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Dos (sola, chico; antes de (las luces))» (F10, sin tamaño; de docs/modulos/f10/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F10, sin tamaño; de docs/modulos/f10/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Tres (mediano, depende; después de (el plano) y (las luces))» (F11, sin tamaño; de docs/modulos/f11/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Tres (mediano, depende; después de (el plano) y (las luces))» (F11, sin tamaño; de docs/modulos/f11/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F11, sin tamaño; de docs/modulos/f11/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Cuatro (grande, depende; después de (el plano (viejo)) y)» (F12, sin tamaño; de docs/modulos/f12/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Cuatro (grande, depende; después de (el plano (viejo)) y)» (F12, sin tamaño; de docs/modulos/f12/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F12, sin tamaño; de docs/modulos/f12/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Cinco (chico, depende; después de (las luces), de Armas)» (F13, sin tamaño; de docs/modulos/f13/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Cinco (chico, depende; después de (las luces), de Armas)» (F13, sin tamaño; de docs/modulos/f13/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F13, sin tamaño; de docs/modulos/f13/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Las luces» (Núcleo, sin tamaño; de docs/trabajo.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «La torre» (Núcleo, sin tamaño; de docs/trabajo.md, línea 10): nadie anotó si es chico, mediano o grande.
+====
+Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.
+
+Ahora no repartiría nada: estás usando Iridium, y elegiste que avance solo cuando no lo usas. Cuando eso pase, iría en este orden:
+1. «Revisar las ideas y los frentes» (sin frente, chico; de docs/trabajo.md y las rutas de los frentes)
+2. «Pintar el puente (el largo)» (F4, chico; de docs/modulos/f4/estado.md, línea 7)
+3. «Rama de Pintar el puente (el largo)» (F4, chico; de docs/modulos/f4/estado.md, línea 8)
+4. «Pintar (el largo (de piedra))» (F5, chico; de docs/modulos/f5/estado.md, línea 7)
+5. «Rama de Pintar (el largo (de piedra))» (F5, chico; de docs/modulos/f5/estado.md, línea 8)
+6. «Pintar el puente (el largo (de piedra)) de noche» (F7, chico; de docs/modulos/f7/estado.md, línea 7)
+7. «Rama de Pintar el puente (el largo (de piedra)) de noche» (F7, chico; de docs/modulos/f7/estado.md, línea 8)
+8. «Medir f(x) y g(h(x))» (F10, chico; de docs/modulos/f10/estado.md, línea 7)
+9. «Rama de Medir f(x) y g(h(x))» (F10, chico; de docs/modulos/f10/estado.md, línea 8)
+10. «Ver el plano (con el plano)» (F12, chico; de docs/modulos/f12/estado.md, línea 7)
+11. «Rama de Ver el plano (con el plano)» (F12, chico; de docs/modulos/f12/estado.md, línea 8)
+
+Lo que queda afuera y por qué:
+- «Seis (el largo) (chico, sola; con el plano (viejo))» (F0, sin tamaño; de docs/modulos/f0/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Seis (el largo) (chico, sola; con el plano (viejo))» (F0, sin tamaño; de docs/modulos/f0/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F0, sin tamaño; de docs/modulos/f0/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Siete (chico, depende; después de (el plano y)» (F1, sin tamaño; de docs/modulos/f1/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Siete (chico, depende; después de (el plano y)» (F1, sin tamaño; de docs/modulos/f1/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F1, sin tamaño; de docs/modulos/f1/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Ocho (después de (chico, depende))» (F2, sin tamaño; de docs/modulos/f2/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Ocho (después de (chico, depende))» (F2, sin tamaño; de docs/modulos/f2/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F2, sin tamaño; de docs/modulos/f2/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Nueve (chico, depende; después de (la sola luz grande))» (F3, sin tamaño; de docs/modulos/f3/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Nueve (chico, depende; después de (la sola luz grande))» (F3, sin tamaño; de docs/modulos/f3/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F3, sin tamaño; de docs/modulos/f3/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Después» (F4, sin tamaño; de docs/modulos/f4/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Después» (F5, sin tamaño; de docs/modulos/f5/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Pintar el puente (el grande (de piedra)) de noche» (F6, sin tamaño; de docs/modulos/f6/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Pintar el puente (el grande (de piedra)) de noche» (F6, sin tamaño; de docs/modulos/f6/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F6, sin tamaño; de docs/modulos/f6/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Después» (F7, sin tamaño; de docs/modulos/f7/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Pintar el puente (de piedra (grande))» (F8, sin tamaño; de docs/modulos/f8/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Pintar el puente (de piedra (grande))» (F8, sin tamaño; de docs/modulos/f8/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F8, sin tamaño; de docs/modulos/f8/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Elegir el tamaño (chico o grande (según la pantalla))» (F9, sin tamaño; de docs/modulos/f9/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Elegir el tamaño (chico o grande (según la pantalla))» (F9, sin tamaño; de docs/modulos/f9/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F9, sin tamaño; de docs/modulos/f9/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Después» (F10, sin tamaño; de docs/modulos/f10/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Probar la partida (con música (la nueva))» (F11, sin tamaño; de docs/modulos/f11/estado.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «Rama de Probar la partida (con música (la nueva))» (F11, sin tamaño; de docs/modulos/f11/estado.md, línea 8): nadie anotó si es chico, mediano o grande.
+- «Después» (F11, sin tamaño; de docs/modulos/f11/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Después» (F12, sin tamaño; de docs/modulos/f12/estado.md, línea 9): nadie anotó si es chico, mediano o grande.
+- «Las luces» (Núcleo, sin tamaño; de docs/trabajo.md, línea 7): nadie anotó si es chico, mediano o grande.
+- «La torre» (Núcleo, sin tamaño; de docs/trabajo.md, línea 10): nadie anotó si es chico, mediano o grande.

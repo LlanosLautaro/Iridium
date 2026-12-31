@@ -196,6 +196,7 @@ describe('cómo le llega al plugin', () => {
         },
         visible: () => {},
         dormir: () => {},
+        estaDespierto: () => true,
         recargar: () => false,
         adoptar: () => {},
       },

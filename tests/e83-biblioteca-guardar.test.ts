@@ -2,6 +2,7 @@
 // cualquier proyecto. Dos Iridium a la vez no se pisan, cada comprobación rechaza lo suyo sin tocar la carpeta, y lo que
 // entra queda con su versión anterior, su proyecto y su porqué.
 import { type ChildProcess, spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
@@ -74,13 +75,33 @@ async function foto(): Promise<Record<string, string>> {
 
 // ---------- Las entradas parecidas, juzgadas a mano (E-130) ----------
 // Cada renglón, dos entradas; sin carpeta, de `juegos/`. Se leyeron sus títulos y resúmenes para decidir, sin mirar qué
-// contestaba la función. Son fijos: una entrada nueva no los cambia, así que la medida no sube sola al crecer la Biblioteca.
+// contestaba la función. Dos dudosos se juzgaron de nuevo en E-167, leyendo las páginas: `animar-la-cara` con
+// `personajes` sí tratan lo mismo (qué comunica una cara está en las dos); `musica` con `sonido` no (cada una dice que la
+// otra es otra materia). Son fijos: una entrada nueva no los cambia, así que la medida no sube sola al crecer la Biblioteca.
 const pares = (t: string) =>
   t
     .trim()
     .split('\n')
     .map((l) => l.trim().split(' ').map(rutaCorta) as [string, string])
 const rutaCorta = (r: string) => `${r.includes('/') ? r : `juegos/${r}`}.md`
+
+/**
+ * La muestra (E-167): el título, el resumen y la general de 65 entradas de la Biblioteca, como estaban el 2026-12-31. Es
+ * fija y es lo único que mira la función: que una entrada cambie en la Biblioteca no la mueve.
+ */
+const MUESTRA: ReadonlyMap<string, string> = new Map(
+  (
+    JSON.parse(readFileSync(join(__dirname, 'muestras', 'entradas-parecidas.json'), 'utf8')) as {
+      ruta: string
+      titulo: string
+      resumen: string
+      general?: string
+    }[]
+  ).map((e) => [
+    e.ruta,
+    entrada(e.titulo, { resumen: e.resumen, ...(e.general ? { cuerpo: e.general } : {}) }),
+  ]),
+)
 
 /** Tratan lo mismo: un tema y su materia, o dos temas vecinos. */
 const TRATAN_LO_MISMO = `
@@ -103,6 +124,7 @@ const TRATAN_LO_MISMO = `
   ia-de-personajes ia-de-combate
   ia-de-personajes vida-diaria-de-los-personajes
   ia-de-personajes personajes
+  animar-la-cara personajes
   impacto-de-balas-y-golpes sensacion-de-pegar-y-recibir
   jugador provocar-emociones
   naturaleza-y-sistemas lluvia-y-nieve
@@ -158,7 +180,6 @@ const SOLO_PALABRAS = `
   naturaleza-y-sistemas recetas/actualizacion-en-esta-pc
   naturaleza-y-sistemas graficos
   niveles provocar-emociones
-  personajes animar-la-cara
   produccion tiempos-de-recarga
   produccion controles-y-sensacion
   provocar-emociones luz-y-camara
@@ -168,6 +189,11 @@ const SOLO_PALABRAS = `
   sonido multijugador
   sonido musica
   sonido fuego-humo-y-explosiones`
+
+/** De las que tratan lo mismo, las que quedan terceras o cuartas para las dos (E-130, el informe). */
+const TERCERAS = `
+  animacion animar-manos-y-armas
+  ia-de-personajes personajes`
 
 /** Páginas de tema como las que vienen en la wiki: título, resumen y las que sí tratan lo mismo (las de `su`, su materia). */
 const PAGINAS_DE_TEMA: { ruta: string; titulo: string; resumen: string; su: string[]; vecinas?: string[] }[] =
@@ -825,15 +851,8 @@ describe('lo que se comprueba', () => {
       expect(loPrivado(t, reglas), t).toEqual([])
   })
 
-  it('ninguna entrada de las que trae la app tiene algo que hoy se rechazaría', async () => {
-    const reales = (await leerBibliotecaParaIa(join('recursos', 'biblioteca'))) ?? []
-    const reglas = reglasPrivadas({ proyectos: [] }, '')
-    for (const e of reales) expect(loPrivado(e.texto, reglas), e.ruta).toEqual([])
-  })
-
-  it('entre las entradas de verdad, una guía nueva encuentra la suya, y si no hay ninguna no nombra otra', async () => {
-    const reales = (await leerBibliotecaParaIa(join('recursos', 'biblioteca'))) ?? []
-    const hay = new Map(reales.map((e) => [e.ruta, e.texto]))
+  it('entre las de la muestra, una guía nueva encuentra la suya, y si no hay ninguna no nombra otra', async () => {
+    const hay = MUESTRA
     const con = (ruta: string, titulo: string, resumen: string) =>
       entradasParecidas(ruta, entrada(titulo, { resumen }), hay).map((x) => x.ruta)
     expect(con('juegos/diseno-de-mapas.md', 'Cómo diseñar un buen mapa', 'el mapa de un juego')).toContain(
@@ -847,8 +866,7 @@ describe('lo que se comprueba', () => {
 
   // La medida (E-130): antes era el promedio de parecidas por página, que sube solo cuando la wiki suma temas vecinos.
   it('nombra las que tratan lo mismo y no las que solo comparten palabras, ahora y con veinte páginas más', async () => {
-    const reales = (await leerBibliotecaParaIa(join('recursos', 'biblioteca'))) ?? []
-    const hoy = new Map(reales.map((e) => [e.ruta, e.texto]))
+    const hoy = MUESTRA
     // Con la forma de las de verdad: el mismo final en todos los resúmenes.
     const deTema = PAGINAS_DE_TEMA.map((p) => ({
       ...p,
@@ -879,9 +897,11 @@ describe('lo que se comprueba', () => {
             `Sobran: ${malos.filter(seNombran).join(' | ')}`,
           ].join('\n')}\n`,
         )
-      // Si una entrada cambia de nombre, sus pares dejan de medir: que no se vacíen en silencio.
-      expect(buenos.length, `${cual}: corrige los nombres de TRATAN_LO_MISMO`).toBeGreaterThan(24)
-      expect(malos.length, `${cual}: corrige los nombres de SOLO_PALABRAS`).toBeGreaterThan(36)
+      // Un par con un nombre que no está en la muestra no mide nada.
+      expect(buenos, cual).toHaveLength(pares(TRATAN_LO_MISMO).length)
+      expect(malos, cual).toHaveLength(pares(SOLO_PALABRAS).length)
+      // Los que solo aparecen si se nombran más de dos: con un máximo más corto se perderían.
+      for (const [a, b] of pares(TERCERAS)) expect(seNombran([a, b]), `${cual}: ${a} con ${b}`).toBe(true)
       expect(buenos.filter(seNombran).length / buenos.length, cual).toBeGreaterThanOrEqual(0.85)
       expect(malos.filter(seNombran).length / malos.length, cual).toBeLessThanOrEqual(0.1)
       for (const [r, titulo, resumen] of DE_OTRO_TEMA)
@@ -915,6 +935,7 @@ describe('lo que se comprueba', () => {
       'Es una parte de `juegos/lugares.md`, la página general.',
       '**Qué está probado:** nada. La materia de la que cuelga esta página es [Los lugares](juegos/lugares.md).',
       'La materia es [Los lugares](juegos/lugares.md): qué son.',
+      'La materia de la que cuelga es [Los lugares](juegos/lugares.md).',
     ]) {
       const parte = entrada('Los relieves gastados', { resumen: 'montañas viejas.', cuerpo })
       const hay = new Map([
@@ -928,15 +949,25 @@ describe('lo que se comprueba', () => {
     }
   })
 
+  it('con muchas que tratan lo mismo nombra cuatro: ni menos ni más', () => {
+    const hay = new Map(
+      ['norte', 'sur', 'este', 'oeste', 'centro'].map((n) => [
+        `juegos/puentes-${n}.md`,
+        entrada(`Los puentes colgantes del ${n}`, { resumen: 'cables, tablas y vértigo al cruzar.' }),
+      ]),
+    )
+    const nueva = entrada('Los puentes colgantes', { resumen: 'cables, tablas y vértigo al cruzar.' })
+    expect(entradasParecidas('juegos/puentes.md', nueva, hay)).toHaveLength(4)
+  })
+
   it('una copia apenas cambiada de una entrada la encuentra, y primera', async () => {
-    const reales = (await leerBibliotecaParaIa(join('recursos', 'biblioteca'))) ?? []
-    const hay = new Map(reales.map((e) => [e.ruta, e.texto]))
-    for (const e of reales) {
-      const copia = e.texto
+    const hay = MUESTRA
+    for (const [ruta, texto] of hay) {
+      const copia = texto
         .replace(/^# (.*)$/m, '# $1, otra vez')
         .replace('**Resumen:** ', '**Resumen:** de nuevo, ')
-      expect(copia).not.toBe(e.texto)
-      expect(entradasParecidas(e.ruta.replace(/[^/]+$/, 'copia.md'), copia, hay)[0]?.ruta).toBe(e.ruta)
+      expect(copia).not.toBe(texto)
+      expect(entradasParecidas(ruta.replace(/[^/]+$/, 'copia.md'), copia, hay)[0]?.ruta).toBe(ruta)
     }
   })
 

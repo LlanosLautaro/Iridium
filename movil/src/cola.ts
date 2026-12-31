@@ -84,6 +84,8 @@ export function porQueNo(r: ResultadoRespuesta | ResultadoIdeaCelular | Resultad
       return 'Ya la contestaste en la PC: quedó lo de la PC.'
     case 'ya-procesada':
       return 'La IA ya la procesó: no se cambió.'
+    case 'sin-contar':
+      return 'No se guardó: ya hay un archivo de respuesta que no cuenta. Toca la pregunta para verlo; lo que escribiste sigue ahí.'
     case 'no-esta':
       return 'mensaje' in r && r.mensaje
         ? `No se guardó: ${r.mensaje}.`
@@ -126,12 +128,12 @@ export const enviarCola = (v: Vinculo) =>
             const r = await enviarDecision(v, e.lugar, e.codigo, e.pedido)
             if (r.idea) ideas.push({ lugar: e.lugar, idea: r.idea })
             problema = porQueNo(r)
-          } else
-            problema = porQueNo(
-              e.tipo === 'respuesta'
-                ? await enviarRespuesta(v, e.proyecto.id, e.codigo, e.pedido)
-                : await enviarIdea(v, e.pedido),
-            )
+          } else if (e.tipo === 'respuesta') {
+            const r = await enviarRespuesta(v, e.proyecto.id, e.codigo, e.pedido)
+            problema = porQueNo(r)
+            if (r.tipo === 'no' && r.motivo === 'sin-contar')
+              queda = queda.map((y) => (y.id === e.id ? { ...e, sinContar: true } : y))
+          } else problema = porQueNo(await enviarIdea(v, e.pedido))
         } catch (x) {
           if (x instanceof Rechazado) {
             problema = 'La PC no lo aceptó: quizá es de una versión vieja de la app.'

@@ -6,6 +6,7 @@ import {
   type ClipboardEvent,
   type CSSProperties,
   createContext,
+  Fragment,
   type KeyboardEvent,
   memo,
   type ReactNode,
@@ -879,24 +880,41 @@ function Tramo({
 }) {
   const ultima = entradas.findLastIndex((e) => e.tipo === 'herramienta')
   const corte = enCurso ? entradas.length : ultima + 1
-  const pasos: Paso[] = []
+  // Si se resumió a mitad del trabajo, la línea va donde pasó: parte el proceso en dos (T-406).
+  const partes: { pasos: Paso[]; resumida: Exclude<EntradaIa, Paso> | null }[] = [
+    { pasos: [], resumida: null },
+  ]
   const sueltas: Exclude<EntradaIa, Paso>[] = []
   for (const e of entradas.slice(0, corte)) {
-    if (e.tipo === 'ia' || e.tipo === 'herramienta') pasos.push(e)
+    if (e.tipo === 'ia' || e.tipo === 'herramienta') partes.at(-1)?.pasos.push(e)
+    else if (e.tipo === 'aviso' && e.clase === 'resumida') partes.push({ pasos: [], resumida: e })
     else sueltas.push(e)
   }
+  const inicios = partes.map((_, i) => (i === 0 ? desde : ultimoCuando(partes[i - 1]?.pasos ?? [])))
   const respuesta = entradas.slice(corte)
   const hayRespuesta = respuesta.some((e) => e.tipo === 'ia')
   return (
     <>
-      {pasos.length > 0 && (
-        <Proceso
-          pasos={pasos}
-          plegable={!enCurso && hayRespuesta}
-          enVivo={enCurso && enMarcha(entradas)}
-          duracion={enCurso ? null : duracionDelTramo(entradas, desde)}
-        />
-      )}
+      {partes.map(({ pasos, resumida }, i) => {
+        const esUltima = i === partes.length - 1
+        return (
+          <Fragment key={resumida?.id ?? 'inicio'}>
+            {resumida && <Final e={resumida} ruta={ruta} />}
+            {pasos.length > 0 && (
+              <Proceso
+                pasos={pasos}
+                plegable={!enCurso && hayRespuesta}
+                enVivo={enCurso && esUltima && enMarcha(entradas)}
+                duracion={
+                  enCurso
+                    ? null
+                    : duracionDelTramo(esUltima ? [...pasos, ...respuesta] : pasos, inicios[i] ?? null)
+                }
+              />
+            )}
+          </Fragment>
+        )
+      })}
       {sueltas.map((e) => (
         <Final key={e.id} e={e} ruta={ruta} />
       ))}
@@ -1652,7 +1670,7 @@ function iconoDeCita(
     return 'diseno'
   // Pasar al framework (T-139): la marca, como en el menú de la tarjeta.
   if (tipo === 'Framework') return 'marca'
-  if (tipo === 'Biblioteca') return 'biblioteca'
+  if (tipo === 'Biblioteca' || tipo === 'Estilo' || tipo === 'Animación') return 'biblioteca'
   return tipo === 'Revisar'
     ? 'revision'
     : tipo === 'Idea'
@@ -1858,7 +1876,12 @@ export function Conversacion({
   const antes = useRef(citas)
   useEffect(() => {
     if (citas !== antes.current && citas.length > 0 && citas.length >= antes.current.length)
-      requestAnimationFrame(() => caja.current?.focus())
+      requestAnimationFrame(() => {
+        caja.current?.focus()
+        // Con muchas, las fichas se deslizan: la que se sumó queda a la vista.
+        const fichas = caja.current?.closest('.compositor')?.querySelectorAll('.fichas-compositor > .citado')
+        if (fichas?.length) fichas[fichas.length - 1]?.scrollIntoView({ block: 'nearest' })
+      })
     antes.current = citas
   }, [citas])
 

@@ -149,6 +149,8 @@ Iridium mira `biblioteca.json` cuando mira si hay versión nueva (al abrir y cad
 **La mudanza:** las entradas salen del complemento a `recursos/biblioteca/`, que viaja como semilla. La primera vez que abre, Iridium crea la carpeta con ella. Cuando exista el primer zip publicado, la semilla pasa a ser ese zip y las entradas salen del repo, para que no haya dos originales.
 
 ### Sacar la semilla (después del primer Publicar)
+**Al 2026-12-31 (E-167):** el paso 1 se miró y la Biblioteca no está en GitHub: espera Q-595. Lo que faltaba en ella ya entró con `biblioteca_guardar`, y del paso 3 está hecha `tests/e83-biblioteca-guardar.test.ts`.
+
 **Desde el primer Publicar, lo que se escriba en `recursos/biblioteca/` ya no llega a nadie** (D-451): las guías, también las del proyecto de Iridium, entran con `biblioteca_guardar`. Mientras tanto la carpeta del repo no molesta, pero confunde: conviene sacarla enseguida.
 1. **Antes de empezar:** que la última versión de Iridium en GitHub tenga `biblioteca.zip`, y que lo publicado traiga todo lo de `recursos/biblioteca/`. Lo que falte (una guía que un frente sumó al repo) entra con `biblioteca_guardar` y se publica de nuevo.
 2. **El armado:** `tools/armar-plugins.mjs` deja en `out/biblioteca/` lo último publicado (`paraLaVersion` y `ponerEnLaApp`, de `infra/biblioteca-guardada.ts`) en vez de copiar `recursos/biblioteca/`. En una PC que nunca publicó, baja la de GitHub. Sin ninguna, el armado falla y lo dice.

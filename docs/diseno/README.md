@@ -25,6 +25,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Biblioteca | Skills y Biblioteca | pantallas/biblioteca.html | 2026-12-21 00:00 |
 | Una entrada de la biblioteca | Skills y Biblioteca | pantallas/biblioteca-entrada.html | 2026-12-21 00:00 |
 | Un catálogo (de muestra) | Skills y Biblioteca | pantallas/biblioteca-catalogo.html | — |
+| Un estilo en grande, y mencionarlo en el chat | Skills y Biblioteca | pantallas/biblioteca-grande.html | — |
 | Biblioteca: Cambios | Skills y Biblioteca | pantallas/biblioteca-cambios.html | — |
 | Biblioteca: las versiones de una entrada | Skills y Biblioteca | pantallas/biblioteca-versiones.html | — |
 | Biblioteca: hay una versión nueva | Skills y Biblioteca | pantallas/biblioteca-version-nueva.html | — |
@@ -147,7 +148,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 ## Cómo están hechas
 - **El sistema:** `tokens.css` (la dirección negra; desde DI-I3 la app lo importa tal cual), `piezas.css` con las doce piezas (PZ-1 a PZ-12, `modulos/diseno/ux.md` › Las piezas) y `piezas.html`, que las muestra con sus variantes.
 - **El marco** (la barra de proyectos, la de secciones, la conversación y la de estado) lo arma `piezas.js` en cada pantalla según `data-marco` y `data-seccion` del `<body>`: así cada maqueta tiene solo lo suyo y los íconos de la izquierda pasan de una pantalla a otra. Las del celular (frente Android) no llevan marco: dibujan uno o más celulares de 360×780 con `pantallas/celular.css`, que da las medidas del dedo con los mismos tokens. Con `data-claude="sin-sesion"`, la barra de abajo muestra el aviso de Claude en rojo. Una pantalla trae su propia conversación en `<template id="conversacion">` y su propio compositor en `<template id="compositor">` (Paridad).
-- **Los estados en una misma maqueta:** las de Cambios, versiones, versión nueva y Publicar de la Biblioteca llevan abajo una tira punteada, «Solo en la maqueta, ver:», que pasa de un estado a otro (`#vacio`, `#frena`…). La tira no va en la app.
+- **Los estados en una misma maqueta:** las de Cambios, versiones, versión nueva, Publicar y un estilo en grande de la Biblioteca llevan abajo una tira punteada, «Solo en la maqueta, ver:», que pasa de un estado a otro (`#vacio`, `#frena`…). La tira no va en la app.
 - **Los datos son de muestra:** los proyectos de la grilla se llaman Alfa, Beta, Gamma… (D-082).
 - **Las reglas del rediseño** (`ux.md` › Reglas): un principal por pantalla como mucho; nunca un bloque dentro de otro; las acciones de una fila, sin fondo; un solo estilo de título de bloque; el foco, solo con el teclado; sin ruido: nada que no ayude a decidir, y un estado solo cuando falla (D-108).
 

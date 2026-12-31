@@ -7,6 +7,7 @@ import type {
   AnteriorCelular,
   AppCelular,
   AppDeProyecto,
+  ArchivoSinContar,
   AvanceDelProyecto,
   AvisoCelular,
   BorradorCelular,
@@ -641,6 +642,24 @@ export function sitiosDePreguntas(ps: PendientesProyecto[]): string[] {
   return [...urls]
 }
 
+/** Cuánto del archivo que no cuenta viaja al celular (T-338). */
+export const TOPE_SIN_CONTAR_CELULAR = 6000
+
+/** El archivo de respuesta que no cuenta (T-338), con los motivos que dice la PC; null si no hay. */
+export function sinContarCelular({ sinContar, paraProbar }: PendienteVista): ArchivoSinContar | null {
+  // El de una aprobada provisionalmente que la IA ya procesó es de ella: se contesta como siempre (D-230).
+  if (!sinContar || paraProbar) return null
+  const texto = sinContar.texto.trim()
+  const porQue = sinContar.deOtra
+    ? 'el título del archivo no coincide con esta pregunta'
+    : texto === ''
+      ? 'el archivo está vacío'
+      : 'al archivo le falta lo que se contesta'
+  return texto.length > TOPE_SIN_CONTAR_CELULAR
+    ? { porQue, texto: `${texto.slice(0, TOPE_SIN_CONTAR_CELULAR)}…`, cortado: true }
+    : { porQue, texto }
+}
+
 /** Una pregunta entera para contestarla en el celular. */
 export function preguntaEntera(
   t: TarjetaProyecto,
@@ -649,6 +668,7 @@ export function preguntaEntera(
 ): PreguntaEntera {
   const citado = citadoCelular(q, vistas)
   const seDecide = seDecideCelular(q)
+  const sinContar = sinContarCelular(q)
   const seVe = entreLasQueSeVen(citado?.capturas ?? [])
   return {
     codigo: q.codigo,
@@ -673,6 +693,7 @@ export function preguntaEntera(
     ...(seDecide ? { seDecide } : {}),
     ...(citado ? { citado } : {}),
     ...(q.borrador.imagenes?.length ? { imagenes: q.borrador.imagenes.length } : {}),
+    ...(sinContar ? { sinContar } : {}),
   }
 }
 
