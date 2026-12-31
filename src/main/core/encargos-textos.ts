@@ -56,7 +56,10 @@ function comoSeTrabaja(proyecto: string, e: Encargo): string {
       `\`turno\`${e.motor ? ' (con `motor: true` si vas a abrir el motor)' : ''}. Antes de dártela, Iridium junta tu ` +
       'copia y lleva lo que entregas. Pídela con todo preparado: mientras la tienes, los demás frentes esperan. Lo que ' +
       'git no guarda (modelos, texturas) no lo copies tú al proyecto: si no está en lo que entregas, nómbralo en ' +
-      '`entrega` al pedirla, y lo lleva Iridium sin pisar lo de otro.',
+      '`entrega` al pedirla, y lo lleva Iridium sin pisar lo de otro. Una carpeta suma y cambia lo que trae tu copia; ' +
+      'del proyecto se borra solo lo que nombres en `borra`. Lo que se arma en el proyecto y no en tu copia (una versión ' +
+      'jugable) va en `arma`. Si te equivocaste, vuelve a pedirla con lo corregido o retira el pedido con la acción ' +
+      '`cancelar`.',
     '3. Con la carpeta, trabaja en ella por su ruta, solo sobre lo que dice el encargo, y guarda en git nombrando tus ' +
       'archivos (nunca `git add -A`: otra IA puede tener algo suyo ahí). El motor y las pruebas pesadas se abren con ' +
       '`correr`, nunca por tu cuenta. Si en la carpeta solo necesitas correr algo (compilar, probar, sacar fotos con el ' +
@@ -108,6 +111,10 @@ export function mensajeDeEncargo(e: Encargo, m: DatosMensaje): string {
   if (e.trae.length) archivos.push(`- Ya están en tu copia, traídos del proyecto: ${lista(e.trae)}`)
   for (const x of e.entrega)
     archivos.push(`- Entregas: \`${x.de}\` de tu copia va a \`${x.a}\` del proyecto (lo lleva Iridium)`)
+  if (e.arma?.length)
+    archivos.push(
+      `- Se arma en el proyecto, no en tu copia: ${lista(e.arma)}. No hace falta tenerlo en la copia para pedir la carpeta`,
+    )
   if (e.hoja)
     archivos.push(
       `- La hoja de datos, \`${e.hoja}\`: medidas, ejes, puntos de agarre y nombres de lo que entregas, para que otra ` +
@@ -403,7 +410,7 @@ export function leerCambios(args: Record<string, unknown>): Partial<Omit<Borrado
   for (const k of ['titulo', 'lograr', 'sabe', 'comprobar', 'sinEvaluador', 'noTocar', 'hoja'] as const)
     if (typeof args[k] === 'string' && ((k !== 'hoja' && k !== 'sinEvaluador') || textoDe(args[k])))
       c[k] = textoDe(args[k])
-  for (const k of ['cambia', 'trae', 'despuesDe'] as const)
+  for (const k of ['cambia', 'trae', 'arma', 'despuesDe'] as const)
     if (args[k] !== undefined) c[k] = textosDe(args[k])
   if (Array.isArray(args.entrega))
     c.entrega = args.entrega.map((x) => {
