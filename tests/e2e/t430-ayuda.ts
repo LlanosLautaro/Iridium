@@ -53,7 +53,7 @@ export const vive = (pid: number) => {
 }
 
 type Guardado = {
-  encargos: { id: string; copia?: string; estado: string }[]
+  encargos: { id: string; copia?: string; estado: string; historia: { que: string }[] }[]
   programas: { orden: string; termino?: number; codigo?: number; encargo: string }[]
   turnos: { que: string; encargo: string; paso: string }[]
 }
@@ -112,6 +112,13 @@ export class Mundo {
     return join(this.raiz, 'Alfa')
   }
 
+  /** Al fallar una, lo que anotó Iridium queda al lado de su captura: sin eso no se sabe qué pasó. */
+  async dejarRastro(en: string): Promise<void> {
+    await mkdir(en, { recursive: true })
+    await writeFile(join(en, 'registro.log'), await this.registro())
+    await copyFile(join(this.datos, 'encargos.json'), join(en, 'encargos.json')).catch(() => {})
+  }
+
   async limpiar(): Promise<void> {
     await Promise.all(
       this.abiertas.filter((a) => !this.cerradas.has(a)).map((a) => this.cerrar(a).catch(() => {})),
@@ -149,7 +156,9 @@ export class Mundo {
     app.on('close', () => this.cerradas.add(app))
     const win = await app.firstWindow()
     await win.setViewportSize({ width: 1440, height: 900 })
-    await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible({ timeout: 30_000 })
+    // Al reabrir vuelve al proyecto que estaba abierto, sin las tarjetas de Inicio.
+    const alfa = win.locator('.tarjeta, .barra-proyectos .proy', { hasText: 'Alfa' }).first()
+    await expect(alfa).toBeVisible({ timeout: 30_000 })
     return { app, win }
   }
 

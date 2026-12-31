@@ -2859,6 +2859,8 @@ export function registrarPuente(s: Servicios): Puente {
       ),
       ...[...aMitad].map((nombre): FaltaParaEntrar => ({ que: 'carpeta', nombre })),
       ...[...hablando.keys()].map((r): FaltaParaEntrar => ({ que: 'github', nombre: nombreDe(r) })),
+      // Un armado que ya había empezado cambia la que está lista: se lo espera.
+      ...(s.sinArmar?.ultimo().armando ? [{ que: 'armado', nombre: 'la versión que sigue' } as const] : []),
     ]
   }
   const solo = actualizarSolo(process.env.IRIDIUM_ACTUALIZAR_SOLO)

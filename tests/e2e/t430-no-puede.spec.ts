@@ -9,7 +9,11 @@ test.beforeEach(async () => {
   m = new Mundo()
   await m.preparar()
 })
-test.afterEach(() => m.limpiar())
+test.afterEach(async () => {
+  const como = test.info()
+  if (como.status !== como.expectedStatus) await m.dejarRastro(como.outputDir)
+  await m.limpiar()
+})
 
 test('por entrar, los encargos en cola no empiezan; al terminar la IA se reinicia y siguen', async () => {
   test.setTimeout(150_000)

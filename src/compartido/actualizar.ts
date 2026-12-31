@@ -189,7 +189,7 @@ export function seguirEntrada(
 
 /** Algo que se cortaría al reiniciar, con el nombre que ve el usuario. */
 export interface FaltaParaEntrar {
-  que: 'ia' | 'fondo' | 'consola' | 'carpeta' | 'github'
+  que: 'ia' | 'fondo' | 'consola' | 'carpeta' | 'github' | 'armado'
   nombre: string
 }
 
@@ -214,6 +214,7 @@ const QUE_FALTA: Record<FaltaParaEntrar['que'], (nombre: string) => string> = {
   consola: (n) => `que termine la consola «${n}»`,
   carpeta: (n) => `que quede lista la carpeta de ${n}`,
   github: (n) => `que ${n} termine de sincronizarse con GitHub`,
+  armado: (n) => `que termine de armarse ${n}`,
 }
 export const textoFalta = (f: FaltaParaEntrar): string => QUE_FALTA[f.que](f.nombre)
 

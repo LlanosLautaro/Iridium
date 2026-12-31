@@ -4,13 +4,18 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
+import type { ApiIridium } from '../../src/compartido/puente'
 import { git, Mundo, vive } from './t430-ayuda'
 
 let m: Mundo
 test.beforeEach(() => {
   m = new Mundo()
 })
-test.afterEach(() => m.limpiar())
+test.afterEach(async () => {
+  const como = test.info()
+  if (como.status !== como.expectedStatus) await m.dejarRastro(como.outputDir)
+  await m.limpiar()
+})
 
 test('con un programa de un encargo corriendo se reinicia sin preguntar; sigue vivo y se retoma con su resultado', async () => {
   test.setTimeout(180_000)
@@ -34,8 +39,16 @@ test('con un programa de un encargo corriendo se reinicia sin preguntar; sigue v
   await expect.poll(async () => (await m.guardado()).programas[0]?.codigo, { timeout: 90_000 }).toBe(0)
   await dos.win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await dos.win.getByRole('tablist', { name: 'Con quién hablas' }).getByRole('tab', { name: 'Armas' }).click()
-  await expect(dos.win.locator('.hilo')).toContainText('node largo.cjs', { timeout: 30_000 })
-  await expect(dos.win.locator('.hilo')).toContainText('terminó con código 0')
+  // El motor falso no guarda conversaciones: sigue en una nueva, que recibe el encargo entero y cómo salió el programa.
+  const linea = dos.win.getByRole('button', {
+    name: 'Iridium le volvió a dar a la IA el encargo «Lo de armas»',
+  })
+  await expect(linea).toBeVisible({ timeout: 30_000 })
+  await linea.click()
+  await expect(dos.win.locator('.hilo')).toContainText('Terminó «node largo.cjs»')
+  expect((await m.encargo('E-1'))?.historia.map((h) => h.que)).not.toContain('cortado')
+  // Lo que contesta `correr` después de reabrir: el resultado, no «se cortó».
+  expect(await m.usar(dos.app, armas, 'correr')).toContain('terminó con código 0')
   await dos.win.locator('aside.chat').screenshot({ path: 'test-results/t430-retomado.png' })
 })
 
@@ -73,7 +86,14 @@ test('mientras se da una carpeta no se reinicia; al quedar dada, sí', async () 
 test('los commits que no paran de llegar no la tapan, y por entrar no se arma otra', async () => {
   test.setTimeout(150_000)
   await m.preparar()
-  const { app } = await m.abrir({ IRIDIUM_ARMAR: 'cmd /c echo x>> release\\armados.txt' })
+  const { app, win } = await m.abrir({
+    IRIDIUM_ARMAR: 'cmd /c echo x>> release\\armados.txt',
+    IRIDIUM_FALSO_PASO_MS: '100000',
+    // Un armado de mentira figura «armando» 30 segundos: los 40 minutos para entrar tienen que durar más que eso.
+    IRIDIUM_ACTUALIZAR_SOLO: 'x60',
+  })
+  // Una IA trabaja más que el plazo: hasta entonces la versión lista no puede entrar.
+  await m.escribirle(win, 'Beta')
   let n = 0
   const commit = async () => {
     await writeFile(join(m.codigo, 'cambio.txt'), String(++n))
@@ -88,13 +108,23 @@ test('los commits que no paran de llegar no la tapan, y por entrar no se arma ot
     .poll(
       async () => {
         await commit()
-        return m.seCerro(app)
+        return m.registro()
       },
-      { timeout: 110_000, intervals: [1000] },
+      { timeout: 80_000, intervals: [1000] },
     )
-    .toBe(true)
+    .toContain('la versión lista esperó su plazo')
+  // Siguen llegando un rato más; después la IA termina y entra la que estaba lista.
+  for (let i = 0; i < 6; i++) {
+    await commit()
+    await win.waitForTimeout(1000)
+  }
+  expect(m.seCerro(app)).toBe(false)
+  await win.evaluate(
+    (r) => (window as unknown as { iridium: ApiIridium }).iridium.detener(r),
+    `${m.raiz}\\Beta`,
+  )
+  await expect.poll(() => m.seCerro(app), { timeout: 45_000 }).toBe(true)
   const registro = await m.registro()
-  expect(registro).toContain('la versión lista esperó su plazo')
   // Desde ahí no se armó ninguna más, aunque siguieron llegando commits.
   expect(registro.split('la versión lista esperó su plazo')[1]).not.toContain('Actualizar solo: arma')
   expect((await armados()).trim().length).toBeGreaterThan(0)
