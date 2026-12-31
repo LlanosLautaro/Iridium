@@ -233,6 +233,16 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - 7. Ninguna página pasa de 299 líneas ni nombra un proyecto del usuario o su carpeta.
 - 8. La página nueva está en `ORDEN_DE_ENTRADAS`, enlazada desde las de IA, y `tests/pl-biblioteca.test.ts` pasa.
 
+**Criterios de las historias de referencia (E-157, T-384), escritos antes de sumarla:**
+- 1. Al menos quince afirmaciones, los finales entre ellas, dicen lo que dice su fuente, abriéndola.
+- 2. Lo deducido lleva su marca, también en la tabla y en los consejos; lo que salió del resumen de un buscador lo dice.
+- 3. Ningún texto copiado de una obra más allá de una cita corta.
+- 4. No repite `narrativa.md`, `historia-y-personajes.md`, `personajes.md`, `mundo.md`, `provocar-emociones.md` ni `historias-de-supervivencia.md` (ya estaba en la Biblioteca, con los pasos): lo que dicen, se enlaza.
+- 5. Alguien que no jugó ni leyó ninguna entiende cada ficha.
+- 6. Avisa arriba que cuenta los finales; el título y el resumen dicen que son historias de mundos arruinados y no una guía de toda historia.
+- 7. Lo de la obra anunciada dice hasta qué fecha se miró, y que no salió.
+- 8. Hasta 299 líneas, sin nombrar un proyecto del usuario ni una ruta de su PC, y con el formato de una entrada.
+
 ## Próximo paso
 La quinta tanda está repasada y la guía de personajes creíbles ya está sumada (T-386). Sigue, de a una porque todas tocan el orden de las entradas: la guía de historias de referencia (T-384), la de balanceo y movilidad (T-388) y a qué velocidad dispara una persona (T-392, que se enlaza desde `sensacion-de-disparar.md`). Las dos primeras están escritas en el proyecto que las pidió: se leen ahí sin cambiar nada, se compara qué repiten y no se nombra ese proyecto; el modelo es `reparto-personajes-creibles.md`. Luego se elige la tanda que sigue; de lo pedido por su nombre quedan, entre otros, la inmersión, los demás efectos, los sonidos por familia y los estilos de arte. Dónde se escribe cada página, en `plan.md` › En qué orden y cuántas a la vez.
 **Leer antes:** `plan.md`.
