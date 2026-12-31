@@ -46,11 +46,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
-  try {
-    app?.process().kill()
-  } catch {
-    // Ya estaba cerrada.
-  }
+  await app?.close()
   app = null
   await rm(base, { recursive: true, force: true, maxRetries: 5 })
 })
@@ -129,6 +125,8 @@ test('en el proyecto: ver en grande, mencionar dos, quitar una y enviar con lo e
   await expect(mio).not.toContainText('Consola')
   await expect(citados()).toHaveCount(0)
   await expect(win.getByRole('button', { name: 'Mencionar en el chat' })).toBeVisible()
+  // Con el turno a medias, cerrar la app pregunta antes.
+  await expect(chat().getByText('Listo: dejé el estado al día.')).toBeVisible()
 })
 
 test('con el teclado: abrir, pasar, mencionar dos seguidas y volver a la misma muestra', async () => {
@@ -154,7 +152,8 @@ test('con el teclado: abrir, pasar, mencionar dos seguidas y volver a la misma m
   await expect(boton).toBeFocused()
   await win.keyboard.press('ArrowRight')
   await expect(grande('Papel y tinta')).toBeVisible()
-  await boton.focus()
+  // El foco sigue en el botón: → y Enter alcanzan para mencionar otra.
+  await expect(boton).toBeFocused()
   await win.keyboard.press('Enter')
   await expect(citados()).toHaveText([/Vidrio esmerilado/, /Papel y tinta/])
   await expect(boton).toBeFocused()

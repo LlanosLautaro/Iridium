@@ -189,7 +189,7 @@ export function MuestraGrande({
         </div>
         <p className="bi-nota">{m.detalle}</p>
         {mencionar(m)}
-        <Viva key={m.ruta} m={m} quieta={movimiento.quieta} grande />
+        <Viva m={m} quieta={movimiento.quieta} grande />
       </div>
     </section>
   )

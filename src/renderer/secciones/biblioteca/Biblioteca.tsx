@@ -506,7 +506,7 @@ function Entrada({
           nivel={nivel}
           elegir={setPedida}
           volver={cerrarGrande}
-          mencionar={(m) => <Mencionar key={m.ruta} m={m} entrada={e} proyecto={proyecto} />}
+          mencionar={(m) => <Mencionar m={m} entrada={e} proyecto={proyecto} />}
         />
       )}
       <section

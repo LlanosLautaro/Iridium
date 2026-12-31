@@ -61,10 +61,12 @@ export const PANTALLA = `
 
 export const CSS_PANTALLA = `
 .pantalla { position: absolute; inset: 0; box-sizing: border-box; display: grid; overflow: hidden;
-  grid-template-columns: minmax(150px, 1fr) minmax(0, 2.4fr); gap: 16px; padding: 24px; align-items: stretch;
+  grid-template-columns: minmax(190px, 1fr) minmax(0, 2.4fr); gap: 16px; padding: 24px; align-items: stretch;
   background: var(--fondo-imagen), var(--fondo); color: var(--texto); font: var(--estilo-cuerpo); }
 .pantalla .panel { display: flex; flex-direction: column; gap: 8px; padding: 20px; box-shadow: var(--sombra);
   overflow: hidden; }
+.pantalla .lado { padding: 20px 12px; }
+.pantalla .lado .titulo { padding-left: 8px; }
 .pantalla .centro { gap: 12px; }
 .pantalla .fila { flex: none; padding: 6px 8px; }
 .pantalla p { margin: 0; }
@@ -79,7 +81,7 @@ code { font: var(--estilo-codigo); color: var(--texto-3); }
 .botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .botones .boton { margin: 0; border: var(--ancho-borde) solid var(--principal); }
 .botones .otro { background: none; color: var(--texto); border-color: var(--borde-control); }
-@container (max-width: 480px) {
+@container (max-width: 520px) {
   .pantalla { grid-template-columns: minmax(0, 1fr); padding: 12px; }
   .pantalla .lado { display: none; }
   .pantalla .panel { padding: 14px; }
