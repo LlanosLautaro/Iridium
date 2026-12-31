@@ -36,7 +36,10 @@ test.beforeEach(async () => {
   await mkdir(datos)
   await writeFile(join(datos, 'config.json'), JSON.stringify({ version: 1, raiz: join(base, 'PROYECTOS') }))
   await writeFile(join(alfa, 'docs/README.md'), '# Docs\n\n**Framework:** 2026-11-16\n')
-  await writeFile(join(alfa, 'docs/estado.md'), '# Estado\n\n## Preguntas abiertas\n(ninguna)\n')
+  await writeFile(
+    join(alfa, 'docs/estado.md'),
+    '# Estado\n\n## Hito actual\n7 — Construcción — en curso\n\n## Preguntas abiertas\n(ninguna)\n\n## Próximo paso\nSeguir.\n',
+  )
   await writeFile(
     join(alfa, 'docs/trabajo.md'),
     '# Trabajo\n\n## T-1 — Un sonido al terminar\nEstado: nueva · Idea: IA · Fecha: 2026-11-07\n',
@@ -50,12 +53,21 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
-  for (const app of abiertas.splice(0))
+  // Por las buenas y, si en unos segundos no cierra, cortando su proceso con todo lo que abrió.
+  for (const app of abiertas.splice(0)) {
+    const { pid, exitCode } = app.process()
+    if (exitCode !== null) continue
+    const cerro = await Promise.race([
+      app.close().then(() => true),
+      new Promise<boolean>((r) => setTimeout(() => r(false), 8_000)),
+    ])
+    if (cerro) continue
     try {
-      app.process().kill()
+      execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' })
     } catch {
       // Ya estaba cerrada.
     }
+  }
   await rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
