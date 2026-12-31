@@ -1670,7 +1670,7 @@ function iconoDeCita(
     return 'diseno'
   // Pasar al framework (T-139): la marca, como en el menú de la tarjeta.
   if (tipo === 'Framework') return 'marca'
-  if (tipo === 'Biblioteca') return 'biblioteca'
+  if (tipo === 'Biblioteca' || tipo === 'Estilo' || tipo === 'Animación') return 'biblioteca'
   return tipo === 'Revisar'
     ? 'revision'
     : tipo === 'Idea'
@@ -1876,7 +1876,12 @@ export function Conversacion({
   const antes = useRef(citas)
   useEffect(() => {
     if (citas !== antes.current && citas.length > 0 && citas.length >= antes.current.length)
-      requestAnimationFrame(() => caja.current?.focus())
+      requestAnimationFrame(() => {
+        caja.current?.focus()
+        // Con muchas, las fichas se deslizan: la que se sumó queda a la vista.
+        const fichas = caja.current?.closest('.compositor')?.querySelectorAll('.fichas-compositor > .citado')
+        if (fichas?.length) fichas[fichas.length - 1]?.scrollIntoView({ block: 'nearest' })
+      })
     antes.current = citas
   }, [citas])
 

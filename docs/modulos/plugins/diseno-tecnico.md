@@ -172,6 +172,16 @@ F8 (o **Comentar**, en la cabecera de todo plugin con código) prende el modo co
 3. **La tecla:** en la vista propia, F8 la atiende el proceso principal antes que la página (`before-input-event`); una tecla inventada por el plugin no prende nada.
 4. **Lo que no lleva:** archivo, línea ni componentes, porque los de React son de Iridium.
 
+### Ocultarse y volver (T-356)
+Las secciones de un proyecto quedan montadas y escondidas al cambiar de una a otra: la página de una vista propia sigue viva. Ir a Inicio o a otro proyecto la desmonta y la cierra.
+
+1. **Quién lo sabe:** la ventana ya avisaba qué sección está en pantalla (`pluginALaVista`, T-283). `app/plugins.ts` manda `ocultar` cuando deja de estarlo y `mostrar` con `{ vuelve: true }` cuando vuelve.
+2. **Uno cada vez:** si el aviso vale se decide al mandarlo, no al pedirlo, y se recuerda a quién se le dijo que estaba oculto. Con idas y vueltas rápidas, el último aviso es el de cómo quedó. Los avisos de la ventana se atienden de a uno y en orden. `ver` espera a los que ya llegaron, para que su `mostrar` no tape lo pedido. Si mientras estaba oculto se durmió o lo despertó otra cosa, al volver le llega el `mostrar` de siempre, sin `vuelve`, solo si escucha `ocultar` (la página contesta `no-sabe` cuando no).
+3. **Un `mostrar` con la sección oculta** (cambió su código, o se volvió al proyecto por otra sección) lleva su `ocultar` detrás.
+4. **Los de antes:** el arranque de la página pasa el `mostrar` de volver solo si el plugin escucha `ocultar`. Los demás no se redibujan ni pierden lo escrito.
+5. `ocultar` no despierta a uno dormido ni lo mantiene despierto. Una página cerrada a medio cargar no cuenta como falla. Un error o una demora cuentan como falla, como en los otros eventos.
+6. `backgroundThrottling` sigue en falso (T-283). Minimizar o tapar Iridium no es ocultarse.
+
 ### Ver lo que nombra la IA (D-434, D-446, T-369)
 La IA cita algo de un plugin con un enlace, `[La mochila](plugin:modelos/mochila)`, y su captura en el mismo renglón. En el chat y en la Bandeja se ven la captura y un botón, «Ver La mochila en Modelos».
 
