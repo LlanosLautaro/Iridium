@@ -1043,6 +1043,11 @@ export interface FichaSesion {
    * orden, corta. Se dice «Esperando», no «Trabajando».
    */
   programa?: string
+  /**
+   * Con su turno terminado, qué espera por el turno que pidió (la carpeta, el motor o las pruebas), con las palabras de
+   * su chat: «Espera las pruebas: las tiene …». Lo pone `conEsperas` (T-404).
+   */
+  turno?: string
 }
 
 /** Un reintento de Claude Code: `intento` de `maximo`; `causa`, sin conexión o el servidor de Claude con un error. */
@@ -2158,6 +2163,7 @@ export const CANALES = {
   recuperarDePapelera: 'diseno:recuperar-papelera',
   disenoCambio: 'diseno:cambio',
   disenoEscape: 'diseno:escape',
+  visorEscape: 'visor:escape',
   disenoFlecha: 'diseno:flecha',
   disenoComentando: 'diseno:comentando',
 } as const
@@ -2835,6 +2841,8 @@ export interface ApiIridium {
   alCambiarDiseno(escuchar: (cambio: CambioDiseno) => void): () => void
   /** Esc dentro de la maqueta grande, fuera del modo comentar: la sección vuelve al lienzo (DS-4). */
   alEscapeDiseno(escuchar: () => void): () => void
+  /** Esc con el foco adentro de una maqueta viva del visor: su página se queda con la tecla (T-402). */
+  alEscapeVisor(escuchar: () => void): () => void
   /** ← o → dentro de la maqueta grande, sin estar escribiendo: la anterior (-1) o la siguiente (1) (R-24). */
   alFlechaDiseno(escuchar: (paso: 1 | -1) => void): () => void
   /** El modo comentar de la maqueta grande se prendió o se apagó (F8, Esc o el botón Comentar). */

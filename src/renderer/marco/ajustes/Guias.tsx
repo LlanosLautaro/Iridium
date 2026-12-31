@@ -50,6 +50,7 @@ const NINGUNA: string[] = []
 function CadaSeccion() {
   const vistas = usarDemo((s) => s.demo?.guias ?? NINGUNA)
   const verGuia = usarDemo((s) => s.verGuia)
+  const hayTienda = usarEstado((s) => s.hayTienda)
   const proyectos = useProyectosConGuia()
   const [elegido, setElegido] = useState<string | null>(null)
   const proyecto = useProyectoDeGuias(proyectos, elegido)
@@ -97,7 +98,7 @@ function CadaSeccion() {
         )}
       </div>
       <div className="filas con-lineas guias" data-demo="lista-guias">
-        {GUIAS.map((g) => {
+        {GUIAS.filter((g) => !g.soloConTienda || hayTienda).map((g) => {
           const no = porQueNo(g, proyecto)
           return (
             <div key={g.id} className="fila con-detalle" data-guia-fila={g.id}>

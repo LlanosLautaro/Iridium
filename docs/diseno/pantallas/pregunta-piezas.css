@@ -1,0 +1,108 @@
+/* Las piezas de una pregunta (T-401, D-457): lo que se mira, a la vista y en chico, junto a su casilla o su opción; un
+   clic sobre eso mismo lo abre en el visor común. Propuesta: al construirla pasa a piezas.css. Sin colores escritos. */
+.pregunta { display: flex; flex-direction: column; gap: var(--esp-3); padding: var(--esp-5) 0; }
+.pregunta + .pregunta { border-top: 1px solid var(--borde); }
+.pregunta .cab-q { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--esp-3); }
+.pregunta .cab-q .derecha { margin-left: auto; }
+.pregunta h3 { margin: 0; font: var(--estilo-titulo); }
+.pregunta .cuerpo-q { display: flex; flex-direction: column; gap: var(--esp-4); }
+.pie-q { display: flex; align-items: center; gap: var(--esp-3); justify-content: flex-end; }
+.pie-q .campo { flex: 1; min-width: 0; }
+.instrucciones { max-width: var(--ancho-lectura); margin: 0; font: var(--estilo-lectura); color: var(--texto); }
+.instrucciones ol { margin: 0; padding-left: 1.4em; }
+
+/* El script: lo único que lleva un botón, porque corre un programa. */
+.script-q { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2) var(--esp-3); font: var(--estilo-meta); color: var(--texto-3); }
+.script-q .boton .ic { color: var(--bien); }
+
+/* Una casilla con lo suyo: el texto y su nota; debajo, alineado con el texto, lo que nombra. */
+.punto-pz { display: grid; grid-template-columns: 1fr 260px; gap: var(--esp-2) var(--esp-4); padding: var(--esp-3) 0; border-top: 1px solid var(--borde-suave); }
+.punto-pz:first-child { border-top: 0; padding-top: 0; }
+.punto-pz .casilla { line-height: 1.5; }
+.punto-pz .suyo { grid-column: 1 / -1; margin-left: calc(16px + var(--esp-2)); display: flex; flex-wrap: wrap; gap: var(--esp-3); }
+
+/* Lo que se mira, en chico: toda la miniatura es lo que se toca. */
+.cosa-pz { display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; margin: 0; }
+.mini-pz { position: relative; display: block; width: 224px; aspect-ratio: 16 / 10; padding: 0; overflow: hidden; border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: var(--tarjeta); cursor: zoom-in; transition: border-color var(--dur-hover) var(--sale); }
+.mini-pz:hover { border-color: var(--borde-control); }
+.mini-pz canvas { display: block; width: 100%; height: 100%; }
+/* Qué es, en la esquina: que se pueda girar o que tenga tiempo no se ve en una imagen quieta. */
+.que-pz { position: absolute; right: var(--esp-2); bottom: var(--esp-2); padding: 0 var(--esp-2); border-radius: var(--radio-control); background: var(--velo); color: var(--texto); font: var(--estilo-meta); font-variant-numeric: tabular-nums; pointer-events: none; }
+.nombre-pz { font: var(--estilo-meta); color: var(--texto-2); overflow-wrap: anywhere; }
+
+/* Las opciones que traen lo mismo cada una (tres modelos, tres videos), en columnas: se comparan sin abrir nada. */
+.comparar-pz { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--esp-4); }
+.comparar-pz .mini-pz { width: 100%; }
+.opcion-pz { display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+.opcion-pz > .opcion, .fila-pz > .opcion { line-height: 1.5; }
+.opcion-pz .cambia, .fila-pz .cambia { font: var(--estilo-meta); }
+.opcion-pz.elegida .mini-pz { border-color: var(--marcado); }
+.senal.recomendada .ic { color: var(--recomendada); fill: currentColor; }
+.otro-pz { padding-top: var(--esp-3); border-top: 1px solid var(--borde-suave); }
+
+/* El tiempo de lo que se mueve, uno solo para todo lo que se compara. */
+.tiempo-pz { display: flex; align-items: center; gap: var(--esp-2); font: var(--estilo-meta); font-variant-numeric: tabular-nums; color: var(--texto-2); }
+.tiempo-pz input { flex: 1; min-width: 60px; accent-color: var(--texto); }
+.tiempo-pz .cuanto { min-width: 8ch; text-align: right; }
+
+/* Un sonido: la onda entera se toca; al pasar a otra sigue en el mismo momento. */
+.fila-pz { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) 0; border-top: 1px solid var(--borde-suave); }
+.fila-pz:first-child { border-top: 0; padding-top: 0; }
+.ondas-pz { display: flex; flex-wrap: wrap; gap: var(--esp-2) var(--esp-3); margin-left: calc(16px + var(--esp-2)); }
+.onda-pz { display: flex; align-items: center; gap: var(--esp-2); flex: 1 1 240px; max-width: 360px; min-width: 0; min-height: 48px; padding: var(--esp-1) var(--esp-3); border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: var(--tarjeta); color: var(--texto-2); font: var(--estilo-meta); cursor: pointer; text-align: left; transition: border-color var(--dur-hover) var(--sale), color var(--dur-hover) var(--sale); }
+.onda-pz:hover { border-color: var(--borde-control); color: var(--texto); }
+.onda-pz.suena { border-color: var(--texto-3); color: var(--texto); }
+.onda-pz .ic { flex: none; width: 16px; height: 16px; }
+.onda-pz canvas { flex: 1; min-width: 0; width: 60px; height: 32px; }
+.onda-pz .nombre-onda { flex: none; }
+.ayuda-pz { margin: 0; font: var(--estilo-meta); color: var(--texto-3); }
+
+/* Lo que no se puede mostrar: lo dice en el lugar de la miniatura, con el nombre y qué pasa. */
+.mini-pz.falta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-1); padding: var(--esp-3); border-style: dashed; background: none; color: var(--texto-2); font: var(--estilo-meta); text-align: center; cursor: default; }
+
+/* `.visor.fija` choca con `.fija` (la letra de código) de piezas.css: hasta que se corrija ahí, se pone la suya. */
+.visor.fija { font: var(--estilo-cuerpo); }
+/* En el visor común: el lienzo de una pieza y, debajo, lo mismo que se marca en la tarjeta. */
+.visor .zoom.pieza { position: relative; }
+.visor .zoom.pieza canvas { display: block; width: 100%; height: 100%; margin: 0; border-radius: var(--radio-control); touch-action: none; }
+.visor .zoom.pieza.gira canvas { cursor: grab; }
+.visor .zoom.pieza.gira canvas:active { cursor: grabbing; }
+.elegir-visor { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--esp-3); padding-inline: calc(var(--alto-control) + var(--esp-4)); justify-items: center; }
+.elegir-visor .opcion, .elegir-visor .casilla { line-height: 1.5; }
+.visor .tiempo-pz { padding-inline: calc(var(--alto-control) + var(--esp-4)); }
+.visor .pie { flex-wrap: wrap; }
+
+/* En el celular: una debajo de la otra, y el visor es la pantalla entera del teléfono. */
+.celular .comparar-pz { grid-template-columns: 1fr; gap: var(--esp-5); }
+.celular .punto-pz { grid-template-columns: 1fr; }
+.celular .punto-pz .suyo { margin-left: 0; }
+.celular .cosa-pz, .celular .mini-pz { width: 100%; }
+.celular .ondas-pz { margin-left: 0; }
+.celular .onda-pz { max-width: none; flex-basis: 100%; }
+.celular .casilla, .celular .opcion { min-height: var(--alto-control); align-items: flex-start; }
+.en-la-pc { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-3); border: 1px solid var(--borde); border-radius: var(--radio-bloque); }
+.en-la-pc .ic { flex: none; width: 20px; height: 20px; color: var(--texto-2); }
+.en-la-pc span { display: block; font: var(--estilo-meta); color: var(--texto-2); }
+.visor-cel { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; background: var(--fondo); }
+.visor-cel .lienzo-cel { flex: 1; min-height: 0; }
+.visor-cel canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.visor-cel .pie-visor-cel { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) var(--esp-4) var(--esp-5); }
+.visor-cel .nombre-cel { flex: 1; min-width: 0; font: var(--estilo-titulo); }
+
+/* Ancho chico: la conversación se va y todo se apila, como en la app. */
+@media (max-width: 820px) {
+  .panel-conversacion { display: none; }
+  .marco { grid-template-columns: var(--ancho-secciones) minmax(0, 1fr); }
+  body.celulares { flex-wrap: wrap; height: auto; overflow: auto; }
+  .marco .contenido { padding-inline: var(--esp-3); }
+  .punto-pz { grid-template-columns: minmax(0, 1fr); }
+  .punto-pz .campo { width: auto; min-width: 0; margin-left: calc(16px + var(--esp-2)); }
+  .comparar-pz { grid-template-columns: minmax(0, 1fr); }
+  .elegir-visor, .visor .tiempo-pz { padding-inline: 0; }
+  .elegir-visor { grid-auto-flow: row; justify-items: start; }
+  .visor.fija:not(.maximizada) { width: 94vw; max-width: 94vw; }
+  .visor.fija:not(.maximizada) .zoom.pieza { aspect-ratio: 4 / 5; max-height: 55vh; }
+  .pie-q { flex-wrap: wrap; }
+}
+/* Lugar para el borde del foco: la fila se corre de costado y lo recortaba. */
+.visor-cel .filtros-cel { padding: var(--esp-1); margin: 0; }

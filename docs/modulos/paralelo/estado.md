@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-31, T-404 hecha (tus R-247 y R-250):** la pestaña del proyecto, su tarjeta y la barra de abajo dicen «Esperando» también si una IA solo espera su turno, con las palabras de su chat y aunque haya preguntas o algo sin ver. Si otra trabaja, gana trabajar. No te pide ninguna prueba. Sigue PA-I21, segunda parte.
 **2026-12-31, T-398 hecha:** si un paso de una ruta pierde su tamaño por un paréntesis dentro de otro, la IA recibe el aviso con la línea y cómo escribirlo. En Frentes, los nombres que nombran otros trabajos se leen enteros. No te pide ninguna prueba. Sigue T-404.
 **2026-12-31, T-385 hecha (D-465):** al juntar una copia, las listas de trabajo y de decisiones ya no quedan dos veces por el final de línea, y cada ítem nuevo entra entero. Si quedarían códigos repetidos, no entra nada: se ve cuáles son, y la IA de la copia sabe cómo seguir. No te pide ninguna prueba. Sigue T-398.
 **2026-12-31, T-387 hecha (D-464):** entregar una carpeta suma y cambia lo que trae la copia, y la papelera guarda solo lo que se pisa. Un encargo puede decir que algo se arma en el proyecto, y un frente puede corregir lo que entrega o cancelar un pedido en espera. No te pide ninguna prueba. Siguen T-385 y T-398.
@@ -172,7 +173,8 @@
 - [x] El ícono de espera de las pestañas del chat, el mismo que en las de los proyectos (T-394, R-246, chico, sola)
 - [x] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, D-449, chico, sola)
 - [x] Que un encargo que solo espera un programa no lleve la ruedita verde al abrir su frente (T-396, chico, sola)
-- [ ] Que la pestaña del proyecto diga «Esperando» también si una IA solo espera su turno (T-404, chico, sola)
+- [x] Que la pestaña del proyecto diga «Esperando» también si una IA solo espera su turno (T-404, chico, sola)
+- [ ] Que el nombre de un paso se lea entero también en «Mientras no estabas» y en la lista para repartir (T-414, chico, sola)
 - [ ] Que al recargarse la ventana se vea enseguida qué IA trabaja o espera (T-397, chico, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
 - [ ] Dejar dos motores livianos juntos (T-357, mediano, depende; si la medición dice que tu PC los aguanta)
@@ -218,6 +220,21 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-404 — La pestaña del proyecto dice si espera turno (2026-12-31, E-171)
+Los criterios, los del encargo:
+- Si lo único que espera una IA de un proyecto es la carpeta que tiene el chat del proyecto, la pestaña del proyecto (arriba), su tarjeta de Inicio y la barra de abajo dicen que espera, aunque el proyecto tenga preguntas sin responder y un turno terminado sin ver.
+- Lo mismo si lo que espera son las pruebas que tiene otro proyecto.
+- Qué espera se dice con las mismas palabras que en su pestaña del chat (al pasar el mouse o en la lista de la barra).
+- Cuando el turno llega, los tres dejan de decirlo solos.
+- Si otra IA del proyecto trabaja, la pestaña del proyecto dice «Trabajando», no «Esperando».
+- Un encargo en la cola que todavía no empezó no hace que el proyecto diga «Esperando».
+
+- **Hecho:** los números de cada proyecto que ya recibía la ventana (`resumir`, en `core/ahora.ts`) traen también qué frentes esperan un turno y con qué palabras; la cuenta común (`conEsperas`, en `compartido/avanzando.ts`) los suma a los programas y a lo de fondo. La que escribe, espera un programa o dejó algo de fondo se cuenta una sola vez. El pie de la tarjeta no repite al que ya dice «Esperando».
+- **El chat del proyecto no entra:** no se queda esperando un turno; si está ocupado, se le contesta que no.
+- **El evaluador** (`evidencia/T-404.md`): 6 de 6 en la primera vuelta.
+- **Para quien escriba una prueba con turnos:** un frente de mentira que termina dos veces sin pedir ni cerrar nada se frena, y después ya no puede pedir: el turno se pide apenas tiene su copia.
+- **Verificado:** con la app abierta, 16 de las 17 de `t391-espera-programa`, `pa25-pestanas`, `t373-trabajando` y `pa22-ahora`, con los dos casos nuevos. La otra es la de T-409: acá falló las 3 veces, siempre por encontrar dos veces «Listo: dejé el estado al día.», antes de pedir ningún turno. Los tipos, el lint y la suite entera (4091 pruebas); una falló por tiempo con la PC cargada (`app-conversacion`, T-184) y pasó al repetir su archivo solo.
+
 ### T-399 — Trabajar y esperar, siempre a la vista en las pestañas (2026-12-30, E-152)
 Los criterios, los del encargo, escritos antes de construir:
 - Una pestaña del chat cuya IA trabaja lleva la ruedita verde aunque tenga algo sin leer.
@@ -757,7 +774,7 @@ Se comprueban con repositorios y carpetas de prueba chicas, usando las herramien
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Lo aprobado el 2026-12-30, por encargos, ya está; queda lo que salió de T-399, T-404. Después, PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+Lo aprobado el 2026-12-30, por encargos, ya está, también T-404. Sigue PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** para T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

@@ -1659,9 +1659,10 @@ Evaluada el 2026-12-22: grande, del frente Android, en dos pasos: el conector pa
 Recomendación: aprobar — hablas con la voz de Claude y la IA de cada proyecto hace el trabajo en la PC, sin construir la voz. Se empieza a construir solo si la prueba anda en tu celular.
 
 ## T-311 — Guías de Ideas, Enlaces y la Tienda
-Estado: pendiente · Idea: IA · Fecha: 2026-12-22 · Frente: Demo · Origen: T-308
+Estado: hecho · Idea: IA · Fecha: 2026-12-22 · Frente: Demo · Origen: T-308
 Evaluada el 2026-12-22: chica, del frente Demo. En Ajustes › Guías hay una por casi cada sección, pero no de Ideas, de Enlaces ni de la Tienda, que son de las que más hacen. Van con la forma de las que ya hay; si la apruebas, va sola.
 Recomendación: aprobar — son las secciones más nuevas y con más gestos que no se ven (copiar anota, el tilde, el historial).
+Hecho el 2026-12-31: en Ajustes › Guías están las de Ideas (4 globos), la Tienda (2) y Enlaces (4). Cuentan lo que no se ve a simple vista: que copiar un enlace ya lo anota, el tilde, el historial, comentar una idea y citarla. Con la sección vacía, un globo dice qué va a haber.
 
 ## T-312 — La nota de una idea, con su formato y sin repetir el título
 Estado: hecho · Idea: IA · Fecha: 2026-12-22 · Frente: Ideas · Origen: T-308
@@ -2142,8 +2143,9 @@ Pedido del usuario en la Revisión: el ícono de la Biblioteca también en la ba
 Hecho el 2026-12-27: dentro de cualquier proyecto, el ícono de la Biblioteca está justo encima de Ajustes. Se abre sin salir del proyecto, con su conversación al lado; «Citar» deja ahí la entrada que miras, sin enviarla, y al volver sigues donde estabas. Informe: `evidencia/T-383.md`.
 
 ## T-384 — Sumar a la biblioteca una guía de historias de referencia
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
+Estado: hecho · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
 Un proyecto de juego investigó cómo cuentan su mundo y su historia Fallout 4, los STALKER, los Metro, Chernobylite, Green Hell y otras obras. Quedó una guía general, que no nombra al juego: una ficha por obra con sus fuentes, una tabla que las compara y los pasos para armar una historia, de la premisa al papel sobre una mesa. Otra IA comprobó las citas. Avisa que cuenta los finales. Sirve para cualquier juego con historia: conviene sumarla a la biblioteca, en lo de juegos. El archivo es la guía «historias de referencia» de la carpeta de investigación del proyecto que hace este pedido.
+Hecho el 2026-12-31: la Biblioteca tiene una página nueva, «Mundos arruinados: quince historias comparadas»: una ficha por obra (qué pasó, quién eres, el misterio, la vuelta, los finales y qué se criticó), una tabla que las compara y qué ficha mirar según lo que buscas. Avisa arriba que cuenta los finales. Los pasos para armar una historia ya estaban en otra página de la Biblioteca y se enlazan. Informe: `evidencia/T-384.md`.
 
 ## T-385 — Al juntar copias no se dupliquen las listas
 Estado: hecho · Idea: pedido · Fecha: 2026-12-27 · Frente: En paralelo
@@ -2225,16 +2227,21 @@ Lo contaste en el chat el 2026-12-30: la IA nombra un script y tienes que ir a b
 Hecho el 2026-12-30: el botón sale con todas las formas en que la IA lo escribía, y si nombra uno que no existe, Iridium se lo dice para que lo corrija.
 
 ## T-401 — Cada pregunta trae lo que hace falta
-Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
+Estado: en curso · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
+En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). El diseño y las maquetas están hechos (E-161) y esperan que los apruebes: `modulos/preguntas/definicion-piezas.md`.
 
+## T-402 — Un solo visor para ver en grande
+Estado: hecho · Frente: Pulido · Fecha: 2026-12-30 · Origen: el chat del 2026-12-30
+Lo pediste en el chat el 2026-12-30: hay muchos componentes que muestran una imagen y hacen lo mismo, verla grande al tocarla, rehechos en distintos lugares. Que haya uno solo, con lo mejor de cada uno: acercar con la rueda y arrastrar, maximizar, pasar con ← y → cuando hay varias, Esc o un clic afuera para cerrar, y que el foco vuelva. Sirve para una imagen o una maqueta viva y queda listo para un video o un modelo 3D (T-401).
+Hecho el 2026-12-31: Docs, la Bandeja, el chat, Ideas, Archivos, la Tienda, la vista previa de Publicar y el detalle de un comentario de la Revisión abren lo mismo, con zoom, maximizar, ← y → y «2 de 3». Las maquetas siguen vivas, y Esc cierra también después de tocarlas.
 ## T-404 — La pestaña del proyecto dice si espera un turno
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-399
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-399
 Lo vio el evaluador de T-399; no lo causó ese cambio. Si lo único que espera una IA es su turno (la carpeta, el motor o las pruebas), su pestaña del chat dice que espera, pero la del proyecto, arriba, no: muestra solo la cuenta de preguntas o nada. La cuenta común (`compartido/avanzando.ts`) suma los programas y lo de fondo, no los turnos; hay que sumarlos ahí para que la pestaña, la tarjeta de Inicio y la barra de abajo digan lo mismo (D-445, D-449). Informe: `evidencia/T-399.md`.
+Hecho el 2026-12-31: si una IA solo espera su turno, la pestaña del proyecto, su tarjeta y la barra de abajo dicen «Esperando» y qué, con las palabras de su chat, aunque haya preguntas o algo sin ver. Se va solo cuando el turno llega. Informe: `evidencia/T-404.md`.
 ## T-403 — Prender la sincronización de Git la mira siempre
 Estado: pendiente · Fecha: 2026-12-30 · Origen: T-303 · Tamaño: chico, sola
 Al prender la sincronización sola de un proyecto (Ajustes › Git) que se miró hace menos de 5 s, Iridium no lo vuelve a mirar: un commit recién hecho no sube hasta la próxima vuelta. Visto en E-145: `tests/e2e/i5-git.spec.ts` › T-153 falla siempre por eso (3 de 3, también con la versión anterior a T-303) y pasa si se esperan 5,5 s antes de prenderla. Decidir si prenderla se salta el margen (`mirarYa` en `src/main/app/sincronia.ts`) y dejar la prueba pasando.
-En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). La diseña E-161, con maquetas para aprobar.
 
 ## T-405 — El evaluador de fondo no queda vacío
 Estado: hecho · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
@@ -2267,13 +2274,28 @@ El 2026-12-30 una corrida de E-145 retuvo el turno de las pruebas más de diez h
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-391
 `tests/e2e/t391-espera-programa.spec.ts`, «el programa del chat del proyecto se dice en su chat y no en el de un frente», falla de a ratos en `dev`: 2 de 3 veces el 2026-12-31. A veces encuentra dos veces «Listo: dejé el estado al día.» (línea 358). Otras, el hilo queda a 95 px del final después de esperar (línea 380): puede ser que lo último del chat quede tapado de verdad, así que hay que mirarlo antes de aflojar la prueba. Lo encontró E-169.
 
+## T-410 — Una imagen citada que falla una vez reintenta
+Estado: nueva · Idea: IA · Fecha: 2026-12-31 · Origen: T-402
+En una pregunta de la Bandeja, las dos imágenes que citaba no aparecieron una vez (una de diez corridas parecidas, con la PC cargada). Sospecha sin confirmar: `Capturas` en `Citado.tsx` esconde la imagen hasta volver a abrir la tarjeta si su carga falla una sola vez. Antes de esconderla, tendría que reintentar.
 ## T-411 — Guardar el arreglo de un plugin quita su error
 Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-356
 Si un plugin con vista propia no carga (un error en su código), guardar el arreglo no quita el cartel ni lo vuelve a montar: hay que tocar Reintentar. Lo vio el evaluador de T-356. Leído en el código: al cambiar su carpeta, Iridium solo vuelve a montar la vista si la página estaba despierta, y una que no cargó ya está cerrada (`Plugins.revisar`, `recargar`).
 
 ## T-412 — Las versiones de Iridium no salen a GitHub
-Estado: pendiente · Fecha: 2026-12-31 · Origen: Q-592 · Tamaño: chico, sola
+Estado: en curso · Frente: Compartir · Fecha: 2026-12-31 · Origen: Q-592
 Urgente. Desde el 2026-12-27 ninguna versión sube: la última en GitHub es la 1.19.13, y tu otra PC no puede tener nada posterior. El repaso de `tools/publicar.ts` frena siempre por cuatro guías de la Biblioteca (`estudio-de-juegos`, `graficos`, `ia-de-personajes` y `mundos`): toma palabras comunes de su texto por nombres de otros proyectos. Nada lo avisa: solo queda en `release/publicar.log`. Hay que hacer que una palabra común no frene (el repaso de la Biblioteca ya lo resuelve con sus palabras de siempre), con su prueba, y que Iridium avise cuando una versión no pudo salir. Sin esto las otras PC no reciben Publicar ni la Biblioteca publicada, aunque la publiques.
 ## T-413 — Al juntar dos PC, sin listas duplicadas
 Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-385
 T-385 arregló las listas que quedaban dos veces al juntar la copia de un frente (D-465). Al juntar con GitHub lo de dos PC (`src/main/infra/sincronia.ts`), `trabajo.md` y `decisiones.md` se siguen uniendo con el `merge=union` de git, sin igualar el final de línea ni frenar los códigos repetidos. Leído en el código, sin reproducirlo: si una PC guarda con el final de línea de Windows y la otra con el de Unix, podría pasar lo mismo. Haría falta reproducirlo y, si pasa, usar ahí la misma unión.
+
+## T-414 — Nombres de pasos cortados fuera de Frentes
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-398
+El cartel «Mientras no estabas» y la lista de lo que se podría repartir todavía cortan el nombre de un paso que nombra otros trabajos: «Paso A (después de y)». T-398 lo arregló solo en Frentes. Usan el texto con que el avance solo reconoce cada paso, que no se puede cambiar: hay que mostrar `entero` (`src/main/core/ruta.ts`), que ya trae el nombre completo, y seguir reconociendo con el de siempre. Se ve en `evidencia/T-398.md` › Fuera de los criterios.
+
+## T-415 — El pie del visor sale con letra de código
+Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: T-402
+Visto al hacer las maquetas de E-161, en `docs/diseno/piezas.css`: el visor con varias imágenes o con una maqueta lleva la clase `.fija` (T-402), y esa clase ya era la letra de código (`code, .fija`). Por eso su pie sale en letra de código y un poco más chico. Darle otro nombre a una de las dos en `piezas.css` (la de la app también) y en `src/renderer/ui/Visor.tsx`; en `pantallas/pregunta-piezas.css` hay un arreglo provisorio que se saca entonces.
+
+## T-416 — Un plugin no puede mostrar un sonido
+Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-401
+El framework dice que un plugin puede mostrar un sonido (`referencias/plugins.md` › Mostrar lo que nombra la IA), pero su página no lo deja: `src/main/plugins/pagina.ts` no entrega archivos de audio ni de video (no están en `TIPOS`) y su política no tiene `media-src`. Sumar los tipos y `media-src` solo para su propio protocolo, con lectura por partes, y una prueba con un sonido de verdad.
