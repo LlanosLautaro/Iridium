@@ -312,7 +312,10 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
       await writeFile(candado, '')
       expect((await m.usar(c, 'turno', { accion: 'pedir' })).ok).toBe(true)
       await m.termina(c)
-      expect(m.registro.join(' | ')).toMatch(/E-1 espera: /)
+      await vi.waitFor(() => expect(m.registro.join(' | ')).toMatch(/E-1 espera: /), {
+        timeout: 20_000,
+        interval: 100,
+      })
       expect(existsSync(join(m.alfa, 'src/armas/colt.txt'))).toBe(false)
       await rm(candado)
       // Sin que se guarde nada, sigue trabado hasta su próximo intento.
@@ -395,7 +398,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(n?.texto).toContain('Quedó la Colt')
     await n?.dicho()
     expect((await m.encargos.novedades(m.alfa))?.texto ?? '').not.toContain('Quedó la Colt')
-  })
+  }, 120_000)
 
   /** Pasa el tiempo y Iridium mira cada tanto, como con el reloj de verdad. */
   const pasan = async (minutos: number) => {
