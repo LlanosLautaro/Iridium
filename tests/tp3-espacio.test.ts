@@ -146,7 +146,7 @@ describe('las novedades por tipo', () => {
     const { novedades, problemas } = leerNovedades(await readFile(join(MARCO, 'novedades.md'), 'utf8'))
     expect(problemas).toEqual([])
     const de = (t: 'app' | 'espacio') => novedadesDelProyecto(novedades, null, () => true, null, t)
-    expect(de('app').length - de('espacio').length).toBe(6)
+    expect(de('app').length - de('espacio').length).toBe(7)
     expect(de('espacio').some((n) => /hitos? tienen|hito 4|evaluador saca/.test(n.titulo))).toBe(false)
   })
 })

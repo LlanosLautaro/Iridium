@@ -159,6 +159,10 @@ La IA de cualquier proyecto suma y corrige entradas de la biblioteca con `biblio
 Solo si: .iridium/plugins
 La IA cita algo que muestra un plugin con `[La mochila](plugin:modelos/mochila)` y su captura en el mismo renglón, y el usuario lo abre justo ahí desde el chat o desde la pregunta (D-434; `referencias/plugins.md` › Mostrar lo que nombra la IA). Una sola vez, por cada plugin del proyecto que muestra varias cosas entre las que se elige (modelos, sonidos, lugares de un mapa, nodos): sumale el evento `ver`, que recibe el id y pasa a eso, o devuelve `false` si no lo tiene. Uno que muestra una sola cosa, o solo botones, queda como está. Después repasá las `Q-n` abiertas que nombran algo de un plugin: citalo así en su `Contexto:`, sin cambiar lo que se pregunta. Si ningún plugin es así, no cambies nada.
 
+## 2026-12-30 — Un script nombrado en una pregunta lleva su botón
+Solo si: docs/scripts.md
+Una pregunta que manda a correr un script lo cita siempre igual, `scripts.md` › y su nombre exacto (`formatos/preguntas.md` › Lo que se mira), y la tarjeta muestra su botón (T-400). El control marca el que no se reconoce y la sección citada que no está en su documento. Repasá las `Q-n` abiertas: si una nombra un script sin citarlo («corré el de la demo», «está en Scripts»), citalo así, sin cambiar lo que se pregunta. Si todas lo citan, no cambies nada.
+
 ## 2026-12-30 — Los guiones de prueba terminan siempre
 Tipos: app · herramienta · juego
 Iridium corta la corrida de pruebas que pasa 20 minutos sin escribir nada, ni en su salida ni en un archivo de su carpeta (T-408). Repasá los guiones guardados en git que abren la app para probarla (los de `tools/`, los del evaluador): cada uno cierra en su `finally` todas las que abrió, también una que no terminó de abrir, y tiene un tope de tiempo que lo corta, como dice `referencias/evaluador.md` › Sus guiones terminan siempre. Los que corren con Playwright Test y cierran en `afterEach` ya tienen el tope de cada prueba: mirá solo que anoten la app apenas se lanza. Si ninguno abre la app o todos lo hacen, no cambies nada.
