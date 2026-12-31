@@ -54,17 +54,6 @@ Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas
 | OR-I7 | Aprobar una prueba provisionalmente (T-164) | hecho (Q-356) |
 
 ## Log de iteraciones
-### T-430 — Una versión lista entra en un plazo (2026-12-31)
-**Criterios** (escritos antes de construir; con la app abierta y los tiempos acelerados):
-1. Con un programa de un encargo corriendo y ninguna IA trabajando, Iridium se reinicia solo, sin preguntar; el programa sigue vivo y, al volver a abrir, el encargo recibe su resultado.
-2. Mientras se está dando o juntando una carpeta, no se reinicia; se reinicia al terminar.
-3. Con commits nuevos que no paran de llegar, la versión que ya estaba lista entra igual, y desde que está «por entrar» no se prepara otra.
-4. Cumplido el plazo, los encargos en cola no empiezan (ni turnos de IA, ni carpeta, ni programas) y Frentes dice que esperan la versión nueva; después de reiniciar, siguen todos.
-5. Con una IA que no termina sale un aviso que la nombra, con «Actualizar ahora»; si sigue sin entrar, los encargos vuelven a trabajar un rato y después se vuelve a probar.
-6. No se reinicia solo dos veces seguidas: la segunda versión espera, y la barra dice desde qué hora puede entrar.
-7. Con el usuario usando Iridium no se reinicia, y al dejar de usarla entra.
-8. La barra de abajo dice qué espera la versión, con el nombre de lo que falta.
-
 ### OR-I1 — El modelo y el control (2026-11-06, hecha)
 **Hecho:**
 - `core/estados.ts`: el vocabulario (`pendiente`, `en curso`, `en pausa`, `hecho`, `descartado`, `nueva`) y la tabla de transición de las palabras viejas.

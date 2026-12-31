@@ -657,6 +657,9 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     m.encargos.cerrando()
     await m.abrir({ topePapelera: 30 })
     await vi.waitFor(() => expect(avisos()).toHaveLength(5), 30_000)
+    // Los dos ya probaron: lo que sigue no se cruza con un intento a medias.
+    await vi.waitFor(() => expect(anotado()).toHaveLength(6), 30_000)
+    await vi.waitFor(() => expect(m.encargos.tomada(m.alfa)).toBe(false), 30_000)
 
     // Lo dice donde se ven los encargos y a la IA del proyecto, con qué borrar.
     const ver = (await m.usar(m.alfa, 'frentes_ver')).texto
