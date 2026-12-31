@@ -17,6 +17,7 @@ import {
 } from '../src/main/core/papelera'
 import { borrarCopia, crearCopia, faltaParaTerminar, mismaRuta } from '../src/main/infra/copias'
 import { enPapelera, limpiarPapelera } from '../src/main/infra/papelera'
+import { repoModelo } from './preparar/repo-modelo'
 
 const DIA = 24 * 60 * 60_000
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
@@ -79,20 +80,23 @@ const papelera = async () => {
   return (await Promise.all(proyectos.map((p) => enPapelera(join(datos, 'papelera', p))))).flat()
 }
 
+const muestra = repoModelo(async (en) => {
+  git(en, 'init', '-q', '-b', 'dev')
+  git(en, 'config', 'user.name', 'Prueba')
+  git(en, 'config', 'user.email', 'prueba@ejemplo.com')
+  git(en, 'config', 'core.autocrlf', 'false')
+  await escribir(en, '.gitignore', 'node_modules/\ndist/**\nContenido/\n*.fbx\n.env\n')
+  await escribir(en, 'package.json', '{}\n')
+  await escribir(en, 'docs/estado.md', '# Estado\n')
+  git(en, 'add', '-A')
+  git(en, 'commit', '-qm', 'inicio')
+})
+
 beforeEach(async () => {
   raiz = await mkdtemp(join(tmpdir(), 'iridium-t340-'))
   alfa = join(raiz, 'Alfa')
   datos = join(raiz, 'datos')
-  await mkdir(alfa)
-  git(alfa, 'init', '-q', '-b', 'dev')
-  git(alfa, 'config', 'user.name', 'Prueba')
-  git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
-  git(alfa, 'config', 'core.autocrlf', 'false')
-  await escribir(alfa, '.gitignore', 'node_modules/\ndist/**\nContenido/\n*.fbx\n.env\n')
-  await escribir(alfa, 'package.json', '{}\n')
-  await escribir(alfa, 'docs/estado.md', '# Estado\n')
-  git(alfa, 'add', '-A')
-  git(alfa, 'commit', '-qm', 'inicio')
+  await muestra(alfa)
 })
 afterEach(async () => {
   await rm(raiz, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
