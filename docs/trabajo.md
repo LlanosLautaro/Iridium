@@ -2434,3 +2434,6 @@ El 2026-12-31 a las 14:48 no se armó la versión nueva: el programa que convier
 ## T-450 — Pedir el informe de avance desde el celular
 Estado: pendiente · Frente: Android · Fecha: 2026-12-31 · Origen: aviso del usuario en el chat (2026-12-31)
 El usuario pidió el informe desde el celular y el botón «Pedir informe» del chat (T-389, D-441) no está ahí. Sumarlo al chat del proyecto en la app, con de cuándo es el último y si hay novedades. Mientras tanto, pedirlo escribiendo sirve igual. Va después de E-155, que cambia la misma pantalla.
+
+## T-452 — Medidor de contexto en mobile
+Estado: nueva · Idea: usuario · Fecha: 2026-12-31
