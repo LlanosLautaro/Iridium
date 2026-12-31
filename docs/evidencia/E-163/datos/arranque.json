@@ -1,0 +1,36 @@
+{
+ "parte": "arranque",
+ "fecha": "2026-12-31T10:39:52.297Z",
+ "proyectos": 40,
+ "ventanaMs": {
+  "veces": [
+   1795,
+   1191,
+   1735,
+   1291,
+   1249,
+   1228
+  ],
+  "mediana": 1249
+ },
+ "grillaMs": {
+  "veces": [
+   14266,
+   1227,
+   1778,
+   1329,
+   1276,
+   1256
+  ],
+  "mediana": 1276
+ },
+ "registro": [
+  "07:40:18 Arranque: la ventana, a los 1.4 s",
+  "07:40:30 Arranque: la lista de proyectos, a los 13.6 s (leerla tardó 12.1 s)",
+  "07:40:32 Arranque: la ventana, a los 0.9 s",
+  "07:40:36 Arranque: la ventana, a los 1.5 s",
+  "07:40:38 Arranque: la ventana, a los 1.0 s",
+  "07:40:40 Arranque: la ventana, a los 1.0 s",
+  "07:40:43 Arranque: la ventana, a los 0.9 s"
+ ]
+}

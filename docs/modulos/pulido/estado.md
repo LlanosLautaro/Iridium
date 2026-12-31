@@ -19,7 +19,9 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.2.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-Cerrado: toda la app usa un solo visor para ver en grande una imagen o una maqueta, en lugar de los tres que había (T-402, E-162, 2026-12-31, 1.20.0). Lo anterior, el acento, los colores y el movimiento, se probó en Q-307 (2026-11-26, 1.2.0).
+Auditoría hecha (E-163, 2026-12-31): qué hay repetido, qué sobra y qué es lento en toda la app, con doce arreglos en tandas chicas (`auditoria.md`). No se tocó la app.
+
+Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta, en lugar de los tres que había (T-402, E-162, 2026-12-31, 1.20.0). Lo anterior, el acento, los colores y el movimiento, se probó en Q-307 (2026-11-26, 1.2.0).
 
 ## Ruta
 - [x] Decidir cuánto color y cuánto movimiento lleva, y qué entra (Q-299, Q-300, Q-301)
@@ -30,7 +32,20 @@ Cerrado: toda la app usa un solo visor para ver en grande una imagen o una maque
 - [x] Probarlo en la app (Q-307)
 - [x] Medir la calidad: la app no se pone lenta con el movimiento
 - [x] Un solo visor para ver en grande en toda la app (T-402)
+- [x] Buscar lo repetido, lo que sobra y lo lento en toda la app (E-163)
 - [ ] Que el pie del visor no salga con letra de código (T-415, chico, sola)
+- [ ] Que una conversación larga no ponga pesada la app (T-417, chico, sola)
+- [ ] Leer los errores sin texto de máquina (T-418, chico, sola)
+- [ ] Que un cambio de otro proyecto no relea tu Bandeja (T-420, chico, sola)
+- [ ] Consultar git una sola vez, y solo lo que se ve (T-419, chico, sola)
+- [ ] Una sola pieza para los 23 cuadros: Tab y Esc andan igual en todos (T-421, mediano, sola)
+- [ ] Sacar lo que nadie usa (T-424, chico, sola)
+- [ ] Pegar una imagen anda igual en el chat, la Bandeja e Ideas (T-423, mediano, sola)
+- [ ] Que la sección Git no quede esperando para siempre (T-427, mediano, sola)
+- [ ] Las funciones chicas repetidas, en un solo lugar (T-425, chico, sola)
+- [ ] Que las fechas y los tamaños se escriban igual en la PC y en el celular (T-428, mediano, sola)
+- [ ] Un índice de piezas y una prueba que avisa de lo repetido (T-426, chico, sola)
+- [ ] Que los cuadros se cierren y nombren sus botones igual (T-422, Q-597, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -45,6 +60,18 @@ Cerrado: toda la app usa un solo visor para ver en grande una imagen o una maque
 | PU-I2 | El acento en Ajustes › Apariencia y las pestañas de la barra que se corren al arrastrar | hecho (2026-11-26; probada en Q-307) |
 
 ## Log de iteraciones
+### E-163: auditoría de lo repetido y lo lento — 2026-12-31
+**Criterios, escritos antes de empezar:**
+1. Diez hallazgos de `auditoria.md` tomados al azar son ciertos al abrirlos en el código: están donde dice, y la diferencia entre los repetidos está bien contada.
+2. Lo que figura como «nadie lo usa» no se usa de verdad: tampoco por nombre, desde las pruebas, el celular, la extensión, las herramientas o los plugins.
+3. Dos mediciones repetidas como dice el documento dan un número parecido.
+4. Buscando por su cuenta, el evaluador no encuentra un repetido importante que la auditoría no nombre.
+5. Cada arreglo propuesto como trabajo tiene su `T-n`, su paso en la ruta de su frente y su tamaño, y las tandas no cambian los mismos archivos a la vez.
+6. Arriba de todo está lo más importante, en palabras del usuario, y la tabla va ordenada por lo que gana él contra el riesgo y el tamaño.
+7. `revisar_formatos` no da avisos, y el código de la app y sus dependencias quedan como estaban.
+
+**Informe del evaluador:** `docs/evidencia/E-163.md`. Dos vueltas: 6 de 7 andan. El 1 terminó fallando por dos cuentas cortas (tamaños y fechas), que se corrigieron después sin otra mirada. La primera encontró que faltaban las fechas (T-428).
+
 ### T-402: un solo visor para ver en grande — 2026-12-30 (E-162)
 **Criterios, escritos antes de construir:**
 1. Un clic abre la imagen en el mismo visor desde cada lugar: un documento de Docs, el chat (lo que nombra la IA, y la foto adjunta antes y después de mandarla), la Bandeja (la imagen que cita una pregunta y la pegada en una respuesta), Ideas (la pegada en el campo y la de la nota), Archivos, la Tienda, la vista previa de Publicar en la tienda y el detalle de un comentario de la Revisión.
@@ -98,6 +125,16 @@ Cerrado: toda la app usa un solo visor para ver en grande una imagen o una maque
 - **Sin seguir las animaciones apagadas de Windows:** fuera los cinco `prefers-reduced-motion`. Dos pruebas nuevas en `tests/estilos.test.ts`: ninguna hoja lo vuelve a poner y ninguna escribe una duración a mano.
 - La maqueta `pulido.html` usa ahora las piezas (solo le queda lo propio de la muestra). En `.impeccable/config.json`, el brillo, el pulso y la luz quedan permitidos en las piezas, el marco y las consolas, como en la maqueta (Q-299, Q-300).
 
+## Preguntas abiertas
+- **Q-597 — ¿Los cuadros que te preguntan algo se cierran con un clic afuera?**
+  Tipo: decisión · Frente: Pulido
+  Decide: Cómo se cierran y qué dicen los cuadros que aparecen en el centro («¿Borrar esta idea?», «Nuevo proyecto»). Hoy cada uno lo hace a su manera: de 23, dos se cierran con un clic afuera y el resto no, y el mismo botón dice «No», «Cancelar», «Sí, borrar», «Borrar» o «Eliminar».
+  Contexto: Salió de la auditoría (`modulos/pulido/auditoria.md` › Lo repetido, 1). Van a compartir una sola pieza, así que lo que elijas vale para todos. No frena esa parte, que ya puede hacerse sin cambiar nada de esto (T-421). Esc cancela siempre, en las tres opciones.
+  Opciones:
+  A) Los que solo preguntan, sí; los que tienen algo escrito, no (recomendada: cerrás rápido y nunca perdés lo escrito) — en todos los de confirmar, un clic afuera es Cancelar. En los que tienen campos, como Nuevo proyecto o Publicar, no hace nada. Los botones pasan a decir «Cancelar» y el verbo («Borrar», «Quitar»), con el que borra siempre en rojo
+  B) Ninguno — siempre hay que tocar un botón o Esc: nada se cierra sin querer, pero borrar una idea y borrar una entrada de la Biblioteca dejan de cerrarse como hoy. Los botones se unifican igual que en A
+  C) Cada uno como está hoy — solo se arregla lo que está mal por dentro; las palabras y el clic siguen distintos de un cuadro a otro
+
 ## Próximo paso
-Ninguno: el frente está cerrado. Si se reabre, por un pedido nuevo del usuario.
-**Leer antes:** este archivo.
+La ruta, en orden: el pie del visor (T-415) y después las tandas de `auditoria.md` › Los arreglos, en orden, desde la conversación larga (T-417). Van solas, menos T-422, que espera Q-597.
+**Leer antes:** este archivo y, de `auditoria.md`, la tabla de los arreglos y lo que nombra el trabajo que toque.

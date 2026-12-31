@@ -1,0 +1,171 @@
+{
+ "parte": "secciones",
+ "fecha": "2026-12-31T10:55:50.162Z",
+ "proyectos": 40,
+ "primera": {
+  "Frentes": {
+   "ms": 55,
+   "n": 5,
+   "kb": 55,
+   "mas": [
+    "pendientes:proyecto ×1 55 KB 108 ms",
+    "paralelo:copias ×2 0 KB 1 ms",
+    "paralelo:terminados ×2 0 KB 1 ms"
+   ]
+  },
+  "Docs": {
+   "ms": 115,
+   "n": 3,
+   "kb": 221,
+   "mas": [
+    "proyecto:mapa ×1 143 KB 560 ms",
+    "pendientes:documento ×1 63 KB 36 ms",
+    "docs:lista ×1 14 KB 32 ms"
+   ]
+  },
+  "Archivos": {
+   "ms": 26,
+   "n": 1,
+   "kb": 0,
+   "mas": [
+    "archivos:carpeta ×1 0 KB 3 ms"
+   ]
+  },
+  "Git": {
+   "ms": 34,
+   "n": 5,
+   "kb": 0,
+   "mas": [
+    "git:proyecto ×1 0 KB 871 ms",
+    "paralelo:papelera ×2 0 KB 2 ms",
+    "paralelo:copias ×1 0 KB 1 ms",
+    "paralelo:terminados ×1 0 KB 0 ms"
+   ]
+  },
+  "Diseño": {
+   "ms": 41,
+   "n": 1,
+   "kb": 80,
+   "mas": [
+    "diseno:abrir ×1 80 KB 401 ms"
+   ]
+  },
+  "Ideas": {
+   "ms": 123,
+   "n": 2,
+   "kb": 191,
+   "mas": [
+    "proyecto:ideas ×1 191 KB 42 ms",
+    "git:proyecto ×1 0 KB 1408 ms"
+   ]
+  },
+  "Bandeja": {
+   "ms": 94,
+   "n": 2,
+   "kb": 110,
+   "mas": [
+    "pendientes:proyecto ×2 110 KB 165 ms"
+   ]
+  }
+ },
+ "segunda": {
+  "Frentes": {
+   "ms": 53,
+   "n": 0,
+   "kb": 0,
+   "mas": []
+  },
+  "Docs": {
+   "ms": 0,
+   "n": 0,
+   "kb": 0,
+   "mas": []
+  },
+  "Archivos": {
+   "ms": 0,
+   "n": 1,
+   "kb": 0,
+   "mas": [
+    "git:proyecto ×1 0 KB 875 ms"
+   ]
+  },
+  "Git": {
+   "ms": 0,
+   "n": 1,
+   "kb": 0,
+   "mas": [
+    "git:proyecto ×1 0 KB 1047 ms"
+   ]
+  },
+  "Diseño": {
+   "ms": 0,
+   "n": 1,
+   "kb": 0,
+   "mas": [
+    "git:proyecto ×1 0 KB 1144 ms"
+   ]
+  },
+  "Ideas": {
+   "ms": 0,
+   "n": 0,
+   "kb": 0,
+   "mas": []
+  },
+  "Bandeja": {
+   "ms": 102,
+   "n": 1,
+   "kb": 0,
+   "mas": [
+    "git:proyecto ×1 0 KB 1184 ms"
+   ]
+  }
+ },
+ "tercera": {
+  "Frentes": {
+   "ms": 66,
+   "n": 0,
+   "kb": 0,
+   "mas": []
+  },
+  "Docs": {
+   "ms": 0,
+   "n": 0,
+   "kb": 0,
+   "mas": []
+  },
+  "Archivos": {
+   "ms": 0,
+   "n": 0,
+   "kb": 0,
+   "mas": []
+  },
+  "Git": {
+   "ms": 0,
+   "n": 1,
+   "kb": 0,
+   "mas": [
+    "git:proyecto ×1 0 KB 1040 ms"
+   ]
+  },
+  "Diseño": {
+   "ms": 0,
+   "n": 1,
+   "kb": 0,
+   "mas": [
+    "git:proyecto ×1 0 KB 1648 ms"
+   ]
+  },
+  "Ideas": {
+   "ms": 0,
+   "n": 0,
+   "kb": 0,
+   "mas": []
+  },
+  "Bandeja": {
+   "ms": 60,
+   "n": 0,
+   "kb": 0,
+   "mas": []
+  }
+ }
+}
