@@ -1,8 +1,9 @@
 # Estado del módulo: Pulido
 
 **Tipo:** sección (atraviesa toda la app)
-**Última actualización:** 2026-11-26
+**Última actualización:** 2026-12-31
 **Nivel de protección:** hereda P2.
+**Toca:** `src/renderer/ui` · `src/renderer/marco` · `src/renderer/estilos` · `docs/diseno/piezas.css` · `docs/diseno/tokens.css`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -18,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.2.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-Frente cerrado (2026-11-26, 1.2.0): el acento con su brillo, los colores de las tarjetas, el mapa que late, «corriendo», la casilla, lo que entra, elegir el acento en Ajustes › Apariencia y las pestañas que se corren al arrastrar una. Probado en Q-307, todo bien; la calidad, medida. En operación, con el hito 10.
+Cerrado: toda la app usa un solo visor para ver en grande una imagen o una maqueta, en lugar de los tres que había (T-402, E-162, 2026-12-31, 1.20.0). Lo anterior, el acento, los colores y el movimiento, se probó en Q-307 (2026-11-26, 1.2.0).
 
 ## Ruta
 - [x] Decidir cuánto color y cuánto movimiento lleva, y qué entra (Q-299, Q-300, Q-301)
@@ -28,6 +29,7 @@ Frente cerrado (2026-11-26, 1.2.0): el acento con su brillo, los colores de las 
 - [x] Elegir el acento en Ajustes y las pestañas que se corren al arrastrar una (PU-I2)
 - [x] Probarlo en la app (Q-307)
 - [x] Medir la calidad: la app no se pone lenta con el movimiento
+- [x] Un solo visor para ver en grande en toda la app (T-402)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -42,6 +44,35 @@ Frente cerrado (2026-11-26, 1.2.0): el acento con su brillo, los colores de las 
 | PU-I2 | El acento en Ajustes › Apariencia y las pestañas de la barra que se corren al arrastrar | hecho (2026-11-26; probada en Q-307) |
 
 ## Log de iteraciones
+### T-402: un solo visor para ver en grande — 2026-12-30 (E-162)
+**Criterios, escritos antes de construir:**
+1. Un clic abre la imagen en el mismo visor desde cada lugar: un documento de Docs, el chat (lo que nombra la IA, y la foto adjunta antes y después de mandarla), la Bandeja (la imagen que cita una pregunta y la pegada en una respuesta), Ideas (la pegada en el campo y la de la nota), Archivos, la Tienda, la vista previa de Publicar en la tienda y el detalle de un comentario de la Revisión.
+2. En el visor, la rueda acerca hacia el mouse, acercada se arrastra, y Maximizar la lleva a toda la ventana y Achicar la vuelve.
+3. Con varias, las franjas de los costados y las teclas ← y → pasan de una a otra, el pie dice «2 de 3», y en la primera y la última la franja que no tiene a dónde ir se apaga sin cerrar nada.
+4. Esc cierra solo el visor (lo que está debajo sigue abierto) y un clic fuera de la imagen también; el foco vuelve a la imagen que se tocó o, si se pasó a otra, a la última que se miró.
+5. Una maqueta citada en la Bandeja o nombrada en el chat se abre viva en ese mismo visor (se puede tocar), con acercar y maximizar, y «Abrir en Diseño» la abre en Diseño.
+6. Un texto pegado y un informe de avance se siguen leyendo en el visor, sin botones de acercar.
+
+**Los lugares, con lo que usaba cada uno y lo que usa ahora:**
+
+| Lugar | Antes | Ahora |
+|---|---|---|
+| Imágenes de un documento (Docs, Bandeja, chat, Biblioteca), las que cita una pregunta, la captura de un plugin, las pegadas en una respuesta o en Ideas, Archivos | el visor de los adjuntos, de a una | el visor, con ← y → entre las del mismo texto o fila |
+| Fotos adjuntas en el chat, antes y después de mandarlas; imágenes de la nota de una idea | el visor de los adjuntos, de a una | el visor, con ← y → |
+| Texto pegado, cita mandada, informe de avance | el visor de los adjuntos | el visor (se lee, sin zoom) |
+| Maquetas citadas en la Bandeja y nombradas en el chat | `MaquetaGrande`, aparte y sin zoom | el visor, vivas, con acercar y maximizar |
+| Capturas de una app en la Tienda | `CapturaGrande`, aparte y sin zoom | el visor |
+| Vista previa de Publicar en la tienda | no se agrandaba | el visor |
+| Detalle de un comentario de la Revisión | no se agrandaba | el visor |
+
+**Lo que queda distinto, y por qué:** la maqueta grande de Diseño es una sección, con versiones, dirección y comentarios (F8); la captura en la lista de la Revisión y en la tarjeta del chat es parte del botón que abre el comentario; la tira chica de Publicar se ordena arrastrando, y al lado está la vista previa que sí se agranda; la imagen de un sitio citado o de un enlace lleva al sitio; el «Visor» de Git y el de Archivos son el panel donde se lee un archivo; los íconos, los perfiles y la mascota no son para mirar en grande. El celular sigue con el suyo, con gestos.
+
+**Cómo quedó:** `ui/Visor.tsx` (el visor y `useVisor`), `ui/zoomDelVisor.tsx` (acercar) y `ui/MaquetaViva.tsx`; la pieza «El visor» está en el design system. Un video o un modelo 3D (T-401) es un tipo más de contenido. `tests/t402-un-solo-visor.test.ts` falla si una pantalla vuelve a mostrar algo en grande por su cuenta: probado con los dos visores viejos.
+
+**Comprobado** por otra IA en dos vueltas (`evidencia/T-402.md`). Lo que encontró: con varias fotos del chat, el foco volvía a la primera; arreglado. En la nota de una idea, el foco vuelve a la hoja y no a la imagen, a propósito: la hoja es lo que se escribe, y el cursor sigue donde estaba. En la segunda vuelta vio que, en una nota larga, la imagen quedaba fuera de la vista al cerrar: arreglado después, con su prueba en `id1-ideas-proyecto` (nadie más lo volvió a mirar).
+
+**Para probar Esc sobre una maqueta viva:** el Esc de Playwright va directo a la página de la maqueta y no pasa por Iridium, y `getAllWindows()[0]` puede ser la ventana escondida que dibuja las miniaturas. Se manda con `sendInputEvent` a `app.browserWindow(win)`, como en `t222`.
+
 ### Cierre — 2026-11-26
 - Q-307 volvió con todo marcado: el acento y su brillo, los colores de las tarjetas, el radar de Frentes, «corriendo», lo que entra, elegir el acento y las pestañas que se corren; nada se siente lento ni recargado. Con la calidad ya medida, el frente queda `hecho` y la versión sube a 1.2.0 (D-182).
 
@@ -67,5 +98,5 @@ Frente cerrado (2026-11-26, 1.2.0): el acento con su brillo, los colores de las 
 - La maqueta `pulido.html` usa ahora las piezas (solo le queda lo propio de la muestra). En `.impeccable/config.json`, el brillo, el pulso y la luz quedan permitidos en las piezas, el marco y las consolas, como en la maqueta (Q-299, Q-300).
 
 ## Próximo paso
-En operación, con el hito 10. Lo que falle o haga falta ajustar del color o del movimiento se anota como `T-n` con `Frente: Pulido`; T-143 (el catálogo de estilos y movimiento para el framework) espera tu aprobación en Ideas.
-**Leer antes:** este archivo › Log de iteraciones › Calidad.
+Ninguno: el frente está cerrado. Si se reabre, por un pedido nuevo del usuario.
+**Leer antes:** este archivo.

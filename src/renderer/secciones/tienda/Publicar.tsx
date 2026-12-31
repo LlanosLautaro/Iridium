@@ -3,7 +3,7 @@
 // de la vista previa (lo que sale a la izquierda, la ficha tal como se ve a la derecha y el repaso abajo, que frena sin
 // «publicar igual») y el cuadro para sacar una app. Publicar y Sacar son siempre el botón del usuario; el proceso
 // principal vuelve a comprobar que nada frene.
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { create } from 'zustand'
 import {
@@ -24,9 +24,10 @@ import {
 } from '../../../compartido/tienda'
 import { usarEstado } from '../../estado'
 import { Ajuste } from '../../marco/ajustes/Ajuste'
-import { useFocoEnVentana } from '../../ui/focoEnVentana'
+import { esLaVentanaDeArriba, useFocoEnVentana } from '../../ui/focoEnVentana'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
+import { SE_AGRANDA } from '../../ui/seAgranda'
 import { usarInstalar } from './instalar'
 import { FichaApp, IconoDeDatos } from './Tienda'
 
@@ -52,11 +53,12 @@ function avisar(id: string, nombre: string, titulo: string): void {
 }
 
 /** Esc cierra lo de arriba de todo (antes que Ajustes, que está debajo). */
-function useEscape(cerrar: () => void, activo: boolean): void {
+function useEscape(ventana: RefObject<HTMLElement | null>, cerrar: () => void, activo: boolean): void {
   useEffect(() => {
     if (!activo) return
     const tecla = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      // Con una captura en el visor, Esc es del visor.
+      if (e.key !== 'Escape' || !esLaVentanaDeArriba(ventana)) return
       // Con un menú abierto (Agregar), Esc es del menú.
       if ((e.target as Element | null)?.closest?.('.con-menu:has([role="menu"])')) return
       e.stopPropagation()
@@ -65,7 +67,7 @@ function useEscape(cerrar: () => void, activo: boolean): void {
     }
     window.addEventListener('keydown', tecla, true)
     return () => window.removeEventListener('keydown', tecla, true)
-  }, [cerrar, activo])
+  }, [ventana, cerrar, activo])
 }
 
 /** «¿Sacar Alfa de la tienda?» (PZ-8, el botón en rojo). El foco empieza en Cancelar. */
@@ -89,7 +91,7 @@ export function CuadroSacar({
   const cuadro = useRef<HTMLDivElement>(null)
   useFocoEnVentana(cuadro)
   useEffect(() => cancelar.current?.focus(), [])
-  useEscape(cerrar, !haciendo)
+  useEscape(cuadro, cerrar, !haciendo)
   const sacar = async () => {
     setHaciendo(true)
     setError(null)
@@ -373,7 +375,7 @@ function VentanaPublicar({
   const ventana = useRef<HTMLDivElement>(null)
   useFocoEnVentana(ventana)
   useEffect(() => ventana.current?.focus(), [])
-  useEscape(cerrar, !publicando)
+  useEscape(ventana, cerrar, !publicando)
   // El último pedido de cada parte: si uno viejo contesta después, no pisa al nuevo.
   const pedidos = useRef<Record<ParteDelRepaso, number>>({ ficha: 0, instalador: 0, capturas: 0 })
 
@@ -795,7 +797,7 @@ function VentanaPublicar({
                     <div className="tira-capturas">
                       {capturas.map((c, i) => (
                         <span key={c.clave} className="captura">
-                          <img src={c.url} alt={`Captura ${i + 1} de ${datos.nombre}`} />
+                          <img src={c.url} alt={`Captura ${i + 1} de ${datos.nombre}`} {...SE_AGRANDA} />
                         </span>
                       ))}
                     </div>

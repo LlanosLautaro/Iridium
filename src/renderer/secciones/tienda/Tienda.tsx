@@ -20,31 +20,37 @@ import { usarEstado } from '../../estado'
 import { BajarLaApp } from '../../marco/ajustes/BajarLaApp'
 import { usarDemo } from '../../marco/demo/estadoDemo'
 import { Cabecera } from '../../ui/Cabecera'
-import { useFocoEnVentana } from '../../ui/focoEnVentana'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
-import { clicAfueraDeLaCaptura, PasarCaptura } from '../../ui/PasarCaptura'
+import { useVisor } from '../../ui/Visor'
 import { escucharInstalar, instalarApp, usarInstalar } from './instalar'
 import { CuadroSacar, ponerAlDia } from './Publicar'
 
 /** Las imágenes ya bajadas en esta ventana, por `id/archivo`. La que no se pudo no queda: se pide de nuevo. */
 const imagenes = new Map<string, Promise<string | null>>()
 
+/** Una imagen de la Tienda; null si no se pudo bajar. */
+function pedirImagen(id: string, archivo: string): Promise<string | null> {
+  const clave = `${id}/${archivo}`
+  const ya = imagenes.get(clave)
+  if (ya) return ya
+  const p = window.iridium
+    .imagenTienda(id, archivo)
+    .catch(() => null)
+    .then((u) => {
+      if (u === null) imagenes.delete(clave)
+      return u
+    })
+  imagenes.set(clave, p)
+  return p
+}
+
 function useImagen(id: string, archivo: string | null): string | null {
   const [url, setUrl] = useState<string | null>(null)
   useEffect(() => {
     if (!archivo) return
     let vigente = true
-    const clave = `${id}/${archivo}`
-    let p = imagenes.get(clave)
-    if (!p) {
-      p = window.iridium.imagenTienda(id, archivo).catch(() => null)
-      imagenes.set(clave, p)
-    }
-    void p.then((u) => {
-      if (u === null && imagenes.get(clave) === p) imagenes.delete(clave)
-      if (vigente) setUrl(u)
-    })
+    void pedirImagen(id, archivo).then((u) => vigente && setUrl(u))
     return () => {
       vigente = false
     }
@@ -274,66 +280,6 @@ function Captura({
   )
 }
 
-/** La captura ampliada sobre la app oscurecida: ← y → pasan, Esc o un clic afuera cierran. */
-function CapturaGrande({
-  id,
-  capturas,
-  inicial,
-  nombre,
-  cerrar,
-}: {
-  id: string
-  capturas: string[]
-  inicial: number
-  nombre: string
-  cerrar: (ultima: number) => void
-}) {
-  const [i, setI] = useState(inicial)
-  const actual = useRef(inicial)
-  actual.current = i
-  const url = useImagen(id, capturas[i] ?? null)
-  const botonCerrar = useRef<HTMLButtonElement>(null)
-  const cuadro = useRef<HTMLElement>(null)
-  useFocoEnVentana(cuadro)
-  useEffect(() => {
-    botonCerrar.current?.focus()
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
-        cerrar(actual.current)
-      } else if (e.key === 'ArrowRight') setI((x) => Math.min(capturas.length - 1, x + 1))
-      else if (e.key === 'ArrowLeft') setI((x) => Math.max(0, x - 1))
-    }
-    window.addEventListener('keydown', tecla, true)
-    return () => window.removeEventListener('keydown', tecla, true)
-  }, [capturas.length, cerrar])
-  return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: el velo cierra con un clic afuera; con el teclado, Esc (arriba).
-    <div className="velo" onClick={(e) => clicAfueraDeLaCaptura(e) && cerrar(i)}>
-      <figure
-        ref={cuadro}
-        className="captura-grande"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Captura ${i + 1} de ${capturas.length} de ${nombre}`}
-      >
-        <div className="marco-captura">
-          <div className="imagen">{url && <img src={url} alt="" />}</div>
-          {capturas.length > 1 && <PasarCaptura i={i} total={capturas.length} ir={setI} />}
-        </div>
-        <figcaption className="pie-captura">
-          <span>
-            {i + 1} de {capturas.length}
-          </span>
-          <button type="button" ref={botonCerrar} className="boton sin-fondo chico" onClick={() => cerrar(i)}>
-            Cerrar
-          </button>
-        </figcaption>
-      </figure>
-    </div>
-  )
-}
-
 /**
  * La ficha de una app tal como se ve en la Tienda: la cabecera con el ícono, el nombre, la descripción, la línea de la
  * versión y las acciones; lo que haga falta decir (errores), la tira de capturas, «Qué cambió» y el aviso de que no está
@@ -493,7 +439,6 @@ const enElAire = () => !document.activeElement || document.activeElement === doc
 
 function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sacada: () => void }) {
   const [ficha, setFicha] = useState<FichaTiendaVista | null>(null)
-  const [ampliada, setAmpliada] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [sacando, setSacando] = useState(false)
   // Mandada al celular después de abrir la ficha (undefined: lo que dice la ficha).
@@ -520,11 +465,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
     atras.current?.focus()
   }
   const tira = useRef<HTMLDivElement>(null)
-  // Al cerrar la ampliada, el foco vuelve a la captura que se miraba (así Esc sigue funcionando en la ficha).
-  const cerrarAmpliada = useCallback((ultima: number) => {
-    setAmpliada(null)
-    requestAnimationFrame(() => tira.current?.querySelectorAll<HTMLElement>('.captura')[ultima]?.focus())
-  }, [])
+  const [visor, ver] = useVisor()
   const f = ficha?.tipo === 'ok' ? ficha : null
   const mandada = mandadaAhora === undefined ? (f?.mandada ?? null) : mandadaAhora
   const hayCelular = celularAhora ?? f?.celular ?? false
@@ -585,7 +526,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
       className="seccion"
       aria-label={`${nombre} en la Tienda`}
       onKeyDown={(e) => {
-        if (e.key !== 'Escape' || ampliada !== null || sacando || e.defaultPrevented) return
+        if (e.key !== 'Escape' || visor || sacando || e.defaultPrevented) return
         e.preventDefault()
         volver()
       }}
@@ -829,7 +770,18 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                       n={i + 1}
                       de={f.capturas.length}
                       nombre={f.nombre}
-                      ampliar={() => setAmpliada(i)}
+                      ampliar={() =>
+                        ver(
+                          f.capturas.map((x) => ({
+                            tipo: 'foto',
+                            nombre: `Captura de ${f.nombre}`,
+                            src: () => pedirImagen(f.id, x).then((src) => (src === null ? null : { src })),
+                          })),
+                          i,
+                          (ultima) =>
+                            tira.current?.querySelectorAll<HTMLElement>('.captura')[ultima]?.focus(),
+                        )
+                      }
                     />
                   ))}
                 </div>
@@ -840,15 +792,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
           />
         </div>
       </div>
-      {f && ampliada !== null && (
-        <CapturaGrande
-          id={f.id}
-          capturas={f.capturas}
-          inicial={ampliada}
-          nombre={f.nombre}
-          cerrar={cerrarAmpliada}
-        />
-      )}
+      {visor}
       {f && sacando && (
         <CuadroSacar
           id={f.id}

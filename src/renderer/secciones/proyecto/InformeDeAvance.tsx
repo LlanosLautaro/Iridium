@@ -11,7 +11,7 @@ import { fichaDe, usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
 import { cuandoFue } from '../../ui/tiempo'
-import type { EnVisor } from './Adjuntos'
+import type { Ver } from '../../ui/Visor'
 
 /** Varios cambios seguidos (una cola de encargos) se miran una vez. */
 const ESPERA_MS = 600
@@ -19,7 +19,7 @@ const ESPERA_MS = 600
 const periodo = (i: { desde: number; hasta: number }) =>
   `desde ${cuandoFue(i.desde)} hasta ${cuandoFue(i.hasta)}`
 
-export function InformeDeAvance({ ruta, ver }: { ruta: string; ver: (que: EnVisor | null) => void }) {
+export function InformeDeAvance({ ruta, ver }: { ruta: string; ver: Ver }) {
   const [vista, setVista] = useState<VistaInforme | null>(null)
   const [fallo, setFallo] = useState(false)
   const citar = usarEstado((s) => s.citar)

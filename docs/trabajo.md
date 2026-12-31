@@ -2228,6 +2228,10 @@ Hecho el 2026-12-30: el botón sale con todas las formas en que la IA lo escrib�
 Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
 
+## T-402 — Un solo visor para ver en grande
+Estado: hecho · Frente: Pulido · Fecha: 2026-12-30 · Origen: el chat del 2026-12-30
+Lo pediste en el chat el 2026-12-30: hay muchos componentes que muestran una imagen y hacen lo mismo, verla grande al tocarla, rehechos en distintos lugares. Que haya uno solo, con lo mejor de cada uno: acercar con la rueda y arrastrar, maximizar, pasar con ← y → cuando hay varias, Esc o un clic afuera para cerrar, y que el foco vuelva. Sirve para una imagen o una maqueta viva y queda listo para un video o un modelo 3D (T-401).
+Hecho el 2026-12-31: Docs, la Bandeja, el chat, Ideas, Archivos, la Tienda, la vista previa de Publicar y el detalle de un comentario de la Revisión abren lo mismo, con zoom, maximizar, ← y → y «2 de 3». Las maquetas siguen vivas, y Esc cierra también después de tocarlas.
 ## T-404 — La pestaña del proyecto dice si espera un turno
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-399
 Lo vio el evaluador de T-399; no lo causó ese cambio. Si lo único que espera una IA es su turno (la carpeta, el motor o las pruebas), su pestaña del chat dice que espera, pero la del proyecto, arriba, no: muestra solo la cuenta de preguntas o nada. La cuenta común (`compartido/avanzando.ts`) suma los programas y lo de fondo, no los turnos; hay que sumarlos ahí para que la pestaña, la tarjeta de Inicio y la barra de abajo digan lo mismo (D-445, D-449). Informe: `evidencia/T-399.md`.
@@ -2267,13 +2271,20 @@ El 2026-12-30 una corrida de E-145 retuvo el turno de las pruebas más de diez h
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-391
 `tests/e2e/t391-espera-programa.spec.ts`, «el programa del chat del proyecto se dice en su chat y no en el de un frente», falla de a ratos en `dev`: 2 de 3 veces el 2026-12-31. A veces encuentra dos veces «Listo: dejé el estado al día.» (línea 358). Otras, el hilo queda a 95 px del final después de esperar (línea 380): puede ser que lo último del chat quede tapado de verdad, así que hay que mirarlo antes de aflojar la prueba. Lo encontró E-169.
 
+## T-410 — Una imagen citada que falla una vez reintenta
+Estado: nueva · Idea: IA · Fecha: 2026-12-31 · Origen: T-402
+En una pregunta de la Bandeja, las dos imágenes que citaba no aparecieron una vez (una de diez corridas parecidas, con la PC cargada). Sospecha sin confirmar: `Capturas` en `Citado.tsx` esconde la imagen hasta volver a abrir la tarjeta si su carga falla una sola vez. Antes de esconderla, tendría que reintentar.
 ## T-411 — Guardar el arreglo de un plugin quita su error
 Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-356
 Si un plugin con vista propia no carga (un error en su código), guardar el arreglo no quita el cartel ni lo vuelve a montar: hay que tocar Reintentar. Lo vio el evaluador de T-356. Leído en el código: al cambiar su carpeta, Iridium solo vuelve a montar la vista si la página estaba despierta, y una que no cargó ya está cerrada (`Plugins.revisar`, `recargar`).
 
 ## T-412 — Las versiones de Iridium no salen a GitHub
-Estado: pendiente · Fecha: 2026-12-31 · Origen: Q-592 · Tamaño: chico, sola
+Estado: en curso · Frente: Compartir · Fecha: 2026-12-31 · Origen: Q-592
 Urgente. Desde el 2026-12-27 ninguna versión sube: la última en GitHub es la 1.19.13, y tu otra PC no puede tener nada posterior. El repaso de `tools/publicar.ts` frena siempre por cuatro guías de la Biblioteca (`estudio-de-juegos`, `graficos`, `ia-de-personajes` y `mundos`): toma palabras comunes de su texto por nombres de otros proyectos. Nada lo avisa: solo queda en `release/publicar.log`. Hay que hacer que una palabra común no frene (el repaso de la Biblioteca ya lo resuelve con sus palabras de siempre), con su prueba, y que Iridium avise cuando una versión no pudo salir. Sin esto las otras PC no reciben Publicar ni la Biblioteca publicada, aunque la publiques.
 ## T-413 — Al juntar dos PC, sin listas duplicadas
 Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-385
 T-385 arregló las listas que quedaban dos veces al juntar la copia de un frente (D-465). Al juntar con GitHub lo de dos PC (`src/main/infra/sincronia.ts`), `trabajo.md` y `decisiones.md` se siguen uniendo con el `merge=union` de git, sin igualar el final de línea ni frenar los códigos repetidos. Leído en el código, sin reproducirlo: si una PC guarda con el final de línea de Windows y la otra con el de Unix, podría pasar lo mismo. Haría falta reproducirlo y, si pasa, usar ahí la misma unión.
+
+## T-414 — Nombres de pasos cortados fuera de Frentes
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-398
+El cartel «Mientras no estabas» y la lista de lo que se podría repartir todavía cortan el nombre de un paso que nombra otros trabajos: «Paso A (después de y)». T-398 lo arregló solo en Frentes. Usan el texto con que el avance solo reconoce cada paso, que no se puede cambiar: hay que mostrar `entero` (`src/main/core/ruta.ts`), que ya trae el nombre completo, y seguir reconociendo con el de siempre. Se ve en `evidencia/T-398.md` › Fuera de los criterios.

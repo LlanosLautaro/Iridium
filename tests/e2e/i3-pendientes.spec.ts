@@ -243,7 +243,7 @@ test('pegar una imagen en la respuesta: se ve, se quita con la ✕ y la respuest
   await expect(q7.locator('.imagen-q img')).toHaveCount(1)
   await win.screenshot({ path: 'test-results/r158-imagen-pegada.png' })
   // Un clic o Enter la abre en grande y Esc la cierra, sin perder la respuesta (R-231).
-  const visor = win.locator('.visor-adjunto')
+  const visor = win.locator('.visor')
   await q7.locator('.imagen-q img').click()
   await expect(visor.locator('img')).toBeVisible()
   await win.screenshot({ path: 'test-results/r231-en-grande.png' })
