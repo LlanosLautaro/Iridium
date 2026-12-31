@@ -16,7 +16,7 @@ const estado = readFileSync('tests/muestras/estado-gamma.md', 'utf8').replace('*
 writeFileSync(join(alfa, 'docs', 'estado.md'), estado)
 writeFileSync(
   join(alfa, 'docs', 'trabajo.md'),
-  '# Trabajo\n\n- **T-1 — Una idea de muestra**\n  Estado: nueva · Fecha: 2026-12-30\n  Idea: usuario\n',
+  '# Trabajo\n\n## T-1 — Una idea de muestra\nEstado: nueva · Origen: idea · Fecha: 2026-12-30\n',
 )
 writeFileSync(
   join(alfa, '.proyecto.json'),
@@ -102,8 +102,9 @@ try {
   await seccion('Ideas')
   await win.waitForTimeout(800)
   await probar('Borrar idea', async () => {
-    await win.getByText('Una idea de muestra').first().click({ button: 'right' })
-    await win.getByRole('menuitem', { name: 'Borrar' }).click()
+    const borrar = win.locator('.cuerpo-fila').getByRole('button', { name: 'Borrar' })
+    if (!(await borrar.count())) await win.getByText('Una idea de muestra').first().click()
+    await borrar.click({ timeout: 5000 })
   })
   // Un pedido que falla: lo que dice de verdad el error que muestran las secciones que no lo limpian.
   resultado.errorCrudo = await win.evaluate(

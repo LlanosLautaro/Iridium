@@ -186,7 +186,10 @@ async function contarDibujos(win: Page): Promise<void> {
     }
   })
   await win.reload()
-  await win.waitForSelector('.grilla:not(.carga) .tarjeta', { timeout: 60_000 })
+  // Al recargar, Iridium vuelve al proyecto que estaba abierto (D-060): de ahí, al inicio.
+  await win.locator('#raiz > *').first().waitFor()
+  await esperar(2500)
+  await inicio(win)
 }
 const dibujos = (win: Page) =>
   win.evaluate(() => {
@@ -204,14 +207,16 @@ const dibujos = (win: Page) =>
     }
   })
 
+/** Espera sin quedarse con el elemento: `waitForSelector` devuelve una referencia que retiene el DOM y parece una fuga. */
+const ver = (win: Page, s: string) => win.locator(s).first().waitFor({ timeout: 60_000 })
 const inicio = async (win: Page) => {
   await win.keyboard.press('Control+1')
-  await win.waitForSelector('.grilla .tarjeta')
+  await ver(win, '.grilla .tarjeta')
 }
 const entrar = async (win: Page, n: string) => {
   await inicio(win)
   await win.locator('.tarjeta', { hasText: n }).first().click()
-  await win.waitForSelector('.trabajo.proyecto')
+  await ver(win, '.trabajo.proyecto')
 }
 const boton = (win: Page, s: string) =>
   win.getByRole('navigation', { name: 'Secciones del proyecto' }).getByRole('button', { name: s, exact: false }).first()
@@ -229,7 +234,7 @@ const hastaQuieta = (win: Page, f: () => Promise<unknown>) =>
         v.observe(document.body, { childList: true, subtree: true, characterData: true })
         const r = setInterval(() => {
           if (performance.now() - ultimo < 150 || ultimo === t0) {
-            if (performance.now() - t0 < 8000) return
+            if (performance.now() - t0 < (ultimo === t0 ? 800 : 8000)) return
           }
           clearInterval(r)
           v.disconnect()
@@ -300,7 +305,7 @@ try {
         veces.push(
           await hastaQuieta(win, async () => {
             await win.locator('.tarjeta', { hasText: 'Beta' }).first().click()
-            await win.waitForSelector('.preguntas')
+            await ver(win, '.preguntas')
           }),
         )
       }
@@ -310,7 +315,7 @@ try {
       anotar('escribirMs', await escribir(win, nota, 'una respuesta escrita con ochenta preguntas'))
       await contarDibujos(win)
       await entrar(win, 'Beta')
-      await win.waitForSelector('.preguntas')
+      await ver(win, '.preguntas')
       await esperar(1500)
       await dibujos(win)
       await pedidos(app)
@@ -427,6 +432,14 @@ try {
         if (i % 25 === 24) serie.push(await memoria(app, win))
       }
       anotar('serieCada25', serie)
+      const [a, b] = [serie[2], serie.at(-1)] as { nodos: number }[]
+      if (process.env.E163_MONTON && a && b && b.nodos > a.nodos * 1.4) {
+        const cdp = await win.context().newCDPSession(win)
+        const partes: string[] = []
+        cdp.on('HeapProfiler.addHeapSnapshotChunk', (e: { chunk: string }) => partes.push(e.chunk))
+        await cdp.send('HeapProfiler.takeHeapSnapshot')
+        writeFileSync(process.env.E163_MONTON, partes.join(''))
+      }
     }
     await app.close()
   }
