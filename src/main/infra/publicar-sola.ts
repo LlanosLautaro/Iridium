@@ -1,9 +1,17 @@
 // Publicar sola (T-132): la app de uso diario sube a GitHub la versión que está usando, así la otra PC (las copias
 // instaladas, D-171) recibe siempre lo mismo que usa el usuario, sin `pnpm publicar` a mano. Corre
 // `tools/publicar.ts` suelto y escondido desde la carpeta del código; lo que escribe se suma a `release/publicar.log`.
+// Cómo terminó lo deja en `release/publicar-resultado.json`: `VigiaPublicar` lo mira y avisa si no salió (T-412).
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { type IntentoPublicar, porQueNoPublicar } from '../../compartido/actualizar'
+import {
+  avisoDeNoSalio,
+  type IntentoPublicar,
+  MOTIVOS_NO_SALIO,
+  porQueNoPublicar,
+  type ResultadoPublicar,
+  type VersionQueNoSalio,
+} from '../../compartido/actualizar'
 import { lanzarSuelto } from './ventana-actualizando'
 
 /**
@@ -21,7 +29,12 @@ async function leerIntento(archivo: string): Promise<IntentoPublicar | null> {
   try {
     const d = JSON.parse(await readFile(archivo, 'utf8'))
     return typeof d?.version === 'string' && typeof d?.fecha === 'number'
-      ? { version: d.version, fecha: d.fecha }
+      ? {
+          version: d.version,
+          fecha: d.fecha,
+          ...(d.avisa === true ? { avisa: true } : {}),
+          ...(typeof d.visto === 'string' ? { visto: d.visto } : {}),
+        }
       : null
   } catch {
     return null
@@ -58,7 +71,81 @@ export async function publicarSola(o: {
     return false
   }
   await mkdir(dirname(o.archivo), { recursive: true })
-  await writeFile(o.archivo, JSON.stringify({ version: o.version, fecha: ahora }))
+  const intento: IntentoPublicar = {
+    version: o.version,
+    fecha: ahora,
+    avisa: true,
+    ...(ultimo?.visto ? { visto: ultimo.visto } : {}),
+  }
+  await writeFile(o.archivo, JSON.stringify(intento))
   await (o.lanzar ?? lanzarSuelto)((o.comando ?? comandoPublicar)(o.commit, o.version), o.codigo)
   return true
+}
+
+/** Cómo terminó la última publicación; null si no hay o está a medio escribir. */
+export async function leerResultado(archivo: string): Promise<ResultadoPublicar | null> {
+  try {
+    const d = JSON.parse(await readFile(archivo, 'utf8'))
+    if (typeof d?.version !== 'string' || typeof d?.fecha !== 'number') return null
+    const n = d.noSalio
+    const noSalio =
+      typeof n?.version === 'string'
+        ? { version: n.version, motivo: MOTIVOS_NO_SALIO.find((m) => m === n.motivo) ?? 'otro' }
+        : null
+    return { version: d.version, fecha: d.fecha, noSalio }
+  } catch {
+    return null
+  }
+}
+
+/** Mira si la última versión no pudo salir a GitHub, para avisarlo una vez por versión (T-412). */
+export class VigiaPublicar {
+  private actual: VersionQueNoSalio | null = null
+  private reloj: ReturnType<typeof setInterval> | null = null
+  private avisar: ((v: VersionQueNoSalio | null) => void) | null = null
+
+  constructor(
+    private readonly o: {
+      /** `publicar.json`, en los datos de Iridium. */
+      archivo: string
+      /** `release/publicar-resultado.json`. */
+      resultado: string
+      cadaMs?: number
+    },
+  ) {}
+
+  async ultima(): Promise<VersionQueNoSalio | null> {
+    await this.mirar()
+    return this.actual
+  }
+
+  vigilar(alCambiar: (v: VersionQueNoSalio | null) => void): void {
+    this.avisar = alCambiar
+    void this.mirar()
+    this.reloj = setInterval(() => void this.mirar(), this.o.cadaMs ?? 5000)
+  }
+
+  /** Se cerró el aviso: esa versión no se vuelve a avisar. */
+  async visto(version: string): Promise<void> {
+    const intento = (await leerIntento(this.o.archivo)) ?? { version, fecha: 0 }
+    await mkdir(dirname(this.o.archivo), { recursive: true })
+    await writeFile(this.o.archivo, JSON.stringify({ ...intento, visto: version }))
+    await this.mirar()
+  }
+
+  cerrar(): void {
+    if (this.reloj) clearInterval(this.reloj)
+    this.reloj = null
+  }
+
+  private async mirar(): Promise<void> {
+    const v = avisoDeNoSalio({
+      intento: await leerIntento(this.o.archivo),
+      resultado: await leerResultado(this.o.resultado),
+      ahora: Date.now(),
+    })
+    if (JSON.stringify(v) === JSON.stringify(this.actual)) return
+    this.actual = v
+    this.avisar?.(v)
+  }
 }

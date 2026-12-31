@@ -377,6 +377,7 @@
 | D-461 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 | D-464 | 2026-12-31 | En paralelo | 10 (T-387) | Entregar una carpeta suma y cambia; se borra solo lo que se nombra, y lo que se arma en el proyecto se dice aparte | vigente |
 | D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
+| D-466 | 2026-12-31 | Compartir | T-412 | Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre | vigente |
 
 ---
 
@@ -8304,3 +8305,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Una lista repetida no choca para git, así que entra callada y después cuesta separarla. Frenarla antes deja el arreglo en la copia, donde está quien sabe qué escribió.
 
 **Consecuencias:** Dos IA que usaron el mismo número para cosas distintas ya no se juntan hasta que una lo cambie: antes entraba y lo marcaba el control. Si se suma otro documento a los que se juntan sumando, hay que decir cómo se cuentan sus códigos. Los merges a mano que Iridium pide llevan `-Xignore-cr-at-eol`.
+
+## D-466 — Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Compartir
+- **Hito o paso:** T-412
+- **Estado:** vigente
+
+**Contexto:** Del 2026-12-27 al 2026-12-31 ninguna versión salió a GitHub: el repaso de lo privado tomaba palabras comunes de cuatro guías por nombres de otros proyectos.
+
+**Opciones consideradas:**
+1. Tomar como común lo que ya dice el texto que se repasa: simple, pero un nombre de verdad que se cuela pasaría solo
+2. Buscar todos los nombres solo con sus mayúsculas exactas: sin diccionario, pero un nombre distintivo en minúsculas pasaría
+3. Un diccionario aparte, de español y de inglés, que dice cuáles son comunes, y esos se buscan solo escritos como nombre (elegida)
+
+**Decisión:** Un nombre es común si es una sola palabra del diccionario, con o sin un «mi» o un «el» delante. Ese frena solo escrito como nombre: con «Mi Faro», «mi faro» pasa y «Mi Faro» frena. Los demás frenan escritos de cualquier forma, como siempre. En la duda (la palabra con mayúscula al empezar una oración) frena. Las notas de la versión las mira solo el repaso de la app, que ya descarta las palabras de las dependencias. Al guardar en la Biblioteca y al publicarla no cambia nada.
+
+**Motivo:** El diccionario no depende del texto que se repasa, así que un nombre que se cuela no se vuelve «común» por estar ahí.
+
+**Consecuencias:** Vale también para las apps de la Tienda, que usan el mismo repaso. Un nombre común escrito en minúsculas («en cloud») pasa: no se distingue de la palabra. El diccionario pesa 306 KB en la app; se cambia con tools/armar-palabras.ts.

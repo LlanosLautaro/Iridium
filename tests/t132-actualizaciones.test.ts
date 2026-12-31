@@ -111,7 +111,11 @@ describe('publicar sola la versión en uso', () => {
       expect.stringContaining('tools/publicar.ts --commit dcb2d29'),
       'C:\\codigo',
     )
-    expect(JSON.parse(await readFile(archivo, 'utf8'))).toEqual({ version: '1.0.24', fecha: 5000 })
+    expect(JSON.parse(await readFile(archivo, 'utf8'))).toEqual({
+      version: '1.0.24',
+      fecha: 5000,
+      avisa: true,
+    })
     const anotar = vi.fn()
     expect(await publicarSola({ ...o, ahora: 6000, anotar })).toBe(false)
     expect(lanzar).toHaveBeenCalledTimes(1)

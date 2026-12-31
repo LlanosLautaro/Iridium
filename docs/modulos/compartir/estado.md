@@ -61,6 +61,16 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 | CO-I11 | El Iridium de esta PC instalado, con el instalador de cada armado (Q-304 A, D-198) | hecho, aprobada (Q-306, 2026-11-26: abre instalado, con sus datos, se actualiza y el navegador anda) |
 
 ## Log de iteraciones
+### T-412 — Las versiones vuelven a salir a GitHub (E-173, 2026-12-31)
+**Criterios de aceptación** (escritos antes de construir):
+1. Con un proyecto cuyo nombre es una palabra común («Mi Faro», «Cebra»), una guía de la Biblioteca que la usa como palabra («mi faro», «CEBRA») no frena la publicación.
+2. Un nombre distintivo dentro de una guía frena, igual que la carpeta de proyectos, la del usuario, el correo y una clave.
+3. El repaso sobre la app armada en esta PC, con sus proyectos reales, termina sin nada que frene; con un dato privado agregado en una copia temporal, frena.
+4. El camino completo de publicar, contra un GitHub de mentira, termina bien y dice qué versión y qué archivos salen, sin subir nada a internet.
+5. Con la app abierta, una publicación frenada muestra un solo aviso, en palabras simples, con el motivo y qué hacer, sin nombrar el proyecto ni mostrar lo privado.
+6. Cerrado el aviso, no vuelve para esa versión, tampoco al abrir Iridium de nuevo; con otra versión frenada, aparece otra vez.
+7. El aviso se quita solo cuando una versión sale.
+
 ### Arreglo y registros (2026-11-28)
 - **La publicación sola (D-191) no corría nunca:** cada armado traía `sinGuardar: true`. **Causa:** electron-vite deja `electron.vite.config.<hora>.mjs` en la raíz mientras carga la configuración, y `tools/armado.ts` mira `git status` justo en ese momento. **Arreglo:** el archivo va en `.gitignore`; prueba en `t132-actualizaciones` (falla sin el arreglo). El arreglo anterior del mismo día (Rollup) no alcanzaba: la regla quedaba en «nunca» porque `sinGuardar` era siempre verdadero.
 - **La 1.6.7 no entró al cerrar (12:38):** el instalador no la puso y no quedó rastro. **Registros nuevos:** el cierre se escribe antes de salir (se perdía), la ventanita anota en `registros/ventanita-<día>.log` y, si la versión no entra, qué seguía corriendo desde la carpeta de Iridium; cada armado guarda su log en `release/armados/` (20), `publicar.log` se suma y el registro dice por qué no se publica. Dónde mirar: `herramientas-ia.md` › Registros. La causa del cierre se ve con la próxima versión (Q-334).

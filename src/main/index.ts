@@ -83,7 +83,7 @@ import { repasarCapturas, rutaDelOcr } from './infra/ocr'
 import { grabarPerfilDelArranque } from './infra/perfil'
 import { leerPlanDeLaCuenta } from './infra/plan-cuenta'
 import { datosDeLaPC, nombresDeProyectos, raizDelRepo } from './infra/privado-de-la-pc'
-import { publicarSola } from './infra/publicar-sola'
+import { publicarSola, VigiaPublicar } from './infra/publicar-sola'
 import { cerrarPuentesDelNavegador } from './infra/puente-navegador'
 import { leerCarpetas } from './infra/raiz'
 import { redDeLaPc, redFalsa } from './infra/red-local'
@@ -1336,6 +1336,12 @@ if (pasarALaInstalada) {
         void config.guardar({ zoom }).catch(() => {})
       },
       versionNueva: vigiaVersion ?? actualizador,
+      publicar: release
+        ? new VigiaPublicar({
+            archivo: join(carpetaDatos, 'publicar.json'),
+            resultado: join(release, 'publicar-resultado.json'),
+          })
+        : null,
       sinArmar: vigiaSinArmar,
       maquetas,
       capturas,

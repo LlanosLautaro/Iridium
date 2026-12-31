@@ -113,6 +113,64 @@ export const REINTENTO_PUBLICAR_MS = 6 * 60 * 60 * 1000
 export interface IntentoPublicar {
   version: string
   fecha: number
+  /** Se mandó con un `tools/publicar.ts` que deja cómo terminó (T-412): si no aparece, es que se cortó. */
+  avisa?: boolean
+  /** La versión que no salió y cuyo aviso ya se cerró: no se vuelve a mostrar. */
+  visto?: string
+}
+
+/** Por qué no salió una versión. Nunca lleva lo encontrado ni dónde: eso queda en `release/publicar.log`. */
+export const MOTIVOS_NO_SALIO = ['privado', 'internet', 'sesion', 'github', 'codigo', 'otro'] as const
+export type MotivoNoSalio = (typeof MOTIVOS_NO_SALIO)[number]
+
+export interface VersionQueNoSalio {
+  version: string
+  motivo: MotivoNoSalio
+}
+
+/** Cómo terminó la última publicación (T-412): lo deja `tools/publicar.ts` en `release/publicar-resultado.json`. */
+export interface ResultadoPublicar {
+  version: string
+  fecha: number
+  /** La que no salió: esta, o una de antes si esta todavía no se intentó. null: lo último salió. */
+  noSalio: VersionQueNoSalio | null
+}
+
+/** Cuánto se espera a que termine una publicación antes de darla por cortada: arma y sube unos 220 MB. */
+export const ESPERA_PUBLICAR_MS = 60 * 60 * 1000
+
+/** La versión que no pudo salir y hay que avisar, una vez por versión; null si no hay nada que decir. */
+export function avisoDeNoSalio(d: {
+  intento: IntentoPublicar | null
+  resultado: ResultadoPublicar | null
+  ahora: number
+}): VersionQueNoSalio | null {
+  const { intento, resultado, ahora } = d
+  const seCorto =
+    intento?.avisa === true &&
+    ahora - intento.fecha >= ESPERA_PUBLICAR_MS &&
+    (resultado === null || resultado.fecha < intento.fecha)
+  const v = seCorto ? { version: intento.version, motivo: 'otro' as const } : (resultado?.noSalio ?? null)
+  return v && v.version !== intento?.visto ? v : null
+}
+
+/** Lo que dice el aviso: qué pasó y qué hacer. */
+export function textoDeNoSalio(v: VersionQueNoSalio): { titulo: string; que: string; hacer: string } {
+  const pedir = `Escribe en el chat de Iridium: «Mira por qué no salió la versión ${v.version}».`
+  const solo = 'No tienes que hacer nada: Iridium vuelve a probar cuando lo abras más tarde.'
+  const textos: Record<MotivoNoSalio, [string, string]> = {
+    privado: [
+      'Parece llevar algo privado tuyo, y no se subió para que no quede a la vista en internet.',
+      pedir,
+    ],
+    internet: ['No hubo conexión con GitHub.', solo],
+    sesion: ['GitHub no aceptó la sesión de esta PC.', pedir],
+    github: ['GitHub contestó con un error.', solo],
+    codigo: ['El código de esa versión todavía no está en GitHub.', pedir],
+    otro: ['La publicación se cortó antes de terminar.', pedir],
+  }
+  const [que, hacer] = textos[v.motivo]
+  return { titulo: `La versión ${v.version} no llegó a tus otras PC`, que, hacer }
 }
 
 /**
