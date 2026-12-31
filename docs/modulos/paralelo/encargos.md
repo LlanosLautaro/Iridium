@@ -102,6 +102,7 @@ Copia a un nombre provisorio al lado, comprueba la huella y recién ahí lo camb
 
 ### Dar los turnos
 - Por orden de llegada; el que no puede recibir todo no frena a los demás. Al que se le devuelve para que arregle algo conserva la hora de su primer pedido (D-432).
+- **Lo que pidió con la carpeta se le guarda (D-476).** Mientras Iridium se la prepara, el motor o las pruebas son suyos (hasta 10 minutos), y también si solo le falta que el chat del proyecto calle o que termine una sincronización (hasta 5 minutos seguidos). Vive en memoria (`Situacion.apartados`, `anotarReservas`): si la preparación se niega, espera o se corta, se suelta sola y sigue el próximo. Quien espera algo largo no guarda nada. Si no se le da lo que le tocaba, el registro dice por qué.
 - **Carpeta:** uno por proyecto. **Motor** y **pruebas:** uno en toda la PC.
 - **Motor ajeno:** un Unreal o un Godot abierto que no salió de `correr` se toma por tuyo y nadie lo cierra. Se busca cuando alguien quiere el motor o la carpeta y, mientras un frente los tiene, en cada vuelta. Si abres el tuyo en ese rato, Iridium te avisa y le pide al frente que guarde y suelte.
 - Un encargo que se corta conserva la carpeta, y el motor solo si el programa sigue abierto. El chat del proyecto también puede pedir la carpeta para construir él, y usar `correr` mientras la tiene.
