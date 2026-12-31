@@ -370,6 +370,7 @@
 | D-456 | 2026-12-30 | Biblioteca | PL-I25 | Dos entradas de la Biblioteca se parecen por todo lo que dicen su título y su resumen, no por el título solo | vigente |
 | D-457 | 2026-12-30 | Preguntas | 10 | Una pregunta se arma con piezas de una colección compartida en la Biblioteca, y lo que hay que mirar se ve en ella | vigente |
 | D-458 | 2026-12-30 | En paralelo | PA-I21 | Lo que Iridium podría hacer solo se pregunta en el chat, sin pantalla propia | vigente |
+| D-463 | 2026-12-31 | Biblioteca | PL-I31 | Los estilos de la Biblioteca se mencionan en el chat como referencia, no se piden | vigente |
 
 ---
 
@@ -8160,3 +8161,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** Queda solo en el chat: cuando el usuario quiere saberlo, se lo pregunta a la IA del proyecto. No se dibuja ninguna pantalla.
 
 **Consecuencias:** Se descarta el paso de verla en Iridium de PA-I21. Que Iridium reparta solo de esa lista sigue igual y no espera nada.
+
+## D-463 — Los estilos de la Biblioteca se mencionan en el chat como referencia, no se piden
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I31
+- **Estado:** vigente
+
+**Contexto:** La UX preveía «Usar en un proyecto» (BI-3): elegir un estilo dejaba citado el pedido de usarlo. Al aprobar T-318 el usuario lo cambió: «no es tan forzoso como obligar a usar un estilo, pueden simplemente mencionarse en el chat uno o varios de ellos y la IA simplemente los tiene ahí a su alcance».
+
+**Opciones consideradas:**
+1. Usar en un proyecto, un pedido con un solo estilo: directo, pero obliga y no deja comparar
+2. Mencionar uno o varios, cada uno como una cita aparte (elegida): el usuario escribe alrededor lo que quiera, y saca uno sin tocar los otros
+
+**Decisión:** Un estilo o un movimiento se ve en grande y desde ahí se menciona. Dentro de un proyecto va a su chat; desde el inicio se elige el proyecto, y puede ser más de uno, sin salir de la Biblioteca. Cada mención es una cita con la misma pieza de Citar, sin enviar (D-196). Su texto dice cuál es, qué es y dónde leerlo, y que es solo una mención: nunca pide ni ordena usarlo.
+
+**Motivo:** Lo pidió el usuario: la IA los tiene a mano y qué hacer con ellos sale de lo que él escriba.
+
+**Consecuencias:** Una prueba cuida que el texto de una mención no lleve una orden. Citar una entrada entera sigue igual: ahí sí se pide leerla, porque se quiere hablar de ella. Un catálogo nuevo con muestras vivas trae la mención sin nada más.

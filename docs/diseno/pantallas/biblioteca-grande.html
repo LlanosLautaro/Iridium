@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Un estilo en grande, y mencionarlo en el chat</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="biblioteca-cambios.css">
+<link rel="stylesheet" href="catalogo-estilos.css">
+<style>
+  /* Lo propio: la muestra viva. Las paletas (.m) son las de muestra del catálogo, no tokens de Iridium. */
+  .gr-cab { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-3); }
+  .gr-cab h1 { margin: 0; font: var(--estilo-titulo); display: inline; }
+  .gr-cab .detalle { font: var(--estilo-meta); color: var(--texto-3); margin-left: var(--esp-2); }
+  .gr-pasos { flex: none; display: flex; gap: var(--esp-1); }
+  .gr-mencionar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2) var(--esp-4); color: var(--texto-2); }
+  .gr-mencionar a { color: var(--enlace); text-decoration: none; }
+  .gr-lamina { position: relative; height: 420px; flex: none; border: 1px solid var(--borde); border-radius: var(--radio-bloque); overflow: hidden; }
+  .gr-pantalla { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 2.4fr; gap: 16px; padding: 24px; box-sizing: border-box; background: var(--m-fondo-img), var(--m-fondo); color: var(--m-texto); font: 14px/1.5 var(--m-letra); }
+  .gr-pantalla > div { background: var(--m-sup); border: var(--m-borde-ancho) solid var(--m-borde); border-radius: var(--m-radio); padding: 20px; display: flex; flex-direction: column; gap: 12px; backdrop-filter: var(--m-desenfoque); box-shadow: var(--m-sombra); }
+  .gr-pantalla b { font: var(--m-peso-titulo) 17px/1.3 var(--m-titulo); text-transform: var(--m-mayus); letter-spacing: var(--m-espaciado); }
+  .gr-pantalla .g2 { color: var(--m-texto2); }
+  .gr-pantalla .gb { margin-top: auto; width: fit-content; padding: 6px 16px; border-radius: var(--m-radio); background: var(--m-acento); color: var(--m-sobre); }
+  .gr-late { position: absolute; inset: 0; display: grid; place-items: center; }
+  .gr-late i { width: 34px; height: 34px; border-radius: 50%; background: var(--acento); animation: gr-late 1.8s ease-in-out infinite; }
+  @keyframes gr-late { 50% { box-shadow: 0 0 0 20px color-mix(in srgb, var(--acento) 16%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .gr-late i { animation: none; box-shadow: 0 0 0 10px color-mix(in srgb, var(--acento) 16%, transparent); } }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="biblioteca" data-nombre-seccion="Biblioteca" data-despues="scripts">
+<main class="seccion"><div class="bc"></div></main>
+<template id="conversacion" data-titulo="El diseño de Alfa" data-detalle="Hoy, 18:40" data-seguir="no"></template>
+<template id="compositor"><div class="compositor">
+  <div class="fichas" id="citados"></div>
+  <textarea aria-label="Mensaje para la IA">Quiero algo así, pero más claro.</textarea>
+  <div class="pie-comp"><button class="boton sin-fondo chico">Opus</button><button class="boton solo-icono chico enviar" aria-label="Enviar"><i data-ic="enviar"></i></button></div>
+</div></template>
+<script src="../piezas.js"></script>
+<script src="biblioteca-cambios.js"></script>
+<script>
+  const pantalla = (clase) => `<div class="gr-pantalla m ${clase}"><div><b>Proyecto Alfa</b><span>Editor de notas</span><span class="g2">Exportar a PDF</span><span class="g2">Buscar en todo</span></div><div><b>Editor de notas</b><span>Una nota se guarda sola mientras la escribes, y vuelve a donde la dejaste.</span><span class="g2">La cambiaste hoy. Tiene tres versiones guardadas.</span><span class="gb">Seguir</span></div></div>`
+  const vista = ({ volver = 'Estilos para empezar una dirección', nombre, cual, frase, viva, mencionar, arriba = '' }) => `<header class="cabecera"><div class="fila-cab"><a class="boton sin-fondo volver" href="catalogo-estilos-movimiento.html">${icono('izquierda')}${volver}</a><span class="acciones-cab">${arriba}</span></div></header>
+    <div class="cuerpo-bc" style="gap: var(--esp-4)"><div class="gr-cab"><div><h1>${nombre}</h1><span class="detalle">${cual}</span></div><span class="gr-pasos"><button class="boton solo-icono" aria-label="Anterior" title="Anterior (←)">${icono('izquierda')}</button><button class="boton solo-icono" aria-label="Siguiente" title="Siguiente (→)"><span style="display:grid;transform:rotate(180deg)">${icono('izquierda')}</span></button></span></div>
+    <p class="nota-bc">${frase}</p><div class="gr-mencionar">${mencionar}</div><div class="gr-lamina">${viva}</div></div>`
+  const papel = { nombre: 'Papel y tinta', cual: '3 de 4', frase: 'Claro y cálido, letra de lectura en los títulos, la tinta roja solo para lo principal', viva: pantalla('papel') }
+  const enSuChat = boton('Mencionar en el chat', 'title="Queda citado en la conversación, sin enviar"', 'secundario', 'comentar')
+  const quitar = `${boton('Quitar del chat', '', 'secundario', 'cerrar')}<span>Está en el chat, sin enviar.</span>`
+  const elegir = `<span style="position: relative">${boton('Mencionar en un proyecto', '', 'secundario', 'comentar')}LISTA</span>`
+  const menu = `<div class="menu abierto lista-menu" role="menu" style="top: calc(100% + 4px); left: 0">${['Alfa', 'Beta', 'Delta'].map((p) => `<button role="menuitemcheckbox" aria-checked="${p === 'Beta'}"><span class="principal-fila"><span class="titulo-fila">${p}</span></span>${p === 'Beta' ? `<span class="meta">${icono('ok')}</span>` : ''}</button>`).join('')}</div>`
+  const citados = { mencionado: ['Papel y tinta'], varios: ['Papel y tinta', 'Consola de película'] }
+
+  estados({
+    grande: ['En un proyecto', () => vista({ ...papel, mencionar: enSuChat })],
+    mencionado: ['Mencionado', () => vista({ ...papel, mencionar: quitar })],
+    varios: ['Dos mencionados', () => vista({ nombre: 'Consola de película', cual: '4 de 4', frase: 'Una interfaz futurista que funciona: líneas finas, esquinas cortadas, grilla de fondo', viva: pantalla('consola'), mencionar: quitar })],
+    inicio: ['Desde el inicio', () => vista({ ...papel, mencionar: `${elegir.replace('LISTA', '')}<span>Sin enviar, en el chat de: <a href="#mencionado">Beta</a></span>` })],
+    elegir: ['Elegir el proyecto', () => vista({ ...papel, mencionar: elegir.replace('LISTA', menu) })],
+    movimiento: ['Un movimiento', () => vista({ volver: 'Movimientos que dicen algo', nombre: 'Pulso', cual: '1 de 6', frase: 'Algo vivo que espera: una tarea corriendo, el paso en el que estás', viva: '<div class="gr-late"><i></i></div>', mencionar: enSuChat, arriba: boton('Verlo sin movimiento', '', 'secundario chico') })],
+  }, (k) => {
+    const c = document.getElementById('citados')
+    c.innerHTML = (citados[k] ?? []).map((n) => `<span class="ficha">${icono('biblioteca')}<span class="nombre-ficha">Biblioteca <b>${n}</b></span><button class="quitar" aria-label="Quitar la cita ${n}">${icono('cerrar')}</button></span>`).join('')
+    // Desde el inicio, al lado va el chat de Skills: esta maqueta lo deja vacío.
+    document.querySelector('.panel-conversacion').style.visibility = k === 'inicio' || k === 'elegir' ? 'hidden' : ''
+  })
+</script>
+</body>
+</html>
