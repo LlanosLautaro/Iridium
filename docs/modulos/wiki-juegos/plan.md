@@ -119,7 +119,7 @@ Lo mismo, y a medida que baja pesa más el dato que la teoría:
 | 7 · Lo que pediste por su nombre | la cara y las expresiones (de la 13, con la 7), el viento y la tormenta (de la 20), los tiempos de recarga medidos (de la 18, el primer caso del nivel 3) | hecha |
 | 8 · Más de lo que pediste por su nombre | la sensación de disparar, y la de pegar y recibir (de la 4), el terreno (de la 11) | hecha |
 | 9 · Clima, efectos y mapas | la lluvia y la nieve (de la 20), el fuego, el humo y las explosiones (de la 14), los mapas por género (de la 8) | hecha |
-| 10 · Lo que suena, lo que se siente y quién vive ahí | la música que cambia (de la 16), provocar cada emoción (de la 3), la vida diaria de los personajes (de la 19) | en curso |
+| 10 · Lo que suena, lo que se siente y quién vive ahí | la música que cambia (de la 16), provocar cada emoción (de la 3), la vida diaria de los personajes (de la 19) | hecha |
 
 **Dónde se escribe la página:** directo en la Biblioteca, con `biblioteca_guardar`, también los enlaces de sus vecinas. En `recursos/biblioteca/` ya no se escribe: esa carpeta sale del repositorio cuando la Biblioteca esté publicada (Q-595; `../plantillas/definicion-biblioteca-aparte.md` › Sacar la semilla).
 
