@@ -1,11 +1,13 @@
 // Muestras de temas sobrios (módulo Apariencia): abre la app compilada con los proyectos reales (solo lectura),
 // le cambia los tokens de docs/ui/tokens.css sin tocar el código y saca la misma vista con cada tema en
 // docs/ui/alternativas/temas/. Uso: pnpm build && node --experimental-strip-types tools/muestras-tema.ts [prefijos]
-import { mkdir, mkdtemp } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron as electron, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { alTerminar, conTope, electron, enPaso } from './abiertas.ts'
 
+conTope(5)
 const SALIDA = 'docs/ui/alternativas/temas'
 await mkdir(SALIDA, { recursive: true })
 
@@ -72,42 +74,53 @@ const env = { ...process.env } as Record<string, string>
 delete env.ELECTRON_RUN_AS_NODE
 env.IRIDIUM_DATOS = await mkdtemp(join(tmpdir(), 'iridium-muestras-'))
 env.IRIDIUM_OCULTA = '1'
-const app = await electron.launch({ args: ['.'], env })
-const win = await app.firstWindow()
-await win.setViewportSize({ width: 1440, height: 900 })
-await win.waitForSelector('.grilla:not(.carga) .tarjeta', { timeout: 60_000 })
-
-const seccion = (w: Page, nombre: string) =>
-  w.getByRole('navigation', { name: 'Secciones del proyecto' }).getByRole('button', { name: nombre }).click()
-
-let estilo: Awaited<ReturnType<Page['addStyleTag']>> | null = null
-const ponerTema = async (nombre: string | null) => {
-  if (estilo) await estilo.evaluate((e) => (e as Element).remove())
-  estilo = nombre ? await win.addStyleTag({ content: `:root { ${comun} ${temas[nombre]} }` }) : null
-  await win.waitForTimeout(250)
-}
-
-// La misma tanda de vistas con cada tema, y con el actual para comparar. Con nombres como argumentos (por ejemplo
-// `a1 a2`), solo los temas que empiezan así.
-const pedidos = process.argv.slice(2)
-const elegidos = ['actual', ...Object.keys(temas)].filter(
-  (n) => pedidos.length === 0 || pedidos.some((x) => n.startsWith(x)),
+const terminar = alTerminar(() =>
+  rm(env.IRIDIUM_DATOS as string, { recursive: true, force: true, maxRetries: 5 }),
 )
-for (const nombre of elegidos) {
-  await ponerTema(nombre === 'actual' ? null : nombre)
-  await win.keyboard.press('Control+1')
-  await win.waitForSelector('.grilla:not(.carga) .tarjeta')
-  await win.waitForTimeout(300)
-  await win.screenshot({ path: `${SALIDA}/${nombre}-1-proyectos.png` })
-  await win.click('.tarjeta[title^="Centro de Desarrollo"]')
-  await win.waitForSelector('[data-seccion="pendientes"] .pendientes', { timeout: 30_000 })
-  await win.waitForTimeout(500)
-  await win.screenshot({ path: `${SALIDA}/${nombre}-2-proyecto.png` })
-  await seccion(win, 'Mapa')
-  await win.waitForSelector('[data-seccion="mapa"] .hito-mapa', { timeout: 30_000 })
-  await win.waitForTimeout(400)
-  await win.screenshot({ path: `${SALIDA}/${nombre}-3-mapa.png` })
-  await seccion(win, 'Pendientes y scripts').catch(() => {})
-  console.log('listo:', nombre)
+try {
+  enPaso('abrir Iridium')
+  const app = await electron.launch({ args: ['.'], env })
+  const win = await app.firstWindow()
+  await win.setViewportSize({ width: 1440, height: 900 })
+  await win.waitForSelector('.grilla:not(.carga) .tarjeta', { timeout: 60_000 })
+
+  const seccion = (w: Page, nombre: string) =>
+    w
+      .getByRole('navigation', { name: 'Secciones del proyecto' })
+      .getByRole('button', { name: nombre })
+      .click()
+
+  let estilo: Awaited<ReturnType<Page['addStyleTag']>> | null = null
+  const ponerTema = async (nombre: string | null) => {
+    if (estilo) await estilo.evaluate((e) => (e as Element).remove())
+    estilo = nombre ? await win.addStyleTag({ content: `:root { ${comun} ${temas[nombre]} }` }) : null
+    await win.waitForTimeout(250)
+  }
+
+  // La misma tanda de vistas con cada tema, y con el actual para comparar. Con nombres como argumentos (por ejemplo
+  // `a1 a2`), solo los temas que empiezan así.
+  const pedidos = process.argv.slice(2)
+  const elegidos = ['actual', ...Object.keys(temas)].filter(
+    (n) => pedidos.length === 0 || pedidos.some((x) => n.startsWith(x)),
+  )
+  for (const nombre of elegidos) {
+    enPaso(`el tema ${nombre}`)
+    await ponerTema(nombre === 'actual' ? null : nombre)
+    await win.keyboard.press('Control+1')
+    await win.waitForSelector('.grilla:not(.carga) .tarjeta')
+    await win.waitForTimeout(300)
+    await win.screenshot({ path: `${SALIDA}/${nombre}-1-proyectos.png` })
+    await win.click('.tarjeta[title^="Centro de Desarrollo"]')
+    await win.waitForSelector('[data-seccion="pendientes"] .pendientes', { timeout: 30_000 })
+    await win.waitForTimeout(500)
+    await win.screenshot({ path: `${SALIDA}/${nombre}-2-proyecto.png` })
+    await seccion(win, 'Mapa')
+    await win.waitForSelector('[data-seccion="mapa"] .hito-mapa', { timeout: 30_000 })
+    await win.waitForTimeout(400)
+    await win.screenshot({ path: `${SALIDA}/${nombre}-3-mapa.png` })
+    await seccion(win, 'Pendientes y scripts').catch(() => {})
+    console.log('listo:', nombre)
+  }
+} finally {
+  await terminar()
 }
-await app.close()

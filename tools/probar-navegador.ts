@@ -9,11 +9,15 @@ import { query } from '@anthropic-ai/claude-agent-sdk'
 import { INSTRUCCION_CENTRO } from '../src/main/core/sesiones.ts'
 import type { EventoMotor } from '../src/main/motor/motor.ts'
 import { crearMotorSdk, navegadorDeSesion } from '../src/main/motor/sdk.ts'
+import { alTerminar, anotar, conTope, enPaso } from './guion.ts'
 
+conTope(4)
+const terminar = alTerminar()
 const t0 = Date.now()
 const log = (...a: unknown[]) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a)
 
 if (process.argv[2] !== '--gastar') {
+  enPaso('abrir una sesión de Claude, sin gastar')
   let soltar = () => {}
   const espera = new Promise<void>((r) => {
     soltar = r
@@ -26,11 +30,18 @@ if (process.argv[2] !== '--gastar') {
     prompt: entrada(),
     options: { cwd: homedir(), settingSources: ['user', 'project', 'local'], ...navegadorDeSesion(true) },
   })
+  // Cerrarla es soltar lo que espera; si no alcanza, se corta su Claude Code.
+  let terminada = false
+  anotar({ termino: () => terminada, cerrar: async () => soltar(), cortar: async () => q.close() })
   const termino = (async () => {
     for await (const _ of q) {
       // nada
     }
-  })().catch(() => {})
+  })()
+    .catch(() => {})
+    .finally(() => {
+      terminada = true
+    })
   try {
     let lista = await q.mcpServerStatus()
     while (lista.some((s) => s.status === 'pending') && Date.now() - t0 < 15_000) {
@@ -44,7 +55,7 @@ if (process.argv[2] !== '--gastar') {
         : 'sin claude-in-chrome',
     )
   } finally {
-    soltar()
+    await terminar()
     await termino
   }
 } else {
@@ -52,25 +63,35 @@ if (process.argv[2] !== '--gastar') {
   if (!carpeta) throw new Error('Falta la carpeta de prueba')
   await mkdir(carpeta, { recursive: true })
   const motor = crearMotorSdk({ modelo: 'haiku' })
-  await new Promise<void>((listo) => {
-    const s = motor.abrir(
-      {
-        carpeta,
-        conversacion: null,
-        instruccion: INSTRUCCION_CENTRO,
-        ajuste: { modelo: null, esfuerzo: null },
-        tono: null,
-        navegador: true,
-      },
-      (e: EventoMotor) => {
-        if (e.tipo === 'mensaje') log(JSON.stringify(e.mensaje).slice(0, 300))
-        else if (e.tipo === 'turno') log(JSON.stringify(e))
-        if (e.tipo === 'cerrada') listo()
-      },
-    )
-    s.enviar(
-      'Usá el navegador (las herramientas de Claude in Chrome) para abrir https://example.com en una pestaña nueva y ' +
-        'decime en una línea el título de la página. Si no podés usar el navegador, decí por qué en una línea.',
-    )
-  })
+  enPaso('una conversación con Haiku')
+  let terminada = false
+  try {
+    await new Promise<void>((listo) => {
+      const s = motor.abrir(
+        {
+          carpeta,
+          conversacion: null,
+          instruccion: INSTRUCCION_CENTRO,
+          ajuste: { modelo: null, esfuerzo: null },
+          tono: null,
+          navegador: true,
+        },
+        (e: EventoMotor) => {
+          if (e.tipo === 'mensaje') log(JSON.stringify(e.mensaje).slice(0, 300))
+          else if (e.tipo === 'turno') log(JSON.stringify(e))
+          if (e.tipo === 'cerrada') {
+            terminada = true
+            listo()
+          }
+        },
+      )
+      anotar({ termino: () => terminada, cerrar: async () => s.cerrar(), cortar: async () => s.cerrar() })
+      s.enviar(
+        'Usá el navegador (las herramientas de Claude in Chrome) para abrir https://example.com en una pestaña nueva y ' +
+          'decime en una línea el título de la página. Si no podés usar el navegador, decí por qué en una línea.',
+      )
+    })
+  } finally {
+    await terminar()
+  }
 }

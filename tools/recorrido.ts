@@ -8,13 +8,15 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, type Page } from '@playwright/test'
+import type { ElectronApplication, Page } from '@playwright/test'
 import { abrirPregunta } from '../tests/e2e/pregunta.ts'
+import { alTerminar, conTope, electron, enPaso } from './abiertas.ts'
 import { elegirProyectos } from './proyectos-copia.ts'
 
 const raiz = process.argv[2]
 const exe = process.argv[3]
 if (!raiz) throw new Error('Falta la carpeta de proyectos copiada.')
+conTope(15)
 // Los proyectos se eligen por lo que tienen (D-082): A sin preguntas, B para trabajar, C con una prueba abierta.
 const elegidos = elegirProyectos(raiz)
 const IRIDIUM = elegidos.iridium
@@ -80,6 +82,7 @@ const foto = (nombre: string) => win.screenshot({ path: join(SALIDA, `${nombre}.
 const texto = (sel: string) => win.locator(sel).allInnerTexts()
 
 async function paso(id: string, fn: () => Promise<unknown>) {
+  enPaso(id, { callado: true })
   try {
     const d = await fn()
     registro.push({ id, ok: true, datos: d })
@@ -114,7 +117,32 @@ async function mandar(t: string, fin = /Terminada|pregunta/) {
   await win.locator('.barra-proyectos .proy.elegido', { hasText: fin }).waitFor({ timeout: 30_000 })
 }
 
+const terminar = alTerminar(async () => {
+  // Deshacer lo que el recorrido escribió en la copia.
+  const deshecho: Record<string, string[]> = {}
+  for (const [ruta, bytes] of estados) await writeFile(ruta, bytes)
+  for (const p of TOCADOS) {
+    const nuevos = sucios(p).filter((f) => !antes[p]?.has(f))
+    for (const f of nuevos) {
+      const enGit = git(p, 'ls-files', '--', f).trim()
+      if (enGit) git(p, 'checkout', '--', f)
+      else await rm(join(raiz, p, f), { force: true })
+    }
+    if (nuevos.length) deshecho[p] = nuevos
+  }
+  console.log('deshecho en la copia:', JSON.stringify(deshecho))
+  await writeFile(
+    join(SALIDA, 'registro.json'),
+    JSON.stringify(
+      { app: exe ?? 'pnpm build', fecha: new Date().toISOString(), registro, deshecho },
+      null,
+      2,
+    ),
+  )
+  await rm(datos, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
+})
 try {
+  enPaso('abrir Iridium')
   ;({ app, win } = await abrir())
   await win.waitForTimeout(500)
   {
@@ -789,27 +817,5 @@ try {
     return { cab, lista, marcadas: marcadas.slice(0, 4), cabOtra }
   })
 } finally {
-  await (app as ElectronApplication | undefined)?.close().catch(() => {})
-  // Deshacer lo que el recorrido escribió en la copia.
-  const deshecho: Record<string, string[]> = {}
-  for (const [ruta, bytes] of estados) await writeFile(ruta, bytes)
-  for (const p of TOCADOS) {
-    const nuevos = sucios(p).filter((f) => !antes[p]?.has(f))
-    for (const f of nuevos) {
-      const enGit = git(p, 'ls-files', '--', f).trim()
-      if (enGit) git(p, 'checkout', '--', f)
-      else await rm(join(raiz, p, f), { force: true })
-    }
-    if (nuevos.length) deshecho[p] = nuevos
-  }
-  console.log('deshecho en la copia:', JSON.stringify(deshecho))
-  await writeFile(
-    join(SALIDA, 'registro.json'),
-    JSON.stringify(
-      { app: exe ?? 'pnpm build', fecha: new Date().toISOString(), registro, deshecho },
-      null,
-      2,
-    ),
-  )
-  await rm(datos, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
+  await terminar()
 }

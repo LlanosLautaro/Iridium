@@ -2366,8 +2366,9 @@ Hecho el 2026-12-31: si un encargo va a copiar en cada turno una carpeta pesada 
 El usuario preguntó el 2026-12-31 qué sentido tiene la papelera. Lo tiene para lo que git no guarda y una entrega pisa; no para una versión armada, que se vuelve a armar. Un encargo de un juego nombró sus versiones armadas en `cambia` y no en `arma`, y se copiaron 10,9 GB por turno, diez veces, también con T-407. Falta que Iridium lo note y se lo diga a la IA.
 
 ## T-432 — Los guiones que abren Iridium terminan siempre
-Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: T-408
+Estado: hecho · Frente: Agentes · Fecha: 2026-12-31 · Origen: T-408
 Novedad del framework del 2026-12-31. Al repasar los guiones guardados en git: la mayoría de los que abren la app en `tools/` no la cierran si fallan a mitad o no tienen un tope de tiempo, y unas 80 pruebas de `tests/e2e` no anotan la app apenas se lanza, así que una que no termina de abrir queda viva. Tiene que quedar como `referencias/evaluador.md` › Sus guiones terminan siempre.
+Hecho el 2026-12-31: los guiones y las pruebas que abren Iridium cierran siempre todo lo que abrieron, también uno que no terminó de abrir o que no se deja cerrar, y no tocan un Iridium que no es suyo. Cada guion tiene un tope de tiempo: al cumplirse dice en qué paso estaba, cierra y sale con error. Un control avisa si alguien agrega uno que no cumple.
 
 ## T-433 — En tu PC, tu Biblioteca es la oficial
 Estado: hecho · Frente: Biblioteca · Fecha: 2026-12-31 · Origen: R-251
@@ -2381,6 +2382,10 @@ El turno del motor y el de las pruebas pesadas van por separado, así que una me
 ## T-435 — Un pedido anotado no frena los encargos
 Estado: en curso · Frente: Ideas · Fecha: 2026-12-31 · Origen: E-181
 Lo que Iridium escribe en docs/trabajo.md (un pedido, una idea tuya, aprobar, rechazar, comentar) quedaba sin guardar en git y frenaba los encargos ya terminados. Se guarda solo, y si un juntado espera por cambios sin guardar, el motivo nombra el archivo.
+
+## T-451 — Cortar un programa podría llevarse uno ajeno
+Estado: nueva · Idea: IA · Fecha: 2026-12-31 · Origen: T-432
+Windows guarda el número del padre de cada programa aunque ese padre ya haya terminado, y después reusa el número. Al cortar un programa «con todo lo que abrió» solo por ese dato, uno ajeno puede parecer suyo. Se vio el 2026-12-31 en el guion de un evaluador, que cortó así (probablemente) un proceso de OneDrive. No está comprobado que le pase a `taskkill /T`, que usan la app (consolas, plugins, armados) y `tools/guion.ts`. Hay que mirarlo; si pasa, comparar también la hora en que empezó cada uno, un dato que `src/main/infra/programas.ts` ya lee.
 ## T-437 — Ver el progreso de lo que corre cada IA
 Estado: pendiente · Idea: usuario · Fecha: 2026-12-31
 
@@ -2418,7 +2423,8 @@ Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditor�
 Cada encargo nace con unos 46 mil tokens y unos 11 mil son skills, agentes y conectores que su frente no usa. Darle solo los de su trabajo. Detalle: `modulos/paralelo/auditoria-esperas.md` › 4. Menos tokens por encargo.
 
 ## T-446 — La segunda vuelta del evaluador, cuando hace falta
-Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Estado: hecho · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Hecho el 2026-12-31: la otra IA vuelve a mirar una corrección solo si es grande, si ninguna prueba automática la cubre o si cambió datos o fuentes. El informe dice qué se arregló y con qué prueba.
 26 de 37 segundas vueltas miraron una corrección de 20 líneas de código o menos. Con una prueba automática que cubra la falla, alcanza con esa prueba. Detalle: `modulos/paralelo/auditoria-esperas.md` › 4. Menos tokens por encargo.
 
 ## T-447 — Medir un evaluador más chico en lo chico
@@ -2441,3 +2447,14 @@ El usuario pidió el informe desde el celular y el botón «Pedir informe» del 
 
 ## T-452 — Medidor de contexto en mobile
 Estado: nueva · Idea: usuario · Fecha: 2026-12-31
+
+## T-453 — pregunat, los worktrees actuales copian todo el proyecto entero o copian un original y luego hacen delibery de los archivos originales que pide ese agente?
+Estado: nueva · Idea: usuario · Fecha: 2026-12-31
+
+## T-454 — f8 dejó de funcionar, dice que iridium no está conectado o algo así
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-31
+Mirado el 2026-12-31 a las 18:27: Iridium escucha en 127.0.0.1:47321 desde que se reabrió a las 18:20:17. Falta saber si el aviso salió durante el cierre (T-455) o sigue; si sigue, revisar la extensión.
+
+## T-455 — Iridium se cierra solo por falta de memoria
+Estado: pendiente · Frente: Revisión de la app · Fecha: 2026-12-31
+El 2026-12-31 a las 18:20:11 el proceso principal se cayó por falta de memoria de JavaScript («MarkCompactCollector: young object promotion failed», volcado 7ba401c6), con cinco frentes trabajando. La misma falla está en el volcado del 2026-12-27 a las 13:54 (0ea7922c). En los dos, 1,3 a 1,4 GB eran objetos grandes, de 1,7 a 1,9 GB usados. Falta encontrar qué los llena.
