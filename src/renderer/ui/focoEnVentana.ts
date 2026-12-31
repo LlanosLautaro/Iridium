@@ -33,7 +33,8 @@ export function useFocoEnVentana(ventana: RefObject<HTMLElement | null>): void {
     return () => {
       window.removeEventListener('keydown', tecla, true)
       abiertas.splice(abiertas.lastIndexOf(ventana), 1)
-      if (antes?.isConnected) antes.focus()
+      // Sin mover lo de abajo: una nota larga saltaría a su comienzo.
+      if (antes?.isConnected) antes.focus({ preventScroll: true })
     }
   }, [ventana])
 }

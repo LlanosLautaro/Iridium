@@ -413,6 +413,63 @@ test('Pegar una imagen en el campo de arriba (R-87, R-88): queda debajo, se saca
   }
 })
 
+test('En una nota larga, al cerrar el visor la imagen que se miró sigue a la vista y el cursor queda a su lado (T-402)', async () => {
+  const { app, win } = await abrir()
+  try {
+    const gris = await app.evaluate(({ nativeImage }) =>
+      nativeImage
+        .createFromBitmap(Buffer.alloc(480 * 360 * 4, 0x40), { width: 480, height: 360 })
+        .toPNG()
+        .toString('base64'),
+    )
+    await mkdir(join(raiz, 'Alfa/docs/ideas/T-1'), { recursive: true })
+    for (const n of [1, 2, 3])
+      await writeFile(join(raiz, `Alfa/docs/ideas/T-1/2026-12-31-${n}.png`), Buffer.from(gris, 'base64'))
+    await escribir(
+      'Alfa/docs/ideas/T-1.md',
+      'Primera\n\n![](T-1/2026-12-31-1.png)\n\n![](T-1/2026-12-31-2.png)\n\n![](T-1/2026-12-31-3.png)\n',
+    )
+    await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+    await win
+      .getByRole('navigation', { name: 'Secciones del proyecto' })
+      .getByRole('button', { name: 'Ideas' })
+      .click()
+    const ideas = win.locator('[data-seccion="ideas"]')
+    await ideas.locator('.idp-item', { hasText: 'Un sonido cuando' }).getByRole('button').first().click()
+    const hoja = ideas.locator('.idp-nota')
+    const fotos = hoja.locator('.nota-imagen img')
+    await expect(fotos).toHaveCount(3)
+    const pie = win.locator('.visor .pie-visor')
+    const cerrar = async () => {
+      await win.keyboard.press('Escape')
+      await expect(win.locator('.visor')).toHaveCount(0)
+      await expect(hoja).toBeFocused()
+    }
+    // Tocada la tercera, sigue donde estaba.
+    await fotos.nth(2).click()
+    await expect(pie).toContainText('3 de 3')
+    await cerrar()
+    await expect(fotos.nth(2)).toBeInViewport({ ratio: 0.9 })
+    // Desde la primera hasta la tercera, queda a la vista y el cursor está en su renglón.
+    await fotos.nth(0).click()
+    await win.keyboard.press('ArrowRight')
+    await win.keyboard.press('ArrowRight')
+    await expect(pie).toContainText('3 de 3')
+    await cerrar()
+    await expect(fotos.nth(2)).toBeInViewport({ ratio: 0.9 })
+    const renglon = () =>
+      hoja.evaluate((h) => {
+        const n = getSelection()?.anchorNode
+        const suyo = (n instanceof Element ? n : n?.parentElement)?.closest('.nota-imagen')
+        return [...h.querySelectorAll('.nota-imagen')].indexOf(suyo as Element)
+      })
+    await expect.poll(renglon).toBe(2)
+    await win.screenshot({ path: 'test-results/t402-nota-larga.png' })
+  } finally {
+    await app.close()
+  }
+})
+
 test('Calidad (paso 8): Shift+Enter, una idea abierta a la vez, pegar con formato y abrir un enlace (ID-1, ID-2, ID-4)', async () => {
   const { app, win } = await abrir()
   try {

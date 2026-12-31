@@ -1,7 +1,7 @@
 # Estado del módulo: Pulido
 
 **Tipo:** sección (atraviesa toda la app)
-**Última actualización:** 2026-12-30
+**Última actualización:** 2026-12-31
 **Nivel de protección:** hereda P2.
 **Toca:** `src/renderer/ui` · `src/renderer/marco` · `src/renderer/estilos` · `docs/diseno/piezas.css` · `docs/diseno/tokens.css`
 
@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.2.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-Reabierto el 2026-12-30 por T-402 (E-162): un solo visor para ver en grande una imagen o una maqueta, en lugar de los tres que había. Lo demás del frente está cerrado (2026-11-26, 1.2.0): el acento, los colores y el movimiento, probados en Q-307.
+Cerrado: toda la app usa un solo visor para ver en grande una imagen o una maqueta, en lugar de los tres que había (T-402, E-162, 2026-12-31, 1.20.0). Lo anterior, el acento, los colores y el movimiento, se probó en Q-307 (2026-11-26, 1.2.0).
 
 ## Ruta
 - [x] Decidir cuánto color y cuánto movimiento lleva, y qué entra (Q-299, Q-300, Q-301)
@@ -29,7 +29,7 @@ Reabierto el 2026-12-30 por T-402 (E-162): un solo visor para ver en grande una 
 - [x] Elegir el acento en Ajustes y las pestañas que se corren al arrastrar una (PU-I2)
 - [x] Probarlo en la app (Q-307)
 - [x] Medir la calidad: la app no se pone lenta con el movimiento
-- [ ] Un solo visor para ver en grande en toda la app (T-402) (mediano, sola)
+- [x] Un solo visor para ver en grande en toda la app (T-402)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -69,6 +69,10 @@ Reabierto el 2026-12-30 por T-402 (E-162): un solo visor para ver en grande una 
 
 **Cómo quedó:** `ui/Visor.tsx` (el visor y `useVisor`), `ui/zoomDelVisor.tsx` (acercar) y `ui/MaquetaViva.tsx`; la pieza «El visor» está en el design system. Un video o un modelo 3D (T-401) es un tipo más de contenido. `tests/t402-un-solo-visor.test.ts` falla si una pantalla vuelve a mostrar algo en grande por su cuenta: probado con los dos visores viejos.
 
+**Comprobado** por otra IA en dos vueltas (`evidencia/T-402.md`). Lo que encontró: con varias fotos del chat, el foco volvía a la primera; arreglado. En la nota de una idea, el foco vuelve a la hoja y no a la imagen, a propósito: la hoja es lo que se escribe, y si se pasó a otra, el cursor queda al lado de la última. En la segunda vuelta vio que, en una nota larga, la imagen quedaba fuera de la vista al cerrar: arreglado después, con su prueba en `id1-ideas-proyecto` (nadie más lo volvió a mirar).
+
+**Para probar Esc sobre una maqueta viva:** el Esc de Playwright va directo a la página de la maqueta y no pasa por Iridium, y `getAllWindows()[0]` puede ser la ventana escondida que dibuja las miniaturas. Se manda con `sendInputEvent` a `app.browserWindow(win)`, como en `t222`.
+
 ### Cierre — 2026-11-26
 - Q-307 volvió con todo marcado: el acento y su brillo, los colores de las tarjetas, el radar de Frentes, «corriendo», lo que entra, elegir el acento y las pestañas que se corren; nada se siente lento ni recargado. Con la calidad ya medida, el frente queda `hecho` y la versión sube a 1.2.0 (D-182).
 
@@ -94,5 +98,5 @@ Reabierto el 2026-12-30 por T-402 (E-162): un solo visor para ver en grande una 
 - La maqueta `pulido.html` usa ahora las piezas (solo le queda lo propio de la muestra). En `.impeccable/config.json`, el brillo, el pulso y la luz quedan permitidos en las piezas, el marco y las consolas, como en la maqueta (Q-299, Q-300).
 
 ## Próximo paso
-Terminar T-402 (E-162): unir los visores, probarlo desde cada lugar y cerrarlo.
-**Leer antes:** este archivo › Log de iteraciones › T-402.
+Ninguno: el frente está cerrado. Si se reabre, por un pedido nuevo del usuario.
+**Leer antes:** este archivo.

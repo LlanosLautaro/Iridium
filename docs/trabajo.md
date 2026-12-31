@@ -2224,8 +2224,9 @@ Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
 
 ## T-402 — Un solo visor para ver en grande
-Estado: en curso · Frente: Pulido · Fecha: 2026-12-30 · Origen: el chat del 2026-12-30
+Estado: hecho · Frente: Pulido · Fecha: 2026-12-30 · Origen: el chat del 2026-12-30
 Lo pediste en el chat el 2026-12-30: hay muchos componentes que muestran una imagen y hacen lo mismo, verla grande al tocarla, rehechos en distintos lugares. Que haya uno solo, con lo mejor de cada uno: acercar con la rueda y arrastrar, maximizar, pasar con ← y → cuando hay varias, Esc o un clic afuera para cerrar, y que el foco vuelva. Sirve para una imagen o una maqueta viva y queda listo para un video o un modelo 3D (T-401).
+Hecho el 2026-12-31: Docs, la Bandeja, el chat, Ideas, Archivos, la Tienda, la vista previa de Publicar y el detalle de un comentario de la Revisión abren lo mismo, con zoom, maximizar, ← y → y «2 de 3». Las maquetas siguen vivas, y Esc cierra también después de tocarlas.
 ## T-404 — La pestaña del proyecto dice si espera un turno
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-399
 Lo vio el evaluador de T-399; no lo causó ese cambio. Si lo único que espera una IA es su turno (la carpeta, el motor o las pruebas), su pestaña del chat dice que espera, pero la del proyecto, arriba, no: muestra solo la cuenta de preguntas o nada. La cuenta común (`compartido/avanzando.ts`) suma los programas y lo de fondo, no los turnos; hay que sumarlos ahí para que la pestaña, la tarjeta de Inicio y la barra de abajo digan lo mismo (D-445, D-449). Informe: `evidencia/T-399.md`.
