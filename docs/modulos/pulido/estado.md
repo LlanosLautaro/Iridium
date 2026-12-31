@@ -69,7 +69,7 @@ Cerrado: toda la app usa un solo visor para ver en grande una imagen o una maque
 
 **Cómo quedó:** `ui/Visor.tsx` (el visor y `useVisor`), `ui/zoomDelVisor.tsx` (acercar) y `ui/MaquetaViva.tsx`; la pieza «El visor» está en el design system. Un video o un modelo 3D (T-401) es un tipo más de contenido. `tests/t402-un-solo-visor.test.ts` falla si una pantalla vuelve a mostrar algo en grande por su cuenta: probado con los dos visores viejos.
 
-**Comprobado** por otra IA en dos vueltas (`evidencia/T-402.md`). Lo que encontró: con varias fotos del chat, el foco volvía a la primera; arreglado. En la nota de una idea, el foco vuelve a la hoja y no a la imagen, a propósito: la hoja es lo que se escribe, y si se pasó a otra, el cursor queda al lado de la última. En la segunda vuelta vio que, en una nota larga, la imagen quedaba fuera de la vista al cerrar: arreglado después, con su prueba en `id1-ideas-proyecto` (nadie más lo volvió a mirar).
+**Comprobado** por otra IA en dos vueltas (`evidencia/T-402.md`). Lo que encontró: con varias fotos del chat, el foco volvía a la primera; arreglado. En la nota de una idea, el foco vuelve a la hoja y no a la imagen, a propósito: la hoja es lo que se escribe, y el cursor sigue donde estaba. En la segunda vuelta vio que, en una nota larga, la imagen quedaba fuera de la vista al cerrar: arreglado después, con su prueba en `id1-ideas-proyecto` (nadie más lo volvió a mirar).
 
 **Para probar Esc sobre una maqueta viva:** el Esc de Playwright va directo a la página de la maqueta y no pasa por Iridium, y `getAllWindows()[0]` puede ser la ventana escondida que dibuja las miniaturas. Se manda con `sendInputEvent` a `app.browserWindow(win)`, como en `t222`.
 

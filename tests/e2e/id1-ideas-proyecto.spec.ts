@@ -413,7 +413,7 @@ test('Pegar una imagen en el campo de arriba (R-87, R-88): queda debajo, se saca
   }
 })
 
-test('En una nota larga, al cerrar el visor la imagen que se miró sigue a la vista y el cursor queda a su lado (T-402)', async () => {
+test('En una nota larga, al cerrar el visor la imagen que se miró sigue a la vista (T-402)', async () => {
   const { app, win } = await abrir()
   try {
     const gris = await app.evaluate(({ nativeImage }) =>
@@ -450,20 +450,13 @@ test('En una nota larga, al cerrar el visor la imagen que se miró sigue a la vi
     await expect(pie).toContainText('3 de 3')
     await cerrar()
     await expect(fotos.nth(2)).toBeInViewport({ ratio: 0.9 })
-    // Desde la primera hasta la tercera, queda a la vista y el cursor está en su renglón.
+    // Desde la primera hasta la tercera, queda a la vista.
     await fotos.nth(0).click()
     await win.keyboard.press('ArrowRight')
     await win.keyboard.press('ArrowRight')
     await expect(pie).toContainText('3 de 3')
     await cerrar()
     await expect(fotos.nth(2)).toBeInViewport({ ratio: 0.9 })
-    const renglon = () =>
-      hoja.evaluate((h) => {
-        const n = getSelection()?.anchorNode
-        const suyo = (n instanceof Element ? n : n?.parentElement)?.closest('.nota-imagen')
-        return [...h.querySelectorAll('.nota-imagen')].indexOf(suyo as Element)
-      })
-    await expect.poll(renglon).toBe(2)
     await win.screenshot({ path: 'test-results/t402-nota-larga.png' })
   } finally {
     await app.close()

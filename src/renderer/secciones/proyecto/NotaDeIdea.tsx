@@ -223,13 +223,8 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
       ver(
         todas.map((x) => ({ tipo: 'foto', nombre: 'Imagen de la idea', src: x.src })),
         todas.indexOf(img),
-        // El foco es de la hoja, que se sigue escribiendo: el cursor queda al lado de la última que se miró.
-        (ultima) => {
-          const cual = todas[ultima]
-          if (!cual?.isConnected) return
-          getSelection()?.collapse(cual.closest('.nota-imagen'), 0)
-          cual.scrollIntoView({ block: 'nearest' })
-        },
+        // El foco es de la hoja, que se sigue escribiendo; la última que se miró queda a la vista.
+        (ultima) => todas[ultima]?.scrollIntoView({ block: 'nearest' }),
       )
       return
     }
