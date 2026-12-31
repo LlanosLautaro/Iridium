@@ -1037,6 +1037,12 @@ function reglasDelWebview(v: BrowserWindow, puente: Puente): void {
     prefs.webSecurity = true
     if (!maquetas.proyectoDeArchivo(params.src ?? '')) e.preventDefault()
   })
+  // Una maqueta viva en el visor es otra página: después de tocarla, Esc no le llega a Iridium (T-402).
+  v.webContents.on('before-input-event', (_e, tecla) => {
+    const { focusedFrame, mainFrame } = v.webContents
+    if (tecla.type === 'keyDown' && tecla.key === 'Escape' && focusedFrame && focusedFrame !== mainFrame)
+      v.webContents.send(CANALES.visorEscape, null)
+  })
   v.webContents.on('did-attach-webview', (_e, wc) => {
     if (puente.vistasPlugins?.adjuntado(wc)) return
     const frenar = (e: { preventDefault(): void }, url: string) => {

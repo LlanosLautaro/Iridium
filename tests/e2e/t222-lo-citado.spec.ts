@@ -190,6 +190,9 @@ test('la pregunta muestra a la vista las maquetas, el diagrama, el dibujo y el s
   const franja = await otra.getByRole('button', { name: 'Siguiente' }).boundingBox()
   if (franja) await win.mouse.click(franja.x + 10, franja.y + 100)
   await expect(otra).toBeVisible()
+  // La maqueta se puede tocar, y aun con el teclado en ella, Esc cierra el visor (T-402).
+  await otra.frameLocator('iframe').locator('#titulo').click()
+  await expect(otra).toBeVisible()
   await win.keyboard.press('Escape')
   await expect(otra).toHaveCount(0)
   await q4.getByRole('button', { name: 'Agrandar la maqueta La ficha de una app' }).click()

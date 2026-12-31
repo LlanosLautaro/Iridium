@@ -103,7 +103,14 @@ function Visor({
       e.stopPropagation()
     }
     window.addEventListener('keydown', tecla, true)
-    return () => window.removeEventListener('keydown', tecla, true)
+    // Después de tocar una maqueta viva, el teclado es de ella: Esc lo avisa el proceso principal.
+    const soltar = window.iridium.alEscapeVisor(() => {
+      if (esLaVentanaDeArriba(caja)) salir.current()
+    })
+    return () => {
+      window.removeEventListener('keydown', tecla, true)
+      soltar()
+    }
   }, [total])
   const foto = useFoto(que)
   const titulo = que.tipo === 'texto' ? 'Texto pegado' : que.nombre
