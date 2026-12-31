@@ -1530,6 +1530,8 @@ export interface CopiaParalelo {
   noCierra?: string
   /** Falta que la IA pruebe lo suyo con lo nuevo del proyecto antes de juntarla (D-415). */
   probar?: boolean
+  /** Hace más de 10 minutos que no se puede juntar por algo que no se resuelve solo, y qué hacer (E-185). */
+  frenada?: string
   /** La lleva un encargo (T-339): se cierra sola, así que no ofrece Terminar en paralelo. */
   deEncargo?: boolean
 }

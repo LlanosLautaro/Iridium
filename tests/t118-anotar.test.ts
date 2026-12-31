@@ -299,7 +299,10 @@ describe('anotar un trabajo', () => {
     )
     const b = await anotar(carpeta, 'trabajo', { titulo: 'Un modo oscuro', estado: 'nueva' }, deps())
     const c = await anotar(carpeta, 'trabajo', { titulo: 'Fotos más grandes', frente: 'GALERÍA' }, deps())
-    expect([a.texto, b.texto].every((t) => /^Anotado T-\d+ en `docs\/trabajo\.md`\.$/.test(t))).toBe(true)
+    // Le recuerda guardarlo en git: suelto, frena a los demás frentes (E-185).
+    const DICHO =
+      /^Anotado T-\d+ en `docs\/trabajo\.md`\. Si el proyecto usa git, guarda `docs\/trabajo\.md` en un commit/
+    expect([a.texto, b.texto].every((t) => DICHO.test(t))).toBe(true)
     expect(c.texto).toMatch(
       /T-7.*Es del frente Galería: súmalo a la `## Ruta` de `docs\/modulos\/galeria\/estado\.md`/,
     )

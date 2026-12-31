@@ -731,6 +731,17 @@ Criterios de aceptación, escritos antes de construir:
 
 **Verificado:** Vitest entero 2296 de 2297 (la de publicar en GitHub, `d081`, falló por tiempo con todo junto y pasa sola); `pnpm typecheck`; `pnpm lint` sin errores; las e2e del Mapa y los frentes (`pa12-calidad`, `ma2-mapa`, `i4-tres-paneles`, `i8-frentes`, `fs1-avance`, `fs3-tablero`, `co6-sin-armar`, `d061-chat-legible`, `pg-calidad`) pasan. Las del celular no corren en esta copia (le faltan las dependencias de `movil/`). Las pruebas viejas que leían el texto entero de un paso ahora leen su nombre; la de Capacidades (`fs1-avance` › T-122) seguía esperando lo de antes de T-246 (los chicos con 2 pasos ya cuentan) y quedó al día.
 
+## Criterios de E-185, avisar cuando un juntado queda frenado
+Se comprueban con la app abierta, el motor falso y proyectos de prueba chicos, usando las herramientas del conector como las usa una IA. El freno puede hacerse pasar por más viejo cambiando `desde` en `copias.json` con la app cerrada.
+- Si un encargo pide la carpeta y el proyecto tiene sin guardar en git un archivo que él trae, a los 10 minutos sale un solo aviso de Windows que dice por qué, qué archivo es y cuántos encargos frena, contando los que esperan detrás.
+- El mismo aviso le llega al celular.
+- Al reabrir Iridium con el freno todavía ahí, el aviso sale una vez más.
+- En Frentes › Ahora el encargo figura en «Frenados», y «Te necesita» dice por qué, el archivo y qué hacer. `frentes_ver` lo dice también.
+- En un proyecto que no trabaja por encargos, un frente con su copia frenada por lo mismo también avisa, y en Frentes se ve frenado.
+- Al guardar el archivo en git, el freno se va solo de Frentes, de `frentes_ver` y del celular, y el trabajo entra al proyecto.
+- Mientras sigue frenado, Iridium no guarda ni deshace nada en la carpeta del proyecto.
+- Al anotar una pregunta, un trabajo o una decisión, la respuesta le recuerda a la IA guardar ese archivo en git con su trabajo.
+
 ## Criterios de T-385 (E-151)
 Se comprueban con repositorios de prueba chicos y las funciones con las que Iridium junta una copia y le trae lo del proyecto.
 - La misma lista con final de línea de Windows de un lado y de Unix del otro, con un ítem nuevo en cada lado, queda una sola vez y con los dos ítems, al llevar la copia al proyecto y al traer el proyecto a la copia. Vale para `docs/trabajo.md` y `docs/decisiones.md`, y sin importar qué lado tiene cuál.

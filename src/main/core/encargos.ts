@@ -3,6 +3,7 @@
 // `queToca` mira cómo está todo y contesta los pasos que se pueden dar ya; quien los hace (`app/encargos.ts`) anota lo
 // que pasó con las demás funciones, que devuelven los datos nuevos sin tocar los que reciben, y vuelve a preguntar.
 import { type Cierre, esDeSiempre, leerCierreGuardado } from './cierre'
+import { type Freno, textoDeFreno } from './frenos'
 import { type PapeleraSinLugar, porQueNoEntra } from './papelera'
 import { compartido, noSeMezcla } from './toca'
 
@@ -672,6 +673,8 @@ export interface Situacion {
   trabados: ReadonlyMap<string, string>
   /** Las carpetas compartidas que son de niveles, modelos o texturas (`claveDeRuta`): ahí van de a uno. */
   deAUno?: ReadonlySet<string>
+  /** Las copias que hace rato no se pueden juntar por algo que no se resuelve solo (E-185). */
+  frenos?: readonly Freno[]
 }
 
 export type Paso =
@@ -879,6 +882,8 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
   // Aunque además espere otra cosa: es lo único que no se arregla solo.
   const falta = sinPapelera(d, e)
   if (falta) return porQueNoEntra(falta)
+  const freno = sinJuntarse(d, e, s)
+  if (freno) return textoDeFreno(freno)
   if (e.pide) return trabaDelPedido(d, q, e.pide, s)
   if (e.estado === 'frenado' && !paraRetomar(e))
     return e.frenadoPor === 'usuario'
@@ -908,17 +913,26 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
 export const sinPapelera = (d: DatosEncargos, e: Encargo): PapeleraSinLugar | null =>
   estaFrenada(d, e.proyecto) ? null : (e.pide?.papelera ?? null)
 
+/** Lo que no deja juntar a un encargo que pidió la carpeta (E-185); null si no es eso, o si igual frenaste la cola. */
+export const sinJuntarse = (d: DatosEncargos, e: Encargo, s: Situacion): Freno | null =>
+  !e.pide || estaFrenada(d, e.proyecto) ? null : (s.frenos?.find((f) => f.encargo === e.id) ?? null)
+
+/** Los que no siguen por la papelera llena (T-407). */
+export const frenadosPorPapelera = (d: DatosEncargos, proyecto: string, s: Situacion) =>
+  conLosDeAtras(d, proyecto, s, (e) => sinPapelera(d, e) !== null)
+
 /**
- * Los encargos de un proyecto que no siguen por la papelera llena (T-407): los que esperan lugar y los que esperan detrás
- * de uno de esos, directamente o en cadena. Mira lo mismo que `trabaDeLaCola` y los turnos que ellos tienen.
+ * Los encargos frenados de un proyecto (`frena`) y los que esperan detrás de uno de esos, directamente o en cadena. Mira
+ * lo mismo que `trabaDeLaCola` y los turnos que ellos tienen.
  */
-export function frenadosPorPapelera(
+export function conLosDeAtras(
   d: DatosEncargos,
   proyecto: string,
   s: Situacion,
+  frena: (e: Encargo) => boolean,
 ): { esperan: Encargo[]; detras: Encargo[] } {
   const abiertos = d.encargos.filter((e) => !terminado(e))
-  const esperan = abiertos.filter((e) => sinPapelera(d, e))
+  const esperan = abiertos.filter(frena)
   const frenados = new Set(esperan)
   const loFrena = (o: Encargo, e: Encargo): boolean => {
     if (e.pide?.turnos.some((r) => turnosDe(d, quienEs(o)).some((t) => mismoTurno(t, r, e.proyecto))))
