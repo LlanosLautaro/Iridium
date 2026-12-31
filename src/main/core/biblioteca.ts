@@ -157,6 +157,7 @@ export const ORDEN_DE_ENTRADAS: readonly string[] = [
   'juegos/narrativa.md',
   'juegos/personajes.md',
   'juegos/historia-y-personajes.md',
+  'juegos/mundos-arruinados.md',
   'juegos/direccion-de-arte.md',
   'juegos/hacer-el-arte.md',
   'juegos/entornos.md',
