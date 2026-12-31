@@ -54,7 +54,8 @@ test.afterEach(async () => {
 const ESTILOS = 'Estilos para empezar una dirección'
 const MOVIMIENTOS = 'Movimientos que dicen algo'
 const chat = () => win.getByRole('complementary', { name: 'Conversación' })
-const citados = () => chat().locator('.citado')
+/** Lo citado sin enviar: la ficha de un mensaje enviado no cuenta. */
+const citados = () => chat().locator('.citado:not(.mensaje-yo *)')
 const grande = (nombre: string) => win.getByRole('region', { name: `${nombre}, en grande` })
 const verGrande = (nombre: string) => win.getByRole('button', { name: `${nombre}: ver en grande` })
 const foto = (nombre: string) => win.screenshot({ path: `test-results/t318-${nombre}.png` })
@@ -174,6 +175,7 @@ test('desde el inicio: se elige el proyecto, puede ser más de uno, y lo escrito
   await win.keyboard.press('Enter')
   const opciones = win.getByRole('menuitemcheckbox')
   await expect(opciones).toHaveText(['Alfa', 'Beta'])
+  await win.getByRole('menu').evaluate((m) => Promise.all(m.getAnimations().map((x) => x.finished)))
   await foto('elegir')
   // Escape cierra la lista y nada más.
   await win.keyboard.press('Escape')
