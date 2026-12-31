@@ -16,7 +16,6 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState,
 } from 'react'
 import { bloquesDeIdea, conRepetido, escritoDeIdea, separarRepetido } from '../../../compartido/ideas'
 import { esDireccion } from '../../../compartido/notas'
@@ -224,6 +223,11 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
       ver(
         todas.map((x) => ({ tipo: 'foto', nombre: 'Imagen de la idea', src: x.src })),
         todas.indexOf(img),
+        // El foco es de la hoja, que se sigue escribiendo: el cursor queda al lado de la última que se miró.
+        (ultima) => {
+          const cual = todas[ultima]
+          if (cual?.isConnected) getSelection()?.collapse(cual.closest('.nota-imagen'), 0)
+        },
       )
       return
     }

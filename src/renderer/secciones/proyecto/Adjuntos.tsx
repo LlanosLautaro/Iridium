@@ -2,7 +2,7 @@
 // fichas arriba del cuadro (la Ficha, PZ-16: la foto como miniatura, el archivo con su ícono y su nombre, la ✕ que lo
 // saca) y las mismas sin ✕ en un mensaje mandado. Un clic las abre en el visor (`ui/Visor.tsx`).
 // La ventana no lee el disco: las miniaturas y la foto grande las da el puente.
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import {
   type AdjuntoPedido,
   type AdjuntoVista,
@@ -52,6 +52,10 @@ const fotoAdjunta = (ruta: string): EnVisor => ({
   nombre: nombreDeFoto(ruta, esPegada(ruta)),
   src: () => window.iridium.fotoGrande(ruta),
 })
+
+/** Al cerrar el visor en otra foto, el foco va a la ficha de esa. */
+const enfocarFoto = (fila: RefObject<HTMLElement | null>, cual: number) =>
+  fila.current?.querySelectorAll<HTMLElement>('button.ficha.foto, .ficha.foto .abrir-ficha')[cual]?.focus()
 
 /** Una foto del compositor: la miniatura o, si no se puede leer, el borde rojo y por qué no va. */
 function FichaFoto({
@@ -136,8 +140,9 @@ export function FichasCompositor({
 }) {
   // Con varias fotos, el visor pasa de una a otra.
   const fotos = adjuntos.flatMap((a) => (a.tipo === 'foto' ? [a.ruta] : []))
+  const fila = useRef<HTMLDivElement>(null)
   return (
-    <div className="fichas">
+    <div className="fichas" ref={fila}>
       {antes}
       {adjuntos.map((a, i) =>
         a.tipo === 'pegado' ? (
@@ -168,7 +173,9 @@ export function FichasCompositor({
             key={a.ruta}
             ruta={a.ruta}
             quitar={() => quitar(i)}
-            abrir={() => ver(fotos.map(fotoAdjunta), fotos.indexOf(a.ruta))}
+            abrir={() =>
+              ver(fotos.map(fotoAdjunta), fotos.indexOf(a.ruta), (ultima) => enfocarFoto(fila, ultima))
+            }
             alNoVa={(n) => alNoVa(a.ruta, n)}
           />
         ) : (
@@ -221,8 +228,9 @@ function FichaArchivoEnviada({ ruta, archivo }: { ruta: string; archivo: string 
 export function FichasEnviadas({ ruta, adjuntos }: { ruta: string; adjuntos: AdjuntoVista[] }) {
   const [visor, ver] = useVisor()
   const fotos = adjuntos.filter((a) => a.tipo === 'foto')
+  const fila = useRef<HTMLDivElement>(null)
   return (
-    <div className="fichas enviadas">
+    <div className="fichas enviadas" ref={fila}>
       {adjuntos.map((a, i) =>
         a.tipo === 'foto' ? (
           <button
@@ -236,6 +244,7 @@ export function FichasEnviadas({ ruta, adjuntos }: { ruta: string; adjuntos: Adj
               ver(
                 fotos.map((f) => ({ tipo: 'foto', nombre: f.nombre ?? 'Foto', src: f.src })),
                 fotos.indexOf(a),
+                (ultima) => enfocarFoto(fila, ultima),
               )
             }
           >
