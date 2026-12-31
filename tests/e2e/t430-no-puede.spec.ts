@@ -1,5 +1,7 @@
 // T-430 con la app abierta: una IA que no termina no deja entrar la versión. Los encargos no empiezan nada, sale el aviso
 // que la nombra y, si sigue, se sueltan un rato; cuando termina, Iridium se reinicia y todo sigue.
+import { rm } from 'node:fs/promises'
+import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
 import { Mundo } from './t430-ayuda'
@@ -73,8 +75,10 @@ test('si la IA no termina, sale el aviso con Actualizar ahora y después los enc
 
 test('la barra nombra de quién es lo que quedó de fondo, sin cortarlo', async () => {
   test.setTimeout(120_000)
-  // El turno dura unos diez pasos y lo de fondo, tres: el plazo, 30 segundos, se cumple antes de que termine el turno.
-  const { win } = await m.abrir({ IRIDIUM_FALSO_PASO_MS: '4000', IRIDIUM_ACTUALIZAR_SOLO: 'x60' })
+  // Sin framework, el control no le escribe al terminar el turno: un mensaje corta lo de fondo del motor falso.
+  await rm(join(m.raiz, 'Beta', 'docs', 'README.md'))
+  // Lo de fondo dura tres pasos y empieza después del turno: el plazo, 30 segundos, se cumple mientras corre.
+  const { win } = await m.abrir({ IRIDIUM_FALSO_PASO_MS: '6000', IRIDIUM_ACTUALIZAR_SOLO: 'x60' })
   await m.escribirle(win, 'Beta', 'Algo de fondo')
   await m.versionLista('aaa1111')
   const espera = win.locator('.actualizar-it .motivo.espera')
