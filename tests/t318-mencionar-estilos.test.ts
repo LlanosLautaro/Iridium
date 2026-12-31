@@ -26,7 +26,7 @@ describe('citaMuestra', () => {
   it('dice cuál es, su archivo, su catálogo y con qué se lee', () => {
     const papel = todas.find((m) => m.clave === 'papel-y-tinta') as MuestraCatalogo
     const c = citaMuestra(papel, ESTILOS)
-    expect(c).toMatchObject({ clave: claveMuestra(papel.ruta), tipo: 'Biblioteca', nombre: 'Papel y tinta' })
+    expect(c).toMatchObject({ clave: claveMuestra(papel.ruta), tipo: 'Estilo', nombre: 'Papel y tinta' })
     for (const parte of [
       'El estilo «Papel y tinta»',
       '`diseno/estilos/papel-y-tinta.css`',

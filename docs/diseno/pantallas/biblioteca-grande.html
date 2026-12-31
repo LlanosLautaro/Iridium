@@ -58,7 +58,7 @@
     movimiento: ['Un movimiento', () => vista({ volver: 'Movimientos que dicen algo', nombre: 'Pulso', cual: '1 de 6', frase: 'Algo vivo que espera: una tarea corriendo, el paso en el que estás', viva: '<div class="gr-late"><i></i></div>', mencionar: enSuChat, arriba: boton('Verlo sin movimiento', '', 'secundario chico') })],
   }, (k) => {
     const c = document.getElementById('citados')
-    c.innerHTML = (citados[k] ?? []).map((n) => `<span class="ficha">${icono('biblioteca')}<span class="nombre-ficha">Biblioteca <b>${n}</b></span><button class="quitar" aria-label="Quitar la cita ${n}">${icono('cerrar')}</button></span>`).join('')
+    c.innerHTML = (citados[k] ?? []).map((n) => `<span class="ficha">${icono('biblioteca')}<span class="nombre-ficha">Estilo <b>${n}</b></span><button class="quitar" aria-label="Quitar la cita ${n}">${icono('cerrar')}</button></span>`).join('')
     // Desde el inicio, al lado va el chat de Skills: esta maqueta lo deja vacío.
     document.querySelector('.panel-conversacion').style.visibility = k === 'inicio' || k === 'elegir' ? 'hidden' : ''
   })

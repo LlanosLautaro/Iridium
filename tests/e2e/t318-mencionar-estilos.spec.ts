@@ -235,3 +235,31 @@ test('en el ancho mínimo y al 150 %, cada estilo en grande entra entero', async
   }
   await expect(win.getByRole('button', { name: 'Mencionar en el chat' })).toBeInViewport()
 })
+
+test('en la ventana mínima, el nombre de cada mención se lee entero en el chat', async () => {
+  await win.setViewportSize({ width: 1024, height: 640 })
+  await enAlfa(ESTILOS)
+  for (const [entrada, primera, cuantas] of [
+    [ESTILOS, 'Negro de instrumento', 4],
+    [MOVIMIENTOS, 'Pulso', 6],
+  ] as const) {
+    if (entrada === MOVIMIENTOS) await win.locator('.bi-fila', { hasText: entrada }).click()
+    await verGrande(primera).click()
+    for (let i = 0; i < cuantas; i++) {
+      await win.getByRole('button', { name: 'Mencionar en el chat' }).click()
+      await win.getByRole('button', { name: 'Siguiente' }).click()
+    }
+    await win.keyboard.press('Escape')
+    await win.keyboard.press('Escape')
+  }
+  await expect(citados()).toHaveCount(10)
+  const cortados = await citados().evaluateAll((fichas) =>
+    fichas
+      .filter((f) =>
+        [f, ...f.querySelectorAll('*')].some((x) => x.scrollWidth > x.clientWidth && x.clientWidth > 0),
+      )
+      .map((f) => f.textContent),
+  )
+  expect(cortados).toEqual([])
+  await foto('menciones-1024')
+})
