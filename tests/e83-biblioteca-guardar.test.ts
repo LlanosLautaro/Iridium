@@ -72,6 +72,299 @@ async function foto(): Promise<Record<string, string>> {
   return r
 }
 
+// ---------- Las entradas parecidas, juzgadas a mano (E-130) ----------
+// Cada renglón, dos entradas; sin carpeta, de `juegos/`. Se leyeron sus títulos y resúmenes para decidir, sin mirar qué
+// contestaba la función. Son fijos: una entrada nueva no los cambia, así que la medida no sube sola al crecer la Biblioteca.
+const pares = (t: string) =>
+  t
+    .trim()
+    .split('\n')
+    .map((l) => l.trim().split(' ').map(rutaCorta) as [string, string])
+const rutaCorta = (r: string) => `${r.includes('/') ? r : `juegos/${r}`}.md`
+
+/** Tratan lo mismo: un tema y su materia, o dos temas vecinos. */
+const TRATAN_LO_MISMO = `
+  animacion animar-la-cara
+  animacion animar-manos-y-armas
+  animacion esqueletos-y-animaciones
+  manos-y-armas animar-manos-y-armas
+  arte direccion-de-arte
+  arte hacer-el-arte
+  combate ia-de-combate
+  controles-y-sensacion sensacion-de-disparar
+  controles-y-sensacion sensacion-de-pegar-y-recibir
+  efectos-visuales fuego-humo-y-explosiones
+  estilos-de-interfaz interfaz
+  generar-mundos mundos
+  generar-mundos terreno
+  mundo mundos
+  historia-y-personajes personajes
+  historia-y-personajes narrativa
+  ia-de-personajes ia-de-combate
+  ia-de-personajes vida-diaria-de-los-personajes
+  ia-de-personajes personajes
+  impacto-de-balas-y-golpes sensacion-de-pegar-y-recibir
+  jugador provocar-emociones
+  naturaleza-y-sistemas lluvia-y-nieve
+  naturaleza-y-sistemas viento-y-tormenta
+  mapas mapas-por-genero
+  mapas niveles
+  mapas mundos
+  niveles mapas-por-genero
+  musica musica-que-cambia
+  sensacion-de-disparar sensacion-de-pegar-y-recibir
+  sonido sonidos-realistas
+  sonido sonido-y-tension
+  entornos terreno
+  recetas/actualizacion-en-esta-pc recetas/actualizacion-sola`
+
+/** Solo comparten palabras comunes. Antes de E-130 se nombraban todos. */
+const SOLO_PALABRAS = `
+  diseno/direccion efectos-visuales
+  diseno/movimiento personajes
+  fuentes/donde-buscar diseno-de-juegos
+  animacion sonido
+  animacion multijugador
+  animar-la-cara multijugador
+  animar-la-cara direccion-de-arte
+  animar-la-cara sonido
+  animar-manos-y-armas sonido
+  combate narrativa
+  controles-y-sensacion mapas-por-genero
+  disciplinas sonido
+  diseno-de-juegos sonido
+  diseno-de-juegos terreno
+  efectos-visuales luz-y-camara
+  esqueletos-y-animaciones personajes
+  esqueletos-y-animaciones produccion
+  estilos-de-interfaz mundos
+  fluidez-y-guardado provocar-emociones
+  graficos mapas-por-genero
+  hacer-el-arte controles-y-sensacion
+  ia-de-combate manos-y-armas
+  ia-de-personajes manos-y-armas
+  impacto-de-balas-y-golpes musica-que-cambia
+  interfaz mapas-por-genero
+  jugador luz-y-camara
+  manos-y-armas animar-la-cara
+  mapas-por-genero tiempos-de-recarga
+  multijugador mundos
+  multijugador sonido
+  mundos sonido
+  mundos musica
+  mundos estilos-de-interfaz
+  musica-que-cambia tiempos-de-recarga
+  musica provocar-emociones
+  naturaleza-y-sistemas recetas/actualizacion-en-esta-pc
+  naturaleza-y-sistemas graficos
+  niveles provocar-emociones
+  personajes animar-la-cara
+  produccion tiempos-de-recarga
+  produccion controles-y-sensacion
+  provocar-emociones luz-y-camara
+  pruebas-de-un-juego vida-diaria-de-los-personajes
+  pruebas-de-un-juego sonido
+  sonido provocar-emociones
+  sonido multijugador
+  sonido musica
+  sonido fuego-humo-y-explosiones`
+
+/** Páginas de tema como las que vienen en la wiki: título, resumen y las que sí tratan lo mismo (las de `su`, su materia). */
+const PAGINAS_DE_TEMA: { ruta: string; titulo: string; resumen: string; su: string[]; vecinas?: string[] }[] =
+  [
+    {
+      ruta: 'pasos-y-pisadas',
+      titulo: 'Los pasos y las pisadas en un juego',
+      resumen:
+        'cómo suenan los pasos en un juego de cualquier género: el suelo y el calzado, cuántos sonidos grabar para que no se repitan, el ritmo al caminar y correr, qué avisan al que escucha, 2D, celular, costo y cómo se comprueba',
+      su: ['sonido'],
+      vecinas: ['caminar-y-correr', 'sonidos-realistas', 'sonido-y-tension'],
+    },
+    {
+      ruta: 'voces-y-doblaje',
+      titulo: 'Las voces y el doblaje en un juego',
+      resumen:
+        'cómo se graban y se usan las voces en cualquier juego: elegir actores, dirigir una sesión, gritos y esfuerzos, frases que no cansen, mezcla con el sonido y la música, varios idiomas y qué sale mal',
+      su: ['sonido'],
+      vecinas: ['sonidos-realistas', 'animar-la-cara', 'musica', 'dialogos'],
+    },
+    {
+      ruta: 'dialogos',
+      titulo: 'Los diálogos de los personajes',
+      resumen:
+        'cómo se escriben y se muestran los diálogos en un juego de cualquier género: voz de cada personaje, elecciones y ramas, charlas que no se rompen, subtítulos, cuánto dura una línea y cómo se prueba',
+      su: ['personajes', 'historia-y-personajes', 'narrativa'],
+      vecinas: ['ia-de-personajes', 'vida-diaria-de-los-personajes', 'voces-y-doblaje'],
+    },
+    {
+      ruta: 'finales',
+      titulo: 'Los finales de una historia',
+      resumen:
+        'cómo se termina la historia de un juego de cualquier género: finales según lo que hizo el jugador, cuántos hacen falta, el último tramo, qué contaron los equipos y qué los arruina',
+      su: ['narrativa', 'historia-y-personajes'],
+      vecinas: ['provocar-emociones'],
+    },
+    {
+      ruta: 'pelea-cuerpo-a-cuerpo',
+      titulo: 'La pelea cuerpo a cuerpo',
+      resumen:
+        'cómo se hace una pelea con espadas, puños o palos en cualquier juego: aviso, golpe y recuperación con sus tiempos, bloquear, esquivar, cadenas de golpes, pegar y recibir, y varios enemigos a la vez',
+      su: ['combate', 'sensacion-de-pegar-y-recibir'],
+      vecinas: ['ia-de-combate', 'impacto-de-balas-y-golpes', 'jefes'],
+    },
+    {
+      ruta: 'jefes',
+      titulo: 'Los jefes: el combate contra un enemigo grande',
+      resumen:
+        'cómo se diseña un jefe en un juego de cualquier género: qué pone a prueba, fases, ataques que se avisan, el lugar de la pelea, cuánto dura, la música, y qué hace injusto un combate',
+      su: ['combate', 'ia-de-combate'],
+      vecinas: ['pelea-cuerpo-a-cuerpo'],
+    },
+    {
+      ruta: 'sigilo',
+      titulo: 'El sigilo: esconderse y que no te vean',
+      resumen:
+        'cómo se hace el sigilo en cualquier juego: qué ven y qué oyen los enemigos, luz y sombra, ruido, sospecha y alarma, avisarle al jugador si lo vieron, y qué pasa cuando lo descubren',
+      su: ['ia-de-personajes', 'ia-de-combate', 'combate'],
+      vecinas: ['sonido-y-tension'],
+    },
+    {
+      ruta: 'animales',
+      titulo: 'Los animales de un juego',
+      resumen:
+        'cómo se hacen los animales en un juego de cualquier género: caminar en cuatro patas, manadas, miedo y hambre, cazar, mascotas y compañeros, cómo suenan y cuánto cuestan',
+      su: ['ia-de-personajes', 'animacion', 'personajes'],
+      vecinas: ['vida-diaria-de-los-personajes'],
+    },
+    {
+      ruta: 'caminar-y-correr',
+      titulo: 'Animar cómo camina y corre un personaje',
+      resumen:
+        'cómo se anima caminar y correr en cualquier juego: el ciclo de un paso, el peso, que los pies no patinen, mezclar velocidades, girar y frenar, captura o a mano, 2D y 3D',
+      su: ['animacion'],
+      vecinas: [
+        'esqueletos-y-animaciones',
+        'animar-la-cara',
+        'animar-manos-y-armas',
+        'manos-y-armas',
+        'personajes',
+      ],
+    },
+    {
+      ruta: 'agua-y-rios',
+      titulo: 'El agua: ríos, lagos y mar en un juego',
+      resumen:
+        'cómo se ve y se mueve el agua en un juego de cualquier género: ríos, lagos, olas y orillas, reflejos y espuma, nadar y flotar, que no corra hacia arriba, costo en el celular y qué sale mal',
+      su: ['entornos', 'naturaleza-y-sistemas', 'efectos-visuales', 'terreno'],
+      vecinas: ['generar-mundos', 'lluvia-y-nieve'],
+    },
+    {
+      ruta: 'bosques-y-plantas',
+      titulo: 'Los bosques y las plantas de un juego',
+      resumen:
+        'cómo se arma un bosque que se cree en cualquier juego: qué árboles crecen juntos, claros y bordes, pasto, troncos caídos, estaciones, qué se mueve con el viento y cómo dibujar miles sin que se trabe',
+      su: ['entornos', 'generar-mundos'],
+      vecinas: ['naturaleza-y-sistemas', 'terreno', 'viento-y-tormenta', 'agua-y-rios'],
+    },
+    {
+      ruta: 'niebla-y-humedad',
+      titulo: 'La niebla en un juego',
+      resumen:
+        'cómo se hace la niebla en un juego de cualquier género: tipos de niebla de verdad, cuánto se ve, cómo se dibuja, esconder y orientarse, cómo cambia el clima, y qué la delata',
+      su: ['naturaleza-y-sistemas'],
+      vecinas: ['lluvia-y-nieve', 'viento-y-tormenta', 'efectos-visuales', 'fuego-humo-y-explosiones'],
+    },
+    {
+      ruta: 'ciudades',
+      titulo: 'Las ciudades y los pueblos de un juego',
+      resumen:
+        'cómo se arma una ciudad en cualquier juego: por qué crece donde crece, calles y barrios según la época, qué edificios lleva, interiores, orientarse, llenarla de gente y cuánto cuesta',
+      su: ['entornos', 'generar-mundos', 'mundos'],
+      vecinas: ['niveles', 'vida-diaria-de-los-personajes', 'mundo'],
+    },
+    {
+      ruta: 'iluminar-interiores',
+      titulo: 'Iluminar un interior',
+      resumen:
+        'cómo se ilumina un cuarto, una cueva o un pasillo en cualquier juego: de dónde viene la luz, ventanas y lámparas, sombras, guiar la mirada, que se vea sin perder el clima, y errores comunes de la imagen',
+      su: ['luz-y-camara'],
+      vecinas: [],
+    },
+    {
+      ruta: 'camara-en-tercera-persona',
+      titulo: 'La cámara en tercera persona',
+      resumen:
+        'cómo se maneja la cámara que sigue al personaje en un juego de cualquier género: distancia y altura, no atravesar paredes, girar sola o a mano, apuntar, marearse, espacios chicos y qué sale mal',
+      su: ['luz-y-camara'],
+      vecinas: ['controles-y-sensacion'],
+    },
+    {
+      ruta: 'menus',
+      titulo: 'Los menús y las opciones de un juego',
+      resumen:
+        'cómo se arman los menús de cualquier juego: la pantalla de inicio, pausa, opciones, moverse con mando, letra que se lee, guardar los cambios, celular y televisor',
+      su: ['interfaz', 'estilos-de-interfaz'],
+      vecinas: ['controles-y-sensacion'],
+    },
+    {
+      ruta: 'mapa-en-pantalla',
+      titulo: 'El mapa en pantalla y las marcas',
+      resumen:
+        'cómo se muestra el mapa dentro de la interfaz en cualquier juego: brújula, minimapa, marcas y objetivos, cuánto ayudar, dibujarlo como un objeto del mundo y qué pierde el que solo mira la flecha',
+      su: ['interfaz'],
+      vecinas: ['mapas', 'niveles', 'mapas-por-genero', 'estilos-de-interfaz', 'mundos'],
+    },
+    {
+      ruta: 'miedo',
+      titulo: 'Dar miedo en un juego',
+      resumen:
+        'cómo se provoca miedo en cualquier juego: espera y susto, lo que no se ve, el sonido y el silencio, sentirse débil, cuándo dar descanso, qué lo gasta y qué contaron equipos que lo buscaron',
+      su: ['provocar-emociones', 'jugador'],
+      vecinas: ['sonido-y-tension'],
+    },
+    {
+      ruta: 'musica-de-pelea',
+      titulo: 'La música de una pelea',
+      resumen:
+        'cómo se arma la música de un combate en un juego de cualquier género: entrar y salir sin corte, capas según el peligro, ritmo y golpes, cuánto repetirla, jefes y el silencio después',
+      su: ['musica', 'musica-que-cambia'],
+      vecinas: ['pelea-cuerpo-a-cuerpo', 'combate', 'jefes'],
+    },
+    {
+      ruta: 'saltar-y-trepar',
+      titulo: 'Saltar y trepar: que se sienta bien',
+      resumen:
+        'cómo se logra que saltar y trepar respondan en cualquier juego: altura y duración de un salto, perdonar al que llega tarde, bordes, controles y retraso, caídas, 2D y 3D, y un orden para ajustarlo',
+      su: ['controles-y-sensacion'],
+      vecinas: ['sensacion-de-disparar', 'sensacion-de-pegar-y-recibir', 'caminar-y-correr'],
+    },
+  ]
+
+/** Hablan como las demás («cualquier juego», «cómo se hace», «según el género»), y nada de la Biblioteca trata lo suyo. */
+const DE_OTRO_TEMA: [ruta: string, titulo: string, resumen: string][] = [
+  [
+    'juegos/feria.md',
+    'Mostrar un juego en una feria',
+    'cómo se lleva un juego de cualquier género a una feria: el puesto, la fila, los horarios, qué llevar en la valija, cuánto cuesta y qué sale mal',
+  ],
+  [
+    'juegos/impuestos.md',
+    'Los impuestos de un videojuego',
+    'qué se paga según el país, cómo se hace una factura, cuándo llamar a un contador y qué pasa si uno se atrasa, en cualquier juego',
+  ],
+  [
+    'juegos/ajedrez.md',
+    'Cómo se hace un tablero de ajedrez de madera',
+    'la página general de tableros y fichas talladas a mano: qué madera sirve, cortar, lijar y barnizar, y cuánto se tarda',
+  ],
+  ['desarrollo/pagos.md', 'Cobrar con tarjeta', 'cómo se cobra en una tienda'],
+  [
+    'desarrollo/correos.md',
+    'Mandar correos desde una app',
+    'cómo se manda un correo a muchos sin caer en el correo no deseado: remitente, permisos, rebotes y darse de baja',
+  ],
+]
+
 describe('dos Iridium sobre la misma carpeta', () => {
   let programa: string
   let armado: string
@@ -538,7 +831,7 @@ describe('lo que se comprueba', () => {
     for (const e of reales) expect(loPrivado(e.texto, reglas), e.ruta).toEqual([])
   })
 
-  it('entre las entradas de verdad, una guía nueva encuentra la suya y no nombra a medio mundo', async () => {
+  it('entre las entradas de verdad, una guía nueva encuentra la suya, y si no hay ninguna no nombra otra', async () => {
     const reales = (await leerBibliotecaParaIa(join('recursos', 'biblioteca'))) ?? []
     const hay = new Map(reales.map((e) => [e.ruta, e.texto]))
     const con = (ruta: string, titulo: string, resumen: string) =>
@@ -550,16 +843,101 @@ describe('lo que se comprueba', () => {
       con('recetas/tests-ocultos.md', 'Pruebas que no abren ventanas', 'las pruebas, escondidas'),
     ).toContain('recetas/pruebas-sin-ventanas.md')
     expect(con('desarrollo/pagos.md', 'Cobrar con tarjeta', 'cómo se cobra en una tienda')).toEqual([])
-    const cuantas = reales.map((e) => entradasParecidas(e.ruta, e.texto, hay).length)
+  })
+
+  // La medida (E-130): antes era el promedio de parecidas por página, que sube solo cuando la wiki suma temas vecinos.
+  it('nombra las que tratan lo mismo y no las que solo comparten palabras, ahora y con veinte páginas más', async () => {
+    const reales = (await leerBibliotecaParaIa(join('recursos', 'biblioteca'))) ?? []
+    const hoy = new Map(reales.map((e) => [e.ruta, e.texto]))
+    // Con la forma de las de verdad: el mismo final en todos los resúmenes.
+    const deTema = PAGINAS_DE_TEMA.map((p) => ({
+      ...p,
+      ruta: rutaCorta(p.ruta),
+      texto: entrada(p.titulo, { resumen: `${p.resumen}. Juego · escritorio.` }),
+    }))
+    expect(deTema).toHaveLength(20)
+    const crecida = new Map([...hoy, ...deTema.map((p) => [p.ruta, p.texto] as const)])
+
+    for (const [cual, hay] of [
+      ['hoy', hoy],
+      ['crecida', crecida],
+    ] as const) {
+      const nombradas = new Map(
+        [...hay].map(([r, t]) => [r, entradasParecidas(r, t, hay).map((x) => x.ruta)] as const),
+      )
+      const seNombran = ([a, b]: [string, string]) =>
+        Boolean(nombradas.get(a)?.includes(b) || nombradas.get(b)?.includes(a))
+      const estan = (l: string) => pares(l).filter(([a, b]) => hay.has(a) && hay.has(b))
+      const buenos = estan(TRATAN_LO_MISMO)
+      const malos = estan(SOLO_PALABRAS)
+      if (process.env.VER)
+        process.stdout.write(
+          `${[
+            `== ${cual}`,
+            ...[...nombradas].filter(([, n]) => n.length).map(([r, n]) => `${r}: ${n.join(', ')}`),
+            `Faltan: ${buenos.filter((p) => !seNombran(p)).join(' | ')}`,
+            `Sobran: ${malos.filter(seNombran).join(' | ')}`,
+          ].join('\n')}\n`,
+        )
+      // Si una entrada cambia de nombre, sus pares dejan de medir: que no se vacíen en silencio.
+      expect(buenos.length, `${cual}: corrige los nombres de TRATAN_LO_MISMO`).toBeGreaterThan(24)
+      expect(malos.length, `${cual}: corrige los nombres de SOLO_PALABRAS`).toBeGreaterThan(36)
+      expect(buenos.filter(seNombran).length / buenos.length, cual).toBeGreaterThanOrEqual(0.85)
+      expect(malos.filter(seNombran).length / malos.length, cual).toBeLessThanOrEqual(0.1)
+      for (const [r, titulo, resumen] of DE_OTRO_TEMA)
+        expect(entradasParecidas(r, entrada(titulo, { resumen }), hay), `${cual}: ${r}`).toEqual([])
+    }
+
+    // Casi todas las páginas nuevas encuentran alguna de su tema (hoy 17), y casi todo lo que nombran lo es.
+    // «Vecina» vale para los dos lados, aunque la nombre una sola.
+    const suTema = (a: string, b: string) =>
+      deTema.some((p) => p.ruta === a && [...p.su, ...(p.vecinas ?? [])].some((r) => rutaCorta(r) === b))
+    const de = deTema.map((p) => {
+      const nombra = entradasParecidas(p.ruta, p.texto, crecida).map((x) => x.ruta)
+      const esDeSuTema = (r: string) => suTema(p.ruta, r) || suTema(r, p.ruta)
+      return {
+        ruta: p.ruta,
+        encuentra: nombra.some(esDeSuTema),
+        nombra,
+        deMas: nombra.filter((r) => !esDeSuTema(r)),
+      }
+    })
     if (process.env.VER)
-      for (const [i, e] of reales.entries())
-        if (cuantas[i])
-          console.log(
-            e.ruta,
-            entradasParecidas(e.ruta, e.texto, hay).map((x) => x.ruta),
-          )
-    // «Una o dos»: con las páginas nuevas de juegos, que sí tratan temas vecinos, el promedio pasó de 1,3 a 2.
-    expect(cuantas.reduce((a, b) => a + b, 0) / reales.length).toBeLessThan(2.5)
+      process.stdout.write(`== las veinte\n${de.map((x) => JSON.stringify(x)).join('\n')}\n`)
+    const cuantas = (f: (x: (typeof de)[number]) => number) => de.reduce((n, x) => n + f(x), 0)
+    expect(cuantas((x) => Number(x.encuentra))).toBeGreaterThanOrEqual(15)
+    expect(cuantas((x) => x.deMas.length) / cuantas((x) => x.nombra.length)).toBeLessThanOrEqual(0.25)
+  })
+
+  it('una página y la general de la que dice ser parte se nombran, para los dos lados', () => {
+    const general = entrada('Los lugares', { resumen: 'dónde se juega.' })
+    for (const cuerpo of [
+      'Es una parte de `juegos/lugares.md`, la página general.',
+      '**Qué está probado:** nada. La materia de la que cuelga esta página es [Los lugares](juegos/lugares.md).',
+      'La materia es [Los lugares](juegos/lugares.md): qué son.',
+    ]) {
+      const parte = entrada('Los relieves gastados', { resumen: 'montañas viejas.', cuerpo })
+      const hay = new Map([
+        ['juegos/relieves.md', parte],
+        ['juegos/lugares.md', general],
+        ['juegos/otra.md', entrada('La música', { resumen: 'qué suena.' })],
+      ])
+      const de = (r: string, t: string) => entradasParecidas(r, t, hay).map((x) => x.ruta)
+      expect(de('juegos/relieves.md', parte), cuerpo).toEqual(['juegos/lugares.md'])
+      expect(de('juegos/lugares.md', general), cuerpo).toEqual(['juegos/relieves.md'])
+    }
+  })
+
+  it('una copia apenas cambiada de una entrada la encuentra, y primera', async () => {
+    const reales = (await leerBibliotecaParaIa(join('recursos', 'biblioteca'))) ?? []
+    const hay = new Map(reales.map((e) => [e.ruta, e.texto]))
+    for (const e of reales) {
+      const copia = e.texto
+        .replace(/^# (.*)$/m, '# $1, otra vez')
+        .replace('**Resumen:** ', '**Resumen:** de nuevo, ')
+      expect(copia).not.toBe(e.texto)
+      expect(entradasParecidas(e.ruta.replace(/[^/]+$/, 'copia.md'), copia, hay)[0]?.ruta).toBe(e.ruta)
+    }
   })
 
   it('los nombres salen de la carpeta de proyectos y sus fichas; Iridium no es privado', async () => {

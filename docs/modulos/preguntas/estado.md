@@ -21,7 +21,7 @@
 ## En qué estamos ahora
 **2026-12-30, un script nombrado lleva su botón** (T-400, E-160): la tarjeta lo muestra también cuando la IA escribe «Nombre» (`scripts.md`), Scripts › Nombre (`docs/scripts.md`) o Scripts › «Nombre», esté en el título, en «Qué se decide», en el contexto, en una casilla o en una opción. Solo con el nombre exacto de uno que se ejecuta o se abre. El control avisa del que no se reconoce y de la sección citada que no existe, y `anotar_pregunta` no escribe esa pregunta hasta que se corrige. Informe: `evidencia/T-400.md`.
 
-**2026-12-30, que cada pregunta traiga lo que hace falta:** contaste que la IA nombra algo y tienes que ir a buscarlo. Se midió en 86 preguntas y la propuesta está en `propuesta-todo-a-mano.md`. El script sin botón ya está arreglado (T-400); lo demás espera Q-593 (T-401).
+**2026-12-30, que cada pregunta traiga lo que hace falta:** contaste que la IA nombra algo y tienes que ir a buscarlo. Se midió en 86 preguntas y la propuesta está en `propuesta-todo-a-mano.md`. El script sin botón ya está arreglado (T-400). En Q-593 elegiste una colección de piezas compartida en la Biblioteca, con menos botones y más ver (D-457); la diseña E-161 (T-401), con maquetas para que las apruebes.
 
 **2026-12-28, un frente solo con preguntas en pausa también se filtra** (E-85; T-390, R-243): tiene su botón en la Bandeja, sin número porque no espera nada, y muestra solo las suyas; si el frente elegido se queda solo con las en pausa, el filtro sigue en él. Con y sin número, los botones quedan a la misma altura. Informe: `evidencia/E-85.md`, 4 de 4.
 
@@ -76,7 +76,8 @@
 - [x] Que una pregunta muestre las capturas de lo que te pide mirar, en la Bandeja y en el celular (T-352, D-424)
 - [x] Que un frente que solo tiene preguntas en pausa, o para probar, también se pueda filtrar (T-390, R-243)
 - [x] Que un script nombrado en una pregunta tenga siempre su botón, y que el control avise cuando no se reconoce (T-400, chico, sola)
-- [ ] Dibujar y construir la pregunta con todo a mano: instrucciones a la vista y cada cosa junto a su casilla o su opción (T-401, Q-593, grande)
+- [ ] Diseñar la colección de piezas y la pregunta con todo a mano, con maquetas y el modelo 3D medido (T-401, D-457, grande, sola)
+- [ ] Construirla, en tandas (T-401, grande, depende; cuando el usuario apruebe el diseño)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -223,5 +224,5 @@
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Próximo paso
-Con Q-593 respondida, dibujar la maqueta de la pregunta con todo a mano (T-401, `propuesta-todo-a-mano.md`). Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
+Diseñar la colección de piezas y la pregunta con todo a mano, con maquetas para aprobar (T-401, D-457, E-161; `propuesta-todo-a-mano.md`). Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
 **Leer antes:** este archivo; `src/main/core/citado.ts` (qué reconoce y muestra una pregunta).
