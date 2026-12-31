@@ -4,7 +4,7 @@
 // copia y Quitar una copia que ya no está; y en Git, lo que se juntó y lo que choca, con «Juntar con la IA».
 // Lo de git y cuándo se junta lo decide Iridium (`main/app/paralelo.ts`); esto solo muestra y pide.
 import { useEffect, useRef, useState } from 'react'
-import { pedidoJuntarChoca } from '../../../compartido/juntar'
+import { pedidoJuntarChoca, porQueNoSeJunto } from '../../../compartido/juntar'
 import type { ChatTerminado, CopiaParalelo, EnPapelera, FrenteMapa } from '../../../compartido/puente'
 import { cantidadArchivos, tamanoLegible } from '../../../compartido/tamanos'
 import { fichaDe, usarEstado } from '../../estado'
@@ -75,7 +75,7 @@ export function useCopias(ruta: string): CopiaParalelo[] {
 
 /** El pedido de «Juntar con la IA» (PA-8, PA-9): lo resuelve la IA del frente en su copia; nunca toca el proyecto. */
 export function pedidoJuntar(c: CopiaParalelo, falta: string | null): string {
-  if (c.choca) return pedidoJuntarChoca(c.choca.archivos, c.base)
+  if (c.choca) return pedidoJuntarChoca(c.choca.archivos, c.base, c.choca.repetidos)
   if (c.probar)
     return 'Esta copia ya tiene lo nuevo del proyecto. Compila y prueba que lo de las dos ande junto, corrige lo que falle y cierra con un commit: Iridium la junta con el proyecto.'
   return `Para terminar en paralelo falta esto: ${falta ?? 'lo que quedó sin juntar'}. Cierra lo que estés haciendo con un commit en la copia, así Iridium lo junta con el proyecto.`
@@ -196,7 +196,7 @@ export function AvisoCopia({ proyecto, carpeta }: { proyecto: string; carpeta: s
     <div className="recuadro aviso aviso-copia" role="status">
       <Icono nombre="espera" />
       <div className="cuerpo-recuadro">
-        {c.nombre} no se pudo juntar: las dos cambiaron {c.choca.archivos.map((a) => `«${a}»`).join(', ')}.
+        {c.nombre} no se pudo juntar: {porQueNoSeJunto(c.choca)}.
       </div>
       <button
         type="button"
@@ -476,8 +476,7 @@ export function ParaleloEnGit({ ruta }: { ruta: string }) {
           <div key={c.carpeta} className="recuadro aviso" role="status">
             <Icono nombre="espera" />
             <div className="cuerpo-recuadro">
-              {c.nombre} no se pudo juntar: las dos cambiaron{' '}
-              {c.choca.archivos.map((a) => `«${a}»`).join(', ')}.
+              {c.nombre} no se pudo juntar: {porQueNoSeJunto(c.choca)}.
             </div>
             <button
               type="button"

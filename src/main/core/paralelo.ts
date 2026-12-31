@@ -4,6 +4,8 @@
 // las copias, `copias.json` y si un frente puede ir en paralelo (puntos 1 y 8).
 
 import type { PuedeParalelo } from '../../compartido/puente'
+import { leerTrabajo } from './trabajo'
+import { lineasFueraDeCodigo, partirLineas } from './visor/lineas'
 
 export type TipoNumero = 'Q' | 'D' | 'T'
 export const TIPOS_NUMERO: readonly TipoNumero[] = ['Q', 'D', 'T']
@@ -58,6 +60,13 @@ export function siguienteNumero(dados: NumerosDados, escrito: number, tipo: Tipo
 export const LINEA_DEPENDENCIAS =
   'Es una copia nueva: si el proyecto usa dependencias, instálalas primero (`scripts.md`).'
 
+/** Por qué no se pudo juntar una copia: los archivos y, si la unión los dejaría repetidos, los códigos (T-385). */
+export interface ChoqueCopia {
+  cuando: number
+  archivos: string[]
+  repetidos?: string[]
+}
+
 /** Una copia abierta: un `git worktree` del proyecto para un frente, en los datos de Iridium. */
 export interface Copia {
   /** La carpeta del proyecto. */
@@ -80,7 +89,7 @@ export interface Copia {
    */
   hechos?: string[]
   /** Lo que no se pudo juntar solo (las dos cambiaron lo mismo); se va al juntar bien. */
-  choca?: { cuando: number; archivos: string[] }
+  choca?: ChoqueCopia
   /**
    * Ya tiene lo nuevo del proyecto, y falta que su IA los pruebe juntos (D-415): no entra hasta que haya un commit
    * después de `desde`. Solo en las del avance solo.
@@ -154,7 +163,11 @@ export function leerCopias(texto: string): DatosCopias {
     if (hechos) copia.hechos = hechos
     const ch = c.choca as Record<string, unknown> | undefined
     if (ch && esNumero(ch.cuando) && Array.isArray(ch.archivos))
-      copia.choca = { cuando: ch.cuando, archivos: ch.archivos.filter(esTexto) }
+      copia.choca = {
+        cuando: ch.cuando,
+        archivos: ch.archivos.filter(esTexto),
+        ...(Array.isArray(ch.repetidos) ? { repetidos: ch.repetidos.filter(esTexto) } : {}),
+      }
     const pr = c.probar as Record<string, unknown> | undefined
     if (pr && esNumero(pr.cuando) && esHash(pr.desde) && Array.isArray(pr.archivos))
       copia.probar = { cuando: pr.cuando, desde: pr.desde, archivos: pr.archivos.filter(esTexto) }
@@ -287,6 +300,48 @@ export function frenteDeObjeto(objeto: string | null): string | null {
   if (!objeto) return null
   const todas = [...objeto.matchAll(/docs[\\/]+modulos[\\/]+([^\\/\s"'`*?]+)[\\/]/gi)]
   return todas.at(-1)?.[1] ?? null
+}
+
+// ── Los documentos que se juntan sumando (T-385) ─────────────────────────────────────────────────────────────────
+
+/** El final de línea de un texto; null si no tiene ninguno. */
+export function finalDeLinea(texto: string): 'lf' | 'crlf' | 'mezcla' | null {
+  const todos = texto.split('\n').length - 1
+  if (todos === 0) return null
+  const crlf = texto.split('\r\n').length - 1
+  return crlf === 0 ? 'lf' : crlf === todos ? 'crlf' : 'mezcla'
+}
+
+/** El que más usa un texto. */
+export function finalMasUsado(texto: string): 'lf' | 'crlf' {
+  const crlf = texto.split('\r\n').length - 1
+  return crlf * 2 > texto.split('\n').length - 1 ? 'crlf' : 'lf'
+}
+
+export function conFinalDeLinea(texto: string, final: 'lf' | 'crlf'): string {
+  const lf = texto.replaceAll('\r\n', '\n')
+  return final === 'lf' ? lf : lf.replaceAll('\n', '\r\n')
+}
+
+/** Cuántas veces está cada código de `decisiones.md` (su título) o de `trabajo.md`, como los cuenta el control. */
+export function contarCodigos(ruta: string, texto: string): Map<string, number> {
+  const codigos = /decisiones\.md$/.test(ruta)
+    ? lineasFueraDeCodigo(partirLineas(texto)).flatMap((l) => {
+        const m = /^#{2,3}\s+D-0*(\d{1,5})\b/.exec(l.texto)
+        return m ? [`D-${Number(m[1])}`] : []
+      })
+    : leerTrabajo(texto).items.map((i) => i.codigo)
+  const cuenta = new Map<string, number>()
+  for (const c of codigos) cuenta.set(c, (cuenta.get(c) ?? 0) + 1)
+  return cuenta
+}
+
+/** Los códigos repetidos de un texto que en ninguno de los de `antes` estaban tantas veces. */
+export function repetidosNuevos(ruta: string, texto: string, antes: readonly string[]): string[] {
+  const previos = antes.map((t) => contarCodigos(ruta, t))
+  return [...contarCodigos(ruta, texto)].flatMap(([c, n]) =>
+    n > 1 && previos.every((p) => n > (p.get(c) ?? 0)) ? [c] : [],
+  )
 }
 
 // ── Lo que se pone al día con las copias (PA-I6, D-254 › 7 y 10) ─────────────────────────────────────────────────

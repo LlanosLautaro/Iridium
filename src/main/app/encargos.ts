@@ -6,6 +6,7 @@ import { readdir, readFile, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { ProgramaEnMarcha } from '../../compartido/avanzando'
 import type { AhoraEncargos, ResumenEncargos } from '../../compartido/encargos-vista'
+import { comoSacarRepetidos, traerAMano } from '../../compartido/juntar'
 import { resumir, verAhora } from '../core/ahora'
 import {
   type Cierre,
@@ -265,7 +266,7 @@ const NO_SE_LANZO = 'no se pudo lanzar'
 const porProbar = (p: { archivos: string[]; choca: boolean }, base: string, despues: string) =>
   `mientras trabajabas, el proyecto cambió por otro lado (${lista(p.archivos)}). ` +
   (p.choca
-    ? `Tráelo a tu copia con \`git merge ${base}\`, uniendo lo de los dos`
+    ? `Tráelo a tu copia con \`${traerAMano(base)}\`, uniendo lo de los dos`
     : 'Iridium ya lo trajo a tu copia') +
   '. Compila y prueba ahí que ande todo junto (lo que necesite el motor, cuando tengas la carpeta), guarda en git lo ' +
   `que corrijas y ${despues}`
@@ -1267,6 +1268,7 @@ export class Encargos {
       // cerrado. Con las vueltas agotadas entra igual: volver a pedirlo lo frenaría con el trabajo hecho.
       if (e.estado !== 'cancelado' && e.vueltas < MAXIMO_VUELTAS) {
         const p = await this.d.paralelo.traerParaProbar(c)
+        if (p.repetidos.length) return negar(comoSacarRepetidos(p.documentos, p.repetidos, c.base))
         if (p.archivos.length)
           return negar(
             porProbar(
@@ -1301,10 +1303,12 @@ export class Encargos {
       await guardarAntes(this.d.datos, que, rev.antes, this.tope)
       const antes = await commitDe(e.proyecto)
       const j = await this.d.paralelo.juntarDeEncargo(c)
+      if (j.resultado === 'choca' && j.repetidos)
+        return negar(comoSacarRepetidos(j.archivos, j.repetidos, c.base))
       if (j.resultado === 'choca')
         return negar(
           `lo tuyo y lo del proyecto cambiaron lo mismo en ${lista(j.archivos)}. En tu copia, trae lo del proyecto ` +
-            `(\`git merge ${c.base}\`), resuelve conservando lo de los dos, compila, prueba y guarda`,
+            `(\`${traerAMano(c.base)}\`), resuelve conservando lo de los dos, compila, prueba y guarda`,
         )
       if (j.resultado === 'espera') return esperar(j.motivo)
       if (antes && j.resultado === 'juntado') {

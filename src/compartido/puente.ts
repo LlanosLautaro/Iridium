@@ -1513,7 +1513,8 @@ export interface CopiaParalelo {
   /** La rama del proyecto con la que se junta (para «Juntar con la IA»). */
   base: string
   juntado: { cuando: number; commits: number } | null
-  choca: { cuando: number; archivos: string[] } | null
+  /** Con `repetidos`, los códigos que la unión dejaría dos veces (T-385). */
+  choca: { cuando: number; archivos: string[]; repetidos?: string[] } | null
   desde: number
   /** Su frente ya no tiene pasos por hacer (PA-9): la conversación ofrece Terminar en paralelo, sin hacerlo sola. */
   hecho: boolean
