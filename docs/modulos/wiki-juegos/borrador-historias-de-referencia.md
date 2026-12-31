@@ -7,7 +7,7 @@
 **Fuente:** propia, una comparación con el enlace de cada dato al lado, en nuestras palabras · sin probar
 **Revisada:** 2026-12-31
 
-> **CUENTA LOS FINALES** de las quince. Si te falta terminar alguna, saltea su ficha, su fila en la tabla y «Qué ficha mirar según lo que buscas».
+> **CUENTA LOS FINALES.** Si te falta terminar alguna, no alcanza con saltear su ficha: las de una misma serie se cuentan los finales entre ellas, y la tabla y todo lo que viene después nombran vueltas de cualquiera. Lee solo las fichas de series que ya terminaste o que no te importa saber.
 
 Son **historias de mundos arruinados**: sirven para ese tipo de juego y no como regla para cualquiera. Cómo se inventa una, paso por paso, está en [Inventar la historia de un mundo arruinado](juegos/historias-de-supervivencia.md); la teoría de toda historia, en [Historia y narrativa](juegos/narrativa.md). Acá están los casos.
 
@@ -38,7 +38,7 @@ Pasan en **la Zona**: los alrededores de la central de Chernóbil, donde en esta
 **Fuente:** [Wikipedia](https://en.wikipedia.org/wiki/S.T.A.L.K.E.R.:_Clear_Sky). Pasa antes que el anterior.
 - **Quién eres:** Scar, un mercenario que sobrevive a las **emisiones**, oleadas de energía que matan a quien no se cubre. Lo salva Cielo Despejado, un grupo que estudia la Zona, y le pide un favor: frenar a unos hombres que quieren llegar al centro. Si tiene voz: no encontrado.
 - **El misterio:** por qué la Zona está alterada. El jefe del grupo propone una respuesta temprano: se defiende de esos hombres, como un cuerpo de una infección. Lo demás es una persecución, de pista en pista.
-- **El final:** uno solo. Scar cumple y no sirve: la Zona lanza una emisión enorme. Lo último que se ve es a Strelok, uno de los perseguidores del centro, mientras le borran la memoria: ahí empieza el juego anterior.
+- **El final:** uno solo. Scar cumple y no sirve: la Zona lanza una emisión enorme. Lo último que se ve es a Strelok, uno de los hombres que Scar tenía que frenar, mientras le borran la memoria. Es el protagonista del juego anterior, que empieza sin recordar nada.
 - **Los bandos:** Solitarios, Deber, Libertad y Bandidos se disputan el terreno, y puedes ayudar a cualquiera.
 - **Lo que se criticó:** que los textos son [recargados y las charlas importantes, larguísimas](https://bit-tech.net/reviews/gaming/pc/stalker-clear-sky/6/), aunque la trama se sigue mejor que la del primero. Otra reseña la vio [más forzada y sin el misterio del original](https://gameinformer.com/games/stalker_clear_sky/b/pc/archive/2009/09/22/review): quien jugó el primero ya sabe cómo termina.
 
@@ -46,7 +46,7 @@ Pasan en **la Zona**: los alrededores de la central de Chernóbil, donde en esta
 **Fuente:** [Wikipedia](https://en.wikipedia.org/wiki/S.T.A.L.K.E.R.:_Call_of_Pripyat). Pasa justo después del primero.
 - **Quién eres:** el mayor Degtyarev, un agente del gobierno. Sabe quién es y a qué va. Si tiene voz: no encontrado.
 - **El misterio:** por qué cayeron cinco helicópteros militares. Cada uno es un lugar para revisar, y una caja negra dice a dónde fueron los sobrevivientes.
-- **La respuesta:** sin conspiración. Las anomalías cambian de lugar con cada emisión, así que el camino que creían seguro ya no lo era.
+- **La respuesta:** las anomalías cambian de lugar con cada **emisión** (una oleada de energía que sale de la central), y por eso cayeron. Nadie los derribó: es una causa, no un culpable (**deducción**).
 - **Los finales:** irte para siempre o quedarte. El cierre cuenta además qué pasó según los encargos que hiciste y quién sigue vivo.
 - **Lo que se criticó:** de su historia, no encontrado.
 
@@ -54,9 +54,9 @@ Pasan en **la Zona**: los alrededores de la central de Chernóbil, donde en esta
 **Fuente:** [Wikipedia](https://en.wikipedia.org/wiki/S.T.A.L.K.E.R._2:_Heart_of_Chornobyl).
 - **El mundo:** la Zona crece. Una anomalía aparece lejos de ella y destruye el departamento del protagonista.
 - **Quién eres:** Skif, un veterano de guerra. Quiere dinero para otra casa. Acepta entrar con un aparato que recarga artefactos gastados, y enseguida lo atacan y se lo roban. Tiene [voz](https://digitaltrends.com/gaming/stalker-2-heart-of-chornobyl-review-pc).
-- **El misterio:** primero, quién tiene el aparato; después, quién va a decidir qué será la Zona. Queda una última cápsula, y quien entre en ella la cambia a su gusto.
+- **El misterio:** primero, quién tiene el aparato; después, quién va a decidir qué será la Zona. De las cápsulas donde los científicos del primer juego unieron sus mentes queda una vacía: quien entre en ella cambia la Zona a su gusto.
 - **Los bandos:** la Guardia (*Ward*) quiere controlarla y que no crezca; la Chispa (*Spark*) cree que puede ser un paraíso; Mediodía (*Noontide*) son antiguos soldados de Monolito, ya sin el lavado de cerebro, que quieren una vida propia.
-- **Los finales:** cuatro, uno por cada persona que puede entrar en la cápsula. Con un coronel de la Guardia, la Zona queda controlada y Skif recibe su casa. Con Scar, el de *Clear Sky*, llega el paraíso, pero es una ilusión: todos están inmóviles. Con Strelok, se cierra con la gente adentro. Con Skif, las anomalías cubren el planeta.
+- **Los finales:** cuatro, uno por cada persona que puede entrar en la cápsula. Con un coronel de la Guardia, la Zona queda controlada y Skif recibe su casa. Con Scar, el de *Clear Sky*, llega el paraíso, pero es una ilusión: todos están inmóviles. Con Strelok, el protagonista del primer juego, que ahora quiere proteger la Zona del resto del mundo, una barrera la cierra con la gente adentro. Con Skif, las anomalías cubren el planeta.
 - **Lo que se criticó:** una reseña dice que no logra una historia breve ni coherente, y que sus encargos [se repiten y no satisfacen](https://digitaltrends.com/gaming/stalker-2-heart-of-chornobyl-review-pc). Otra prefiere las historias chicas a la principal ([VGC](https://videogameschronicle.com/review/review-stalker-2), **resumen**).
 
 ## Los Metro
@@ -102,7 +102,7 @@ Una guerra nuclear en 2013 arruinó la superficie. Los que se salvaron viven en 
 **Fuente:** [Wikipedia](https://en.wikipedia.org/wiki/Chernobylite_(video_game)).
 - **El mundo:** la zona de Chernóbil, 30 años después del desastre. Apareció un mineral extraño, la chernobylita, y una empresa militar alquila el lugar para experimentar con él.
 - **Quién eres:** Igor, un físico que trabajó en la central. Busca a su prometida, Tatyana, que desapareció poco antes del desastre: sueña con ella y alguien le mandó su foto. Tiene [voz](https://www.pcgamer.com/chernobylite-review).
-- **El misterio:** qué le pasó a ella. El primer intento de entrar a la central falla; hay que juntar aliados y recursos para el segundo. Al morir se puede cambiar una decisión pasada y ver qué resulta.
+- **El misterio:** qué le pasó a ella. La usan para mantener abierto, dentro de la central, un portal al lugar de donde sale el mineral. El primer intento de entrar a la central falla; hay que juntar aliados y recursos para el segundo. Al morir se puede cambiar una decisión pasada y ver qué resulta.
 - **La vuelta:** el mineral está vivo y tiene voluntad. Y tú no eres Igor: eres una copia suya que creó el mineral, con sus recuerdos. El verdadero es el Stalker Negro, el enemigo misterioso que te atacó desde el principio.
 - **Los finales:** cerrar el portal del mineral o matarte para no servirle, y la Zona se libera; o unirte a él, y termina tragándose el mundo.
 - **Los bandos:** la empresa, y tus aliados, que siguen la pelea contra ella si sobreviven.
@@ -113,27 +113,27 @@ Una guerra nuclear en 2013 arruinó la superficie. Los que se salvaron viven en 
 - **El mundo:** la selva del Amazonas, donde [se extiende un virus mortal](https://nerdschalk.com/you-complete-guide-to-the-cure-in-green-hell/).
 - **Quién eres:** Jake, antropólogo. Su mujer, Mia, lingüista, fue sola a hablar con un pueblo aislado, los Yabahuaca, y desapareció. Solo la oye por radio. Cuando está mal, alucina.
 - **La vuelta:** una empresa había curado el cáncer de Mia con un hongo de la selva, y ese hongo es [el origen del virus](https://nerdschalk.com/you-complete-guide-to-the-cure-in-green-hell/). Además, Mia llevaba tiempo muerta y con quien hablabas era una alucinación ([TV Tropes](https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/GreenHell), **resumen**).
-- **Los finales:** dos. Si no fabricas la cura, Jake sigue buscándola para siempre en su cabeza; si la fabricas y la usas en la visión final, despierta y sale [sabiendo la verdad](https://nerdschalk.com/you-complete-guide-to-the-cure-in-green-hell/). Otra guía lo cuenta distinto: que en el bueno [la curas a ella](https://www.gamewatcher.com/news/green-hell-good-ending-how-to-get-the-cure-for-mia).
+- **Los finales:** dos. Si no fabricas la cura, Jake sigue buscándola para siempre en su cabeza. La historia termina en una visión, que se provoca quemando una planta que hace alucinar; si llegas ahí con la cura y la usas, despierta y sale [sabiendo la verdad](https://nerdschalk.com/you-complete-guide-to-the-cure-in-green-hell/). Otra guía lo cuenta distinto: que en el bueno [la curas a ella](https://www.gamewatcher.com/news/green-hell-good-ending-how-to-get-the-cure-for-mia).
 - **Los bandos:** los Waraha se separaron de los Yabahuaca y eligieron la violencia contra los investigadores.
 - **Lo que se criticó:** de su trama, no encontrado. Un crítico temía el relato colonial del hombre blanco en la selva; dice que el juego [lo cuestiona, y que la última parte lo emocionó](https://www.thesixthaxis.com/?p=375148).
 
 ## Dos novelas y un juego que no es de ruinas
 ### Picnic extraterrestre (*Roadside Picnic*, Arkadi y Borís Strugatski, 1972)
-**Fuente:** [Wikipedia](https://en.wikipedia.org/wiki/Roadside_Picnic). Está porque de acá sale la Zona de STALKER, y porque **no explica y aun así cierra**.
+**Fuente:** [Wikipedia](https://en.wikipedia.org/wiki/Roadside_Picnic). Está porque de acá sale la Zona de STALKER, y porque **no explica y aun así cierra** (**deducción**).
 - **El mundo:** algo visitó la Tierra dos días y se fue sin que nadie lo viera. Quedaron seis zonas con cosas que matan o que valen fortunas. Un científico propone una comparación: fue como un picnic al costado del camino, y nosotros somos los bichos que encuentran la basura.
 - **Quién es:** Red, que entra de noche a robar esas cosas para mantener a su familia.
 - **El misterio:** quiénes eran y para qué vinieron. No se sabe nunca.
 - **El final:** llega a una esfera que cumple deseos tras dejar morir a un muchacho que no sabía el riesgo. No encuentra qué pedir y repite lo que gritó él: felicidad para todos. No se cuenta si se cumple.
 
 ### La carretera (*The Road*, Cormac McCarthy, 2006)
-**Fuente:** [Wikipedia](https://en.wikipedia.org/wiki/The_Road). Está porque casi no tiene misterio: la sostienen **dos personas y una pregunta**.
+**Fuente:** [Wikipedia](https://en.wikipedia.org/wiki/The_Road). Está porque casi no tiene misterio: la sostienen **dos personas y una pregunta** (**deducción**).
 - **El mundo:** algo terminó con casi toda la vida. No se dice qué.
 - **Quiénes son:** un padre enfermo y su hijo, sin nombre, que caminan hacia el mar con dos balas. El padre le asegura que ellos son «los buenos».
 - **La pregunta:** hasta dónde se puede seguir siendo bueno (**deducción**). Cada encuentro la vuelve a hacer: un viejo con hambre, un ladrón, gente encerrada para comérsela.
 - **El final:** el padre muere. Al chico lo recibe un hombre con familia que dice ser de los buenos.
 
 ### Outer Wilds (juego, 2019)
-**Fuente:** [Wikipedia](https://en.wikipedia.org/wiki/Outer_Wilds). No es de un mundo arruinado por una catástrofe pasada. Está por ser **un misterio que avanza solo con lo que aprendes**.
+**Fuente:** [Wikipedia](https://en.wikipedia.org/wiki/Outer_Wilds). No es de un mundo arruinado por una catástrofe pasada. Está por ser **un misterio que avanza solo con lo que aprendes** (**deducción**).
 - **El mundo:** un sistema de planetas chicos. A los 22 minutos el sol explota y todo vuelve a empezar.
 - **Quién eres:** alguien sin nombre, en su primer viaje al espacio. Conversa eligiendo frases escritas.
 - **El misterio:** por qué se repite y qué buscaba un pueblo extinto, los Nomai, que dejó escritos en sus ruinas. Lo único que se conserva entre vueltas es lo que anota la nave: cada hallazgo y con cuáles se une.
@@ -141,14 +141,14 @@ Una guerra nuclear en 2013 arruinó la superficie. Los que se salvaron viven en 
 - **Lo que se criticó:** tres reseñas cuentan que se quedaron trabadas en la parte avanzada, sin saber hacia dónde ir.
 
 ## Comparadas
-Las columnas de datos salen de las fichas. **Las dos últimas son deducción.** «Quiere» es lo primero que quiere el protagonista. «—»: no encontrado o todavía no se sabe.
+Los datos salen de las fichas. **Las tres columnas que lo dicen son deducción.** «Quiere» es lo primero que quiere el protagonista. «—»: no encontrado o todavía no se sabe.
 
-| Obra | Qué le pasó al mundo | ¿Cuándo se explica? | Quiere | ¿Habla? | Finales | La vuelta (deducción) | Qué se le puede tomar (deducción) |
+| Obra | Qué le pasó al mundo | ¿Cuándo se explica? (deducción) | Quiere | ¿Habla? | Finales | La vuelta (deducción) | Qué se le puede tomar (deducción) |
 |---|---|---|---|---|---|---|---|
-| Fallout 4 | Guerra nuclear | Al empezar | Encontrar a su hijo | Con voz | 4, por bando | El hijo dirige a quienes lo robaron | Cuatro bandos que chocan por las mismas personas artificiales |
+| Fallout 4 | Guerra nuclear | Al empezar | Encontrar a su hijo | Con voz | 4, por bando | El hijo dirige a quienes lo robaron | Tres de los cuatro bandos chocan por las mismas personas artificiales |
 | Shadow of Chernobyl | Segundo desastre en Chernóbil | Al final | Matar a un desconocido | Elige frases | 7, por conducta y elección | El desconocido es él | Un objetivo de tres palabras que cambia de sentido |
 | Clear Sky | La Zona se altera | Una teoría, temprano | Frenar a un grupo | — | 1 | Frenarlos lo empeora | Contar lo ya contado desde quien lo causó, sabiendo que se pierde la sorpresa |
-| Call of Pripyat | La Zona sigue ahí | Solo lo de los helicópteros | Saber por qué cayeron | — | Irte o quedarte, con cierre según lo hecho | Ninguna: hay una causa | Un caso chico, con lugares contados |
+| Call of Pripyat | La Zona sigue ahí | Solo lo de los helicópteros | Saber por qué cayeron | — | Irte o quedarte, con cierre según lo hecho | Ninguna: hay una causa | Cinco lugares que son, cada uno, una parte de la respuesta |
 | STALKER 2 | La Zona crece | — | Dinero para otra casa | Con voz | 4, por quién decide | El paraíso prometido es falso | Un deseo común que se cruza con uno enorme |
 | Metro 2033 (novela) | Guerra nuclear | Se sabe | Avisar y pedir ayuda | Es novela | 1 | El enemigo quería hablar | Una culpa propia en el origen |
 | Metro 2033 (juego) | Guerra nuclear | Se sabe | Salvar su estación | Mudo | 2, por conducta | La misma, y se puede evitar | Medir la conducta sin avisar |
@@ -159,15 +159,15 @@ Las columnas de datos salen de las fichas. **Las dos últimas son deducción.** 
 | Green Hell | Un virus | De a poco | Encontrar a su mujer | Por radio | 2, por hacer la cura | Lo que la curó causó el virus; ella ya no está | Que el daño salga de querer salvar a alguien |
 | Picnic extraterrestre | Una visita | Nunca | Mantener a su familia | Es novela | 1, abierto | Ninguna | Una comparación que alcanza sin explicar |
 | La carretera | No se dice | Nunca | Que su hijo viva | Es novela | 1 | Ninguna | La misma pregunta en cada encuentro |
-| Outer Wilds | El sol explota | Cerca del final | Entender | Elige frases | 1 principal | No se puede evitar | Avanzar por saber, no por tener |
+| Outer Wilds | El sol explota | Cerca del final | Entender | Elige frases | 1 | No se puede evitar | Avanzar por saber, no por tener |
 
 ## Qué ficha mirar según lo que buscas
 Todo este apartado es **deducción**: sale de comparar las fichas.
 
 | Si buscas… | Mira | Y cuidado con… |
 |---|---|---|
-| Un arranque que enganche rápido | STALKER 2 (una casa), Call of Pripyat (cinco helicópteros), Fallout 4 (un hijo) | Que lo urgente quede olvidado mientras se pasea |
-| Que el protagonista sea parte del misterio | Shadow of Chernobyl, Chernobylite, Last Light | Las dos primeras usan recuerdos falsos o borrados: ya se ve venir |
+| Un arranque que enganche rápido | STALKER 2 (una casa), Call of Pripyat (cinco helicópteros), Fallout 4 (un hijo) | El mundo que espera mientras paseas: [Historia y narrativa](juegos/narrativa.md) |
+| Que el protagonista sea parte del misterio | Shadow of Chernobyl, Chernobylite, Last Light | Las dos primeras usan recuerdos falsos o borrados, un recurso gastado: [Inventar la historia](juegos/historias-de-supervivencia.md) |
 | Un enemigo que no lo era | Metro 2033, novela y juego: la misma vuelta, sin y con salida | Mostrar antes señales que se entiendan al mirar atrás |
 | Bandos que obliguen a elegir | Fallout 4, STALKER 2 | Que elegir sea solo decidir a quién se mata |
 | Finales según la conducta | Los tres Metro con dos finales, Shadow of Chernobyl | Que nadie entienda por qué le tocó el suyo |
