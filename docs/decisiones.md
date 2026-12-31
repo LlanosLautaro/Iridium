@@ -389,6 +389,7 @@
 | D-479 | 2026-12-31 | Mapa | 10 (T-440) | Los que están en la fila van en un solo botón del chat | vigente |
 | D-480 | 2026-12-31 | Agentes | 10 (T-446) | La segunda vuelta del evaluador, solo cuando hace falta | vigente |
 | D-481 | 2026-12-31 | Paridad | 10 (T-448) | La memoria completa se prende por conversación; lo normal sigue en 400 mil | vigente |
+| D-482 | 2026-12-31 | Orden | T-442 | Las pruebas que miden tiempo van en `pnpm velocidad`, y las largas en partes | vigente |
 
 ---
 
@@ -8534,3 +8535,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** Cada conversación tiene un interruptor «Memoria completa», apagado de entrada. Prendido, Claude Code la resume recién cerca del máximo del modelo; apagado, a los 400 mil. Los frentes, los evaluadores y el avance solo trabajan siempre con lo normal. No se toca la configuración de Claude Code de la PC.
 
 **Consecuencias:** Una conversación nueva empieza apagada. Si Claude Code cambia su valor de fábrica, lo normal lo sigue. Revisar si aparece un modelo que cobra más por contexto largo, como Haiku 5.5 desde los 100 mil.
+
+## D-482 — Las pruebas que miden tiempo van en `pnpm velocidad`, y las largas en partes
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Orden
+- **Hito o paso:** T-442
+- **Estado:** vigente
+
+**Contexto:** La suite entera salía en rojo por la carga de la PC y no por lo que cambiaba cada encargo, y duraba lo que su archivo más largo (`pa16-encargos`: 422 de 424 s).
+
+**Opciones consideradas:**
+1. Subir los topes de tiempo: esconde el problema y no acorta la suite
+2. Saltear las de tiempo: se deja de comprobar
+3. Aparte y repartidas (elegida)
+
+**Decisión:** Lo que exige un tiempo usa `tests/preparar/velocidad.ts`: el número se exige solo en `pnpm velocidad`, que corre de a una; en `pnpm test` se comprueba el resultado. Un archivo de pruebas de más de un minuto se reparte con `tests/preparar/partes.ts` (`<nombre>.partes.ts` y sus `<nombre>.<n>.test.ts`). Un repositorio de muestra se arma una vez y se copia (`tests/preparar/repo-modelo.ts`).
+
+**Motivo:** Un número medido con quince procesos al lado mide la PC y no a Iridium; y con un archivo largo, agregar procesadores no acorta nada.
+
+**Consecuencias:** Si tocas algo que se mide (el control, la lista de proyectos, las claves), corre también `pnpm velocidad`, sola. Una prueba nueva espera a que algo pase, nunca un tiempo fijo.

@@ -69,7 +69,11 @@ const terminaElLargo = async () => {
 const git = (en: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
 
-async function abrir(pasoMs = '50'): Promise<{ app: ElectronApplication; win: Page }> {
+/**
+ * `pasoMs`: lo que tarda cada paso de la IA de mentira. Un encargo que responde dos veces sin pedir ni cerrar nada se
+ * frena y ya no puede pedir: con pasos de 50 ms, a veces se frenaba antes de que la prueba pidiera por él (T-404).
+ */
+async function abrir(pasoMs = '600'): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
@@ -192,7 +196,7 @@ async function dejar(app: ElectronApplication, frente: string, proyecto = alfa()
     tamano: 'chico',
   })
   const suya = async () => (await guardado()).encargos.find((e) => e.titulo === `Lo de ${frente}`)?.copia
-  await expect.poll(suya, { timeout: 40_000 }).toBeTruthy()
+  await expect.poll(suya, { timeout: 40_000, intervals: [50] }).toBeTruthy()
   return (await suya()) as string
 }
 const corre = (app: ElectronApplication, carpeta: string, orden: string) => {
@@ -464,9 +468,9 @@ test('el que espera su turno dice cuál y quién lo tiene', async () => {
   const { app, win } = await abrir()
   await prender(win)
   const armas = await dejar(app, 'armas')
-  const mapa = await dejar(app, 'mapa')
   corre(app, armas, LARGO)
   await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
+  const mapa = await dejar(app, 'mapa')
   corre(app, mapa, 'ping -n 3 127.0.0.1')
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await pestana(win, 'Mapa').click()
