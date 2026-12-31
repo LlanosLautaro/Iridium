@@ -3,7 +3,7 @@
 // carpeta Ideas, para ideas sueltas, proyectos nuevos y lo que toca a varios. Arriba, Nuevo proyecto; en cada tarjeta, el
 // menú del clic derecho (R-7).
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { avanceDe, conEsperas, copiasTrabajandoDe } from '../../../compartido/avanzando'
+import { avanceDe, conEsperas, copiasTrabajandoDe, turnosEsperados } from '../../../compartido/avanzando'
 import type { PorVerDeProyecto } from '../../../compartido/enlaces'
 import type { CandidatoEnjambre, ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { fichaDe, usarEstado } from '../../estado'
@@ -162,11 +162,11 @@ export function Proyectos() {
   const abrirEnPestana = usarEstado((s) => s.abrirEnPestana)
   const verFramework = usarEstado((s) => s.verFramework)
   const fichas = usarEstado((s) => s.fichas)
-  // Con los programas de los encargos, que corren aunque su IA ya no escriba (T-348).
+  // Con los programas de los encargos, que corren aunque su IA ya no escriba (T-348), y las que esperan su turno (T-404).
   const programas = usarEstado((s) => s.programas)
-  const enMarcha = conEsperas(fichas, programas)
-  const propias = enMarcha.filter((f) => !f.programa)
   const encargos = usarEstado((s) => s.encargos)
+  const enMarcha = conEsperas(fichas, programas, turnosEsperados(encargos))
+  const propias = enMarcha.filter((f) => !f.programa)
   const ponerLista = usarEstado((s) => s.ponerLista)
   const [eligiendo, setEligiendo] = useState(false)
   // La demo de la primera vez (D-261): en una PC sin proyectos, el cartel ocupa el lugar de la grilla vacía.

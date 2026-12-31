@@ -1,5 +1,5 @@
 // Las IA que trabajan, en la barra de abajo (T-373, R-239): un robot con el total que se despliega en la lista, por
-// proyecto, con quién trabaja y qué hace, o qué espera (T-391, T-395); tocar uno abre su chat. Sin nada, no está.
+// proyecto, con quién trabaja y qué hace, o qué espera (T-391, T-395, T-404); tocar uno abre su chat. Sin nada, no está.
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import {
   loQueHace,
@@ -7,6 +7,7 @@ import {
   quienesTrabajan,
   type TrabajoDeProyecto,
   textoQuienes,
+  turnosEsperados,
 } from '../../compartido/avanzando'
 import { claveChat } from '../../compartido/pestanas-chat'
 import { esDeSkills, esGeneral, tarjetaDe, usarEstado } from '../estado'
@@ -106,7 +107,11 @@ function Lista({ grupos, cerrar }: { grupos: TrabajoDeProyecto[]; cerrar: () => 
 export function TrabajandoEnLaBarra() {
   const fichas = usarEstado((s) => s.fichas)
   const programas = usarEstado((s) => s.programas)
-  const grupos = useMemo(() => quienesTrabajan(fichas, programas), [fichas, programas])
+  const encargos = usarEstado((s) => s.encargos)
+  const grupos = useMemo(
+    () => quienesTrabajan(fichas, programas, turnosEsperados(encargos)),
+    [fichas, programas, encargos],
+  )
   const total = grupos.reduce((n, g) => n + g.quienes.length, 0)
   if (total === 0) return null
   const texto = textoQuienes(grupos)

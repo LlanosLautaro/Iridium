@@ -9,7 +9,13 @@ import {
   useState,
 } from 'react'
 import { estadoActualizar, queHacerSolo, tiempoArmando } from '../../compartido/actualizar'
-import { conEsperas, copiasTrabajandoDe, deFondoDe, trabajoEn } from '../../compartido/avanzando'
+import {
+  conEsperas,
+  copiasTrabajandoDe,
+  quedaEsperando,
+  trabajoEn,
+  turnosEsperados,
+} from '../../compartido/avanzando'
 import { textoDeCuenta } from '../../compartido/cuentas'
 import type { ActualizarSolo, EstadoMotor, FichaSesion } from '../../compartido/puente'
 import { tarjetaDe, totalBandeja, usarEstado, vistaDe } from '../estado'
@@ -356,7 +362,7 @@ export function SenalSesion({ ficha, sinResponder }: { ficha: FichaSesion; sinRe
   )
 }
 
-/** «Esperando», y qué al pasar el mouse: un programa que lanzó la IA (T-391) o lo que dejó de fondo (T-395). */
+/** «Esperando», y qué al pasar el mouse: un programa que lanzó la IA (T-391), lo que dejó de fondo (T-395) o su turno (T-404). */
 export function SenalEspera({ esperan, corto }: { esperan: readonly string[]; corto?: string | undefined }) {
   return (
     <span className={corto ? 'senal avanzando' : 'senal'} title={esperan.join('\n')}>
@@ -395,7 +401,7 @@ function BotonInicio() {
 }
 
 /**
- * El estado de un proyecto en su pestaña (D-043, W-4): trabajando, esperando (lo de fondo o un programa) o con error; si no, su cuenta de la bandeja (la
+ * El estado de un proyecto en su pestaña (D-043, W-4): trabajando, esperando (lo de fondo, un programa o su turno) o con error; si no, su cuenta de la bandeja (la
  * misma regla de color que el inicio) o, sin nada, terminada si todavía no se vio. Si no hay nada de eso, solo el
  * nombre. Las IA de sus copias en paralelo también cuentan (R-195), como en la tarjeta: «2 trabajando», con cuál es
  * cuál al pasar el mouse.
@@ -420,7 +426,7 @@ export function EstadoPestana({
     )
   }
   if (ficha?.estado === 'trabajando' || ficha?.estado === 'error') return <SenalSesion ficha={ficha} />
-  // Solo un programa que lanzó una IA o lo que dejó de fondo: nadie trabaja, se espera (T-391, T-395).
+  // Solo un programa que lanzó una IA, lo que dejó de fondo o su turno: nadie trabaja, se espera (T-391, T-395, T-404).
   if (t.esperan.length > 0) return <SenalEspera esperan={t.esperan} />
   if (preguntas.sinResponder > 0) return <Cuenta n={preguntas.sinResponder} frenan={preguntas.frenan} />
   if (ficha) return <SenalSesion ficha={ficha} sinResponder={preguntas.sinResponder} />
@@ -436,7 +442,11 @@ export function EstadoPestana({
 function BarraTitulo() {
   const soloFichas = usarEstado((s) => s.fichas)
   const programas = usarEstado((s) => s.programas)
-  const fichas = useMemo(() => conEsperas(soloFichas, programas), [soloFichas, programas])
+  const encargos = usarEstado((s) => s.encargos)
+  const fichas = useMemo(
+    () => conEsperas(soloFichas, programas, turnosEsperados(encargos)),
+    [soloFichas, programas, encargos],
+  )
   const lista = usarEstado((s) => s.lista)
   const guardadas = usarEstado((s) => s.preferencias.pestanas)
   const seccion = usarEstado((s) => s.seccion)
@@ -455,9 +465,7 @@ function BarraTitulo() {
   // La sesión de la copia de un frente en paralelo (PA-7) no es un proyecto: se ve en el selector de su conversación.
   // La de la copia cuenta en la pestaña de su proyecto (R-195), que se abre aunque solo trabaje la copia.
   const sesiones = fichas
-    .map((f) =>
-      f.deProyecto && (f.estado === 'trabajando' || deFondoDe(f).length > 0) ? f.deProyecto : f.ruta,
-    )
+    .map((f) => (f.deProyecto && (f.estado === 'trabajando' || quedaEsperando(f)) ? f.deProyecto : f.ruta))
     .filter((r) => lista?.tipo !== 'lista' || tarjetaDe(lista, r))
   for (const r of [...sesiones, ...(abierto ? [abierto] : [])]) if (!rutas.includes(r)) rutas.push(r)
   /**

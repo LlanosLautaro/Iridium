@@ -1,6 +1,12 @@
 // Lo que la ventana muestra de un paso del avance solo que trabaja (frente En paralelo, PA-3, D-229 › 6): la tarjeta de
 // Inicio, su menú (Frenar el avance) y la cuenta de la cabecera.
-import { type AhoraEncargos, type EncargoVisto, ordenCorta } from './encargos-vista'
+import {
+  type AhoraEncargos,
+  type EncargoVisto,
+  ordenCorta,
+  type ResumenEncargos,
+  type TurnoEsperado,
+} from './encargos-vista'
 import { fondoCorto, tareaCorta } from './fondo'
 import type { Entrada, FichaSesion } from './puente'
 
@@ -28,15 +34,19 @@ export function trabajandoEn(ficha: FichaSesion | null, enParalelo: number): num
 export const deFondoDe = (f: FichaSesion | null): readonly string[] =>
   f && f.estado !== 'trabajando' ? (f.fondo ?? []) : []
 
+/** Con su turno terminado, no terminó del todo: espera lo que dejó de fondo (T-395) o un turno que pidió (T-404). */
+export const quedaEsperando = (f: FichaSesion | null): boolean =>
+  deFondoDe(f).length > 0 || (!!f?.turno && f.estado !== 'trabajando')
+
 /**
  * Las IA que trabajan en las copias en paralelo de un proyecto (D-254 › 2) y las que esperan lo que dejaron de fondo
- * (T-395): sus fichas. Con las de `conEsperas`, también los programas que esperan (`programa`), aunque los haya lanzado
+ * (T-395) o un turno (T-404): sus fichas. Con las de `conEsperas`, también los programas que esperan (`programa`), aunque los haya lanzado
  * el chat del proyecto.
  */
 export function copiasTrabajandoDe(fichas: readonly FichaSesion[], ruta: string): FichaSesion[] {
   const r = ruta.toLowerCase()
   return fichas.filter(
-    (f) => (f.estado === 'trabajando' || deFondoDe(f).length > 0) && f.deProyecto?.toLowerCase() === r,
+    (f) => (f.estado === 'trabajando' || quedaEsperando(f)) && f.deProyecto?.toLowerCase() === r,
   )
 }
 
@@ -49,8 +59,8 @@ export interface TrabajoEnProyecto {
   tuyas: number
   lineas: string[]
   /**
-   * Lo que se espera sin que nadie trabaje: los programas que corren sin su IA (T-391) y lo que una dejó de fondo
-   * (T-395). Una línea por cada una.
+   * Lo que se espera sin que nadie trabaje: los programas que corren sin su IA (T-391), lo que una dejó de fondo
+   * (T-395) y el turno que pidió (T-404). Una línea por cada una.
    */
   esperan: string[]
   /** Lo primero que se espera, corto, para la tarjeta; null si nada. */
@@ -77,6 +87,9 @@ export function trabajoEn(ficha: FichaSesion | null, copias: readonly FichaSesio
     } else if (fondo.length > 0) {
       esperan.push(`${esperaFondo(fondo)}${donde}`)
       espera ??= tareaCorta(fondo[0] ?? '')
+    } else if (f.turno && f.estado !== 'trabajando') {
+      esperan.push(`${f.turno}${donde}`)
+      espera ??= f.turno.replace(/^Espera /, '').replace(/^./, (l) => l.toLowerCase())
     } else if (a) {
       avances.push(a)
       lineas.push(`Avanzando sola: ${a}${donde}`)
@@ -151,7 +164,7 @@ export interface QuienTrabaja {
   enCopia: boolean
   /** Qué hace, si se sabe por su ficha; null: lo dice lo último de su conversación (`loQueHace`). */
   detalle: string | null
-  /** No escribe: espera un programa de un encargo (T-348) o lo que dejó de fondo (T-395). */
+  /** No escribe: espera un programa de un encargo (T-348), lo que dejó de fondo (T-395) o un turno (T-404). */
   espera: boolean
 }
 
@@ -164,11 +177,12 @@ export interface TrabajoDeProyecto {
 export function quienesTrabajan(
   fichas: readonly FichaSesion[],
   programas: readonly ProgramaEnMarcha[],
+  turnos: readonly TurnoEsperado[] = [],
 ): TrabajoDeProyecto[] {
   const porProyecto = new Map<string, TrabajoDeProyecto>()
-  for (const f of conEsperas(fichas, programas)) {
+  for (const f of conEsperas(fichas, programas, turnos)) {
     const fondo = deFondoDe(f)
-    if (f.estado !== 'trabajando' && fondo.length === 0) continue
+    if (f.estado !== 'trabajando' && !quedaEsperando(f)) continue
     const proyecto = f.deProyecto ?? f.ruta
     const clave = proyecto.toLowerCase()
     const enCopia = f.ruta.toLowerCase() !== clave
@@ -182,12 +196,14 @@ export function quienesTrabajan(
         ? esperaPrograma(f.programa)
         : fondo.length > 0
           ? esperaFondo(fondo)
-          : f.resumiendo
-            ? 'Resumiendo la conversación'
-            : avance
-              ? `Avanza sola: ${avance}`
-              : null,
-      espera: !!f.programa || fondo.length > 0,
+          : f.turno && f.estado !== 'trabajando'
+            ? f.turno
+            : f.resumiendo
+              ? 'Resumiendo la conversación'
+              : avance
+                ? `Avanza sola: ${avance}`
+                : null,
+      espera: !!f.programa || quedaEsperando(f),
     })
     porProyecto.set(clave, grupo)
   }
@@ -239,13 +255,43 @@ export function conProgramas(
   return todas
 }
 
+/** Los turnos que se esperan en todos los proyectos, de lo que la ventana sabe de sus encargos (T-404). */
+export const turnosEsperados = (encargos: readonly ResumenEncargos[]): TurnoEsperado[] =>
+  encargos.flatMap((r) => r.turnos ?? [])
+
+/**
+ * Las fichas con el turno que espera cada una (T-404). La que trabaja o ya espera un programa o lo de fondo queda como
+ * está: es una sola, y su chat dice eso primero. Sin ficha (al volver a abrir Iridium), se le arma una.
+ */
+function conTurnos(fichas: readonly FichaSesion[], turnos: readonly TurnoEsperado[]): FichaSesion[] {
+  const todas = [...fichas]
+  for (const t of turnos) {
+    const r = t.copia.toLowerCase()
+    const suyas = todas.filter((f) => f.ruta.toLowerCase() === r)
+    if (suyas.some((f) => f.estado === 'trabajando' || quedaEsperando(f))) continue
+    const suya = suyas[0]
+    if (suya) todas[todas.indexOf(suya)] = { ...suya, turno: t.espera }
+    else
+      todas.push({
+        ruta: t.copia,
+        estado: 'terminada',
+        preguntas: [],
+        motivo: null,
+        turno: t.espera,
+        ...(t.frente ? { deProyecto: t.proyecto, frente: t.frente } : {}),
+      })
+  }
+  return todas
+}
+
 /**
  * `conProgramas`, contando una sola vez a la que espera las dos cosas: el programa se suma a lo que dejó de fondo, como
- * lo dice su chat (T-395).
+ * lo dice su chat (T-395). Con `turnos`, también las que solo esperan su turno (T-404).
  */
 export function conEsperas(
   fichas: readonly FichaSesion[],
   programas: readonly ProgramaEnMarcha[],
+  turnos: readonly TurnoEsperado[] = [],
 ): FichaSesion[] {
   const suya = (p: ProgramaEnMarcha, f: FichaSesion) =>
     deFondoDe(f).length > 0 && f.ruta.toLowerCase() === p.copia.toLowerCase()
@@ -253,10 +299,11 @@ export function conEsperas(
     const ordenes = programas.filter((p) => suya(p, f)).map((p) => p.orden)
     return ordenes.length > 0 ? { ...f, fondo: [...(f.fondo ?? []), ...ordenes] } : f
   })
-  return conProgramas(
+  const conSusProgramas = conProgramas(
     juntas,
     programas.filter((p) => !fichas.some((f) => suya(p, f))),
   )
+  return conTurnos(conSusProgramas, turnos)
 }
 
 /** Un encargo en marcha que solo espera: tampoco trabaja la parte en la que está (T-395, T-396). */

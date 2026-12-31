@@ -516,7 +516,7 @@ export class Encargos {
   async resumen(): Promise<ResumenEncargos[]> {
     await this.iniciar()
     const d = await this.leer()
-    if (d.encargos.every(terminado) && !d.frenadas?.length) return []
+    if (d.encargos.every(terminado) && !d.frenadas?.length && !d.pedidosChat.length) return []
     return resumir(d, await this.d.proyectos(), await this.situacionVista(d), this.ahora())
   }
 

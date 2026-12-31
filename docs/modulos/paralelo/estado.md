@@ -218,6 +218,15 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-404 — La pestaña del proyecto dice si espera turno (2026-12-31, E-171)
+Los criterios, los del encargo:
+- Si lo único que espera una IA de un proyecto es la carpeta que tiene el chat del proyecto, la pestaña del proyecto (arriba), su tarjeta de Inicio y la barra de abajo dicen que espera, aunque el proyecto tenga preguntas sin responder y un turno terminado sin ver.
+- Lo mismo si lo que espera son las pruebas que tiene otro proyecto.
+- Qué espera se dice con las mismas palabras que en su pestaña del chat (al pasar el mouse o en la lista de la barra).
+- Cuando el turno llega, los tres dejan de decirlo solos.
+- Si otra IA del proyecto trabaja, la pestaña del proyecto dice «Trabajando», no «Esperando».
+- Un encargo en la cola que todavía no empezó no hace que el proyecto diga «Esperando».
+
 ### T-399 — Trabajar y esperar, siempre a la vista en las pestañas (2026-12-30, E-152)
 Los criterios, los del encargo, escritos antes de construir:
 - Una pestaña del chat cuya IA trabaja lleva la ruedita verde aunque tenga algo sin leer.

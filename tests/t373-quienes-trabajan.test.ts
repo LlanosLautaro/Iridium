@@ -9,6 +9,7 @@ import {
   textoEsperaPrograma,
   textoQuienes,
   trabajoEn,
+  turnosEsperados,
 } from '../src/compartido/avanzando'
 import type { AhoraEncargos, EncargoVisto } from '../src/compartido/encargos-vista'
 import type { FichaSesion } from '../src/compartido/puente'
@@ -171,5 +172,76 @@ describe('lo que una IA dejó de fondo se espera en todos lados (T-395)', () => 
       ['espera', detalle],
     ])
     expect(escribe?.partes.map((p) => p.estado)).toEqual(['hecha', 'anda'])
+  })
+})
+
+describe('la que solo espera su turno se dice en todos lados (T-404)', () => {
+  const turno = (copia: string, frente: string | null, espera: string) => ({
+    proyecto: ALFA,
+    copia,
+    frente,
+    espera,
+  })
+  const quieta = ficha(MAPA, { estado: 'terminada', deProyecto: ALFA, frente: 'mapa' })
+  const RECURSOS = [
+    ['la carpeta', 'Espera la carpeta: la tiene el chat del proyecto'],
+    ['el motor', 'Espera el motor: lo tiene «Lo de armas»'],
+    ['las pruebas', 'Espera las pruebas: las tiene «Lo de armas»'],
+  ] as const
+
+  it.each(RECURSOS)('%s: la pestaña, la tarjeta y la barra, con las palabras de su chat', (_, espera) => {
+    const turnos = [turno(MAPA, 'mapa', espera)]
+    // Con su ficha terminada, y sin ficha, como al volver a abrir Iridium.
+    for (const fichas of [[quieta], []]) {
+      const t = trabajoEn(null, copiasTrabajandoDe(conEsperas(fichas, [], turnos), ALFA))
+      expect(t).toMatchObject({
+        tuyas: 0,
+        lineas: [],
+        esperan: [`${espera} (en paralelo: mapa)`],
+        espera: espera.replace('Espera ', ''),
+      })
+      const g = quienesTrabajan(fichas, [], turnos)
+      expect(g[0]?.quienes.map((q) => [q.ruta, q.frente, q.espera, q.detalle])).toEqual([
+        [MAPA, 'mapa', true, espera],
+      ])
+      expect(textoQuienes(g)).toBe('1 esperando')
+    }
+  })
+
+  it('al llegar el turno, nadie espera', () => {
+    expect(copiasTrabajandoDe(conEsperas([quieta], [], []), ALFA)).toEqual([])
+    expect(quienesTrabajan([quieta], [], [])).toEqual([])
+  })
+
+  it('otra IA trabajando gana, y la que escribe no espera', () => {
+    const turnos = [turno(MAPA, 'mapa', RECURSOS[0][1])]
+    const armas = ficha(ARMAS, { deProyecto: ALFA, frente: 'armas' })
+    const t = trabajoEn(null, copiasTrabajandoDe(conEsperas([armas, quieta], [], turnos), ALFA))
+    expect(t.tuyas).toBe(1)
+    expect(t.esperan).toHaveLength(1)
+    expect(textoQuienes(quienesTrabajan([armas, quieta], [], turnos))).toBe('1 IA trabajando y 1 esperando')
+    expect(textoQuienes(quienesTrabajan([{ ...quieta, estado: 'trabajando' }], [], turnos))).toBe(
+      '1 IA trabajando',
+    )
+  })
+
+  it('con un programa o algo de fondo además, es una sola', () => {
+    const turnos = [turno(MAPA, 'mapa', RECURSOS[0][1])]
+    expect(quienesTrabajan([quieta], [programa(MAPA, 'mapa')], turnos)[0]?.quienes).toHaveLength(1)
+    const g = quienesTrabajan([{ ...quieta, fondo: ['Pruebas'] }], [], turnos)
+    expect(g[0]?.quienes.map((q) => q.detalle)).toEqual(['Espera lo que dejó de fondo · Pruebas'])
+  })
+
+  it('el chat del proyecto también puede esperar su turno', () => {
+    const turnos = [turno(ALFA, null, RECURSOS[2][1])]
+    const [suya] = conEsperas([ficha(ALFA, { estado: 'terminada' })], [], turnos)
+    expect(trabajoEn(suya ?? null, []).esperan).toEqual([`${RECURSOS[2][1]} (chat del proyecto)`])
+    expect(quienesTrabajan([], [], turnos)[0]?.quienes[0]).toMatchObject({ ruta: ALFA, enCopia: false })
+  })
+
+  it('junta los turnos de todos los proyectos', () => {
+    const r = { proyecto: ALFA, trabajando: 0, esperan: 1, necesitan: 0, frenada: false }
+    const uno = turno(MAPA, 'mapa', RECURSOS[1][1])
+    expect(turnosEsperados([r, { ...r, turnos: [uno] }])).toEqual([uno])
   })
 })

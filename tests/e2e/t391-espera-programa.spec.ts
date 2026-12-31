@@ -109,12 +109,14 @@ test.beforeEach(async () => {
       await writeFile(join(raiz, nombre, ruta), texto)
     }
   }
-  const alfa = join(raiz, 'Alfa')
-  git(alfa, 'init', '-b', 'dev')
-  git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
-  git(alfa, 'config', 'user.name', 'Prueba')
-  git(alfa, 'add', '-A')
-  git(alfa, 'commit', '-m', 'primero')
+  for (const nombre of ['Alfa', 'Beta']) {
+    const en = join(raiz, nombre)
+    git(en, 'init', '-b', 'dev')
+    git(en, 'config', 'user.email', 'prueba@ejemplo.com')
+    git(en, 'config', 'user.name', 'Prueba')
+    git(en, 'add', '-A')
+    git(en, 'commit', '-m', 'primero')
+  }
   await writeFile(
     join(datos, 'config.json'),
     JSON.stringify({ version: 1, raiz, mascota: { de: 'iridium', id: 'brote' } }),
@@ -144,16 +146,16 @@ type Guardado = { encargos: { copia?: string; titulo: string }[]; programas: { t
 const guardado = async () => (await leerJson('encargos.json')) as Guardado
 const alfa = () => join(raiz, 'Alfa')
 
-/** Prende los encargos en Alfa y entra. */
-async function prender(win: Page) {
-  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible({ timeout: 30_000 })
-  await (await menu(win, 'Alfa')).click()
-  await expect(win.getByText(/Alfa trabaja por encargos/)).toBeVisible()
+/** Prende los encargos en un proyecto. */
+async function prender(win: Page, nombre = 'Alfa') {
+  await expect(win.locator('.tarjeta', { hasText: nombre })).toBeVisible({ timeout: 30_000 })
+  await (await menu(win, nombre)).click()
+  await expect(win.getByText(new RegExp(`${nombre} trabaja por encargos`))).toBeVisible()
 }
 
 /** Deja un encargo y espera su copia y que su IA de mentira termine el turno. */
-async function dejar(app: ElectronApplication, frente: string): Promise<string> {
-  await usar(app, alfa(), 'encargo', {
+async function dejar(app: ElectronApplication, frente: string, proyecto = alfa()): Promise<string> {
+  await usar(app, proyecto, 'encargo', {
     frente,
     titulo: `Lo de ${frente}`,
     lograr: 'Que ande',
@@ -447,6 +449,74 @@ test('el que espera su turno dice cuál y quién lo tiene', async () => {
     await expect(partes.locator('svg.gira')).toHaveCount(0)
     await win.locator('.mapa-int').screenshot({ path: `test-results/t396-turno-${nombre}.png` })
   }
+  await cerrar(win)
+})
+
+/** Una pregunta sin responder en Alfa: la pestaña la cuenta si nada trabaja ni espera. */
+async function conPregunta() {
+  await writeFile(
+    join(alfa(), 'docs/estado.md'),
+    ESTADO.replace('(ninguna)', '### Q-1 — ¿Rojo o azul?\n**Tipo:** consulta\n¿Cuál prefieres?'),
+  )
+  git(alfa(), 'commit', '-am', 'una pregunta')
+}
+
+/** La pestaña del proyecto, la tarjeta y la barra de abajo dicen que Mapa espera ese turno. */
+async function todosEsperan(win: Page, que: string, captura: string) {
+  const tarjeta = win.locator('.tarjeta', { hasText: 'Alfa' })
+  const proy = win.locator('.proy', { hasText: 'Alfa' })
+  await expect(proy.locator('.senal')).toHaveText('Esperando', { timeout: 40_000 })
+  await expect(proy.locator('.senal')).toHaveAttribute('title', `Espera ${que} (en paralelo: mapa)`)
+  await expect(tarjeta).toContainText(`Esperando · ${que}`)
+  // Una sola vez: el pie de los encargos no lo repite.
+  await expect(tarjeta).not.toContainText(/encargos? espera/)
+  await win.locator('.trabajando-barra button').first().click()
+  await expect(win.locator('.trabajando-barra')).toContainText('esperando')
+  await expect(win.getByRole('menuitem', { name: /Mapa/ })).toContainText(`Espera ${que}`)
+  await win.screenshot({ path: `test-results/${captura}.png` })
+  await win.keyboard.press('Escape')
+}
+
+test('la pestaña del proyecto, la tarjeta y la barra dicen que un frente espera la carpeta (T-404)', async () => {
+  test.setTimeout(150_000)
+  await conPregunta()
+  const { app, win } = await abrir()
+  await prender(win)
+  const mapa = await dejar(app, 'mapa')
+  const proy = win.locator('.proy', { hasText: 'Alfa' })
+  // Con su turno terminado y nada pedido, manda la pregunta.
+  await expect(proy).toContainText('1', { timeout: 40_000 })
+  await expect(proy).not.toContainText('Esperando')
+  await usar(app, alfa(), 'turno', { accion: 'pedir' })
+  void usar(app, mapa, 'turno', { accion: 'pedir' }).catch(() => '')
+  const que = 'la carpeta: la tiene el chat del proyecto'
+  await todosEsperan(win, que, 't404-carpeta')
+  // Con las palabras de su pestaña del chat.
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  await expect(pestana(win, 'Mapa')).toHaveAttribute('aria-label', new RegExp(`espera ${que}`))
+  // Llega el turno: deja de decirlo solo.
+  await usar(app, alfa(), 'turno', { accion: 'soltar' })
+  await expect(proy).not.toContainText('Esperando', { timeout: 30_000 })
+  await win.screenshot({ path: 'test-results/t404-llego.png' })
+  await cerrar(win)
+})
+
+test('un frente que espera las pruebas que tiene otro proyecto también se dice (T-404)', async () => {
+  test.setTimeout(180_000)
+  await conPregunta()
+  const { app, win } = await abrir()
+  await prender(win)
+  await prender(win, 'Beta')
+  const mapa = await dejar(app, 'mapa')
+  const armas = await dejar(app, 'armas', join(raiz, 'Beta'))
+  corre(app, armas, 'ping -n 45 127.0.0.1')
+  await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
+  corre(app, mapa, 'ping -n 3 127.0.0.1')
+  await todosEsperan(win, 'las pruebas: las tiene «Lo de armas»', 't404-pruebas')
+  // Le toca, corre lo suyo y queda la pregunta.
+  const proy = win.locator('.proy', { hasText: 'Alfa' })
+  await expect(proy.locator('[title*="las pruebas"]')).toHaveCount(0, { timeout: 60_000 })
+  await expect(proy).not.toContainText(/Esperando|Trabajando/, { timeout: 60_000 })
   await cerrar(win)
 })
 

@@ -896,6 +896,16 @@ export function queEspera(d: DatosEncargos, id: string, s: Situacion): string | 
   return null
 }
 
+/** Lo mismo del chat de un proyecto, que no tiene encargo: el turno que pidió; null si no pidió ninguno (T-404). */
+export function queEsperaElChat(d: DatosEncargos, proyecto: string, s: Situacion): string | null {
+  const q: Quien = { proyecto, encargo: 'chat' }
+  const p = pedidoDe(d, q)
+  return p ? (trabaDelPedido(d, q, p, s) ?? SIGUE_YA) : null
+}
+
+/** Pidió un turno y ya nada lo traba: se le da en la próxima vuelta. */
+export const SIGUE_YA = 'Sigue en un momento'
+
 /** Lo que espera ese encargo por la papelera llena; null si no es eso, o si igual frenaste la cola. */
 export const sinPapelera = (d: DatosEncargos, e: Encargo): PapeleraSinLugar | null =>
   estaFrenada(d, e.proyecto) ? null : (e.pide?.papelera ?? null)

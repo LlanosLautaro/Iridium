@@ -231,6 +231,41 @@ describe('la tarjeta de Inicio', () => {
     expect(pieDeEncargos(r)?.texto).toBe('1 te necesita')
     expect(de(SIN_ENCARGOS)).toBeUndefined()
   })
+  it('dice qué IA espera un turno y cuál, y no la que está en la cola sin empezar (T-404)', () => {
+    const de = (x: DatosEncargos, y = s()) => resumir(x, [P], y, T0)[0]?.turnos
+    expect(de(dos())).toBeUndefined()
+    // El chat del proyecto tiene la carpeta y E-1 la pide.
+    const chat = { proyecto: P, encargo: 'chat' }
+    const uno = { proyecto: P, encargo: 'E-1' }
+    const conChat: DatosEncargos = {
+      ...dos(),
+      turnos: [{ que: 'carpeta', ...chat, desde: T0, paso: 'dado' }],
+    }
+    const d = bien(pedir(conChat, uno, ['carpeta'], T0 + 3 * MIN))
+    const espera = 'Espera la carpeta: la tiene el chat del proyecto'
+    expect(de(d)).toEqual([{ proyecto: P, copia: 'D:/c/armas', frente: 'armas', espera }])
+    // Lo mismo que dice su pestaña del chat.
+    expect(verAhora(d, P, s(), T0).cola.find((e) => e.id === 'E-1')?.espera).toBe(espera)
+    expect(de(ponerFrenada(d, P, true))).toBeUndefined()
+    expect(de({ ...d, turnos: [] })?.[0]?.espera).toBe('Sigue en un momento')
+    // La tarjeta ya lo dice con «Esperando»: el pie cuenta solo a los demás.
+    const r = resumir(d, [P], s(), T0)[0]
+    expect(pieDeEncargos(r)?.texto).toBe('2 encargos esperan')
+    expect(pieDeEncargos(r, 1)?.texto).toBe('1 espera')
+    expect(pieDeEncargos(r && { ...r, esperan: 1 }, 1)).toBeNull()
+    // El chat, aunque no haya otro encargo.
+    const soloChat = bien(
+      pedir(
+        { ...SIN_ENCARGOS, turnos: [{ que: 'carpeta', ...uno, desde: T0, paso: 'dado' }] },
+        chat,
+        ['carpeta'],
+        T0,
+      ),
+    )
+    expect(de(soloChat)).toMatchObject([
+      { copia: P, frente: null, espera: expect.stringMatching(/^Espera la carpeta/) },
+    ])
+  })
   it('hace cuánto', () => {
     expect([0, 6, 60, 125, 24 * 60, 72 * 60].map((m) => haceCuanto(T0, T0 + m * MIN))).toEqual([
       'recién',
