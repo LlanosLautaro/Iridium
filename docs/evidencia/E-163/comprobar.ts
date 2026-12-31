@@ -1,7 +1,8 @@
 // E-163: comprueba con la app armada lo que la auditoría dice de los cuadros y de los mensajes de error. Escondida, con
 // el motor falso y proyectos propios. Uso, desde la raíz: node --experimental-strip-types docs/evidencia/E-163/comprobar.ts [salida.json]
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
@@ -77,10 +78,10 @@ async function mirar(win: Page, abrir: () => Promise<unknown>) {
 }
 
 const resultado: Record<string, unknown> = {}
-const terminar = alTerminar(() => {
+const terminar = alTerminar(async () => {
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(resultado, null, 1)}\n`)
   try {
-    rmSync(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
+    await rm(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
   } catch {
     console.error(`Quedó sin borrar: ${base}`)
   }

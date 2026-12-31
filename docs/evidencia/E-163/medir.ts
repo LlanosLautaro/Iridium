@@ -5,7 +5,8 @@
 // Cuenta también, con lo que trae React para sus herramientas, cuántos componentes se redibujan, y cuántos pedidos
 // cruzan entre la ventana y el proceso principal y cuánto pesan.
 import { execFile } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -293,10 +294,10 @@ const memoria = async (app: ElectronApplication, win: Page) => {
   return { mb, porProceso, principalMB, ventanaMB: Math.round((m.JSHeapUsedSize ?? 0) / 1048576), nodos: m.Nodes, oyentes: m.JSEventListeners }
 }
 
-const terminar = alTerminar(() => {
+const terminar = alTerminar(async () => {
   if (salida) writeFileSync(salida, `${JSON.stringify(resultado, null, 1)}\n`)
   try {
-    rmSync(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
+    await rm(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
   } catch {
     console.error(`Quedó sin borrar: ${base}`)
   }
