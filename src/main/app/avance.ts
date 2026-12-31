@@ -1235,7 +1235,9 @@ export class AvanceSolo {
           enCopia: true,
           copiaAbierta: c.carpeta,
           pedido:
-            c.probar === undefined ? pedidoJuntarChoca(c.archivos, c.base) : pedidoProbarJunto(c.archivos),
+            c.probar === undefined
+              ? pedidoJuntarChoca(c.archivos, c.base, c.repetidos)
+              : pedidoProbarJunto(c.archivos),
         }
       })
     const quietaDe = (p: PasoSolo): string | undefined =>

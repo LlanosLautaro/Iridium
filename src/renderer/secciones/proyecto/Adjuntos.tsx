@@ -142,7 +142,7 @@ export function FichasCompositor({
   const fotos = adjuntos.flatMap((a) => (a.tipo === 'foto' ? [a.ruta] : []))
   const fila = useRef<HTMLDivElement>(null)
   return (
-    <div className="fichas" ref={fila}>
+    <div className="fichas fichas-compositor" ref={fila}>
       {antes}
       {adjuntos.map((a, i) =>
         a.tipo === 'pegado' ? (

@@ -371,9 +371,11 @@
 | D-456 | 2026-12-30 | Biblioteca | PL-I25 | Dos entradas de la Biblioteca se parecen por todo lo que dicen su título y su resumen, no por el título solo | vigente |
 | D-457 | 2026-12-30 | Preguntas | 10 | Una pregunta se arma con piezas de una colección compartida en la Biblioteca, y lo que hay que mirar se ve en ella | vigente |
 | D-458 | 2026-12-30 | En paralelo | PA-I21 | Lo que Iridium podría hacer solo se pregunta en el chat, sin pantalla propia | vigente |
+| D-463 | 2026-12-31 | Biblioteca | PL-I31 | Los estilos de la Biblioteca se mencionan en el chat como referencia, no se piden | vigente |
 | D-459 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 | D-461 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 | D-464 | 2026-12-31 | En paralelo | 10 (T-387) | Entregar una carpeta suma y cambia; se borra solo lo que se nombra, y lo que se arma en el proyecto se dice aparte | vigente |
+| D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 
 ---
 
@@ -8184,6 +8186,24 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Se descarta el paso de verla en Iridium de PA-I21. Que Iridium reparta solo de esa lista sigue igual y no espera nada.
 
+## D-463 — Los estilos de la Biblioteca se mencionan en el chat como referencia, no se piden
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I31
+- **Estado:** vigente
+
+**Contexto:** La UX preveía «Usar en un proyecto» (BI-3): elegir un estilo dejaba citado el pedido de usarlo. Al aprobar T-318 el usuario lo cambió: «no es tan forzoso como obligar a usar un estilo, pueden simplemente mencionarse en el chat uno o varios de ellos y la IA simplemente los tiene ahí a su alcance».
+
+**Opciones consideradas:**
+1. Usar en un proyecto, un pedido con un solo estilo: directo, pero obliga y no deja comparar
+2. Mencionar uno o varios, cada uno como una cita aparte (elegida): el usuario escribe alrededor lo que quiera, y saca uno sin tocar los otros
+
+**Decisión:** Un estilo o un movimiento se ve en grande y desde ahí se menciona. Dentro de un proyecto va a su chat; desde el inicio se elige el proyecto, y puede ser más de uno, sin salir de la Biblioteca. Cada mención es una cita con la misma pieza de Citar, sin enviar (D-196). Su texto dice cuál es, qué es y dónde leerlo, y que es solo una mención: nunca pide ni ordena usarlo.
+
+**Motivo:** Lo pidió el usuario: la IA los tiene a mano y qué hacer con ellos sale de lo que él escriba.
+
+**Consecuencias:** Una prueba cuida que el texto de una mención no lleve una orden. Citar una entrada entera sigue igual: ahí sí se pide leerla, porque se quiere hablar de ella. Un catálogo nuevo con muestras vivas trae la mención sin nada más.
 ## D-459 — La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana
 
 - **Fecha:** 2026-12-30
@@ -8243,3 +8263,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Que falte un archivo en la copia es lo normal, porque nadie trae 7 GB para cambiar uno, así que no puede significar «bórralo». Y guardar lo que no se toca llenaba la papelera sin proteger nada.
 
 **Consecuencias:** Lo que un frente cambie a mano o con el motor en una carpeta que entrega, y no venga de su copia, ya no queda guardado antes: para eso se nombra en `cambia`, que se sigue guardando entero. De lo que va en `arma` no hay vuelta atrás, así que ahí va solo lo que se vuelve a armar. Dos encargos que arman lo mismo van de a uno.
+
+## D-465 — Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-385
+- **Estado:** vigente
+
+**Contexto:** `decisiones.md` y `trabajo.md` se juntan sumando (D-254). Con final de línea de Windows en un lado y de Unix en el otro, ninguna línea coincidía y la lista quedaba entera dos veces, sin que nada lo frenara.
+
+**Opciones consideradas:**
+1. Fijar el final de línea del proyecto o la configuración de su git: cambia archivos del usuario que nadie pidió tocar
+2. Pedirle a git que ignore el final de línea en todo el merge: alcanza a los demás archivos y deja la lista con los dos finales mezclados
+3. Unir Iridium esos dos documentos, y revisar los códigos siempre: es más código, pero no toca nada más
+
+**Decisión:** Cuando los dos lados cambiaron uno de esos documentos, Iridium lo une sin mirar el final de línea, deja el que usa el proyecto y pone entero lo que agregó cada lado, porque git mezclaba los textos de dos decisiones con renglones iguales. Antes de traer lo del proyecto a la copia y antes de llevar la copia al proyecto, cuenta los códigos: si alguno quedaría repetido más veces que antes, no junta nada, nombra los códigos y le dice a la IA de la copia cómo seguir. Un merge a mano también se revisa al entrar.
+
+**Motivo:** Una lista repetida no choca para git, así que entra callada y después cuesta separarla. Frenarla antes deja el arreglo en la copia, donde está quien sabe qué escribió.
+
+**Consecuencias:** Dos IA que usaron el mismo número para cosas distintas ya no se juntan hasta que una lo cambie: antes entraba y lo marcaba el control. Si se suma otro documento a los que se juntan sumando, hay que decir cómo se cuentan sus códigos. Los merges a mano que Iridium pide llevan `-Xignore-cr-at-eol`.

@@ -684,6 +684,7 @@ describe('`Plugins` con un proyecto de verdad', { timeout: 30_000 }, () => {
         },
         visible: () => {},
         dormir: () => {},
+        estaDespierto: () => true,
         recargar: () => false,
         adoptar: () => {},
       },

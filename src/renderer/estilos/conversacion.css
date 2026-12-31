@@ -468,6 +468,13 @@
 .compositor:focus-within {
   border-color: var(--borde-control);
 }
+/* Con muchas citas o adjuntos se deslizan (T-318): el cuadro y Enviar siguen en la ventana. La barra va en el margen. */
+.fichas-compositor {
+  flex: none;
+  max-height: 26vh;
+  margin-right: calc(-1 * var(--esp-2));
+  overflow-y: auto;
+}
 .compositor textarea {
   resize: none;
   border: 0;
