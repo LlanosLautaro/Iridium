@@ -1,6 +1,7 @@
 // El puente entre la ventana y el proceso principal (05-arquitectura.md › Componentes): una lista cerrada de
 // pedidos y eventos. Los tipos los ven los dos lados; lo que llega desde la ventana se valida en `main/ipc/`.
 
+import type { VersionQueNoSalio } from './actualizar'
 import type { AdjuntoPedido, AdjuntoVista } from './adjuntos'
 import type { AgenteTrabajo } from './agentes'
 import type { AnchosConversacion } from './ancho-conversacion'
@@ -2005,6 +2006,9 @@ export const CANALES = {
   versionNuevaCambio: 'app:version-nueva-cambio',
   reiniciarAhora: 'app:reiniciar-ahora',
   zoom: 'ventana:zoom',
+  noSalio: 'app:no-salio',
+  noSalioCambio: 'app:no-salio-cambio',
+  noSalioVisto: 'app:no-salio-visto',
   sinArmar: 'app:sin-armar',
   sinArmarCambio: 'app:sin-armar-cambio',
   turnoPc: 'pc:turno',
@@ -2345,6 +2349,11 @@ export interface ApiIridium {
   reiniciarAhora(): Promise<void>
   /** Ctrl+= / Ctrl+- / Ctrl+0 (Defecto 17): agranda (1), achica (-1) o vuelve al tamaño normal (0); se recuerda. */
   zoom(paso: 1 | -1 | 0): Promise<void>
+  /** La versión que no pudo salir a GitHub y todavía no se vio (T-412); null si no hay nada que avisar. */
+  noSalio(): Promise<VersionQueNoSalio | null>
+  alCambiarNoSalio(escuchar: (v: VersionQueNoSalio | null) => void): () => void
+  /** Se cerró su aviso: no vuelve para esa versión. */
+  noSalioVisto(version: string): Promise<void>
   /** Los cambios sin armar (CO-I6); null en desarrollo, donde no hay app de uso diario. */
   sinArmar(): Promise<SinArmar | null>
   alCambiarSinArmar(escuchar: (s: SinArmar) => void): () => void

@@ -2143,8 +2143,9 @@ Pedido del usuario en la Revisión: el ícono de la Biblioteca también en la ba
 Hecho el 2026-12-27: dentro de cualquier proyecto, el ícono de la Biblioteca está justo encima de Ajustes. Se abre sin salir del proyecto, con su conversación al lado; «Citar» deja ahí la entrada que miras, sin enviarla, y al volver sigues donde estabas. Informe: `evidencia/T-383.md`.
 
 ## T-384 — Sumar a la biblioteca una guía de historias de referencia
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
+Estado: hecho · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
 Un proyecto de juego investigó cómo cuentan su mundo y su historia Fallout 4, los STALKER, los Metro, Chernobylite, Green Hell y otras obras. Quedó una guía general, que no nombra al juego: una ficha por obra con sus fuentes, una tabla que las compara y los pasos para armar una historia, de la premisa al papel sobre una mesa. Otra IA comprobó las citas. Avisa que cuenta los finales. Sirve para cualquier juego con historia: conviene sumarla a la biblioteca, en lo de juegos. El archivo es la guía «historias de referencia» de la carpeta de investigación del proyecto que hace este pedido.
+Hecho el 2026-12-31: la Biblioteca tiene una página nueva, «Mundos arruinados: quince historias comparadas»: una ficha por obra (qué pasó, quién eres, el misterio, la vuelta, los finales y qué se criticó), una tabla que las compara y qué ficha mirar según lo que buscas. Avisa arriba que cuenta los finales. Los pasos para armar una historia ya estaban en otra página de la Biblioteca y se enlazan. Informe: `evidencia/T-384.md`.
 
 ## T-385 — Al juntar copias no se dupliquen las listas
 Estado: hecho · Idea: pedido · Fecha: 2026-12-27 · Frente: En paralelo
@@ -2281,8 +2282,9 @@ Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-356
 Si un plugin con vista propia no carga (un error en su código), guardar el arreglo no quita el cartel ni lo vuelve a montar: hay que tocar Reintentar. Lo vio el evaluador de T-356. Leído en el código: al cambiar su carpeta, Iridium solo vuelve a montar la vista si la página estaba despierta, y una que no cargó ya está cerrada (`Plugins.revisar`, `recargar`).
 
 ## T-412 — Las versiones de Iridium no salen a GitHub
-Estado: en curso · Frente: Compartir · Fecha: 2026-12-31 · Origen: Q-592
+Estado: hecho · Frente: Compartir · Fecha: 2026-12-31 · Origen: Q-592
 Urgente. Desde el 2026-12-27 ninguna versión sube: la última en GitHub es la 1.19.13, y tu otra PC no puede tener nada posterior. El repaso de `tools/publicar.ts` frena siempre por cuatro guías de la Biblioteca (`estudio-de-juegos`, `graficos`, `ia-de-personajes` y `mundos`): toma palabras comunes de su texto por nombres de otros proyectos. Nada lo avisa: solo queda en `release/publicar.log`. Hay que hacer que una palabra común no frene (el repaso de la Biblioteca ya lo resuelve con sus palabras de siempre), con su prueba, y que Iridium avise cuando una versión no pudo salir. Sin esto las otras PC no reciben Publicar ni la Biblioteca publicada, aunque la publiques.
+Hecho el 2026-12-31: una palabra común ya no frena una versión, y un nombre de proyecto de verdad la sigue frenando. También se arregló otro freno que venía después, por el mensaje de la versión. Si una versión no puede salir, Iridium te avisa una vez, con el motivo y qué hacer, y el aviso se va cuando una sale. Un ensayo completo, sin subir nada, terminó bien (`evidencia/T-412.md`). La primera de verdad sale sola unos minutos después de que Iridium se actualice.
 ## T-413 — Al juntar dos PC, sin listas duplicadas
 Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-385
 T-385 arregló las listas que quedaban dos veces al juntar la copia de un frente (D-465). Al juntar con GitHub lo de dos PC (`src/main/infra/sincronia.ts`), `trabajo.md` y `decisiones.md` se siguen uniendo con el `merge=union` de git, sin igualar el final de línea ni frenar los códigos repetidos. Leído en el código, sin reproducirlo: si una PC guarda con el final de línea de Windows y la otra con el de Unix, podría pasar lo mismo. Haría falta reproducirlo y, si pasa, usar ahí la misma unión.

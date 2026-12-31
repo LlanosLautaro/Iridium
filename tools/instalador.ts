@@ -1,7 +1,7 @@
 // El instalador de Iridium (D-171, modulos/compartir/diseno-tecnico.md › Iridium instalado): se arma desde una app ya
 // armada (la carpeta `win-unpacked`), sin volver a compilar. Lleva la última Biblioteca publicada desde esta PC
 // (PL-I30, D-430) en lugar de la que trae la app. Lo usan `tools/publicar.ts` y `tools/probar-instalador.ts`.
-import { execFileSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { cp, readdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -91,7 +91,7 @@ export async function armarInstalador(o: {
   if (biblioteca) await ponerEnLaApp(join(copia, 'resources', 'biblioteca'), biblioteca)
   const version = o.version ?? versionDeApp(copia)
   const cli = join(import.meta.dirname, '..', 'node_modules', 'electron-builder', 'cli.js')
-  execFileSync(
+  const r = spawnSync(
     process.execPath,
     [
       cli,
@@ -109,8 +109,18 @@ export async function armarInstalador(o: {
       ...(o.nombre ? [`-c.extraMetadata.name=${o.nombre}`] : []),
       ...(o.config ?? []),
     ],
-    { cwd: join(import.meta.dirname, '..'), stdio: ['ignore', 'pipe', 'inherit'] },
+    {
+      cwd: join(import.meta.dirname, '..'),
+      stdio: ['ignore', 'pipe', 'inherit'],
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    },
   )
+  // Lo que dice electron-builder va por la salida común: sin esto, un armado que falla no dejaba el motivo (T-412).
+  if (r.status !== 0)
+    throw new Error(
+      `electron-builder no pudo armar el instalador (${r.error?.message ?? r.status}):\n${(r.stdout ?? '').split('\n').slice(-25).join('\n')}`,
+    )
   const exe = join(salida, `Iridium-Setup-${version}.exe`)
   const latest = join(salida, 'latest.yml')
   await writeFile(latest, completarLatest(await readFile(latest, 'utf8'), o.commit, o.mensaje))
