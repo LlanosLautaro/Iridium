@@ -2074,6 +2074,7 @@ El mismo día (PL-I26, E-87) la lista se pone al día sola cuando una IA cambia 
 El 2026-12-30 (PL-I29, E-112) la sección muestra los cambios y las versiones de cada entrada, y todo se deshace. Falta el zip con Publicar (E-113).
 El mismo día (PL-I30, E-113) quedó Publicar: con tu clic la biblioteca sale a internet y las demás copias se ponen al día solas. Falta tu primer Publicar (Q-592) y, después, sacar del repositorio las entradas que trae la app.
 Tu primer Publicar, hecho el 2026-12-30 (Q-592), también en tu otra PC. Queda sacar del repositorio las entradas que trae la app.
+El 2026-12-31 (PL-I32, E-167) se vio que en GitHub la Biblioteca no está, así que las entradas no se sacaron: espera que publiques (Q-595). Todo lo que estaba solo en el repositorio ya está en tu Biblioteca.
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
 Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
@@ -2270,6 +2271,9 @@ Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-391
 Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-356
 Si un plugin con vista propia no carga (un error en su código), guardar el arreglo no quita el cartel ni lo vuelve a montar: hay que tocar Reintentar. Lo vio el evaluador de T-356. Leído en el código: al cambiar su carpeta, Iridium solo vuelve a montar la vista si la página estaba despierta, y una que no cargó ya está cerrada (`Plugins.revisar`, `recargar`).
 
+## T-412 — Las versiones de Iridium no salen a GitHub
+Estado: pendiente · Fecha: 2026-12-31 · Origen: Q-592 · Tamaño: chico, sola
+Urgente. Desde el 2026-12-27 ninguna versión sube: la última en GitHub es la 1.19.13, y tu otra PC no puede tener nada posterior. El repaso de `tools/publicar.ts` frena siempre por cuatro guías de la Biblioteca (`estudio-de-juegos`, `graficos`, `ia-de-personajes` y `mundos`): toma palabras comunes de su texto por nombres de otros proyectos. Nada lo avisa: solo queda en `release/publicar.log`. Hay que hacer que una palabra común no frene (el repaso de la Biblioteca ya lo resuelve con sus palabras de siempre), con su prueba, y que Iridium avise cuando una versión no pudo salir. Sin esto las otras PC no reciben Publicar ni la Biblioteca publicada, aunque la publiques.
 ## T-413 — Al juntar dos PC, sin listas duplicadas
 Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-385
 T-385 arregló las listas que quedaban dos veces al juntar la copia de un frente (D-465). Al juntar con GitHub lo de dos PC (`src/main/infra/sincronia.ts`), `trabajo.md` y `decisiones.md` se siguen uniendo con el `merge=union` de git, sin igualar el final de línea ni frenar los códigos repetidos. Leído en el código, sin reproducirlo: si una PC guarda con el final de línea de Windows y la otra con el de Unix, podría pasar lo mismo. Haría falta reproducirlo y, si pasa, usar ahí la misma unión.

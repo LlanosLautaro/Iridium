@@ -391,7 +391,7 @@ const MAXIMO_PARECIDAS = 4
  * y «La materia (de la que cuelga esta página) es [La animación](juegos/animacion.md)».
  */
 const suGeneral = (t: string) =>
-  /(?:\bEs una parte de|\bLa materia(?: de la que cuelga esta página)? es) (?:`|\[[^\]]*\]\()([\w/-]+\.md)[`)]/.exec(
+  /(?:\bEs una parte de|\bLa materia(?: de la que cuelga(?: esta página)?)? es) (?:`|\[[^\]]*\]\()([\w/-]+\.md)[`)]/.exec(
     t,
   )?.[1] ?? null
 /** Lo que valen al menos una página y su general: van entre las primeras, detrás de una copia. */

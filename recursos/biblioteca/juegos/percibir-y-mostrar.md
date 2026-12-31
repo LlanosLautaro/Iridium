@@ -4,7 +4,7 @@
 **Clase:** tema
 **Para:** juego · escritorio
 **Se aplica:** al decidir qué ven y oyen los personajes y cómo se entera el jugador, y cuando descubren de golpe, saben lo que no vieron o hacen cosas que nadie entiende.
-**Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras
+**Fuente:** propia, una investigación con el enlace de cada dato al lado, en nuestras palabras; lo principal, http://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter28_Modeling_Perception_and_Awareness_in_Tom_Clancy%27s_Splinter_Cell_Blacklist.pdf (sin licencia: solo lo que cuenta) · sin probar
 **Revisada:** 2026-12-30
 
 **Qué está probado:** nada se midió ni se construyó para esta página. Cada dato dice de dónde sale: **equipo** (lo contó quien hizo el juego), **oficial** (notas de una versión o documentación), **prensa** (una nota o reseña), **libro** (un consejo publicado por alguien del oficio), **motor** (leído en los archivos de Unreal 5.9 instalado), **deducción** (nuestra). Lo básico (el cono de visión, el contador que sube mientras te ven, el ruido que sigue los pasillos, las frases cortas) está en [La IA de los personajes](juegos/ia-de-personajes.md); cómo pelean, en [La IA de combate](juegos/ia-de-combate.md); qué hacen el resto del día, en [La vida diaria](juegos/vida-diaria-de-los-personajes.md). Casi todos los ejemplos son de acción y sigilo en 3D.
