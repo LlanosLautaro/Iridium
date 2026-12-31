@@ -180,6 +180,7 @@ export const ORDEN_DE_ENTRADAS: readonly string[] = [
   'juegos/combate.md',
   'juegos/tiempos-de-recarga.md',
   'juegos/sensacion-de-disparar.md',
+  'juegos/velocidad-de-disparo.md',
   'juegos/sensacion-de-pegar-y-recibir.md',
   'juegos/ia-de-personajes.md',
   'juegos/percibir-y-mostrar.md',

@@ -51,7 +51,7 @@ const archivosReales = todos(BIBLIOTECA)
   .map((r) => relative(BIBLIOTECA, r).replace(/\\/g, '/'))
 const leer = (ruta: string) => readFileSync(join(BIBLIOTECA, ruta), 'utf8')
 /** Las que entraron con `biblioteca_guardar` después del primer Publicar: tienen su lugar en el orden y no están acá (D-451). */
-const SOLO_EN_LA_CARPETA = ['juegos/mundos-arruinados.md', 'juegos/movilidad-primera-persona.md']
+const SOLO_EN_LA_CARPETA = ['juegos/mundos-arruinados.md', 'juegos/movilidad-primera-persona.md', 'juegos/velocidad-de-disparo.md']
 
 const buena = (clase = 'guía', extra = '') =>
   [
