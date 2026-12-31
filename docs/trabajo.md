@@ -2230,7 +2230,7 @@ Hecho el 2026-12-30: el botón sale con todas las formas en que la IA lo escrib�
 ## T-401 — Cada pregunta trae lo que hace falta
 Estado: en curso · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
-En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). El diseño y las maquetas están hechos (E-161) y esperan que los apruebes: `modulos/preguntas/definicion-piezas.md`.
+En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). El diseño y las maquetas están hechos (E-161) y aprobados (Q-596, D-471): `modulos/preguntas/definicion-piezas.md`.
 
 ## T-402 — Un solo visor para ver en grande
 Estado: hecho · Frente: Pulido · Fecha: 2026-12-30 · Origen: el chat del 2026-12-30
@@ -2371,3 +2371,7 @@ Novedad del framework del 2026-12-31. Al repasar los guiones guardados en git: l
 ## T-433 — En tu PC, tu Biblioteca es la oficial
 Estado: en curso · Frente: Biblioteca · Fecha: 2026-12-31 · Origen: R-251
 El cartel «Hay una versión nueva» aparece seguido en la PC desde la que se publica la Biblioteca, y ahí no tendría que aparecer nunca: lo que suma cualquier proyecto de esa PC es la versión oficial. Compara con las entradas que trae la app, que son más viejas que la carpeta.
+
+## T-434 — Correr una medida sin otras pruebas al lado
+Estado: nueva · Idea: pedido · Fecha: 2026-12-31
+El turno del motor y el de las pruebas pesadas van por separado, así que una medida de fluidez o de tirones de un juego puede correr a la vez que la tanda pesada de otro proyecto. El 2026-12-31, entre las 11:41 y las 11:44, falló así una prueba de tiempo real y frenó una publicación: hubo que repetir media hora de pruebas. Haría falta que `correr` pueda pedir que no haya otra tanda pesada al lado mientras mide (por ejemplo «sola: true»), o que al terminar diga qué otras órdenes corrieron a la vez, para saber si la medida vale.
