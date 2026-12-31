@@ -124,7 +124,7 @@ Se supone que el código de una pieza puede ser malo, aunque venga firmado por l
 | Cómo intentaría salir | Qué lo corta | Probado |
 |---|---|---|
 | Leer un archivo de la PC (`file://`) | No es su protocolo; `connect-src` | sí: sin las barreras lo leyó |
-| Pedir otro dato, o `datos/../..` | Solo números de la lista | sí |
+| Pedir otro dato, o `datos/../..` | Solo números de la lista | en parte: la página de prueba no entregaba ninguno; se repite con la de verdad |
 | `fetch`, imagen, estilo, precarga, marco, beacon, websocket | La política de la página y el filtro de red de su sesión | sí |
 | Mandar un formulario o navegar a otra dirección | `form-action 'none'`, `will-navigate` | el formulario, sí; navegar, falta el caso de control |
 | Abrir una ventana | `setWindowOpenHandler` la niega | sí |

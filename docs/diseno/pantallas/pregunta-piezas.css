@@ -104,3 +104,5 @@
   .visor.fija:not(.maximizada) .zoom.pieza { aspect-ratio: 4 / 5; max-height: 55vh; }
   .pie-q { flex-wrap: wrap; }
 }
+/* Lugar para el borde del foco: la fila se corre de costado y lo recortaba. */
+.visor-cel .filtros-cel { padding: var(--esp-1); margin: 0; }

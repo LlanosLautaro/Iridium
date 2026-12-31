@@ -118,6 +118,9 @@ Criterios, escritos antes de diseñar:
 - Los números de la prueba 3D dicen cómo se midieron: cuánto tarda, cuánta memoria usa, si la suelta al cerrar y qué pasa con tres a la vez.
 - `revisar_formatos` no da avisos de lo nuevo.
 
+- **Lo comprobó otra IA** (`evidencia/E-161.md`): 5 de 8 en la primera vuelta y 8 de 8 en la segunda. Encontró que en el celular el teclado quedaba detrás de lo abierto, que «Todas juntas» repetía una casilla y un botón que abría un solo renglón: corregidos.
+- **Queda por probar al construir la página aislada (PR-I13):** WebRTC, DNS, navegar, portapapeles, los datos por número, un modelo dañado y el gasto de la PC.
+
 ### T-400 — Un script nombrado, siempre con su botón (E-160, 2026-12-30)
 - **Criterios** (escritos antes de construir), con un script «Jugar el borrador» que existe: 1) la pregunta muestra su botón a la vista cuando lo nombra como «Jugar el borrador» (`scripts.md`); 2) también como Scripts › Jugar el borrador (`docs/scripts.md`); 3) también como Scripts › «Jugar el borrador», sin nombrar el archivo; 4) también con `scripts.md` › «Jugar el borrador», y con mayúsculas distintas; 5) el botón lo corre en la consola de adentro; 6) una frase parecida («jugar el borrador viejo», Scripts › Jugar) o una sección de `scripts.md` que no se ejecuta no lleva botón; 7) el control avisa del script que no se reconoce y de la sección citada que no existe, dice la forma correcta y no avisa de lo bien citado.
 - **Lector** (`core/citas.ts`): el script se reconoce por su nombre entero, sin distinguir mayúsculas. Sin comillas, después del nombre va un signo o una palabra que corta («y», «para», «cuando»…); si sigue otra palabra, es otro nombre y no lleva botón, porque correría lo que no es. Un título con aclaración entre paréntesis vale también sin ella (R-169).
