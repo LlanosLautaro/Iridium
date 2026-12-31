@@ -57,6 +57,18 @@ UX aprobada (D-144) y diseño técnico cerrado (D-145). MA-I1: la ruta es parte 
 | MA-I3 | Los bordes que quedan: el Recuadro de error de un frente que no se puede leer (MA-12), las maquetas `mapa-b.html` y `mapa-hitos.html` con la pieza Camino, y la prueba en un proyecto antes del hito 10, junto con el clic en un paso hecho que lleva a su iteración, que en Q-203 quedó sin probar (los hitos como camino, el hito 10 sin frentes, un frente sin ruta y el ancho chico ya entraron en MA-I2) | hecho (2026-11-18; probada en Q-204) |
 
 ## Log de iteraciones
+### En operación — E-190 — Que cada marca diga quién trabaja (T-440, T-439, D-479)
+- **Criterios** (escritos antes de construir; con el motor falso, dos proyectos a la vez, una IA encendida, un programa corriendo, tres encargos en la fila de las pruebas y uno sin empezar; la maqueta es `diseno/pantallas/esperas.html`):
+  1. En las pestañas del chat, la que trabaja lleva la ruedita verde que gira; la que corre un programa, la consola quieta con sus minutos. Al pasar el mouse por esta: «Corren sus pruebas hace N min. La IA está apagada y vuelve sola», con «suelen tardar N» solo si esa misma orden ya corrió antes.
+  2. Los que están en la fila no tienen pestaña: van en un botón, «En la fila 3», que abre la lista en el orden real, con su lugar («1.º»). Tocar uno abre su chat, y su pestaña se ve mientras se lo mira; al pasar a otro, se va.
+  3. La pestaña de un proyecto y su tarjeta en Inicio llevan la ruedita solo si hay una IA encendida ahí; si no, con un programa, la consola; si solo hay fila, el reloj quieto y cuántos.
+  4. El robot de abajo dice 1 y es verde; al lado, en gris, los programas que corren y «N en la fila». Su lista está separada igual.
+  5. En la lista de Frentes cada uno lleva su marca (la ruedita, la consola con sus minutos o su lugar) y el que no empezó, ninguna. En Ahora hay bloques Trabajando, Corre un programa (con su barra si se sabe cuánto suele tardar), En la fila de las pruebas (en orden, con «Su IA está apagada. Vuelve sola cuando le toca») y Por empezar.
+  6. En el chat de uno que corre un programa o está en la fila, la línea dice lo mismo que su marca.
+  7. En todos esos lugares, lo único que gira es la IA encendida. Sin ninguna trabajando y con fila, nada gira ni está en verde.
+  8. Al darle el turno al primero de la fila, sale del botón y pasa a su pestaña; los demás suben un lugar.
+  9. En el celular, los que están en la fila o corren un programa no cuentan como trabajando.
+
 ### En operación — 2026-11-18 — Los frentes archivados (R-91, D-152)
 - **Hecho:** `Mapa.tsx`: un frente en uso sin nada que venga en su ruta ni trabajo aprobado sin lugar sale de la barra; el interruptor «Archivados» (la pieza Campo, en la Cabecera, con su cuenta y solo si hay alguno) los muestra después de los activos, en gris (`.barra-frentes .archivado`). Se recuerda en la vista del proyecto (`mapaArchivados`). Si todos están archivados y no hay nada por empezar, una línea gris lo dice.
 - **Pruebas:** `tests/e2e/ma2-mapa.spec.ts` al día (Notas, en uso y con todo hecho, está archivada; con el interruptor aparece en gris; captura `ma2-mapa-archivados.png`). Las 8 del Mapa, `pnpm test` (846), `pnpm typecheck` y `pnpm lint`, sin errores.

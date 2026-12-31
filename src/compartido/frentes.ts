@@ -1,4 +1,5 @@
 // Lo que se lee del camino de un frente, sin la interfaz (D-181): para la sección Frentes, el celular (T-320) y sus pruebas.
+import type { EstadoIA } from './estado-ia'
 import type {
   AjusteAvance,
   AvanceApagado,
@@ -219,8 +220,8 @@ export interface Tarjeta {
   motivo: string | null
   /** Una IA trabaja en este frente ahora (T-181): el chat del proyecto, el avance solo o su copia en paralelo. */
   trabajando?: boolean
-  /** Qué espera su IA sin escribir: un programa que lanzó (T-391) o lo que dejó de fondo (T-395). */
-  esperando?: string
+  /** Con su IA quieta: el programa que corre, su lugar en la fila o qué espera (T-440). */
+  ia?: EstadoIA
   /** Con encargos (T-353): cuántas cosas solo puede resolver el usuario, en «Ahora» o en este frente. */
   necesita?: number
   grupo: 'activos' | 'empezar' | 'archivados'

@@ -102,10 +102,7 @@ describe('Ahora', () => {
     const v = verAhora(correr(dos()), P, s(), T0 + 20 * MIN)
     expect(v.trabajando.map((e) => [e.id, e.frente, e.programa])).toEqual([['E-1', 'armas', 'jugar.bat']])
     expect(v.trabajando[0]?.detalle).toBe('corre con el motor: jugar.bat')
-    // Se dice «Esperando» mientras su IA no escribe (T-391).
-    expect(v.trabajando[0]?.quieto).toBe('programa')
-    const escribe = verAhora(correr(dos()), P, s({ respondiendo: new Set(['E-1']) }), T0 + 20 * MIN)
-    expect(escribe.trabajando[0]?.quieto).toBeUndefined()
+    expect([v.trabajando[0]?.empezo, v.cola[0]?.empezo]).toEqual([true, false])
     expect(v.trabajando[0]?.desde).toBe(T0 + 2 * MIN)
     expect(v.turnos.map((t) => [t.que, t.frente])).toEqual([['El motor', 'armas']])
     expect(v.cola.map((e) => [e.id, e.detalle])).toEqual([['E-2', 'espera a que termine «Lo de armas»']])
@@ -222,13 +219,13 @@ describe('la tarjeta de Inicio', () => {
   it('dice lo que espera aunque nada trabaje, y primero lo que te necesita', () => {
     const d = dos()
     const de = (x: DatosEncargos, y = s()) => pieDeEncargos(resumir(x, [P], y, T0)[0])?.texto
-    expect(de(d, s({ respondiendo: new Set(['E-1']) }))).toBe('1 espera')
-    expect(de(d)).toBe('2 encargos esperan')
+    expect(de(d, s({ respondiendo: new Set(['E-1']) }))).toBe('1 por empezar')
+    expect(de(d)).toBe('1 por seguir · 1 por empezar')
     expect(de(ponerFrenada(d, P, true))).toBe('Cola frenada')
     expect(de(terminoDeResponder(d, 'E-1', { como: 'detenida' }, T0))).toBe('Un encargo te necesita')
     // Con algo trabajando, corto: comparte el renglón con «2 avanzando solas».
-    const r = { proyecto: P, trabajando: 2, esperan: 0, necesitan: 1, frenada: false }
-    expect(pieDeEncargos(r)?.texto).toBe('1 te necesita')
+    const r = { proyecto: P, trabajando: 2, esperan: 0, porEmpezar: 0, necesitan: 1, frenada: false }
+    expect(pieDeEncargos(r, { conSenal: true })?.texto).toBe('1 te necesita')
     expect(de(SIN_ENCARGOS)).toBeUndefined()
   })
   it('dice qué IA espera un turno y cuál, y no la que está en la cola sin empezar (T-404)', () => {
@@ -243,16 +240,18 @@ describe('la tarjeta de Inicio', () => {
     }
     const d = bien(pedir(conChat, uno, ['carpeta'], T0 + 3 * MIN))
     const espera = 'Espera la carpeta: la tiene el chat del proyecto'
-    expect(de(d)).toEqual([{ proyecto: P, copia: 'D:/c/armas', frente: 'armas', espera }])
+    expect(de(d)).toMatchObject([
+      { proyecto: P, copia: 'D:/c/armas', frente: 'armas', recurso: 'carpeta', lugar: 1, espera },
+    ])
     // Lo mismo que dice su pestaña del chat.
     expect(verAhora(d, P, s(), T0).cola.find((e) => e.id === 'E-1')?.espera).toBe(espera)
     expect(de(ponerFrenada(d, P, true))).toBeUndefined()
     expect(de({ ...d, turnos: [] })?.[0]?.espera).toBe('Sigue en un momento')
-    // La tarjeta ya lo dice con «Esperando»: el pie cuenta solo a los demás.
+    // Si la tarjeta ya dice cuántos hay en la fila, el pie cuenta solo a los demás.
     const r = resumir(d, [P], s(), T0)[0]
-    expect(pieDeEncargos(r)?.texto).toBe('2 encargos esperan')
-    expect(pieDeEncargos(r, 1)?.texto).toBe('1 espera')
-    expect(pieDeEncargos(r && { ...r, esperan: 1 }, 1)).toBeNull()
+    expect(pieDeEncargos(r)?.texto).toBe('1 en la fila · 1 por empezar')
+    expect(pieDeEncargos(r, { filaDicha: true })?.texto).toBe('1 por empezar')
+    expect(pieDeEncargos(r && { ...r, esperan: 1, porEmpezar: 0 }, { filaDicha: true })).toBeNull()
   })
   it('hace cuánto', () => {
     expect([0, 6, 60, 125, 24 * 60, 72 * 60].map((m) => haceCuanto(T0, T0 + m * MIN))).toEqual([

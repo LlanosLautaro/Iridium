@@ -15,8 +15,16 @@ import {
   useRef,
   useState,
 } from 'react'
-import { conProgramas, deFondoDe, esperaFondo } from '../../../compartido/avanzando'
 import type { AhoraEncargos } from '../../../compartido/encargos-vista'
+import {
+  decir,
+  delProyecto,
+  dicho,
+  type EstadoIA,
+  estadoDeEncargo,
+  type IaEnMarcha,
+  repartirAhora,
+} from '../../../compartido/estado-ia'
 import { diaCorto } from '../../../compartido/fechas'
 import {
   archivado,
@@ -44,7 +52,8 @@ import type {
   TrabajoEspacio,
   TrabajoMapa,
 } from '../../../compartido/puente'
-import { fichaDe, tarjetaDe, usarEstado, vistaDe } from '../../estado'
+import { tarjetaDe, usarEstado, vistaDe } from '../../estado'
+import { MarcaIA, useIas, useMinutos } from '../../marco/MarcaIA'
 import { Cabecera } from '../../ui/Cabecera'
 import { DivisorColumnaFrentes } from '../../ui/Divisor'
 import { Icono } from '../../ui/Icono'
@@ -260,8 +269,6 @@ export function useFrentesConAvance(ruta: string | null): number {
   )
 }
 
-const ESPERA_PROGRAMA = 'Espera que termine un programa'
-
 function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: AhoraEncargos | null }) {
   const guardada = usarEstado((s) => vistaDe(s.vistas, ruta).pestanaMapa)
   const verArchivados = usarEstado((s) => vistaDe(s.vistas, ruta).mapaArchivados)
@@ -269,37 +276,34 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
   const avance = useAvance(ruta)
   const fichas = usarEstado((s) => s.fichas)
   const copias = useCopias(ruta)
-  // Los programas de los encargos, aparte: su frente espera a que terminen (T-353, T-391).
-  const programas = usarEstado((s) => s.programas)
+  const ias = useIas()
   const trabajando = frentesTrabajando(ruta, fichas, copias, mismaCarpeta)
-  const esperando = new Map<string, string>()
-  for (const f of frentesTrabajando(ruta, conProgramas([], programas), copias, mismaCarpeta))
-    esperando.set(f, ESPERA_PROGRAMA)
-  // Y los que esperan lo que su IA dejó de fondo (T-395).
-  for (const c of copias) {
-    const fondo = deFondoDe(fichaDe(fichas, c.carpeta))
-    if (fondo.length > 0) esperando.set(c.frente, esperaFondo(fondo))
+  // Los que tienen su IA apagada y algo en marcha: un programa, un lugar en la fila o que le toque seguir (T-440).
+  const quietos = new Map<string, EstadoIA>()
+  for (const x of delProyecto(ias, ruta)) {
+    const f = copias.find((c) => mismaCarpeta(c.carpeta, x.ruta))?.frente ?? x.frente
+    if (!f) continue
+    if (x.estado.e === 'trabaja') trabajando.add(f)
+    else quietos.set(f, x.estado)
   }
-  for (const e of ahora?.trabajando ?? [])
-    if (!e.quieto) trabajando.add(e.frente)
-    else if (!esperando.has(e.frente)) esperando.set(e.frente, ESPERA_PROGRAMA)
-  // Sin lugar en la papelera no avanza, aunque su IA todavía escriba (T-407).
-  for (const e of ahora?.cola ?? [])
-    if (e.frenado) {
-      trabajando.delete(e.frente)
-      esperando.set(e.frente, e.espera ?? 'Frenado')
-    }
+  for (const e of ahora ? [...ahora.trabajando, ...ahora.cola] : []) {
+    const estado = ahora && estadoDeEncargo(ahora, e, ias)
+    // Sin lugar en la papelera no avanza, aunque su IA todavía escriba (T-407).
+    if (estado?.e === 'frenado') trabajando.delete(e.frente)
+    if (estado?.e === 'frenado' || (estado?.e === 'espera' && !quietos.has(e.frente)))
+      quietos.set(e.frente, estado)
+  }
   const activos = m.frentes.filter((f) => !archivado(f))
   const deFrentes = tarjetasDeFrentes(m, { avance, trabajando })
     .filter(
-      (t) => t.grupo !== 'archivados' || verArchivados || trabajando.has(t.clave) || esperando.has(t.clave),
+      (t) => t.grupo !== 'archivados' || verArchivados || trabajando.has(t.clave) || quietos.has(t.clave),
     )
     .map((t) => {
-      const espera = esperando.get(t.clave)
-      return !t.trabajando && espera ? { ...t, esperando: espera } : t
+      const estado = quietos.get(t.clave)
+      return !t.trabajando && estado ? { ...t, ia: estado } : t
     })
     .map((t) => conEncargo(t, ahora))
-  const tarjetas = ahora && m.frentes.length > 0 ? [tarjetaAhora(ahora), ...deFrentes] : deFrentes
+  const tarjetas = ahora && m.frentes.length > 0 ? [tarjetaAhora(ahora, ias), ...deFrentes] : deFrentes
   // La que se dejó; si ya no está, la primera: los hitos antes del 10, si no el frente que cambió último (MA-3).
   const elegida = tarjetas.find((t) => t.clave === guardada)?.clave ?? tarjetas[0]?.clave ?? HITOS
   const elegir = (clave: string) => cambiarVista(ruta, { pestanaMapa: clave })
@@ -367,15 +371,21 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
 }
 
 /** «Ahora», arriba de los frentes (PA-16): lo que trabaja y lo que espera, en una línea. */
-function tarjetaAhora(a: AhoraEncargos): Tarjeta {
-  const n = a.trabajando.filter((e) => !e.quieto).length
-  const frenados = a.cola.filter((e) => e.frenado).length
-  const esperan = a.trabajando.length - n + a.cola.length - frenados
+function tarjetaAhora(a: AhoraEncargos, ias: readonly IaEnMarcha[]): Tarjeta {
+  const r = repartirAhora(a, ias)
+  const n = r.trabajan.length
+  const enFila = r.filas.flatMap(([, xs]) => xs)
+  const frenados = r.frenados.length
   const partes = [
     a.frenada && 'cola frenada',
     n > 0 && (n === 1 ? '1 trabaja' : `${n} trabajan`),
+    r.programas.length > 0 &&
+      (r.programas.length === 1 ? '1 corre un programa' : `${r.programas.length} corren un programa`),
+    enFila.length > 0 && `${enFila.length} en la fila`,
     frenados > 0 && (frenados === 1 ? '1 frenado' : `${frenados} frenados`),
-    esperan > 0 && (esperan === 1 ? '1 espera' : `${esperan} esperan`),
+    r.porSeguir.length > 0 && `${r.porSeguir.length} por seguir`,
+    r.porEmpezar.length > 0 &&
+      (a.frenada ? `${r.porEmpezar.length} en cola` : `${r.porEmpezar.length} por empezar`),
   ].filter((x): x is string => !!x)
   const detalle = partes.join(' · ') || (a.necesita.length ? 'algo te necesita' : 'nada en marcha')
   return {
@@ -388,9 +398,7 @@ function tarjetaAhora(a: AhoraEncargos): Tarjeta {
     avance: null,
     motivo: null,
     trabajando: n > 0,
-    ...(n === 0 && a.trabajando[0]
-      ? { esperando: a.trabajando.every((e) => e.quieto === 'programa') ? ESPERA_PROGRAMA : 'Algo espera' }
-      : {}),
+    ...(n === 0 && r.programas[0] ? { ia: r.programas[0].estado } : {}),
     grupo: 'activos',
   }
 }
@@ -466,6 +474,7 @@ function ColumnaFrentes({
   elegir: (clave: string) => void
 }) {
   const col = useRef<HTMLDivElement>(null)
+  const hora = useMinutos()
   useEffect(() => {
     col.current
       ?.querySelector<HTMLElement>(`[data-clave="${CSS.escape(elegida)}"]`)
@@ -515,7 +524,7 @@ function ColumnaFrentes({
               {[
                 t.detalle,
                 t.trabajando && (t.clave === AHORA ? 'algo trabaja' : 'una IA trabaja en él'),
-                t.esperando && t.esperando.charAt(0).toLowerCase() + t.esperando.slice(1),
+                t.ia && dicho(t.ia, hora),
                 !!t.necesita &&
                   (t.necesita === 1 ? 'una cosa te necesita' : `${t.necesita} cosas te necesitan`),
                 t.preguntas > 0 &&
@@ -528,22 +537,16 @@ function ColumnaFrentes({
                 .join('; ')}
             </span>
           </span>
-          {(t.trabajando || t.esperando || t.avance || t.preguntas > 0 || !!t.necesita) && (
+          {(t.trabajando || t.ia || t.avance || t.preguntas > 0 || !!t.necesita) && (
             <span className="marcas-tarjeta">
               {/* La ruedita de Trabajando de las pestañas (T-181, R-147). */}
               {t.trabajando && (
-                <span
-                  className="senal verde"
-                  title={t.clave === AHORA ? 'Algo trabaja ahora' : 'Una IA trabaja en este frente'}
-                >
-                  <Icono nombre="sync" gira />
-                </span>
+                <MarcaIA
+                  estado={{ e: 'trabaja' }}
+                  title={t.clave === AHORA ? 'Algo trabaja ahora' : 'La IA está trabajando'}
+                />
               )}
-              {t.esperando && (
-                <span className="senal" title={t.esperando}>
-                  <Icono nombre="reloj" />
-                </span>
-              )}
+              {t.ia && <MarcaIA estado={t.ia} title={decir(t.ia, hora)} />}
               {t.avance === 'sola' && (
                 <span className="senal" title="La IA avanza sola en este frente">
                   <Icono nombre="robot" />

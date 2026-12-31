@@ -1,32 +1,27 @@
-// Las IA que trabajan, en la barra de abajo (T-373, R-239): un robot con el total que se despliega en la lista, por
-// proyecto, con quién trabaja y qué hace, o qué espera (T-391, T-395, T-404); tocar uno abre su chat. Sin nada, no está.
-import { Fragment, useEffect, useMemo, useState } from 'react'
+// Quién trabaja, en la barra de abajo (T-373, R-239, T-440): el robot cuenta solo las IA encendidas, y es verde si hay
+// alguna; al lado, en gris, los programas que corren y los que están en la fila. Se despliega en la lista, separada
+// igual, con cada uno y su proyecto; tocar uno abre su chat. Sin nada en marcha, no está.
+import { type ReactNode, useEffect, useState } from 'react'
+import { loQueHace } from '../../compartido/avanzando'
 import {
-  loQueHace,
-  type QuienTrabaja,
-  quienesTrabajan,
-  type TrabajoDeProyecto,
-  textoQuienes,
-  turnosEsperados,
-} from '../../compartido/avanzando'
+  decir,
+  type IaEnMarcha,
+  nombreDeCarpeta,
+  nombreDeFila,
+  porRecurso,
+  separar,
+  textoSeparadas,
+} from '../../compartido/estado-ia'
 import { claveChat } from '../../compartido/pestanas-chat'
 import { esDeSkills, esGeneral, tarjetaDe, usarEstado } from '../estado'
 import { Icono } from '../ui/Icono'
 import { Menu } from '../ui/Menu'
-
-/** «comercio-entre-jugadores» → «Comercio entre jugadores», hasta leer el nombre de verdad. */
-function nombreDeCarpeta(frente: string): string {
-  const t = frente.replaceAll('-', ' ')
-  return t.charAt(0).toUpperCase() + t.slice(1)
-}
+import { MarcaIA, useIas, useMinutos } from './MarcaIA'
 
 /** Los nombres de los frentes que trabajan en copias, por la carpeta de su copia. */
-function useNombres(grupos: readonly TrabajoDeProyecto[]): Record<string, string> {
+function useNombres(ias: readonly IaEnMarcha[]): Record<string, string> {
   const [nombres, setNombres] = useState<Record<string, string>>({})
-  const conCopias = grupos
-    .filter((g) => g.quienes.some((q) => q.enCopia))
-    .map((g) => g.proyecto)
-    .join('|')
+  const conCopias = [...new Set(ias.filter((x) => x.enCopia).map((x) => x.proyecto))].join('|')
   useEffect(() => {
     let vigente = true
     for (const proyecto of conCopias ? conCopias.split('|') : [])
@@ -47,74 +42,79 @@ function useNombres(grupos: readonly TrabajoDeProyecto[]): Record<string, string
   return nombres
 }
 
-function Lista({ grupos, cerrar }: { grupos: TrabajoDeProyecto[]; cerrar: () => void }) {
+function Lista({ ias, cerrar }: { ias: IaEnMarcha[]; cerrar: () => void }) {
   const lista = usarEstado((s) => s.lista)
   const irA = usarEstado((s) => s.irA)
   const abrirProyecto = usarEstado((s) => s.abrirProyecto)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   const conversaciones = usarEstado((s) => s.conversaciones)
-  const nombres = useNombres(grupos)
-  const queHace = (q: QuienTrabaja) => q.detalle ?? loQueHace(conversaciones[q.ruta]?.entradas)
-  const abrir = (proyecto: string, q: QuienTrabaja) => {
+  const nombres = useNombres(ias)
+  const ahora = useMinutos()
+  const s = separar(ias)
+  const abrir = (x: IaEnMarcha) => {
     cerrar()
-    if (esGeneral(lista, proyecto)) return irA('proyectos')
-    if (esDeSkills(lista, proyecto)) return irA('skills')
-    abrirProyecto(proyecto)
-    cambiarVista(proyecto, { chatEn: q.enCopia ? q.ruta : null, enBlanco: false })
+    if (esGeneral(lista, x.proyecto)) return irA('proyectos')
+    if (esDeSkills(lista, x.proyecto)) return irA('skills')
+    abrirProyecto(x.proyecto)
+    cambiarVista(x.proyecto, { chatEn: x.enCopia ? x.ruta : null, enBlanco: false })
   }
-  const conNombre = grupos
-    .map((g) => ({
-      ...g,
-      suelto: esGeneral(lista, g.proyecto) || esDeSkills(lista, g.proyecto),
-      nombre: esGeneral(lista, g.proyecto)
-        ? 'Chat general'
-        : esDeSkills(lista, g.proyecto)
-          ? 'Skills'
-          : (tarjetaDe(lista, g.proyecto)?.nombre ?? g.proyecto.split(/[\\/]/).pop() ?? g.proyecto),
-    }))
-    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-  return conNombre.map((g) => (
-    <Fragment key={g.proyecto}>
-      <p className="titulo-menu">
-        {g.nombre}
-        <span className="cuantas">{g.quienes.length}</span>
-      </p>
-      {g.quienes.map((q) => (
-        <button
-          key={q.ruta}
-          type="button"
-          role="menuitem"
-          title={queHace(q)}
-          onClick={() => abrir(g.proyecto, q)}
-        >
-          <Icono nombre={q.espera ? 'reloj' : 'sync'} gira={!q.espera} />
-          <span className="principal-fila">
-            <span className="titulo-fila">
-              {q.enCopia
-                ? (nombres[claveChat(q.ruta)] ?? (q.frente ? nombreDeCarpeta(q.frente) : 'En paralelo'))
-                : g.suelto
-                  ? 'La conversación'
-                  : 'Director'}
-            </span>
-            <span className="detalle">{queHace(q)}</span>
-          </span>
-        </button>
-      ))}
-    </Fragment>
-  ))
+  const proyecto = (x: IaEnMarcha) =>
+    esGeneral(lista, x.proyecto)
+      ? 'Chat general'
+      : esDeSkills(lista, x.proyecto)
+        ? 'Skills'
+        : (tarjetaDe(lista, x.proyecto)?.nombre ?? x.proyecto.split(/[\\/]/).pop() ?? x.proyecto)
+  const queHace = (x: IaEnMarcha) =>
+    x.estado.e !== 'trabaja'
+      ? decir(x.estado, ahora)
+      : x.resumiendo
+        ? 'Resumiendo la conversación'
+        : x.avance
+          ? `Avanza sola: ${x.avance}`
+          : loQueHace(conversaciones[x.ruta]?.entradas)
+  const renglon = (x: IaEnMarcha): ReactNode => (
+    <button key={x.ruta} type="button" role="menuitem" title={queHace(x)} onClick={() => abrir(x)}>
+      <MarcaIA estado={x.estado} />
+      <span className="principal-fila">
+        <span className="titulo-fila">
+          {x.enCopia
+            ? (nombres[claveChat(x.ruta)] ?? (x.frente ? nombreDeCarpeta(x.frente) : 'En paralelo'))
+            : esGeneral(lista, x.proyecto) || esDeSkills(lista, x.proyecto)
+              ? 'La conversación'
+              : 'Director'}
+        </span>
+        <span className="detalle">{queHace(x)}</span>
+      </span>
+      <span className="meta">{proyecto(x)}</span>
+    </button>
+  )
+  const grupo = (titulo: string, xs: readonly IaEnMarcha[]) =>
+    xs.length > 0 && (
+      // biome-ignore lint/a11y/useSemanticElements: un grupo de opciones de un menú, no de un formulario.
+      <div key={titulo} role="group" aria-label={titulo}>
+        <p className="titulo-menu">
+          {titulo}
+          <span className="cuantas">{xs.length}</span>
+        </p>
+        {xs.map(renglon)}
+      </div>
+    )
+  // Las de un mismo proyecto, juntas; la fila, en su orden de verdad.
+  const trabajan = [...s.trabajan].sort((a, b) => proyecto(a).localeCompare(proyecto(b), 'es'))
+  return (
+    <>
+      {grupo('Trabajando', trabajan)}
+      {grupo('Corre un programa', s.programas)}
+      {porRecurso(s.fila, (x) => x.estado.recurso).map(([r, xs]) => grupo(nombreDeFila(r), xs))}
+    </>
+  )
 }
 
 export function TrabajandoEnLaBarra() {
-  const fichas = usarEstado((s) => s.fichas)
-  const programas = usarEstado((s) => s.programas)
-  const encargos = usarEstado((s) => s.encargos)
-  const grupos = useMemo(
-    () => quienesTrabajan(fichas, programas, turnosEsperados(encargos)),
-    [fichas, programas, encargos],
-  )
-  const total = grupos.reduce((n, g) => n + g.quienes.length, 0)
-  if (total === 0) return null
-  const texto = textoQuienes(grupos)
+  const ias = useIas()
+  const s = separar(ias)
+  if (s.trabajan.length + s.programas.length + s.fila.length === 0) return null
+  const texto = textoSeparadas(s)
   return (
     <Menu
       clase="trabajando-barra"
@@ -122,14 +122,28 @@ export function TrabajandoEnLaBarra() {
       enLista
       claseLista="arriba"
       boton={
-        <span className={grupos.some((g) => g.quienes.some((q) => !q.espera)) ? 'senal verde' : 'senal'}>
-          <Icono nombre="robot" />
-          {total}
+        <>
+          <span className={s.trabajan.length > 0 ? 'senal verde' : 'senal'} aria-hidden="true">
+            <Icono nombre="robot" />
+            {s.trabajan.length}
+          </span>
+          {s.programas.length > 0 && (
+            <span className="senal" aria-hidden="true">
+              <Icono nombre="scripts" />
+              {s.programas.length}
+            </span>
+          )}
+          {s.fila.length > 0 && (
+            <span className="senal" aria-hidden="true">
+              <Icono nombre="reloj" />
+              {s.fila.length} en la fila
+            </span>
+          )}
           <span className="solo-lector"> {texto}</span>
-        </span>
+        </>
       }
     >
-      {(cerrar) => <Lista grupos={grupos} cerrar={cerrar} />}
+      {(cerrar) => <Lista ias={ias} cerrar={cerrar} />}
     </Menu>
   )
 }
