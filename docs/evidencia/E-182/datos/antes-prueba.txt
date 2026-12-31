@@ -1,67 +1,43 @@
 
 Running 4 tests using 1 worker
 
-(node:76296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:97320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-warning: in the working copy of 'docs/README.md', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'docs/estado.md', LF will be replaced by CRLF the next time Git touches it
-Downloading Electron binary...
-(node:75724) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+  x  1 tests\e2e\e182-menos-trabajo.spec.ts:147:1 › un mensaje nuevo no vuelve a dibujar los de antes (T-417) (7.3s)
+(node:97500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  x  1 tests\e2e\e182-menos-trabajo.spec.ts:145:1 › un mensaje nuevo no vuelve a dibujar los de antes (T-417) (13.4s)
-(node:90080) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+  x  2 tests\e2e\e182-menos-trabajo.spec.ts:166:1 › un error al responder dice solo el motivo (T-418) (9.1s)
+(node:80148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-warning: in the working copy of 'docs/README.md', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'docs/estado.md', LF will be replaced by CRLF the next time Git touches it
 
-  x  2 tests\e2e\e182-menos-trabajo.spec.ts:164:1 › un error al responder dice solo el motivo (T-418) (8.8s)
-(node:100116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  x  3 tests\e2e\e182-menos-trabajo.spec.ts:182:1 › con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419) (20.7s)
+(node:89332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-warning: in the working copy of 'docs/README.md', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'docs/estado.md', LF will be replaced by CRLF the next time Git touches it
 
-  x  3 tests\e2e\e182-menos-trabajo.spec.ts:180:1 › con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419) (13.9s)
-(node:72952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-warning: in the working copy of 'docs/README.md', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'docs/estado.md', LF will be replaced by CRLF the next time Git touches it
-
-  x  4 tests\e2e\e182-menos-trabajo.spec.ts:203:1 › lo de otro proyecto no relee ni redibuja las preguntas; lo de este, una vez (T-420) (10.6s)
+  x  4 tests\e2e\e182-menos-trabajo.spec.ts:205:1 › lo de otro proyecto no relee ni redibuja las preguntas; lo de este, una vez (T-420) (11.0s)
 
 
-  1) tests\e2e\e182-menos-trabajo.spec.ts:145:1 › un mensaje nuevo no vuelve a dibujar los de antes (T-417) 
+  1) tests\e2e\e182-menos-trabajo.spec.ts:147:1 › un mensaje nuevo no vuelve a dibujar los de antes (T-417) 
 
-    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(received).toBe(expected) // Object.is equality
 
-    Locator:  locator('.hilo .turno.ia')
-    Expected: 3
-    Received: 6
-    Timeout:  5000ms
+    Expected: 1
+    Received: 104
 
-    Call log:
-      - Expect "toHaveCount" locator('.hilo .turno.ia') with timeout 5000ms
-      - waiting for locator('.hilo .turno.ia')
-        - locator resolved to 4 elements
-        - unexpected value "4"
-        2 × locator resolved to 5 elements
-          - unexpected value "5"
-        11 × locator resolved to 6 elements
-           - unexpected value "6"
-
-
-      149 |     await campo.press('Enter')
-      150 |     await expect(win.locator('.hilo .turno.usuario')).toHaveCount(i)
-    > 151 |     await expect(win.locator('.hilo .turno.ia')).toHaveCount(i)
-          |                                                  ^
-      152 |     await expect(win.locator('.barra-proyectos').getByText('Trabajando')).toHaveCount(0)
-      153 |   }
-      154 |   for (let i = 1; i <= 12; i++) await mandar(i)
-        at mandar (C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:151:50)
-        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:154:33
+      159 |   const d = await dibujos()
+      160 |   // Cada mensaje propio se dibuja una vez, y de la IA, solo el turno que está escribiendo.
+    > 161 |   expect(d.MensajePropio).toBe(1)
+          |                           ^
+      162 |   // Son unos diez pasos del turno nuevo; con los doce de antes en cada uno pasaban de cien.
+      163 |   expect(d.TurnoIa).toBeLessThan(25)
+      164 | })
+        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:161:27
 
     Error Context: test-results\e182-menos-trabajo-un-mens-f6ee9-dibujar-los-de-antes-T-417-\error-context.md
 
-  2) tests\e2e\e182-menos-trabajo.spec.ts:164:1 › un error al responder dice solo el motivo (T-418) 
+  2) tests\e2e\e182-menos-trabajo.spec.ts:166:1 › un error al responder dice solo el motivo (T-418) 
 
     Error: expect(locator).not.toContainText(expected) failed
 
@@ -77,62 +53,55 @@ warning: in the working copy of 'docs/estado.md', LF will be replaced by CRLF th
            - unexpected value "No se guardóError: Error invoking remote method 'pendientes:responder': Error: el disco está lleno. Lo que escribiste sigue aquí.Reintentar"
 
 
-      175 |   await q.getByRole('button', { name: 'Enviar' }).click()
-      176 |   await expect(q.locator('.recuadro.error')).toContainText('el disco está lleno.')
-    > 177 |   await expect(q.locator('.recuadro.error')).not.toContainText(/Error|remote/)
+      177 |   await q.getByRole('button', { name: 'Enviar' }).click()
+      178 |   await expect(q.locator('.recuadro.error')).toContainText('el disco está lleno.')
+    > 179 |   await expect(q.locator('.recuadro.error')).not.toContainText(/Error|remote/)
           |                                                  ^
-      178 | })
-      179 |
-      180 | test('con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419)', async () => {
-        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:177:50
+      180 | })
+      181 |
+      182 | test('con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419)', async () => {
+        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:179:50
 
     Error Context: test-results\e182-menos-trabajo-un-erro-a72f7--dice-solo-el-motivo-T-418-\error-context.md
 
-  3) tests\e2e\e182-menos-trabajo.spec.ts:180:1 › con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419) 
+  3) tests\e2e\e182-menos-trabajo.spec.ts:182:1 › con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419) 
 
-    Error: expect(locator).toBeVisible() failed
+    Error: expect(received).toBeLessThanOrEqual(expected)
 
-    Locator: locator('.marca.archivos-git-nuevo').first()
-    Expected: visible
-    Timeout: 10000ms
-    Error: element(s) not found
+    Expected: <= 2
+    Received:    5
 
-    Call log:
-      - Expect "toBeVisible" locator('.marca.archivos-git-nuevo').first() with timeout 10000ms
-      - waiting for locator('.marca.archivos-git-nuevo').first()
-
-
-      183 |   // Lo que cambia se ve en el árbol y en la barra.
-      184 |   await writeFile(join(raiz, 'Alfa', 'nuevo.txt'), 'hola')
-    > 185 |   await expect(win.locator('.marca.archivos-git-nuevo').first()).toBeVisible({ timeout: 10_000 })
-          |                                                                  ^
-      186 |   await expect(seccion('Git')).toContainText('1')
-      187 |   await seccion('Bandeja').click()
-      188 |   await win.waitForTimeout(1500)
-        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:185:66
+      193 |   const tapado = (await veces())['git:proyecto'] ?? 0
+      194 |   expect(tapado).toBeGreaterThanOrEqual(1)
+    > 195 |   expect(tapado).toBeLessThanOrEqual(2)
+          |                  ^
+      196 |   await seccion('Git').click()
+      197 |   await expect(win.locator('.seccion-vista[data-seccion="git"]')).toContainText('leeme.txt')
+      198 |   await win.waitForTimeout(500)
+        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:195:18
 
     Error Context: test-results\e182-menos-trabajo-con-Arc-ca986--consulta-para-todos-T-419-\error-context.md
 
-  4) tests\e2e\e182-menos-trabajo.spec.ts:203:1 › lo de otro proyecto no relee ni redibuja las preguntas; lo de este, una vez (T-420) 
+  4) tests\e2e\e182-menos-trabajo.spec.ts:205:1 › lo de otro proyecto no relee ni redibuja las preguntas; lo de este, una vez (T-420) 
 
     Error: expect(received).toBe(expected) // Object.is equality
 
     Expected: 0
     Received: 2
 
-      211 |   await expect(win.locator('.pregunta')).toHaveCount(3)
-      212 |   await win.waitForTimeout(3500)
-    > 213 |   expect((await veces())['pendientes:proyecto'] ?? 0).toBe(0)
+      213 |   await expect(win.locator('.pregunta')).toHaveCount(3)
+      214 |   await win.waitForTimeout(3500)
+    > 215 |   expect((await veces())['pendientes:proyecto'] ?? 0).toBe(0)
           |                                                       ^
-      214 |   expect((await dibujos()).Pendiente ?? 0).toBe(0)
-      215 |   // Con algo escrito, una pregunta nueva de este proyecto entra sola y no toca lo escrito ni redibuja las otras.
-      216 |   const nota = win.locator('.pregunta[data-q="Q-1"] .nota-q')
-        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:213:55
+      216 |   expect((await dibujos()).Pendiente ?? 0).toBe(0)
+      217 |   // Con algo escrito, una pregunta nueva de este proyecto entra sola y no toca lo escrito ni redibuja las otras.
+      218 |   const nota = win.locator('.pregunta[data-q="Q-1"] .nota-q')
+        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:215:55
 
     Error Context: test-results\e182-menos-trabajo-lo-de-o-bbdac-s-lo-de-este-una-vez-T-420-\error-context.md
 
   4 failed
-    tests\e2e\e182-menos-trabajo.spec.ts:145:1 › un mensaje nuevo no vuelve a dibujar los de antes (T-417) 
-    tests\e2e\e182-menos-trabajo.spec.ts:164:1 › un error al responder dice solo el motivo (T-418) ─
-    tests\e2e\e182-menos-trabajo.spec.ts:180:1 › con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419) 
-    tests\e2e\e182-menos-trabajo.spec.ts:203:1 › lo de otro proyecto no relee ni redibuja las preguntas; lo de este, una vez (T-420) 
+    tests\e2e\e182-menos-trabajo.spec.ts:147:1 › un mensaje nuevo no vuelve a dibujar los de antes (T-417) 
+    tests\e2e\e182-menos-trabajo.spec.ts:166:1 › un error al responder dice solo el motivo (T-418) ─
+    tests\e2e\e182-menos-trabajo.spec.ts:182:1 › con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419) 
+    tests\e2e\e182-menos-trabajo.spec.ts:205:1 › lo de otro proyecto no relee ni redibuja las preguntas; lo de este, una vez (T-420) 

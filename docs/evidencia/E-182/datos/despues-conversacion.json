@@ -1,42 +1,42 @@
 {
  "parte": "conversacion",
- "fecha": "2026-12-31T17:31:18.696Z",
+ "fecha": "2026-12-31T20:16:18.015Z",
  "proyectos": 40,
  "con10": {
   "turnos": 20,
-  "ocupadaPorMensajeMs": 81,
+  "ocupadaPorMensajeMs": 80,
   "escribirMs": {
-   "mediana": 3,
-   "peor": 7
+   "mediana": 6,
+   "peor": 12
   }
  },
  "con100": {
   "turnos": 200,
-  "ocupadaPorMensajeMs": 177,
+  "ocupadaPorMensajeMs": 133,
   "escribirMs": {
-   "mediana": 5,
-   "peor": 10
+   "mediana": 9,
+   "peor": 14
   }
  },
  "con250": {
   "turnos": 500,
-  "ocupadaPorMensajeMs": 323,
+  "ocupadaPorMensajeMs": 196,
   "escribirMs": {
-   "mediana": 8,
+   "mediana": 13,
    "peor": 22
   }
  },
  "turnosAlVolver": 60,
  "unMensaje": {
-  "veces": 19,
-  "componentes": 531,
+  "veces": 21,
+  "componentes": 508,
   "mas": [
-   "Icono 197",
-   "BotonActividad 66",
+   "Icono 186",
    "Menu 63",
+   "BotonActividad 55",
+   "InformeDeAvance 12",
    "Hilo 12",
-   "Conversacion 11",
-   "Anteriores 11"
+   "Conversacion 11"
   ]
  }
 }

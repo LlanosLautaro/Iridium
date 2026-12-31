@@ -46,7 +46,7 @@ test('una falla al dibujar muestra qué pasó, queda en el registro y Volver a c
     BrowserWindow.getAllWindows()[0]?.webContents.send('proyectos:cambiaron', {
       tipo: 'lista',
       raiz: 'X',
-      proyectos: [null],
+      proyectos: [{ ruta: 'X' }],
     })
   })
   const falla = win.getByRole('alert').filter({ hasText: 'Iridium no pudo mostrar esta pantalla' })
