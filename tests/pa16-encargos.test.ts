@@ -371,8 +371,10 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
   })
 
   it('unas pruebas ya colgadas al abrir Iridium se cortan también, sin decidir apenas abre (T-408)', async () => {
-    await dosConPruebas()
+    const [c1] = await dosConPruebas()
     m.encargos.cerrando()
+    // Su conversación ya no está al reabrir: sigue en otra, con el encargo entero y lo que pasó.
+    m.perdidos.add((await m.encargoDe('E-1')).chat as string)
     m.ahora += 10 * 60 * 60_000
     await m.abrir()
     await m.encargos.mirar()
@@ -380,6 +382,9 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     await pasan(14)
     expect(await conPruebas()).toEqual(['E-2'])
     expect(m.avisos).toEqual(['Se cortó una corrida colgada'])
+    const dicho = await m.mensaje(c1, 2)
+    expect(dicho).toContain('su conversación se perdió')
+    expect(dicho).toMatch(/Iridium cortó «probar\.bat» por colgado: [\s\S]*se quedó acá/)
   })
 
   it('dijo cuánto tarda: no se corta; y si Windows no lo deja cerrar, el turno sigue ocupado y se avisa (T-408)', async () => {
