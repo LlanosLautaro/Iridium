@@ -102,6 +102,7 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-30, la Biblioteca, publicada (Q-592):** (movido de `estado.md`) tu primer Publicar anduvo, también en tu otra PC. Ahora las entradas salen del repositorio (E-167) y las guías que faltan de la wiki entran directo a tu Biblioteca. Al guardar una entrada, Iridium nombra las que tratan lo mismo (E-130, D-456, hecho); todavía se le escapa alguna y sobran tres pares. Una contraseña hecha con una palabra común todavía podría pasar: no guardes claves ahí.
 **2026-12-30, los enlaces muestran su nombre (T-313, E-147):** (movido de `estado.md`) al abrir Enlaces, los que solo mostraban su dirección se completan solos con el título del sitio, de a pocos y sin que la lista se mueva. Sin internet, se prueba la próxima vez; con una red colgada, que no contesta, lo cuida solo una prueba automática: nadie lo volvió a mirar.
 **2026-12-31, un script nombrado, siempre con su botón (T-400, E-160):** (movido de `estado.md`) una pregunta que nombra un script lo trae listo para tocar, y el control le avisa a la IA si nombra uno que no existe. A veces avisa de más, con una frase entre comillas pegada a `scripts.md`.
 
