@@ -223,7 +223,8 @@ test('con la IA quieta y su programa corriendo, Frentes lo muestra (T-353)', asy
   await win.waitForTimeout(8_000)
   const ahora = win.getByRole('region', { name: 'Ahora' })
   await expect(ahora).toContainText('Armas · corre sus pruebas: ping -n 40 127.0.0.1')
-  await expect(ahora.locator('[title="ping -n 40 127.0.0.1"]')).toBeVisible()
+  // La orden entera, en los dos lugares que la nombran: el encargo que espera y el turno.
+  await expect(ahora.locator('[title="ping -n 40 127.0.0.1"]')).toHaveCount(2)
   await expect(ahora).toContainText('Las pruebas pesadas')
   await expect(
     win.getByRole('tab', { name: 'Armas', exact: true }).getByTitle('Espera que termine un programa'),

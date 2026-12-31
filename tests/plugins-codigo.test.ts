@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import {
   type AvisoPlugin,
   coincide,
@@ -391,6 +391,16 @@ describe('el anfitrión', () => {
   })
 
   it('hasta cuatro despiertos: el quinto duerme al más quieto; sin uso se duerme solo', async () => {
+    // Con el reloj simulado: con la PC cargada, 50 ms de verdad vencían antes de mirar.
+    vi.useFakeTimers()
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
+    const mostrar = async (c: string) => {
+      const r = a.evento(plugin(c), { evento: 'mostrar' })
+      await vi.advanceTimersByTimeAsync(5)
+      expect(await r).toEqual({ ok: true })
+    }
     const m = paginaDeMentira((d, id) => d.terminado(id, null))
     const a = new Anfitrion({
       abrir: m.abrir,
@@ -398,11 +408,11 @@ describe('el anfitrión', () => {
       alFallaSuelta: () => {},
       dormirMs: 50,
     })
-    for (const c of ['a', 'b', 'c', 'd']) await a.evento(plugin(c), { evento: 'mostrar' })
+    for (const c of ['a', 'b', 'c', 'd']) await mostrar(c)
     a.visible('R|a', true)
-    await a.evento(plugin('e'), { evento: 'mostrar' })
+    await mostrar('e')
     expect(a.despiertosAhora().sort()).toEqual(['R|a', 'R|c', 'R|d', 'R|e'])
-    await new Promise((r) => setTimeout(r, 120))
+    await vi.advanceTimersByTimeAsync(120)
     // El que se ve no se duerme.
     expect(a.despiertosAhora()).toEqual(['R|a'])
     a.cerrarTodo()

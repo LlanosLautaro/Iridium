@@ -371,10 +371,12 @@
 | D-456 | 2026-12-30 | Biblioteca | PL-I25 | Dos entradas de la Biblioteca se parecen por todo lo que dicen su título y su resumen, no por el título solo | vigente |
 | D-457 | 2026-12-30 | Preguntas | 10 | Una pregunta se arma con piezas de una colección compartida en la Biblioteca, y lo que hay que mirar se ve en ella | vigente |
 | D-458 | 2026-12-30 | En paralelo | PA-I21 | Lo que Iridium podría hacer solo se pregunta en el chat, sin pantalla propia | vigente |
+| D-462 | 2026-12-30 | agentes | T-408 | Una corrida de pruebas sin nada escrito en 20 minutos se corta; el motor nunca | vigente |
 | D-463 | 2026-12-31 | Biblioteca | PL-I31 | Los estilos de la Biblioteca se mencionan en el chat como referencia, no se piden | vigente |
 | D-459 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 | D-461 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 | D-464 | 2026-12-31 | En paralelo | 10 (T-387) | Entregar una carpeta suma y cambia; se borra solo lo que se nombra, y lo que se arma en el proyecto se dice aparte | vigente |
+| D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 
 ---
 
@@ -8185,6 +8187,26 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Se descarta el paso de verla en Iridium de PA-I21. Que Iridium reparta solo de esa lista sigue igual y no espera nada.
 
+## D-462 — Una corrida de pruebas sin nada escrito en 20 minutos se corta; el motor nunca
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** agentes
+- **Hito o paso:** T-408
+- **Estado:** vigente
+
+**Contexto:** El 2026-12-30 una corrida colgada retuvo el turno de las pruebas más de diez horas. Hacía falta distinguirla de una lenta, con lo medido en 596 corridas de verdad: con el turno de las pruebas, la mitad tardó 1 minuto, 95 de cada 100 menos de 12 y la más larga 29; con el del motor, la más larga 89. La colgada llevaba 634, gastaba un núcleo entero y en diez horas no cambió ningún archivo de su carpeta.
+
+**Opciones consideradas:**
+1. Mirar solo la salida que guarda Iridium: simple, pero corta una lenta que escribe en su propio archivo
+2. Mirar el uso de procesador: la que se colgó gastaba un núcleo entero
+3. Solo un tope de tiempo: o corta las largas a propósito o deja esperar horas
+4. Mirar lo que escribe, en su salida y en su carpeta, con el movimiento de sus procesos como duda y un tope (elegida)
+
+**Decisión:** Avanza lo que escribe en su salida o cambia un archivo de su carpeta. Con el turno de las pruebas: 20 minutos sin escribir nada ni otro movimiento, se corta; si no escribe pero sus procesos se mueven (escriben en otro lado, abren otros), se avisa a los 20 minutos y se corta a la hora; si escribe y no termina, se avisa a la hora y media y se corta a las 4 horas. Con el turno del motor nunca se corta: se avisa a los 45 minutos quieto o a las 3 horas. La IA que lo corre puede decir cuánto tarda (`minutos`). Al abrir Iridium o despertar la PC se mira 10 minutos antes de decidir, y lo que la PC durmió no cuenta. A la segunda vez que se cuelga, el encargo queda frenado.
+
+**Motivo:** 20 minutos en silencio total está lejos de lo que hacen las corridas sanas, y ante cualquier señal dudosa se avisa primero. Un juego abierto a propósito se ve igual que uno colgado, y cerrarlo puede perder trabajo.
+
+**Consecuencias:** Una prueba larga y callada tiene que escribir por dónde va o decir sus `minutos`. Los tiempos están en `PLAZOS` (`src/main/core/programas.ts`): si se corta una sana, se cambian ahí con las corridas guardadas en `programas/`.
 ## D-463 — Los estilos de la Biblioteca se mencionan en el chat como referencia, no se piden
 
 - **Fecha:** 2026-12-31
@@ -8262,3 +8284,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Que falte un archivo en la copia es lo normal, porque nadie trae 7 GB para cambiar uno, así que no puede significar «bórralo». Y guardar lo que no se toca llenaba la papelera sin proteger nada.
 
 **Consecuencias:** Lo que un frente cambie a mano o con el motor en una carpeta que entrega, y no venga de su copia, ya no queda guardado antes: para eso se nombra en `cambia`, que se sigue guardando entero. De lo que va en `arma` no hay vuelta atrás, así que ahí va solo lo que se vuelve a armar. Dos encargos que arman lo mismo van de a uno.
+
+## D-465 — Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-385
+- **Estado:** vigente
+
+**Contexto:** `decisiones.md` y `trabajo.md` se juntan sumando (D-254). Con final de línea de Windows en un lado y de Unix en el otro, ninguna línea coincidía y la lista quedaba entera dos veces, sin que nada lo frenara.
+
+**Opciones consideradas:**
+1. Fijar el final de línea del proyecto o la configuración de su git: cambia archivos del usuario que nadie pidió tocar
+2. Pedirle a git que ignore el final de línea en todo el merge: alcanza a los demás archivos y deja la lista con los dos finales mezclados
+3. Unir Iridium esos dos documentos, y revisar los códigos siempre: es más código, pero no toca nada más
+
+**Decisión:** Cuando los dos lados cambiaron uno de esos documentos, Iridium lo une sin mirar el final de línea, deja el que usa el proyecto y pone entero lo que agregó cada lado, porque git mezclaba los textos de dos decisiones con renglones iguales. Antes de traer lo del proyecto a la copia y antes de llevar la copia al proyecto, cuenta los códigos: si alguno quedaría repetido más veces que antes, no junta nada, nombra los códigos y le dice a la IA de la copia cómo seguir. Un merge a mano también se revisa al entrar.
+
+**Motivo:** Una lista repetida no choca para git, así que entra callada y después cuesta separarla. Frenarla antes deja el arreglo en la copia, donde está quien sabe qué escribió.
+
+**Consecuencias:** Dos IA que usaron el mismo número para cosas distintas ya no se juntan hasta que una lo cambie: antes entraba y lo marcaba el control. Si se suma otro documento a los que se juntan sumando, hay que decir cómo se cuentan sus códigos. Los merges a mano que Iridium pide llevan `-Xignore-cr-at-eol`.
