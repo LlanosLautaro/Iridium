@@ -229,7 +229,7 @@ Los criterios, los del encargo, escritos antes de construir:
 - **Las pestañas de los proyectos** no tenían el problema: «Esperando» ya iba antes que las preguntas y «Terminada». Solo suma su prueba.
 - **El evaluador** (`evidencia/T-399.md`): 5 de 7 y, después de un arreglo, 6 de 7. Lo que falla ya pasaba antes y quedó en T-404: la pestaña del proyecto no cuenta al que solo espera un turno, porque la cuenta común no suma los turnos.
 - **Para quien escriba una prueba con algo de fondo:** el `estado.md` de muestra lleva su fecha; sin ella el control le pide a la IA de mentira que lo corrija, y eso corta lo que había dejado de fondo.
-- **Verificado:** con la app abierta, las 13 de `t391-espera-programa`, `t395-de-fondo` y `pa25-pestanas`. Los tipos, el lint y la suite entera pasaron antes del último arreglo; falta repetirlos.
+- **Verificado:** con la app abierta, las 13 de `t391-espera-programa`, `t395-de-fondo` y `pa25-pestanas`. Con el último arreglo, los tipos, el lint y la suite entera (3886 pruebas); la de los 300 proyectos falló por tiempo con la PC cargada y pasó al repetirla sola.
 
 ### T-396 — La ruedita verde de un encargo que espera (2026-12-30, E-129)
 Los criterios, los del encargo, escritos antes de construir:
