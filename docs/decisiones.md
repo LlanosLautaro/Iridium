@@ -374,6 +374,7 @@
 | D-462 | 2026-12-30 | agentes | T-408 | Una corrida de pruebas sin nada escrito en 20 minutos se corta; el motor nunca | vigente |
 | D-459 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 | D-461 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
+| D-464 | 2026-12-31 | En paralelo | 10 (T-387) | Entregar una carpeta suma y cambia; se borra solo lo que se nombra, y lo que se arma en el proyecto se dice aparte | vigente |
 
 ---
 
@@ -8243,3 +8244,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Una copia de antes solo sirve para volver atrás, y las que más se usan son las últimas; lo que quedó al cerrar puede ser trabajo que nadie entregó. Con 3, un proyecto con el que se trabaja a diario conserva varias vueltas atrás y no llena la papelera él solo.
 
 **Consecuencias:** Cambia el plazo de una semana de D-409 y D-439; siguen iguales los 20 GB, los 30 días y los enlaces duros. Las 3 últimas se cuidan también pasada la semana, hasta cumplir su mes. Lo borrado queda anotado un mes en `papelera-borradas.json` y se ve en Frentes › Ahora; lo que solo cumplió su mes no se anota. Si no se puede leer `encargos.json`, se cuidan todas las copias de antes.
+
+## D-464 — Entregar una carpeta suma y cambia; se borra solo lo que se nombra, y lo que se arma en el proyecto se dice aparte
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10 (T-387)
+- **Estado:** vigente
+
+**Contexto:** Un encargo decía entregar una carpeta de 7 GB que solo se puede armar en el proyecto. Iridium exigía tenerla en la copia y, con un archivo suelto ahí, quiso guardar en la papelera la del proyecto entera (T-387). No borraba nada del proyecto, pero la copia de antes abarcaba todo el destino. Faltaba además decir cómo se borra a propósito un archivo de una carpeta que se entrega.
+
+**Opciones consideradas:**
+1. Que la carpeta del proyecto quede igual a la de la copia, borrando lo que falte: un archivo que no se trajo se pierde sin que nadie lo pida
+2. Que el frente borre a mano con la carpeta en la mano: queda sin copia en la papelera y puede borrar lo que cambió otro
+3. Que lo nombre, archivo por archivo, y lo borre Iridium: es más escritura, pero queda guardado y nunca pasa por descuido
+
+**Decisión:** De una carpeta que se entrega, Iridium toca y guarda antes solo los archivos que pisa. Lo que falta en la copia nunca se borra: se borra lo que el frente nombra en `borra` al pedir la carpeta, archivo por archivo, ya borrado de su copia, con copia en la papelera y solo si nadie más lo cambió. Lo que se arma en el proyecto va en `arma`: no se exige en la copia, no vuelve a ella y no se guarda antes, salvo los niveles. Un pedido en espera se corrige volviendo a pedir, sin perder el lugar, o se retira con la acción `cancelar`.
+
+**Motivo:** Que falte un archivo en la copia es lo normal, porque nadie trae 7 GB para cambiar uno, así que no puede significar «bórralo». Y guardar lo que no se toca llenaba la papelera sin proteger nada.
+
+**Consecuencias:** Lo que un frente cambie a mano o con el motor en una carpeta que entrega, y no venga de su copia, ya no queda guardado antes: para eso se nombra en `cambia`, que se sigue guardando entero. De lo que va en `arma` no hay vuelta atrás, así que ahí va solo lo que se vuelve a armar. Dos encargos que arman lo mismo van de a uno.
