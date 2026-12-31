@@ -935,6 +935,7 @@ describe('lo que se comprueba', () => {
       'Es una parte de `juegos/lugares.md`, la página general.',
       '**Qué está probado:** nada. La materia de la que cuelga esta página es [Los lugares](juegos/lugares.md).',
       'La materia es [Los lugares](juegos/lugares.md): qué son.',
+      'La materia de la que cuelga es [Los lugares](juegos/lugares.md).',
     ]) {
       const parte = entrada('Los relieves gastados', { resumen: 'montañas viejas.', cuerpo })
       const hay = new Map([

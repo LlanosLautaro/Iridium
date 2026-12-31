@@ -293,7 +293,8 @@
   {
     "ruta": "juegos/viento-y-tormenta.md",
     "titulo": "El viento y la tormenta en un juego",
-    "resumen": "cómo se hacen el viento, el rayo y el trueno en un juego de cualquier género: la fuerza real del viento, ráfagas y reparo, qué se mueve y en qué orden, un solo viento para todo, cómo se oye y cuándo cambia las reglas; las etapas de una tormenta, el relámpago, el retraso del trueno (la cuenta real y lo que hacen juegos de verdad), el aviso, el peligro justo, 2D, celular y turnos, costo, destellos y quien no oye. Juego · escritorio."
+    "resumen": "cómo se hacen el viento, el rayo y el trueno en un juego de cualquier género: la fuerza real del viento, ráfagas y reparo, qué se mueve y en qué orden, un solo viento para todo, cómo se oye y cuándo cambia las reglas; las etapas de una tormenta, el relámpago, el retraso del trueno (la cuenta real y lo que hacen juegos de verdad), el aviso, el peligro justo, 2D, celular y turnos, costo, destellos y quien no oye. Juego · escritorio.",
+    "general": "La materia de la que cuelga es [Clima, física y sistemas](juegos/naturaleza-y-sistemas.md)."
   },
   {
     "ruta": "juegos/lluvia-y-nieve.md",
