@@ -30,6 +30,7 @@ Cerrado: toda la app usa un solo visor para ver en grande una imagen o una maque
 - [x] Probarlo en la app (Q-307)
 - [x] Medir la calidad: la app no se pone lenta con el movimiento
 - [x] Un solo visor para ver en grande en toda la app (T-402)
+- [ ] Que el pie del visor no salga con letra de código (T-415, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

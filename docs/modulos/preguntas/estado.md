@@ -1,7 +1,7 @@
 # Estado del módulo: Preguntas
 
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
-**Última actualización:** 2026-12-30
+**Última actualización:** 2026-12-31
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/` · `src/main/core/comprobado.ts`
 
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-31, el diseño de la colección de piezas** (T-401, D-457, E-161): hay maquetas que se tocan (una prueba con todo en su lugar, una lámpara 3D por opción, sonidos y videos para comparar, qué pasa cuando algo falta, y el celular), la definición (`definicion-piezas.md`) y el diseño técnico (`diseno-tecnico-piezas.md`). Primero van modelo 3D, video, sonido y comparar, sin formato nuevo para la IA. Un modelo real de 17 MB se abre en 0,6 s y suelta la memoria al cerrar. Una pieza maliciosa de prueba no pudo leer el disco ni salir a la red; faltan casos, que se prueban al construir. No se construye nada hasta tu respuesta en Q-596.
+
 **2026-12-30, un script nombrado lleva su botón** (T-400, E-160): la tarjeta lo muestra también cuando la IA escribe «Nombre» (`scripts.md`), Scripts › Nombre (`docs/scripts.md`) o Scripts › «Nombre», esté en el título, en «Qué se decide», en el contexto, en una casilla o en una opción. Solo con el nombre exacto de uno que se ejecuta o se abre. El control avisa del que no se reconoce y de la sección citada que no existe, y `anotar_pregunta` no escribe esa pregunta hasta que se corrige. Informe: `evidencia/T-400.md`.
 
 **2026-12-30, que cada pregunta traiga lo que hace falta:** contaste que la IA nombra algo y tienes que ir a buscarlo. Se midió en 86 preguntas y la propuesta está en `propuesta-todo-a-mano.md`. El script sin botón ya está arreglado (T-400). En Q-593 elegiste una colección de piezas compartida en la Biblioteca, con menos botones y más ver (D-457); la diseña E-161 (T-401), con maquetas para que las apruebes.
@@ -76,8 +78,15 @@
 - [x] Que una pregunta muestre las capturas de lo que te pide mirar, en la Bandeja y en el celular (T-352, D-424)
 - [x] Que un frente que solo tiene preguntas en pausa, o para probar, también se pueda filtrar (T-390, R-243)
 - [x] Que un script nombrado en una pregunta tenga siempre su botón, y que el control avise cuando no se reconoce (T-400, chico, sola)
-- [ ] Diseñar la colección de piezas y la pregunta con todo a mano, con maquetas y el modelo 3D medido (T-401, D-457, grande, sola)
-- [ ] Construirla, en tandas (T-401, grande, depende; cuando el usuario apruebe el diseño)
+- [x] Diseñar la colección de piezas y la pregunta con todo a mano, con maquetas y el modelo 3D medido (T-401, D-457, grande, sola)
+  - [ ] Aprobar las maquetas y la primera colección (Q-596)
+- [ ] Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script también en el chat y en el celular (T-401, PR-I10, mediano, Q-596)
+- [ ] Sonido y video, en la tarjeta y en grande (T-401, PR-I11, mediano, depende; cuando esté PR-I10)
+- [ ] Comparar: en columnas, todas juntas y elegir desde el visor (T-401, PR-I12, mediano, depende; cuando esté PR-I11)
+- [ ] La página aislada de una pieza, con los intentos de salir que faltan probar (T-401, PR-I13, mediano, Q-596)
+- [ ] Modelo 3D: su foto, abrirlo, girarlo y soltarlo (T-401, PR-I14, mediano, depende; cuando estén PR-I12 y PR-I13)
+- [ ] La colección en la Biblioteca, con su muestra viva y «Usar» (T-401, PR-I15, mediano, depende; cuando esté PR-I14)
+- [ ] En el celular: videos, sonidos y el modelo que se gira con el dedo (T-401, PR-I16, mediano, depende; cuando esté PR-I14)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -97,6 +106,20 @@
 | PR-I7 | Lo comprobado sale de la Bandeja y del celular: quedan solo las casillas del usuario (T-277, D-356) | hecho (comprobada por el evaluador, `evidencia/PR-I7.md`, 2026-12-15) |
 
 ## Log de iteraciones
+
+### E-161 — El diseño de la colección de piezas (2026-12-31)
+Criterios, escritos antes de diseñar:
+- De ocho o más preguntas reales del historial, de tipos distintos, la definición dice con cuál pieza se contesta cada una sin salir de la tarjeta, y cuál no.
+- Cada maqueta se abre sin errores en la consola, en ancho de PC y de celular, y sus piezas se usan con el mouse y con el teclado.
+- En cada tarjeta, ningún botón abre algo que se podría ver ahí mismo: los que quedan corren un programa.
+- La miniatura de un modelo se abre en grande con un clic, en el visor común, y ahí se gira; Esc lo cierra y el foco vuelve a la miniatura.
+- Lo que se marca en una pieza llena la respuesta y nunca la envía.
+- El diseño técnico dice por qué una pieza maliciosa bajada de internet no puede leer un archivo del usuario ni mandarlo afuera, camino por camino, y qué queda por probar.
+- Los números de la prueba 3D dicen cómo se midieron: cuánto tarda, cuánta memoria usa, si la suelta al cerrar y qué pasa con tres a la vez.
+- `revisar_formatos` no da avisos de lo nuevo.
+
+- **Lo comprobó otra IA** (`evidencia/E-161.md`): 5 de 8 en la primera vuelta y 8 de 8 en la segunda. Encontró que en el celular el teclado quedaba detrás de lo abierto, que «Todas juntas» repetía una casilla y un botón que abría un solo renglón: corregidos.
+- **Queda por probar al construir la página aislada (PR-I13):** WebRTC, DNS, navegar, portapapeles, los datos por número, un modelo dañado y el gasto de la PC.
 
 ### T-400 — Un script nombrado, siempre con su botón (E-160, 2026-12-30)
 - **Criterios** (escritos antes de construir), con un script «Jugar el borrador» que existe: 1) la pregunta muestra su botón a la vista cuando lo nombra como «Jugar el borrador» (`scripts.md`); 2) también como Scripts › Jugar el borrador (`docs/scripts.md`); 3) también como Scripts › «Jugar el borrador», sin nombrar el archivo; 4) también con `scripts.md` › «Jugar el borrador», y con mayúsculas distintas; 5) el botón lo corre en la consola de adentro; 6) una frase parecida («jugar el borrador viejo», Scripts › Jugar) o una sección de `scripts.md` que no se ejecuta no lleva botón; 7) el control avisa del script que no se reconoce y de la sección citada que no existe, dice la forma correcta y no avisa de lo bien citado.
@@ -223,6 +246,16 @@
 - **Lo probado por el usuario:** Q-494 (lo comprobado en la Bandeja), Q-496 (en el celular) y Q-507 (lo que se aprueba); lo demás, por el evaluador (Q-476, Q-481, Q-482).
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
+## Preguntas abiertas
+- **Q-596 — ¿Construyo las preguntas con sus piezas como en estas maquetas, con modelo 3D, video, sonido y comparar?**
+  Tipo: decisión · Frente: Preguntas
+  Decide: Cómo se ven tus pendientes y qué trae la primera colección (`modulos/preguntas/definicion-piezas.md` › La primera colección). Lo nuevo sobre lo que ya elegiste: las opciones que traen lo mismo van en columnas; en grande hay «Todas juntas» y se elige ahí mismo; un contexto corto se ve sin tocar nada; los gráficos esperan, porque ninguna de 86 preguntas los necesitó; y una pieza nueva no se usa hasta que la veas andar y toques Usar.
+  Contexto: Tócalas: gira una lámpara, escucha un sonido y pasa a otro. `diseno/pantallas/pregunta-modelos.html`, `diseno/pantallas/pregunta-prueba-a-mano.html`, `diseno/pantallas/pregunta-sonidos-videos.html` y `diseno/pantallas/movil-pregunta-piezas.html`. Los sonidos y los videos son de muestra. Un modelo real de 17 MB abre en 0,6 segundos y suelta la memoria al cerrarlo. El detalle, en `modulos/preguntas/diseno-tecnico-piezas.md` › En qué orden.
+  Opciones:
+  A) Así, las cuatro y en ese orden (recomendada: lo primero que notas es cada cosa junto a su casilla, y los modelos llegan con su seguridad ya probada) — Empiezo por ordenar la tarjeta con lo que ya se muestra; después sonido y video, comparar, el modelo 3D, la Biblioteca y el celular. Son siete pasos
+  B) Así, pero el modelo 3D primero — Lo giras antes, y sonidos y videos esperan. La tarjeta se ordena igual al principio, porque el modelo la necesita
+  C) Solo ordenar la tarjeta, sonido y video por ahora — Es lo más corto. Un modelo sigue abriéndose en su plugin y no hay colección en la Biblioteca hasta que la pidas
+
 ## Próximo paso
-Diseñar la colección de piezas y la pregunta con todo a mano, con maquetas para aprobar (T-401, D-457, E-161; `propuesta-todo-a-mano.md`). Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
-**Leer antes:** este archivo; `src/main/core/citado.ts` (qué reconoce y muestra una pregunta).
+Esperar Q-596. Si la apruebas, registrar las decisiones de `diseno-tecnico-piezas.md` › Lo que cambia al aprobarse y construir PR-I10 (T-401). Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
+**Leer antes:** este archivo; `definicion-piezas.md`; `diseno-tecnico-piezas.md`; `src/main/core/citado.ts` y `src/main/app/pendientes.ts` (qué reconoce y muestra una pregunta).

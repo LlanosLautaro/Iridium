@@ -1,0 +1,462 @@
+{
+ "electron": "44.11.6",
+ "modelos": [
+  {
+   "nombre": "uno de 1.9 MB",
+   "MB": [
+    1.9
+   ],
+   "hastaVerlo": 600,
+   "marca": {
+    "codigo": 299,
+    "leido": 336,
+    "armado": 363,
+    "visto": 416
+   },
+   "triangulos": 28186,
+   "texturas": 2,
+   "cuadro": {
+    "medio": 2.5,
+    "peor": 3.9
+   },
+   "miniatura": null,
+   "antes": {
+    "total": 227,
+    "placaProceso": 112,
+    "paginas": 23,
+    "procesos": 4
+   },
+   "con": {
+    "total": 287,
+    "placaProceso": 122,
+    "paginas": 66,
+    "procesos": 5
+   },
+   "despues": {
+    "total": 244,
+    "placaProceso": 121,
+    "paginas": 23,
+    "procesos": 4
+   },
+   "video": {
+    "antes": 65,
+    "con": 61,
+    "despues": 65
+   }
+  },
+  {
+   "nombre": "uno de 4 MB",
+   "MB": [
+    4
+   ],
+   "hastaVerlo": 613,
+   "marca": {
+    "codigo": 287,
+    "leido": 332,
+    "armado": 343,
+    "visto": 446
+   },
+   "triangulos": 112702,
+   "texturas": 1,
+   "cuadro": {
+    "medio": 2.3,
+    "peor": 4.4
+   },
+   "miniatura": null,
+   "antes": {
+    "total": 244,
+    "placaProceso": 121,
+    "paginas": 23,
+    "procesos": 4
+   },
+   "con": {
+    "total": 312,
+    "placaProceso": 131,
+    "paginas": 69,
+    "procesos": 5
+   },
+   "despues": {
+    "total": 265,
+    "placaProceso": 130,
+    "paginas": 23,
+    "procesos": 4
+   },
+   "video": {
+    "antes": 65,
+    "con": 61,
+    "despues": 65
+   }
+  },
+  {
+   "nombre": "uno de 16.7 MB",
+   "MB": [
+    16.7
+   ],
+   "hastaVerlo": 615,
+   "marca": {
+    "codigo": 271,
+    "leido": 365,
+    "armado": 382,
+    "visto": 450
+   },
+   "triangulos": 377556,
+   "texturas": 1,
+   "cuadro": {
+    "medio": 2.3,
+    "peor": 4.3
+   },
+   "miniatura": null,
+   "antes": {
+    "total": 265,
+    "placaProceso": 130,
+    "paginas": 23,
+    "procesos": 4
+   },
+   "con": {
+    "total": 349,
+    "placaProceso": 147,
+    "paginas": 105,
+    "procesos": 5
+   },
+   "despues": {
+    "total": 265,
+    "placaProceso": 147,
+    "paginas": 23,
+    "procesos": 4
+   },
+   "video": {
+    "antes": 65,
+    "con": 72,
+    "despues": 68
+   }
+  },
+  {
+   "nombre": "uno de 59.3 MB",
+   "MB": [
+    59.3
+   ],
+   "hastaVerlo": 1033,
+   "marca": {
+    "codigo": 181,
+    "leido": 430,
+    "armado": 490,
+    "visto": 689
+   },
+   "triangulos": 2097152,
+   "texturas": 1,
+   "cuadro": {
+    "medio": 5.1,
+    "peor": 10
+   },
+   "miniatura": null,
+   "antes": {
+    "total": 265,
+    "placaProceso": 147,
+    "paginas": 23,
+    "procesos": 4
+   },
+   "con": {
+    "total": 607,
+    "placaProceso": 223,
+    "paginas": 236,
+    "procesos": 5
+   },
+   "despues": {
+    "total": 397,
+    "placaProceso": 225,
+    "paginas": 23,
+    "procesos": 4
+   },
+   "video": {
+    "antes": 68,
+    "con": 112,
+    "despues": 115
+   }
+  },
+  {
+   "nombre": "uno de 267.5 MB",
+   "MB": [
+    267.5
+   ],
+   "hastaVerlo": 2115,
+   "marca": {
+    "codigo": 235,
+    "leido": 1331,
+    "armado": 1465,
+    "visto": 1776
+   },
+   "triangulos": 4176819,
+   "texturas": 1,
+   "cuadro": {
+    "medio": 5.6,
+    "peor": 7
+   },
+   "miniatura": null,
+   "antes": {
+    "total": 228,
+    "placaProceso": 112,
+    "paginas": 25,
+    "procesos": 4
+   },
+   "con": {
+    "total": 1568,
+    "placaProceso": 616,
+    "paginas": 830,
+    "procesos": 5
+   },
+   "despues": {
+    "total": 535,
+    "placaProceso": 388,
+    "paginas": 25,
+    "procesos": 4
+   },
+   "video": {
+    "antes": 65,
+    "con": 233,
+    "despues": 65
+   }
+  }
+ ],
+ "tres": [
+  {
+   "nombre": "tres en una página",
+   "MB": [
+    2.9,
+    4,
+    16.7
+   ],
+   "hastaVerlo": 1004,
+   "marca": {
+    "codigo": 301,
+    "leido": 353,
+    "armado": 486,
+    "visto": 665
+   },
+   "triangulos": 529964,
+   "texturas": 1,
+   "cuadro": {
+    "medio": 4.8,
+    "peor": 11
+   },
+   "miniatura": null,
+   "antes": {
+    "total": 230,
+    "placaProceso": 111,
+    "paginas": 25,
+    "procesos": 4
+   },
+   "con": {
+    "total": 377,
+    "placaProceso": 157,
+    "paginas": 124,
+    "procesos": 5
+   },
+   "despues": {
+    "total": 274,
+    "placaProceso": 154,
+    "paginas": 25,
+    "procesos": 4
+   },
+   "video": {
+    "antes": 65,
+    "con": 77,
+    "despues": 74
+   }
+  },
+  {
+   "nombre": "tres en tres páginas",
+   "MB": [
+    2.9,
+    4,
+    16.7
+   ],
+   "hastaVerlo": 1096,
+   "cuadro": [
+    {
+     "medio": 3.5,
+     "peor": 22
+    },
+    {
+     "medio": 2.3,
+     "peor": 4.1
+    },
+    {
+     "medio": 3.7,
+     "peor": 20.9
+    }
+   ],
+   "errores": [],
+   "antes": {
+    "total": 274,
+    "placaProceso": 154,
+    "paginas": 25,
+    "procesos": 4
+   },
+   "con": {
+    "total": 615,
+    "placaProceso": 198,
+    "paginas": 275,
+    "procesos": 7
+   },
+   "despues": {
+    "total": 363,
+    "placaProceso": 197,
+    "paginas": 25,
+    "procesos": 4
+   }
+  }
+ ],
+ "veinticuatroVeces": [
+  {
+   "limpio": false,
+   "vueltas": [
+    {
+     "total": 267,
+     "placaProceso": 140,
+     "paginas": 25,
+     "procesos": 4,
+     "video": 75
+    },
+    {
+     "total": 382,
+     "placaProceso": 213,
+     "paginas": 25,
+     "procesos": 4,
+     "video": 77
+    },
+    {
+     "total": 382,
+     "placaProceso": 207,
+     "paginas": 25,
+     "procesos": 4,
+     "video": 77
+    },
+    {
+     "total": 409,
+     "placaProceso": 230,
+     "paginas": 25,
+     "procesos": 4,
+     "video": 77
+    },
+    {
+     "total": 382,
+     "placaProceso": 198,
+     "paginas": 25,
+     "procesos": 4,
+     "video": 77
+    }
+   ],
+   "quieto": {
+    "total": 242,
+    "placaProceso": 139,
+    "paginas": 25,
+    "procesos": 4,
+    "video": 77
+   },
+   "tiempos": [
+    570,
+    652,
+    551,
+    540,
+    543,
+    565,
+    518,
+    536,
+    521,
+    537,
+    543,
+    522,
+    517,
+    495,
+    529,
+    514,
+    543,
+    534,
+    548,
+    593,
+    535,
+    533,
+    561,
+    528
+   ]
+  },
+  {
+   "limpio": true,
+   "vueltas": [
+    {
+     "total": 283,
+     "placaProceso": 139,
+     "paginas": 25,
+     "procesos": 4,
+     "video": 68
+    },
+    {
+     "total": 280,
+     "placaProceso": 157,
+     "paginas": 25,
+     "procesos": 4,
+     "video": 68
+    },
+    {
+     "total": 284,
+     "placaProceso": 157,
+     "paginas": 25,
+     "procesos": 4,
+     "video": 68
+    },
+    {
+     "total": 279,
+     "placaProceso": 157,
+     "paginas": 25,
+     "procesos": 4,
+     "video": 68
+    },
+    {
+     "total": 289,
+     "placaProceso": 157,
+     "paginas": 25,
+     "procesos": 4,
+     "video": 68
+    }
+   ],
+   "quieto": {
+    "total": 225,
+    "placaProceso": 113,
+    "paginas": 25,
+    "procesos": 4,
+    "video": 68
+   },
+   "tiempos": [
+    548,
+    538,
+    551,
+    606,
+    579,
+    525,
+    548,
+    545,
+    554,
+    594,
+    546,
+    612,
+    552,
+    582,
+    522,
+    588,
+    587,
+    563,
+    572,
+    589,
+    575,
+    566,
+    566,
+    555
+   ]
+  }
+ ],
+ "miniatura": {
+  "hasta": 351,
+  "guardar": 51,
+  "kb": 8
+ }
+}
