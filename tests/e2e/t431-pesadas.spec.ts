@@ -1,7 +1,7 @@
 // T-431 con la app abierta y el motor falso (Frentes): Iridium le dice a la IA qué carpeta pesada se copia antes de cada
 // turno, pasarla a `arma` deja de copiarla, y Frentes › Ahora dice qué encargo ocupa más cerca del tope.
 import { execFileSync } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
@@ -190,7 +190,14 @@ test('la carpeta pesada se avisa, pasada a `arma` no se copia más, y Ahora dice
   )
   expect(await usar(app, copia, 'turno', { accion: 'pedir' })).toContain('Tienes la carpeta')
   await usar(app, copia, 'turno', { accion: 'soltar' })
-  // La segunda copia de antes quedó vacía: sigue ocupando solo la primera.
-  await expect(mas).toContainText('8,8 KB en 2 copias', { timeout: 40_000 })
+  // La segunda copia de antes quedó vacía: ocupa, y se cuenta, solo la primera.
+  const suya = join(datos, 'papelera', copia.split(/[\\/]/).at(-2) as string)
+  const fichas = (await readdir(suya)).filter((n) => n.endsWith('.json'))
+  const pesos = await Promise.all(
+    fichas.map(async (n) => JSON.parse(await readFile(join(suya, n), 'utf8')).bytes),
+  )
+  expect(pesos.sort()).toEqual([0, 9000])
+  await win.waitForTimeout(1_000)
+  await expect(mas).toContainText('8,8 KB en una copia')
   await cerrar(win)
 })

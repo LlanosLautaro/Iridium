@@ -106,6 +106,7 @@ describe('quién ocupa más', () => {
       ficha('E-1', { a: 50, b: 5 }),
       ficha('E-1', { a: 50, c: 5 }),
       ficha('E-2', { d: 55 }),
+      ficha('E-1', {}),
       ficha(undefined, { e: 10 }),
     ]
     expect(elQueMasOcupa(fichas, 150)).toMatchObject({ encargo: 'E-1', bytes: 60, copias: 2, total: 125 })

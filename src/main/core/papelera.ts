@@ -177,7 +177,8 @@ export function elQueMasOcupa(fichas: readonly EnLista[], tope: number): OcupaMa
   if (total.total < tope * CERCA_DEL_TOPE) return null
   const suyas = new Map<string, { proyecto: string; encargo: string; copias: number; cuenta: Cuenta }>()
   for (const f of fichas) {
-    if (f.antes === undefined || f.proyecto === undefined) continue
+    // Las vacías (lo suyo ya va en `arma`) no ocupan: tampoco se cuentan.
+    if (f.antes === undefined || f.proyecto === undefined || f.bytes === 0) continue
     const k = `${f.proyecto.toLowerCase()}|${f.antes}`
     const s = suyas.get(k) ?? { proyecto: f.proyecto, encargo: f.antes, copias: 0, cuenta: new Cuenta() }
     s.cuenta.sumar(f)

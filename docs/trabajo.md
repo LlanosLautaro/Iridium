@@ -2360,7 +2360,8 @@ Estado: pendiente · Frente: Orden · Fecha: 2026-12-31 · Origen: D-122
 El usuario avisó el 2026-12-31 que a veces Iridium nunca se actualiza porque hay IA esperando, y pidió una solución definitiva. Mirado con un evaluador: una IA que solo espera no frena el reinicio; lo frenan los programas de los encargos (casi siempre hay uno; uno colgado estuvo 10 h 34 min) y los commits nuevos, que tapan la versión ya lista. Los encargos no le ceden el paso. Una versión esperó 10 h 46 min y las siguientes, 7 h 36 min. El arreglo de la papelera (T-407) estaba en esa espera, con un encargo frenado por lo que arreglaba.
 
 ## T-431 — La papelera no guarda lo que se rehace
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-464
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-464
+Hecho el 2026-12-31: si un encargo va a copiar en cada turno una carpeta pesada que git ignora, Iridium le dice a la IA cuál es, cuánto pesa y cuándo pasarla a lo que se arma, y desde el turno siguiente no se copia más, también con el encargo ya trabajando. Cerca del tope, Frentes › Ahora dice qué encargo ocupa más. Iridium avisa y decide la IA (D-469). Llega con la próxima versión. Informe: `evidencia/T-431.md`.
 El usuario preguntó el 2026-12-31 qué sentido tiene la papelera. Lo tiene para lo que git no guarda y una entrega pisa; no para una versión armada, que se vuelve a armar. Un encargo de un juego nombró sus versiones armadas en `cambia` y no en `arma`, y se copiaron 10,9 GB por turno, diez veces, también con T-407. Falta que Iridium lo note y se lo diga a la IA.
 
 ## T-432 — Los guiones que abren Iridium terminan siempre
