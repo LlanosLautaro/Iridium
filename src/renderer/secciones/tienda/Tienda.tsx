@@ -18,6 +18,7 @@ import {
 } from '../../../compartido/tienda'
 import { usarEstado } from '../../estado'
 import { BajarLaApp } from '../../marco/ajustes/BajarLaApp'
+import { usarDemo } from '../../marco/demo/estadoDemo'
 import { Cabecera } from '../../ui/Cabecera'
 import { useFocoEnVentana } from '../../ui/focoEnVentana'
 import { Icono } from '../../ui/Icono'
@@ -154,7 +155,7 @@ function Lista({
 
   if (!lectura)
     return (
-      <section className="seccion" aria-label="Tienda">
+      <section className="seccion" aria-label="Tienda" data-guia-espera>
         <Cabecera titulo="Tienda" nivel={1} />
         <div className="contenido sin-margen">
           <div className="lista-tienda">{tarda && <p className="ti-nada">Cargando la Tienda…</p>}</div>
@@ -213,12 +214,13 @@ function Lista({
         <div className="lista-tienda">
           {lectura.apps.length > 0 && (
             <div className="filas con-lineas" ref={lista}>
-              {lectura.apps.map((a) => (
+              {lectura.apps.map((a, n) => (
                 <button
                   key={a.id}
                   type="button"
                   className="fila con-detalle ti-fila"
                   data-app={a.id}
+                  data-demo={n === 0 ? 'app-tienda' : undefined}
                   onClick={() => abrir(a)}
                 >
                   <IconoApp id={a.id} icono={a.icono} nombre={a.nombre} />
@@ -888,6 +890,11 @@ export function Tienda() {
       )
   }, [])
   useEffect(leer, [leer])
+  // Su guía (T-311) señala la lista: con una ficha abierta, se vuelve a ella.
+  const enGuia = usarDemo((s) => s.guia?.id === 'tienda')
+  useEffect(() => {
+    if (enGuia) setAbierta(null)
+  }, [enGuia])
   if (abierta)
     return (
       <Ficha

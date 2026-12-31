@@ -107,6 +107,16 @@
 11. Las guías no gastan IA: ninguna abre una conversación ni manda o cita nada en el chat.
 12. *(tu ojo)* Los textos se entienden y cada guía sirve para saber para qué es su sección.
 
+## Criterios de T-311 (las guías de Ideas, la Tienda y Enlaces)
+1. Ajustes › Guías suma tres filas, Ideas, Tienda y Enlaces, con la misma forma que las demás; se abren también sin ningún proyecto. En una Iridium sin Tienda, su fila no está.
+2. Cada guía (Ideas 4 globos, Tienda 2, Enlaces 4) se recorre entera con Continuar; cada globo está junto a lo que nombra, sin taparlo y entero dentro de la ventana, en 1440 × 900 y en la más chica, 1024 × 640.
+3. Con la sección vacía, la guía es de un solo globo que dice qué va a haber.
+4. Lo que dicen los globos de Ideas pasa al hacerlo: un enlace pegado queda en Para revisar y su tilde lo marca visto; una idea abierta se aprueba o se rechaza; con clic derecho se mueve a un proyecto; el comentario queda en la idea y, con la respuesta de la IA, el renglón dice «Con respuesta»; el botón la cita en la conversación sin enviarla.
+5. Lo que dicen los de la Tienda pasa al hacerlo: la última publicada va primero; tocar una app abre su ficha, con su versión y sus capturas; Instalar la instala y después ofrece Abrir.
+6. Lo que dicen los de Enlaces pasa al hacerlo: con la sección abierta, copiar un enlace lo anota; con el interruptor apagado, no; En uso lo marca y tiene su filtro; uno descartado pasa al Historial con su porqué, y al volver a copiarlo avisa «Ya lo tuviste».
+7. La guía encuentra lo que señala aunque en Enlaces haya algo buscado o un filtro sin nada, o en la Tienda una ficha abierta.
+8. Los textos de las guías que ya estaban no cambian, y ninguna guía manda ni cita nada por su cuenta.
+
 ## Log de iteraciones
 - **DE-I1 (2026-12-07):** `core/demo.ts` (el modelo y la máquina de pasos), `infra/demo.ts` (`demo.json`), `app/demo.ts` (adoptar, mirar, avanzar, Abrir la página), la marca `demo` en la ficha (lector, `referencias/ficha.md`, `SKILL.md` y el control), el cartel, el globo (PZ-18), el cuadro final, la fila de Capacidades y las marcas `data-demo`; la IA falsa de la demo (`motor/demo-falsa.ts`). Pruebas: `tests/demo.test.ts` (16) y `tests/e2e/de1-demo.spec.ts` (3).
 - **DE-I2 (2026-12-08):** `motor/grabado.ts` (el guion de la panadería, `paginaPanaderia`, el motor grabado y `conGrabada`), `frases` y `sinDisparadores` en el motor falso, la grabada sin esperar la sesión de Claude (`app/conversacion.ts`), los cortes, el reloj, `demoGrabada`, `demoReintentar` y `demoEsperar` (`app/demo.ts`, `core/demo.ts`), `modo` en `demo.json`, el globo cortado (PZ-18), `RetomarDemo.tsx`, Ver la versión grabada en el cartel y en Capacidades, y «Versión grabada» en el selector de modelo. Pruebas: `tests/demo.test.ts` (28) y `tests/e2e/de2-demo.spec.ts` (4).

@@ -43,6 +43,7 @@ import {
 } from '../../../compartido/ideas'
 import type { ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { tarjetaDe, usarEstado, vistaDe } from '../../estado'
+import { usarDemo } from '../../marco/demo/estadoDemo'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { ConFormato } from '../../ui/ConFormato'
 import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
@@ -362,6 +363,11 @@ export function IdeasProyecto({
   useEffect(() => {
     if (destino && !destinos.some((d) => d.ruta === destino)) setDestino(null)
   }, [destino, destinos])
+  // La guía de Ideas (T-311) señala una idea de la lista: se mira con Todo.
+  const enGuia = usarDemo((s) => inicio && s.guia?.id === 'ideas')
+  useEffect(() => {
+    if (enGuia) setFiltro('todo')
+  }, [enGuia])
   const campo = useRef<HTMLTextAreaElement>(null)
   /** Lo último guardado de la idea abierta, para no volver a guardar lo mismo. */
   const guardado = useRef<string | null>(null)
@@ -757,6 +763,8 @@ export function IdeasProyecto({
   // Las rechazadas hace más de un mes, plegadas al final (T-248): siguen en `trabajo.md`.
   const viejas = visibles.filter((i) => rechazadaVieja(i, hoy))
   const alDia = visibles.filter((i) => !viejas.includes(i))
+  /** La que señala la guía de Ideas: una que se pueda mover, si hay. */
+  const deLaGuia = inicio ? (alDia.find(sePuedeMover) ?? alDia[0])?.codigo : undefined
   const ideaDelMenu = menu ? ideas.find((i) => i.codigo === menu.codigo) : undefined
   const ideaBorrando = borrando ? ideas.find((i) => i.codigo === borrando) : undefined
   const ideaMoviendo = moviendo ? ideas.find((i) => i.codigo === moviendo.codigo) : undefined
@@ -803,6 +811,7 @@ export function IdeasProyecto({
       className="boton solo-icono chico"
       aria-label="Enviar a la conversación"
       title="La cita en la conversación de al lado: va con tu próximo mensaje"
+      data-demo={idea.codigo === deLaGuia ? 'enviar-idea' : undefined}
       onClick={() => void hablar(idea)}
     >
       <Icono nombre="compartir" />
@@ -837,7 +846,12 @@ export function IdeasProyecto({
       </span>
     )
     return (
-      <div key={idea.codigo} className={clases} data-codigo={idea.codigo}>
+      <div
+        key={idea.codigo}
+        className={clases}
+        data-codigo={idea.codigo}
+        data-demo={idea.codigo === deLaGuia ? 'idea' : undefined}
+      >
         <button
           type="button"
           className="idp-abrir"
