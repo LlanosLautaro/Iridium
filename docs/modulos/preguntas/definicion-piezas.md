@@ -10,7 +10,7 @@ Una pregunta trae a la vista lo que hace falta para contestarla. La IA nombra un
 1. **Menos botones y más ver.** Lo que se mira está en la tarjeta, en chico. Lo que se toca es la miniatura, no un botón al lado.
 2. **Un botón es solo para correr un programa:** un script o el juego. Reproducir y la barra del tiempo son parte de un sonido o un video, no abren nada.
 3. **Cada cosa, junto a su casilla o su opción,** con su nombre a la vista. Lo que sirve para toda la pregunta va arriba.
-4. **En una prueba o una tarea, las instrucciones a la vista.** En una decisión, el contexto sigue plegado: arriba ya está «Qué se decide».
+4. **En una prueba o una tarea, las instrucciones a la vista.** En una decisión, el contexto de hasta tres renglones también se ve: un botón para abrir un renglón sobra. Uno más largo sigue plegado, porque arriba ya está «Qué se decide».
 5. **Un solo visor en grande,** el común (T-402). Ahí se marca lo mismo que en la tarjeta.
 6. **Marcar llena la respuesta y nunca la envía** (D-196).
 7. **Lo que no se puede mostrar lo dice en su lugar,** con el nombre y qué pasa. Nunca queda un hueco.

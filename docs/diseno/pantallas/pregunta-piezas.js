@@ -204,7 +204,7 @@
       const juntas = [...(f.closest('[data-grupo]') ?? f.parentElement).querySelectorAll('.cosa-pz[data-pieza]')].filter((x) => x.dataset.pieza === c.tipo)
       const cel = f.closest('.celular')
       const abrir = cel ? abrirEnCelular : abrirVisor
-      abrir(juntas.map(leer), juntas.indexOf(f), cel)
+      abrir(juntas.map(leer), juntas.indexOf(f), cel)?.focus()
     })
   }
   for (const lugar of document.querySelectorAll('[data-tiempo]')) {
@@ -282,7 +282,8 @@
       velo.querySelector('.pie-visor').textContent = [juntas ? 'Con el mismo encuadre' : c.nombre, varias && !juntas && `${i + 1} de ${cosas.length}`, como].filter(Boolean).join(' · ')
       velo.querySelector('.cuanto-zoom').textContent = `${Math.round(zoom * 100)} %`
       antes.disabled = juntas || i === 0; despues.disabled = juntas || i === cosas.length - 1
-      elegir.replaceChildren(...(juntas ? cosas : [c]).map((x) => espejo(x, 'visor-elegir')))
+      // Dos cosas de una misma casilla la muestran una sola vez.
+      elegir.replaceChildren(...(juntas ? cosas.filter((x, k) => !x.de || cosas.findIndex((y) => y.de === x.de) === k) : [c]).map((x) => espejo(x, 'visor-elegir')))
       pintar()
     }
     const pasar = (n) => { if (juntas || !cosas[i + n]) return; i += n; poner() }
@@ -339,17 +340,20 @@
     const vuelve = document.activeElement, cam = CAMARA(), tipo = cosas[0].tipo
     const r = tipo === 'video' ? relojDe(cosas[0].grupo, DIBUJOS[cosas[0].que].dura) : null
     const v = crear(`<div class="visor-cel" role="dialog" aria-modal="true" tabindex="-1"><div class="sistema" aria-hidden="true"></div><header class="cab-cel"><button type="button" class="boton solo-icono volver" aria-label="Volver a la pregunta"><i data-ic="izquierda"></i></button><span class="nombre-cel"></span></header><div class="lienzo-cel"><canvas></canvas></div><div class="pie-visor-cel"><div class="filtros filtros-cel"></div><div class="elegir-cel"></div><p class="ayuda-pz"></p></div></div>`)
+    // Lo que queda tapado no se toca ni se alcanza con el teclado.
+    const tapado = [...cel.children]
+    for (const x of tapado) x.inert = true
     cel.append(v)
     const lienzo = v.querySelector('canvas'), filtros = v.querySelector('.filtros')
     v.querySelector('.ayuda-pz').textContent = tipo === 'modelo' ? 'Pasa el dedo de costado para girarlo' : tipo === 'imagen' ? 'Acerca con dos dedos' : ''
     const pintar = () => { medir(lienzo); if (tipo === 'modelo') dibujarModelos(lienzo, [cosas[i].que], cam); else { const c = lienzo.getContext('2d'), h = lienzo.width / 1.6; c.fillStyle = color('--fondo'); c.fillRect(0, 0, lienzo.width, lienzo.height); c.save(); c.translate(0, (lienzo.height - h) / 2); c.beginPath(); c.rect(0, 0, lienzo.width, h); c.clip(); DIBUJOS[cosas[i].que].ver(c, lienzo.width, h, r ? r.t : 0); c.restore() } }
     const poner = () => {
       v.querySelector('.nombre-cel').textContent = cosas[i].nombre
-      filtros.replaceChildren(...(cosas.length > 1 ? cosas : []).map((c, k) => { const b = crear(`<button type="button" class="filtro${k === i ? ' elegido' : ''}">${c.nombre}</button>`); b.addEventListener('click', (e) => { e.stopPropagation(); i = k; poner() }); return b }))
+      filtros.replaceChildren(...(cosas.length > 1 ? cosas : []).map((c, k) => { const b = crear(`<button type="button" class="filtro${k === i ? ' elegido' : ''}">${c.nombre}</button>`); b.setAttribute('aria-pressed', String(k === i)); b.addEventListener('click', (e) => { e.stopPropagation(); i = k; poner(); filtros.children[k].focus() }); return b }))
       v.querySelector('.elegir-cel').replaceChildren(espejo(cosas[i], 'cel-elegir'))
       pintar()
     }
-    const cerrar = () => { mira.disconnect(); if (r) { r.oyen.delete(pintar); barra.soltar(); andar(r, false) } v.remove(); vuelve?.focus?.() }
+    const cerrar = () => { mira.disconnect(); if (r) { r.oyen.delete(pintar); barra.soltar(); andar(r, false) } v.remove(); for (const x of tapado) x.inert = false; (cosas[i].f.querySelector('.mini-pz') ?? vuelve).focus() }
     const barra = r && barraDeTiempo(r, 'el video')
     if (barra) { filtros.before(barra); r.oyen.add(pintar) }
     v.querySelector('.volver').addEventListener('click', cerrar)

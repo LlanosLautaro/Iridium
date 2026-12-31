@@ -82,7 +82,7 @@ La pregunta se escribe en la copia, y los modelos suelen estar fuera de git.
 
 Con B, la Biblioteca tiene la ficha y la muestra de las cuatro. En «Comparar», «Video» y «Sonido» la ficha dice `"dibuja": "iridium"`; en «Modelo 3D», `"dibuja": "pieza.js"`.
 
-**El visor.** `EnVisor` (`src/renderer/ui/Visor.tsx`) suma dos tipos, `video` y `pieza`. El velo, el foco, las teclas, pasar y maximizar ya están. Se agregan la fila para elegir o marcar, «Todas juntas» y la barra del tiempo. Con un modelo, ← y → siguen pasando de uno a otro; Mayús con las flechas lo gira. El enlace a un plugin, si la pregunta lo trae, va en el pie del visor.
+**El visor.** `EnVisor` (`src/renderer/ui/Visor.tsx`) suma dos tipos, `video` y `pieza`. El velo, el foco, las teclas, pasar y maximizar ya están. Se agregan la fila para elegir o marcar, «Todas juntas» y la barra del tiempo. Con un modelo, ← y → siguen pasando de uno a otro; Mayús con las flechas lo gira. Si dos cosas son de la misma casilla, «Todas juntas» la muestra una sola vez. Al abrirse toma el foco, también en el celular, y lo que queda detrás no se alcanza con el teclado. El enlace a un plugin, si la pregunta lo trae, va en el pie del visor.
 
 **El contrato de una pieza.** `export default function (pieza) { … }`, con `pieza.datos` (los archivos, por número), `pieza.al('estado', …)` y `pieza.estado({ gira, sube, cerca, tiempo })`. Dibuja y nada más: elegir, marcar y anotar son de Iridium y quedan fuera de su página.
 
@@ -123,18 +123,19 @@ Se supone que el código de una pieza puede ser malo, aunque venga firmado por l
 
 | Cómo intentaría salir | Qué lo corta | Probado |
 |---|---|---|
-| Leer un archivo de la PC (`file://`) | No es su protocolo; `connect-src` | sí |
+| Leer un archivo de la PC (`file://`) | No es su protocolo; `connect-src` | sí: sin las barreras lo leyó |
 | Pedir otro dato, o `datos/../..` | Solo números de la lista | sí |
 | `fetch`, imagen, estilo, precarga, marco, beacon, websocket | La política de la página y el filtro de red de su sesión | sí |
 | Mandar un formulario o navegar a otra dirección | `form-action 'none'`, `will-navigate` | el formulario, sí; navegar, falta el caso de control |
 | Abrir una ventana | `setWindowOpenHandler` la niega | sí |
-| Node, portapapeles, cámara | Sandbox y permisos negados | Node y portapapeles, sí |
+| Node | Sandbox: su página no lo tiene | sí |
+| Portapapeles, cámara | Permisos negados | **falta:** el portapapeles tampoco se pudo leer sin las barreras, porque la ventana no tenía el foco |
 | WebRTC, que no pasa por el filtro de red | Sin UDP directo y con un proxy que no existe | **no se pudo:** tampoco salió sin las barreras |
 | Preguntar un nombre de internet (DNS) con el dato adentro | El proxy cerrado y la precarga de DNS apagada | **falta** |
 | Un modelo armado para romper el lector | El sandbox: se cae su página, no Iridium | falta |
 | Gastar la PC | Vive solo mientras el visor está abierto; se corta si no contesta | falta |
 
-La prueba (`jaula.cjs`) corrió el mismo código con las barreras y sin ellas: sin ellas, ocho salidas llegaron a un servidor de prueba en esta misma PC y pudo abrir una ventana; con ellas, ninguna. **La iteración que construye la página no se cierra sin los casos que faltan.** Si DNS o WebRTC salieran, la pieza no se publica hasta cortarlo.
+La prueba (`jaula.cjs`) corrió el mismo código con las barreras y sin ellas: sin ellas, leyó un archivo de la PC, ocho salidas llegaron a un servidor de prueba en esta misma PC y pudo abrir una ventana; con ellas, nada de eso. **La iteración que construye la página no se cierra sin los casos que faltan.** Si DNS o WebRTC salieran, la pieza no se publica hasta cortarlo.
 
 Se reutiliza lo de `src/main/plugins/pagina.ts` que cierra la sesión, sacado a un lugar común. No se amplía `maqueta://`.
 
@@ -156,7 +157,7 @@ Medido el 2026-12-31 con Electron 44.11.6 (el de Iridium), un Ryzen 7 5700, una 
 - **¿La suelta?** La de la página, toda y enseguida: su proceso se cierra. Lo que queda es del proceso de la placa y del principal, que la devuelven después. Abriendo y cerrando 24 veces el de 16,7 MB no se acumula: 283 MB al empezar y 225 MB diez segundos después de la última. Soltando el modelo antes de cerrar, el pico entre vueltas fue de 289 MB; sin hacerlo, de 409. Se construye con lo primero.
 - **Tres a la vez:** en una sola página, que es como las dibuja «Todas juntas». Tres páginas suman unos 190 MB más y no ganan nada.
 - La memoria de video se midió con el contador de Windows, que atrasa cerca de un segundo: sirve como orden de tamaño (72 MB el de 16,7; 233 MB el de 267,5) y no más.
-- **No se midió:** una PC sin placa aparte, el primer arranque con el disco frío, ni la memoria con Iridium y un motor de juego abiertos.
+- **No se midió:** una PC sin placa aparte, el primer arranque con el disco frío, la memoria con Iridium y un motor de juego abiertos, ni cuándo se devuelve lo que quedaba del de 267,5 MB (307 MB de más, 1,5 s después de cerrar).
 
 **De ahí salen los topes:**
 - Con muchas preguntas abiertas, la tarjeta solo tiene fotos. Un video se carga al reproducirlo; suena uno por vez.
@@ -173,7 +174,7 @@ Medido el 2026-12-31 con Electron 44.11.6 (el de Iridium), un Ryzen 7 5700, una 
 Se piden al tocar la miniatura, no antes. Cuánto pesan y tardan las 24 se mide al construirlo; el tope es 2 MB. Un video o un sonido se baja entero hasta 20 MB; más pesado, «Es grande: míralo en la PC». Una app del celular vieja muestra la foto y la ruta.
 
 ## Lo que cambia al aprobarse
-- **D-044 y D-325:** en una prueba o una tarea, el contexto va a la vista; si pasa de ocho renglones, con «Mostrar todo». En una decisión sigue plegado.
+- **D-044 y D-325:** en una prueba o una tarea, el contexto va a la vista; si pasa de ocho renglones, con «Mostrar todo». En una decisión, a la vista si entra en tres renglones; si es más largo, plegado como hoy.
 - **D-332 y D-424:** siguen. Se suman las extensiones, la cosa va junto a lo suyo y el tope pasa a ser por lugar: hasta 4 por casilla u opción.
 - **D-434 y D-446:** dentro de una pregunta, un modelo se cita por su ruta. El enlace al plugin queda para lo que no es un modelo, un video ni un sonido, y para el chat.
 - **D-440:** la Biblioteca suma código de piezas, en su paquete y con «Usar».

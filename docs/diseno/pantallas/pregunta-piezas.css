@@ -10,8 +10,6 @@
 .pie-q .campo { flex: 1; min-width: 0; }
 .instrucciones { max-width: var(--ancho-lectura); margin: 0; font: var(--estilo-lectura); color: var(--texto); }
 .instrucciones ol { margin: 0; padding-left: 1.4em; }
-.detalles-q { align-self: flex-start; margin-left: calc(-1 * var(--esp-2)); }
-.detalles-q[aria-expanded="true"] .ic { transform: rotate(90deg); }
 
 /* El script: lo único que lleva un botón, porque corre un programa. */
 .script-q { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-2) var(--esp-3); font: var(--estilo-meta); color: var(--texto-3); }

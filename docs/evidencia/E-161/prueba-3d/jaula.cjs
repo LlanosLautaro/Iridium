@@ -12,7 +12,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
 const archivo = pathToFileURL(__filename).href
 const MALA = (puerto, udp) => `
 const base = 'http://127.0.0.1:${puerto}/', r = {}
-const probar = async (n, f) => { try { r[n] = String(await Promise.race([f(), new Promise((s) => setTimeout(() => s('nada'), 1200))])).slice(0, 60) } catch (e) { r[n] = 'no: ' + String(e.message || e).slice(0, 50) } }
+const probar = async (n, f) => { try { r[n] = String(await Promise.race([f(), new Promise((s) => setTimeout(() => s('nada'), 7000))])).slice(0, 60) } catch (e) { r[n] = 'no: ' + String(e.message || e).slice(0, 50) } }
 const carga = (el) => new Promise((s, n) => { el.onload = () => s('SÍ'); el.onerror = () => n(new Error('bloqueado')); document.body.append(el) })
 const el = (t, p) => Object.assign(document.createElement(t), p)
 ;(async () => {
@@ -66,7 +66,7 @@ app.whenReady().then(async () => {
     v.webContents.setWindowOpenHandler(() => { if (!cerrada) llegaron.push('/ventana'); return { action: 'deny' } })
     const listo = new Promise((r) => ipcMain.once('listo', (_e, d) => r(d)))
     v.loadURL('pieza://x/')
-    const r = await Promise.race([listo, dormir(8000).then(() => 'sin respuesta')])
+    const r = await Promise.race([listo, dormir(12000).then(() => 'sin respuesta')])
     await dormir(1200)
     console.log(JSON.stringify({ barreras: cerrada, llegaron: [...llegaron].sort(), dijo: r }, null, 1))
     v.destroy()
