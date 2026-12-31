@@ -240,6 +240,8 @@ En `graficos`, `manos-y-armas`, `narrativa` y `sonidos-realistas`, la del reposi
 
 **La prueba:** `tests/muestras/entradas-parecidas.json` guarda el título, el resumen y la general de 65 entradas. De los dos pares dudosos, `animar-la-cara` con `personajes` pasa a los que tratan lo mismo (la función hoy no lo nombra: queda a la vista como el único que falta), y `musica` con `sonido` sigue afuera, porque cada página dice que la otra es otra materia. Se sacó de ahí la que buscaba algo privado en las entradas de la app: lo mira el repaso de Publicar, con más reglas.
 
+**Evaluador, una vuelta:** `evidencia/E-167.md`; falla solo que GitHub tenga la Biblioteca. Después se corrigió, sin volver a mirarse, que «La materia de la que cuelga es…» (así lo dice `viento-y-tormenta`) también nombre a su general. **Pruebas:** todas las automáticas y las 34 de la Biblioteca con la app abierta, sin fallas.
+
 **Lo que falta del encargo, después de Q-595:** los pasos 2 a 5 de `definicion-biblioteca-aparte.md` › Sacar la semilla, con las demás pruebas que leen `recursos/biblioteca/`. Antes de borrar, comparar otra vez el contenido.
 
 ### PL-I31 — Mencionar estilos en el chat (T-318, E-148)
