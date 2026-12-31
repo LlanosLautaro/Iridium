@@ -2139,8 +2139,9 @@ Pedido del usuario en la Revisión: el ícono de la Biblioteca también en la ba
 Hecho el 2026-12-27: dentro de cualquier proyecto, el ícono de la Biblioteca está justo encima de Ajustes. Se abre sin salir del proyecto, con su conversación al lado; «Citar» deja ahí la entrada que miras, sin enviarla, y al volver sigues donde estabas. Informe: `evidencia/T-383.md`.
 
 ## T-384 — Sumar a la biblioteca una guía de historias de referencia
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
+Estado: hecho · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
 Un proyecto de juego investigó cómo cuentan su mundo y su historia Fallout 4, los STALKER, los Metro, Chernobylite, Green Hell y otras obras. Quedó una guía general, que no nombra al juego: una ficha por obra con sus fuentes, una tabla que las compara y los pasos para armar una historia, de la premisa al papel sobre una mesa. Otra IA comprobó las citas. Avisa que cuenta los finales. Sirve para cualquier juego con historia: conviene sumarla a la biblioteca, en lo de juegos. El archivo es la guía «historias de referencia» de la carpeta de investigación del proyecto que hace este pedido.
+Hecho el 2026-12-31: la Biblioteca tiene una página nueva, «Mundos arruinados: quince historias comparadas»: una ficha por obra (qué pasó, quién eres, el misterio, la vuelta, los finales y qué se criticó), una tabla que las compara y qué ficha mirar según lo que buscas. Avisa arriba que cuenta los finales. Los pasos para armar una historia ya estaban en otra página de la Biblioteca y se enlazan. Informe: `evidencia/T-384.md`.
 
 ## T-385 — Al juntar copias no se dupliquen las listas
 Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: En paralelo
