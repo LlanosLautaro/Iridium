@@ -774,6 +774,17 @@ function Actualizar() {
         </span>
       </span>
     )
+  /** Qué espera para entrar sola (T-430). Si elegiste Esperar o ya no entró una vez, eso ya se dice. */
+  const espera = entrada && !alTerminar ? textoDeEntrada(entrada) : null
+  const esperaAdemas =
+    entrada && !alTerminar
+      ? textoDeEntrada({ ...entrada, faltan: entrada.faltan.filter((f) => f.que !== 'armado') })
+      : null
+  const motivoEspera = espera && (
+    <span className="motivo espera" title={espera.largo}>
+      {espera.corto}
+    </span>
+  )
   // Armar en segundo plano (R-183, como VS Code): mientras se prepara, la barra lo dice sin botón; Actualizar aparece
   // cuando solo falta reiniciar.
   if (estado.tipo === 'armando' && !pedido && solo)
@@ -787,6 +798,12 @@ function Actualizar() {
           Preparando la versión nueva
           <span className="t">{tiempoArmando(estado.desde, ahora) || 'recién empieza'}</span>
         </span>
+        {/* Con una ya lista, lo que además espera: que se prepara otra ya está dicho. */}
+        {esperaAdemas && (
+          <span className="motivo espera" title={esperaAdemas.largo}>
+            {esperaAdemas.corto}
+          </span>
+        )}
       </span>
     )
   if (estado.tipo === 'armando' && !pedido)
@@ -803,8 +820,6 @@ function Actualizar() {
         </button>
       </span>
     )
-  /** Qué espera para entrar sola (T-430). Si elegiste Esperar o ya no entró una vez, eso ya se dice. */
-  const espera = entrada && !alTerminar ? textoDeEntrada(entrada) : null
   // Con commits sin armar, se arman solos cuando la IA de Iridium queda libre: no hay botón hasta que estén listos.
   // Si ya había una versión lista de antes, el botón pone esa (lo nuevo se arma después).
   const porArmar = estado.tipo === 'bloqueado' || (estado.tipo === 'disponible' && !estado.lista)
@@ -822,11 +837,7 @@ function Actualizar() {
           <Icono nombre="bajar" />
           Actualizar
         </button>
-        {espera && (
-          <span className="motivo espera" title={espera.largo}>
-            {espera.corto}
-          </span>
-        )}
+        {motivoEspera}
       </span>
     )
   }
@@ -871,11 +882,7 @@ function Actualizar() {
       {estado.tipo === 'disponible' && version?.noEntro && !alTerminar && (
         <span className="motivo">la última vez no entró</span>
       )}
-      {espera && !bloqueado && (
-        <span className="motivo espera" title={espera.largo}>
-          {espera.corto}
-        </span>
-      )}
+      {!bloqueado && motivoEspera}
       {alTerminar && <span className="motivo">se reinicia cuando terminen las sesiones</span>}
     </span>
   )

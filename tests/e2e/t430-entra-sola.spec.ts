@@ -111,6 +111,11 @@ test('los commits que no paran de llegar no la tapan, y por entrar no se arma ot
       { timeout: 80_000, intervals: [1000] },
     )
     .toContain('la versión lista esperó su plazo')
+  // Mientras se prepara otra, la barra también dice qué espera la que ya está lista.
+  const barra = win.locator('.actualizar-it')
+  await expect(barra).toContainText('Preparando la versión nueva')
+  await expect(barra).toContainText('por entrar: espera que termine la IA de Beta')
+  await win.locator('.estado-barra').screenshot({ path: 'test-results/t430-preparando.png' })
   // Siguen llegando un rato más; después la IA termina y entra la que estaba lista.
   for (let i = 0; i < 6; i++) {
     await commit()

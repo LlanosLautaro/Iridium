@@ -398,8 +398,12 @@
 .estado-barra .motivo {
   color: var(--texto-3);
 }
+/* Se achica solo si no entra: el nombre de lo que falta va al final. */
+.estado-barra .actualizar-it {
+  min-width: 0;
+}
 .estado-barra .motivo.espera {
-  max-width: 46ch;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -70,3 +70,18 @@ test('si la IA no termina, sale el aviso con Actualizar ahora y después los enc
   expect(m.seCerro(app)).toBe(false)
   await expect(barra.locator('.motivo.espera')).toHaveAttribute('title', /vuelve a probar a las \d+:\d\d/)
 })
+
+test('la barra nombra de quién es lo que quedó de fondo, sin cortarlo', async () => {
+  test.setTimeout(120_000)
+  // Lo de fondo dura tres pasos del motor falso.
+  const { win } = await m.abrir({ IRIDIUM_FALSO_PASO_MS: '10000', IRIDIUM_ACTUALIZAR_SOLO: 'x60' })
+  await m.escribirle(win, 'Beta', 'Algo de fondo')
+  await m.versionLista('aaa1111')
+  const espera = win.locator('.actualizar-it .motivo.espera')
+  await expect(espera).toHaveText('por entrar: espera que termine lo de fondo de la IA de Beta', {
+    timeout: 85_000,
+  })
+  await win.setViewportSize({ width: 1100, height: 800 })
+  expect(await espera.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true)
+  await win.locator('.estado-barra').screenshot({ path: 'test-results/t430-de-fondo.png' })
+})

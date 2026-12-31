@@ -251,10 +251,10 @@ export class Mundo {
   }
 
   /** Le escribe a la IA de un proyecto, que sigue trabajando lo que diga `IRIDIUM_FALSO_PASO_MS`. */
-  async escribirle(win: Page, proyecto: string): Promise<void> {
+  async escribirle(win: Page, proyecto: string, texto = 'Algo lento'): Promise<void> {
     await win.locator('.tarjeta', { hasText: proyecto }).click()
     const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
-    await campo.fill('Algo lento')
+    await campo.fill(texto)
     await campo.press('Enter')
     await expect(win.locator('.barra-proyectos .proy', { hasText: proyecto })).toContainText('Trabajando')
   }

@@ -210,7 +210,7 @@ export interface EntradaVista {
 
 const QUE_FALTA: Record<FaltaParaEntrar['que'], (nombre: string) => string> = {
   ia: (n) => `que termine la IA de ${n}`,
-  fondo: (n) => `que termine lo que dejó de fondo la IA de ${n}`,
+  fondo: (n) => `que termine lo de fondo de la IA de ${n}`,
   consola: (n) => `que termine la consola «${n}»`,
   carpeta: (n) => `que quede lista la carpeta de ${n}`,
   github: (n) => `que ${n} termine de sincronizarse con GitHub`,
