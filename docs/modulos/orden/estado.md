@@ -69,7 +69,7 @@ Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas
 
 **Hecho** (D-468): la decisión de armar y reiniciar pasó de la ventana al proceso principal (`src/main/app/entrada-version.ts`, reglas en `src/compartido/actualizar.ts`). Los plazos salen de medir 1326 turnos de IA de 7 días: la mitad dura 1 minuto y el 1 % pasa de 40.
 **Pruebas:** `tests/t430-entra-en-un-plazo.test.ts` y las de `or2-actualizar`, `pa16-encargos` y `t358`; con la app abierta, `tests/e2e/t430-entra-sola.spec.ts` y `t430-no-puede.spec.ts`.
-**El evaluador** (`evidencia/T-430.md`): 7 de 8 en la primera vuelta. Fallaba el 8: la barra no decía qué esperaba la que estaba lista mientras se preparaba otra, y cortaba el nombre con algo de fondo. Corregido.
+**El evaluador** (`evidencia/T-430.md`): 7 de 8 en la primera vuelta. Fallaba el 8: la barra no decía qué esperaba la que estaba lista mientras se preparaba otra, y cortaba el nombre con algo de fondo. Corregido y mirado de nuevo: 8 de 8.
 **Visto de paso:** la prueba de T-404 del frente que espera las pruebas de otro proyecto (`t391-espera-programa.spec.ts`) falla igual con el código de antes: su frente se frena antes de pedir. La del borde de la columna (`pa10-enjambre.spec.ts`) fallaba a veces por una carrera de la prueba, corregida.
 
 ### OR-I1 — El modelo y el control (2026-11-06, hecha)
