@@ -5,8 +5,9 @@ import { readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 import { armarCarpetaClaude } from '../muestras/carpeta-claude'
 
 let base: string
@@ -85,6 +86,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   // Si la prueba falló a mitad, la app sigue abierta y no deja borrar la carpeta.
   try {
     abierta?.process().kill()

@@ -54,6 +54,11 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 |---|---|---|
 
 ## Log de iteraciones
+- **2026-12-31 — T-432, los guiones que abren Iridium terminan siempre (E-177).** Criterios, los del encargo:
+  1. Ningún `electron.launch` ni `chromium.launch` de `tools/`, `docs/evidencia/` y `tests/e2e` queda sin anotar antes de la primera espera, con la cuenta de cuántos se miraron.
+  2. Un guion y una prueba de Playwright a los que les falla la espera después de lanzar la segunda app no dejan ningún proceso suyo vivo, y otro Iridium que no es suyo sigue abierto.
+  3. Un guion con el tope acortado se corta, dice en qué paso estaba y sale con error.
+  4. Las pruebas de `tests/e2e` que se cambiaron siguen pasando.
 - **2026-12-30 — T-408, una corrida colgada se corta sola (E-170).** Criterios, escritos antes de construir (con programas falsos y tiempos cortos):
   1. Un programa colgado que dejó un hijo gastando procesador, con el padre del medio ya muerto, se corta entero, y otro igual que no es suyo sigue vivo.
   2. Al cortarlo, el turno de las pruebas pasa al que sigue, el encargo recibe qué pasó con el final de lo que escribió, y al usuario le llega un aviso.
