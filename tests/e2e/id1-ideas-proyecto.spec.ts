@@ -381,9 +381,9 @@ test('Pegar una imagen en el campo de arriba (R-87, R-88): queda debajo, se saca
     await win.screenshot({ path: 'test-results/r87-campo-con-imagen.png' })
     // Un clic la abre en grande y Esc la cierra, con lo escrito en su lugar (R-231).
     await pegadas.first().click()
-    await expect(win.locator('.visor-adjunto img')).toBeVisible()
+    await expect(win.locator('.visor img')).toBeVisible()
     await win.keyboard.press('Escape')
-    await expect(win.locator('.visor-adjunto')).toHaveCount(0)
+    await expect(win.locator('.visor')).toHaveCount(0)
     await expect(campo).toHaveValue('Un botón como este\nEl de la captura')
     await ideas.getByRole('button', { name: 'Sacar la imagen 2' }).click()
     await expect(pegadas).toHaveCount(1)
@@ -408,6 +408,56 @@ test('Pegar una imagen en el campo de arriba (R-87, R-88): queda debajo, se saca
     await expect(ideas.getByRole('button', { name: 'Anotar', exact: true })).toBeEnabled()
     await campo.press('Enter')
     await expect.poll(trabajo).toMatch(/## T-7 — Imagen pegada/)
+  } finally {
+    await app.close()
+  }
+})
+
+test('En una nota larga, al cerrar el visor la imagen que se miró sigue a la vista (T-402)', async () => {
+  const { app, win } = await abrir()
+  try {
+    const gris = await app.evaluate(({ nativeImage }) =>
+      nativeImage
+        .createFromBitmap(Buffer.alloc(480 * 360 * 4, 0x40), { width: 480, height: 360 })
+        .toPNG()
+        .toString('base64'),
+    )
+    await mkdir(join(raiz, 'Alfa/docs/ideas/T-1'), { recursive: true })
+    for (const n of [1, 2, 3])
+      await writeFile(join(raiz, `Alfa/docs/ideas/T-1/2026-12-31-${n}.png`), Buffer.from(gris, 'base64'))
+    await escribir(
+      'Alfa/docs/ideas/T-1.md',
+      'Primera\n\n![](T-1/2026-12-31-1.png)\n\n![](T-1/2026-12-31-2.png)\n\n![](T-1/2026-12-31-3.png)\n',
+    )
+    await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+    await win
+      .getByRole('navigation', { name: 'Secciones del proyecto' })
+      .getByRole('button', { name: 'Ideas' })
+      .click()
+    const ideas = win.locator('[data-seccion="ideas"]')
+    await ideas.locator('.idp-item', { hasText: 'Un sonido cuando' }).getByRole('button').first().click()
+    const hoja = ideas.locator('.idp-nota')
+    const fotos = hoja.locator('.nota-imagen img')
+    await expect(fotos).toHaveCount(3)
+    const pie = win.locator('.visor .pie-visor')
+    const cerrar = async () => {
+      await win.keyboard.press('Escape')
+      await expect(win.locator('.visor')).toHaveCount(0)
+      await expect(hoja).toBeFocused()
+    }
+    // Tocada la tercera, sigue donde estaba.
+    await fotos.nth(2).click()
+    await expect(pie).toContainText('3 de 3')
+    await cerrar()
+    await expect(fotos.nth(2)).toBeInViewport({ ratio: 0.9 })
+    // Desde la primera hasta la tercera, queda a la vista.
+    await fotos.nth(0).click()
+    await win.keyboard.press('ArrowRight')
+    await win.keyboard.press('ArrowRight')
+    await expect(pie).toContainText('3 de 3')
+    await cerrar()
+    await expect(fotos.nth(2)).toBeInViewport({ ratio: 0.9 })
+    await win.screenshot({ path: 'test-results/t402-nota-larga.png' })
   } finally {
     await app.close()
   }
