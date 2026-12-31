@@ -702,7 +702,7 @@ describe('DE-I2: la versión grabada, los cortes y retomar', () => {
 })
 
 describe('las guías de cada sección (T-216, D-364)', () => {
-  it('ocho guías de uno a cuatro pasos, cada paso con su marca y un texto corto', () => {
+  it('once guías de uno a cuatro pasos, cada paso con su marca y un texto corto', () => {
     expect(GUIAS.map((g) => g.id)).toEqual([
       'trabajo',
       'revision',
@@ -710,7 +710,10 @@ describe('las guías de cada sección (T-216, D-364)', () => {
       'novedades',
       'scripts',
       'ejecutar',
+      'ideas',
       'biblioteca',
+      'tienda',
+      'enlaces',
       'ajustes',
     ])
     for (const g of GUIAS)
@@ -721,8 +724,14 @@ describe('las guías de cada sección (T-216, D-364)', () => {
         expect(p.detalle.split(' ').length, p.detalle).toBeLessThanOrEqual(18)
       }
     expect(GUIAS.every((g) => g.pasos.length >= 1 && g.pasos.length <= 4)).toBe(true)
-    // Sin IA y sin proyecto: Biblioteca y Ajustes.
-    expect(GUIAS.filter((g) => !g.deProyecto).map((g) => g.id)).toEqual(['biblioteca', 'ajustes'])
+    // Sin IA y sin proyecto: las del inicio y Ajustes.
+    expect(GUIAS.filter((g) => !g.deProyecto).map((g) => g.id)).toEqual([
+      'ideas',
+      'biblioteca',
+      'tienda',
+      'enlaces',
+      'ajustes',
+    ])
   })
 
   it('la fila dice cuántos pasos y si se vio; una sección vacía se mira en un globo', () => {

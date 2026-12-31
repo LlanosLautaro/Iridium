@@ -73,8 +73,13 @@ export function GuiaSeccion() {
     if (!def?.vacia || !guia || guia.vacia !== null) return
     const segundo = def.pasos[1]
     if (!segundo) return
-    const desde = Date.now()
+    let desde = Date.now()
     const reloj = setInterval(() => {
+      // Todavía cargando (la Tienda lee de internet): no se sabe si está vacía.
+      if (document.querySelector('[data-guia-espera]')) {
+        desde = Date.now()
+        return
+      }
       const hay = segundo.marcas.some((m) => conMarca(m, ruta).length > 0)
       if (hay) guiaVacia(false)
       else if (Date.now() - desde >= ESPERA_VACIA_MS) guiaVacia(true)
@@ -85,6 +90,14 @@ export function GuiaSeccion() {
 
   const buscar = useCallback(() => (paso ? buscarMarcaGuia(paso, ruta) : null), [paso, ruta])
   const enMarcha = paso !== null && !decidiendo
+  // Lo que señala el paso puede estar más abajo en su lista: se trae a la vista al entrar.
+  useEffect(() => {
+    if (!enMarcha || !paso) return
+    const primero = paso.marcas
+      .flatMap((m) => conMarca(m, ruta))
+      .find((e) => e.getBoundingClientRect().height > 0)
+    primero?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [enMarcha, paso, ruta])
   const tapado = useTapado(buscar, enMarcha)
   const activo = enMarcha && !tapado
   const { el, r } = useMedida(buscar, activo)

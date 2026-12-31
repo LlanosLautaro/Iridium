@@ -42,6 +42,7 @@ import {
   tituloDe,
 } from '../../../compartido/enlaces'
 import { rutaGeneral, usarEstado } from '../../estado'
+import { usarDemo } from '../../marco/demo/estadoDemo'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
 import { guardarLuego } from '../../ui/guardarLuego'
@@ -284,6 +285,19 @@ function ListaDeEnlaces() {
     setAbierta(null)
     cambiarVista({ filtro: f })
   }
+  // Su guía (T-311) señala un enlace: se deja de buscar y se elige un filtro que tenga alguno.
+  const enGuia = usarDemo((s) => s.guia?.id === 'enlaces')
+  const leida = lista !== null
+  // biome-ignore lint/correctness/useExhaustiveDependencies: una sola vez, al empezar la guía con la lista leída.
+  useEffect(() => {
+    if (!enGuia || !leida) return
+    setCampo('')
+    setAbierta(null)
+    const conAlguno = FILTROS_ENLACES.find((f) => f !== 'historial' && cuentas[f] > 0)
+    const filtro = vista.filtro !== 'historial' && cuentas[vista.filtro] > 0 ? vista.filtro : conAlguno
+    cambiarVista({ busqueda: '', proyecto: '', etiqueta: '', ...(filtro ? { filtro } : {}) })
+  }, [enGuia, leida])
+
   const quedar = useCallback((id: string) => setQuedan((q) => new Set(q).add(id)), [])
 
   const irA = useCallback((id: string) => {
@@ -442,10 +456,16 @@ function ListaDeEnlaces() {
         filtros={
           vacia ? undefined : (
             <Filtros
-              filtros={FILTROS_ENLACES.map((f) => ({ clave: f, nombre: NOMBRE_FILTRO[f], n: cuentas[f] }))}
+              filtros={FILTROS_ENLACES.map((f) => ({
+                clave: f,
+                nombre: NOMBRE_FILTRO[f],
+                n: cuentas[f],
+                ...(f === 'historial' ? { demo: 'historial-enlaces' } : {}),
+              }))}
               elegido={vista.filtro}
               elegir={(f) => elegirFiltro(f as FiltroEnlaces)}
               etiqueta="Filtrar por estado"
+              demo="filtros-enlaces"
             />
           )
         }
@@ -639,9 +659,10 @@ function ListaDeEnlaces() {
           </div>
         ) : (
           <div ref={filas} className="filas con-lineas">
-            {vistos.map((e) => (
+            {vistos.map((e, n) => (
               <FilaEnlace
                 key={e.id}
+                demo={n === 0 ? 'enlace' : undefined}
                 e={e}
                 hoy={hoy}
                 lista={lista}
@@ -747,7 +768,10 @@ function FilaEnlace({
   quedar,
   borrar,
   mostrar,
+  demo,
 }: {
+  /** La marca de la guía de la sección (`data-demo`, T-311). */
+  demo?: string | undefined
   e: Enlace
   hoy: Date
   lista: ListaEnlaces | null
@@ -777,7 +801,7 @@ function FilaEnlace({
     .join(' ')
   return (
     <>
-      <div className={clases} data-id={e.id}>
+      <div className={clases} data-id={e.id} data-demo={demo}>
         <button type="button" className="en-abrir" aria-expanded={abierta} title={e.url} onClick={abrir}>
           <span className="icono-fila">
             <Icono

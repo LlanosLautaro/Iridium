@@ -1,6 +1,6 @@
-// Las guías de cada sección (frente Demo, T-216, D-364; `modulos/demo/ux.md` › Las guías de cada sección): ocho
+// Las guías de cada sección (frente Demo, T-216, D-364; `modulos/demo/ux.md` › Las guías de cada sección): once
 // guías cortas, de uno a cuatro globos, sin IA ni gasto, sobre un proyecto de la persona. Se lanzan desde Ajustes ›
-// Guías. Cada paso dice dónde se mira (qué sección abre), a qué marca `data-demo` apunta (la primera que esté a la
+// Guías (Ideas, Tienda y Enlaces, desde T-311). Cada paso dice dónde se mira (qué sección abre), a qué marca `data-demo` apunta (la primera que esté a la
 // vista) y qué dice. Son datos: la ventana las recorre con el mismo globo de la demo (PZ-18) y la prueba automática
 // recorre cada una y falla con el nombre de la marca que falte.
 
@@ -14,7 +14,10 @@ export type IdGuia =
   | 'novedades'
   | 'scripts'
   | 'ejecutar'
+  | 'ideas'
   | 'biblioteca'
+  | 'tienda'
+  | 'enlaces'
   | 'ajustes'
 
 /** Dónde se mira un paso: una sección del proyecto (null: la que esté abierta), una del inicio o una pestaña de Ajustes. */
@@ -23,7 +26,7 @@ export type DondeGuia =
       tipo: 'proyecto'
       seccion: 'pendientes' | 'mapa' | 'revision' | 'diseno' | 'novedades' | 'scripts' | null
     }
-  | { tipo: 'inicio'; seccion: 'proyectos' | 'biblioteca' }
+  | { tipo: 'inicio'; seccion: 'proyectos' | 'ideas' | 'biblioteca' | 'tienda' | 'enlaces' }
   | { tipo: 'ajustes'; pestana: 'capacidades' | 'ia' | 'apariencia' | 'celular' }
 
 export interface PasoGuia {
@@ -46,8 +49,10 @@ export interface Guia {
   corto?: string
   /** Para qué sirve, en la fila de Ajustes › Guías. */
   para: string
-  /** Se mira sobre un proyecto (todas menos Biblioteca y Ajustes). */
+  /** Se mira sobre un proyecto (las del inicio y Ajustes, no). */
   deProyecto: boolean
+  /** Solo si esta Iridium tiene Tienda: sin catálogo, la sección no aparece y su guía tampoco. */
+  soloConTienda?: boolean
   pasos: readonly PasoGuia[]
   /**
    * Una sección vacía (sin maquetas, sin novedades, sin scripts) no se esconde: la guía es de un solo globo, que dice
@@ -260,6 +265,52 @@ export const GUIAS: readonly Guia[] = [
     ],
   },
   {
+    id: 'ideas',
+    nombre: 'Ideas',
+    para: 'Anotar lo que se te ocurre y comentarlo',
+    deProyecto: false,
+    pasos: [
+      {
+        donde: { tipo: 'inicio', seccion: 'ideas' },
+        marcas: [barra('ideas')],
+        lados: ['derecha'],
+        suave: true,
+        accion: '**Ideas**: anota lo que se te ocurra, aunque no esté claro.',
+        detalle: 'Un enlace que pegues queda en **Para revisar**; su tilde dice que ya lo viste.',
+      },
+      {
+        donde: { tipo: 'inicio', seccion: 'ideas' },
+        marcas: ['idea'],
+        lados: ['abajo', 'arriba'],
+        accion: 'Toca una idea para abrirla y **aprobarla** o **rechazarla**.',
+        detalle: 'Con clic derecho, la mueves al proyecto que le toca.',
+      },
+      {
+        donde: { tipo: 'inicio', seccion: 'ideas' },
+        // Con una idea ya abierta, el campo del comentario; si no, la idea.
+        marcas: ['comentar-idea', 'idea'],
+        lados: ['abajo', 'arriba'],
+        accion: 'Abierta, le dejas un **comentario** a la IA.',
+        detalle: 'Te responde en la misma idea cuando trabaje; el renglón dirá **Con respuesta**.',
+      },
+      {
+        donde: { tipo: 'inicio', seccion: 'ideas' },
+        marcas: ['enviar-idea'],
+        lados: ['abajo', 'arriba'],
+        accion: 'Este botón la cita en la conversación de al lado.',
+        detalle: 'Va con tu próximo mensaje: no se envía sola.',
+      },
+    ],
+    vacia: {
+      donde: { tipo: 'inicio', seccion: 'ideas' },
+      marcas: [barra('ideas')],
+      lados: ['derecha'],
+      suave: true,
+      accion: '**Ideas**: anota lo que se te ocurra, aunque no esté claro.',
+      detalle: 'Cuando anotes una, la abres para comentarla, aprobarla o moverla a un proyecto.',
+    },
+  },
+  {
     id: 'biblioteca',
     nombre: 'Biblioteca',
     para: 'Lo que Iridium sabe de diseño y desarrollo',
@@ -281,6 +332,83 @@ export const GUIAS: readonly Guia[] = [
         detalle: 'Las recetas y las guías son para la IA; un catálogo trae opciones para que elijas tú.',
       },
     ],
+  },
+  {
+    id: 'tienda',
+    nombre: 'Tienda',
+    para: 'Las apps hechas con Iridium, para instalar',
+    deProyecto: false,
+    soloConTienda: true,
+    pasos: [
+      {
+        donde: { tipo: 'inicio', seccion: 'tienda' },
+        marcas: [barra('tienda')],
+        lados: ['derecha'],
+        suave: true,
+        accion: '**Tienda**: las apps hechas con Iridium, para instalar en esta PC.',
+        detalle: 'La última publicada va primero; **Versión nueva** avisa que puedes actualizarla.',
+      },
+      {
+        donde: { tipo: 'inicio', seccion: 'tienda' },
+        marcas: ['app-tienda'],
+        lados: ['abajo', 'arriba'],
+        accion: 'Toca una app para ver su ficha.',
+        detalle: 'Trae su última versión y sus capturas. Desde ahí la **instalas** y después la **abres**.',
+      },
+    ],
+    vacia: {
+      donde: { tipo: 'inicio', seccion: 'tienda' },
+      marcas: [barra('tienda')],
+      lados: ['derecha'],
+      suave: true,
+      accion: '**Tienda**: las apps hechas con Iridium, para instalar en esta PC.',
+      detalle: 'Cada app aparece aquí al publicarse; la tocas para ver su ficha e instalarla.',
+    },
+  },
+  {
+    id: 'enlaces',
+    nombre: 'Enlaces',
+    para: 'Guardar lo que quieres mirar después',
+    deProyecto: false,
+    pasos: [
+      {
+        donde: { tipo: 'inicio', seccion: 'enlaces' },
+        marcas: [barra('enlaces')],
+        lados: ['derecha'],
+        suave: true,
+        accion: '**Enlaces**: lo que guardas para mirar después, de todos tus proyectos.',
+        detalle: 'Cada uno con su nombre; la IA le suma un resumen cuando se lo pides.',
+      },
+      {
+        donde: { tipo: 'inicio', seccion: 'enlaces' },
+        marcas: ['enlace', 'filtros-enlaces'],
+        lados: ['abajo', 'arriba'],
+        accion: 'Toca uno para ver su ficha: tu nota, sus temas y proyectos.',
+        detalle: 'Ahí, el tilde **En uso** marca los que te sirven: tienen su propio filtro.',
+      },
+      {
+        donde: { tipo: 'inicio', seccion: 'enlaces' },
+        marcas: ['anotando-enlaces'],
+        lados: ['abajo', 'izquierda'],
+        accion: 'Con esta sección abierta, copiar un enlace ya lo **anota**.',
+        detalle: 'Suena un tic y aparece en la lista; con el interruptor apagado, no.',
+      },
+      {
+        donde: { tipo: 'inicio', seccion: 'enlaces' },
+        marcas: ['historial-enlaces'],
+        lados: ['abajo', 'derecha'],
+        accion: 'Los que descartas pasan al **Historial**, con su porqué.',
+        detalle: 'Si vuelves a copiar uno, Iridium te avisa que ya lo tuviste.',
+      },
+    ],
+    vacia: {
+      donde: { tipo: 'inicio', seccion: 'enlaces' },
+      marcas: [barra('enlaces')],
+      lados: ['derecha'],
+      suave: true,
+      accion: '**Enlaces**: lo que guardas para mirar después, de todos tus proyectos.',
+      detalle: 'Todavía no hay: con esta sección abierta, copia un enlace y se anota solo.',
+    },
   },
   {
     id: 'ajustes',

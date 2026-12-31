@@ -139,6 +139,19 @@ Pediste (Q-424) un lugar en Ajustes que lance una guía por sección, para lo qu
 - **Revisión sin comentarios** también es una sección vacía: un globo, «Todavía no hay comentarios: pulsa **F8** en tu app o en una maqueta y escribe qué cambiarías.». Lo mismo Diseño sin maquetas y Novedades sin novedades, como Scripts.
 - **Cómo se trabaja con la IA:** en el globo, «Guía · Cómo se trabaja» (el nombre entero no entra en la cabecera).
 
+### Ideas, la Tienda y Enlaces (T-311, 2026-12-31)
+Tres guías más, con la misma forma. Son del inicio: no necesitan un proyecto.
+
+| Guía | Los globos (primera línea · la segunda, en gris) |
+|---|---|
+| **Ideas** (4) | 1, el ícono: «**Ideas**: anota lo que se te ocurra, aunque no esté claro.» · Un enlace que pegues queda en **Para revisar**; su tilde dice que ya lo viste. — 2, una idea: «Toca una idea para abrirla y **aprobarla** o **rechazarla**.» · Con clic derecho, la mueves al proyecto que le toca. — 3, la misma (o su campo de comentario, si ya hay una abierta): «Abierta, le dejas un **comentario** a la IA.» · Te responde en la misma idea cuando trabaje; el renglón dirá **Con respuesta**. — 4, su botón de enviar: «Este botón la cita en la conversación de al lado.» · Va con tu próximo mensaje: no se envía sola. |
+| **Tienda** (2) | 1, el ícono: «**Tienda**: las apps hechas con Iridium, para instalar en esta PC.» · La última publicada va primero; **Versión nueva** avisa que puedes actualizarla. — 2, la primera app: «Toca una app para ver su ficha.» · Trae su última versión y sus capturas. Desde ahí la **instalas** y después la **abres**. |
+| **Enlaces** (4) | 1, el ícono: «**Enlaces**: lo que guardas para mirar después, de todos tus proyectos.» · Cada uno con su nombre; la IA le suma un resumen cuando se lo pides. — 2, un enlace: «Toca uno para ver su ficha: tu nota, sus temas y proyectos.» · Ahí, el tilde **En uso** marca los que te sirven: tienen su propio filtro. — 3, el interruptor: «Con esta sección abierta, copiar un enlace ya lo **anota**.» · Suena un tic y aparece en la lista; con el interruptor apagado, no. — 4, el filtro Historial: «Los que descartas pasan al **Historial**, con su porqué.» · Si vuelves a copiar uno, Iridium te avisa que ya lo tuviste. |
+
+- **Vacías**, un globo: Ideas, «Cuando anotes una, la abres para comentarla, aprobarla o moverla a un proyecto.»; la Tienda, «Cada app aparece aquí al publicarse; la tocas para ver su ficha e instalarla.»; Enlaces, «Todavía no hay: con esta sección abierta, copia un enlace y se anota solo.». La Tienda espera a terminar de cargar antes de decidir si está vacía.
+- **La lista, a la vista:** al empezar, Ideas vuelve a Todo, la Tienda cierra la ficha abierta, y Enlaces deja de buscar y pasa a un filtro que tenga alguno. Lo que quedó más abajo se trae a la vista.
+- **Sin Tienda** (una Iridium sin catálogo), su fila no aparece, como la sección.
+
 ### Para el diseño técnico
 - Es la misma guía de la demo (`GuiaDemo` y el globo), con un guion por guía como datos: a qué marca apunta cada paso, qué dice y qué sección abre. Cada lugar suma su marca `data-demo` (las de la barra, `seccion-revision`, `seccion-diseno`, `seccion-novedades`, `seccion-scripts`, `seccion-biblioteca`, `ejecutar`, y las de adentro: los filtros de Revisión, una maqueta, la pestaña Sistema, una novedad, el triángulo de un script, un catálogo, las pestañas de Ajustes), y la prueba automática recorre cada guía y falla con el nombre de la marca que falte, como la de la demo.
 - «Vista» se guarda en `demo.json`, de cada PC.
