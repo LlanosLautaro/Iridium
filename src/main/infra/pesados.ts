@@ -5,7 +5,8 @@
 import { mkdir, realpath } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import { clave, enComun, estaEn, limpia, problemaDeRuta, seArmaDentro } from '../core/encargos'
-import { esNivel, type PapeleraSinLugar } from '../core/papelera'
+import { esNivel, type PapeleraSinLugar, TOPE_PAPELERA } from '../core/papelera'
+import { agruparPesadas, minimoPesada, type Pesada } from '../core/pesadas'
 import { ignoradas, sinGit } from './copias'
 import { borrarTodo, copiarArchivo, leerCarpeta, mirar, renombrar } from './fs-sin-asar'
 import { antesDe, faltaLugar, iguales, type OpcionesLugar, type QueEntrega, queCuidar } from './papelera'
@@ -368,6 +369,8 @@ export interface Revision {
   llevar: string[]
   /** Lo que va a la copia de antes, para `guardarAntes`. */
   antes: { relativa: string; bytes: number }[]
+  /** De eso, las carpetas pesadas que git ignora: quizá se vuelven a armar (T-431). */
+  pesadas: Pesada[]
   /** Por qué no entra; el turno espera. */
   sinLugar: string | null
   /** Si es la papelera la que no tiene lugar, qué se puede hacer (T-382). */
@@ -384,7 +387,15 @@ export async function revisarEntrega(
   huellas: Huellas,
   lugar: OpcionesLugar = {},
 ): Promise<Revision> {
-  const r: Revision = { faltan: [], chocan: [], ajenos: [], llevar: [], antes: [], sinLugar: null }
+  const r: Revision = {
+    faltan: [],
+    chocan: [],
+    ajenos: [],
+    llevar: [],
+    antes: [],
+    pesadas: [],
+    sinLugar: null,
+  }
   if (q.hoja) {
     await comprobarRuta(q.copia, limpia(q.hoja))
     if (!(await mirar(join(q.copia, limpia(q.hoja))).catch(noEsta))?.isFile()) r.faltan.push(limpia(q.hoja))
@@ -405,7 +416,10 @@ export async function revisarEntrega(
     if (b.choca) r.chocan.push(b.a)
     else pisa.push({ relativa: b.a, bytes: b.antes.size })
   }
-  if (!(await antesDe(datos, q))) r.antes = await loDeAntes(q, pisa)
+  if (!(await antesDe(datos, q))) {
+    r.antes = await loDeAntes(q, pisa)
+    r.pesadas = await lasPesadas(q, r.antes, lugar.tope)
+  }
   const falta = await faltaLugar(datos, q, r.antes, llevar, lugar)
   if (falta) {
     r.sinLugar = falta.motivo
@@ -414,13 +428,39 @@ export async function revisarEntrega(
   return r
 }
 
+/** Lo que un encargo cambia, entrega y arma en su proyecto. */
+type QueCambia = Pick<Entrega, 'proyecto' | 'cambia' | 'entrega' | 'arma'>
+
+/** De la copia de antes, las carpetas pesadas que git ignora. */
+async function lasPesadas(
+  q: QueCambia,
+  antes: readonly { relativa: string; bytes: number }[],
+  tope = TOPE_PAPELERA,
+): Promise<Pesada[]> {
+  const minimo = minimoPesada(tope)
+  if (antes.reduce((t, a) => t + a.bytes, 0) < minimo) return []
+  const deGit = await ignoradas(q.proyecto)
+  if (!deGit) return []
+  const cambia = q.cambia.map(limpia)
+  const archivos = antes.map((a) => ({ ...a, entrega: !cambia.some((c) => estaEn(a.relativa, c)) }))
+  return agruparPesadas(archivos, deGit, [...cambia, ...q.entrega.map((x) => x.a)], minimo)
+}
+
+/**
+ * Las carpetas pesadas que se copiarían antes de cada turno, al dejar o cambiar un encargo. De lo que entrega todavía no
+ * se sabe qué va a pisar: eso se ve al darle la carpeta.
+ */
+export async function pesadasDe(q: QueCambia, tope?: number): Promise<Pesada[]> {
+  return q.cambia.length ? lasPesadas(q, await loDeAntes(q, []), tope) : []
+}
+
 /**
  * Lo que git no podría devolver: de lo que cambia, lo ignorado y lo sin guardar; los niveles; y todo lo que se pisa o se
  * borra. De una carpeta que se entrega, solo eso: lo que la copia no tiene no se toca, y guardarlo podía ser copiar 7 GB
  * (T-387). Lo que se arma en el proyecto se vuelve a armar.
  */
 async function loDeAntes(
-  q: Entrega,
+  q: QueCambia,
   pisa: readonly { relativa: string; bytes: number }[],
 ): Promise<{ relativa: string; bytes: number }[]> {
   const cambia = [...new Set(q.cambia.map(limpia))]

@@ -157,7 +157,7 @@
 - [x] El zip de la biblioteca junto con las releases, con Publicar, y que Iridium la ponga al día (T-372, PL-I30)
 - [x] Mencionar uno o varios estilos de la Biblioteca en el chat de un proyecto, para que la IA los tenga a mano (T-318, PL-I31, D-463; lo miras en Q-594)
 - [x] Pasar a tu Biblioteca lo que estaba solo en el repositorio, y que la prueba de las entradas parecidas tenga su muestra (T-372, PL-I32)
-- [ ] Sacar del repo las entradas que trae la app, cuando la tuya esté publicada (T-372, Q-595, mediano)
+- [ ] Sacar del repo las entradas que trae la app, cuando la tuya esté publicada (T-372, Q-595, mediano, sola)
 - [x] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, PL-I27)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
@@ -750,17 +750,8 @@ En `graficos`, `manos-y-armas`, `narrativa` y `sonidos-realistas`, la del reposi
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Preguntas abiertas
-- **Q-594 — ¿Ver un estilo en grande te ayuda a saber si te gusta?**
-  Tipo: prueba · Frente: Biblioteca
-  Contexto: En la Biblioteca, un estilo se toca y se ve sobre una pantalla entera; desde ahí lo mencionas en el chat de un proyecto, solo o con otros, sin que la IA tenga que usarlo (T-318). Se ve en `evidencia/T-318/1-estilo-grande.png` y `evidencia/T-318/2-pasar.png`.
-  Comprobado: `evidencia/T-318.md`
-  - [ ] Abre Biblioteca › Estilos para empezar una dirección, toca uno y pasa a los otros con ← →: en grande se entiende si te gusta
-- **Q-595 — Publica la Biblioteca: en GitHub todavía no está**
-  Tipo: tarea · frena · Frente: Biblioteca
-  Contexto: En Q-592 marcaste que habías publicado, pero la última versión de Iridium en GitHub (la 1.19.13, del 27/12) no tiene la Biblioteca, y en esta PC tampoco quedó guardada ni anotada una publicación. Hasta que esté, no se pueden sacar del repositorio las entradas que trae la app: Iridium no se podría armar. Tu Biblioteca, con lo que faltaba ya sumado, pasa el repaso sin nada que frene. Lo que se miró está en `evidencia/E-167.md`.
-  - [ ] En esta PC, abre Biblioteca y toca Publicar: el repaso termina sin nada que frene
-  - [ ] Toca el Publicar de abajo y espera: dice que la Biblioteca está publicada, con la hora y unas 107 entradas. Si dice otra cosa, cópiala en tu respuesta
+Ninguna.
 
 ## Próximo paso
-Espera que publiques la Biblioteca (Q-595). Con eso, comprobar que la última versión de Iridium en GitHub tiene `biblioteca.zip` y seguir desde el paso 2 de `definicion-biblioteca-aparte.md` › Sacar la semilla (T-372); lo hecho y lo que falta, en el log de PL-I32. Para que llegue a otras PC hace falta T-412. Una entrada nueva o corregida entra con `biblioteca_guardar`, nunca en `recursos/biblioteca`. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`.
+Publicaste la Biblioteca el 2026-12-31 (Q-595). Lo que sigue lo hace el encargo E-184: comprobar que la última versión de Iridium en GitHub tiene `biblioteca.zip` y seguir desde el paso 2 de `definicion-biblioteca-aparte.md` › Sacar la semilla (T-372); lo hecho y lo que falta, en el log de PL-I32. Para que llegue a otras PC hace falta T-412. Una entrada nueva o corregida entra con `biblioteca_guardar`, nunca en `recursos/biblioteca`. Lo que enseñe el juego en marcha se suma a la entrada de su tema, sin nombrarlo (D-082), y una guía de juegos nueva lleva su fila en `referencias/juego.md`.
 **Leer antes:** `definicion-biblioteca-aparte.md`; de `trabajo.md`, T-372; D-450 a D-452.

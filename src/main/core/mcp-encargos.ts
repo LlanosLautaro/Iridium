@@ -105,7 +105,9 @@ const ENCARGO = {
       arma: rutas(
         'Lo que git no guarda y se arma en el proyecto, no en la copia: una versión jugable, algo que solo sale con el ' +
           'proyecto entero. No va en `entrega`: no hace falta que esté en la copia para recibir la carpeta, y no vuelve a ella al soltarla. No se guarda ' +
-          'una copia de lo que había ahí (salvo los niveles), porque se vuelve a armar: nombra solo eso.',
+          'una copia de lo que había ahí (salvo los niveles), porque se vuelve a armar: nombra solo eso. Si algo así va en ' +
+          '`cambia`, Iridium lo copia entero antes de cada turno. Al cambiar un encargo, también uno que ya trabaja, pasa aquí ' +
+          'lo que estaba en `cambia` o en `entrega`, desde su próximo turno; como en las demás listas, nombra también lo que ya había.',
       ),
       hoja: {
         type: 'string',
@@ -141,7 +143,7 @@ const AL_PEDIRLA = {
   ),
   arma: rutas(
     'El frente, al pedir: lo que git no guarda y vas a armar en el proyecto, no en tu copia (una versión jugable). No se ' +
-      'exige que esté en tu copia; si tu encargo lo tenía en `entrega`, sale de ahí. Queda solo en el proyecto: no vuelve a ' +
+      'exige que esté en tu copia; si tu encargo lo tenía en `entrega`, sale de ahí, y si lo tenía en `cambia`, deja de copiarse antes de cada turno. Queda solo en el proyecto: no vuelve a ' +
       'tu copia al soltar. De lo que había en ese lugar no se guarda una copia, salvo los niveles: nombra solo lo que se vuelve a armar.',
   ),
   borra: rutas(
