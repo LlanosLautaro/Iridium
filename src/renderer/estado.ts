@@ -2,6 +2,7 @@
 // proyecto no recarga nada (D-020, H-6).
 
 import { create } from 'zustand'
+import type { VersionQueNoSalio } from '../compartido/actualizar'
 import type { AdjuntoPedido } from '../compartido/adjuntos'
 import { SIN_ANCHOS } from '../compartido/ancho-conversacion'
 import type { ProgramaEnMarcha } from '../compartido/avanzando'
@@ -352,6 +353,9 @@ interface EstadoApp {
   /** La versión nueva lista para entrar al cerrar (CO-I2). */
   versionNueva: VersionNueva | null
   ponerVersionNueva(v: VersionNueva | null): void
+  /** La versión que no pudo salir a GitHub (T-412); null si no hay nada que avisar. */
+  noSalio: VersionQueNoSalio | null
+  ponerNoSalio(v: VersionQueNoSalio | null): void
   /** Los cambios sin armar (CO-I6); null en desarrollo. */
   sinArmar: SinArmar | null
   ponerSinArmar(s: SinArmar | null): void
@@ -642,6 +646,8 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   },
   versionNueva: null,
   ponerVersionNueva: (versionNueva) => set({ versionNueva }),
+  noSalio: null,
+  ponerNoSalio: (noSalio) => set({ noSalio }),
   sinArmar: null,
   ponerSinArmar: (sinArmar) => set({ sinArmar }),
   tema: null,

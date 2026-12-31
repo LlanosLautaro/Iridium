@@ -1,6 +1,7 @@
 // Los avisos de H-13 (abajo a la derecha, W-4), el aviso al volver del arranque (AR-4) y la confirmación de cerrar con
 // sesiones trabajando (F-6).
 import { useEffect, useRef, useState } from 'react'
+import { textoDeNoSalio, type VersionQueNoSalio } from '../../compartido/actualizar'
 import { textoDeCierre } from '../../compartido/consolas'
 import { textoArreglo } from '../../compartido/plugins'
 import type { ArmadoSinUsarVista, RenglonArranqueVista } from '../../compartido/puente'
@@ -561,6 +562,29 @@ function AvisoCerrar() {
   )
 }
 
+/** Una versión de Iridium no pudo salir a GitHub (T-412): qué pasó y qué hacer. Queda hasta cerrarlo o hasta que salga una. */
+function AvisoDeNoSalio({ v }: { v: VersionQueNoSalio }) {
+  const { titulo, que, hacer } = textoDeNoSalio(v)
+  return (
+    <div className="aviso-flotante fijo" data-estado="error" role="alert" data-aviso-no-salio={v.version}>
+      <Icono nombre="error" />
+      <b className="t">{titulo}</b>
+      <span className="d">
+        {que} {hacer}
+      </span>
+      <div className="pie">
+        <button
+          type="button"
+          className="boton principal chico"
+          onClick={() => void window.iridium.noSalioVisto(v.version)}
+        >
+          Entendido
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function Avisos() {
   const avisos = usarEstado((s) => s.avisos)
   const delArranque = usarEstado((s) => s.arranque?.aviso) ?? []
@@ -569,6 +593,7 @@ export function Avisos() {
   const deEjecutar = usarEstado((s) => s.avisoEjecutar)
   const dePlugins = usarPlugins((s) => s.avisos)
   const deTienda = usarInstalar((s) => s.aviso)
+  const noSalio = usarEstado((s) => s.noSalio)
   const apagar = usarEstado((s) => (s.apagar.armado && s.apagar.apagaEn !== null) || !!s.apagar.fallo)
   const cerrar = usarEstado((s) => s.cerrarAlTerminar.armado && s.cerrarAlTerminar.apagaEn !== null)
   // A la izquierda de la conversación que esté a la vista (la del proyecto, la general o la de Skills): no tapa el
@@ -599,6 +624,7 @@ export function Avisos() {
     armados.length === 0 &&
     !deEjecutar &&
     !deTienda &&
+    !noSalio &&
     dePlugins.length === 0 &&
     !apagar &&
     !cerrar
@@ -608,6 +634,7 @@ export function Avisos() {
     <section className="avisos" aria-label="Avisos de las sesiones" style={{ right: ancho + 12 }}>
       {cerrar && <AvisoCerrar />}
       {apagar && <AvisoApagar />}
+      {noSalio && <AvisoDeNoSalio v={noSalio} />}
       {avisos.map((a) => (
         <Aviso key={a.id} a={a} />
       ))}

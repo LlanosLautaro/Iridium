@@ -1,10 +1,11 @@
 // El lado principal del puente: atiende los pedidos de la ventana y le manda los eventos. Valida todo lo que llega.
+
 import { mkdir, readdir, readFile, rename, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, normalize, relative } from 'node:path'
 import { app, type BrowserWindow, dialog, ipcMain, Notification, protocol, shell } from 'electron'
 import { z } from 'zod'
 import tokensCss from '../../../docs/diseno/tokens.css?raw'
-import { actualizarSolo, avanceEsperaActualizar } from '../../compartido/actualizar'
+import { actualizarSolo, avanceEsperaActualizar, type VersionQueNoSalio } from '../../compartido/actualizar'
 import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import { avanceDe, conProgramas } from '../../compartido/avanzando'
 import type { EstadoCelular } from '../../compartido/celular'
@@ -455,6 +456,12 @@ export interface Servicios {
   versionNueva: {
     ultima(): VersionNueva | null
     vigilar(alCambiar: (v: VersionNueva | null) => void): void
+  } | null
+  /** Si la última versión no pudo salir a GitHub (T-412); null donde no se publica. */
+  publicar: {
+    ultima(): Promise<VersionQueNoSalio | null>
+    vigilar(alCambiar: (v: VersionQueNoSalio | null) => void): void
+    visto(version: string): Promise<void>
   } | null
   /** Los cambios sin armar (CO-I6); null en desarrollo. */
   sinArmar: {
@@ -2798,6 +2805,14 @@ export function registrarPuente(s: Servicios): Puente {
   s.versionNueva?.vigilar((v) => {
     if (v) s.registro.escribir(`Versión nueva lista: ${v.commit} del ${v.fecha}`)
     enviar(CANALES.versionNuevaCambio, v)
+  })
+  ipcMain.handle(CANALES.noSalio, () => s.publicar?.ultima() ?? null)
+  ipcMain.handle(CANALES.noSalioVisto, async (_, version: unknown) => {
+    if (typeof version === 'string') await s.publicar?.visto(version)
+  })
+  s.publicar?.vigilar((v) => {
+    if (v) s.registro.escribir(`Publicar: avisa que ${v.version} no salió (${v.motivo})`)
+    enviar(CANALES.noSalioCambio, v)
   })
   ipcMain.handle(CANALES.sinArmar, () => s.sinArmar?.ultimo() ?? null)
   ipcMain.handle(CANALES.armar, async () => {

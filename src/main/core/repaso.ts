@@ -5,6 +5,7 @@
 // cuántas veces (`modulos/tienda/diseno-tecnico.md` › El repaso de privacidad).
 // Con la extensión: `tools/publicar.ts` y `tools/armado.ts` lo cargan con Node solo, que no la adivina.
 import { tieneClaves } from './github.ts'
+import { esDeDiccionario } from './palabras-comunes.ts'
 
 export type TipoDeHallazgo =
   | 'carpeta-proyectos'
@@ -18,6 +19,8 @@ export type TipoDeHallazgo =
 export interface Regla {
   tipo: TipoDeHallazgo
   re: RegExp
+  /** Lo que `re` encuentra y no cuenta se descarta acá: «mi faro», con un proyecto «Mi Faro» (T-412). */
+  vale?: (encontrado: string) => boolean
   /** Si no, solo avisa (una ruta de usuario que no es la tuya puede ser de un ejemplo). */
   frena: boolean
 }
@@ -72,6 +75,36 @@ function rutaEnTodasSusFormas(ruta: string): string {
 /** Las palabras que cortan un nombre: letras y números de cualquier idioma, para que «Alfa» no esté en «Alfabeto». */
 const borde = (s: string) => `(?<![\\p{L}\\p{N}_])${s}(?![\\p{L}\\p{N}_])`
 
+/** Lo que va delante de un nombre en una frase: «mi faro», «the game». */
+const DELANTE = /^(?:(?:mis?|tus?|sus?|nuestr[ao]s?|el|la|l[ao]s|un[ao]?s?|my|your|our|the|an?)\s+)+(?=\S)/iu
+
+/**
+ * Si un nombre de proyecto es también una forma común de hablar: una sola palabra del diccionario, con o sin un «mi» o
+ * un «el» delante. Dos palabras propias («Alfa Studio») ya no se juntan por casualidad.
+ */
+export function esNombreComun(nombre: string): boolean {
+  const palabra = nombre.trim().replace(DELANTE, '')
+  return /^\p{L}+$/u.test(palabra) && esDeDiccionario(palabra)
+}
+
+/** Cómo se escribe como nombre: tal cual; si va todo en minúsculas, con mayúscula en cada palabra. */
+const comoNombre = (nombre: string) =>
+  nombre === nombre.toLowerCase() ? nombre.replace(/(?<!\p{L})\p{L}/gu, (l) => l.toUpperCase()) : nombre
+
+/**
+ * Qué de lo encontrado es de verdad el nombre de un proyecto (T-412). Uno distintivo cuenta escrito de cualquier forma;
+ * uno común, solo escrito como nombre: con «Mi Faro», «mi faro» es una frase. En la duda («Cebra» al empezar una
+ * oración) cuenta: frenar de más se corrige, publicar de más no.
+ */
+function valeComoProyecto(proyectos: string[]): (encontrado: string) => boolean {
+  const comunes = new Map<string, Set<string>>()
+  for (const n of proyectos.filter(esNombreComun)) {
+    const clave = n.toLowerCase()
+    comunes.set(clave, (comunes.get(clave) ?? new Set()).add(comoNombre(n)))
+  }
+  return (encontrado) => comunes.get(encontrado.toLowerCase())?.has(encontrado) ?? true
+}
+
 export function reglasDeRepaso(p: Privado): Regla[] {
   const reglas: Regla[] = []
   if (p.carpetaProyectos)
@@ -114,6 +147,7 @@ export function reglasDeRepaso(p: Privado): Regla[] {
     reglas.push({
       tipo: 'proyecto',
       re: new RegExp(borde(`(?:${proyectos.map(esc).join('|')})`), 'giu'),
+      vale: valeComoProyecto(proyectos),
       frena: true,
     })
   reglas.push({
@@ -129,7 +163,9 @@ export function repasar(textos: TextoARepasar[], reglas: Regla[]): Hallazgo[] {
   const hallazgos: Hallazgo[] = []
   for (const { archivo, texto, frena = true } of textos)
     for (const r of reglas) {
-      const veces = texto.match(r.re)?.length ?? 0
+      const { vale } = r
+      const encontrados = texto.match(r.re) ?? []
+      const veces = vale ? encontrados.filter((e) => vale(e)).length : encontrados.length
       if (veces) hallazgos.push({ tipo: r.tipo, archivo, veces, frena: frena && r.frena })
     }
   return hallazgos.sort((a, b) => Number(b.frena) - Number(a.frena) || b.veces - a.veces)
@@ -148,7 +184,7 @@ export function proyectosDistintivos(nombres: string[], terceros: string): strin
 /** Cambia el nombre de otro proyecto por «otro proyecto» (los mensajes de commit que lleva lo armado, T-205). */
 export function taparProyectos(texto: string, proyectos: string[]): string {
   const regla = reglasDeRepaso({ proyectos }).find((r) => r.tipo === 'proyecto')
-  return regla ? texto.replace(regla.re, 'otro proyecto') : texto
+  return regla ? texto.replace(regla.re, (e) => (regla.vale?.(e) === false ? e : 'otro proyecto')) : texto
 }
 
 /** «el nombre de otro proyecto, 2 veces, en `out/main/index.js`»: lo que se muestra de un hallazgo. */

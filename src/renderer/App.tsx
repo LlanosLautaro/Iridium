@@ -22,6 +22,7 @@ function useConexion() {
   const ponerActualizaciones = usarEstado((s) => s.ponerActualizaciones)
   const ponerCierre = usarEstado((s) => s.ponerCierre)
   const ponerVersionNueva = usarEstado((s) => s.ponerVersionNueva)
+  const ponerNoSalio = usarEstado((s) => s.ponerNoSalio)
   const ponerSinArmar = usarEstado((s) => s.ponerSinArmar)
   const ponerTema = usarEstado((s) => s.ponerTema)
   const ponerEscritos = usarEstado((s) => s.ponerEscritos)
@@ -57,6 +58,7 @@ function useConexion() {
     void api.cerrarAlTerminar().then(ponerCerrarAlTerminar)
     void api.actualizaciones().then(ponerActualizaciones)
     void api.versionNueva().then(ponerVersionNueva)
+    void api.noSalio().then(ponerNoSalio)
     void api.sinArmar().then(ponerSinArmar)
     void api.tema().then(ponerTema)
     void api
@@ -102,6 +104,7 @@ function useConexion() {
       api.alCambiarActualizaciones(ponerActualizaciones),
       api.alPedirCierre(ponerCierre),
       api.alCambiarVersionNueva(ponerVersionNueva),
+      api.alCambiarNoSalio(ponerNoSalio),
       api.alCambiarSinArmar(ponerSinArmar),
     ]
     return () => {
@@ -120,6 +123,7 @@ function useConexion() {
     ponerActualizaciones,
     ponerCierre,
     ponerVersionNueva,
+    ponerNoSalio,
     ponerSinArmar,
     ponerTema,
     ponerEscritos,
