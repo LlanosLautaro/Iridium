@@ -128,7 +128,8 @@ Criterios, escritos antes de construir. Se miden con `tools/medir-plugin.ts`: un
 | Tiempo trabado (sumando trabas de 50 ms o más) | 3,1, 3,3 y 4,3 s | 0,05, 0,06 y 0 s |
 
 El Iridium instalado, sondeado desde afuera 50 s con IA trabajando de verdad: 18 trabas de 50 ms o más, la peor de 617 ms. Pasan `pnpm typecheck`, `pnpm lint` y `pnpm test` (en tres partes).
-**No servía:** sacar solo la lista de proyectos, que era la sospecha: `git` pesaba tanto como ella. **Falta:** las pruebas con la app abierta (`tools/salida/e2e.sh`, por `correr`), probar el hilo en la app empaquetada y el evaluador.
+**No servía:** sacar solo la lista de proyectos, que era la sospecha: `git` pesaba tanto como ella.
+**Después (2026-12-30):** la app empaquetada responde igual (rueda, 27 a 52 ms; `$`, 20 a 46 ms) y ningún hilo se cayó. Las pruebas de plugins pasan: 29 con la app abierta y 141 sin ella. La corrida que se colgó diez horas era del guion del evaluador: al reabrir, Iridium vuelve solo al último proyecto y el guion esperaba las tarjetas de Inicio; ahora espera el proyecto, cierra toda app que lanzó y se corta a los 4 minutos. **Falta:** comprobar con ese guion que el tablero queda igual al reabrir (`tools/salida/ev-reabrir.sh`) y el informe del evaluador.
 
 ## Calidad (paso 8, 2026-12-04)
 **Historias.** PG-H1 a PG-H7 tienen su prueba desde PG-I1 y PG-I2 (`tests/plugins.test.ts`, `tests/plugins-codigo.test.ts`, `tests/e2e/pg1-plugins.spec.ts` y `pg2-plugins.spec.ts`); lo que solo se ve con el uso, en Q-389 y Q-390.
