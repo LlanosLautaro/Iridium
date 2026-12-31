@@ -25,7 +25,7 @@ const ficha = (extra: Record<string, unknown> = {}) =>
     reemplazadoPor: null,
     ...extra,
   })
-const README = '# Docs\n\n**Framework:** 2026-12-23\n'
+const README = '# Docs\n\n**Framework:** 2099-01-01\n'
 const estado = (modulos = '', hitos = '') =>
   `# Estado\n\n**Última actualización:** 2026-12-23\n\n${hitos}${modulos}## Preguntas abiertas\n- **Q-9 — ¿Borro la copia vieja de las fotos?**\n  Tipo: consulta\n\n## Próximo paso\nSeguir.\n`
 const HITOS =
