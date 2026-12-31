@@ -388,6 +388,7 @@
 | D-478 | 2026-12-31 | En paralelo | 10 (T-441) | Con tres encargos en la fila, no se abre otro | vigente |
 | D-479 | 2026-12-31 | Mapa | 10 (T-440) | Los que están en la fila van en un solo botón del chat | vigente |
 | D-480 | 2026-12-31 | Agentes | 10 (T-446) | La segunda vuelta del evaluador, solo cuando hace falta | vigente |
+| D-481 | 2026-12-31 | Paridad | 10 (T-448) | La memoria completa se prende por conversación; lo normal sigue en 400 mil | vigente |
 
 ---
 
@@ -8515,3 +8516,21 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** Lo que el evaluador encuentra lo arregla la IA que hizo el trabajo. Si la corrección toca 20 líneas de código o menos y una prueba automática que fallaba antes la cubre, cierra sin otra vuelta, y el informe dice qué prueba fue. Si es más grande o no hay prueba que la cubra, el evaluador vuelve a mirar, una sola vez.
 
 **Consecuencias:** Ajusta D-341 y D-410. Se mide en los diez encargos siguientes qué dejó pasar y se le muestra al usuario; si deja pasar fallas, se vuelve atrás.
+
+## D-481 — La memoria completa se prende por conversación; lo normal sigue en 400 mil
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Paridad
+- **Hito o paso:** 10 (T-448)
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió usar el millón de tokens de Opus 5.6 en auditorías profundas y propuso subir el límite de Claude Code y que Iridium lo simule para ciertos modelos. El límite de 400 mil no es del modelo: es el valor de fábrica con que Claude Code resume solo, y se puede fijar en cada sesión que abre Iridium. Medido en 14 días: de 79 chats con Opus que se resumieron solos, 69 lo hicieron una sola vez, y llegar a 1 millón les habría sumado cerca de un 36 % de gasto.
+
+**Opciones consideradas:**
+1. Subirlo para todo en la configuración de Claude Code y que Iridium frene a los demás: también lo toman VS Code y la terminal, y si Iridium falla al frenar, un frente gasta de más sin que se note
+2. Subirlo por modelo: Opus lo usan también los frentes, así que subiría para todos
+3. Un interruptor en cada conversación, apagado de entrada (elegida)
+
+**Decisión:** Cada conversación tiene un interruptor «Memoria completa», apagado de entrada. Prendido, Claude Code la resume recién cerca del máximo del modelo; apagado, a los 400 mil. Los frentes, los evaluadores y el avance solo trabajan siempre con lo normal. No se toca la configuración de Claude Code de la PC.
+
+**Consecuencias:** Una conversación nueva empieza apagada. Si Claude Code cambia su valor de fábrica, lo normal lo sigue. Revisar si aparece un modelo que cobra más por contexto largo, como Haiku 5.5 desde los 100 mil.

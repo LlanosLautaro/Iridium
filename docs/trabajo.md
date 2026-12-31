@@ -2421,3 +2421,7 @@ Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditor�
 Estado: pendiente · Idea: IA · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
 El evaluador es el 35 % del gasto de los encargos y casi siempre usa el modelo grande. Probar uno más chico en diez encargos chicos, contra el grande, y contar qué deja pasar antes de decidir.
 Comentario el 2026-12-31: podemos usar sonnet, el más nuevo es bastante capaz, solo ajustar el modo de razonamiento para las pruebas, creo que podemos conseguir un buen resultado a bajo costo
+
+## T-448 — Usar la memoria completa en auditorías profundas
+Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-12-31
+Evaluada el 2026-12-31: chica, del frente Paridad, y va directo a hacerse. El límite de 400 mil no es de Opus: es cuándo resume solo Claude Code, y se puede fijar en cada conversación. Queda un interruptor «Memoria completa», apagado de entrada, sin tocar la configuración de Claude (D-481, E-192).
