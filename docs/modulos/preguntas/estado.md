@@ -98,6 +98,17 @@
 
 ## Log de iteraciones
 
+### E-161 — El diseño de la colección de piezas (2026-12-31)
+Criterios, escritos antes de diseñar:
+- De ocho o más preguntas reales del historial, de tipos distintos, la definición dice con cuál pieza se contesta cada una sin salir de la tarjeta, y cuál no.
+- Cada maqueta se abre sin errores en la consola, en ancho de PC y de celular, y sus piezas se usan con el mouse y con el teclado.
+- En cada tarjeta, ningún botón abre algo que se podría ver ahí mismo: los que quedan corren un programa.
+- La miniatura de un modelo se abre en grande con un clic, en el visor común, y ahí se gira; Esc lo cierra y el foco vuelve a la miniatura.
+- Lo que se marca en una pieza llena la respuesta y nunca la envía.
+- El diseño técnico dice por qué una pieza maliciosa bajada de internet no puede leer un archivo del usuario ni mandarlo afuera, camino por camino, y qué queda por probar.
+- Los números de la prueba 3D dicen cómo se midieron: cuánto tarda, cuánta memoria usa, si la suelta al cerrar y qué pasa con tres a la vez.
+- `revisar_formatos` no da avisos de lo nuevo.
+
 ### T-400 — Un script nombrado, siempre con su botón (E-160, 2026-12-30)
 - **Criterios** (escritos antes de construir), con un script «Jugar el borrador» que existe: 1) la pregunta muestra su botón a la vista cuando lo nombra como «Jugar el borrador» (`scripts.md`); 2) también como Scripts › Jugar el borrador (`docs/scripts.md`); 3) también como Scripts › «Jugar el borrador», sin nombrar el archivo; 4) también con `scripts.md` › «Jugar el borrador», y con mayúsculas distintas; 5) el botón lo corre en la consola de adentro; 6) una frase parecida («jugar el borrador viejo», Scripts › Jugar) o una sección de `scripts.md` que no se ejecuta no lleva botón; 7) el control avisa del script que no se reconoce y de la sección citada que no existe, dice la forma correcta y no avisa de lo bien citado.
 - **Lector** (`core/citas.ts`): el script se reconoce por su nombre entero, sin distinguir mayúsculas. Sin comillas, después del nombre va un signo o una palabra que corta («y», «para», «cuando»…); si sigue otra palabra, es otro nombre y no lleva botón, porque correría lo que no es. Un título con aclaración entre paréntesis vale también sin ella (R-169).
