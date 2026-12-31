@@ -261,5 +261,15 @@ test('en la ventana mínima, el nombre de cada mención se lee entero en el chat
       .map((f) => f.textContent),
   )
   expect(cortados).toEqual([])
+  // Con las diez y mucho escrito, la última se ve y el cuadro con Enviar entra en la ventana.
+  await expect(citados().last()).toBeInViewport({ ratio: 1 })
+  await win.getByLabel('Mensaje para la IA').fill('un renglón\n'.repeat(12))
+  const pie = await chat()
+    .locator('.compositor')
+    .evaluate((c) => ({
+      fin: c.getBoundingClientRect().bottom,
+      zona: c.closest('aside')?.getBoundingClientRect().bottom,
+    }))
+  expect(pie.fin).toBeLessThanOrEqual(pie.zona ?? 0)
   await foto('menciones-1024')
 })
