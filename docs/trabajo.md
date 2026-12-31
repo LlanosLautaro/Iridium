@@ -2438,3 +2438,11 @@ El usuario pidió el informe desde el celular y el botón «Pedir informe» del 
 
 ## T-452 — Medidor de contexto en mobile
 Estado: nueva · Idea: usuario · Fecha: 2026-12-31
+
+## T-457 — La ventana pide las copias con cada renglón
+Estado: pendiente · Fecha: 2026-12-31 · Origen: T-455 · Tamaño: mediano, sola
+Con cada renglón de cada IA en paralelo, Iridium avisa y cada parte de la ventana que muestra los frentes vuelve a pedir las copias y los chats terminados (`useParalelo` en `Paralelo.tsx`, `alCambio` en `puente.ts`). T-455 hizo que esos pedidos compartan la lectura y ya no llenan la memoria; falta que no se pidan de más: avisar solo si cambió lo que se muestra y que la ventana junte los suyos.
+
+## T-458 — Que JavaScript limpie antes del techo
+Estado: pendiente · Fecha: 2026-12-31 · Origen: T-455 · Tamaño: mediano, sola
+El proceso principal cree que puede usar 4,2 GB o más y su memoria real termina en 4 GB: con mucha basura limpia tarde y se cierra. Bajar ese límite con la app andando no hace efecto (medido); solo al abrirla con `--js-flags=--max-old-space-size=…`. Falta ver cómo pasarlo desde los accesos directos, el arranque con Windows y la actualización. No reemplaza a T-455: si lo que llena la memoria está en uso, se cierra igual, antes.
