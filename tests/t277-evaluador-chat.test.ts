@@ -10,15 +10,39 @@ import {
   type AgenteTrabajo,
   cuantoDeAgente,
   esPedidoDeEvaluador,
+  gastoConVueltas,
+  lineaDeAgente,
+  MAX_PASOS_AGENTE,
   nombreDelEvaluador,
   pasosDeAgente,
+  sumarPasos,
 } from '../src/compartido/agentes'
 import type { CambioConversacion, Entrada } from '../src/compartido/puente'
 import { agenteParaVer, Conversaciones } from '../src/main/app/conversacion'
 import { leerPreguntasAbiertas } from '../src/main/app/proyectos'
 import { ArchivoSesiones } from '../src/main/infra/sesiones'
 import { crearMotorFalso } from '../src/main/motor/motor'
-import { AgentesEnVivo, agentesDeJsonl, mensajesDeHistorial, mensajesDeIa } from '../src/main/motor/sdk'
+import {
+  AgentesEnVivo,
+  agentesDeJsonl,
+  conLoQueHizo,
+  crearMotorSdk,
+  mensajesDeHistorial,
+  mensajesDeIa,
+} from '../src/main/motor/sdk'
+import {
+  avisa,
+  escribio,
+  guardarMuestra,
+  jsonl,
+  lanza,
+  RESPUESTA_1,
+  RESPUESTA_2,
+  resultado,
+  SESION,
+  textoDelAviso,
+  vuelveALlamar,
+} from './muestras/agentes-de-fondo'
 
 const carpeta = 'C:/Alfa'
 const PEDIDO = 'Sos el evaluador de una iteración que hizo otra IA: no la hiciste vos y no la defiendas. …'
@@ -171,8 +195,9 @@ describe('al reabrir una conversación', () => {
     const {
       evaluador: _,
       agentId: __,
+      vueltas: ___,
       ...sinEvaluador
-    } = guardado as AgenteTrabajo & { agentId: string | null }
+    } = guardado as NonNullable<typeof guardado>
     const sinMarca = new Map([['toolu_1', sinEvaluador as AgenteTrabajo]])
     const [m] = mensajesDeHistorial(historial, carpeta, new Map(), sinMarca)
     expect(m).toMatchObject({ agente: { evaluador: { de: 'Claude' }, usos: 14 } })
@@ -200,6 +225,272 @@ describe('al reabrir una conversación', () => {
     ])
     const otro = { id: 'y' } as AgenteTrabajo
     expect(agenteParaVer(otro, html)).toBe(otro)
+  })
+})
+
+// T-405: lo que Claude Code guarda de uno de fondo, leído de punta a punta con el lector de verdad.
+describe('uno que trabajó de fondo, al reabrir', () => {
+  let raiz: string
+  const antes = process.env.CLAUDE_CONFIG_DIR
+  beforeEach(async () => {
+    raiz = await mkdtemp(join(tmpdir(), 'iridium-fondo-'))
+    process.env.CLAUDE_CONFIG_DIR = raiz
+  })
+  afterEach(async () => {
+    if (antes === undefined) delete process.env.CLAUDE_CONFIG_DIR
+    else process.env.CLAUDE_CONFIG_DIR = antes
+    await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
+  })
+
+  it('trae lo que hizo en sus dos vueltas, sus respuestas y lo que gastó; el cortado y el vacío no dicen que terminaron', async () => {
+    const proyecto = join(raiz, 'Alfa')
+    await mkdir(proyecto)
+    await guardarMuestra(raiz, proyecto)
+    const mensajes = await crearMotorSdk().mensajes(proyecto, SESION)
+    const [ev, otro, corto, vacio] = mensajes.flatMap((m) =>
+      m.tipo === 'herramienta' && m.agente ? [m.agente] : [],
+    )
+    expect(ev).toEqual({
+      id: 'toolu_ev',
+      tipo: 'general-purpose',
+      estado: 'listo',
+      usos: 2,
+      tokens: 41_000,
+      duracionMs: 138_000,
+      pasos: [
+        { accion: '', objeto: null, dice: 'Abro la app y recorro los criterios.' },
+        { accion: 'Ejecutó', objeto: 'Correr las pruebas' },
+        { accion: '', objeto: null, dice: RESPUESTA_1, respuesta: true },
+        { accion: '', objeto: null, dice: 'Miro de nuevo el que falló.' },
+        { accion: 'Ejecutó', objeto: 'Correr la que falló' },
+        { accion: '', objeto: null, dice: RESPUESTA_2 },
+      ],
+      evaluador: { de: 'Claude', dice: 'Abro la app y recorro los criterios.', respuesta: RESPUESTA_2 },
+    })
+    expect(otro && lineaDeAgente(otro)).toBe('Terminó en 45 s · 2 pasos · 13 mil tokens')
+    expect(otro?.pasos).toEqual([
+      { accion: 'Leyó', objeto: 'docs/estado.md' },
+      { accion: 'Buscó', objeto: 'galería' },
+    ])
+    expect(corto && lineaDeAgente(corto)).toBe('No se sabe si terminó · 1 paso')
+    expect(vacio).toMatchObject({ estado: null, pasos: [], evaluador: { dice: null, respuesta: null } })
+    // El aviso no aparece como un mensaje del usuario.
+    expect(mensajes.filter((m) => m.tipo === 'usuario')).toHaveLength(1)
+  })
+})
+
+describe('el aviso de que terminó uno de fondo', () => {
+  const ev = (...ls: Parameters<typeof jsonl>[0][]) =>
+    agentesDeJsonl(jsonl([...lanza(0, 'toolu_ev', 'aev', 'Evaluador', PEDIDO), ...ls.flat()])).get('toolu_ev')
+  const bien = {
+    agentId: 'aev',
+    herramienta: 'toolu_ev',
+    respuesta: 'Andan 3',
+    gasto: [10, 4, 50_000] as const,
+  }
+  const aviso = { ...bien, gasto: [...bien.gasto] as [number, number, number] }
+
+  it('vale como mensaje, como adjunto o solo en la cola, y repetido cuenta una vez', () => {
+    for (const como of ['mensaje', 'adjunto', 'cola'] as const) {
+      const a = ev(avisa(60, aviso, como))
+      expect(a).toMatchObject({
+        estado: 'listo',
+        usos: 4,
+        duracionMs: 50_000,
+        evaluador: { respuesta: 'Andan 3' },
+      })
+      expect(a?.vueltas).toHaveLength(1)
+      expect(a).not.toHaveProperty('sinFinal')
+    }
+  })
+
+  it('el que se detuvo o falló lo dice, aunque el aviso no traiga su herramienta', () => {
+    expect(ev(avisa(60, { agentId: 'aev', estado: 'stopped' }))).toMatchObject({ estado: 'detenido' })
+    expect(ev(avisa(60, { agentId: 'aev', estado: 'killed' }))).toMatchObject({ estado: 'detenido' })
+    expect(ev(avisa(60, { agentId: 'aev', estado: 'failed' }))).toMatchObject({ estado: 'fallo' })
+  })
+
+  it('una respuesta que nombra las marcas del aviso queda entera y no lo confunde', () => {
+    const respuesta = 'Mira <status>failed</status>, </result> y &lt;b&gt;.'
+    expect(ev(avisa(60, { ...aviso, respuesta }))).toMatchObject({
+      estado: 'listo',
+      evaluador: { respuesta },
+    })
+  })
+
+  it('un aviso pegado por el usuario en un mensaje no cuenta', () => {
+    expect(ev([escribio(60, textoDelAviso(aviso))])).toMatchObject({ estado: null, sinFinal: true })
+  })
+
+  it('vuelto a llamar y cortado: la primera respuesta queda y no se sabe si terminó', () => {
+    const a = ev(avisa(60, aviso), vuelveALlamar(100, 'toolu_msg', 'aev'))
+    if (!a) throw new Error('sin agente')
+    const visto = conLoQueHizo(a, [], carpeta)
+    expect(visto).toMatchObject({
+      estado: null,
+      sinFinal: true,
+      pasos: [{ dice: 'Andan 3', respuesta: true }],
+      evaluador: { respuesta: null },
+    })
+  })
+
+  it('uno que no era de fondo y la IA volvió a llamar también suma su segunda vuelta', () => {
+    const a = agentesDeJsonl(
+      jsonl([
+        resultado(100, 'toolu_1', {
+          status: 'completed',
+          prompt: PEDIDO,
+          agentId: 'a1',
+          content: [{ type: 'text', text: 'Andan 2' }],
+          totalToolUseCount: 5,
+          totalTokens: 100,
+          totalDurationMs: 90_000,
+        }),
+        ...vuelveALlamar(200, 'toolu_msg', 'a1'),
+        ...avisa(230, {
+          agentId: 'a1',
+          herramienta: 'toolu_msg',
+          respuesta: 'Andan 3',
+          gasto: [150, 2, 28_000],
+        }),
+      ]),
+    ).get('toolu_1')
+    expect(a).toMatchObject({ estado: 'listo', usos: 7, tokens: 150, duracionMs: 118_000 })
+    expect(a?.vueltas.map((v) => v.respuesta)).toEqual(['Andan 2', 'Andan 3'])
+  })
+
+  it('el gasto de la segunda vuelta que ya trae lo de la primera no se suma dos veces', () => {
+    const antes = { usos: 40, tokens: 209, duracionMs: 262_000, cuando: 0 }
+    const deTodo = { usos: 46, tokens: 245, duracionMs: 364_000 }
+    expect(gastoConVueltas(antes, deTodo, 101_000)).toEqual(deTodo)
+    // Más corta que lo que pasó desde la anterior: es solo de esta vuelta.
+    expect(gastoConVueltas(antes, { usos: 60, tokens: 245, duracionMs: 300_000 }, 400_000)).toEqual({
+      usos: 100,
+      tokens: 245,
+      duracionMs: 562_000,
+    })
+  })
+
+  it('con muchos pasos en la segunda vuelta, la respuesta de la primera no se descarta', () => {
+    const cierre = { accion: '', objeto: null, dice: 'Andan 2', respuesta: true as const }
+    let a = { id: 'x', pasos: [{ accion: 'Leyó', objeto: 'a.md' }, cierre] } as unknown as AgenteTrabajo
+    for (let i = 0; i < MAX_PASOS_AGENTE + 5; i++) a = sumarPasos(a, [{ accion: 'Leyó', objeto: `${i}.md` }])
+    expect(a.pasos[0]).toEqual(cierre)
+    expect(a.pasos).toHaveLength(MAX_PASOS_AGENTE + 1)
+    expect(a.pasosOcultos).toBe(6)
+  })
+})
+
+describe('uno de fondo, en vivo', () => {
+  // Los mensajes, con la forma de los que mandó el Claude Code de verdad (E-168).
+  const arranca = (herramienta: string) => ({
+    type: 'system',
+    subtype: 'task_started',
+    task_id: 'aev',
+    tool_use_id: herramienta,
+    task_type: 'local_agent',
+    is_backgrounded: true,
+  })
+  const dice = (...content: unknown[]) => ({
+    type: 'assistant',
+    parent_tool_use_id: 'toolu_1',
+    message: { content },
+  })
+  const termina = (
+    herramienta: string,
+    summary: string,
+    usage: [number, number, number],
+    status = 'completed',
+  ) => ({
+    type: 'system',
+    subtype: 'task_notification',
+    task_id: 'aev',
+    tool_use_id: herramienta,
+    status,
+    summary,
+    summary_is_report: true,
+    usage: { total_tokens: usage[0], tool_uses: usage[1], duration_ms: usage[2] },
+  })
+  const comando = { type: 'tool_use', id: 'a', name: 'Bash', input: { description: 'Correr las pruebas' } }
+  const seguir = () => {
+    let reloj = 0
+    const v = new AgentesEnVivo(carpeta, () => reloj)
+    const m = (s: number, x: unknown) => {
+      reloj = s * 1000
+      return v.mensaje(x as SDKMessage).at(-1)
+    }
+    return { v, m }
+  }
+  const lanzado = () => {
+    const [x] = mensajesDeIa([lanzar(PEDIDO)], carpeta, 1)
+    if (x?.tipo !== 'herramienta' || !x.agente) throw new Error('sin agente')
+    return x.agente
+  }
+
+  it('al terminar, su respuesta queda en su burbuja; en la segunda vuelta, la primera sigue ahí', () => {
+    const { v, m } = seguir()
+    v.lanzado(lanzado())
+    m(0, arranca('toolu_1'))
+    m(1, dice(comando))
+    m(9, dice({ type: 'text', text: 'Andan 2 de 3.' }))
+    expect(m(10, termina('toolu_1', 'Andan 2 de 3.', [30, 1, 10_000]))).toMatchObject({
+      estado: 'listo',
+      evaluador: { respuesta: 'Andan 2 de 3.' },
+    })
+    expect(m(50, arranca('toolu_msg'))).toMatchObject({
+      estado: 'trabajando',
+      evaluador: { respuesta: null },
+      pasos: [{ accion: 'Ejecutó' }, { dice: 'Andan 2 de 3.', respuesta: true }],
+    })
+    m(51, dice(comando))
+    m(59, dice({ type: 'text', text: 'Andan los 3.' }))
+    expect(m(60, termina('toolu_msg', 'Andan los 3.', [40, 1, 10_000]))).toMatchObject({
+      id: 'toolu_1',
+      estado: 'listo',
+      usos: 2,
+      tokens: 40,
+      duracionMs: 20_000,
+      evaluador: { respuesta: 'Andan los 3.' },
+      pasos: [{}, { respuesta: true }, { accion: 'Ejecutó' }, {}],
+    })
+  })
+
+  it('si lo que dijo no llegó, vale el informe del aviso; el que se detuvo no lleva respuesta', () => {
+    const uno = seguir()
+    uno.v.lanzado(lanzado())
+    uno.m(0, arranca('toolu_1'))
+    expect(uno.m(1, termina('toolu_1', 'Andan 3.', [1, 1, 1]))?.evaluador?.respuesta).toBe('Andan 3.')
+    const dos = seguir()
+    dos.v.lanzado(lanzado())
+    dos.m(0, arranca('toolu_1'))
+    expect(dos.m(1, termina('toolu_1', 'Voy a mirar', [1, 1, 1], 'stopped'))).toMatchObject({
+      estado: 'detenido',
+      evaluador: { respuesta: null },
+    })
+  })
+
+  it('uno de un turno anterior, que esta sesión no lanzó, sigue en su burbuja con lo que ya tenía', () => {
+    const { v, m } = seguir()
+    const aviso = arranca('toolu_msg') as unknown as SDKMessage
+    expect(v.desconocido(aviso)).toBe(true)
+    const guardado = agentesDeJsonl(
+      jsonl([
+        ...lanza(0, 'toolu_1', 'aev', 'Evaluador', PEDIDO),
+        ...avisa(60, {
+          agentId: 'aev',
+          herramienta: 'toolu_1',
+          respuesta: 'Andan 2',
+          gasto: [10, 4, 50_000],
+        }),
+      ]),
+    )
+    v.recordar(guardado.values())
+    expect(v.desconocido(aviso)).toBe(false)
+    expect(m(0, arranca('toolu_msg'))).toMatchObject({
+      id: 'toolu_1',
+      estado: 'trabajando',
+      pasos: [{ dice: 'Andan 2', respuesta: true }],
+    })
   })
 })
 
