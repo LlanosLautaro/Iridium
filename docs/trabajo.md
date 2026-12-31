@@ -2230,7 +2230,7 @@ Hecho el 2026-12-30: el botón sale con todas las formas en que la IA lo escrib�
 ## T-401 — Cada pregunta trae lo que hace falta
 Estado: en curso · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
-En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). El diseño y las maquetas están hechos (E-161) y esperan que los apruebes: `modulos/preguntas/definicion-piezas.md`.
+En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). El diseño y las maquetas están hechos (E-161) y aprobados (Q-596, D-471): `modulos/preguntas/definicion-piezas.md`.
 
 ## T-402 — Un solo visor para ver en grande
 Estado: hecho · Frente: Pulido · Fecha: 2026-12-30 · Origen: el chat del 2026-12-30

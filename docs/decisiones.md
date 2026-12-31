@@ -379,6 +379,8 @@
 | D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 | D-466 | 2026-12-31 | Compartir | T-412 | Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre | vigente |
 | D-467 | 2026-12-31 | Frentes | 10 (T-429) | De un encargo abierto se cuidan la primera copia y las 2 últimas, y el freno por la papelera se recuerda | vigente |
+| D-471 | 2026-12-31 | Preguntas | PR-I10 | Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden | vigente |
+| D-472 | 2026-12-31 | Pulido | 10 (T-422) | Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito | vigente |
 
 ---
 
@@ -8346,3 +8348,33 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** La primera sirve para deshacer el encargo entero y las últimas, para volver un paso atrás; las del medio casi no se usan. Cada copia guarda solo lo que pisó esa entrega, así que una del medio puede tener el único original de un archivo: por eso pasa a la primera. Un solo aviso de madrugada se pierde entre los demás.
 
 **Consecuencias:** Ajusta D-459; siguen iguales los 20 GB, las 3 últimas de cada proyecto, la semana de lo que quedó al cerrar una copia y, si no se puede leer `encargos.json`, cuidar todas. La primera copia puede sumar archivos que el encargo creó después, no solo los que ya estaban. Ya no se puede volver a cualquier entrega del medio de un encargo abierto. El celular recibe este aviso como «te espera», sin actualizar su app.
+
+## D-471 — Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Preguntas
+- **Hito o paso:** PR-I10
+- **Estado:** vigente
+
+**Contexto:** T-401 y D-457 pidieron que cada pregunta traiga a mano lo que nombra. Q-596 mostró las maquetas con modelo 3D, video, sonido y comparar.
+
+**Decisión:** El usuario eligió la opción A de Q-596: las cuatro piezas, en el orden de `modulos/preguntas/diseno-tecnico-piezas.md` › En qué orden (PR-I10 a PR-I16), empezando por cada cosa junto a su casilla.
+
+**Motivo:** Lo primero que se nota es cada cosa junto a su casilla, y los modelos llegan con su seguridad ya probada.
+
+**Consecuencias:** Valen los cambios de `diseno-tecnico-piezas.md` › Lo que cambia al aprobarse: ajusta D-044, D-325, D-332, D-424, D-434, D-446, D-440, D-359 y D-370, cada uno al construirse su tanda. Framework, lector, control, Bandeja y celular cambian juntos (D-086). Ninguna pieza con código se publica antes de PR-I13.
+
+## D-472 — Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Pulido
+- **Hito o paso:** 10 (T-422)
+- **Estado:** vigente
+
+**Contexto:** La auditoría (E-163) encontró que el clic afuera cierra unos cuadros y otros no, sin motivo. Se preguntó en Q-597.
+
+**Decisión:** El usuario eligió la opción A de Q-597: el clic afuera cierra (cancela) los cuadros que solo preguntan; los que tienen algo escrito no se cierran así.
+
+**Motivo:** Se cierra rápido y nunca se pierde lo escrito.
+
+**Consecuencias:** Se hace en T-422, sobre la pieza única de los cuadros (T-421), en la tanda 6 de la auditoría. Con Q-598 (opción A) van las seis tandas, una detrás de otra.
