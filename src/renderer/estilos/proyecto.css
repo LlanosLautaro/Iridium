@@ -286,7 +286,8 @@
 .fila-encargo.necesita > .ic {
   color: var(--espera);
 }
-.fila-encargo.necesita .titulo-fila {
+.fila-encargo.necesita .titulo-fila,
+.fila-encargo.ocupa-mas .titulo-fila {
   white-space: normal;
 }
 /* Las copias que Iridium borró solo de su papelera (T-407) */
