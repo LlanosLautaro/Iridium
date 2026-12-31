@@ -174,6 +174,7 @@
 - [x] Que las pestañas digan qué quedó de fondo, y la del proyecto también si es de un frente (T-395, D-449, chico, sola)
 - [x] Que un encargo que solo espera un programa no lleve la ruedita verde al abrir su frente (T-396, chico, sola)
 - [x] Que la pestaña del proyecto diga «Esperando» también si una IA solo espera su turno (T-404, chico, sola)
+- [ ] Avisar cuando un juntado queda frenado (T-436, D-473, mediano, sola)
 - [ ] Que el nombre de un paso se lea entero también en «Mientras no estabas» y en la lista para repartir (T-414, chico, sola)
 - [ ] Que al recargarse la ventana se vea enseguida qué IA trabaja o espera (T-397, chico, sola)
 - [ ] Medir si tu PC aguanta dos proyectos chicos de Unreal a la vez (T-357, chico, sola)
@@ -220,6 +221,12 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-436 — Avisar cuando un juntado queda frenado (2026-12-31, E-185, D-473)
+Los criterios, en «Criterios de T-436».
+- **Hecho:** el freno se anota en la copia (`freno` en `copias.json`) la primera vez que no se puede juntar, con encargo o sin él, y se va al juntarse, al resolverse o si el encargo deja de pedir la carpeta. Qué lo frena se mira con `queFrena` (`infra/copias.ts`), aparte de `juntar`, para no cruzarse con E-181. Las palabras y los grupos están en `core/frenos.ts`; cuándo se avisa, en `recordarFrenos` (`app/encargos.ts`), que corre también en los proyectos sin encargos.
+- **Lo que solo se sabe probando** (git que falla) se vuelve a probar antes de avisar, por si ya se arregló.
+- **Pruebas:** las de E-185 en `tests/pa16-encargos.test.ts`, con reloj falso, y `tests/e2e/e185-juntado-frenado.spec.ts` con la app abierta.
+
 ### T-404 — La pestaña del proyecto dice si espera turno (2026-12-31, E-171)
 Los criterios, los del encargo:
 - Si lo único que espera una IA de un proyecto es la carpeta que tiene el chat del proyecto, la pestaña del proyecto (arriba), su tarjeta de Inicio y la barra de abajo dicen que espera, aunque el proyecto tenga preguntas sin responder y un turno terminado sin ver.
@@ -731,7 +738,7 @@ Criterios de aceptación, escritos antes de construir:
 
 **Verificado:** Vitest entero 2296 de 2297 (la de publicar en GitHub, `d081`, falló por tiempo con todo junto y pasa sola); `pnpm typecheck`; `pnpm lint` sin errores; las e2e del Mapa y los frentes (`pa12-calidad`, `ma2-mapa`, `i4-tres-paneles`, `i8-frentes`, `fs1-avance`, `fs3-tablero`, `co6-sin-armar`, `d061-chat-legible`, `pg-calidad`) pasan. Las del celular no corren en esta copia (le faltan las dependencias de `movil/`). Las pruebas viejas que leían el texto entero de un paso ahora leen su nombre; la de Capacidades (`fs1-avance` › T-122) seguía esperando lo de antes de T-246 (los chicos con 2 pasos ya cuentan) y quedó al día.
 
-## Criterios de E-185, avisar cuando un juntado queda frenado
+## Criterios de T-436 (E-185), avisar cuando un juntado queda frenado
 Se comprueban con la app abierta, el motor falso y proyectos de prueba chicos, usando las herramientas del conector como las usa una IA. El freno puede hacerse pasar por más viejo cambiando `desde` en `copias.json` con la app cerrada.
 - Si un encargo pide la carpeta y el proyecto tiene sin guardar en git un archivo que él trae, a los 10 minutos sale un solo aviso de Windows que dice por qué, qué archivo es y cuántos encargos frena, contando los que esperan detrás.
 - El mismo aviso le llega al celular.
