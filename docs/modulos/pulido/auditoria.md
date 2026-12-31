@@ -1,6 +1,6 @@
 # Auditoría de Iridium: lo repetido, lo que sobra y lo lento
 
-**Fecha:** 2026-12-31 (E-163) · sobre el código de `6785455c` · no se arregló nada: se midió, se ordenó y se propuso.
+**Fecha:** 2026-12-31 (E-163) · las líneas son las del código de `57df4162`; las mediciones, de la app armada en `6785455c` · no se arregló nada: se midió, se ordenó y se propuso.
 
 ## Lo más importante
 - **Tenías razón con las imágenes, y no era el único caso.** El peor son los cuadros del centro («¿Borrar…?», «Nuevo proyecto»): hay 23 y cada uno está hecho aparte. Se ven iguales, pero en 17 la tecla Tab se escapa y recorre lo que está tapado, dos no se cierran con Esc y solo dos se cierran con un clic afuera.
@@ -93,7 +93,7 @@ Las rutas sin más son de `src/renderer/`; las secciones, de `src/renderer/secci
 
 ### 6. Repetido, pero no conviene tocarlo ahora
 - **Los dos menús** (`ui/Menu.tsx`, `ui/MenuContextual.tsx`): uno sale de un botón y el otro del clic derecho. Comparten el recorrido con las flechas (15 renglones); juntarlos no te cambia nada.
-- **Los buscadores** (`Biblioteca.tsx:219`, `Enlaces.tsx:455`, `Archivos.tsx:290`): el de Enlaces además anota un enlace y el de Archivos abre una lista. La diferencia tiene motivo.
+- **Los buscadores** (`Biblioteca.tsx:219`, `Enlaces.tsx:480`, `BuscarArchivo` en `Archivos.tsx:291`): el de Enlaces además anota un enlace y el de Archivos abre una lista. La diferencia tiene motivo.
 - **Lo que se ve mientras carga:** la silueta es la misma pieza y cada sección dibuja la suya, con motivo. «Cargando…» tras medio segundo está hecho dos veces en `PanelPlugin.tsx` (363 y 479) y una en `Tienda.tsx:148`.
 - **Seguir una corrida de un script** (`Scripts.tsx:21`, `PanelPlugin.tsx:33`) e **iniciar sesión en Codex** (`marco/ajustes/Capacidades.tsx`, `marco/ajustes/Ia.tsx`): dos veces cada uno. Se juntan cuando alguno se toque.
 - **El logo o su inicial:** `Tarjeta.tsx:339`, `Marco.tsx:593`, tres en `Tienda.tsx` y dos en el celular. Son un renglón cada uno, con tamaños distintos.
