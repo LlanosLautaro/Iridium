@@ -14,12 +14,15 @@ import {
   type DatosCopias,
   escribirCopias,
   finalMasUsado,
+  LARGO_MARCA,
   leerCopias,
   nombreSeguro,
+  partirChoques,
   ramaDeCopia,
   repetidosNuevos,
   rutasDeEstado,
   SIN_COPIAS,
+  separarTramo,
 } from '../core/paralelo'
 import { escribirAtomico, leerDatos } from './escritura'
 import { borrarTodo } from './fs-sin-asar'
@@ -306,15 +309,7 @@ async function unirSumando(c: Copia, punta: string): Promise<Unido[]> {
     if (copia == null || proyecto == null) continue
     if (copia === proyecto || copia === antes || proyecto === antes) continue
     const partes = [copia, antes ?? '', proyecto]
-    // Lo que agregó cada lado va entero: buscando renglones iguales, como hace git, dos decisiones de la misma fecha
-    // quedan con los textos mezclados. Solo si así se repite algo que está en los dos, se buscan.
-    let unido: string | null = null
-    let repetidos: string[] = []
-    for (const enteros of [true, false]) {
-      unido = await unir(c.carpeta, partes, enteros)
-      repetidos = unido === null ? [] : repetidosNuevos(ruta, unido, [copia, proyecto])
-      if (unido !== null && !repetidos.length) break
-    }
+    const unido = await unir(c.carpeta, partes)
     if (unido === null) continue
     // Con `text` en los atributos, git lo guarda siempre con el de Unix: con otro quedaría como cambiado sin guardar.
     const siempreLf = / text: set$/m.test((await texto(c.carpeta, ['check-attr', 'text', '--', ruta])) ?? '')
@@ -322,27 +317,49 @@ async function unirSumando(c: Copia, punta: string): Promise<Unido[]> {
       ruta,
       texto: conFinalDeLinea(unido, siempreLf ? 'lf' : finalMasUsado(proyecto)),
       escribible: !partes.some((x) => x.includes('\uFFFD')),
-      repetidos,
+      repetidos: repetidosNuevos(ruta, unido, [copia, proyecto]),
     })
   }
   return salen
 }
 
-/** Une tres textos (lo de la copia, lo de antes, lo del proyecto) sumando, con final de línea de Unix; null si git no puede. */
-async function unir(carpeta: string, partes: readonly string[], enteros: boolean): Promise<string | null> {
+/**
+ * Une tres textos (lo de la copia, lo de antes, lo del proyecto) sumando, con final de línea de Unix; null si git no
+ * puede. Cada ítem nuevo va entero (`separarTramo`).
+ */
+async function unir(carpeta: string, partes: readonly string[]): Promise<string | null> {
+  const parejas = partes.map((p) => {
+    const lf = conFinalDeLinea(p, 'lf')
+    return lf && !lf.endsWith('\n') ? `${lf}\n` : lf
+  })
+  const conMarcas = await mergeFile(carpeta, parejas, ['--diff3', `--marker-size=${LARGO_MARCA}`])
+  if (conMarcas === null) return null
+  let unido = ''
+  for (const t of partirChoques(conMarcas)) {
+    if (typeof t === 'string') {
+      unido += t
+      continue
+    }
+    const s = separarTramo(t) ?? { resto: t, nuevos: '' }
+    const resto = await mergeFile(carpeta, [s.resto.copia, s.resto.antes, s.resto.proyecto], ['--union'])
+    if (resto === null) return null
+    unido += resto + s.nuevos
+  }
+  return unido
+}
+
+/** `git merge-file` con tres textos; null si falló (un número hasta 127 son los choques que marcó). */
+async function mergeFile(
+  carpeta: string,
+  partes: readonly string[],
+  opciones: readonly string[],
+): Promise<string | null> {
   const temporal = await mkdtemp(join(tmpdir(), 'iridium-unir-'))
   try {
     const rutas = partes.map((_, i) => join(temporal, String(i)))
-    for (const [i, ruta] of rutas.entries()) await writeFile(ruta, conFinalDeLinea(partes[i] ?? '', 'lf'))
-    const r = await correr(carpeta, [
-      'merge-file',
-      '--union',
-      // Con `--diff3` git no parte un agregado por sus renglones iguales; con `--union` no deja marcas.
-      ...(enteros ? ['--diff3'] : []),
-      '-p',
-      ...rutas,
-    ])
-    return r.codigo === 0 ? r.texto : null
+    for (const [i, ruta] of rutas.entries()) await writeFile(ruta, partes[i] ?? '')
+    const r = await correr(carpeta, ['merge-file', ...opciones, '-p', ...rutas])
+    return r.codigo >= 0 && r.codigo <= 127 ? r.texto : null
   } finally {
     await rm(temporal, { recursive: true, force: true })
   }

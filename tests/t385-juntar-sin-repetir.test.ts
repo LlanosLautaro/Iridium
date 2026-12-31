@@ -144,6 +144,38 @@ describe('el final de línea no cuenta', () => {
     expect(codigos(await leer(alfa, TRABAJO))).toEqual([1, 2, 3, 4].map((n) => [`T-${n}`, 1]))
   })
 
+  it('el mismo cambio de los dos en un ítem queda una vez, aunque uno cambie también el renglón de al lado', async () => {
+    const c = await armar(lista(1, 2))
+    const hecho = (n: number) => item(n).replace('pendiente', 'hecho')
+    const cierre = '# Trabajo\n'
+    // El T-2 es el último: el cambio queda pegado a los ítems nuevos.
+    await poner(c.carpeta, TRABAJO, cierre + hecho(1) + hecho(2) + item(3))
+    commit(c.carpeta, 'la copia')
+    const otroTexto = (n: number) => hecho(n).replace(`Texto de ${n}.`, `Otro texto de ${n}.`)
+    await poner(alfa, TRABAJO, cierre + otroTexto(1) + otroTexto(2) + item(4))
+    commit(alfa, 'el proyecto')
+    expect(await juntar(c)).toMatchObject({ resultado: 'juntado' })
+    const final = await leer(alfa, TRABAJO)
+    expect(final.match(/Estado: hecho/g)).toHaveLength(2)
+    expect(final.match(/Estado: pendiente/g)).toHaveLength(2)
+    expect(final).toContain('Otro texto de 1.')
+    expect(codigos(final)).toEqual([1, 2, 3, 4].map((n) => [`T-${n}`, 1]))
+    expect(final.endsWith(item(3) + item(4))).toBe(true)
+  })
+
+  it('con una decisión igual en los dos, las nuevas de cada uno tampoco se mezclan', async () => {
+    const d = (n: number) =>
+      `\n## D-${n} — Cosa ${n}\n- **Fecha:** 2026-12-31\n- **Estado:** vigente\n\n**Decisión:** va ${n}.\n`
+    const c = await armar(lista(1), `# Decisiones\n${d(1)}`)
+    await poner(c.carpeta, DECISIONES, `# Decisiones\n${d(1)}${d(2)}${d(3)}`)
+    commit(c.carpeta, 'la copia')
+    await poner(alfa, DECISIONES, `# Decisiones\n${d(1)}${d(4)}${d(2)}`)
+    commit(alfa, 'el proyecto')
+    expect(await juntar(c)).toMatchObject({ resultado: 'juntado' })
+    const final = await leer(alfa, DECISIONES)
+    for (const n of [1, 2, 3, 4]) expect(final.split(d(n))).toHaveLength(2)
+  })
+
   it('un choque en otro archivo la deja como estaba', async () => {
     const c = await armar(lista(1))
     await poner(c.carpeta, TRABAJO, win(lista(1, 2)))

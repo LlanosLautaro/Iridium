@@ -315,6 +315,78 @@ export function conFinalDeLinea(texto: string, final: 'lf' | 'crlf'): string {
   return final === 'lf' ? lf : lf.replaceAll('\n', '\r\n')
 }
 
+/** El largo de las marcas de un choque al unir: con las de siempre (7), una línea del documento podría parecer una. */
+export const LARGO_MARCA = 60
+
+/** Un tramo que cambiaron los dos lados, y lo que había antes; o texto que no choca. */
+export type Tramo = string | { copia: string; antes: string; proyecto: string }
+
+/** Parte lo que escribe `git merge-file --diff3 --marker-size=60`; cada texto conserva sus renglones enteros. */
+export function partirChoques(texto: string): Tramo[] {
+  const tramos: Tramo[] = []
+  let suelto = ''
+  let choque: { copia: string; antes: string; proyecto: string } | null = null
+  let lado: 'copia' | 'antes' | 'proyecto' = 'copia'
+  const marca = (l: string, c: string) => l.startsWith(c.repeat(LARGO_MARCA))
+  for (const l of texto.split(/(?<=\n)/)) {
+    if (!choque) {
+      if (marca(l, '<')) {
+        tramos.push(suelto)
+        suelto = ''
+        choque = { copia: '', antes: '', proyecto: '' }
+        lado = 'copia'
+      } else suelto += l
+    } else if (marca(l, '|')) lado = 'antes'
+    else if (marca(l, '=')) lado = 'proyecto'
+    else if (marca(l, '>')) {
+      tramos.push(choque)
+      choque = null
+    } else choque[lado] += l
+  }
+  tramos.push(suelto)
+  return tramos.filter((t) => t !== '')
+}
+
+const ES_TITULO = /^#{2,3}\s/
+
+/**
+ * Separa, de lo que dejó un lado en un tramo, los ítems nuevos del final (desde su título); null si después del primero
+ * nuevo hay uno que ya estaba: ahí no se puede cortar.
+ */
+function separarNuevos(lado: string, antes: string): { resto: string; nuevos: string[] } | null {
+  const estaban = new Set(antes.split('\n').filter((l) => ES_TITULO.test(l)))
+  let resto = ''
+  const nuevos: string[] = []
+  for (const l of lado.split(/(?<=\n)/)) {
+    if (ES_TITULO.test(l)) {
+      if (!estaban.has(l.replace(/\n$/, ''))) nuevos.push('')
+      else if (nuevos.length) return null
+    }
+    if (nuevos.length) nuevos[nuevos.length - 1] += l
+    else resto += l
+  }
+  return { resto, nuevos }
+}
+
+/**
+ * Cómo se suma un tramo que cambiaron los dos (T-385): los ítems nuevos de cada lado van enteros, y uno idéntico en los dos,
+ * una vez; lo demás (`resto`) se une renglón por renglón. Null si no se puede separar. Buscando renglones iguales en todo,
+ * como hace git, dos decisiones de la misma fecha quedan con los textos mezclados.
+ */
+export function separarTramo(t: { copia: string; antes: string; proyecto: string }): {
+  resto: { copia: string; antes: string; proyecto: string }
+  nuevos: string
+} | null {
+  const copia = separarNuevos(t.copia, t.antes)
+  const proyecto = separarNuevos(t.proyecto, t.antes)
+  if (!copia || !proyecto) return null
+  const ya = new Set(copia.nuevos.map((x) => x.trim()))
+  const bloques = [...copia.nuevos, ...proyecto.nuevos.filter((x) => !ya.has(x.trim()))]
+  // El último de un lado puede no terminar en un renglón vacío, y el que sigue empieza con su título.
+  const nuevos = bloques.reduce((a, b) => (a && !a.endsWith('\n\n') ? `${a}\n${b}` : a + b), '')
+  return { resto: { copia: copia.resto, antes: t.antes, proyecto: proyecto.resto }, nuevos }
+}
+
 /** Cuántas veces está cada código de `decisiones.md` (su título) o de `trabajo.md`, como los cuenta el control. */
 export function contarCodigos(ruta: string, texto: string): Map<string, number> {
   const codigos = /decisiones\.md$/.test(ruta)
