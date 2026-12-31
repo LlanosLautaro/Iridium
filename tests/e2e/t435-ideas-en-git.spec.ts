@@ -9,7 +9,8 @@ import { type ElectronApplication, _electron as electron, expect, type Page, tes
 let base: string
 let alfa: string
 let datos: string
-const abiertas: ElectronApplication[] = []
+// Con su proceso desde que se abre: a una app ya cerrada no se le puede pedir.
+const abiertas: { app: ElectronApplication; proceso: ReturnType<ElectronApplication['process']> }[] = []
 
 const git = (...args: string[]) => execFileSync('git', ['-C', alfa, ...args], { encoding: 'utf8' }).trim()
 
@@ -22,7 +23,7 @@ async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   const app = await electron.launch({ args: ['.'], env })
-  abiertas.push(app)
+  abiertas.push({ app, proceso: app.process() })
   const win = await app.firstWindow()
   await win.setViewportSize({ width: 1440, height: 900 })
   return { app, win }
@@ -54,16 +55,15 @@ test.beforeEach(async () => {
 
 test.afterEach(async () => {
   // Por las buenas y, si en unos segundos no cierra, cortando su proceso con todo lo que abrió.
-  for (const app of abiertas.splice(0)) {
-    const { pid, exitCode } = app.process()
-    if (exitCode !== null) continue
+  for (const { app, proceso } of abiertas.splice(0)) {
+    if (proceso.exitCode !== null || proceso.signalCode !== null) continue
     const cerro = await Promise.race([
       app.close().then(() => true),
       new Promise<boolean>((r) => setTimeout(() => r(false), 8_000)),
     ])
     if (cerro) continue
     try {
-      execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' })
+      execFileSync('taskkill', ['/PID', String(proceso.pid), '/T', '/F'], { stdio: 'ignore' })
     } catch {
       // Ya estaba cerrada.
     }
