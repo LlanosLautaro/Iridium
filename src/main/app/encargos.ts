@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { ProgramaEnMarcha } from '../../compartido/avanzando'
-import type { AhoraEncargos, ResumenEncargos } from '../../compartido/encargos-vista'
+import { type AhoraEncargos, haceCuanto, type ResumenEncargos } from '../../compartido/encargos-vista'
 import { comoSacarRepetidos, traerAMano } from '../../compartido/juntar'
 import { resumir, verAhora } from '../core/ahora'
 import {
@@ -100,6 +100,7 @@ import {
   type Situacion,
   seQuedaConElla,
   sinContarAlChat,
+  sinPapelera,
   soltar,
   type Turno,
   terminado,
@@ -172,6 +173,10 @@ const AVISO_CAMBIO_MS = 200
 const ESPERA_HERRAMIENTA_MS = 40_000
 /** Lo más que se espera entre un intento y otro de algo que no se pudo. */
 const ESPERA_MAXIMA_MS = 15 * 60_000
+/** Cada cuánto se vuelve a avisar de un freno por la papelera que sigue: uno solo, de madrugada, no lo ve nadie (T-429). */
+export const RECORDAR_PAPELERA_MS = 2 * 60 * 60_000
+/** Al abrir Iridium con un encargo ya frenado, cuánto se espera a que pruebe de nuevo antes de avisar igual. */
+const PRUEBA_PAPELERA_MS = 5 * 60_000
 
 export type ParaleloDeEncargos = Pick<
   Paralelo,
@@ -272,6 +277,14 @@ export interface DependenciasEncargos {
   plazos?: Plazos
 }
 
+/** Lo último que se le avisó al usuario de los encargos que frena la papelera en un proyecto. */
+export interface AvisoPapelera {
+  proyecto: string
+  titulo: string
+  texto: string
+  cuando: number
+}
+
 interface Respuesta {
   ok: boolean
   texto: string
@@ -343,6 +356,8 @@ export class Encargos {
   private readonly esperanPrograma = new Set<string>()
   /** Las carpetas dadas para una sola orden que se están soltando, por quién la tenía (PA-I29). */
   private readonly soltando = new Map<string, { proyecto: string; hecho: Promise<void> }>()
+  /** Los proyectos frenados por la papelera: qué se avisó y cuándo toca de nuevo. Al reabrir Iridium empieza de cero. */
+  private readonly porPapelera = new Map<string, { proximo: number; dicho?: AvisoPapelera }>()
   /** Los que se están despertando ahora. */
   private readonly despertando = new Set<string>()
   private fila: Promise<void> = Promise.resolve()
@@ -814,6 +829,7 @@ export class Encargos {
     await this.recogerSueltas()
     await this.mirarPapelera()
     let d = await this.leer()
+    await this.recordarPapelera(d)
     const abiertos = d.programas.some((p) => p.termino === undefined)
     if (d.encargos.every(terminado) && !d.encargos.some((e) => e.copia) && !d.turnos.length && !abiertos)
       if (!d.pedidosChat.length) {
@@ -1137,6 +1153,56 @@ export class Encargos {
     return listos.length > 0
   }
 
+  /** Los frenos por la papelera que siguen: a cada proyecto se le recuerda cuando toca; el que ya no, se olvida. */
+  private async recordarPapelera(d: DatosEncargos): Promise<void> {
+    const siguen = new Map(
+      d.encargos.flatMap((e) =>
+        !terminado(e) && sinPapelera(d, e) ? [[clave(e.proyecto), e.proyecto] as const] : [],
+      ),
+    )
+    for (const k of this.porPapelera.keys()) if (!siguen.has(k)) this.porPapelera.delete(k)
+    for (const proyecto of siguen.values()) await this.avisarPapelera(d, proyecto, false)
+  }
+
+  /**
+   * Le avisa al usuario cuántos encargos frena la papelera en ese proyecto: la primera vez que uno prueba y no entra, y
+   * cada `RECORDAR_PAPELERA_MS` mientras siga. Con otro intento en el medio, no.
+   */
+  private async avisarPapelera(d: DatosEncargos, proyecto: string, probo: boolean): Promise<void> {
+    const k = clave(proyecto)
+    const ahora = this.ahora()
+    const ya = this.porPapelera.get(k)
+    if (!ya && !probo) {
+      this.porPapelera.set(k, { proximo: ahora + PRUEBA_PAPELERA_MS })
+      return
+    }
+    if (ya && ahora < ya.proximo && (ya.dicho || !probo)) return
+    const { esperan, detras } = frenadosPorPapelera(d, proyecto, await this.situacion(d, null))
+    const faltas = esperan.flatMap((e) => sinPapelera(d, e) ?? [])
+    const falta = faltas.find((f) => f.borrar.length) ?? faltas[0]
+    if (!falta) return
+    const cuantos = esperan.length + detras.length
+    const uno = cuantos === 1
+    const desde = Math.min(...esperan.map((e) => e.pide?.desde || ahora))
+    const hace = ahora - desde >= 60 * 60_000 ? ` desde hace ${haceCuanto(desde, ahora)}` : ''
+    const dicho: AvisoPapelera = {
+      proyecto,
+      titulo: `La papelera de Iridium frena ${uno ? '1 encargo' : `${cuantos} encargos`} de ${basename(proyecto)}`,
+      texto:
+        `${porQueNoEntra(falta).replace(/^Frenado/, `${uno ? 'Está frenado' : 'Están frenados'}${hace}`)}, y borrar ` +
+        'solo lo viejo no alcanza. Nada se perdió: en Frentes › Ahora dice qué puedes hacer.',
+      cuando: ahora,
+    }
+    this.porPapelera.set(k, { proximo: ahora + RECORDAR_PAPELERA_MS, dicho })
+    this.registrar(`se avisó: ${dicho.titulo}`)
+    this.d.avisar?.(dicho.titulo, dicho.texto)
+  }
+
+  /** Lo avisado de los frenos por la papelera que siguen, para el celular. */
+  avisosPapelera(): AvisoPapelera[] {
+    return [...this.porPapelera.values()].flatMap((x) => x.dicho ?? [])
+  }
+
   private trabar(cual: string, motivo: string): void {
     const veces = (this.trabados.get(cual)?.veces ?? 0) + 1
     const hasta = this.ahora() + Math.min(VUELTA_ENCARGOS_MS * 2 ** (veces - 1), ESPERA_MAXIMA_MS) - 1000
@@ -1381,22 +1447,9 @@ export class Encargos {
     }
     /** El turno vuelve y el pedido queda: se prueba de nuevo más tarde. */
     const esperar = async (motivo: string, papelera: PapeleraSinLugar | null = null) => {
-      let yaSabe = false
-      const n = await this.cambiar((x) => {
-        yaSabe = x.encargos.some((o) => mismoProyecto(o.proyecto, e.proyecto) && o.pide?.papelera)
-        return anotarSinPapelera(turnoDevuelto(x, q), e.id, papelera)
-      })
+      const n = await this.cambiar((x) => anotarSinPapelera(turnoDevuelto(x, q), e.id, papelera))
       this.trabar(e.id, motivo)
-      // Una vez por freno: con otro del proyecto ya esperando por esto, el usuario lo sabe.
-      if (papelera && !yaSabe) {
-        const f = frenadosPorPapelera(n, e.proyecto, await this.situacion(n, null))
-        const cuantos = f.esperan.length + f.detras.length
-        this.d.avisar?.(
-          `La papelera de Iridium frena ${cuantos === 1 ? '1 encargo' : `${cuantos} encargos`} de ${basename(e.proyecto)}`,
-          `${porQueNoEntra(papelera).replace(/^Frenado/, cuantos === 1 ? 'Está frenado' : 'Están frenados')}, y borrar ` +
-            'solo lo viejo no alcanza. Nada se perdió: en Frentes › Ahora dice qué puedes hacer.',
-        )
-      }
+      if (papelera) await this.avisarPapelera(n, e.proyecto, true)
     }
 
     const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null

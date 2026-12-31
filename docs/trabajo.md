@@ -2351,7 +2351,8 @@ Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
 Los nombres de los meses están escritos en 9 archivos y «hoy, ayer, 5 nov» se arma aparte en unas siete funciones, con diferencias que se ven: «sep» en el celular y en Diseño y «sept» en el resto, «hoy 14:32» en la Revisión y «hoy a las 14:32» en el resto. Llevarlas a `src/compartido/fechas.ts`, que ya usan la PC y el celular; lo mismo con el día en `AAAA-MM-DD` (a mano en 14, con `diaDe` ya hecho) y la duración corta (3). El tamaño de un archivo («3 MB»), hecho en 7, queda en `tamanoLegible` (`src/compartido/tamanos.ts`). De paso, `infra/diseno/papelera.ts:161` usa la hora universal y puede decir el día siguiente: comprobarlo. Los lugares, en `modulos/pulido/auditoria.md` › Lo repetido, 6.
 
 ## T-429 — Un encargo abierto no llena la papelera solo
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-459
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-459
+Hecho el 2026-12-31: si falta lugar, Iridium borra solo también las copias del medio de un encargo abierto; la primera y las 2 últimas se quedan siempre (D-467). El aviso de esa noche sí salió, a las 02:26 y una sola vez. Ahora se repite cada 2 horas mientras siga el freno y al reabrir Iridium, y llega al celular. Llega con la próxima versión. Informe: `evidencia/T-429.md`.
 El usuario avisó el 2026-12-31 que la papelera se llenó otra vez y que nadie avisa. Un juego estuvo parado de 02:26 a 08:48 con la versión vieja y siguió solo con la 1.20.126, que trae T-407. Queda un hueco: las copias de un encargo abierto no se borran nunca solas, y las nueve de E-134 ocupan unos 11,6 de los 20 GB. Cada vez que vuelve a empaquetar el juego puede sumar 3,5 GB. Falta que las intermedias de un encargo abierto se puedan borrar, y comprobar que el aviso llega.
 
 ## T-430 — Una versión lista entra siempre en un plazo
@@ -2361,3 +2362,7 @@ El usuario avisó el 2026-12-31 que a veces Iridium nunca se actualiza porque ha
 ## T-431 — La papelera no guarda lo que se rehace
 Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-464
 El usuario preguntó el 2026-12-31 qué sentido tiene la papelera. Lo tiene para lo que git no guarda y una entrega pisa; no para una versión armada, que se vuelve a armar. Un encargo de un juego nombró sus versiones armadas en `cambia` y no en `arma`, y se copiaron 10,9 GB por turno, diez veces, también con T-407. Falta que Iridium lo note y se lo diga a la IA.
+
+## T-432 — Los guiones que abren Iridium terminan siempre
+Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: T-408
+Novedad del framework del 2026-12-31. Al repasar los guiones guardados en git: la mayoría de los que abren la app en `tools/` no la cierran si fallan a mitad o no tienen un tope de tiempo, y unas 80 pruebas de `tests/e2e` no anotan la app apenas se lanza, así que una que no termina de abrir queda viva. Tiene que quedar como `referencias/evaluador.md` › Sus guiones terminan siempre.

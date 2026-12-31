@@ -379,6 +379,7 @@
 | D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 | D-466 | 2026-12-31 | Compartir | T-412 | Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre | vigente |
 | D-468 | 2026-12-31 | Orden | 10 (T-430) | Una versión lista de Iridium entra en un plazo: a los 30 minutos nada nuevo empieza solo hasta que entre | vigente |
+| D-467 | 2026-12-31 | Frentes | 10 (T-429) | De un encargo abierto se cuidan la primera copia y las 2 últimas, y el freno por la papelera se recuerda | vigente |
 
 ---
 
@@ -8346,3 +8347,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Los 40 minutos alcanzan para que termine 99 de cada 100 turnos. Frenar los encargos mientras el usuario la usa sería en vano: igual no se puede reiniciar. Las 2 horas dejan correr la vigilancia de programas colgados, que vuelve a empezar con cada reinicio, y la demora extra es la menor de las propuestas.
 
 **Consecuencias:** Con mucho trabajo, los encargos pueden quedar quietos hasta 40 minutos cada tanto, y Frentes lo dice. Una IA que nunca termina su turno todavía puede demorar la versión: sale el aviso. Los plazos están en `PLAZOS_ENTRADA` (`src/compartido/actualizar.ts`). Se revisa si una versión tarda más de unas 3 horas en entrar sin que nadie use Iridium.
+## D-467 — De un encargo abierto se cuidan la primera copia y las 2 últimas, y el freno por la papelera se recuerda
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Frentes
+- **Hito o paso:** 10 (T-429)
+- **Estado:** vigente
+
+**Contexto:** D-459 cuidaba todas las copias de antes de un encargo abierto. Uno que entregó nueve veces el juego empaquetado ocupó 11,6 de los 20 GB él solo, y otro empaquetado podía volver a frenar todo. Además, el freno se avisaba una sola vez: ese salió a las 02:26 y nadie lo vio hasta las 08:45. Reabrir Iridium no lo repetía y al celular no llegaba.
+
+**Opciones consideradas:**
+1. Seguir cuidando todas y subir el tope: no resuelve que uno solo la llene, y el tope lo decide el usuario
+2. Cuidar solo las últimas: libera más, pero se pierde cómo estaba el proyecto antes de empezar
+3. Cuidar la primera y las 2 últimas, y borrar las del medio solo si hace falta lugar (elegida)
+
+**Decisión:** De cada encargo abierto se cuidan siempre la primera copia y las 2 últimas. Las del medio entran en el mismo orden que las demás copias de antes: las más viejas primero, solo las justas y solo si hace falta lugar. Antes de borrar una, los archivos que ninguna anterior de ese encargo tiene pasan a la primera, y ese lugar no se cuenta como liberado. Un freno por la papelera se avisa en Windows y en el celular al empezar, cada 2 horas mientras siga y una vez al reabrir Iridium; un intento que falla en el medio no avisa.
+
+**Motivo:** La primera sirve para deshacer el encargo entero y las últimas, para volver un paso atrás; las del medio casi no se usan. Cada copia guarda solo lo que pisó esa entrega, así que una del medio puede tener el único original de un archivo: por eso pasa a la primera. Un solo aviso de madrugada se pierde entre los demás.
+
+**Consecuencias:** Ajusta D-459; siguen iguales los 20 GB, las 3 últimas de cada proyecto, la semana de lo que quedó al cerrar una copia y, si no se puede leer `encargos.json`, cuidar todas. La primera copia puede sumar archivos que el encargo creó después, no solo los que ya estaban. Ya no se puede volver a cualquier entrega del medio de un encargo abierto. El celular recibe este aviso como «te espera», sin actualizar su app.

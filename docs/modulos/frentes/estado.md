@@ -19,9 +19,20 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-31, T-429 hecha (D-467, E-174):** un encargo abierto ya no puede llenar la papelera solo: de sus copias quedan siempre la primera y las 2 últimas, y las del medio se borran solo si hace falta lugar. El aviso del freno se repite cada 2 horas y al reabrir Iridium, y llega también al celular. No te pide ninguna prueba. Llega con la próxima versión.
+
 **2026-12-31, T-407 hecha (D-459):** la papelera llena ya no frena a los encargos: Iridium borra solo las copias más viejas que hagan falta y Frentes › Ahora dice cuáles. Si ni así alcanza, avisa con cuántos encargos están frenados. No te pide ninguna prueba. Llega con la próxima versión.
 
 Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que queda de la semana. Primero el motor con la fila interna; después las maquetas y el tablero. Definición aprobada (Q-263, D-176). UX (D-177) y diseño técnico (D-178) del motor escritos. **FS-I1 hecha** (2026-11-22): las marcas en la ruta, el Mapa que las muestra, Ajustes › IA › Avance solo y los interruptores por proyecto y por frente. **FS-I2 hecha** (2026-11-22): el motor toma pasos solo y el aviso al volver cuenta qué avanzó; los detalles, en D-179. Se prueba de noche en Q-264, y el paso que la prueba deja tomar es la calidad del motor. **Parte 2:** la UX del tablero (D-180) y dos maquetas para elegir la forma del recorrido, A (columnas Hecho · Ahora · Después) y B (el camino de hoy con el tamaño y «sola»); no convencieron (Q-265) y se dibujaron tres formas nuevas: C (una fila por frente), D (por quién lo hace, con los frentes como filtro) y E (grilla de frentes); vistas las cinco, ganó la B (Q-266, D-181). **FS-I3 hecha** (2026-11-22): el Mapa pasa a ser Frentes, con las tarjetas a la izquierda y el camino del elegido al centro; probada en Q-267 (el robot, que necesita el avance solo prendido, se mira con Q-264). Con R-105, las preguntas de cada frente se responden ahí mismo, como en la Bandeja (se prueba en Q-268). **La calidad del motor, hecha** (2026-11-23, la tomó el avance solo): encontró que sin nada para tomar releía el uso cada minuto, abriendo Claude Code cada vez; arreglado (ver Calidad). **La del tablero, también** (2026-11-23, el avance solo): el robot de la tarjeta prometía pasos que el motor no toma, y un frente de carpeta `nucleo` se pisaba con el Núcleo; arreglados (ver Calidad del tablero). **Frente completo (2026-11-23):** la noche del 23 el avance solo tomó la calidad del motor y la del tablero, las terminó (10 % del período cada una), lo contó al volver y no pasó el tope de la semana; probado en Q-264. El paso 9 es el de siempre: entra con Armar. Queda la rama de los tamaños (T-122), que espera más noches, y la ronda de UX que toca al cerrar un frente (T-123).
+
+### Criterios de T-429 (E-174), escritos antes de la mirada del evaluador
+- Con un encargo abierto con nueve copias que ocupan más de la mitad del tope, uno que pide otra que no entra la recibe: Iridium borra solo copias del medio, las justas, y conserva la primera y las 2 últimas de ese encargo.
+- Lo que solo estaba en una copia del medio borrada (el original de un archivo que el encargo tocó más tarde) no se pierde: queda en la primera.
+- Si ni así entra, no se borra nada y sale un aviso de Windows con cuántos encargos frena, con Iridium abierto o minimizado.
+- Volver a intentar no repite el aviso; si el freno sigue, se recuerda cada dos horas.
+- Al reabrir Iridium con el encargo ya frenado, se avisa otra vez, una sola.
+- El mismo aviso llega a la lista de avisos del celular, también cuando se recuerda.
+- Los textos de Frentes › Ahora dicen qué se cuida ahora, y siguen valiendo las reglas de T-407 (las 3 últimas de cada proyecto y la semana de lo que quedó al cerrar una copia).
 
 ## Ruta
 - [x] Pensar cómo la IA trabaja sola y cómo se ve qué sigue
@@ -56,7 +67,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que ningún frente quede quieto sin que alguien vuelva a mirar por qué (D-398)
 - [x] Que la papelera llena se vacíe sola y los encargos sigan (T-407, D-459)
 - [ ] Que un frente pueda esperar a otro, a la vista (T-344, mediano, sola)
-- [ ] Que un encargo abierto no llene la papelera solo, y que el aviso llegue (T-429, mediano, sola)
+- [x] Que un encargo abierto no llene la papelera solo, y que el aviso llegue (T-429, D-467)
 - [ ] Que la papelera no guarde en cada turno lo que se vuelve a armar (T-431, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -224,7 +235,14 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 - Frentes lo muestra en gris, «Respondida, sin procesar · Q-n» (espera a la IA, no al usuario), sin el robot; la tarjeta dice el motivo al pasar el mouse. En el camino de un hito que sale de su tabla de iteraciones (sin `## Ruta`) no se muestra: esos pasos no los toma el avance solo.
 - Pruebas: Vitest con el caso de Q-410 (sin responder, contestada con «Otro», procesada, fuera de la lista) y Playwright `fs3-tablero.spec.ts` con la app abierta.
 
+### Un encargo abierto no llena la papelera solo (2026-12-31, T-429, D-467)
+- **El aviso de esa noche salió.** Windows tiene anotado el último aviso de Iridium a las 02:26:59, cuando se frenó el juego. Era uno solo por freno, de madrugada; reabrir no lo repetía y el celular no recibía ninguno de este tipo. Sale igual con la ventana abierta o minimizada, porque no depende de ella.
+- **Lo que mostraron las nueve copias reales** (solo leyendo): cada una del medio trae algún archivo que las anteriores no tienen, casi todos registros chicos. Cuidarlas por eso no liberaba nada, y borrarlas sin más perdía ese original: por eso pasa a la primera copia antes de borrarla.
+- El aviso se arma en `app/encargos.ts` (`avisarPapelera`), sale por `infra/aviso-windows.ts` y queda en el registro («se avisó: …»), también si Windows no lo pudo mostrar. Con `IRIDIUM_DATOS` no se muestra: las pruebas lo leen en `globalThis.avisosDeWindows`.
+- Sin comprobar: el cartel de esta versión en la pantalla y que suene en un teléfono de verdad.
+- Pruebas: Vitest `t407-papelera-sola`, `pa16-encargos` y `avisos-celular`; Playwright `t429-encargo-abierto.spec.ts`. Informe del evaluador: `evidencia/T-429.md` (los 7 criterios andan).
+
 ## Próximo paso
-Sigue T-344, que un frente pueda esperar a otro, a la vista: es lo único que queda en la ruta.
+Quedan en la ruta T-431, que la papelera no guarde en cada turno lo que se vuelve a armar (E-176), y T-344, que un frente pueda esperar a otro, a la vista.
 T-285 y T-286 hechas (2026-12-19). Se ven con la próxima versión de Iridium: la primera noche, el avance junta la copia que quedó abierta y vuelve a tomar los frentes que chocaban con ella; lo mira el usuario en Q-531. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
 **Leer antes:** `modulos/frentes/estado.md` › La copia que no se juntaba y el aviso de los tamaños; D-368.

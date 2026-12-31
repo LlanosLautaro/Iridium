@@ -247,6 +247,7 @@ import {
   procesoVivo,
 } from '../infra/armados'
 import type { ArchivoArranques } from '../infra/arranques'
+import { avisarEnWindows } from '../infra/aviso-windows'
 import { CarpetaBiblioteca, leerPublicada, VARIABLE_BIBLIOTECA } from '../infra/biblioteca'
 import { entradasDelFramework } from '../infra/biblioteca-guardada'
 import type { BibliotecaPublicada } from '../infra/biblioteca-publicada'
@@ -1226,6 +1227,7 @@ export function registrarPuente(s: Servicios): Puente {
           },
         },
         // Lo que avanza solo ahora y lo que tomó hoy (la marca de cada fila y «Avanzó solo»).
+        papelera: () => encargos?.avisosPapelera() ?? [],
         avance: async () => ({
           ...enMarchaCelular(),
           renglones: (await arranque.estado()).semana,
@@ -2081,9 +2083,9 @@ export function registrarPuente(s: Servicios): Puente {
             ? { topePapelera: Number(process.env.IRIDIUM_TOPE_PAPELERA) }
             : {}),
           avisar: (titulo, texto) => {
-            // Las pruebas corren con datos aparte: no le muestran avisos a quien usa la PC.
-            if (process.env.IRIDIUM_DATOS === undefined && Notification.isSupported())
-              new Notification({ title: titulo, body: texto }).show()
+            avisarEnWindows(titulo, texto, (t) => s.registro.escribir(t))
+            // El celular pide sus avisos cuando algo cambia.
+            celular?.avisar({ que: 'proyectos' })
           },
           alSoltar: (ruta) => {
             armados?.alTerminarTurno(ruta)
