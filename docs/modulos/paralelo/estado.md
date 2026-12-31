@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-31, T-387 hecha (D-464):** entregar una carpeta suma y cambia lo que trae la copia, y la papelera guarda solo lo que se pisa. Un encargo puede decir que algo se arma en el proyecto, y un frente puede corregir lo que entrega o cancelar un pedido en espera. No te pide ninguna prueba. Siguen T-385 y T-398.
 **2026-12-31, T-399 hecha (tu R-247):** en las pestañas del chat, la que trabaja o espera lleva siempre su ícono, aunque tenga algo sin leer; el puntito queda para la que ya no hace nada. No te pide ninguna prueba. Quedó anotado que la pestaña del proyecto no dice «Esperando» si una IA solo espera su turno (T-404).
 **2026-12-30, T-396 hecha (lo último de tu R-245):** al abrir un frente cuyo encargo solo espera que termine un programa, su parte lleva el reloj gris en vez de la ruedita verde, que vuelve sola cuando la IA sigue. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
 **2026-12-30, los motivos de la lista, comprobados (E-124):** lo que podría avanzar solo ya no dice que un paso no espera nada si todavía falta algo, y si Iridium no lo puede saber, lo dice. El control de formatos usa la misma regla. No te pide ninguna prueba. Sigue la segunda parte de PA-I21.
@@ -157,7 +158,7 @@
 - [x] Pedir el informe de avance con un botón, con lo que pasó desde el último y registrado (T-389, D-441)
 - [x] Que el chat y la mascota digan que esperan un programa que corre (T-391, R-244, R-245, D-445)
 - [ ] Que una corrida de pruebas colgada se corte sola y avise (T-408, mediano, sola)
-- [ ] Que entregar una carpeta sume archivos y no la reemplace, y poder armar algo directo en el proyecto (T-387, mediano, sola)
+- [x] Que entregar una carpeta sume archivos y no la reemplace, y poder armar algo directo en el proyecto (T-387, D-464, mediano, sola)
 - [ ] Que al juntar una copia no se dupliquen las listas (T-385, chico, sola)
 - [x] Que en las pestañas del chat se vea siempre si trabaja o espera, aunque haya algo sin leer (T-399, chico, sola)
 - [ ] Que el control avise de un paréntesis dentro de otro en un paso de la ruta (T-398, chico, sola)
@@ -697,6 +698,18 @@ Criterios de aceptación, escritos antes de construir:
 
 **Verificado:** Vitest entero 2296 de 2297 (la de publicar en GitHub, `d081`, falló por tiempo con todo junto y pasa sola); `pnpm typecheck`; `pnpm lint` sin errores; las e2e del Mapa y los frentes (`pa12-calidad`, `ma2-mapa`, `i4-tres-paneles`, `i8-frentes`, `fs1-avance`, `fs3-tablero`, `co6-sin-armar`, `d061-chat-legible`, `pg-calidad`) pasan. Las del celular no corren en esta copia (le faltan las dependencias de `movil/`). Las pruebas viejas que leían el texto entero de un paso ahora leen su nombre; la de Capacidades (`fs1-avance` › T-122) seguía esperando lo de antes de T-246 (los chicos con 2 pasos ya cuentan) y quedó al día.
 
+## Criterios de T-387 (E-144)
+Se comprueban con repositorios y carpetas de prueba chicas, usando las herramientas del conector (`encargo`, `turno`, `correr`, `encargo_cerrar`) como las usa una IA.
+- Entregar una carpeta de la que la copia tiene un solo archivo deja en el proyecto todos los demás, y la papelera guarda solo el que se pisó.
+- Una carpeta del proyecto más grande que la papelera no frena la entrega si lo que se pisa entra.
+- Un archivo cambiado de los dos lados frena la entrega, lo dice y no se lleva ninguno.
+- Un archivo del proyecto se borra solo si se lo nombra para borrar, y queda en la papelera. Que falte en la copia no lo borra.
+- Lo que un encargo dice que se arma en el proyecto no se exige en la copia para dar la carpeta, y no vuelve a la copia al soltarla.
+- Si el encargo pedía entregar algo que no está en la copia, el frente lo corrige al pedir la carpeta y la recibe.
+- Un pedido en espera se corrige sin perder su lugar en la fila.
+- Un pedido en espera se cancela, y cuando la carpeta queda libre no se le da ni queda tomada. Vale también para una orden que esperaba.
+- Lo que lee la IA (la descripción de las herramientas, el primer mensaje y la guía del encargo) explica todo esto y coincide con lo que pasa.
+
 ## Calidad de la parte 3 (paso 8, 2026-12-03)
 **Historias.** PA-6 a PA-9 tienen su prueba: `tests/pa4-numeros.test.ts`, `pa5-copias.test.ts`, `pa6-al-dia.test.ts`, `t181-frentes-trabajando.test.ts` y `tests/e2e/pa5-ventana.spec.ts`. Lo que solo se ve con el uso (un frente en paralelo con la IA de verdad mientras usás el chat del proyecto), en Q-387.
 
@@ -719,7 +732,7 @@ Criterios de aceptación, escritos antes de construir:
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Lo aprobado el 2026-12-30, por encargos: T-387, T-385 y T-398; y lo que salió de T-399, T-404. Después, PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+Lo aprobado el 2026-12-30, por encargos: T-385 y T-398; y lo que salió de T-399, T-404. Después, PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** para T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

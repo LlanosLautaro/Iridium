@@ -55,6 +55,13 @@ export interface Borrador {
   trae: string[]
   /** `de`, en la copia; `a`, en el proyecto. */
   entrega: { de: string; a: string }[]
+  /**
+   * Lo que se arma en el proyecto y no en la copia (una versión jugable; T-387): no se le exige tenerlo en la copia, no se
+   * trae y no va a la copia de antes, porque se vuelve a armar.
+   */
+  arma?: string[]
+  /** Archivos del proyecto, dentro de lo que entrega, que hay que borrar al darle la carpeta. Solo los que nombra. */
+  borra?: string[]
   /** El documento con los datos de lo que entrega. */
   hoja?: string
   motor: boolean
@@ -279,6 +286,8 @@ function leerEncargo(c: Suelto): Encargo | null {
     ),
   }
   if (esTexto(c.hoja)) e.hoja = c.hoja
+  if (textos(c.arma).length) e.arma = textos(c.arma)
+  if (textos(c.borra).length) e.borra = textos(c.borra)
   if (esTexto(c.copia)) e.copia = c.copia
   if (esTexto(c.chat)) e.chat = c.chat
   if (c.tipo === 'investigacion') e.tipo = 'investigacion'
@@ -423,12 +432,17 @@ export const limpia = (ruta: string): string =>
 /** El borrador con sus rutas parejas: `/`, sin la barra final ni repetidas. */
 export function emparejar(b: Borrador): Borrador {
   const rutas = (l: readonly string[]) => [...new Set(l.map(limpia))]
+  const { arma = [], borra = [], ...lo } = b
+  // Si dejó de entregar esa carpeta, tampoco se borra nada de ella.
+  const borrar = rutas(borra).filter((r) => b.entrega.some((x) => estaEn(r, limpia(x.a))))
   return {
-    ...b,
+    ...lo,
     titulo: b.titulo.trim(),
     cambia: rutas(b.cambia),
     trae: rutas(b.trae),
     entrega: b.entrega.map((x) => ({ de: limpia(x.de), a: limpia(x.a) })),
+    ...(arma.length ? { arma: rutas(arma) } : {}),
+    ...(borrar.length ? { borra: borrar } : {}),
     ...(b.hoja ? { hoja: limpia(b.hoja) } : {}),
     despuesDe: [...new Set(b.despuesDe)],
   }
@@ -444,7 +458,8 @@ export function faltaEnEncargo(b: Borrador, d: DatosEncargos, id?: string): stri
   if (!b.titulo.trim()) falta.push('Falta el título')
   if (!b.lograr.trim()) falta.push('Falta qué lograr')
   if (!b.comprobar.trim()) falta.push('Falta cómo se comprueba')
-  if (!b.cambia.length && !b.entrega.length)
+  const arma = (b.arma ?? []).map(limpia)
+  if (!b.cambia.length && !b.entrega.length && !arma.length)
     falta.push('Falta qué archivos o carpetas cambia: con eso se sabe con quién choca')
   if (b.tipo === 'investigacion' && b.sinEvaluador)
     falta.push('Una investigación siempre la mira un evaluador aparte: saca `sinEvaluador`')
@@ -452,6 +467,8 @@ export function faltaEnEncargo(b: Borrador, d: DatosEncargos, id?: string): stri
     ...b.cambia,
     ...b.trae,
     ...b.entrega.flatMap((x) => [x.de, x.a]),
+    ...(b.arma ?? []),
+    ...(b.borra ?? []),
     ...(b.hoja ? [b.hoja] : []),
   ]
   for (const r of new Set(rutas)) {
@@ -465,6 +482,9 @@ export function faltaEnEncargo(b: Borrador, d: DatosEncargos, id?: string): stri
     if (destinos.slice(0, i).some((o) => enComun([o], [a]).length > 0))
       falta.push(`Dos entregas van a parar al mismo lugar: «${a}»`)
   })
+  for (const a of destinos)
+    if (arma.some((r) => clave(r) === clave(a)))
+      falta.push(`«${a}» no puede entregarse y armarse en el proyecto a la vez: va en uno de los dos`)
   for (const otro of b.despuesDe) {
     const e = d.encargos.find((x) => x.id === otro)
     if (!e || !mismoProyecto(e.proyecto, b.proyecto))
@@ -488,6 +508,14 @@ function dependeDe(d: DatosEncargos, id: string, aQuien: string, vistos = new Se
 /** Para comparar rutas sin mirar barras ni mayúsculas. Las `huellas` van por ella. */
 export const clave = (ruta: string): string => ruta.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
 
+/** Si una ruta es esa otra o está adentro. */
+export const estaEn = (ruta: string, donde: string): boolean =>
+  `${clave(ruta)}/`.startsWith(`${clave(donde)}/`)
+
+/** Si un archivo de un destino que se entrega es de algo que se arma en el proyecto adentro de él: no se lleva ni se trae. */
+export const seArmaDentro = (archivo: string, destino: string, arma: readonly string[] = []): boolean =>
+  arma.some((r) => estaEn(r, destino) && estaEn(archivo, r))
+
 /** Si dos rutas de proyecto son la misma, sin mirar barras ni mayúsculas. */
 export function mismoProyecto(a: string, b: string): boolean {
   return clave(a) === clave(b)
@@ -506,22 +534,26 @@ const esDe = (x: { proyecto: string; encargo: string }, q: Quien) =>
 
 export const quienEs = (e: Encargo): Quien => ({ proyecto: e.proyecto, encargo: e.id })
 
-/** Todo lo que cambia en el proyecto: lo que dice y los destinos de lo que entrega. */
-export function loQueCambia(e: Pick<Borrador, 'cambia' | 'entrega'>): string[] {
-  return [...new Set([...e.cambia, ...e.entrega.map((x) => x.a)].map(limpia))]
+/** Todo lo que cambia en el proyecto: lo que dice, los destinos de lo que entrega y lo que arma ahí. */
+export function loQueCambia(e: Pick<Borrador, 'cambia' | 'entrega' | 'arma'>): string[] {
+  return [...new Set([...e.cambia, ...e.entrega.map((x) => x.a), ...(e.arma ?? [])].map(limpia))]
 }
 
 /**
  * Lo que dos encargos cambian y no se puede mezclar (D-415): un nivel, un modelo, una textura, o cualquier cosa que uno
- * entregue (git no la guarda). El código no cuenta: van a la vez y se junta al final. `deAUno` dice qué carpetas son de
+ * entregue o arme en el proyecto (git no la guarda). El código no cuenta: van a la vez y se junta al final. `deAUno` dice qué carpetas son de
  * lo pesado (`claveDeRuta`); sin él, solo cuentan los archivos.
  */
 export function sePisan(
-  a: Pick<Borrador, 'proyecto' | 'cambia' | 'entrega'>,
-  b: Pick<Borrador, 'cambia' | 'entrega'>,
+  a: Pick<Borrador, 'proyecto' | 'cambia' | 'entrega' | 'arma'>,
+  b: Pick<Borrador, 'cambia' | 'entrega' | 'arma'>,
   deAUno?: ReadonlySet<string>,
 ): string[] {
-  const entregan = [...a.entrega, ...b.entrega].map((x) => clave(limpia(x.a)))
+  const entregan = [
+    ...[...a.entrega, ...b.entrega].map((x) => x.a),
+    ...(a.arma ?? []),
+    ...(b.arma ?? []),
+  ].map((r) => clave(limpia(r)))
   return enComun(loQueCambia(a), loQueCambia(b)).filter((r) => {
     const k = clave(r)
     return (
@@ -982,7 +1014,10 @@ export function cambiar(
   const crudo: Encargo = { ...e, ...cambios }
   const falta = faltaEnEncargo(crudo, d, id)
   if (falta.length) return no(...falta)
-  const nuevo = { ...crudo, ...emparejar(crudo) }
+  const { arma: _a, borra: _b, ...lo } = crudo
+  const nuevo: Encargo = { ...lo, ...emparejar(crudo) }
+  // La hoja es de lo que entrega: sin nada que entregar, no se le pide.
+  if (e.entrega.length && !nuevo.entrega.length && !cambios.hoja) delete nuevo.hoja
   if (enMarcha(e))
     for (const o of d.encargos) {
       if (o.id === id || !enMarcha(o) || !mismoProyecto(o.proyecto, e.proyecto)) continue
@@ -995,6 +1030,7 @@ export function cambiar(
   return {
     ok: true,
     datos: con(d, id, (x) => {
+      for (const k of ['arma', 'borra', 'hoja'] as const) delete x[k]
       Object.assign(x, structuredClone(nuevo))
       contar(x, ahora, 'cambiado')
     }),
@@ -1096,7 +1132,10 @@ export function pedir(
   }
   const ya = pedidoDe(d, q)
   if (ya && (ya.orden !== orden || ya.turnos.join() !== pide.join()))
-    return no('Ya esperas un turno: termina de responder y te aviso cuando te toque')
+    return no(
+      'Ya esperas un turno: termina de responder y te aviso cuando te toque. Si ya no lo quieres, retíralo con ' +
+        '`turno` y la acción cancelar',
+    )
   if (ya) return { ok: true, datos: d }
   const n = structuredClone(d)
   const lugar = pide.includes('carpeta') ? n.encargos.find((x) => x.id === q.encargo)?.lugar : undefined
@@ -1248,6 +1287,27 @@ export function retirarPedido(d: DatosEncargos, q: Quien): DatosEncargos {
   const n = structuredClone(d)
   sacarPedido(n, q)
   return n
+}
+
+/** Un frente cancela lo que pidió y todavía no recibió (T-387): el turno, o la orden que esperaba. Pierde su lugar en la fila. */
+export function cancelarPedido(d: DatosEncargos, q: Quien, ahora: number): Resultado {
+  if (!pedidoDe(d, q)) return no('No tienes ningún pedido en espera')
+  if (turnosDe(d, q).some((t) => t.paso === 'dando')) return no('Se está preparando la carpeta')
+  return {
+    ok: true,
+    datos: con(d, q.encargo, (e) => {
+      delete e.pide
+      delete e.lugar
+      contar(e, ahora, 'cancela su pedido')
+    }),
+  }
+}
+
+/** Ya se borró lo que nombró: si alguien lo vuelve a poner, no se borra de nuevo. */
+export function yaBorro(d: DatosEncargos, id: string): DatosEncargos {
+  return con(d, id, (e) => {
+    delete e.borra
+  })
 }
 
 /** Cómo quedaron los archivos del proyecto que Iridium miró o llevó. `sin`: los que dejan de darse por vistos. */
