@@ -176,7 +176,7 @@ describe('lo que una IA dejó de fondo se espera en todos lados (T-395)', () => 
 })
 
 describe('la que solo espera su turno se dice en todos lados (T-404)', () => {
-  const turno = (copia: string, frente: string | null, espera: string) => ({
+  const turno = (copia: string, frente: string, espera: string) => ({
     proyecto: ALFA,
     copia,
     frente,
@@ -231,13 +231,6 @@ describe('la que solo espera su turno se dice en todos lados (T-404)', () => {
     expect(quienesTrabajan([quieta], [programa(MAPA, 'mapa')], turnos)[0]?.quienes).toHaveLength(1)
     const g = quienesTrabajan([{ ...quieta, fondo: ['Pruebas'] }], [], turnos)
     expect(g[0]?.quienes.map((q) => q.detalle)).toEqual(['Espera lo que dejó de fondo · Pruebas'])
-  })
-
-  it('el chat del proyecto también puede esperar su turno', () => {
-    const turnos = [turno(ALFA, null, RECURSOS[2][1])]
-    const [suya] = conEsperas([ficha(ALFA, { estado: 'terminada' })], [], turnos)
-    expect(trabajoEn(suya ?? null, []).esperan).toEqual([`${RECURSOS[2][1]} (chat del proyecto)`])
-    expect(quienesTrabajan([], [], turnos)[0]?.quienes[0]).toMatchObject({ ruta: ALFA, enCopia: false })
   })
 
   it('junta los turnos de todos los proyectos', () => {

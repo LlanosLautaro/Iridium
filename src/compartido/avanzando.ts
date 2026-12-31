@@ -271,7 +271,7 @@ function conTurnos(fichas: readonly FichaSesion[], turnos: readonly TurnoEsperad
     if (suyas.some((f) => f.estado === 'trabajando' || quedaEsperando(f))) continue
     const suya = suyas[0]
     // La ficha de un turno terminado ya no dice su frente: lo dice el encargo.
-    const mas = { turno: t.espera, ...(t.frente ? { deProyecto: t.proyecto, frente: t.frente } : {}) }
+    const mas = { turno: t.espera, deProyecto: t.proyecto, frente: t.frente }
     if (suya) todas[todas.indexOf(suya)] = { ...suya, ...mas }
     else todas.push({ ruta: t.copia, estado: 'terminada', preguntas: [], motivo: null, ...mas })
   }

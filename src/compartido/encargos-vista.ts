@@ -89,10 +89,9 @@ export interface AhoraEncargos {
 /** Una IA que pidió un turno (la carpeta, el motor o las pruebas) y no puede seguir hasta tenerlo (T-404). */
 export interface TurnoEsperado {
   proyecto: string
-  /** La carpeta de su conversación: su copia, o la del proyecto si es su chat. */
+  /** La carpeta de su conversación. */
   copia: string
-  /** Null, el chat del proyecto. */
-  frente: string | null
+  frente: string
   /** Qué espera, con las palabras de su chat: «Espera las pruebas: las tiene «Lo de armas»». */
   espera: string
 }
@@ -104,7 +103,7 @@ export interface ResumenEncargos {
   esperan: number
   necesitan: number
   frenada: boolean
-  /** Las que esperan un turno. Los frentes también cuentan en `esperan`. */
+  /** Los que esperan un turno: también cuentan en `esperan`. */
   turnos?: TurnoEsperado[]
 }
 

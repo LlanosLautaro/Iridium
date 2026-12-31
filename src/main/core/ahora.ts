@@ -24,7 +24,6 @@ import {
   paraRetomar,
   programaDelTurno,
   queEspera,
-  queEsperaElChat,
   quienEs,
   type Recurso,
   type Situacion,
@@ -277,20 +276,17 @@ export function verAhora(d: DatosEncargos, proyecto: string, s: Situacion, ahora
 }
 
 /**
- * Las IA de un proyecto que esperan un turno (T-404): las mismas que su pestaña del chat dice que esperan, más el chat del
- * proyecto. Uno de la cola que no empezó no pidió nada. Si su IA todavía escribe, lo sabe la ventana (`conEsperas`).
+ * Los frentes de un proyecto que esperan un turno (T-404), como lo dice su pestaña del chat. Uno de la cola que no empezó
+ * no pidió nada, y el chat del proyecto no espera: si no hay turno, se le dice que no. Si su IA todavía escribe, lo sabe
+ * la ventana (`conEsperas`).
  */
 function esperanTurno(d: DatosEncargos, proyecto: string, s: Situacion): TurnoEsperado[] {
-  const delChat = queEsperaElChat(d, proyecto, s)
-  const suyos = estaFrenada(d, proyecto) ? [] : abiertosDe(d, proyecto).filter((e) => !necesitaAlUsuario(e))
-  return [
-    ...(delChat ? [{ proyecto, copia: proyecto, frente: null, espera: delChat }] : []),
-    ...suyos.flatMap((e) =>
-      e.pide && e.copia
-        ? [{ proyecto, copia: e.copia, frente: e.frente, espera: queEspera(d, e.id, s) ?? SIGUE_YA }]
-        : [],
-    ),
-  ]
+  if (estaFrenada(d, proyecto)) return []
+  return abiertosDe(d, proyecto).flatMap((e) =>
+    e.pide && e.copia && !necesitaAlUsuario(e)
+      ? [{ proyecto, copia: e.copia, frente: e.frente, espera: queEspera(d, e.id, s) ?? SIGUE_YA }]
+      : [],
+  )
 }
 
 /** Los números de cada proyecto con algo abierto o la cola frenada, para Inicio. */
@@ -311,6 +307,6 @@ export function resumir(
       frenada: v.frenada,
       ...(turnos.length ? { turnos } : {}),
     }
-    return r.trabajando || r.esperan || r.necesitan || r.frenada || turnos.length ? [r] : []
+    return r.trabajando || r.esperan || r.necesitan || r.frenada ? [r] : []
   })
 }

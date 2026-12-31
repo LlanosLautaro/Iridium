@@ -253,19 +253,6 @@ describe('la tarjeta de Inicio', () => {
     expect(pieDeEncargos(r)?.texto).toBe('2 encargos esperan')
     expect(pieDeEncargos(r, 1)?.texto).toBe('1 espera')
     expect(pieDeEncargos(r && { ...r, esperan: 1 }, 1)).toBeNull()
-    // El chat, aunque no haya otro encargo; si ya se lo dan, no espera.
-    const soloChat = bien(
-      pedir(
-        { ...SIN_ENCARGOS, turnos: [{ que: 'carpeta', ...uno, desde: T0, paso: 'dado' }] },
-        chat,
-        ['carpeta'],
-        T0,
-      ),
-    )
-    expect(de(soloChat)).toMatchObject([
-      { copia: P, frente: null, espera: expect.stringMatching(/^Espera la carpeta/) },
-    ])
-    expect(de({ ...soloChat, turnos: [] })).toBeUndefined()
   })
   it('hace cuánto', () => {
     expect([0, 6, 60, 125, 24 * 60, 72 * 60].map((m) => haceCuanto(T0, T0 + m * MIN))).toEqual([
