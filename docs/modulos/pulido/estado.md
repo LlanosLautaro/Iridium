@@ -69,6 +69,23 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 5. Cuando cambia otro proyecto, el que está abierto no relee sus preguntas ni las vuelve a dibujar, con la Bandeja o con Frentes abiertos.
 6. Cuando cambia este proyecto (una pregunta nueva, una respuesta escrita afuera), la Bandeja y Frentes se ponen al día con una sola lectura, y lo que se estaba escribiendo no se pierde.
 
+**Medido, antes y después** (`docs/evidencia/E-182/datos/`):
+
+| Qué | Antes | Después |
+|---|---|---|
+| Trabajo por mensaje con 20 turnos | 103 ms | 80 ms |
+| Trabajo por mensaje con 500 turnos | 717 ms | 196 ms |
+| Consultas a git en 15 s, con todo abierto | 6 | 1 |
+| Lecturas de la Bandeja cuando otro proyecto cambia 5 veces | 5 | 0 |
+| Lo mismo, con Frentes también abierto | 10 | 0 |
+| Lecturas cuando cambia este proyecto 5 veces, con las dos abiertas | 10 | 5 |
+
+**Cómo quedó:** los turnos que no cambiaron se conservan (`turnos.ts`) y la hora de cada mensaje se arma de una forma más liviana (`ui/tiempo.ts`); los errores se limpian una sola vez (`src/preload/errores.ts`); un solo lector de git por proyecto (`lectorGit.ts`); y lo que no cambió de la lista y de las preguntas conserva su objeto (`conservar.ts`).
+
+**No sirvió:** aislar cada mensaje (`contain`) ni saltear los que no se ven (`content-visibility`): las posiciones que recalcula el navegador son 19 de los 339 ms por mensaje que quedaban. Lo caro era escribir la hora de toda la charla.
+
+**Pruebas:** las cuatro de `tests/e2e/e182-menos-trabajo.spec.ts` fallan con el código de antes y pasan con los arreglos.
+
 ### E-163: auditoría de lo repetido y lo lento — 2026-12-31
 **Criterios, escritos antes de empezar:**
 1. Diez hallazgos de `auditoria.md` tomados al azar son ciertos al abrirlos en el código: están donde dice, y la diferencia entre los repetidos está bien contada.
