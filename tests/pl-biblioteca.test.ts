@@ -203,14 +203,24 @@ describe('la biblioteca de Iridium', () => {
     expect(problemasDeCatalogo('juegos/interfaz/menu.css', ':root { --a: 1 }')).toEqual([])
   })
 
-  it('los tokens que se piden son los que usa lo que muestra un estilo', () => {
+  it('los tokens que se piden son los que traen todos los estilos, y alcanzan para lo que los muestra', () => {
     const muestras = CSS_TARJETA + CSS_PANTALLA + CSS_ESCENA
     const movimientos = archivosReales
       .filter((a) => a.startsWith('diseno/movimiento/'))
       .map(leer)
       .join('\n')
     const usados = [...(muestras + movimientos).matchAll(/var\((--[\w-]+)\)/g)].map((m) => m[1] ?? '')
-    expect([...new Set(usados)].sort()).toEqual([...TOKENS_DE_ESTILO].sort())
+    expect([...new Set(usados)].filter((t) => !TOKENS_DE_ESTILO.includes(t))).toEqual([])
+    // Los mismos en cada estilo: sin las letras, la muestra pierde las suyas sin aviso (E-184).
+    for (const a of archivosReales.filter((x) => x.startsWith('diseno/estilos/'))) {
+      const suyos = [...leer(a).matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1])
+      expect(suyos.sort(), a).toEqual([...TOKENS_DE_ESTILO].sort())
+      for (const t of ['--ui', '--titulos', '--mono', '--hover'])
+        expect(
+          problemasDeCatalogo(a, leer(a).replace(new RegExp(`^\\s*${t}:.*\n`, 'm'), '')).join(),
+          t,
+        ).toContain(`le faltan tokens que usa su muestra: ${t}`)
+    }
   })
 
   describe('la búsqueda con casi todas las palabras (T-380)', () => {

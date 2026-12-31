@@ -3,10 +3,14 @@
 // duraciones de los tokens y su versión quieta. Se mira al guardar (`core/biblioteca-guardar.ts`), en vez de en las pruebas
 // del repositorio, donde las entradas ya no están. Que la muestra se pueda ver lo dice `problemaDeMuestra`.
 
-/** Los tokens que usan la tarjeta, la pantalla y las escenas con las que se muestra un estilo (`escenas.ts`), y los movimientos. */
+/**
+ * Los tokens que trae todo estilo: los que usan la tarjeta, la pantalla y las escenas con las que se muestra
+ * (`escenas.ts`) y los movimientos, las letras de las que salen los `--estilo-…`, y `--hover`.
+ */
 export const TOKENS_DE_ESTILO: readonly string[] = [
   '--fondo',
   '--superficie',
+  '--hover',
   '--borde',
   '--borde-control',
   '--texto',
@@ -20,6 +24,9 @@ export const TOKENS_DE_ESTILO: readonly string[] = [
   '--bien',
   '--espera',
   '--error',
+  '--titulos',
+  '--ui',
+  '--mono',
   '--estilo-titulo',
   '--estilo-cuerpo',
   '--estilo-meta',
