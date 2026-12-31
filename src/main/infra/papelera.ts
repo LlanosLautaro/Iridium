@@ -10,6 +10,7 @@ import {
   borradasDelMes,
   comoCerrarla,
   cuantoLibera,
+  type EsAbierta,
   enGB,
   esDePaso,
   type FichaPapelera,
@@ -21,6 +22,7 @@ import {
   MAXIMO_NOMBRES,
   PAPELERA_LLENA,
   type PapeleraSinLugar,
+  porEncargoAbierto,
   queHacerSinLugar,
   seVuelveAGenerar,
   TOPE_PAPELERA,
@@ -139,9 +141,9 @@ export const lasBorradas = async (datos: string): Promise<Borrada[]> =>
 
 /**
  * Si una copia de antes es de un encargo abierto, según `encargos.json`. Si no se pudo leer o no se entiende, se cuidan
- * todas: mejor esperar que borrar una que todavía hace falta.
+ * todas enteras: mejor esperar que borrar una que todavía hace falta.
  */
-async function losAbiertos(datos: string): Promise<(f: FichaPapelera) => boolean> {
+async function losAbiertos(datos: string): Promise<EsAbierta<FichaPapelera>> {
   const de = (proyecto: string, encargo: string) => `${clave(proyecto)}|${encargo}`
   try {
     const texto = await readFile(join(datos, ARCHIVO_ENCARGOS), 'utf8')
@@ -151,7 +153,7 @@ async function losAbiertos(datos: string): Promise<(f: FichaPapelera) => boolean
     return (f) => f.antes !== undefined && hay.has(de(f.proyecto, f.antes))
   } catch (e) {
     const noHay = (e as NodeJS.ErrnoException).code === 'ENOENT'
-    return () => !noHay
+    return () => (noHay ? false : 'sin-saber')
   }
 }
 
@@ -160,6 +162,28 @@ interface Sobra extends FichaPapelera {
   carpeta: string
   /** Lo que libera; sin esto, ya había cumplido su mes y no hace falta contarlo. */
   libera?: number
+  /** Intermedia de un encargo abierto: los archivos que ninguna anterior suya tiene pasan a la primera (T-429). */
+  pasa?: { a: string; archivos: string[] }
+}
+
+/** Le suma a una copia los archivos de otra que se va a borrar, y pone al día su ficha. */
+async function pasarALaPrimera(de: string, { a, archivos }: NonNullable<Sobra['pasa']>): Promise<void> {
+  for (const r of archivos) {
+    const destino = join(a, r)
+    if (existsSync(destino)) continue
+    await mkdir(dirname(destino), { recursive: true })
+    await enlazarOCopiar(join(de, r), destino)
+  }
+  const f = leerFichaPapelera(await readFile(`${a}.json`, 'utf8'))
+  if (!f) return
+  const estan = await archivosDe(a)
+  const nueva: FichaPapelera = {
+    ...f,
+    archivos: estan.length,
+    bytes: estan.reduce((t, x) => t + x.bytes, 0),
+    nombres: estan.slice(0, MAXIMO_NOMBRES).map((x) => x.relativa),
+  }
+  await escribirAtomico(`${a}.json`, `${JSON.stringify(nueva, null, 2)}\n`)
 }
 
 /** Borra lo que sobra y anota lo que no había vencido, de a una: si se corta, lo ya borrado quedó dicho. */
@@ -172,6 +196,8 @@ async function hacerleLugar(
   const previas = borradasDelMes(await lasBorradas(datos), ahora)
   const solas: Borrada[] = []
   for (const f of sobran) {
+    // Si no se puede pasar, tira y esta no se borra: sería el único original de esos archivos.
+    if (f.pasa) await pasarALaPrimera(f.carpeta, f.pasa)
     await quitar([f])
     if (f.libera === undefined) continue
     solas.push({
@@ -359,13 +385,29 @@ async function buscarLugar(
     const proyectos = new Map<string, Guardado>([[deEste, suyo]])
     for (const d of new Set(fichas.map((f) => dirname(f.carpeta))))
       if (!proyectos.has(d)) proyectos.set(d, await deProyecto(d))
-    const conPartes = () =>
-      fichas.map((f) => ({
-        ...f,
-        partes: partesDe(proyectos.get(dirname(f.carpeta))?.copias.get(f.carpeta) ?? []),
-      }))
-    let medidas = conPartes()
     const abierta = await losAbiertos(datos)
+    const pasan = new Map<string, NonNullable<Sobra['pasa']>>()
+    const conPartes = () => {
+      const deEsta = (f: { carpeta: string }) =>
+        proyectos.get(dirname(f.carpeta))?.copias.get(f.carpeta) ?? []
+      const salen = fichas.map((f) => ({ ...f, partes: partesDe(deEsta(f)) }))
+      // Una copia de antes tiene solo lo que pisó esa entrega: lo que el encargo tocó por primera vez en una del medio
+      // no está en la primera. Al borrar esa pasa a ella, así que ese lugar no se libera (T-429).
+      const siguen = salen.filter((f) => f.vence > ahora)
+      for (const [primera, ...demas] of porEncargoAbierto(siguen, abierta)) {
+        if (!primera) continue
+        const vistos = new Set(deEsta(primera).map((a) => a.relativa.toLowerCase()))
+        for (const f of demas) {
+          const suyos = deEsta(f).filter((a) => !vistos.has(a.relativa.toLowerCase()))
+          for (const a of suyos) vistos.add(a.relativa.toLowerCase())
+          for (const [k, b] of partesDe(suyos)) primera.partes.set(k, b)
+          if (suyos.length)
+            pasan.set(f.carpeta, { a: primera.carpeta, archivos: suyos.map((a) => a.relativa) })
+        }
+      }
+      return salen
+    }
+    let medidas = conPartes()
     const lugar = () =>
       hacerLugar(medidas, nuevos(), ahora, tope, deVerdad, { comparte: hay.comparte, abierta })
     let r = lugar()
@@ -385,9 +427,10 @@ async function buscarLugar(
     }
     if (r.entra) {
       const libera = cuantoLibera(medidas, r.sobran, hay.comparte)
-      const sobran = r.sobran.map(({ partes: _, ...f }, i) =>
-        f.vence > ahora ? { ...f, libera: libera[i] ?? 0 } : f,
-      )
+      const sobran = r.sobran.map(({ partes: _, ...f }, i) => {
+        const pasa = pasan.get(f.carpeta)
+        return f.vence > ahora ? { ...f, libera: libera[i] ?? 0, ...(pasa ? { pasa } : {}) } : f
+      })
       return { ...hay, sobran, nuevos: nuevos() }
     }
     const falta = queHacerSinLugar(

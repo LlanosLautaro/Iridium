@@ -144,6 +144,18 @@ describe('qué se borra solo', () => {
     ])
   })
 
+  it('de un encargo abierto, las del medio sí; nunca la primera ni las dos últimas (T-429)', () => {
+    const fichas = [
+      ...[9, 6.5, 6, 5.5, 5, 4.5].map((d) => f(`x${d}`, d, { antes: 'E-1' })),
+      // Otro proyecto con el mismo número es otro encargo.
+      ...[6.4, 6.3, 6.2, 6.1].map((d) => f(`y${d}`, d, { antes: 'E-1', proyecto: 'beta' })),
+      ...[3, 2, 1].map((d) => de(`u${d}`, d)),
+    ]
+    const abierta = (x: { antes?: string; proyecto?: string }) => x.antes === 'E-1'
+    expect(ids(seBorranSolas(fichas, HOY, abierta))).toEqual(['x6.5', 'x6', 'x5.5'])
+    expect(ids(seBorranSolas(fichas, HOY, (x) => (abierta(x) ? 'sin-saber' : false)))).toEqual([])
+  })
+
   it('las justas: la chica que no hacía falta se queda', () => {
     const fichas = [
       { ...de('chica', 6), bytes: 1 },
@@ -195,6 +207,68 @@ describe('en el disco', () => {
     await writeFile(join(datos, 'encargos.json'), escribirEncargos(d))
     await guardarAntes(datos, q(), nueva, o)
     expect(estan(viejas)).toEqual([true, false, true, true, true])
+  })
+
+  describe('un encargo abierto que entrega muchas veces (T-429)', () => {
+    const abierto = async () =>
+      writeFile(
+        join(datos, 'encargos.json'),
+        escribirEncargos(bien(dejar(SIN_ENCARGOS, borrador('armas', { proyecto: ruta('alfa') }), HOY))),
+      )
+    const suya = () => ({ ...q(), encargo: 'E-1' })
+
+    it('nueve copias que pasan la mitad del tope: se borran solo las del medio que hacen falta', async () => {
+      const comun = 'comun'.repeat(4)
+      const nueve = []
+      for (let i = 0; i < 9; i++)
+        nueve.push(await hay('alfa', i + 1, 1 - i / 100, 'E-1', { comun, juego: `juego-${i}...` }))
+      await abierto()
+      // Ocupan 20 + 9 × 10 = 110 de 125; la nueva pide 40 y hacen falta tres del medio.
+      await poner(ruta('alfa'), 'arma.uasset', 'n'.repeat(40))
+      const grande = [{ relativa: 'arma.uasset', bytes: 40 }]
+      const o = { ahora: HOY, tope: 125 }
+      expect(await faltaLugar(datos, suya(), grande, 0, o)).toBeNull()
+      const n = await guardarAntes(datos, suya(), grande, o)
+      expect(existsSync(n.carpeta)).toBe(true)
+      expect(estan(nueve)).toEqual([true, false, false, false, true, true, true, true, true])
+      expect((await lasBorradas(datos)).map((b) => b.libero)).toEqual([10, 10, 10])
+    })
+
+    it('con cinco encargos abiertos llenando, cada uno conserva la primera y las dos últimas', async () => {
+      const cinco = []
+      for (let i = 0; i < 5; i++)
+        cinco.push(await hay('alfa', i + 1, 5 - i / 10, 'E-1', { x: `vieja-${i}...` }))
+      for (const d of [3, 2, 1]) await hay('alfa', d * 100, d, `E-7${d}`, { x: `otra-${d}....` })
+      await abierto()
+      // Ocupan 80: con 70 alcanza borrando las dos del medio; con 60, no, y no se borra ninguna.
+      const f = await faltaLugar(datos, q(), nueva, 0, { ahora: HOY, tope: 60 })
+      expect(f?.papelera?.borrar.length).toBeGreaterThan(0)
+      expect(estan(cinco)).toEqual([true, true, true, true, true])
+      await guardarAntes(datos, q(), nueva, { ahora: HOY, tope: 70 })
+      expect(estan(cinco)).toEqual([true, false, false, true, true])
+    })
+
+    it('lo que el encargo tocó por primera vez en una del medio pasa a la primera antes de borrarla', async () => {
+      const cs = [
+        await hay('alfa', 1, 6, 'E-1', { 'a.umap': 'a-original' }),
+        await hay('alfa', 2, 5, 'E-1', { 'a.umap': 'a-segundo.', 'arte/b.umap': 'b-orig' }),
+        await hay('alfa', 3, 4, 'E-1', { 'a.umap': 'a-tercero.', 'arte/b.umap': 'b-segu' }),
+        await hay('alfa', 4, 3, 'E-1', { 'a.umap': 'a-cuarto..' }),
+        await hay('alfa', 5, 2, 'E-1', { 'a.umap': 'a-quinto..' }),
+        await hay('alfa', 6, 1, 'E-1', { 'a.umap': 'a-sexto...' }),
+      ]
+      await abierto()
+      // Ocupan 72. Las dos del medio liberan 26, no 32: el original de `b` se queda.
+      const o = { ahora: HOY, tope: 56 }
+      expect(await faltaLugar(datos, suya(), nueva, 0, { ...o, tope: 55 })).not.toBeNull()
+      await guardarAntes(datos, suya(), nueva, o)
+      expect(estan(cs)).toEqual([true, false, false, true, true, true])
+      const primera = cs[0] as string
+      expect(await readFile(join(primera, 'a.umap'), 'utf8')).toBe('a-original')
+      expect(await readFile(join(primera, 'arte/b.umap'), 'utf8')).toBe('b-orig')
+      expect(JSON.parse(await readFile(`${primera}.json`, 'utf8'))).toMatchObject({ archivos: 2, bytes: 16 })
+      expect((await lasBorradas(datos)).map((b) => b.libero)).toEqual([10, 16])
+    })
   })
 
   it('con archivos compartidos, lo liberado es lo que de verdad dejó de ocupar', async () => {
