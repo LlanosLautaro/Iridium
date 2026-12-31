@@ -68,6 +68,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que la papelera llena se vacíe sola y los encargos sigan (T-407, D-459)
 - [ ] Que un frente pueda esperar a otro, a la vista (T-344, mediano, sola)
 - [x] Que un encargo abierto no llene la papelera solo, y que el aviso llegue (T-429, D-467)
+- [ ] Que la papelera no guarde en cada turno lo que se vuelve a armar (T-431, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -242,6 +243,6 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 - Pruebas: Vitest `t407-papelera-sola`, `pa16-encargos` y `avisos-celular`; Playwright `t429-encargo-abierto.spec.ts`. Informe del evaluador: `evidencia/T-429.md` (los 7 criterios andan).
 
 ## Próximo paso
-Sigue T-344, que un frente pueda esperar a otro, a la vista: es lo único que queda en la ruta.
+Quedan en la ruta T-431, que la papelera no guarde en cada turno lo que se vuelve a armar (E-176), y T-344, que un frente pueda esperar a otro, a la vista.
 T-285 y T-286 hechas (2026-12-19). Se ven con la próxima versión de Iridium: la primera noche, el avance junta la copia que quedó abierta y vuelve a tomar los frentes que chocaban con ella; lo mira el usuario en Q-531. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
 **Leer antes:** `modulos/frentes/estado.md` › La copia que no se juntaba y el aviso de los tamaños; D-368.

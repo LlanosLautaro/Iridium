@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. La cuarta está hecha: la lluvia y la nieve (E-135), el fuego con el humo y las explosiones (E-136) y los mapas por género (E-137). También está repasada. La quinta está escrita: la música que cambia (E-139), provocar cada emoción (E-140) y la vida diaria de los personajes (E-141). También está repasada. De las cuatro guías que aprobaste, ya están sumadas la de personajes creíbles (T-386, E-150) y la de historias de mundos arruinados (T-384, E-157). Falta una que también escribió un proyecto (T-388) y una que se investiga (T-392).
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. La cuarta está hecha: la lluvia y la nieve (E-135), el fuego con el humo y las explosiones (E-136) y los mapas por género (E-137). También está repasada. La quinta está escrita: la música que cambia (E-139), provocar cada emoción (E-140) y la vida diaria de los personajes (E-141). También está repasada. De las cuatro guías que aprobaste, ya están sumadas la de personajes creíbles (T-386, E-150), la de historias de mundos arruinados (T-384, E-157) y la de balanceo y movilidad en primera persona (T-388, E-158). Falta la que se investiga (T-392).
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -43,7 +43,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] La quinta tanda: la música que cambia, provocar cada emoción y la vida diaria de los personajes, y repasarla (T-378, mediano, sola)
 - [x] Sumar la guía de personajes creíbles que hizo un proyecto, sin repetir las de IA que ya están (T-386, chico, sola)
 - [x] Sumar la guía de historias de referencia que hizo un proyecto (T-384, chico, sola)
-- [ ] Sumar la guía de balanceo y movilidad en primera persona que hizo un proyecto (T-388, chico, sola)
+- [x] Sumar la guía de balanceo y movilidad en primera persona que hizo un proyecto (T-388, chico, sola)
 - [ ] Investigar a qué velocidad dispara una persona, según su experiencia (T-392, mediano, sola)
 - [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la quinta tanda de temas)
 
@@ -64,7 +64,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I8 | La tercera tanda: la sensación de disparar, la de pegar y recibir, y el terreno (T-378) | hecho |
 | WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | hecho |
 | WJ-I10 | La quinta tanda: la música que cambia, provocar cada emoción, la vida diaria de los personajes (T-378) | hecho |
-| WJ-I11 | Las guías que hizo un proyecto: los personajes creíbles, las historias de referencia, el balanceo y la movilidad (T-386, T-384, T-388) | en curso |
+| WJ-I11 | Las guías que hizo un proyecto: los personajes creíbles, las historias de referencia, el balanceo y la movilidad (T-386, T-384, T-388) | hecho |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -243,8 +243,20 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - 7. Lo de la obra anunciada dice hasta qué fecha se miró, y que no salió.
 - 8. Hasta 299 líneas, sin nombrar un proyecto del usuario ni una ruta de su PC, y con el formato de una entrada.
 
+**Criterios del balanceo y la movilidad (E-158, T-388), escritos antes de sumarla:**
+- 1. Al menos quince datos, las alturas y los tiempos entre ellos, dicen lo que dice su fuente, abriéndola.
+- 2. Cada valor estimado o deducido lleva su marca, también en los cuadros (vale la marca en el título de una columna).
+- 3. Dice claro, arriba y no solo al final, que los valores de balanceo son estimados, que ningún juego actual publica los suyos y que no se probaron en un motor.
+- 4. No queda nada del proyecto de origen: ni su nombre, ni sus valores de hoy, ni rutas de la PC.
+- 5. No repite `manos-y-armas.md`, `animar-manos-y-armas.md`, `controles-y-sensacion.md`, `sensacion-de-disparar.md`, `luz-y-camara.md`, `asomo-desde-cobertura.md`, `pasar-obstaculos.md` ni `aguante-del-cuerpo.md`: lo que dicen, se enlaza.
+- 6. Está todo lo pedido: cuánto mover la vista y cuánto las manos, por qué por separado, qué marea y qué opciones dar; saltar, agacharse, cuerpo a tierra y asomarse, con alturas, tiempos y teclas de otros juegos; el aliento, la carga y cómo se prueba.
+- 7. La entiende alguien que no sabe del tema.
+- 8. Hasta 299 líneas y con el formato de una entrada.
+
 **Las historias de mundos arruinados (E-157, 2026-12-31):** `juegos/mundos-arruinados.md`, solo en la Biblioteca, no en el repositorio (D-451), con su evaluador (`docs/evidencia/T-384.md`, dos vueltas). Los pasos, las reglas y el papel que alguien encuentra no se sumaron: ya estaban en `juegos/historias-de-supervivencia.md`, que otro proyecto guardó el 2026-12-28 desde la misma investigación. El nombre no lleva «historia» en el archivo para que esa búsqueda siga llevando a `historia-y-personajes.md`. Para las siguientes: mirar primero la Biblioteca de verdad con `biblioteca_buscar`, porque tiene páginas que el repositorio no; una página nueva va en `ORDEN_DE_ENTRADAS` y en `SOLO_EN_LA_CARPETA` de `tests/pl-biblioteca.test.ts`. videogameschronicle.com, gamespot.com, gematsu.com, finalweapon.net, godisageek.com, mobalytics.gg y tvtropes.org rechazan la lectura (el último, a veces abre). Queda flojo: casi todo sale de Wikipedia, y Green Hell no tiene un relato entero confiable.
 
+**El balanceo y la movilidad (E-158, 2026-12-31):** `juegos/movilidad-primera-persona.md`, solo en la Biblioteca (D-451), con su evaluador (`docs/evidencia/T-388.md`, dos vueltas, los 8 criterios; la línea de qué marea se ajustó después y no se volvió a mirar). El proyecto de origen ya había guardado ahí una versión corta el 2026-12-28: se reemplazó por la completa, sin hacer otra página. La enlazan las de manos y armas, animar manos, controles, disparar y luz y cámara. Para las siguientes: la huella que pide `biblioteca_guardar` es el principio del sha256 del archivo (32 letras), así que para sumar un enlace no hace falta leer la página entera. Queda flojo: las medidas son de juegos de 2004 y antes, no hay nada de mando ni de celular, y los valores de balanceo son estimados y sin probar.
+
 ## Próximo paso
-La quinta tanda está repasada y la guía de personajes creíbles ya está sumada (T-386), y también la de historias de mundos arruinados (T-384). Sigue, de a una porque todas tocan el orden de las entradas: la de balanceo y movilidad (T-388; antes, mirar `juegos/movilidad-primera-persona.md`, que ya está en la Biblioteca y no en el repositorio) y a qué velocidad dispara una persona (T-392, que se enlaza desde `sensacion-de-disparar.md`). La primera está escrita en el proyecto que la pidió: se lee ahí sin cambiar nada, se compara qué repite y no se nombra ese proyecto; el modelo es `reparto-personajes-creibles.md`. Luego se elige la tanda que sigue; de lo pedido por su nombre quedan, entre otros, la inmersión, los demás efectos, los sonidos por familia y los estilos de arte. Dónde se escribe cada página, en `plan.md` › En qué orden y cuántas a la vez.
+Las tres guías que hizo un proyecto ya están sumadas (T-386, T-384, T-388). Sigue investigar a qué velocidad dispara una persona según su experiencia (T-392), que se enlaza desde `sensacion-de-disparar.md`; antes, buscar el tema en la Biblioteca con `biblioteca_buscar`, porque tiene páginas que el repositorio no. Luego se elige la tanda que sigue; de lo pedido por su nombre quedan, entre otros, la inmersión, los demás efectos, los sonidos por familia y los estilos de arte. Dónde se escribe cada página, en `plan.md` › En qué orden y cuántas a la vez.
 **Leer antes:** `plan.md`.

@@ -2164,10 +2164,11 @@ El 27/12/2026, un encargo decía entregar una carpeta que solo se puede armar en
 Hecho el 2026-12-31: entregar una carpeta suma y cambia los archivos que trae la copia, y la papelera guarda solo los que se pisan. Para borrar uno hay que nombrarlo. Un encargo puede decir que algo se arma en el proyecto, y entonces no se le exige en la copia. Un pedido en espera se corrige sin perder el lugar, o se cancela (D-464). Informe: `evidencia/T-387.md`.
 
 ## T-388 — Guía de balanceo y movilidad en primera persona
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
+Estado: hecho · Idea: pedido · Fecha: 2026-12-27 · Frente: Wiki de juegos
 Lo pidió el usuario para la biblioteca. En un juego en primera persona ya quedó escrita una guía general, lista para sumar como entrada de juegos: cuánto mover la vista y cuánto las manos, por qué conviene regularlos por separado, qué marea y qué opciones darle al jugador; saltar, agacharse, tirarse cuerpo a tierra y asomarse, con alturas, tiempos y teclas de otros juegos; el aliento, la carga y cómo se prueba. Completa la guía de manos y armas sin repetirla.
 
 Cada dato lleva su enlace o dice que es deducido o estimado. Otra IA abrió las fuentes: encontró dos citas mal y algunos detalles menores, ya corregidos. Los valores de balanceo son estimados: ningún juego actual publica los suyos, y todavía no se probaron en un motor. Está en el documento de investigación «Balanceo y movilidad en primera persona» del proyecto que hace este pedido, en su «Parte general», que no nombra el proyecto.
+Hecho el 2026-12-31: la guía completa está en la Biblioteca, «Moverse en primera persona: balanceo, posturas y asomarse», enlazada desde las de manos, disparos, controles y cámara. Había una versión corta, que quedó reemplazada. Avisa arriba que los valores de balanceo son estimados, que ningún juego actual publica los suyos y que no se probaron en un motor. Informe: `evidencia/T-388.md`.
 
 ## T-389 — Informe de avance desde el último que pediste
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-28 · Origen: chat del 2026-12-28
@@ -2353,3 +2354,11 @@ Los nombres de los meses están escritos en 9 archivos y «hoy, ayer, 5 nov» se
 Estado: hecho · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-459
 Hecho el 2026-12-31: si falta lugar, Iridium borra solo también las copias del medio de un encargo abierto; la primera y las 2 últimas se quedan siempre (D-467). El aviso de esa noche sí salió, a las 02:26 y una sola vez. Ahora se repite cada 2 horas mientras siga el freno y al reabrir Iridium, y llega al celular. Llega con la próxima versión. Informe: `evidencia/T-429.md`.
 El usuario avisó el 2026-12-31 que la papelera se llenó otra vez y que nadie avisa. Un juego estuvo parado de 02:26 a 08:48 con la versión vieja y siguió solo con la 1.20.126, que trae T-407. Queda un hueco: las copias de un encargo abierto no se borran nunca solas, y las nueve de E-134 ocupan unos 11,6 de los 20 GB. Cada vez que vuelve a empaquetar el juego puede sumar 3,5 GB. Falta que las intermedias de un encargo abierto se puedan borrar, y comprobar que el aviso llega.
+
+## T-430 — Una versión lista entra siempre en un plazo
+Estado: pendiente · Frente: Orden · Fecha: 2026-12-31 · Origen: D-122
+El usuario avisó el 2026-12-31 que a veces Iridium nunca se actualiza porque hay IA esperando, y pidió una solución definitiva. Mirado con un evaluador: una IA que solo espera no frena el reinicio; lo frenan los programas de los encargos (casi siempre hay uno; uno colgado estuvo 10 h 34 min) y los commits nuevos, que tapan la versión ya lista. Los encargos no le ceden el paso. Una versión esperó 10 h 46 min y las siguientes, 7 h 36 min. El arreglo de la papelera (T-407) estaba en esa espera, con un encargo frenado por lo que arreglaba.
+
+## T-431 — La papelera no guarda lo que se rehace
+Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-464
+El usuario preguntó el 2026-12-31 qué sentido tiene la papelera. Lo tiene para lo que git no guarda y una entrega pisa; no para una versión armada, que se vuelve a armar. Un encargo de un juego nombró sus versiones armadas en `cambia` y no en `arma`, y se copiaron 10,9 GB por turno, diez veces, también con T-407. Falta que Iridium lo note y se lo diga a la IA.
