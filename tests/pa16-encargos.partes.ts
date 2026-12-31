@@ -1003,9 +1003,7 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     for (let i = 0; i < 4 && (await m.encargoDe('E-1')).estado !== 'frenado'; i++) {
       const n = m.mensajes(c).length
       await m.termina(c)
-      await vi
-        .waitFor(() => expect(m.mensajes(c).length).toBeGreaterThan(n), { timeout: 3000, interval: 50 })
-        .catch(() => {})
+      await vi.waitUntil(() => m.mensajes(c).length > n, { timeout: 3000, interval: 50 }).catch(() => {})
     }
   })
 
@@ -1211,9 +1209,7 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
         expect((await m.usar(c, 'turno', { accion: 'pedir' })).ok).toBe(false)
         await m.termina(c)
       }
-      await vi
-        .waitFor(() => expect(m.mensajes(c).length).toBeGreaterThan(n), { timeout: 1500, interval: 25 })
-        .catch(() => {})
+      await vi.waitUntil(() => m.mensajes(c).length > n, { timeout: 1500, interval: 25 }).catch(() => {})
     }
     expect(await m.encargoDe('E-1')).toMatchObject({ estado: 'frenado', frenos: 2 })
     expect(m.mensajes(c).length).toBeLessThan(8)
