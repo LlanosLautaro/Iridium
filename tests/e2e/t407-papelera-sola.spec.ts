@@ -203,7 +203,8 @@ test('frena y lo dice con cuántos; cuando alcanza, borra lo más viejo, sigue s
   await expect(ahora).toContainText('Uno espera lugar y otro espera detrás.')
   await expect(ahora.getByRole('heading', { name: 'Frenados 1' })).toBeVisible()
   await expect(ahora.getByRole('heading', { name: /Trabajando/ })).toHaveCount(0)
-  await expect(ahora.getByRole('heading', { name: 'Lugar en la papelera' })).toHaveCount(0)
+  // Cerca del tope dice quién ocupa más (T-431), pero todavía no borró nada.
+  await expect(ahora.getByText(/Se borr(?:ó|aron)/)).toHaveCount(0)
   await expect(win.getByRole('tab', { name: /^Armas/ }).first()).toContainText('Frenado: Lo de armas')
   await win.screenshot({ path: 'test-results/t407-frenado.png' })
   expect((await readdir(suya)).filter((n) => !n.endsWith('.json'))).toHaveLength(4)

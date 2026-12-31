@@ -126,15 +126,8 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 - La maqueta `pulido.html` usa ahora las piezas (solo le queda lo propio de la muestra). En `.impeccable/config.json`, el brillo, el pulso y la luz quedan permitidos en las piezas, el marco y las consolas, como en la maqueta (Q-299, Q-300).
 
 ## Preguntas abiertas
-- **Q-597 — ¿Los cuadros que te preguntan algo se cierran con un clic afuera?**
-  Tipo: decisión · Frente: Pulido
-  Decide: Cómo se cierran y qué dicen los cuadros que aparecen en el centro («¿Borrar esta idea?», «Nuevo proyecto»). Hoy cada uno lo hace a su manera: de 23, dos se cierran con un clic afuera y el resto no, y el mismo botón dice «No», «Cancelar», «Sí, borrar», «Borrar» o «Eliminar».
-  Contexto: Salió de la auditoría (`modulos/pulido/auditoria.md` › Lo repetido, 1). Van a compartir una sola pieza, así que lo que elijas vale para todos. No frena esa parte, que ya puede hacerse sin cambiar nada de esto (T-421). Esc cancela siempre, en las tres opciones.
-  Opciones:
-  A) Los que solo preguntan, sí; los que tienen algo escrito, no (recomendada: cerrás rápido y nunca perdés lo escrito) — en todos los de confirmar, un clic afuera es Cancelar. En los que tienen campos, como Nuevo proyecto o Publicar, no hace nada. Los botones pasan a decir «Cancelar» y el verbo («Borrar», «Quitar»), con el que borra siempre en rojo
-  B) Ninguno — siempre hay que tocar un botón o Esc: nada se cierra sin querer, pero borrar una idea y borrar una entrada de la Biblioteca dejan de cerrarse como hoy. Los botones se unifican igual que en A
-  C) Cada uno como está hoy — solo se arregla lo que está mal por dentro; las palabras y el clic siguen distintos de un cuadro a otro
+Ninguna.
 
 ## Próximo paso
-La ruta, en orden: el pie del visor (T-415) y después las tandas de `auditoria.md` › Los arreglos, en orden, desde la conversación larga (T-417). Van solas, menos T-422, que espera Q-597.
+La ruta, en orden: el pie del visor (T-415) y después las tandas de `auditoria.md` › Los arreglos, en orden, desde la conversación larga (T-417). La primera tanda la hace el encargo E-182 (Q-598). T-422 va como dice D-472.
 **Leer antes:** este archivo y, de `auditoria.md`, la tabla de los arreglos y lo que nombra el trabajo que toque.
