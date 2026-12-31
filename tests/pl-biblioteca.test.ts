@@ -50,6 +50,8 @@ const archivosReales = todos(BIBLIOTECA)
   .filter((r) => !r.endsWith('.md'))
   .map((r) => relative(BIBLIOTECA, r).replace(/\\/g, '/'))
 const leer = (ruta: string) => readFileSync(join(BIBLIOTECA, ruta), 'utf8')
+/** Las que entraron con `biblioteca_guardar` después del primer Publicar: tienen su lugar en el orden y no están acá (D-451). */
+const SOLO_EN_LA_CARPETA = ['juegos/mundos-arruinados.md']
 
 const buena = (clase = 'guía', extra = '') =>
   [
@@ -90,7 +92,8 @@ describe('la biblioteca de Iridium', () => {
   it('el índice se arma con el Resumen de cada una, en un orden que nombra solo entradas que están', () => {
     for (const e of entradasReales) expect(leerEntrada(e.texto).resumen, e.ruta).toMatch(/\S{3}/)
     const rutas = entradasReales.map((e) => e.ruta)
-    for (const r of ORDEN_DE_ENTRADAS) expect(rutas).toContain(r)
+    for (const r of SOLO_EN_LA_CARPETA) expect(rutas).not.toContain(r)
+    for (const r of ORDEN_DE_ENTRADAS) expect([...rutas, ...SOLO_EN_LA_CARPETA]).toContain(r)
     expect(new Set(ORDEN_DE_ENTRADAS).size).toBe(ORDEN_DE_ENTRADAS.length)
     const mezcladas = ['juegos/zeta.md', 'varios/x.md', 'juegos/motor.md', 'recetas/b.md', 'juegos/alfa.md']
     expect(enOrden(mezcladas.map((ruta) => ({ ruta }))).map((e) => e.ruta)).toEqual([
