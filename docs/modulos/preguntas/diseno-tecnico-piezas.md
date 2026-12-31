@@ -50,7 +50,7 @@ Se usa la primera que haya:
 
 **Recomendado: los dos, en ese orden.** Si solo la dejara la IA, un olvido sería un hueco. Si solo la dibujara Iridium, no se podría elegir el ángulo.
 
-Se dibujan de a una, solo las de tarjetas a la vista, y esperan si el motor del juego está en uso. Medido: 0,5 s para un modelo de 16,7 MB, y la foto pesa 8 KB. De más de 60 MB no se dibujan solas: el control pide la imagen al lado. La de un video es un cuadro a un tercio; la onda de un sonido se calcula y se guarda igual.
+Se dibujan de a una, solo las de tarjetas a la vista, y esperan si el motor del juego está en uso. Medido: 0,4 s para un modelo de 16,7 MB, y la foto pesa 8 KB. De más de 60 MB no se dibujan solas: el control pide la imagen al lado. La de un video es un cuadro a un tercio; la onda de un sonido se calcula y se guarda igual.
 
 ## Cuando algo no se puede mostrar
 | Qué pasa | Lo que ves | Lo que avisa el control |
