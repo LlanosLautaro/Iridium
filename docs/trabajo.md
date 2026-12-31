@@ -2276,7 +2276,7 @@ Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-391
 `tests/e2e/t391-espera-programa.spec.ts`, «el programa del chat del proyecto se dice en su chat y no en el de un frente», falla de a ratos en `dev`: 2 de 3 veces el 2026-12-31. A veces encuentra dos veces «Listo: dejé el estado al día.» (línea 358). Otras, el hilo queda a 95 px del final después de esperar (línea 380): puede ser que lo último del chat quede tapado de verdad, así que hay que mirarlo antes de aflojar la prueba. Lo encontró E-169.
 
 ## T-410 — Una imagen citada que falla una vez reintenta
-Estado: nueva · Idea: IA · Fecha: 2026-12-31 · Origen: T-402
+Estado: pendiente · Idea: IA · Fecha: 2026-12-31 · Origen: T-402
 En una pregunta de la Bandeja, las dos imágenes que citaba no aparecieron una vez (una de diez corridas parecidas, con la PC cargada). Sospecha sin confirmar: `Capturas` en `Citado.tsx` esconde la imagen hasta volver a abrir la tarjeta si su carga falla una sola vez. Antes de esconderla, tendría que reintentar.
 ## T-411 — Guardar el arreglo de un plugin quita su error
 Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-356
@@ -2287,7 +2287,7 @@ Estado: hecho · Frente: Compartir · Fecha: 2026-12-31 · Origen: Q-592
 Urgente. Desde el 2026-12-27 ninguna versión sube: la última en GitHub es la 1.19.13, y tu otra PC no puede tener nada posterior. El repaso de `tools/publicar.ts` frena siempre por cuatro guías de la Biblioteca (`estudio-de-juegos`, `graficos`, `ia-de-personajes` y `mundos`): toma palabras comunes de su texto por nombres de otros proyectos. Nada lo avisa: solo queda en `release/publicar.log`. Hay que hacer que una palabra común no frene (el repaso de la Biblioteca ya lo resuelve con sus palabras de siempre), con su prueba, y que Iridium avise cuando una versión no pudo salir. Sin esto las otras PC no reciben Publicar ni la Biblioteca publicada, aunque la publiques.
 Hecho el 2026-12-31: una palabra común ya no frena una versión, y un nombre de proyecto de verdad la sigue frenando. También se arregló otro freno que venía después, por el mensaje de la versión. Si una versión no puede salir, Iridium te avisa una vez, con el motivo y qué hacer, y el aviso se va cuando una sale. Un ensayo completo, sin subir nada, terminó bien (`evidencia/T-412.md`). La primera de verdad sale sola unos minutos después de que Iridium se actualice.
 ## T-413 — Al juntar dos PC, sin listas duplicadas
-Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-385
+Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-385
 T-385 arregló las listas que quedaban dos veces al juntar la copia de un frente (D-465). Al juntar con GitHub lo de dos PC (`src/main/infra/sincronia.ts`), `trabajo.md` y `decisiones.md` se siguen uniendo con el `merge=union` de git, sin igualar el final de línea ni frenar los códigos repetidos. Leído en el código, sin reproducirlo: si una PC guarda con el final de línea de Windows y la otra con el de Unix, podría pasar lo mismo. Haría falta reproducirlo y, si pasa, usar ahí la misma unión.
 
 ## T-414 — Nombres de pasos cortados fuera de Frentes
@@ -2375,5 +2375,16 @@ El cartel «Hay una versión nueva» aparece seguido en la PC desde la que se pu
 Hecho el 2026-12-31: en la PC desde la que publicas, el cartel no sale más. Tu carpeta manda: lo que trae Iridium nunca reemplaza ni borra una entrada tuya, y solo suma una que no tuviste nunca. Las que esperaban dejan de esperar solas y su texto queda guardado. En otra PC todo sigue igual.
 
 ## T-434 — Correr una medida sin otras pruebas al lado
-Estado: nueva · Idea: pedido · Fecha: 2026-12-31
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-31
 El turno del motor y el de las pruebas pesadas van por separado, así que una medida de fluidez o de tirones de un juego puede correr a la vez que la tanda pesada de otro proyecto. El 2026-12-31, entre las 11:41 y las 11:44, falló así una prueba de tiempo real y frenó una publicación: hubo que repetir media hora de pruebas. Haría falta que `correr` pueda pedir que no haya otra tanda pesada al lado mientras mide (por ejemplo «sola: true»), o que al terminar diga qué otras órdenes corrieron a la vez, para saber si la medida vale.
+
+## T-437 — Ver el progreso de lo que corre cada IA
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-31
+
+## T-438 — El primero de la fila pierde su turno
+Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: T-412
+Quien pide la carpeta y las pruebas juntas puede esperar horas: E-173 pidió el 2026-12-31 a las 08:35 y a las 14:40 seguía esperando, con unas 40 tandas de otros por delante. Al liberarse las pruebas, Iridium lo elige y empieza a prepararle la carpeta, pero no le reserva las pruebas: si vuelve a mirar en ese rato, se las da a otro, y él no recibe nada ni queda anotado. Comprobado con la fila real sobre `queToca` y `empezarADar`.
+
+## T-439 — En Frentes, el ícono de los que esperan
+Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: R-252
+En la lista de Frentes, el que trabaja lleva su ícono y los que esperan no llevan ninguno: «mostrar el icono de espera en las que estén en espera». Además, que al pasar el mouse se entienda que la IA no está corriendo ni gasta: espera Iridium, y la despierta cuando toca.

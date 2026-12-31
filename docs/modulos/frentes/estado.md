@@ -80,6 +80,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [ ] Que un frente pueda esperar a otro, a la vista (T-344, mediano, sola)
 - [x] Que un encargo abierto no llene la papelera solo, y que el aviso llegue (T-429, D-467)
 - [x] Que la papelera no guarde en cada turno lo que se vuelve a armar (T-431, D-469)
+- [ ] Que el primero de la fila no pierda su turno mientras Iridium le prepara la carpeta (T-438, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
