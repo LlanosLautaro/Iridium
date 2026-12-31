@@ -1954,10 +1954,11 @@ Pasó a la ruta el 2026-12-27: el usuario pidió en el chat organizar los pedido
 Hecho el 2026-12-27: un frente puede pedir la carpeta y el motor para una sola corrida, que se sueltan solos al terminar, y al que se le devuelve la carpeta conserva su lugar en la fila. Devolverla solo si toca lo suyo quedó afuera (D-415).
 
 ## T-356 — Avisarle al plugin que su sección se ocultó
-Estado: pendiente · Idea: pedido · Frente: Plugins · Fecha: 2026-12-25
+Estado: hecho · Idea: pedido · Frente: Plugins · Fecha: 2026-12-25
 Evaluada el 2026-12-26: chico, del frente Plugins, y puede ir sola. Leído en el código: Iridium ya sabe cuándo la sección de un plugin deja de verse, pero no se lo dice. Falta avisarle al ocultarse y al volver, y corregir la guía, que dice que la página se cierra. El freno del navegador no conviene: se sacó a propósito para que Enlaces siga andando con Iridium tapado por otra ventana (T-283).
 Recomendación: aprobar — un plugin con dibujos en 3D dejaría de gastar la placa de video cuando no lo miras, y es un cambio chico.
 Al pasar a otra sección, la página de una vista propia queda montada y oculta, pero no se entera: no le llega ningún evento, document.hidden sigue en falso y sus animaciones siguen corriendo, porque se abre con backgroundThrottling en falso. Un plugin que dibuja en 3D sigue usando la placa de video sin que se vea. La guía dice, además, que con la sección cerrada la página no existe. Haría falta un evento $.al('ocultar', …) (y que 'mostrar' llegue siempre al volver), o dejarle a la vista propia el freno normal del navegador. Visto el 2026-12-25 con la versión de ese día. Mientras tanto, el plugin adivina: frena si pierde el foco y nadie lo toca por 3 segundos.
+Hecho el 2026-12-31: al pasar a otra sección, un plugin que escucha «ocultar» se entera y puede dejar de dibujar; al volver se entera otra vez y sigue donde estaba. Los plugins que ya tienes andan igual hasta que la IA de su proyecto les sume el aviso (lo pide la novedad del framework). La guía cuenta lo que pasa de verdad, también al minimizar.
 
 ## T-357 — Dos motores a la vez si son livianos
 Estado: pendiente · Idea: pedido · Frente: En paralelo · Fecha: 2026-12-25
