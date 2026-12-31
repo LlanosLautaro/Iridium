@@ -144,7 +144,7 @@ test('lo que dejó de fondo un frente', async () => {
   await tarjeta(win).click()
   await expect(chat(win, 'Armas')).toHaveAttribute(
     'aria-label',
-    `Armas, sin leer, y espera lo que dejó de fondo · ${TAREA}`,
+    `Armas, espera lo que dejó de fondo · ${TAREA}, y tiene algo sin leer`,
   )
   await chat(win, 'Armas').click()
   await expect(chat(win, 'Armas')).toHaveAttribute(

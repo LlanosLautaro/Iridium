@@ -2207,8 +2207,9 @@ Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-30 · Ori
 Un paso de una ruta con un paréntesis dentro del de las marcas, «(chico, depende; después de T-7 (el plano) y T-8)», pierde su tamaño y su `depende`, y el control no avisa: la lista dice que nadie anotó el tamaño. Conviene que el control lo marque; leerlo igual cambiaría lo que toma el avance solo. De paso, en Frentes esos pasos se ven cortados, «Paso 1 (después de y)», porque se les sacan los códigos. Se ve en `evidencia/E-124.md` › Fuera de los criterios.
 
 ## T-399 — En las pestañas del chat, trabajar y esperar se ven siempre
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: R-247
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-30 · Origen: R-247
 Hoy, si una pestaña espera algo y además tiene cosas sin leer, gana el puntito verde y no se sabe si sigue en marcha. El ícono de trabajar o esperar tiene que ganar siempre; el puntito queda para la que terminó y tiene algo nuevo.
+Hecho el 2026-12-31: en las pestañas del chat, la que trabaja o espera lleva siempre su ícono; el puntito queda solo para la que ya no hace nada y tiene algo sin leer. Que además hay algo nuevo lo dice al pasar el mouse, y no se cierra sin leerlo. Llega con la próxima versión. Informe: `evidencia/T-399.md`.
 
 ## T-400 — Un script nombrado, siempre con su botón
 Estado: hecho · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
@@ -2219,15 +2220,22 @@ Hecho el 2026-12-30: el botón sale con todas las formas en que la IA lo escrib�
 Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-30 · Origen: D-332
 Lo pediste en el chat el 2026-12-30: que la IA controle mejor lo que se ve en Pendientes, sin que vayas a buscar lo que nombra. Las instrucciones de una prueba a la vista, cada botón y cada imagen junto a su casilla o su opción, el nombre de cada imagen, el botón también en el chat, el aviso en el celular de lo que se hace en la PC, y después videos y sonidos. La propuesta, en `modulos/preguntas/propuesta-todo-a-mano.md`.
 
+## T-404 — La pestaña del proyecto dice si espera un turno
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30 · Origen: T-399
+Lo vio el evaluador de T-399; no lo causó ese cambio. Si lo único que espera una IA es su turno (la carpeta, el motor o las pruebas), su pestaña del chat dice que espera, pero la del proyecto, arriba, no: muestra solo la cuenta de preguntas o nada. La cuenta común (`compartido/avanzando.ts`) suma los programas y lo de fondo, no los turnos; hay que sumarlos ahí para que la pestaña, la tarjeta de Inicio y la barra de abajo digan lo mismo (D-445, D-449). Informe: `evidencia/T-399.md`.
 ## T-403 — Prender la sincronización de Git la mira siempre
 Estado: pendiente · Fecha: 2026-12-30 · Origen: T-303 · Tamaño: chico, sola
 Al prender la sincronización sola de un proyecto (Ajustes › Git) que se miró hace menos de 5 s, Iridium no lo vuelve a mirar: un commit recién hecho no sube hasta la próxima vuelta. Visto en E-145: `tests/e2e/i5-git.spec.ts` › T-153 falla siempre por eso (3 de 3, también con la versión anterior a T-303) y pasa si se esperan 5,5 s antes de prenderla. Decidir si prenderla se salta el margen (`mirarYa` en `src/main/app/sincronia.ts`) y dejar la prueba pasando.
 En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). La diseña E-161, con maquetas para aprobar.
 
 ## T-405 — El evaluador de fondo no queda vacío
-Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
+Estado: hecho · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
 Al abrir una conversación guardada, un subagente que trabajó de fondo (el evaluador casi siempre) sale solo con su nombre: ni lo que dijo, ni sus pasos, ni su respuesta. Claude Code guarda su final en un aviso aparte y no en el resultado de la herramienta, que es lo único que lee Iridium.
+Hecho el 2026-12-31: al abrir una conversación guardada, el evaluador que trabajó de fondo muestra lo que dijo, sus comandos, su respuesta, cuánto tardó y cuánto gastó, y si la IA lo volvió a llamar, las dos vueltas. Los otros agentes de fondo muestran sus pasos y cómo terminaron. El que se cortó dice que se detuvo o que no se sabe, y el que no dejó nada lo dice. En vivo, su respuesta también queda. En algunas conversaciones resumidas todavía no se ve nada de lo anterior al resumen: es T-406. Informe: `evidencia/T-405.md`.
 
+## T-406 — Lo hablado antes del resumen se pierde
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: T-405
+Al reabrir algunas conversaciones que Claude Code resumió, se ve solo desde el resumen: lo de antes no aparece, aunque está guardado. Pasa cuando al resumir conserva el último mensaje de la IA: `antesDelResumen` (`src/main/motor/sdk.ts`) se encuentra con ese, que ya está en el historial, y deja de buscar hacia atrás. Visto en dos conversaciones reales (E-168). El arreglo: seguir de largo por los que ya están, con una prueba en `tests/t309-resumir.test.ts`.
 ## T-407 — La papelera llena se vacía sola
 Estado: hecho · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes
 Hecho el 2026-12-31: cuando falta lugar, Iridium borra solo las copias más viejas, las que hagan falta, y el encargo sigue sin esperarte. Nunca borra solas las 3 últimas de cada proyecto ni las de encargos abiertos (D-459). Frentes › Ahora dice qué borró, cuándo y cuánto liberó. Si ni así alcanza, te avisa con cuántos encargos están frenados, y figuran así. Llega con la próxima versión. Informe: `evidencia/T-407.md`.
