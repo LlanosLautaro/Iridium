@@ -139,6 +139,7 @@ describe('el lector de novedades.md', () => {
       'Lo que investigó un proyecto se suma a la biblioteca',
       'Un plugin se abre en lo que nombra la IA',
       'Un script nombrado en una pregunta lleva su botón',
+      'Un plugin se entera de que su sección se ocultó',
     ])
   })
 })
