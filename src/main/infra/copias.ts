@@ -78,6 +78,14 @@ async function texto(carpeta: string, args: string[]): Promise<string | null> {
   return r.codigo === 0 ? r.texto.trim() : null
 }
 
+/** Los archivos que git nombra al no poder pisarlos (van con un tabulador), para decir cuáles frenan (T-435). */
+function conCuales(motivo: string, error: string): string {
+  const archivos = error.split(/\r?\n/).flatMap((l) => (l.startsWith('\t') && l.trim() ? [l.trim()] : []))
+  if (!archivos.length) return motivo
+  const mas = archivos.length - 3
+  return `${motivo}: ${archivos.slice(0, 3).join(', ')}${mas > 0 ? ` y ${mas} más` : ''}`
+}
+
 const primeraLinea = (s: string) => s.trim().split(/\r?\n/)[0] ?? ''
 
 // ── copias.json ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -428,7 +436,7 @@ async function traerLaBase(c: Copia, atras: string): Promise<Juntado> {
   await deshacer(c.carpeta)
   if (archivos.length) return { resultado: 'choca', archivos }
   // No empezó: lo que traía pisaba cambios sin commit de la copia (la IA todavía no cerró su turno).
-  return { resultado: 'espera', motivo: 'La copia tiene cambios sin guardar' }
+  return { resultado: 'espera', motivo: conCuales('La copia tiene cambios sin guardar', r.error) }
 }
 
 /** Los documentos con códigos repetidos en la copia que en el proyecto no lo están, también si la unión se hizo a mano. */
@@ -474,7 +482,7 @@ export async function juntar(c: Copia): Promise<Juntado> {
       return {
         resultado: 'espera',
         motivo: /overwritten|would be/i.test(r.error)
-          ? 'El proyecto tiene cambios sin guardar en lo que trae la copia'
+          ? conCuales('El proyecto tiene cambios sin guardar en lo que trae la copia', r.error)
           : primeraLinea(r.error) || 'git no pudo avanzar el proyecto',
       }
     return { resultado: 'juntado', commits: adelante, hechos }

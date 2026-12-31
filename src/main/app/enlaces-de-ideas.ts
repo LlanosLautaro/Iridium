@@ -52,4 +52,5 @@ export async function cerrarMudados(
     return { texto: t, dato: null }
   })
   if (r.tipo === 'error') throw new Error(r.mensaje)
+  for (const c of codigos) l.alEscribir?.(c)
 }

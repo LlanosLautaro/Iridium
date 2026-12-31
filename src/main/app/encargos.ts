@@ -185,6 +185,7 @@ export type ParaleloDeEncargos = Pick<
   | 'antesDeTurno'
   | 'abrirParaEncargo'
   | 'juntarDeEncargo'
+  | 'guardarLoEscrito'
   | 'pendienteDeEncargo'
   | 'traerParaProbar'
   | 'copiaSana'
@@ -2057,6 +2058,7 @@ export class Encargos {
     const falta = await this.intentar((x) => soltar(x, q, 'todo', this.ahora()))
     if (falta) return no(falta.join('. '))
     this.seSolto(q)
+    await this.d.paralelo.guardarLoEscrito(q.proyecto)
     const sucios = (await sinGuardar(q.proyecto)) ?? []
     return si(
       `Soltaste la carpeta.${sucios.length ? ` Hay cambios sin guardar en git (${lista(sucios)}): guárdalos, o un frente que cambie lo mismo no se va a poder juntar.` : ''}`,
@@ -2067,6 +2069,8 @@ export class Encargos {
   private async soltarDe(e: Encargo, turno: Turno, ajenos: readonly string[]): Promise<Respuesta> {
     const q = quienEs(e)
     const suyas = loQueCambia(e)
+    // Un pedido que llegó mientras tenía la carpeta no es suyo: lo guarda Iridium (T-435).
+    await this.d.paralelo.guardarLoEscrito(q.proyecto)
     const sucios = (await sinGuardar(q.proyecto)) ?? []
     const antes = new Set(turno.base?.sucios.map(clave))
     const quedan = sucios.filter(

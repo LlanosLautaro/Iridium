@@ -2374,3 +2374,7 @@ El cartel «Hay una versión nueva» aparece seguido en la PC desde la que se pu
 ## T-434 — Correr una medida sin otras pruebas al lado
 Estado: nueva · Idea: pedido · Fecha: 2026-12-31
 El turno del motor y el de las pruebas pesadas van por separado, así que una medida de fluidez o de tirones de un juego puede correr a la vez que la tanda pesada de otro proyecto. El 2026-12-31, entre las 11:41 y las 11:44, falló así una prueba de tiempo real y frenó una publicación: hubo que repetir media hora de pruebas. Haría falta que `correr` pueda pedir que no haya otra tanda pesada al lado mientras mide (por ejemplo «sola: true»), o que al terminar diga qué otras órdenes corrieron a la vez, para saber si la medida vale.
+
+## T-435 — Un pedido anotado no frena los encargos
+Estado: en curso · Frente: Ideas · Fecha: 2026-12-31 · Origen: E-181
+Lo que Iridium escribe en docs/trabajo.md (un pedido, una idea tuya, aprobar, rechazar, comentar) quedaba sin guardar en git y frenaba los encargos ya terminados. Se guarda solo, y si un juntado espera por cambios sin guardar, el motivo nombra el archivo.

@@ -59,6 +59,8 @@ Todo lo que Iridium cambia en `trabajo.md` usa el cuidado de `modulos/orden/dise
 | Decir por qué se rechazó (ID-13, D-385) | Cambia esa línea por `Rechazada el AAAA-MM-DD: por qué`, sin tocar la fecha (`cambiarMotivo`); vacío, vuelve a la de sin motivo. `rechazadaVieja` dice cuáles se pliegan: nada cambia en el archivo |
 | Borrar (ID-8) | Saca el `T-n` de `trabajo.md` y después su nota y su carpeta de imágenes. Solo `Idea: usuario` o `pedido` |
 
+**Queda en git (T-435):** cada escritura de la tabla, y cada pedido, avisa con `alEscribir` del lugar (`LugarIdeas`; las sueltas no lo llevan). La misma fila de las respuestas (`app/subida.ts`) junta lo escrito en 30 segundos y `infra/sincronia.ts` › `guardarIdeas` hace un commit «Ideas: T-n» con `docs/trabajo.md` y las notas de esos `T-n`, nada más. No sube ni necesita conexión: lo sube la sincronización sola, si está prendida. Espera si la IA trabaja, si un encargo tiene la carpeta o si `trabajo.md` tiene además cambios de otro (`soloCambian`); lo que falta se recuerda en `ideas-por-guardar.json` de los datos de Iridium. Antes de juntar una copia y antes de soltar la carpeta de un encargo, `Paralelo` lo guarda sin esperar. Lo que anota la IA con el conector (`anotar_trabajo`) lo guarda ella con su turno.
+
 La IA, por su lado, pasa una idea aprobada a `en curso` y a `hecho` como cualquier pendiente; Iridium solo lo muestra.
 
 ## Ideas sueltas (el inicio)

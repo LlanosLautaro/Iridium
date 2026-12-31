@@ -77,6 +77,8 @@ export interface LugarIdeas {
    * el más alto del archivo + 1.
    */
   numerar?: () => Promise<string>
+  /** Iridium escribió ese `T-n` o su nota: hay que guardarlo en git (T-435). Las sueltas no lo llevan. */
+  alEscribir?: (codigo: string) => void
 }
 
 /** Como `TRABAJO` de `./trabajo` (que importa este archivo). */
@@ -231,6 +233,7 @@ export async function anotarIdea(
       return { texto: nuevo, dato: codigo }
     })
     if (r.tipo === 'error') return r
+    l.alEscribir?.(r.dato)
     // Las imágenes, en su carpeta; las que no se pudieron guardar se dicen, con la idea ya anotada.
     const rutas: string[] = []
     const fallas: string[] = []
@@ -242,7 +245,10 @@ export async function anotarIdea(
     const nota = [a.nota, ...rutas.map((ruta) => escribirNotas([{ tipo: 'imagen', ruta }]).trim())]
       .filter(Boolean)
       .join('\n\n')
-    if (nota) await escribirNota(l, r.dato, nota)
+    if (nota) {
+      await escribirNota(l, r.dato, nota)
+      l.alEscribir?.(r.dato)
+    }
     if (fallas.length)
       return { tipo: 'error', mensaje: `se anotó «${a.titulo}», pero sin una imagen: ${fallas.join('; ')}` }
     return { tipo: 'ok', codigo: r.dato }
@@ -270,7 +276,9 @@ export async function cambiarEstadoIdea(
         ? { error: `${codigo} ya no está en ${nombreArchivo(l)}` }
         : { texto: nuevo, dato: codigo }
     })
-    return r.tipo === 'ok' ? { tipo: 'ok', codigo } : r
+    if (r.tipo === 'error') return r
+    l.alEscribir?.(codigo)
+    return { tipo: 'ok', codigo }
   } catch (e) {
     return { tipo: 'error', mensaje: motivo(e) }
   }
@@ -292,7 +300,9 @@ export async function motivoDeRechazo(
       const nuevo = cambiarMotivo(texto, codigo, escrito)
       return nuevo === null ? { error: `${codigo} ya no está rechazada` } : { texto: nuevo, dato: codigo }
     })
-    return r.tipo === 'ok' ? { tipo: 'ok', codigo } : r
+    if (r.tipo === 'error') return r
+    l.alEscribir?.(codigo)
+    return { tipo: 'ok', codigo }
   } catch (e) {
     return { tipo: 'error', mensaje: motivo(e) }
   }
@@ -319,7 +329,9 @@ export async function comentarIdea(
         ? { error: `${codigo} ya no está en ${nombreArchivo(l)}` }
         : { texto: nuevo, dato: codigo }
     })
-    return r.tipo === 'ok' ? { tipo: 'ok', codigo } : r
+    if (r.tipo === 'error') return r
+    l.alEscribir?.(codigo)
+    return { tipo: 'ok', codigo }
   } catch (e) {
     return { tipo: 'error', mensaje: motivo(e) }
   }
@@ -353,7 +365,9 @@ export async function pegarImagenIdea(
     if (typeof i === 'string') return { tipo: 'error', mensaje: i }
     if (i.de !== 'usuario')
       return { tipo: 'error', mensaje: 'solo las ideas del usuario se escriben desde Ideas' }
-    return await guardarImagenPegada(notasEn(l), codigo, mime, base64, hoy)
+    const g = await guardarImagenPegada(notasEn(l), codigo, mime, base64, hoy)
+    if (g.tipo === 'ok') l.alEscribir?.(codigo)
+    return g
   } catch (e) {
     return { tipo: 'error', mensaje: motivo(e) }
   }
@@ -380,6 +394,7 @@ export async function borrarIdea(lugar: string | LugarIdeas, codigo: string): Pr
     if (r.tipo === 'error') return r
     await rm(rutaNota(l, codigo), { force: true })
     await rm(join(notasEn(l), codigo), { recursive: true, force: true })
+    l.alEscribir?.(codigo)
     return { tipo: 'ok', codigo }
   } catch (e) {
     return { tipo: 'error', mensaje: motivo(e) }
@@ -414,6 +429,7 @@ export async function guardarIdea(
     })
     if (r.tipo === 'error') return r
     await escribirNota(l, codigo, resto.join('\n'))
+    l.alEscribir?.(codigo)
     return { tipo: 'ok', codigo }
   } catch (e) {
     return { tipo: 'error', mensaje: motivo(e) }
@@ -454,6 +470,7 @@ export async function moverIdea(
       return { texto: nuevo, dato: nuevoCodigo }
     })
     if (r.tipo === 'error') return r
+    a.alEscribir?.(r.dato)
     const enDosLados = (e: unknown): ResultadoIdea => ({
       tipo: 'error',
       mensaje: `quedó en los dos lados (allá es ${r.dato}): ${motivo(e)}`,
@@ -472,6 +489,7 @@ export async function moverIdea(
     } catch (e) {
       return enDosLados(e)
     }
+    a.alEscribir?.(r.dato)
     const quitada = await cambiarConCuidado(de.carpeta, de.archivo, (texto) => {
       const nuevo = quitarIdea(texto, codigo)
       return { texto: nuevo ?? texto, dato: null }
@@ -479,6 +497,7 @@ export async function moverIdea(
     if (quitada.tipo === 'error') return enDosLados(quitada.mensaje)
     await rm(rutaNota(de, codigo), { force: true })
     await rm(imagenes, { recursive: true, force: true })
+    de.alEscribir?.(codigo)
     return { tipo: 'ok', codigo: r.dato }
   } catch (e) {
     return { tipo: 'error', mensaje: motivo(e) }
@@ -572,7 +591,9 @@ export async function anotarPedido(
       const { texto: nuevo, codigo } = agregarIdea(texto, nueva, lugar.encabezado, dado)
       return { texto: nuevo, dato: codigo }
     })
-    return r.tipo === 'ok' ? { tipo: 'ok', codigo: r.dato } : r
+    if (r.tipo === 'error') return r
+    lugar.alEscribir?.(r.dato)
+    return { tipo: 'ok', codigo: r.dato }
   } catch (e) {
     return { tipo: 'error', mensaje: motivo(e) }
   }

@@ -3,8 +3,8 @@
 // subir). Lo que hace sola no abre ventanas: sin sesión de GitHub, lo dice. Lo que pide el usuario sí puede abrir la
 // del Administrador de credenciales, como Publicar (D-081). Nunca pasa por una consola: los argumentos van tal cual.
 import { existsSync } from 'node:fs'
-import { rm } from 'node:fs/promises'
-import { join } from 'node:path'
+import { mkdir, rm } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import type {
   ArchivoQueChoca,
   ChoquesGit,
@@ -12,9 +12,12 @@ import type {
   ResultadoGit,
   SincroniaGit,
 } from '../../compartido/puente'
-import { mensajeSugerido } from '../../compartido/sincronia'
+import { mensajeDeIdeas, mensajeSugerido } from '../../compartido/sincronia'
 import { esHashValido, estadoDe } from '../core/git'
+import { soloCambian } from '../core/ideas'
 import { ladosDe, motivoAlGuardar, motivoAlJuntar, motivoDeRed, queTraer } from '../core/sincronia'
+import { leerSiExiste } from './documentos'
+import { escribirAtomico, leerDatos } from './escritura'
 import { tieneRepo } from './git'
 import { execFileAparte } from './programas-aparte'
 
@@ -774,5 +777,93 @@ export async function subirRespuestas(ruta: string, codigos: readonly string[]):
   } catch (e) {
     if (e instanceof SinPrograma) return asi('sin-remoto')
     return asi('esperar', e instanceof Error ? e.message : String(e))
+  }
+}
+
+/**
+ * Cómo terminó guardar en git lo que Iridium escribió en las ideas (T-435): `guardado` (commit hecho, sin subir), `nada`
+ * (ya estaba en un commit), `sin-git` y `esperar` (no se tocó nada y se reintenta).
+ */
+export interface GuardadoIdeas {
+  resultado: 'guardado' | 'nada' | 'sin-git' | 'esperar'
+  motivo: string | null
+  /** El mensaje del commit, si se hizo. */
+  mensaje?: string
+}
+
+const TRABAJO = 'docs/trabajo.md'
+
+/**
+ * Guarda en un commit esos `T-n` de `docs/trabajo.md` con sus notas, y nada más (T-435). Si `trabajo.md` tiene además
+ * cambios de otro, espera: el commit lleva el archivo entero. No sube ni mira el remoto: sin conexión también tiene que
+ * quedar guardado, porque un cambio suelto frena lo que juntan los encargos. Lo sube después la sincronización sola.
+ */
+export async function guardarIdeas(ruta: string, codigos: readonly string[]): Promise<GuardadoIdeas> {
+  const asi = (resultado: GuardadoIdeas['resultado'], motivo: string | null = null): GuardadoIdeas => ({
+    resultado,
+    motivo,
+  })
+  try {
+    if (!(await tieneRepo(ruta))) return asi('sin-git')
+    if ((await correr(ruta, ['rev-parse', '-q', '--verify', 'HEAD'], false)).codigo !== 0)
+      return asi('sin-git')
+    const literal = (r: string) => `:(literal)${r}`
+    const suyas = [TRABAJO, ...codigos.flatMap((c) => [`docs/ideas/${c}.md`, `docs/ideas/${c}`])]
+    const estado = await correr(
+      ruta,
+      ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all', '--', ...suyas.map(literal)],
+      false,
+    )
+    if (estado.codigo !== 0) return asi('esperar', motivoAlGuardar(estado.error))
+    const archivos = estado.texto
+      .split('\0')
+      .filter((l) => l.length > 3)
+      .map((l) => l.slice(3))
+    if (archivos.length === 0) return asi('nada')
+    // Sin rama (un rebase a medias) o con un merge sin terminar, el commit quedaría en cualquier lado.
+    const rama = (await correr(ruta, ['branch', '--show-current'], false)).texto.trim()
+    if (!rama || (await juntandoAMedias(ruta)))
+      return asi('esperar', 'El proyecto tiene algo de git a medias.')
+    if (archivos.includes(TRABAJO)) {
+      const antes = await correr(ruta, ['show', `HEAD:${TRABAJO}`], false)
+      const ahora = (await leerSiExiste(ruta, TRABAJO))?.texto ?? ''
+      if (!soloCambian(antes.codigo === 0 ? antes.texto : '', ahora, codigos)) {
+        return asi('esperar', `${TRABAJO} tiene además cambios de otro sin guardar.`)
+      }
+    }
+    const add = await correr(ruta, ['add', '--', ...archivos.map(literal)], false)
+    if (add.codigo !== 0) return asi('esperar', motivoAlGuardar(add.error))
+    const mensaje = mensajeDeIdeas(codigos)
+    // Con las rutas, el commit lleva solo esas: lo que estaba preparado de otra cosa sigue preparado.
+    const c = await correr(
+      ruta,
+      ['commit', '--quiet', '--no-edit', '-m', mensaje, '--', ...archivos.map(literal)],
+      false,
+    )
+    if (c.codigo !== 0) return asi('esperar', motivoAlGuardar(`${c.error}\n${c.texto}`))
+    return { resultado: 'guardado', motivo: null, mensaje }
+  } catch (e) {
+    if (e instanceof SinPrograma) return asi('sin-git')
+    return asi('esperar', e instanceof Error ? e.message : String(e))
+  }
+}
+
+/** Lo que falta guardar de cada proyecto (carpeta → sus `T-n`), en un archivo de los datos de Iridium. */
+export function memoriaDeSubida(archivo: string) {
+  return {
+    leer: async (): Promise<Record<string, string[]>> =>
+      (await leerDatos(archivo, (t) => {
+        const d = JSON.parse(t) as unknown
+        if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('no es un objeto')
+        return Object.fromEntries(
+          Object.entries(d).flatMap(([ruta, xs]) =>
+            Array.isArray(xs) ? [[ruta, xs.filter((x) => typeof x === 'string' && /^T-\d+$/.test(x))]] : [],
+          ),
+        )
+      })) ?? {},
+    guardar: async (d: Record<string, string[]>): Promise<void> => {
+      await mkdir(dirname(archivo), { recursive: true })
+      await escribirAtomico(archivo, `${JSON.stringify(d, null, 2)}\n`)
+    },
   }
 }

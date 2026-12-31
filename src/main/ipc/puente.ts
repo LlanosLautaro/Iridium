@@ -159,7 +159,7 @@ import { leerParaRepartir } from '../app/repartir'
 import { Comentarios } from '../app/revision/comentarios'
 import { VigiaSincronia } from '../app/sincronia'
 import { leerSeccionSkills, proyectosConFramework, skillsDelProyecto } from '../app/skills'
-import { SubidaDeRespuestas } from '../app/subida'
+import { JUNTAR_IDEAS_MS, SubidaDeRespuestas } from '../app/subida'
 import {
   appsAndroid,
   dejarDeMandar,
@@ -300,8 +300,10 @@ import {
   borrarGuardado,
   choquesConLaNube,
   descartarArchivo,
+  guardarIdeas,
   guardarYSubir,
   juntarEligiendo,
+  memoriaDeSubida,
   quedarmeConElRemoto,
   recuperarGuardado,
   sincronizar,
@@ -548,6 +550,8 @@ export interface Servicios {
   numeros?: { carpeta: string; herramientas: string }
   /** Quién pidió cada pedido que llegó al proyecto de Iridium (D-378), para «Pedido de …» en sus Ideas. */
   nombresPedidos?: NombresDePedidos
+  /** Lo que Iridium escribió en las ideas y falta guardar en git (T-435), por si se cierra antes. */
+  archivoIdeasPorGuardar?: string
   /** En paralelo (D-254 › 1): la carpeta de datos donde van `copias.json` y `copias/`. Sin esto, no hay copias. */
   copias?: string
   /** Solo pruebas (`IRIDIUM_APAGAR_SEG`): la cuenta antes de apagar (y de cerrar, T-186), en vez de un minuto. */
@@ -601,6 +605,8 @@ export interface Puente {
   comentarPlugins: ComentarPlugins | null
   /** La carpeta Ideas, adonde el conector deja los pedidos a Iridium (D-374); null si no se conoce todavía. */
   carpetaIdeas(): Promise<string | null>
+  /** Iridium escribió ese `T-n` en las ideas de ese proyecto: se guarda solo en git (T-435). */
+  guardarIdea(this: void, carpeta: string, codigo: string): void
   /** De dónde se lee la biblioteca (D-429): la carpeta Biblioteca o, si no la hay, la que trae la app. */
   carpetaBiblioteca(): Promise<string>
   /** Lo que suma o corrige una IA en la Biblioteca, desde la conversación de cualquier carpeta (E-83, D-435). */
@@ -1598,6 +1604,35 @@ export function registrarPuente(s: Servicios): Puente {
     },
   })
 
+  // Lo que Iridium escribe en las ideas de un proyecto (un pedido, una idea, aprobar, comentar) también queda solo en git
+  // (T-435): suelto en `trabajo.md`, frena lo que juntan los encargos. Lo sube la sincronización sola.
+  const ideasPorGuardar = new SubidaDeRespuestas(
+    {
+      nombre: 'Guardar ideas',
+      subir: guardarIdeas,
+      ocupado: async (ruta) =>
+        enMarchaEn(ruta) ||
+        encargos?.tomada(ruta) === true ||
+        !!armados?.armando(ruta) ||
+        (await conversaciones.usadaAfuera(ruta)),
+      registrar: (t) => s.registro.escribir(t),
+      enFila: (ruta, f) => (paralelo ? paralelo.sinCruzarse(ruta, f) : f()),
+      alSubir: (ruta) => {
+        armados?.alTerminarTurno(ruta)
+        void s.config.leer().then((cf) => {
+          if (!cf.sincroniaApagada.some((r) => mismaRuta(r, ruta))) void sincronia.mirarYa(ruta)
+        })
+      },
+      ...(s.archivoIdeasPorGuardar ? { memoria: memoriaDeSubida(s.archivoIdeasPorGuardar) } : {}),
+    },
+    JUNTAR_IDEAS_MS,
+  )
+  /** Con la ruta como la nombra la lista: el pedido llega con la de la carpeta del código. */
+  const ideaAGit = (carpeta: string, codigo: string) => {
+    const lista = ultimaLista?.tipo === 'lista' ? ultimaLista.proyectos : []
+    ideasPorGuardar.anotar(lista.find((p) => mismaRuta(p.ruta, carpeta))?.ruta ?? normalize(carpeta), codigo)
+  }
+
   /** Lo que la ventana mandó a guardar y todavía se está escribiendo: al cerrar se espera (D-060). */
   const enCurso = new Set<Promise<unknown>>()
   const guardando = <T>(f: () => Promise<T>): Promise<T> => {
@@ -1725,6 +1760,7 @@ export function registrarPuente(s: Servicios): Puente {
         void avance.alTerminarUna()
         armados?.alTerminarTurno(c.ruta)
         subidas.reintentar(c.ruta)
+        ideasPorGuardar.reintentar(c.ruta)
         subirSola(c.ruta)
         // Los commits que hizo la IA suben solos (D-222): se mira ya, sin esperar la vuelta de cinco minutos.
         void s.config.leer().then((cf) => {
@@ -1962,6 +1998,7 @@ export function registrarPuente(s: Servicios): Puente {
         datos: s.copias,
         trabajando: enMarchaEn,
         tomada: (ruta) => encargos?.tomada(ruta) === true,
+        guardarLoEscrito: (ruta) => ideasPorGuardar.sinEsperar(ruta),
         ...(process.env.IRIDIUM_TOPE_PAPELERA
           ? { topePapelera: Number(process.env.IRIDIUM_TOPE_PAPELERA) }
           : {}),
@@ -2066,6 +2103,7 @@ export function registrarPuente(s: Servicios): Puente {
           alSoltar: (ruta) => {
             armados?.alTerminarTurno(ruta)
             subidas.reintentar(ruta)
+            ideasPorGuardar.reintentar(ruta)
             void s.config.leer().then((cf) => {
               if (!cf.sincroniaApagada.includes(ruta)) void sincronia.mirarYa(ruta)
             })
@@ -3826,7 +3864,7 @@ export function registrarPuente(s: Servicios): Puente {
     cerrarIdeas: async (fuente, codigos) => {
       const ideas = enDisco.rutas.ideas
       if (fuente.proyecto)
-        await cerrarMudados(lugarDeProyecto(join(raizActual, fuente.proyecto.carpeta)), codigos)
+        await cerrarMudados(conGit(lugarDeProyecto(join(raizActual, fuente.proyecto.carpeta))), codigos)
       else if (ideas) await cerrarMudados(lugarDeSueltas(ideas), codigos)
     },
     titulo: async (url) => {
@@ -3842,6 +3880,11 @@ export function registrarPuente(s: Servicios): Puente {
     registrar: (t) => s.registro.escribir(t),
   })
   // Ideas y Enlaces (EN-I3, D-377): lo pegado en Ideas se guarda en Enlaces y «Para revisar» se lee de ahí.
+  /** Un lugar de un proyecto, que guarda solo en git lo que se escribe en él (T-435). */
+  const conGit = (l: LugarIdeas): LugarIdeas => ({
+    ...l,
+    alEscribir: (codigo) => ideaAGit(l.carpeta, codigo),
+  })
   /** La carpeta de un lugar de ideas como la nombra Enlaces; null, las sueltas; undefined si no es un proyecto. */
   const carpetaEnEnlaces = async (l: string | LugarIdeas): Promise<string | null | undefined> => {
     const ruta = typeof l === 'string' ? l : l.carpeta
@@ -3944,7 +3987,10 @@ export function registrarPuente(s: Servicios): Puente {
     const ruta = await proyecto(dato)
     if (ruta === enDisco.rutas.ideas) return lugarDeSueltas(ruta)
     const numeros = s.numeros?.carpeta
-    return numeros ? { ...lugarDeProyecto(ruta), numerar: () => darNumero(numeros, ruta, 'T') } : ruta
+    return conGit({
+      ...lugarDeProyecto(ruta),
+      ...(numeros ? { numerar: () => darNumero(numeros, ruta, 'T') } : {}),
+    })
   }
   ipcMain.handle(CANALES.ideasProyecto, async (_, ruta: unknown) =>
     ideasConEnlaces(await lugar(ruta), s.nombresPedidos),
@@ -4392,7 +4438,13 @@ export function registrarPuente(s: Servicios): Puente {
       // Lo último que manda la ventana al cerrarse llega un instante después: se le da ese momento.
       await new Promise((r) => setTimeout(r, 150))
       await Promise.race([
-        Promise.all([...enCurso, subidas.subirTodo(), enlaces.guardarYa(), encargos?.guardarYa()]),
+        Promise.all([
+          ...enCurso,
+          subidas.subirTodo(),
+          ideasPorGuardar.subirTodo(),
+          enlaces.guardarYa(),
+          encargos?.guardarYa(),
+        ]),
         new Promise((r) => setTimeout(r, 3000)),
       ])
     },
@@ -4432,6 +4484,7 @@ export function registrarPuente(s: Servicios): Puente {
       await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])
       return enDisco.rutas.ideas
     },
+    guardarIdea: ideaAGit,
     async informeParaIa(carpeta, args) {
       await paraleloListo
       const ruta = normalize(carpeta)
@@ -4486,6 +4539,7 @@ export function registrarPuente(s: Servicios): Puente {
       armados?.cerrar()
       sincronia.cerrar()
       subidas.cerrar()
+      ideasPorGuardar.cerrar()
       uso.cerrar()
       conversaciones.cerrarTodo()
       anfitrion?.cerrarTodo()
