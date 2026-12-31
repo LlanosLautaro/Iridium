@@ -42,6 +42,7 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - [-] La lista de UI/UX, apoyada en el design system y en las referencias de Diseño
 - [-] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista
 - [ ] El teléfono emulado para probar las apps de Android de tus otros proyectos (T-323, mediano, sola)
+- [ ] Que los guiones y las pruebas que abren Iridium lo cierren siempre y tengan un tope de tiempo (T-432, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

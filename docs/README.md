@@ -2,7 +2,7 @@
 
 Esta carpeta documenta el desarrollo de la app hito por hito. Es documentación viva: se actualiza cuando cambia algo.
 
-**Framework:** 2026-12-29 · Un plugin se abre en lo que nombra la IA
+**Framework:** 2026-12-31 · Un plugin se entera de que su sección se ocultó
 
 ## Por dónde empezar
 1. `estado.md` — en qué hito está el proyecto y qué sigue.
