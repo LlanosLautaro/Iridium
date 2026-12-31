@@ -2236,6 +2236,7 @@ Hecho el 2026-12-31: al abrir una conversación guardada, el evaluador que traba
 ## T-406 — Lo hablado antes del resumen se pierde
 Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: T-405
 Al reabrir algunas conversaciones que Claude Code resumió, se ve solo desde el resumen: lo de antes no aparece, aunque está guardado. Pasa cuando al resumir conserva el último mensaje de la IA: `antesDelResumen` (`src/main/motor/sdk.ts`) se encuentra con ese, que ya está en el historial, y deja de buscar hacia atrás. Visto en dos conversaciones reales (E-168). El arreglo: seguir de largo por los que ya están, con una prueba en `tests/t309-resumir.test.ts`.
+
 ## T-407 — La papelera llena se vacía sola
 Estado: hecho · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes
 Hecho el 2026-12-31: cuando falta lugar, Iridium borra solo las copias más viejas, las que hagan falta, y el encargo sigue sin esperarte. Nunca borra solas las 3 últimas de cada proyecto ni las de encargos abiertos (D-459). Frentes › Ahora dice qué borró, cuándo y cuánto liberó. Si ni así alcanza, te avisa con cuántos encargos están frenados, y figuran así. Llega con la próxima versión. Informe: `evidencia/T-407.md`.
