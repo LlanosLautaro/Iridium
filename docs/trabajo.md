@@ -2349,3 +2349,7 @@ Correr git está hecho en 9 archivos, y los que leen (`git.ts`, `sin-armar.ts`, 
 ## T-428 — Las fechas se escriben igual en todos lados
 Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
 Los nombres de los meses están escritos en 9 archivos y «hoy, ayer, 5 nov» se arma aparte en unas siete funciones, con diferencias que se ven: «sep» en el celular y en Diseño y «sept» en el resto, «hoy 14:32» en la Revisión y «hoy a las 14:32» en el resto. Llevarlas a `src/compartido/fechas.ts`, que ya usan la PC y el celular; lo mismo con el día en `AAAA-MM-DD` (a mano en 14, con `diaDe` ya hecho) y la duración corta (3). El tamaño de un archivo («3 MB»), hecho en 7, queda en `tamanoLegible` (`src/compartido/tamanos.ts`). De paso, `infra/diseno/papelera.ts:161` usa la hora universal y puede decir el día siguiente: comprobarlo. Los lugares, en `modulos/pulido/auditoria.md` › Lo repetido, 6.
+
+## T-429 — Un encargo abierto no llena la papelera solo
+Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-459
+El usuario avisó el 2026-12-31 que la papelera se llenó otra vez y que nadie avisa. Un juego estuvo parado de 02:26 a 08:48 con la versión vieja y siguió solo con la 1.20.126, que trae T-407. Queda un hueco: las copias de un encargo abierto no se borran nunca solas, y las nueve de E-134 ocupan unos 11,6 de los 20 GB. Cada vez que vuelve a empaquetar el juego puede sumar 3,5 GB. Falta que las intermedias de un encargo abierto se puedan borrar, y comprobar que el aviso llega.
