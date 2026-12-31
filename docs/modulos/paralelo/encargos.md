@@ -106,6 +106,7 @@ Copia a un nombre provisorio al lado, comprueba la huella y recién ahí lo camb
 - Un encargo que se corta conserva la carpeta, y el motor solo si el programa sigue abierto. El chat del proyecto también puede pedir la carpeta para construir él, y usar `correr` mientras la tiene.
 - **Una carpeta nunca queda sin salida.** Si el encargo se cancela o se frena dos veces, el turno pasa al chat del proyecto, que ordena y lo suelta. Si lo detuviste tú, queda retenido hasta que le escribas o lo canceles; el chat del proyecto también lo puede tomar si se lo pides.
 - **`correr` con el turno ocupado** guarda la orden y contesta que espera. Cuando toca, Iridium la lanza y despierta al frente al terminar.
+- **Lo que se cuelga no frena la fila (T-408, D-462).** Avanza lo que escribe en su salida o cambia un archivo de su carpeta. Unas pruebas que pasan 20 minutos sin nada de eso se cortan con todo lo que abrieron, su turno pasa al que sigue, a su IA se le dice por qué con lo último que escribió y a ti te llega un aviso. Ante la duda (sus procesos se mueven, o escribe y no termina) primero se avisa. Lo que corre con el motor nunca se corta: se avisa. La segunda vez que se cuelga, el encargo queda frenado.
 
 ### Cuando la IA termina de responder
 | Cómo terminó | Qué pasa |
@@ -145,7 +146,7 @@ En el conector que ya tienen todas las conversaciones; Iridium sabe quién llama
 | `frentes_ver` | El chat del proyecto | Los encargos, qué espera cada uno, los turnos y los últimos resúmenes |
 | `encargo` | El chat del proyecto | Dejar, cambiar o cancelar uno. Rechaza el incompleto y dice qué falta |
 | `turno` | Los dos | Pedir o soltar la carpeta, sola o con el motor |
-| `correr` | Quien tiene el encargo o la carpeta | Lanzar un programa con el turno del motor o el de pruebas; con `carpeta: true`, el frente recibe la carpeta solo para esa orden y se suelta sola (D-432) |
+| `correr` | Quien tiene el encargo o la carpeta | Lanzar un programa con el turno del motor o el de pruebas; con `carpeta: true`, el frente recibe la carpeta solo para esa orden y se suelta sola (D-432). Con `minutos`, cuánto puede tardar algo largo a propósito (D-462) |
 | `encargo_cerrar` | El frente | Qué quedó, el informe del evaluador o por qué no lleva, lo corregido sin volver a mirar, lo que no anduvo, lo que falta y lo que le toca al chat del proyecto (D-423) |
 
 Las notas entre frentes y pausar uno llegan con la etapa 4.
