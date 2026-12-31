@@ -2333,7 +2333,7 @@ Dos canales sin nadie que los llame, cuatro clases de estilo y doce declaracione
 
 ## T-425 — Las funciones chicas, en un solo lugar
 Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
-Contar en singular o plural está escrito 7 veces, quitar acentos 18, la mayúscula inicial unas 20, y la cuenta atrás del código del celular, 2. Llevarlas a `src/compartido/texto.ts`; la cuenta atrás, a `src/renderer/ui/tiempo.ts`. Los lugares, en `modulos/pulido/auditoria.md` › Lo repetido, 5. Quitar acentos no es igual en todos: unos además recortan o sacan símbolos, y eso se conserva.
+Contar en singular o plural está escrito 7 veces, quitar acentos 18, la mayúscula inicial unas 20, la cuenta atrás, 3, y leer un archivo si existe, 5. Llevarlas a `src/compartido/texto.ts`; la cuenta atrás, a `src/renderer/ui/tiempo.ts`. Los lugares, en `modulos/pulido/auditoria.md` › Lo repetido, 5. Quitar acentos no es igual en todos: unos además recortan o sacan símbolos, y eso se conserva.
 
 ## T-426 — Un índice de piezas y su aviso
 Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
@@ -2345,4 +2345,4 @@ Correr git está hecho en 9 archivos, y los que leen (`git.ts`, `sin-armar.ts`, 
 
 ## T-428 — Las fechas se escriben igual en todos lados
 Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
-Los nombres de los meses están escritos en 9 archivos y «hoy, ayer, 5 nov» se arma aparte en unas siete funciones, con diferencias que se ven: «sep» en el celular y «sept» en la PC, «hoy 14:32» en la Revisión y «hoy a las 14:32» en el resto. Llevarlas a `src/compartido/fechas.ts`, que ya usan la PC y el celular; lo mismo con el tamaño de un archivo («3 MB»), hecho en 5 lugares, a `src/compartido/texto.ts`. Los lugares, en `modulos/pulido/auditoria.md` › Lo repetido, 6.
+Los nombres de los meses están escritos en 9 archivos y «hoy, ayer, 5 nov» se arma aparte en unas siete funciones, con diferencias que se ven: «sep» en el celular y en Diseño y «sept» en el resto, «hoy 14:32» en la Revisión y «hoy a las 14:32» en el resto. Llevarlas a `src/compartido/fechas.ts`, que ya usan la PC y el celular; lo mismo con el día en `AAAA-MM-DD` (a mano en 14, con `diaDe` ya hecho) y la duración corta (3). El tamaño de un archivo («3 MB»), hecho en 7, queda en `tamanoLegible` (`src/compartido/tamanos.ts`). De paso, `infra/diseno/papelera.ts:161` usa la hora universal y puede decir el día siguiente: comprobarlo. Los lugares, en `modulos/pulido/auditoria.md` › Lo repetido, 6.

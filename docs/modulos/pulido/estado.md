@@ -70,6 +70,8 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 6. Arriba de todo está lo más importante, en palabras del usuario, y la tabla va ordenada por lo que gana él contra el riesgo y el tamaño.
 7. `revisar_formatos` no da avisos, y el código de la app y sus dependencias quedan como estaban.
 
+**Informe del evaluador:** `docs/evidencia/E-163.md`. Dos vueltas: 6 de 7 andan. El 1 terminó fallando por dos cuentas cortas (tamaños y fechas), que se corrigieron después sin otra mirada. La primera encontró que faltaban las fechas (T-428).
+
 ### T-402: un solo visor para ver en grande — 2026-12-30 (E-162)
 **Criterios, escritos antes de construir:**
 1. Un clic abre la imagen en el mismo visor desde cada lugar: un documento de Docs, el chat (lo que nombra la IA, y la foto adjunta antes y después de mandarla), la Bandeja (la imagen que cita una pregunta y la pegada en una respuesta), Ideas (la pegada en el campo y la de la nota), Archivos, la Tienda, la vista previa de Publicar en la tienda y el detalle de un comentario de la Revisión.

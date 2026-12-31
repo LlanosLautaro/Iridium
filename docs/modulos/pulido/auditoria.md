@@ -92,14 +92,17 @@ Las rutas sin más son de `src/renderer/`; las secciones, de `src/renderer/secci
 | «1 archivo / 3 archivos» (`plural`) | 7: `Conversacion.tsx:635`, `ElegirArchivos.tsx:11`, `Git.tsx:46`, `GuardadoAparte.tsx:9`, `QuedarmeConLaNube.tsx:8`, `src/compartido/sincronia.ts:8`, `movil/src/pantallas/Conversacion.tsx:73` | una en `src/compartido/texto.ts` |
 | Quitar acentos | 18, casi todos en `src/main/core` y `src/compartido` (`plano` de `enlaces.ts:301` es el más completo). Unos además recortan o sacan símbolos: eso se conserva | `plano` |
 | Mayúscula inicial | unos 20, siete de ellos funciones con nombre (`Biblioteca.tsx:285`, `biblioteca/Publicar.tsx:122`, `Versiones.tsx:23`, `Conversacion.tsx:131`, `src/compartido/biblioteca.ts:328`, `src/compartido/novedades.ts:80`, `movil/src/pantallas/AvanceSolo.tsx:12`) | una en `texto.ts` |
-| Cuenta atrás de un código | 2 iguales: `marco/ajustes/BajarLaApp.tsx:12` y `Celular.tsx:15` | una en `ui/tiempo.ts` |
+| Cuenta atrás de un código | 3: `marco/ajustes/BajarLaApp.tsx:12`, `Celular.tsx:15` y `cuentaRegresiva` en `marco/Avisos.tsx:471` | una en `ui/tiempo.ts` |
+| Leer un archivo si existe (`textoSiExiste`) y saber si existe (`existe`) | 5 y 5, en `src/main` | una de cada una en `src/main/infra` |
 
 ### 6. Fechas y tamaños (T-428)
 **Los meses, en 9 archivos:** en `src/compartido/`, `biblioteca.ts:258` y `:400`, `captura-juego.ts:36`, `enlaces.ts:453`, `fechas.ts:23` y `tienda.ts:90`; en la ventana, `proyecto/Revision.tsx:25` y `ui/tiempo.ts:6`; en `movil/src/pantallas/`, `Diseno.tsx:10` e `Ideas.tsx:29`.
-**«Hoy, ayer, 5 nov», aparte en:** `diaCorto` (dos con el mismo nombre: `src/compartido/fechas.ts:34` y `captura-juego.ts:39`), `cuandoCambio` (`src/compartido/biblioteca.ts:241`), `fechaCorta` (`src/compartido/enlaces.ts:470` y `Conversacion.tsx:122`), `fechaComentario` (`Revision.tsx:28`), `cuandoFue` (`ui/tiempo.ts:25`) y `dia` (`movil/src/pantallas/Ideas.tsx:32`).
-**En qué se diferencian:** «sep» o «sept»; «hoy 14:32», «hoy, 9:02» u «hoy a las 09:50». **¿Tiene motivo?** Que unas lleven la hora y otras no, sí. La forma, no.
-**El tamaño de un archivo («3 MB»), en 5:** `Archivos.tsx:175`, `ui/Visor.tsx:52`, `marco/ajustes/BajarLaApp.tsx:19` (cuenta de a 1.000 y no de a 1.024), `src/compartido/tienda.ts:120` y `movil/src/apps.ts:23`.
-**Cuál queda:** `src/compartido/fechas.ts`, que ya usan la PC y el celular; el tamaño, en `src/compartido/texto.ts`.
+**«Hoy, ayer, 5 nov», aparte en:** `diaCorto` (dos con el mismo nombre: `src/compartido/fechas.ts:34` y `captura-juego.ts:39`), `cuandoCambio` (`src/compartido/biblioteca.ts:241`), `fechaCorta` (`src/compartido/enlaces.ts:470` y `Conversacion.tsx:122`), `fechaComentario` (`Revision.tsx:28`), `cuandoFue` (`ui/tiempo.ts:25`), `nombreDelDia` (`src/compartido/notas.ts:205`) y, en el celular, `dia` (`movil/src/pantallas/Ideas.tsx:32`) y `horaDe` (`movil/src/celular.ts:16`).
+**En qué se diferencian:** «sep» (el celular y una de Diseño) o «sept»; «hoy 14:32», «hoy, 9:02» u «hoy a las 09:50». **¿Tiene motivo?** Que unas lleven la hora y otras no, sí. La forma, no.
+**El día en `AAAA-MM-DD`, a mano en 14 lugares,** con `diaDe` ya hecho en `src/compartido/notas.ts:199` (la lista, en `docs/evidencia/E-163.md` › Detalle). Uno da otro día: `src/main/infra/diseno/papelera.ts:161` usa la hora universal, así que una maqueta tirada a la noche diría la fecha del día siguiente (leído en el código, sin reproducirlo).
+**Una duración corta («1 h 5 min»), en 3:** `src/compartido/agentes.ts:90`, `src/compartido/encargos-vista.ts:126` y `src/main/core/programas.ts:275`.
+**El tamaño de un archivo («3 MB»), en 7:** `tamanoLegible` (`src/compartido/tamanos.ts:6`, que ya usan cuatro archivos), `src/main/core/papelera.ts:328`, `Archivos.tsx:175`, `ui/Visor.tsx:52`, `marco/ajustes/BajarLaApp.tsx:19` (cuenta de a 1.000 y no de a 1.024), `src/compartido/tienda.ts:120` y `movil/src/apps.ts:23`.
+**Cuál queda:** `src/compartido/fechas.ts`, que ya usan la PC y el celular; el tamaño, `tamanoLegible`.
 
 ### 7. Repetido, pero no conviene tocarlo ahora
 - **Los dos menús** (`ui/Menu.tsx`, `ui/MenuContextual.tsx`): uno sale de un botón y el otro del clic derecho. Comparten el recorrido con las flechas (15 renglones); juntarlos no te cambia nada.
