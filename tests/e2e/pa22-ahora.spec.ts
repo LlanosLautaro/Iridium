@@ -165,7 +165,7 @@ test('Ahora dice qué trabaja y qué espera; Detener, Que siga y Frenar todo', a
   await expect(ahora).toContainText('Armas · trabaja en su copia')
   await expect(ahora).toContainText('Mapa · espera a que termine «Lo de armas»')
   await expect(ahora.getByText('Turnos')).toHaveCount(0)
-  await expect(win.getByRole('tab', { name: 'Ahora' })).toContainText('1 trabaja · 1 espera')
+  await expect(win.getByRole('tab', { name: 'Ahora' })).toContainText('1 trabaja · 1 por empezar')
   await win.screenshot({ path: 'test-results/pa22-ahora.png' })
 
   // El frente: su encargo, con sus partes, y entero.
@@ -222,12 +222,13 @@ test('con la IA quieta y su programa corriendo, Frentes lo muestra (T-353)', asy
   await irAFrentes(win)
   await win.waitForTimeout(8_000)
   const ahora = win.getByRole('region', { name: 'Ahora' })
-  await expect(ahora).toContainText('Armas · corre sus pruebas: ping -n 40 127.0.0.1')
-  // La orden entera, en los dos lugares que la nombran: el encargo que espera y el turno.
+  await expect(ahora.getByRole('heading', { name: /Corre un programa/ })).toBeVisible()
+  await expect(ahora).toContainText(/Armas · Sus pruebas, hace .*: ping -n 40 127\.0\.0\.1/)
+  // La orden entera, en los dos lugares que la nombran: el encargo que la corre y el turno.
   await expect(ahora.locator('[title="ping -n 40 127.0.0.1"]')).toHaveCount(2)
   await expect(ahora).toContainText('Las pruebas pesadas')
   await expect(
-    win.getByRole('tab', { name: 'Armas', exact: true }).getByTitle('Espera que termine un programa'),
+    win.getByRole('tab', { name: 'Armas', exact: true }).getByTitle(/^Corren sus pruebas hace/),
   ).toBeVisible()
   await win.screenshot({ path: 'test-results/pa22-programa.png' })
   await cerrar(win)

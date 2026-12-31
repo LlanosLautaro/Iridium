@@ -305,8 +305,8 @@ test('el programa de un encargo se ve en la pestaña y en la tarjeta aunque su I
   await expect.poll(trabajan).toEqual(['Lo de armas'])
   await win.waitForTimeout(12_000)
   expect((await guardado()).programas[0]?.termino).toBeUndefined()
-  await expect(win.locator('.proy', { hasText: 'Alfa' })).toContainText('Esperando')
-  await expect(tarjeta).toContainText('Esperando · ping -n 45 127.0.0.1')
+  await expect(win.locator('.proy', { hasText: 'Alfa' })).toContainText('Corren sus pruebas')
+  await expect(tarjeta).toContainText('Corren sus pruebas')
   await win.screenshot({ path: 'test-results/t348-programa.png' })
   await corre
   await expect.poll(trabajan, { timeout: 60_000 }).toEqual([])

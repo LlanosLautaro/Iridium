@@ -135,7 +135,7 @@ test('mientras la IA espera lo que dejó de fondo, otra se lee sin cortarlo y la
   await win.getByRole('button', { name: 'Nueva', exact: true }).click()
   await cuadro.fill('Corré las pruebas de fondo')
   await cuadro.press('Enter')
-  await expect(win.locator('.hilo')).toContainText('Esperando lo que dejó de fondo', { timeout: 30_000 })
+  await expect(win.locator('.hilo')).toContainText('Corre lo que dejó de fondo', { timeout: 30_000 })
 
   // El reloj la abre para leer, como con la IA trabajando: no la elige ni corta lo de fondo.
   await win.getByRole('button', { name: 'Conversaciones anteriores', exact: true }).click()

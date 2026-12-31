@@ -2,7 +2,7 @@
 // reglas, sin disco: lo que muestra Frentes sale de los mismos datos con los que se reparte.
 import { describe, expect, it } from 'vitest'
 import { haceCuanto, ordenCorta, pieDeEncargos } from '../src/compartido/encargos-vista'
-import { resumir, verAhora } from '../src/main/core/ahora'
+import { resumir, sueleTardar, verAhora } from '../src/main/core/ahora'
 import {
   type Borrador,
   cerrar,
@@ -261,6 +261,68 @@ describe('la tarjeta de Inicio', () => {
       '2 h 5 min',
       '1 día',
       '3 días',
+    ])
+  })
+})
+
+describe('lo que dicen las marcas (T-440)', () => {
+  it('cuánto suele tardar una orden: la del medio de las de antes, sin las colgadas ni las de otro proyecto', () => {
+    const corrida = (tardo: number, i: number, mas: object = {}) => ({
+      pid: i,
+      nacio: T0 + i * MIN,
+      hijos: [],
+      orden: 'pnpm e2e',
+      carpeta: P,
+      proyecto: P,
+      encargo: 'E-1',
+      turno: 'pruebas' as const,
+      salida: '',
+      termino: T0 + i * MIN + tardo * MIN,
+      ...mas,
+    })
+    const d = {
+      ...SIN_ENCARGOS,
+      programas: [
+        corrida(8, 1),
+        corrida(30, 2),
+        corrida(7, 3),
+        corrida(90, 4, { colgado: 'sin escribir' }),
+        corrida(50, 5, { proyecto: 'D:/p/Beta' }),
+        corrida(0, 6, { termino: undefined }),
+      ],
+    } as DatosEncargos
+    expect(sueleTardar(d, P, 'pnpm e2e')).toBe(8 * MIN)
+    expect(sueleTardar(d, P, 'pnpm test')).toBeUndefined()
+  })
+
+  it('el lugar en la fila cuenta a los de otros proyectos, por orden de llegada', () => {
+    const B = 'D:/p/Beta'
+    let d = SIN_ENCARGOS
+    for (const [i, [p, f]] of (
+      [
+        [P, 'armas'],
+        [P, 'mapa'],
+        [B, 'sonido'],
+        [P, 'niebla'],
+      ] as const
+    ).entries()) {
+      d = bien(dejar(d, borrador(f, { proyecto: p }), T0 + i))
+      const id = d.encargos.at(-1)?.id as string
+      d = empezo(d, id, { copia: `D:/c/${f}` }, T0 + i)
+      d = bien(pedir(d, { proyecto: p, encargo: id }, ['pruebas'], T0 + MIN + i, 'pnpm e2e'))
+    }
+    // La primera ya tiene las pruebas.
+    const primero = d.encargos[0]
+    d = {
+      ...d,
+      encargos: d.encargos.map((e) => (e === primero ? { ...e, pide: undefined } : e)),
+      turnos: [{ que: 'pruebas', proyecto: P, encargo: primero?.id as string, desde: T0, paso: 'dado' }],
+    } as DatosEncargos
+    const r = resumir(d, [P, B], s(), T0 + 2 * MIN)
+    expect(r.flatMap((x) => x.turnos ?? []).map((t) => [t.frente, t.recurso, t.lugar])).toEqual([
+      ['mapa', 'pruebas', 1],
+      ['niebla', 'pruebas', 3],
+      ['sonido', 'pruebas', 2],
     ])
   })
 })

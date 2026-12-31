@@ -107,7 +107,7 @@ const seguir = (win: Page, ruta: string) =>
   )
 const boton = (win: Page) => win.locator('.trabajando-barra > button')
 
-test('el total, la lista por proyecto y un clic que abre ese chat', async () => {
+test('el total, la lista con su proyecto y un clic que abre ese chat', async () => {
   test.setTimeout(150_000)
   const { win } = await abrir()
   await expect(boton(win)).toHaveCount(0)
@@ -118,7 +118,8 @@ test('el total, la lista por proyecto y un clic que abre ese chat', async () => 
   await boton(win).focus()
   await win.keyboard.press('Enter')
   const menu = win.locator('.trabajando-barra').getByRole('menu')
-  await expect(menu.locator('.titulo-menu')).toHaveText(['Alfa5', 'Beta1'])
+  await expect(menu.locator('.titulo-menu')).toHaveText(['Trabajando6'])
+  await expect(menu.locator('.meta')).toHaveText([...Array(5).fill('Alfa'), 'Beta'])
   await expect(menu.locator('.titulo-fila').first()).toHaveText('Director')
   for (const f of FRENTES) await expect(menu.getByRole('menuitem', { name: f })).toBeVisible()
   // Cada una dice lo mismo que su chat, no un «Trabajando» para todas.
