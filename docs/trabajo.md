@@ -2231,3 +2231,7 @@ Qué tendría que cambiar: que cuando falte lugar, Iridium borre solo las copias
 Propuesta de la IA para que sea seguro: conservar siempre las copias más recientes de cada proyecto y las de encargos abiertos, y dejar dicho en Frentes qué se borró y cuándo. Si aun así no entra, avisar enseguida al usuario, con cuántos encargos están frenados por eso.
 
 También ayudaría que un encargo frenado por la papelera no figure como «trabajando», sino como frenado.
+
+## T-408 — Una corrida de pruebas colgada no frena todo
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30
+El 2026-12-30 una corrida de E-145 retuvo el turno de las pruebas más de diez horas (13:12 a 23:40) y nueve encargos quedaron esperándola como «trabajando», sin aviso. El guion de su evaluador (`tools/salida/ev-app.ts`) abrió la app de prueba por segunda vez, no vio la tarjeta en 60 segundos y no cerró esa segunda app: node la esperó para siempre. La salida no cambió desde las 13:15. Tiene que quedar: que Iridium note una corrida que no avanza (sin salida nueva por mucho tiempo, sin confundirla con una prueba lenta), la corte con todo lo que abrió, libere el turno, se lo diga al encargo y le avise al usuario; y que Frentes muestre desde cuándo corre. Al evaluador, que sus guiones cierren también la app que no terminó de abrir y tengan un tope de tiempo.
