@@ -228,7 +228,9 @@ const alfaDeMuestra = repoModelo(async (alfa) => {
   git(alfa, 'commit', '-m', 'primero')
 })
 
-describe('los encargos andando', { timeout: 60_000 }, () => {
+// Las más largas hacen más de cien pedidos a git, uno detrás de otro, y con otra suite al lado cada uno tarda el triple:
+// el tope es para lo que se cuelga (cada espera de adentro tiene el suyo, más corto).
+describe('los encargos andando', { timeout: 120_000 }, () => {
   let raiz: string
   let m: Mundo
 
@@ -297,7 +299,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect((await pide).texto).toContain('Tienes la carpeta')
   })
 
-  it('dos frentes preparan a la vez y entran de a uno; al cerrar, todo queda junto y sin copias', async () => {
+  it('dos frentes preparan a la vez y entran de a uno, el segundo con lo del primero ya probado', async () => {
     const r1 = await m.usar(m.alfa, 'encargo', pedido('armas'))
     expect(r1).toMatchObject({ ok: true })
     expect(r1.texto).toContain('E-1')
@@ -339,8 +341,21 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect((await m.usar(c2, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
     expect(existsSync(join(m.alfa, 'src/mapa/ruta.txt'))).toBe(true)
 
+    // Con la carpeta en la mano no se cierra.
     expect((await m.usar(c2, 'encargo_cerrar', alCerrar('x'))).ok).toBe(false)
     expect((await m.usar(c2, 'turno', { accion: 'soltar' })).ok).toBe(true)
+  })
+
+  it('al cerrar dos frentes, lo de los dos queda junto, sin copias, y el chat se entera una vez', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await m.usar(m.alfa, 'encargo', pedido('mapa'))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await guardar(c1, 'src/armas/colt.txt', 'colt\n')
+    await guardar(c2, 'src/mapa/ruta.txt', 'ruta\n')
+    expect((await m.usar(c1, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
+    expect((await m.usar(c1, 'turno', { accion: 'soltar' })).ok).toBe(true)
+    // El segundo recibe lo del primero y se le pide probarlo junto antes de cerrar.
+    expect((await m.usar(c2, 'encargo_cerrar', alCerrar('x'))).texto).toContain('Compila y prueba')
     for (const [c, resumen] of [
       [c1, 'Quedó la Colt'],
       [c2, 'Quedó la ruta'],
@@ -355,6 +370,8 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
       },
       { timeout: 20_000, interval: 100 },
     )
+    expect(await readFile(join(m.alfa, 'src/armas/colt.txt'), 'utf8')).toBe('colt\n')
+    expect(await readFile(join(m.alfa, 'src/mapa/ruta.txt'), 'utf8')).toBe('ruta\n')
     expect(m.encargos.tomada(m.alfa)).toBe(false)
     expect(git(m.alfa, 'status', '--porcelain')).toBe('')
     await vi.waitFor(() => expect(git(m.alfa, 'branch', '--list', 'paralelo/*')).toBe(''), 10_000)
@@ -1291,23 +1308,30 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(await readFile(join(m.alfa, 'src/armas/base.txt'), 'utf8')).toBe('de los dos\n')
   })
 
-  it('con códigos que quedarían repetidos, ni la carpeta ni el cierre: los nombra y dice cómo seguir (T-385)', async () => {
-    const items = (...ts: string[]) =>
-      `# Trabajo\n${ts.map((t) => `\n## ${t}\nEstado: pendiente\n`).join('')}`
+  const items = (...ts: string[]) => `# Trabajo\n${ts.map((t) => `\n## ${t}\nEstado: pendiente\n`).join('')}`
+  /** El frente y el proyecto usaron el mismo código, T-2, cada uno por su lado. */
+  const conRepetidos = async () => {
     await guardar(m.alfa, 'docs/trabajo.md', items('T-1 — Una'))
     await m.usar(m.alfa, 'encargo', pedido('armas'))
     const c = await m.copiaDe('E-1')
     await guardar(c, 'docs/trabajo.md', items('T-1 — Una', 'T-2 — Del frente'))
     await guardar(m.alfa, 'docs/trabajo.md', items('T-1 — Una', 'T-2 — Del proyecto'))
+    return c
+  }
+
+  it('con códigos que quedarían repetidos no se da la carpeta: los nombra y dice cómo seguir (T-385)', async () => {
+    const c = await conRepetidos()
     const antes = git(m.alfa, 'rev-parse', 'HEAD')
-    const nombra = async (r: { ok: boolean; texto: string }) => {
-      expect(r.ok).toBe(false)
-      expect(r.texto).toContain('códigos repetidos en `docs/trabajo.md`: T-2.')
-      expect(r.texto).toContain('iridium-numero')
-      expect(git(m.alfa, 'rev-parse', 'HEAD')).toBe(antes)
-      expect((await m.leer()).turnos).toEqual([])
-    }
-    await nombra(await m.usar(c, 'turno', { accion: 'pedir' }))
+    const r = await m.usar(c, 'turno', { accion: 'pedir' })
+    expect(r.ok).toBe(false)
+    expect(r.texto).toContain('códigos repetidos en `docs/trabajo.md`: T-2.')
+    expect(r.texto).toContain('iridium-numero')
+    expect(git(m.alfa, 'rev-parse', 'HEAD')).toBe(antes)
+    expect((await m.leer()).turnos).toEqual([])
+  })
+
+  it('con códigos repetidos y código de los dos lados, ni la carpeta ni el cierre; corregidos, entra (T-385)', async () => {
+    const c = await conRepetidos()
     // Con código de los dos lados se prueba junto antes de entrar: ese aviso también los nombra.
     await guardar(c, 'src/armas/a.txt', 'del frente\n')
     await writeFile(join(m.alfa, 'src-otro.txt'), 'del proyecto\n')

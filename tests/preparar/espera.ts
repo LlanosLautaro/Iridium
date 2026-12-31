@@ -1,0 +1,12 @@
+// T-442: `vi.waitFor` se rinde al segundo si no se le dice otra cosa. Lo que esperan estas pruebas (un guardado, un
+// pedido a git, un proceso que se cierra) tarda más con la PC cargada, y fallaban solas. Termina apenas se cumple, así
+// que esperar más no las hace más lentas: solo tarda más en fallar la que tiene que fallar, y dentro de su tope.
+import { vi } from 'vitest'
+
+const AL_MENOS_MS = 45_000
+const deVitest = vi.waitFor
+
+vi.waitFor = ((hacer, opciones) => {
+  const o = typeof opciones === 'number' ? { timeout: opciones } : { ...opciones }
+  return deVitest(hacer, { ...o, timeout: Math.max(o.timeout ?? 0, AL_MENOS_MS) })
+}) as typeof vi.waitFor

@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => {
       include: velocidad ? lasDeVelocidad() : ['tests/**/*.test.ts'],
       fileParallelism: !velocidad,
       globalSetup: ['tests/preparar/temporal.ts'],
+      setupFiles: ['tests/preparar/espera.ts'],
       // Las que crean repositorios lanzan decenas de procesos de git: con la PC cargada pasan los 5 s de Vitest (T-327).
       testTimeout: 60_000,
       hookTimeout: 60_000,

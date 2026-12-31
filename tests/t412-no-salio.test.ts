@@ -1,7 +1,7 @@
 // T-412 — Una versión de Iridium que no pudo salir a GitHub se avisa: `tools/publicar.ts` deja cómo terminó e Iridium lo
 // dice una vez por versión, sin nombrar nada privado, hasta que una sale.
 import { spawn } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -74,10 +74,13 @@ describe('la vigía', () => {
         version,
         commit: 'abc1234',
         sinGuardar: false,
-        ahora: 500,
         lanzar: async () => {},
       })
-    const escribir = (d: unknown) => writeFile(resultado, JSON.stringify(d))
+    // De una vez, como si ya hubiera terminado: a medio escribir no se lee nada.
+    const escribir = async (d: unknown) => {
+      await writeFile(`${resultado}.nuevo`, JSON.stringify(d))
+      await rename(`${resultado}.nuevo`, resultado)
+    }
     await mandar('1.2.3')
     await escribir(fallo('1.2.3'))
     const nueva = () => new VigiaPublicar({ archivo, resultado, cadaMs: 20 })
