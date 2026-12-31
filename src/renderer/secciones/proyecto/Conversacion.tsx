@@ -85,7 +85,8 @@ import { Mascota, useMascotaElegida } from '../../ui/Mascota'
 import { Menu } from '../../ui/Menu'
 import { Perfil } from '../../ui/Perfil'
 import { cuandoFue, cuandoSera, hora, pc } from '../../ui/tiempo'
-import { type EnVisor, FichaCita, FichasCompositor, FichasEnviadas, Visor } from './Adjuntos'
+import { useVisor } from '../../ui/Visor'
+import { FichaCita, FichasCompositor, FichasEnviadas } from './Adjuntos'
 import { useAhora } from './Ahora'
 import { MedidorContexto, ModeloYEsfuerzo } from './AjustesIa'
 import { ColaDeMensajes } from './Cola'
@@ -975,7 +976,7 @@ function TarjetaComentario({ ruta, com }: { ruta: string; com: MensajeComentario
  * el texto en gris con la línea a la izquierda.
  */
 function CitasEnviadas({ citas, etiquetas }: { citas: string[]; etiquetas: (EtiquetaCita | null)[] }) {
-  const [enVisor, setEnVisor] = useState<EnVisor | null>(null)
+  const [visor, ver] = useVisor()
   if (!citas.length) return null
   const conFicha = citas.some((_, i) => etiquetas[i])
   return (
@@ -992,7 +993,7 @@ function CitasEnviadas({ citas, etiquetas }: { citas: string[]; etiquetas: (Etiq
                   type="button"
                   className="ficha citado"
                   title="Ver lo que le llegó a la IA"
-                  onClick={() => setEnVisor({ tipo: 'texto', texto: c, lineas: lineasDe(c) })}
+                  onClick={() => ver({ tipo: 'texto', texto: c, lineas: lineasDe(c) })}
                 >
                   <Icono nombre={iconoDeCita(e.tipo)} />
                   <span className="nombre-ficha">
@@ -1013,7 +1014,7 @@ function CitasEnviadas({ citas, etiquetas }: { citas: string[]; etiquetas: (Etiq
             </p>
           ),
       )}
-      {enVisor && <Visor que={enVisor} cerrar={() => setEnVisor(null)} />}
+      {visor}
     </>
   )
 }
@@ -1757,7 +1758,7 @@ export function Conversacion({
   )
   /** Una línea arriba del cuadro sobre los adjuntos (los que no entraron, la foto pegada sin fotos en el motor). */
   const [lineaAdjuntos, setLineaAdjuntos] = useState<string | null>(null)
-  const [enVisor, setEnVisor] = useState<EnVisor | null>(null)
+  const [visor, ver] = useVisor()
   const [soltando, setSoltando] = useState(false)
   // La línea de los adjuntos se va al cambiar lo escrito, como la de un comando escondido.
   // biome-ignore lint/correctness/useExhaustiveDependencies: solo cuando cambia lo escrito.
@@ -2396,7 +2397,7 @@ export function Conversacion({
           </button>
         )}
       </div>
-      {!general && !simple && !en && !leyendo && <InformeDeAvance ruta={ruta} ver={setEnVisor} />}
+      {!general && !simple && !en && !leyendo && <InformeDeAvance ruta={ruta} ver={ver} />}
       {en && <AvisoCopia proyecto={p.ruta} carpeta={en} />}
       {leyendo ? (
         <HiloLeido l={leyendo} ruta={ruta} />
@@ -2564,7 +2565,7 @@ export function Conversacion({
           <FichasCompositor
             adjuntos={adjuntos}
             quitar={quitarAdjunto}
-            ver={setEnVisor}
+            ver={ver}
             alNoVa={alNoVa}
             antes={
               <>
@@ -2722,7 +2723,7 @@ export function Conversacion({
       <div className="soltar" aria-hidden="true">
         Suelta para adjuntar
       </div>
-      {enVisor && <Visor que={enVisor} cerrar={() => setEnVisor(null)} />}
+      {visor}
     </>
   )
 }

@@ -132,11 +132,11 @@ test('la lista, la ficha con su versión y las capturas, y una app sin versiones
 
   // La ampliada: ← → pasan, Esc la cierra sin salir de la ficha.
   await capturas.nth(0).click()
-  const grande = win.getByRole('dialog', { name: /Captura 1 de 3 de Alfa/ })
+  const grande = win.getByRole('dialog', { name: 'Captura de Alfa, 1 de 3' })
   await expect(grande).toBeVisible()
   await expect(grande.locator('img')).toBeVisible()
   await win.keyboard.press('ArrowRight')
-  await expect(win.getByRole('dialog', { name: /Captura 2 de 3 de Alfa/ })).toBeVisible()
+  await expect(win.getByRole('dialog', { name: 'Captura de Alfa, 2 de 3' })).toBeVisible()
   await win.screenshot({ path: 'test-results/tienda-captura.png' })
   await win.keyboard.press('Escape')
   await expect(win.getByRole('dialog')).toHaveCount(0)
@@ -421,6 +421,19 @@ test('una captura desde una maqueta de Diseño, y Poner al día desde el … de 
     1440, 900,
   ])
   await expect(ventana.locator('.asi-se-ve .tira-capturas img')).toHaveCount(1)
+  // Se agranda en el visor, encima de la ventana; Esc cierra solo el visor (T-402).
+  const enLaVista = ventana.locator('.asi-se-ve .tira-capturas img')
+  await enLaVista.click()
+  const visor = win.locator('.visor')
+  await expect(visor.locator('img')).toBeVisible()
+  await win.keyboard.press('Tab')
+  await expect(visor.getByRole('button', { name: 'Acercar' })).toBeFocused()
+  await win.waitForTimeout(300)
+  await win.screenshot({ path: 'test-results/t402-publicar.png' })
+  await win.keyboard.press('Escape')
+  await expect(visor).toHaveCount(0)
+  await expect(ventana).toBeVisible()
+  await expect(enLaVista).toBeFocused()
   await expect(ventana.locator('[data-linea="capturas"]')).not.toContainText('sin capturas', {
     timeout: 30_000,
   })

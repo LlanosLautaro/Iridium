@@ -1,8 +1,9 @@
 # Estado del módulo: Compartir
 
 **Tipo:** sección
-**Última actualización:** 2026-11-26
+**Última actualización:** 2026-12-31
 **Nivel de protección:** hereda P2; el repo es público desde el 2026-11-16 (D-132).
+**Toca:** `tools/publicar.ts` · `tools/repaso.ts` · `tools/instalador.ts` · `src/main/core/repaso.ts` · `src/main/infra/publicar-sola.ts` · `src/main/infra/actualizador.ts` · `src/compartido/actualizar.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -38,6 +39,7 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 - [x] Numerar las versiones 1.0.x (T-121, D-182)
 - [x] La lista de cambios de cada versión (T-38, D-192)
 - [x] Tu Iridium instalado como el de la otra PC (CO-I11, D-198; Q-306)
+- [ ] Que las versiones vuelvan a salir a GitHub, y que avise si una no pudo (T-412, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

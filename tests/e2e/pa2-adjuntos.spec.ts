@@ -105,6 +105,35 @@ test.afterEach(async () => {
   for (const c of [raiz, datos, afuera]) await rm(c, { recursive: true, force: true, maxRetries: 5 })
 })
 
+test('con dos fotos, al cerrar el visor el foco queda en la última que se miró, antes y después de mandarlas (T-402)', async () => {
+  const { app, win } = await abrir()
+  await writeFile(join(afuera, 'segunda.png'), PNG)
+  await elegirAl(app, [join(afuera, 'captura-instalador.png'), join(afuera, 'segunda.png')])
+  const cuadro = win.getByLabel('Mensaje para la IA')
+  await cuadro.click()
+  await cuadro.press('Control+u')
+  const compositor = win.locator('.compositor .fichas')
+  await expect(compositor.locator('.ficha.foto img')).toHaveCount(2)
+  const pasarYCerrar = async (fila: typeof compositor) => {
+    await fila.getByRole('button', { name: 'Ver captura-instalador.png' }).click()
+    await expect(win.locator('.visor .pie-visor')).toContainText('1 de 2')
+    await win.keyboard.press('ArrowRight')
+    await expect(win.locator('.visor .pie-visor')).toContainText('segunda.png · 2 de 2')
+    await win.keyboard.press('Escape')
+    await expect(win.locator('.visor')).toHaveCount(0)
+    await expect(fila.getByRole('button', { name: 'Ver segunda.png' })).toBeFocused()
+  }
+  await pasarYCerrar(compositor)
+  await cuadro.fill('Van las dos.')
+  await cuadro.press('Enter')
+  const enviadas = win.locator('.turno.usuario .fichas.enviadas').first()
+  await expect(enviadas.locator('.ficha.foto')).toHaveCount(2)
+  // Con la IA contestando, Iridium no se cierra solo.
+  await expect(win.locator('.hilo .respuesta-ia').last()).toContainText('Vi 2 fotos', { timeout: 10_000 })
+  await pasarYCerrar(enviadas)
+  await app.close()
+})
+
 test('el + › Agregar suma fichas, la foto se ve grande y al mandar quedan en el mensaje (PA-2, PA-5)', async () => {
   const { app, win } = await abrir()
   const cuadro = win.getByLabel('Mensaje para la IA')
