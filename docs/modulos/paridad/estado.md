@@ -1,7 +1,7 @@
 # Estado del módulo: Paridad
 
 **Tipo:** sección
-**Última actualización:** 2026-12-16
+**Última actualización:** 2026-12-31
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/` · `src/main/app/conversacion.ts` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Cola.tsx` · `src/renderer/cola.ts` · `src/main/app/turno-pc.ts` · `src/compartido/turno-pc.ts` · `src/renderer/turno-pc.ts`
 
@@ -46,6 +46,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **/consulta, definida** (2026-12-13, T-120, T-133, D-280; lo tomó el avance solo): `/consulta ¿…?` pregunta algo suelto y `/consulta` solo es una sesión de dudas: la IA recorre las preguntas, las ideas y los frentes, te pregunta en el chat y deja escrito lo resuelto (decisiones, trabajo, pasos con tamaño y `sola`), sin tocar el código; Iridium frena lo que edite fuera de `docs/` y avisa si algo cambió igual. Al terminar, un resumen con cuánto quedó listo para el avance solo. En `definicion.md` › Tercera parte; cuánto dura y el visto bueno, en Q-502.
 **La cuenta de tokens, en vivo** (2026-12-14, T-270, R-205; lo tomó el avance solo): la cuenta de tokens del pie ya no espera al final del turno: aparece con la primera respuesta de la IA y sube con cada una, con Claude y con Codex; al terminar queda la del final con su detalle. Con el Claude de verdad (Haiku) sube en cada paso; en el primer mensaje con un modelo que Iridium todavía no midió tarda unos segundos más. Lo comprobó otra IA con la app (`evidencia/T-270.md`, cinco criterios bien). Se mira en Q-506.
 **El desglose, también en vivo** (2026-12-16, T-280, Q-506; lo tomó el avance solo): tocando la cuenta del pie mientras la IA trabaja, el detalle trae el desglose por partes, aproximado: el del turno anterior, con lo nuevo sumado a «La conversación» y lo libre recalculado, y una nota que lo dice; el exacto llega al terminar. Sin desglose anterior (el primer mensaje de una conversación, Codex) se ve solo el total. Lo comprobó otra IA con la app (`evidencia/T-280.md`, cinco de seis bien en la segunda vuelta). Probado en Q-523 (2026-12-16): anda.
+**El evaluador de fondo ya no queda vacío** (2026-12-31, T-405, R-249, E-168): al reabrir una conversación, un agente que trabajó de fondo muestra lo que hizo, su respuesta y lo que gastó, con sus dos vueltas si la IA lo volvió a llamar; en vivo también queda su respuesta. Claude Code guarda ese final aparte, como mensaje o como adjunto (cerca de uno de cada cuatro): se leen los dos. Lo comprobó otra IA (`evidencia/T-405.md`): cinco de seis bien; el que falla es el de las conversaciones resumidas, que es T-406 y ya pasaba antes.
 
 ## Ruta
 - [x] Elegir qué del chat de Claude entra y cuándo (D-166)
@@ -81,7 +82,8 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [-] La UX y el diseño técnico de /consulta (Q-502: no va; alcanza con pedirle a la IA que no edite, D-362)
 - [-] Construir /consulta, con Claude y con Codex (D-362)
 - [-] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, Q-564)
-- [ ] Que el evaluador que trabajó de fondo no salga vacío al reabrir la conversación (T-405, chico, sola)
+- [x] Que el evaluador que trabajó de fondo no salga vacío al reabrir la conversación (T-405)
+- [ ] Que al reabrir una conversación resumida se vea también lo de antes del resumen (T-406, chico, sola)
 - [ ] La prueba de un mouse propio para la IA, con Claude y con Codex (T-349, mediano, sola)
 - [ ] Usar en un proyecto un conector instalado en la app de Claude, como el de Blender (T-330, mediano, sola)
 
@@ -195,10 +197,18 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **Verificado:** `pnpm test` (1109: 1108 pasan y 1 se salta, como siempre), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (255 pasan, en dos tandas porque la primera se cortó por tiempo; cinco de versión nueva y Actualizar caían por T-137 y quedaron arregladas con las muestras completas; `h8-teclado` › los menús y `or2-ancho`, que fallan a veces con la tanda cargada, pasan solas). El control del framework, sin avisos (marcó Q-291 y Q-292 sin su línea «Procesada»: agregada).
 
 
+**T-405, los criterios** (2026-12-30, E-168; escritos antes de probar el arreglo):
+1. Al reabrir una conversación guardada, un evaluador que trabajó de fondo muestra lo que fue diciendo, sus comandos, su respuesta final y, arriba, cuánto tardó y gastó.
+2. Si la IA lo volvió a llamar, se ven las dos vueltas en orden: lo que hizo y respondió en la primera, y debajo lo que hizo y respondió en la segunda. La primera respuesta no se borra.
+3. Otro subagente que trabajó de fondo (no el evaluador) muestra «Terminó en…», sus pasos y sus tokens, y desplegado, lo que hizo.
+4. Uno de fondo que se cortó a la mitad dice que se detuvo o que no se sabe si terminó; nunca que terminó.
+5. Un evaluador del que no quedó nada guardado lo dice en su burbuja en vez de quedar vacía.
+6. Los que no trabajaron de fondo se ven como antes, en vivo y al reabrir.
+
 ## Preguntas abiertas
 (ninguna)
 
 ## Próximo paso
 La cuenta de tokens en vivo anda (Q-506) y su desglose aproximado también (Q-523). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Ver en vivo lo que la IA produce (T-56) tampoco va (Q-564): alcanza con lo que hay y con T-322. Sin fecha: un comando de una skill con una foto con el real (D-169 › 7).
-Sigue T-405, el evaluador que sale vacío (R-249).
-**Leer antes:** de `trabajo.md`, T-405.
+Sigue T-406: al reabrir algunas conversaciones resumidas no se ve nada de antes del resumen. Pasó en 3 de las 7 reales que miró el evaluador de T-405.
+**Leer antes:** de `trabajo.md`, T-406.

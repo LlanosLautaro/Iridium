@@ -9,6 +9,8 @@ export interface PasoAgente {
    * conversación como la IA. En el motor, en Markdown; en una entrada de la conversación, ya en HTML seguro.
    */
   dice?: string
+  /** Lo que dijo es la respuesta con que cerró una vuelta anterior: la IA lo volvió a llamar y siguió (T-405). */
+  respuesta?: true
 }
 
 /**
@@ -29,6 +31,8 @@ export interface AgenteTrabajo {
   duracionMs: number | null
   /** Si es el evaluador aparte (D-358): va en la conversación con su propia burbuja. */
   evaluador?: DichoEvaluador
+  /** Trabajó de fondo y su final no quedó guardado (T-405): no se sabe si terminó. */
+  sinFinal?: true
 }
 
 /**
@@ -124,7 +128,7 @@ export function lineaDeAgente(a: AgenteTrabajo): string {
           ? [tiempo ? `Falló a los ${tiempo}` : 'Falló']
           : a.estado === 'detenido'
             ? ['Se detuvo', tiempo]
-            : [tiempo]
+            : [a.sinFinal ? 'No se sabe si terminó' : tiempo]
   return [...cabeza, pasos, tokens].filter(Boolean).join(' · ')
 }
 
@@ -134,5 +138,56 @@ export function sumarPasos(a: AgenteTrabajo, nuevos: readonly PasoAgente[]): Age
   const todos = [...a.pasos, ...nuevos]
   const sobran = Math.max(0, todos.length - MAX_PASOS_AGENTE)
   if (sobran === 0) return { ...a, pasos: todos }
-  return { ...a, pasos: todos.slice(sobran), pasosOcultos: (a.pasosOcultos ?? 0) + sobran }
+  // La respuesta de una vuelta anterior no se descarta con los pasos viejos (T-405).
+  const quedan = todos.slice(0, sobran).filter((p) => p.respuesta)
+  return {
+    ...a,
+    pasos: [...quedan, ...todos.slice(sobran)],
+    pasosOcultos: (a.pasosOcultos ?? 0) + sobran - quedan.length,
+  }
+}
+
+/** Lo que gastó un subagente hasta un momento: lo dice Claude Code. */
+export type GastoAgente = Pick<AgenteTrabajo, 'usos' | 'tokens' | 'duracionMs'>
+
+/**
+ * El gasto de un subagente que la IA volvió a llamar (T-405): `antes`, lo que llevaba al terminar la vuelta anterior
+ * (`cuando`), más lo que dice Claude Code ahora. A veces lo dice desde el principio y a veces solo de esta vuelta: una
+ * vuelta no puede durar más de lo que pasó desde la anterior, y así se distinguen. Los tokens no se suman: son los que
+ * ocupa su conversación, que ya trae lo de antes.
+ */
+export function gastoConVueltas(
+  antes: (GastoAgente & { cuando: number | null }) | null,
+  ahora: GastoAgente,
+  cuando: number | null,
+): GastoAgente {
+  if (!antes) return ahora
+  const suma = (x: number | null, y: number | null) => (x === null ? y : y === null ? x : x + y)
+  const previo = antes.duracionMs ?? 0
+  const deTodo =
+    antes.cuando !== null && cuando !== null
+      ? (ahora.duracionMs ?? 0) > cuando - antes.cuando + previo / 2
+      : (ahora.duracionMs ?? 0) >= previo && (ahora.usos ?? 0) >= (antes.usos ?? 0)
+  const tokens = Math.max(antes.tokens ?? 0, ahora.tokens ?? 0)
+  return {
+    usos: deTodo ? ahora.usos : suma(antes.usos, ahora.usos),
+    duracionMs: deTodo ? ahora.duracionMs : suma(antes.duracionMs, ahora.duracionMs),
+    tokens: antes.tokens === null && ahora.tokens === null ? null : tokens,
+  }
+}
+
+/** Hasta dónde llega lo que hizo sin lo último que dijo, que es su respuesta y va aparte. */
+export function sinLoUltimoQueDijo(pasos: readonly PasoAgente[]): PasoAgente[] {
+  return pasos.slice(0, pasos.findLastIndex((p) => p.dice === undefined || p.respuesta) + 1)
+}
+
+/** La IA lo volvió a llamar (T-405): la respuesta del evaluador queda en su lugar entre los pasos y sigue debajo. */
+export function cerrarVuelta(a: AgenteTrabajo): AgenteTrabajo {
+  const respuesta = a.evaluador?.respuesta
+  if (!a.evaluador || !respuesta) return a
+  const cierre: PasoAgente = { accion: '', objeto: null, dice: respuesta, respuesta: true }
+  return sumarPasos(
+    { ...a, pasos: sinLoUltimoQueDijo(a.pasos), evaluador: { ...a.evaluador, respuesta: null } },
+    [cierre],
+  )
 }

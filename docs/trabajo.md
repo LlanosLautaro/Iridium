@@ -2230,9 +2230,13 @@ Al prender la sincronización sola de un proyecto (Ajustes › Git) que se miró
 En Q-593 elegiste además una colección de piezas compartida en la Biblioteca, con el modelo 3D que se abre dentro de la pregunta (D-457). La diseña E-161, con maquetas para aprobar.
 
 ## T-405 — El evaluador de fondo no queda vacío
-Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
+Estado: hecho · Frente: Paridad · Fecha: 2026-12-30 · Origen: R-249
 Al abrir una conversación guardada, un subagente que trabajó de fondo (el evaluador casi siempre) sale solo con su nombre: ni lo que dijo, ni sus pasos, ni su respuesta. Claude Code guarda su final en un aviso aparte y no en el resultado de la herramienta, que es lo único que lee Iridium.
+Hecho el 2026-12-31: al abrir una conversación guardada, el evaluador que trabajó de fondo muestra lo que dijo, sus comandos, su respuesta, cuánto tardó y cuánto gastó, y si la IA lo volvió a llamar, las dos vueltas. Los otros agentes de fondo muestran sus pasos y cómo terminaron. El que se cortó dice que se detuvo o que no se sabe, y el que no dejó nada lo dice. En vivo, su respuesta también queda. En algunas conversaciones resumidas todavía no se ve nada de lo anterior al resumen: es T-406. Informe: `evidencia/T-405.md`.
 
+## T-406 — Lo hablado antes del resumen se pierde
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: T-405
+Al reabrir algunas conversaciones que Claude Code resumió, se ve solo desde el resumen: lo de antes no aparece, aunque está guardado. Pasa cuando al resumir conserva el último mensaje de la IA: `antesDelResumen` (`src/main/motor/sdk.ts`) se encuentra con ese, que ya está en el historial, y deja de buscar hacia atrás. Visto en dos conversaciones reales (E-168). El arreglo: seguir de largo por los que ya están, con una prueba en `tests/t309-resumir.test.ts`.
 ## T-407 — La papelera llena se vacía sola
 Estado: hecho · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes
 Hecho el 2026-12-31: cuando falta lugar, Iridium borra solo las copias más viejas, las que hagan falta, y el encargo sigue sin esperarte. Nunca borra solas las 3 últimas de cada proyecto ni las de encargos abiertos (D-459). Frentes › Ahora dice qué borró, cuándo y cuánto liberó. Si ni así alcanza, te avisa con cuántos encargos están frenados, y figuran así. Llega con la próxima versión. Informe: `evidencia/T-407.md`.
