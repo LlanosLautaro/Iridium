@@ -1,7 +1,7 @@
 // Lo que cita una `Q-n` (D-022): códigos que nacen en el proyecto y citas `archivo.md` › Sección, sin repetir.
 import { describe, expect, it } from 'vitest'
 import { citaEntrada, citaPregunta, mensajeConCitas } from '../src/compartido/citas'
-import { citasDe } from '../src/main/core/citas'
+import { citasDe, citasSinSeccion } from '../src/main/core/citas'
 import { construirIndice } from '../src/main/core/visor/codigos'
 
 const DOCS = [
@@ -106,6 +106,93 @@ describe('citasDe', () => {
         ancla: expect.stringContaining('la-marca-de-internet'),
       },
     ])
+  })
+})
+
+describe('un script nombrado (T-400)', () => {
+  const docs = [
+    {
+      ruta: 'docs/scripts.md',
+      texto:
+        '# Scripts\n\n## Jugar el borrador\n**Ejecutar:** `x`\n\n## Jugar\n**Ejecutar:** `y`\n\n## Probar T-12\n**Ejecutar:** `z`\n\n## Jugar en el navegador (para comentar)\n**Ejecutar:** `w`\n',
+    },
+    {
+      ruta: 'docs/plan.md',
+      texto:
+        '# Plan\n\n## Etapa 3. Aguantar la noche\n\n## Etapa 4: uno\n\n## Etapa 4: dos\n\n## Log de pruebas\n\n## Luz (primera)\n',
+    },
+  ]
+  const e = {
+    indice: construirIndice(docs),
+    existe: (r: string) => docs.some((d) => d.ruta === r),
+    desde: 'docs/estado.md',
+    propio: 'Q-1',
+  }
+  const borrador = {
+    tipo: 'seccion',
+    etiqueta: 'scripts.md › Jugar el borrador',
+    ruta: 'docs/scripts.md',
+    ancla: 'jugar-el-borrador',
+  }
+
+  it.each([
+    ['el nombre antes del archivo', 'Corre «Jugar el borrador» (`scripts.md`) y mira.'],
+    ['el nombre antes, con otras palabras', 'Corre "Jugar el borrador", en `docs/scripts.md`.'],
+    ['Scripts › nombre y el archivo', 'Está en Scripts › Jugar el borrador (`docs/scripts.md`).'],
+    ['Scripts › nombre entre comillas', 'Abre Scripts › «Jugar el borrador», sin nada más.'],
+    ['Scripts › nombre y sigue la frase', 'Con Scripts › Jugar el borrador y mira la luz'],
+    ['el archivo y el nombre entre comillas', 'Con `scripts.md` › «Jugar el borrador».'],
+    ['la forma de siempre', 'Con `scripts.md` › Jugar el borrador.'],
+    ['en otras mayúsculas', 'Con `scripts.md` › «jugar EL borrador».'],
+    ['partido en dos renglones', 'Con Scripts › Jugar el\nborrador.'],
+  ])('%s', (_, texto) => {
+    expect(citasDe(texto, e)).toEqual([borrador])
+    expect(citasSinSeccion(texto, e)).toEqual([])
+  })
+
+  it.each([
+    'Vamos a jugar el borrador de la noche.',
+    'Los scripts de jugar el borrador ya están.',
+    'Corre «Jugar el borrador» cuando quieras.',
+  ])('una frase cualquiera no es una cita: %s', (texto) => {
+    expect(citasDe(texto, e)).toEqual([])
+    expect(citasSinSeccion(texto, e)).toEqual([])
+  })
+
+  it.each([
+    ['Scripts › Jugar el borrador viejo.', 'Jugar el borrador viejo'],
+    ['Scripts › «Jugar el borrador viejo».', 'Jugar el borrador viejo'],
+    ['`scripts.md` › Jugar el borrador viejo.', 'Jugar el borrador viejo'],
+    ['`scripts.md` › «Mirar».', 'Mirar'],
+  ])('un nombre parecido no es ese script: %s', (texto, nombre) => {
+    expect(citasDe(texto, e).filter((c) => c.tipo === 'seccion')).toEqual([])
+    expect(citasSinSeccion(texto, e)).toEqual([{ ruta: 'docs/scripts.md', texto: nombre }])
+  })
+
+  it.each([
+    'Con `scripts.md` › Jugar en el navegador.',
+    'Con `scripts.md` › Jugar en el navegador (para comentar) y mira.',
+    'Con Scripts › «Jugar en el navegador».',
+  ])('un script con una aclaración en su título, con ella o sin ella: %s', (texto) => {
+    expect(citasDe(texto, e)).toMatchObject([
+      { tipo: 'seccion', ancla: expect.stringContaining('jugar-en-el-navegador') },
+    ])
+  })
+
+  it('el código dentro del nombre de un script no se cita aparte', () => {
+    expect(citasDe('Scripts › Probar T-12.', e)).toHaveLength(1)
+  })
+
+  it('una sección se cita por el comienzo de su título, si es el de uno solo', () => {
+    expect(citasDe('Ver `plan.md` › Etapa 3 y seguir.', e)).toMatchObject([
+      { tipo: 'seccion', etiqueta: 'plan.md › Etapa 3', ancla: expect.stringContaining('etapa-3') },
+    ])
+    expect(citasDe('Ver `plan.md` › «Etapa 3».', e)).toMatchObject([{ etiqueta: 'plan.md › Etapa 3' }])
+    expect(citasSinSeccion('Ver `plan.md` › Etapa 4.', e)).toEqual([
+      { ruta: 'docs/plan.md', texto: 'Etapa 4' },
+    ])
+    expect(citasSinSeccion('Ver `plan.md` › Etapa 33.', e)).toHaveLength(1)
+    expect(citasDe('Ver `plan.md` › Log.', e)).toMatchObject([{ tipo: 'seccion', etiqueta: 'plan.md › Log' }])
   })
 })
 

@@ -450,7 +450,7 @@ Estado: nueva · Idea: enlace · Enlace: https://github.com/x/y
     const documentos = [
       {
         ruta: 'docs/04-ux.md',
-        texto: '# UX\n\n```\n┌──────┐\n│ ⚙ Ajustes │\n└──────┘\n```\n',
+        texto: '# UX\n\n```\n┌──────┐\n│ ⚙ Ajustes │\n└──────┘\n```\n\n## Pantalla principal\n',
       },
       {
         ruta: 'docs/bien.md',
