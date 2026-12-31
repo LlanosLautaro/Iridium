@@ -102,6 +102,7 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-31, la pestaña del proyecto dice si espera un turno (T-404, E-171; tus R-247 y R-250):** (movido de `estado.md`) también la tarjeta y la barra de abajo, aunque haya preguntas o algo sin ver. Llega con la próxima versión, igual que el visor único (T-402). El celular todavía no lo cuenta (PA-I24).
 **2026-12-31, un solo visor para ver en grande (T-402, E-162, 1.20.0):** (movido de `estado.md`) Docs, la Bandeja, el chat, Ideas, Archivos, la Tienda, Publicar y la Revisión abren las imágenes en el mismo, con zoom, maximizar y ← →. Una prueba avisa si alguien rehace uno propio. Lo último corregido, no perder de vista la imagen al cerrar en una nota larga, lo cuida solo su prueba automática. Llega con la próxima versión.
 **2026-12-31, lo de antes de un resumen se ve al reabrir (T-406, E-172):** (movido de `estado.md`) en orden y una sola vez, con sus evaluadores; se comprobó con copias de 26 conversaciones tuyas. Además, el control avisa si un paréntesis le borra las marcas a un paso, y Frentes muestra su nombre entero (T-398, E-153). Llega con la próxima versión.
 **2026-12-31, unas pruebas colgadas ya no frenan todo (T-408, D-462, E-170):** (movido de `estado.md`) si pasan 20 minutos sin escribir nada, se cortan solas, el turno pasa al que sigue y te llega un aviso; a la segunda vez, el encargo queda frenado. El motor de un juego nunca se corta. Llega con la próxima versión: hasta entonces, una corrida colgada todavía frena la fila.
