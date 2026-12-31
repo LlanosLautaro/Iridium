@@ -465,8 +465,11 @@ async function conPregunta() {
 async function todosEsperan(win: Page, que: string, captura: string) {
   const tarjeta = win.locator('.tarjeta', { hasText: 'Alfa' })
   const proy = win.locator('.proy', { hasText: 'Alfa' })
-  await expect(proy.locator('.senal')).toHaveText('Esperando', { timeout: 40_000 })
-  await expect(proy.locator('.senal')).toHaveAttribute('title', `Espera ${que} (en paralelo: mapa)`)
+  // Al recibir la carpeta, el chat del proyecto trabaja un momento.
+  await expect(proy.locator('.senal')).toHaveAttribute('title', `Espera ${que} (en paralelo: mapa)`, {
+    timeout: 40_000,
+  })
+  await expect(proy.locator('.senal')).toHaveText('Esperando')
   await expect(tarjeta).toContainText(`Esperando · ${que}`)
   // Una sola vez: el pie de los encargos no lo repite.
   await expect(tarjeta).not.toContainText(/encargos? espera/)

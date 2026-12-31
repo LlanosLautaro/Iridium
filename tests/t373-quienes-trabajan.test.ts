@@ -182,7 +182,8 @@ describe('la que solo espera su turno se dice en todos lados (T-404)', () => {
     frente,
     espera,
   })
-  const quieta = ficha(MAPA, { estado: 'terminada', deProyecto: ALFA, frente: 'mapa' })
+  // Al terminar su turno, la ficha ya no dice el frente.
+  const quieta = ficha(MAPA, { estado: 'terminada', deProyecto: ALFA })
   const RECURSOS = [
     ['la carpeta', 'Espera la carpeta: la tiene el chat del proyecto'],
     ['el motor', 'Espera el motor: lo tiene «Lo de armas»'],

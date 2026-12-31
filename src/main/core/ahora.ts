@@ -27,7 +27,6 @@ import {
   queEsperaElChat,
   quienEs,
   type Recurso,
-  SIGUE_YA,
   type Situacion,
   sinPapelera,
   terminado,
@@ -40,6 +39,9 @@ const NOMBRE: Record<Recurso, string> = {
   motor: 'El motor',
   pruebas: 'Las pruebas pesadas',
 }
+
+/** Pidió un turno y ya nada lo traba: se le da en la próxima vuelta. */
+const SIGUE_YA = 'Sigue en un momento'
 
 const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 
