@@ -374,7 +374,7 @@
 | D-462 | 2026-12-30 | agentes | T-408 | Una corrida de pruebas sin nada escrito en 20 minutos se corta; el motor nunca | vigente |
 | D-463 | 2026-12-31 | Biblioteca | PL-I31 | Los estilos de la Biblioteca se mencionan en el chat como referencia, no se piden | vigente |
 | D-459 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
-| D-461 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
+| D-461 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | reemplazada por D-459 (es la misma, anotada dos veces) |
 | D-464 | 2026-12-31 | En paralelo | 10 (T-387) | Entregar una carpeta suma y cambia; se borra solo lo que se nombra, y lo que se arma en el proyecto se dice aparte | vigente |
 | D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 | D-466 | 2026-12-31 | Compartir | T-412 | Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre | vigente |
@@ -8253,7 +8253,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-30
 - **Ámbito:** Frentes
 - **Hito o paso:** 10 (T-407)
-- **Estado:** vigente
+- **Estado:** reemplazada por D-459 (es la misma, anotada dos veces)
 
 **Contexto:** D-409 y D-439 no dejaban borrar nada de menos de una semana. Con copias de seguridad grandes, los 20 GB se llenaron en días: un encargo se frenó, otros diez quedaron detrás y el usuario tenía que borrar 48 copias a mano o esperar cinco días. Pidió que se vacíe sola (T-407).
 
