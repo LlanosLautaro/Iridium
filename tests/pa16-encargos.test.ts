@@ -39,6 +39,8 @@ class Mundo {
   readonly ocupadas = new Set<string>()
   readonly chats = new Map<string, string>()
   readonly avisos: string[] = []
+  /** El programa que Windows no deja cerrar. */
+  noCierra = false
   readonly registro: string[] = []
   readonly corren: ProgramaEnMarcha[][] = []
   readonly programas = new Map<number, EstadoPrograma>()
@@ -136,7 +138,11 @@ class Mundo {
             })
           return this.comoEsta(p.pid)
         },
+        salidaTocada: async (p: Programa) => ({ cuando: p.nacio, tamano: 0 }),
+        ultimoArchivo: async () => ({ archivo: null, entero: true }),
+        finalDe: async () => 'se quedó acá',
         cerrarPrograma: async (p: Programa) => {
+          if (this.noCierra) return this.comoEsta(p.pid)
           this.programas.set(p.pid, { abierto: false, ordenTermino: true, hijos: [], quedan: [] })
           return this.comoEsta(p.pid)
         },
@@ -308,6 +314,103 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(n?.texto).toContain('Quedó la Colt')
     await n?.dicho()
     expect((await m.encargos.novedades(m.alfa))?.texto ?? '').not.toContain('Quedó la Colt')
+  })
+
+  /** Pasa el tiempo y Iridium mira cada tanto, como con el reloj de verdad. */
+  const pasan = async (minutos: number) => {
+    for (let i = 0; i < minutos; i += 2) {
+      m.ahora += 2 * 60_000
+      await m.encargos.mirar()
+    }
+  }
+  const dosConPruebas = async () => {
+    // Los programas de mentira nacen en la hora de mentira.
+    m.ahora = 0
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await m.usar(m.alfa, 'encargo', pedido('mapa'))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await m.usar(c1, 'correr', { orden: 'probar.bat', con: 'pruebas' })
+    expect((await m.usar(c2, 'correr', { orden: 'otra.bat', con: 'pruebas' })).texto).toContain('Todavía no')
+    await m.termina(c1)
+    await m.termina(c2)
+    return [c1, c2] as const
+  }
+  const conPruebas = async () =>
+    (await m.leer()).turnos.filter((t) => t.que === 'pruebas').map((t) => t.encargo)
+
+  it('unas pruebas colgadas se cortan: pasa el que sigue, se le dice por qué y hay un aviso; a la segunda, frenado (T-408)', async () => {
+    const [c1] = await dosConPruebas()
+    await pasan(18)
+    expect(await conPruebas()).toEqual(['E-1'])
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toMatch(
+      /Las pruebas pesadas: E-1 «Lo de armas», corre «probar\.bat» desde hace 1\d min \(/,
+    )
+    expect(m.avisos).toEqual([])
+    await pasan(8)
+    await vi.waitFor(async () => expect(await conPruebas()).toEqual(['E-2']), 10_000)
+    const dicho = await m.mensaje(c1, 2)
+    expect(dicho).toMatch(/Iridium cortó «probar\.bat» por colgado: lleva 2\d min sin escribir nada/)
+    expect(dicho).toContain('se quedó acá')
+    expect(m.avisos).toEqual(['Se cortó una corrida colgada'])
+    expect((await m.usar(c1, 'correr')).texto).toContain('Iridium lo cortó por colgado')
+
+    // La corrige y se cuelga otra vez: no vuelve a empezar solo.
+    m.programas.set(101, { abierto: false, ordenTermino: true, codigo: 0, hijos: [], quedan: [] })
+    await m.encargos.mirar()
+    await m.usar(c1, 'correr', { orden: 'probar.bat', con: 'pruebas' })
+    await m.termina(c1)
+    const antes = m.mensajes(c1).length
+    await pasan(30)
+    const e = await m.encargoDe('E-1')
+    expect([e.estado, e.frenadoPor]).toEqual(['frenado', 'colgado'])
+    expect(await conPruebas()).not.toContain('E-1')
+    expect(m.avisos.at(-1)).toBe('«Lo de armas» se colgó otra vez y quedó frenado')
+    await pasan(30)
+    expect(m.mensajes(c1)).toHaveLength(antes)
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('Sus pruebas se colgaron dos veces')
+  })
+
+  it('unas pruebas ya colgadas al abrir Iridium se cortan también, sin decidir apenas abre (T-408)', async () => {
+    const [c1] = await dosConPruebas()
+    m.encargos.cerrando()
+    // Su conversación ya no está al reabrir: sigue en otra, con el encargo entero y lo que pasó.
+    m.perdidos.add((await m.encargoDe('E-1')).chat as string)
+    m.ahora += 10 * 60 * 60_000
+    await m.abrir()
+    await m.encargos.mirar()
+    expect(await conPruebas()).toEqual(['E-1'])
+    await pasan(14)
+    expect(await conPruebas()).toEqual(['E-2'])
+    expect(m.avisos).toEqual(['Se cortó una corrida colgada'])
+    const dicho = await m.mensaje(c1, 2)
+    expect(dicho).toContain('su conversación se perdió')
+    expect(dicho).toMatch(/Iridium cortó «probar\.bat» por colgado: [\s\S]*se quedó acá/)
+  })
+
+  it('dijo cuánto tarda: no se corta; y si Windows no lo deja cerrar, el turno sigue ocupado y se avisa (T-408)', async () => {
+    const [c1] = await dosConPruebas()
+    expect((await m.usar(c1, 'correr', { minutos: 60 })).texto).toContain('puede tardar 60 min')
+    await pasan(50)
+    expect(await conPruebas()).toEqual(['E-1'])
+    expect(m.avisos).toEqual([])
+    m.noCierra = true
+    await pasan(30)
+    expect(await conPruebas()).toEqual(['E-1'])
+    expect(m.avisos).toEqual(['Unas pruebas pueden estar colgadas'])
+  })
+
+  it('el motor quieto no se corta: se avisa una vez y se le pide a su IA que lo mire (T-408)', async () => {
+    m.ahora = 0
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await m.usar(c, 'correr', { orden: 'motor.exe' })
+    await m.termina(c)
+    await pasan(80)
+    expect(m.programas.get(100)?.abierto).toBe(true)
+    expect(m.avisos).toEqual(['Lo que corre con el motor puede estar colgado'])
+    expect(await m.mensaje(c, 2)).toMatch(
+      /«motor\.exe» puede estar colgado: lleva 4\d min[\s\S]*Sigue abierto/,
+    )
   })
 
   it('la instrucción del chat del proyecto le dice que reparta; la de un frente y la de otro proyecto, no', async () => {

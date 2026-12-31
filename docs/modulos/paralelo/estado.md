@@ -158,7 +158,7 @@
 - [x] Que la papelera llena no frene los encargos, y que se avise (T-382, D-439; desde D-459 además se vacía sola, T-407 del frente Frentes)
 - [x] Pedir el informe de avance con un botón, con lo que pasó desde el último y registrado (T-389, D-441)
 - [x] Que el chat y la mascota digan que esperan un programa que corre (T-391, R-244, R-245, D-445)
-- [ ] Que una corrida de pruebas colgada se corte sola y avise (T-408, mediano, sola)
+- [x] Que una corrida de pruebas colgada se corte sola y avise (T-408, D-462, mediano, sola)
 - [x] Que entregar una carpeta sume archivos y no la reemplace, y poder armar algo directo en el proyecto (T-387, D-464, mediano, sola)
 - [x] Que al juntar una copia no se dupliquen las listas (T-385)
 - [x] Que en las pestañas del chat se vea siempre si trabaja o espera, aunque haya algo sin leer (T-399, chico, sola)
