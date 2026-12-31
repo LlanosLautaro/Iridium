@@ -1,0 +1,28 @@
+{
+ "Nuevo proyecto": {
+  "empiezaEn": "INPUT",
+  "tabSale": "sí, al 3",
+  "clicAfueraCierra": false,
+  "escCierra": true
+ },
+ "Eliminar proyecto": {
+  "empiezaEn": "Cancelar",
+  "tabSale": "sí, al 2",
+  "clicAfueraCierra": false,
+  "escCierra": true
+ },
+ "Descartar archivo": {
+  "empiezaEn": "Cancelar",
+  "tabSale": "sí, al 2",
+  "clicAfueraCierra": false,
+  "escCierra": true
+ },
+ "Publicar en GitHub": {
+  "empiezaEn": "INPUT",
+  "tabSale": "sí, al 3",
+  "clicAfueraCierra": false,
+  "escCierra": true
+ },
+ "Borrar idea": "no se pudo: locator.click: Timeout 30000ms exceeded.",
+ "errorCrudo": "Error invoking remote method 'revision:eliminar': Error: R-1 ya no está"
+}

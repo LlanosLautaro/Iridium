@@ -1,0 +1,17 @@
+{
+ "parte": "bandeja",
+ "fecha": "2026-12-31T10:40:46.919Z",
+ "proyectos": 40,
+ "abrirMs": [
+  453,
+  501,
+  565,
+  406
+ ],
+ "nodos": 3316,
+ "escribirMs": {
+  "mediana": 6,
+  "peor": 18
+ },
+ "error": "page.waitForSelector: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator('.grilla:not(.carga) .tarjeta') to be visible\n\n    at contarDibujos (C:\\Users\\Lautaro\\AppData\\Roaming\\Centro de Desarrollo\\copias\\centro-de-desarrollo-dd7127\\pulido\\docs\\evidencia\\E-163\\medir.ts:189:13)\n    at async file:///C:/Users/Lautaro/AppData/Roaming/Centro%20de%20Desarrollo/copias/centro-de-desarrollo-dd7127/pulido/docs/evidencia/E-163/medir.ts:311:7"
+}

@@ -1,0 +1,49 @@
+{
+ "parte": "memoria",
+ "fecha": "2026-12-31T10:48:49.359Z",
+ "proyectos": 40,
+ "serieCada25": [
+  {
+   "mb": 723,
+   "ventanaMB": 7,
+   "nodos": 1314,
+   "oyentes": 289
+  },
+  {
+   "mb": 1169,
+   "ventanaMB": 23,
+   "nodos": 97651,
+   "oyentes": 8632
+  },
+  {
+   "mb": 1116,
+   "ventanaMB": 33,
+   "nodos": 202582,
+   "oyentes": 17224
+  },
+  {
+   "mb": 1271,
+   "ventanaMB": 43,
+   "nodos": 307483,
+   "oyentes": 25823
+  },
+  {
+   "mb": 1516,
+   "ventanaMB": 53,
+   "nodos": 412374,
+   "oyentes": 34414
+  },
+  {
+   "mb": 1572,
+   "ventanaMB": 63,
+   "nodos": 517269,
+   "oyentes": 43023
+  },
+  {
+   "mb": 1717,
+   "ventanaMB": 73,
+   "nodos": 622170,
+   "oyentes": 51615
+  }
+ ]
+}

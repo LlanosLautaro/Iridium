@@ -1,0 +1,30 @@
+{
+ "parte": "conversacion",
+ "fecha": "2026-12-31T10:44:19.756Z",
+ "proyectos": 40,
+ "con10": {
+  "turnos": 20,
+  "ocupadaPorMensajeMs": 100,
+  "escribirMs": {
+   "mediana": 3,
+   "peor": 9
+  }
+ },
+ "con100": {
+  "turnos": 200,
+  "ocupadaPorMensajeMs": 297,
+  "escribirMs": {
+   "mediana": 5,
+   "peor": 13
+  }
+ },
+ "con250": {
+  "turnos": 500,
+  "ocupadaPorMensajeMs": 609,
+  "escribirMs": {
+   "mediana": 8,
+   "peor": 17
+  }
+ },
+ "error": "page.waitForSelector: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator('.grilla:not(.carga) .tarjeta') to be visible\n\n    at contarDibujos (C:\\Users\\Lautaro\\AppData\\Roaming\\Centro de Desarrollo\\copias\\centro-de-desarrollo-dd7127\\pulido\\docs\\evidencia\\E-163\\medir.ts:189:13)\n    at async file:///C:/Users/Lautaro/AppData/Roaming/Centro%20de%20Desarrollo/copias/centro-de-desarrollo-dd7127/pulido/docs/evidencia/E-163/medir.ts:384:7"
+}
