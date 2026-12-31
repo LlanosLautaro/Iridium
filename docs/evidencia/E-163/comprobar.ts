@@ -117,5 +117,9 @@ try {
 } finally {
   await app.close()
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(resultado, null, 1)}\n`)
-  rmSync(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
+  try {
+    rmSync(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
+  } catch {
+    console.error(`Quedó sin borrar: ${base}`)
+  }
 }

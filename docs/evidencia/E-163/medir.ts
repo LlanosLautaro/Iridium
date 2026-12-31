@@ -85,11 +85,13 @@ const env = {
 } as Record<string, string>
 delete env.ELECTRON_RUN_AS_NODE
 
+let abierta: ElectronApplication | null = null
 async function abrir(): Promise<{ app: ElectronApplication; win: Page; ventana: number; grilla: number }> {
   const t0 = performance.now()
   const app = await electron.launch({ args: ['.'], env })
+  abierta = app
   const win = await app.firstWindow()
-  await win.waitForSelector('#root > *')
+  await win.waitForSelector('#raiz > *, #root > *')
   const ventana = Math.round(performance.now() - t0)
   await win.setViewportSize({ width: 1440, height: 900 })
   await win.waitForSelector('.grilla:not(.carga) .tarjeta', { timeout: 60_000 })
@@ -286,7 +288,7 @@ try {
     anotar('ventanaMs', { veces: ventana, mediana: mediana(ventana.slice(1)) })
     anotar('grillaMs', { veces: grilla, mediana: mediana(grilla.slice(1)) })
     const reg = readFileSync(join(datos, 'registros', `${new Date().toLocaleDateString('sv')}.log`), 'utf8')
-    anotar('registro', reg.split('\n').filter((l) => /Arranque:/.test(l)).slice(-3).map((l) => l.trim()))
+    anotar('registro', reg.split('\n').filter((l) => /Arranque:/.test(l)).map((l) => l.trim()))
   } else {
     const { app, win } = await abrir()
     await esperar(3000)
@@ -428,7 +430,16 @@ try {
     }
     await app.close()
   }
+} catch (e) {
+  resultado.error = String((e as Error).stack ?? e)
+  console.error(resultado.error)
+  process.exitCode = 1
 } finally {
+  await abierta?.close().catch(() => {})
   if (salida) writeFileSync(salida, `${JSON.stringify(resultado, null, 1)}\n`)
-  rmSync(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
+  try {
+    rmSync(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
+  } catch {
+    console.error(`Quedó sin borrar: ${base}`)
+  }
 }
