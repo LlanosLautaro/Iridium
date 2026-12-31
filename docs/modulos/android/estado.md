@@ -442,6 +442,17 @@
 - **Pruebas:** `tests/an1-celular.test.ts` (25, con pedidos reales: sin clave, quitada, sin Tailscale o con otra cuenta, código vencido, gastado o adivinado, otra página, de más, el freno) y `tests/e2e/an1-celular.spec.ts` (2, con la app abierta: sin Tailscale, y emparejar con un pedido real, ver el celular y quitarlo). El QR se leyó con otro lector. Capturas en `test-results/an1-celular-*.png`.
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
+### El celular avisa del archivo que no cuenta — 2026-12-30 (encargo E-146, T-338)
+- **Criterios** (escritos antes de construir):
+  1. Con un archivo de respuesta de otro título, la pregunta en el celular dice que ya tiene un archivo, por qué no cuenta y lo que dice.
+  2. Con uno vacío, lo mismo, y dice que está vacío.
+  3. Escribir la respuesta y tocar Enviar no pisa el archivo, y el celular dice que no se envió.
+  4. «Reemplazar con la mía» guarda la respuesta, y la pregunta queda respondida.
+  5. Si el archivo se borra o pasa a contar con la pregunta abierta, el aviso se va solo y lo escrito no se pierde.
+  6. Una pregunta sin archivo se contesta igual que hoy.
+  7. Una app de antes (0.27.0) no pisa el archivo: la PC no lo guarda y el celular dice por qué.
+  8. Si el archivo aparece después de abrir la pregunta, o mientras la respuesta espera a la PC, tampoco se pisa: al tocarla en la Bandeja se ve el archivo y vuelve lo escrito.
+
 ## Preguntas abiertas
 (ninguna)
 

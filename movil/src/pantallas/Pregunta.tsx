@@ -3,9 +3,11 @@
 // y una nota (cada opción con lo que cambia); las casillas de una prueba con su nota, y Aprobar provisionalmente. El botón de abajo queda fijo. Lo
 // escrito y no mandado se guarda en el celular al volver. Lo que cita y se mira (T-250), entre los detalles y la
 // respuesta: las maquetas con su miniatura, que se abren enteras ahí mismo, y los sitios con su vista previa. La
-// respuesta puede llevar fotos (T-320). Lo que ya comprobó otra IA no se muestra
+// respuesta puede llevar fotos (T-320). Si ya hay un archivo de respuesta que no cuenta (T-338), se muestra con su
+// motivo: Enviar no lo pisa, «Reemplazar con la mía» sí. Lo que ya comprobó otra IA no se muestra
 // (D-356): una prueba con `Comprobado:` trae solo las casillas del usuario.
 import type {
+  ArchivoSinContar,
   BorradorCelular,
   CitadoCelular,
   PreguntaEntera,
@@ -14,6 +16,7 @@ import type {
 import { OTRO, puedeEnviar } from '@iridium/src/compartido/respuestas'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { useEffect, useRef, useState } from 'react'
+import { alLlegar } from '../archivo-respuesta'
 import type { FotoLista } from '../fotos'
 import { guardarBorrador, leerBorrador } from '../guardado'
 import { type ImagenMaqueta, Mini } from './Diseno'
@@ -203,8 +206,50 @@ function LoCitado({
   )
 }
 
+/** El archivo de respuesta que no cuenta (T-338), como el aviso de la PC (T-337). */
+function ArchivoQueNoCuenta({
+  s,
+  noSeEnvio,
+  puede,
+  alReemplazar,
+}: {
+  s: ArchivoSinContar
+  /** Se tocó Enviar: dice que no salió. */
+  noSeEnvio: boolean
+  puede: boolean
+  alReemplazar: () => void
+}) {
+  const aca = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (noSeEnvio) aca.current?.scrollIntoView({ block: 'center' })
+  }, [noSeEnvio])
+  return (
+    <div ref={aca} className="recuadro aviso" role="alert">
+      <Icono nombre="espera" />
+      <div className="cuerpo-recuadro">
+        <strong>Esta pregunta ya tiene un archivo de respuesta</strong>
+        <span>
+          No cuenta como respuesta: {s.porQue}.{s.texto && ' Dice:'}
+        </span>
+        {s.texto && <pre className="archivo-cel">{s.texto}</pre>}
+        {s.cortado && <span>Es largo: lo que sigue, en la PC.</span>}
+        <span>
+          {noSeEnvio && <strong>No se envió. </strong>}
+          Para contestar, escribe tu respuesta y toca «Reemplazar con la mía»: Enviar no lo pisa.
+        </span>
+        <div className="acciones-recuadro">
+          <button type="button" className="boton secundario" disabled={!puede} onClick={alReemplazar}>
+            Reemplazar con la mía
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function Pregunta({
-  q,
+  q: abierta,
+  nueva,
   enEspera,
   sinPc,
   cargando,
@@ -217,14 +262,24 @@ export function Pregunta({
   alFallarImagen,
 }: {
   q: PreguntaEntera
+  /** La misma, como llegó de la PC la última vez: por el archivo que no cuenta (T-338). */
+  nueva: PreguntaEntera | undefined
   /** Ya va una respuesta suya en la cola. */
   enEspera: boolean
   sinPc: number | null
   cargando: boolean
   alVolver: () => void
   alReintentar: () => void
-  /** `sinLasDeAntes`: se quitaron las imágenes que ya tenía la respuesta. */
-  alEnviar: (b: BorradorCelular, provisional: boolean, fotos: FotoLista[], sinLasDeAntes: boolean) => void
+  /**
+   * `q`: la pregunta como se veía al enviar. `sinLasDeAntes`: se quitaron las imágenes que ya tenía la respuesta.
+   * `reemplaza`: pisa el archivo que no cuenta (T-338).
+   */
+  alEnviar: (
+    q: PreguntaEntera,
+    b: BorradorCelular,
+    como: { provisional: boolean; sinLasDeAntes: boolean; reemplaza: boolean },
+    fotos: FotoLista[],
+  ) => void
   /** La miniatura de una maqueta citada, si ya llegó. */
   imagenes: (archivo: string) => ImagenMaqueta
   alVerMaqueta: (archivo: string) => void
@@ -232,7 +287,10 @@ export function Pregunta({
   /** Una imagen citada llegó dañada. */
   alFallarImagen: (archivo: string) => void
 }) {
+  const [q, setQ] = useState(abierta)
   const [b, setB] = useState<BorradorCelular | null>(null)
+  /** Lo que se quiso enviar con un archivo que no cuenta (T-338); al cambiar algo, lo que vale es lo escrito. */
+  const [frenado, setFrenado] = useState<'enviar' | 'provisional' | null>(null)
   const [detalles, setDetalles] = useState(false)
   const clave = `${q.proyecto.id}:${q.codigo}`
   const f = useFotos(`pregunta:${clave}`, 'respuesta')
@@ -254,17 +312,34 @@ export function Pregunta({
     }
   }, [clave])
 
-  const cambiar = (c: Partial<BorradorCelular>) => setB((x) => (x ? { ...x, ...c } : x))
+  // Lo nuevo de la PC cuenta cuando ya se sabe qué había escrito.
+  const cargado = b !== null
+  // biome-ignore lint/correctness/useExhaustiveDependencies: solo al llegar algo de la PC, con lo que se ve en ese momento.
+  useEffect(() => {
+    if (!b) return
+    const escribio = f.fotos.length > 0 || JSON.stringify(b) !== JSON.stringify(inicial(q, null))
+    const queda = alLlegar(q, nueva, escribio)
+    if (queda === q) return
+    setQ(queda)
+    setB(inicial(queda, escribio ? b : null))
+    setFrenado(null)
+  }, [nueva, cargado])
+
+  const cambiar = (c: Partial<BorradorCelular>) => {
+    setFrenado(null)
+    setB((x) => (x ? { ...x, ...c } : x))
+  }
   const esPrueba = q.puntos.length > 0
   // Como en la PC: donde alcanza con escribir algo, alcanza con una imagen.
   const conFotos = Array.from({ length: f.fotos.length + deAntes }, () => '')
   const listo = b !== null && !f.achicando && puedeEnviar({ ...b, imagenes: conFotos }, q)
-  const enviar = (provisional: boolean) => {
+  const enviar = (provisional: boolean, reemplaza = false) => {
     if (!b) return
+    if (q.sinContar && !reemplaza) return setFrenado(provisional ? 'provisional' : 'enviar')
     ultimo.current = null
     const { fotos } = f
     f.vaciar()
-    alEnviar(b, provisional, fotos, sinLasDeAntes)
+    alEnviar(q, b, { provisional, sinLasDeAntes, reemplaza }, fotos)
   }
 
   return (
@@ -327,6 +402,14 @@ export function Pregunta({
               </span>
             </div>
           </div>
+        )}
+        {b && q.sinContar && (
+          <ArchivoQueNoCuenta
+            s={q.sinContar}
+            noSeEnvio={frenado !== null}
+            puede={!f.achicando && (frenado === 'provisional' || listo)}
+            alReemplazar={() => enviar(frenado === 'provisional', true)}
+          />
         )}
         {b && q.opciones.length > 0 && (
           <div className="opciones opciones-cel" role="radiogroup" aria-label="Opciones">
