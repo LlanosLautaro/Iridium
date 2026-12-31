@@ -152,7 +152,7 @@
 - [x] Que la noche avance en todos los proyectos: los encargos y una versión nueva en espera no frenan el avance solo (T-358)
 - [x] Que lo que Iridium le escribe a un frente se vea como suyo, no como tuyo (T-360)
 - [x] Pedir la carpeta y el motor para una sola orden, y que un encargo devuelto conserve su lugar (T-355, PA-I29, D-432)
-- [x] Que la papelera llena no frene los encargos, y que se avise (T-382, D-439)
+- [x] Que la papelera llena no frene los encargos, y que se avise (T-382, D-439; desde D-459 además se vacía sola, T-407 del frente Frentes)
 - [x] Pedir el informe de avance con un botón, con lo que pasó desde el último y registrado (T-389, D-441)
 - [x] Que el chat y la mascota digan que esperan un programa que corre (T-391, R-244, R-245, D-445)
 - [ ] Que entregar una carpeta sume archivos y no la reemplace, y poder armar algo directo en el proyecto (T-387, mediano, sola)

@@ -1,7 +1,7 @@
 # Estado del módulo: Frentes
 
 **Tipo:** sección (el Mapa pasa a ser Frentes y el Arranque suma el avance solo; T-112, T-113)
-**Última actualización:** 2026-12-23
+**Última actualización:** 2026-12-30
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/compartido/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/tamanos.ts` · `src/compartido/juntar.ts`
 
@@ -156,6 +156,20 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 ### La revisión y los frentes descartados (2026-12-11, T-255)
 - La tomó el avance solo. La revisión del avance solo le pedía pasos a un frente descartado (Pantallas por hito, D-331) como si no estuviera terminado; ahora uno descartado, como uno hecho, no pide pasos (`app/mapa.ts` › `revisionDe`).
 - Pruebas: Vitest `t255-revision-descartado.test.ts` (falla sin el arreglo: pedía pasos a «Pantallas»).
+
+### T-407 — La papelera llena se vacía sola (2026-12-30, E-169)
+Los criterios, del encargo:
+- Con la papelera llena de copias de esta semana, un encargo que pide la carpeta la recibe sin que nadie toque nada: se borran solas las más viejas, solo las que hacen falta.
+- Siguen las 3 últimas de cada proyecto, las de encargos abiertos y lo que quedó esta semana al cerrar una copia. Al cerrar una copia vale el mismo criterio.
+- Si ni así entra, no se borra nada y «Te necesita» dice con cuántos encargos frena, contando los que esperan detrás, también en cadena.
+- Ahí mismo dice qué puede borrar el usuario; borrado eso, el encargo sigue solo.
+- El encargo figura «Frenado», no «Trabajando», en Frentes y en `frentes_ver`.
+- Un encargo que ya esperaba lugar antes de abrir Iridium sigue solo si ahora alcanza borrando.
+- Frentes › Ahora dice qué se borró solo: proyecto, copia, fecha y cuánto liberó de verdad, también con archivos compartidos; sigue ahí al reabrir.
+
+- **Hecho:** qué se borra y en qué orden, `core/papelera.ts` › `seBorranSolas` y `hacerLugar`; lo borrado, en `papelera-borradas.json` (`infra/papelera.ts`); a cuántos frena, `core/encargos.ts` › `frenadosPorPapelera`. Una copia de encargo que no se pudo cerrar ahora también lo dice en Git y avisa.
+- **Lo que se vio al probarlo:** si el usuario borra las últimas de un proyecto, las que siguen pasan a serlo y ya no se van solas. Lo que se le pide borrar lo tiene en cuenta: si no, borraba y seguía frenado.
+- **Pruebas:** `t407-papelera-sola.test.ts`, `pa16-encargos.test.ts` (los dos de la papelera) y `e2e/t407-papelera-sola.spec.ts`. En `t340` y `t382` cambió a propósito lo que fijaba la semana.
 
 ## Calidad del motor (paso 8, 2026-11-23)
 La tomó el avance solo. Cubre el motor (FS-1 a FS-5); el tablero (FS-6 a FS-8) tiene su paso aparte.

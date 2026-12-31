@@ -370,6 +370,7 @@
 | D-456 | 2026-12-30 | Biblioteca | PL-I25 | Dos entradas de la Biblioteca se parecen por todo lo que dicen su título y su resumen, no por el título solo | vigente |
 | D-457 | 2026-12-30 | Preguntas | 10 | Una pregunta se arma con piezas de una colección compartida en la Biblioteca, y lo que hay que mirar se ve en ella | vigente |
 | D-458 | 2026-12-30 | En paralelo | PA-I21 | Lo que Iridium podría hacer solo se pregunta en el chat, sin pantalla propia | vigente |
+| D-459 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
 
 ---
 
@@ -8160,3 +8161,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** Queda solo en el chat: cuando el usuario quiere saberlo, se lo pregunta a la IA del proyecto. No se dibuja ninguna pantalla.
 
 **Consecuencias:** Se descarta el paso de verla en Iridium de PA-I21. Que Iridium reparta solo de esa lista sigue igual y no espera nada.
+
+## D-459 — La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana
+
+- **Fecha:** 2026-12-30
+- **Ámbito:** Frentes
+- **Hito o paso:** 10 (T-407)
+- **Estado:** vigente
+
+**Contexto:** D-409 y D-439 no dejaban borrar nada de menos de una semana. Con copias de seguridad grandes, los 20 GB se llenaron en días: un encargo se frenó, otros diez quedaron detrás y el usuario tenía que borrar 48 copias a mano o esperar cinco días. Pidió que se vacíe sola (T-407).
+
+**Opciones consideradas:**
+1. Seguir esperando la semana y avisar mejor: no se pierde nada reciente, pero todo queda parado hasta que el usuario borre
+2. Borrar solo lo más viejo sin límites: nunca se frena, pero puede dejar a un encargo abierto o a un proyecto sin vuelta atrás
+3. Borrar solo lo más viejo, las justas, cuidando lo reciente y lo abierto (elegida)
+
+**Decisión:** Cuando falta lugar, para un encargo o al cerrar una copia, Iridium junta lo repetido y borra en este orden hasta que entre: lo vencido, lo de más de una semana y las copias de antes de un encargo de menos de una semana. Nunca borra solas las 3 últimas de cada proyecto (3 copias de antes y, aparte, 3 de lo que quedó al cerrar) ni las de encargos abiertos. Lo que quedó al cerrar una copia conserva su semana. Si ni así entra, no borra nada, avisa al usuario con cuántos encargos frena y le pide solo lo que hace falta.
+
+**Motivo:** Una copia de antes solo sirve para volver atrás, y las que más se usan son las últimas; lo que quedó al cerrar puede ser trabajo que nadie entregó. Con 3, un proyecto con el que se trabaja a diario conserva varias vueltas atrás y no llena la papelera él solo.
+
+**Consecuencias:** Cambia el plazo de una semana de D-409 y D-439; siguen iguales los 20 GB, los 30 días y los enlaces duros. Las 3 últimas se cuidan también pasada la semana, hasta cumplir su mes. Lo borrado queda anotado un mes en `papelera-borradas.json` y se ve en Frentes › Ahora; lo que solo cumplió su mes no se anota. Si no se puede leer `encargos.json`, se cuidan todas las copias de antes.
