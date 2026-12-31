@@ -164,6 +164,18 @@ describe('la biblioteca de Iridium', () => {
     expect(con('--sobre-principal: #fbf8f1', '--sobre-principal: #9c5b42')).toContain(
       '`--sobre-principal` sobre `--principal`',
     )
+    // Un color que no se sabe calcular no entra callado: se pide de otra forma (E-184).
+    for (const c of ['hsl(40, 8%, 80%)', 'lightgray', 'oklch(0.8 0.02 80)', 'var(--borde)'])
+      expect(con('--texto-3: #6b6457', `--texto-3: ${c}`), c).toBe(
+        'el contraste no se puede calcular: escribe el color como `#rrggbb` o `rgba(…)` en --texto-3',
+      )
+    for (const c of ['#6b645740', '#6b64', 'rgba(107, 100, 87, 0.25)'])
+      expect(con('--texto-3: #6b6457', `--texto-3: ${c}`), c).toContain('no se lee bien')
+    for (const c of ['white', 'hsl(0, 0%, 91%)', 'color-mix(in srgb, #ffffff 90%, #000000)'])
+      expect(
+        con(/--fondo-imagen: [^;]*;/, `--fondo-imagen: linear-gradient(${c}, transparent);`),
+        c,
+      ).toContain('en --fondo-imagen')
     // El vidrio se mira también sobre la mancha más clara de su fondo.
     const vidrio = 'diseno/estilos/vidrio-esmerilado.css'
     const claro = leer(vidrio).replace(/(--fondo-imagen:[^;]*?)#[\da-f]{6}/i, '$1#e8e8e8')
@@ -185,6 +197,7 @@ describe('la biblioteca de Iridium', () => {
       'le falta su versión quieta',
     )
     expect(con('var(--acento);', '#ff0000;')).toContain('un color escrito')
+    expect(con('var(--acento);', 'hsl(0, 100%, 50%);')).toContain('un color escrito')
     expect(con('var(--dur-pulso)', '2s')).toContain('una duración escrita')
     // Los archivos de otras entradas no son de estos catálogos.
     expect(problemasDeCatalogo('juegos/interfaz/menu.css', ':root { --a: 1 }')).toEqual([])
