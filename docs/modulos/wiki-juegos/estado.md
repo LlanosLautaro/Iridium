@@ -243,6 +243,16 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - 7. Lo de la obra anunciada dice hasta qué fecha se miró, y que no salió.
 - 8. Hasta 299 líneas, sin nombrar un proyecto del usuario ni una ruta de su PC, y con el formato de una entrada.
 
+**Criterios del balanceo y la movilidad (E-158, T-388), escritos antes de sumarla:**
+- 1. Al menos quince datos, las alturas y los tiempos entre ellos, dicen lo que dice su fuente, abriéndola.
+- 2. Cada valor estimado o deducido lleva su marca, también en los cuadros (vale la marca en el título de una columna).
+- 3. Dice claro, arriba y no solo al final, que los valores de balanceo son estimados, que ningún juego actual publica los suyos y que no se probaron en un motor.
+- 4. No queda nada del proyecto de origen: ni su nombre, ni sus valores de hoy, ni rutas de la PC.
+- 5. No repite `manos-y-armas.md`, `animar-manos-y-armas.md`, `controles-y-sensacion.md`, `sensacion-de-disparar.md`, `luz-y-camara.md`, `asomo-desde-cobertura.md`, `pasar-obstaculos.md` ni `aguante-del-cuerpo.md`: lo que dicen, se enlaza.
+- 6. Está todo lo pedido: cuánto mover la vista y cuánto las manos, por qué por separado, qué marea y qué opciones dar; saltar, agacharse, cuerpo a tierra y asomarse, con alturas, tiempos y teclas de otros juegos; el aliento, la carga y cómo se prueba.
+- 7. La entiende alguien que no sabe del tema.
+- 8. Hasta 299 líneas y con el formato de una entrada.
+
 **Las historias de mundos arruinados (E-157, 2026-12-31):** `juegos/mundos-arruinados.md`, solo en la Biblioteca, no en el repositorio (D-451), con su evaluador (`docs/evidencia/T-384.md`, dos vueltas). Los pasos, las reglas y el papel que alguien encuentra no se sumaron: ya estaban en `juegos/historias-de-supervivencia.md`, que otro proyecto guardó el 2026-12-28 desde la misma investigación. El nombre no lleva «historia» en el archivo para que esa búsqueda siga llevando a `historia-y-personajes.md`. Para las siguientes: mirar primero la Biblioteca de verdad con `biblioteca_buscar`, porque tiene páginas que el repositorio no; una página nueva va en `ORDEN_DE_ENTRADAS` y en `SOLO_EN_LA_CARPETA` de `tests/pl-biblioteca.test.ts`. videogameschronicle.com, gamespot.com, gematsu.com, finalweapon.net, godisageek.com, mobalytics.gg y tvtropes.org rechazan la lectura (el último, a veces abre). Queda flojo: casi todo sale de Wikipedia, y Green Hell no tiene un relato entero confiable.
 
 ## Próximo paso
