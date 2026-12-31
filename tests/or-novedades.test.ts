@@ -138,6 +138,7 @@ describe('el lector de novedades.md', () => {
       'Una prueba muestra lo que pide mirar',
       'Lo que investigó un proyecto se suma a la biblioteca',
       'Un plugin se abre en lo que nombra la IA',
+      'Un script nombrado en una pregunta lleva su botón',
     ])
   })
 })

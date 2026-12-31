@@ -61,6 +61,16 @@ export function partesDelContexto(contexto: string): {
   return { texto: texto.join('\n').trim(), puntos, decide: decide.join(' ').trim(), comprobado }
 }
 
+/** Donde una pregunta puede nombrar un script: lo miran la tarjeta, para su botón, y el control (T-400). */
+export function textosConScripts(q: {
+  pregunta: string
+  contexto: string
+  opciones: readonly OpcionPregunta[]
+}): string[] {
+  const { texto, puntos, decide } = partesDelContexto(q.contexto)
+  return [q.pregunta, decide, texto, ...puntos, ...q.opciones.flatMap((o) => [o.texto, o.cambia ?? ''])]
+}
+
 /** Una línea: lo que va en la línea de la opción o de un punto no puede partirla. */
 function enUnaLinea(t: string): string {
   return t.replace(/\s*\r?\n\s*/g, ' ').trim()
