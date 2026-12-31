@@ -225,5 +225,8 @@ test('uno que no escucha «ocultar» sigue como antes, y uno que cambia oculto n
   expect(await porSegundo(app, win, 'tres')).toBe(0)
   await irA(win, 'Tres')
   await expect.poll(() => llego(app, 'tres')).toEqual(['mostrar', 'ocultar', 'vuelve'])
+  // El tiempo de carga (5 s) de una página que ya se cerró no aparece como un error.
+  await win.waitForTimeout(6000)
+  await expect(win.locator('.error-plugin')).toHaveCount(0)
   expect(await porSegundo(app, win, 'tres')).toBeGreaterThan(5)
 })

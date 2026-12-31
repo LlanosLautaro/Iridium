@@ -343,6 +343,23 @@ describe('el anfitrión', () => {
     expect(await a.evento(plugin('pregunta'), { evento: 'mostrar' })).toEqual({ ok: true })
   })
 
+  it('cerrar una página a medio cargar no cuenta como falla cuando vence su tiempo (T-356)', async () => {
+    const a = new Anfitrion({
+      abrir: () => ({ enviar: () => {}, cerrar: () => {}, frenar: () => {} }),
+      atender: async () => null,
+      alFallaSuelta: () => {},
+      tiempoMs: 60,
+    })
+    const r = a.evento(plugin('apps'), { evento: 'mostrar' })
+    a.adoptar(plugin('apps'), (_p, desde) => {
+      setTimeout(() => desde.listo(), 0)
+      return { enviar: (id) => desde.terminado(id, null), cerrar: () => {}, frenar: () => {} }
+    })
+    expect(await r).toMatchObject({ ok: false, cuenta: false })
+    await new Promise((x) => setTimeout(x, 100))
+    expect(a.estaDespierto('R|apps')).toBe(true)
+  })
+
   it('la vista propia: adoptar cierra la escondida sin falla y le manda los eventos a la de la sección (D-268)', async () => {
     const escondida = paginaDeMentira((d, id) => d.terminado(id, null))
     const a = new Anfitrion({ abrir: escondida.abrir, atender: async () => null, alFallaSuelta: () => {} })
