@@ -398,6 +398,12 @@
 .estado-barra .motivo {
   color: var(--texto-3);
 }
+.estado-barra .motivo.espera {
+  max-width: 46ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* Git no pudo juntar lo de las dos PC (D-222): el número en naranja, como el punto que frena. */
 .act > .cifra-act.ambar {
   color: var(--espera);

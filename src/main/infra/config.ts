@@ -244,6 +244,11 @@ const Config = z.object({
    * esté usando; se borra al abrir.
    */
   abrirDeFondo: z.number().nullable().catch(null),
+  /**
+   * La última vez que Iridium se reinició solo (T-430): dos seguidas van separadas. `enjambre`: había uno lanzado, que
+   * sigue al volver a abrir; se borra al retomarlo.
+   */
+  reinicioSolo: z.object({ cuando: z.number(), enjambre: z.boolean() }).nullable().catch(null),
   /** Los proyectos con la actualización automática apagada (frente Abrir, D-154); si falta o está roto, ninguno. */
   actualizacionApagada: z.array(z.string().min(1).max(1024)).max(500).catch([]),
   /** Los proyectos con la sincronización sola de Git apagada (D-222); si falta o está roto, ninguno. */
@@ -289,6 +294,7 @@ const PREDETERMINADA: Config = {
   zoom: 1,
   ventana: null,
   abrirDeFondo: null,
+  reinicioSolo: null,
   actualizacionApagada: [],
   sincroniaApagada: [],
   comandosRecientes: [],

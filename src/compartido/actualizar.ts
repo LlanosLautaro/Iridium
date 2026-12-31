@@ -2,7 +2,7 @@
 // ahora». El estado sale de lo que ven las dos vigías (los cambios sin armar y la versión lista) y de si la IA del
 // código de Iridium está trabajando (modulos/orden/diseno-tecnico.md › Actualizar).
 import { fechaExacta } from './fechas'
-import type { ActualizarSolo, SinArmar, VersionNueva } from './puente'
+import type { ActualizarSolo, PlazosEntrada, SinArmar, VersionNueva } from './puente'
 
 export type EstadoActualizar =
   | { tipo: 'al-dia' }
@@ -54,12 +54,39 @@ export function tiempoArmando(desde: number | null, ahora: number): string {
  * (`IRIDIUM_ACTUALIZAR_SOLO=no`) o lo aceleran (un número: la espera en ms, y reinicia sin esperar a que Iridium quede
  * sin usar).
  */
-export const SOLO: ActualizarSolo = { esperaMs: 60_000, quietoSeg: 180 }
+const MIN = 60_000
+/** Los plazos de una versión lista (T-430). Todos menos `separacion` corren desde que la primera no entró. */
+export const PLAZOS_ENTRADA: PlazosEntrada = {
+  entra: 30 * MIN,
+  avisa: 30 * MIN,
+  suelta: 40 * MIN,
+  descanso: 60 * MIN,
+  separacion: 120 * MIN,
+}
+export const SOLO: ActualizarSolo = { esperaMs: MIN, quietoSeg: 180, plazos: PLAZOS_ENTRADA }
 
+/** `x120`: todo ciento veinte veces más corto, también lo de no usar Iridium (las pruebas de los plazos). */
 export function actualizarSolo(variable: string | undefined): ActualizarSolo | null {
   if (variable === 'no') return null
+  const veces = Number(/^x(\d+)$/.exec(variable ?? '')?.[1] ?? 0)
+  if (veces > 0) {
+    const p = PLAZOS_ENTRADA
+    return {
+      esperaMs: SOLO.esperaMs / veces,
+      quietoSeg: SOLO.quietoSeg / veces,
+      plazos: {
+        entra: p.entra / veces,
+        avisa: p.avisa / veces,
+        suelta: p.suelta / veces,
+        descanso: p.descanso / veces,
+        separacion: p.separacion / veces,
+      },
+    }
+  }
   const ms = Number(variable)
-  return variable && Number.isFinite(ms) && ms >= 0 ? { esperaMs: ms, quietoSeg: 0 } : SOLO
+  return variable && Number.isFinite(ms) && ms >= 0
+    ? { esperaMs: ms, quietoSeg: 0, plazos: PLAZOS_ENTRADA }
+    : SOLO
 }
 
 export interface DatosSolo {
@@ -67,28 +94,178 @@ export interface DatosSolo {
   version: VersionNueva | null
   /** La IA del código de Iridium trabaja o espera lo que dejó de fondo: sus cambios pueden estar a medias. */
   iaIridiumOcupada: boolean
-  /** Alguna IA trabaja o espera lo de fondo: reiniciar la cortaría. */
+  /** Algo se cortaría al reiniciar: una IA que trabaja o espera lo de fondo, una consola, una carpeta que se da. */
   algunaOcupada: boolean
   /** El commit que ya se armó solo y falló: no se reintenta hasta que haya otro. */
   fallido: string | null
+  /** La versión lista ya esperó su plazo (T-430): lo que falte armar no la tapa. */
+  entrando?: boolean
+  /** Iridium se reinició solo hace poco: la versión lista espera. */
+  separada?: boolean
 }
 
 /**
  * Qué toca hacer solo, si algo: `armar` (hay commits sin armar, sin cambios a medias, nada armándose y la IA de Iridium
- * libre, y no es lo que `pnpm volver` dejó afuera) o `reiniciar` (hay una versión lista que no falló al ponerse, nada nuevo por armar y ninguna IA ocupada). Las esperas (que siga así un
- * rato, que Iridium esté sin usar) las pone quien llama.
+ * libre, y no es lo que `pnpm volver` dejó afuera) o `reiniciar` (hay una versión lista que no falló al ponerse, nada
+ * nuevo que se pueda armar y nada que se corte). Las esperas (que siga así un rato, que Iridium esté sin usar) las pone
+ * quien llama.
  */
 export function queHacerSolo(d: DatosSolo): 'armar' | 'reiniciar' | null {
   const s = d.sinArmar
   if (s?.armando) return null
-  if (s?.pendiente) {
+  if (s?.pendiente && !d.entrando) {
     const commit = s.pendiente.commit
-    if (!s.limpio || d.iaIridiumOcupada || commit === d.fallido || commit === s.retenido) return null
-    return 'armar'
+    // Lo que no se puede armar ahora tampoco tapa la que ya está lista (T-430).
+    if (s.limpio && !d.iaIridiumOcupada && commit !== d.fallido && commit !== s.retenido) return 'armar'
   }
   // Una versión que ya no entró (Defecto 3) no se reintenta sola: reiniciaría cada vez que Iridium quede sin usar.
-  if (d.version && !d.version.noEntro && !d.algunaOcupada) return 'reiniciar'
+  if (d.version && !d.version.noEntro && !d.algunaOcupada && !d.separada) return 'reiniciar'
   return null
+}
+
+// ── El plazo de una versión lista (T-430, ajusta D-122) ──────────────────────────────────────────────────────────
+
+/**
+ * `libre`: entra si encuentra un hueco. `entrando`: esperó su plazo, y nada que Iridium empiece solo arranca hasta que
+ * entre. `suelta`: ni así entró; todo sigue un rato y se vuelve a probar.
+ */
+export type FaseEntrada = 'libre' | 'entrando' | 'suelta'
+
+export interface EstadoEntrada {
+  /** Desde cuándo hay una versión lista sin entrar: la primera, aunque después se armen otras. */
+  desde: number | null
+  fase: FaseEntrada
+  /** Cuándo empezó la fase. */
+  cuando: number
+  /** Desde cuándo no hay ni versión ni nada por armar; null si hay. */
+  sinNada: number | null
+}
+export const SIN_ENTRADA: EstadoEntrada = { desde: null, fase: 'libre', cuando: 0, sinNada: null }
+
+/** Entre que se termina de armar y se ve la versión pasan unos segundos sin nada a la vista: no es que se haya ido. */
+const SE_FUE_MS = 60_000
+
+/** Desde cuándo puede reiniciar solo: un rato después de la última vez. Una hora por venir (cambió el reloj) no vale. */
+export const puedeDesde = (ultimo: number | null, ahora: number, p: PlazosEntrada): number =>
+  ultimo !== null && ultimo <= ahora ? ultimo + p.separacion : 0
+
+/** Cuándo se cumple el plazo de la que está lista. */
+export const venceEn = (desde: number, ultimo: number | null, ahora: number, p: PlazosEntrada): number =>
+  Math.max(desde + p.entra, puedeDesde(ultimo, ahora, p))
+
+/**
+ * El paso siguiente de la espera. No se pasa a `entrando` mientras se usa Iridium: no podría reiniciar igual, y los
+ * encargos quedarían quietos en vano.
+ */
+export function seguirEntrada(
+  antes: EstadoEntrada,
+  d: {
+    sinArmar: SinArmar | null
+    version: VersionNueva | null
+    /** El usuario usa Iridium o la usó recién. */
+    usando: boolean
+    ultimoReinicio: number | null
+    ahora: number
+  },
+  p: PlazosEntrada,
+): EstadoEntrada {
+  const { ahora, version } = d
+  // Una que ya no entró no se reintenta sola: no hay nada que esperar.
+  if (version?.noEntro) return SIN_ENTRADA
+  if (!version && !d.sinArmar?.armando && !d.sinArmar?.pendiente) {
+    if (antes.desde === null) return SIN_ENTRADA
+    const sinNada = antes.sinNada ?? ahora
+    return ahora - sinNada >= SE_FUE_MS ? SIN_ENTRADA : { ...antes, sinNada }
+  }
+  const e: EstadoEntrada = { ...antes, sinNada: null }
+  if (!version && e.desde === null) return SIN_ENTRADA
+  const desde = e.desde ?? ahora
+  const paso = (fase: FaseEntrada): EstadoEntrada => ({ desde, fase, cuando: ahora, sinNada: null })
+  if (e.fase === 'entrando') return ahora - e.cuando >= p.suelta ? paso('suelta') : { ...e, desde }
+  const vencio =
+    e.fase === 'suelta' ? ahora - e.cuando >= p.descanso : ahora >= venceEn(desde, d.ultimoReinicio, ahora, p)
+  return vencio && version && !d.usando ? paso('entrando') : { ...e, desde }
+}
+
+/** Algo que se cortaría al reiniciar, con el nombre que ve el usuario. */
+export interface FaltaParaEntrar {
+  que: 'ia' | 'fondo' | 'consola' | 'carpeta' | 'github'
+  nombre: string
+}
+
+/** Lo que ve la ventana de la versión que espera. */
+export interface EntradaVista {
+  fase: FaseEntrada
+  faltan: FaltaParaEntrar[]
+  /** Se usa Iridium: no se le reinicia encima. */
+  usando: boolean
+  /** Lo más temprano que puede entrar sola, si todavía no puede. */
+  desdeCuando: number | null
+  /** Con `suelta`, cuándo se vuelve a probar. */
+  reintenta: number | null
+  /** Pasó una hora y no entró: sale el aviso. */
+  aviso: boolean
+  reiniciando: boolean
+}
+
+const QUE_FALTA: Record<FaltaParaEntrar['que'], (nombre: string) => string> = {
+  ia: (n) => `que termine la IA de ${n}`,
+  fondo: (n) => `que termine lo que dejó de fondo la IA de ${n}`,
+  consola: (n) => `que termine la consola «${n}»`,
+  carpeta: (n) => `que quede lista la carpeta de ${n}`,
+  github: (n) => `que ${n} termine de sincronizarse con GitHub`,
+}
+export const textoFalta = (f: FaltaParaEntrar): string => QUE_FALTA[f.que](f.nombre)
+
+const horaDe = (ms: number) => {
+  const d = new Date(ms)
+  return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+/** El rato sin usar Iridium que pide Actualizar solo, en palabras. */
+const DEJAR_DE_USAR = 'que dejes de usar Iridium unos 3 minutos'
+
+/** Todo lo que falta, en palabras. */
+export const loQueFalta = (v: EntradaVista): string[] => [
+  ...v.faltan.map(textoFalta),
+  ...(v.usando ? [DEJAR_DE_USAR] : []),
+]
+
+/** Lo que dice la barra de abajo al lado de Actualizar: corto a la vista, entero en el título. */
+export function textoDeEntrada(v: EntradaVista): { corto: string; largo: string } | null {
+  if (v.desdeCuando !== null) {
+    const corto = `entra sola desde las ${horaDe(v.desdeCuando)}`
+    return { corto, largo: `Iridium se reinició solo hace poco: la versión nueva ${corto}.` }
+  }
+  const falta = loQueFalta(v)
+  const primera = falta[0]
+  if (primera === undefined) return null
+  const mas = falta.length > 1 ? ` y ${falta.length - 1} más` : ''
+  const largo = `Para entrar sola, la versión nueva espera ${enumerar(falta)}.`
+  if (v.fase === 'entrando')
+    return {
+      corto: `por entrar: espera ${primera}${mas}`,
+      largo: `${largo} Mientras tanto, los encargos y el avance solo no empiezan nada nuevo: siguen después de reiniciar.`,
+    }
+  if (v.fase === 'suelta' && v.reintenta !== null)
+    return {
+      corto: `espera ${primera}${mas}`,
+      largo: `${largo} Los encargos siguen trabajando; vuelve a probar a las ${horaDe(v.reintenta)}.`,
+    }
+  return { corto: `espera ${primera}${mas}`, largo }
+}
+
+const enumerar = (xs: readonly string[]): string =>
+  xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`
+
+/** El aviso de la hora: qué falta y qué se puede hacer. */
+export function textoDelAvisoDeEntrada(v: EntradaVista): { titulo: string; que: string; hacer: string } {
+  return {
+    titulo: 'La versión nueva de Iridium no pudo entrar',
+    que: `Falta ${enumerar(loQueFalta(v))}.`,
+    hacer: v.faltan.some((f) => f.que === 'ia' || f.que === 'fondo' || f.que === 'consola')
+      ? 'Entra sola cuando termine. Si la quieres ya, Actualizar ahora te pregunta antes de cortar algo.'
+      : 'Entra sola apenas se pueda, o tócalo para ponerla ya.',
+  }
 }
 
 /**
@@ -100,7 +277,10 @@ export function queHacerSolo(d: DatosSolo): 'armar' | 'reiniciar' | null {
 export function avanceEsperaActualizar(d: {
   sinArmar: SinArmar | null
   version: VersionNueva | null
+  /** Iridium se reinició solo hace poco: la nueva no va a entrar todavía, esperarla sería en vano (T-430). */
+  separada?: boolean
 }): boolean {
+  if (d.separada) return false
   if (d.sinArmar?.armando) return true
   const fallido = d.sinArmar?.fallo ? (d.sinArmar.pendiente?.commit ?? null) : null
   return queHacerSolo({ ...d, iaIridiumOcupada: false, algunaOcupada: false, fallido }) !== null
