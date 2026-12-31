@@ -560,7 +560,11 @@ test('un archivo que no cuenta aparece sin la PC: no se pisa, y al tocarla vuelv
 
 test('abierta todavía En espera, si aparece el archivo, Reemplazar manda también la foto (T-338)', async () => {
   test.setTimeout(120_000)
-  await rm(join(ruta('Alfa'), 'docs', 'respuestas'), { recursive: true, force: true })
+  await pagina
+    .getByRole('navigation', { name: 'Secciones' })
+    .getByRole('button', { name: /Bandeja/ })
+    .click()
+  await pagina.locator('.filtro', { hasText: 'Alfa' }).click()
   const fila = pagina.locator('.q', { hasText: '¿La galería muestra una lista o una grilla?' })
   await fila.click()
   await pagina.getByLabel(/B\) Grilla/).check()
