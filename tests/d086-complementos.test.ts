@@ -110,7 +110,12 @@ describe('el framework (OR-1)', () => {
       estados: [{ ruta: 'docs/estado.md', texto: estado }],
       trabajo: '# Trabajo\n',
       respuestas: new Map(),
-      documentos: [],
+      documentos: [
+        {
+          ruta: 'docs/scripts.md',
+          texto: '# Scripts\n\n## Abrir en modo desarrollo\n**Ejecutar:** `pnpm dev`\n',
+        },
+      ],
       frentes: [{ carpeta: 'compartir', nombre: 'Compartir' }],
     })
     expect(avisos).toEqual([])
