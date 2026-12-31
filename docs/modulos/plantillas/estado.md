@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-31
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/biblioteca/` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/biblioteca-cambios.ts` · `src/main/core/biblioteca-diferencias.ts` · `src/main/app/biblioteca-cambios.ts` · `src/main/infra/biblioteca.ts` · `src/main/infra/candado.ts` · `src/main/core/zip.ts` · `src/main/core/claves.ts` · `src/main/core/biblioteca-publicar.ts` · `src/main/app/biblioteca-publicar.ts` · `src/main/infra/biblioteca-publicada.ts` · `src/main/infra/biblioteca-subir.ts` · `src/main/infra/biblioteca-guardada.ts` · `src/main/infra/github-de-prueba.ts` · `src/main/core/biblioteca-guardar.ts` · `src/main/infra/carpeta-iridium.ts` · `src/main/core/carpeta-iridium.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `src/compartido/citas.ts` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/biblioteca/` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/biblioteca-cambios.ts` · `src/main/core/biblioteca-diferencias.ts` · `src/main/app/biblioteca-cambios.ts` · `src/main/infra/biblioteca.ts` · `src/main/infra/candado.ts` · `src/main/core/zip.ts` · `src/main/core/claves.ts` · `src/main/core/biblioteca-publicar.ts` · `src/main/app/biblioteca-publicar.ts` · `src/main/infra/biblioteca-publicada.ts` · `src/main/infra/biblioteca-subir.ts` · `src/main/infra/biblioteca-guardada.ts` · `src/main/infra/biblioteca-oficial.ts` · `src/main/infra/github-de-prueba.ts` · `src/main/core/biblioteca-guardar.ts` · `src/main/infra/carpeta-iridium.ts` · `src/main/core/carpeta-iridium.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/compartido/buscar-palabras.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css` · `src/compartido/citas.ts` · `recursos/plugins/iridium/skills/iridium/formatos/` · `tests/t363-framework-indice.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (1.6.0; como Biblioteca, 1.19.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I33 hecha (2026-12-31, T-433, R-251, encargo E-179):** en la PC desde la que publicas, «Hay una versión nueva» no sale más. Tu carpeta es la oficial: lo que trae Iridium o lo publicado nunca reemplaza ni borra una entrada, y solo suma una que no tuviste nunca. Las que esperaban dejan de esperar al abrir, con su texto guardado. En otra PC todo sigue igual (D-470). Informe, `evidencia/T-433.md`.
+
 **Sacar las entradas del repositorio, frenado (2026-12-31, T-372, encargo E-167):** tu Biblioteca todavía no está publicada en GitHub, aunque Q-592 decía que sí: la última versión de Iridium ahí es la 1.19.13 y no la lleva. Sin eso Iridium no se podría armar, así que la carpeta sigue. Espera que toques Publicar (Q-595). Además, desde el 27/12 ninguna versión de Iridium sale a GitHub (T-412): sin arreglarlo, tu otra PC no recibe nada. Lo que se pudo adelantar: tu Biblioteca ya tiene todo lo que estaba solo en el repositorio (una página nueva y cuatro ampliadas, sin pisar nada tuyo), y la prueba de las entradas parecidas usa su propia muestra.
 
 **PL-I31 hecha (2026-12-31, T-318, encargo E-148):** tocas un estilo o un movimiento de la Biblioteca y lo ves en grande: el estilo, sobre una pantalla entera; el movimiento, agrandado. Desde ahí lo mencionas en el chat del proyecto abierto o, desde el inicio, en los que elijas. Van uno o varios, sin enviar, y la IA los tiene a mano sin que le pida usarlos (D-463). Si en grande se entiende mejor lo miras en Q-594. Informe, `evidencia/T-318.md`.
@@ -167,7 +169,7 @@
 - [x] Lo que encontró el evaluador al recorrer la wiki y el encargo de investigación (T-376, chico, sola)
 - [x] Que la búsqueda no confunda palabras parecidas ni tape la guía que hace falta (T-379, PL-I22)
 - [x] Las páginas generales que faltan pasaron a su propio frente, Wiki de juegos (T-377, D-438)
-- [ ] Que en la PC que publica la Biblioteca no aparezca «Hay una versión nueva» (T-433, mediano, sola)
+- [x] Que en la PC que publica la Biblioteca no aparezca «Hay una versión nueva» (T-433, PL-I33, D-470)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -211,6 +213,7 @@
 | PL-I29 | Los cambios y las versiones en la Biblioteca (T-372, E-112) | hecho |
 | PL-I30 | Publicar la Biblioteca y que las demás copias se pongan al día (T-372, E-113) | hecho |
 | PL-I32 | Lo que estaba solo en el repositorio, a la Biblioteca (T-372, E-167) | hecho |
+| PL-I33 | En la PC que publica, la carpeta manda (T-433, E-179) | hecho |
 
 ## Log de iteraciones
 ### PL-I33 — En la PC que publica, la carpeta manda (T-433, R-251, E-179)
@@ -222,6 +225,9 @@
 5. Con una que ya esperaba (la carpeta abierta antes como otra PC), al abrir en la PC que publica deja de esperar: `.iridium/nuevas/` queda sin ella y su texto está en `.iridium/versiones/`.
 6. En una PC que no publica, el cartel sale y andan Quedarme con la mía, Usar la nueva y Pedir que las junte.
 7. Sin la carpeta Biblioteca, al abrir se rehace.
+
+**Hecho:** `infra/biblioteca-oficial.ts` dice si es la PC que publica y lo anota en `biblioteca/oficial.json`; sin nada anotado insiste tres veces antes de decir que no. `compararOficial` y `baseOficial` (`core/biblioteca-cambios.ts`) son la regla; `infra/biblioteca.ts` la usa al abrir y al traer una publicada, y suelta las que esperaban. Un Iridium en desarrollo en la misma PC usa lo anotado.
+**Pruebas:** `tests/t433-biblioteca-oficial.test.ts` (12; seis fallan sin el arreglo) y `tests/e2e/t433-biblioteca-oficial.spec.ts` (2, con la app abierta).
 
 ### PL-I32 — Lo que estaba solo en el repositorio, a la Biblioteca (2026-12-31, T-372, E-167)
 El encargo era sacar `recursos/biblioteca/` entera. El primer paso, comprobar que esté publicada, dio que no: se hizo solo lo que no depende de eso.
