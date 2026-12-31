@@ -379,6 +379,10 @@
 | D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 | D-466 | 2026-12-31 | Compartir | T-412 | Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre | vigente |
 | D-467 | 2026-12-31 | Frentes | 10 (T-429) | De un encargo abierto se cuidan la primera copia y las 2 últimas, y el freno por la papelera se recuerda | vigente |
+| D-470 | 2026-12-31 | Biblioteca | T-433 | En la PC que publica la Biblioteca, la carpeta manda: nada espera, nada la cambia ni le borra | vigente |
+| D-469 | 2026-12-31 | Frentes | 10 (T-431) | Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma | vigente |
+| D-471 | 2026-12-31 | Preguntas | PR-I10 | Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden | vigente |
+| D-472 | 2026-12-31 | Pulido | 10 (T-422) | Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito | vigente |
 
 ---
 
@@ -8346,3 +8350,73 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** La primera sirve para deshacer el encargo entero y las últimas, para volver un paso atrás; las del medio casi no se usan. Cada copia guarda solo lo que pisó esa entrega, así que una del medio puede tener el único original de un archivo: por eso pasa a la primera. Un solo aviso de madrugada se pierde entre los demás.
 
 **Consecuencias:** Ajusta D-459; siguen iguales los 20 GB, las 3 últimas de cada proyecto, la semana de lo que quedó al cerrar una copia y, si no se puede leer `encargos.json`, cuidar todas. La primera copia puede sumar archivos que el encargo creó después, no solo los que ya estaban. Ya no se puede volver a cualquier entrega del medio de un encargo abierto. El celular recibe este aviso como «te espera», sin actualizar su app.
+
+## D-470 — En la PC que publica la Biblioteca, la carpeta manda: nada espera, nada la cambia ni le borra
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Biblioteca
+- **Hito o paso:** T-433
+- **Estado:** vigente
+
+**Contexto:** R-251: el cartel «Hay una versión nueva» salía seguido en la PC desde la que se publica. La carpeta se comparaba con las entradas que trae la app, casi siempre más viejas, y con las reglas de cualquier otra PC (D-430). Pero lo que hay en esa carpeta es la versión oficial: de ahí sale lo publicado.
+
+**Opciones consideradas:**
+1. Esconder solo el cartel. A favor: poco cambio. En contra: las entradas seguirían esperando por dentro y frenarían Publicar, y una que no tocaste se seguiría reemplazando
+2. No traer nunca nada en esa PC. A favor: lo más simple. En contra: una entrada nueva que solo trae la app no llegaría nunca
+3. La carpeta manda y solo entra lo que nunca tuvo (elegida)
+
+**Decisión:** En la PC que publica (las dos señales de D-450), lo que trae la app o lo publicado no deja nada esperando, no reemplaza y no borra. Entra solo una entrada que esa carpeta no tuvo nunca; una que se borró no vuelve. Las que ya esperaban dejan de esperar al abrir, como si se eligiera «Quedarme con la mía»: su texto queda en `.iridium/versiones/`. Que la PC es esa queda anotado en los datos de Iridium (`biblioteca/oficial.json`): si git no contesta al abrir, vale lo anotado, y deja de valer solo si contesta con otra cuenta o si Iridium ya no se arma ahí.
+
+**Motivo:** Lo publicado sale de esa carpeta: nunca puede ser más nuevo que ella. Y una lectura fallida de la cuenta no puede cambiar las reglas de un arranque al otro.
+
+**Consecuencias:** Ajusta D-430 y D-451 solo en esa PC; en las demás siguen el cartel, sus tres opciones y la tabla. Si dos PC cumplieran las dos señales, cada una manda en su carpeta: lo que corrigió la otra no entra solo, y el repaso de Publicar muestra la diferencia antes de subir. Si la carpeta falta, se rehace como antes.
+
+## D-469 — Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Frentes
+- **Hito o paso:** 10 (T-431)
+- **Estado:** vigente
+
+**Contexto:** Un encargo de un juego nombró en `cambia` dos carpetas de versiones armadas, y se copiaron 10,9 GB antes de cada turno, diez veces. D-464 ya permitía decir en `arma` lo que se vuelve a armar, pero nadie se lo recordaba a la IA.
+
+**Opciones consideradas:**
+1. Excluir solas las carpetas con nombre de versión armada: no depende de nadie, pero puede dejar sin copia algo que nadie rehace, como la única copia de una versión publicada
+2. Subir el tope de la papelera: no resuelve que se copie lo que no hace falta
+3. Avisar qué carpeta es y cuánto pesa, y que decida la IA, que sabe si se rehace (elegida)
+
+**Decisión:** Se avisa de una carpeta que git ignora, no está en `arma` y pesa desde 1/40 del tope (unos 500 MB). Al chat del proyecto, cada vez que deja o cambia el encargo; a la IA del frente, al recibir la carpeta o si la frena la papelera, una vez por carpeta. De lo que se entrega solo se avisa al dar la carpeta, con lo que pisa. Pasar algo a `arma` con el encargo trabajando vale desde el próximo turno, desde el chat o al pedirlo, aunque otro encargo en marcha ya cambiara lo mismo. Con la papelera al 80 % de su tope, Frentes › Ahora dice qué encargo ocupa más.
+
+**Motivo:** Por el nombre o el peso no se sabe si alguien puede rehacer una carpeta, y perderla es peor que copiarla de más. Al frente se le dice una vez porque, si se repite en cada turno, terminaría pasando a `arma` trabajo de verdad.
+
+**Consecuencias:** Completa D-464. Si la IA no hace caso, se sigue copiando y vale la limpieza de D-459 y D-467. Los niveles no cuentan en el peso avisado, porque se copian siempre. Al cambiar un encargo, `arma` reemplaza la lista que había, y lo que pasa de `cambia` sigue también ahí: si sale de `arma`, vuelve a copiarse.
+
+## D-471 — Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Preguntas
+- **Hito o paso:** PR-I10
+- **Estado:** vigente
+
+**Contexto:** T-401 y D-457 pidieron que cada pregunta traiga a mano lo que nombra. Q-596 mostró las maquetas con modelo 3D, video, sonido y comparar.
+
+**Decisión:** El usuario eligió la opción A de Q-596: las cuatro piezas, en el orden de `modulos/preguntas/diseno-tecnico-piezas.md` › En qué orden (PR-I10 a PR-I16), empezando por cada cosa junto a su casilla.
+
+**Motivo:** Lo primero que se nota es cada cosa junto a su casilla, y los modelos llegan con su seguridad ya probada.
+
+**Consecuencias:** Valen los cambios de `diseno-tecnico-piezas.md` › Lo que cambia al aprobarse: ajusta D-044, D-325, D-332, D-424, D-434, D-446, D-440, D-359 y D-370, cada uno al construirse su tanda. Framework, lector, control, Bandeja y celular cambian juntos (D-086). Ninguna pieza con código se publica antes de PR-I13.
+
+## D-472 — Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Pulido
+- **Hito o paso:** 10 (T-422)
+- **Estado:** vigente
+
+**Contexto:** La auditoría (E-163) encontró que el clic afuera cierra unos cuadros y otros no, sin motivo. Se preguntó en Q-597.
+
+**Decisión:** El usuario eligió la opción A de Q-597: el clic afuera cierra (cancela) los cuadros que solo preguntan; los que tienen algo escrito no se cierran así.
+
+**Motivo:** Se cierra rápido y nunca se pierde lo escrito.
+
+**Consecuencias:** Se hace en T-422, sobre la pieza única de los cuadros (T-421), en la tanda 6 de la auditoría. Con Q-598 (opción A) van las seis tandas, una detrás de otra.

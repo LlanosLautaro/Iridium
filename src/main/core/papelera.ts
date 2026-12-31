@@ -151,6 +151,46 @@ class Cuenta {
   }
 }
 
+/** Desde qué parte del tope se dice quién ocupa más (T-431). */
+const CERCA_DEL_TOPE = 0.8
+
+/** El encargo cuyas copias de antes ocupan más, con la papelera cerca de su tope. */
+export interface OcupaMas {
+  proyecto: string
+  encargo: string
+  /** Lo que ocupan todas las suyas; lo que comparten entre ellas, una vez. */
+  bytes: number
+  copias: number
+  /** Lo que ocupa la papelera entera. */
+  total: number
+  tope: number
+}
+
+/** Si lo que dicen las fichas, sin contar lo compartido, ya alcanza para estar cerca: si no, no hace falta medir. */
+export const puedeEstarCerca = (fichas: readonly Ocupa[], tope: number): boolean =>
+  fichas.reduce((t, f) => t + f.bytes, 0) >= tope * CERCA_DEL_TOPE
+
+/** Quién ocupa más; null lejos del tope, o si nada es de un encargo. */
+export function elQueMasOcupa(fichas: readonly EnLista[], tope: number): OcupaMas | null {
+  const total = new Cuenta()
+  for (const f of fichas) total.sumar(f)
+  if (total.total < tope * CERCA_DEL_TOPE) return null
+  const suyas = new Map<string, { proyecto: string; encargo: string; copias: number; cuenta: Cuenta }>()
+  for (const f of fichas) {
+    // Las vacías (lo suyo ya va en `arma`) no ocupan: tampoco se cuentan.
+    if (f.antes === undefined || f.proyecto === undefined || f.bytes === 0) continue
+    const k = `${f.proyecto.toLowerCase()}|${f.antes}`
+    const s = suyas.get(k) ?? { proyecto: f.proyecto, encargo: f.antes, copias: 0, cuenta: new Cuenta() }
+    s.cuenta.sumar(f)
+    s.copias++
+    suyas.set(k, s)
+  }
+  const [mas] = [...suyas.values()].sort((a, b) => b.cuenta.total - a.cuenta.total)
+  if (!mas?.cuenta.total) return null
+  const { cuenta, ...de } = mas
+  return { ...de, bytes: cuenta.total, total: total.total, tope }
+}
+
 /** Lo que hace falta de una copia para saber si se puede borrar sola. */
 export interface EnLista extends Ocupa {
   proyecto?: string

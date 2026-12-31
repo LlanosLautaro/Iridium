@@ -11,6 +11,7 @@ import {
   comoCerrarla,
   cuantoLibera,
   type EsAbierta,
+  elQueMasOcupa,
   enGB,
   esDePaso,
   type FichaPapelera,
@@ -20,9 +21,11 @@ import {
   leerBorradas,
   leerFichaPapelera,
   MAXIMO_NOMBRES,
+  type OcupaMas,
   PAPELERA_LLENA,
   type PapeleraSinLugar,
   porEncargoAbierto,
+  puedeEstarCerca,
   queHacerSinLugar,
   seVuelveAGenerar,
   TOPE_PAPELERA,
@@ -339,6 +342,41 @@ export async function queCuidar(
   return salen.sort((a, b) => a.relativa.localeCompare(b.relativa, 'es'))
 }
 
+/** Lo último que se midió: mirar cada archivo cuesta, y solo cambia cuando entra o sale una copia, o se junta lo repetido. */
+let medida: { de: string; es: Promise<OcupaMas | null> } | null = null
+
+/** El encargo que más ocupa, con la papelera cerca de su tope (T-431); si no, null. Solo mira. */
+export async function quienOcupaMas(
+  datos: string,
+  { ahora = Date.now(), tope = TOPE_PAPELERA }: { ahora?: number; tope?: number } = {},
+): Promise<OcupaMas | null> {
+  const fichas = (await todas(datos)).filter((f) => f.vence > ahora)
+  if (!puedeEstarCerca(fichas, tope)) return null
+  const de = JSON.stringify([tope, ...fichas.map((f) => [f.carpeta, f.cuando, f.bytes])])
+  if (medida?.de !== de) {
+    const medir = async () => {
+      const copias = new Map<string, Guardado['copias']>()
+      for (const d of new Set(fichas.map((f) => dirname(f.carpeta)))) {
+        const suyas = new Set(fichas.filter((f) => dirname(f.carpeta) === d).map((f) => f.carpeta))
+        copias.set(d, (await mirarGuardado(d, suyas)).copias)
+      }
+      return elQueMasOcupa(
+        fichas.map((f) => ({
+          ...f,
+          partes: partesDe(copias.get(dirname(f.carpeta))?.get(f.carpeta) ?? []),
+        })),
+        tope,
+      )
+    }
+    medida = { de, es: medir() }
+  }
+  const esta = medida
+  return esta.es.catch((e) => {
+    if (medida === esta) medida = null
+    throw e
+  })
+}
+
 interface Lugar extends Encontrados {
   /** Lo que se borra para que entre. */
   sobran: Sobra[]
@@ -415,6 +453,7 @@ async function buscarLugar(
       let junto = false
       for (const [d, g] of proyectos)
         if (await juntarRepetidos(d, g, huellas)) {
+          medida = null
           proyectos.set(d, await deProyecto(d))
           junto = true
         }

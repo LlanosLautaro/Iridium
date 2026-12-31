@@ -39,6 +39,8 @@ export interface Aviso {
   parte?: true
   /** Cómo salió la orden que tuvo la carpeta solo para ella, y si se soltó. */
   quedo?: string
+  /** Lo pesado que se copió antes de darle la carpeta, ya dicho en palabras (T-431). */
+  pesado?: string
 }
 
 /** Lo que dice quien deja un encargo. */
@@ -91,6 +93,8 @@ export interface Encargo extends Borrador {
   /** Desde cuándo esperaba la carpeta cuando se le devolvió para que arregle algo: al volver a pedirla, va en ese lugar. */
   lugar?: number
   avisos: Aviso[]
+  /** Las carpetas pesadas que se copian antes de cada turno (T-431): de cuáles ya se le avisó, y lo que falta decirle. */
+  pesado?: { dichas: string[]; texto?: string }
   /** Ya se le pidió una vez que cierre o diga qué espera. */
   pidioCierre?: true
   /** Ya se le pidió que suelte porque el usuario abrió su motor. */
@@ -289,6 +293,7 @@ function leerEncargo(c: Suelto): Encargo | null {
               ...(esTexto(a.detalle) ? { detalle: a.detalle } : {}),
               ...(a.parte === true ? { parte: true as const } : {}),
               ...(esTexto(a.quedo) ? { quedo: a.quedo } : {}),
+              ...(esTexto(a.pesado) ? { pesado: a.pesado } : {}),
               ...(esTexto(a.motivo) ? { motivo: a.motivo } : {}),
               ...(esTexto(a.final) ? { final: a.final } : {}),
             },
@@ -304,6 +309,9 @@ function leerEncargo(c: Suelto): Encargo | null {
   if (esTexto(c.hoja)) e.hoja = c.hoja
   if (textos(c.arma).length) e.arma = textos(c.arma)
   if (textos(c.borra).length) e.borra = textos(c.borra)
+  const pesado = c.pesado as Suelto | undefined
+  if (pesado && typeof pesado === 'object' && textos(pesado.dichas).length)
+    e.pesado = { dichas: textos(pesado.dichas), ...(esTexto(pesado.texto) ? { texto: pesado.texto } : {}) }
   if (esTexto(c.copia)) e.copia = c.copia
   if (esTexto(c.chat)) e.chat = c.chat
   if (c.tipo === 'investigacion') e.tipo = 'investigacion'
@@ -1040,6 +1048,9 @@ export function cambiar(
   if (e.estado === 'hecho' || e.estado === 'cancelado')
     return no(`«${e.titulo}» ya se cerró: deja otro encargo`)
   const crudo: Encargo = { ...e, ...cambios }
+  // Pasar a `arma` algo que entregaba lo saca de ahí: no hace falta repetir la lista (T-431).
+  if (cambios.arma && !cambios.entrega)
+    crudo.entrega = e.entrega.filter((x) => !cambios.arma?.some((r) => clave(limpia(r)) === clave(x.a)))
   const falta = faltaEnEncargo(crudo, d, id)
   if (falta.length) return no(...falta)
   const { arma: _a, borra: _b, ...lo } = crudo
@@ -1050,8 +1061,12 @@ export function cambiar(
     for (const o of d.encargos) {
       if (o.id === id || !enMarcha(o) || !mismoProyecto(o.proyecto, e.proyecto)) continue
       // Lo que ya compartían antes del cambio no lo frena: solo lo nuevo.
+      // Lo que los dos ya cambiaban y ahora este arma, tampoco: los dos trabajan hace rato (T-431).
       const antes = new Set(sePisan(o, e).map(clave))
-      const en = sePisan(o, nuevo).filter((r) => !antes.has(clave(r)))
+      const compartian = new Set(enComun(loQueCambia(o), loQueCambia(e)).map(clave))
+      const yaEra = (r: string) =>
+        antes.has(clave(r)) || (compartian.has(clave(r)) && (nuevo.arma ?? []).some((a) => estaEn(r, a)))
+      const en = sePisan(o, nuevo).filter((r) => !yaEra(r))
       if (en.length)
         return no(`Se pisa con «${o.titulo}», que está en marcha: los dos cambian ${en.join(' y ')}`)
     }
@@ -1060,6 +1075,7 @@ export function cambiar(
     datos: con(d, id, (x) => {
       for (const k of ['arma', 'borra', 'hoja'] as const) delete x[k]
       Object.assign(x, structuredClone(nuevo))
+      if (x.pesado?.dichas.every((r) => x.arma?.some((a) => estaEn(r, a)))) delete x.pesado.texto
       contar(x, ahora, 'cambiado')
     }),
   }
@@ -1241,8 +1257,15 @@ export function turnoDado(d: DatosEncargos, q: Quien, contesto: boolean, ahora: 
       return n
     }
     // El motor con la carpeta ya en la mano llega a mitad de lo que hace en ella: ahí no terminó nada.
-    if (!contesto)
-      e.avisos.push({ por: 'turno', ...(pedido?.turnos.includes('carpeta') ? { parte: true as const } : {}) })
+    if (!contesto) {
+      const pesado = e.pesado?.texto
+      if (e.pesado) delete e.pesado.texto
+      e.avisos.push({
+        por: 'turno',
+        ...(pedido?.turnos.includes('carpeta') ? { parte: true as const } : {}),
+        ...(pesado ? { pesado } : {}),
+      })
+    }
   } else retener(n, q)
   return n
 }
@@ -1342,6 +1365,34 @@ export function cancelarPedido(d: DatosEncargos, q: Quien, ahora: number): Resul
 export function yaBorro(d: DatosEncargos, id: string): DatosEncargos {
   return con(d, id, (e) => {
     delete e.borra
+  })
+}
+
+/**
+ * Lo pesado que se copia antes de darle la carpeta (T-431): queda para decírselo. De cada carpeta, una vez: si se
+ * repitiera en cada turno, terminaría pasando a `arma` algo que nadie rehace.
+ */
+export function anotarPesadas<T extends { ruta: string }>(
+  d: DatosEncargos,
+  id: string,
+  pesadas: readonly T[],
+  enTexto: (nuevas: readonly T[]) => string,
+): DatosEncargos {
+  return con(d, id, (e) => {
+    const dichas = e.pesado?.dichas ?? []
+    const nuevas = pesadas.filter((p) => !dichas.some((x) => clave(x) === clave(p.ruta)))
+    if (e.estado !== 'trabajando' || !nuevas.length) return
+    e.pesado = {
+      dichas: [...dichas, ...nuevas.map((p) => p.ruta)],
+      texto: [e.pesado?.texto, enTexto(nuevas)].filter(Boolean).join('\n\n'),
+    }
+  })
+}
+
+/** Ya se lo dijo lo que tenía en la mano. */
+export function pesadoDicho(d: DatosEncargos, id: string): DatosEncargos {
+  return con(d, id, (e) => {
+    if (e.pesado) delete e.pesado.texto
   })
 }
 

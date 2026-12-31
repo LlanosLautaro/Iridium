@@ -19,8 +19,10 @@ import { dirname, extname, join, relative } from 'node:path'
 import { AREAS } from '../core/biblioteca'
 import {
   baseDespues,
+  baseOficial,
   type CambioBiblioteca,
   compararDeTres,
+  compararOficial,
   diferencias,
   type Elegida,
   entradaDe,
@@ -271,6 +273,8 @@ export class CarpetaBiblioteca {
       semilla: string
       /** La última publicada que conoce esta PC (`infra/biblioteca-guardada.ts`), si hay. */
       publicada?: () => Promise<BibliotecaNueva | null>
+      /** ¿Es la PC que publica la Biblioteca (`infra/biblioteca-oficial.ts`)? Ahí manda la carpeta (D-470). */
+      oficial?: () => Promise<boolean>
       registrar: (texto: string) => void
       ahora?: () => Date
     },
@@ -286,6 +290,10 @@ export class CarpetaBiblioteca {
   /** Corre algo sin que nadie escriba mientras tanto (mudar la carpeta). */
   aparte<T>(carpeta: string, hacer: () => Promise<T>): Promise<T> {
     return this.enCola(carpeta, hacer)
+  }
+
+  private async oficial(): Promise<boolean> {
+    return (await this.o.oficial?.()) ?? false
   }
 
   private fecha(): string {
@@ -309,7 +317,10 @@ export class CarpetaBiblioteca {
           ? { ficha: bajada.ficha, archivos: leidos(bajada.archivos) }
           : semilla
       if (nueva) await this.traerla(carpeta, nueva)
-      else if (await existeCarpeta(carpeta)) await this.prepararse(carpeta)
+      else if (await existeCarpeta(carpeta)) {
+        await this.prepararse(carpeta)
+        if (await this.oficial()) await this.soltarLasQueEsperan(carpeta)
+      }
     })
   }
 
@@ -327,7 +338,32 @@ export class CarpetaBiblioteca {
       return true
     }
     await this.prepararse(carpeta)
-    return this.ponerAlDia(carpeta, nueva)
+    if (!(await this.oficial())) return this.ponerAlDia(carpeta, nueva, false)
+    const soltadas = await this.soltarLasQueEsperan(carpeta)
+    return (await this.ponerAlDia(carpeta, nueva, true)) || soltadas
+  }
+
+  /**
+   * En la PC que publica, las que esperaban dejan de esperar como si se hubiera elegido «Quedarme con la mía» en cada
+   * una: lo que decían queda en `versiones/` y la carpeta no cambia. Dice si había alguna.
+   */
+  private async soltarLasQueEsperan(carpeta: string): Promise<boolean> {
+    const interna = join(carpeta, INTERNA)
+    const esperan = await leerArchivos(join(interna, NUEVAS))
+    if (!esperan.size) return false
+    for (const [ruta, x] of esperan) await guardarVersion(interna, ruta, x)
+    const base = await this.base(carpeta)
+    const bases = porEntrada(base?.archivos ?? {})
+    const suyas = porEntrada(huellasDe(esperan))
+    for (const [entrada, nueva] of suyas) bases.set(entrada, nueva)
+    const archivos = Object.assign({}, ...bases.values()) as Huellas
+    await this.hacer(
+      carpeta,
+      { cambios: [], ...(base ? { base: { ...base, archivos } } : {}), nuevas: {}, elegidas: {} },
+      new Map(),
+    )
+    this.o.registrar(`Biblioteca: dejaron de esperar ${suyas.size}, porque esta PC es la que la publica`)
+    return true
   }
 
   /** Todo lo que hay en este momento, para publicarlo: nadie escribe mientras se lee. Null si falta la carpeta. */
@@ -465,7 +501,9 @@ export class CarpetaBiblioteca {
 
   /** Lo publicado que no entró porque tocaste esas entradas, y de cuándo es esa biblioteca. */
   async esperan(carpeta: string): Promise<{ publicada: string | null; textos: Map<string, string> }> {
-    const textos = textosDe(await leerArchivos(join(carpeta, INTERNA, NUEVAS)))
+    // En la PC que publica nada espera, tampoco si al abrir no se pudieron soltar.
+    const hay = (await this.oficial()) ? new Map() : await leerArchivos(join(carpeta, INTERNA, NUEVAS))
+    const textos = textosDe(hay)
     return { publicada: (await this.base(carpeta))?.publicada ?? null, textos }
   }
 
@@ -741,24 +779,35 @@ export class CarpetaBiblioteca {
     return texto === null ? null : leerFicha(texto)
   }
 
-  /** Trae lo que cambió en una biblioteca más nueva, sin tocar lo que cambiaste (D-430). */
+  /**
+   * Trae lo que cambió en una biblioteca más nueva, sin tocar lo que cambiaste (D-430). En la PC que publica
+   * (`oficial`), solo lo que la carpeta no tuvo nunca (D-470).
+   */
   private async ponerAlDia(
     carpeta: string,
     nueva: { ficha: FichaPublicada; archivos: Archivos },
+    oficial: boolean,
   ): Promise<boolean> {
     const base = await this.base(carpeta)
     if (Math.max(nueva.ficha.formato, base?.formato ?? 0) > FORMATO_BIBLIOTECA) return false
     // Una app de antes no trae de vuelta sus entradas viejas, ni la del repo le gana a lo publicado.
     if (base && esDeAntes(nueva.ficha, base)) return false
     const hay = huellasDe(await leerArchivos(carpeta))
-    const filas = compararDeTres(hay, base?.archivos ?? {}, nueva.ficha.archivos)
+    const filas = oficial
+      ? compararOficial(
+          hay,
+          base?.archivos ?? {},
+          nueva.ficha.archivos,
+          new Set((await this.cambios(carpeta)).map((c) => c.entrada.toLowerCase())),
+        )
+      : compararDeTres(hay, base?.archivos ?? {}, nueva.ficha.archivos)
     const cambian = filas.filter((f) => f.que === 'entra' || f.que === 'sale')
     const nuevas = Object.assign(
       {},
       ...filas.filter((f) => f.que === 'espera').map((f) => f.nueva),
     ) as Record<string, string>
     const esperaban = huellasDe(await leerArchivos(join(carpeta, INTERNA, NUEVAS)))
-    const archivos = baseDespues(base?.archivos ?? {}, filas)
+    const archivos = (oficial ? baseOficial : baseDespues)(base?.archivos ?? {}, filas)
     if (
       base?.publicada === nueva.ficha.publicada &&
       !cambian.length &&
@@ -766,6 +815,17 @@ export class CarpetaBiblioteca {
       iguales(archivos, base.archivos)
     )
       return false
+    if (oficial) {
+      // Lo que no entra también queda guardado, como al elegir «Quedarme con la mía».
+      const bases = porEntrada(base?.archivos ?? {})
+      for (const f of filas) {
+        if (f.que !== 'queda' || !f.nueva || iguales(f.nueva, bases.get(f.entrada))) continue
+        for (const ruta of Object.keys(f.nueva)) {
+          const x = nueva.archivos.get(ruta)
+          if (x) await guardarVersion(join(carpeta, INTERNA), ruta, x)
+        }
+      }
+    }
     const textos: Archivos = new Map()
     for (const f of cambian)
       for (const [ruta, huella] of Object.entries(f.nueva ?? {})) {

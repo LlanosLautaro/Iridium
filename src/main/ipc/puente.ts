@@ -432,6 +432,8 @@ export interface Servicios {
   biblioteca: {
     semilla: string
     fija: string | null
+    /** ¿Es la PC que publica la Biblioteca? Ahí la carpeta es la oficial: nada la cambia ni espera (D-470). */
+    oficial: () => Promise<boolean>
     /**
      * La publicada en GitHub (PL-I30): de ahí se pone al día la carpeta, y ahí la sube Publicar, solo donde `publica`
      * dice que sí. Null si esta Iridium no se actualiza de GitHub. `primeraMs`: cuándo se mira la primera vez.
@@ -638,6 +640,7 @@ export function registrarPuente(s: Servicios): Puente {
   const biblioteca = new CarpetaBiblioteca({
     semilla: s.biblioteca.semilla,
     publicada: async () => (await s.biblioteca.nube?.publicada.guardada()) ?? null,
+    oficial: s.biblioteca.oficial,
     registrar: (t) => s.registro.escribir(t),
   })
   /** Baja la publicada si hay una más nueva y pone al día la carpeta (D-430). Si algo falla, queda como estaba. */
