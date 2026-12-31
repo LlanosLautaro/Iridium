@@ -2225,3 +2225,16 @@ Al abrir una conversación guardada, un subagente que trabajó de fondo (el eval
 ## T-406 — Lo hablado antes del resumen se pierde
 Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: T-405
 Al reabrir algunas conversaciones que Claude Code resumió, se ve solo desde el resumen: lo de antes no aparece, aunque está guardado. Pasa cuando al resumir conserva el último mensaje de la IA: `antesDelResumen` (`src/main/motor/sdk.ts`) se encuentra con ese, que ya está en el historial, y deja de buscar hacia atrás. Visto en dos conversaciones reales (E-168). El arreglo: seguir de largo por los que ya están, con una prueba en `tests/t309-resumir.test.ts`.
+## T-407 — La papelera llena se vacía sola
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes
+Qué pasó: el 30 de diciembre de 2026 la papelera se quedó sin lugar para la copia de seguridad que se guarda antes de que un encargo cambie el proyecto. Ese encargo se frenó y otros diez quedaron en la cola detrás, directamente o en cadena. Nada avanzaba, y el usuario se enteró porque preguntó. Para seguir hay que borrar a mano las 48 copias más viejas, o esperar hasta el 4 de enero.
+
+Qué tendría que cambiar: que cuando falte lugar, Iridium borre solo las copias más viejas, las justas para que entre la nueva, y el encargo siga sin esperar al usuario.
+
+Propuesta de la IA para que sea seguro: conservar siempre las copias más recientes de cada proyecto y las de encargos abiertos, y dejar dicho en Frentes qué se borró y cuándo. Si aun así no entra, avisar enseguida al usuario, con cuántos encargos están frenados por eso.
+
+También ayudaría que un encargo frenado por la papelera no figure como «trabajando», sino como frenado.
+
+## T-408 — Una corrida de pruebas colgada no frena todo
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-30
+El 2026-12-30 una corrida de E-145 retuvo el turno de las pruebas más de diez horas (13:12 a 23:40) y nueve encargos quedaron esperándola como «trabajando», sin aviso. El guion de su evaluador (`tools/salida/ev-app.ts`) abrió la app de prueba por segunda vez, no vio la tarjeta en 60 segundos y no cerró esa segunda app: node la esperó para siempre. La salida no cambió desde las 13:15. Tiene que quedar: que Iridium note una corrida que no avanza (sin salida nueva por mucho tiempo, sin confundirla con una prueba lenta), la corte con todo lo que abrió, libere el turno, se lo diga al encargo y le avise al usuario; y que Frentes muestre desde cuándo corre. Al evaluador, que sus guiones cierren también la app que no terminó de abrir y tengan un tope de tiempo.

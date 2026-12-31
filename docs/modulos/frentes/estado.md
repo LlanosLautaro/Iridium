@@ -52,6 +52,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que el avance solo no tome un proyecto cuya IA está por retomar, ni diga «falló» si no empezó (T-306)
 - [x] Que un paso espere a que tu respuesta esté procesada, no solo contestada (T-249)
 - [x] Que ningún frente quede quieto sin que alguien vuelva a mirar por qué (D-398)
+- [ ] Que la papelera llena se vacíe sola y los encargos sigan (T-407, mediano, sola)
 - [ ] Que un frente pueda esperar a otro, a la vista (T-344, mediano, sola)
 
 ## Cambios requeridos en documentos generales
