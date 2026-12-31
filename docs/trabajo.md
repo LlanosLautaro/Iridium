@@ -2239,8 +2239,10 @@ Al abrir una conversación guardada, un subagente que trabajó de fondo (el eval
 Hecho el 2026-12-31: al abrir una conversación guardada, el evaluador que trabajó de fondo muestra lo que dijo, sus comandos, su respuesta, cuánto tardó y cuánto gastó, y si la IA lo volvió a llamar, las dos vueltas. Los otros agentes de fondo muestran sus pasos y cómo terminaron. El que se cortó dice que se detuvo o que no se sabe, y el que no dejó nada lo dice. En vivo, su respuesta también queda. En algunas conversaciones resumidas todavía no se ve nada de lo anterior al resumen: es T-406. Informe: `evidencia/T-405.md`.
 
 ## T-406 — Lo hablado antes del resumen se pierde
-Estado: pendiente · Frente: Paridad · Fecha: 2026-12-30 · Origen: T-405
+Estado: hecho · Frente: Paridad · Fecha: 2026-12-30 · Origen: T-405
 Al reabrir algunas conversaciones que Claude Code resumió, se ve solo desde el resumen: lo de antes no aparece, aunque está guardado. Pasa cuando al resumir conserva el último mensaje de la IA: `antesDelResumen` (`src/main/motor/sdk.ts`) se encuentra con ese, que ya está en el historial, y deja de buscar hacia atrás. Visto en dos conversaciones reales (E-168). El arreglo: seguir de largo por los que ya están, con una prueba en `tests/t309-resumir.test.ts`.
+Hecho el 2026-12-31: al reabrir una conversación resumida, una o varias veces, se ve todo lo de antes, en orden y una sola vez, con sus evaluadores y agentes de fondo. También lo que escribiste con la IA trabajando. La línea «Conversación resumida» queda donde pasó, aunque la IA estuviera a mitad de un pedido. Llega con la próxima versión. Informe: `evidencia/T-406.md`.
+
 
 ## T-407 — La papelera llena se vacía sola
 Estado: hecho · Idea: pedido · Fecha: 2026-12-30 · Frente: Frentes

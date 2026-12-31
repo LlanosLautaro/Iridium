@@ -47,6 +47,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **La cuenta de tokens, en vivo** (2026-12-14, T-270, R-205; lo tomó el avance solo): la cuenta de tokens del pie ya no espera al final del turno: aparece con la primera respuesta de la IA y sube con cada una, con Claude y con Codex; al terminar queda la del final con su detalle. Con el Claude de verdad (Haiku) sube en cada paso; en el primer mensaje con un modelo que Iridium todavía no midió tarda unos segundos más. Lo comprobó otra IA con la app (`evidencia/T-270.md`, cinco criterios bien). Se mira en Q-506.
 **El desglose, también en vivo** (2026-12-16, T-280, Q-506; lo tomó el avance solo): tocando la cuenta del pie mientras la IA trabaja, el detalle trae el desglose por partes, aproximado: el del turno anterior, con lo nuevo sumado a «La conversación» y lo libre recalculado, y una nota que lo dice; el exacto llega al terminar. Sin desglose anterior (el primer mensaje de una conversación, Codex) se ve solo el total. Lo comprobó otra IA con la app (`evidencia/T-280.md`, cinco de seis bien en la segunda vuelta). Probado en Q-523 (2026-12-16): anda.
 **El evaluador de fondo ya no queda vacío** (2026-12-31, T-405, R-249, E-168): al reabrir una conversación, un agente que trabajó de fondo muestra lo que hizo, su respuesta y lo que gastó, con sus dos vueltas si la IA lo volvió a llamar; en vivo también queda su respuesta. Claude Code guarda ese final aparte, como mensaje o como adjunto (cerca de uno de cada cuatro): se leen los dos. Lo comprobó otra IA (`evidencia/T-405.md`): cinco de seis bien; el que falla es el de las conversaciones resumidas, que es T-406 y ya pasaba antes.
+**Al reabrir una resumida se ve todo lo de antes** (2026-12-31, T-406, R-249, E-172): Claude Code, al resumir, conserva los últimos mensajes y los devuelve debajo del resumen; ahí se cortaba la búsqueda hacia atrás. En 113 de las 115 conversaciones reales resumidas de esta PC no se veía nada de antes; ahora está todo, en orden y una vez. También entran las herramientas que la IA usó a la vez y lo que se escribió con la IA trabajando, que Claude Code guarda como adjunto. La línea «Conversación resumida» parte el proceso donde pasó, en vez de bajar al final del tramo. Abrir tarda casi lo mismo (la de 65 MB, 0,94 s contra 0,82 s). Lo comprobó otra IA (`evidencia/T-406.md`). Después del resumen, a veces Claude Code devuelve herramientas usadas a la vez con el orden apenas cambiado: igual que en una sin resumir, no se tocó.
 
 ## Ruta
 - [x] Elegir qué del chat de Claude entra y cuándo (D-166)
@@ -83,7 +84,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [-] Construir /consulta, con Claude y con Codex (D-362)
 - [-] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, Q-564)
 - [x] Que el evaluador que trabajó de fondo no salga vacío al reabrir la conversación (T-405)
-- [ ] Que al reabrir una conversación resumida se vea también lo de antes del resumen (T-406, chico, sola)
+- [x] Que al reabrir una conversación resumida se vea también lo de antes del resumen (T-406)
 - [ ] La prueba de un mouse propio para la IA, con Claude y con Codex (T-349, mediano, sola)
 - [ ] Usar en un proyecto un conector instalado en la app de Claude, como el de Blender (T-330, mediano, sola)
 
@@ -217,5 +218,5 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 
 ## Próximo paso
 La cuenta de tokens en vivo anda (Q-506) y su desglose aproximado también (Q-523). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Ver en vivo lo que la IA produce (T-56) tampoco va (Q-564): alcanza con lo que hay y con T-322. Sin fecha: un comando de una skill con una foto con el real (D-169 › 7).
-Sigue T-406: al reabrir algunas conversaciones resumidas no se ve nada de antes del resumen. Pasó en 3 de las 7 reales que miró el evaluador de T-405.
-**Leer antes:** de `trabajo.md`, T-406.
+Sigue la prueba de un mouse propio para la IA, con Claude y con Codex (T-349).
+**Leer antes:** de `trabajo.md`, T-349.
