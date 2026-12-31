@@ -87,7 +87,6 @@ test('los commits que no paran de llegar no la tapan, y por entrar no se arma ot
   test.setTimeout(150_000)
   await m.preparar()
   const { app, win } = await m.abrir({
-    IRIDIUM_ARMAR: 'cmd /c echo x>> release\\armados.txt',
     IRIDIUM_FALSO_PASO_MS: '100000',
     // Un armado de mentira figura «armando» 30 segundos: los 40 minutos para entrar tienen que durar más que eso.
     IRIDIUM_ACTUALIZAR_SOLO: 'x60',
@@ -103,7 +102,6 @@ test('los commits que no paran de llegar no la tapan, y por entrar no se arma ot
   git(m.codigo, 'add', 'cambio.txt')
   await commit()
   await m.versionLista(git(m.codigo, 'rev-parse', '--short', 'HEAD'))
-  const armados = () => readFile(join(m.release, 'armados.txt'), 'utf8').catch(() => '')
   await expect
     .poll(
       async () => {
@@ -125,9 +123,10 @@ test('los commits que no paran de llegar no la tapan, y por entrar no se arma ot
   )
   await expect.poll(() => m.seCerro(app), { timeout: 45_000 }).toBe(true)
   const registro = await m.registro()
-  // Desde ahí no se armó ninguna más, aunque siguieron llegando commits.
-  expect(registro.split('la versión lista esperó su plazo')[1]).not.toContain('Actualizar solo: arma')
-  expect((await armados()).trim().length).toBeGreaterThan(0)
+  // Antes de su plazo se armaba lo nuevo; desde ahí no se armó ninguna más, aunque siguieron llegando commits.
+  const [antes, despues] = registro.split('la versión lista esperó su plazo')
+  expect(antes).toContain('Actualizar solo: arma')
+  expect(despues).not.toContain('Actualizar solo: arma')
 })
 
 test('no reinicia dos veces seguidas: la barra dice desde cuándo puede; el enjambre de antes sigue', async () => {
