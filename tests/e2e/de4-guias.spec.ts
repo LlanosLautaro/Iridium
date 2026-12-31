@@ -360,7 +360,9 @@ for (const [nombre, width, height] of [
         const globo = win.locator(`[data-guia="${g.id}"][data-guia-paso="${i + 1}"]`)
         await expect(globo).toBeVisible({ timeout: 10_000 })
         await expect(globo).toContainText(`${i + 1} de ${g.pasos.length}`)
-        await bienUbicado(win, g.id, i + 1, paso.marcas.slice(0, 1))
+        // Sin una idea abierta, el del comentario señala la idea.
+        const marcas = paso.marcas.filter((m) => m !== 'comentar-idea').slice(0, 1)
+        await bienUbicado(win, g.id, i + 1, marcas)
         await win.screenshot({ path: `test-results/t311-${nombre}-${g.id}-${i + 1}.png` })
         await globo.getByRole('button', { name: /^(Continuar|Terminar)$/ }).click()
       }
@@ -415,6 +417,15 @@ test('lo que dicen los globos de Ideas, la Tienda y Enlaces pasa de verdad', asy
   await ideas.getByRole('textbox', { name: 'Comentar esta idea' }).fill('Que se pueda apagar')
   await ideas.getByRole('button', { name: 'Comentar', exact: true }).click()
   await expect(idea).toContainText('Comentada')
+  // Con la idea abierta, en la ventana chica, el globo del comentario va junto al campo, sin taparlo.
+  await win.setViewportSize({ width: 1024, height: 640 })
+  await verGuia(win, 'ideas')
+  for (const n of [1, 2])
+    await win.locator(`[data-guia-paso="${n}"]`).getByRole('button', { name: 'Continuar' }).click()
+  await bienUbicado(win, 'ideas', 3, ['comentar-idea'])
+  await win.screenshot({ path: 'test-results/t311-idea-abierta.png' })
+  await win.getByRole('button', { name: 'Salir de la guía' }).click()
+  await win.setViewportSize({ width: 1440, height: 900 })
   // Un enlace pegado queda en Para revisar; su tilde lo marca visto.
   const campo = ideas.getByRole('textbox', { name: 'Anotar una idea o un enlace' })
   await campo.fill('https://ejemplo.org/nuevo')

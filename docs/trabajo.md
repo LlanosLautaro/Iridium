@@ -1659,9 +1659,10 @@ Evaluada el 2026-12-22: grande, del frente Android, en dos pasos: el conector pa
 Recomendación: aprobar — hablas con la voz de Claude y la IA de cada proyecto hace el trabajo en la PC, sin construir la voz. Se empieza a construir solo si la prueba anda en tu celular.
 
 ## T-311 — Guías de Ideas, Enlaces y la Tienda
-Estado: pendiente · Idea: IA · Fecha: 2026-12-22 · Frente: Demo · Origen: T-308
+Estado: hecho · Idea: IA · Fecha: 2026-12-22 · Frente: Demo · Origen: T-308
 Evaluada el 2026-12-22: chica, del frente Demo. En Ajustes › Guías hay una por casi cada sección, pero no de Ideas, de Enlaces ni de la Tienda, que son de las que más hacen. Van con la forma de las que ya hay; si la apruebas, va sola.
 Recomendación: aprobar — son las secciones más nuevas y con más gestos que no se ven (copiar anota, el tilde, el historial).
+Hecho el 2026-12-31: en Ajustes › Guías están las de Ideas (4 globos), la Tienda (2) y Enlaces (4). Cuentan lo que no se ve a simple vista: que copiar un enlace ya lo anota, el tilde, el historial, comentar una idea y citarla. Con la sección vacía, un globo dice qué va a haber.
 
 ## T-312 — La nota de una idea, con su formato y sin repetir el título
 Estado: hecho · Idea: IA · Fecha: 2026-12-22 · Frente: Ideas · Origen: T-308

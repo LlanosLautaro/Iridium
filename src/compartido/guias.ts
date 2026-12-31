@@ -287,7 +287,8 @@ export const GUIAS: readonly Guia[] = [
       },
       {
         donde: { tipo: 'inicio', seccion: 'ideas' },
-        marcas: ['idea'],
+        // Con una idea ya abierta, el campo del comentario; si no, la idea.
+        marcas: ['comentar-idea', 'idea'],
         lados: ['abajo', 'arriba'],
         accion: 'Abierta, le dejas un **comentario** a la IA.',
         detalle: 'Te responde en la misma idea cuando trabaje; el renglón dirá **Con respuesta**.',

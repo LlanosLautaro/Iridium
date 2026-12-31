@@ -201,6 +201,7 @@ function Comentarios({
           rows={1}
           placeholder="Deja un comentario para la IA…"
           aria-label="Comentar esta idea"
+          data-demo="comentar-idea"
           value={escrito}
           onChange={(e) => escribir(e.target.value)}
           onKeyDown={(e) => {
