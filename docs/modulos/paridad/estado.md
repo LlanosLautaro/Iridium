@@ -205,6 +205,13 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 5. Un evaluador del que no quedó nada guardado lo dice en su burbuja en vez de quedar vacía.
 6. Los que no trabajaron de fondo se ven como antes, en vivo y al reabrir.
 
+**T-406, los criterios** (2026-12-31, E-172; escritos antes de comprobar el arreglo):
+1. Al reabrir una conversación que Claude Code resumió, se ve todo lo hablado antes del resumen y todo lo de después, en el orden en que pasó, sin nada repetido ni salteado.
+2. Si se resumió dos veces o más, lo mismo, con una línea «Conversación resumida» por cada resumen, en su lugar.
+3. Un evaluador o un subagente de fondo de antes del resumen se ve completo: lo que dijo, sus pasos, su respuesta, cuánto tardó y gastó.
+4. Una conversación resumida que no conservó ningún mensaje, y una sin resumir, se ven como antes.
+5. Una conversación larga no tarda notablemente más en abrir que con la versión anterior.
+
 ## Preguntas abiertas
 (ninguna)
 
