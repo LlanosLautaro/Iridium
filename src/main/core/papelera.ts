@@ -12,6 +12,8 @@ export const DIAS_EN_PAPELERA = 30
 export const DIAS_INTOCABLES = 7
 /** Cuántas de las últimas de cada proyecto no se borran nunca para hacer lugar (T-407). */
 export const RECIENTES = 3
+/** De cada encargo abierto se cuidan la primera y estas últimas; las del medio se pueden borrar solas (T-429). */
+export const ULTIMAS_DEL_ENCARGO = 2
 /** Cuánto puede ocupar la papelera entre todos los proyectos. */
 export const TOPE_PAPELERA = 20 * 1024 ** 3
 /** Cuántos nombres de archivos se anotan de cada copia (la carpeta los tiene todos). */
@@ -156,12 +158,14 @@ export interface EnLista extends Ocupa {
   antes?: string
 }
 
+/** Si una copia de antes es de un encargo que sigue abierto; `sin-saber`, si no se pudo leer: se cuida siempre. */
+export type EsAbierta<T> = (f: T) => boolean | 'sin-saber'
+
 /** Dónde entra una copia nueva. */
 export interface ParaHacerLugar<T> {
   /** Lo que la copia nueva usa de las que ya están: borrar esas no lo libera. */
   comparte?: ReadonlyMap<string, number>
-  /** Si es la copia de antes de un encargo que sigue abierto. */
-  abierta?: (f: T) => boolean
+  abierta?: EsAbierta<T>
   /** También lo que Iridium no borra solo: para decirle al usuario qué puede borrar él. */
   aMano?: boolean
 }
@@ -169,18 +173,34 @@ export interface ParaHacerLugar<T> {
 /** Del más viejo al más nuevo. */
 const porFecha = (a: Ocupa, b: Ocupa) => a.cuando - b.cuando
 
+/** Las copias de antes de cada encargo abierto, de la más vieja a la más nueva. */
+export function porEncargoAbierto<T extends EnLista>(fichas: readonly T[], abierta: EsAbierta<T>): T[][] {
+  const grupos = new Map<string, T[]>()
+  for (const f of fichas.toSorted(porFecha)) {
+    if (f.antes === undefined || abierta(f) !== true) continue
+    const k = `${f.proyecto?.toLowerCase() ?? ''}|${f.antes}`
+    grupos.set(k, [...(grupos.get(k) ?? []), f])
+  }
+  return [...grupos.values()]
+}
+
 /**
  * Lo que Iridium puede borrar solo para hacer lugar, en el orden en que lo borra (T-407): lo de más de una semana y,
  * después, las copias de antes de esta semana. Nunca las `RECIENTES` últimas de cada proyecto (las de antes y lo que quedó
- * al cerrar, por separado: unas no dejan sin cuidar a las otras) ni las de encargos abiertos. Lo que quedó al cerrar una
- * copia puede ser trabajo que nadie entregó: conserva su semana. Lo vencido va aparte.
+ * al cerrar, por separado: unas no dejan sin cuidar a las otras) ni, de cada encargo abierto, la primera (cómo estaba el
+ * proyecto antes de que empezara) y las `ULTIMAS_DEL_ENCARGO` (T-429): cuidarlas todas dejaba que uno solo llenara la
+ * papelera. Lo que quedó al cerrar una copia puede ser trabajo que nadie entregó: conserva su semana. Lo vencido va aparte.
  */
 export function seBorranSolas<T extends EnLista>(
   fichas: readonly T[],
   ahora: number,
-  abierta: (f: T) => boolean = () => false,
+  abierta: EsAbierta<T> = () => false,
 ): T[] {
   const vivas = fichas.filter((f) => venceEn(f.cuando) > ahora).sort(porFecha)
+  const cuidadas = new Set([
+    ...vivas.filter((f) => f.antes !== undefined && abierta(f) === 'sin-saber'),
+    ...porEncargoAbierto(vivas, abierta).flatMap((g) => [...g.slice(0, 1), ...g.slice(-ULTIMAS_DEL_ENCARGO)]),
+  ])
   const vistas = new Map<string, number>()
   const libres = vivas
     .toReversed()
@@ -188,7 +208,7 @@ export function seBorranSolas<T extends EnLista>(
       const grupo = `${f.antes === undefined}|${f.proyecto?.toLowerCase() ?? ''}`
       const n = (vistas.get(grupo) ?? 0) + 1
       vistas.set(grupo, n)
-      return n > RECIENTES && !(f.antes !== undefined && abierta(f))
+      return n > RECIENTES && !cuidadas.has(f)
     })
     .reverse()
   const deLaSemana = (f: T) => ahora - f.cuando <= DIAS_INTOCABLES * DIA_MS
@@ -359,7 +379,8 @@ export function comoHacerLugar(faltas: readonly PapeleraSinLugar[]): string {
     : ''
   return (
     `${que}Cuando falta lugar borra solo las viejas, pero esta vez no alcanza. Lo que no borra sin ti son las ` +
-    `${RECIENTES} últimas de cada proyecto, las de encargos abiertos y lo que quedó esta semana al cerrar una copia. ` +
+    `${RECIENTES} últimas de cada proyecto, la primera y las ${ULTIMAS_DEL_ENCARGO} últimas de cada encargo abierto, y lo ` +
+    'que quedó esta semana al cerrar una copia. ' +
     `Abre la papelera y borra ${n === 1 ? 'esta copia' : `estas ${n} copias`}: ${entreComillas(f.borrar)}. El proyecto ` +
     `no cambia; lo que pierdes es poder volver a como estaba ese día.${mirarAntes(f)} Después siguen solos, en unos ` +
     `minutos.${dia}${grande}`

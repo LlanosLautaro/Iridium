@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProgramaEnMarcha } from '../src/compartido/avanzando'
-import { type DependenciasEncargos, Encargos } from '../src/main/app/encargos'
+import { type DependenciasEncargos, Encargos, RECORDAR_PAPELERA_MS } from '../src/main/app/encargos'
 import { Paralelo } from '../src/main/app/paralelo'
 import { type DatosEncargos, type Encargo, type Programa, SIN_ENCARGOS } from '../src/main/core/encargos'
 import { HERRAMIENTAS_ENCARGOS } from '../src/main/core/mcp-encargos'
@@ -573,7 +573,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect((await m.usar(c, 'encargo_cerrar', alCerrar('listo'))).ok).toBe(true)
   })
 
-  it('con la papelera llena espera sin perder nada, se avisa una sola vez y, al hacer lugar, sigue solo (T-382)', async () => {
+  it('con la papelera llena espera sin perder nada, se avisa sin repetir en cada intento y, al hacer lugar, sigue solo (T-382)', async () => {
     m.encargos.cerrando()
     await m.abrir({ topePapelera: 30 })
     const donde = m.paralelo.carpetaPapelera(m.alfa)
@@ -612,23 +612,54 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(existsSync(join(m.alfa, 'src/armas/n.txt'))).toBe(false)
     expect(existsSync(join(vieja, 'x.fbx'))).toBe(true)
     const avisos = () => m.avisos.filter((a) => a.includes('papelera'))
-    const anotado = () => m.registro.filter((r) => r.includes('papelera'))
+    const anotado = () => m.registro.filter((r) => r.includes(' espera: ') && r.includes('papelera'))
     expect(avisos()).toEqual(['La papelera de Iridium frena 1 encargo de Alfa'])
     expect(anotado()).toHaveLength(2)
 
-    // Se prueba de nuevo varias veces, y también al reabrir: ni otro aviso ni otra línea por intento.
+    // Se prueba de nuevo varias veces: ni otro aviso ni otra línea por intento.
     for (let i = 0; i < 3; i++) {
       m.ahora += 20 * 60_000
       await m.encargos.mirar()
       await vi.waitFor(() => expect(m.encargos.tomada(m.alfa)).toBe(false), 30_000)
     }
     expect([avisos().length, anotado().length]).toEqual([1, 2])
+    // Pasadas dos horas sigue frenado: se recuerda, una vez, con cuántos son ahora (T-429).
+    m.ahora += RECORDAR_PAPELERA_MS
+    await m.encargos.mirar()
+    await vi.waitFor(() => expect(m.encargos.tomada(m.alfa)).toBe(false), 30_000)
+    await m.encargos.mirar()
+    expect(avisos()).toEqual([
+      'La papelera de Iridium frena 1 encargo de Alfa',
+      'La papelera de Iridium frena 2 encargos de Alfa',
+    ])
+    expect(m.encargos.avisosPapelera()).toMatchObject([
+      { proyecto: m.alfa, texto: expect.stringMatching(/^Están frenados desde hace 3 h porque la papelera/) },
+    ])
+    // Al reabrir Iridium se vuelve a decir, una vez: el de antes pudo pasar sin que nadie lo viera.
     m.encargos.cerrando()
     await m.abrir({ topePapelera: 30 })
     m.ahora += 20 * 60_000
     await m.encargos.mirar()
     await vi.waitFor(() => expect(anotado()).toHaveLength(4), 30_000)
-    expect(avisos()).toHaveLength(1)
+    m.ahora += 20 * 60_000
+    await m.encargos.mirar()
+    await vi.waitFor(() => expect(m.encargos.tomada(m.alfa)).toBe(false), 30_000)
+    expect(avisos()).toHaveLength(3)
+    // Si al reabrir no puede ni probar (la carpeta está en otra cosa), a los pocos minutos se avisa igual.
+    m.encargos.cerrando()
+    await m.abrir({ topePapelera: 30, ocupadas: () => [{ proyecto: m.alfa, por: 'se está sincronizando' }] })
+    await m.encargos.mirar()
+    expect(avisos()).toHaveLength(3)
+    m.ahora += 6 * 60_000
+    await m.encargos.mirar()
+    await m.encargos.mirar()
+    expect(avisos()).toHaveLength(4)
+    m.encargos.cerrando()
+    await m.abrir({ topePapelera: 30 })
+    await vi.waitFor(() => expect(avisos()).toHaveLength(5), 30_000)
+    // Los dos ya probaron: lo que sigue no se cruza con un intento a medias.
+    await vi.waitFor(() => expect(anotado()).toHaveLength(6), 30_000)
+    await vi.waitFor(() => expect(m.encargos.tomada(m.alfa)).toBe(false), 30_000)
 
     // Lo dice donde se ven los encargos y a la IA del proyecto, con qué borrar.
     const ver = (await m.usar(m.alfa, 'frentes_ver')).texto

@@ -208,7 +208,7 @@ test('un encargo frenado por la papelera llena dice qué pasa y qué hacer, y al
   await expect(ahora.getByRole('alert')).toHaveCount(0)
   await win.screenshot({ path: 'test-results/t382-ahora.png' })
   await win.keyboard.press('Control+1')
-  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toContainText('Un encargo te necesita')
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toContainText('1 te necesita')
   await win.screenshot({ path: 'test-results/t382-inicio.png' })
 
   // Se borra la que dice, y la entrega entra con su copia de antes.

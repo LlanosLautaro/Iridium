@@ -99,6 +99,7 @@ import {
   tambienTrabaja,
   type VistasParaCelular,
 } from '../app/celular'
+import type { AvisoPapelera } from '../app/encargos'
 import type { ImagenAlAnotar } from '../app/ideas'
 import {
   BYTES_CLAVE,
@@ -235,6 +236,8 @@ export interface DependenciasCelular {
   idea?: IdeasParaCelular
   /** Lo que avanza y avanzó solo (la marca de cada fila y «Avanzó solo»); sin esto, nada avanza. */
   avance?: () => Promise<AvanceParaCelular>
+  /** Los encargos que frena la papelera de la PC, para avisarlos (T-429). */
+  papelera?: () => AvisoPapelera[]
   /** Prender, apagar y frenar el avance solo de un proyecto (T-320); sin esto, el celular solo lo muestra. */
   manejarAvance?: ManejoDelAvance | undefined
   /**
@@ -858,6 +861,7 @@ export class Celular {
         lista,
         preguntas: new Map(leidas),
         avance,
+        papelera: this.d.papelera?.() ?? [],
         apps: apps.map((x) => x.app),
         appIridium: appIridium?.app ?? null,
         instalada,

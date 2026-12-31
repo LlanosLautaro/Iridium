@@ -76,6 +76,8 @@ import type { FichaApk } from '../core/apk-proyecto'
 import { comienzoDelDia, DIAS_GUARDADOS } from '../core/arranque'
 import { idDeProyecto } from '../core/celular'
 import { sinCapturasDeCitas, sinCitasDePlugin } from '../core/cita-plugin'
+import { mismoProyecto } from '../core/encargos'
+import type { AvisoPapelera } from './encargos'
 
 /** Lo que el celular muestra de las preguntas: sin las que están en pausa ni las aprobadas a probar con el uso. */
 const seMuestra = (q: PendienteVista) => !q.enPausa && !q.paraProbar
@@ -222,6 +224,8 @@ export interface ParaAvisos {
   /** Las preguntas de los proyectos que tienen alguna que frena, por su ruta. */
   preguntas: ReadonlyMap<string, PendientesProyecto>
   avance: AvanceParaCelular
+  /** Lo que se avisó en la PC de los encargos que frena la papelera (T-429). */
+  papelera?: readonly AvisoPapelera[]
   /** Las apps de Android de tus proyectos, con su último APK. */
   apps: readonly AppDeProyecto[]
   /** La versión de la app del celular que tiene la PC (AN-I4) y la que tiene instalada el celular, si la dijo. */
@@ -230,7 +234,8 @@ export interface ParaAvisos {
 }
 
 /**
- * Los avisos para el celular (AN-I3, D-360): una pregunta que frena y nadie contestó, un paso del avance solo que
+ * Los avisos para el celular (AN-I3, D-360): una pregunta que frena y nadie contestó, los encargos que frena la
+ * papelera de la PC (T-429; su id cambia cada vez que la PC lo recuerda, así el celular también lo repite), un paso del avance solo que
  * terminó o se cortó en el último día, y un APK listo (el de un proyecto, o una versión de la app más nueva que la
  * instalada). El celular avisa una vez cada `id`: la primera vez que los ve todos juntos no avisa ninguno.
  */
@@ -250,6 +255,19 @@ export function avisosCelular(d: ParaAvisos): AvisoCelular[] {
           texto: `${q.codigo} — ${q.pregunta}`,
           abre: { tipo: 'pregunta', proyecto: id, codigo: q.codigo },
         })
+  }
+  for (const p of d.papelera ?? []) {
+    const t = tarjetas.find((x) => mismoProyecto(x.ruta, p.proyecto))
+    if (!t) continue
+    const id = idDeProyecto(t.ruta)
+    avisos.push({
+      id: `papelera:${id}:${p.cuando}`,
+      // El celular lo trata como lo que te espera: suena, y tocarlo abre el proyecto.
+      tipo: 'pregunta',
+      titulo: `${t.nombre} te espera en la PC`,
+      texto: `${p.titulo}. ${p.texto}`,
+      abre: { tipo: 'proyecto', proyecto: id },
+    })
   }
   const deLaLista = new Set(tarjetas.map((t) => t.ruta))
   const desde = d.avance.ahora - AVISOS_PASOS_MS
