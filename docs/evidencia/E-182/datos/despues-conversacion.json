@@ -1,0 +1,42 @@
+{
+ "parte": "conversacion",
+ "fecha": "2026-12-31T17:31:18.696Z",
+ "proyectos": 40,
+ "con10": {
+  "turnos": 20,
+  "ocupadaPorMensajeMs": 81,
+  "escribirMs": {
+   "mediana": 3,
+   "peor": 7
+  }
+ },
+ "con100": {
+  "turnos": 200,
+  "ocupadaPorMensajeMs": 177,
+  "escribirMs": {
+   "mediana": 5,
+   "peor": 10
+  }
+ },
+ "con250": {
+  "turnos": 500,
+  "ocupadaPorMensajeMs": 323,
+  "escribirMs": {
+   "mediana": 8,
+   "peor": 22
+  }
+ },
+ "turnosAlVolver": 60,
+ "unMensaje": {
+  "veces": 19,
+  "componentes": 531,
+  "mas": [
+   "Icono 197",
+   "BotonActividad 66",
+   "Menu 63",
+   "Hilo 12",
+   "Conversacion 11",
+   "Anteriores 11"
+  ]
+ }
+}

@@ -62,7 +62,7 @@ test.beforeEach(async () => {
   for (const nombre of ['Alfa', 'Beta']) {
     await mkdir(join(raiz, nombre, 'docs'), { recursive: true })
     await writeFile(join(raiz, nombre, '.proyecto.json'), ficha)
-    await writeFile(join(raiz, nombre, 'docs', 'README.md'), '# Docs\n\n**Framework:** 2026-11-17\n')
+    await writeFile(join(raiz, nombre, 'leeme.txt'), 'hola')
     await escribirEstado(nombre, 3)
   }
   const git = (...a: string[]) =>
@@ -71,6 +71,7 @@ test.beforeEach(async () => {
       windowsHide: true,
     })
   git('init', '-q')
+  git('config', 'core.autocrlf', 'false')
   git('add', '-A')
   git('commit', '-q', '-m', 'uno')
   const env = {
@@ -113,7 +114,8 @@ test.beforeEach(async () => {
     }
     const mirar = (f: Fibra | null) => {
       for (let x = f; x; x = x.sibling) {
-        const n = nombre(x.type)
+        // Al armar la app, el nombre de un componente memorizado sale con un número atrás.
+        const n = nombre(x.type)?.replace(/\$?\d+$/, '')
         if (n && (!x.alternate || x.flags & 1)) w.__dibujos[n] = (w.__dibujos[n] ?? 0) + 1
         if (!x.alternate || x.child !== x.alternate.child) mirar(x.child)
       }
@@ -181,8 +183,8 @@ test('con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta
   await seccion('Archivos').click()
   await expect(win.locator('.seccion-vista[data-seccion="archivos"]')).toBeVisible()
   // Lo que cambia se ve en el árbol y en la barra.
-  await writeFile(join(raiz, 'Alfa', 'nuevo.txt'), 'hola')
-  await expect(win.locator('.marca.archivos-git-nuevo').first()).toBeVisible({ timeout: 10_000 })
+  await writeFile(join(raiz, 'Alfa', 'leeme.txt'), 'hola de nuevo')
+  await expect(win.locator('.marca.archivos-git-modificado').first()).toBeVisible({ timeout: 10_000 })
   await expect(seccion('Git')).toContainText('1')
   await seccion('Bandeja').click()
   await win.waitForTimeout(1500)
@@ -192,7 +194,7 @@ test('con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta
   expect(tapado).toBeGreaterThanOrEqual(1)
   expect(tapado).toBeLessThanOrEqual(2)
   await seccion('Git').click()
-  await expect(win.locator('.seccion-vista[data-seccion="git"]')).toContainText('nuevo.txt')
+  await expect(win.locator('.seccion-vista[data-seccion="git"]')).toContainText('leeme.txt')
   await win.waitForTimeout(500)
   await veces()
   await win.waitForTimeout(8500)
