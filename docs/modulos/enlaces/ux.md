@@ -93,7 +93,7 @@
 
 **EN-14 — Errores**
 - **No se pudo guardar** (la carpeta no se puede escribir, el disco lleno): un Recuadro de error arriba de la lista, con lo que no se guardó; el enlace queda en la lista hasta que se pueda.
-- **El sitio no da su título** o no hay red: la fila muestra la dirección, sin aviso.
+- **El sitio no da su título** o no hay red: la fila muestra la dirección, sin aviso. A los que nunca se les pidió, Iridium se lo pide al abrir la sección, de a pocos y una sola vez; sin red, se vuelve a pedir la próxima vez que se abra (T-313). Mientras llegan, la lista no se mueve bajo el mouse.
 - **Un proyecto asignado ya no está** (se borró o se movió): su ficha se ve tachada en gris, con «ya no está», y el filtro por proyecto lo muestra al final; se puede sacar o cambiar.
 - **La IA cambió un enlace mientras lo editabas:** gana lo último guardado, y la lista se actualiza sola cuando no estás escribiendo (como Ideas, D-126).
 - **Lo copiado no se puede leer** (otra app lo bloquea): no pasa nada; pegá a mano.

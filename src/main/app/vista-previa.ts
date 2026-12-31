@@ -6,7 +6,7 @@ import type { VistaDeEnlace } from '../../compartido/notas'
 import { TIPOS_IMAGEN } from '../../compartido/visor'
 import { leerVistaPrevia } from '../core/vista-previa'
 import type { Imagenes } from '../infra/fotos'
-import { traerImagen, traerPagina } from '../infra/vista-previa'
+import { hayInternet, type Pedir, SinInternet, traerImagen, traerPagina } from '../infra/vista-previa'
 import { type LugarIdeas, pegarImagenIdea } from './ideas'
 import { motivo } from './visor'
 
@@ -80,6 +80,17 @@ export async function vistaDeEnlaceIdea(
   }
 }
 
+const SITIO_LOCAL = /^http:\/\/127\.0\.0\.1:\d+$/
+const modoDeVista = (entorno: NodeJS.ProcessEnv) =>
+  entorno.IRIDIUM_VISTA_PREVIA ?? (entorno.IRIDIUM_DATOS ? 'no' : 'real')
+
+/** Si hay internet, para lo que baja `paraLaVista`: con el sitio de prueba, si ese contesta. */
+export async function internetParaLaVista(entorno: NodeJS.ProcessEnv = process.env): Promise<boolean> {
+  const modo = modoDeVista(entorno)
+  if (SITIO_LOCAL.test(modo)) return hayInternet(`${modo}/`)
+  return modo === 'falsa' || (modo !== 'no' && hayInternet())
+}
+
 /** Un punto rojo de 1×1 en PNG: la imagen del sitio de prueba. */
 const PNG_PRUEBA = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
@@ -88,11 +99,16 @@ const PNG_PRUEBA = Buffer.from(
 
 /**
  * Con qué se baja la vista previa. `IRIDIUM_VISTA_PREVIA=falsa`: un sitio de prueba, sin internet (cada página tiene su
- * título, una descripción y una imagen; una dirección con «sin-vista» no tiene nada). Con `IRIDIUM_DATOS` y sin la
- * variable, ninguna: las pruebas nunca salen a internet.
+ * título, una descripción y una imagen; una dirección con «sin-vista» no tiene nada). `http://127.0.0.1:<puerto>`: lo
+ * mismo que de verdad, pero cada pedido va a ese programa de la PC, con la dirección en el camino. Con `IRIDIUM_DATOS` y
+ * sin la variable, ninguna: las pruebas nunca salen a internet.
  */
 export function paraLaVista(imagenes: Imagenes, entorno: NodeJS.ProcessEnv = process.env): ParaLaVista {
-  const modo = entorno.IRIDIUM_VISTA_PREVIA ?? (entorno.IRIDIUM_DATOS ? 'no' : 'real')
+  const modo = modoDeVista(entorno)
+  if (SITIO_LOCAL.test(modo)) {
+    const local: Pedir = (url, opciones) => fetch(`${modo}/${encodeURIComponent(url)}`, opciones)
+    return { pagina: (url) => traerPagina(url, local), imagen: (url) => traerImagen(url, local), imagenes }
+  }
   if (modo === 'falsa')
     return {
       pagina: async (url) => {
@@ -108,7 +124,7 @@ export function paraLaVista(imagenes: Imagenes, entorno: NodeJS.ProcessEnv = pro
     }
   if (modo === 'no') {
     const sin = async (): Promise<never> => {
-      throw new Error('las pruebas no salen a internet')
+      throw new SinInternet('las pruebas no salen a internet')
     }
     return { pagina: sin, imagen: sin, imagenes }
   }
