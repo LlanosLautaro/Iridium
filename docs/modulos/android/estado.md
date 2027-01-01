@@ -467,6 +467,10 @@
   6. Una conversación de antes llega plegada, en el chat y desde el reloj.
   7. Si la IA falló o la detuviste sin que respondiera, los comandos quedan a la vista con el aviso debajo; un error o una pregunta nunca quedan dentro de «Proceso».
   8. Si la IA respondió y después siguió trabajando, su primera respuesta también queda a la vista.
+- **Atrás falla a veces en el teléfono emulado, sin causa encontrada:** el 2027-01-01 falló dos veces en `tests/telefono/android.spec.ts`, en pruebas distintas y con el mismo APK: a las 12:09 la app no quedó atrás (línea 241) y a las 12:22 no volvió a la lista (línea 114, que a las 12:09 había pasado).
+  - **Lo medido ese día:** 88 gestos seguidos y los 88 anduvieron. Desde un proyecto, 80 de 80 (con el dedo de 120 y de 300 ms, enseguida y con pausa, y 30 con ocho procesos ocupando la PC); desde la primera pantalla, 8 de 8 salieron de la app. `input swipe` tardó entre 0,3 y 1,3 segundos.
+  - **Lo que no explica la falla:** el dedo corto (120 ms anda igual que 300) ni esa carga. `gestoAtras` quedó como estaba.
+  - **Por dónde seguir:** ver si pasa solo con el teléfono recién prendido; no se midió. En el momento de la falla, `dumpsys activity service com.android.systemui/.SystemUIService` (`EdgeBackGestureHandler`) dice si Android tomó el gesto, y un contador de `popstate` en la página, si la app lo recibió.
 
 ## Preguntas abiertas
 (ninguna)
