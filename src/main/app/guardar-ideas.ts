@@ -11,6 +11,7 @@ import {
   dondeEstaGit,
   type GuardadoIdeas,
   guardarIdeas,
+  notasEnLaCarpeta,
   notasEscritas,
   type Pendiente,
   soloDeIridium,
@@ -72,10 +73,21 @@ export class GuardadoDeIdeas {
     private readonly d: DependenciasGuardado,
     private readonly ms = { guardar: GUARDAR_MS, nota: GUARDAR_NOTA_MS, reintentar: REINTENTAR_MS },
   ) {
-    this.leido = leerDatos(d.archivo, leerLibro).then((x) => {
+    this.leido = leerDatos(d.archivo, leerLibro).then(async (x) => {
       this.libro = x ?? {}
+      await this.completarNotas()
       for (const ruta of Object.keys(this.libro)) this.programar(ruta, this.ms.guardar)
     })
+  }
+
+  /** Iridium se cerró entre escribir la nota de una idea nueva y anotarla acá: va con su idea. */
+  private async completarNotas(): Promise<void> {
+    for (const [ruta, suyos] of Object.entries(this.libro))
+      for (const [codigo, p] of Object.entries(suyos))
+        if (!Object.keys(p.notas).length && p.cambios.some((c) => c.antes === null))
+          p.notas = await notasEnLaCarpeta(ruta, codigo)
+            .then((xs) => notasEscritas(ruta, codigo, xs))
+            .catch(() => ({}))
   }
 
   /** Lo que lleva un lugar de ideas de ese proyecto. */

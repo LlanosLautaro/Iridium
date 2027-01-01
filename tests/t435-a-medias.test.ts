@@ -45,6 +45,34 @@ describe('5. con git a medias no se pierde nada y se vuelve a probar', () => {
     await listo()
   })
 
+  it('un rebase de verdad que se cancela: la idea escrita en el medio se rehace', async () => {
+    git(pc.alfa, 'checkout', '-q', '-b', 'otra')
+    await escribir(pc.alfa, 'src/lista.ts', 'otra\n')
+    git(pc.alfa, 'commit', '-qam', 'otra')
+    git(pc.alfa, 'checkout', '-q', 'dev')
+    await escribir(pc.alfa, 'src/lista.ts', 'dev\n')
+    git(pc.alfa, 'commit', '-qam', 'dev')
+    expect(() => git(pc.alfa, 'rebase', 'otra')).toThrow()
+    await pedir()
+    await espera(/merge o un rebase/)
+    git(pc.alfa, 'rebase', '--abort')
+    expect(await leer()).not.toContain('T-2')
+    await listo()
+    expect(await leer()).toContain('T-2')
+  })
+
+  it('una rama que se borró con la idea sin guardar', async () => {
+    git(pc.alfa, 'checkout', '-q', '-b', 'otra')
+    await pedir()
+    git(pc.alfa, 'checkout', '-q', '--', '.')
+    git(pc.alfa, 'checkout', '-q', 'dev')
+    await pc.cola.ahora(pc.alfa)
+    expect(mensajes()).toEqual(['inicio'])
+    git(pc.alfa, 'branch', '-q', '-D', 'otra')
+    await listo()
+    expect(await leer()).toContain('T-2')
+  })
+
   it('el candado de otro programa', async () => {
     await pedir()
     await writeFile(join(pc.alfa, '.git/index.lock'), '')

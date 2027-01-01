@@ -14,6 +14,7 @@ import {
   dicenLoMismo,
   itemDe,
   mensajeDeIdeas,
+  mismoSalvoLugar,
   yaEsta,
 } from '../core/guardar-ideas'
 import { motivoAlGuardar } from '../core/sincronia'
@@ -147,6 +148,29 @@ export async function notasEscritas(
   }
   return salen
 }
+
+/** Las notas de un `T-n` que están en la carpeta, para `notasEscritas`. */
+export async function notasEnLaCarpeta(ruta: string, codigo: string): Promise<string[]> {
+  const suyas = await readdir(join(ruta, ...NOTAS.split('/'), codigo)).catch(() => [] as string[])
+  const nota = existsSync(join(ruta, ...NOTAS.split('/'), `${codigo}.md`)) ? [`${codigo}.md`] : []
+  return [...nota, ...suyas.map((x) => `${codigo}/${x}`)]
+}
+
+/** De esas ramas, las que existen: escrito durante un rebase no hay rama, y una se puede haber borrado. */
+async function ramasQueEstan(ruta: string, ramas: readonly string[]): Promise<string[]> {
+  const estan: string[] = []
+  for (const r of ramas)
+    if (r && (await linea(ruta, ['rev-parse', '-q', '--verify', `refs/heads/${r}`]))) estan.push(r)
+  return estan
+}
+
+/** Si lo de la carpeta es lo mismo que va a git; un `T-n` nuevo puede haber quedado en otro lugar. */
+const comoEnLaCarpeta = (disco: string, p: Plan) =>
+  mismoSalvoLugar(
+    disco,
+    p.queda,
+    p.cambios.filter((c) => c.antes === null).map((c) => c.codigo),
+  )
 
 /** Los commits que cambiaron ese archivo después de `base`, del más viejo al más nuevo. */
 async function despuesDe(ruta: string, base: string, head: string, archivo: string): Promise<string[]> {
@@ -382,9 +406,12 @@ export async function guardarIdeas(
     a = await archivosDeGit(ruta)
     await recuperar(a, donde.base)
     if (a.medias.some((x) => existsSync(x))) throw new Espera('Hay un merge o un rebase sin terminar.')
+    // El proyecto deja sus documentos fuera de git a propósito: ahí no hay nada que guardar.
+    if ((await correr(ruta, ['check-ignore', '-q', '--', TRABAJO])).codigo === 0)
+      return { resultado: 'nada', motivo: null }
     const todos = Object.values(pendientes).flatMap((p) => [...p.cambios, ...Object.values(p.notas)])
-    const valen = ramas.length ? ramas : [...new Set(todos.map((x) => x.rama))]
-    if (!donde.rama || !valen.includes(donde.rama))
+    const valen = ramas.length ? ramas : await ramasQueEstan(ruta, [...new Set(todos.map((x) => x.rama))])
+    if (!donde.rama || (valen.length && !valen.includes(donde.rama)))
       throw new Espera(
         `El proyecto está en la rama ${donde.rama || '(ninguna)'}, no en ${valen.join(' o ')}.`,
       )
@@ -404,7 +431,7 @@ export async function guardarIdeas(
       const disco = (await leerSiExiste(ruta, TRABAJO))?.texto ?? ''
       const crlf = p.enGit.includes('\r\n')
       const deDisco = disco.replace(/\r\n/g, '\n').replace(/\n/g, crlf ? '\r\n' : '\n')
-      blob = await escribirBlob(ruta, dicenLoMismo(disco, p.queda) ? deDisco : p.queda)
+      blob = await escribirBlob(ruta, comoEnLaCarpeta(disco, p) ? deDisco : p.queda)
     }
     await prepararIndice(ruta, p, blob, a.nuevo)
     const env = { GIT_INDEX_FILE: a.commit }
@@ -460,7 +487,7 @@ export async function soloDeIridium(
   try {
     const p = await planear(ruta, pendientes, donde.base)
     const disco = (await leerSiExiste(ruta, TRABAJO))?.texto ?? ''
-    const salen = p.cambios.length && dicenLoMismo(disco, p.queda) ? [TRABAJO] : []
+    const salen = p.cambios.length && comoEnLaCarpeta(disco, p) ? [TRABAJO] : []
     for (const [archivo, n] of p.notas) {
       const esta = existsSync(join(ruta, ...archivo.split('/')))
       if ((esta ? (await pedir(ruta, ['hash-object', '--', archivo])).trim() : null) === n.blob)

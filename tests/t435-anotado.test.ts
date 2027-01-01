@@ -81,6 +81,47 @@ describe('1. lo escrito y sin guardar se anota en disco', () => {
   })
 })
 
+describe('4. lo que encontró el evaluador', () => {
+  it('una idea anotada después de que otro descartó la anterior: no queda un cambio de orden suelto', async () => {
+    await anotarIdea({ ...lugar(), numerar: async () => 'T-2' }, 'Primera')
+    git(pc.alfa, 'checkout', '--', '.')
+    await anotarIdea({ ...lugar(), numerar: async () => 'T-3' }, 'Segunda')
+    await pc.cola.ahora(pc.alfa)
+    for (const c of ['T-2', 'T-3']) expect(veces(enGit(), c)).toBe(1)
+    expect(await leer()).toBe(enGit())
+    expect(estado()).toBe('')
+  })
+
+  it('si el proyecto deja docs fuera de git, no lo guarda ahí', async () => {
+    git(pc.alfa, 'rm', '-rq', '--cached', 'docs')
+    await escribir(pc.alfa, '.gitignore', 'docs/\n')
+    git(pc.alfa, 'add', '-A')
+    git(pc.alfa, 'commit', '-qm', 'docs afuera')
+    await anotarIdea(lugar(), 'Privada\nCon su nota')
+    await pc.cola.ahora(pc.alfa)
+    expect(mensajes()[0]).toBe('docs afuera')
+    expect(git(pc.alfa, 'ls-files', 'docs')).toBe('')
+    expect(await pc.cola.pendientes(pc.alfa)).toEqual([])
+    expect(await leer()).toContain('Privada')
+  })
+
+  it('si se cierra entre escribir la nota y anotarla, al reabrir va con su idea', async () => {
+    const l = lugar()
+    const registro = l.registro as NonNullable<typeof l.registro>
+    const escrita = new Promise<void>((lista) => {
+      void anotarIdea(
+        { ...l, registro: { ...registro, notas: () => new Promise(() => lista()) } },
+        'Una idea\nCon su nota',
+      )
+    })
+    await escrita
+    reabrir()
+    await pc.cola.ahora(pc.alfa)
+    expect(delUltimo()).toEqual(['docs/ideas/T-2.md', 'docs/trabajo.md'])
+    expect(estado()).toBe('')
+  })
+})
+
 describe('2. el commit lleva solo lo que escribió Iridium', () => {
   it('lo ajeno del mismo archivo, preparado o no, sigue igual', async () => {
     const preparado = TRABAJO.replace('Texto.', 'Texto preparado.')

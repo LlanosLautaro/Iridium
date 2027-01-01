@@ -136,6 +136,19 @@ export function dicenLoMismo(a: string, b: string): boolean {
   return n(a) === n(b)
 }
 
+/** Si dicen lo mismo y esos ítems, iguales en los dos, solo están en otro lugar del archivo. */
+export function mismoSalvoLugar(a: string, b: string, codigos: readonly string[]): boolean {
+  let [x, y] = [a, b]
+  for (const codigo of new Set(codigos)) {
+    const item = itemDe(x, codigo)
+    if (item === null || item !== itemDe(y, codigo)) continue
+    const sacar = { codigo, antes: item, despues: null }
+    x = conCambio(x, sacar) ?? x
+    y = conCambio(y, sacar) ?? y
+  }
+  return dicenLoMismo(x, y)
+}
+
 /** El mensaje del commit: solo los `T-n`, que un título puede nombrar un proyecto (D-082). */
 export function mensajeDeIdeas(codigos: readonly string[]): string {
   const xs = [...new Set(codigos)].sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)))
