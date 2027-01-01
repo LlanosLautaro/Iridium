@@ -3,25 +3,34 @@
 import { haceCuanto, ordenCorta } from '../../compartido/encargos-vista'
 import { cierreEnTexto } from './cierre'
 import { colaEnTexto } from './cola'
-import { ENCABEZADO, NO_LO_ESCRIBIO } from './director'
+import { ENCABEZADO, type Estancado, esperaDeMas, fallaSeguido, NO_LO_ESCRIBIO } from './director'
 import {
   type Aviso,
   type Borrador,
+  CORRIDA,
   type ComoEsta,
   comoEsta,
+  conLosDeAtras,
   corridasDe,
   corriendo,
   type DatosEncargos,
   type Encargo,
+  ESPERA_DECISION_MS,
   estaEn,
   estaFrenada,
+  type Falla,
   frenadosPorPapelera,
+  hastaQueDecida,
+  horaEnTexto,
   loQueCambia,
   lugarEnLaFila,
   mismoProyecto,
+  pedidoDe,
+  porQueEspera,
   programaDelTurno,
   queEspera,
   quienEs,
+  quienLoOcupa,
   type Situacion,
   sinJuntarse,
   sinPapelera,
@@ -49,8 +58,10 @@ export const INSTRUCCION_ENCARGOS =
   'Cuando el usuario pide algo que es de un frente, no lo hagas tú: déjale un encargo con la herramienta `encargo` del ' +
   'conector `iridium`, uno por cosa, y cuéntaselo. Antes lee lo justo para escribirlo bien: la otra IA solo sabe lo que ' +
   'pongas ahí. Si pide varias cosas a la vez, van a la vez. `frentes_ver` dice cómo van. No te quedes esperándolos: ' +
-  'cuando terminen o se frenen, Iridium te escribe. Los conduces tú, con la misma herramienta: si uno lleva más de una ' +
-  'hora esperando o falló dos veces, mira por qué y escríbele, adelántalo o ciérralo si ya está junto. La cola también la diriges tú, con `cola`: la detienes, la sueltas ' +
+  'cuando terminen, se frenen o se estanquen (más de una hora esperando un turno, o dos corridas seguidas con error), ' +
+  'Iridium te escribe. Los conduces tú, con la misma herramienta: mira por qué y escríbele, adelántalo, di que siga o ' +
+  'ciérralo si ya está junto. Unas pruebas las puedes correr sin pedir la carpeta: `correr` las hace sobre lo último ' +
+  'guardado en git y te escribe cómo salieron. La cola también la diriges tú, con `cola`: la detienes, la sueltas ' +
   'o pides que entre la versión nueva de Iridium. Saltarse una ' +
   'comprobación lo decide el usuario. Haces tú lo que no es de ' +
   'ningún frente (los documentos generales, una respuesta, algo chico que tarda menos que encargarlo); para cambiar en ' +
@@ -348,6 +359,69 @@ function estadoEnTexto(d: DatosEncargos, e: Encargo, s: Situacion): string {
   return suyo ? `en la fila, ${suyo.lugar}.º para ${DE_QUE[suyo.que]}, con su IA apagada` : ESTADO[como]
 }
 
+const MINUTOS_DECISION = ESPERA_DECISION_MS / 60_000
+const hace = (desde: number, ahora: number) =>
+  `hace ${haceCuanto(desde, ahora).replace('recién', 'un momento')}`
+const lasFallas = (fallas: readonly Falla[], ahora: number) =>
+  fallas.map((f) => `«${ordenCorta(f.orden)}» (código ${f.codigo}, ${hace(f.cuando, ahora)})`).join(' y ')
+
+/** Lo que tiene estancado a uno (T-463), para quien lo mira; vacío si nada. */
+function loEstancado(e: Encargo, ahora: number): string {
+  const espera = esperaDeMas(e, ahora)
+  const fallas = fallaSeguido(e)
+  const partes = [
+    espera === null ? '' : ' Estancado: lleva más de una hora esperando el mismo turno.',
+    fallas ? ` Sus últimas ${fallas.length} corridas terminaron con error: ${lasFallas(fallas, ahora)}.` : '',
+    !fallas || e.decide !== undefined ? '' : ` La próxima espera ${MINUTOS_DECISION} minutos a que decidas.`,
+    fallas && hastaQueDecida(e, ahora) !== null
+      ? ' Con `encargo`: «seguir» la deja correr ya; «escribir», con otra indicación.'
+      : '',
+  ]
+  return partes.join('')
+}
+
+/** Quién tiene lo que espera y qué corre ahí; vacío si no es un turno de alguien. */
+function quienLoTiene(d: DatosEncargos, e: Encargo, ahora: number): string {
+  const partes = (e.pide?.turnos ?? []).flatMap((r) => {
+    if (turnosDe(d, quienEs(e)).some((t) => t.que === r)) return []
+    const t = quienLoOcupa(d.turnos, r, e.proyecto)
+    if (!t) return []
+    const p = programaDelTurno(d, t)
+    const deAca = mismoProyecto(t.proyecto, e.proyecto)
+    return `${DE_QUE[r]}: ${deAca ? nombreEnFila(d, t.encargo) : 'un frente de otro proyecto'}, desde ${hace(t.desde, ahora)}${
+      p ? `, y corre ${deAca ? `«${ordenCorta(p.orden)}» ` : 'algo '}desde ${hace(p.nacio, ahora)}` : ''
+    }`
+  })
+  return partes.length ? ` Lo tiene ahora: ${partes.join('; ')}.` : ''
+}
+
+const nombreEnFila = (d: DatosEncargos, id: string) =>
+  id === 'chat'
+    ? 'el chat del proyecto'
+    : id === CORRIDA
+      ? 'la corrida que pediste'
+      : `${id} «${d.encargos.find((e) => e.id === id)?.titulo ?? ''}»`
+
+/** Un estancado, para el mensaje que despierta al Director: qué espera y desde cuándo, quién lo tiene, qué falló y los de atrás. */
+export function detalleDeEstancado(d: DatosEncargos, x: Estancado, s: Situacion, ahora: number): string {
+  const e = d.encargos.find((y) => y.id === x.encargo.id) ?? x.encargo
+  const atras = conLosDeAtras(d, e.proyecto, s, (o) => o.id === e.id).detras
+  const motivo = queEspera(d, e.id, s)
+  return (
+    `${e.id} «${e.titulo}» (${e.frente}):` +
+    (x.espera === undefined
+      ? ''
+      : ` espera desde ${horaEnTexto(x.espera, ahora)} (${hace(x.espera, ahora)})${
+          e.pide?.orden ? ` para correr «${ordenCorta(e.pide.orden)}»` : ''
+        }.${motivo ? ` ${motivo}.` : ''}${quienLoTiene(d, e, ahora)}`) +
+    (x.fallas
+      ? ` sus últimas ${x.fallas.length} corridas terminaron con error: ${lasFallas(x.fallas, ahora)}.` +
+        (x.espera === undefined && e.pide && motivo ? ` ${motivo}.` : '')
+      : '') +
+    (atras.length ? ` Dependen de él: ${atras.map((o) => o.id).join(', ')}.` : ' Nadie depende de él.')
+  )
+}
+
 /** Desde cuándo espera, qué va a correr, cuántas corridas le fallaron y si el Director lo adelantó (T-463). */
 function comoViene(e: Encargo, ahora: number): string {
   const { corridas, fallaron } = corridasDe(e)
@@ -357,6 +431,7 @@ function comoViene(e: Encargo, ahora: number): string {
     e.pide ? '.' : '',
     corridas ? ` Corridas: ${corridas}${fallaron ? `, ${fallaron} con error` : ''}.` : '',
     e.prioridad ? ` Lo pusiste ${e.prioridad}.º en el orden.` : '',
+    loEstancado(e, ahora),
   ].join('')
 }
 
@@ -419,8 +494,13 @@ export function textoDeFrentes(
         'Iridium no guarda ni deshace nada: si es tuyo, resuélvelo ahora; si no sabes de quién es, míralo y díselo al ' +
         'usuario, sin descartar nada. Al resolverse, se juntan solos.',
     )
-  const nombre = (id: string) =>
-    id === 'chat' ? 'el chat del proyecto' : `${id} «${d.encargos.find((e) => e.id === id)?.titulo ?? ''}»`
+  const corrida = { proyecto, encargo: CORRIDA }
+  const pedida = pedidoDe(d, corrida)
+  if (pedida)
+    partes.push(
+      `La corrida que pediste, «${ordenCorta(pedida.orden ?? '')}», está en la fila ${hace(pedida.desde, ahora).replace('hace', 'desde hace')}. ` +
+        `${porQueEspera(d, corrida, s) ?? 'Empieza en un momento'}. La retiras con \`turno\` y la acción cancelar.`,
+    )
   const turnos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
   const QUE = { carpeta: 'La carpeta del proyecto', motor: 'El motor', pruebas: 'Las pruebas pesadas' }
   for (const t of turnos) {
@@ -431,7 +511,7 @@ export function textoDeFrentes(
         `(${cuando(p.nacio)})${p.avisado ? '. Puede estar colgado: ya se avisó' : ''}`
       : ''
     partes.push(
-      `${QUE[t.que]}: ${deAca ? nombre(t.encargo) : 'un frente de otro proyecto'}` +
+      `${QUE[t.que]}: ${deAca ? nombreEnFila(d, t.encargo) : 'un frente de otro proyecto'}` +
         `${t.paso === 'dando' ? ', se está preparando' : p ? corre : t.paso === 'retenido' ? ', sin nadie trabajando' : ''}.`,
     )
   }
@@ -520,7 +600,8 @@ export function novedadesEnTexto(
     lineas.push(
       '- El usuario frenó la cola con Frenar todo: nada empieza ni sigue hasta que la reanude en Frentes',
     )
-  for (const p of corriendo(d, chat)) lineas.push(`- Sigue corriendo «${p.orden}», que lanzaste tú`)
+  for (const p of [chat, { proyecto, encargo: CORRIDA }].flatMap((q) => corriendo(d, q)))
+    lineas.push(`- Sigue corriendo «${p.orden}», que lanzaste tú`)
   return lineas.length ? lineas.join('\n') : null
 }
 

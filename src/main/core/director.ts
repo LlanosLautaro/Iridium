@@ -6,7 +6,10 @@ import {
   corriendo,
   type DatosEncargos,
   type Encargo,
+  ESPERA_LARGA_MS,
   estaFrenada,
+  type Falla,
+  MAXIMO_FALLAS,
   mismoFrente,
   mismoProyecto,
   parado,
@@ -22,6 +25,17 @@ export const ESPERA_FRENADO_MS = 2 * 60_000
 export const ESPERA_TERMINADOS_MS = 30 * 60_000
 /** Cuántas veces seguidas se lo despierta sin que se haya cerrado ningún encargo. */
 export const MAXIMO_DESPERTARES = 3
+/** Cada cuánto se vuelve a decir de uno que sigue estancado (T-463), como los juntados frenados (E-185). */
+export const RECORDAR_ESTANCADO_MS = 2 * 60 * 60_000
+
+/** Un encargo que no avanza y nadie lo mira (T-463). */
+export interface Estancado {
+  encargo: Encargo
+  /** Desde cuándo espera el mismo turno, si ya es mucho. */
+  espera?: number
+  /** Las corridas seguidas con error, si ya son dos. */
+  fallas?: readonly Falla[]
+}
 
 export interface Motivo {
   terminaron: Encargo[]
@@ -30,6 +44,9 @@ export interface Motivo {
   carpeta?: number
   /** Lo que pasó con la cola que detuvo él o con la versión que pidió (T-441), corto. */
   cola?: string[]
+  /** Cómo terminó la corrida que pidió (T-463), corto. */
+  corridas?: string[]
+  estancados?: Estancado[]
 }
 
 const despertarDe = (d: DatosEncargos, proyecto: string) =>
@@ -53,26 +70,61 @@ function sigueSolo(d: DatosEncargos, e: Encargo, vistos: ReadonlySet<string> = n
   )
 }
 
+/** Desde cuándo espera el mismo turno, si es más de una hora; null si no. */
+export function esperaDeMas(e: Encargo, ahora: number): number | null {
+  const desde = e.pide ? (e.pide.pidio ?? e.pide.desde) : null
+  return desde !== null && ahora - desde >= ESPERA_LARGA_MS ? desde : null
+}
+
+/** Las corridas seguidas con error de uno en marcha, si ya son dos; null si no. */
+export const fallaSeguido = (e: Encargo): readonly Falla[] | null =>
+  e.estado === 'trabajando' && (e.fallas?.length ?? 0) >= MAXIMO_FALLAS ? (e.fallas ?? null) : null
+
+const deCuando = (fallas: readonly Falla[]) => fallas.at(-1)?.cuando ?? 0
+
+/** Los estancados de un proyecto que todavía no se le dijeron al chat, o que siguen igual `RECORDAR_ESTANCADO_MS` después. */
+export function estancados(d: DatosEncargos, proyecto: string, ahora: number): Estancado[] {
+  return d.encargos.flatMap((e) => {
+    if (!mismoProyecto(e.proyecto, proyecto) || terminado(e) || parado(d, e)) return []
+    const falta = (dicho: { de: number; cuando: number } | undefined, de: number) =>
+      dicho?.de !== de || ahora - dicho.cuando >= RECORDAR_ESTANCADO_MS
+    // Si ya se le prepara la carpeta, no espera más.
+    const dando = turnosDe(d, { proyecto: e.proyecto, encargo: e.id }).some((t) => t.paso === 'dando')
+    const espera = dando ? null : esperaDeMas(e, ahora)
+    const fallas = fallaSeguido(e)
+    const porEspera = espera !== null && falta(e.dicho?.espera, espera)
+    const porFallas = fallas !== null && falta(e.dicho?.fallas, deCuando(fallas))
+    if (!porEspera && !porFallas) return []
+    return [{ encargo: e, ...(porEspera ? { espera } : {}), ...(porFallas ? { fallas } : {}) }]
+  })
+}
+
 /** Por qué despertar ahora al chat de ese proyecto; null si no hay nada que decidir o conviene esperar. */
 export function paraDespertar(d: DatosEncargos, proyecto: string, ahora: number): Motivo | null {
-  const cola = (d.porContar ?? []).filter((x) => mismoProyecto(x.proyecto, proyecto)).map((x) => x.corto)
+  const porContar = (d.porContar ?? []).filter((x) => mismoProyecto(x.proyecto, proyecto))
+  const cola = porContar.filter((x) => !x.corrida).map((x) => x.corto)
+  const corridas = porContar.filter((x) => x.corrida).map((x) => x.corto)
   // Con la cola detenida no se lo despierta por lo de siempre: cuando queda quieta se le cuenta todo junto.
-  if (colaDetenida(d, proyecto) && !cola.length) return null
+  if (colaDetenida(d, proyecto) && !porContar.length) return null
+  const trabados = estancados(d, proyecto, ahora)
   const nuevos = sinContarAlChat(d, proyecto)
   const terminaron = nuevos.filter((e) => e.estado === 'hecho')
   const frenados = nuevos.filter((e) => e.estado === 'frenado' && e.frenadoPor !== 'usuario')
   const chat = { proyecto, encargo: 'chat' }
   const turno = corriendo(d, chat).length ? undefined : turnosDe(d, chat).find((t) => t.que === 'carpeta')
   const carpeta = turno && despertarDe(d, proyecto)?.carpeta !== turno.desde ? turno.desde : undefined
-  if (!terminaron.length && !frenados.length && carpeta === undefined && !cola.length) return null
+  const yaMismo = porContar.length > 0 || trabados.length > 0
+  if (!terminaron.length && !frenados.length && carpeta === undefined && !yaMismo) return null
 
   const motivo: Motivo = {
     terminaron,
     frenados,
     ...(carpeta === undefined ? {} : { carpeta }),
     ...(cola.length ? { cola } : {}),
+    ...(corridas.length ? { corridas } : {}),
+    ...(trabados.length ? { estancados: trabados } : {}),
   }
-  if (cola.length) return motivo
+  if (yaMismo) return motivo
   const otros = d.encargos.some((e) => mismoProyecto(e.proyecto, proyecto) && sigueSolo(d, e))
   if (!otros) return motivo
   const cuando = (e: Encargo) => e.historia.at(-1)?.cuando ?? 0
@@ -91,9 +143,16 @@ export function sigueAlTerminar(d: DatosEncargos, proyecto: string): boolean {
   return !estaDetenido(d, proyecto) && !estaFrenada(d, proyecto)
 }
 
-/** Si ya se lo despertó demasiadas veces seguidas sin que se cerrara nada. Algo terminado lo vuelve a habilitar. */
+/**
+ * Si ya se lo despertó demasiadas veces seguidas sin que se cerrara nada. Algo terminado lo vuelve a habilitar. Lo
+ * estancado pasa igual: tiene su propio límite, y es justo cuando nada se cierra.
+ */
 export const seDetuvo = (d: DatosEncargos, proyecto: string, m: Motivo): boolean =>
-  !m.terminaron.length && !m.cola && (despertarDe(d, proyecto)?.seguidos ?? 0) >= MAXIMO_DESPERTARES
+  !m.terminaron.length &&
+  !m.cola &&
+  !m.corridas &&
+  !m.estancados &&
+  (despertarDe(d, proyecto)?.seguidos ?? 0) >= MAXIMO_DESPERTARES
 
 function conDespertar(
   d: DatosEncargos,
@@ -110,14 +169,31 @@ function conDespertar(
   return n
 }
 
-/** Se lo despertó por eso. */
-export const desperto = (d: DatosEncargos, proyecto: string, m: Motivo): DatosEncargos =>
-  conDespertar(d, proyecto, (x) => {
+/** Se lo despertó por eso. Lo estancado y las corridas que pidió no cuentan como una vez más sin que nada se cierre. */
+export function desperto(
+  d: DatosEncargos,
+  proyecto: string,
+  m: Motivo,
+  ahora: number = Date.now(),
+): DatosEncargos {
+  const deSiempre = m.terminaron.length > 0 || m.frenados.length > 0 || m.carpeta !== undefined
+  const n = conDespertar(d, proyecto, (x) => {
     if (m.terminaron.length) x.seguidos = 0
-    else if (m.frenados.length || m.carpeta !== undefined) x.seguidos++
+    else if (deSiempre) x.seguidos++
     if (m.carpeta !== undefined) x.carpeta = m.carpeta
-    delete x.avisado
+    if (deSiempre || m.cola) delete x.avisado
   })
+  for (const { encargo, espera, fallas } of m.estancados ?? []) {
+    const e = n.encargos.find((x) => x.id === encargo.id)
+    if (!e) continue
+    e.dicho = {
+      ...e.dicho,
+      ...(espera === undefined ? {} : { espera: { de: espera, cuando: ahora } }),
+      ...(fallas ? { fallas: { de: deCuando(fallas), cuando: ahora } } : {}),
+    }
+  }
+  return n
+}
 
 /** Ya se le dijo al usuario que no se lo despierta más. */
 export const avisadoDeQueSeDetuvo = (d: DatosEncargos, proyecto: string): DatosEncargos =>
@@ -164,13 +240,22 @@ export function resumenDelMotivo(m: Motivo): string {
     m.terminaron.length && `${m.terminaron.length === 1 ? 'terminó' : 'terminaron'} ${nombres(m.terminaron)}`,
     m.frenados.length && `${m.frenados.length === 1 ? 'se frenó' : 'se frenaron'} ${nombres(m.frenados)}`,
     m.carpeta !== undefined && 'la carpeta del proyecto quedó a su cargo',
+    m.estancados?.length &&
+      `${m.estancados.length === 1 ? 'se estancó' : 'se estancaron'} ${nombres(m.estancados.map((x) => x.encargo))}`,
     ...(m.cola ?? []),
+    ...(m.corridas ?? []),
   ].filter((x): x is string => !!x)
   return partes.join('; ')
 }
 
-/** El mensaje que lo despierta. El detalle de cada encargo va delante, con las novedades. */
-export function mensajeParaDespertar(m: Motivo): string {
+/**
+ * El mensaje que lo despierta. El detalle de cada encargo que terminó o se frenó va delante, con las novedades; el de los
+ * estancados (`detalle`, un renglón por cada uno) va acá.
+ */
+export function mensajeParaDespertar(m: Motivo, detalle: readonly string[] = []): string {
+  // Solo por algo que se trabó: no hay nada hecho que contar ni que repartir.
+  const soloTrabado =
+    !!m.estancados && !m.terminaron.length && !m.frenados.length && m.carpeta === undefined && !m.cola
   return [
     `${ENCABEZADO}${resumenDelMotivo(m)}.`,
     `${NO_LO_ESCRIBIO}, que quizás no está. Haz esto y termina tu respuesta:`,
@@ -181,15 +266,45 @@ export function mensajeParaDespertar(m: Motivo): string {
             'todo de nuevo. Lo que haya que corregir va en otro encargo.',
         ]
       : []),
-    '- Cuéntale en pocas líneas qué quedó hecho, en sus palabras, y qué quedó sin comprobar, y pon al día el `estado.md` general. Lo que tenga que ' +
-      'probar o decidir él va como Q-n.',
+    ...(m.estancados
+      ? [
+          `- Esto no avanza:\n${detalle.map((x) => `  - ${x}`).join('\n')}`,
+          '- Decide por cada uno, con `encargo`: si lo que espera ya no hace falta, `escribir` con `retirar: true`; si otros ' +
+            'dependen de él, `ordenar` para que vaya primero; si su trabajo ya está en el proyecto, `cerrar`.' +
+            (m.estancados.some((x) => x.fallas)
+              ? ' Al de las corridas con error, mira antes por qué fallaron: `seguir` si vale repetir, o `escribir` con qué ' +
+                'mirar o qué correr en su lugar. Si no dices nada, su próxima corrida espera 10 minutos y sigue sola.'
+              : ''),
+        ]
+      : []),
+    ...(m.corridas
+      ? [
+          '- Terminó la corrida que pediste: mira lo que escribió con `correr`, sin orden, y sigue con lo que ibas a hacer con ' +
+            'ese resultado.',
+        ]
+      : []),
+    ...(soloTrabado
+      ? [
+          '- Cuéntale en pocas líneas qué se trabó, desde cuándo, por qué y qué hiciste. Lo que tenga que decidir él va como Q-n.',
+        ]
+      : []),
+    ...(soloTrabado || (m.corridas && !m.cola && !m.terminaron.length && !m.frenados.length)
+      ? []
+      : [
+          '- Cuéntale en pocas líneas qué quedó hecho, en sus palabras, y qué quedó sin comprobar, y pon al día el `estado.md` general. Lo que tenga que ' +
+            'probar o decidir él va como Q-n.',
+        ]),
     ...(m.cola
       ? [
           '- Lo de la cola ya pasó y el detalle va delante: cuéntaselo, y si la habías detenido para algo, hazlo y suéltala ' +
             'con `cola`.',
         ]
       : []),
-    '- Si de lo que pidió falta algo, repártelo ahora con `encargo`. No empieces trabajo que no pidió.',
+    ...(soloTrabado
+      ? []
+      : [
+          '- Si de lo que pidió falta algo, repártelo ahora con `encargo`. No empieces trabajo que no pidió.',
+        ]),
     ...(m.frenados.length
       ? [
           '- Lo frenado no sigue solo: mira por qué con `frentes_ver`. Si sabes corregirlo, cancélalo conservando lo ' +
