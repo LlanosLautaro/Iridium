@@ -2460,7 +2460,8 @@ Comentario el 2026-12-31: podemos usar sonnet, el más nuevo es bastante capaz, 
 Respuesta el 2026-12-31: sí, la medición se hace con el Sonnet más nuevo y con más de un nivel de razonamiento, en los mismos diez encargos y contra el modelo grande; con lo que deje pasar y lo que cueste cada nivel, se elige.
 
 ## T-448 — Usar la memoria completa en auditorías profundas
-Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-12-31
+Estado: hecho · Idea: usuario · Frente: Paridad · Fecha: 2026-12-31
+Hecho el 2027-01-01: al tocar la cuenta de tokens de una conversación está «Memoria completa». Prendida, esa conversación se resume recién cerca del millón en vez de a los 400 mil, desde el próximo mensaje, y la cuenta lo muestra («410k/1M»). Queda con esa conversación al reabrir Iridium; las nuevas, los frentes y el avance solo van siempre con lo normal. Si tu plan no deja pasar de 400 mil, vuelve sola a lo normal y te lo dice. Informe: `evidencia/T-448.md`.
 Evaluada el 2026-12-31: chica, del frente Paridad, y va directo a hacerse. El límite de 400 mil no es de Opus: es cuándo resume solo Claude Code, y se puede fijar en cada conversación. Queda un interruptor «Memoria completa», apagado de entrada, sin tocar la configuración de Claude (D-481, E-192).
 
 ## T-449 — Que un tropiezo al armar se reintente solo
