@@ -3,13 +3,14 @@
 // `PestanasChat.tsx`; Terminar en paralelo, Descartar la
 // copia y Quitar una copia que ya no está; y en Git, lo que se juntó y lo que choca, con «Juntar con la IA».
 // Lo de git y cuándo se junta lo decide Iridium (`main/app/paralelo.ts`); esto solo muestra y pide.
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { pedidoJuntarChoca, porQueNoSeJunto } from '../../../compartido/juntar'
 import type { ChatTerminado, CopiaParalelo, EnPapelera, FrenteMapa } from '../../../compartido/puente'
 import { cantidadArchivos, tamanoLegible } from '../../../compartido/tamanos'
 import { fichaDe, usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import { cuandoFue } from '../../ui/tiempo'
+import { lecturaCompartida } from './lectura'
 
 /** Dos rutas de Windows son la misma sin importar mayúsculas ni el tipo de barra. */
 export function mismaCarpeta(a: string, b: string): boolean {
@@ -26,46 +27,41 @@ interface EnParalelo {
   copias: CopiaParalelo[]
   terminados: ChatTerminado[]
 }
-/** Lo último leído de cada proyecto: al volver a una pestaña se ve enseguida. */
-const leidas = new Map<string, EnParalelo>()
 const SIN_NADA: EnParalelo = { copias: [], terminados: [] }
-/** Quienes muestran las copias de cada proyecto, para volver a leerlas sin esperar un aviso de Iridium. */
-const lectores = new Set<{ ruta: string; leer: () => void }>()
+
+/** Una sola para la conversación, sus pestañas y Frentes (T-457). */
+const lectura = lecturaCompartida<EnParalelo>(
+  // Se leen juntos, para que un frente que cierra su copia no desaparezca un momento de sus pestañas.
+  async (ruta) => {
+    const [copias, terminados] = await Promise.all([
+      window.iridium.paralelo(ruta),
+      window.iridium.chatsTerminados(ruta).catch((): ChatTerminado[] => []),
+    ])
+    return { copias, terminados }
+  },
+  (ruta, releer) => {
+    const quitar = [
+      window.iridium.alCambiarParalelo((x) => {
+        if (mismaCarpeta(x.ruta, ruta)) releer()
+      }),
+      // El nombre de cada frente y si ya está hecho salen de los documentos.
+      window.iridium.alCambiarDocs((r) => {
+        if (mismaCarpeta(r, ruta)) releer()
+      }),
+    ]
+    return () => {
+      for (const q of quitar) q()
+    }
+  },
+)
 
 /** Vuelve a leer las copias de un proyecto (al tocar una pestaña del chat: una copia borrada a mano no avisa). */
-export function releerCopias(ruta: string): void {
-  for (const l of lectores) if (mismaCarpeta(l.ruta, ruta)) l.leer()
-}
+export const releerCopias = (ruta: string): void => lectura.releer(ruta)
 
-/** Se leen juntos, para que un frente que cierra su copia no desaparezca un momento de sus pestañas. */
 export function useParalelo(ruta: string): EnParalelo {
-  const [leido, setLeido] = useState<{ ruta: string; todo: EnParalelo } | null>(null)
-  useEffect(() => {
-    let vigente = true
-    const leer = () =>
-      void Promise.all([
-        window.iridium.paralelo(ruta),
-        window.iridium.chatsTerminados(ruta).catch((): ChatTerminado[] => []),
-      ])
-        .then(([copias, terminados]) => {
-          leidas.set(ruta, { copias, terminados })
-          if (vigente) setLeido({ ruta, todo: { copias, terminados } })
-        })
-        .catch(() => {})
-    leer()
-    const lector = { ruta, leer }
-    lectores.add(lector)
-    const quitar = window.iridium.alCambiarParalelo((x) => {
-      if (mismaCarpeta(x.ruta, ruta)) leer()
-    })
-    return () => {
-      vigente = false
-      lectores.delete(lector)
-      quitar()
-    }
-  }, [ruta])
+  const mirar = useCallback((avisar: () => void) => lectura.mirar(ruta, avisar), [ruta])
   // Al cambiar de proyecto, hasta leer el nuevo vale lo último que se leyó de él, nunca lo del anterior (R-232).
-  return leido?.ruta === ruta ? leido.todo : (leidas.get(ruta) ?? SIN_NADA)
+  return useSyncExternalStore(mirar, () => lectura.ultimo(ruta) ?? SIN_NADA)
 }
 
 /** Los frentes en paralelo de un proyecto, al día con cada cambio que avisa Iridium (empezar, juntar, terminar). */

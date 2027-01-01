@@ -76,6 +76,15 @@ Criterios, escritos antes de arreglar (2027-01-01):
 
 **Resultado (2027-01-01):** estaba mal la prueba, no Iridium; `src/` no cambió. La ayuda `escrito()` esperaba un campo privado de `ArchivoSesiones` (`escribiendo`) que T-455 quitó; como lo leía salteando los tipos, nada avisó: no esperaba y leía el disco antes de tiempo. Ahora la prueba usa `RegistroQueSeEspera`, que recuerda cada guardado sin mirar adentro. **En la app no se podía notar:** la comprobación de «usada afuera» siempre pasó, y el cambio llega al disco un instante después. Informe: `evidencia/T-465.md`.
 
+## E-208: la ventana no pide de más (T-457)
+Criterios, escritos antes de arreglar (2027-01-01):
+1. Una medición que se puede repetir (`docs/evidencia/T-457/medir.mjs`) cuenta los pedidos por minuto de «Ahora», de las copias y de los chats terminados, con la app abierta en Frentes y cinco IA de mentira escribiendo, antes y después.
+2. Mientras las cinco escriben y nada más cambia, esos pedidos no crecen con los renglones: quedan los del reloj de «Ahora» y los de un cambio real.
+3. La conversación, las pestañas y el Mapa del mismo proyecto comparten un solo pedido y un solo reloj.
+4. Un cambio real (una IA que empieza o termina, un encargo nuevo, un documento que cambia el nombre de un frente) se ve sin tocar nada, tan rápido como antes.
+5. Una prueba automática falla si vuelven a pedirse de más, y otra muestra que un cambio real llega a la pantalla.
+6. Las marcas, las pestañas y Frentes se ven igual que antes.
+
 ## Próximo paso
 Lo que sigue en la Ruta: F8 en juegos y programas sin página web (T-346).
 **Leer antes:** T-346 en `trabajo.md`.
