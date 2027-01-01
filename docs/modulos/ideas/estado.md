@@ -47,6 +47,7 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 - [x] Anotar por qué rechazas una idea, si quieres, y plegar al final las rechazadas de más de un mes (T-248, D-385)
   - [x] Probar si decir por qué te resulta cómodo (Q-546)
 - [x] Que lo que Iridium escribe en las ideas quede guardado solo en git (T-435, D-474)
+- [ ] Mirar otra vez los últimos arreglos de lo anterior y cerrar sus casos raros (T-469, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
