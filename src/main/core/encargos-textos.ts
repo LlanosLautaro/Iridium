@@ -2,10 +2,14 @@
 // un frente, los que lo despiertan, lo que ve el chat del proyecto y cómo se lee lo que pasan a las herramientas.
 import { haceCuanto, ordenCorta } from '../../compartido/encargos-vista'
 import { cierreEnTexto } from './cierre'
+import { colaEnTexto } from './cola'
 import { ENCABEZADO, NO_LO_ESCRIBIO } from './director'
 import {
   type Aviso,
   type Borrador,
+  type ComoEsta,
+  comoEsta,
+  corridasDe,
   corriendo,
   type DatosEncargos,
   type Encargo,
@@ -13,6 +17,7 @@ import {
   estaFrenada,
   frenadosPorPapelera,
   loQueCambia,
+  lugarEnLaFila,
   mismoProyecto,
   programaDelTurno,
   queEspera,
@@ -27,7 +32,7 @@ import { porGrupo, porQueFrena } from './frenos'
 import { comoHacerLugar } from './papelera'
 import { type CosaPorRepartir, type ListaPorRepartir, porQueNo } from './repartir'
 
-export type HerramientaEncargos = 'frentes_ver' | 'encargo' | 'turno' | 'correr' | 'encargo_cerrar'
+export type HerramientaEncargos = 'frentes_ver' | 'encargo' | 'cola' | 'turno' | 'correr' | 'encargo_cerrar'
 /** Quién usa las herramientas: el chat del proyecto o la IA de un frente con su encargo. */
 export type RolEncargos = 'chat' | 'frente'
 
@@ -44,7 +49,10 @@ export const INSTRUCCION_ENCARGOS =
   'Cuando el usuario pide algo que es de un frente, no lo hagas tú: déjale un encargo con la herramienta `encargo` del ' +
   'conector `iridium`, uno por cosa, y cuéntaselo. Antes lee lo justo para escribirlo bien: la otra IA solo sabe lo que ' +
   'pongas ahí. Si pide varias cosas a la vez, van a la vez. `frentes_ver` dice cómo van. No te quedes esperándolos: ' +
-  'cuando terminen o se frenen, Iridium te escribe. Haces tú lo que no es de ' +
+  'cuando terminen o se frenen, Iridium te escribe. Los conduces tú, con la misma herramienta: si uno lleva más de una ' +
+  'hora esperando o falló dos veces, mira por qué y escríbele, adelántalo o ciérralo si ya está junto. La cola también la diriges tú, con `cola`: la detienes, la sueltas ' +
+  'o pides que entre la versión nueva de Iridium. Saltarse una ' +
+  'comprobación lo decide el usuario. Haces tú lo que no es de ' +
   'ningún frente (los documentos generales, una respuesta, algo chico que tarda menos que encargarlo); para cambiar en ' +
   'la carpeta algo de un frente, pídela antes con `turno`. Lo que cambies tú en la carpeta, también los documentos ' +
   'generales, guárdalo en git antes de terminar tu respuesta: los frentes juntan ahí lo suyo. El motor ' +
@@ -162,6 +170,14 @@ function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
       )
     case 'negado':
       return `No se te pudo dar la carpeta: ${a.detalle ?? 'algo no coincide'}. Arréglalo en tu copia y vuelve a pedirla.`
+    case 'director':
+      return (
+        `El Director del proyecto te escribe sobre el encargo ${e.id}:\n\n${a.detalle ?? ''}\n\n` +
+        (a.motivo
+          ? `Iridium ya retiró de la fila lo que esperabas («${a.motivo}»): no se corre ni te llega. `
+          : '') +
+        'Si contradice tu encargo, vale esto.'
+      )
     case 'soltar':
       return (
         `El usuario abrió ${a.detalle ?? 'su motor'} en la PC. Guarda lo tuyo, cierra lo que abriste y suelta la carpeta ` +
@@ -222,6 +238,7 @@ const DE_IRIDIUM = [
   /^No se te pudo dar la carpeta: /,
   /^El usuario abrió [\s\S]* en la PC\. Guarda lo tuyo/,
   /^Terminaste de responder sin cerrar el encargo E-\d+ /,
+  /^El Director del proyecto te escribe sobre el encargo E-\d+:/,
   /^Iridium cortó «[\s\S]*» por colgado: /,
   /^«[\s\S]*» puede estar colgado: [\s\S]*Sigue abierto, con su turno\./,
 ]
@@ -246,6 +263,10 @@ const CUENTA: [RegExp, (m: RegExpMatchArray) => string][] = [
   [
     /Terminaste de responder sin cerrar el encargo (E-\d+) /g,
     (m) => `respondió sin cerrar el encargo ${m[1]}`,
+  ],
+  [
+    /El Director del proyecto te escribe sobre el encargo E-\d+:\n\n([\s\S]*?)\n\n/g,
+    (m) => `el Director le escribió: ${corto(m[1])}`,
   ],
   [/Iridium cortó «([\s\S]*?)» por colgado: /g, (m) => `se cortó «${corto(m[1])}», que estaba colgado`],
   [
@@ -290,9 +311,12 @@ export function mensajeRetomar(e: Encargo, tieneLaCarpeta: boolean, proyecto: st
 
 // ── Lo que ve el chat del proyecto ───────────────────────────────────────────────────────────────────────────────
 
-const ESTADO: Record<Encargo['estado'], string> = {
+const ESTADO: Record<ComoEsta, string> = {
   cola: 'en la cola',
   trabajando: 'trabajando',
+  programa: 'corre un programa, con su IA apagada',
+  fila: 'en la fila, con su IA apagada',
+  sigue: 'por seguir, con su IA apagada',
   hecho: 'hecho',
   frenado: 'frenado',
   cancelado: 'cancelado',
@@ -306,6 +330,35 @@ const cuando = (ms: number) =>
     minute: '2-digit',
     hour12: false,
   })
+
+const DE_QUE = { carpeta: 'la carpeta', motor: 'el motor', pruebas: 'las pruebas' }
+
+/** «en la fila, 3.º para las pruebas, con su IA apagada». */
+function estadoEnTexto(d: DatosEncargos, e: Encargo, s: Situacion): string {
+  if (e.estado === 'cola')
+    return e.cortado
+      ? 'se cortó y sigue solo'
+      : e.arranque === 'ya'
+        ? 'por empezar a la fuerza'
+        : e.arranque === 'mano'
+          ? 'para empezar a mano'
+          : ESTADO.cola
+  const como = comoEsta(d, e, s)
+  const suyo = como === 'fila' ? lugarEnLaFila(d, e) : null
+  return suyo ? `en la fila, ${suyo.lugar}.º para ${DE_QUE[suyo.que]}, con su IA apagada` : ESTADO[como]
+}
+
+/** Desde cuándo espera, qué va a correr, cuántas corridas le fallaron y si el Director lo adelantó (T-463). */
+function comoViene(e: Encargo, ahora: number): string {
+  const { corridas, fallaron } = corridasDe(e)
+  return [
+    e.pide ? ` Lo pidió hace ${haceCuanto(e.pide.desde, ahora).replace('recién', 'un momento')}` : '',
+    e.pide?.orden ? `, para «${ordenCorta(e.pide.orden)}»` : '',
+    e.pide ? '.' : '',
+    corridas ? ` Corridas: ${corridas}${fallaron ? `, ${fallaron} con error` : ''}.` : '',
+    e.prioridad ? ` Lo pusiste ${e.prioridad}.º en el orden.` : '',
+  ].join('')
+}
 
 /** `frentes_ver`. */
 export function textoDeFrentes(
@@ -322,20 +375,21 @@ export function textoDeFrentes(
     partes.push(
       'El usuario frenó la cola con Frenar todo: nada empieza ni sigue hasta que la reanude en Frentes. Puedes dejar encargos, que esperan.',
     )
+  partes.push(...colaEnTexto(d, proyecto, s, ahora))
   partes.push(
     abiertos.length
       ? `Encargos abiertos:\n${abiertos
           .map((e) => {
             const espera = queEspera(d, e.id, s)
             const cambia = loQueCambia(e)
-            const estado = e.estado === 'cola' && e.cortado ? 'se cortó y sigue solo' : ESTADO[e.estado]
+            const estado = estadoEnTexto(d, e, s)
             // Sin lugar en la papelera no trabaja: lo dice su motivo (T-407).
             const como =
               sinPapelera(d, e) || sinJuntarse(d, e, s)
                 ? `${espera?.replace(/^F/, 'f')}.`
                 : `${estado}.${espera ? ` ${espera}.` : ''}`
             return (
-              `- ${e.id} «${e.titulo}» (${e.frente}): ${como}` +
+              `- ${e.id} «${e.titulo}» (${e.frente}): ${como}${comoViene(e, ahora)}` +
               `${cambia.length ? ` Cambia ${corta(cambia, 6)}.` : ''}`
             )
           })
@@ -410,7 +464,8 @@ export function textoParaRepartir(l: ListaPorRepartir): string {
   const afuera = l.cosas.filter((c) => !entran.includes(c))
   const partes = [
     'Lo que Iridium podría repartir solo en este proyecto. Es para contárselo al usuario: Iridium todavía no reparte ' +
-      'nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Los motivos están dichos para él.',
+      'nada de esta lista, y tú tampoco dejes un encargo de acá si no te lo pide. Si te lo pide, un paso de un frente entra a ' +
+      'la cola con `cola`, la acción llenar y su nombre. Los motivos están dichos para él.',
   ]
   const numerada = listaDe(entran, (c, i) => `${i + 1}. ${cosa(c)}`)
   if (freno)
@@ -454,6 +509,7 @@ export function novedadesEnTexto(
               }, y no sigue solo`
         }`,
   )
+  for (const x of d.porContar ?? []) if (mismoProyecto(x.proyecto, proyecto)) lineas.push(`- ${x.texto}`)
   const chat = { proyecto, encargo: 'chat' }
   if (turnosDe(d, chat).some((t) => t.que === 'carpeta'))
     lineas.push(

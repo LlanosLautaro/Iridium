@@ -23,21 +23,31 @@ export function metaDePaso(p: PasoAvanzado): string {
     .join(' · ')
 }
 
-/** Un paso: el robot si trabaja ahora, el tilde si terminó. `accion` reemplaza a «en curso». */
+/** Un paso: el robot si trabaja ahora, la consola si corre un programa con su IA apagada, el tilde si terminó. `accion` reemplaza a «en curso». */
 function Paso({ paso, accion, sinPc }: { paso: PasoAvanzado; accion?: ReactNode; sinPc?: boolean }) {
   const enCurso = paso.estado === 'en-curso'
   return (
     <li className={accion ? 'paso-hecho con-accion' : 'paso-hecho'}>
       <span
         className={
-          enCurso && sinPc ? 'senal' : paso.estado === 'hecho' || enCurso ? 'senal verde' : 'senal ambar'
+          enCurso && (sinPc || paso.programa)
+            ? 'senal'
+            : paso.estado === 'hecho' || enCurso
+              ? 'senal verde'
+              : 'senal ambar'
         }
       >
-        <Icono nombre={enCurso ? 'robot' : paso.estado === 'hecho' ? 'tilde' : 'espera'} />
+        <Icono
+          nombre={
+            paso.programa ? 'scripts' : enCurso ? 'robot' : paso.estado === 'hecho' ? 'tilde' : 'espera'
+          }
+        />
       </span>
       <span className="que">
         {/* Sin la PC, lo que se ve es de antes: no se sabe si sigue. */}
-        {enCurso ? `${sinPc ? 'La última vez' : 'Ahora'}: ${paso.texto}` : paso.texto}
+        {enCurso
+          ? `${sinPc ? 'La última vez' : paso.programa ? 'Corre su programa' : 'Ahora'}: ${paso.texto}`
+          : paso.texto}
         {/* Con preguntas, lo de la derecha no entra al lado del texto. */}
         {paso.preguntas && <span className="meta debajo-paso">{metaDePaso(paso)}</span>}
       </span>
@@ -135,12 +145,12 @@ export function AvanceSolo({
           </label>
         )}
       </div>
-      {avance && <p className="gris">{explicacion(avance, sinPc ? 0 : vivos.length)}</p>}
+      {avance && <p className="gris">{explicacion(avance, sinPc ? 0 : frenables)}</p>}
       {vivos.length > 0 && (
         <ul className="pasos">
           {vivos.map((p, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: dos pasos en curso pueden llamarse igual.
-            <Paso key={`${i}-${p.texto}`} paso={p} accion={sola} sinPc={sinPc} />
+            <Paso key={`${i}-${p.texto}`} paso={p} accion={p.programa ? undefined : sola} sinPc={sinPc} />
           ))}
         </ul>
       )}

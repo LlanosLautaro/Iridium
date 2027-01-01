@@ -73,7 +73,9 @@ export function Proyecto({
                 <span className="vivo">{trabajan === 1 ? 'Trabajando' : `${trabajan} trabajando`}</span>
               )}
               {fila.avanza && <span className="vivo">Avanza solo: {fila.avanza}</span>}
-              {fila.espera && trabajan === 0 && <span className="gris">Espera algo que dejó corriendo</span>}
+              {fila.espera && trabajan === 0 && !fila.avanza && (
+                <span className="gris">Espera algo que dejó corriendo</span>
+              )}
             </button>
           )}
           {fila.detalle && <p>{fila.detalle}</p>}

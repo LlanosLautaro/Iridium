@@ -395,6 +395,9 @@
 | D-481 | 2026-12-31 | Paridad | 10 (T-448) | La memoria completa se prende por conversación; lo normal sigue en 400 mil | vigente |
 | D-482 | 2026-12-31 | Orden | T-442 | Las pruebas que miden tiempo van en `pnpm velocidad`, y las largas en partes | vigente |
 | D-483 | 2026-12-31 | Orden | 10 (Q-603) | Cada encargo prueba lo que tocó; la suite completa corre cada 5 | vigente |
+| D-484 | 2027-01-01 | En paralelo | T-463 | El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar | vigente |
+| D-485 | 2027-01-01 | En paralelo | T-441 | La cola del Director: qué salta «empezar ya», qué frena detenerla y cómo entra una versión pedida | vigente |
+| D-486 | 2027-01-01 | Frentes | T-443 | Las pruebas pesadas van de a una por proyecto, hasta dos proyectos a la vez | vigente |
 
 ---
 
@@ -8654,3 +8657,61 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Ataca lo que más se repite en la fila y un error queda acotado a pocos encargos.
 
 **Consecuencias:** Un error puede llegar a la app de uso diario y estar ahí hasta la próxima completa. Lo construye E-195, después de E-188. Revisar si llegan errores que la completa habría visto.
+
+## D-484 — El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-463
+- **Estado:** vigente
+
+**Contexto:** El 2026-12-31 tres arreglos listos pasaron horas en la fila de las pruebas. El chat del proyecto repartía los encargos, pero no podía escribirle a una IA que ya trabajaba, cerrar un encargo ya junto ni ordenar la fila: tenía que pedírselo al usuario.
+
+**Opciones consideradas:**
+1. Seguir igual y que el usuario pegue los mensajes: no hay que construir nada, pero todo se frena si él no está
+2. Darle al Director el control de los encargos en marcha, sin poder saltarse comprobaciones (elegida)
+3. Darle además permiso para juntar sin comprobar: más rápido, pero un error puede llegar a la app sin que nadie lo haya decidido
+
+**Decisión:** El Director le escribe a la IA de un encargo, retira de la fila lo que esperaba, cierra uno cuyo trabajo ya está en el proyecto y ordena cuáles van primero. No hace seguir uno que detuvo el usuario, no le quita el lugar a otro proyecto y no se salta una comprobación por su cuenta. Las mejoras de la forma de trabajar van antes que Android y los demás frentes. Cómo conduce está en `referencias/director.md`, del framework.
+
+**Motivo:** El usuario lo pidió el 2027-01-01: «al ser el director, podemos darte más control en general» y «Priorizamos las mejoras directas al flujo de trabajo ahora», por sobre Android y los demás frentes.
+
+**Consecuencias:** Precisa D-477: ordenar la fila ya está hecho; empezar a la fuerza, detener la cola, las condiciones y el tope siguen en T-441. Si cambia, revisar `escribioElDirector`, `cerroElDirector`, `ordenarFila` y la herramienta `encargo`.
+
+## D-485 — La cola del Director: qué salta «empezar ya», qué frena detenerla y cómo entra una versión pedida
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-441
+- **Estado:** vigente
+
+**Contexto:** D-477 y D-478 pidieron una cola que el Director dirige: empezar a la fuerza, detenerla, condiciones y un tope de tres en la fila. Faltaba definir hasta dónde llega cada cosa.
+
+**Opciones consideradas:**
+1. Un estado nuevo «en la fila» en lo guardado: más directo, pero una versión anterior de Iridium no lo conoce y al leerlo perdería el encargo
+2. El estado de siempre más una marca aparte que dice que está en la fila: las dos versiones leen todo (elegida)
+
+**Decisión:** A la fuerza, un encargo salta el tope, el orden y sus condiciones. No salta los turnos, lo que espera en `despuesDe`, el límite de «A la vez», otro que cambia lo mismo y no se puede mezclar, ni una cola detenida: contesta por qué y queda primero. Detener la cola vale para un proyecto: lo que corre termina y nadie recibe un turno ni despierta. Pedir la versión nueva detiene toda la PC y no espera el plazo de 30 minutos ni las dos horas entre reinicios: alcanza con 20 segundos sin tocar la ventana de Iridium. Si a los 40 minutos no entró, se suelta y avisa. El tope vale para toda la PC, empieza en 3 y no cuenta a los detenidos. «En la fila» se guarda como una marca aparte del estado.
+
+**Motivo:** «A la vez» protege el uso que eligió el usuario, y mezclar lo que no se puede mezclar pierde trabajo: la prisa no alcanza para saltarlos. Una cola detenida sin avisar repetiría el problema que se quería arreglar.
+
+**Consecuencias:** Precisa D-468 para la versión pedida. Si cambia, revisar `trabaDeLaCola`, `trabaPorTope` y `detenerCola` en `core/encargos.ts`, `pedir` en `app/entrada-version.ts` y `referencias/director.md` del framework. Con el registro de la fila se decide si el tope sube.
+## D-486 — Las pruebas pesadas van de a una por proyecto, hasta dos proyectos a la vez
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** Frentes
+- **Hito o paso:** T-464
+- **Estado:** vigente
+
+**Contexto:** Las pruebas pesadas eran una sola en toda la PC: los encargos de un proyecto esperaban las de otro. El usuario lo propuso el 2027-01-01: «las pruebas pesadas, puede que cada proyecto pueda hacer una a la vez o algo así», y pidió implementarlo si había solución. Antes, dos a la vez hacían fallar pruebas por tiempo; desde T-442 la suite de Iridium aguanta otra al lado, y el motor de un juego ya corría junto con ella. La PC tiene 8 núcleos y 32 GB.
+
+**Opciones consideradas:**
+1. Seguir con una en toda la PC: no compiten, pero un proyecto frena al otro
+2. Una por proyecto, con un tope de dos a la vez y las medidas solas (elegida): los proyectos dejan de frenarse y la PC no se carga sin límite
+3. Dos del mismo proyecto a la vez: acorta más la fila, pero se probaron fallas por tiempo y las cortas aparte ya van en E-194
+
+**Decisión:** El turno de pruebas es uno por proyecto, y como mucho dos proyectos lo usan a la vez. Una orden que mide tiempo se pide con `sola` (así va `pnpm velocidad`): espera a que no corra ninguna otra, del motor o de pruebas, y no deja empezar otra mientras corre. El motor del juego sigue siendo uno en toda la PC.
+
+**Motivo:** Lo que frena a un proyecto casi nunca tiene que ver con el otro, y la medición de T-442 mostró que una suite al lado la hace más lenta pero no la hace fallar.
+
+**Consecuencias:** Con dos a la vez cada corrida tarda más: la suite de Iridium, unos 385 s en lugar de 250. Si vuelven las fallas por tiempo o falta memoria, bajar `PRUEBAS_A_LA_VEZ` a 1. El lugar aparte para las cortas (E-194) se construye encima. Cubre T-434.

@@ -21,8 +21,8 @@ export interface EncargoVisto {
   desde: number
   /** El programa que corre, entero. */
   programa?: string
-  /** Su IA no escribe: espera que termine su programa (T-391) o lo que dejó de fondo (T-395). */
-  quieto?: 'programa' | 'fondo'
+  /** Ya se lanzó alguna vez: no está «por empezar». */
+  empezo: boolean
   /** La carpeta de su copia, si ya la tiene: la de su conversación. */
   copia?: string
   /** Qué espera, si no trabaja y sigue cuando se dé: el motor, la carpeta, las pruebas. */
@@ -94,12 +94,23 @@ export interface AhoraEncargos {
   ocupaMas?: OcupaMasVisto
 }
 
+/** Lo que se usa de a uno: la carpeta es la de cada proyecto; el motor y las pruebas, de toda la PC. */
+export type RecursoVisto = 'carpeta' | 'motor' | 'pruebas'
+
 /** Una IA que pidió un turno (la carpeta, el motor o las pruebas) y no puede seguir hasta tenerlo (T-404). */
 export interface TurnoEsperado {
   proyecto: string
   /** La carpeta de su conversación. */
   copia: string
-  frente: string
+  /** null, el chat del proyecto. */
+  frente: string | null
+  recurso: RecursoVisto
+  /** Su lugar en la fila de ese recurso, contando a los de otros proyectos; null si la papelera llena lo frena. */
+  lugar: number | null
+  /** Ya cerró su encargo: su turno es para juntarlo. */
+  cerrado?: true
+  /** Qué más la frena, si el turno no lo tiene otro. */
+  porque?: string
   /** Qué espera, con las palabras de su chat: «Espera las pruebas: las tiene «Lo de armas»». */
   espera: string
 }
@@ -111,7 +122,9 @@ export interface ResumenEncargos {
   esperan: number
   necesitan: number
   frenada: boolean
-  /** Los que esperan un turno: también cuentan en `esperan`. */
+  /** De los que esperan, los que todavía no empezaron. */
+  porEmpezar: number
+  /** Los que esperan un turno: también cuentan en `esperan`, salvo el chat del proyecto. */
   turnos?: TurnoEsperado[]
 }
 
@@ -142,17 +155,15 @@ export function haceCuanto(desde: number, ahora: number): string {
 }
 
 /**
- * El pie de la tarjeta en Inicio por los encargos (T-353); null si no hay nada que decir. Lo que trabaja ya tiene su
- * señal: con algo trabajando, lo que espera se suma corto. `dichos`: los encargos que ya dice «Esperando» en la misma
- * tarjeta, para no contarlos dos veces (T-404).
+ * El pie de la tarjeta en Inicio por los encargos (T-353); null si no hay nada que decir. Lo que trabaja o corre ya
+ * tiene su señal. `conSenal`: la tarjeta ya muestra algo en marcha, y va corto; `filaDicha`: esa señal es la de la fila,
+ * que no se repite.
  */
 export function pieDeEncargos(
   r: ResumenEncargos | undefined,
-  dichos = 0,
+  { conSenal = false, filaDicha = false } = {},
 ): { texto: string; tono: 'ambar' | 'gris'; icono: 'espera' | 'pausa' | 'reloj' } | null {
   if (!r) return null
-  const conSenal = r.trabajando + dichos
-  const esperan = r.esperan - dichos
   if (r.necesitan)
     return {
       texto: conSenal
@@ -166,12 +177,12 @@ export function pieDeEncargos(
       icono: 'espera',
     }
   if (r.frenada) return { texto: 'Cola frenada', tono: 'ambar', icono: 'pausa' }
-  if (esperan <= 0) return null
-  if (conSenal)
-    return { texto: esperan === 1 ? '1 espera' : `${esperan} esperan`, tono: 'gris', icono: 'reloj' }
-  return {
-    texto: esperan === 1 ? 'Un encargo espera' : `${esperan} encargos esperan`,
-    tono: 'gris',
-    icono: 'reloj',
-  }
+  const enFila = (r.turnos ?? []).filter((t) => t.lugar !== null).length
+  const porSeguir = r.esperan - r.porEmpezar - (r.turnos ?? []).filter((t) => t.frente !== null).length
+  const partes = [
+    enFila > 0 && !filaDicha && `${enFila} en la fila`,
+    porSeguir > 0 && `${porSeguir} por seguir`,
+    r.porEmpezar > 0 && `${r.porEmpezar} por empezar`,
+  ].filter((x): x is string => !!x)
+  return partes.length ? { texto: partes.join(' · '), tono: 'gris', icono: 'reloj' } : null
 }

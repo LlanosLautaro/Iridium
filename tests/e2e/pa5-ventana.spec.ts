@@ -279,16 +279,16 @@ test('la ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T
   const chat = win.getByRole('complementary', { name: 'Conversación' })
   const pestanas = chat.getByRole('tablist', { name: 'Con quién hablas' })
   const ruedita = (nombre: string) =>
-    columna.getByRole('tab', { name: nombre, exact: true }).locator('.senal.verde')
+    columna.getByRole('tab', { name: nombre, exact: true }).locator('.marca-ia.trabaja')
 
   // Nadie trabaja: ninguna fila la tiene.
-  await expect(columna.locator('.senal.verde')).toHaveCount(0)
+  await expect(columna.locator('.marca-ia.trabaja')).toHaveCount(0)
 
   // Galería en paralelo: su copia trabaja, su fila gira.
   await galeriaEnParalelo(win, cab)
   await expect(galeriaDe(pestanas)).toHaveAttribute('aria-selected', 'true', { timeout: 20_000 })
   await expect(ruedita('Galería')).toBeVisible()
-  await expect(ruedita('Galería')).toHaveAttribute('title', 'Una IA trabaja en este frente')
+  await expect(ruedita('Galería')).toHaveAttribute('title', 'La IA está trabajando')
 
   // El chat del proyecto, en Avisos: cuando la IA lee el estado de ese frente, también gira.
   await directorDe(pestanas).click()
@@ -305,7 +305,7 @@ test('la ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T
 
   // Al terminar (con lo que corrige del control), se va.
   await expect(chat.getByRole('button', { name: 'Continuar' })).toBeEnabled({ timeout: 60_000 })
-  await expect(columna.locator('.senal.verde')).toHaveCount(0)
+  await expect(columna.locator('.marca-ia.trabaja')).toHaveCount(0)
 })
 
 test('Inicio cuenta las IA del proyecto: el chat y su frente en paralelo, «2 trabajando» (PA-I6)', async () => {

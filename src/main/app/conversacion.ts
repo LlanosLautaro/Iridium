@@ -227,6 +227,8 @@ interface Proyecto {
   envios: number
   /** Lo que la IA dejó corriendo de fondo (T-65); va en la ficha mientras haya algo. */
   fondo: string[]
+  /** Desde cuándo; se guarda aunque ya no haya nada. */
+  fondoDesde: number
   /**
    * Terminó lo de fondo y la IA todavía no retomó (unos segundos, hasta su primera respuesta): sigue ocupada, y una
    * conversación nueva le cortaría la sesión. Se va al retomar o al cerrarse la sesión.
@@ -326,6 +328,7 @@ export class Conversaciones {
         revisando: false,
         envios: 0,
         fondo: [],
+        fondoDesde: 0,
         porRetomar: false,
         arranque: null,
         arrancada: null,
@@ -553,7 +556,7 @@ export class Conversaciones {
     }
     if (p.fondo.length === 0) return p.ficha && { ...p.ficha, ...avance }
     const base = p.ficha ?? { ruta: p.ruta, estado: 'terminada' as const, preguntas: [], motivo: null }
-    return { ...base, ...avance, fondo: p.fondo }
+    return { ...base, ...avance, fondo: p.fondo, fondoDesde: p.fondoDesde }
   }
 
   /** Lee el contexto de la conversación sin mandar nada (una vez por conversación) y lo avisa cuando llega. */
@@ -1544,6 +1547,7 @@ export class Conversaciones {
       case 'fondo':
         if (e.tareas.length > 0) p.porRetomar = false
         else if (p.fondo.length > 0 && p.sesion && (!this.trabajando(p) || p.revisando)) p.porRetomar = true
+        if (p.fondo.length === 0) p.fondoDesde = Date.now()
         p.fondo = e.tareas
         this.emitir(p, [])
         return

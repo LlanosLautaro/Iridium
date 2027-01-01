@@ -1,7 +1,7 @@
 # Estado del módulo: Revisión de la app
 
 **Tipo:** producto hermano (extensión del navegador; la recibe Iridium)
-**Última actualización:** 2026-12-23
+**Última actualización:** 2027-01-01
 **Toca:** `extension/` · `src/main/core/revision/` · `src/main/app/revision/` · `src/main/infra/revision/` · `src/compartido/revision.ts` · `src/renderer/secciones/proyecto/Revision.tsx`
 **Nivel de protección:** hereda P2. Iridium escucha a la extensión solo en `127.0.0.1:47321` y solo con su origen (`diseno-tecnico.md` › Seguridad).
 
@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (con el hito 9, `09-lanzamiento.md`; portón aprobado en Q-111) | este archivo |
 
 ## En qué estamos ahora
-Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108) y la prueba intermitente de Electron era un caso real, arreglado (Defecto 7: con la PC ocupada un comentario podía salir sin archivo ni línea). Lanzado con el hito 9 (Q-111, 2026-11-02): el módulo está en uso y sigue con la operación del proyecto (hito 10). 2026-11-05: tercer estado «anotado» para lo que queda en un plan sin hacer (R-9, D-088). 2026-11-20: la línea «Página» se guarda corta, sin las carpetas de la PC (T-34, D-082); los comentarios viejos de este repo, pasados. 2026-12-09: F8 en las apps Tauri 2 (D-320), probado por el usuario en una app suya (Q-469): todo anduvo. 2026-12-22: un comentario ya no guarda los nombres de tus otros proyectos ni la carpeta de proyectos en lo que copia de la pantalla (T-301, D-381); los 17 de este repo, limpiados.
+Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108) y la prueba intermitente de Electron era un caso real, arreglado (Defecto 7: con la PC ocupada un comentario podía salir sin archivo ni línea). Lanzado con el hito 9 (Q-111, 2026-11-02): el módulo está en uso y sigue con la operación del proyecto (hito 10). 2026-11-05: tercer estado «anotado» para lo que queda en un plan sin hacer (R-9, D-088). 2026-11-20: la línea «Página» se guarda corta, sin las carpetas de la PC (T-34, D-082); los comentarios viejos de este repo, pasados. 2026-12-09: F8 en las apps Tauri 2 (D-320), probado por el usuario en una app suya (Q-469): todo anduvo. 2026-12-22: un comentario ya no guarda los nombres de tus otros proyectos ni la carpeta de proyectos en lo que copia de la pantalla (T-301, D-381); los 17 de este repo, limpiados. 2027-01-01: Iridium ya no se llena de memoria con varios frentes a la vez (T-455, `evidencia/T-455.md`): con cinco, lo que queda en uso bajó de más de 600 MB a unos 96. No se pudo probar que los cierres del 27 y del 31 fueran por esto, aunque el error y las cifras coinciden; si vuelve a pasar, lo dice el registro del día («Memoria alta»).
 
 ## Ruta
 - [x] Comentar la app con F8 y recibirlo en Iridium
@@ -27,7 +27,8 @@ Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108)
 - [x] F8 en las apps Tauri (D-320; probado en una app tuya, Q-469)
 - [x] F8 en apps Tauri con datos privados: sin captura, sin texto y con interruptor (T-319, D-400)
 - [x] Que un comentario no guarde nombres de tus otros proyectos, y limpiar los que ya están (T-301, D-381)
-- [ ] Que Iridium no se cierre solo por falta de memoria (T-455, mediano, sola)
+- [x] Que Iridium no se cierre solo por falta de memoria (T-455)
+- [x] La prueba de conversaciones que fallaba siempre (T-465, E-212)
 - [ ] F8 en juegos y programas sin página web (T-346, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -65,6 +66,16 @@ Criterios, escritos antes de arreglar (2026-12-31):
 5. Las preguntas sin responder, las pestañas de los frentes y el Mapa siguen mostrando lo mismo, también justo después de responder una pregunta.
 6. Lo que no se pudo demostrar está dicho en `docs/evidencia/T-455.md`.
 
+## E-212: la prueba de conversaciones que falla siempre (T-465)
+Criterios, escritos antes de arreglar (2027-01-01):
+1. La prueba «si Iridium se cierra a la mitad de un turno…» falla antes del arreglo y pasa diez veces seguidas después.
+2. Conserva todas sus comprobaciones, y sigue fallando si Iridium deja de guardar que el turno cortado ya no está en curso.
+3. Pasan enteros `tests/app-conversacion.test.ts`, `tests/t455-memoria.test.ts` y `tests/t184-salud.test.ts`; `pnpm typecheck` y `pnpm lint`, bien.
+4. El arreglo de memoria de T-455 queda igual: `src/` no cambia.
+5. Está dicho si el usuario podía notar la falla en la app.
+
+**Resultado (2027-01-01):** estaba mal la prueba, no Iridium; `src/` no cambió. La ayuda `escrito()` esperaba un campo privado de `ArchivoSesiones` (`escribiendo`) que T-455 quitó; como lo leía salteando los tipos, nada avisó: no esperaba y leía el disco antes de tiempo. Ahora la prueba usa `RegistroQueSeEspera`, que recuerda cada guardado sin mirar adentro. **En la app no se podía notar:** la comprobación de «usada afuera» siempre pasó, y el cambio llega al disco un instante después. Informe: `evidencia/T-465.md`.
+
 ## Próximo paso
-Nada propio: el módulo está en operación con el proyecto. Sus errores y mejoras van a `trabajo.md`.
-**Leer antes:** nada.
+Lo que sigue en la Ruta: F8 en juegos y programas sin página web (T-346).
+**Leer antes:** T-346 en `trabajo.md`.

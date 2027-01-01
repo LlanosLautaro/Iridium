@@ -18,7 +18,7 @@ Al final tiene que haber guías detalladas de, por lo menos: creación de mundos
 Una materia no baja al nivel 3: lo nombra, dice en una frase por qué importa y lo deja en «Temas que faltan».
 
 ## Las materias
-En `recursos/biblioteca/juegos/`, la parte de juegos de las entradas que viajan con Iridium (T-372). El número es el nombre de la fila; en qué orden se hacen está en › En qué orden y cuántas a la vez. «Cuelgan» son las guías que ya están: no se reescriben ni se repiten, se enlazan.
+En la carpeta Biblioteca, en `juegos/`, fuera del repositorio (D-451, D-475). El número es el nombre de la fila; en qué orden se hacen está en › En qué orden y cuántas a la vez. «Cuelgan» son las guías que ya están: no se reescriben ni se repiten, se enlazan.
 
 | # | Página | Materia | Qué abarca | No es de acá | Cuelgan |
 |---|---|---|---|---|---|

@@ -27,6 +27,12 @@ const VER = {
         type: 'boolean',
         description: 'Con true, la lista de lo que se podría repartir. No reparte nada.',
       },
+      registro: {
+        type: 'boolean',
+        description:
+          'Con true, en su lugar, lo que se esperó en la fila por día: cuánto cada encargo, cuántas esperas pasaron de una ' +
+          'hora y qué tope había. Para decidir con el usuario si el tope puede subir.',
+      },
     },
     additionalProperties: false,
   },
@@ -35,17 +41,53 @@ const VER = {
 
 const ENCARGO = {
   name: 'encargo',
-  title: 'Dejar, cambiar o cancelar un encargo',
+  title: 'Dejar, conducir o cancelar un encargo',
   description:
     'Le encarga un trabajo a un frente: otra IA lo hace en su propia copia mientras tú sigues hablando con el usuario, ' +
     'e Iridium decide cuándo arranca, le da los turnos y junta lo hecho. Úsala cuando el usuario pide varias cosas de ' +
     'frentes distintos, una por cosa. La otra IA solo sabe lo que escribes aquí: pon todo lo que el usuario dijo, sin ' +
-    'resumirlo. Si falta algo, dice qué y no lo deja. Lo que pase con ellos te llega con el próximo mensaje del usuario.',
+    'resumirlo. Si falta algo, dice qué y no lo deja. Lo que pase con ellos te llega con el próximo mensaje del usuario. ' +
+    'A uno en marcha le escribes con «escribir», lo cierras con «cerrar» si ya está junto, y con «ordenar» dices quién va primero. Uno que no empezó lo empiezas ya, a la ' +
+    'fuerza, lo mandas a la cola o lo dejas para empezar a mano con «empezar» y `como`.',
   inputSchema: {
     type: 'object',
     properties: {
-      accion: { type: 'string', enum: ['dejar', 'cambiar', 'cancelar'], description: 'Sin ella, dejar.' },
-      id: { type: 'string', description: 'Al cambiar o cancelar: cuál, «E-3».' },
+      accion: {
+        type: 'string',
+        enum: ['dejar', 'cambiar', 'empezar', 'escribir', 'cerrar', 'ordenar', 'cancelar'],
+        description:
+          'Sin ella, dejar. «cambiar» corrige lo que dice el encargo y no le llega a una IA que ya trabaja: para eso, ' +
+          '«escribir». «cerrar»: uno cuyo trabajo ya está en el proyecto y solo espera algo que ya no hace falta.',
+      },
+      id: { type: 'string', description: 'Al cambiar, empezar, escribir, cerrar o cancelar: cuál, «E-3».' },
+      como: {
+        type: 'string',
+        enum: ['ya', 'cola', 'mano'],
+        description:
+          'Al dejar o empezar uno que no empezó. «cola», lo de siempre y lo que vale sin nada: arranca cuando le toca. «ya», a ' +
+          'la fuerza: antes que los demás, sin mirar el tope de la fila ni sus condiciones. No se salta `despuesDe`, los ' +
+          'turnos, cuántas IA pueden trabajar a la vez, ni a otro que cambia lo mismo y no se puede mezclar: si no puede, la ' +
+          'respuesta dice por qué y arranca apenas pueda. «mano»: no arranca hasta que lo empieces tú.',
+      },
+      mensaje: {
+        type: 'string',
+        description:
+          'Al escribir: lo que le llega a la IA del frente, apenas esté quieta. No sabe lo que hablas aquí.',
+      },
+      retirar: {
+        type: 'boolean',
+        description:
+          'Al escribir: con true, además saca de la fila lo que esperaba (la carpeta o una orden) y pierde su lugar.',
+      },
+      hecho: { type: 'string', description: 'Al cerrar: qué quedó, corto.' },
+      falta: {
+        type: 'string',
+        description: 'Al cerrar: lo que quedó sin comprobar o sin hacer; si nada, «nada». El usuario lo lee.',
+      },
+      fila: rutas(
+        'Al ordenar: los encargos que van primero, en ese orden («E-3»), para arrancar y para los turnos. Los demás ' +
+          'siguen por orden de llegada; vacía, todos. Reemplaza el orden que hayas dado antes.',
+      ),
       frente: {
         type: 'string',
         description: 'La carpeta del frente en `docs/modulos/`: «armas». Tiene que existir.',
@@ -118,6 +160,28 @@ const ENCARGO = {
       motor: { type: 'boolean', description: 'Si va a usar el motor del juego.' },
       tamano: { type: 'string', enum: ['chico', 'mediano', 'grande'] },
       despuesDe: rutas('Los encargos que tienen que terminar antes: «E-2».'),
+      condiciones: {
+        type: 'object',
+        description:
+          'Al dejar o cambiar: qué más tiene que pasar para que arranque, además de `despuesDe`. Se cumplen todas. Al cambiar ' +
+          'reemplaza las que había; vacía, las saca.',
+        properties: {
+          desde: {
+            type: 'string',
+            description: 'No antes de esa hora de la PC: «22:30», la próxima vez, o «2027-01-02 08:00».',
+          },
+          filaLibre: {
+            type: 'boolean',
+            description: 'Con nadie usando ni esperando un turno de los que necesita este proyecto.',
+          },
+          uso: {
+            type: 'number',
+            description:
+              'Con al menos ese porcentaje de la suscripción sin usar, en la ventana que menos tenga.',
+          },
+        },
+        additionalProperties: false,
+      },
       conservar: {
         type: 'boolean',
         description:
@@ -128,6 +192,39 @@ const ENCARGO = {
     additionalProperties: false,
   },
   annotations: { ...ESCRIBE, destructiveHint: true },
+}
+
+const COLA = {
+  name: 'cola',
+  title: 'Dirigir la cola de los encargos',
+  description:
+    'Detiene y suelta la cola de este proyecto, pone la versión nueva de Iridium, cambia el tope o llena la cola. Lo que corre ' +
+    'ahora termina siempre; nada se cancela ni pierde su lugar. Cómo está lo dice `frentes_ver`.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      accion: {
+        type: 'string',
+        enum: ['detener', 'seguir', 'version', 'tope', 'llenar'],
+        description:
+          '«detener»: no se da ningún turno nuevo, ni se despierta ni se abre a nadie; con `encargos`, solo a esos. Te escribe ' +
+          'cuando ya no corre nada. «seguir»: la suelta; con `encargos`, solo esos. «version»: detiene todos los proyectos, ' +
+          'reinicia Iridium con la versión que está lista apenas no se corte nada, y la cola sigue sola; si no hay o no entra, ' +
+          'se suelta y te lo dice. Termina tu respuesta: mientras respondes no se reinicia. «tope»: con cuántos encargos a ' +
+          'medias en la fila no se abre otro; cámbialo solo si el usuario lo pide. «llenar»: deja en la cola pasos de la lista ' +
+          'de `frentes_ver` con `repartir`, si el usuario lo pide.',
+      },
+      encargos: rutas('Al detener o seguir: cuáles, «E-3». Sin ellos, la cola entera.'),
+      por: { type: 'string', description: 'Al detener: por qué, corto. El usuario lo lee.' },
+      tope: { type: 'number', description: 'Al cambiar el tope: de 1 a 20. Vale para todos los proyectos.' },
+      pasos: rutas(
+        'Al llenar: el nombre de cada paso, como está en la lista, en el orden en que van a la cola.',
+      ),
+    },
+    required: ['accion'],
+    additionalProperties: false,
+  },
+  annotations: ESCRIBE,
 }
 
 /** Lo que se nombra al pedir la carpeta, con `turno` o para una sola orden. */
@@ -228,6 +325,12 @@ const CORRER = {
           'Cuánto puede tardar, si es más de 20 minutos sin escribir nada o más de una hora y media en total: así no se ' +
           'lo toma por colgado. Sin orden, vale para lo que ya corre.',
       },
+      sola: {
+        type: 'boolean',
+        description:
+          'Con true, mide tiempo o fluidez: espera a que no corra ninguna otra orden, de ningún proyecto, y no deja ' +
+          'empezar otra mientras corre. Solo para eso: frena a todos.',
+      },
       ...AL_PEDIRLA,
       cerrar: {
         type: 'boolean',
@@ -289,7 +392,7 @@ const CERRAR = {
 
 /** Las que ve cada uno. */
 export const HERRAMIENTAS_ENCARGOS: Record<RolEncargos, readonly { name: HerramientaEncargos }[]> = {
-  chat: [VER, ENCARGO, TURNO, CORRER] as { name: HerramientaEncargos }[],
+  chat: [VER, ENCARGO, COLA, TURNO, CORRER] as { name: HerramientaEncargos }[],
   frente: [TURNO, CORRER, CERRAR] as { name: HerramientaEncargos }[],
 }
 

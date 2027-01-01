@@ -43,6 +43,7 @@ Este framework reemplaza a la guía `hitos-desarrollo-app` y a `gestor-proyectos
 |---|---|
 | El primer mensaje empieza con «Avance solo» | `referencias/avance-solo.md` |
 | Tu instrucción dice que trabajás en una copia, o que se juntaron frentes en paralelo | `referencias/en-paralelo.md` (en un encargo, solo `referencias/encargo.md`) |
+| Tu instrucción dice que el proyecto trabaja por encargos y vos los repartís | `referencias/director.md` |
 | Abrir, definir o cerrar un frente | `referencias/modulos.md` (en un juego, `referencias/juego.md`, con la guía que toca antes de cada uno) |
 | Antes de construir una iteración que se ve o se usa, y antes de mostrarla | `referencias/evaluador.md` |
 | Investigar un tema a fondo (y no una duda suelta) | `referencias/investigar.md`; en un proyecto por encargos, déjalo como encargo de tipo `investigacion` |

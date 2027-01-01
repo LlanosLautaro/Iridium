@@ -3,6 +3,9 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import type { ProgramaEnMarcha } from '../../src/compartido/avanzando'
+import type { TurnoEsperado } from '../../src/compartido/encargos-vista'
+import { delProyecto, iasEnMarcha } from '../../src/compartido/estado-ia'
 import type { FichaSesion } from '../../src/compartido/puente'
 import { EstadoPestana } from '../../src/renderer/marco/Marco'
 
@@ -17,14 +20,45 @@ const copia = (frente: string, avance: string | null): FichaSesion => ({
   deProyecto: 'C:/P/Alfa',
 })
 
-const texto = (ficha: FichaSesion | null, copias: FichaSesion[], preguntas = SIN) =>
-  renderToStaticMarkup(createElement(EstadoPestana, { ficha, copias, preguntas }))
+const programa: ProgramaEnMarcha = {
+  proyecto: 'C:/P/Alfa',
+  copia: 'C:/copias/demo',
+  frente: 'demo',
+  titulo: 'Compilar',
+  orden: 'pnpm test',
+  sigue: true,
+  turno: 'pruebas',
+  desde: Date.now() - 6 * 60_000,
+}
+const enFila = (frente: string, lugar: number): TurnoEsperado => ({
+  proyecto: 'C:/P/Alfa',
+  copia: `C:/copias/${frente}`,
+  frente,
+  recurso: 'pruebas',
+  lugar,
+  espera: 'Espera las pruebas',
+})
+
+const texto = (
+  ficha: FichaSesion | null,
+  copias: FichaSesion[],
+  preguntas = SIN,
+  programas: ProgramaEnMarcha[] = [],
+  turnos: TurnoEsperado[] = [],
+) =>
+  renderToStaticMarkup(
+    createElement(EstadoPestana, {
+      ficha,
+      ias: delProyecto(iasEnMarcha([...(ficha ? [ficha] : []), ...copias], programas, turnos), 'C:/P/Alfa'),
+      preguntas,
+    }),
+  )
 
 describe('la pestaña cuenta las copias en paralelo (R-195)', () => {
   it('con dos pasos del avance en copias, dice «2 trabajando» y cuál es cuál al pasar el mouse', () => {
     const t = texto(null, [copia('demo', 'Borrar desde la tarjeta'), copia('preguntas', 'La pregunta clara')])
     expect(t).toContain('2 trabajando')
-    expect(t).toContain('Avanzando sola: Borrar desde la tarjeta (en paralelo: demo)')
+    expect(t).toContain('Demo: avanza sola, Borrar desde la tarjeta')
     expect(t).toContain('senal verde')
   })
 
@@ -34,39 +68,30 @@ describe('la pestaña cuenta las copias en paralelo (R-195)', () => {
     expect(t).not.toContain('2 trabajando')
   })
 
-  it('con solo un programa que corre, «Esperando»; con otra IA escribiendo, «Trabajando» (T-391)', () => {
-    const programa = { ...copia('demo', 'Compilar'), programa: 'pnpm test' }
-    const t = texto(null, [programa])
-    expect(t).toContain('Esperando')
-    expect(t).toContain('Espera que termine un programa: pnpm test (en paralelo: demo)')
-    expect(t).not.toContain('senal verde')
-    const conOtra = texto(null, [programa, copia('preguntas', null)])
+  it('con solo un programa, la consola quieta y sus minutos; con otra IA encendida, la ruedita (T-440)', () => {
+    const t = texto(null, [], SIN, [programa])
+    expect(t).toContain('Corren sus pruebas · 6 min')
+    expect(t).toContain('Demo: corren sus pruebas hace 6 min')
+    expect(t).not.toMatch(/gira|senal verde|Trabajando/)
+    const conOtra = texto(null, [copia('preguntas', null)], SIN, [programa])
     expect(conOtra).toContain('Trabajando')
-    expect(conOtra).not.toContain('2 trabajando')
+    expect(conOtra).toMatch(/gira/)
   })
 
-  it('con una copia que espera lo que dejó de fondo, «Esperando»; con otra IA escribiendo, «Trabajando» (T-395)', () => {
+  it('con solo fila, el reloj quieto y cuántos (T-440)', () => {
+    const t = texto(null, [], { sinResponder: 3, frenan: 1 }, [], [enFila('b', 2), enFila('a', 1)])
+    expect(t).toContain('2 en la fila')
+    expect(t).toContain('Nadie trabaja: 2 en la fila')
+    expect(t).not.toMatch(/gira|senal verde|Trabajando/)
+  })
+
+  it('lo que corre manda sobre el turno terminado y las preguntas, como en las pestañas del chat (R-247)', () => {
     const quieta: FichaSesion = { ...copia('demo', null), estado: 'terminada', fondo: ['Pruebas'] }
-    const terminada: FichaSesion = { ...quieta, ruta: 'C:/P/Alfa', fondo: [] }
-    const t = texto(terminada, [quieta])
-    expect(t).toContain('Esperando')
-    expect(t).toContain('Espera lo que dejó de fondo · Pruebas (en paralelo: demo)')
-    expect(t).not.toContain('Terminada')
-    const conOtra = texto(terminada, [quieta, copia('preguntas', null)])
+    const t = texto(quieta, [], { sinResponder: 3, frenan: 1 })
+    expect(t).toContain('Corre lo que dejó de fondo')
+    expect(t).not.toMatch(/Terminada|gira/)
+    const conOtra = texto(null, [quieta, copia('preguntas', null)])
     expect(conOtra).toContain('Trabajando')
-    expect(conOtra).not.toContain('Esperando')
-  })
-
-  it('esperar manda sobre el turno terminado y las preguntas, como en las pestañas del chat (R-247)', () => {
-    const propia: FichaSesion = { ...copia('demo', null), estado: 'terminada', fondo: ['Pruebas'] }
-    for (const [ficha, copias] of [
-      [propia, []],
-      [{ ...propia, fondo: [] }, [{ ...copia('demo', null), programa: 'pnpm test' }]],
-    ] as [FichaSesion, FichaSesion[]][]) {
-      const t = texto(ficha, copias, { sinResponder: 3, frenan: 1 })
-      expect(t).toContain('Esperando')
-      expect(t).not.toContain('Terminada')
-    }
   })
 
   it('sin copias, como antes: la cuenta de la Bandeja', () => {

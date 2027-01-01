@@ -2,7 +2,7 @@
 // reglas, sin disco: lo que muestra Frentes sale de los mismos datos con los que se reparte.
 import { describe, expect, it } from 'vitest'
 import { haceCuanto, ordenCorta, pieDeEncargos } from '../src/compartido/encargos-vista'
-import { resumir, verAhora } from '../src/main/core/ahora'
+import { resumir, sueleTardar, verAhora } from '../src/main/core/ahora'
 import {
   type Borrador,
   cerrar,
@@ -13,6 +13,7 @@ import {
   escribirEncargos,
   leerEncargos,
   olvidarProyecto,
+  ordenarFila,
   pedir,
   ponerFrenada,
   programaLanzado,
@@ -102,10 +103,7 @@ describe('Ahora', () => {
     const v = verAhora(correr(dos()), P, s(), T0 + 20 * MIN)
     expect(v.trabajando.map((e) => [e.id, e.frente, e.programa])).toEqual([['E-1', 'armas', 'jugar.bat']])
     expect(v.trabajando[0]?.detalle).toBe('corre con el motor: jugar.bat')
-    // Se dice «Esperando» mientras su IA no escribe (T-391).
-    expect(v.trabajando[0]?.quieto).toBe('programa')
-    const escribe = verAhora(correr(dos()), P, s({ respondiendo: new Set(['E-1']) }), T0 + 20 * MIN)
-    expect(escribe.trabajando[0]?.quieto).toBeUndefined()
+    expect([v.trabajando[0]?.empezo, v.cola[0]?.empezo]).toEqual([true, false])
     expect(v.trabajando[0]?.desde).toBe(T0 + 2 * MIN)
     expect(v.turnos.map((t) => [t.que, t.frente])).toEqual([['El motor', 'armas']])
     expect(v.cola.map((e) => [e.id, e.detalle])).toEqual([['E-2', 'espera a que termine «Lo de armas»']])
@@ -222,13 +220,13 @@ describe('la tarjeta de Inicio', () => {
   it('dice lo que espera aunque nada trabaje, y primero lo que te necesita', () => {
     const d = dos()
     const de = (x: DatosEncargos, y = s()) => pieDeEncargos(resumir(x, [P], y, T0)[0])?.texto
-    expect(de(d, s({ respondiendo: new Set(['E-1']) }))).toBe('1 espera')
-    expect(de(d)).toBe('2 encargos esperan')
+    expect(de(d, s({ respondiendo: new Set(['E-1']) }))).toBe('1 por empezar')
+    expect(de(d)).toBe('1 por seguir · 1 por empezar')
     expect(de(ponerFrenada(d, P, true))).toBe('Cola frenada')
     expect(de(terminoDeResponder(d, 'E-1', { como: 'detenida' }, T0))).toBe('Un encargo te necesita')
     // Con algo trabajando, corto: comparte el renglón con «2 avanzando solas».
-    const r = { proyecto: P, trabajando: 2, esperan: 0, necesitan: 1, frenada: false }
-    expect(pieDeEncargos(r)?.texto).toBe('1 te necesita')
+    const r = { proyecto: P, trabajando: 2, esperan: 0, porEmpezar: 0, necesitan: 1, frenada: false }
+    expect(pieDeEncargos(r, { conSenal: true })?.texto).toBe('1 te necesita')
     expect(de(SIN_ENCARGOS)).toBeUndefined()
   })
   it('dice qué IA espera un turno y cuál, y no la que está en la cola sin empezar (T-404)', () => {
@@ -243,16 +241,18 @@ describe('la tarjeta de Inicio', () => {
     }
     const d = bien(pedir(conChat, uno, ['carpeta'], T0 + 3 * MIN))
     const espera = 'Espera la carpeta: la tiene el chat del proyecto'
-    expect(de(d)).toEqual([{ proyecto: P, copia: 'D:/c/armas', frente: 'armas', espera }])
+    expect(de(d)).toMatchObject([
+      { proyecto: P, copia: 'D:/c/armas', frente: 'armas', recurso: 'carpeta', lugar: 1, espera },
+    ])
     // Lo mismo que dice su pestaña del chat.
     expect(verAhora(d, P, s(), T0).cola.find((e) => e.id === 'E-1')?.espera).toBe(espera)
     expect(de(ponerFrenada(d, P, true))).toBeUndefined()
     expect(de({ ...d, turnos: [] })?.[0]?.espera).toBe('Sigue en un momento')
-    // La tarjeta ya lo dice con «Esperando»: el pie cuenta solo a los demás.
+    // Si la tarjeta ya dice cuántos hay en la fila, el pie cuenta solo a los demás.
     const r = resumir(d, [P], s(), T0)[0]
-    expect(pieDeEncargos(r)?.texto).toBe('2 encargos esperan')
-    expect(pieDeEncargos(r, 1)?.texto).toBe('1 espera')
-    expect(pieDeEncargos(r && { ...r, esperan: 1 }, 1)).toBeNull()
+    expect(pieDeEncargos(r)?.texto).toBe('1 en la fila · 1 por empezar')
+    expect(pieDeEncargos(r, { filaDicha: true })?.texto).toBe('1 por empezar')
+    expect(pieDeEncargos(r && { ...r, esperan: 1, porEmpezar: 0 }, { filaDicha: true })).toBeNull()
   })
   it('hace cuánto', () => {
     expect([0, 6, 60, 125, 24 * 60, 72 * 60].map((m) => haceCuanto(T0, T0 + m * MIN))).toEqual([
@@ -262,6 +262,92 @@ describe('la tarjeta de Inicio', () => {
       '2 h 5 min',
       '1 día',
       '3 días',
+    ])
+  })
+})
+
+describe('lo que dicen las marcas (T-440)', () => {
+  it('cuánto suele tardar una orden: la del medio de las de antes, sin las colgadas ni las de otro proyecto', () => {
+    const corrida = (tardo: number, i: number, mas: object = {}) => ({
+      pid: i,
+      nacio: T0 + i * MIN,
+      hijos: [],
+      orden: 'pnpm e2e',
+      carpeta: P,
+      proyecto: P,
+      encargo: 'E-1',
+      turno: 'pruebas' as const,
+      salida: '',
+      termino: T0 + i * MIN + tardo * MIN,
+      ...mas,
+    })
+    const d = {
+      ...SIN_ENCARGOS,
+      programas: [
+        corrida(8, 1),
+        corrida(30, 2),
+        corrida(7, 3),
+        corrida(90, 4, { colgado: 'sin escribir' }),
+        corrida(50, 5, { proyecto: 'D:/p/Beta' }),
+        corrida(0, 6, { termino: undefined }),
+      ],
+    } as DatosEncargos
+    expect(sueleTardar(d, P, 'pnpm e2e')).toBe(8 * MIN)
+    expect(sueleTardar(d, P, 'pnpm test')).toBeUndefined()
+  })
+
+  it('el lugar en la fila es el de su proyecto, en el orden en que se reparte (T-464)', () => {
+    const B = 'D:/p/Beta'
+    let d = SIN_ENCARGOS
+    for (const [i, [p, f]] of (
+      [
+        [P, 'armas'],
+        [P, 'mapa'],
+        [B, 'sonido'],
+        [P, 'niebla'],
+      ] as const
+    ).entries()) {
+      d = bien(dejar(d, borrador(f, { proyecto: p }), T0 + i))
+      const id = d.encargos.at(-1)?.id as string
+      d = empezo(d, id, { copia: `D:/c/${f}` }, T0 + i)
+      d = bien(pedir(d, { proyecto: p, encargo: id }, ['pruebas'], T0 + MIN + i, 'pnpm e2e'))
+    }
+    // La primera ya tiene las pruebas.
+    const primero = d.encargos[0]
+    d = {
+      ...d,
+      encargos: d.encargos.map((e) => (e === primero ? { ...e, pide: undefined } : e)),
+      turnos: [{ que: 'pruebas', proyecto: P, encargo: primero?.id as string, desde: T0, paso: 'dado' }],
+    } as DatosEncargos
+    const r = resumir(d, [P, B], s(), T0 + 2 * MIN)
+    expect(r.flatMap((x) => x.turnos ?? []).map((t) => [t.frente, t.recurso, t.lugar])).toEqual([
+      ['mapa', 'pruebas', 1],
+      ['niebla', 'pruebas', 2],
+      ['sonido', 'pruebas', 1],
+    ])
+    // Otros dos proyectos llenan el tope: al de Gama le toca después del de Beta, que espera el mismo lugar desde antes.
+    const G = 'D:/p/Gama'
+    const turno = (proyecto: string) =>
+      ({ que: 'pruebas', proyecto, encargo: 'E-90', desde: T0, paso: 'dado' }) as const
+    let lleno: DatosEncargos = { ...d, turnos: [...d.turnos, turno('D:/p/Delta')] }
+    lleno = bien(dejar(lleno, borrador('orden', { proyecto: G }), T0 + 9))
+    const id = lleno.encargos.at(-1)?.id as string
+    lleno = empezo(lleno, id, { copia: 'D:/c/orden' }, T0 + 9)
+    lleno = bien(pedir(lleno, { proyecto: G, encargo: id }, ['pruebas'], T0 + 2 * MIN, 'pnpm e2e'))
+    const conTope = resumir(lleno, [P, B, G], s(), T0 + 2 * MIN).flatMap((x) => x.turnos ?? [])
+    expect(conTope.map((t) => [t.frente, t.lugar])).toEqual([
+      ['mapa', 1],
+      ['niebla', 2],
+      ['sonido', 1],
+      ['orden', 2],
+    ])
+    // El Director pone primero a niebla (T-463): cambia de lugar con mapa.
+    const niebla = d.encargos.find((e) => e.frente === 'niebla')?.id as string
+    const otro = resumir(bien(ordenarFila(d, P, [niebla])), [P, B], s(), T0 + 2 * MIN)
+    expect(otro.flatMap((x) => x.turnos ?? []).map((t) => [t.frente, t.lugar])).toEqual([
+      ['niebla', 1],
+      ['mapa', 2],
+      ['sonido', 1],
     ])
   })
 })

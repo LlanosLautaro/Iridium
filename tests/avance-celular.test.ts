@@ -105,17 +105,24 @@ describe('lo que trabaja sin que se viera (T-351)', () => {
     titulo: 'La lluvia bajo techo',
     orden: 'pnpm test',
     sigue: true,
+    turno: 'pruebas' as const,
+    desde: 1,
   }
 
-  it('el programa de un encargo cuenta aunque su IA no escriba, y no se cuenta dos veces si escribe', () => {
+  it('el programa de un encargo se ve sin contarse como una IA que trabaja, y no se repite si su IA escribe (T-440)', () => {
     const quieta = enMarchaParaCelular([], [ficha(COPIA, { deProyecto: ALFA })], [programa])
-    expect(avanzaEn(ALFA, avance(quieta))).toBe('La lluvia bajo techo')
+    expect(avanzaEn(ALFA, avance(quieta))).toBeNull()
+    expect(tambienTrabaja(ALFA, avance(quieta))).toEqual({
+      avances: [],
+      tuyas: 0,
+      programas: ['La lluvia bajo techo'],
+    })
     expect(avanzoEn(ALFA, avance(quieta))).toEqual([
       { texto: 'La lluvia bajo techo', cuando: null, estado: 'en-curso', programa: true },
     ])
     const vivo = { proyecto: ALFA, ruta: COPIA, paso: 'La lluvia bajo techo', cuando: 1 }
     const escribe = ficha(COPIA, { estado: 'trabajando', avance: vivo.paso, deProyecto: ALFA })
-    expect(enMarchaParaCelular([vivo], [escribe], [programa]).vivos).toEqual([vivo])
+    expect(enMarchaParaCelular([vivo], [escribe], [programa])).toMatchObject({ vivos: [vivo], programas: [] })
   })
 
   it('una IA que terminó el turno y espera algo de fondo se dice en su proyecto; trabajando, no', () => {
@@ -140,9 +147,7 @@ describe('lo que trabaja sin que se viera (T-351)', () => {
       tuyas: 1,
     })
     // Lo que lanzó el chat sigue corriendo sin que nadie escriba.
-    expect(tambienTrabaja(ALFA, avance({ vivos: [{ ...chat, programa: true }] }))?.avances).toEqual([
-      'Un paso',
-    ])
+    expect(tambienTrabaja(ALFA, avance({ programas: [chat] }))?.programas).toEqual(['Un paso'])
   })
 })
 
