@@ -26,12 +26,13 @@ const ficha = JSON.stringify({
 const alfa = () => join(raiz, 'Alfa')
 const git = (...args: string[]) => execFileSync('git', args, { cwd: alfa(), stdio: 'ignore' })
 
-async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
+async function abrir(pasoMs = '400'): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
     IRIDIUM_MOTOR: 'falso',
     IRIDIUM_REVISION: 'no',
+    IRIDIUM_FALSO_PASO_MS: pasoMs,
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   const app = await electron.launch({ args: ['.'], env })
@@ -101,8 +102,9 @@ const seguir = (win: Page, ruta: string) =>
 const boton = (win: Page) => win.locator('.robot-barra > button')
 
 test('el total, la lista con su proyecto y un clic que abre ese chat', async () => {
-  test.setTimeout(150_000)
-  const { win } = await abrir()
+  test.setTimeout(240_000)
+  // Despacio: con la PC cargada, las primeras terminaban antes de que empezara la última.
+  const { win } = await abrir('1500')
   await expect(boton(win)).toHaveCount(0)
   for (const f of FRENTES) await empezar(win, f)
   await seguir(win, alfa())

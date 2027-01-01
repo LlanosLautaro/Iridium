@@ -15,6 +15,7 @@ import {
 import { tamanoLegible } from '../../compartido/tamanos'
 import { estaAvisado } from './director'
 import {
+  clave,
   conLosDeAtras,
   corriendo,
   type DatosEncargos,
@@ -361,9 +362,23 @@ function laFila(d: DatosEncargos, s: Situacion): EnEspera[] {
   })
 }
 
-/** El turno que alguien tiene de ese recurso; el de la carpeta, el de ese proyecto. */
 const ocupado = (d: DatosEncargos, r: Recurso, proyecto: string): boolean =>
-  d.turnos.some((t) => t.que === r && (r !== 'carpeta' || mismoProyecto(t.proyecto, proyecto)))
+  quienLoOcupa(d.turnos, r, proyecto) !== undefined
+
+/**
+ * Cuántos van antes de uno de `proyecto`: del motor, todos; de la carpeta y las pruebas, los suyos. Si son otros
+ * proyectos los que llenan el tope de pruebas (D-486), también uno por cada proyecto que espera desde antes ese lugar.
+ */
+function vanAntes(d: DatosEncargos, que: Recurso, proyecto: string, antes: readonly EnEspera[]): number {
+  const piden = antes.filter((o) => o.faltan.includes(que)).map((o) => o.quien.proyecto)
+  if (que === 'motor') return piden.length
+  const suyos = piden.filter((p) => mismoProyecto(p, proyecto)).length
+  const ocupa = quienLoOcupa(d.turnos, que, proyecto)
+  if (!ocupa || mismoProyecto(ocupa.proyecto, proyecto)) return suyos
+  const corren = d.turnos.filter((t) => t.que === que).map((t) => t.proyecto)
+  const otros = piden.filter((p) => ![proyecto, ...corren].some((x) => mismoProyecto(x, p)))
+  return suyos + new Set(otros.map(clave)).size
+}
 
 /**
  * Las IA de un proyecto que esperan un turno (T-404), con su lugar en la fila (T-440). Uno de la cola que no empezó no
@@ -396,11 +411,6 @@ function esperanTurno(
     // Le falta más de uno: está en la fila del primero que tiene otro, como lo mira el reparto.
     const que = x.faltan.find((r) => ocupado(d, r, proyecto)) ?? x.faltan[0]
     if (!que) return []
-    const antes = fila
-      .slice(0, i)
-      .filter(
-        (o) => o.faltan.includes(que) && (que !== 'carpeta' || mismoProyecto(o.quien.proyecto, proyecto)),
-      )
     const espera = (x.e && queEspera(d, x.e.id, s)) ?? SIGUE_YA
     const loTieneOtro = ocupado(d, que, proyecto)
     return [
@@ -409,7 +419,7 @@ function esperanTurno(
         copia,
         frente: x.e?.frente ?? null,
         recurso: que,
-        lugar: antes.length + 1,
+        lugar: vanAntes(d, que, proyecto, fila.slice(0, i)) + 1,
         espera,
         ...(x.e?.estado === 'hecho' ? { cerrado: true as const } : {}),
         ...(!loTieneOtro && espera !== SIGUE_YA ? { porque: espera } : {}),

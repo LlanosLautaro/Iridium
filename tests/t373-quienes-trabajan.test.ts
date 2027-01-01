@@ -93,14 +93,14 @@ describe('quién trabaja de verdad (T-440)', () => {
 
   it('una encendida, un programa y tres en la fila, en dos proyectos: trabaja una sola', () => {
     const turnos = [
-      turno('C:\\c\\c', 'exportar', 3),
+      turno('C:\\c\\c', 'exportar', 2),
       turno('C:\\c\\a', 'avisos', 1),
-      turno('C:\\c\\b', 'ajustes', 2, { proyecto: BETA }),
+      turno('C:\\c\\b', 'ajustes', 1, { proyecto: BETA }),
     ]
     const s = separar(iasEnMarcha([ficha(ARMAS, { deProyecto: ALFA })], [programa(MAPA, 'mapa')], turnos))
     expect([s.trabajan.length, s.programas.length, s.fila.length]).toEqual([1, 1, 3])
-    // En el orden de verdad, no en el que llegaron.
-    expect(s.fila.map((x) => x.frente)).toEqual(['avisos', 'ajustes', 'exportar'])
+    // En el orden de verdad, no en el que llegaron; la fila de cada proyecto, junta (D-486).
+    expect(s.fila.map((x) => x.frente)).toEqual(['avisos', 'exportar', 'ajustes'])
     expect(textoSeparadas(s)).toBe('1 IA trabajando, 1 programa corriendo y 3 en la fila en 2 proyectos')
   })
 

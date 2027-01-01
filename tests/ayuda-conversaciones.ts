@@ -32,6 +32,7 @@ export async function quieta(c: Conversaciones, ruta: string): Promise<void> {
  * archivo cada pocos milisegundos lo deja tomado, y en Windows Iridium no lo puede reemplazar.
  */
 export async function escrito(registro: ArchivoSesiones, archivo: string, id: string) {
-  await (registro as unknown as { escribiendo: Promise<void> }).escribiendo
+  // Otra escritura de lo mismo va detrás de la que esté en curso.
+  await (registro as unknown as { escribir: () => Promise<void> }).escribir()
   return new ArchivoSesiones(archivo).de(id)
 }

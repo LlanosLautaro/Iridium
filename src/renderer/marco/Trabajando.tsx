@@ -99,7 +99,7 @@ function Lista({ ias, cerrar }: { ias: IaEnMarcha[]; cerrar: () => void }) {
         {xs.map(renglon)}
       </div>
     )
-  // Las de un mismo proyecto, juntas; la fila, en su orden de verdad.
+  // Las de un mismo proyecto, juntas; la fila ya viene en su orden de verdad.
   const trabajan = [...s.trabajan].sort((a, b) => proyecto(a).localeCompare(proyecto(b), 'es'))
   if (ias.length === 0) return <p className="titulo-menu">Ninguna IA está trabajando</p>
   return (

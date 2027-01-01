@@ -180,7 +180,15 @@ export function separar(ias: readonly IaEnMarcha[]): Separadas {
       .filter(es<Extract<EstadoIA, { e: 'trabaja' }>>('trabaja'))
       .sort((a, b) => Number(a.enCopia) - Number(b.enCopia)),
     programas: ias.filter(es<Programa>('programa')),
-    fila: ias.filter(es<EnFila>('fila')).sort((a, b) => porFila(a.estado, b.estado)),
+    // La carpeta y las pruebas tienen una fila por proyecto (D-486): cada una junta. La del motor es una sola.
+    fila: ias
+      .filter(es<EnFila>('fila'))
+      .sort(
+        (a, b) =>
+          (a.estado.recurso === b.estado.recurso && a.estado.recurso !== 'motor'
+            ? claveChat(a.proyecto).localeCompare(claveChat(b.proyecto))
+            : 0) || porFila(a.estado, b.estado),
+      ),
   }
 }
 

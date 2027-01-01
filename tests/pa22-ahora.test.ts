@@ -296,7 +296,7 @@ describe('lo que dicen las marcas (T-440)', () => {
     expect(sueleTardar(d, P, 'pnpm test')).toBeUndefined()
   })
 
-  it('el lugar en la fila cuenta a los de otros proyectos, por orden de llegada', () => {
+  it('el lugar en la fila es el de su proyecto, en el orden en que se reparte (T-464)', () => {
     const B = 'D:/p/Beta'
     let d = SIN_ENCARGOS
     for (const [i, [p, f]] of (
@@ -322,16 +322,32 @@ describe('lo que dicen las marcas (T-440)', () => {
     const r = resumir(d, [P, B], s(), T0 + 2 * MIN)
     expect(r.flatMap((x) => x.turnos ?? []).map((t) => [t.frente, t.recurso, t.lugar])).toEqual([
       ['mapa', 'pruebas', 1],
-      ['niebla', 'pruebas', 3],
-      ['sonido', 'pruebas', 2],
+      ['niebla', 'pruebas', 2],
+      ['sonido', 'pruebas', 1],
     ])
-    // El Director pone primero a niebla (T-463): cambia de lugar con mapa, y el de otro proyecto conserva el suyo.
+    // Otros dos proyectos llenan el tope: al de Gama le toca después del de Beta, que espera el mismo lugar desde antes.
+    const G = 'D:/p/Gama'
+    const turno = (proyecto: string) =>
+      ({ que: 'pruebas', proyecto, encargo: 'E-90', desde: T0, paso: 'dado' }) as const
+    let lleno: DatosEncargos = { ...d, turnos: [...d.turnos, turno('D:/p/Delta')] }
+    lleno = bien(dejar(lleno, borrador('orden', { proyecto: G }), T0 + 9))
+    const id = lleno.encargos.at(-1)?.id as string
+    lleno = empezo(lleno, id, { copia: 'D:/c/orden' }, T0 + 9)
+    lleno = bien(pedir(lleno, { proyecto: G, encargo: id }, ['pruebas'], T0 + 2 * MIN, 'pnpm e2e'))
+    const conTope = resumir(lleno, [P, B, G], s(), T0 + 2 * MIN).flatMap((x) => x.turnos ?? [])
+    expect(conTope.map((t) => [t.frente, t.lugar])).toEqual([
+      ['mapa', 1],
+      ['niebla', 2],
+      ['sonido', 1],
+      ['orden', 2],
+    ])
+    // El Director pone primero a niebla (T-463): cambia de lugar con mapa.
     const niebla = d.encargos.find((e) => e.frente === 'niebla')?.id as string
     const otro = resumir(bien(ordenarFila(d, P, [niebla])), [P, B], s(), T0 + 2 * MIN)
     expect(otro.flatMap((x) => x.turnos ?? []).map((t) => [t.frente, t.lugar])).toEqual([
       ['niebla', 1],
-      ['mapa', 3],
-      ['sonido', 2],
+      ['mapa', 2],
+      ['sonido', 1],
     ])
   })
 })

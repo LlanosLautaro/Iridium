@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
 import { AJUSTE_AVANCE_INICIAL } from '../../src/main/core/avance'
@@ -121,10 +121,8 @@ async function usar(app: ElectronApplication, carpeta: string, name: string, arg
   } | null
   return r?.content[0]?.text ?? ''
 }
-test.beforeEach(async () => {
-  raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
-  datos = await mkdtemp(join(tmpdir(), 'iridium-e2e-datos-'))
-  for (const nombre of ['Alfa', 'Beta']) {
+async function crearProyectos(...nombres: string[]) {
+  for (const nombre of nombres) {
     const archivos: Record<string, string> = {
       '.proyecto.json': ficha,
       'docs/README.md': '# Docs\n\n**Framework:** 2099-01-01\n',
@@ -140,7 +138,7 @@ test.beforeEach(async () => {
       await writeFile(join(raiz, nombre, ruta), texto)
     }
   }
-  for (const nombre of ['Alfa', 'Beta']) {
+  for (const nombre of nombres) {
     const en = join(raiz, nombre)
     git(en, 'init', '-b', 'dev')
     git(en, 'config', 'user.email', 'prueba@ejemplo.com')
@@ -148,6 +146,11 @@ test.beforeEach(async () => {
     git(en, 'add', '-A')
     git(en, 'commit', '-m', 'primero')
   }
+}
+test.beforeEach(async () => {
+  raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
+  datos = await mkdtemp(join(tmpdir(), 'iridium-e2e-datos-'))
+  await crearProyectos('Alfa', 'Beta')
   await writeFile(
     join(datos, 'config.json'),
     JSON.stringify({ version: 1, raiz, mascota: { de: 'iridium', id: 'brote' } }),
@@ -168,7 +171,10 @@ const menu = async (win: Page, nombre: string) => {
   return win.getByRole('menuitemcheckbox', { name: 'Trabaja por encargos (en prueba)' })
 }
 
-type Guardado = { encargos: { copia?: string; titulo: string }[]; programas: { termino?: number }[] }
+type Guardado = {
+  encargos: { copia?: string; titulo: string; proyecto: string }[]
+  programas: { termino?: number }[]
+}
 const guardado = async () => (await leerJson('encargos.json')) as Guardado
 const alfa = () => join(raiz, 'Alfa')
 
@@ -189,7 +195,10 @@ async function dejar(app: ElectronApplication, frente: string, proyecto = alfa()
     cambia: [`src/${frente}`],
     tamano: 'chico',
   })
-  const suya = async () => (await guardado()).encargos.find((e) => e.titulo === `Lo de ${frente}`)?.copia
+  const suya = async () =>
+    (await guardado()).encargos.find(
+      (e) => e.titulo === `Lo de ${frente}` && basename(e.proyecto) === basename(proyecto),
+    )?.copia
   await expect.poll(suya, { timeout: 40_000, intervals: [50] }).toBeTruthy()
   return (await suya()) as string
 }
@@ -540,16 +549,18 @@ test('la pestaña del proyecto, la tarjeta y la barra dicen que un frente espera
   await cerrar(win)
 })
 
-test('un frente que espera las pruebas que tiene otro proyecto también se dice (T-404)', async () => {
+test('un frente que espera las pruebas que tienen otros dos proyectos también se dice (T-404, D-486)', async () => {
   test.setTimeout(180_000)
+  await crearProyectos('Gama')
   await conPregunta()
   const { app, win } = await abrir()
   await prender(win)
-  await prender(win, 'Beta')
-  // Mapa al último: si su IA responde dos veces sin pedir ni cerrar nada, su encargo se frena y ya no puede pedir.
-  const armas = await dejar(app, 'armas', join(raiz, 'Beta'))
-  corre(app, armas, LARGO)
-  await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
+  for (const n of ['Beta', 'Gama']) await prender(win, n)
+  // Con dos proyectos corriendo las suyas se llena el tope (D-486). Mapa al último: si su IA responde dos veces sin pedir ni cerrar nada, su encargo se frena y ya no puede pedir.
+  for (const [i, n] of ['Beta', 'Gama'].entries()) {
+    corre(app, await dejar(app, 'armas', join(raiz, n)), LARGO)
+    await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(i + 1)
+  }
   const mapa = await dejar(app, 'mapa')
   corre(app, mapa, 'ping -n 3 127.0.0.1')
   await todosEsperan(win, 'de las pruebas', 't404-pruebas')

@@ -315,9 +315,12 @@ test('una encendida, un programa, tres en la fila y uno sin empezar: gira solo l
 test('sin nadie trabajando y con fila, nada gira ni está en verde', async () => {
   test.setTimeout(180_000)
   const { app, win } = await abrir()
-  void correr(app, await empezado(app, 'Alfa', 'sonido'), 'uno')
-  await expect.poll(programas, { timeout: 20_000 }).toBe(1)
-  for (const f of ['mapa', 'misiones']) await aLaFila(app, 'Beta', f)
+  // Las pruebas van de a una por proyecto (D-486): para que Beta solo tenga fila, la suya es la de la carpeta.
+  await usar(app, join(raiz, 'Beta'), 'turno', { accion: 'pedir' })
+  for (const f of ['mapa', 'misiones']) {
+    await usar(app, await empezado(app, 'Beta', f), 'turno', { accion: 'pedir' })
+    await expect.poll(async () => !!(await suyo('Beta', f))?.pide, { timeout: 20_000 }).toBe(true)
+  }
   await expect(robot(win)).toHaveText('0 Ninguna IA está trabajando', { timeout: 60_000 })
   await expect(filaBarra(win)).toHaveText(/^2 en la fila/)
   // Beta solo tiene fila: el reloj quieto y cuántos.
