@@ -2609,3 +2609,7 @@ El cartel «… están trabajando. Reiniciar las frena» aparece a veces solo y 
 ## T-479 — Al compartir, elegir a dónde va
 Estado: pendiente · Frente: Android · Fecha: 2027-01-01 · Origen: Q-566
 Compartir desde otra app es más rápido que anotar a mano, pero no se entiende a dónde fue lo guardado. El usuario lo quiere como WhatsApp: al compartir se abre la app, muestra qué tienes en la mano y te deja elegir a quién enviarlo: un proyecto, o algo general, como el repositorio de enlaces para revisar.
+
+## T-480 — Una prueba del aviso que a veces se cuelga
+Estado: pendiente · Fecha: 2027-01-01 · Origen: E-192 · Tamaño: chico, sola
+El 2027-01-01, en E-192, la prueba de `tests/e2e/i6-uso.spec.ts` «un proyecto que no está a la vista avisa cuando termina» (H-13) se colgó una vez al correr con otras, sin que fallara ninguna comprobación. Repetida tres veces, pasó. No se encontró la causa. Puede ir en el mismo encargo que T-471.
