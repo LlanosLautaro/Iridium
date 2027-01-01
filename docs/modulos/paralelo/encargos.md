@@ -145,8 +145,8 @@ En el conector que ya tienen todas las conversaciones; Iridium sabe quién llama
 
 | Herramienta | Quién | Qué hace |
 |---|---|---|
-| `frentes_ver` | El chat del proyecto | Los encargos, qué espera cada uno, los turnos y los últimos resúmenes |
-| `encargo` | El chat del proyecto | Dejar, cambiar o cancelar uno. Rechaza el incompleto y dice qué falta |
+| `frentes_ver` | El chat del proyecto | Los encargos, qué espera cada uno y desde cuándo, sus corridas y cuántas fallaron, los turnos y los últimos resúmenes |
+| `encargo` | El chat del proyecto | Dejar, cambiar o cancelar uno; rechaza el incompleto y dice qué falta. En marcha (T-463): escribirle a su IA y, si se pide, sacar de la fila lo que esperaba; cerrar uno cuyo trabajo ya está en el proyecto; ordenar cuáles van primero, sin quitarle el lugar a otro proyecto |
 | `turno` | Los dos | Pedir o soltar la carpeta, sola o con el motor |
 | `correr` | Quien tiene el encargo o la carpeta | Lanzar un programa con el turno del motor o el de pruebas; con `carpeta: true`, el frente recibe la carpeta solo para esa orden y se suelta sola (D-432). Con `minutos`, cuánto puede tardar algo largo a propósito (D-462) |
 | `encargo_cerrar` | El frente | Qué quedó, el informe del evaluador o por qué no lleva, lo corregido sin volver a mirar, lo que no anduvo, lo que falta y lo que le toca al chat del proyecto (D-423) |
