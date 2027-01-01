@@ -163,12 +163,33 @@ describe('la memoria en el registro', () => {
     ])
   })
 
-  it('una subida igual no se repite antes de diez minutos; una mayor, sí', () => {
+  it('al bajar y volver a subir enseguida lo dice de nuevo', () => {
     const v = new VigiaMemoria()
-    expect(tipos(v, [700, 300, 700, 300])).toEqual(['sube', 'baja', '-', '-'])
-    expect(v.medir(1100, 20_000)?.tipo).toBe('sube')
-    expect(v.medir(100, 22_000)).toEqual({ tipo: 'baja', pico: 1100 })
-    expect(v.medir(700, 22_000 + REPETIR_MEMORIA_MS)?.tipo).toBe('sube')
+    expect(tipos(v, [700, 300, 700, 1500, 300, 3000])).toEqual([
+      'sube',
+      'baja',
+      'sube',
+      'sube',
+      'baja',
+      'sube',
+    ])
+  })
+
+  it('si sube y baja sin parar no llena el registro, y cerca del techo lo dice igual', () => {
+    const v = new VigiaMemoria()
+    const serrucho = Array.from({ length: 200 }, (_, i) => (i % 2 ? 300 : 800))
+    expect(tipos(v, serrucho).filter((x) => x === 'sube')).toHaveLength(5)
+    expect(v.medir(3000, 401_000)?.tipo).toBe('sube')
+    expect(v.medir(300, 402_000)).toEqual({ tipo: 'baja', pico: 3000 })
+    expect(v.medir(800, 402_000 + REPETIR_MEMORIA_MS)?.tipo).toBe('sube')
+  })
+
+  it('mientras sigue alta lo repite cada diez minutos', () => {
+    const v = new VigiaMemoria()
+    expect(v.medir(700, 0)?.tipo).toBe('sube')
+    expect(v.medir(720, REPETIR_MEMORIA_MS - 1)).toBeNull()
+    expect(v.medir(720, REPETIR_MEMORIA_MS)?.tipo).toBe('sube')
+    expect(v.medir(720, REPETIR_MEMORIA_MS + 2000)).toBeNull()
   })
 
   it('dice lo que está en marcha, cuántas veces y desde cuándo', async () => {
