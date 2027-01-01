@@ -193,8 +193,8 @@ test('el chat del frente dice qué espera, con mascota y sin ella, y todos los l
   const proy = win.locator('.proy', { hasText: 'Alfa' })
   await expect(proy).toContainText('Corren sus pruebas')
   await expect(proy).not.toContainText('Trabajando')
-  await win.locator('.trabajando-barra button').first().click()
-  await expect(win.locator('.trabajando-barra')).toContainText('Nadie trabaja: 1 programa corriendo')
+  await expect(win.locator('.robot-barra')).toContainText('Ninguna IA está trabajando')
+  await win.locator('.programas-barra > button').click()
   await expect(win.getByRole('menuitem', { name: /Armas/ })).toContainText(
     /Corren sus pruebas hace .*\. La IA está apagada y vuelve sola/,
   )
@@ -480,8 +480,8 @@ async function todosEsperan(win: Page, que: string, captura: string) {
   // Una sola vez: el pie de los encargos no lo repite.
   await expect(tarjeta.getByText('1 en la fila')).toHaveCount(1)
   await expect(tarjeta.locator('svg.gira')).toHaveCount(0)
-  await win.locator('.trabajando-barra button').first().click()
-  await expect(win.locator('.trabajando-barra')).toContainText('1 en la fila')
+  await expect(win.locator('.fila-barra')).toContainText('1 en la fila')
+  await win.locator('.fila-barra > button').click()
   await expect(win.getByRole('menuitem', { name: /Mapa/ })).toContainText(`1.º en la fila ${que}`)
   await win.screenshot({ path: `test-results/${captura}.png` })
   await win.keyboard.press('Escape')
@@ -516,12 +516,15 @@ test('un frente que espera las pruebas que tiene otro proyecto también se dice 
   const { app, win } = await abrir()
   await prender(win)
   await prender(win, 'Beta')
-  const mapa = await dejar(app, 'mapa')
+  // Cada uno pide apenas empieza: si su IA de mentira termina antes sin pedir nada, se frena y ya no puede.
   const armas = await dejar(app, 'armas', join(raiz, 'Beta'))
-  corre(app, armas, 'ping -n 45 127.0.0.1')
+  const termina = join(datos, 'termina').replaceAll('\\', '/')
+  const espera = `setInterval(() => require('fs').existsSync('${termina}') && process.exit(), 200)`
+  corre(app, armas, `node -e "setTimeout(process.exit, 120000); ${espera}"`)
   await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
-  corre(app, mapa, 'ping -n 3 127.0.0.1')
+  corre(app, await dejar(app, 'mapa'), 'ping -n 3 127.0.0.1')
   await todosEsperan(win, 'de las pruebas', 't404-pruebas')
+  await writeFile(termina, '')
   // Le toca, corre lo suyo y queda la pregunta.
   const proy = win.locator('.proy', { hasText: 'Alfa' })
   await expect(proy.locator('[title*="en la fila"]')).toHaveCount(0, { timeout: 60_000 })

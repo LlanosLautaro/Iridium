@@ -62,7 +62,7 @@ UX aprobada (D-144) y diseño técnico cerrado (D-145). MA-I1: la ruta es parte 
   1. En las pestañas del chat, la que trabaja lleva la ruedita verde que gira; la que corre un programa, la consola quieta con sus minutos. Al pasar el mouse por esta: «Corren sus pruebas hace N min. La IA está apagada y vuelve sola», con «suelen tardar N» solo si esa misma orden ya corrió antes.
   2. Los que están en la fila no tienen pestaña: van en un botón, «En la fila 3», que abre la lista en el orden real, con su lugar («1.º»). Tocar uno abre su chat, y su pestaña se ve mientras se lo mira; al pasar a otro, se va.
   3. La pestaña de un proyecto y su tarjeta en Inicio llevan la ruedita solo si hay una IA encendida ahí; si no, con un programa, la consola; si solo hay fila, el reloj quieto y cuántos.
-  4. El robot de abajo dice 1 y es verde; al lado, en gris, los programas que corren y «N en la fila». Su lista está separada igual.
+  4. El robot de abajo dice 1 y es verde, y su lista muestra solo esa IA. Al lado, en gris, fuera del robot y cada uno con su propia lista, los programas que corren y «N en la fila» (R-254 cambió este criterio antes de la prueba; sin ninguna encendida, el robot no está en verde).
   5. En la lista de Frentes cada uno lleva su marca (la ruedita, la consola con sus minutos o su lugar) y el que no empezó, ninguna. En Ahora hay bloques Trabajando, Corre un programa (con su barra si se sabe cuánto suele tardar), En la fila de las pruebas (en orden, con «Su IA está apagada. Vuelve sola cuando le toca») y Por empezar.
   6. En el chat de uno que corre un programa o está en la fila, la línea dice lo mismo que su marca.
   7. En todos esos lugares, lo único que gira es la IA encendida. Sin ninguna trabajando y con fila, nada gira ni está en verde.

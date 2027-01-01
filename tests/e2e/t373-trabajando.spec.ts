@@ -98,7 +98,7 @@ const seguir = (win: Page, ruta: string) =>
     (r) => void (window as unknown as { iridium: ApiIridium }).iridium.seguir(r, { texto: 'Hola' }),
     ruta,
   )
-const boton = (win: Page) => win.locator('.trabajando-barra > button')
+const boton = (win: Page) => win.locator('.robot-barra > button')
 
 test('el total, la lista con su proyecto y un clic que abre ese chat', async () => {
   test.setTimeout(150_000)
@@ -110,7 +110,7 @@ test('el total, la lista con su proyecto y un clic que abre ese chat', async () 
   await expect(boton(win)).toHaveText(/^6 6 IA trabajando en 2 proyectos$/, { timeout: 20_000 })
   await boton(win).focus()
   await win.keyboard.press('Enter')
-  const menu = win.locator('.trabajando-barra').getByRole('menu')
+  const menu = win.locator('.robot-barra').getByRole('menu')
   await expect(menu.locator('.titulo-menu')).toHaveText(['Trabajando6'])
   await expect(menu.locator('.meta')).toHaveText([...Array(5).fill('Alfa'), 'Beta'])
   await expect(menu.locator('.titulo-fila').first()).toHaveText('Director')
@@ -151,7 +151,7 @@ test('con la lista abierta, cada renglón cambia solo y dice lo mismo que su cha
     const pares: [string, string][] = []
     const fin = Date.now() + 40_000
     while (Date.now() < fin) {
-      const lista = document.querySelector('.trabajando-barra .detalle')?.textContent
+      const lista = document.querySelector('.robot-barra .detalle')?.textContent
       if (!lista) break
       const chat = [...document.querySelectorAll('[data-demo="trabajando"]')].at(-1)?.textContent?.trim()
       if (chat) pares.push([lista, chat])

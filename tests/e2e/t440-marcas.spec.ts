@@ -183,7 +183,9 @@ async function aLaFila(app: ElectronApplication, proyecto: string, frente: strin
 }
 const programas = async () => (await guardado()).programas.filter((p) => !p.termino).length
 
-const robot = (win: Page) => win.locator('.trabajando-barra > button')
+const robot = (win: Page) => win.locator('.robot-barra > button')
+const programasBarra = (win: Page) => win.locator('.programas-barra > button')
+const filaBarra = (win: Page) => win.locator('.fila-barra > button')
 const proy = (win: Page, n: string) => win.locator('.barra-proyectos .proy', { hasText: n })
 const tarjeta = (win: Page, n: string) => win.locator('.tarjeta', { hasText: n })
 const pestana = (win: Page, n: string) =>
@@ -208,9 +210,8 @@ test('una encendida, un programa, tres en la fila y uno sin empezar: gira solo l
   const de = (await suyo('Alfa', 'sonido'))?.id
   await encargar(app, 'Alfa', 'orden', { despuesDe: [de] })
   // Las de mentira terminan su turno; después, en Beta, una que sigue encendida mientras se mira.
-  await expect(robot(win)).toHaveText(/Nadie trabaja: 1 programa corriendo y 3 en la fila$/, {
-    timeout: 60_000,
-  })
+  await expect(robot(win)).toHaveText('0 Ninguna IA está trabajando', { timeout: 60_000 })
+  await expect(filaBarra(win)).toHaveText(/^3 en la fila/)
   await expect(robot(win).locator('.senal.verde')).toHaveCount(0)
   await expect(
     win.locator('.barra-proyectos svg.gira, .tarjeta svg.gira, .estado-barra svg.gira'),
@@ -227,10 +228,11 @@ test('una encendida, un programa, tres en la fila y uno sin empezar: gira solo l
   await expect(proy(win, 'Beta')).toContainText('Trabajando')
 
   // Inicio: las dos tarjetas, las dos pestañas y el robot.
-  await expect(robot(win)).toHaveText(/1 IA trabajando, 1 programa corriendo y 3 en la fila en 2 proyectos$/)
+  await expect(robot(win)).toHaveText('1 1 IA trabajando')
   await expect(robot(win).locator('.senal.verde')).toHaveText('1')
-  await expect(robot(win).locator('.senal').nth(1)).toHaveText('1')
-  await expect(robot(win).locator('.senal').nth(2)).toHaveText('3 en la fila')
+  await expect(programasBarra(win)).toHaveText('1 1 programa corriendo')
+  await expect(filaBarra(win)).toHaveText(/^3 en la fila/)
+  await expect(win.locator('.trabajando-barra .senal.verde')).toHaveCount(1)
   await expect(proy(win, 'Beta').locator('svg.gira')).toHaveCount(1)
   await expect(tarjeta(win, 'Beta').locator('svg.gira')).toHaveCount(1)
   for (const l of [proy(win, 'Alfa'), tarjeta(win, 'Alfa')]) {
@@ -241,15 +243,19 @@ test('una encendida, un programa, tres en la fila y uno sin empezar: gira solo l
   await foto(win, 'inicio')
   await robot(win).click()
   const menu = win.locator('.trabajando-barra').getByRole('menu')
-  await expect(menu.locator('.titulo-menu')).toHaveText([
-    'Trabajando1',
-    'Corre un programa1',
-    'En la fila de las pruebas3',
-  ])
-  await expect(menu.locator('.titulo-fila')).toHaveText(['Director', 'Sonido', 'Mapa', 'Misiones', 'Niebla'])
-  await expect(menu.locator('svg.gira')).toHaveCount(1)
-  await foto(win, 'robot')
-  await win.keyboard.press('Escape')
+  // La lista del robot, solo las encendidas; los programas y la fila, cada uno en la suya (R-254).
+  for (const [abre, titulo, quienes, giran] of [
+    [robot, 'Trabajando1', ['Director'], 1],
+    [programasBarra, 'Corre un programa1', ['Sonido'], 0],
+    [filaBarra, 'En la fila de las pruebas3', ['Mapa', 'Misiones', 'Niebla'], 0],
+  ] as const) {
+    if (abre !== robot) await abre(win).click()
+    await expect(menu.locator('.titulo-menu')).toHaveText([titulo])
+    await expect(menu.locator('.titulo-fila')).toHaveText([...quienes])
+    await expect(menu.locator('svg.gira')).toHaveCount(giran)
+    await foto(win, `barra-${titulo.split(' ')[0]}`)
+    await win.keyboard.press('Escape')
+  }
 
   // El chat de Alfa: el programa en su pestaña, los de la fila en el botón, en orden.
   await escribir()
@@ -313,9 +319,8 @@ test('sin nadie trabajando y con fila, nada gira ni está en verde', async () =>
   void correr(app, await empezado(app, 'Alfa', 'sonido'), 'uno')
   await expect.poll(programas, { timeout: 20_000 }).toBe(1)
   for (const f of ['mapa', 'misiones']) await aLaFila(app, 'Beta', f)
-  await expect(robot(win)).toHaveText(/Nadie trabaja: 1 programa corriendo y 2 en la fila en 2 proyectos$/, {
-    timeout: 60_000,
-  })
+  await expect(robot(win)).toHaveText('0 Ninguna IA está trabajando', { timeout: 60_000 })
+  await expect(filaBarra(win)).toHaveText(/^2 en la fila/)
   // Beta solo tiene fila: el reloj quieto y cuántos.
   await expect(proy(win, 'Beta').locator('.senal')).toHaveText(/2 en la fila/)
   await expect(tarjeta(win, 'Beta')).toContainText('2 en la fila')

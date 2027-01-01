@@ -1,6 +1,6 @@
-// Quién trabaja, en la barra de abajo (T-373, R-239, T-440): el robot cuenta solo las IA encendidas, y es verde si hay
-// alguna; al lado, en gris, los programas que corren y los que están en la fila. Se despliega en la lista, separada
-// igual, con cada uno y su proyecto; tocar uno abre su chat. Sin nada en marcha, no está.
+// Quién trabaja, en la barra de abajo (T-373, R-239, T-440, R-254): el robot cuenta y lista solo las IA encendidas, y es
+// verde si hay alguna. Al lado, en gris y cada uno con su propia lista, los programas que corren y los que están en la
+// fila. Tocar uno abre su chat. Sin nada en marcha, no está.
 import { type ReactNode, useEffect, useState } from 'react'
 import { loQueHace } from '../../compartido/avanzando'
 import {
@@ -14,7 +14,7 @@ import {
 } from '../../compartido/estado-ia'
 import { claveChat } from '../../compartido/pestanas-chat'
 import { esDeSkills, esGeneral, tarjetaDe, usarEstado } from '../estado'
-import { Icono } from '../ui/Icono'
+import { Icono, type NombreIcono } from '../ui/Icono'
 import { Menu } from '../ui/Menu'
 import { MarcaIA, useIas, useMinutos } from './MarcaIA'
 
@@ -101,6 +101,7 @@ function Lista({ ias, cerrar }: { ias: IaEnMarcha[]; cerrar: () => void }) {
     )
   // Las de un mismo proyecto, juntas; la fila, en su orden de verdad.
   const trabajan = [...s.trabajan].sort((a, b) => proyecto(a).localeCompare(proyecto(b), 'es'))
+  if (ias.length === 0) return <p className="titulo-menu">Ninguna IA está trabajando</p>
   return (
     <>
       {grupo('Trabajando', trabajan)}
@@ -110,40 +111,69 @@ function Lista({ ias, cerrar }: { ias: IaEnMarcha[]; cerrar: () => void }) {
   )
 }
 
-export function TrabajandoEnLaBarra() {
-  const ias = useIas()
-  const s = separar(ias)
-  if (s.trabajan.length + s.programas.length + s.fila.length === 0) return null
-  const texto = textoSeparadas(s)
+/** Uno de los tres botones, con su propia lista. */
+function Boton(p: {
+  clase: string
+  icono: NombreIcono
+  verde?: boolean
+  corto: string
+  texto: string
+  ias: IaEnMarcha[]
+}) {
   return (
     <Menu
-      clase="trabajando-barra"
-      titulo={`${texto}: toca para ver cuáles`}
+      clase={p.clase}
+      titulo={p.ias.length > 0 ? `${p.texto}: toca para ver cuáles` : p.texto}
       enLista
       claseLista="arriba"
       boton={
         <>
-          <span className={s.trabajan.length > 0 ? 'senal verde' : 'senal'} aria-hidden="true">
-            <Icono nombre="robot" />
-            {s.trabajan.length}
+          <span className={p.verde ? 'senal verde' : 'senal'} aria-hidden="true">
+            <Icono nombre={p.icono} />
+            {p.corto}
           </span>
-          {s.programas.length > 0 && (
-            <span className="senal" aria-hidden="true">
-              <Icono nombre="scripts" />
-              {s.programas.length}
-            </span>
-          )}
-          {s.fila.length > 0 && (
-            <span className="senal" aria-hidden="true">
-              <Icono nombre="reloj" />
-              {s.fila.length} en la fila
-            </span>
-          )}
-          <span className="solo-lector"> {texto}</span>
+          <span className="solo-lector"> {p.texto}</span>
         </>
       }
     >
-      {(cerrar) => <Lista ias={ias} cerrar={cerrar} />}
+      {(cerrar) => <Lista ias={p.ias} cerrar={cerrar} />}
     </Menu>
+  )
+}
+
+export function TrabajandoEnLaBarra() {
+  const s = separar(useIas())
+  const [n, p, f] = [s.trabajan.length, s.programas.length, s.fila.length]
+  if (n + p + f === 0) return null
+  const solo = { trabajan: [], programas: [], fila: [] }
+  return (
+    <div className="trabajando-barra">
+      <Boton
+        clase="robot-barra"
+        icono="robot"
+        verde={n > 0}
+        corto={`${n}`}
+        texto={n > 0 ? textoSeparadas({ ...solo, trabajan: s.trabajan }) : 'Ninguna IA está trabajando'}
+        ias={s.trabajan}
+      />
+      {p > 0 && (
+        <Boton
+          clase="programas-barra"
+          icono="scripts"
+          corto={`${p}`}
+          texto={`${p} ${p === 1 ? 'programa' : 'programas'} corriendo`}
+          ias={s.programas}
+        />
+      )}
+      {f > 0 && (
+        <Boton
+          clase="fila-barra"
+          icono="reloj"
+          corto={`${f} en la fila`}
+          texto={`${f} en la fila de un turno, con la IA apagada`}
+          ias={s.fila}
+        />
+      )}
+    </div>
   )
 }
