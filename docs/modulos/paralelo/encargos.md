@@ -32,7 +32,8 @@ Le pides al chat de tu proyecto varias cosas para frentes distintos. Él deja un
 
 ## Los datos
 ```
-encargos.json  { version: 1, encargos: Encargo[], turnos: Turno[], programas: Programa[] }
+encargos.json  { version: 1, encargos: Encargo[], turnos: Turno[], programas: Programa[],
+                 tope?, detenidas?, registroFila?, versionPedida?, porContar? }   (la cola, T-441)
 
 Encargo   id · proyecto · frente · titulo
           lograr · sabe · comprobar · noTocar       (texto)
@@ -43,6 +44,7 @@ Encargo   id · proyecto · frente · titulo
           estado · orden · copia? · huellas{}       (cómo estaba cada destino)
           pide?  { turnos, desde, orden? }          (la orden, si la pidió `correr`)
           frenos: número · frenadoPor?  tú / sin cerrar / error
+          arranque?  ya / mano · condiciones? { desde, filaLibre, uso } · detenido? { desde, por } · enFila?
           resumen? · juntado? · historia[{ cuando, que }]
 Turno     que: carpeta / motor / pruebas · proyecto? · encargo o «chat» · desde · paso: dando / dado / retenido
 Programa  pid · nacio · hijos[] · orden · carpeta · encargo · turno · salida (archivo) · termino? · codigo?
@@ -147,7 +149,8 @@ En el conector que ya tienen todas las conversaciones; Iridium sabe quién llama
 | Herramienta | Quién | Qué hace |
 |---|---|---|
 | `frentes_ver` | El chat del proyecto | Los encargos, qué espera cada uno y desde cuándo, sus corridas y cuántas fallaron, los turnos y los últimos resúmenes |
-| `encargo` | El chat del proyecto | Dejar, cambiar o cancelar uno; rechaza el incompleto y dice qué falta. En marcha (T-463): escribirle a su IA y, si se pide, sacar de la fila lo que esperaba; cerrar uno cuyo trabajo ya está en el proyecto; ordenar cuáles van primero, sin quitarle el lugar a otro proyecto |
+| `encargo` | El chat del proyecto | Dejar, cambiar o cancelar uno; rechaza el incompleto y dice qué falta. En marcha (T-463): escribirle a su IA y, si se pide, sacar de la fila lo que esperaba; cerrar uno cuyo trabajo ya está en el proyecto; ordenar cuáles van primero, sin quitarle el lugar a otro proyecto. Uno que no empezó se empieza ya, va a la cola o queda para empezar a mano (T-441) |
+| `cola` | El chat del proyecto | Detener y soltar la cola o encargos sueltos, poner la versión nueva de Iridium, cambiar el tope y llenar la cola con la lista (T-441) |
 | `turno` | Los dos | Pedir o soltar la carpeta, sola o con el motor |
 | `correr` | Quien tiene el encargo o la carpeta | Lanzar un programa con el turno del motor o el de pruebas; con `carpeta: true`, el frente recibe la carpeta solo para esa orden y se suelta sola (D-432). Con `minutos`, cuánto puede tardar algo largo a propósito (D-462); con `sola`, mide sin nada al lado (D-486) |
 | `encargo_cerrar` | El frente | Qué quedó, el informe del evaluador o por qué no lleva, lo corregido sin volver a mirar, lo que no anduvo, lo que falta y lo que le toca al chat del proyecto (D-423) |
@@ -249,6 +252,27 @@ Las tres primeras no cambian nada de lo que usas hoy.
 - **`borra` nombra archivos, no carpetas,** de una carpeta que se entrega y ya borrados de la copia. Si el del proyecto cambió por otro lado, choca como los demás. Hecho una vez, se olvida: si alguien lo vuelve a poner, no se borra.
 - **Corregir es volver a pedir.** `seQuedan` saca una entrega solo si la nombra tal cual: con la carpeta de arriba habla de lo demás que hay ahí. Sin nada que entregar, la hoja deja de pedirse.
 - **Cancelar a mitad de dar la carpeta espera a que termine** y dice que la suelte: cortarlo la dejaría a medias.
+
+### T-441 — La cola que dirige el Director (2027-01-01, D-485)
+Las reglas están en `core/encargos.ts`; lo que se lee y se dice, en `core/cola.ts`; lo que se ejecuta, en `app/encargos.ts` › `cola`.
+
+**Para arrancar,** además de lo de «Cuándo arranca uno de la cola»: que no esté para empezar a mano, que se cumplan sus condiciones y que haya menos encargos a medias en la fila que el tope. Uno `ya` va antes que los demás y salta el tope y las condiciones, nada más.
+
+**El tope** (3 al empezar) cuenta a los que ya empezaron y esperan un turno: los del motor, de cualquier proyecto; los de las pruebas y la carpeta, solo del propio (D-486). El número vale para toda la PC. No cuenta al que tiene el turno, a los detenidos ni a los que ya cerraron y esperan juntarse.
+
+**En la fila** es la marca `enFila`, aparte de `estado`, que sigue en `trabajando`: una versión anterior no conoce otro estado y perdería el encargo al leerlo. Lo que se dice sale de `comoEsta` (trabajando, programa, fila, sigue, cola…) y de `lugarEnLaFila`. Las pantallas (T-440) pueden usar las dos.
+
+**Detenida** (`detenidas`, por proyecto, o `detenido` en el encargo): `queToca` no da turnos, no despierta ni abre. Hay una excepción: la orden que ya tiene todos sus turnos se lanza, porque si no los tendría tomados sin usarlos. Al chat se lo despierta una vez, cuando no corre nada (`porContar`). Un mensaje del usuario a un frente detenido lo hace seguir.
+
+**La versión pedida** usa el mecanismo de T-430: `EntradaVersion.pedir` adelanta su plazo y `porEntrar` frena toda la PC.
+- No espera los 30 minutos ni las dos horas entre reinicios. Espera que termine lo que se cortaría y 20 segundos sin tocar la ventana de Iridium; usar la PC para otra cosa no la frena.
+- Los programas de los encargos no se cortan: siguen y se retoman al abrir.
+- Se suelta a los 40 minutos, al minuto sin una versión lista o si falla al entrar. Lo dicen Windows, el celular y el chat.
+- `versionPedida` se guarda antes de pedirla: al abrir, se compara con la que corre y se cuenta si entró.
+
+**El registro** (`registroFila`) suma, por día y por encargo, las esperas, su tiempo y las de más de una hora, con los topes que hubo. Se cierra al recibir el turno y queda 30 días.
+
+**La lista de repartir** (PA-I21) entra por `cola` › `llenar`, con los mismos motivos que la lista. Repartir sola puede usar `dejarEnLaCola` tal como está.
 
 ## Riesgos
 - **Dos IA guardan en git a la vez en la misma carpeta** (el chat del proyecto y el frente con el turno): si git está ocupado, se reintenta, y cada una nombra sus archivos. Se prueba en PA-I17.

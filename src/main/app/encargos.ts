@@ -16,6 +16,7 @@ import {
   leerCierre,
   preguntasQueNombra,
 } from '../core/cierre'
+import { encargoDeLaLista, leerCondiciones, loQueCorre, registroEnTexto } from '../core/cola'
 import {
   avisadoDeQueSeDetuvo,
   claveDespertar,
@@ -31,6 +32,7 @@ import {
   sigueAlTerminar,
 } from '../core/director'
 import {
+  type Arranque,
   abiertoDe,
   alAbrir,
   anotarBase,
@@ -42,6 +44,8 @@ import {
   anotarReservas,
   anotarSinPapelera,
   anotarSolto,
+  anotarVersionPedida,
+  type Borrador,
   cambiar,
   cancelar,
   cancelarPedido,
@@ -50,14 +54,19 @@ import {
   clave,
   claveDeRuta,
   claveTrabado,
+  colaDetenida,
+  colaQuieta,
   conLosDeAtras,
+  contadoDeLaCola,
   contados,
+  contarAlChat,
   copiaCerrada,
   copiaLimpia,
   copiaSuelta,
   corriendo,
   type DatosEncargos,
   dejar,
+  detenerCola,
   detenerQuieto,
   type Encargo,
   empezarADar,
@@ -84,13 +93,16 @@ import {
   ordenTermino,
   type Paso,
   type Programa,
+  parado,
   paraRetomar,
   pedidoDe,
   pedir,
   pedirQueSuelte,
   pesadoDicho,
   podar,
+  ponerArranque,
   ponerFrenada,
+  ponerTope,
   porQueEspera,
   porQueNoSeDio,
   porSoltar,
@@ -112,6 +124,7 @@ import {
   sinContarAlChat,
   sinPapelera,
   soltar,
+  soltarCola,
   type Turno,
   terminado,
   terminoDeResponder,
@@ -156,7 +169,7 @@ import {
   type Proceso,
   type Vigilado,
 } from '../core/programas'
-import { conLosEncargos, type ListaPorRepartir } from '../core/repartir'
+import { conLosEncargos, type ListaPorRepartir, porQueNo } from '../core/repartir'
 import { sinApilarPorClave } from '../core/salud'
 import type { FinDeTrabajo } from '../core/sonido'
 import { cambiadosDesde, commitDe, mismaRuta, sinGuardar } from '../infra/copias'
@@ -279,6 +292,15 @@ export interface DependenciasEncargos {
   sacandose?: (proyecto: string) => Promise<boolean>
   /** Si una versión nueva de Iridium está por entrar (T-430): nada nuevo empieza hasta que entre o se suelte. */
   porEntrar?: () => boolean
+  /** La versión lista de Iridium (T-441): pedir que entre ya (devuelve por qué no se puede), dejar de esperarla y qué falta. */
+  version?: {
+    pedir(): string | null
+    soltar(): boolean
+    frena(): { desde: number; pedida: boolean; faltan: string[] } | null
+    commit(): string
+  }
+  /** Qué porcentaje de la suscripción queda sin usar; null si no se sabe. */
+  usoLibre?: () => Promise<number | null>
   /** Las carpetas que Iridium usa ahora para otra cosa (hablar con GitHub). */
   ocupadas?: () => { proyecto: string; por: string }[]
   /** Antes de abrir una copia: el proyecto al día con GitHub. */
@@ -303,6 +325,9 @@ export interface DependenciasEncargos {
   /** Con qué tiempos se da por colgado un programa. Solo pruebas. */
   plazos?: Plazos
 }
+
+/** Cuánto se ofrece en el celular el aviso de que la versión pedida no entró. */
+const AVISO_COLA_MS = 24 * 60 * 60_000
 
 /** Lo último que se le avisó al usuario de lo que frena la papelera en un proyecto, o de lo que no se puede juntar. */
 export interface AvisoPapelera {
@@ -347,6 +372,9 @@ const minutosDe = (args: Record<string, unknown>): number | undefined =>
   typeof args.minutos === 'number' && args.minutos >= 1
     ? Math.min(Math.round(args.minutos), MAXIMO_MINUTOS)
     : undefined
+/** Cómo pidió que empiece; sin decirlo, por la cola. null si no se entiende. */
+const comoEmpieza = (v: unknown): Arranque | 'cola' | null =>
+  v === undefined || v === 'cola' ? 'cola' : v === 'ya' || v === 'mano' ? v : null
 const mismoQuien = (a: Quien, b: Quien) => deQuienEs(a) === deQuienEs(b)
 const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
@@ -399,6 +427,8 @@ export class Encargos {
   private frenos: Freno[] = []
   /** Lo que se avisó de cada freno y cuándo toca de nuevo. Al reabrir Iridium empieza de cero: se avisa otra vez. */
   private readonly porFreno = new Map<string, { proximo: number; dicho: AvisoPapelera }>()
+  /** La versión que pidió el Director y no entró (T-441), para el celular. */
+  private avisoDeCola: AvisoPapelera | null = null
   /** Los que se están despertando ahora. */
   private readonly despertando = new Set<string>()
   private fila: Promise<void> = Promise.resolve()
@@ -581,7 +611,7 @@ export class Encargos {
         sigue:
           !!d &&
           (e
-            ? e.estado === 'trabajando' && !estaFrenada(d, p.proyecto)
+            ? e.estado === 'trabajando' && !parado(d, e)
             : p.encargo === CHAT && sigueAlTerminar(d, p.proyecto)),
       }
     })
@@ -752,12 +782,14 @@ export class Encargos {
     if ((await this.rol(carpeta)) !== 'chat') return null
     const d = await this.leer()
     const nuevos = sinContarAlChat(d, carpeta)
+    const deLaCola = (d.porContar ?? []).filter((x) => mismoProyecto(x.proyecto, carpeta))
     const texto = novedadesEnTexto(d, carpeta, nuevos)
     if (!texto) return null
     return {
       texto,
       dicho: async () => {
         if (nuevos.length) await this.cambiar((x) => contados(x, nuevos))
+        if (deLaCola.length) await this.cambiar((x) => contadoDeLaCola(x, deLaCola))
       },
     }
   }
@@ -904,7 +936,7 @@ export class Encargos {
     await this.recordarFrenos(d)
     const abiertos = d.programas.some((p) => p.termino === undefined)
     if (d.encargos.every(terminado) && !d.encargos.some((e) => e.copia) && !d.turnos.length && !abiertos)
-      if (!d.pedidosChat.length) {
+      if (!d.pedidosChat.length && !d.detenidas?.some((x) => !x.quieta)) {
         this.motoresVistos = []
         return
       }
@@ -918,6 +950,7 @@ export class Encargos {
     for (const q of porSoltar(await this.leer()))
       if (!this.esperanPrograma.has(deQuienEs(q))) void this.soltarSola(q)
     await this.mirarQuietos()
+    await this.mirarDetenidas()
     // Antes de leer: una que termina de darse en el medio sigue contando, y al terminar se mira otra vez.
     const dandose = [...this.dandose.values()]
     d = await this.leer()
@@ -947,7 +980,7 @@ export class Encargos {
   private async despertarChats(): Promise<void> {
     if (!this.d.despertar || this.cerrado || this.d.porEntrar?.()) return
     const d = await this.leer()
-    if (!d.encargos.length && !d.turnos.length) return
+    if (!d.encargos.length && !d.turnos.length && !d.porContar?.length) return
     for (const proyecto of await this.d.proyectos()) {
       const k = claveDespertar(proyecto)
       if (this.despertando.has(k) || estaDetenido(d, proyecto) || this.estaTrabado(k)) continue
@@ -1158,6 +1191,29 @@ export class Encargos {
     }
   }
 
+  /** La cola detenida en la que ya no corre nada: se le cuenta a su chat una vez (T-441). */
+  private async mirarDetenidas(): Promise<void> {
+    for (const { proyecto, quieta } of (await this.leer()).detenidas ?? []) {
+      if (quieta || this.loQueCorreEn(proyecto).length || this.dandose.has(clave(proyecto))) continue
+      const texto =
+        'La cola que detuviste quedó quieta: ya no corre nada y nadie perdió su lugar. Sigue detenida hasta que la sueltes'
+      await this.cambiar((d) =>
+        colaQuieta(d, proyecto, { corto: 'la cola que detuvo quedó quieta y sigue detenida', texto }),
+      )
+      this.registrar(`${basename(proyecto)}: la cola detenida quedó quieta`)
+    }
+  }
+
+  private loQueCorreEn(proyecto: string): string[] {
+    const d = this.ultimo
+    if (!d) return []
+    const respondiendo = new Set([
+      ...this.enMano,
+      ...d.encargos.filter((e) => this.trabaja(e)).map((e) => e.id),
+    ])
+    return loQueCorre(d, proyecto, { respondiendo })
+  }
+
   private trabajaId(id: string): boolean {
     const e = this.ultimo?.encargos.find((x) => x.id === id)
     return e !== undefined && this.trabaja(e)
@@ -1199,6 +1255,12 @@ export class Encargos {
         [...this.reservas].filter(([, desde]) => ahora - desde >= RESERVA_MS).map(([k]) => k),
       ),
       porEntrar: this.d.porEntrar?.() === true,
+      entrada: this.d.version?.frena() ?? null,
+      ahora,
+      // Leer el uso puede costar una consulta: solo si alguien de la cola lo espera.
+      ...(d.encargos.some((e) => e.estado === 'cola' && e.condiciones?.uso)
+        ? { usoLibre: (await this.d.usoLibre?.().catch(() => null)) ?? null }
+        : {}),
       trabados: new Map([...this.trabados].filter(([, t]) => t.hasta > ahora).map(([k, t]) => [k, t.motivo])),
       frenos: this.frenos,
     }
@@ -1283,7 +1345,12 @@ export class Encargos {
 
   /** Lo avisado de los frenos que siguen, por la papelera o por no poder juntarse, para el celular. */
   avisosPapelera(): AvisoPapelera[] {
-    return [...this.porPapelera.values(), ...this.porFreno.values()].flatMap((x) => x.dicho ?? [])
+    const deCola =
+      this.avisoDeCola && this.ahora() - this.avisoDeCola.cuando < AVISO_COLA_MS ? [this.avisoDeCola] : []
+    return [
+      ...[...this.porPapelera.values(), ...this.porFreno.values()].flatMap((x) => x.dicho ?? []),
+      ...deCola,
+    ]
   }
 
   /**
@@ -1454,7 +1521,7 @@ export class Encargos {
       const e = d.encargos.find((x) => x.id === id)
       if (!e) return
       const escribe = paso.que === 'abrir' || paso.que === 'despertar' || paso.que === 'retomar'
-      if (escribe && estaFrenada(d, e.proyecto)) return
+      if (escribe && (parado(d, e) || this.d.porEntrar?.())) return
       // Entre que se miró y ahora pudo cambiar (lo cancelaste, le escribiste): se decide con lo de ahora.
       if (paso.que === 'abrir') {
         if (e.estado === 'cola') await this.abrir(e)
@@ -1819,6 +1886,7 @@ export class Encargos {
     // La que tuvo por una orden que ya terminó se suelta antes: si no, lo que pida ahora contaría con ella.
     await this.soltarSola(q)
     if (h === 'frentes_ver') return rol === 'chat' ? this.ver(carpeta, args) : no('Es del chat del proyecto.')
+    if (h === 'cola') return rol === 'chat' ? this.cola(carpeta, args) : no('Es del chat del proyecto.')
     if (h === 'encargo') return rol === 'chat' ? this.encargo(carpeta, args) : no('Es del chat del proyecto.')
     if (h === 'encargo_cerrar')
       return rol === 'frente' ? this.cerrarEncargo(q, args) : no('La usa el frente que hace el encargo.')
@@ -1866,6 +1934,7 @@ export class Encargos {
       return lista ? si(textoParaRepartir(lista)) : no('No se pudieron leer los documentos del proyecto.')
     }
     await this.mirar()
+    if (args.registro === true) return si(registroEnTexto(await this.leer(), proyecto))
     return si(await this.comoEstan(proyecto))
   }
 
@@ -1902,11 +1971,15 @@ export class Encargos {
         return no(
           `No hay un frente «${b.frente}» en docs/modulos/. ${frentes.length ? `Están: ${lista(frentes)}` : 'Todavía no hay ninguno'}. Si hace falta uno nuevo, ábrelo primero y guárdalo en git: la copia sale de lo guardado.`,
         )
-      const falta = await this.intentar((d) => dejar(d, { ...b, frente }, this.ahora()))
+      const como = comoEmpieza(args.como)
+      if (!como) return no('No se dejó. `como` es ya, cola o mano.')
+      const c = this.condicionesDe(args)
+      if (!c.ok) return no(`No se dejó. ${c.falta}.`)
+      const falta = await this.dejarEnLaCola({ ...b, frente, ...c.cambios }, como)
       if (falta) return no(`No se dejó. ${falta.join('. ')}.`)
       const nuevo = this.ultimo?.encargos.at(-1)
       if (!nuevo) return no('No se dejó.')
-      this.registrar(`${nuevo.id} en la cola (${frente})`)
+      this.registrar(`${nuevo.id} en la cola (${frente})${como === 'cola' ? '' : `: ${como}`}`)
       await this.mirar()
       const d = await this.leer()
       const motivo = queEspera(d, nuevo.id, await this.situacion(d, null))
@@ -1916,8 +1989,11 @@ export class Encargos {
     }
     const e = (await this.leer()).encargos.find((x) => x.id === id && mismoProyecto(x.proyecto, proyecto))
     if (!e) return no(`No hay un encargo ${id || '(falta cuál)'} en este proyecto.`)
+    if (accion === 'empezar') return this.empezarUno(e, args)
     if (accion === 'cambiar') {
-      const cambios = leerCambios(args)
+      const c = this.condicionesDe(args)
+      if (!c.ok) return no(`No se cambió. ${c.falta}.`)
+      const cambios = { ...leerCambios(args), ...c.cambios }
       // Un destino nuevo en uno que ya arrancó: se mira cómo está hoy, o al entregarlo chocaría.
       const nuevos = (cambios.entrega ?? []).filter((x) => !e.entrega.some((y) => clave(y.a) === clave(x.a)))
       const falta = await this.intentar((d) => cambiar(d, id, cambios, this.ahora()))
@@ -1960,7 +2036,235 @@ export class Encargos {
         `${id} cancelado.${e.copia ? (args.conservar === true ? ' Lo hecho se junta en un momento.' : ` Lo hecho queda en la rama \`apartado/\` de git.`) : ''}${tuya ? ' Tenía la carpeta del proyecto: ahora es tuya. Mira qué quedó a medias, ordénalo y suéltala con `turno`.' : ''}`,
       )
     }
-    return no('La acción es dejar, cambiar, escribir, cerrar, ordenar o cancelar.')
+    return no('La acción es dejar, cambiar, empezar, escribir, cerrar, ordenar o cancelar.')
+  }
+
+  // ── La cola que dirige el Director (T-441) ─────────────────────────────────────────────────────────────────────
+
+  private condicionesDe(
+    args: Record<string, unknown>,
+  ): { ok: true; cambios: Pick<Borrador, 'condiciones'> } | { ok: false; falta: string } {
+    if (args.condiciones === undefined) return { ok: true, cambios: {} }
+    const r = leerCondiciones(args.condiciones, this.ahora())
+    return r.ok ? { ok: true, cambios: { condiciones: r.condiciones } } : r
+  }
+
+  /** Lo deja y dice cómo empieza en un solo cambio: en el medio podría arrancar uno que era para empezar a mano. */
+  private dejarEnLaCola(b: Borrador, como: Arranque | 'cola'): Promise<string[] | null> {
+    return this.intentar((d) => {
+      const r = dejar(d, b, this.ahora())
+      const nuevo = r.ok && como !== 'cola' ? r.datos.encargos.at(-1) : undefined
+      return r.ok && nuevo ? ponerArranque(r.datos, nuevo.id, como, this.ahora()) : r
+    })
+  }
+
+  private async empezarUno(e: Encargo, args: Record<string, unknown>): Promise<Respuesta> {
+    const como = args.como === undefined ? null : comoEmpieza(args.como)
+    if (!como) return no('Falta `como`: ya, cola o mano.')
+    const falta = await this.enLaFila(e.id, (d) => ponerArranque(d, e.id, como, this.ahora()))
+    if (falta) return no(`No se cambió. ${falta.join('. ')}.`)
+    if (como === 'ya') this.trabados.delete(e.id)
+    this.registrar(`${e.id}: el Director lo ${como === 'ya' ? 'empieza a la fuerza' : `deja: ${como}`}`)
+    await this.mirar()
+    if (como === 'mano') return si(`${e.id} no arranca hasta que lo empieces.`)
+    const d = await this.leer()
+    const motivo = queEspera(d, e.id, await this.situacion(d, null))
+    if (!motivo) return si(`${e.id} arranca ahora.`)
+    return si(
+      como === 'ya'
+        ? `${e.id} todavía no puede arrancar, ni a la fuerza. ${motivo}. Queda primero y arranca apenas pueda.`
+        : `${e.id} está en la cola. ${motivo}.`,
+    )
+  }
+
+  private async cola(proyecto: string, args: Record<string, unknown>): Promise<Respuesta> {
+    const ids = textosDe(args.encargos).map((x) => x.trim().toUpperCase())
+    switch (args.accion) {
+      case 'detener':
+        return this.detenerLaCola(proyecto, ids, typeof args.por === 'string' ? args.por : '')
+      case 'seguir':
+        return this.soltarLaCola(proyecto, ids)
+      case 'version':
+        return this.ponerVersion(proyecto)
+      case 'tope': {
+        const tope = typeof args.tope === 'number' ? args.tope : Number.NaN
+        const falta = await this.intentar((d) => ponerTope(d, tope))
+        if (falta) return no(`No se cambió. ${falta.join('. ')}.`)
+        this.registrar(`el tope de la fila pasa a ${tope}`)
+        void this.mirar()
+        return si(
+          `El tope es ${tope}: con ${tope === 1 ? 'un encargo' : `${tope} encargos`} a medias en la fila no se abre otro, salvo a la fuerza. Vale para todos los proyectos.`,
+        )
+      }
+      case 'llenar':
+        return this.llenarLaCola(proyecto, textosDe(args.pasos))
+      default:
+        return no('La acción es detener, seguir, version, tope o llenar.')
+    }
+  }
+
+  private async detenerLaCola(proyecto: string, ids: string[], por: string): Promise<Respuesta> {
+    // En la fila de lo que se reparte: lo que justo se estaba dando queda dado antes de contestar qué corre.
+    const falta = await this.trasLaVuelta((d) => detenerCola(d, proyecto, ids, por, this.ahora()))
+    if (falta) return no(`No se detuvo. ${falta.join('. ')}.`)
+    this.registrar(
+      `${basename(proyecto)}: el Director detuvo ${ids.length ? ids.join(', ') : 'la cola'}: ${por}`,
+    )
+    const corre = this.loQueCorreEn(proyecto)
+    const suyo = (x: string) => !ids.length || ids.some((id) => x.endsWith(` ${id}`))
+    const termina = corre.filter(suyo)
+    if (!ids.length && !termina.length && !this.dandose.has(clave(proyecto)))
+      await this.cambiar((d) => colaQuieta(d, proyecto))
+    return si(
+      `${ids.length ? `${ids.join(', ')}: detenido` : 'La cola está detenida'}. ` +
+        (termina.length ? `Termina lo que corre: ${termina.join('; ')}. ` : 'No corre nada. ') +
+        'Nadie pierde su lugar. Lo sueltas con la acción seguir.' +
+        (!ids.length && termina.length ? ' Iridium te escribe cuando ya no corra nada.' : ''),
+    )
+  }
+
+  private async soltarLaCola(proyecto: string, ids: string[]): Promise<Respuesta> {
+    const entrada = ids.length ? null : (this.d.version?.frena() ?? null)
+    const deVersion = entrada !== null && this.d.version?.soltar() === true
+    if (deVersion) await this.cambiar((d) => anotarVersionPedida(d, null))
+    const falta = await this.intentar((d) => soltarCola(d, proyecto, ids))
+    if (falta && !deVersion)
+      return no(
+        `No se soltó. ${falta.join('. ')}.${entrada ? ' Iridium ya se está reiniciando con la versión nueva: la cola sigue sola después.' : ''}`,
+      )
+    this.registrar(`${basename(proyecto)}: el Director soltó ${ids.length ? ids.join(', ') : 'la cola'}`)
+    void this.mirar()
+    const d = await this.leer()
+    const quedan = d.encargos.filter(
+      (e) => e.detenido && mismoProyecto(e.proyecto, proyecto) && !terminado(e),
+    )
+    return si(
+      `${ids.length ? `${ids.join(', ')}: sigue` : 'La cola sigue'}, en el mismo orden.` +
+        (deVersion ? ' La versión nueva queda para más tarde: se vuelve a probar sola.' : '') +
+        (estaFrenada(d, proyecto)
+          ? ' Pero el usuario la frenó con Frenar todo: la reanuda él en Frentes.'
+          : '') +
+        (ids.length && colaDetenida(d, proyecto) ? ' Pero la cola entera sigue detenida.' : '') +
+        (quedan.length ? ` Siguen detenidos ${quedan.map((e) => e.id).join(', ')}.` : ''),
+    )
+  }
+
+  /** Detener, poner la versión lista y seguir: lo hace Actualizar solo (`entrada-version.ts`), que detiene toda la PC. */
+  private async ponerVersion(proyecto: string): Promise<Respuesta> {
+    const { version } = this.d
+    if (!version) return no('No se detuvo nada: esta copia de Iridium no se actualiza sola.')
+    // Anotado antes de pedirla: sin nada que esperar, se reinicia enseguida.
+    await this.cambiar((d) =>
+      anotarVersionPedida(d, { proyecto, desde: this.ahora(), commit: version.commit() }),
+    )
+    const motivo = version.pedir()
+    if (motivo) {
+      await this.cambiar((d) => anotarVersionPedida(d, null))
+      return no(`No se detuvo nada: ${motivo}.`)
+    }
+    // Con la versión se suelta todo: que no quede además detenida por lo de antes.
+    await this.intentar((d) => soltarCola(d, proyecto, []))
+    this.registrar(`${basename(proyecto)}: el Director pidió poner la versión nueva`)
+    const faltan = version.frena()?.faltan ?? []
+    return si(
+      'La cola está detenida en todos los proyectos. Iridium se reinicia con la versión nueva apenas no se corte nada, ' +
+        `y la cola sigue sola.${faltan.length ? ` Ahora espera ${faltan.join('; ')}.` : ''} Los programas que corren siguen ` +
+        'solos. Si no puede entrar, la cola se suelta. Cuéntaselo al usuario y termina tu respuesta: mientras respondes no se ' +
+        'reinicia. Después te escribe cómo salió.',
+    )
+  }
+
+  /** La versión que pidió el Director no entró (T-441): todo sigue, y se le dice al usuario y al chat. */
+  async versionNoEntro(motivo: string): Promise<void> {
+    const pedida = (await this.leer()).versionPedida
+    if (!pedida) return
+    const porque = motivo.trim().replace(/\.$/, '')
+    await this.cambiar((d) =>
+      contarAlChat(anotarVersionPedida(d, null), {
+        proyecto: pedida.proyecto,
+        corto: 'la versión nueva de Iridium no entró y la cola sigue',
+        texto: `La versión nueva de Iridium que pediste no entró: ${porque}. La cola ya sigue, en el mismo orden`,
+      }),
+    )
+    const aviso = {
+      proyecto: pedida.proyecto,
+      freno: 'version',
+      titulo: 'La versión nueva de Iridium no entró',
+      texto: `${porque.charAt(0).toUpperCase()}${porque.slice(1)}. Los encargos siguen trabajando donde estaban.`,
+      cuando: this.ahora(),
+    }
+    this.avisoDeCola = aviso
+    this.registrar(`la versión pedida no entró: ${porque}`)
+    this.d.avisar?.(aviso.titulo, aviso.texto)
+    void this.mirar()
+  }
+
+  /** Lo que se pidió antes de cerrarse, para saber al abrir cómo salió. */
+  async versionPedida(): Promise<DatosEncargos['versionPedida']> {
+    await this.iniciar()
+    return (await this.leer()).versionPedida
+  }
+
+  async versionEntro(): Promise<void> {
+    const pedida = (await this.leer()).versionPedida
+    if (!pedida) return
+    await this.cambiar((d) =>
+      contarAlChat(anotarVersionPedida(d, null), {
+        proyecto: pedida.proyecto,
+        corto: 'Iridium ya tiene la versión nueva y la cola sigue',
+        texto: 'Iridium se reinició con la versión nueva que pediste. La cola ya sigue, en el mismo orden',
+      }),
+    )
+    this.registrar('entró la versión pedida')
+    void this.mirar()
+  }
+
+  /** Lo que se puede repartir entra a la cola por acá (PA-I21): los pasos que nombra, en orden. */
+  private async llenarLaCola(proyecto: string, pasos: string[]): Promise<Respuesta> {
+    if (!pasos.length) return no('Falta `pasos`: los nombres, como están en la lista.')
+    if (await this.d.sacandose?.(proyecto))
+      return no('El usuario sacó Trabaja por encargos en este proyecto.')
+    const dichos: string[] = []
+    let dejados = 0
+    for (const paso of pasos) {
+      // Cada uno cuenta para el que sigue: dos pasos del mismo frente no van a la vez.
+      const lista = await this.paraRepartir(proyecto)
+      if (!lista) return no('No se pudieron leer los documentos del proyecto.')
+      const cosa = lista.cosas.find((c) => c.que.trim() === paso.trim())
+      const freno = cosa && cosa.motivo !== null && cosa.motivo === lista.freno?.motivo
+      if (!cosa || (cosa.motivo !== null && !freno)) {
+        const motivo = cosa?.motivo
+          ? porQueNo({ motivo: cosa.motivo, ...(cosa.detalle ? { detalle: cosa.detalle } : {}) })
+          : 'no está en la lista'
+        dichos.push(`«${paso}» no: ${motivo}.`)
+        continue
+      }
+      const e = encargoDeLaLista(cosa, proyecto)
+      const falta = e.ok ? await this.dejarEnLaCola(e.borrador, 'cola') : [e.falta]
+      if (falta) {
+        dichos.push(`«${paso}» no: ${falta.join('. ')}.`)
+        continue
+      }
+      dejados++
+      const nuevo = this.ultimo?.encargos.at(-1)
+      this.registrar(`${nuevo?.id} en la cola, de la lista (${cosa.carpeta})`)
+      dichos.push(`${nuevo?.id} «${cosa.que}», del frente ${cosa.carpeta}.`)
+    }
+    if (dejados) void this.mirar()
+    return {
+      ok: dejados > 0,
+      texto: `${dejados ? 'Entraron a la cola' : 'No entró nada'}:\n${dichos.join('\n')}`,
+    }
+  }
+
+  /** Un cambio que espera a que termine la vuelta en marcha, para no cruzarse con lo que reparte. */
+  private async trasLaVuelta(cambio: (d: DatosEncargos) => Resultado): Promise<string[] | null> {
+    const r = this.fila.then(() => this.intentar(cambio))
+    this.fila = r.then(
+      () => {},
+      () => {},
+    )
+    return r
   }
 
   // ── El Director conduce los que están en marcha (T-463) ────────────────────────────────────────────────────────
@@ -1969,12 +2273,7 @@ export class Encargos {
   private async enLaFila(id: string, cambio: (d: DatosEncargos) => Resultado): Promise<string[] | null> {
     this.cancelando.add(id)
     try {
-      const r = this.fila.then(() => this.intentar(cambio))
-      this.fila = r.then(
-        () => {},
-        () => {},
-      )
-      return await r
+      return await this.trasLaVuelta(cambio)
     } finally {
       this.cancelando.delete(id)
     }
