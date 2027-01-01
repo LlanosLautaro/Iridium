@@ -45,6 +45,15 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - Sin pasarla a `arma`, se sigue copiando igual que antes: Iridium avisa y no decide solo.
 - Con la papelera cerca de su tope, Frentes › Ahora dice qué encargo ocupa más, cuánto, y qué se puede hacer; lejos del tope no dice nada.
 
+### Criterios de T-438 (E-186), escritos antes de construir
+- Uno que pide la carpeta y las pruebas juntas y es el primero de la fila recibe las dos y corre su orden, aunque mientras Iridium le prepara la carpeta otro pida solo las pruebas; el otro corre después.
+- Si la preparación termina sin darle la carpeta (la copia tiene cambios sin guardar, el proyecto cambió por otro lado, el proyecto tiene algo sin guardar), el que sigue corre enseguida y ningún turno queda tomado por nadie.
+- Si Iridium se cierra mientras prepara la carpeta, al reabrir la fila sigue y todos corren.
+- Si las pruebas se liberan mientras el chat del proyecto responde, quien pidió la carpeta y las pruebas conserva su lugar y las recibe apenas el chat termina.
+- Si el chat sigue respondiendo más del tope (5 minutos), el que sigue corre igual.
+- Si las pruebas se liberan mientras la IA del primero todavía termina de responder, conserva su lugar y las recibe apenas termina, con el mismo tope de 5 minutos. *(Sumado después de la primera vuelta del evaluador, que encontró que fallaba.)*
+- Quien espera algo largo (la carpeta que tiene otro) no frena a quien pide solo las pruebas.
+
 ## Ruta
 - [x] Pensar cómo la IA trabaja sola y cómo se ve qué sigue
 - [x] Aprobar qué hace el avance solo y qué muestra el tablero (Q-263)

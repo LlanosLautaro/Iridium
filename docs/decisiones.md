@@ -384,6 +384,7 @@
 | D-469 | 2026-12-31 | Frentes | 10 (T-431) | Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma | vigente |
 | D-471 | 2026-12-31 | Preguntas | PR-I10 | Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden | vigente |
 | D-472 | 2026-12-31 | Pulido | 10 (T-422) | Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito | vigente |
+| D-476 | 2026-12-31 | Frentes | T-438 | Al primero de la fila se le guarda el motor o las pruebas mientras recibe la carpeta o espera algo corto | vigente |
 | D-475 | 2026-12-31 | Biblioteca | PL-I34 | Las entradas de la Biblioteca no están en el repositorio: Iridium se arma con lo último publicado | vigente |
 | D-473 | 2026-12-31 | En paralelo | 10 (E-185) | Un juntado frenado más de 10 minutos se avisa, y Iridium no lo resuelve por su cuenta | vigente |
 | D-477 | 2026-12-31 | En paralelo | 10 (T-441) | El Director manda sobre la cola: empieza ya, ordena y pone condiciones | vigente |
@@ -8448,6 +8449,26 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Se cierra rápido y nunca se pierde lo escrito.
 
 **Consecuencias:** Se hace en T-422, sobre la pieza única de los cuadros (T-421), en la tanda 6 de la auditoría. Con Q-598 (opción A) van las seis tandas, una detrás de otra.
+
+## D-476 — Al primero de la fila se le guarda el motor o las pruebas mientras recibe la carpeta o espera algo corto
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Frentes
+- **Hito o paso:** T-438
+- **Estado:** vigente
+
+**Contexto:** Quien pedía la carpeta y las pruebas juntas podía esperar horas (E-173, el 2026-12-31): al liberarse las pruebas, Iridium lo elegía, pero mientras le preparaba la carpeta se las daba a otro. Lo mismo si en ese momento su propia IA todavía terminaba de responder, el chat del proyecto respondía o se sincronizaba con GitHub. La regla era «por orden de llegada, sin trabar la fila».
+
+**Opciones consideradas:**
+1. Guardarle el lugar solo por algo corto y con un tope (elegida): el primero no pierde su turno, y los demás pierden como mucho unos minutos
+2. Guardárselo siempre, espere lo que espere: nadie se le adelanta, pero uno que espera un motor abierto frena a toda la PC
+3. Anotar el turno antes de preparar la carpeta: si Iridium se cierra a la mitad, hay que deshacerlo
+
+**Decisión:** Mientras Iridium le prepara la carpeta a un encargo, el motor o las pruebas que pidió con ella quedan guardados para él, hasta 10 minutos. Si solo le falta que su IA o el chat del proyecto terminen de responder, o que Iridium termine de sincronizar la carpeta, también, hasta 5 minutos seguidos. Lo guardado no se anota en disco. A quien espera algo largo (la carpeta que tiene otro, un motor abierto, uso, lugar en el disco) no se le guarda nada.
+
+**Motivo:** El que llega primero tiene que recibir lo suyo apenas pueda, sin que una PC entera espere por algo que no se sabe cuándo termina.
+
+**Consecuencias:** Ajusta la regla de `modulos/paralelo/director.md` › Los turnos. Las pruebas o el motor pueden quedar sin usar unos minutos. Lo guardado para un encargo no frena al chat de su mismo proyecto. Si aun así no se le da lo que le tocaba, el registro del día dice por qué. Los topes son `RESERVA_MS` y `RESERVA_PREPARAR_MS`.
 
 ## D-475 — Las entradas de la Biblioteca no están en el repositorio: Iridium se arma con lo último publicado
 

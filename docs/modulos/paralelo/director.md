@@ -56,7 +56,7 @@ Es lo que recibe un frente. Lleva: qué lograr, qué archivos cambia, qué ya se
 La PC (mouse, teclado, pantalla) sigue con el turno que ya tiene: se toma y se suelta en el momento, sin reservarla.
 
 - **Carpeta y motor se piden juntos y se dan los dos o ninguno.** Así dos frentes no quedan trabados esperando cada uno lo que tiene el otro.
-- **Por orden de llegada, sin trabar la fila.** Si el primero no puede recibir todo, pasan los de atrás que sí pueden. Lo que se libera se ofrece primero al que más esperó.
+- **Por orden de llegada, sin trabar la fila.** Si el primero no puede recibir todo, pasan los de atrás que sí pueden. Lo que se libera se ofrece primero al que más esperó, y se le guarda mientras recibe la carpeta o si solo espera algo corto, con un tope (D-476).
 - **El motor de un frente lo abre Iridium,** con la orden que le pasa el frente y aparte de su sesión: así no se corta si la IA se detiene, y queda anotado de qué encargo es. Mientras el motor hace algo que el frente espera (armar, compilar), cuenta como trabajo en marcha: al terminar lo despierta, y la PC no se apaga. Cualquier otro motor abierto se toma por tuyo: nadie lo cierra. Si lleva rato abierto y frena la cola, te lo dice.
 - **Duran hasta que el frente cierra esa parte del encargo,** no lo que tarda la IA en responder. El del motor, además, hasta que el programa se cerró de verdad: si la parte está cerrada y quedó abierto, Iridium cierra ese y solo ese. El frente guarda antes de cerrar su parte, así que no se pierde nada si hay que forzarlo.
 - **Mientras espera,** el frente sigue con lo que no necesita el turno. Si no le queda nada, termina de responder e Iridium lo despierta cuando le toca.

@@ -467,6 +467,178 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     )
   })
 
+  /** E-3 corre pruebas; detrás esperan E-1, con la carpeta y las pruebas, y E-2, solo con las pruebas (T-438). */
+  const filaDeTres = async (siguen: string[] = []) => {
+    m.ahora = 0
+    for (const f of ['armas', 'mapa', 'sonido']) await m.usar(m.alfa, 'encargo', pedido(f))
+    const [c1, c2, c3] = [await m.copiaDe('E-1'), await m.copiaDe('E-2'), await m.copiaDe('E-3')]
+    await m.usar(c3, 'correr', { orden: 'tres.bat', con: 'pruebas' })
+    m.ahora++
+    await m.usar(c1, 'correr', { orden: 'uno.bat', con: 'pruebas', carpeta: true })
+    m.ahora++
+    await m.usar(c2, 'correr', { orden: 'dos.bat', con: 'pruebas' })
+    for (const [id, c] of [
+      ['E-1', c1],
+      ['E-2', c2],
+      ['E-3', c3],
+    ] as const)
+      if (!siguen.includes(id)) await m.termina(c)
+    return [c1, c2] as const
+  }
+  const terminaPrograma = async (pid: number) => {
+    m.programas.set(pid, { abierto: false, ordenTermino: true, codigo: 0, hijos: [], quedan: [] })
+    await m.encargos.mirar()
+  }
+  const corrieron = async () => (await m.leer()).programas.map((p) => p.orden)
+  const corre = (orden: string) =>
+    vi.waitFor(async () => expect((await corrieron()).at(-1), m.registro.join(' | ')).toBe(orden), 10_000)
+  /** Deja la preparación de la carpeta detenida hasta que se la suelta. */
+  const frenarPreparacion = () => {
+    const de = m.paralelo.traerParaProbar.bind(m.paralelo)
+    let soltar = () => {}
+    const puerta = new Promise<void>((r) => {
+      soltar = r
+    })
+    const espia = vi.spyOn(m.paralelo, 'traerParaProbar').mockImplementation(async (c) => {
+      await puerta
+      return de(c)
+    })
+    return { soltar, empezo: () => vi.waitFor(() => expect(espia).toHaveBeenCalled(), 10_000) }
+  }
+
+  it('el primero de la fila no pierde las pruebas mientras se le prepara la carpeta (T-438)', async () => {
+    await filaDeTres()
+    const p = frenarPreparacion()
+    await terminaPrograma(100)
+    await p.empezo()
+    // Dos vueltas más en medio de la preparación: no se las dan al que sigue.
+    await m.encargos.mirar()
+    await m.encargos.mirar()
+    expect(await corrieron()).toEqual(['tres.bat'])
+    p.soltar()
+    await corre('uno.bat')
+    expect((await m.leer()).turnos.map((t) => `${t.que} ${t.encargo}`).sort()).toEqual([
+      'carpeta E-1',
+      'pruebas E-1',
+    ])
+    await terminaPrograma(101)
+    await corre('dos.bat')
+  })
+
+  it('si la preparación se niega o tiene que esperar, el que sigue corre enseguida y nada queda tomado (T-438)', async () => {
+    const [c1] = await filaDeTres()
+    // Primero, el proyecto tiene sin guardar lo que trae la copia: el pedido queda esperando.
+    await guardar(c1, 'src/armas/base.txt', 'de armas\n')
+    await writeFile(join(m.alfa, 'src/armas/base.txt'), 'sin guardar\n')
+    await terminaPrograma(100)
+    await corre('dos.bat')
+    expect(m.registro.join('\n')).toContain('E-1 espera: ')
+    expect((await m.leer()).turnos.map((t) => `${t.que} ${t.encargo}`)).toEqual(['pruebas E-2'])
+    // Después, la copia tiene algo sin guardar: se le niega y las pruebas quedan libres.
+    git(m.alfa, 'checkout', '--', 'src/armas/base.txt')
+    await writeFile(join(c1, 'src/armas/base.txt'), 'a medias\n')
+    m.ahora += 60 * 60_000
+    await terminaPrograma(101)
+    await vi.waitFor(() => expect(m.registro.join('\n')).toContain('E-1 no recibe la carpeta'), 10_000)
+    await m.encargos.mirar()
+    expect((await m.leer()).turnos).toEqual([])
+  })
+
+  it('cancelar al que se le prepara la carpeta suelta lo guardado, y el que sigue corre (T-438)', async () => {
+    m.encargos.cerrando()
+    await m.abrir({ esperaHerramientaMs: 200 })
+    await filaDeTres()
+    const p = frenarPreparacion()
+    await terminaPrograma(100)
+    await p.empezo()
+    // A la mitad no se corta; terminado, se cancela con lo que tenía.
+    const no = await m.usar(m.alfa, 'encargo', { accion: 'cancelar', id: 'E-1', conservar: false })
+    expect(no.texto).toContain('se le está preparando la carpeta')
+    p.soltar()
+    await corre('uno.bat')
+    const si = await m.usar(m.alfa, 'encargo', { accion: 'cancelar', id: 'E-1', conservar: false })
+    expect(si.ok, si.texto).toBe(true)
+    await corre('dos.bat')
+    expect((await m.leer()).turnos.filter((t) => t.que === 'pruebas').map((t) => t.encargo)).toEqual(['E-2'])
+  })
+
+  it('si Iridium se cierra a mitad de la preparación, al reabrir la fila sigue (T-438)', async () => {
+    await filaDeTres()
+    const p = frenarPreparacion()
+    await terminaPrograma(100)
+    await p.empezo()
+    // Nada quedó anotado: lo guardado se va con Iridium.
+    expect((await m.leer()).turnos).toEqual([])
+    m.encargos.cerrando()
+    await m.abrir()
+    await corre('uno.bat')
+    await terminaPrograma(101)
+    await corre('dos.bat')
+    p.soltar()
+  })
+
+  it('una preparación que no termina no retiene las pruebas para siempre, y si no recibe lo suyo queda dicho (T-438)', async () => {
+    await filaDeTres()
+    const p = frenarPreparacion()
+    await terminaPrograma(100)
+    await p.empezo()
+    m.ahora += 11 * 60_000
+    await m.encargos.mirar()
+    await corre('dos.bat')
+    p.soltar()
+    await vi.waitFor(
+      () => expect(m.registro.join('\n')).toContain('E-1 no recibe lo que le tocaba: pruebas ya es de E-2'),
+      10_000,
+    )
+    await terminaPrograma(101)
+    await corre('uno.bat')
+  })
+
+  it('con el chat respondiendo al liberarse las pruebas, se le guardan hasta 5 minutos (T-438)', async () => {
+    await filaDeTres()
+    m.ocupadas.add(m.alfa)
+    await terminaPrograma(100)
+    await m.encargos.mirar()
+    expect(await corrieron()).toEqual(['tres.bat'])
+    // El chat termina: las recibe en el momento.
+    m.ocupadas.delete(m.alfa)
+    await m.encargos.mirar()
+    await corre('uno.bat')
+    await terminaPrograma(101)
+    await corre('dos.bat')
+  })
+
+  it('si su propia IA todavía responde al liberarse las pruebas, se le guardan hasta 5 minutos (T-438)', async () => {
+    const [c1] = await filaDeTres(['E-1'])
+    await terminaPrograma(100)
+    await m.encargos.mirar()
+    expect(await corrieron()).toEqual(['tres.bat'])
+    // Termina de responder: las recibe en el momento.
+    await m.termina(c1)
+    await corre('uno.bat')
+    await terminaPrograma(101)
+    await corre('dos.bat')
+  })
+
+  it('si su propia IA sigue respondiendo pasado el tope, corre el que sigue (T-438)', async () => {
+    await filaDeTres(['E-1'])
+    await terminaPrograma(100)
+    await pasan(4)
+    expect(await corrieron()).toEqual(['tres.bat'])
+    await pasan(2)
+    await corre('dos.bat')
+  })
+
+  it('si el chat sigue respondiendo pasado el tope, corre el que sigue (T-438)', async () => {
+    await filaDeTres()
+    m.ocupadas.add(m.alfa)
+    await terminaPrograma(100)
+    await pasan(4)
+    expect(await corrieron()).toEqual(['tres.bat'])
+    await pasan(2)
+    await corre('dos.bat')
+  })
+
   it('la instrucción del chat del proyecto le dice que reparta; la de un frente y la de otro proyecto, no', async () => {
     expect(await m.encargos.instruccion(m.alfa)).toContain('`encargo`')
     expect(await m.encargos.instruccion(m.alfa)).toContain('guárdalo en git antes de terminar')
