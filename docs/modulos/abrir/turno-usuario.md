@@ -62,7 +62,7 @@ Cada uno mira solo lo que choca con él. Por eso, en el mismo momento, uno se pu
 | Algo con el motor (faltan 45 min) | Ahora | En unos 45 min; ahora lo interrumpe | En unos 45 min; ahora lo interrumpe | Lo mismo |
 | Una medición (faltan 20 min) | Ahora | En unos 20 min; ahora la interrumpe | En unos 20 min; ahora la interrumpe | Lo mismo |
 | El motor (5 min) y unas pruebas (25 min) | Ahora | **En unos 5 min** | **En unos 25 min** | Lo mismo, con los 25 |
-| Otro programa carga la PC | Ahora | Ahora | Puede ir lento | «No dice qué necesita» |
+| Otro programa carga la PC, también con la PC tuya | Ahora | Ahora | Puede ir lento | «No dice qué necesita» |
 | Nada, y la PC es tuya | Ahora | Ahora | Ahora | «No dice qué necesita» |
 | Unas pruebas, y tienes solo el motor | Ahora | Ahora | Cuando terminen las pruebas; ahora irá lento | Dice qué corre y cuánto le falta |
 
@@ -93,7 +93,7 @@ Las mismas palabras en todos los lugares. Primero, en fuerte, si se puede o cuá
 | Lugar | Cómo |
 |---|---|
 | **Scripts** | Un renglón en cada script, sin abrirlo ni pasar el mouse. El orden no cambia: es el de `scripts.md` |
-| **Un pendiente que cita un script** (prueba, tarea, decisión) | Al lado de su botón. Si cita dos, cada uno dice lo suyo. Plegado, la versión corta junto a su código: «Ahora», «Libre en unos 20 min si lo pides», «Te toca en unos 20 min», «No se sabe cuándo se libera», «Puede ir lento», «No dice qué necesita», «Abierto». Con dos, cuenta el que no se puede abrir y, de esos, el que más tarda |
+| **Un pendiente que cita un script** (prueba, tarea, decisión) | Al lado de su botón. Si cita dos, cada uno dice lo suyo. Plegado, la versión corta junto a su código: «Ahora», «Libre en unos 20 min si lo pides», «Te toca en unos 20 min», «Te toca cuando termine», «No se sabe cuándo se libera», «Irá lento unos 20 min más», «Puede ir lento», «No dice qué necesita», «Abierto». Con dos, cuenta el que no se puede abrir y, de esos, el que más tarda |
 | **El chat** | Al lado del botón del script citado |
 | **El celular** | En el pendiente y en el chat, las mismas palabras, con «Esto se hace en la PC» y **Avísame cuando se pueda**. No ofrece abrirlo ni **Abrir igual** |
 | **Ejecutar Alfa** (la tarjeta y la barra del proyecto) | No hay lugar para el renglón: lo dice al pasar el mouse. Si no es buen momento, al tocarlo sale un aviso con lo mismo y los dos botones, en vez de abrir |
@@ -103,7 +103,7 @@ Las mismas palabras en todos los lugares. Primero, en fuerte, si se puede o cuá
 - El grupo dice qué pide la prueba y no cambia con lo que corre, para que no salte de lugar mientras la lees. Lo del momento lo dice cada script: con unas pruebas comunes corriendo, la de mirar algo en el motor sigue en el grupo de la PC libre y dice «Puedes abrirlo ahora».
 - Arriba va el grupo que puedes hacer en ese momento. La que frena conserva su seña y va primera en su grupo.
 - **Probar las 3 seguidas** pide el turno una sola vez. Al enviar una se abre la siguiente, y la PC no se suelta entre una y otra.
-- Sin ninguna prueba que necesite la PC, la Bandeja queda sin grupos, como hoy. Adentro de la tarjeta solo se suma el renglón del script; lo demás lo hace PR-I10.
+- Sin ninguna prueba que necesite la PC, la Bandeja queda sin grupos, como hoy. Si las terminaste en este turno, el grupo se queda con «Hiciste las 3» y **Soltar la PC** hasta que la sueltas. Adentro de la tarjeta solo se suma el renglón del script; lo demás lo hace PR-I10.
 - El turno vale para todos los proyectos: el panel dice si hay pruebas de otro.
 
 ### El celular
@@ -136,6 +136,7 @@ Nunca hay un número que no salga de corridas de verdad.
 | **Lo abre un `.bat`, o no está en Scripts** | No se puede reconocer. La corrida sigue como hoy |
 | **El script no dice qué necesita** | Lo dice, no toma el turno y deja elegir. Si lo abres mientras corre algo, Iridium le avisa a esa IA que la corrida puede estar mal. El control le pide la línea a la IA del proyecto |
 | **Tienes el motor y quieres jugar** | El juego dice cuándo terminan las pruebas que siguen. **Avísame** te guarda la PC entera sin soltar el motor |
+| **La pides con la PC cargada por otro programa** | Es tuya, pero tu turno no frena a ese programa: el juego sigue diciendo «Puede ir lento» hasta que la PC se alivia |
 | **Esperas la PC entera y abres uno de `motor libre`** | Si dice «Puedes abrirlo ahora», se abre y conservas tu lugar: la PC entera te toca igual cuando termine lo demás. Con **Abrir igual**, también |
 | **Lo que corre termina mientras miras** | El renglón pasa a «Puedes abrirlo ahora». Si nadie la pidió y entra otra orden, vuelve a decir cuánto falta |
 | **Una prueba corta (D-488)** | Cuenta como cualquier prueba: frena a los de `PC tranquila` ese rato, con su tiempo |

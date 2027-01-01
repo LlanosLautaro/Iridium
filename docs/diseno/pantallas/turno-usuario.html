@@ -144,6 +144,7 @@ function elQueMasPide(cuales, e) {
 const TURNO = {
   toca: ['Te toca', { barra: 'Tu turno' }],
   recien: ['La pediste libre', { barra: 'Tu turno' }],
+  cargado: ['La pediste con la PC cargada', { barra: 'Tu turno', cargada: true }],
   tuyo: ['Con el juego abierto', { barra: 'Tu turno · 12 min', abiertos: [0] }],
   segunda: ['Enviaste una prueba', { barra: 'Tu turno · 14 min', abiertos: [0], hechas: 1 }],
   sigo: ['Cerraste el juego y sigues', { barra: 'Tu turno · 15 min', hechas: 1 }],
@@ -166,7 +167,7 @@ function estadoDe(k) {
     // Esperas la PC entera y abres uno del motor: conservas tu lugar.
     if (b.turno === 'espera' && b.toma === 'pc' && pide === 'motor') return { ...b, corre, abiertos, desde: `${hace}-${i}-${b.desde}` }
     const toma = pide === 'motor' ? 'motor' : 'pc'
-    return { ...b, corre, toma, turno: 'mio', barra: toma === 'motor' ? 'Tu turno · el motor' : 'Tu turno · 1 min', abiertos, cargada: false, fijo: null, recienAbierto: true }
+    return { ...b, corre, toma, turno: 'mio', barra: toma === 'motor' ? 'Tu turno · el motor' : 'Tu turno · 1 min', abiertos, fijo: null, recienAbierto: true }
   }
   const [, motor, desde] = k.match(/^espera(ndo|motor)-(.+)$/) ?? []
   if (desde && estadoDe(desde)) return { ...estadoDe(desde), turno: 'espera', toma: motor === 'motor' ? 'motor' : 'pc', desde, fijo: null, barra: null }
@@ -227,7 +228,7 @@ function cabeceraPc(quedan) {
       : E.corre.some((c) => c.arruinada) ? '<b>Tu turno.</b> Beta repite lo suyo cuando termines' : E.hechas ? `<b>Tu turno:</b> ${quedan === 1 ? 'queda 1' : `quedan ${quedan}`}` : '<b>Tu turno:</b> haz las 3 seguidas'
     return renglon('ya', 'ok', t) + btn(E.toma === 'motor' ? 'Soltar el motor' : 'Soltar la PC', 'libre', 'sin-fondo')
   }
-  if (E.cargada) return renglon('frena', 'aviso', '<b>La PC está al 82 %</b> con algo que no lanzó Iridium') + btn('Probar las 3 seguidas', 'recien', 'secundario')
+  if (E.cargada) return renglon('frena', 'aviso', '<b>La PC está al 82 %</b> con algo que no lanzó Iridium') + btn('Probar las 3 seguidas', 'cargado', 'secundario')
   if (!E.corre.length) return renglon('ya', 'ok', '<b>La PC está libre</b>') + btn('Probar las 3 seguidas', 'recien', 'secundario')
   const n = falta()
   return renglon('', 'reloj', `<b>${n == null ? 'No se sabe cuándo se libera' : `Libre en ${unos(n)}`}</b>${n == null ? '' : ' si la pides'}. ${mayus(E.corre.map((c) => c.ahora).join(' y '))}`) + btn('Quiero probar', `esperando-${clave}`, 'secundario')
@@ -280,6 +281,7 @@ function pintarPanel() {
   const fijo = {
     toca: () => caja('La PC es tuya', `<p>2 encargos esperan a que termines.</p>${pendientes}`, soltar),
     recien: () => caja('La PC es tuya', `<p>Si en 10 min no abriste nada y alguien la espera, te preguntamos si sigues.</p>${pendientes}`, soltar),
+    cargado: () => caja('La PC es tuya', `<p>Sigue al 82 % con algo que no lanzó Iridium: eso tu turno no lo frena.</p>${pendientes}`, soltar),
     cerro: () => caja('Cerraste el juego', '<p>La PC se suelta en 5 min si no abres nada más.</p>', btn('Soltarla ya', 'libre', 'secundario'), btn('Sigo probando', 'sigo', 'sin-fondo')),
     olvidado: () => caja('¿Sigues probando?', '<p>Hace 15 min que no tocas la PC y 2 encargos esperan. Si no contestas en 10 min, se suelta. El juego no se cierra.</p>', btn('Sigo probando', 'tuyo', 'secundario'), soltar),
   }[E.fijo]
@@ -288,7 +290,7 @@ function pintarPanel() {
     : E.turno === 'espera' ? caja(cuandoToca(), `${corren}<p>Vas primero. ${mientras} Te avisamos aquí y en el celular.</p>`, btn('Dejar de esperar', E.desde, 'secundario'))
     : E.turno === 'mio' && E.toma === 'motor' ? caja('Tienes el motor', `<p>Abriste ${nombres}${arruinada ? `. Eso interrumpió ${arruinada.corto}: se repite cuando lo sueltes` : ''}. Las pruebas comunes pueden seguir: no le molestan.</p>`, btn('Soltar el motor', 'libre', 'secundario'))
     : E.turno === 'mio' ? caja(E.recienAbierto ? 'Tu turno, hace 1 min' : mayus(E.barra.replace(' · ', ', hace ')), `<p>${nombres ? `Abriste ${nombres}. ` : ''}${arruinada ? `Eso interrumpió ${arruinada.corto}: se repite cuando sueltes la PC.` : E.corre.length ? `Irá lento ${unos(falta())} más: ${E.corre[0].ahora}.` : '2 encargos esperan a que termines.'}</p>${E.hechas ? pendientes : ''}`, soltar)
-    : E.cargada ? caja('La PC está al 82 %', '<p>Nada de lo que lanzó Iridium está corriendo: es otro programa, o una IA que prueba por su cuenta.</p>', btn('Quiero probar', 'recien', 'principal'))
+    : E.cargada ? caja('La PC está al 82 %', '<p>Nada de lo que lanzó Iridium está corriendo: es otro programa, o una IA que prueba por su cuenta.</p>', btn('Quiero probar', 'cargado', 'principal'))
     : !E.corre.length ? caja('La PC está libre', pendientes, btn('Quiero probar', 'recien', 'principal'))
     : caja('La PC está ocupada', `${corren}<p>Si la pides, vas primero. ${mientras}</p>`, btn('Quiero probar', `esperando-${clave}`, 'principal'))
   document.getElementById('tu-panel')?.remove()
