@@ -2509,5 +2509,6 @@ Las pruebas de un proyecto dejan de esperar las de otro: cada uno tiene su turno
 Hecho el 2027-01-01: las pruebas de un proyecto ya no esperan las de otro; corren hasta dos proyectos a la vez. Falta verlo con dos proyectos de verdad: si vuelven las fallas por tiempo, se baja a uno.
 
 ## T-465 — Una prueba de conversaciones que falla siempre
-Estado: pendiente · Frente: Revisión de la app · Fecha: 2027-01-01 · Origen: T-441
+Estado: hecho · Frente: Revisión de la app · Fecha: 2027-01-01 · Origen: T-441
+Hecho el 2027-01-01: la prueba pasa de nuevo, 10 de 10. Iridium andaba bien: en la app no se podía notar nada. Al volver de un cierre a mitad de turno nunca dijo «usada afuera», y guardaba enseguida que ese turno ya no seguía. Lo roto era la prueba: miraba el archivo antes de que se terminara de escribir (`evidencia/T-465.md`).
 E-189 vio el 2027-01-01 que «si Iridium se cierra a la mitad de un turno, al volver la conversación no es usada afuera» (`tests/app-conversacion.test.ts`, de T-184) falla siempre, también en `dev` sin sus cambios. E-188 la había arreglado el 2026-12-31 (T-442) y después entraron los cambios de memoria de E-193 (T-455) en el mismo código. Falta saber si se rompió la prueba o lo que mira.
