@@ -753,6 +753,21 @@ Criterios de aceptación, escritos antes de construir:
 
 **Verificado:** Vitest entero 2296 de 2297 (la de publicar en GitHub, `d081`, falló por tiempo con todo junto y pasa sola); `pnpm typecheck`; `pnpm lint` sin errores; las e2e del Mapa y los frentes (`pa12-calidad`, `ma2-mapa`, `i4-tres-paneles`, `i8-frentes`, `fs1-avance`, `fs3-tablero`, `co6-sin-armar`, `d061-chat-legible`, `pg-calidad`) pasan. Las del celular no corren en esta copia (le faltan las dependencias de `movil/`). Las pruebas viejas que leían el texto entero de un paso ahora leen su nombre; la de Capacidades (`fs1-avance` › T-122) seguía esperando lo de antes de T-246 (los chicos con 2 pasos ya cuentan) y quedó al día.
 
+## Criterios de T-463, segunda parte (E-207), que nada se estanque sin aviso
+Se comprueban con el motor falso, el reloj de prueba y proyectos chicos, usando las herramientas del conector (`encargo`, `correr`, `turno`, `cola`, `frentes_ver`) como las usan el chat del proyecto y los frentes.
+- Un encargo que lleva 61 minutos esperando el mismo turno despierta al chat del proyecto una vez; si sigue igual, otra a las 2 horas. Uno que lleva 50 minutos no lo despierta.
+- Dos corridas seguidas terminadas con error lo despiertan enseguida, una vez. Una corrida que sale bien pone la cuenta en cero, y una que Iridium cortó por colgada no cuenta.
+- El mensaje dice cuál es, qué espera y desde cuándo, quién tiene ese turno, qué corridas fallaron y quiénes dependen de él. Varios a la vez van en un solo mensaje.
+- Con la cola frenada por el usuario, la cola o el encargo detenidos por el Director, o el chat detenido por el usuario, no despierta a nadie.
+- Estos avisos no cuentan para el límite de tres despertares sin que se cierre nada, y llegan aunque ese límite ya se haya cumplido.
+- Después de dos corridas con error, la tercera no corre aunque las pruebas estén libres: espera lo que diga el Director. Si dice que siga, corre; si le escribe retirando el pedido, no corre y al frente le llega el mensaje; si lo cierra, sale de la fila.
+- Si el Director no contesta, la tercera corrida sigue sola al cumplirse el plazo, también si Iridium se reabrió en el medio.
+- Al reabrir Iridium no se repite lo que ya se dijo.
+- El chat del proyecto pide una corrida de pruebas sin tener la carpeta y con las pruebas ocupadas: queda en la fila por orden de llegada, otro frente recibe la carpeta mientras tanto, y al terminar se lo despierta con el resultado.
+- Esa corrida usa una foto del último commit: no ve lo que está sin guardar en la carpeta, y lo que se guarde mientras corre no la cambia.
+- El chat puede retirar esa corrida mientras espera, y pedir la carpeta aunque la tenga en la fila o corriendo.
+- `frentes_ver` muestra lo que lleva más de una hora, las corridas con error que esperan una decisión y hasta cuándo, y la corrida que pidió el chat. La guía del Director cuenta las tres cosas.
+
 ## Criterios de T-441 (E-189), la cola que dirige el Director
 Se comprueban con la app abierta, el motor falso y proyectos de prueba chicos, usando las herramientas del conector (`encargo`, `cola`, `frentes_ver`) como las usa el chat del proyecto.
 - Detener la cola con un programa corriendo y otros en la fila: el programa termina, nadie toma el turno que deja, no se abre ni se despierta a ningún encargo, y al soltarla siguen en el mismo orden.
