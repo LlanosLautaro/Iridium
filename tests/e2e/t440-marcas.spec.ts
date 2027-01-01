@@ -5,9 +5,10 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
 import { AJUSTE_AVANCE_INICIAL } from '../../src/main/core/avance'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let raiz: string
 let datos: string
@@ -93,17 +94,9 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
-  for (const n of ['uno', 'dos']) await writeFile(senal(n), '')
-  await Promise.all(
-    abiertas.map(async (a) => {
-      await a
-        .windows()[0]
-        ?.evaluate(() => void (window as unknown as Ventana).iridium.cerrarIgual())
-        .catch(() => {})
-      await a.close().catch(() => {})
-    }),
-  )
+  await cerrarAbiertas()
   abiertas = []
+  for (const n of ['uno', 'dos']) await writeFile(senal(n), '')
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
@@ -240,6 +233,12 @@ test('una encendida, un programa, tres en la fila y uno sin empezar: gira solo l
     await expect(l.locator('svg.gira')).toHaveCount(0)
     await expect(l.locator('.senal.verde')).toHaveCount(0)
   }
+  // Con un programa, la fila y lo que falta empezar se leen enteros: nada queda fuera de la tarjeta.
+  await expect(tarjeta(win, 'Alfa')).toContainText('1 por empezar')
+  const cortado = await tarjeta(win, 'Alfa')
+    .locator('.senales-t')
+    .evaluate((l) => [l, ...l.children].some((x) => x.scrollWidth > x.clientWidth + 1))
+  expect(cortado).toBe(false)
   await foto(win, 'inicio')
   await robot(win).click()
   const menu = win.locator('.trabajando-barra').getByRole('menu')

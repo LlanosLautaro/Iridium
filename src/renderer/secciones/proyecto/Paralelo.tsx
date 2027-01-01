@@ -149,6 +149,13 @@ export function AvisoCopia({ proyecto, carpeta }: { proyecto: string; carpeta: s
         </button>
       </div>
     )
+  if (!c.choca && c.frenada)
+    return (
+      <div className="recuadro aviso aviso-copia" role="status">
+        <Icono nombre="espera" />
+        <div className="cuerpo-recuadro">{c.frenada}</div>
+      </div>
+    )
   if (!c.choca && c.probar)
     return (
       <div className="recuadro aviso-copia" role="status">

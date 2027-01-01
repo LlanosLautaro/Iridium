@@ -293,6 +293,9 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
     if (estado?.e === 'frenado' || (estado?.e === 'espera' && !quietos.has(e.frente)))
       quietos.set(e.frente, estado)
   }
+  // Hace rato que no se puede juntar por algo que no se resuelve solo (E-185).
+  for (const c of copias)
+    if (c.frenada && !quietos.has(c.frente)) quietos.set(c.frente, { e: 'frenado', porque: c.frenada })
   const activos = m.frentes.filter((f) => !archivado(f))
   const deFrentes = tarjetasDeFrentes(m, { avance, trabajando })
     .filter(
@@ -303,6 +306,11 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
       return !t.trabajando && estado ? { ...t, ia: estado } : t
     })
     .map((t) => conEncargo(t, ahora))
+    .map((t) =>
+      copias.some((c) => c.frente === t.clave && c.frenada && !c.deEncargo)
+        ? { ...t, detalle: 'Frenado: no se puede juntar' }
+        : t,
+    )
   const tarjetas = ahora && m.frentes.length > 0 ? [tarjetaAhora(ahora, ias), ...deFrentes] : deFrentes
   // La que se dejó; si ya no está, la primera: los hitos antes del 10, si no el frente que cambió último (MA-3).
   const elegida = tarjetas.find((t) => t.clave === guardada)?.clave ?? tarjetas[0]?.clave ?? HITOS

@@ -8,7 +8,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProgramaEnMarcha } from '../src/compartido/avanzando'
-import { type DependenciasEncargos, Encargos, RECORDAR_PAPELERA_MS } from '../src/main/app/encargos'
+import {
+  type DependenciasEncargos,
+  Encargos,
+  RECORDAR_FRENO_MS,
+  RECORDAR_PAPELERA_MS,
+} from '../src/main/app/encargos'
 import { Paralelo } from '../src/main/app/paralelo'
 import { type DatosEncargos, type Encargo, type Programa, SIN_ENCARGOS } from '../src/main/core/encargos'
 import { HERRAMIENTAS_ENCARGOS } from '../src/main/core/mcp-encargos'
@@ -39,6 +44,8 @@ class Mundo {
   readonly ocupadas = new Set<string>()
   readonly chats = new Map<string, string>()
   readonly avisos: string[] = []
+  /** Lo que dice cada aviso, debajo de su título. */
+  readonly textos: string[] = []
   /** El programa que Windows no deja cerrar. */
   noCierra = false
   readonly registro: string[] = []
@@ -76,6 +83,8 @@ class Mundo {
       mandar: async () => {},
       aLaVez: async () => this.aLaVez,
       alCambio: () => {},
+      registrar: (x) => this.registro.push(x),
+      ahora: () => this.ahora,
     })
     await this.paralelo.iniciar()
     this.encargos = new Encargos({
@@ -103,7 +112,10 @@ class Mundo {
       aLaVez: async () => this.aLaVez,
       otrosTrabajando: () => 0,
       hayUso: () => this.uso,
-      avisar: (t) => this.avisos.push(t),
+      avisar: (t, x) => {
+        this.avisos.push(t)
+        this.textos.push(x)
+      },
       registrar: (t) => this.registro.push(t),
       alCambiarProgramas: (p) => this.corren.push(p),
       ahora: () => this.ahora,
@@ -613,6 +625,167 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(tarde.texto).toContain('suéltala')
     expect((await m.usar(c, 'turno', { accion: 'soltar' })).ok).toBe(true)
     expect((await m.usar(c, 'encargo_cerrar', alCerrar('listo'))).ok).toBe(true)
+  })
+
+  // ── Un juntado frenado por algo que no se resuelve solo (E-185) ──────────────────────────────────────────────────
+
+  /** Pasan esos minutos: Iridium prueba juntar y mira los encargos, y lo que empezó termina. */
+  const pasaron = async (minutos: number) => {
+    m.ahora += minutos * 60_000
+    await m.paralelo.vuelta()
+    await m.encargos.mirar()
+    await vi.waitFor(() => expect(m.encargos.tomada(m.alfa)).toBe(false), { timeout: 20_000, interval: 50 })
+  }
+  /** `armas` pidió la carpeta para entregar algo que el proyecto tiene cambiado sin guardar. */
+  const frenarArmas = async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'src/armas/base.txt', 'del frente\n')
+    await writeFile(join(m.alfa, 'src/armas/base.txt'), 'sin guardar\n')
+    const r = await m.usar(c, 'turno', { accion: 'pedir' })
+    expect(r.texto).toContain('Todavía no')
+    await m.termina(c)
+    return c
+  }
+  const soltarArchivo = () => git(m.alfa, 'checkout', '--', 'src/armas/base.txt')
+  const FRENA_ARMAS = '1 encargo de Alfa no se puede juntar'
+
+  it('un encargo que no se junta por algo sin guardar avisa a los 10 minutos, cada 2 horas y al reabrir, y se va al guardarlo (E-185)', async () => {
+    await frenarArmas()
+    await pasaron(9)
+    expect(m.avisos).toEqual([])
+    expect((await m.encargos.verAhora(m.alfa))?.necesita).toEqual([])
+    await pasaron(2)
+    expect(m.avisos).toEqual([FRENA_ARMAS])
+    expect(m.textos[0]).toMatch(
+      /^Desde hace 11 min, porque hay cambios sin guardar en git en la carpeta del proyecto \(src\/armas\/base\.txt\)\. Nada se perdió/,
+    )
+    // Para el celular, lo mismo; en Frentes y para la IA del proyecto, frenado y con el archivo.
+    expect(m.encargos.avisosPapelera()).toMatchObject([{ proyecto: m.alfa, titulo: FRENA_ARMAS }])
+    const a = await m.encargos.verAhora(m.alfa)
+    expect(a?.necesita).toMatchObject([{ clave: 'freno:proyecto', titulo: '1 encargo no se puede juntar' }])
+    expect(a?.cola).toMatchObject([{ id: 'E-1', frenado: true }])
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toMatch(
+      /E-1[^\n]*frenado porque hay cambios sin guardar[^\n]*src\/armas\/base\.txt[\s\S]*Frenados sin poder juntarse[^\n]*E-1/,
+    )
+
+    for (let i = 0; i < 2; i++) await pasaron(50)
+    expect(m.avisos).toHaveLength(1)
+    await pasaron(RECORDAR_FRENO_MS / 60_000 - 100)
+    await pasaron(1)
+    expect(m.avisos).toEqual([FRENA_ARMAS, FRENA_ARMAS])
+
+    // Al reabrir Iridium, una vez, sin esperar otros 10 minutos.
+    m.encargos.cerrando()
+    await m.abrir()
+    await pasaron(1)
+    await pasaron(1)
+    expect(m.avisos).toHaveLength(3)
+
+    // Iridium no guardó ni deshizo nada. Guardado, deja de verse como frenado enseguida.
+    expect(await readFile(join(m.alfa, 'src/armas/base.txt'), 'utf8')).toBe('sin guardar\n')
+    soltarArchivo()
+    expect((await m.encargos.verAhora(m.alfa))?.necesita).toEqual([])
+    await vi.waitFor(
+      async () => expect(await readFile(join(m.alfa, 'src/armas/base.txt'), 'utf8')).toBe('del frente\n'),
+      20_000,
+    )
+    expect(m.encargos.avisosPapelera()).toEqual([])
+    expect(m.avisos).toHaveLength(3)
+  })
+
+  it('con una IA trabajando en la carpeta del proyecto no avisa; al quedar quieta, sí (E-185)', async () => {
+    await frenarArmas()
+    m.ocupadas.add(m.alfa)
+    await pasaron(30)
+    expect(m.avisos).toEqual([])
+    m.ocupadas.delete(m.alfa)
+    await pasaron(1)
+    expect(m.avisos).toEqual([FRENA_ARMAS])
+  })
+
+  it('si se guarda antes de los 10 minutos no avisa nunca (E-185)', async () => {
+    await frenarArmas()
+    await pasaron(9)
+    soltarArchivo()
+    m.ahora += 5 * 60_000
+    await m.encargos.mirar()
+    await vi.waitFor(
+      async () => expect(await readFile(join(m.alfa, 'src/armas/base.txt'), 'utf8')).toBe('del frente\n'),
+      20_000,
+    )
+    expect(m.avisos).toEqual([])
+  })
+
+  it('un frente sin encargo también avisa, en un proyecto que no trabaja por encargos, y con dos por lo mismo sale uno (E-185)', async () => {
+    m.conEncargos = []
+    const frentes = ['armas', 'mapa'].map((clave) => ({
+      clave,
+      nombre: clave,
+      toca: [`src/${clave}`],
+      choques: [],
+    })) as unknown as Parameters<Paralelo['empezar']>[2]
+    for (const f of ['armas', 'mapa']) {
+      const c = await m.paralelo.empezar(m.alfa, f, frentes)
+      await guardar(c.carpeta, `src/${f}/base.txt`, 'del frente\n')
+    }
+    const estaba = () => m.avisos.length
+    for (const f of ['armas', 'mapa']) await writeFile(join(m.alfa, 'src', f, 'base.txt'), 'sin guardar\n')
+    await pasaron(0)
+    await pasaron(9)
+    expect(estaba()).toBe(0)
+    expect((await m.paralelo.vista(m.alfa)).map((c) => c.frenada)).toEqual([undefined, undefined])
+    await pasaron(2)
+    expect(m.avisos).toEqual(['2 frentes de Alfa no se pueden juntar'])
+    expect(m.textos[0]).toMatch(/src\/armas\/base\.txt, src\/mapa\/base\.txt/)
+    expect((await m.paralelo.vista(m.alfa))[0]?.frenada).toMatch(/^Frenado porque .*src\/armas\/base\.txt/)
+    await pasaron(60)
+    expect(estaba()).toBe(1)
+    await pasaron(61)
+    expect(estaba()).toBe(2)
+    // Reabrir, y resolver uno: el otro sigue.
+    m.encargos.cerrando()
+    await m.abrir()
+    await pasaron(1)
+    expect(estaba()).toBe(3)
+    soltarArchivo()
+    await pasaron(1)
+    expect(await readFile(join(m.alfa, 'src/armas/base.txt'), 'utf8')).toBe('del frente\n')
+    expect((await m.paralelo.vista(m.alfa)).map((c) => !!c.frenada)).toEqual([false, true])
+    git(m.alfa, 'checkout', '--', 'src/mapa/base.txt')
+    await pasaron(1)
+    expect(m.encargos.avisosPapelera()).toEqual([])
+    expect(estaba()).toBe(3)
+  })
+
+  it('avisa si el proyecto quedó en otra rama y si git falla, y no por un frente sin nada que juntar (E-185)', async () => {
+    m.conEncargos = []
+    const frentes = [{ clave: 'mapa', nombre: 'mapa', toca: ['src/mapa'], choques: [] }]
+    const c = await m.paralelo.empezar(
+      m.alfa,
+      'mapa',
+      frentes as unknown as Parameters<Paralelo['empezar']>[2],
+    )
+    git(m.alfa, 'checkout', '-b', 'otra')
+    await pasaron(0)
+    await pasaron(15)
+    expect(m.avisos).toEqual([])
+    await guardar(c.carpeta, 'src/mapa/base.txt', 'del frente\n')
+    await pasaron(0)
+    await pasaron(11)
+    expect(m.textos).toEqual([expect.stringContaining('el proyecto está en la rama otra, no en dev')])
+    // De vuelta en la suya, git no puede escribir: es otro freno.
+    git(m.alfa, 'checkout', 'dev')
+    await writeFile(join(m.alfa, '.git', 'index.lock'), '')
+    await pasaron(0)
+    await pasaron(11)
+    expect(m.textos).toHaveLength(2)
+    expect(m.textos[1]).toContain('algo falló al juntarlo')
+    expect(m.textos[1]).toContain('index.lock')
+    await rm(join(m.alfa, '.git', 'index.lock'))
+    await pasaron(1)
+    expect(m.encargos.avisosPapelera()).toEqual([])
+    expect(await readFile(join(m.alfa, 'src/mapa/base.txt'), 'utf8')).toBe('del frente\n')
   })
 
   it('con la papelera llena espera sin perder nada, se avisa sin repetir en cada intento y, al hacer lugar, sigue solo (T-382)', async () => {
