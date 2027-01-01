@@ -66,6 +66,8 @@ export interface TurnoVisto {
   detalle: string
   /** El frente que sigue en la fila. */
   sigue: string | null
+  /** Sigue algo que pidió el chat del proyecto. */
+  sigueChat?: true
 }
 
 /** Una vez que Iridium borró solo copias viejas de su papelera porque faltaba lugar (T-407). */

@@ -847,7 +847,9 @@ export function VistaAhora({
                     {t.detalle && `, ${t.detalle}`}
                   </span>
                 </span>
-                {t.sigue && <span className="meta">Después, {f.nombre(t.sigue)}</span>}
+                {(t.sigue || t.sigueChat) && (
+                  <span className="meta">Después, {t.sigue ? f.nombre(t.sigue) : 'la IA del proyecto'}</span>
+                )}
               </div>
             ))}
           </div>

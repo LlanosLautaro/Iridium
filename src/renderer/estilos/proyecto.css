@@ -310,6 +310,9 @@
   font: var(--estilo-meta);
   color: var(--texto-3);
 }
+.titulo-fila > .de-frente {
+  color: var(--texto);
+}
 /* Quien solo ocupa un lugar en la fila: sin él, la lista saltaría un número (E-213) */
 .fila-encargo.de-paso .titulo-fila {
   color: var(--texto-3);

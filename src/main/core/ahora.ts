@@ -26,6 +26,7 @@ import {
   corriendo,
   type DatosEncargos,
   type Encargo,
+  esDelChat,
   estaFrenada,
   frenadosPorPapelera,
   loQueCambia,
@@ -266,18 +267,23 @@ function loQueNecesita(
   return salen
 }
 
+const idDeEncargo = (q: Quien): boolean => !esDelChat(q.encargo)
+
 function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encargo[], s: Situacion) {
   const suyos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
+  const ids = new Set(abiertos.map((e) => e.id))
   // El motor de otro proyecto solo importa si alguien de este lo espera.
+  const fila = pedidos(d).filter(
+    ({ quien }) => mismoProyecto(quien.proyecto, proyecto) && (!idDeEncargo(quien) || ids.has(quien.encargo)),
+  )
   const vienen = ({ que, encargo, corta }: Turno) =>
-    abiertos
-      .filter((e) => e.pide?.turnos.includes(que) && e.id !== encargo)
+    fila
+      .filter(({ quien, pedido }) => pedido.turnos.includes(que) && quien.encargo !== encargo)
       // Detrás de una corta solo va otra corta.
-      .filter((e) => !corta || (!e.pide?.sola && sueleSerCorta(d, e.proyecto, e.pide?.orden ?? '')))
-      .sort((a, b) => (a.pide?.desde ?? 0) - (b.pide?.desde ?? 0))
+      .filter(({ pedido }) => !corta || (!pedido.sola && sueleSerCorta(d, proyecto, pedido.orden ?? '')))
   return suyos.flatMap((t): TurnoVisto[] => {
     const deAca = mismoProyecto(t.proyecto, proyecto)
-    const sigue = vienen(t)[0]
+    const sigue = vienen(t)[0]?.quien
     if (!deAca && !sigue) return []
     // Las pruebas de otro proyecto no frenan las de este, salvo que llenen el tope (D-486).
     if (!deAca && !t.corta && quienLoOcupa(suyos, t.que, proyecto) !== t) return []
@@ -305,7 +311,8 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
               : quieto
                 ? 'sin nadie trabajando'
                 : '',
-        sigue: sigue?.frente ?? null,
+        sigue: abiertos.find((x) => x.id === sigue?.encargo)?.frente ?? null,
+        ...(sigue && !idDeEncargo(sigue) ? { sigueChat: true as const } : {}),
       },
     ]
   })
@@ -357,7 +364,7 @@ function loQueDetiene(d: DatosEncargos, proyecto: string, s: Situacion): Detenid
     salen.push({
       quien: 'director',
       desde: detenida.desde,
-      por: detenida.por,
+      por: detenida.por.charAt(0).toUpperCase() + detenida.por.slice(1),
       faltan: quienesCorren(d, proyecto, s).map(({ e, orden }) =>
         orden === undefined
           ? `la IA de «${e?.titulo}»`

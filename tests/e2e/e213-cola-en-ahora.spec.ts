@@ -219,6 +219,7 @@ test('ordenar la fila y la cola con el teclado, empezar ya y soltar la cola', as
   // El Director ordena y se ve; lo que pone el usuario lo ve el Director.
   await usar(app, alfa, 'encargo', { accion: 'ordenar', fila: [await id('misiones'), await id('sonido')] })
   await expect(titulos(win, FILA)).toHaveText(['Lo de misiones', CORRIDA, 'Lo de mapa', 'Lo de niebla'])
+  await expect(bloque(win, 'Turnos')).toContainText('Después, Misiones')
   await expect(titulos(win, 'Por empezar')).toHaveText(['Lo de sonido', 'Lo de orden', 'Lo de plantas'])
   await win.getByRole('button', { name: 'Pasar antes «Lo de plantas»' }).click()
   await expect(titulos(win, 'Por empezar')).toHaveText(['Lo de sonido', 'Lo de plantas', 'Lo de orden'])
@@ -242,7 +243,7 @@ test('ordenar la fila y la cola con el teclado, empezar ya y soltar la cola', as
   await usar(app, alfa, 'cola', { accion: 'detener', por: 'entra algo grande' })
   const aviso = ahora(win).locator('.cola-detenida')
   await expect(aviso).toContainText('La IA del proyecto detuvo la cola hace un momento')
-  await expect(aviso).toContainText('entra algo grande. Falta que termine: ')
+  await expect(aviso).toContainText('Entra algo grande. Falta que termine: ')
   await expect(aviso).toContainText('lo que corre «Lo de armas»')
   await win.setViewportSize({ width: 1024, height: 700 })
   await foto(win, 'detenida-1024')

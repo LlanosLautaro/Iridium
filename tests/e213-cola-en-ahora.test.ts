@@ -151,6 +151,17 @@ describe('cambiar el lugar de uno', () => {
     expect(esperan(d)).toEqual(['E-2', 'E-3', 'E-4'])
   })
 
+  it('los Turnos dicen quién sigue de verdad, también si es la corrida del chat', () => {
+    const sigue = (d: DatosEncargos) => ver(d).turnos.map((t) => [t.sigue, t.sigueChat])
+    let d = tres()
+    expect(sigue(d)).toEqual([['b', undefined]])
+    d = mover(d, 'E-4', 'antes', 'E-2')
+    expect(sigue(d)).toEqual([['d', undefined]])
+    d = corre(enFila(cola('a', 'b'), 'E-1', 0), 'E-1')
+    d = bien(pedir(d, { proyecto: ALFA, encargo: CORRIDA }, ['pruebas'], T + MIN, 'todo.bat'))
+    expect(sigue(enFila(d, 'E-2', 2))).toEqual([[null, true]])
+  })
+
   it('solo nombra los que hacen falta: los demás siguen por orden de llegada', () => {
     const d = mover(cola('a', 'b', 'c', 'd'), 'E-2', 'antes', 'E-1')
     expect(d.encargos.map((e) => e.prioridad)).toEqual([undefined, 1, undefined, undefined])
@@ -214,7 +225,7 @@ describe('lo que dice cada uno que no empezó', () => {
     expect(ver(d).detenida).toBeUndefined()
     d = bien(detenerCola(d, ALFA, [], 'entra algo grande', T))
     expect(ver(d).detenida).toEqual([
-      { quien: 'director', desde: T, por: 'entra algo grande', faltan: ['lo que corre «Lo de a»'] },
+      { quien: 'director', desde: T, por: 'Entra algo grande', faltan: ['lo que corre «Lo de a»'] },
     ])
     d = bien(soltarCola(d, ALFA, []))
     d = bien(detenerCola(d, ALFA, ['E-3'], 'falta un dato', T))
