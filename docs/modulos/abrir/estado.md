@@ -146,6 +146,9 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
   10. Los textos van de tú, sin nombres de proyectos reales.
   11. Del encargo: `turno-usuario.md` responde qué pasa si lo que corre dura horas, si se cierra Iridium con el turno tomado, si abre el juego sin pedir turno, si un script no dice qué necesita, y de dónde sale el tiempo estimado.
   12. Del encargo: los pasos de la ruta cubren los cuatro puntos de T-472, y cada uno sirve solo.
+- **Hecho:** `turno-usuario.md` (las reglas, los casos raros, el diseño técnico y los cinco pasos) y las dos maquetas. `**Necesita:**` ya existe en los scripts y dice otra cosa: la línea nueva es `**Para abrirlo:**`.
+- **Evaluador** (`evidencia/T-472.md`): en la primera vuelta fallaron dos criterios. Al esperar, el botón no decía qué interrumpía, y la espera sin estimación inventaba 20 minutos. Corregidos y vueltos a mirar: los doce andan.
+- **Espera:** Q-607.
 
 ## Calidad (paso 8, 2026-11-26, el avance solo)
 **Historias.** Cada criterio de AB-1 a AB-4 tiene su prueba (`tests/ab1-ejecutar.test.ts`, `ab2-armados.test.ts`, `ab3-instalada.test.ts` y los Playwright `ab1-ejecutar` y `ab2-actualizacion`); lo que solo se ve con tus apps lo probaste en Q-221 y Q-222.
