@@ -141,7 +141,7 @@ import {
   textosDe,
 } from '../core/encargos-textos'
 import { aQuienesFrena, comoSoltarFreno, type Freno, grupoDeFreno, porQueFrena } from '../core/frenos'
-import { type PapeleraSinLugar, porQueNoEntra, verBorradas } from '../core/papelera'
+import { type OcupaMas, type PapeleraSinLugar, porQueNoEntra, verBorradas } from '../core/papelera'
 import type { Copia } from '../core/paralelo'
 import { pesadasParaElChat, pesadasParaElFrente } from '../core/pesadas'
 import {
@@ -156,6 +156,7 @@ import {
   type Vigilado,
 } from '../core/programas'
 import { conLosEncargos, type ListaPorRepartir } from '../core/repartir'
+import { sinApilarPorClave } from '../core/salud'
 import type { FinDeTrabajo } from '../core/sonido'
 import { cambiadosDesde, commitDe, mismaRuta, sinGuardar } from '../infra/copias'
 import { ArchivoEncargos } from '../infra/encargos'
@@ -187,6 +188,8 @@ const ESPERA_HERRAMIENTA_MS = 40_000
 const ESPERA_PESADAS_MS = 10_000
 /** Lo más que se espera entre un intento y otro de algo que no se pudo. */
 const ESPERA_MAXIMA_MS = 15 * 60_000
+/** Cuánto espera la ventana a que se mida la papelera. */
+const ESPERA_MEDIDA_MS = 3_000
 /** Cuánto se le guarda el motor o las pruebas a quien se le prepara la carpeta: si se traba, los demás siguen. */
 const RESERVA_PREPARAR_MS = 10 * 60_000
 /** Cada cuánto se vuelve a avisar de un freno por la papelera que sigue: uno solo, de madrugada, no lo ve nadie (T-429). */
@@ -406,6 +409,8 @@ export class Encargos {
   private readonly ahora: () => number
   private readonly programas: Programas
   private readonly tope: { tope?: number }
+  /** Lo último que se midió de la papelera, para no esperar la próxima medida. */
+  private ocupaMas: OcupaMas | null = null
 
   constructor(private readonly d: DependenciasEncargos) {
     this.archivo = new ArchivoEncargos(d.datos)
@@ -582,18 +587,43 @@ export class Encargos {
   }
 
   /** Lo que trabaja, lo que espera y los turnos de un proyecto (T-353); null si no trabaja por encargos. */
-  async verAhora(proyecto: string): Promise<AhoraEncargos | null> {
+  verAhora(proyecto: string): Promise<AhoraEncargos | null> {
+    return this.leerAhora(proyecto)
+  }
+
+  /** Muchos a la vez son una lectura más al terminar la que corre (T-455). */
+  private readonly leerAhora = sinApilarPorClave((proyecto: string) => this.armarAhora(proyecto))
+
+  private async armarAhora(proyecto: string): Promise<AhoraEncargos | null> {
     await this.iniciar()
     if ((await this.rol(proyecto)) !== 'chat') return null
     const [papelera, frenos] = [await this.mirarPapelera(), await this.mirarFrenos(await this.leer())]
     if (papelera || frenos.destrabo) void this.mirar()
     const d = await this.leer()
-    const ocupa = await quienOcupaMas(this.d.datos, { ahora: this.ahora(), ...this.tope }).catch(() => null)
+    const ocupa = await this.loQueMasOcupa()
     return {
       ...verAhora(d, proyecto, await this.situacionVista(d), this.ahora()),
       borradas: verBorradas(await lasBorradas(this.d.datos), this.ahora()),
       ...(ocupa ? { ocupaMas: verOcupaMas(d, proyecto, ocupa) } : {}),
     }
+  }
+
+  /**
+   * Medir la papelera puede tardar minutos con mucho guardado, y la ventana pregunta con cada cambio: sin un tope, los
+   * pedidos se apilan de a cientos y llenan la memoria (T-455). Pasado el tope vale lo último medido; la medida sigue.
+   */
+  private async loQueMasOcupa(): Promise<OcupaMas | null> {
+    const medida = quienOcupaMas(this.d.datos, { ahora: this.ahora(), ...this.tope })
+      .then((x) => {
+        this.ocupaMas = x
+        return x
+      })
+      .catch(() => null)
+    let reloj: ReturnType<typeof setTimeout> | undefined
+    const tope = new Promise<OcupaMas | null>((listo) => {
+      reloj = setTimeout(() => listo(this.ocupaMas), ESPERA_MEDIDA_MS)
+    })
+    return Promise.race([medida, tope]).finally(() => clearTimeout(reloj))
   }
 
   /** Los números de cada proyecto con encargos, para Inicio. */
