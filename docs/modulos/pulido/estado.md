@@ -19,7 +19,9 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.2.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-Auditoría hecha (E-163, 2026-12-31): qué hay repetido, qué sobra y qué es lento en toda la app, con doce arreglos en tandas chicas (`auditoria.md`). No se tocó la app.
+La primera tanda de la auditoría está hecha (E-182, 2026-12-31): la conversación larga va más liviana, los errores se leen sin texto de máquina, git se consulta una sola vez y un cambio de otro proyecto no relee tu Bandeja (T-417 a T-420).
+
+Antes: auditoría hecha (E-163, 2026-12-31): qué hay repetido, qué sobra y qué es lento en toda la app, con doce arreglos en tandas chicas (`auditoria.md`).
 
 Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta, en lugar de los tres que había (T-402, E-162, 2026-12-31, 1.20.0). Lo anterior, el acento, los colores y el movimiento, se probó en Q-307 (2026-11-26, 1.2.0).
 
@@ -34,10 +36,10 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 - [x] Un solo visor para ver en grande en toda la app (T-402)
 - [x] Buscar lo repetido, lo que sobra y lo lento en toda la app (E-163)
 - [ ] Que el pie del visor no salga con letra de código (T-415, chico, sola)
-- [ ] Que una conversación larga no ponga pesada la app (T-417, chico, sola)
-- [ ] Leer los errores sin texto de máquina (T-418, chico, sola)
-- [ ] Que un cambio de otro proyecto no relea tu Bandeja (T-420, chico, sola)
-- [ ] Consultar git una sola vez, y solo lo que se ve (T-419, chico, sola)
+- [x] Que una conversación larga no ponga pesada la app (T-417)
+- [x] Leer los errores sin texto de máquina (T-418)
+- [x] Que un cambio de otro proyecto no relea tu Bandeja (T-420)
+- [x] Consultar git una sola vez, y solo lo que se ve (T-419)
 - [ ] Una sola pieza para los 23 cuadros: Tab y Esc andan igual en todos (T-421, mediano, sola)
 - [ ] Sacar lo que nadie usa (T-424, chico, sola)
 - [ ] Pegar una imagen anda igual en el chat, la Bandeja e Ideas (T-423, mediano, sola)
@@ -84,7 +86,11 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 
 **No sirvió:** aislar cada mensaje (`contain`) ni saltear los que no se ven (`content-visibility`): las posiciones que recalcula el navegador son 19 de los 339 ms por mensaje que quedaban. Lo caro era escribir la hora de toda la charla.
 
-**Pruebas:** las cuatro de `tests/e2e/e182-menos-trabajo.spec.ts` fallan con el código de antes y pasan con los arreglos.
+**Pruebas:** las cuatro de `tests/e2e/e182-menos-trabajo.spec.ts` fallan con el código de antes y pasan con los arreglos. La de T-153 en `i5-git` fallaba 2 de 3 veces también en `dev`: prendía el interruptor antes de los 5 s que Iridium espera para volver a mirar; ahora los espera.
+
+**Queda:** con 500 turnos cada mensaje cuesta 2,4 veces lo que con 20 (antes, 7). T-417 pedía que fuera parecido.
+
+**Informe del evaluador:** `docs/evidencia/E-182.md`.
 
 ### E-163: auditoría de lo repetido y lo lento — 2026-12-31
 **Criterios, escritos antes de empezar:**
@@ -155,5 +161,5 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 Ninguna.
 
 ## Próximo paso
-La ruta, en orden: el pie del visor (T-415) y después las tandas de `auditoria.md` › Los arreglos, en orden, desde la conversación larga (T-417). La primera tanda la hace el encargo E-182 (Q-598). T-422 va como dice D-472.
+La ruta, en orden: el pie del visor (T-415) y después la tanda 2 de `auditoria.md` › Los arreglos, en orden, desde la pieza única de los cuadros (T-421). La tanda 1 está hecha (E-182). T-422 va como dice D-472.
 **Leer antes:** este archivo y, de `auditoria.md`, la tabla de los arreglos y lo que nombra el trabajo que toque.

@@ -2305,20 +2305,24 @@ Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-401
 El framework dice que un plugin puede mostrar un sonido (`referencias/plugins.md` › Mostrar lo que nombra la IA), pero su página no lo deja: `src/main/plugins/pagina.ts` no entrega archivos de audio ni de video (no están en `TIPOS`) y su política no tiene `media-src`. Sumar los tipos y `media-src` solo para su propio protocolo, con lectura por partes, y una prueba con un sonido de verdad.
 
 ## T-417 — La conversación larga no se dibuja entera
-Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Estado: hecho · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
 Cada mensaje vuelve a dibujar todos los anteriores, y el trabajo de la ventana crece con el largo de la charla (números en `modulos/pulido/auditoria.md` › Lo lento). En `Conversacion.tsx`, `enTurnos` arma objetos nuevos cada vez y `TurnoIa` y `MensajePropio` no están memorizados: conservar los turnos que no cambiaron y memorizar los dos. Se comprueba con `evidencia/E-163/medir.ts conversacion`: con 500 turnos tiene que costar parecido a con 20.
+Hecho el 2026-12-31: mandar un mensaje en una charla larga ya no vuelve a dibujar lo anterior. Con 500 turnos, cada mensaje cuesta 196 ms en lugar de 717; sigue siendo 2,4 veces lo que cuesta con 20 (antes, 7).
 
 ## T-418 — Los errores se leen sin texto de máquina
-Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Estado: hecho · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
 Cuando un pedido falla, 21 archivos de la ventana muestran «Error invoking remote method 'revision:eliminar': Error: R-1 ya no está» en vez de «R-1 ya no está». Otros cuatro lo limpian, cada uno con su copia. Limpiarlo una sola vez donde sale todo pedido (`src/preload`), sacar esas cuatro copias y sumar una prueba. La lista, en `modulos/pulido/auditoria.md` › Lo repetido, 2.
+Hecho el 2026-12-31: cuando algo falla, se lee solo el motivo, en toda la app y también al responder en la Bandeja.
 
 ## T-419 — Git se consulta una vez y a la vista
-Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Estado: hecho · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
 Después de abrir Archivos una vez, sigue consultando git cada 4 segundos aunque mires otra sección (`useMarcasGit` llama a `useGit(ruta, true)` en `Archivos.tsx`), y la barra y la sección Git consultan cada una por su lado. Que haya un solo lector por proyecto, que lo compartan los tres, y que Archivos deje de pedir cuando no se ve. Se comprueba con `evidencia/E-163/medir.ts disco`, parte `quieta15s`.
+Hecho el 2026-12-31: la barra, Archivos y Git comparten una sola consulta, y lo que no se ve no consulta: en 15 segundos, 1 en lugar de 6.
 
 ## T-420 — Un cambio ajeno no relee tu Bandeja
-Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Estado: hecho · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
 Cuando cambia otro proyecto, el que tienes abierto relee y vuelve a dibujar todas sus preguntas; si además abriste Frentes, las lee dos veces. `useLeerPendientes` (`Pendientes.tsx`) depende de la lista entera de proyectos: que dependa solo de lo suyo, que Bandeja y Frentes compartan la lectura y que `Pendiente` no se redibuje si su pregunta no cambió. Se comprueba con `evidencia/E-163/medir.ts bandeja` y `disco`.
+Hecho el 2026-12-31: un cambio de otro proyecto ya no relee ni redibuja tus preguntas, y uno de este las lee una sola vez aunque estén abiertas la Bandeja y Frentes.
 
 ## T-421 — Una sola pieza para los cuadros
 Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
