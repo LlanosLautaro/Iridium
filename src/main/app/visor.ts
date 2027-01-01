@@ -5,7 +5,7 @@
 // Iridium suma lo que necesita Pendientes (I-3): las preguntas con su respuesta, sus citas y el contexto en línea.
 
 import { readdir } from 'node:fs/promises'
-import { join, normalize } from 'node:path'
+import { basename, join, normalize } from 'node:path'
 import { compararNatural } from '../../compartido/orden'
 import { tamanoLegible } from '../../compartido/tamanos'
 import {
@@ -22,6 +22,7 @@ import {
 } from '../../compartido/visor'
 import { scriptQueArma, scriptQueEjecuta } from '../core/abrir'
 import { type Cita, citasDe } from '../core/citas'
+import { enCurso } from '../core/en-curso'
 import { sinApilar } from '../core/salud'
 import {
   construirIndice,
@@ -127,7 +128,9 @@ export class DocumentosProyecto {
    * comparten una sola, que empieza al terminar esa (T-187: al abrir llegaban 60 juntos y cada uno recorría y leía
    * todos los documentos, unas 100 mil lecturas que dejaban todo lo demás haciendo fila).
    */
-  readonly cargar: () => Promise<string[]> = sinApilar(() => this.cargarYa())
+  readonly cargar: () => Promise<string[]> = sinApilar(() =>
+    enCurso.llevar(`documentos de ${basename(this.carpeta)}`, () => this.cargarYa()),
+  )
 
   private async cargarYa(): Promise<string[]> {
     const [listados, conDocs] = await Promise.all([listarDocumentos(this.carpeta), tieneDocs(this.carpeta)])
