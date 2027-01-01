@@ -45,6 +45,7 @@ import {
   type Quien,
   queEspera,
   queToca,
+  type Recurso,
   type Resultado,
   SIN_ENCARGOS,
   type Situacion,
@@ -810,6 +811,171 @@ describe('las pruebas, de a una por proyecto (T-464)', () => {
     d = corre(d, 'E-1', 100, 'motor')
     d = pide(pide(d, 'E-3', 21, true), 'E-5', 22)
     expect(lanza(d)).toEqual(['E-5'])
+  })
+})
+
+describe('quien mide no retiene el motor esperando (T-474)', () => {
+  const HORA = 60 * 60_000
+  const DE: Record<string, string> = { 'E-4': BETA, 'E-5': BETA }
+  const quien = (id: string) => de(id, DE[id] ?? ALFA)
+  /** E-1 a E-3 de Alfa, E-4 y E-5 de Beta. */
+  const cinco = () =>
+    arrancar(
+      cola(
+        borrador('a'),
+        borrador('b'),
+        borrador('c'),
+        borrador('x', { proyecto: BETA }),
+        borrador('y', { proyecto: BETA }),
+      ),
+      'E-1',
+      'E-2',
+      'E-3',
+      'E-4',
+      'E-5',
+    )
+  const pide = (d: DatosEncargos, id: string, t: number, con: Recurso[], sola = false) =>
+    bien(pedir(d, quien(id), con, t, `${id}.bat`, undefined, sola))
+  const corre = (d: DatosEncargos, id: string, pid: number, turno: 'motor' | 'pruebas' = 'pruebas') =>
+    programaLanzado(d, { ...programa(id, turno, pid, DE[id] ?? ALFA), orden: `${id}.bat` }, pid)
+  const termina = (d: DatosEncargos, pid: number, t = 500) =>
+    programaTermino(d, { pid, nacio: 5 }, 0, true, t)
+  const s = (mas: Partial<Situacion> = {}) => situacion({ ahora: 600, ...mas })
+  const toca = (d: DatosEncargos, mas: Partial<Situacion> = {}) =>
+    queToca(d, s(mas)).flatMap((p) =>
+      p.que === 'lanzar' || p.que === 'dar' ? [`${p.que} ${p.quien.encargo}`] : [],
+    )
+  const TODO: Recurso[] = ['carpeta', 'motor']
+  /** E-2 mide con la carpeta y el motor, y es la primera; detrás, unas pruebas de Beta y otra orden del motor. */
+  const fila = (d = cinco()) =>
+    pide(pide(pide(d, 'E-2', 20, TODO, true), 'E-4', 21, ['pruebas']), 'E-3', 22, ['motor'])
+
+  it('elegida la medida, en esa misma vuelta no empieza nadie más', () => {
+    expect(toca(fila())).toEqual(['dar E-2'])
+  })
+
+  it('mientras se le prepara la carpeta, y hasta que corre, nadie se cuela', () => {
+    const preparando = {
+      dandose: [ALFA],
+      ocupadas: [{ proyecto: ALFA, por: 'se está preparando' }],
+      apartados: [{ que: 'motor' as const, ...quien('E-2') }],
+    }
+    expect(toca(fila(), preparando)).toEqual([])
+    expect(queEspera(fila(), 'E-4', s(preparando))).toContain('va a medir')
+    const dando = empezarADar(fila(), quien('E-2'), 30)
+    expect(toca(dando, preparando)).toEqual([])
+    // Al reabrir Iridium a mitad de la preparación, tampoco.
+    expect(toca(dando)).toEqual(['dar E-2'])
+    const dado = turnoDado(dando, quien('E-2'), false, 40)
+    expect(toca(dado)).toEqual(['lanzar E-2'])
+    // Ni uno que estaba antes en la fila.
+    expect(toca(pide(dado, 'E-5', 1, ['pruebas']))).toEqual(['lanzar E-2'])
+    expect(toca(corre(dado, 'E-2', 100, 'motor'))).toEqual([])
+  })
+
+  it('mientras corre algo ajeno no recibe nada; no empieza otra pesada y arranca al terminar la que corre', () => {
+    let d = corre(cinco(), 'E-5', 100)
+    d = fila(d)
+    expect(toca(d)).toEqual([])
+    expect(queEspera(d, 'E-2', s())).toBe(
+      'Espera a que termine lo que corre «Lo de y»: mide sin nada al lado, y mientras tanto no empieza otra orden',
+    )
+    expect(queEspera(d, 'E-4', s())).toContain('Espera')
+    expect(queEspera(d, 'E-3', s())).toBe('Espera a «Lo de b»: va a medir sin nada al lado')
+    expect(toca(termina(d, 100))).toEqual(['dar E-2'])
+  })
+
+  it('mientras espera, quien trabaja a mano usa la carpeta y el motor; pasada una hora, se le guardan', () => {
+    const d = bien(pedir(fila(corre(cinco(), 'E-5', 100)), quien('E-1'), TODO, 30))
+    expect(toca(d)).toEqual(['dar E-1'])
+    expect(toca(d, { ahora: 20 + HORA })).toEqual([])
+    expect(queEspera(d, 'E-1', s({ ahora: 20 + HORA }))).toBe(
+      'Espera la carpeta: le toca antes a «Lo de b», que va a medir',
+    )
+  })
+
+  it('con el motor en uso espera sin frenar a nadie, y lo dice; cuando termina, le toca', () => {
+    let d = fila(corre(conCarpeta(cinco(), quien('E-5'), true), 'E-5', 100, 'motor'))
+    expect(toca(d)).toEqual(['lanzar E-4'])
+    d = corre(d, 'E-4', 101)
+    expect(queEspera(d, 'E-2', s())).toBe('Espera el motor: lo tiene «Lo de y»')
+    // Suelta el motor con las pruebas de Beta en marcha: no empieza otra orden, y al terminar arranca.
+    d = bien(soltar(termina(d, 100), quien('E-5'), 'todo', 501))
+    expect(toca(d)).toEqual([])
+    expect(toca(termina(d, 101))).toEqual(['dar E-2'])
+  })
+
+  it('la carpeta dada para una orden que corre, o que se está soltando, no le quita el lugar', () => {
+    let d = pide(cinco(), 'E-1', 10, ['carpeta', 'pruebas'])
+    d = turnoDado(empezarADar(d, quien('E-1'), 11), quien('E-1'), false, 12)
+    // Ya recibió lo suyo: la medida espera a que corra, y no la frena.
+    d = fila(d)
+    expect(toca(d)).toEqual(['lanzar E-1'])
+    d = corre(d, 'E-1', 100)
+    expect(toca(d)).toEqual([])
+    d = termina(d, 100)
+    expect(porSoltar(d)).toEqual([quien('E-1')])
+    expect(toca(d)).toEqual([])
+    expect(toca(bien(soltar(d, quien('E-1'), 'todo', 502)))).toEqual(['dar E-2'])
+  })
+
+  it('no arranca entre que otro es elegido para su orden y la corre', () => {
+    const d = pide(pide(cinco(), 'E-1', 10, ['carpeta', 'pruebas']), 'E-4', 20, ['pruebas'], true)
+    expect(toca(d)).toEqual(['dar E-1'])
+    const preparando = {
+      dandose: [ALFA],
+      ocupadas: [{ proyecto: ALFA, por: 'se está preparando' }],
+      apartados: [{ que: 'pruebas' as const, ...quien('E-1') }],
+    }
+    expect(toca(d, preparando)).toEqual([])
+    expect(queEspera(d, 'E-4', s(preparando))).toContain('lo que corre «Lo de a»')
+  })
+
+  it('un rato corto de su chat no le quita el lugar, y pasado el tope sí', () => {
+    const d = fila(corre(cinco(), 'E-5', 100))
+    const chat = { chatRespondiendo: [ALFA] }
+    expect(toca(d, chat)).toEqual([])
+    expect(toca(termina(d, 100), chat)).toEqual([])
+    expect(toca(termina(d, 100), { ...chat, sinReserva: new Set(['E-2']) })).toEqual([
+      'lanzar E-4',
+      'lanzar E-3',
+    ])
+  })
+
+  it('si al recibir la carpeta ya corre otra, la suelta y vuelve a la fila en su lugar', () => {
+    let d = turnoDado(empezarADar(fila(), quien('E-2'), 30), quien('E-2'), false, 40)
+    expect(porSoltar(d)).toEqual([])
+    d = corre(d, 'E-4', 100)
+    expect(toca(d)).toEqual([])
+    expect(porSoltar(d)).toEqual([quien('E-2')])
+    d = bien(soltar(d, quien('E-2'), 'todo', 50, undefined, true))
+    expect(turnosDe(d, quien('E-2'))).toEqual([])
+    expect(e(d, 'E-2').pide).toMatchObject({ turnos: TODO, desde: 20, orden: 'E-2.bat', sola: true })
+    expect(leerEncargos(escribirEncargos(d))).toEqual(d)
+    expect(toca(d)).toEqual([])
+    expect(toca(termina(d, 100))).toEqual(['dar E-2'])
+  })
+
+  it('dos medidas no se esperan entre sí', () => {
+    let d = pide(pide(cinco(), 'E-2', 20, TODO, true), 'E-4', 21, ['carpeta', 'pruebas'], true)
+    expect(toca(d)).toEqual(['dar E-2'])
+    // La preparación de la primera pasó su tope y la otra recibió lo suyo: corre una, y la otra vuelve a la fila.
+    for (const id of ['E-2', 'E-4']) d = turnoDado(empezarADar(d, quien(id), 30), quien(id), false, 40)
+    expect(toca(d)).toEqual(['lanzar E-2'])
+    expect(porSoltar(corre(d, 'E-2', 100, 'motor'))).toEqual([quien('E-4')])
+  })
+
+  it('con la cola de su proyecto frenada, no frena a los otros', () => {
+    const d = turnoDado(empezarADar(fila(), quien('E-2'), 30), quien('E-2'), false, 40)
+    expect(toca({ ...d, frenadas: [ALFA] })).toEqual(['lanzar E-4'])
+  })
+
+  it('sin `sola`, todo sigue igual', () => {
+    const d = pide(pide(cinco(), 'E-2', 20, TODO), 'E-4', 21, ['pruebas'])
+    expect(toca(d)).toEqual(['dar E-2', 'lanzar E-4'])
+    const dado = turnoDado(empezarADar(d, quien('E-2'), 30), quien('E-2'), false, 40)
+    expect(porSoltar(corre(dado, 'E-4', 100))).toEqual([])
+    expect(toca(corre(dado, 'E-4', 100))).toEqual(['lanzar E-2'])
   })
 })
 

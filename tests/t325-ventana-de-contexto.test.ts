@@ -22,13 +22,15 @@ function sesionFalsa(
   entrada: AsyncIterator<unknown>,
   respuestas: number,
   resultado: 'success' | 'error_during_execution' = 'success',
+  memoria?: { normal: number; maximo: number },
 ) {
   let maximo = 1_000_000
+  const ventana = memoria?.maximo ?? 400_000
   const pausa = () => new Promise((r) => setTimeout(r, 200))
   async function* mensajes() {
     await entrada.next()
     for (let i = 1; i <= respuestas; i++) {
-      if (i > 1) maximo = 400_000
+      if (i > 1) maximo = ventana
       yield {
         type: 'assistant',
         parent_tool_use_id: null,
@@ -41,7 +43,7 @@ function sesionFalsa(
       }
       await pausa()
     }
-    if (respuestas > 0 && resultado === 'success') maximo = 400_000
+    if (respuestas > 0 && resultado === 'success') maximo = ventana
     yield { type: 'result', subtype: resultado, is_error: resultado !== 'success', errors: [] }
   }
   return Object.assign(mensajes(), {
@@ -77,9 +79,10 @@ afterEach(async () => {
 async function turno(
   respuestas: number,
   resultado?: 'success' | 'error_during_execution',
+  memoria?: { normal: number; maximo: number },
 ): Promise<ContextoConversacion[]> {
   sdk.query.mockImplementation((q: { prompt: AsyncGenerator<unknown> }) =>
-    sesionFalsa(q.prompt, respuestas, resultado),
+    sesionFalsa(q.prompt, respuestas, resultado, memoria),
   )
   const eventos: EventoMotor[] = []
   const motor = crearMotorSdk({ archivoVentanas: archivo })
@@ -90,6 +93,7 @@ async function turno(
         conversacion: null,
         instruccion: '',
         ajuste: { modelo: null, esfuerzo: null },
+        ...(memoria ? { memoria } : {}),
       } as Parameters<typeof motor.abrir>[0],
       (e) => eventos.push(e),
     )
@@ -119,6 +123,13 @@ describe('una conversación con un modelo de ventana más chica que su límite (
     const [sinRespuesta] = await turno(0, 'error_during_execution')
     expect(sinRespuesta).toMatchObject({ maximo: 400_000, porcentaje: 10 })
     expect(sinRespuesta?.categorias?.find((c) => c.clase === 'libre')?.tokens).toBe(327_000)
+  })
+
+  it('con la memoria completa dice su máximo, y no cambia lo normal del modelo (T-448)', async () => {
+    await turno(1)
+    const completa = await turno(2, 'success', { normal: 400_000, maximo: 1_000_000 })
+    expect(completa.map((c) => c.maximo)).toEqual([1_000_000, 1_000_000, 1_000_000])
+    expect(await new VentanasDeContexto(archivo).de(HAIKU)).toBe(400_000)
   })
 
   it('una guardada usa la ventana aprendida, sin abrir una sesión; sin saberla, no muestra nada', async () => {

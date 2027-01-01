@@ -70,6 +70,7 @@ Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas
 8. Frentes › Ahora muestra cuántos van y cómo salió la última.
 
 **Cómo anda:** `modulos/paralelo/encargos.md` › Las pruebas completas. **Pruebas:** `tests/e195-completas.test.ts` y «completas (E-195)» en `tests/pa16-encargos.partes.ts`.
+**El evaluador** (`evidencia/E-195.md`): 8 de 8 en la primera vuelta, con unas pruebas de muestra de tres archivos. De paso vio que la guía del Director seguía mandando a pedir la suite entera por algo que usa toda la app: corregido, ahora exceptúa a los proyectos con `pruebas`.
 
 ### T-430 — Una versión lista entra en un plazo (2026-12-31)
 **Criterios** (escritos antes de construir; con la app abierta y los tiempos acelerados):
