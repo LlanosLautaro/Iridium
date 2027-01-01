@@ -65,7 +65,16 @@ import { moverConversaciones } from '../infra/carpeta-iridium'
 import { ejecutarAparte } from '../infra/lanzar-aparte'
 import type { ConexionIridium } from '../infra/mcp-iridium'
 import { type ComplementoEnDisco, leerComplementos } from '../infra/skills'
-import type { FallaMotor, FotoMotor, MensajeMotor, Motor, SesionMotor, TurnoPcMotor, UsoMotor } from './motor'
+import type {
+  FallaMotor,
+  FotoMotor,
+  MemoriaModelo,
+  MensajeMotor,
+  Motor,
+  SesionMotor,
+  TurnoPcMotor,
+  UsoMotor,
+} from './motor'
 import { claveDeModelo, conVentana, VentanasDeContexto } from './ventanas'
 
 const ESPERA_VERIFICAR_MS = 30_000
@@ -1558,8 +1567,60 @@ function modeloYEsfuerzo(a: AjusteIa): Pick<Options, 'model' | 'effort'> {
  * El tono como ajuste propio de la sesión (D-065): no se escribe en los ajustes de Claude Code de la PC, así VS Code
  * y la terminal siguen con su estilo. Sin tono, nada: rige el del usuario.
  */
-export function tonoDeSesion(tono: string | null): Pick<Options, 'settings'> {
-  return tono ? { settings: { outputStyle: tono } } : {}
+export function tonoDeSesion(
+  tono: string | null,
+  memoria?: MemoriaModelo,
+  modelos: Iterable<string> = [],
+): Pick<Options, 'settings'> {
+  // La memoria completa (T-448, D-481) va en los mismos ajustes, por modelo: así le gana a la que guardó el usuario. Van
+  // todos los que se conocen, por si cambia de modelo con la sesión abierta; cada uno se queda en su propio máximo.
+  const modelSettings = Object.fromEntries(
+    memoria ? [...modelos].map((m) => [m, { autoCompactWindow: memoria.maximo }]) : [],
+  )
+  const settings = {
+    ...(tono ? { outputStyle: tono } : {}),
+    ...(Object.keys(modelSettings).length ? { modelSettings } : {}),
+  }
+  return Object.keys(settings).length ? { settings } : {}
+}
+
+/**
+ * Los agentes que lanza una conversación heredan su ventana. Con la memoria completa, los de uso general (con ellos
+ * trabaja el evaluador) siguen con la normal: Claude Code solo deja decirlo volviendo a definirlos (T-448).
+ */
+export function agentesDeSesion(memoria?: MemoriaModelo): Pick<Options, 'agents'> {
+  if (!memoria) return {}
+  const general = {
+    description:
+      'General-purpose agent for researching complex questions, searching for code, and executing multi-step tasks. ' +
+      'When you are searching for a keyword or file and are not confident that you will find the right match in the ' +
+      'first few tries use this agent to perform the search for you.',
+    prompt:
+      "You are an agent for Claude Code, Anthropic's official CLI for Claude. Given the user's message, use the tools " +
+      "available to complete the task. Complete the task fully: don't gold-plate, but don't leave it half-done. When " +
+      'you finish, respond with a concise report of what was done and any key findings; the caller will relay it to ' +
+      'the user, so it only needs the essentials.',
+    autoCompactWindow: memoria.normal,
+  }
+  return {
+    agents: {
+      'general-purpose': general,
+      claude: {
+        ...general,
+        description: "Catch-all for any task that doesn't fit a more specific agent.",
+      },
+    },
+  }
+}
+
+/** Si el error puede ser del plan o del uso, que no deja pasar de lo normal (T-448); uno de la ventana de uso, no. */
+export function esErrorDeMemoria(error: string | null, motivo: string | null, agotada: boolean): boolean {
+  if (agotada) return false
+  return (
+    error === 'billing_error' ||
+    error === 'rate_limit' ||
+    /extra usage|usage credits|long context|1m context|context window|prompt is too long/i.test(motivo ?? '')
+  )
 }
 
 /**
@@ -1752,6 +1813,23 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
   const esfuerzosSabidos = new Map<string, Esfuerzo>()
   /** La ventana de contexto de cada modelo, aprendida de las sesiones en las que contestó (T-325). */
   const ventanas = new VentanasDeContexto(opciones.archivoVentanas)
+  /** El nombre de verdad de cada modelo del selector, y el máximo de cada uno, ya preguntado (T-448). */
+  const reales = new Map<string, string>()
+  const maximos = new Map<string, Promise<number | null>>()
+  /** Sin ajustes ni mensajes, Claude Code dice el máximo del modelo y no su ventana de fábrica (T-325). */
+  const maximoDe = (modelo: string): Promise<number | null> => {
+    const ya = maximos.get(modelo)
+    if (ya) return ya
+    const pedido = sinMensajes(
+      { cwd: homedir(), settingSources: [], model: modelo, ...ejecutable },
+      async (s) => (await s.getContextUsage({ detail: 'summary' })).maxTokens,
+    ).catch(() => {
+      maximos.delete(modelo)
+      return null
+    })
+    maximos.set(modelo, pedido)
+    return pedido
+  }
   return {
     capacidades: () => ({ comandos: true, fotos: FOTOS, escondidos: { ...ESCONDIDOS }, conectores: true }),
 
@@ -1845,6 +1923,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
               return (await sesion.getSettings())?.applied?.model ?? null
             },
           )
+          for (const m of modelos) if (m.modeloReal) reales.set(m.id, claveDeModelo(m.modeloReal))
           return {
             estado: { ...estado, modelos },
             uso: uso ? usoDe(uso) : null,
@@ -1908,6 +1987,16 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
       }
     },
 
+    async memoria(modelo) {
+      const real =
+        reales.get(modelo ?? 'default') ?? (modelo?.startsWith('claude-') ? claveDeModelo(modelo) : null)
+      const normal = await ventanas.de(real)
+      if (!real || !normal) return null
+      reales.set(modelo ?? 'default', real)
+      const maximo = await maximoDe(real)
+      return maximo ? { normal, maximo } : null
+    },
+
     async contexto(carpeta, id) {
       // Del historial, sin retomar la conversación: retomarla, aun sin mandar nada, le agrega líneas y le cambia la
       // fecha (parecería usada en VS Code, D-027). Lo usado es lo que entró al modelo en la última respuesta, como
@@ -1933,7 +2022,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
     },
 
     abrir(
-      { carpeta, conversacion, instruccion, ajuste, tono, apagados, navegador, pc },
+      { carpeta, conversacion, instruccion, ajuste, tono, apagados, navegador, pc, memoria },
       alEvento,
     ): SesionMotor {
       const cola: { texto: string; fotos: FotoMotor[] }[] = []
@@ -2009,7 +2098,8 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         // Sin `canUseTool`: en *bypass* el SDK no consulta permisos nunca (lo avisa él mismo; S-2, D-021).
         ...(conversacion ? { resume: conversacion } : {}),
         ...modeloYEsfuerzo(ajuste),
-        ...tonoDeSesion(tono),
+        ...tonoDeSesion(tono, memoria, reales.values()),
+        ...agentesDeSesion(memoria),
         ...apagadosDeSesion(apagados),
         ...navegadorDeSesion(navegador),
         ...conectoresDeSesion(pc, opciones.iridium?.(carpeta) ?? null),
@@ -2029,14 +2119,21 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
           return { tipo: 'sin-conexion' }
         return { tipo: 'falla' }
       }
+      const porMemoria = (motivo: string | null) =>
+        memoria && esErrorDeMemoria(errorDeMensaje, motivo, rechazo !== null && rechazo.libera !== null)
+          ? { porMemoria: true as const }
+          : {}
       /** El contexto de la sesión; si ese modelo ya terminó una respuesta en ella, se aprende su ventana (T-325). */
+      let ventanaCompleta = memoria?.maximo ?? null
       const preguntarContexto = async (respondio: boolean) => {
         const r = await aTiempo(sesion.getContextUsage({ detail: 'summary' }), ESPERA_DATOS_MS)
         if (!r) return null
         const cierta = respondio && modelo !== null && claveDeModelo(r.model) === claveDeModelo(modelo)
         if (cierta) {
           ventanaAprendida = true
-          await ventanas.aprender(r.model, r.maxTokens)
+          // La de la memoria completa es de esta conversación: la normal del modelo no cambia (T-448).
+          if (memoria) ventanaCompleta = r.maxTokens
+          else await ventanas.aprender(r.model, r.maxTokens)
         }
         return { r, cierta }
       }
@@ -2054,7 +2151,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         const de = modelo
         void (async () => {
           if (respuesta !== primeraRespuesta && !ventanaAprendida) await preguntarContexto(true)
-          const maximo = await ventanas.de(de)
+          const maximo = ventanaCompleta ?? (await ventanas.de(de))
           if (maximo && este === vivo && !terminada)
             alEvento({ tipo: 'contexto', contexto: contextoEnVivo(usados, maximo, cache), enVivo: true })
         })()
@@ -2072,7 +2169,9 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         if (contexto) {
           const { r, cierta } = contexto
           // Un turno sin una respuesta entera (sin uso, sin conexión, detenido) da el límite del modelo: vale lo aprendido.
-          const maximo = cierta ? r.maxTokens : ((await ventanas.de(r.model)) ?? r.maxTokens)
+          const maximo = cierta
+            ? r.maxTokens
+            : (ventanaCompleta ?? (await ventanas.de(r.model)) ?? r.maxTokens)
           alEvento({ tipo: 'contexto', contexto: conVentana(contextoDe(r, cache), maximo) })
         }
         const u = uso ? usoDe(uso) : null
@@ -2197,7 +2296,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
                 resultado,
                 motivo,
                 sigue,
-                ...(resultado === 'error' ? { falla: fallaDelTurno(motivo) } : {}),
+                ...(resultado === 'error' ? { falla: fallaDelTurno(motivo), ...porMemoria(motivo) } : {}),
               })
               turnoAbierto = sigue
               deteniendo = false
@@ -2223,7 +2322,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
               resultado: deteniendo ? 'detenida' : 'error',
               motivo,
               sigue: false,
-              ...(deteniendo ? {} : { falla: fallaDelTurno(motivo) }),
+              ...(deteniendo ? {} : { falla: fallaDelTurno(motivo), ...porMemoria(motivo) }),
             })
           }
         } finally {

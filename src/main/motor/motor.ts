@@ -56,6 +56,14 @@ export type FallaMotor =
   | { tipo: 'sin-codex' }
   | { tipo: 'falla' }
 
+/** Con cuánto se resume sola una conversación de un modelo y hasta cuánto puede llegar (T-448). */
+export interface MemoriaModelo {
+  /** Lo normal: la ventana de fábrica de Claude Code. */
+  normal: number
+  /** El máximo del modelo. */
+  maximo: number
+}
+
 /** El uso de la suscripción tal como lo informa Claude Code: cada ventana, si la conoce. */
 export interface UsoMotor {
   cincoHoras: VentanaUso | null
@@ -84,6 +92,8 @@ export type EventoMotor =
       motivo: string | null
       sigue: boolean
       falla?: FallaMotor
+      /** Con la memoria completa: el error puede ser del plan, que no deja pasar de lo normal (T-448). */
+      porMemoria?: true
     }
   /**
    * Claude Code no pudo hablar con Claude y va a reintentar (Defecto 10): `intento` de `maximo`, en `esperaMs`.
@@ -148,6 +158,8 @@ export interface OpcionesSesion {
   pc?: { ejecutable: string } | null
   /** «Usar la PC» prendido en Iridium (D-245): Codex usa la PC con lo suyo, sin Windows-MCP. */
   pcPrendida?: boolean
+  /** Con la memoria completa (T-448, D-481): la sesión se resume recién cerca del máximo. Sin decir, lo normal. */
+  memoria?: MemoriaModelo
 }
 
 export interface SesionMotor {
@@ -202,6 +214,8 @@ export interface Motor {
   uso(): Promise<UsoMotor | null>
   /** Cuánto contexto lleva una conversación guardada, sin mandar mensajes; null si no se pudo leer. */
   contexto(carpeta: string, id: string): Promise<ContextoConversacion | null>
+  /** Lo normal y el máximo de un modelo, sin gastar; null si no se sabe o no es de Claude (T-448). */
+  memoria?(modelo: string | null): Promise<MemoriaModelo | null>
   /**
    * Abre una sesión en modo *bypass*, sin preguntas con opciones y con la instrucción del Centro. No gasta uso
    * hasta el primer `enviar`. Se cierra sola cuando termina un turno y no queda nada en cola.
@@ -224,11 +238,19 @@ export interface OpcionesFalso {
   /** Cuánto tarda cada paso de un turno. */
   pasoMs?: number
   /** Cuánto ocupa una conversación al empezar y cuánto dura su caché: para probar las que pesan (PA-I20). */
-  contexto?: { inicial?: number; maximo?: number; cacheMs?: number }
+  contexto?: {
+    inicial?: number
+    maximo?: number
+    cacheMs?: number
+    /** El máximo del modelo, más que `maximo` (T-448): ahí la conversación se resume sola al llenarse. */
+    limite?: number
+  }
   /** Lo que «hace» la IA falsa en cada turno (las pruebas lo usan para dejar una `Q-n`). */
   alTurno?: (carpeta: string, texto: string) => Promise<void>
   /** El modelo y el esfuerzo con los que se abre cada sesión o se cambian (para las pruebas). */
   alAjuste?: (carpeta: string, ajuste: AjusteIa) => void
+  /** Con qué memoria se abre cada sesión; null, la normal (para las pruebas). */
+  alMemoria?: (carpeta: string, memoria: MemoriaModelo | null) => void
   /** false: un motor sin comandos con «/» (PA-6). */
   comandos?: boolean
   /** false: un motor que no recibe fotos (PA-6). */
@@ -403,7 +425,8 @@ const CONTEXTO_FALSO = { inicial: 20_000, porTurno: 30_000, maximo: 200_000, res
  */
 export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
   const paso = o.pasoMs ?? 400
-  const maximo = o.contexto?.maximo ?? CONTEXTO_FALSO.maximo
+  const normal = o.contexto?.maximo ?? CONTEXTO_FALSO.maximo
+  const limite = o.contexto?.limite
   const guardadas = new Map<
     string,
     { carpeta: string; modificada: number; mensajes: MensajeMotor[]; tokens: number }
@@ -427,7 +450,7 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
     return uso
   }
   /** Con una sesión, el desglose y la caché de una hora desde ahora; de una guardada, solo el total. */
-  const contextoDe = (tokens: number, enSesion = true): ContextoConversacion => ({
+  const contextoDe = (tokens: number, enSesion = true, maximo = normal): ContextoConversacion => ({
     usados: tokens,
     maximo,
     porcentaje: Math.round((tokens / maximo) * 100),
@@ -448,7 +471,7 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
     if (/sin red/i.test(texto)) return { tipo: 'sin-conexion' }
     if (/agotado/i.test(texto)) return { tipo: 'uso-agotado', libera: uso?.cincoHoras?.libera ?? null }
     if (/sin sesi[oó]n/i.test(texto)) return { tipo: 'sin-sesion' }
-    if (/falla/i.test(texto)) return { tipo: 'falla' }
+    if (/falla|sin plan/i.test(texto)) return { tipo: 'falla' }
     return null
   }
 
@@ -515,12 +538,19 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
       return g ? contextoDe(g.tokens, false) : null
     },
 
+    async memoria(modelo) {
+      if (!limite) return null
+      return { normal, maximo: modelo === 'haiku' ? normal : limite }
+    },
+
     estilos: async () => ((estadoFijo ?? { tipo: 'listo' }).tipo === 'listo' ? ESTILOS_FALSOS : null),
 
     abrir(
-      { carpeta, conversacion, ajuste, tono: tonoInicial, apagados, navegador, pc, pcPrendida },
+      { carpeta, conversacion, ajuste, tono: tonoInicial, apagados, navegador, pc, pcPrendida, memoria },
       alEvento,
     ) {
+      const maximo = memoria?.maximo ?? normal
+      o.alMemoria?.(carpeta, memoria ?? null)
       let tono = tonoInicial
       o.alApagados?.(carpeta, apagados ?? [])
       o.alNavegador?.(carpeta, navegador ?? false)
@@ -608,7 +638,7 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
                     alEvento({
                       tipo: 'contexto',
                       contexto: {
-                        ...contextoDe(guardada.tokens + CONTEXTO_FALSO.porTurno / 2),
+                        ...contextoDe(guardada.tokens + CONTEXTO_FALSO.porTurno / 2, true, maximo),
                         categorias: null,
                       },
                       enVivo: true,
@@ -648,6 +678,16 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
                       final: true,
                     }),
                 ]
+        // Como el real, llena se resume sola antes de contestar (T-448).
+        if (limite && !comando && guardada.tokens >= maximo)
+          pasos.unshift(
+            () => alEvento({ tipo: 'resumiendo', si: true }),
+            () => {
+              alEvento({ tipo: 'resumiendo', si: false })
+              guardada.tokens = CONTEXTO_FALSO.resumen
+              emitir({ tipo: 'resumida' })
+            },
+          )
         // «subagente» (T-156): le pasa una tarea a un subagente, que da dos pasos, gasta y termina.
         if (!comando && /subagente/i.test(texto)) {
           const id = `agente-falso-${guardada.mensajes.length}`
@@ -839,7 +879,14 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
                 : falla.tipo === 'sin-conexion'
                   ? 'API Error: Connection refused. Retrying… (prueba)'
                   : null
-            alEvento({ tipo: 'turno', resultado: 'error', motivo, sigue: false, falla })
+            alEvento({
+              tipo: 'turno',
+              resultado: 'error',
+              motivo,
+              sigue: false,
+              falla,
+              ...(memoria && /sin plan/i.test(texto) ? { porMemoria: true as const } : {}),
+            })
             return cerrar()
           }
           guardada.tokens = Math.min(maximo, guardada.tokens + CONTEXTO_FALSO.porTurno)
@@ -850,7 +897,7 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
           const deFondo = !sigue && /de fondo/i.test(texto)
           if (deFondo) alEvento({ tipo: 'fondo', tareas: ['Pruebas con la app abierta (de prueba)'] })
           alEvento({ tipo: 'turno', resultado: 'ok', motivo: null, sigue: sigue !== '' })
-          alEvento({ tipo: 'contexto', contexto: contextoDe(guardada.tokens) })
+          alEvento({ tipo: 'contexto', contexto: contextoDe(guardada.tokens, true, maximo) })
           const nuevo = sumarUso(2)
           if (nuevo) alEvento({ tipo: 'uso', uso: nuevo })
           if (sigue) turno(sigue, fotosQueSiguen)

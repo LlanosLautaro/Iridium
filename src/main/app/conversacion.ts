@@ -27,6 +27,7 @@ import {
   esfuerzoPreferido,
   type FichaSesion,
   type IaPreferida,
+  type MemoriaConversacion,
   type PedidoSeguir,
   type PreguntaNueva,
 } from '../../compartido/puente'
@@ -74,11 +75,13 @@ import type {
   EventoMotor,
   FallaMotor,
   FotoMotor,
+  MemoriaModelo,
   MensajeMotor,
   Motor,
   SesionMotor,
   UsoMotor,
 } from '../motor/motor'
+import { conVentana } from '../motor/ventanas'
 
 import type { InformePedido } from './informe'
 
@@ -502,7 +505,7 @@ export class Conversaciones {
   /** En qué conversación conviene seguir ahora la de este proyecto, según lo que cuesta retomarla (PA-I20). */
   private async dondeSigue(p: Proyecto, frente?: { entrePartes: boolean }): Promise<DondeSigue> {
     if (!p.id || esDeGrabada(p.id)) return 'sigue'
-    const c = p.contexto ?? (await this.d.motor.contexto(p.ruta, p.id).catch(() => null))
+    const c = p.contexto ?? (await this.contextoGuardado(p, p.id))
     return dondeSigue(
       {
         usados: c?.usados ?? null,
@@ -510,6 +513,7 @@ export class Conversaciones {
         cacheMs: c?.cacheMs ?? null,
         codex: esDeCodex(p.id),
         aMedias: p.aMedias || p.detenida,
+        completa: await this.conCompleta(p, p.id),
       },
       this.ahora(),
       frente,
@@ -564,19 +568,109 @@ export class Conversaciones {
     const id = p.id
     if (!id || p.contexto || this.pidiendoContexto.has(id)) return
     this.pidiendoContexto.add(id)
-    void this.d.motor
-      .contexto(p.ruta, id)
-      .catch(() => null)
-      .then((c) => {
-        this.pidiendoContexto.delete(id)
-        if (!c) return
-        // Del historial no se sabe cuándo fue el último pedido: es cuando se escribió la conversación por última vez.
-        if (c.ultimoPedido === null && p.id === id) c.ultimoPedido = p.modificada
-        if (!this.contextos.has(id)) this.contextos.set(id, c)
-        if (p.id !== id || p.contexto) return
-        p.contexto = this.contextos.get(id) ?? c
-        this.emitir(p, [])
-      })
+    void this.contextoGuardado(p, id).then((c) => {
+      this.pidiendoContexto.delete(id)
+      if (!c) return
+      // Del historial no se sabe cuándo fue el último pedido: es cuando se escribió la conversación por última vez.
+      if (c.ultimoPedido === null && p.id === id) c.ultimoPedido = p.modificada
+      if (!this.contextos.has(id)) this.contextos.set(id, c)
+      if (p.id !== id || p.contexto) return
+      p.contexto = this.contextos.get(id) ?? c
+      this.emitir(p, [])
+    })
+  }
+
+  /** Si esa conversación va con la memoria completa (T-448). Las del avance solo y las de un frente, nunca (D-481). */
+  private async conCompleta(p: Proyecto, id: string | null): Promise<boolean> {
+    if (!id || p.avance || this.d.proyectoDeCopia?.(p.ruta)) return false
+    return (await this.d.registro.de(id))?.memoriaCompleta === true
+  }
+
+  private async memoriaDe(modelo: string | null): Promise<MemoriaModelo | null> {
+    return (await this.d.motor.memoria?.(modelo).catch(() => null)) ?? null
+  }
+
+  /** El contexto de una guardada, sobre el máximo con el que trabaja ella y no sobre el normal de su modelo. */
+  private async contextoGuardado(p: Proyecto, id: string): Promise<ContextoConversacion | null> {
+    const c = await this.d.motor.contexto(p.ruta, id).catch(() => null)
+    if (!c || !(await this.conCompleta(p, id))) return c
+    const m = await this.memoriaDe((await this.d.registro.de(id))?.ajuste?.modelo ?? null)
+    return m ? conVentana(c, m.maximo) : c
+  }
+
+  /** La memoria de una conversación, para el detalle del contexto; null si no se puede elegir. */
+  async memoria(ruta: string, id: string, modelo: string | null): Promise<MemoriaConversacion | null> {
+    const p = this.proyecto(ruta)
+    if (esDeCodex(id) || esDeGrabada(id) || p.avance || this.d.proyectoDeCopia?.(ruta)) return null
+    const m = await this.memoriaDe(modelo)
+    if (!m || m.maximo <= m.normal) return null
+    return { ...m, completa: await this.conCompleta(p, id) }
+  }
+
+  /** Prende o apaga la memoria completa de una conversación: vale desde su próximo mensaje. */
+  async ponerMemoria(
+    ruta: string,
+    id: string,
+    modelo: string | null,
+    completa: boolean,
+  ): Promise<MemoriaConversacion | null> {
+    const m = await this.memoria(ruta, id, modelo)
+    if (!m) return null
+    const p = this.proyecto(ruta)
+    await this.d.registro.guardar(id, this.resumenInicial(p, 'afuera'), { memoriaCompleta: completa })
+    this.reabrir(ruta)
+    // Mientras trabaja, la cuenta sigue siendo la de esa sesión: cambia al cerrarse.
+    if (!p.sesion) this.ponerMaximo(p, id, completa ? m.maximo : m.normal)
+    return { ...m, completa }
+  }
+
+  /** La cuenta de una conversación sobre otro máximo, también la guardada. */
+  private ponerMaximo(p: Proyecto, id: string, maximo: number): void {
+    const antes = this.contextos.get(id) ?? (p.id === id ? p.contexto : null)
+    if (!antes || antes.maximo === maximo) return
+    const contexto = conVentana(antes, maximo)
+    this.contextos.set(id, contexto)
+    void this.d.registro.guardar(id, this.resumenInicial(p, 'afuera'), { contexto }).catch(() => {})
+    if (p.id !== id) return
+    p.contexto = contexto
+    this.emitir(p, [])
+  }
+
+  /**
+   * Se cerró la sesión o se eligió otro modelo: si se tocó su memoria, la cuenta pasa al máximo con el que va a seguir
+   * (T-448). Con un modelo que no llega a más, el suyo, aunque la tenga prendida.
+   */
+  private async alDiaConSuMemoria(p: Proyecto, id: string | null): Promise<void> {
+    if (!id || p.sesion || esDeCodex(id) || esDeGrabada(id)) return
+    const ficha = await this.d.registro.de(id)
+    if (ficha?.memoriaCompleta === undefined) return
+    const m = await this.memoriaDe((ficha.ajuste ?? p.ajusteUsado)?.modelo ?? null)
+    const completa = await this.conCompleta(p, id)
+    if (m && !p.sesion) this.ponerMaximo(p, id, completa ? m.maximo : m.normal)
+  }
+
+  /**
+   * El plan no deja pasar de lo normal (T-448): la conversación vuelve a lo normal y lo dice. Solo si estaba ahí; antes,
+   * el error es de otra cosa.
+   */
+  private async volverALoNormal(p: Proyecto): Promise<void> {
+    const id = p.id
+    const usados = p.contexto?.usados ?? 0
+    const modelo = p.ajusteUsado?.modelo ?? null
+    const m = await this.memoriaDe(modelo)
+    // El pedido que se pasa es el siguiente al último que se contó.
+    if (!id || !m || usados < m.normal * 0.9 || !(await this.conCompleta(p, id))) return
+    await this.ponerMemoria(p.ruta, id, modelo, false)
+    if (p.id !== id) return
+    this.emitir(p, [
+      {
+        tipo: 'aviso',
+        id: this.id(),
+        clase: 'error',
+        texto:
+          'Claude no dejó seguir con la memoria completa. Esta conversación volvió a lo normal: se resume en el próximo mensaje.',
+      },
+    ])
   }
 
   private trabajando(p: Proyecto): boolean {
@@ -697,6 +791,7 @@ export class Conversaciones {
     const antes = (await this.d.registro.de(id))?.ajuste
     if (antes?.modelo === ajuste.modelo && antes.esfuerzo === ajuste.esfuerzo) return
     await this.d.registro.guardar(id, this.resumenInicial(this.proyecto(ruta), 'afuera'), { ajuste })
+    await this.alDiaConSuMemoria(this.proyecto(ruta), id)
   }
 
   /** La conversación del proyecto para mostrarla. No manda nada al modelo (D-020). */
@@ -1255,6 +1350,7 @@ export class Conversaciones {
       const navegador = (await this.d.navegador?.().catch(() => null)) ?? false
       const pc = (await this.d.pc?.().catch(() => null)) ?? null
       const pcPrendida = (await this.d.pcPrendida?.().catch(() => null)) ?? false
+      const memoria = (await this.conCompleta(p, p.id)) ? await this.memoriaDe(ajuste.modelo) : null
       const sesion = this.d.motor.abrir(
         {
           carpeta: ruta,
@@ -1266,6 +1362,7 @@ export class Conversaciones {
           navegador,
           pc,
           pcPrendida,
+          ...(memoria ? { memoria } : {}),
         },
         (e) => this.alEvento(p, sesion, e),
       )
@@ -1512,6 +1609,7 @@ export class Conversaciones {
         p.porRetomar = false
         if (!e.sigue && this.seResumio(p, e.resultado, e.falla)) return
         if (!e.sigue) this.terminarTurno(p, e.resultado, e.motivo, e.falla)
+        if (e.porMemoria) void this.volverALoNormal(p).catch(() => {})
         return
       case 'contexto': {
         // En vivo, con el desglose del anterior y lo nuevo en la conversación (T-280).
@@ -1567,6 +1665,7 @@ export class Conversaciones {
         return
       case 'cerrada': {
         p.sesion = null
+        void this.alDiaConSuMemoria(p, p.id).catch(() => {})
         const habiaFondo = p.fondo.length > 0 || p.porRetomar
         p.fondo = []
         p.porRetomar = false

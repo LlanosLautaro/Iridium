@@ -744,12 +744,17 @@ function crearMotorClaude(): Motor {
     // dura su caché: las que pesan (PA-I20).
     const inicial = Number(process.env.IRIDIUM_FALSO_CONTEXTO)
     const cacheMs = Number(process.env.IRIDIUM_FALSO_CACHE_MS)
+    // IRIDIUM_FALSO_MEMORIA=1: los modelos llegan a 1M y se resumen a los 400 mil, salvo Haiku (T-448).
     // IRIDIUM_FALSO_GUARDADAS=1: las conversaciones guardadas se leen como el de verdad, de `CLAUDE_CONFIG_DIR` (T-405).
     const guardadas = process.env.IRIDIUM_FALSO_GUARDADAS === '1' ? crearMotorSdk() : null
     const falso = crearMotorFalso({
       pasoMs,
       turnoPc,
-      contexto: { ...(inicial ? { inicial, maximo: 1_000_000 } : {}), ...(cacheMs ? { cacheMs } : {}) },
+      contexto: {
+        ...(inicial ? { inicial, maximo: 1_000_000 } : {}),
+        ...(process.env.IRIDIUM_FALSO_MEMORIA === '1' ? { maximo: 400_000, limite: 1_000_000 } : {}),
+        ...(cacheMs ? { cacheMs } : {}),
+      },
       // IRIDIUM_FALSO_COMANDOS=no: un motor sin comandos con «/» (PA-6).
       ...(process.env.IRIDIUM_FALSO_COMANDOS === 'no' ? { comandos: false } : {}),
       // IRIDIUM_FALSO_FOTOS=no: un motor que no recibe fotos (PA-6).
