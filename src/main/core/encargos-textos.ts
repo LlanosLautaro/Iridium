@@ -6,6 +6,7 @@ import { ENCABEZADO, NO_LO_ESCRIBIO } from './director'
 import {
   type Aviso,
   type Borrador,
+  corridasDe,
   corriendo,
   type DatosEncargos,
   type Encargo,
@@ -44,7 +45,9 @@ export const INSTRUCCION_ENCARGOS =
   'Cuando el usuario pide algo que es de un frente, no lo hagas tú: déjale un encargo con la herramienta `encargo` del ' +
   'conector `iridium`, uno por cosa, y cuéntaselo. Antes lee lo justo para escribirlo bien: la otra IA solo sabe lo que ' +
   'pongas ahí. Si pide varias cosas a la vez, van a la vez. `frentes_ver` dice cómo van. No te quedes esperándolos: ' +
-  'cuando terminen o se frenen, Iridium te escribe. Haces tú lo que no es de ' +
+  'cuando terminen o se frenen, Iridium te escribe. Los conduces tú, con la misma herramienta: si uno lleva más de una ' +
+  'hora esperando o falló dos veces, mira por qué y escríbele, adelántalo o ciérralo si ya está junto. Saltarse una ' +
+  'comprobación lo decide el usuario. Haces tú lo que no es de ' +
   'ningún frente (los documentos generales, una respuesta, algo chico que tarda menos que encargarlo); para cambiar en ' +
   'la carpeta algo de un frente, pídela antes con `turno`. Lo que cambies tú en la carpeta, también los documentos ' +
   'generales, guárdalo en git antes de terminar tu respuesta: los frentes juntan ahí lo suyo. El motor ' +
@@ -162,6 +165,14 @@ function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
       )
     case 'negado':
       return `No se te pudo dar la carpeta: ${a.detalle ?? 'algo no coincide'}. Arréglalo en tu copia y vuelve a pedirla.`
+    case 'director':
+      return (
+        `El Director del proyecto te escribe sobre el encargo ${e.id}:\n\n${a.detalle ?? ''}\n\n` +
+        (a.motivo
+          ? `Iridium ya retiró de la fila lo que esperabas («${a.motivo}»): no se corre ni te llega. `
+          : '') +
+        'Si contradice tu encargo, vale esto.'
+      )
     case 'soltar':
       return (
         `El usuario abrió ${a.detalle ?? 'su motor'} en la PC. Guarda lo tuyo, cierra lo que abriste y suelta la carpeta ` +
@@ -222,6 +233,7 @@ const DE_IRIDIUM = [
   /^No se te pudo dar la carpeta: /,
   /^El usuario abrió [\s\S]* en la PC\. Guarda lo tuyo/,
   /^Terminaste de responder sin cerrar el encargo E-\d+ /,
+  /^El Director del proyecto te escribe sobre el encargo E-\d+:/,
   /^Iridium cortó «[\s\S]*» por colgado: /,
   /^«[\s\S]*» puede estar colgado: [\s\S]*Sigue abierto, con su turno\./,
 ]
@@ -246,6 +258,10 @@ const CUENTA: [RegExp, (m: RegExpMatchArray) => string][] = [
   [
     /Terminaste de responder sin cerrar el encargo (E-\d+) /g,
     (m) => `respondió sin cerrar el encargo ${m[1]}`,
+  ],
+  [
+    /El Director del proyecto te escribe sobre el encargo E-\d+:\n\n([\s\S]*?)\n\n/g,
+    (m) => `el Director le escribió: ${corto(m[1])}`,
   ],
   [/Iridium cortó «([\s\S]*?)» por colgado: /g, (m) => `se cortó «${corto(m[1])}», que estaba colgado`],
   [
@@ -307,6 +323,18 @@ const cuando = (ms: number) =>
     hour12: false,
   })
 
+/** Desde cuándo espera, qué va a correr, cuántas corridas le fallaron y si el Director lo adelantó (T-463). */
+function comoViene(e: Encargo, ahora: number): string {
+  const { corridas, fallaron } = corridasDe(e)
+  return [
+    e.pide ? ` Lo pidió hace ${haceCuanto(e.pide.desde, ahora).replace('recién', 'un momento')}` : '',
+    e.pide?.orden ? `, para «${ordenCorta(e.pide.orden)}»` : '',
+    e.pide ? '.' : '',
+    corridas ? ` Corridas: ${corridas}${fallaron ? `, ${fallaron} con error` : ''}.` : '',
+    e.prioridad ? ` Lo pusiste ${e.prioridad}.º en la fila.` : '',
+  ].join('')
+}
+
 /** `frentes_ver`. */
 export function textoDeFrentes(
   d: DatosEncargos,
@@ -335,7 +363,7 @@ export function textoDeFrentes(
                 ? `${espera?.replace(/^F/, 'f')}.`
                 : `${estado}.${espera ? ` ${espera}.` : ''}`
             return (
-              `- ${e.id} «${e.titulo}» (${e.frente}): ${como}` +
+              `- ${e.id} «${e.titulo}» (${e.frente}): ${como}${comoViene(e, ahora)}` +
               `${cambia.length ? ` Cambia ${corta(cambia, 6)}.` : ''}`
             )
           })

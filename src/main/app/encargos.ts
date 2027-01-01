@@ -46,6 +46,7 @@ import {
   cancelar,
   cancelarPedido,
   cerrar,
+  cerroElDirector,
   clave,
   claveDeRuta,
   claveTrabado,
@@ -64,6 +65,7 @@ import {
   enComun,
   enMarcha,
   entrePartes,
+  escribioElDirector,
   escribioElUsuario,
   estaEn,
   estaFrenada,
@@ -78,6 +80,7 @@ import {
   mismoProyecto,
   olvidarChat,
   olvidarProyecto,
+  ordenarFila,
   ordenTermino,
   type Paso,
   type Programa,
@@ -1854,6 +1857,7 @@ export class Encargos {
 
   private async encargo(proyecto: string, args: Record<string, unknown>): Promise<Respuesta> {
     const accion = args.accion ?? 'dejar'
+    if (accion === 'ordenar') return this.ordenar(proyecto, args)
     const id = typeof args.id === 'string' ? args.id.trim().toUpperCase() : ''
     if (accion === 'dejar') {
       if (await this.d.sacandose?.(proyecto))
@@ -1898,7 +1902,7 @@ export class Encargos {
       void this.mirar()
       const arma = this.ultimo?.encargos.find((x) => x.id === id)?.arma
       return si(
-        `${id} cambiado.${e.estado === 'trabajando' ? ' Su IA ya está trabajando con lo de antes: lo nuevo no le llega solo. Si le hace falta, dile al usuario que se lo escriba en su conversación.' : ''}` +
+        `${id} cambiado.${e.estado === 'trabajando' ? ' Su IA ya está trabajando con lo de antes: lo nuevo no le llega solo. Si le hace falta, díselo con la acción escribir.' : ''}` +
           (cambios.arma
             ? arma
               ? ` Se arma en el proyecto: ${lista(arma)}. Desde el próximo turno Iridium no lo copia antes, sin que haya que decírselo a su IA.`
@@ -1907,6 +1911,8 @@ export class Encargos {
           (await this.pesadoAlDejar(id)),
       )
     }
+    if (accion === 'escribir') return this.escribirAlFrente(e, args)
+    if (accion === 'cerrar') return this.cerrarPorElDirector(e, args)
     if (accion === 'cancelar') {
       if (e.copia && typeof args.conservar !== 'boolean')
         return no(
@@ -1923,7 +1929,102 @@ export class Encargos {
         `${id} cancelado.${e.copia ? (args.conservar === true ? ' Lo hecho se junta en un momento.' : ` Lo hecho queda en la rama \`apartado/\` de git.`) : ''}${tuya ? ' Tenía la carpeta del proyecto: ahora es tuya. Mira qué quedó a medias, ordénalo y suéltala con `turno`.' : ''}`,
       )
     }
-    return no('La acción es dejar, cambiar o cancelar.')
+    return no('La acción es dejar, cambiar, escribir, cerrar, ordenar o cancelar.')
+  }
+
+  // ── El Director conduce los que están en marcha (T-463) ────────────────────────────────────────────────────────
+
+  /** En la fila de lo que se reparte: así no se cruza con una orden que justo se lanza o una carpeta que se da. */
+  private async enLaFila(id: string, cambio: (d: DatosEncargos) => Resultado): Promise<string[] | null> {
+    this.cancelando.add(id)
+    try {
+      const r = this.fila.then(() => this.intentar(cambio))
+      this.fila = r.then(
+        () => {},
+        () => {},
+      )
+      return await r
+    } finally {
+      this.cancelando.delete(id)
+    }
+  }
+
+  private async ordenar(proyecto: string, args: Record<string, unknown>): Promise<Respuesta> {
+    if (!Array.isArray(args.fila)) return no('Falta `fila`: los encargos que van primero, en orden.')
+    const ids = args.fila.map((x) => String(x).trim().toUpperCase())
+    const falta = await this.intentar((d) => ordenarFila(d, proyecto, ids))
+    if (falta) return no(`No se ordenó. ${falta.join('. ')}.`)
+    this.registrar(
+      `${basename(proyecto)}: el Director ordenó la fila${ids.length ? `: ${ids.join(', ')}` : ''}`,
+    )
+    void this.mirar()
+    return si(
+      ids.length
+        ? `Van primero ${ids.join(', ')}, en ese orden; los demás, por orden de llegada. Lo que ya corre no se corta, y los de otros proyectos no pierden su lugar.`
+        : 'La fila vuelve al orden de llegada.',
+    )
+  }
+
+  private async escribirAlFrente(e: Encargo, args: Record<string, unknown>): Promise<Respuesta> {
+    const mensaje = typeof args.mensaje === 'string' ? args.mensaje : ''
+    const retirar = args.retirar === true
+    const falta = await this.enLaFila(e.id, (d) =>
+      escribioElDirector(d, e.id, mensaje, retirar, this.ahora()),
+    )
+    if (falta) return no(`No se le escribió. ${falta.join('. ')}.`)
+    this.trabados.delete(e.id)
+    if (retirar) this.negados.delete(deQuienEs(quienEs(e)))
+    this.registrar(`${e.id}: le escribe el Director${retirar ? ' y retira su pedido' : ''}`)
+    const responde = this.trabaja(e)
+    void this.mirar()
+    return si(
+      `${e.id} ${responde ? 'está respondiendo: lo lee apenas termine' : 'lo recibe en cuanto haya lugar'}.` +
+        (retirar && e.pide ? ' Lo que esperaba salió de la fila.' : ''),
+    )
+  }
+
+  /** Solo uno cuyo trabajo ya está en el proyecto: lo que falte juntar lo prueba y lo cierra su frente. */
+  private async cerrarPorElDirector(e: Encargo, args: Record<string, unknown>): Promise<Respuesta> {
+    const texto = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+    const hecho = texto(args.hecho)
+    const queFalta = texto(args.falta)
+    if (!hecho || !queFalta)
+      return no('No se cerró. Falta `hecho` (qué quedó) o `falta` (lo que no se comprobó; si nada, «nada»).')
+    if (this.trabaja(e))
+      return no(`No se cerró: la IA de ${e.id} está respondiendo. Escríbele o espera a que termine.`)
+    if (e.entrega.length)
+      return no(
+        `No se cerró: ${e.id} entrega archivos que git no guarda, y los lleva su frente. Escríbele que cierre.`,
+      )
+    const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null
+    if (!c) return no(`No se cerró: ${e.id} no tiene una copia abierta. Si no empezó, cancélalo.`)
+    const p = await this.d.paralelo.pendienteDeEncargo(c)
+    if (p.aMedias || p.sucios.length)
+      return no(
+        `No se cerró: su copia tiene ${p.aMedias ? 'un juntado a medias' : `cambios sin guardar en git (${lista(p.sucios.slice(0, 8))})`}. Escríbele que lo ordene y cierre.`,
+      )
+    if (p.commits)
+      return no(
+        `No se cerró: su copia tiene ${p.commits} ${p.commits === 1 ? 'commit' : 'commits'} que el proyecto todavía no tiene. Escríbele que cierre, o júntalos antes.`,
+      )
+    const cierre = {
+      hecho,
+      sinInforme: 'lo cerró el Director, con el trabajo ya junto',
+      fallan: [],
+      sinComprobar: [],
+      sinVolverAMirar: '',
+      noAnduvo: '',
+      falta: /^nada\.?$/i.test(queFalta) ? '' : queFalta,
+      paraElChat: '',
+    }
+    const falta = await this.enLaFila(e.id, (d) => cerroElDirector(d, e.id, cierre, this.ahora()))
+    if (falta) return no(`No se cerró. ${falta.join('. ')}.`)
+    this.destrabar(e.id)
+    this.registrar(`${e.id} lo cerró el Director`)
+    void this.mirar()
+    return si(
+      `${e.id} cerrado: salió de la fila y siguen los que lo esperaban. Pon al día tú su documentación (el trabajo, la ruta y el estado del frente).`,
+    )
   }
 
   /**
