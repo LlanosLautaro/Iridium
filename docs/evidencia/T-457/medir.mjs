@@ -1,34 +1,41 @@
 // T-457: cuántas veces por minuto la ventana le pide a Iridium «Ahora», las copias y los chats terminados, con cinco IA
 // de mentira escribiendo a la vez y Frentes abierto al lado de la conversación; y cuánto tarda en verse un cambio de
 // verdad. Abre la app armada (`pnpm build`) escondida, con el motor falso, datos propios y un proyecto de prueba «Alfa»
-// que trabaja por encargos. Como mide tiempos, va sola: `correr` con `sola: true`.
-// Uso: node --experimental-strip-types docs/evidencia/T-457/medir.mjs [--app .] [--seg 20] [--paso 400]
-//   --app: otra versión para comparar (una carpeta con package.json y out/), fuera de test-results: Playwright la vacía.
+// que trabaja por encargos. No pide la PC quieta: los pedidos se dan también por renglón escrito, así una vuelta lenta
+// no parece una mejora, y los tiempos se comparan alternando las dos versiones en la misma corrida, por sus medianas.
+// Uso: node --experimental-strip-types docs/evidencia/T-457/medir.mjs [--app otra] [--vueltas 3] [--seg 10] [--paso 400]
+//   --app: la versión de antes, para alternar con esta copia (una carpeta con package.json y out/), fuera de
+//     test-results: Playwright la vacía. Sin ella se mide solo esta copia.
+//   --vueltas: cuántas de cada versión. --seg: cuánto se cuentan los pedidos (0: solo los tiempos).
 //   --paso: cada cuánto escribe cada IA (ms).
 import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { cpus, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { electron } from '../../../tools/abiertas.ts'
-import { alTerminar, conTope } from '../../../tools/guion.ts'
+import { alTerminar, cerrarAbiertas, conTope } from '../../../tools/guion.ts'
 
 const args = process.argv.slice(2)
 const de = (n, otro) => (args.includes(n) ? args[args.indexOf(n) + 1] : otro)
-const seg = Number(de('--seg', 20))
+const seg = Number(de('--seg', 10))
+const vueltas = Number(de('--vueltas', 3))
+const otra = de('--app', null)
 const esperar = (t) => new Promise((r) => setTimeout(r, t))
 const di = (t) => console.log(`${(performance.now() / 1000).toFixed(0)} s: ${t}`)
 const FRENTES = ['uno', 'dos', 'tres', 'cuatro', 'cinco']
-const base = await mkdtemp(join(tmpdir(), 't457-medir-'))
-const alfa = join(base, 'PROYECTOS', 'Alfa')
-const datos = join(base, 'datos')
-const git = (...a) => promisify(execFile)('git', a, { cwd: alfa, windowsHide: true })
-conTope((seg + 200) / 60)
-const terminar = alTerminar(() =>
-  rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch(() => {}),
-)
+const medio = (l) => [...l].sort((a, b) => a - b)[l.length >> 1]
+/** Qué parte de la PC estuvo ocupada entre dos lecturas: dice con cuánta carga al lado se midió. */
+const reloj = () => cpus().reduce((t, c) => [t[0] + c.times.idle, t[1] + Object.values(c.times).reduce((a, b) => a + b)], [0, 0])
+const ocupada = (a, b) => Math.round(100 - ((b[0] - a[0]) * 100) / (b[1] - a[1]))
 
-try {
+async function medirUna(donde, cual, vuelta) {
+  const base = await mkdtemp(join(tmpdir(), 't457-medir-'))
+  bases.push(base)
+  const alfa = join(base, 'PROYECTOS', 'Alfa')
+  const datos = join(base, 'datos')
+  const git = (...a) => promisify(execFile)('git', a, { cwd: alfa, windowsHide: true })
+  const alEmpezar = reloj()
   const ficha = { version: 1, descripcion: 'Un proyecto', estado: 'en-desarrollo', etiquetas: [], icono: null }
   const archivos = {
     '.proyecto.json': JSON.stringify({ ...ficha, archivado: false, reemplazadoPor: null }),
@@ -77,7 +84,7 @@ try {
     IRIDIUM_PADRE: String(process.pid),
   }
   delete env.ELECTRON_RUN_AS_NODE
-  const app = await electron.launch({ args: [resolve(de('--app', '.'))], env })
+  const app = await electron.launch({ args: [resolve(donde)], env })
   const win = await app.firstWindow()
   await win.setViewportSize({ width: 1440, height: 900 })
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click({ timeout: 60_000 })
@@ -86,7 +93,7 @@ try {
   await win.locator('.tarjeta-frente').first().waitFor({ timeout: 30_000 })
   // Cada pedido de la ventana y cada aviso de Iridium, por su canal, contados en el proceso principal.
   await app.evaluate(({ ipcMain, BrowserWindow }) => {
-    const x = (globalThis.__t457 = { pedidos: {}, avisos: {} })
+    const x = (globalThis.__t457 = { pedidos: {}, avisos: {}, renglones: 0 })
     const sumar = (en, canal) => {
       en[canal] = (en[canal] ?? 0) + 1
     }
@@ -99,6 +106,8 @@ try {
     const enviar = w.send.bind(w)
     w.send = (canal, ...a) => {
       sumar(x.avisos, canal)
+      // Un renglón: un aviso de la conversación que trae algo escrito.
+      if (canal === 'conversacion:cambio' && a[0]?.entradas?.length) x.renglones++
       enviar(canal, ...a)
     }
   })
@@ -115,7 +124,7 @@ try {
     mandar()
   }, copias.map((c) => c.carpeta))
   await esperar(4000)
-  di('las cinco escriben')
+  di(`vuelta ${vuelta}, ${cual}: las cinco escriben`)
   const antes = await leer()
   await esperar(seg * 1000)
   const fin = await leer()
@@ -157,24 +166,47 @@ try {
     await win.getByRole('button', { name: n % 2 ? 'Reanudar la cola' : 'Frenar todo' }).waitFor({ timeout: 40_000 })
     tarda.frenar.push(Math.round(performance.now() - t))
   }
-  const medio = (l) => [...l].sort((a, b) => a - b)[l.length >> 1]
-  await win.screenshot({ path: resolve(`test-results/t457-${args.includes('--app') ? 'antes' : 'ahora'}.png`) })
-  console.log(
-    JSON.stringify(
-      {
-        app: args.includes('--app') ? 'la de antes' : 'esta copia',
-        segundos: seg,
-        pedidosPorMinuto: porMinuto(resta(fin.pedidos, antes.pedidos)),
-        avisosPorMinuto: porMinuto(resta(fin.avisos, antes.avisos)),
-        milisegundosHastaVerse: {
-          tituloDeUnEncargo: { medio: medio(tarda.titulo), todos: tarda.titulo.join(' ') },
-          frenarYReanudar: { medio: medio(tarda.frenar), todos: tarda.frenar.join(' ') },
-        },
-      },
-      null,
-      1,
+  await win.screenshot({ path: resolve(`test-results/t457-${cual}.png`) })
+  await cerrarAbiertas()
+  const renglones = fin.renglones - antes.renglones
+  const pedidos = resta(fin.pedidos, antes.pedidos)
+  const r = {
+    ...{ cual, vuelta, pcOcupada: `${ocupada(alEmpezar, reloj())} %`, segundos: seg, renglones },
+    pedidosPorMinuto: seg ? porMinuto(pedidos) : {},
+    pedidosCada100Renglones: Object.fromEntries(
+      Object.entries(pedidos).map(([k, v]) => [k, Math.round((v * 1000) / (renglones || 1)) / 10]),
     ),
-  )
+    avisosPorMinuto: seg ? porMinuto(resta(fin.avisos, antes.avisos)) : {},
+    milisegundosHastaVerse: tarda,
+  }
+  console.log(JSON.stringify(r))
+  return r
+}
+
+const bases = []
+conTope((vueltas * (otra ? 2 : 1) * (seg + 200)) / 60)
+const terminar = alTerminar(() =>
+  Promise.all(
+    bases.map((b) => rm(b, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch(() => {})),
+  ),
+)
+try {
+  const todas = []
+  for (let n = 1; n <= vueltas; n++) {
+    if (otra) todas.push(await medirUna(otra, 'antes', n))
+    todas.push(await medirUna('.', 'ahora', n))
+  }
+  const juntos = (cual, que) => todas.filter((r) => r.cual === cual).flatMap((r) => r.milisegundosHastaVerse[que])
+  const resumen = (cual) => ({
+    medianasPorVuelta: todas
+      .filter((r) => r.cual === cual)
+      .map((r) => [medio(r.milisegundosHastaVerse.titulo), medio(r.milisegundosHastaVerse.frenar)]),
+    tituloDeUnEncargo: medio(juntos(cual, 'titulo')),
+    frenarYReanudar: medio(juntos(cual, 'frenar')),
+  })
+  console.log('Medianas de lo que tarda en verse un cambio (ms; por vuelta: título, frenar):')
+  if (otra) console.log('antes', JSON.stringify(resumen('antes')))
+  console.log('ahora', JSON.stringify(resumen('ahora')))
 } catch (e) {
   di('falló')
   console.error(e)
