@@ -133,6 +133,7 @@ else {
     await abrir(2)
     await expect(pagina.getByText(/el archivo está vacío/)).toBeVisible()
     await captura('test-results/telefono-archivo-vacio.png')
+    await pagina.getByRole('radio').first().click()
     await pagina.getByLabel('Nota').fill('Con sonido, bajito')
     await enviar().click()
     await expect(pagina.getByText('No se envió.')).toBeVisible()

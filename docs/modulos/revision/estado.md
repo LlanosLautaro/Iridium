@@ -28,7 +28,7 @@ Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108)
 - [x] F8 en apps Tauri con datos privados: sin captura, sin texto y con interruptor (T-319, D-400)
 - [x] Que un comentario no guarde nombres de tus otros proyectos, y limpiar los que ya están (T-301, D-381)
 - [x] Que Iridium no se cierre solo por falta de memoria (T-455)
-- [ ] La prueba de conversaciones que falla siempre (T-465, E-212, chico, sola)
+- [x] La prueba de conversaciones que fallaba siempre (T-465, E-212)
 - [ ] F8 en juegos y programas sin página web (T-346, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -65,6 +65,16 @@ Criterios, escritos antes de arreglar (2026-12-31):
 4. Con la app abierta, cuando la memoria del proceso principal sube mucho, el registro lo dice con la de JavaScript, la de objetos grandes y la total, y con lo que se estaba leyendo y qué IA trabajaban; al bajar y volver a subir lo dice de nuevo, y no llena el registro.
 5. Las preguntas sin responder, las pestañas de los frentes y el Mapa siguen mostrando lo mismo, también justo después de responder una pregunta.
 6. Lo que no se pudo demostrar está dicho en `docs/evidencia/T-455.md`.
+
+## E-212: la prueba de conversaciones que falla siempre (T-465)
+Criterios, escritos antes de arreglar (2027-01-01):
+1. La prueba «si Iridium se cierra a la mitad de un turno…» falla antes del arreglo y pasa diez veces seguidas después.
+2. Conserva todas sus comprobaciones, y sigue fallando si Iridium deja de guardar que el turno cortado ya no está en curso.
+3. Pasan enteros `tests/app-conversacion.test.ts`, `tests/t455-memoria.test.ts` y `tests/t184-salud.test.ts`; `pnpm typecheck` y `pnpm lint`, bien.
+4. El arreglo de memoria de T-455 queda igual: `src/` no cambia.
+5. Está dicho si el usuario podía notar la falla en la app.
+
+**Resultado (2027-01-01):** estaba mal la prueba, no Iridium; `src/` no cambió. La ayuda `escrito()` esperaba un campo privado de `ArchivoSesiones` (`escribiendo`) que T-455 quitó; como lo leía salteando los tipos, nada avisó: no esperaba y leía el disco antes de tiempo. Ahora la prueba usa `RegistroQueSeEspera`, que recuerda cada guardado sin mirar adentro. **En la app no se podía notar:** la comprobación de «usada afuera» siempre pasó, y el cambio llega al disco un instante después. Informe: `evidencia/T-465.md`.
 
 ## Próximo paso
 Lo que sigue en la Ruta: F8 en juegos y programas sin página web (T-346).

@@ -9,7 +9,7 @@ import { leerPreguntasAbiertas } from '../src/main/app/proyectos'
 import { AVISO_DETENIDA, conNovedades, MENSAJE_SEGUI } from '../src/main/core/sesiones'
 import { ArchivoSesiones } from '../src/main/infra/sesiones'
 import { crearMotorFalso, type EventoMotor, type Motor } from '../src/main/motor/motor'
-import { escrito, guardado } from './ayuda-conversaciones'
+import { escrito, guardado, RegistroQueSeEspera } from './ayuda-conversaciones'
 
 let raiz: string
 let alfa: string
@@ -474,7 +474,7 @@ describe('Conversaciones', () => {
         alCambio: (x) => cambios.push(x),
         ahora: () => reloj,
       })
-    const primero = new ArchivoSesiones(archivo)
+    const primero = new RegistroQueSeEspera(archivo)
     const c = armarCon(primero)
     // Un primer turno que termina, y otro que queda a la mitad: la IA escribe durante tres minutos y Iridium se cae.
     await c.seguir(alfa, { texto: 'Hola' })
@@ -491,7 +491,7 @@ describe('Conversaciones', () => {
     modificada = reloj
     // Iridium vuelve a abrir (otra instancia, con lo que quedó en el disco) un minuto después.
     reloj += 60_000
-    const segundo = new ArchivoSesiones(archivo)
+    const segundo = new RegistroQueSeEspera(archivo)
     const v = await armarCon(segundo).abrir(alfa)
     expect(v.usadaAfuera).toBeNull()
     await vi.waitFor(async () => expect((await segundo.de('y'))?.enCurso).toBe(false))

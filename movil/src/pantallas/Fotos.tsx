@@ -1,6 +1,6 @@
 // Las fotos de lo que se manda (una idea, un mensaje, una respuesta): elegirlas de la cámara o la galería, achicarlas y
 // sacarlas. Las que no se mandaron siguen ahí al volver a la misma pantalla, hasta cerrar la app.
-import { MAXIMO_FOTOS } from '@iridium/src/compartido/celular'
+import { type FotoCelular, MAXIMO_FOTOS } from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { achicarFoto, type FotoLista } from '../fotos'
@@ -8,8 +8,14 @@ import { achicarFoto, type FotoLista } from '../fotos'
 /** Las elegidas y sin mandar, por pantalla: pesan mucho para guardarlas con cada cambio. */
 const sinMandar = new Map<string, FotoLista[]>()
 export const olvidarFotos = (clave: string) => void sinMandar.delete(clave)
-/** Las que la PC no guardó vuelven a su pantalla (T-338). */
+/** Las de una respuesta que sigue en la cola vuelven a su pantalla (T-338). */
 export const recordarFotos = (clave: string, fotos: FotoLista[]) => void sinMandar.set(clave, fotos)
+/** Saca las que ya se mandaron desde la cola; las que se sumaron después quedan. */
+export const olvidarMandadas = (clave: string, mandadas: FotoCelular[]) => {
+  const quedan = sinMandar.get(clave)?.filter((f) => !mandadas.some((m) => m.base64 === f.base64))
+  if (quedan?.length) sinMandar.set(clave, quedan)
+  else sinMandar.delete(clave)
+}
 
 /** Una foto elegida, o cómo traerla (la que comparte otra app); null si no se pudo. */
 type FotoPorSumar = Blob | (() => Promise<Blob | null>)
