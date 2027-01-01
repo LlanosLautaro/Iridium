@@ -4,12 +4,12 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let raiz: string
 let datos: string
-let app: ElectronApplication | null = null
 
 test.beforeEach(async () => {
   raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
@@ -45,12 +45,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
-  await app
-    ?.firstWindow()
-    .then((v) => v.evaluate(() => void (window as unknown as { iridium: ApiIridium }).iridium.cerrarIgual()))
-    .catch(() => {})
-  await app?.close().catch(() => {})
-  app = null
+  await cerrarAbiertas()
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
@@ -70,7 +65,7 @@ test('la memoria que sube queda en el registro, con lo que había en marcha y qu
     IRIDIUM_MEMORIA_ALTA_MB: '150',
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
-  app = await electron.launch({ args: ['.'], env })
+  const app = await electron.launch({ args: ['.'], env })
   const win = await app.firstWindow()
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   const r = await win.evaluate(

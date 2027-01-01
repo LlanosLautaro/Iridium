@@ -2,7 +2,7 @@
 // documentos del tamaño de los de este repo, y si después la devuelve. Abre la app armada (`pnpm build`) escondida, con
 // el motor falso, datos propios y un proyecto de prueba «Alfa»; no toca los de nadie. Para comparar con otra versión,
 // `--app <otra carpeta con package.json y out/>`.
-// Uso: node docs/evidencia/T-455/medir.mjs [--ms 5] [--seg 40] [--baja 20] [--app .] [--paso 400]
+// Uso: node --experimental-strip-types docs/evidencia/T-455/medir.mjs [--ms 5] [--seg 40] [--baja 20] [--app .] [--paso 400]
 //   --ms: lo que tarda cada lectura de un documento, para imitar un disco ocupado (0: el disco como esté).
 //   --seg: cuánto trabajan los cinco; --baja: cuánto se espera después; --paso: cada cuánto dice algo cada IA (ms).
 //   --insistir <ms>: además, la ventana pide las copias cada tanto, como con IA que escriben sin frenarse.
@@ -13,7 +13,8 @@ import { cp, mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
-import { _electron as electron } from '@playwright/test'
+import { electron } from '../../../tools/abiertas.ts'
+import { alTerminar, conTope } from '../../../tools/guion.ts'
 
 const args = process.argv.slice(2)
 const de = (n, otro) => (args.includes(n) ? args[args.indexOf(n) + 1] : otro)
@@ -33,20 +34,11 @@ const FRENTES = ['uno', 'dos', 'tres', 'cuatro', 'cinco']
 const git = (...a) =>
   promisify(execFile)('git', ['-c', 'user.name=a', '-c', 'user.email=a@a', ...a], { cwd: alfa, windowsHide: true })
 let app = null
-let pid = 0
 let cerrada = false
-const limpiar = async () => {
-  // Con sus procesos hijos: matar solo el que lanzó Playwright dejaba la app abierta.
-  const suyo = pid || app?.process().pid
-  if (suyo) await promisify(execFile)('taskkill', ['/PID', String(suyo), '/T', '/F']).catch(() => {})
-  await esperar(500)
-  await rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch(() => {})
-}
-const tope = setTimeout(async () => {
-  di('se cumplió el tope de tiempo')
-  await limpiar()
-  process.exit(1)
-}, (seg + baja + 180) * 1000)
+conTope((seg + baja + 180) / 60)
+const terminar = alTerminar(() =>
+  rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch(() => {}),
+)
 
 try {
   // Los documentos de este repo (sus `estado.md` y sus respuestas), con cinco frentes que trabajan en paralelo.
@@ -107,7 +99,6 @@ try {
     const x = String(d)
     if (/OOM|out of memory|Scavenge|Mark-Compact|FATAL/i.test(x)) di(`V8: ${x.trim().slice(0, 900)}`)
   })
-  pid = await app.evaluate(() => process.pid)
   const leer = () => app.evaluate(() => globalThis.__t455)
   const win = await app.firstWindow()
   await win.setViewportSize({ width: 1440, height: 900 })
@@ -198,7 +189,6 @@ try {
   console.error(e)
   process.exitCode = 1
 } finally {
-  clearTimeout(tope)
-  await limpiar()
+  await terminar()
   process.exit()
 }
