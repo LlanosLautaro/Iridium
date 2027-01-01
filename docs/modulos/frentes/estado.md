@@ -56,6 +56,16 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - Si las pruebas se liberan mientras la IA del primero todavía termina de responder, conserva su lugar y las recibe apenas termina, con el mismo tope de 5 minutos. *(Sumado después de la primera vuelta del evaluador, que encontró que fallaba.)*
 - Quien espera algo largo (la carpeta que tiene otro) no frena a quien pide solo las pruebas.
 
+### Criterios de T-443 (E-194), del encargo, escritos antes de la medida y de la mirada del evaluador
+- Con unas pruebas largas corriendo, una orden que suele tardar menos de 3 minutos entra enseguida; una segunda corta y una segunda larga del mismo proyecto esperan.
+- Mientras corre una medida, o está por correr, y mientras se usa el motor del juego, no entra ninguna al lado de una larga.
+- Una orden sin historial suficiente, o con una corrida larga entre las últimas cinco, va por la fila de siempre.
+- Una que entró como corta y pasa los 3 minutos sigue hasta terminar, cuenta como larga y no deja empezar otra larga; la próxima vez va por la fila.
+- A una copia sin lo que usa la prueba se le dice qué falta y cómo se instala, sin tomar turno ni lugar en la fila.
+- Quien espera la carpeta y las pruebas juntas no pierde su lugar porque entre una corta.
+- `frentes_ver` y Frentes › Ahora muestran las dos corridas, cuál es la corta, quién sigue y si se alargó.
+- Medido con la suite de verdad, varias veces: una corta al lado no hace fallar a la larga.
+
 ## Ruta
 - [x] Pensar cómo la IA trabaja sola y cómo se ve qué sigue
 - [x] Aprobar qué hace el avance solo y qué muestra el tablero (Q-263)

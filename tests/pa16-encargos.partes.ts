@@ -427,6 +427,63 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     expect(motor.texto).toContain('mide sin nada al lado')
   })
 
+  it('una corta corre al lado de una larga, se ven las dos y, si se alarga, queda dicho (T-443)', async () => {
+    m.ahora = 0
+    const corta = 'pnpm vitest run tests/corta.test.ts'
+    for (const f of ['armas', 'mapa', 'sonido']) await m.usar(m.alfa, 'encargo', pedido(f))
+    const [c1, c2, c3] = [await m.copiaDe('E-1'), await m.copiaDe('E-2'), await m.copiaDe('E-3')]
+    // Dos corridas de un minuto: desde ahí se sabe que suele ser corta.
+    for (const pid of [100, 101]) {
+      await m.usar(c2, 'correr', { orden: corta, con: 'pruebas' })
+      m.ahora += 60_000
+      m.programas.set(pid, { abierto: false, ordenTermino: true, codigo: 0, hijos: [], quedan: [] })
+      await m.encargos.mirar()
+    }
+    await m.usar(c1, 'correr', { orden: 'probar.bat', con: 'pruebas' })
+    expect((await m.usar(c2, 'correr', { orden: corta, con: 'pruebas' })).texto).toContain('sigue corriendo')
+    expect((await m.usar(c3, 'correr', { orden: 'otra.bat', con: 'pruebas' })).texto).toContain('Todavía no')
+    const ver = (await m.usar(m.alfa, 'frentes_ver')).texto
+    expect(ver).toContain('Las pruebas pesadas: E-1 «Lo de armas», corre «probar.bat»')
+    expect(ver).toContain('Las pruebas cortas, al lado de las largas: E-2 «Lo de mapa», corre «pnpm vitest')
+    const enAhora = async () =>
+      (await m.encargos.verAhora(m.alfa))?.turnos.map((t) => [t.que, t.frente, t.sigue, t.detalle])
+    expect(await enAhora()).toEqual([
+      ['Las pruebas pesadas', 'armas', 'sonido', ''],
+      ['Las pruebas cortas', 'mapa', null, ''],
+    ])
+    // Los programas de mentira nacen en la hora de su número, casi cero: ya pasaron los 3 minutos.
+    m.ahora += 3 * 60_000
+    await m.encargos.mirar()
+    expect(await enAhora()).toEqual([
+      ['Las pruebas pesadas', 'armas', 'sonido', ''],
+      ['Las pruebas pesadas', 'mapa', 'sonido', 'tarda más de lo que suele: entró como corta'],
+    ])
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('Entró como corta y tarda más')
+  })
+
+  it('si a la copia le falta instalar lo que usa la prueba, lo dice y no toma turno (T-443)', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await writeFile(
+      join(c, 'package.json'),
+      JSON.stringify({ scripts: { test: 'vitest run' }, devDependencies: { vitest: '5.1.2' } }),
+    )
+    await writeFile(join(c, 'pnpm-lock.yaml'), '')
+    const orden = { orden: 'call pnpm test', con: 'pruebas' }
+    const r = await m.usar(c, 'correr', orden)
+    expect(r.ok).toBe(false)
+    expect(r.texto).toContain('a tu copia le falta instalar «vitest»')
+    expect(r.texto).toContain('`pnpm install --frozen-lockfile`')
+    const d = await m.leer()
+    expect([d.turnos, d.programas, d.encargos[0]?.pide]).toEqual([[], [], undefined])
+    // Instalado, entra.
+    await mkdir(join(c, 'node_modules/vitest'), { recursive: true })
+    await mkdir(join(c, 'node_modules/.bin'), { recursive: true })
+    await writeFile(join(c, 'node_modules/vitest/package.json'), '{}')
+    await writeFile(join(c, 'node_modules/.bin/vitest.cmd'), '')
+    expect((await m.usar(c, 'correr', orden)).texto).toContain('sigue corriendo')
+  })
+
   it('unas pruebas colgadas se cortan: pasa el que sigue, se le dice por qué y hay un aviso; a la segunda, frenado (T-408)', async () => {
     const [c1] = await dosConPruebas()
     await pasan(18)

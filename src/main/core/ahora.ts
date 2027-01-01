@@ -13,6 +13,7 @@ import {
   type TurnoVisto,
 } from '../../compartido/encargos-vista'
 import { tamanoLegible } from '../../compartido/tamanos'
+import { sueleSerCorta } from './cortas'
 import { estaAvisado } from './director'
 import {
   conLosDeAtras,
@@ -33,6 +34,7 @@ import {
   type Situacion,
   sinJuntarse,
   sinPapelera,
+  type Turno,
   terminado,
   turnosDe,
 } from './encargos'
@@ -44,6 +46,9 @@ const NOMBRE: Record<Recurso, string> = {
   motor: 'El motor',
   pruebas: 'Las pruebas pesadas',
 }
+
+/** El nombre de un turno: las pruebas que van por el lugar de las cortas se dicen aparte (T-443). */
+const nombreDelTurno = (t: Turno) => (t.corta ? 'Las pruebas cortas' : NOMBRE[t.que])
 
 /** Pidió un turno y ya nada lo traba: se le da en la próxima vuelta. */
 const SIGUE_YA = 'Sigue en un momento'
@@ -230,16 +235,18 @@ function loQueNecesita(
 function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encargo[], s: Situacion) {
   const suyos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
   // El motor de otro proyecto solo importa si alguien de este lo espera.
-  const vienen = (que: Recurso, tiene: string) =>
+  const vienen = ({ que, encargo, corta }: Turno) =>
     abiertos
-      .filter((e) => e.pide?.turnos.includes(que) && e.id !== tiene)
+      .filter((e) => e.pide?.turnos.includes(que) && e.id !== encargo)
+      // Detrás de una corta solo va otra corta.
+      .filter((e) => !corta || (!e.pide?.sola && sueleSerCorta(d, e.proyecto, e.pide?.orden ?? '')))
       .sort((a, b) => (a.pide?.desde ?? 0) - (b.pide?.desde ?? 0))
   return suyos.flatMap((t): TurnoVisto[] => {
     const deAca = mismoProyecto(t.proyecto, proyecto)
-    const sigue = vienen(t.que, t.encargo)[0]
+    const sigue = vienen(t)[0]
     if (!deAca && !sigue) return []
     // Las pruebas de otro proyecto no frenan las de este, salvo que llenen el tope (D-486).
-    if (!deAca && quienLoOcupa(suyos, t.que, proyecto) !== t) return []
+    if (!deAca && !t.corta && quienLoOcupa(suyos, t.que, proyecto) !== t) return []
     const e = deAca ? d.encargos.find((x) => x.id === t.encargo) : undefined
     const p = programaDelTurno(d, t)
     const quieto = e
@@ -247,7 +254,7 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
       : deAca && !s.chatRespondiendo.some((p) => mismoProyecto(p, proyecto))
     return [
       {
-        que: NOMBRE[t.que],
+        que: nombreDelTurno(t),
         frente: e?.frente ?? null,
         quien: deAca ? 'La IA del proyecto' : 'Un frente de otro proyecto',
         desde: t.desde,
@@ -258,7 +265,9 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
             : p
               ? p.avisado
                 ? 'puede estar colgado'
-                : ''
+                : t.alargada
+                  ? 'tarda más de lo que suele: entró como corta'
+                  : ''
               : quieto
                 ? 'sin nadie trabajando'
                 : '',

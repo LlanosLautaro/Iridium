@@ -33,6 +33,7 @@ import {
 import {
   abiertoDe,
   alAbrir,
+  anotarAlargadas,
   anotarBase,
   anotarChat,
   anotarFuera,
@@ -161,6 +162,7 @@ import { sinApilarPorClave } from '../core/salud'
 import type { FinDeTrabajo } from '../core/sonido'
 import { cambiadosDesde, commitDe, mismaRuta, sinGuardar } from '../infra/copias'
 import { ArchivoEncargos } from '../infra/encargos'
+import { sinInstalar } from '../infra/instalado'
 import { guardarAntes, lasBorradas, PapeleraLlena, quienOcupaMas, sinBorrar } from '../infra/papelera'
 import {
   type Entrega,
@@ -355,6 +357,8 @@ interface Dandose {
   quien: Quien
   /** Lo que recibe con la carpeta queda guardado para él mientras se prepara, hasta `RESERVA_PREPARAR_MS` (T-438). */
   turnos: readonly Recurso[]
+  /** Las pruebas las recibe por el lugar de las cortas (T-443). */
+  corta: boolean
   desde: number
   contesta: { vale: boolean }
   hecho: Promise<void>
@@ -917,6 +921,8 @@ export class Encargos {
     // Quien espera el programa con la herramienta abierta la suelta ella, y contesta cómo quedó.
     for (const q of porSoltar(await this.leer()))
       if (!this.esperanPrograma.has(deQuienEs(q))) void this.soltarSola(q)
+    if ((await this.leer()).turnos.some((t) => t.corta))
+      await this.cambiar((x) => anotarAlargadas(x, this.ahora()))
     await this.mirarQuietos()
     // Antes de leer: una que termina de darse en el medio sigue contando, y al terminar se mira otra vez.
     const dandose = [...this.dandose.values()]
@@ -1194,7 +1200,15 @@ export class Encargos {
       dandose: dandose.map((x) => x.quien.proyecto),
       apartados: dandose
         .filter((x) => ahora - x.desde < RESERVA_PREPARAR_MS)
-        .flatMap((x) => x.turnos.filter((t) => t !== 'carpeta').map((que) => ({ que, ...x.quien }))),
+        .flatMap((x) =>
+          x.turnos
+            .filter((t) => t !== 'carpeta')
+            .map((que) => ({
+              que,
+              ...x.quien,
+              ...(x.corta && que === 'pruebas' ? { corta: true as const } : {}),
+            })),
+        ),
       sinReserva: new Set(
         [...this.reservas].filter(([, desde]) => ahora - desde >= RESERVA_MS).map(([k]) => k),
       ),
@@ -1396,7 +1410,7 @@ export class Encargos {
         const conCarpeta = paso.turnos.includes('carpeta')
         if ((conCarpeta && this.dandose.has(k)) || this.estaTrabado(claveTrabado(paso.quien))) return
         const contesta = { vale: quienPide !== undefined && mismoQuien(quienPide, paso.quien) }
-        const hecho = this.dar(paso.quien, paso.turnos, paso.retoma === true, contesta)
+        const hecho = this.dar(paso.quien, paso.turnos, paso.retoma === true, contesta, paso.corta === true)
           .catch(async (e: unknown) => {
             this.trabar(claveTrabado(paso.quien), motivoDe(e))
             const suya = conCarpeta
@@ -1414,6 +1428,7 @@ export class Encargos {
           this.dandose.set(k, {
             quien: paso.quien,
             turnos: paso.turnos,
+            corta: paso.corta === true,
             desde: this.ahora(),
             contesta,
             hecho,
@@ -1422,7 +1437,7 @@ export class Encargos {
         return
       }
       case 'lanzar':
-        return this.lanzar(paso.quien, paso.turno, paso.orden)
+        return this.lanzar(paso.quien, paso.turno, paso.orden, paso.corta === true)
       case 'motor-abierto': {
         await this.cambiar((d) => pedirQueSuelte(d, paso.encargo, paso.motor))
         const e = this.ultimo?.encargos.find((x) => x.id === paso.encargo)
@@ -1618,6 +1633,7 @@ export class Encargos {
     turnos: Recurso[],
     retoma: boolean,
     contesta: { vale: boolean },
+    corta: boolean,
   ): Promise<void> {
     const d = await this.leer()
     const e = d.encargos.find((x) => x.id === q.encargo)
@@ -1702,9 +1718,9 @@ export class Encargos {
 
     // Ahora sí: queda anotado con dueño antes de tocar nada, así un corte no la deja suelta.
     if (!retoma) {
-      const n = await this.cambiar((x) => empezarADar(x, q, desde))
+      const n = await this.cambiar((x) => empezarADar(x, q, desde, corta))
       if (!turnosDe(n, q).some((t) => t.que === 'carpeta' && t.paso === 'dando'))
-        return this.noSeDio(q, porQueNoSeDio(n, q, turnos))
+        return this.noSeDio(q, porQueNoSeDio(n, q, turnos, corta))
     }
     try {
       await guardarAntes(this.d.datos, que, rev.antes, this.tope)
@@ -1776,7 +1792,7 @@ export class Encargos {
     )
   }
 
-  private async lanzar(q: Quien, turno: 'motor' | 'pruebas', orden: string): Promise<void> {
+  private async lanzar(q: Quien, turno: 'motor' | 'pruebas', orden: string, corta: boolean): Promise<void> {
     const d = await this.leer()
     const e = d.encargos.find((x) => x.id === q.encargo)
     const enElProyecto = !e || turnosDe(d, q).some((t) => t.que === 'carpeta')
@@ -1784,8 +1800,8 @@ export class Encargos {
     try {
       const p = await this.programas.lanzarPrograma(this.d.datos, { orden, carpeta, ...q, turno })
       this.propios.add(p.pid)
-      await this.cambiar((x) => programaLanzado(x, p, this.ahora()))
-      this.registrar(`${q.encargo} corre «${orden}»`)
+      await this.cambiar((x) => programaLanzado(x, p, this.ahora(), corta))
+      this.registrar(`${q.encargo} corre «${orden}»${corta ? ', por el lugar de las cortas' : ''}`)
     } catch (x) {
       const motivo = `${NO_SE_LANZO} «${orden}»: ${motivoDe(x)}`
       this.registrar(`${q.encargo}: ${motivo}`)
@@ -2548,6 +2564,8 @@ export class Encargos {
       args.carpeta === true &&
       !turnosDe(await this.leer(), q).some((t) => t.que === 'carpeta') &&
       q.encargo !== CHAT
+    const sinEso = turno === 'pruebas' ? await this.sinInstalarPara(q, orden, sola) : null
+    if (sinEso) return no(sinEso)
     const sinResolver = sola ? await this.antesDePedirla(q, args) : null
     if (sinResolver) return no(sinResolver)
     const turnos: Recurso[] = sola ? ['carpeta', turno] : [turno]
@@ -2593,6 +2611,22 @@ export class Encargos {
       this.esperanPrograma.delete(deQuienEs(q))
       void this.mirar()
     }
+  }
+
+  /** Lo que le falta instalar a la carpeta donde va a correr (T-443), dicho con cómo se arregla; null si nada. */
+  private async sinInstalarPara(q: Quien, orden: string, pideCarpeta: boolean): Promise<string | null> {
+    const d = await this.leer()
+    const copia = d.encargos.find((e) => e.id === q.encargo)?.copia
+    const enElProyecto = !copia || pideCarpeta || turnosDe(d, q).some((t) => t.que === 'carpeta')
+    const f = await sinInstalar(orden, enElProyecto ? q.proyecto : copia)
+    if (!f) return null
+    const despues = pideCarpeta
+      ? 'Pide la carpeta con `turno`, instálalo ahí, suéltala'
+      : 'Instálalo por la consola, sin `correr`,'
+    return (
+      `No entró en la fila: a ${enElProyecto ? 'la carpeta del proyecto' : 'tu copia'} le falta instalar «${f.herramienta}», ` +
+      `que usa la orden. ${despues} y vuelve a pedirla: en \`${f.carpeta}\`, corre \`${f.como}\`.`
+    )
   }
 
   /** Cómo va lo último que corrió. */

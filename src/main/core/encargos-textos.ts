@@ -402,10 +402,10 @@ export function textoDeFrentes(
     const p = programaDelTurno(d, t)
     const corre = p
       ? `, corre ${deAca ? `«${ordenCorta(p.orden)}» ` : ''}desde hace ${haceCuanto(p.nacio, ahora).replace('recién', 'un momento')} ` +
-        `(${cuando(p.nacio)})${p.avisado ? '. Puede estar colgado: ya se avisó' : ''}`
+        `(${cuando(p.nacio)})${p.avisado ? '. Puede estar colgado: ya se avisó' : t.alargada ? '. Entró como corta y tarda más de lo que suele' : ''}`
       : ''
     partes.push(
-      `${QUE[t.que]}: ${deAca ? nombre(t.encargo) : 'un frente de otro proyecto'}` +
+      `${t.corta ? 'Las pruebas cortas, al lado de las largas' : QUE[t.que]}: ${deAca ? nombre(t.encargo) : 'un frente de otro proyecto'}` +
         `${t.paso === 'dando' ? ', se está preparando' : p ? corre : t.paso === 'retenido' ? ', sin nadie trabajando' : ''}.`,
     )
   }
