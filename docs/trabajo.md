@@ -2518,3 +2518,7 @@ E-189 vio el 2027-01-01 que «si Iridium se cierra a la mitad de un turno, al vo
 ## T-466 — Ver lo escrito si la PC ganó
 Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-338
 Encontrado al comprobar T-338. En el celular, si mientras escribes una respuesta la pregunta queda contestada en la PC, la pantalla no lo dice. Al tocar Enviar no se pisa nada y la Bandeja avisa «Ya la contestaste en la PC: quedó lo de la PC», pero esa fila no se puede tocar: lo que escribiste vuelve a verse recién después de «Descartar», y nada lo cuenta. Propuesta: que la pregunta abierta diga que ya está respondida y que esa fila se abra con lo escrito. De paso, con la Bandeja desplazada asoma un pedacito de su título sobre el encabezado (también en la 0.27.0).
+
+## T-467 — Las medidas, sin pruebas ajenas al lado
+Estado: nueva · Idea: IA · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-194
+Una medida pedida con `sola: true` solo frena lo que pasa por `correr`. Si otra IA corre pruebas o arma la app por su cuenta, la medida sale más lenta y nadie se entera. En las medidas de T-443 pasó el 26 % y el 8 % del tiempo de dos corridas. Opciones: que Iridium avise en el resultado cuánto tiempo hubo algo por fuera, o que se lo diga a quien lo corre.
