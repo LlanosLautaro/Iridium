@@ -3,7 +3,6 @@
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { ARCHIVO_APK, CARPETA_APK } from '../core/apk-proyecto'
-import { RUTA_BIBLIOTECA_EN_REPO } from '../core/biblioteca'
 import { type ArchivosControl, type Aviso, correrControl, tieneFramework } from '../core/control'
 import { imagenesDePregunta } from '../core/control/preguntas'
 import type { ArchivoLeido } from '../core/control/tipos'
@@ -78,7 +77,6 @@ export async function leerArchivosControl(ruta: string): Promise<ArchivosControl
     diseno: await leerArchivosDiseno(ruta),
     novedades: await textoSiExiste(join(ruta, ...RUTA_NOVEDADES_EN_REPO.split('/'))),
     ficha: await textoSiExiste(join(ruta, '.proyecto.json')),
-    biblioteca: await leerBiblioteca(ruta),
     plugins: (await leerFichas(ruta)).map((f) => ({
       carpeta: f.carpeta,
       texto: f.texto,
@@ -130,29 +128,6 @@ async function leerCarpetaApk(ruta: string): Promise<NonNullable<ArchivosControl
     return null
   }
   return { texto: await textoSiExiste(join(carpeta, ARCHIVO_APK)), archivos: nombres }
-}
-
-/** La biblioteca de Iridium, si el proyecto la trae (solo el repo de Iridium, D-228); null en los demás. */
-async function leerBiblioteca(ruta: string): Promise<NonNullable<ArchivosControl['biblioteca']> | null> {
-  const carpeta = join(ruta, ...RUTA_BIBLIOTECA_EN_REPO.split('/'))
-  const entradasLeidas = await documentos(carpeta, carpeta)
-  if (entradasLeidas.length === 0) return null
-  return { entradas: entradasLeidas, archivos: await otrosArchivos(carpeta, carpeta) }
-}
-
-/** Los archivos que no son `.md` (los `.css` de un catálogo), con la ruta relativa a `raiz` y `/`. */
-async function otrosArchivos(raiz: string, carpeta: string): Promise<{ ruta: string; texto: string }[]> {
-  const r: { ruta: string; texto: string }[] = []
-  for (const e of await entradas(carpeta)) {
-    const completa = join(carpeta, e.name)
-    if (e.isDirectory()) r.push(...(await otrosArchivos(raiz, completa)))
-    else if (e.isFile() && !e.name.toLowerCase().endsWith('.md'))
-      r.push({
-        ruta: relative(raiz, completa).replaceAll('\\', '/'),
-        texto: (await textoSiExiste(completa)) ?? '',
-      })
-  }
-  return r
 }
 
 /**

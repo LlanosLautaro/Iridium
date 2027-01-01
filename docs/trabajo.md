@@ -2060,7 +2060,7 @@ Tendría que cubrir: 1) qué pasa en cada instante, del gatillo al golpe: retroc
 Hecho el 2026-12-27: está en Biblioteca › Juegos, «Que un tiro o un golpe se sienta al pegar». Cubre los nueve temas; de cuchillo y hacha hay pocas fuentes, y lo dice. Trae un medidor que le muestra a la IA un tiro cuadro por cuadro, para corregir lo que llega tarde o tapa el blanco antes de pedirte que lo pruebes.
 
 ## T-372 — Una biblioteca aparte, editable y para publicar
-Estado: en curso · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Estado: hecho · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Idea del usuario. Hoy la biblioteca viene dentro de Iridium: un proyecto puede leerla, pero para sumar o corregir algo hay que dejar un pedido y esperar una versión nueva. Lo que investiga un proyecto y serviría a todos queda guardado solo en ese proyecto.
 Lo que pide: 1) evaluar si conviene que la biblioteca viva afuera de Iridium, para actualizarla sin actualizar la app (lo planteó como pregunta: que se le muestren las opciones); 2) que desde cualquier proyecto se pueda sumar o corregir una entrada; 3) poder publicar su biblioteca y que se actualice, junto con las releases, con algo sencillo como un zip.
 A tener en cuenta al evaluarlo: dos proyectos que editan la misma entrada a la vez; poder volver a la versión anterior; que una actualización no pise lo que él cambió; y que nada privado (nombres de proyectos, rutas) salga en lo que se publica.
@@ -2076,6 +2076,8 @@ El 2026-12-30 (PL-I29, E-112) la sección muestra los cambios y las versiones de
 El mismo día (PL-I30, E-113) quedó Publicar: con tu clic la biblioteca sale a internet y las demás copias se ponen al día solas. Falta tu primer Publicar (Q-592) y, después, sacar del repositorio las entradas que trae la app.
 Tu primer Publicar, hecho el 2026-12-30 (Q-592), también en tu otra PC. Queda sacar del repositorio las entradas que trae la app.
 El 2026-12-31 (PL-I32, E-167) se vio que en GitHub la Biblioteca no está, así que las entradas no se sacaron: espera que publiques (Q-595). Todo lo que estaba solo en el repositorio ya está en tu Biblioteca.
+El mismo día publicaste (Q-595) y las entradas salieron del repositorio (PL-I34, E-184): Iridium se arma con lo último que publicaste.
+Hecho el 2026-12-31: la Biblioteca vive en su propia carpeta, aparte de Iridium. Las IA de cualquier proyecto la editan, ves cada cambio y vuelves atrás, y con Publicar llega a tus otras PC. Informe: `evidencia/E-184.md`.
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
 Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
@@ -2467,3 +2469,7 @@ El 2026-12-31 a las 18:20:11 el proceso principal se cayó por falta de memoria 
 ## T-459 — Que las IA no llenen el disco C
 Estado: pendiente · Fecha: 2026-12-31 · Origen: T-407 · Tamaño: mediano
 El 2026-12-31 el usuario avisó que C se llenaba: 22 GB libres de 446. Temp tenía 43,5 GB en 6827 entradas, 38,7 sin cambios hace más de un día: capturas y copias que dejan las IA y sus evaluadores (`dxjuego` 9,7, `luz_*` unos 17, 686 `playwright-artifacts`). La papelera está bien: 191 GB aparentes, unos 19 reales por los enlaces. Las copias en paralelo no tienen tope: 25,3 GB las de un juego (21,5 una sola) y 11,1 reales las de Iridium. Falta: que cada conversación tenga su carpeta temporal y Iridium la borre al terminar, que avise cuando quede poco lugar y diga qué ocupa, y ver si copias y papelera pueden ir en el disco del proyecto (los enlaces piden que estén en el mismo).
+
+## T-460 — Un Enter rápido al mencionar envía el mensaje
+Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-31 · Origen: T-318
+Con un estilo en grande y el teclado, «Mencionar en el chat» lleva el cursor al cuadro de escribir y enseguida lo devuelve al botón. Si en ese instante llega otro Enter, el chat envía lo citado, y nada debería enviarse solo (D-196). Lo mostró `tests/e2e/t318-mencionar-estilos.spec.ts` («con el teclado») el 2026-12-31: falló 1 de 8 veces, con la cita ya enviada en la conversación. Arreglo posible: que citar con el teclado no lleve el cursor al cuadro (`Mencionar.tsx` y el efecto de las citas en `Conversacion.tsx`), en vez de llevarlo y traerlo. Se comprueba con esa prueba repetida.

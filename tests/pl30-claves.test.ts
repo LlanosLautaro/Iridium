@@ -1,15 +1,11 @@
 // Más formas de escribir una clave, y la duda al publicar (PL-I30, E-113; `src/main/core/claves.ts`). Todas inventadas.
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loPrivado, reglasPrivadas } from '../src/main/core/biblioteca-guardar'
 
-const RAIZ = join(__dirname, '..', 'recursos', 'biblioteca')
-const TEXTOS = readdirSync(RAIZ, { recursive: true, withFileTypes: true })
-  .filter((e) => e.isFile() && /\.(?:md|css|py)$/.test(e.name))
-  .map((e) => ({ ruta: join(e.parentPath, e.name), texto: readFileSync(join(e.parentPath, e.name), 'utf8') }))
-/** Como en la app: con las palabras que ya usa la biblioteca que trae. */
-const COMUNES = TEXTOS.map((x) => x.texto).join('\n')
+/** Como en la app: con las palabras que ya dice lo publicado. Son las de las entradas del 2026-12-31 que usan estos casos. */
+const COMUNES = readFileSync(join(__dirname, 'muestras', 'palabras-publicadas.txt'), 'utf8')
 const reglas = reglasPrivadas({ proyectos: [] }, COMUNES)
 const sinPalabras = reglasPrivadas({ proyectos: [] }, '')
 const enDuda = reglasPrivadas({ proyectos: [] }, COMUNES, { enDuda: true })
@@ -1462,9 +1458,6 @@ describe('la duda, al publicar', () => {
       expect(esClave(t)).toBe(false)
       expect(esClave(t, enDuda)).toBe(true)
     })
-  it('las entradas que trae la app no frenan', () => {
-    expect(TEXTOS.filter((x) => esClave(x.texto, enDuda)).map((x) => x.ruta)).toEqual([])
-  })
   it('un texto largo no la traba', () => {
     const desde = Date.now()
     for (const t of [
