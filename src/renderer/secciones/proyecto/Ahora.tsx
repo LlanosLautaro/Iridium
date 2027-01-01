@@ -188,8 +188,8 @@ type Conducir = (orden: OrdenDeCola, quedo: string) => void
 
 /** Entre quiénes de su lista se puede mover un encargo: sin uno, ya está en esa punta. */
 interface Vecinos {
-  antes?: EncargoVisto
-  despues?: EncargoVisto
+  antes?: EncargoVisto | undefined
+  despues?: EncargoVisto | undefined
 }
 function vecinosDe(lista: readonly (EncargoVisto | undefined)[], e: EncargoVisto): Vecinos | undefined {
   if (!e.ordena) return undefined
@@ -390,7 +390,7 @@ function Detenida({ x, conducir }: { x: DetenidaVista; conducir: Conducir }) {
   const hace = haceCuanto(x.desde, Date.now()).replace('recién', 'un momento')
   const deVersion = x.quien === 'version'
   return (
-    <div className="recuadro detenida">
+    <div className="recuadro cola-detenida">
       <Icono nombre="pausa" />
       <div className="cuerpo-recuadro">
         <strong>
@@ -640,7 +640,7 @@ export function VistaAhora({
         <Detenida key={x.quien} x={x} conducir={conducir} />
       ))}
       {sueltos.length > 1 && (
-        <div className="recuadro detenida">
+        <div className="recuadro cola-detenida">
           <Icono nombre="pausa" />
           <div className="cuerpo-recuadro">
             <strong>La IA del proyecto detuvo {sueltos.length} encargos</strong>

@@ -337,7 +337,7 @@ function filasDe(a: AhoraEncargos, suyos: readonly { e: EncargoVisto; estado: En
       return { p, ...x }
     })
     // La fila y las marcas llegan por separado: por un momento una puede ir adelante de la otra.
-    for (const x of faltan.values())
+    for (const x of [...faltan.values()].sort((b, c) => b.estado.lugar - c.estado.lugar))
       renglones.push({
         p: { lugar: x.estado.lugar, quien: 'encargo', id: x.e.id, titulo: x.e.titulo, desde: x.e.desde },
         ...x,

@@ -318,7 +318,7 @@
   transform: rotate(180deg);
 }
 /* Por qué está detenida la cola y cómo soltarla (E-213) */
-.recuadro.detenida {
+.cola-detenida {
   margin-bottom: var(--esp-5);
 }
 /* Las copias que Iridium borró solo de su papelera (T-407) */
