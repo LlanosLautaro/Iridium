@@ -47,6 +47,7 @@ const ENCARGO = {
     'e Iridium decide cuándo arranca, le da los turnos y junta lo hecho. Úsala cuando el usuario pide varias cosas de ' +
     'frentes distintos, una por cosa. La otra IA solo sabe lo que escribes aquí: pon todo lo que el usuario dijo, sin ' +
     'resumirlo. Si falta algo, dice qué y no lo deja. Lo que pase con ellos te llega con el próximo mensaje del usuario. ' +
+    'Si uno tuvo dos corridas seguidas con error, la próxima espera unos minutos a que decidas: «seguir» la deja correr. ' +
     'A uno en marcha le escribes con «escribir», lo cierras con «cerrar» si ya está junto, y con «ordenar» dices quién va primero. Uno que no empezó lo empiezas ya, a la ' +
     'fuerza, lo mandas a la cola o lo dejas para empezar a mano con «empezar» y `como`.',
   inputSchema: {
@@ -54,12 +55,16 @@ const ENCARGO = {
     properties: {
       accion: {
         type: 'string',
-        enum: ['dejar', 'cambiar', 'empezar', 'escribir', 'cerrar', 'ordenar', 'cancelar'],
+        enum: ['dejar', 'cambiar', 'empezar', 'escribir', 'seguir', 'cerrar', 'ordenar', 'cancelar'],
         description:
           'Sin ella, dejar. «cambiar» corrige lo que dice el encargo y no le llega a una IA que ya trabaja: para eso, ' +
-          '«escribir». «cerrar»: uno cuyo trabajo ya está en el proyecto y solo espera algo que ya no hace falta.',
+          '«escribir». «seguir»: que corra otra vez, aunque sus dos últimas corridas terminaran con error; si tiene que correr ' +
+          'otra cosa, «escribir» con `retirar`. «cerrar»: uno cuyo trabajo ya está en el proyecto y solo espera algo que ya no hace falta.',
       },
-      id: { type: 'string', description: 'Al cambiar, empezar, escribir, cerrar o cancelar: cuál, «E-3».' },
+      id: {
+        type: 'string',
+        description: 'Al cambiar, empezar, escribir, seguir, cerrar o cancelar: cuál, «E-3».',
+      },
       como: {
         type: 'string',
         enum: ['ya', 'cola', 'mano'],
@@ -207,7 +212,7 @@ const COLA = {
         type: 'string',
         enum: ['detener', 'seguir', 'version', 'tope', 'llenar'],
         description:
-          '«detener»: no se da ningún turno nuevo, ni se despierta ni se abre a nadie; con `encargos`, solo a esos. Te escribe ' +
+          '«detener»: no se da ningún turno nuevo, ni se despierta ni se abre a nadie, salvo la corrida que pidas tú con `correr`; con `encargos`, solo a esos. Te escribe ' +
           'cuando ya no corre nada. «seguir»: la suelta; con `encargos`, solo esos. «version»: detiene todos los proyectos, ' +
           'reinicia Iridium con la versión que está lista apenas no se corte nada, y la cola sigue sola; si no hay o no entra, ' +
           'se suelta y te lo dice. Termina tu respuesta: mientras respondes no se reinicia. «tope»: con cuántos encargos a ' +
@@ -274,7 +279,8 @@ const TURNO = {
         type: 'string',
         enum: ['pedir', 'soltar', 'cancelar', 'tomar'],
         description:
-          '«cancelar», solo un frente: retira lo que pidió y todavía espera, la carpeta o una orden de `correr`. ' +
+          '«cancelar»: retira lo que pidió un frente y todavía espera, la carpeta o una orden de `correr`; desde el chat del ' +
+          'proyecto, la corrida que dejó en la fila. ' +
           '«tomar», solo desde el chat del proyecto: la carpeta que quedó en manos de un encargo frenado, si el usuario ' +
           'lo pide.',
       },
@@ -296,7 +302,10 @@ const CORRER = {
   title: 'Correr el motor o las pruebas pesadas',
   description:
     'Lanza una orden que usa el motor del juego o unas pruebas pesadas, con su turno y sin ninguna ventana de consola. Se ' +
-    'corre en la carpeta del proyecto si la tienes; si no, en tu copia. Con `carpeta: true`, Iridium te da la carpeta solo ' +
+    'corre en la carpeta del proyecto si la tienes; si no, en tu copia. El chat del proyecto, sin la carpeta, puede pedir ' +
+    'unas pruebas (`con: pruebas`): entran en la fila como cualquiera y corren sobre una foto de lo último guardado en git, ' +
+    'sin frenar a los que juntan. La foto no tiene lo que falta guardar ni lo que git ignora, salvo `node_modules`. Con ' +
+    '`carpeta: true`, Iridium te da la carpeta solo ' +
     'para esa orden y la suelta al terminar. Si termina en unos segundos, contesta con lo que ' +
     'escribió; si no, dice que sigue: termina tu respuesta e Iridium te escribe cuando termine. Sin orden, dice cómo ' +
     'va la última. Si con «pruebas» pasa 20 minutos sin escribir nada, ni en su salida ni en un archivo de la carpeta ' +
