@@ -5,6 +5,7 @@ import { haceCuanto } from '../../compartido/encargos-vista'
 import {
   aMediasEnLaFila,
   type Borrador,
+  CORRIDA,
   type Condiciones,
   colaDetenida,
   corriendo,
@@ -67,7 +68,9 @@ export function loQueCorre(d: DatosEncargos, proyecto: string, s: Pick<Situacion
   return [
     ...suyos.filter((e) => s.respondiendo.has(e.id)).map((e) => `la IA de ${e.id}`),
     ...suyos.flatMap((e) => corriendo(d, quienEs(e)).map((p) => `«${p.orden}», de ${e.id}`)),
-    ...corriendo(d, { proyecto, encargo: 'chat' }).map((p) => `«${p.orden}», que lanzaste tú`),
+    ...['chat', CORRIDA].flatMap((encargo) =>
+      corriendo(d, { proyecto, encargo }).map((p) => `«${p.orden}», que lanzaste tú`),
+    ),
   ]
 }
 

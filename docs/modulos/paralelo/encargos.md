@@ -149,10 +149,10 @@ En el conector que ya tienen todas las conversaciones; Iridium sabe quién llama
 | Herramienta | Quién | Qué hace |
 |---|---|---|
 | `frentes_ver` | El chat del proyecto | Los encargos, qué espera cada uno y desde cuándo, sus corridas y cuántas fallaron, los turnos y los últimos resúmenes |
-| `encargo` | El chat del proyecto | Dejar, cambiar o cancelar uno; rechaza el incompleto y dice qué falta. En marcha (T-463): escribirle a su IA y, si se pide, sacar de la fila lo que esperaba; cerrar uno cuyo trabajo ya está en el proyecto; ordenar cuáles van primero, sin quitarle el lugar a otro proyecto. Uno que no empezó se empieza ya, va a la cola o queda para empezar a mano (T-441) |
+| `encargo` | El chat del proyecto | Dejar, cambiar o cancelar uno; rechaza el incompleto y dice qué falta. En marcha (T-463): escribirle a su IA y, si se pide, sacar de la fila lo que esperaba; cerrar uno cuyo trabajo ya está en el proyecto; ordenar cuáles van primero, sin quitarle el lugar a otro proyecto; dejar que siga corriendo uno con dos corridas con error (D-487). Uno que no empezó se empieza ya, va a la cola o queda para empezar a mano (T-441) |
 | `cola` | El chat del proyecto | Detener y soltar la cola o encargos sueltos, poner la versión nueva de Iridium, cambiar el tope y llenar la cola con la lista (T-441) |
 | `turno` | Los dos | Pedir o soltar la carpeta, sola o con el motor |
-| `correr` | Quien tiene el encargo o la carpeta | Lanzar un programa con el turno del motor o el de pruebas; con `carpeta: true`, el frente recibe la carpeta solo para esa orden y se suelta sola (D-432). Con `minutos`, cuánto puede tardar algo largo a propósito (D-462); con `sola`, mide sin nada al lado (D-486) |
+| `correr` | Quien tiene el encargo o la carpeta; el chat del proyecto sin ella, solo pruebas, sobre una foto de lo guardado en git (D-487) | Lanzar un programa con el turno del motor o el de pruebas; con `carpeta: true`, el frente recibe la carpeta solo para esa orden y se suelta sola (D-432). Con `minutos`, cuánto puede tardar algo largo a propósito (D-462); con `sola`, mide sin nada al lado (D-486) |
 | `encargo_cerrar` | El frente | Qué quedó, el informe del evaluador o por qué no lleva, lo corregido sin volver a mirar, lo que no anduvo, lo que falta y lo que le toca al chat del proyecto (D-423) |
 
 Las notas entre frentes y pausar uno llegan con la etapa 4.
@@ -273,6 +273,20 @@ Las reglas están en `core/encargos.ts`; lo que se lee y se dice, en `core/cola.
 **El registro** (`registroFila`) suma, por día y por encargo, las esperas, su tiempo y las de más de una hora, con los topes que hubo. Se cierra al recibir el turno y queda 30 días.
 
 **La lista de repartir** (PA-I21) entra por `cola` › `llenar`, con los mismos motivos que la lista. Repartir sola puede usar `dejarEnLaCola` tal como está.
+
+### T-463, segunda parte — Que nada se estanque sin aviso (2027-01-01, D-487)
+Cuándo se avisa está en `core/director.ts` › `estancados`; el límite y la corrida del chat, en `core/encargos.ts`; lo que se lee, en `core/encargos-textos.ts` › `detalleDeEstancado`.
+
+**Estancado** es el que espera el mismo turno hace más de una hora (desde `pidio`, no desde el lugar que conserva) o el que lleva dos corridas seguidas con error. Lo que ya se dijo queda en el encargo (`dicho`), así que reabrir no lo repite. Estos avisos despiertan enseguida y no tocan la cuenta de D-416.
+
+**El límite** son las `fallas` del encargo y `decide`, desde cuándo espera lo que quiere correr. Mientras no pasen 10 minutos, `trabaDelPedido` lo frena y el turno lo usa otro. Retirarlo y pedirlo otra vez no reinicia el plazo. Borran las fallas una corrida bien, `seguir`, un mensaje del Director o del usuario, y la corrida que sigue sola al vencer. Una corrida sin código (colgada, cerrada a mano) ni suma ni borra.
+
+**La corrida del chat** es otro dueño de turnos, `corrida`, aparte de `chat`: por eso el chat puede pedir y soltar la carpeta mientras la suya espera o corre. Solo pide pruebas.
+- La foto la hace `prepararCopia` (la de armar la app): un clon que comparte los objetos de git, con los `node_modules` enlazados. Una por proyecto, en `fotos/` de los datos de Iridium.
+- Se saca aparte, cuando le toca el turno, y mientras tanto las pruebas quedan guardadas para ella hasta 10 minutos. Si no sale, se hace de cero una vez; si tampoco, sale de la fila y se le cuenta al chat.
+- Con la cola detenida por el Director corre igual; con Frenar todo o una versión por entrar, espera.
+- No cuenta como carpeta ocupada, pero sí como algo trabajando al cerrar Iridium.
+- Cómo terminó va por `porContar`, con `corrida: true`. Si el chat ya lo leyó con `correr`, no se lo despierta.
 
 ## Riesgos
 - **Dos IA guardan en git a la vez en la misma carpeta** (el chat del proyecto y el frente con el turno): si git está ocupado, se reintenta, y cada una nombra sus archivos. Se prueba en PA-I17.
