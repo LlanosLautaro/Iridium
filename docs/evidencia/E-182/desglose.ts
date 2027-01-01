@@ -11,7 +11,10 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFi
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { type ElectronApplication, _electron as electron, type Page } from '@playwright/test'
+import type { ElectronApplication, Page } from '@playwright/test'
+import { alTerminar, conTope, electron } from '../../../tools/abiertas.ts'
+
+conTope(20)
 
 const parte = process.argv[2] ?? 'arranque'
 const salida = process.argv[3]
@@ -25,6 +28,13 @@ const mediana = (l: number[]) => [...l].sort((a, b) => a - b)[Math.floor(l.lengt
 
 // ── La carpeta de muestra: Alfa con todos los documentos de este repo, Beta con 80 preguntas y 38 más ──
 const base = mkdtempSync(join(tmpdir(), 'iridium-e163-'))
+const terminar = alTerminar(() => {
+  try {
+    rmSync(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
+  } catch {
+    console.error(`Quedó sin borrar: ${base}`)
+  }
+})
 const raiz = join(base, 'PROYECTOS')
 const datos = join(base, 'datos')
 mkdirSync(datos, { recursive: true })
@@ -87,11 +97,9 @@ const env = {
 } as Record<string, string>
 delete env.ELECTRON_RUN_AS_NODE
 
-let abierta: ElectronApplication | null = null
 async function abrir(): Promise<{ app: ElectronApplication; win: Page; ventana: number; grilla: number }> {
   const t0 = performance.now()
   const app = await electron.launch({ args: ['.'], env })
-  abierta = app
   const win = await app.firstWindow()
   await win.waitForSelector('#raiz > *, #root > *')
   const ventana = Math.round(performance.now() - t0)
@@ -490,11 +498,6 @@ try {
   console.error(resultado.error)
   process.exitCode = 1
 } finally {
-  await abierta?.close().catch(() => {})
+  await terminar()
   if (salida) writeFileSync(salida, `${JSON.stringify(resultado, null, 1)}\n`)
-  try {
-    rmSync(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
-  } catch {
-    console.error(`Quedó sin borrar: ${base}`)
-  }
 }
