@@ -385,6 +385,7 @@
 | D-469 | 2026-12-31 | Frentes | 10 (T-431) | Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma | vigente |
 | D-471 | 2026-12-31 | Preguntas | PR-I10 | Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden | vigente |
 | D-472 | 2026-12-31 | Pulido | 10 (T-422) | Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito | vigente |
+| D-473 | 2026-12-31 | En paralelo | 10 (E-185) | Un juntado frenado más de 10 minutos se avisa, y Iridium no lo resuelve por su cuenta | vigente |
 | D-477 | 2026-12-31 | En paralelo | 10 (T-441) | El Director manda sobre la cola: empieza ya, ordena y pone condiciones | vigente |
 | D-478 | 2026-12-31 | En paralelo | 10 (T-441) | Con tres encargos en la fila, no se abre otro | vigente |
 | D-479 | 2026-12-31 | Mapa | 10 (T-440) | Los que están en la fila van en un solo botón del chat | vigente |
@@ -8467,6 +8468,25 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Se hace en T-422, sobre la pieza única de los cuadros (T-421), en la tanda 6 de la auditoría. Con Q-598 (opción A) van las seis tandas, una detrás de otra.
 
+## D-473 — Un juntado frenado más de 10 minutos se avisa, y Iridium no lo resuelve por su cuenta
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10 (E-185)
+- **Estado:** vigente
+
+**Contexto:** Un cambio sin guardar en git frenó hora y media la entrega de dos encargos terminados, y solo quedó en el registro. El usuario pidió que no vuelva a suceder.
+
+**Opciones consideradas:**
+1. Avisar en el primer intento que falla: molesta con esperas que se resuelven solas en un minuto
+2. Que Iridium guarde o aparte lo suelto: puede tapar o mezclar algo del usuario o de otra IA
+3. Avisar a los 10 minutos si nadie trabaja en la carpeta, y dejar que lo resuelva quien sabe de quién es (elegida)
+
+**Decisión:** Cuenta desde el primer juntado que no se pudo hacer, y se guarda en la copia (`copias.json`), así reabrir Iridium no lo pone en cero. A los 10 minutos, si nadie trabaja en la carpeta del proyecto, se avisa en Windows y en el celular: una vez, cada 2 horas mientras siga y otra al reabrir. Los que frena lo mismo salen en un solo aviso, con cuántos encargos espera detrás. Vale para cambios sin guardar, otra rama y cualquier falla de git, con encargo o sin él. Iridium mira de nuevo en cada vuelta: al resolverse se va el freno y se junta enseguida.
+
+**Motivo:** La causa puede ser cualquiera, así que lo que decide es el tiempo y no una lista de causas conocidas. Con alguien en la carpeta, lo suelto suele ser lo que está haciendo.
+
+**Consecuencias:** Usa el mismo camino y los mismos tiempos que el aviso de la papelera (D-467). Un choque entre lo del frente y lo del proyecto no entra acá: ya tiene su aviso y lo resuelve la IA. Con la cola frenada por el usuario no se avisa de los encargos. La respuesta de anotar_pregunta, anotar_trabajo y anotar_decision le pide a la IA guardar ese archivo en git en el mismo turno.
 ## D-477 — El Director manda sobre la cola: empieza ya, ordena y pone condiciones
 
 - **Fecha:** 2026-12-31

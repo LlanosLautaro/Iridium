@@ -2382,6 +2382,14 @@ El turno del motor y el de las pruebas pesadas van por separado, así que una me
 ## T-435 — Un pedido anotado no frena los encargos
 Estado: en curso · Frente: Ideas · Fecha: 2026-12-31 · Origen: E-181
 Lo que Iridium escribe en docs/trabajo.md (un pedido, una idea tuya, aprobar, rechazar, comentar) quedaba sin guardar en git y frenaba los encargos ya terminados. Se guarda solo, y si un juntado espera por cambios sin guardar, el motivo nombra el archivo.
+## T-436 — Avisar cuando un juntado queda frenado
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-31
+El 2026-12-31 un cambio sin guardar en git frenó hora y media la entrega de dos encargos terminados y solo quedó en el registro. Si un frente lleva más de 10 minutos sin poder juntarse por algo que no se resuelve solo, y nadie trabaja en la carpeta, Iridium avisa en Windows y en el celular, y se ve frenado en Frentes (E-185).
+Hecho el 2026-12-31: si un frente lleva más de 10 minutos sin poder juntarse y nadie trabaja en la carpeta, sale un aviso en Windows y en el celular con el porqué, el archivo y cuántos encargos frena. Se repite cada 2 horas y al reabrir Iridium, y se va al resolverse. Mientras tanto se ve frenado en Frentes. Al anotar algo, la IA recibe el recordatorio de guardarlo en git. Llega con la próxima versión. Informe: `evidencia/T-436.md`.
+
+## T-456 — El panel del frente dice qué lo frena
+Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-436
+En un proyecto que no trabaja por encargos, un frente frenado dice «Frenado: no se puede juntar» en la lista, pero el porqué y el archivo salen solo al pasar el mouse. Al abrir el frente podrían leerse en su panel, como en Frentes › Ahora. Lo vio el evaluador de T-436 (`evidencia/T-436.md`).
 
 ## T-451 — Cortar un programa podría llevarse uno ajeno
 Estado: nueva · Idea: IA · Fecha: 2026-12-31 · Origen: T-432
@@ -2458,3 +2466,7 @@ Mirado el 2026-12-31 a las 18:27: Iridium escucha en 127.0.0.1:47321 desde que s
 ## T-455 — Iridium se cierra solo por falta de memoria
 Estado: pendiente · Frente: Revisión de la app · Fecha: 2026-12-31
 El 2026-12-31 a las 18:20:11 el proceso principal se cayó por falta de memoria de JavaScript («MarkCompactCollector: young object promotion failed», volcado 7ba401c6), con cinco frentes trabajando. La misma falla está en el volcado del 2026-12-27 a las 13:54 (0ea7922c). En los dos, 1,3 a 1,4 GB eran objetos grandes, de 1,7 a 1,9 GB usados. Falta encontrar qué los llena.
+
+## T-459 — Que las IA no llenen el disco C
+Estado: pendiente · Fecha: 2026-12-31 · Origen: T-407 · Tamaño: mediano
+El 2026-12-31 el usuario avisó que C se llenaba: 22 GB libres de 446. Temp tenía 43,5 GB en 6827 entradas, 38,7 sin cambios hace más de un día: capturas y copias que dejan las IA y sus evaluadores (`dxjuego` 9,7, `luz_*` unos 17, 686 `playwright-artifacts`). La papelera está bien: 191 GB aparentes, unos 19 reales por los enlaces. Las copias en paralelo no tienen tope: 25,3 GB las de un juego (21,5 una sola) y 11,1 reales las de Iridium. Falta: que cada conversación tenga su carpeta temporal y Iridium la borre al terminar, que avise cuando quede poco lugar y diga qué ocupa, y ver si copias y papelera pueden ir en el disco del proyecto (los enlaces piden que estén en el mismo).

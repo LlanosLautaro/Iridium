@@ -574,6 +574,38 @@ export async function sinJuntarDe(c: Copia): Promise<number> {
   return Number((await texto(c.proyecto, ['rev-list', '--count', `${c.base}..${c.rama}`])) ?? '0')
 }
 
+/**
+ * Lo que ahora mismo no deja juntar una copia y no se resuelve solo (E-185), en el orden de `juntar`: cambios sin guardar
+ * en lo que se trae, en la copia o en el proyecto, u otra rama. Null si no es nada de eso. Solo mira.
+ */
+export async function queFrena(
+  c: Copia,
+): Promise<{ tipo: 'copia' | 'proyecto' | 'rama'; motivo: string; archivos: string[] } | null> {
+  const sueltosDe = async (carpeta: string, rango: string) => {
+    const [sucios, trae] = await Promise.all([
+      sinGuardar(carpeta),
+      texto(carpeta, ['diff', '--name-only', '--no-renames', rango]),
+    ])
+    const suyos = new Set((trae ?? '').split(/\r?\n/).map((r) => r.toLowerCase()))
+    return (sucios ?? []).filter((r) => suyos.has(r.toLowerCase()))
+  }
+  const enLaCopia = await sueltosDe(c.carpeta, `${c.rama}...${c.base}`)
+  if (enLaCopia.length)
+    return { tipo: 'copia', motivo: 'La copia tiene cambios sin guardar', archivos: enLaCopia }
+  const rama = await texto(c.proyecto, ['branch', '--show-current'])
+  if (rama === null) return null
+  if (rama !== c.base)
+    return {
+      tipo: 'rama',
+      motivo: `El proyecto está en la rama ${rama || '(ninguna)'}, no en ${c.base}`,
+      archivos: [],
+    }
+  const enElProyecto = await sueltosDe(c.proyecto, `${c.base}...${c.rama}`)
+  return enElProyecto.length
+    ? { tipo: 'proyecto', motivo: 'El proyecto tiene cambios sin guardar', archivos: enElProyecto }
+    : null
+}
+
 /** Guarda en git todo lo que quedó suelto en la copia, para no perder lo de un encargo que se cancela. */
 export async function guardarLoSuelto(c: Copia, mensaje: string): Promise<void> {
   if (!(await sinGuardar(c.carpeta))?.length) return

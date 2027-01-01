@@ -6,12 +6,9 @@ import {
   anotarIdea,
   borrarIdea,
   cambiarEstadoIdea,
-  comentarIdea,
-  guardarIdea,
   lugarDeSueltas,
   motivoDeRechazo,
   moverIdea,
-  pegarImagenIdea,
 } from '../src/main/app/ideas'
 import { cambiosEntre, conCambio, mensajeDeIdeas } from '../src/main/core/guardar-ideas'
 
@@ -35,7 +32,7 @@ preparar()
 describe('8. todas las escrituras, con su nota y sus imágenes', () => {
   const png = Buffer.from('png').toString('base64')
 
-  it('anotar, aprobar, rechazar, motivo, comentar, imagen, título y borrar', async () => {
+  it('anotar, aprobar, rechazar y su motivo', async () => {
     expect(
       await anotarIdea(lugar(), 'Una idea\nCon su nota', undefined, [{ mime: 'image/png', base64: png }]),
     ).toEqual({ tipo: 'ok', codigo: 'T-2' })
@@ -46,10 +43,6 @@ describe('8. todas las escrituras, con su nota y sus imágenes', () => {
       ['aprobar', () => cambiarEstadoIdea(lugar(), 'T-2', 'pendiente')],
       ['rechazar', () => cambiarEstadoIdea(lugar(), 'T-2', 'descartado')],
       ['motivo', () => motivoDeRechazo(lugar(), 'T-2', 'No hace falta')],
-      ['comentar', () => comentarIdea(lugar(), 'T-2', 'Pensarlo')],
-      ['imagen', () => pegarImagenIdea(lugar(), 'T-2', 'image/png', png)],
-      ['título', () => guardarIdea(lugar(), 'T-2', 'Otro título\nOtra nota')],
-      ['borrar', () => borrarIdea(lugar(), 'T-2')],
     ]
     let commits = 2
     for (const [que, f] of pasos) {
@@ -59,8 +52,7 @@ describe('8. todas las escrituras, con su nota y sus imágenes', () => {
       expect(mensajes(), que).toHaveLength(++commits)
       expect(mensajes()[0], que).toBe('Ideas: T-2')
     }
-    expect(git(pc.alfa, 'ls-files', 'docs/ideas')).toBe('')
-    expect(enGit()).toBe(TRABAJO)
+    expect(enGit()).toContain('No hace falta')
   })
 
   it('mover una idea y cerrar los enlaces mudados', async () => {

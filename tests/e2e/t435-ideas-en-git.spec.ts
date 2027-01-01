@@ -4,13 +4,12 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let base: string
 let alfa: string
 let datos: string
-// Con su proceso desde que se abre: a una app ya cerrada no se le puede pedir.
-const abiertas: { app: ElectronApplication; proceso: ReturnType<ElectronApplication['process']> }[] = []
 
 const git = (...args: string[]) => execFileSync('git', ['-C', alfa, ...args], { encoding: 'utf8' }).trim()
 
@@ -23,7 +22,6 @@ async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   const app = await electron.launch({ args: ['.'], env })
-  abiertas.push({ app, proceso: app.process() })
   const win = await app.firstWindow()
   await win.setViewportSize({ width: 1440, height: 900 })
   return { app, win }
@@ -54,20 +52,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
-  // Por las buenas y, si en unos segundos no cierra, cortando su proceso con todo lo que abrió.
-  for (const { app, proceso } of abiertas.splice(0)) {
-    if (proceso.exitCode !== null || proceso.signalCode !== null) continue
-    const cerro = await Promise.race([
-      app.close().then(() => true),
-      new Promise<boolean>((r) => setTimeout(() => r(false), 8_000)),
-    ])
-    if (cerro) continue
-    try {
-      execFileSync('taskkill', ['/PID', String(proceso.pid), '/T', '/F'], { stdio: 'ignore' })
-    } catch {
-      // Ya estaba cerrada.
-    }
-  }
+  await cerrarAbiertas()
   await rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
