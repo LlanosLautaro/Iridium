@@ -12,11 +12,11 @@ import {
   detenerCola,
   empezo,
   escribirEncargos,
+  filaComoSeDa,
   leerEncargos,
   moverEnLaFila,
   ordenarFila,
   ordenDeLaCola,
-  pedidos,
   pedir,
   ponerArranque,
   ponerFrenada,
@@ -125,7 +125,7 @@ function tres() {
 }
 const ver = (d: DatosEncargos, s = situacion()) => verAhora(d, ALFA, s, s.ahora as number)
 const enCola = (d: DatosEncargos) => ordenDeLaCola(d).map((e) => e.id)
-const esperan = (d: DatosEncargos) => pedidos(d).map((p) => p.quien.encargo)
+const esperan = (d: DatosEncargos) => filaComoSeDa(d).map((p) => p.quien.encargo)
 const mover = (d: DatosEncargos, id: string, donde: 'antes' | 'despues', de: string) =>
   bien(moverEnLaFila(d, ALFA, id, donde, de))
 
@@ -159,7 +159,28 @@ describe('cambiar el lugar de uno', () => {
     expect(sigue(d)).toEqual([['d', undefined]])
     d = corre(enFila(cola('a', 'b'), 'E-1', 0), 'E-1')
     d = bien(pedir(d, { proyecto: ALFA, encargo: CORRIDA }, ['pruebas'], T + MIN, 'todo.bat'))
+    // Uno detenido no es el que sigue.
+    expect(sigue(bien(detenerCola(tres(), ALFA, ['E-2'], 'falta un dato', T)))).toEqual([['c', undefined]])
     expect(sigue(enFila(d, 'E-2', 2))).toEqual([[null, true]])
+  })
+
+  it('el orden que se ve es el que se reparte, también con una corrida del chat en el medio', () => {
+    let d = corre(enFila(cola('a', 'b', 'c'), 'E-1', 0), 'E-1')
+    d = enFila(d, 'E-2', 1)
+    d = bien(pedir(d, { proyecto: ALFA, encargo: CORRIDA }, ['pruebas'], T + 2 * MIN, 'todo.bat'))
+    d = mover(enFila(d, 'E-3', 3), 'E-3', 'antes', 'E-2')
+    const seVe = ver(d).filas.pruebas.map((p) => p.id ?? CORRIDA)
+    expect(seVe).toEqual(['E-3', 'E-2', CORRIDA])
+    const corrieron: string[] = []
+    while (corrieron.length < 3) {
+      // Termina lo que corría y se lanza lo que elija el reparto.
+      const libre = { ...d, turnos: [], programas: [] }
+      const paso = queToca(libre, situacion()).find((p) => p.que === 'lanzar')
+      if (paso?.que !== 'lanzar') throw new Error('no se lanzó nada')
+      corrieron.push(paso.quien.encargo)
+      d = corre(libre, paso.quien.encargo)
+    }
+    expect(corrieron).toEqual(seVe)
   })
 
   it('solo nombra los que hacen falta: los demás siguen por orden de llegada', () => {
@@ -183,13 +204,13 @@ describe('cambiar el lugar de uno', () => {
     expect(enCola(bien(ordenarFila(d, ALFA, [])))).toEqual(['E-3', 'E-4'])
   })
 
-  it('no le saca el lugar a otro proyecto ni mueve la corrida del chat ni lo que abrió un mensaje tuyo', () => {
+  it('no mueve lo de otro proyecto, la corrida del chat ni lo que abrió un mensaje tuyo', () => {
     let d = dejarUno(dejarUno(cola('a', 'b'), 'x', { proyecto: BETA }), 'tuyo', {}, true)
     d = enFila(d, 'E-1', 1, ['carpeta', 'motor'])
     d = enFila(d, 'E-3', 2, ['carpeta', 'motor'])
     d = bien(pedir(d, { proyecto: ALFA, encargo: CORRIDA }, ['pruebas'], T + 3 * MIN, 'todo.bat'))
     d = enFila(d, 'E-2', 4, ['carpeta', 'motor'])
-    expect(esperan(mover(d, 'E-2', 'antes', 'E-1'))).toEqual(['E-2', 'E-3', CORRIDA, 'E-1'])
+    expect(esperan(mover(d, 'E-2', 'antes', 'E-1'))).toEqual(['E-2', 'E-1', 'E-3', CORRIDA])
     expect(falta(moverEnLaFila(d, ALFA, 'E-4', 'antes', 'E-1'))).toContain('ya no está en esa lista')
     expect(falta(moverEnLaFila(d, ALFA, 'E-3', 'antes', 'E-1'))).toContain('ya no está')
   })
@@ -335,10 +356,16 @@ describe('un frente abierto a mano, sin encargo', () => {
     ...mas,
   })
   it('sale mientras su IA responde; el de un encargo, el chat y los de otro proyecto, no', () => {
-    const a = ver(enFila(cola('a'), 'E-1', 1))
-    const mano = (...fs: FichaSesion[]) =>
-      abiertasAMano(a, iasEnMarcha(fs, []), ALFA).map((x) => [x.ruta, x.estado.e])
+    const a = ver(enFila(cola('a', 'b'), 'E-1', 1))
     const suya = 'D:\\a-mano'
+    const copias = [
+      { carpeta: suya, frente: 'mapa' },
+      { carpeta: 'D:\\E-1', frente: 'a', deEncargo: true },
+      { carpeta: 'D:\\E-2', frente: 'b', deEncargo: true },
+      { carpeta: 'D:\\vieja', frente: 'ya-cerro', deEncargo: true },
+    ]
+    const mano = (...fs: FichaSesion[]) =>
+      abiertasAMano(a, iasEnMarcha(fs, []), ALFA, copias).map((x) => [x.ruta, x.estado.e])
     expect(
       mano(
         ficha(suya, { frente: 'mapa' }),
@@ -348,6 +375,10 @@ describe('un frente abierto a mano, sin encargo', () => {
       ),
     ).toEqual([[suya, 'trabaja']])
     expect(mano(ficha(suya, { estado: 'terminada' }))).toEqual([])
+    // E-2 arranca: su IA ya se ve y el encargo todavía no dice cuál es su copia.
+    expect(mano(ficha('D:\\E-2'))).toEqual([])
+    // Le escribiste a uno cuyo encargo ya cerró.
+    expect(mano(ficha('D:\\vieja'))).toEqual([['D:\\vieja', 'trabaja']])
     expect(mano(ficha(suya, { estado: 'terminada', fondo: ['Pruebas'] }))).toEqual([[suya, 'programa']])
   })
 })

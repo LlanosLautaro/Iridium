@@ -1413,22 +1413,42 @@ export const paraRetomar = (e: Encargo) =>
   (e.estado === 'cola' && e.cortado === true) ||
   (e.estado === 'frenado' && e.frenadoPor !== 'usuario' && e.frenos < MAXIMO_FRENOS)
 
-/** Todos los pedidos, por orden de llegada y con lo que ordenó el Director. */
-export function pedidos(d: DatosEncargos): { quien: Quien; pedido: Pedido }[] {
-  const todos = [
+type EnFila = { quien: Quien; pedido: Pedido }
+
+const porLlegada = (d: DatosEncargos): EnFila[] =>
+  [
     ...d.encargos.flatMap((e) => (e.pide ? [{ quien: quienEs(e), pedido: e.pide }] : [])),
     ...d.pedidosChat.map((p) => ({
       quien: { proyecto: p.proyecto, encargo: p.foto ? CORRIDA : 'chat' },
       pedido: p,
     })),
   ].sort((a, b) => a.pedido.desde - b.pedido.desde)
-  return conPrioridad(todos, ({ quien }) => d.encargos.find((e) => e.id === quien.encargo))
+
+const ordenados = (d: DatosEncargos, xs: readonly EnFila[]): EnFila[] =>
+  conPrioridad(xs, ({ quien }) => d.encargos.find((e) => e.id === quien.encargo))
+
+/** Todos los pedidos, por orden de llegada y con lo que ordenó el Director: cómo los mira cada vuelta del reparto. */
+export const pedidos = (d: DatosEncargos): EnFila[] => ordenados(d, porLlegada(d))
+
+/**
+ * Los mismos, en el orden en que les va a tocar (E-213): al recibir uno su turno, los que quedan se vuelven a acomodar, y
+ * uno del proyecto puede quedar antes que la corrida del chat que se veía primero. Es el orden que se muestra.
+ */
+export function filaComoSeDa(d: DatosEncargos): EnFila[] {
+  let quedan = porLlegada(d)
+  const fila: EnFila[] = []
+  while (quedan.length) {
+    const sigue = ordenados(d, quedan)[0] as EnFila
+    fila.push(sigue)
+    quedan = quedan.filter((x) => x !== sigue)
+  }
+  return fila
 }
 
 /** Su lugar en la fila y de qué turno, contando en la del motor los de otros proyectos; null si no espera ninguno. */
 export function lugarEnLaFila(d: DatosEncargos, e: Encargo): { lugar: number; que: Recurso } | null {
   const tiene = (q: Quien, r: Recurso) => turnosDe(d, q).some((t) => t.que === r)
-  const fila = pedidos(d)
+  const fila = filaComoSeDa(d)
   const yo = fila.findIndex((x) => x.quien.encargo === e.id)
   if (!e.pide || yo < 0) return null
   const lugares = e.pide.turnos
@@ -2345,12 +2365,12 @@ export function moverEnLaFila(
   const nuevo = antes.filter((x) => x !== e)
   nuevo.splice(nuevo.indexOf(otro) + (donde === 'despues' ? 1 : 0), 0, e)
   const cuando = (x: Encargo) => (lista === 'cola' ? x.orden : (x.pide?.desde ?? 0))
-  const porLlegada = d.encargos.filter(deAca).sort((a, b) => cuando(a) - cuando(b))
+  const llegaron = d.encargos.filter(deAca).sort((a, b) => cuando(a) - cuando(b))
   let hasta = nuevo.length
   while (hasta > 0) {
     const x = nuevo[hasta - 1] as Encargo
     const sigue = nuevo[hasta]
-    if (x.prioridad !== undefined || (sigue && porLlegada.indexOf(x) > porLlegada.indexOf(sigue))) break
+    if (x.prioridad !== undefined || (sigue && llegaron.indexOf(x) > llegaron.indexOf(sigue))) break
     hasta--
   }
   const nombrados = nuevo.slice(0, hasta).map((x) => x.id)

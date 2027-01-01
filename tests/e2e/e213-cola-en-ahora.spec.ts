@@ -203,7 +203,7 @@ test('ordenar la fila y la cola con el teclado, empezar ya y soltar la cola', as
   await expect(titulos(win, FILA)).toHaveText(['Lo de mapa', CORRIDA, 'Lo de niebla', 'Lo de misiones'])
   await expect(antes).toBeFocused()
   await win.keyboard.press('Enter')
-  await expect(titulos(win, FILA)).toHaveText(['Lo de niebla', CORRIDA, 'Lo de mapa', 'Lo de misiones'])
+  await expect(titulos(win, FILA)).toHaveText(['Lo de niebla', 'Lo de mapa', CORRIDA, 'Lo de misiones'])
   await expect(antes).toBeFocused()
   await expect(antes).toHaveAttribute('aria-disabled', 'true')
   await win.keyboard.press('Enter')
@@ -218,7 +218,7 @@ test('ordenar la fila y la cola con el teclado, empezar ya y soltar la cola', as
 
   // El Director ordena y se ve; lo que pone el usuario lo ve el Director.
   await usar(app, alfa, 'encargo', { accion: 'ordenar', fila: [await id('misiones'), await id('sonido')] })
-  await expect(titulos(win, FILA)).toHaveText(['Lo de misiones', CORRIDA, 'Lo de mapa', 'Lo de niebla'])
+  await expect(titulos(win, FILA)).toHaveText(['Lo de misiones', 'Lo de mapa', CORRIDA, 'Lo de niebla'])
   await expect(bloque(win, 'Turnos')).toContainText('Después, Misiones')
   await expect(titulos(win, 'Por empezar')).toHaveText(['Lo de sonido', 'Lo de orden', 'Lo de plantas'])
   await win.getByRole('button', { name: 'Pasar antes «Lo de plantas»' }).click()
@@ -256,6 +256,11 @@ test('ordenar la fila y la cola con el teclado, empezar ya y soltar la cola', as
   const desborda = await ahora(win).evaluate((x) => x.scrollWidth > x.clientWidth + 1)
   expect(desborda).toBe(false)
   await win.getByRole('button', { name: 'Soltar «Lo de mapa»' }).click()
+  // Detenido con su programa corriendo: también dice por qué.
+  await usar(app, alfa, 'cola', { accion: 'detener', encargos: [await id('armas')], por: 'cambia el plan' })
+  await expect(renglon(win, 'Lo de armas')).toContainText('lo detuvo la IA del proyecto: cambia el plan')
+  await win.getByRole('button', { name: 'Soltar «Lo de armas»' }).click()
+  await expect(renglon(win, 'Lo de armas')).not.toContainText('lo detuvo')
   await expect(renglon(win, 'Lo de mapa')).not.toContainText('lo detuvo')
 
   // Al reabrir, el mismo orden.
@@ -264,7 +269,7 @@ test('ordenar la fila y la cola con el teclado, empezar ya y soltar la cola', as
   await expect(titulos(otra, 'Por empezar')).toHaveText(['Lo de sonido', 'Lo de plantas'], {
     timeout: 30_000,
   })
-  await expect(titulos(otra, FILA)).toHaveText(['Lo de misiones', CORRIDA, 'Lo de mapa', 'Lo de niebla'], {
+  await expect(titulos(otra, FILA)).toHaveText(['Lo de misiones', 'Lo de mapa', CORRIDA, 'Lo de niebla'], {
     timeout: 30_000,
   })
 })

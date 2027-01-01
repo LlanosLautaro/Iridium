@@ -28,6 +28,7 @@ import {
   type Encargo,
   esDelChat,
   estaFrenada,
+  filaComoSeDa,
   frenadosPorPapelera,
   loQueCambia,
   mismoProyecto,
@@ -35,7 +36,6 @@ import {
   ordenDeLaCola,
   paraRetomar,
   pedidoDe,
-  pedidos,
   porEmpezar,
   porQueEspera,
   programaDelTurno,
@@ -273,12 +273,13 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
   const suyos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
   const ids = new Set(abiertos.map((e) => e.id))
   // El motor de otro proyecto solo importa si alguien de este lo espera.
-  const fila = pedidos(d).filter(
+  const fila = filaComoSeDa(d).filter(
     ({ quien }) => mismoProyecto(quien.proyecto, proyecto) && (!idDeEncargo(quien) || ids.has(quien.encargo)),
   )
   const vienen = ({ que, encargo, corta }: Turno) =>
     fila
       .filter(({ quien, pedido }) => pedido.turnos.includes(que) && quien.encargo !== encargo)
+      .filter(({ quien }) => !d.encargos.some((e) => e.id === quien.encargo && e.detenido))
       // Detrás de una corta solo va otra corta.
       .filter(({ pedido }) => !corta || (!pedido.sola && sueleSerCorta(d, proyecto, pedido.orden ?? '')))
   return suyos.flatMap((t): TurnoVisto[] => {
@@ -341,7 +342,7 @@ const abiertosDe = (d: DatosEncargos, proyecto: string) =>
 
 /** En el orden en que se reparte (`queToca`): lo que ya empezó, con la fila en el suyo, y después la cola. */
 function enOrden(d: DatosEncargos, abiertos: readonly Encargo[]): Encargo[] {
-  const fila = pedidos(d).map((x) => x.quien.encargo)
+  const fila = filaComoSeDa(d).map((x) => x.quien.encargo)
   const cola = ordenDeLaCola(d)
   const empezaron = abiertos
     .filter((e) => !cola.includes(e))
@@ -443,7 +444,7 @@ function laFila(d: DatosEncargos, s: Situacion): EnEspera[] {
     const tiene = turnosDe(d, q).map((t) => t.que)
     return turnos.filter((r) => !tiene.includes(r))
   }
-  return pedidos(d).flatMap(({ quien, pedido }): EnEspera[] => {
+  return filaComoSeDa(d).flatMap(({ quien, pedido }): EnEspera[] => {
     const e = d.encargos.find((x) => x.id === quien.encargo) ?? null
     if (e && (estaFrenada(d, e.proyecto) || necesitaAlUsuario(e) || sinEntregar(d, e, s))) return []
     return [{ quien, e, faltan: faltan(quien, pedido.turnos) }]

@@ -300,10 +300,7 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
   // Hace rato que no se puede juntar por algo que no se resuelve solo (E-185).
   for (const c of copias)
     if (c.frenada && !quietos.has(c.frente)) quietos.set(c.frente, { e: 'frenado', porque: c.frenada })
-  const aMano = (ahora ? abiertasAMano(ahora, ias, ruta) : []).map((x) => ({
-    ...x,
-    frente: copias.find((c) => mismaCarpeta(c.carpeta, x.ruta))?.frente ?? x.frente,
-  }))
+  const aMano = ahora ? abiertasAMano(ahora, ias, ruta, copias) : []
   const activos = m.frentes.filter((f) => !archivado(f))
   const deFrentes = tarjetasDeFrentes(m, { avance, trabajando })
     .filter(

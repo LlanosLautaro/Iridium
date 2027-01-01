@@ -285,6 +285,8 @@ function FilaEncargo({
   const citar = useCitar(ruta)
   // Lo que se viene a hacer está siempre a la vista; lo demás, al pasar el mouse o con el foco.
   const empieza = !estado && !e.empezo
+  // Encendida o con su programa: lo que hace no dice que está detenida. Los demás ya lo llevan en su detalle.
+  const ademas = e.detenido && (estado?.e === 'trabaja' || estado?.e === 'programa') ? e.detenido.por : null
   return (
     <div className="fila con-detalle fila-encargo">
       {orden === undefined && estado ? (
@@ -296,6 +298,7 @@ function FilaEncargo({
         <span className="titulo-fila">{e.titulo}</span>
         <span className="detalle" title={e.programa ?? e.espera}>
           <DeFrente carpeta={e.frente} f={f} /> · {detalle}
+          {ademas && ` · termina esto y espera, lo detuvo la IA del proyecto: ${ademas}`}
         </span>
         {children}
       </span>

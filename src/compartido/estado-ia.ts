@@ -350,17 +350,27 @@ function filasDe(a: AhoraEncargos, suyos: readonly { e: EncargoVisto; estado: En
 /** Una IA de un frente abierto a mano, sin encargo (E-213). */
 export type AMano = IaEnMarcha<Extract<EstadoIA, { e: 'trabaja' }> | Programa>
 
-/** Las encendidas o con un programa suyo que ningún encargo de «Ahora» muestra. */
-export function abiertasAMano(a: AhoraEncargos, ias: readonly IaEnMarcha[], proyecto: string): AMano[] {
-  const deEncargos = [...a.trabajando, ...a.cola, ...a.necesita.flatMap((n) => n.encargo ?? [])]
-    .flatMap((e) => e.copia ?? [])
-    .map(claveChat)
-  return delProyecto(ias, proyecto).filter(
-    (x): x is AMano =>
-      x.enCopia &&
-      (x.estado.e === 'trabaja' || x.estado.e === 'programa') &&
-      !deEncargos.includes(claveChat(x.ruta)),
-  )
+/**
+ * Las encendidas o con un programa suyo que ningún encargo de «Ahora» muestra. Al arrancar un encargo su IA se ve antes
+ * que él: por eso la de una copia de encargo no cuenta mientras su frente tenga uno abierto.
+ */
+export function abiertasAMano(
+  a: AhoraEncargos,
+  ias: readonly IaEnMarcha[],
+  proyecto: string,
+  copias: readonly { carpeta: string; frente: string; deEncargo?: boolean }[],
+): AMano[] {
+  const abiertos = [...a.trabajando, ...a.cola, ...a.necesita.flatMap((n) => n.encargo ?? [])]
+  return delProyecto(ias, proyecto).flatMap((x): AMano[] => {
+    if (!x.enCopia || (x.estado.e !== 'trabaja' && x.estado.e !== 'programa')) return []
+    const copia = copias.find((c) => claveChat(c.carpeta) === claveChat(x.ruta))
+    const suyo = abiertos.some(
+      (e) =>
+        (e.copia !== undefined && claveChat(e.copia) === claveChat(x.ruta)) ||
+        (copia?.deEncargo && e.frente === copia.frente),
+    )
+    return copia && !suyo ? [{ ...x, estado: x.estado, frente: copia.frente }] : []
+  })
 }
 
 export interface AhoraRepartido {

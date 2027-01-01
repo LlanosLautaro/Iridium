@@ -286,8 +286,8 @@
 .fila-encargo.necesita > .ic {
   color: var(--espera);
 }
-.fila-encargo.necesita .titulo-fila,
-.fila-encargo.ocupa-mas .titulo-fila {
+.fila-encargo .titulo-fila,
+.tarjeta-frente[data-clave=":ahora"] .detalle {
   white-space: normal;
 }
 /* Cuánto lleva un programa de lo que suele tardar, y lo que se dice de la fila (T-440) */
