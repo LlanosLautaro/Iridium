@@ -2507,3 +2507,7 @@ El 2026-12-31 tres arreglos listos pasaron horas en la fila y el chat del proyec
 Estado: hecho · Frente: Frentes · Fecha: 2027-01-01 · Origen: D-486
 Las pruebas de un proyecto dejan de esperar las de otro: cada uno tiene su turno, con un tope de dos proyectos a la vez, y una medida corre sin nada al lado (cubre T-434).
 Hecho el 2027-01-01: las pruebas de un proyecto ya no esperan las de otro; corren hasta dos proyectos a la vez. Falta verlo con dos proyectos de verdad: si vuelven las fallas por tiempo, se baja a uno.
+
+## T-465 — Una prueba de conversaciones que falla siempre
+Estado: pendiente · Frente: Revisión de la app · Fecha: 2027-01-01 · Origen: T-441
+E-189 vio el 2027-01-01 que «si Iridium se cierra a la mitad de un turno, al volver la conversación no es usada afuera» (`tests/app-conversacion.test.ts`, de T-184) falla siempre, también en `dev` sin sus cambios. E-188 la había arreglado el 2026-12-31 (T-442) y después entraron los cambios de memoria de E-193 (T-455) en el mismo código. Falta saber si se rompió la prueba o lo que mira.

@@ -3,9 +3,9 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2
-**Toca:** `recursos/biblioteca/juegos/`
+**Toca:** nada fuera de su carpeta
 
-Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, se guarda y se publica es del frente Biblioteca (`../plantillas/estado.md`).
+Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, se guarda y se publica es del frente Biblioteca (`../plantillas/estado.md`). Las páginas viven en la carpeta Biblioteca, en `juegos/`, y se escriben con `biblioteca_guardar` (D-451, D-475).
 
 ## Progreso
 | Paso | Estado | Documento |
