@@ -130,11 +130,12 @@ export class Arranque {
       await this.d.archivo.guardar({ programado: proximo?.cuando ?? null }).catch(() => {})
       this.d.alCambio?.()
     }
-    if (!proximo || this.durmiendo || this.cerrado) return
+    // Mientras se guardaba pudo calcularse de nuevo: vale el último, y la espera se cuenta desde ahora (T-442).
+    if (!proximo || this.programado !== proximo || this.durmiendo || this.cerrado) return
     this.parar()
     this.temporizador = setTimeout(
       () => void this.revisar(),
-      Math.min(Math.max(0, proximo.cuando - ahora), ESPERA_MAXIMA_MS),
+      Math.min(Math.max(0, proximo.cuando - this.ahora()), ESPERA_MAXIMA_MS),
     )
     this.temporizador.unref?.()
   }
