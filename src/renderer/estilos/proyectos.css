@@ -176,9 +176,11 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Con un programa, la fila y lo que falta empezar no entran en un renglón: pasan al de abajo (T-440). */
 .tarjeta .senales-t {
   display: flex;
-  gap: var(--esp-3);
+  flex-wrap: wrap;
+  gap: 2px var(--esp-3);
   align-items: center;
   min-width: 0;
 }

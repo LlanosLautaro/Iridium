@@ -416,6 +416,17 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
   const conPruebas = async () =>
     (await m.leer()).turnos.filter((t) => t.que === 'pruebas').map((t) => t.encargo)
 
+  it('una medida se pide con `sola` y corre marcada: nadie empieza otra al lado (T-464)', async () => {
+    m.ahora = 0
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await m.usar(m.alfa, 'encargo', pedido('mapa'))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await m.usar(c1, 'correr', { orden: 'medir.bat', con: 'pruebas', sola: true })
+    expect((await m.leer()).programas.map((p) => [p.orden, p.sola])).toEqual([['medir.bat', true]])
+    const motor = await m.usar(c2, 'correr', { orden: 'otra.bat' })
+    expect(motor.texto).toContain('mide sin nada al lado')
+  })
+
   it('unas pruebas colgadas se cortan: pasa el que sigue, se le dice por qué y hay un aviso; a la segunda, frenado (T-408)', async () => {
     const [c1] = await dosConPruebas()
     await pasan(18)
@@ -670,7 +681,7 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     // Un frente no puede: es del chat del proyecto.
     expect((await m.usar(c2, 'encargo', { accion: 'ordenar', fila: ['E-2'] })).ok).toBe(false)
     expect((await m.usar(m.alfa, 'encargo', { accion: 'ordenar', fila: ['E-2', 'E-1'] })).ok).toBe(true)
-    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('Lo pusiste 1.º en la fila')
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('Lo pusiste 1.º en el orden')
 
     const antes = m.mensajes(c1).length
     const r = await m.usar(m.alfa, 'encargo', {
@@ -1874,6 +1885,151 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     expect((await m.encargoDe('E-1')).estado).toBe('frenado')
     await m.encargos.queSiga(m.alfa, 'E-1')
     expect(await m.mensaje(c, 2)).toContain('se cortó sin terminar')
+  })
+
+  it('detener la cola deja terminar lo que corre, avisa cuando queda quieta y al soltarla sigue el orden (T-441)', async () => {
+    const despiertos: string[] = []
+    m.encargos.cerrando()
+    await m.abrir({
+      despertar: async (_, texto) => {
+        despiertos.push(texto)
+        return true
+      },
+    })
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await m.usar(m.alfa, 'encargo', pedido('mapa'))
+    const [armas, mapa] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await m.usar(armas, 'correr', { orden: 'node a.cjs', con: 'pruebas' })
+    await m.termina(armas)
+    await m.usar(mapa, 'correr', { orden: 'node b.cjs', con: 'pruebas' })
+    await m.termina(mapa)
+    const detiene = await m.usar(m.alfa, 'cola', { accion: 'detener', por: 'entra algo nuevo' })
+    expect(detiene.texto).toContain('Termina lo que corre: «node a.cjs», de E-1')
+    expect((await m.usar(m.alfa, 'encargo', pedido('sonido'))).texto).toContain('suelte la cola')
+    expect(despiertos).toEqual([])
+
+    const [pid] = [...m.programas.keys()]
+    m.programas.set(pid as number, { abierto: false, ordenTermino: true, codigo: 0, hijos: [], quedan: [] })
+    await m.encargos.mirar()
+    await vi.waitFor(() => expect(despiertos).toHaveLength(1))
+    expect(despiertos[0]).toContain('quedó quieta')
+    expect((await m.leer()).programas.map((p) => p.orden)).toEqual(['node a.cjs'])
+    expect((await m.leer()).turnos).toEqual([])
+    expect(m.mandados).toHaveLength(2)
+    expect((await m.encargos.novedades(m.alfa))?.texto).toContain('ya no corre nada')
+
+    // Reabrir no la suelta: sigue detenida hasta que se lo digan.
+    m.encargos.cerrando()
+    await m.abrir()
+    await m.encargos.mirar()
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('entra algo nuevo. Ya no corre nada')
+    expect(m.mandados).toHaveLength(2)
+    expect((await m.usar(m.alfa, 'cola', { accion: 'seguir' })).texto).toContain('en el mismo orden')
+    await m.mensaje(armas, 2)
+    await m.copiaDe('E-3')
+    await vi.waitFor(async () =>
+      expect((await m.leer()).programas.map((p) => p.orden)).toEqual(['node a.cjs', 'node b.cjs']),
+    )
+  })
+
+  it('a la fuerza, a mano y con condiciones: cada uno arranca cuando corresponde, y dice por qué no (T-441)', async () => {
+    m.aLaVez = 1
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const armas = await m.copiaDe('E-1')
+    const aMano = await m.usar(m.alfa, 'encargo', pedido('mapa', { como: 'mano' }))
+    expect(aMano.texto).toContain('lo dejó aparte')
+    const mal = await m.usar(m.alfa, 'encargo', pedido('sonido', { condiciones: { desde: 'mañana' } }))
+    expect(mal).toMatchObject({ ok: false })
+    await m.usar(m.alfa, 'encargo', pedido('sonido', { condiciones: { uso: 50 } }))
+    const ya = await m.usar(m.alfa, 'encargo', { accion: 'empezar', id: 'E-2', como: 'ya' })
+    expect(ya.texto).toContain('todavía no puede arrancar, ni a la fuerza. Espera lugar')
+    expect((await m.usar(m.alfa, 'encargo', { accion: 'empezar', id: 'E-1', como: 'ya' })).ok).toBe(false)
+    await m.usar(armas, 'encargo_cerrar', alCerrar('Listo'))
+    await m.termina(armas)
+    await m.copiaDe('E-2')
+    m.aLaVez = 4
+    await m.encargos.mirar()
+    const ver = (await m.usar(m.alfa, 'frentes_ver')).texto
+    expect(ver).toContain('al menos 50 % de uso (no se sabe cuánto queda)')
+    await m.usar(m.alfa, 'encargo', { accion: 'cambiar', id: 'E-3', condiciones: {} })
+    await m.copiaDe('E-3')
+  })
+
+  it('pedir la versión nueva: sin una no detiene nada; si no entra, sigue y lo dice; si entró, también (T-441)', async () => {
+    let motivo: string | null = 'no hay una versión nueva lista'
+    let pausa = false
+    const version = {
+      pedir: () => {
+        if (motivo === null) pausa = true
+        return motivo
+      },
+      soltar: () => {
+        const estaba = pausa
+        pausa = false
+        return estaba
+      },
+      frena: () => (pausa ? { desde: m.ahora, pedida: true, faltan: ['que termine la IA de Beta'] } : null),
+      commit: () => 'aaa1111',
+    }
+    m.encargos.cerrando()
+    await m.abrir({ version, porEntrar: () => pausa })
+    await m.usar(m.alfa, 'cola', { accion: 'detener', por: 'para actualizar' })
+    const sin = await m.usar(m.alfa, 'cola', { accion: 'version' })
+    expect(sin).toMatchObject({ ok: false })
+    expect(sin.texto).toContain('No se detuvo nada: no hay una versión nueva lista')
+    expect((await m.leer()).versionPedida).toBeUndefined()
+
+    motivo = null
+    const pide = await m.usar(m.alfa, 'cola', { accion: 'version' })
+    expect(pide.texto).toContain('Ahora espera que termine la IA de Beta')
+    expect((await m.leer()).detenidas).toBeUndefined()
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    expect((await m.encargoDe('E-1')).estado).toBe('cola')
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('Pediste poner la versión nueva')
+
+    pausa = false
+    await m.encargos.versionNoEntro('no alcanzó el lugar en el disco.')
+    expect(m.avisos).toContain('La versión nueva de Iridium no entró')
+    expect(m.encargos.avisosPapelera()).toMatchObject([{ freno: 'version' }])
+    expect((await m.encargos.novedades(m.alfa))?.texto).toContain(
+      'no alcanzó el lugar en el disco. La cola ya sigue',
+    )
+    await m.copiaDe('E-1')
+
+    await m.usar(m.alfa, 'cola', { accion: 'version' })
+    pausa = false
+    m.encargos.cerrando()
+    await m.abrir({ version, porEntrar: () => pausa })
+    expect(await m.encargos.versionPedida()).toMatchObject({ commit: 'aaa1111' })
+    await m.encargos.versionEntro()
+    const n = await m.encargos.novedades(m.alfa)
+    expect(n?.texto).toContain('se reinició con la versión nueva')
+    await n?.dicho()
+    expect((await m.leer()).porContar).toBeUndefined()
+  })
+
+  it('un paso de la lista entra a la cola; otro del mismo frente o uno que no está, no (T-441)', async () => {
+    const paso = (que: string, carpeta: string) => ({
+      tipo: 'paso' as const,
+      que,
+      frente: carpeta,
+      carpeta,
+      tamano: 'chico' as const,
+      de: `docs/modulos/${carpeta}/estado.md:3`,
+      codigos: [],
+      toca: [`src/${carpeta}`],
+      motivo: null,
+    })
+    m.encargos.cerrando()
+    await m.abrir({
+      paraRepartir: async () => ({ freno: null, cosas: [paso('La torre', 'mapa'), paso('El río', 'mapa')] }),
+    })
+    const r = await m.usar(m.alfa, 'cola', { accion: 'llenar', pasos: ['La torre', 'El río', 'Otra'] })
+    expect(r.texto).toContain('E-1 «La torre», del frente mapa')
+    expect(r.texto).toContain('«El río» no: ya tiene un encargo abierto: E-1')
+    expect(r.texto).toContain('«Otra» no: no está en la lista')
+    expect((await m.leer()).encargos).toHaveLength(1)
+    await m.copiaDe('E-1')
   })
 
   it('para prender o apagar, todo tiene que estar quieto', async () => {

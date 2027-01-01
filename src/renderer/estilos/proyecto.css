@@ -290,6 +290,26 @@
 .fila-encargo.ocupa-mas .titulo-fila {
   white-space: normal;
 }
+/* Cuánto lleva un programa de lo que suele tardar, y lo que se dice de la fila (T-440) */
+.avance-programa {
+  display: block;
+  height: 3px;
+  max-width: 260px;
+  margin-top: 6px;
+  border-radius: var(--radio-pildora);
+  background: var(--borde-fuerte);
+  overflow: hidden;
+}
+.avance-programa > span {
+  display: block;
+  height: 100%;
+  background: var(--texto-2);
+}
+.nota-fila {
+  margin: calc(var(--esp-1) * -1) 0 var(--esp-1);
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
 /* Las copias que Iridium borró solo de su papelera (T-407) */
 .copias-borradas {
   display: grid;

@@ -5,6 +5,7 @@ import {
   type EntradaVista,
   type EstadoEntrada,
   type FaltaParaEntrar,
+  loQueFalta,
   puedeDesde,
   queHacerSolo,
   SIN_ENTRADA,
@@ -33,9 +34,16 @@ export interface DependenciasEntrada {
   alCambiar: (v: EntradaVista | null) => void
   /** Lo que esperaba por la versión puede seguir. */
   alSoltar: () => void
+  /** La que pidió el Director no entró, y por qué (T-441): lo que esperaba ya sigue. */
+  alNoEntrar?: (motivo: string) => void
   registrar: (texto: string) => void
   ahora?: () => number
 }
+
+/** Pedida (T-441), alcanza con no tocar Iridium este rato: no se reinicia encima de quien escribe. */
+const QUIETO_PEDIDA_SEG = 20
+/** Entre que se termina de armar y se ve la versión pasan unos segundos sin nada a la vista. */
+const SIN_VERSION_MS = 60_000
 
 export class EntradaVersion {
   private estado: EstadoEntrada = SIN_ENTRADA
@@ -44,6 +52,8 @@ export class EntradaVersion {
   private mirando = false
   private cerrado = false
   private avisoVisto = false
+  /** La pidió el Director: entra sin esperar su plazo ni las dos horas entre reinicios. `sinVersion`, desde cuándo no está. */
+  private pedida: { sinVersion: number | null } | null = null
   /** Desde cuándo se podría armar ese commit: se espera un rato, por si llega otro. */
   private porArmar: { commit: string; desde: number } | null = null
   /** El commit que se armó solo: si falla, no se reintenta hasta que haya otro. */
@@ -78,12 +88,60 @@ export class EntradaVersion {
 
   /** Se reinició sola hace poco: la nueva todavía no va a entrar. */
   get separada(): boolean {
+    if (this.pedida) return false
     const ahora = this.ahora()
     return ahora < puedeDesde(this.d.ultimoReinicio, ahora, this.d.solo.plazos)
   }
 
   ver(): EntradaVista | null {
     return this.vista
+  }
+
+  /**
+   * Detener todo y poner ya la versión lista (T-441): desde acá nada nuevo empieza, y entra apenas no se corte nada.
+   * Devuelve por qué no se puede, sin detener nada; null si quedó pedida.
+   */
+  pedir(): string | null {
+    const version = this.d.version()
+    if (version?.noEntro) return `la versión que hay ya se probó y no entró: ${version.noEntro.motivo}`
+    const s = this.d.sinArmar()
+    if (!version && !s?.armando) {
+      if (s?.fallo) return `no hay una versión lista: la última no se pudo armar (${s.fallo.motivo})`
+      return s?.pendiente
+        ? 'todavía no hay una versión lista: hay cambios sin armar, y se arman solos cuando nadie trabaja en el código de Iridium'
+        : 'no hay una versión nueva lista: la que corre es la última'
+    }
+    const ahora = this.ahora()
+    if (!this.pedida) {
+      this.pedida = { sinVersion: null }
+      this.estado = { desde: this.estado.desde ?? ahora, fase: 'entrando', cuando: ahora, sinNada: null }
+      this.d.registrar('Actualizar solo: la versión lista se pidió ya, nada nuevo empieza')
+    }
+    this.mostrar()
+    void this.mirar()
+    return null
+  }
+
+  /** Dejar de esperarla: el trabajo sigue, y se vuelve a probar más tarde como siempre. False si no frenaba nada. */
+  soltar(): boolean {
+    if (this.reiniciando || this.estado.fase !== 'entrando') return false
+    this.pedida = null
+    this.estado = { ...this.estado, fase: 'suelta', cuando: this.ahora() }
+    this.d.registrar('Actualizar solo: se soltó el trabajo sin poner la versión')
+    this.mostrar()
+    this.d.alSoltar()
+    return true
+  }
+
+  /** Lo que frena por la versión: desde cuándo y qué falta que termine; null si no frena nada. */
+  get frena(): { desde: number; pedida: boolean; faltan: string[] } | null {
+    if (!this.pausa) return null
+    const faltan = loQueFalta({
+      faltan: this.d.faltan(),
+      usando: this.usando,
+      ...(this.pedida ? { pedida: true as const } : {}),
+    })
+    return { desde: this.estado.cuando, pedida: this.pedida !== null, faltan }
   }
 
   /** El usuario cerró el aviso: no vuelve a salir por esta espera. */
@@ -93,7 +151,8 @@ export class EntradaVersion {
   }
 
   private get usando(): boolean {
-    return this.d.segundosSinUso() < this.d.solo.quietoSeg
+    const quieto = this.d.solo.quietoSeg
+    return this.d.segundosSinUso() < (this.pedida ? Math.min(quieto, QUIETO_PEDIDA_SEG) : quieto)
   }
 
   async mirar(): Promise<void> {
@@ -134,6 +193,7 @@ export class EntradaVersion {
       this.d.solo.plazos,
     )
     if (this.estado.desde === null) this.avisoVisto = false
+    this.mirarPedida()
     if (this.estado.fase === antes.fase) return
     const falta = this.d.faltan().map(textoFalta).join(', ') || 'nada'
     if (this.estado.fase === 'entrando')
@@ -143,6 +203,28 @@ export class EntradaVersion {
     else if (this.estado.fase === 'suelta')
       this.d.registrar(`Actualizar solo: no pudo entrar, el trabajo sigue un rato. Falta: ${falta}`)
     if (antes.fase === 'entrando') this.d.alSoltar()
+  }
+
+  /** La pedida que ya no va a entrar se suelta en el acto y se dice: la cola nunca queda detenida en silencio. */
+  private mirarPedida(): void {
+    if (!this.pedida) return
+    const version = this.d.version()
+    const ahora = this.ahora()
+    const armando = this.d.sinArmar()?.armando === true
+    this.pedida.sinVersion = version || armando ? null : (this.pedida.sinVersion ?? ahora)
+    const { sinVersion } = this.pedida
+    const motivo = version?.noEntro
+      ? version.noEntro.motivo
+      : sinVersion !== null && ahora - sinVersion >= SIN_VERSION_MS
+        ? (this.d.sinArmar()?.fallo?.motivo ?? 'ya no hay una versión lista')
+        : this.estado.fase !== 'entrando'
+          ? `pasó demasiado tiempo esperando ${this.d.faltan().map(textoFalta).join(', ') || 'que dejes de usar Iridium'}`
+          : null
+    if (motivo === null) return
+    this.pedida = null
+    if (this.estado.fase === 'entrando') this.estado = { ...this.estado, fase: 'suelta', cuando: ahora }
+    this.d.registrar(`Actualizar solo: la versión pedida no entró: ${motivo}`)
+    this.d.alNoEntrar?.(motivo)
   }
 
   private async armarSiToca(toca: boolean): Promise<void> {
@@ -199,6 +281,7 @@ export class EntradaVersion {
       fase,
       faltan,
       usando,
+      ...(this.pedida ? { pedida: true as const } : {}),
       desdeCuando: this.separada ? puedeDesde(this.d.ultimoReinicio, ahora, plazos) : null,
       reintenta: fase === 'suelta' ? cuando + plazos.descanso : null,
       aviso:

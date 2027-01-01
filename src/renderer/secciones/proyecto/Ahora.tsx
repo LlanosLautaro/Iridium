@@ -2,8 +2,7 @@
 // `hilos`, `hilos-te-necesita`, `hilos-frenado` y `hilos-hilo`): qué te necesita, qué trabaja, qué espera y por qué, quién
 // tiene los turnos y lo que terminó hoy; el encargo de cada frente; y Frenar todo. Qué va en cada lista lo dice
 // `main/core/ahora.ts`.
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
-import { ahoraConEsperas } from '../../../compartido/avanzando'
+import { type ReactNode, useEffect, useState } from 'react'
 import {
   type AhoraEncargos,
   type EncargoVisto,
@@ -13,8 +12,19 @@ import {
   ordenCorta,
   type VezBorrada,
 } from '../../../compartido/encargos-vista'
+import {
+  detalleDePrograma,
+  dicho,
+  type EnFila,
+  type EstadoIA,
+  estadoDeEncargo,
+  nombreDeFila,
+  type Programa,
+  repartirAhora,
+} from '../../../compartido/estado-ia'
 import { tamanoLegible } from '../../../compartido/tamanos'
 import { usarEstado } from '../../estado'
+import { useIas, useMinutos } from '../../marco/MarcaIA'
 import { Icono } from '../../ui/Icono'
 import { cuandoFue, hora } from '../../ui/tiempo'
 
@@ -54,8 +64,7 @@ export function useAhora(ruta: string): AhoraEncargos | null {
     }
   }, [ruta, porEncargos, encargos, fichas])
   // Al cambiar de proyecto, hasta leer el nuevo vale lo último que se leyó de él, nunca lo del anterior (R-232).
-  const ahora = !porEncargos ? null : leido?.ruta === ruta ? leido.ahora : (leidos.get(ruta) ?? null)
-  return useMemo(() => ahora && ahoraConEsperas(ahora, fichas), [ahora, fichas])
+  return !porEncargos ? null : leido?.ruta === ruta ? leido.ahora : (leidos.get(ruta) ?? null)
 }
 
 /** Frenar todo y Reanudar la cola, en la cabecera de Frentes (PA-20): no pide confirmación porque no pierde nada. */
@@ -133,31 +142,74 @@ function BotonDetener({ ruta, e }: { ruta: string; e: EncargoVisto }) {
   )
 }
 
+const ICONO_ESTADO = {
+  trabaja: 'sync',
+  programa: 'scripts',
+  fila: 'reloj',
+  espera: 'reloj',
+  frenado: 'pausa',
+} as const
+
+/** Cuánto lleva de lo que suele tardar, si se sabe. */
+function Avance({ p }: { p: Programa }) {
+  const ahora = useMinutos()
+  if (!p.suele || p.desde === null) return null
+  const van = Math.min(100, Math.round((100 * (ahora - p.desde)) / p.suele))
+  return (
+    <span
+      className="avance-programa"
+      role="progressbar"
+      aria-valuenow={van}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label="De lo que suele tardar"
+    >
+      <span style={{ width: `${van}%` }} />
+    </span>
+  )
+}
+
+const QUE_PIDIO = { pruebas: 'las pruebas', motor: 'el motor', carpeta: 'la carpeta' } as const
+/** Cuándo pidió su turno; y lo que la frena, si no es solo que otro lo tiene. */
+const pidio = (e: EncargoVisto, estado: EnFila) =>
+  `${estado.cerrado ? 'terminado, falta juntarlo: ' : ''}pidió ${QUE_PIDIO[estado.recurso]} a las ${hora(e.desde)}` +
+  (estado.porque ? ` · ${estado.porque.charAt(0).toLowerCase()}${estado.porque.slice(1)}` : '')
+
 function FilaEncargo({
   ruta,
   e,
   f,
+  estado,
   orden,
+  detalle = e.detalle,
+  detener = false,
+  children,
 }: {
   ruta: string
   e: EncargoVisto
   f: Frentes
-  /** Su lugar en la cola; sin él, está trabajando o espera algo suyo. */
+  /** Su marca; el que no empezó no tiene. */
+  estado?: EstadoIA
+  /** Su lugar en la cola o en la fila de un turno. */
   orden?: number
+  detalle?: string
+  detener?: boolean
+  children?: ReactNode
 }) {
   const citar = useCitar(ruta)
   return (
     <div className="fila con-detalle fila-encargo">
-      {orden === undefined ? (
-        <Icono nombre={e.frenado ? 'pausa' : e.quieto ? 'reloj' : 'sync'} gira={!e.quieto && !e.frenado} />
+      {orden === undefined && estado ? (
+        <Icono nombre={ICONO_ESTADO[estado.e]} gira={estado.e === 'trabaja'} />
       ) : (
         <span className="orden">{orden}</span>
       )}
       <span className="principal-fila">
         <span className="titulo-fila">{e.titulo}</span>
-        <span className="detalle" title={e.programa}>
-          <DeFrente carpeta={e.frente} f={f} /> · {e.detalle}
+        <span className="detalle" title={e.programa ?? e.espera}>
+          <DeFrente carpeta={e.frente} f={f} /> · {detalle}
         </span>
+        {children}
       </span>
       <span className="acciones">
         <button
@@ -169,7 +221,7 @@ function FilaEncargo({
         >
           <Icono nombre="comentar" />
         </button>
-        {orden === undefined && <BotonDetener ruta={ruta} e={e} />}
+        {detener && <BotonDetener ruta={ruta} e={e} />}
       </span>
       <span className="meta" title={`Desde las ${hora(e.desde)}`}>
         {haceCuanto(e.desde, Date.now())}
@@ -342,11 +394,8 @@ function Papelera({ veces, ocupa }: { veces: VezBorrada[]; ocupa: OcupaMasVisto 
 
 export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: Frentes }) {
   const [verHechos, setVerHechos] = useState(false)
-  // Con su IA quieta y algo suyo en marcha no trabaja, espera: la misma palabra que en el chat (T-391, T-395).
-  const escriben = a.trabajando.filter((e) => !e.quieto)
-  const esperan = a.trabajando.filter((e) => e.quieto)
-  const frenados = a.cola.filter((e) => e.frenado)
-  const enCola = a.cola.filter((e) => !e.frenado)
+  const r = repartirAhora(a, useIas())
+  const minuto = useMinutos()
   const nada = a.trabajando.length + a.cola.length + a.necesita.length === 0
   return (
     <section className="frente-mapa" aria-label="Ahora">
@@ -366,29 +415,88 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
             : 'No hay nada trabajando ni en cola. Cuéntale a la IA qué quieres y ella lo reparte.'}
         </p>
       )}
-      {[
-        { titulo: 'Trabajando', lista: escriben },
-        { titulo: 'Esperando', lista: esperan },
-        { titulo: 'Frenados', lista: frenados },
-      ].map(
-        ({ titulo, lista }) =>
-          lista.length > 0 && (
-            <Bloque key={titulo} titulo={titulo} cuenta={<span className="cuenta">{lista.length}</span>}>
-              <div className="filas">
-                {lista.map((e) => (
-                  <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} />
-                ))}
-              </div>
-            </Bloque>
-          ),
+      {r.trabajan.length > 0 && (
+        <Bloque titulo="Trabajando" cuenta={<span className="cuenta">{r.trabajan.length}</span>}>
+          <div className="filas">
+            {r.trabajan.map((e) => (
+              <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} estado={{ e: 'trabaja' }} detener />
+            ))}
+          </div>
+        </Bloque>
       )}
-      {enCola.length > 0 && (
+      {r.programas.length > 0 && (
+        <Bloque titulo="Corre un programa" cuenta={<span className="cuenta">{r.programas.length}</span>}>
+          <div className="filas">
+            {r.programas.map(({ e, estado }) => (
+              <FilaEncargo
+                key={e.id}
+                ruta={ruta}
+                e={e}
+                f={f}
+                estado={estado}
+                detalle={detalleDePrograma(estado, minuto)}
+                detener
+              >
+                <Avance p={estado} />
+              </FilaEncargo>
+            ))}
+          </div>
+        </Bloque>
+      )}
+      {r.filas.map(([recurso, lista]) => (
         <Bloque
-          titulo={a.frenada ? 'En cola, frenada' : 'En cola'}
-          cuenta={<span className="cuenta">{enCola.length}</span>}
+          key={recurso}
+          titulo={nombreDeFila(recurso)}
+          cuenta={<span className="cuenta">{lista.length}</span>}
+        >
+          <p className="nota-fila">Su IA está apagada. Vuelve sola cuando le toca.</p>
+          <div className="filas">
+            {lista.map(({ e, estado }) => (
+              <FilaEncargo
+                key={e.id}
+                ruta={ruta}
+                e={e}
+                f={f}
+                estado={estado}
+                orden={estado.lugar}
+                detalle={pidio(e, estado)}
+              />
+            ))}
+          </div>
+        </Bloque>
+      ))}
+      {r.frenados.length > 0 && (
+        <Bloque titulo="Frenados" cuenta={<span className="cuenta">{r.frenados.length}</span>}>
+          <div className="filas">
+            {r.frenados.map((e) => (
+              <FilaEncargo
+                key={e.id}
+                ruta={ruta}
+                e={e}
+                f={f}
+                estado={{ e: 'frenado', porque: e.detalle }}
+                detener
+              />
+            ))}
+          </div>
+        </Bloque>
+      )}
+      {r.porSeguir.length > 0 && (
+        <Bloque titulo="Por seguir" cuenta={<span className="cuenta">{r.porSeguir.length}</span>}>
+          <div className="filas">
+            {r.porSeguir.map((e) => (
+              <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} estado={{ e: 'espera', porque: e.detalle }} />
+            ))}
+          </div>
+        </Bloque>
+      )}
+      {r.porEmpezar.length > 0 && (
+        <Bloque
+          titulo={a.frenada ? 'En cola, frenada' : 'Por empezar'}
+          cuenta={<span className="cuenta">{r.porEmpezar.length}</span>}
         >
           <div className="filas">
-            {enCola.map((e, i) => (
+            {r.porEmpezar.map((e, i) => (
               <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} orden={i + 1} />
             ))}
           </div>
@@ -401,7 +509,8 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
             <button type="button" className="info" aria-label="Qué son los turnos">
               <Icono nombre="info" />
               <span className="globo">
-                La carpeta del proyecto, el motor y las pruebas pesadas las usa un solo frente por vez.
+                La carpeta del proyecto, el motor y las pruebas pesadas las usa un solo frente por vez. Las
+                pruebas de otro proyecto pueden correr a la vez que las de este.
               </span>
             </button>
           }
@@ -465,12 +574,22 @@ const DICHO_PARTE = { hecha: 'hecha', anda: 'en marcha', espera: 'espera', falta
 /** El encargo de ahora de un frente (PA-17): sus partes, qué espera y, al desplegarlo, lo que se le pidió. */
 export function EncargoDelFrente({ ruta, a, carpeta }: { ruta: string; a: AhoraEncargos; carpeta: string }) {
   const [entero, setEntero] = useState(false)
+  const ias = useIas()
+  const minuto = useMinutos()
   const detenido = a.necesita.flatMap((n) => (n.encargo ? [n.encargo] : []))
   const suyos = [...a.trabajando, ...detenido, ...a.cola].filter((e) => e.frente === carpeta)
   const e = suyos[0]
   if (!e) return null
   const otros = suyos.slice(1)
   const trabajando = a.trabajando.includes(e)
+  const estado = detenido.includes(e) ? null : estadoDeEncargo(a, e, ias)
+  // Con su IA apagada, la parte en la que está tampoco anda (T-396): lleva la marca y las palabras de lo que espera.
+  const quieta = estado && estado.e !== 'trabaja' ? estado : null
+  const partes = e.partes.map((p) =>
+    quieta && (p.estado === 'anda' || p.estado === 'espera')
+      ? { ...p, estado: 'espera' as const, detalle: dicho(quieta, minuto) }
+      : { ...p, detalle: p.detalle && `${p.detalle} · ${haceCuanto(e.desde, minuto)}` },
+  )
   const datos: [string, string][] = [
     ['Qué busca', e.lograr],
     ['Se comprueba', e.comprobar],
@@ -496,17 +615,16 @@ export function EncargoDelFrente({ ruta, a, carpeta }: { ruta: string; a: AhoraE
         )}
       </div>
       <ul className="partes-encargo">
-        {e.partes.map((p) => (
+        {partes.map((p) => (
           <li key={p.texto} className={p.estado}>
-            <Icono nombre={ICONO_PARTE[p.estado]} gira={p.estado === 'anda'} />
+            <Icono
+              nombre={p.estado === 'espera' && quieta ? ICONO_ESTADO[quieta.e] : ICONO_PARTE[p.estado]}
+              gira={p.estado === 'anda'}
+            />
             <span>
               {p.texto}
               <span className="solo-lector">, {DICHO_PARTE[p.estado]}</span>
-              {p.detalle && (
-                <small>
-                  {p.detalle} · {haceCuanto(e.desde, Date.now())}
-                </small>
-              )}
+              {p.detalle && <small>{p.detalle}</small>}
             </span>
           </li>
         ))}

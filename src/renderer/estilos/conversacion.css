@@ -803,6 +803,22 @@
   column-gap: 2px;
   border-bottom: 1px solid var(--borde);
 }
+/* Las pestañas y el botón de la fila comparten los renglones. */
+.pestanas-chat > .solo-pestanas {
+  display: contents;
+}
+.pestanas-chat > .menu-fila {
+  align-self: center;
+  margin-left: var(--esp-1);
+}
+.menu-fila > [role="menu"] {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.menu-fila [role="menuitem"] {
+  flex: none;
+  width: 100%;
+}
 .pestana-chat {
   display: flex;
   align-items: center;
@@ -848,16 +864,9 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 14px;
+  min-width: 14px;
   height: 14px;
   color: var(--texto-3);
-}
-.pestana-chat .marca-chat .ic {
-  width: 13px;
-  height: 13px;
-}
-.pestana-chat .marca-chat.trabaja {
-  color: var(--bien);
 }
 .pestana-chat .cerrar {
   display: grid;

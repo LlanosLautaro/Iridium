@@ -86,7 +86,7 @@ export function Proyectos({
                           <span>{trabajan === 1 ? 'Trabajando' : `${trabajan} trabajando`}</span>
                         </span>
                       )}
-                      {enVivo && p.espera && trabajan === 0 && (
+                      {enVivo && p.espera && trabajan === 0 && !p.avanza && (
                         <span className="senal trabaja">
                           <Icono nombre="reloj" />
                           <span>Espera algo que dejó corriendo</span>

@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/infra/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/core/papelera.ts` · `src/main/infra/papelera.ts` · `src/main/infra/repetidos.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts` · `src/main/core/encargos.ts` · `src/main/app/encargos.ts` · `src/main/core/encargos-textos.ts` · `src/main/core/mcp-encargos.ts` · `src/renderer/marco/ajustes/EsteProyecto.tsx` · `src/main/infra/encargos.ts` · `src/main/infra/pesados.ts` · `src/main/infra/programas.ts` · `src/main/core/programas.ts` · `src/main/core/director.ts` · `src/main/core/relevo.ts` · `src/main/core/cierre.ts` · `src/main/core/ahora.ts` · `src/main/core/repartir.ts` · `src/main/app/repartir.ts` · `src/compartido/encargos-vista.ts` · `src/renderer/secciones/proyecto/Ahora.tsx` · `src/main/core/informe.ts` · `src/main/app/informe.ts` · `src/main/infra/informes.ts` · `src/compartido/informe.ts` · `src/renderer/secciones/proyecto/InformeDeAvance.tsx`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2027-01-01, T-441 hecha sin su pantalla (D-485):** el chat del proyecto dirige la cola. Empieza un encargo ya, lo deja para después o le pone condiciones; la detiene, y pide que entre la versión nueva de Iridium: se reinicia solo y la cola sigue donde estaba. Con tres a medias en la fila no se abre otro, y queda anotado cuánto espera cada uno. No te pide ninguna prueba. Siguen las marcas (T-440).
 **2026-12-31, T-436 hecha (D-473):** si el trabajo de un frente no puede entrar al proyecto por algo que no se resuelve solo, a los 10 minutos sale un aviso en Windows y en el celular con el porqué, el archivo y cuántos encargos frena. Se repite cada 2 horas y al reabrir, se ve en Frentes y se va solo al resolverse. No te pide ninguna prueba. Sigue PA-I21, segunda parte.
 **2026-12-31, T-404 hecha (tus R-247 y R-250):** la pestaña del proyecto, su tarjeta y la barra de abajo dicen «Esperando» también si una IA solo espera su turno, con las palabras de su chat y aunque haya preguntas o algo sin ver. Si otra trabaja, gana trabajar. No te pide ninguna prueba. Sigue PA-I21, segunda parte.
 **2026-12-31, T-398 hecha:** si un paso de una ruta pierde su tamaño por un paréntesis dentro de otro, la IA recibe el aviso con la línea y cómo escribirlo. En Frentes, los nombres que nombran otros trabajos se leen enteros. No te pide ninguna prueba. Sigue T-404.
@@ -178,8 +179,8 @@
 - [x] Avisar cuando un juntado queda frenado (T-436, D-473, mediano, sola)
 - [x] Que el Director le escriba a un frente, cierre uno ya junto y ordene la fila (T-463, mediano, sola)
 - [ ] Que Iridium avise al Director cuando un encargo se estanca, y un límite de vueltas (T-463, mediano, sola)
-- [ ] La cola del Director: empezar ya, detenerla, condiciones y un tope de encargos a medias (T-441, D-478, grande, sola)
-- [ ] Ordenar la fila y «Empezar ya» desde Frentes › Ahora (T-441, D-477, chico, sola)
+- [x] La cola del Director: empezar ya, detenerla, condiciones y un tope de encargos a medias (T-441, D-478, grande, sola)
+- [ ] Ordenar la fila y «Empezar ya» desde Frentes › Ahora (T-441, D-477, E-213, mediano, sola)
 - [ ] Que el nombre de un paso se lea entero también en «Mientras no estabas» y en la lista para repartir (T-414, chico, sola)
 - [ ] Que al juntar dos PC no queden listas duplicadas (T-413, chico, sola)
 - [ ] Que al recargarse la ventana se vea enseguida qué IA trabaja o espera (T-397, chico, sola)
@@ -227,6 +228,13 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-441 — La cola que dirige el Director (2027-01-01, E-189, D-485)
+Los criterios, en «Criterios de T-441». Cómo anda, en `encargos.md` › T-441.
+- **Hecho:** la herramienta `cola`, la acción `empezar` y las condiciones de `encargo`, el tope, «en la fila» con su lugar, el registro por día y la entrada de la lista de repartir. La guía del Director suma «La cola».
+- **Ordenar la fila** es de T-463 y quedó igual.
+- **Para T-440:** `comoEsta` y `lugarEnLaFila` dicen el estado y el lugar. Frentes › Ahora todavía no muestra el orden que puso el Director, lo detenido ni las condiciones.
+- **El evaluador** (`evidencia/T-441.md`): 13 de 13 en la primera vuelta. Vio que una condición para otro año se leía sin el año: corregido, con su prueba. También, que un proyecto con el avance solo apagado de antes no deja llenar la cola desde la lista; dice por qué, y se decide en PA-I21 (Próximo paso).
+- **Verificado:** los tipos, el lint y, con la app abierta, `t441-cola`, `t429` y las demás de encargos (26; `t429` falló una vez y, con la app armada de nuevo sobre lo junto, pasa). La suite entera: 4253 pasan y 3 fallaron. La de T-463 esperaba un texto cambiado a propósito y está corregida; la de E-185 falló por tiempo y sola pasa; la de T-184 en `app-conversacion` falla también en `dev` sin estos cambios. Sin probar: una versión que falla al ponerse y «en la fila» para el motor con la app abierta.
 ### T-436 — Avisar cuando un juntado queda frenado (2026-12-31, E-185, D-473)
 Los criterios, en «Criterios de T-436».
 - **Hecho:** el freno se anota en la copia (`freno` en `copias.json`) la primera vez que no se puede juntar, con encargo o sin él, y se va al juntarse, al resolverse o si el encargo deja de pedir la carpeta. Qué lo frena se mira con `queFrena` (`infra/copias.ts`), aparte de `juntar`, para no cruzarse con E-181. Las palabras y los grupos están en `core/frenos.ts`; cuándo se avisa, en `recordarFrenos` (`app/encargos.ts`), que corre también en los proyectos sin encargos.
@@ -745,6 +753,22 @@ Criterios de aceptación, escritos antes de construir:
 
 **Verificado:** Vitest entero 2296 de 2297 (la de publicar en GitHub, `d081`, falló por tiempo con todo junto y pasa sola); `pnpm typecheck`; `pnpm lint` sin errores; las e2e del Mapa y los frentes (`pa12-calidad`, `ma2-mapa`, `i4-tres-paneles`, `i8-frentes`, `fs1-avance`, `fs3-tablero`, `co6-sin-armar`, `d061-chat-legible`, `pg-calidad`) pasan. Las del celular no corren en esta copia (le faltan las dependencias de `movil/`). Las pruebas viejas que leían el texto entero de un paso ahora leen su nombre; la de Capacidades (`fs1-avance` › T-122) seguía esperando lo de antes de T-246 (los chicos con 2 pasos ya cuentan) y quedó al día.
 
+## Criterios de T-441 (E-189), la cola que dirige el Director
+Se comprueban con la app abierta, el motor falso y proyectos de prueba chicos, usando las herramientas del conector (`encargo`, `cola`, `frentes_ver`) como las usa el chat del proyecto.
+- Detener la cola con un programa corriendo y otros en la fila: el programa termina, nadie toma el turno que deja, no se abre ni se despierta a ningún encargo, y al soltarla siguen en el mismo orden.
+- Detener encargos sueltos frena solo a esos: los demás siguen, y al soltarlos conservan su lugar.
+- Con la cola detenida, `frentes_ver` dice desde cuándo, por qué y qué falta que termine.
+- Con una versión lista, pedir «detener, ponerla y seguir» reinicia Iridium apenas termina lo que se cortaría, aunque la PC se use para otra cosa, y al volver a abrir la cola sigue sola y se le cuenta al chat.
+- Sin una versión lista, el pedido se rechaza, dice por qué y la cola no queda detenida. Si la versión no llega a entrar, la cola se suelta sola y lo dice un aviso y el chat.
+- Un encargo se deja para empezar ya, a la cola o para empezar a mano, y se puede cambiar después mientras no empezó. El de empezar a mano no arranca solo.
+- A la fuerza arranca aunque haya tres en la fila y otros delante en la cola; no toma un turno ocupado, y si no puede arrancar la respuesta dice por qué.
+- Con tres encargos a medias en la fila el cuarto queda en la cola, y entra cuando bajan a dos. El tope se puede cambiar.
+- Un encargo con una condición (a partir de una hora, con la fila libre, con un mínimo de uso disponible) no arranca hasta que se cumple, y `frentes_ver` dice cuál le falta.
+- `frentes_ver` dice «en la fila», con su lugar y desde cuándo, de un encargo cuya IA está apagada y espera un turno: nunca «trabajando».
+- `frentes_ver` con `registro` muestra por día cuánto esperó cada encargo en la fila, cuántas esperas pasaron de una hora y qué tope había.
+- Un paso de la lista de lo que se puede repartir entra a la cola como encargo de su frente; uno que no se puede repartir, no, y dice por qué.
+- Al reabrir Iridium siguen el orden, las condiciones, lo detenido, el tope y quién está en la fila. Un `encargos.json` de la versión anterior se lee entero.
+
 ## Criterios de T-436 (E-185), avisar cuando un juntado queda frenado
 Se comprueban con la app abierta, el motor falso y proyectos de prueba chicos, usando las herramientas del conector como las usa una IA. El freno puede hacerse pasar por más viejo cambiando `desde` en `copias.json` con la app cerrada.
 - Si un encargo pide la carpeta y el proyecto tiene sin guardar en git un archivo que él trae, a los 10 minutos sale un solo aviso de Windows que dice por qué, qué archivo es y cuántos encargos frena, contando los que esperan detrás.
@@ -799,7 +823,7 @@ Se comprueban con repositorios y carpetas de prueba chicas, usando las herramien
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Primero, lo de `auditoria-esperas.md`: las marcas (T-440, frente Mapa, E-190) y la cola del Director (T-441), encargada en E-189; T-441 usa la lista de PA-I21, así que las dos cosas se diseñan juntas. Lo aprobado el 2026-12-30, por encargos, ya está, también T-404 y T-436. Después sigue PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+Primero, lo de `auditoria-esperas.md`: las marcas (T-440, frente Mapa, E-190). La cola del Director (T-441) está hecha; falta ordenarla y «Empezar ya» desde Frentes › Ahora, después de T-440. Lo aprobado el 2026-12-30, por encargos, ya está, también T-404 y T-436. Después sigue PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma, con la entrada a la cola que dejó T-441 (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** para T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

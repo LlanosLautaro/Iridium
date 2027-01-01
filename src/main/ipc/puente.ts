@@ -12,7 +12,7 @@ import {
   type VersionQueNoSalio,
 } from '../../compartido/actualizar'
 import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
-import { avanceDe, conProgramas } from '../../compartido/avanzando'
+import { avanceDe } from '../../compartido/avanzando'
 import type { EstadoCelular } from '../../compartido/celular'
 import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
@@ -593,6 +593,10 @@ const PAUSA_LISTA_MS = 1000
 
 /** Cuánto se espera al salir a que termine lo que un encargo tiene a mitad: después, se cierra igual. */
 const ESPERA_A_MITAD_MS = 60_000
+/** Al abrir, cuánto se le da a la vigía para ver si la versión pedida quedó sin entrar (T-441). */
+const MIRAR_VERSION_MS = 3_000
+/** Un uso leído hace menos vale para la condición de un encargo; si no, se lee de nuevo. */
+const USO_FRESCO_MS = 5 * 60_000
 
 export interface Puente {
   cerrar(): void
@@ -1351,7 +1355,8 @@ export function registrarPuente(s: Servicios): Puente {
             }),
             trabajando: frentesTrabajando(
               ruta,
-              conProgramas(conversaciones.fichas(), encargos?.programasEnMarcha() ?? []),
+              // Solo las encendidas: un programa que corre no es una IA que trabaja (T-440).
+              conversaciones.fichas(),
               copias,
               misma,
             ),
@@ -2069,6 +2074,29 @@ export function registrarPuente(s: Servicios): Puente {
           aLaVez: async () =>
             apagado.estaArmado || cerrado.estaArmado ? 0 : (await s.config.leer()).avanceSolo.aLaVez,
           porEntrar: () => entrada?.pausa === true,
+          version: {
+            pedir: () =>
+              entrada
+                ? entrada.pedir()
+                : 'esta copia de Iridium no se reinicia sola, lo hace el usuario con Actualizar',
+            soltar: () => entrada?.soltar() === true,
+            frena: () => entrada?.frena ?? null,
+            commit: () => s.versionNueva?.ultima()?.commit ?? '',
+          },
+          usoLibre: async () => {
+            const ahora = Date.now()
+            const ventanas = esDeCodex(await modeloDelAvance())
+              ? ventanasCodex((await s.cuentaCodex?.().catch(() => null)) ?? undefined)
+              : await (async () => {
+                  const visto = uso.get()
+                  const u = visto && ahora - visto.leido < USO_FRESCO_MS ? visto : await leerUsoDeNuevo()
+                  return [u?.cincoHoras, u?.semana]
+                })()
+            const usados = ventanas.flatMap((v) =>
+              v ? [v.libera !== null && v.libera <= ahora ? 0 : v.usado] : [],
+            )
+            return usados.length ? 100 - Math.max(...usados) : null
+          },
           otrosTrabajando: (rutas) =>
             conversaciones.avanzando().filter((x) => !rutas.some((r) => mismaRuta(r, x.proyecto))).length,
           hayUso: async () =>
@@ -2112,7 +2140,21 @@ export function registrarPuente(s: Servicios): Puente {
           registrar: (t) => s.registro.escribir(t),
         })
       : null
-  void paraleloListo.then(() => encargos?.iniciar())
+  void paraleloListo.then(async () => {
+    await encargos?.iniciar()
+    await contarVersionPedida()
+  })
+  /** El Director había pedido poner la versión nueva (T-441): al volver a abrir se le cuenta si entró. */
+  const contarVersionPedida = async () => {
+    const pedida = await encargos?.versionPedida()
+    if (!pedida) return
+    // La que no entró sigue ahí, lista; la vigía la ve en la primera mirada.
+    await new Promise((r) => setTimeout(r, MIRAR_VERSION_MS))
+    const queda = s.versionNueva?.ultima() ?? null
+    if (queda && (queda.noEntro || queda.commit === pedida.commit))
+      await encargos?.versionNoEntro(queda.noEntro?.motivo ?? 'Iridium se cerró antes de ponerla')
+    else await encargos?.versionEntro()
+  }
   ipcMain.handle(CANALES.programasEncargos, () => encargos?.programasEnMarcha() ?? [])
   ipcMain.handle(CANALES.encargosAhora, async (_, ruta: unknown) =>
     encargos ? encargos.verAhora(await proyecto(ruta)) : null,
@@ -2896,6 +2938,7 @@ export function registrarPuente(s: Servicios): Puente {
         encargos?.seguir()
         void avance.mirar()
       },
+      alNoEntrar: (m) => void encargos?.versionNoEntro(m),
       registrar: (t) => s.registro.escribir(t),
     })
     entrada.iniciar()

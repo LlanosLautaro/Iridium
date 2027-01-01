@@ -43,6 +43,8 @@ Seguir.
 `
 const alfa = () => join(raiz, 'Alfa')
 const git = (...args: string[]) => execFileSync('git', args, { cwd: alfa(), stdio: 'ignore' })
+/** Lo mismo en todos lados: su marca, su línea del chat y la barra. */
+const DICE = /Corre lo que dejó de fondo hace .*Pruebas con la app abierta.*La IA vuelve sola cuando termine/
 type Ventana = { iridium: ApiIridium }
 
 async function abrir(pasoMs = '4000'): Promise<{ app: ElectronApplication; win: Page }> {
@@ -118,13 +120,14 @@ async function empezarArmas(win: Page): Promise<string> {
 
 /** Inicio: la tarjeta, la pestaña del proyecto y la barra de abajo dicen que espera, y qué. */
 async function esperaEnInicio(win: Page, foto: string) {
-  await expect(tarjeta(win)).toContainText('Esperando · Pruebas con la app abierta', { timeout: 40_000 })
+  await expect(tarjeta(win)).toContainText('Corre lo que dejó de fondo', { timeout: 40_000 })
   await expect(tarjeta(win)).not.toContainText(/Trabajando|Terminada|Avanzando/)
-  await expect(proyecto(win)).toContainText('Esperando')
+  await expect(proyecto(win)).toContainText('Corre lo que dejó de fondo')
+  await expect(proyecto(win).locator('svg.gira')).toHaveCount(0)
   await expect(proyecto(win)).not.toContainText(/Trabajando|Terminada/)
-  await expect(barra(win).locator('> button')).toHaveText(/1 esperando/)
-  await barra(win).locator('> button').click()
-  await expect(barra(win).getByRole('menuitem')).toContainText(`Espera lo que dejó de fondo · ${TAREA}`)
+  await expect(barra(win).locator('.robot-barra > button')).toHaveText(/^0 Ninguna IA está trabajando$/)
+  await barra(win).locator('.programas-barra > button').click()
+  await expect(barra(win).getByRole('menuitem')).toContainText(DICE)
   await win.screenshot({ path: `test-results/t395-${foto}.png` })
   await win.keyboard.press('Escape')
   await expect(aviso(win)).toHaveCount(0)
@@ -139,33 +142,31 @@ test('lo que dejó de fondo un frente', async () => {
   await tarjeta(win).click()
   await expect(chat(win, 'Armas')).toHaveAttribute(
     'aria-label',
-    `Armas, espera lo que dejó de fondo · ${TAREA}, y tiene algo sin leer`,
+    /^Armas, corre lo que dejó de fondo hace .*, y tiene algo sin leer$/,
   )
   await chat(win, 'Armas').click()
   await expect(chat(win, 'Armas')).toHaveAttribute(
     'aria-label',
-    `Armas, espera lo que dejó de fondo · ${TAREA}`,
+    /^Armas, corre lo que dejó de fondo hace .*cuando termine$/,
   )
-  await expect(chat(win, 'Armas')).toHaveAttribute('title', `Armas: espera lo que dejó de fondo · ${TAREA}`)
-  await expect(win.locator('.hilo [data-espera-fondo]')).toHaveText(
-    `Esperando lo que dejó de fondo · ${TAREA}`,
-  )
+  await expect(chat(win, 'Armas')).toHaveAttribute('title', DICE)
+  await expect(win.locator('.hilo [data-espera="fondo"]')).toHaveText(DICE)
   await win.screenshot({ path: 'test-results/t395-frente-chat.png' })
 
   // Otra IA del proyecto escribe a la vez: manda «Trabajando».
   await seguir(win, alfa(), 'Hola')
   await expect(proyecto(win)).toContainText('Trabajando')
-  await expect(proyecto(win)).not.toContainText('Esperando')
+  await expect(proyecto(win)).not.toContainText('de fondo')
   await win.keyboard.press('Control+1')
   await expect(tarjeta(win)).toContainText('Trabajando')
-  await expect(tarjeta(win)).not.toContainText('Esperando')
+  await expect(tarjeta(win)).not.toContainText('Corre lo que')
 
   // Al terminar todo, la espera se va sola.
   await expect(barra(win)).toHaveCount(0, { timeout: 60_000 })
-  await expect(tarjeta(win)).not.toContainText(/Esperando|Trabajando/)
-  await expect(proyecto(win)).not.toContainText(/Esperando|Trabajando/)
+  await expect(tarjeta(win)).not.toContainText(/Corre lo que|Trabajando/)
+  await expect(proyecto(win)).not.toContainText(/Corre lo que|Trabajando/)
   await tarjeta(win).click()
-  await expect(chat(win, 'Armas')).not.toHaveAttribute('aria-label', /espera/)
+  await expect(chat(win, 'Armas')).not.toHaveAttribute('aria-label', /de fondo/)
 })
 
 test('lo que dejó de fondo el Director: el aviso sale recién cuando termina de verdad', async () => {
@@ -176,20 +177,20 @@ test('lo que dejó de fondo el Director: el aviso sale recién cuando termina de
   await esperaEnInicio(win, 'director-inicio')
   await expect(aviso(win)).toBeVisible({ timeout: 40_000 })
   await expect(barra(win)).toHaveCount(0)
-  await expect(tarjeta(win)).not.toContainText('Esperando')
+  await expect(tarjeta(win)).not.toContainText('Corre lo que')
 
   await seguir(win, alfa(), 'Corré las pruebas de fondo')
   await tarjeta(win).click()
   await expect(chat(win, 'Director')).toHaveAttribute(
     'aria-label',
-    `Director, espera lo que dejó de fondo · ${TAREA}`,
+    /^Director, corre lo que dejó de fondo hace /,
     { timeout: 40_000 },
   )
   await win.screenshot({ path: 'test-results/t395-director-chat.png' })
-  await expect(chat(win, 'Director')).not.toHaveAttribute('aria-label', /espera/, { timeout: 40_000 })
+  await expect(chat(win, 'Director')).not.toHaveAttribute('aria-label', /de fondo/, { timeout: 40_000 })
 })
 
-test('en Frentes, el encargo que espera lo de fondo está en «Esperando»', async () => {
+test('en Frentes, el encargo que espera lo de fondo está en «Corre un programa»', async () => {
   test.setTimeout(150_000)
   // Leer un encargo le lleva a la IA de mentira muchos más pasos que un mensaje.
   const { app, win } = await abrir('2500')
@@ -234,19 +235,19 @@ test('en Frentes, el encargo que espera lo de fondo está en «Esperando»', asy
   await win.getByRole('button', { name: 'Frentes', exact: false }).first().click()
   const ahora = win.getByRole('region', { name: 'Ahora' })
   await expect(ahora.getByRole('heading', { name: /^Trabajando/ })).toBeVisible({ timeout: 40_000 })
-  await expect(ahora.getByRole('heading', { name: /^Esperando/ })).toBeVisible({ timeout: 90_000 })
+  await expect(ahora.getByRole('heading', { name: /^Corre un programa/ })).toBeVisible({ timeout: 90_000 })
   await expect(ahora.getByRole('heading', { name: /^Trabajando/ })).toHaveCount(0)
-  await expect(ahora).toContainText(`espera lo que dejó de fondo · ${TAREA}`)
+  await expect(ahora).toContainText(TAREA)
   await expect(
-    win.locator('.tarjeta-frente', { hasText: 'Armas' }).locator('.senal[title]').first(),
-  ).toHaveAttribute('title', `Espera lo que dejó de fondo · ${TAREA}`)
-  await expect(proyecto(win)).toContainText('Esperando')
+    win.locator('.tarjeta-frente', { hasText: 'Armas' }).locator('.marca-ia').first(),
+  ).toHaveAttribute('title', DICE)
+  await expect(proyecto(win)).toContainText('Corre lo que dejó de fondo')
   await win.screenshot({ path: 'test-results/t395-frentes.png' })
   // Al abrir el frente, lo que hace su encargo tampoco lleva la ruedita de trabajar.
   await win.locator('.tarjeta-frente', { hasText: 'Armas' }).click()
   const parte = win.locator('.partes-encargo li').first()
   await expect(parte).toHaveClass('espera')
-  await expect(parte).toContainText(`espera lo que dejó de fondo · ${TAREA}`)
+  await expect(parte).toContainText('corre lo que dejó de fondo')
   await win.screenshot({ path: 'test-results/t395-frente-encargo.png' })
-  await expect(proyecto(win)).not.toContainText('Esperando', { timeout: 40_000 })
+  await expect(proyecto(win)).not.toContainText('Corre lo que', { timeout: 40_000 })
 })

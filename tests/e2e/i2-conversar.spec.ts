@@ -180,9 +180,9 @@ test('lo que la IA deja de fondo se ve mientras lo espera, y retoma sola cuando 
   // Terminó el turno, pero espera lo de fondo: lo dice la conversación y la pestaña, y Detener sigue a mano.
   const pestana = win.locator('.barra-proyectos .proy', { hasText: 'Alfa' })
   await expect(win.locator('.ahora.esperando')).toContainText(
-    'Esperando lo que dejó de fondo · Pruebas con la app abierta',
+    /Corre lo que dejó de fondo hace .*: Pruebas con la app abierta/,
   )
-  await expect(pestana).toContainText('Esperando')
+  await expect(pestana).toContainText('Corre lo que dejó de fondo')
   await expect(win.getByRole('button', { name: 'Detener' })).toBeVisible()
   await win.screenshot({ path: 'test-results/t65-esperando.png' })
 
@@ -193,20 +193,20 @@ test('lo que la IA deja de fondo se ve mientras lo espera, y retoma sola cuando 
   await app.close()
 })
 
-test('al salir del proyecto mientras espera lo de fondo, la pestaña sigue «Esperando» (T-84)', async () => {
+test('al salir del proyecto mientras espera lo de fondo, la pestaña lo sigue diciendo (T-84)', async () => {
   const { app, win } = await abrir({ IRIDIUM_FALSO_PASO_MS: '300' })
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
   await campo.fill('Corré las pruebas de fondo')
   await campo.press('Enter')
   const pestana = win.locator('.barra-proyectos .proy', { hasText: 'Alfa' })
-  await expect(pestana).toContainText('Esperando')
+  await expect(pestana).toContainText('Corre lo que dejó de fondo')
 
-  // Salir al inicio daba por vista la conversación y la pestaña perdía el «Esperando».
+  // Salir al inicio daba por vista la conversación y la pestaña perdía la señal.
   await win.getByRole('button', { name: /^Inicio/ }).click()
   await expect(win.locator('.tarjeta', { hasText: 'Beta' })).toBeVisible()
   await win.waitForTimeout(300)
-  await expect(pestana).toContainText('Esperando')
+  await expect(pestana).toContainText('Corre lo que dejó de fondo')
   await win.screenshot({ path: 'test-results/t84-esperando-al-salir.png' })
 
   // Cuando termina, la IA retoma sola: la pestaña pasa a trabajar y después a terminada.

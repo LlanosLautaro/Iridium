@@ -1,7 +1,7 @@
 # Estado del módulo: Android
 
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
-**Última actualización:** 2026-12-25
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
 **Toca:** `src/main/puente/` · `src/compartido/anotado.ts` · `movil/src/compartir.ts` · `movil/src/compartido.ts` · `tests/compartir-celular.test.ts` · `tests/e2e/compartir-movil.spec.ts` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/idea-celular.test.ts` · `tests/e2e/idea-movil.spec.ts` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/t250-citado-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts` · `tools/telefono.ts` · `tests/telefono/` · `playwright.telefono.config.ts` · `tests/frentes-celular.test.ts` · `tests/e2e/frentes-movil.spec.ts`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2027-01-01, el celular avisa del archivo que no cuenta (E-146, T-338):** si una pregunta ya tiene un archivo de respuesta con otro título o vacío, el celular lo muestra con su motivo; Enviar no lo pisa y «Reemplazar con la mía» guarda la tuya. Una app de antes tampoco lo pisa: la frena la PC. De paso, una respuesta En espera que se abre de nuevo conserva sus fotos, y el APK se arma también desde la consola de Windows. Lo comprobó otra IA (`evidencia/T-338.md`, 8 de 8), sin prueba tuya. App 0.28.0. Lo que se vio de paso quedó como idea en T-466.
 **2026-12-23, el chat general desde el celular (avance solo, AN-I16, T-320, D-397):** arriba de la lista de Proyectos, «Chat general» abre la misma conversación que en la PC está al lado de la grilla, con su cola, el reloj, el modelo y el uso; no tiene Continuar. De paso, en la PC y en el celular, un turno cortado ahí ya no nombra Continuar. Lo comprobó otra IA (`evidencia/AN-I16.md`). App 0.23.1, publicada en la PC; la miras en Q-562.
 **2026-12-23, los frentes desde el celular (avance solo, AN-I15, T-320, D-396):** en Pendientes de un proyecto, «Ver los frentes» abre los mismos frentes que la PC, en el mismo orden; cada uno dice qué sigue, si avanza solo y qué te espera. Tocar uno muestra su camino y deja contestar sus preguntas. Lo comprobó otra IA (`evidencia/AN-I15.md`). App 0.22.1, publicada en la PC; la miras en Q-561.
 **2026-12-23, el modelo enseguida y el aviso de más (avance solo, AN-I14, T-324):** al elegir otro modelo, el chat lo dice al momento, y vuelve al de antes si la PC no lo acepta. «Tu PC no responde» ya no sale por un pedido viejo ni por volver de otra app; con la PC cerrada sale igual que antes. Lo comprobó otra IA (`evidencia/AN-I14.md`, 5 de 5), sin prueba tuya. App 0.21.2, publicada en la PC.
@@ -118,7 +119,7 @@
 - [ ] Probar en tu celular compartir algo con Iridium (Q-566, chico)
 - [x] Que se vea todo lo que trabaja: el chat, un proyecto y la lista (T-351, AN-I18)
   - [x] Mirar en tu celular si se entiende qué trabaja (Q-581, chico)
-- [ ] Que el celular avise del archivo de respuesta que no cuenta, y no lo pise sin preguntar (T-338, chico, sola)
+- [x] Que el celular avise del archivo de respuesta que no cuenta, y no lo pise sin preguntar (T-338)
 - [ ] Los comandos del chat plegados al terminar la respuesta, como en la PC (T-350, chico, sola)
 - [ ] Pedir el informe de avance desde el celular, con de cuándo es el último (T-450, chico, sola)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
@@ -453,10 +454,12 @@
   6. Una pregunta sin archivo se contesta igual que hoy.
   7. Una app de antes (0.27.0) no pisa el archivo: la PC no lo guarda y el celular dice por qué.
   8. Si el archivo aparece después de abrir la pregunta, o mientras la respuesta espera a la PC, tampoco se pisa: al tocarla en la Bandeja se ve el archivo y vuelve lo escrito.
+- **Comprobado:** 8 de 8, en `evidencia/T-338.md`.
+- **Para el que siga:** en el teléfono emulado, el gesto Atrás falló una vez (`tests/telefono/android.spec.ts`) y pasó al repetirla sin cambiar nada; no se encontró la causa.
 
 ## Preguntas abiertas
 (ninguna)
 
 ## Próximo paso
-El aviso del archivo que no cuenta (T-338) y los comandos plegados (T-350). Con tu respuesta a Q-549 se construye la grabación de ideas habladas. Leer los documentos y comentar maquetas quedan en la PC (Q-554). Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-562 y Q-566) y la prueba de la voz (Q-543).
+Los comandos plegados (T-350). Con tu respuesta a Q-549 se construye la grabación de ideas habladas. Leer los documentos y comentar maquetas quedan en la PC (Q-554). Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-562 y Q-566) y la prueba de la voz (Q-543).
 **Leer antes:** `paridad.md` › Qué falta, en orden; `diseno-tecnico.md`.

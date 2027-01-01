@@ -28,10 +28,32 @@ export async function quieta(c: Conversaciones, ruta: string): Promise<void> {
 }
 
 /**
+ * El registro de siempre, que además recuerda lo que se está guardando: lo que Iridium guarda sin esperarlo (al volver a
+ * abrir una conversación cortada) también se puede esperar desde la prueba. No mira adentro de `ArchivoSesiones`: antes
+ * esperaba un campo privado, T-455 lo sacó y la prueba pasó a leer el disco antes de tiempo sin que nada avisara (T-465).
+ */
+export class RegistroQueSeEspera extends ArchivoSesiones {
+  private readonly pendientes = new Set<Promise<unknown>>()
+
+  override guardar(...datos: Parameters<ArchivoSesiones['guardar']>): ReturnType<ArchivoSesiones['guardar']> {
+    const guardar = super.guardar(...datos)
+    this.pendientes.add(guardar)
+    const sacar = () => this.pendientes.delete(guardar)
+    void guardar.then(sacar, sacar)
+    return guardar
+  }
+
+  /** Espera a que esté en el disco todo lo que se pidió guardar; si algo no se pudo, falla con su error. */
+  async escrito(): Promise<void> {
+    while (this.pendientes.size > 0) await Promise.all([...this.pendientes])
+  }
+}
+
+/**
  * Lo que quedó en el disco de una conversación, cuando ese registro termina de escribir. Se lee una sola vez: releer el
  * archivo cada pocos milisegundos lo deja tomado, y en Windows Iridium no lo puede reemplazar.
  */
-export async function escrito(registro: ArchivoSesiones, archivo: string, id: string) {
-  await (registro as unknown as { escribiendo: Promise<void> }).escribiendo
+export async function escrito(registro: RegistroQueSeEspera, archivo: string, id: string) {
+  await registro.escrito()
   return new ArchivoSesiones(archivo).de(id)
 }

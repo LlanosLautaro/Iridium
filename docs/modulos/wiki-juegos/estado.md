@@ -1,11 +1,11 @@
 # Estado del módulo: Wiki de juegos
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2
-**Toca:** `recursos/biblioteca/juegos/`
+**Toca:** nada fuera de su carpeta
 
-Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, se guarda y se publica es del frente Biblioteca (`../plantillas/estado.md`).
+Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, se guarda y se publica es del frente Biblioteca (`../plantillas/estado.md`). Las páginas viven en la carpeta Biblioteca, en `juegos/`, y se escriben con `biblioteca_guardar` (D-451, D-475).
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -21,7 +21,7 @@ Lo que la Biblioteca sabe de hacer videojuegos: el contenido. Cómo se muestra, 
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. La cuarta está hecha: la lluvia y la nieve (E-135), el fuego con el humo y las explosiones (E-136) y los mapas por género (E-137). También está repasada. La quinta está escrita: la música que cambia (E-139), provocar cada emoción (E-140) y la vida diaria de los personajes (E-141). También está repasada. De las cuatro guías que aprobaste, ya están sumadas la de personajes creíbles (T-386, E-150), la de historias de mundos arruinados (T-384, E-157) y la de balanceo y movilidad en primera persona (T-388, E-158). Falta la que se investiga (T-392).
+El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por encargos de investigación con Sonnet y su evaluador, de a una. **Están las 26.** Las cinco tandas están repasadas. La biblioteca aparte ya está, así que se bajó a los temas (T-378): la primera tanda son la IA de combate (hecha, E-99), las manos y las armas (hecha, E-103), y los estilos de interfaz (hecha, E-104). La tanda está repasada. La segunda ya está hecha: la cara y las expresiones (E-126), el viento y la tormenta (E-127) y los tiempos de recarga (E-128, el primer caso del nivel 3). También está repasada. Sigue la tercera, de a una: la sensación de disparar (E-131), la de pegar y recibir (E-132) y el terreno (E-133). Las tres están hechas y repasadas. La cuarta está hecha: la lluvia y la nieve (E-135), el fuego con el humo y las explosiones (E-136) y los mapas por género (E-137). También está repasada. La quinta está escrita: la música que cambia (E-139), provocar cada emoción (E-140) y la vida diaria de los personajes (E-141). También está repasada. De las cuatro guías que aprobaste, ya están sumadas la de personajes creíbles (T-386, E-150), la de historias de mundos arruinados (T-384, E-157) y la de balanceo y movilidad en primera persona (T-388, E-158). La que se investigó, a qué velocidad dispara una persona (T-392, E-159), también está.
 
 ## Ruta
 - [x] El plan: las materias, sus bordes y de dónde sale cada cosa que pediste, comparado con cinco carreras (D-438)
@@ -44,7 +44,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 - [x] Sumar la guía de personajes creíbles que hizo un proyecto, sin repetir las de IA que ya están (T-386, chico, sola)
 - [x] Sumar la guía de historias de referencia que hizo un proyecto (T-384, chico, sola)
 - [x] Sumar la guía de balanceo y movilidad en primera persona que hizo un proyecto (T-388, chico, sola)
-- [ ] Investigar a qué velocidad dispara una persona, según su experiencia (T-392, mediano, sola)
+- [x] Investigar a qué velocidad dispara una persona, según su experiencia (T-392, mediano, sola)
 - [ ] Los demás temas, por tandas, y al final los casos con entrevistas y datos medidos (T-378, grande, depende; cuando esté repasada la quinta tanda de temas)
 
 ## Cambios requeridos en documentos generales
@@ -65,6 +65,7 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 | WJ-I9 | La cuarta tanda: la lluvia y la nieve, el fuego con el humo y las explosiones, los mapas por género (T-378) | hecho |
 | WJ-I10 | La quinta tanda: la música que cambia, provocar cada emoción, la vida diaria de los personajes (T-378) | hecho |
 | WJ-I11 | Las guías que hizo un proyecto: los personajes creíbles, las historias de referencia, el balanceo y la movilidad (T-386, T-384, T-388) | hecho |
+| WJ-I12 | A qué velocidad dispara una persona, según su experiencia (T-392) | hecho |
 
 ## Log de iteraciones
 ### WJ-I1 — La primera tanda
@@ -257,6 +258,9 @@ El frente se abrió el 2026-12-27 con el plan de una carrera: 26 materias, por e
 
 **El balanceo y la movilidad (E-158, 2026-12-31):** `juegos/movilidad-primera-persona.md`, solo en la Biblioteca (D-451), con su evaluador (`docs/evidencia/T-388.md`, dos vueltas, los 8 criterios; la línea de qué marea se ajustó después y no se volvió a mirar). El proyecto de origen ya había guardado ahí una versión corta el 2026-12-28: se reemplazó por la completa, sin hacer otra página. La enlazan las de manos y armas, animar manos, controles, disparar y luz y cámara. Para las siguientes: la huella que pide `biblioteca_guardar` es el principio del sha256 del archivo (32 letras), así que para sumar un enlace no hace falta leer la página entera. Queda flojo: las medidas son de juegos de 2004 y antes, no hay nada de mando ni de celular, y los valores de balanceo son estimados y sin probar.
 
+### WJ-I12 — A qué velocidad dispara una persona
+**A qué velocidad dispara (E-159, 2027-01-01):** `juegos/velocidad-de-disparo.md`, solo en la Biblioteca (D-451), con sus criterios y su evaluador (`docs/evidencia/T-392.md`, dos vueltas). La enlazan las de disparar y de recargar. Queda flojo: hay pocas mediciones de gente sin experiencia y son chicas, no se encontró el tiempo por metro de distancia ni cuánto cambia una herida, y los valores para juegos son deducidos y sin probar. Para las siguientes: forcescience y PubMed rechazan la lectura automática (los resúmenes de PubMed están en Europe PMC); las entradas ya no están en el repositorio, así que una página nueva va solo en `ORDEN_DE_ENTRADAS` (la lista `SOLO_EN_LA_CARPETA` que nombra E-157 ya no existe).
+
 ## Próximo paso
-Las tres guías que hizo un proyecto ya están sumadas (T-386, T-384, T-388). Sigue investigar a qué velocidad dispara una persona según su experiencia (T-392), que se enlaza desde `sensacion-de-disparar.md`; antes, buscar el tema en la Biblioteca con `biblioteca_buscar`, porque tiene páginas que el repositorio no. Luego se elige la tanda que sigue; de lo pedido por su nombre quedan, entre otros, la inmersión, los demás efectos, los sonidos por familia y los estilos de arte. Dónde se escribe cada página, en `plan.md` › En qué orden y cuántas a la vez.
+Elegir la tanda de temas que sigue (T-378): de lo pedido por su nombre quedan, entre otros, la inmersión, los demás efectos, los sonidos por familia y los estilos de arte; antes de escribir, buscar cada tema en la Biblioteca con `biblioteca_buscar`. Dónde se escribe cada página, en `plan.md` › En qué orden y cuántas a la vez.
 **Leer antes:** `plan.md`.
