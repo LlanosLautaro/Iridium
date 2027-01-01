@@ -15,7 +15,7 @@ Al empezar la iteración, escribí sus criterios de aceptación en su log (o en 
 
 - **Con Claude:** la herramienta de subagentes (`Agent`), con un agente nuevo, nunca una copia de la conversación (`fork`): tiene que empezar sin lo que vos sabés. Pasale el pedido de abajo.
 - **Con Codex:** si tiene cómo abrir otro agente, lo mismo. Si no, hacé vos la recorrida con el pedido de abajo, como si no conocieras el código, y el informe lo dice: `**Quién:** la misma IA (no se pudo abrir otra)`, para que se sepa cuánto confiar al medir el evaluador.
-- Una sola vez por iteración, y si encontró algo, una vuelta más después de arreglarlo: no más de dos.
+- Una sola vez por iteración. Si encontró algo, una segunda vuelta solo cuando hace falta (› Si algo falló), y nunca una tercera.
 
 ## Sus guiones terminan siempre
 
@@ -46,17 +46,36 @@ Pasale esto, completado solo con los criterios (copiados tal cual de donde los e
 - [x] La tarjeta muestra lo comprobado — `evidencia/PR-I4/tarjeta.png`
 - [x] Una captura se agranda al tocarla — `evidencia/PR-I4/grande.png`
 - [ ] El informe se abre en Docs — falla: abre Docs vacío
+- [x] La tarjeta dice la fecha — arreglado: salía la de ayer; lo cubre `tests/fecha.test.ts` › «la fecha de hoy»
+- [x] La guía nombra los tres pasos — arreglado sin código: faltaba el tercero; releído contra el criterio
 - [-] Se entiende sin explicación — necesita tu ojo: va en la prueba
 ```
 
 - `**Quién:**` es obligatorio: otra IA (cuál) o `la misma IA` y por qué. `**Fecha:**` y `**Cómo:**` (con qué abrió la app), también.
 - `**Gasto:**` es obligatorio (frente Agentes, D-342): lo que costó cada pasada, para medir si el evaluador rinde. Lo escribís vos, no el evaluador, cuando termina: con Claude, el resultado del subagente dice sus tokens (`total_tokens`) y cuánto tardó (`duration_ms`); va redondeado, `52 mil tokens en 9 min`. Si hubo una segunda vuelta, se suma a la misma línea después de « · ». Si no se puede saber (Codex sin otro agente, que no los dice), `sin medir` y por qué.
 - Un criterio por renglón: `[x]` anda, `[ ]` falla, `[-]` no se pudo comprobar. Después de la raya, sus capturas entre comillas invertidas, relativas a `docs/` (`evidencia/PR-I4/tarjeta.png`, varias separadas por comas); un `[ ]` o un `[-]` dice además qué pasó o por qué.
-- El control marca un informe sin `**Quién:**`, sin `**Gasto:**` (o con uno que no se entiende) o sin criterios, un `[ ]` o `[-]` sin su porqué y una captura que no está.
+- Lo que falló y se cerró sin segunda vuelta lo anotás vos, no el evaluador: `[x]` con `arreglado: qué fallaba; lo cubre` y la prueba entre comillas invertidas, o `arreglado sin código: qué fallaba; releído contra el criterio` (› Si algo falló). Con esas palabras, porque así se cuentan después. Un criterio que el evaluador miró en la segunda vuelta no las lleva: su nota dice qué vio en ella.
+- El control marca un informe sin `**Quién:**`, sin `**Gasto:**` (o con uno que no se entiende) o sin criterios, un `[ ]` o `[-]` sin su porqué, un `arreglado` sin la prueba que lo cubre y una captura que no está.
+
+## Si algo falló
+
+**Lo arreglás vos,** nunca el evaluador: quien corrige deja de mirar con ojos limpios. Después, según lo que tocó la corrección (D-480):
+
+| La corrección | Qué hacés |
+|---|---|
+| **Toca 20 líneas de código o menos, y la cubre una prueba automática que fallaba antes del arreglo** | Se cierra sin llamarlo otra vez. El criterio pasa a `[x]` con `arreglado: …; lo cubre` y su prueba |
+| **No toca código** (una página, una guía, un documento) | Releés lo que falló contra su criterio, entero y no solo lo que cambiaste, y pasa a `[x]` con `arreglado sin código: …`. Si cambió datos o fuentes, va a la segunda vuelta |
+| **Es más grande, o ninguna prueba la cubre** | Segunda vuelta, una sola |
+
+- **Las líneas** son las que suma o cambia en el código todo lo que corregiste, sin contar las pruebas (`git diff --stat`). Varias fallas se cuentan juntas: tres arreglos de diez líneas son uno de treinta.
+- **La prueba** se corre sin el arreglo y falla, y con el arreglo pasa. Una que ya pasaba antes no cubre la falla: el evaluador la encontró a pesar de ella. Lo que solo se ve (un color, algo cortado) y ninguna prueba mira va a la segunda vuelta.
+- **En la segunda vuelta,** un evaluador nuevo con el mismo pedido, y como criterios solo los que fallaron y los que la corrección pudo tocar, copiados tal cual. El informe queda con todos los criterios: si al reescribirlo faltan los que no volvió a mirar, los ponés de nuevo tal como estaban.
+- Si después de la segunda sigue fallando, queda `[ ]` en el informe y decilo en la prueba: el usuario no tiene que encontrarlo. Lo que corrijas después de ella tampoco lo mira nadie más.
+- En un encargo, lo que cerraste sin segunda vuelta va también en `sinVolverAMirar` al cerrar.
 
 ## Después
 
-1. **Lo que falla, lo arreglás vos** y volvés a pedir la comprobación (una vuelta más). Si después sigue fallando, queda `[ ]` en el informe y decilo en la prueba: el usuario no tiene que encontrarlo.
+1. **Lo que falló** está resuelto como dice › Si algo falló, y el informe lo muestra.
 2. **La prueba** (`Q-n` de tipo prueba) lleva debajo del `Contexto:` la línea ``Comprobado: `evidencia/<ID>.md` `` (con el conector, el campo `comprobado` de `anotar_pregunta`). Sus casillas son solo lo `[-]` y lo que marcaste *(tu ojo)* o *(tu mundo)*: nada de lo que ya está `[x]`. En el `Contexto:`, citá por su ruta una o dos capturas del informe que muestren lo que tiene que mirar (`evidencia/<ID>/tarjeta.png`): el informe no se ve en la Bandeja, ellas sí (`formatos/preguntas.md` › Lo que se mira). Si no queda nada para el usuario, no hay prueba: la iteración cierra con el informe.
 3. **El log** de la iteración nombra el informe.
 4. El informe y sus capturas se commitean con la iteración: son la evidencia de lo que se entregó.
@@ -70,7 +89,7 @@ Lo que espera al usuario y una IA puede sacar se le pasa al evaluador una vez, c
 3. **Una sola recorrida:** un evaluador nuevo para todas las pruebas del proyecto, con el pedido de arriba. Sus criterios son las casillas que quedan, copiadas tal cual y agrupadas por su `Q-n`; el `<ID>` de cada informe es su `Q-n` (`docs/evidencia/Q-466.md`, sus capturas en `docs/evidencia/Q-466/`): decíselo en el pedido junto con los criterios. Comprueba con el código de hoy, como lo abren las pruebas automáticas, no con la versión instalada. El `**Gasto:**` de la recorrida va en cada informe, igual, con las pruebas que cubrió: `90 mil tokens en 14 min (una recorrida para Q-466, Q-474 y Q-478)`. Si un informe de antes ya comprobó una casilla (el de la iteración, citado en `Comprobado:`), no se vuelve a mirar: sale citando ese informe.
 4. **Después, por cada prueba:**
    - `[x]`: la casilla sale de la prueba, que suma ``Comprobado: `evidencia/Q-n.md` ``.
-   - `[ ]`: si es chico y no necesita al usuario, **se arregla en la misma pasada**: la IA que trabaja lo arregla con una prueba automática que falla sin el arreglo, y el evaluador lo vuelve a mirar (una vuelta más, no más de dos en total); si anda, sale como comprobado y el informe lo dice. Lo que es más grande, o necesita al usuario, va a un `T-n` `pendiente` de su frente, con la `Q-n` en su `Origen:` y lo que pasó, y la casilla sale de la prueba: el usuario no tiene que encontrar lo que ya se sabe roto; cuando el `T-n` se haga, lleva su propia prueba.
+   - `[ ]`: si es chico y no necesita al usuario, **se arregla en la misma pasada**: la IA que trabaja lo arregla con una prueba automática que falla sin el arreglo, y el evaluador lo vuelve a mirar solo si hace falta (› Si algo falló); si anda, sale como comprobado y el informe lo dice. Lo que es más grande, o necesita al usuario, va a un `T-n` `pendiente` de su frente, con la `Q-n` en su `Origen:` y lo que pasó, y la casilla sale de la prueba: el usuario no tiene que encontrar lo que ya se sabe roto; cuando el `T-n` se haga, lleva su propia prueba.
    - `[-]`: queda en la prueba.
    - **Sin casillas, se cierra:** sale de «Preguntas abiertas» y lo que esperaba (el paso de la ruta, la iteración, el frente, el `T-n`) se cierra como si el usuario la hubiera aprobado, con una línea en su log: `Q-466 cerrada por el evaluador el AAAA-MM-DD (evidencia/Q-466.md)`. La ruta puede seguir nombrándola en su paso `[x]`: su informe alcanza para el control. Un paso `[ ]` que la nombraba deja de nombrarla (ya no espera nada).
 5. **Lo que se cuenta:** una línea en «En qué estamos ahora» con cuántas se cerraron, cuántas quedan (y por qué son del usuario), qué se arregló en la pasada y qué falló, con sus `T-n`; y lo mismo en el Próximo paso, donde se nombran las pruebas que esperan.

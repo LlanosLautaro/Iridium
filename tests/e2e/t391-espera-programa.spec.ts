@@ -5,9 +5,10 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
 import { AJUSTE_AVANCE_INICIAL } from '../../src/main/core/avance'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let raiz: string
 let datos: string
@@ -124,14 +125,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
-  // Sin la pregunta de cierre: si una prueba falla con algo en marcha, no se queda esperándola.
-  await Promise.all(
-    abiertas.map(async (a) => {
-      const w = a.windows()[0]
-      if (w) await cerrar(w)
-      await a.close().catch(() => {})
-    }),
-  )
+  await cerrarAbiertas()
   abiertas = []
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })

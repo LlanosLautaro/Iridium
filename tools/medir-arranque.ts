@@ -10,7 +10,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron as electron } from '@playwright/test'
+import { alTerminar, conTope, electron, enPaso } from './abiertas.ts'
 
 const args = process.argv.slice(2)
 const opcion = (nombre: string) => {
@@ -22,6 +22,8 @@ if (!copia || copia.startsWith('--')) throw new Error('Falta la copia de la carp
 const datosReales = opcion('--datos')
 const de = opcion('--de')
 const seg = Number(opcion('--seg')) || 25
+// Lo más que espera son dos veces esos segundos: ver cada cosa y que la app deje el perfil.
+conTope(2 * (1 + (2 * seg) / 60))
 const salida = join('tools', 'salida', 'arranque')
 await mkdir(salida, { recursive: true })
 const perfil = join(process.cwd(), salida, 'principal.cpuprofile')
@@ -68,38 +70,44 @@ const env = {
 } as Record<string, string>
 delete env.ELECTRON_RUN_AS_NODE
 
-const t0 = Date.now()
-const app = await electron.launch({ args: ['.'], env })
-const win = await app.firstWindow()
-const hitos: Record<string, number | null> = { ventana: Date.now() - t0 }
-const esperar = async (nombre: string, selector: string) => {
-  hitos[nombre] = await win
-    .waitForSelector(selector, { timeout: seg * 1000 })
-    .then(() => Date.now() - t0)
-    .catch(() => null)
-}
-// Lo que se ve a los 3 s de lanzar, para mirarlo.
-const foto = (async () => {
-  await new Promise((r) => setTimeout(r, Math.max(0, 3000 - (Date.now() - t0))))
-  await win.screenshot({ path: join(salida, 'a-los-3-s.png') }).catch(() => {})
-})()
-await Promise.all([
-  foto,
-  esperar('algo dibujado', '#raiz > *, #root > *, body > div > *'),
-  esperar('pestañas o tarjetas (lo recordado)', '.grilla .tarjeta, .barra-proyectos .proy'),
-  esperar('proyecto abierto', 'main.proyecto .zona-principal'),
-  esperar('conversación del proyecto', 'main.proyecto .chat textarea'),
-  esperar('sección del proyecto con algo', 'main.proyecto .seccion-vista:not([hidden]) > * > *'),
-])
-console.log('Cuándo se vio (ms desde lanzar):')
-for (const [nombre, ms] of Object.entries(hitos)) console.log(`  ${String(ms ?? '—').padStart(6)}  ${nombre}`)
+const terminar = alTerminar(() => rm(datos, { recursive: true, force: true, maxRetries: 5 }).catch(() => {}))
+try {
+  enPaso('abrir Iridium y ver cada cosa')
+  const t0 = Date.now()
+  const app = await electron.launch({ args: ['.'], env })
+  const win = await app.firstWindow()
+  const hitos: Record<string, number | null> = { ventana: Date.now() - t0 }
+  const esperar = async (nombre: string, selector: string) => {
+    hitos[nombre] = await win
+      .waitForSelector(selector, { timeout: seg * 1000 })
+      .then(() => Date.now() - t0)
+      .catch(() => null)
+  }
+  // Lo que se ve a los 3 s de lanzar, para mirarlo.
+  const foto = (async () => {
+    await new Promise((r) => setTimeout(r, Math.max(0, 3000 - (Date.now() - t0))))
+    await win.screenshot({ path: join(salida, 'a-los-3-s.png') }).catch(() => {})
+  })()
+  await Promise.all([
+    foto,
+    esperar('algo dibujado', '#raiz > *, #root > *, body > div > *'),
+    esperar('pestañas o tarjetas (lo recordado)', '.grilla .tarjeta, .barra-proyectos .proy'),
+    esperar('proyecto abierto', 'main.proyecto .zona-principal'),
+    esperar('conversación del proyecto', 'main.proyecto .chat textarea'),
+    esperar('sección del proyecto con algo', 'main.proyecto .seccion-vista:not([hidden]) > * > *'),
+  ])
+  console.log('Cuándo se vio (ms desde lanzar):')
+  for (const [nombre, ms] of Object.entries(hitos))
+    console.log(`  ${String(ms ?? '—').padStart(6)}  ${nombre}`)
 
-// Se espera a que la app deje el perfil.
-const fin = Date.now() + (seg + 10) * 1000
-while (!existsSync(perfil) && Date.now() < fin) await new Promise((r) => setTimeout(r, 500))
-await new Promise((r) => setTimeout(r, 500))
-await app.close().catch(() => {})
-await rm(datos, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
+  // Se espera a que la app deje el perfil.
+  enPaso('esperar el perfil')
+  const fin = Date.now() + (seg + 10) * 1000
+  while (!existsSync(perfil) && Date.now() < fin) await new Promise((r) => setTimeout(r, 500))
+  await new Promise((r) => setTimeout(r, 500))
+} finally {
+  await terminar()
+}
 
 // Los pedidos de la ventana: los que más tardaron y cuándo llegaron.
 interface Pedido {

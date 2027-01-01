@@ -114,6 +114,8 @@ export async function armarInstalador(o: {
       stdio: ['ignore', 'pipe', 'inherit'],
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
+      // Tarda un par de minutos: uno colgado no deja a nadie esperando para siempre (T-432).
+      timeout: 20 * 60_000,
     },
   )
   // Lo que dice electron-builder va por la salida común: sin esto, un armado que falla no dejaba el motivo (T-412).

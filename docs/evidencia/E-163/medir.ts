@@ -5,17 +5,22 @@
 // Cuenta también, con lo que trae React para sus herramientas, cuántos componentes se redibujan, y cuántos pedidos
 // cruzan entre la ventana y el proceso principal y cuánto pesan.
 import { execFile } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { type ElectronApplication, _electron as electron, type Page } from '@playwright/test'
+import type { ElectronApplication, Page } from '@playwright/test'
+import { alTerminar, conTope, electron, enPaso } from '../../../tools/abiertas.ts'
 
 const parte = process.argv[2] ?? 'arranque'
 const salida = process.argv[3]
+// Cada parte tarda alrededor de un minuto, y la memoria, unos cuatro.
+conTope(parte === 'memoria' ? 10 : 4)
 const resultado: Record<string, unknown> = { parte, fecha: new Date().toISOString() }
 const anotar = (k: string, v: unknown) => {
   resultado[k] = v
+  enPaso(`${parte}, después de ${k}`, { callado: true })
   console.log(k, JSON.stringify(v))
 }
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -85,11 +90,10 @@ const env = {
 } as Record<string, string>
 delete env.ELECTRON_RUN_AS_NODE
 
-let abierta: ElectronApplication | null = null
 async function abrir(): Promise<{ app: ElectronApplication; win: Page; ventana: number; grilla: number }> {
   const t0 = performance.now()
+  enPaso(`${parte}: abrir Iridium`)
   const app = await electron.launch({ args: ['.'], env })
-  abierta = app
   const win = await app.firstWindow()
   await win.waitForSelector('#raiz > *, #root > *')
   const ventana = Math.round(performance.now() - t0)
@@ -290,6 +294,14 @@ const memoria = async (app: ElectronApplication, win: Page) => {
   return { mb, porProceso, principalMB, ventanaMB: Math.round((m.JSHeapUsedSize ?? 0) / 1048576), nodos: m.Nodes, oyentes: m.JSEventListeners }
 }
 
+const terminar = alTerminar(async () => {
+  if (salida) writeFileSync(salida, `${JSON.stringify(resultado, null, 1)}\n`)
+  try {
+    await rm(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
+  } catch {
+    console.error(`Quedó sin borrar: ${base}`)
+  }
+})
 try {
   if (parte === 'arranque') {
     const ventana: number[] = []
@@ -477,18 +489,11 @@ try {
       await esperar(20_000)
       anotar('a125yQuieta', await foto('principal-3.heapsnapshot'))
     }
-    await app.close()
   }
 } catch (e) {
   resultado.error = String((e as Error).stack ?? e)
   console.error(resultado.error)
   process.exitCode = 1
 } finally {
-  await abierta?.close().catch(() => {})
-  if (salida) writeFileSync(salida, `${JSON.stringify(resultado, null, 1)}\n`)
-  try {
-    rmSync(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
-  } catch {
-    console.error(`Quedó sin borrar: ${base}`)
-  }
+  await terminar()
 }

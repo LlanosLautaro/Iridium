@@ -1,7 +1,7 @@
 // Lo comprobado por el evaluador aparte (T-262, D-341): una prueba cita en `Comprobado:` el informe de otra IA que
 // recorrió la app con los criterios; Iridium lo lee (la tarjeta ya no lo muestra, D-356) y el control marca el
 // informe o las capturas que faltan y un criterio que no anda sin su porqué.
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -33,7 +33,12 @@ describe('el informe (core/comprobado)', () => {
     expect(inf.fecha).toBe('2026-12-13')
     expect(inf.como).toContain('pnpm e2e')
     expect(
-      inf.criterios.map(({ estado, texto, nota, capturas }) => ({ estado, texto, nota, capturas })),
+      inf.criterios.map(({ estado, texto, nota, capturas }) => ({
+        estado,
+        texto,
+        nota,
+        capturas,
+      })),
     ).toEqual([
       {
         estado: 'anda',
@@ -47,7 +52,12 @@ describe('el informe (core/comprobado)', () => {
         nota: '',
         capturas: ['evidencia/PR-I4/grande.png', 'evidencia/PR-I4/pie.png'],
       },
-      { estado: 'falla', texto: 'El informe se abre en Docs', nota: 'falla: abre Docs vacío', capturas: [] },
+      {
+        estado: 'falla',
+        texto: 'El informe se abre en Docs',
+        nota: 'falla: abre Docs vacío',
+        capturas: [],
+      },
       {
         estado: 'no',
         texto: 'Se entiende sin explicación',
@@ -104,6 +114,81 @@ describe('el informe (core/comprobado)', () => {
     expect(
       avisosDeInforme('**Quién:** otra IA\n**Gasto:** mucho\n- [x] Algo', () => true).map((a) => a.texto),
     ).toEqual([expect.stringContaining('«**Gasto:** mucho» no se entiende')])
+  })
+})
+
+// T-446 (D-480): lo que falló y se cerró sin una segunda vuelta del evaluador.
+describe('un criterio arreglado sin segunda vuelta', () => {
+  const informe = (...criterios: string[]) =>
+    `**Quién:** otra IA\n**Gasto:** 52 mil tokens en 9 min\n${criterios.map((c) => `- ${c}`).join('\n')}`
+  const avisos = (...criterios: string[]) =>
+    avisosDeInforme(informe(...criterios), () => true).map((a) => [a.linea, a.texto])
+  const falta = expect.stringContaining('nombra la prueba automática que lo cubre')
+
+  it('con su prueba pasa, y se lee qué fallaba y cuál es', () => {
+    const c =
+      '[x] El informe se abre — arreglado: abría vacío; lo cubre `tests/informe.test.ts` › «abre el informe», `evidencia/I-1/abre.png`'
+    expect(avisos(c)).toEqual([])
+    const leido = leerInforme(informe(c)).criterios[0]
+    expect(leido?.estado).toBe('anda')
+    expect(leido?.capturas).toEqual(['evidencia/I-1/abre.png'])
+    expect(leido?.arreglo).toMatchObject({
+      sinCodigo: false,
+      prueba: 'tests/informe.test.ts',
+    })
+    expect(leido?.arreglo?.que).toContain('abría vacío')
+    // Con la captura adelante, y la prueba de un motor de juego, que no es un archivo.
+    expect(
+      leerInforme(
+        informe('[x] Suena — `evidencia/I-1/a.png` — arreglado: no sonaba; la cubre `Juego.Sonido.Puerta`'),
+      ).criterios[0]?.arreglo?.prueba,
+    ).toBe('Juego.Sonido.Puerta')
+  })
+
+  it('sin la prueba, lo marca', () => {
+    expect(avisos('[x] Anda', '[x] Se abre — arreglado: abría vacío')).toEqual([[4, falta]])
+    expect(avisos('[x] Se abre — arreglado, ahora abre `docs/estado.md`')).toEqual([[3, falta]])
+    expect(avisos('[x] Se abre — `evidencia/I-1/a.png`. Arreglado: lo cubre una prueba')).toEqual([
+      [3, falta],
+    ])
+  })
+
+  it('nombrar una vuelta no lo salva si es esta forma', () => {
+    expect(avisos('[x] Se abre — arreglado: abría vacío en la primera vuelta')).toEqual([[3, falta]])
+    expect(avisos('[x] Se abre — arreglado sin segunda vuelta: abría vacío')).toEqual([[3, falta]])
+  })
+
+  it('lo que no toca código no la lleva, pero dice qué fallaba', () => {
+    expect(avisos('[x] La guía dice los pasos — arreglado sin código: faltaba el tercero; releído')).toEqual(
+      [],
+    )
+    expect(avisos('[x] La guía dice los pasos — arreglado sin código')).toEqual([
+      [3, expect.stringContaining('dice qué fallaba')],
+    ])
+  })
+
+  it('uno con dos vueltas, como los de antes, sigue pasando', () => {
+    const dos = [
+      '[x] El botón está en verde — arreglado y comprobado en la segunda vuelta; en la primera fallaba',
+      '[x] La línea se pliega — Primera vuelta: aparecía una barra. Segunda vuelta: arreglado, no hay barra',
+      '[x] La lista dice lo mismo — arreglado después de la segunda vuelta: lo comprobó la prueba automática',
+      '[x] El enlace roto no se toca — se ve igual que uno que anda. Arreglado después: se ve como texto',
+    ]
+    expect(avisos(...dos)).toEqual([])
+    expect(leerInforme(informe(...dos)).criterios.map((c) => c.arreglo)).toEqual([null, null, null, null])
+  })
+
+  it('los informes que ya hay en docs/evidencia/ no dan ningún aviso por esto', async () => {
+    const dir = join(import.meta.dirname, '..', 'docs', 'evidencia')
+    const informes = (await readdir(dir)).filter((a) => a.endsWith('.md'))
+    expect(informes.length).toBeGreaterThan(100)
+    for (const a of informes)
+      expect(
+        avisosDeInforme(await readFile(join(dir, a), 'utf8'), () => true, false).filter((x) =>
+          x.texto.includes('un criterio arreglado'),
+        ),
+        a,
+      ).toEqual([])
   })
 })
 

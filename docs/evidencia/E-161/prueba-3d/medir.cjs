@@ -28,6 +28,8 @@ const video = () => new Promise((r) => {
   consola.stdin.write(`[Console]::WriteLine((Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUProcessMemory -Filter "Name LIKE 'pid_${pid}[_]%'" | Measure-Object DedicatedUsage -Sum).Sum)\n`)
 })
 let n = 0
+let paso = 'abrir Electron'
+const enPaso = (t) => { paso = t; console.error('»', t) }
 async function abrir(datos, { mini = false, ancho = 1100, alto = 690 } = {}) {
   const t0 = performance.now()
   const s = session.fromPartition(LIMPIO ? 'pieza' : `pieza-${++n}`, { cache: false })
@@ -55,10 +57,12 @@ app.whenReady().then(async () => {
   const r = { electron: process.versions.electron, casos: [] }
   const base = new BrowserWindow({ show: false, x: -5000, width: 1440, height: 900, focusable: false, skipTaskbar: true })
   await base.loadURL('data:text/html,<body style="background:black">')
+  enPaso('una vez en vacío')
   // Una vez en vacío: arranca el proceso de la placa, como ya está en Iridium.
   await cerrar((await abrir([modelos.at(-1)])).v); await dormir(1500)
   const mbDe = (f) => +(statSync(f).size / 1e6).toFixed(1)
   const caso = async (nombre, datos) => {
+    enPaso(nombre)
     const antes = memoria(), vAntes = await video()
     const a = await abrir(datos)
     const con = memoria(), vCon = await video()
@@ -71,6 +75,7 @@ app.whenReady().then(async () => {
   if (parte === 'tres') {
     const tres = modelos.slice(0, 3)
     await caso('tres en una página', tres)
+    enPaso('tres en tres páginas')
     const antes = memoria(), t0 = performance.now()
     const p = await Promise.all(tres.map((m) => abrir([m], { ancho: 366 })))
     const total = Math.round(performance.now() - t0), con = memoria()
@@ -80,8 +85,10 @@ app.whenReady().then(async () => {
   if (parte === 'vueltas') {
   // Abrir y cerrar 24 veces el mismo: si algo queda, se suma. Al final, 10 s quieto.
   const toma = async () => ({ ...memoria(), video: await video() })
+  enPaso('abrir y cerrar 24 veces')
   const vueltas = [await toma()], tiempos = []
   for (let i = 0; i < 24; i++) { const a = await abrir([modelos[0]]); tiempos.push(a.total); await cerrar(a.v); if (i % 6 === 5) { await dormir(1000); vueltas.push(await toma()) } }
+  enPaso('10 s quieto y la miniatura')
   await dormir(10000)
   r.veces = { limpio: LIMPIO, vueltas, quieto: await toma(), tiempos }
   const mi = await abrir([modelos[0]], { mini: true, ancho: 640, alto: 400 })
@@ -89,4 +96,4 @@ app.whenReady().then(async () => {
   }
   writeFileSync(salida, JSON.stringify(r, null, 1)); app.exit(0)
 }).catch((e) => { console.error(e); app.exit(1) })
-setTimeout(() => { console.error('tope'); app.exit(2) }, 60000)
+setTimeout(() => { console.error(`tope de 60 s, en el paso «${paso}»`); app.exit(2) }, 60000)

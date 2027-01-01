@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rm, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 import { GithubDeMentira } from '../github-de-mentira'
 
 const FOTOS = 'test-results/pl30'
@@ -22,6 +23,7 @@ test.beforeEach(async () => {
   github = await new GithubDeMentira().abrir()
 })
 test.afterEach(async () => {
+  await cerrarAbiertas()
   for (const app of abiertas.splice(0)) await app.close().catch(() => {})
   await github.cerrar()
   await rm(base, { recursive: true, force: true, maxRetries: 5 })

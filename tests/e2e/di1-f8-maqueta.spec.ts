@@ -4,7 +4,8 @@
 // campo Maqueta y la captura. En Revisión, el enlace abre esa maqueta grande.
 import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, test } from '@playwright/test'
+import { type ElectronApplication, expect, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const PUERTO = 47393
 
@@ -83,6 +84,7 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
+  await cerrarAbiertas()
   await iridium?.close()
   await rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })

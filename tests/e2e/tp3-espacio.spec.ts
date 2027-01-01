@@ -3,7 +3,8 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const SALIDA = join(process.cwd(), 'tools', 'salida')
 let raiz: string
@@ -24,7 +25,7 @@ const ficha = (extra: Record<string, unknown> = {}) =>
     reemplazadoPor: null,
     ...extra,
   })
-const README = '# Docs\n\n**Framework:** 2026-12-23\n'
+const README = '# Docs\n\n**Framework:** 2099-01-01\n'
 const estado = (modulos = '', hitos = '') =>
   `# Estado\n\n**Última actualización:** 2026-12-23\n\n${hitos}${modulos}## Preguntas abiertas\n- **Q-9 — ¿Borro la copia vieja de las fotos?**\n  Tipo: consulta\n\n## Próximo paso\nSeguir.\n`
 const HITOS =
@@ -69,6 +70,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
