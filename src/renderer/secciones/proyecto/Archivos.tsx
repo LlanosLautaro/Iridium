@@ -388,7 +388,11 @@ function Lupa({ buscando, alternar }: { buscando: boolean; alternar: () => void 
 
 /** Las letras de Git (las de VS Code) de lo cambiado sin guardar, para el árbol de un proyecto. */
 function useMarcasGit(ruta: string): ReadonlyMap<string, MarcaArbol> {
-  const [g] = useGit(ruta, true)
+  // Las secciones ya abiertas quedan armadas detrás: tapada, no consulta git (T-419).
+  const visible = usarEstado(
+    (s) => s.proyectoAbierto === ruta && vistaDe(s.vistas, ruta).seccion === 'archivos',
+  )
+  const [g] = useGit(ruta, visible)
   return useMemo(() => {
     const m = new Map<string, MarcaArbol>()
     if (g?.tipo === 'ok')

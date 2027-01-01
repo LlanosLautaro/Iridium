@@ -385,6 +385,7 @@
 | D-471 | 2026-12-31 | Preguntas | PR-I10 | Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden | vigente |
 | D-472 | 2026-12-31 | Pulido | 10 (T-422) | Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito | vigente |
 | D-476 | 2026-12-31 | Frentes | T-438 | Al primero de la fila se le guarda el motor o las pruebas mientras recibe la carpeta o espera algo corto | vigente |
+| D-475 | 2026-12-31 | Biblioteca | PL-I34 | Las entradas de la Biblioteca no están en el repositorio: Iridium se arma con lo último publicado | vigente |
 | D-473 | 2026-12-31 | En paralelo | 10 (E-185) | Un juntado frenado más de 10 minutos se avisa, y Iridium no lo resuelve por su cuenta | vigente |
 | D-477 | 2026-12-31 | En paralelo | 10 (T-441) | El Director manda sobre la cola: empieza ya, ordena y pone condiciones | vigente |
 | D-478 | 2026-12-31 | En paralelo | 10 (T-441) | Con tres encargos en la fila, no se abre otro | vigente |
@@ -8468,6 +8469,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El que llega primero tiene que recibir lo suyo apenas pueda, sin que una PC entera espere por algo que no se sabe cuándo termina.
 
 **Consecuencias:** Ajusta la regla de `modulos/paralelo/director.md` › Los turnos. Las pruebas o el motor pueden quedar sin usar unos minutos. Lo guardado para un encargo no frena al chat de su mismo proyecto. Si aun así no se le da lo que le tocaba, el registro del día dice por qué. Los topes son `RESERVA_MS` y `RESERVA_PREPARAR_MS`.
+
+## D-475 — Las entradas de la Biblioteca no están en el repositorio: Iridium se arma con lo último publicado
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I34
+- **Estado:** vigente
+
+**Contexto:** Con la Biblioteca ya publicada en GitHub (Q-595), `recursos/biblioteca/` era un segundo original que no llegaba a nadie (D-451, T-372, E-184). Faltaba decidir de dónde la saca el armado y qué pasa con las pruebas que miraban su contenido.
+
+**Decisión:** El armado pone en la app la última publicada que guarda esta PC, la de Publicar; si no hay ninguna que sirva, baja la de GitHub y la comprueba entera, sin guardarla en los datos de Iridium. Sin ninguna, el armado falla y lo dice. Las pruebas usan una biblioteca de muestra (`tests/muestras/biblioteca/`). Lo que miraban del contenido de los estilos y los movimientos se pide al guardar (`core/biblioteca-catalogo.ts`) y no frena Publicar por lo que ya estaba (D-452).
+
+**Motivo:** Un solo original: la carpeta Biblioteca de la PC que publica. Una app sin Biblioteca, o con una vieja sin que nadie se entere, es peor que un armado que se corta y dice por qué.
+
+**Consecuencias:** Una entrada nueva o corregida llega a las otras PC solo después de tocar Publicar. Para armar Iridium en una PC que nunca publicó hace falta internet la primera vez. Si el framework nombra una entrada nueva, primero se guarda y se publica: Publicar frena si falta y el armado lo avisa. Ninguna prueba compara ya la receta `recetas/actualizacion-en-esta-pc.md` con `build/instalador.nsh`: quien cambie uno corrige el otro.
+
 ## D-473 — Un juntado frenado más de 10 minutos se avisa, y Iridium no lo resuelve por su cuenta
 
 - **Fecha:** 2026-12-31

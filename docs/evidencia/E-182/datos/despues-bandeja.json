@@ -1,0 +1,71 @@
+{
+ "parte": "bandeja",
+ "fecha": "2026-12-31T17:32:53.714Z",
+ "proyectos": 40,
+ "abrirMs": [
+  352,
+  520,
+  433,
+  378
+ ],
+ "nodos": 3316,
+ "escribirMs": {
+  "mediana": 7,
+  "peor": 24
+ },
+ "diezLetras": {
+  "dibujos": {
+   "veces": 10,
+   "componentes": 100,
+   "mas": [
+    "Icono 40",
+    "CampoCrece 20",
+    "Pendiente2 10",
+    "LoCitado 10",
+    "Formulario 10",
+    "ImagenesQ 10"
+   ]
+  },
+  "pedidos": {
+   "n": 1,
+   "kb": 4,
+   "mas": [
+    "pendientes:a-medias ×1 4 KB 5 ms"
+   ]
+  },
+  "avisos": {
+   "n": 0,
+   "kb": 0,
+   "mas": []
+  }
+ },
+ "otroProyectoCambia5": {
+  "dibujos": {
+   "veces": 6,
+   "componentes": 340,
+   "mas": [
+    "Icono 112",
+    "BotonActividad 66",
+    "Menu 20",
+    "Cuenta 10",
+    "BarraActividad 6",
+    "BotonAjustes 6"
+   ]
+  },
+  "pedidos": {
+   "n": 1,
+   "kb": 0,
+   "mas": [
+    "git:proyecto ×1 0 KB 217 ms"
+   ]
+  },
+  "avisos": {
+   "n": 10,
+   "kb": 242,
+   "mas": [
+    "proyectos:cambiaron ×5 241 KB 0 ms",
+    "docs:cambiaron ×5 0 KB 0 ms"
+   ]
+  }
+ }
+}

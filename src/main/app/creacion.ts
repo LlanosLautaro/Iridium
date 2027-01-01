@@ -15,6 +15,8 @@ import { crearCarpeta, leerNombres } from '../infra/raiz'
 
 export type ResultadoCrear = { ok: true; ruta: string; nombre: string } | { ok: false; mensaje: string }
 
+const motivo = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
 /** Lee las plantillas del framework de la carpeta `plantillas/` de la skill `iridium`. */
 export async function leerPlantillas(carpeta: string): Promise<PlantillasProyectoNuevo> {
   const textos = await Promise.all(PLANTILLAS_PROYECTO_NUEVO.map((a) => readFile(join(carpeta, a), 'utf8')))
@@ -61,7 +63,7 @@ export async function crearProyecto(
     if ((e as NodeJS.ErrnoException).code === 'EEXIST') {
       return { ok: false, mensaje: 'Ya hay una carpeta con ese nombre.' }
     }
-    return { ok: false, mensaje: `No se pudo crear la carpeta: ${String(e)}` }
+    return { ok: false, mensaje: `No se pudo crear la carpeta: ${motivo(e)}` }
   }
   if (plantillas) {
     try {
@@ -73,7 +75,7 @@ export async function crearProyecto(
     } catch (e) {
       return {
         ok: false,
-        mensaje: `La carpeta está creada, pero no se pudo escribir la plantilla: ${String(e)}`,
+        mensaje: `La carpeta está creada, pero no se pudo escribir la plantilla: ${motivo(e)}`,
       }
     }
   }

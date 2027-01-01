@@ -1,12 +1,9 @@
 // La biblioteca de Iridium (frente Biblioteca, D-216, D-228, D-429): una carpeta con una entrada por tema en la carpeta
 // de su área, y su índice, que no se escribe: se arma con el **Resumen:** de cada una. Este lector dice qué datos tiene
-// cada entrada y qué está mal; lo usan la sección, el conector, el control (en el repo de Iridium) y sus pruebas (D-086).
+// cada entrada y qué está mal; lo usan la sección, el conector, lo que se comprueba al guardar y al publicar, y sus pruebas (D-086).
 
 import { problemaDeMuestra } from '../../compartido/biblioteca.ts'
 import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto.ts'
-
-/** Las entradas que viajan con la app: la semilla de la carpeta Biblioteca de cada PC. */
-export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/biblioteca'
 
 /** El texto de un enlace que es la licencia y no el título de algo. */
 const SOLO_LICENCIA =

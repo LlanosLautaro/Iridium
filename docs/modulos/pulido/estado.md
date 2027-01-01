@@ -1,7 +1,7 @@
 # Estado del módulo: Pulido
 
 **Tipo:** sección (atraviesa toda la app)
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2.
 **Toca:** `src/renderer/ui` · `src/renderer/marco` · `src/renderer/estilos` · `docs/diseno/piezas.css` · `docs/diseno/tokens.css`
 
@@ -19,7 +19,9 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.2.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-Auditoría hecha (E-163, 2026-12-31): qué hay repetido, qué sobra y qué es lento en toda la app, con doce arreglos en tandas chicas (`auditoria.md`). No se tocó la app.
+La primera tanda de la auditoría está hecha (E-182, 2026-12-31): la conversación larga va más liviana, los errores se leen sin texto de máquina, git se consulta una sola vez y un cambio de otro proyecto no relee tu Bandeja (T-417 a T-420).
+
+Antes: auditoría hecha (E-163, 2026-12-31): qué hay repetido, qué sobra y qué es lento en toda la app, con doce arreglos en tandas chicas (`auditoria.md`).
 
 Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta, en lugar de los tres que había (T-402, E-162, 2026-12-31, 1.20.0). Lo anterior, el acento, los colores y el movimiento, se probó en Q-307 (2026-11-26, 1.2.0).
 
@@ -34,10 +36,10 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 - [x] Un solo visor para ver en grande en toda la app (T-402)
 - [x] Buscar lo repetido, lo que sobra y lo lento en toda la app (E-163)
 - [ ] Que el pie del visor no salga con letra de código (T-415, chico, sola)
-- [ ] Que una conversación larga no ponga pesada la app (T-417, chico, sola)
-- [ ] Leer los errores sin texto de máquina (T-418, chico, sola)
-- [ ] Que un cambio de otro proyecto no relea tu Bandeja (T-420, chico, sola)
-- [ ] Consultar git una sola vez, y solo lo que se ve (T-419, chico, sola)
+- [x] Que una conversación larga no ponga pesada la app (T-417)
+- [x] Leer los errores sin texto de máquina (T-418)
+- [x] Que un cambio de otro proyecto no relea tu Bandeja (T-420)
+- [x] Consultar git una sola vez, y solo lo que se ve (T-419)
 - [ ] Una sola pieza para los 23 cuadros: Tab y Esc andan igual en todos (T-421, mediano, sola)
 - [ ] Sacar lo que nadie usa (T-424, chico, sola)
 - [ ] Pegar una imagen anda igual en el chat, la Bandeja e Ideas (T-423, mediano, sola)
@@ -45,7 +47,7 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 - [ ] Las funciones chicas repetidas, en un solo lugar (T-425, chico, sola)
 - [ ] Que las fechas y los tamaños se escriban igual en la PC y en el celular (T-428, mediano, sola)
 - [ ] Un índice de piezas y una prueba que avisa de lo repetido (T-426, chico, sola)
-- [ ] Que los cuadros se cierren y nombren sus botones igual (T-422, Q-597, chico)
+- [ ] Que los cuadros se cierren y nombren sus botones igual (T-422, chico, depende; cuando esté la pieza de los cuadros, T-421)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -60,6 +62,36 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 | PU-I2 | El acento en Ajustes › Apariencia y las pestañas de la barra que se corren al arrastrar | hecho (2026-11-26; probada en Q-307) |
 
 ## Log de iteraciones
+### E-182: primera tanda de la auditoría (T-417 a T-420) — 2026-12-31
+**Criterios, escritos antes de construir:**
+1. En una conversación de 200 turnos o más, mandar un mensaje no vuelve a dibujar los turnos anteriores, y la conversación se ve y se usa igual: desplegar el proceso o las herramientas de un turno viejo, ver los mensajes anteriores y seguir pegada al final.
+2. Cuando un pedido falla, el cuadro o la sección dice solo el motivo: ni «Error invoking remote method» ni «Error:» adelante, tampoco al enviar una respuesta en la Bandeja.
+3. Con Archivos ya abierto y otra sección a la vista, git se consulta solo al ritmo de la barra (cada 10 s); con Archivos o Git a la vista, cada 4 s y una sola consulta por vez para todos.
+4. Las letras de Git en Archivos, la lista de la sección Git y el número de la barra siguen al día: al cambiar un archivo, al guardar un commit y al volver a la sección.
+5. Cuando cambia otro proyecto, el que está abierto no relee sus preguntas ni las vuelve a dibujar, con la Bandeja o con Frentes abiertos.
+6. Cuando cambia este proyecto (una pregunta nueva, una respuesta escrita afuera), la Bandeja y Frentes se ponen al día con una sola lectura, y lo que se estaba escribiendo no se pierde.
+
+**Medido, antes y después** (`docs/evidencia/E-182/datos/`):
+
+| Qué | Antes | Después |
+|---|---|---|
+| Trabajo por mensaje con 20 turnos | 103 ms | 80 ms |
+| Trabajo por mensaje con 500 turnos | 717 ms | 196 ms |
+| Consultas a git en 15 s, con todo abierto | 6 | 1 |
+| Lecturas de la Bandeja cuando otro proyecto cambia 5 veces | 5 | 0 |
+| Lo mismo, con Frentes también abierto | 10 | 0 |
+| Lecturas cuando cambia este proyecto 5 veces, con las dos abiertas | 10 | 5 |
+
+**Cómo quedó:** los turnos que no cambiaron se conservan (`turnos.ts`) y la hora de cada mensaje se arma de una forma más liviana (`ui/tiempo.ts`); los errores se limpian una sola vez (`src/preload/errores.ts`); un solo lector de git por proyecto (`lectorGit.ts`); y lo que no cambió de la lista y de las preguntas conserva su objeto (`conservar.ts`).
+
+**No sirvió:** aislar cada mensaje (`contain`) ni saltear los que no se ven (`content-visibility`): las posiciones que recalcula el navegador son 19 de los 339 ms por mensaje que quedaban. Lo caro era escribir la hora de toda la charla.
+
+**Pruebas:** las cuatro de `tests/e2e/e182-menos-trabajo.spec.ts` fallan con el código de antes y pasan con los arreglos. La de T-153 en `i5-git` fallaba 2 de 3 veces también en `dev`: prendía el interruptor antes de los 5 s que Iridium espera para volver a mirar; ahora los espera.
+
+**Queda:** con 500 turnos cada mensaje cuesta 2,4 veces lo que con 20 (antes, 7). T-417 pedía que fuera parecido.
+
+**Informe del evaluador:** `docs/evidencia/E-182.md`. Andaban 5 de 6. Falló el 2: en Nuevo proyecto el motivo salía con «Error:» en el medio. Está arreglado en `src/main/app/creacion.ts` y lo cubre `tests/t418-nuevo-proyecto.test.ts`, sin otra mirada (D-480). De paso vio que un archivo nuevo no aparece en Archivos (T-461).
+
 ### E-163: auditoría de lo repetido y lo lento — 2026-12-31
 **Criterios, escritos antes de empezar:**
 1. Diez hallazgos de `auditoria.md` tomados al azar son ciertos al abrirlos en el código: están donde dice, y la diferencia entre los repetidos está bien contada.
@@ -129,5 +161,5 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 Ninguna.
 
 ## Próximo paso
-La ruta, en orden: el pie del visor (T-415) y después las tandas de `auditoria.md` › Los arreglos, en orden, desde la conversación larga (T-417). La primera tanda la hace el encargo E-182 (Q-598). T-422 va como dice D-472.
+La ruta, en orden: el pie del visor (T-415) y después la tanda 2 de `auditoria.md` › Los arreglos, en orden, desde la pieza única de los cuadros (T-421). La tanda 1 está hecha (E-182). T-422 va como dice D-472.
 **Leer antes:** este archivo y, de `auditoria.md`, la tabla de los arreglos y lo que nombra el trabajo que toque.

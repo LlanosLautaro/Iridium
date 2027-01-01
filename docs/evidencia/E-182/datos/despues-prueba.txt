@@ -1,0 +1,15 @@
+
+Running 4 tests using 1 worker
+
+(node:93664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ok 1 tests\e2e\e182-menos-trabajo.spec.ts:147:1 › un mensaje nuevo no vuelve a dibujar los de antes (T-417) (7.0s)
+
+  ok 2 tests\e2e\e182-menos-trabajo.spec.ts:166:1 › un error al responder dice solo el motivo (T-418) (4.6s)
+
+  ok 3 tests\e2e\e182-menos-trabajo.spec.ts:182:1 › con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419) (27.7s)
+
+  ok 4 tests\e2e\e182-menos-trabajo.spec.ts:205:1 › lo de otro proyecto no relee ni redibuja las preguntas; lo de este, una vez (T-420) (16.3s)
+
+  4 passed (57.7s)

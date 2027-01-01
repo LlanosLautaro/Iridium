@@ -483,21 +483,3 @@ describe('mudarla', () => {
     expect(await foto(otra)).toEqual(antes)
   })
 })
-
-describe('la semilla que arma `armar-plugins.mjs`', () => {
-  it('trae todo lo de `recursos/biblioteca`, con las huellas que calcula la app', async () => {
-    const recursos = join(base, 'recursos')
-    await cp(resolve('recursos'), recursos, { recursive: true })
-    await mkdir(join(recursos, 'biblioteca', 'juegos', 'generar-mundos', '__pycache__'), { recursive: true })
-    await promisify(execFile)(process.execPath, [resolve('tools/armar-plugins.mjs')], { cwd: base })
-    const { ficha, archivos } = await leerPublicada(join(base, 'out', 'biblioteca'))
-    const real = await foto(resolve('recursos', 'biblioteca'))
-    expect(Object.keys(ficha.archivos).sort()).toEqual(Object.keys(real).sort())
-    for (const [ruta, texto] of Object.entries(real)) expect(archivos.get(ruta)?.datos.toString()).toBe(texto)
-    expect(Object.keys(real).filter((r) => r.endsWith('.py')).length).toBeGreaterThan(0)
-    expect((await readdir(join(base, 'out', 'plugins', 'iridium', 'skills'))).sort()).toEqual([
-      'biblioteca',
-      'iridium',
-    ])
-  })
-})

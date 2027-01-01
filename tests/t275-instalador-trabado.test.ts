@@ -30,13 +30,4 @@ describe('el cartel del instalador escondido', () => {
     expect(plantilla).toMatch(/!insertmacro customUnInstallCheck\n/)
     expect(plantilla).toMatch(/!insertmacro customUnInstallCheckCurrentUser\n/)
   })
-
-  it('la receta de la biblioteca trae las mismas macros', async () => {
-    const receta = await leer(join(raiz, 'recursos/biblioteca/recetas/actualizacion-en-esta-pc.md'))
-    const bloque = /```nsis\n([\s\S]*?)```/.exec(receta)?.[1] ?? ''
-    const propio = await leer(join(raiz, 'build', 'instalador.nsh'))
-    expect(codigo(bloque)).toBe(
-      codigo(propio).replaceAll('iridiumRevisarDesinstalado', 'revisarDesinstalado'),
-    )
-  })
 })

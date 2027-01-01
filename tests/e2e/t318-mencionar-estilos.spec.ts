@@ -33,7 +33,7 @@ test.beforeEach(async () => {
     ...process.env,
     IRIDIUM_DATOS: join(base, 'datos'),
     IRIDIUM_CLAUDE: join(base, '.claude'),
-    IRIDIUM_BIBLIOTECA: resolve('recursos/biblioteca'),
+    IRIDIUM_BIBLIOTECA: resolve('tests/muestras/biblioteca'),
     IRIDIUM_MOTOR: 'falso',
     IRIDIUM_FALSO_PASO_MS: '60',
     IRIDIUM_REVISION: 'no',

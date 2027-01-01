@@ -23,8 +23,8 @@ import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { DescartarArchivo } from './DescartarArchivo'
 import { ElegirArchivos } from './ElegirArchivos'
-import { useDocsCambian } from './enlaces'
 import { ListaGuardado } from './GuardadoAparte'
+import { gitLeido, leerGit, mirarGit } from './lectorGit'
 import { ParaleloEnGit } from './Paralelo'
 import { PublicarGithub, SinRepositorio } from './PublicarGithub'
 import { QuedarmeConLaNube } from './QuedarmeConLaNube'
@@ -32,9 +32,6 @@ import { QuedarmeConLaNube } from './QuedarmeConLaNube'
 const SIN_GUARDAR = 'sin-guardar'
 /** Mientras se mira, cada cuánto se relee (la IA puede estar guardando commits). */
 const RELEER_MS = 4000
-
-/** Lo ya leído de cada proyecto: se muestra en el acto y se relee al entrar. */
-const leidos = new Map<string, GitProyecto>()
 
 export const LETRA: Record<CambioArchivoGit, { letra: string; titulo: string }> = {
   nuevo: { letra: 'A', titulo: 'Nuevo' },
@@ -76,31 +73,24 @@ export function useSincronizando(ruta: string | null): boolean {
   return useSyncExternalStore(suscribirse, () => (ruta ? hablando.has(ruta) : false))
 }
 
+/**
+ * Git de un proyecto. La barra, Archivos y la sección Git comparten el lector (T-419): se consulta una vez para todos, al
+ * ritmo del que más seguido lo pide, y el que no está a la vista no pide nada.
+ */
 export function useGit(ruta: string, visible: boolean, cadaMs = RELEER_MS): [GitProyecto | null, () => void] {
-  // Con la ruta: la barra (T-152) usa el mismo hook y cambia de proyecto sin volver a montarse.
-  const [leido, setG] = useState<{ ruta: string; g: GitProyecto } | null>(null)
-  const g = leido?.ruta === ruta ? leido.g : (leidos.get(ruta) ?? null)
+  const mirar = useCallback(
+    (avisar: () => void) => (visible ? mirarGit(ruta, cadaMs, avisar) : () => {}),
+    [ruta, visible, cadaMs],
+  )
+  const g = useSyncExternalStore(mirar, () => gitLeido(ruta))
   const trabaja = usarEstado((s) => s.fichas.find((f) => f.ruta === ruta)?.estado ?? null)
   const sincronizando = useSincronizando(ruta)
-  const leer = useCallback(() => {
-    void window.iridium.git(ruta).then((r) => {
-      leidos.set(ruta, r)
-      setG({ ruta, g: r })
-    })
-  }, [ruta])
-  // Al mostrarse, cuando la sesión cambia de estado, al empezar y terminar de sincronizar (pudo traer o subir
-  // commits) y, mientras se mira, cada tanto.
+  const leer = useCallback(() => leerGit(ruta), [ruta])
+  // Al mostrarse, cuando la sesión cambia de estado y al empezar y terminar de sincronizar (pudo traer o subir commits).
   // biome-ignore lint/correctness/useExhaustiveDependencies: `trabaja` y `sincronizando` solo disparan la relectura.
   useEffect(() => {
-    if (!visible) return
-    leer()
-    const t = window.setInterval(() => document.hasFocus() && leer(), cadaMs)
-    return () => window.clearInterval(t)
-  }, [visible, leer, trabaja, sincronizando, cadaMs])
-  useDocsCambian(
-    ruta,
-    useCallback(() => visible && leer(), [visible, leer]),
-  )
+    if (visible) leer()
+  }, [visible, leer, trabaja, sincronizando])
   return [g, leer]
 }
 

@@ -5,8 +5,11 @@ const MINUTO = 60_000
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic']
 
-export const hora = (ms: number) =>
-  new Date(ms).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+/** «09:50». A mano: `toLocaleTimeString` arma su formato en cada llamada, y una charla larga escribe cientos (T-417). */
+export const hora = (ms: number) => {
+  const d = new Date(ms)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
 
 export function cuandoSera(ms: number, ahora = Date.now()): string {
   const falta = ms - ahora
