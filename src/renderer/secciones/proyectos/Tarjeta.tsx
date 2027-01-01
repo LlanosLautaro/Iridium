@@ -7,10 +7,11 @@
 // cuenta, tenue si espera (R-196).
 
 import type { MouseEvent } from 'react'
-import { avanceDe, quedaEsperando, textoAvances, trabajoEn } from '../../../compartido/avanzando'
+import { avanceDe, textoAvances } from '../../../compartido/avanzando'
 import { marcaDeBandeja, TEXTO_MARCA, textoDeCuenta } from '../../../compartido/cuentas'
 import { pieDeEncargos, type ResumenEncargos } from '../../../compartido/encargos-vista'
 import { textoPorVer } from '../../../compartido/enlaces'
+import { type IaEnMarcha, lineasDe, separar } from '../../../compartido/estado-ia'
 import { tipoDeTarjeta } from '../../../compartido/estado-tarjeta'
 import { diaCorto } from '../../../compartido/fechas'
 import type {
@@ -21,7 +22,8 @@ import type {
 } from '../../../compartido/puente'
 import type { Estado } from '../../../compartido/tipos'
 import { usarEstado } from '../../estado'
-import { SenalEspera, SenalSesion } from '../../marco/Marco'
+import { queMuestra, SenalProyecto, useMinutos } from '../../marco/MarcaIA'
+import { SenalSesion } from '../../marco/Marco'
 import { Cuenta } from '../../ui/Cuenta'
 import { Icono } from '../../ui/Icono'
 import { robotDe } from './robot'
@@ -68,7 +70,7 @@ interface Props {
    * Las IA que trabajan en sus copias en paralelo (D-254 › 2): con la del proyecto, «● 2 trabajando»; si son todas del
    * avance solo, «▶ 2 avanzando solas · …» (PA-12).
    */
-  copias?: readonly FichaSesion[]
+  ias?: readonly IaEnMarcha[]
   abrir: () => void
   /** El clic con la ruedita (R-124): la abre como pestaña sin salir de Proyectos. */
   abrirAtras?: () => void
@@ -177,23 +179,10 @@ export function SenalAvance({ pasos }: { pasos: readonly string[] }) {
   )
 }
 
-/**
- * «● 2 trabajando»: el chat del proyecto y sus copias en paralelo (PA-7); con una sola, «Trabajando». Con una del avance
- * entre ellas, al pasar el mouse dice cuál es cuál (PA-12).
- */
-export function SenalVarias({ n, detalle }: { n: number; detalle?: readonly string[] | undefined }) {
-  return (
-    <span className="senal verde" title={detalle && detalle.length > 1 ? detalle.join('\n') : undefined}>
-      <Icono nombre="sync" gira />
-      {n === 1 ? 'Trabajando' : `${n} trabajando`}
-    </span>
-  )
-}
-
 export function Tarjeta({
   p,
   ficha,
-  copias = [],
+  ias = [],
   abrir,
   abrirAtras,
   verAvisos,
@@ -202,6 +191,7 @@ export function Tarjeta({
   porVer,
   encargos,
 }: Props) {
+  const hora = useMinutos()
   // La ruedita no hace el desplazamiento automático de Windows sobre la tarjeta: la abre atrás.
   const ruedita = {
     onMouseDown: (e: MouseEvent<HTMLElement>) => {
@@ -258,27 +248,26 @@ export function Tarjeta({
     actualizacion?.lista === true ||
     (actualizacion?.espera ?? null) !== null
   // Lo que trabaja (PA-12): si todo es del avance solo, «▶ N avanzando solas»; si hay una IA tuya, «● N trabajando».
-  const t = trabajoEn(ficha, copias)
-  const varias = t.tuyas + t.avances.length
-  const enCopias = copias.filter((c) => c.estado === 'trabajando' && !c.programa).length
-  // Solo corre un programa que lanzó una IA, lo que dejó de fondo o su turno: se espera, no trabaja nadie (T-391, T-395, T-404).
-  const conEspera = varias === 0 && t.esperan.length > 0
-  // El que espera su turno ya lo dice «Esperando»: el pie no lo cuenta otra vez.
+  const s = separar(ias)
+  const avances = s.trabajan.flatMap((x) => x.avance ?? [])
+  const varias = s.trabajan.length
+  const enCopias = s.trabajan.filter((x) => x.enCopia).length
+  // Sin ninguna IA encendida, el programa que corre o cuántos hay en la fila (T-440).
+  const quieto = varias === 0 ? queMuestra(s) : null
   const pie = p.archivado
     ? null
-    : pieDeEncargos(encargos, conEspera ? copias.filter((c) => c.turno && quedaEsperando(c)).length : 0)
-  const conSenales =
-    p.framework === 'viejo' || ficha !== null || copias.length > 0 || actualiza || pie !== null
-  const soloAvance = t.tuyas === 0 && t.avances.length > 0
+    : pieDeEncargos(encargos, { conSenal: queMuestra(s) !== null, filaDicha: quieto === 'fila' })
+  const conSenales = p.framework === 'viejo' || ficha !== null || ias.length > 0 || actualiza || pie !== null
+  const soloAvance = varias > 0 && avances.length === varias
   // «● N trabajando» con una copia trabajando o con una IA tuya junto al avance; con una sola, la de la carpeta va
   // con su señal de siempre (SenalSesion).
-  const conVarias = !soloAvance && (enCopias > 0 || (t.tuyas > 0 && t.avances.length > 0))
+  const conVarias = !soloAvance && (enCopias > 0 || avances.length > 0)
   // Con varias, «N trabajando» cuenta también la del proyecto: su «Trabajando» no se repite.
   const conSesion =
     ficha !== null &&
     !avanceDe(ficha) &&
     !(ficha.estado === 'trabajando' && (enCopias > 0 || varias > 1)) &&
-    !((conEspera || quedaEsperando(ficha)) && ficha.estado !== 'error')
+    !(quieto && ficha.estado !== 'error')
   const conAvisos = avisos !== null && p.framework !== null && p.framework !== 'viejo'
   // Un archivado no espera nada: sin marca.
   const marca = p.archivado ? 'cuenta' : marcaDeBandeja(p.preguntas, p.hito !== null)
@@ -300,12 +289,12 @@ export function Tarjeta({
     novedades,
     enlaces,
     soloAvance
-      ? t.avances.length === 1
-        ? `avanzando sola: ${t.avances[0]}`
-        : `${t.avances.length} avanzando solas: ${t.avances.join(', ')}`
+      ? avances.length === 1
+        ? `avanzando sola: ${avances[0]}`
+        : `${avances.length} avanzando solas: ${avances.join(', ')}`
       : conSesion && ficha && PALABRA_SESION[ficha.estado],
-    conVarias && (varias === 1 ? 'trabajando' : `${varias} trabajando: ${t.lineas.join(', ')}`),
-    ...t.esperan.map((e) => e.charAt(0).toLowerCase() + e.slice(1)),
+    conVarias && (varias === 1 ? 'trabajando' : `${varias} trabajando`),
+    ...lineasDe([...s.programas, ...s.fila], hora),
     pie?.texto,
     actualizacion?.armando != null && 'actualizando',
     actualizacion?.fallo && 'no se pudo actualizar',
@@ -428,15 +417,10 @@ export function Tarjeta({
           {conSenales && (
             <span className="linea senales-t">
               {p.framework === 'viejo' && <span className="senal viejo">framework viejo</span>}
-              {soloAvance && <SenalAvance pasos={t.avances} />}
+              {soloAvance && <SenalAvance pasos={avances} />}
               {conSesion && <SenalSesion ficha={ficha} sinResponder={p.preguntas.sinResponder} />}
-              {conEspera && <SenalEspera esperan={t.esperan} corto={t.espera ?? undefined} />}
-              {conVarias && (
-                <SenalVarias
-                  n={varias}
-                  detalle={t.avances.length + t.esperan.length > 0 ? [...t.lineas, ...t.esperan] : undefined}
-                />
-              )}
+              {quieto && <SenalProyecto ias={ias} palabras />}
+              {conVarias && <SenalProyecto ias={ias} palabras />}
               {pie && (
                 <span className={pie.tono === 'ambar' ? 'senal ambar' : 'senal'}>
                   <Icono nombre={pie.icono} />

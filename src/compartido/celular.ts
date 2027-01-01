@@ -102,7 +102,7 @@ export interface ProyectoCelular {
    * PC de antes no lo manda.
    */
   trabajando?: number
-  /** Una IA terminó su turno y espera lo que dejó corriendo para seguir sola (T-351); falta si ninguna. */
+  /** Una IA terminó su turno y espera algo que dejó corriendo o su programa (T-351, T-440); falta si ninguna. */
   espera?: true
   /** Es el chat general (la carpeta Ideas), no un proyecto: solo tiene su conversación, sin Continuar (T-320). */
   general?: true
@@ -638,7 +638,12 @@ export interface ConversacionCelular {
    * Lo que trabaja en el proyecto además de esta conversación (T-351): los pasos y encargos que avanzan solos y cuántas
    * IA tuyas más. Falta si nada, en la de un frente y en el chat general.
    */
-  tambien?: { avances: string[]; tuyas: number }
+  tambien?: {
+    avances: string[]
+    tuyas: number
+    /** Los programas de los encargos que corren con su IA apagada (T-440); falta si ninguno. */
+    programas?: string[]
+  }
   /** Es la de un frente que trabaja en una copia en paralelo (T-320), no la del proyecto. */
   frente?: { clave: string; nombre: string }
 }

@@ -26,12 +26,13 @@ const ficha = JSON.stringify({
 const alfa = () => join(raiz, 'Alfa')
 const git = (...args: string[]) => execFileSync('git', args, { cwd: alfa(), stdio: 'ignore' })
 
-async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
+async function abrir(pasoMs = '400'): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
     IRIDIUM_MOTOR: 'falso',
     IRIDIUM_REVISION: 'no',
+    IRIDIUM_FALSO_PASO_MS: pasoMs,
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   const app = await electron.launch({ args: ['.'], env })
@@ -98,11 +99,12 @@ const seguir = (win: Page, ruta: string) =>
     (r) => void (window as unknown as { iridium: ApiIridium }).iridium.seguir(r, { texto: 'Hola' }),
     ruta,
   )
-const boton = (win: Page) => win.locator('.trabajando-barra > button')
+const boton = (win: Page) => win.locator('.robot-barra > button')
 
-test('el total, la lista por proyecto y un clic que abre ese chat', async () => {
-  test.setTimeout(150_000)
-  const { win } = await abrir()
+test('el total, la lista con su proyecto y un clic que abre ese chat', async () => {
+  test.setTimeout(240_000)
+  // Despacio: con la PC cargada, las primeras terminaban antes de que empezara la última.
+  const { win } = await abrir('1500')
   await expect(boton(win)).toHaveCount(0)
   for (const f of FRENTES) await empezar(win, f)
   await seguir(win, alfa())
@@ -110,8 +112,9 @@ test('el total, la lista por proyecto y un clic que abre ese chat', async () => 
   await expect(boton(win)).toHaveText(/^6 6 IA trabajando en 2 proyectos$/, { timeout: 20_000 })
   await boton(win).focus()
   await win.keyboard.press('Enter')
-  const menu = win.locator('.trabajando-barra').getByRole('menu')
-  await expect(menu.locator('.titulo-menu')).toHaveText(['Alfa5', 'Beta1'])
+  const menu = win.locator('.robot-barra').getByRole('menu')
+  await expect(menu.locator('.titulo-menu')).toHaveText(['Trabajando6'])
+  await expect(menu.locator('.meta')).toHaveText([...Array(5).fill('Alfa'), 'Beta'])
   await expect(menu.locator('.titulo-fila').first()).toHaveText('Director')
   for (const f of FRENTES) await expect(menu.getByRole('menuitem', { name: f })).toBeVisible()
   // Cada una dice lo mismo que su chat, no un «Trabajando» para todas.
@@ -150,7 +153,7 @@ test('con la lista abierta, cada renglón cambia solo y dice lo mismo que su cha
     const pares: [string, string][] = []
     const fin = Date.now() + 40_000
     while (Date.now() < fin) {
-      const lista = document.querySelector('.trabajando-barra .detalle')?.textContent
+      const lista = document.querySelector('.robot-barra .detalle')?.textContent
       if (!lista) break
       const chat = [...document.querySelectorAll('[data-demo="trabajando"]')].at(-1)?.textContent?.trim()
       if (chat) pares.push([lista, chat])

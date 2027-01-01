@@ -1,9 +1,19 @@
 // Las pestañas del chat (En paralelo, PA-23, T-354, D-420; maqueta `chat-pestanas`): el Director, que no se cierra, y una
-// por frente que trabaja, espera algo que dejó en marcha o tiene algo sin leer. Si no entran, pasan a otro renglón.
+// por frente que trabaja, corre un programa o tiene algo sin leer. Los que están en la fila de un turno van juntos en un
+// botón (T-440, D-479). Si no entran, pasan a otro renglón.
 // Reemplazan al selector de PA-7. Las reglas, en `compartido/pestanas-chat.ts`.
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { deFondoDe, esperaFondo, esperaPrograma } from '../../../compartido/avanzando'
-import { ordenCorta } from '../../../compartido/encargos-vista'
+import type { RecursoVisto } from '../../../compartido/encargos-vista'
+import {
+  decir,
+  dicho,
+  type EnFila,
+  type EstadoIA,
+  estadoDe,
+  estadoDeEncargo,
+  nombreDeFila,
+  porRecurso,
+} from '../../../compartido/estado-ia'
 import {
   claveChat,
   type DatosPestana,
@@ -17,15 +27,17 @@ import {
   seVe,
 } from '../../../compartido/pestanas-chat'
 import type { CopiaParalelo } from '../../../compartido/puente'
-import { fichaDe, usarEstado } from '../../estado'
+import { usarEstado } from '../../estado'
+import { MarcaIA, useIas, useMinutos } from '../../marco/MarcaIA'
 import { Icono } from '../../ui/Icono'
+import { Menu } from '../../ui/Menu'
 import { MenuContextual, type Punto, puntoDelMenu } from '../../ui/MenuContextual'
 import { useAhora } from './Ahora'
 import { mismaCarpeta, releerCopias, Terminar, useParalelo } from './Paralelo'
 
 const DICHO: Record<MarcaChat, string> = {
   trabaja: 'trabajando',
-  espera: 'espera algo que dejó en marcha',
+  espera: 'espera',
   leer: 'sin leer',
   quieta: 'leída',
 }
@@ -36,14 +48,18 @@ interface Pestana {
   clave: string
   nombre: string
   marca: MarcaChat
-  /** Cómo está, en palabras: para el mouse y el lector de pantalla. */
+  estado: EstadoIA | null
+  /** Cómo está, en palabras: para el lector de pantalla y, en `titulo`, para el mouse. */
   dicho: string
+  titulo: string
   abierta: boolean
   leer: boolean
   /** Se puede cerrar: no trabaja ni tiene algo sin leer. */
   cierra: boolean
   /** Se cerró: si se vuelve a abrir, se queda hasta cerrarla de nuevo. */
   cerrada: boolean
+  /** El título de su encargo abierto. */
+  encargo: string | null
   /** La carpeta del frente en `docs/modulos/`; null, la del Director. */
   frente: string | null
   /** Su copia, si sigue abierta. */
@@ -51,11 +67,17 @@ interface Pestana {
   movio: number
 }
 
-function usePestanas(proyecto: string, actual: string | null): { director: Pestana; frentes: Pestana[] } {
+/** Un frente en la fila de un turno: no tiene pestaña, está en el botón. */
+type PestanaEnFila = Pestana & { estado: EnFila }
+
+function usePestanas(
+  proyecto: string,
+  actual: string | null,
+): { director: Pestana; frentes: Pestana[]; fila: [RecursoVisto, PestanaEnFila[]][] } {
   const { copias, terminados } = useParalelo(proyecto)
   const ahora = useAhora(proyecto)
-  const fichas = usarEstado((s) => s.fichas)
-  const programas = usarEstado((s) => s.programas)
+  const ias = useIas()
+  const hora = useMinutos()
   const movimientos = usarEstado((s) => s.preferencias.movimientosChat)
   const armar = (
     ruta: string,
@@ -63,38 +85,38 @@ function usePestanas(proyecto: string, actual: string | null): { director: Pesta
     frente: string | null,
     copia: CopiaParalelo | null,
   ): Pestana & { ve: boolean } => {
-    const ficha = fichaDe(fichas, ruta)
-    const enCola = copia && !ahora?.frenada ? ahora?.cola.find((e) => e.frente === copia.frente) : undefined
-    const suyos = programas.filter((p) => mismaCarpeta(p.copia, ruta))
+    const encargo =
+      copia &&
+      [...(ahora?.trabajando ?? []), ...(ahora?.cola ?? [])].find((e) => e.frente === copia.frente && e.copia)
+    const estado =
+      estadoDe(ias, ruta) ?? (ahora && encargo ? quieto(estadoDeEncargo(ahora, encargo, ias)) : null)
     const movimiento = movimientos[claveChat(ruta)] ?? SIN_MOVIMIENTO
     const d: DatosPestana = {
-      trabaja: ficha?.estado === 'trabajando',
-      espera: !!ficha?.fondo?.length || !!enCola || suyos.length > 0,
+      trabaja: estado?.e === 'trabaja',
+      espera: estado !== null && estado.e !== 'trabaja',
       abierta: frente ? !!actual && mismaCarpeta(actual, ruta) : actual === null,
       choca: copia?.choca?.cuando ?? null,
       movimiento,
     }
     const marca = marcaDe(d)
-    const fondo = deFondoDe(ficha)
-    const deSuyos = suyos.map((p) => ordenCorta(p.orden)).join(' · ')
-    // Con las palabras de su chat (`useEspera`): lo de fondo primero (T-395).
-    const enMarcha = (
-      fondo.length > 0
-        ? esperaFondo([...fondo, ...suyos.map((p) => p.orden)])
-        : deSuyos
-          ? esperaPrograma(deSuyos)
-          : ''
-    ).replace(/^E/, 'e')
-    const hace = (marca === 'espera' && (enMarcha || enCola?.detalle)) || DICHO[marca]
+    const espera = marca === 'espera' && estado !== null
+    const hace = espera ? dicho(estado, hora) : DICHO[marca]
     // El punto no se ve mientras trabaja o espera: que hay algo nuevo se dice acá (R-247).
-    const dicho = marca !== 'leer' && porLeer(d) ? `${hace}, y tiene algo sin leer` : hace
+    const nuevo = marca !== 'leer' && porLeer(d)
+    const falta = copia?.falta ? 'la copia ya no está' : null
     return {
       ruta,
       clave: claveChat(ruta),
       nombre,
       marca,
-      dicho: copia?.falta ? 'la copia ya no está' : dicho,
+      estado,
+      dicho: falta ?? (nuevo ? `${hace}, y tiene algo sin leer` : hace),
+      titulo:
+        falta === null && espera
+          ? `${decir(estado, hora)}${nuevo ? '. Tiene algo sin leer' : ''}`
+          : `${frente ? nombre : 'El chat del proyecto'}: ${falta ?? (nuevo ? `${hace}, y tiene algo sin leer` : hace)}`,
       abierta: d.abierta,
+      encargo: encargo?.titulo ?? null,
       frente,
       leer: faltaLeer(d),
       cierra: seCierra(d),
@@ -105,28 +127,90 @@ function usePestanas(proyecto: string, actual: string | null): { director: Pesta
       ve: seVe(d) && (!frente || !!copia || d.abierta || movimiento.movio > 0),
     }
   }
+  const todas = [
+    ...copias.map((c) => armar(c.carpeta, c.nombre, c.frente, c)),
+    ...terminados.map((t) => armar(t.carpeta, t.nombre, t.frente, null)),
+  ]
+  const enFila = todas.filter((p): p is typeof p & { estado: EnFila } => p.estado?.e === 'fila')
   return {
     director: armar(proyecto, 'Director', null, null),
-    frentes: [
-      ...copias.map((c) => armar(c.carpeta, c.nombre, c.frente, c)),
-      ...terminados.map((t) => armar(t.carpeta, t.nombre, t.frente, null)),
-    ].filter((p) => p.ve),
+    // La de uno en la fila se ve solo mientras se lo mira.
+    frentes: todas.filter((p) => (p.estado?.e === 'fila' ? p.abierta : p.ve)),
+    fila: porRecurso(
+      enFila.sort((a, b) => a.estado.lugar - b.estado.lugar),
+      (p) => p.estado.recurso,
+    ),
   }
 }
 
-/** `fija`, la del Director: guarda su lugar aunque esté quieta, para que al trabajar no corra a las demás.
- * Esperar lleva el ícono de trabajar sin el verde, como la pestaña de un proyecto (R-246). */
-function Marca({ marca, fija }: { marca: MarcaChat; fija: boolean }) {
-  if (marca === 'quieta') return fija ? <span className="marca-chat" /> : null
+/** Lo que no está en marcha según las fichas: la lista de encargos puede ir atrás, y no la enciende. */
+const quieto = (e: EstadoIA | null) => (e?.e === 'espera' || e?.e === 'frenado' ? e : null)
+
+/** La del Director guarda su lugar aunque esté quieta, para que al trabajar no corra a las demás. */
+function Marca({ p }: { p: Pestana }) {
+  if (p.marca === 'quieta') return p.frente ? null : <span className="marca-chat" />
   return (
-    <span className={marca === 'trabaja' ? 'marca-chat trabaja' : 'marca-chat'}>
-      {marca === 'leer' ? <span className="punto acento" /> : <Icono nombre="sync" gira />}
+    <span className="marca-chat">
+      {p.marca === 'leer' ? <span className="punto acento" /> : p.estado && <MarcaIA estado={p.estado} />}
     </span>
   )
 }
 
+/** Los que están en la fila, en su orden: no trabajan, y como pestañas se confundían con los que sí (D-479). */
+function BotonFila({
+  grupos,
+  elegir,
+}: {
+  grupos: [RecursoVisto, PestanaEnFila[]][]
+  elegir: (p: Pestana) => void
+}) {
+  const n = grupos.reduce((t, [, xs]) => t + xs.length, 0)
+  return (
+    <Menu
+      clase="menu-fila"
+      titulo="Esperan un turno: su IA está apagada y vuelve sola cuando le toca"
+      enLista
+      boton={
+        <>
+          En la fila <span className="cuenta">{n}</span>
+        </>
+      }
+    >
+      {(cerrar) =>
+        grupos.map(([recurso, xs]) => (
+          // biome-ignore lint/a11y/useSemanticElements: un grupo de opciones de un menú, no de un formulario.
+          <div key={recurso} role="group" aria-label={nombreDeFila(recurso)}>
+            {(grupos.length > 1 || recurso !== 'pruebas') && (
+              <p className="titulo-menu">{nombreDeFila(recurso)}</p>
+            )}
+            {xs.map((p) => (
+              <button
+                key={p.clave}
+                type="button"
+                role="menuitem"
+                title={p.titulo}
+                aria-current={p.abierta || undefined}
+                onClick={() => {
+                  cerrar()
+                  elegir(p)
+                }}
+              >
+                <MarcaIA estado={p.estado} />
+                <span className="principal-fila">
+                  <span className="titulo-fila">{p.nombre}</span>
+                  {p.encargo && <span className="detalle">{p.encargo}</span>}
+                </span>
+              </button>
+            ))}
+          </div>
+        ))
+      }
+    </Menu>
+  )
+}
+
 export function PestanasChat({ proyecto, actual }: { proyecto: string; actual: string | null }) {
-  const { director, frentes: sueltas } = usePestanas(proyecto, actual)
+  const { director, frentes: sueltas, fila: enFila } = usePestanas(proyecto, actual)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   const irASeccion = usarEstado((s) => s.irASeccion)
   const moverChats = usarEstado((s) => s.moverChats)
@@ -220,11 +304,11 @@ export function PestanasChat({ proyecto, actual }: { proyecto: string; actual: s
           aria-selected={p.abierta}
           tabIndex={p.abierta ? 0 : -1}
           aria-label={`${p.nombre}, ${p.dicho}`}
-          title={`${p.frente ? p.nombre : 'El chat del proyecto'}: ${p.dicho}${p.copia?.porAvance ? ' · la abrió el avance solo' : ''}`}
+          title={`${p.titulo}${p.copia?.porAvance ? ' · la abrió el avance solo' : ''}`}
           onClick={() => elegir(p)}
         >
           <span className="nombre-pestana">{p.nombre}</span>
-          <Marca marca={p.marca} fija={!p.frente} />
+          <Marca p={p} />
         </button>
         {cerrable && (
           <button
@@ -244,17 +328,23 @@ export function PestanasChat({ proyecto, actual }: { proyecto: string; actual: s
 
   return (
     <>
-      {frentes.length > 0 && (
+      {(frentes.length > 0 || enFila.length > 0) && (
+        // biome-ignore lint/a11y/noStaticElementInteractions: el mouse encima solo deja quietas las pestañas.
         <div
-          ref={fila}
           className="pestanas-chat"
-          role="tablist"
-          aria-label="Con quién hablas"
-          onKeyDown={conTecla}
           onMouseEnter={() => setFijas(frentes.map((p) => p.clave))}
           onMouseLeave={() => setFijas(null)}
         >
-          {[director, ...frentes].map(pestana)}
+          <div
+            ref={fila}
+            className="solo-pestanas"
+            role="tablist"
+            aria-label="Con quién hablas"
+            onKeyDown={conTecla}
+          >
+            {[director, ...frentes].map(pestana)}
+          </div>
+          {enFila.length > 0 && <BotonFila grupos={enFila} elegir={elegir} />}
         </div>
       )}
       {menu && delMenu && (

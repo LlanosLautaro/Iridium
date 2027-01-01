@@ -1228,7 +1228,7 @@ export const paraRetomar = (e: Encargo) =>
   (e.estado === 'frenado' && e.frenadoPor !== 'usuario' && e.frenos < MAXIMO_FRENOS)
 
 /** Todos los pedidos, por orden de llegada y con lo que ordenó el Director. */
-function pedidos(d: DatosEncargos): { quien: Quien; pedido: Pedido }[] {
+export function pedidos(d: DatosEncargos): { quien: Quien; pedido: Pedido }[] {
   const todos = [
     ...d.encargos.flatMap((e) => (e.pide ? [{ quien: quienEs(e), pedido: e.pide }] : [])),
     ...d.pedidosChat.map((p) => ({
