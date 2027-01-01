@@ -1,8 +1,10 @@
 // T-457: cuántas veces por minuto la ventana le pide a Iridium «Ahora», las copias y los chats terminados, con cinco IA
-// de mentira escribiendo a la vez y Frentes abierto al lado de la conversación; y cuánto tarda en verse un cambio de verdad. Abre la app armada (`pnpm build`)
-// escondida, con el motor falso, datos propios y un proyecto de prueba «Alfa» que trabaja por encargos.
+// de mentira escribiendo a la vez y Frentes abierto al lado de la conversación; y cuánto tarda en verse un cambio de
+// verdad. Abre la app armada (`pnpm build`) escondida, con el motor falso, datos propios y un proyecto de prueba «Alfa»
+// que trabaja por encargos. Como mide tiempos, va sola: `correr` con `sola: true`.
 // Uso: node --experimental-strip-types docs/evidencia/T-457/medir.mjs [--app .] [--seg 20] [--paso 400]
-//   --app: otra versión para comparar (una carpeta con package.json y out/); --paso: cada cuánto escribe cada IA (ms).
+//   --app: otra versión para comparar (una carpeta con package.json y out/), fuera de test-results: Playwright la vacía.
+//   --paso: cada cuánto escribe cada IA (ms).
 import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
