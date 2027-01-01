@@ -2572,7 +2572,8 @@ Recomendación: aprobar — es un arreglo chico y tu escritorio queda como lo or
 Si el usuario guarda el acceso de Iridium en una carpeta del escritorio, puede volver a aparecer suelto cuando la versión nueva se instala con Iridium cerrado. Visto en el código, todavía no ocurrido: `tools/actualizar.ps1` corre el instalador con `/S` sin `--updated`, y `electron-builder.yml` tiene `createDesktopShortcut: always`, que lo recrea si falta. Tendría que pasar `--updated` cuando Iridium ya está instalado. Además, la receta «La app de escritorio se pone al día sola» no cubría Tauri: a tres apps les reaparece el acceso en cada actualización porque falta `/UPDATE`. La receta ya se corrigió; falta decidir si va una novedad del framework para los proyectos con Tauri.
 
 ## T-474 — Quien mide solo no retiene el motor esperando
-Estado: en curso · Idea: pedido · Frente: Frentes · Fecha: 2027-01-01
+Estado: hecho · Idea: pedido · Frente: Frentes · Fecha: 2027-01-01
+Hecho el 2027-01-01: una orden que mide sola recibe la carpeta y el motor recién cuando puede arrancar. Mientras espera, los demás los usan; cuando le toca, no empieza otra orden y arranca apenas termina la que corre (D-489).
 Evaluada el 2027-01-01: chico o mediano, del frente Frentes, y puede ir sola. La regla ya existe para la orden que espera sin nada en la mano; falla cuando además pide la carpeta. Falta reproducirlo para confirmar por dónde se escapa.
 Recomendación: aprobar — ya dejó un motor parado 20 minutos con tres encargos esperando.
 Una orden de `correr` con `sola: true` recibió la carpeta y el motor, pero no pudo arrancar porque todavía corrían pruebas pesadas de otro. Se quedó con los dos turnos sin usarlos unos 20 minutos (1/1/2027, de 11:17 a 11:37), con otros tres encargos esperando ese motor desde hacía más de dos horas. Se destrabó cuando el Director retiró el pedido a mano.
