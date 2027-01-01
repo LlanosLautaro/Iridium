@@ -5,6 +5,7 @@ import { haceCuanto } from '../../compartido/encargos-vista'
 import {
   aMediasEnLaFila,
   type Borrador,
+  COMPLETA,
   CORRIDA,
   type Condiciones,
   colaDetenida,
@@ -71,6 +72,7 @@ export function loQueCorre(d: DatosEncargos, proyecto: string, s: Pick<Situacion
     ...['chat', CORRIDA].flatMap((encargo) =>
       corriendo(d, { proyecto, encargo }).map((p) => `«${p.orden}», que lanzaste tú`),
     ),
+    ...corriendo(d, { proyecto, encargo: COMPLETA }).map(() => 'las pruebas completas, que corre Iridium'),
   ]
 }
 
