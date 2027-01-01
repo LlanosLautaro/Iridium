@@ -5,6 +5,7 @@
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { CopiaParalelo } from '../../compartido/puente'
+import { comoSoltarFreno, type Freno, textoDeFreno, yaEsFreno } from '../core/frenos'
 import { type FichaPapelera, instruccionPapelera, sinContar } from '../core/papelera'
 import {
   type Copia,
@@ -36,6 +37,7 @@ import {
   leerArchivoCopias,
   mergeAMedias,
   mismaRuta,
+  queFrena,
   sinGuardar,
   sinJuntarDe,
   traerALaCopia,
@@ -170,6 +172,12 @@ export class Paralelo {
   private cargando: Promise<DatosCopias> | null = null
   /** Una sola cosa de git a la vez por proyecto. */
   private readonly filas = new Map<string, Promise<unknown>>()
+  /** Cuándo se probó juntar por última vez cada copia frenada, por su carpeta (E-185). Al reabrir, ninguna. */
+  private readonly probadas = new Map<string, number>()
+  /** Las que la ventana ya muestra frenadas. */
+  private readonly mostradas = new Set<string>()
+  /** Los proyectos con algo de sus copias andando (abrir, juntar, borrar), y cuántas cosas. */
+  private readonly enCurso = new Map<string, { proyecto: string; cuantos: number }>()
   private reloj: ReturnType<typeof setInterval> | null = null
   private readonly ahora: () => number
 
@@ -187,10 +195,23 @@ export class Paralelo {
     if (this.datos) await guardarCopias(this.d.datos, this.datos)
   }
 
+  /** Los proyectos con una copia que se está abriendo o juntando: cortarlo la dejaría a medias (T-430). */
+  aMitad(): string[] {
+    return [...this.enCurso.values()].map((x) => x.proyecto)
+  }
+
   private enFila<T>(proyecto: string, f: () => Promise<T>): Promise<T> {
     const clave = proyecto.toLowerCase()
     const antes = this.filas.get(clave) ?? Promise.resolve()
-    const p = antes.catch(() => {}).then(f)
+    this.enCurso.set(clave, { proyecto, cuantos: (this.enCurso.get(clave)?.cuantos ?? 0) + 1 })
+    const p = antes
+      .catch(() => {})
+      .then(f)
+      .finally(() => {
+        const cuantos = (this.enCurso.get(clave)?.cuantos ?? 1) - 1
+        if (cuantos > 0) this.enCurso.set(clave, { proyecto, cuantos })
+        else this.enCurso.delete(clave)
+      })
     this.filas.set(
       clave,
       p.catch(() => {}),
@@ -256,6 +277,9 @@ export class Paralelo {
       ...(c.porAvance ? { porAvance: true } : {}),
       ...(c.noCierra ? { noCierra: c.noCierra } : {}),
       ...(c.probar ? { probar: true } : {}),
+      ...(c.freno && yaEsFreno(c.freno, this.ahora())
+        ? { frenada: `${textoDeFreno({ ...c, ...c.freno })}. ${comoSoltarFreno(c.freno.tipo)}` }
+        : {}),
       ...(c.encargo ? { deEncargo: true } : {}),
     }))
   }
@@ -505,6 +529,73 @@ export class Paralelo {
       motivo: e instanceof Error ? e.message : String(e),
     }))
     if (r) await this.anotar(c, r, true)
+    // Espera que su IA pruebe lo nuevo: no es un freno.
+    else await this.sinFreno(c)
+  }
+
+  // ── Los frenos (E-185) ─────────────────────────────────────────────────────────────────────────────────────────
+
+  /** No se pudo juntar: queda anotado desde cuándo y por qué. Sin nada que juntar, no frena nada. */
+  async anotarFreno(c: Copia, motivo: string): Promise<void> {
+    const f = (await queFrena(c).catch(() => null)) ?? { tipo: 'git' as const, motivo, archivos: [] }
+    if (f.tipo === 'rama' && !c.encargo && (await sinJuntarDe(c)) === 0) return this.sinFreno(c)
+    const x = this.deQuien(c.carpeta)
+    if (!x) return
+    this.probadas.set(x.carpeta, this.ahora())
+    const freno = { desde: x.freno?.desde ?? this.ahora(), ...f }
+    if (JSON.stringify(freno) === JSON.stringify(x.freno)) return
+    x.freno = freno
+    await this.guardar()
+  }
+
+  /** Ya no lo frena eso: se juntó, se resolvió o espera otra cosa. */
+  async sinFreno(c: Copia): Promise<void> {
+    this.probadas.delete(c.carpeta)
+    const mostrada = this.mostradas.delete(c.carpeta)
+    const x = this.deQuien(c.carpeta)
+    if (!x?.freno) return
+    delete x.freno
+    await this.guardar()
+    if (mostrada) this.d.alCambio(c.proyecto)
+  }
+
+  /**
+   * Las copias frenadas hace más de `FRENO_MS`, y las que se acaban de resolver (`resueltas`), que ya pueden probar. Lo
+   * que se puede mirar (los archivos, la rama) se mira de nuevo; de lo demás, `probada` dice cuándo falló por última vez.
+   */
+  async frenos(): Promise<{ siguen: (Freno & { probada: number })[]; resueltas: Copia[] }> {
+    const siguen: (Freno & { probada: number })[] = []
+    const resueltas: Copia[] = []
+    for (const c of [...(await this.cargar()).copias]) {
+      if (!c.freno) continue
+      if (!existsSync(c.carpeta)) {
+        await this.sinFreno(c)
+        continue
+      }
+      if (c.freno.tipo !== 'git') {
+        // Si git no contesta, se sigue con lo que se sabía.
+        const f = await queFrena(c).catch(() => undefined)
+        if (f === null) {
+          resueltas.push(c)
+          await this.sinFreno(c)
+          continue
+        }
+        if (f) c.freno = { desde: c.freno.desde, ...f }
+      }
+      if (!yaEsFreno(c.freno, this.ahora())) continue
+      siguen.push({
+        ...c.freno,
+        proyecto: c.proyecto,
+        frente: c.frente,
+        carpeta: c.carpeta,
+        ...(c.encargo ? { encargo: c.encargo } : {}),
+        probada: this.probadas.get(c.carpeta) ?? 0,
+      })
+      if (this.mostradas.has(c.carpeta)) continue
+      this.mostradas.add(c.carpeta)
+      this.d.alCambio(c.proyecto)
+    }
+    return { siguen, resueltas }
   }
 
   /**
@@ -588,6 +679,8 @@ export class Paralelo {
     } else if (r.resultado === 'espera') {
       this.d.registrar?.(`En paralelo: ${c.frente} espera para juntar: ${r.motivo}`)
     }
+    // Antes de un turno (`alProyecto` false) no se junta nada: que su copia tenga algo suelto es normal.
+    if (alProyecto) await (r.resultado === 'espera' ? this.anotarFreno(c, r.motivo) : this.sinFreno(c))
     if (cambio) {
       await this.guardar()
       this.d.alCambio(c.proyecto)

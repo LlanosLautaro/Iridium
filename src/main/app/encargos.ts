@@ -49,6 +49,7 @@ import {
   clave,
   claveDeRuta,
   claveTrabado,
+  conLosDeAtras,
   contados,
   copiaCerrada,
   copiaLimpia,
@@ -136,6 +137,7 @@ import {
   textoParaRepartir,
   textosDe,
 } from '../core/encargos-textos'
+import { aQuienesFrena, comoSoltarFreno, type Freno, grupoDeFreno, porQueFrena } from '../core/frenos'
 import { type PapeleraSinLugar, porQueNoEntra, verBorradas } from '../core/papelera'
 import type { Copia } from '../core/paralelo'
 import { pesadasParaElChat, pesadasParaElFrente } from '../core/pesadas'
@@ -186,6 +188,10 @@ const ESPERA_MAXIMA_MS = 15 * 60_000
 const RESERVA_PREPARAR_MS = 10 * 60_000
 /** Cada cuánto se vuelve a avisar de un freno por la papelera que sigue: uno solo, de madrugada, no lo ve nadie (T-429). */
 export const RECORDAR_PAPELERA_MS = 2 * 60 * 60_000
+/** Un juntado frenado se recuerda igual que la papelera (E-185). */
+export const RECORDAR_FRENO_MS = RECORDAR_PAPELERA_MS
+/** De un freno que solo se sabe probando, cuánto vale la última prueba antes de avisar. */
+const PRUEBA_FRENO_MS = 2 * VUELTA_ENCARGOS_MS
 /** Al abrir Iridium con un encargo ya frenado, cuánto se espera a que pruebe de nuevo antes de avisar igual. */
 const PRUEBA_PAPELERA_MS = 5 * 60_000
 
@@ -196,6 +202,9 @@ export type ParaleloDeEncargos = Pick<
   | 'antesDeTurno'
   | 'abrirParaEncargo'
   | 'juntarDeEncargo'
+  | 'frenos'
+  | 'anotarFreno'
+  | 'sinFreno'
   | 'pendienteDeEncargo'
   | 'traerParaProbar'
   | 'copiaSana'
@@ -261,6 +270,8 @@ export interface DependenciasEncargos {
   hayUso: () => boolean | Promise<boolean>
   /** Si el usuario ya sacó Trabaja por encargos en ese proyecto y espera a que terminen los que hay (D-415). */
   sacandose?: (proyecto: string) => Promise<boolean>
+  /** Si una versión nueva de Iridium está por entrar (T-430): nada nuevo empieza hasta que entre o se suelte. */
+  porEntrar?: () => boolean
   /** Las carpetas que Iridium usa ahora para otra cosa (hablar con GitHub). */
   ocupadas?: () => { proyecto: string; por: string }[]
   /** Antes de abrir una copia: el proyecto al día con GitHub. */
@@ -286,9 +297,11 @@ export interface DependenciasEncargos {
   plazos?: Plazos
 }
 
-/** Lo último que se le avisó al usuario de los encargos que frena la papelera en un proyecto. */
+/** Lo último que se le avisó al usuario de lo que frena la papelera en un proyecto, o de lo que no se puede juntar. */
 export interface AvisoPapelera {
   proyecto: string
+  /** Qué lo frena, si no es la papelera (E-185). */
+  freno?: string
   titulo: string
   texto: string
   cuando: number
@@ -304,6 +317,9 @@ const motivoDe = (e: unknown) => (e instanceof Error ? e.message : String(e))
 const lista = (xs: readonly string[]) =>
   xs.length > 12 ? `${xs.slice(0, 12).join(', ')} y ${xs.length - 12} más` : xs.join(', ')
 const CHAT = 'chat'
+/** Un freno, con cuándo se probó por última vez en esta sesión (0, todavía no). */
+type Frenado = Freno & { probada: number }
+const claveDeFreno = (f: Freno) => `${clave(f.proyecto)}|${grupoDeFreno(f)}`
 const NO_SE_LANZO = 'no se pudo lanzar'
 const porProbar = (p: { archivos: string[]; choca: boolean }, base: string, despues: string) =>
   `mientras trabajabas, el proyecto cambió por otro lado (${lista(p.archivos)}). ` +
@@ -369,9 +385,13 @@ export class Encargos {
   /** Quienes esperan un programa con la herramienta abierta: lo mira ella. */
   private readonly esperanPrograma = new Set<string>()
   /** Las carpetas dadas para una sola orden que se están soltando, por quién la tenía (PA-I29). */
-  private readonly soltando = new Map<string, Promise<void>>()
+  private readonly soltando = new Map<string, { proyecto: string; hecho: Promise<void> }>()
   /** Los proyectos frenados por la papelera: qué se avisó y cuándo toca de nuevo. Al reabrir Iridium empieza de cero. */
   private readonly porPapelera = new Map<string, { proximo: number; dicho?: AvisoPapelera }>()
+  /** Los juntados frenados, de la última vez que se miró (E-185). */
+  private frenos: Freno[] = []
+  /** Lo que se avisó de cada freno y cuándo toca de nuevo. Al reabrir Iridium empieza de cero: se avisa otra vez. */
+  private readonly porFreno = new Map<string, { proximo: number; dicho: AvisoPapelera }>()
   /** Los que se están despertando ahora. */
   private readonly despertando = new Set<string>()
   private fila: Promise<void> = Promise.resolve()
@@ -511,6 +531,33 @@ export class Encargos {
     )
   }
 
+  /** Los proyectos con algo de los encargos a mitad: cortarlo ahora los dejaría a medias (T-430). */
+  aMitad(): string[] {
+    const de = (id: string) => this.ultimo?.encargos.find((e) => e.id === id)?.proyecto
+    return [
+      ...new Set([
+        ...[...this.dandose.values()].map((x) => x.quien.proyecto),
+        ...[...this.soltando.values()].map((x) => x.proyecto),
+        ...[...this.enMano].flatMap((id) => de(id) ?? []),
+      ]),
+    ]
+  }
+
+  /**
+   * Espera la vuelta en marcha y lo que quedó a mitad, hasta `ms`. Quien llama ya hizo que no empiece nada nuevo
+   * (`porEntrar` o `cerrando`).
+   */
+  async quietos(ms: number): Promise<void> {
+    const hasta = Date.now() + ms
+    await Promise.race([this.fila, espera(ms)])
+    while (this.aMitad().length && Date.now() < hasta) await espera(100)
+  }
+
+  /** Lo que esperaba a que entrara la versión puede seguir. */
+  seguir(): void {
+    void this.mirar()
+  }
+
   /** Los mismos, con el encargo de cada uno, para mostrarlos (T-348). */
   programasEnMarcha(): ProgramaEnMarcha[] {
     const d = this.ultimo
@@ -535,7 +582,8 @@ export class Encargos {
   async verAhora(proyecto: string): Promise<AhoraEncargos | null> {
     await this.iniciar()
     if ((await this.rol(proyecto)) !== 'chat') return null
-    if (await this.mirarPapelera()) void this.mirar()
+    const [papelera, frenos] = [await this.mirarPapelera(), await this.mirarFrenos(await this.leer())]
+    if (papelera || frenos.destrabo) void this.mirar()
     const d = await this.leer()
     const ocupa = await quienOcupaMas(this.d.datos, { ahora: this.ahora(), ...this.tope }).catch(() => null)
     return {
@@ -819,6 +867,7 @@ export class Encargos {
     await this.mirarPapelera()
     let d = await this.leer()
     await this.recordarPapelera(d)
+    await this.recordarFrenos(d)
     const abiertos = d.programas.some((p) => p.termino === undefined)
     if (d.encargos.every(terminado) && !d.encargos.some((e) => e.copia) && !d.turnos.length && !abiertos)
       if (!d.pedidosChat.length) {
@@ -862,7 +911,7 @@ export class Encargos {
   }
 
   private async despertarChats(): Promise<void> {
-    if (!this.d.despertar || this.cerrado) return
+    if (!this.d.despertar || this.cerrado || this.d.porEntrar?.()) return
     const d = await this.leer()
     if (!d.encargos.length && !d.turnos.length) return
     for (const proyecto of await this.d.proyectos()) {
@@ -1115,7 +1164,9 @@ export class Encargos {
       sinReserva: new Set(
         [...this.reservas].filter(([, desde]) => ahora - desde >= RESERVA_MS).map(([k]) => k),
       ),
+      porEntrar: this.d.porEntrar?.() === true,
       trabados: new Map([...this.trabados].filter(([, t]) => t.hasta > ahora).map(([k, t]) => [k, t.motivo])),
+      frenos: this.frenos,
     }
   }
 
@@ -1196,9 +1247,91 @@ export class Encargos {
     this.d.avisar?.(dicho.titulo, dicho.texto)
   }
 
-  /** Lo avisado de los frenos por la papelera que siguen, para el celular. */
+  /** Lo avisado de los frenos que siguen, por la papelera o por no poder juntarse, para el celular. */
   avisosPapelera(): AvisoPapelera[] {
-    return [...this.porPapelera.values()].flatMap((x) => x.dicho ?? [])
+    return [...this.porPapelera.values(), ...this.porFreno.values()].flatMap((x) => x.dicho ?? [])
+  }
+
+  /**
+   * Cómo están los juntados frenados (E-185), con encargo o sin él. El que se resolvió prueba enseguida, sin esperar su
+   * próximo intento (`destrabo`); el de un encargo que ya no pide la carpeta no frena nada.
+   */
+  private async mirarFrenos(d: DatosEncargos): Promise<{ siguen: Frenado[]; destrabo: boolean }> {
+    const { siguen, resueltas } = await this.d.paralelo.frenos()
+    const deEncargos = resueltas.flatMap((c) => c.encargo ?? [])
+    for (const id of deEncargos) this.destrabar(id)
+    const quedan: Frenado[] = []
+    for (const f of siguen) {
+      const e = f.encargo ? d.encargos.find((x) => x.id === f.encargo) : undefined
+      const pide = e && (e.pide || turnosDe(d, quienEs(e)).some((t) => t.que === 'carpeta'))
+      if (!f.encargo || pide) quedan.push(f)
+      else {
+        const c = this.d.paralelo.deQuien(f.carpeta)
+        if (c) await this.d.paralelo.sinFreno(c)
+      }
+    }
+    this.frenos = quedan
+    const vigentes = new Set(quedan.map(claveDeFreno))
+    for (const k of this.porFreno.keys()) if (!vigentes.has(k)) this.porFreno.delete(k)
+    return { siguen: quedan, destrabo: deEncargos.length > 0 }
+  }
+
+  /**
+   * Avisa de cada freno una vez, cada `RECORDAR_FRENO_MS` mientras siga y otra al reabrir Iridium. Con alguien en la
+   * carpeta del proyecto, no: puede ser lo que está haciendo.
+   */
+  private async recordarFrenos(d: DatosEncargos): Promise<void> {
+    const { siguen } = await this.mirarFrenos(d)
+    const grupos = new Map<string, Frenado[]>()
+    for (const f of siguen) {
+      if (f.encargo && estaFrenada(d, f.proyecto)) continue
+      grupos.set(claveDeFreno(f), [...(grupos.get(claveDeFreno(f)) ?? []), f])
+    }
+    const ahora = this.ahora()
+    for (const [k, suyos] of grupos) {
+      const f = suyos[0]
+      if (!f || ahora < (this.porFreno.get(k)?.proximo ?? 0)) continue
+      if (this.d.ocupada(f.proyecto) || this.tomada(f.proyecto)) continue
+      if (this.d.ocupadas?.().some((o) => mismoProyecto(o.proyecto, f.proyecto))) continue
+      if (f.tipo === 'copia' && this.d.ocupada(f.carpeta)) continue
+      // Lo que solo se sabe probando se prueba antes de avisar: pudo arreglarse desde la última vez.
+      if (f.tipo === 'git' && !suyos.some((x) => ahora - x.probada <= PRUEBA_FRENO_MS)) {
+        for (const x of suyos) if (x.encargo) this.destrabar(x.encargo)
+        continue
+      }
+      this.avisarFreno(
+        k,
+        suyos,
+        conLosDeAtras(d, f.proyecto, await this.situacion(d, null), (e) =>
+          suyos.some((x) => x.encargo === e.id),
+        ),
+      )
+    }
+  }
+
+  private avisarFreno(
+    k: string,
+    suyos: readonly Frenado[],
+    { esperan, detras }: ReturnType<typeof conLosDeAtras>,
+  ): void {
+    const f = suyos[0]
+    if (!f) return
+    const ahora = this.ahora()
+    const n = esperan.length + detras.length
+    const frentes = suyos.flatMap((x) => (x.encargo ? [] : [x.frente]))
+    const uno = n + frentes.length === 1
+    const dicho: AvisoPapelera = {
+      proyecto: f.proyecto,
+      freno: grupoDeFreno(f),
+      titulo: `${aQuienesFrena(n, frentes)} de ${basename(f.proyecto)} no se ${uno ? 'puede' : 'pueden'} juntar`,
+      texto:
+        `Desde hace ${haceCuanto(Math.min(...suyos.map((x) => x.desde)), ahora)}, porque ${porQueFrena(suyos)}. ` +
+        `Nada se perdió. ${comoSoltarFreno(f.tipo)}`,
+      cuando: ahora,
+    }
+    this.porFreno.set(k, { proximo: ahora + RECORDAR_FRENO_MS, dicho })
+    this.registrar(`se avisó: ${dicho.titulo}. ${dicho.texto}`)
+    this.d.avisar?.(dicho.titulo, dicho.texto)
   }
 
   private trabar(cual: string, motivo: string): void {
@@ -1230,7 +1363,14 @@ export class Encargos {
         if ((conCarpeta && this.dandose.has(k)) || this.estaTrabado(claveTrabado(paso.quien))) return
         const contesta = { vale: quienPide !== undefined && mismoQuien(quienPide, paso.quien) }
         const hecho = this.dar(paso.quien, paso.turnos, paso.retoma === true, contesta)
-          .catch((e: unknown) => this.trabar(claveTrabado(paso.quien), motivoDe(e)))
+          .catch(async (e: unknown) => {
+            this.trabar(claveTrabado(paso.quien), motivoDe(e))
+            const suya = conCarpeta
+              ? this.ultimo?.encargos.find((x) => x.id === paso.quien.encargo)?.copia
+              : null
+            const c = suya ? this.d.paralelo.deQuien(suya) : null
+            if (c) await this.d.paralelo.anotarFreno(c, motivoDe(e)).catch(() => {})
+          })
           .finally(() => {
             if (conCarpeta) this.dandose.delete(k)
             void this.mirar()
@@ -1275,7 +1415,7 @@ export class Encargos {
     void (async () => {
       const suyo = this.ultimo?.encargos.find((x) => x.id === id)
       // Se le escribe con su carpeta ya suelta: si no, leería que todavía la tiene.
-      if (suyo) await this.soltando.get(deQuienEs(quienEs(suyo)))
+      if (suyo) await this.soltando.get(deQuienEs(quienEs(suyo)))?.hecho
       const d = await this.leer()
       const e = d.encargos.find((x) => x.id === id)
       if (!e) return
@@ -1448,7 +1588,10 @@ export class Encargos {
     const d = await this.leer()
     const e = d.encargos.find((x) => x.id === q.encargo)
     if (!e || !turnos.includes('carpeta')) return this.darSinPreparar(q, turnos, contesta)
+    const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null
     const negar = async (motivo: string) => {
+      // Lo sigue su IA: ya no espera por lo que lo frenaba.
+      if (c) await this.d.paralelo.sinFreno(c)
       this.negados.set(deQuienEs(q), motivo)
       const n = await this.cambiar((x) => turnoNegado(x, q, motivo, contesta.vale, this.ahora()))
       this.registrar(`${e.id} no recibe la carpeta: ${motivo}`)
@@ -1458,10 +1601,11 @@ export class Encargos {
     const esperar = async (motivo: string, papelera: PapeleraSinLugar | null = null) => {
       const n = await this.cambiar((x) => anotarSinPapelera(turnoDevuelto(x, q), e.id, papelera))
       this.trabar(e.id, motivo)
-      if (papelera) await this.avisarPapelera(n, e.proyecto, true)
+      if (!papelera) return
+      if (c) await this.d.paralelo.sinFreno(c)
+      await this.avisarPapelera(n, e.proyecto, true)
     }
 
-    const c = e.copia ? this.d.paralelo.deQuien(e.copia) : null
     if (!c || !this.d.paralelo.copiaSana(c.carpeta)) return negar('su copia ya no está')
     const desde = retoma
       ? (turnosDe(d, q).find((t) => t.que === 'carpeta')?.desde ?? this.ahora())
@@ -2197,13 +2341,13 @@ export class Encargos {
   private soltarSola(q: Quien): Promise<void> {
     const k = deQuienEs(q)
     const ya = this.soltando.get(k)
-    if (ya) return ya
+    if (ya) return ya.hecho
     if (!this.ultimo || !porSoltar(this.ultimo).some((x) => mismoQuien(x, q))) return Promise.resolve()
     const hecho = this.soltarLaDeSuOrden(q)
       // Si no se pudo ni anotar, se prueba en la próxima vuelta, no enseguida.
       .catch((x: unknown) => this.registrar(`${q.encargo}: no se pudo soltar la carpeta: ${motivoDe(x)}`))
       .finally(() => this.soltando.delete(k))
-    this.soltando.set(k, hecho)
+    this.soltando.set(k, { proyecto: q.proyecto, hecho })
     return hecho
   }
 

@@ -7,22 +7,29 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { chromium } from '@playwright/test'
+import { alTerminar, chromium, conTope, enPaso } from './abiertas.ts'
 
 const base = resolve('tools/salida/demo')
-const navegador = await chromium.launch({ channel: 'msedge' })
-for (const corrida of readdirSync(base)) {
-  const pagina = join(base, corrida, 'paso-6', 'index.html')
-  if (!existsSync(pagina)) continue
-  const ctx = await navegador.newContext({ viewport: { width: 1100, height: 800 } })
-  const p = await ctx.newPage()
-  const errores = []
-  p.on('pageerror', (e) => errores.push(String(e)))
-  p.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
-  await p.goto(pathToFileURL(pagina).href)
-  await p.waitForTimeout(500)
-  await p.screenshot({ path: join(base, corrida, 'pagina.png'), fullPage: true })
-  console.log(corrida, errores.length ? `errores: ${errores.join(' | ')}` : 'sin errores')
-  await ctx.close()
+conTope(3)
+const terminar = alTerminar()
+try {
+  enPaso('abrir Edge')
+  const navegador = await chromium.launch({ channel: 'msedge' })
+  for (const corrida of readdirSync(base)) {
+    const pagina = join(base, corrida, 'paso-6', 'index.html')
+    if (!existsSync(pagina)) continue
+    enPaso(corrida)
+    const ctx = await navegador.newContext({ viewport: { width: 1100, height: 800 } })
+    const p = await ctx.newPage()
+    const errores = []
+    p.on('pageerror', (e) => errores.push(String(e)))
+    p.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
+    await p.goto(pathToFileURL(pagina).href)
+    await p.waitForTimeout(500)
+    await p.screenshot({ path: join(base, corrida, 'pagina.png'), fullPage: true })
+    console.log(corrida, errores.length ? `errores: ${errores.join(' | ')}` : 'sin errores')
+    await ctx.close()
+  }
+} finally {
+  await terminar()
 }
-await navegador.close()

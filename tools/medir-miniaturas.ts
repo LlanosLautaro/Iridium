@@ -12,10 +12,13 @@
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, type Page } from '@playwright/test'
+import type { ElectronApplication, Page } from '@playwright/test'
+import { alTerminar, conTope, electron, enPaso } from './abiertas.ts'
 
+conTope(10)
 const repo = process.cwd()
 const temporal = await mkdtemp(join(tmpdir(), 'iridium-medir-mini-'))
+const terminar = alTerminar(() => rm(temporal, { recursive: true, force: true }).catch(() => undefined))
 const raiz = join(temporal, 'proyectos')
 const datos = join(temporal, 'datos')
 const proyecto = join(raiz, 'Alfa')
@@ -117,6 +120,7 @@ async function hasta(win: Page, cond: () => Promise<boolean>, tope = 120_000) {
 
 async function entrar(a: Awaited<ReturnType<typeof abrir>>, nombre: string) {
   const { app, win, nav } = a
+  enPaso(`Diseño, ${nombre}`)
   const t0 = Date.now()
   await nav.getByRole('button', { name: /^Diseño/ }).click()
   await win.locator('.di-mini').first().waitFor()
@@ -156,27 +160,31 @@ async function entrar(a: Awaited<ReturnType<typeof abrir>>, nombre: string) {
   return r
 }
 
-const a1 = await abrir()
-const antes = { memoriaMB: await memoria(a1.app), procesadorPct: await procesador(a1.app, a1.win, 3000) }
-console.log('antes de Diseño', JSON.stringify(antes))
-const primera = await entrar(a1, 'la primera vez, sin capturas')
-await a1.nav.getByRole('button', { name: /^Docs/ }).click()
-await a1.win.waitForTimeout(33_000) // a los 30 s Diseño descarga lo vivo
-const volver = await entrar(a1, 'al volver, en la misma sesión')
-await a1.app.close()
-const a2 = await abrir()
-const reabierta = await entrar(a2, 'con Iridium abierto de nuevo')
-await a2.app.close()
+try {
+  enPaso('abrir Iridium')
+  const a1 = await abrir()
+  const antes = { memoriaMB: await memoria(a1.app), procesadorPct: await procesador(a1.app, a1.win, 3000) }
+  console.log('antes de Diseño', JSON.stringify(antes))
+  const primera = await entrar(a1, 'la primera vez, sin capturas')
+  enPaso('33 s fuera de Diseño')
+  await a1.nav.getByRole('button', { name: /^Docs/ }).click()
+  await a1.win.waitForTimeout(33_000) // a los 30 s Diseño descarga lo vivo
+  const volver = await entrar(a1, 'al volver, en la misma sesión')
+  await a1.app.close()
+  const a2 = await abrir()
+  const reabierta = await entrar(a2, 'con Iridium abierto de nuevo')
 
-const resultado = {
-  fecha: new Date().toISOString(),
-  antesDeDiseno: antes,
-  entradas: [primera, volver, reabierta],
+  const resultado = {
+    fecha: new Date().toISOString(),
+    antesDeDiseno: antes,
+    entradas: [primera, volver, reabierta],
+  }
+  await mkdir(join(repo, 'tools', 'salida'), { recursive: true })
+  await writeFile(
+    join(repo, 'tools', 'salida', 'medir-miniaturas.json'),
+    `${JSON.stringify(resultado, null, 2)}\n`,
+  )
+  console.log('listo: tools/salida/medir-miniaturas.json')
+} finally {
+  await terminar()
 }
-await mkdir(join(repo, 'tools', 'salida'), { recursive: true })
-await writeFile(
-  join(repo, 'tools', 'salida', 'medir-miniaturas.json'),
-  `${JSON.stringify(resultado, null, 2)}\n`,
-)
-await rm(temporal, { recursive: true, force: true }).catch(() => undefined)
-console.log('listo: tools/salida/medir-miniaturas.json')

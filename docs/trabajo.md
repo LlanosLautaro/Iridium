@@ -2356,8 +2356,9 @@ Hecho el 2026-12-31: si falta lugar, Iridium borra solo también las copias del 
 El usuario avisó el 2026-12-31 que la papelera se llenó otra vez y que nadie avisa. Un juego estuvo parado de 02:26 a 08:48 con la versión vieja y siguió solo con la 1.20.126, que trae T-407. Queda un hueco: las copias de un encargo abierto no se borran nunca solas, y las nueve de E-134 ocupan unos 11,6 de los 20 GB. Cada vez que vuelve a empaquetar el juego puede sumar 3,5 GB. Falta que las intermedias de un encargo abierto se puedan borrar, y comprobar que el aviso llega.
 
 ## T-430 — Una versión lista entra siempre en un plazo
-Estado: pendiente · Frente: Orden · Fecha: 2026-12-31 · Origen: D-122
+Estado: hecho · Frente: Orden · Fecha: 2026-12-31 · Origen: D-122
 El usuario avisó el 2026-12-31 que a veces Iridium nunca se actualiza porque hay IA esperando, y pidió una solución definitiva. Mirado con un evaluador: una IA que solo espera no frena el reinicio; lo frenan los programas de los encargos (casi siempre hay uno; uno colgado estuvo 10 h 34 min) y los commits nuevos, que tapan la versión ya lista. Los encargos no le ceden el paso. Una versión esperó 10 h 46 min y las siguientes, 7 h 36 min. El arreglo de la papelera (T-407) estaba en esa espera, con un encargo frenado por lo que arreglaba.
+Hecho el 2026-12-31: una versión lista entra sola aunque haya una corrida de un encargo, que sigue y se retoma. Si en 30 minutos no encontró lugar, nada nuevo empieza hasta que entre. Si en una hora no pudo, un aviso nombra qué falta, con «Actualizar ahora», y los encargos siguen un rato antes de volver a probar. No se reinicia dos veces en menos de 2 horas ni mientras usas Iridium, y la barra de abajo dice qué espera. Informe: `evidencia/T-430.md`.
 
 ## T-431 — La papelera no guarda lo que se rehace
 Estado: hecho · Frente: Frentes · Fecha: 2026-12-31 · Origen: D-464
@@ -2365,8 +2366,9 @@ Hecho el 2026-12-31: si un encargo va a copiar en cada turno una carpeta pesada 
 El usuario preguntó el 2026-12-31 qué sentido tiene la papelera. Lo tiene para lo que git no guarda y una entrega pisa; no para una versión armada, que se vuelve a armar. Un encargo de un juego nombró sus versiones armadas en `cambia` y no en `arma`, y se copiaron 10,9 GB por turno, diez veces, también con T-407. Falta que Iridium lo note y se lo diga a la IA.
 
 ## T-432 — Los guiones que abren Iridium terminan siempre
-Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: T-408
+Estado: hecho · Frente: Agentes · Fecha: 2026-12-31 · Origen: T-408
 Novedad del framework del 2026-12-31. Al repasar los guiones guardados en git: la mayoría de los que abren la app en `tools/` no la cierran si fallan a mitad o no tienen un tope de tiempo, y unas 80 pruebas de `tests/e2e` no anotan la app apenas se lanza, así que una que no termina de abrir queda viva. Tiene que quedar como `referencias/evaluador.md` › Sus guiones terminan siempre.
+Hecho el 2026-12-31: los guiones y las pruebas que abren Iridium cierran siempre todo lo que abrieron, también uno que no terminó de abrir o que no se deja cerrar, y no tocan un Iridium que no es suyo. Cada guion tiene un tope de tiempo: al cumplirse dice en qué paso estaba, cierra y sale con error. Un control avisa si alguien agrega uno que no cumple.
 
 ## T-433 — En tu PC, tu Biblioteca es la oficial
 Estado: hecho · Frente: Biblioteca · Fecha: 2026-12-31 · Origen: R-251
@@ -2377,6 +2379,18 @@ Hecho el 2026-12-31: en la PC desde la que publicas, el cartel no sale más. Tu 
 Estado: pendiente · Idea: pedido · Fecha: 2026-12-31
 El turno del motor y el de las pruebas pesadas van por separado, así que una medida de fluidez o de tirones de un juego puede correr a la vez que la tanda pesada de otro proyecto. El 2026-12-31, entre las 11:41 y las 11:44, falló así una prueba de tiempo real y frenó una publicación: hubo que repetir media hora de pruebas. Haría falta que `correr` pueda pedir que no haya otra tanda pesada al lado mientras mide (por ejemplo «sola: true»), o que al terminar diga qué otras órdenes corrieron a la vez, para saber si la medida vale.
 
+## T-436 — Avisar cuando un juntado queda frenado
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-31
+El 2026-12-31 un cambio sin guardar en git frenó hora y media la entrega de dos encargos terminados y solo quedó en el registro. Si un frente lleva más de 10 minutos sin poder juntarse por algo que no se resuelve solo, y nadie trabaja en la carpeta, Iridium avisa en Windows y en el celular, y se ve frenado en Frentes (E-185).
+Hecho el 2026-12-31: si un frente lleva más de 10 minutos sin poder juntarse y nadie trabaja en la carpeta, sale un aviso en Windows y en el celular con el porqué, el archivo y cuántos encargos frena. Se repite cada 2 horas y al reabrir Iridium, y se va al resolverse. Mientras tanto se ve frenado en Frentes. Al anotar algo, la IA recibe el recordatorio de guardarlo en git. Llega con la próxima versión. Informe: `evidencia/T-436.md`.
+
+## T-456 — El panel del frente dice qué lo frena
+Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-436
+En un proyecto que no trabaja por encargos, un frente frenado dice «Frenado: no se puede juntar» en la lista, pero el porqué y el archivo salen solo al pasar el mouse. Al abrir el frente podrían leerse en su panel, como en Frentes › Ahora. Lo vio el evaluador de T-436 (`evidencia/T-436.md`).
+
+## T-451 — Cortar un programa podría llevarse uno ajeno
+Estado: nueva · Idea: IA · Fecha: 2026-12-31 · Origen: T-432
+Windows guarda el número del padre de cada programa aunque ese padre ya haya terminado, y después reusa el número. Al cortar un programa «con todo lo que abrió» solo por ese dato, uno ajeno puede parecer suyo. Se vio el 2026-12-31 en el guion de un evaluador, que cortó así (probablemente) un proceso de OneDrive. No está comprobado que le pase a `taskkill /T`, que usan la app (consolas, plugins, armados) y `tools/guion.ts`. Hay que mirarlo; si pasa, comparar también la hora en que empezó cada uno, un dato que `src/main/infra/programas.ts` ya lee.
 ## T-437 — Ver el progreso de lo que corre cada IA
 Estado: pendiente · Idea: usuario · Fecha: 2026-12-31
 
@@ -2387,3 +2401,69 @@ Quien pide la carpeta y las pruebas juntas puede esperar horas: E-173 pidió el 
 ## T-439 — En Frentes, el ícono de los que esperan
 Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: R-252
 En la lista de Frentes, el que trabaja lleva su ícono y los que esperan no llevan ninguno: «mostrar el icono de espera en las que estén en espera». Además, que al pasar el mouse se entienda que la IA no está corriendo ni gasta: espera Iridium, y la despierta cuando toca.
+Lo hace E-190 junto con T-440: E-187, que lo hacía aparte, se canceló en Q-602 y no entró a la app.
+
+## T-440 — Una marca distinta para cada espera
+Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Solo gira la IA encendida. Un programa corriendo, el que está en la fila y el que no empezó llevan cada uno su marca quieta, en las pestañas, Frentes, el robot, el celular y lo que contesta `frentes_ver`. Detalle: `modulos/paralelo/auditoria-esperas.md` › 1. Que cada marca diga la verdad.
+
+## T-441 — La cola del Director: tope, orden y condiciones
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+El Director empieza un encargo ya o lo deja en la cola, la ordena y le pone condiciones; Iridium no abre otro mientras haya varios a medias en la fila. Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige.
+
+## T-442 — Las pruebas que fallan solas
+Estado: pendiente · Frente: Orden · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Solo 13 de 38 corridas de la suite entera salieron en verde; casi siempre fallan las mismas nueve pruebas, por tiempo. Detalle: `modulos/paralelo/auditoria-esperas.md` › 3. Pruebas en las que se puede confiar.
+
+## T-443 — Las pruebas cortas, sin hacer la fila larga
+Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+65 de 144 corridas de un día duraron menos de 3 minutos y esperaron detrás de las largas. Un segundo lugar solo para ellas, que se cierra cuando corre una medida (T-434) o el motor. Además, avisar antes de entrar en la fila si a la copia le falta instalar lo que usa la prueba («vitest not found», cinco encargos). Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige.
+
+## T-444 — Resumir antes de llamar al evaluador
+Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Con todo guardado en git, la IA de un encargo resume su conversación antes de abrir al evaluador y no a mitad del trabajo: ahorra un 3,7 % medido. Detalle: `modulos/paralelo/auditoria-esperas.md` › 4. Menos tokens por encargo.
+
+## T-445 — Un frente arranca con lo justo
+Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Cada encargo nace con unos 46 mil tokens y unos 11 mil son skills, agentes y conectores que su frente no usa. Darle solo los de su trabajo. Detalle: `modulos/paralelo/auditoria-esperas.md` › 4. Menos tokens por encargo.
+
+## T-446 — La segunda vuelta del evaluador, cuando hace falta
+Estado: hecho · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Hecho el 2026-12-31: la otra IA vuelve a mirar una corrección solo si es grande, si ninguna prueba automática la cubre o si cambió datos o fuentes. El informe dice qué se arregló y con qué prueba.
+26 de 37 segundas vueltas miraron una corrección de 20 líneas de código o menos. Con una prueba automática que cubra la falla, alcanza con esa prueba. Detalle: `modulos/paralelo/auditoria-esperas.md` › 4. Menos tokens por encargo.
+
+## T-447 — Medir un evaluador más chico en lo chico
+Estado: pendiente · Idea: IA · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+El evaluador es el 35 % del gasto de los encargos y casi siempre usa el modelo grande. Probar uno más chico en diez encargos chicos, contra el grande, y contar qué deja pasar antes de decidir.
+Comentario el 2026-12-31: podemos usar sonnet, el más nuevo es bastante capaz, solo ajustar el modo de razonamiento para las pruebas, creo que podemos conseguir un buen resultado a bajo costo
+Respuesta el 2026-12-31: sí, la medición se hace con el Sonnet más nuevo y con más de un nivel de razonamiento, en los mismos diez encargos y contra el modelo grande; con lo que deje pasar y lo que cueste cada nivel, se elige.
+
+## T-448 — Usar la memoria completa en auditorías profundas
+Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-12-31
+Evaluada el 2026-12-31: chica, del frente Paridad, y va directo a hacerse. El límite de 400 mil no es de Opus: es cuándo resume solo Claude Code, y se puede fijar en cada conversación. Queda un interruptor «Memoria completa», apagado de entrada, sin tocar la configuración de Claude (D-481, E-192).
+
+## T-449 — Que un tropiezo al armar se reintente solo
+Estado: pendiente · Fecha: 2026-12-31 · Origen: aviso del usuario en el chat (2026-12-31) · Tamaño: chico, sola
+El 2026-12-31 a las 14:48 no se armó la versión nueva: el programa que convierte el ícono (`icon-tool.js`, de electron-builder) se cayó al cerrarse (3221225477), con el ícono ya hecho. Repetido 12 veces, salió bien las 12. Iridium no reintenta un commit que falló hasta que llegue otro. Que vuelva a probar una vez si la falla es de un programa que se cayó y no del código, y dejar el `.ico` ya hecho para no convertirlo en cada armado.
+
+## T-450 — Pedir el informe de avance desde el celular
+Estado: pendiente · Frente: Android · Fecha: 2026-12-31 · Origen: aviso del usuario en el chat (2026-12-31)
+El usuario pidió el informe desde el celular y el botón «Pedir informe» del chat (T-389, D-441) no está ahí. Sumarlo al chat del proyecto en la app, con de cuándo es el último y si hay novedades. Mientras tanto, pedirlo escribiendo sirve igual. Va después de E-155, que cambia la misma pantalla.
+
+## T-452 — Medidor de contexto en mobile
+Estado: nueva · Idea: usuario · Fecha: 2026-12-31
+
+## T-453 — pregunat, los worktrees actuales copian todo el proyecto entero o copian un original y luego hacen delibery de los archivos originales que pide ese agente?
+Estado: nueva · Idea: usuario · Fecha: 2026-12-31
+
+## T-454 — f8 dejó de funcionar, dice que iridium no está conectado o algo así
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-31
+Mirado el 2026-12-31 a las 18:27: Iridium escucha en 127.0.0.1:47321 desde que se reabrió a las 18:20:17. Falta saber si el aviso salió durante el cierre (T-455) o sigue; si sigue, revisar la extensión.
+
+## T-455 — Iridium se cierra solo por falta de memoria
+Estado: pendiente · Frente: Revisión de la app · Fecha: 2026-12-31
+El 2026-12-31 a las 18:20:11 el proceso principal se cayó por falta de memoria de JavaScript («MarkCompactCollector: young object promotion failed», volcado 7ba401c6), con cinco frentes trabajando. La misma falla está en el volcado del 2026-12-27 a las 13:54 (0ea7922c). En los dos, 1,3 a 1,4 GB eran objetos grandes, de 1,7 a 1,9 GB usados. Falta encontrar qué los llena.
+
+## T-459 — Que las IA no llenen el disco C
+Estado: pendiente · Fecha: 2026-12-31 · Origen: T-407 · Tamaño: mediano
+El 2026-12-31 el usuario avisó que C se llenaba: 22 GB libres de 446. Temp tenía 43,5 GB en 6827 entradas, 38,7 sin cambios hace más de un día: capturas y copias que dejan las IA y sus evaluadores (`dxjuego` 9,7, `luz_*` unos 17, 686 `playwright-artifacts`). La papelera está bien: 191 GB aparentes, unos 19 reales por los enlaces. Las copias en paralelo no tienen tope: 25,3 GB las de un juego (21,5 una sola) y 11,1 reales las de Iridium. Falta: que cada conversación tenga su carpeta temporal y Iridium la borre al terminar, que avise cuando quede poco lugar y diga qué ocupa, y ver si copias y papelera pueden ir en el disco del proyecto (los enlaces piden que estén en el mismo).

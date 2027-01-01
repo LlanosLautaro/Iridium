@@ -15,7 +15,10 @@ import { TurnoPc } from '../src/main/app/turno-pc.ts'
 import { INSTRUCCION_CENTRO } from '../src/main/core/sesiones.ts'
 import type { EventoMotor } from '../src/main/motor/motor.ts'
 import { crearMotorSdk, navegadorDeSesion, pcDeSesion, turnoPcDeSesion } from '../src/main/motor/sdk.ts'
+import { alTerminar, anotar, conTope, enPaso } from './guion.ts'
 
+conTope(6)
+const terminar = alTerminar()
 const t0 = Date.now()
 const log = (...a: unknown[]) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a)
 const arg = (n: string) => {
@@ -26,6 +29,7 @@ const ejecutable = arg('--exe') ?? join(homedir(), '.local', 'bin', 'windows-mcp
 const carpeta = arg('--gastar')
 
 if (carpeta === null) {
+  enPaso('abrir una sesión de Claude, sin gastar')
   let soltar = () => {}
   const espera = new Promise<void>((r) => {
     soltar = r
@@ -46,11 +50,18 @@ if (carpeta === null) {
         : {}),
     },
   })
+  // Cerrarla es soltar lo que espera; si no alcanza, se corta su Claude Code.
+  let terminada = false
+  anotar({ termino: () => terminada, cerrar: async () => soltar(), cortar: async () => q.close() })
   const termino = (async () => {
     for await (const _ of q) {
       // nada
     }
-  })().catch(() => {})
+  })()
+    .catch(() => {})
+    .finally(() => {
+      terminada = true
+    })
   try {
     if (process.argv.includes('--turno')) {
       // Con `onFailure: 'block'`, el SDK no abre la sesión si Claude Code no acepta los hooks así.
@@ -77,7 +88,7 @@ if (carpeta === null) {
       )
     }
   } finally {
-    soltar()
+    await terminar()
     await termino
   }
 } else {
@@ -94,25 +105,35 @@ if (carpeta === null) {
     }, 30000)
   }
   const motor = crearMotorSdk({ modelo: 'haiku', ...(turno ? { turnoPc: turno } : {}) })
-  await new Promise<void>((listo) => {
-    const s = motor.abrir(
-      {
-        carpeta,
-        conversacion: null,
-        instruccion: INSTRUCCION_CENTRO,
-        ajuste: { modelo: null, esfuerzo: null },
-        tono: null,
-        pc: { ejecutable },
-      },
-      (e: EventoMotor) => {
-        if (e.tipo === 'mensaje') log(JSON.stringify(e.mensaje).slice(0, 300))
-        else if (e.tipo === 'turno') log(JSON.stringify(e))
-        if (e.tipo === 'cerrada') listo()
-      },
-    )
-    s.enviar(
-      'Usá las herramientas de la PC (las de `pc`, Windows-MCP) para sacar una captura de la pantalla y decime en una ' +
-        'línea qué programa está adelante. Si no podés usar la PC, decí por qué en una línea.',
-    )
-  })
+  enPaso('una conversación con Haiku')
+  let terminada = false
+  try {
+    await new Promise<void>((listo) => {
+      const s = motor.abrir(
+        {
+          carpeta,
+          conversacion: null,
+          instruccion: INSTRUCCION_CENTRO,
+          ajuste: { modelo: null, esfuerzo: null },
+          tono: null,
+          pc: { ejecutable },
+        },
+        (e: EventoMotor) => {
+          if (e.tipo === 'mensaje') log(JSON.stringify(e.mensaje).slice(0, 300))
+          else if (e.tipo === 'turno') log(JSON.stringify(e))
+          if (e.tipo === 'cerrada') {
+            terminada = true
+            listo()
+          }
+        },
+      )
+      anotar({ termino: () => terminada, cerrar: async () => s.cerrar(), cortar: async () => s.cerrar() })
+      s.enviar(
+        'Usá las herramientas de la PC (las de `pc`, Windows-MCP) para sacar una captura de la pantalla y decime en una ' +
+          'línea qué programa está adelante. Si no podés usar la PC, decí por qué en una línea.',
+      )
+    })
+  } finally {
+    await terminar()
+  }
 }

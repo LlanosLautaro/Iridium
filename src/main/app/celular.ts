@@ -224,7 +224,7 @@ export interface ParaAvisos {
   /** Las preguntas de los proyectos que tienen alguna que frena, por su ruta. */
   preguntas: ReadonlyMap<string, PendientesProyecto>
   avance: AvanceParaCelular
-  /** Lo que se avisó en la PC de los encargos que frena la papelera (T-429). */
+  /** Lo que se avisó en la PC de lo que frena la papelera (T-429) o no se puede juntar (E-185). */
   papelera?: readonly AvisoPapelera[]
   /** Las apps de Android de tus proyectos, con su último APK. */
   apps: readonly AppDeProyecto[]
@@ -261,7 +261,7 @@ export function avisosCelular(d: ParaAvisos): AvisoCelular[] {
     if (!t) continue
     const id = idDeProyecto(t.ruta)
     avisos.push({
-      id: `papelera:${id}:${p.cuando}`,
+      id: `${p.freno ? `freno:${p.freno}` : 'papelera'}:${id}:${p.cuando}`,
       // El celular lo trata como lo que te espera: suena, y tocarlo abre el proyecto.
       tipo: 'pregunta',
       titulo: `${t.nombre} te espera en la PC`,

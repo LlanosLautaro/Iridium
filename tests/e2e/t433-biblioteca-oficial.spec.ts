@@ -4,8 +4,9 @@ import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import { armarPublicada, textoDeFicha } from '../../src/main/core/biblioteca-publicar'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 import { GithubDeMentira } from '../github-de-mentira'
 
 const FOTOS = 'test-results/t433'
@@ -59,7 +60,8 @@ test.beforeEach(async () => {
   await sembrar(UNA, '2026-12-20T10:00:00.000Z')
 })
 test.afterEach(async () => {
-  await cerrar()
+  await cerrarAbiertas()
+  abiertas.length = 0
   await github.cerrar()
   await rm(base, { recursive: true, force: true, maxRetries: 5 })
 })

@@ -1,7 +1,7 @@
 // El puente entre la ventana y el proceso principal (05-arquitectura.md › Componentes): una lista cerrada de
 // pedidos y eventos. Los tipos los ven los dos lados; lo que llega desde la ventana se valida en `main/ipc/`.
 
-import type { VersionQueNoSalio } from './actualizar'
+import type { EntradaVista, VersionQueNoSalio } from './actualizar'
 import type { AdjuntoPedido, AdjuntoVista } from './adjuntos'
 import type { AgenteTrabajo } from './agentes'
 import type { AnchosConversacion } from './ancho-conversacion'
@@ -343,7 +343,8 @@ export interface EsperaEnjambre {
   detalle?: string
 }
 /** Lo que frena a todos: sin uso libre, sin la sesión de Claude o con Cerrar o Apagar al terminar armado. */
-export type FrenoEnjambre = 'sin-uso' | 'sin-sesion' | 'apagar'
+/** `actualizar`: le deja lugar a una versión nueva de Iridium que ya esperó su plazo (T-430). */
+export type FrenoEnjambre = 'sin-uso' | 'sin-sesion' | 'apagar' | 'actualizar'
 
 /**
  * Por qué el avance solo no toma nada ahora (T-358): apagado; fuera del horario; estás usando Iridium; una IA tuya
@@ -876,6 +877,21 @@ export interface SinArmar {
 export interface ActualizarSolo {
   esperaMs: number
   quietoSeg: number
+  plazos: PlazosEntrada
+}
+
+/** Los plazos de una versión lista que no encuentra un hueco para entrar (T-430), en ms. */
+export interface PlazosEntrada {
+  /** Desde que está lista la primera hasta que nada nuevo empieza solo. */
+  entra: number
+  /** Desde ahí hasta el aviso. */
+  avisa: number
+  /** Cuánto como mucho queda todo quieto esperándola. */
+  suelta: number
+  /** Cuánto sigue el trabajo antes de volver a probar. */
+  descanso: number
+  /** Lo menos que pasa entre dos reinicios solos. */
+  separacion: number
 }
 
 /**
@@ -1530,6 +1546,8 @@ export interface CopiaParalelo {
   noCierra?: string
   /** Falta que la IA pruebe lo suyo con lo nuevo del proyecto antes de juntarla (D-415). */
   probar?: boolean
+  /** Hace más de 10 minutos que no se puede juntar por algo que no se resuelve solo, y qué hacer (E-185). */
+  frenada?: string
   /** La lleva un encargo (T-339): se cierra sola, así que no ofrece Terminar en paralelo. */
   deEncargo?: boolean
 }
@@ -2009,6 +2027,9 @@ export const CANALES = {
   noSalio: 'app:no-salio',
   noSalioCambio: 'app:no-salio-cambio',
   noSalioVisto: 'app:no-salio-visto',
+  entrada: 'app:entrada',
+  entradaCambio: 'app:entrada-cambio',
+  entradaVisto: 'app:entrada-visto',
   sinArmar: 'app:sin-armar',
   sinArmarCambio: 'app:sin-armar-cambio',
   turnoPc: 'pc:turno',
@@ -2354,6 +2375,11 @@ export interface ApiIridium {
   alCambiarNoSalio(escuchar: (v: VersionQueNoSalio | null) => void): () => void
   /** Se cerró su aviso: no vuelve para esa versión. */
   noSalioVisto(version: string): Promise<void>
+  /** Qué espera la versión lista para entrar sola (T-430); null si no hay ninguna o Actualizar solo está apagado. */
+  entrada(): Promise<EntradaVista | null>
+  alCambiarEntrada(escuchar: (v: EntradaVista | null) => void): () => void
+  /** Se cerró el aviso de que no pudo entrar. */
+  entradaVisto(): Promise<void>
   /** Los cambios sin armar (CO-I6); null en desarrollo, donde no hay app de uso diario. */
   sinArmar(): Promise<SinArmar | null>
   alCambiarSinArmar(escuchar: (s: SinArmar) => void): () => void
