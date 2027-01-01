@@ -19,6 +19,7 @@ import {
   type Esfuerzo,
   esDeCodex,
   esDeGrabada,
+  type MemoriaConversacion,
   modelosParaElegir,
   modelosSabidos,
 } from '../../../compartido/puente'
@@ -361,16 +362,57 @@ function Cache({ c, ahora }: { c: ContextoConversacion; ahora: number }) {
   )
 }
 
+/** La memoria de la conversación a la vista (T-448); null si no se puede elegir o todavía no se sabe. */
+function useMemoria(ruta: string, conversacion: string | null, maximo: number) {
+  const [{ modelo }] = useAjuste(ruta)
+  const [memoria, setMemoria] = useState<MemoriaConversacion | null>(null)
+  // `maximo`: si cambia, pudo volver sola a lo normal.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: se vuelve a leer a propósito
+  useEffect(() => {
+    let vigente = true
+    setMemoria(null)
+    if (conversacion !== null)
+      void window.iridium
+        .memoria(ruta, conversacion, modelo)
+        .then((m) => vigente && setMemoria(m))
+        .catch(() => {})
+    return () => {
+      vigente = false
+    }
+  }, [ruta, conversacion, modelo, maximo])
+  const poner = (completa: boolean) => {
+    if (conversacion === null) return
+    void window.iridium
+      .ponerMemoria(ruta, conversacion, modelo, completa)
+      .then(setMemoria)
+      .catch(() => {})
+  }
+  return [memoria, poner] as const
+}
+
+/** «400 mil», «1 millón»: para leer en una frase. */
+const enPalabras = (n: number) =>
+  n >= 1_000_000
+    ? n === 1_000_000
+      ? '1 millón'
+      : `${String(Math.round(n / 100_000) / 10).replace('.', ',')} millones`
+    : `${miles(Math.round(n / 1000))} mil`
+
 /** El contexto de la conversación (H-12, Q-77): el círculo, los tokens y la caché; tocándolo, el detalle. */
 export function MedidorContexto({
+  ruta,
+  conversacion,
   contexto,
   resumir,
 }: {
+  ruta: string
+  conversacion: string | null
   contexto: ContextoConversacion
   /** Resumir la conversación (T-309); null si la IA no sabe (Codex). `frenado`: por qué ahora no se puede. */
   resumir: { hacer: () => void; frenado: string | null } | null
 }) {
   const ahora = useAhora()
+  const [memoria, ponerMemoria] = useMemoria(ruta, conversacion, contexto.maximo)
   const nivel = nivelContexto(contexto.porcentaje)
   const vence = venceCache(contexto)
   const vigente = vence !== null && vence > ahora
@@ -426,13 +468,35 @@ export function MedidorContexto({
           )}
           <h4 className="titulo-menu">Caché</h4>
           <Cache c={contexto} ahora={ahora} />
+          {memoria && (
+            <>
+              <h4 className="titulo-menu">Memoria completa</h4>
+              <label className="interruptor memoria-completa">
+                <input
+                  type="checkbox"
+                  checked={memoria.completa}
+                  onChange={(e) => ponerMemoria(e.target.checked)}
+                />
+                Resumir recién cerca de {enPalabras(memoria.maximo)} de tokens
+              </label>
+              <p className="nota">
+                Vale desde el próximo mensaje y solo en esta conversación. Cada paso relee todo: cuanto más
+                llena, más gasta. En los chats que ya se resumían, cerca de un 36 % más.
+              </p>
+              {!memoria.completa && contexto.usados > memoria.normal && (
+                <p className="nota memoria-pasada" role="status">
+                  Ya ocupa más de {enPalabras(memoria.normal)}: se resume en el próximo mensaje.
+                </p>
+              )}
+            </>
+          )}
           {resumir && (
             <>
               <h4 className="titulo-menu">Resumir</h4>
               <p className="nota">
-                Al acercarse a {tokensCortos(contexto.maximo)}, Claude Code la resume solo; ese límite lo pone
-                él y puede ser menor que el del modelo. También puedes resumirla ahora: ocupa menos, pero la
-                IA puede olvidar detalles y hacerlo gasta uso. Si cambia el tema, conviene una <b>Nueva</b>.
+                Se resume sola al acercarse a {tokensCortos(contexto.maximo)}. También puedes resumirla ahora:
+                ocupa menos, pero la IA puede olvidar detalles y hacerlo gasta uso. Si cambia el tema,
+                conviene una <b>Nueva</b>.
               </p>
               <button
                 type="button"

@@ -2652,7 +2652,9 @@ export function Conversacion({
             trabajaCon={enBlanco ? null : (c?.ajusteAvance ?? null)}
             alCambiarDeIa={abrirEnBlanco}
           />
-          {hayConversacion && c?.contexto && <MedidorContexto contexto={c.contexto} resumir={resumir} />}
+          {hayConversacion && c?.contexto && (
+            <MedidorContexto ruta={ruta} conversacion={c.id} contexto={c.contexto} resumir={resumir} />
+          )}
           <div className="enviar">
             <BotonApagar />
             {(trabajando || esperandoFondo) && (

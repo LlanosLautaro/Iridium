@@ -137,6 +137,13 @@
   padding: 2px 8px 4px;
   font-size: var(--tam-chico);
 }
+.detalle-ctx > .memoria-completa {
+  padding: 2px 8px;
+  font-size: var(--tam-chico);
+}
+.detalle-ctx > .memoria-pasada {
+  color: var(--espera);
+}
 .desglose {
   display: grid;
   padding: 0 8px 4px;

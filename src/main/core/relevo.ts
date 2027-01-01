@@ -28,6 +28,8 @@ export interface EstadoDelChat {
   codex: boolean
   /** El último turno se cortó: lo que ya probó está solo ahí. */
   aMedias: boolean
+  /** Con la memoria completa (T-448): el usuario eligió que siga larga; con la caché viva no se la achica. */
+  completa?: boolean
 }
 
 /**
@@ -39,7 +41,7 @@ export function dondeSigue(c: EstadoDelChat, ahora: number, frente?: { entrePart
   if (c.usados === null || c.ultimoPedido === null || (c.aMedias && !frente)) return 'sigue'
   const viva = ahora - c.ultimoPedido < (c.cacheMs ?? CACHE_MS) * PARTE_SEGURA
   if (!viva) return c.usados > LIVIANA ? 'nueva' : 'sigue'
-  if (c.usados <= PESADA || c.aMedias || frente?.entrePartes === false) return 'sigue'
+  if (c.usados <= PESADA || c.completa || c.aMedias || frente?.entrePartes === false) return 'sigue'
   // Codex no tiene cómo resumir a pedido.
   return c.codex ? 'nueva' : 'resume'
 }

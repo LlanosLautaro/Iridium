@@ -3426,6 +3426,20 @@ export function registrarPuente(s: Servicios): Puente {
       AjusteIaValido.strict().parse(ajuste),
     ),
   )
+  const ModeloValido = AjusteIaValido.shape.modelo
+  ipcMain.handle(CANALES.memoria, async (_, ruta: unknown, id: unknown, modelo: unknown) =>
+    conversaciones.memoria(await conversacionDe(ruta), IdConversacion.parse(id), ModeloValido.parse(modelo)),
+  )
+  ipcMain.handle(
+    CANALES.ponerMemoria,
+    async (_, ruta: unknown, id: unknown, modelo: unknown, completa: unknown) =>
+      conversaciones.ponerMemoria(
+        await conversacionDe(ruta),
+        IdConversacion.parse(id),
+        ModeloValido.parse(modelo),
+        z.boolean().parse(completa),
+      ),
+  )
   ipcMain.handle(CANALES.leerConversacion, async (_, ruta: unknown, id: unknown) =>
     conversaciones.leer(await conversacionDe(ruta), IdConversacion.parse(id)),
   )

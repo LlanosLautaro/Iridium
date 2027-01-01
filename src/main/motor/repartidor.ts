@@ -144,6 +144,7 @@ export function crearMotorRepartidor(
     },
 
     contexto: (carpeta, id) => (esDeCodex(id) ? Promise.resolve(null) : claude.contexto(carpeta, id)),
+    memoria: (modelo) => (esDeCodex(modelo) ? null : claude.memoria?.(modelo)) ?? Promise.resolve(null),
 
     abrir(o, alEvento) {
       if (deCodex(o)) return codex.abrir(o, alEvento)

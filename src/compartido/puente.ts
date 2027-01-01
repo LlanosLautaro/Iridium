@@ -824,6 +824,13 @@ export interface ContextoConversacion {
   enVivo?: true
 }
 
+/** Cuándo se resume sola una conversación (T-448, D-481): a lo normal o recién cerca del máximo del modelo. */
+export interface MemoriaConversacion {
+  completa: boolean
+  normal: number
+  maximo: number
+}
+
 /** Pasado este porcentaje de contexto se marca y se sugiere Nueva (H-12). */
 export const CONTEXTO_ALTO = 80
 
@@ -1952,6 +1959,8 @@ export const CANALES = {
   elegirConversacion: 'conversacion:elegir',
   leerConversacion: 'conversacion:leer',
   recordarModelo: 'conversacion:recordar-modelo',
+  memoria: 'conversacion:memoria',
+  ponerMemoria: 'conversacion:poner-memoria',
   scripts: 'scripts:lista',
   correrScript: 'scripts:correr',
   plugins: 'plugins:lista',
@@ -2496,6 +2505,15 @@ export interface ApiIridium {
   elegirConversacion(ruta: string, id: string): Promise<ConversacionProyecto>
   /** El modelo elegido en esa conversación: vuelve con ella al retomarla (T-321). */
   recordarModelo(ruta: string, id: string, ajuste: AjusteIa): Promise<void>
+  /** La memoria de esa conversación con ese modelo (T-448); null si no se puede elegir. */
+  memoria(ruta: string, id: string, modelo: string | null): Promise<MemoriaConversacion | null>
+  /** Prende o apaga su memoria completa, desde el próximo mensaje. */
+  ponerMemoria(
+    ruta: string,
+    id: string,
+    modelo: string | null,
+    completa: boolean,
+  ): Promise<MemoriaConversacion | null>
   /** La lee sin cambiar la del proyecto: para leer otra mientras la IA trabaja (T-256); null si no está. */
   leerConversacion(ruta: string, id: string): Promise<ConversacionLeida | null>
   scripts(ruta: string): Promise<ScriptsProyecto>

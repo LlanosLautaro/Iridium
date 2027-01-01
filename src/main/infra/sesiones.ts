@@ -55,6 +55,8 @@ const Resumen = z.object({
   motivo: z.literal('avance').optional().catch(undefined),
   /** Con qué modelo y esfuerzo trabaja (T-321): vuelve con ella al retomarla. Falta en las de antes. */
   ajuste: AjusteIa.optional().catch(undefined),
+  /** Se resume recién cerca del máximo del modelo (T-448, D-481). Falta en las que van con lo normal. */
+  memoriaCompleta: z.boolean().optional().catch(undefined),
   /** La anterior, si Iridium abrió esta para seguirla (PA-I20), y con qué modelo se dijo que seguía. */
   sigueDe: z.object({ id: z.string(), modelo: z.string().nullable() }).optional().catch(undefined),
 })

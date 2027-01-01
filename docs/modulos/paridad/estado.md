@@ -1,7 +1,7 @@
 # Estado del módulo: Paridad
 
 **Tipo:** sección
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/` · `src/main/app/conversacion.ts` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Cola.tsx` · `src/renderer/cola.ts` · `src/main/app/turno-pc.ts` · `src/compartido/turno-pc.ts` · `src/renderer/turno-pc.ts`
 
@@ -48,6 +48,8 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **El desglose, también en vivo** (2026-12-16, T-280, Q-506; lo tomó el avance solo): tocando la cuenta del pie mientras la IA trabaja, el detalle trae el desglose por partes, aproximado: el del turno anterior, con lo nuevo sumado a «La conversación» y lo libre recalculado, y una nota que lo dice; el exacto llega al terminar. Sin desglose anterior (el primer mensaje de una conversación, Codex) se ve solo el total. Lo comprobó otra IA con la app (`evidencia/T-280.md`, cinco de seis bien en la segunda vuelta). Probado en Q-523 (2026-12-16): anda.
 **El evaluador de fondo ya no queda vacío** (2026-12-31, T-405, R-249, E-168): al reabrir una conversación, un agente que trabajó de fondo muestra lo que hizo, su respuesta y lo que gastó, con sus dos vueltas si la IA lo volvió a llamar; en vivo también queda su respuesta. Claude Code guarda ese final aparte, como mensaje o como adjunto (cerca de uno de cada cuatro): se leen los dos. Lo comprobó otra IA (`evidencia/T-405.md`): cinco de seis bien; el que falla es el de las conversaciones resumidas, que es T-406 y ya pasaba antes.
 **Al reabrir una resumida se ve todo lo de antes** (2026-12-31, T-406, R-249, E-172): Claude Code, al resumir, conserva los últimos mensajes y los devuelve debajo del resumen; ahí se cortaba la búsqueda hacia atrás. En 113 de las 115 conversaciones reales resumidas de esta PC no se veía nada de antes; ahora está todo, en orden y una vez. También entran las herramientas que la IA usó a la vez y lo que se escribió con la IA trabajando, que Claude Code guarda como adjunto. La línea «Conversación resumida» parte el proceso donde pasó, en vez de bajar al final del tramo. Abrir tarda casi lo mismo (la de 65 MB, 0,94 s contra 0,82 s). Lo comprobó otra IA (`evidencia/T-406.md`). Después del resumen, a veces Claude Code devuelve herramientas usadas a la vez con el orden apenas cambiado: igual que en una sin resumir, no se tocó.
+
+**La memoria completa, construida** (2027-01-01, T-448, E-192, D-481): un interruptor en el detalle del contexto de cada conversación. Anda en las pruebas automáticas; con Claude Code real, sin mandar mensajes, da 1.000.000 (umbral 967.000) y conserva el tono. Los agentes que lanza un chat heredan su ventana: para que el evaluador siga con la normal, con la memoria completa Iridium vuelve a definir `general-purpose` y `claude` con ese tope. Falta correr las pruebas con la app abierta (`t448 t309 pa20 i6-uso t321`) y el evaluador.
 
 ## Ruta
 - [x] Elegir qué del chat de Claude entra y cuándo (D-166)
@@ -213,6 +215,16 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 3. Un evaluador o un subagente de fondo de antes del resumen se ve completo: lo que dijo, sus pasos, su respuesta, cuánto tardó y gastó.
 4. Una conversación resumida que no conservó ningún mensaje, y una sin resumir, se ven como antes.
 5. Una conversación larga no tarda notablemente más en abrir que con la versión anterior.
+
+**T-448, los criterios** (2027-01-01, E-192; escritos antes de construir). Con el motor falso, `IRIDIUM_FALSO_MEMORIA=1` da un modelo de 1M que se resume a los 400 mil:
+1. Al tocar la cuenta de tokens, el detalle tiene el interruptor «Memoria completa» junto a Resumir, apagado de entrada; debajo dice que vale desde el próximo mensaje y lo que cuesta (cada paso relee todo; cerca de un 36 % más en los chats que ya se resumían).
+2. Apagado, la conversación se resume al llegar a 400 mil. Prendido, pasa de 400 mil sin resumirse y la cuenta dice «…/1M»; el porcentaje y el aviso de contexto alto salen de ese máximo.
+3. Una conversación nueva lo trae apagado. Al volver a la anterior, o al reabrir Iridium, sigue como se dejó, y cada una muestra su máximo.
+4. Apagarlo con más de 400 mil ocupados avisa que se resume en el próximo mensaje, y pasa.
+5. Con un modelo cuyo máximo es lo normal (Haiku falso) y con Codex, el interruptor no sale.
+6. El texto de Resumir ya no dice que el límite lo pone Claude Code: dice a cuánto se resume esa conversación.
+7. Un encargo dejado desde un chat con la memoria completa trabaja con la normal y no ofrece el interruptor.
+8. Si pasada la normal la IA contesta con un error de plan, el interruptor vuelve a apagado y la conversación lo dice.
 
 ## Preguntas abiertas
 (ninguna)
