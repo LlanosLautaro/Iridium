@@ -445,7 +445,6 @@ test('los comandos, a la vista mientras trabaja y en una línea al terminar (T-3
 
 test('si estás leyendo más arriba, la pantalla no salta ni con más pasos ni al terminar (T-350)', async () => {
   await emparejarYEntrar()
-  // Más de las que llegan al celular (80): con cada paso nuevo se va el más viejo.
   sumar(comandos(1, 90))
   await expect(pagina.getByText('comando 90', { exact: true })).toBeVisible()
   await pagina.locator('.hilo').evaluate((h) => {
@@ -485,8 +484,8 @@ test('ni lo primero del proceso ni lo que ya no llega de la PC se mueven mientra
   await emparejarYEntrar()
   sumar([respuesta('r0', 1)], 'terminada')
   await escribir('Otra cosa')
-  sumar(comandos(1, 40))
-  await expect(pagina.getByText('comando 40', { exact: true })).toBeVisible()
+  sumar(comandos(1, 380))
+  await expect(pagina.getByText('comando 380', { exact: true })).toBeVisible()
   // Tu mensaje y los primeros comandos, a la vista juntos.
   await pagina.getByText('Otra cosa', { exact: true }).evaluate((e) => e.scrollIntoView({ block: 'start' }))
   await pagina.waitForTimeout(200)
@@ -496,10 +495,13 @@ test('ni lo primero del proceso ni lo que ya no llega de la PC se mueven mientra
     expect(Math.abs((await alto('Otra cosa')) - mensaje)).toBeLessThan(2)
     expect(Math.abs((await alto('comando 1')) - primero)).toBeLessThan(2)
   }
-  // Más de las 80 que llegan: el mensaje y el primer comando ya no vienen.
-  for (const desde of [41, 81]) {
-    sumar(comandos(desde, 40))
-    await expect(pagina.getByText(`comando ${desde + 39}`, { exact: true })).toBeAttached()
+  // Más de las 400 que llegan: el mensaje y el primer comando ya no vienen, tampoco si llegan muchos de una.
+  for (const [desde, n] of [
+    [381, 40],
+    [421, 120],
+  ] as const) {
+    sumar(comandos(desde, n))
+    await expect(pagina.getByText(`comando ${desde + n - 1}`, { exact: true })).toBeAttached()
   }
   await quietos()
   sumar([respuesta('r1', 2)], 'terminada')
@@ -513,6 +515,27 @@ test('ni lo primero del proceso ni lo que ya no llega de la PC se mueven mientra
   await linea.click()
   await expect(pagina.locator('.paso')).toHaveCount(0)
   await expect(linea).toBeInViewport()
+})
+
+test('un trabajo largo: cuenta todos sus comandos, sigue abajo aunque lleguen varios juntos y se pliega (T-350)', async () => {
+  await emparejarYEntrar()
+  sumar([respuesta('r0', 1)], 'terminada')
+  await escribir('Algo largo')
+  const linea = pagina.getByRole('button', { name: /^Proceso/ }).last()
+  sumar(comandos(1, 120))
+  sumar([respuesta('r1', 1)], 'terminada')
+  await expect(linea).toContainText('120 herramientas')
+  await escribir('Algo larguísimo')
+  sumar(comandos(1000, 395))
+  for (const desde of [1395, 1405, 1415, 1425]) {
+    sumar(comandos(desde, 10))
+    await expect(pagina.getByText(`comando ${desde + 9}`, { exact: true })).toBeInViewport()
+    await pagina.waitForTimeout(150)
+    expect(await abajoDeTodo()).toBe(true)
+  }
+  sumar([respuesta('r2', 2)], 'terminada')
+  await expect(pagina.getByText('r2, párrafo 2 de la respuesta.')).toBeInViewport()
+  await expect(pagina.locator('.paso')).toHaveCount(0)
 })
 
 test('si falló o la detuviste, los comandos quedan a la vista; si respondió y siguió, también su respuesta (T-350)', async () => {

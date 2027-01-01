@@ -461,7 +461,7 @@
 
 ### Los comandos del chat, plegados en el celular — 2027-01-01 (encargo E-155, T-350)
 - **Criterios** (escritos antes de construir):
-  1. Mientras la IA trabaja, sus comandos se ven uno por renglón, sin nada plegado, y el que hace ahora, en el color de lo activo (el acento elegido en Ajustes; de fábrica, celeste). *(Decía «en verde», el acento de antes: corregido después de la primera vuelta del evaluador.)*
+  1. Mientras la IA trabaja, sus comandos se ven uno por renglón, sin nada plegado, y el que hace ahora, en el color de lo activo del celular (celeste). *(Decía «en verde», el acento de antes: corregido después de mirarlo el evaluador.)*
   2. Al terminar la respuesta, los comandos quedan en una sola línea, «Proceso», con cuántas herramientas, notas y tiempo, como en la PC, y la respuesta entera a la vista sin buscarla.
   3. Tocar «Proceso» muestra todos los comandos en orden, y tocarlo otra vez los vuelve a guardar.
   4. Si estabas leyendo más arriba cuando la IA suma pasos o termina, lo que leías no se mueve de lugar; si leías los comandos mismos, quedan abiertos hasta que toques la línea.

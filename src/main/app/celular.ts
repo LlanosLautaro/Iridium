@@ -29,7 +29,7 @@ import type {
   ProyectosCelular,
   SeDecideCelular,
 } from '../../compartido/celular'
-import { ENTRADAS_CELULAR } from '../../compartido/celular'
+import { ENTRADAS_CELULAR, ENTRADAS_CELULAR_MAXIMO } from '../../compartido/celular'
 import type { MaquetaVista, VistaDiseno } from '../../compartido/diseno'
 import { partesDe, tituloDe } from '../../compartido/enlaces'
 import { textoEstado } from '../../compartido/estado-tarjeta'
@@ -876,6 +876,16 @@ function horaCorta(ms: number): string {
 }
 
 /**
+ * Desde qué entrada va al celular (T-350): un turno cortado al medio contaba mal sus comandos y perdía lo que se leía,
+ * así que empieza en el mensaje que lo abrió.
+ */
+function desdeCual(todas: readonly Entrada[]): number {
+  const corte = Math.max(0, todas.length - ENTRADAS_CELULAR)
+  const inicio = todas.findLastIndex((e, i) => i <= corte && (e.tipo === 'usuario' || e.tipo === 'desperto'))
+  return Math.max(0, inicio, todas.length - ENTRADAS_CELULAR_MAXIMO)
+}
+
+/**
  * La conversación de un proyecto para el celular (T-267): cómo está (trabajando desde tu último mensaje, terminada o
  * con error), las últimas entradas y lo que el celular dejó en cola.
  */
@@ -895,7 +905,7 @@ export function conversacionCelular(
         ? 'nada'
         : 'terminada'
   const todas = c.entradas
-  const desde = Math.max(0, todas.length - ENTRADAS_CELULAR)
+  const desde = desdeCual(todas)
   const entradas = todas
     .slice(desde)
     .map((e, i, xs) => entradaCelular(e, trabaja && i === xs.length - 1))
@@ -942,7 +952,7 @@ export function anterioresCelular(
 
 /** Otra conversación del proyecto para leerla en el celular (T-267): sus últimas entradas, nada en vivo. */
 export function leidaCelular(l: ConversacionLeida, seSigue = false): LeidaCelular {
-  const desde = Math.max(0, l.entradas.length - ENTRADAS_CELULAR)
+  const desde = desdeCual(l.entradas)
   return {
     id: l.id,
     titulo: l.titulo ?? 'Conversación sin título',

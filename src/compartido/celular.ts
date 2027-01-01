@@ -681,8 +681,10 @@ export interface UsoCelular {
   planCodex: string | null
 }
 
-/** Cuántas entradas lleva la conversación al celular: las últimas. */
+/** Cuántas entradas lleva la conversación al celular: al menos las últimas 80, desde el mensaje que empezó ese turno. */
 export const ENTRADAS_CELULAR = 80
+/** Y a lo sumo estas, si ese turno es muy largo. */
+export const ENTRADAS_CELULAR_MAXIMO = 400
 
 /**
  * Una conversación guardada del proyecto, para la lista del reloj (T-267; como la lista de anteriores de la PC, H-17).
@@ -723,7 +725,7 @@ export interface LeidaCelular {
   titulo: string
   modificada: number | null
   quien: string
-  /** Las últimas `ENTRADAS_CELULAR`. */
+  /** Las últimas (`ENTRADAS_CELULAR`), desde donde empieza un turno. */
   entradas: EntradaCelular[]
   hayAnteriores: boolean
   /** Fue de una copia en paralelo ya terminada: el nombre de su frente. */
