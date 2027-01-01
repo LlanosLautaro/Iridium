@@ -212,7 +212,7 @@ const COLA = {
         type: 'string',
         enum: ['detener', 'seguir', 'version', 'tope', 'llenar'],
         description:
-          '«detener»: no se da ningún turno nuevo, ni se despierta ni se abre a nadie; con `encargos`, solo a esos. Te escribe ' +
+          '«detener»: no se da ningún turno nuevo, ni se despierta ni se abre a nadie, salvo la corrida que pidas tú con `correr`; con `encargos`, solo a esos. Te escribe ' +
           'cuando ya no corre nada. «seguir»: la suelta; con `encargos`, solo esos. «version»: detiene todos los proyectos, ' +
           'reinicia Iridium con la versión que está lista apenas no se corte nada, y la cola sigue sola; si no hay o no entra, ' +
           'se suelta y te lo dice. Termina tu respuesta: mientras respondes no se reinicia. «tope»: con cuántos encargos a ' +

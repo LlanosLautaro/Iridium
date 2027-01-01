@@ -284,6 +284,7 @@ Cuándo se avisa está en `core/director.ts` › `estancados`; el límite y la c
 **La corrida del chat** es otro dueño de turnos, `corrida`, aparte de `chat`: por eso el chat puede pedir y soltar la carpeta mientras la suya espera o corre. Solo pide pruebas.
 - La foto la hace `prepararCopia` (la de armar la app): un clon que comparte los objetos de git, con los `node_modules` enlazados. Una por proyecto, en `fotos/` de los datos de Iridium.
 - Se saca aparte, cuando le toca el turno, y mientras tanto las pruebas quedan guardadas para ella hasta 10 minutos. Si no sale, se hace de cero una vez; si tampoco, sale de la fila y se le cuenta al chat.
+- Con la cola detenida por el Director corre igual; con Frenar todo o una versión por entrar, espera.
 - No cuenta como carpeta ocupada, pero sí como algo trabajando al cerrar Iridium.
 - Cómo terminó va por `porContar`, con `corrida: true`. Si el chat ya lo leyó con `correr`, no se lo despierta.
 

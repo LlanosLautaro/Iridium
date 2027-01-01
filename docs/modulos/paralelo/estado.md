@@ -229,6 +229,11 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-463, segunda parte — Que nada se estanque sin aviso (2027-01-01, E-207, D-487)
+Los criterios, en «Criterios de T-463». Cómo anda, en `encargos.md` › T-463.
+- **Hecho:** el despertar por espera y por corridas con error, el límite con su plazo de 10 minutos, la acción `seguir` de `encargo` y la corrida del chat sobre una foto de git. La guía del Director suma «La tercera corrida te espera» y «Una corrida tuya».
+- **El evaluador** (`evidencia/T-463.md`): 12 de 12 en la primera vuelta. Vio que con la cola detenida por el Director su corrida corre igual: es a propósito y ahora lo dicen la herramienta y la guía.
+- **Para T-440:** Frentes › Ahora no muestra la corrida del chat mientras espera; corriendo, sí.
 ### T-441 — La cola que dirige el Director (2027-01-01, E-189, D-485)
 Los criterios, en «Criterios de T-441». Cómo anda, en `encargos.md` › T-441.
 - **Hecho:** la herramienta `cola`, la acción `empezar` y las condiciones de `encargo`, el tope, «en la fila» con su lugar, el registro por día y la entrada de la lista de repartir. La guía del Director suma «La cola».
@@ -839,7 +844,7 @@ Se comprueban con repositorios y carpetas de prueba chicas, usando las herramien
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Primero, lo de `auditoria-esperas.md`: las marcas (T-440, frente Mapa, E-190). La cola del Director (T-441) está hecha; falta ordenarla y «Empezar ya» desde Frentes › Ahora, después de T-440. Lo aprobado el 2026-12-30, por encargos, ya está, también T-404 y T-436. Después sigue PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma, con la entrada a la cola que dejó T-441 (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+Primero, lo de `auditoria-esperas.md`: las marcas (T-440, frente Mapa, E-190). La cola del Director (T-441) y el aviso de lo que se estanca (T-463) están hechos; falta ordenarla y «Empezar ya» desde Frentes › Ahora, después de T-440. Lo aprobado el 2026-12-30, por encargos, ya está, también T-404 y T-436. Después sigue PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma, con la entrada a la cola que dejó T-441 (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** para T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

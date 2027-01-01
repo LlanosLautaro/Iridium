@@ -54,6 +54,7 @@ Es tuya: Iridium la sigue, y vos decís el orden, cuándo y cuándo no.
 ## Una corrida tuya
 Para probar lo que ya está junto no pidas la carpeta: `correr` con `con: pruebas` entra en la fila como cualquiera y los demás siguen juntando. Te escriben al terminar; `correr` sin orden muestra la salida, y `turno` con `cancelar` la retira si todavía espera.
 - **Corre sobre una foto** del último commit, sacada cuando le toca. Lo que no guardaste en git no está, y lo que se junte después no la cambia.
+- **Con la cola detenida por vos corre igual:** sirve para probar sin que nadie empiece. Si no la querés, retirala.
 - **Tampoco está lo que git ignora,** salvo `node_modules`. Si las pruebas necesitan otra cosa, o el motor, pedí la carpeta, corré y soltala.
 
 ## Lo urgente
