@@ -1,0 +1,26 @@
+18 s: el proyecto y sus cinco copias, armados
+68 s: abierta; límite de V8 4192 MB; en reposo 42 MB
+73 s: JavaScript 62 MB (objetos grandes 12), 4137 lecturas esperando
+78 s: JavaScript 76 MB (objetos grandes 16), 2679 lecturas esperando
+83 s: JavaScript 83 MB (objetos grandes 19), 1349 lecturas esperando
+88 s: JavaScript 92 MB (objetos grandes 27), 182 lecturas esperando
+93 s: JavaScript 110 MB (objetos grandes 32), 5 lecturas esperando
+98 s: JavaScript 132 MB (objetos grandes 34), 720 lecturas esperando
+103 s: JavaScript 256 MB (objetos grandes 81), 587 lecturas esperando
+108 s: JavaScript 325 MB (objetos grandes 120), 2733 lecturas esperando
+{
+ "app": "la de antes",
+ "msPorLectura": 5,
+ "avisosParalelo": 58,
+ "pasadasPorRespuestas": 370,
+ "documentosLeidos": 20062,
+ "lecturasEsperandoMax": 5261,
+ "reposoMB": 42,
+ "picoJavaScriptMB": 639,
+ "picoObjetosGrandesMB": 248,
+ "picoReservadoMB": 698,
+ "alFrenarMB": 328,
+ "finalMB": 577,
+ "finalSinBasuraMB": 624,
+ "lecturasEsperandoAlFinal": 1245
+}

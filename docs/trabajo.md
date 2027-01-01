@@ -2276,6 +2276,7 @@ El 2026-12-30 una corrida de E-145 retuvo el turno de las pruebas más de diez h
 ## T-409 — La prueba del programa del chat falla a veces
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-391
 `tests/e2e/t391-espera-programa.spec.ts`, «el programa del chat del proyecto se dice en su chat y no en el de un frente», falla de a ratos en `dev`: 2 de 3 veces el 2026-12-31. A veces encuentra dos veces «Listo: dejé el estado al día.» (línea 358). Otras, el hilo queda a 95 px del final después de esperar (línea 380): puede ser que lo último del chat quede tapado de verdad, así que hay que mirarlo antes de aflojar la prueba. Lo encontró E-169.
+Corregida con T-442 el 2027-01-01, la prueba y lo que quedaba tapado: pasó entera una vez (8 de 8). Falta verla pasar cinco veces seguidas para cerrarlo.
 
 ## T-410 — Una imagen citada que falla una vez reintenta
 Estado: pendiente · Idea: IA · Fecha: 2026-12-31 · Origen: T-402
@@ -2382,8 +2383,9 @@ El cartel «Hay una versión nueva» aparece seguido en la PC desde la que se pu
 Hecho el 2026-12-31: en la PC desde la que publicas, el cartel no sale más. Tu carpeta manda: lo que trae Iridium nunca reemplaza ni borra una entrada tuya, y solo suma una que no tuviste nunca. Las que esperaban dejan de esperar solas y su texto queda guardado. En otra PC todo sigue igual.
 
 ## T-434 — Correr una medida sin otras pruebas al lado
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-31
+Estado: hecho · Idea: pedido · Fecha: 2026-12-31
 El turno del motor y el de las pruebas pesadas van por separado, así que una medida de fluidez o de tirones de un juego puede correr a la vez que la tanda pesada de otro proyecto. El 2026-12-31, entre las 11:41 y las 11:44, falló así una prueba de tiempo real y frenó una publicación: hubo que repetir media hora de pruebas. Haría falta que `correr` pueda pedir que no haya otra tanda pesada al lado mientras mide (por ejemplo «sola: true»), o que al terminar diga qué otras órdenes corrieron a la vez, para saber si la medida vale.
+Hecho con T-464: `correr` con `sola: true` (D-486).
 
 ## T-436 — Avisar cuando un juntado queda frenado
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-31
@@ -2401,8 +2403,9 @@ Windows guarda el número del padre de cada programa aunque ese padre ya haya te
 Estado: pendiente · Idea: usuario · Fecha: 2026-12-31
 
 ## T-438 — El primero de la fila pierde su turno
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: T-412
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-31 · Origen: T-412
 Quien pide la carpeta y las pruebas juntas puede esperar horas: E-173 pidió el 2026-12-31 a las 08:35 y a las 14:40 seguía esperando, con unas 40 tandas de otros por delante. Al liberarse las pruebas, Iridium lo elige y empieza a prepararle la carpeta, pero no le reserva las pruebas: si vuelve a mirar en ese rato, se las da a otro, y él no recibe nada ni queda anotado. Comprobado con la fila real sobre `queToca` y `empezarADar`.
+Hecho el 2027-01-01: el primero de la fila recibe la carpeta y las pruebas juntas, y mientras Iridium le prepara la carpeta nadie le quita el turno. También lo conserva hasta 5 minutos si solo falta que el chat del proyecto o su propia IA terminen de responder. Si algo sale mal, sigue el próximo. Ya está en tu versión instalada. Por tu pedido se cerró sin la última tanda: tres escenas quedaron sin repetir (2c, 6a y 6b). Informe: `evidencia/T-438.md`.
 
 ## T-439 — En Frentes, el ícono de los que esperan
 Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: R-252
@@ -2418,8 +2421,9 @@ Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la audi
 El Director empieza un encargo ya o lo deja en la cola, la ordena y le pone condiciones; Iridium no abre otro mientras haya varios a medias en la fila. Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige.
 
 ## T-442 — Las pruebas que fallan solas
-Estado: pendiente · Frente: Orden · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Estado: hecho · Frente: Orden · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
 Solo 13 de 38 corridas de la suite entera salieron en verde; casi siempre fallan las mismas nueve pruebas, por tiempo. Detalle: `modulos/paralelo/auditoria-esperas.md` › 3. Pruebas en las que se puede confiar.
+Hecho el 2027-01-01: las pruebas ya no fallan por la carga de la PC; las que miden tiempo van aparte (`pnpm velocidad`) y las largas, en partes. Sin comprobar, por pedido del usuario: las cinco vueltas finales de la suite y la última `pnpm velocidad`. Informe: `evidencia/T-442.md`.
 
 ## T-443 — Las pruebas cortas, sin hacer la fila larga
 Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
@@ -2474,7 +2478,8 @@ Estado: pendiente · Idea: usuario · Fecha: 2026-12-31
 Mirado el 2026-12-31 a las 18:27: Iridium escucha en 127.0.0.1:47321 desde que se reabrió a las 18:20:17. Falta saber si el aviso salió durante el cierre (T-455) o sigue; si sigue, revisar la extensión.
 
 ## T-455 — Iridium se cierra solo por falta de memoria
-Estado: pendiente · Frente: Revisión de la app · Fecha: 2026-12-31
+Estado: hecho · Frente: Revisión de la app · Fecha: 2026-12-31
+Hecho el 2027-01-01: con varios frentes trabajando, Iridium ya no junta en la memoria las mismas lecturas una y otra vez. Con cinco a la vez quedaban más de 600 MB en uso y ahora quedan unos 96. El cierre se reprodujo con la versión de antes, con el mismo error. Si la memoria vuelve a subir mucho, el registro dice cuánta es y qué se estaba haciendo (`evidencia/T-455.md`).
 El 2026-12-31 a las 18:20:11 el proceso principal se cayó por falta de memoria de JavaScript («MarkCompactCollector: young object promotion failed», volcado 7ba401c6), con cinco frentes trabajando. La misma falla está en el volcado del 2026-12-27 a las 13:54 (0ea7922c). En los dos, 1,3 a 1,4 GB eran objetos grandes, de 1,7 a 1,9 GB usados. Falta encontrar qué los llena.
 
 ## T-459 — Que las IA no llenen el disco C
@@ -2496,3 +2501,8 @@ Después de T-417, con 500 turnos cada mensaje cuesta 196 ms y con 20, 80: 2,4 v
 ## T-463 — El Director conduce los encargos en marcha
 Estado: en curso · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-477
 El 2026-12-31 tres arreglos listos pasaron horas en la fila y el chat del proyecto no podía hacer nada: cambiar un encargo no le llegaba a su IA. Primera parte, pedida por el usuario el 2027-01-01 y hecha por el chat del proyecto: la herramienta `encargo` suma escribirle a un frente (y retirar lo que espera), cerrar uno ya juntado y ordenar la fila; y `frentes_ver` dice desde cuándo espera cada uno y cuántas corridas fallaron. Falta: que Iridium despierte al Director cuando algo se estanca, el límite de vueltas, el camino de urgencia y la guía del Director. Detener la cola, empezar a la fuerza, las condiciones y el tope siguen en T-441 (E-189).
+
+## T-464 — Las pruebas pesadas, de a una por proyecto
+Estado: hecho · Frente: Frentes · Fecha: 2027-01-01 · Origen: D-486
+Las pruebas de un proyecto dejan de esperar las de otro: cada uno tiene su turno, con un tope de dos proyectos a la vez, y una medida corre sin nada al lado (cubre T-434).
+Hecho el 2027-01-01: las pruebas de un proyecto ya no esperan las de otro; corren hasta dos proyectos a la vez. Falta verlo con dos proyectos de verdad: si vuelven las fallas por tiempo, se baja a uno.

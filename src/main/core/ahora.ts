@@ -30,6 +30,7 @@ import {
   type Quien,
   queEspera,
   quienEs,
+  quienLoOcupa,
   type Recurso,
   type Situacion,
   sinJuntarse,
@@ -239,6 +240,8 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
     const deAca = mismoProyecto(t.proyecto, proyecto)
     const sigue = vienen(t.que, t.encargo)[0]
     if (!deAca && !sigue) return []
+    // Las pruebas de otro proyecto no frenan las de este, salvo que llenen el tope (D-486).
+    if (!deAca && quienLoOcupa(suyos, t.que, proyecto) !== t) return []
     const e = deAca ? d.encargos.find((x) => x.id === t.encargo) : undefined
     const p = programaDelTurno(d, t)
     const quieto = e

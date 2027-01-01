@@ -352,6 +352,26 @@ describe('con repositorios y copias de verdad', { timeout: 90_000 }, () => {
     expect(await vuelta(c, { arma: [VERSION] })).not.toContain('Pesa mucho')
   })
 
+  it('cien pedidos de Ahora a la vez son dos lecturas, y no esperan una medida que tarda (T-455)', async () => {
+    let medidas = 0
+    const papelera = await import('../src/main/infra/papelera')
+    const espia = vi.spyOn(papelera, 'lasBorradas').mockImplementation(async () => {
+      medidas++
+      return []
+    })
+    const lenta = vi.spyOn(papelera, 'quienOcupaMas').mockImplementation(() => new Promise(() => {}))
+    try {
+      const desde = Date.now()
+      const r = await Promise.all(Array.from({ length: 100 }, () => encargos.verAhora(alfa)))
+      expect(r.every((x) => x !== null && x.ocupaMas === undefined)).toBe(true)
+      expect(medidas).toBe(2)
+      expect(Date.now() - desde).toBeLessThan(20_000)
+    } finally {
+      espia.mockRestore()
+      lenta.mockRestore()
+    }
+  }, 30_000)
+
   it('cerca del tope, Ahora dice qué encargo ocupa más; lejos, nada', async () => {
     const c = await encargar('armas', { cambia: [VERSION] })
     await vuelta(c)

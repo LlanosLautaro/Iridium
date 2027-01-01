@@ -509,7 +509,8 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
             <button type="button" className="info" aria-label="Qué son los turnos">
               <Icono nombre="info" />
               <span className="globo">
-                La carpeta del proyecto, el motor y las pruebas pesadas las usa un solo frente por vez.
+                La carpeta del proyecto, el motor y las pruebas pesadas las usa un solo frente por vez. Las
+                pruebas de otro proyecto pueden correr a la vez que las de este.
               </span>
             </button>
           }
