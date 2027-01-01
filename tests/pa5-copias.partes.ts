@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, vi } from 'vitest'
 import { INSTRUCCION_OTRA_IA, Paralelo } from '../src/main/app/paralelo'
 import {
   escribirCopias,
@@ -33,6 +33,8 @@ import {
   sinGuardar,
   traerALaCopia,
 } from '../src/main/infra/copias'
+import { it } from './preparar/partes'
+import { repoModelo } from './preparar/repo-modelo'
 
 describe('cuándo un frente puede ir en paralelo (PA-6)', () => {
   const frentes = [
@@ -166,22 +168,25 @@ function commit(carpeta: string, mensaje: string): void {
   git(carpeta, 'commit', '-qm', mensaje)
 }
 
+const alfaDeMuestra = repoModelo(async (en) => {
+  git(en, 'init', '-q', '-b', 'dev')
+  git(en, 'config', 'user.name', 'Prueba')
+  git(en, 'config', 'user.email', 'prueba@ejemplo.com')
+  git(en, 'config', 'core.autocrlf', 'false')
+  await escribir(en, '.gitignore', 'node_modules/\n')
+  await escribir(en, 'docs/estado.md', '# Estado\n\n## Preguntas abiertas\n')
+  await escribir(en, 'docs/decisiones.md', '# Decisiones\n\n## D-1 — inicio\n')
+  await escribir(en, 'docs/trabajo.md', '# Trabajo\n\n- **T-1 — algo**\n')
+  await escribir(en, 'docs/modulos/biblioteca/estado.md', '# Biblioteca\n\n## En qué estamos\nNada.\n')
+  await escribir(en, 'src/lista.ts', 'export const a = 1\n')
+  commit(en, 'inicio')
+})
+
 beforeEach(async () => {
   raiz = await mkdtemp(join(tmpdir(), 'iridium-pa5-'))
   alfa = join(raiz, 'Alfa')
   datos = join(raiz, 'datos')
-  await mkdir(alfa)
-  git(alfa, 'init', '-q', '-b', 'dev')
-  git(alfa, 'config', 'user.name', 'Prueba')
-  git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
-  git(alfa, 'config', 'core.autocrlf', 'false')
-  await escribir(alfa, '.gitignore', 'node_modules/\n')
-  await escribir(alfa, 'docs/estado.md', '# Estado\n\n## Preguntas abiertas\n')
-  await escribir(alfa, 'docs/decisiones.md', '# Decisiones\n\n## D-1 — inicio\n')
-  await escribir(alfa, 'docs/trabajo.md', '# Trabajo\n\n- **T-1 — algo**\n')
-  await escribir(alfa, 'docs/modulos/biblioteca/estado.md', '# Biblioteca\n\n## En qué estamos\nNada.\n')
-  await escribir(alfa, 'src/lista.ts', 'export const a = 1\n')
-  commit(alfa, 'inicio')
+  await alfaDeMuestra(alfa)
 })
 
 afterEach(async () => {

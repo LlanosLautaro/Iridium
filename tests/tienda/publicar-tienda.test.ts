@@ -59,6 +59,7 @@ import {
   png,
   versionDeGamma,
 } from '../muestras/tienda'
+import { repoModelo } from '../preparar/repo-modelo'
 
 const carpetas: string[] = []
 afterEach(async () => {
@@ -161,6 +162,11 @@ function servicios(o: { crear?: () => Promise<void> } = {}): ParaPublicar {
 const sinAvisar = () => undefined
 const DATOS = { nombre: 'Gamma', descripcion: 'Convierte documentos a PDF sin internet', cambios: '' }
 
+const tiendaDeMuestra = repoModelo(async (en) => {
+  await armarTiendaMuestra(en)
+  await catalogoConGit(en)
+}, 'catalogo')
+
 beforeEach(async () => {
   base = await mkdtemp(join(tmpdir(), 'iridium-publicar-'))
   carpetas.push(base)
@@ -170,8 +176,7 @@ beforeEach(async () => {
   creado = 0
   cuentas = ['muestra']
   await mkdir(raiz, { recursive: true })
-  await armarTiendaMuestra(muestra)
-  await catalogoConGit(muestra)
+  await tiendaDeMuestra(muestra)
 })
 
 describe('el bloque En la tienda', { timeout: 40_000 }, () => {
@@ -694,7 +699,7 @@ describe('en otra PC: Instalar y Actualizar desde el repo de instaladores (D-338
 })
 
 describe('el clon del catálogo', { timeout: 40_000 }, () => {
-  it('si el push choca con otro cambio, trae lo último y prueba de nuevo; si choca dos veces, deja todo como el remoto', async () => {
+  const elClon = () => {
     const catalogo = join(muestra, 'catalogo')
     const clon = new ClonCatalogo(join(base, 'clon'), { url: catalogo, crear: async () => undefined })
     const otroCambio = async (n: number) => {
@@ -712,6 +717,11 @@ describe('el clon del catálogo', { timeout: 40_000 }, () => {
         `Otro ${n}`,
       )
     }
+    return { catalogo, clon, otroCambio }
+  }
+
+  it('si el push choca con otro cambio, trae lo último y prueba de nuevo', async () => {
+    const { catalogo, clon, otroCambio } = elClon()
     let veces = 0
     await clon.cambiar({
       mensaje: 'Uno',
@@ -724,7 +734,11 @@ describe('el clon del catálogo', { timeout: 40_000 }, () => {
     })
     expect(veces).toBe(2)
     expect(gitEn(catalogo, 'log', '--format=%s', '-2')).toBe('Uno\nOtro 1\n')
-    let n = 2
+  })
+
+  it('si el push choca dos veces, deja todo como el remoto', async () => {
+    const { catalogo, clon, otroCambio } = elClon()
+    let n = 1
     await expect(
       clon.cambiar({
         mensaje: 'Dos',
@@ -736,6 +750,8 @@ describe('el clon del catálogo', { timeout: 40_000 }, () => {
         },
       }),
     ).rejects.toBeInstanceOf(ChoqueEnElCatalogo)
+    // Probó dos veces, ni una más.
+    expect(n).toBe(3)
     expect(gitEn(join(base, 'clon'), 'status', '--porcelain')).toBe('')
     expect(gitEn(join(base, 'clon'), 'rev-parse', 'HEAD')).toBe(gitEn(catalogo, 'rev-parse', 'HEAD'))
   })

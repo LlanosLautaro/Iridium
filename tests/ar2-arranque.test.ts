@@ -13,6 +13,11 @@ import { ArchivoArranques, type RenglonArranque } from '../src/main/infra/arranq
 import { ArchivoSesiones } from '../src/main/infra/sesiones'
 import { crearMotorFalso } from '../src/main/motor/motor'
 
+// Con reloj falso y guardando en el disco (T-442).
+vi.mock('../src/main/infra/fs-sin-asar', async (original) =>
+  (await import('./preparar/renombrar')).conRelojDeVerdad(await original()),
+)
+
 const MIN = 60_000
 const HORA = 60 * MIN
 const A_LAS_3 = new Date(2026, 10, 19, 3, 2).getTime()

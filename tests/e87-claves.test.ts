@@ -1,6 +1,7 @@
 // Las claves que no entran en la Biblioteca y el código que sí (E-87, D-443; `src/main/core/claves.ts`).
 import { describe, expect, it } from 'vitest'
 import { loPrivado, reglasPrivadas } from '../src/main/core/biblioteca-guardar'
+import { tardaMenosDe } from './preparar/velocidad'
 
 const reglas = reglasPrivadas({ proyectos: [] }, '')
 const clases = (t: string) => loPrivado(t, reglas).map((x) => x.que)
@@ -177,7 +178,7 @@ describe('las claves', () => {
     const desde = Date.now()
     for (const t of ['clave ', 'a-', 'password: ', 'mysql -p ', 'contraseña a b c ', 'x', '://a:'])
       loPrivado(t.repeat(Math.ceil(200_000 / t.length)), reglas)
-    expect(Date.now() - desde).toBeLessThan(8000)
+    tardaMenosDe(Date.now() - desde, 8000)
   })
 
   // El límite aceptado (D-443): no se distingue de «La contraseña es obligatoria».

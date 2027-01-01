@@ -20,6 +20,7 @@ import { mensajeParaSeguir } from '../src/main/core/encargos-textos'
 import { elQueMasOcupa } from '../src/main/core/papelera'
 import { agruparPesadas } from '../src/main/core/pesadas'
 import { enPapelera } from '../src/main/infra/papelera'
+import { repoModelo } from './preparar/repo-modelo'
 
 const git = (en: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
@@ -217,6 +218,16 @@ describe('con repositorios y copias de verdad', { timeout: 90_000 }, () => {
     return copia
   }
 
+  const muestra = repoModelo(async (en) => {
+    for (const f of ['armas', 'mapa']) await escribir(en, `docs/modulos/${f}/estado.md`, `# ${f}\n`)
+    await escribir(en, '.gitignore', 'pesados/\n')
+    git(en, 'init', '-b', 'dev')
+    git(en, 'config', 'user.email', 'prueba@ejemplo.com')
+    git(en, 'config', 'user.name', 'Prueba')
+    git(en, 'config', 'core.autocrlf', 'false')
+    git(en, 'add', '-A')
+    git(en, 'commit', '-m', 'primero')
+  })
   beforeEach(async () => {
     raiz = await mkdtemp(join(tmpdir(), 'iridium-t431-'))
     alfa = join(raiz, 'Alfa')
@@ -225,14 +236,7 @@ describe('con repositorios y copias de verdad', { timeout: 90_000 }, () => {
     lanzadas = []
     mandados.length = 0
     await mkdir(datos, { recursive: true })
-    for (const f of ['armas', 'mapa']) await escribir(alfa, `docs/modulos/${f}/estado.md`, `# ${f}\n`)
-    await escribir(alfa, '.gitignore', 'pesados/\n')
-    git(alfa, 'init', '-b', 'dev')
-    git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
-    git(alfa, 'config', 'user.name', 'Prueba')
-    git(alfa, 'config', 'core.autocrlf', 'false')
-    git(alfa, 'add', '-A')
-    git(alfa, 'commit', '-m', 'primero')
+    await muestra(alfa)
     // Con este tope, pesa desde 100 bytes.
     await abrir(4000)
     await escribir(alfa, 'pesados/version/juego.exe', 'x'.repeat(300))

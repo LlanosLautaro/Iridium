@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, vi } from 'vitest'
 import type { ProgramaEnMarcha } from '../src/compartido/avanzando'
 import {
   type DependenciasEncargos,
@@ -24,6 +24,8 @@ import { mismaRuta } from '../src/main/infra/copias'
 import { enPapelera } from '../src/main/infra/papelera'
 import type { EstadoPrograma } from '../src/main/infra/programas'
 import { alCerrar } from './ayuda-cierre'
+import { enLaPrimera, it } from './preparar/partes'
+import { repoModelo } from './preparar/repo-modelo'
 
 const git = (en: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
@@ -221,26 +223,33 @@ const pedido = (frente: string, mas: Record<string, unknown> = {}) => ({
   ...mas,
 })
 
-describe('los encargos andando', { timeout: 60_000 }, () => {
+/** Alfa, con tres frentes. */
+const alfaDeMuestra = repoModelo(async (alfa) => {
+  for (const f of ['armas', 'mapa', 'sonido']) {
+    await mkdir(join(alfa, 'docs', 'modulos', f), { recursive: true })
+    await writeFile(join(alfa, 'docs', 'modulos', f, 'estado.md'), `# ${f}\n`)
+    await mkdir(join(alfa, 'src', f), { recursive: true })
+    await writeFile(join(alfa, 'src', f, 'base.txt'), 'base\n')
+  }
+  await writeFile(join(alfa, '.gitignore'), 'pesados/\n')
+  git(alfa, 'init', '-b', 'dev')
+  git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
+  git(alfa, 'config', 'user.name', 'Prueba')
+  git(alfa, 'config', 'core.autocrlf', 'false')
+  git(alfa, 'add', '-A')
+  git(alfa, 'commit', '-m', 'primero')
+})
+
+// Las más largas hacen más de cien pedidos a git, uno detrás de otro, y con otra suite al lado cada uno tarda el triple:
+// el tope es para lo que se cuelga (cada espera de adentro tiene el suyo, más corto).
+describe('los encargos andando', { timeout: 120_000 }, () => {
   let raiz: string
   let m: Mundo
 
   beforeEach(async () => {
     raiz = await mkdtemp(join(tmpdir(), 'iridium-pa16-'))
     const alfa = join(raiz, 'Alfa')
-    for (const f of ['armas', 'mapa', 'sonido']) {
-      await mkdir(join(alfa, 'docs', 'modulos', f), { recursive: true })
-      await writeFile(join(alfa, 'docs', 'modulos', f, 'estado.md'), `# ${f}\n`)
-      await mkdir(join(alfa, 'src', f), { recursive: true })
-      await writeFile(join(alfa, 'src', f, 'base.txt'), 'base\n')
-    }
-    await writeFile(join(alfa, '.gitignore'), 'pesados/\n')
-    git(alfa, 'init', '-b', 'dev')
-    git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
-    git(alfa, 'config', 'user.name', 'Prueba')
-    git(alfa, 'config', 'core.autocrlf', 'false')
-    git(alfa, 'add', '-A')
-    git(alfa, 'commit', '-m', 'primero')
+    await alfaDeMuestra(alfa)
     m = new Mundo(join(raiz, 'datos'), alfa)
     await mkdir(m.datos, { recursive: true })
     await m.abrir()
@@ -302,7 +311,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect((await pide).texto).toContain('Tienes la carpeta')
   })
 
-  it('dos frentes preparan a la vez y entran de a uno; al cerrar, todo queda junto y sin copias', async () => {
+  it('dos frentes preparan a la vez y entran de a uno, el segundo con lo del primero ya probado', async () => {
     const r1 = await m.usar(m.alfa, 'encargo', pedido('armas'))
     expect(r1).toMatchObject({ ok: true })
     expect(r1.texto).toContain('E-1')
@@ -344,8 +353,21 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect((await m.usar(c2, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
     expect(existsSync(join(m.alfa, 'src/mapa/ruta.txt'))).toBe(true)
 
+    // Con la carpeta en la mano no se cierra.
     expect((await m.usar(c2, 'encargo_cerrar', alCerrar('x'))).ok).toBe(false)
     expect((await m.usar(c2, 'turno', { accion: 'soltar' })).ok).toBe(true)
+  })
+
+  it('al cerrar dos frentes, lo de los dos queda junto, sin copias, y el chat se entera una vez', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await m.usar(m.alfa, 'encargo', pedido('mapa'))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await guardar(c1, 'src/armas/colt.txt', 'colt\n')
+    await guardar(c2, 'src/mapa/ruta.txt', 'ruta\n')
+    expect((await m.usar(c1, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
+    expect((await m.usar(c1, 'turno', { accion: 'soltar' })).ok).toBe(true)
+    // El segundo recibe lo del primero y se le pide probarlo junto antes de cerrar.
+    expect((await m.usar(c2, 'encargo_cerrar', alCerrar('x'))).texto).toContain('Compila y prueba')
     for (const [c, resumen] of [
       [c1, 'Quedó la Colt'],
       [c2, 'Quedó la ruta'],
@@ -360,6 +382,8 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
       },
       { timeout: 20_000, interval: 100 },
     )
+    expect(await readFile(join(m.alfa, 'src/armas/colt.txt'), 'utf8')).toBe('colt\n')
+    expect(await readFile(join(m.alfa, 'src/mapa/ruta.txt'), 'utf8')).toBe('ruta\n')
     expect(m.encargos.tomada(m.alfa)).toBe(false)
     expect(git(m.alfa, 'status', '--porcelain')).toBe('')
     await vi.waitFor(() => expect(git(m.alfa, 'branch', '--list', 'paralelo/*')).toBe(''), 10_000)
@@ -1324,9 +1348,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     for (let i = 0; i < 4 && (await m.encargoDe('E-1')).estado !== 'frenado'; i++) {
       const n = m.mensajes(c).length
       await m.termina(c)
-      await vi
-        .waitFor(() => expect(m.mensajes(c).length).toBeGreaterThan(n), { timeout: 3000, interval: 50 })
-        .catch(() => {})
+      await vi.waitUntil(() => m.mensajes(c).length > n, { timeout: 3000, interval: 50 }).catch(() => {})
     }
   })
 
@@ -1532,9 +1554,7 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
         expect((await m.usar(c, 'turno', { accion: 'pedir' })).ok).toBe(false)
         await m.termina(c)
       }
-      await vi
-        .waitFor(() => expect(m.mensajes(c).length).toBeGreaterThan(n), { timeout: 1500, interval: 25 })
-        .catch(() => {})
+      await vi.waitUntil(() => m.mensajes(c).length > n, { timeout: 1500, interval: 25 }).catch(() => {})
     }
     expect(await m.encargoDe('E-1')).toMatchObject({ estado: 'frenado', frenos: 2 })
     expect(m.mensajes(c).length).toBeLessThan(8)
@@ -1629,23 +1649,30 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
     expect(await readFile(join(m.alfa, 'src/armas/base.txt'), 'utf8')).toBe('de los dos\n')
   })
 
-  it('con códigos que quedarían repetidos, ni la carpeta ni el cierre: los nombra y dice cómo seguir (T-385)', async () => {
-    const items = (...ts: string[]) =>
-      `# Trabajo\n${ts.map((t) => `\n## ${t}\nEstado: pendiente\n`).join('')}`
+  const items = (...ts: string[]) => `# Trabajo\n${ts.map((t) => `\n## ${t}\nEstado: pendiente\n`).join('')}`
+  /** El frente y el proyecto usaron el mismo código, T-2, cada uno por su lado. */
+  const conRepetidos = async () => {
     await guardar(m.alfa, 'docs/trabajo.md', items('T-1 — Una'))
     await m.usar(m.alfa, 'encargo', pedido('armas'))
     const c = await m.copiaDe('E-1')
     await guardar(c, 'docs/trabajo.md', items('T-1 — Una', 'T-2 — Del frente'))
     await guardar(m.alfa, 'docs/trabajo.md', items('T-1 — Una', 'T-2 — Del proyecto'))
+    return c
+  }
+
+  it('con códigos que quedarían repetidos no se da la carpeta: los nombra y dice cómo seguir (T-385)', async () => {
+    const c = await conRepetidos()
     const antes = git(m.alfa, 'rev-parse', 'HEAD')
-    const nombra = async (r: { ok: boolean; texto: string }) => {
-      expect(r.ok).toBe(false)
-      expect(r.texto).toContain('códigos repetidos en `docs/trabajo.md`: T-2.')
-      expect(r.texto).toContain('iridium-numero')
-      expect(git(m.alfa, 'rev-parse', 'HEAD')).toBe(antes)
-      expect((await m.leer()).turnos).toEqual([])
-    }
-    await nombra(await m.usar(c, 'turno', { accion: 'pedir' }))
+    const r = await m.usar(c, 'turno', { accion: 'pedir' })
+    expect(r.ok).toBe(false)
+    expect(r.texto).toContain('códigos repetidos en `docs/trabajo.md`: T-2.')
+    expect(r.texto).toContain('iridium-numero')
+    expect(git(m.alfa, 'rev-parse', 'HEAD')).toBe(antes)
+    expect((await m.leer()).turnos).toEqual([])
+  })
+
+  it('con códigos repetidos y código de los dos lados, ni la carpeta ni el cierre; corregidos, entra (T-385)', async () => {
+    const c = await conRepetidos()
     // Con código de los dos lados se prueba junto antes de entrar: ese aviso también los nombra.
     await guardar(c, 'src/armas/a.txt', 'del frente\n')
     await writeFile(join(m.alfa, 'src-otro.txt'), 'del proyecto\n')
@@ -1838,39 +1865,41 @@ describe('los encargos andando', { timeout: 60_000 }, () => {
   })
 })
 
-describe('las herramientas en el conector', () => {
-  const contexto = (
-    rol: 'chat' | 'frente' | null,
-    usar = vi.fn(async () => ({ ok: true, texto: 'hecho' })),
-  ) => ({ version: '1', encargos: { rol: async () => rol, usar } }) as unknown as ContextoMcp
-  const nombres = async (c: ContextoMcp) => {
-    const r = await responderMensaje({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, c)
-    return ((r?.result ?? { tools: [] }) as { tools: { name: string }[] }).tools.map((t) => t.name)
-  }
-  const llamar = (c: ContextoMcp, name: string) =>
-    responderMensaje({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } }, c)
+enLaPrimera((it) => {
+  describe('las herramientas en el conector', () => {
+    const contexto = (
+      rol: 'chat' | 'frente' | null,
+      usar = vi.fn(async () => ({ ok: true, texto: 'hecho' })),
+    ) => ({ version: '1', encargos: { rol: async () => rol, usar } }) as unknown as ContextoMcp
+    const nombres = async (c: ContextoMcp) => {
+      const r = await responderMensaje({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, c)
+      return ((r?.result ?? { tools: [] }) as { tools: { name: string }[] }).tools.map((t) => t.name)
+    }
+    const llamar = (c: ContextoMcp, name: string) =>
+      responderMensaje({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } }, c)
 
-  it('aparecen solo en un proyecto con encargos, las de cada uno', async () => {
-    const siempre = HERRAMIENTAS.map((h) => h.name)
-    expect(await nombres(contexto(null))).toEqual(siempre)
-    expect(await nombres({ version: '1' } as ContextoMcp)).toEqual(siempre)
-    expect((await nombres(contexto('chat'))).slice(siempre.length)).toEqual(
-      HERRAMIENTAS_ENCARGOS.chat.map((h) => h.name),
-    )
-    expect((await nombres(contexto('frente'))).slice(siempre.length)).toEqual([
-      'turno',
-      'correr',
-      'encargo_cerrar',
-    ])
-  })
+    it('aparecen solo en un proyecto con encargos, las de cada uno', async () => {
+      const siempre = HERRAMIENTAS.map((h) => h.name)
+      expect(await nombres(contexto(null))).toEqual(siempre)
+      expect(await nombres({ version: '1' } as ContextoMcp)).toEqual(siempre)
+      expect((await nombres(contexto('chat'))).slice(siempre.length)).toEqual(
+        HERRAMIENTAS_ENCARGOS.chat.map((h) => h.name),
+      )
+      expect((await nombres(contexto('frente'))).slice(siempre.length)).toEqual([
+        'turno',
+        'correr',
+        'encargo_cerrar',
+      ])
+    })
 
-  it('una que no le toca no existe para esa conversación', async () => {
-    const usar = vi.fn(async () => ({ ok: true, texto: 'hecho' }))
-    expect((await llamar(contexto('frente', usar), 'encargo'))?.error).toBeTruthy()
-    expect((await llamar(contexto(null, usar), 'turno'))?.error).toBeTruthy()
-    expect(usar).not.toHaveBeenCalled()
-    expect((await llamar(contexto('frente', usar), 'turno'))?.result).toMatchObject({
-      content: [{ type: 'text', text: 'hecho' }],
+    it('una que no le toca no existe para esa conversación', async () => {
+      const usar = vi.fn(async () => ({ ok: true, texto: 'hecho' }))
+      expect((await llamar(contexto('frente', usar), 'encargo'))?.error).toBeTruthy()
+      expect((await llamar(contexto(null, usar), 'turno'))?.error).toBeTruthy()
+      expect(usar).not.toHaveBeenCalled()
+      expect((await llamar(contexto('frente', usar), 'turno'))?.result).toMatchObject({
+        content: [{ type: 'text', text: 'hecho' }],
+      })
     })
   })
 })

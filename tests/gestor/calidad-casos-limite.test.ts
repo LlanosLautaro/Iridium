@@ -13,6 +13,7 @@ import { listarProyectos } from '../../src/main/app/proyectos'
 import { leerGuia } from '../../src/main/core/guia'
 import { leerMetadatos } from '../../src/main/core/metadatos'
 import { borrarDefinitivamente } from '../../src/main/infra/eliminacion'
+import { MIDE_VELOCIDAD, tardaMenosDe } from '../preparar/velocidad'
 
 let base: string
 let raiz: string
@@ -25,7 +26,8 @@ beforeEach(async () => {
   await mkdir(raiz)
 })
 afterEach(async () => {
-  await rm(base, { recursive: true, force: true })
+  // Windows tarda en soltar lo que se acaba de escribir: sin reintentos, a veces «ENOTEMPTY».
+  await rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
 describe('nombres de carpeta', () => {
@@ -106,7 +108,7 @@ describe('docs/estado.md raro', () => {
     const enorme = `## Hito actual\n3 — Investigación\n${'texto '.repeat(500_000)}`
     const inicio = performance.now()
     expect(() => leerGuia(enorme)).not.toThrow()
-    expect(performance.now() - inicio).toBeLessThan(1000)
+    tardaMenosDe(performance.now() - inicio, 1000)
   })
 })
 
@@ -169,22 +171,23 @@ describe('raíces extrañas', () => {
 })
 
 describe('volumen', () => {
-  it('lista 300 proyectos con datos en menos de 2 segundos', { timeout: 30_000 }, async () => {
-    for (let i = 0; i < 300; i++) {
-      const p = join(raiz, `Proyecto ${i}`)
-      await mkdir(join(p, 'docs'), { recursive: true })
-      await writeFile(join(p, '.proyecto.json'), JSON.stringify({ version: 1, estado: 'en-uso' }))
-      await writeFile(join(p, 'docs', 'estado.md'), '## Hito actual\n7 — Construcción — en curso\n')
-    }
-    // La mejor de tres: con todas las pruebas en paralelo, una sola lectura mide la competencia por el disco
-    // más que a Iridium (hito 8, Defecto 12).
+  it('lista 300 proyectos con datos en menos de 2 segundos', async () => {
+    await Promise.all(
+      Array.from({ length: 300 }, async (_, i) => {
+        const p = join(raiz, `Proyecto ${i}`)
+        await mkdir(join(p, 'docs'), { recursive: true })
+        await writeFile(join(p, '.proyecto.json'), JSON.stringify({ version: 1, estado: 'en-uso' }))
+        await writeFile(join(p, 'docs', 'estado.md'), '## Hito actual\n7 — Construcción — en curso\n')
+      }),
+    )
+    // La mejor de tres: una sola lectura puede medir al disco más que a Iridium (hito 8, Defecto 12).
     let ms = Number.POSITIVE_INFINITY
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < (MIDE_VELOCIDAD ? 3 : 1); i++) {
       const inicio = performance.now()
       const v = await listarProyectos(raiz)
       ms = Math.min(ms, performance.now() - inicio)
       expect(proyectos(v)).toHaveLength(300)
     }
-    expect(ms).toBeLessThan(2000)
+    tardaMenosDe(ms, 2000)
   })
 })
