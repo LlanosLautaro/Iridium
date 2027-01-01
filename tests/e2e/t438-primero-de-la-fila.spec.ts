@@ -189,7 +189,8 @@ test('el que pidió primero la carpeta y las pruebas las recibe juntas, aunque o
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await win.getByRole('button', { name: 'Frentes', exact: false }).first().click()
   const ahora = win.getByRole('region', { name: 'Ahora' })
-  await expect(ahora).toContainText('las tiene «Lo de sonido»')
+  await expect(ahora).toContainText(/Las pruebas pesadas\s*Sonido · corre/)
+  await expect(ahora).toContainText(/En la fila de las pruebas\s*2.*Lo de armas.*Lo de mapa/)
   await ahora.screenshot({ path: 'test-results/t438-esperan.png' })
 
   // Se liberan las pruebas y, mientras prepara la carpeta, Iridium vuelve a mirar una y otra vez.

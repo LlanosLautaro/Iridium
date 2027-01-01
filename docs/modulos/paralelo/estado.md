@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2027-01-01, T-463 hecha (D-487):** ningún encargo se estanca sin que nadie lo sepa. Si uno espera más de una hora o falla dos veces seguidas, Iridium se lo dice al chat del proyecto, que decide; la corrida siguiente lo espera hasta 10 minutos y después sigue sola. Además, el chat puede pedir unas pruebas sin frenar a los que juntan. No te pide ninguna prueba.
 **2027-01-01, T-441 hecha sin su pantalla (D-485):** el chat del proyecto dirige la cola. Empieza un encargo ya, lo deja para después o le pone condiciones; la detiene, y pide que entre la versión nueva de Iridium: se reinicia solo y la cola sigue donde estaba. Con tres a medias en la fila no se abre otro, y queda anotado cuánto espera cada uno. No te pide ninguna prueba. Siguen las marcas (T-440).
 **2026-12-31, T-436 hecha (D-473):** si el trabajo de un frente no puede entrar al proyecto por algo que no se resuelve solo, a los 10 minutos sale un aviso en Windows y en el celular con el porqué, el archivo y cuántos encargos frena. Se repite cada 2 horas y al reabrir, se ve en Frentes y se va solo al resolverse. No te pide ninguna prueba. Sigue PA-I21, segunda parte.
 **2026-12-31, T-404 hecha (tus R-247 y R-250):** la pestaña del proyecto, su tarjeta y la barra de abajo dicen «Esperando» también si una IA solo espera su turno, con las palabras de su chat y aunque haya preguntas o algo sin ver. Si otra trabaja, gana trabajar. No te pide ninguna prueba. Sigue PA-I21, segunda parte.
@@ -178,7 +179,7 @@
 - [x] Que la pestaña del proyecto diga «Esperando» también si una IA solo espera su turno (T-404, chico, sola)
 - [x] Avisar cuando un juntado queda frenado (T-436, D-473, mediano, sola)
 - [x] Que el Director le escriba a un frente, cierre uno ya junto y ordene la fila (T-463, mediano, sola)
-- [ ] Que Iridium avise al Director cuando un encargo se estanca, y un límite de vueltas (T-463, mediano, sola)
+- [x] Que Iridium avise al Director cuando un encargo se estanca, y un límite de vueltas (T-463, D-487, mediano, sola)
 - [x] La cola del Director: empezar ya, detenerla, condiciones y un tope de encargos a medias (T-441, D-478, grande, sola)
 - [ ] Ordenar la fila y «Empezar ya» desde Frentes › Ahora (T-441, D-477, E-213, mediano, sola)
 - [ ] Que el nombre de un paso se lea entero también en «Mientras no estabas» y en la lista para repartir (T-414, chico, sola)
@@ -228,6 +229,12 @@
 | PA-I29 | La carpeta y el motor para una sola orden, y el lugar del devuelto (T-355, D-432) | hecho |
 
 ## Log de iteraciones
+### T-463, segunda parte — Que nada se estanque sin aviso (2027-01-01, E-207, D-487)
+Los criterios, en «Criterios de T-463». Cómo anda, en `encargos.md` › T-463.
+- **Hecho:** el despertar por espera y por corridas con error, el límite con su plazo de 10 minutos, la acción `seguir` de `encargo` y la corrida del chat sobre una foto de git. La guía del Director suma «La tercera corrida te espera» y «Una corrida tuya».
+- **El evaluador** (`evidencia/T-463.md`): 12 de 12 en la primera vuelta. Vio que con la cola detenida por el Director su corrida corre igual: es a propósito y ahora lo dicen la herramienta y la guía.
+- **Verificado, ya junto con lo último de `dev`:** los tipos, el lint, 204 pruebas de encargos y la tanda entera de `pa16-encargos` (77 de 77). En la primera tanda, con la PC cargada, habían fallado 6: dos pedían cambios en las propias pruebas y las otras cuatro pasaron sin tocarlas.
+- **Para T-440:** Frentes › Ahora no muestra la corrida del chat mientras espera; corriendo, sí.
 ### T-441 — La cola que dirige el Director (2027-01-01, E-189, D-485)
 Los criterios, en «Criterios de T-441». Cómo anda, en `encargos.md` › T-441.
 - **Hecho:** la herramienta `cola`, la acción `empezar` y las condiciones de `encargo`, el tope, «en la fila» con su lugar, el registro por día y la entrada de la lista de repartir. La guía del Director suma «La cola».
@@ -753,6 +760,21 @@ Criterios de aceptación, escritos antes de construir:
 
 **Verificado:** Vitest entero 2296 de 2297 (la de publicar en GitHub, `d081`, falló por tiempo con todo junto y pasa sola); `pnpm typecheck`; `pnpm lint` sin errores; las e2e del Mapa y los frentes (`pa12-calidad`, `ma2-mapa`, `i4-tres-paneles`, `i8-frentes`, `fs1-avance`, `fs3-tablero`, `co6-sin-armar`, `d061-chat-legible`, `pg-calidad`) pasan. Las del celular no corren en esta copia (le faltan las dependencias de `movil/`). Las pruebas viejas que leían el texto entero de un paso ahora leen su nombre; la de Capacidades (`fs1-avance` › T-122) seguía esperando lo de antes de T-246 (los chicos con 2 pasos ya cuentan) y quedó al día.
 
+## Criterios de T-463, segunda parte (E-207), que nada se estanque sin aviso
+Se comprueban con el motor falso, el reloj de prueba y proyectos chicos, usando las herramientas del conector (`encargo`, `correr`, `turno`, `cola`, `frentes_ver`) como las usan el chat del proyecto y los frentes.
+- Un encargo que lleva 61 minutos esperando el mismo turno despierta al chat del proyecto una vez; si sigue igual, otra a las 2 horas. Uno que lleva 50 minutos no lo despierta.
+- Dos corridas seguidas terminadas con error lo despiertan enseguida, una vez. Una corrida que sale bien pone la cuenta en cero, y una que Iridium cortó por colgada no cuenta.
+- El mensaje dice cuál es, qué espera y desde cuándo, quién tiene ese turno, qué corridas fallaron y quiénes dependen de él. Varios a la vez van en un solo mensaje.
+- Con la cola frenada por el usuario, la cola o el encargo detenidos por el Director, o el chat detenido por el usuario, no despierta a nadie.
+- Estos avisos no cuentan para el límite de tres despertares sin que se cierre nada, y llegan aunque ese límite ya se haya cumplido.
+- Después de dos corridas con error, la tercera no corre aunque las pruebas estén libres: espera lo que diga el Director. Si dice que siga, corre; si le escribe retirando el pedido, no corre y al frente le llega el mensaje; si lo cierra, sale de la fila.
+- Si el Director no contesta, la tercera corrida sigue sola al cumplirse el plazo, también si Iridium se reabrió en el medio.
+- Al reabrir Iridium no se repite lo que ya se dijo.
+- El chat del proyecto pide una corrida de pruebas sin tener la carpeta y con las pruebas ocupadas: queda en la fila por orden de llegada, otro frente recibe la carpeta mientras tanto, y al terminar se lo despierta con el resultado.
+- Esa corrida usa una foto del último commit: no ve lo que está sin guardar en la carpeta, y lo que se guarde mientras corre no la cambia.
+- El chat puede retirar esa corrida mientras espera, y pedir la carpeta aunque la tenga en la fila o corriendo.
+- `frentes_ver` muestra lo que lleva más de una hora, las corridas con error que esperan una decisión y hasta cuándo, y la corrida que pidió el chat. La guía del Director cuenta las tres cosas.
+
 ## Criterios de T-441 (E-189), la cola que dirige el Director
 Se comprueban con la app abierta, el motor falso y proyectos de prueba chicos, usando las herramientas del conector (`encargo`, `cola`, `frentes_ver`) como las usa el chat del proyecto.
 - Detener la cola con un programa corriendo y otros en la fila: el programa termina, nadie toma el turno que deja, no se abre ni se despierta a ningún encargo, y al soltarla siguen en el mismo orden.
@@ -823,7 +845,7 @@ Se comprueban con repositorios y carpetas de prueba chicas, usando las herramien
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Primero, lo de `auditoria-esperas.md`: las marcas (T-440, frente Mapa, E-190). La cola del Director (T-441) está hecha; falta ordenarla y «Empezar ya» desde Frentes › Ahora, después de T-440. Lo aprobado el 2026-12-30, por encargos, ya está, también T-404 y T-436. Después sigue PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma, con la entrada a la cola que dejó T-441 (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
+Primero, lo de `auditoria-esperas.md`: las marcas (T-440, frente Mapa, E-190). La cola del Director (T-441) y el aviso de lo que se estanca (T-463) están hechos; falta ordenarla y «Empezar ya» desde Frentes › Ahora, después de T-440. Lo aprobado el 2026-12-30, por encargos, ya está, también T-404 y T-436. Después sigue PA-I21, segunda parte: que Iridium reparta solo de la lista que ya arma, con la entrada a la cola que dejó T-441 (T-339, `director-tecnico.md` › PA-I21). Antes, decidir si vale no repetir un paso en 12 horas o los dos fallos de `director.md` › 10, y mirar que lo que apagaste antes de prender los encargos no lo frene sin que se vea. Cada paso cierra con sus pruebas y, si cambia la pantalla, con el evaluador aparte.
 Al medir T-357 se usan proyectos de prueba propios, nunca los del usuario, y sin ventanas a la vista; con el resultado se le saca el `depende` al paso que sigue o se descarta.
 Las partes 1 a 6 están cerradas (2026-12-13, 1.12.0); lo que salga del uso va a `trabajo.md` con `Frente: En paralelo` y a esta ruta.
 **Leer antes:** para T-357, `encargos.md` › Las reglas; para PA-I21 en adelante, `director-tecnico.md`, `director.md` › 6 y 10, `ux.md` › Parte 7 y, en el código, `src/main/core/encargos-textos.ts` y `src/compartido/avanzando.ts`.

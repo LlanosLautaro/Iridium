@@ -427,6 +427,63 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     expect(motor.texto).toContain('mide sin nada al lado')
   })
 
+  it('una corta corre al lado de una larga, se ven las dos y, si se alarga, queda dicho (T-443)', async () => {
+    m.ahora = 0
+    const corta = 'pnpm vitest run tests/corta.test.ts'
+    for (const f of ['armas', 'mapa', 'sonido']) await m.usar(m.alfa, 'encargo', pedido(f))
+    const [c1, c2, c3] = [await m.copiaDe('E-1'), await m.copiaDe('E-2'), await m.copiaDe('E-3')]
+    // Dos corridas de un minuto: desde ahí se sabe que suele ser corta.
+    for (const pid of [100, 101]) {
+      await m.usar(c2, 'correr', { orden: corta, con: 'pruebas' })
+      m.ahora += 60_000
+      m.programas.set(pid, { abierto: false, ordenTermino: true, codigo: 0, hijos: [], quedan: [] })
+      await m.encargos.mirar()
+    }
+    await m.usar(c1, 'correr', { orden: 'probar.bat', con: 'pruebas' })
+    expect((await m.usar(c2, 'correr', { orden: corta, con: 'pruebas' })).texto).toContain('sigue corriendo')
+    expect((await m.usar(c3, 'correr', { orden: 'otra.bat', con: 'pruebas' })).texto).toContain('Todavía no')
+    const ver = (await m.usar(m.alfa, 'frentes_ver')).texto
+    expect(ver).toContain('Las pruebas pesadas: E-1 «Lo de armas», corre «probar.bat»')
+    expect(ver).toContain('Las pruebas cortas, al lado de las largas: E-2 «Lo de mapa», corre «pnpm vitest')
+    const enAhora = async () =>
+      (await m.encargos.verAhora(m.alfa))?.turnos.map((t) => [t.que, t.frente, t.sigue, t.detalle])
+    expect(await enAhora()).toEqual([
+      ['Las pruebas pesadas', 'armas', 'sonido', ''],
+      ['Las pruebas cortas', 'mapa', null, ''],
+    ])
+    // Los programas de mentira nacen en la hora de su número, casi cero: ya pasaron los 3 minutos.
+    m.ahora += 3 * 60_000
+    await m.encargos.mirar()
+    expect(await enAhora()).toEqual([
+      ['Las pruebas pesadas', 'armas', 'sonido', ''],
+      ['Las pruebas pesadas', 'mapa', 'sonido', 'tarda más de lo que suele: entró como corta'],
+    ])
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('Entró como corta y tarda más')
+  })
+
+  it('si a la copia le falta instalar lo que usa la prueba, lo dice y no toma turno (T-443)', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await writeFile(
+      join(c, 'package.json'),
+      JSON.stringify({ scripts: { test: 'vitest run' }, devDependencies: { vitest: '5.1.2' } }),
+    )
+    await writeFile(join(c, 'pnpm-lock.yaml'), '')
+    const orden = { orden: 'call pnpm test', con: 'pruebas' }
+    const r = await m.usar(c, 'correr', orden)
+    expect(r.ok).toBe(false)
+    expect(r.texto).toContain('a tu copia le falta instalar «vitest»')
+    expect(r.texto).toContain('`pnpm install --frozen-lockfile`')
+    const d = await m.leer()
+    expect([d.turnos, d.programas, d.encargos[0]?.pide]).toEqual([[], [], undefined])
+    // Instalado, entra.
+    await mkdir(join(c, 'node_modules/vitest'), { recursive: true })
+    await mkdir(join(c, 'node_modules/.bin'), { recursive: true })
+    await writeFile(join(c, 'node_modules/vitest/package.json'), '{}')
+    await writeFile(join(c, 'node_modules/.bin/vitest.cmd'), '')
+    expect((await m.usar(c, 'correr', orden)).texto).toContain('sigue corriendo')
+  })
+
   it('unas pruebas colgadas se cortan: pasa el que sigue, se le dice por qué y hay un aviso; a la segunda, frenado (T-408)', async () => {
     const [c1] = await dosConPruebas()
     await pasan(18)
@@ -1242,6 +1299,8 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     const t = await m.usar(c, 'turno', { accion: 'pedir', motor: true })
     expect(t.texto).toContain('Tu copia ya está junta.')
     expect(await correr(1)).toContain('suéltala ahora')
+    // Dos seguidas con error: la tercera espera al Director (T-463).
+    expect((await m.usar(m.alfa, 'encargo', { accion: 'seguir', id: 'E-1' })).ok).toBe(true)
     expect(await correr(0)).not.toContain('suéltala ahora')
   })
 
@@ -2043,6 +2102,170 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     // Sin git no tiene sentido esperar; con algo en marcha, sí.
     expect(await m.encargos.trabaParaPrender(sinGit, true)).toMatchObject({ esperar: false })
     expect(await m.encargos.trabaParaPrender(m.alfa, false)).toMatchObject({ esperar: true })
+  })
+
+  // ── Que nada se estanque sin aviso (T-463, E-207) ──────────────────────────────────────────────────────────────
+
+  /** El chat recibe lo que Iridium le escribe, como de verdad: lo que pasó va delante. */
+  const conChat = async (mas: Partial<DependenciasEncargos> = {}) => {
+    const escritos: string[] = []
+    m.encargos.cerrando()
+    await m.abrir({
+      despertar: async (p, texto) => {
+        const n = await m.encargos.novedades(p)
+        escritos.push(`${n?.texto}\n${texto}`)
+        await n?.dicho()
+        return true
+      },
+      ...mas,
+    })
+    return escritos
+  }
+  const fallar = async (c: string, orden: string) => {
+    m.terminaEnseguida = 1
+    const r = await m.usar(c, 'correr', { orden, con: 'pruebas' })
+    expect(r.texto).toContain('código 1')
+    m.terminaEnseguida = null
+  }
+
+  it('dos corridas con error despiertan al Director; la tercera espera, y corre cuando dice que siga o pasa el plazo', async () => {
+    m.ahora = 0
+    const escritos = await conChat()
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await fallar(c, 'a.bat')
+    await m.encargos.mirar()
+    expect(escritos).toEqual([])
+    await fallar(c, 'b.bat')
+    await m.encargos.mirar()
+    await vi.waitFor(() => expect(escritos).toHaveLength(1), 10_000)
+    expect(escritos[0]).toMatch(/E-1 «Lo de armas»[^\n]*«a\.bat» \(código 1[^\n]*«b\.bat» \(código 1/)
+
+    const r = await m.usar(c, 'correr', { orden: 'c.bat', con: 'pruebas' })
+    expect(r.texto).toContain('Todavía no: espera a que la IA del proyecto decida')
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toMatch(
+      /E-1[^\n]*Espera a que la IA del proyecto decida[^\n]*«seguir»/,
+    )
+    await m.termina(c)
+    await pasan(6)
+    expect(await corrieron()).toEqual(['a.bat', 'b.bat'])
+    const si = await m.usar(m.alfa, 'encargo', { accion: 'seguir', id: 'e-1' })
+    expect(si, si.texto).toMatchObject({ ok: true })
+    await corre('c.bat')
+    expect((await m.usar(m.alfa, 'encargo', { accion: 'seguir', id: 'E-1' })).ok).toBe(false)
+
+    // Falla otras dos y nadie contesta: sigue sola a los diez minutos.
+    m.programas.set(102, { abierto: false, ordenTermino: true, codigo: 1, hijos: [], quedan: [] })
+    await m.encargos.mirar()
+    await fallar(c, 'd.bat')
+    await m.usar(c, 'correr', { orden: 'e.bat', con: 'pruebas' })
+    await m.termina(c)
+    await pasan(8)
+    expect((await corrieron()).at(-1)).toBe('d.bat')
+    await pasan(4)
+    await corre('e.bat')
+    expect(escritos).toHaveLength(2)
+  })
+
+  it('el chat pide una corrida con las pruebas ocupadas: queda en la fila, otro recibe la carpeta y le llega cómo salió', async () => {
+    const escritos = await conChat()
+    m.ahora = 0
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await m.usar(m.alfa, 'encargo', pedido('mapa'))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await m.usar(c1, 'correr', { orden: 'uno.bat', con: 'pruebas' })
+    m.ocupadas.add(m.alfa)
+    const r = await m.usar(m.alfa, 'correr', { orden: 'todo.bat', con: 'pruebas' })
+    expect(r.texto).toMatch(/Todavía no: espera las pruebas: las tiene «Lo de armas»/)
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain(
+      'La corrida que pediste, «todo.bat», está en la fila',
+    )
+    expect((await m.usar(m.alfa, 'correr')).texto).toContain(
+      '«todo.bat» todavía no corre: espera las pruebas',
+    )
+    m.ocupadas.delete(m.alfa)
+    // Otro frente recibe la carpeta y junta mientras espera.
+    await guardar(c2, 'src/mapa/ruta.txt', 'ruta\n')
+    expect((await m.usar(c2, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
+    const pedidoEn = git(m.alfa, 'rev-parse', 'HEAD')
+    await writeFile(join(m.alfa, 'src/mapa/base.txt'), 'a medio cambiar\n')
+
+    await terminaPrograma(100)
+    await corre('todo.bat')
+    const p = (await m.leer()).programas.at(-1) as Programa
+    // El clon usa los fines de línea de la PC, no los que configuró la muestra.
+    const enLaFoto = async (x: Programa) =>
+      (await readFile(join(x.carpeta, 'src/mapa/base.txt'), 'utf8')).replace('\r\n', '\n')
+    expect([p.encargo, p.foto]).toEqual(['corrida', pedidoEn])
+    // Corre sobre lo guardado, no en la carpeta, y nada de lo que pase en ella le llega.
+    expect(mismaRuta(p.carpeta, m.alfa)).toBe(false)
+    expect(await enLaFoto(p)).toBe('base\n')
+    git(m.alfa, 'commit', '-am', 'mapa')
+    expect((await m.usar(c2, 'turno', { accion: 'soltar' })).ok).toBe(true)
+    expect(m.encargos.tomada(m.alfa)).toBe(false)
+    expect(m.encargos.conPrograma()).toEqual([m.alfa])
+    expect(await enLaFoto(p)).toBe('base\n')
+
+    await terminaPrograma(101)
+    await vi.waitFor(() => expect(escritos).toHaveLength(1), 10_000)
+    expect(escritos[0]).toContain('La corrida que pediste, «todo.bat», terminó bien (código 0)')
+    expect((await m.usar(m.alfa, 'correr')).texto).toMatch(
+      /«todo\.bat» terminó con código 0[\s\S]*lo que escribió/,
+    )
+    expect((await m.leer()).turnos).toEqual([])
+    // La siguiente usa lo nuevo, en la misma carpeta.
+    m.terminaEnseguida = 0
+    await m.usar(m.alfa, 'correr', { orden: 'otra.bat', con: 'pruebas' })
+    const otra = (await m.leer()).programas.at(-1) as Programa
+    expect(otra.carpeta).toBe(p.carpeta)
+    expect(await enLaFoto(otra)).toBe('a medio cambiar\n')
+    await m.encargos.mirar()
+    // Lo vio en la respuesta: no se lo despierta por eso.
+    expect(escritos).toHaveLength(1)
+  })
+
+  it('la corrida del chat se retira de la fila, sigue al reabrir Iridium y dice por qué si no se pudo lanzar', async () => {
+    m.ahora = 0
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c1 = await m.copiaDe('E-1')
+    await m.usar(c1, 'correr', { orden: 'uno.bat', con: 'pruebas' })
+    await m.termina(c1)
+    expect((await m.usar(m.alfa, 'turno', { accion: 'cancelar' })).ok).toBe(false)
+    await m.usar(m.alfa, 'correr', { orden: 'no va.bat', con: 'pruebas' })
+    expect((await m.usar(m.alfa, 'turno', { accion: 'cancelar' })).texto).toContain(
+      '«no va.bat» salió de la fila',
+    )
+    expect((await m.leer()).pedidosChat).toEqual([])
+    await m.usar(m.alfa, 'correr', { orden: 'todo.bat', con: 'pruebas' })
+    const escritos = await conChat()
+    await terminaPrograma(100)
+    await corre('todo.bat')
+    expect((await m.usar(m.alfa, 'correr', { cerrar: true })).texto).toContain('Cerrado: todo.bat')
+    expect((await m.leer()).turnos).toEqual([])
+
+    // El proyecto deja de tener nada guardado: la foto no sale, y se entera.
+    await m.usar(c1, 'correr', { orden: 'dos.bat', con: 'pruebas' })
+    await m.usar(m.alfa, 'correr', { orden: 'sin foto.bat', con: 'pruebas' })
+    await rm(join(m.datos, 'fotos'), { recursive: true, force: true })
+    await writeFile(join(m.datos, 'fotos'), 'no es una carpeta')
+    await terminaPrograma(102)
+    await vi.waitFor(() => expect(escritos.at(-1)).toContain('no se pudo lanzar «sin foto.bat»'), 10_000)
+    const d = await m.leer()
+    expect([d.pedidosChat, d.turnos.filter((t) => t.que === 'pruebas')]).toEqual([[], []])
+  })
+
+  it('el chat sin la carpeta no abre el motor; con ella y las pruebas ocupadas, se le dice cómo no retenerla', async () => {
+    m.ahora = 0
+    expect((await m.usar(m.alfa, 'correr', { orden: 'motor.exe' })).texto).toContain(
+      'Unas pruebas las pides sin ella',
+    )
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c1 = await m.copiaDe('E-1')
+    await m.usar(c1, 'correr', { orden: 'uno.bat', con: 'pruebas' })
+    expect((await m.usar(m.alfa, 'turno', { accion: 'pedir' })).ok).toBe(true)
+    const r = await m.usar(m.alfa, 'correr', { orden: 'todo.bat', con: 'pruebas' })
+    expect(r).toMatchObject({ ok: false })
+    expect(r.texto).toContain('suelta la carpeta con `turno` y pídela de nuevo')
   })
 
   it('apagado no hace nada: ni roles, ni herramientas, ni novedades, ni archivos', async () => {
