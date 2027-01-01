@@ -4,14 +4,8 @@
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { crc32, deflateSync } from 'node:zlib'
-import {
-  type ElectronApplication,
-  _electron as electron,
-  expect,
-  type Locator,
-  type Page,
-  test,
-} from '@playwright/test'
+import { type ElectronApplication, expect, type Locator, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const PUERTO = 47394
 let base: string
@@ -149,6 +143,7 @@ test.beforeEach(async () => {
   await win.setViewportSize({ width: 1440, height: 900 })
 })
 test.afterEach(async () => {
+  await cerrarAbiertas()
   await app?.close()
   await rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })

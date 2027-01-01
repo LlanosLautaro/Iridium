@@ -15,6 +15,7 @@ import {
 import { tamanoLegible } from '../../compartido/tamanos'
 import { estaAvisado } from './director'
 import {
+  conLosDeAtras,
   corriendo,
   type DatosEncargos,
   type Encargo,
@@ -29,10 +30,12 @@ import {
   quienEs,
   type Recurso,
   type Situacion,
+  sinJuntarse,
   sinPapelera,
   terminado,
   turnosDe,
 } from './encargos'
+import { aQuienesFrena, comoSoltarFreno, porGrupo, porQueFrena } from './frenos'
 import { comoHacerLugar, type OcupaMas } from './papelera'
 
 const NOMBRE: Record<Recurso, string> = {
@@ -50,10 +53,12 @@ const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 const trabaja = (d: DatosEncargos, e: Encargo, s: Situacion): boolean =>
   e.estado !== 'frenado' && (s.respondiendo.has(e.id) || corriendo(d, quienEs(e)).length > 0)
 
-/** Frenado por la papelera llena: no cuenta como trabajando aunque su IA todavía escriba, porque no puede entregar (T-407). */
-const sinLugar = (d: DatosEncargos, e: Encargo): boolean => sinPapelera(d, e) !== null
+/** Por la papelera llena o por no poder juntarse: no cuenta como trabajando aunque su IA todavía escriba, porque no puede entregar (T-407, E-185). */
+const sinEntregar = (d: DatosEncargos, e: Encargo, s: Situacion): boolean =>
+  sinPapelera(d, e) !== null || sinJuntarse(d, e, s) !== null
 
-const avanza = (d: DatosEncargos, e: Encargo, s: Situacion): boolean => trabaja(d, e, s) && !sinLugar(d, e)
+const avanza = (d: DatosEncargos, e: Encargo, s: Situacion): boolean =>
+  trabaja(d, e, s) && !sinEntregar(d, e, s)
 
 const necesitaAlUsuario = (e: Encargo) => e.estado === 'frenado' && !paraRetomar(e)
 
@@ -124,7 +129,7 @@ function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
     ...(anda && programa && !s.respondiendo.has(e.id) ? { quieto: 'programa' as const } : {}),
     ...(e.copia ? { copia: e.copia } : {}),
     ...(espera ? { espera } : {}),
-    ...(sinLugar(d, e) ? { frenado: true as const } : {}),
+    ...(sinEntregar(d, e, s) ? { frenado: true as const } : {}),
     partes: partesDe(e, anda, conCarpeta, detalle),
     lograr: e.lograr,
     comprobar: e.comprobar,
@@ -171,6 +176,22 @@ function loQueNecesita(
           : 'una copia de seguridad no entra en la papelera de Iridium'),
       detalle: cadena + comoHacerLugar(faltas),
       ...(seBorra ? { papelera: true as const } : {}),
+    })
+  }
+  const frenos = (s.frenos ?? []).filter((f) => mismoProyecto(f.proyecto, proyecto))
+  for (const [grupo, todos] of porGrupo(frenos)) {
+    const { esperan, detras } = conLosDeAtras(d, proyecto, s, (e) => {
+      const f = sinJuntarse(d, e, s)
+      return f !== null && todos.includes(f)
+    })
+    const suyos = todos.filter((f) => !f.encargo || esperan.some((e) => e.id === f.encargo))
+    if (!suyos[0]) continue
+    const n = esperan.length + detras.length
+    const frentes = suyos.flatMap((f) => (f.encargo ? [] : [f.frente]))
+    salen.push({
+      clave: `freno:${grupo}`,
+      titulo: `${aQuienesFrena(n, frentes)} no se ${n + frentes.length === 1 ? 'puede' : 'pueden'} juntar`,
+      detalle: `Porque ${porQueFrena(suyos)}. Nada se perdió. ${comoSoltarFreno(suyos[0].tipo)}`,
     })
   }
   for (const e of abiertos.filter(necesitaAlUsuario)) {

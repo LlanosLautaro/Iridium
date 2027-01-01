@@ -7,8 +7,9 @@
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import { GUIAS, type PasoGuia } from '../../src/compartido/guias'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 import { armarTiendaMuestra } from '../muestras/tienda'
 
 let base: string
@@ -195,6 +196,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   const app = abierta
   abierta = null
   // Cerrarla como en las otras pruebas de la demo; si no cierra en 10 s, a la fuerza.

@@ -41,10 +41,11 @@ Con el conector `iridium`, que da el número y escribe el formato:
 - Todo `T-n` aprobado de tu frente tiene su paso en la `## Ruta`. Un paso hecho va `[x]`; uno por hacer, `[ ]` con su tamaño y `sola`, su `Q-n` o `depende`: `formatos/ruta.md`.
 
 ## El evaluador
-Si el encargo no dice que no lleva, y dejas algo que se puede comprobar, otra IA lo mira antes de cerrar. Lee `evaluador.md`, al lado de esta guía: el pedido tal cual, el informe en `docs/evidencia/<ID>.md` (con el `T-n` o el `E-n` del encargo) y las dos vueltas como mucho.
+Si el encargo no dice que no lleva, y dejas algo que se puede comprobar, otra IA lo mira antes de cerrar. Lee `evaluador.md`, al lado de esta guía: el pedido tal cual, el informe en `docs/evidencia/<ID>.md` (con el `T-n` o el `E-n` del encargo) y qué hacer si algo falló.
 - Los criterios se escriben antes de hacer el trabajo, en el `estado.md` del frente.
 - Una investigación también se puede mirar: las fuentes y las cuentas. El informe lleva el mismo formato.
-- Lo que corriges después de la última vuelta, dilo al cerrar en `sinVolverAMirar`: es lo primero que mira el chat del proyecto.
+- **Lo que falla lo corriges tú, y él vuelve a mirar solo si hace falta** (`evaluador.md` › Si algo falló). No vuelve si son 20 líneas de código o menos y las cubre una prueba automática que fallaba antes del arreglo, ni si no tocaste código, datos ni fuentes: ese criterio queda `[x]` como `arreglado`, con su prueba. En lo demás mira una vez más, y solo lo que falló y lo que tu corrección pudo tocar.
+- Lo que corregiste y él no volvió a mirar, dilo al cerrar en `sinVolverAMirar`, con la prueba que lo cubre: es lo primero que mira el chat del proyecto.
 
 ## Antes de cerrar
 1. El `estado.md` de tu frente al día: su fecha, «En qué estamos ahora» en pocas líneas, la ruta y el Próximo paso. Lo que se probó y no anduvo también queda ahí si le sirve al que siga.

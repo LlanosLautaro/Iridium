@@ -4,7 +4,8 @@
 // que salir igual, como con Iridium cerrado, y Dejar no se queda en «Guardando…».
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, test } from '@playwright/test'
+import { type ElectronApplication, expect, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const PUERTO = 47395
 
@@ -48,6 +49,7 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
+  await cerrarAbiertas()
   await iridium?.close()
   await rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })

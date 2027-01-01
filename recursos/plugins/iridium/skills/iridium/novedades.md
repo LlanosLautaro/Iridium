@@ -170,3 +170,7 @@ Al pasar a otra sección, la página de un plugin con `"vista": "propia"` sigue 
 ## 2026-12-31 — Los guiones de prueba terminan siempre
 Tipos: app · herramienta · juego
 Iridium corta la corrida de pruebas que pasa 20 minutos sin escribir nada, ni en su salida ni en un archivo de su carpeta (T-408). Repasá los guiones guardados en git que abren la app para probarla (los de `tools/`, los del evaluador): cada uno cierra en su `finally` todas las que abrió, también una que no terminó de abrir, y tiene un tope de tiempo que lo corta, como dice `referencias/evaluador.md` › Sus guiones terminan siempre. Los que corren con Playwright Test y cierran en `afterEach` ya tienen el tope de cada prueba: mirá solo que anoten la app apenas se lanza. Si ninguno abre la app o todos lo hacen, no cambies nada.
+
+## 2026-12-31 — El evaluador vuelve a mirar solo cuando hace falta
+Tipos: app · herramienta · juego
+Después de una corrección, la segunda vuelta del evaluador ya no va siempre (D-480; `referencias/evaluador.md` › Si algo falló). Si `AGENTS.md`, la ruta de un frente u otro documento vigente del proyecto dice que lo corregido siempre se vuelve a comprobar, o que son dos vueltas, cambialo para que cite esa regla. Los informes de `docs/evidencia/` que ya están no se tocan: el control pide la prueba solo en un criterio que dice `arreglado` sin hablar de una vuelta. Si nada lo dice, no cambies nada.

@@ -9,11 +9,17 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { alTerminar, conTope, electron, enPaso } from './abiertas.ts'
 
 const raiz = process.argv[2]
 const exe = process.argv[3]
 if (!raiz) throw new Error('Falta la carpeta de proyectos copiada.')
+conTope(8)
+const temporales: string[] = []
+const terminar = alTerminar(async () => {
+  for (const c of temporales) await rm(c, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
+})
 const SALIDA = 'tools/salida/tanda5'
 await rm(SALIDA, { recursive: true, force: true })
 await mkdir(SALIDA, { recursive: true })
@@ -22,6 +28,7 @@ const registro: Record<string, unknown> = {}
 
 async function abrir() {
   const datos = await mkdtemp(join(tmpdir(), 'iridium-tanda5-'))
+  temporales.push(datos)
   await writeFile(join(datos, 'config.json'), JSON.stringify({ version: 1, raiz }))
   const env = {
     ...process.env,
@@ -242,6 +249,7 @@ const resumenTab = (pasos: Record<string, unknown>[]) => ({
 })
 
 async function pantalla(win: Page, tema: string, id: string, conTab = true) {
+  enPaso(`${tema}/${id}`, { callado: true })
   await win.waitForTimeout(500)
   await win.screenshot({ path: join(SALIDA, `${tema}-${id}.png`) })
   const esc = await win.evaluate(escanear)
@@ -256,10 +264,9 @@ async function pantalla(win: Page, tema: string, id: string, conTab = true) {
 
 // Un solo tema, el negro (D-104); el nombre queda en el registro para compararlo con las corridas de antes.
 for (const tema of ['negro']) {
-  let app: ElectronApplication | undefined
   try {
+    enPaso('abrir Iridium')
     const abierta = await abrir()
-    app = abierta.app
     const win = abierta.win
     await pantalla(win, tema, 'proyectos')
     await win.keyboard.press('Control+2')
@@ -335,7 +342,7 @@ for (const tema of ['negro']) {
     registro[`${tema}/error`] = String(e).slice(0, 1000)
     console.log('✘', tema, String(e).slice(0, 400))
   } finally {
-    await app?.close()
+    await terminar()
   }
 }
 
