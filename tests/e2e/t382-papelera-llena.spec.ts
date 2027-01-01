@@ -4,8 +4,9 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let raiz: string
 let datos: string
@@ -121,6 +122,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   await Promise.all(abiertas.map((a) => a.close().catch(() => {})))
   abiertas = []
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
@@ -208,7 +210,7 @@ test('un encargo frenado por la papelera llena dice qué pasa y qué hacer, y al
   await expect(ahora.getByRole('alert')).toHaveCount(0)
   await win.screenshot({ path: 'test-results/t382-ahora.png' })
   await win.keyboard.press('Control+1')
-  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toContainText('Un encargo te necesita')
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toContainText('1 te necesita')
   await win.screenshot({ path: 'test-results/t382-inicio.png' })
 
   // Se borra la que dice, y la entrega entra con su copia de antes.

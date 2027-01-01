@@ -23,6 +23,7 @@ No leas el `estado.md` general, `trabajo.md` entero ni otros frentes para ponert
 - **Entregar una carpeta suma y cambia** los archivos que trae tu copia. Los demás que tenga en el proyecto quedan como están, y antes de llevarla Iridium guarda solo lo que pisa. Lo que cambies ahí a mano o con el motor no queda guardado, salvo que esté en lo que tu encargo cambia.
 - **Borrar es a propósito:** borra el archivo de tu copia y nómbralo en `borra` al pedir la carpeta. Que falte en tu copia no borra nada. Lo que guarda git se borra en tu copia con git.
 - **Lo que se arma en el proyecto** (una versión jugable, algo que solo sale con el proyecto entero) va en `arma`, no en `entrega`: no se te exige tenerlo en la copia, y no vuelve a ella al soltar la carpeta. De lo que había en ese lugar no se guarda una copia, salvo los niveles, así que nombra solo lo que se vuelve a armar.
+- **Si Iridium te dice que pesa mucho lo que se copia:** antes de cada turno guarda en su papelera lo que tu encargo cambia y git ignora. Una carpeta que se vuelve a armar entera (una versión empaquetada, lo que rehace un script) va en `arma` la próxima vez que pidas la carpeta, aunque tu encargo la tenga en `cambia`, y desde ahí no se copia. Si tiene algo que nadie puede rehacer (modelos, texturas, la única copia de una versión publicada), o no estás seguro, déjala como está.
 - **Si te equivocaste,** vuelve a pedir la carpeta con lo corregido, también mientras esperas: `seQuedan` saca algo de lo que entregas y `arma` lo pasa a lo que se arma. Para dejar de esperar, `turno` con la acción `cancelar`.
 
 ## Lo que se anota
@@ -40,10 +41,11 @@ Con el conector `iridium`, que da el número y escribe el formato:
 - Todo `T-n` aprobado de tu frente tiene su paso en la `## Ruta`. Un paso hecho va `[x]`; uno por hacer, `[ ]` con su tamaño y `sola`, su `Q-n` o `depende`: `formatos/ruta.md`.
 
 ## El evaluador
-Si el encargo no dice que no lleva, y dejas algo que se puede comprobar, otra IA lo mira antes de cerrar. Lee `evaluador.md`, al lado de esta guía: el pedido tal cual, el informe en `docs/evidencia/<ID>.md` (con el `T-n` o el `E-n` del encargo) y las dos vueltas como mucho.
+Si el encargo no dice que no lleva, y dejas algo que se puede comprobar, otra IA lo mira antes de cerrar. Lee `evaluador.md`, al lado de esta guía: el pedido tal cual, el informe en `docs/evidencia/<ID>.md` (con el `T-n` o el `E-n` del encargo) y qué hacer si algo falló.
 - Los criterios se escriben antes de hacer el trabajo, en el `estado.md` del frente.
 - Una investigación también se puede mirar: las fuentes y las cuentas. El informe lleva el mismo formato.
-- Lo que corriges después de la última vuelta, dilo al cerrar en `sinVolverAMirar`: es lo primero que mira el chat del proyecto.
+- **Lo que falla lo corriges tú, y él vuelve a mirar solo si hace falta** (`evaluador.md` › Si algo falló). No vuelve si son 20 líneas de código o menos y las cubre una prueba automática que fallaba antes del arreglo, ni si no tocaste código, datos ni fuentes: ese criterio queda `[x]` como `arreglado`, con su prueba. En lo demás mira una vez más, y solo lo que falló y lo que tu corrección pudo tocar.
+- Lo que corregiste y él no volvió a mirar, dilo al cerrar en `sinVolverAMirar`, con la prueba que lo cubre: es lo primero que mira el chat del proyecto.
 
 ## Antes de cerrar
 1. El `estado.md` de tu frente al día: su fecha, «En qué estamos ahora» en pocas líneas, la ruta y el Próximo paso. Lo que se probó y no anduvo también queda ahí si le sirve al que siga.

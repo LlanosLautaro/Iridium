@@ -11,8 +11,10 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { lanzarVentana } from '../src/main/infra/ventana-actualizando.ts'
+import { alTerminar, anotarProceso, conTope, enPaso } from './guion.ts'
 import { armarInstalador } from './instalador.ts'
 
+conTope(12)
 const raiz = join(import.meta.dirname, '..')
 const LOCAL = process.env.LOCALAPPDATA ?? tmpdir()
 // La ruta larga: en un nombre corto (LAUTAR~1) el instalador no reconoce su carpeta.
@@ -23,7 +25,10 @@ const POWERSHELL = join(
 )
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const desde = Date.now()
-const paso = (t: string) => console.log(`${((Date.now() - desde) / 1000).toFixed(0).padStart(3)} s  ${t}`)
+const paso = (t: string) => {
+  enPaso(`después de «${t}»`, { callado: true })
+  console.log(`${((Date.now() - desde) / 1000).toFixed(0).padStart(3)} s  ${t}`)
+}
 const fallas: string[] = []
 function comprobar(que: string, bien: boolean, visto: unknown) {
   paso(`${bien ? 'bien ' : 'FALLA'} ${que} (${JSON.stringify(visto)})`)
@@ -86,6 +91,7 @@ async function trabar(c: Caso): Promise<ChildProcess> {
     ],
     { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true },
   )
+  anotarProceso(p)
   await new Promise((r) => p.stdout?.once('data', r))
   return p
 }
@@ -96,7 +102,7 @@ async function soltar(p: ChildProcess) {
 }
 
 const lanzar = (exe: string, args: string[] = []) =>
-  spawn(exe, ['--updated', '/S', ...args], { stdio: 'ignore', windowsHide: true })
+  anotarProceso(spawn(exe, ['--updated', '/S', ...args], { stdio: 'ignore', windowsHide: true }))
 
 /** Corre el instalador escondido; `null` si a los `ms` sigue sin terminar (y lo corta). */
 async function correr(exe: string, ms: number, args: string[] = []): Promise<number | null> {
@@ -203,6 +209,15 @@ async function conArreglo(c: Caso, a: string, b: string) {
 }
 
 const casos = [caso('trabado', true), caso('trabado-sin', false)] as const
+const terminar = alTerminar(async () => {
+  for (const c of casos) {
+    const desinstalar = join(c.instalada, 'Uninstall Iridium.exe')
+    if (existsSync(desinstalar))
+      spawnSync(desinstalar, ['/S', `_?=${c.instalada}`], { windowsHide: true, timeout: 60_000 })
+    await rm(join(LOCAL, `${c.nombre}-updater`), { recursive: true, force: true })
+  }
+  await rm(trabajo, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 })
+})
 try {
   // De a uno: electron-builder comparte su carpeta de herramientas.
   const exes: [string, string][] = []
@@ -213,12 +228,7 @@ try {
   const r = await Promise.allSettled([conArreglo(casos[0], ...con), sinArreglo(casos[1], ...sin)])
   for (const x of r) if (x.status === 'rejected') comprobar(String(x.reason), false, null)
 } finally {
-  for (const c of casos) {
-    const desinstalar = join(c.instalada, 'Uninstall Iridium.exe')
-    if (existsSync(desinstalar)) spawnSync(desinstalar, ['/S', `_?=${c.instalada}`], { windowsHide: true })
-    await rm(join(LOCAL, `${c.nombre}-updater`), { recursive: true, force: true })
-  }
-  await rm(trabajo, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 })
+  await terminar()
 }
 console.log(fallas.length ? `\nFallaron ${fallas.length}: ${fallas.join(' · ')}` : '\nTodo bien.')
 process.exitCode = fallas.length ? 1 : 0

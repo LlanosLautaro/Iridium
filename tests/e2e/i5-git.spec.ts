@@ -5,14 +5,8 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import {
-  type ElectronApplication,
-  _electron as electron,
-  expect,
-  type Locator,
-  type Page,
-  test,
-} from '@playwright/test'
+import { type ElectronApplication, expect, type Locator, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let raiz: string
 let datos: string
@@ -118,6 +112,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
@@ -456,6 +451,8 @@ test('Git se sincroniza solo: Ajustes › Git, el commit sube solo y si chocan l
     await expect(fila).toContainText('Apagada')
     await expect(fila).toContainText('juntar y subir, con Sincronizar')
     await win.screenshot({ path: 'test-results/t153-apagada.png' })
+    // `mirarYa` no repite lo mirado hace menos de 5 s, y al proyecto recién se entró.
+    await win.waitForTimeout(5_500)
     await interruptor.check()
     await expect.poll(enLaNube, { timeout: 15_000 }).toBe('I-3: lo de esta PC')
     await expect(fila).toContainText('Subió 1 commit recién', { timeout: 20_000 })

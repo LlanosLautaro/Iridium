@@ -123,3 +123,19 @@ Con la misma cuenta que la primera vez, de los registros de Claude de 43 iteraci
 - **Frenarlo, no:** encuentra fallas de verdad y, en conjunto, no llega a la regla de freno (que cueste más que la iteración).
 - **Sumar las lentes, tampoco:** la regla pedía un par de fallas tuyas que la lista de UI/UX hubiera visto, y en estas 18 no hay ninguna.
 - **Lo que cambió es el costo**, y por eso se decide de nuevo: Q-571.
+
+## La segunda vuelta, cuando hace falta (desde el 2026-12-31)
+> T-446, D-480. Todavía sin números: se mide con los diez primeros informes que cerraron algo sin segunda vuelta.
+
+**Qué se quiere saber:** si lo que se cierra sin que el evaluador vuelva a mirar queda bien de verdad, y cuánto se ahorra.
+
+1. **Qué informes cerraron así.** Los que tienen un criterio `arreglado` sin hablar de una vuelta; los de antes siempre la nombran, o no empiezan así la nota:
+   `rg -n "^- \[x\].* — arreglado(:| sin código:)" docs/evidencia -g "*.md"`
+2. **Si la regla se cumplió.** En los commits del encargo: cuántas líneas de código tocó la corrección (20 o menos, sin las pruebas) y si la prueba que nombra es nueva o cambió ahí. Uno que no la cumple se cuenta aparte.
+3. **Qué se encontró después.** Por cada criterio arreglado, si falló más tarde: los `T-n` que nombran ese informe o ese trabajo en su `Origen:` o su texto (`rg -n "<ID>" docs/trabajo.md`), las respuestas a su `Q-n` y los comentarios de la Revisión sobre esa pantalla. Cuenta como **escapada** solo lo que la segunda vuelta habría visto: el mismo criterio, o algo que rompió la corrección.
+4. **Cuánto se ahorró.** El `**Gasto:**` de esos informes tiene una sola pasada. Se compara con lo que costaron las segundas pasadas de los informes que sí la tuvieron.
+
+| Informe | Criterios arreglados | Líneas de código | Prueba que lo cubre | Se encontró después |
+|---|---|---|---|---|
+
+**Cómo se decide:** ninguna escapada en diez, la regla queda. Una, se mira por qué pasó y se corrige la regla. Dos o más, vuelve la segunda vuelta para lo que toca código y se le cuenta al usuario. Para comparar: antes, 7 de 26 segundas vueltas encontraron algo más.

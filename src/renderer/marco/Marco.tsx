@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { estadoActualizar, queHacerSolo, tiempoArmando } from '../../compartido/actualizar'
+import { estadoActualizar, textoDeEntrada, tiempoArmando } from '../../compartido/actualizar'
 import {
   conEsperas,
   copiasTrabajandoDe,
@@ -689,17 +689,9 @@ function Actualizar() {
       (f) => sinArmar !== null && f.estado === 'trabajando' && mismaRuta(f.ruta, sinArmar.carpeta),
     ),
   )
-  // El programa de un encargo también (T-348): al cerrar cuenta como trabajando, y «Esperar» volvería a preguntar.
-  const algunPrograma = usarEstado((s) => s.programas.length > 0)
-  const algunaTrabajando = usarEstado((s) => s.fichas.some((f) => f.estado === 'trabajando')) || algunPrograma
-  const ocupada = (f: FichaSesion) => f.estado === 'trabajando' || !!f.fondo?.length
-  const iaIridiumOcupada = usarEstado((s) =>
-    s.fichas.some((f) => sinArmar !== null && ocupada(f) && mismaRuta(f.ruta, sinArmar.carpeta)),
-  )
-  // Una consola corriendo (un `pnpm dev`) también: reiniciar solo la cortaría (I-10).
-  const algunaOcupada =
-    usarEstado((s) => s.fichas.some(ocupada) || s.consolas.some((c) => c.estado === 'corriendo')) ||
-    algunPrograma
+  // Los programas de los encargos no: siguen solos y se retoman al volver a abrir (T-430).
+  const algunaTrabajando = usarEstado((s) => s.fichas.some((f) => f.estado === 'trabajando'))
+  const entrada = usarEstado((s) => s.entrada)
   const reiniciando = usarEstado((s) => s.reiniciando)
   const reiniciarAhora = usarEstado((s) => s.reiniciarAhora)
   const pedido = usarEstado((s) => s.actualizarPedido)
@@ -709,45 +701,10 @@ function Actualizar() {
   const [ahora, setAhora] = useState(() => Date.now())
   const estado = estadoActualizar({ sinArmar, version, iaTrabajando })
   const [solo, setSolo] = useState<ActualizarSolo | null>(null)
-  /** El commit que se armó solo: si falla, no se reintenta solo hasta que haya otro. */
-  const [armadoSolo, setArmadoSolo] = useState<string | null>(null)
-  const accion = solo
-    ? queHacerSolo({
-        sinArmar,
-        version,
-        iaIridiumOcupada,
-        algunaOcupada,
-        fallido: sinArmar?.fallo ? armadoSolo : null,
-      })
-    : null
-  const pendienteCommit = sinArmar?.pendiente?.commit ?? null
 
   useEffect(() => {
     void window.iridium.actualizarSolo().then(setSolo)
   }, [])
-  // Armar solo: si sigue así todo el rato de espera (la IA no vuelve a trabajar ni llega otro commit).
-  useEffect(() => {
-    if (accion !== 'armar' || !solo || pedido) return
-    const t = setTimeout(() => {
-      setArmadoSolo(pendienteCommit)
-      void window.iridium.armar()
-    }, solo.esperaMs)
-    return () => clearTimeout(t)
-  }, [accion, solo, pedido, pendienteCommit])
-  // Reiniciar solo: se mira cada tanto si Iridium lleva el rato sin usarse; mientras se la usa, se espera.
-  useEffect(() => {
-    if (accion !== 'reiniciar' || !solo || reiniciando || alTerminar) return
-    let vivo = true
-    const mirar = async () => {
-      const sinUsar = (await window.iridium.segundosSinUso()) >= solo.quietoSeg
-      if (vivo && sinUsar) reiniciarAhora()
-    }
-    const t = setInterval(() => void mirar(), Math.min(15_000, Math.max(250, solo.esperaMs)))
-    return () => {
-      vivo = false
-      clearInterval(t)
-    }
-  }, [accion, solo, reiniciando, alTerminar, reiniciarAhora])
 
   // Pedido con Actualizar: apareció la versión que se armó (una lista distinta de la que había) y el script terminó
   // (después de dejar la versión lista todavía sube `main`), se reinicia.
@@ -808,7 +765,7 @@ function Actualizar() {
     )
   // «Actualizando…» solo cuando de verdad empezó: tocaste Actualizar o Iridium se está reiniciando. Mientras la versión
   // nueva se prepara sola, el botón sigue ahí: tocarlo la pone apenas esté.
-  if (reiniciando)
+  if (reiniciando || entrada?.reiniciando)
     return (
       <span className="it actualizar-it">
         <span className="armando">
@@ -817,6 +774,17 @@ function Actualizar() {
         </span>
       </span>
     )
+  /** Qué espera para entrar sola (T-430). Si elegiste Esperar o ya no entró una vez, eso ya se dice. */
+  const espera = entrada && !alTerminar ? textoDeEntrada(entrada) : null
+  const esperaAdemas =
+    entrada && !alTerminar
+      ? textoDeEntrada({ ...entrada, faltan: entrada.faltan.filter((f) => f.que !== 'armado') })
+      : null
+  const motivoEspera = espera && (
+    <span className="motivo espera" title={espera.largo}>
+      {espera.corto}
+    </span>
+  )
   // Armar en segundo plano (R-183, como VS Code): mientras se prepara, la barra lo dice sin botón; Actualizar aparece
   // cuando solo falta reiniciar.
   if (estado.tipo === 'armando' && !pedido && solo)
@@ -830,6 +798,12 @@ function Actualizar() {
           Preparando la versión nueva
           <span className="t">{tiempoArmando(estado.desde, ahora) || 'recién empieza'}</span>
         </span>
+        {/* Con una ya lista, lo que además espera: que se prepara otra ya está dicho. */}
+        {esperaAdemas && (
+          <span className="motivo espera" title={esperaAdemas.largo}>
+            {esperaAdemas.corto}
+          </span>
+        )}
       </span>
     )
   if (estado.tipo === 'armando' && !pedido)
@@ -863,6 +837,7 @@ function Actualizar() {
           <Icono nombre="bajar" />
           Actualizar
         </button>
+        {motivoEspera}
       </span>
     )
   }
@@ -907,6 +882,7 @@ function Actualizar() {
       {estado.tipo === 'disponible' && version?.noEntro && !alTerminar && (
         <span className="motivo">la última vez no entró</span>
       )}
+      {!bloqueado && motivoEspera}
       {alTerminar && <span className="motivo">se reinicia cuando terminen las sesiones</span>}
     </span>
   )

@@ -1,0 +1,107 @@
+
+Running 4 tests using 1 worker
+
+(node:97320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  x  1 tests\e2e\e182-menos-trabajo.spec.ts:147:1 › un mensaje nuevo no vuelve a dibujar los de antes (T-417) (7.3s)
+(node:97500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  x  2 tests\e2e\e182-menos-trabajo.spec.ts:166:1 › un error al responder dice solo el motivo (T-418) (9.1s)
+(node:80148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  x  3 tests\e2e\e182-menos-trabajo.spec.ts:182:1 › con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419) (20.7s)
+(node:89332) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  x  4 tests\e2e\e182-menos-trabajo.spec.ts:205:1 › lo de otro proyecto no relee ni redibuja las preguntas; lo de este, una vez (T-420) (11.0s)
+
+
+  1) tests\e2e\e182-menos-trabajo.spec.ts:147:1 › un mensaje nuevo no vuelve a dibujar los de antes (T-417) 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 104
+
+      159 |   const d = await dibujos()
+      160 |   // Cada mensaje propio se dibuja una vez, y de la IA, solo el turno que está escribiendo.
+    > 161 |   expect(d.MensajePropio).toBe(1)
+          |                           ^
+      162 |   // Son unos diez pasos del turno nuevo; con los doce de antes en cada uno pasaban de cien.
+      163 |   expect(d.TurnoIa).toBeLessThan(25)
+      164 | })
+        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:161:27
+
+    Error Context: test-results\e182-menos-trabajo-un-mens-f6ee9-dibujar-los-de-antes-T-417-\error-context.md
+
+  2) tests\e2e\e182-menos-trabajo.spec.ts:166:1 › un error al responder dice solo el motivo (T-418) 
+
+    Error: expect(locator).not.toContainText(expected) failed
+
+    Locator: locator('.pregunta').first().locator('.recuadro.error')
+    Expected pattern: not /Error|remote/
+    Received string: "No se guardóError: Error invoking remote method 'pendientes:responder': Error: el disco está lleno. Lo que escribiste sigue aquí.Reintentar"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "not toContainText" locator('.pregunta').first().locator('.recuadro.error') with timeout 5000ms
+      - waiting for locator('.pregunta').first().locator('.recuadro.error')
+        14 × locator resolved to <div role="alert" class="recuadro error">…</div>
+           - unexpected value "No se guardóError: Error invoking remote method 'pendientes:responder': Error: el disco está lleno. Lo que escribiste sigue aquí.Reintentar"
+
+
+      177 |   await q.getByRole('button', { name: 'Enviar' }).click()
+      178 |   await expect(q.locator('.recuadro.error')).toContainText('el disco está lleno.')
+    > 179 |   await expect(q.locator('.recuadro.error')).not.toContainText(/Error|remote/)
+          |                                                  ^
+      180 | })
+      181 |
+      182 | test('con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419)', async () => {
+        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:179:50
+
+    Error Context: test-results\e182-menos-trabajo-un-erro-a72f7--dice-solo-el-motivo-T-418-\error-context.md
+
+  3) tests\e2e\e182-menos-trabajo.spec.ts:182:1 › con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419) 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    5
+
+      193 |   const tapado = (await veces())['git:proyecto'] ?? 0
+      194 |   expect(tapado).toBeGreaterThanOrEqual(1)
+    > 195 |   expect(tapado).toBeLessThanOrEqual(2)
+          |                  ^
+      196 |   await seccion('Git').click()
+      197 |   await expect(win.locator('.seccion-vista[data-seccion="git"]')).toContainText('leeme.txt')
+      198 |   await win.waitForTimeout(500)
+        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:195:18
+
+    Error Context: test-results\e182-menos-trabajo-con-Arc-ca986--consulta-para-todos-T-419-\error-context.md
+
+  4) tests\e2e\e182-menos-trabajo.spec.ts:205:1 › lo de otro proyecto no relee ni redibuja las preguntas; lo de este, una vez (T-420) 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+      213 |   await expect(win.locator('.pregunta')).toHaveCount(3)
+      214 |   await win.waitForTimeout(3500)
+    > 215 |   expect((await veces())['pendientes:proyecto'] ?? 0).toBe(0)
+          |                                                       ^
+      216 |   expect((await dibujos()).Pendiente ?? 0).toBe(0)
+      217 |   // Con algo escrito, una pregunta nueva de este proyecto entra sola y no toca lo escrito ni redibuja las otras.
+      218 |   const nota = win.locator('.pregunta[data-q="Q-1"] .nota-q')
+        at C:\Users\Lautaro\AppData\Roaming\Centro de Desarrollo\copias\centro-de-desarrollo-dd7127\pulido\tests\e2e\e182-menos-trabajo.spec.ts:215:55
+
+    Error Context: test-results\e182-menos-trabajo-lo-de-o-bbdac-s-lo-de-este-una-vez-T-420-\error-context.md
+
+  4 failed
+    tests\e2e\e182-menos-trabajo.spec.ts:147:1 › un mensaje nuevo no vuelve a dibujar los de antes (T-417) 
+    tests\e2e\e182-menos-trabajo.spec.ts:166:1 › un error al responder dice solo el motivo (T-418) ─
+    tests\e2e\e182-menos-trabajo.spec.ts:182:1 › con Archivos tapado, git va al ritmo de la barra; a la vista, una consulta para todos (T-419) 
+    tests\e2e\e182-menos-trabajo.spec.ts:205:1 › lo de otro proyecto no relee ni redibuja las preguntas; lo de este, una vez (T-420) 

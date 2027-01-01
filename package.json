@@ -21,6 +21,7 @@
     "claude": "node --experimental-strip-types tools/claude.ts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "velocidad": "vitest run --mode velocidad",
     "cobertura": "vitest run --coverage",
     "e2e": "electron-vite build && node extension/armar.mjs && node tools/armar-plugins.mjs && node tools/armar-tienda.mjs && playwright test",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.extension.json",

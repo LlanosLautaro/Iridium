@@ -140,6 +140,28 @@ describe('qué merece un aviso', () => {
     expect(avisosCelular({ ...base, lista: l, preguntas })).toEqual([])
   })
 
+  it('los encargos que frena la papelera de la PC, y otra vez cuando la PC lo recuerda (T-429)', () => {
+    const p = { proyecto: ALFA, titulo: 'La papelera frena 2', texto: 'Están frenados.', cuando: AHORA }
+    const de = (cuando: number) => avisosCelular({ ...base, papelera: [{ ...p, cuando }] })
+    expect(de(AHORA)).toEqual([
+      {
+        id: `papelera:${idDeProyecto(ALFA)}:${AHORA}`,
+        tipo: 'pregunta',
+        titulo: 'Alfa te espera en la PC',
+        texto: 'La papelera frena 2. Están frenados.',
+        abre: { tipo: 'proyecto', proyecto: idDeProyecto(ALFA) },
+      },
+    ])
+    expect(de(AHORA + 1)[0]?.id).not.toBe(de(AHORA)[0]?.id)
+    expect(avisosCelular({ ...base, papelera: [{ ...p, proyecto: 'C:\\Otra' }] })).toEqual([])
+    // Dos frenos avisados a la vez no se pisan (E-185).
+    const juntos = avisosCelular({
+      ...base,
+      papelera: [p, { ...p, freno: 'proyecto' }, { ...p, freno: 'rama' }],
+    })
+    expect(new Set(juntos.map((x) => x.id)).size).toBe(3)
+  })
+
   it('un paso del avance solo que terminó (con las preguntas que dejó) o se cortó en el último día; tocarlo abre el proyecto', () => {
     const renglones = [
       renglon(AHORA - 60_000, { preguntas: 2 }),

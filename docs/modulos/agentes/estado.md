@@ -19,6 +19,8 @@
 | 9. Lanzamiento | descartado (D-410) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-31, T-446 hecha (D-480):** el evaluador vuelve a mirar una corrección solo si pasa de 20 líneas de código, si ninguna prueba automática la cubre o si cambió datos o fuentes. Falta medir qué deja pasar, en los diez informes siguientes (`medicion.md` › La segunda vuelta, cuando hace falta). No te pide ninguna prueba.
+**2026-12-31, T-432 hecha:** los guiones y las pruebas que abren Iridium cierran siempre lo que abrieron, y cada guion tiene un tope de tiempo. No te pide ninguna prueba.
 **2026-12-31, T-408 hecha (D-462):** unas pruebas que pasan 20 minutos sin escribir nada se cortan solas, el turno pasa al que sigue y te llega un aviso. Si se cuelgan otra vez, ese encargo queda frenado. El motor de un juego nunca se corta, solo se avisa. No te pide ninguna prueba.
 **2026-12-24, cerrado (tu Q-571, D-410):** el evaluador sigue como está, sin lentes. Lo que quedaba por construir (las lentes, sus críticas a la vista, calibrarlo) se descarta. Cada informe sigue anotando su gasto, por si hay que volver a medir.
 **2026-12-24, la segunda medición (`medicion.md`):** de tus 18 pruebas nuevas falló 1, ninguna escapada; el evaluador encontró algo en 30 de 48 iteraciones, pero su costo subió de un quinto a la mitad de la iteración. Ninguna falla tuya pide las lentes. Lo decides en Q-571.
@@ -42,6 +44,11 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - [-] La lista de UI/UX, apoyada en el design system y en las referencias de Diseño
 - [-] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista
 - [ ] El teléfono emulado para probar las apps de Android de tus otros proyectos (T-323, mediano, sola)
+- [x] Que los guiones y las pruebas que abren Iridium lo cierren siempre y tengan un tope de tiempo (T-432, mediano, sola)
+- [ ] Que la IA resuma su conversación antes de llamar al evaluador, y no a mitad del trabajo (T-444, chico, sola)
+- [x] Que la segunda vuelta del evaluador sea solo cuando hace falta (T-446, D-480, chico, sola)
+- [ ] Que un frente arranque solo con las skills y los conectores de su trabajo (T-445, mediano, sola)
+- [ ] Medir a Sonnet, ajustando cuánto razona, como evaluador de los encargos chicos (T-447, mediano, depende; después de medir T-444 y T-446)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -53,6 +60,14 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 |---|---|---|
 
 ## Log de iteraciones
+- **2026-12-31 — T-446, la segunda vuelta cuando hace falta (E-191).** La regla, en `referencias/evaluador.md` › Si algo falló, con su novedad del framework. En el informe, lo que se cerró sin segunda vuelta va `[x]` con `arreglado: …; lo cubre` y su prueba, o `arreglado sin código: …`; lo lee `core/comprobado.ts` (`leerArreglo`) y el control marca el que no nombra la prueba. Una nota que habla de una vuelta no cuenta como esta forma: así los informes de antes siguen sin avisos. El control no puede saber cuántas líneas tocó la corrección ni si la prueba fallaba antes: eso lo mira la medición. Sin evaluador aparte, como decía el encargo. Pruebas en `tests/t262-comprobado.test.ts`.
+- **2026-12-31 — T-432, los guiones que abren Iridium terminan siempre (E-177).** Criterios, los del encargo:
+  1. Ningún `electron.launch` ni `chromium.launch` de `tools/`, `docs/evidencia/` y `tests/e2e` queda sin anotar antes de la primera espera, con la cuenta de cuántos se miraron.
+  2. Un guion y una prueba de Playwright a los que les falla la espera después de lanzar la segunda app no dejan ningún proceso suyo vivo, y otro Iridium que no es suyo sigue abierto.
+  3. Un guion con el tope acortado se corta, dice en qué paso estaba y sale con error.
+  4. Las pruebas de `tests/e2e` que se cambiaron siguen pasando.
+
+  **Cómo quedó:** `electron` y `chromium` salen de `tools/abiertas.ts`, que anota lo que abre apenas se lanza; el tope, los pasos y el cierre son de `tools/guion.ts`, y cómo se usan está en `docs/herramientas-ia.md`. `tests/t432-guiones-terminan.test.ts` marca al que abra una app por otro lado: ya encontró tres pruebas nuevas que llegaron de `dev` (T-430, T-431 y T-433). El evaluador (`evidencia/T-432.md`) contó 220 lanzamientos en 209 archivos. Los 15 navegadores de `tests/e2e` (`*-movil`, `r1-revision` y `r2-revision`) quedan en una variable que su `afterAll` cierra, y el control lo mira. `i5-git` sigue fallando en «Git se sincroniza solo»: ya fallaba antes (T-153). Lo que quedó anotado: T-451.
 - **2026-12-30 — T-408, una corrida colgada se corta sola (E-170).** Criterios, escritos antes de construir (con programas falsos y tiempos cortos):
   1. Un programa colgado que dejó un hijo gastando procesador, con el padre del medio ya muerto, se corta entero, y otro igual que no es suyo sigue vivo.
   2. Al cortarlo, el turno de las pruebas pasa al que sigue, el encargo recibe qué pasó con el final de lo que escribió, y al usuario le llega un aviso.
@@ -71,5 +86,5 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - **2026-12-13 — El gasto del evaluador.** El informe (`docs/evidencia/<ID>.md`) lleva `**Gasto:** 52 mil tokens en 9 min`, una pasada por « · », o `sin medir` y por qué; lo escribe la IA que abrió al evaluador con lo que dice el resultado del subagente (`referencias/evaluador.md`). Iridium lo lee (`core/comprobado.ts`, `leerGasto`: las pasadas y la suma) y el control marca uno que no se entiende y, en un proyecto al día con la novedad «El informe del evaluador anota cuánto gastó», uno que falta. PR-I4 y PR-I5 quedaron `sin medir`. Sin nada para ver en la app: no pasó por el evaluador. Pruebas en `tests/t262-comprobado.test.ts`.
 
 ## Próximo paso
-El teléfono emulado para las otras apps (T-323). Lo demás: Nada por hacer: el evaluador sigue como está (D-410). Si su costo vuelve a subir, medirlo otra vez con sus informes.
+Lo que queda en la ruta: T-444, que baja lo que cuesta el evaluador; T-445; y el teléfono emulado para las otras apps (T-323). T-447 espera a que se midan T-444 y T-446: la de T-446, con diez informes que tengan un `arreglado` (`medicion.md` › La segunda vuelta, cuando hace falta).
 **Leer antes:** `medicion.md` › La segunda medición (2026-12-24).

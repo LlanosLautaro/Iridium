@@ -3,7 +3,8 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron as electron, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const TRABAJO = `# Trabajo
 
@@ -21,6 +22,8 @@ Un paso por frente, con flechas entre ellos.
 ## T-3 — Dictado
 Estado: nueva · Idea: usuario · Fecha: 2026-11-05
 `
+
+test.afterEach(cerrarAbiertas)
 
 test('comentar una idea sin abrir una conversación (R-218)', async () => {
   const raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
@@ -94,7 +97,7 @@ test('comentar una idea sin abrir una conversación (R-218)', async () => {
     await expect(ideas.locator('.idp-nota')).toContainText('Dictado')
     await expect(ideas.locator('.idp-nota')).not.toContainText('micrófono')
   } finally {
-    await app.close()
+    await cerrarAbiertas()
     await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }

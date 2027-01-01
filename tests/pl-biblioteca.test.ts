@@ -1,7 +1,6 @@
-// Frente Biblioteca (D-216, D-228, D-429, PL-I3, PL-I23): las entradas que viajan con la app (`recursos/biblioteca`), una
-// por tema, y la skill `biblioteca`, que es la puerta. Cada entrada dice su línea del índice, su clase, para qué
-// proyectos vale, cuándo se aplica, su fuente y cuándo se revisó; el framework la nombra donde se usa. El control lo
-// marca (D-086).
+// Frente Biblioteca (D-216, D-228, D-429, PL-I3, PL-I23): cómo es una entrada, qué se marca, el índice, la búsqueda y la
+// skill `biblioteca`, que es la puerta. Las entradas de verdad no están en el repositorio (T-372): acá se usa una biblioteca
+// de muestra, y lo que se le pide a su contenido se mira al guardar y al publicar.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -10,21 +9,22 @@ import {
   leerEntrada,
   ORDEN_DE_ENTRADAS,
   problemaDePara,
+  RUTA_DE_ENTRADA,
   revisarBiblioteca,
 } from '../src/main/core/biblioteca'
-import { correrControl } from '../src/main/core/control'
+import { problemasDeCatalogo, TOKENS_DE_ESTILO } from '../src/main/core/biblioteca-catalogo'
 import {
   buscarEntradas,
   type ContextoMcp,
   type EntradaParaIa,
   puedenFaltar,
   responderMensaje,
-  valePara,
 } from '../src/main/core/mcp-iridium'
+import { CSS_ESCENA, CSS_PANTALLA, CSS_TARJETA } from '../src/renderer/secciones/biblioteca/escenas'
 
 const SKILLS = join('recursos', 'plugins', 'iridium', 'skills')
 const MARCO = join(SKILLS, 'iridium')
-const BIBLIOTECA = join('recursos', 'biblioteca')
+const BIBLIOTECA = join('tests', 'muestras', 'biblioteca')
 
 function mds(dir: string): string[] {
   return readdirSync(dir).flatMap((a) => {
@@ -50,9 +50,6 @@ const archivosReales = todos(BIBLIOTECA)
   .filter((r) => !r.endsWith('.md'))
   .map((r) => relative(BIBLIOTECA, r).replace(/\\/g, '/'))
 const leer = (ruta: string) => readFileSync(join(BIBLIOTECA, ruta), 'utf8')
-/** Las que entraron con `biblioteca_guardar` después del primer Publicar: tienen su lugar en el orden y no están acá (D-451). */
-const SOLO_EN_LA_CARPETA = ['juegos/mundos-arruinados.md', 'juegos/movilidad-primera-persona.md', 'juegos/velocidad-de-disparo.md']
-
 const buena = (clase = 'guía', extra = '') =>
   [
     '# Una entrada',
@@ -89,11 +86,9 @@ describe('la biblioteca de Iridium', () => {
     expect(readdirSync(join(SKILLS, 'biblioteca'))).toEqual(['SKILL.md'])
   })
 
-  it('el índice se arma con el Resumen de cada una, en un orden que nombra solo entradas que están', () => {
+  it('el índice se arma con el Resumen de cada una, en un orden sin repetidas', () => {
     for (const e of entradasReales) expect(leerEntrada(e.texto).resumen, e.ruta).toMatch(/\S{3}/)
-    const rutas = entradasReales.map((e) => e.ruta)
-    for (const r of SOLO_EN_LA_CARPETA) expect(rutas).not.toContain(r)
-    for (const r of ORDEN_DE_ENTRADAS) expect([...rutas, ...SOLO_EN_LA_CARPETA]).toContain(r)
+    for (const r of ORDEN_DE_ENTRADAS) expect(r).toMatch(RUTA_DE_ENTRADA)
     expect(new Set(ORDEN_DE_ENTRADAS).size).toBe(ORDEN_DE_ENTRADAS.length)
     const mezcladas = ['juegos/zeta.md', 'varios/x.md', 'juegos/motor.md', 'recetas/b.md', 'juegos/alfa.md']
     expect(enOrden(mezcladas.map((ruta) => ({ ruta }))).map((e) => e.ruta)).toEqual([
@@ -105,37 +100,14 @@ describe('la biblioteca de Iridium', () => {
     ])
   })
 
-  it('trae las recetas, las guías de diseño, la parte de juegos y dónde buscar, sin nada mal escrito', () => {
-    // Las que cita el código o el framework; la biblioteca crece sin tocar esta lista (T-377).
-    const base = [
-      'diseno/direccion.md',
-      'diseno/estilos.md',
-      'diseno/movimiento.md',
-      'diseno/repaso-de-maquetas.md',
-      'fuentes/donde-buscar.md',
-      'juegos/arte.md',
-      'juegos/borrador-jugable.md',
-      'juegos/esqueletos-y-animaciones.md',
-      'juegos/fluidez-y-guardado.md',
-      'juegos/generar-mundos.md',
-      'juegos/historia-y-personajes.md',
-      'juegos/impacto-de-balas-y-golpes.md',
-      'juegos/manos-y-armas.md',
-      'juegos/mapas.md',
-      'juegos/motor.md',
-      'juegos/mundo.md',
-      'juegos/mundos.md',
-      'juegos/pruebas-de-un-juego.md',
-      'juegos/sonido-y-tension.md',
-      'juegos/sonidos-realistas.md',
-      'recetas/actualizacion-en-esta-pc.md',
-      'recetas/actualizacion-sola.md',
-      'recetas/apk-al-celular.md',
-      'recetas/pruebas-sin-ventanas.md',
-    ]
-    expect(entradasReales.map((e) => e.ruta)).toEqual(expect.arrayContaining(base))
+  it('una biblioteca bien escrita, con sus catálogos y su programa, no tiene avisos', () => {
     const conTexto = archivosReales.map((ruta) => ({ ruta, texto: leer(ruta) }))
+    expect(conTexto.length).toBeGreaterThan(10)
     expect(revisarBiblioteca(entradasReales, conTexto)).toEqual([])
+  })
+
+  it('las entradas no están en el repositorio: el original es la carpeta Biblioteca (T-372)', () => {
+    expect(existsSync(join('recursos', 'biblioteca'))).toBe(false)
   })
 
   it('un archivo de una entrada va en la carpeta con su nombre y la entrada lo nombra (D-370)', () => {
@@ -169,187 +141,86 @@ describe('la biblioteca de Iridium', () => {
     expect(con(':root {\n  --fondo: #001;\n').join()).toContain('una llave sin cerrar')
   })
 
-  it('el catálogo de estilos trae los cuatro de la primera tanda, con las mismas variables y su uso (D-369)', () => {
-    const estilos = ['negro-de-instrumento', 'vidrio-esmerilado', 'papel-y-tinta', 'consola-de-pelicula']
-    expect(archivosReales.filter((a) => a.startsWith('diseno/estilos/')).sort()).toEqual(
-      estilos.map((e) => `diseno/estilos/${e}.css`).sort(),
+  it('a un estilo se le piden sus tokens con su uso y que se lea (D-369)', () => {
+    const estilos = archivosReales.filter((a) => a.startsWith('diseno/estilos/'))
+    expect(estilos).toHaveLength(4)
+    for (const a of estilos) expect(problemasDeCatalogo(a, leer(a)), a).toEqual([])
+    const ruta = 'diseno/estilos/papel-y-tinta.css'
+    const con = (antes: string | RegExp, despues: string) => {
+      const t = leer(ruta).replace(antes, despues)
+      expect(t).not.toBe(leer(ruta))
+      return problemasDeCatalogo(ruta, t).join(' · ')
+    }
+    // Los mismos finales de línea que deja el Bloc de notas no cuentan.
+    expect(problemasDeCatalogo(ruta, `\uFEFF${leer(ruta).replaceAll('\n', '\r\n')}`)).toEqual([])
+    expect(con(/^\/\*.*\n/, '')).toContain('empieza con su nombre y su frase')
+    expect(con(/^ *--dur-pulso:.*\n/m, '')).toBe('le faltan tokens que usa su muestra: --dur-pulso')
+    expect(con(/(--hover: #ebe4d6;).*/, '$1')).toContain(
+      'su uso en un comentario al final de su renglón: falta en --hover',
     )
-    const variables = (t: string) => [...t.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1])
-    const negro = leer('diseno/estilos/negro-de-instrumento.css')
-    for (const e of estilos) {
-      const t = leer(`diseno/estilos/${e}.css`)
-      // Como una dirección: la frase en la primera línea y cada variable con su uso.
-      expect(t, e).toMatch(/^\/\* \S.*\*\/\r?\n:root \{/)
-      expect(variables(t), e).toEqual(variables(negro))
-      for (const l of t.split(/\r?\n/).filter((x) => /^\s*--/.test(x)))
-        expect(l, `${e}: ${l}`).toMatch(/;\s*\/\* \S.*\*\/$/)
-    }
-    expect(variables(negro)).toEqual(
-      expect.arrayContaining(['--acento', '--dur-pulso', '--dur-vuelta', '--sale']),
+    expect(con('--texto-3: #6b6457', '--texto-3: #a59d8f')).toBe(
+      'no se lee bien (el contraste tiene que dar 4.5 o más): `--texto-3` sobre `--fondo`, `--texto-3` sobre `--superficie`',
     )
-  })
-
-  it('cada estilo pasa AA con su texto sobre su fondo y su superficie, y con la letra del principal', () => {
-    const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
-    const color = (t: string, v: string) => new RegExp(`${v}:\\s*([^;]+);`).exec(t)?.[1]?.trim() ?? ''
-    const rgba = (c: string, base: number[]) => {
-      const m = /rgba\(([^)]+)\)/.exec(c)
-      if (!m) return hex(c)
-      const [r = 0, g = 0, b = 0, a = 1] = (m[1] ?? '').split(',').map(Number)
-      return [r, g, b].map((x, i) => x * a + (base[i] ?? 0) * (1 - a))
-    }
-    const lum = (rgb: number[]) => {
-      const [r = 0, g = 0, b = 0] = rgb.map((v) => {
-        const x = v / 255
-        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4
-      })
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b
-    }
-    const contraste = (a: number[], b: number[]) => {
-      const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
-      return ((x ?? 0) + 0.05) / ((y ?? 0) + 0.05)
-    }
-    for (const a of archivosReales.filter((x) => x.startsWith('diseno/estilos/'))) {
-      const t = leer(a)
-      const fondo = hex(color(t, '--fondo'))
-      // El vidrio, además, sobre la mancha más clara de su fondo.
-      const fondos = [
-        fondo,
-        ...[...color(t, '--fondo-imagen').matchAll(/#[0-9a-f]{6}/gi)].map((m) => hex(m[0])),
-      ]
-      for (const base of fondos) {
-        const superficie = rgba(color(t, '--superficie'), base)
-        for (const v of ['--texto', '--texto-2', '--texto-3', '--error']) {
-          expect(contraste(hex(color(t, v)), base), `${a} ${v} sobre el fondo`).toBeGreaterThanOrEqual(4.5)
-          expect(
-            contraste(hex(color(t, v)), superficie),
-            `${a} ${v} sobre la superficie`,
-          ).toBeGreaterThanOrEqual(4.5)
-        }
-      }
+    expect(con('--sobre-principal: #fbf8f1', '--sobre-principal: #9c5b42')).toContain(
+      '`--sobre-principal` sobre `--principal`',
+    )
+    // Un color que no se sabe calcular no entra callado: se pide de otra forma (E-184).
+    for (const c of ['hsl(40, 8%, 80%)', 'lightgray', 'oklch(0.8 0.02 80)', 'var(--borde)'])
+      expect(con('--texto-3: #6b6457', `--texto-3: ${c}`), c).toBe(
+        'el contraste no se puede calcular: escribe el color como `#rrggbb` o `rgba(…)` en --texto-3',
+      )
+    for (const c of ['#6b645740', '#6b64', 'rgba(107, 100, 87, 0.25)'])
+      expect(con('--texto-3: #6b6457', `--texto-3: ${c}`), c).toContain('no se lee bien')
+    for (const c of ['white', 'hsl(0, 0%, 91%)', 'color-mix(in srgb, #ffffff 90%, #000000)'])
       expect(
-        contraste(hex(color(t, '--sobre-principal')), hex(color(t, '--principal'))),
-        a,
-      ).toBeGreaterThanOrEqual(4.5)
-    }
+        con(/--fondo-imagen: [^;]*;/, `--fondo-imagen: linear-gradient(${c}, transparent);`),
+        c,
+      ).toContain('en --fondo-imagen')
+    // El vidrio se mira también sobre la mancha más clara de su fondo.
+    const vidrio = 'diseno/estilos/vidrio-esmerilado.css'
+    const claro = leer(vidrio).replace(/(--fondo-imagen:[^;]*?)#[\da-f]{6}/i, '$1#e8e8e8')
+    expect(claro).not.toBe(leer(vidrio))
+    expect(problemasDeCatalogo(vidrio, claro).join()).toContain('no se lee bien')
   })
 
-  it('el catálogo de movimiento trae los seis, cada uno con su ficha, sin colores escritos y con su versión quieta', () => {
-    const seis = [
-      'pulso',
-      'brillo',
-      'luz-que-cruza',
-      'entrada-escalonada',
-      'barrido-de-radar',
-      'datos-que-corren',
-    ]
-    expect(archivosReales.filter((a) => a.startsWith('diseno/movimiento/')).sort()).toEqual(
-      seis.map((m) => `diseno/movimiento/${m}.css`).sort(),
+  it('a un movimiento, su ficha, su versión quieta y nada escrito fuera de los tokens (D-369)', () => {
+    const todos = archivosReales.filter((a) => a.startsWith('diseno/movimiento/'))
+    expect(todos).toHaveLength(6)
+    for (const a of todos) expect(problemasDeCatalogo(a, leer(a)), a).toEqual([])
+    const ruta = 'diseno/movimiento/pulso.css'
+    const con = (antes: string | RegExp, despues: string) =>
+      problemasDeCatalogo(ruta, leer(ruta).replace(antes, despues)).join(' · ')
+    expect(con('MV-1 · ', '')).toContain('empieza con su ficha')
+    expect(con('Para qué:', 'Sirve:')).toBe('a su ficha le falta `Para qué:`')
+    expect(con('latiendo, quieta', 'latiendo')).toContain('va también `quieta`')
+    expect(con('(prefers-reduced-motion: reduce)', '(min-width: 1px)')).toContain(
+      'le falta su versión quieta',
     )
-    for (const m of seis) {
-      const t = leer(`diseno/movimiento/${m}.css`)
-      expect(t, m).toMatch(/^\/\* MV-\d+ · \S/)
-      for (const campo of ['Grupo:', 'Para qué:', 'Estados:']) expect(t, m).toContain(campo)
-      expect(t, m).toMatch(/Estados:.*quieta/)
-      expect(t, m).toContain('@media (prefers-reduced-motion: reduce)')
-      // Como en piezas.css: los colores y las duraciones salen de los tokens.
-      expect(t, m).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i)
-      expect(t, m).not.toMatch(/\b\d+m?s\b/)
+    expect(con('var(--acento);', '#ff0000;')).toContain('un color escrito')
+    expect(con('var(--acento);', 'hsl(0, 100%, 50%);')).toContain('un color escrito')
+    expect(con('var(--dur-pulso)', '2s')).toContain('una duración escrita')
+    // Los archivos de otras entradas no son de estos catálogos.
+    expect(problemasDeCatalogo('juegos/interfaz/menu.css', ':root { --a: 1 }')).toEqual([])
+  })
+
+  it('los tokens que se piden son los que traen todos los estilos, y alcanzan para lo que los muestra', () => {
+    const muestras = CSS_TARJETA + CSS_PANTALLA + CSS_ESCENA
+    const movimientos = archivosReales
+      .filter((a) => a.startsWith('diseno/movimiento/'))
+      .map(leer)
+      .join('\n')
+    const usados = [...(muestras + movimientos).matchAll(/var\((--[\w-]+)\)/g)].map((m) => m[1] ?? '')
+    expect([...new Set(usados)].filter((t) => !TOKENS_DE_ESTILO.includes(t))).toEqual([])
+    // Los mismos en cada estilo: sin las letras, la muestra pierde las suyas sin aviso (E-184).
+    for (const a of archivosReales.filter((x) => x.startsWith('diseno/estilos/'))) {
+      const suyos = [...leer(a).matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1])
+      expect(suyos.sort(), a).toEqual([...TOKENS_DE_ESTILO].sort())
+      for (const t of ['--ui', '--titulos', '--mono', '--hover'])
+        expect(
+          problemasDeCatalogo(a, leer(a).replace(new RegExp(`^\\s*${t}:.*\n`, 'm'), '')).join(),
+          t,
+        ).toContain(`le faltan tokens que usa su muestra: ${t}`)
     }
-  })
-
-  it('las recetas siguen diciendo cuándo se aplican y cómo se prueban', () => {
-    for (const e of entradasReales.filter((x) => x.ruta.startsWith('recetas/'))) {
-      expect(leerEntrada(e.texto).clase).toBe('receta')
-      expect(e.texto).toContain('## Cómo se prueba')
-    }
-  })
-
-  it('el repaso de las maquetas se mudó entero, con su fuente y su licencia', () => {
-    const repaso = entradasReales.find((e) => e.ruta === 'diseno/repaso-de-maquetas.md')?.texto ?? ''
-    for (const parte of [
-      'Lo que sobra',
-      'El ruido',
-      'Los textos',
-      'La letra',
-      'Los espacios',
-      'El piso',
-      'El movimiento',
-      'Lo que no va',
-    ])
-      expect(repaso).toContain(`- **${parte}:**`)
-    expect(leerEntrada(repaso).fuente).toMatch(/impeccable.*licencia Apache 2\.0/)
-  })
-
-  // D-369: las guías de diseño, primera tanda. Que no se pierda lo que se sumó al mejorarlas.
-  it('la guía de dirección pide alejarse de lo de siempre, a distancias distintas y con las tres preguntas', () => {
-    const dir = entradasReales.find((e) => e.ruta === 'diseno/direccion.md')?.texto ?? ''
-    expect(leerEntrada(dir).clase).toBe('guía')
-    for (const titulo of [
-      '## Antes de proponer',
-      '## Las dos o tres direcciones',
-      '## Las tres preguntas antes de mostrar',
-    ])
-      expect(dir).toContain(titulo)
-    expect(dir).toMatch(/Nombrá lo de siempre/)
-    expect(dir).toMatch(/cerca de lo habitual.*en el borde.*audaz/)
-    expect(leerEntrada(dir).fuente).toMatch(/licencia MIT.*licencia Apache 2\.0/)
-  })
-
-  it('el repaso mide el contraste en los tokens, arregla en el sistema y pide menos movimiento', () => {
-    const repaso = entradasReales.find((e) => e.ruta === 'diseno/repaso-de-maquetas.md')?.texto ?? ''
-    expect(repaso).toMatch(/al escribir `tokens\.css`/)
-    expect(repaso).toContain('concéntricas')
-    expect(repaso).toContain('Se arregla en el sistema, no en la pantalla')
-    expect(repaso).toContain('prefers-reduced-motion')
-    expect(repaso).toContain('tres veces por segundo')
-  })
-
-  // T-149, D-399: la parte de juegos; T-364 le sumó los mapas y los esqueletos; T-370, los sonidos realistas; T-371, los impactos; T-361, las manos y las armas, y generar mundos.
-  it('las entradas de juegos son solo para juegos y se citan entre ellas sin rutas rotas', () => {
-    const juegos = entradasReales.filter((e) => e.ruta.startsWith('juegos/'))
-    expect(juegos.length).toBeGreaterThanOrEqual(15)
-    const rutas = new Set(entradasReales.map((e) => e.ruta))
-    for (const e of juegos) {
-      expect(leerEntrada(e.texto).para, e.ruta).toMatch(/^juego · /)
-      for (const m of e.texto.matchAll(/`((?:recetas|diseno|desarrollo|juegos|fuentes)\/[\w-]+\.md)`/g))
-        expect(rutas.has(m[1] ?? ''), `${e.ruta} cita ${m[1]}`).toBe(true)
-    }
-  })
-
-  it('en un proyecto de tipo juego, el conector encuentra cada tema en su entrada', () => {
-    const entradas = entradasReales.map((e) => {
-      const { titulo, clase, para, seAplica, resumen } = leerEntrada(e.texto)
-      return { ruta: e.ruta, titulo: titulo ?? '', clase, para, seAplica, resumen, texto: e.texto }
-    })
-    const primera = (texto: string) =>
-      buscarEntradas(
-        entradas.filter((e) => valePara(e.para, 'juego')),
-        texto,
-      ).map((e) => e.ruta)
-    expect(primera('motor')).toContain('juegos/motor.md')
-    expect(primera('historia')[0]).toBe('juegos/historia-y-personajes.md')
-    expect(primera('mundo')).toContain('juegos/mundo.md')
-    expect(primera('mapa')).toContain('juegos/mapas.md')
-    expect(primera('esqueleto')[0]).toBe('juegos/esqueletos-y-animaciones.md')
-    expect(primera('animaciones')).toContain('juegos/esqueletos-y-animaciones.md')
-    expect(primera('sonido')).toContain('juegos/sonido-y-tension.md')
-    expect(primera('sonidos realistas')[0]).toBe('juegos/sonidos-realistas.md')
-    expect(primera('disparo')).toContain('juegos/sonidos-realistas.md')
-    expect(primera('balas')[0]).toBe('juegos/impacto-de-balas-y-golpes.md')
-    expect(primera('golpes')).toContain('juegos/impacto-de-balas-y-golpes.md')
-    expect(primera('manos')[0]).toBe('juegos/manos-y-armas.md')
-    expect(primera('recargar')).toContain('juegos/manos-y-armas.md')
-    expect(primera('apuntar')).toContain('juegos/manos-y-armas.md')
-    expect(primera('ríos')[0]).toBe('juegos/generar-mundos.md')
-    expect(primera('época')).toContain('juegos/generar-mundos.md')
-    expect(primera('bosques')).toContain('juegos/generar-mundos.md')
-    expect(primera('árboles')[0]).toBe('juegos/arte.md')
-    expect(primera('guardar')).toContain('juegos/fluidez-y-guardado.md')
-    expect(primera('pruebas')).toContain('juegos/pruebas-de-un-juego.md')
-    expect(primera('rios')).toEqual(primera('ríos'))
-    for (const e of entradas.filter((x) => x.ruta.startsWith('juegos/')))
-      expect(valePara(e.para, 'app'), e.ruta).toBe(false)
   })
 
   describe('la búsqueda con casi todas las palabras (T-380)', () => {
@@ -430,11 +301,11 @@ describe('la biblioteca de Iridium', () => {
       expect(solas).toMatch(/NO vale para este tipo/)
     })
 
-    it('con la Biblioteca de verdad: «sonido» en una app no muestra juegos; en un juego, sí', async () => {
+    it('«sonido» en una app no muestra juegos; en un juego, sí', async () => {
       const app = await rutas(reales, 'sonido', 'app')
       expect(app.length).toBeGreaterThan(0)
       expect(app.filter((r) => r?.startsWith('juegos/'))).toEqual([])
-      expect((await rutas(reales, 'sonido', 'juego'))[0]).toBe('juegos/sonido.md')
+      expect(await rutas(reales, 'sonido', 'juego')).toContain('juegos/sonido.md')
     })
 
     it('sin texto sale el índice entero, y una palabra sola sigue exacta', async () => {
@@ -443,52 +314,6 @@ describe('la biblioteca de Iridium', () => {
       for (const q of ['ueba', 'torio', 'zzzz'])
         expect(await buscar(reales, q, 'app'), q).toMatch(/^La biblioteca no tiene entradas sobre/)
     })
-  })
-
-  it('la guía de sonidos trae su medidor, que corre en la PC y se pide por su ruta (T-370)', () => {
-    const medidor = 'juegos/sonidos-realistas/medir.py'
-    expect(archivosReales).toContain(medidor)
-    const guia = leer('juegos/sonidos-realistas.md')
-    // Las órdenes que promete la guía son las que tiene el medidor.
-    for (const orden of ['medir', 'pagina', 'mezcla']) {
-      expect(guia).toMatch(new RegExp(`^\\| \`${orden} `, 'm'))
-      expect(leer(medidor)).toContain(`"${orden}": orden_${orden}`)
-    }
-    // La página que arma no pide nada a internet.
-    expect(leer(medidor)).not.toMatch(/https?:\/\//)
-  })
-
-  it('la guía del impacto trae su medidor de cuadros, con las órdenes que promete (T-371)', () => {
-    const medidor = 'juegos/impacto-de-balas-y-golpes/cuadros.py'
-    expect(archivosReales).toContain(medidor)
-    const guia = leer('juegos/impacto-de-balas-y-golpes.md')
-    for (const orden of ['tira', 'tiempos', 'destellos']) {
-      expect(guia).toMatch(new RegExp(`^\\| \`${orden} VIDEO`, 'm'))
-      expect(leer(medidor)).toContain(`"${orden}": orden_${orden}`)
-    }
-    // Lo que ya está en otra guía se cita, no se repite.
-    expect(guia).toContain('juegos/sonidos-realistas.md')
-    expect(guia).toContain('juegos/sonido-y-tension.md')
-  })
-
-  it('la guía de generar mundos trae su herramienta, con las órdenes que promete (T-361)', () => {
-    const herramienta = 'juegos/generar-mundos/relieve.py'
-    expect(archivosReales).toContain(herramienta)
-    const guia = leer('juegos/generar-mundos.md')
-    for (const orden of ['crear', 'medir', 'mirar', 'camino']) {
-      expect(guia).toMatch(new RegExp(`^\\| \`${orden} `, 'm'))
-      expect(leer(herramienta)).toContain(`"${orden}": orden_${orden}`)
-    }
-    // Lo que ya está en otra guía se cita, no se repite.
-    expect(guia).toContain('juegos/mapas.md')
-    expect(guia).toContain('juegos/mundo.md')
-  })
-
-  it('dónde buscar tiene diseño, con lo de la nube marcado', () => {
-    const fuentes = entradasReales.find((e) => e.ruta === 'fuentes/donde-buscar.md')?.texto ?? ''
-    const diseno = fuentes.split('## Diseño')[1]?.split(/\r?\n## /)[0] ?? ''
-    expect(diseno).toContain('designsystemgallery.com')
-    expect(diseno).toContain('(nube)')
   })
 })
 
@@ -567,27 +392,9 @@ describe('el control de la biblioteca', () => {
     ])
     expect(textos([])).toEqual([])
   })
-
-  it('corre en el control, con la ruta del repo, solo donde está la biblioteca', () => {
-    const base = { estados: [], trabajo: null, respuestas: new Map(), documentos: [], frentes: [] }
-    expect(correrControl(base).filter((a) => a.regla === 'biblioteca')).toEqual([])
-    const rota = { ruta: 'diseno/una.md', texto: buena().replace(/^# .*/, 'Sin título') }
-    const avisos = correrControl({ ...base, biblioteca: { entradas: [rota] } }).filter(
-      (a) => a.regla === 'biblioteca',
-    )
-    expect(avisos).toEqual([
-      {
-        regla: 'biblioteca',
-        archivo: 'recursos/biblioteca/diseno/una.md',
-        linea: 1,
-        texto: 'la entrada empieza con su título: `# …`',
-      },
-    ])
-  })
 })
 
 describe('el framework apunta a la biblioteca', () => {
-  const esTema = (ruta: string) => leerEntrada(readFileSync(ruta, 'utf8')).clase === 'tema'
   const skill = readFileSync(join(MARCO, 'SKILL.md'), 'utf8')
 
   it('SKILL.md › La biblioteca dice cuándo mirarla y ya no lista las recetas', () => {
@@ -596,13 +403,10 @@ describe('el framework apunta a la biblioteca', () => {
     expect(existsSync(join(MARCO, 'recetas'))).toBe(false)
   })
 
-  it('un juego va a la parte Juegos de la biblioteca desde su método, que nombra todas sus entradas (T-149, D-403)', () => {
+  it('un juego va a la parte Juegos de la biblioteca desde su método (T-149, D-403)', () => {
     const seccion = readFileSync(join(MARCO, 'referencias', 'juego.md'), 'utf8')
-    const entradas = mds(join(BIBLIOTECA, 'juegos'))
-    expect(entradas.length).toBeGreaterThanOrEqual(15)
     // Las páginas generales no se nombran una por una: las trae la regla de la sección (T-377).
     expect(seccion).toContain('de clase `tema`')
-    for (const e of entradas.filter((x) => !esTema(x))) expect(seccion).toContain(`juegos/${basename(e)}`)
     // Un juego no recorre hitos: sus referencias ya no le hablan.
     const deHitos = mds(join(MARCO, 'referencias')).filter((r) => /^[0-9]{2}-/.test(basename(r)))
     expect(deHitos.length).toBeGreaterThan(9)
@@ -619,13 +423,6 @@ describe('el framework apunta a la biblioteca', () => {
     expect(filas.length).toBeGreaterThan(12)
     // Una fila sin guía en su segunda columna no le dice nada a quien abre ese frente.
     for (const f of filas) expect(f.split('|')[2], f).toMatch(/`(?:juegos|diseno|formatos)\/[\w-]+\.md`/)
-    // Cada guía de juegos es la primera de algo: ninguna queda solo como un «además».
-    const primeras = filas.map((f) => f.split('|')[2]).join()
-    for (const e of mds(join(BIBLIOTECA, 'juegos')).filter((x) => !esTema(x)))
-      expect(primeras).toContain(`juegos/${basename(e)}`)
-    // Lo que manda a leer le vale a un juego: el conector no lo esconde.
-    for (const m of seccion.matchAll(/`((?:juegos|diseno|fuentes)\/[\w-]+\.md)`/g))
-      expect(valePara(leerEntrada(leer(m[1] ?? '')).para, 'juego'), m[1]).toBe(true)
     for (const a of [
       'plantillas/juego/frente.md',
       'plantillas/juego/instrucciones-ia.md',
@@ -634,7 +431,8 @@ describe('el framework apunta a la biblioteca', () => {
       expect(readFileSync(join(MARCO, a), 'utf8'), a).toContain(`› ${titulo}`)
   })
 
-  it('lo que el framework cita de la biblioteca existe', () => {
+  // Que cada una exista se mira al publicar y al armar (`entradasDelFramework`): si falta, Publicar frena.
+  it('el framework cita las entradas por su ruta en la biblioteca, no como archivos suyos', () => {
     const citas = mds(MARCO)
       .filter((a) => !a.endsWith('novedades.md')) // las novedades viejas son historia
       .flatMap((a) => [
@@ -645,7 +443,6 @@ describe('el framework apunta a la biblioteca', () => {
     // Las entradas ya no están al lado del framework (D-429).
     for (const a of mds(MARCO).filter((x) => !x.endsWith('novedades.md')))
       expect(readFileSync(a, 'utf8'), a).not.toContain('../biblioteca/')
-    for (const c of citas) expect(existsSync(join(BIBLIOTECA, c)), c).toBe(true)
   })
 
   it('los hitos 4 y 6 mandan a la guía de dirección, y el 6 trae el movimiento en el sistema', () => {
@@ -671,7 +468,7 @@ describe('el framework apunta a la biblioteca', () => {
   it('el armado lleva el complemento entero y, aparte, la biblioteca', () => {
     const armado = readFileSync(join('tools', 'armar-plugins.mjs'), 'utf8')
     expect(armado).toContain("join('recursos', 'plugins', 'iridium')")
-    expect(armado).toContain("join('recursos', 'biblioteca')")
+    expect(armado).toContain("ponerEnLaApp(join('out', 'biblioteca'), publicada)")
     const app = readFileSync('electron-builder.yml', 'utf8')
     expect(app).toMatch(/- from: out\/biblioteca\r?\n {4}to: biblioteca/)
     expect(app).toContain("'!out/biblioteca/**'")

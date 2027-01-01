@@ -128,7 +128,7 @@
 | D-119 | 2026-11-12 | framework | 10, frente Diseño, paso 7 (T-63) | Las medidas fijas son tokens `--alto-*` y `--ancho-*`, y el control avisa de una repetida a mano | vigente |
 | D-120 | 2026-11-12 | Diseño | 10, frente Diseño, paso 7 (R-49) | Los botones principales van delineados: fondo negro, letra y borde en color | vigente (ajusta D-109) |
 | D-121 | 2026-11-13 | Diseño | 10, frente Diseño, paso 7 (DI-I3) | La app y las maquetas comparten un solo `tokens.css`; las piezas entran a la app sección por sección | vigente |
-| D-122 | 2026-11-15 | producto | 10, operación (T-67) | Actualizar arma y reinicia solo, cuando ninguna IA trabaja e Iridium no se usa | vigente (ajusta R-12 y CO-I6; ajustada por Q-167) |
+| D-122 | 2026-11-15 | producto | 10, operación (T-67) | Actualizar arma y reinicia solo, cuando ninguna IA trabaja e Iridium no se usa | vigente (ajusta R-12 y CO-I6; ajustada por Q-167 y D-468) |
 | D-123 | 2026-11-15 | proceso | 10, operación (T-68) | Chat nuevo por tamaño y tiempo, y arranque liviano | vigente |
 | D-124 | 2026-11-15 | Diseño | 10, frente Diseño, paso 7 (Q-171, R-56 a R-58) | Vuelve el color donde informa: medidores en verde, ámbar y rojo, enlaces azules, el código con colores y Ejecutar en verde | vigente (ajusta D-103 y D-108) |
 | D-125 | 2026-11-15 | Diseño | 10, frente Diseño, paso 7 (R-62, R-65 a R-68, R-70) | La Bandeja del proyecto es solo bandeja (los scripts, en su sección); el proyecto sin cabecera propia ni el hito repetido; el inicio lleva siempre a Proyectos | vigente (ajusta D-044) |
@@ -252,7 +252,7 @@
 | D-326 | 2026-12-09 | frente OpenAI | 10 (T-229) | La IA y el modelo preferidos en Ajustes › IA; lo elegido en el chat vale para esa conversación | vigente |
 | D-327 | 2026-12-09 | En paralelo | 10 | La IA abre un frente antes de operación y lo cuenta en una línea | vigente |
 | D-328 | 2026-12-09 | En paralelo | 10 | El avance solo usa lo medido desde 2 pasos y mide también los que corren a la vez | vigente |
-| D-329 | 2026-12-09 | En paralelo | PA-I11 | El enjambre muestra qué tomaría antes de lanzarse y no espera la actualización de Iridium | vigente |
+| D-329 | 2026-12-09 | En paralelo | PA-I11 | El enjambre muestra qué tomaría antes de lanzarse y no espera la actualización de Iridium | vigente (ajustada por D-468) |
 | D-331 | 2026-12-10 | Pantallas por hito | 10 | Se descarta el frente Pantallas por hito | vigente |
 | D-332 | 2026-12-10 | Preguntas | 10 | La pregunta muestra lo que ya cita, sin formato nuevo | vigente |
 | D-333 | 2026-12-10 | Android | 10 | Las apps de Android de los proyectos llegan al celular por Apps, con su APK en .iridium/apk/ | vigente |
@@ -340,7 +340,7 @@
 | D-422 | 2026-12-26 | En paralelo | PA-I27 | Con la caché vencida y la conversación pesada, un frente sigue siempre en otra, vuelva por lo que vuelva | vigente |
 | D-423 | 2026-12-26 | En paralelo | PA-I28 | Un encargo se entrega con partes fijas que Iridium revisa sin IA, y su IA lee una guía corta en lugar del framework entero | vigente |
 | D-424 | 2026-12-26 | Preguntas | 10 | Una pregunta muestra las imágenes que cita, y cada cosa que se mira se cita de una sola forma | vigente |
-| D-425 | 2026-12-26 | En paralelo | T-358 | El avance solo no espera sin límite: ni a los encargos ni a una versión nueva, y dice qué lo frena | vigente |
+| D-425 | 2026-12-26 | En paralelo | T-358 | El avance solo no espera sin límite: ni a los encargos ni a una versión nueva, y dice qué lo frena | vigente (ajustada por D-468) |
 | D-426 | 2026-12-26 | En paralelo | 10 | El reloj del chat muestra solo las conversaciones del hilo que se ve | vigente |
 | D-427 | 2026-12-26 | Enlaces | 10 | Un enlace sin proyecto es general: lo ven todos los proyectos | vigente |
 | D-428 | 2026-12-27 | general | 10 (T-373) | La barra de abajo dice cuántas IA trabajan, con la lista por proyecto | vigente |
@@ -374,10 +374,28 @@
 | D-462 | 2026-12-30 | agentes | T-408 | Una corrida de pruebas sin nada escrito en 20 minutos se corta; el motor nunca | vigente |
 | D-463 | 2026-12-31 | Biblioteca | PL-I31 | Los estilos de la Biblioteca se mencionan en el chat como referencia, no se piden | vigente |
 | D-459 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
-| D-461 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | vigente |
+| D-461 | 2026-12-30 | Frentes | 10 (T-407) | La papelera llena borra sola las copias viejas que hacen falta, también las de esta semana | reemplazada por D-459 (es la misma, anotada dos veces) |
 | D-464 | 2026-12-31 | En paralelo | 10 (T-387) | Entregar una carpeta suma y cambia; se borra solo lo que se nombra, y lo que se arma en el proyecto se dice aparte | vigente |
 | D-465 | 2026-12-31 | En paralelo | T-385 | Al juntar una copia, las listas se unen sin mirar el final de línea y no entra una unión que suma códigos repetidos | vigente |
 | D-466 | 2026-12-31 | Compartir | T-412 | Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre | vigente |
+| D-468 | 2026-12-31 | Orden | 10 (T-430) | Una versión lista de Iridium entra en un plazo: a los 30 minutos nada nuevo empieza solo hasta que entre | vigente |
+| D-467 | 2026-12-31 | Frentes | 10 (T-429) | De un encargo abierto se cuidan la primera copia y las 2 últimas, y el freno por la papelera se recuerda | vigente |
+| D-470 | 2026-12-31 | Biblioteca | T-433 | En la PC que publica la Biblioteca, la carpeta manda: nada espera, nada la cambia ni le borra | vigente |
+| D-469 | 2026-12-31 | Frentes | 10 (T-431) | Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma | vigente |
+| D-471 | 2026-12-31 | Preguntas | PR-I10 | Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden | vigente |
+| D-472 | 2026-12-31 | Pulido | 10 (T-422) | Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito | vigente |
+| D-476 | 2026-12-31 | Frentes | T-438 | Al primero de la fila se le guarda el motor o las pruebas mientras recibe la carpeta o espera algo corto | vigente |
+| D-475 | 2026-12-31 | Biblioteca | PL-I34 | Las entradas de la Biblioteca no están en el repositorio: Iridium se arma con lo último publicado | vigente |
+| D-473 | 2026-12-31 | En paralelo | 10 (E-185) | Un juntado frenado más de 10 minutos se avisa, y Iridium no lo resuelve por su cuenta | vigente |
+| D-477 | 2026-12-31 | En paralelo | 10 (T-441) | El Director manda sobre la cola: empieza ya, ordena y pone condiciones | vigente |
+| D-478 | 2026-12-31 | En paralelo | 10 (T-441) | Con tres encargos en la fila, no se abre otro | vigente |
+| D-479 | 2026-12-31 | Mapa | 10 (T-440) | Los que están en la fila van en un solo botón del chat | vigente |
+| D-480 | 2026-12-31 | Agentes | 10 (T-446) | La segunda vuelta del evaluador, solo cuando hace falta | vigente |
+| D-481 | 2026-12-31 | Paridad | 10 (T-448) | La memoria completa se prende por conversación; lo normal sigue en 400 mil | vigente |
+| D-482 | 2026-12-31 | Orden | T-442 | Las pruebas que miden tiempo van en `pnpm velocidad`, y las largas en partes | vigente |
+| D-483 | 2026-12-31 | Orden | 10 (Q-603) | Cada encargo prueba lo que tocó; la suite completa corre cada 5 | vigente |
+| D-484 | 2027-01-01 | En paralelo | T-463 | El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar | vigente |
+| D-486 | 2027-01-01 | Frentes | T-443 | Las pruebas pesadas van de a una por proyecto, hasta dos proyectos a la vez | vigente |
 
 ---
 
@@ -2943,7 +2961,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-11-15
 - **Ámbito:** producto (Actualizar, R-12 y CO-I6)
 - **Hito o paso:** 10, operación (T-67)
-- **Estado:** vigente (ajusta R-12 y CO-I6: el botón sigue, para hacerlo ya; ajustada el 2026-11-15 por Q-167)
+- **Estado:** vigente (ajusta R-12 y CO-I6: el botón sigue, para hacerlo ya; ajustada el 2026-11-15 por Q-167 y el 2026-12-31 por D-468)
 
 **Contexto:** el usuario pidió que las actualizaciones locales sean automáticas, con cuidado de que no pasen mientras la IA trabaja o espera. Hasta ahora, con commits sin armar aparecía **Actualizar** y había que tocarlo: armaba y reiniciaba en el acto.
 
@@ -5728,7 +5746,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-09
 - **Ámbito:** En paralelo
 - **Hito o paso:** PA-I11
-- **Estado:** vigente
+- **Estado:** vigente (ajustada por D-468)
 
 **Contexto:** El usuario (chat, 2026-12-09) vio que el enjambre no arrancaba en proyectos con frentes que llevan el robot del avance solo, sin saber por qué, y pidió un cartel que muestre qué califica antes de empezar. En el registro: el enjambre lanzado a las 22:00 quedó frenado en silencio porque Iridium tenía una versión nueva lista y esperaba para actualizarse (T-178), y la actualización no podía entrar porque el usuario tenía chats trabajando; a las 20:49 ya había pasado lo mismo media hora. Además, si una IA terminaba mientras el enjambre miraba, no se enteraba hasta un minuto después.
 
@@ -7556,7 +7574,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-26
 - **Ámbito:** En paralelo
 - **Hito o paso:** T-358
-- **Estado:** vigente
+- **Estado:** vigente (ajustada por D-468)
 
 **Contexto:** Esperabas que Iridium trabajara toda la noche en todos tus proyectos y entre las 23 y las 7 el avance solo no tomó nada. Las IA de los encargos contaban como si fueras tú trabajando, y una versión nueva lista lo frenaba hasta reiniciar, algo que con encargos toda la noche no llega nunca.
 
@@ -8251,7 +8269,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-30
 - **Ámbito:** Frentes
 - **Hito o paso:** 10 (T-407)
-- **Estado:** vigente
+- **Estado:** reemplazada por D-459 (es la misma, anotada dos veces)
 
 **Contexto:** D-409 y D-439 no dejaban borrar nada de menos de una semana. Con copias de seguridad grandes, los 20 GB se llenaron en días: un encargo se frenó, otros diez quedaron detrás y el usuario tenía que borrar 48 copias a mano o esperar cinco días. Pidió que se vacíe sola (T-407).
 
@@ -8325,3 +8343,336 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El diccionario no depende del texto que se repasa, así que un nombre que se cuela no se vuelve «común» por estar ahí.
 
 **Consecuencias:** Vale también para las apps de la Tienda, que usan el mismo repaso. Un nombre común escrito en minúsculas («en cloud») pasa: no se distingue de la palabra. El diccionario pesa 306 KB en la app; se cambia con tools/armar-palabras.ts.
+
+## D-468 — Una versión lista de Iridium entra en un plazo: a los 30 minutos nada nuevo empieza solo hasta que entre
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Orden
+- **Hito o paso:** 10 (T-430)
+- **Estado:** vigente
+
+**Contexto:** Con D-122 la versión lista entraba solo si encontraba un hueco sin nadie trabajando. Con encargos todo el día el hueco casi no llegaba: una esperó 10 h 46 min. La frenaban los programas de los encargos, que en realidad siguen solos, y los commits nuevos, que la tapaban. Medido en 1326 turnos de IA en copias, de 7 días: la mitad dura 1 minuto, 95 de cada 100 menos de 21 y 99 de cada 100 menos de 40.
+
+**Opciones consideradas:**
+1. Seguir esperando un hueco: no corta ni demora nada, pero puede no entrar nunca
+2. Cortar lo que trabaja al cumplirse el plazo: entra seguro, a costa de perder turnos a medias
+3. Dejar de empezar cosas nuevas al cumplirse el plazo, con un límite, un aviso y otra vuelta (elegida)
+
+**Decisión:** Ajusta D-122, D-329 y D-425. Un programa de `correr` ya no impide reiniciar: sigue solo y se retoma. Sí lo impiden una IA a mitad de un turno, lo que dejó de fondo, una consola, una carpeta que se da o se junta y una sincronización con GitHub. El plazo cuenta desde la primera versión lista. A los 30 minutos, y si no se está usando Iridium, queda «por entrar»: no se arma otra, y los encargos, el avance solo y el enjambre no empiezan nada; lo pedido queda guardado y el enjambre sigue al volver. A los 60 minutos sale un aviso que nombra qué falta, con Actualizar ahora. A los 40 minutos de estar por entrar, el trabajo se suelta una hora y se vuelve a probar. Dos reinicios solos van separados por 2 horas como mínimo. Con el usuario usando Iridium no se reinicia ni se frenan los encargos.
+
+**Motivo:** Los 40 minutos alcanzan para que termine 99 de cada 100 turnos. Frenar los encargos mientras el usuario la usa sería en vano: igual no se puede reiniciar. Las 2 horas dejan correr la vigilancia de programas colgados, que vuelve a empezar con cada reinicio, y la demora extra es la menor de las propuestas.
+
+**Consecuencias:** Con mucho trabajo, los encargos pueden quedar quietos hasta 40 minutos cada tanto, y Frentes lo dice. Una IA que nunca termina su turno todavía puede demorar la versión: sale el aviso. Los plazos están en `PLAZOS_ENTRADA` (`src/compartido/actualizar.ts`). Se revisa si una versión tarda más de unas 3 horas en entrar sin que nadie use Iridium.
+## D-467 — De un encargo abierto se cuidan la primera copia y las 2 últimas, y el freno por la papelera se recuerda
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Frentes
+- **Hito o paso:** 10 (T-429)
+- **Estado:** vigente
+
+**Contexto:** D-459 cuidaba todas las copias de antes de un encargo abierto. Uno que entregó nueve veces el juego empaquetado ocupó 11,6 de los 20 GB él solo, y otro empaquetado podía volver a frenar todo. Además, el freno se avisaba una sola vez: ese salió a las 02:26 y nadie lo vio hasta las 08:45. Reabrir Iridium no lo repetía y al celular no llegaba.
+
+**Opciones consideradas:**
+1. Seguir cuidando todas y subir el tope: no resuelve que uno solo la llene, y el tope lo decide el usuario
+2. Cuidar solo las últimas: libera más, pero se pierde cómo estaba el proyecto antes de empezar
+3. Cuidar la primera y las 2 últimas, y borrar las del medio solo si hace falta lugar (elegida)
+
+**Decisión:** De cada encargo abierto se cuidan siempre la primera copia y las 2 últimas. Las del medio entran en el mismo orden que las demás copias de antes: las más viejas primero, solo las justas y solo si hace falta lugar. Antes de borrar una, los archivos que ninguna anterior de ese encargo tiene pasan a la primera, y ese lugar no se cuenta como liberado. Un freno por la papelera se avisa en Windows y en el celular al empezar, cada 2 horas mientras siga y una vez al reabrir Iridium; un intento que falla en el medio no avisa.
+
+**Motivo:** La primera sirve para deshacer el encargo entero y las últimas, para volver un paso atrás; las del medio casi no se usan. Cada copia guarda solo lo que pisó esa entrega, así que una del medio puede tener el único original de un archivo: por eso pasa a la primera. Un solo aviso de madrugada se pierde entre los demás.
+
+**Consecuencias:** Ajusta D-459; siguen iguales los 20 GB, las 3 últimas de cada proyecto, la semana de lo que quedó al cerrar una copia y, si no se puede leer `encargos.json`, cuidar todas. La primera copia puede sumar archivos que el encargo creó después, no solo los que ya estaban. Ya no se puede volver a cualquier entrega del medio de un encargo abierto. El celular recibe este aviso como «te espera», sin actualizar su app.
+
+## D-470 — En la PC que publica la Biblioteca, la carpeta manda: nada espera, nada la cambia ni le borra
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Biblioteca
+- **Hito o paso:** T-433
+- **Estado:** vigente
+
+**Contexto:** R-251: el cartel «Hay una versión nueva» salía seguido en la PC desde la que se publica. La carpeta se comparaba con las entradas que trae la app, casi siempre más viejas, y con las reglas de cualquier otra PC (D-430). Pero lo que hay en esa carpeta es la versión oficial: de ahí sale lo publicado.
+
+**Opciones consideradas:**
+1. Esconder solo el cartel. A favor: poco cambio. En contra: las entradas seguirían esperando por dentro y frenarían Publicar, y una que no tocaste se seguiría reemplazando
+2. No traer nunca nada en esa PC. A favor: lo más simple. En contra: una entrada nueva que solo trae la app no llegaría nunca
+3. La carpeta manda y solo entra lo que nunca tuvo (elegida)
+
+**Decisión:** En la PC que publica (las dos señales de D-450), lo que trae la app o lo publicado no deja nada esperando, no reemplaza y no borra. Entra solo una entrada que esa carpeta no tuvo nunca; una que se borró no vuelve. Las que ya esperaban dejan de esperar al abrir, como si se eligiera «Quedarme con la mía»: su texto queda en `.iridium/versiones/`. Que la PC es esa queda anotado en los datos de Iridium (`biblioteca/oficial.json`): si git no contesta al abrir, vale lo anotado, y deja de valer solo si contesta con otra cuenta o si Iridium ya no se arma ahí.
+
+**Motivo:** Lo publicado sale de esa carpeta: nunca puede ser más nuevo que ella. Y una lectura fallida de la cuenta no puede cambiar las reglas de un arranque al otro.
+
+**Consecuencias:** Ajusta D-430 y D-451 solo en esa PC; en las demás siguen el cartel, sus tres opciones y la tabla. Si dos PC cumplieran las dos señales, cada una manda en su carpeta: lo que corrigió la otra no entra solo, y el repaso de Publicar muestra la diferencia antes de subir. Si la carpeta falta, se rehace como antes.
+
+## D-469 — Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Frentes
+- **Hito o paso:** 10 (T-431)
+- **Estado:** vigente
+
+**Contexto:** Un encargo de un juego nombró en `cambia` dos carpetas de versiones armadas, y se copiaron 10,9 GB antes de cada turno, diez veces. D-464 ya permitía decir en `arma` lo que se vuelve a armar, pero nadie se lo recordaba a la IA.
+
+**Opciones consideradas:**
+1. Excluir solas las carpetas con nombre de versión armada: no depende de nadie, pero puede dejar sin copia algo que nadie rehace, como la única copia de una versión publicada
+2. Subir el tope de la papelera: no resuelve que se copie lo que no hace falta
+3. Avisar qué carpeta es y cuánto pesa, y que decida la IA, que sabe si se rehace (elegida)
+
+**Decisión:** Se avisa de una carpeta que git ignora, no está en `arma` y pesa desde 1/40 del tope (unos 500 MB). Al chat del proyecto, cada vez que deja o cambia el encargo; a la IA del frente, al recibir la carpeta o si la frena la papelera, una vez por carpeta. De lo que se entrega solo se avisa al dar la carpeta, con lo que pisa. Pasar algo a `arma` con el encargo trabajando vale desde el próximo turno, desde el chat o al pedirlo, aunque otro encargo en marcha ya cambiara lo mismo. Con la papelera al 80 % de su tope, Frentes › Ahora dice qué encargo ocupa más.
+
+**Motivo:** Por el nombre o el peso no se sabe si alguien puede rehacer una carpeta, y perderla es peor que copiarla de más. Al frente se le dice una vez porque, si se repite en cada turno, terminaría pasando a `arma` trabajo de verdad.
+
+**Consecuencias:** Completa D-464. Si la IA no hace caso, se sigue copiando y vale la limpieza de D-459 y D-467. Los niveles no cuentan en el peso avisado, porque se copian siempre. Al cambiar un encargo, `arma` reemplaza la lista que había, y lo que pasa de `cambia` sigue también ahí: si sale de `arma`, vuelve a copiarse.
+
+## D-471 — Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Preguntas
+- **Hito o paso:** PR-I10
+- **Estado:** vigente
+
+**Contexto:** T-401 y D-457 pidieron que cada pregunta traiga a mano lo que nombra. Q-596 mostró las maquetas con modelo 3D, video, sonido y comparar.
+
+**Decisión:** El usuario eligió la opción A de Q-596: las cuatro piezas, en el orden de `modulos/preguntas/diseno-tecnico-piezas.md` › En qué orden (PR-I10 a PR-I16), empezando por cada cosa junto a su casilla.
+
+**Motivo:** Lo primero que se nota es cada cosa junto a su casilla, y los modelos llegan con su seguridad ya probada.
+
+**Consecuencias:** Valen los cambios de `diseno-tecnico-piezas.md` › Lo que cambia al aprobarse: ajusta D-044, D-325, D-332, D-424, D-434, D-446, D-440, D-359 y D-370, cada uno al construirse su tanda. Framework, lector, control, Bandeja y celular cambian juntos (D-086). Ninguna pieza con código se publica antes de PR-I13.
+
+## D-472 — Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Pulido
+- **Hito o paso:** 10 (T-422)
+- **Estado:** vigente
+
+**Contexto:** La auditoría (E-163) encontró que el clic afuera cierra unos cuadros y otros no, sin motivo. Se preguntó en Q-597.
+
+**Decisión:** El usuario eligió la opción A de Q-597: el clic afuera cierra (cancela) los cuadros que solo preguntan; los que tienen algo escrito no se cierran así.
+
+**Motivo:** Se cierra rápido y nunca se pierde lo escrito.
+
+**Consecuencias:** Se hace en T-422, sobre la pieza única de los cuadros (T-421), en la tanda 6 de la auditoría. Con Q-598 (opción A) van las seis tandas, una detrás de otra.
+
+## D-476 — Al primero de la fila se le guarda el motor o las pruebas mientras recibe la carpeta o espera algo corto
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Frentes
+- **Hito o paso:** T-438
+- **Estado:** vigente
+
+**Contexto:** Quien pedía la carpeta y las pruebas juntas podía esperar horas (E-173, el 2026-12-31): al liberarse las pruebas, Iridium lo elegía, pero mientras le preparaba la carpeta se las daba a otro. Lo mismo si en ese momento su propia IA todavía terminaba de responder, el chat del proyecto respondía o se sincronizaba con GitHub. La regla era «por orden de llegada, sin trabar la fila».
+
+**Opciones consideradas:**
+1. Guardarle el lugar solo por algo corto y con un tope (elegida): el primero no pierde su turno, y los demás pierden como mucho unos minutos
+2. Guardárselo siempre, espere lo que espere: nadie se le adelanta, pero uno que espera un motor abierto frena a toda la PC
+3. Anotar el turno antes de preparar la carpeta: si Iridium se cierra a la mitad, hay que deshacerlo
+
+**Decisión:** Mientras Iridium le prepara la carpeta a un encargo, el motor o las pruebas que pidió con ella quedan guardados para él, hasta 10 minutos. Si solo le falta que su IA o el chat del proyecto terminen de responder, o que Iridium termine de sincronizar la carpeta, también, hasta 5 minutos seguidos. Lo guardado no se anota en disco. A quien espera algo largo (la carpeta que tiene otro, un motor abierto, uso, lugar en el disco) no se le guarda nada.
+
+**Motivo:** El que llega primero tiene que recibir lo suyo apenas pueda, sin que una PC entera espere por algo que no se sabe cuándo termina.
+
+**Consecuencias:** Ajusta la regla de `modulos/paralelo/director.md` › Los turnos. Las pruebas o el motor pueden quedar sin usar unos minutos. Lo guardado para un encargo no frena al chat de su mismo proyecto. Si aun así no se le da lo que le tocaba, el registro del día dice por qué. Los topes son `RESERVA_MS` y `RESERVA_PREPARAR_MS`.
+
+## D-475 — Las entradas de la Biblioteca no están en el repositorio: Iridium se arma con lo último publicado
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I34
+- **Estado:** vigente
+
+**Contexto:** Con la Biblioteca ya publicada en GitHub (Q-595), `recursos/biblioteca/` era un segundo original que no llegaba a nadie (D-451, T-372, E-184). Faltaba decidir de dónde la saca el armado y qué pasa con las pruebas que miraban su contenido.
+
+**Decisión:** El armado pone en la app la última publicada que guarda esta PC, la de Publicar; si no hay ninguna que sirva, baja la de GitHub y la comprueba entera, sin guardarla en los datos de Iridium. Sin ninguna, el armado falla y lo dice. Las pruebas usan una biblioteca de muestra (`tests/muestras/biblioteca/`). Lo que miraban del contenido de los estilos y los movimientos se pide al guardar (`core/biblioteca-catalogo.ts`) y no frena Publicar por lo que ya estaba (D-452).
+
+**Motivo:** Un solo original: la carpeta Biblioteca de la PC que publica. Una app sin Biblioteca, o con una vieja sin que nadie se entere, es peor que un armado que se corta y dice por qué.
+
+**Consecuencias:** Una entrada nueva o corregida llega a las otras PC solo después de tocar Publicar. Para armar Iridium en una PC que nunca publicó hace falta internet la primera vez. Si el framework nombra una entrada nueva, primero se guarda y se publica: Publicar frena si falta y el armado lo avisa. Ninguna prueba compara ya la receta `recetas/actualizacion-en-esta-pc.md` con `build/instalador.nsh`: quien cambie uno corrige el otro.
+
+## D-473 — Un juntado frenado más de 10 minutos se avisa, y Iridium no lo resuelve por su cuenta
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10 (E-185)
+- **Estado:** vigente
+
+**Contexto:** Un cambio sin guardar en git frenó hora y media la entrega de dos encargos terminados, y solo quedó en el registro. El usuario pidió que no vuelva a suceder.
+
+**Opciones consideradas:**
+1. Avisar en el primer intento que falla: molesta con esperas que se resuelven solas en un minuto
+2. Que Iridium guarde o aparte lo suelto: puede tapar o mezclar algo del usuario o de otra IA
+3. Avisar a los 10 minutos si nadie trabaja en la carpeta, y dejar que lo resuelva quien sabe de quién es (elegida)
+
+**Decisión:** Cuenta desde el primer juntado que no se pudo hacer, y se guarda en la copia (`copias.json`), así reabrir Iridium no lo pone en cero. A los 10 minutos, si nadie trabaja en la carpeta del proyecto, se avisa en Windows y en el celular: una vez, cada 2 horas mientras siga y otra al reabrir. Los que frena lo mismo salen en un solo aviso, con cuántos encargos espera detrás. Vale para cambios sin guardar, otra rama y cualquier falla de git, con encargo o sin él. Iridium mira de nuevo en cada vuelta: al resolverse se va el freno y se junta enseguida.
+
+**Motivo:** La causa puede ser cualquiera, así que lo que decide es el tiempo y no una lista de causas conocidas. Con alguien en la carpeta, lo suelto suele ser lo que está haciendo.
+
+**Consecuencias:** Usa el mismo camino y los mismos tiempos que el aviso de la papelera (D-467). Un choque entre lo del frente y lo del proyecto no entra acá: ya tiene su aviso y lo resuelve la IA. Con la cola frenada por el usuario no se avisa de los encargos. La respuesta de anotar_pregunta, anotar_trabajo y anotar_decision le pide a la IA guardar ese archivo en git en el mismo turno.
+## D-477 — El Director manda sobre la cola: empieza ya, ordena y pone condiciones
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10 (T-441)
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió el 2026-12-31 aprovechar «el trabajo solo» para encolar, que el orquestador pueda iniciar un encargo a la fuerza o mandarlo a la cola y ordenarla con condiciones, y que una IA apagada no se muestre como esperando. La auditoría encontró diez encargos a medias en la fila de las pruebas y el Director con «después de» como única herramienta.
+
+**Opciones consideradas:**
+1. Que Iridium decida solo el orden, como hoy: no hay que pensar en la cola, pero nadie puede adelantar lo urgente ni frenar la fila
+2. Volver al avance solo de antes, sin encargos: se pierde hablar con el Director y repartir varias cosas a la vez
+3. La lista del avance solo (D-448) alimenta la cola y el Director manda sobre ella (elegida)
+
+**Decisión:** El Director, al dejar un encargo, elige empezarlo ya o mandarlo a la cola; la ordena, deja uno para empezar a mano y le pone condiciones. El usuario puede lo mismo desde Frentes › Ahora. Empezar a la fuerza no salta los turnos de la carpeta, el motor ni las pruebas. Lo único que gira en la pantalla es una IA encendida; lo que está en la fila es un estado propio.
+
+**Consecuencias:** Se construye en T-440 y T-441. Reemplaza la ruedita gris de D-449 para la fila y ajusta D-420 si en Q-599 elige el botón. El tope de encargos a medias espera Q-600. Si cambia, revisar `queToca`, la herramienta `encargo` y lo que contesta `frentes_ver`.
+
+## D-478 — Con tres encargos en la fila, no se abre otro
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10 (T-441)
+- **Estado:** vigente
+
+**Contexto:** Q-600. El 31 había diez encargos empezados y todos esperaban las mismas pruebas: cada uno que entraba en la fila dejaba su lugar y se abría otro.
+
+**Opciones consideradas:**
+1. Tres: la espera sumada baja de 73 a 50 horas y las de más de 55 minutos, de 28 a 5 (elegida)
+2. Dos: 45 horas y 4 largas, pero la PC puede quedarse sin nada para probar
+3. Sin tope: la fila sigue creciendo
+
+**Decisión:** Con tres encargos a medias en la fila, Iridium no abre otro, salvo que el Director lo empiece a la fuerza. El número se puede cambiar, y queda registrado cómo le fue a la fila con cada uno: el usuario quiere subirlo a 4, 5 o 6 cuando los registros muestren que anda bien.
+
+**Consecuencias:** Se construye en T-441. En el repaso de los 30 encargos (`modulos/paralelo/auditoria-esperas.md` › El orden) se mira si conviene subirlo y se le propone.
+
+## D-479 — Los que están en la fila van en un solo botón del chat
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Mapa
+- **Hito o paso:** 10 (T-440)
+- **Estado:** vigente
+
+**Contexto:** Q-599. Diez frentes con su IA apagada se veían con la misma ruedita que una IA trabajando.
+
+**Opciones consideradas:**
+1. Un solo botón, «En la fila 3», que abre la lista en orden (elegida)
+2. Cada uno en su pestaña, en gris y con su lugar: no esconde ninguno, pero con diez ocupa tres renglones
+
+**Decisión:** Arriba del chat quedan el Director, los que trabajan, los que corren un programa y los que terminaron sin leer; los de la fila van juntos en «En la fila 3», que al tocarlo muestra la lista en orden. Lo único que gira es una IA encendida; un programa lleva la consola quieta y sus minutos; el robot cuenta solo las IA encendidas. Como `diseno/pantallas/esperas.html`.
+
+**Consecuencias:** Ajusta D-420 (una pestaña por frente) solo para los que están en la fila, y reemplaza la ruedita gris de D-449 y R-246. T-437 suma después lo que falte del progreso.
+
+## D-480 — La segunda vuelta del evaluador, solo cuando hace falta
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Agentes
+- **Hito o paso:** 10 (T-446)
+- **Estado:** vigente
+
+**Contexto:** Q-601. El evaluador es el 35 % del gasto de los encargos, y 26 de 37 segundas vueltas miraron una corrección de 20 líneas de código o menos.
+
+**Opciones consideradas:**
+1. Solo si la corrección es grande o ninguna prueba la cubre: ahorra hasta un 6 % (elegida)
+2. Siempre, como hasta ahora
+3. Que lo chico lo corrija el evaluador: ahorra cerca del 0,7 % y nadie más mira lo que corrige
+
+**Decisión:** Lo que el evaluador encuentra lo arregla la IA que hizo el trabajo. Si la corrección toca 20 líneas de código o menos y una prueba automática que fallaba antes la cubre, cierra sin otra vuelta, y el informe dice qué prueba fue. Si es más grande o no hay prueba que la cubra, el evaluador vuelve a mirar, una sola vez.
+
+**Consecuencias:** Ajusta D-341 y D-410. Se mide en los diez encargos siguientes qué dejó pasar y se le muestra al usuario; si deja pasar fallas, se vuelve atrás.
+
+## D-481 — La memoria completa se prende por conversación; lo normal sigue en 400 mil
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Paridad
+- **Hito o paso:** 10 (T-448)
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió usar el millón de tokens de Opus 5.6 en auditorías profundas y propuso subir el límite de Claude Code y que Iridium lo simule para ciertos modelos. El límite de 400 mil no es del modelo: es el valor de fábrica con que Claude Code resume solo, y se puede fijar en cada sesión que abre Iridium. Medido en 14 días: de 79 chats con Opus que se resumieron solos, 69 lo hicieron una sola vez, y llegar a 1 millón les habría sumado cerca de un 36 % de gasto.
+
+**Opciones consideradas:**
+1. Subirlo para todo en la configuración de Claude Code y que Iridium frene a los demás: también lo toman VS Code y la terminal, y si Iridium falla al frenar, un frente gasta de más sin que se note
+2. Subirlo por modelo: Opus lo usan también los frentes, así que subiría para todos
+3. Un interruptor en cada conversación, apagado de entrada (elegida)
+
+**Decisión:** Cada conversación tiene un interruptor «Memoria completa», apagado de entrada. Prendido, Claude Code la resume recién cerca del máximo del modelo; apagado, a los 400 mil. Los frentes, los evaluadores y el avance solo trabajan siempre con lo normal. No se toca la configuración de Claude Code de la PC.
+
+**Consecuencias:** Una conversación nueva empieza apagada. Si Claude Code cambia su valor de fábrica, lo normal lo sigue. Revisar si aparece un modelo que cobra más por contexto largo, como Haiku 5.5 desde los 100 mil.
+
+## D-482 — Las pruebas que miden tiempo van en `pnpm velocidad`, y las largas en partes
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Orden
+- **Hito o paso:** T-442
+- **Estado:** vigente
+
+**Contexto:** La suite entera salía en rojo por la carga de la PC y no por lo que cambiaba cada encargo, y duraba lo que su archivo más largo (`pa16-encargos`: 422 de 424 s).
+
+**Opciones consideradas:**
+1. Subir los topes de tiempo: esconde el problema y no acorta la suite
+2. Saltear las de tiempo: se deja de comprobar
+3. Aparte y repartidas (elegida)
+
+**Decisión:** Lo que exige un tiempo usa `tests/preparar/velocidad.ts`: el número se exige solo en `pnpm velocidad`, que corre de a una; en `pnpm test` se comprueba el resultado. Un archivo de pruebas de más de un minuto se reparte con `tests/preparar/partes.ts` (`<nombre>.partes.ts` y sus `<nombre>.<n>.test.ts`). Un repositorio de muestra se arma una vez y se copia (`tests/preparar/repo-modelo.ts`).
+
+**Motivo:** Un número medido con quince procesos al lado mide la PC y no a Iridium; y con un archivo largo, agregar procesadores no acorta nada.
+
+**Consecuencias:** Si tocas algo que se mide (el control, la lista de proyectos, las claves), corre también `pnpm velocidad`, sola. Una prueba nueva espera a que algo pase, nunca un tiempo fijo.
+
+## D-483 — Cada encargo prueba lo que tocó; la suite completa corre cada 5
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Orden
+- **Hito o paso:** 10 (Q-603)
+- **Estado:** vigente
+
+**Contexto:** Q-603. La suite completa ocupó el 35 % del tiempo de pruebas en 60 horas, y 35 de 52 corridas salieron en rojo, casi siempre por pruebas que fallan solas.
+
+**Opciones consideradas:**
+1. Cada encargo prueba lo que tocó y la completa corre cada 5 encargos juntados (elegida)
+2. Lo mismo, con la completa antes de cada versión: ningún error que las pruebas vean llega a la app de uso diario, pero ahorra menos
+3. La completa cada 5 versiones: lo más rápido, y los errores los encuentra el usuario
+4. Seguir igual hasta que las pruebas dejen de fallar solas
+
+**Decisión:** Cada encargo de Iridium prueba solo lo que tocó. Iridium corre la completa cada 5 encargos juntados, y antes si se tocó algo que usa toda la app. Si sale en rojo, se busca cuál lo causó y se le encarga el arreglo.
+
+**Motivo:** Ataca lo que más se repite en la fila y un error queda acotado a pocos encargos.
+
+**Consecuencias:** Un error puede llegar a la app de uso diario y estar ahí hasta la próxima completa. Lo construye E-195, después de E-188. Revisar si llegan errores que la completa habría visto.
+
+## D-484 — El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-463
+- **Estado:** vigente
+
+**Contexto:** El 2026-12-31 tres arreglos listos pasaron horas en la fila de las pruebas. El chat del proyecto repartía los encargos, pero no podía escribirle a una IA que ya trabajaba, cerrar un encargo ya junto ni ordenar la fila: tenía que pedírselo al usuario.
+
+**Opciones consideradas:**
+1. Seguir igual y que el usuario pegue los mensajes: no hay que construir nada, pero todo se frena si él no está
+2. Darle al Director el control de los encargos en marcha, sin poder saltarse comprobaciones (elegida)
+3. Darle además permiso para juntar sin comprobar: más rápido, pero un error puede llegar a la app sin que nadie lo haya decidido
+
+**Decisión:** El Director le escribe a la IA de un encargo, retira de la fila lo que esperaba, cierra uno cuyo trabajo ya está en el proyecto y ordena cuáles van primero. No hace seguir uno que detuvo el usuario, no le quita el lugar a otro proyecto y no se salta una comprobación por su cuenta. Las mejoras de la forma de trabajar van antes que Android y los demás frentes. Cómo conduce está en `referencias/director.md`, del framework.
+
+**Motivo:** El usuario lo pidió el 2027-01-01: «al ser el director, podemos darte más control en general» y «Priorizamos las mejoras directas al flujo de trabajo ahora», por sobre Android y los demás frentes.
+
+**Consecuencias:** Precisa D-477: ordenar la fila ya está hecho; empezar a la fuerza, detener la cola, las condiciones y el tope siguen en T-441. Si cambia, revisar `escribioElDirector`, `cerroElDirector`, `ordenarFila` y la herramienta `encargo`.
+
+## D-486 — Las pruebas pesadas van de a una por proyecto, hasta dos proyectos a la vez
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** Frentes
+- **Hito o paso:** T-464
+- **Estado:** vigente
+
+**Contexto:** Las pruebas pesadas eran una sola en toda la PC: los encargos de un proyecto esperaban las de otro. El usuario lo propuso el 2027-01-01: «las pruebas pesadas, puede que cada proyecto pueda hacer una a la vez o algo así», y pidió implementarlo si había solución. Antes, dos a la vez hacían fallar pruebas por tiempo; desde T-442 la suite de Iridium aguanta otra al lado, y el motor de un juego ya corría junto con ella. La PC tiene 8 núcleos y 32 GB.
+
+**Opciones consideradas:**
+1. Seguir con una en toda la PC: no compiten, pero un proyecto frena al otro
+2. Una por proyecto, con un tope de dos a la vez y las medidas solas (elegida): los proyectos dejan de frenarse y la PC no se carga sin límite
+3. Dos del mismo proyecto a la vez: acorta más la fila, pero se probaron fallas por tiempo y las cortas aparte ya van en E-194
+
+**Decisión:** El turno de pruebas es uno por proyecto, y como mucho dos proyectos lo usan a la vez. Una orden que mide tiempo se pide con `sola` (así va `pnpm velocidad`): espera a que no corra ninguna otra, del motor o de pruebas, y no deja empezar otra mientras corre. El motor del juego sigue siendo uno en toda la PC.
+
+**Motivo:** Lo que frena a un proyecto casi nunca tiene que ver con el otro, y la medición de T-442 mostró que una suite al lado la hace más lenta pero no la hace fallar.
+
+**Consecuencias:** Con dos a la vez cada corrida tarda más: la suite de Iridium, unos 385 s en lugar de 250. Si vuelven las fallas por tiempo o falta memoria, bajar `PRUEBAS_A_LA_VEZ` a 1. El lugar aparte para las cortas (E-194) se construye encima. Cubre T-434.

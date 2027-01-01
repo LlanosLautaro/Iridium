@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { PendienteVista, TarjetaProyecto, VistaDeSitio } from '../src/compartido/puente'
 import { citadoCelular, preguntaEntera, preguntasEnteras, sitiosDePreguntas } from '../src/main/app/celular'
 import { vistasConEspera } from '../src/main/puente/celular'
+import { tardaMenosDe } from './preparar/velocidad'
 
 const tarjeta: TarjetaProyecto = {
   nombre: 'Alfa',
@@ -143,7 +144,7 @@ describe('lo citado en el celular (T-250)', () => {
       sitio,
       50,
     )
-    expect(Date.now() - antes).toBeLessThan(1000)
+    tardaMenosDe(Date.now() - antes, 1000)
     expect([...r.keys()]).toEqual(['https://a.com/rapido'])
   })
 })

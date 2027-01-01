@@ -149,11 +149,7 @@ export function FilaDemo() {
       cerrarAjustes()
       irA('proyectos')
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
-          : String(e),
-      )
+      setError(e instanceof Error ? e.message : String(e))
     }
   }
   return (

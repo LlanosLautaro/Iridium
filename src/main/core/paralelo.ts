@@ -4,6 +4,7 @@
 // las copias, `copias.json` y si un frente puede ir en paralelo (puntos 1 y 8).
 
 import type { PuedeParalelo } from '../../compartido/puente'
+import { type FrenoCopia, leerFreno } from './frenos'
 import { leerTrabajo } from './trabajo'
 import { lineasFueraDeCodigo, partirLineas } from './visor/lineas'
 
@@ -102,6 +103,8 @@ export interface Copia {
   porAvance?: boolean
   /** Por qué no se pudo cerrar sola (la papelera llena, T-340); se va con la copia. */
   noCierra?: string
+  /** No se puede juntar por algo que no se resuelve solo (E-185); se va al juntar o al resolverse. */
+  freno?: FrenoCopia
   /** El encargo que trabaja en ella (T-339, D-414): solo quien lleva los encargos la junta y la cierra. */
   encargo?: string
 }
@@ -173,6 +176,8 @@ export function leerCopias(texto: string): DatosCopias {
       copia.probar = { cuando: pr.cuando, desde: pr.desde, archivos: pr.archivos.filter(esTexto) }
     if (c.porAvance === true) copia.porAvance = true
     if (esTexto(c.noCierra)) copia.noCierra = c.noCierra
+    const fr = leerFreno(c.freno)
+    if (fr) copia.freno = fr
     if (esTexto(c.encargo)) copia.encargo = c.encargo
     copias.push(copia)
   }

@@ -17,6 +17,7 @@ import { leerArchivo, leerCarpeta } from '../src/main/infra/archivos'
 import { ArchivoConfig } from '../src/main/infra/config'
 import { escribirAtomico } from '../src/main/infra/escritura'
 import { leerGit } from '../src/main/infra/git'
+import { tardaMenosDe } from './preparar/velocidad'
 
 let base: string
 const escribir = async (ruta: string, texto: string | Buffer) => {
@@ -103,7 +104,7 @@ describe('estado.md raro y Q-n mal escritas', () => {
     const texto = `## Preguntas abiertas\n${preguntas}\n## Notas\n${'texto largo '.repeat(400_000)}`
     const inicio = performance.now()
     expect(leerPreguntas(texto)).toHaveLength(3000)
-    expect(performance.now() - inicio).toBeLessThan(1000)
+    tardaMenosDe(performance.now() - inicio, 1000)
   })
 
   it('el Mapa de un estado.md vacío, binario o de otro formato no lanza', async () => {
@@ -175,7 +176,7 @@ describe('archivos enormes o binarios', () => {
     })
     expect(d.documento('docs/justo.md').tipo).toBe('ok')
     expect(d.documento('docs/binario.md').tipo).toBe('ok')
-    expect(performance.now() - inicio).toBeLessThan(2000)
+    tardaMenosDe(performance.now() - inicio, 2000)
     // Releer no lo cuenta como cambiado otra vez.
     expect(await d.cargar()).toEqual([])
   }, 30_000)

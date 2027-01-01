@@ -36,6 +36,7 @@ import {
   tarjetasDeFrentes,
 } from '../../../compartido/frentes'
 import type {
+  Destino,
   FrenteMapa,
   MapaProyecto,
   PasoCamino,
@@ -289,6 +290,8 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
       trabajando.delete(e.frente)
       esperando.set(e.frente, e.espera ?? 'Frenado')
     }
+  // Hace rato que no se puede juntar por algo que no se resuelve solo (E-185).
+  for (const c of copias) if (c.frenada && !esperando.has(c.frente)) esperando.set(c.frente, c.frenada)
   const activos = m.frentes.filter((f) => !archivado(f))
   const deFrentes = tarjetasDeFrentes(m, { avance, trabajando })
     .filter(
@@ -299,6 +302,11 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
       return !t.trabajando && espera ? { ...t, esperando: espera } : t
     })
     .map((t) => conEncargo(t, ahora))
+    .map((t) =>
+      copias.some((c) => c.frente === t.clave && c.frenada && !c.deEncargo)
+        ? { ...t, detalle: 'Frenado: no se puede juntar' }
+        : t,
+    )
   const tarjetas = ahora && m.frentes.length > 0 ? [tarjetaAhora(ahora), ...deFrentes] : deFrentes
   // La que se dejó; si ya no está, la primera: los hitos antes del 10, si no el frente que cambió último (MA-3).
   const elegida = tarjetas.find((t) => t.clave === guardada)?.clave ?? tarjetas[0]?.clave ?? HITOS
@@ -616,6 +624,7 @@ function PreguntasFrente({
 }) {
   const responderEn = usarEstado((s) => s.responderEn)
   const abrirDoc = usarEstado((s) => s.abrirDoc)
+  const abrir = useCallback((d: Destino) => abrirDoc(ruta, d), [abrirDoc, ruta])
   const datos = usarEstado((s) => s.pendientes[ruta])
   const cambios = usarEstado((s) => s.cambiosAfuera)
   const borradores = usarEstado((s) => s.borradores)
@@ -642,13 +651,7 @@ function PreguntasFrente({
         </h3>
         <div className="preguntas">
           {enLaBandeja.map((x) => (
-            <Pendiente
-              key={x.codigo}
-              ruta={ruta}
-              p={x}
-              abrirDoc={(d) => abrirDoc(ruta, d)}
-              enFrente={clave}
-            />
+            <Pendiente key={x.codigo} ruta={ruta} p={x} abrirDoc={abrir} enFrente={clave} />
           ))}
         </div>
       </section>

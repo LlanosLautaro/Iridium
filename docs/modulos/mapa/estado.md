@@ -3,6 +3,7 @@
 **Tipo:** sección (la sección Mapa de cada proyecto, rehecha; T-71)
 **Última actualización:** 2026-11-19
 **Nivel de protección:** hereda P2.
+**Toca:** `src/renderer/secciones/proyecto/Mapa.tsx` · `src/main/core/mapa.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -37,6 +38,8 @@ UX aprobada (D-144) y diseño técnico cerrado (D-145). MA-I1: la ruta es parte 
 - [x] Ver el camino de los hitos en un proyecto antes de operación (MA-I3)
 - [x] Repasar cada historia contra sus pruebas y los casos límite
 - [x] Archivar los frentes sin nada por hacer, con «Archivados» para verlos
+- [ ] Que en la lista de Frentes los que esperan lleven su ícono (T-439, R-252, chico, sola)
+- [ ] Una marca distinta para la IA que trabaja, el programa que corre, la fila y lo que no empezó (T-440, D-479, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

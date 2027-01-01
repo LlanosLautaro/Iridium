@@ -145,9 +145,20 @@ describe('las novedades por tipo', () => {
   it('las de hitos, maquetas y evaluador del framework no le tocan a un espacio', async () => {
     const { novedades, problemas } = leerNovedades(await readFile(join(MARCO, 'novedades.md'), 'utf8'))
     expect(problemas).toEqual([])
-    const de = (t: 'app' | 'espacio') => novedadesDelProyecto(novedades, null, () => true, null, t)
-    expect(de('app').length - de('espacio').length).toBe(7)
-    expect(de('espacio').some((n) => /hitos? tienen|hito 4|evaluador saca/.test(n.titulo))).toBe(false)
+    const de = (t: 'app' | 'espacio') =>
+      novedadesDelProyecto(novedades, null, () => true, null, t).map((n) => n.titulo)
+    // Por su título y no por cuántas son: con el número, cada novedad nueva rompía esta prueba (T-442).
+    const ajenas = [
+      'Los hitos tienen ruta y los frentes se abren en cualquier hito',
+      'La UX se ve en maquetas vivas desde el hito 4',
+      'Las pruebas que esperan pasan por el evaluador',
+      'El evaluador saca todo lo que una IA puede sacar',
+      'La barra de una ventana la comprueba el evaluador',
+      'Los guiones de prueba terminan siempre',
+      'El evaluador vuelve a mirar solo cuando hace falta',
+    ]
+    expect(de('app')).toEqual(expect.arrayContaining(ajenas))
+    expect(de('espacio').filter((t) => ajenas.includes(t))).toEqual([])
   })
 })
 

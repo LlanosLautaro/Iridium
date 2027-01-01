@@ -423,7 +423,7 @@ function comprobadosQueFaltan(a: ArchivoLeido, documentos: readonly ArchivoLeido
 
 /**
  * Los informes del evaluador aparte (`docs/evidencia/*.md`, D-341): quién, su gasto (que falte, si el proyecto está al
- * día con su novedad), sus criterios y sus capturas.
+ * día con su novedad), sus criterios, la prueba de los que se arreglaron sin segunda vuelta (D-480) y sus capturas.
  */
 export const reglaEvidencia: Regla = (a) => {
   const existe = (r: string) => [...(a.evidencia ?? [])].some((x) => x.toLowerCase() === r.toLowerCase())

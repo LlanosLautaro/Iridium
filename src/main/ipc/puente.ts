@@ -5,7 +5,12 @@ import { basename, dirname, isAbsolute, join, normalize, relative } from 'node:p
 import { app, type BrowserWindow, dialog, ipcMain, Notification, protocol, shell } from 'electron'
 import { z } from 'zod'
 import tokensCss from '../../../docs/diseno/tokens.css?raw'
-import { actualizarSolo, avanceEsperaActualizar, type VersionQueNoSalio } from '../../compartido/actualizar'
+import {
+  actualizarSolo,
+  avanceEsperaActualizar,
+  type FaltaParaEntrar,
+  type VersionQueNoSalio,
+} from '../../compartido/actualizar'
 import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import { avanceDe, conProgramas } from '../../compartido/avanzando'
 import type { EstadoCelular } from '../../compartido/celular'
@@ -116,6 +121,7 @@ import { ejecutarEliminacion, medirRegenerables, prepararEliminacion } from '../
 import { Encargos } from '../app/encargos'
 import { Enlaces, fuentesDelPlugin, type HerramientaEnlaces } from '../app/enlaces'
 import { cerrarMudados, enlacesDeAntes } from '../app/enlaces-de-ideas'
+import { EntradaVersion } from '../app/entrada-version'
 import {
   anotarIdea,
   borrarIdea,
@@ -241,6 +247,7 @@ import {
   procesoVivo,
 } from '../infra/armados'
 import type { ArchivoArranques } from '../infra/arranques'
+import { avisarEnWindows } from '../infra/aviso-windows'
 import { CarpetaBiblioteca, leerPublicada, VARIABLE_BIBLIOTECA } from '../infra/biblioteca'
 import { entradasDelFramework } from '../infra/biblioteca-guardada'
 import type { BibliotecaPublicada } from '../infra/biblioteca-publicada'
@@ -431,6 +438,8 @@ export interface Servicios {
   biblioteca: {
     semilla: string
     fija: string | null
+    /** ¿Es la PC que publica la Biblioteca? Ahí la carpeta es la oficial: nada la cambia ni espera (D-470). */
+    oficial: () => Promise<boolean>
     /**
      * La publicada en GitHub (PL-I30): de ahí se pone al día la carpeta, y ahí la sube Publicar, solo donde `publica`
      * dice que sí. Null si esta Iridium no se actualiza de GitHub. `primeraMs`: cuándo se mira la primera vez.
@@ -473,6 +482,11 @@ export interface Servicios {
   } | null
   /** Actualizar con una versión lista: cierra la ventana como siempre (F-6 pregunta si hay sesiones) y al salir abre la versión nueva. */
   reiniciarAhora: () => void
+  /**
+   * Actualizar solo (T-430): lo mismo sin preguntar nada; false si justo empezó algo y no se cerró. `enjambre`: había uno
+   * lanzado, que sigue al volver a abrir.
+   */
+  reiniciarSolo?: (enjambre: boolean) => Promise<boolean>
   /** Cuántos segundos lleva Iridium sin que se toque el teclado ni el mouse en su ventana (T-67). */
   segundosSinUso: () => number
   /** Cambió el proyecto abierto en pantalla (las preferencias): para «el proyecto que usás» (D-229 › 4). */
@@ -577,12 +591,18 @@ const LISTA_LENTA_MS = 5000
 /** Entre una lectura de la lista y la siguiente que pidió el disco (T-187). */
 const PAUSA_LISTA_MS = 1000
 
+/** Cuánto se espera al salir a que termine lo que un encargo tiene a mitad: después, se cierra igual. */
+const ESPERA_A_MITAD_MS = 60_000
+
 export interface Puente {
   cerrar(): void
   /** Espera a que terminen de guardarse lo escrito y los borradores que mandó la ventana al cerrarse (D-060). */
   terminarDeGuardar(): Promise<void>
-  /** Los proyectos con la IA trabajando: al cerrar la ventana se pregunta (F-6). */
-  enMarcha(): string[]
+  /**
+   * Los proyectos con la IA trabajando o un programa de un encargo: al cerrar la ventana se pregunta (F-6). Con
+   * `reinicia`, sin los programas: siguen solos y se retoman al volver a abrir (T-430).
+   */
+  enMarcha(reinicia?: boolean): string[]
   /** Pide a la ventana la confirmación de F-6 (con las consolas corriendo, I-10). */
   pedirCierre(pedido: PedidoCierre): void
   /** La ventana volvió a tener el foco: si el uso quedó viejo, se relee (Defecto 16). */
@@ -637,6 +657,7 @@ export function registrarPuente(s: Servicios): Puente {
   const biblioteca = new CarpetaBiblioteca({
     semilla: s.biblioteca.semilla,
     publicada: async () => (await s.biblioteca.nube?.publicada.guardada()) ?? null,
+    oficial: s.biblioteca.oficial,
     registrar: (t) => s.registro.escribir(t),
   })
   /** Baja la publicada si hay una más nueva y pone al día la carpeta (D-430). Si algo falla, queda como estaba. */
@@ -879,6 +900,10 @@ export function registrarPuente(s: Servicios): Puente {
 
   /** Verifica Claude Code sin mandar mensajes; de paso trae los modelos y el uso. */
   let verificando: Promise<EstadoMotor> | null = null
+  let motorVerificado: () => void = () => {}
+  const motorProbado = new Promise<void>((listo) => {
+    motorVerificado = listo
+  })
   const verificarMotor = (): Promise<EstadoMotor> => {
     verificando ??= (async () => {
       const desde = Date.now()
@@ -1205,6 +1230,7 @@ export function registrarPuente(s: Servicios): Puente {
           },
         },
         // Lo que avanza solo ahora y lo que tomó hoy (la marca de cada fila y «Avanzó solo»).
+        papelera: () => encargos?.avisosPapelera() ?? [],
         avance: async () => ({
           ...enMarchaCelular(),
           renglones: (await arranque.estado()).semana,
@@ -1984,6 +2010,8 @@ export function registrarPuente(s: Servicios): Puente {
 
   // Los encargos (En paralelo, parte 7; T-339, D-414): en los proyectos que lo tienen prendido, los frentes preparan a la
   // vez y entran de a uno a la carpeta y al motor. Sin ninguno prendido, no hace nada.
+  /** Actualizar solo, con su plazo (T-430): se arma más abajo, con lo que mira. */
+  let entrada: EntradaVersion | null = null
   const conEncargos = async () => (await s.config.leer()).porEncargos.map((x) => x.ruta)
   let paraRepartir: (ruta: string) => Promise<ListaPorRepartir | null> = async () => null
   encargos =
@@ -2040,6 +2068,7 @@ export function registrarPuente(s: Servicios): Puente {
           },
           aLaVez: async () =>
             apagado.estaArmado || cerrado.estaArmado ? 0 : (await s.config.leer()).avanceSolo.aLaVez,
+          porEntrar: () => entrada?.pausa === true,
           otrosTrabajando: (rutas) =>
             conversaciones.avanzando().filter((x) => !rutas.some((r) => mismaRuta(r, x.proyecto))).length,
           hayUso: async () =>
@@ -2057,9 +2086,9 @@ export function registrarPuente(s: Servicios): Puente {
             ? { topePapelera: Number(process.env.IRIDIUM_TOPE_PAPELERA) }
             : {}),
           avisar: (titulo, texto) => {
-            // Las pruebas corren con datos aparte: no le muestran avisos a quien usa la PC.
-            if (process.env.IRIDIUM_DATOS === undefined && Notification.isSupported())
-              new Notification({ title: titulo, body: texto }).show()
+            avisarEnWindows(titulo, texto, (t) => s.registro.escribir(t))
+            // El celular pide sus avisos cuando algo cambia.
+            celular?.avisar({ que: 'proyectos' })
           },
           alSoltar: (ruta) => {
             armados?.alTerminarTurno(ruta)
@@ -2454,7 +2483,10 @@ export function registrarPuente(s: Servicios): Puente {
   // La espera tiene un límite, que lleva el avance (T-358).
   const esperaActualizar = (): boolean =>
     actualizarSoloPrendido &&
+    // Si ni así pudo entrar, Actualizar soltó el trabajo por un rato (T-430).
+    !entrada?.suelta &&
     avanceEsperaActualizar({
+      separada: entrada?.separada === true,
       sinArmar: s.sinArmar?.ultimo() ?? null,
       version: s.versionNueva?.ultima() ?? null,
     })
@@ -2545,8 +2577,9 @@ export function registrarPuente(s: Servicios): Puente {
     ...(s.avanceSinUsarS !== undefined ? { sinUsarS: s.avanceSinUsarS } : {}),
     alCambio: () => avisarArranque(),
     quieto: () => apagado.estaArmado || cerrado.estaArmado,
-    // El enjambre no la espera (se lanzó a mano); el avance de siempre, sí (T-178).
+    // El enjambre no la espera (se lanzó a mano); el avance de siempre, sí (T-178). Cumplido su plazo, los dos (T-430).
     esperaActualizar,
+    porEntrar: () => entrada?.pausa === true,
     alEnjambre: (e) => enviar(CANALES.enjambreCambio, e),
     detener: async (lugar) => conversaciones.detener(await conversacionDe(lugar)),
   })
@@ -2806,6 +2839,74 @@ export function registrarPuente(s: Servicios): Puente {
     if (v) s.registro.escribir(`Versión nueva lista: ${v.commit} del ${v.fecha}`)
     enviar(CANALES.versionNuevaCambio, v)
   })
+  /** Lo que se cortaría al reiniciar ahora, con el nombre que ve el usuario (T-430). */
+  const faltanParaEntrar = (): FaltaParaEntrar[] => {
+    const nombreDe = (ruta: string) => {
+      const p =
+        ultimaLista?.tipo === 'lista' ? ultimaLista.proyectos.find((x) => mismaRuta(x.ruta, ruta)) : null
+      return p?.nombre ?? basename(ruta)
+    }
+    const fichas = conversaciones.fichas()
+    const rutas = conversaciones.enMarcha()
+    const deIa = rutas.map((ruta): FaltaParaEntrar => {
+      const c = paralelo?.deQuien(ruta)
+      const f = fichas.find((x) => mismaRuta(x.ruta, ruta))
+      return {
+        que: f && f.estado !== 'trabajando' && f.fondo?.length ? 'fondo' : 'ia',
+        nombre: c ? `${nombreDe(c.proyecto)} (${c.frente})` : nombreDe(ruta),
+      }
+    })
+    const aMitad = new Set([...(encargos?.aMitad() ?? []), ...(paralelo?.aMitad() ?? [])].map(nombreDe))
+    return [
+      ...deIa,
+      ...(s.consolas?.lista() ?? []).flatMap((c): FaltaParaEntrar[] =>
+        c.estado === 'corriendo' ? [{ que: 'consola', nombre: c.nombre }] : [],
+      ),
+      ...[...aMitad].map((nombre): FaltaParaEntrar => ({ que: 'carpeta', nombre })),
+      ...[...hablando.keys()].map((r): FaltaParaEntrar => ({ que: 'github', nombre: nombreDe(r) })),
+      // Un armado que ya había empezado cambia la que está lista: se lo espera.
+      ...(s.sinArmar?.ultimo().armando ? [{ que: 'armado', nombre: 'la versión que sigue' } as const] : []),
+    ]
+  }
+  const solo = actualizarSolo(process.env.IRIDIUM_ACTUALIZAR_SOLO)
+  void (async () => {
+    const { versionNueva, reiniciarSolo } = s
+    if (!solo || !versionNueva || !reiniciarSolo) return
+    const { reinicioSolo } = await s.config.leer()
+    entrada = new EntradaVersion({
+      solo,
+      sinArmar: () => s.sinArmar?.ultimo() ?? null,
+      version: () => versionNueva.ultima(),
+      faltan: faltanParaEntrar,
+      iaIridiumOcupada: () => {
+        const codigo = s.sinArmar?.ultimo().carpeta
+        return codigo !== undefined && conversaciones.enMarcha().some((r) => mismaRuta(r, codigo))
+      },
+      segundosSinUso: () => s.segundosSinUso(),
+      ultimoReinicio: reinicioSolo?.cuando ?? null,
+      armar: async () => s.sinArmar?.armar(),
+      quietos: async () => encargos?.quietos(ESPERA_A_MITAD_MS),
+      reiniciar: async () => {
+        const salio = await reiniciarSolo(avance.estadoEnjambre().activo)
+        if (salio) encargos?.cerrando()
+        return salio
+      },
+      alCambiar: (v) => enviar(CANALES.entradaCambio, v),
+      alSoltar: () => {
+        encargos?.seguir()
+        void avance.mirar()
+      },
+      registrar: (t) => s.registro.escribir(t),
+    })
+    entrada.iniciar()
+    // El enjambre que estaba lanzado cuando se reinició solo sigue, una vez que se sabe si la IA tiene sesión.
+    if (!reinicioSolo?.enjambre) return
+    await s.config.guardar({ reinicioSolo: { ...reinicioSolo, enjambre: false } })
+    await motorProbado
+    await avance.enjambre(true)
+  })().catch((e: unknown) => s.registro.escribir(`Actualizar solo: ${motivo(e)}`))
+  ipcMain.handle(CANALES.entrada, () => entrada?.ver() ?? null)
+  ipcMain.handle(CANALES.entradaVisto, () => entrada?.visto())
   ipcMain.handle(CANALES.noSalio, () => s.publicar?.ultima() ?? null)
   ipcMain.handle(CANALES.noSalioVisto, async (_, version: unknown) => {
     if (typeof version === 'string') await s.publicar?.visto(version)
@@ -2820,7 +2921,7 @@ export function registrarPuente(s: Servicios): Puente {
     s.registro.escribir('Actualizar: arma')
     return s.sinArmar.armar()
   })
-  ipcMain.handle(CANALES.actualizarSolo, () => actualizarSolo(process.env.IRIDIUM_ACTUALIZAR_SOLO))
+  ipcMain.handle(CANALES.actualizarSolo, () => solo)
   ipcMain.handle(CANALES.segundosSinUso, () => s.segundosSinUso())
   ipcMain.handle(CANALES.cancelarArmado, async () => {
     s.registro.escribir('Actualizar: Cancelar')
@@ -4366,6 +4467,7 @@ export function registrarPuente(s: Servicios): Puente {
   })()
     .catch(() => {})
     .then(() => verificarMotor())
+    .finally(() => motorVerificado())
   void arranque.iniciar()
   avance.iniciar()
   armados?.vigilar()
@@ -4373,7 +4475,10 @@ export function registrarPuente(s: Servicios): Puente {
 
   return {
     comentarios,
-    enMarcha: () => [...conversaciones.enMarcha(), ...programasDeEncargos()],
+    enMarcha: (reinicia = false) => [
+      ...conversaciones.enMarcha(),
+      ...(reinicia ? [] : programasDeEncargos()),
+    ],
     pedirCierre: (pedido) => {
       // El programa de un encargo corre en la carpeta del proyecto: también sigue solo al volver a abrir (T-348).
       const programas = programasDeEncargos()
@@ -4389,6 +4494,9 @@ export function registrarPuente(s: Servicios): Puente {
     async terminarDeGuardar() {
       // Lo último que manda la ventana al cerrarse llega un instante después: se le da ese momento.
       await new Promise((r) => setTimeout(r, 150))
+      // Una carpeta que se está dando o juntando termina antes de salir (T-430): cortada, quedaría a medias.
+      encargos?.cerrando()
+      await encargos?.quietos(ESPERA_A_MITAD_MS)
       await Promise.race([
         Promise.all([...enCurso, subidas.subirTodo(), enlaces.guardarYa(), encargos?.guardarYa()]),
         new Promise((r) => setTimeout(r, 3000)),
@@ -4475,6 +4583,7 @@ export function registrarPuente(s: Servicios): Puente {
       return enlaces.paraIa(herramienta, args, { tipo: 'proyecto', carpeta: p.carpeta })
     },
     cerrar() {
+      entrada?.cerrar()
       encargos?.cerrando()
       void celular?.cerrar()
       arranque.cerrar()

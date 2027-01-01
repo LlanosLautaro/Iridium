@@ -21,11 +21,7 @@ export function CartelDemo() {
     try {
       await window.iridium.demoEmpezar(modo === 'vivo' ? (modelo?.id ?? null) : null, modo)
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
-          : String(e),
-      )
+      setError(e instanceof Error ? e.message : String(e))
     } finally {
       setEmpezando(false)
     }

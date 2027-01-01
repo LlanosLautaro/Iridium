@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { claveDeRuta, novedadesDeProyecto, porDia } from '../src/compartido/novedades-proyecto'
 import type { ArmadoSinUsarVista, RenglonArranqueVista } from '../src/compartido/puente'
 import { archivoNovedadesProyectos } from '../src/main/infra/novedades-proyectos'
+import { tardaMenosDe } from './preparar/velocidad'
 
 const ALFA = 'C:\\Proyectos\\Alfa'
 const BETA = 'C:\\Proyectos\\Beta'
@@ -151,8 +152,8 @@ describe('una semana cargada (la calidad del frente)', () => {
       [...n.renglones.map((r) => r.cuando)].sort((x, y) => y - x),
     )
     expect(new Set(n.renglones.map((r) => r.clave)).size).toBe(60)
-    // La barra lo cuenta en cada dibujo: medido en 2–4 ms; el tope es holgado porque otras pruebas corren a la vez.
-    expect(tardo).toBeLessThan(500)
+    // La barra lo cuenta en cada dibujo: medido en 2–4 ms.
+    tardaMenosDe(tardo, 500)
   })
 
   it('un renglón sin proyecto, de otro resultado o con la ruta vacía no entra ni rompe', () => {

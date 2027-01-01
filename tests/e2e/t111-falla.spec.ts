@@ -4,7 +4,8 @@
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, test } from '@playwright/test'
+import { type ElectronApplication, expect, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let base: string
 let abierta: ElectronApplication | null = null
@@ -21,6 +22,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   await abierta?.close()
   abierta = null
   await rm(base, { recursive: true, force: true }).catch(() => {})
@@ -46,7 +48,7 @@ test('una falla al dibujar muestra qué pasó, queda en el registro y Volver a c
     BrowserWindow.getAllWindows()[0]?.webContents.send('proyectos:cambiaron', {
       tipo: 'lista',
       raiz: 'X',
-      proyectos: [null],
+      proyectos: [{ ruta: 'X' }],
     })
   })
   const falla = win.getByRole('alert').filter({ hasText: 'Iridium no pudo mostrar esta pantalla' })

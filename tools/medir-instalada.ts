@@ -15,7 +15,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { cpus, homedir, tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
-import { _electron as electron } from '@playwright/test'
+import { alTerminar, conTope, electron, enPaso } from './abiertas.ts'
 
 const args = process.argv.slice(2)
 const opcion = (nombre: string) => {
@@ -31,6 +31,8 @@ const datosReales =
   opcion('--datos') ??
   join(process.env.APPDATA ?? join(homedir(), 'AppData', 'Roaming'), 'Centro de Desarrollo')
 const seg = Number(opcion('--seg')) || 50
+// Ver cada cosa y esperar el perfil, los mismos segundos cada uno; lo demás, minuto y medio.
+conTope(2 * (1.5 + (2 * seg) / 60))
 const salida = join(process.cwd(), 'tools', 'salida', 'instalada', opcion('--nombre') ?? 'ultima')
 await rm(salida, { recursive: true, force: true })
 await mkdir(salida, { recursive: true })
@@ -42,6 +44,9 @@ const datos = await mkdtemp(join(tmpdir(), 'iridium-instalada-datos-'))
 for (const e of readdirSync(datosReales, { withFileTypes: true }))
   if (e.isFile() && e.name.endsWith('.json') && !FUERA.has(e.name) && !e.name.startsWith('celular'))
     await copyFile(join(datosReales, e.name), join(datos, e.name))
+const terminar = alTerminar(() =>
+  rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }).catch(() => {}),
+)
 const config = JSON.parse(await readFile(join(datos, 'config.json'), 'utf8')) as Record<string, unknown>
 const raiz = String(config.raiz)
 const proyectos = readdirSync(raiz, { withFileTypes: true })
@@ -140,6 +145,7 @@ const gastado = (antes: Map<string, number>, despues: Map<string, number>, s: nu
     .join(', ')
 }
 // Cómo estaba la PC antes de lanzar: 6 s sin el Iridium de la medición.
+enPaso('mirar la PC antes de lanzar')
 const usoAntes = usoPorPrograma()
 await new Promise((r) => setTimeout(r, 6000))
 const usoAlLanzar = usoPorPrograma()
@@ -154,6 +160,7 @@ setTimeout(() => {
 let usoAlFinal = new Map<string, number>()
 let segTotal = 1
 
+enPaso('abrir Iridium y ver cada cosa')
 const t0 = Date.now()
 // --sin-instalar: la de `pnpm build` de este repo (para probar un cambio antes de que llegue a la instalada).
 const app = await electron.launch(
@@ -201,6 +208,7 @@ try {
     console.log(`  ${String(ms ?? '—').padStart(6)}  ${nombre}`)
 
   // Se espera a que la app deje el perfil.
+  enPaso('esperar el perfil')
   const fin = Date.now() + (seg + 15) * 1000
   while (!existsSync(perfil) && Date.now() < fin) await new Promise((r) => setTimeout(r, 500))
   await new Promise((r) => setTimeout(r, 500))
@@ -213,9 +221,8 @@ try {
   clearInterval(midiendo)
   usoAlFinal = usoPorPrograma()
   segTotal = Math.max(1, Math.round((Date.now() - t0) / 1000))
-  await Promise.race([app.close().catch(() => {}), new Promise((r) => setTimeout(r, 5000))])
+  await terminar()
   cerrarALaFuerza()
-  await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }).catch(() => {})
 }
 
 console.log(`\nProcesador de toda la PC, por segundo desde lanzar (%): ${carga.join(' ')}`)

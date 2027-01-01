@@ -35,17 +35,43 @@ const VER = {
 
 const ENCARGO = {
   name: 'encargo',
-  title: 'Dejar, cambiar o cancelar un encargo',
+  title: 'Dejar, conducir o cancelar un encargo',
   description:
     'Le encarga un trabajo a un frente: otra IA lo hace en su propia copia mientras tú sigues hablando con el usuario, ' +
     'e Iridium decide cuándo arranca, le da los turnos y junta lo hecho. Úsala cuando el usuario pide varias cosas de ' +
     'frentes distintos, una por cosa. La otra IA solo sabe lo que escribes aquí: pon todo lo que el usuario dijo, sin ' +
-    'resumirlo. Si falta algo, dice qué y no lo deja. Lo que pase con ellos te llega con el próximo mensaje del usuario.',
+    'resumirlo. Si falta algo, dice qué y no lo deja. Lo que pase con ellos te llega con el próximo mensaje del usuario. ' +
+    'A uno en marcha le escribes con «escribir», lo cierras con «cerrar» si ya está junto, y con «ordenar» dices quién va primero.',
   inputSchema: {
     type: 'object',
     properties: {
-      accion: { type: 'string', enum: ['dejar', 'cambiar', 'cancelar'], description: 'Sin ella, dejar.' },
-      id: { type: 'string', description: 'Al cambiar o cancelar: cuál, «E-3».' },
+      accion: {
+        type: 'string',
+        enum: ['dejar', 'cambiar', 'escribir', 'cerrar', 'ordenar', 'cancelar'],
+        description:
+          'Sin ella, dejar. «cambiar» corrige lo que dice el encargo y no le llega a una IA que ya trabaja: para eso, ' +
+          '«escribir». «cerrar»: uno cuyo trabajo ya está en el proyecto y solo espera algo que ya no hace falta.',
+      },
+      id: { type: 'string', description: 'Al cambiar, escribir, cerrar o cancelar: cuál, «E-3».' },
+      mensaje: {
+        type: 'string',
+        description:
+          'Al escribir: lo que le llega a la IA del frente, apenas esté quieta. No sabe lo que hablas aquí.',
+      },
+      retirar: {
+        type: 'boolean',
+        description:
+          'Al escribir: con true, además saca de la fila lo que esperaba (la carpeta o una orden) y pierde su lugar.',
+      },
+      hecho: { type: 'string', description: 'Al cerrar: qué quedó, corto.' },
+      falta: {
+        type: 'string',
+        description: 'Al cerrar: lo que quedó sin comprobar o sin hacer; si nada, «nada». El usuario lo lee.',
+      },
+      fila: rutas(
+        'Al ordenar: los encargos que van primero, en ese orden («E-3»), para arrancar y para los turnos. Los demás ' +
+          'siguen por orden de llegada; vacía, todos. Reemplaza el orden que hayas dado antes.',
+      ),
       frente: {
         type: 'string',
         description: 'La carpeta del frente en `docs/modulos/`: «armas». Tiene que existir.',
@@ -105,7 +131,9 @@ const ENCARGO = {
       arma: rutas(
         'Lo que git no guarda y se arma en el proyecto, no en la copia: una versión jugable, algo que solo sale con el ' +
           'proyecto entero. No va en `entrega`: no hace falta que esté en la copia para recibir la carpeta, y no vuelve a ella al soltarla. No se guarda ' +
-          'una copia de lo que había ahí (salvo los niveles), porque se vuelve a armar: nombra solo eso.',
+          'una copia de lo que había ahí (salvo los niveles), porque se vuelve a armar: nombra solo eso. Si algo así va en ' +
+          '`cambia`, Iridium lo copia entero antes de cada turno. Al cambiar un encargo, también uno que ya trabaja, pasa aquí ' +
+          'lo que estaba en `cambia` o en `entrega`, desde su próximo turno; como en las demás listas, nombra también lo que ya había.',
       ),
       hoja: {
         type: 'string',
@@ -141,7 +169,7 @@ const AL_PEDIRLA = {
   ),
   arma: rutas(
     'El frente, al pedir: lo que git no guarda y vas a armar en el proyecto, no en tu copia (una versión jugable). No se ' +
-      'exige que esté en tu copia; si tu encargo lo tenía en `entrega`, sale de ahí. Queda solo en el proyecto: no vuelve a ' +
+      'exige que esté en tu copia; si tu encargo lo tenía en `entrega`, sale de ahí, y si lo tenía en `cambia`, deja de copiarse antes de cada turno. Queda solo en el proyecto: no vuelve a ' +
       'tu copia al soltar. De lo que había en ese lugar no se guarda una copia, salvo los niveles: nombra solo lo que se vuelve a armar.',
   ),
   borra: rutas(
@@ -225,6 +253,12 @@ const CORRER = {
         description:
           'Cuánto puede tardar, si es más de 20 minutos sin escribir nada o más de una hora y media en total: así no se ' +
           'lo toma por colgado. Sin orden, vale para lo que ya corre.',
+      },
+      sola: {
+        type: 'boolean',
+        description:
+          'Con true, mide tiempo o fluidez: espera a que no corra ninguna otra orden, de ningún proyecto, y no deja ' +
+          'empezar otra mientras corre. Solo para eso: frena a todos.',
       },
       ...AL_PEDIRLA,
       cerrar: {

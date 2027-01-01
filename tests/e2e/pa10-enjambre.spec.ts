@@ -4,7 +4,8 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let raiz: string
 let datos: string
@@ -103,6 +104,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   await Promise.all(abiertas.map((a) => a.close().catch(() => {})))
   abiertas = []
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
@@ -207,7 +209,10 @@ test('el borde de la columna de los frentes se arrastra y se recuerda (R-162)', 
   await expect.poll(async () => (await leerJson('config.json')).anchoColumnaFrentes).toBeGreaterThan(380)
   // Con las flechas también, y doble clic vuelve al de entrada.
   await borde.focus()
+  const arrastrado = Number(await borde.getAttribute('aria-valuenow'))
   await win.keyboard.press('ArrowLeft')
+  // La flecha corre el borde: el doble clic tiene que caer donde quedó, no donde estaba.
+  await expect(borde).toHaveAttribute('aria-valuenow', String(arrastrado - 20))
   await borde.dblclick()
   await expect.poll(async () => (await leerJson('config.json')).anchoColumnaFrentes).toBe(280)
   await win.screenshot({ path: 'test-results/pa10-borde-frentes.png' })

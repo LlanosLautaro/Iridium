@@ -4,8 +4,9 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let raiz: string
 let datos: string
@@ -120,6 +121,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   await Promise.all(abiertas.map((a) => a.close().catch(() => {})))
   abiertas = []
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
@@ -201,7 +203,8 @@ test('frena y lo dice con cuántos; cuando alcanza, borra lo más viejo, sigue s
   await expect(ahora).toContainText('Uno espera lugar y otro espera detrás.')
   await expect(ahora.getByRole('heading', { name: 'Frenados 1' })).toBeVisible()
   await expect(ahora.getByRole('heading', { name: /Trabajando/ })).toHaveCount(0)
-  await expect(ahora.getByRole('heading', { name: 'Lugar en la papelera' })).toHaveCount(0)
+  // Cerca del tope dice quién ocupa más (T-431), pero todavía no borró nada.
+  await expect(ahora.getByText(/Se borr(?:ó|aron)/)).toHaveCount(0)
   await expect(win.getByRole('tab', { name: /^Armas/ }).first()).toContainText('Frenado: Lo de armas')
   await win.screenshot({ path: 'test-results/t407-frenado.png' })
   expect((await readdir(suya)).filter((n) => !n.endsWith('.json'))).toHaveLength(4)
