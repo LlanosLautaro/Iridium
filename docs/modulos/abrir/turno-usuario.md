@@ -1,12 +1,12 @@
 # Un turno para el usuario, y cuándo probar (T-472)
 
 **Fecha:** 2027-01-01
-**Estado:** para aprobar (Q-607)
-**Maquetas, para tocarlas:** `diseno/pantallas/turno-usuario.html` (la PC) y `diseno/pantallas/movil-turno-usuario.html` (el celular). Abajo, cada una tiene una tira para pasar de un estado a otro.
+**Estado:** aprobado (Q-607, D-490). Repasado el mismo día con lo que sumó el usuario: cuándo se libera cada script, también donde lo cita un pendiente o el chat (E-220)
+**Maquetas, para tocarlas:** `diseno/pantallas/turno-usuario.html` (la PC) y `diseno/pantallas/movil-turno-usuario.html` (el celular). Abajo, cada una tiene una lista para elegir qué corre y de quién es el turno.
 **Base:** los turnos de las IA (`../paralelo/encargos.md`, D-476, D-485 a D-488). Frentes › Ahora no se dibuja aquí: la cambia E-213.
 
 ## En pocas palabras
-Tocas **Quiero probar** y la PC es la próxima cosa que queda para ti. Lo que corre termina, no empieza nada más y te avisa cuando está libre. Y antes de abrir algo, su botón te dice si es buen momento o qué interrumpe.
+Tocas **Quiero probar** y la PC es la próxima cosa que queda para ti. Lo que corre termina, no empieza nada más y te avisa cuando está libre. Y cada script dice si puedes abrirlo ahora o en cuánto se libera, en Scripts y en cualquier pendiente o mensaje que lo cite. Depende de lo que necesita ese script y de lo que corre: unos se frenan y otros no.
 
 ## Cómo funciona
 
@@ -18,7 +18,7 @@ Tocas **Quiero probar** y la PC es la próxima cosa que queda para ti. Lo que co
 5. **Mientras es tuya,** en ningún proyecto empieza algo con el motor, unas pruebas (tampoco las cortas), el armado de una app ni una versión nueva de Iridium.
 6. **Las IA siguen:** leen, escriben código, reciben la carpeta. Solo esperan lo pesado, y su lugar en la fila se conserva.
 
-Abrir un script que necesita la PC también te da el turno, sin tocar Quiero probar. Si no, lo que dice «Puedes abrirlo ahora» podría dejar de ser cierto diez segundos después.
+Abrir un script que dice que necesita la PC o el motor también te da el turno, sin tocar Quiero probar. Si no, lo que dice «Puedes abrirlo ahora» podría dejar de ser cierto diez segundos después.
 
 ### Cómo se suelta
 | Qué pasa | Qué hace Iridium |
@@ -42,51 +42,82 @@ El juego armado, con los últimos cambios.
 **Para abrirlo:** PC tranquila
 ```
 
-| Valor | Cuándo | Con qué choca |
-|---|---|---|
-| `nada` | Una página, un audio, una carpeta | Con nada |
-| `PC tranquila` | El juego, o algo donde se juzga la fluidez | El motor, las pruebas, un armado |
-| `motor libre` | Abrir el proyecto en el motor para mirar | El motor y las mediciones |
+| Valor | Cuándo | Con qué choca | Qué se te guarda al abrirlo |
+|---|---|---|---|
+| `nada` | Una página, un audio, una carpeta | Con nada | Nada |
+| `PC tranquila` | El juego, o algo donde se juzga la fluidez | El motor, las mediciones, las pruebas, un armado | La PC entera |
+| `motor libre` | Abrir el proyecto en el motor para mirar | El motor y las mediciones | El motor: las pruebas comunes y los armados pueden seguir |
 
 - No se llama `**Necesita:**` porque esa línea ya existe y dice qué archivos hacen falta para armar.
 - Un script con `**Abrir:**` y sin la línea cuenta como `nada`: abre una carpeta, un archivo o una página.
-- Un script con `**Ejecutar:**` y sin la línea **no se adivina**: el botón dice «No dice qué necesita», también cuando la PC es tuya. No toma el turno.
+- Un script con `**Ejecutar:**` y sin la línea **no se adivina**: se lee «No dice qué necesita», también cuando la PC es tuya. Abrirlo no te da el turno, tampoco con **Abrir igual**.
+
+### Qué frena a cada script
+Cada uno mira solo lo que choca con él. Por eso, en el mismo momento, uno se puede abrir y otro no:
+
+| Corre | `nada` | `motor libre` | `PC tranquila` | No lo dice |
+|---|---|---|---|---|
+| Nada | Ahora | Ahora | Ahora | «No dice qué necesita» |
+| Unas pruebas comunes o un armado (faltan 6 min) | Ahora | **Ahora** | En unos 6 min; ahora irá lento | Dice qué corre y cuánto le falta |
+| Algo con el motor (faltan 45 min) | Ahora | En unos 45 min; ahora lo interrumpe | En unos 45 min; ahora lo interrumpe | Lo mismo |
+| Una medición (faltan 20 min) | Ahora | En unos 20 min; ahora la interrumpe | En unos 20 min; ahora la interrumpe | Lo mismo |
+| El motor (5 min) y unas pruebas (25 min) | Ahora | **En unos 5 min** | **En unos 25 min** | Lo mismo, con los 25 |
+| Otro programa carga la PC | Ahora | Ahora | Puede ir lento | «No dice qué necesita» |
+| Nada, y la PC es tuya | Ahora | Ahora | Ahora | «No dice qué necesita» |
+| Unas pruebas, y tienes solo el motor | Ahora | Ahora | Cuando terminen las pruebas; ahora irá lento | Dice qué corre y cuánto le falta |
 
 ### Qué dice el botón
-Vale en todos los lugares donde se abre un script: Scripts, la Bandeja, el chat y **Ejecutar Alfa**.
+Las mismas palabras en todos los lugares. Primero, en fuerte, si se puede o cuándo; después, por qué:
 
 | Ahora | Se lee | Se puede |
 |---|---|---|
-| No choca con nada | «Puedes abrirlo ahora» | Abrir |
-| Corre una medición o algo con el motor | «Ahora interrumpe una medición de Beta. Faltan unos 20 min» | **Avísame cuando se pueda** · **Abrir igual** |
-| Corren pruebas comunes o un armado | «Ahora irá lento: corren las pruebas de Beta. Faltan unos 6 min» | Lo mismo |
-| La PC está cargada con algo que Iridium no lanzó | «Puede ir lento: la PC está al 82 % con algo que no lanzó Iridium» | **Abrir igual** |
-| Ya la pediste y esperas | «Ahora interrumpe una medición de Beta. Te toca en unos 20 min» | **Abrir igual** |
-| No dice qué necesita y corre algo | «Corre una medición de Beta. Este script no dice si eso lo afecta» | **Avísame cuando se pueda** · **Abrir igual** |
+| No choca con nada | «**Puedes abrirlo ahora**» | Abrir |
+| Corre una medición o algo con el motor | «**Libre en unos 20 min** si lo pides. Ahora interrumpe una medición de Beta» | **Avísame cuando se pueda** · **Abrir igual** |
+| Corren pruebas comunes o un armado | «**Libre en unos 6 min** si lo pides. Ahora irá lento: corren las pruebas de Gamma» | Lo mismo |
+| Corren las dos cosas | «**Libre en unos 25 min** si lo pides. Ahora interrumpe lo que Beta hace con el motor; también corren las pruebas de Gamma» | Lo mismo |
+| No se sabe cuánto falta | «**No se sabe cuándo se libera**: es la primera vez que corre, lleva 12 min. Ahora interrumpe…» | Lo mismo |
+| Ya la pediste y esperas | «**Te toca en unos 20 min**. Ahora interrumpe una medición de Beta» | **Abrir igual** |
+| La PC está cargada con algo que Iridium no lanzó | «**Puede ir lento**: la PC está al 82 % con algo que no lanzó Iridium» | **Abrir igual** |
+| No dice qué necesita y corre algo | «**No dice qué necesita**. Corre una medición de Beta: faltan unos 20 min» | **Avísame cuando se pueda** · **Abrir igual** |
+| No dice qué necesita y no corre nada | «**No dice qué necesita**» | Abrir |
+| Ya lo abriste | «**Abierto**». Uno de `nada`, «**Se abrió**», y se puede abrir otra vez | — |
 
-- **Interrumpir y andar lento son cosas distintas.** Lo primero arruina el trabajo de una IA; lo segundo, solo tu prueba. Se dicen distinto para que decidas bien.
-- **Avísame cuando se pueda** es Quiero probar desde ese botón: también te guarda la PC. Un aviso que no la guardara llegaría cuando ya la tiene el siguiente. Al tocar el aviso, el script queda a la vista para abrirlo.
-- **Abrir igual** lo abre y te da el turno. Si arruinó una corrida, Iridium se lo dice a la IA de ese encargo, que la repite cuando sueltas la PC en vez de creerle al resultado.
+- **«Si lo pides» es a propósito.** Ese tiempo es el que te toca a ti, porque vas primero. Si no lo pides, al terminar lo que corre puede empezar otra orden, y el número vuelve a subir.
+- **Interrumpir y andar lento son cosas distintas.** Lo primero arruina el trabajo de una IA; lo segundo, solo tu prueba. Se dicen distinto para que decidas bien. Con las dos a la vez, va primero lo que se arruina.
+- **Avísame cuando se pueda** es Quiero probar desde ese botón: también te guarda la PC. Un aviso que no la guardara llegaría cuando ya la tiene el siguiente. Guarda lo que ese script necesita: para uno de `motor libre`, solo el motor, y por eso puede tocarte antes. Para uno que no dice qué necesita, la PC entera. Al tocar el aviso, el script queda a la vista para abrirlo.
+- **Abrir igual** lo abre y te da el turno, salvo uno que no dice qué necesita. Lo que corría sigue hasta terminar. Si se arruinó, Iridium se lo dice a la IA de ese encargo, que la repite cuando sueltas la PC en vez de creerle al resultado.
+- **Lo que ya se arruinó no se interrumpe dos veces.** Mientras termina, a los demás scripts solo los hace andar lento: «Ahora irá lento: sigue una medición de Beta, que ya se va a repetir». A los de `motor libre` no los frena. Si la PC ya es tuya, en vez de «Libre en…» dice «**Irá lento unos 20 min más**».
+- **Se actualiza solo** mientras lo miras, sin volver a entrar.
+
+### Dónde se ve
+| Lugar | Cómo |
+|---|---|
+| **Scripts** | Un renglón en cada script, sin abrirlo ni pasar el mouse. El orden no cambia: es el de `scripts.md` |
+| **Un pendiente que cita un script** (prueba, tarea, decisión) | Al lado de su botón. Si cita dos, cada uno dice lo suyo. Plegado, la versión corta junto a su código: «Ahora», «Libre en unos 20 min», «Te toca en unos 20 min». Con dos, cuenta el que no se puede abrir y, de esos, el que más tarda |
+| **El chat** | Al lado del botón del script citado |
+| **El celular** | En el pendiente y en el chat, las mismas palabras, con «Esto se hace en la PC» y **Avísame cuando se pueda**. No ofrece abrirlo ni **Abrir igual** |
+| **Ejecutar Alfa** (la tarjeta y la barra del proyecto) | No hay lugar para el renglón: lo dice al pasar el mouse. Si no es buen momento, al tocarlo sale un aviso con lo mismo y los dos botones, en vez de abrir |
 
 ### La Bandeja
-- Las pruebas se separan en dos grupos: **Pruebas que puedes hacer ya** y **Pruebas con la PC libre**. Sale solo, del script que cita cada una. Con dos scripts, cuenta el que más pide. Una prueba sin script (la del celular, mirar una captura) va en «ya».
+- Las pruebas se separan en dos grupos: **Pruebas que puedes hacer ya** y **Pruebas con la PC libre**. Sale solo, del script que cita cada una. Con dos scripts, cuenta el que más pide. Una prueba sin script (la del celular, mirar una captura) va en «ya». La de un script que no dice qué necesita va con las de la PC libre, que es lo prudente.
+- El grupo dice qué pide la prueba y no cambia con lo que corre, para que no salte de lugar mientras la lees. Lo del momento lo dice cada script: con unas pruebas comunes corriendo, la de mirar algo en el motor sigue en el grupo de la PC libre y dice «Puedes abrirlo ahora».
 - Arriba va el grupo que puedes hacer en ese momento. La que frena conserva su seña y va primera en su grupo.
 - **Probar las 3 seguidas** pide el turno una sola vez. Al enviar una se abre la siguiente, y la PC no se suelta entre una y otra.
-- Sin ninguna prueba que necesite la PC, la Bandeja queda como hoy. Adentro de cada tarjeta nada cambia: la hace PR-I10.
+- Sin ninguna prueba que necesite la PC, la Bandeja queda sin grupos, como hoy. Adentro de la tarjeta solo se suma el renglón del script; lo demás lo hace PR-I10.
 - El turno vale para todos los proyectos: el panel dice si hay pruebas de otro.
 
 ### El celular
-Se pide la PC, se ve cuánto falta, se deja de esperar, se contesta «¿Sigues probando?» y se suelta. Abrir el script se hace en la PC. Los avisos llegan por la app de Iridium (AN-I3), así que fuera de la Wi-Fi de tu casa no llegan hasta que sumes Tailscale; en la PC llegan siempre.
+Se pide la PC, se ve cuánto falta, se deja de esperar, se contesta «¿Sigues probando?» y se suelta. Abrir el script se hace en la PC. Cuando cierras el juego, la pantalla «La PC» dice que se suelta en 5 minutos, sin un aviso aparte: estás en la PC, que ya te lo dice. Los avisos llegan por la app de Iridium (AN-I3), así que fuera de la Wi-Fi de tu casa no llegan hasta que sumes Tailscale; en la PC llegan siempre.
 
 ## De dónde sale el tiempo
-Es lo que esa misma orden suele tardar en ese proyecto (la del medio de sus últimas nueve corridas, lo que ya usa Frentes › Ahora), menos lo que lleva. Si corren varias, cuenta la que más falta.
+Es lo que esa misma orden suele tardar en ese proyecto (la del medio de sus últimas nueve corridas, lo que ya usa Frentes › Ahora), menos lo que lleva. Si corren varias, cuenta la que más falta. En Quiero probar entran todas; en un script, solo las que chocan con él: por eso uno puede decir 5 minutos y otro 25.
 
 | Caso | Se lee |
 |---|---|
-| Hay corridas anteriores | «Faltan unos 20 min», redondeado a 5 |
+| Hay corridas anteriores | «Faltan unos 20 min», redondeado a 5. Con menos de 10, el minuto: «unos 6 min». En el último, «1 min» |
 | Más de una hora | «Faltan unas 3 h» |
-| Nunca corrió | «No se sabe cuánto falta: es la primera vez que corre, lleva 12 min». Si la pediste, «Te toca cuando termine» |
-| Ya pasó lo que suele tardar | «Tarda más de lo normal: suele tardar 20 min, lleva 35» |
+| Nunca corrió | «No se sabe cuánto falta: es la primera vez que corre, lleva 12 min». Si la pediste, «Te toca cuando termine». Un script: «No se sabe cuándo se libera» |
+| Ya pasó lo que suele tardar | «No se sabe cuánto falta: suele tardar 20 min, lleva 35» |
 | Corren varias y una no se sabe | «No se sabe cuánto falta» |
 
 Nunca hay un número que no salga de corridas de verdad.
@@ -103,7 +134,10 @@ Nunca hay un número que no salga de corridas de verdad.
 | **Abres el juego sin pedir turno, desde Iridium** | Te da el turno solo |
 | **Lo abres por fuera** (un acceso directo) | Iridium reconoce un motor, como hoy, y el `.exe` de un script que diga qué necesita. Lo cuenta como tu turno en la vuelta siguiente, de hasta 45 segundos. Si no llegó a tiempo, le avisa a la IA que esa corrida puede estar mal |
 | **Lo abre un `.bat`, o no está en Scripts** | No se puede reconocer. La corrida sigue como hoy |
-| **El script no dice qué necesita** | Lo dice, no toma el turno y deja elegir. El control se lo pide a la IA |
+| **El script no dice qué necesita** | Lo dice, no toma el turno y deja elegir. Si lo abres mientras corre algo, Iridium le avisa a esa IA que la corrida puede estar mal. El control le pide la línea a la IA del proyecto |
+| **Tienes el motor y quieres jugar** | El juego dice cuándo terminan las pruebas que siguen. **Avísame** te guarda la PC entera sin soltar el motor |
+| **Lo que corre termina mientras miras** | El renglón pasa a «Puedes abrirlo ahora». Si nadie la pidió y entra otra orden, vuelve a decir cuánto falta |
+| **Una prueba corta (D-488)** | Cuenta como cualquier prueba: frena a los de `PC tranquila` ese rato, con su tiempo |
 | **Una página o un archivo** | Iridium no sabe cuándo lo cierras: se suelta con el botón o con la pregunta |
 | **Había una versión nueva de Iridium por entrar** | Vas primero. Entra cuando sueltas; sus 40 minutos de plazo no corren mientras tanto |
 | **La cola está frenada o detenida** | Tu turno anda igual, y al soltarlo la cola sigue detenida |
@@ -123,8 +157,9 @@ Nunca hay un número que no salga de corridas de verdad.
 ## Diseño técnico
 
 ### Las piezas
-- **`core/turno-usuario.ts`** (nuevo, sin disco): en qué está el turno, cuánto falta, con qué choca cada valor y qué se lee. Recibe los datos y la hora, así cada caso de arriba es una prueba.
-- **`core/encargos.ts`:** `queToca` y `trabaDelPedido` suman un motivo, «Espera a que el usuario termine de probar», para `motor` y `pruebas`; la `carpeta` sola sigue. Va en el mismo lugar que `porEntrar`, que ya frena toda la PC. Lo apartado para otro (D-476) no le gana al usuario.
+- **`core/turno-usuario.ts`** (nuevo, sin disco): en qué está el turno, cuánto falta, con qué choca cada valor y qué se lee. Recibe los datos y la hora, así cada caso de arriba es una prueba. Una sola función arma el texto de un script (`decide` en las maquetas: lo fuerte, el resto, lo corto y qué se puede tocar), y la usan Scripts, los pendientes, el chat, Ejecutar Alfa y el celular, para que nunca digan cosas distintas.
+- **Un solo renglón en la ventana** (`Momento`, la pieza nueva): en `Scripts.tsx`, en `ScriptsCitados` de `Pendiente.tsx` y en el script citado del chat, que llega con PR-I10. Escucha un solo evento con lo que corre; no pregunta cada uno por su cuenta. El celular recibe el texto ya armado.
+- **`core/encargos.ts`:** `queToca` y `trabaDelPedido` suman un motivo, «Espera a que el usuario termine de probar», para `motor` y `pruebas`; la `carpeta` sola sigue. Si tomaste o pediste solo el motor, frena `motor` y las medidas (`sola`), no las pruebas. Va en el mismo lugar que `porEntrar`, que ya frena toda la PC. Lo apartado para otro (D-476) no le gana al usuario.
 - **`app/turno-usuario.ts`** (nuevo): pedir, dar, soltar, preguntar, y avisar por la ventana, Windows y el celular.
 - **`app/encargos.ts`:** la orden que se arruinó con Abrir igual lleva su aviso a la IA, por el mismo camino que `motor-abierto`.
 - **Los que también esperan:** `VigiaArmados` (`app/abrir.ts`), el armado de Iridium (D-122) y `EntradaVersion`. Hoy no miran los turnos: es una condición nueva en cada uno.
@@ -136,24 +171,25 @@ Nunca hay un número que no salga de corridas de verdad.
 ### Los datos
 En `encargos.json`, porque cambia junto con los turnos:
 ```
-usuario?  { pidio, dio?, toma: 'pc' | 'motor', para?: { proyecto, script },
-            abiertos: [{ pid, nacio, proyecto, script }], cerro?, pregunto?, sigueHasta?, arruino?: [encargo] }
+usuario?  { pidio?, dio?, toma?: 'pc' | 'motor', pide?: 'pc' | 'motor', para?: { proyecto, script },
+            abiertos: [{ pid, nacio, proyecto, script }], cerro?, pregunto?, sigueHasta?, arruino?: [orden] }
 ```
-Con `toma: 'motor'` (abriste un script `motor libre` con la PC libre), las pruebas comunes siguen: no le molestan. Quiero probar toma siempre la PC entera. Una versión anterior de Iridium no conoce el campo: lo ignora y los turnos andan como hoy.
+`toma` es lo que ya tienes y `pide`, lo que esperas: con el motor en la mano puedes pedir la PC entera. Con `toma: 'motor'` (abriste un script `motor libre`, o lo pediste con **Avísame**), las pruebas comunes siguen: no le molestan. Quiero probar toma siempre la PC entera. `arruino` nombra la orden y no solo el encargo, para no contarla como algo que todavía se puede interrumpir. Una versión anterior de Iridium no conoce el campo: lo ignora y los turnos andan como hoy.
 
 ### Los estados
 ```
 libre ── abrir o pedir ──────────────→ tuyo ── cierra todo ──→ cerrado ── 5 min ──→ libre
 ocupada ── pedir ──→ esperando ── termina ──→ tuyo             cerrado ── abre otra ──→ tuyo
 ocupada ── abrir igual ─────────────→ tuyo (anota lo que arruinó)
-esperando ── dejar de esperar ──→ ocupada
+esperando ── dejar de esperar ──→ ocupada     esperando ── abrir igual ──→ tuyo
+tuyo (solo el motor) ── pedir la PC ──→ esperando, sin soltar el motor ──→ tuyo
 tuyo ── nadie la toca y alguien espera ──→ pregunta ── sigo ──→ tuyo
                                            pregunta ── soltar, o 10 min ──→ libre
 ```
 Libre y ocupada no se guardan: se calculan, como «esperando el motor» en los encargos.
 
 ### Cómo se prueba
-Las reglas con Vitest y un reloj de mentira: cada fila de las tablas de arriba. La app abierta con el motor falso y un programa de prueba que se abre y se cierra. El celular, en el teléfono emulado.
+Las reglas con Vitest y un reloj de mentira: cada fila de las tablas de arriba, y cada valor contra cada cosa que puede correr. La app abierta con el motor falso y un programa de prueba que se abre y se cierra. El celular, en el teléfono emulado.
 
 ## Los pasos
 Cada uno sirve solo, en este orden:
@@ -161,16 +197,18 @@ Cada uno sirve solo, en este orden:
 | ID | Qué queda al terminar | Se da por bueno si |
 |---|---|---|
 | AB-I4 | **Quiero probar en la PC:** el botón, el tiempo, el aviso de Windows, soltarla y la pregunta si te la olvidas. Sobrevive a cerrar Iridium | Con dos proyectos corriendo, al pedirla no empieza nada más, te avisa al liberarse y al soltarla la fila sigue en su orden |
-| AB-I5 | **El botón dice si es buen momento:** la línea en Scripts, el framework con su novedad y su control, Avísame y Abrir igual, y la PC cargada | Cada valor contra cada estado dice lo de la tabla, y lo que Abrir igual arruina se repite |
-| AB-I6 | **Desde el celular:** pedirla, ver cuánto falta, el aviso, contestar y soltarla | En el teléfono emulado, los dos avisos llegan con la app cerrada |
+| AB-I5 | **Cada script dice si se puede abrir o en cuánto se libera:** en Scripts, al lado del botón en un pendiente y en el chat, y en Ejecutar Alfa. El framework con su línea, su novedad y su control; Avísame y Abrir igual; la PC cargada | Cada valor contra cada cosa que corre dice lo de las tablas, igual en todos esos lugares; con el motor y unas pruebas a la vez, cada script da su propio tiempo; lo que Abrir igual arruina se repite |
+| AB-I6 | **Desde el celular:** pedirla, ver cuánto falta, el aviso, contestar y soltarla. Un pendiente o un mensaje que cita un script dice lo mismo que en la PC | En el teléfono emulado, los dos avisos llegan con la app cerrada, y un script citado dice lo mismo que en la PC |
 | AB-I7 | **Se suelta sola al cerrar lo que abriste,** y se reconoce lo que abres por fuera | Cerrar el juego la suelta a los 5 minutos; abrirlo desde su acceso directo cuenta como tu turno |
-| AB-I8 | **La Bandeja separa las pruebas** y las haces seguidas en un turno | Tres pruebas seguidas con un solo turno; sin pruebas que necesiten la PC, la Bandeja queda como hoy |
+| AB-I8 | **La Bandeja separa las pruebas** y las haces seguidas en un turno. Plegadas, dicen en corto si se puede | Tres pruebas seguidas con un solo turno; sin pruebas que necesiten la PC, la Bandeja queda como hoy |
 
-AB-I4 va primero porque resuelve sola la mitad del pedido, sin esperar a que los proyectos escriban nada. Hasta AB-I7, la PC se suelta con el botón o con la pregunta. AB-I8 necesita AB-I5 y conviene después de PR-I10, que cambia la misma tarjeta.
+AB-I4 va primero porque resuelve sola la mitad del pedido, sin esperar a que los proyectos escriban nada. Hasta AB-I7, la PC se suelta con el botón o con la pregunta. AB-I5 necesita AB-I4 (Avísame guarda la PC con él) y conviene después de PR-I10, que cambia la tarjeta del pendiente y pone en el chat y en el celular el botón o el nombre del script citado. Si PR-I10 no está, AB-I5 entra en Scripts, en los pendientes y en Ejecutar Alfa, y el chat se suma al llegar. AB-I6 y AB-I8 necesitan AB-I5.
 
 ## Descartado
 - **Cortar lo que corre para darte la PC:** puede dejar una publicación a medias. Abrir igual ya cubre la prisa.
 - **Detener la cola por ti:** vale para un proyecto, no avisa y alguien la tiene que soltar.
+- **Ordenar los scripts por los que se pueden abrir:** cambiarían de lugar justo cuando vas a tocar uno.
+- **Decir solo «Libre en 20 min»:** sin pedirla, a los 20 minutos puede haber empezado otra cosa, y habrías esperado para nada.
 - **Que Iridium adivine qué necesita un script por su nombre:** si se equivoca, arruina una corrida diciendo que no pasa nada.
 - **Soltar la PC apenas cierras el juego:** entre dos pruebas seguidas se la llevaría un encargo de una hora.
 - **Frenar también a las IA que escriben:** casi no usan la PC y perderías ese rato de trabajo.
