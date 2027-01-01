@@ -2557,7 +2557,7 @@ Vistas el 2027-01-01 al hacer T-457: fallan igual con la versión de antes. `tes
 
 ## T-472 — Un turno para el usuario, y cuándo probar
 Estado: en curso · Idea: pedido · Frente: Abrir · Fecha: 2027-01-01
-Evaluada el 2027-01-01: grande, del frente Abrir, con cambios en los turnos, el formato de los scripts, la Bandeja y el celular. Va por partes: primero las reglas y las maquetas, que pide ver el usuario antes de construir; después, la construcción. Las reglas y las maquetas quedaron el 2027-01-01 (`modulos/abrir/turno-usuario.md`); la construcción, en cinco pasos, espera Q-607.
+Evaluada el 2027-01-01: grande, del frente Abrir, con cambios en los turnos, el formato de los scripts, la Bandeja y el celular. Va por partes: primero las reglas y las maquetas, que pide ver el usuario antes de construir; después, la construcción. Las reglas y las maquetas quedaron el 2027-01-01 (`modulos/abrir/turno-usuario.md`); la construcción, en cinco pasos, está aprobada (Q-607, D-490).
 Recomendación: aprobar — sabrías cuándo probar sin arruinar una corrida de una hora, y la PC quedaría libre para ti cuando la pidas.
 El usuario pregunta cómo saber cuándo puede correr sus pruebas y scripts sin interrumpir el trabajo, y cómo pedir un turno para él. Hoy los turnos (carpeta, motor, pruebas pesadas) son solo de las IA: el usuario no puede ponerse en la fila, y el botón de un script no dice si es buen momento.
 
@@ -2601,3 +2601,11 @@ El 2027-01-01, un encargo que había entregado una carpeta de unos 14 mil archiv
 ## T-477 — No nombrar otros proyectos en documentación compartida
 Estado: nueva · Idea: pedido · Fecha: 2027-01-01
 Un proyecto cuyo repo va a GitHub tenía en docs/ nombres, carpetas y descripciones de otros proyectos locales del usuario. Para compartirlo hubo que limpiar los documentos y, como el historial conserva las versiones viejas, armar una copia sin historial. Pedido del usuario: que el framework diga, para todos los proyectos, que la documentación que va al repo (docs/, README, AGENTS.md, la ficha) y los mensajes de commit no nombran otros proyectos del usuario, ni sus carpetas ni lo que guardan; si hace falta, «un intento anterior» u «otra herramienta». Así GitHub nunca se entera de los demás proyectos locales. Excepción: Iridium sí se puede nombrar, porque es el marco de trabajo (como nombrar React). Ayudaría que el control avise cuando un documento del repo nombra otra carpeta de PROYECTOS, sin escribir esa lista dentro del repo, y que la regla valga también para las respuestas del usuario que se guardan en docs/respuestas/. Los chats no van al repo: ahí se puede hablar de todo.
+
+## T-478 — «Esperar» no trae otra vez el cartel
+Estado: pendiente · Frente: Compartir · Fecha: 2027-01-01 · Origen: R-256
+El cartel «… están trabajando. Reiniciar las frena» aparece a veces solo y tocar Esperar hace que vuelva a salir; hay que tocar Cancelar. Por confirmar: la ventana cree que ya no trabaja nadie y pide reiniciar, pero el proceso principal cuenta otras conversaciones y pregunta de nuevo. Con Esperar elegido no tiene que volver a preguntar: reinicia cuando de verdad no se corta nada.
+
+## T-479 — Al compartir, elegir a dónde va
+Estado: pendiente · Frente: Android · Fecha: 2027-01-01 · Origen: Q-566
+Compartir desde otra app es más rápido que anotar a mano, pero no se entiende a dónde fue lo guardado. El usuario lo quiere como WhatsApp: al compartir se abre la app, muestra qué tienes en la mano y te deja elegir a quién enviarlo: un proyecto, o algo general, como el repositorio de enlaces para revisar.
