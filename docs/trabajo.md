@@ -2474,7 +2474,8 @@ Estado: pendiente · Idea: usuario · Fecha: 2026-12-31
 Mirado el 2026-12-31 a las 18:27: Iridium escucha en 127.0.0.1:47321 desde que se reabrió a las 18:20:17. Falta saber si el aviso salió durante el cierre (T-455) o sigue; si sigue, revisar la extensión.
 
 ## T-455 — Iridium se cierra solo por falta de memoria
-Estado: pendiente · Frente: Revisión de la app · Fecha: 2026-12-31
+Estado: hecho · Frente: Revisión de la app · Fecha: 2026-12-31
+Hecho el 2027-01-01: con varios frentes trabajando, Iridium ya no junta en la memoria las mismas lecturas una y otra vez. Con cinco a la vez quedaban más de 600 MB en uso y ahora quedan unos 96. El cierre se reprodujo con la versión de antes, con el mismo error. Si la memoria vuelve a subir mucho, el registro dice cuánta es y qué se estaba haciendo (`evidencia/T-455.md`).
 El 2026-12-31 a las 18:20:11 el proceso principal se cayó por falta de memoria de JavaScript («MarkCompactCollector: young object promotion failed», volcado 7ba401c6), con cinco frentes trabajando. La misma falla está en el volcado del 2026-12-27 a las 13:54 (0ea7922c). En los dos, 1,3 a 1,4 GB eran objetos grandes, de 1,7 a 1,9 GB usados. Falta encontrar qué los llena.
 
 ## T-459 — Que las IA no llenen el disco C

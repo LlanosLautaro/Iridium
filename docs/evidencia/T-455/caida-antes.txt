@@ -1,0 +1,45 @@
+17 s: el proyecto y sus cinco copias, armados
+27 s: abierta; límite de V8 4192 MB; en reposo 98 MB
+32 s: JavaScript 116 MB (objetos grandes 26), 21267 lecturas esperando
+37 s: JavaScript 170 MB (objetos grandes 44), 37713 lecturas esperando
+42 s: JavaScript 231 MB (objetos grandes 58), 53811 lecturas esperando
+47 s: JavaScript 283 MB (objetos grandes 73), 69705 lecturas esperando
+52 s: JavaScript 350 MB (objetos grandes 87), 85825 lecturas esperando
+57 s: JavaScript 499 MB (objetos grandes 141), 101308 lecturas esperando
+62 s: JavaScript 574 MB (objetos grandes 187), 117197 lecturas esperando
+67 s: JavaScript 747 MB (objetos grandes 240), 132709 lecturas esperando
+72 s: JavaScript 896 MB (objetos grandes 295), 148558 lecturas esperando
+77 s: JavaScript 1038 MB (objetos grandes 347), 163973 lecturas esperando
+82 s: JavaScript 1201 MB (objetos grandes 402), 179593 lecturas esperando
+87 s: JavaScript 1336 MB (objetos grandes 457), 195375 lecturas esperando
+92 s: JavaScript 1477 MB (objetos grandes 506), 211032 lecturas esperando
+97 s: JavaScript 1601 MB (objetos grandes 550), 227258 lecturas esperando
+102 s: JavaScript 1748 MB (objetos grandes 598), 242931 lecturas esperando
+108 s: JavaScript 1880 MB (objetos grandes 648), 258976 lecturas esperando
+113 s: JavaScript 2006 MB (objetos grandes 691), 274885 lecturas esperando
+118 s: JavaScript 2124 MB (objetos grandes 731), 291253 lecturas esperando
+123 s: JavaScript 2248 MB (objetos grandes 773), 307278 lecturas esperando
+128 s: JavaScript 2226 MB (objetos grandes 810), 323361 lecturas esperando
+133 s: JavaScript 2344 MB (objetos grandes 845), 339938 lecturas esperando
+138 s: JavaScript 2435 MB (objetos grandes 878), 356345 lecturas esperando
+143 s: JavaScript 2525 MB (objetos grandes 905), 373312 lecturas esperando
+148 s: JavaScript 2618 MB (objetos grandes 936), 389883 lecturas esperando
+153 s: JavaScript 2712 MB (objetos grandes 967), 406448 lecturas esperando
+158 s: JavaScript 2786 MB (objetos grandes 992), 423280 lecturas esperando
+163 s: JavaScript 2869 MB (objetos grandes 1020), 439871 lecturas esperando
+169 s: JavaScript 2957 MB (objetos grandes 1047), 457017 lecturas esperando
+174 s: JavaScript 3029 MB (objetos grandes 1074), 473882 lecturas esperando
+179 s: JavaScript 3046 MB (objetos grandes 1098), 490822 lecturas esperando
+184 s: JavaScript 3118 MB (objetos grandes 1126), 507475 lecturas esperando
+189 s: JavaScript 3220 MB (objetos grandes 1153), 524542 lecturas esperando
+194 s: JavaScript 3305 MB (objetos grandes 1182), 541268 lecturas esperando
+199 s: JavaScript 3384 MB (objetos grandes 1210), 557865 lecturas esperando
+204 s: JavaScript 3487 MB (objetos grandes 1242), 574491 lecturas esperando
+209 s: JavaScript 3534 MB (objetos grandes 1270), 591093 lecturas esperando
+211 s: V8: <--- Last few GCs --->
+
+[91024:0000706C0022C000]   193446 ms: Scavenge 3551.0 (3635.1) -> 3540.1 (3635.1) MB, pooled: 0.0 MB, 4.79 / 0.03 ms (average mu = 0.996, current mu = 0.995) allocation failure; 
+[91024:0000706C0022C000]   193451 ms: Scavenge 3540.1 (3635.1) -> 3540.2 (3635.1) MB, pooled: 0.0 MB, 4.06 / 0.00 ms (average mu = 0.996, current mu = 0.995) allocation failure; 
+
+[91024:1231/194715.500:ERROR:electron\shell\common\node_bindings.cc:195] OOM error in V8: MarkCompactCollector: young object promotion failed Allocation failed - JavaScript heap out of memory
+214 s: LA APP SE CERRÓ SOLA
