@@ -1,7 +1,7 @@
 // Los comandos del chat plegados en el celular (T-350): qué queda en «Proceso» y qué a la vista, como en la PC (D-061).
 import { describe, expect, it } from 'vitest'
 import type { EntradaCelular } from '../src/compartido/celular'
-import { clavesDe, piezasDeLaIa } from '../src/compartido/proceso-celular'
+import { clavesDe, conLoDeAntes, piezasDeLaIa } from '../src/compartido/proceso-celular'
 import type { Entrada } from '../src/compartido/puente'
 import { entradaCelular } from '../src/main/app/celular'
 
@@ -59,6 +59,13 @@ describe('qué se pliega', () => {
     expect(ver([paso('1'), aviso('d', { clase: 'detenida' })])).toBe('(1) d')
   })
 
+  it('frenada justo después de una nota, los pasos quedan a la vista; después de su respuesta, no', () => {
+    const d = aviso('d', { clase: 'detenida' })
+    expect(ver([paso('1'), ia('n'), d])).toBe('(1) n d')
+    expect(ver([paso('1'), ia('n'), aviso('e', { error: true })])).toBe('(1) n e')
+    expect(ver([paso('1'), ia('r', null, true), d])).toBe('[1] r d')
+  })
+
   it('un error o unas preguntas en medio nunca quedan adentro', () => {
     const q: EntradaCelular = { tipo: 'preguntas', id: 'q', preguntas: [] }
     expect(ver([paso('1'), aviso('e', { error: true }), q, paso('2'), ia('r')])).toBe('[1 2] e q r')
@@ -91,6 +98,18 @@ describe('lo que manda la PC', () => {
       clase: 'iridium',
       cuando: 5,
     })
+  })
+})
+
+describe('lo que ya se veía', () => {
+  const ids = (es: EntradaCelular[]) => es.map((e) => e.id).join(' ')
+  it('sigue arriba de lo que llega, sin nada en marcha; otra conversación empieza de cero', () => {
+    const vivo: EntradaCelular = { tipo: 'paso', id: '1', accion: 'Leyó', objeto: null, vivo: true }
+    const r = conLoDeAntes([ia('a'), vivo, paso('2')], [paso('2'), paso('3')])
+    expect(ids(r)).toBe('a 1 2 3')
+    expect(r[1]).toMatchObject({ vivo: false })
+    expect(ids(conLoDeAntes([ia('a')], [ia('z')]))).toBe('z')
+    expect(ids(conLoDeAntes([ia('a')], []))).toBe('')
   })
 })
 
