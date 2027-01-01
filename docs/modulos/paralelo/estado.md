@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2027-01-01, T-463 hecha (D-487):** ningún encargo se estanca sin que nadie lo sepa. Si uno espera más de una hora o falla dos veces seguidas, Iridium se lo dice al chat del proyecto, que decide; la corrida siguiente lo espera hasta 10 minutos y después sigue sola. Además, el chat puede pedir unas pruebas sin frenar a los que juntan. No te pide ninguna prueba.
 **2027-01-01, T-441 hecha sin su pantalla (D-485):** el chat del proyecto dirige la cola. Empieza un encargo ya, lo deja para después o le pone condiciones; la detiene, y pide que entre la versión nueva de Iridium: se reinicia solo y la cola sigue donde estaba. Con tres a medias en la fila no se abre otro, y queda anotado cuánto espera cada uno. No te pide ninguna prueba. Siguen las marcas (T-440).
 **2026-12-31, T-436 hecha (D-473):** si el trabajo de un frente no puede entrar al proyecto por algo que no se resuelve solo, a los 10 minutos sale un aviso en Windows y en el celular con el porqué, el archivo y cuántos encargos frena. Se repite cada 2 horas y al reabrir, se ve en Frentes y se va solo al resolverse. No te pide ninguna prueba. Sigue PA-I21, segunda parte.
 **2026-12-31, T-404 hecha (tus R-247 y R-250):** la pestaña del proyecto, su tarjeta y la barra de abajo dicen «Esperando» también si una IA solo espera su turno, con las palabras de su chat y aunque haya preguntas o algo sin ver. Si otra trabaja, gana trabajar. No te pide ninguna prueba. Sigue PA-I21, segunda parte.
@@ -178,7 +179,7 @@
 - [x] Que la pestaña del proyecto diga «Esperando» también si una IA solo espera su turno (T-404, chico, sola)
 - [x] Avisar cuando un juntado queda frenado (T-436, D-473, mediano, sola)
 - [x] Que el Director le escriba a un frente, cierre uno ya junto y ordene la fila (T-463, mediano, sola)
-- [ ] Que Iridium avise al Director cuando un encargo se estanca, y un límite de vueltas (T-463, mediano, sola)
+- [x] Que Iridium avise al Director cuando un encargo se estanca, y un límite de vueltas (T-463, D-487, mediano, sola)
 - [x] La cola del Director: empezar ya, detenerla, condiciones y un tope de encargos a medias (T-441, D-478, grande, sola)
 - [ ] Ordenar la fila y «Empezar ya» desde Frentes › Ahora (T-441, D-477, chico, sola)
 - [ ] Que el nombre de un paso se lea entero también en «Mientras no estabas» y en la lista para repartir (T-414, chico, sola)

@@ -2499,8 +2499,9 @@ Estado: pendiente · Frente: Pulido · Fecha: 2027-01-01 · Origen: T-417
 Después de T-417, con 500 turnos cada mensaje cuesta 196 ms y con 20, 80: 2,4 veces más, y se había pedido parecido. Lo anterior ya no se redibuja, y `contain` y `content-visibility` no sirvieron (log de E-182). Buscar en qué se va la diferencia y decidir si vale la pena. Conviene junto con la tanda 3, que también cambia `Conversacion.tsx`.
 
 ## T-463 — El Director conduce los encargos en marcha
-Estado: en curso · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-477
-El 2026-12-31 tres arreglos listos pasaron horas en la fila y el chat del proyecto no podía hacer nada: cambiar un encargo no le llegaba a su IA. Primera parte, pedida por el usuario el 2027-01-01 y hecha por el chat del proyecto: la herramienta `encargo` suma escribirle a un frente (y retirar lo que espera), cerrar uno ya juntado y ordenar la fila; y `frentes_ver` dice desde cuándo espera cada uno y cuántas corridas fallaron. Falta: que Iridium despierte al Director cuando algo se estanca, el límite de vueltas, el camino de urgencia y la guía del Director. Detener la cola, empezar a la fuerza, las condiciones y el tope siguen en T-441 (E-189).
+Estado: hecho · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-477
+El 2026-12-31 tres arreglos listos pasaron horas en la fila y el chat del proyecto no podía hacer nada: cambiar un encargo no le llegaba a su IA. Primera parte, pedida por el usuario el 2027-01-01 y hecha por el chat del proyecto: la herramienta `encargo` suma escribirle a un frente (y retirar lo que espera), cerrar uno ya juntado y ordenar la fila; y `frentes_ver` dice desde cuándo espera cada uno y cuántas corridas fallaron. Detener la cola, empezar a la fuerza, las condiciones y el tope son de T-441 (E-189).
+Hecho el 2027-01-01: si un encargo espera más de una hora o falla dos veces seguidas, Iridium se lo cuenta al chat del proyecto, que decide qué hacer. La corrida que sigue lo espera hasta 10 minutos y después corre sola. El chat también puede pedir unas pruebas sin frenar a los demás. Informe: `evidencia/T-463.md`.
 
 ## T-464 — Las pruebas pesadas, de a una por proyecto
 Estado: hecho · Frente: Frentes · Fecha: 2027-01-01 · Origen: D-486
