@@ -1,7 +1,7 @@
 # Estado del módulo: Abrir
 
 **Tipo:** sección (T-80)
-**Última actualización:** 2026-12-22
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/app/abrir.ts` · `src/main/core/abrir.ts` · `src/main/infra/armados.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/` · `tests/ab2-armados.test.ts` · `tests/ab3-instalada.test.ts` · `tests/t193-armar-abierta.test.ts` · `tests/t238-armar-en-copia.test.ts` · `tests/t302-instaladas-al-dia.test.ts` · `tools/probar-actualizacion-en-esta-pc.ts`
 
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.5.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2027-01-01, T-472 (E-217):** las reglas y las maquetas de un turno para ti están listas y esperan tu visto bueno en Q-607. Pides la PC con «Quiero probar», y cada script dice si es buen momento. Las reglas, los casos raros y los cinco pasos, en `turno-usuario.md`. No hay código todavía.
+
 **2026-12-22, T-302 (D-386):** ninguna app instalada queda vieja sin avisar. Una fallaba siempre al armarse en la copia aparte porque ahí no estaban las dependencias de cada parte del proyecto ni lo que git ignora. Las dependencias las pone Iridium; lo demás lo dice el proyecto en `**Necesita:**`. La tarjeta dice qué espera la actualización. Ese proyecto ya se puso al día y su versión nueva llega sola (probado en Q-548).
 
 **2026-12-09, T-238 (D-324), el avance solo:** la app que se usa instalada se arma sola en una copia aparte con el último commit, sin esperar a que la IA termine ni a que no haya cambios a medias: la versión nueva llega sin tocar Ejecutar, también con el avance solo y otra IA trabajando. Si en la copia falla, ese commit se arma en el proyecto como antes. El registro de Iridium dice qué espera frena un armado.
@@ -49,8 +51,12 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Armar las versiones nuevas solas, sin esperar a Ejecutar: en una copia aparte del último commit (T-238, D-324)
 - [x] Que ninguna app instalada quede vieja sin avisar: ver por qué una falla al armarse en la copia, arreglarlo para todas y mostrar en la tarjeta qué espera (T-302, D-386)
 - [x] Ver con tu app que la versión nueva llega aunque la IA trabaje (Q-548)
-- [ ] Las reglas y las maquetas de un turno para el usuario y de cuándo probar (T-472, mediano, sola)
-- [ ] Construir el turno del usuario y los botones que dicen si es buen momento (T-472, grande, depende; de que apruebes las maquetas)
+- [x] Las reglas y las maquetas de un turno para el usuario y de cuándo probar (T-472)
+- [ ] Pedir la PC con «Quiero probar», ver cuánto falta, recibir el aviso y soltarla, con la pregunta si te la olvidas (T-472, AB-I4, grande, Q-607)
+- [ ] Que cada script diga si es buen momento para abrirlo, con «Avísame cuando se pueda» y «Abrir igual» (T-472, AB-I5, grande, Q-607)
+- [ ] Pedir y soltar la PC desde el celular, con sus avisos (T-472, AB-I6, mediano, Q-607)
+- [ ] Que la PC se suelte sola al cerrar lo que abriste, también si lo abriste por fuera (T-472, AB-I7, mediano, Q-607)
+- [ ] Separar en la Bandeja las pruebas que puedes hacer ya y hacer las otras seguidas en un turno (T-472, AB-I8, mediano, Q-607)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -62,6 +68,10 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 | Scripts (`core/visor/scripts.ts`) | `**Abrir:**` acepta direcciones `http(s)://` (tipo página) | D-156 | sí (2026-11-19, AB-I1) |
 | El framework y Scripts | Una ruta que empieza con una variable de Windows, para la app instalada; el control marca una ruta fija | D-158 | sí (2026-11-19, AB-I3) |
 | El framework, la biblioteca y Scripts | La receta «La app de escritorio se pone al día sola», su novedad y la marca `armar · abierta` (lector y control) | D-282 | sí (2026-12-06, T-193) |
+| El framework (`formatos/scripts.md`), su lector, su control y una novedad | La línea `**Para abrirlo:**` en cada script | Q-607 | no (AB-I5) |
+| `../paralelo/encargos.md` › Dar los turnos | El turno del usuario, que va antes que todos | Q-607 | no (AB-I4) |
+| `05-arquitectura.md` › Modelo de datos | `usuario` en `encargos.json` | Q-607 | no (AB-I4) |
+| `04-ux.md` › la Bandeja y la barra de abajo | «Quiero probar» y los dos grupos de pruebas | Q-607 | no (AB-I4, AB-I8) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -69,6 +79,11 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 | AB-I1 | Abrir: la marca en `scripts.md` (framework, lector y control) y el botón en la tarjeta y en el proyecto | hecho (probada en Q-221) |
 | AB-I2 | Actualización automática: armar solas, sin IA, las apps de escritorio con cambios, cerradas y sin IA trabajando | hecho (probada en Q-221) |
 | AB-I3 | La app que se usa instalada: abrirla y actualizarla sola, con la ruta de su `.exe` desde una variable de Windows | hecho (probada en Q-222; la otra PC, T-87) |
+| AB-I4 | Quiero probar en la PC: pedirla, esperar, recibirla, soltarla y la pregunta si se olvida | pendiente |
+| AB-I5 | El botón de cada script dice si es buen momento | pendiente |
+| AB-I6 | El turno desde el celular | pendiente |
+| AB-I7 | Se suelta sola al cerrar lo que se abrió, y se reconoce lo abierto por fuera | pendiente |
+| AB-I8 | La Bandeja separa las pruebas y se hacen seguidas | pendiente |
 
 ## Log de iteraciones
 ### AB-I1 — Ejecutar — 2026-11-19
@@ -117,6 +132,24 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - **Verificado:** `tests/t302-instaladas-al-dia.test.ts` (7, con git y enlaces de verdad) y `tests/e2e/r220-imagen-en-grande.spec.ts` (2). La app que fallaba, armada entera en una copia temporal con sus tres `**Necesita:**`: su instalador salió completo, sin instalarlo. `pnpm test`: cuatro de otras partes se pasaron de tiempo con la PC cargada (T-131) y solas pasan. Typecheck y lint, sin errores.
 - **Prueba:** Q-548.
 
+### T-472 — Un turno para el usuario: reglas y maquetas — 2027-01-01 (E-217)
+- **Criterios** (escritos antes de dibujar; las maquetas son `diseno/pantallas/turno-usuario.html` y `diseno/pantallas/movil-turno-usuario.html`):
+  1. En la PC se puede pedir la PC con «Quiero probar» desde cualquier sección, y se ve cuánto falta mientras espera.
+  2. Mientras espera, se lee qué está terminando y que no empieza nada más; se puede dejar de esperar.
+  3. Cuando le toca, se entera en la PC y en el celular, y suelta la PC con un botón.
+  4. Al cerrar lo que abrió, la PC se suelta sola, avisando antes y con cómo seguir.
+  5. Si se lo olvida, Iridium pregunta, en la PC y en el celular, y dice qué pasa si no contesta.
+  6. En Scripts, cada uno dice si se puede abrir ahora; si interrumpe algo, qué y cuánto falta, con «Avísame cuando se pueda» y «Abrir igual».
+  7. Un script que no dice qué necesita, y una corrida sin con qué estimarla, lo dicen sin inventar.
+  8. En la Bandeja, las pruebas que se pueden hacer ya están separadas de las que necesitan la PC libre, y estas se hacen seguidas en un mismo turno.
+  9. Cada estado (libre, ocupada, esperando, tu turno, olvidado) se ve en la PC a 1440×900 y en el celular a 360×780, sin nada cortado ni encimado.
+  10. Los textos van de tú, sin nombres de proyectos reales.
+  11. Del encargo: `turno-usuario.md` responde qué pasa si lo que corre dura horas, si se cierra Iridium con el turno tomado, si abre el juego sin pedir turno, si un script no dice qué necesita, y de dónde sale el tiempo estimado.
+  12. Del encargo: los pasos de la ruta cubren los cuatro puntos de T-472, y cada uno sirve solo.
+- **Hecho:** `turno-usuario.md` (las reglas, los casos raros, el diseño técnico y los cinco pasos) y las dos maquetas. `**Necesita:**` ya existe en los scripts y dice otra cosa: la línea nueva es `**Para abrirlo:**`.
+- **Evaluador** (`evidencia/T-472.md`): en la primera vuelta fallaron dos criterios. Al esperar, el botón no decía qué interrumpía, y la espera sin estimación inventaba 20 minutos. Corregidos y vueltos a mirar: los doce andan.
+- **Espera:** Q-607.
+
 ## Calidad (paso 8, 2026-11-26, el avance solo)
 **Historias.** Cada criterio de AB-1 a AB-4 tiene su prueba (`tests/ab1-ejecutar.test.ts`, `ab2-armados.test.ts`, `ab3-instalada.test.ts` y los Playwright `ab1-ejecutar` y `ab2-actualizacion`); lo que solo se ve con tus apps lo probaste en Q-221 y Q-222.
 
@@ -134,5 +167,15 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 
 **Verificado:** `tests/ab2-armados.test.ts` suma cinco pruebas (la PC dormida, el corte con su reintento, el número de otro programa, cuándo arrancó un proceso y un armado de verdad en una carpeta con eñe, que falla sin el arreglo) y el `.exe` de solo lectura en la del `.exe` trabado. Vitest 1125 (1 omitida; tres de otras secciones fallaron una vez con la PC cargada y solas pasan), Playwright de Abrir, Arranque y la actualización de Iridium (14), typecheck y lint en verde.
 
+## Preguntas abiertas
+- **Q-607 — ¿Construyo «Quiero probar» y los avisos de buen momento como en estas maquetas?**
+  Tipo: decisión · Frente: Abrir
+  Decide: Cómo pides la PC para probar y cómo te enteras de si es buen momento, en la PC y en el celular. Frena la construcción. Lo que pediste está todo; lo que elegí por ti: 1) «Avísame cuando se pueda» también te guarda la PC, no es solo un aviso; 2) abrir un juego desde Iridium te da el turno sin pedirlo; 3) al cerrar lo que abriste, la PC se suelta a los 5 min; si alguien espera y nadie la toca, pregunta a los 10 o 15 min y sin respuesta se suelta 10 min después, sin cerrarte nada; 4) si lo que corre tiene para más de media hora, mientras esperas entra solo lo que termina antes; 5) en tu turno tampoco corren las pruebas cortas.
+  Contexto: Sale de T-472. Las maquetas se tocan, y abajo tienen una tira para ver cada estado: `diseno/pantallas/turno-usuario.html` y `diseno/pantallas/movil-turno-usuario.html`. Las reglas y los casos raros están en `modulos/abrir/turno-usuario.md` › Cómo funciona.
+  Opciones:
+  A) Sí, así (recomendada: cubre los cuatro puntos y cada paso ya sirve solo) — construyo cinco pasos; el primero es el botón «Quiero probar» en la PC, después los botones de los scripts, el celular, soltarla sola y la Bandeja
+  B) Sí, pero sin la excepción de la media hora — al pedir la PC no empieza nada, falte lo que falte; es más simple, pero con una corrida de tres horas los demás encargos quedan parados ese rato
+  C) Solo el turno y los botones de los scripts, por ahora — construyo los dos primeros pasos y los usas unos días; el celular, soltarla sola y la Bandeja esperan a lo que digas después
+
 ## Próximo paso
-Nada por hacer: la app que fallaba ya se pone al día sola (probado en Q-548). Lo que salga del uso va a `trabajo.md` con `Frente: Abrir`.
+Con la respuesta de Q-607, construir AB-I4 (Quiero probar en la PC). Leer `turno-usuario.md` entero, las maquetas que cita y `../paralelo/encargos.md` › Dar los turnos.

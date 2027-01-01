@@ -2551,7 +2551,7 @@ Dos fallas de `correr` que vio la IA de E-181, sin reproducir todavía: una orde
 
 ## T-472 — Un turno para el usuario, y cuándo probar
 Estado: en curso · Idea: pedido · Frente: Abrir · Fecha: 2027-01-01
-Evaluada el 2027-01-01: grande, del frente Abrir, con cambios en los turnos, el formato de los scripts, la Bandeja y el celular. Va por partes: primero las reglas y las maquetas, que pide ver el usuario antes de construir; después, la construcción.
+Evaluada el 2027-01-01: grande, del frente Abrir, con cambios en los turnos, el formato de los scripts, la Bandeja y el celular. Va por partes: primero las reglas y las maquetas, que pide ver el usuario antes de construir; después, la construcción. Las reglas y las maquetas quedaron el 2027-01-01 (`modulos/abrir/turno-usuario.md`); la construcción, en cinco pasos, espera Q-607.
 Recomendación: aprobar — sabrías cuándo probar sin arruinar una corrida de una hora, y la PC quedaría libre para ti cuando la pidas.
 El usuario pregunta cómo saber cuándo puede correr sus pruebas y scripts sin interrumpir el trabajo, y cómo pedir un turno para él. Hoy los turnos (carpeta, motor, pruebas pesadas) son solo de las IA: el usuario no puede ponerse en la fila, y el botón de un script no dice si es buen momento.
 
@@ -2586,3 +2586,7 @@ Varias secciones de plugins fallan a veces con «no terminó de cargar en 5 s» 
 Medido en un Iridium escondido, con un plugin que trae un archivo de 764 KB: con el procesador al 100 % queda listo en menos de 1,3 s, siempre. Con el proceso principal trabado de a 600 ms tarda de 2,5 a 3,2 s, y una de cinco veces falló con ese mismo mensaje. No está demostrado que sea la causa de las fallas reales, pero el 27/12, unos 20 segundos antes de una, leer la lista de proyectos tardó 8,9 s; y el 1/1, 10 segundos antes de otra, el registro avisó memoria alta (1100 MB).
 
 Qué tendría que cambiar: que el reloj de la carga no cuente el tiempo en que Iridium mismo estuvo trabado, o que reintente solo una vez antes de mostrar la falla y de contarla para apagar el plugin. Y que el registro anote cuánto estuvo trabado el proceso principal cuando un plugin falla por tiempo, para confirmar la causa.
+
+## T-476 — Soltar la carpeta contesta aunque tarde
+Estado: nueva · Idea: pedido · Fecha: 2027-01-01
+El 2027-01-01, un encargo que había entregado una carpeta de unos 14 mil archivos pidió soltar la carpeta del proyecto y la herramienta agotó su tiempo sin contestar, cinco veces. Mientras tanto seguía trabajando: un par de minutos después la carpeta ya estaba suelta. Sin respuesta, la IA no sabe si la soltó y vuelve a pedirlo. Tendría que contestar enseguida «se está soltando, termina tu respuesta» y avisar al terminar, como ya hace al pedirla.

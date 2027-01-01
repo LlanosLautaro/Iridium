@@ -42,6 +42,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Una decisión con un modelo 3D por opción, que se gira | Bandeja | pantallas/pregunta-modelos.html | — |
 | Comparar sonidos y videos | Bandeja | pantallas/pregunta-sonidos-videos.html | — |
 | Una pregunta cuando algo no se puede mostrar | Bandeja | pantallas/pregunta-piezas-fallas.html | — |
+| Quiero probar: tu turno con la PC, y cuándo probar | Bandeja | pantallas/turno-usuario.html | — |
 | Un camino por frente | Mapa y Frentes | pantallas/mapa-b.html | 2026-11-18 00:48 |
 | Antes del hito 10 (los hitos) | Mapa y Frentes | pantallas/mapa-hitos.html | 2026-11-18 00:48 |
 | El camino de hoy, con tamaño y «sola» | Mapa y Frentes | pantallas/frentes-b.html | 2026-11-22 20:35 |
@@ -141,6 +142,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Los frentes de un proyecto y el chat del Director | El celular | pantallas/movil-hilos.html | — |
 | El chat general | El celular | pantallas/movil-general.html | 2026-12-23 14:28 |
 | Una pregunta con sus piezas | El celular | pantallas/movil-pregunta-piezas.html | — |
+| Quiero probar, desde el celular | El celular | pantallas/movil-turno-usuario.html | — |
 | Grabar una idea | El celular | pantallas/movil-grabar.html | — |
 | Lo que grabaste | El celular | pantallas/movil-grabada.html | — |
 | Ideas como bloc de notas (la de antes) | Propuestas sin usar | pantallas/ideas.html | — |
