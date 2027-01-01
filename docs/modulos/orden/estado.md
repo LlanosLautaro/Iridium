@@ -1,7 +1,7 @@
 # Estado del módulo: Orden
 
 **Tipo:** sección (atraviesa la app y la forma de trabajar; D-091)
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/core/control/` · `src/main/app/control.ts` · `src/main/app/lo-que-espera.ts` · `src/main/core/pendientes.ts` · `src/main/core/responder.ts` · `src/renderer/secciones/pendientes/` · `recursos/plugins/iridium/skills/iridium/`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.3.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2027-01-01, E-195 (D-483):** cada encargo de Iridium prueba solo lo que tocó, y las pruebas completas las corre Iridium sola cada 5 encargos juntados, o antes si uno cambió algo que usa toda la app. En rojo repite lo que falló y, si vuelve a fallar, busca qué encargo lo rompió y le deja el arreglo a su frente. Frentes › Ahora dice cuántos van y cómo salió la última. Empieza a valer cuando esta versión entre en tu Iridium.
 **2026-12-31, T-430 hecha:** una versión lista ya no espera para siempre a que haya un hueco. Una corrida de un encargo no la frena, porque sigue sola y se retoma. Si en 30 minutos no encontró lugar, nada nuevo empieza hasta que entre; si en una hora no pudo, un aviso nombra qué falta, con «Actualizar ahora», y los encargos siguen un rato antes de volver a probar. No se reinicia dos veces en menos de 2 horas ni encima tuyo. No te pide ninguna prueba.
 **Actualizar arma en segundo plano (2026-12-07, R-183, D-316):** como VS Code: mientras se prepara la versión nueva, la barra de abajo dice «Preparando la versión nueva» y cuánto lleva, sin botón; **Actualizar** aparece cuando está lista y solo reinicia.
 Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas esperan. Hechas la auditoría (A-1 a A-23), la definición (D-094 a D-096) y la UX: `04-ux.md` está reescrito entero, sin capas, con las pantallas aprobadas en Q-139 (W-1 a W-17) y el nombre «framework» en lugar de «marco» (D-099). El diseño técnico está escrito (`diseno-tecnico.md`): el control corre al terminar cada turno con los lectores de la pantalla y le devuelve a la IA lo mal escrito una vez por turno; `trabajo.md` se anota desde Iridium sin pisar a la sesión; un vocabulario de estados con una tabla de transición para los proyectos con framework viejo; Actualizar junta Armar y Reiniciar. Cuatro iteraciones, por riesgo: OR-I1 el modelo y el control, OR-I2 el esqueleto y la Bandeja (con Actualizar), OR-I3 Trabajo e Ideas, OR-I4 Mapa, Skills › Framework y Pasar al framework. R-13 (los dibujos en texto desalineados) se arregló con la letra completa. El paso 6 cerró con Q-140 (D-100: el ámbar solo para lo que frena, el botón principal claro). OR-I1 está hecha y probada (Q-141): las reglas, la devolución, los avisos en la tarjeta, el Mapa con el vocabulario y el framework reordenado andan, e Iridium ya pasó al framework (el control da cero). OR-I2 también (Q-144): la Bandeja de entrada, el esqueleto, la cabecera común, la tarjeta con su frente, la conversación de 360 px y Actualizar. OR-I3 también (Q-145): Trabajo de cada proyecto, anotar sin la IA e Ideas del inicio con las nuevas de todos. OR-I4 está construida y espera la prueba (Q-146): el Mapa con el bloque de frentes, Skills › Framework con Pasar al framework (también desde la tarjeta y la carpeta simple), la carpeta simple, el ⚠ de Skills en gris y las tablas de Docs. Con ella se terminan las iteraciones del frente (T-47 a T-49 y T-51, hechos). Desde el 2026-11-07 el frente activo es Diseño (D-102): Orden cierra OR-I4 con Q-146, y sus pasos 8 y 9 se hacen después del rediseño negro, para no medir una interfaz que va a cambiar entera. **OR-I4 quedó probada en Q-146 (2026-11-15)** y con ella el paso 7: lo del Mapa no se probó porque se rehace como frente propio (T-71). **Paso 8 hecho (2026-11-26)** sobre la interfaz negra: el control da cero en los proyectos con framework, tarda un cuarto de segundo, aguanta archivos del Bloc de notas y vacíos, y la accesibilidad está limpia (ver Calidad). **OR-I5, las novedades del framework (T-64), hecha (2026-11-26)**: probada en Q-312, todo bien. **Frente cerrado** (2026-11-26, 1.3.0): queda en operación con el hito 10. **En operación (2026-12-02):** OR-I6 (el aviso a la IA, T-148) y OR-I7 (Aprobar provisionalmente, T-164) probadas en Q-356 y hechas, con dos cambios: el aviso es solo al empezar un chat (D-235) y Aprobar provisionalmente sigue mientras corregís una respondida.
@@ -57,6 +58,20 @@ Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas
 | OR-I7 | Aprobar una prueba provisionalmente (T-164) | hecho (Q-356) |
 
 ## Log de iteraciones
+### E-195 — Las pruebas completas, cada cinco encargos (2027-01-01)
+**Criterios** (D-483, Q-603):
+1. Al quinto encargo juntado, Iridium pide las completas una sola vez, por el turno de las pruebas y sobre lo guardado en git. Con cuatro, no.
+2. Al juntarse uno que cambió algo de `pruebas.antes`, corren sin esperar a cinco.
+3. Con Iridium cerrado y vuelto a abrir, la cuenta sigue, y una que estaba corriendo no se pide de nuevo.
+4. Una falla que, repetida sola, pasa, no genera ningún encargo.
+5. Una que se repite genera un encargo de arreglo, uno solo, en el frente del encargo que la rompió, y el chat del proyecto se entera.
+6. Un proyecto sin `pruebas` en su ficha no cambia: ni corre nada, ni cambian las instrucciones de sus encargos.
+7. Las instrucciones de un encargo de Iridium (su mensaje y `AGENTS.md`) dicen que no corre la completa, tampoco su evaluador, y cómo elige lo que prueba.
+8. Frentes › Ahora muestra cuántos van y cómo salió la última.
+
+**Cómo anda:** `modulos/paralelo/encargos.md` › Las pruebas completas. **Pruebas:** `tests/e195-completas.test.ts` y «completas (E-195)» en `tests/pa16-encargos.partes.ts`.
+**El evaluador** (`evidencia/E-195.md`): 8 de 8 en la primera vuelta, con unas pruebas de muestra de tres archivos. De paso vio que la guía del Director seguía mandando a pedir la suite entera por algo que usa toda la app: corregido, ahora exceptúa a los proyectos con `pruebas`.
+
 ### T-430 — Una versión lista entra en un plazo (2026-12-31)
 **Criterios** (escritos antes de construir; con la app abierta y los tiempos acelerados):
 1. Con un programa de un encargo corriendo y ninguna IA trabajando, Iridium se reinicia solo, sin preguntar; el programa sigue vivo y, al volver a abrir, el encargo recibe su resultado.

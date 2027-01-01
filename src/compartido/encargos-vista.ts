@@ -79,6 +79,16 @@ export interface OcupaMasVisto {
   detalle: string
 }
 
+/** Cuántos encargos van para la próxima completa y cómo salió la última. */
+export interface CompletaVista {
+  titulo: string
+  detalle: string
+  /** Cuándo terminó la última. */
+  cuando?: number
+  /** La última salió en rojo. */
+  mal?: true
+}
+
 export interface AhoraEncargos {
   /** El usuario frenó la cola (PA-20). */
   frenada: boolean
@@ -92,6 +102,8 @@ export interface AhoraEncargos {
   borradas?: VezBorrada[]
   /** La papelera es una sola: puede ser de otro proyecto. Sin esto, no está cerca de su tope. */
   ocupaMas?: OcupaMasVisto
+  /** Las pruebas completas, si el proyecto pide que las corra Iridium (E-195). */
+  completa?: CompletaVista
 }
 
 /** Lo que se usa de a uno: la carpeta es la de cada proyecto; el motor y las pruebas, de toda la PC. */

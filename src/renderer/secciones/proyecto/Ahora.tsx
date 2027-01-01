@@ -537,6 +537,37 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
           </div>
         </Bloque>
       )}
+      {a.completa && (
+        <Bloque
+          titulo="Pruebas completas"
+          cuenta={
+            <button type="button" className="info" aria-label="Cuándo corren las pruebas completas">
+              <Icono nombre="info" />
+              <span className="globo">
+                Cada encargo prueba solo lo que tocó. Iridium corre todas las pruebas cada tantos encargos
+                juntados y, si algo falla, le encarga el arreglo al frente que lo rompió.
+              </span>
+            </button>
+          }
+        >
+          <div className="filas">
+            <div className="fila con-detalle fila-encargo">
+              <Icono nombre={a.completa.mal ? 'espera' : 'check'} />
+              <span className="principal-fila">
+                <span className="titulo-fila">{a.completa.titulo}</span>
+                <span className="detalle" title={a.completa.detalle}>
+                  {a.completa.detalle}
+                </span>
+              </span>
+              {a.completa.cuando !== undefined && (
+                <span className="meta" title="La última">
+                  {cuandoFue(a.completa.cuando)}
+                </span>
+              )}
+            </div>
+          </div>
+        </Bloque>
+      )}
       {(!!a.borradas?.length || a.ocupaMas) && <Papelera veces={a.borradas ?? []} ocupa={a.ocupaMas} />}
       {a.hechos.length > 0 && (
         <section className="bloque">

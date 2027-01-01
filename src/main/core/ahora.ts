@@ -16,6 +16,7 @@ import { tamanoLegible } from '../../compartido/tamanos'
 import { sueleSerCorta } from './cortas'
 import { estaAvisado } from './director'
 import {
+  COMPLETA,
   clave,
   conLosDeAtras,
   corriendo,
@@ -259,7 +260,11 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
       {
         que: nombreDelTurno(t),
         frente: e?.frente ?? null,
-        quien: deAca ? 'La IA del proyecto' : 'Un frente de otro proyecto',
+        quien: !deAca
+          ? 'Un frente de otro proyecto'
+          : t.encargo === COMPLETA
+            ? 'Iridium, las pruebas completas'
+            : 'La IA del proyecto',
         desde: t.desde,
         ...(p ? { corre: { desde: p.nacio, ...(deAca ? { orden: p.orden } : {}) } } : {}),
         detalle:
@@ -416,7 +421,8 @@ function esperanTurno(
   )
   const enFila = fila.flatMap((x, i): TurnoEsperado[] => {
     const copia = x.e ? x.e.copia : proyecto
-    if (!mismoProyecto(x.quien.proyecto, proyecto) || !copia) return []
+    // Las pruebas completas ocupan su lugar en la fila, pero no las espera ninguna IA.
+    if (!mismoProyecto(x.quien.proyecto, proyecto) || !copia || x.quien.encargo === COMPLETA) return []
     // Le falta más de uno: está en la fila del primero que tiene otro, como lo mira el reparto.
     const que = x.faltan.find((r) => ocupado(d, r, proyecto)) ?? x.faltan[0]
     if (!que) return []

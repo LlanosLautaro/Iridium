@@ -3,6 +3,7 @@
 // `queToca` mira cómo está todo y contesta los pasos que se pueden dar ya; quien los hace (`app/encargos.ts`) anota lo
 // que pasó con las demás funciones, que devuelven los datos nuevos sin tocar los que reciben, y vuelve a preguntar.
 import { type Cierre, esDeSiempre, leerCierreGuardado } from './cierre'
+import { type Completa, leerCompletas } from './completa'
 import { CORTA_MS, sueleSerCorta } from './cortas'
 import { type Freno, textoDeFreno } from './frenos'
 import { type PapeleraSinLugar, porQueNoEntra } from './papelera'
@@ -173,6 +174,8 @@ export interface Encargo extends Borrador {
   /** Lo mismo, guardado en el proyecto mientras tenía la carpeta: puede ser suyo o de otro, git no lo distingue. */
   mientras?: string[]
   juntado?: number
+  /** Ya se contó para las pruebas completas (E-195). */
+  enCompleta?: true
   /** Lo último de él que se le contó al chat del proyecto (`novedadesParaElChat`). */
   contado?: string
   historia: { cuando: number; que: string }[]
@@ -183,10 +186,14 @@ export interface Encargo extends Borrador {
  * Va aparte de `chat`, que mientras tanto puede pedir, usar y soltar la carpeta.
  */
 export const CORRIDA = 'corrida'
-/** Lo del chat del proyecto, que no tiene encargo. */
-export const esDelChat = (encargo: string) => encargo === 'chat' || encargo === CORRIDA
+/** Las pruebas completas que corre Iridium sola cada tantos encargos juntados (E-195), también sobre una foto. */
+export const COMPLETA = 'completa'
+/** Lo que corre sobre una foto de git, no en una carpeta donde alguien trabaja. */
+export const enFoto = (encargo: string) => encargo === CORRIDA || encargo === COMPLETA
+/** Lo que no tiene encargo: lo del chat del proyecto y las pruebas completas. */
+export const esDelChat = (encargo: string) => encargo === 'chat' || enFoto(encargo)
 
-/** Quién tiene o pide un turno: un encargo, por su id, `chat`, el del proyecto, o `corrida`, la que pidió ese chat. */
+/** Quién tiene o pide un turno: un encargo, por su id, `chat`, el del proyecto, `corrida`, la que pidió ese chat, o `completa`. */
 export interface Quien {
   proyecto: string
   encargo: string
@@ -261,6 +268,8 @@ export interface PorContar {
   texto: string
   /** Es cómo terminó la corrida que pidió, no algo de la cola. */
   corrida?: true
+  /** Es cómo salieron las pruebas completas (E-195). */
+  completa?: true
 }
 
 export interface DatosEncargos {
@@ -270,8 +279,9 @@ export interface DatosEncargos {
   encargos: Encargo[]
   turnos: Turno[]
   programas: Programa[]
-  /** Lo que espera el chat de cada proyecto, que no tiene encargo donde anotarlo. `foto`: es una `CORRIDA`. */
-  pedidosChat: (Pedido & { proyecto: string; foto?: true })[]
+  /** Lo que espera el chat de cada proyecto, que no tiene encargo donde anotarlo. `foto`: es una `CORRIDA`; con
+   * `commit`, el que se prueba, es la `COMPLETA`. */
+  pedidosChat: (Pedido & { proyecto: string; foto?: true; commit?: string })[]
   /**
    * Las veces seguidas que se despertó al chat de cada proyecto sin que se cerrara un encargo (D-416). `carpeta`: el turno
    * por el que ya se lo despertó; `avisado`: ya se le dijo al usuario que no se lo despierta más; `detenido`: lo
@@ -294,6 +304,8 @@ export interface DatosEncargos {
   /** El Director pidió poner la versión nueva de Iridium: al volver a abrir se le cuenta cómo salió. */
   versionPedida?: { proyecto: string; desde: number; commit: string }
   porContar?: PorContar[]
+  /** La cuenta de las pruebas completas de cada proyecto que las pide (E-195). */
+  completas?: Completa[]
 }
 
 export const SIN_ENCARGOS: DatosEncargos = {
@@ -486,6 +498,7 @@ function leerEncargo(c: Suelto): Encargo | null {
   const mientras = textos(c.mientras)
   if (mientras.length) e.mientras = mientras
   if (esNumero(c.juntado)) e.juntado = c.juntado
+  if (c.enCompleta === true) e.enCompleta = true
   if (esTexto(c.contado)) e.contado = c.contado
   if (c.delUsuario === true) e.delUsuario = true
   if (c.pidioCierre === true) e.pidioCierre = true
@@ -585,7 +598,14 @@ export function leerEncargos(contenido: string): DatosEncargos {
     pedidosChat: lista(j.pedidosChat).flatMap((p) => {
       const pedido = leerPedido(p)
       return pedido && esTexto(p.proyecto)
-        ? [{ ...pedido, proyecto: p.proyecto, ...(p.foto === true ? { foto: true as const } : {}) }]
+        ? [
+            {
+              ...pedido,
+              proyecto: p.proyecto,
+              ...(p.foto === true ? { foto: true as const } : {}),
+              ...(esTexto(p.commit) ? { commit: p.commit } : {}),
+            },
+          ]
         : []
     }),
     despertares: lista(j.despertares).flatMap((x) =>
@@ -637,12 +657,15 @@ function leerCola(j: Suelto): Partial<DatosEncargos> {
             corto: x.corto,
             texto: x.texto,
             ...(x.corrida === true ? { corrida: true as const } : {}),
+            ...(x.completa === true ? { completa: true as const } : {}),
           },
         ]
       : [],
   )
   const v = j.versionPedida as Suelto | undefined
+  const completas = leerCompletas(j.completas)
   return {
+    ...(completas.length ? { completas } : {}),
     ...(detenidas.length ? { detenidas } : {}),
     ...(cuenta(j.tope) ? { tope: Math.min(cuenta(j.tope), TOPE_MAXIMO) } : {}),
     ...(registroFila.length ? { registroFila } : {}),
@@ -913,8 +936,11 @@ export const corriendo = (d: DatosEncargos, q: Quien): Programa[] =>
 export const programaDelTurno = (d: DatosEncargos, t: Turno): Programa | undefined =>
   d.programas.find((p) => p.termino === undefined && p.turno === t.que && esDe(p, t))
 
+const quienLoPidio = (p: DatosEncargos['pedidosChat'][number]): string =>
+  p.commit ? COMPLETA : p.foto ? CORRIDA : 'chat'
+
 const esSuPedido = (p: DatosEncargos['pedidosChat'][number], q: Quien) =>
-  mismoProyecto(p.proyecto, q.proyecto) && (p.foto === true) === (q.encargo === CORRIDA)
+  mismoProyecto(p.proyecto, q.proyecto) && quienLoPidio(p) === q.encargo
 
 export const pedidoDe = (d: DatosEncargos, q: Quien): Pedido | undefined =>
   esDelChat(q.encargo)
@@ -996,7 +1022,9 @@ export const nombreDe = (d: DatosEncargos, t: Pick<Turno, 'encargo'>) =>
     ? 'el chat del proyecto'
     : t.encargo === CORRIDA
       ? 'una corrida que pidió el chat del proyecto'
-      : `«${d.encargos.find((e) => e.id === t.encargo)?.titulo || t.encargo}»`
+      : t.encargo === COMPLETA
+        ? 'Iridium, para las pruebas completas'
+        : `«${d.encargos.find((e) => e.id === t.encargo)?.titulo || t.encargo}»`
 
 export const claveTrabado = (q: Quien) =>
   esDelChat(q.encargo) ? `${q.encargo}:${clave(q.proyecto)}` : q.encargo
@@ -1233,8 +1261,9 @@ function trabaDelPedido(
   if (hasta !== null)
     return `Espera a que la IA del proyecto decida, porque sus dos últimas corridas terminaron con error: si no contesta, sigue sola a ${horaEnTexto(hasta, ahora)}`
   // La que dejó en la fila no es de su turno: espera como las demás.
-  if (q.encargo === CORRIDA && estaFrenada(d, q.proyecto)) return COLA_FRENADA
-  if (q.encargo === CORRIDA && s.porEntrar) return POR_ENTRAR
+  if (enFoto(q.encargo) && estaFrenada(d, q.proyecto)) return COLA_FRENADA
+  if (q.encargo === COMPLETA && colaDetenida(d, q.proyecto)) return COLA_DETENIDA
+  if (enFoto(q.encargo) && s.porEntrar) return POR_ENTRAR
   // El chat del proyecto sí: lo que pide es de su turno, que ya está en marcha.
   if (e && s.porEntrar) return POR_ENTRAR
   const faltan = p.turnos.filter((r) => !turnosDe(d, q).some((t) => t.que === r))
@@ -1402,7 +1431,7 @@ export function pedidos(d: DatosEncargos): { quien: Quien; pedido: Pedido }[] {
   const todos = [
     ...d.encargos.flatMap((e) => (e.pide ? [{ quien: quienEs(e), pedido: e.pide }] : [])),
     ...d.pedidosChat.map((p) => ({
-      quien: { proyecto: p.proyecto, encargo: p.foto ? CORRIDA : 'chat' },
+      quien: { proyecto: p.proyecto, encargo: quienLoPidio(p) },
       pedido: p,
     })),
   ].sort((a, b) => a.pedido.desde - b.pedido.desde)
@@ -1946,6 +1975,7 @@ export function pedir(
   orden?: string,
   minutos?: number,
   sola?: boolean,
+  commit?: string,
 ): Resultado {
   if (!esDelChat(q.encargo)) {
     const e = d.encargos.find((x) => x.id === q.encargo && mismoProyecto(x.proyecto, q.proyecto))
@@ -1960,7 +1990,7 @@ export function pedir(
     const conCarpeta = pide.includes('carpeta')
     const usa = pide.filter((r) => r !== 'carpeta')
     if (usa.length !== 1) return no('Un programa se corre con el turno del motor o el de pruebas')
-    if (q.encargo === CORRIDA && pide.join() !== 'pruebas') return no('Sin la carpeta solo se corren pruebas')
+    if (enFoto(q.encargo) && pide.join() !== 'pruebas') return no('Sin la carpeta solo se corren pruebas')
     if (conCarpeta && q.encargo === 'chat') return no('Pide la carpeta con `turno`, corre y suéltala')
     if (conCarpeta && tiene('carpeta')) return no('Ya tienes la carpeta: corre la orden sin pedirla')
     if (vivos(d, q).some((p) => conCarpeta || p.turno === usa[0]))
@@ -2005,7 +2035,8 @@ export function pedir(
     n.pedidosChat.push({
       ...pedido,
       proyecto: q.proyecto,
-      ...(q.encargo === CORRIDA ? { foto: true as const } : {}),
+      ...(enFoto(q.encargo) ? { foto: true as const } : {}),
+      ...(commit ? { commit } : {}),
     })
   else {
     const e = n.encargos.find((x) => x.id === q.encargo)
@@ -2546,6 +2577,7 @@ export function olvidarProyecto(d: DatosEncargos, proyecto: string): DatosEncarg
     ...(d.frenadas ? { frenadas: d.frenadas.filter((p) => !mismoProyecto(p, proyecto)) } : {}),
     ...(d.detenidas ? { detenidas: d.detenidas.filter(deOtro) } : {}),
     ...(d.porContar ? { porContar: d.porContar.filter(deOtro) } : {}),
+    ...(d.completas ? { completas: d.completas.filter(deOtro) } : {}),
   }
 }
 

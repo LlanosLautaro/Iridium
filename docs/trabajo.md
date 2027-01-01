@@ -2613,3 +2613,7 @@ Compartir desde otra app es más rápido que anotar a mano, pero no se entiende 
 ## T-480 — Una prueba del aviso que a veces se cuelga
 Estado: pendiente · Fecha: 2027-01-01 · Origen: E-192 · Tamaño: chico, sola
 El 2027-01-01, en E-192, la prueba de `tests/e2e/i6-uso.spec.ts` «un proyecto que no está a la vista avisa cuando termina» (H-13) se colgó una vez al correr con otras, sin que fallara ninguna comprobación. Repetida tres veces, pasó. No se encontró la causa. Puede ir en el mismo encargo que T-471.
+
+## T-481 — El gesto Atrás que a veces no vuelve
+Estado: pendiente · Frente: Android · Fecha: 2027-01-01 · Origen: E-155
+En el teléfono emulado, el primer gesto Atrás después de emparejar no volvió a la lista dos veces el 2027-01-01 (12:22 y 16:35). A las 16:35 Android aceptó el gesto y la app siguió en el proyecto. Después, 88 gestos seguidos anduvieron. Falta saber si el gesto llegó a la app (`handleOnBackPressed`) o se perdió en el emulador: si llegó, también puede pasar en el celular del usuario. Lo medido, en `modulos/android/estado.md` › Log de iteraciones.
