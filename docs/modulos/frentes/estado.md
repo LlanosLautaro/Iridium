@@ -117,9 +117,8 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que el primero de la fila no pierda su turno mientras Iridium le prepara la carpeta (T-438, D-476)
 - [x] Las pruebas pesadas, de a una por proyecto (T-464, chico)
 - [x] Que las pruebas cortas no esperen detrás de las largas (T-443, D-488)
-- [x] Que quien mide solo no retenga el motor esperando (T-474, D-489)
 - [ ] Que `correr` avise si una orden no anda o si el resultado es de otra corrida (T-470, chico, sola)
-- [ ] Que una medida no retenga la carpeta ni el motor mientras espera (T-474, mediano, sola)
+- [x] Que una medida no retenga la carpeta ni el motor mientras espera (T-474, D-489)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
