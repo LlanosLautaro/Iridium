@@ -10,6 +10,7 @@ import { type ArchivosControl, correrControl } from '../src/main/core/control'
 import { contarPendientes, leerTipo } from '../src/main/core/pendientes'
 import { leerTrabajo } from '../src/main/core/trabajo'
 import { leerPreguntas } from '../src/main/core/visor/preguntas'
+import { tardaMenosDe } from './preparar/velocidad'
 
 const ESTADO = `# Estado del proyecto
 
@@ -123,7 +124,7 @@ describe('Orden, calidad: vacío y enorme', () => {
     const estado = ESTADO.replace('## Próximo paso', `${preguntas}\n\n## Próximo paso`)
     const t0 = performance.now()
     const avisos = correrControl(archivos(estado, `# Trabajo\n\n${muchos}`))
-    expect(performance.now() - t0).toBeLessThan(500)
+    tardaMenosDe(performance.now() - t0, 500)
     expect(avisos).toEqual([])
   })
 })

@@ -184,6 +184,11 @@ export interface DependenciasAvance {
    * espera: se lanzó a mano para trabajar ya, y la actualización entra cuando termina.
    */
   esperaActualizar?: () => boolean
+  /**
+   * La versión nueva ya esperó su plazo y está por entrar (T-430): nadie toma nada, tampoco el enjambre, que sigue solo
+   * al volver a abrir. Termina cuando entra o cuando Actualizar suelta el trabajo.
+   */
+  porEntrar?: () => boolean
   /** Los proyectos que no se leen porque su conversación se usó fuera de Iridium hace poco (para la vista previa). */
   afuera?: () => Promise<string[]>
   /** Detiene la conversación de esa carpeta (la del proyecto o la de una copia): cerrar las del enjambre (Q-419). */
@@ -367,7 +372,9 @@ export class AvanceSolo {
           )
         this.enjambreBuscando = false
         this.anotarEspera()
-        if (this.enjambreDesde !== null && this.enCurso.size === 0 && tomo === 0)
+        // Le deja lugar a la versión nueva: no terminó, sigue cuando entre.
+        const espera = this.d.porEntrar?.() === true && !this.d.quieto?.()
+        if (this.enjambreDesde !== null && this.enCurso.size === 0 && tomo === 0 && !espera)
           this.terminarEnjambre(this.d.quieto?.() ? 'quieto' : this.enjambreTomados > 0 ? 'listo' : 'nada')
         else this.avisarEnjambre()
       }
@@ -603,6 +610,7 @@ export class AvanceSolo {
       enCamino: this.d.esperaActualizar?.() ?? false,
       enCursoSuyos: this.enCurso.size,
       ahora: this.ahora(),
+      porEntrar: this.d.porEntrar?.() === true,
     })
     if (v && 'sigueHasta' in v && !(this.version && 'sigueHasta' in this.version))
       this.d.registrar?.(
@@ -622,13 +630,17 @@ export class AvanceSolo {
   private async tomar(): Promise<boolean> {
     // Con Cerrar o Apagar al terminar armado, nada; el enjambre lo dice (antes quedaba lanzado sin decir por qué).
     if (this.d.quieto?.()) return this.no('apagar')
+    if (this.enjambreDesde !== null && this.d.porEntrar?.()) return this.no('actualizar')
     const guardado = await this.d.ajuste()
     // La actualización en camino frena al avance de siempre (T-178), no al enjambre.
     if (this.enjambreDesde === null && guardado.prendido) {
       const hasta = this.esperaVersion()
       // Con pasos trabajando todavía no corre el límite: la hora se dice recién cuando corre.
       if (hasta !== null)
-        return this.frenado({ motivo: 'actualizar', ...(this.enCurso.size === 0 ? { hasta } : {}) })
+        return this.frenado({
+          motivo: 'actualizar',
+          ...(this.enCurso.size === 0 && !this.d.porEntrar?.() ? { hasta } : {}),
+        })
     }
     const ajuste = this.enjambreDesde !== null ? ajusteDelEnjambre(guardado) : guardado
     const { conCodex, esperaClaude, esperaCodex } = this.conQue(ajuste)
@@ -1075,6 +1087,7 @@ export class AvanceSolo {
       enCamino: this.d.esperaActualizar?.() ?? false,
       enCursoSuyos: this.enCurso.size,
       ahora: this.ahora(),
+      porEntrar: this.d.porEntrar?.() === true,
     })
     if (version && 'espera' in version) return { motivo: 'actualizar' }
     if (libre <= 0) return { motivo: 'sin-uso' }

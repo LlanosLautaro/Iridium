@@ -124,3 +124,108 @@ export function sinApilar<T>(leer: () => Promise<T>, pausaMs = 0): () => Promise
     return otraVez
   }
 }
+
+/**
+ * `sinApilar` para lo que se lee de varias carpetas: una fila por clave, que se olvida cuando no queda nada en curso.
+ * Los que comparten una lectura reciben el mismo valor: no se cambia.
+ */
+export function sinApilarPorClave<T>(leer: (clave: string) => Promise<T>): (clave: string) => Promise<T> {
+  const filas = new Map<string, { pedir: () => Promise<T>; esperan: number }>()
+  return async (clave) => {
+    let fila = filas.get(clave)
+    if (!fila) {
+      fila = { pedir: sinApilar(() => leer(clave)), esperan: 0 }
+      filas.set(clave, fila)
+    }
+    fila.esperan++
+    try {
+      return await fila.pedir()
+    } finally {
+      fila.esperan--
+      if (fila.esperan === 0) filas.delete(clave)
+    }
+  }
+}
+
+/** Corre `f` cuando haya lugar: como mucho `lugares` a la vez, en el orden en que se piden. */
+export function conLugares(lugares: number): <T>(f: () => Promise<T>) => Promise<T> {
+  let libres = lugares
+  const fila: (() => void)[] = []
+  return async (f) => {
+    if (libres > 0) libres--
+    else await new Promise<void>((r) => fila.push(r))
+    try {
+      return await f()
+    } finally {
+      const sigue = fila.shift()
+      if (sigue) sigue()
+      else libres++
+    }
+  }
+}
+
+/** La memoria del proceso principal, en MB. */
+export interface MemoriaPrincipal {
+  /** La de JavaScript: lo que llena el techo de 4 GB. */
+  js: number
+  /** De esa, la de objetos grandes: textos de documentos, conversaciones y archivos enteros. */
+  grandes: number
+  /** Lo que JavaScript tiene fuera de su memoria (archivos sin convertir a texto). */
+  externa: number
+  /** Todo el proceso, como lo muestra el Administrador de tareas. */
+  total: number
+}
+
+/** Desde cuántos MB de JavaScript se anota, y cuánto tiene que crecer para anotarlo otra vez. */
+export const MEMORIA_ALTA_MB = 600
+export const MEMORIA_CRECE = 1.5
+/** Mientras sigue alta, se anota de nuevo cada tanto. */
+export const REPETIR_MEMORIA_MS = 10 * 60_000
+/** Cuántas subidas desde abajo se anotan en ese tiempo; las que pasan el triple del umbral, siempre. */
+export const SUBIDAS_SEGUIDAS = 5
+
+/**
+ * Cuándo anotar la memoria del proceso principal (T-455): al pasar los 600 MB, cada vez que crece la mitad más (un
+ * cierre por memoria llega en segundos: lo último anotado queda cerca del final), cada diez minutos mientras siga alta y
+ * al volver a bajar, con su pico. Si sube y baja sin parar, las subidas chicas dejan de anotarse por un rato.
+ */
+export class VigiaMemoria {
+  private anotada: number | null = null
+  private pico = 0
+  private cuando = 0
+  private subidas: number[] = []
+
+  /** Otro umbral, solo para las pruebas; baja a los dos tercios. */
+  constructor(private readonly alta = MEMORIA_ALTA_MB) {}
+
+  medir(js: number, ahora: number): { tipo: 'sube' } | { tipo: 'baja'; pico: number } | null {
+    if (this.anotada === null) {
+      this.subidas = this.subidas.filter((c) => ahora - c < REPETIR_MEMORIA_MS)
+      if (js < (this.subidas.length < SUBIDAS_SEGUIDAS ? this.alta : this.alta * 3)) return null
+      this.subidas.push(ahora)
+      this.anotada = js
+      this.cuando = ahora
+      this.pico = js
+      return { tipo: 'sube' }
+    }
+    this.pico = Math.max(this.pico, js)
+    if (js < (this.alta * 2) / 3) {
+      const pico = this.pico
+      this.anotada = null
+      return { tipo: 'baja', pico }
+    }
+    const sigueAlta = js >= this.alta && ahora - this.cuando >= REPETIR_MEMORIA_MS
+    if (js < this.anotada * MEMORIA_CRECE && !sigueAlta) return null
+    this.anotada = js
+    this.cuando = ahora
+    return { tipo: 'sube' }
+  }
+}
+
+export function textoMemoria(m: MemoriaPrincipal, haciendo: string, trabajando: readonly string[]): string {
+  const ias = trabajando.length === 0 ? 'ninguna IA trabajando' : `trabajando: ${trabajando.join(', ')}`
+  return (
+    `JavaScript ${m.js} MB (objetos grandes ${m.grandes}), fuera de JavaScript ${m.externa} MB, ` +
+    `proceso principal entero ${m.total} MB; en marcha: ${haciendo || 'nada anotado'}; ${ias}`
+  )
+}

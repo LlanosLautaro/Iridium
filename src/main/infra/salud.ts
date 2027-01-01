@@ -4,7 +4,8 @@
 import { execFile } from 'node:child_process'
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { type MarcaSesion, textoCierreAnterior } from '../core/salud'
+import { getHeapSpaceStatistics, getHeapStatistics } from 'node:v8'
+import { type MarcaSesion, type MemoriaPrincipal, textoCierreAnterior } from '../core/salud'
 
 export const ARCHIVO_MARCA = 'sesion-abierta.json'
 
@@ -104,4 +105,19 @@ export function procesosHijos(pid: number): Promise<string> {
       (e, salida) => r(e ? `(no se pudieron contar: ${e.message.split('\n')[0]})` : salida.trim()),
     )
   })
+}
+
+/** Cuánto ocupa ahora el proceso principal (T-455). Preguntarlo no cuesta nada: son contadores que V8 ya lleva. */
+export function medirMemoria(): MemoriaPrincipal {
+  const mb = (bytes: number) => Math.round(bytes / 1024 / 1024)
+  const js = getHeapStatistics()
+  const grandes = getHeapSpaceStatistics()
+    .filter((e) => /large_object_space$/.test(e.space_name))
+    .reduce((n, e) => n + e.space_used_size, 0)
+  return {
+    js: mb(js.used_heap_size),
+    grandes: mb(grandes),
+    externa: mb(js.external_memory),
+    total: mb(process.memoryUsage.rss()),
+  }
 }

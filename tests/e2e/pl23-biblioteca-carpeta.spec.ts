@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const SEMILLA = resolve('out/biblioteca')
 let base: string
@@ -27,6 +28,7 @@ test.beforeEach(async () => {
   await writeFile(join(base, 'datos', 'config.json'), JSON.stringify({ version: 1, raiz }))
 })
 test.afterEach(async () => {
+  await cerrarAbiertas()
   try {
     abierta?.process().kill()
   } catch {

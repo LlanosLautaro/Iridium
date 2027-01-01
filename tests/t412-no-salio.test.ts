@@ -14,6 +14,7 @@ import {
   MOTIVOS_NO_SALIO,
   textoDeNoSalio,
 } from '../src/compartido/actualizar'
+import { escribirAtomico } from '../src/main/infra/escritura'
 import { publicarSola, VigiaPublicar } from '../src/main/infra/publicar-sola'
 
 const carpetas: string[] = []
@@ -74,13 +75,14 @@ describe('la vigía', () => {
         version,
         commit: 'abc1234',
         sinGuardar: false,
-        ahora: 500,
         lanzar: async () => {},
       })
-    const escribir = (d: unknown) => writeFile(resultado, JSON.stringify(d))
+    // De una vez, como si ya hubiera terminado, y probando de nuevo si la vigía lo está leyendo justo ahí.
+    const escribir = (d: unknown) => escribirAtomico(resultado, JSON.stringify(d))
     await mandar('1.2.3')
     await escribir(fallo('1.2.3'))
-    const nueva = () => new VigiaPublicar({ archivo, resultado, cadaMs: 20 })
+    // Con menos, en una PC cargada lo lee sin pausa y Windows no deja reemplazarlo.
+    const nueva = () => new VigiaPublicar({ archivo, resultado, cadaMs: 250 })
     const v = nueva()
     const avisos: (string | null)[] = []
     v.vigilar((x) => avisos.push(x?.version ?? null))

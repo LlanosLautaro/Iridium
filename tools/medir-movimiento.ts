@@ -9,9 +9,11 @@
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, type Page } from '@playwright/test'
+import type { ElectronApplication, Page } from '@playwright/test'
+import { alTerminar, conTope, electron, enPaso } from './abiertas.ts'
 
 const exe = process.argv[2]
+conTope(6)
 const resultado: Record<string, unknown> = { app: exe ?? 'pnpm build', fecha: new Date().toISOString() }
 const anotar = (clave: string, valor: unknown) => {
   resultado[clave] = valor
@@ -139,6 +141,7 @@ const QUIETA = '*, *::before, *::after { animation: none !important; transition:
 
 /** Mide la pantalla de ahora con el movimiento y sin él. */
 async function pantalla(app: ElectronApplication, win: Page, clave: string, desplazar: string | null = null) {
+  enPaso(`medir ${clave}`)
   await win.waitForTimeout(500)
   const corriendo = (await animaciones(win)).filter((a) => a.estado === 'running')
   const con = { ...(await cuadros(win, 3000, desplazar)), procesador: await procesador(app, 5000) }
@@ -155,11 +158,16 @@ const seccion = (win: Page, nombre: string) =>
     .getByRole('button', { name: nombre })
     .click()
 
-let abierta: ElectronApplication | null = null
+const terminar = alTerminar(async () => {
+  await mkdir('tools/salida', { recursive: true })
+  await writeFile('tools/salida/medir-movimiento.json', `${JSON.stringify(resultado, null, 2)}\n`)
+  await rm(base, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
+})
 try {
+  enPaso('armar los proyectos')
   await armar()
+  enPaso('abrir Iridium')
   const { app, win } = await abrir()
-  abierta = app
 
   // 1. El inicio: las tarjetas con el estado en su color.
   await pantalla(app, win, 'inicio')
@@ -226,19 +234,12 @@ try {
     ),
   ]
   anotar('sinFinQueRedibujan', malas)
+  enPaso('cerrar con el script corriendo')
   // Con el script corriendo, cerrar pregunta (I-10): Cerrar igual lo detiene junto con Iridium.
   const cerrada = app.waitForEvent('close')
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.close())
   await win.getByRole('alertdialog').getByRole('button', { name: 'Cerrar igual' }).click()
   await cerrada
-  abierta = null
 } finally {
-  try {
-    abierta?.process().kill()
-  } catch {
-    // Ya estaba cerrada.
-  }
-  await mkdir('tools/salida', { recursive: true })
-  await writeFile('tools/salida/medir-movimiento.json', `${JSON.stringify(resultado, null, 2)}\n`)
-  await rm(base, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
+  await terminar()
 }

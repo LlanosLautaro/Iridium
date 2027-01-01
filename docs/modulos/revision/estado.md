@@ -1,7 +1,7 @@
 # Estado del módulo: Revisión de la app
 
 **Tipo:** producto hermano (extensión del navegador; la recibe Iridium)
-**Última actualización:** 2026-12-23
+**Última actualización:** 2027-01-01
 **Toca:** `extension/` · `src/main/core/revision/` · `src/main/app/revision/` · `src/main/infra/revision/` · `src/compartido/revision.ts` · `src/renderer/secciones/proyecto/Revision.tsx`
 **Nivel de protección:** hereda P2. Iridium escucha a la extensión solo en `127.0.0.1:47321` y solo con su origen (`diseno-tecnico.md` › Seguridad).
 
@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (con el hito 9, `09-lanzamiento.md`; portón aprobado en Q-111) | este archivo |
 
 ## En qué estamos ahora
-Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108) y la prueba intermitente de Electron era un caso real, arreglado (Defecto 7: con la PC ocupada un comentario podía salir sin archivo ni línea). Lanzado con el hito 9 (Q-111, 2026-11-02): el módulo está en uso y sigue con la operación del proyecto (hito 10). 2026-11-05: tercer estado «anotado» para lo que queda en un plan sin hacer (R-9, D-088). 2026-11-20: la línea «Página» se guarda corta, sin las carpetas de la PC (T-34, D-082); los comentarios viejos de este repo, pasados. 2026-12-09: F8 en las apps Tauri 2 (D-320), probado por el usuario en una app suya (Q-469): todo anduvo. 2026-12-22: un comentario ya no guarda los nombres de tus otros proyectos ni la carpeta de proyectos en lo que copia de la pantalla (T-301, D-381); los 17 de este repo, limpiados.
+Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108) y la prueba intermitente de Electron era un caso real, arreglado (Defecto 7: con la PC ocupada un comentario podía salir sin archivo ni línea). Lanzado con el hito 9 (Q-111, 2026-11-02): el módulo está en uso y sigue con la operación del proyecto (hito 10). 2026-11-05: tercer estado «anotado» para lo que queda en un plan sin hacer (R-9, D-088). 2026-11-20: la línea «Página» se guarda corta, sin las carpetas de la PC (T-34, D-082); los comentarios viejos de este repo, pasados. 2026-12-09: F8 en las apps Tauri 2 (D-320), probado por el usuario en una app suya (Q-469): todo anduvo. 2026-12-22: un comentario ya no guarda los nombres de tus otros proyectos ni la carpeta de proyectos en lo que copia de la pantalla (T-301, D-381); los 17 de este repo, limpiados. 2027-01-01: Iridium ya no se llena de memoria con varios frentes a la vez (T-455, `evidencia/T-455.md`): con cinco, lo que queda en uso bajó de más de 600 MB a unos 96. No se pudo probar que los cierres del 27 y del 31 fueran por esto, aunque el error y las cifras coinciden; si vuelve a pasar, lo dice el registro del día («Memoria alta»).
 
 ## Ruta
 - [x] Comentar la app con F8 y recibirlo en Iridium
@@ -27,6 +27,7 @@ Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108)
 - [x] F8 en las apps Tauri (D-320; probado en una app tuya, Q-469)
 - [x] F8 en apps Tauri con datos privados: sin captura, sin texto y con interruptor (T-319, D-400)
 - [x] Que un comentario no guarde nombres de tus otros proyectos, y limpiar los que ya están (T-301, D-381)
+- [x] Que Iridium no se cierre solo por falta de memoria (T-455)
 - [ ] F8 en juegos y programas sin página web (T-346, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -55,6 +56,15 @@ Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108)
 | R-I2 | Revisión en Iridium (con la detección y Pedírselo a la IA de R-I3), Enviar ahora, mensaje en la conversación, instrucción a la IA | hecho, validada (2026-11-02, Q-108) |
 | R-I3 | Electron: ayudante, captura, proyecto y la línea en las apps (adelantada, D-051) | hecho, aprobada (2026-10-29, Q-70) |
 
+## E-193: Iridium no se cae por memoria (T-455)
+Criterios, escritos antes de arreglar (2026-12-31):
+1. Hay una medición que se puede repetir (`docs/evidencia/T-455/`): la app con cinco frentes trabajando a la vez y documentos del tamaño de los de este repo dice la memoria de JavaScript del proceso principal antes y después del arreglo, con su pico y si vuelve a bajar.
+2. Con el arreglo, en esa misma medición, el pico queda muy lejos del techo de 4 GB y no crece con la cantidad de avisos que llegan juntos.
+3. Una prueba automática falla si se vuelven a apilar las lecturas que causaban el pico.
+4. Con la app abierta, cuando la memoria del proceso principal sube mucho, el registro lo dice con la de JavaScript, la de objetos grandes y la total, y con lo que se estaba leyendo y qué IA trabajaban; al bajar y volver a subir lo dice de nuevo, y no llena el registro.
+5. Las preguntas sin responder, las pestañas de los frentes y el Mapa siguen mostrando lo mismo, también justo después de responder una pregunta.
+6. Lo que no se pudo demostrar está dicho en `docs/evidencia/T-455.md`.
+
 ## Próximo paso
-Nada propio: el módulo está en operación con el proyecto. Sus errores y mejoras van a `trabajo.md`.
-**Leer antes:** nada.
+Lo que sigue en la Ruta: F8 en juegos y programas sin página web (T-346).
+**Leer antes:** T-346 en `trabajo.md`.

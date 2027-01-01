@@ -1,11 +1,14 @@
 // E-163: comprueba con la app armada lo que la auditoría dice de los cuadros y de los mensajes de error. Escondida, con
 // el motor falso y proyectos propios. Uso, desde la raíz: node --experimental-strip-types docs/evidencia/E-163/comprobar.ts [salida.json]
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron as electron, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { alTerminar, conTope, electron, enPaso } from '../../../tools/abiertas.ts'
 
+conTope(3)
 const base = mkdtempSync(join(tmpdir(), 'iridium-e163-c-'))
 const raiz = join(base, 'PROYECTOS')
 const alfa = join(raiz, 'Alfa')
@@ -75,12 +78,22 @@ async function mirar(win: Page, abrir: () => Promise<unknown>) {
 }
 
 const resultado: Record<string, unknown> = {}
-const app = await electron.launch({ args: ['.'], env })
+const terminar = alTerminar(async () => {
+  if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(resultado, null, 1)}\n`)
+  try {
+    await rm(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
+  } catch {
+    console.error(`Quedó sin borrar: ${base}`)
+  }
+})
 try {
+  enPaso('abrir Iridium')
+  const app = await electron.launch({ args: ['.'], env })
   const win = await app.firstWindow()
   await win.setViewportSize({ width: 1440, height: 900 })
   await win.waitForSelector('.grilla:not(.carga) .tarjeta', { timeout: 60_000 })
   const probar = async (nombre: string, abrir: () => Promise<unknown>) => {
+    enPaso(nombre, { callado: true })
     resultado[nombre] = await mirar(win, abrir).catch((e: Error) => `no se pudo: ${e.message.split('\n')[0]}`)
     console.log(nombre, JSON.stringify(resultado[nombre]))
     if (await win.locator(CUADRO).count()) await win.keyboard.press('Escape')
@@ -109,11 +122,5 @@ try {
   )
   console.log('errorCrudo', resultado.errorCrudo)
 } finally {
-  await app.close()
-  if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(resultado, null, 1)}\n`)
-  try {
-    rmSync(base, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 })
-  } catch {
-    console.error(`Quedó sin borrar: ${base}`)
-  }
+  await terminar()
 }

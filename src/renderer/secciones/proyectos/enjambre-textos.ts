@@ -33,6 +33,7 @@ const ORDEN: MotivoEspera[] = ['usando', 'trabajando', 'uso', 'copia', 'reciente
 const FRENOS: Record<FrenoEnjambre, string> = {
   'sin-uso': 'no queda uso libre en el período (o llegó al tope de la semana)',
   'sin-sesion': 'Claude Code no tiene la sesión iniciada',
+  actualizar: 'le deja lugar a una versión nueva de Iridium, y sigue solo después',
   apagar: 'está armado Cerrar o Apagar al terminar',
 }
 

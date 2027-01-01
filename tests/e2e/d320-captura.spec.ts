@@ -2,8 +2,9 @@
 // reales de Windows devuelve un PNG de ese tamaño. Lo que hace la app Tauri está en `d320-tauri.spec.ts`.
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, test } from '@playwright/test'
+import { type ElectronApplication, expect, test } from '@playwright/test'
 import { ID_EXTENSION } from '../../src/compartido/revision'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const PUERTO = 47391
 let iridium: ElectronApplication
@@ -46,6 +47,7 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
+  await cerrarAbiertas()
   await iridium?.close()
 })
 

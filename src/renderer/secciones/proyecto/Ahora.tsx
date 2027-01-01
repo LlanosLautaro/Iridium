@@ -9,6 +9,7 @@ import {
   type EncargoVisto,
   haceCuanto,
   type NecesitaVisto,
+  type OcupaMasVisto,
   ordenCorta,
   type VezBorrada,
 } from '../../../compartido/encargos-vista'
@@ -294,8 +295,8 @@ function Borro({ v }: { v: VezBorrada }) {
   )
 }
 
-/** Lo que Iridium borró solo de su papelera en el último mes. */
-function Borradas({ veces }: { veces: VezBorrada[] }) {
+/** La papelera de las copias: quién ocupa más, si está cerca de su tope, y lo que Iridium borró solo en el último mes. */
+function Papelera({ veces, ocupa }: { veces: VezBorrada[]; ocupa: OcupaMasVisto | undefined }) {
   const [todas, setTodas] = useState(false)
   const demas = veces.length - VECES_A_LA_VISTA
   return (
@@ -312,6 +313,15 @@ function Borradas({ veces }: { veces: VezBorrada[] }) {
       }
     >
       <div className="filas">
+        {ocupa && (
+          <div className="fila con-detalle fila-encargo ocupa-mas">
+            <Icono nombre="info" />
+            <span className="principal-fila">
+              <span className="titulo-fila">{ocupa.titulo}</span>
+              <span className="detalle">{ocupa.detalle}</span>
+            </span>
+          </div>
+        )}
         {(todas ? veces : veces.slice(0, VECES_A_LA_VISTA)).map((v) => (
           <Borro key={`${v.cuando}-${v.para}`} v={v} />
         ))}
@@ -391,7 +401,8 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
             <button type="button" className="info" aria-label="Qué son los turnos">
               <Icono nombre="info" />
               <span className="globo">
-                La carpeta del proyecto, el motor y las pruebas pesadas las usa un solo frente por vez.
+                La carpeta del proyecto, el motor y las pruebas pesadas las usa un solo frente por vez. Las
+                pruebas de otro proyecto pueden correr a la vez que las de este.
               </span>
             </button>
           }
@@ -416,7 +427,7 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
           </div>
         </Bloque>
       )}
-      {!!a.borradas?.length && <Borradas veces={a.borradas} />}
+      {(!!a.borradas?.length || a.ocupaMas) && <Papelera veces={a.borradas ?? []} ocupa={a.ocupaMas} />}
       {a.hechos.length > 0 && (
         <section className="bloque">
           <button

@@ -2,7 +2,7 @@
 // proyecto no recarga nada (D-020, H-6).
 
 import { create } from 'zustand'
-import type { VersionQueNoSalio } from '../compartido/actualizar'
+import type { EntradaVista, VersionQueNoSalio } from '../compartido/actualizar'
 import type { AdjuntoPedido } from '../compartido/adjuntos'
 import { SIN_ANCHOS } from '../compartido/ancho-conversacion'
 import type { ProgramaEnMarcha } from '../compartido/avanzando'
@@ -42,6 +42,7 @@ import {
 import type { Borrador } from '../compartido/respuestas'
 import { CITA_PASAR_AL_FRAMEWORK, citaPonerseAlDia, type NovedadFramework } from '../compartido/skills'
 import { type ColaConversacion, type EnCola, type FinDeTurno, finDeTurno, pedidoDe } from './cola'
+import { conservar, iguales } from './conservar'
 import {
   alDia,
   type CambioAfuera,
@@ -352,6 +353,8 @@ interface EstadoApp {
   ponerCierre(pedido: PedidoCierre | null): void
   /** La versión nueva lista para entrar al cerrar (CO-I2). */
   versionNueva: VersionNueva | null
+  /** Qué espera la versión lista para entrar sola (T-430). */
+  entrada: EntradaVista | null
   ponerVersionNueva(v: VersionNueva | null): void
   /** La versión que no pudo salir a GitHub (T-412); null si no hay nada que avisar. */
   noSalio: VersionQueNoSalio | null
@@ -647,6 +650,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   versionNueva: null,
   ponerVersionNueva: (versionNueva) => set({ versionNueva }),
   noSalio: null,
+  entrada: null,
   ponerNoSalio: (noSalio) => set({ noSalio }),
   sinArmar: null,
   ponerSinArmar: (sinArmar) => set({ sinArmar }),
@@ -714,10 +718,14 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   },
   ponerPendientes: (p) =>
     set((s) => {
-      const pendientes = { ...s.pendientes, [p.ruta]: p }
-      if (p.tipo !== 'ok') return { pendientes }
       const previos = s.pendientes[p.ruta]
       const antes = previos?.tipo === 'ok' ? previos.pendientes : []
+      // Las preguntas que no cambiaron siguen siendo las mismas: su tarjeta no se vuelve a dibujar (T-420).
+      const pendientes = {
+        ...s.pendientes,
+        [p.ruta]: p.tipo === 'ok' ? { ...p, pendientes: conservar(antes, p.pendientes, (x) => x.codigo) } : p,
+      }
+      if (p.tipo !== 'ok') return { pendientes }
       const cambios = alDia(s.cambiosAfuera, p.ruta, p.pendientes, s.borradores)
       const cambiosAfuera = respondidasAfuera(cambios, p.ruta, antes, p.pendientes, s.borradores)
       const borradores = conLoDeAMedias(s.borradores, cambiosAfuera, p.ruta, antes, p.pendientes)
@@ -816,7 +824,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
       ...(paso.comentario !== undefined ? { comentario: paso.comentario } : {}),
     })
   },
-  ponerLista: (lista) => set({ lista }),
+  ponerLista: (lista) => set((s) => ({ lista: conLasDeAntes(s.lista, lista) })),
   ponerMotor: (motor) => set({ motor }),
   iniciarSesion: () => {
     if (get().iniciandoSesion) return
@@ -1131,6 +1139,24 @@ export function totalBandeja(lista: ListaProyectos | null): { n: number; frenan:
     frenan += p.preguntas.frenan
   }
   return { n, frenan }
+}
+
+/**
+ * La lista nueva con las tarjetas de antes en los proyectos que no cambiaron (T-420): la lista llega entera cuando
+ * cambia uno solo, y sin esto el proyecto abierto releía y redibujaba lo suyo por un cambio ajeno.
+ */
+function conLasDeAntes(antes: ListaProyectos | null, nueva: ListaProyectos): ListaProyectos {
+  if (!antes) return nueva
+  const { iridium: va } = antes
+  const iridium = { ...nueva.iridium }
+  for (const cual of ['ideas', 'skills', 'tema'] as const) {
+    const vieja = va[cual]
+    if (vieja && iguales(vieja, iridium[cual])) iridium[cual] = vieja
+  }
+  if (iridium.mascotas) iridium.mascotas = conservar(va.mascotas ?? [], iridium.mascotas, (m) => m.ruta)
+  if (nueva.tipo !== 'lista') return { ...nueva, iridium }
+  const proyectos = antes.tipo === 'lista' ? antes.proyectos : []
+  return { ...nueva, iridium, proyectos: conservar(proyectos, nueva.proyectos, (t) => t.ruta) }
 }
 
 /** Suma las entradas nuevas; una que ya estaba (la del control al terminar de corregir, W-12) se cambia en su lugar. */

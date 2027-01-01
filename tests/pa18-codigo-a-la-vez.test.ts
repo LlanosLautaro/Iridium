@@ -11,6 +11,7 @@ import { Paralelo } from '../src/main/app/paralelo'
 import { leerCopias } from '../src/main/core/paralelo'
 import { noSeMezcla } from '../src/main/core/toca'
 import { choquesQueFrenan, vaDeAUno } from '../src/main/infra/toca'
+import { repoModelo } from './preparar/repo-modelo'
 
 const git = (en: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: 'pipe', windowsHide: true }).trim()
@@ -76,15 +77,18 @@ describe('la copia del avance solo se prueba con lo nuevo antes de entrar', { ti
   const trabajan = new Set<string>()
   let p: Paralelo
 
+  const muestra = repoModelo(async (en) => {
+    await poner(en, 'Source/Partida.cpp', Array.from({ length: 30 }, (_, i) => `linea ${i}\n`).join(''))
+    git(en, 'init', '-b', 'dev')
+    git(en, 'config', 'user.email', 'prueba@ejemplo.com')
+    git(en, 'config', 'user.name', 'Prueba')
+    git(en, 'config', 'core.autocrlf', 'false')
+    git(en, 'add', '-A')
+    git(en, 'commit', '-m', 'primero')
+  })
   beforeEach(async () => {
     trabajan.clear()
-    await poner(alfa, 'Source/Partida.cpp', Array.from({ length: 30 }, (_, i) => `linea ${i}\n`).join(''))
-    git(alfa, 'init', '-b', 'dev')
-    git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
-    git(alfa, 'config', 'user.name', 'Prueba')
-    git(alfa, 'config', 'core.autocrlf', 'false')
-    git(alfa, 'add', '-A')
-    git(alfa, 'commit', '-m', 'primero')
+    await muestra(alfa)
     p = new Paralelo({
       datos: join(raiz, 'datos'),
       trabajando: (r) => trabajan.has(r),

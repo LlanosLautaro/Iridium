@@ -2,7 +2,8 @@
 import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const SALIDA = join(process.cwd(), 'tools', 'salida')
 let raiz: string
@@ -71,6 +72,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   await rm(raiz, { recursive: true, force: true, maxRetries: 5 })
   await rm(datos, { recursive: true, force: true, maxRetries: 5 })
 })

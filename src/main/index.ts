@@ -10,6 +10,7 @@ import {
   app,
   BrowserWindow,
   crashReporter,
+  ipcMain,
   Menu,
   powerMonitor,
   protocol,
@@ -32,9 +33,10 @@ import { paraLaVista } from './app/vista-previa'
 import { PUERTO_CELULAR } from './core/celular'
 import { elegirComplementos } from './core/complementos'
 import { ENCABEZADO_CONTROL } from './core/control'
+import { enCurso } from './core/en-curso'
 import { ID_DE_WINDOWS } from './core/identidad'
 import { padresQueVigilar, procesoVive, vigilarPadres } from './core/padre'
-import { resumirUso, textoUso, VigiaUsoAlto } from './core/salud'
+import { resumirUso, textoMemoria, textoUso, VigiaMemoria, VigiaUsoAlto } from './core/salud'
 import { esDuenoDelCatalogo, repoDeInstaladores, repoDelCatalogo } from './core/tienda'
 import { abrirDeFondo, UsoDeIridium } from './core/uso-iridium'
 import { comoAbrir, type VentanaGuardada } from './core/ventana'
@@ -48,6 +50,7 @@ import { CARPETA_APP_CELULAR } from './infra/app-celular'
 import { ArchivoArmados } from './infra/armados'
 import { ArchivoArranques } from './infra/arranques'
 import { CARPETA_PUBLICADA } from './infra/biblioteca-guardada'
+import { ARCHIVO_OFICIAL, bibliotecaOficial } from './infra/biblioteca-oficial'
 import { BibliotecaPublicada } from './infra/biblioteca-publicada'
 import { ArchivoBorradores } from './infra/borradores'
 import { buscarPc } from './infra/capacidades'
@@ -94,7 +97,7 @@ import { despuesDeCopiar, instalarExtension } from './infra/revision/extension'
 import { capturarPantalla } from './infra/revision/pantalla'
 import { lineasDeComandosDelPuerto } from './infra/revision/puerto'
 import { arrancarReceptor, type Receptor } from './infra/revision/receptor'
-import { MarcaDeSesion, procesosHijos, volcadosDesde } from './infra/salud'
+import { MarcaDeSesion, medirMemoria, procesosHijos, volcadosDesde } from './infra/salud'
 import { ArchivoSesiones } from './infra/sesiones'
 import { VigiaSinArmar } from './infra/sin-armar'
 import { skillsDelProyectoParaCodex, skillsPropiasParaCodex } from './infra/skills'
@@ -579,14 +582,21 @@ function semillaBiblioteca(): string {
  * desarrollo no hay. Publica la PC donde se arma Iridium (`carpetaRelease`), con la sesión de GitHub de la cuenta dueña
  * del repo. Las pruebas usan un GitHub de mentira en la PC (`IRIDIUM_BIBLIOTECA_GITHUB`).
  */
-function bibliotecaEnLaNube(): Parameters<typeof registrarPuente>[0]['biblioteca']['nube'] {
+function bibliotecaEnLaNube(): Pick<Parameters<typeof registrarPuente>[0]['biblioteca'], 'nube' | 'oficial'> {
   const prueba = process.env.IRIDIUM_BIBLIOTECA_GITHUB
   const falso = prueba ? githubDePrueba(prueba) : null
-  if (prueba && !falso) return null
-  const repo = falso ? REPO_DE_PRUEBA : instalada ? repoDeLasVersiones(leerAppUpdate()) : null
-  if (!repo) return null
+  const repo = falso ? REPO_DE_PRUEBA : instalada && !prueba ? repoDeLasVersiones(leerAppUpdate()) : null
   const cuentas = falso?.cuentas ?? cuentasDeGithub
-  return {
+  const oficial = bibliotecaOficial({
+    archivo: join(carpetaDatos, CARPETA_PUBLICADA, ARCHIVO_OFICIAL),
+    // Un Iridium en desarrollo en la misma PC no tiene `release`, y abre la misma carpeta.
+    seArmaAca: release !== null || leerCodigoLocal(carpetaDatos) !== null,
+    repo,
+    cuentas,
+    registrar: (t) => registro.escribir(t),
+  })
+  if (!repo) return { nube: null, oficial }
+  const nube = {
     publicada: new BibliotecaPublicada({
       carpeta: join(carpetaDatos, CARPETA_PUBLICADA),
       repo,
@@ -599,6 +609,7 @@ function bibliotecaEnLaNube(): Parameters<typeof registrarPuente>[0]['biblioteca
     // Después del arranque; en las pruebas, enseguida.
     primeraMs: falso ? 500 : 20_000,
   }
+  return { nube, oficial }
 }
 const leerAppUpdate = () => readFileSync(join(process.resourcesPath, 'app-update.yml'), 'utf8')
 
@@ -776,6 +787,9 @@ function crearMotorClaude(): Motor {
   }
 }
 
+/** Cada cuánto se mira la memoria del proceso principal. */
+const SEGUNDOS_MEMORIA = 2
+
 let ventana: BrowserWindow | null = null
 /** Después de «Cerrar igual» (F-6) la ventana se cierra sin volver a preguntar. */
 let cerrarSinPreguntar = false
@@ -944,7 +958,8 @@ function crearVentana(puente: Puente, guardada: VentanaGuardada | null, deFondo:
   v.on('close', (e) => {
     guardarVentana(v)
     if (cerrarSinPreguntar) return
-    const trabajando = puente.enMarcha()
+    // Al reiniciar, los programas de los encargos siguen solos y se retoman (T-430): no hay nada que preguntar.
+    const trabajando = puente.enMarcha(reiniciar)
     const corriendo = consolas.corriendo()
     if (trabajando.length === 0 && corriendo === 0) return
     e.preventDefault()
@@ -1296,6 +1311,10 @@ if (pasarALaInstalada) {
       .rutasAdjuntas()
       .then((usadas) => fotos.limpiar(usadas))
       .catch(() => {})
+    // Lo que pide la ventana se cuenta mientras se atiende, para el registro de la memoria (T-455).
+    const atender = ipcMain.handle.bind(ipcMain)
+    ipcMain.handle = (canal, f) =>
+      atender(canal, (e, ...datos) => enCurso.llevar(`pedido «${canal}»`, () => f(e, ...datos)))
     const puente = registrarPuente({
       config,
       sesiones: new ArchivoSesiones(join(carpetaDatos, 'sesiones.json')),
@@ -1330,7 +1349,7 @@ if (pasarALaInstalada) {
       biblioteca: {
         semilla: semillaBiblioteca(),
         fija: process.env.IRIDIUM_BIBLIOTECA ?? null,
-        nube: bibliotecaEnLaNube(),
+        ...bibliotecaEnLaNube(),
       },
       tienda: armarTienda(),
       cerrarVentana: () => {
@@ -1357,6 +1376,23 @@ if (pasarALaInstalada) {
       vistos: new ArchivoVistos(join(carpetaDatos, 'diseno.json')),
       papeleraDiseno,
       abiertosDiseno: new ArchivoAbiertos(join(carpetaDatos, 'diseno-abiertos.json')),
+      // Actualizar solo (T-430): nunca pregunta. Se mira justo antes de cerrar, sin nada en el medio.
+      reiniciarSolo: async (enjambre) => {
+        const deFondo = !!ventana && !ventana.isFocused() && !oculta
+        const antes = (await config.leer()).reinicioSolo
+        await config.guardar({
+          abrirDeFondo: deFondo ? Date.now() : null,
+          reinicioSolo: { cuando: Date.now(), enjambre },
+        })
+        if (!ventana || puente.enMarcha(true).length > 0 || consolas.corriendo() > 0) {
+          await config.guardar({ abrirDeFondo: null, reinicioSolo: antes }).catch(() => {})
+          return false
+        }
+        reiniciar = true
+        cerrarSinPreguntar = true
+        ventana.close()
+        return true
+      },
       reiniciarAhora: () => {
         reiniciar = true
         // Sin Iridium al frente (Actualizar solo, T-67), la versión nueva abre minimizada.
@@ -1473,6 +1509,22 @@ if (pasarALaInstalada) {
         )
     }, 60_000)
     latido.unref()
+    // IRIDIUM_MEMORIA_ALTA_MB: desde cuántos MB se anota (solo pruebas).
+    // La memoria (T-455), seguido: la que cerró Iridium se llenaba en menos de un minuto, entre dos latidos.
+    const vigiaMemoria = new VigiaMemoria(Number(process.env.IRIDIUM_MEMORIA_ALTA_MB) || undefined)
+    setInterval(() => {
+      const m = medirMemoria()
+      const que = vigiaMemoria.medir(m.js, Date.now())
+      if (!que) return
+      const texto = textoMemoria(
+        m,
+        enCurso.texto(),
+        puente.enMarcha().map((r) => basename(r)),
+      )
+      registro.escribir(
+        que.tipo === 'sube' ? `Memoria alta: ${texto}` : `La memoria bajó (llegó a ${que.pico} MB): ${texto}`,
+      )
+    }, SEGUNDOS_MEMORIA * 1000).unref()
     powerMonitor.on('suspend', () => puente.alSuspender())
     powerMonitor.on('resume', () => puente.alDespertar())
     // El teclado y el mouse en la ventana o en la maqueta de Diseño (su `webview`) cuentan como usar Iridium.

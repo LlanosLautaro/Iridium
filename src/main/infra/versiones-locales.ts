@@ -68,11 +68,16 @@ export async function servirVersiones(carpeta: string): Promise<{ url: string; c
 /** Llama a `alCambiar` cada vez que `archivo` aparece o cambia (no al empezar); devuelve cómo dejar de mirar. */
 export function vigilarArchivo(archivo: string, alCambiar: () => void, cadaMs = CADA_MS): () => void {
   let antes: number | null | undefined
+  let mirando = false
   const mirar = async () => {
+    // De a una: dos a la vez podían terminar en otro orden y avisar de más (T-442).
+    if (mirando) return
+    mirando = true
     const ahora = await stat(archivo).then(
       (e) => e.mtimeMs,
       () => null,
     )
+    mirando = false
     if (antes !== undefined && ahora !== null && ahora !== antes) alCambiar()
     antes = ahora
   }

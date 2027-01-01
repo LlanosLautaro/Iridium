@@ -5,14 +5,17 @@ import {
   type AhoraEncargos,
   type EncargoVisto,
   type NecesitaVisto,
+  type OcupaMasVisto,
   ordenCorta,
   type ParteEncargo,
   type ResumenEncargos,
   type TurnoEsperado,
   type TurnoVisto,
 } from '../../compartido/encargos-vista'
+import { tamanoLegible } from '../../compartido/tamanos'
 import { estaAvisado } from './director'
 import {
+  conLosDeAtras,
   corriendo,
   type DatosEncargos,
   type Encargo,
@@ -25,13 +28,16 @@ import {
   programaDelTurno,
   queEspera,
   quienEs,
+  quienLoOcupa,
   type Recurso,
   type Situacion,
+  sinJuntarse,
   sinPapelera,
   terminado,
   turnosDe,
 } from './encargos'
-import { comoHacerLugar } from './papelera'
+import { aQuienesFrena, comoSoltarFreno, porGrupo, porQueFrena } from './frenos'
+import { comoHacerLugar, type OcupaMas } from './papelera'
 
 const NOMBRE: Record<Recurso, string> = {
   carpeta: 'La carpeta del proyecto',
@@ -48,10 +54,12 @@ const minuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 const trabaja = (d: DatosEncargos, e: Encargo, s: Situacion): boolean =>
   e.estado !== 'frenado' && (s.respondiendo.has(e.id) || corriendo(d, quienEs(e)).length > 0)
 
-/** Frenado por la papelera llena: no cuenta como trabajando aunque su IA todavía escriba, porque no puede entregar (T-407). */
-const sinLugar = (d: DatosEncargos, e: Encargo): boolean => sinPapelera(d, e) !== null
+/** Por la papelera llena o por no poder juntarse: no cuenta como trabajando aunque su IA todavía escriba, porque no puede entregar (T-407, E-185). */
+const sinEntregar = (d: DatosEncargos, e: Encargo, s: Situacion): boolean =>
+  sinPapelera(d, e) !== null || sinJuntarse(d, e, s) !== null
 
-const avanza = (d: DatosEncargos, e: Encargo, s: Situacion): boolean => trabaja(d, e, s) && !sinLugar(d, e)
+const avanza = (d: DatosEncargos, e: Encargo, s: Situacion): boolean =>
+  trabaja(d, e, s) && !sinEntregar(d, e, s)
 
 const necesitaAlUsuario = (e: Encargo) => e.estado === 'frenado' && !paraRetomar(e)
 
@@ -122,7 +130,7 @@ function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
     ...(anda && programa && !s.respondiendo.has(e.id) ? { quieto: 'programa' as const } : {}),
     ...(e.copia ? { copia: e.copia } : {}),
     ...(espera ? { espera } : {}),
-    ...(sinLugar(d, e) ? { frenado: true as const } : {}),
+    ...(sinEntregar(d, e, s) ? { frenado: true as const } : {}),
     partes: partesDe(e, anda, conCarpeta, detalle),
     lograr: e.lograr,
     comprobar: e.comprobar,
@@ -171,6 +179,22 @@ function loQueNecesita(
       ...(seBorra ? { papelera: true as const } : {}),
     })
   }
+  const frenos = (s.frenos ?? []).filter((f) => mismoProyecto(f.proyecto, proyecto))
+  for (const [grupo, todos] of porGrupo(frenos)) {
+    const { esperan, detras } = conLosDeAtras(d, proyecto, s, (e) => {
+      const f = sinJuntarse(d, e, s)
+      return f !== null && todos.includes(f)
+    })
+    const suyos = todos.filter((f) => !f.encargo || esperan.some((e) => e.id === f.encargo))
+    if (!suyos[0]) continue
+    const n = esperan.length + detras.length
+    const frentes = suyos.flatMap((f) => (f.encargo ? [] : [f.frente]))
+    salen.push({
+      clave: `freno:${grupo}`,
+      titulo: `${aQuienesFrena(n, frentes)} no se ${n + frentes.length === 1 ? 'puede' : 'pueden'} juntar`,
+      detalle: `Porque ${porQueFrena(suyos)}. Nada se perdió. ${comoSoltarFreno(suyos[0].tipo)}`,
+    })
+  }
   for (const e of abiertos.filter(necesitaAlUsuario)) {
     const carpeta = turnosDe(d, quienEs(e)).find((t) => t.que === 'carpeta')
     const tuyo = e.frenadoPor === 'usuario'
@@ -214,6 +238,8 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
     const deAca = mismoProyecto(t.proyecto, proyecto)
     const sigue = vienen(t.que, t.encargo)[0]
     if (!deAca && !sigue) return []
+    // Las pruebas de otro proyecto no frenan las de este, salvo que llenen el tope (D-486).
+    if (!deAca && quienLoOcupa(suyos, t.que, proyecto) !== t) return []
     const e = deAca ? d.encargos.find((x) => x.id === t.encargo) : undefined
     const p = programaDelTurno(d, t)
     const quieto = e
@@ -240,6 +266,24 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
       },
     ]
   })
+}
+
+/** Quién ocupa más en la papelera, con lo que puede hacer el usuario (T-431). */
+export function verOcupaMas(d: DatosEncargos, proyecto: string, o: OcupaMas): OcupaMasVisto {
+  const e = d.encargos.find((x) => x.id === o.encargo && mismoProyecto(x.proyecto, o.proyecto))
+  const deOtro = mismoProyecto(o.proyecto, proyecto)
+    ? ''
+    : `, de ${o.proyecto.replace(/[\\/]+$/, '').replace(/^.*[\\/]/, '')}`
+  const queHacer =
+    e && !terminado(e)
+      ? 'Si guarda algo que se vuelve a armar, como una versión para jugar, pídele a la IA de ese proyecto que lo pase a «lo que se arma»: ya no se copia más.'
+      : 'Ya terminó: si falta lugar, sus copias más viejas se borran solas.'
+  return {
+    titulo: `El que más ocupa: ${e ? `«${e.titulo}» (${o.encargo})` : o.encargo}${deOtro}`,
+    detalle:
+      `${tamanoLegible(o.bytes)} en ${o.copias === 1 ? 'una copia' : `${o.copias} copias`}. La papelera tiene ` +
+      `${tamanoLegible(o.total)} de los ${tamanoLegible(o.tope)} que entran. ${queHacer}`,
+  }
 }
 
 const abiertosDe = (d: DatosEncargos, proyecto: string) =>

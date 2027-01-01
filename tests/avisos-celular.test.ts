@@ -154,6 +154,12 @@ describe('qué merece un aviso', () => {
     ])
     expect(de(AHORA + 1)[0]?.id).not.toBe(de(AHORA)[0]?.id)
     expect(avisosCelular({ ...base, papelera: [{ ...p, proyecto: 'C:\\Otra' }] })).toEqual([])
+    // Dos frenos avisados a la vez no se pisan (E-185).
+    const juntos = avisosCelular({
+      ...base,
+      papelera: [p, { ...p, freno: 'proyecto' }, { ...p, freno: 'rama' }],
+    })
+    expect(new Set(juntos.map((x) => x.id)).size).toBe(3)
   })
 
   it('un paso del avance solo que terminó (con las preguntas que dejó) o se cortó en el último día; tocarlo abre el proyecto', () => {

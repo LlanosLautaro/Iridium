@@ -114,6 +114,37 @@ export function baseDespues(base: Huellas, filas: readonly Fila[]): Record<strin
   return Object.fromEntries([...r.values()].flatMap((h) => Object.entries(h)).sort(porRuta))
 }
 
+/**
+ * Lo mismo en la PC que publica la Biblioteca (D-470): la carpeta es la oficial, así que nada espera, nada se reemplaza y
+ * nada sale. Solo entra una que esa carpeta no tuvo nunca. `conocidas`: las que alguna vez estuvieron, en minúsculas; una
+ * que se borró no vuelve.
+ */
+export function compararOficial(
+  tuya: Huellas,
+  base: Huellas,
+  nueva: Huellas,
+  conocidas: ReadonlySet<string>,
+): Fila[] {
+  return compararDeTres(tuya, base, nueva).map((f) => {
+    const primeraVez = f.que === 'entra' && !f.tuya && !conocidas.has(f.entrada.toLowerCase())
+    return primeraVez || f.que === 'misma' ? f : { ...f, que: 'queda' }
+  })
+}
+
+/**
+ * La base de la PC que publica: lo nuevo ya se vio, como al elegir «Quedarme con la mía». Si un día deja de ser la que
+ * publica, lo de la carpeta se compara como cambiado por el usuario y tampoco se pisa.
+ */
+export function baseOficial(base: Huellas, filas: readonly Fila[]): Record<string, string> {
+  const r = porEntrada(base)
+  for (const f of filas) {
+    if (f.nueva) r.set(f.entrada, { ...f.nueva })
+    // La que está en la carpeta y la nueva no trae pasa a ser una sumada; una borrada sigue anotada.
+    else if (f.tuya) r.delete(f.entrada)
+  }
+  return Object.fromEntries([...r.values()].flatMap((h) => Object.entries(h)).sort(porRuta))
+}
+
 const porRuta = ([a]: [string, string], [b]: [string, string]) => (a < b ? -1 : a > b ? 1 : 0)
 
 /** Quién hizo un cambio: la biblioteca publicada, una IA, tú en Iridium, o el archivo editado por fuera. */

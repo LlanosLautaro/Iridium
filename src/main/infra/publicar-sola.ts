@@ -2,7 +2,7 @@
 // instaladas, D-171) recibe siempre lo mismo que usa el usuario, sin `pnpm publicar` a mano. Corre
 // `tools/publicar.ts` suelto y escondido desde la carpeta del código; lo que escribe se suma a `release/publicar.log`.
 // Cómo terminó lo deja en `release/publicar-resultado.json`: `VigiaPublicar` lo mira y avisa si no salió (T-412).
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import {
   avisoDeNoSalio,
@@ -12,6 +12,7 @@ import {
   type ResultadoPublicar,
   type VersionQueNoSalio,
 } from '../../compartido/actualizar'
+import { escribirAtomico } from './escritura'
 import { lanzarSuelto } from './ventana-actualizando'
 
 /**
@@ -77,7 +78,7 @@ export async function publicarSola(o: {
     avisa: true,
     ...(ultimo?.visto ? { visto: ultimo.visto } : {}),
   }
-  await writeFile(o.archivo, JSON.stringify(intento))
+  await escribirAtomico(o.archivo, JSON.stringify(intento))
   await (o.lanzar ?? lanzarSuelto)((o.comando ?? comandoPublicar)(o.commit, o.version), o.codigo)
   return true
 }
@@ -103,6 +104,7 @@ export class VigiaPublicar {
   private actual: VersionQueNoSalio | null = null
   private reloj: ReturnType<typeof setInterval> | null = null
   private avisar: ((v: VersionQueNoSalio | null) => void) | null = null
+  private fila: Promise<void> = Promise.resolve()
 
   constructor(
     private readonly o: {
@@ -129,7 +131,7 @@ export class VigiaPublicar {
   async visto(version: string): Promise<void> {
     const intento = (await leerIntento(this.o.archivo)) ?? { version, fecha: 0 }
     await mkdir(dirname(this.o.archivo), { recursive: true })
-    await writeFile(this.o.archivo, JSON.stringify({ ...intento, visto: version }))
+    await escribirAtomico(this.o.archivo, JSON.stringify({ ...intento, visto: version }))
     await this.mirar()
   }
 
@@ -138,7 +140,13 @@ export class VigiaPublicar {
     this.reloj = null
   }
 
-  private async mirar(): Promise<void> {
+  /** De a una: si no, la que leyó antes podía terminar después y volver a avisar lo ya cerrado (T-442). */
+  private mirar(): Promise<void> {
+    this.fila = this.fila.then(() => this.mirarAhora())
+    return this.fila
+  }
+
+  private async mirarAhora(): Promise<void> {
     const v = avisoDeNoSalio({
       intento: await leerIntento(this.o.archivo),
       resultado: await leerResultado(this.o.resultado),

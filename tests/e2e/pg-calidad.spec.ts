@@ -9,7 +9,8 @@ import { createServer, type Server } from 'node:http'
 import { type AddressInfo, createServer as servidorTcp } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 import { armarCarpetaClaude } from '../muestras/carpeta-claude'
 
 let base: string
@@ -184,6 +185,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   const app = abierta
   abierta = null
   if (app) {

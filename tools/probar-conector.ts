@@ -1,4 +1,4 @@
-// El conector de Iridium (T-118) con la IA de verdad: abre el servidor como Iridium, con la biblioteca de este repo y
+// El conector de Iridium (T-118) con la IA de verdad: abre el servidor como Iridium, con la biblioteca de `pnpm build` y
 // un control de mentira, y una conversación en una carpeta descartable le pide a la IA que busque en la biblioteca, lea
 // una entrada y revise los formatos. Muestra qué herramientas usó y qué contestó. Gasta un poco de uso.
 // Con `--anotar`, la carpeta es un proyecto chico con el framework y la IA anota una pregunta, un trabajo y una
@@ -7,7 +7,7 @@
 // de la carpeta descartable; al final muestra su `sueltas.md`.
 // Con `--resumir`, la IA recibe el pedido de Resumir los nuevos (EN-I2) sobre dos enlaces de muestra (uno que no existe)
 // guardados en la carpeta descartable; al final muestra sus fichas.
-// Con `--guardar`, la IA suma una entrada a una Biblioteca de prueba (una copia de la de este repo, al lado de la carpeta
+// Con `--guardar`, la IA suma una entrada a una Biblioteca de prueba (una copia de esa, al lado de la carpeta
 // descartable) y corrige otra (`biblioteca_guardar`, E-83); al final muestra lo que quedó anotado y la entrada.
 // Uso: npx jiti tools/probar-conector.ts claude|codex <carpeta vacía fuera de este repo> [modelo] [--anotar|--pedir|--resumir|--guardar]
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -104,7 +104,7 @@ const enlaces = new Enlaces({
 if (conResumir)
   for (const u of ['https://github.com/tldraw/tldraw', 'https://no-existe-de-verdad.invalid/pagina'])
     await enlaces.anotar(u)
-const semilla = join(process.cwd(), 'recursos', 'biblioteca')
+const semilla = join(process.cwd(), 'out', 'biblioteca')
 const biblioteca = conGuardar ? join(carpeta, '..', 'Biblioteca-prueba') : semilla
 if (conGuardar) await cp(semilla, biblioteca, { recursive: true })
 const escritor = new CarpetaBiblioteca({ semilla, registrar: console.log })
