@@ -116,7 +116,8 @@
 - [x] Mirar en tu celular el chat general (Q-562, chico)
 - [-] Leer los documentos y comentar una maqueta desde el celular (T-320, Q-554: quedan en la PC, D-433)
 - [x] Compartir con Iridium desde otras apps: una foto, un enlace o un texto llega como idea a un proyecto (T-9, AN-I17, D-401)
-- [ ] Probar en tu celular compartir algo con Iridium (Q-566, chico)
+- [x] Probar en tu celular compartir algo con Iridium (Q-566)
+- [ ] Al compartir, ver qué tienes en la mano y elegir a dónde va (T-479, mediano, sola)
 - [x] Que se vea todo lo que trabaja: el chat, un proyecto y la lista (T-351, AN-I18)
   - [x] Mirar en tu celular si se entiende qué trabaja (Q-581, chico)
 - [x] Que el celular avise del archivo de respuesta que no cuenta, y no lo pise sin preguntar (T-338)
@@ -151,7 +152,7 @@
 | AN-I14 | El modelo elegido se ve enseguida, y «Tu PC no responde» sin salir de más (T-324) | hecho (comprobada por otra IA; 0.21.2) |
 | AN-I15 | Los frentes de un proyecto con su camino, para mirar (T-320, D-396) | hecho (comprobada por otra IA en un Android emulado y mirada en Q-561; 0.22.1) |
 | AN-I16 | El chat general en el celular (T-320, D-397) | hecho (comprobada por otra IA en un Android emulado; probada en Q-562; 0.23.1) |
-| AN-I17 | Compartir con Iridium desde otras apps: una foto, un enlace o un texto (T-9, D-401) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-566; 0.24.0) |
+| AN-I17 | Compartir con Iridium desde otras apps: una foto, un enlace o un texto (T-9, D-401) | hecho (comprobada por otra IA en un Android emulado y por ti en Q-566: es más rápido que anotar a mano, pero no se entiende a dónde fue, T-479; 0.24.0) |
 | AN-I18 | Que se vea todo lo que trabaja: el chat, un proyecto y la lista (T-351) | hecha (probada en Q-581, todo bien; 0.26.0) |
 
 ## Log de iteraciones
@@ -472,5 +473,5 @@
 (ninguna)
 
 ## Próximo paso
-Los comandos plegados (T-350). Con tu respuesta a Q-549 se construye la grabación de ideas habladas. Leer los documentos y comentar maquetas quedan en la PC (Q-554). Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-562 y Q-566) y la prueba de la voz (Q-543).
+Los comandos plegados (T-350). Con tu respuesta a Q-549 se construye la grabación de ideas habladas. Leer los documentos y comentar maquetas quedan en la PC (Q-554). Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559) y la prueba de la voz (Q-543).
 **Leer antes:** `paridad.md` › Qué falta, en orden; `diseno-tecnico.md`.

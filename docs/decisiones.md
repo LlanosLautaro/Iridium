@@ -401,6 +401,7 @@
 | D-488 | 2027-01-01 | Frentes | T-443 | Las pruebas cortas van por un lugar aparte, una sola en toda la PC | vigente |
 | D-487 | 2027-01-01 | En paralelo | T-463 | Lo estancado despierta al Director, la tercera corrida con error lo espera 10 minutos y su corrida usa una foto de git | vigente |
 | D-489 | 2027-01-01 | Frentes | T-474 | Una medida recibe la carpeta y el motor recién cuando puede arrancar, y a su turno nadie empieza otra orden | vigente |
+| D-490 | 2027-01-01 | Abrir | AB-I4 | «Quiero probar» se construye como en las maquetas, tras otra mirada del evaluador | vigente |
 
 ---
 
@@ -8778,3 +8779,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Las pruebas terminan en minutos y se pueden esperar; un motor puede seguir horas. Y lo que nadie usa se presta, con un tope para que la espera no sea eterna.
 
 **Consecuencias:** Precisa D-476 y D-486 para las medidas; sus topes no cambian y, sin `sola`, todo sigue igual. Mientras le toca, las pruebas de todos los proyectos pueden quedar paradas lo que tarde la que corre. A quien ya tenía la carpeta en la mano no se le quita: `correr` le dice que la suelte y pida la medida con `carpeta: true`. La regla vive en `leTocaMedir`, `apartarParaMedir` y `vuelveALaFila` (`core/encargos.ts`).
+
+## D-490 — «Quiero probar» se construye como en las maquetas, tras otra mirada del evaluador
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** Abrir
+- **Hito o paso:** AB-I4
+- **Estado:** vigente
+
+**Contexto:** Q-607: las reglas y las maquetas de un turno para el usuario (T-472, `modulos/abrir/turno-usuario.md`) esperaban su visto bueno.
+
+**Decisión:** El usuario eligió A, construirlo así, y sumó dos cosas: que en Scripts se vea cuándo se puede usar cada uno o en cuánto se libera, y que lo mismo se vea donde un pendiente cita un script, porque según lo que corre unos se bloquean y otros no. Pidió pasar la idea una vez más por el evaluador; va antes de construir.
+
+**Motivo:** Cubre los cuatro puntos del pedido y cada paso ya sirve solo; lo que sumó evita abrir la sección Scripts para saber si es buen momento.
+
+**Consecuencias:** Primero se repasan las reglas y las maquetas con lo que sumó, y las mira otra IA; después se construye AB-I4, y los demás pasos de a uno. AB-I8 va después de PR-I10, que cambia la misma tarjeta.
