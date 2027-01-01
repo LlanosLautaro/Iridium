@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Quiero probar: tu turno con la PC</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* El turno del usuario en el celular (T-472, modulos/abrir/turno-usuario.md): un renglón arriba de Proyectos, su pantalla «La PC», el
+     aviso de Android y la Bandeja con las pruebas separadas. Probar se hace en la PC: desde aquí se pide, se espera y se suelta. */
+  body.celulares { padding-bottom: 40px; }
+  .pc-linea { display: flex; align-items: center; gap: var(--esp-3); min-height: var(--alto-fila); padding: var(--esp-2) 0; border-bottom: 1px solid var(--borde-suave); text-decoration: none; color: inherit; }
+  .pc-linea .cuerpo-p { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .pc-linea .ic { color: var(--texto-3); }
+  .pc-linea.mio > .ic:first-child { color: var(--acento); }
+  .pc-linea.pide > .ic:first-child { color: var(--espera); }
+  .linea { font: var(--estilo-meta); color: var(--texto-3); }
+  .proyectos, .lista-q { display: flex; flex-direction: column; }
+  .proy { display: flex; gap: var(--esp-3); padding: var(--esp-3) 0; }
+  .proy + .proy, .q + .q { border-top: 1px solid var(--borde-suave); }
+  .proy .logo { width: 36px; height: 36px; border-radius: var(--radio-pildora); border: 1px solid var(--borde-fuerte); display: grid; place-items: center; color: var(--texto-2); flex: none; font: var(--estilo-rotulo); }
+  .proy .cuerpo-p { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .proy .nombre { font-weight: 600; }
+  .q { display: flex; flex-direction: column; gap: 2px; padding: var(--esp-3) 0; }
+  .q .linea { display: flex; gap: var(--esp-2); align-items: baseline; }
+  .grupo { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .grupo > p { margin: 0; font: var(--estilo-meta); color: var(--texto-2); }
+  .estado-pc { display: flex; flex-direction: column; gap: var(--esp-3); }
+  .estado-pc h2 { margin: 0; font: var(--estilo-documento); }
+  .estado-pc p { margin: 0; color: var(--texto-2); }
+  .corre { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .avance { height: 3px; border-radius: var(--radio-pildora); background: var(--borde-fuerte); overflow: hidden; }
+  .avance > span { display: block; height: 100%; background: var(--texto-2); }
+  /* El aviso lo dibuja Android: aquí se muestra qué dice. */
+  .bloqueo { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--esp-6); padding: var(--esp-7) var(--esp-3); }
+  .bloqueo .hora { font: var(--estilo-documento); color: var(--texto-2); }
+  .aviso-and { align-self: stretch; display: flex; flex-direction: column; gap: var(--esp-1); padding: var(--esp-4); background: var(--elevado); border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); }
+  .aviso-and p { margin: 0; color: var(--texto-2); }
+  .aviso-and .pie { display: flex; gap: var(--esp-2); margin: var(--esp-1) 0 calc(-1 * var(--esp-2)) calc(-1 * var(--esp-2)); }
+  .estados-maqueta { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center; gap: var(--esp-1); padding: var(--esp-1); border-top: 1px dashed var(--borde-control); background: var(--fondo); font: var(--estilo-meta); color: var(--texto-3); }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+<script src="../piezas.js"></script>
+<script>
+// Datos de muestra: #ocupada, #tuyo… elige el estado. No guarda nada ni habla con la PC.
+const CORRE = (falta, parte) => `<div class="corre"><span>Medir la fluidez del bosque</span><span class="linea">Beta · ${falta}</span>${parte ? `<div class="avance" role="progressbar" aria-valuenow="${parte}" aria-valuemax="100" aria-label="De lo que suele tardar"><span style="width:${parte}%"></span></div>` : ''}</div>`
+const E = {
+  libre: { n: 'Libre', t: 'La PC está libre', corto: 'Libre', p: '<p>Al pedirla se te guarda 10 min, hasta que abras algo en ella.</p>', pie: [['Quiero probar', 'tuyo', 'principal']], dice: 'La PC está libre ahora' },
+  ocupada: { n: 'Ocupada', t: 'La PC está ocupada', corto: 'Ocupada · faltan unos 20 min', p: `${CORRE('faltan unos 20 min', 47)}<p>Si la pides, vas primero: no empieza nada más hasta que termines.</p>`, pie: [['Quiero probar', 'esperando', 'principal']], dice: 'La PC se libera en unos 20 min' },
+  primera: { n: 'Sin estimación', t: 'La PC está ocupada', corto: 'Ocupada · no se sabe cuánto falta', p: `${CORRE('lleva 12 min')}<p>No se sabe cuánto falta: es la primera vez que corre.</p>`, pie: [['Quiero probar', 'esperando', 'principal']], dice: 'La PC está ocupada; no se sabe cuánto falta' },
+  esperando: { n: 'Esperando', t: 'Te toca en unos 20 min', corto: 'Te toca en unos 20 min', p: `${CORRE('faltan unos 20 min', 47)}<p>Hasta que termines no empieza nada más. Este celular te avisa.</p>`, pie: [['Dejar de esperar', 'ocupada', 'secundario']], dice: 'Te toca en unos 20 min' },
+  tuyo: { n: 'Tu turno', t: 'La PC es tuya', corto: 'Tu turno · 2 encargos esperan', mio: 'mio', p: '<p>Se te guarda 10 min hasta que abras algo en ella. 2 encargos esperan a que termines.</p>', pie: [['Soltar la PC', 'libre', 'secundario']], dice: 'La PC es tuya: se hacen en ella',
+    aviso: ['La PC es tuya', 'Terminó la medición de Beta. Tienes 3 pruebas de Alfa para hacer.', [['Soltar la PC', 'libre']]] },
+  olvidado: { n: 'Olvidado', t: '¿Sigues probando?', corto: '¿Sigues probando?', mio: 'pide', p: '<p>Hace 15 min que nadie toca la PC y 2 encargos esperan. Si no contestas en 10 min, se suelta. El juego no se cierra.</p>', pie: [['Soltar la PC', 'libre', 'secundario'], ['Sigo probando', 'tuyo', 'secundario']], dice: 'La PC es tuya: se hacen en ella',
+    aviso: ['¿Sigues probando?', '2 encargos esperan la PC. Si no contestas en 10 min, se suelta.', [['Sigo probando', 'tuyo'], ['Soltar la PC', 'libre']]] },
+}
+const boton = ([t, va, clase = 'sin-fondo']) => `<button type="button" class="boton ${clase}" data-va="${va}">${t}</button>`
+const abajo = (cual) => `<nav class="abajo-cel">${[['grilla', 'Proyectos'], ['bandeja', 'Bandeja'], ['ideas', 'Ideas']].map(([ic, n]) => `<a href="#"${n === cual ? ' class="elegida"' : ''}>${icono(ic)}${n}${n === 'Bandeja' ? '<span class="cuenta frena">2</span>' : ''}</a>`).join('')}</nav>`
+const celular = (que, cuerpo) => `<figure class="estado-cel"><div class="celular"><div class="sistema" aria-hidden="true"></div>${cuerpo}</div><figcaption>${que}</figcaption></figure>`
+const q = (n, p, frena, t) => `<div class="q"><span class="linea"><span>${p}</span><span class="cuenta">${n}</span><span>prueba</span>${frena ? '<span class="senal ambar">Frena</span>' : ''}</span><span>${t}</span></div>`
+const proy = (l, n, d, c) => `<div class="proy"><span class="logo">${l}</span><span class="cuerpo-p"><span class="nombre">${n}</span><span class="linea">${d}</span></span>${c ? `<span class="cuenta${c > 2 ? ' frena' : ''}">${c}</span>` : ''}</div>`
+
+function pintar() {
+  const k = location.hash.slice(1) in E ? location.hash.slice(1) : 'ocupada'
+  const e = E[k]
+  const proyectos = celular('Arriba de tus proyectos', `<header class="cab-cel"><h1>Proyectos</h1></header><div class="cuerpo-cel">
+    <a class="pc-linea ${e.mio ?? ''}" href="#${k}">${icono('seguir')}<span class="cuerpo-p"><span>La PC</span><span class="linea">${e.corto}</span></span>${icono('derecha')}</a>
+    <div class="proyectos">${proy('Al', 'Alfa', 'en desarrollo · juego', 6)}${proy('Be', 'Beta', 'en desarrollo · juego', 1)}${proy('Ga', 'Gamma', 'en uso · app')}${proy('De', 'Delta', 'en uso · espacio')}</div></div>${abajo('Proyectos')}`)
+  const aviso = e.aviso && celular('El aviso, con la app cerrada', `<div class="bloqueo"><span class="hora">11:42</span><div class="aviso-and"><span class="linea">Iridium · ahora</span><strong>${e.aviso[0]}</strong><p>${e.aviso[1]}</p><div class="pie">${e.aviso[2].map(boton).join('')}</div></div></div>`)
+  const pc = celular('Tu turno con la PC', `<header class="cab-cel"><a class="boton solo-icono volver" href="#${k}" aria-label="Volver">${icono('izquierda')}</a><h1 class="chico">La PC</h1></header>
+    <div class="cuerpo-cel"><section class="estado-pc"><h2>${e.t}</h2>${e.p}</section>
+    <section class="grupo"><h2 class="bloque-titulo">Pruebas con la PC libre <span class="cuenta frena">4</span></h2><div class="lista-q">${q('Q-84', 'Alfa', true, 'Camina por el bosque nuevo')}${q('Q-86', 'Alfa', false, 'Salta los troncos caídos')}${q('Q-89', 'Alfa', false, 'Mira la luz de la cueva en el motor')}${q('Q-31', 'Beta', false, 'Conduce la camioneta por el barro')}</div></section></div>
+    <div class="pie-cel">${e.pie.map(boton).join('')}</div>`)
+  // Primero lo que se puede hacer en este momento, como en la PC.
+  const primeroConPc = e.mio || k === 'libre'
+  const ya = `<section class="grupo"><h2 class="bloque-titulo">Pruebas que puedes hacer ya <span class="cuenta">2</span></h2><div class="lista-q">${q('Q-85', 'Alfa', false, 'Escucha los pasos en cada suelo')}${q('Q-87', 'Alfa', false, 'Recorre el mapa del mundo')}</div></section>`
+  const conPc = `<section class="grupo"><h2 class="bloque-titulo">Pruebas con la PC libre <span class="cuenta frena">4</span></h2><p>${e.dice}</p><div class="lista-q">${q('Q-84', 'Alfa', true, 'Camina por el bosque nuevo')}${q('Q-86', 'Alfa', false, 'Salta los troncos caídos')}${q('Q-89', 'Alfa', false, 'Mira la luz de la cueva en el motor')}${q('Q-31', 'Beta', false, 'Conduce la camioneta por el barro')}</div></section>`
+  const bandeja = celular('La Bandeja, con las pruebas separadas', `<header class="cab-cel"><h1>Bandeja</h1></header><div class="cuerpo-cel">
+    <div class="filtros filtros-cel"><button class="filtro elegido">Todos <span class="cuenta">7</span></button><button class="filtro">Alfa <span class="cuenta">6</span></button><button class="filtro">Beta <span class="cuenta">1</span></button></div>
+    <section class="grupo"><h2 class="bloque-titulo">Frenan <span class="cuenta frena">1</span></h2><div class="lista-q"><div class="q"><span class="linea"><span>Alfa</span><span class="cuenta">Q-90</span><span>decisión</span></span><span>¿El lobo ataca de día o solo de noche?</span></div></div></section>
+    ${primeroConPc ? conPc + ya : ya + conPc}</div>${abajo('Bandeja')}`)
+  for (const f of document.querySelectorAll('figure, .estados-maqueta')) f.remove()
+  document.body.insertAdjacentHTML('afterbegin', (aviso || proyectos) + pc + bandeja)
+  document.body.insertAdjacentHTML('beforeend', `<div class="estados-maqueta"><span>Solo en la maqueta, ver:</span>${Object.entries(E).map(([x, { n }]) => `<a class="boton sin-fondo chico${x === k ? ' secundario' : ''}" href="#${x}">${n}</a>`).join('')}</div>`)
+}
+document.addEventListener('click', (ev) => {
+  const va = ev.target.closest('[data-va]')
+  if (va) location.hash = va.dataset.va
+  else if (ev.target.closest('.abajo-cel a, .pc-linea, .volver')) ev.preventDefault()
+})
+addEventListener('hashchange', pintar)
+pintar()
+</script>
+</body>
+</html>

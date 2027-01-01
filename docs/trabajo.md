@@ -2551,7 +2551,7 @@ Dos fallas de `correr` que vio la IA de E-181, sin reproducir todavía: una orde
 
 ## T-472 — Un turno para el usuario, y cuándo probar
 Estado: en curso · Idea: pedido · Frente: Abrir · Fecha: 2027-01-01
-Evaluada el 2027-01-01: grande, del frente Abrir, con cambios en los turnos, el formato de los scripts, la Bandeja y el celular. Va por partes: primero las reglas y las maquetas, que pide ver el usuario antes de construir; después, la construcción.
+Evaluada el 2027-01-01: grande, del frente Abrir, con cambios en los turnos, el formato de los scripts, la Bandeja y el celular. Va por partes: primero las reglas y las maquetas, que pide ver el usuario antes de construir; después, la construcción. Las reglas y las maquetas quedaron el 2027-01-01 (`modulos/abrir/turno-usuario.md`); la construcción, en cinco pasos, espera Q-607.
 Recomendación: aprobar — sabrías cuándo probar sin arruinar una corrida de una hora, y la PC quedaría libre para ti cuando la pidas.
 El usuario pregunta cómo saber cuándo puede correr sus pruebas y scripts sin interrumpir el trabajo, y cómo pedir un turno para él. Hoy los turnos (carpeta, motor, pruebas pesadas) son solo de las IA: el usuario no puede ponerse en la fila, y el botón de un script no dice si es buen momento.
 
