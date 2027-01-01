@@ -1,7 +1,7 @@
 # Estado del módulo: Mapa
 
 **Tipo:** sección (la sección Mapa de cada proyecto, rehecha; T-71)
-**Última actualización:** 2026-11-19
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2.
 **Toca:** `src/renderer/secciones/proyecto/Mapa.tsx` · `src/main/core/mapa.ts`
 
@@ -21,6 +21,8 @@
 ## En qué estamos ahora
 UX aprobada (D-144) y diseño técnico cerrado (D-145). MA-I1: la ruta es parte del framework, con su lector y su control, y cada frente de Iridium tiene la suya. MA-I2 (probada en Q-203): el Mapa nuevo reemplazó entero al de antes. MA-I3 (probada en Q-204): el error de un frente que no se puede leer y el camino de los hitos antes de operación. **Módulo completo (2026-11-18):** la calidad está en la sección Calidad.
 
+Desde el 2027-01-01 cada marca dice quién trabaja de verdad (E-190, T-439 y T-440): una sola regla, en `src/compartido/estado-ia.ts`, para las pestañas, las tarjetas, el robot, Frentes, el chat y el celular.
+
 ## Ruta
 - [x] Pensar para qué sirve el Mapa
 - [x] Elegir la maqueta del camino por frente
@@ -38,8 +40,8 @@ UX aprobada (D-144) y diseño técnico cerrado (D-145). MA-I1: la ruta es parte 
 - [x] Ver el camino de los hitos en un proyecto antes de operación (MA-I3)
 - [x] Repasar cada historia contra sus pruebas y los casos límite
 - [x] Archivar los frentes sin nada por hacer, con «Archivados» para verlos
-- [ ] Que en la lista de Frentes los que esperan lleven su ícono (T-439, R-252, chico, sola)
-- [ ] Una marca distinta para la IA que trabaja, el programa que corre, la fila y lo que no empezó (T-440, D-479, mediano, sola)
+- [x] Que en la lista de Frentes los que esperan lleven su ícono (T-439, R-252)
+- [x] Una marca distinta para la IA que trabaja, el programa que corre, la fila y lo que no empezó (T-440, D-479)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -68,6 +70,11 @@ UX aprobada (D-144) y diseño técnico cerrado (D-145). MA-I1: la ruta es parte 
   7. En todos esos lugares, lo único que gira es la IA encendida. Sin ninguna trabajando y con fila, nada gira ni está en verde.
   8. Al darle el turno al primero de la fila, sale del botón y pasa a su pestaña; los demás suben un lugar.
   9. En el celular, los que están en la fila o corren un programa no cuentan como trabajando.
+- **Hecho:** `src/compartido/estado-ia.ts` decide cómo está cada IA (trabaja, corre un programa, en la fila, espera o frenada) y con qué palabras se dice; `MarcaIA.tsx` la dibuja. Lo usan `Marco.tsx`, `Trabajando.tsx`, `PestanasChat.tsx`, `Mapa.tsx`, `Ahora.tsx`, `Conversacion.tsx`, la tarjeta y el celular. Quién espera cada turno y su lugar salen de `core/ahora.ts`, con el orden en que de verdad se reparten: la carpeta y las pruebas tienen una fila por proyecto, y el motor, una sola (D-486).
+- **A propósito:** Ahora muestra encargos. La IA de un frente abierto a mano, sin encargo, lleva su ruedita en la lista de al lado y no tiene renglón en Ahora.
+- **No entró** (depende de T-441): mover la fila y «Empezar ya» desde Ahora, que están en la maqueta.
+- **Pruebas:** `tests/t373-quienes-trabajan.test.ts`, `tests/pa22-ahora.test.ts`, `tests/interfaz/r195-pestana-copias.test.ts` y, con la app abierta, `tests/e2e/t440-marcas.spec.ts`, `t391-espera-programa` y `t373-trabajando`.
+- **Comprobado:** `evidencia/T-440.md`, por un evaluador aparte.
 
 ### En operación — 2026-11-18 — Los frentes archivados (R-91, D-152)
 - **Hecho:** `Mapa.tsx`: un frente en uso sin nada que venga en su ruta ni trabajo aprobado sin lugar sale de la barra; el interruptor «Archivados» (la pieza Campo, en la Cabecera, con su cuenta y solo si hay alguno) los muestra después de los activos, en gris (`.barra-frentes .archivado`). Se recuerda en la vista del proyecto (`mapaArchivados`). Si todos están archivados y no hay nada por empezar, una línea gris lo dice.
