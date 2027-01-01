@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (con el hito 9, `09-lanzamiento.md`; portón aprobado en Q-111) | este archivo |
 
 ## En qué estamos ahora
-Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108) y la prueba intermitente de Electron era un caso real, arreglado (Defecto 7: con la PC ocupada un comentario podía salir sin archivo ni línea). Lanzado con el hito 9 (Q-111, 2026-11-02): el módulo está en uso y sigue con la operación del proyecto (hito 10). 2026-11-05: tercer estado «anotado» para lo que queda en un plan sin hacer (R-9, D-088). 2026-11-20: la línea «Página» se guarda corta, sin las carpetas de la PC (T-34, D-082); los comentarios viejos de este repo, pasados. 2026-12-09: F8 en las apps Tauri 2 (D-320), probado por el usuario en una app suya (Q-469): todo anduvo. 2026-12-22: un comentario ya no guarda los nombres de tus otros proyectos ni la carpeta de proyectos en lo que copia de la pantalla (T-301, D-381); los 17 de este repo, limpiados. 2027-01-01: Iridium ya no se llena de memoria con varios frentes a la vez (T-455, `evidencia/T-455.md`): con cinco, lo que queda en uso bajó de más de 600 MB a unos 96. No se pudo probar que los cierres del 27 y del 31 fueran por esto, aunque el error y las cifras coinciden; si vuelve a pasar, lo dice el registro del día («Memoria alta»).
+Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108) y la prueba intermitente de Electron era un caso real, arreglado (Defecto 7: con la PC ocupada un comentario podía salir sin archivo ni línea). Lanzado con el hito 9 (Q-111, 2026-11-02): el módulo está en uso y sigue con la operación del proyecto (hito 10). 2026-11-05: tercer estado «anotado» para lo que queda en un plan sin hacer (R-9, D-088). 2026-11-20: la línea «Página» se guarda corta, sin las carpetas de la PC (T-34, D-082); los comentarios viejos de este repo, pasados. 2026-12-09: F8 en las apps Tauri 2 (D-320), probado por el usuario en una app suya (Q-469): todo anduvo. 2026-12-22: un comentario ya no guarda los nombres de tus otros proyectos ni la carpeta de proyectos en lo que copia de la pantalla (T-301, D-381); los 17 de este repo, limpiados. 2027-01-01: Iridium ya no se llena de memoria con varios frentes a la vez (T-455, `evidencia/T-455.md`): con cinco, lo que queda en uso bajó de más de 600 MB a unos 96. No se pudo probar que los cierres del 27 y del 31 fueran por esto, aunque el error y las cifras coinciden; si vuelve a pasar, lo dice el registro del día («Memoria alta»). 2027-01-01: con varias IA trabajando, la ventana ya no vuelve a pedir lo mismo con cada renglón (T-457, `evidencia/T-457.md`).
 
 ## Ruta
 - [x] Comentar la app con F8 y recibirlo en Iridium
@@ -29,6 +29,7 @@ Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108)
 - [x] Que un comentario no guarde nombres de tus otros proyectos, y limpiar los que ya están (T-301, D-381)
 - [x] Que Iridium no se cierre solo por falta de memoria (T-455)
 - [x] La prueba de conversaciones que fallaba siempre (T-465, E-212)
+- [x] Que la ventana no pida de más con varias IA trabajando (T-457, E-208)
 - [ ] F8 en juegos y programas sin página web (T-346, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -84,6 +85,8 @@ Criterios, escritos antes de arreglar (2027-01-01):
 4. Un cambio real (una IA que empieza o termina, un encargo nuevo, un documento que cambia el nombre de un frente) se ve sin tocar nada, tan rápido como antes.
 5. Una prueba automática falla si vuelven a pedirse de más, y otra muestra que un cambio real llega a la pantalla.
 6. Las marcas, las pestañas y Frentes se ven igual que antes.
+
+**Resultado (2027-01-01):** los seis, comprobados por otra IA. La conversación, las pestañas y Frentes comparten una lectura por proyecto (`lectura.ts`), e Iridium avisa de las copias y de los encargos solo si cambió lo que se muestra (`puente.ts`). Con cinco IA escribiendo, de unos 9.600 pedidos por minuto a ninguno fuera del reloj de 30 segundos. Salvedad: el nombre nuevo de un frente tarda unos 0,3 s en verse; con las cinco escribiendo sin parar antes tardaba 0,1, y sin nadie escribiendo no llegaba a la pestaña. De paso aparecieron tres pruebas de ventana que ya fallaban (T-471). Informe: `evidencia/T-457.md`.
 
 ## Próximo paso
 Lo que sigue en la Ruta: F8 en juegos y programas sin página web (T-346).

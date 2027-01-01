@@ -2475,7 +2475,8 @@ El usuario pidió el informe desde el celular y el botón «Pedir informe» del 
 Estado: nueva · Idea: usuario · Fecha: 2026-12-31
 
 ## T-457 — La ventana pide las copias con cada renglón
-Estado: pendiente · Fecha: 2026-12-31 · Origen: T-455 · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2027-01-01 · Origen: T-455 · Tamaño: mediano, sola
+Hecho el 2027-01-01: con varias IA trabajando, la ventana ya no vuelve a pedir lo mismo con cada renglón que escriben. Con cinco a la vez hacía unos 9.600 pedidos por minuto de los encargos, las copias y los chats terminados; ahora solo relee los encargos cada 30 segundos y cuando algo cambia de verdad. Los cambios se ven tan rápido como antes y, si un documento cambia el nombre de un frente, su pestaña se entera sola (`evidencia/T-457.md`).
 Con cada renglón de cada IA en paralelo, Iridium avisa y cada parte de la ventana que muestra los frentes vuelve a pedir las copias y los chats terminados (`useParalelo` en `Paralelo.tsx`, `alCambio` en `puente.ts`). T-455 hizo que esos pedidos compartan la lectura y ya no llenan la memoria; falta que no se pidan de más: avisar solo si cambió lo que se muestra y que la ventana junte los suyos.
 
 ## T-458 — Que JavaScript limpie antes del techo
