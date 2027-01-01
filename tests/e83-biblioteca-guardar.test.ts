@@ -24,6 +24,7 @@ import { responderMensaje } from '../src/main/core/mcp-iridium'
 import type { Privado } from '../src/main/core/repaso'
 import { CarpetaBiblioteca } from '../src/main/infra/biblioteca'
 import { CandadoTomado, conCandado } from '../src/main/infra/candado'
+import { tardaMenosDe } from './preparar/velocidad'
 
 const entrada = (titulo: string, o: { resumen?: string; fuente?: string; cuerpo?: string } = {}) =>
   [
@@ -469,7 +470,8 @@ describe('dos Iridium sobre la misma carpeta', () => {
       expect(quedo).toMatch(new RegExp(`^Corte ${i} \\d+\\n$`))
       vivo.mandar({ ruta, texto: `Vivo ${i}.\n`, huella: huellaDe(quedo) })
       expect((await vivo.leer()).tipo).toBe('ok')
-      expect(Date.now() - desde).toBeLessThan(5000)
+      // El del muerto se suelta solo: si quedara tomado, esperar 30 s y fallar lo dirían las líneas de arriba.
+      tardaMenosDe(Date.now() - desde, 5000)
     }
     // `temporal` es donde se escribe: queda, vacía.
     const interna = (await foto()) as Record<string, string>

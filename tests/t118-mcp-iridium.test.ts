@@ -1,5 +1,5 @@
 // El conector de Iridium (T-118): lo que responde (`core/mcp-iridium.ts`), el servidor con su llave
-// (`infra/mcp-iridium.ts`), lo que lee de la biblioteca real y cómo entra en las conversaciones de Claude y de Codex.
+// (`infra/mcp-iridium.ts`), lo que lee de una biblioteca de muestra y cómo entra en las conversaciones de Claude y de Codex.
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -20,7 +20,7 @@ import { type ServidorMcp, servirMcp } from '../src/main/infra/mcp-iridium'
 import { conectorDeCodex, configDeSesion } from '../src/main/motor/codex'
 import { capacidadesDe, conectoresDeSesion } from '../src/main/motor/sdk'
 
-const BIBLIOTECA = join(process.cwd(), 'recursos', 'biblioteca')
+const BIBLIOTECA = join(process.cwd(), 'tests', 'muestras', 'biblioteca')
 
 const SIN_ANOTAR = { numerar: async () => 'Q-1', frenteDeCopia: async () => null }
 
@@ -46,7 +46,7 @@ const llamar = async (name: string, args: Record<string, unknown> = {}, c = ctx(
   }
 
 describe('la biblioteca para la IA', () => {
-  it('lee las entradas reales, con lo que dice de cada una el índice y su texto', async () => {
+  it('lee las entradas, con lo que dice de cada una el índice y su texto', async () => {
     const entradas = (await leerBibliotecaParaIa(BIBLIOTECA)) ?? []
     const rutas = entradas.map((e) => e.ruta)
     expect(rutas).toContain('recetas/pruebas-sin-ventanas.md')

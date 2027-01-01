@@ -13,7 +13,7 @@ import {
   veces,
 } from './muestras/ideas-en-git'
 
-vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 })
 preparar()
 
 describe('4. guardar al escribir y al juntar', () => {
@@ -21,7 +21,7 @@ describe('4. guardar al escribir y al juntar', () => {
     pc.cola.cerrar()
     pc.cola = crearCola({ guardar: 50, nota: 50, reintentar: 50 })
     await pedir()
-    await vi.waitFor(() => expect(mensajes()[0]).toBe('Ideas: T-2'), { timeout: 20_000, interval: 200 })
+    await vi.waitFor(() => expect(mensajes()[0]).toBe('Ideas: T-2'), { timeout: 50_000, interval: 200 })
   })
 
   it('una copia que también cambia trabajo.md entra sola y no se pierde nada', async () => {

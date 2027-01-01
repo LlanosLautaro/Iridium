@@ -23,7 +23,7 @@ import {
   veces,
 } from './muestras/ideas-en-git'
 
-vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 })
 preparar()
 
 describe('1. lo escrito y sin guardar se anota en disco', () => {

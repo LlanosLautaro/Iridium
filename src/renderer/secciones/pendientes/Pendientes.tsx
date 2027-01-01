@@ -10,7 +10,7 @@ import {
   PROYECTOS_CON_FILTRO,
   type TarjetaProyecto,
 } from '../../../compartido/puente'
-import { usarEstado } from '../../estado'
+import { tarjetaDe, usarEstado } from '../../estado'
 import { usarDemo } from '../../marco/demo/estadoDemo'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Cuenta } from '../../ui/Cuenta'
@@ -46,23 +46,35 @@ function Siluetas() {
 const numero = (x: PendienteVista) => Number(/\d+/.exec(x.codigo)?.[0] ?? 0)
 const masNuevaPrimero = (a: PendienteVista, b: PendienteVista) => numero(b) - numero(a)
 
+/** La lectura en marcha de cada proyecto y para qué tarjeta se pidió: la Bandeja y Frentes la comparten (T-420). */
+const leyendo = new Map<string, TarjetaProyecto | null>()
+
+function leerPendientes(ruta: string, tarjeta: TarjetaProyecto | null): void {
+  if (leyendo.has(ruta) && leyendo.get(ruta) === tarjeta) return
+  leyendo.set(ruta, tarjeta)
+  // Si mientras tanto se pidió otra, vale la otra.
+  const esta = () => leyendo.get(ruta) === tarjeta
+  void window.iridium
+    .pendientes(ruta)
+    .then((x) => {
+      if (esta()) usarEstado.getState().ponerPendientes(x)
+    })
+    .finally(() => {
+      if (esta()) leyendo.delete(ruta)
+    })
+}
+
 /**
- * Lee los pendientes de un proyecto y los vuelve a leer cada vez que cambia la lista: la vigilancia avisa cuando
- * cambia un `estado.md` o una respuesta. Los usan la Bandeja y Frentes (R-105).
+ * Lee los pendientes de un proyecto y los vuelve a leer cuando cambia su tarjeta: la vigilancia la manda de nuevo cuando
+ * cambia algo de su `docs/` (trae la hora de lo último escrito). Lo de otros proyectos no la cambia (T-420). Los usan la
+ * Bandeja y Frentes (R-105).
  */
 export function useLeerPendientes(ruta: string): void {
-  const lista = usarEstado((s) => s.lista)
-  const ponerPendientes = usarEstado((s) => s.ponerPendientes)
+  const hayLista = usarEstado((s) => s.lista !== null)
+  const tarjeta = usarEstado((s) => tarjetaDe(s.lista, ruta))
   useEffect(() => {
-    if (!lista) return
-    let vigente = true
-    void window.iridium.pendientes(ruta).then((x) => {
-      if (vigente) ponerPendientes(x)
-    })
-    return () => {
-      vigente = false
-    }
-  }, [ruta, lista, ponerPendientes])
+    if (hayLista) leerPendientes(ruta, tarjeta)
+  }, [ruta, hayLista, tarjeta])
 }
 
 /** Los pendientes de un proyecto en los grupos de W-5; también dentro del proyecto (D-043). */

@@ -26,6 +26,7 @@ import { ArchivoSesiones } from '../src/main/infra/sesiones'
 import { AdjuntoPedido, Pedido } from '../src/main/ipc/esquemas'
 import { crearMotorFalso, type Motor } from '../src/main/motor/motor'
 import { contenidoDe, fotosDe, textoDeUsuario } from '../src/main/motor/sdk'
+import { tardaMenosDe } from './preparar/velocidad'
 
 /** Lo justo de cada formato para que se reconozca y se lea su tamaño (el resto, relleno). */
 function png(ancho: number, alto: number, relleno = 16): Buffer {
@@ -192,7 +193,7 @@ describe('los casos raros del texto pegado (paso 8)', () => {
     const m = mensajeConAdjuntos({ pegados, archivos: [] }, 'fin')
     const t = performance.now()
     const leido = leerAdjuntos(m)
-    expect(performance.now() - t).toBeLessThan(200)
+    tardaMenosDe(performance.now() - t, 200)
     expect(leido.pegados).toHaveLength(MAX_ADJUNTOS)
     expect(leido.texto).toBe('fin')
   })

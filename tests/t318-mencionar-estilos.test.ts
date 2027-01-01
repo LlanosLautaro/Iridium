@@ -14,9 +14,9 @@ import {
 } from '../src/compartido/citas'
 
 const deCarpeta = (carpeta: string): MuestraCatalogo[] =>
-  readdirSync(join(__dirname, '..', 'recursos/biblioteca', carpeta)).flatMap((f) => {
+  readdirSync(join(__dirname, 'muestras', 'biblioteca', carpeta)).flatMap((f) => {
     const ruta = `${carpeta}/${f}`
-    const m = muestraDeArchivo(ruta, readFileSync(join(__dirname, '..', 'recursos/biblioteca', ruta), 'utf8'))
+    const m = muestraDeArchivo(ruta, readFileSync(join(__dirname, 'muestras', 'biblioteca', ruta), 'utf8'))
     return m ? [m] : []
   })
 const ESTILOS = { ruta: 'diseno/estilos.md', titulo: 'Estilos para empezar una dirección' }
@@ -37,7 +37,7 @@ describe('citaMuestra', () => {
     expect(c.texto).toContain('referencia a mano')
   })
 
-  it('ninguna, de las de verdad, pide ni ordena usarla', () => {
+  it('ninguna pide ni ordena usarla', () => {
     expect(todas).toHaveLength(10)
     for (const m of todas) {
       // La frase propia de cada una es descripción de su catálogo; lo que escribe Iridium es el resto.

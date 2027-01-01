@@ -1,0 +1,95 @@
+{
+ "parte": "disco",
+ "fecha": "2026-12-31T17:28:54.156Z",
+ "proyectos": 40,
+ "quieta15s": {
+  "dibujos": {
+   "veces": 6,
+   "componentes": 84,
+   "mas": [
+    "Icono 38",
+    "BotonActividad 22",
+    "Archivos 4",
+    "Cabecera 4",
+    "Lupa 4",
+    "Cuerpo 4"
+   ]
+  },
+  "pedidos": {
+   "n": 6,
+   "kb": 2,
+   "mas": [
+    "git:proyecto ×6 2 KB 4897 ms"
+   ]
+  },
+  "avisos": {
+   "n": 0,
+   "kb": 0,
+   "mas": []
+  }
+ },
+ "esteCambia5": {
+  "dibujos": {
+   "veces": 50,
+   "componentes": 7496,
+   "mas": [
+    "Icono 2517",
+    "Miniatura 864",
+    "IconoIdea 530",
+    "SenalComentada 530",
+    "SenalRecomendada 530",
+    "Senal$1 530"
+   ]
+  },
+  "pedidos": {
+   "n": 44,
+   "kb": 2770,
+   "mas": [
+    "proyecto:ideas ×5 961 KB 443 ms",
+    "proyecto:mapa ×5 730 KB 2996 ms",
+    "pendientes:proyecto ×10 659 KB 698 ms",
+    "pendientes:documento ×5 342 KB 497 ms",
+    "docs:lista ×5 73 KB 494 ms"
+   ]
+  },
+  "avisos": {
+   "n": 10,
+   "kb": 242,
+   "mas": [
+    "proyectos:cambiaron ×5 241 KB 0 ms",
+    "docs:cambiaron ×5 0 KB 0 ms"
+   ]
+  }
+ },
+ "otroCambia5": {
+  "dibujos": {
+   "veces": 20,
+   "componentes": 5217,
+   "mas": [
+    "Icono 1690",
+    "Miniatura 720",
+    "CampoCrece 315",
+    "IconoIdea 265",
+    "SenalComentada 265",
+    "SenalRecomendada 265"
+   ]
+  },
+  "pedidos": {
+   "n": 14,
+   "kb": 661,
+   "mas": [
+    "pendientes:proyecto ×10 659 KB 575 ms",
+    "git:proyecto ×4 2 KB 2784 ms"
+   ]
+  },
+  "avisos": {
+   "n": 11,
+   "kb": 243,
+   "mas": [
+    "proyectos:cambiaron ×5 241 KB 0 ms",
+    "arranque:cambio ×1 1 KB 0 ms",
+    "docs:cambiaron ×5 0 KB 0 ms"
+   ]
+  }
+ }
+}

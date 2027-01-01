@@ -4,7 +4,7 @@
 // el contexto y lo que cita van plegados en «Mostrar detalles» (Q-62), lo citado en una línea por cita; lo que se mira
 // (maquetas, diagramas y sitios), a la vista debajo (T-222, `Citado.tsx`). Lo escrito se guarda solo (R-3), sin «Guardar a medias» (T-58). Las respondidas sin procesar muestran lo
 // elegido y se pueden corregir hasta que la IA las procesa.
-import { type ClipboardEvent, type MouseEvent, useId, useRef, useState } from 'react'
+import { type ClipboardEvent, type MouseEvent, memo, useId, useRef, useState } from 'react'
 import { citaPregunta } from '../../../compartido/citas'
 import {
   type CitaVista,
@@ -359,6 +359,8 @@ function queHay(p: PendienteVista): string {
   return partes.join(' y ')
 }
 
+const motivoDe = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
 type Envio =
   | { tipo: 'quieto' }
   | { tipo: 'guardando' }
@@ -388,7 +390,8 @@ function usePlegada(ruta: string, codigo: string): [boolean, (plegar: boolean) =
   return [plegada, cambiar]
 }
 
-export function Pendiente({
+/** Memorizada (T-420): se vuelve a dibujar solo si cambió su pregunta, no con cada lectura de la Bandeja. */
+export const Pendiente = memo(function Pendiente({
   ruta,
   p,
   abrirDoc,
@@ -466,7 +469,7 @@ export function Pendiente({
         })
         const r = await window.iridium
           .pegarImagenRespuesta(ruta, p.codigo, a.type, base64)
-          .catch((err: unknown) => ({ tipo: 'error' as const, mensaje: String(err) }))
+          .catch((err: unknown) => ({ tipo: 'error' as const, mensaje: motivoDe(err) }))
         if (r.tipo === 'error') {
           setEnvio({ tipo: 'aviso', mensaje: `No se pegó la imagen: ${r.mensaje}.` })
           continue
@@ -488,7 +491,7 @@ export function Pendiente({
     enviando.add(claveBorrador(ruta, p.codigo))
     const r = await window.iridium
       .responder(ruta, { codigo: p.codigo, borrador: b, huella: p.huella, forzar, provisional })
-      .catch((e: unknown) => ({ tipo: 'error' as const, mensaje: String(e) }))
+      .catch((e: unknown) => ({ tipo: 'error' as const, mensaje: motivoDe(e) }))
     enviando.delete(claveBorrador(ruta, p.codigo))
     switch (r.tipo) {
       case 'guardado':
@@ -829,4 +832,4 @@ export function Pendiente({
       )}
     </article>
   )
-}
+})

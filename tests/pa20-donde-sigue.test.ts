@@ -3,13 +3,14 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { CambioConversacion, Entrada } from '../src/compartido/puente'
 import { Conversaciones } from '../src/main/app/conversacion'
 import { dondeSigue, loHablado, MENSAJE_RESUMIR, textoDelRelevo } from '../src/main/core/relevo'
 import { AVISO_DETENIDA, conNovedades } from '../src/main/core/sesiones'
 import { ArchivoSesiones } from '../src/main/infra/sesiones'
 import { crearMotorFalso, type Motor, type OpcionesFalso } from '../src/main/motor/motor'
+import { quieta } from './ayuda-conversaciones'
 
 const MIN = 60_000
 const T = 1_000 * MIN
@@ -119,18 +120,9 @@ describe('en la conversación', () => {
       ahora: () => Date.now() + ahora,
     })
   let contado = 0
-  const quieta = async (c: Conversaciones) => {
-    const fin = Date.now() + 3000
-    // Lo que se guarda al terminar va detrás.
-    while (c.ocupadaEn(alfa)) {
-      if (Date.now() > fin) throw new Error('No terminó')
-      await new Promise((r) => setTimeout(r, 5))
-    }
-    await new Promise((r) => setTimeout(r, 40))
-  }
   const hablar = async (c: Conversaciones, texto: string, despierta = false) => {
     expect(await c.seguir(alfa, { texto }, despierta ? { despierta: true } : {})).toBe(true)
-    await quieta(c)
+    await quieta(c, alfa)
   }
   const forma = (es: readonly Entrada[]) =>
     es.flatMap((e) =>
@@ -209,7 +201,7 @@ describe('en la conversación', () => {
     contado = 0
     await c.seguir(alfa, { texto: DESPIERTA }, { despierta: true })
     await c.seguir(alfa, { texto: 'Espera' })
-    await quieta(c)
+    await quieta(c, alfa)
     expect((await enviados(motor, id)).filter((t) => t.includes('Iridium te despierta'))).toEqual([])
     expect(contado).toBe(1)
 
@@ -219,7 +211,7 @@ describe('en la conversación', () => {
     contado = 0
     await d.seguir(alfa, { texto: DESPIERTA }, { despierta: true })
     await d.detener(alfa)
-    await quieta(d)
+    await quieta(d, alfa)
     expect(contado).toBe(0)
     expect((await enviados(otro, d.idDe(alfa) as string)).at(-1)).toBe(MENSAJE_RESUMIR)
   })
@@ -229,10 +221,8 @@ describe('en la conversación', () => {
     const c = armar(motor)
     await hablar(c, 'Haz la plaza y falla')
     const id = c.idDe(alfa) as string
-    // La otra lo lee del disco: con la PC cargada, guardarlo tarda.
-    await vi.waitFor(async () =>
-      expect((await new ArchivoSesiones(join(raiz, 'sesiones.json')).de(id))?.ultimoEstado).toBe('error'),
-    )
+    // La otra lo lee del disco.
+    expect((await new ArchivoSesiones(join(raiz, 'sesiones.json')).de(id))?.ultimoEstado).toBe('error')
     ahora = 60 * MIN
     const otra = armar(motor)
     await hablar(otra, DESPIERTA, true)

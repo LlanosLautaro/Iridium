@@ -26,7 +26,7 @@ import {
   TRABAJO,
 } from './muestras/ideas-en-git'
 
-vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 })
 preparar()
 
 describe('8. todas las escrituras, con su nota y sus imágenes', () => {

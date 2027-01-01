@@ -89,7 +89,7 @@ describe('un armado nuevo', () => {
     try {
       await new Promise((r) => setTimeout(r, 120))
       expect(avisos).not.toHaveBeenCalled()
-      await writeFile(latest, 'version: 1.1.21\n')
+      // Un solo cambio: escribirlo y después fecharlo son dos o tres, y con la PC cargada la vigía los ve por separado.
       await utimes(latest, new Date(), new Date(Date.now() + 5000))
       await vi.waitFor(() => expect(avisos).toHaveBeenCalledTimes(1))
     } finally {

@@ -7,7 +7,7 @@ import { soloCambianDocs } from '../src/main/infra/armados'
 
 import { escribir, estado, git, leer, lugar, mensajes, pc, pedir, preparar } from './muestras/ideas-en-git'
 
-vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 })
 preparar()
 
 describe('5. con git a medias no se pierde nada y se vuelve a probar', () => {

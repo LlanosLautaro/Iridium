@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   abiertoDe,
   alAbrir,
+  anotarReservas,
   type Borrador,
   cambiar,
   cancelar,
@@ -323,6 +324,68 @@ describe('los turnos', () => {
     const sinDisco = situacion({ trabados: new Map([['E-1', 'No hay lugar en el disco']]) })
     expect(da(queToca(d, sinDisco))).toEqual([])
     expect(queEspera(d, 'E-1', sinDisco)).toBe('No hay lugar en el disco')
+  })
+
+  /** E-1 pide la carpeta y las pruebas; detrás, E-2 pide solo las pruebas (T-438). */
+  const conPruebas = () => {
+    const d = bien(pedir(dos(), de('E-1'), ['carpeta', 'pruebas'], 20, 'uno.bat'))
+    return bien(pedir(d, de('E-2'), ['pruebas'], 21, 'dos.bat'))
+  }
+  const quienes = (pasos: Paso[]) =>
+    pasos.flatMap((p) => (p.que === 'dar' || p.que === 'lanzar' ? [p.quien.encargo] : []))
+
+  it('lo apartado para quien se le prepara la carpeta no se da a otro, y se ve quién lo tiene (T-438)', () => {
+    const d = conPruebas()
+    expect(quienes(queToca(d, situacion()))).toEqual(['E-1'])
+    const preparando = situacion({
+      dandose: [ALFA],
+      ocupadas: [{ proyecto: ALFA, por: 'se está preparando' }],
+      apartados: [{ que: 'pruebas', ...de('E-1') }],
+    })
+    expect(quienes(queToca(d, preparando))).toEqual([])
+    expect(queEspera(d, 'E-1', preparando)).toBe('Espera la carpeta: se está preparando')
+    expect(queEspera(d, 'E-2', preparando)).toBe('Espera las pruebas: las tiene «Lo de armas»')
+  })
+
+  it('a quien espera algo corto se le guarda el lugar, con tope; a quien espera algo largo, no (T-438)', () => {
+    const d = conPruebas()
+    const responde = situacion({ chatRespondiendo: [ALFA] })
+    const sincroniza = situacion({ ocupadas: [{ proyecto: ALFA, por: 'se está sincronizando' }] })
+    const suya = situacion({ respondiendo: new Set(['E-1']) })
+    for (const s of [responde, sincroniza, suya]) {
+      expect(quienes(queToca(d, s))).toEqual([])
+      expect(quienes(queToca(d, { ...s, sinReserva: new Set(['E-1']) }))).toEqual(['E-2'])
+      // Además espera algo largo: no se le guarda nada.
+      for (const largo of [{ hayUso: false }, { trabados: new Map([['E-1', 'No hay lugar']]) }])
+        expect(anotarReservas(new Map(), d, { ...s, ...largo }, 100).size).toBe(0)
+      expect(quienes(queToca(d, { ...s, trabados: new Map([['E-1', 'No hay lugar']]) }))).toEqual(['E-2'])
+    }
+    // Se prepara la carpeta de otro, que después la tiene: es largo.
+    const otro = situacion({ dandose: [ALFA], ocupadas: [{ proyecto: ALFA, por: 'se está preparando' }] })
+    expect(quienes(queToca(d, otro))).toEqual(['E-2'])
+    const tomada = conCarpeta(
+      arrancar(cola(borrador('armas'), borrador('clima'), borrador('mapa')), 'E-1', 'E-2', 'E-3'),
+      de('E-3'),
+    )
+    let t = bien(pedir(tomada, de('E-1'), ['carpeta', 'pruebas'], 30, 'uno.bat'))
+    t = bien(pedir(t, de('E-2'), ['pruebas'], 31, 'dos.bat'))
+    expect(quienes(queToca(t, responde))).toEqual(['E-2'])
+  })
+
+  it('el tope corre mientras dure lo que espera, y vuelve a empezar la próxima vez (T-438)', () => {
+    const d = conPruebas()
+    const responde = situacion({ chatRespondiendo: [ALFA] })
+    const una = anotarReservas(new Map(), d, responde, 100)
+    expect([...una]).toEqual([['E-1', 100]])
+    const vencida = { ...responde, sinReserva: new Set(['E-1']) }
+    expect([...anotarReservas(una, d, vencida, 900)]).toEqual([['E-1', 100]])
+    expect(anotarReservas(una, d, situacion(), 950).size).toBe(0)
+  })
+
+  it('lo guardado para uno del proyecto no le frena el motor a su chat (T-438)', () => {
+    let d = bien(pedir(dos(), de('E-1'), ['carpeta', 'motor'], 20))
+    d = bien(pedir(d, CHAT, ['carpeta', 'motor'], 21))
+    expect(da(queToca(d, situacion({ chatRespondiendo: [ALFA] })))).toEqual(['chat'])
   })
 
   it('un motor tuyo abierto frena el motor, y la carpeta solo si se pisan', () => {

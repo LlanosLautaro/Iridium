@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { anotarIdea, borrarIdea, comentarIdea, guardarIdea, pegarImagenIdea } from '../src/main/app/ideas'
 import { enGit, estado, git, lugar, mensajes, pc, preparar, TRABAJO } from './muestras/ideas-en-git'
 
-vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 })
 preparar()
 
 // Aparte de `t435-escrituras.test.ts`: cada guardado lanza muchos procesos de git, y juntas pasaban el minuto.

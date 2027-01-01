@@ -337,9 +337,18 @@ describe('Publicar sola en la app armada', () => {
   it('el armado deja la regla de publicar como está escrita', async () => {
     const salida = await temporal()
     const raiz = join(import.meta.dirname, '..')
+    // Con la configuración de verdad, pero solo el proceso principal: la ventana, que es casi todo el armado, no la trae.
     execFileSync(
       process.execPath,
-      [join(raiz, 'node_modules', 'electron-vite', 'bin', 'electron-vite.js'), 'build', '--outDir', salida],
+      [
+        '--input-type=module',
+        '-e',
+        `import { resolveConfig } from 'electron-vite'
+         import { build } from 'vite'
+         const { config } = await resolveConfig({ build: { outDir: process.argv[1] } }, 'build', 'production')
+         await build(config.main)`,
+        salida,
+      ],
       { cwd: raiz, stdio: 'ignore', windowsHide: true },
     )
     const principal = await readFile(join(salida, 'main', 'index.js'), 'utf8')

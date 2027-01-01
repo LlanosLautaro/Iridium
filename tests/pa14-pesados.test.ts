@@ -21,6 +21,7 @@ import {
   revisarEntrega,
   traer,
 } from '../src/main/infra/pesados'
+import { repoModelo } from './preparar/repo-modelo'
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
 
@@ -64,20 +65,23 @@ async function dar(q: Entrega) {
 const sobras = async (carpeta: string) =>
   (await readdir(carpeta, { recursive: true })).filter((n) => n.includes('a-medias'))
 
+const muestra = repoModelo(async (en) => {
+  git(en, 'init', '-q', '-b', 'dev')
+  git(en, 'config', 'user.name', 'Prueba')
+  git(en, 'config', 'user.email', 'prueba@ejemplo.com')
+  git(en, 'config', 'core.autocrlf', 'false')
+  await escribir(en, '.gitignore', 'Contenido/\nSaved/\nIntermediate/\n')
+  await escribir(en, 'Juego.uproject', '{}')
+  await escribir(en, 'codigo/arma.cpp', 'v1')
+  git(en, 'add', '-A')
+  git(en, 'commit', '-qm', 'inicio')
+})
+
 beforeEach(async () => {
   raiz = await mkdtemp(join(tmpdir(), 'iridium-pa14-'))
   alfa = join(raiz, 'Alfa')
   datos = join(raiz, 'datos')
-  await mkdir(alfa)
-  git(alfa, 'init', '-q', '-b', 'dev')
-  git(alfa, 'config', 'user.name', 'Prueba')
-  git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
-  git(alfa, 'config', 'core.autocrlf', 'false')
-  await escribir(alfa, '.gitignore', 'Contenido/\nSaved/\nIntermediate/\n')
-  await escribir(alfa, 'Juego.uproject', '{}')
-  await escribir(alfa, 'codigo/arma.cpp', 'v1')
-  git(alfa, 'add', '-A')
-  git(alfa, 'commit', '-qm', 'inicio')
+  await muestra(alfa)
   await escribir(alfa, ARMA, 'vieja')
   await escribir(alfa, NIVEL, 'mapa')
   copia = await crearCopia(datos, alfa, 'armas', 5)

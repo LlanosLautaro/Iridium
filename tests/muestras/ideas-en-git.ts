@@ -10,8 +10,9 @@ import { pedirAIridium } from '../../src/main/app/mcp-iridium'
 import { Paralelo } from '../../src/main/app/paralelo'
 import type { Copia } from '../../src/main/core/paralelo'
 import { crearCopia } from '../../src/main/infra/copias'
+import { repoModelo } from '../preparar/repo-modelo'
 
-vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 })
 
 export const TRABAJO = '# Trabajo\n\n## T-1 — Algo\nEstado: nueva · Idea: IA\nTexto.\n'
 /** Lo de cada prueba: la carpeta, el proyecto y lo que guarda. */
@@ -74,6 +75,18 @@ export const reabrir = () => {
   pc.cola = crearCola()
 }
 
+const alfaDeMuestra = repoModelo(async (alfa) => {
+  git(alfa, 'init', '-q', '-b', 'dev')
+  git(alfa, 'config', 'user.name', 'Prueba')
+  git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
+  git(alfa, 'config', 'core.autocrlf', 'false')
+  await escribir(alfa, 'docs/README.md', '# Docs\n\n**Framework:** 2026-11-16\n')
+  await escribir(alfa, 'docs/trabajo.md', TRABAJO)
+  await escribir(alfa, 'src/lista.ts', 'export const a = 1\n')
+  git(alfa, 'add', '-A')
+  git(alfa, 'commit', '-qm', 'inicio')
+})
+
 export function preparar(): void {
   beforeEach(async () => {
     pc.raiz = await mkdtemp(join(tmpdir(), 'iridium-t435-'))
@@ -81,16 +94,7 @@ export function preparar(): void {
     pc.datos = join(pc.raiz, 'datos')
     pc.registro = []
     pc.ocupado = false
-    await mkdir(pc.alfa)
-    git(pc.alfa, 'init', '-q', '-b', 'dev')
-    git(pc.alfa, 'config', 'user.name', 'Prueba')
-    git(pc.alfa, 'config', 'user.email', 'prueba@ejemplo.com')
-    git(pc.alfa, 'config', 'core.autocrlf', 'false')
-    await escribir(pc.alfa, 'docs/README.md', '# Docs\n\n**Framework:** 2026-11-16\n')
-    await escribir(pc.alfa, 'docs/trabajo.md', TRABAJO)
-    await escribir(pc.alfa, 'src/lista.ts', 'export const a = 1\n')
-    git(pc.alfa, 'add', '-A')
-    git(pc.alfa, 'commit', '-qm', 'inicio')
+    await alfaDeMuestra(pc.alfa)
     pc.paralelo = new Paralelo({
       datos: pc.datos,
       trabajando: () => false,

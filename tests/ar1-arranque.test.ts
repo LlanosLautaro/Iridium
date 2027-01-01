@@ -29,6 +29,11 @@ import { ArchivoSesiones } from '../src/main/infra/sesiones'
 import { CambioPreferencias } from '../src/main/ipc/esquemas'
 import { crearMotorFalso } from '../src/main/motor/motor'
 
+// Con reloj falso y guardando en el disco (T-442).
+vi.mock('../src/main/infra/fs-sin-asar', async (original) =>
+  (await import('./preparar/renombrar')).conRelojDeVerdad(await original()),
+)
+
 const MIN = 60_000
 const HORA = 60 * MIN
 const DIA = 24 * HORA
@@ -169,6 +174,7 @@ describe('los proyectos con trabajo listo', () => {
 })
 
 let datos: string
+let armados = 0
 beforeEach(async () => {
   datos = await mkdtemp(join(tmpdir(), 'iridium-arranque-'))
 })
@@ -181,7 +187,8 @@ afterEach(async () => {
 function armar(cambio: Partial<DependenciasArranque> = {}) {
   vi.useFakeTimers({ now: NOCHE })
   const arrancados: { ruta: string; marca: number }[] = []
-  const archivo = new ArchivoArranques(join(datos, 'arranques.json'))
+  // Cada uno con su archivo: el anterior puede seguir guardando el suyo.
+  const archivo = new ArchivoArranques(join(datos, `arranques-${++armados}.json`))
   let actual: UsoSuscripcion | null = uso(null)
   const a = new Arranque({
     ajuste: async () => PRENDIDO,
@@ -251,7 +258,6 @@ describe('el arranque', () => {
       expect((await archivo.leer()).momentos.at(-1)?.resultado).toBe(resultado)
       a.cerrar()
       vi.useRealTimers()
-      await rm(join(datos, 'arranques.json'), { force: true })
     }
   })
 
@@ -270,6 +276,22 @@ describe('el arranque', () => {
     expect(a.proximo()).toEqual({ cuando: vence + DESPUES_DEL_VENCIMIENTO_MS, momento: 'vencimiento' })
     await vi.advanceTimersByTimeAsync(DESPUES_DEL_VENCIMIENTO_MS - 30_000)
     expect(arrancados).toEqual([{ ruta: 'C:\\P\\Alfa', marca: vence + DESPUES_DEL_VENCIMIENTO_MS }])
+    a.cerrar()
+  })
+
+  it('si se recalcula mientras el cálculo anterior se guardaba, vale el último (T-442)', async () => {
+    const { a, arrancados, archivo, ponerUso } = armar()
+    ponerUso(uso(NOCHE + HORA))
+    let soltar = () => {}
+    vi.spyOn(archivo, 'guardar').mockImplementationOnce(() => new Promise((r) => (soltar = r)))
+    const primero = a.recalcular()
+    await vi.advanceTimersByTimeAsync(55 * MIN)
+    await a.recalcular()
+    // El primero termina de guardar recién ahora: no cambia la espera del segundo.
+    soltar()
+    await primero
+    await vi.advanceTimersByTimeAsync(10 * MIN)
+    expect(arrancados).toHaveLength(1)
     a.cerrar()
   })
 
@@ -307,7 +329,6 @@ describe('el arranque', () => {
     a.cerrar()
 
     vi.useRealTimers()
-    await rm(join(datos, 'arranques.json'), { force: true })
     const otro = armar()
     await otro.archivo.guardar({ programado: NOCHE - 3 * HORA })
     await otro.a.iniciar()
