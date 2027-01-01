@@ -103,7 +103,8 @@ Copia a un nombre provisorio al lado, comprueba la huella y recién ahí lo camb
 ### Dar los turnos
 - Por orden de llegada; el que no puede recibir todo no frena a los demás. Al que se le devuelve para que arregle algo conserva la hora de su primer pedido (D-432).
 - **Lo que pidió con la carpeta se le guarda (D-476).** Mientras Iridium se la prepara, el motor o las pruebas son suyos (hasta 10 minutos), y también si solo le falta terminar de responder, que el chat del proyecto calle o que termine una sincronización (hasta 5 minutos seguidos). Vive en memoria (`Situacion.apartados`, `anotarReservas`): si la preparación se niega, espera o se corta, se suelta sola y sigue el próximo. Quien espera algo largo no guarda nada. Si no se le da lo que le tocaba, el registro dice por qué.
-- **Carpeta:** uno por proyecto. **Motor** y **pruebas:** uno en toda la PC.
+- **Carpeta** y **pruebas:** uno por proyecto; con las pruebas, hasta dos proyectos a la vez (D-486, `PRUEBAS_A_LA_VEZ`). **Motor:** uno en toda la PC.
+- **Una medida corre sola (T-464).** Con `sola: true` en `correr`, la orden espera a que no corra ninguna otra de ningún proyecto, y mientras corre no empieza otra. Si solo la frenan unas pruebas, nadie empieza antes que ella; si la frena el motor, que puede seguir horas, espera sin frenar a los demás.
 - **Motor ajeno:** un Unreal o un Godot abierto que no salió de `correr` se toma por tuyo y nadie lo cierra. Se busca cuando alguien quiere el motor o la carpeta y, mientras un frente los tiene, en cada vuelta. Si abres el tuyo en ese rato, Iridium te avisa y le pide al frente que guarde y suelte.
 - Un encargo que se corta conserva la carpeta, y el motor solo si el programa sigue abierto. El chat del proyecto también puede pedir la carpeta para construir él, y usar `correr` mientras la tiene.
 - **Una carpeta nunca queda sin salida.** Si el encargo se cancela o se frena dos veces, el turno pasa al chat del proyecto, que ordena y lo suelta. Si lo detuviste tú, queda retenido hasta que le escribas o lo canceles; el chat del proyecto también lo puede tomar si se lo pides.
@@ -148,7 +149,7 @@ En el conector que ya tienen todas las conversaciones; Iridium sabe quién llama
 | `frentes_ver` | El chat del proyecto | Los encargos, qué espera cada uno y desde cuándo, sus corridas y cuántas fallaron, los turnos y los últimos resúmenes |
 | `encargo` | El chat del proyecto | Dejar, cambiar o cancelar uno; rechaza el incompleto y dice qué falta. En marcha (T-463): escribirle a su IA y, si se pide, sacar de la fila lo que esperaba; cerrar uno cuyo trabajo ya está en el proyecto; ordenar cuáles van primero, sin quitarle el lugar a otro proyecto |
 | `turno` | Los dos | Pedir o soltar la carpeta, sola o con el motor |
-| `correr` | Quien tiene el encargo o la carpeta | Lanzar un programa con el turno del motor o el de pruebas; con `carpeta: true`, el frente recibe la carpeta solo para esa orden y se suelta sola (D-432). Con `minutos`, cuánto puede tardar algo largo a propósito (D-462) |
+| `correr` | Quien tiene el encargo o la carpeta | Lanzar un programa con el turno del motor o el de pruebas; con `carpeta: true`, el frente recibe la carpeta solo para esa orden y se suelta sola (D-432). Con `minutos`, cuánto puede tardar algo largo a propósito (D-462); con `sola`, mide sin nada al lado (D-486) |
 | `encargo_cerrar` | El frente | Qué quedó, el informe del evaluador o por qué no lleva, lo corregido sin volver a mirar, lo que no anduvo, lo que falta y lo que le toca al chat del proyecto (D-423) |
 
 Las notas entre frentes y pausar uno llegan con la etapa 4.

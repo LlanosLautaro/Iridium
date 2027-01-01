@@ -91,6 +91,7 @@ import {
   pesadoDicho,
   podar,
   ponerFrenada,
+  porQueEspera,
   porQueNoSeDio,
   porSoltar,
   programaColgado,
@@ -2345,10 +2346,13 @@ export class Encargos {
       (t) =>
         p?.turnos.includes(t.que) &&
         !turnosDe(d, q).includes(t) &&
-        (t.que !== 'carpeta' || mismoProyecto(t.proyecto, q.proyecto)),
+        (t.que === 'motor' || mismoProyecto(t.proyecto, q.proyecto)),
     )
     if (otro)
       return `${otro.que === 'carpeta' ? 'la carpeta la' : otro.que === 'motor' ? 'el motor lo' : 'las pruebas las'} tiene ${otro.encargo}`
+    // Las pruebas de otros proyectos o una medida (T-464).
+    const traba = p?.orden ? porQueEspera(d, q, s) : null
+    if (traba) return traba.replace(/^E/, 'e')
     if (s.motoresAjenos.length) return `el usuario tiene ${s.motoresAjenos[0]?.nombre} abierto`
     return s.ocupadas.find((x) => mismoProyecto(x.proyecto, q.proyecto))?.por ?? 'está ocupada'
   }
@@ -2547,7 +2551,9 @@ export class Encargos {
     const sinResolver = sola ? await this.antesDePedirla(q, args) : null
     if (sinResolver) return no(sinResolver)
     const turnos: Recurso[] = sola ? ['carpeta', turno] : [turno]
-    const falta = await this.intentar((d) => pedir(d, q, turnos, this.ahora(), orden, minutosDe(args)))
+    const falta = await this.intentar((d) =>
+      pedir(d, q, turnos, this.ahora(), orden, minutosDe(args), args.sola === true),
+    )
     if (falta) return no(falta.join('. '))
     const hasta = Date.now() + (this.d.esperaHerramientaMs ?? ESPERA_HERRAMIENTA_MS)
     this.trabados.delete(claveTrabado(q))

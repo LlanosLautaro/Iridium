@@ -254,6 +254,12 @@ const CORRER = {
           'Cuánto puede tardar, si es más de 20 minutos sin escribir nada o más de una hora y media en total: así no se ' +
           'lo toma por colgado. Sin orden, vale para lo que ya corre.',
       },
+      sola: {
+        type: 'boolean',
+        description:
+          'Con true, mide tiempo o fluidez: espera a que no corra ninguna otra orden, de ningún proyecto, y no deja ' +
+          'empezar otra mientras corre. Solo para eso: frena a todos.',
+      },
       ...AL_PEDIRLA,
       cerrar: {
         type: 'boolean',
