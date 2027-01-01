@@ -2549,9 +2549,9 @@ Los dos últimos arreglos de T-435 (la idea repetida si otro le cambia el títul
 Estado: pendiente · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-181
 Dos fallas de `correr` que vio la IA de E-181, sin reproducir todavía: una orden que empieza con «(» falla sin avisar, y pedir el resultado mientras otra orden espera muestra el de la corrida anterior sin decirlo. Con lo segundo una IA puede dar por buena una prueba que no corrió. De paso, a la segunda corta se le dice que espera a la larga, cuando también entra si termina la otra corta (T-443).
 
-## T-471 — Dos pruebas de ventana que ya fallaban
+## T-471 — Tres pruebas de ventana que ya fallaban
 Estado: pendiente · Fecha: 2027-01-01 · Origen: T-457 · Tamaño: chico, sola
-Vistas el 2027-01-01 al hacer T-457: fallan igual con la versión de antes. `tests/e2e/t382-papelera-llena.spec.ts:213` espera «1 te necesita» y la tarjeta de Inicio dice «Un encargo te necesita»: parece la prueba, que quedó vieja. `tests/e2e/pa9-avance-se-ve.spec.ts:141` espera «2 avanzando solas» y la tarjeta muestra una sola durante 20 segundos: falta saber si el avance solo ya no empieza dos pasos a la vez o si cambió lo que la prueba prepara.
+Vistas el 2027-01-01 al hacer T-457: fallan igual con la versión de antes. `tests/e2e/t382-papelera-llena.spec.ts:213` espera «1 te necesita» y la tarjeta de Inicio dice «Un encargo te necesita»: parece la prueba, que quedó vieja. `tests/e2e/pa9-avance-se-ve.spec.ts:141` espera «2 avanzando solas» y la tarjeta muestra una sola durante 20 segundos: falta saber si el avance solo ya no empieza dos pasos a la vez o si cambió lo que la prueba prepara. Y `tests/e2e/pa8-avance-copias.spec.ts:134` falla de a ratos con la PC cargada, 2 de 5 veces en las dos versiones: el segundo frente empieza en la carpeta y no en su copia.
 
 ## T-472 — Un turno para el usuario, y cuándo probar
 Estado: en curso · Idea: pedido · Frente: Abrir · Fecha: 2027-01-01
