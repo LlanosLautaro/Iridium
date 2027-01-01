@@ -2,12 +2,14 @@
 // etapa 4; T-339, D-416, `modulos/paralelo/director-tecnico.md`). Sin disco: `app/encargos.ts` lo hace.
 import {
   clave,
+  colaDetenida,
   corriendo,
   type DatosEncargos,
   type Encargo,
   estaFrenada,
   mismoFrente,
   mismoProyecto,
+  parado,
   paraRetomar,
   sinContarAlChat,
   terminado,
@@ -26,6 +28,8 @@ export interface Motivo {
   frenados: Encargo[]
   /** Desde cuándo tiene la carpeta en sus manos sin usarla, si todavía no se lo despertó por eso. */
   carpeta?: number
+  /** Lo que pasó con la cola que detuvo él o con la versión que pidió (T-441), corto. */
+  cola?: string[]
 }
 
 const despertarDe = (d: DatosEncargos, proyecto: string) =>
@@ -35,7 +39,7 @@ const frenadoDelTodo = (e: Encargo) => e.estado === 'frenado' && !paraRetomar(e)
 
 /** Si va a avanzar sin que nadie decida nada. Uno en la cola detrás de otro frenado, no. */
 function sigueSolo(d: DatosEncargos, e: Encargo, vistos: ReadonlySet<string> = new Set()): boolean {
-  if (terminado(e) || frenadoDelTodo(e)) return false
+  if (terminado(e) || frenadoDelTodo(e) || parado(d, e) || e.arranque === 'mano') return false
   if (e.estado !== 'cola' || e.cortado) return true
   if (vistos.has(e.id)) return false
   const con = new Set([...vistos, e.id])
@@ -51,15 +55,24 @@ function sigueSolo(d: DatosEncargos, e: Encargo, vistos: ReadonlySet<string> = n
 
 /** Por qué despertar ahora al chat de ese proyecto; null si no hay nada que decidir o conviene esperar. */
 export function paraDespertar(d: DatosEncargos, proyecto: string, ahora: number): Motivo | null {
+  const cola = (d.porContar ?? []).filter((x) => mismoProyecto(x.proyecto, proyecto)).map((x) => x.corto)
+  // Con la cola detenida no se lo despierta por lo de siempre: cuando queda quieta se le cuenta todo junto.
+  if (colaDetenida(d, proyecto) && !cola.length) return null
   const nuevos = sinContarAlChat(d, proyecto)
   const terminaron = nuevos.filter((e) => e.estado === 'hecho')
   const frenados = nuevos.filter((e) => e.estado === 'frenado' && e.frenadoPor !== 'usuario')
   const chat = { proyecto, encargo: 'chat' }
   const turno = corriendo(d, chat).length ? undefined : turnosDe(d, chat).find((t) => t.que === 'carpeta')
   const carpeta = turno && despertarDe(d, proyecto)?.carpeta !== turno.desde ? turno.desde : undefined
-  if (!terminaron.length && !frenados.length && carpeta === undefined) return null
+  if (!terminaron.length && !frenados.length && carpeta === undefined && !cola.length) return null
 
-  const motivo: Motivo = { terminaron, frenados, ...(carpeta === undefined ? {} : { carpeta }) }
+  const motivo: Motivo = {
+    terminaron,
+    frenados,
+    ...(carpeta === undefined ? {} : { carpeta }),
+    ...(cola.length ? { cola } : {}),
+  }
+  if (cola.length) return motivo
   const otros = d.encargos.some((e) => mismoProyecto(e.proyecto, proyecto) && sigueSolo(d, e))
   if (!otros) return motivo
   const cuando = (e: Encargo) => e.historia.at(-1)?.cuando ?? 0
@@ -80,7 +93,7 @@ export function sigueAlTerminar(d: DatosEncargos, proyecto: string): boolean {
 
 /** Si ya se lo despertó demasiadas veces seguidas sin que se cerrara nada. Algo terminado lo vuelve a habilitar. */
 export const seDetuvo = (d: DatosEncargos, proyecto: string, m: Motivo): boolean =>
-  !m.terminaron.length && (despertarDe(d, proyecto)?.seguidos ?? 0) >= MAXIMO_DESPERTARES
+  !m.terminaron.length && !m.cola && (despertarDe(d, proyecto)?.seguidos ?? 0) >= MAXIMO_DESPERTARES
 
 function conDespertar(
   d: DatosEncargos,
@@ -100,7 +113,8 @@ function conDespertar(
 /** Se lo despertó por eso. */
 export const desperto = (d: DatosEncargos, proyecto: string, m: Motivo): DatosEncargos =>
   conDespertar(d, proyecto, (x) => {
-    x.seguidos = m.terminaron.length ? 0 : x.seguidos + 1
+    if (m.terminaron.length) x.seguidos = 0
+    else if (m.frenados.length || m.carpeta !== undefined) x.seguidos++
     if (m.carpeta !== undefined) x.carpeta = m.carpeta
     delete x.avisado
   })
@@ -150,6 +164,7 @@ export function resumenDelMotivo(m: Motivo): string {
     m.terminaron.length && `${m.terminaron.length === 1 ? 'terminó' : 'terminaron'} ${nombres(m.terminaron)}`,
     m.frenados.length && `${m.frenados.length === 1 ? 'se frenó' : 'se frenaron'} ${nombres(m.frenados)}`,
     m.carpeta !== undefined && 'la carpeta del proyecto quedó a su cargo',
+    ...(m.cola ?? []),
   ].filter((x): x is string => !!x)
   return partes.join('; ')
 }
@@ -168,6 +183,12 @@ export function mensajeParaDespertar(m: Motivo): string {
       : []),
     '- Cuéntale en pocas líneas qué quedó hecho, en sus palabras, y qué quedó sin comprobar, y pon al día el `estado.md` general. Lo que tenga que ' +
       'probar o decidir él va como Q-n.',
+    ...(m.cola
+      ? [
+          '- Lo de la cola ya pasó y el detalle va delante: cuéntaselo, y si la habías detenido para algo, hazlo y suéltala ' +
+            'con `cola`.',
+        ]
+      : []),
     '- Si de lo que pidió falta algo, repártelo ahora con `encargo`. No empieces trabajo que no pidió.',
     ...(m.frenados.length
       ? [
