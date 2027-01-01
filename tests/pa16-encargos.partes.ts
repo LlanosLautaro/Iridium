@@ -63,6 +63,8 @@ class Mundo {
   aLaVez = 4
   /** Con qué código termina un programa mientras la herramienta lo espera; sin él, sigue corriendo. */
   terminaEnseguida: number | null = null
+  /** Lo que escriben los programas. */
+  escribio = 'lo que escribió'
   sale = true
   fallanProcesos = false
   readonly perdidos = new Set<string>()
@@ -177,7 +179,7 @@ class Mundo {
           this.programas.set(p.pid, { abierto: false, ordenTermino: true, hijos: [], quedan: [] })
           return this.comoEsta(p.pid)
         },
-        salidaDe: async () => 'lo que escribió',
+        salidaDe: async () => this.escribio,
         sinAnotar: async () => [],
         limpiarProgramas: async () => {},
       } as unknown as NonNullable<DependenciasEncargos['programas']>,
@@ -2354,6 +2356,171 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     const r = await m.usar(m.alfa, 'correr', { orden: 'todo.bat', con: 'pruebas' })
     expect(r).toMatchObject({ ok: false })
     expect(r.texto).toContain('suelta la carpeta con `turno` y pídela de nuevo')
+  })
+
+  // ── Las pruebas completas (E-195) ──
+  const conRegla = (mas: Record<string, unknown> = {}) =>
+    guardar(
+      m.alfa,
+      '.proyecto.json',
+      JSON.stringify({
+        version: 1,
+        estado: 'en-uso',
+        pruebas: {
+          completa: 'todo.bat',
+          cada: 5,
+          repetir: 'algunas.bat {pruebas}',
+          antes: ['src/base.txt'],
+          ...mas,
+        },
+      }),
+    )
+  const ids = ['armas', 'mapa', 'sonido']
+  /** Un encargo de punta a punta: cambia ese archivo, cierra y se junta. */
+  const juntaUno = async (n: number, archivo = `src/${ids[n % 3]}/${n}.txt`) => {
+    const frente = ids[n % 3] as string
+    const r = await m.usar(m.alfa, 'encargo', pedido(frente, { cambia: [archivo] }))
+    const id = /E-\d+/.exec(r.texto)?.[0] as string
+    const c = await m.copiaDe(id)
+    await guardar(c, archivo, `${n}\n`)
+    const fin = await m.usar(c, 'encargo_cerrar', alCerrar(`el ${n}`))
+    expect(fin.ok, fin.texto).toBe(true)
+    await m.termina(c)
+    await vi.waitFor(
+      async () => {
+        await m.encargos.mirar()
+        expect((await m.encargoDe(id)).enCompleta, m.registro.join(' | ')).toBe(true)
+      },
+      { timeout: 20_000, interval: 100 },
+    )
+    return id
+  }
+  const juntaUnoSinRegla = async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'src/armas/1.txt', '1\n')
+    await m.usar(c, 'encargo_cerrar', alCerrar('listo'))
+    await m.termina(c)
+    await vi.waitFor(async () => expect((await m.encargoDe('E-1')).juntado).toBeDefined(), 20_000)
+    for (let i = 0; i < 3; i++) await m.encargos.mirar()
+  }
+  const deCompletas = async () => (await m.leer()).programas.filter((p) => p.encargo === 'completa')
+  const correCompleta = (cuantas: number) =>
+    vi.waitFor(
+      async () => {
+        await m.encargos.mirar()
+        const ps = await deCompletas()
+        expect(ps.length, m.registro.join(' | ')).toBe(cuantas)
+        return ps.at(-1) as Programa
+      },
+      { timeout: 20_000, interval: 100 },
+    )
+  const terminaCompleta = async (p: Programa, codigo: number, escribio = '') => {
+    m.escribio = escribio
+    m.programas.set(p.pid, { abierto: false, ordenTermino: true, codigo, hijos: [], quedan: [] })
+    await m.encargos.mirar()
+    await m.encargos.mirar()
+  }
+  const reabre = async (mas: Partial<DependenciasEncargos> = {}) => {
+    m.encargos.cerrando()
+    await m.abrir(mas)
+  }
+
+  it('completas (E-195): al llegar a la cuenta corre una sola vez, sobre lo guardado, y la cuenta sigue tras un reinicio', async () => {
+    m.ahora = 0
+    await conRegla({ cada: 3 })
+    await m.encargos.mirar()
+    await juntaUno(1)
+    await reabre()
+    await juntaUno(2)
+    for (let i = 0; i < 3; i++) await m.encargos.mirar()
+    expect(await deCompletas()).toEqual([])
+    expect((await m.encargos.verAhora(m.alfa))?.completa?.titulo).toBe('2 de 3 encargos juntados')
+    await juntaUno(3)
+    const p = await correCompleta(1)
+    expect([p.orden, p.foto]).toEqual(['todo.bat', git(m.alfa, 'rev-parse', 'HEAD')])
+    expect(mismaRuta(p.carpeta, m.alfa)).toBe(false)
+    expect(existsSync(join(p.carpeta, 'src/sonido/2.txt'))).toBe(true)
+    // Nadie espera por ella, y con Iridium cerrado a la mitad no se pide otra.
+    expect(m.encargos.tomada(m.alfa)).toBe(false)
+    expect(m.encargos.programasEnMarcha()).toEqual([])
+    await reabre()
+    for (let i = 0; i < 3; i++) await m.encargos.mirar()
+    expect(await deCompletas()).toHaveLength(1)
+    await terminaCompleta(p, 0)
+    const d = await m.leer()
+    expect(d.completas?.[0]).toMatchObject({ juntados: [], ultima: { como: 'bien', commit: p.foto } })
+    expect([d.turnos, d.pedidosChat, d.encargos.length]).toEqual([[], [], 3])
+    for (let i = 0; i < 3; i++) await m.encargos.mirar()
+    expect(await deCompletas()).toHaveLength(1)
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toMatch(
+      /0 de 3 encargos juntados\. La última salió bien/,
+    )
+  })
+
+  it('completas (E-195): en rojo busca quién la rompió y le deja el arreglo a su frente', async () => {
+    m.ahora = 0
+    await conRegla({ cada: 2 })
+    const escritos = await conChat()
+    await m.encargos.mirar()
+    const falla = ' FAIL  tests/b.test.ts > algo\n'
+    for (let n = 1; n <= 2; n++) await juntaUno(n)
+    const rotoPor = await m.encargoDe('E-2')
+    await terminaCompleta(await correCompleta(1), 1, falla)
+    // Lo que entra mientras se busca es de la próxima.
+    let p = await correCompleta(2)
+    expect(p.orden).toBe('algunas.bat tests/b.test.ts')
+    await juntaUno(3)
+    for (let i = 2; !(await m.leer()).completas?.[0]?.ultima; i++) {
+      if (i > 2) p = await correCompleta(i)
+      // Falla donde ya está lo del segundo: la foto es ese commit de verdad.
+      const mal = existsSync(join(p.carpeta, 'src/sonido/2.txt'))
+      await terminaCompleta(p, mal ? 1 : 0, mal ? falla : '')
+      expect(i).toBeLessThan(8)
+    }
+    const d = await m.leer()
+    const arreglo = d.encargos.at(-1) as Encargo
+    expect(d.encargos).toHaveLength(4)
+    expect(arreglo).toMatchObject({
+      id: 'E-4',
+      frente: rotoPor.frente,
+      titulo: 'Arreglar la prueba b, que rompió E-2',
+    })
+    expect(d.completas?.[0]).toMatchObject({
+      juntados: ['E-3'],
+      ultima: { como: 'mal', fallas: [{ encargo: 'E-2', arreglo: 'E-4' }] },
+    })
+    await vi.waitFor(() => expect(escritos.join()).toContain('E-4 lo arregla'), 10_000)
+    // Su IA recibe qué probar.
+    const c = await m.copiaDe('E-4')
+    expect(m.mensajes(c).at(-1)).toContain('Las completas (`todo.bat`) no: las corre Iridium')
+  })
+
+  it('completas (E-195): al juntarse algo que usa toda la app no espera a los demás', async () => {
+    m.ahora = 0
+    await conRegla()
+    await m.encargos.mirar()
+    await juntaUno(1, 'src/base.txt')
+    const p = await correCompleta(1)
+    expect(existsSync(join(p.carpeta, 'src/base.txt'))).toBe(true)
+    expect((await m.leer()).completas?.[0]?.probando?.porque).toBe(
+      'E-1 cambió `src/base.txt`, que usa toda la app',
+    )
+  })
+
+  it('completas (E-195): una falla que no se repite no encarga nada, y sin la regla no corre ninguna', async () => {
+    m.ahora = 0
+    await juntaUnoSinRegla()
+    expect((await m.leer()).completas).toBeUndefined()
+    expect(m.mandados.every((x) => !x.texto.includes('Qué pruebas corres'))).toBe(true)
+    await conRegla({ cada: 1 })
+    await m.encargos.mirar()
+    await juntaUno(2)
+    await terminaCompleta(await correCompleta(1), 1, ' FAIL  tests/b.test.ts > algo\n')
+    await terminaCompleta(await correCompleta(2), 0)
+    const d = await m.leer()
+    expect(d.completas?.[0]?.ultima?.como).toBe('falsa')
+    expect([d.encargos.length, d.porContar ?? []]).toEqual([2, []])
   })
 
   it('apagado no hace nada: ni roles, ni herramientas, ni novedades, ni archivos', async () => {

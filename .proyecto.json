@@ -9,5 +9,26 @@
   "icono": ".proyecto-icono.svg",
   "archivado": false,
   "reemplazadoPor": null,
-  "nombre": "Iridium"
+  "nombre": "Iridium",
+  "pruebas": {
+    "completa": "pnpm test",
+    "cada": 5,
+    "repetir": "npx vitest run {pruebas}",
+    "antes": [
+      "pnpm-lock.yaml",
+      "vitest.config.ts",
+      "tsconfig.json",
+      "tsconfig.node.json",
+      "tsconfig.web.json",
+      "electron.vite.config.ts",
+      "tests/preparar",
+      "src/compartido/tipos.ts",
+      "src/compartido/tipos-proyecto.ts",
+      "src/main/core/metadatos.ts",
+      "src/main/infra/config.ts",
+      "src/main/infra/escritura.ts",
+      "src/main/infra/fs-sin-asar.ts",
+      "src/main/infra/git.ts"
+    ]
+  }
 }

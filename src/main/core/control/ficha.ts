@@ -1,7 +1,9 @@
 // `.proyecto.json` (frente Tipos de proyecto, D-221): el `tipo`, si está, es uno que existe; `demo` (frente Demo, D-264),
-// si está, es `true`. Lo demás de la ficha lo muestra la tarjeta («sin clasificar», el motivo de una dañada), así que
+// si está, es `true`; `pruebas` (E-195), si está, dice qué correr y cada cuántos encargos. Lo demás de la ficha lo muestra la tarjeta («sin clasificar», el motivo de una dañada), así que
 // acá no se repite.
+
 import { leerTipo, tipoDesconocido } from '../../../compartido/tipos-proyecto'
+import { leerRegla } from '../completa'
 import type { Aviso, Regla } from './tipos'
 
 export const RUTA_FICHA = '.proyecto.json'
@@ -31,6 +33,10 @@ export const reglaFicha: Regla = (a) => {
       linea: lineaDe(a.ficha, 'demo'),
       texto: 'el campo `demo` lo escribe Iridium: va `true` en el proyecto de la demo, o no va',
     })
+  // Mal escrito, Iridium no corre nada y nadie se entera.
+  const { mal } = leerRegla(o.pruebas)
+  if (mal)
+    avisos.push({ regla: 'ficha', archivo: RUTA_FICHA, linea: lineaDe(a.ficha, 'pruebas'), texto: mal })
   const malo = tipoDesconocido(o.tipo)
   if (malo === null) return avisos
   // «Herramienta» o « juego»: la tarjeta ya lo lee bien (`leerTipo`), pero va escrito como lo espera el framework.

@@ -308,3 +308,14 @@ Cuándo se avisa está en `core/director.ts` › `estancados`; el límite y la c
 
 ## La crítica
 Otra IA lo contrastó con el código antes de cerrarlo: 5 fallas graves, 7 medias y 3 menores, todas corregidas arriba. Las graves: un corte a mitad de la entrega dejaba la carpeta sin dueño; la segunda copia de antes pisaba la primera; una carpeta retenida podía quedar trabada para siempre; cerrar Iridium se confundía con detener un frente; y un error que no se arregla solo se reintentaba sin fin. No hubo otra vuelta sobre los arreglos: cada uno es una prueba de su iteración.
+
+## Las pruebas completas (E-195, D-483)
+Un proyecto que trabaja por encargos puede pedir en su ficha (`pruebas`, `formatos/ficha.md`) que Iridium corra sola todas sus pruebas cada tantos encargos juntados. Sin el campo, nada cambia. Las reglas están en `core/completa.ts`, sin disco; `app/encargos.ts` las corre.
+
+- **La cuenta** está en `encargos.json` (`completas`): el commit de la última, los encargos juntados desde ahí y qué cambio de git hizo cada uno. Empieza al aparecer la regla: lo juntado antes no cuenta.
+- **Cuándo toca:** al llegar a `cada`, o apenas se junta un encargo que cambió una ruta de `antes`. La tanda se cierra en ese momento, con el commit del proyecto: lo que se junte mientras corre es de la próxima.
+- **Dónde corre:** como `completa`, aparte del chat y de su corrida, en su propia foto de git y en la fila de las pruebas como cualquiera. Con la cola frenada o detenida, o una versión por entrar, espera.
+- **En rojo:** se repite una vez, sola, lo que falló. Si pasa, la falla no es de nadie. Si vuelve a fallar, se busca por mitades entre los commits de la tanda: con cinco encargos, unas tres corridas cortas más. El punto de partida ya se sabe bueno si la anterior salió bien; si no, también se prueba.
+- **A quién se le encarga:** al frente del encargo que la rompió. Lo que ya fallaba antes, o entró por algo guardado fuera de los encargos, se le cuenta al chat del proyecto, que decide. Mientras el arreglo sigue abierto, la próxima no lo encarga otra vez.
+- **Cortada** (colgada, o no se pudo lanzar) dos veces seguidas: los juntados no se pierden, y se intenta de nuevo cuando entra otro.
+- **Qué usa toda la app, en Iridium:** lo que, al romperse, rompe casi todo y casi nunca cambia. No están `puente.ts`, `preload` ni `index.ts`: los tocan casi todos los encargos (48, 29 y 20 veces en 10 días), la completa correría en cada uno, y lo que se rompe ahí lo ven los tipos. Tampoco `package.json`, que cambia con cada número de versión; las dependencias están en `pnpm-lock.yaml`.
