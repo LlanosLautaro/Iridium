@@ -44,6 +44,7 @@ function armar(mas: { ultimoReinicio?: number | null } = {}) {
     sueltas: 0,
     alAquietar: () => {},
     registro: [] as string[],
+    noEntro: [] as string[],
     entrada: null as unknown as EntradaVersion,
     async pasar(min: number, cada = 1) {
       for (let i = 0; i < min; i += cada) {
@@ -72,6 +73,7 @@ function armar(mas: { ultimoReinicio?: number | null } = {}) {
     alSoltar: () => {
       m.sueltas++
     },
+    alNoEntrar: (motivo) => m.noEntro.push(motivo),
     registrar: (t) => m.registro.push(t),
     ahora: () => m.ahora,
   })
@@ -213,6 +215,96 @@ describe('el plazo de una versión lista', () => {
     m.version = version('bbb2222')
     await m.pasar(20)
     expect(m.entrada.pausa).toBe(false)
+  })
+})
+
+describe('la que pide el Director (T-441)', () => {
+  it('detiene ya, sin esperar el plazo ni las dos horas, y entra al terminar lo que se cortaría', async () => {
+    const m = armar({ ultimoReinicio: 1_000 * MIN - MIN })
+    m.faltan = [IA]
+    m.version = version('aaa1111')
+    await m.pasar(1)
+    expect(m.entrada.pausa).toBe(false)
+    expect(m.entrada.pedir()).toBeNull()
+    expect(m.entrada.frena).toMatchObject({ pedida: true, faltan: ['que termine la IA de Alfa (armas)'] })
+    expect(m.entrada.separada).toBe(false)
+    await m.pasar(3)
+    expect(m.reinicios).toBe(0)
+    m.faltan = []
+    await m.pasar(1)
+    expect(m.reinicios).toBe(1)
+    expect(m.noEntro).toEqual([])
+  })
+
+  it('no reinicia encima de quien la está tocando, pero le alcanza con unos segundos', async () => {
+    const m = armar()
+    m.version = version('aaa1111')
+    m.sinUso = 5
+    m.entrada.pedir()
+    await m.pasar(1)
+    expect(m.reinicios).toBe(0)
+    expect(m.entrada.frena?.faltan).toEqual(['que dejes de usar Iridium unos segundos'])
+    m.sinUso = 25
+    await m.pasar(1)
+    expect(m.reinicios).toBe(1)
+  })
+
+  it('sin versión lista, o con una que ya no entró, no detiene nada y dice por qué', async () => {
+    const m = armar()
+    expect(m.entrada.pedir()).toContain('la que corre es la última')
+    m.sinArmar = { ...nadaPorArmar, pendiente: { commit: 'c1', mensaje: 'c' } }
+    expect(m.entrada.pedir()).toContain('cambios sin armar')
+    m.version = { ...version('aaa1111'), noEntro: { fecha: '2026-12-31T10:00:00', motivo: 'En uso.' } }
+    expect(m.entrada.pedir()).toContain('En uso.')
+    expect(m.entrada.pausa).toBe(false)
+    expect(m.entrada.frena).toBeNull()
+  })
+
+  it('si no llega a entrar, suelta todo y lo dice: por el tiempo, o porque la versión se fue o falló', async () => {
+    const tarda = armar()
+    tarda.faltan = [IA]
+    tarda.version = version('aaa1111')
+    tarda.entrada.pedir()
+    await tarda.pasar(39)
+    expect(tarda.entrada.pausa).toBe(true)
+    await tarda.pasar(2)
+    expect(tarda.entrada.pausa).toBe(false)
+    expect(tarda.sueltas).toBe(1)
+    expect(tarda.noEntro[0]).toContain('que termine la IA de Alfa (armas)')
+
+    const falla = armar()
+    falla.faltan = [IA]
+    falla.version = version('aaa1111')
+    falla.entrada.pedir()
+    await falla.pasar(1)
+    falla.version = { ...version('aaa1111'), noEntro: { fecha: '2026-12-31T10:00:00', motivo: 'En uso.' } }
+    await falla.pasar(1)
+    expect(falla.noEntro).toEqual(['En uso.'])
+    expect(falla.entrada.pausa).toBe(false)
+    expect(falla.sueltas).toBe(1)
+
+    const seFue = armar()
+    seFue.sinArmar = { ...nadaPorArmar, armando: true }
+    expect(seFue.entrada.pedir()).toBeNull()
+    await seFue.pasar(5)
+    expect(seFue.entrada.pausa).toBe(true)
+    seFue.sinArmar = { ...nadaPorArmar }
+    await seFue.pasar(3)
+    expect(seFue.entrada.pausa).toBe(false)
+    expect(seFue.noEntro).toHaveLength(1)
+  })
+
+  it('se puede dejar de esperar', async () => {
+    const m = armar()
+    m.faltan = [IA]
+    m.version = version('aaa1111')
+    expect(m.entrada.soltar()).toBe(false)
+    m.entrada.pedir()
+    expect(m.entrada.soltar()).toBe(true)
+    expect(m.entrada.pausa).toBe(false)
+    await m.pasar(30)
+    expect(m.entrada.pausa).toBe(false)
+    expect(m.noEntro).toEqual([])
   })
 })
 

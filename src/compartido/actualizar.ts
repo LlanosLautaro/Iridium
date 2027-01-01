@@ -199,6 +199,8 @@ export interface EntradaVista {
   faltan: FaltaParaEntrar[]
   /** Se usa Iridium: no se le reinicia encima. */
   usando: boolean
+  /** La pidió la IA de un proyecto (T-441): entra apenas pueda, sin esperar su plazo. */
+  pedida?: true
   /** Lo más temprano que puede entrar sola, si todavía no puede. */
   desdeCuando: number | null
   /** Con `suelta`, cuándo se vuelve a probar. */
@@ -224,11 +226,12 @@ const horaDe = (ms: number) => {
 }
 /** El rato sin usar Iridium que pide Actualizar solo, en palabras. */
 const DEJAR_DE_USAR = 'que dejes de usar Iridium unos 3 minutos'
+const DEJAR_DE_USAR_PEDIDA = 'que dejes de usar Iridium unos segundos'
 
 /** Todo lo que falta, en palabras. */
-export const loQueFalta = (v: EntradaVista): string[] => [
+export const loQueFalta = (v: Pick<EntradaVista, 'faltan' | 'usando' | 'pedida'>): string[] => [
   ...v.faltan.map(textoFalta),
-  ...(v.usando ? [DEJAR_DE_USAR] : []),
+  ...(v.usando ? [v.pedida ? DEJAR_DE_USAR_PEDIDA : DEJAR_DE_USAR] : []),
 ]
 
 /** Lo que dice la barra de abajo al lado de Actualizar: corto a la vista, entero en el título. */
