@@ -72,7 +72,11 @@ function tramosDe(entradas: DeLaIa[]): DeLaIa[][] {
 function piezasDeTramo(entradas: DeLaIa[], enCurso: boolean, desde: number | null): PiezaCelular[] {
   const corte = enCurso ? entradas.length : entradas.findLastIndex((e) => e.tipo === 'paso') + 1
   const respuesta = entradas.slice(corte)
-  const plegable = !enCurso && respuesta.some((e) => e.tipo === 'ia')
+  // Lo que alcanzó a contar antes de que la frenaran o fallara no es su respuesta: se ve todo.
+  const cortada =
+    respuesta.some((e) => e.tipo === 'aviso' && (e.error || e.clase === 'detenida')) &&
+    !respuesta.some((e) => e.tipo === 'ia' && e.final)
+  const plegable = !enCurso && !cortada && respuesta.some((e) => e.tipo === 'ia')
   const piezas: PiezaCelular[] = []
   const sueltas: DeLaIa[] = []
   let pasos: DelProceso[] = []
@@ -129,6 +133,19 @@ export function piezasDeLaIa(
   }
   soltar(true)
   return piezas
+}
+
+/**
+ * Lo que llegó, con lo de antes que ya se veía: al celular llegan solo las últimas y, a quien lee más arriba, lo que lee
+ * se le iba con cada paso nuevo. Si no se tocan (otra conversación, o pasó demasiado), queda solo lo que llegó.
+ */
+export function conLoDeAntes(
+  antes: readonly EntradaCelular[],
+  llego: readonly EntradaCelular[],
+): EntradaCelular[] {
+  const desde = antes.findIndex((e) => e.id === llego[0]?.id)
+  const quedan = antes.slice(0, Math.max(0, desde))
+  return [...quedan.map((e) => (e.tipo === 'paso' ? { ...e, vivo: false } : e)), ...llego]
 }
 
 /**

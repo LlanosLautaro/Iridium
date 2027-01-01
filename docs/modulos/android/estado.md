@@ -468,6 +468,10 @@
   6. Una conversación de antes llega plegada, en el chat y desde el reloj.
   7. Si la IA falló o la detuviste sin que respondiera, los comandos quedan a la vista con el aviso debajo; un error o una pregunta nunca quedan dentro de «Proceso».
   8. Si la IA respondió y después siguió trabajando, su primera respuesta también queda a la vista.
+- **Atrás en el teléfono emulado (2027-01-01), dos fallas distintas en `tests/telefono/android.spec.ts`, con el mismo APK:**
+  - **La app no quedó atrás después de compartir un enlace (12:09 y 13:02): era de la prueba.** Esperaba «para revisar», que Anotar ya dice antes de guardar, y el gesto podía cerrar Anotar en vez de dejar la app. Ahora espera a que Anotar se cierre; pasó las dos veces que se corrió.
+  - **No volvió a la lista (12:22, «el gesto Atrás vuelve a la lista»): sigue sin causa.** Pasó antes y después sin cambiar la app. Medido ese día: 88 gestos seguidos y los 88 anduvieron (80 desde un proyecto, con el dedo de 120 y de 300 ms, 30 con ocho procesos ocupando la PC; 8 desde la primera pantalla), así que no lo explican el dedo corto ni esa carga. `gestoAtras` quedó como estaba. La medición tuvo un solo arranque: no descarta los primeros gestos con el teléfono recién prendido.
+  - **Si vuelve a fallar:** la prueba deja «Al fallar» en su salida (si Android tomó el gesto, con su hora, y en qué capa estaba la página) y `test-results/telefono-fallo.png`.
 
 ## Preguntas abiertas
 (ninguna)
