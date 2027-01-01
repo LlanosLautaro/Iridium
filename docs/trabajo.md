@@ -1828,10 +1828,12 @@ Criterios de aceptación:
 Hecho el 2026-12-24: sin nada escrito, la pregunta muestra el archivo que no cuenta y por qué; Enviar no lo pisa y «Reemplazar con la mía» guarda la tuya. Se va solo si el archivo se borra o pasa a responderla, y plegada la pregunta también lo dice. De paso, lo que escribes después de «Aprobar provisionalmente» es lo que se guarda al reemplazar. Comprobado en `evidencia/T-337.md`. El celular queda en T-338.
 
 ## T-338 — El celular también avisa del archivo que no cuenta
-Estado: pendiente · Idea: IA · Frente: Android · Fecha: 2026-12-24 · Origen: T-337
+Estado: hecho · Idea: IA · Frente: Android · Fecha: 2026-12-24 · Origen: T-337
 Evaluada el 2026-12-25: chico, del frente Android, y puede ir sola. Leído en el código: el celular manda la respuesta como si hubiera visto el archivo, así que la PC lo reemplaza sin preguntar. La PC ya sabe por qué no cuenta; falta pasárselo al celular, mostrarlo ahí y pedir «Reemplazar con la mía». Se comprueba en el Android emulado.
 Recomendación: aprobar — hoy, al contestar desde el celular, puedes borrar sin enterarte algo que ya estaba escrito, y en la PC eso ya está cuidado.
 Si una pregunta sin responder tiene un archivo de respuesta que no cuenta (otro título, vacío), la PC lo muestra desde T-337, pero el celular la enseña sin decir nada y, por lo que se lee en el código, contestarla desde ahí reemplaza ese archivo sin preguntar. Falta comprobarlo en el celular emulado y mostrar el mismo aviso.
+
+Hecho el 2027-01-01: la pregunta en el celular muestra el archivo que no cuenta, por qué y lo que dice; Enviar no lo pisa y «Reemplazar con la mía» guarda la tuya. Si el archivo se borra o pasa a contar, el aviso se va solo y lo escrito queda. Si aparece mientras tu respuesta espera a la PC, tampoco se pisa: al tocarla en la Bandeja vuelve lo que escribiste, con sus fotos. La PC frena también a una app de antes, y el celular dice por qué. App 0.28.0. Comprobado en `evidencia/T-338.md`; lo que se vio de paso, en T-466.
 
 ## T-339 — El coordinador de los frentes de un proyecto
 Estado: en curso · Frente: En paralelo · Fecha: 2026-12-24 · Origen: el chat del 2026-12-24
@@ -2509,5 +2511,10 @@ Las pruebas de un proyecto dejan de esperar las de otro: cada uno tiene su turno
 Hecho el 2027-01-01: las pruebas de un proyecto ya no esperan las de otro; corren hasta dos proyectos a la vez. Falta verlo con dos proyectos de verdad: si vuelven las fallas por tiempo, se baja a uno.
 
 ## T-465 — Una prueba de conversaciones que falla siempre
-Estado: pendiente · Frente: Revisión de la app · Fecha: 2027-01-01 · Origen: T-441
+Estado: hecho · Frente: Revisión de la app · Fecha: 2027-01-01 · Origen: T-441
+Hecho el 2027-01-01: la prueba pasa de nuevo, 10 de 10. Iridium andaba bien: en la app no se podía notar nada. Al volver de un cierre a mitad de turno nunca dijo «usada afuera», y guardaba enseguida que ese turno ya no seguía. Lo roto era la prueba: miraba el archivo antes de que se terminara de escribir (`evidencia/T-465.md`).
 E-189 vio el 2027-01-01 que «si Iridium se cierra a la mitad de un turno, al volver la conversación no es usada afuera» (`tests/app-conversacion.test.ts`, de T-184) falla siempre, también en `dev` sin sus cambios. E-188 la había arreglado el 2026-12-31 (T-442) y después entraron los cambios de memoria de E-193 (T-455) en el mismo código. Falta saber si se rompió la prueba o lo que mira.
+
+## T-466 — Ver lo escrito si la PC ganó
+Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-338
+Encontrado al comprobar T-338. En el celular, si mientras escribes una respuesta la pregunta queda contestada en la PC, la pantalla no lo dice. Al tocar Enviar no se pisa nada y la Bandeja avisa «Ya la contestaste en la PC: quedó lo de la PC», pero esa fila no se puede tocar: lo que escribiste vuelve a verse recién después de «Descartar», y nada lo cuenta. Propuesta: que la pregunta abierta diga que ya está respondida y que esa fila se abra con lo escrito. De paso, con la Bandeja desplazada asoma un pedacito de su título sobre el encabezado (también en la 0.27.0).
