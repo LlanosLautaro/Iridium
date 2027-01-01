@@ -2523,3 +2523,9 @@ Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-3
 Evaluada el 2027-01-01: chico, del frente Android, y puede ir sola. Falta que la pregunta abierta diga que ya se respondió en la PC y que la fila de la Bandeja se abra con lo escrito; el título que asoma se arregla en el mismo paso. Se comprueba en el Android emulado.
 Recomendación: aprobar — hoy no se pierde lo que escribiste, pero nada te dice que sigue ahí y parece perdido.
 Encontrado al comprobar T-338. En el celular, si mientras escribes una respuesta la pregunta queda contestada en la PC, la pantalla no lo dice. Al tocar Enviar no se pisa nada y la Bandeja avisa «Ya la contestaste en la PC: quedó lo de la PC», pero esa fila no se puede tocar: lo que escribiste vuelve a verse recién después de «Descartar», y nada lo cuenta. Propuesta: que la pregunta abierta diga que ya está respondida y que esa fila se abra con lo escrito. De paso, con la Bandeja desplazada asoma un pedacito de su título sobre el encabezado (también en la 0.27.0).
+
+## T-468 — Las marcas de espera en los Frentes del celular
+Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-440
+Evaluada el 2027-01-01: chico, del frente Android, y puede ir sola. La PC ya sabe cómo está cada uno; falta pasárselo al celular y mostrar la misma marca.
+Recomendación: aprobar — desde el celular verías de un vistazo si un frente espera su turno o está quieto de verdad.
+En los Frentes del celular, el que trabaja lleva su ruedita, pero el que corre un programa y el que está en la fila no llevan ninguna marca. En la PC sí, desde T-440. Lo vio el evaluador (`evidencia/T-440.md`).
