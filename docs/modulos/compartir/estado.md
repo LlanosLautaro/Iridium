@@ -42,6 +42,7 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 - [x] La lista de cambios de cada versión (T-38, D-192)
 - [x] Tu Iridium instalado como el de la otra PC (CO-I11, D-198; Q-306)
 - [x] Que las versiones vuelvan a salir a GitHub, y que avise si una no pudo (T-412)
+- [ ] Que actualizar Iridium no vuelva a crear su acceso directo, y avisar a los proyectos con Tauri (T-473, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

@@ -591,12 +591,25 @@ export const GRUPO_BUSCAR = '224.0.0.167'
  */
 export type EntradaCelular =
   | { tipo: 'yo'; id: string; texto: string; cuando: number | null; fotos: number; archivos: number }
-  /** `html`: lo mismo con su formato (T-320), el HTML seguro de la PC; una de antes manda solo el texto. */
-  | { tipo: 'ia'; id: string; texto: string; html?: string; cuando: number | null }
+  /**
+   * `html`: lo mismo con su formato (T-320), el HTML seguro de la PC; una de antes manda solo el texto. `final`: con él
+   * terminó de responder, aunque después siguiera (T-350, R-72).
+   */
+  | { tipo: 'ia'; id: string; texto: string; html?: string; cuando: number | null; final?: true }
   /** Un paso de la IA («Leyó docs/estado.md»); `vivo`, el que hace ahora. */
   | { tipo: 'paso'; id: string; accion: string; objeto: string | null; vivo: boolean }
-  /** Lo que la PC dice en la conversación: la detuviste, un error, sin sesión, sin uso. */
-  | { tipo: 'aviso'; id: string; texto: string; error: boolean }
+  /**
+   * Lo que la PC dice en la conversación: la detuviste, un error, sin sesión, sin uso. `clase` (T-350): si fue un resumen
+   * o algo que le escribió Iridium a la IA (`iridium`, con cuándo); una de antes no la manda.
+   */
+  | {
+      tipo: 'aviso'
+      id: string
+      texto: string
+      error: boolean
+      clase?: 'detenida' | 'error' | 'resumida' | 'nueva' | 'iridium'
+      cuando?: number | null
+    }
   /** Las preguntas que dejó al terminar el turno. */
   | { tipo: 'preguntas'; id: string; preguntas: { codigo: string; pregunta: string }[] }
 

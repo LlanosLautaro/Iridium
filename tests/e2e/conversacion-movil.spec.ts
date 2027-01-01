@@ -380,6 +380,121 @@ test('trabajando: los pasos en vivo, lo escrito en cola sale solo al terminar; t
   await expect.poll(() => conv.detenidas).toBe(1)
 })
 
+/** La IA suma algo sin terminar, o termina con `fin`. */
+function sumar(nuevas: Entrada[], fin?: FichaSesion['estado']) {
+  conv.entradas = [...conv.entradas, ...nuevas]
+  if (fin) conv.ficha = ficha(fin)
+  celular.alCambioConversacion({
+    ruta: RUTA,
+    id: 'conv-1',
+    reiniciar: false,
+    entradas: nuevas,
+    ficha: conv.ficha,
+    contexto: null,
+  })
+}
+/** Le escribe a la IA desde el celular, y ella empieza a trabajar. */
+async function escribir(texto: string) {
+  await pagina.getByLabel('Mensaje para la IA').fill(texto)
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  await expect(pagina.getByRole('button', { name: 'Detener' })).toBeVisible()
+}
+const comandos = (desde: number, n: number): Entrada[] =>
+  Array.from({ length: n }, (_, i) => ({
+    tipo: 'herramienta' as const,
+    id: `c${desde + i}`,
+    accion: 'Ejecutó',
+    objeto: `comando ${desde + i}`,
+  }))
+const respuesta = (id: string, parrafos: number): Entrada => ({
+  tipo: 'ia',
+  id,
+  html: Array.from({ length: parrafos }, (_, i) => `<p>${id}, párrafo ${i + 1} de la respuesta.</p>`).join(
+    '',
+  ),
+  cuando: Date.now(),
+  final: true,
+})
+const alto = async (texto: string) => (await pagina.getByText(texto, { exact: true }).boundingBox())?.y ?? -1
+const abajoDeTodo = () =>
+  pagina.locator('.hilo').evaluate((h) => h.scrollHeight - h.scrollTop - h.clientHeight < 2)
+
+test('los comandos, a la vista mientras trabaja y en una línea al terminar (T-350)', async () => {
+  await emparejarYEntrar()
+  sumar(comandos(1, 30))
+  await expect(pagina.locator('.paso')).toHaveCount(33)
+  await expect(pagina.getByRole('button', { name: /^Proceso/ })).toHaveCount(0)
+  expect(await abajoDeTodo()).toBe(true)
+  await pagina.screenshot({ path: 'test-results/t350-movil-trabajando.png' })
+  sumar([respuesta('r1', 3)], 'terminada')
+  const linea = pagina.getByRole('button', { name: /^Proceso/ })
+  await expect(linea).toContainText('33 herramientas · 1 nota · 3 min')
+  await expect(pagina.locator('.paso')).toHaveCount(0)
+  await expect(pagina.getByText('r1, párrafo 1 de la respuesta.')).toBeInViewport()
+  await expect(pagina.getByText('r1, párrafo 3 de la respuesta.')).toBeInViewport()
+  await pagina.screenshot({ path: 'test-results/t350-movil-plegado.png' })
+  await linea.click()
+  await expect(linea).toHaveAttribute('aria-expanded', 'true')
+  await expect(pagina.locator('.paso')).toHaveCount(33)
+  await expect(pagina.locator('.paso').first()).toContainText('docs/estado.md')
+  await expect(pagina.locator('.paso').last()).toContainText('comando 30')
+  await pagina.screenshot({ path: 'test-results/t350-movil-abierto.png' })
+  await linea.click()
+  await expect(pagina.locator('.paso')).toHaveCount(0)
+})
+
+test('si estás leyendo más arriba, la pantalla no salta ni con más pasos ni al terminar (T-350)', async () => {
+  await emparejarYEntrar()
+  // Más de las que llegan al celular (80): con cada paso nuevo se va el más viejo.
+  sumar(comandos(1, 90))
+  await expect(pagina.getByText('comando 90', { exact: true })).toBeVisible()
+  await pagina.locator('.hilo').evaluate((h) => {
+    h.scrollTop = h.scrollHeight / 2
+  })
+  await pagina.waitForTimeout(200)
+  const enElMedio = await alto('comando 55')
+  expect(enElMedio).toBeGreaterThan(0)
+  sumar(comandos(91, 5))
+  await expect(pagina.getByText('comando 95', { exact: true })).toBeAttached()
+  expect(Math.abs((await alto('comando 55')) - enElMedio)).toBeLessThan(2)
+  // Termina: lo que leías sigue en su lugar, con la línea para plegarlo arriba.
+  sumar([respuesta('r1', 3)], 'terminada')
+  const linea = pagina.getByRole('button', { name: /^Proceso/ })
+  await expect(linea).toHaveAttribute('aria-expanded', 'true')
+  expect(Math.abs((await alto('comando 55')) - enElMedio)).toBeLessThan(2)
+  await linea.click()
+  await expect(pagina.locator('.paso')).toHaveCount(0)
+
+  // Leyendo una respuesta de antes, lo nuevo se pliega abajo sin moverla.
+  await escribir('Otra cosa')
+  sumar([respuesta('r2', 40)], 'terminada')
+  await expect(pagina.getByText('r2, párrafo 40 de la respuesta.')).toBeAttached()
+  await escribir('Y otra más')
+  sumar(comandos(200, 30))
+  await expect(pagina.getByText('comando 229', { exact: true })).toBeVisible()
+  await pagina.getByText('r2, párrafo 5 de la respuesta.').scrollIntoViewIfNeeded()
+  await pagina.waitForTimeout(200)
+  const leyendo = await alto('r2, párrafo 5 de la respuesta.')
+  sumar([respuesta('r3', 2)], 'terminada')
+  await expect(pagina.getByText('r3, párrafo 2 de la respuesta.')).toBeAttached()
+  await expect(pagina.locator('.paso')).toHaveCount(0)
+  expect(Math.abs((await alto('r2, párrafo 5 de la respuesta.')) - leyendo)).toBeLessThan(2)
+})
+
+test('si falló o la detuviste, los comandos quedan a la vista; si respondió y siguió, también su respuesta (T-350)', async () => {
+  await emparejarYEntrar()
+  sumar([{ tipo: 'aviso', id: 'e1', clase: 'error', texto: 'Se cortó la conexión.' }], 'error')
+  await expect(pagina.getByText('Se cortó la conexión.')).toBeVisible()
+  await expect(pagina.locator('.paso')).toHaveCount(3)
+  await expect(pagina.getByRole('button', { name: /^Proceso/ })).toHaveCount(0)
+  await pagina.screenshot({ path: 'test-results/t350-movil-fallo.png' })
+  await escribir('Sigue')
+  sumar([...comandos(1, 4), respuesta('r1', 1), ...comandos(5, 2), respuesta('r2', 1)], 'terminada')
+  await expect(pagina.getByRole('button', { name: /^Proceso/ })).toHaveCount(2)
+  await expect(pagina.getByText('r1, párrafo 1 de la respuesta.')).toBeVisible()
+  await expect(pagina.getByText('r2, párrafo 1 de la respuesta.')).toBeVisible()
+})
+
 test('lo que escribe la IA, con su formato; tocar una pregunta que dejó la abre (T-320)', async () => {
   const md = `## Lo que hice
 Pasaron **208** paquetes, con \`migrar.ts\`. Mira [la guía](https://ejemplo.org/guia).
@@ -577,7 +692,7 @@ test('un chat nuevo (T-320): en blanco sin mandar nada, volver a la de antes, y 
   await expect(nueva).toBeDisabled()
   await pagina.screenshot({ path: 'test-results/t320-movil-nueva.png' })
   await pagina.getByRole('button', { name: 'Volver a la de antes' }).click()
-  await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
+  await expect(pagina.getByText('Listo.', { exact: true })).toBeVisible()
   expect(conv.enviados).toHaveLength(0)
 
   // Si la IA empieza a trabajar mientras escribes, vuelve a la que trabaja y lo escrito queda.
@@ -716,6 +831,9 @@ test('el reloj: las conversaciones anteriores, una abierta para leer y la de aho
   // Una anterior se lee: su texto y sus pasos, sin cuadro para escribir.
   await filas.nth(1).click()
   await expect(pagina.getByText('Definí el formato nuevo de los paquetes')).toBeVisible()
+  // Sus pasos llegan plegados, y se abren al tocar la línea (T-350).
+  await expect(pagina.locator('.paso')).toHaveCount(0)
+  await pagina.getByRole('button', { name: /^Proceso/ }).click()
   await expect(pagina.locator('.paso')).toHaveCount(1)
   await expect(pagina.locator('.vivo')).toHaveCount(0)
   await expect(pagina.getByLabel('Mensaje para la IA')).toHaveCount(0)
