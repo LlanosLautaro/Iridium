@@ -636,14 +636,17 @@ export class Conversaciones {
     this.emitir(p, [])
   }
 
-  /** Se cerró la sesión: si mientras trabajaba se cambió su memoria, la cuenta pasa al máximo nuevo (T-448). */
-  private async alDiaConSuMemoria(p: Proyecto): Promise<void> {
-    const id = p.id
-    if (!id || !p.contexto || esDeCodex(id) || esDeGrabada(id)) return
-    const completa = (await this.d.registro.de(id))?.memoriaCompleta
-    if (completa === undefined) return
-    const m = await this.memoria(p.ruta, id, p.ajusteUsado?.modelo ?? null)
-    if (m && !p.sesion) this.ponerMaximo(p, id, m.completa ? m.maximo : m.normal)
+  /**
+   * Se cerró la sesión o se eligió otro modelo: si se tocó su memoria, la cuenta pasa al máximo con el que va a seguir
+   * (T-448). Con un modelo que no llega a más, el suyo, aunque la tenga prendida.
+   */
+  private async alDiaConSuMemoria(p: Proyecto, id: string | null): Promise<void> {
+    if (!id || p.sesion || esDeCodex(id) || esDeGrabada(id)) return
+    const ficha = await this.d.registro.de(id)
+    if (ficha?.memoriaCompleta === undefined) return
+    const m = await this.memoriaDe((ficha.ajuste ?? p.ajusteUsado)?.modelo ?? null)
+    const completa = await this.conCompleta(p, id)
+    if (m && !p.sesion) this.ponerMaximo(p, id, completa ? m.maximo : m.normal)
   }
 
   /**
@@ -788,6 +791,7 @@ export class Conversaciones {
     const antes = (await this.d.registro.de(id))?.ajuste
     if (antes?.modelo === ajuste.modelo && antes.esfuerzo === ajuste.esfuerzo) return
     await this.d.registro.guardar(id, this.resumenInicial(this.proyecto(ruta), 'afuera'), { ajuste })
+    await this.alDiaConSuMemoria(this.proyecto(ruta), id)
   }
 
   /** La conversación del proyecto para mostrarla. No manda nada al modelo (D-020). */
@@ -1661,7 +1665,7 @@ export class Conversaciones {
         return
       case 'cerrada': {
         p.sesion = null
-        void this.alDiaConSuMemoria(p).catch(() => {})
+        void this.alDiaConSuMemoria(p, p.id).catch(() => {})
         const habiaFondo = p.fondo.length > 0 || p.porRetomar
         p.fondo = []
         p.porRetomar = false

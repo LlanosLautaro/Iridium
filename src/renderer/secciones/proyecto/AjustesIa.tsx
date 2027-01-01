@@ -498,6 +498,11 @@ export function MedidorContexto({
                 ocupa menos, pero la IA puede olvidar detalles y hacerlo gasta uso. Si cambia el tema,
                 conviene una <b>Nueva</b>.
               </p>
+              {!memoria && contexto.usados > contexto.maximo && (
+                <p className="nota memoria-pasada" role="status">
+                  Ya ocupa más de {enPalabras(contexto.maximo)}: se resume en el próximo mensaje.
+                </p>
+              )}
               <button
                 type="button"
                 role="menuitem"

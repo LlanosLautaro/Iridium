@@ -129,6 +129,17 @@ describe('la memoria de cada conversación', () => {
     expect(await c.memoria(alfa, 'codex:1', 'codex:gpt-falso')).toBeNull()
   })
 
+  it('al pasar a un modelo que no llega a más, la cuenta dice el suyo; al volver, el completo', async () => {
+    const c = armar(falso(430_000))
+    const id = await hablar(c, 'Uno')
+    await c.ponerMemoria(alfa, id, modelo, true)
+    expect(await maximo(c)).toBe(MAXIMO)
+    await c.recordar(alfa, id, { modelo: 'haiku', esfuerzo: null })
+    expect(await maximo(c)).toBe(NORMAL)
+    await c.recordar(alfa, id, { modelo: 'opus', esfuerzo: null })
+    expect(await maximo(c)).toBe(MAXIMO)
+  })
+
   it('con la caché viva y más de 200 mil, al despertarla no la resume; con lo normal, sí', async () => {
     for (const completa of [true, false]) {
       const motor = falso(250_000)

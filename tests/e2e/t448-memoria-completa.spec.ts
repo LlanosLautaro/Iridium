@@ -51,6 +51,10 @@ async function abrir(mas: Record<string, string> = {}): Promise<Page> {
 }
 const ctx = (win: Page) => win.locator('.compositor .medidor-ctx')
 const interruptor = (win: Page) => win.getByRole('checkbox', { name: /Resumir recién cerca de 1 millón/ })
+async function elegirModelo(win: Page, cual: RegExp) {
+  await win.locator('.ajustes-ia .elegir-ia').first().getByRole('button').click()
+  await win.getByRole('menuitemradio', { name: cual }).first().click()
+}
 async function mandar(win: Page, texto: string, cuenta: string) {
   const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
   await campo.fill(texto)
@@ -75,6 +79,16 @@ test('Se prende por conversación, pasa de 400 mil y al apagarla avisa', async (
   await mandar(win, 'Tres', '440k/1M')
   await expect(win.locator('.linea-aviso.resumida')).toHaveCount(0)
 
+  // Con un modelo que no llega a más, la cuenta y el aviso son los suyos; al volver, los de la completa.
+  await elegirModelo(win, /Haiku/)
+  await expect(ctx(win)).toContainText('440k/400k')
+  await ctx(win).click()
+  await expect(interruptor(win)).toHaveCount(0)
+  await expect(win.locator('.memoria-pasada')).toContainText('se resume en el próximo mensaje')
+  await win.keyboard.press('Escape')
+  await elegirModelo(win, /Opus/)
+  await expect(ctx(win)).toContainText('440k/1M')
+
   await ctx(win).click()
   await interruptor(win).click()
   await expect(win.locator('.memoria-pasada')).toContainText('se resume en el próximo mensaje')
@@ -97,8 +111,7 @@ test('Una nueva la trae apagada, y con Haiku no sale', async () => {
   await ctx(win).click()
   await expect(interruptor(win)).not.toBeChecked()
   await win.keyboard.press('Escape')
-  await win.locator('.ajustes-ia .elegir-ia').first().getByRole('button').click()
-  await win.getByRole('menuitemradio', { name: /Haiku/ }).click()
+  await elegirModelo(win, /Haiku/)
   await ctx(win).click()
   await expect(win.getByRole('menuitem', { name: 'Resumir la conversación' })).toBeVisible()
   await expect(interruptor(win)).toHaveCount(0)
