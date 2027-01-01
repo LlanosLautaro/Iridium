@@ -2617,3 +2617,6 @@ El 2027-01-01, en E-192, la prueba de `tests/e2e/i6-uso.spec.ts` «un proyecto q
 ## T-481 — El gesto Atrás que a veces no vuelve
 Estado: pendiente · Frente: Android · Fecha: 2027-01-01 · Origen: E-155
 En el teléfono emulado, el primer gesto Atrás después de emparejar no volvió a la lista dos veces el 2027-01-01 (12:22 y 16:35). A las 16:35 Android aceptó el gesto y la app siguió en el proyecto. Después, 88 gestos seguidos anduvieron. Falta saber si el gesto llegó a la app (`handleOnBackPressed`) o se perdió en el emulador: si llegó, también puede pasar en el celular del usuario. Lo medido, en `modulos/android/estado.md` › Log de iteraciones.
+
+## T-483 — qué tanto control tiene ahora mismo la IA sobre lo que sale en un pendiente? qué partes son de iridium tratando de deducir el output de la IA y qué porcentaje es de que la IA deliberadamente anote las cosa que quiere mandar para el pendiente? porque ahora nos inclinaríamos totalmente para lo segundo creo yo
+Estado: nueva · Idea: usuario · Fecha: 2027-01-01
