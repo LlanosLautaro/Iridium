@@ -5,7 +5,8 @@ import { execSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 import { armarCarpetaClaude } from '../muestras/carpeta-claude'
 
 let base: string
@@ -77,6 +78,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   try {
     abierta?.process().kill()
   } catch {

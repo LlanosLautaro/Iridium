@@ -171,11 +171,18 @@ export async function anotar(
       }),
     )
     if (r.tipo === 'error') return mal(`No se anotó: ${r.mensaje}`)
-    return { ok: true, texto: confirmacion(que, codigo, ruta, frente, archivos, leido.ok) }
+    return {
+      ok: true,
+      texto: `${confirmacion(que, codigo, ruta, frente, archivos, leido.ok)} ${guardalo(ruta)}`,
+    }
   } catch (e) {
     return mal(`No se anotó: ${e instanceof Error ? e.message : String(e)}`)
   }
 }
+
+/** Suelto, frena a los frentes que traen ese mismo archivo (E-185). */
+const guardalo = (ruta: string) =>
+  `Si el proyecto usa git, guarda \`${ruta}\` en un commit con tu trabajo, en este turno: sin guardar, frena lo que juntan los demás frentes.`
 
 function confirmacion(
   que: QueAnotar,

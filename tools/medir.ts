@@ -5,17 +5,20 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, type Page } from '@playwright/test'
+import type { ElectronApplication, Page } from '@playwright/test'
+import { alTerminar, conTope, electron, enPaso } from './abiertas.ts'
 import { elegirProyectos } from './proyectos-copia.ts'
 
 const raiz = process.argv[2]
 const exe = process.argv[3]
 if (!raiz) throw new Error('Falta la carpeta de proyectos copiada.')
+conTope(15)
 // Los proyectos se eligen por lo que tienen, sin nombrarlos (D-082).
 const { iridium: IRIDIUM, trabajo: B, conPrueba } = elegirProyectos(raiz)
 const C = conPrueba.nombre
 const resultado: Record<string, unknown> = { raiz, app: exe ?? 'pnpm build', fecha: new Date().toISOString() }
 const anotar = (clave: string, valor: unknown) => {
+  enPaso(`después de ${clave}`, { callado: true })
   resultado[clave] = valor
   console.log(clave, JSON.stringify(valor))
 }
@@ -128,7 +131,13 @@ async function enviar(win: Page, texto: string) {
 
 const datos = await mkdtemp(join(tmpdir(), 'iridium-medir-'))
 await writeFile(join(datos, 'config.json'), JSON.stringify({ version: 1, raiz }))
+const terminar = alTerminar(async () => {
+  await mkdir('tools/salida', { recursive: true })
+  await writeFile('tools/salida/medir.json', `${JSON.stringify(resultado, null, 2)}\n`)
+  await rm(datos, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
+})
 try {
+  enPaso('abrir hasta ver la grilla, tres veces')
   // 1. Abrir hasta ver la grilla, tres veces (la primera, con la caché de Windows fría para esta copia).
   const aperturas: number[] = []
   for (let i = 0; i < 3; i++) {
@@ -227,9 +236,6 @@ try {
     }
   }
   anotar('memoriaUnDia', { antes, cada30Vueltas: serie })
-  await app.close()
 } finally {
-  await mkdir('tools/salida', { recursive: true })
-  await writeFile('tools/salida/medir.json', `${JSON.stringify(resultado, null, 2)}\n`)
-  await rm(datos, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
+  await terminar()
 }

@@ -3,7 +3,8 @@
 // puente; y en Revisión el comentario abre la sección del plugin.
 import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const PUERTO = 47396
 let base: string
@@ -124,6 +125,7 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
+  await cerrarAbiertas()
   await app?.close()
   await rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })

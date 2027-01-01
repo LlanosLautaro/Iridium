@@ -5,8 +5,9 @@
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import { MARCAS_DEMO } from '../../src/compartido/demo'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 import { abrirPregunta } from './pregunta'
 
 let raiz: string
@@ -26,6 +27,8 @@ async function abrir(extra: Record<string, string> = {}): Promise<{ app: Electro
   await win.setViewportSize({ width: 1440, height: 900 })
   return { app, win }
 }
+
+test.afterEach(cerrarAbiertas)
 
 test.beforeEach(async () => {
   raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
