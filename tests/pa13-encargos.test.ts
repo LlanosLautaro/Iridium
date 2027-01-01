@@ -5,11 +5,14 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { corridasDeLaOrden, esSinVentana, sueleSerCorta } from '../src/main/core/cortas'
 import {
   abiertoDe,
   alAbrir,
+  anotarAlargadas,
   anotarReservas,
   type Borrador,
+  CORRIDA,
   cambiar,
   cancelar,
   cerrar,
@@ -807,6 +810,234 @@ describe('las pruebas, de a una por proyecto (T-464)', () => {
     d = corre(d, 'E-1', 100, 'motor')
     d = pide(pide(d, 'E-3', 21, true), 'E-5', 22)
     expect(lanza(d)).toEqual(['E-5'])
+  })
+})
+
+describe('las pruebas cortas, por un lugar aparte (T-443)', () => {
+  const MIN = 60_000
+  const GAMA = 'D:\\Proyectos\\Gama'
+  const CORTA = 'pnpm vitest run tests/corta.test.ts'
+  const DE: Record<string, string> = { 'E-4': BETA, 'E-5': BETA, 'E-6': GAMA }
+  const quien = (id: string) => de(id, DE[id] ?? ALFA)
+  /** E-1 a E-3 de Alfa, E-4 y E-5 de Beta y E-6 de Gama; la corta tardó eso, en cada uno de los tres. */
+  const seis = (...corridas: [minutos: number, codigo: number | null][]) => {
+    const d = arrancar(
+      cola(
+        borrador('a'),
+        borrador('b'),
+        borrador('c'),
+        borrador('x', { proyecto: BETA }),
+        borrador('y', { proyecto: BETA }),
+        borrador('z', { proyecto: GAMA }),
+      ),
+      'E-1',
+      'E-2',
+      'E-3',
+      'E-4',
+      'E-5',
+      'E-6',
+    )
+    for (const id of ['E-1', 'E-4', 'E-6'])
+      corridas.forEach(([minutos, codigo], i) => {
+        const desde = i * 60 * MIN
+        e(d, id).historia.push(
+          { cuando: desde, que: `corre: ${CORTA}` },
+          {
+            cuando: desde + minutos * MIN,
+            que: `terminó: ${CORTA}${codigo === null ? '' : ` (${codigo})`}`,
+          },
+        )
+      })
+    return d
+  }
+  const conHistoria = () => seis([1, 0], [2, 0])
+  const pide = (d: DatosEncargos, id: string, t: number, orden = CORTA, sola = false) =>
+    bien(pedir(d, quien(id), ['pruebas'], t, orden, undefined, sola))
+  const lanzados = (d: DatosEncargos, mas: Partial<Situacion> = {}) =>
+    queToca(d, situacion(mas)).flatMap((p) => (p.que === 'lanzar' ? [p] : []))
+  const lanza = (d: DatosEncargos, mas: Partial<Situacion> = {}) =>
+    lanzados(d, mas).map((p) => `${p.quien.encargo}${p.corta ? ' corta' : ''}`)
+  let pid = 1000
+  /** Lanza todo lo que toca, como Iridium. */
+  const correTodo = (d: DatosEncargos, ahora: number) =>
+    lanzados(d).reduce(
+      (n, p) =>
+        programaLanzado(
+          n,
+          {
+            ...programa(p.quien.encargo, p.turno, pid++, p.quien.proyecto),
+            nacio: ahora,
+            orden: p.orden,
+          },
+          ahora,
+          p.corta === true,
+        ),
+      d,
+    )
+  const termina = (d: DatosEncargos, id: string, ahora: number) => {
+    const p = d.programas.find((x) => x.encargo === id && x.termino === undefined)
+    if (!p) throw new Error(`${id} no corre`)
+    return programaTermino(d, p, 0, true, ahora)
+  }
+  const conLarga = () => correTodo(pide(conHistoria(), 'E-1', 20, 'pnpm test'), 1000 * MIN)
+
+  it('una corta entra con una larga corriendo; otra corta y otra larga esperan', () => {
+    let d = pide(pide(conLarga(), 'E-2', 21), 'E-3', 22)
+    expect(lanza(d)).toEqual(['E-2 corta'])
+    d = correTodo(d, 1001 * MIN)
+    expect(lanza(d)).toEqual([])
+    expect(queEspera(d, 'E-3', situacion())).toBe('Espera las pruebas: las tiene «Lo de a»')
+    expect(leerEncargos(escribirEncargos(d))).toEqual(d)
+    // La segunda entra al terminar la primera, con la larga todavía corriendo.
+    expect(lanza(termina(d, 'E-2', 1002 * MIN))).toEqual(['E-3 corta'])
+    const larga = pide(correTodo(pide(conLarga(), 'E-2', 21), 1001 * MIN), 'E-3', 22, 'pnpm test')
+    expect(lanza(larga)).toEqual([])
+    expect(lanza(termina(larga, 'E-2', 1002 * MIN))).toEqual([])
+    expect(lanza(termina(larga, 'E-1', 1002 * MIN))).toEqual(['E-3'])
+  })
+
+  it('hay una sola corta en toda la PC, aparte del tope de dos proyectos', () => {
+    let d = correTodo(pide(conLarga(), 'E-4', 21, 'pnpm test'), 1000 * MIN)
+    d = pide(pide(d, 'E-6', 22), 'E-2', 23)
+    expect(lanza(d)).toEqual(['E-6 corta'])
+    d = correTodo(d, 1001 * MIN)
+    expect(d.programas.map((p) => p.encargo)).toEqual(['E-1', 'E-4', 'E-6'])
+    expect(lanza(d)).toEqual([])
+  })
+
+  it('con una medida o con el motor en uso, no entra ninguna al lado', () => {
+    const esperan = pide(conLarga(), 'E-2', 30)
+    expect(lanza(esperan, { motoresAjenos: [{ nombre: 'Unreal' }] })).toEqual([])
+    const conMotor = programaLanzado(esperan, programa('E-4', 'motor', 1, BETA), 25)
+    expect(lanza(conMotor)).toEqual([])
+    // La medida que corre.
+    const mide = correTodo(pide(conHistoria(), 'E-1', 20, 'medir', true), 1000 * MIN)
+    expect(lanza(pide(mide, 'E-2', 30))).toEqual([])
+    // La que espera a que termine la larga de otro proyecto.
+    const porMedir = pide(pide(conLarga(), 'E-4', 21, 'medir', true), 'E-2', 30)
+    expect(lanza(porMedir)).toEqual([])
+    expect(queEspera(porMedir, 'E-2', situacion())).toContain('va a medir')
+    // La que espera a la larga de su mismo proyecto: tampoco entra otra corta al terminar la que ya corría.
+    const conCorta = correTodo(pide(conLarga(), 'E-2', 21), 1001 * MIN)
+    const delMismo = pide(pide(conCorta, 'E-3', 22, 'medir', true), 'E-4', 30)
+    expect(lanza(delMismo)).toEqual([])
+    const sinCorta = termina(delMismo, 'E-2', 1002 * MIN)
+    expect(lanza(sinCorta)).toEqual([])
+    expect(lanza(pide(sinCorta, 'E-2', 31))).toEqual([])
+    expect(queEspera(sinCorta, 'E-4', situacion())).toContain('va a medir')
+    expect(lanza(termina(sinCorta, 'E-1', 1003 * MIN))).toEqual(['E-3'])
+  })
+
+  it('sin historial suficiente, o con una larga entre las últimas, va por la fila de siempre', () => {
+    const probar = (...c: [number, number | null][]) =>
+      lanza(pide(correTodo(pide(seis(...c), 'E-1', 20, 'pnpm test'), 1000 * MIN), 'E-2', 21))
+    expect(probar()).toEqual([])
+    expect(probar([1, 0])).toEqual([])
+    // Fallar enseguida no dice cuánto tarda; fallar entre otras que terminaron bien no la saca.
+    expect(probar([0, 1], [0, 1], [0, 1])).toEqual([])
+    expect(probar([1, 0], [2, 0], [1, 1])).toEqual(['E-2 corta'])
+    expect(probar([1, 0], [2, 0], [4, 0])).toEqual([])
+    // Cortada a los 10 minutos también es larga; cortada enseguida no cuenta.
+    expect(probar([1, 0], [2, 0], [10, null])).toEqual([])
+    expect(probar([1, 0], [2, 0], [1, null])).toEqual(['E-2 corta'])
+    // Cinco cortas después de una larga la vuelven a dejar.
+    expect(probar([4, 0], [1, 0], [1, 0], [1, 0], [1, 0], [1, 0])).toEqual(['E-2 corta'])
+    // Sola, corre igual.
+    expect(lanza(pide(seis(), 'E-2', 21))).toEqual(['E-2'])
+    // Lo que tardó en Alfa no vale para otro proyecto.
+    const d = conHistoria()
+    e(d, 'E-4').historia = []
+    expect(sueleSerCorta(d, ALFA, `call ${CORTA}`)).toBe(true)
+    expect(sueleSerCorta(d, BETA, CORTA)).toBe(false)
+  })
+
+  it('lo que corre el chat del proyecto sobre una foto también entra, y sus corridas cuentan (T-463)', () => {
+    const chat = de(CORRIDA)
+    const d = bien(pedir(conLarga(), chat, ['pruebas'], 21, CORTA))
+    expect(lanza(d)).toEqual([`${CORRIDA} corta`])
+    expect(correTodo(d, 1001 * MIN).turnos.find((t) => t.encargo === CORRIDA)?.corta).toBe(true)
+    // Dos corridas buenas del chat alcanzan para que la orden sea corta.
+    let sin = correTodo(seis(), 0)
+    for (const t of [10, 20]) {
+      sin = correTodo(bien(pedir(sin, chat, ['pruebas'], t, CORTA)), t * MIN)
+      sin = termina(sin, CORRIDA, (t + 1) * MIN)
+    }
+    expect(corridasDeLaOrden(sin, ALFA, CORTA).map((c) => c.tardo)).toContain(MIN)
+  })
+
+  it('solo entran las que no abren ventanas ni miden', () => {
+    for (const si of [
+      CORTA,
+      'call npx vitest run tests/a',
+      'pnpm typecheck && pnpm lint && pnpm vitest run a',
+      'cd movil && npm run lint',
+    ])
+      expect(esSinVentana(si), si).toBe(true)
+    for (const no of [
+      'pnpm e2e',
+      'npx playwright test a',
+      'pnpm build && pnpm vitest run a',
+      'probar.bat',
+      'pnpm velocidad',
+      'npx vitest run --mode velocidad',
+      'pnpm test',
+      'cd movil',
+    ])
+      expect(esSinVentana(no), no).toBe(false)
+  })
+
+  it('la que se alarga sigue, cuenta como larga y no deja empezar otra', () => {
+    let d = correTodo(pide(conLarga(), 'E-2', 21), 1000 * MIN)
+    expect(anotarAlargadas(d, 1002 * MIN)).toBe(d)
+    d = anotarAlargadas(d, 1003 * MIN)
+    expect(d.turnos.map((t) => [t.encargo, t.corta, t.alargada])).toEqual([
+      ['E-1', undefined, undefined],
+      ['E-2', undefined, true],
+    ])
+    expect(leerEncargos(escribirEncargos(d))).toEqual(d)
+    // Ni una corta ni una larga de Alfa, ni una larga de Beta: ya hay dos.
+    expect(lanza(pide(d, 'E-3', 30))).toEqual([])
+    expect(lanza(pide(d, 'E-3', 30, 'pnpm test'))).toEqual([])
+    expect(lanza(pide(d, 'E-4', 30, 'pnpm test'))).toEqual([])
+    // Termina la larga: la alargada ocupa su lugar y el de las cortas se abre, pero otra larga no entra.
+    const sinLarga = termina(d, 'E-1', 1004 * MIN)
+    expect(lanza(pide(sinLarga, 'E-3', 30))).toEqual(['E-3 corta'])
+    expect(lanza(pide(sinLarga, 'E-3', 30, 'pnpm test'))).toEqual([])
+    // Al terminar, su corrida larga la manda por la fila de siempre.
+    expect(sueleSerCorta(termina(d, 'E-2', 1005 * MIN), ALFA, CORTA)).toBe(false)
+  })
+
+  it('por más que se alarguen, nunca corren más de tres, ni dos largas de un proyecto por la fila', () => {
+    let d = conLarga()
+    const ids = ['E-2', 'E-4', 'E-6', 'E-3', 'E-5']
+    ids.forEach((id, i) => {
+      d = pide(d, id, 30 + i, i % 2 ? 'pnpm test' : CORTA)
+    })
+    for (let t = 1000; t < 1040; t += 2) {
+      d = anotarAlargadas(correTodo(d, t * MIN), (t + 1) * MIN)
+      expect(d.programas.filter((p) => p.termino === undefined).length).toBeLessThanOrEqual(3)
+      expect(d.turnos.filter((x) => x.corta).length).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('una corta no le quita las pruebas a quien espera la carpeta y las pruebas juntas (T-438)', () => {
+    let d = bien(pedir(conLarga(), quien('E-2'), ['carpeta', 'pruebas'], 21, 'pnpm test'))
+    d = pide(d, 'E-3', 22)
+    expect(lanza(d)).toEqual(['E-3 corta'])
+    d = termina(correTodo(d, 1001 * MIN), 'E-1', 1002 * MIN)
+    expect(queToca(d, situacion())).toContainEqual({
+      que: 'dar',
+      quien: quien('E-2'),
+      turnos: ['carpeta', 'pruebas'],
+    })
+    // Y una corta que pide la carpeta recibe las dos cosas, con su lugar anotado.
+    let c = bien(pedir(conLarga(), quien('E-2'), ['carpeta', 'pruebas'], 21, CORTA))
+    const paso = queToca(c, situacion()).find((p) => p.que === 'dar')
+    expect(paso).toMatchObject({ corta: true, turnos: ['carpeta', 'pruebas'] })
+    c = turnoDado(empezarADar(c, quien('E-2'), 22, true), quien('E-2'), false, 23)
+    expect(c.turnos.find((t) => t.que === 'pruebas' && t.encargo === 'E-2')?.corta).toBe(true)
+    expect(lanza(c)).toEqual(['E-2'])
+    expect(lanza(pide(c, 'E-3', 24))).toEqual(['E-2'])
   })
 })
 

@@ -2431,7 +2431,8 @@ Solo 13 de 38 corridas de la suite entera salieron en verde; casi siempre fallan
 Hecho el 2027-01-01: las pruebas ya no fallan por la carga de la PC; las que miden tiempo van aparte (`pnpm velocidad`) y las largas, en partes. Sin comprobar, por pedido del usuario: las cinco vueltas finales de la suite y la última `pnpm velocidad`. Informe: `evidencia/T-442.md`.
 
 ## T-443 — Las pruebas cortas, sin hacer la fila larga
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Hecho el 2027-01-01: unas pruebas que suelen tardar menos de 3 minutos ya no esperan detrás de unas largas: entran al lado, de a una. No entran mientras se mide algo ni con el motor de un juego en uso. Las que abren la app siguen en la fila. Medido, no hacen fallar a las largas, aunque las demoran un poco. Además, si a la copia le falta instalar lo que usa la prueba, la IA se entera antes de esperar (D-488, `evidencia/T-443.md`).
 65 de 144 corridas de un día duraron menos de 3 minutos y esperaron detrás de las largas. Un segundo lugar solo para ellas, que se cierra cuando corre una medida (T-434) o el motor. Además, avisar antes de entrar en la fila si a la copia le falta instalar lo que usa la prueba («vitest not found», cinco encargos). Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige.
 
 ## T-444 — Resumir antes de llamar al evaluador
@@ -2504,8 +2505,9 @@ Estado: pendiente · Frente: Pulido · Fecha: 2027-01-01 · Origen: T-417
 Después de T-417, con 500 turnos cada mensaje cuesta 196 ms y con 20, 80: 2,4 veces más, y se había pedido parecido. Lo anterior ya no se redibuja, y `contain` y `content-visibility` no sirvieron (log de E-182). Buscar en qué se va la diferencia y decidir si vale la pena. Conviene junto con la tanda 3, que también cambia `Conversacion.tsx`.
 
 ## T-463 — El Director conduce los encargos en marcha
-Estado: en curso · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-477
-El 2026-12-31 tres arreglos listos pasaron horas en la fila y el chat del proyecto no podía hacer nada: cambiar un encargo no le llegaba a su IA. Primera parte, pedida por el usuario el 2027-01-01 y hecha por el chat del proyecto: la herramienta `encargo` suma escribirle a un frente (y retirar lo que espera), cerrar uno ya juntado y ordenar la fila; y `frentes_ver` dice desde cuándo espera cada uno y cuántas corridas fallaron. Falta: que Iridium despierte al Director cuando algo se estanca, el límite de vueltas, el camino de urgencia y la guía del Director. Detener la cola, empezar a la fuerza, las condiciones y el tope siguen en T-441 (E-189).
+Estado: hecho · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-477
+El 2026-12-31 tres arreglos listos pasaron horas en la fila y el chat del proyecto no podía hacer nada: cambiar un encargo no le llegaba a su IA. Primera parte, pedida por el usuario el 2027-01-01 y hecha por el chat del proyecto: la herramienta `encargo` suma escribirle a un frente (y retirar lo que espera), cerrar uno ya juntado y ordenar la fila; y `frentes_ver` dice desde cuándo espera cada uno y cuántas corridas fallaron. Detener la cola, empezar a la fuerza, las condiciones y el tope son de T-441 (E-189).
+Hecho el 2027-01-01: si un encargo espera más de una hora o falla dos veces seguidas, Iridium se lo cuenta al chat del proyecto, que decide qué hacer. La corrida que sigue lo espera hasta 10 minutos y después corre sola. El chat también puede pedir unas pruebas sin frenar a los demás. Informe: `evidencia/T-463.md`.
 
 ## T-464 — Las pruebas pesadas, de a una por proyecto
 Estado: hecho · Frente: Frentes · Fecha: 2027-01-01 · Origen: D-486
@@ -2522,3 +2524,12 @@ Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-3
 Evaluada el 2027-01-01: chico, del frente Android, y puede ir sola. Falta que la pregunta abierta diga que ya se respondió en la PC y que la fila de la Bandeja se abra con lo escrito; el título que asoma se arregla en el mismo paso. Se comprueba en el Android emulado.
 Recomendación: aprobar — hoy no se pierde lo que escribiste, pero nada te dice que sigue ahí y parece perdido.
 Encontrado al comprobar T-338. En el celular, si mientras escribes una respuesta la pregunta queda contestada en la PC, la pantalla no lo dice. Al tocar Enviar no se pisa nada y la Bandeja avisa «Ya la contestaste en la PC: quedó lo de la PC», pero esa fila no se puede tocar: lo que escribiste vuelve a verse recién después de «Descartar», y nada lo cuenta. Propuesta: que la pregunta abierta diga que ya está respondida y que esa fila se abra con lo escrito. De paso, con la Bandeja desplazada asoma un pedacito de su título sobre el encabezado (también en la 0.27.0).
+
+## T-467 — Las medidas, sin pruebas ajenas al lado
+Estado: nueva · Idea: IA · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-194
+Una medida pedida con `sola: true` solo frena lo que pasa por `correr`. Si otra IA corre pruebas o arma la app por su cuenta, la medida sale más lenta y nadie se entera. En las medidas de T-443 pasó el 26 % y el 8 % del tiempo de dos corridas. Opciones: que Iridium avise en el resultado cuánto tiempo hubo algo por fuera, o que se lo diga a quien lo corre.
+## T-468 — Las marcas de espera en los Frentes del celular
+Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-440
+Evaluada el 2027-01-01: chico, del frente Android, y puede ir sola. La PC ya sabe cómo está cada uno; falta pasárselo al celular y mostrar la misma marca.
+Recomendación: aprobar — desde el celular verías de un vistazo si un frente espera su turno o está quieto de verdad.
+En los Frentes del celular, el que trabaja lleva su ruedita, pero el que corre un programa y el que está en la fila no llevan ninguna marca. En la PC sí, desde T-440. Lo vio el evaluador (`evidencia/T-440.md`).

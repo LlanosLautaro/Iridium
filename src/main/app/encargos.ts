@@ -35,6 +35,7 @@ import {
   type Arranque,
   abiertoDe,
   alAbrir,
+  anotarAlargadas,
   anotarBase,
   anotarChat,
   anotarFuera,
@@ -45,7 +46,9 @@ import {
   anotarSinPapelera,
   anotarSolto,
   anotarVersionPedida,
+  avisoDeCorrida,
   type Borrador,
+  CORRIDA,
   cambiar,
   cancelar,
   cancelarPedido,
@@ -81,6 +84,7 @@ import {
   type Fin,
   fallaAlDar,
   frenadosPorPapelera,
+  hastaQueDecida,
   limpia,
   loQueCambia,
   MAXIMO_FRENOS,
@@ -113,6 +117,7 @@ import {
   type Quien,
   queEspera,
   queSiga,
+  queSigaCorriendo,
   queToca,
   quienEs,
   RESERVA_MS,
@@ -139,6 +144,7 @@ import {
   yaBorro,
 } from '../core/encargos'
 import {
+  detalleDeEstancado,
   type HerramientaEncargos,
   INSTRUCCION_ENCARGOS,
   leerBorrador,
@@ -172,8 +178,11 @@ import {
 import { conLosEncargos, type ListaPorRepartir, porQueNo } from '../core/repartir'
 import { sinApilarPorClave } from '../core/salud'
 import type { FinDeTrabajo } from '../core/sonido'
+import { carpetaDeArmado, prepararCopia } from '../infra/armados'
 import { cambiadosDesde, commitDe, mismaRuta, sinGuardar } from '../infra/copias'
 import { ArchivoEncargos } from '../infra/encargos'
+import { borrarTodo } from '../infra/fs-sin-asar'
+import { sinInstalar } from '../infra/instalado'
 import { guardarAntes, lasBorradas, PapeleraLlena, quienOcupaMas, sinBorrar } from '../infra/papelera'
 import {
   type Entrega,
@@ -349,6 +358,9 @@ const motivoDe = (e: unknown) => (e instanceof Error ? e.message : String(e))
 const lista = (xs: readonly string[]) =>
   xs.length > 12 ? `${xs.slice(0, 12).join(', ')} y ${xs.length - 12} más` : xs.join(', ')
 const CHAT = 'chat'
+const laCorrida = (proyecto: string): Quien => ({ proyecto, encargo: CORRIDA })
+/** Las dos maneras de correr del chat de un proyecto: con la carpeta y sobre la foto. */
+const susCorridas = (q: Quien): Quien[] => (q.encargo === CHAT ? [q, laCorrida(q.proyecto)] : [q])
 /** Un freno, con cuándo se probó por última vez en esta sesión (0, todavía no). */
 type Frenado = Freno & { probada: number }
 const claveDeFreno = (f: Freno) => `${clave(f.proyecto)}|${grupoDeFreno(f)}`
@@ -383,8 +395,21 @@ interface Dandose {
   quien: Quien
   /** Lo que recibe con la carpeta queda guardado para él mientras se prepara, hasta `RESERVA_PREPARAR_MS` (T-438). */
   turnos: readonly Recurso[]
+  /** Las pruebas las recibe por el lugar de las cortas (T-443). */
+  corta: boolean
   desde: number
   contesta: { vale: boolean }
+  hecho: Promise<void>
+}
+
+/** Lo último guardado en git de un proyecto, sacado aparte para la corrida que pidió su chat (T-463). */
+interface Foto {
+  proyecto: string
+  empezo: number
+  /** Su orden va por el lugar de las cortas (T-443). */
+  corta: boolean
+  /** Sin esto, todavía se está sacando. */
+  lista?: { commit: string; carpeta: string }
   hecho: Promise<void>
 }
 
@@ -405,6 +430,7 @@ export class Encargos {
   private readonly dandose = new Map<string, Dandose>()
   /** Desde cuándo se le guarda el motor o las pruebas a quien espera algo corto (`anotarReservas`). */
   private reservas: ReadonlyMap<string, number> = new Map()
+  private readonly fotos = new Map<string, Foto>()
   /** Los que se están cancelando: no se les empieza a dar nada. */
   private readonly cancelando = new Set<string>()
   /** Lo que no se pudo por ahora, por `claveTrabado`: cada vez espera más. */
@@ -555,13 +581,14 @@ export class Encargos {
       this.dandose.has(clave(proyecto)) ||
       (this.ultimo?.turnos.some((t) => t.que === 'carpeta' && mismoProyecto(t.proyecto, proyecto)) ??
         false) ||
-      this.conPrograma().some((c) => mismoProyecto(c, proyecto))
+      // La corrida sobre una foto no usa la carpeta.
+      this.corriendoAhora().some((p) => mismoProyecto(p.carpeta, proyecto))
     )
   }
 
   /** Las carpetas con un programa que alguien espera: cuentan como trabajando al cerrar Iridium o apagar la PC. */
   conPrograma(): string[] {
-    return [...new Set(this.corriendoAhora().map((p) => p.carpeta))]
+    return [...new Set(this.corriendoAhora().map((p) => (p.encargo === CORRIDA ? p.proyecto : p.carpeta)))]
   }
 
   private corriendoAhora() {
@@ -577,6 +604,7 @@ export class Encargos {
       ...new Set([
         ...[...this.dandose.values()].map((x) => x.quien.proyecto),
         ...[...this.soltando.values()].map((x) => x.proyecto),
+        ...[...this.fotos.values()].flatMap((f) => (f.lista ? [] : [f.proyecto])),
         ...[...this.enMano].flatMap((id) => de(id) ?? []),
       ]),
     ]
@@ -616,7 +644,9 @@ export class Encargos {
           !!d &&
           (e
             ? e.estado === 'trabajando' && !parado(d, e)
-            : p.encargo === CHAT && sigueAlTerminar(d, p.proyecto)),
+            : p.encargo === CORRIDA
+              ? !estaDetenido(d, p.proyecto) && !estaFrenada(d, p.proyecto)
+              : p.encargo === CHAT && sigueAlTerminar(d, p.proyecto)),
       }
     })
   }
@@ -763,6 +793,9 @@ export class Encargos {
       return `Queda${abiertos.length === 1 ? ' un encargo' : `n ${abiertos.length} encargos`} sin terminar: espera a que terminen o pídele a la IA del proyecto que los cancele.`
     if (this.tomada(proyecto))
       return 'La IA del proyecto todavía tiene la carpeta por un encargo: pídele que la suelte.'
+    const corrida = laCorrida(proyecto)
+    if (pedidoDe(d, corrida) || vivos(d, corrida).length)
+      return 'Falta que termine la corrida que pidió la IA del proyecto.'
     const copias = await this.d.paralelo.de(proyecto)
     if (copias.length)
       return `Hay un frente en paralelo abierto (${copias.map((c) => c.frente).join(', ')}): termínalo primero.`
@@ -771,7 +804,14 @@ export class Encargos {
 
   /** El proyecto se eliminó. */
   async olvidar(proyecto: string): Promise<void> {
-    if ((await this.leer()).encargos.some((e) => mismoProyecto(e.proyecto, proyecto)))
+    await this.cerrarProgramas(laCorrida(proyecto)).catch(() => [])
+    this.fotos.delete(clave(proyecto))
+    await borrarTodo(this.carpetaDeFoto(proyecto)).catch((e: unknown) =>
+      this.registrar(`no se pudo borrar la foto de ${basename(proyecto)}: ${motivoDe(e)}`),
+    )
+    const suyo = (x: { proyecto: string }) => mismoProyecto(x.proyecto, proyecto)
+    const d = await this.leer()
+    if (d.encargos.some(suyo) || d.pedidosChat.some(suyo) || d.programas.some(suyo))
       await this.cambiar((d) => olvidarProyecto(d, proyecto))
   }
 
@@ -953,6 +993,8 @@ export class Encargos {
     // Quien espera el programa con la herramienta abierta la suelta ella, y contesta cómo quedó.
     for (const q of porSoltar(await this.leer()))
       if (!this.esperanPrograma.has(deQuienEs(q))) void this.soltarSola(q)
+    if ((await this.leer()).turnos.some((t) => t.corta))
+      await this.cambiar((x) => anotarAlargadas(x, this.ahora()))
     await this.mirarQuietos()
     await this.mirarDetenidas()
     // Antes de leer: una que termina de darse en el medio sigue contando, y al terminar se mira otra vez.
@@ -1005,15 +1047,18 @@ export class Encargos {
       // Sin lugar para nada nuevo, Iridium se está por cerrar o por apagar la PC.
       if ((await this.d.aLaVez()) === 0 || (await this.d.puedeDespertar?.(proyecto)) === false) continue
       this.despertando.add(k)
+      const ahora = this.ahora()
+      const s = motivo.estancados ? await this.situacionVista(d) : null
+      const detalle = s ? (motivo.estancados ?? []).map((x) => detalleDeEstancado(d, x, s, ahora)) : []
       // Aparte: abrir la conversación tarda, y los frentes no tienen por qué esperar.
       void this.d
-        .despertar(proyecto, mensajeParaDespertar(motivo))
+        .despertar(proyecto, mensajeParaDespertar(motivo, detalle))
         .then(async (salio) => {
           // El usuario le escribió justo antes, o la IA no pudo empezar: se mira de nuevo más tarde.
           if (!salio) return this.trabar(k, 'el chat no recibió lo que pasó')
           this.destrabar(k)
           this.registrar(`${basename(proyecto)}: se despertó al chat (${resumenDelMotivo(motivo)})`)
-          await this.cambiar((x) => desperto(x, proyecto, motivo))
+          await this.cambiar((x) => desperto(x, proyecto, motivo, ahora))
         })
         .catch((e: unknown) => this.trabar(k, motivoDe(e)))
         .finally(() => this.despertando.delete(k))
@@ -1252,9 +1297,26 @@ export class Encargos {
       motoresAjenos: procesos ? motoresAjenos(procesos, this.propios, proyectos) : [],
       ...(quienPide ? { quienPide } : {}),
       dandose: dandose.map((x) => x.quien.proyecto),
-      apartados: dandose
-        .filter((x) => ahora - x.desde < RESERVA_PREPARAR_MS)
-        .flatMap((x) => x.turnos.filter((t) => t !== 'carpeta').map((que) => ({ que, ...x.quien }))),
+      apartados: [
+        ...dandose
+          .filter((x) => ahora - x.desde < RESERVA_PREPARAR_MS)
+          .flatMap((x) =>
+            x.turnos
+              .filter((t) => t !== 'carpeta')
+              .map((que) => ({
+                que,
+                ...x.quien,
+                ...(x.corta && que === 'pruebas' ? { corta: true as const } : {}),
+              })),
+          ),
+        ...[...this.fotos.values()]
+          .filter((f) => ahora - f.empezo < RESERVA_PREPARAR_MS && pedidoDe(d, laCorrida(f.proyecto)))
+          .map((f) => ({
+            que: 'pruebas' as const,
+            ...laCorrida(f.proyecto),
+            ...(f.corta ? { corta: true as const } : {}),
+          })),
+      ],
       sinReserva: new Set(
         [...this.reservas].filter(([, desde]) => ahora - desde >= RESERVA_MS).map(([k]) => k),
       ),
@@ -1467,7 +1529,7 @@ export class Encargos {
         const conCarpeta = paso.turnos.includes('carpeta')
         if ((conCarpeta && this.dandose.has(k)) || this.estaTrabado(claveTrabado(paso.quien))) return
         const contesta = { vale: quienPide !== undefined && mismoQuien(quienPide, paso.quien) }
-        const hecho = this.dar(paso.quien, paso.turnos, paso.retoma === true, contesta)
+        const hecho = this.dar(paso.quien, paso.turnos, paso.retoma === true, contesta, paso.corta === true)
           .catch(async (e: unknown) => {
             this.trabar(claveTrabado(paso.quien), motivoDe(e))
             const suya = conCarpeta
@@ -1485,6 +1547,7 @@ export class Encargos {
           this.dandose.set(k, {
             quien: paso.quien,
             turnos: paso.turnos,
+            corta: paso.corta === true,
             desde: this.ahora(),
             contesta,
             hecho,
@@ -1493,7 +1556,7 @@ export class Encargos {
         return
       }
       case 'lanzar':
-        return this.lanzar(paso.quien, paso.turno, paso.orden)
+        return this.lanzar(paso.quien, paso.turno, paso.orden, paso.corta === true)
       case 'motor-abierto': {
         await this.cambiar((d) => pedirQueSuelte(d, paso.encargo, paso.motor))
         const e = this.ultimo?.encargos.find((x) => x.id === paso.encargo)
@@ -1689,6 +1752,7 @@ export class Encargos {
     turnos: Recurso[],
     retoma: boolean,
     contesta: { vale: boolean },
+    corta: boolean,
   ): Promise<void> {
     const d = await this.leer()
     const e = d.encargos.find((x) => x.id === q.encargo)
@@ -1773,9 +1837,9 @@ export class Encargos {
 
     // Ahora sí: queda anotado con dueño antes de tocar nada, así un corte no la deja suelta.
     if (!retoma) {
-      const n = await this.cambiar((x) => empezarADar(x, q, desde))
+      const n = await this.cambiar((x) => empezarADar(x, q, desde, corta))
       if (!turnosDe(n, q).some((t) => t.que === 'carpeta' && t.paso === 'dando'))
-        return this.noSeDio(q, porQueNoSeDio(n, q, turnos))
+        return this.noSeDio(q, porQueNoSeDio(n, q, turnos, corta))
     }
     try {
       await guardarAntes(this.d.datos, que, rev.antes, this.tope)
@@ -1847,28 +1911,91 @@ export class Encargos {
     )
   }
 
-  private async lanzar(q: Quien, turno: 'motor' | 'pruebas', orden: string): Promise<void> {
+  private async lanzar(q: Quien, turno: 'motor' | 'pruebas', orden: string, corta: boolean): Promise<void> {
     const d = await this.leer()
     const e = d.encargos.find((x) => x.id === q.encargo)
     const enElProyecto = !e || turnosDe(d, q).some((t) => t.que === 'carpeta')
-    const carpeta = enElProyecto ? q.proyecto : (e?.copia ?? q.proyecto)
+    const foto = q.encargo === CORRIDA ? await this.laFoto(q, orden, corta) : null
+    if (q.encargo === CORRIDA && !foto) return
+    const carpeta = foto?.carpeta ?? (enElProyecto ? q.proyecto : (e?.copia ?? q.proyecto))
     try {
       const p = await this.programas.lanzarPrograma(this.d.datos, { orden, carpeta, ...q, turno })
       this.propios.add(p.pid)
-      await this.cambiar((x) => programaLanzado(x, p, this.ahora()))
-      this.registrar(`${q.encargo} corre «${orden}»`)
+      const suyo = foto ? { ...p, foto: foto.commit } : p
+      await this.cambiar((x) => programaLanzado(x, suyo, this.ahora(), corta))
+      this.registrar(
+        `${q.encargo} corre «${orden}»${foto ? ` sobre ${foto.commit.slice(0, 8)}` : ''}${corta ? ', por el lugar de las cortas' : ''}`,
+      )
     } catch (x) {
-      const motivo = `${NO_SE_LANZO} «${orden}»: ${motivoDe(x)}`
-      this.registrar(`${q.encargo}: ${motivo}`)
-      this.negados.set(deQuienEs(q), motivo)
-      const contesta = this.esperanPrograma.has(deQuienEs(q))
-      await this.cambiar((y) => {
-        const n = retirarPedido(y, q)
-        const suyo = n.encargos.find((z) => z.id === q.encargo)
-        if (suyo && !contesta) suyo.avisos.push({ por: 'programa', detalle: `${orden} (${motivo})` })
-        return n
-      })
+      await this.noSeLanzo(q, orden, x)
     }
+  }
+
+  private async noSeLanzo(q: Quien, orden: string, error: unknown): Promise<void> {
+    const motivo = `${NO_SE_LANZO} «${orden}»: ${motivoDe(error)}`
+    this.registrar(`${q.encargo}: ${motivo}`)
+    this.negados.set(deQuienEs(q), motivo)
+    const contesta = this.esperanPrograma.has(deQuienEs(q))
+    await this.cambiar((y) => {
+      const n = retirarPedido(y, q)
+      const suyo = n.encargos.find((z) => z.id === q.encargo)
+      if (suyo && !contesta) suyo.avisos.push({ por: 'programa', detalle: `${orden} (${motivo})` })
+      return q.encargo === CORRIDA && !contesta
+        ? contarAlChat(n, {
+            proyecto: q.proyecto,
+            corto: 'la corrida que pidió no se pudo lanzar',
+            texto: `La corrida que pediste ${motivo}. Salió de la fila`,
+            corrida: true,
+          })
+        : n
+    })
+  }
+
+  // ── La foto donde corre lo que pide el chat del proyecto (T-463) ───────────────────────────────────────────────
+
+  private carpetaDeFoto(proyecto: string): string {
+    return join(this.d.datos, 'fotos', basename(carpetaDeArmado(this.d.datos, proyecto)))
+  }
+
+  /** La foto al día, para usarla ya; si no está, empieza a sacarla sin frenar la fila y devuelve null. */
+  private async laFoto(
+    q: Quien,
+    orden: string,
+    corta: boolean,
+  ): Promise<{ commit: string; carpeta: string } | null> {
+    const k = clave(q.proyecto)
+    const f = this.fotos.get(k)
+    if (f && !f.lista) return null
+    const desde = pedidoDe(await this.leer(), q)?.desde
+    if (desde === undefined) return null
+    // Una sacada después de pedirla vale aunque alguien haya juntado en el medio: si no, no empezaría nunca.
+    if (f?.lista && (f.empezo >= desde || f.lista.commit === (await commitDe(q.proyecto)))) {
+      this.fotos.delete(k)
+      return f.lista
+    }
+    const nueva: Foto = { proyecto: q.proyecto, empezo: this.ahora(), corta, hecho: Promise.resolve() }
+    this.fotos.set(k, nueva)
+    nueva.hecho = this.sacarFoto(nueva)
+      .catch(async (e: unknown) => {
+        this.fotos.delete(k)
+        await this.noSeLanzo(q, orden, e)
+      })
+      .catch((e: unknown) => this.registrar(`no se pudo anotar que falló la foto: ${motivoDe(e)}`))
+      .finally(() => void this.mirar())
+    return null
+  }
+
+  private async sacarFoto(f: Foto): Promise<void> {
+    const carpeta = this.carpetaDeFoto(f.proyecto)
+    const commit = await commitDe(f.proyecto)
+    if (!commit) throw new Error('el proyecto no tiene nada guardado en git')
+    const sacar = () => prepararCopia(f.proyecto, carpeta, commit, f.proyecto)
+    // Una que quedó a medias, o de un proyecto que se movió, se hace de nuevo.
+    await sacar().catch(async () => {
+      await borrarTodo(carpeta)
+      await sacar()
+    })
+    f.lista = { commit, carpeta }
   }
 
   // ── Las herramientas ───────────────────────────────────────────────────────────────────────────────────────────
@@ -2023,6 +2150,17 @@ export class Encargos {
       )
     }
     if (accion === 'escribir') return this.escribirAlFrente(e, args)
+    if (accion === 'seguir') {
+      const falta = await this.enLaFila(e.id, (d) => queSigaCorriendo(d, e.id, this.ahora()))
+      if (falta) return no(`${falta.join('. ')}.`)
+      this.registrar(`${e.id}: el Director deja que siga corriendo`)
+      void this.mirar()
+      return si(
+        e.pide?.orden
+          ? `${e.id} sigue: «${e.pide.orden}» corre cuando le toque, en el lugar que tenía.`
+          : `${e.id} sigue: lo próximo que corra no te espera.`,
+      )
+    }
     if (accion === 'cerrar') return this.cerrarPorElDirector(e, args)
     if (accion === 'cancelar') {
       if (e.copia && typeof args.conservar !== 'boolean')
@@ -2040,7 +2178,7 @@ export class Encargos {
         `${id} cancelado.${e.copia ? (args.conservar === true ? ' Lo hecho se junta en un momento.' : ` Lo hecho queda en la rama \`apartado/\` de git.`) : ''}${tuya ? ' Tenía la carpeta del proyecto: ahora es tuya. Mira qué quedó a medias, ordénalo y suéltala con `turno`.' : ''}`,
       )
     }
-    return no('La acción es dejar, cambiar, empezar, escribir, cerrar, ordenar o cancelar.')
+    return no('La acción es dejar, cambiar, empezar, escribir, seguir, cerrar, ordenar o cancelar.')
   }
 
   // ── La cola que dirige el Director (T-441) ─────────────────────────────────────────────────────────────────────
@@ -2366,8 +2504,17 @@ export class Encargos {
    * la recibió, le dice que la suelte. Así nunca queda un turno tomado que nadie sabe que tiene.
    */
   private async cancelarElPedido(q: Quien): Promise<Respuesta> {
-    if (q.encargo === CHAT)
-      return no('No tienes ningún pedido en espera: el chat del proyecto no espera turnos.')
+    if (q.encargo === CHAT) {
+      const corrida = laCorrida(q.proyecto)
+      const orden = pedidoDe(await this.leer(), corrida)?.orden
+      if (!orden)
+        return no('No tienes ningún pedido en espera: el chat del proyecto solo espera la corrida que pidió.')
+      const falta = await this.trasLaVuelta((d) => cancelarPedido(d, corrida, this.ahora()))
+      if (falta) return no('No se retiró: ya empezó. Para cortarla, `correr` con `cerrar: true`.')
+      this.registrar(`${basename(q.proyecto)}: el chat retira la corrida que pidió`)
+      void this.mirar()
+      return si(`«${orden}» salió de la fila: no se corre.`)
+    }
     this.cancelando.add(q.encargo)
     try {
       const dando = this.dandoleA(q)
@@ -2642,6 +2789,7 @@ export class Encargos {
   private async queLeFalta(d: DatosEncargos, q: Quien): Promise<string> {
     const procesos = await this.programas.procesos().catch(() => null)
     const s = await this.situacion(d, procesos, q)
+    if (q.encargo === CORRIDA) return (porQueEspera(d, q, s) ?? 'espera su turno').replace(/^E/, 'e')
     if (q.encargo !== CHAT)
       return (queEspera(d, q.encargo, s) ?? 'espera su turno').replace(/^[EF]/, (l) => l.toLowerCase())
     const p = pedidoDe(d, q)
@@ -2830,12 +2978,16 @@ export class Encargos {
     return cerrados
   }
 
-  private async correr(q: Quien, args: Record<string, unknown>): Promise<Respuesta> {
+  private async correr(quien: Quien, args: Record<string, unknown>): Promise<Respuesta> {
+    let q = quien
+    const suyas = susCorridas(q)
     if (args.cerrar === true) {
-      if (!vivos(await this.leer(), q).length) return no('No tienes nada abierto.')
-      const cerrados = await this.cerrarProgramas(q)
+      const abiertos = await this.leer()
+      if (!suyas.some((x) => vivos(abiertos, x).length)) return no('No tienes nada abierto.')
+      const cerrados: string[] = []
+      for (const x of suyas) cerrados.push(...(await this.cerrarProgramas(x)))
       await this.soltarSola(q)
-      const ultimo = (await this.leer()).programas.findLast((p) => mismoQuien(p, q))
+      const ultimo = (await this.leer()).programas.findLast((p) => suyas.some((x) => mismoQuien(p, x)))
       void this.mirar()
       return cerrados.length
         ? si([`Cerrado: ${cerrados.join(', ')}.`, ultimo?.solto].filter(Boolean).join(' '))
@@ -2846,11 +2998,13 @@ export class Encargos {
     if (/[\r\n]/.test(orden))
       return no('La orden va en una sola línea: si es larga, ponla en un archivo `.bat`.')
     const turno = args.con === 'pruebas' ? 'pruebas' : 'motor'
+    const conCarpeta = turnosDe(await this.leer(), q).some((t) => t.que === 'carpeta')
+    // El chat sin la carpeta corre sus pruebas sobre una foto, en la fila como cualquiera (T-463).
+    if (q.encargo === CHAT && turno === 'pruebas' && !conCarpeta) q = laCorrida(q.proyecto)
     // La carpeta solo para esta orden; con ella ya en la mano, es una orden más.
-    const sola =
-      args.carpeta === true &&
-      !turnosDe(await this.leer(), q).some((t) => t.que === 'carpeta') &&
-      q.encargo !== CHAT
+    const sola = args.carpeta === true && !conCarpeta && quien.encargo !== CHAT
+    const sinEso = turno === 'pruebas' ? await this.sinInstalarPara(q, orden, sola) : null
+    if (sinEso) return no(sinEso)
     const sinResolver = sola ? await this.antesDePedirla(q, args) : null
     if (sinResolver) return no(sinResolver)
     const turnos: Recurso[] = sola ? ['carpeta', turno] : [turno]
@@ -2876,6 +3030,16 @@ export class Encargos {
         // Ya la tiene: falta lanzar la orden.
         await this.mirar(q)
       }
+      const foto = q.encargo === CORRIDA ? this.fotos.get(clave(q.proyecto)) : undefined
+      if (foto && !foto.lista) {
+        await Promise.race([foto.hecho, espera(Math.max(hasta - Date.now(), 0))])
+        if (this.fotos.get(clave(q.proyecto)) === foto && !foto.lista)
+          return si(
+            'Se está sacando la foto de lo guardado en git. Termina tu respuesta: Iridium corre la orden cuando esté y te ' +
+              'escribe al terminar.',
+          )
+        await this.mirar(q)
+      }
       const d = await this.leer()
       const lanzado = (y: DatosEncargos) =>
         corriendo(y, q).find((x) => x.orden === orden && !antes.has(`${x.pid}:${x.nacio}`))
@@ -2887,10 +3051,23 @@ export class Encargos {
       if (q.encargo === CHAT) {
         const tarde = lanzado(await this.retirar(q))
         if (tarde) return await this.esperarlo(q, tarde)
-        return no(`Ahora no se puede: ${motivo}. Cuéntaselo al usuario y prueba cuando te vuelva a escribir.`)
+        return no(
+          `Ahora no se puede: ${motivo}. ${
+            turno === 'pruebas'
+              ? 'Guarda lo tuyo en git, suelta la carpeta con `turno` y pídela de nuevo: entra en la fila, corre sobre lo guardado e Iridium te escribe al terminar.'
+              : 'Cuéntaselo al usuario y prueba cuando te vuelva a escribir.'
+          }`,
+        )
       }
+      const suyo = d.encargos.find((x) => x.id === q.encargo)
+      // Con la carpeta en la mano, los minutos que espera la decisión los esperan todos.
+      const suelta =
+        conCarpeta && suyo && hastaQueDecida(suyo, this.ahora()) !== null
+          ? ' Tienes la carpeta del proyecto y los demás la esperan: retira la orden con `turno` y la acción cancelar, suéltala, ' +
+            'y pide la orden otra vez con `carpeta: true`. El plazo no vuelve a empezar.'
+          : ''
       return si(
-        `Todavía no: ${motivo}. Termina tu respuesta: Iridium la corre cuando toque y te escribe al terminar.${await this.loPesado(q)}`,
+        `Todavía no: ${motivo}.${suelta} Termina tu respuesta: Iridium la corre cuando toque y te escribe al terminar.${await this.loPesado(q)}`,
       )
     } finally {
       this.esperanPrograma.delete(deQuienEs(q))
@@ -2898,12 +3075,38 @@ export class Encargos {
     }
   }
 
-  /** Cómo va lo último que corrió. */
-  private async comoVa(q: Quien, minutos?: number): Promise<Respuesta> {
+  /** Lo que le falta instalar a la carpeta donde va a correr (T-443), dicho con cómo se arregla; null si nada. */
+  private async sinInstalarPara(q: Quien, orden: string, pideCarpeta: boolean): Promise<string | null> {
     const d = await this.leer()
-    const p = d.programas.filter((x) => mismoQuien(x, q)).at(-1)
-    if (!p) return no('Todavía no corriste nada: falta la orden.')
-    if (p.termino !== undefined || p.ordenTermino !== undefined) return si(await this.comoTerminoLaOrden(p))
+    const copia = d.encargos.find((e) => e.id === q.encargo)?.copia
+    const enElProyecto = !copia || pideCarpeta || turnosDe(d, q).some((t) => t.que === 'carpeta')
+    const f = await sinInstalar(orden, enElProyecto ? q.proyecto : copia)
+    if (!f) return null
+    const despues = pideCarpeta
+      ? 'Pide la carpeta con `turno`, instálalo ahí, suéltala'
+      : 'Instálalo por la consola, sin `correr`,'
+    return (
+      `No entró en la fila: a ${enElProyecto ? 'la carpeta del proyecto' : 'tu copia'} le falta instalar «${f.herramienta}», ` +
+      `que usa la orden. ${despues} y vuelve a pedirla: en \`${f.carpeta}\`, corre \`${f.como}\`.`
+    )
+  }
+
+  /** Cómo va lo último que corrió. */
+  private async comoVa(quien: Quien, minutos?: number): Promise<Respuesta> {
+    const d = await this.leer()
+    const p = d.programas.filter((x) => susCorridas(quien).some((y) => mismoQuien(x, y))).at(-1)
+    const enFila = quien.encargo === CHAT ? pedidoDe(d, laCorrida(quien.proyecto)) : undefined
+    const espera = enFila
+      ? `«${enFila.orden}» todavía no corre: ${await this.queLeFalta(d, laCorrida(quien.proyecto))}. Iridium te escribe cuando termine.`
+      : ''
+    if (!p) return espera ? si(espera) : no('Todavía no corriste nada: falta la orden.')
+    const q: Quien = { proyecto: p.proyecto, encargo: p.encargo }
+    if (p.termino !== undefined || p.ordenTermino !== undefined) {
+      // Ya lo lee acá: que no se lo despierte para contárselo.
+      if (q.encargo === CORRIDA) await this.cambiar((x) => contadoDeLaCola(x, [avisoDeCorrida(p)]))
+      const salio = await this.comoTerminoLaOrden(p)
+      return si(espera ? `${espera}\n\nLa anterior:\n${salio}` : salio)
+    }
     if (minutos) {
       await this.cambiar((x) => vaALargo(x, p, minutos))
       return si(
@@ -2947,7 +3150,10 @@ export class Encargos {
     }
     const abierto = p.termino === undefined
     // Si no se le dice acá, corrige con la carpeta en la mano y los demás esperan de más (PA-I17).
-    const laTiene = p.encargo !== CHAT && turnosDe(await this.leer(), p).some((t) => t.que === 'carpeta')
+    const laTiene =
+      p.encargo !== CHAT &&
+      p.encargo !== CORRIDA &&
+      turnosDe(await this.leer(), p).some((t) => t.que === 'carpeta')
     const corregir =
       laTiene && p.codigo !== 0
         ? '\n\nSi hay que corregir algo que se prepara en tu copia, no lo hagas en la carpeta del proyecto: suéltala ahora con ' +
@@ -2959,6 +3165,7 @@ export class Encargos {
         ? ` Dejó abierto ${quedan.length ? lista(quedan) : 'algo'}, que sigue con tu turno: ciérralo cuando termines.${p.suelta ? ' Al cerrarlo se suelta también la carpeta.' : ''}`
         : '') +
       (p.solto ? ` ${p.solto}` : '') +
+      (p.foto ? ` Corrió sobre lo guardado en git en ${p.foto.slice(0, 8)}.` : '') +
       `\n\nLo último que escribió (el resto, en \`${p.salida}\`):\n${await this.programas.salidaDe(p)}${corregir}`
     )
   }
