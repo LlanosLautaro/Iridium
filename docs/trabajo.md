@@ -2401,8 +2401,9 @@ Windows guarda el número del padre de cada programa aunque ese padre ya haya te
 Estado: pendiente · Idea: usuario · Fecha: 2026-12-31
 
 ## T-438 — El primero de la fila pierde su turno
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: T-412
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-31 · Origen: T-412
 Quien pide la carpeta y las pruebas juntas puede esperar horas: E-173 pidió el 2026-12-31 a las 08:35 y a las 14:40 seguía esperando, con unas 40 tandas de otros por delante. Al liberarse las pruebas, Iridium lo elige y empieza a prepararle la carpeta, pero no le reserva las pruebas: si vuelve a mirar en ese rato, se las da a otro, y él no recibe nada ni queda anotado. Comprobado con la fila real sobre `queToca` y `empezarADar`.
+Hecho el 2027-01-01: el primero de la fila recibe la carpeta y las pruebas juntas, y mientras Iridium le prepara la carpeta nadie le quita el turno. También lo conserva hasta 5 minutos si solo falta que el chat del proyecto o su propia IA terminen de responder. Si algo sale mal, sigue el próximo. Ya está en tu versión instalada. Por tu pedido se cerró sin la última tanda: tres escenas quedaron sin repetir (2c, 6a y 6b). Informe: `evidencia/T-438.md`.
 
 ## T-439 — En Frentes, el ícono de los que esperan
 Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: R-252
