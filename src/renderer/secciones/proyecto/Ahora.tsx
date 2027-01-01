@@ -2,7 +2,7 @@
 // `hilos`, `hilos-te-necesita`, `hilos-frenado` y `hilos-hilo`): qué te necesita, qué trabaja, qué espera y por qué, quién
 // tiene los turnos y lo que terminó hoy; el encargo de cada frente; y Frenar todo. Qué va en cada lista lo dice
 // `main/core/ahora.ts`.
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useState, useSyncExternalStore } from 'react'
 import {
   type AhoraEncargos,
   type EncargoVisto,
@@ -27,44 +27,42 @@ import { usarEstado } from '../../estado'
 import { useIas, useMinutos } from '../../marco/MarcaIA'
 import { Icono } from '../../ui/Icono'
 import { cuandoFue, hora } from '../../ui/tiempo'
+import { lecturaCompartida, quienesTrabajan } from './lectura'
 
 /** La tarjeta de arriba de la columna. Lleva «:», como la de los Hitos: ninguna carpeta se llama así. */
 export const AHORA = ':ahora'
 
-/** Lo último leído de cada proyecto: al volver a Frentes se ve enseguida. */
-const leidos = new Map<string, AhoraEncargos>()
 const CADA_MS = 30_000
+
+/** Una sola para la conversación, sus pestañas y Frentes (T-457). */
+const lectura = lecturaCompartida<AhoraEncargos | null>(
+  (ruta) => window.iridium.encargosAhora(ruta),
+  (_, releer) => {
+    // Los encargos llegan solo cuando cambió algo; las fichas, con cada renglón: de ellas importa quién trabaja.
+    const soltar = usarEstado.subscribe((s, antes) => {
+      if (
+        s.encargos !== antes.encargos ||
+        (s.fichas !== antes.fichas && quienesTrabajan(s.fichas) !== quienesTrabajan(antes.fichas))
+      )
+        releer()
+    })
+    // Los minutos corren aunque no cambie nada.
+    const reloj = setInterval(releer, CADA_MS)
+    return () => {
+      soltar()
+      clearInterval(reloj)
+    }
+  },
+)
+const sinMirar = () => () => {}
 
 /** Lo de ahora de un proyecto, al día con cada cambio; null si no trabaja por encargos o todavía no se leyó. */
 export function useAhora(ruta: string): AhoraEncargos | null {
   const porEncargos = usarEstado((s) => s.preferencias.porEncargos.includes(ruta))
-  // Las dos cambian cuando algo empieza, termina o se mueve en la cola.
-  const encargos = usarEstado((s) => s.encargos)
-  const fichas = usarEstado((s) => s.fichas)
-  const [leido, setLeido] = useState<{ ruta: string; ahora: AhoraEncargos | null } | null>(null)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: los encargos y las fichas solo dicen cuándo releer
-  useEffect(() => {
-    if (!porEncargos) return
-    let vigente = true
-    const leer = () =>
-      void window.iridium
-        .encargosAhora(ruta)
-        .then((a) => {
-          if (a) leidos.set(ruta, a)
-          else leidos.delete(ruta)
-          if (vigente) setLeido({ ruta, ahora: a })
-        })
-        .catch(() => {})
-    leer()
-    // Los minutos corren aunque no cambie nada.
-    const reloj = setInterval(leer, CADA_MS)
-    return () => {
-      vigente = false
-      clearInterval(reloj)
-    }
-  }, [ruta, porEncargos, encargos, fichas])
+  const mirar = useCallback((avisar: () => void) => lectura.mirar(ruta, avisar), [ruta])
   // Al cambiar de proyecto, hasta leer el nuevo vale lo último que se leyó de él, nunca lo del anterior (R-232).
-  return !porEncargos ? null : leido?.ruta === ruta ? leido.ahora : (leidos.get(ruta) ?? null)
+  const ahora = useSyncExternalStore(porEncargos ? mirar : sinMirar, () => lectura.ultimo(ruta) ?? null)
+  return porEncargos ? ahora : null
 }
 
 /** Frenar todo y Reanudar la cola, en la cabecera de Frentes (PA-20): no pide confirmación porque no pierde nada. */

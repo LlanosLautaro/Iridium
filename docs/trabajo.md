@@ -2475,7 +2475,8 @@ El usuario pidió el informe desde el celular y el botón «Pedir informe» del 
 Estado: nueva · Idea: usuario · Fecha: 2026-12-31
 
 ## T-457 — La ventana pide las copias con cada renglón
-Estado: pendiente · Fecha: 2026-12-31 · Origen: T-455 · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2027-01-01 · Origen: T-455 · Tamaño: mediano, sola
+Hecho el 2027-01-01: con varias IA trabajando, la ventana ya no vuelve a pedir lo mismo con cada renglón que escriben. Con cinco a la vez hacía unos 9.600 pedidos por minuto de los encargos, las copias y los chats terminados; ahora solo relee los encargos cada 30 segundos y cuando algo cambia de verdad. Los cambios se ven tan rápido como antes y, si un documento cambia el nombre de un frente, su pestaña se entera sola (`evidencia/T-457.md`).
 Con cada renglón de cada IA en paralelo, Iridium avisa y cada parte de la ventana que muestra los frentes vuelve a pedir las copias y los chats terminados (`useParalelo` en `Paralelo.tsx`, `alCambio` en `puente.ts`). T-455 hizo que esos pedidos compartan la lectura y ya no llenan la memoria; falta que no se pidan de más: avisar solo si cambió lo que se muestra y que la ventana junte los suyos.
 
 ## T-458 — Que JavaScript limpie antes del techo
@@ -2549,6 +2550,10 @@ Los dos últimos arreglos de T-435 (la idea repetida si otro le cambia el títul
 Estado: pendiente · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-181
 Dos fallas de `correr` que vio la IA de E-181, sin reproducir todavía: una orden que empieza con «(» falla sin avisar, y pedir el resultado mientras otra orden espera muestra el de la corrida anterior sin decirlo. Con lo segundo una IA puede dar por buena una prueba que no corrió. De paso, a la segunda corta se le dice que espera a la larga, cuando también entra si termina la otra corta (T-443).
 
+## T-471 — Tres pruebas de ventana que ya fallaban
+Estado: pendiente · Fecha: 2027-01-01 · Origen: T-457 · Tamaño: chico, sola
+Vistas el 2027-01-01 al hacer T-457: fallan igual con la versión de antes. `tests/e2e/t382-papelera-llena.spec.ts:213` espera «1 te necesita» y la tarjeta de Inicio dice «Un encargo te necesita»: parece la prueba, que quedó vieja. `tests/e2e/pa9-avance-se-ve.spec.ts:141` espera «2 avanzando solas» y la tarjeta muestra una sola durante 20 segundos: falta saber si el avance solo ya no empieza dos pasos a la vez o si cambió lo que la prueba prepara. Y `tests/e2e/pa8-avance-copias.spec.ts:134` falla de a ratos con la PC cargada, 2 de 5 veces en las dos versiones: el segundo frente empieza en la carpeta y no en su copia.
+
 ## T-472 — Un turno para el usuario, y cuándo probar
 Estado: en curso · Idea: pedido · Frente: Abrir · Fecha: 2027-01-01
 Evaluada el 2027-01-01: grande, del frente Abrir, con cambios en los turnos, el formato de los scripts, la Bandeja y el celular. Va por partes: primero las reglas y las maquetas, que pide ver el usuario antes de construir; después, la construcción. Las reglas y las maquetas quedaron el 2027-01-01 (`modulos/abrir/turno-usuario.md`); la construcción, en cinco pasos, espera Q-607.
@@ -2590,3 +2595,7 @@ Qué tendría que cambiar: que el reloj de la carga no cuente el tiempo en que I
 ## T-476 — Soltar la carpeta contesta aunque tarde
 Estado: nueva · Idea: pedido · Fecha: 2027-01-01
 El 2027-01-01, un encargo que había entregado una carpeta de unos 14 mil archivos pidió soltar la carpeta del proyecto y la herramienta agotó su tiempo sin contestar, cinco veces. Mientras tanto seguía trabajando: un par de minutos después la carpeta ya estaba suelta. Sin respuesta, la IA no sabe si la soltó y vuelve a pedirlo. Tendría que contestar enseguida «se está soltando, termina tu respuesta» y avisar al terminar, como ya hace al pedirla.
+
+## T-477 — No nombrar otros proyectos en documentación compartida
+Estado: nueva · Idea: pedido · Fecha: 2027-01-01
+Un proyecto cuyo repo va a GitHub tenía en docs/ nombres, carpetas y descripciones de otros proyectos locales del usuario. Para compartirlo hubo que limpiar los documentos y, como el historial conserva las versiones viejas, armar una copia sin historial. Pedido del usuario: que el framework diga, para todos los proyectos, que la documentación que va al repo (docs/, README, AGENTS.md, la ficha) y los mensajes de commit no nombran otros proyectos del usuario, ni sus carpetas ni lo que guardan; si hace falta, «un intento anterior» u «otra herramienta». Así GitHub nunca se entera de los demás proyectos locales. Excepción: Iridium sí se puede nombrar, porque es el marco de trabajo (como nombrar React). Ayudaría que el control avise cuando un documento del repo nombra otra carpeta de PROYECTOS, sin escribir esa lista dentro del repo, y que la regla valga también para las respuestas del usuario que se guardan en docs/respuestas/. Los chats no van al repo: ahí se puede hablar de todo.
