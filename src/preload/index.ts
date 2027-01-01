@@ -78,6 +78,7 @@ const api: ApiIridium = {
   alCambiarEncargos: (f) => escuchar(CANALES.encargosCambio, f),
   frenarEncargos: (ruta, frenar) => pedir(CANALES.frenarEncargos, ruta, frenar),
   moverEncargo: (ruta, id, que) => pedir(CANALES.moverEncargo, ruta, id, que),
+  conducirEncargos: (ruta, orden) => pedir(CANALES.conducirEncargos, ruta, orden),
   estilosDeRespuesta: () => pedir(CANALES.estilos),
   elegirImagenIa: () => pedir(CANALES.elegirImagenIa),
   estadoMotor: () => pedir(CANALES.estadoMotor),

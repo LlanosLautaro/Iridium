@@ -8,6 +8,7 @@ import {
   type EncargoVisto,
   haceCuanto,
   ordenCorta,
+  type PuestoVisto,
   type RecursoVisto,
   type ResumenEncargos,
   type TurnoEsperado,
@@ -315,10 +316,57 @@ export function estadoDeEncargo(
   return { e: 'espera', porque: e.espera ?? 'Sigue en un momento' }
 }
 
+/** Un renglón de una fila. Con `e`, el encargo que espera ahí; sin él, alguien que solo ocupa su lugar (E-213). */
+export interface RenglonFila {
+  p: PuestoVisto
+  e?: EncargoVisto
+  estado?: EnFila
+}
+
+/** Si espera en esa fila, y no solo ocupa un lugar: un encargo con su IA apagada, o lo que pidió el chat del proyecto. */
+export const esperaAhi = (x: RenglonFila): boolean =>
+  x.e !== undefined || ((x.p.quien === 'chat' || x.p.quien === 'corrida') && !x.p.en)
+
+/** Las filas de los turnos en el orden en que se reparte, sin saltar lugares: con los de otros y lo del chat. */
+function filasDe(a: AhoraEncargos, suyos: readonly { e: EncargoVisto; estado: EnFila }[]) {
+  return RECURSOS.flatMap((r): [RecursoVisto, RenglonFila[]][] => {
+    const faltan = new Map(suyos.filter((x) => x.estado.recurso === r).map((x) => [x.e.id, x]))
+    const renglones = a.filas[r].map((p): RenglonFila => {
+      const x = p.id === undefined ? undefined : faltan.get(p.id)
+      if (x) faltan.delete(x.e.id)
+      return { p, ...x }
+    })
+    // La fila y las marcas llegan por separado: por un momento una puede ir adelante de la otra.
+    for (const x of faltan.values())
+      renglones.push({
+        p: { lugar: x.estado.lugar, quien: 'encargo', id: x.e.id, titulo: x.e.titulo, desde: x.e.desde },
+        ...x,
+      })
+    const hasta = renglones.findLastIndex(esperaAhi)
+    return hasta < 0 ? [] : [[r, renglones.slice(0, hasta + 1)]]
+  })
+}
+
+/** Una IA de un frente abierto a mano, sin encargo (E-213). */
+export type AMano = IaEnMarcha<Extract<EstadoIA, { e: 'trabaja' }> | Programa>
+
+/** Las encendidas o con un programa suyo que ningún encargo de «Ahora» muestra. */
+export function abiertasAMano(a: AhoraEncargos, ias: readonly IaEnMarcha[], proyecto: string): AMano[] {
+  const deEncargos = [...a.trabajando, ...a.cola, ...a.necesita.flatMap((n) => n.encargo ?? [])]
+    .flatMap((e) => e.copia ?? [])
+    .map(claveChat)
+  return delProyecto(ias, proyecto).filter(
+    (x): x is AMano =>
+      x.enCopia &&
+      (x.estado.e === 'trabaja' || x.estado.e === 'programa') &&
+      !deEncargos.includes(claveChat(x.ruta)),
+  )
+}
+
 export interface AhoraRepartido {
   trabajan: EncargoVisto[]
   programas: { e: EncargoVisto; estado: Programa }[]
-  filas: [RecursoVisto, { e: EncargoVisto; estado: EnFila }[]][]
+  filas: [RecursoVisto, RenglonFila[]][]
   frenados: EncargoVisto[]
   /** Empezaron y esperan lugar o uso para seguir. */
   porSeguir: EncargoVisto[]
@@ -345,10 +393,7 @@ export function repartirAhora(a: AhoraEncargos, ias: readonly IaEnMarcha[]): Aho
     else if (estado.e === 'frenado') r.frenados.push(e)
     else r.porSeguir.push(e)
   }
-  r.filas = porRecurso(
-    fila.sort((x, y) => porFila(x.estado, y.estado)),
-    (x) => x.estado.recurso,
-  )
+  r.filas = filasDe(a, fila)
   return r
 }
 

@@ -775,6 +775,20 @@ Se comprueban con el motor falso, el reloj de prueba y proyectos chicos, usando 
 - El chat puede retirar esa corrida mientras espera, y pedir la carpeta aunque la tenga en la fila o corriendo.
 - `frentes_ver` muestra lo que lleva más de una hora, las corridas con error que esperan una decisión y hasta cuándo, y la corrida que pidió el chat. La guía del Director cuenta las tres cosas.
 
+## Criterios de E-213, la cola desde Frentes › Ahora (T-441)
+Con la app abierta y el motor falso, en un proyecto por encargos.
+1. Por empezar y cada fila se ven en el orden en que se reparte, también el que puso la IA del proyecto con `encargo` › ordenar. Cada uno lleva su lugar; el que no empezó dice qué le falta, y el que es para empezar a mano lo dice.
+2. Mover uno cambia quién sigue de verdad, se ve en `frentes_ver` y se conserva al reabrir. Lo que ordena la IA del proyecto se ve en la pantalla sin tocar nada.
+3. Todo se hace con el teclado: se llega con Tab, se mueve con Enter varias veces seguidas sin perder el foco, también en las puntas.
+4. «Empezar ya» arranca uno de la cola con el tope lleno.
+5. Si no puede (otro cambia lo mismo y no se mezcla, o espera a otro), lo dice con las palabras que recibe la IA del proyecto, queda primero, y se puede volver a la cola.
+6. Uno empezado a la fuerza con las pruebas ocupadas arranca y espera en la fila como los demás: no le quita el turno a nadie.
+7. Con la cola detenida por la IA del proyecto se ve desde cuándo, por qué y qué falta que termine; «Soltar la cola» la suelta y todo sigue en el mismo orden. Con algunos encargos detenidos, cada uno dice por qué y se suelta solo o con los otros.
+8. Una corrida que pidió el chat del proyecto se ve en su lugar mientras espera, y ninguna fila salta un número ni repite uno.
+9. La IA de un frente abierto a mano sale en Trabajando mientras responde y se va al apagarse. Uno con encargo no sale dos veces.
+10. Una orden que mide sola y espera el motor o la carpeta que tiene otro lo dice, con que va a medir sin nada al lado, en su renglón de Ahora y en `frentes_ver`.
+11. A 1440×900 y a 1024×700 se lee entero: nada cortado ni encimado, y los botones se alcanzan.
+
 ## Criterios de T-441 (E-189), la cola que dirige el Director
 Se comprueban con la app abierta, el motor falso y proyectos de prueba chicos, usando las herramientas del conector (`encargo`, `cola`, `frentes_ver`) como las usa el chat del proyecto.
 - Detener la cola con un programa corriendo y otros en la fila: el programa termina, nadie toma el turno que deja, no se abre ni se despierta a ningún encargo, y al soltarla siguen en el mismo orden.

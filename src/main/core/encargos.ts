@@ -1245,7 +1245,8 @@ function trabaDelPedido(
   for (const r of faltan) {
     const t = quienLoOcupa(ocupan, r, q.proyecto)
     if (!t || (r === 'pruebas' && vaPorLasCortas(d, q, p, s, apartados))) continue
-    const que = r === 'carpeta' ? 'la carpeta' : r === 'motor' ? 'el motor' : 'las pruebas'
+    const para = p.sola ? ', para medir sin nada al lado' : ''
+    const que = `${r === 'carpeta' ? 'la carpeta' : r === 'motor' ? 'el motor' : 'las pruebas'}${para}`
     if (pedidoDe(d, t)?.sola && !turnosDe(d, t).some((x) => x.que === r))
       return `Espera ${que}: le toca antes a ${nombreDe(d, t)}, que va a medir`
     return `Espera ${que}: ${r === 'pruebas' ? 'las' : r === 'motor' ? 'lo' : 'la'} tiene ${nombreDe(d, t)}`
@@ -1392,6 +1393,21 @@ function conPrioridad<T>(xs: readonly T[], de: (x: T) => Encargo | undefined): T
 
 const porOrden = (a: Encargo, b: Encargo) =>
   Number(b.delUsuario ?? false) - Number(a.delUsuario ?? false) || a.orden - b.orden
+
+/** No empezó nunca: está en la cola, y se puede empezar ya o dejar para empezar a mano. */
+export const porEmpezar = (e: Encargo): boolean => e.estado === 'cola' && !enMarcha(e)
+
+/** Los que no empezaron, en el orden en que se los mira para arrancar: a la fuerza, y el resto con lo que se ordenó. */
+export function ordenDeLaCola(d: DatosEncargos): Encargo[] {
+  const enCola = d.encargos.filter(porEmpezar).sort(porOrden)
+  return [
+    ...enCola.filter((e) => e.arranque === 'ya'),
+    ...conPrioridad(
+      enCola.filter((e) => e.arranque !== 'ya'),
+      (x) => x,
+    ),
+  ]
+}
 
 export const paraRetomar = (e: Encargo) =>
   (e.estado === 'cola' && e.cortado === true) ||
@@ -1566,13 +1582,7 @@ export function queToca(datos: DatosEncargos, s: Situacion): Paso[] {
   }
 
   const marcha = datos.encargos.filter((e) => ocupaLugar(e, s))
-  const enCola = datos.encargos.filter((x) => x.estado === 'cola' && !enMarcha(x)).sort(porOrden)
-  const alFrente = enCola.filter((e) => e.arranque === 'ya')
-  const resto = conPrioridad(
-    enCola.filter((e) => e.arranque !== 'ya'),
-    (x) => x,
-  )
-  for (const e of [...alFrente, ...resto]) {
+  for (const e of ordenDeLaCola(datos)) {
     if (lugar <= 0) break
     if (s.respondiendo.has(e.id) || trabaDeLaCola(datos, e, s, marcha) || trabaPorTope(datos, e)) continue
     lugar--
@@ -2295,6 +2305,64 @@ export function ordenarFila(d: DatosEncargos, proyecto: string, ids: readonly st
     else e.prioridad = i + 1
   }
   return { ok: true, datos: n }
+}
+
+/**
+ * En qué lista se puede cambiar el lugar de un encargo: la `fila` de los turnos o la `cola` de los que no empezaron; null
+ * si su lugar no se elige (lo abrió un mensaje del usuario, va a la fuerza o no espera en ninguna).
+ */
+export function seOrdenaEn(e: Encargo): 'fila' | 'cola' | null {
+  if (terminado(e) || e.delUsuario) return null
+  if (e.pide) return 'fila'
+  return porEmpezar(e) && e.arranque !== 'ya' ? 'cola' : null
+}
+
+/**
+ * Pone un encargo justo antes o después de otro de su misma lista (E-213). Es `ordenarFila` con lo que hace falta
+ * nombrar: lo que ya estaba ordenado, y del principio hasta donde deja de alcanzar con el orden de llegada.
+ */
+export function moverEnLaFila(
+  d: DatosEncargos,
+  proyecto: string,
+  id: string,
+  donde: 'antes' | 'despues',
+  de: string,
+): Resultado {
+  const suyo = (x: string) => d.encargos.find((e) => e.id === x && mismoProyecto(e.proyecto, proyecto))
+  const [e, otro] = [suyo(id), suyo(de)]
+  if (!e || !otro || e === otro) return no('Ese encargo ya no está')
+  const lista = seOrdenaEn(e)
+  if (!lista || seOrdenaEn(otro) !== lista)
+    return no(`«${(lista ? otro : e).titulo}» ya no está en esa lista: míralo de nuevo`)
+  const deAca = (x: Encargo | undefined): x is Encargo =>
+    !!x && mismoProyecto(x.proyecto, proyecto) && seOrdenaEn(x) === lista
+  const antes =
+    lista === 'cola'
+      ? ordenDeLaCola(d).filter(deAca)
+      : pedidos(d)
+          .map(({ quien }) => d.encargos.find((x) => x.id === quien.encargo))
+          .filter(deAca)
+  const nuevo = antes.filter((x) => x !== e)
+  nuevo.splice(nuevo.indexOf(otro) + (donde === 'despues' ? 1 : 0), 0, e)
+  const cuando = (x: Encargo) => (lista === 'cola' ? x.orden : (x.pide?.desde ?? 0))
+  const porLlegada = d.encargos.filter(deAca).sort((a, b) => cuando(a) - cuando(b))
+  let hasta = nuevo.length
+  while (hasta > 0) {
+    const x = nuevo[hasta - 1] as Encargo
+    const sigue = nuevo[hasta]
+    if (x.prioridad !== undefined || (sigue && porLlegada.indexOf(x) > porLlegada.indexOf(sigue))) break
+    hasta--
+  }
+  const nombrados = nuevo.slice(0, hasta).map((x) => x.id)
+  // Lo que se ordenó de la otra lista conserva su lugar entre estos.
+  const ids: string[] = []
+  for (const x of d.encargos
+    .filter((x) => mismoProyecto(x.proyecto, proyecto) && !terminado(x) && x.prioridad !== undefined)
+    .sort((a, b) => (a.prioridad ?? 0) - (b.prioridad ?? 0))) {
+    const va = nombrados.includes(x.id) ? nombrados.find((n) => !ids.includes(n)) : x.id
+    if (va) ids.push(va)
+  }
+  return ordenarFila(d, proyecto, [...ids, ...nombrados.filter((n) => !ids.includes(n))])
 }
 
 // ── La cola que dirige el Director (T-441) ───────────────────────────────────────────────────────────────────────

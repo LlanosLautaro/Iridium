@@ -17,10 +17,13 @@ import {
 } from 'react'
 import type { AhoraEncargos } from '../../../compartido/encargos-vista'
 import {
+  type AMano,
+  abiertasAMano,
   decir,
   delProyecto,
   dicho,
   type EstadoIA,
+  esperaAhi,
   estadoDeEncargo,
   type IaEnMarcha,
   repartirAhora,
@@ -297,6 +300,10 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
   // Hace rato que no se puede juntar por algo que no se resuelve solo (E-185).
   for (const c of copias)
     if (c.frenada && !quietos.has(c.frente)) quietos.set(c.frente, { e: 'frenado', porque: c.frenada })
+  const aMano = (ahora ? abiertasAMano(ahora, ias, ruta) : []).map((x) => ({
+    ...x,
+    frente: copias.find((c) => mismaCarpeta(c.carpeta, x.ruta))?.frente ?? x.frente,
+  }))
   const activos = m.frentes.filter((f) => !archivado(f))
   const deFrentes = tarjetasDeFrentes(m, { avance, trabajando })
     .filter(
@@ -312,7 +319,7 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
         ? { ...t, detalle: 'Frenado: no se puede juntar' }
         : t,
     )
-  const tarjetas = ahora && m.frentes.length > 0 ? [tarjetaAhora(ahora, ias), ...deFrentes] : deFrentes
+  const tarjetas = ahora && m.frentes.length > 0 ? [tarjetaAhora(ahora, ias, aMano), ...deFrentes] : deFrentes
   // La que se dejó; si ya no está, la primera: los hitos antes del 10, si no el frente que cambió último (MA-3).
   const elegida = tarjetas.find((t) => t.clave === guardada)?.clave ?? tarjetas[0]?.clave ?? HITOS
   const elegir = (clave: string) => cambiarVista(ruta, { pestanaMapa: clave })
@@ -343,7 +350,7 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
       <SinFrentes />
     </>
   ) : elegida === AHORA && ahora ? (
-    <VistaAhora ruta={ruta} a={ahora} f={frentes} />
+    <VistaAhora ruta={ruta} a={ahora} f={frentes} aMano={aMano} />
   ) : elegida === TRABAJO && m.espacio ? (
     <VistaTrabajo ruta={ruta} t={m.espacio} preguntas={m.nucleo} />
   ) : elegida === NUCLEO ? (
@@ -380,16 +387,17 @@ function MapaConCamino({ ruta, m, ahora }: { ruta: string; m: MapaLeido; ahora: 
 }
 
 /** «Ahora», arriba de los frentes (PA-16): lo que trabaja y lo que espera, en una línea. */
-function tarjetaAhora(a: AhoraEncargos, ias: readonly IaEnMarcha[]): Tarjeta {
+function tarjetaAhora(a: AhoraEncargos, ias: readonly IaEnMarcha[], aMano: readonly AMano[]): Tarjeta {
   const r = repartirAhora(a, ias)
-  const n = r.trabajan.length
-  const enFila = r.filas.flatMap(([, xs]) => xs)
+  const n = r.trabajan.length + aMano.filter((x) => x.estado.e === 'trabaja').length
+  const programas = [...r.programas, ...aMano].flatMap((x) => (x.estado.e === 'programa' ? [x.estado] : []))
+  const enFila = r.filas.flatMap(([, xs]) => xs.filter(esperaAhi))
   const frenados = r.frenados.length
   const partes = [
-    a.frenada && 'cola frenada',
+    a.frenada ? 'cola frenada' : !!a.detenida && 'cola detenida',
     n > 0 && (n === 1 ? '1 trabaja' : `${n} trabajan`),
-    r.programas.length > 0 &&
-      (r.programas.length === 1 ? '1 corre un programa' : `${r.programas.length} corren un programa`),
+    programas.length > 0 &&
+      (programas.length === 1 ? '1 corre un programa' : `${programas.length} corren un programa`),
     enFila.length > 0 && `${enFila.length} en la fila`,
     frenados > 0 && (frenados === 1 ? '1 frenado' : `${frenados} frenados`),
     r.porSeguir.length > 0 && `${r.porSeguir.length} por seguir`,
@@ -407,7 +415,7 @@ function tarjetaAhora(a: AhoraEncargos, ias: readonly IaEnMarcha[]): Tarjeta {
     avance: null,
     motivo: null,
     trabajando: n > 0,
-    ...(n === 0 && r.programas[0] ? { ia: r.programas[0].estado } : {}),
+    ...(n === 0 && programas[0] ? { ia: programas[0] } : {}),
     grupo: 'activos',
   }
 }

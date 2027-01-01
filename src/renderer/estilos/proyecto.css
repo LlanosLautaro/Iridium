@@ -310,6 +310,17 @@
   font: var(--estilo-meta);
   color: var(--texto-3);
 }
+/* Quien solo ocupa un lugar en la fila: sin él, la lista saltaría un número (E-213) */
+.fila-encargo.de-paso .titulo-fila {
+  color: var(--texto-3);
+}
+.pasar-despues > .ic {
+  transform: rotate(180deg);
+}
+/* Por qué está detenida la cola y cómo soltarla (E-213) */
+.recuadro.detenida {
+  margin-bottom: var(--esp-5);
+}
 /* Las copias que Iridium borró solo de su papelera (T-407) */
 .copias-borradas {
   display: grid;
