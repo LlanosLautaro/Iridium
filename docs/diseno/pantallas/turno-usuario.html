@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Quiero probar: tu turno con la PC</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="pregunta-piezas.css">
+<style>
+  /* Un turno para el usuario (T-472, modulos/abrir/turno-usuario.md). Lo nuevo son tres cosas: el botón de la barra de abajo con su panel,
+     el renglón que dice si es buen momento (.momento) y el bloque de pruebas con la PC libre. Pasan a piezas.css al construirlas. */
+  .tu-boton { all: unset; display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 var(--esp-2); margin-left: calc(-1 * var(--esp-2)); color: var(--texto-2); cursor: pointer; white-space: nowrap; }
+  .tu-boton:hover { color: var(--texto); background: var(--hover); }
+  .tu-boton:focus-visible { outline: 2px solid var(--texto); outline-offset: -2px; }
+  .tu-boton .ic { width: 14px; height: 14px; }
+  .tu-boton.mio { color: var(--acento); }
+  .tu-boton.pregunta-uso { color: var(--espera); }
+  .tu-panel { position: fixed; left: var(--esp-2); bottom: calc(var(--alto-estado) + var(--esp-2)); z-index: 20; width: 380px; padding: var(--esp-4); display: flex; flex-direction: column; gap: var(--esp-3); background: var(--elevado); border-radius: var(--radio-bloque); box-shadow: var(--sombra-menu); animation: entra-menu var(--dur-entrada) var(--sale); transform-origin: bottom left; }
+  .tu-panel h2 { margin: 0; font: var(--estilo-titulo); }
+  .tu-panel p { margin: 0; color: var(--texto-2); }
+  .tu-panel .pie { display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+  .tu-corre { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .tu-corre .que { color: var(--texto); }
+  .tu-corre .meta { font: var(--estilo-meta); color: var(--texto-3); }
+  .tu-avance { height: 3px; border-radius: var(--radio-pildora); background: var(--borde-fuerte); overflow: hidden; }
+  .tu-avance > span { display: block; height: 100%; background: var(--texto-2); }
+
+  /* Si es buen momento: verde, se puede; con el triángulo, qué interrumpe; con el reloj, cuándo. */
+  .momento { display: inline-flex; align-items: flex-start; gap: 6px; min-width: 0; font: var(--estilo-meta); color: var(--texto-2); }
+  .momento .ic { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--texto-3); }
+  .momento.ya .ic { color: var(--bien); }
+  .momento.frena .ic { color: var(--espera); }
+  .script-q .momento { flex: 1 1 260px; }
+  .script-q .tu-nombre { flex-basis: 100%; font: var(--estilo-cuerpo); color: var(--texto); }
+  .tu-script { align-items: flex-start; }
+  .tu-script .ejecutar { flex: none; color: var(--bien); }
+  .tu-script .hueco { width: var(--alto-control); flex: none; }
+  .tu-script .momento { margin-top: 2px; }
+  .tu-script .acciones { flex: none; align-self: center; }
+
+  .pregunta .titulo-q { all: unset; display: flex; align-items: baseline; gap: var(--esp-2); cursor: pointer; }
+  .pregunta .titulo-q .ic { flex: none; align-self: center; color: var(--texto-3); transition: transform var(--dur-hover) var(--sale); }
+  .pregunta .titulo-q[aria-expanded="true"] .ic { transform: rotate(90deg); }
+  .pregunta .titulo-q:focus-visible { outline: 2px solid var(--texto); outline-offset: 4px; border-radius: var(--radio-control); }
+  .bloque .pregunta:first-of-type { padding-top: var(--esp-3); }
+  .tu-cab { display: flex; align-items: center; gap: var(--esp-3); min-height: var(--alto-control); }
+  .tu-cab .momento { flex: 1; }
+
+  /* El aviso de Windows: lo dibuja Windows, aquí se muestra dónde y qué dice. */
+  .aviso-win { position: fixed; right: var(--esp-3); bottom: calc(var(--alto-estado) + var(--esp-3)); z-index: 25; width: 340px; padding: var(--esp-3) var(--esp-4); display: flex; flex-direction: column; gap: var(--esp-2); background: var(--elevado); border-radius: var(--radio-control); box-shadow: var(--sombra-ventana); }
+  .aviso-win .de { font: var(--estilo-meta); color: var(--texto-3); }
+  .aviso-win p { margin: 0; color: var(--texto-2); }
+  .aviso-win .pie { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--esp-2); margin-top: var(--esp-1); }
+  .aviso-win .boton { justify-content: center; }
+
+  .estados-maqueta { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--esp-1); padding: var(--esp-1) var(--esp-4); border-top: 1px dashed var(--borde-control); font: var(--estilo-meta); color: var(--texto-3); }
+  .con-panel .estados-maqueta { padding-left: 400px; }
+  @media (prefers-reduced-motion: reduce) { .tu-panel { animation: none; } .pregunta .titulo-q .ic { transition: none; } }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="bandeja" data-proyecto="Alfa" data-hito=" ">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1 id="titulo"></h1></div></header>
+  <div class="contenido centrado"><div id="zona"></div></div>
+  <div class="estados-maqueta" id="tira"></div>
+</main>
+<template id="conversacion" data-titulo="El bosque" data-detalle="Hoy, 11:20" data-seguir="no">
+  <div class="mensaje-yo">¿Ya puedo caminar por el bosque nuevo?</div>
+  <div class="mensaje-ia"><div class="quien">IA</div>
+    <div class="texto-doc conversacion"><p>Sí, está en la última versión. Lo que tienes que mirar está en Q-84.</p></div>
+    <div class="script-q" id="en-chat" style="margin-top:8px"></div>
+  </div>
+</template>
+<script src="../piezas.js"></script>
+<script>
+// Datos de muestra y dibujo. La dirección dice qué se ve: #bandeja-ocupada, #scripts-libre… No guarda nada ni habla con la app.
+const MEDICION = { que: 'Medir la fluidez del bosque', de: 'Beta', corto: 'una medición de Beta', ahora: 'Corre una medición de Beta', van: 18, suele: 38 }
+const ESTADOS = {
+  libre: ['Libre', { barra: 'Quiero probar' }],
+  pruebas: ['Solo pruebas', { barra: 'Quiero probar · libre en unos 6 min', lento: 'las pruebas de Beta', corre: { ahora: 'Corren las pruebas de Beta', que: 'Las pruebas del inventario', de: 'Beta', van: 2, suele: 8 }, falta: 'Faltan unos 6 min' }],
+  ocupada: ['Ocupada', { barra: 'Quiero probar · libre en unos 20 min', corre: MEDICION, falta: 'Faltan unos 20 min' }],
+  primera: ['Sin estimación', { barra: 'Quiero probar · no se sabe cuánto falta', corre: { que: 'Publicar la versión jugable', de: 'Beta', corto: 'lo que Beta hace con el motor', ahora: 'Beta está usando el motor', van: 12 }, falta: 'No se sabe cuánto falta: es la primera vez que corre, lleva 12 min' }],
+  horas: ['Dura horas', { barra: 'Quiero probar · libre en unas 3 h', corre: { que: 'Calcular la luz de todo el mapa', de: 'Beta', corto: 'lo que Beta hace con el motor', ahora: 'Beta está usando el motor', van: 60, suele: 240 }, falta: 'Faltan unas 3 h' }],
+  cargada: ['PC cargada', { barra: 'Quiero probar' }],
+  esperando: ['Esperando', {}],
+  toca: ['Te toca', { barra: 'Tu turno', mio: true }],
+  recien: ['Sin abrir nada', { barra: 'Tu turno', mio: true }],
+  tuyo: ['Tu turno', { barra: 'Tu turno · 12 min', mio: true }],
+  segunda: ['Enviaste una', { barra: 'Tu turno · 14 min', mio: true }],
+  igual: ['Abriste igual', { barra: 'Tu turno · 1 min', mio: true }],
+  cerro: ['Cerraste el juego', { barra: 'Se suelta en 5 min', mio: true }],
+  olvidado: ['Olvidado', { barra: '¿Sigues probando?', mio: true }],
+}
+const SCRIPTS = [
+  { n: 'Jugar la última versión', d: 'El juego armado, con los últimos cambios', pide: 'tranquila' },
+  { n: 'Abrir el bosque en el motor', d: 'Para mirar el nivel sin jugarlo', pide: 'motor' },
+  { n: 'Escuchar los pasos', d: 'Los seis sonidos, uno por suelo', pide: 'nada' },
+  { n: 'Ver el mapa del mundo', d: 'Una página con las zonas y los caminos', pide: 'nada' },
+  { n: 'Grabar una partida de prueba', d: 'Deja un video de dos minutos en capturas', pide: null },
+]
+let vista = 'bandeja', clave = 'libre', panel = false
+// Lo que se espera: lo que corría al pedirla (#bandeja-esperando-primera, sin con qué estimarlo).
+let espera = 'ocupada'
+const CUANDO = { pruebas: 'Te toca en unos 6 min', ocupada: 'Te toca en unos 20 min', primera: 'Te toca cuando termine', horas: 'Te toca en unas 3 h' }
+const actual = () => (clave === 'esperando' ? { ...ESTADOS[espera][1], barra: CUANDO[espera] } : ESTADOS[clave][1])
+const ABIERTO = ['tuyo', 'igual', 'olvidado']
+
+const btn = (t, va, clase = 'secundario chico', ic = '') => `<button type="button" class="boton ${clase}"${va ? ` data-va="${va}"` : ''}>${ic ? icono(ic) : ''}${t}</button>`
+const renglon = (clase, ic, t) => `<span class="momento ${clase}">${icono(ic)}<span>${t}</span></span>`
+const AVISAME = btn('Avísame cuando se pueda', 'esperando')
+const IGUAL = btn('Abrir igual', 'igual', 'sin-fondo chico')
+
+/** Si es buen momento para un script: qué se lee, y qué se puede tocar. */
+function momento(pide) {
+  const e = actual()
+  const ya = { bien: true, dice: renglon('ya', 'ok', 'Puedes abrirlo ahora') }
+  if (pide === 'nada' || (e.mio && pide)) return ya
+  if (!pide && (e.mio || clave === 'libre' || clave === 'cargada')) return { bien: true, dice: renglon('', 'info', 'No dice qué necesita') }
+  if (clave === 'libre') return ya
+  if (clave === 'cargada') return pide === 'tranquila' ? { dice: renglon('frena', 'aviso', 'Puede ir lento: la PC está al 82 % con algo que no lanzó Iridium'), botones: IGUAL } : ya
+  // Ya la pediste: en lugar de cuánto falta, cuándo te toca; «Abrir igual» sigue diciendo qué interrumpe.
+  const pedida = clave === 'esperando'
+  const cuando = pedida ? CUANDO[espera] : e.falta
+  const botones = pedida ? IGUAL : AVISAME + IGUAL
+  if (!pide) return { dice: renglon('', 'info', `${e.corre.ahora}. Este script no dice si eso lo afecta`), botones }
+  if (e.lento) return pide === 'motor' ? ya : { dice: renglon('frena', 'aviso', `Ahora irá lento: corren ${e.lento}. ${cuando}`), botones }
+  return { dice: renglon('frena', 'aviso', `Ahora interrumpe ${e.corre.corto}. ${cuando}`), botones }
+}
+
+const script = (nombre, pide) => {
+  const m = momento(pide)
+  const abierto = pide === 'tranquila' && ABIERTO.includes(clave)
+  if (abierto) return `${renglon('ya', 'seguir', `${nombre}: abierto`)}`
+  return (m.bien ? btn(nombre, pide === 'nada' || !pide ? '' : 'tuyo', 'secundario', 'seguir') + m.dice : `<span class="tu-nombre">${nombre}</span>${m.dice}${m.botones}`)
+}
+
+function pregunta({ q, tipo, frena, t, abre, pasos, guion, pide, casillas }) {
+  return `<article class="pregunta"><div class="cab-q"><span class="cuenta">${q}</span><span class="senal tipo-${tipo === 'decisión' ? 'decision' : tipo}">${tipo}</span>${frena ? '<span class="senal ambar">Frena</span>' : ''}<span class="senal derecha">Bosque</span></div>
+    <h3><button class="titulo-q" data-pliega="${q}" aria-expanded="${!!abre}">${icono('derecha')}${t}</button></h3>
+    <div class="cuerpo-q" id="${q}"${abre ? '' : ' hidden'}>
+      ${pasos ? `<div class="instrucciones"><ol>${pasos.map((p) => `<li>${p}</li>`).join('')}</ol></div>` : ''}
+      ${guion ? `<div class="script-q">${script(guion, pide)}</div>` : ''}
+      <div>${(casillas ?? []).map((c, i) => `<div class="punto-pz"><label class="casilla"><input type="checkbox"><span>${c}</span></label><input class="campo chico" aria-label="Nota de la casilla ${i + 1}" placeholder="Nota, si falló"></div>`).join('')}</div>
+      <div class="pie-q"><input class="campo" aria-label="Nota general" placeholder="Nota general (opcional)"><button type="button" class="boton principal"${q === 'Q-84' && actual().mio ? ' data-va="segunda"' : ''}>Enviar</button></div>
+    </div></article>`
+}
+
+const bloque = (t, n, frena, cuerpo, debajo = '') => `<section class="bloque"><h2 class="bloque-titulo">${t} <span class="cuenta${frena ? ' frena' : ''}">${n}</span></h2>${debajo}<div>${cuerpo}</div></section>`
+
+function pintarBandeja() {
+  const e = actual()
+  const cab = {
+    libre: renglon('ya', 'ok', 'La PC está libre') + btn('Probar las 3 seguidas', 'recien', 'secundario'),
+    cargada: renglon('frena', 'aviso', 'La PC está al 82 % con algo que no lanzó Iridium') + btn('Probar las 3 seguidas', 'recien', 'secundario'),
+    esperando: renglon('', 'reloj', `${CUANDO[espera]}. Te avisamos aquí y en el celular`) + btn('Dejar de esperar', espera, 'sin-fondo'),
+    cerro: renglon('', 'reloj', 'Quedan 2. La PC se suelta en 5 min si no abres nada') + btn('Sigo probando', 'segunda', 'secundario'),
+  }[clave] ?? (e.mio ? renglon('ya', 'ok', clave === 'igual' ? 'Tu turno. Beta repite su medición cuando termines' : clave === 'segunda' ? 'Tu turno: quedan 2' : 'Tu turno: haz las 3 seguidas') + btn('Soltar la PC', 'libre', 'sin-fondo')
+    : renglon('', 'reloj', `${e.corre.ahora}. ${e.falta}`) + btn('Quiero probar', 'esperando', 'secundario'))
+  const enviada = clave === 'cerro' || clave === 'segunda'
+  const quedan = enviada ? 2 : 3
+  document.getElementById('titulo').innerHTML = `Bandeja de entrada <span class="cuenta frena">${quedan + 3}</span>`
+  const conPc = bloque('Pruebas con la PC libre', quedan, true,
+      (enviada ? '' : pregunta({ q: 'Q-84', tipo: 'prueba', frena: true, abre: true, t: 'Camina por el bosque nuevo', pasos: ['Sal del campamento y sigue el sendero hasta el río.', 'Corre de vuelta mirando los árboles.'], guion: 'Jugar la última versión', pide: 'tranquila', casillas: ['Se mueve fluido también entre los árboles', 'El sendero se entiende sin mapa'] })) +
+      pregunta({ q: 'Q-86', tipo: 'prueba', abre: enviada, t: 'Salta los troncos caídos', pasos: ['Cruza el río saltando de tronco en tronco.'], guion: 'Jugar la última versión', pide: 'tranquila', casillas: ['El salto llega cuando parece que llega'] }) +
+      pregunta({ q: 'Q-89', tipo: 'prueba', t: 'Mira la luz de la cueva en el motor', pasos: ['Entra en la cueva y gira alrededor de la fogata.'], guion: 'Abrir el bosque en el motor', pide: 'motor', casillas: ['La fogata alumbra las paredes'] }),
+      `<div class="tu-cab">${cab}</div>`)
+  const ya = bloque('Pruebas que puedes hacer ya', 2, false,
+      pregunta({ q: 'Q-85', tipo: 'prueba', t: 'Escucha los pasos en cada suelo', pasos: ['Escucha los seis de corrido.'], guion: 'Escuchar los pasos', pide: 'nada', casillas: ['La nieve se distingue de la arena'] }) +
+      pregunta({ q: 'Q-87', tipo: 'prueba', t: 'Recorre el mapa del mundo', pasos: ['Abre las cuatro zonas.'], guion: 'Ver el mapa del mundo', pide: 'nada', casillas: ['Se entiende por dónde se pasa de una a otra'] }))
+  // Primero lo que se puede hacer en este momento: con la PC ocupada, las que no la necesitan.
+  const primeroConPc = e.mio || ['libre', 'cargada'].includes(clave)
+  document.getElementById('zona').innerHTML =
+    bloque('Frenan el proyecto', 1, true, pregunta({ q: 'Q-90', tipo: 'decisión', frena: true, t: '¿El lobo ataca de día o solo de noche?' })) +
+    (primeroConPc ? conPc + ya : ya + conPc)
+}
+
+function pintarScripts() {
+  document.getElementById('titulo').textContent = 'Scripts'
+  document.getElementById('zona').innerHTML = `<div class="filas con-lineas">${SCRIPTS.map((s) => {
+    const m = momento(s.pide)
+    const abierto = s.pide === 'tranquila' && ABIERTO.includes(clave)
+    const va = s.pide && s.pide !== 'nada' ? ' data-va="tuyo"' : ''
+    return `<div class="fila con-detalle tu-script">${m.bien && !abierto ? `<button class="boton solo-icono ejecutar" aria-label="Ejecutar ${s.n}" title="Ejecutar"${va}>${icono('seguir')}</button>` : '<span class="hueco"></span>'}
+      <span class="principal-fila"><span class="titulo-fila">${s.n}</span><span class="detalle">${s.d}</span>${abierto ? renglon('ya', 'seguir', 'Abierto') : m.dice}</span>${m.botones && !abierto ? `<span class="acciones siempre">${m.botones}</span>` : ''}</div>`
+  }).join('')}</div>`
+}
+
+function corre(c, falta) {
+  const parte = c.suele ? Math.round((100 * c.van) / c.suele) : 0
+  return `<div class="tu-corre"><span class="que">${c.que}</span><span class="meta">${c.de} · ${falta[0].toLowerCase() + falta.slice(1)}</span>${parte ? `<div class="tu-avance" role="progressbar" aria-valuenow="${parte}" aria-valuemax="100" aria-label="De lo que suele tardar"><span style="width:${parte}%"></span></div>` : ''}</div>`
+}
+const PENDIENTES = '<p>Con la PC libre te esperan 3 pruebas de Alfa y 1 de Beta.</p>'
+function pintarPanel() {
+  const e = actual()
+  const c = e.corre && corre(e.corre, e.falta)
+  const pedir = btn('Quiero probar', 'esperando', 'principal')
+  const cuerpo = {
+    libre: `<h2>La PC está libre</h2>${PENDIENTES}<div class="pie">${btn('Quiero probar', 'recien', 'principal')}</div>`,
+    cargada: `<h2>La PC está al 82 %</h2><p>Nada de lo que lanzó Iridium está corriendo: es otro programa, o una IA que prueba por su cuenta.</p><div class="pie">${btn('Quiero probar', 'recien', 'principal')}</div>`,
+    horas: `<h2>La PC está ocupada</h2>${c}<p>Si la pides, vas primero. Mientras esperas sigue solo lo que termina antes que esto.</p><div class="pie">${pedir}</div>`,
+    esperando: `<h2>${CUANDO[espera]}</h2>${c}<p>${espera === 'horas' ? 'Vas primero. Mientras esperas sigue solo lo que termina antes que esto.' : 'Vas primero: no empieza nada más hasta que termines.'} Te avisamos aquí y en el celular.</p><div class="pie">${btn('Dejar de esperar', espera, 'secundario')}</div>`,
+    toca: `<h2>La PC es tuya</h2><p>2 encargos esperan a que termines.</p>${PENDIENTES}<div class="pie">${btn('Soltar la PC', 'libre', 'secundario')}</div>`,
+    recien: `<h2>La PC es tuya</h2><p>Se te guarda 10 min, hasta que abras algo.</p>${PENDIENTES}<div class="pie">${btn('Soltar la PC', 'libre', 'secundario')}</div>`,
+    segunda: `<h2>Tu turno, hace 14 min</h2><p>2 encargos esperan a que termines.</p><div class="pie">${btn('Soltar la PC', 'libre', 'secundario')}</div>`,
+    tuyo: `<h2>Tu turno, hace 12 min</h2><p>Jugar la última versión está abierto. 2 encargos esperan a que termines.</p><div class="pie">${btn('Soltar la PC', 'libre', 'secundario')}</div>`,
+    igual: `<h2>Tu turno, hace 1 min</h2><p>Abriste el juego durante una medición de Beta. Esa medición ya no vale: Beta la repite cuando sueltes la PC.</p><div class="pie">${btn('Soltar la PC', 'libre', 'secundario')}</div>`,
+    cerro: `<h2>Cerraste el juego</h2><p>La PC se suelta en 5 min si no abres nada más.</p><div class="pie">${btn('Soltarla ya', 'libre', 'secundario')}${btn('Sigo probando', 'segunda', 'sin-fondo')}</div>`,
+    olvidado: `<h2>¿Sigues probando?</h2><p>Hace 15 min que no tocas la PC y 2 encargos esperan. Si no contestas en 10 min, se suelta. El juego no se cierra.</p><div class="pie">${btn('Sigo probando', 'tuyo', 'secundario')}${btn('Soltar la PC', 'libre', 'secundario')}</div>`,
+  }[clave] ?? `<h2>La PC está ocupada</h2>${c}<p>Si la pides, vas primero: no empieza nada más hasta que termines.</p><div class="pie">${pedir}</div>`
+  document.getElementById('tu-panel')?.remove()
+  document.body.classList.toggle('con-panel', panel)
+  if (panel) document.body.insertAdjacentHTML('beforeend', `<section class="tu-panel" id="tu-panel" role="dialog" aria-label="Tu turno con la PC">${cuerpo}</section>`)
+}
+
+function pintarAviso() {
+  const a = {
+    toca: ['La PC es tuya', 'Terminó la medición de Beta. Tienes 3 pruebas de Alfa para hacer.', btn('Ver las pruebas', 'recien') + btn('Soltar la PC', 'libre')],
+    olvidado: ['¿Sigues probando?', '2 encargos esperan la PC. Si no contestas en 10 min, se suelta. El juego no se cierra.', btn('Sigo probando', 'tuyo') + btn('Soltar la PC', 'libre')],
+  }[clave]
+  document.getElementById('aviso')?.remove()
+  if (a) document.body.insertAdjacentHTML('beforeend', `<aside class="aviso-win" id="aviso" role="status"><span class="de">Aviso de Windows · Iridium</span><strong>${a[0]}</strong><p>${a[1]}</p><div class="pie">${a[2]}</div></aside>`)
+}
+
+function pintar() {
+  const e = actual()
+  vista === 'bandeja' ? pintarBandeja() : pintarScripts()
+  const barra = document.querySelector('.estado-barra')
+  barra.querySelector('.tu-boton')?.remove()
+  const clase = clave === 'olvidado' ? ' pregunta-uso' : e.mio ? ' mio' : ''
+  const ic = clave === 'esperando' || clave === 'cerro' ? 'reloj' : 'seguir'
+  barra.insertAdjacentHTML('afterbegin', `<button class="tu-boton${clase}" aria-expanded="${panel}" aria-controls="tu-panel" title="Pedir la PC para probar">${icono(ic)}${e.barra}</button>`)
+  document.getElementById('en-chat').innerHTML = script('Jugar la última versión', 'tranquila')
+  pintarPanel()
+  pintarAviso()
+  for (const a of document.querySelectorAll('.actividad .act')) a.classList.toggle('elegida', a.getAttribute('aria-label') === (vista === 'bandeja' ? 'Bandeja de entrada' : 'Scripts'))
+  const donde = clave === 'esperando' ? `esperando-${espera}` : clave
+  const enlace = (v, k, n, si) => `<a class="boton sin-fondo chico${si ? ' secundario' : ''}" href="#${v}-${k}">${n}</a>`
+  document.getElementById('tira').innerHTML = `<span>Solo en la maqueta, ver:</span>${enlace('bandeja', donde, 'Bandeja', vista === 'bandeja')}${enlace('scripts', donde, 'Scripts', vista === 'scripts')}<span>con</span>` +
+    Object.entries(ESTADOS).map(([k, [n]]) => enlace(vista, k, n, k === clave && espera !== 'primera') + (k === 'esperando' ? enlace(vista, 'esperando-primera', 'Esperando sin estimación', espera === 'primera') : '')).join('')
+}
+
+function leer() {
+  const [v, k, o] = location.hash.slice(1).split('-')
+  vista = v === 'scripts' ? 'scripts' : 'bandeja'
+  clave = k in ESTADOS ? k : 'ocupada'
+  espera = clave === 'esperando' && o in CUANDO ? o : 'ocupada'
+  panel = !['libre', 'tuyo', 'segunda'].includes(clave)
+  pintar()
+}
+document.addEventListener('click', (e) => {
+  const s = e.target.closest('.actividad .act')
+  const a = s?.getAttribute('aria-label')
+  if (a === 'Bandeja de entrada' || a === 'Scripts') { e.preventDefault(); location.hash = `${a === 'Scripts' ? 'scripts' : 'bandeja'}-${clave}${clave === 'esperando' ? `-${espera}` : ''}`; return }
+  const va = e.target.closest('[data-va]')
+  if (va) { location.hash = `${vista}-${va.dataset.va}${va.dataset.va === 'esperando' ? `-${clave}` : ''}`; return }
+  if (e.target.closest('.tu-boton')) { panel = !panel; pintar() }
+  else if (panel && !e.target.closest('.tu-panel, .estados-maqueta, .aviso-win')) { panel = false; pintarPanel() }
+})
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel) { panel = false; pintar() } })
+addEventListener('hashchange', leer)
+leer()
+</script>
+</body>
+</html>
