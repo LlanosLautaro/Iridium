@@ -285,6 +285,12 @@ Las reglas están en `core/encargos.ts`; lo que se lee y se dice, en `core/cola.
 
 **La lista de repartir** (PA-I21) entra por `cola` › `llenar`, con los mismos motivos que la lista. Repartir sola puede usar `dejarEnLaCola` tal como está.
 
+**Desde Frentes › Ahora** (E-213) el usuario dirige la misma cola: `conducir` (canal `encargos:conducir`) mueve, empieza ya, deja para después y suelta con las reglas que usa el chat del proyecto, sin otras propias. Si «Empezar ya» no puede, responde por qué con el mismo texto y el encargo queda primero.
+- Lo que se ve sale de `core/ahora.ts` (`verFilas`, `losTurnos`) y viaja en `verAhora`. Cada fila trae también a los de otro proyecto y a la corrida del chat, en su lugar.
+- El orden que se muestra es `filaComoSeDa`: simula dar el turno al primero y volver a acomodar a los demás. El de una sola foto (`pedidos`) no alcanza, porque `conPrioridad` acomoda en cada vuelta y el segundo podía no ser el que seguía. Lo usan la pantalla y `lugarEnLaFila`. Lo que eso le cuesta a otro proyecto es T-482.
+- `seOrdenaEn` dice si uno se mueve en la fila, en la cola o en ninguna; `moverEnLaFila` nombra lo mínimo para dejarlo antes o después de otro.
+- Una IA abierta a mano en un frente, sin encargo, sale de `abiertasAMano` (`compartido/estado-ia.ts`).
+
 ### T-463, segunda parte — Que nada se estanque sin aviso (2027-01-01, D-487)
 Cuándo se avisa está en `core/director.ts` › `estancados`; el límite y la corrida del chat, en `core/encargos.ts`; lo que se lee, en `core/encargos-textos.ts` › `detalleDeEstancado`.
 

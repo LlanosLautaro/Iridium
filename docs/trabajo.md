@@ -2613,3 +2613,7 @@ Compartir desde otra app es más rápido que anotar a mano, pero no se entiende 
 ## T-480 — Una prueba del aviso que a veces se cuelga
 Estado: pendiente · Fecha: 2027-01-01 · Origen: E-192 · Tamaño: chico, sola
 El 2027-01-01, en E-192, la prueba de `tests/e2e/i6-uso.spec.ts` «un proyecto que no está a la vista avisa cuando termina» (H-13) se colgó una vez al correr con otras, sin que fallara ninguna comprobación. Repetida tres veces, pasó. No se encontró la causa. Puede ir en el mismo encargo que T-471.
+
+## T-482 — El otro proyecto pierde un lugar al ordenar
+Estado: pendiente · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-484
+Visto en E-213. Al pasar primero un encargo, el reparto le da el lugar del que estaba antes; cuando ese recibe su turno, los demás se vuelven a acomodar por hora de llegada. Así, en la fila del motor uno de otro proyecto puede quedar un lugar más atrás, y lo mismo la corrida que pidió el chat. D-484 dice que ordenar no le quita el lugar a otro proyecto. La pantalla y `frentes_ver` ya muestran el orden en que de verdad les toca; falta que el reparto respete el lugar. Está en `pedidos` y `conPrioridad`, de `core/encargos.ts`.
