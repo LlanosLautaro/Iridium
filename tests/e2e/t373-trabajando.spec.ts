@@ -4,9 +4,10 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
 import { AJUSTE_AVANCE_INICIAL } from '../../src/main/core/avance'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let raiz: string
 let datos: string
@@ -78,15 +79,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
-  // Con una IA trabajando, cerrar pregunta: se cierra igual.
-  for (const a of abiertas)
-    await a
-      .firstWindow()
-      .then((v) =>
-        v.evaluate(() => void (window as unknown as { iridium: ApiIridium }).iridium.cerrarIgual()),
-      )
-      .catch(() => {})
-  await Promise.all(abiertas.map((a) => a.close().catch(() => {})))
+  await cerrarAbiertas()
   abiertas = []
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })

@@ -7,16 +7,19 @@
 // adentro (T-116, la pieza nativa): un script corre en el panel y, al cerrar, no queda nada corriendo de la carpeta
 // instalada. Al final desinstala y borra todo.
 // Uso: node --experimental-strip-types tools/probar-instalador.ts [--sin-armar <carpeta con a/ y b/ de una vuelta anterior>]
-import { execFileSync, execSync, spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { createReadStream, existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { homedir, tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
-import { _electron as electron, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { alTerminar, conTope, electron, enPaso } from './abiertas.ts'
+import { correr } from './guion.ts'
 import { armarInstalador, type Instalador, versionDeApp } from './instalador.ts'
 
+conTope(45)
 const NOMBRE = 'iridium-prueba'
 const A = '2026.101.1000'
 const B = '2026.101.1100'
@@ -31,7 +34,10 @@ const instalada = join(trabajo, 'instalada')
 const datos = join(trabajo, 'datos')
 const cache = join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), `${NOMBRE}-updater`)
 const ventanaLog = join(trabajo, 'ventana.log')
-const paso = (t: string) => console.log(`\n» ${t}`)
+const paso = (t: string) => {
+  enPaso(t, { callado: true })
+  console.log(`\n» ${t}`)
+}
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const resultado: Record<string, unknown> = {}
 let bien = false
@@ -47,8 +53,8 @@ async function hasta<T>(que: string, f: () => Promise<T | null | false>, ms = 18
 }
 
 /** La app armada con el código de ahora y ese número (sin compilar de nuevo: lo hace `pnpm build` una vez). */
-function armarApp(version: string, salida: string) {
-  execFileSync(
+async function armarApp(version: string, salida: string) {
+  const r = await correr(
     process.execPath,
     [
       join(raiz, 'node_modules', 'electron-builder', 'cli.js'),
@@ -61,6 +67,7 @@ function armarApp(version: string, salida: string) {
     ],
     { cwd: raiz, stdio: ['ignore', 'ignore', 'inherit'] },
   )
+  if (r !== 0) throw new Error(`electron-builder terminó con ${r}`)
 }
 
 async function instalador(version: string): Promise<Instalador> {
@@ -69,7 +76,7 @@ async function instalador(version: string): Promise<Instalador> {
   if (existsSync(exe))
     return { version, exe, blockmap: `${exe}.blockmap`, latest: join(carpeta, 'salida', 'latest.yml') }
   await rm(carpeta, { recursive: true, force: true })
-  armarApp(version, join(carpeta, 'armada'))
+  await armarApp(version, join(carpeta, 'armada'))
   return armarInstalador({
     app: join(carpeta, 'armada', 'win-unpacked'),
     trabajo: carpeta,
@@ -117,10 +124,10 @@ async function servidor(sirve: Instalador, viejos: Instalador[]) {
   return { url: `http://127.0.0.1:${(s.address() as AddressInfo).port}/`, pedidos, cerrar: () => s.close() }
 }
 
-function instalar(i: Instalador) {
+async function instalar(i: Instalador) {
   // NSIS: /S sin preguntas, /D la carpeta (último y sin comillas).
-  const r = spawnSync(i.exe, ['/S', `/D=${instalada}`], { stdio: 'inherit' })
-  if (r.status !== 0) throw new Error(`El instalador ${i.version} terminó con ${r.status}`)
+  const r = await correr(i.exe, ['/S', `/D=${instalada}`], { stdio: 'inherit' })
+  if (r !== 0) throw new Error(`El instalador ${i.version} terminó con ${r}`)
 }
 
 async function registro(): Promise<string> {
@@ -245,13 +252,54 @@ const procesosDesde = (carpeta: string) =>
       '-Command',
       `(Get-CimInstance Win32_Process | ? { $_.Path -and $_.Path.StartsWith('${carpeta}', 'CurrentCultureIgnoreCase') }).Count`,
     ],
-    { encoding: 'utf8' },
+    { encoding: 'utf8', timeout: 60_000 },
   ).trim()
 
+const terminar = alTerminar(async () => {
+  paso('Cerrando y desinstalando…')
+  // Si algo falló, qué quedó corriendo: de la carpeta instalada y los instaladores.
+  if (!bien)
+    console.log(
+      execFileSync(
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-Command',
+          `Get-CimInstance Win32_Process | ? { $_.Path -and ($_.Path.StartsWith('${instalada}', 'CurrentCultureIgnoreCase') -or $_.Name -like '*Setup*') } | % { "$($_.ProcessId) $($_.Name) $($_.CommandLine)" }`,
+        ],
+        { encoding: 'utf8', timeout: 60_000 },
+      ),
+    )
+  // Solo lo de la carpeta temporal de esta prueba: también la que abrió el instalador, que no es hija de este guion.
+  spawnSync(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-Command',
+      `Get-CimInstance Win32_Process | ? { $_.Path -and $_.Path.StartsWith('${instalada}', 'CurrentCultureIgnoreCase') } | % { Stop-Process -Id $_.ProcessId -Force }`,
+    ],
+    { timeout: 60_000 },
+  )
+  const desinstalar = join(instalada, 'Uninstall Iridium.exe')
+  if (existsSync(desinstalar)) spawnSync(desinstalar, ['/S'], { stdio: 'inherit', timeout: 60_000 })
+  await esperar(3000)
+  await rm(cache, { recursive: true, force: true }).catch((e) =>
+    console.log(`No se pudo borrar ${cache}: ${e}`),
+  )
+  console.log('\nResultado:', JSON.stringify(resultado, null, 2))
+  // Si algo falló, lo armado queda para volver a probar sin armar (--sin-armar).
+  if (bien && !previa) await rm(trabajo, { recursive: true, force: true }).catch(() => {})
+  else console.log(`Lo armado quedó en ${trabajo}`)
+})
 try {
   if (!previa) {
     paso('Compilando el código de ahora (pnpm build)…')
-    execSync('pnpm build', { cwd: raiz, stdio: ['ignore', 'ignore', 'inherit'] })
+    const r = await correr('pnpm build', [], {
+      cwd: raiz,
+      stdio: ['ignore', 'ignore', 'inherit'],
+      shell: true,
+    })
+    if (r !== 0) throw new Error(`pnpm build terminó con ${r}`)
   }
   paso(`Armando la app y el instalador de la ${A} y de la ${B}…`)
   const ia = await instalador(A)
@@ -262,7 +310,7 @@ try {
   paso(`Instalando la ${A} en ${instalada}…`)
   await rm(instalada, { recursive: true, force: true })
   await rm(cache, { recursive: true, force: true })
-  instalar(ia)
+  await instalar(ia)
   resultado.instalada = versionInstalada()
   resultado.copiaDelInstalador = existsSync(join(cache, 'installer.exe'))
   if (resultado.instalada !== A) throw new Error(`Se instaló ${resultado.instalada}, no la ${A}.`)
@@ -291,7 +339,7 @@ try {
   s1.cerrar()
 
   paso(`2) Reiniciar ahora: vuelve a la ${A}, baja la ${B}, la pone y la abre sola…`)
-  instalar(ia)
+  await instalar(ia)
   if (versionInstalada() !== A) throw new Error('No volvió a la A.')
   const s2 = await servidor(ib, [ia])
   const segunda = await abrirYBajar(s2.url, B)
@@ -313,33 +361,5 @@ try {
   s2.cerrar()
   bien = true
 } finally {
-  paso('Cerrando y desinstalando…')
-  // Si algo falló, qué quedó corriendo: de la carpeta instalada y los instaladores.
-  if (!bien)
-    console.log(
-      execFileSync(
-        'powershell.exe',
-        [
-          '-NoProfile',
-          '-Command',
-          `Get-CimInstance Win32_Process | ? { $_.Path -and ($_.Path.StartsWith('${instalada}', 'CurrentCultureIgnoreCase') -or $_.Name -like '*Setup*') } | % { "$($_.ProcessId) $($_.Name) $($_.CommandLine)" }`,
-        ],
-        { encoding: 'utf8' },
-      ),
-    )
-  spawnSync('powershell.exe', [
-    '-NoProfile',
-    '-Command',
-    `Get-CimInstance Win32_Process | ? { $_.Path -and $_.Path.StartsWith('${instalada}', 'CurrentCultureIgnoreCase') } | % { Stop-Process -Id $_.ProcessId -Force }`,
-  ])
-  const desinstalar = join(instalada, 'Uninstall Iridium.exe')
-  if (existsSync(desinstalar)) spawnSync(desinstalar, ['/S'], { stdio: 'inherit' })
-  await esperar(3000)
-  await rm(cache, { recursive: true, force: true }).catch((e) =>
-    console.log(`No se pudo borrar ${cache}: ${e}`),
-  )
-  console.log('\nResultado:', JSON.stringify(resultado, null, 2))
-  // Si algo falló, lo armado queda para volver a probar sin armar (--sin-armar).
-  if (bien && !previa) await rm(trabajo, { recursive: true, force: true }).catch(() => {})
-  else console.log(`Lo armado quedó en ${trabajo}`)
+  await terminar()
 }

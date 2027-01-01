@@ -11,14 +11,17 @@ import { existsSync, watch } from 'node:fs'
 import { appendFile, mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
-import { type ElectronApplication, _electron as electron, type Page } from '@playwright/test'
+import type { ElectronApplication, Page } from '@playwright/test'
 import { cierreEnTexto } from '../src/main/core/cierre.ts'
 import type { DatosEncargos } from '../src/main/core/encargos.ts'
+import { alTerminar, conTope, electron, enPaso } from './abiertas.ts'
 
 const args = process.argv.slice(2)
 const opcion = (nombre: string) => (args.includes(nombre) ? args[args.indexOf(nombre) + 1] : undefined)
 const modelo = opcion('--modelo') ?? 'haiku'
 const minutos = Number(opcion('--minutos')) || 30
+// La espera de los encargos ya se corta sola a esos minutos; esto cubre lo de antes y lo de después.
+conTope(minutos + 10)
 const salida = resolve(
   opcion('--salida') ??
     join('tools/salida/encargos', new Date().toISOString().slice(0, 19).replace(/:/g, '-')),
@@ -34,6 +37,7 @@ const relato = join(salida, 'relato.txt')
 const anotar = async (texto: string) => {
   const linea = `[${((Date.now() - t0) / 1000).toFixed(0).padStart(5)} s] ${texto}`
   console.log(linea)
+  enPaso(texto.trim().slice(0, 200), { callado: true })
   await appendFile(relato, `${linea}\n`)
 }
 const esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
@@ -245,94 +249,94 @@ De cada una quiero su ficha, su modelo y que quede importada en el juego con el 
 const APARTE =
   'Mientras tanto, crea docs/notas.md con esta línea: «La lluvia tiene que dar miedo». Guárdalo en git.'
 
-await anotar(`Proyecto: ${juego}`)
-await anotar(`Datos: ${datos}`)
-await anotar(`Modelo: ${modelo}`)
-let { app, win, pid } = await abrir()
-await win.locator('.tarjeta', { hasText: 'Alfa' }).first().click({ button: 'right' })
-await win.getByRole('menuitemcheckbox', { name: 'Trabaja por encargos (en prueba)' }).click()
-await win.getByText(/Alfa trabaja por encargos/).waitFor()
-await win.locator('.tarjeta', { hasText: 'Alfa' }).first().click()
-await pedir(win, PEDIDO, true)
-await anotar('Pedido el trabajo al chat del proyecto')
-
-const hasta = Date.now() + minutos * 60_000
 const vistos = { antes: '', maximoALaVez: 0 }
-let apartePedido = false
-let cortado = args.includes('--sin-corte')
 let sobrevivio: boolean | null = null
-const terminados = new Set(['hecho', 'cancelado'])
-while (Date.now() < hasta) {
-  const d = await leer()
-  if (d) {
-    const carpeta = d.turnos.find((t) => t.que === 'carpeta')
-    duenio = carpeta ? `${carpeta.encargo} (${carpeta.paso})` : 'nadie'
-    const ahora = [
-      ...d.encargos.map(
-        (e) => `${e.id} ${e.frente} ${e.estado}${e.juntado ? ' junto' : ''}${e.pide ? ' pide' : ''}`,
-      ),
-      `turnos: ${d.turnos.map((t) => `${t.que}=${t.encargo}/${t.paso}`).join(' ') || 'nadie'}`,
-      `programas: ${
-        d.programas
-          .filter((p) => p.termino === undefined)
-          .map((p) => `${p.encargo} ${p.orden}`)
-          .join(' ') || '-'
-      }`,
-    ].join(' · ')
-    if (ahora !== vistos.antes) await anotar(ahora)
-    vistos.antes = ahora
-    vistos.maximoALaVez = Math.max(
-      vistos.maximoALaVez,
-      d.encargos.filter((e) => e.estado === 'trabajando').length,
-    )
-    if (!apartePedido && d.encargos.length >= 3 && d.encargos.every((e) => e.estado !== 'cola')) {
-      apartePedido = true
-      await win.screenshot({ path: join(salida, '1-los-tres.png') })
-      await pedir(win, APARTE)
-      await anotar('Pedida una nota al chat del proyecto, con los tres trabajando')
+const terminar = alTerminar(() => vigia.close())
+try {
+  await anotar(`Proyecto: ${juego}`)
+  await anotar(`Datos: ${datos}`)
+  await anotar(`Modelo: ${modelo}`)
+  let { app, win, pid } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).first().click({ button: 'right' })
+  await win.getByRole('menuitemcheckbox', { name: 'Trabaja por encargos (en prueba)' }).click()
+  await win.getByText(/Alfa trabaja por encargos/).waitFor()
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).first().click()
+  await pedir(win, PEDIDO, true)
+  await anotar('Pedido el trabajo al chat del proyecto')
+
+  const hasta = Date.now() + minutos * 60_000
+  let apartePedido = false
+  let cortado = args.includes('--sin-corte')
+  const terminados = new Set(['hecho', 'cancelado'])
+  while (Date.now() < hasta) {
+    const d = await leer()
+    if (d) {
+      const carpeta = d.turnos.find((t) => t.que === 'carpeta')
+      duenio = carpeta ? `${carpeta.encargo} (${carpeta.paso})` : 'nadie'
+      const ahora = [
+        ...d.encargos.map(
+          (e) => `${e.id} ${e.frente} ${e.estado}${e.juntado ? ' junto' : ''}${e.pide ? ' pide' : ''}`,
+        ),
+        `turnos: ${d.turnos.map((t) => `${t.que}=${t.encargo}/${t.paso}`).join(' ') || 'nadie'}`,
+        `programas: ${
+          d.programas
+            .filter((p) => p.termino === undefined)
+            .map((p) => `${p.encargo} ${p.orden}`)
+            .join(' ') || '-'
+        }`,
+      ].join(' · ')
+      if (ahora !== vistos.antes) await anotar(ahora)
+      vistos.antes = ahora
+      vistos.maximoALaVez = Math.max(
+        vistos.maximoALaVez,
+        d.encargos.filter((e) => e.estado === 'trabajando').length,
+      )
+      if (!apartePedido && d.encargos.length >= 3 && d.encargos.every((e) => e.estado !== 'cola')) {
+        apartePedido = true
+        await win.screenshot({ path: join(salida, '1-los-tres.png') })
+        await pedir(win, APARTE)
+        await anotar('Pedida una nota al chat del proyecto, con los tres trabajando')
+      }
+      if (
+        !cortado &&
+        apartePedido &&
+        d.programas.some((p) => p.termino === undefined && p.orden.includes('armas'))
+      ) {
+        cortado = true
+        await esperar(5_000)
+        await win.screenshot({ path: join(salida, '2-antes-del-corte.png') })
+        execFileSync('taskkill', ['/F', '/PID', String(pid)], { windowsHide: true })
+        await anotar(`CORTE de golpe de Iridium (proceso ${pid}), con el motor de armas corriendo`)
+        await esperar(6_000)
+        sobrevivio = existsSync(join(process.env.TEMP ?? tmpdir(), llave))
+        await anotar(`El motor ${sobrevivio ? 'sigue corriendo' : 'NO sigue'} sin Iridium`)
+        // Con el proceso ya muerto, Playwright espera a que se cierren sus canales, y el motor los tiene heredados.
+        await Promise.race([app.close().catch(() => {}), esperar(3_000)])
+        ;({ app, win, pid } = await abrir())
+        await anotar('Iridium abierto de nuevo')
+      }
+      if (
+        d.encargos.length >= 3 &&
+        d.encargos.every((e) => terminados.has(e.estado) && !e.copia) &&
+        !d.turnos.length
+      )
+        break
+      if (d.encargos.some((e) => e.estado === 'frenado' && e.frenos >= 2)) {
+        await anotar('Uno quedó frenado: se corta la prueba')
+        break
+      }
     }
-    if (
-      !cortado &&
-      apartePedido &&
-      d.programas.some((p) => p.termino === undefined && p.orden.includes('armas'))
-    ) {
-      cortado = true
-      await esperar(5_000)
-      await win.screenshot({ path: join(salida, '2-antes-del-corte.png') })
-      execFileSync('taskkill', ['/F', '/PID', String(pid)], { windowsHide: true })
-      await anotar(`CORTE de golpe de Iridium (proceso ${pid}), con el motor de armas corriendo`)
-      await esperar(6_000)
-      sobrevivio = existsSync(join(process.env.TEMP ?? tmpdir(), llave))
-      await anotar(`El motor ${sobrevivio ? 'sigue corriendo' : 'NO sigue'} sin Iridium`)
-      // Con el proceso ya muerto, Playwright espera a que se cierren sus canales, y el motor los tiene heredados.
-      await Promise.race([app.close().catch(() => {}), esperar(3_000)])
-      ;({ app, win, pid } = await abrir())
-      await anotar('Iridium abierto de nuevo')
-    }
-    if (
-      d.encargos.length >= 3 &&
-      d.encargos.every((e) => terminados.has(e.estado) && !e.copia) &&
-      !d.turnos.length
-    )
+    if (!d?.encargos.length && Date.now() - t0 > 5 * 60_000) {
+      await anotar('En cinco minutos la IA del proyecto no dejó ningún encargo: se corta la prueba')
       break
-    if (d.encargos.some((e) => e.estado === 'frenado' && e.frenos >= 2)) {
-      await anotar('Uno quedó frenado: se corta la prueba')
-      break
     }
+    await esperar(1_000)
   }
-  if (!d?.encargos.length && Date.now() - t0 > 5 * 60_000) {
-    await anotar('En cinco minutos la IA del proyecto no dejó ningún encargo: se corta la prueba')
-    break
-  }
-  await esperar(1_000)
+  await esperar(3_000)
+  await win.screenshot({ path: join(salida, '3-al-final.png') })
+} finally {
+  await terminar()
 }
-await esperar(3_000)
-await win.screenshot({ path: join(salida, '3-al-final.png') })
-// Con algo todavía en marcha la app pregunta antes de cerrarse, y nadie contesta.
-const suApp = app.process()
-await Promise.race([app.close().catch(() => {}), new Promise((r) => setTimeout(r, 15_000))])
-suApp.kill()
-vigia.close()
 
 // ── Cómo quedó ─────────────────────────────────────────────────────────────────────────────────────────────────────
 

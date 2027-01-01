@@ -15,7 +15,7 @@ import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { _electron as electron } from '@playwright/test'
+import { alTerminar, conTope, electron, enPaso } from './abiertas.ts'
 
 const args = process.argv.slice(2)
 const numero = (nombre: string, otro: number) => {
@@ -24,6 +24,8 @@ const numero = (nombre: string, otro: number) => {
 }
 const veces = numero('--veces', 3)
 const seg = numero('--seg', 15)
+// Preparar, abrir y cerrar, un par de minutos; cada vez, sus segundos y unos pocos más.
+conTope(2 * (2 + (veces * (seg + 5)) / 60))
 const apps = args.includes('--app') ? String(args[args.indexOf('--app') + 1]) : '.'
 const exe = args.includes('--exe') ? args[args.indexOf('--exe') + 1] : undefined
 if (exe?.split(/[\\/]/).includes('release'))
@@ -70,10 +72,17 @@ const ficha = JSON.stringify({
   reemplazadoPor: null,
 })
 /** Cuánto lleva la herramienta, para saber en qué se va su tiempo. */
-const paso = (que: string) => console.error(`  ${(performance.now() / 1000).toFixed(0)} s: ${que}`)
+const paso = (que: string) => {
+  enPaso(`después de «${que}»`, { callado: true })
+  console.error(`  ${(performance.now() / 1000).toFixed(0)} s: ${que}`)
+}
 const PROYECTOS = ['Alfa', 'Beta', 'Gamma', 'Delta']
 
 const base = await mkdtemp(join(tmpdir(), 'iridium-medir-plugin-'))
+let carga: NodeJS.Timeout | null = null
+const terminar = alTerminar(() => {
+  if (carga) clearInterval(carga)
+})
 const raiz = join(base, 'PROYECTOS')
 const git = (cwd: string, ...a: string[]) =>
   promisify(execFile)('git', ['-c', 'user.name=a', '-c', 'user.email=a@a', ...a], { cwd, windowsHide: true })
@@ -155,7 +164,6 @@ const corridas: unknown[] = []
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   const app = await electron.launch(exe ? { executablePath: exe, args: [], env } : { args: [apps], env })
-  let carga: NodeJS.Timeout | null = null
   try {
     const win = await app.firstWindow()
     await win.setViewportSize({ width: 1440, height: 900 })
@@ -272,6 +280,7 @@ const corridas: unknown[] = []
         procesador: Math.round(r.cpu),
       }
       corridas.push(corrida)
+      enPaso(`después de la vez ${vez}`, { callado: true })
       console.log(JSON.stringify(corrida))
       writeFileSync(join(salida, `principal-${vez}.cpuprofile`), JSON.stringify(r.perfil))
       if (args.includes('--perfil') && vez === 1) console.log(repartir(r.perfil as Perfil).join('\n'))
@@ -280,8 +289,7 @@ const corridas: unknown[] = []
     for (const [ruta, texto] of originales) await writeFile(ruta, texto)
   } finally {
     if (carga) clearInterval(carga)
-    const cerro = await Promise.race([app.close().then(() => true), new Promise((x) => setTimeout(x, 8000))])
-    if (!cerro) app.process().kill()
+    await terminar()
   }
 }
 writeFileSync(join(salida, 'ultima.json'), JSON.stringify(corridas, null, 2))

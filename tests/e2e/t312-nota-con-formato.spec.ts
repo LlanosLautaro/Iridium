@@ -3,7 +3,8 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron as electron, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const TRABAJO = `# Trabajo
 
@@ -24,6 +25,8 @@ const NOTA = `Hablar con Claude
 Otro párrafo.
 `
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+
+test.afterEach(cerrarAbiertas)
 
 test('la nota con su formato y sin repetir el título; las capturas en Docs', async () => {
   const raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
@@ -113,7 +116,7 @@ test('la nota con su formato y sin repetir el título; las capturas en Docs', as
     const img = win.locator('.docs-texto img')
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1)
   } finally {
-    await app.close()
+    await cerrarAbiertas()
     await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }

@@ -8,13 +8,13 @@ import {
   type BrowserContext,
   chromium,
   type ElectronApplication,
-  _electron as electron,
   expect,
   type Page,
   test,
 } from '@playwright/test'
 import react from '@vitejs/plugin-react'
 import { createServer, type ViteDevServer } from 'vite'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const PUERTO = 47391
 const PUERTO_APP = 5293
@@ -135,6 +135,7 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
+  await cerrarAbiertas()
   await iridium?.close()
   await navegador?.close()
   await vite?.close()

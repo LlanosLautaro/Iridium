@@ -3,7 +3,8 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron as electron, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const TRABAJO = `# Trabajo
 
@@ -21,6 +22,8 @@ Un paso por frente, con flechas entre ellos.
 ## T-3 — Dictado
 Estado: nueva · Idea: usuario · Fecha: 2026-11-05
 `
+
+test.afterEach(cerrarAbiertas)
 
 test('la recomendación de la IA en el renglón y en la idea abierta (T-307)', async () => {
   const raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
@@ -76,7 +79,7 @@ test('la recomendación de la IA en el renglón y en la idea abierta (T-307)', a
     await expect(fila('Un sonido').locator('.recomendada')).toHaveCount(0)
     await expect(dicho).toHaveCount(0)
   } finally {
-    await app.close()
+    await cerrarAbiertas()
     await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }
