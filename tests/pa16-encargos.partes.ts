@@ -681,7 +681,7 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     // Un frente no puede: es del chat del proyecto.
     expect((await m.usar(c2, 'encargo', { accion: 'ordenar', fila: ['E-2'] })).ok).toBe(false)
     expect((await m.usar(m.alfa, 'encargo', { accion: 'ordenar', fila: ['E-2', 'E-1'] })).ok).toBe(true)
-    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('Lo pusiste 1.º en la fila')
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('Lo pusiste 1.º en el orden')
 
     const antes = m.mensajes(c1).length
     const r = await m.usar(m.alfa, 'encargo', {
