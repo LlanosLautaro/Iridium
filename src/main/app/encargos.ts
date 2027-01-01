@@ -7,7 +7,7 @@ import { basename, join } from 'node:path'
 import type { ProgramaEnMarcha } from '../../compartido/avanzando'
 import { type AhoraEncargos, haceCuanto, type ResumenEncargos } from '../../compartido/encargos-vista'
 import { comoSacarRepetidos, traerAMano } from '../../compartido/juntar'
-import { resumir, verAhora, verOcupaMas } from '../core/ahora'
+import { resumir, sueleTardar, verAhora, verOcupaMas } from '../core/ahora'
 import {
   type Cierre,
   conInforme,
@@ -602,12 +602,16 @@ export class Encargos {
     const d = this.ultimo
     return this.corriendoAhora().map((p) => {
       const e = d?.encargos.find((x) => x.id === p.encargo && mismoProyecto(x.proyecto, p.proyecto))
+      const suele = d && sueleTardar(d, p.proyecto, p.orden)
       return {
         proyecto: p.proyecto,
         copia: e?.copia ?? p.proyecto,
         frente: e?.frente ?? null,
         titulo: e?.titulo ?? 'un programa que lanzó su IA',
         orden: p.orden,
+        turno: p.turno,
+        desde: p.nacio,
+        ...(suele ? { suele } : {}),
         sigue:
           !!d &&
           (e

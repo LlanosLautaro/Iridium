@@ -3,12 +3,14 @@
 // carpeta Ideas, para ideas sueltas, proyectos nuevos y lo que toca a varios. Arriba, Nuevo proyecto; en cada tarjeta, el
 // menú del clic derecho (R-7).
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { avanceDe, conEsperas, copiasTrabajandoDe, turnosEsperados } from '../../../compartido/avanzando'
+import { avanceDe } from '../../../compartido/avanzando'
 import type { PorVerDeProyecto } from '../../../compartido/enlaces'
+import { delProyecto } from '../../../compartido/estado-ia'
 import type { CandidatoEnjambre, ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { fichaDe, usarEstado } from '../../estado'
 import { CartelDemo } from '../../marco/demo/CartelDemo'
 import { usarDemo } from '../../marco/demo/estadoDemo'
+import { useIas } from '../../marco/MarcaIA'
 import { Cabecera } from '../../ui/Cabecera'
 import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
 import { Icono } from '../../ui/Icono'
@@ -162,11 +164,9 @@ export function Proyectos() {
   const abrirEnPestana = usarEstado((s) => s.abrirEnPestana)
   const verFramework = usarEstado((s) => s.verFramework)
   const fichas = usarEstado((s) => s.fichas)
-  // Con los programas de los encargos, que corren aunque su IA ya no escriba (T-348), y las que esperan su turno (T-404).
-  const programas = usarEstado((s) => s.programas)
+  // Con los programas de los encargos, que corren aunque su IA ya no escriba (T-348), y los de la fila (T-404).
   const encargos = usarEstado((s) => s.encargos)
-  const enMarcha = conEsperas(fichas, programas, turnosEsperados(encargos))
-  const propias = enMarcha.filter((f) => !f.programa)
+  const ias = useIas()
   const ponerLista = usarEstado((s) => s.ponerLista)
   const [eligiendo, setEligiendo] = useState(false)
   // La demo de la primera vez (D-261): en una PC sin proyectos, el cartel ocupa el lugar de la grilla vacía.
@@ -206,7 +206,7 @@ export function Proyectos() {
   const visibles = verArchivados ? proyectos : proyectos.filter((p) => !p.archivado)
   const conGrilla = lista?.tipo === 'lista' && proyectos.length > 0
   // «2 avanzando solas» (PA-3): los pasos del avance solo que trabajan ahora.
-  const avanzando = enMarcha.filter((f) => avanceDe(f) !== null).length
+  const avanzando = fichas.filter((f) => avanceDe(f) !== null).length
   // Lo que cambia lo que el avance tiene para tomar: la lista y lo que trabaja (R-196).
   const porEncargos = usarEstado((s) => s.preferencias.porEncargos)
   const disponible = useAvanceDisponible(
@@ -289,8 +289,8 @@ export function Proyectos() {
           <Tarjeta
             key={p.ruta}
             p={p}
-            ficha={fichaDe(propias, p.ruta)}
-            copias={copiasTrabajandoDe(enMarcha, p.ruta)}
+            ficha={fichaDe(fichas, p.ruta)}
+            ias={delProyecto(ias, p.ruta)}
             // Por encargos, el avance solo no toma nada ahí (T-339).
             avance={porEncargos.includes(p.ruta) ? undefined : disponible.get(claveRuta(p.ruta))}
             porVer={porVerDe(p.ruta)}

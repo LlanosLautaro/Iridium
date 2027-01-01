@@ -667,6 +667,14 @@ export function Conversacion({
               <span>{l}</span>
             </span>
           ))}
+          {/* Un programa corre con su IA apagada: quieto y en gris (T-440). */}
+          {(c.tambien?.programas ?? []).map((l, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: dos encargos pueden llamarse igual.
+            <span key={`p${i}-${l}`} className="linea-marcha">
+              <Icono nombre="scripts" />
+              <span>Corre su programa: {l}</span>
+            </span>
+          ))}
         </div>
       )}
       {c && c.cola.length > 0 && (

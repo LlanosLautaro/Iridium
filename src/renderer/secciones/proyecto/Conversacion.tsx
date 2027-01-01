@@ -40,7 +40,6 @@ import {
   type PasoAgente,
   sinLoUltimoQueDijo,
 } from '../../../compartido/agentes'
-import { esperaFondo, textoEsperaPrograma } from '../../../compartido/avanzando'
 import { type Cita, type EtiquetaCita, leerCitas, mensajeConCitas } from '../../../compartido/citas'
 import {
   type ComandoMotor,
@@ -52,6 +51,7 @@ import {
   filtrarComandos,
 } from '../../../compartido/comandos'
 import { CITA_DEMO } from '../../../compartido/demo-pedidos'
+import { decir, type EstadoIA, entero, estadoDe, estadoDeEncargo } from '../../../compartido/estado-ia'
 import { type Animacion, animacionDelTurno, FESTEJA_MS } from '../../../compartido/mascotas'
 import { leerMensaje, type MensajeComentario } from '../../../compartido/mensaje-revision'
 import {
@@ -78,6 +78,7 @@ import {
   vistaDe,
   volverAlPreferido,
 } from '../../estado'
+import { useIas, useMinutos } from '../../marco/MarcaIA'
 import { nombreQuienPc, useTurnoPc } from '../../turno-pc'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { Icono } from '../../ui/Icono'
@@ -1175,36 +1176,20 @@ function useFinDeTurno(
 }
 
 /**
- * Lo que espera esta conversación con su IA quieta (T-65, T-391): lo que dejó de fondo, el programa que lanzó con
- * `correr` o el turno que pidió (el motor, las pruebas, la carpeta). Null si nada. Los de otro chat no son suyos.
+ * Lo que espera esta conversación con su IA quieta (T-65, T-391, T-440): su programa, lo que dejó de fondo, su lugar en
+ * la fila de un turno o que le toque seguir. Null si trabaja o no espera nada. Los de otro chat no son suyos.
  */
 function useEspera(
   ficha: FichaSesion | null,
   ruta: string,
   proyecto: string,
-): { texto: string; entero: string; deFondo: boolean } | null {
-  const programas = usarEstado((s) => s.programas)
+): Exclude<EstadoIA, { e: 'trabaja' }> | null {
+  const ias = useIas()
   const ahora = useAhora(proyecto)
   if (ficha?.estado === 'trabajando') return null
-  const suyos = programas.filter((p) => mismaCarpeta(p.copia, ruta))
-  const ordenes = suyos.map((p) => p.orden)
-  if (ficha?.fondo?.length) {
-    const todo = [...ficha.fondo, ...ordenes]
-    return {
-      texto: esperaFondo(todo).replace(/^Espera/, 'Esperando'),
-      entero: todo.join('\n\n'),
-      deFondo: true,
-    }
-  }
-  if (suyos.length) return { texto: textoEsperaPrograma(suyos), entero: ordenes.join('\n\n'), deFondo: false }
-  const turno = ahora?.cola.find((e) => e.copia && mismaCarpeta(e.copia, ruta))?.espera
-  if (!turno) return null
-  const que = turno.replace(/\.$/, '')
-  return {
-    texto: `${/^Frenado\b/.test(que) ? que : /^Espera\b/.test(que) ? que.replace(/^Espera/, 'Esperando') : `Esperando: ${que}`}. Sigue sola después.`,
-    entero: turno,
-    deFondo: false,
-  }
+  const encargo = ahora?.cola.find((e) => e.copia && mismaCarpeta(e.copia, ruta))
+  const estado = estadoDe(ias, ruta) ?? (ahora && encargo ? estadoDeEncargo(ahora, encargo, ias) : null)
+  return estado?.e === 'trabaja' ? null : estado
 }
 
 /** Los turnos de lo que va llegando: los que no cambiaron son los mismos de antes, y no se vuelven a dibujar (T-417). */
@@ -1242,6 +1227,7 @@ function Hilo({
   const mascota = useMascotaElegida()
   const finMascota = useFinDeTurno(c, ficha, ruta, trabajando)
   const espera = useEspera(ficha, ruta, proyecto)
+  const hora = useMinutos()
 
   // Al volver al proyecto, la conversación está donde quedó (H-6); lo nuevo se sigue si estaba al final.
   useLayoutEffect(() => {
@@ -1339,16 +1325,19 @@ function Hilo({
       )}
       {espera && (
         // Terminó el turno pero algo suyo sigue (T-65, T-391): cuando termine o le toque, sigue sola.
-        // Con una mascota elegida, ella va en lugar de la ruedita, en la consola: lo de fondo es un comando (R-213).
+        // Dice lo mismo que su marca (T-440). Con una mascota elegida, está en la consola si corre algo (R-213), y si no,
+        // duerme: su IA está apagada.
         <div
           className={mascota ? 'ahora esperando linea-mascota' : 'ahora esperando'}
           role="status"
-          data-espera-fondo={espera.deFondo || undefined}
-          data-espera-programa={!espera.deFondo || undefined}
-          title={espera.entero}
+          data-espera={espera.e === 'programa' && espera.que === 'fondo' ? 'fondo' : espera.e}
+          title={entero(espera) || undefined}
         >
-          {mascota ? <Mascota mascota={mascota} animacion="consola" /> : <Icono nombre="sync" gira />}
-          <span>{espera.texto}</span>
+          {mascota && (
+            <Mascota mascota={mascota} animacion={espera.e === 'programa' ? 'consola' : 'dormida'} />
+          )}
+          <Icono nombre={espera.e === 'programa' ? 'scripts' : espera.e === 'frenado' ? 'pausa' : 'reloj'} />
+          <span>{decir(espera, hora)}.</span>
         </div>
       )}
       {mascota && !trabajando && !espera && (

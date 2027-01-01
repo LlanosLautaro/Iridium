@@ -2411,13 +2411,15 @@ Quien pide la carpeta y las pruebas juntas puede esperar horas: E-173 pidió el 
 Hecho el 2027-01-01: el primero de la fila recibe la carpeta y las pruebas juntas, y mientras Iridium le prepara la carpeta nadie le quita el turno. También lo conserva hasta 5 minutos si solo falta que el chat del proyecto o su propia IA terminen de responder. Si algo sale mal, sigue el próximo. Ya está en tu versión instalada. Por tu pedido se cerró sin la última tanda: tres escenas quedaron sin repetir (2c, 6a y 6b). Informe: `evidencia/T-438.md`.
 
 ## T-439 — En Frentes, el ícono de los que esperan
-Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: R-252
+Estado: hecho · Frente: Mapa · Fecha: 2026-12-31 · Origen: R-252
 En la lista de Frentes, el que trabaja lleva su ícono y los que esperan no llevan ninguno: «mostrar el icono de espera en las que estén en espera». Además, que al pasar el mouse se entienda que la IA no está corriendo ni gasta: espera Iridium, y la despierta cuando toca.
 Lo hace E-190 junto con T-440: E-187, que lo hacía aparte, se canceló en Q-602 y no entró a la app.
+Hecho el 2027-01-01: en la lista de Frentes cada uno lleva su marca: la ruedita si su IA trabaja, la consola con sus minutos si corre un programa y su lugar si está en la fila. Al pasar el mouse dice que la IA está apagada y vuelve sola.
 
 ## T-440 — Una marca distinta para cada espera
-Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Estado: hecho · Frente: Mapa · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
 Solo gira la IA encendida. Un programa corriendo, el que está en la fila y el que no empezó llevan cada uno su marca quieta, en las pestañas, Frentes, el robot, el celular y lo que contesta `frentes_ver`. Detalle: `modulos/paralelo/auditoria-esperas.md` › 1. Que cada marca diga la verdad.
+Hecho el 2027-01-01 (E-190): lo único que gira es una IA encendida, en las pestañas, las tarjetas, Frentes, el chat y el celular. El robot cuenta y lista solo esas; los programas y la fila van al lado, en gris. Los de la fila van juntos en el botón «En la fila 3», cada uno con su lugar. Informe: `evidencia/T-440.md`.
 
 ## T-441 — La cola del Director: tope, orden y condiciones
 Estado: en curso · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31

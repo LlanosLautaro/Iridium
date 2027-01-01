@@ -15,6 +15,7 @@ import {
 import { tamanoLegible } from '../../compartido/tamanos'
 import { estaAvisado } from './director'
 import {
+  clave,
   conLosDeAtras,
   corriendo,
   type DatosEncargos,
@@ -25,7 +26,9 @@ import {
   mismoProyecto,
   motorQueLoFrena,
   paraRetomar,
+  pedidos,
   programaDelTurno,
+  type Quien,
   queEspera,
   quienEs,
   quienLoOcupa,
@@ -127,7 +130,7 @@ function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
     detalle,
     desde: desdeCuando(d, e, anda),
     ...(programa ? { programa: programa.orden } : {}),
-    ...(anda && programa && !s.respondiendo.has(e.id) ? { quieto: 'programa' as const } : {}),
+    empezo: yaEmpezo(e),
     ...(e.copia ? { copia: e.copia } : {}),
     ...(espera ? { espera } : {}),
     ...(sinEntregar(d, e, s) ? { frenado: true as const } : {}),
@@ -319,18 +322,111 @@ export function verAhora(d: DatosEncargos, proyecto: string, s: Situacion, ahora
   }
 }
 
+/** Las corridas que se miran para saber cuánto suele tardar una orden: con más, un cambio tardaría en notarse. */
+const CORRIDAS = 9
+
+/** Cuánto suele tardar una orden en un proyecto (ms): la del medio de sus últimas corridas; undefined si es la primera. */
+export function sueleTardar(d: DatosEncargos, proyecto: string, orden: string): number | undefined {
+  const tardaron = d.programas
+    .filter((p) => mismoProyecto(p.proyecto, proyecto) && p.orden.trim() === orden.trim() && !p.colgado)
+    .flatMap((p) => {
+      const fin = p.ordenTermino ?? p.termino
+      return fin === undefined ? [] : [{ fin, ms: fin - p.nacio }]
+    })
+    .filter((x) => x.ms > 0)
+    .sort((a, b) => b.fin - a.fin)
+    .slice(0, CORRIDAS)
+    .map((x) => x.ms)
+    .sort((a, b) => a - b)
+  return tardaron[Math.floor(tardaron.length / 2)]
+}
+
+/** Quien pidió un turno y lo que le falta, en el orden en que los reparte `queToca`: el de llegada, con lo que ordenó el Director. */
+interface EnEspera {
+  quien: Quien
+  /** null, el chat de un proyecto. */
+  e: Encargo | null
+  faltan: Recurso[]
+}
+
+/** Los que no pueden recibirlo no ocupan lugar: con la cola frenada, detenidos o sin poder entregar. */
+function laFila(d: DatosEncargos, s: Situacion): EnEspera[] {
+  const faltan = (q: Quien, turnos: readonly Recurso[]) => {
+    const tiene = turnosDe(d, q).map((t) => t.que)
+    return turnos.filter((r) => !tiene.includes(r))
+  }
+  return pedidos(d).flatMap(({ quien, pedido }): EnEspera[] => {
+    const e = d.encargos.find((x) => x.id === quien.encargo) ?? null
+    if (e && (estaFrenada(d, e.proyecto) || necesitaAlUsuario(e) || sinEntregar(d, e, s))) return []
+    return [{ quien, e, faltan: faltan(quien, pedido.turnos) }]
+  })
+}
+
+const ocupado = (d: DatosEncargos, r: Recurso, proyecto: string): boolean =>
+  quienLoOcupa(d.turnos, r, proyecto) !== undefined
+
 /**
- * Los frentes de un proyecto que esperan un turno (T-404), como lo dice su pestaña del chat. Uno de la cola que no empezó
- * no pidió nada, y el chat del proyecto no espera: si no hay turno, se le dice que no. Si su IA todavía escribe, lo sabe
- * la ventana (`conEsperas`).
+ * Cuántos van antes de uno de `proyecto`: del motor, todos; de la carpeta y las pruebas, los suyos. Si son otros
+ * proyectos los que llenan el tope de pruebas (D-486), también uno por cada proyecto que espera desde antes ese lugar.
  */
-function esperanTurno(d: DatosEncargos, proyecto: string, s: Situacion): TurnoEsperado[] {
+function vanAntes(d: DatosEncargos, que: Recurso, proyecto: string, antes: readonly EnEspera[]): number {
+  const piden = antes.filter((o) => o.faltan.includes(que)).map((o) => o.quien.proyecto)
+  if (que === 'motor') return piden.length
+  const suyos = piden.filter((p) => mismoProyecto(p, proyecto)).length
+  const ocupa = quienLoOcupa(d.turnos, que, proyecto)
+  if (!ocupa || mismoProyecto(ocupa.proyecto, proyecto)) return suyos
+  const corren = d.turnos.filter((t) => t.que === que).map((t) => t.proyecto)
+  const otros = piden.filter((p) => ![proyecto, ...corren].some((x) => mismoProyecto(x, p)))
+  return suyos + new Set(otros.map(clave)).size
+}
+
+/**
+ * Las IA de un proyecto que esperan un turno (T-404), con su lugar en la fila (T-440). Uno de la cola que no empezó no
+ * pidió nada. Si su IA todavía escribe, lo sabe la ventana (`iasEnMarcha`).
+ */
+function esperanTurno(
+  d: DatosEncargos,
+  proyecto: string,
+  s: Situacion,
+  fila: readonly EnEspera[],
+): TurnoEsperado[] {
   if (estaFrenada(d, proyecto)) return []
-  return abiertosDe(d, proyecto).flatMap((e) =>
-    e.pide && e.copia && !necesitaAlUsuario(e)
-      ? [{ proyecto, copia: e.copia, frente: e.frente, espera: queEspera(d, e.id, s) ?? SIGUE_YA }]
+  const frenados = abiertosDe(d, proyecto).flatMap((e): TurnoEsperado[] =>
+    e.pide && e.copia && !necesitaAlUsuario(e) && sinEntregar(d, e, s)
+      ? [
+          {
+            proyecto,
+            copia: e.copia,
+            frente: e.frente,
+            recurso: e.pide.turnos[0] ?? 'carpeta',
+            lugar: null,
+            espera: queEspera(d, e.id, s) ?? SIGUE_YA,
+          },
+        ]
       : [],
   )
+  const enFila = fila.flatMap((x, i): TurnoEsperado[] => {
+    const copia = x.e ? x.e.copia : proyecto
+    if (!mismoProyecto(x.quien.proyecto, proyecto) || !copia) return []
+    // Le falta más de uno: está en la fila del primero que tiene otro, como lo mira el reparto.
+    const que = x.faltan.find((r) => ocupado(d, r, proyecto)) ?? x.faltan[0]
+    if (!que) return []
+    const espera = (x.e && queEspera(d, x.e.id, s)) ?? SIGUE_YA
+    const loTieneOtro = ocupado(d, que, proyecto)
+    return [
+      {
+        proyecto,
+        copia,
+        frente: x.e?.frente ?? null,
+        recurso: que,
+        lugar: vanAntes(d, que, proyecto, fila.slice(0, i)) + 1,
+        espera,
+        ...(x.e?.estado === 'hecho' ? { cerrado: true as const } : {}),
+        ...(!loTieneOtro && espera !== SIGUE_YA ? { porque: espera } : {}),
+      },
+    ]
+  })
+  return [...frenados, ...enFila]
 }
 
 /** Los números de cada proyecto con algo abierto o la cola frenada, para Inicio. */
@@ -340,13 +436,15 @@ export function resumir(
   s: Situacion,
   ahora: number,
 ): ResumenEncargos[] {
+  const fila = laFila(d, s)
   return proyectos.flatMap((proyecto) => {
     const v = verAhora(d, proyecto, s, ahora)
-    const turnos = esperanTurno(d, proyecto, s)
+    const turnos = esperanTurno(d, proyecto, s, fila)
     const r = {
       proyecto,
       trabajando: v.trabajando.length,
       esperan: v.cola.length,
+      porEmpezar: v.cola.filter((e) => !e.empezo).length,
       necesitan: v.necesita.length,
       frenada: v.frenada,
       ...(turnos.length ? { turnos } : {}),

@@ -1,7 +1,7 @@
 # Estado del módulo: Mapa
 
 **Tipo:** sección (la sección Mapa de cada proyecto, rehecha; T-71)
-**Última actualización:** 2026-11-19
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2.
 **Toca:** `src/renderer/secciones/proyecto/Mapa.tsx` · `src/main/core/mapa.ts`
 
@@ -21,6 +21,8 @@
 ## En qué estamos ahora
 UX aprobada (D-144) y diseño técnico cerrado (D-145). MA-I1: la ruta es parte del framework, con su lector y su control, y cada frente de Iridium tiene la suya. MA-I2 (probada en Q-203): el Mapa nuevo reemplazó entero al de antes. MA-I3 (probada en Q-204): el error de un frente que no se puede leer y el camino de los hitos antes de operación. **Módulo completo (2026-11-18):** la calidad está en la sección Calidad.
 
+Desde el 2027-01-01 cada marca dice quién trabaja de verdad (E-190, T-439 y T-440): una sola regla, en `src/compartido/estado-ia.ts`, para las pestañas, las tarjetas, el robot, Frentes, el chat y el celular.
+
 ## Ruta
 - [x] Pensar para qué sirve el Mapa
 - [x] Elegir la maqueta del camino por frente
@@ -38,8 +40,8 @@ UX aprobada (D-144) y diseño técnico cerrado (D-145). MA-I1: la ruta es parte 
 - [x] Ver el camino de los hitos en un proyecto antes de operación (MA-I3)
 - [x] Repasar cada historia contra sus pruebas y los casos límite
 - [x] Archivar los frentes sin nada por hacer, con «Archivados» para verlos
-- [ ] Que en la lista de Frentes los que esperan lleven su ícono (T-439, R-252, chico, sola)
-- [ ] Una marca distinta para la IA que trabaja, el programa que corre, la fila y lo que no empezó (T-440, D-479, mediano, sola)
+- [x] Que en la lista de Frentes los que esperan lleven su ícono (T-439, R-252)
+- [x] Una marca distinta para la IA que trabaja, el programa que corre, la fila y lo que no empezó (T-440, D-479)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -57,6 +59,23 @@ UX aprobada (D-144) y diseño técnico cerrado (D-145). MA-I1: la ruta es parte 
 | MA-I3 | Los bordes que quedan: el Recuadro de error de un frente que no se puede leer (MA-12), las maquetas `mapa-b.html` y `mapa-hitos.html` con la pieza Camino, y la prueba en un proyecto antes del hito 10, junto con el clic en un paso hecho que lleva a su iteración, que en Q-203 quedó sin probar (los hitos como camino, el hito 10 sin frentes, un frente sin ruta y el ancho chico ya entraron en MA-I2) | hecho (2026-11-18; probada en Q-204) |
 
 ## Log de iteraciones
+### En operación — E-190 — Que cada marca diga quién trabaja (T-440, T-439, D-479)
+- **Criterios** (escritos antes de construir; con el motor falso, dos proyectos a la vez, una IA encendida, un programa corriendo, tres encargos en la fila de las pruebas y uno sin empezar; la maqueta es `diseno/pantallas/esperas.html`):
+  1. En las pestañas del chat, la que trabaja lleva la ruedita verde que gira; la que corre un programa, la consola quieta con sus minutos. Al pasar el mouse por esta: «Corren sus pruebas hace N min. La IA está apagada y vuelve sola», con «suelen tardar N» solo si esa misma orden ya corrió antes.
+  2. Los que están en la fila no tienen pestaña: van en un botón, «En la fila 3», que abre la lista en el orden real, con su lugar («1.º»). Tocar uno abre su chat, y su pestaña se ve mientras se lo mira; al pasar a otro, se va.
+  3. La pestaña de un proyecto y su tarjeta en Inicio llevan la ruedita solo si hay una IA encendida ahí; si no, con un programa, la consola; si solo hay fila, el reloj quieto y cuántos.
+  4. El robot de abajo dice 1 y es verde, y su lista muestra solo esa IA. Al lado, en gris, fuera del robot y cada uno con su propia lista, los programas que corren y «N en la fila» (R-254 cambió este criterio antes de la prueba; sin ninguna encendida, el robot no está en verde).
+  5. En la lista de Frentes cada uno lleva su marca (la ruedita, la consola con sus minutos o su lugar) y el que no empezó, ninguna. En Ahora hay bloques Trabajando, Corre un programa (con su barra si se sabe cuánto suele tardar), En la fila de las pruebas (en orden, con «Su IA está apagada. Vuelve sola cuando le toca») y Por empezar.
+  6. En el chat de uno que corre un programa o está en la fila, la línea dice lo mismo que su marca.
+  7. En todos esos lugares, lo único que gira es la IA encendida. Sin ninguna trabajando y con fila, nada gira ni está en verde.
+  8. Al darle el turno al primero de la fila, sale del botón y pasa a su pestaña; los demás suben un lugar.
+  9. En el celular, los que están en la fila o corren un programa no cuentan como trabajando.
+- **Hecho:** `src/compartido/estado-ia.ts` decide cómo está cada IA (trabaja, corre un programa, en la fila, espera o frenada) y con qué palabras se dice; `MarcaIA.tsx` la dibuja. Lo usan `Marco.tsx`, `Trabajando.tsx`, `PestanasChat.tsx`, `Mapa.tsx`, `Ahora.tsx`, `Conversacion.tsx`, la tarjeta y el celular. Quién espera cada turno y su lugar salen de `core/ahora.ts`, con el orden en que de verdad se reparten: la carpeta y las pruebas tienen una fila por proyecto, y el motor, una sola (D-486).
+- **A propósito:** Ahora muestra encargos. La IA de un frente abierto a mano, sin encargo, lleva su ruedita en la lista de al lado y no tiene renglón en Ahora.
+- **No entró** (depende de T-441): mover la fila y «Empezar ya» desde Ahora, que están en la maqueta.
+- **Pruebas:** `tests/t373-quienes-trabajan.test.ts`, `tests/pa22-ahora.test.ts`, `tests/interfaz/r195-pestana-copias.test.ts` y, con la app abierta, `tests/e2e/t440-marcas.spec.ts`, `t391-espera-programa` y `t373-trabajando`.
+- **Comprobado:** `evidencia/T-440.md`, por un evaluador aparte.
+
 ### En operación — 2026-11-18 — Los frentes archivados (R-91, D-152)
 - **Hecho:** `Mapa.tsx`: un frente en uso sin nada que venga en su ruta ni trabajo aprobado sin lugar sale de la barra; el interruptor «Archivados» (la pieza Campo, en la Cabecera, con su cuenta y solo si hay alguno) los muestra después de los activos, en gris (`.barra-frentes .archivado`). Se recuerda en la vista del proyecto (`mapaArchivados`). Si todos están archivados y no hay nada por empezar, una línea gris lo dice.
 - **Pruebas:** `tests/e2e/ma2-mapa.spec.ts` al día (Notas, en uso y con todo hecho, está archivada; con el interruptor aparece en gris; captura `ma2-mapa-archivados.png`). Las 8 del Mapa, `pnpm test` (846), `pnpm typecheck` y `pnpm lint`, sin errores.

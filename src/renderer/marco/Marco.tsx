@@ -1,22 +1,9 @@
 // Lo que está siempre (04-ux.md › W-1, D-041), como el marco de las maquetas (DI-I3, tanda 4): arriba el inicio y la
 // barra de proyectos, a la izquierda la de secciones (cambia entre el inicio y el proyecto abierto) y abajo la de estado.
-import {
-  type PointerEvent as EventoPuntero,
-  type ReactNode,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { type PointerEvent as EventoPuntero, type ReactNode, useEffect, useRef, useState } from 'react'
 import { estadoActualizar, textoDeEntrada, tiempoArmando } from '../../compartido/actualizar'
-import {
-  conEsperas,
-  copiasTrabajandoDe,
-  quedaEsperando,
-  trabajoEn,
-  turnosEsperados,
-} from '../../compartido/avanzando'
 import { textoDeCuenta } from '../../compartido/cuentas'
+import { delProyecto, type IaEnMarcha, separar } from '../../compartido/estado-ia'
 import type { ActualizarSolo, EstadoMotor, FichaSesion } from '../../compartido/puente'
 import { tarjetaDe, totalBandeja, usarEstado, vistaDe } from '../estado'
 import { nombreDeSeccion, SECCIONES, SECCIONES_PROYECTO, type SeccionDeProyecto } from '../secciones'
@@ -38,6 +25,7 @@ import { FinDemo } from './demo/FinDemo'
 import { GuiaDemo } from './demo/GuiaDemo'
 import { GuiaSeccion } from './demo/GuiaSeccion'
 import { RetomarDemo } from './demo/RetomarDemo'
+import { queMuestra, SenalProyecto, useIas } from './MarcaIA'
 import { TrabajandoEnLaBarra } from './Trabajando'
 import { UsoEnLaBarra } from './Uso'
 
@@ -320,8 +308,7 @@ function BarraActividad() {
 }
 
 /**
- * El estado de una sesión con ícono y palabra (H-2), como Señal (PZ-7): trabajando · esperando lo que dejó de fondo
- * (T-65) · terminada (con sus preguntas, en ámbar) · error (en rojo). Las preguntas que dejó el turno cuentan mientras
+ * El estado de una sesión con ícono y palabra (H-2), como Señal (PZ-7): trabajando · terminada (con sus preguntas, en ámbar) · error (en rojo). Las preguntas que dejó el turno cuentan mientras
  * sigan sin responder (R-98): con `sinResponder`, las que ya respondiste no se cuentan.
  */
 export function SenalSesion({ ficha, sinResponder }: { ficha: FichaSesion; sinResponder?: number }) {
@@ -339,13 +326,6 @@ export function SenalSesion({ ficha, sinResponder }: { ficha: FichaSesion; sinRe
         Error
       </span>
     )
-  if (ficha.fondo?.length)
-    return (
-      <span className="senal" title={`Esperando lo que dejó de fondo: ${ficha.fondo.join(' · ')}`}>
-        <Icono nombre="sync" gira />
-        Esperando
-      </span>
-    )
   const n = Math.min(ficha.preguntas.length, sinResponder ?? Number.POSITIVE_INFINITY)
   if (n > 0)
     return (
@@ -358,18 +338,6 @@ export function SenalSesion({ ficha, sinResponder }: { ficha: FichaSesion; sinRe
     <span className="senal">
       <Icono nombre="check" />
       Terminada
-    </span>
-  )
-}
-
-/** «Esperando», y qué al pasar el mouse: un programa que lanzó la IA (T-391), lo que dejó de fondo (T-395) o su turno (T-404). */
-export function SenalEspera({ esperan, corto }: { esperan: readonly string[]; corto?: string | undefined }) {
-  return (
-    <span className={corto ? 'senal avanzando' : 'senal'} title={esperan.join('\n')}>
-      <Icono nombre="sync" gira />
-      <span className="paso-t">
-        {esperan.length > 1 ? `${esperan.length} esperando` : corto ? `Esperando · ${corto}` : 'Esperando'}
-      </span>
     </span>
   )
 }
@@ -401,35 +369,27 @@ function BotonInicio() {
 }
 
 /**
- * El estado de un proyecto en su pestaña (D-043, W-4): trabajando, esperando (lo de fondo, un programa o su turno) o con error; si no, su cuenta de la bandeja (la
- * misma regla de color que el inicio) o, sin nada, terminada si todavía no se vio. Si no hay nada de eso, solo el
- * nombre. Las IA de sus copias en paralelo también cuentan (R-195), como en la tarjeta: «2 trabajando», con cuál es
- * cuál al pasar el mouse.
+ * El estado de un proyecto en su pestaña (D-043, W-4): las IA que trabajan, el programa que corre o cuántos hay en la
+ * fila (T-440), también los de sus copias en paralelo (R-195), con cuál es cuál al pasar el mouse; o con error; si no,
+ * su cuenta de la bandeja (la misma regla de color que el inicio) o, sin nada, terminada si todavía no se vio. Si no hay
+ * nada de eso, solo el nombre.
  */
 export function EstadoPestana({
   ficha,
-  copias = [],
+  ias = [],
   preguntas,
 }: {
   ficha: FichaSesion | null
-  copias?: readonly FichaSesion[]
+  /** Las de este proyecto. */
+  ias?: readonly IaEnMarcha[]
   preguntas: { sinResponder: number; frenan: number }
 }) {
-  const t = trabajoEn(ficha, copias)
-  if (copias.some((c) => c.estado === 'trabajando' && !c.programa)) {
-    const n = t.lineas.length
-    return (
-      <span className="senal verde" title={[...t.lineas, ...t.esperan].join('\n')}>
-        <Icono nombre="sync" gira />
-        {n === 1 ? 'Trabajando' : `${n} trabajando`}
-      </span>
-    )
-  }
-  if (ficha?.estado === 'trabajando' || ficha?.estado === 'error') return <SenalSesion ficha={ficha} />
-  // Solo un programa que lanzó una IA, lo que dejó de fondo o su turno: nadie trabaja, se espera (T-391, T-395, T-404).
-  if (t.esperan.length > 0) return <SenalEspera esperan={t.esperan} />
+  const s = separar(ias)
+  if (s.trabajan.length === 0 && ficha?.estado === 'error') return <SenalSesion ficha={ficha} />
+  if (queMuestra(s)) return <SenalProyecto ias={ias} palabras={false} />
   if (preguntas.sinResponder > 0) return <Cuenta n={preguntas.sinResponder} frenan={preguntas.frenan} />
-  if (ficha) return <SenalSesion ficha={ficha} sinResponder={preguntas.sinResponder} />
+  if (ficha && ficha.estado !== 'trabajando')
+    return <SenalSesion ficha={ficha} sinResponder={preguntas.sinResponder} />
   return null
 }
 
@@ -440,13 +400,8 @@ export function EstadoPestana({
  * espacio libre; los tres botones de la derecha los dibuja Windows.
  */
 function BarraTitulo() {
-  const soloFichas = usarEstado((s) => s.fichas)
-  const programas = usarEstado((s) => s.programas)
-  const encargos = usarEstado((s) => s.encargos)
-  const fichas = useMemo(
-    () => conEsperas(soloFichas, programas, turnosEsperados(encargos)),
-    [soloFichas, programas, encargos],
-  )
+  const fichas = usarEstado((s) => s.fichas)
+  const ias = useIas()
   const lista = usarEstado((s) => s.lista)
   const guardadas = usarEstado((s) => s.preferencias.pestanas)
   const seccion = usarEstado((s) => s.seccion)
@@ -464,9 +419,10 @@ function BarraTitulo() {
   const rutas = guardadas.filter((r) => lista?.tipo !== 'lista' || tarjetaDe(lista, r))
   // La sesión de la copia de un frente en paralelo (PA-7) no es un proyecto: se ve en el selector de su conversación.
   // La de la copia cuenta en la pestaña de su proyecto (R-195), que se abre aunque solo trabaje la copia.
-  const sesiones = fichas
-    .map((f) => (f.deProyecto && (f.estado === 'trabajando' || quedaEsperando(f)) ? f.deProyecto : f.ruta))
-    .filter((r) => lista?.tipo !== 'lista' || tarjetaDe(lista, r))
+  const sesiones = [
+    ...fichas.filter((f) => !f.deProyecto).map((f) => f.ruta),
+    ...ias.map((x) => x.proyecto),
+  ].filter((r) => lista?.tipo !== 'lista' || tarjetaDe(lista, r))
   for (const r of [...sesiones, ...(abierto ? [abierto] : [])]) if (!rutas.includes(r)) rutas.push(r)
   /**
    * El arrastre propio de las pestañas (Pulido, D-197), como la maqueta (`pulido.js`): la pestaña sigue al mouse y las
@@ -564,7 +520,7 @@ function BarraTitulo() {
       <div className="barra-proyectos" role="tablist" aria-label="Proyectos abiertos" ref={fila}>
         {rutas.map((ruta) => {
           const tarjeta = tarjetaDe(lista, ruta)
-          const ficha = fichas.find((f) => f.ruta === ruta && !f.programa) ?? null
+          const ficha = fichas.find((f) => f.ruta === ruta) ?? null
           const nombre = tarjeta?.nombre ?? ruta.split(/[\\/]/).pop() ?? ruta
           const activa = seccion === 'proyecto' && abierto === ruta
           if (!conocidas.current.has(ruta)) {
@@ -596,7 +552,7 @@ function BarraTitulo() {
                 <span className="nom">{nombre}</span>
                 <EstadoPestana
                   ficha={ficha}
-                  copias={copiasTrabajandoDe(fichas, ruta)}
+                  ias={delProyecto(ias, ruta)}
                   preguntas={tarjeta?.preguntas ?? SIN_PREGUNTAS}
                 />
               </button>
