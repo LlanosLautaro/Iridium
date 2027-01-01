@@ -1762,6 +1762,8 @@ export function registrarPuente(s: Servicios): Puente {
     trabajandoEnCelular = ahora
     celular?.avisar({ que: 'proyectos' })
   }
+  /** Cómo estaba la IA de cada copia la última vez que se le avisó a la ventana. */
+  const comoEstaba = new Map<string, string>()
   const conversaciones = new Conversaciones({
     motor: s.motor,
     registro: s.sesiones,
@@ -1813,9 +1815,15 @@ export function registrarPuente(s: Servicios): Puente {
           .catch((e: unknown) => s.registro.escribir(`En paralelo: ${motivo(e)}`))
           .then(() => mirarEnEspera())
       }
-      // El selector muestra si la IA de cada copia trabaja (PA-7).
+      // El selector muestra si la IA de cada copia trabaja (PA-7): se avisa si eso cambió, no con cada renglón (T-457).
       const copia = paralelo?.deQuien(c.ruta)
-      if (copia) enviar(CANALES.paraleloCambio, { ruta: copia.proyecto })
+      if (copia) {
+        const como = `${c.ficha?.estado}|${c.ficha?.fondo?.length ?? 0}|${conversaciones.ocupadaEn(c.ruta)}`
+        if (comoEstaba.get(c.ruta) !== como) {
+          comoEstaba.set(c.ruta, como)
+          enviar(CANALES.paraleloCambio, { ruta: copia.proyecto })
+        }
+      }
       if (copia?.encargo) encargos?.tieneChat(copia.carpeta, conversaciones.idDe(c.ruta))
       apagado.revisar()
       cerrado.revisar()
@@ -2072,6 +2080,29 @@ export function registrarPuente(s: Servicios): Puente {
   // vez y entran de a uno a la carpeta y al motor. Sin ninguno prendido, no hace nada.
   /** Actualizar solo, con su plazo (T-430): se arma más abajo, con lo que mira. */
   let entrada: EntradaVersion | null = null
+  /** Lo último que se le avisó a la ventana de los encargos: los números de Inicio y lo que muestra «Ahora». */
+  const avisado: { resumen: string | null; ahora: string | null } = { resumen: null, ahora: null }
+  /**
+   * Los encargos se guardan y se repasan seguido sin que cambie nada a la vista: a la ventana se le avisa solo si cambió
+   * (T-457). Si cambiaron los números sale ya; lo que solo se ve en «Ahora» hay que armarlo para saberlo.
+   */
+  const avisarEncargos = sinApilar(async () => {
+    if (!encargos) return
+    const r = await encargos.resumen()
+    const resumen = JSON.stringify(r)
+    if (resumen !== avisado.resumen) {
+      avisado.resumen = resumen
+      avisado.ahora = null
+      enviar(CANALES.encargosCambio, r)
+      return
+    }
+    const vistos: unknown[] = []
+    for (const p of await conEncargos()) vistos.push(await encargos.verAhora(p))
+    const ahora = JSON.stringify(vistos)
+    if (ahora === avisado.ahora) return
+    avisado.ahora = ahora
+    enviar(CANALES.encargosCambio, r)
+  })
   const conEncargos = async () => (await s.config.leer()).porEncargos.map((x) => x.ruta)
   let paraRepartir: (ruta: string) => Promise<ListaPorRepartir | null> = async () => null
   encargos =
@@ -2189,10 +2220,7 @@ export function registrarPuente(s: Servicios): Puente {
             avisarSiCambioLoQueTrabaja()
           },
           alCambiar: () =>
-            void encargos
-              ?.resumen()
-              .then((r) => enviar(CANALES.encargosCambio, r))
-              .catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`)),
+            void avisarEncargos().catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`)),
           registrar: (t) => s.registro.escribir(t),
         })
       : null
