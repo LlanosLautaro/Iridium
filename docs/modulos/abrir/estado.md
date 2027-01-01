@@ -49,6 +49,8 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Armar las versiones nuevas solas, sin esperar a Ejecutar: en una copia aparte del último commit (T-238, D-324)
 - [x] Que ninguna app instalada quede vieja sin avisar: ver por qué una falla al armarse en la copia, arreglarlo para todas y mostrar en la tarjeta qué espera (T-302, D-386)
 - [x] Ver con tu app que la versión nueva llega aunque la IA trabaje (Q-548)
+- [ ] Las reglas y las maquetas de un turno para el usuario y de cuándo probar (T-472, mediano, sola)
+- [ ] Construir el turno del usuario y los botones que dicen si es buen momento (T-472, grande, depende; de que apruebes las maquetas)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
