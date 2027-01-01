@@ -11,7 +11,12 @@ import {
   MAXIMO_FOTOS,
   type ProyectoCelular,
 } from '@iridium/src/compartido/celular'
-import { clavesDe, type PiezaCelular, piezasDeLaIa } from '@iridium/src/compartido/proceso-celular'
+import {
+  clavesDe,
+  conLoDeAntes,
+  type PiezaCelular,
+  piezasDeLaIa,
+} from '@iridium/src/compartido/proceso-celular'
 import type { AjusteIa } from '@iridium/src/compartido/puente'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import {
@@ -25,6 +30,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { flushSync } from 'react-dom'
 import { horaDe } from '../celular'
 import { useEscrito } from '../escrito'
 import type { FotoLista } from '../fotos'
@@ -254,8 +260,8 @@ export interface LecturaDelHilo {
 
 /**
  * Lo que la IA hizo hasta su respuesta (T-350, como «Proceso» en la PC): a la vista mientras trabaja y, con la respuesta
- * debajo, en una línea que se abre al tocarla. Si al terminar lo estabas leyendo, queda abierto: plegarlo te movería
- * la pantalla.
+ * debajo, en una línea que se abre al tocarla. Si al terminar lo estabas leyendo, queda abierto y con la línea al pie:
+ * plegarlo, o ponerla arriba, te movería la pantalla.
  */
 function Proceso({
   pieza,
@@ -269,34 +275,39 @@ function Proceso({
   const { plegable } = pieza
   const yo = useRef<HTMLDivElement>(null)
   /** `suelto`: todavía no se pliega, o recién se puede y falta decidir (antes de que se vea). */
-  const [modo, setModo] = useState<'suelto' | 'plegado' | 'abierto'>(plegable ? 'plegado' : 'suelto')
+  const [modo, setModo] = useState<'suelto' | 'plegado' | 'abierto' | 'leyendo'>(
+    plegable ? 'plegado' : 'suelto',
+  )
   useLayoutEffect(() => {
     if (!plegable) return setModo('suelto')
     if (modo !== 'suelto') return
     const hilo = yo.current?.closest('.hilo')
     const aLaVista =
       !!hilo && !!yo.current && yo.current.getBoundingClientRect().top < hilo.getBoundingClientRect().bottom
-    setModo(lectura && !lectura.abajo.current && aLaVista ? 'abierto' : 'plegado')
+    setModo(lectura && !lectura.abajo.current && aLaVista ? 'leyendo' : 'plegado')
   }, [plegable, modo, lectura])
   const abierto = modo !== 'plegado'
+  const tocar = () => {
+    const antes = yo.current?.querySelector('.proceso-cab')?.getBoundingClientRect().top
+    flushSync(() => setModo(abierto ? 'plegado' : 'abierto'))
+    // La línea queda bajo el dedo, también si estaba al pie.
+    const ahora = yo.current?.querySelector('.proceso-cab')?.getBoundingClientRect().top
+    const hilo = yo.current?.closest('.hilo')
+    if (hilo && antes !== undefined && ahora !== undefined) hilo.scrollTop += ahora - antes
+    requestAnimationFrame(() => lectura?.medir())
+  }
+  const linea = plegable && (
+    <button type="button" className="proceso-cab" aria-expanded={abierto} onClick={tocar}>
+      <Icono nombre="chev" />
+      Proceso
+      <span className="proceso-n">{pieza.resumen}</span>
+    </button>
+  )
   return (
     <div ref={yo} className="proceso-cel" data-abierto={(plegable && abierto) || undefined}>
-      {plegable && (
-        <button
-          type="button"
-          className="proceso-cab"
-          aria-expanded={abierto}
-          onClick={() => {
-            setModo(abierto ? 'plegado' : 'abierto')
-            requestAnimationFrame(() => lectura?.medir())
-          }}
-        >
-          <Icono nombre="chev" />
-          Proceso
-          <span className="proceso-n">{pieza.resumen}</span>
-        </button>
-      )}
+      {modo !== 'leyendo' && linea}
       {(!plegable || abierto) && children}
+      {modo === 'leyendo' && linea}
     </div>
   )
 }
@@ -475,6 +486,12 @@ export function Conversacion({
     }
   }, [])
   const lectura = useMemo(() => ({ abajo, medir }), [medir])
+  /** Las que se ven: a quien lee más arriba no se le va lo que lee, aunque ya no llegue (T-350). */
+  const vistas = useRef<EntradaCelular[]>([])
+  const entradas = useMemo(() => {
+    vistas.current = abajo.current ? (c?.entradas ?? []) : conLoDeAntes(vistas.current, c?.entradas ?? [])
+    return vistas.current
+  }, [c])
   // biome-ignore lint/correctness/useExhaustiveDependencies: con cada cambio de la conversación.
   useLayoutEffect(() => {
     const h = hilo.current
@@ -634,7 +651,7 @@ export function Conversacion({
         {!enBlanco && c?.hayAnteriores && <span className="anteriores">Lo anterior se lee en la PC</span>}
         {c && !enBlanco && (
           <Entradas
-            entradas={c.entradas}
+            entradas={entradas}
             quien={c.quien}
             enVivo={enVivo}
             trabaja={trabaja}

@@ -2,7 +2,7 @@
 // celular con una conversación falsa de muchos comandos. A la vista mientras trabaja; al terminar, en la línea
 // «Proceso», que se abre y se cierra al tocarla; quien lee más arriba no se mueve. Capturas en
 // `test-results/telefono-proceso-*`.
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type AndroidDevice, expect, type Page, test } from '@playwright/test'
@@ -177,6 +177,16 @@ test.beforeAll(async () => {
   await pagina.getByRole('button', { name: 'Emparejar', exact: true }).click()
   await pagina.getByText('Alfa').first().click({ timeout: 20_000 })
   await pagina.getByRole('button', { name: 'Chat' }).click()
+  // Recién prendido, el teléfono tarda en dibujar aunque la app ya conteste: una pantalla toda negra pesa unos 15 KB.
+  await expect
+    .poll(
+      async () => {
+        await captura('test-results/telefono-proceso-lista.png')
+        return (await stat('test-results/telefono-proceso-lista.png')).size
+      },
+      { timeout: 90_000, intervals: [1000] },
+    )
+    .toBeGreaterThan(40_000)
 })
 
 test.afterAll(async () => {
@@ -199,10 +209,10 @@ test('trabajando se ven todos; al terminar quedan en una línea que se abre y se
   await expect(pasos()).toHaveCount(0)
   await expect(pagina.getByText('r1, párrafo 3 de la respuesta.')).toBeInViewport()
   await captura('test-results/telefono-proceso-plegado.png')
-  await linea().tap()
+  await linea().click()
   await expect(pasos()).toHaveCount(40)
   await captura('test-results/telefono-proceso-abierto.png')
-  await linea().tap()
+  await linea().click()
   await expect(pasos()).toHaveCount(0)
 })
 

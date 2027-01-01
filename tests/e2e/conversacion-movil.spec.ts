@@ -457,7 +457,7 @@ test('si estás leyendo más arriba, la pantalla no salta ni con más pasos ni a
   sumar(comandos(91, 5))
   await expect(pagina.getByText('comando 95', { exact: true })).toBeAttached()
   expect(Math.abs((await alto('comando 55')) - enElMedio)).toBeLessThan(2)
-  // Termina: lo que leías sigue en su lugar, con la línea para plegarlo arriba.
+  // Termina: lo que leías sigue en su lugar, con la línea para plegarlo al pie.
   sumar([respuesta('r1', 3)], 'terminada')
   const linea = pagina.getByRole('button', { name: /^Proceso/ })
   await expect(linea).toHaveAttribute('aria-expanded', 'true')
@@ -479,6 +479,40 @@ test('si estás leyendo más arriba, la pantalla no salta ni con más pasos ni a
   await expect(pagina.getByText('r3, párrafo 2 de la respuesta.')).toBeAttached()
   await expect(pagina.locator('.paso')).toHaveCount(0)
   expect(Math.abs((await alto('r2, párrafo 5 de la respuesta.')) - leyendo)).toBeLessThan(2)
+})
+
+test('ni lo primero del proceso ni lo que ya no llega de la PC se mueven mientras lo lees (T-350)', async () => {
+  await emparejarYEntrar()
+  sumar([respuesta('r0', 1)], 'terminada')
+  await escribir('Otra cosa')
+  sumar(comandos(1, 40))
+  await expect(pagina.getByText('comando 40', { exact: true })).toBeVisible()
+  // Tu mensaje y los primeros comandos, a la vista juntos.
+  await pagina.getByText('Otra cosa', { exact: true }).evaluate((e) => e.scrollIntoView({ block: 'start' }))
+  await pagina.waitForTimeout(200)
+  const mensaje = await alto('Otra cosa')
+  const primero = await alto('comando 1')
+  const quietos = async () => {
+    expect(Math.abs((await alto('Otra cosa')) - mensaje)).toBeLessThan(2)
+    expect(Math.abs((await alto('comando 1')) - primero)).toBeLessThan(2)
+  }
+  // Más de las 80 que llegan: el mensaje y el primer comando ya no vienen.
+  for (const desde of [41, 81]) {
+    sumar(comandos(desde, 40))
+    await expect(pagina.getByText(`comando ${desde + 39}`, { exact: true })).toBeAttached()
+  }
+  await quietos()
+  sumar([respuesta('r1', 2)], 'terminada')
+  const linea = pagina.getByRole('button', { name: /^Proceso/ }).last()
+  await expect(linea).toHaveAttribute('aria-expanded', 'true')
+  await quietos()
+  await pagina.screenshot({ path: 'test-results/t350-movil-leyendo.png' })
+  // La línea está al pie de los comandos: al tocarla se pliegan y queda a la vista.
+  await linea.scrollIntoViewIfNeeded()
+  await pagina.screenshot({ path: 'test-results/t350-movil-al-pie.png' })
+  await linea.click()
+  await expect(pagina.locator('.paso')).toHaveCount(0)
+  await expect(linea).toBeInViewport()
 })
 
 test('si falló o la detuviste, los comandos quedan a la vista; si respondió y siguió, también su respuesta (T-350)', async () => {
