@@ -314,6 +314,12 @@ describe('las condiciones', () => {
     expect(e(bien(cambiar(otra, 'E-1', { condiciones: {} }, HOY)), 'E-1').condiciones).toBeUndefined()
   })
 
+  it('una fecha de otro año dice el año', () => {
+    expect(queEspera(con({ desde: new Date(2030, 0, 2, 8, 0).getTime() }), 'E-1', situacion())).toBe(
+      'Espera a que sean las 8:00 del 02/01/2030',
+    )
+  })
+
   it('la hora es la próxima vez que sea, o la de ese día', () => {
     expect(leerHora('22:30', HOY)).toBe(new Date(2027, 0, 5, 22, 30).getTime())
     expect(leerHora('08:00', HOY)).toBe(new Date(2027, 0, 6, 8, 0).getTime())

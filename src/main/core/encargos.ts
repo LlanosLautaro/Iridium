@@ -1047,13 +1047,14 @@ function trabaDeLaCola(
 
 const dosCifras = (n: number) => String(n).padStart(2, '0')
 
-/** «a las 22:30», con el día si no es hoy. */
+/** «a las 22:30», con el día si no es hoy y el año si no es este. */
 export function horaEnTexto(cuando: number, ahora: number): string {
   const c = new Date(cuando)
   const hora = `las ${c.getHours()}:${dosCifras(c.getMinutes())}`
-  return c.toDateString() === new Date(ahora).toDateString()
-    ? hora
-    : `${hora} del ${dosCifras(c.getDate())}/${dosCifras(c.getMonth() + 1)}`
+  const hoy = new Date(ahora)
+  if (c.toDateString() === hoy.toDateString()) return hora
+  const dia = `${hora} del ${dosCifras(c.getDate())}/${dosCifras(c.getMonth() + 1)}`
+  return c.getFullYear() === hoy.getFullYear() ? dia : `${dia}/${c.getFullYear()}`
 }
 
 /** Las condiciones de uno de la cola que todavía no se cumplen, para decir después de «Espera». */
