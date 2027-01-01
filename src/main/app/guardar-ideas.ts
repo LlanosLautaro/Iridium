@@ -2,12 +2,13 @@
 // lo que juntan los encargos. Cada escritura se anota en los datos de Iridium antes de hacerla y se borra de ahí cuando
 // está en un commit: si Iridium se cierra, o si otro descarta sus cambios y se lleva los de Iridium, se rehace. Se guarda
 // enseguida; con la carpeta en uso, un merge sin terminar u otro programa usando git, después.
-import { mkdir } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { mkdir, rm } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import { cambiosEntre } from '../core/guardar-ideas'
 import { mismaRuta } from '../infra/copias'
 import { escribirAtomico, leerDatos } from '../infra/escritura'
 import {
+  conOtroNumero,
   dondeEstaGit,
   type GuardadoIdeas,
   guardarIdeas,
@@ -43,6 +44,8 @@ export interface DependenciasGuardado {
   enFila<T>(ruta: string, f: () => Promise<T>): Promise<T>
   /** Las ramas de donde salieron las copias abiertas: solo se guarda en ellas. */
   ramas(ruta: string): Promise<string[]>
+  /** El `T-n` que sigue, para una idea cuyo número ya tomó otro trabajo. */
+  numerar(ruta: string): Promise<string>
   registrar(texto: string): void
   /** Se hizo un commit. */
   alGuardar?(ruta: string): void
@@ -188,6 +191,8 @@ export class GuardadoDeIdeas {
       r = { resultado: 'esperar', motivo: motivo(e) }
     }
     if (r.resultado !== 'esperar') await this.sacar(ruta, foto, r.esperan ?? [])
+    // Con su número nuevo entran enseguida, en otro commit.
+    const renumeradas = await this.renumerar(ruta, r.chocan ?? [])
     if (this.libro[ruta]) this.programar(ruta, this.ms.reintentar)
     else this.quitarReloj(ruta)
     const falta =
@@ -199,7 +204,32 @@ export class GuardadoDeIdeas {
       this.d.registrar(`Guardar ideas: ${ruta} — se vuelve a probar: ${falta}`)
     this.motivos.set(ruta, falta)
     if (r.resultado === 'guardado') this.d.alGuardar?.(ruta)
-    return r.resultado === 'guardado'
+    return (renumeradas && (await this.guardar(ruta))) || r.resultado === 'guardado'
+  }
+
+  /** Les da otro número a las ideas cuyo número es ahora de otro trabajo. */
+  private async renumerar(ruta: string, chocan: readonly string[]): Promise<boolean> {
+    let alguna = false
+    for (const codigo of chocan)
+      try {
+        const nuevo = await this.d.numerar(ruta)
+        const p = this.libro[ruta]?.[codigo]
+        if (!p) continue
+        const { notas } = p
+        const { pendiente, sobran } = await conOtroNumero(ruta, p, codigo, nuevo)
+        // Alguien la cambió mientras tanto: la próxima vez, con todo.
+        const cambio = p.notas !== notas || p.cambios.length !== pendiente.cambios.length
+        if (cambio || this.libro[ruta]?.[codigo] !== p) continue
+        delete this.libro[ruta][codigo]
+        this.libro[ruta][nuevo] = pendiente
+        await this.escribir()
+        for (const archivo of sobran) await rm(join(ruta, ...archivo.split('/')), { force: true })
+        this.d.registrar(`Guardar ideas: ${ruta} — ${codigo} ya es de otro trabajo: la idea pasa a ${nuevo}`)
+        alguna = true
+      } catch (e) {
+        this.d.registrar(`Guardar ideas: ${ruta} — ${codigo} sigue sin otro número: ${motivo(e)}`)
+      }
+    return alguna
   }
 
   /** De esos archivos sin guardar, los que solo tienen lo de Iridium: no son de quien tiene la carpeta. */

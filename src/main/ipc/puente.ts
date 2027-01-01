@@ -1648,6 +1648,10 @@ export function registrarPuente(s: Servicios): Puente {
           (await conversaciones.usadaAfuera(ruta)),
         enFila: enSuFila,
         ramas: async (ruta) => (await paralelo?.bases(ruta)) ?? [],
+        numerar: async (ruta) => {
+          if (!s.numeros) throw new Error('no hay de dónde sacar un número')
+          return darNumero(s.numeros.carpeta, ruta, 'T')
+        },
         registrar: (t) => s.registro.escribir(t),
         alGuardar: (ruta) => {
           armados?.alTerminarTurno(ruta)

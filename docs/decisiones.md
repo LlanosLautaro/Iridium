@@ -8403,7 +8403,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Motivo:** Es lo más simple que cumple las tres cosas a la vez: no llevarse nada ajeno, no perder un T-n si Iridium se cierra u otro descarta sus cambios, y no depender de internet.
 
-**Consecuencias:** Toda escritura nueva de Iridium en trabajo.md o docs/ideas/ tiene que pasar por el `registro` de su lugar (`LugarIdeas`). Lo que anota la IA con anotar_* no entra: lo guarda ella. Un T-n escrito por otro y sin guardar espera a que su dueño lo guarde. Si alguien borra a propósito un T-n que Iridium todavía no guardó, se rehace.
+**Consecuencias:** Toda escritura nueva de Iridium en trabajo.md o docs/ideas/ tiene que pasar por el `registro` de su lugar (`LugarIdeas`). Lo que anota la IA con anotar_* no entra: lo guarda ella. Un T-n escrito por otro y sin guardar espera a que su dueño lo guarde. Si alguien borra a propósito un T-n que Iridium todavía no guardó, se rehace. Con copias abiertas se guarda en su rama de base; sin ellas, en la rama donde se escribió, y si se está en otra, espera a volver (si esa rama ya no existe, en la actual). Si otro trabajo llega de otra PC con el número de una idea sin guardar, la idea toma uno nuevo, con su nota. Si el proyecto deja `docs/` fuera de git, no se guarda nada.
 ## D-470 — En la PC que publica la Biblioteca, la carpeta manda: nada espera, nada la cambia ni le borra
 
 - **Fecha:** 2026-12-31

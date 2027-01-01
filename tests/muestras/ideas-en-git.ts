@@ -10,6 +10,7 @@ import { pedirAIridium } from '../../src/main/app/mcp-iridium'
 import { Paralelo } from '../../src/main/app/paralelo'
 import type { Copia } from '../../src/main/core/paralelo'
 import { crearCopia } from '../../src/main/infra/copias'
+import { darNumero } from '../../src/main/infra/numeros'
 import { repoModelo } from '../preparar/repo-modelo'
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 })
@@ -50,6 +51,7 @@ export const crearCola = (ms = LEJOS) =>
       ocupado: async () => pc.ocupado,
       enFila: (ruta, f) => pc.paralelo.sinCruzarse(ruta, f),
       ramas: (ruta) => pc.paralelo.bases(ruta),
+      numerar: (ruta) => darNumero(join(pc.datos, 'numeros'), ruta, 'T'),
       registrar: (t) => pc.registro.push(t),
     },
     ms,

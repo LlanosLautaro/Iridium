@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { anotarIdea, cambiarEstadoIdea, comentarIdea } from '../src/main/app/ideas'
+import { anotarIdea, borrarIdea, cambiarEstadoIdea, comentarIdea } from '../src/main/app/ideas'
 
 import {
   crearCola,
@@ -119,6 +119,43 @@ describe('4. lo que encontró el evaluador', () => {
     await pc.cola.ahora(pc.alfa)
     expect(delUltimo()).toEqual(['docs/ideas/T-2.md', 'docs/trabajo.md'])
     expect(estado()).toBe('')
+  })
+})
+
+describe('11. otro trabajo llega con el mismo número antes de guardar', () => {
+  const llegaOtro = async () => {
+    git(pc.alfa, 'checkout', '--', '.')
+    await escribir(pc.alfa, 'docs/trabajo.md', `${TRABAJO}\n## T-2 — De la otra PC\nEstado: nueva\n`)
+    git(pc.alfa, 'commit', '-qm', 'de la otra PC', 'docs/trabajo.md')
+  }
+
+  it('la idea toma otro número, con su nota y su imagen, y lo del otro sigue igual', async () => {
+    const imagen = { mime: 'image/png', base64: 'iVBORw0KGgo=' }
+    await anotarIdea(lugar(), 'La mía\nCon su nota', new Date(), [imagen])
+    await cambiarEstadoIdea(lugar(), 'T-2', 'pendiente')
+    await llegaOtro()
+    await pc.cola.ahora(pc.alfa)
+    expect(enGit()).toMatch(/## T-2 — De la otra PC\nEstado: nueva\n\n## T-3 — La mía\nEstado: pendiente/)
+    expect(await leer()).toBe(enGit())
+    const nota = enGit('docs/ideas/T-3.md')
+    expect(nota).toContain('Con su nota')
+    expect(nota).toMatch(/T-3\/.*png/)
+    expect(nota).not.toContain('T-2/')
+    expect(git(pc.alfa, 'ls-files', 'docs/ideas').trim().split(/\r?\n/)).toHaveLength(2)
+    expect(existsSync(join(pc.alfa, 'docs/ideas/T-2.md'))).toBe(false)
+    expect(mensajes()[0]).toBe('Ideas: T-3')
+    expect(estado()).toBe('')
+    expect(await pc.cola.pendientes(pc.alfa)).toEqual([])
+  })
+
+  it('si la idea ya se había borrado, no se borra la del otro', async () => {
+    await anotarIdea(lugar(), 'La mía')
+    await borrarIdea(lugar(), 'T-2')
+    await llegaOtro()
+    await pc.cola.ahora(pc.alfa)
+    expect(mensajes()[0]).toBe('de la otra PC')
+    expect(await leer()).toContain('De la otra PC')
+    expect(await pc.cola.pendientes(pc.alfa)).toEqual([])
   })
 })
 

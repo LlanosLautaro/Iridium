@@ -101,6 +101,17 @@ export function yaEsta(c: CambioItem, texto: string): boolean {
   return mezclarItem(c, actual) === actual
 }
 
+/** Si ese ítem es otro trabajo con el número de uno nuevo de Iridium (llegó de otra PC): no dice ninguno de sus títulos. */
+export function esDeOtro(actual: string | null, cambios: readonly CambioItem[]): boolean {
+  if (actual === null || !cambios[0] || cambios[0].antes !== null) return false
+  const titulo = (t: string) => t.split('\n')[0]
+  return !cambios.some((c) => c.despues !== null && titulo(c.despues) === titulo(actual))
+}
+
+/** El texto de un ítem con otro número. */
+export const conCodigo = (item: string | null, de: string, a: string) =>
+  item === null ? null : item.replace(`## ${de} `, `## ${a} `)
+
 /** El texto con ese cambio; `undefined` si no hay sobre qué hacerlo. */
 export function conCambio(texto: string, c: CambioItem, encabezado = '# Trabajo'): string | undefined {
   const eol = texto.includes('\r\n') ? '\r\n' : '\n'

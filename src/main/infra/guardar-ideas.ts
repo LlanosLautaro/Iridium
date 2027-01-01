@@ -11,7 +11,9 @@ import { dirname, join, resolve } from 'node:path'
 import {
   type CambioItem,
   conCambio,
+  conCodigo,
   dicenLoMismo,
+  esDeOtro,
   itemDe,
   mensajeDeIdeas,
   mismoSalvoLugar,
@@ -51,6 +53,8 @@ export interface GuardadoIdeas {
   mensaje?: string
   /** Los `T-n` que siguen esperando; los demás ya están. */
   esperan?: string[]
+  /** De los que esperan, los nuevos cuyo número ya es de otro trabajo: necesitan otro (`conOtroNumero`). */
+  chocan?: string[]
 }
 
 interface Salida {
@@ -172,6 +176,40 @@ const comoEnLaCarpeta = (disco: string, p: Plan) =>
     p.cambios.filter((c) => c.antes === null).map((c) => c.codigo),
   )
 
+/**
+ * Lo pendiente de un `T-n` con otro número: su texto, su nota y sus imágenes. `sobran`: los archivos de la nota que
+ * quedaron en la carpeta con el número de antes, para borrarlos cuando lo nuevo esté anotado.
+ */
+export async function conOtroNumero(
+  ruta: string,
+  p: Pendiente,
+  de: string,
+  a: string,
+): Promise<{ pendiente: Pendiente; sobran: string[] }> {
+  const cambios = p.cambios.map((c) => ({
+    ...c,
+    codigo: a,
+    antes: conCodigo(c.antes, de, a),
+    despues: conCodigo(c.despues, de, a),
+  }))
+  const notas: Record<string, NotaPendiente> = {}
+  const sobran: string[] = []
+  for (const [archivo, n] of Object.entries(p.notas)) {
+    if (!n.blob) continue
+    let { blob } = n
+    if (archivo === `${NOTAS}/${de}.md`) {
+      const t = await textoEn(ruta, blob)
+      // La nota nombra sus imágenes por su carpeta.
+      if (t !== null) blob = await escribirBlob(ruta, t.replaceAll(`${de}/`, `${a}/`))
+    }
+    notas[archivo.replace(`${NOTAS}/${de}`, `${NOTAS}/${a}`)] = { ...n, blob, antes: null }
+    const esta = existsSync(join(ruta, ...archivo.split('/')))
+    if (esta && (await pedir(ruta, ['hash-object', '--', archivo])).trim() === n.blob)
+      if ((await blobEn(ruta, 'HEAD', archivo)) !== n.blob) sobran.push(archivo)
+  }
+  return { pendiente: { cambios, notas }, sobran }
+}
+
 /** Los commits que cambiaron ese archivo después de `base`, del más viejo al más nuevo. */
 async function despuesDe(ruta: string, base: string, head: string, archivo: string): Promise<string[]> {
   if (base === head) return []
@@ -192,7 +230,7 @@ async function sinEntrar(
     const c = cambios[i] as CambioPendiente
     for (const commit of await despuesDe(ruta, c.base, head, TRABAJO)) {
       const t = await textoEn(ruta, `${commit}:${TRABAJO}`)
-      if (t !== null && yaEsta(c, t)) return cambios.slice(i + 1)
+      if (t !== null && !esDeOtro(itemDe(t, c.codigo), cambios) && yaEsta(c, t)) return cambios.slice(i + 1)
     }
   }
   return [...cambios]
@@ -216,6 +254,7 @@ interface Plan {
   notas: [string, NotaPendiente][]
   /** Los `T-n` que todavía no se pueden: los escribió otro, que no los guardó. */
   esperan: string[]
+  chocan: string[]
   /** `trabajo.md` como está en git, y con lo de Iridium. */
   enGit: string
   queda: string
@@ -229,9 +268,17 @@ async function planear(
   const enGit = (await textoEn(ruta, `${head}:${TRABAJO}`)) ?? ''
   if (enGit.includes('\uFFFD')) throw new Espera(`${TRABAJO} no está en UTF-8.`)
   const disco = (await leerSiExiste(ruta, TRABAJO))?.texto ?? ''
-  const plan: Plan = { head, cambios: [], notas: [], esperan: [], enGit, queda: enGit }
+  const plan: Plan = { head, cambios: [], notas: [], esperan: [], chocan: [], enGit, queda: enGit }
   for (const [codigo, p] of Object.entries(pendientes)) {
     const cambios = await sinEntrar(ruta, head, p.cambios)
+    if (esDeOtro(itemDe(enGit, codigo), cambios)) {
+      // Otro trabajo tiene su número. Si ya se había borrado, no queda nada que guardar.
+      if (cambios.at(-1)?.despues === null) continue
+      plan.esperan.push(codigo)
+      // Con la idea todavía en la carpeta, nadie la descartó: darle otro número la dejaría repetida.
+      if (esDeOtro(itemDe(disco, codigo), cambios)) plan.chocan.push(codigo)
+      continue
+    }
     let queda: string | undefined = plan.queda
     for (const c of cambios) queda = queda === undefined ? undefined : conCambio(queda, c)
     if (queda !== undefined) {
@@ -419,8 +466,8 @@ export async function guardarIdeas(
     const p = await planear(ruta, pendientes, donde.base)
     if (p.cambios.length || p.notas.length) await rehacer(ruta, p)
     const cambia = p.queda !== p.enGit
-    const { esperan } = p
-    if (!cambia && !p.notas.length) return { resultado: 'nada', motivo: null, esperan }
+    const { esperan, chocan } = p
+    if (!cambia && !p.notas.length) return { resultado: 'nada', motivo: null, esperan, chocan }
 
     // Primero todo lo que se puede preparar sin tocar nada.
     await copyFile(a.indice, a.nuevo)
@@ -458,7 +505,7 @@ export async function guardarIdeas(
     await pedir(ruta, ['commit', '--quiet', '-m', mensaje], env)
     await mover(a.candado, a.indice)
     candado = false
-    return { resultado: 'guardado', motivo: null, mensaje, esperan }
+    return { resultado: 'guardado', motivo: null, mensaje, esperan, chocan }
   } catch (e) {
     return { resultado: 'esperar', motivo: e instanceof Error ? e.message : String(e) }
   } finally {

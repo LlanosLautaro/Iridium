@@ -99,6 +99,7 @@ class Mundo {
         ocupado: async (r) => this.encargos.tomada(r),
         enFila: (r, f) => this.paralelo.sinCruzarse(r, f),
         ramas: (r) => this.paralelo.bases(r),
+        numerar: async () => 'T-900',
         registrar: () => {},
         alGuardar: (r) => void this.encargos.seGuardo(r),
       },
