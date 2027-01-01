@@ -2414,8 +2414,8 @@ Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: la auditoría 
 Solo gira la IA encendida. Un programa corriendo, el que está en la fila y el que no empezó llevan cada uno su marca quieta, en las pestañas, Frentes, el robot, el celular y lo que contesta `frentes_ver`. Detalle: `modulos/paralelo/auditoria-esperas.md` › 1. Que cada marca diga la verdad.
 
 ## T-441 — La cola del Director: tope, orden y condiciones
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
-El Director empieza un encargo ya o lo deja en la cola, la ordena y le pone condiciones; Iridium no abre otro mientras haya varios a medias en la fila. Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige.
+Estado: en curso · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+El Director empieza un encargo ya o lo deja en la cola, la ordena y le pone condiciones; Iridium no abre otro mientras haya varios a medias en la fila. Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige. Hecho el 2027-01-01 (E-189, D-485) sin la pantalla: falta ordenar la fila y «Empezar ya» desde Frentes › Ahora, después de T-440.
 
 ## T-442 — Las pruebas que fallan solas
 Estado: pendiente · Frente: Orden · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31

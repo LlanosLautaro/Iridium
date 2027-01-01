@@ -113,7 +113,7 @@ export interface Encargo extends Borrador {
   detenido?: Detencion
   /**
    * Está en la fila: pidió un turno y su IA se apagó. Va aparte de `estado`, que sigue en `trabajando`: una versión de
-   * antes no conoce otro y al leerlo perdería el encargo (D-NNN).
+   * antes no conoce otro y al leerlo perdería el encargo (D-485).
    */
   enFila?: true
   /** La carpeta de su copia, desde que arrancó hasta que se cierra. */

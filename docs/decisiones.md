@@ -395,6 +395,7 @@
 | D-482 | 2026-12-31 | Orden | T-442 | Las pruebas que miden tiempo van en `pnpm velocidad`, y las largas en partes | vigente |
 | D-483 | 2026-12-31 | Orden | 10 (Q-603) | Cada encargo prueba lo que tocó; la suite completa corre cada 5 | vigente |
 | D-484 | 2027-01-01 | En paralelo | T-463 | El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar | vigente |
+| D-485 | 2027-01-01 | En paralelo | T-441 | La cola del Director: qué salta «empezar ya», qué frena detenerla y cómo entra una versión pedida | vigente |
 
 ---
 
@@ -8655,3 +8656,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El usuario lo pidió el 2027-01-01: «al ser el director, podemos darte más control en general» y «Priorizamos las mejoras directas al flujo de trabajo ahora», por sobre Android y los demás frentes.
 
 **Consecuencias:** Precisa D-477: ordenar la fila ya está hecho; empezar a la fuerza, detener la cola, las condiciones y el tope siguen en T-441. Si cambia, revisar `escribioElDirector`, `cerroElDirector`, `ordenarFila` y la herramienta `encargo`.
+
+## D-485 — La cola del Director: qué salta «empezar ya», qué frena detenerla y cómo entra una versión pedida
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-441
+- **Estado:** vigente
+
+**Contexto:** D-477 y D-478 pidieron una cola que el Director dirige: empezar a la fuerza, detenerla, condiciones y un tope de tres en la fila. Faltaba definir hasta dónde llega cada cosa.
+
+**Opciones consideradas:**
+1. Un estado nuevo «en la fila» en lo guardado: más directo, pero una versión anterior de Iridium no lo conoce y al leerlo perdería el encargo
+2. El estado de siempre más una marca aparte que dice que está en la fila: las dos versiones leen todo (elegida)
+
+**Decisión:** A la fuerza, un encargo salta el tope, el orden y sus condiciones. No salta los turnos, lo que espera en `despuesDe`, el límite de «A la vez», otro que cambia lo mismo y no se puede mezclar, ni una cola detenida: contesta por qué y queda primero. Detener la cola vale para un proyecto: lo que corre termina y nadie recibe un turno ni despierta. Pedir la versión nueva detiene toda la PC y no espera el plazo de 30 minutos ni las dos horas entre reinicios: alcanza con 20 segundos sin tocar la ventana de Iridium. Si a los 40 minutos no entró, se suelta y avisa. El tope vale para toda la PC, empieza en 3 y no cuenta a los detenidos. «En la fila» se guarda como una marca aparte del estado.
+
+**Motivo:** «A la vez» protege el uso que eligió el usuario, y mezclar lo que no se puede mezclar pierde trabajo: la prisa no alcanza para saltarlos. Una cola detenida sin avisar repetiría el problema que se quería arreglar.
+
+**Consecuencias:** Precisa D-468 para la versión pedida. Si cambia, revisar `trabaDeLaCola`, `trabaPorTope` y `detenerCola` en `core/encargos.ts`, `pedir` en `app/entrada-version.ts` y `referencias/director.md` del framework. Con el registro de la fila se decide si el tope sube.
