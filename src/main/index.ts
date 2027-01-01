@@ -434,10 +434,19 @@ let encargosMcp: Puente['encargosParaIa'] | null = null
 let guardarEnBibliotecaMcp: Puente['guardarEnBiblioteca'] | null = null
 /** El informe de avance (T-389): lo junta el puente. */
 let informeMcp: Puente['informeParaIa'] | null = null
+/** Lo que se escribe en las ideas queda solo en git (T-435): también lo guarda el puente. */
+let guardadoMcp: Puente['registroDeIdeas'] | null = null
 /** Quién pidió cada pedido que llegó al proyecto de Iridium (D-378): en los datos de esta PC, nunca en el repo. */
 const nombresPedidos = nombresDePedidos(join(carpetaDatos, 'pedidos.json'))
 /** El proyecto de Iridium en esta PC (la carpeta de su código, D-198), adonde van los pedidos; null en otra PC. */
-const iridiumParaPedidos = () => (release ? { carpeta: dirname(release), nombres: nombresPedidos } : null)
+const iridiumParaPedidos = () =>
+  release
+    ? {
+        carpeta: dirname(release),
+        nombres: nombresPedidos,
+        ...(guardadoMcp ? { registro: guardadoMcp(dirname(release)) } : {}),
+      }
+    : null
 servirMcp(
   (carpeta) =>
     contextoMcp(carpeta, {
@@ -1439,6 +1448,7 @@ if (pasarALaInstalada) {
       // Los números los da Iridium (D-254 › 4): a sus ideas y, con el comando, a las IA.
       numeros: { carpeta: join(carpetaDatos, 'numeros'), herramientas },
       nombresPedidos,
+      archivoIdeasPorGuardar: join(carpetaDatos, 'ideas-por-guardar.json'),
       copias: carpetaDatos,
       archivoNovedadesProyectos: join(carpetaDatos, 'novedades-proyectos.json'),
       // Apagar al terminar (T-134): las pruebas nunca apagan; con IRIDIUM_APAGAR lo anotan en ese archivo.
@@ -1480,6 +1490,7 @@ if (pasarALaInstalada) {
     bibliotecaMcp = () => puente.carpetaBiblioteca()
     enlacesMcp = (carpeta, herramienta, args) => puente.enlacesParaIa(carpeta, herramienta, args)
     encargosMcp = puente.encargosParaIa
+    guardadoMcp = puente.registroDeIdeas
     informeMcp = puente.informeParaIa
     guardarEnBibliotecaMcp = puente.guardarEnBiblioteca
     // La suspensión de la PC, para el arranque (D-149 › 2): un momento que cayó durmiendo se hace al despertar.

@@ -59,6 +59,12 @@ Todo lo que Iridium cambia en `trabajo.md` usa el cuidado de `modulos/orden/dise
 | Decir por qué se rechazó (ID-13, D-385) | Cambia esa línea por `Rechazada el AAAA-MM-DD: por qué`, sin tocar la fecha (`cambiarMotivo`); vacío, vuelve a la de sin motivo. `rechazadaVieja` dice cuáles se pliegan: nada cambia en el archivo |
 | Borrar (ID-8) | Saca el `T-n` de `trabajo.md` y después su nota y su carpeta de imágenes. Solo `Idea: usuario` o `pedido` |
 
+**Queda en git (T-435, D-474):** cada escritura de la tabla, y cada pedido, se guarda sola en un commit «Ideas: T-n» con esos `T-n` y sus notas, y nada más. Las sueltas no (no son de un proyecto), ni lo que anota la IA con `anotar_*`, que lo guarda ella.
+- **Lo que falta** se anota en `ideas-por-guardar.json` de los datos de Iridium antes de escribir (`LugarIdeas.registro`, `app/guardar-ideas.ts`): el ítem antes y después, y el contenido de las notas. Se borra al quedar en un commit. Si otro descarta sus cambios y se lleva los de Iridium, se rehacen; si otro ya guardó el `T-n`, no se repite.
+- **El commit** (`infra/guardar-ideas.ts`) no usa `git commit -- archivo`: pone lo de Iridium sobre la versión de git (`core/guardar-ideas.ts`) en un índice aparte, con el candado de git tomado y los controles del proyecto (`pre-commit`). Lo ajeno, preparado o no, sigue igual. Es local; lo sube la sincronización sola.
+- **Cuándo:** segundo y medio después de escribir (una nota, 30 segundos). Espera, y vuelve a probar cada minuto, con la IA trabajando, un encargo con la carpeta, un merge o rebase en curso, otra rama que la base de las copias, git en uso o un control que lo rechaza. `juntar` lo prueba al empezar y justo antes de avanzar el proyecto, y `soltarDe`, al soltar la carpeta, sin contarlo como de la IA. Al guardarse, los encargos que esperaban prueban enseguida.
+- **Una sola fila por proyecto** (`Paralelo.sinCruzarse`) para juntar, sincronizar, guardar respuestas y guardar ideas.
+
 La IA, por su lado, pasa una idea aprobada a `en curso` y a `hecho` como cualquier pendiente; Iridium solo lo muestra.
 
 ## Ideas sueltas (el inicio)

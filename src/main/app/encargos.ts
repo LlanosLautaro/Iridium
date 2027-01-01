@@ -201,6 +201,8 @@ import { vaDeAUno } from '../infra/toca'
 import type { Paralelo } from './paralelo'
 
 export const VUELTA_ENCARGOS_MS = 45_000
+/** Las notas de las ideas las escribe y las guarda Iridium: no cuentan como cambios de un encargo (T-435). */
+const esDeUnaIdea = (r: string) => /^docs\/ideas\/T-\d+(\.md$|\/)/.test(r)
 /** Con un programa corriendo se mira más seguido: el que espera es un frente entero. */
 const VUELTA_PROGRAMAS_MS = 15_000
 /** Cuánto se juntan los cambios antes de avisarle a la ventana. */
@@ -231,6 +233,7 @@ export type ParaleloDeEncargos = Pick<
   | 'antesDeTurno'
   | 'abrirParaEncargo'
   | 'juntarDeEncargo'
+  | 'sinGuardarDeOtros'
   | 'frenos'
   | 'anotarFreno'
   | 'sinFreno'
@@ -2862,7 +2865,7 @@ export class Encargos {
     const falta = await this.intentar((x) => soltar(x, q, 'todo', this.ahora()))
     if (falta) return no(falta.join('. '))
     this.seSolto(q)
-    const sucios = (await sinGuardar(q.proyecto)) ?? []
+    const sucios = await this.d.paralelo.sinGuardarDeOtros(q.proyecto)
     return si(
       `Soltaste la carpeta.${sucios.length ? ` Hay cambios sin guardar en git (${lista(sucios)}): guárdalos, o un frente que cambie lo mismo no se va a poder juntar.` : ''}`,
     )
@@ -2872,7 +2875,8 @@ export class Encargos {
   private async soltarDe(e: Encargo, turno: Turno, ajenos: readonly string[]): Promise<Respuesta> {
     const q = quienEs(e)
     const suyas = loQueCambia(e)
-    const sucios = (await sinGuardar(q.proyecto)) ?? []
+    // Un pedido o una idea que llegó mientras la tenía no es suyo: lo guarda Iridium (T-435).
+    const sucios = await this.d.paralelo.sinGuardarDeOtros(q.proyecto)
     const antes = new Set(turno.base?.sucios.map(clave))
     const quedan = sucios.filter(
       (r) =>
@@ -2887,7 +2891,7 @@ export class Encargos {
       )
     const fuera = turno.base
       ? (await cambiadosDesde(q.proyecto, turno.base.commit)).filter(
-          (r) => !enComun(suyas, [r]).length && !esDeSiempre(e.frente, r),
+          (r) => !enComun(suyas, [r]).length && !esDeSiempre(e.frente, r) && !esDeUnaIdea(r),
         )
       : []
     const abierto = vivos(await this.leer(), q)[0]
@@ -2956,6 +2960,15 @@ export class Encargos {
           ),
     )
     void this.mirar()
+  }
+
+  /** Se guardó en git algo que podía estar frenando a los que esperan en ese proyecto: prueban ya (T-435). */
+  async seGuardo(proyecto: string): Promise<void> {
+    if (!this.ultimo) return
+    let habia = false
+    for (const e of this.ultimo.encargos)
+      if (mismoProyecto(e.proyecto, proyecto) && !e.pide?.papelera && this.trabados.delete(e.id)) habia = true
+    if (habia) await this.mirar()
   }
 
   private seSolto(q: Quien): void {

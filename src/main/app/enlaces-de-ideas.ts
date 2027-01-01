@@ -37,7 +37,7 @@ export async function cerrarMudados(
   codigos: readonly string[],
   hoy = new Date(),
 ): Promise<void> {
-  const r = await cambiarConCuidado(l.carpeta, l.archivo, (texto) => {
+  const cambiar = (texto: string) => {
     const abiertos = new Set(
       leerTrabajo(texto)
         .items.filter((i) => esEnlaceDeAntes(i) && i.estado !== 'hecho' && i.estado !== 'descartado')
@@ -50,6 +50,7 @@ export async function cerrarMudados(
       t = (hecho && sumarLinea(hecho, c, `Hecho el ${diaDe(hoy)}: pasó a Enlaces.`)) ?? t
     }
     return { texto: t, dato: null }
-  })
+  }
+  const r = await cambiarConCuidado(l.carpeta, l.archivo, cambiar, l.registro?.antes)
   if (r.tipo === 'error') throw new Error(r.mensaje)
 }

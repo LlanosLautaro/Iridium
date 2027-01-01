@@ -14,7 +14,13 @@ import { anotar } from './anotar'
 import { leerBibliotecaParaIa } from './biblioteca'
 import { controlarProyecto } from './control'
 import type { HerramientaEnlaces } from './enlaces'
-import { anotarPedido, lugarDeProyecto, lugarDeSueltas, type NombresDePedidos } from './ideas'
+import {
+  anotarPedido,
+  type LugarIdeas,
+  lugarDeProyecto,
+  lugarDeSueltas,
+  type NombresDePedidos,
+} from './ideas'
 
 /** El tipo de la ficha (`tipo`); sin el campo, o sin ficha, una app. */
 export async function tipoDeProyecto(carpeta: string): Promise<string> {
@@ -71,6 +77,8 @@ export interface IridiumEnEstaPc {
   /** El número que da Iridium para un `T-n` de ese proyecto. */
   numerar: () => Promise<string>
   nombres: NombresDePedidos
+  /** Guarda solo en git el pedido (T-435). */
+  registro?: LugarIdeas['registro']
 }
 
 /**
@@ -98,7 +106,11 @@ export async function pedirAIridium(
         'Esta conversación ya es la del proyecto de Iridium: anótalo con anotar_trabajo, como cualquier trabajo.',
     }
   if (iridium && tieneFramework((await leerSiExiste(iridium.carpeta, 'docs/README.md'))?.texto ?? null)) {
-    const lugar = { ...lugarDeProyecto(iridium.carpeta), numerar: iridium.numerar }
+    const lugar = {
+      ...lugarDeProyecto(iridium.carpeta),
+      numerar: iridium.numerar,
+      ...(iridium.registro ? { registro: iridium.registro } : {}),
+    }
     const r = await anotarPedido(lugar, { titulo, texto, de: '' }, hoy)
     if (r.tipo === 'error') return { ok: false, texto: `No se anotó el pedido: ${r.mensaje}.` }
     // Si no se pudo guardar el nombre, el pedido igual quedó: se ve «Pedido de otro proyecto».
@@ -141,7 +153,7 @@ export function contextoMcp(
     /** La carpeta Ideas de Iridium, adonde van los pedidos (D-374); null si todavía no se conoce. */
     carpetaIdeas?: () => Promise<string | null>
     /** El proyecto de Iridium en esta PC, adonde van los pedidos (D-378); sin él, a las sueltas. */
-    iridium?: { carpeta: string; nombres: NombresDePedidos } | null
+    iridium?: Omit<IridiumEnEstaPc, 'numerar'> | null
     /** Los enlaces del usuario (EN-I2), con lo que puede ver la conversación de esa carpeta. */
     enlaces?: (
       carpeta: string,
