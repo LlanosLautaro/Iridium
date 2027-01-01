@@ -398,6 +398,7 @@
 | D-484 | 2027-01-01 | En paralelo | T-463 | El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar | vigente |
 | D-485 | 2027-01-01 | En paralelo | T-441 | La cola del Director: qué salta «empezar ya», qué frena detenerla y cómo entra una versión pedida | vigente |
 | D-486 | 2027-01-01 | Frentes | T-443 | Las pruebas pesadas van de a una por proyecto, hasta dos proyectos a la vez | vigente |
+| D-488 | 2027-01-01 | Frentes | T-443 | Las pruebas cortas van por un lugar aparte, una sola en toda la PC | vigente |
 | D-487 | 2027-01-01 | En paralelo | T-463 | Lo estancado despierta al Director, la tercera corrida con error lo espera 10 minutos y su corrida usa una foto de git | vigente |
 
 ---
@@ -8717,6 +8718,26 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Con dos a la vez cada corrida tarda más: la suite de Iridium, unos 385 s en lugar de 250. Si vuelven las fallas por tiempo o falta memoria, bajar `PRUEBAS_A_LA_VEZ` a 1. El lugar aparte para las cortas (E-194) se construye encima. Cubre T-434.
 
+## D-488 — Las pruebas cortas van por un lugar aparte, una sola en toda la PC
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** Frentes
+- **Hito o paso:** T-443
+- **Estado:** vigente
+
+**Contexto:** 65 de 144 corridas de un día duraron menos de 3 minutos y esperaron detrás de las largas. El usuario preguntó por qué no podían correr en paralelo y aprobó adelantarlo.
+
+**Opciones consideradas:**
+1. Que la IA diga si su orden es corta: entra más, pero nadie lo comprueba y una larga se cuela
+2. Que lo digan las corridas anteriores de la misma orden (elegida): no hay que creerle a nadie, pero una orden nueva espera como siempre
+3. Cortar a los 3 minutos la que se alarga: libera el lugar, pero se pierde lo corrido y hay que repetirlo
+4. Sumar las pruebas que abren la app: con el historial de hoy no habría entrado ninguna de 148, porque casi nunca se repite la misma orden
+
+**Decisión:** Una orden entra al lado de una larga si terminó bien al menos dos veces en ese proyecto y ninguna de sus últimas cinco corridas llegó a 3 minutos. Solo vale para lo que no abre ventanas: Vitest, los tipos y el formato. Hay un solo lugar en toda la PC, fuera del tope de D-486. Se cierra mientras corre o está por correr una medida, y mientras se usa el motor. La que pasa los 3 minutos no se corta: cuenta como larga, no empieza otra larga de su proyecto hasta que terminen las dos, y nunca corren más de tres en total.
+
+**Motivo:** Medido el 2027-01-01: con cortas al lado sin pausa no apareció ninguna falla nueva en las dos vueltas comparables de la suite ni en las tres de las que abren la app. La larga tarda entre un 14 y un 20 % más, y hasta un 77 % con otra carga en la PC.
+
+**Consecuencias:** Si vuelven las fallas por tiempo con una corta al lado, lo primero es cerrar ese lugar (`hayLugarCorto` en `core/encargos.ts`). Para sumar las que abren la app hay que medir antes una corta de esas al lado de una larga, y que sus órdenes se repitan. La regla vive en `core/cortas.ts`; las medidas, en `evidencia/T-443/medidas.md`.
 ## D-487 — Lo estancado despierta al Director, la tercera corrida con error lo espera 10 minutos y su corrida usa una foto de git
 
 - **Fecha:** 2027-01-01

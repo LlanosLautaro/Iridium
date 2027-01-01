@@ -3,6 +3,7 @@
 // `queToca` mira cómo está todo y contesta los pasos que se pueden dar ya; quien los hace (`app/encargos.ts`) anota lo
 // que pasó con las demás funciones, que devuelven los datos nuevos sin tocar los que reciben, y vuelve a preguntar.
 import { type Cierre, esDeSiempre, leerCierreGuardado } from './cierre'
+import { CORTA_MS, sueleSerCorta } from './cortas'
 import { type Freno, textoDeFreno } from './frenos'
 import { type PapeleraSinLugar, porQueNoEntra } from './papelera'
 import { compartido, noSeMezcla } from './toca'
@@ -182,7 +183,8 @@ export interface Encargo extends Borrador {
  * Va aparte de `chat`, que mientras tanto puede pedir, usar y soltar la carpeta.
  */
 export const CORRIDA = 'corrida'
-const esDelChat = (encargo: string) => encargo === 'chat' || encargo === CORRIDA
+/** Lo del chat del proyecto, que no tiene encargo. */
+export const esDelChat = (encargo: string) => encargo === 'chat' || encargo === CORRIDA
 
 /** Quién tiene o pide un turno: un encargo, por su id, `chat`, el del proyecto, o `corrida`, la que pidió ese chat. */
 export interface Quien {
@@ -204,6 +206,9 @@ export interface Turno {
   base?: { commit: string; sucios: string[] }
   /** La carpeta, dada para una sola orden de `correr`: se suelta sola al terminar (`porSoltar`). */
   porOrden?: true
+  /** Las pruebas, por el lugar de las cortas (T-443). `alargada`: pasó los 3 minutos y cuenta como una larga. */
+  corta?: true
+  alargada?: true
 }
 
 /** Un programa que lanzó Iridium. Se reconoce por su número y su hora de nacimiento: Windows repite los números. */
@@ -556,13 +561,19 @@ export function leerEncargos(contenido: string): DatosEncargos {
     const base = t.base as Suelto | undefined
     if (base && esTexto(base.commit)) nuevo.base = { commit: base.commit, sucios: textos(base.sucios) }
     if (que === 'carpeta' && t.porOrden === true) nuevo.porOrden = true
+    if (que === 'pruebas' && t.corta === true) nuevo.corta = true
+    if (que === 'pruebas' && t.alargada === true) nuevo.alargada = true
     if (!esDelChat(nuevo.encargo) && !encargos.some((e) => e.id === nuevo.encargo)) {
       if (que !== 'carpeta') continue
       nuevo.encargo = 'chat'
       nuevo.paso = 'retenido'
       delete nuevo.porOrden
     }
-    if (!turnos.some((x) => mismoTurno(x, que, nuevo.proyecto))) turnos.push(nuevo)
+    // De las pruebas puede haber dos del mismo proyecto: una corta al lado de una larga.
+    const otro = turnos.some(
+      (x) => mismoTurno(x, que, nuevo.proyecto) && (que !== 'pruebas' || esDe(x, nuevo)),
+    )
+    if (!otro) turnos.push(nuevo)
   }
   const mayor = Math.max(0, ...encargos.map((e) => Number(/^E-(\d+)$/.exec(e.id)?.[1] ?? 0)))
   return {
@@ -772,7 +783,8 @@ export function mismoProyecto(a: string, b: string): boolean {
 export const mismoFrente = (a: Encargo, b: Encargo) =>
   mismoProyecto(a.proyecto, b.proyecto) && clave(a.frente) === clave(b.frente)
 
-/** Cuántos proyectos corren pruebas pesadas a la vez (D-486): con más, fallan por tiempo y se llena la memoria. */
+/** Cuántas pruebas largas corren a la vez, de proyectos distintos (D-486): con más, fallan por tiempo y se llena la
+ * memoria. Aparte va una corta, una sola en toda la PC (T-443). */
 const PRUEBAS_A_LA_VEZ = 2
 
 /** La carpeta y las pruebas son de a una por proyecto; el motor, uno en toda la PC. */
@@ -781,16 +793,41 @@ function mismoTurno(t: Apartado, que: Recurso, proyecto: string): boolean {
 }
 
 /** Quién no deja darle ese turno a uno de `proyecto`: el que ya lo tiene o, con las pruebas, otros proyectos que llenan el
- * tope. */
+ * tope. Una corta no cuenta: va en su propio lugar. */
 export function quienLoOcupa<T extends Apartado>(
   ocupan: readonly T[],
   que: Recurso,
   proyecto: string,
 ): T | undefined {
-  const mismo = ocupan.find((t) => mismoTurno(t, que, proyecto))
-  if (mismo || que !== 'pruebas') return mismo
-  const otros = ocupan.filter((t) => t.que === que)
-  return new Set(otros.map((t) => clave(t.proyecto))).size >= PRUEBAS_A_LA_VEZ ? otros[0] : undefined
+  if (que !== 'pruebas') return ocupan.find((t) => mismoTurno(t, que, proyecto))
+  const largas = lasPruebas(ocupan).filter((t) => !t.corta)
+  return (
+    largas.find((t) => mismoTurno(t, que, proyecto)) ??
+    (largas.length >= PRUEBAS_A_LA_VEZ ? largas[0] : undefined)
+  )
+}
+
+/** Quienes tienen las pruebas, una vez cada uno: lo guardado para uno que ya las recibió no es otra corrida. */
+function lasPruebas<T extends Apartado>(ocupan: readonly T[]): T[] {
+  const unas = new Map<string, T>()
+  for (const t of ocupan) {
+    const k = `${clave(t.proyecto)}|${t.encargo}`
+    if (t.que === 'pruebas' && !unas.has(k)) unas.set(k, t)
+  }
+  return [...unas.values()]
+}
+
+/**
+ * Si entra una corta (T-443): hay una sola en toda la PC y, con las que se alargaron, nunca más de dos corridas de un
+ * proyecto ni más de tres en total.
+ */
+export function hayLugarCorto(ocupan: readonly Apartado[], proyecto: string): boolean {
+  const todas = lasPruebas(ocupan)
+  return (
+    !todas.some((t) => t.corta) &&
+    todas.length <= PRUEBAS_A_LA_VEZ &&
+    todas.filter((t) => mismoProyecto(t.proyecto, proyecto)).length < 2
+  )
 }
 
 const esDe = (x: { proyecto: string; encargo: string }, q: Quien) =>
@@ -891,6 +928,8 @@ export interface Apartado extends Quien {
   que: Recurso
   /** Le toca a una medida, que solo espera a que termine lo que corre: nadie empieza otra orden (T-464). */
   sola?: true
+  /** Por el lugar de las cortas (T-443). */
+  corta?: true
 }
 
 /** Cuánto se le guarda el motor o las pruebas a quien solo espera algo corto: que él o el chat callen, una sincronización. */
@@ -938,8 +977,9 @@ export interface Situacion {
 
 export type Paso =
   /** Dar los turnos: con la carpeta, primero anotarlo (`empezarADar`) y después prepararla. `retoma`: quedó a medias. */
-  | { que: 'dar'; quien: Quien; turnos: Recurso[]; retoma?: true }
-  | { que: 'lanzar'; quien: Quien; turno: 'motor' | 'pruebas'; orden: string }
+  | { que: 'dar'; quien: Quien; turnos: Recurso[]; retoma?: true; corta?: true }
+  /** `corta`, en los dos: las pruebas van por el lugar de las cortas (T-443). */
+  | { que: 'lanzar'; quien: Quien; turno: 'motor' | 'pruebas'; orden: string; corta?: true }
   /** Escribirle a un frente quieto lo que le llegó. */
   | { que: 'despertar'; encargo: string; avisos: Aviso[] }
   /** Volver a lanzar uno que se cortó o se frenó, en su chat (sin él, uno nuevo). */
@@ -1031,7 +1071,42 @@ function apartarle(
   if (trabaDelPedido(d, q, p, calma, apartados)) return []
   const tiene = turnosDe(d, q).map((t) => t.que)
   if (tiene.includes('carpeta')) return []
-  return p.turnos.filter((r) => r !== 'carpeta' && !tiene.includes(r)).map((que) => ({ que, ...q }))
+  const corta = vaPorLasCortas(d, q, p, calma, apartados)
+  return p.turnos
+    .filter((r) => r !== 'carpeta' && !tiene.includes(r))
+    .map((que) => ({ que, ...q, ...(corta && que === 'pruebas' ? { corta: true as const } : {}) }))
+}
+
+/** Lo que tienen otros y lo que se les guarda. Al chat no le frena lo guardado para uno de su proyecto, que quizás espera
+ * a que él calle. */
+const loOcupado = (d: DatosEncargos, q: Quien, apartados: readonly Apartado[]): Apartado[] => [
+  ...d.turnos,
+  ...apartados.filter(
+    (x) => !x.sola && !esDe(x, q) && !(q.encargo === 'chat' && mismoProyecto(x.proyecto, q.proyecto)),
+  ),
+]
+
+/**
+ * Si lo que pide va por el lugar de las cortas (T-443). Con el motor en uso, de Iridium o del usuario, ese lugar se cierra
+ * y una corta va por la fila de siempre. Las medidas lo cierran en `trabaPorMedir`, como a cualquiera.
+ */
+function vaPorLasCortas(
+  d: DatosEncargos,
+  q: Quien,
+  p: Pedido,
+  s: Situacion,
+  apartados: readonly Apartado[],
+): boolean {
+  return (
+    p.turnos.includes('pruebas') &&
+    !!p.orden &&
+    !p.sola &&
+    !turnosDe(d, q).some((t) => t.que === 'pruebas') &&
+    !s.motoresAjenos.length &&
+    !d.programas.some((x) => x.turno === 'motor' && x.termino === undefined) &&
+    hayLugarCorto(loOcupado(d, q, apartados), q.proyecto) &&
+    sueleSerCorta(d, q.proyecto, p.orden)
+  )
 }
 
 /** Lo que no deja correr su orden por una medida (T-464): la suya espera a lo que corre y la de otro no deja empezar. */
@@ -1070,13 +1145,10 @@ function trabaDelPedido(
   // El chat del proyecto sí: lo que pide es de su turno, que ya está en marcha.
   if (e && s.porEntrar) return POR_ENTRAR
   const faltan = p.turnos.filter((r) => !turnosDe(d, q).some((t) => t.que === r))
+  const ocupan = loOcupado(d, q, apartados)
   for (const r of faltan) {
-    // Al chat no le frena lo guardado para uno de su proyecto, que quizás espera a que él calle.
-    const guardado = apartados.filter(
-      (x) => !x.sola && !esDe(x, q) && !(q.encargo === 'chat' && mismoProyecto(x.proyecto, q.proyecto)),
-    )
-    const t = quienLoOcupa([...d.turnos, ...guardado], r, q.proyecto)
-    if (!t) continue
+    const t = quienLoOcupa(ocupan, r, q.proyecto)
+    if (!t || (r === 'pruebas' && vaPorLasCortas(d, q, p, s, apartados))) continue
     const que = r === 'carpeta' ? 'la carpeta' : r === 'motor' ? 'el motor' : 'las pruebas'
     return `Espera ${que}: ${r === 'pruebas' ? 'las' : r === 'motor' ? 'lo' : 'la'} tiene ${nombreDe(d, t)}`
   }
@@ -1299,18 +1371,32 @@ function repartir(datos: DatosEncargos, s: Situacion): { pasos: Paso[]; apartado
       const conMotor = d.programas.some(
         (x) => x.turno === 'motor' && x.termino === undefined && x.ordenTermino === undefined,
       )
-      if (pedido.sola && !conMotor && !trabaDelPedido({ ...d, programas: [] }, quien, pedido, s, apartados))
+      // El turno de las que corren tampoco cuenta: el de su propio proyecto también se suelta al terminar.
+      const alTerminar = {
+        ...d,
+        programas: [],
+        turnos: d.turnos.filter((t) => t.que !== 'pruebas' || !programaDelTurno(d, t)),
+      }
+      if (pedido.sola && !conMotor && !trabaDelPedido(alTerminar, quien, pedido, s, apartados))
         apartados.push({ que: 'pruebas', ...quien, sola: true })
       continue
     }
     const faltan = pedido.turnos.filter((r) => !turnosDe(d, quien).some((t) => t.que === r))
-    for (const que of faltan) d.turnos.push({ que, ...quien, desde: pedido.desde, paso: 'dado' })
+    const corta = vaPorLasCortas(d, quien, pedido, s, apartados) ? { corta: true as const } : {}
+    for (const que of faltan)
+      d.turnos.push({
+        que,
+        ...quien,
+        desde: pedido.desde,
+        paso: 'dado',
+        ...(que === 'pruebas' ? corta : {}),
+      })
     const turno = pedido.turnos[0]
     // Con la carpeta para una orden, primero se da y, al quedar dada, el pedido pasa a ser solo la orden (`turnoDado`).
     if (pedido.orden && turno && turno !== 'carpeta') {
-      pasos.push({ que: 'lanzar', quien, turno, orden: pedido.orden })
+      pasos.push({ que: 'lanzar', quien, turno, orden: pedido.orden, ...corta })
       d.programas.push(porLanzar(quien, turno, pedido))
-    } else pasos.push({ que: 'dar', quien, turnos: faltan })
+    } else pasos.push({ que: 'dar', quien, turnos: faltan, ...corta })
   }
   return { pasos, apartados }
 }
@@ -1836,20 +1922,31 @@ export function pedir(
 }
 
 /** Por qué no se le dio lo que se eligió darle, para el registro. */
-export function porQueNoSeDio(d: DatosEncargos, q: Quien, turnos: readonly Recurso[]): string {
+export function porQueNoSeDio(d: DatosEncargos, q: Quien, turnos: readonly Recurso[], corta = false): string {
   if (!pedidoDe(d, q)) return 'ya no lo pide'
   const otros = d.turnos.filter((x) => !esDe(x, q))
-  const t = turnos.map((r) => quienLoOcupa(otros, r, q.proyecto)).find((x) => x)
+  const t = turnos.map((r) => siLeToca(otros, r, q.proyecto, corta)).find((x) => x)
   return t ? `${t.que} ya es de ${t.encargo}` : 'lo que pide cambió'
 }
 
-/** Anota los turnos antes de tocar nada: la carpeta queda «dando», con dueño, aunque Iridium se corte. */
-export function empezarADar(d: DatosEncargos, q: Quien, ahora: number): DatosEncargos {
+/** Quién ocupa ya lo que se eligió darle, por el lugar que se eligió. */
+const siLeToca = (ocupan: readonly Turno[], que: Recurso, proyecto: string, corta: boolean) =>
+  corta && que === 'pruebas'
+    ? hayLugarCorto(ocupan, proyecto)
+      ? undefined
+      : ocupan.find((t) => t.que === que)
+    : quienLoOcupa(ocupan, que, proyecto)
+
+/**
+ * Anota los turnos antes de tocar nada: la carpeta queda «dando», con dueño, aunque Iridium se corte. `corta`: las pruebas
+ * van por el lugar de las cortas.
+ */
+export function empezarADar(d: DatosEncargos, q: Quien, ahora: number, corta = false): DatosEncargos {
   const n = structuredClone(d)
   const p = pedidoDe(n, q)
   if (!p || (p.orden && !p.turnos.includes('carpeta'))) return n
   const faltan = p.turnos.filter((r) => !turnosDe(n, q).some((t) => t.que === r))
-  if (faltan.some((r) => quienLoOcupa(n.turnos, r, q.proyecto))) return n
+  if (faltan.some((r) => siLeToca(n.turnos, r, q.proyecto, corta))) return n
   const paso = faltan.includes('carpeta') ? 'dando' : 'dado'
   for (const que of faltan)
     n.turnos.push({
@@ -1859,6 +1956,7 @@ export function empezarADar(d: DatosEncargos, q: Quien, ahora: number): DatosEnc
       desde: ahora,
       paso,
       ...(p.orden && que === 'carpeta' ? { porOrden: true as const } : {}),
+      ...(corta && que === 'pruebas' ? { corta: true as const } : {}),
     })
   return n
 }
@@ -2491,8 +2589,28 @@ export function pedirQueSuelte(d: DatosEncargos, id: string, motor: string): Dat
   })
 }
 
+/**
+ * Las que entraron como cortas y pasaron los 3 minutos (T-443): siguen hasta terminar, pero desde acá cuentan como largas.
+ * Ninguna otra larga de su proyecto empieza hasta que terminen las dos, y su corrida, que queda en la historia, la manda la
+ * próxima vez por la fila de siempre.
+ */
+export function anotarAlargadas(d: DatosEncargos, ahora: number): DatosEncargos {
+  const pasada = (t: Turno) => {
+    const p = t.corta ? programaDelTurno(d, t) : undefined
+    return p !== undefined && ahora - p.nacio >= CORTA_MS
+  }
+  if (!d.turnos.some(pasada)) return d
+  const n = structuredClone(d)
+  n.turnos = n.turnos.map((t) => {
+    if (!pasada(t)) return t
+    const { corta: _, ...lo } = t
+    return { ...lo, alargada: true as const }
+  })
+  return n
+}
+
 /** Iridium lanzó la orden que alguien pidió: el turno, si no lo tenía, es suyo mientras corre. */
-export function programaLanzado(d: DatosEncargos, p: Programa, ahora: number): DatosEncargos {
+export function programaLanzado(d: DatosEncargos, p: Programa, ahora: number, corta = false): DatosEncargos {
   const n = structuredClone(d)
   const q: Quien = { proyecto: p.proyecto, encargo: p.encargo }
   const suelta = turnosDe(n, q).some((t) => t.porOrden)
@@ -2505,8 +2623,15 @@ export function programaLanzado(d: DatosEncargos, p: Programa, ahora: number): D
     ...(minutos ? { minutos } : {}),
     ...(sola ? { sola: true as const } : {}),
   })
-  if (!n.turnos.some((t) => mismoTurno(t, p.turno, p.proyecto)))
-    n.turnos.push({ que: p.turno, proyecto: p.proyecto, encargo: p.encargo, desde: ahora, paso: 'dado' })
+  if (!n.turnos.some((t) => mismoTurno(t, p.turno, p.proyecto) && (p.turno !== 'pruebas' || esDe(t, q))))
+    n.turnos.push({
+      que: p.turno,
+      proyecto: p.proyecto,
+      encargo: p.encargo,
+      desde: ahora,
+      paso: 'dado',
+      ...(corta && p.turno === 'pruebas' ? { corta: true as const } : {}),
+    })
   const e = n.encargos.find((x) => x.id === p.encargo)
   if (pedido?.orden === p.orden) {
     if (e) anotarEspera(n, e, pedido, ahora)
