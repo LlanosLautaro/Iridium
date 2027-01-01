@@ -467,10 +467,10 @@
   6. Una conversación de antes llega plegada, en el chat y desde el reloj.
   7. Si la IA falló o la detuviste sin que respondiera, los comandos quedan a la vista con el aviso debajo; un error o una pregunta nunca quedan dentro de «Proceso».
   8. Si la IA respondió y después siguió trabajando, su primera respuesta también queda a la vista.
-- **Atrás falla a veces en el teléfono emulado, sin causa encontrada:** el 2027-01-01 falló dos veces en `tests/telefono/android.spec.ts`, en pruebas distintas y con el mismo APK: a las 12:09 la app no quedó atrás (línea 241) y a las 12:22 no volvió a la lista (línea 114, que a las 12:09 había pasado).
-  - **Lo medido ese día:** 88 gestos seguidos y los 88 anduvieron. Desde un proyecto, 80 de 80 (con el dedo de 120 y de 300 ms, enseguida y con pausa, y 30 con ocho procesos ocupando la PC); desde la primera pantalla, 8 de 8 salieron de la app. `input swipe` tardó entre 0,3 y 1,3 segundos.
-  - **Lo que no explica la falla:** el dedo corto (120 ms anda igual que 300) ni esa carga. `gestoAtras` quedó como estaba.
-  - **Por dónde seguir:** ver si pasa solo en los primeros gestos con el teléfono recién prendido; la medición tuvo un solo arranque, así que no lo descarta. En el momento de la falla, `dumpsys activity service com.android.systemui/.SystemUIService` (`EdgeBackGestureHandler`) dice si Android tomó el gesto, y un contador de `popstate` en la página, si la app lo recibió.
+- **Atrás en el teléfono emulado (2027-01-01), dos fallas distintas en `tests/telefono/android.spec.ts`, con el mismo APK:**
+  - **La app no quedó atrás después de compartir un enlace (12:09 y 13:02): era de la prueba.** Esperaba «para revisar», que Anotar ya dice antes de guardar, y el gesto podía cerrar Anotar en vez de dejar la app. Ahora espera a que Anotar se cierre; pasó las dos veces que se corrió.
+  - **No volvió a la lista (12:22, «el gesto Atrás vuelve a la lista»): sigue sin causa.** Pasó antes y después sin cambiar la app. Medido ese día: 88 gestos seguidos y los 88 anduvieron (80 desde un proyecto, con el dedo de 120 y de 300 ms, 30 con ocho procesos ocupando la PC; 8 desde la primera pantalla), así que no lo explican el dedo corto ni esa carga. `gestoAtras` quedó como estaba. La medición tuvo un solo arranque: no descarta los primeros gestos con el teléfono recién prendido.
+  - **Si vuelve a fallar:** la prueba deja «Al fallar» en su salida (si Android tomó el gesto, con su hora, y en qué capa estaba la página) y `test-results/telefono-fallo.png`.
 
 ## Preguntas abiertas
 (ninguna)
