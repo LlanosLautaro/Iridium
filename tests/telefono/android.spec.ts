@@ -96,6 +96,21 @@ const enviar = (que: string) =>
 
 test.describe.configure({ mode: 'serial' })
 
+// Atrás falla a veces sin causa encontrada (T-350): queda qué se veía, si Android tomó el gesto (`Gesture […]` y su hora)
+// y en qué estaba la página.
+test.afterEach(async ({ browserName: _ }, info) => {
+  if (info.status === info.expectedStatus) return
+  await captura('test-results/telefono-fallo.png').catch(() => {})
+  const detector = await adb(
+    'shell',
+    'date +%T.%N; dumpsys activity service com.android.systemui/.SystemUIService | grep "Gesture \\[" | tail -4',
+  ).catch(String)
+  const historia = await pagina
+    .evaluate(() => `capa ${JSON.stringify(history.state)}, largo ${history.length}`)
+    .catch(String)
+  console.log(`Al fallar: ${historia}\n${detector}`)
+})
+
 test('se empareja con la PC escribiendo el código, cifrado', async () => {
   await win.keyboard.press('Control+,')
   await win.getByRole('dialog').getByRole('button', { name: 'Celular' }).click()
@@ -252,6 +267,8 @@ test('Iridium está en el menú Compartir, y con la app cerrada un enlace abre A
   await expect(pagina.getByLabel('Dónde').locator('option:checked')).toHaveText('Alfa')
   await captura('test-results/telefono-compartir-enlace.png')
   await pagina.getByRole('button', { name: 'Guardar la idea' }).click()
+  // Anotar ya dice «para revisar» antes de guardar: sin esperar a que se cierre, Atrás la cerraba a ella y no dejaba la app.
+  await expect(pagina.getByRole('heading', { name: 'Anotar una idea' })).toHaveCount(0, { timeout: 20_000 })
   await expect(pagina.getByText('para revisar')).toBeVisible({ timeout: 20_000 })
   // Atrás deja la app. Si Android la saca de la memoria, al abrirla de nuevo no vuelve a ofrecer lo mismo, y otra cosa
   // compartida sí llega.
