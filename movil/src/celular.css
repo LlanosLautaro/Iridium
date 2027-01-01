@@ -1128,6 +1128,41 @@ button.idea {
   white-space: nowrap;
   min-width: 0;
 }
+/* Los pasos y las notas hasta la respuesta (T-350): a la vista mientras trabaja; después, en una línea que se abre. */
+.proceso-cel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+.proceso-cab {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  width: 100%;
+  min-height: var(--alto-control);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--texto-3);
+  font: var(--estilo-meta);
+  text-align: left;
+  white-space: nowrap;
+}
+.proceso-cab > .ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  transition: transform var(--dur-hover) var(--sale);
+}
+.proceso-cel[data-abierto] > .proceso-cab > .ic {
+  transform: rotate(90deg);
+}
+.proceso-cab .proceso-n {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .mensaje-ia .aviso-conv {
   font: var(--estilo-meta);
   color: var(--texto-2);

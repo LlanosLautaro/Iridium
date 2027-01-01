@@ -457,6 +457,17 @@
 - **Comprobado:** 8 de 8, en `evidencia/T-338.md`.
 - **Para el que siga:** en el teléfono emulado, el gesto Atrás falló una vez (`tests/telefono/android.spec.ts`) y pasó al repetirla sin cambiar nada; no se encontró la causa.
 
+### Los comandos del chat, plegados en el celular — 2027-01-01 (encargo E-155, T-350)
+- **Criterios** (escritos antes de construir):
+  1. Mientras la IA trabaja, sus comandos se ven uno por renglón, sin nada plegado, y el que hace ahora, en verde.
+  2. Al terminar la respuesta, los comandos quedan en una sola línea, «Proceso», con cuántas herramientas, notas y tiempo, como en la PC, y la respuesta entera a la vista sin buscarla.
+  3. Tocar «Proceso» muestra todos los comandos en orden, y tocarlo otra vez los vuelve a guardar.
+  4. Si estabas leyendo más arriba cuando la IA suma pasos o termina, lo que leías no se mueve de lugar; si leías los comandos mismos, quedan abiertos hasta que toques la línea.
+  5. Si estabas abajo de todo, al terminar se ve el final de la respuesta.
+  6. Una conversación de antes llega plegada, en el chat y desde el reloj.
+  7. Si la IA falló o la detuviste sin que respondiera, los comandos quedan a la vista con el aviso debajo; un error o una pregunta nunca quedan dentro de «Proceso».
+  8. Si la IA respondió y después siguió trabajando, su primera respuesta también queda a la vista.
+
 ## Preguntas abiertas
 (ninguna)
 
