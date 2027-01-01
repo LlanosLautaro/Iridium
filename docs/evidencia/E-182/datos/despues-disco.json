@@ -1,0 +1,92 @@
+{
+ "parte": "disco",
+ "fecha": "2026-12-31T17:33:43.533Z",
+ "proyectos": 40,
+ "quieta15s": {
+  "dibujos": {
+   "veces": 1,
+   "componentes": 26,
+   "mas": [
+    "Icono 13",
+    "BotonActividad 11",
+    "BarraActividad 1",
+    "BotonAjustes 1"
+   ]
+  },
+  "pedidos": {
+   "n": 1,
+   "kb": 0,
+   "mas": [
+    "git:proyecto ×1 0 KB 730 ms"
+   ]
+  },
+  "avisos": {
+   "n": 0,
+   "kb": 0,
+   "mas": []
+  }
+ },
+ "esteCambia5": {
+  "dibujos": {
+   "veces": 44,
+   "componentes": 5550,
+   "mas": [
+    "Icono 1756",
+    "Miniatura 864",
+    "IconoIdea 530",
+    "SenalComentada 530",
+    "SenalRecomendada 530",
+    "Senal$1 530"
+   ]
+  },
+  "pedidos": {
+   "n": 32,
+   "kb": 2438,
+   "mas": [
+    "proyecto:ideas ×5 961 KB 414 ms",
+    "proyecto:mapa ×5 730 KB 2910 ms",
+    "pendientes:documento ×5 342 KB 498 ms",
+    "pendientes:proyecto ×5 330 KB 203 ms",
+    "docs:lista ×5 73 KB 495 ms"
+   ]
+  },
+  "avisos": {
+   "n": 10,
+   "kb": 242,
+   "mas": [
+    "proyectos:cambiaron ×5 241 KB 0 ms",
+    "docs:cambiaron ×5 0 KB 0 ms"
+   ]
+  }
+ },
+ "otroCambia5": {
+  "dibujos": {
+   "veces": 7,
+   "componentes": 3248,
+   "mas": [
+    "Icono 931",
+    "Miniatura 720",
+    "IconoIdea 265",
+    "SenalComentada 265",
+    "SenalRecomendada 265",
+    "Senal$1 265"
+   ]
+  },
+  "pedidos": {
+   "n": 1,
+   "kb": 0,
+   "mas": [
+    "git:proyecto ×1 0 KB 675 ms"
+   ]
+  },
+  "avisos": {
+   "n": 11,
+   "kb": 243,
+   "mas": [
+    "proyectos:cambiaron ×5 241 KB 0 ms",
+    "arranque:cambio ×1 1 KB 0 ms",
+    "docs:cambiaron ×5 0 KB 0 ms"
+   ]
+  }
+ }
+}

@@ -2060,7 +2060,7 @@ Tendría que cubrir: 1) qué pasa en cada instante, del gatillo al golpe: retroc
 Hecho el 2026-12-27: está en Biblioteca › Juegos, «Que un tiro o un golpe se sienta al pegar». Cubre los nueve temas; de cuchillo y hacha hay pocas fuentes, y lo dice. Trae un medidor que le muestra a la IA un tiro cuadro por cuadro, para corregir lo que llega tarde o tapa el blanco antes de pedirte que lo pruebes.
 
 ## T-372 — Una biblioteca aparte, editable y para publicar
-Estado: en curso · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Estado: hecho · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Idea del usuario. Hoy la biblioteca viene dentro de Iridium: un proyecto puede leerla, pero para sumar o corregir algo hay que dejar un pedido y esperar una versión nueva. Lo que investiga un proyecto y serviría a todos queda guardado solo en ese proyecto.
 Lo que pide: 1) evaluar si conviene que la biblioteca viva afuera de Iridium, para actualizarla sin actualizar la app (lo planteó como pregunta: que se le muestren las opciones); 2) que desde cualquier proyecto se pueda sumar o corregir una entrada; 3) poder publicar su biblioteca y que se actualice, junto con las releases, con algo sencillo como un zip.
 A tener en cuenta al evaluarlo: dos proyectos que editan la misma entrada a la vez; poder volver a la versión anterior; que una actualización no pise lo que él cambió; y que nada privado (nombres de proyectos, rutas) salga en lo que se publica.
@@ -2076,6 +2076,8 @@ El 2026-12-30 (PL-I29, E-112) la sección muestra los cambios y las versiones de
 El mismo día (PL-I30, E-113) quedó Publicar: con tu clic la biblioteca sale a internet y las demás copias se ponen al día solas. Falta tu primer Publicar (Q-592) y, después, sacar del repositorio las entradas que trae la app.
 Tu primer Publicar, hecho el 2026-12-30 (Q-592), también en tu otra PC. Queda sacar del repositorio las entradas que trae la app.
 El 2026-12-31 (PL-I32, E-167) se vio que en GitHub la Biblioteca no está, así que las entradas no se sacaron: espera que publiques (Q-595). Todo lo que estaba solo en el repositorio ya está en tu Biblioteca.
+El mismo día publicaste (Q-595) y las entradas salieron del repositorio (PL-I34, E-184): Iridium se arma con lo último que publicaste.
+Hecho el 2026-12-31: la Biblioteca vive en su propia carpeta, aparte de Iridium. Las IA de cualquier proyecto la editan, ves cada cambio y vuelves atrás, y con Publicar llega a tus otras PC. Informe: `evidencia/E-184.md`.
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
 Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
@@ -2303,20 +2305,24 @@ Estado: pendiente · Frente: Plugins · Fecha: 2026-12-31 · Origen: T-401
 El framework dice que un plugin puede mostrar un sonido (`referencias/plugins.md` › Mostrar lo que nombra la IA), pero su página no lo deja: `src/main/plugins/pagina.ts` no entrega archivos de audio ni de video (no están en `TIPOS`) y su política no tiene `media-src`. Sumar los tipos y `media-src` solo para su propio protocolo, con lectura por partes, y una prueba con un sonido de verdad.
 
 ## T-417 — La conversación larga no se dibuja entera
-Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Estado: hecho · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
 Cada mensaje vuelve a dibujar todos los anteriores, y el trabajo de la ventana crece con el largo de la charla (números en `modulos/pulido/auditoria.md` › Lo lento). En `Conversacion.tsx`, `enTurnos` arma objetos nuevos cada vez y `TurnoIa` y `MensajePropio` no están memorizados: conservar los turnos que no cambiaron y memorizar los dos. Se comprueba con `evidencia/E-163/medir.ts conversacion`: con 500 turnos tiene que costar parecido a con 20.
+Hecho el 2026-12-31: mandar un mensaje en una charla larga ya no vuelve a dibujar lo anterior. Con 500 turnos, cada mensaje cuesta 196 ms en lugar de 717; sigue siendo 2,4 veces lo que cuesta con 20 (antes, 7).
 
 ## T-418 — Los errores se leen sin texto de máquina
-Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Estado: hecho · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
 Cuando un pedido falla, 21 archivos de la ventana muestran «Error invoking remote method 'revision:eliminar': Error: R-1 ya no está» en vez de «R-1 ya no está». Otros cuatro lo limpian, cada uno con su copia. Limpiarlo una sola vez donde sale todo pedido (`src/preload`), sacar esas cuatro copias y sumar una prueba. La lista, en `modulos/pulido/auditoria.md` › Lo repetido, 2.
+Hecho el 2026-12-31: cuando algo falla, se lee solo el motivo, en toda la app y también al responder en la Bandeja.
 
 ## T-419 — Git se consulta una vez y a la vista
-Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Estado: hecho · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
 Después de abrir Archivos una vez, sigue consultando git cada 4 segundos aunque mires otra sección (`useMarcasGit` llama a `useGit(ruta, true)` en `Archivos.tsx`), y la barra y la sección Git consultan cada una por su lado. Que haya un solo lector por proyecto, que lo compartan los tres, y que Archivos deje de pedir cuando no se ve. Se comprueba con `evidencia/E-163/medir.ts disco`, parte `quieta15s`.
+Hecho el 2026-12-31: la barra, Archivos y Git comparten una sola consulta, y lo que no se ve no consulta: en 15 segundos, 1 en lugar de 6.
 
 ## T-420 — Un cambio ajeno no relee tu Bandeja
-Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
+Estado: hecho · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
 Cuando cambia otro proyecto, el que tienes abierto relee y vuelve a dibujar todas sus preguntas; si además abriste Frentes, las lee dos veces. `useLeerPendientes` (`Pendientes.tsx`) depende de la lista entera de proyectos: que dependa solo de lo suyo, que Bandeja y Frentes compartan la lectura y que `Pendiente` no se redibuje si su pregunta no cambió. Se comprueba con `evidencia/E-163/medir.ts bandeja` y `disco`.
+Hecho el 2026-12-31: un cambio de otro proyecto ya no relee ni redibuja tus preguntas, y uno de este las lee una sola vez aunque estén abiertas la Bandeja y Frentes.
 
 ## T-421 — Una sola pieza para los cuadros
 Estado: pendiente · Frente: Pulido · Fecha: 2026-12-31 · Origen: E-163
@@ -2453,6 +2459,13 @@ El usuario pidió el informe desde el celular y el botón «Pedir informe» del 
 ## T-452 — Medidor de contexto en mobile
 Estado: nueva · Idea: usuario · Fecha: 2026-12-31
 
+## T-457 — La ventana pide las copias con cada renglón
+Estado: pendiente · Fecha: 2026-12-31 · Origen: T-455 · Tamaño: mediano, sola
+Con cada renglón de cada IA en paralelo, Iridium avisa y cada parte de la ventana que muestra los frentes vuelve a pedir las copias y los chats terminados (`useParalelo` en `Paralelo.tsx`, `alCambio` en `puente.ts`). T-455 hizo que esos pedidos compartan la lectura y ya no llenan la memoria; falta que no se pidan de más: avisar solo si cambió lo que se muestra y que la ventana junte los suyos.
+
+## T-458 — Que JavaScript limpie antes del techo
+Estado: pendiente · Fecha: 2026-12-31 · Origen: T-455 · Tamaño: mediano, sola
+El proceso principal cree que puede usar 4,2 GB o más y su memoria real termina en 4 GB: con mucha basura limpia tarde y se cierra. Bajar ese límite con la app andando no hace efecto (medido); solo al abrirla con `--js-flags=--max-old-space-size=…`. Falta ver cómo pasarlo desde los accesos directos, el arranque con Windows y la actualización. No reemplaza a T-455: si lo que llena la memoria está en uso, se cierra igual, antes.
 ## T-453 — pregunat, los worktrees actuales copian todo el proyecto entero o copian un original y luego hacen delibery de los archivos originales que pide ese agente?
 Estado: nueva · Idea: usuario · Fecha: 2026-12-31
 
@@ -2467,3 +2480,19 @@ El 2026-12-31 a las 18:20:11 el proceso principal se cayó por falta de memoria 
 ## T-459 — Que las IA no llenen el disco C
 Estado: pendiente · Fecha: 2026-12-31 · Origen: T-407 · Tamaño: mediano
 El 2026-12-31 el usuario avisó que C se llenaba: 22 GB libres de 446. Temp tenía 43,5 GB en 6827 entradas, 38,7 sin cambios hace más de un día: capturas y copias que dejan las IA y sus evaluadores (`dxjuego` 9,7, `luz_*` unos 17, 686 `playwright-artifacts`). La papelera está bien: 191 GB aparentes, unos 19 reales por los enlaces. Las copias en paralelo no tienen tope: 25,3 GB las de un juego (21,5 una sola) y 11,1 reales las de Iridium. Falta: que cada conversación tenga su carpeta temporal y Iridium la borre al terminar, que avise cuando quede poco lugar y diga qué ocupa, y ver si copias y papelera pueden ir en el disco del proyecto (los enlaces piden que estén en el mismo).
+
+## T-460 — Un Enter rápido al mencionar envía el mensaje
+Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-31 · Origen: T-318
+Con un estilo en grande y el teclado, «Mencionar en el chat» lleva el cursor al cuadro de escribir y enseguida lo devuelve al botón. Si en ese instante llega otro Enter, el chat envía lo citado, y nada debería enviarse solo (D-196). Lo mostró `tests/e2e/t318-mencionar-estilos.spec.ts` («con el teclado») el 2026-12-31: falló 1 de 8 veces, con la cita ya enviada en la conversación. Arreglo posible: que citar con el teclado no lleve el cursor al cuadro (`Mencionar.tsx` y el efecto de las citas en `Conversacion.tsx`), en vez de llevarlo y traerlo. Se comprueba con esa prueba repetida.
+
+## T-461 — Un archivo nuevo no aparece en Archivos
+Estado: pendiente · Fecha: 2027-01-01 · Origen: E-182 · Tamaño: chico, sola
+En la sección Archivos, un archivo creado en una carpeta que ya está desplegada no apareció en el árbol en 12 segundos, así que tampoco su letra de Git. En una carpeta que se despliega después sí está, y la sección Git y el número de la barra lo cuentan. Lo vio el evaluador de E-182 (`evidencia/E-182.md`). Releer las carpetas desplegadas cuando cambia el proyecto, sin plegar nada, con una prueba.
+
+## T-462 — La charla larga todavía cuesta más que una corta
+Estado: pendiente · Frente: Pulido · Fecha: 2027-01-01 · Origen: T-417
+Después de T-417, con 500 turnos cada mensaje cuesta 196 ms y con 20, 80: 2,4 veces más, y se había pedido parecido. Lo anterior ya no se redibuja, y `contain` y `content-visibility` no sirvieron (log de E-182). Buscar en qué se va la diferencia y decidir si vale la pena. Conviene junto con la tanda 3, que también cambia `Conversacion.tsx`.
+
+## T-463 — El Director conduce los encargos en marcha
+Estado: en curso · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-477
+El 2026-12-31 tres arreglos listos pasaron horas en la fila y el chat del proyecto no podía hacer nada: cambiar un encargo no le llegaba a su IA. Primera parte, pedida por el usuario el 2027-01-01 y hecha por el chat del proyecto: la herramienta `encargo` suma escribirle a un frente (y retirar lo que espera), cerrar uno ya juntado y ordenar la fila; y `frentes_ver` dice desde cuándo espera cada uno y cuántas corridas fallaron. Falta: que Iridium despierte al Director cuando algo se estanca, el límite de vueltas, el camino de urgencia y la guía del Director. Detener la cola, empezar a la fuerza, las condiciones y el tope siguen en T-441 (E-189).

@@ -25,6 +25,7 @@ import {
   mismoProyecto,
   motorQueLoFrena,
   paraRetomar,
+  pedidos,
   programaDelTurno,
   type Quien,
   queEspera,
@@ -336,7 +337,7 @@ export function sueleTardar(d: DatosEncargos, proyecto: string, orden: string): 
   return tardaron[Math.floor(tardaron.length / 2)]
 }
 
-/** Quien pidió un turno y lo que le falta, por orden de llegada: así los reparte `queToca`. */
+/** Quien pidió un turno y lo que le falta, en el orden en que los reparte `queToca`: el de llegada, con lo que ordenó el Director. */
 interface EnEspera {
   quien: Quien
   /** null, el chat de un proyecto. */
@@ -350,17 +351,11 @@ function laFila(d: DatosEncargos, s: Situacion): EnEspera[] {
     const tiene = turnosDe(d, q).map((t) => t.que)
     return turnos.filter((r) => !tiene.includes(r))
   }
-  return [
-    ...d.encargos.flatMap((e) =>
-      e.pide && !estaFrenada(d, e.proyecto) && !necesitaAlUsuario(e) && !sinEntregar(d, e, s)
-        ? [{ quien: quienEs(e), e, desde: e.pide.desde, faltan: faltan(quienEs(e), e.pide.turnos) }]
-        : [],
-    ),
-    ...d.pedidosChat.map((p) => {
-      const quien = { proyecto: p.proyecto, encargo: 'chat' }
-      return { quien, e: null, desde: p.desde, faltan: faltan(quien, p.turnos) }
-    }),
-  ].sort((a, b) => a.desde - b.desde)
+  return pedidos(d).flatMap(({ quien, pedido }): EnEspera[] => {
+    const e = d.encargos.find((x) => x.id === quien.encargo) ?? null
+    if (e && (estaFrenada(d, e.proyecto) || necesitaAlUsuario(e) || sinEntregar(d, e, s))) return []
+    return [{ quien, e, faltan: faltan(quien, pedido.turnos) }]
+  })
 }
 
 /** El turno que alguien tiene de ese recurso; el de la carpeta, el de ese proyecto. */

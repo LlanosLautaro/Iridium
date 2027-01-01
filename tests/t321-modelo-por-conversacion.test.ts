@@ -9,6 +9,7 @@ import { Conversaciones } from '../src/main/app/conversacion'
 import { ArchivoSesiones } from '../src/main/infra/sesiones'
 import { IdConversacion } from '../src/main/ipc/esquemas'
 import { crearMotorFalso, type Motor } from '../src/main/motor/motor'
+import { quieta } from './ayuda-conversaciones'
 
 const HAIKU: AjusteIa = { modelo: 'haiku', esfuerzo: null }
 const OPUS: AjusteIa = { modelo: 'opus', esfuerzo: 'high' }
@@ -87,7 +88,9 @@ describe('cada conversación recuerda su modelo (T-321)', () => {
     await c.seguir(alfa, { nueva: true, texto })
     await hasta(async () => (await c.abrir(alfa)).ficha?.estado === 'terminada')
     const id = (await c.abrir(alfa)).id as string
-    await hasta(async () => (await registro.de(id))?.ultimoEstado === 'terminada')
+    // En el disco, no solo en la memoria de esta: otra puede abrirse desde ahí.
+    await quieta(c, alfa)
+    expect((await registro.de(id))?.ultimoEstado).toBe('terminada')
     expect((await registro.de(id))?.ajuste).toEqual(ajuste)
     return id
   }

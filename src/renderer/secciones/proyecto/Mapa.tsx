@@ -44,6 +44,7 @@ import {
   tarjetasDeFrentes,
 } from '../../../compartido/frentes'
 import type {
+  Destino,
   FrenteMapa,
   MapaProyecto,
   PasoCamino,
@@ -627,6 +628,7 @@ function PreguntasFrente({
 }) {
   const responderEn = usarEstado((s) => s.responderEn)
   const abrirDoc = usarEstado((s) => s.abrirDoc)
+  const abrir = useCallback((d: Destino) => abrirDoc(ruta, d), [abrirDoc, ruta])
   const datos = usarEstado((s) => s.pendientes[ruta])
   const cambios = usarEstado((s) => s.cambiosAfuera)
   const borradores = usarEstado((s) => s.borradores)
@@ -653,13 +655,7 @@ function PreguntasFrente({
         </h3>
         <div className="preguntas">
           {enLaBandeja.map((x) => (
-            <Pendiente
-              key={x.codigo}
-              ruta={ruta}
-              p={x}
-              abrirDoc={(d) => abrirDoc(ruta, d)}
-              enFrente={clave}
-            />
+            <Pendiente key={x.codigo} ruta={ruta} p={x} abrirDoc={abrir} enFrente={clave} />
           ))}
         </div>
       </section>

@@ -56,6 +56,15 @@ Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108)
 | R-I2 | Revisión en Iridium (con la detección y Pedírselo a la IA de R-I3), Enviar ahora, mensaje en la conversación, instrucción a la IA | hecho, validada (2026-11-02, Q-108) |
 | R-I3 | Electron: ayudante, captura, proyecto y la línea en las apps (adelantada, D-051) | hecho, aprobada (2026-10-29, Q-70) |
 
+## E-193: Iridium no se cae por memoria (T-455)
+Criterios, escritos antes de arreglar (2026-12-31):
+1. Hay una medición que se puede repetir (`docs/evidencia/T-455/`): la app con cinco frentes trabajando a la vez y documentos del tamaño de los de este repo dice la memoria de JavaScript del proceso principal antes y después del arreglo, con su pico y si vuelve a bajar.
+2. Con el arreglo, en esa misma medición, el pico queda muy lejos del techo de 4 GB y no crece con la cantidad de avisos que llegan juntos.
+3. Una prueba automática falla si se vuelven a apilar las lecturas que causaban el pico.
+4. Con la app abierta, cuando la memoria del proceso principal sube mucho, el registro lo dice con la de JavaScript, la de objetos grandes y la total, y con lo que se estaba leyendo y qué IA trabajaban; al bajar y volver a subir lo dice de nuevo, y no llena el registro.
+5. Las preguntas sin responder, las pestañas de los frentes y el Mapa siguen mostrando lo mismo, también justo después de responder una pregunta.
+6. Lo que no se pudo demostrar está dicho en `docs/evidencia/T-455.md`.
+
 ## Próximo paso
 Nada propio: el módulo está en operación con el proyecto. Sus errores y mejoras van a `trabajo.md`.
 **Leer antes:** nada.

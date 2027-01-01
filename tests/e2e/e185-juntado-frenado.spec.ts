@@ -12,7 +12,6 @@ import { cerrarAbiertas, electron } from '../../tools/abiertas'
 const PUERTO = 47485
 let raiz: string
 let datos: string
-let abiertas: ElectronApplication[] = []
 
 const ficha = JSON.stringify({
   version: 1,
@@ -61,7 +60,6 @@ async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   const app = await electron.launch({ args: ['.'], env })
-  abiertas.push(app)
   const win = await app.firstWindow()
   await win.setViewportSize({ width: 1440, height: 900 })
   return { app, win }
@@ -127,7 +125,6 @@ test.beforeEach(async () => {
 
 test.afterEach(async () => {
   await cerrarAbiertas()
-  abiertas = []
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })

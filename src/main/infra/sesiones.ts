@@ -4,6 +4,7 @@
 import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { z } from 'zod'
+import { sinApilar } from '../core/salud'
 import { AjusteIa } from './config'
 import { escribirAtomico, leerDatos } from './escritura'
 
@@ -70,7 +71,6 @@ const Archivo = z.object({
 export class ArchivoSesiones {
   private actual: Map<string, ResumenSesion> | null = null
   private leyendo: Promise<Map<string, ResumenSesion>> | null = null
-  private escribiendo: Promise<void> = Promise.resolve()
 
   constructor(private readonly archivo: string) {}
 
@@ -118,7 +118,7 @@ export class ArchivoSesiones {
     const todas = await this.todas()
     const nuevo = { ...(todas.get(id) ?? inicial), ...cambio }
     todas.set(id, nuevo)
-    await this.escribir(todas)
+    await this.escribir()
     return nuevo
   }
 
@@ -128,18 +128,19 @@ export class ArchivoSesiones {
     const ids = [...todas].filter(([, r]) => r.ruta === ruta).map(([id]) => id)
     if (ids.length === 0) return
     for (const id of ids) todas.delete(id)
-    await this.escribir(todas)
+    await this.escribir()
   }
 
-  private async escribir(todas: Map<string, ResumenSesion>): Promise<void> {
-    const texto = `${JSON.stringify({ version: 1, conversaciones: Object.fromEntries(todas) }, null, 2)}\n`
-    // Una escritura detrás de la otra: dos sesiones que terminan juntas no se pisan.
-    this.escribiendo = this.escribiendo
-      .catch(() => {})
-      .then(async () => {
-        await mkdir(dirname(this.archivo), { recursive: true })
-        await escribirAtomico(this.archivo, texto)
-      })
-    await this.escribiendo
-  }
+  /**
+   * Una escritura detrás de la otra: dos sesiones que terminan juntas no se pisan. El texto se arma recién cuando le
+   * toca y los cambios que esperan van en una sola: con el disco ocupado, cada uno guardaba en memoria el archivo entero.
+   */
+  private readonly escribir = sinApilar(async (): Promise<void> => {
+    const todas = await this.todas()
+    await mkdir(dirname(this.archivo), { recursive: true })
+    await escribirAtomico(
+      this.archivo,
+      `${JSON.stringify({ version: 1, conversaciones: Object.fromEntries(todas) }, null, 2)}\n`,
+    )
+  })
 }

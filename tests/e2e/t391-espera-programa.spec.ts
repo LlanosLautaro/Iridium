@@ -23,7 +23,11 @@ const ficha = JSON.stringify({
   archivado: false,
   reemplazadoPor: null,
 })
+// Con la fecha acá y «Toca» en los frentes, el control no marca nada: si le devolviera algo a la IA, contestaría otra
+// vez (T-409).
 const ESTADO = `# Estado del proyecto
+
+**Última actualización:** 2099-01-01
 
 ## Hito actual
 10 — Operación — en curso
@@ -41,11 +45,36 @@ const ESTADO = `# Estado del proyecto
 Seguir.
 `
 const frente = (n: string) =>
-  `# Estado del módulo: ${n}\n\n## Ruta\n- [ ] Lo que sigue de ${n} (chico, sola)\n`
+  `# Estado del módulo: ${n}\n\n**Toca:** \`src/${n}/\`\n\n## Ruta\n- [ ] Lo que sigue de ${n} (chico, sola)\n`
+/**
+ * El programa largo de las pruebas: corre hasta que la prueba lo termina (T-442). Con un tiempo fijo, en una PC cargada
+ * terminaba antes de que se lo mirara. Si la prueba se corta, se va solo.
+ */
+const LARGO = 'node largo.cjs'
+const senal = () => join(datos, 'terminar-el-largo')
+const programaLargo = () => `const { existsSync } = require('node:fs')
+const hasta = Date.now() + 180_000
+setInterval(() => {
+  if (Date.now() > hasta || existsSync(${JSON.stringify(senal())}) || !existsSync(${JSON.stringify(datos)})) process.exit(0)
+}, 100)
+`
+/** Lo que contesta `correr` al que lanzó el largo. */
+let contesto: Promise<unknown> = Promise.resolve()
+/**
+ * Lo termina cuando `correr` ya contestó «sigue»: mientras espera (40 s), el final lo dice la herramienta y no el chat.
+ */
+const terminaElLargo = async () => {
+  await contesto
+  await writeFile(senal(), '')
+}
 const git = (en: string, ...args: string[]) =>
   execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
 
-async function abrir(pasoMs = '50'): Promise<{ app: ElectronApplication; win: Page }> {
+/**
+ * `pasoMs`: lo que tarda cada paso de la IA de mentira. Un encargo que responde dos veces sin pedir ni cerrar nada se
+ * frena y ya no puede pedir: con pasos de 50 ms, a veces se frenaba antes de que la prueba pidiera por él (T-404).
+ */
+async function abrir(pasoMs = '600'): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
@@ -104,6 +133,7 @@ test.beforeEach(async () => {
       'docs/10-operacion.md': '# Operación\n',
       'docs/modulos/armas/estado.md': frente('Armas'),
       'docs/modulos/mapa/estado.md': frente('Mapa'),
+      'largo.cjs': programaLargo(),
     }
     for (const [ruta, texto] of Object.entries(archivos)) {
       await mkdir(join(raiz, nombre, ruta, '..'), { recursive: true })
@@ -126,6 +156,8 @@ test.beforeEach(async () => {
 
 test.afterEach(async () => {
   await cerrarAbiertas()
+  // Si una prueba falla con el programa corriendo, su carpeta quedaría tomada: esto lo termina.
+  await writeFile(senal(), '')
   abiertas = []
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
@@ -158,11 +190,13 @@ async function dejar(app: ElectronApplication, frente: string, proyecto = alfa()
     tamano: 'chico',
   })
   const suya = async () => (await guardado()).encargos.find((e) => e.titulo === `Lo de ${frente}`)?.copia
-  await expect.poll(suya, { timeout: 40_000 }).toBeTruthy()
+  await expect.poll(suya, { timeout: 40_000, intervals: [50] }).toBeTruthy()
   return (await suya()) as string
 }
-const corre = (app: ElectronApplication, carpeta: string, orden: string) =>
-  void usar(app, carpeta, 'correr', { orden, con: 'pruebas' }).catch(() => '')
+const corre = (app: ElectronApplication, carpeta: string, orden: string) => {
+  const r = usar(app, carpeta, 'correr', { orden, con: 'pruebas' }).catch(() => '')
+  if (orden === LARGO) contesto = r
+}
 
 const linea = (win: Page) => win.locator('.hilo [data-espera]')
 const pestana = (win: Page, nombre: string) =>
@@ -183,7 +217,7 @@ test('el chat del frente dice qué espera, con mascota y sin ella, y todos los l
   const { app, win } = await abrir()
   await prender(win)
   const copia = await dejar(app, 'armas')
-  corre(app, copia, 'ping -n 40 127.0.0.1')
+  corre(app, copia, LARGO)
   await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
 
   // Inicio: la tarjeta, la pestaña del proyecto y la barra.
@@ -210,7 +244,7 @@ test('el chat del frente dice qué espera, con mascota y sin ella, y todos los l
   await pestana(win, 'Armas').click()
   await expect(linea(win)).toHaveText(/^Corren sus pruebas hace .*\. La IA está apagada y vuelve sola\.$/)
   // La orden entera, al pasar el mouse.
-  await expect(linea(win)).toHaveAttribute('title', 'ping -n 40 127.0.0.1')
+  await expect(linea(win)).toHaveAttribute('title', LARGO)
   await expect(linea(win).locator('img.mascota')).toHaveAttribute('data-animacion', 'consola')
   await expect(win.locator('.hilo > .linea-mascota.sola')).toHaveCount(0)
   await expect(pestana(win, 'Armas')).toHaveAttribute('aria-label', /corren sus pruebas hace/)
@@ -237,6 +271,7 @@ test('el chat del frente dice qué espera, con mascota y sin ella, y todos los l
   ).toBeVisible()
 
   // Al terminar, la línea se va y la IA sigue sola.
+  await terminaElLargo()
   await expect.poll(async () => (await guardado()).programas[0]?.termino, { timeout: 60_000 }).toBeTruthy()
   await expect(linea(win)).toHaveCount(0, { timeout: 15_000 })
   await expect(win.locator('.hilo')).toContainText('terminó', { timeout: 20_000 })
@@ -248,7 +283,7 @@ test('la pestaña del chat que corre un programa lleva el ícono quieto de la de
   const { app, win } = await abrir('1200')
   await prender(win)
   const copia = await dejar(app, 'armas')
-  corre(app, copia, 'ping -n 60 127.0.0.1')
+  corre(app, copia, LARGO)
   await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
   const proy = win.locator('.proy', { hasText: 'Alfa' })
   await expect(proy).toContainText('Corren sus pruebas', { timeout: 40_000 })
@@ -297,20 +332,14 @@ test('trabajar y esperar se ven aunque haya algo sin leer, y el punto llega al t
   const FRENTES = ['Armas', 'Mapa', 'Sonido', 'Misiones']
   for (const n of FRENTES) {
     await mkdir(join(alfa(), 'docs/modulos', n.toLowerCase()), { recursive: true })
-    await writeFile(
-      join(alfa(), 'docs/modulos', n.toLowerCase(), 'estado.md'),
-      frente(n).replace('## Ruta', `**Toca:** \`src/${n}/\`\n\n## Ruta`),
-    )
+    await writeFile(join(alfa(), 'docs/modulos', n.toLowerCase(), 'estado.md'), frente(n))
   }
   const filas = FRENTES.map(
     (n) => `| ${n} (\`modulos/${n.toLowerCase()}/estado.md\`) | sección | 7. Construcción | en curso |`,
   )
   await writeFile(
     join(alfa(), 'docs/estado.md'),
-    ESTADO.replace('\n## Hito', '\n**Última actualización:** 2099-01-01\n\n## Hito').replace(
-      /\| Armas[\s\S]*?en curso \|\n\| Mapa.*\n/,
-      `${filas.join('\n')}\n`,
-    ),
+    ESTADO.replace(/\| Armas[\s\S]*?en curso \|\n\| Mapa.*\n/, `${filas.join('\n')}\n`),
   )
   git(alfa(), 'add', '-A')
   git(alfa(), 'commit', '-m', 'cuatro frentes')
@@ -402,7 +431,7 @@ test('al abrir su frente, el encargo que corre un programa lleva su ícono quiet
   const detalle = win.locator('.mapa-int')
 
   // Lanza el programa con la IA todavía escribiendo: trabaja.
-  corre(app, copia, 'ping -n 45 127.0.0.1')
+  corre(app, copia, LARGO)
   await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
   await expect(parte).toHaveClass('anda')
   await expect(parte.locator('svg.gira')).toHaveCount(1)
@@ -417,6 +446,7 @@ test('al abrir su frente, el encargo que corre un programa lleva su ícono quiet
   expect((await guardado()).programas[0]?.termino).toBeFalsy()
 
   // Termina el programa y su IA sigue: vuelve la ruedita, sola.
+  await terminaElLargo()
   await expect(parte).toHaveClass('anda', { timeout: 60_000 })
   await expect(parte.locator('svg.gira')).toHaveCount(1)
   await detalle.screenshot({ path: 'test-results/t396-termino.png' })
@@ -428,9 +458,9 @@ test('el que está en la fila dice su lugar y cuál, desde el botón «En la fil
   const { app, win } = await abrir()
   await prender(win)
   const armas = await dejar(app, 'armas')
-  const mapa = await dejar(app, 'mapa')
-  corre(app, armas, 'ping -n 40 127.0.0.1')
+  corre(app, armas, LARGO)
   await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
+  const mapa = await dejar(app, 'mapa')
   corre(app, mapa, 'ping -n 3 127.0.0.1')
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   // Sin pestaña: está en el botón, y desde ahí se abre.
@@ -516,16 +546,15 @@ test('un frente que espera las pruebas que tiene otro proyecto también se dice 
   const { app, win } = await abrir()
   await prender(win)
   await prender(win, 'Beta')
-  // Cada uno pide apenas empieza: si su IA de mentira termina antes sin pedir nada, se frena y ya no puede.
+  // Mapa al último: si su IA responde dos veces sin pedir ni cerrar nada, su encargo se frena y ya no puede pedir.
   const armas = await dejar(app, 'armas', join(raiz, 'Beta'))
-  const termina = join(datos, 'termina').replaceAll('\\', '/')
-  const espera = `setInterval(() => require('fs').existsSync('${termina}') && process.exit(), 200)`
-  corre(app, armas, `node -e "setTimeout(process.exit, 120000); ${espera}"`)
+  corre(app, armas, LARGO)
   await expect.poll(async () => (await guardado()).programas.length, { timeout: 20_000 }).toBe(1)
-  corre(app, await dejar(app, 'mapa'), 'ping -n 3 127.0.0.1')
+  const mapa = await dejar(app, 'mapa')
+  corre(app, mapa, 'ping -n 3 127.0.0.1')
   await todosEsperan(win, 'de las pruebas', 't404-pruebas')
-  await writeFile(termina, '')
   // Le toca, corre lo suyo y queda la pregunta.
+  await writeFile(senal(), '')
   const proy = win.locator('.proy', { hasText: 'Alfa' })
   await expect(proy.locator('[title*="en la fila"]')).toHaveCount(0, { timeout: 60_000 })
   await expect(proy).not.toContainText(/en la fila|Corren|Trabajando/, { timeout: 60_000 })
@@ -538,13 +567,13 @@ test('el programa del chat del proyecto se dice en su chat y no en el de un fren
   await prender(win)
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   const cuadro = win.getByLabel('Mensaje para la IA')
-  await cuadro.fill('Probalo en vivo')
+  // Largo, para que haya algo que tapar.
+  await cuadro.fill(`Probalo en vivo${'\nUn renglón más.'.repeat(10)}`)
   await cuadro.press('Enter')
   await expect(win.getByText('Listo: dejé el estado al día.')).toBeVisible({ timeout: 20_000 })
-  // Más larga que la ventana, para que haya algo que tapar.
   await win.setViewportSize({ width: 1440, height: 560 })
   await usar(app, alfa(), 'turno', { accion: 'pedir' })
-  corre(app, alfa(), 'ping -n 25 127.0.0.1')
+  corre(app, alfa(), LARGO)
   await expect(linea(win)).toHaveText(/^Corren sus pruebas hace .*\. La IA está apagada y vuelve sola\.$/, {
     timeout: 20_000,
   })
@@ -562,6 +591,36 @@ test('el programa del chat del proyecto se dice en su chat y no en el de un fren
   await win.waitForTimeout(500)
   expect(await win.locator('.hilo').evaluate((h) => h.scrollHeight > h.clientHeight)).toBe(true)
   expect(await falta()).toBeLessThanOrEqual(1)
+  // Tampoco si algo lo achica justo cuando baja solo: antes contaba como que el usuario había subido (T-409).
+  await win.locator('.hilo').evaluate(async (h) => {
+    // Fuera del dibujo de un cuadro, como lo que llega de verdad: el aviso de que se desplazó sale antes que el del tamaño.
+    const cuadro = () =>
+      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))
+    h.scrollTop -= 10
+    await cuadro()
+    const franja = document.createElement('div')
+    franja.id = 'franja-de-prueba'
+    franja.style.cssText = 'flex: none; height: 95px'
+    h.scrollTop += 10
+    h.before(franja)
+    await cuadro()
+  })
+  expect(await falta()).toBeLessThanOrEqual(1)
+  // Si subió el usuario, queda donde lo dejó.
+  await win.locator('.hilo').evaluate(async (h) => {
+    const cuadro = () =>
+      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))
+    h.scrollTop -= 60
+    await cuadro()
+    const franja = document.getElementById('franja-de-prueba')
+    if (franja) franja.style.height = '115px'
+    await cuadro()
+  })
+  expect(await falta()).toBeGreaterThan(60)
+  await win.locator('.hilo').evaluate((h) => {
+    h.scrollTop = h.scrollHeight
+  })
+  await terminaElLargo()
   // Termina: la línea se va y Iridium despierta a la IA, que tiene la carpeta.
   await expect(linea(win)).toHaveCount(0, { timeout: 40_000 })
   await expect(win.locator('.hilo')).toContainText('la carpeta del proyecto quedó a su cargo', {

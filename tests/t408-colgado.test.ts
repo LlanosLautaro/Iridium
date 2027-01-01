@@ -200,8 +200,10 @@ describe.runIf(process.platform === 'win32')('en Windows', () => {
       interval: 500,
     })
     const lista = await procesos()
-    const padre = lista.find((x) => x.pid === suyo)?.padre
-    expect(lista.some((x) => x.pid === padre)).toBe(false)
+    const hijo = lista.find((x) => x.pid === suyo)
+    if (!hijo) throw new Error('El hijo no está corriendo.')
+    // Windows vuelve a usar los números: uno con el del padre que nació después del hijo es otro programa (T-442).
+    expect(lista.some((x) => x.pid === hijo.padre && x.nacio <= hijo.nacio)).toBe(false)
     expect(lista.every((x) => typeof x.escribio === 'number')).toBe(true)
     // Lo que mandó a su archivo le llega a su IA aunque su salida esté vacía.
     expect(await finalDe(p)).toContain('quedó en el paso 7')

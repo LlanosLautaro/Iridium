@@ -32,6 +32,7 @@ import {
 } from '../../compartido/puente'
 import { type Aviso, dondeDe, leerMensajeDelControl, mensajeDelControl } from '../core/control'
 import { leerDespertar } from '../core/director'
+import { enCurso } from '../core/en-curso'
 import { esDeEncargos, leerDeEncargos } from '../core/encargos-textos'
 import { frenteDeObjeto } from '../core/paralelo'
 import {
@@ -47,6 +48,7 @@ import {
   MENSAJES_DEL_USUARIO,
   textoDelRelevo,
 } from '../core/relevo'
+import { conLugares } from '../core/salud'
 import {
   AVISO_DETENIDA,
   conNovedades,
@@ -295,6 +297,7 @@ export class Conversaciones {
   private readonly guardando = new Set<Promise<unknown>>()
   private siguiente = 1
   private readonly ahora: () => number
+  private readonly enLugar = conLugares(2)
 
   constructor(private readonly d: DependenciasConversacion) {
     this.ahora = d.ahora ?? Date.now
@@ -441,6 +444,18 @@ export class Conversaciones {
     }
   }
 
+  /**
+   * Lee una conversación guardada, de a dos como mucho en todo Iridium: una de 60 MB ocupa unas cinco veces eso
+   * mientras se lee, y varios frentes que abren la suya juntos llenaban la memoria (T-455).
+   */
+  private mensajes(carpeta: string, id: string): Promise<MensajeMotor[]> {
+    return this.enLugar(() =>
+      enCurso.llevar(`conversación guardada de ${basename(carpeta)}`, () =>
+        this.d.motor.mensajes(carpeta, id),
+      ),
+    )
+  }
+
   /** Los mensajes guardados como se ven: el pedido de resumir que mandó Iridium no es de nadie. */
   private entradasDe(p: Proyecto, mensajes: readonly MensajeMotor[]): Entrada[] {
     return mensajes
@@ -461,7 +476,7 @@ export class Conversaciones {
     let entradas: Entrada[] = []
     let anterior = sigueDe
     for (let i = 0; anterior && i < HACIA_ATRAS && entradas.length < 2 * ENTRADAS_POR_VEZ; i++) {
-      const mensajes = await this.d.motor.mensajes(carpeta, anterior.id).catch(() => [])
+      const mensajes = await this.mensajes(carpeta, anterior.id).catch(() => [])
       entradas = [...this.entradasDe(p, mensajes), this.lineaNueva(anterior.modelo), ...entradas]
       anterior = (await this.d.registro.de(anterior.id))?.sigueDe
     }
@@ -507,7 +522,7 @@ export class Conversaciones {
     let id: string | undefined = desde
     // Lo último que pidió el usuario puede haber quedado varias conversaciones atrás.
     for (let i = 0; id && i < HACIA_ATRAS && delUsuario(dichos) < MENSAJES_DEL_USUARIO; i++) {
-      dichos = [...loHablado(await this.d.motor.mensajes(ruta, id).catch(() => [])), ...dichos]
+      dichos = [...loHablado(await this.mensajes(ruta, id).catch(() => [])), ...dichos]
       id = (await this.d.registro.de(id))?.sigueDe?.id
     }
     return textoDelRelevo(dichos, (await this.d.enMarcha?.(ruta).catch(() => null)) ?? null, encargo)
@@ -630,7 +645,7 @@ export class Conversaciones {
     await this.prepararHtml(p)
     let mensajes: MensajeMotor[] = []
     try {
-      mensajes = await this.d.motor.mensajes(p.ruta, ultima.id)
+      mensajes = await this.mensajes(p.ruta, ultima.id)
     } catch {
       // Un historial que no se puede leer: se muestra vacío y Seguí lo retoma igual.
     }
@@ -841,7 +856,7 @@ export class Conversaciones {
     if (p.html === htmlDeMensaje) await this.prepararHtml(p)
     let mensajes: MensajeMotor[] = []
     try {
-      mensajes = await this.d.motor.mensajes(copia?.carpeta ?? p.ruta, guardada.id)
+      mensajes = await this.mensajes(copia?.carpeta ?? p.ruta, guardada.id)
     } catch {
       // Un historial que no se puede leer se muestra vacío, como al elegirla.
     }

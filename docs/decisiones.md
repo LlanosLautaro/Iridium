@@ -384,13 +384,17 @@
 | D-469 | 2026-12-31 | Frentes | 10 (T-431) | Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma | vigente |
 | D-471 | 2026-12-31 | Preguntas | PR-I10 | Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden | vigente |
 | D-472 | 2026-12-31 | Pulido | 10 (T-422) | Un clic afuera cierra los cuadros que solo preguntan, no los que tienen algo escrito | vigente |
+| D-476 | 2026-12-31 | Frentes | T-438 | Al primero de la fila se le guarda el motor o las pruebas mientras recibe la carpeta o espera algo corto | vigente |
+| D-475 | 2026-12-31 | Biblioteca | PL-I34 | Las entradas de la Biblioteca no están en el repositorio: Iridium se arma con lo último publicado | vigente |
 | D-473 | 2026-12-31 | En paralelo | 10 (E-185) | Un juntado frenado más de 10 minutos se avisa, y Iridium no lo resuelve por su cuenta | vigente |
 | D-477 | 2026-12-31 | En paralelo | 10 (T-441) | El Director manda sobre la cola: empieza ya, ordena y pone condiciones | vigente |
 | D-478 | 2026-12-31 | En paralelo | 10 (T-441) | Con tres encargos en la fila, no se abre otro | vigente |
 | D-479 | 2026-12-31 | Mapa | 10 (T-440) | Los que están en la fila van en un solo botón del chat | vigente |
 | D-480 | 2026-12-31 | Agentes | 10 (T-446) | La segunda vuelta del evaluador, solo cuando hace falta | vigente |
 | D-481 | 2026-12-31 | Paridad | 10 (T-448) | La memoria completa se prende por conversación; lo normal sigue en 400 mil | vigente |
+| D-482 | 2026-12-31 | Orden | T-442 | Las pruebas que miden tiempo van en `pnpm velocidad`, y las largas en partes | vigente |
 | D-483 | 2026-12-31 | Orden | 10 (Q-603) | Cada encargo prueba lo que tocó; la suite completa corre cada 5 | vigente |
+| D-484 | 2027-01-01 | En paralelo | T-463 | El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar | vigente |
 
 ---
 
@@ -8448,6 +8452,41 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Se hace en T-422, sobre la pieza única de los cuadros (T-421), en la tanda 6 de la auditoría. Con Q-598 (opción A) van las seis tandas, una detrás de otra.
 
+## D-476 — Al primero de la fila se le guarda el motor o las pruebas mientras recibe la carpeta o espera algo corto
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Frentes
+- **Hito o paso:** T-438
+- **Estado:** vigente
+
+**Contexto:** Quien pedía la carpeta y las pruebas juntas podía esperar horas (E-173, el 2026-12-31): al liberarse las pruebas, Iridium lo elegía, pero mientras le preparaba la carpeta se las daba a otro. Lo mismo si en ese momento su propia IA todavía terminaba de responder, el chat del proyecto respondía o se sincronizaba con GitHub. La regla era «por orden de llegada, sin trabar la fila».
+
+**Opciones consideradas:**
+1. Guardarle el lugar solo por algo corto y con un tope (elegida): el primero no pierde su turno, y los demás pierden como mucho unos minutos
+2. Guardárselo siempre, espere lo que espere: nadie se le adelanta, pero uno que espera un motor abierto frena a toda la PC
+3. Anotar el turno antes de preparar la carpeta: si Iridium se cierra a la mitad, hay que deshacerlo
+
+**Decisión:** Mientras Iridium le prepara la carpeta a un encargo, el motor o las pruebas que pidió con ella quedan guardados para él, hasta 10 minutos. Si solo le falta que su IA o el chat del proyecto terminen de responder, o que Iridium termine de sincronizar la carpeta, también, hasta 5 minutos seguidos. Lo guardado no se anota en disco. A quien espera algo largo (la carpeta que tiene otro, un motor abierto, uso, lugar en el disco) no se le guarda nada.
+
+**Motivo:** El que llega primero tiene que recibir lo suyo apenas pueda, sin que una PC entera espere por algo que no se sabe cuándo termina.
+
+**Consecuencias:** Ajusta la regla de `modulos/paralelo/director.md` › Los turnos. Las pruebas o el motor pueden quedar sin usar unos minutos. Lo guardado para un encargo no frena al chat de su mismo proyecto. Si aun así no se le da lo que le tocaba, el registro del día dice por qué. Los topes son `RESERVA_MS` y `RESERVA_PREPARAR_MS`.
+
+## D-475 — Las entradas de la Biblioteca no están en el repositorio: Iridium se arma con lo último publicado
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I34
+- **Estado:** vigente
+
+**Contexto:** Con la Biblioteca ya publicada en GitHub (Q-595), `recursos/biblioteca/` era un segundo original que no llegaba a nadie (D-451, T-372, E-184). Faltaba decidir de dónde la saca el armado y qué pasa con las pruebas que miraban su contenido.
+
+**Decisión:** El armado pone en la app la última publicada que guarda esta PC, la de Publicar; si no hay ninguna que sirva, baja la de GitHub y la comprueba entera, sin guardarla en los datos de Iridium. Sin ninguna, el armado falla y lo dice. Las pruebas usan una biblioteca de muestra (`tests/muestras/biblioteca/`). Lo que miraban del contenido de los estilos y los movimientos se pide al guardar (`core/biblioteca-catalogo.ts`) y no frena Publicar por lo que ya estaba (D-452).
+
+**Motivo:** Un solo original: la carpeta Biblioteca de la PC que publica. Una app sin Biblioteca, o con una vieja sin que nadie se entere, es peor que un armado que se corta y dice por qué.
+
+**Consecuencias:** Una entrada nueva o corregida llega a las otras PC solo después de tocar Publicar. Para armar Iridium en una PC que nunca publicó hace falta internet la primera vez. Si el framework nombra una entrada nueva, primero se guarda y se publica: Publicar frena si falta y el armado lo avisa. Ninguna prueba compara ya la receta `recetas/actualizacion-en-esta-pc.md` con `build/instalador.nsh`: quien cambie uno corrige el otro.
+
 ## D-473 — Un juntado frenado más de 10 minutos se avisa, y Iridium no lo resuelve por su cuenta
 
 - **Fecha:** 2026-12-31
@@ -8556,6 +8595,26 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Una conversación nueva empieza apagada. Si Claude Code cambia su valor de fábrica, lo normal lo sigue. Revisar si aparece un modelo que cobra más por contexto largo, como Haiku 5.5 desde los 100 mil.
 
+## D-482 — Las pruebas que miden tiempo van en `pnpm velocidad`, y las largas en partes
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** Orden
+- **Hito o paso:** T-442
+- **Estado:** vigente
+
+**Contexto:** La suite entera salía en rojo por la carga de la PC y no por lo que cambiaba cada encargo, y duraba lo que su archivo más largo (`pa16-encargos`: 422 de 424 s).
+
+**Opciones consideradas:**
+1. Subir los topes de tiempo: esconde el problema y no acorta la suite
+2. Saltear las de tiempo: se deja de comprobar
+3. Aparte y repartidas (elegida)
+
+**Decisión:** Lo que exige un tiempo usa `tests/preparar/velocidad.ts`: el número se exige solo en `pnpm velocidad`, que corre de a una; en `pnpm test` se comprueba el resultado. Un archivo de pruebas de más de un minuto se reparte con `tests/preparar/partes.ts` (`<nombre>.partes.ts` y sus `<nombre>.<n>.test.ts`). Un repositorio de muestra se arma una vez y se copia (`tests/preparar/repo-modelo.ts`).
+
+**Motivo:** Un número medido con quince procesos al lado mide la PC y no a Iridium; y con un archivo largo, agregar procesadores no acorta nada.
+
+**Consecuencias:** Si tocas algo que se mide (el control, la lista de proyectos, las claves), corre también `pnpm velocidad`, sola. Una prueba nueva espera a que algo pase, nunca un tiempo fijo.
+
 ## D-483 — Cada encargo prueba lo que tocó; la suite completa corre cada 5
 
 - **Fecha:** 2026-12-31
@@ -8576,3 +8635,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Ataca lo que más se repite en la fila y un error queda acotado a pocos encargos.
 
 **Consecuencias:** Un error puede llegar a la app de uso diario y estar ahí hasta la próxima completa. Lo construye E-195, después de E-188. Revisar si llegan errores que la completa habría visto.
+
+## D-484 — El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-463
+- **Estado:** vigente
+
+**Contexto:** El 2026-12-31 tres arreglos listos pasaron horas en la fila de las pruebas. El chat del proyecto repartía los encargos, pero no podía escribirle a una IA que ya trabajaba, cerrar un encargo ya junto ni ordenar la fila: tenía que pedírselo al usuario.
+
+**Opciones consideradas:**
+1. Seguir igual y que el usuario pegue los mensajes: no hay que construir nada, pero todo se frena si él no está
+2. Darle al Director el control de los encargos en marcha, sin poder saltarse comprobaciones (elegida)
+3. Darle además permiso para juntar sin comprobar: más rápido, pero un error puede llegar a la app sin que nadie lo haya decidido
+
+**Decisión:** El Director le escribe a la IA de un encargo, retira de la fila lo que esperaba, cierra uno cuyo trabajo ya está en el proyecto y ordena cuáles van primero. No hace seguir uno que detuvo el usuario, no le quita el lugar a otro proyecto y no se salta una comprobación por su cuenta. Las mejoras de la forma de trabajar van antes que Android y los demás frentes. Cómo conduce está en `referencias/director.md`, del framework.
+
+**Motivo:** El usuario lo pidió el 2027-01-01: «al ser el director, podemos darte más control en general» y «Priorizamos las mejoras directas al flujo de trabajo ahora», por sobre Android y los demás frentes.
+
+**Consecuencias:** Precisa D-477: ordenar la fila ya está hecho; empezar a la fuerza, detener la cola, las condiciones y el tope siguen en T-441. Si cambia, revisar `escribioElDirector`, `cerroElDirector`, `ordenarFila` y la herramienta `encargo`.

@@ -88,7 +88,7 @@ describe('el motor con el enjambre', () => {
     dir = await mkdtemp(join(tmpdir(), 'iridium-pa10-'))
   })
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true })
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   })
   const usoCon = (usado: number): UsoSuscripcion => ({
     cincoHoras: { usado, libera: A_LAS_3 + 3_600_000, agotada: false },
@@ -382,7 +382,9 @@ describe('el motor con el enjambre', () => {
     expect((await m.archivo.leer()).revisados.map((r) => r.clave)).toEqual(['idea|T-9'])
     m.a.sinUso('C:\\P\\Alfa', null)
     // Se guarda aparte: se espera a que esté, no un tiempo fijo (con la PC cargada no alcanzaba).
-    await expect.poll(async () => (await m.archivo.leer()).revisados).toEqual([])
+    await expect
+      .poll(async () => (await m.archivo.leer()).revisados, { timeout: 20_000, interval: 10 })
+      .toEqual([])
   })
 
   it('en el proyecto que usás, toma sus frentes en copias aparte y no toca la carpeta ni el Núcleo', async () => {
@@ -478,7 +480,7 @@ describe('lo que dice el enjambre mientras busca y lo que no toma (R-182)', () =
     dir = await mkdtemp(join(tmpdir(), 'iridium-r182-'))
   })
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true })
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   })
   const uso = (usado: number): UsoSuscripcion => ({
     cincoHoras: { usado, libera: A_LAS_3 + 3_600_000, agotada: false },

@@ -31,10 +31,7 @@ import { SE_AGRANDA } from '../../ui/seAgranda'
 import { usarInstalar } from './instalar'
 import { FichaApp, IconoDeDatos } from './Tienda'
 
-const motivoDe = (e: unknown) =>
-  e instanceof Error
-    ? e.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '')
-    : String(e)
+const motivoDe = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 /** El proyecto cuya vista previa de Publicar se pidió abrir desde la Tienda (Poner al día desde el `…` de la ficha). */
 const usarPedidoPublicar = create<{ ruta: string | null }>(() => ({ ruta: null }))

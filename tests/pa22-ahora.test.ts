@@ -13,6 +13,7 @@ import {
   escribirEncargos,
   leerEncargos,
   olvidarProyecto,
+  ordenarFila,
   pedir,
   ponerFrenada,
   programaLanzado,
@@ -323,6 +324,14 @@ describe('lo que dicen las marcas (T-440)', () => {
       ['mapa', 'pruebas', 1],
       ['niebla', 'pruebas', 3],
       ['sonido', 'pruebas', 2],
+    ])
+    // El Director pone primero a niebla (T-463): cambia de lugar con mapa, y el de otro proyecto conserva el suyo.
+    const niebla = d.encargos.find((e) => e.frente === 'niebla')?.id as string
+    const otro = resumir(bien(ordenarFila(d, P, [niebla])), [P, B], s(), T0 + 2 * MIN)
+    expect(otro.flatMap((x) => x.turnos ?? []).map((t) => [t.frente, t.lugar])).toEqual([
+      ['niebla', 1],
+      ['mapa', 3],
+      ['sonido', 2],
     ])
   })
 })
