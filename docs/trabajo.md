@@ -2549,8 +2549,32 @@ Los dos últimos arreglos de T-435 (la idea repetida si otro le cambia el títul
 Estado: pendiente · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-181
 Dos fallas de `correr` que vio la IA de E-181, sin reproducir todavía: una orden que empieza con «(» falla sin avisar, y pedir el resultado mientras otra orden espera muestra el de la corrida anterior sin decirlo. Con lo segundo una IA puede dar por buena una prueba que no corrió. De paso, a la segunda corta se le dice que espera a la larga, cuando también entra si termina la otra corta (T-443).
 
+## T-472 — Un turno para el usuario, y cuándo probar
+Estado: en curso · Idea: pedido · Frente: Abrir · Fecha: 2027-01-01
+Evaluada el 2027-01-01: grande, del frente Abrir, con cambios en los turnos, el formato de los scripts, la Bandeja y el celular. Va por partes: primero las reglas y las maquetas, que pide ver el usuario antes de construir; después, la construcción.
+Recomendación: aprobar — sabrías cuándo probar sin arruinar una corrida de una hora, y la PC quedaría libre para ti cuando la pidas.
+El usuario pregunta cómo saber cuándo puede correr sus pruebas y scripts sin interrumpir el trabajo, y cómo pedir un turno para él. Hoy los turnos (carpeta, motor, pruebas pesadas) son solo de las IA: el usuario no puede ponerse en la fila, y el botón de un script no dice si es buen momento.
+
+Por qué importa: en un juego, si abre la versión jugable mientras corre una medición o una publicación, esa corrida se descarta o se niega y hay que repetirla (algunas duran cerca de una hora). Al revés, él prueba con la PC al 100 % y juzga mal la fluidez.
+
+Qué tendría que cambiar:
+1. «Quiero probar»: el usuario pide la PC y va primero. Lo que corre termina, no empieza nada pesado de ningún proyecto, y le avisa (también en el celular) cuando está libre, con un tiempo estimado mientras espera. Lo suelta con un botón o al cerrar lo que abrió; si se lo olvida, Iridium le pregunta.
+2. Cada script dice qué necesita: nada (una página, un audio), la PC tranquila, o que nadie use el motor. Una línea nueva en el formato de scripts, que escribe la IA.
+3. El botón del script lo muestra en el momento: «Podés abrirlo ahora» o «Ahora interrumpe una medición, faltan unos 20 min», con «Avisame cuando se pueda» y «Abrir igual».
+4. En la Bandeja, las pruebas que se pueden hacer ya, separadas de las que necesitan la PC libre, para hacer varias seguidas en un mismo turno.
+
+Detener la cola no alcanza: vale para un solo proyecto, lo tiene que pedir por chat y no le avisa a él.
+
+## T-473 — Actualizar Iridium no recrea su acceso directo
+Estado: en curso · Idea: pedido · Frente: Compartir · Fecha: 2027-01-01
+Evaluada el 2027-01-01: chico, del frente Compartir, y puede ir sola. Mirado en el instalador: con Iridium ya puesto y sin su acceso en el escritorio, lo vuelve a crear salvo que se le diga que es una actualización. La novedad para los proyectos con Tauri va incluida: la falla ya les pasa a tres apps.
+Recomendación: aprobar — es un arreglo chico y tu escritorio queda como lo ordenaste.
+Si el usuario guarda el acceso de Iridium en una carpeta del escritorio, puede volver a aparecer suelto cuando la versión nueva se instala con Iridium cerrado. Visto en el código, todavía no ocurrido: `tools/actualizar.ps1` corre el instalador con `/S` sin `--updated`, y `electron-builder.yml` tiene `createDesktopShortcut: always`, que lo recrea si falta. Tendría que pasar `--updated` cuando Iridium ya está instalado. Además, la receta «La app de escritorio se pone al día sola» no cubría Tauri: a tres apps les reaparece el acceso en cada actualización porque falta `/UPDATE`. La receta ya se corrigió; falta decidir si va una novedad del framework para los proyectos con Tauri.
+
 ## T-474 — Quien mide solo no retiene el motor esperando
-Estado: nueva · Idea: pedido · Fecha: 2027-01-01
+Estado: en curso · Idea: pedido · Frente: Frentes · Fecha: 2027-01-01
+Evaluada el 2027-01-01: chico o mediano, del frente Frentes, y puede ir sola. La regla ya existe para la orden que espera sin nada en la mano; falla cuando además pide la carpeta. Falta reproducirlo para confirmar por dónde se escapa.
+Recomendación: aprobar — ya dejó un motor parado 20 minutos con tres encargos esperando.
 Una orden de `correr` con `sola: true` recibió la carpeta y el motor, pero no pudo arrancar porque todavía corrían pruebas pesadas de otro. Se quedó con los dos turnos sin usarlos unos 20 minutos (1/1/2027, de 11:17 a 11:37), con otros tres encargos esperando ese motor desde hacía más de dos horas. Se destrabó cuando el Director retiró el pedido a mano.
 
 Qué tendría que cambiar: que una orden que mide sola reciba la carpeta y el motor recién cuando puede arrancar. Mientras espera a que no corra nada, los demás usan el motor. Para que no quede relegada siempre, cuando le toca por orden no se empiezan otras órdenes pesadas, y arranca apenas termina lo que ya corre.
