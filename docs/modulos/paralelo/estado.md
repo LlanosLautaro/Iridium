@@ -233,6 +233,7 @@
 Los criterios, en «Criterios de T-463». Cómo anda, en `encargos.md` › T-463.
 - **Hecho:** el despertar por espera y por corridas con error, el límite con su plazo de 10 minutos, la acción `seguir` de `encargo` y la corrida del chat sobre una foto de git. La guía del Director suma «La tercera corrida te espera» y «Una corrida tuya».
 - **El evaluador** (`evidencia/T-463.md`): 12 de 12 en la primera vuelta. Vio que con la cola detenida por el Director su corrida corre igual: es a propósito y ahora lo dicen la herramienta y la guía.
+- **Verificado, ya junto con lo último de `dev`:** los tipos, el lint, 204 pruebas de encargos y la tanda entera de `pa16-encargos` (77 de 77). En la primera tanda, con la PC cargada, habían fallado 6: dos pedían cambios en las propias pruebas y las otras cuatro pasaron sin tocarlas.
 - **Para T-440:** Frentes › Ahora no muestra la corrida del chat mientras espera; corriendo, sí.
 ### T-441 — La cola que dirige el Director (2027-01-01, E-189, D-485)
 Los criterios, en «Criterios de T-441». Cómo anda, en `encargos.md` › T-441.
