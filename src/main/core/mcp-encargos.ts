@@ -170,7 +170,10 @@ const ENCARGO = {
             type: 'string',
             description: 'No antes de esa hora de la PC: «22:30», la próxima vez, o «2027-01-02 08:00».',
           },
-          filaLibre: { type: 'boolean', description: 'Con nadie usando ni esperando un turno.' },
+          filaLibre: {
+            type: 'boolean',
+            description: 'Con nadie usando ni esperando un turno de los que necesita este proyecto.',
+          },
           uso: {
             type: 'number',
             description:
@@ -213,7 +216,7 @@ const COLA = {
       },
       encargos: rutas('Al detener o seguir: cuáles, «E-3». Sin ellos, la cola entera.'),
       por: { type: 'string', description: 'Al detener: por qué, corto. El usuario lo lee.' },
-      tope: { type: 'number', description: 'Al cambiar el tope: de 1 a 20. Vale para toda la PC.' },
+      tope: { type: 'number', description: 'Al cambiar el tope: de 1 a 20. Vale para todos los proyectos.' },
       pasos: rutas(
         'Al llenar: el nombre de cada paso, como está en la lista, en el orden en que van a la cola.',
       ),
@@ -321,6 +324,12 @@ const CORRER = {
         description:
           'Cuánto puede tardar, si es más de 20 minutos sin escribir nada o más de una hora y media en total: así no se ' +
           'lo toma por colgado. Sin orden, vale para lo que ya corre.',
+      },
+      sola: {
+        type: 'boolean',
+        description:
+          'Con true, mide tiempo o fluidez: espera a que no corra ninguna otra orden, de ningún proyecto, y no deja ' +
+          'empezar otra mientras corre. Solo para eso: frena a todos.',
       },
       ...AL_PEDIRLA,
       cerrar: {

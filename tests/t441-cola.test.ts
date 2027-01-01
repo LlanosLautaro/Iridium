@@ -227,12 +227,14 @@ describe('el tope de la fila', () => {
     expect(ya).toEqual([{ que: 'abrir', encargo: 'E-5' }])
   })
 
-  it('no cuentan los detenidos ni los de otro proyecto que solo esperan su carpeta', () => {
+  it('no cuentan los detenidos ni los de otro proyecto, salvo que esperen el motor', () => {
     const d = conTres()
     expect(abre(queToca(bien(detenerCola(d, ALFA, ['E-4'], 'x', HOY)), situacion()))).toEqual(['E-5'])
     const otro = structuredClone(d)
-    Object.assign(e(otro, 'E-4'), { proyecto: BETA, pide: { turnos: ['carpeta'], desde: HOY } })
+    Object.assign(e(otro, 'E-4'), { proyecto: BETA, pide: { turnos: ['pruebas'], desde: HOY } })
     expect(abre(queToca(otro, situacion()))).toEqual(['E-5'])
+    Object.assign(e(otro, 'E-4'), { pide: { turnos: ['motor'], desde: HOY } })
+    expect(abre(queToca(otro, situacion()))).toEqual([])
   })
 })
 
@@ -345,9 +347,30 @@ describe('en la fila', () => {
     expect(texto).toContain('A medias en la fila: 2, con un tope de 3')
   })
 
-  it('el que espera detrás de otro proyecto lo cuenta', () => {
+  it('al de otro proyecto lo cuenta en la fila del motor, no en la de las pruebas (D-486)', () => {
     const d = enFila(enFila(cola(borrador('x', { proyecto: BETA }), borrador('a')), 'E-1'), 'E-2', HOY + 1)
-    expect(lugarEnLaFila(d, e(d, 'E-2'))).toMatchObject({ lugar: 2 })
+    expect(lugarEnLaFila(d, e(d, 'E-2'))).toMatchObject({ lugar: 1 })
+    for (const x of d.encargos) if (x.pide) x.pide.turnos = ['motor']
+    expect(lugarEnLaFila(d, e(d, 'E-2'))).toEqual({ lugar: 2, que: 'motor' })
+  })
+
+  it('«con la fila libre» no espera a las pruebas de otro proyecto, salvo que llenen el tope de la PC (D-486)', () => {
+    let d = cola(borrador('a', { condiciones: { filaLibre: true } }), borrador('x', { proyecto: BETA }))
+    d = bien(dejar(d, borrador('y', { proyecto: 'C:\\proyectos\\Gamma' }), HOY))
+    d = programaLanzado(enFila(d, 'E-2'), programa('E-2', 7, BETA), HOY)
+    expect(abre(queToca(d, situacion()))).toContain('E-1')
+    d = programaLanzado(enFila(d, 'E-3'), programa('E-3', 8, 'C:\\proyectos\\Gamma'), HOY)
+    expect(abre(queToca(d, situacion()))).toEqual([])
+  })
+
+  it('una medida detenida no frena a nadie, y al soltarla mide sola', () => {
+    let d = cola(borrador('a'), borrador('x', { proyecto: BETA }))
+    d = enFila(enFila(d, 'E-1'), 'E-2', HOY + 1)
+    const mide = e(d, 'E-1').pide
+    if (mide) mide.sola = true
+    const n = bien(detenerCola(d, ALFA, [], 'x', HOY))
+    expect(lanza(queToca(n, situacion()))).toEqual(['E-2'])
+    expect(lanza(queToca(bien(soltarCola(n, ALFA, [])), situacion()))).toEqual(['E-1'])
   })
 
   it('un archivo de la versión de antes se lee entero, y al abrir se sabe quién está en la fila', () => {

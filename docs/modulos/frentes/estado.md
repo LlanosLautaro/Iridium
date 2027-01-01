@@ -1,7 +1,7 @@
 # Estado del módulo: Frentes
 
 **Tipo:** sección (el Mapa pasa a ser Frentes y el Arranque suma el avance solo; T-112, T-113)
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/compartido/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/tamanos.ts` · `src/compartido/juntar.ts`
 
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión) | este archivo |
 
 ## En qué estamos ahora
+**2027-01-01, T-438 hecha (D-476, E-186):** el primero de la fila recibe la carpeta y las pruebas juntas, y nadie le quita el turno mientras Iridium le prepara la carpeta. También lo conserva hasta 5 minutos si solo falta que el chat del proyecto o su propia IA terminen de responder. Ya está en la versión instalada. Se cerró sin la última tanda, por pedido tuyo: las escenas 2c, 6a y 6b no se repitieron y no se dan por comprobadas (`evidencia/T-438.md`).
+
 **2026-12-31, T-431 hecha (D-469, E-176):** si un encargo copia en cada turno una carpeta pesada que se vuelve a armar, Iridium se lo dice a la IA, que la pasa a lo que se arma y deja de copiarse, también con el encargo trabajando. Cerca del tope, Frentes › Ahora dice qué encargo ocupa más. No te pide ninguna prueba. Llega con la próxima versión.
 
 **2026-12-31, T-429 hecha (D-467, E-174):** un encargo abierto ya no puede llenar la papelera solo: de sus copias quedan siempre la primera y las 2 últimas, y las del medio se borran solo si hace falta lugar. El aviso del freno se repite cada 2 horas y al reabrir Iridium, y llega también al celular. No te pide ninguna prueba. Llega con la próxima versión.
@@ -89,7 +91,8 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [ ] Que un frente pueda esperar a otro, a la vista (T-344, mediano, sola)
 - [x] Que un encargo abierto no llene la papelera solo, y que el aviso llegue (T-429, D-467)
 - [x] Que la papelera no guarde en cada turno lo que se vuelve a armar (T-431, D-469)
-- [ ] Que el primero de la fila no pierda su turno mientras Iridium le prepara la carpeta (T-438, chico, sola)
+- [x] Que el primero de la fila no pierda su turno mientras Iridium le prepara la carpeta (T-438, D-476)
+- [x] Las pruebas pesadas, de a una por proyecto (T-464, chico)
 - [ ] Que las pruebas cortas no esperen detrás de las largas (T-443, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -271,7 +274,14 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 - **Los encargos que ya están abiertos** reciben el aviso en su próximo turno con la versión nueva; nadie los corrige solo.
 - Pruebas: Vitest `t431-pesadas.test.ts`; Playwright `t431-pesadas.spec.ts` y `t407-papelera-sola.spec.ts` al día. Informe del evaluador: `evidencia/T-431.md` (los 7 criterios andan). Después de su mirada, las copias vacías dejaron de contarse en Ahora.
 
+### El primero de la fila no pierde su turno (2026-12-31, T-438, D-476)
+- **Qué pasaba:** mientras Iridium le preparaba la carpeta al primero, otra vuelta de la fila le daba las pruebas a otro, sin decirlo. Lo mismo si en ese momento respondía el chat del proyecto o su propia IA.
+- **Dónde está:** `estorboCorto` y `apartarle` en `core/encargos.ts`; quién lo usa, en `app/encargos.ts`. Si no se le da lo que le tocaba, el registro del día dice por qué.
+- **Cerrado sin la tanda final, por decisión del usuario:** no se repitieron las escenas 2c (el proyecto tiene algo sin guardar), 6a y 6b (la IA del primero sigue respondiendo), ni `pnpm test` entero después de unir con lo de otros encargos.
+- **Si alguien vuelve a mirarlo:** en 2c el que sigue tardó 29 s contra los 20 que pedía el guion, con git bloqueado (`index.lock`); se cree que por el freno que el guion le pone a git, sin confirmar. En 6a y 6b, la IA de mentira da 11 pasos si el encargo nombra «evaluador», y el guion cortaba antes de que terminara.
+- Pruebas: Vitest `pa13-encargos` y `pa16-encargos`; Playwright `t438-primero-de-la-fila.spec.ts`. Informe: `evidencia/T-438.md`.
+
 ## Próximo paso
-Queda en la ruta T-344, que un frente pueda esperar a otro, a la vista.
+Quedan en la ruta T-443, que las pruebas cortas no esperen detrás de las largas, y T-344, que un frente pueda esperar a otro, a la vista.
 T-285 y T-286 hechas (2026-12-19). Se ven con la próxima versión de Iridium: la primera noche, el avance junta la copia que quedó abierta y vuelve a tomar los frentes que chocaban con ella; lo mira el usuario en Q-531. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
 **Leer antes:** `modulos/frentes/estado.md` › La copia que no se juntaba y el aviso de los tamaños; D-368.

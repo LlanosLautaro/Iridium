@@ -11,6 +11,7 @@ Para el chat de un proyecto que trabaja por encargos. Dejar un encargo es la mit
 | Algo chico y acotado | tipos, estilo y las pruebas de lo que toca |
 | Algo que usa toda la app, datos del usuario, lo que no se deshace | además, la suite entera una vez y el evaluador |
 | Una falla que va y viene | repetir esa prueba sola, no la suite entera |
+| Medir tiempo o fluidez | `correr` con `sola: true`: nada corre al lado, tampoco de otro proyecto. Frena a todos: solo lo que mide |
 
 - **Nunca varias corridas completas seguidas en algo urgente.** Si hace falta esa certeza, es otro encargo, después.
 - **Partilo** si junta algo urgente con algo que puede esperar: lo urgente no espera lo otro.
@@ -46,7 +47,7 @@ Es tuya: Iridium la sigue, y vos decís el orden, cuándo y cuándo no.
 - **Ni a la fuerza** se toma un turno ocupado, se pasa a otro que cambia lo mismo y no se puede mezclar, ni se abren más IA que las que el usuario eligió. La respuesta dice por qué no arrancó, y arranca apenas puede.
 - **Detenida,** lo que corre termina y nadie pierde su lugar. Te escriben una vez, cuando ya no corre nada. Soltala apenas termines lo que ibas a hacer: nadie más la suelta, y detenida frena todo el proyecto.
 - **La versión nueva** detiene todos los proyectos. Terminá tu respuesta enseguida: mientras respondés no se reinicia. Al volver la cola sigue sola y te cuentan cómo salió; si no hay una lista o no entra, también.
-- **El tope** empieza en tres encargos a medias en la fila y vale para toda la PC. Lo cambia el usuario. Para saber si puede subir, `frentes_ver` con `registro`: cuánto esperó cada uno por día y cuántas esperas pasaron de una hora.
+- **El tope** empieza en tres encargos a medias en la fila y vale para todos los proyectos, cada uno con los suyos; los que esperan el motor cuentan en todos. Lo cambia el usuario. Para saber si puede subir, `frentes_ver` con `registro`: cuánto esperó cada uno por día y cuántas esperas pasaron de una hora.
 
 ## Lo urgente
 Es urgente lo que rompe el uso o frena a los demás. Lo que arregla la fila no espera en la fila: va primero (a la fuerza, si no empezó), con la comprobación mínima de la tabla, y lo que falte comprobar queda escrito y se hace después.

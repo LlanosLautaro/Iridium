@@ -396,6 +396,7 @@
 | D-483 | 2026-12-31 | Orden | 10 (Q-603) | Cada encargo prueba lo que tocó; la suite completa corre cada 5 | vigente |
 | D-484 | 2027-01-01 | En paralelo | T-463 | El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar | vigente |
 | D-485 | 2027-01-01 | En paralelo | T-441 | La cola del Director: qué salta «empezar ya», qué frena detenerla y cómo entra una versión pedida | vigente |
+| D-486 | 2027-01-01 | Frentes | T-443 | Las pruebas pesadas van de a una por proyecto, hasta dos proyectos a la vez | vigente |
 
 ---
 
@@ -8675,3 +8676,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** «A la vez» protege el uso que eligió el usuario, y mezclar lo que no se puede mezclar pierde trabajo: la prisa no alcanza para saltarlos. Una cola detenida sin avisar repetiría el problema que se quería arreglar.
 
 **Consecuencias:** Precisa D-468 para la versión pedida. Si cambia, revisar `trabaDeLaCola`, `trabaPorTope` y `detenerCola` en `core/encargos.ts`, `pedir` en `app/entrada-version.ts` y `referencias/director.md` del framework. Con el registro de la fila se decide si el tope sube.
+## D-486 — Las pruebas pesadas van de a una por proyecto, hasta dos proyectos a la vez
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** Frentes
+- **Hito o paso:** T-464
+- **Estado:** vigente
+
+**Contexto:** Las pruebas pesadas eran una sola en toda la PC: los encargos de un proyecto esperaban las de otro. El usuario lo propuso el 2027-01-01: «las pruebas pesadas, puede que cada proyecto pueda hacer una a la vez o algo así», y pidió implementarlo si había solución. Antes, dos a la vez hacían fallar pruebas por tiempo; desde T-442 la suite de Iridium aguanta otra al lado, y el motor de un juego ya corría junto con ella. La PC tiene 8 núcleos y 32 GB.
+
+**Opciones consideradas:**
+1. Seguir con una en toda la PC: no compiten, pero un proyecto frena al otro
+2. Una por proyecto, con un tope de dos a la vez y las medidas solas (elegida): los proyectos dejan de frenarse y la PC no se carga sin límite
+3. Dos del mismo proyecto a la vez: acorta más la fila, pero se probaron fallas por tiempo y las cortas aparte ya van en E-194
+
+**Decisión:** El turno de pruebas es uno por proyecto, y como mucho dos proyectos lo usan a la vez. Una orden que mide tiempo se pide con `sola` (así va `pnpm velocidad`): espera a que no corra ninguna otra, del motor o de pruebas, y no deja empezar otra mientras corre. El motor del juego sigue siendo uno en toda la PC.
+
+**Motivo:** Lo que frena a un proyecto casi nunca tiene que ver con el otro, y la medición de T-442 mostró que una suite al lado la hace más lenta pero no la hace fallar.
+
+**Consecuencias:** Con dos a la vez cada corrida tarda más: la suite de Iridium, unos 385 s en lugar de 250. Si vuelven las fallas por tiempo o falta memoria, bajar `PRUEBAS_A_LA_VEZ` a 1. El lugar aparte para las cortas (E-194) se construye encima. Cubre T-434.

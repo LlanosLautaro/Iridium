@@ -748,6 +748,68 @@ describe('cancelar', () => {
   })
 })
 
+describe('las pruebas, de a una por proyecto (T-464)', () => {
+  const GAMA = 'D:\\Proyectos\\Gama'
+  const tres = () =>
+    arrancar(
+      cola(
+        borrador('a'),
+        borrador('b'),
+        borrador('x', { proyecto: BETA }),
+        borrador('y', { proyecto: BETA }),
+        borrador('z', { proyecto: GAMA }),
+      ),
+      'E-1',
+      'E-2',
+      'E-3',
+      'E-4',
+      'E-5',
+    )
+  const DE: Record<string, string> = { 'E-3': BETA, 'E-4': BETA, 'E-5': GAMA }
+  const quien = (id: string) => de(id, DE[id] ?? ALFA)
+  const pide = (d: DatosEncargos, id: string, t: number, sola = false) =>
+    bien(pedir(d, quien(id), ['pruebas'], t, `${id}.bat`, undefined, sola))
+  const corre = (d: DatosEncargos, id: string, pid: number, turno: 'motor' | 'pruebas' = 'pruebas') =>
+    programaLanzado(d, { ...programa(id, turno, pid, DE[id] ?? ALFA), orden: `${id}.bat` }, pid)
+  const lanza = (d: DatosEncargos) =>
+    queToca(d, situacion()).flatMap((p) => (p.que === 'lanzar' ? [p.quien.encargo] : []))
+
+  it('dos proyectos corren a la vez, dos frentes del mismo no, y un tercer proyecto espera', () => {
+    let d = pide(pide(pide(pide(tres(), 'E-1', 20), 'E-2', 21), 'E-3', 22), 'E-5', 23)
+    expect(lanza(d)).toEqual(['E-1', 'E-3'])
+    d = corre(corre(d, 'E-1', 100), 'E-3', 101)
+    expect(d.turnos.map((t) => t.proyecto)).toEqual([ALFA, BETA])
+    expect(lanza(d)).toEqual([])
+    expect(queEspera(d, 'E-2', situacion())).toBe('Espera las pruebas: las tiene «Lo de a»')
+    expect(queEspera(d, 'E-5', situacion())).toContain('Espera las pruebas')
+    expect(leerEncargos(escribirEncargos(d))).toEqual(d)
+    // Termina la de Beta: sigue Gama, no el segundo de Alfa.
+    expect(lanza(programaTermino(d, { pid: 101, nacio: 5 }, 0, true, 200))).toEqual(['E-5'])
+  })
+
+  it('una medida espera a lo que corre, y mientras espera o corre nadie empieza otra', () => {
+    let d = corre(pide(tres(), 'E-1', 20), 'E-1', 100)
+    d = pide(pide(d, 'E-3', 21, true), 'E-5', 22)
+    expect(lanza(d)).toEqual([])
+    expect(queEspera(d, 'E-3', situacion())).toContain('mide sin nada al lado')
+    expect(queEspera(d, 'E-5', situacion())).toContain('va a medir')
+    expect(leerEncargos(escribirEncargos(d))).toEqual(d)
+    d = programaTermino(d, { pid: 100, nacio: 5 }, 0, true, 200)
+    expect(lanza(d)).toEqual(['E-3'])
+    d = corre(d, 'E-3', 101)
+    expect(d.programas.at(-1)?.sola).toBe(true)
+    expect(lanza(d)).toEqual([])
+    expect(lanza(programaTermino(d, { pid: 101, nacio: 5 }, 0, true, 300))).toEqual(['E-5'])
+  })
+
+  it('una medida que espera al motor no frena a los demás', () => {
+    let d = conCarpeta(tres(), quien('E-1'), true)
+    d = corre(d, 'E-1', 100, 'motor')
+    d = pide(pide(d, 'E-3', 21, true), 'E-5', 22)
+    expect(lanza(d)).toEqual(['E-5'])
+  })
+})
+
 describe('el Director conduce los que están en marcha (T-463)', () => {
   const lanza = (pasos: Paso[]) => pasos.flatMap((p) => (p.que === 'lanzar' ? [p.quien.encargo] : []))
   const conPruebas = (d: DatosEncargos, id: string, t: number, proyecto = ALFA) =>
@@ -766,7 +828,7 @@ describe('el Director conduce los que están en marcha (T-463)', () => {
     expect(lanza(queToca(bien(ordenarFila(d, ALFA, ['E-3'])), situacion()))).toEqual(['E-3'])
     // Beta llegó primero: que Alfa ordene lo suyo no lo mueve.
     const beta = conPruebas(d, 'E-2', 5, BETA)
-    expect(lanza(queToca(bien(ordenarFila(beta, ALFA, ['E-3'])), situacion()))).toEqual(['E-2'])
+    expect(lanza(queToca(bien(ordenarFila(beta, ALFA, ['E-3'])), situacion()))).toEqual(['E-2', 'E-3'])
   })
 
   it('ordena cuál arranca primero; lo que abrió el usuario sigue adelante, y otro orden reemplaza al de antes', () => {
@@ -966,7 +1028,7 @@ describe('al azar', () => {
         else if (p.que === 'cerrar-copia') d = copiaCerrada(d, p.copia)
       }
       const revisar = () => {
-        const claves = d.turnos.map((t) => (t.que === 'carpeta' ? `carpeta ${t.proyecto}` : t.que))
+        const claves = d.turnos.map((t) => (t.que === 'motor' ? t.que : `${t.que} ${t.proyecto}`))
         expect(new Set(claves).size, `semilla ${semilla}`).toBe(claves.length)
         expect(leerEncargos(escribirEncargos(d)), `semilla ${semilla}`).toEqual(d)
       }

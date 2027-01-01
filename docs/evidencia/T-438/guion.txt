@@ -1,0 +1,397 @@
+// Evaluación de T-438 con la app de verdad. Uso: node tools/salida/t438.mjs [escenas]
+import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, dirname } from 'node:path'
+import { _electron as electron } from '@playwright/test'
+
+const FOTOS = join(process.cwd(), 'docs/evidencia/T-438')
+mkdirSync(FOTOS, { recursive: true })
+const t0 = Date.now()
+const di = (...x) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...x)
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
+const abiertas = new Set()
+const matar = (pid) => spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true })
+const TOPE = setTimeout(() => {
+  console.error('TOPE de tiempo: corto')
+  for (const a of abiertas) matar(a.pid)
+  process.exit(3)
+}, 75 * 60_000)
+
+const ficha = JSON.stringify({ version: 1, descripcion: 'Un proyecto', estado: 'en-desarrollo', etiquetas: [], icono: null, archivado: false, reemplazadoPor: null })
+const FRENTES = ['armas', 'sonido', 'mapa', 'musica']
+const mayus = (s) => s[0].toUpperCase() + s.slice(1)
+const ESTADO = `# Estado del proyecto\n\n## Hito actual\n10 — Operación — en curso\n\n## Módulos\n| Frente | Tipo | Paso | Estado |\n|---|---|---|---|\n${FRENTES.map((f) => `| ${mayus(f)} (\`modulos/${f}/estado.md\`) | sección | 7. Construcción | en curso |`).join('\n')}\n\n## Preguntas abiertas\n(ninguna)\n\n## Próximo paso\nSeguir.\n`
+const corta = (n, ms) =>
+  `require('node:fs').writeFileSync('corrio.log', JSON.stringify({ en: process.cwd(), conLoSuyo: require('node:fs').existsSync('src/armas/nuevo.txt') })); setTimeout(() => console.log('${n}'), ${ms})`
+const larga = (f) => `const { existsSync } = require('node:fs'); setInterval(() => existsSync('${f}') && process.exit(0), 100); setTimeout(() => process.exit(1), 1200000)`
+const GUIONES = { 'larga.cjs': larga('suelta.txt'), 'uno.cjs': corta('uno', 5000), 'dos.cjs': corta('dos', 5000), 'tres.cjs': corta('tres', 5000), 'datos.txt': 'base\n' }
+
+const resultados = []
+class Falla extends Error {}
+const ver = (ok, que) => {
+  di(ok ? '  OK   ' : '  FALLA', que)
+  resultados.push([ok, que])
+}
+
+async function escena(nombre, pasoMs, fn) {
+  di(`=== ${nombre}`)
+  const raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
+  const datos = await mkdtemp(join(tmpdir(), 'iridium-e2e-datos-'))
+  const control = await mkdtemp(join(tmpdir(), 'iridium-e2e-control-'))
+  const alfa = join(raiz, 'Alfa')
+  const git = (en, ...args) => execFileSync('git', args, { cwd: en, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }).trim()
+  const poner = (en, o) => { for (const [r, t] of Object.entries(o)) { mkdirSync(dirname(join(en, r)), { recursive: true }); writeFileSync(join(en, r), t) } }
+  poner(alfa, { '.proyecto.json': ficha, 'docs/README.md': '# Docs\n\n**Framework:** 2099-01-01\n', 'docs/estado.md': ESTADO, 'docs/trabajo.md': '# Trabajo\n', 'docs/10-operacion.md': '# Operación\n', ...GUIONES, '.gitignore': 'suelta.txt\ncorrio.log\n' })
+  for (const f of FRENTES) poner(alfa, { [`docs/modulos/${f}/estado.md`]: `# Estado del módulo: ${mayus(f)}\n\n## Ruta\n- [ ] Lo que sigue (chico, sola)\n` })
+  git(alfa, 'init', '-b', 'dev')
+  git(alfa, 'config', 'user.email', 'prueba@ejemplo.com')
+  git(alfa, 'config', 'user.name', 'Prueba')
+  git(alfa, 'add', '-A')
+  git(alfa, 'commit', '-m', 'primero')
+  // Ganchos que alargan la preparación: `antes` (mirar la copia de armas, todavía sin anotar) y `dando` (juntar en Alfa).
+  const c = control.replaceAll('\\', '/')
+  const espera = (cual, donde) => `#!/bin/sh\ncase "$PWD" in *"/${donde}") n=0; [ -f "${c}/${cual}" ] && echo x >> "${c}/llego-${cual}"; while [ -f "${c}/${cual}" ] && [ $n -lt 500 ]; do sleep 0.2; n=$((n+1)); done;; esac\n`
+  writeFileSync(join(control, 'monitor.sh'), espera('antes', 'armas') + 'exit 1\n')
+  writeFileSync(join(alfa, '.git/hooks/post-merge'), espera('dando', 'Alfa') + 'exit 0\n')
+  git(alfa, 'config', 'core.fsmonitor', `${c}/monitor.sh`)
+  poner(datos, { 'config.json': JSON.stringify({ version: 1, raiz, mascota: { de: 'iridium', id: 'brote' }, avanceSolo: { prendido: false, horario: null, minutosSinUsar: 10, libre: 0, semana: 100, tamanos: ['chico', 'mediano', 'grande'], aLaVez: 4 } }) })
+
+  const S = { alfa, datos, git, poner, app: null, win: null }
+  const suyas = []
+  S.abrir = async () => {
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('IRIDIUM_') && k !== 'ELECTRON_RUN_AS_NODE'))
+    Object.assign(env, { IRIDIUM_DATOS: datos, IRIDIUM_MOTOR: 'falso', IRIDIUM_OCULTA: '1', IRIDIUM_NAVEGADOR: 'falso', IRIDIUM_ACTUALIZAR_SOLO: 'no', IRIDIUM_PADRE: String(process.pid), IRIDIUM_REVISION: 'no', IRIDIUM_FALSO_PERIODO: 'cerrado', IRIDIUM_FALSO_PASO_MS: String(pasoMs) })
+    const app = await electron.launch({ args: ['.'], env, timeout: 60_000 })
+    const x = { app, pid: app.process().pid }
+    abiertas.add(x); suyas.push(x)
+    S.app = app; S.pid = x.pid
+    S.win = await app.firstWindow({ timeout: 60_000 })
+    await S.win.setViewportSize({ width: 1440, height: 900 })
+    di('app abierta')
+  }
+  const cerrarUna = async (x) => {
+    if (!abiertas.has(x)) return
+    const w = x.app.windows()[0]
+    await Promise.race([(async () => { await w?.evaluate(() => void window.iridium.cerrarIgual()).catch(() => {}); await x.app.close().catch(() => {}) })(), dormir(8000)])
+    let vive = true
+    try { process.kill(x.pid, 0) } catch { vive = false }
+    if (vive) matar(x.pid)
+    abiertas.delete(x)
+  }
+  S.cerrarBien = () => cerrarUna(suyas.at(-1))
+  S.cortar = async () => { const x = suyas.at(-1); matar(x.pid); abiertas.delete(x); await dormir(1500) }
+  S.guardado = () => { for (let i = 0; ; i++) try { return JSON.parse(readFileSync(join(datos, 'encargos.json'), 'utf8')) } catch (e) { if (i > 20) throw e } }
+  S.ordenes = () => S.guardado().programas.map((p) => p.orden.replace('node ', '').replace('.cjs', ''))
+  S.hasta = async (que, f, ms) => {
+    const d = Date.now()
+    for (;;) {
+      let v; try { v = await f() } catch {}
+      if (v) return Date.now() - d
+      if (Date.now() - d > ms) throw new Falla(`no pasó en ${ms / 1000}s: ${que}`)
+      await dormir(100)
+    }
+  }
+  S.usar = async (carpeta, name, args = {}) => {
+    const k = await S.app.evaluate((_e, r) => globalThis.conexionIridium?.(r), carpeta)
+    const r = await fetch(k.url, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: `Bearer ${k.llave}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) })
+    return (await r.json()).result?.content?.[0]?.text ?? ''
+  }
+  S.correr = (copia, orden, mas = {}) => S.usar(copia, 'correr', { orden: `node ${orden}.cjs`, con: 'pruebas', ...mas })
+  S.prender = async () => {
+    const t = S.win.locator('.tarjeta', { hasText: 'Alfa' })
+    await t.waitFor({ timeout: 30_000 })
+    await t.click({ button: 'right' })
+    await S.win.getByRole('menuitemcheckbox', { name: 'Trabaja por encargos (en prueba)' }).click()
+    await S.win.getByText(/Alfa trabaja por encargos/).waitFor({ timeout: 15_000 })
+  }
+  let n = 0
+  S.ids = {}
+  S.dejar = async (f, lento = false) => {
+    const id = `E-${++n}`; S.ids[f] = id
+    const r = await S.usar(alfa, 'encargo', { frente: f, titulo: `Lo de ${f}`, lograr: lento ? 'Que ande, a paso lento' : 'Que ande', comprobar: 'Abrirlo', cambia: [`src/${f}`], tamano: 'chico' })
+    if (!r.includes('Quedó')) di('encargo respondió:', r)
+    let copia
+    await S.hasta(`copia de ${f}`, () => (copia = S.guardado().encargos.find((e) => e.id === id)?.estado === 'trabajando' && S.guardado().encargos.find((e) => e.id === id)?.copia), 60_000)
+    di(`${id} ${f} trabaja en su copia`)
+    return copia
+  }
+  S.commitear = (copia, o, m = 'lo suyo') => { poner(copia, o); git(copia, 'add', '-A'); git(copia, 'commit', '-m', m) }
+  S.retener = (cual) => writeFileSync(join(control, cual), '')
+  S.soltar = (cual) => rmSync(join(control, cual), { force: true })
+  S.llego = (cual) => S.hasta(`preparación retenida en «${cual}»`, () => existsSync(join(control, `llego-${cual}`)), 60_000)
+  S.libera = (copia) => { writeFileSync(join(copia, 'suelta.txt'), ''); di('se liberan las pruebas') }
+  S.verFrentes = async () => {
+    await S.win.locator('.tarjeta', { hasText: 'Alfa' }).click().catch(() => {})
+    await S.win.getByRole('button', { name: 'Frentes', exact: false }).first().click()
+    await S.win.getByRole('region', { name: 'Ahora' }).waitFor({ timeout: 15_000 })
+  }
+  S.foto = async (nombre) => {
+    const r = S.win.getByRole('region', { name: 'Ahora' })
+    await dormir(700)
+    await r.screenshot({ path: join(FOTOS, `${nombre}.png`), timeout: 10_000 }).catch((e) => di('sin foto', nombre, e.message.split('\n')[0]))
+    di(`foto ${nombre}:`, (await r.innerText({ timeout: 3000 }).catch(() => '')).replace(/\s+/g, ' ').slice(0, 700))
+  }
+  S.ventana = (nombre) => S.win.screenshot({ path: join(FOTOS, `${nombre}.png`), timeout: 15_000 }).catch((e) => di('sin foto', nombre, e.message.split('\n')[0]))
+  S.responde = async (ruta) => (await S.win.evaluate((r) => window.iridium.abrirConversacion(r), ruta)).ficha?.estado === 'trabajando'
+  S.turnos = () => S.guardado().turnos.map((t) => `${t.que}:${t.encargo}:${t.paso}`)
+  S.libres = async (ms = 60_000) => { const t = await S.hasta('todos los turnos libres', () => S.guardado().turnos.length === 0, ms).catch(() => null); ver(t !== null, `ningún turno queda tomado (${t === null ? JSON.stringify(S.turnos()) : 'libres'})`) }
+  S.corre = (o) => S.guardado().programas.find((p) => p.orden === `node ${o}.cjs`)
+  S.pideAun = (f) => S.guardado().encargos.find((e) => e.id === S.ids[f])?.pide
+  S.chatTrabaja = async () => (await S.win.evaluate((r) => window.iridium.abrirConversacion(r), alfa)).ficha?.estado === 'trabajando'
+  S.chat = async (texto) => {
+    await S.win.locator('.tarjeta', { hasText: 'Alfa' }).click().catch(() => {})
+    const campo = S.win.getByRole('textbox', { name: 'Mensaje para la IA' }).first()
+    await campo.fill(texto); await campo.press('Enter')
+    await S.hasta('el chat trabaja', S.chatTrabaja, 15_000)
+    di('el chat está respondiendo')
+  }
+  try {
+    await S.abrir()
+    await fn(S)
+  } catch (e) {
+    ver(false, `${nombre}: ${e instanceof Falla ? e.message : e.stack}`)
+    await S.win?.screenshot({ path: join('tools/salida', `falla-${nombre.split(' ')[0]}.png`) }).catch(() => {})
+  } finally {
+    try { const g = S.guardado(); di('programas:', JSON.stringify(g.programas.map((p) => ({ o: p.orden, e: p.encargo, empezo: p.empezo ?? p.desde, termino: p.termino, codigo: p.codigo })))); di('turnos:', JSON.stringify(g.turnos)); for (const e of g.encargos) { writeFileSync(join(e.copia ?? control, 'suelta.txt'), '') } } catch {}
+    for (const cual of ['antes', 'dando']) S.soltar(cual)
+    try { for (const f of readdirSync(join(datos, 'registros'))) di('registro', f, '\n' + readFileSync(join(datos, 'registros', f), 'utf8').split('\n').filter((l) => /E-\d|encargo|carpeta|prueba/i.test(l)).slice(-40).join('\n')) } catch {}
+    await dormir(500)
+    for (const x of suyas) await cerrarUna(x)
+    for (const d of [raiz, datos, control]) await rm(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }).catch((e) => di('no se borró', d, e.message))
+    di('app cerrada')
+  }
+}
+
+/** Sonido corre algo largo; armas (con algo suyo guardado en git) pide carpeta y pruebas; mapa, solo pruebas. */
+async function armarFila(S, { mapa = true, preparar, lento = false } = {}) {
+  await S.prender()
+  const sonido = await S.dejar('sonido')
+  void S.correr(sonido, 'larga').catch(() => {})
+  await S.hasta('larga corre', () => S.ordenes().includes('larga'), 40_000)
+  const armas = await S.dejar('armas', lento)
+  S.commitear(armas, { 'src/armas/nuevo.txt': 'armas', 'datos.txt': 'base de armas\n' })
+  await preparar?.(armas)
+  di('armas pide carpeta+pruebas →', await S.correr(armas, 'uno', { carpeta: true }))
+  let m = null
+  if (mapa) { m = await S.dejar('mapa'); di('mapa pide pruebas →', await S.correr(m, 'dos')) }
+  await S.verFrentes()
+  return { sonido, armas, mapa: m }
+}
+
+const escenas = {
+  1: ['1 el primero recibe las dos', 1500, async (S) => {
+    const { sonido } = await armarFila(S, { mapa: false })
+    const mapa = await S.dejar('mapa', true)
+    const musica = await S.dejar('musica', true)
+    await S.foto('1-esperan')
+    S.retener('antes'); S.retener('dando')
+    S.libera(sonido)
+    await S.llego('antes')
+    di('preparando, todavía sin anotar; turnos', JSON.stringify(S.turnos()))
+    const r = await S.correr(mapa, 'dos')
+    di('mapa pide pruebas mientras se prepara →', r)
+    for (let i = 0; i < 8; i++) { await S.usar(S.alfa, 'frentes_ver'); await dormir(500) }
+    ver(S.ordenes().join() === 'larga' && /Todavía no.*Lo de armas/.test(r), `mientras se prepara (sin anotar), a mapa no se las da: ${S.ordenes()}`)
+    await S.foto('1-preparando')
+    S.soltar('antes')
+    await S.llego('dando')
+    di('preparando, ya anotado; turnos', JSON.stringify(S.turnos()))
+    di('musica pide pruebas →', await S.correr(musica, 'tres'))
+    for (let i = 0; i < 6; i++) { await S.usar(S.alfa, 'frentes_ver'); await dormir(300) }
+    ver(S.ordenes().join() === 'larga', `mientras se junta, tampoco a otro: ${S.ordenes()}`)
+    S.soltar('dando')
+    await S.hasta('uno corre', () => S.ordenes().includes('uno'), 60_000)
+    di('turnos con uno en marcha', JSON.stringify(S.turnos()))
+    ver(['carpeta', 'pruebas'].every((q) => S.guardado().turnos.some((t) => t.que === q && t.encargo === S.ids.armas)), 'armas tiene la carpeta y las pruebas a la vez')
+    await S.foto('1-corre-el-primero')
+    await S.hasta('los tres terminaron', () => ['uno', 'dos', 'tres'].every((o) => S.corre(o)?.termino), 90_000)
+    ver(S.ordenes().join() === 'larga,uno,dos,tres', `orden: ${S.ordenes()}`)
+    ver(['uno', 'dos', 'tres'].every((o) => S.corre(o).codigo === 0), 'los tres terminaron bien')
+    const l = JSON.parse(readFileSync(join(S.alfa, 'corrio.log'), 'utf8'))
+    ver(l.conLoSuyo && /Alfa$/.test(l.en), `uno corrió en la carpeta del proyecto con lo suyo: ${JSON.stringify(l)}`)
+    await S.libres()
+  }],
+  2: ['2a copia con cambios sin guardar', 1500, (S) => sinCarpeta(S, '2a-copia-sin-guardar', (armas) => S.poner(armas, { 'src/armas/suelto.txt': 'x' }))],
+  3: ['2b el proyecto cambió por otro lado', 1500, (S) => sinCarpeta(S, '2b-proyecto-cambio', () => S.commitear(S.alfa, { 'src/otro/codigo.js': '1' }, 'de otro'))],
+  4: ['2c el proyecto tiene algo sin guardar', 1500, (S) => sinCarpeta(S, '2c-proyecto-sin-guardar', () => S.poner(S.alfa, { 'datos.txt': 'a mano, sin guardar\n' }), true)],
+  5: ['3a se cierra mientras prepara, sin anotar', 1500, (S) => conCierre(S, 'antes', 'cerrarBien', '3a')],
+  6: ['3b se corta mientras prepara, ya anotado', 1500, (S) => conCierre(S, 'dando', 'cortar', '3b')],
+  7: ['4 el chat responde', 2000, async (S) => {
+    const { sonido } = await armarFila(S)
+    const musica = await S.dejar('musica')
+    await S.chat('Responde lento, por favor')
+    await dormir(1500)
+    await S.verFrentes()
+    S.libera(sonido)
+    const desde = Date.now()
+    await S.hasta('larga terminó', () => S.corre('larga')?.termino, 20_000)
+    di('musica pide pruebas con el chat respondiendo →', await S.correr(musica, 'tres'))
+    const responde = S.chatTrabaja
+    let foto = false, fin = null
+    while (Date.now() - desde < 150_000) {
+      if (!(await responde())) { fin = Date.now(); break }
+      if (S.ordenes().length > 1) break
+      if (!foto && Date.now() - desde > 12_000) { foto = true; await S.foto('4-chat-responde'); await S.ventana('4-chat-responde-ventana'); di('turnos', JSON.stringify(S.turnos())) }
+      await dormir(150)
+    }
+    ver(fin !== null && S.ordenes().length <= 2, `mientras el chat respondió (${Math.round(((fin ?? Date.now()) - desde) / 1000)}s) no corrió nadie: ${S.ordenes()}`)
+    await S.hasta('uno corre', () => S.ordenes().includes('uno'), 90_000)
+    di(`uno arrancó ${((Date.now() - (fin ?? desde)) / 1000).toFixed(1)}s después de terminar el chat`)
+    ver(S.ordenes()[1] === 'uno', `el primero conservó su lugar: ${S.ordenes()}`)
+    await S.foto('4-corre-el-primero')
+    await S.hasta('todos', () => ['uno', 'dos', 'tres'].every((o) => S.corre(o)?.termino), 90_000)
+    ver(S.ordenes().join() === 'larga,uno,dos,tres', `orden: ${S.ordenes()}`)
+    await S.libres()
+  }],
+  8: ['5 el chat pasa el tope', 12000, async (S) => {
+    const { sonido } = await armarFila(S)
+    await S.chat('Responde lento, por favor')
+    await dormir(1500)
+    await S.verFrentes()
+    S.libera(sonido)
+    const desde = Date.now()
+    await S.hasta('larga terminó', () => S.corre('larga')?.termino, 20_000)
+    let ult = 0
+    await S.hasta('dos corre', async () => { if (Date.now() - ult > 30_000) { ult = Date.now(); di('siguen:', S.ordenes().join(), JSON.stringify(S.turnos())) } return S.ordenes().length > 1 }, 460_000)
+    const s = (Date.now() - desde) / 1000
+    const terminado = !(await S.chatTrabaja())
+    ver(S.ordenes()[1] === 'dos' && !terminado, `con el chat todavía respondiendo (${!terminado}), corre el que sigue a los ${s.toFixed(0)}s: ${S.ordenes()}`)
+    ver(s >= 285 && s <= 360, `pasó cerca de los 5 minutos: ${s.toFixed(0)}s`)
+    await S.foto('5-pasado-el-tope')
+    await S.ventana('5-pasado-el-tope-ventana')
+    await S.hasta('uno corre al terminar el chat', () => S.corre('uno')?.termino, 420_000)
+    ver(true, `el primero también corrió después: ${S.ordenes()}`)
+    await S.libres()
+  }],
+  9: ['7 esperar algo largo no frena', 4000, async (S) => {
+    await S.prender()
+    const sonido = await S.dejar('sonido')
+    void S.correr(sonido, 'larga').catch(() => {})
+    await S.hasta('larga corre', () => S.ordenes().includes('larga'), 40_000)
+    const musica = await S.dejar('musica', true)
+    const r0 = await S.usar(musica, 'turno', { accion: 'pedir' })
+    di('musica pide la carpeta →', r0)
+    ver(S.guardado().turnos.some((t) => t.que === 'carpeta' && t.encargo === S.ids.musica), 'musica tiene la carpeta')
+    const armas = await S.dejar('armas')
+    di('armas pide las dos →', await S.correr(armas, 'uno', { carpeta: true }))
+    const mapa = await S.dejar('mapa')
+    di('mapa pide pruebas →', await S.correr(mapa, 'dos'))
+    await S.verFrentes()
+    await S.foto('7-esperan')
+    di('turnos', JSON.stringify(S.turnos()))
+    const tiene = S.guardado().turnos.some((t) => t.que === 'carpeta' && t.encargo === S.ids.musica)
+    S.libera(sonido)
+    const t = await S.hasta('dos corre', () => S.ordenes().length > 1, 60_000)
+    const sigue = S.guardado().turnos.some((x) => x.que === 'carpeta' && x.encargo === S.ids.musica)
+    ver(tiene && sigue && S.ordenes()[1] === 'dos', `con la carpeta en manos de musica (${sigue}), corre mapa a los ${(t / 1000).toFixed(1)}s: ${S.ordenes()}`)
+    await S.foto('7-corre-el-que-no-la-necesita')
+    di('musica suelta →', await S.usar(musica, 'turno', { accion: 'soltar' }))
+    await S.hasta('uno corre', () => S.corre('uno')?.termino, 90_000)
+    ver(true, `armas corrió al soltarse la carpeta: ${S.ordenes()}`)
+    await S.libres()
+  }],
+  10: ['6a la IA del primero responde', 1500, async (S) => {
+    const { sonido, armas } = await armarFila(S, { lento: true })
+    const musica = await S.dejar('musica')
+    ver(await S.responde(armas), 'la IA de armas todavía responde al liberarse las pruebas')
+    S.libera(sonido)
+    await S.hasta('larga terminó', () => S.corre('larga')?.termino, 30_000)
+    const desde = Date.now()
+    di('musica pide pruebas mientras tanto →', await S.correr(musica, 'tres'))
+    let foto = false, fin = null
+    while (Date.now() - desde < 200_000) {
+      if (!(await S.responde(armas))) { fin = Date.now(); break }
+      if (S.ordenes().length > 1) break
+      if (!foto && Date.now() - desde > 8_000) { foto = true; await S.foto('6-su-ia-responde'); await S.ventana('6-su-ia-responde-ventana'); di('turnos', JSON.stringify(S.turnos())) }
+      await dormir(150)
+    }
+    const quienes = S.ordenes()
+    ver(fin !== null && foto && (quienes.length === 1 || quienes[1] === 'uno'), `mientras su IA respondió (${Math.round(((fin ?? Date.now()) - desde) / 1000)}s desde que se liberaron) no corrió nadie: ${quienes}`)
+    await S.hasta('uno corre', () => S.ordenes().includes('uno'), 90_000)
+    const s = (Date.now() - (fin ?? desde)) / 1000
+    ver(S.ordenes()[1] === 'uno' && s < 20, `el primero las recibió ${s.toFixed(1)}s después de terminar de responder: ${S.ordenes()} (chat respondiendo: ${await S.chatTrabaja()})`)
+    await S.foto('6-corre-el-primero')
+    await S.hasta('todos', () => ['uno', 'dos', 'tres'].every((o) => S.corre(o)?.termino), 120_000)
+    ver(S.ordenes().join() === 'larga,uno,dos,tres', `orden: ${S.ordenes()}`)
+    await S.libres()
+  }],
+  11: ['6b la IA del primero pasa el tope', 4000, async (S) => {
+    const { sonido, armas } = await armarFila(S, { lento: true })
+    ver(await S.responde(armas), 'la IA de armas todavía responde al liberarse las pruebas')
+    S.libera(sonido)
+    await S.hasta('larga terminó', () => S.corre('larga')?.termino, 30_000)
+    const desde = Date.now()
+    let ult = 0
+    await S.hasta('corre otro', async () => { if (Date.now() - ult > 30_000) { ult = Date.now(); di('siguen:', S.ordenes().join(), JSON.stringify(S.turnos()), 'armas responde:', await S.responde(armas), 'chat:', await S.chatTrabaja()) } return S.ordenes().length > 1 }, 460_000)
+    const s = (Date.now() - desde) / 1000
+    const sigue = await S.responde(armas)
+    ver(S.ordenes()[1] === 'dos' && sigue, `con la IA de armas todavía respondiendo (${sigue}), corre el que sigue a los ${s.toFixed(0)}s: ${S.ordenes()}`)
+    ver(s >= 285 && s <= 360, `pasó cerca de los 5 minutos: ${s.toFixed(0)}s`)
+    await S.foto('6-pasado-el-tope')
+    await S.ventana('6-pasado-el-tope-ventana')
+    await S.hasta('uno corre al terminar su IA', () => S.corre('uno')?.termino, 420_000)
+    ver(true, `el primero también corrió después: ${S.ordenes()}`)
+    await S.libres()
+  }],
+}
+
+async function sinCarpeta(S, foto, estropear, vuelve = false) {
+  const { sonido, armas } = await armarFila(S)
+  await estropear(armas)
+  S.retener('antes')
+  S.libera(sonido)
+  await S.llego('antes')
+  await dormir(1500)
+  await S.usar(S.alfa, 'frentes_ver')
+  ver(S.ordenes().join() === 'larga', `mientras se prepara, nadie más corre: ${S.ordenes()}`)
+  S.soltar('antes')
+  const t = await S.hasta('dos corre', () => S.ordenes().includes('dos'), 90_000)
+  ver(S.ordenes().join() === 'larga,dos' && t < 20_000, `el que sigue corrió ${(t / 1000).toFixed(1)}s después de seguir la preparación: ${S.ordenes()}`)
+  di('turnos', JSON.stringify(S.turnos()))
+  ver(!S.guardado().turnos.some((x) => x.encargo === S.ids.armas), 'armas no se quedó con ningún turno')
+  await S.foto(foto)
+  await S.hasta('dos terminó', () => S.corre('dos')?.termino, 40_000)
+  await S.libres()
+  if (vuelve) {
+    ver(!!S.pideAun('armas'), 'armas sigue en la fila')
+    S.git(S.alfa, 'checkout', '--', 'datos.txt')
+    const v = await S.hasta('uno corre', () => S.corre('uno')?.termino, 240_000).catch(() => null)
+    ver(v !== null, `al guardarse el proyecto, armas corre solo (${v === null ? 'no en 4 min' : (v / 1000).toFixed(0) + 's'})`)
+    await S.libres()
+  }
+}
+async function conCierre(S, fase, como, foto) {
+  const { sonido } = await armarFila(S)
+  S.retener(fase)
+  S.libera(sonido)
+  await S.llego(fase)
+  di('turnos al cerrar', JSON.stringify(S.turnos()), 'órdenes', S.ordenes().join())
+  ver(S.ordenes().join() === 'larga', 'se cierra con la carpeta a medio preparar')
+  await S.foto(`${foto}-antes-de-cerrar`)
+  const cierre = S[como]()
+  await dormir(como === 'cortar' ? 0 : 3000)
+  await cierre
+  S.soltar(fase)
+  di('app cerrada; turnos guardados', JSON.stringify(S.turnos()))
+  await dormir(2000)
+  await S.abrir()
+  await S.verFrentes()
+  await S.hasta('corre alguno', () => S.ordenes().length > 1, 120_000)
+  await S.foto(`${foto}-al-reabrir`)
+  await S.hasta('todos corren', () => ['uno', 'dos'].every((o) => S.corre(o)?.termino), 150_000)
+  ver(['uno', 'dos'].every((o) => S.corre(o).codigo === 0), `al reabrir corrieron todos: ${S.ordenes()}`)
+  await S.libres()
+}
+
+const cuales = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(escenas)
+if (cuales.join() === '1') cuales.push('2', '3', '4', '5', '6', '9', '7', '10', '8', '11')
+try {
+  for (const k of cuales) await escena(...escenas[k])
+} finally {
+  for (const a of abiertas) matar(a.pid)
+  clearTimeout(TOPE)
+}
+di('RESUMEN'); for (const [ok, q] of resultados) console.log(ok ? 'OK    ' : 'FALLA ', q)
+process.exit(resultados.every(([ok]) => ok) ? 0 : 1)

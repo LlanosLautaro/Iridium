@@ -416,6 +416,17 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
   const conPruebas = async () =>
     (await m.leer()).turnos.filter((t) => t.que === 'pruebas').map((t) => t.encargo)
 
+  it('una medida se pide con `sola` y corre marcada: nadie empieza otra al lado (T-464)', async () => {
+    m.ahora = 0
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    await m.usar(m.alfa, 'encargo', pedido('mapa'))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await m.usar(c1, 'correr', { orden: 'medir.bat', con: 'pruebas', sola: true })
+    expect((await m.leer()).programas.map((p) => [p.orden, p.sola])).toEqual([['medir.bat', true]])
+    const motor = await m.usar(c2, 'correr', { orden: 'otra.bat' })
+    expect(motor.texto).toContain('mide sin nada al lado')
+  })
+
   it('unas pruebas colgadas se cortan: pasa el que sigue, se le dice por qué y hay un aviso; a la segunda, frenado (T-408)', async () => {
     const [c1] = await dosConPruebas()
     await pasan(18)
