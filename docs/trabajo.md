@@ -2477,3 +2477,7 @@ El 2026-12-31 el usuario avisó que C se llenaba: 22 GB libres de 446. Temp ten�
 ## T-460 — Un Enter rápido al mencionar envía el mensaje
 Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-31 · Origen: T-318
 Con un estilo en grande y el teclado, «Mencionar en el chat» lleva el cursor al cuadro de escribir y enseguida lo devuelve al botón. Si en ese instante llega otro Enter, el chat envía lo citado, y nada debería enviarse solo (D-196). Lo mostró `tests/e2e/t318-mencionar-estilos.spec.ts` («con el teclado») el 2026-12-31: falló 1 de 8 veces, con la cita ya enviada en la conversación. Arreglo posible: que citar con el teclado no lleve el cursor al cuadro (`Mencionar.tsx` y el efecto de las citas en `Conversacion.tsx`), en vez de llevarlo y traerlo. Se comprueba con esa prueba repetida.
+
+## T-461 — Un archivo nuevo no aparece en Archivos
+Estado: pendiente · Fecha: 2027-01-01 · Origen: E-182 · Tamaño: chico, sola
+En la sección Archivos, un archivo creado en una carpeta que ya está desplegada no apareció en el árbol en 12 segundos, así que tampoco su letra de Git. En una carpeta que se despliega después sí está, y la sección Git y el número de la barra lo cuentan. Lo vio el evaluador de E-182 (`evidencia/E-182.md`). Releer las carpetas desplegadas cuando cambia el proyecto, sin plegar nada, con una prueba.

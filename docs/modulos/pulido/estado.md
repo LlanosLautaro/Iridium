@@ -1,7 +1,7 @@
 # Estado del módulo: Pulido
 
 **Tipo:** sección (atraviesa toda la app)
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2.
 **Toca:** `src/renderer/ui` · `src/renderer/marco` · `src/renderer/estilos` · `docs/diseno/piezas.css` · `docs/diseno/tokens.css`
 
@@ -90,7 +90,7 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 
 **Queda:** con 500 turnos cada mensaje cuesta 2,4 veces lo que con 20 (antes, 7). T-417 pedía que fuera parecido.
 
-**Informe del evaluador:** `docs/evidencia/E-182.md`.
+**Informe del evaluador:** `docs/evidencia/E-182.md`. Andaban 5 de 6. Falló el 2: en Nuevo proyecto el motivo salía con «Error:» en el medio. Está arreglado en `src/main/app/creacion.ts` y lo cubre `tests/t418-nuevo-proyecto.test.ts`, sin otra mirada (D-480). De paso vio que un archivo nuevo no aparece en Archivos (T-461).
 
 ### E-163: auditoría de lo repetido y lo lento — 2026-12-31
 **Criterios, escritos antes de empezar:**
