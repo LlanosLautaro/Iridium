@@ -2481,3 +2481,7 @@ Con un estilo en grande y el teclado, «Mencionar en el chat» lleva el cursor a
 ## T-461 — Un archivo nuevo no aparece en Archivos
 Estado: pendiente · Fecha: 2027-01-01 · Origen: E-182 · Tamaño: chico, sola
 En la sección Archivos, un archivo creado en una carpeta que ya está desplegada no apareció en el árbol en 12 segundos, así que tampoco su letra de Git. En una carpeta que se despliega después sí está, y la sección Git y el número de la barra lo cuentan. Lo vio el evaluador de E-182 (`evidencia/E-182.md`). Releer las carpetas desplegadas cuando cambia el proyecto, sin plegar nada, con una prueba.
+
+## T-462 — La charla larga todavía cuesta más que una corta
+Estado: pendiente · Frente: Pulido · Fecha: 2027-01-01 · Origen: T-417
+Después de T-417, con 500 turnos cada mensaje cuesta 196 ms y con 20, 80: 2,4 veces más, y se había pedido parecido. Lo anterior ya no se redibuja, y `contain` y `content-visibility` no sirvieron (log de E-182). Buscar en qué se va la diferencia y decidir si vale la pena. Conviene junto con la tanda 3, que también cambia `Conversacion.tsx`.

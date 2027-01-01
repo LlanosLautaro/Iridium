@@ -43,6 +43,7 @@ Antes: toda la app usa un solo visor para ver en grande una imagen o una maqueta
 - [ ] Una sola pieza para los 23 cuadros: Tab y Esc andan igual en todos (T-421, mediano, sola)
 - [ ] Sacar lo que nadie usa (T-424, chico, sola)
 - [ ] Pegar una imagen anda igual en el chat, la Bandeja e Ideas (T-423, mediano, sola)
+- [ ] Ver por qué una charla larga todavía cuesta más que una corta (T-462, chico, sola)
 - [ ] Que la sección Git no quede esperando para siempre (T-427, mediano, sola)
 - [ ] Las funciones chicas repetidas, en un solo lugar (T-425, chico, sola)
 - [ ] Que las fechas y los tamaños se escriban igual en la PC y en el celular (T-428, mediano, sola)
