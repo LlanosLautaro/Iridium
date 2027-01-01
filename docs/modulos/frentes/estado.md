@@ -106,6 +106,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que el primero de la fila no pierda su turno mientras Iridium le prepara la carpeta (T-438, D-476)
 - [x] Las pruebas pesadas, de a una por proyecto (T-464, chico)
 - [x] Que las pruebas cortas no esperen detrás de las largas (T-443, D-488)
+- [ ] Que `correr` avise si una orden no anda o si el resultado es de otra corrida (T-470, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

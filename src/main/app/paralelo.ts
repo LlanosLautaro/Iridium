@@ -44,6 +44,7 @@ import {
   ultimoCambioDeEstado,
 } from '../infra/copias'
 import { carpetaFramework } from '../infra/novedades-framework'
+import { normalizarRuta } from '../infra/numeros'
 import {
   anotarDicha,
   enPapelera,
@@ -69,6 +70,10 @@ export interface DependenciasParalelo {
   aLaVez: () => Promise<number>
   /** Cambió algo de las copias de ese proyecto (para la ventana). */
   alCambio: (proyecto: string) => void
+  /** Guarda en git lo que Iridium escribió en las ideas del proyecto (T-435), ya en su fila. Devuelve si hizo un commit. */
+  guardarLoEscrito?: (proyecto: string) => Promise<boolean>
+  /** De esos archivos sin guardar del proyecto, los que no son solo lo que escribió Iridium. */
+  sinLoEscrito?: (proyecto: string, archivos: string[]) => Promise<string[]>
   /** Se juntó algo con el proyecto: sube solo como siempre (D-222). */
   alJuntar?: (proyecto: string) => void
   registrar?: (texto: string) => void
@@ -201,7 +206,7 @@ export class Paralelo {
   }
 
   private enFila<T>(proyecto: string, f: () => Promise<T>): Promise<T> {
-    const clave = proyecto.toLowerCase()
+    const clave = normalizarRuta(this.deQuien(proyecto)?.proyecto ?? proyecto)
     const antes = this.filas.get(clave) ?? Promise.resolve()
     this.enCurso.set(clave, { proyecto, cuantos: (this.enCurso.get(clave)?.cuantos ?? 0) + 1 })
     const p = antes
@@ -217,6 +222,29 @@ export class Paralelo {
       p.catch(() => {}),
     )
     return p
+  }
+
+  /** Algo de git en un proyecto (guardar, sincronizar), sin cruzarse con un juntado. */
+  sinCruzarse<T>(proyecto: string, f: () => Promise<T>): Promise<T> {
+    return this.enFila(proyecto, f)
+  }
+
+  /** Junta la copia, con lo que Iridium escribió en el proyecto ya guardado. Va en la fila del proyecto. */
+  private juntarGuardando(c: Copia): Promise<Juntado> {
+    return juntar(c, async () => (await this.d.guardarLoEscrito?.(c.proyecto).catch(() => false)) ?? false)
+  }
+
+  /** Los archivos sin guardar del proyecto que no son de Iridium, con lo suyo ya guardado si se pudo (T-435). */
+  async sinGuardarDeOtros(proyecto: string): Promise<string[]> {
+    if (this.d.guardarLoEscrito)
+      await this.enFila(proyecto, async () => this.d.guardarLoEscrito?.(proyecto)).catch(() => {})
+    const sucios = (await sinGuardar(proyecto)) ?? []
+    return (await this.d.sinLoEscrito?.(proyecto, sucios).catch(() => sucios)) ?? sucios
+  }
+
+  /** Las ramas de donde salieron las copias abiertas de un proyecto. */
+  async bases(proyecto: string): Promise<string[]> {
+    return [...new Set((await this.de(proyecto)).map((c) => c.base))]
   }
 
   /** Carga `copias.json` (al abrir Iridium); después `deQuien` contesta sin esperar. */
@@ -523,7 +551,7 @@ export class Paralelo {
     if (c.encargo || this.d.tomada?.(c.proyecto)) return
     if (this.d.trabajando(c.carpeta) || this.d.trabajando(c.proyecto) || !existsSync(c.carpeta)) return
     const r = await this.enFila(c.proyecto, async () =>
-      c.porAvance && (await this.esperaPrueba(c)) ? null : juntar(c),
+      c.porAvance && (await this.esperaPrueba(c)) ? null : this.juntarGuardando(c),
     ).catch((e: unknown) => ({
       resultado: 'espera' as const,
       motivo: e instanceof Error ? e.message : String(e),
@@ -709,7 +737,7 @@ export class Paralelo {
     await this.enFila(c.proyecto, async () => {
       // El proyecto solo avanza con su IA quieta; si trabaja, lo sin juntar lo dice `borrarCopia`.
       if (!descartar && !this.d.trabajando(c.proyecto) && !this.d.tomada?.(c.proyecto)) {
-        const r = await juntar(c).catch(() => null)
+        const r = await this.juntarGuardando(c).catch(() => null)
         if (r) await this.anotar(c, r, true)
       }
       await this.borrar(c, descartar)
@@ -782,7 +810,7 @@ export class Paralelo {
 
   /** Junta la copia de un encargo, que ya tiene la carpeta del proyecto. */
   async juntarDeEncargo(c: Copia): Promise<Juntado> {
-    const r = await this.enFila(c.proyecto, () => juntar(c))
+    const r = await this.enFila(c.proyecto, () => this.juntarGuardando(c))
     await this.anotar(c, r, true)
     return r
   }

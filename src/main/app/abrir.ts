@@ -77,6 +77,8 @@ export interface DependenciasArmados {
   /** Los scripts de `docs/scripts.md`; null si no hay. */
   scripts(ruta: string): Promise<ScriptLeido[] | null>
   git(ruta: string): Promise<{ commit: string; fecha: number; limpio: boolean } | null>
+  /** Si entre esos commits solo cambió `docs/`: no hay nada que armar (T-435). Sin esto, siempre lo hay. */
+  soloDocs?(ruta: string, desde: string, hasta: string): Promise<boolean>
   /** Una sesión de Iridium en marcha en el proyecto, o su conversación usada en VS Code hace poco. */
   iaTrabajando(ruta: string): Promise<boolean>
   /** Los proyectos con la actualización apagada (D-154). */
@@ -234,17 +236,17 @@ export class VigiaArmados {
     const situaciones = new Map<string, Parameters<typeof porQueNoArma>[0]>()
     for (const [ruta, plan] of planes) {
       const git = await this.d.git(ruta)
-      commits.set(ruta, git?.commit ?? null)
       let anotado = await this.d.archivo.de(ruta)
       if (anotado.commit === null && anotado.ultimo === null && git) {
         const supuesto = armadoSupuesto(git.commit, git.fecha, await this.d.fechaExe(plan.exe))
         if (supuesto) anotado = await this.d.archivo.cambiar(ruta, { commit: supuesto })
       }
+      const commit = git ? await this.commitQueCuenta(ruta, git.commit, anotado) : null
+      commits.set(ruta, commit)
       if (alguno || anotado.enCurso) continue
-      const commit = git?.commit ?? null
       situaciones.set(ruta, {
         enCopia: plan.conLaAppAbierta && !!this.d.copia && !falloEnCopia(anotado.ultimo, commit),
-        commit: git?.commit ?? null,
+        commit,
         armado: anotado.commit,
         limpio: git?.limpio ?? false,
         prendida: !apagados.some((a) => igual(a, ruta)),
@@ -267,6 +269,16 @@ export class VigiaArmados {
       }
     }
     await this.publicar(planes, commits, apagados)
+  }
+
+  /**
+   * El commit a comparar con el armado: el último o, si desde el que se armó (o el que falló) solo cambió `docs/`, ese
+   * mismo. Guardar una idea no vuelve a armar una app.
+   */
+  private async commitQueCuenta(ruta: string, commit: string, a: ArmadoProyecto): Promise<string> {
+    for (const antes of [fallado(a.ultimo), a.commit])
+      if (antes && antes !== commit && (await this.d.soloDocs?.(ruta, antes, commit))) return antes
+    return commit
   }
 
   private async elegir(

@@ -2390,6 +2390,11 @@ Estado: hecho · Idea: pedido · Fecha: 2026-12-31
 El turno del motor y el de las pruebas pesadas van por separado, así que una medida de fluidez o de tirones de un juego puede correr a la vez que la tanda pesada de otro proyecto. El 2026-12-31, entre las 11:41 y las 11:44, falló así una prueba de tiempo real y frenó una publicación: hubo que repetir media hora de pruebas. Haría falta que `correr` pueda pedir que no haya otra tanda pesada al lado mientras mide (por ejemplo «sola: true»), o que al terminar diga qué otras órdenes corrieron a la vez, para saber si la medida vale.
 Hecho con T-464: `correr` con `sola: true` (D-486).
 
+## T-435 — Un pedido anotado no frena los encargos
+Estado: hecho · Frente: Ideas · Fecha: 2026-12-31 · Origen: E-181
+Lo que Iridium escribe en docs/trabajo.md (un pedido, una idea tuya, aprobar, rechazar, comentar) quedaba sin guardar en git y frenaba los encargos ya terminados. Se guarda solo, y si un juntado espera por cambios sin guardar, el motivo nombra el archivo.
+Hecho el 2027-01-01: lo que anotas, apruebas, rechazas o comentas en Ideas, y los pedidos de otros proyectos, quedan guardados solos en git y ya no frenan los encargos. Si Iridium se cierra antes, lo guarda al volver a abrir; si otro descarta sus cambios, la idea vuelve. Llega con la próxima versión. Informe: `evidencia/T-435.md`.
+
 ## T-436 — Avisar cuando un juntado queda frenado
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-31
 El 2026-12-31 un cambio sin guardar en git frenó hora y media la entrega de dos encargos terminados y solo quedó en el registro. Si un frente lleva más de 10 minutos sin poder juntarse por algo que no se resuelve solo, y nadie trabaja en la carpeta, Iridium avisa en Windows y en el celular, y se ve frenado en Frentes (E-185).
@@ -2527,9 +2532,19 @@ Encontrado al comprobar T-338. En el celular, si mientras escribes una respuesta
 
 ## T-467 — Las medidas, sin pruebas ajenas al lado
 Estado: nueva · Idea: IA · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-194
+Evaluada el 2027-01-01: chico, del frente Frentes, y puede ir sola. Conviene la primera opción: que el resultado de la medida diga cuánto tiempo hubo otras pruebas al lado. Frenar a quien corre por fuera no se puede asegurar.
+Recomendación: aprobar — sin ese dato se puede decidir con una medida que salió lenta por otra cosa.
 Una medida pedida con `sola: true` solo frena lo que pasa por `correr`. Si otra IA corre pruebas o arma la app por su cuenta, la medida sale más lenta y nadie se entera. En las medidas de T-443 pasó el 26 % y el 8 % del tiempo de dos corridas. Opciones: que Iridium avise en el resultado cuánto tiempo hubo algo por fuera, o que se lo diga a quien lo corre.
 ## T-468 — Las marcas de espera en los Frentes del celular
 Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-440
 Evaluada el 2027-01-01: chico, del frente Android, y puede ir sola. La PC ya sabe cómo está cada uno; falta pasárselo al celular y mostrar la misma marca.
 Recomendación: aprobar — desde el celular verías de un vistazo si un frente espera su turno o está quieto de verdad.
 En los Frentes del celular, el que trabaja lleva su ruedita, pero el que corre un programa y el que está en la fila no llevan ninguna marca. En la PC sí, desde T-440. Lo vio el evaluador (`evidencia/T-440.md`).
+
+## T-469 — Lo que faltó mirar al guardar ideas
+Estado: pendiente · Frente: Ideas · Fecha: 2027-01-01 · Origen: T-435
+Los dos últimos arreglos de T-435 (la idea repetida si otro le cambia el título antes de guardarse y la perdida si otro usa su mismo número sin guardarlo) tienen pruebas, pero nadie más los miró. Quedan además casos raros: otro trabajo con el mismo número y el mismo título pisa la nota ajena; un corte justo al cambiar el número deja sueltas la nota y las imágenes viejas; y una idea borrada a mano antes de guardarse vuelve a aparecer.
+
+## T-470 — Correr avisa cuando una orden no anda
+Estado: pendiente · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-181
+Dos fallas de `correr` que vio la IA de E-181, sin reproducir todavía: una orden que empieza con «(» falla sin avisar, y pedir el resultado mientras otra orden espera muestra el de la corrida anterior sin decirlo. Con lo segundo una IA puede dar por buena una prueba que no corrió. De paso, a la segunda corta se le dice que espera a la larga, cuando también entra si termina la otra corta (T-443).
