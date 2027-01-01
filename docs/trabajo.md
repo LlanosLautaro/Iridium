@@ -2499,3 +2499,7 @@ Después de T-417, con 500 turnos cada mensaje cuesta 196 ms y con 20, 80: 2,4 v
 ## T-463 — El Director conduce los encargos en marcha
 Estado: en curso · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-477
 El 2026-12-31 tres arreglos listos pasaron horas en la fila y el chat del proyecto no podía hacer nada: cambiar un encargo no le llegaba a su IA. Primera parte, pedida por el usuario el 2027-01-01 y hecha por el chat del proyecto: la herramienta `encargo` suma escribirle a un frente (y retirar lo que espera), cerrar uno ya juntado y ordenar la fila; y `frentes_ver` dice desde cuándo espera cada uno y cuántas corridas fallaron. Falta: que Iridium despierte al Director cuando algo se estanca, el límite de vueltas, el camino de urgencia y la guía del Director. Detener la cola, empezar a la fuerza, las condiciones y el tope siguen en T-441 (E-189).
+
+## T-464 — Las pruebas pesadas, de a una por proyecto
+Estado: en curso · Frente: Frentes · Fecha: 2027-01-01 · Origen: D-486
+Las pruebas de un proyecto dejan de esperar las de otro: cada uno tiene su turno, con un tope de dos proyectos a la vez, y una medida corre sin nada al lado (cubre T-434). Lo hace el chat del proyecto.
