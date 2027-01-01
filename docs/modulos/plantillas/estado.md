@@ -159,6 +159,7 @@
 - [x] Pasar a tu Biblioteca lo que estaba solo en el repositorio, y que la prueba de las entradas parecidas tenga su muestra (T-372, PL-I32)
 - [x] Sacar del repo las entradas que trae la app (T-372, PL-I34, D-475)
 - [ ] Comprobar lo de sacar las entradas del repositorio: todas las pruebas, una versión armada que se abre con la carpeta nueva y el evaluador (T-372, PL-I34, chico, sola)
+- [ ] Que un Enter rápido al mencionar un estilo no envíe el mensaje (T-460, chico, sola)
 - [x] Que la búsqueda traiga también lo que tiene casi todas las palabras, sin que los juegos tapen lo demás (T-380, PL-I27)
 - [x] Que el framework cargue lo justo y sea el índice de las guías (T-363, D-431, PL-I15)
 - [x] La guía de sonidos realistas (T-370, PL-I16)
@@ -245,7 +246,8 @@
 **Antes de borrar:** la última versión en GitHub era la 1.20.165 (la 1.20.210, que salió ese mismo día, también la trae, igual archivo por archivo), con `biblioteca.zip` (768 466 bytes, publicada el 2026-12-31 a las 13:57 UTC) y su ficha; la huella coincide. De los 78 archivos del repositorio no falta ninguno: 68 son iguales y 10 páginas de juegos están ampliadas en lo publicado (`animar-manos-y-armas`, `controles-y-sensacion`, `graficos`, `luz-y-camara`, `manos-y-armas`, `narrativa`, `naturaleza-y-sistemas`, `sensacion-de-disparar`, `sonidos-realistas`, `tiempos-de-recarga`). Los renglones que solo tenía el repositorio son la versión de antes de esas correcciones. La carpeta tiene además tres entradas de `desarrollo/` y una ampliada, posteriores a Publicar.
 **Hecho:** `infra/biblioteca-del-armado.ts` elige la que lleva el armado; `infra/bajar.ts` tiene la bajada que ya usaba la Tienda, para que la cargue Node solo. Sale `core/control/biblioteca.ts`. Las reglas de estilos y movimientos, en `core/biblioteca-catalogo.ts`; las diez publicadas las pasan.
 **Lo que ya no se prueba:** que la receta de actualizarse traiga las mismas macros que `build/instalador.nsh` (queda dicho en ese archivo), y que `referencias/juego.md` nombre cada guía de juegos.
-**Lo que encontró el evaluador:** un estilo de letra ilegible entraba si el color estaba escrito como `hsl(…)` o por su nombre. Ahora el control pide `#rrggbb` o `rgba(…)`, cuenta la transparencia, y un movimiento tampoco trae colores en `hsl` y parecidos.
+**Lo que encontró el evaluador:** un estilo de letra ilegible entraba si el color estaba escrito como `hsl(…)` o por su nombre. Ahora el control pide `#rrggbb` o `rgba(…)`, cuenta la transparencia, y un movimiento tampoco trae colores en `hsl` y parecidos. En la segunda vuelta encontró que entraba un estilo sin sus letras o sin su color al pasar el mouse: ahora `--ui`, `--titulos`, `--mono` y `--hover` también se piden, y el control dice cuál falta.
+**Lo que mostró repetir las pruebas:** al mencionar un estilo con el teclado, un Enter muy rápido envía el mensaje. Es de PL-I31, no de esto: anotado en T-460.
 **Pruebas:** `tests/t372-biblioteca-del-armado.test.ts` y las de la Biblioteca, sobre la muestra.
 
 ### PL-I32 — Lo que estaba solo en el repositorio, a la Biblioteca (2026-12-31, T-372, E-167)
