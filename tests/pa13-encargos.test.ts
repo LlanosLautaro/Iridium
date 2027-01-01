@@ -13,20 +13,24 @@ import {
   cambiar,
   cancelar,
   cerrar,
+  cerroElDirector,
   claveDeRuta,
   copiaCerrada,
   copiaLimpia,
+  corridasDe,
   type DatosEncargos,
   dejar,
   type Encargo,
   empezarADar,
   empezo,
+  escribioElDirector,
   escribioElUsuario,
   escribirEncargos,
   fallaAlDar,
   GUARDAR_MS,
   leerEncargos,
   MAXIMO_VUELTAS,
+  ordenarFila,
   type Paso,
   pedir,
   pedirQueSuelte,
@@ -736,6 +740,108 @@ describe('cancelar', () => {
 
   it('uno ya junto no se cancela', () => {
     expect(cancelar(bien(cerrar(uno(), 'E-1', entrega('Listo'), false, 20)), 'E-1', true, 21).ok).toBe(false)
+  })
+})
+
+describe('el Director conduce los que están en marcha (T-463)', () => {
+  const lanza = (pasos: Paso[]) => pasos.flatMap((p) => (p.que === 'lanzar' ? [p.quien.encargo] : []))
+  const conPruebas = (d: DatosEncargos, id: string, t: number, proyecto = ALFA) =>
+    bien(pedir(d, de(id, proyecto), ['pruebas'], t, `${id}.bat`))
+
+  it('ordena quién recibe las pruebas primero, sin quitarle el lugar a otro proyecto', () => {
+    let d = arrancar(
+      cola(borrador('a'), borrador('x', { proyecto: BETA }), borrador('b'), borrador('c')),
+      'E-1',
+      'E-2',
+      'E-3',
+      'E-4',
+    )
+    d = conPruebas(conPruebas(d, 'E-1', 20), 'E-3', 21)
+    expect(lanza(queToca(d, situacion()))).toEqual(['E-1'])
+    expect(lanza(queToca(bien(ordenarFila(d, ALFA, ['E-3'])), situacion()))).toEqual(['E-3'])
+    // Beta llegó primero: que Alfa ordene lo suyo no lo mueve.
+    const beta = conPruebas(d, 'E-2', 5, BETA)
+    expect(lanza(queToca(bien(ordenarFila(beta, ALFA, ['E-3'])), situacion()))).toEqual(['E-2'])
+  })
+
+  it('ordena cuál arranca primero; lo que abrió el usuario sigue adelante, y otro orden reemplaza al de antes', () => {
+    const d = cola(borrador('a'), borrador('b'), borrador('c'))
+    const uno = situacion({ aLaVez: 1 })
+    const bPrimero = bien(ordenarFila(d, ALFA, ['E-2', 'E-3']))
+    expect(abre(queToca(bPrimero, uno))).toEqual(['E-2'])
+    expect(abre(queToca(bien(ordenarFila(bPrimero, ALFA, ['E-3'])), uno))).toEqual(['E-3'])
+    expect(abre(queToca(bien(ordenarFila(bPrimero, ALFA, [])), uno))).toEqual(['E-1'])
+    const conMio = bien(dejar(bPrimero, borrador('d'), 9, true))
+    expect(abre(queToca(conMio, uno))).toEqual(['E-4'])
+    expect(leerEncargos(escribirEncargos(bPrimero))).toEqual(bPrimero)
+  })
+
+  it('no ordena uno que no está, de otro proyecto o repetido', () => {
+    const d = cola(borrador('a'), borrador('b', { proyecto: BETA }))
+    expect(falta(ordenarFila(d, ALFA, ['E-9']))[0]).toContain('E-9')
+    expect(falta(ordenarFila(d, ALFA, ['E-2']))[0]).toContain('E-2')
+    expect(falta(ordenarFila(d, ALFA, ['E-1', 'E-1']))[0]).toContain('repetido')
+  })
+
+  it('le escribe a uno que espera: lo despierta y, si se pide, saca de la fila lo que esperaba', () => {
+    const d = conPruebas(arrancar(cola(borrador('a')), 'E-1'), 'E-1', 20)
+    const sigue = bien(escribioElDirector(d, 'E-1', 'Cierra ya', false, 30))
+    expect(e(sigue, 'E-1').pide?.orden).toBe('E-1.bat')
+    const otro = bien(escribioElDirector(d, 'E-1', 'Cierra ya', true, 30))
+    expect(e(otro, 'E-1').pide).toBeUndefined()
+    expect(queToca(otro, situacion())).toEqual([
+      {
+        que: 'despertar',
+        encargo: 'E-1',
+        avisos: [{ por: 'director', detalle: 'Cierra ya', motivo: 'E-1.bat' }],
+      },
+    ])
+    // Respondiendo, no se lo interrumpe: queda para cuando termine.
+    expect(queToca(otro, situacion({ respondiendo: new Set(['E-1']) }))).toEqual([])
+    expect(leerEncargos(escribirEncargos(otro))).toEqual(otro)
+  })
+
+  it('escribirle hace seguir a uno frenado, pero no al que detuvo el usuario, al que no empezó ni al cerrado', () => {
+    const d = arrancar(cola(borrador('a')), 'E-1')
+    const error = terminoDeResponder(d, 'E-1', { como: 'error' }, 20)
+    const sigue = bien(escribioElDirector(error, 'E-1', 'Sigue', false, 30))
+    expect(queToca(sigue, situacion())).toEqual([{ que: 'retomar', encargo: 'E-1' }])
+    const detenido = terminoDeResponder(d, 'E-1', { como: 'detenida' }, 20)
+    expect(falta(escribioElDirector(detenido, 'E-1', 'Sigue', false, 30))[0]).toContain(
+      'lo detuvo el usuario',
+    )
+    expect(falta(escribioElDirector(cola(borrador('a')), 'E-1', 'Sigue', false, 30))[0]).toContain(
+      'no empezó',
+    )
+    const hecho = bien(cerrar(d, 'E-1', entrega('Listo'), false, 20))
+    expect(falta(escribioElDirector(hecho, 'E-1', 'Sigue', false, 30))[0]).toContain('ya se cerró')
+  })
+
+  it('cerrar uno que espera las pruebas lo saca de la fila y arranca el que dependía de él', () => {
+    const d = conPruebas(
+      arrancar(cola(borrador('a'), borrador('b', { despuesDe: ['E-1'] })), 'E-1'),
+      'E-1',
+      20,
+    )
+    expect(abre(queToca(d, situacion()))).toEqual([])
+    const n = bien(cerroElDirector(d, 'E-1', entrega('Ya junto'), 30))
+    expect(e(n, 'E-1')).toMatchObject({ estado: 'hecho', juntado: 30 })
+    expect(e(n, 'E-1').pide).toBeUndefined()
+    expect(abre(queToca(n, situacion()))).toEqual(['E-2'])
+    // Con su orden corriendo, o si lo detuvo el usuario, no.
+    const corre = programaLanzado(d, programa('E-1', 'pruebas'), 25)
+    expect(cerroElDirector(corre, 'E-1', entrega('x'), 30).ok).toBe(false)
+    const detenido = terminoDeResponder(d, 'E-1', { como: 'detenida' }, 25)
+    expect(cerroElDirector(detenido, 'E-1', entrega('x'), 30).ok).toBe(false)
+  })
+
+  it('cuenta las corridas y las que fallaron', () => {
+    let d = arrancar(cola(borrador('a')), 'E-1')
+    for (const [i, codigo] of [1, 0, 2].entries()) {
+      d = programaLanzado(conPruebas(d, 'E-1', 20 + i), programa('E-1', 'pruebas', 100 + i), 20 + i)
+      d = programaTermino(d, { pid: 100 + i, nacio: 5 }, codigo, false, 21 + i)
+    }
+    expect(corridasDe(e(d, 'E-1'))).toEqual({ corridas: 3, fallaron: 2 })
   })
 })
 

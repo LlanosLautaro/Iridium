@@ -31,7 +31,7 @@ export interface Pedido {
 
 /** Por qué hay que volver a escribirle a un frente que quedó quieto. */
 export interface Aviso {
-  por: 'turno' | 'programa' | 'cerrar' | 'negado' | 'soltar' | 'duda' | 'colgado'
+  por: 'turno' | 'programa' | 'cerrar' | 'negado' | 'soltar' | 'duda' | 'colgado' | 'director'
   detalle?: string
   /** De un programa colgado o que puede estarlo (T-408): por qué se piensa eso, y lo último que escribió. */
   motivo?: string
@@ -84,6 +84,8 @@ export interface Encargo extends Borrador {
   delUsuario?: true
   estado: EstadoEncargo
   orden: number
+  /** El lugar que le dio el Director entre los de su proyecto (T-463), del 1 en adelante; sin él, por orden de llegada. */
+  prioridad?: number
   /** La carpeta de su copia, desde que arrancó hasta que se cierra. */
   copia?: string
   /** Su conversación. */
@@ -286,7 +288,16 @@ function leerEncargo(c: Suelto): Encargo | null {
     orden: esNumero(c.orden) ? c.orden : 0,
     huellas,
     avisos: lista(c.avisos).flatMap((a): Aviso[] => {
-      const por = uno(a.por, ['turno', 'programa', 'cerrar', 'negado', 'soltar', 'duda', 'colgado'] as const)
+      const por = uno(a.por, [
+        'turno',
+        'programa',
+        'cerrar',
+        'negado',
+        'soltar',
+        'duda',
+        'colgado',
+        'director',
+      ] as const)
       return por
         ? [
             {
@@ -335,6 +346,7 @@ function leerEncargo(c: Suelto): Encargo | null {
   const pide = leerPedido(c.pide)
   if (pide) e.pide = pide
   if (esNumero(c.lugar)) e.lugar = c.lugar
+  if (cuenta(c.prioridad)) e.prioridad = cuenta(c.prioridad)
   if (estado === 'frenado')
     e.frenadoPor = uno(c.frenadoPor, ['usuario', 'sin-cerrar', 'error', 'colgado'] as const) ?? 'error'
   return e
@@ -837,6 +849,31 @@ function trabaDeLaCola(
   return s.trabados.get(e.id) ?? null
 }
 
+/**
+ * Los que ordenó el Director (T-463) van primero entre los de su proyecto, dentro de los lugares que ya ocupaban: así
+ * nadie de otro proyecto pierde el suyo. El que abrió un mensaje del usuario y el chat no se mueven.
+ */
+function conPrioridad<T>(xs: readonly T[], de: (x: T) => Encargo | undefined): T[] {
+  const n = [...xs]
+  const lugares = new Map<string, { donde: number; x: T; prioridad: number }[]>()
+  xs.forEach((x, donde) => {
+    const e = de(x)
+    if (!e || e.delUsuario) return
+    const k = clave(e.proyecto)
+    const suyos = lugares.get(k) ?? []
+    suyos.push({ donde, x, prioridad: e.prioridad ?? Number.MAX_SAFE_INTEGER })
+    lugares.set(k, suyos)
+  })
+  for (const suyos of lugares.values()) {
+    const orden = [...suyos].sort((a, b) => a.prioridad - b.prioridad || a.donde - b.donde)
+    suyos.forEach(({ donde }, i) => {
+      const va = orden[i]
+      if (va) n[donde] = va.x
+    })
+  }
+  return n
+}
+
 const porOrden = (a: Encargo, b: Encargo) =>
   Number(b.delUsuario ?? false) - Number(a.delUsuario ?? false) || a.orden - b.orden
 
@@ -844,12 +881,13 @@ export const paraRetomar = (e: Encargo) =>
   (e.estado === 'cola' && e.cortado === true) ||
   (e.estado === 'frenado' && e.frenadoPor !== 'usuario' && e.frenos < MAXIMO_FRENOS)
 
-/** Todos los pedidos, por orden de llegada. */
+/** Todos los pedidos, por orden de llegada y con lo que ordenó el Director. */
 function pedidos(d: DatosEncargos): { quien: Quien; pedido: Pedido }[] {
-  return [
+  const todos = [
     ...d.encargos.flatMap((e) => (e.pide ? [{ quien: quienEs(e), pedido: e.pide }] : [])),
     ...d.pedidosChat.map((p) => ({ quien: { proyecto: p.proyecto, encargo: 'chat' }, pedido: p })),
   ].sort((a, b) => a.pedido.desde - b.pedido.desde)
+  return conPrioridad(todos, ({ quien }) => d.encargos.find((e) => e.id === quien.encargo))
 }
 
 /** Reparte los turnos por orden de llegada: qué se le da a cada uno y qué queda guardado para otro. */
@@ -939,7 +977,8 @@ export function queToca(datos: DatosEncargos, s: Situacion): Paso[] {
   }
 
   const marcha = datos.encargos.filter((e) => ocupaLugar(e, s))
-  for (const e of datos.encargos.filter((x) => x.estado === 'cola' && !enMarcha(x)).sort(porOrden)) {
+  const enCola = datos.encargos.filter((x) => x.estado === 'cola' && !enMarcha(x)).sort(porOrden)
+  for (const e of conPrioridad(enCola, (x) => x)) {
     if (lugar <= 0) break
     if (s.respondiendo.has(e.id) || trabaDeLaCola(datos, e, s, marcha)) continue
     lugar--
@@ -1470,6 +1509,86 @@ export function cancelarPedido(d: DatosEncargos, q: Quien, ahora: number): Resul
       contar(e, ahora, 'cancela su pedido')
     }),
   }
+}
+
+// ── Lo que hace el Director con los que están en marcha (T-463) ──────────────────────────────────────────────────
+
+/**
+ * Le escribe a la IA de un frente: le llega apenas esté quieta. `retirar`: además saca de la fila lo que esperaba, porque
+ * lo que le dice lo reemplaza. Uno que detuvo el usuario no sigue por esto.
+ */
+export function escribioElDirector(
+  d: DatosEncargos,
+  id: string,
+  mensaje: string,
+  retirar: boolean,
+  ahora: number,
+): Resultado {
+  const e = d.encargos.find((x) => x.id === id)
+  if (!e) return no(`No hay un encargo ${id}`)
+  if (!mensaje.trim()) return no('Falta el mensaje')
+  if (e.estado === 'hecho' || e.estado === 'cancelado')
+    return no(`«${e.titulo}» ya se cerró: deja otro encargo`)
+  if (e.estado === 'cola' && !e.cortado)
+    return no(`«${e.titulo}» todavía no empezó: cambia lo que dice con la acción cambiar`)
+  if (e.estado === 'frenado' && e.frenadoPor === 'usuario')
+    return no(`«${e.titulo}» lo detuvo el usuario: pídele que lo haga seguir`)
+  if (retirar && turnosDe(d, quienEs(e)).some((t) => t.paso === 'dando'))
+    return no('Se le está preparando la carpeta: prueba en un momento')
+  return {
+    ok: true,
+    datos: con(e.estado === 'frenado' ? queSiga(d, id, ahora) : d, id, (x) => {
+      const retirado = retirar ? x.pide : undefined
+      if (retirado) {
+        delete x.pide
+        delete x.lugar
+      }
+      // Lo que se le pide ahora es otra cosa: que no cuente como que ya se le pidió cerrar.
+      delete x.pidioCierre
+      x.avisos.push({
+        por: 'director',
+        detalle: mensaje.trim(),
+        ...(retirado ? { motivo: retirado.orden ?? 'la carpeta' } : {}),
+      })
+      contar(x, ahora, retirado ? 'le escribe el Director y retira su pedido' : 'le escribe el Director')
+    }),
+  }
+}
+
+/** El Director cierra uno que ya está junto con el proyecto: sale de la fila y siguen los que lo esperaban. */
+export function cerroElDirector(d: DatosEncargos, id: string, cierre: Cierre, ahora: number): Resultado {
+  // Uno que se frenó solo o se cortó también se puede dar por terminado; el que detuvo el usuario, no.
+  const listo = con(d, id, (e) => {
+    if (paraRetomar(e) || (e.estado === 'frenado' && e.frenadoPor !== 'usuario')) {
+      e.estado = 'trabajando'
+      delete e.cortado
+      delete e.frenadoPor
+    }
+  })
+  const r = cerrar(listo, id, cierre, false, ahora)
+  return r.ok ? { ok: true, datos: con(r.datos, id, (e) => contar(e, ahora, 'lo cerró el Director')) } : r
+}
+
+/** Pone primero esos encargos, en ese orden, para arrancar y para los turnos; los demás siguen por orden de llegada. */
+export function ordenarFila(d: DatosEncargos, proyecto: string, ids: readonly string[]): Resultado {
+  const suyos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto) && !terminado(e))
+  const mal = ids.filter((id) => !suyos.some((e) => e.id === id))
+  if (mal.length) return no(`No hay un encargo abierto ${mal.join(', ')}`)
+  if (new Set(ids).size !== ids.length) return no('Hay un encargo repetido')
+  const n = structuredClone(d)
+  for (const e of n.encargos) {
+    if (!mismoProyecto(e.proyecto, proyecto)) continue
+    const i = ids.indexOf(e.id)
+    if (i < 0) delete e.prioridad
+    else e.prioridad = i + 1
+  }
+  return { ok: true, datos: n }
+}
+
+/** Las corridas de un encargo y cuántas terminaron con error, de su historia. */
+export function corridasDe(e: Encargo): { corridas: number; fallaron: number } {
+  const fin = e.historia.flatMap((h) => /^terminó: [\s\S]* \((-?\d+)\)$/.exec(h.que)?.[1] ?? [])
+  return { corridas: fin.length, fallaron: fin.filter((c) => c !== '0').length }
 }
 
 /** Ya se borró lo que nombró: si alguien lo vuelve a poner, no se borra de nuevo. */

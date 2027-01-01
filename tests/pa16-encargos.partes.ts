@@ -663,6 +663,48 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     await corre('dos.bat')
   })
 
+  it('el Director ordena la fila, le escribe a uno que espera y cierra otro ya junto (T-463)', async () => {
+    const [c1, c2] = await filaDeTres()
+    const fila = (await m.usar(m.alfa, 'frentes_ver')).texto
+    expect(fila).toMatch(/E-2 [^\n]* Lo pidió hace [^\n]*«dos\.bat»/)
+    // Un frente no puede: es del chat del proyecto.
+    expect((await m.usar(c2, 'encargo', { accion: 'ordenar', fila: ['E-2'] })).ok).toBe(false)
+    expect((await m.usar(m.alfa, 'encargo', { accion: 'ordenar', fila: ['E-2', 'E-1'] })).ok).toBe(true)
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('Lo pusiste 1.º en la fila')
+
+    const antes = m.mensajes(c1).length
+    const r = await m.usar(m.alfa, 'encargo', {
+      accion: 'escribir',
+      id: 'E-1',
+      mensaje: 'Ya no hace falta esa tanda.',
+      retirar: true,
+    })
+    expect(r.texto).toContain('salió de la fila')
+    const recibio = await m.mensaje(c1, antes + 1)
+    expect(recibio).toContain('El Director del proyecto te escribe sobre el encargo E-1')
+    expect(recibio).toContain('Ya no hace falta esa tanda.')
+    expect(recibio).toContain('uno.bat')
+    expect((await m.encargoDe('E-1')).pide).toBeUndefined()
+
+    // Mientras responde no se cierra; con algo sin juntar, tampoco, y no se pierde.
+    const cierra = { accion: 'cerrar', id: 'E-1', hecho: 'Ya está en el proyecto', falta: 'La tanda final' }
+    expect((await m.usar(m.alfa, 'encargo', cierra)).texto).toContain('está respondiendo')
+    await guardar(c1, 'src/armas/colt.txt', 'colt\n')
+    await m.usar(c1, 'correr', { orden: 'otra.bat', con: 'pruebas' })
+    await m.termina(c1)
+    expect((await m.usar(m.alfa, 'encargo', cierra)).texto).toContain(
+      '1 commit que el proyecto todavía no tiene',
+    )
+    git(m.alfa, 'merge', '--no-edit', git(c1, 'rev-parse', 'HEAD'))
+    const cerrado = await m.usar(m.alfa, 'encargo', cierra)
+    expect(cerrado.ok, cerrado.texto).toBe(true)
+    expect(await m.encargoDe('E-1')).toMatchObject({ estado: 'hecho', cierre: { falta: 'La tanda final' } })
+
+    await terminaPrograma(100)
+    await corre('dos.bat')
+    expect(await corrieron()).toEqual(['tres.bat', 'dos.bat'])
+  })
+
   it('la instrucción del chat del proyecto le dice que reparta; la de un frente y la de otro proyecto, no', async () => {
     expect(await m.encargos.instruccion(m.alfa)).toContain('`encargo`')
     expect(await m.encargos.instruccion(m.alfa)).toContain('guárdalo en git antes de terminar')
