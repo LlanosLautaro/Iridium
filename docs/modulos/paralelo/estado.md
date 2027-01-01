@@ -181,7 +181,7 @@
 - [x] Que el Director le escriba a un frente, cierre uno ya junto y ordene la fila (T-463, mediano, sola)
 - [x] Que Iridium avise al Director cuando un encargo se estanca, y un límite de vueltas (T-463, D-487, mediano, sola)
 - [x] La cola del Director: empezar ya, detenerla, condiciones y un tope de encargos a medias (T-441, D-478, grande, sola)
-- [ ] Ordenar la fila y «Empezar ya» desde Frentes › Ahora (T-441, D-477, chico, sola)
+- [ ] Ordenar la fila y «Empezar ya» desde Frentes › Ahora (T-441, D-477, E-213, mediano, sola)
 - [ ] Que el nombre de un paso se lea entero también en «Mientras no estabas» y en la lista para repartir (T-414, chico, sola)
 - [ ] Que al juntar dos PC no queden listas duplicadas (T-413, chico, sola)
 - [ ] Que al recargarse la ventana se vea enseguida qué IA trabaja o espera (T-397, chico, sola)

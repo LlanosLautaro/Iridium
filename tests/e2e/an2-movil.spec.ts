@@ -491,6 +491,10 @@ test('las maquetas citadas se abren ahí mismo y la respuesta lleva fotos (T-320
   await apagarPc()
   await pagina.getByRole('button', { name: 'Enviar' }).click()
   await expect(pagina.getByText('Tu PC no responde')).toBeVisible({ timeout: 15_000 })
+  // En espera se abre con su foto; mirarla no la manda dos veces ni la deja puesta para la próxima.
+  await abrir()
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible()
+  await pagina.getByRole('button', { name: 'Volver' }).click()
   await prenderPc()
   await pagina.getByRole('button', { name: 'Reintentar' }).click()
   await expect
@@ -551,6 +555,41 @@ test('un archivo que no cuenta aparece sin la PC: no se pisa, y al tocarla vuelv
   await expect
     .poll(() => readFile(respuesta('Q-7'), 'utf8'))
     .toMatch(/\*\*Opción:\*\* B\) Grilla[\s\S]*Con fotos\s+!\[imagen 1\]/)
+  await expect(pagina.getByText('No se guardó')).toHaveCount(0)
+})
+
+test('abierta todavía En espera, si aparece el archivo, Reemplazar manda también la foto (T-338)', async () => {
+  test.setTimeout(120_000)
+  await pagina
+    .getByRole('navigation', { name: 'Secciones' })
+    .getByRole('button', { name: /Bandeja/ })
+    .click()
+  await pagina.locator('.filtro', { hasText: 'Alfa' }).click()
+  const fila = pagina.locator('.q', { hasText: '¿La galería muestra una lista o una grilla?' })
+  await fila.click()
+  await pagina.getByLabel(/B\) Grilla/).check()
+  await pagina.getByLabel('Nota').fill('Con la foto')
+  await pagina.getByLabel('Elegir fotos').setInputFiles({
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(PIXEL.split(',')[1] ?? '', 'base64'),
+  })
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible()
+  await apagarPc()
+  await pagina.getByRole('button', { name: 'Enviar', exact: true }).click()
+  await expect(pagina.getByText('En espera').first()).toBeVisible({ timeout: 15_000 })
+  await mkdir(join(ruta('Alfa'), 'docs', 'respuestas'), { recursive: true })
+  await writeFile(respuesta('Q-7'), '# Q-7 — ¿Otra pregunta?\n\nLo que ya estaba escrito.\n')
+  await fila.click()
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible()
+  await prenderPc()
+  await expect(pagina.locator('.archivo-cel')).toContainText('Lo que ya estaba escrito.', { timeout: 40_000 })
+  await expect(pagina.getByLabel('Nota')).toHaveValue('Con la foto')
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible()
+  await pagina.getByRole('button', { name: 'Reemplazar con la mía' }).click()
+  await expect
+    .poll(() => readFile(respuesta('Q-7'), 'utf8'))
+    .toMatch(/\*\*Opción:\*\* B\) Grilla[\s\S]*Con la foto\s+!\[imagen 1\]/)
   await expect(pagina.getByText('No se guardó')).toHaveCount(0)
 })
 

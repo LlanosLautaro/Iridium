@@ -20,6 +20,7 @@ import type {
   BorradorCelular,
   ConversacionCelular,
   DisenoCelular,
+  FotoCelular,
   FrenteEnParalelo,
   FrentesCelular,
   IdeaCelular,
@@ -87,6 +88,7 @@ import {
   guardarVinculo,
   guardarVisto,
   leerAvisosNo,
+  leerBorrador,
   leerUltimoLugar,
   leerVinculo,
   leerVisto,
@@ -105,7 +107,7 @@ import type { HojaChat } from './pantallas/ControlesChat'
 import { Conversacion, type ImagenesDelChat } from './pantallas/Conversacion'
 import { Diseno, type ImagenMaqueta, Maqueta, Visor } from './pantallas/Diseno'
 import { Emparejar } from './pantallas/Emparejar'
-import { olvidarFotos, recordarFotos } from './pantallas/Fotos'
+import { olvidarFotos, olvidarMandadas, recordarFotos } from './pantallas/Fotos'
 import { CaminoFrente, Frentes, olvidarLugar } from './pantallas/Frentes'
 import { type AccionDeIdea, IdeaAbierta } from './pantallas/IdeaAbierta'
 import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
@@ -1080,25 +1082,43 @@ export function App() {
     }
   }
 
+  /** Por pregunta, la respuesta de la cola que ya volvió a su formulario y sus fotos (T-338). */
+  const devueltas = useRef(new Map<string, { id: string; fotos: FotoCelular[] }>())
+
   /**
-   * Muestra una pregunta. Si la PC no guardó su respuesta por un archivo que no cuenta (T-338), lo escrito vuelve al
-   * formulario y sale de la cola: se elige ahí, con el archivo a la vista.
+   * Muestra una pregunta. Si su respuesta sigue en la cola, lo escrito y sus fotos vuelven al formulario: mandarla de
+   * nuevo reemplaza a la que esperaba. Si la PC no la guardó por un archivo que no cuenta (T-338), además sale de la
+   * cola: se elige ahí, con el archivo a la vista.
    */
   const mostrarPregunta = async (q: PreguntaEntera) => {
     const clave = `${q.proyecto.id}:${q.codigo}`
-    const frenada = cola.find(
+    const suya = cola.find(
       (e) =>
-        e.tipo === 'respuesta' && e.sinContar && e.proyecto.id === q.proyecto.id && e.codigo === q.codigo,
+        e.tipo === 'respuesta' &&
+        (e.sinContar || !e.problema) &&
+        e.proyecto.id === q.proyecto.id &&
+        e.codigo === q.codigo,
     )
-    if (frenada?.tipo === 'respuesta') {
-      const { borrador, fotos = [] } = frenada.pedido
-      await guardarBorrador(clave, borrador)
-      if (fotos.length)
-        recordarFotos(
-          `pregunta:${clave}`,
-          fotos.map((f) => ({ ...f, vista: `data:${f.mime};base64,${f.base64}` })),
-        )
-      await sacar(frenada.id)
+    const antes = devueltas.current.get(clave)
+    if (antes && antes.id !== suya?.id) {
+      olvidarMandadas(`pregunta:${clave}`, antes.fotos)
+      devueltas.current.delete(clave)
+    }
+    if (suya?.tipo === 'respuesta') {
+      const { borrador, fotos = [] } = suya.pedido
+      // Lo que se cambió después de mandarla no se pisa.
+      if (antes?.id !== suya.id) {
+        if (!(await leerBorrador(clave))) await guardarBorrador(clave, borrador)
+        if (fotos.length)
+          recordarFotos(
+            `pregunta:${clave}`,
+            fotos.map((f) => ({ ...f, vista: `data:${f.mime};base64,${f.base64}` })),
+          )
+      }
+      if (suya.sinContar) {
+        await sacar(suya.id)
+        devueltas.current.delete(clave)
+      } else devueltas.current.set(clave, { id: suya.id, fotos })
     }
     abrirCapa({ tipo: 'pregunta', q })
   }
