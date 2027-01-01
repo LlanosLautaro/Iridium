@@ -614,9 +614,14 @@ describe('cuando la IA termina de responder', () => {
   it('si pidió un turno, tiene un programa o algo de fondo, espera', () => {
     const pide = bien(pedir(uno(), de('E-1'), ['carpeta'], 20))
     const corre = programaLanzado(uno(), programa('E-1', 'pruebas'), 20)
-    for (const d of [pide, corre]) {
-      expect(terminoDeResponder(d, 'E-1', { como: 'bien' }, 30)).toEqual(d)
-      expect(terminoDeResponder(d, 'E-1', { como: 'corte' }, 30)).toEqual(d)
+    const enFila = structuredClone(pide)
+    e(enFila, 'E-1').enFila = true
+    for (const [d, queda] of [
+      [pide, enFila],
+      [corre, corre],
+    ] as const) {
+      expect(terminoDeResponder(d, 'E-1', { como: 'bien' }, 30)).toEqual(queda)
+      expect(terminoDeResponder(d, 'E-1', { como: 'corte' }, 30)).toEqual(queda)
     }
     expect(terminoDeResponder(uno(), 'E-1', { como: 'bien', deFondo: true }, 30)).toEqual(uno())
   })

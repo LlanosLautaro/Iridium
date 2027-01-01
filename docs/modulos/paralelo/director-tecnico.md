@@ -63,6 +63,8 @@ La prueba larga en tu juego va después de PA-I21, cuando ya se puede mirar qué
 
 **Dónde se vería (propuesta, sin dibujar).** En Frentes › Ahora, debajo de la cola y plegada: «Podría seguir con 3 cosas». Desplegada, los renglones de la cola con su frente y su tamaño, y al final «12 esperan otra cosa», cada una con su motivo. Si algo frena a todo, lo dice una sola línea arriba. En el camino de cada frente, el motivo iría en su paso.
 
+**Por dónde entra a la cola (T-441, 2027-01-01):** `encargoDeLaLista` (`core/cola.ts`) hace de un paso de la lista un encargo de su frente. Hoy lo pide el usuario y lo hace el chat con `cola` › `llenar`; un comentario, una idea o un trabajo sin frente no entran. La segunda parte, repartir sola, usa esa misma entrada: el tope, las condiciones y lo detenido ya valen para lo que deje.
+
 ## PA-I19 — Despertarlo
 **Cuándo.** Se mira en cada pasada de los encargos, con lo que el chat todavía no sabe (`sinContarAlChat`):
 

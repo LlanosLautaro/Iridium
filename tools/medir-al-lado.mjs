@@ -53,6 +53,34 @@ const uso = () =>
     [0, 0],
   )
 
+// Lo que otros corren sin pasar por `correr` (otra IA que prueba o arma la app) también carga la PC y no lo frena `sola`:
+// se mira cada 15 s y queda anotado, para saber qué vueltas se pueden comparar.
+function mirarAjenos() {
+  const mirar = `while ($true) {
+    $t = Get-CimInstance Win32_Process
+    $padre = @{}; foreach ($p in $t) { $padre[[int]$p.ProcessId] = [int]$p.ParentProcessId }
+    $n = 0
+    foreach ($p in $t) {
+      if ($p.CommandLine -notmatch 'vitest.mjs|playwright|electron-vite|probar.mjs|UnrealEditor|UnrealBuildTool' -or $p.ProcessId -eq $PID) { continue }
+      $x = [int]$p.ProcessId; $i = 0
+      while ($x -and $x -ne ${process.pid} -and $i++ -lt 20) { $x = $padre[$x] }
+      if ($x -ne ${process.pid}) { $n++ }
+    }
+    [Console]::Out.WriteLine($n); Start-Sleep 15 }`
+  const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', mirar], {
+    stdio: ['ignore', 'pipe', 'ignore'],
+    windowsHide: true,
+  })
+  abiertos.add(p)
+  const veces = []
+  p.stdout.on('data', (b) => veces.push(...String(b).trim().split(/\s+/).map(Number)))
+  return () => {
+    p.kill()
+    abiertos.delete(p)
+    return veces.length ? Math.round((100 * veces.filter((n) => n > 0).length) / veces.length) : null
+  }
+}
+
 const tope = setTimeout(
   () => {
     for (const p of abiertos) p.kill()
@@ -64,6 +92,7 @@ const tope = setTimeout(
 
 for (const modo of process.argv.slice(2)) {
   console.log(`${new Date().toLocaleTimeString()} empieza: ${modo}`)
+  const ajenos = mirarAjenos()
   const larga = vitest('larga', [])
   let corre = true
   let libre = freemem()
@@ -86,6 +115,7 @@ for (const modo of process.argv.slice(2)) {
   corre = false
   clearInterval(reloj)
   const ahora = uso()
+  const conAjenos = ajenos()
   await alLado
   const fila = {
     modo,
@@ -93,11 +123,12 @@ for (const modo of process.argv.slice(2)) {
     larga: r,
     cortas,
     procesador: Math.round((100 * (ahora[0] - antes[0])) / (ahora[1] - antes[1])),
+    conAjenos,
     libreMinimoGB: Math.round(libre / 1e8) / 10,
   }
   appendFileSync('test-results/al-lado.jsonl', `${JSON.stringify(fila)}\n`)
   console.log(
-    `  larga: ${r.segundos} s, ${r.total} pruebas, ${r.fallas.length} fallas; procesador ${fila.procesador} %, memoria libre mínima ${fila.libreMinimoGB} GB`,
+    `  larga: ${r.segundos} s, ${r.total} pruebas, ${r.fallas.length} fallas; procesador ${fila.procesador} %, memoria libre mínima ${fila.libreMinimoGB} GB; con otros corriendo por fuera, ${conAjenos} % del tiempo`,
   )
   for (const f of r.fallas) console.log(`    ${f}`)
 }
