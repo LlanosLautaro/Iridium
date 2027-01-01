@@ -648,15 +648,15 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
   })
 
   /** E-3 corre pruebas; detrás esperan E-1, con la carpeta y las pruebas, y E-2, solo con las pruebas (T-438). */
-  const filaDeTres = async (siguen: string[] = []) => {
+  const filaDeTres = async (siguen: string[] = [], sola = false, dos = 'pruebas') => {
     m.ahora = 0
     for (const f of ['armas', 'mapa', 'sonido']) await m.usar(m.alfa, 'encargo', pedido(f))
     const [c1, c2, c3] = [await m.copiaDe('E-1'), await m.copiaDe('E-2'), await m.copiaDe('E-3')]
     await m.usar(c3, 'correr', { orden: 'tres.bat', con: 'pruebas' })
     m.ahora++
-    await m.usar(c1, 'correr', { orden: 'uno.bat', con: 'pruebas', carpeta: true })
+    await m.usar(c1, 'correr', { orden: 'uno.bat', con: 'pruebas', carpeta: true, sola })
     m.ahora++
-    await m.usar(c2, 'correr', { orden: 'dos.bat', con: 'pruebas' })
+    await m.usar(c2, 'correr', { orden: 'dos.bat', con: dos })
     for (const [id, c] of [
       ['E-1', c1],
       ['E-2', c2],
@@ -703,6 +703,85 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     ])
     await terminaPrograma(101)
     await corre('dos.bat')
+  })
+
+  it('una medida espera sin la carpeta, y mientras se la preparan no empieza nadie (T-474)', async () => {
+    await filaDeTres([], true, 'motor')
+    await m.encargos.mirar()
+    expect((await m.leer()).turnos.map((t) => `${t.que} ${t.encargo}`)).toEqual(['pruebas E-3'])
+    expect(await corrieron()).toEqual(['tres.bat'])
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain(
+      'mide sin nada al lado, y mientras tanto no empieza otra orden',
+    )
+    const p = frenarPreparacion()
+    await terminaPrograma(100)
+    await p.empezo()
+    await m.encargos.mirar()
+    await m.encargos.mirar()
+    expect(await corrieron()).toEqual(['tres.bat'])
+    p.soltar()
+    await corre('uno.bat')
+    await m.encargos.mirar()
+    expect(await corrieron()).toEqual(['tres.bat', 'uno.bat'])
+    await terminaPrograma(101)
+    await vi.waitFor(async () => expect((await corrieron()).sort()).toContain('dos.bat'), 10_000)
+  })
+
+  it('si prepararle la carpeta tarda de más y empezó otra, la medida no la recibe y conserva su lugar (T-474)', async () => {
+    await filaDeTres([], true)
+    const p = frenarPreparacion()
+    await terminaPrograma(100)
+    await p.empezo()
+    m.ahora += 11 * 60_000
+    await m.encargos.mirar()
+    await corre('dos.bat')
+    p.soltar()
+    // Las pruebas son del mismo proyecto: no llega a recibirla, y sigue en la fila.
+    await vi.waitFor(() => expect(m.registro.join('\n')).toContain('E-1 no recibe lo que le tocaba'), 10_000)
+    await m.encargos.mirar()
+    expect((await corrieron()).at(-1)).toBe('dos.bat')
+    expect((await m.leer()).turnos.filter((t) => t.encargo === 'E-1')).toEqual([])
+    await terminaPrograma(101)
+    await corre('uno.bat')
+  })
+
+  it('una medida del motor que recibió la carpeta con otra ya corriendo no la retiene (T-474)', async () => {
+    m.ahora = 0
+    for (const f of ['armas', 'mapa']) await m.usar(m.alfa, 'encargo', pedido(f))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    const p = frenarPreparacion()
+    const pide = m.usar(c1, 'correr', { orden: 'medir.bat', con: 'motor', carpeta: true, sola: true })
+    await p.empezo()
+    m.ahora += 11 * 60_000
+    await m.usar(c2, 'correr', { orden: 'otra.bat', con: 'pruebas' })
+    expect(await corrieron()).toEqual(['otra.bat'])
+    await m.termina(c2)
+    p.soltar()
+    expect((await pide).texto).toContain('Todavía no')
+    await m.termina(c1)
+    await vi.waitFor(
+      async () =>
+        expect((await m.leer()).turnos.map((t) => `${t.que} ${t.encargo}`)).toEqual(['pruebas E-2']),
+      10_000,
+    )
+    expect((await m.leer()).encargos.find((x) => x.id === 'E-1')?.pide).toMatchObject({
+      turnos: ['carpeta', 'motor'],
+      sola: true,
+    })
+    await terminaPrograma(100)
+    await corre('medir.bat')
+  })
+
+  it('a quien pide medir con la carpeta en la mano se le dice que la suelte (T-474)', async () => {
+    m.ahora = 0
+    for (const f of ['armas', 'mapa']) await m.usar(m.alfa, 'encargo', pedido(f))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await m.usar(c2, 'correr', { orden: 'otra.bat', con: 'pruebas' })
+    await m.usar(c1, 'turno', { accion: 'pedir' })
+    const r = await m.usar(c1, 'correr', { orden: 'medir.bat', con: 'motor', sola: true })
+    expect(r.texto).toMatch(
+      /Todavía no[\s\S]*suéltala[\s\S]*`carpeta: true`[\s\S]*recién cuando puedes medir/,
+    )
   })
 
   it('si la preparación se niega o tiene que esperar, el que sigue corre enseguida y nada queda tomado (T-438)', async () => {

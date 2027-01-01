@@ -141,6 +141,7 @@ import {
   vaALargo,
   vivos,
   volverAJuntar,
+  vuelveALaFila,
   yaBorro,
 } from '../core/encargos'
 import {
@@ -448,6 +449,8 @@ export class Encargos {
   private readonly seQuedan = new Map<string, Set<string>>()
   /** Quienes esperan un programa con la herramienta abierta: lo mira ella. */
   private readonly esperanPrograma = new Set<string>()
+  /** Las medidas que no pudieron soltar la carpeta para volver a la fila (T-474): se registra una vez. */
+  private readonly noVuelven = new Set<string>()
   /** Las carpetas dadas para una sola orden que se están soltando, por quién la tenía (PA-I29). */
   private readonly soltando = new Map<string, { proyecto: string; hecho: Promise<void> }>()
   /** Los proyectos frenados por la papelera: qué se avisó y cuándo toca de nuevo. Al reabrir Iridium empieza de cero. */
@@ -1559,6 +1562,8 @@ export class Encargos {
         return
       }
       case 'lanzar':
+        // Está soltando la carpeta para volver a la fila (T-474): se mira otra vez al terminar.
+        if (this.soltando.has(deQuienEs(paso.quien)) && pedidoDe(await this.leer(), paso.quien)?.sola) return
         return this.lanzar(paso.quien, paso.turno, paso.orden, paso.corta === true)
       case 'motor-abierto': {
         await this.cambiar((d) => pedirQueSuelte(d, paso.encargo, paso.motor))
@@ -2872,7 +2877,12 @@ export class Encargos {
   }
 
   /** Suelta la carpeta de un encargo: que no quede nada sin guardar ni abierto, y lo que cambió, a su copia. */
-  private async soltarDe(e: Encargo, turno: Turno, ajenos: readonly string[]): Promise<Respuesta> {
+  private async soltarDe(
+    e: Encargo,
+    turno: Turno,
+    ajenos: readonly string[],
+    vuelve = false,
+  ): Promise<Respuesta> {
     const q = quienEs(e)
     const suyas = loQueCambia(e)
     // Un pedido o una idea que llegó mientras la tenía no es suyo: lo guarda Iridium (T-435).
@@ -2901,10 +2911,11 @@ export class Encargos {
     const trae = e.trae.filter((r) => !e.arma?.some((a) => estaEn(r, a)))
     const t = c ? await traer({ ...queLleva(e), copia: c.carpeta, trae }, e.huellas) : null
     if (c) await this.d.paralelo.antesDeTurno(c.carpeta)
-    const falta = await this.intentar((x) => soltar(x, q, 'todo', this.ahora(), t?.huellas))
+    const falta = await this.intentar((x) => soltar(x, q, 'todo', this.ahora(), t?.huellas, vuelve))
     if (falta) return no(falta.join('. '))
     if (fuera.length) await this.cambiar((x) => anotarFuera(x, e.id, fuera, 'mientras'))
     this.seSolto(q)
+    if (vuelve) return si('')
     // La que tuvo para una sola orden se entera acá: al darla no había a quién decírselo.
     const pesado = await this.loPesado(q)
     return si(
@@ -2946,9 +2957,19 @@ export class Encargos {
     const e = d.encargos.find((x) => x.id === q.encargo)
     const turno = turnosDe(d, q).find((t) => t.que === 'carpeta')
     if (!e || !turno || !porSoltar(d).some((x) => mismoQuien(x, q))) return
-    const r = await this.soltarDe(e, turno, []).catch((x: unknown) =>
+    const vuelve = vuelveALaFila(d, q)
+    const r = await this.soltarDe(e, turno, [], vuelve).catch((x: unknown) =>
       no(`Falló al soltarla: ${motivoDe(x)}.`),
     )
+    if (vuelve) {
+      // Si no se puede, se prueba en la próxima vuelta: corre ella o la suelta.
+      if (r.ok) this.noVuelven.delete(q.encargo)
+      else if (!this.noVuelven.has(q.encargo)) {
+        this.noVuelven.add(q.encargo)
+        this.registrar(`${q.encargo} no puede soltar la carpeta para volver a la fila: ${r.texto}`)
+      }
+      return
+    }
     if (!r.ok) this.registrar(`${q.encargo} conserva la carpeta al terminar su orden: ${r.texto}`)
     await this.cambiar((x) =>
       r.ok
@@ -3073,11 +3094,11 @@ export class Encargos {
         )
       }
       const suyo = d.encargos.find((x) => x.id === q.encargo)
-      // Con la carpeta en la mano, los minutos que espera la decisión los esperan todos.
+      // Con la carpeta en la mano, lo que espera la decisión, o a poder medir sola, lo esperan todos.
       const suelta =
-        conCarpeta && suyo && hastaQueDecida(suyo, this.ahora()) !== null
+        conCarpeta && suyo && (args.sola === true || hastaQueDecida(suyo, this.ahora()) !== null)
           ? ' Tienes la carpeta del proyecto y los demás la esperan: retira la orden con `turno` y la acción cancelar, suéltala, ' +
-            'y pide la orden otra vez con `carpeta: true`. El plazo no vuelve a empezar.'
+            `y pide la orden otra vez con \`carpeta: true\`. ${args.sola === true ? 'Así la recibes recién cuando puedes medir.' : 'El plazo no vuelve a empezar.'}`
           : ''
       return si(
         `Todavía no: ${motivo}.${suelta} Termina tu respuesta: Iridium la corre cuando toque y te escribe al terminar.${await this.loPesado(q)}`,
