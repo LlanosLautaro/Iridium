@@ -1,11 +1,13 @@
 // T-443: cuánto tarda y qué falla en la suite entera de Vitest, sola y con pruebas cortas al lado todo el tiempo.
-// Uso: node tools/medir-al-lado.mjs sola|al-lado [sola|al-lado…]. Va con `correr` y `sola: true`: sin nada más al lado.
+// Uso: node tools/medir-al-lado.mjs sola|al-lado|app-sola|app-al-lado […]. Con `app-`, la larga son pruebas que abren la app
+// (antes, `pnpm build`). Va con `correr` y `sola: true`: sin nada más al lado.
 // Cada vuelta suma un renglón a test-results/al-lado.jsonl.
 import { spawn } from 'node:child_process'
 import { appendFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { cpus, freemem } from 'node:os'
 
 const CORTAS = ['tests/pl-biblioteca.test.ts', 'tests/pa16-encargos']
+const DE_LA_APP = ['i2-conversar', 'fs3-tablero', 'en-paralelo', 'or2-bandeja']
 const TOPE_MS = 20 * 60_000
 mkdirSync('test-results', { recursive: true })
 
@@ -35,6 +37,46 @@ function vitest(nombre, filtro) {
               ? [`${a.name}: ${(a.message ?? '').split('\n')[0]}`]
               : []
         })
+      } catch (e) {
+        r.fallas = [`sin resultado: ${e.message}`]
+      }
+      listo(r)
+    })
+  })
+  return { p, fin }
+}
+
+/** Las que abren la app, con Playwright. */
+function playwright(filtro) {
+  const json = 'test-results/al-lado-app.json'
+  rmSync(json, { force: true })
+  const desde = Date.now()
+  const p = spawn(
+    process.execPath,
+    [
+      'node_modules/@playwright/test/cli.js',
+      'test',
+      ...filtro,
+      '--reporter=json',
+      '--output=test-results/al-lado-app',
+    ],
+    { stdio: 'ignore', windowsHide: true, env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_NAME: json } },
+  )
+  abiertos.add(p)
+  const fin = new Promise((listo) => {
+    p.on('exit', (codigo) => {
+      abiertos.delete(p)
+      const r = { codigo, segundos: Math.round((Date.now() - desde) / 1000), total: 0, fallas: [] }
+      const mirar = (s) => {
+        for (const x of s.specs ?? []) {
+          r.total++
+          const error = x.tests[0]?.results.at(-1)?.error?.message ?? ''
+          if (!x.ok) r.fallas.push(`${s.file} › ${x.title}: ${error.split('\n')[0]}`)
+        }
+        for (const x of s.suites ?? []) mirar(x)
+      }
+      try {
+        for (const s of JSON.parse(readFileSync(json, 'utf8')).suites) mirar(s)
       } catch (e) {
         r.fallas = [`sin resultado: ${e.message}`]
       }
@@ -93,7 +135,7 @@ const tope = setTimeout(
 for (const modo of process.argv.slice(2)) {
   console.log(`${new Date().toLocaleTimeString()} empieza: ${modo}`)
   const ajenos = mirarAjenos()
-  const larga = vitest('larga', [])
+  const larga = modo.startsWith('app-') ? playwright(DE_LA_APP) : vitest('larga', [])
   let corre = true
   let libre = freemem()
   const antes = uso()
@@ -102,7 +144,7 @@ for (const modo of process.argv.slice(2)) {
   }, 2000)
   const cortas = []
   const alLado = (async () => {
-    for (let i = 0; modo === 'al-lado' && corre; i++) {
+    for (let i = 0; modo.endsWith('al-lado') && corre; i++) {
       const filtro = CORTAS[i % CORTAS.length]
       const c = vitest('corta', [filtro])
       const r = await c.fin
