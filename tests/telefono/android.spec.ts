@@ -117,7 +117,8 @@ test('se empareja con la PC escribiendo el código, cifrado', async () => {
   const ajustes = win.getByRole('dialog', { name: 'Celular' })
   await ajustes.getByRole('button', { name: 'Emparejar un celular' }).click()
   const codigo = (await ajustes.locator('[data-codigo]').getAttribute('data-codigo')) ?? ''
-  await pagina.getByRole('button', { name: 'Escribir el código' }).click()
+  // Recién prendido, el teléfono puede tardar en abrir la app (T-350).
+  await pagina.getByRole('button', { name: 'Escribir el código' }).click({ timeout: 60_000 })
   await pagina.getByLabel('Código', { exact: true }).fill(codigo)
   await pagina.getByPlaceholder('192.168.1.34').fill(`${PC}:${PUERTO}`)
   await pagina.getByRole('button', { name: 'Emparejar', exact: true }).click()
