@@ -463,8 +463,8 @@ test('el que está en la fila dice su lugar y cuál, desde el botón «En la fil
   const mapa = await dejar(app, 'mapa')
   corre(app, mapa, 'ping -n 3 127.0.0.1')
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
-  // Sin pestaña: está en el botón, y desde ahí se abre.
-  await expect(pestana(win, 'Mapa')).toHaveCount(0)
+  // Sin pestaña: está en el botón, y desde ahí se abre. Antes, su IA termina lo que dice: hasta ahí, trabaja.
+  await expect(pestana(win, 'Mapa')).toHaveCount(0, { timeout: 40_000 })
   await abrirDeLaFila(win, 'Mapa')
   await expect(pestana(win, 'Mapa')).toHaveAttribute('aria-selected', 'true')
   await expect(linea(win)).toHaveText(
