@@ -12,7 +12,7 @@ import {
   type VersionQueNoSalio,
 } from '../../compartido/actualizar'
 import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
-import { avanceDe, conProgramas } from '../../compartido/avanzando'
+import { avanceDe } from '../../compartido/avanzando'
 import type { EstadoCelular } from '../../compartido/celular'
 import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
@@ -1355,7 +1355,8 @@ export function registrarPuente(s: Servicios): Puente {
             }),
             trabajando: frentesTrabajando(
               ruta,
-              conProgramas(conversaciones.fichas(), encargos?.programasEnMarcha() ?? []),
+              // Solo las encendidas: un programa que corre no es una IA que trabaja (T-440).
+              conversaciones.fichas(),
               copias,
               misma,
             ),

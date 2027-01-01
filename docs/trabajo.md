@@ -2411,13 +2411,15 @@ Quien pide la carpeta y las pruebas juntas puede esperar horas: E-173 pidió el 
 Hecho el 2027-01-01: el primero de la fila recibe la carpeta y las pruebas juntas, y mientras Iridium le prepara la carpeta nadie le quita el turno. También lo conserva hasta 5 minutos si solo falta que el chat del proyecto o su propia IA terminen de responder. Si algo sale mal, sigue el próximo. Ya está en tu versión instalada. Por tu pedido se cerró sin la última tanda: tres escenas quedaron sin repetir (2c, 6a y 6b). Informe: `evidencia/T-438.md`.
 
 ## T-439 — En Frentes, el ícono de los que esperan
-Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: R-252
+Estado: hecho · Frente: Mapa · Fecha: 2026-12-31 · Origen: R-252
 En la lista de Frentes, el que trabaja lleva su ícono y los que esperan no llevan ninguno: «mostrar el icono de espera en las que estén en espera». Además, que al pasar el mouse se entienda que la IA no está corriendo ni gasta: espera Iridium, y la despierta cuando toca.
 Lo hace E-190 junto con T-440: E-187, que lo hacía aparte, se canceló en Q-602 y no entró a la app.
+Hecho el 2027-01-01: en la lista de Frentes cada uno lleva su marca: la ruedita si su IA trabaja, la consola con sus minutos si corre un programa y su lugar si está en la fila. Al pasar el mouse dice que la IA está apagada y vuelve sola.
 
 ## T-440 — Una marca distinta para cada espera
-Estado: pendiente · Frente: Mapa · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Estado: hecho · Frente: Mapa · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
 Solo gira la IA encendida. Un programa corriendo, el que está en la fila y el que no empezó llevan cada uno su marca quieta, en las pestañas, Frentes, el robot, el celular y lo que contesta `frentes_ver`. Detalle: `modulos/paralelo/auditoria-esperas.md` › 1. Que cada marca diga la verdad.
+Hecho el 2027-01-01 (E-190): lo único que gira es una IA encendida, en las pestañas, las tarjetas, Frentes, el chat y el celular. El robot cuenta y lista solo esas; los programas y la fila van al lado, en gris. Los de la fila van juntos en el botón «En la fila 3», cada uno con su lugar. Informe: `evidencia/T-440.md`.
 
 ## T-441 — La cola del Director: tope, orden y condiciones
 Estado: en curso · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
@@ -2503,8 +2505,9 @@ Estado: pendiente · Frente: Pulido · Fecha: 2027-01-01 · Origen: T-417
 Después de T-417, con 500 turnos cada mensaje cuesta 196 ms y con 20, 80: 2,4 veces más, y se había pedido parecido. Lo anterior ya no se redibuja, y `contain` y `content-visibility` no sirvieron (log de E-182). Buscar en qué se va la diferencia y decidir si vale la pena. Conviene junto con la tanda 3, que también cambia `Conversacion.tsx`.
 
 ## T-463 — El Director conduce los encargos en marcha
-Estado: en curso · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-477
-El 2026-12-31 tres arreglos listos pasaron horas en la fila y el chat del proyecto no podía hacer nada: cambiar un encargo no le llegaba a su IA. Primera parte, pedida por el usuario el 2027-01-01 y hecha por el chat del proyecto: la herramienta `encargo` suma escribirle a un frente (y retirar lo que espera), cerrar uno ya juntado y ordenar la fila; y `frentes_ver` dice desde cuándo espera cada uno y cuántas corridas fallaron. Falta: que Iridium despierte al Director cuando algo se estanca, el límite de vueltas, el camino de urgencia y la guía del Director. Detener la cola, empezar a la fuerza, las condiciones y el tope siguen en T-441 (E-189).
+Estado: hecho · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-477
+El 2026-12-31 tres arreglos listos pasaron horas en la fila y el chat del proyecto no podía hacer nada: cambiar un encargo no le llegaba a su IA. Primera parte, pedida por el usuario el 2027-01-01 y hecha por el chat del proyecto: la herramienta `encargo` suma escribirle a un frente (y retirar lo que espera), cerrar uno ya juntado y ordenar la fila; y `frentes_ver` dice desde cuándo espera cada uno y cuántas corridas fallaron. Detener la cola, empezar a la fuerza, las condiciones y el tope son de T-441 (E-189).
+Hecho el 2027-01-01: si un encargo espera más de una hora o falla dos veces seguidas, Iridium se lo cuenta al chat del proyecto, que decide qué hacer. La corrida que sigue lo espera hasta 10 minutos y después corre sola. El chat también puede pedir unas pruebas sin frenar a los demás. Informe: `evidencia/T-463.md`.
 
 ## T-464 — Las pruebas pesadas, de a una por proyecto
 Estado: hecho · Frente: Frentes · Fecha: 2027-01-01 · Origen: D-486
@@ -2525,3 +2528,8 @@ Encontrado al comprobar T-338. En el celular, si mientras escribes una respuesta
 ## T-467 — Las medidas, sin pruebas ajenas al lado
 Estado: nueva · Idea: IA · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-194
 Una medida pedida con `sola: true` solo frena lo que pasa por `correr`. Si otra IA corre pruebas o arma la app por su cuenta, la medida sale más lenta y nadie se entera. En las medidas de T-443 pasó el 26 % y el 8 % del tiempo de dos corridas. Opciones: que Iridium avise en el resultado cuánto tiempo hubo algo por fuera, o que se lo diga a quien lo corre.
+## T-468 — Las marcas de espera en los Frentes del celular
+Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-440
+Evaluada el 2027-01-01: chico, del frente Android, y puede ir sola. La PC ya sabe cómo está cada uno; falta pasárselo al celular y mostrar la misma marca.
+Recomendación: aprobar — desde el celular verías de un vistazo si un frente espera su turno o está quieto de verdad.
+En los Frentes del celular, el que trabaja lleva su ruedita, pero el que corre un programa y el que está en la fila no llevan ninguna marca. En la PC sí, desde T-440. Lo vio el evaluador (`evidencia/T-440.md`).

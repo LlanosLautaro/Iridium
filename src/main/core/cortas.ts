@@ -1,6 +1,6 @@
 // Las pruebas cortas (T-443), sin disco: cuáles pueden correr al lado de unas largas. Si una orden suele ser corta lo
 // dicen sus corridas anteriores en ese proyecto, que ya están en la historia de los encargos.
-import type { DatosEncargos } from './encargos'
+import { type DatosEncargos, esDelChat } from './encargos'
 
 /** Lo que tarda menos que esto es corto; una corrida que lo pasa deja de contar como corta. */
 export const CORTA_MS = 3 * 60_000
@@ -50,7 +50,7 @@ export function corridasDeLaOrden(d: DatosEncargos, proyecto: string, orden: str
   // Las del chat del proyecto no tienen encargo donde quedar.
   for (const p of d.programas)
     if (
-      p.encargo === 'chat' &&
+      esDelChat(p.encargo) &&
       p.termino !== undefined &&
       ruta(p.proyecto) === ruta(proyecto) &&
       pareja(p.orden) === busca

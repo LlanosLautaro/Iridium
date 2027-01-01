@@ -170,7 +170,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
 /* ───────── PZ-7 · Cuenta y señal ─────────
    Grupo: Avisos
    Para qué: un número o una marca chica que dice que hay algo, sin píldora. El naranja es lo que frena (con su brillo, D-197), el acento lo que espera sin frenar, el rojo lo que falla y el verde lo que está andando (Trabajando, R-71); si nada falla, no se muestra (D-108).
-   Estados: cuenta, cuenta que frena, punto, punto en el acento, punto naranja, punto rojo, punto del color de su texto (el estado de una tarjeta), señal de texto (con o sin ícono), señal verde, señal blanca (lo que está listo: la bandeja toda respondida, R-81), señal del tipo de una pregunta (decisión, prueba, tarea, consulta o formulario, cada uno con su color, R-201). */
+   Estados: cuenta, cuenta que frena, punto, punto en el acento, punto naranja, punto rojo, punto del color de su texto (el estado de una tarjeta), señal de texto (con o sin ícono), señal verde, señal blanca (lo que está listo: la bandeja toda respondida, R-81), señal del tipo de una pregunta (decisión, prueba, tarea, consulta o formulario, cada uno con su color, R-201), marca de una IA (trabaja, corre un programa, en la fila, espera, frenada; T-440, la única que gira es la encendida). */
 .cuenta { font: var(--estilo-codigo); color: var(--texto-3); }
 .cuenta.frena { color: var(--espera); }
 .punto { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--texto-3); flex: none; }
@@ -190,6 +190,10 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .senal.tipo-tarea { color: var(--tipo-tarea); }
 .senal.tipo-consulta { color: var(--tipo-consulta); }
 .senal.tipo-formulario { color: var(--tipo-formulario); }
+/* Cómo está una IA (T-440): la ruedita verde solo si está encendida; un programa, su ícono quieto y sus minutos; la fila, su número. */
+.marca-ia { display: inline-flex; flex: none; gap: 3px; align-items: center; font: var(--estilo-meta); font-variant-numeric: tabular-nums; color: var(--texto-3); white-space: nowrap; }
+.marca-ia .ic { width: 13px; height: 13px; flex: none; }
+.marca-ia.trabaja { color: var(--bien); }
 
 /* ───────── PZ-8 · Menú, cuadro y ventana ─────────
    Grupo: Acciones

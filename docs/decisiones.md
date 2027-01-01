@@ -398,6 +398,7 @@
 | D-485 | 2027-01-01 | En paralelo | T-441 | La cola del Director: qué salta «empezar ya», qué frena detenerla y cómo entra una versión pedida | vigente |
 | D-486 | 2027-01-01 | Frentes | T-443 | Las pruebas pesadas van de a una por proyecto, hasta dos proyectos a la vez | vigente |
 | D-488 | 2027-01-01 | Frentes | T-443 | Las pruebas cortas van por un lugar aparte, una sola en toda la PC | vigente |
+| D-487 | 2027-01-01 | En paralelo | T-463 | Lo estancado despierta al Director, la tercera corrida con error lo espera 10 minutos y su corrida usa una foto de git | vigente |
 
 ---
 
@@ -8717,3 +8718,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Medido el 2027-01-01: con cortas al lado sin pausa no apareció ninguna falla nueva en las dos vueltas comparables de la suite ni en las tres de las que abren la app. La larga tarda entre un 14 y un 20 % más, y hasta un 77 % con otra carga en la PC.
 
 **Consecuencias:** Si vuelven las fallas por tiempo con una corta al lado, lo primero es cerrar ese lugar (`hayLugarCorto` en `core/encargos.ts`). Para sumar las que abren la app hay que medir antes una corta de esas al lado de una larga, y que sus órdenes se repitan. La regla vive en `core/cortas.ts`; las medidas, en `evidencia/T-443/medidas.md`.
+## D-487 — Lo estancado despierta al Director, la tercera corrida con error lo espera 10 minutos y su corrida usa una foto de git
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-463
+- **Estado:** vigente
+
+**Contexto:** Un encargo podía pasar horas esperando un turno o repitiendo una corrida que fallaba sin que nadie se enterara, y el chat del proyecto retenía la carpeta para correr unas pruebas (E-207).
+
+**Opciones consideradas:**
+1. Plazo de 10 minutos para que el Director decida (elegida): le alcanza para leer por qué falló, y si no está, la corrida pierde poco.
+2. Plazo de 5 minutos: con el chat respondiendo otra cosa, vence casi siempre antes de que lo lea.
+3. Plazo de 30 minutos o sin plazo: de noche, sin uso o con el chat detenido, el encargo queda parado de más o para siempre.
+
+**Decisión:** Más de una hora esperando el mismo turno, o dos corridas seguidas con error, despiertan al chat del proyecto: una vez por motivo y otra a las 2 horas. Después de esas dos, la próxima corrida espera hasta 10 minutos lo que diga el Director y luego sigue sola, en el lugar que tenía; al correr, la cuenta empieza de nuevo. Cuenta cualquier orden de `correr`, del motor o de pruebas, que termine con un código distinto de 0; las que corta Iridium por colgadas siguen con su regla (D-462). El chat del proyecto corre pruebas sin la carpeta sobre una foto del último commit, sacada cuando le toca el turno.
+
+**Motivo:** Estos avisos no suman a los tres despertares seguidos sin que nada se cierre (D-416): llegan justo cuando nada se cierra, y tienen su propio límite. La foto se saca cuando le toca, y no al pedirla, para probar lo último que se juntó.
+
+**Consecuencias:** Un frente que prueba algo que falla a propósito dos veces también espera: el Director lo suelta con «seguir». La foto no tiene lo que git ignora, salvo `node_modules`: unas pruebas que necesiten otros archivos van con la carpeta. Ocupa en los datos de Iridium lo que pesa el proyecto sin su historia, una por proyecto, y se reutiliza. Si los 10 minutos resultan pocos o muchos, es un solo número (`ESPERA_DECISION_MS`).

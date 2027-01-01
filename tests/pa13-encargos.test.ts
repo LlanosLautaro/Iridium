@@ -5,13 +5,14 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { esSinVentana, sueleSerCorta } from '../src/main/core/cortas'
+import { corridasDeLaOrden, esSinVentana, sueleSerCorta } from '../src/main/core/cortas'
 import {
   abiertoDe,
   alAbrir,
   anotarAlargadas,
   anotarReservas,
   type Borrador,
+  CORRIDA,
   cambiar,
   cancelar,
   cerrar,
@@ -948,6 +949,20 @@ describe('las pruebas cortas, por un lugar aparte (T-443)', () => {
     e(d, 'E-4').historia = []
     expect(sueleSerCorta(d, ALFA, `call ${CORTA}`)).toBe(true)
     expect(sueleSerCorta(d, BETA, CORTA)).toBe(false)
+  })
+
+  it('lo que corre el chat del proyecto sobre una foto también entra, y sus corridas cuentan (T-463)', () => {
+    const chat = de(CORRIDA)
+    const d = bien(pedir(conLarga(), chat, ['pruebas'], 21, CORTA))
+    expect(lanza(d)).toEqual([`${CORRIDA} corta`])
+    expect(correTodo(d, 1001 * MIN).turnos.find((t) => t.encargo === CORRIDA)?.corta).toBe(true)
+    // Dos corridas buenas del chat alcanzan para que la orden sea corta.
+    let sin = correTodo(seis(), 0)
+    for (const t of [10, 20]) {
+      sin = correTodo(bien(pedir(sin, chat, ['pruebas'], t, CORTA)), t * MIN)
+      sin = termina(sin, CORRIDA, (t + 1) * MIN)
+    }
+    expect(corridasDeLaOrden(sin, ALFA, CORTA).map((c) => c.tardo)).toContain(MIN)
   })
 
   it('solo entran las que no abren ventanas ni miden', () => {
