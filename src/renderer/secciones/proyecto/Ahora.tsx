@@ -508,14 +508,18 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
               <Icono nombre="info" />
               <span className="globo">
                 La carpeta del proyecto, el motor y las pruebas pesadas las usa un solo frente por vez. Las
-                pruebas de otro proyecto pueden correr a la vez que las de este.
+                pruebas de otro proyecto pueden correr a la vez que las de este, y también unas que suelen
+                tardar menos de 3 minutos.
               </span>
             </button>
           }
         >
           <div className="filas">
             {a.turnos.map((t) => (
-              <div key={t.que} className="fila con-detalle fila-encargo">
+              <div
+                key={`${t.que}|${t.frente ?? t.quien}|${t.desde}`}
+                className="fila con-detalle fila-encargo"
+              >
                 <Icono nombre="reloj" />
                 <span className="principal-fila">
                   <span className="titulo-fila">{t.que}</span>

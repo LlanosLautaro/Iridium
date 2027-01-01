@@ -19,15 +19,27 @@ export async function cambiarConCuidado<T>(
   carpeta: string,
   archivo: string,
   cambiar: (texto: string) => CambioTrabajo<T>,
+  /** Se llama justo antes de escribir (T-435); devuelve a quién decirle si al final se escribió. */
+  anotar?: (antes: string, despues: string) => Promise<(escrito: boolean) => Promise<void>>,
 ): Promise<ResultadoCambioTrabajo<T>> {
   for (let intento = 1; intento <= INTENTOS_TRABAJO; intento++) {
     const antes = await leerSiExiste(carpeta, archivo)
     const r = cambiar(antes?.texto ?? '')
     if ('error' in r) return { tipo: 'error', mensaje: r.error }
     if (r.texto === (antes?.texto ?? '')) return { tipo: 'ok', dato: r.dato }
+    const terminar = await anotar?.(antes?.texto ?? '', r.texto)
     const ahora = await leerSiExiste(carpeta, archivo)
-    if (ahora?.texto !== antes?.texto || ahora?.modificado !== antes?.modificado) continue
-    await escribirAtomico(join(carpeta, ...archivo.split('/')), r.texto)
+    if (ahora?.texto !== antes?.texto || ahora?.modificado !== antes?.modificado) {
+      await terminar?.(false)
+      continue
+    }
+    try {
+      await escribirAtomico(join(carpeta, ...archivo.split('/')), r.texto)
+    } catch (e) {
+      await terminar?.(false)
+      throw e
+    }
+    await terminar?.(true)
     return { tipo: 'ok', dato: r.dato }
   }
   return {

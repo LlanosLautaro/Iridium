@@ -159,6 +159,12 @@ export async function gitDeArmado(
   return { commit, fecha: Number(segundos) * 1000, limpio: estado === '' }
 }
 
+/** Si entre esos dos commits solo cambió algo de `docs/`: la app sería la misma (T-435). Sin poder saberlo, no. */
+export async function soloCambianDocs(ruta: string, desde: string, hasta: string): Promise<boolean> {
+  const t = await correr('git', ['--no-pager', 'diff', '--name-only', '--no-renames', desde, hasta], ruta)
+  return t !== null && t.split(/\r?\n/).every((r) => /^"?docs\//.test(r))
+}
+
 /** La copia aparte donde se arma el último commit (T-238), dentro de la carpeta del armado. */
 export const COPIA_ARMADO = 'copia'
 

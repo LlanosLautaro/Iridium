@@ -380,6 +380,7 @@
 | D-466 | 2026-12-31 | Compartir | T-412 | Un proyecto que se llama como una palabra común solo frena la publicación escrito como nombre | vigente |
 | D-468 | 2026-12-31 | Orden | 10 (T-430) | Una versión lista de Iridium entra en un plazo: a los 30 minutos nada nuevo empieza solo hasta que entre | vigente |
 | D-467 | 2026-12-31 | Frentes | 10 (T-429) | De un encargo abierto se cuidan la primera copia y las 2 últimas, y el freno por la papelera se recuerda | vigente |
+| D-474 | 2026-12-31 | ideas | T-435 | Lo que Iridium escribe en las ideas se guarda solo en git, T-n por T-n | vigente |
 | D-470 | 2026-12-31 | Biblioteca | T-433 | En la PC que publica la Biblioteca, la carpeta manda: nada espera, nada la cambia ni le borra | vigente |
 | D-469 | 2026-12-31 | Frentes | 10 (T-431) | Iridium avisa qué carpeta pesada se copia antes de cada turno, y la IA decide si pasa a lo que se arma | vigente |
 | D-471 | 2026-12-31 | Preguntas | PR-I10 | Las preguntas con sus piezas se construyen como en las maquetas, las cuatro y en ese orden | vigente |
@@ -397,6 +398,7 @@
 | D-484 | 2027-01-01 | En paralelo | T-463 | El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar | vigente |
 | D-485 | 2027-01-01 | En paralelo | T-441 | La cola del Director: qué salta «empezar ya», qué frena detenerla y cómo entra una versión pedida | vigente |
 | D-486 | 2027-01-01 | Frentes | T-443 | Las pruebas pesadas van de a una por proyecto, hasta dos proyectos a la vez | vigente |
+| D-488 | 2027-01-01 | Frentes | T-443 | Las pruebas cortas van por un lugar aparte, una sola en toda la PC | vigente |
 | D-487 | 2027-01-01 | En paralelo | T-463 | Lo estancado despierta al Director, la tercera corrida con error lo espera 10 minutos y su corrida usa una foto de git | vigente |
 
 ---
@@ -8385,6 +8387,25 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Ajusta D-459; siguen iguales los 20 GB, las 3 últimas de cada proyecto, la semana de lo que quedó al cerrar una copia y, si no se puede leer `encargos.json`, cuidar todas. La primera copia puede sumar archivos que el encargo creó después, no solo los que ya estaban. Ya no se puede volver a cualquier entrega del medio de un encargo abierto. El celular recibe este aviso como «te espera», sin actualizar su app.
 
+## D-474 — Lo que Iridium escribe en las ideas se guarda solo en git, T-n por T-n
+
+- **Fecha:** 2026-12-31
+- **Ámbito:** ideas
+- **Hito o paso:** T-435
+- **Estado:** vigente
+
+**Contexto:** Un pedido escrito en docs/trabajo.md quedó sin commit y frenó dos encargos terminados (E-181). Las demás escrituras de Ideas tenían el mismo hueco.
+
+**Opciones consideradas:**
+1. Usar la fila de las respuestas con `git commit -- archivo`: poco código, pero se lleva lo que otro tenga en el mismo archivo y pierde lo pendiente si Iridium se cierra
+2. Esperar a que el archivo no tenga nada de otro: no mezcla, pero el pedido puede quedar suelto mucho rato
+3. Anotar cada T-n antes y después de escribirlo, y armar el commit con solo eso en un índice aparte: más código, no mezcla ni pierde nada
+
+**Decisión:** Cada escritura se anota antes de hacerse en `ideas-por-guardar.json`, en los datos de Iridium, y se borra de ahí cuando está en un commit. El commit «Ideas: T-n» se arma sobre la versión de git con solo los T-n y las notas que escribió Iridium, en un índice aparte y con el candado de git. Es local: lo sube la sincronización sola. Se guarda al escribir y, si no se pudo, al juntar una copia y al soltar la carpeta. Juntar, sincronizar y guardar van en una sola fila por proyecto. Un commit que solo cambia docs/ no vuelve a armar la app.
+
+**Motivo:** Es lo más simple que cumple las tres cosas a la vez: no llevarse nada ajeno, no perder un T-n si Iridium se cierra u otro descarta sus cambios, y no depender de internet.
+
+**Consecuencias:** Toda escritura nueva de Iridium en trabajo.md o docs/ideas/ tiene que pasar por el `registro` de su lugar (`LugarIdeas`). Lo que anota la IA con anotar_* no entra: lo guarda ella. Un T-n escrito por otro y sin guardar espera a que su dueño lo guarde. Si alguien borra a propósito un T-n que Iridium todavía no guardó, se rehace. Con copias abiertas se guarda en su rama de base; sin ellas, en la rama donde se escribió, y si se está en otra, espera a volver (si esa rama ya no existe, en la actual). Si otro trabajo llega de otra PC con el número de una idea sin guardar, la idea toma uno nuevo, con su nota. Si el proyecto deja `docs/` fuera de git, no se guarda nada.
 ## D-470 — En la PC que publica la Biblioteca, la carpeta manda: nada espera, nada la cambia ni le borra
 
 - **Fecha:** 2026-12-31
@@ -8697,6 +8718,26 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Con dos a la vez cada corrida tarda más: la suite de Iridium, unos 385 s en lugar de 250. Si vuelven las fallas por tiempo o falta memoria, bajar `PRUEBAS_A_LA_VEZ` a 1. El lugar aparte para las cortas (E-194) se construye encima. Cubre T-434.
 
+## D-488 — Las pruebas cortas van por un lugar aparte, una sola en toda la PC
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** Frentes
+- **Hito o paso:** T-443
+- **Estado:** vigente
+
+**Contexto:** 65 de 144 corridas de un día duraron menos de 3 minutos y esperaron detrás de las largas. El usuario preguntó por qué no podían correr en paralelo y aprobó adelantarlo.
+
+**Opciones consideradas:**
+1. Que la IA diga si su orden es corta: entra más, pero nadie lo comprueba y una larga se cuela
+2. Que lo digan las corridas anteriores de la misma orden (elegida): no hay que creerle a nadie, pero una orden nueva espera como siempre
+3. Cortar a los 3 minutos la que se alarga: libera el lugar, pero se pierde lo corrido y hay que repetirlo
+4. Sumar las pruebas que abren la app: con el historial de hoy no habría entrado ninguna de 148, porque casi nunca se repite la misma orden
+
+**Decisión:** Una orden entra al lado de una larga si terminó bien al menos dos veces en ese proyecto y ninguna de sus últimas cinco corridas llegó a 3 minutos. Solo vale para lo que no abre ventanas: Vitest, los tipos y el formato. Hay un solo lugar en toda la PC, fuera del tope de D-486. Se cierra mientras corre o está por correr una medida, y mientras se usa el motor. La que pasa los 3 minutos no se corta: cuenta como larga, no empieza otra larga de su proyecto hasta que terminen las dos, y nunca corren más de tres en total.
+
+**Motivo:** Medido el 2027-01-01: con cortas al lado sin pausa no apareció ninguna falla nueva en las dos vueltas comparables de la suite ni en las tres de las que abren la app. La larga tarda entre un 14 y un 20 % más, y hasta un 77 % con otra carga en la PC.
+
+**Consecuencias:** Si vuelven las fallas por tiempo con una corta al lado, lo primero es cerrar ese lugar (`hayLugarCorto` en `core/encargos.ts`). Para sumar las que abren la app hay que medir antes una corta de esas al lado de una larga, y que sus órdenes se repitan. La regla vive en `core/cortas.ts`; las medidas, en `evidencia/T-443/medidas.md`.
 ## D-487 — Lo estancado despierta al Director, la tercera corrida con error lo espera 10 minutos y su corrida usa una foto de git
 
 - **Fecha:** 2027-01-01

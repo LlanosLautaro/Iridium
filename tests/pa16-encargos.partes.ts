@@ -14,6 +14,8 @@ import {
   RECORDAR_FRENO_MS,
   RECORDAR_PAPELERA_MS,
 } from '../src/main/app/encargos'
+import { GuardadoDeIdeas } from '../src/main/app/guardar-ideas'
+import { anotarIdea, lugarDeProyecto } from '../src/main/app/ideas'
 import { Paralelo } from '../src/main/app/paralelo'
 import { type DatosEncargos, type Encargo, type Programa, SIN_ENCARGOS } from '../src/main/core/encargos'
 import { HERRAMIENTAS_ENCARGOS } from '../src/main/core/mcp-encargos'
@@ -67,6 +69,7 @@ class Mundo {
   alPedirProcesos: () => Promise<void> = async () => {}
   ahora = Date.now()
   paralelo!: Paralelo
+  ideas!: GuardadoDeIdeas
   encargos!: Encargos
   private pid = 100
 
@@ -85,9 +88,23 @@ class Mundo {
       mandar: async () => {},
       aLaVez: async () => this.aLaVez,
       alCambio: () => {},
+      guardarLoEscrito: (r) => this.ideas.guardar(r),
+      sinLoEscrito: (r, xs) => this.ideas.sinLosDeIridium(r, xs),
       registrar: (x) => this.registro.push(x),
       ahora: () => this.ahora,
     })
+    this.ideas = new GuardadoDeIdeas(
+      {
+        archivo: join(this.datos, 'ideas-por-guardar.json'),
+        ocupado: async (r) => this.encargos.tomada(r),
+        enFila: (r, f) => this.paralelo.sinCruzarse(r, f),
+        ramas: (r) => this.paralelo.bases(r),
+        numerar: async () => 'T-900',
+        registrar: () => {},
+        alGuardar: (r) => void this.encargos.seGuardo(r),
+      },
+      { guardar: 600_000, nota: 600_000, reintentar: 600_000 },
+    )
     await this.paralelo.iniciar()
     this.encargos = new Encargos({
       datos: this.datos,
@@ -256,6 +273,7 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
   })
   afterEach(async () => {
     m.encargos.cerrando()
+    m.ideas.cerrar()
     await vi.waitFor(() => rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }), {
       timeout: 15_000,
       interval: 300,
@@ -268,6 +286,76 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     git(en, 'add', '--', archivo)
     git(en, 'commit', '-m', mensaje)
   }
+
+  // Lo que Iridium escribe en trabajo.md mientras hay encargos (T-435). Sin `describe` propio: una parte podría no tener
+  // ninguna de estas.
+  const TRABAJO = '# Trabajo\n\n## T-1 — Algo\nEstado: pendiente\n'
+  const anotar = (titulo: string) =>
+    anotarIdea({ ...lugarDeProyecto(m.alfa), registro: m.ideas.registro(m.alfa) }, titulo)
+  const conTrabajo = async () => {
+    await guardar(m.alfa, 'docs/README.md', '# Docs\n\n**Framework:** 2026-11-16\n')
+    await guardar(m.alfa, 'docs/trabajo.md', TRABAJO)
+  }
+
+  it('ideas (T-435): no se le pide a la IA que tiene la carpeta: al soltar, queda guardado', async () => {
+    await conTrabajo()
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'src/armas/colt.txt', 'colt\n')
+    expect((await m.usar(c, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
+    expect(await anotar('Mientras trabajaba\nCon nota')).toEqual({ tipo: 'ok', codigo: 'T-2' })
+    await m.ideas.ahora(m.alfa)
+    expect(git(m.alfa, 'log', '-1', '--format=%s')).not.toContain('Ideas')
+    const r = await m.usar(c, 'turno', { accion: 'soltar' })
+    expect(r.ok, r.texto).toBe(true)
+    expect(r.texto).not.toMatch(/T-2|trabajo\.md/)
+    expect(git(m.alfa, 'log', '-1', '--format=%s')).toBe('Ideas: T-2')
+    expect(git(m.alfa, 'status', '--porcelain')).toBe('')
+  })
+
+  it('ideas (T-435): si al soltar no se puede guardar, tampoco se le pide', async () => {
+    await conTrabajo()
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'src/armas/colt.txt', 'colt\n')
+    await m.usar(c, 'turno', { accion: 'pedir' })
+    await anotar('Mientras trabajaba')
+    await writeFile(join(m.alfa, '.git/index.lock'), '')
+    const r = await m.usar(c, 'turno', { accion: 'soltar' })
+    expect(r.ok, r.texto).toBe(true)
+    await rm(join(m.alfa, '.git/index.lock'))
+    expect(await m.ideas.pendientes(m.alfa)).toEqual(['T-2'])
+  })
+
+  it('ideas (T-435): al guardarse lo que frenaba, el que esperaba entra enseguida', async () => {
+    await conTrabajo()
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await guardar(c, 'src/armas/colt.txt', 'colt\n')
+    await guardar(c, 'docs/trabajo.md', `${TRABAJO}\n## T-9 — De la copia\nEstado: hecho\n`)
+    await anotar('Una idea')
+    const candado = join(m.alfa, '.git/index.lock')
+    await writeFile(candado, '')
+    expect((await m.usar(c, 'turno', { accion: 'pedir' })).ok).toBe(true)
+    await m.termina(c)
+    await vi.waitFor(() => expect(m.registro.join(' | ')).toMatch(/E-1 espera: /), {
+      timeout: 20_000,
+      interval: 100,
+    })
+    expect(existsSync(join(m.alfa, 'src/armas/colt.txt'))).toBe(false)
+    await rm(candado)
+    // Sin que se guarde nada, sigue trabado hasta su próximo intento.
+    await m.encargos.mirar()
+    expect(existsSync(join(m.alfa, 'src/armas/colt.txt'))).toBe(false)
+    await m.ideas.ahora(m.alfa)
+    await vi.waitFor(() => expect(existsSync(join(m.alfa, 'src/armas/colt.txt'))).toBe(true), {
+      timeout: 20_000,
+      interval: 100,
+    })
+    const t = await readFile(join(m.alfa, 'docs/trabajo.md'), 'utf8')
+    expect(t).toMatch(/T-2 — Una idea/)
+    expect(t).toMatch(/T-9 — De la copia/)
+  })
 
   it('con una versión de Iridium por entrar no empieza nada; lo pedido queda y sigue después (T-430)', async () => {
     let porEntrar = false
@@ -392,7 +480,7 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     expect(n?.texto).toContain('Quedó la Colt')
     await n?.dicho()
     expect((await m.encargos.novedades(m.alfa))?.texto ?? '').not.toContain('Quedó la Colt')
-  })
+  }, 120_000)
 
   /** Pasa el tiempo y Iridium mira cada tanto, como con el reloj de verdad. */
   const pasan = async (minutos: number) => {
@@ -425,6 +513,63 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     expect((await m.leer()).programas.map((p) => [p.orden, p.sola])).toEqual([['medir.bat', true]])
     const motor = await m.usar(c2, 'correr', { orden: 'otra.bat' })
     expect(motor.texto).toContain('mide sin nada al lado')
+  })
+
+  it('una corta corre al lado de una larga, se ven las dos y, si se alarga, queda dicho (T-443)', async () => {
+    m.ahora = 0
+    const corta = 'pnpm vitest run tests/corta.test.ts'
+    for (const f of ['armas', 'mapa', 'sonido']) await m.usar(m.alfa, 'encargo', pedido(f))
+    const [c1, c2, c3] = [await m.copiaDe('E-1'), await m.copiaDe('E-2'), await m.copiaDe('E-3')]
+    // Dos corridas de un minuto: desde ahí se sabe que suele ser corta.
+    for (const pid of [100, 101]) {
+      await m.usar(c2, 'correr', { orden: corta, con: 'pruebas' })
+      m.ahora += 60_000
+      m.programas.set(pid, { abierto: false, ordenTermino: true, codigo: 0, hijos: [], quedan: [] })
+      await m.encargos.mirar()
+    }
+    await m.usar(c1, 'correr', { orden: 'probar.bat', con: 'pruebas' })
+    expect((await m.usar(c2, 'correr', { orden: corta, con: 'pruebas' })).texto).toContain('sigue corriendo')
+    expect((await m.usar(c3, 'correr', { orden: 'otra.bat', con: 'pruebas' })).texto).toContain('Todavía no')
+    const ver = (await m.usar(m.alfa, 'frentes_ver')).texto
+    expect(ver).toContain('Las pruebas pesadas: E-1 «Lo de armas», corre «probar.bat»')
+    expect(ver).toContain('Las pruebas cortas, al lado de las largas: E-2 «Lo de mapa», corre «pnpm vitest')
+    const enAhora = async () =>
+      (await m.encargos.verAhora(m.alfa))?.turnos.map((t) => [t.que, t.frente, t.sigue, t.detalle])
+    expect(await enAhora()).toEqual([
+      ['Las pruebas pesadas', 'armas', 'sonido', ''],
+      ['Las pruebas cortas', 'mapa', null, ''],
+    ])
+    // Los programas de mentira nacen en la hora de su número, casi cero: ya pasaron los 3 minutos.
+    m.ahora += 3 * 60_000
+    await m.encargos.mirar()
+    expect(await enAhora()).toEqual([
+      ['Las pruebas pesadas', 'armas', 'sonido', ''],
+      ['Las pruebas pesadas', 'mapa', 'sonido', 'tarda más de lo que suele: entró como corta'],
+    ])
+    expect((await m.usar(m.alfa, 'frentes_ver')).texto).toContain('Entró como corta y tarda más')
+  })
+
+  it('si a la copia le falta instalar lo que usa la prueba, lo dice y no toma turno (T-443)', async () => {
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c = await m.copiaDe('E-1')
+    await writeFile(
+      join(c, 'package.json'),
+      JSON.stringify({ scripts: { test: 'vitest run' }, devDependencies: { vitest: '5.1.2' } }),
+    )
+    await writeFile(join(c, 'pnpm-lock.yaml'), '')
+    const orden = { orden: 'call pnpm test', con: 'pruebas' }
+    const r = await m.usar(c, 'correr', orden)
+    expect(r.ok).toBe(false)
+    expect(r.texto).toContain('a tu copia le falta instalar «vitest»')
+    expect(r.texto).toContain('`pnpm install --frozen-lockfile`')
+    const d = await m.leer()
+    expect([d.turnos, d.programas, d.encargos[0]?.pide]).toEqual([[], [], undefined])
+    // Instalado, entra.
+    await mkdir(join(c, 'node_modules/vitest'), { recursive: true })
+    await mkdir(join(c, 'node_modules/.bin'), { recursive: true })
+    await writeFile(join(c, 'node_modules/vitest/package.json'), '{}')
+    await writeFile(join(c, 'node_modules/.bin/vitest.cmd'), '')
+    expect((await m.usar(c, 'correr', orden)).texto).toContain('sigue corriendo')
   })
 
   it('unas pruebas colgadas se cortan: pasa el que sigue, se le dice por qué y hay un aviso; a la segunda, frenado (T-408)', async () => {

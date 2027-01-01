@@ -446,10 +446,12 @@ async function repetidosEnLaCopia(c: Copia): Promise<{ ruta: string; repetidos: 
 /**
  * Junta la copia con el proyecto: el paso 1 en la copia y, si salió bien, el proyecto avanza (`merge --ff-only`). Lo
  * que llame a esto se asegura antes de que la IA del chat del proyecto esté quieta. Si la base se movió entre los dos
- * pasos, se repite el 1 una vez.
+ * pasos, se repite el 1 una vez. `guardar` deja en git lo que Iridium escribió en el proyecto (T-435), que suelto
+ * frenaría el avance: antes de empezar y otra vez justo antes de avanzar. Devuelve si hizo un commit.
  */
-export async function juntar(c: Copia): Promise<Juntado> {
-  for (let intento = 0; intento < 2; intento++) {
+export async function juntar(c: Copia, guardar?: () => Promise<boolean>): Promise<Juntado> {
+  await guardar?.()
+  for (let intento = 0; intento < 3; intento++) {
     const traido = await traerALaCopia(c)
     if (traido.resultado === 'choca' || traido.resultado === 'espera') return traido
     const actual = await texto(c.proyecto, ['branch', '--show-current'])
@@ -469,6 +471,8 @@ export async function juntar(c: Copia): Promise<Juntado> {
     const hechos = ((await texto(c.proyecto, ['rev-list', `${c.base}..${c.rama}`])) ?? '')
       .split(/\r?\n/)
       .filter(Boolean)
+    // Con un commit más, la copia lo tiene que traer antes: otra vuelta.
+    if (intento < 2 && (await guardar?.())) continue
     const r = await correr(c.proyecto, ['merge', '--ff-only', '--quiet', c.rama])
     if (r.codigo !== 0)
       return {

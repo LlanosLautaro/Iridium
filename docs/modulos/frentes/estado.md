@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión) | este archivo |
 
 ## En qué estamos ahora
+**2027-01-01, T-443 hecha (D-488, E-194):** unas pruebas que suelen tardar menos de 3 minutos entran al lado de unas largas, de a una en toda la PC. No entran mientras se mide algo ni con el motor de un juego en uso, y las que abren la app siguen en la fila. Medido, no hacen fallar a las largas, pero las demoran entre un 14 y un 20 %, y más con la PC cargada. Si a una copia le falta instalar lo que usa la prueba, la IA se entera antes de esperar. No te pide ninguna prueba. Llega con la próxima versión.
+
 **2027-01-01, T-438 hecha (D-476, E-186):** el primero de la fila recibe la carpeta y las pruebas juntas, y nadie le quita el turno mientras Iridium le prepara la carpeta. También lo conserva hasta 5 minutos si solo falta que el chat del proyecto o su propia IA terminen de responder. Ya está en la versión instalada. Se cerró sin la última tanda, por pedido tuyo: las escenas 2c, 6a y 6b no se repitieron y no se dan por comprobadas (`evidencia/T-438.md`).
 
 **2026-12-31, T-431 hecha (D-469, E-176):** si un encargo copia en cada turno una carpeta pesada que se vuelve a armar, Iridium se lo dice a la IA, que la pasa a lo que se arma y deja de copiarse, también con el encargo trabajando. Cerca del tope, Frentes › Ahora dice qué encargo ocupa más. No te pide ninguna prueba. Llega con la próxima versión.
@@ -55,6 +57,16 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - Si el chat sigue respondiendo más del tope (5 minutos), el que sigue corre igual.
 - Si las pruebas se liberan mientras la IA del primero todavía termina de responder, conserva su lugar y las recibe apenas termina, con el mismo tope de 5 minutos. *(Sumado después de la primera vuelta del evaluador, que encontró que fallaba.)*
 - Quien espera algo largo (la carpeta que tiene otro) no frena a quien pide solo las pruebas.
+
+### Criterios de T-443 (E-194), del encargo, escritos antes de la medida y de la mirada del evaluador
+- Con unas pruebas largas corriendo, una orden que suele tardar menos de 3 minutos entra enseguida; una segunda corta y una segunda larga del mismo proyecto esperan.
+- Mientras corre una medida, o está por correr, y mientras se usa el motor del juego, no entra ninguna al lado de una larga.
+- Una orden sin historial suficiente, o con una corrida larga entre las últimas cinco, va por la fila de siempre.
+- Una que entró como corta y pasa los 3 minutos sigue hasta terminar, cuenta como larga y no deja empezar otra larga; la próxima vez va por la fila.
+- A una copia sin lo que usa la prueba se le dice qué falta y cómo se instala, sin tomar turno ni lugar en la fila.
+- Quien espera la carpeta y las pruebas juntas no pierde su lugar porque entre una corta.
+- `frentes_ver` y Frentes › Ahora muestran las dos corridas, cuál es la corta, quién sigue y si se alargó.
+- Medido con la suite de verdad, varias veces: una corta al lado no hace fallar a la larga.
 
 ## Ruta
 - [x] Pensar cómo la IA trabaja sola y cómo se ve qué sigue
@@ -93,7 +105,8 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que la papelera no guarde en cada turno lo que se vuelve a armar (T-431, D-469)
 - [x] Que el primero de la fila no pierda su turno mientras Iridium le prepara la carpeta (T-438, D-476)
 - [x] Las pruebas pesadas, de a una por proyecto (T-464, chico)
-- [ ] Que las pruebas cortas no esperen detrás de las largas (T-443, mediano, sola)
+- [x] Que las pruebas cortas no esperen detrás de las largas (T-443, D-488)
+- [ ] Que `correr` avise si una orden no anda o si el resultado es de otra corrida (T-470, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -281,7 +294,15 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 - **Si alguien vuelve a mirarlo:** en 2c el que sigue tardó 29 s contra los 20 que pedía el guion, con git bloqueado (`index.lock`); se cree que por el freno que el guion le pone a git, sin confirmar. En 6a y 6b, la IA de mentira da 11 pasos si el encargo nombra «evaluador», y el guion cortaba antes de que terminara.
 - Pruebas: Vitest `pa13-encargos` y `pa16-encargos`; Playwright `t438-primero-de-la-fila.spec.ts`. Informe: `evidencia/T-438.md`.
 
+### Las pruebas cortas, por un lugar aparte (2027-01-01, T-443, D-488)
+- **Dónde está:** qué orden es corta, en `core/cortas.ts`; el lugar, `hayLugarCorto`, `vaPorLasCortas` y `anotarAlargadas` en `core/encargos.ts`; lo que falta instalar, en `infra/instalado.ts`. El detalle, en `../paralelo/encargos.md`.
+- **Lo que encontró el evaluador:** una medida que esperaba a una larga de su mismo proyecto no cerraba el lugar, y las cortas se le adelantaban. El mismo error venía de T-464: tampoco frenaba a las largas de otro proyecto. Corregido en `repartir`.
+- **Sin medir:** dos largas de proyectos distintos con una corta al lado, y una corta que abre la app.
+- **Detalle menor:** a la segunda corta se le dice que espera a la larga, cuando entra también si termina la otra corta.
+- **Para medir de nuevo:** `tools/medir-al-lado.mjs`, con `correr` y `sola: true`. Lo que otra IA corre sin `correr` también carga la PC (T-467).
+- Pruebas: Vitest `pa13-encargos`, `pa16-encargos`, `pa22` y `t443-instalado`. Informe: `evidencia/T-443.md`; las medidas, `evidencia/T-443/medidas.md`.
+
 ## Próximo paso
-Quedan en la ruta T-443, que las pruebas cortas no esperen detrás de las largas, y T-344, que un frente pueda esperar a otro, a la vista.
+Queda en la ruta T-344, que un frente pueda esperar a otro, a la vista. T-467 (las medidas, sin pruebas ajenas al lado) es una idea sin evaluar.
 T-285 y T-286 hechas (2026-12-19). Se ven con la próxima versión de Iridium: la primera noche, el avance junta la copia que quedó abierta y vuelve a tomar los frentes que chocaban con ella; lo mira el usuario en Q-531. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
 **Leer antes:** `modulos/frentes/estado.md` › La copia que no se juntaba y el aviso de los tamaños; D-368.
