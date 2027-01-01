@@ -11,6 +11,7 @@ Para el chat de un proyecto que trabaja por encargos. Dejar un encargo es la mit
 | Algo chico y acotado | tipos, estilo y las pruebas de lo que toca |
 | Algo que usa toda la app, datos del usuario, lo que no se deshace | además, la suite entera una vez y el evaluador |
 | Una falla que va y viene | repetir esa prueba sola, no la suite entera |
+| Medir tiempo o fluidez | `correr` con `sola: true`: nada corre al lado, tampoco de otro proyecto. Frena a todos: solo lo que mide |
 
 - **Nunca varias corridas completas seguidas en algo urgente.** Si hace falta esa certeza, es otro encargo, después.
 - **Partilo** si junta algo urgente con algo que puede esperar: lo urgente no espera lo otro.
