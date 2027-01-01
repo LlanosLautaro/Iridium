@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión) | este archivo |
 
 ## En qué estamos ahora
+**2027-01-01, T-474 hecha (D-489, E-215):** una orden que mide sola recibe la carpeta y el motor recién cuando puede arrancar. Mientras espera, los demás los usan; cuando le toca, no empieza otra orden y arranca apenas termina la que corre. La causa: al elegirla, en la misma vuelta se lanzaron otras pruebas, y entraron más en la media hora que tardó en prepararse la carpeta. No te pide ninguna prueba. Llega con la próxima versión.
+
 **2027-01-01, T-443 hecha (D-488, E-194):** unas pruebas que suelen tardar menos de 3 minutos entran al lado de unas largas, de a una en toda la PC. No entran mientras se mide algo ni con el motor de un juego en uso, y las que abren la app siguen en la fila. Medido, no hacen fallar a las largas, pero las demoran entre un 14 y un 20 %, y más con la PC cargada. Si a una copia le falta instalar lo que usa la prueba, la IA se entera antes de esperar. No te pide ninguna prueba. Llega con la próxima versión.
 
 **2027-01-01, T-438 hecha (D-476, E-186):** el primero de la fila recibe la carpeta y las pruebas juntas, y nadie le quita el turno mientras Iridium le prepara la carpeta. También lo conserva hasta 5 minutos si solo falta que el chat del proyecto o su propia IA terminen de responder. Ya está en la versión instalada. Se cerró sin la última tanda, por pedido tuyo: las escenas 2c, 6a y 6b no se repitieron y no se dan por comprobadas (`evidencia/T-438.md`).
@@ -68,6 +70,15 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - `frentes_ver` y Frentes › Ahora muestran las dos corridas, cuál es la corta, quién sigue y si se alargó.
 - Medido con la suite de verdad, varias veces: una corta al lado no hace fallar a la larga.
 
+### Criterios de T-474 (E-215), del encargo, escritos antes de la mirada del evaluador
+- Una orden que mide sola y pide la carpeta y el motor no recibe ninguno de los dos mientras corre algo de otro.
+- Mientras espera, quien trabaja a mano recibe la carpeta y el motor; si lo que corre es una orden del motor, las pruebas de los demás siguen empezando.
+- Cuando le toca por orden, no empieza ninguna otra orden pesada, y arranca apenas termina la que corre.
+- Mientras Iridium le prepara la carpeta, nadie empieza otra orden.
+- Si aun así, al recibir la carpeta ya corre otra orden, suelta la carpeta y el motor, conserva su lugar y corre después.
+- `frentes_ver` y Frentes › Ahora dicen qué espera la medida.
+- Sin `sola`, una orden con la carpeta y el motor se da y corre igual que antes, también con pruebas de otro al lado.
+
 ## Ruta
 - [x] Pensar cómo la IA trabaja sola y cómo se ve qué sigue
 - [x] Aprobar qué hace el avance solo y qué muestra el tablero (Q-263)
@@ -106,6 +117,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que el primero de la fila no pierda su turno mientras Iridium le prepara la carpeta (T-438, D-476)
 - [x] Las pruebas pesadas, de a una por proyecto (T-464, chico)
 - [x] Que las pruebas cortas no esperen detrás de las largas (T-443, D-488)
+- [x] Que quien mide solo no retenga el motor esperando (T-474, D-489)
 - [ ] Que `correr` avise si una orden no anda o si el resultado es de otra corrida (T-470, chico, sola)
 
 ## Cambios requeridos en documentos generales

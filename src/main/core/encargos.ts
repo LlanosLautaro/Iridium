@@ -1109,17 +1109,110 @@ function vaPorLasCortas(
   )
 }
 
-/** Lo que no deja correr su orden por una medida (T-464): la suya espera a lo que corre y la de otro no deja empezar. */
-function trabaPorMedir(d: DatosEncargos, q: Quien, p: Pedido, apartados: readonly Apartado[]): string | null {
+/** Lo que corre una orden ahora mismo: un programa que dejó algo abierto ya no cuenta. */
+const lasQueCorren = (d: DatosEncargos): Programa[] =>
+  d.programas.filter((x) => x.termino === undefined && x.ordenTermino === undefined)
+
+/**
+ * Ya recibió la carpeta para su orden, o se le está preparando, y falta que corra: cuenta como si corriera (T-474). Una
+ * preparación en marcha vale por lo que se le guarda (`apartados`), que tiene su tope.
+ */
+function porCorrer(d: DatosEncargos, q: Quien, s: Situacion): boolean {
+  if (!pedidoDe(d, q)?.orden || estaFrenada(d, q.proyecto)) return false
+  const dandose = s.dandose.some((x) => mismoProyecto(x, q.proyecto))
+  return (
+    turnosDe(d, q).some((t) => t.porOrden && (t.paso === 'dado' || (t.paso === 'dando' && !dandose))) ||
+    (s.apartados ?? []).some((x) => esDe(x, q))
+  )
+}
+
+/**
+ * Lo que no deja correr su orden por una medida (T-464): la suya espera a lo que corre o está por correr, y la de otro no
+ * deja empezar. El que ya recibió lo suyo no espera a los que están por correr: dos medidas se esperarían entre sí.
+ */
+function trabaPorMedir(
+  d: DatosEncargos,
+  q: Quien,
+  p: Pedido,
+  s: Situacion,
+  apartados: readonly Apartado[],
+): string | null {
   if (!p.orden) return null
-  const corren = d.programas.filter((x) => x.termino === undefined && x.ordenTermino === undefined)
-  const otra = corren.find((x) => p.sola || x.sola)
-  if (otra)
-    return p.sola
-      ? `Espera a que termine lo que corre ${nombreDe(d, otra)}: mide sin nada al lado`
-      : `Espera a que termine ${nombreDe(d, otra)}: mide sin nada al lado`
-  const antes = apartados.find((x) => x.sola && !esDe(x, q))
+  const corren = lasQueCorren(d)
+  const enMano = porCorrer(d, q, s)
+  if (p.sola) {
+    const siguen = enMano
+      ? []
+      : pedidos(d).filter(
+          ({ quien, pedido }) =>
+            pedido.orden &&
+            !esDe(quien, q) &&
+            (porCorrer(d, quien, s) || apartados.some((x) => !x.sola && esDe(x, quien))),
+        )
+    const otros = [...new Set([...corren, ...siguen.map((x) => x.quien)].map((x) => nombreDe(d, x)))]
+    if (otros.length) {
+      const leToca = apartados.some((x) => x.sola && esDe(x, q))
+      return (
+        `Espera a que termine lo que corre ${otros.join(', ')}: mide sin nada al lado` +
+        `, y mientras tanto ${leToca ? 'no empieza otra orden' : 'los demás siguen'}`
+      )
+    }
+  } else {
+    const mide = corren.find((x) => x.sola)
+    if (mide) return `Espera a que termine ${nombreDe(d, mide)}: mide sin nada al lado`
+  }
+  const antes = enMano ? undefined : apartados.find((x) => x.sola && !esDe(x, q))
   return antes ? `Espera a ${nombreDe(d, antes)}: va a medir sin nada al lado` : null
+}
+
+/** Si a esa medida le toca: lo único que le falta es que termine lo que ya corre o está por correr (T-474). */
+function leTocaMedir(
+  d: DatosEncargos,
+  q: Quien,
+  p: Pedido,
+  s: Situacion,
+  apartados: readonly Apartado[],
+): boolean {
+  // El motor puede seguir horas: se lo espera sin frenar a nadie.
+  if (!p.sola || lasQueCorren(d).some((x) => x.turno === 'motor')) return false
+  const otros = pedidos(d).filter(({ quien, pedido }) => pedido.orden && !pedido.sola && !esDe(quien, q))
+  const alTerminar: DatosEncargos = {
+    ...d,
+    programas: [],
+    // Se sueltan al terminar las pruebas que corren, también las de su propio proyecto, y lo que se dio para una orden.
+    turnos: d.turnos.filter(
+      (t) =>
+        esDe(t, q) ||
+        !(
+          (t.que === 'pruebas' && programaDelTurno(d, t)) ||
+          turnosDe(d, t).some((x) => x.porOrden && x.paso === 'dado')
+        ),
+    ),
+  }
+  const calma = { ...s, chatRespondiendo: [], ocupadas: [], respondiendo: new Set<string>() }
+  const corto = p.turnos.includes('carpeta') && estorboCorto(q, s) && !s.sinReserva?.has(claveTrabado(q))
+  return !trabaDelPedido(
+    alTerminar,
+    q,
+    p,
+    { ...(corto ? calma : s), apartados: [] },
+    apartados.filter((x) => x.sola || !otros.some(({ quien }) => esDe(x, quien))),
+  )
+}
+
+/**
+ * Lo que se le guarda a una medida a la que le toca: nadie empieza otra orden. Quien trabaja a mano sigue recibiendo la
+ * carpeta y el motor mientras ella espera; pasada una hora, también se le guardan, o siempre habría otro con ellos.
+ */
+function apartarParaMedir(d: DatosEncargos, q: Quien, p: Pedido, s: Situacion): Apartado[] {
+  const tiene = turnosDe(d, q).map((t) => t.que)
+  const mucho = (s.ahora ?? Date.now()) - p.desde >= ESPERA_LARGA_MS
+  return [
+    { que: 'pruebas', ...q, sola: true },
+    ...(mucho
+      ? p.turnos.filter((r) => r !== 'pruebas' && !tiene.includes(r)).map((que) => ({ que, ...q }))
+      : []),
+  ]
 }
 
 /** Por qué no se le puede dar lo que pide, o null si se puede ya. */
@@ -1145,14 +1238,19 @@ function trabaDelPedido(
   // El chat del proyecto sí: lo que pide es de su turno, que ya está en marcha.
   if (e && s.porEntrar) return POR_ENTRAR
   const faltan = p.turnos.filter((r) => !turnosDe(d, q).some((t) => t.que === r))
+  // A la medida que le toca, lo que le falta es que termine todo lo que corre, no solo quien tiene un turno suyo.
+  const mide = apartados.some((x) => x.sola && esDe(x, q)) ? trabaPorMedir(d, q, p, s, apartados) : null
+  if (mide) return mide
   const ocupan = loOcupado(d, q, apartados)
   for (const r of faltan) {
     const t = quienLoOcupa(ocupan, r, q.proyecto)
     if (!t || (r === 'pruebas' && vaPorLasCortas(d, q, p, s, apartados))) continue
     const que = r === 'carpeta' ? 'la carpeta' : r === 'motor' ? 'el motor' : 'las pruebas'
+    if (pedidoDe(d, t)?.sola && !turnosDe(d, t).some((x) => x.que === r))
+      return `Espera ${que}: le toca antes a ${nombreDe(d, t)}, que va a medir`
     return `Espera ${que}: ${r === 'pruebas' ? 'las' : r === 'motor' ? 'lo' : 'la'} tiene ${nombreDe(d, t)}`
   }
-  const medida = trabaPorMedir(d, q, p, apartados)
+  const medida = trabaPorMedir(d, q, p, s, apartados)
   if (medida) return medida
   const motor = motorQueEstorba(e, q.proyecto, faltan, s)
   if (motor) return `Espera a que cierres ${motor}`
@@ -1361,24 +1459,22 @@ const porLanzar = (q: Quien, turno: Programa['turno'], p: Pedido): Programa => (
 function repartir(datos: DatosEncargos, s: Situacion): { pasos: Paso[]; apartados: Apartado[] } {
   const d = { ...datos, turnos: [...datos.turnos], programas: [...datos.programas] }
   const pasos: Paso[] = []
-  const apartados: Apartado[] = [...(s.apartados ?? [])]
+  const apartados: Apartado[] = [
+    ...(s.apartados ?? []),
+    // La que ya fue elegida, mientras se le prepara la carpeta y hasta que corre: ni los de antes en la fila empiezan.
+    ...pedidos(datos).flatMap(({ quien, pedido }) =>
+      pedido.sola && porCorrer(datos, quien, s)
+        ? [{ que: 'pruebas' as const, ...quien, sola: true as const }]
+        : [],
+    ),
+  ]
   for (const { quien, pedido } of pedidos(datos)) {
     if (turnosDe(d, quien).some((t) => t.paso === 'dando')) continue
     if (trabaDelPedido(d, quien, pedido, s, apartados)) {
       apartados.push(...apartarle(d, quien, pedido, s, apartados))
-      // Una medida que solo espera a que terminen unas pruebas: sin esto, siempre habría otra empezando. Si lo que corre
-      // es el motor, que puede seguir horas, espera sin frenar a nadie.
-      const conMotor = d.programas.some(
-        (x) => x.turno === 'motor' && x.termino === undefined && x.ordenTermino === undefined,
-      )
-      // El turno de las que corren tampoco cuenta: el de su propio proyecto también se suelta al terminar.
-      const alTerminar = {
-        ...d,
-        programas: [],
-        turnos: d.turnos.filter((t) => t.que !== 'pruebas' || !programaDelTurno(d, t)),
-      }
-      if (pedido.sola && !conMotor && !trabaDelPedido(alTerminar, quien, pedido, s, apartados))
-        apartados.push({ que: 'pruebas', ...quien, sola: true })
+      // Una medida que solo espera a que termine lo que corre: sin esto, siempre habría otra empezando.
+      if (leTocaMedir(d, quien, pedido, s, apartados))
+        apartados.push(...apartarParaMedir(d, quien, pedido, s))
       continue
     }
     const faltan = pedido.turnos.filter((r) => !turnosDe(d, quien).some((t) => t.que === r))
@@ -1390,13 +1486,17 @@ function repartir(datos: DatosEncargos, s: Situacion): { pasos: Paso[]; apartado
         desde: pedido.desde,
         paso: 'dado',
         ...(que === 'pruebas' ? corta : {}),
+        ...(que === 'carpeta' && pedido.orden ? { porOrden: true as const } : {}),
       })
     const turno = pedido.turnos[0]
     // Con la carpeta para una orden, primero se da y, al quedar dada, el pedido pasa a ser solo la orden (`turnoDado`).
     if (pedido.orden && turno && turno !== 'carpeta') {
       pasos.push({ que: 'lanzar', quien, turno, orden: pedido.orden, ...corta })
       d.programas.push(porLanzar(quien, turno, pedido))
-    } else pasos.push({ que: 'dar', quien, turnos: faltan, ...corta })
+    } else {
+      pasos.push({ que: 'dar', quien, turnos: faltan, ...corta })
+      if (pedido.sola) apartados.push({ que: 'pruebas', ...quien, sola: true })
+    }
   }
   return { pasos, apartados }
 }
@@ -2505,7 +2605,7 @@ export function fallaAlDar(d: DatosEncargos, q: Quien, motivo: string, ahora: nu
 
 /**
  * Suelta la carpeta (y con ella el motor), o solo el motor. Que no quede nada sin guardar lo mira antes el disco.
- * `huellas`: cómo quedaron sus destinos.
+ * `huellas`: cómo quedaron sus destinos. `vuelve`: la orden que no llegó a correr sigue en la fila, en su lugar.
  */
 export function soltar(
   d: DatosEncargos,
@@ -2513,6 +2613,7 @@ export function soltar(
   que: 'todo' | 'motor',
   ahora: number,
   huellas?: Record<string, string>,
+  vuelve = false,
 ): Resultado {
   const suyos = turnosDe(d, q).filter((t) => t.que !== 'pruebas' && (que === 'todo' || t.que === 'motor'))
   if (!suyos.length) return no('No tienes ese turno')
@@ -2522,8 +2623,10 @@ export function soltar(
   const n = structuredClone(d)
   n.turnos = n.turnos.filter((t) => !esDe(t, q) || !suyos.some((x) => x.que === t.que))
   // Si además esperaba el motor para seguir en la carpeta, ya no lo espera.
-  if (que === 'todo') sacarPedido(n, q)
   const e = n.encargos.find((x) => x.id === q.encargo)
+  if (vuelve && e?.pide?.orden)
+    e.pide.turnos = RECURSOS.filter((r) => r === 'carpeta' || e.pide?.turnos.includes(r))
+  else if (que === 'todo') sacarPedido(n, q)
   if (e) {
     if (huellas) e.huellas = { ...e.huellas, ...huellas }
     e.avisos = e.avisos.filter((a) => a.por !== 'soltar')
@@ -2534,12 +2637,21 @@ export function soltar(
   return { ok: true, datos: n }
 }
 
+/**
+ * Una medida que recibió la carpeta y no puede arrancar, porque mientras se la preparaban empezó otra orden (pasó el tope
+ * de lo que se le guarda): la suelta y vuelve a la fila en su lugar (T-474).
+ */
+export const vuelveALaFila = (d: DatosEncargos, q: Quien): boolean => {
+  const p = pedidoDe(d, q)
+  return p?.sola === true && p.orden !== undefined && lasQueCorren(d).some((x) => !esDe(x, q))
+}
+
 /** Quienes tienen la carpeta por una orden que ya terminó, o que no se llegó a lanzar: hay que soltarla por ellos. */
 export function porSoltar(d: DatosEncargos): Quien[] {
   return d.turnos
     .filter((t) => t.que === 'carpeta' && t.porOrden && t.paso !== 'dando')
     .map((t): Quien => ({ proyecto: t.proyecto, encargo: t.encargo }))
-    .filter((q) => !pedidoDe(d, q) && !vivos(d, q).length)
+    .filter((q) => (!pedidoDe(d, q) || vuelveALaFila(d, q)) && !vivos(d, q).length)
 }
 
 /** La carpeta que tenía por una orden pasa a ser suya: la suelta él. */

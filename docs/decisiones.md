@@ -400,6 +400,7 @@
 | D-486 | 2027-01-01 | Frentes | T-443 | Las pruebas pesadas van de a una por proyecto, hasta dos proyectos a la vez | vigente |
 | D-488 | 2027-01-01 | Frentes | T-443 | Las pruebas cortas van por un lugar aparte, una sola en toda la PC | vigente |
 | D-487 | 2027-01-01 | En paralelo | T-463 | Lo estancado despierta al Director, la tercera corrida con error lo espera 10 minutos y su corrida usa una foto de git | vigente |
+| D-489 | 2027-01-01 | Frentes | T-474 | Una medida recibe la carpeta y el motor recién cuando puede arrancar, y a su turno nadie empieza otra orden | vigente |
 
 ---
 
@@ -8757,3 +8758,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Estos avisos no suman a los tres despertares seguidos sin que nada se cierre (D-416): llegan justo cuando nada se cierra, y tienen su propio límite. La foto se saca cuando le toca, y no al pedirla, para probar lo último que se juntó.
 
 **Consecuencias:** Un frente que prueba algo que falla a propósito dos veces también espera: el Director lo suelta con «seguir». La foto no tiene lo que git ignora, salvo `node_modules`: unas pruebas que necesiten otros archivos van con la carpeta. Ocupa en los datos de Iridium lo que pesa el proyecto sin su historia, una por proyecto, y se reutiliza. Si los 10 minutos resultan pocos o muchos, es un solo número (`ESPERA_DECISION_MS`).
+
+## D-489 — Una medida recibe la carpeta y el motor recién cuando puede arrancar, y a su turno nadie empieza otra orden
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** Frentes
+- **Hito o paso:** T-474
+- **Estado:** vigente
+
+**Contexto:** Una orden con `sola` retuvo la carpeta y el motor 20 minutos sin correr. Iridium la había elegido con todo libre, pero en esa misma vuelta lanzó otras pruebas, y entraron más mientras le preparaba la carpeta, que tardó media hora. Al recibirla ya no podía arrancar. Faltaba además juntar dos reglas: que una medida no quede relegada y que el motor, que puede seguir horas, no haga esperar a todos.
+
+**Opciones consideradas:**
+1. Guardarle la carpeta y el motor desde que le toca: arranca apenas puede, pero los deja sin usar mientras terminan las pruebas de otros
+2. No guardarle nada hasta que no corra nada: nadie espera por ella, pero con fila siempre hay otra orden y no corre nunca
+3. Que no empiecen otras órdenes y prestar la carpeta y el motor a quien trabaja a mano, hasta una hora (elegida): se usan mientras espera y la medida llega igual
+
+**Decisión:** A una medida le toca cuando solo le falta que terminen las pruebas que ya corren. Desde ahí no empieza otra orden, del motor ni de pruebas. Quien pide la carpeta o el motor para trabajar a mano los sigue recibiendo; si la medida lleva más de una hora esperando, también se le guardan. Si lo que corre es una orden del motor, espera sin frenar a nadie, y le toca cuando esa orden termina. Elegida, nadie empieza otra orden hasta que corra, ni los que estaban antes en la fila. Si la preparación pasa los 10 minutos de D-476 y empieza otra orden, al recibir la carpeta la suelta y vuelve a la fila en su lugar. La medida también espera a quien ya recibió la carpeta para su orden.
+
+**Motivo:** Las pruebas terminan en minutos y se pueden esperar; un motor puede seguir horas. Y lo que nadie usa se presta, con un tope para que la espera no sea eterna.
+
+**Consecuencias:** Precisa D-476 y D-486 para las medidas; sus topes no cambian y, sin `sola`, todo sigue igual. Mientras le toca, las pruebas de todos los proyectos pueden quedar paradas lo que tarde la que corre. A quien ya tenía la carpeta en la mano no se le quita: `correr` le dice que la suelte y pida la medida con `carpeta: true`. La regla vive en `leTocaMedir`, `apartarParaMedir` y `vuelveALaFila` (`core/encargos.ts`).
