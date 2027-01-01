@@ -827,6 +827,7 @@ export function entradaCelular(e: Entrada, ultima: boolean): EntradaCelular | nu
         texto: textoPlano(e.html),
         html: htmlParaCelular(e.html),
         cuando: e.cuando,
+        ...(e.final ? { final: true as const } : {}),
       }
     case 'herramienta':
       // Lo que dice mientras lo hace («Usando la consola») solo en el paso en vivo; terminado, lo que hizo.
@@ -838,9 +839,9 @@ export function entradaCelular(e: Entrada, ultima: boolean): EntradaCelular | nu
         vivo: ultima,
       }
     case 'aviso':
-      return { tipo: 'aviso', id: e.id, texto: e.texto, error: e.clase === 'error' }
+      return { tipo: 'aviso', id: e.id, texto: e.texto, error: e.clase === 'error', clase: e.clase }
     case 'desperto':
-      return { tipo: 'aviso', id: e.id, texto: e.texto, error: false }
+      return { tipo: 'aviso', id: e.id, texto: e.texto, error: false, clase: 'iridium', cuando: e.cuando }
     case 'sin-sesion':
       return {
         tipo: 'aviso',

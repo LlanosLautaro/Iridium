@@ -1,6 +1,6 @@
 // La conversación de un proyecto (maqueta `movil-chat`, T-267): la misma de la PC, en vivo. Arriba, el proyecto y cómo
 // está (trabajando desde hace cuánto, o cuándo terminó y cuánto lleva); el hilo con tus mensajes a la derecha y lo de
-// la IA con sus pasos en una línea; abajo, el cuadro con la cámara y la galería. Trabajando: Detener, y lo que escribas
+// la IA; sus pasos, a la vista mientras trabaja y en la línea «Proceso» al terminar, como en la PC (T-350); abajo, el cuadro con la cámara y la galería. Trabajando: Detener, y lo que escribas
 // queda en cola hasta que termine. Terminó: Continuar con el cuadro vacío, Enviar con algo. Sin la PC no se escribe.
 // Conversación nueva (T-320) deja el hilo en blanco, como Nueva en la PC: empieza recién con lo que mandes. Arriba del
 // cuadro, el modelo y el uso (`ControlesChat.tsx`). La de un frente en paralelo es esta misma pantalla, sin Nueva ni
@@ -11,9 +11,20 @@ import {
   MAXIMO_FOTOS,
   type ProyectoCelular,
 } from '@iridium/src/compartido/celular'
+import { clavesDe, type PiezaCelular, piezasDeLaIa } from '@iridium/src/compartido/proceso-celular'
 import type { AjusteIa } from '@iridium/src/compartido/puente'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
-import { type MouseEvent, useEffect, useRef, useState } from 'react'
+import {
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { horaDe } from '../celular'
 import { useEscrito } from '../escrito'
 import type { FotoLista } from '../fotos'
@@ -93,7 +104,15 @@ export interface ImagenesDelChat {
  * El texto de la IA con lo que nombra a la vista (T-322). La PC deja el lugar de cada imagen en su HTML (`data-ver`) y
  * acá se pide al verse; si no está, el lugar se va y queda su ruta en el texto.
  */
-function TextoIa({ html, imagenes }: { html: string; imagenes: ImagenesDelChat | undefined }) {
+function TextoIa({
+  id,
+  html,
+  imagenes,
+}: {
+  id: string
+  html: string
+  imagenes: ImagenesDelChat | undefined
+}) {
   const yo = useRef<HTMLDivElement>(null)
   const im = useRef(imagenes)
   im.current = imagenes
@@ -153,6 +172,7 @@ function TextoIa({ html, imagenes }: { html: string; imagenes: ImagenesDelChat |
     // biome-ignore lint/a11y/noStaticElementInteractions: los toques son de sus enlaces y sus imágenes.
     <div
       ref={yo}
+      data-e={id}
       className={hayPc ? 'texto-doc conversacion' : 'texto-doc conversacion sin-pc'}
       onClick={(e) => {
         if (!abrir(e.target)) abrirEnlace(e)
@@ -179,19 +199,29 @@ function DeLaIa({
 }) {
   switch (e.tipo) {
     case 'ia':
-      return e.html ? <TextoIa html={e.html} imagenes={imagenes} /> : <p className="texto-ia">{e.texto}</p>
+      return e.html ? (
+        <TextoIa id={e.id} html={e.html} imagenes={imagenes} />
+      ) : (
+        <p className="texto-ia" data-e={e.id}>
+          {e.texto}
+        </p>
+      )
     case 'paso':
       return (
-        <span className={e.vivo && enVivo ? 'paso vivo' : 'paso'}>
+        <span className={e.vivo && enVivo ? 'paso vivo' : 'paso'} data-e={e.id}>
           <span className="que-paso">{e.accion}</span>
           {e.objeto && <code>{e.objeto}</code>}
         </span>
       )
     case 'aviso':
-      return <p className={e.error ? 'aviso-conv error' : 'aviso-conv'}>{e.texto}</p>
+      return (
+        <p className={e.error ? 'aviso-conv error' : 'aviso-conv'} data-e={e.id}>
+          {e.texto}
+        </p>
+      )
     case 'preguntas':
       return (
-        <ul className="dejo">
+        <ul className="dejo" data-e={e.id}>
           {e.preguntas.map((q) => (
             <li key={q.codigo}>
               {alAbrirPregunta ? (
@@ -215,29 +245,97 @@ function DeLaIa({
   }
 }
 
+/** Dónde está quien lee el hilo (T-350): abajo de todo, siguiendo lo nuevo, o más arriba. */
+export interface LecturaDelHilo {
+  abajo: RefObject<boolean>
+  /** Algo cambió de alto al tocarlo: se mira de nuevo. */
+  medir: () => void
+}
+
+/**
+ * Lo que la IA hizo hasta su respuesta (T-350, como «Proceso» en la PC): a la vista mientras trabaja y, con la respuesta
+ * debajo, en una línea que se abre al tocarla. Si al terminar lo estabas leyendo, queda abierto: plegarlo te movería
+ * la pantalla.
+ */
+function Proceso({
+  pieza,
+  lectura,
+  children,
+}: {
+  pieza: Extract<PiezaCelular, { tipo: 'proceso' }>
+  lectura: LecturaDelHilo | undefined
+  children: ReactNode
+}) {
+  const { plegable } = pieza
+  const yo = useRef<HTMLDivElement>(null)
+  /** `suelto`: todavía no se pliega, o recién se puede y falta decidir (antes de que se vea). */
+  const [modo, setModo] = useState<'suelto' | 'plegado' | 'abierto'>(plegable ? 'plegado' : 'suelto')
+  useLayoutEffect(() => {
+    if (!plegable) return setModo('suelto')
+    if (modo !== 'suelto') return
+    const hilo = yo.current?.closest('.hilo')
+    const aLaVista =
+      !!hilo && !!yo.current && yo.current.getBoundingClientRect().top < hilo.getBoundingClientRect().bottom
+    setModo(lectura && !lectura.abajo.current && aLaVista ? 'abierto' : 'plegado')
+  }, [plegable, modo, lectura])
+  const abierto = modo !== 'plegado'
+  return (
+    <div ref={yo} className="proceso-cel" data-abierto={(plegable && abierto) || undefined}>
+      {plegable && (
+        <button
+          type="button"
+          className="proceso-cab"
+          aria-expanded={abierto}
+          onClick={() => {
+            setModo(abierto ? 'plegado' : 'abierto')
+            requestAnimationFrame(() => lectura?.medir())
+          }}
+        >
+          <Icono nombre="chev" />
+          Proceso
+          <span className="proceso-n">{pieza.resumen}</span>
+        </button>
+      )}
+      {(!plegable || abierto) && children}
+    </div>
+  )
+}
+
 /** El hilo: tus mensajes a la derecha y lo de la IA, con quién es, su texto y sus pasos. Lo usa también la leída. */
 export function Entradas({
   entradas,
   quien,
   enVivo,
+  trabaja = false,
   alAbrirPregunta,
   imagenes,
+  lectura,
 }: {
   entradas: EntradaCelular[]
   quien: string
   enVivo: boolean
+  /** La IA trabaja, aunque ahora no se vea la PC: lo último todavía no se pliega. */
+  trabaja?: boolean
   /** Tocar una pregunta que dejó la IA la abre; sin esto (una conversación anterior), solo se lee. */
   alAbrirPregunta?: (codigo: string) => void
   imagenes?: ImagenesDelChat
+  lectura?: LecturaDelHilo
 }) {
+  const deBloques = useRef(new Map<string, string>())
+  const deProcesos = useRef(new Map<string, string>())
+  const bloques = enBloques(entradas)
+  const claves = clavesDe(bloques, deBloques.current)
+  const una = (e: EntradaCelular) => (
+    <DeLaIa key={e.id} e={e} enVivo={enVivo} alAbrirPregunta={alAbrirPregunta} imagenes={imagenes} />
+  )
   return (
     <>
-      {enBloques(entradas).map((b) => {
+      {bloques.map((b, i) => {
         const primera = b[0]
         if (!primera) return null
         if (primera.tipo === 'yo')
           return (
-            <div key={primera.id} className="mensaje-yo">
+            <div key={claves[i]} className="mensaje-yo" data-e={primera.id}>
               {primera.fotos + primera.archivos > 0 && (
                 <span className="adjuntos-yo">
                   <Icono nombre={primera.fotos ? 'imagen' : 'clip'} />
@@ -252,18 +350,29 @@ export function Entradas({
               {primera.texto && <p>{primera.texto}</p>}
             </div>
           )
+        const antes = bloques[i - 1]?.[0]
+        const piezas = piezasDeLaIa(
+          b,
+          trabaja && i === bloques.length - 1,
+          antes?.tipo === 'yo' ? antes.cuando : null,
+        )
+        const procesos = piezas.filter((p) => p.tipo === 'proceso')
+        const deCada = clavesDe(
+          procesos.map((p) => p.pasos),
+          deProcesos.current,
+        )
         return (
-          <div key={primera.id} className="mensaje-ia">
+          <div key={claves[i]} className="mensaje-ia">
             <div className="quien">{quien}</div>
-            {b.map((e) => (
-              <DeLaIa
-                key={e.id}
-                e={e}
-                enVivo={enVivo}
-                alAbrirPregunta={alAbrirPregunta}
-                imagenes={imagenes}
-              />
-            ))}
+            {piezas.map((p) =>
+              p.tipo === 'suelta' ? (
+                una(p.entrada)
+              ) : (
+                <Proceso key={`proceso-${deCada[procesos.indexOf(p)]}`} pieza={p} lectura={lectura}>
+                  {p.pasos.map(una)}
+                </Proceso>
+              ),
+            )}
           </div>
         )
       })}
@@ -348,12 +457,40 @@ export function Conversacion({
   const c = datos === 'vieja' ? null : datos
   const ultima = c?.entradas.at(-1)?.id ?? null
 
-  // Al llegar algo nuevo, el hilo baja hasta lo último.
+  // Con quien está abajo de todo, el hilo baja con lo nuevo; con quien lee más arriba, lo que lee no se mueve (T-350).
+  const abajo = useRef(true)
+  /** Lo primero que se ve y a qué altura, para dejarlo ahí aunque arriba cambie algo. */
+  const ancla = useRef<{ id: string; alto: number } | null>(null)
+  const medir = useCallback(() => {
+    const h = hilo.current
+    if (!h) return
+    abajo.current = h.scrollHeight - h.scrollTop - h.clientHeight < 48
+    const techo = h.getBoundingClientRect().top
+    ancla.current = null
+    for (const e of h.querySelectorAll<HTMLElement>('[data-e]')) {
+      const r = e.getBoundingClientRect()
+      if (r.bottom <= techo) continue
+      ancla.current = { id: e.dataset.e ?? '', alto: r.top - techo }
+      return
+    }
+  }, [])
+  const lectura = useMemo(() => ({ abajo, medir }), [medir])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: con cada cambio de la conversación.
+  useLayoutEffect(() => {
+    const h = hilo.current
+    const a = ancla.current
+    if (!h || !a || abajo.current) return
+    const e = h.querySelector(`[data-e="${CSS.escape(a.id)}"]`)
+    const corrido = e ? e.getBoundingClientRect().top - h.getBoundingClientRect().top - a.alto : 0
+    if (Math.abs(corrido) >= 1) h.scrollTop += corrido
+  }, [c])
   // biome-ignore lint/correctness/useExhaustiveDependencies: baja con cada entrada nueva.
   useEffect(() => {
     const h = hilo.current
-    if (h) h.scrollTop = h.scrollHeight
-  }, [ultima, c?.entradas.length, c?.estado])
+    // Lo que acabas de mandar se ve siempre.
+    if (c?.entradas.at(-1)?.tipo === 'yo') abajo.current = true
+    if (h && abajo.current) h.scrollTop = h.scrollHeight
+  }, [ultima, c?.entradas.length, c?.estado, pidioNueva])
 
   // Si la IA empieza a trabajar (o termina), se deja la conversación en blanco y se va el aviso de antes; lo escrito queda.
   // biome-ignore lint/correctness/useExhaustiveDependencies: solo cuando cambia el estado.
@@ -465,7 +602,7 @@ export function Conversacion({
           <SinPc hora={sinPc} ocupado={cargando} alReintentar={alReintentar} />
         </div>
       )}
-      <div className="hilo" ref={hilo}>
+      <div className="hilo" ref={hilo} onScroll={medir}>
         {datos === 'vieja' && (
           <p className="gris vacio-conv">
             {frente
@@ -500,8 +637,10 @@ export function Conversacion({
             entradas={c.entradas}
             quien={c.quien}
             enVivo={enVivo}
+            trabaja={trabaja}
             alAbrirPregunta={alAbrirPregunta}
             imagenes={imagenes}
+            lectura={lectura}
           />
         )}
         {/* Pensando o escribiendo, sin un paso en curso a la vista: que se vea que sigue (T-351). */}
