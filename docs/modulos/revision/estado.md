@@ -66,6 +66,14 @@ Criterios, escritos antes de arreglar (2026-12-31):
 5. Las preguntas sin responder, las pestañas de los frentes y el Mapa siguen mostrando lo mismo, también justo después de responder una pregunta.
 6. Lo que no se pudo demostrar está dicho en `docs/evidencia/T-455.md`.
 
+## E-212: la prueba de conversaciones que falla siempre (T-465)
+Criterios, escritos antes de arreglar (2027-01-01):
+1. La prueba «si Iridium se cierra a la mitad de un turno…» falla antes del arreglo y pasa diez veces seguidas después.
+2. Conserva todas sus comprobaciones, y sigue fallando si Iridium deja de guardar que el turno cortado ya no está en curso.
+3. Pasan enteros `tests/app-conversacion.test.ts`, `tests/t455-memoria.test.ts` y `tests/t184-salud.test.ts`; `pnpm typecheck` y `pnpm lint`, bien.
+4. El arreglo de memoria de T-455 queda igual: `src/` no cambia.
+5. Está dicho si el usuario podía notar la falla en la app.
+
 ## Próximo paso
 Lo que sigue en la Ruta: F8 en juegos y programas sin página web (T-346).
 **Leer antes:** T-346 en `trabajo.md`.
