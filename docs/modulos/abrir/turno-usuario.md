@@ -11,7 +11,7 @@ Tocas **Quiero probar** y la PC es la próxima cosa que queda para ti. Lo que co
 ## Cómo funciona
 
 ### Quiero probar
-1. El botón está siempre abajo a la izquierda, en cualquier sección. Dice cuánto falta si la PC está ocupada. En el celular es un renglón arriba de Proyectos.
+1. El botón está siempre abajo a la izquierda, en cualquier sección. Si la PC está ocupada, dice en cuánto te toca: «Quiero probar · te toca en unos 20 min». En el celular es un renglón arriba de Proyectos.
 2. **Si está libre,** es tuya en el momento.
 3. **Si está ocupada,** vas primero, antes que todos los encargos. La orden que corre termina; no se corta.
 4. **Cuando se libera,** te avisan Iridium, Windows y el celular.
@@ -82,7 +82,7 @@ Las mismas palabras en todos los lugares. Primero, en fuerte, si se puede o cuá
 | No dice qué necesita y no corre nada | «**No dice qué necesita**» | Abrir |
 | Ya lo abriste | «**Abierto**». Uno de `nada`, «**Se abrió**», y se puede abrir otra vez | — |
 
-- **«Si lo pides» es a propósito.** Ese tiempo es el que te toca a ti, porque vas primero. Si no lo pides, al terminar lo que corre puede empezar otra orden, y el número vuelve a subir.
+- **«Si lo pides» es a propósito.** Ese tiempo es el que te toca a ti, porque vas primero. Si no lo pides, al terminar lo que corre puede empezar otra orden, y el número vuelve a subir. Por eso va también en lo corto.
 - **Interrumpir y andar lento son cosas distintas.** Lo primero arruina el trabajo de una IA; lo segundo, solo tu prueba. Se dicen distinto para que decidas bien. Con las dos a la vez, va primero lo que se arruina.
 - **Avísame cuando se pueda** es Quiero probar desde ese botón: también te guarda la PC. Un aviso que no la guardara llegaría cuando ya la tiene el siguiente. Guarda lo que ese script necesita: para uno de `motor libre`, solo el motor, y por eso puede tocarte antes. Para uno que no dice qué necesita, la PC entera. Al tocar el aviso, el script queda a la vista para abrirlo.
 - **Abrir igual** lo abre y te da el turno, salvo uno que no dice qué necesita. Lo que corría sigue hasta terminar. Si se arruinó, Iridium se lo dice a la IA de ese encargo, que la repite cuando sueltas la PC en vez de creerle al resultado.
@@ -93,7 +93,7 @@ Las mismas palabras en todos los lugares. Primero, en fuerte, si se puede o cuá
 | Lugar | Cómo |
 |---|---|
 | **Scripts** | Un renglón en cada script, sin abrirlo ni pasar el mouse. El orden no cambia: es el de `scripts.md` |
-| **Un pendiente que cita un script** (prueba, tarea, decisión) | Al lado de su botón. Si cita dos, cada uno dice lo suyo. Plegado, la versión corta junto a su código: «Ahora», «Libre en unos 20 min», «Te toca en unos 20 min». Con dos, cuenta el que no se puede abrir y, de esos, el que más tarda |
+| **Un pendiente que cita un script** (prueba, tarea, decisión) | Al lado de su botón. Si cita dos, cada uno dice lo suyo. Plegado, la versión corta junto a su código: «Ahora», «Libre en unos 20 min si lo pides», «Te toca en unos 20 min», «No se sabe cuándo se libera», «Puede ir lento», «No dice qué necesita», «Abierto». Con dos, cuenta el que no se puede abrir y, de esos, el que más tarda |
 | **El chat** | Al lado del botón del script citado |
 | **El celular** | En el pendiente y en el chat, las mismas palabras, con «Esto se hace en la PC» y **Avísame cuando se pueda**. No ofrece abrirlo ni **Abrir igual** |
 | **Ejecutar Alfa** (la tarjeta y la barra del proyecto) | No hay lugar para el renglón: lo dice al pasar el mouse. Si no es buen momento, al tocarlo sale un aviso con lo mismo y los dos botones, en vez de abrir |
@@ -136,6 +136,7 @@ Nunca hay un número que no salga de corridas de verdad.
 | **Lo abre un `.bat`, o no está en Scripts** | No se puede reconocer. La corrida sigue como hoy |
 | **El script no dice qué necesita** | Lo dice, no toma el turno y deja elegir. Si lo abres mientras corre algo, Iridium le avisa a esa IA que la corrida puede estar mal. El control le pide la línea a la IA del proyecto |
 | **Tienes el motor y quieres jugar** | El juego dice cuándo terminan las pruebas que siguen. **Avísame** te guarda la PC entera sin soltar el motor |
+| **Esperas la PC entera y abres uno de `motor libre`** | Si dice «Puedes abrirlo ahora», se abre y conservas tu lugar: la PC entera te toca igual cuando termine lo demás. Con **Abrir igual**, también |
 | **Lo que corre termina mientras miras** | El renglón pasa a «Puedes abrirlo ahora». Si nadie la pidió y entra otra orden, vuelve a decir cuánto falta |
 | **Una prueba corta (D-488)** | Cuenta como cualquier prueba: frena a los de `PC tranquila` ese rato, con su tiempo |
 | **Una página o un archivo** | Iridium no sabe cuándo lo cierras: se suelta con el botón o con la pregunta |
@@ -174,7 +175,7 @@ En `encargos.json`, porque cambia junto con los turnos:
 usuario?  { pidio?, dio?, toma?: 'pc' | 'motor', pide?: 'pc' | 'motor', para?: { proyecto, script },
             abiertos: [{ pid, nacio, proyecto, script }], cerro?, pregunto?, sigueHasta?, arruino?: [orden] }
 ```
-`toma` es lo que ya tienes y `pide`, lo que esperas: con el motor en la mano puedes pedir la PC entera. Con `toma: 'motor'` (abriste un script `motor libre`, o lo pediste con **Avísame**), las pruebas comunes siguen: no le molestan. Quiero probar toma siempre la PC entera. `arruino` nombra la orden y no solo el encargo, para no contarla como algo que todavía se puede interrumpir. Una versión anterior de Iridium no conoce el campo: lo ignora y los turnos andan como hoy.
+`toma` es lo que ya tienes y `pide`, lo que esperas: con el motor en la mano puedes pedir la PC entera, y esperándola puedes abrir algo en el motor. Con `toma: 'motor'` (abriste un script `motor libre`, o lo pediste con **Avísame**), las pruebas comunes siguen: no le molestan. Quiero probar toma siempre la PC entera. `arruino` nombra la orden y no solo el encargo, para no contarla como algo que todavía se puede interrumpir. Una versión anterior de Iridium no conoce el campo: lo ignora y los turnos andan como hoy.
 
 ### Los estados
 ```
@@ -183,6 +184,7 @@ ocupada ── pedir ──→ esperando ── termina ──→ tuyo          
 ocupada ── abrir igual ─────────────→ tuyo (anota lo que arruinó)
 esperando ── dejar de esperar ──→ ocupada     esperando ── abrir igual ──→ tuyo
 tuyo (solo el motor) ── pedir la PC ──→ esperando, sin soltar el motor ──→ tuyo
+esperando la PC ── abrir uno de motor libre ──→ sigue esperando, con el motor
 tuyo ── nadie la toca y alguien espera ──→ pregunta ── sigo ──→ tuyo
                                            pregunta ── soltar, o 10 min ──→ libre
 ```
@@ -208,7 +210,7 @@ AB-I4 va primero porque resuelve sola la mitad del pedido, sin esperar a que los
 - **Cortar lo que corre para darte la PC:** puede dejar una publicación a medias. Abrir igual ya cubre la prisa.
 - **Detener la cola por ti:** vale para un proyecto, no avisa y alguien la tiene que soltar.
 - **Ordenar los scripts por los que se pueden abrir:** cambiarían de lugar justo cuando vas a tocar uno.
-- **Decir solo «Libre en 20 min»:** sin pedirla, a los 20 minutos puede haber empezado otra cosa, y habrías esperado para nada.
+- **Decir solo «Libre en 20 min», sin «si lo pides»,** ni siquiera en corto: sin pedirla, a los 20 minutos puede haber empezado otra cosa, y habrías esperado para nada.
 - **Que Iridium adivine qué necesita un script por su nombre:** si se equivoca, arruina una corrida diciendo que no pasa nada.
 - **Soltar la PC apenas cierras el juego:** entre dos pruebas seguidas se la llevaría un encargo de una hora.
 - **Frenar también a las IA que escriben:** casi no usan la PC y perderías ese rato de trabajo.

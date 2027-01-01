@@ -116,7 +116,8 @@ function decide(pide, e) {
   const noSabe = n == null ? `: ${porQueNoSeSabe(cs)}` : ''
   const fuerte = pedido ? teToca : tuya ? (n == null ? 'Irá lento hasta que termine' : `Irá lento ${unos(n)} más`) : n == null ? 'No se sabe cuándo se libera' : `Libre en ${unos(n)}`
   const resto = tuya ? `: ${lentas}` : `${noSabe || (pedido ? '' : ' si lo pides')}. ${porque}`
-  return { clase: 'frena', ic: 'aviso', fuerte, resto, corta: fuerte, ...botones }
+  // En corto también dice «si lo pides»: sin pedirlo, a esa hora puede haber empezado otra cosa.
+  return { clase: 'frena', ic: 'aviso', fuerte, resto, corta: pedido || tuya || n == null ? fuerte : `${fuerte} si lo pides`, ...botones }
 }
 /** De los scripts que cita un pendiente, el que manda en lo corto: el que no se puede, y de esos el que más tarda. */
 function elQueMasPide(cuales, e) {
@@ -129,6 +130,7 @@ const TURNO = {
   recien: ['La pediste libre', { barra: 'Tu turno' }],
   tuyo: ['Con el juego abierto', { barra: 'Tu turno · 12 min', abiertos: [0] }],
   segunda: ['Enviaste una prueba', { barra: 'Tu turno · 14 min', abiertos: [0], hechas: 1 }],
+  sigo: ['Cerraste el juego y sigues', { barra: 'Tu turno · 15 min', hechas: 1 }],
   tercera: ['Enviaste dos', { barra: 'Tu turno · 17 min', abiertos: [0], hechas: 2 }],
   todas: ['Enviaste las tres', { barra: 'Tu turno · 20 min', abiertos: [0], hechas: 3 }],
   mirando: ['Solo el motor, con pruebas corriendo', { barra: 'Tu turno · el motor', toma: 'motor', corre: [SUITE], abiertos: [1] }],
@@ -145,6 +147,8 @@ function estadoDe(k) {
     if (!pide || pide === 'nada') return { ...b, abiertos }
     if (b.turno === 'mio' && b.toma === 'pc') return { ...b, abiertos }
     const corre = b.corre.map((c) => (c.tipo === 'motor' && choca(pide, c) ? { ...c, arruinada: true } : c))
+    // Esperas la PC entera y abres uno del motor: conservas tu lugar.
+    if (b.turno === 'espera' && b.toma === 'pc' && pide === 'motor') return { ...b, corre, abiertos, desde: `${hace}-${i}-${b.desde}` }
     const toma = pide === 'motor' ? 'motor' : 'pc'
     return { ...b, corre, toma, turno: 'mio', barra: toma === 'motor' ? 'Tu turno · el motor' : 'Tu turno · 1 min', abiertos, cargada: false, fijo: null, recienAbierto: true }
   }
@@ -172,7 +176,8 @@ const momento = (i) => {
   const d = decide(SCRIPTS[i].pide, E)
   return E.abiertos.includes(i) ? { clase: 'ya', ic: 'seguir', fuerte: 'Abierto', resto: '', corta: 'Abierto' } : d
 }
-const corta = (p) => { const d = momento(elQueMasPide(p.guiones, E)); return renglon(d.clase, d.ic, d.corta) }
+/** Lo corto de un pendiente. Uno de Beta cita su propio juego: que el de Alfa esté abierto no lo cambia. */
+const corta = (p) => { const i = elQueMasPide(p.guiones, E); const d = p.p ? decide(SCRIPTS[i].pide, E) : momento(i); return renglon(d.clase, d.ic, d.corta) }
 const boton = ([t, va, clase = 'sin-fondo']) => `<button type="button" class="boton ${clase}" data-va="${va}">${t}</button>`
 /** Un script citado: aquí no se abre, pero se sabe si es buen momento y se puede pedir el aviso. */
 const citado = (i) => {
@@ -195,18 +200,18 @@ function laPc() {
   const soltar = ['Soltar la PC', 'libre', 'secundario']
   const n = faltaDe(E.corre)
   const fijo = {
-    toca: ['La PC es tuya', 'Tu turno · 2 encargos esperan', '<p>Se te guarda 10 min, hasta que abras algo en ella. 2 encargos esperan a que termines.</p>', [soltar]],
-    recien: ['La PC es tuya', 'Tu turno', '<p>Se te guarda 10 min, hasta que abras algo en ella.</p>', [soltar]],
-    cerro: ['Cerraste el juego', 'Se suelta en 5 min', '<p>La PC se suelta en 5 min si no abres nada más.</p>', [['Soltarla ya', 'libre', 'secundario'], ['Sigo probando', 'segunda', 'secundario']]],
+    toca: ['La PC es tuya', 'Tu turno · 2 encargos esperan', '<p>2 encargos esperan a que termines. Si en 10 min no abriste nada en ella, te preguntamos si sigues.</p>', [soltar]],
+    recien: ['La PC es tuya', 'Tu turno', '<p>Si en 10 min no abriste nada en ella y alguien la espera, te preguntamos si sigues.</p>', [soltar]],
+    cerro: ['Cerraste el juego', 'Se suelta en 5 min', '<p>La PC se suelta en 5 min si no abres nada más.</p>', [['Soltarla ya', 'libre', 'secundario'], ['Sigo probando', 'sigo', 'secundario']]],
     olvidado: ['¿Sigues probando?', '¿Sigues probando?', '<p>Hace 15 min que nadie toca la PC y 2 encargos esperan. Si no contestas en 10 min, se suelta. El juego no se cierra.</p>', [soltar, ['Sigo probando', 'tuyo', 'secundario']]],
     mirando: ['Tienes el motor', 'Tu turno · el motor', '<p>El bosque está abierto en el motor. Las pruebas comunes pueden seguir: no le molestan.</p>', [['Soltar el motor', 'libre', 'secundario']]],
   }[E.fijo]
   if (fijo) return fijo
   if (E.turno === 'espera') return [cuandoToca(), cuandoToca(), `${(E.toma === 'motor' ? E.corre.filter((c) => c.tipo === 'motor') : E.corre).map(corre).join('')}<p>Vas primero. ${E.toma === 'motor' ? 'Las pruebas comunes pueden seguir.' : mientras} Este celular te avisa.</p>`, [['Dejar de esperar', E.desde, 'secundario']]]
-  if (E.turno === 'mio') return [E.barra.replace(' · ', ', hace '), E.barra, '<p>El juego está abierto. 2 encargos esperan a que termines.</p>', [soltar]]
+  if (E.turno === 'mio') return [E.barra.replace(' · ', ', hace '), E.barra, `<p>${E.abiertos.includes(0) ? 'El juego está abierto. ' : ''}2 encargos esperan a que termines.</p>`, [soltar]]
   if (E.cargada) return ['La PC está al 82 %', 'Al 82 % con otro programa', '<p>Nada de lo que lanzó Iridium está corriendo: es otro programa, o una IA que prueba por su cuenta.</p>', [['Quiero probar', 'recien', 'principal']]]
-  if (!E.corre.length) return ['La PC está libre', 'Libre', '<p>Al pedirla se te guarda 10 min, hasta que abras algo en ella.</p>', [['Quiero probar', 'recien', 'principal']]]
-  return ['La PC está ocupada', n == null ? 'Ocupada · no se sabe cuánto falta' : `Ocupada · libre en ${unos(n)}`, `${corren}<p>Si la pides, vas primero. ${mientras}</p>`, [['Quiero probar', `esperando-${clave}`, 'principal']]]
+  if (!E.corre.length) return ['La PC está libre', 'Libre', '<p>Al pedirla no empieza nada más hasta que termines.</p>', [['Quiero probar', 'recien', 'principal']]]
+  return ['La PC está ocupada', n == null ? 'Ocupada · no se sabe cuánto falta' : `Libre en ${unos(n)} si la pides`, `${corren}<p>Si la pides, vas primero. ${mientras}</p>`, [['Quiero probar', `esperando-${clave}`, 'principal']]]
 }
 const AVISOS = {
   toca: ['La PC es tuya', 'Terminó la medición de Beta. Tienes 3 pruebas de Alfa para hacer.', [['Soltar la PC', 'libre']]],

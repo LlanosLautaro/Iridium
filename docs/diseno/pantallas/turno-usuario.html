@@ -132,7 +132,8 @@ function decide(pide, e) {
   const noSabe = n == null ? `: ${porQueNoSeSabe(cs)}` : ''
   const fuerte = pedido ? teToca : tuya ? (n == null ? 'Irá lento hasta que termine' : `Irá lento ${unos(n)} más`) : n == null ? 'No se sabe cuándo se libera' : `Libre en ${unos(n)}`
   const resto = tuya ? `: ${lentas}` : `${noSabe || (pedido ? '' : ' si lo pides')}. ${porque}`
-  return { clase: 'frena', ic: 'aviso', fuerte, resto, corta: fuerte, ...botones }
+  // En corto también dice «si lo pides»: sin pedirlo, a esa hora puede haber empezado otra cosa.
+  return { clase: 'frena', ic: 'aviso', fuerte, resto, corta: pedido || tuya || n == null ? fuerte : `${fuerte} si lo pides`, ...botones }
 }
 /** De los scripts que cita un pendiente, el que manda en lo corto: el que no se puede, y de esos el que más tarda. */
 function elQueMasPide(cuales, e) {
@@ -145,6 +146,7 @@ const TURNO = {
   recien: ['La pediste libre', { barra: 'Tu turno' }],
   tuyo: ['Con el juego abierto', { barra: 'Tu turno · 12 min', abiertos: [0] }],
   segunda: ['Enviaste una prueba', { barra: 'Tu turno · 14 min', abiertos: [0], hechas: 1 }],
+  sigo: ['Cerraste el juego y sigues', { barra: 'Tu turno · 15 min', hechas: 1 }],
   tercera: ['Enviaste dos', { barra: 'Tu turno · 17 min', abiertos: [0], hechas: 2 }],
   todas: ['Enviaste las tres', { barra: 'Tu turno · 20 min', abiertos: [0], hechas: 3 }],
   mirando: ['Solo el motor, con pruebas corriendo', { barra: 'Tu turno · el motor', toma: 'motor', corre: [SUITE], abiertos: [1] }],
@@ -161,6 +163,8 @@ function estadoDe(k) {
     if (!pide || pide === 'nada') return { ...b, abiertos }
     if (b.turno === 'mio' && b.toma === 'pc') return { ...b, abiertos }
     const corre = b.corre.map((c) => (c.tipo === 'motor' && choca(pide, c) ? { ...c, arruinada: true } : c))
+    // Esperas la PC entera y abres uno del motor: conservas tu lugar.
+    if (b.turno === 'espera' && b.toma === 'pc' && pide === 'motor') return { ...b, corre, abiertos, desde: `${hace}-${i}-${b.desde}` }
     const toma = pide === 'motor' ? 'motor' : 'pc'
     return { ...b, corre, toma, turno: 'mio', barra: toma === 'motor' ? 'Tu turno · el motor' : 'Tu turno · 1 min', abiertos, cargada: false, fijo: null, recienAbierto: true }
   }
@@ -216,7 +220,7 @@ const bloque = (t, n, frena, cuerpo, debajo = '') => `<section class="bloque"><h
 
 /** El renglón del grupo «Pruebas con la PC libre»: cómo está la PC entera, con lo que se puede hacer. */
 function cabeceraPc(quedan) {
-  if (E.fijo === 'cerro') return renglon('', 'reloj', `<b>Quedan ${quedan}.</b> La PC se suelta en 5 min si no abres nada`) + btn('Sigo probando', 'segunda', 'secundario')
+  if (E.fijo === 'cerro') return renglon('', 'reloj', `<b>Quedan ${quedan}.</b> La PC se suelta en 5 min si no abres nada`) + btn('Sigo probando', 'sigo', 'secundario')
   if (E.turno === 'espera') return renglon('', 'reloj', `<b>${cuandoToca()}.</b> Te avisamos aquí y en el celular`) + btn('Dejar de esperar', E.desde, 'sin-fondo')
   if (E.turno === 'mio') {
     const t = E.toma === 'motor' ? '<b>Tienes el motor.</b> Las pruebas comunes pueden seguir' : !quedan ? '<b>Hiciste las 3.</b> La PC se suelta sola cuando cierres el juego'
@@ -275,15 +279,15 @@ function pintarPanel() {
   const arruinada = E.corre.find((c) => c.arruinada)
   const fijo = {
     toca: () => caja('La PC es tuya', `<p>2 encargos esperan a que termines.</p>${pendientes}`, soltar),
-    recien: () => caja('La PC es tuya', `<p>Se te guarda 10 min, hasta que abras algo.</p>${pendientes}`, soltar),
-    cerro: () => caja('Cerraste el juego', '<p>La PC se suelta en 5 min si no abres nada más.</p>', btn('Soltarla ya', 'libre', 'secundario'), btn('Sigo probando', 'segunda', 'sin-fondo')),
+    recien: () => caja('La PC es tuya', `<p>Si en 10 min no abriste nada y alguien la espera, te preguntamos si sigues.</p>${pendientes}`, soltar),
+    cerro: () => caja('Cerraste el juego', '<p>La PC se suelta en 5 min si no abres nada más.</p>', btn('Soltarla ya', 'libre', 'secundario'), btn('Sigo probando', 'sigo', 'sin-fondo')),
     olvidado: () => caja('¿Sigues probando?', '<p>Hace 15 min que no tocas la PC y 2 encargos esperan. Si no contestas en 10 min, se suelta. El juego no se cierra.</p>', btn('Sigo probando', 'tuyo', 'secundario'), soltar),
   }[E.fijo]
   const cuerpo = fijo ? fijo()
     : E.turno === 'espera' && E.toma === 'motor' ? caja(cuandoToca(), `${E.corre.filter((c) => c.tipo === 'motor').map(corre).join('')}<p>Vas primero con el motor. Las pruebas comunes pueden seguir. Te avisamos aquí y en el celular.</p>`, btn('Dejar de esperar', E.desde, 'secundario'))
     : E.turno === 'espera' ? caja(cuandoToca(), `${corren}<p>Vas primero. ${mientras} Te avisamos aquí y en el celular.</p>`, btn('Dejar de esperar', E.desde, 'secundario'))
     : E.turno === 'mio' && E.toma === 'motor' ? caja('Tienes el motor', `<p>Abriste ${nombres}${arruinada ? `. Eso interrumpió ${arruinada.corto}: se repite cuando lo sueltes` : ''}. Las pruebas comunes pueden seguir: no le molestan.</p>`, btn('Soltar el motor', 'libre', 'secundario'))
-    : E.turno === 'mio' ? caja(E.recienAbierto ? 'Tu turno, hace 1 min' : mayus(E.barra.replace(' · ', ', hace ')), `<p>Abriste ${nombres}. ${arruinada ? `Eso interrumpió ${arruinada.corto}: se repite cuando sueltes la PC.` : E.corre.length ? `Irá lento ${unos(falta())} más: ${E.corre[0].ahora}.` : '2 encargos esperan a que termines.'}</p>${E.hechas ? pendientes : ''}`, soltar)
+    : E.turno === 'mio' ? caja(E.recienAbierto ? 'Tu turno, hace 1 min' : mayus(E.barra.replace(' · ', ', hace ')), `<p>${nombres ? `Abriste ${nombres}. ` : ''}${arruinada ? `Eso interrumpió ${arruinada.corto}: se repite cuando sueltes la PC.` : E.corre.length ? `Irá lento ${unos(falta())} más: ${E.corre[0].ahora}.` : '2 encargos esperan a que termines.'}</p>${E.hechas ? pendientes : ''}`, soltar)
     : E.cargada ? caja('La PC está al 82 %', '<p>Nada de lo que lanzó Iridium está corriendo: es otro programa, o una IA que prueba por su cuenta.</p>', btn('Quiero probar', 'recien', 'principal'))
     : !E.corre.length ? caja('La PC está libre', pendientes, btn('Quiero probar', 'recien', 'principal'))
     : caja('La PC está ocupada', `${corren}<p>Si la pides, vas primero. ${mientras}</p>`, btn('Quiero probar', `esperando-${clave}`, 'principal'))
@@ -305,7 +309,7 @@ function textoBarra() {
   if (E.turno === 'mio') return E.barra
   if (!E.corre.length) return 'Quiero probar'
   const n = falta()
-  return `Quiero probar · ${n == null ? 'no se sabe cuánto falta' : `libre en ${unos(n)}`}`
+  return `Quiero probar · ${n == null ? 'no se sabe cuánto falta' : `te toca en ${unos(n)}`}`
 }
 
 function pintar() {
