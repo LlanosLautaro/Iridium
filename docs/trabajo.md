@@ -2582,3 +2582,11 @@ Recomendación: aprobar — ya dejó un motor parado 20 minutos con tres encargo
 Una orden de `correr` con `sola: true` recibió la carpeta y el motor, pero no pudo arrancar porque todavía corrían pruebas pesadas de otro. Se quedó con los dos turnos sin usarlos unos 20 minutos (1/1/2027, de 11:17 a 11:37), con otros tres encargos esperando ese motor desde hacía más de dos horas. Se destrabó cuando el Director retiró el pedido a mano.
 
 Qué tendría que cambiar: que una orden que mide sola reciba la carpeta y el motor recién cuando puede arrancar. Mientras espera a que no corra nada, los demás usan el motor. Para que no quede relegada siempre, cuando le toca por orden no se empiezan otras órdenes pesadas, y arranca apenas termina lo que ya corre.
+
+## T-475 — Que una sección no falle si Iridium está ocupado
+Estado: nueva · Idea: pedido · Fecha: 2027-01-01
+Varias secciones de plugins fallan a veces con «no terminó de cargar en 5 s» o «No respondió en 5 s». Del 26/12 al 1/1 el registro lo anota en cuatro plugins distintos, también en livianos. Los 5 segundos parecen contar también lo que tarda Iridium en entregarles los archivos: el proceso principal es el que los lee y los entrega, y el que lleva el reloj.
+
+Medido en un Iridium escondido, con un plugin que trae un archivo de 764 KB: con el procesador al 100 % queda listo en menos de 1,3 s, siempre. Con el proceso principal trabado de a 600 ms tarda de 2,5 a 3,2 s, y una de cinco veces falló con ese mismo mensaje. No está demostrado que sea la causa de las fallas reales, pero el 27/12, unos 20 segundos antes de una, leer la lista de proyectos tardó 8,9 s; y el 1/1, 10 segundos antes de otra, el registro avisó memoria alta (1100 MB).
+
+Qué tendría que cambiar: que el reloj de la carga no cuente el tiempo en que Iridium mismo estuvo trabado, o que reintente solo una vez antes de mostrar la falla y de contarla para apagar el plugin. Y que el registro anote cuánto estuvo trabado el proceso principal cuando un plugin falla por tiempo, para confirmar la causa.
