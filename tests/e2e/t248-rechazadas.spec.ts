@@ -3,7 +3,8 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron as electron, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 const dia = (dias: number) => {
   const d = new Date(Date.now() - dias * 86_400_000)
@@ -26,6 +27,8 @@ Rechazada el ${dia(60)}: ya lo hace Windows
 Estado: descartado · Idea: IA · Fecha: 2026-01-04
 Rechazada el ${dia(5)}: me gusta el negro
 `
+
+test.afterEach(cerrarAbiertas)
 
 test('decir por qué se rechaza una idea, y las viejas plegadas (T-248)', async () => {
   const raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
@@ -117,7 +120,7 @@ test('decir por qué se rechaza una idea, y las viejas plegadas (T-248)', async 
     await expect(fila('Dictado')).toBeVisible()
     await win.screenshot({ path: 'test-results/t248-viejas.png' })
   } finally {
-    await app.close()
+    await cerrarAbiertas()
     await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }

@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let base: string
 let raiz: string
@@ -83,6 +84,7 @@ test.beforeEach(async () => {
   await sembrar(SEMILLA, '2026-12-20T11:30:00.000Z')
 })
 test.afterEach(async () => {
+  await cerrarAbiertas()
   await cerrar()
   await rm(base, { recursive: true, force: true, maxRetries: 5 })
 })

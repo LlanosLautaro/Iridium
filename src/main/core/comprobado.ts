@@ -11,11 +11,16 @@
 //
 //   - [x] La tarjeta muestra lo comprobado — `evidencia/PR-I4/tarjeta.png`
 //   - [ ] La captura se agranda — falla: no pasa nada al tocarla
+//   - [x] El informe se abre — arreglado: abría vacío; lo cubre `tests/informe.test.ts` › «abre el informe»
+//   - [x] La guía dice los tres pasos — arreglado sin código: faltaba el tercero; releído contra el criterio
 //   - [-] Se entiende sin explicación — necesita tu ojo: va en la prueba
 //
 // `**Gasto:**` (frente Agentes, D-342) dice lo que costó cada pasada del evaluador, separadas por « · » (la segunda vuelta,
 // después de arreglar lo que falló): los tokens y los minutos que dice el resultado del subagente. Sirve para medir si el
 // evaluador rinde. Si no se pudo saber, `sin medir` y por qué.
+//
+// `arreglado: …` y `arreglado sin código: …` (T-446, D-480) son lo que falló y corrigió la IA que hizo el trabajo sin que
+// el evaluador volviera a mirar: el primero nombra la prueba automática que lo cubre.
 //
 // Reglas puras: el disco entra de afuera.
 
@@ -25,6 +30,16 @@ export const TOPE_CAPTURAS = 6
 /** `[x]` comprobado y anda; `[ ]` comprobado y falla; `[-]` no se pudo comprobar (necesita al usuario). */
 export type EstadoCriterio = 'anda' | 'falla' | 'no'
 
+/** Lo que falló y se cerró sin una segunda vuelta del evaluador (D-480). */
+export interface Arreglo {
+  /** Qué fallaba, y lo demás que diga; vacío si no lo dice. */
+  que: string
+  /** La corrección no tocó código: se releyó contra el criterio. */
+  sinCodigo: boolean
+  /** La prueba automática que lo cubre; null si no la nombra. */
+  prueba: string | null
+}
+
 export interface CriterioComprobado {
   estado: EstadoCriterio
   texto: string
@@ -32,6 +47,8 @@ export interface CriterioComprobado {
   nota: string
   /** Las capturas, relativas a `docs/` (`evidencia/PR-I4/tarjeta.png`). */
   capturas: string[]
+  /** Si se arregló sin que el evaluador volviera a mirar; null si no. */
+  arreglo: Arreglo | null
   /** Desde 1, en el informe. */
   linea: number
 }
@@ -126,6 +143,27 @@ export function leerGasto(texto: string): GastoInforme | null {
   }
 }
 
+/**
+ * Lee la nota de un criterio arreglado sin segunda vuelta: la que empieza con «arreglado» o «arreglado sin código». Una
+ * cuenta lo que pasó en una vuelta («arreglado y comprobado en la segunda vuelta»), como los informes de antes de D-480,
+ * no es esta forma; con los dos puntos enseguida («arreglado: …»), siempre lo es.
+ */
+export function leerArreglo(nota: string): Arreglo | null {
+  const m =
+    /^[\s—.,;:*_]*arreglad[oa]s?(?![\p{L}])(\s+sin\s+(?:tocar\s+)?c[oó]digo(?![\p{L}]))?[\s:.,;*_]*(.*)$/isu.exec(
+      nota,
+    )
+  if (!m) return null
+  const deEstaForma = /^[^\p{L}]*arreglad[oa]s?(?:\s+sin\s[^:]*)?[*_]*:/iu.test(nota)
+  if (!deEstaForma && /\bvueltas?\b/i.test(nota)) return null
+  const que = (m[2] ?? '').trim()
+  return {
+    que,
+    sinCodigo: !!m[1],
+    prueba: /\bl[oa]s?\s+cubren?\b[^`]*`([^`]+)`/i.exec(que)?.[1]?.trim() || null,
+  }
+}
+
 /** Lee el informe del evaluador. Tolera lo que no entiende: lo deja afuera. */
 export function leerInforme(texto: string): InformeComprobado {
   const lineas = texto.split(/\r?\n/)
@@ -150,7 +188,14 @@ export function leerInforme(texto: string): InformeComprobado {
       .join(' — ')
       .replace(/\s{2,}/g, ' ')
       .trim()
-    criterios.push({ estado, texto: antes.trim(), nota, capturas, linea: i + 1 })
+    criterios.push({
+      estado,
+      texto: antes.trim(),
+      nota,
+      capturas,
+      arreglo: leerArreglo(nota),
+      linea: i + 1,
+    })
   })
   return {
     titulo,
@@ -170,8 +215,9 @@ export const NOVEDAD_GASTO = {
 }
 
 /**
- * Lo que el control le pide a un informe: quién, al menos un criterio, el porqué de lo que no anda, las capturas que
- * existen y un `**Gasto:**` que se entienda (que falte solo se marca con `pideGasto`: el proyecto al día con su novedad).
+ * Lo que el control le pide a un informe: quién, al menos un criterio, el porqué de lo que no anda, la prueba que cubre
+ * lo que se arregló sin segunda vuelta (D-480), las capturas que existen y un `**Gasto:**` que se entienda (que falte
+ * solo se marca con `pideGasto`: el proyecto al día con su novedad).
  */
 export function avisosDeInforme(
   texto: string,
@@ -212,6 +258,18 @@ export function avisosDeInforme(
           c.estado === 'falla'
             ? 'un criterio que falla dice qué pasó después de la raya: `- [ ] … — falla: …`'
             : 'un criterio sin comprobar dice por qué después de la raya: `- [-] … — necesita tu ojo` (o tu celular, tu cuenta…)',
+      })
+    if (c.arreglo && !c.arreglo.sinCodigo && !c.arreglo.prueba)
+      avisos.push({
+        linea: c.linea,
+        texto:
+          'un criterio arreglado sin segunda vuelta nombra la prueba automática que lo cubre: `- [x] … — arreglado: qué fallaba; lo cubre `tests/….test.ts``; sin una prueba, el evaluador vuelve a mirarlo; si no tocó código, `arreglado sin código: …`',
+      })
+    else if (c.arreglo && !c.arreglo.que)
+      avisos.push({
+        linea: c.linea,
+        texto:
+          'un criterio arreglado sin código dice qué fallaba: `- [x] … — arreglado sin código: …; releído`',
       })
     for (const r of c.capturas)
       if (!existe(r))

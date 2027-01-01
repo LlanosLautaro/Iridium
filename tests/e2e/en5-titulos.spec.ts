@@ -9,8 +9,9 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import type { Enlace } from '../../src/compartido/enlaces'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 import { armarCarpetaClaude } from '../muestras/carpeta-claude'
 
 let base: string
@@ -97,6 +98,7 @@ async function cerrar() {
 }
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   await cerrar()
   sitio.closeAllConnections()
   await new Promise((listo) => sitio.close(listo))

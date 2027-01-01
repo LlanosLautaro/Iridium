@@ -5,8 +5,9 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let raiz: string
 let datos: string
@@ -88,13 +89,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
-  for (const a of abiertas) {
-    await a
-      .windows()[0]
-      ?.evaluate(() => void (window as unknown as Ventana).iridium.cerrarIgual())
-      .catch(() => {})
-    await a.close().catch(() => {})
-  }
+  await cerrarAbiertas()
   abiertas = []
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })

@@ -4,8 +4,11 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron as electron, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 import { guardarMuestra } from '../muestras/agentes-de-fondo'
+
+test.afterEach(cerrarAbiertas)
 
 test('al reabrir, el evaluador de fondo trae sus dos vueltas; el cortado y el vacío lo dicen (T-405)', async () => {
   const raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
@@ -75,7 +78,7 @@ test('al reabrir, el evaluador de fondo trae sus dos vueltas; el cortado y el va
     ])
     await win.screenshot({ path: 'test-results/t405-conversacion.png' })
   } finally {
-    await app.close()
+    await cerrarAbiertas()
     for (const c of [raiz, datos, claude]) await rm(c, { recursive: true, force: true, maxRetries: 5 })
   }
 })

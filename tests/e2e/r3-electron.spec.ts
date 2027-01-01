@@ -3,9 +3,10 @@
 // esté también en otro proyecto (lo dice la carpeta de la app).
 import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import react from '@vitejs/plugin-react'
 import { build, createServer, type ViteDevServer } from 'vite'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 // Puertos propios (T-39): con los de r2-revision, que corre justo antes, la primera prueba a veces hablaba con lo que
 // quedaba de aquella tanda y fallaba.
@@ -130,6 +131,7 @@ test.beforeAll(async () => {
 })
 
 test.afterAll(async () => {
+  await cerrarAbiertas()
   await luna?.close()
   await iridium?.close()
   await vite?.close()

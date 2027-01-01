@@ -8,6 +8,10 @@ const { pathToFileURL } = require('node:url')
 app.setPath('userData', join(app.getPath('temp'), 'e161-jaula'))
 protocol.registerSchemesAsPrivileged([{ scheme: 'pieza', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
 app.on('window-all-closed', () => {})
+// Su tope: cada vuelta espera 12 s como mucho, y son dos. Al cumplirse dice en qué estaba y se cierra con error (T-432).
+let paso = 'abrir Electron'
+const enPaso = (t) => { paso = t; console.error('»', t) }
+setTimeout(() => { console.error(`tope de 60 s, en el paso «${paso}»`); app.exit(2) }, 60000)
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms))
 const archivo = pathToFileURL(__filename).href
 const MALA = (puerto, udp) => `
@@ -44,6 +48,7 @@ app.whenReady().then(async () => {
   const u = dgram.createSocket('udp4'); u.on('message', () => { if (!llegaron.includes('/webrtc')) llegaron.push('/webrtc') })
   await new Promise((r) => u.bind(0, '127.0.0.1', r))
   for (const cerrada of [false, true]) {
+    enPaso(cerrada ? 'la página con las barreras' : 'la página sin las barreras')
     llegaron.length = 0
     const ses = session.fromPartition(cerrada ? 'jaula' : 'suelta', { cache: false })
     const csp = cerrada ? { 'content-security-policy': "default-src 'none'; script-src pieza:; style-src 'unsafe-inline'; img-src pieza: blob: data:; media-src pieza: blob:; connect-src pieza: blob:; form-action 'none'; base-uri 'none'", 'x-dns-prefetch-control': 'off' } : {}
@@ -72,4 +77,4 @@ app.whenReady().then(async () => {
     v.destroy()
   }
   app.exit(0)
-})
+}).catch((e) => { console.error(`falló en el paso «${paso}»:`, e); app.exit(1) })
