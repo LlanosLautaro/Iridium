@@ -6,7 +6,8 @@
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let base: string
 let raiz: string
@@ -105,6 +106,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
+  await cerrarAbiertas()
   try {
     abierta?.process().kill()
   } catch {

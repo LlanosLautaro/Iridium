@@ -2367,8 +2367,9 @@ Hecho el 2026-12-31: si un encargo va a copiar en cada turno una carpeta pesada 
 El usuario preguntó el 2026-12-31 qué sentido tiene la papelera. Lo tiene para lo que git no guarda y una entrega pisa; no para una versión armada, que se vuelve a armar. Un encargo de un juego nombró sus versiones armadas en `cambia` y no en `arma`, y se copiaron 10,9 GB por turno, diez veces, también con T-407. Falta que Iridium lo note y se lo diga a la IA.
 
 ## T-432 — Los guiones que abren Iridium terminan siempre
-Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: T-408
+Estado: hecho · Frente: Agentes · Fecha: 2026-12-31 · Origen: T-408
 Novedad del framework del 2026-12-31. Al repasar los guiones guardados en git: la mayoría de los que abren la app en `tools/` no la cierran si fallan a mitad o no tienen un tope de tiempo, y unas 80 pruebas de `tests/e2e` no anotan la app apenas se lanza, así que una que no termina de abrir queda viva. Tiene que quedar como `referencias/evaluador.md` › Sus guiones terminan siempre.
+Hecho el 2026-12-31: los guiones y las pruebas que abren Iridium cierran siempre todo lo que abrieron, también uno que no terminó de abrir o que no se deja cerrar, y no tocan un Iridium que no es suyo. Cada guion tiene un tope de tiempo: al cumplirse dice en qué paso estaba, cierra y sale con error. Un control avisa si alguien agrega uno que no cumple.
 
 ## T-433 — En tu PC, tu Biblioteca es la oficial
 Estado: hecho · Frente: Biblioteca · Fecha: 2026-12-31 · Origen: R-251
@@ -2379,6 +2380,18 @@ Hecho el 2026-12-31: en la PC desde la que publicas, el cartel no sale más. Tu 
 Estado: pendiente · Idea: pedido · Fecha: 2026-12-31
 El turno del motor y el de las pruebas pesadas van por separado, así que una medida de fluidez o de tirones de un juego puede correr a la vez que la tanda pesada de otro proyecto. El 2026-12-31, entre las 11:41 y las 11:44, falló así una prueba de tiempo real y frenó una publicación: hubo que repetir media hora de pruebas. Haría falta que `correr` pueda pedir que no haya otra tanda pesada al lado mientras mide (por ejemplo «sola: true»), o que al terminar diga qué otras órdenes corrieron a la vez, para saber si la medida vale.
 
+## T-436 — Avisar cuando un juntado queda frenado
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-31
+El 2026-12-31 un cambio sin guardar en git frenó hora y media la entrega de dos encargos terminados y solo quedó en el registro. Si un frente lleva más de 10 minutos sin poder juntarse por algo que no se resuelve solo, y nadie trabaja en la carpeta, Iridium avisa en Windows y en el celular, y se ve frenado en Frentes (E-185).
+Hecho el 2026-12-31: si un frente lleva más de 10 minutos sin poder juntarse y nadie trabaja en la carpeta, sale un aviso en Windows y en el celular con el porqué, el archivo y cuántos encargos frena. Se repite cada 2 horas y al reabrir Iridium, y se va al resolverse. Mientras tanto se ve frenado en Frentes. Al anotar algo, la IA recibe el recordatorio de guardarlo en git. Llega con la próxima versión. Informe: `evidencia/T-436.md`.
+
+## T-456 — El panel del frente dice qué lo frena
+Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-31 · Origen: T-436
+En un proyecto que no trabaja por encargos, un frente frenado dice «Frenado: no se puede juntar» en la lista, pero el porqué y el archivo salen solo al pasar el mouse. Al abrir el frente podrían leerse en su panel, como en Frentes › Ahora. Lo vio el evaluador de T-436 (`evidencia/T-436.md`).
+
+## T-451 — Cortar un programa podría llevarse uno ajeno
+Estado: nueva · Idea: IA · Fecha: 2026-12-31 · Origen: T-432
+Windows guarda el número del padre de cada programa aunque ese padre ya haya terminado, y después reusa el número. Al cortar un programa «con todo lo que abrió» solo por ese dato, uno ajeno puede parecer suyo. Se vio el 2026-12-31 en el guion de un evaluador, que cortó así (probablemente) un proceso de OneDrive. No está comprobado que le pase a `taskkill /T`, que usan la app (consolas, plugins, armados) y `tools/guion.ts`. Hay que mirarlo; si pasa, comparar también la hora en que empezó cada uno, un dato que `src/main/infra/programas.ts` ya lee.
 ## T-437 — Ver el progreso de lo que corre cada IA
 Estado: pendiente · Idea: usuario · Fecha: 2026-12-31
 
@@ -2416,7 +2429,8 @@ Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditor�
 Cada encargo nace con unos 46 mil tokens y unos 11 mil son skills, agentes y conectores que su frente no usa. Darle solo los de su trabajo. Detalle: `modulos/paralelo/auditoria-esperas.md` › 4. Menos tokens por encargo.
 
 ## T-446 — La segunda vuelta del evaluador, cuando hace falta
-Estado: pendiente · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Estado: hecho · Frente: Agentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Hecho el 2026-12-31: la otra IA vuelve a mirar una corrección solo si es grande, si ninguna prueba automática la cubre o si cambió datos o fuentes. El informe dice qué se arregló y con qué prueba.
 26 de 37 segundas vueltas miraron una corrección de 20 líneas de código o menos. Con una prueba automática que cubra la falla, alcanza con esa prueba. Detalle: `modulos/paralelo/auditoria-esperas.md` › 4. Menos tokens por encargo.
 
 ## T-447 — Medir un evaluador más chico en lo chico
@@ -2450,3 +2464,7 @@ Mirado el 2026-12-31 a las 18:27: Iridium escucha en 127.0.0.1:47321 desde que s
 ## T-455 — Iridium se cierra solo por falta de memoria
 Estado: pendiente · Frente: Revisión de la app · Fecha: 2026-12-31
 El 2026-12-31 a las 18:20:11 el proceso principal se cayó por falta de memoria de JavaScript («MarkCompactCollector: young object promotion failed», volcado 7ba401c6), con cinco frentes trabajando. La misma falla está en el volcado del 2026-12-27 a las 13:54 (0ea7922c). En los dos, 1,3 a 1,4 GB eran objetos grandes, de 1,7 a 1,9 GB usados. Falta encontrar qué los llena.
+
+## T-459 — Que las IA no llenen el disco C
+Estado: pendiente · Fecha: 2026-12-31 · Origen: T-407 · Tamaño: mediano
+El 2026-12-31 el usuario avisó que C se llenaba: 22 GB libres de 446. Temp tenía 43,5 GB en 6827 entradas, 38,7 sin cambios hace más de un día: capturas y copias que dejan las IA y sus evaluadores (`dxjuego` 9,7, `luz_*` unos 17, 686 `playwright-artifacts`). La papelera está bien: 191 GB aparentes, unos 19 reales por los enlaces. Las copias en paralelo no tienen tope: 25,3 GB las de un juego (21,5 una sola) y 11,1 reales las de Iridium. Falta: que cada conversación tenga su carpeta temporal y Iridium la borre al terminar, que avise cuando quede poco lugar y diga qué ocupa, y ver si copias y papelera pueden ir en el disco del proyecto (los enlaces piden que estén en el mismo).

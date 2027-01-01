@@ -12,7 +12,9 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { extractFile } from '@electron/asar'
+import { alTerminar, anotarProceso, conTope, correr, enPaso } from './guion.ts'
 
+conTope(25)
 const NOMBRE = 'iridium-prueba-sola'
 const PRODUCTO = 'IridiumPruebaSola'
 const raiz = join(import.meta.dirname, '..')
@@ -29,7 +31,10 @@ const registro = join(datos, 'prueba.log')
 const orden = join(datos, 'orden.txt')
 const trabajo = await mkdtemp(join(tmpdir(), 'iridium-sola-'))
 const proyecto = join(trabajo, 'alfa')
-const paso = (t: string) => console.log(`\n» ${t}`)
+const paso = (t: string) => {
+  enPaso(t, { callado: true })
+  console.log(`\n» ${t}`)
+}
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const resultado: Record<string, unknown> = {}
 let bien = false
@@ -80,12 +85,17 @@ const corriendo = () =>
 function commit(n: number) {
   execSync(`git commit --allow-empty -q -m "cambio ${n}"`, { cwd: proyecto })
 }
-function actualizar(): string {
-  const salida = execSync('npm run actualizar', {
+async function actualizar(): Promise<string> {
+  let salida = ''
+  const r = await correr('npm run actualizar', [], {
     cwd: proyecto,
-    encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
+    shell: true,
+    alSalir: (t) => {
+      salida += t
+    },
   })
+  if (r !== 0) throw new Error(`npm run actualizar terminó con ${r}:\n${salida.slice(-2000)}`)
   return salida
     .split(/\r?\n/)
     .filter((l) => l.startsWith(PRODUCTO))
@@ -93,7 +103,7 @@ function actualizar(): string {
 }
 async function abrir() {
   await rm(orden, { force: true })
-  spawn(exe, [], { detached: true, stdio: 'ignore' }).unref()
+  anotarProceso(spawn(exe, [], { detached: true, stdio: 'ignore' })).unref()
 }
 
 const MAIN = `import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -155,16 +165,31 @@ directories:
 `
 
 async function limpiar() {
-  if (corriendo()) execSync(`taskkill /IM ${PRODUCTO}.exe /F /T`, { stdio: 'ignore' })
+  // Por su ruta, la de la app de prueba: la que se abre sola al reiniciar no es hija de este guion.
+  if (corriendo())
+    execFileSync(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-Command',
+        `Get-CimInstance Win32_Process | ? { $_.ExecutablePath -eq '${exe}' } | % { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`,
+      ],
+      { stdio: 'ignore', timeout: 60_000 },
+    )
   const desinstalar = join(instalada, `Uninstall ${PRODUCTO}.exe`)
   if (existsSync(desinstalar)) {
-    execFileSync(desinstalar, ['/S'], { stdio: 'ignore' })
+    execFileSync(desinstalar, ['/S'], { stdio: 'ignore', timeout: 60_000 })
     await hasta('que se desinstale', async () => !existsSync(exe), 60_000).catch(() => {})
   }
   for (const c of [versiones, datos, instalada, `${locales}\\${NOMBRE}-updater`])
     await rm(c, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
 }
 
+const terminar = alTerminar(async () => {
+  paso('Limpiar')
+  await limpiar()
+  await rm(trabajo, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
+})
 try {
   await limpiar()
   paso('La app de prueba, con las piezas de la receta tal cual')
@@ -203,7 +228,7 @@ try {
   execSync('git config user.name Prueba && git config user.email prueba@ejemplo.invalid', { cwd: proyecto })
 
   paso('Cerrada (sin instalar): el armado la instala')
-  resultado.primera = actualizar()
+  resultado.primera = await actualizar()
   resultado.instalada1 = versionInstalada()
   if (resultado.instalada1 !== '1.0.1') throw new Error(`Instalada: ${resultado.instalada1}`)
 
@@ -212,7 +237,7 @@ try {
   await hasta('que abra', async () => (await lineas()).some((l) => l.startsWith('abierta 1.0.1')))
   resultado.abiertaParaIridium = abiertaAhora()
   commit(2)
-  resultado.segunda = actualizar()
+  resultado.segunda = await actualizar()
   resultado.instaladaConLaAppAbierta = versionInstalada()
   if (resultado.instaladaConLaAppAbierta !== '1.0.1') throw new Error('Tocó la instalada con la app abierta')
   await hasta('el aviso de la 1.0.2', async () => (await lineas()).includes('lista 1.0.2'), 60_000)
@@ -233,7 +258,7 @@ try {
 
   paso('Reiniciar ahora: se pone y se abre sola')
   commit(3)
-  resultado.tercera = actualizar()
+  resultado.tercera = await actualizar()
   await hasta('el aviso de la 1.0.3', async () => (await lineas()).includes('lista 1.0.3'), 60_000)
   await writeFile(orden, 'reiniciar')
   resultado.reiniciada = await hasta(
@@ -255,9 +280,7 @@ try {
   resultado.error = e instanceof Error ? e.message : String(e)
   resultado.registro = (await lineas()).filter(Boolean)
 } finally {
-  paso('Limpiar')
-  await limpiar()
-  await rm(trabajo, { recursive: true, force: true, maxRetries: 5 }).catch(() => {})
+  await terminar()
   console.log(JSON.stringify(resultado, null, 2))
   console.log(bien ? '\nBIEN' : '\nMAL')
   process.exit(bien ? 0 : 1)

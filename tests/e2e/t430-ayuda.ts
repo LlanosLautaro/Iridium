@@ -4,8 +4,9 @@ import { execFileSync } from 'node:child_process'
 import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page } from '@playwright/test'
+import { type ElectronApplication, expect, type Page } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 import { armarVersion } from '../muestras/version-armada'
 
 const ficha = JSON.stringify({
@@ -63,7 +64,6 @@ export class Mundo {
   datos = ''
   codigo = ''
   release = ''
-  private abiertas: ElectronApplication[] = []
   private readonly cerradas = new Set<ElectronApplication>()
 
   async preparar(config: Record<string, unknown> = {}): Promise<void> {
@@ -120,10 +120,7 @@ export class Mundo {
   }
 
   async limpiar(): Promise<void> {
-    await Promise.all(
-      this.abiertas.filter((a) => !this.cerradas.has(a)).map((a) => this.cerrar(a).catch(() => {})),
-    )
-    this.abiertas = []
+    await cerrarAbiertas()
     // Un programa que siga corriendo tiene su carpeta tomada: se cierra por su número, nunca por su nombre.
     for (const c of [this.alfa, ...(await this.copias())]) {
       const pid = Number(await readFile(join(c, 'largo.pid'), 'utf8').catch(() => 0))
@@ -152,7 +149,6 @@ export class Mundo {
     } as Record<string, string>
     delete env.ELECTRON_RUN_AS_NODE
     const app = await electron.launch({ args: ['.'], env })
-    this.abiertas.push(app)
     app.on('close', () => this.cerradas.add(app))
     const win = await app.firstWindow()
     await win.setViewportSize({ width: 1440, height: 900 })
@@ -164,14 +160,6 @@ export class Mundo {
 
   seCerro(app: ElectronApplication): boolean {
     return this.cerradas.has(app)
-  }
-
-  async cerrar(app: ElectronApplication): Promise<void> {
-    const w = app.windows()[0]
-    await w
-      ?.evaluate(() => void (window as unknown as { iridium: ApiIridium }).iridium.cerrarIgual())
-      .catch(() => {})
-    await expect.poll(() => this.seCerro(app), { timeout: 20_000 }).toBe(true)
   }
 
   /** Deja una versión lista, como `actualizar.ps1`: su «Iridium.exe» termina en el acto, sin que se vea nada. */
