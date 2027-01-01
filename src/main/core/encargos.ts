@@ -1277,7 +1277,13 @@ function repartir(datos: DatosEncargos, s: Situacion): { pasos: Paso[]; apartado
       const conMotor = d.programas.some(
         (x) => x.turno === 'motor' && x.termino === undefined && x.ordenTermino === undefined,
       )
-      if (pedido.sola && !conMotor && !trabaDelPedido({ ...d, programas: [] }, quien, pedido, s, apartados))
+      // El turno de las que corren tampoco cuenta: el de su propio proyecto también se suelta al terminar.
+      const alTerminar = {
+        ...d,
+        programas: [],
+        turnos: d.turnos.filter((t) => t.que !== 'pruebas' || !programaDelTurno(d, t)),
+      }
+      if (pedido.sola && !conMotor && !trabaDelPedido(alTerminar, quien, pedido, s, apartados))
         apartados.push({ que: 'pruebas', ...quien, sola: true })
       continue
     }

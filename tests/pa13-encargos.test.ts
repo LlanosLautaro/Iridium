@@ -916,6 +916,15 @@ describe('las pruebas cortas, por un lugar aparte (T-443)', () => {
     const porMedir = pide(pide(conLarga(), 'E-4', 21, 'medir', true), 'E-2', 30)
     expect(lanza(porMedir)).toEqual([])
     expect(queEspera(porMedir, 'E-2', situacion())).toContain('va a medir')
+    // La que espera a la larga de su mismo proyecto: tampoco entra otra corta al terminar la que ya corría.
+    const conCorta = correTodo(pide(conLarga(), 'E-2', 21), 1001 * MIN)
+    const delMismo = pide(pide(conCorta, 'E-3', 22, 'medir', true), 'E-4', 30)
+    expect(lanza(delMismo)).toEqual([])
+    const sinCorta = termina(delMismo, 'E-2', 1002 * MIN)
+    expect(lanza(sinCorta)).toEqual([])
+    expect(lanza(pide(sinCorta, 'E-2', 31))).toEqual([])
+    expect(queEspera(sinCorta, 'E-4', situacion())).toContain('va a medir')
+    expect(lanza(termina(sinCorta, 'E-1', 1003 * MIN))).toEqual(['E-3'])
   })
 
   it('sin historial suficiente, o con una larga entre las últimas, va por la fila de siempre', () => {

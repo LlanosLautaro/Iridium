@@ -2429,7 +2429,8 @@ Solo 13 de 38 corridas de la suite entera salieron en verde; casi siempre fallan
 Hecho el 2027-01-01: las pruebas ya no fallan por la carga de la PC; las que miden tiempo van aparte (`pnpm velocidad`) y las largas, en partes. Sin comprobar, por pedido del usuario: las cinco vueltas finales de la suite y la última `pnpm velocidad`. Informe: `evidencia/T-442.md`.
 
 ## T-443 — Las pruebas cortas, sin hacer la fila larga
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+Hecho el 2027-01-01: unas pruebas que suelen tardar menos de 3 minutos ya no esperan detrás de unas largas: entran al lado, de a una. No entran mientras se mide algo ni con el motor de un juego en uso. Las que abren la app siguen en la fila. Medido, no hacen fallar a las largas, aunque las demoran un poco. Además, si a la copia le falta instalar lo que usa la prueba, la IA se entera antes de esperar (D-488, `evidencia/T-443.md`).
 65 de 144 corridas de un día duraron menos de 3 minutos y esperaron detrás de las largas. Un segundo lugar solo para ellas, que se cierra cuando corre una medida (T-434) o el motor. Además, avisar antes de entrar en la fila si a la copia le falta instalar lo que usa la prueba («vitest not found», cinco encargos). Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige.
 
 ## T-444 — Resumir antes de llamar al evaluador
