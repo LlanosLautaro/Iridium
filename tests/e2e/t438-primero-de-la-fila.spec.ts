@@ -4,12 +4,12 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import type { ApiIridium } from '../../src/compartido/puente'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
 
 let raiz: string
 let datos: string
-let abiertas: ElectronApplication[] = []
 
 const ficha = JSON.stringify({
   version: 1,
@@ -62,7 +62,6 @@ async function abrir(pasoMs = '50'): Promise<{ app: ElectronApplication; win: Pa
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   const app = await electron.launch({ args: ['.'], env })
-  abiertas.push(app)
   const win = await app.firstWindow()
   await win.setViewportSize({ width: 1440, height: 900 })
   return { app, win }
@@ -131,15 +130,7 @@ test.beforeEach(async () => {
 })
 
 test.afterEach(async () => {
-  // Sin la pregunta de cierre: si una prueba falla con algo en marcha, no se queda esperándola.
-  await Promise.all(
-    abiertas.map(async (a) => {
-      const w = a.windows()[0]
-      if (w) await cerrar(w)
-      await a.close().catch(() => {})
-    }),
-  )
-  abiertas = []
+  await cerrarAbiertas()
   await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
