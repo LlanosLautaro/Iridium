@@ -7,7 +7,7 @@
 - **Un proyecto se dirige desde un solo chat, el del Director.** Conoce el conjunto, prepara encargos, los reparte y te cuenta. No hay que abrir ni cuidar cada frente.
 - **Un frente dura** y guarda lo que aprende en sus documentos. Sus chats y sus copias del proyecto son descartables.
 - **El Director piensa; Iridium ejecuta.** El Director deja encargos en una cola. Iridium los arranca cuando hay lugar, uso y turno, sin tener que despertarlo cada vez.
-- **Lo que se usa de a uno va por turnos:** la carpeta principal, el motor y las pruebas pesadas.
+- **Lo que se usa de a uno va por turnos:** la carpeta principal, el motor y las pruebas pesadas (estas, de a una por proyecto, D-486).
 - **El avance solo cambia de trabajo:** ya no elige el próximo paso; decide a qué proyecto le toca y despierta a su Director.
 - **Antes que nada se arregla una pérdida de archivos** que era real (T-340, hecha el 2026-12-24).
 

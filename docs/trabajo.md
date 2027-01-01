@@ -2383,8 +2383,9 @@ El cartel «Hay una versión nueva» aparece seguido en la PC desde la que se pu
 Hecho el 2026-12-31: en la PC desde la que publicas, el cartel no sale más. Tu carpeta manda: lo que trae Iridium nunca reemplaza ni borra una entrada tuya, y solo suma una que no tuviste nunca. Las que esperaban dejan de esperar solas y su texto queda guardado. En otra PC todo sigue igual.
 
 ## T-434 — Correr una medida sin otras pruebas al lado
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-31
+Estado: hecho · Idea: pedido · Fecha: 2026-12-31
 El turno del motor y el de las pruebas pesadas van por separado, así que una medida de fluidez o de tirones de un juego puede correr a la vez que la tanda pesada de otro proyecto. El 2026-12-31, entre las 11:41 y las 11:44, falló así una prueba de tiempo real y frenó una publicación: hubo que repetir media hora de pruebas. Haría falta que `correr` pueda pedir que no haya otra tanda pesada al lado mientras mide (por ejemplo «sola: true»), o que al terminar diga qué otras órdenes corrieron a la vez, para saber si la medida vale.
+Hecho con T-464: `correr` con `sola: true` (D-486).
 
 ## T-436 — Avisar cuando un juntado queda frenado
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-31
@@ -2502,5 +2503,6 @@ Estado: en curso · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-477
 El 2026-12-31 tres arreglos listos pasaron horas en la fila y el chat del proyecto no podía hacer nada: cambiar un encargo no le llegaba a su IA. Primera parte, pedida por el usuario el 2027-01-01 y hecha por el chat del proyecto: la herramienta `encargo` suma escribirle a un frente (y retirar lo que espera), cerrar uno ya juntado y ordenar la fila; y `frentes_ver` dice desde cuándo espera cada uno y cuántas corridas fallaron. Falta: que Iridium despierte al Director cuando algo se estanca, el límite de vueltas, el camino de urgencia y la guía del Director. Detener la cola, empezar a la fuerza, las condiciones y el tope siguen en T-441 (E-189).
 
 ## T-464 — Las pruebas pesadas, de a una por proyecto
-Estado: en curso · Frente: Frentes · Fecha: 2027-01-01 · Origen: D-486
-Las pruebas de un proyecto dejan de esperar las de otro: cada uno tiene su turno, con un tope de dos proyectos a la vez, y una medida corre sin nada al lado (cubre T-434). Lo hace el chat del proyecto.
+Estado: hecho · Frente: Frentes · Fecha: 2027-01-01 · Origen: D-486
+Las pruebas de un proyecto dejan de esperar las de otro: cada uno tiene su turno, con un tope de dos proyectos a la vez, y una medida corre sin nada al lado (cubre T-434).
+Hecho el 2027-01-01: las pruebas de un proyecto ya no esperan las de otro; corren hasta dos proyectos a la vez. Falta verlo con dos proyectos de verdad: si vuelven las fallas por tiempo, se baja a uno.

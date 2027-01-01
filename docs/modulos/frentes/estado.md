@@ -92,6 +92,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que un encargo abierto no llene la papelera solo, y que el aviso llegue (T-429, D-467)
 - [x] Que la papelera no guarde en cada turno lo que se vuelve a armar (T-431, D-469)
 - [x] Que el primero de la fila no pierda su turno mientras Iridium le prepara la carpeta (T-438, D-476)
+- [x] Las pruebas pesadas, de a una por proyecto (T-464, chico)
 - [ ] Que las pruebas cortas no esperen detrás de las largas (T-443, mediano, sola)
 
 ## Cambios requeridos en documentos generales
