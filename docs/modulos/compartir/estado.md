@@ -1,7 +1,7 @@
 # Estado del módulo: Compartir
 
 **Tipo:** sección
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-01
 **Nivel de protección:** hereda P2; el repo es público desde el 2026-11-16 (D-132).
 **Toca:** `tools/publicar.ts` · `tools/repaso.ts` · `tools/instalador.ts` · `src/main/core/repaso.ts` · `src/main/infra/publicar-sola.ts` · `src/main/infra/actualizador.ts` · `src/compartido/actualizar.ts`
 
@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (con el hito 9, `09-lanzamiento.md`; portón aprobado en Q-111) | este archivo |
 
 ## En qué estamos ahora
-2026-12-31, T-412 hecho: el repaso de lo privado ya no toma palabras comunes por nombres de proyectos (D-466) e Iridium avisa si una versión no pudo salir. Falta ver salir la primera de verdad: la publica Iridium sola, unos cinco minutos después de abrirse actualizado. Se comprueba en las versiones del repo en GitHub (una posterior a la 1.19.13), con `noSalio: null` en `release/publicar-resultado.json` o con «Listo:» al final de `release/publicar.log`.
+2026-12-31, T-412 hecho: el repaso de lo privado ya no toma palabras comunes por nombres de proyectos (D-466) e Iridium avisa si una versión no pudo salir. Ya salen de verdad: la primera fue la 1.20.126 y el 2027-01-01 GitHub ofrece la 1.20.270 como última. Se comprueba en las versiones del repo en GitHub, con `noSalio: null` en `release/publicar-resultado.json` o con «Listo:» al final de `release/publicar.log`.
 
 La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (Q-111, 2026-11-02): el módulo está en uso y sigue con la operación del proyecto (hito 10). Con Q-103, la versión de Iridium pasó a su propia sección, Ajustes › Acerca de, al final.
 
@@ -74,7 +74,7 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 7. El aviso se quita solo cuando una versión sale.
 
 **Hecho:** la causa eran nombres de proyectos que son palabras del diccionario. `core/repaso.ts` los cuenta solo escritos como nombre; el diccionario es aparte del texto que se repasa. Después había otro freno: el repaso del instalador miraba las notas sin descartar las palabras de las dependencias (frenó tres publicaciones); las notas las mira ahora solo el repaso de la app. `publicar.ts` deja cómo terminó y `VigiaPublicar` lo avisa. Si el instalador no se arma, el registro dice por qué.
-**Probado:** los siete criterios, por un evaluador aparte (`docs/evidencia/T-412.md`); Vitest 4096, typecheck, lint y `tests/e2e/t412-no-salio.spec.ts`. El ensayo con lo armado ese día y los proyectos reales diría v1.20.0 con el instalador (503 MB), su `.blockmap` y `latest.yml`.
+**Probado:** los siete criterios, por un evaluador aparte (`docs/evidencia/T-412.md`); Vitest 4096, typecheck, lint y `tests/e2e/t412-no-salio.spec.ts`. El ensayo con lo armado ese día y los proyectos reales diría v1.20.0 con el instalador (503 MB), su `.blockmap` y `latest.yml`. Repetido el 2027-01-01 en la carpeta del proyecto: v1.20.316, con esos tres y los dos de la Biblioteca.
 **No anduvo:** aplicar la regla nueva también al guardar en la Biblioteca (dejaba pasar un nombre en la ruta de una entrada): ahí sigue la de antes. Armar el instalador desde la copia de un frente: la ruta pasa de 260 letras y Windows no abre un archivo de electron-builder; se ensaya desde la carpeta del proyecto o un clon de ruta corta con el `origin` de GitHub (sin él no se escribe `latest.yml`).
 
 ### Arreglo y registros (2026-11-28)
