@@ -2548,3 +2548,9 @@ Los dos últimos arreglos de T-435 (la idea repetida si otro le cambia el títul
 ## T-470 — Correr avisa cuando una orden no anda
 Estado: pendiente · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-181
 Dos fallas de `correr` que vio la IA de E-181, sin reproducir todavía: una orden que empieza con «(» falla sin avisar, y pedir el resultado mientras otra orden espera muestra el de la corrida anterior sin decirlo. Con lo segundo una IA puede dar por buena una prueba que no corrió. De paso, a la segunda corta se le dice que espera a la larga, cuando también entra si termina la otra corta (T-443).
+
+## T-474 — Quien mide solo no retiene el motor esperando
+Estado: nueva · Idea: pedido · Fecha: 2027-01-01
+Una orden de `correr` con `sola: true` recibió la carpeta y el motor, pero no pudo arrancar porque todavía corrían pruebas pesadas de otro. Se quedó con los dos turnos sin usarlos unos 20 minutos (1/1/2027, de 11:17 a 11:37), con otros tres encargos esperando ese motor desde hacía más de dos horas. Se destrabó cuando el Director retiró el pedido a mano.
+
+Qué tendría que cambiar: que una orden que mide sola reciba la carpeta y el motor recién cuando puede arrancar. Mientras espera a que no corra nada, los demás usan el motor. Para que no quede relegada siempre, cuando le toca por orden no se empiezan otras órdenes pesadas, y arranca apenas termina lo que ya corre.
