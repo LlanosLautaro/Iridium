@@ -148,6 +148,41 @@ describe('11. otro trabajo llega con el mismo número antes de guardar', () => {
     expect(await pc.cola.pendientes(pc.alfa)).toEqual([])
   })
 
+  it('otro lo escribe en la carpeta y no lo guarda: la idea vuelve con otro número', async () => {
+    await anotarIdea(lugar(), 'La mía\nCon su nota')
+    git(pc.alfa, 'checkout', '--', '.')
+    const ajeno = `${TRABAJO}\n## T-2 — De otra IA\nEstado: nueva\n`
+    await escribir(pc.alfa, 'docs/trabajo.md', ajeno)
+    await pc.cola.ahora(pc.alfa)
+    expect(enGit()).toContain('## T-3 — La mía')
+    expect(enGit()).not.toContain('T-2')
+    expect(await leer()).toContain(ajeno.trim())
+    expect(await leer()).toContain('## T-3 — La mía')
+    expect(delUltimo()).toEqual(['docs/ideas/T-3.md', 'docs/trabajo.md'])
+    expect(estado()).toBe(' M docs/trabajo.md\n')
+  })
+
+  it('si otro le cambia el título y la guarda, no se repite', async () => {
+    const retitular = async (codigo: string, titulo: string) => {
+      const t = (await leer()).replace(new RegExp(`## ${codigo} — .*`), `## ${codigo} — ${titulo}`)
+      await escribir(pc.alfa, 'docs/trabajo.md', t)
+      git(pc.alfa, 'add', '-A')
+      git(pc.alfa, 'commit', '-qm', `cambia ${codigo}`)
+      await pc.cola.ahora(pc.alfa)
+      expect(mensajes()[0]).toBe(`cambia ${codigo}`)
+      expect(await leer()).toBe(t)
+      expect(estado()).toBe('')
+      expect(await pc.cola.pendientes(pc.alfa)).toEqual([])
+    }
+    // Por las palabras que comparte, por su nota y por su texto.
+    await anotarIdea({ ...lugar(), numerar: async () => 'T-2' }, 'Poner filtros')
+    await retitular('T-2', 'Filtros en la lista')
+    await anotarIdea({ ...lugar(), numerar: async () => 'T-3' }, 'Poner filtros\nCon su nota')
+    await retitular('T-3', 'Buscar mejor')
+    await pedir('T-4')
+    await retitular('T-4', 'Buscar mejor')
+  })
+
   it('si la idea ya se había borrado, no se borra la del otro', async () => {
     await anotarIdea(lugar(), 'La mía')
     await borrarIdea(lugar(), 'T-2')

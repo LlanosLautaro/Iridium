@@ -101,11 +101,33 @@ export function yaEsta(c: CambioItem, texto: string): boolean {
   return mezclarItem(c, actual) === actual
 }
 
-/** Si ese ítem es otro trabajo con el número de uno nuevo de Iridium (llegó de otra PC): no dice ninguno de sus títulos. */
+const tituloDe = (item: string) => item.split('\n')[0] ?? ''
+const palabrasDe = (item: string) =>
+  new Set(
+    tituloDe(item)
+      .replace(/^## T-\d+/, '')
+      .toLowerCase()
+      .match(/[\p{L}\d]{4,}/gu) ?? [],
+  )
+
+/** Si parecen la misma idea aunque le hayan cambiado el título: comparten su texto o la mitad de las palabras. */
+function seParecen(a: string, b: string): boolean {
+  if (tituloDe(a) === tituloDe(b)) return true
+  const cuerpo = new Set(b.split('\n').slice(2))
+  if (a.split('\n').some((l, i) => i > 1 && l.trim().length > 10 && cuerpo.has(l))) return true
+  const [x, y] = [palabrasDe(a), palabrasDe(b)]
+  const comunes = [...x].filter((p) => y.has(p)).length
+  return comunes > 0 && comunes * 2 >= Math.min(x.size, y.size)
+}
+
+/** Si la idea nueva de Iridium sigue en ese texto con su título, aunque haya otro ítem con su número. */
+export const sigueEn = (texto: string, cambios: readonly CambioItem[]) =>
+  cambios.some((c) => c.despues !== null && lineasDe(texto).includes(tituloDe(c.despues)))
+
+/** Si ese ítem es otro trabajo con el número de uno nuevo de Iridium (llegó de otra PC). Su nota la mira quien llama. */
 export function esDeOtro(actual: string | null, cambios: readonly CambioItem[]): boolean {
   if (actual === null || !cambios[0] || cambios[0].antes !== null) return false
-  const titulo = (t: string) => t.split('\n')[0]
-  return !cambios.some((c) => c.despues !== null && titulo(c.despues) === titulo(actual))
+  return !cambios.some((c) => c.despues !== null && seParecen(c.despues, actual))
 }
 
 /** El texto de un ítem con otro número. */

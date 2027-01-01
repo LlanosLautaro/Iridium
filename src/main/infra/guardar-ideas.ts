@@ -17,6 +17,7 @@ import {
   itemDe,
   mensajeDeIdeas,
   mismoSalvoLugar,
+  sigueEn,
   yaEsta,
 } from '../core/guardar-ideas'
 import { motivoAlGuardar } from '../core/sincronia'
@@ -217,6 +218,13 @@ async function despuesDe(ruta: string, base: string, head: string, archivo: stri
   return (t ?? '').split(/\r?\n/).filter(Boolean)
 }
 
+/** Si en ese commit la nota del `T-n` es la que escribió Iridium: es la misma idea, diga lo que diga su título. */
+async function conSuNota(ruta: string, commit: string, codigo: string, notas: Pendiente['notas']) {
+  const archivo = `${NOTAS}/${codigo}.md`
+  const blob = notas[archivo]?.blob
+  return !!blob && (await blobEn(ruta, commit, archivo)) === blob
+}
+
 /**
  * Las escrituras que todavía no entraron en git. Una entró si algún commit de después ya la tiene, aunque otro más nuevo
  * haya cambiado lo mismo: repetirla desharía lo del otro. Con ella entraron las que estaban antes.
@@ -224,13 +232,15 @@ async function despuesDe(ruta: string, base: string, head: string, archivo: stri
 async function sinEntrar(
   ruta: string,
   head: string,
-  cambios: readonly CambioPendiente[],
+  { cambios, notas }: Pendiente,
 ): Promise<CambioPendiente[]> {
   for (let i = cambios.length - 1; i >= 0; i--) {
     const c = cambios[i] as CambioPendiente
     for (const commit of await despuesDe(ruta, c.base, head, TRABAJO)) {
       const t = await textoEn(ruta, `${commit}:${TRABAJO}`)
-      if (t !== null && !esDeOtro(itemDe(t, c.codigo), cambios) && yaEsta(c, t)) return cambios.slice(i + 1)
+      if (t === null || !yaEsta(c, t)) continue
+      if (!esDeOtro(itemDe(t, c.codigo), cambios) || (await conSuNota(ruta, commit, c.codigo, notas)))
+        return cambios.slice(i + 1)
     }
   }
   return [...cambios]
@@ -270,13 +280,13 @@ async function planear(
   const disco = (await leerSiExiste(ruta, TRABAJO))?.texto ?? ''
   const plan: Plan = { head, cambios: [], notas: [], esperan: [], chocan: [], enGit, queda: enGit }
   for (const [codigo, p] of Object.entries(pendientes)) {
-    const cambios = await sinEntrar(ruta, head, p.cambios)
-    if (esDeOtro(itemDe(enGit, codigo), cambios)) {
-      // Otro trabajo tiene su número. Si ya se había borrado, no queda nada que guardar.
+    const cambios = await sinEntrar(ruta, head, p)
+    if (esDeOtro(itemDe(enGit, codigo), cambios) || esDeOtro(itemDe(disco, codigo), cambios)) {
+      // Otro trabajo tiene su número, en git o en la carpeta. Si ya se había borrado, no queda nada que guardar.
       if (cambios.at(-1)?.despues === null) continue
       plan.esperan.push(codigo)
       // Con la idea todavía en la carpeta, nadie la descartó: darle otro número la dejaría repetida.
-      if (esDeOtro(itemDe(disco, codigo), cambios)) plan.chocan.push(codigo)
+      if (!sigueEn(disco, cambios)) plan.chocan.push(codigo)
       continue
     }
     let queda: string | undefined = plan.queda
