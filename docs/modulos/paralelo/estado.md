@@ -745,6 +745,22 @@ Criterios de aceptación, escritos antes de construir:
 
 **Verificado:** Vitest entero 2296 de 2297 (la de publicar en GitHub, `d081`, falló por tiempo con todo junto y pasa sola); `pnpm typecheck`; `pnpm lint` sin errores; las e2e del Mapa y los frentes (`pa12-calidad`, `ma2-mapa`, `i4-tres-paneles`, `i8-frentes`, `fs1-avance`, `fs3-tablero`, `co6-sin-armar`, `d061-chat-legible`, `pg-calidad`) pasan. Las del celular no corren en esta copia (le faltan las dependencias de `movil/`). Las pruebas viejas que leían el texto entero de un paso ahora leen su nombre; la de Capacidades (`fs1-avance` › T-122) seguía esperando lo de antes de T-246 (los chicos con 2 pasos ya cuentan) y quedó al día.
 
+## Criterios de T-441 (E-189), la cola que dirige el Director
+Se comprueban con la app abierta, el motor falso y proyectos de prueba chicos, usando las herramientas del conector (`encargo`, `cola`, `frentes_ver`) como las usa el chat del proyecto.
+- Detener la cola con un programa corriendo y otros en la fila: el programa termina, nadie toma el turno que deja, no se abre ni se despierta a ningún encargo, y al soltarla siguen en el mismo orden.
+- Detener encargos sueltos frena solo a esos: los demás siguen, y al soltarlos conservan su lugar.
+- Con la cola detenida, `frentes_ver` dice desde cuándo, por qué y qué falta que termine.
+- Con una versión lista, pedir «detener, ponerla y seguir» reinicia Iridium apenas termina lo que se cortaría, aunque la PC se use para otra cosa, y al volver a abrir la cola sigue sola y se le cuenta al chat.
+- Sin una versión lista, el pedido se rechaza, dice por qué y la cola no queda detenida. Si la versión no llega a entrar, la cola se suelta sola y lo dice un aviso y el chat.
+- Un encargo se deja para empezar ya, a la cola o para empezar a mano, y se puede cambiar después mientras no empezó. El de empezar a mano no arranca solo.
+- A la fuerza arranca aunque haya tres en la fila y otros delante en la cola; no toma un turno ocupado, y si no puede arrancar la respuesta dice por qué.
+- Con tres encargos a medias en la fila el cuarto queda en la cola, y entra cuando bajan a dos. El tope se puede cambiar.
+- Un encargo con una condición (a partir de una hora, con la fila libre, con un mínimo de uso disponible) no arranca hasta que se cumple, y `frentes_ver` dice cuál le falta.
+- `frentes_ver` dice «en la fila», con su lugar y desde cuándo, de un encargo cuya IA está apagada y espera un turno: nunca «trabajando».
+- `frentes_ver` con `registro` muestra por día cuánto esperó cada encargo en la fila, cuántas esperas pasaron de una hora y qué tope había.
+- Un paso de la lista de lo que se puede repartir entra a la cola como encargo de su frente; uno que no se puede repartir, no, y dice por qué.
+- Al reabrir Iridium siguen el orden, las condiciones, lo detenido, el tope y quién está en la fila. Un `encargos.json` de la versión anterior se lee entero.
+
 ## Criterios de T-436 (E-185), avisar cuando un juntado queda frenado
 Se comprueban con la app abierta, el motor falso y proyectos de prueba chicos, usando las herramientas del conector como las usa una IA. El freno puede hacerse pasar por más viejo cambiando `desde` en `copias.json` con la app cerrada.
 - Si un encargo pide la carpeta y el proyecto tiene sin guardar en git un archivo que él trae, a los 10 minutos sale un solo aviso de Windows que dice por qué, qué archivo es y cuántos encargos frena, contando los que esperan detrás.
