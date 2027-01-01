@@ -151,6 +151,17 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - **Evaluador** (`evidencia/T-472.md`): en la primera vuelta fallaron dos criterios. Al esperar, el botón no decía qué interrumpía, y la espera sin estimación inventaba 20 minutos. Corregidos y vueltos a mirar: los doce andan.
 - **Aprobado:** Q-607, D-490.
 
+### T-472 — La idea repasada: cuándo se libera cada script — 2027-01-01 (E-220)
+- **Criterios** (escritos antes de dibujar; los doce de E-217 se vuelven a mirar enteros, porque lo pidió el usuario):
+  13. En Scripts, sin abrir nada, cada uno de los cinco dice si se puede abrir ahora o en cuánto se libera. Se distinguen el que no choca con nada, el que pide la PC tranquila, el que pide el motor libre y el que no dice qué necesita.
+  14. Con cada cosa que puede estar corriendo (nada, unas pruebas comunes, algo con el motor, una medición, el motor y unas pruebas a la vez, la PC cargada por otro programa), lo que dice cada script coincide con las tablas de `turno-usuario.md`.
+  15. Cuando corren varias cosas, el tiempo de cada script sale solo de lo que lo frena a él: el del motor puede liberarse antes que el juego.
+  16. En la Bandeja, donde un pendiente cita un script, al lado de su botón se lee lo mismo que en Scripts, con las mismas palabras; también si el pendiente cita dos, si es una tarea y si está plegado (en corto).
+  17. Un script citado en el chat dice lo mismo que en Scripts, en la PC y en el celular.
+  18. En el celular, un pendiente que cita un script dice lo mismo, sin ofrecer abrirlo desde ahí.
+  19. El tiempo que se promete es cierto: se entiende que es el que te toca si lo pides, y no que la PC quedará libre sola a esa hora.
+  20. `turno-usuario.md` no se contradice: reglas, tablas, casos raros, diseño técnico y pasos dicen lo mismo entre sí y que las maquetas.
+
 ## Calidad (paso 8, 2026-11-26, el avance solo)
 **Historias.** Cada criterio de AB-1 a AB-4 tiene su prueba (`tests/ab1-ejecutar.test.ts`, `ab2-armados.test.ts`, `ab3-instalada.test.ts` y los Playwright `ab1-ejecutar` y `ab2-actualizacion`); lo que solo se ve con tus apps lo probaste en Q-221 y Q-222.
 
