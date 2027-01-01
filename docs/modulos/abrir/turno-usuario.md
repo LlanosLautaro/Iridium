@@ -50,7 +50,7 @@ El juego armado, con los últimos cambios.
 
 - No se llama `**Necesita:**` porque esa línea ya existe y dice qué archivos hacen falta para armar.
 - Un script con `**Abrir:**` y sin la línea cuenta como `nada`: abre una carpeta, un archivo o una página.
-- Un script con `**Ejecutar:**` y sin la línea **no se adivina**: el botón dice «No dice qué necesita». No toma el turno.
+- Un script con `**Ejecutar:**` y sin la línea **no se adivina**: el botón dice «No dice qué necesita», también cuando la PC es tuya. No toma el turno.
 
 ### Qué dice el botón
 Vale en todos los lugares donde se abre un script: Scripts, la Bandeja, el chat y **Ejecutar Alfa**.
@@ -61,6 +61,7 @@ Vale en todos los lugares donde se abre un script: Scripts, la Bandeja, el chat 
 | Corre una medición o algo con el motor | «Ahora interrumpe una medición de Beta. Faltan unos 20 min» | **Avísame cuando se pueda** · **Abrir igual** |
 | Corren pruebas comunes o un armado | «Ahora irá lento: corren las pruebas de Beta. Faltan unos 6 min» | Lo mismo |
 | La PC está cargada con algo que Iridium no lanzó | «Puede ir lento: la PC está al 82 % con algo que no lanzó Iridium» | **Abrir igual** |
+| Ya la pediste y esperas | «Ahora interrumpe una medición de Beta. Te toca en unos 20 min» | **Abrir igual** |
 | No dice qué necesita y corre algo | «Corre una medición de Beta. Este script no dice si eso lo afecta» | **Avísame cuando se pueda** · **Abrir igual** |
 
 - **Interrumpir y andar lento son cosas distintas.** Lo primero arruina el trabajo de una IA; lo segundo, solo tu prueba. Se dicen distinto para que decidas bien.
@@ -84,7 +85,7 @@ Es lo que esa misma orden suele tardar en ese proyecto (la del medio de sus últ
 |---|---|
 | Hay corridas anteriores | «Faltan unos 20 min», redondeado a 5 |
 | Más de una hora | «Faltan unas 3 h» |
-| Nunca corrió | «No se sabe cuánto falta: es la primera vez que corre, lleva 12 min» |
+| Nunca corrió | «No se sabe cuánto falta: es la primera vez que corre, lleva 12 min». Si la pediste, «Te toca cuando termine» |
 | Ya pasó lo que suele tardar | «Tarda más de lo normal: suele tardar 20 min, lleva 35» |
 | Corren varias y una no se sabe | «No se sabe cuánto falta» |
 
