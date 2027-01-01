@@ -394,6 +394,7 @@
 | D-481 | 2026-12-31 | Paridad | 10 (T-448) | La memoria completa se prende por conversación; lo normal sigue en 400 mil | vigente |
 | D-482 | 2026-12-31 | Orden | T-442 | Las pruebas que miden tiempo van en `pnpm velocidad`, y las largas en partes | vigente |
 | D-483 | 2026-12-31 | Orden | 10 (Q-603) | Cada encargo prueba lo que tocó; la suite completa corre cada 5 | vigente |
+| D-484 | 2027-01-01 | En paralelo | T-463 | El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar | vigente |
 
 ---
 
@@ -8634,3 +8635,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Ataca lo que más se repite en la fila y un error queda acotado a pocos encargos.
 
 **Consecuencias:** Un error puede llegar a la app de uso diario y estar ahí hasta la próxima completa. Lo construye E-195, después de E-188. Revisar si llegan errores que la completa habría visto.
+
+## D-484 — El Director conduce los encargos en marcha, y primero va lo que mejora la forma de trabajar
+
+- **Fecha:** 2027-01-01
+- **Ámbito:** En paralelo
+- **Hito o paso:** T-463
+- **Estado:** vigente
+
+**Contexto:** El 2026-12-31 tres arreglos listos pasaron horas en la fila de las pruebas. El chat del proyecto repartía los encargos, pero no podía escribirle a una IA que ya trabajaba, cerrar un encargo ya junto ni ordenar la fila: tenía que pedírselo al usuario.
+
+**Opciones consideradas:**
+1. Seguir igual y que el usuario pegue los mensajes: no hay que construir nada, pero todo se frena si él no está
+2. Darle al Director el control de los encargos en marcha, sin poder saltarse comprobaciones (elegida)
+3. Darle además permiso para juntar sin comprobar: más rápido, pero un error puede llegar a la app sin que nadie lo haya decidido
+
+**Decisión:** El Director le escribe a la IA de un encargo, retira de la fila lo que esperaba, cierra uno cuyo trabajo ya está en el proyecto y ordena cuáles van primero. No hace seguir uno que detuvo el usuario, no le quita el lugar a otro proyecto y no se salta una comprobación por su cuenta. Las mejoras de la forma de trabajar van antes que Android y los demás frentes. Cómo conduce está en `referencias/director.md`, del framework.
+
+**Motivo:** El usuario lo pidió el 2027-01-01: «al ser el director, podemos darte más control en general» y «Priorizamos las mejoras directas al flujo de trabajo ahora», por sobre Android y los demás frentes.
+
+**Consecuencias:** Precisa D-477: ordenar la fila ya está hecho; empezar a la fuerza, detener la cola, las condiciones y el tope siguen en T-441. Si cambia, revisar `escribioElDirector`, `cerroElDirector`, `ordenarFila` y la herramienta `encargo`.
