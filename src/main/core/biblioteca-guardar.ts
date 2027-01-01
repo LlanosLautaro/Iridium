@@ -13,6 +13,7 @@ import {
   sinBom,
 } from './biblioteca.ts'
 import { rutaDeBiblioteca } from './biblioteca-cambios.ts'
+import { problemasDeCatalogo } from './biblioteca-catalogo.ts'
 import { deMuestra, esPalabraComun, palabrasConocidas, REGLAS_DE_CLAVE, REGLAS_EN_DUDA } from './claves.ts'
 import { type Privado, proyectosDistintivos, reglasDeRepaso } from './repaso.ts'
 
@@ -140,8 +141,8 @@ export function malEscritas(hay: ReadonlyMap<string, string>): ProblemaBibliotec
 }
 
 /**
- * Y lo que se le pide a una que entra: decir si alguien ya la probó. Las de antes de esa regla (T-362) no lo dicen, y no
- * por eso dejan de publicarse.
+ * Y lo que se le pide a lo que entra: decir si alguien ya la probó y, a un estilo o un movimiento, que se lea y tenga su
+ * ficha (`core/biblioteca-catalogo.ts`). Lo de antes de esas reglas no deja por eso de publicarse (D-452).
  */
 function problemasDeBiblioteca(hay: ReadonlyMap<string, string>): ProblemaBiblioteca[] {
   return [
@@ -151,6 +152,9 @@ function problemasDeBiblioteca(hay: ReadonlyMap<string, string>): ProblemaBiblio
       .flatMap(([ruta, texto]) =>
         problemasDeFuente(leerEntrada(texto).fuente).map((t) => ({ archivo: ruta, linea: null, texto: t })),
       ),
+    ...[...hay].flatMap(([ruta, texto]) =>
+      problemasDeCatalogo(ruta, texto).map((t) => ({ archivo: ruta, linea: null, texto: t })),
+    ),
   ]
 }
 

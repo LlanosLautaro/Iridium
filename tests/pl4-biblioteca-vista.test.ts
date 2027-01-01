@@ -19,7 +19,7 @@ import {
 import { abrirEntradaBiblioteca, cuerpoDeEntrada, leerBibliotecaVista } from '../src/main/app/biblioteca'
 import { CSS_ESCENA, CSS_TARJETA, ESCENAS } from '../src/renderer/secciones/biblioteca/escenas'
 
-const REAL = join('recursos', 'biblioteca')
+const MUESTRA = join('tests', 'muestras', 'biblioteca')
 const HOY = new Date(2026, 11, 2)
 
 const entrada = (cambio: Partial<EntradaVista>): EntradaVista => ({
@@ -86,16 +86,16 @@ describe('las áreas y el buscador (BI-1)', () => {
   })
 })
 
-describe('la biblioteca que trae Iridium', () => {
+describe('una biblioteca entera', () => {
   it('se lee entera, sin nada mal escrito', async () => {
-    const r = await leerBibliotecaVista(REAL)
+    const r = await leerBibliotecaVista(MUESTRA)
     if (r.tipo !== 'ok') throw new Error('no se leyó')
     expect(r.entradas.length).toBeGreaterThanOrEqual(4)
     expect(r.entradas.every((e) => e.problemas.length === 0 && e.revisada && e.clase)).toBe(true)
     expect(r.entradas.map((e) => e.ruta)).toContain('recetas/pruebas-sin-ventanas.md')
   })
   it('una entrada abierta: sin el título ni los datos de arriba, los enlaces al navegador', async () => {
-    const r = await abrirEntradaBiblioteca(REAL, 'fuentes/donde-buscar.md')
+    const r = await abrirEntradaBiblioteca(MUESTRA, 'fuentes/donde-buscar.md')
     if (r.tipo !== 'ok') throw new Error(r.texto)
     expect(r.entrada.titulo).toBe('Dónde buscar cuando falta algo o hay un error')
     expect(r.html).not.toContain('**Clase:**')
@@ -106,7 +106,7 @@ describe('la biblioteca que trae Iridium', () => {
 
 describe('un catálogo vivo (T-289, BI-3)', () => {
   const abrir = async (ruta: string) => {
-    const r = await abrirEntradaBiblioteca(REAL, ruta)
+    const r = await abrirEntradaBiblioteca(MUESTRA, ruta)
     if (r.tipo !== 'ok') throw new Error(r.texto)
     return r.muestras
   }
