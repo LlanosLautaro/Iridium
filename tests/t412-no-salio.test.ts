@@ -1,7 +1,7 @@
 // T-412 — Una versión de Iridium que no pudo salir a GitHub se avisa: `tools/publicar.ts` deja cómo terminó e Iridium lo
 // dice una vez por versión, sin nombrar nada privado, hasta que una sale.
 import { spawn } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -14,6 +14,7 @@ import {
   MOTIVOS_NO_SALIO,
   textoDeNoSalio,
 } from '../src/compartido/actualizar'
+import { escribirAtomico } from '../src/main/infra/escritura'
 import { publicarSola, VigiaPublicar } from '../src/main/infra/publicar-sola'
 
 const carpetas: string[] = []
@@ -76,14 +77,12 @@ describe('la vigía', () => {
         sinGuardar: false,
         lanzar: async () => {},
       })
-    // De una vez, como si ya hubiera terminado: a medio escribir no se lee nada.
-    const escribir = async (d: unknown) => {
-      await writeFile(`${resultado}.nuevo`, JSON.stringify(d))
-      await rename(`${resultado}.nuevo`, resultado)
-    }
+    // De una vez, como si ya hubiera terminado, y probando de nuevo si la vigía lo está leyendo justo ahí.
+    const escribir = (d: unknown) => escribirAtomico(resultado, JSON.stringify(d))
     await mandar('1.2.3')
     await escribir(fallo('1.2.3'))
-    const nueva = () => new VigiaPublicar({ archivo, resultado, cadaMs: 20 })
+    // Con menos, en una PC cargada lo lee sin pausa y Windows no deja reemplazarlo.
+    const nueva = () => new VigiaPublicar({ archivo, resultado, cadaMs: 250 })
     const v = nueva()
     const avisos: (string | null)[] = []
     v.vigilar((x) => avisos.push(x?.version ?? null))
