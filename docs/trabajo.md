@@ -2391,8 +2391,10 @@ El turno del motor y el de las pruebas pesadas van por separado, así que una me
 Hecho con T-464: `correr` con `sola: true` (D-486).
 
 ## T-435 — Un pedido anotado no frena los encargos
-Estado: en curso · Frente: Ideas · Fecha: 2026-12-31 · Origen: E-181
+Estado: hecho · Frente: Ideas · Fecha: 2026-12-31 · Origen: E-181
 Lo que Iridium escribe en docs/trabajo.md (un pedido, una idea tuya, aprobar, rechazar, comentar) quedaba sin guardar en git y frenaba los encargos ya terminados. Se guarda solo, y si un juntado espera por cambios sin guardar, el motivo nombra el archivo.
+Hecho el 2027-01-01: lo que anotas, apruebas, rechazas o comentas en Ideas, y los pedidos de otros proyectos, quedan guardados solos en git y ya no frenan los encargos. Si Iridium se cierra antes, lo guarda al volver a abrir; si otro descarta sus cambios, la idea vuelve. Llega con la próxima versión. Informe: `evidencia/T-435.md`.
+
 ## T-436 — Avisar cuando un juntado queda frenado
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-31
 El 2026-12-31 un cambio sin guardar en git frenó hora y media la entrega de dos encargos terminados y solo quedó en el registro. Si un frente lleva más de 10 minutos sin poder juntarse por algo que no se resuelve solo, y nadie trabaja en la carpeta, Iridium avisa en Windows y en el celular, y se ve frenado en Frentes (E-185).
