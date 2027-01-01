@@ -2060,7 +2060,7 @@ Tendría que cubrir: 1) qué pasa en cada instante, del gatillo al golpe: retroc
 Hecho el 2026-12-27: está en Biblioteca › Juegos, «Que un tiro o un golpe se sienta al pegar». Cubre los nueve temas; de cuchillo y hacha hay pocas fuentes, y lo dice. Trae un medidor que le muestra a la IA un tiro cuadro por cuadro, para corregir lo que llega tarde o tapa el blanco antes de pedirte que lo pruebes.
 
 ## T-372 — Una biblioteca aparte, editable y para publicar
-Estado: en curso · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
+Estado: hecho · Idea: pedido · Frente: Biblioteca · Fecha: 2026-12-26
 Idea del usuario. Hoy la biblioteca viene dentro de Iridium: un proyecto puede leerla, pero para sumar o corregir algo hay que dejar un pedido y esperar una versión nueva. Lo que investiga un proyecto y serviría a todos queda guardado solo en ese proyecto.
 Lo que pide: 1) evaluar si conviene que la biblioteca viva afuera de Iridium, para actualizarla sin actualizar la app (lo planteó como pregunta: que se le muestren las opciones); 2) que desde cualquier proyecto se pueda sumar o corregir una entrada; 3) poder publicar su biblioteca y que se actualice, junto con las releases, con algo sencillo como un zip.
 A tener en cuenta al evaluarlo: dos proyectos que editan la misma entrada a la vez; poder volver a la versión anterior; que una actualización no pise lo que él cambió; y que nada privado (nombres de proyectos, rutas) salga en lo que se publica.
@@ -2077,6 +2077,7 @@ El mismo día (PL-I30, E-113) quedó Publicar: con tu clic la biblioteca sale a 
 Tu primer Publicar, hecho el 2026-12-30 (Q-592), también en tu otra PC. Queda sacar del repositorio las entradas que trae la app.
 El 2026-12-31 (PL-I32, E-167) se vio que en GitHub la Biblioteca no está, así que las entradas no se sacaron: espera que publiques (Q-595). Todo lo que estaba solo en el repositorio ya está en tu Biblioteca.
 El mismo día publicaste (Q-595) y las entradas salieron del repositorio (PL-I34, E-184): Iridium se arma con lo último que publicaste.
+Hecho el 2026-12-31: la Biblioteca vive en su propia carpeta, aparte de Iridium. Las IA de cualquier proyecto la editan, ves cada cambio y vuelves atrás, y con Publicar llega a tus otras PC. Informe: `evidencia/E-184.md`.
 
 ## T-373 — Las IA que trabajan, en la barra de abajo
 Estado: hecho · Fecha: 2026-12-26 · Origen: R-239 · Tamaño: chico, sola
