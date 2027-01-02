@@ -655,7 +655,7 @@ export const Pendiente = memo(function Pendiente({
             </button>
           )}
           {conContexto && !plegable && <Instrucciones html={p.contextoHtml} />}
-          {((plegable && !contextoCorto) || (hayDetalles && detalles)) && (
+          {((plegable && p.aProposito && !contextoCorto) || (hayDetalles && detalles)) && (
             <div className={detalles ? 'detalles' : 'detalles cerrados'}>
               {conContexto && (
                 <TextoContexto html={p.contextoHtml} oculto={!detalles} alMedir={setRenglones} />
