@@ -6,12 +6,16 @@
 import { execFile, execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { cp, mkdir, writeFile } from 'node:fs/promises'
+import { connect } from 'node:net'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { soltarUso, tomarUso, usar } from './telefono-uso.ts'
 
 const correr = promisify(execFile)
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+/** Quién lo usa: esta carpeta. El teléfono es uno solo para todos los proyectos de la PC (T-323). */
+const yo = repo.toLowerCase()
 const base = join(process.env.LOCALAPPDATA ?? '', 'IridiumEmulador')
 const sdk = join(base, 'sdk')
 const IMAGEN = 'system-images/android-36/google_apis/x86_64'
@@ -34,6 +38,7 @@ const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** Un comando de adb en el teléfono; devuelve lo que dijo. */
 export async function adb(...args: string[]): Promise<string> {
+  usar(base, yo)
   const { stdout } = await correr(join(sdk, 'platform-tools', 'adb.exe'), ['-s', SERIE, ...args], {
     env,
     windowsHide: true,
@@ -45,6 +50,7 @@ export async function adb(...args: string[]): Promise<string> {
 
 /** La pantalla entera del teléfono, con lo que sea que esté adelante (la cámara, el navegador, un permiso). */
 export async function captura(archivo: string): Promise<void> {
+  usar(base, yo)
   const { stdout } = await correr(
     join(sdk, 'platform-tools', 'adb.exe'),
     ['-s', SERIE, 'exec-out', 'screencap', '-p'],
@@ -87,7 +93,17 @@ export async function prendido(): Promise<boolean> {
   return (await adb('shell', 'getprop', 'sys.boot_completed').catch(() => '')) === '1'
 }
 
-/** Baja lo que falte (unos 2,3 GB la primera vez) y arma el teléfono. */
+/** Si hay un teléfono andando, de quien sea y también a medio prender. */
+const vivo = () =>
+  new Promise<boolean>((r) => {
+    const s = connect(PUERTO, '127.0.0.1', () => {
+      s.destroy()
+      r(true)
+    })
+    s.on('error', () => r(false))
+  })
+
+/** Baja lo que falte (unos 2,4 GB la primera vez) y arma el teléfono. */
 export async function preparar(): Promise<void> {
   const herramientas = join(repo, 'movil', '.herramientas', 'sdk')
   if (!existsSync(join(sdk, IMAGEN, 'system.img')) || !existsSync(join(sdk, 'emulator', 'emulator.exe'))) {
@@ -156,11 +172,13 @@ async function lanzarEscondido(exe: string, args: string[]): Promise<void> {
 }
 
 /**
- * Prende el teléfono y espera a que esté listo; false si ya lo estaba. Arranca siempre de cero (cerca de un minuto; la
+ * Prende el teléfono y espera a que esté listo; false si esta carpeta ya lo tenía prendido, y falla si lo está usando
+ * otro proyecto. Arranca siempre de cero (cerca de un minuto; la
  * primera vez, dos): volver de una foto guardada tarda 10 segundos, pero a veces deja trabados los relojes de Android y
  * la app no se instala.
  */
 export async function prender(): Promise<boolean> {
+  await tomarUso(base, yo, vivo, cortar)
   if (await prendido()) return false
   await preparar()
   await lanzarEscondido(join(sdk, 'emulator', 'emulator.exe'), [
@@ -202,19 +220,38 @@ export async function instalar(apk = join(repo, 'movil', 'apk', 'Iridium.apk')):
 
 export const abrir = () => adb('shell', 'am', 'start', '-n', `${PAQUETE}/.MainActivity`)
 
+/** Cierra el teléfono y espera a que no quede nada suyo: uno a medio cerrar no deja prender el siguiente. */
+async function cortar(): Promise<void> {
+  const exe = join(sdk, 'platform-tools', 'adb.exe')
+  const o = { env, windowsHide: true, timeout: 5_000 }
+  await correr(exe, ['-s', SERIE, 'emu', 'kill'], o).catch(() => '')
+  for (let i = 0; i < 20 && (await vivo()); i++) await esperar(500)
+  await correr(exe, ['kill-server'], o).catch(() => '')
+  // Solo lo que corre desde su carpeta; a los 10 segundos, por las malas.
+  const orden = `$d = $env:IRIDIUM_SDK + '\\'; for ($i = 0; $i -lt 40; $i++) { $p = @(Get-CimInstance Win32_Process -Property ProcessId, ExecutablePath | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($d, 'OrdinalIgnoreCase') }); if (!$p) { exit }; if ($i -ge 20) { $p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } }; Start-Sleep -Milliseconds 500 }`
+  await correr('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', orden], {
+    env: { ...env, IRIDIUM_SDK: sdk },
+    windowsHide: true,
+    timeout: 90_000,
+  })
+}
+
+/** Lo apaga si es de esta carpeta; si lo está usando otro proyecto, falla y no lo toca. */
 export async function apagar(): Promise<void> {
-  await adb('emu', 'kill').catch(() => '')
-  for (let i = 0; i < 20 && (await prendido()); i++) await esperar(500)
-  await correr(join(sdk, 'platform-tools', 'adb.exe'), ['kill-server'], { env, windowsHide: true }).catch(
-    () => '',
-  )
+  usar(base, yo)
+  if (!existsSync(join(base, 'uso.json')) && (await vivo())) await tomarUso(base, yo, vivo, cortar)
+  await cortar()
+  soltarUso(base, yo)
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [accion, dato] = process.argv.slice(2)
   const desde = Date.now()
-  if (accion === 'preparar') await preparar()
-  else if (accion === 'prender') console.log((await prender()) ? 'Prendido' : 'Ya estaba prendido')
+  if (accion === 'preparar') {
+    await tomarUso(base, yo, vivo, cortar)
+    await preparar()
+    if (!(await vivo())) soltarUso(base, yo)
+  } else if (accion === 'prender') console.log((await prender()) ? 'Prendido' : 'Ya estaba prendido')
   else if (accion === 'instalar') await instalar(dato)
   else if (accion === 'captura' && dato) await captura(dato)
   else if (accion === 'apagar') await apagar()

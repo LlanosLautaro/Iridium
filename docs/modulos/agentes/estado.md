@@ -60,6 +60,13 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 |---|---|---|
 
 ## Log de iteraciones
+- **2027-01-02 — T-323, el teléfono emulado para las otras apps (E-149).** Criterios, los del encargo:
+  1. En una carpeta vacía fuera del repo, siguiendo solo la receta, se prende el teléfono, se instala un APK de muestra, se lo toca, se saca una captura que muestra el cambio y se lo apaga.
+  2. Mientras tanto no aparece ninguna ventana ni consola, y al apagar no queda ningún proceso suyo.
+  3. Con el teléfono prendido por otra carpeta, la receta lo dice, no lo usa y no lo apaga.
+  4. En una carpeta donde el teléfono no está, dice cuánto baja y cuánto ocupa, y no baja nada sin pedírselo.
+  5. La guía del evaluador dice cuándo y cómo usarlo, y qué sigue siendo del celular de verdad.
+  6. La novedad les toca solo a los proyectos que arman un APK.
 - **2026-12-31 — T-446, la segunda vuelta cuando hace falta (E-191).** La regla, en `referencias/evaluador.md` › Si algo falló, con su novedad del framework. En el informe, lo que se cerró sin segunda vuelta va `[x]` con `arreglado: …; lo cubre` y su prueba, o `arreglado sin código: …`; lo lee `core/comprobado.ts` (`leerArreglo`) y el control marca el que no nombra la prueba. Una nota que habla de una vuelta no cuenta como esta forma: así los informes de antes siguen sin avisos. El control no puede saber cuántas líneas tocó la corrección ni si la prueba fallaba antes: eso lo mira la medición. Sin evaluador aparte, como decía el encargo. Pruebas en `tests/t262-comprobado.test.ts`.
 - **2026-12-31 — T-432, los guiones que abren Iridium terminan siempre (E-177).** Criterios, los del encargo:
   1. Ningún `electron.launch` ni `chromium.launch` de `tools/`, `docs/evidencia/` y `tests/e2e` queda sin anotar antes de la primera espera, con la cuenta de cuántos se miraron.
