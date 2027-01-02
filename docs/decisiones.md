@@ -403,6 +403,7 @@
 | D-489 | 2027-01-01 | Frentes | T-474 | Una medida recibe la carpeta y el motor recién cuando puede arrancar, y a su turno nadie empieza otra orden | vigente |
 | D-490 | 2027-01-01 | Abrir | AB-I4 | «Quiero probar» se construye como en las maquetas, tras otra mirada del evaluador | vigente |
 | D-491 | 2027-01-02 | Preguntas | PR-I10 | Un pendiente muestra solo lo que la IA pone a propósito, en una lista por casilla, por opción y arriba | vigente |
+| D-495 | 2027-01-02 | Agentes | 10 (T-323) | Un solo teléfono emulado en la PC para todos los proyectos | vigente |
 
 ---
 
@@ -8815,3 +8816,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** En el pendiente sale lo que la IA eligió, y deja de aparecer lo que Iridium adivina mal.
 
 **Consecuencias:** Reemplaza a D-332 y a D-424 en cómo se elige lo que se muestra, y a D-471 en que la primera colección no llevaba formato nuevo; las maquetas de Q-596 siguen iguales. Se construye en PR-I10 (E-183): el formato, el lector, el control, `anotar_pregunta`, la Bandeja y el celular cambian juntos (D-086), con su novedad. Las preguntas ya abiertas se ven como antes hasta que se contesten.
+
+## D-495 — Un solo teléfono emulado en la PC para todos los proyectos
+
+- **Fecha:** 2027-01-02
+- **Ámbito:** Agentes
+- **Hito o paso:** 10 (T-323)
+- **Estado:** vigente
+
+**Contexto:** T-323: las IA de varios proyectos van a probar sus apps de Android en la misma PC, a veces a la vez. Cada teléfono ocupa unos 10 GB y unos 3 GB de memoria mientras corre.
+
+**Opciones consideradas:**
+1. Uno solo, con una marca que dice quién lo tiene (elegida): se baja una vez y nadie le apaga el teléfono a otro, pero hay que esperar si está ocupado
+2. Uno por proyecto: nadie espera, pero cada proyecto suma unos 10 GB y dos a la vez hacen lenta la PC
+
+**Decisión:** Hay un teléfono por PC, el mismo que usan las pruebas de Iridium. El que lo prende queda anotado; a los demás les dice OCUPADO y no lo tocan. Si pasa una hora sin usarse, se lo queda el que lo pida. Al apagarlo se sacan las apps instaladas. Bajarlo en una PC que no lo tiene necesita el sí del usuario.
+
+**Motivo:** Cuesta menos disco y memoria, y una prueba del teléfono dura pocos minutos: esperar casi no molesta.
+
+**Consecuencias:** La marca (`uso.json`, en la carpeta del teléfono) la leen el script de la receta `recetas/telefono-emulado.md` y `tools/telefono-uso.ts`: si cambia su forma, el puerto o la hora de espera, cambian los dos. Los proyectos que ya copiaron el script siguen con el suyo.

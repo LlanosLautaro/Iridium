@@ -149,7 +149,10 @@ describe('el lector de novedades.md', () => {
     const conArchivo = (a: string) =>
       novedadesDelProyecto(novedades, '2027-01-01', (r) => r === a).map((x) => x.fecha)
     expect(conArchivo('.iridium/apk')).toEqual(['2027-01-02'])
-    expect(conArchivo('android/app/build.gradle.kts')).toEqual(['2027-01-02'])
+    expect(conArchivo('android/app/src/main/AndroidManifest.xml')).toEqual(['2027-01-02'])
+    expect(conArchivo('movil/android/app/src/main/AndroidManifest.xml')).toEqual(['2027-01-02'])
+    // Un programa de escritorio en Java también tiene `app/build.gradle`, y no arma un APK.
+    expect(conArchivo('app/build.gradle')).toEqual([])
     expect(conArchivo('package.json')).toEqual([])
   })
 })
