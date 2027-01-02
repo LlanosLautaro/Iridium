@@ -5,11 +5,12 @@
 // para rehacer lo que otro haya descartado.
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { constants, copyFile, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { constants, copyFile, mkdir, readdir, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import {
   type CambioItem,
+  compararNotas,
   conCambio,
   conCodigo,
   dicenLoMismo,
@@ -17,6 +18,7 @@ import {
   itemDe,
   mensajeDeIdeas,
   mismoSalvoLugar,
+  type NotaAlLado,
   sigueEn,
   yaEsta,
 } from '../core/guardar-ideas'
@@ -46,6 +48,8 @@ export interface NotaPendiente {
 export interface Pendiente {
   cambios: CambioPendiente[]
   notas: Record<string, NotaPendiente>
+  /** Los archivos que dejó en la carpeta el número de antes, con su contenido: falta borrarlos (`borrarSobras`). */
+  sobran?: Record<string, string>
 }
 
 export interface GuardadoIdeas {
@@ -177,16 +181,17 @@ const comoEnLaCarpeta = (disco: string, p: Plan) =>
     p.cambios.filter((c) => c.antes === null).map((c) => c.codigo),
   )
 
+/** Lo que hay en la carpeta en lugar de ese archivo; null si no está. */
+const blobEnCarpeta = async (ruta: string, archivo: string) =>
+  existsSync(join(ruta, ...archivo.split('/')))
+    ? (await pedir(ruta, ['hash-object', '--', archivo])).trim()
+    : null
+
 /**
- * Lo pendiente de un `T-n` con otro número: su texto, su nota y sus imágenes. `sobran`: los archivos de la nota que
- * quedaron en la carpeta con el número de antes, para borrarlos cuando lo nuevo esté anotado.
+ * Lo pendiente de un `T-n` con otro número: su texto, su nota y sus imágenes, y los archivos que quedan en la carpeta con
+ * el número de antes, para borrarlos cuando lo nuevo esté anotado.
  */
-export async function conOtroNumero(
-  ruta: string,
-  p: Pendiente,
-  de: string,
-  a: string,
-): Promise<{ pendiente: Pendiente; sobran: string[] }> {
+export async function conOtroNumero(ruta: string, p: Pendiente, de: string, a: string): Promise<Pendiente> {
   const cambios = p.cambios.map((c) => ({
     ...c,
     codigo: a,
@@ -194,7 +199,7 @@ export async function conOtroNumero(
     despues: conCodigo(c.despues, de, a),
   }))
   const notas: Record<string, NotaPendiente> = {}
-  const sobran: string[] = []
+  const sobran: Record<string, string> = { ...p.sobran }
   for (const [archivo, n] of Object.entries(p.notas)) {
     if (!n.blob) continue
     let { blob } = n
@@ -204,11 +209,26 @@ export async function conOtroNumero(
       if (t !== null) blob = await escribirBlob(ruta, t.replaceAll(`${de}/`, `${a}/`))
     }
     notas[archivo.replace(`${NOTAS}/${de}`, `${NOTAS}/${a}`)] = { ...n, blob, antes: null }
-    const esta = existsSync(join(ruta, ...archivo.split('/')))
-    if (esta && (await pedir(ruta, ['hash-object', '--', archivo])).trim() === n.blob)
-      if ((await blobEn(ruta, 'HEAD', archivo)) !== n.blob) sobran.push(archivo)
+    if ((await blobEnCarpeta(ruta, archivo)) === n.blob) sobran[archivo] = n.blob
   }
-  return { pendiente: { cambios, notas }, sobran }
+  return { cambios, notas, sobran }
+}
+
+/** Saca de la carpeta lo que quedó con el número de antes, si sigue como lo dejó Iridium: lo del otro no se toca. */
+export async function borrarSobras(ruta: string, sobran: Readonly<Record<string, string>>): Promise<void> {
+  for (const [archivo, blob] of Object.entries(sobran)) {
+    if ((await blobEnCarpeta(ruta, archivo)) !== blob) continue
+    const enGit = await blobEn(ruta, 'HEAD', archivo)
+    if (enGit === blob) continue
+    // El otro ya guardó la suya con ese nombre: vuelve a quedar como en git.
+    if (enGit) await sacarBlob(ruta, enGit, archivo)
+    else {
+      const real = join(ruta, ...archivo.split('/'))
+      await rm(real, { force: true })
+      // La carpeta de las imágenes, si quedó vacía.
+      if (archivo.split('/').length > 3) await rmdir(dirname(real)).catch(() => {})
+    }
+  }
 }
 
 /** Los commits que cambiaron ese archivo después de `base`, del más viejo al más nuevo. */
@@ -218,12 +238,41 @@ async function despuesDe(ruta: string, base: string, head: string, archivo: stri
   return (t ?? '').split(/\r?\n/).filter(Boolean)
 }
 
-/** Si en ese commit la nota del `T-n` es la que escribió Iridium: es la misma idea, diga lo que diga su título. */
-async function conSuNota(ruta: string, commit: string, codigo: string, notas: Pendiente['notas']) {
-  const archivo = `${NOTAS}/${codigo}.md`
-  const blob = notas[archivo]?.blob
-  return !!blob && (await blobEn(ruta, commit, archivo)) === blob
+/**
+ * Cómo son la nota y las imágenes que hay en un lugar (un commit, la carpeta) al lado de las que escribió Iridium. Solo
+ * las que no estaban en git al escribirlas: sobre una que ya estaba, lo de Iridium es un cambio a la misma.
+ */
+async function notaAlLado(
+  ruta: string,
+  notas: Pendiente['notas'],
+  blobDe: (archivo: string, n: NotaPendiente) => Promise<string | null>,
+  textoDe: (archivo: string, blob: string) => Promise<string | null>,
+): Promise<NotaAlLado> {
+  let sale: NotaAlLado = 'sin'
+  for (const [archivo, n] of Object.entries(notas)) {
+    if (!n.blob || n.antes !== null) continue
+    const hay = await blobDe(archivo, n)
+    if (!hay) continue
+    if (hay === n.blob) {
+      if (sale === 'sin') sale = 'misma'
+      continue
+    }
+    // Las imágenes se llaman por el día: dos PC les ponen el mismo nombre a dos distintas.
+    if (!archivo.endsWith('.md')) return 'otra'
+    const [propia, suya] = [await textoEn(ruta, n.blob), await textoDe(archivo, hay)]
+    sale = propia === null || suya === null ? 'otra' : compararNotas(propia, suya)
+    if (sale === 'otra') return sale
+  }
+  return sale
 }
+
+const notaEnCommit = (ruta: string, commit: string, notas: Pendiente['notas']) =>
+  notaAlLado(
+    ruta,
+    notas,
+    (archivo) => blobEn(ruta, commit, archivo),
+    (_, blob) => textoEn(ruta, blob),
+  )
 
 /**
  * Las escrituras que todavía no entraron en git. Una entró si algún commit de después ya la tiene, aunque otro más nuevo
@@ -239,7 +288,7 @@ async function sinEntrar(
     for (const commit of await despuesDe(ruta, c.base, head, TRABAJO)) {
       const t = await textoEn(ruta, `${commit}:${TRABAJO}`)
       if (t === null || !yaEsta(c, t)) continue
-      if (!esDeOtro(itemDe(t, c.codigo), cambios) || (await conSuNota(ruta, commit, c.codigo, notas)))
+      if (!esDeOtro(itemDe(t, c.codigo), cambios, await notaEnCommit(ruta, commit, notas)))
         return cambios.slice(i + 1)
     }
   }
@@ -280,13 +329,32 @@ async function planear(
   const disco = (await leerSiExiste(ruta, TRABAJO))?.texto ?? ''
   const plan: Plan = { head, cambios: [], notas: [], esperan: [], chocan: [], enGit, queda: enGit }
   for (const [codigo, p] of Object.entries(pendientes)) {
-    const cambios = await sinEntrar(ruta, head, p)
-    if (esDeOtro(itemDe(enGit, codigo), cambios) || esDeOtro(itemDe(disco, codigo), cambios)) {
+    // Una que ya entró es la misma, aunque después otro la haya cambiado.
+    const notaGit = await notaAlLado(
+      ruta,
+      p.notas,
+      async (archivo, n) =>
+        (await notaSinEntrar(ruta, head, archivo, n)) ? blobEn(ruta, head, archivo) : n.blob,
+      (_, blob) => textoEn(ruta, blob),
+    )
+    const notaDisco = await notaAlLado(
+      ruta,
+      p.notas,
+      (archivo) => blobEnCarpeta(ruta, archivo),
+      async (archivo) => (await leerSiExiste(ruta, archivo))?.texto ?? null,
+    )
+    // Una idea nueva con la nota de otro en git no entró, aunque el título sea el mismo.
+    const ajena = notaGit === 'otra' && p.cambios[0]?.antes === null
+    const cambios = ajena ? p.cambios : await sinEntrar(ruta, head, p)
+    const [itemGit, itemDisco] = [itemDe(enGit, codigo), itemDe(disco, codigo)]
+    // Que la propia siga en la carpeta no dice nada: descartar los cambios no se lleva un archivo nuevo.
+    const enDisco = notaDisco === 'otra' ? notaDisco : 'sin'
+    if (esDeOtro(itemGit, cambios, notaGit) || esDeOtro(itemDisco, cambios, enDisco)) {
       // Otro trabajo tiene su número, en git o en la carpeta. Si ya se había borrado, no queda nada que guardar.
       if (cambios.at(-1)?.despues === null) continue
       plan.esperan.push(codigo)
       // Con la idea todavía en la carpeta, nadie la descartó: darle otro número la dejaría repetida.
-      if (!sigueEn(disco, cambios)) plan.chocan.push(codigo)
+      if (!sigueEn(disco, cambios, notaDisco === 'otra' || itemDisco === itemGit)) plan.chocan.push(codigo)
       continue
     }
     let queda: string | undefined = plan.queda
@@ -299,8 +367,13 @@ async function planear(
       plan.esperan.push(codigo)
       continue
     } // Si no está en ningún lado, lo borraron con todo: no queda dónde escribir.
-    for (const [archivo, n] of Object.entries(p.notas))
-      if (await notaSinEntrar(ruta, head, archivo, n)) plan.notas.push([archivo, n])
+    for (const [archivo, n] of Object.entries(p.notas)) {
+      if (!(await notaSinEntrar(ruta, head, archivo, n))) continue
+      if (archivo.endsWith('.md') && notaGit === 'con más') continue
+      // Sobre la que otro guardó a medio escribir: en la carpeta también se completa.
+      const aMedias = archivo.endsWith('.md') && notaGit === 'a medias'
+      plan.notas.push([archivo, aMedias ? { ...n, antes: await blobEn(ruta, head, archivo) } : n])
+    }
   }
   if (dicenLoMismo(plan.queda, enGit)) plan.queda = enGit
   return plan
@@ -322,8 +395,7 @@ async function rehacer(ruta: string, p: Plan): Promise<void> {
   if (r.tipo === 'error') throw new Espera(r.mensaje)
   for (const [archivo, n] of p.notas) {
     const real = join(ruta, ...archivo.split('/'))
-    const esta = existsSync(real)
-    const ahora = esta ? (await pedir(ruta, ['hash-object', '--', archivo])).trim() : null
+    const ahora = await blobEnCarpeta(ruta, archivo)
     if (ahora === n.blob || ahora !== n.antes) continue
     if (n.blob === null) await rm(real, { force: true })
     else {
@@ -545,11 +617,9 @@ export async function soloDeIridium(
     const p = await planear(ruta, pendientes, donde.base)
     const disco = (await leerSiExiste(ruta, TRABAJO))?.texto ?? ''
     const salen = p.cambios.length && comoEnLaCarpeta(disco, p) ? [TRABAJO] : []
-    for (const [archivo, n] of p.notas) {
-      const esta = existsSync(join(ruta, ...archivo.split('/')))
-      if ((esta ? (await pedir(ruta, ['hash-object', '--', archivo])).trim() : null) === n.blob)
-        salen.push(archivo)
-    }
+    const sobras = Object.values(pendientes).flatMap((x) => Object.entries(x.sobran ?? {}))
+    for (const [archivo, blob] of [...p.notas.map(([x, n]) => [x, n.blob] as const), ...sobras])
+      if ((await blobEnCarpeta(ruta, archivo)) === blob) salen.push(archivo)
     return salen
   } catch {
     return []

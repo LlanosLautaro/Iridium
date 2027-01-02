@@ -2,12 +2,13 @@
 // lo que juntan los encargos. Cada escritura se anota en los datos de Iridium antes de hacerla y se borra de ahí cuando
 // está en un commit: si Iridium se cierra, o si otro descarta sus cambios y se lleva los de Iridium, se rehace. Se guarda
 // enseguida; con la carpeta en uso, un merge sin terminar u otro programa usando git, después.
-import { mkdir, rm } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { mkdir } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import { cambiosEntre } from '../core/guardar-ideas'
 import { mismaRuta } from '../infra/copias'
 import { escribirAtomico, leerDatos } from '../infra/escritura'
 import {
+  borrarSobras,
   conOtroNumero,
   dondeEstaGit,
   type GuardadoIdeas,
@@ -178,8 +179,10 @@ export class GuardadoDeIdeas {
     await this.leido
     while (this.abiertas.size) await Promise.all([...this.abiertas])
     const ruta = this.conocida(pedida)
+    if (this.cerrado) return false
+    await this.limpiar(ruta)
     const suyos = this.libro[ruta]
-    if (this.cerrado || !suyos) return false
+    if (!suyos) return false
     // Una foto: lo que se escriba mientras tanto queda para la próxima.
     const foto: Record<string, Pendiente> = Object.fromEntries(
       Object.entries(suyos).map(([c, p]) => [c, { cambios: [...p.cambios], notas: { ...p.notas } }]),
@@ -207,6 +210,20 @@ export class GuardadoDeIdeas {
     return (renumeradas && (await this.guardar(ruta))) || r.resultado === 'guardado'
   }
 
+  /** Borra lo que dejó el número de antes: está anotado, así que un corte en el medio no lo deja suelto. */
+  private async limpiar(ruta: string): Promise<void> {
+    for (const [codigo, p] of Object.entries(this.libro[ruta] ?? {})) {
+      if (!p.sobran) continue
+      try {
+        await borrarSobras(ruta, p.sobran)
+        delete p.sobran
+        await this.escribir()
+      } catch (e) {
+        this.d.registrar(`Guardar ideas: ${ruta} — queda algo del número de antes de ${codigo}: ${motivo(e)}`)
+      }
+    }
+  }
+
   /** Les da otro número a las ideas cuyo número es ahora de otro trabajo. */
   private async renumerar(ruta: string, chocan: readonly string[]): Promise<boolean> {
     let alguna = false
@@ -216,14 +233,13 @@ export class GuardadoDeIdeas {
         const p = this.libro[ruta]?.[codigo]
         if (!p) continue
         const { notas } = p
-        const { pendiente, sobran } = await conOtroNumero(ruta, p, codigo, nuevo)
+        const pendiente = await conOtroNumero(ruta, p, codigo, nuevo)
         // Alguien la cambió mientras tanto: la próxima vez, con todo.
         const cambio = p.notas !== notas || p.cambios.length !== pendiente.cambios.length
         if (cambio || this.libro[ruta]?.[codigo] !== p) continue
         delete this.libro[ruta][codigo]
         this.libro[ruta][nuevo] = pendiente
         await this.escribir()
-        for (const archivo of sobran) await rm(join(ruta, ...archivo.split('/')), { force: true })
         this.d.registrar(`Guardar ideas: ${ruta} — ${codigo} ya es de otro trabajo: la idea pasa a ${nuevo}`)
         alguna = true
       } catch (e) {
@@ -286,7 +302,7 @@ export class GuardadoDeIdeas {
   private escribir(): Promise<void> {
     for (const [ruta, suyos] of Object.entries(this.libro)) {
       for (const [codigo, p] of Object.entries(suyos))
-        if (!p.cambios.length && !Object.keys(p.notas).length) delete suyos[codigo]
+        if (!p.cambios.length && !Object.keys(p.notas).length && !p.sobran) delete suyos[codigo]
       if (!Object.keys(suyos).length) delete this.libro[ruta]
     }
     const texto = `${JSON.stringify(this.libro, null, 2)}\n`

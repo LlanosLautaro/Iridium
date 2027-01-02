@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { anotarIdea, borrarIdea, cambiarEstadoIdea, comentarIdea } from '../src/main/app/ideas'
+import { Paralelo } from '../src/main/app/paralelo'
 
 import {
   crearCola,
@@ -181,6 +182,150 @@ describe('11. otro trabajo llega con el mismo número antes de guardar', () => {
     await retitular('T-3', 'Buscar mejor')
     await pedir('T-4')
     await retitular('T-4', 'Buscar mejor')
+  })
+
+  const PNG = { mime: 'image/png', base64: 'iVBORw0KGgo=' }
+  const MIA = { deLaNota: 'Filtrar por color', titulo: 'Poner filtros' }
+  /** Otro T-2 con el mismo título, con su nota y una imagen que se llama igual que la de acá. */
+  const llegaIgual = async (nota = 'Filtrar por fecha de entrega', guardado = true) => {
+    const imagen = git(pc.alfa, 'ls-files', '-o', 'docs/ideas/T-2').trim()
+    const trabajo = await leer()
+    git(pc.alfa, 'checkout', '--', '.')
+    git(pc.alfa, 'clean', '-fdq')
+    await escribir(pc.alfa, 'docs/trabajo.md', trabajo)
+    await escribir(pc.alfa, 'docs/ideas/T-2.md', `${nota}\n`)
+    if (imagen) await escribir(pc.alfa, imagen, 'la imagen del otro')
+    if (!guardado) return imagen
+    git(pc.alfa, 'add', '-A')
+    git(pc.alfa, 'commit', '-qm', 'de la otra PC')
+    return imagen
+  }
+
+  it('con el mismo título y otra nota: la del otro no se pisa y la idea toma otro número', async () => {
+    await anotarIdea(lugar(), `${MIA.titulo}\n${MIA.deLaNota}`, new Date(), [PNG])
+    const imagen = await llegaIgual()
+    await pc.cola.ahora(pc.alfa)
+    expect(enGit('docs/ideas/T-2.md')).toBe('Filtrar por fecha de entrega\n')
+    expect(enGit(imagen)).toBe('la imagen del otro')
+    expect(enGit('docs/ideas/T-3.md')).toContain(MIA.deLaNota)
+    expect(enGit('docs/ideas/T-3.md')).toMatch(/T-3\/.*png/)
+    for (const c of ['T-2', 'T-3']) expect(veces(enGit(), c)).toBe(1)
+    expect(enGit()).toContain(`## T-3 — ${MIA.titulo}`)
+    expect(mensajes().slice(0, 2)).toEqual(['Ideas: T-3', 'de la otra PC'])
+    expect(await leer()).toBe(enGit())
+    expect(estado()).toBe('')
+  })
+
+  it('con el mismo título y una nota que es solo una imagen con el mismo nombre, tampoco', async () => {
+    await anotarIdea(lugar(), MIA.titulo, new Date(), [PNG])
+    const nota = await readFile(join(pc.alfa, 'docs/ideas/T-2.md'), 'utf8')
+    const imagen = await llegaIgual(nota.trimEnd())
+    await pc.cola.ahora(pc.alfa)
+    expect(enGit(imagen)).toBe('la imagen del otro')
+    expect(git(pc.alfa, 'ls-files', 'docs/ideas').trim().split(/\r?\n/)).toHaveLength(4)
+    expect(estado()).toBe('')
+  })
+
+  it('con el mismo título y sin guardar: vuelve con otro número y lo del otro sigue sin guardar', async () => {
+    await anotarIdea(lugar(), `${MIA.titulo}\n${MIA.deLaNota}`)
+    await llegaIgual(undefined, false)
+    await pc.cola.ahora(pc.alfa)
+    expect(enGit()).not.toContain('T-2')
+    expect(enGit('docs/ideas/T-3.md')).toContain(MIA.deLaNota)
+    expect(await readFile(join(pc.alfa, 'docs/ideas/T-2.md'), 'utf8')).toBe('Filtrar por fecha de entrega\n')
+    expect(estado()).toBe(' M docs/trabajo.md\n?? docs/ideas/T-2.md\n')
+  })
+
+  it('con la nota propia todavía en la carpeta, la del otro vuelve a quedar como está en git', async () => {
+    await anotarIdea(lugar(), `${MIA.titulo}\n${MIA.deLaNota}`)
+    const mia = await readFile(join(pc.alfa, 'docs/ideas/T-2.md'), 'utf8')
+    await llegaIgual()
+    await escribir(pc.alfa, 'docs/ideas/T-2.md', mia)
+    await pc.cola.ahora(pc.alfa)
+    expect(enGit('docs/ideas/T-2.md')).toBe('Filtrar por fecha de entrega\n')
+    expect(enGit('docs/ideas/T-3.md')).toBe(mia)
+    expect(estado()).toBe('')
+  })
+
+  it('si otro completa la nota y la guarda, queda la suya y la idea no se repite', async () => {
+    await anotarIdea(lugar(), `${MIA.titulo}\n${MIA.deLaNota}`)
+    await llegaIgual(`${MIA.deLaNota} y por tamaño\nY por fecha`)
+    await pc.cola.ahora(pc.alfa)
+    expect(mensajes()[0]).toBe('de la otra PC')
+    expect(enGit('docs/ideas/T-2.md')).toContain('Y por fecha')
+    expect(await leer()).not.toContain('T-3')
+    expect(estado()).toBe('')
+    expect(await pc.cola.pendientes(pc.alfa)).toEqual([])
+  })
+
+  it('si otro guardó la nota a medio escribir, entra la completa y la idea no se repite', async () => {
+    await anotarIdea(lugar(), `${MIA.titulo}\n${MIA.deLaNota}\nY por fecha`)
+    await llegaIgual(MIA.deLaNota)
+    await pc.cola.ahora(pc.alfa)
+    expect(mensajes()[0]).toBe('Ideas: T-2')
+    expect(enGit('docs/ideas/T-2.md')).toContain('Y por fecha')
+    expect(await leer()).not.toContain('T-3')
+    expect(estado()).toBe('')
+  })
+
+  it('un título que solo comparte una palabra, de otro origen, es otro trabajo', async () => {
+    await anotarIdea(lugar(), 'Poner filtros')
+    git(pc.alfa, 'checkout', '--', '.')
+    const ajeno = `${TRABAJO}\n## T-2 — Filtros de la cámara\nEstado: pendiente · Idea: IA\n`
+    await escribir(pc.alfa, 'docs/trabajo.md', ajeno)
+    await pc.cola.ahora(pc.alfa)
+    expect(await leer()).toContain(ajeno.trim())
+    expect(await leer()).toContain('## T-3 — Poner filtros')
+  })
+
+  it('en una idea que ya estaba en git, otra nota no deshace lo que otro cambió después', async () => {
+    await cambiarEstadoIdea(lugar(), 'T-1', 'pendiente')
+    await escribir(pc.alfa, 'docs/ideas/T-1.md', 'Mi primera nota\n')
+    await pc.cola.registro(pc.alfa).notas('T-1', ['T-1.md'])
+    await escribir(pc.alfa, 'docs/ideas/T-1.md', 'La nota que escribió otro\n')
+    git(pc.alfa, 'add', '-A')
+    git(pc.alfa, 'commit', '-qm', 'de otro')
+    await escribir(pc.alfa, 'docs/trabajo.md', (await leer()).replace('pendiente', 'en curso'))
+    git(pc.alfa, 'commit', '-qam', 'en curso')
+    await pc.cola.ahora(pc.alfa)
+    expect(enGit()).toContain('Estado: en curso')
+    expect(veces(enGit(), 'T-1')).toBe(1)
+  })
+
+  it('un corte justo al cambiar el número no deja la nota ni las imágenes viejas', async () => {
+    await anotarIdea(lugar(), 'La mía\nCon su nota', new Date(), [PNG])
+    const viejas = git(pc.alfa, 'ls-files', '-o', 'docs/ideas').trim().split(/\r?\n/)
+    expect(viejas).toHaveLength(2)
+    await llegaOtro()
+    // Se corta apenas el número nuevo queda anotado en disco, antes de borrar nada.
+    const cola = pc.cola as unknown as { escribir(): Promise<void> }
+    const escribirLibro = cola.escribir.bind(cola)
+    await new Promise<void>((cortado) => {
+      cola.escribir = async () => {
+        await escribirLibro()
+        if (!(await readFile(libro(), 'utf8')).includes('"T-3"')) return
+        cortado()
+        await new Promise(() => {})
+      }
+      void pc.cola.ahora(pc.alfa)
+    })
+    for (const v of viejas) expect(existsSync(join(pc.alfa, v))).toBe(true)
+    reabrir()
+    pc.paralelo = new Paralelo({
+      datos: pc.datos,
+      trabajando: () => false,
+      mandar: async () => {},
+      aLaVez: async () => 2,
+      alCambio: () => {},
+    })
+    await pc.cola.ahora(pc.alfa)
+    for (const v of viejas) expect(existsSync(join(pc.alfa, v))).toBe(false)
+    expect(existsSync(join(pc.alfa, 'docs/ideas/T-2'))).toBe(false)
+    expect(git(pc.alfa, 'ls-files', 'docs/ideas').trim().split(/\r?\n/)).toHaveLength(2)
+    for (const c of ['T-2', 'T-3']) expect(veces(await leer(), c)).toBe(1)
+    expect(await leer()).toContain('De la otra PC')
+    expect(estado()).toBe('')
+    expect(await pc.cola.pendientes(pc.alfa)).toEqual([])
   })
 
   it('si la idea ya se había borrado, no se borra la del otro', async () => {
