@@ -314,6 +314,17 @@ export class DocumentosProyecto {
     return texto.trim() === '' ? '' : renderizar(texto, this.entorno(documento, false))
   }
 
+  /**
+   * El texto de una pregunta que dice qué muestra (D-491), en línea o con sus bloques: la imagen o la maqueta que solo
+   * nombra queda como un enlace a Archivos.
+   */
+  htmlConEnlaces(texto: string, documento: string, enLinea: boolean): string {
+    if (texto.trim() === '') return ''
+    const enlazar = (r: string) => (this.mirar(r) ?? this.mirar(`docs/${r}`))?.ruta ?? null
+    const entorno = { ...this.entorno(documento, false), enlazar }
+    return enLinea ? renderizarEnLinea(texto, entorno) : renderizar(texto, entorno)
+  }
+
   /** Un mensaje de la IA: como `html`, con las imágenes, las maquetas y los scripts que nombra debajo (T-322, T-401). */
   htmlDelChat(texto: string): string {
     return texto.trim() === ''

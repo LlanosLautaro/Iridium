@@ -12,6 +12,7 @@ import { leerTipo, TIPOS_PREGUNTA } from '../pendientes'
 import { listaDeMuestra, partesDelContexto, textosConScripts } from '../responder'
 import { type Encabezado, encabezadosDe, normalizarCodigo } from '../visor/codigos'
 import { lineasFueraDeCodigo, partirLineas, titulos } from '../visor/lineas'
+import { documentoCitado } from '../visor/markdown'
 import { leerOpciones, leerPreguntas, type PreguntaLeida } from '../visor/preguntas'
 import { leerScripts, RUTA_SCRIPTS } from '../visor/scripts'
 import {
@@ -315,6 +316,20 @@ export const NOVEDAD_MUESTRA = {
   titulo: 'Una pregunta muestra solo lo que dice «Muestra:»',
 }
 
+/** El documento de una cita de `Muestra:` si no está ni en `docs/` ni en la raíz; lo busca como la tarjeta. */
+function documentoQueFalta(cita: string, desde: string, a: ArchivosControl): string | null {
+  const [documento = '', seccion] = cita.replace(/`/g, '').split(/\s*›\s*/, 2)
+  const raiz = a.documentosDeRaiz
+  if (!raiz || !/\.md$/i.test(documento)) return null
+  const hay = new Set([...raiz, ...(a.documentos ?? []).map((d) => d.ruta)])
+  if (documentoCitado(documento, { ruta: desde, existe: (r) => hay.has(r) })) return null
+  // Un código se encuentra por su documento aunque le falte la carpeta (`DocumentosProyecto.citaDeMuestra`).
+  const nombre = documento.split('/').at(-1)
+  if (seccion && CODIGO_CITADO.test(seccion) && [...hay].some((r) => r.split('/').at(-1) === nombre))
+    return null
+  return documento
+}
+
 /**
  * La lista `Muestra:` (D-491): que esté (en un proyecto al día), que se entienda, que entre en su lugar y que nada de lo
  * que se mira quede nombrado en el texto sin mostrarse. Lo que no está en el proyecto lo marcan las demás reglas.
@@ -344,6 +359,13 @@ function loQueDiceQueMuestra(e: ArchivoLeido, a: ArchivosControl, alDia: boolean
     for (const { donde, cosas, tope } of lugares) {
       for (const c of cosas)
         if (c.tipo === 'mal') av(`«Muestra:» ${donde} no se entiende («${c.cita}»): ${c.mal}`)
+        else if (c.tipo === 'documento') {
+          const falta = documentoQueFalta(c.cita, e.ruta, a)
+          if (falta)
+            av(
+              `«Muestra:» ${donde} nombra \`${falta}\`, que no está en el proyecto: corrige la ruta o sácala`,
+            )
+        }
       if (cosas.length > tope)
         av(
           `«Muestra:» ${donde} trae ${cosas.length} cosas y se ven ${tope}: deja las que hacen falta, o repártelas`,

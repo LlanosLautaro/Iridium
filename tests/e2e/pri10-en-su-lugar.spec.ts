@@ -50,6 +50,12 @@ ${Array.from({ length: 12 }, (_, i) => `  ${i + 1}. Paso número ${i + 1}.`).joi
   Tipo: prueba
   Contexto: mira \`evidencia/lista.svg\` con \`scripts.md\` › Cerrar todo.
   - [ ] Se ve como \`evidencia/antes.svg\`
+- **Q-6 — Una de siete renglones**
+  Tipo: prueba
+  Contexto: sigue estos pasos.
+  Muestra: nada
+${Array.from({ length: 7 }, (_, i) => `  ${i + 1}. Paso número ${i + 1}.`).join('\n')}
+  - [ ] Anda
 
 ## Próximo paso
 Seguir.
@@ -141,7 +147,7 @@ test('una prueba: cómo se hace a la vista y cada cosa debajo de su casilla', as
   )
   // Nada se repite arriba, y la imagen que solo nombra el contexto queda como enlace.
   await expect(q1.locator('.citado-q')).toHaveCount(0)
-  await expect(q1.locator('.contexto').getByText('conica.svg')).toBeVisible()
+  await expect(q1.locator('.contexto').getByRole('link', { name: 'evidencia/conica.svg' })).toBeVisible()
   await expect(q1.locator('.scripts-q')).toHaveCount(2)
   await expect(casillas.nth(3).getByRole('button', { name: 'Cerrar todo' })).toBeVisible()
   await q1.screenshot({ path: 'test-results/pri10-prueba.png' })
@@ -169,13 +175,28 @@ test('una prueba: cómo se hace a la vista y cada cosa debajo de su casilla', as
   // La larga se corta a ocho renglones, con «Mostrar todo».
   const q4 = win.locator('[data-q="Q-4"]').first()
   const texto = q4.locator('.contexto')
-  const alto = () => texto.evaluate((e) => e.clientHeight / Number.parseFloat(getComputedStyle(e).lineHeight))
-  expect(await alto()).toBeCloseTo(8, 0)
+  // La frase y siete pasos enteros; el octavo, nada.
+  const pasosALaVista = () =>
+    texto.evaluate((e) => {
+      const fin = e.getBoundingClientRect().bottom
+      const pasos = [...e.querySelectorAll('li')].map((li) => li.getBoundingClientRect())
+      return {
+        enteros: pasos.filter((p) => p.bottom <= fin + 1).length,
+        cortados: pasos.filter((p) => p.top < fin - 4 && p.bottom > fin + 4).length,
+      }
+    })
+  expect(await pasosALaVista()).toEqual({ enteros: 7, cortados: 0 })
   await q4.screenshot({ path: 'test-results/pri10-larga.png' })
   await q4.getByRole('button', { name: 'Mostrar todo' }).click()
-  expect(await alto()).toBeGreaterThan(11)
+  expect(await pasosALaVista()).toEqual({ enteros: 12, cortados: 0 })
   await q4.getByRole('button', { name: 'Mostrar menos' }).click()
-  expect(await alto()).toBeCloseTo(8, 0)
+  expect(await pasosALaVista()).toEqual({ enteros: 7, cortados: 0 })
+
+  // Con ocho justos, todo a la vista: el aire entre la frase y los pasos no cuenta como un renglón.
+  const q6 = win.locator('[data-q="Q-6"]').first()
+  await expect(q6.locator('.contexto li')).toHaveCount(7)
+  await expect(q6.getByRole('button', { name: 'Mostrar todo' })).toHaveCount(0)
+  await q6.screenshot({ path: 'test-results/pri10-ocho.png' })
 })
 
 test('una decisión: lo de cada opción debajo de ella, y mirar no la elige', async () => {

@@ -138,17 +138,25 @@ export class Pendientes {
       [...new Set([borrador, escritoAntes?.borrador, correccion].flatMap((b) => b?.imagenes ?? []))],
       (r) => esImagenEn(q.codigo, r),
     )
+    const muestra = loQueSeMuestra(d, q, documento, diseno)
+    // En una de antes, la imagen que nombra ya se ve arriba: su texto sigue igual (D-491).
+    const textoHtml = (t: string, enLinea: boolean) =>
+      muestra.aProposito
+        ? d.htmlConEnlaces(t, documento, enLinea)
+        : enLinea
+          ? d.enLinea(t, documento)
+          : d.html(t, documento)
     return {
       codigo: q.codigo,
       pregunta: q.pregunta,
       ...tipo,
       estado,
-      contextoHtml: contextoHtml(d, texto, documento),
-      decideHtml: decide ? d.enLinea(decide, documento) : '',
+      contextoHtml: textoHtml(texto, !CON_LISTA.test(texto)),
+      decideHtml: textoHtml(decide ?? '', true),
       opciones: q.opciones,
       puntos,
-      puntosHtml: puntos.map((punto) => d.enLinea(punto, documento)),
-      ...loQueSeMuestra(d, q, documento, diseno),
+      puntosHtml: puntos.map((punto) => textoHtml(punto, true)),
+      ...muestra,
       borrador,
       imagenes,
       huella,
@@ -274,8 +282,5 @@ function ajustar(b: Borrador, puntos: number): Borrador {
   }
 }
 
-/** El contexto en HTML: en línea, como siempre, o con sus listas si trae pasos numerados o una lista (PR-I10). */
-function contextoHtml(d: DocumentosProyecto, texto: string, documento: string): string {
-  const conLista = /^\s*(?:[-*+]|\d{1,2}[.)])\s+\S/m.test(texto)
-  return conLista ? d.html(texto, documento) : d.enLinea(texto, documento)
-}
+/** Un contexto con pasos numerados o una lista, que va con sus bloques; los demás, en línea, como siempre (PR-I10). */
+const CON_LISTA = /^\s*(?:[-*+]|\d{1,2}[.)])\s+\S/m

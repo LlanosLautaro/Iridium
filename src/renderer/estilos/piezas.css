@@ -678,7 +678,7 @@ img[data-ruta][role="button"], img[data-agranda] { cursor: zoom-in; } /* la de u
 .mini-pz.falta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-1); padding: var(--esp-3); border-style: dashed; background: none; color: var(--texto-2); font: var(--estilo-meta); text-align: center; cursor: default; }
 .nombre-pz { max-width: calc(var(--alto-mirar) * 1.6); font: var(--estilo-meta); color: var(--texto-2); overflow-wrap: anywhere; }
 .instrucciones-pz { max-width: var(--ancho-lectura); }
-.instrucciones-pz.cerrado { max-height: 8lh; overflow: hidden; }
+.instrucciones-pz.cerrado { max-height: var(--alto-recorte, 8lh); overflow: hidden; }
 .en-la-pc { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-3); border: 1px solid var(--borde); border-radius: var(--radio-bloque); }
 .en-la-pc .ic { flex: none; width: 18px; height: 18px; color: var(--texto-2); }
 .en-la-pc span { display: block; font: var(--estilo-meta); color: var(--texto-2); }

@@ -43,6 +43,8 @@ export interface ArchivosControl {
   evidencia?: ReadonlySet<string>
   /** Las imágenes que citan las preguntas por su ruta y no están en el proyecto (T-352), como están escritas. */
   imagenesQueFaltan?: ReadonlySet<string>
+  /** Los `.md` sueltos de la raíz del proyecto: también se pueden mostrar. Sin esto, no se marca un documento que falta. */
+  documentosDeRaiz?: readonly string[]
   /**
    * Solo en una copia en paralelo (Q-465): su frente, la rama del proyecto de la que salió y lo que cambió desde que salió del proyecto (rutas relativas,
    * con `/`). Ahí no se tocan los comentarios de la Revisión, las respuestas ni el `estado.md` general.

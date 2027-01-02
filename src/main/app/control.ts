@@ -73,6 +73,9 @@ export async function leerArchivosControl(ruta: string): Promise<ArchivosControl
     trabajo: porRuta.get('docs/trabajo.md') ?? null,
     respuestas,
     documentos: todos,
+    documentosDeRaiz: (await entradas(ruta))
+      .filter((e) => e.isFile() && e.name.toLowerCase().endsWith('.md'))
+      .map((e) => e.name),
     frentes,
     diseno: await leerArchivosDiseno(ruta),
     novedades: await textoSiExiste(join(ruta, ...RUTA_NOVEDADES_EN_REPO.split('/'))),

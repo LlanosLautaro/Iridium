@@ -50,6 +50,8 @@ const ESTADO = `# Estado
     Muestra: \`evidencia/m1.png\` · \`evidencia/m2.png\` · \`evidencia/m3.png\` · \`evidencia/m4.png\` · \`evidencia/m5.png\`
   - [ ] Suelta
     Muestra: Así: \`foto.png\`
+  - [ ] Dice lo del documento
+    Muestra: \`nop.md\` · \`nop.md\` › Uno
 - **Q-4 — Deja una foto**
   Tipo: tarea
   Contexto: va en la carpeta.
@@ -135,6 +137,9 @@ describe('en una prueba', () => {
       expect(x.citas).toEqual([])
       expect(x.contextoHtml).toMatch(/<a [^>]*data-doc="docs\/04-ux\.md"/)
     }
+    // Una imagen que está, también; en una de antes, su texto sigue igual.
+    expect((await q('Q-3')).contextoHtml).toContain('data-archivo="docs/evidencia/portada.png"')
+    expect((await q('Q-5')).contextoHtml).not.toContain('data-archivo')
     expect((await q('Q-6')).citado).toEqual({
       maquetas: [],
       capturas: [],
@@ -283,12 +288,13 @@ const avisos = async (carpeta = alfa) =>
 describe('el control', () => {
   it('avisa de lo que no está, lo que sobra, lo que no se entiende y lo nombrado sin mostrar, y de nada más', async () => {
     const r = await avisos()
-    expect(r).toHaveLength(6)
+    expect(r).toHaveLength(8)
     for (const x of [
       /^Q-1: cita la imagen `evidencia\/no\.png`, que no está/,
       /^Q-1: nombra el script «Nadie» y no sale su botón/,
       /^Q-3: «Muestra:» en la casilla 1 trae 5 cosas y se ven 4/,
       /^Q-3: «Muestra:» en la casilla 2 no se entiende.*con su carpeta/,
+      /^Q-3: «Muestra:» en la casilla 3 nombra `nop\.md`, que no está en el proyecto/,
       /^Q-3: nombra `evidencia\/portada\.png` en el texto y no lo muestra/,
       /^Q-3: nombra el script `scripts\.md` › Cerrar todo en el texto y no lo muestra/,
     ])
@@ -419,6 +425,11 @@ describe('anotar_pregunta', () => {
       /`evidencia\/perdida\.png`, que no está en el proyecto.*Lo demás se va a ver: en la casilla 1/,
     )
     expect(r.texto).not.toMatch(/arriba, evidencia/)
+    expect(await readFile(join(alfa, 'docs/estado.md'), 'utf8')).toBe(ESTADO)
+    const nop = await anotar(alfa, 'pregunta', { ...prueba, muestra: [{ que: 'nop.md' }] }, proyecto())
+    expect(nop.ok).toBe(false)
+    expect(nop.texto).toMatch(/`nop\.md`, que no está en el proyecto/)
+    expect(nop.texto).not.toMatch(/Se va a ver: .*nop/)
     expect(await readFile(join(alfa, 'docs/estado.md'), 'utf8')).toBe(ESTADO)
     const mal = await anotar(alfa, 'pregunta', { ...prueba, muestra: [{ que: 'la foto' }] }, proyecto())
     expect(mal.texto).toMatch(/No se entiende.*«muestra» \(arriba\)/)

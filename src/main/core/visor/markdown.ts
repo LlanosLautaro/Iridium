@@ -33,6 +33,8 @@ export interface EntornoRender {
    * no está. Con esto, lo que nombra un renglón se ve en chico debajo.
    */
   mirar?: (ruta: string) => ParaMirar | null
+  /** En una pregunta (D-491): la ruta de la imagen o la maqueta que nombra el texto, si está; queda como un enlace. */
+  enlazar?: (ruta: string) => string | null
   /** En el chat (T-369): cómo se llama un plugin del proyecto, por su carpeta; null si no está. */
   plugin?: (carpeta: string) => string | null
   /** En el chat (T-401): los scripts de `docs/scripts.md` que nombra un renglón; cada uno lleva su botón debajo. */
@@ -266,7 +268,15 @@ function citasDeDocumentos(state: StateCore, hijos: Token[], env: EntornoRender)
     if (!t) continue
     const destino = t.type === 'code_inline' ? documentoCitado(t.content, env) : null
     if (!destino) {
-      r.push(t)
+      const nombrada =
+        t.type === 'code_inline' && env.enlazar ? rutasQueSeMiran(t.content, true)[0] : undefined
+      const archivo = nombrada ? env.enlazar?.(nombrada) : null
+      if (archivo) {
+        const [abre, cierra] = [new state.Token('html_inline', '', 0), new state.Token('html_inline', '', 0)]
+        abre.content = '<code>'
+        cierra.content = '</code>'
+        r.push(abre, ...enlace(state, { 'data-archivo': archivo }, [texto(state, t.content)]), cierra)
+      } else r.push(t)
       continue
     }
     const abre = new state.Token('html_inline', '', 0)
