@@ -5,6 +5,7 @@ import { haceCuanto } from '../../compartido/encargos-vista'
 import {
   aMediasEnLaFila,
   type Borrador,
+  COMPLETA,
   CORRIDA,
   type Condiciones,
   colaDetenida,
@@ -63,12 +64,13 @@ export function leerCondiciones(
 
 const hace = (desde: number, ahora: number) => haceCuanto(desde, ahora).replace('recién', 'un momento')
 
-/** Lo que todavía corre en un proyecto: las IA que responden (sin `orden`) y los programas. `e`, null si es de su chat. */
+/** Lo que todavía corre en un proyecto: las IA que responden (sin `orden`) y los programas. `e`, null si es de su chat o de las
+ * pruebas completas. */
 export function quienesCorren(
   d: DatosEncargos,
   proyecto: string,
   s: Pick<Situacion, 'respondiendo'>,
-): { e: Encargo | null; orden?: string }[] {
+): { e: Encargo | null; orden?: string; completa?: true }[] {
   const suyos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto) && !terminado(e))
   return [
     ...suyos.filter((e) => s.respondiendo.has(e.id)).map((e) => ({ e })),
@@ -76,6 +78,11 @@ export function quienesCorren(
     ...['chat', CORRIDA].flatMap((encargo) =>
       corriendo(d, { proyecto, encargo }).map((p) => ({ e: null, orden: p.orden })),
     ),
+    ...corriendo(d, { proyecto, encargo: COMPLETA }).map((p) => ({
+      e: null,
+      orden: p.orden,
+      completa: true as const,
+    })),
   ]
 }
 
@@ -85,8 +92,12 @@ export const loQueCorre = (
   proyecto: string,
   s: Pick<Situacion, 'respondiendo'>,
 ): string[] =>
-  quienesCorren(d, proyecto, s).map(({ e, orden }) =>
-    orden === undefined ? `la IA de ${e?.id}` : `«${orden}», ${e ? `de ${e.id}` : 'que lanzaste tú'}`,
+  quienesCorren(d, proyecto, s).map(({ e, orden, completa }) =>
+    completa
+      ? 'las pruebas completas, que corre Iridium'
+      : orden === undefined
+        ? `la IA de ${e?.id}`
+        : `«${orden}», ${e ? `de ${e.id}` : 'que lanzaste tú'}`,
   )
 
 /** Uno que se empezó a la fuerza y no puede: se le dice igual al Director y al usuario (D-485). */

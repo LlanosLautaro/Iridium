@@ -46,6 +46,8 @@ export interface Motivo {
   cola?: string[]
   /** Cómo terminó la corrida que pidió (T-463), corto. */
   corridas?: string[]
+  /** Cómo salieron las pruebas completas, si hay algo que decidir (E-195), corto. */
+  completas?: string[]
   estancados?: Estancado[]
 }
 
@@ -102,8 +104,9 @@ export function estancados(d: DatosEncargos, proyecto: string, ahora: number): E
 /** Por qué despertar ahora al chat de ese proyecto; null si no hay nada que decidir o conviene esperar. */
 export function paraDespertar(d: DatosEncargos, proyecto: string, ahora: number): Motivo | null {
   const porContar = (d.porContar ?? []).filter((x) => mismoProyecto(x.proyecto, proyecto))
-  const cola = porContar.filter((x) => !x.corrida).map((x) => x.corto)
+  const cola = porContar.filter((x) => !x.corrida && !x.completa).map((x) => x.corto)
   const corridas = porContar.filter((x) => x.corrida).map((x) => x.corto)
+  const completas = porContar.filter((x) => x.completa).map((x) => x.corto)
   // Con la cola detenida no se lo despierta por lo de siempre: cuando queda quieta se le cuenta todo junto.
   if (colaDetenida(d, proyecto) && !porContar.length) return null
   const trabados = estancados(d, proyecto, ahora)
@@ -122,6 +125,7 @@ export function paraDespertar(d: DatosEncargos, proyecto: string, ahora: number)
     ...(carpeta === undefined ? {} : { carpeta }),
     ...(cola.length ? { cola } : {}),
     ...(corridas.length ? { corridas } : {}),
+    ...(completas.length ? { completas } : {}),
     ...(trabados.length ? { estancados: trabados } : {}),
   }
   if (yaMismo) return motivo
@@ -151,6 +155,7 @@ export const seDetuvo = (d: DatosEncargos, proyecto: string, m: Motivo): boolean
   !m.terminaron.length &&
   !m.cola &&
   !m.corridas &&
+  !m.completas &&
   !m.estancados &&
   (despertarDe(d, proyecto)?.seguidos ?? 0) >= MAXIMO_DESPERTARES
 
@@ -244,6 +249,7 @@ export function resumenDelMotivo(m: Motivo): string {
       `${m.estancados.length === 1 ? 'se estancó' : 'se estancaron'} ${nombres(m.estancados.map((x) => x.encargo))}`,
     ...(m.cola ?? []),
     ...(m.corridas ?? []),
+    ...(m.completas ?? []),
   ].filter((x): x is string => !!x)
   return partes.join('; ')
 }
@@ -255,7 +261,12 @@ export function resumenDelMotivo(m: Motivo): string {
 export function mensajeParaDespertar(m: Motivo, detalle: readonly string[] = []): string {
   // Solo por algo que se trabó: no hay nada hecho que contar ni que repartir.
   const soloTrabado =
-    !!m.estancados && !m.terminaron.length && !m.frenados.length && m.carpeta === undefined && !m.cola
+    !!m.estancados &&
+    !m.terminaron.length &&
+    !m.frenados.length &&
+    m.carpeta === undefined &&
+    !m.cola &&
+    !m.completas
   return [
     `${ENCABEZADO}${resumenDelMotivo(m)}.`,
     `${NO_LO_ESCRIBIO}, que quizás no está. Haz esto y termina tu respuesta:`,
@@ -283,12 +294,18 @@ export function mensajeParaDespertar(m: Motivo, detalle: readonly string[] = [])
             'ese resultado.',
         ]
       : []),
+    ...(m.completas
+      ? [
+          '- Lo de las pruebas completas va delante: deja el encargo de lo que Iridium no pudo encargar. El arreglo va antes ' +
+            'que lo demás de la cola: si hay otros esperando, ponlo primero con `encargo` y la acción ordenar.',
+        ]
+      : []),
     ...(soloTrabado
       ? [
           '- Cuéntale en pocas líneas qué se trabó, desde cuándo, por qué y qué hiciste. Lo que tenga que decidir él va como Q-n.',
         ]
       : []),
-    ...(soloTrabado || (m.corridas && !m.cola && !m.terminaron.length && !m.frenados.length)
+    ...(soloTrabado || (m.corridas && !m.cola && !m.completas && !m.terminaron.length && !m.frenados.length)
       ? []
       : [
           '- Cuéntale en pocas líneas qué quedó hecho, en sus palabras, y qué quedó sin comprobar, y pon al día el `estado.md` general. Lo que tenga que ' +

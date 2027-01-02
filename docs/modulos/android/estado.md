@@ -122,6 +122,7 @@
   - [x] Mirar en tu celular si se entiende qué trabaja (Q-581, chico)
 - [x] Que el celular avise del archivo de respuesta que no cuenta, y no lo pise sin preguntar (T-338)
 - [ ] Los comandos del chat plegados al terminar la respuesta, como en la PC (T-350, chico, sola)
+- [ ] Buscar por qué el gesto Atrás a veces no vuelve (T-481, chico, sola)
 - [ ] Pedir el informe de avance desde el celular, con de cuándo es el último (T-450, chico, sola)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 - [ ] Registrar la app con tu cuenta de Google (T-331, chico, depende; cuando la verificación de Android llegue a Argentina, en 2027)
@@ -460,7 +461,7 @@
 
 ### Los comandos del chat, plegados en el celular — 2027-01-01 (encargo E-155, T-350)
 - **Criterios** (escritos antes de construir):
-  1. Mientras la IA trabaja, sus comandos se ven uno por renglón, sin nada plegado, y el que hace ahora, en verde.
+  1. Mientras la IA trabaja, sus comandos se ven uno por renglón, sin nada plegado, y el que hace ahora, en el color de lo activo del celular (celeste). *(Decía «en verde», el acento de antes: corregido después de mirarlo el evaluador.)*
   2. Al terminar la respuesta, los comandos quedan en una sola línea, «Proceso», con cuántas herramientas, notas y tiempo, como en la PC, y la respuesta entera a la vista sin buscarla.
   3. Tocar «Proceso» muestra todos los comandos en orden, y tocarlo otra vez los vuelve a guardar.
   4. Si estabas leyendo más arriba cuando la IA suma pasos o termina, lo que leías no se mueve de lugar; si leías los comandos mismos, quedan abiertos hasta que toques la línea.
@@ -470,8 +471,10 @@
   8. Si la IA respondió y después siguió trabajando, su primera respuesta también queda a la vista.
 - **Atrás en el teléfono emulado (2027-01-01), dos fallas distintas en `tests/telefono/android.spec.ts`, con el mismo APK:**
   - **La app no quedó atrás después de compartir un enlace (12:09 y 13:02): era de la prueba.** Esperaba «para revisar», que Anotar ya dice antes de guardar, y el gesto podía cerrar Anotar en vez de dejar la app. Ahora espera a que Anotar se cierre; pasó las dos veces que se corrió.
-  - **No volvió a la lista (12:22, «el gesto Atrás vuelve a la lista»): sigue sin causa.** Pasó antes y después sin cambiar la app. Medido ese día: 88 gestos seguidos y los 88 anduvieron (80 desde un proyecto, con el dedo de 120 y de 300 ms, 30 con ocho procesos ocupando la PC; 8 desde la primera pantalla), así que no lo explican el dedo corto ni esa carga. `gestoAtras` quedó como estaba. La medición tuvo un solo arranque: no descarta los primeros gestos con el teléfono recién prendido.
-  - **Si vuelve a fallar:** la prueba deja «Al fallar» en su salida (si Android tomó el gesto, con su hora, y en qué capa estaba la página) y `test-results/telefono-fallo.png`.
+  - **No volvió a la lista (12:22 y 16:35, «el gesto Atrás vuelve a la lista»): sigue sin causa.** Entre una y otra pasó. A las 16:35 quedó el registro: Android vio el dedo desde el borde y lo aceptó (`Gesture […16:35:42.985], alw=TRUE`), y 7 segundos después la página seguía en el proyecto (`capa proyecto, largo 2`), ya dibujada y con la app adelante. No se sabe si el gesto se soltó sin completarse o si la app lo recibió y no volvió: falta mirar si llegó a `handleOnBackPressed`. Las dos veces fue el primer gesto después de emparejar. Medido ese día: 88 gestos seguidos y los 88 anduvieron (80 desde un proyecto, con el dedo de 120 y de 300 ms, 30 con ocho procesos ocupando la PC; 8 desde la primera pantalla), así que no lo explican el dedo corto ni esa carga. `gestoAtras` quedó como estaba. La medición tuvo un solo arranque: no descarta los primeros gestos con el teléfono recién prendido.
+- **Emparejar en el teléfono emulado falló dos veces (2027-01-01), en puntos distintos:** a las 16:51, «Escribir el código» no estaba a los 15 segundos, y la captura sacada al fallar ya lo muestra; ese primer paso espera ahora 60. A las 17:03 (ya con los 60) emparejó, pero la lista de proyectos no llegó en 20: la captura dice «Tu PC no responde», que la app muestra cuando un pedido tarda más de 5 segundos. Minutos después la PC estaba al 100 %; no se midió en el momento, así que la carga es lo más probable y no está probada. Por eso 8 pruebas de `android.spec.ts` no corrieron todavía con el APK 0.29.0 corregido.
+- **Atrás, lo que cambió la prueba:** «el gesto Atrás vuelve a la lista» espera 600 ms antes del gesto, como las demás. Todavía no se corrió así.
+- **Si vuelve a fallar:** la prueba deja «Al fallar» en su salida (si Android tomó el gesto, con su hora, y en qué capa estaba la página) y `test-results/telefono-fallo.png`.
 
 ## Preguntas abiertas
 (ninguna)

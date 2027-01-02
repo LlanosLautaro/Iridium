@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.5.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-**2027-01-01, T-472 (E-217):** las reglas y las maquetas de un turno para ti están aprobadas (Q-607, D-490). Se repasan con lo que sumaste, cuándo se libera cada script también donde lo cita un pendiente (E-220), y después se construye AB-I4 (E-223). Pides la PC con «Quiero probar», y cada script dice si es buen momento. Las reglas, los casos raros y los cinco pasos, en `turno-usuario.md`. No hay código todavía.
+**2027-01-01, T-472 (E-217, E-220):** las reglas y las maquetas de un turno para ti están aprobadas (Q-607, D-490) y repasadas con lo que sumaste. Cada script dice si puedes abrirlo ahora o en cuánto se libera, según lo que necesita él y lo que corre. Se lee igual en Scripts, en un pendiente, en el chat y en el celular. Está todo en `turno-usuario.md`. No hay código todavía: sigue AB-I4 (E-223).
 
 **2026-12-22, T-302 (D-386):** ninguna app instalada queda vieja sin avisar. Una fallaba siempre al armarse en la copia aparte porque ahí no estaban las dependencias de cada parte del proyecto ni lo que git ignora. Las dependencias las pone Iridium; lo demás lo dice el proyecto en `**Necesita:**`. La tarjeta dice qué espera la actualización. Ese proyecto ya se puso al día y su versión nueva llega sola (probado en Q-548).
 
@@ -52,9 +52,9 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Que ninguna app instalada quede vieja sin avisar: ver por qué una falla al armarse en la copia, arreglarlo para todas y mostrar en la tarjeta qué espera (T-302, D-386)
 - [x] Ver con tu app que la versión nueva llega aunque la IA trabaje (Q-548)
 - [x] Las reglas y las maquetas de un turno para el usuario y de cuándo probar (T-472)
-- [ ] Repasar la idea con cuándo se libera cada script, también en los pendientes, y que la mire otra IA (T-472, chico, sola)
+- [x] Repasar la idea con cuándo se libera cada script, también en los pendientes, y que la mire otra IA (T-472)
 - [ ] Pedir la PC con «Quiero probar», ver cuánto falta, recibir el aviso y soltarla, con la pregunta si te la olvidas (T-472, AB-I4, grande, sola)
-- [ ] Que cada script diga si es buen momento para abrirlo, con «Avísame cuando se pueda» y «Abrir igual» (T-472, AB-I5, grande, sola)
+- [ ] Que cada script diga si se puede abrir o en cuánto se libera, también en los pendientes y en el chat, con «Avísame cuando se pueda» y «Abrir igual» (T-472, AB-I5, grande, sola)
 - [ ] Pedir y soltar la PC desde el celular, con sus avisos (T-472, AB-I6, mediano, sola)
 - [ ] Que la PC se suelte sola al cerrar lo que abriste, también si lo abriste por fuera (T-472, AB-I7, mediano, sola)
 - [ ] Separar en la Bandeja las pruebas que puedes hacer ya y hacer las otras seguidas en un turno (T-472, AB-I8, mediano, sola)
@@ -81,7 +81,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 | AB-I2 | Actualización automática: armar solas, sin IA, las apps de escritorio con cambios, cerradas y sin IA trabajando | hecho (probada en Q-221) |
 | AB-I3 | La app que se usa instalada: abrirla y actualizarla sola, con la ruta de su `.exe` desde una variable de Windows | hecho (probada en Q-222; la otra PC, T-87) |
 | AB-I4 | Quiero probar en la PC: pedirla, esperar, recibirla, soltarla y la pregunta si se olvida | pendiente |
-| AB-I5 | El botón de cada script dice si es buen momento | pendiente |
+| AB-I5 | Cada script dice si se puede abrir o en cuánto se libera, en Scripts, en los pendientes y en el chat | pendiente |
 | AB-I6 | El turno desde el celular | pendiente |
 | AB-I7 | Se suelta sola al cerrar lo que se abrió, y se reconoce lo abierto por fuera | pendiente |
 | AB-I8 | La Bandeja separa las pruebas y se hacen seguidas | pendiente |
@@ -151,6 +151,21 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - **Evaluador** (`evidencia/T-472.md`): en la primera vuelta fallaron dos criterios. Al esperar, el botón no decía qué interrumpía, y la espera sin estimación inventaba 20 minutos. Corregidos y vueltos a mirar: los doce andan.
 - **Aprobado:** Q-607, D-490.
 
+### T-472 — La idea repasada: cuándo se libera cada script — 2027-01-01 (E-220)
+- **Criterios** (escritos antes de dibujar; los doce de E-217 se vuelven a mirar enteros, porque lo pidió el usuario):
+  13. En Scripts, sin abrir nada, cada uno de los cinco dice si se puede abrir ahora o en cuánto se libera. Se distinguen el que no choca con nada, el que pide la PC tranquila, el que pide el motor libre y el que no dice qué necesita.
+  14. Con cada cosa que puede estar corriendo (nada, unas pruebas comunes, algo con el motor, una medición, el motor y unas pruebas a la vez, la PC cargada por otro programa), lo que dice cada script coincide con las tablas de `turno-usuario.md`.
+  15. Cuando corren varias cosas, el tiempo de cada script sale solo de lo que lo frena a él: el del motor puede liberarse antes que el juego.
+  16. En la Bandeja, donde un pendiente cita un script, al lado de su botón se lee lo mismo que en Scripts, con las mismas palabras; también si el pendiente cita dos, si es una tarea y si está plegado (en corto).
+  17. Un script citado en el chat dice lo mismo que en Scripts, en la PC y en el celular.
+  18. En el celular, un pendiente que cita un script dice lo mismo, sin ofrecer abrirlo desde ahí.
+  19. El tiempo que se promete es cierto: se entiende que es el que te toca si lo pides, y no que la PC quedará libre sola a esa hora.
+  20. `turno-usuario.md` no se contradice: reglas, tablas, casos raros, diseño técnico y pasos dicen lo mismo entre sí y que las maquetas.
+
+- **Hecho:** la primera palabra de cada script es la respuesta («Puedes abrirlo ahora», «Libre en unos 20 min si lo pides») y después va el porqué. El tiempo de cada uno sale solo de lo que lo frena a él. Las maquetas calculan el texto con las mismas reglas en la PC y en el celular, y suman el motor con unas pruebas a la vez, los pendientes con dos scripts, la tarea, el chat del celular y las tres pruebas seguidas.
+- **Cambió al repasar:** «Avísame» en un script de `motor libre` guarda solo el motor, para que el tiempo prometido sea cierto; un script que no dice qué necesita no da el turno ni con «Abrir igual»; lo que ya se arruinó no cuenta como interrumpible otra vez.
+- **Evaluador** (`evidencia/T-472.md`): 19 de 20. En la primera vuelta, lo corto prometía una hora sin «si lo pides» y el documento chocaba con las maquetas en tres cosas. En la segunda, faltaba decir qué se lee con la PC tuya y cargada por otro programa. Está corregido, sin otra mirada.
+
 ## Calidad (paso 8, 2026-11-26, el avance solo)
 **Historias.** Cada criterio de AB-1 a AB-4 tiene su prueba (`tests/ab1-ejecutar.test.ts`, `ab2-armados.test.ts`, `ab3-instalada.test.ts` y los Playwright `ab1-ejecutar` y `ab2-actualizacion`); lo que solo se ve con tus apps lo probaste en Q-221 y Q-222.
 
@@ -172,4 +187,4 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 Ninguna.
 
 ## Próximo paso
-Repasar las reglas y las maquetas con lo que sumó el usuario (D-490, E-220) y después construir AB-I4 (Quiero probar en la PC). Leer `turno-usuario.md` entero, las maquetas que cita y `../paralelo/encargos.md` › Dar los turnos.
+Construir AB-I4 (Quiero probar en la PC; E-223). Leer `turno-usuario.md` entero, las dos maquetas que cita y `../paralelo/encargos.md` › Dar los turnos.

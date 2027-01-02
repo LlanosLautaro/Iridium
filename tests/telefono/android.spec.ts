@@ -117,7 +117,8 @@ test('se empareja con la PC escribiendo el código, cifrado', async () => {
   const ajustes = win.getByRole('dialog', { name: 'Celular' })
   await ajustes.getByRole('button', { name: 'Emparejar un celular' }).click()
   const codigo = (await ajustes.locator('[data-codigo]').getAttribute('data-codigo')) ?? ''
-  await pagina.getByRole('button', { name: 'Escribir el código' }).click()
+  // Recién prendido, el teléfono puede tardar en abrir la app (T-350).
+  await pagina.getByRole('button', { name: 'Escribir el código' }).click({ timeout: 60_000 })
   await pagina.getByLabel('Código', { exact: true }).fill(codigo)
   await pagina.getByPlaceholder('192.168.1.34').fill(`${PC}:${PUERTO}`)
   await pagina.getByRole('button', { name: 'Emparejar', exact: true }).click()
@@ -129,6 +130,8 @@ test('se empareja con la PC escribiendo el código, cifrado', async () => {
 test('el gesto Atrás vuelve a la lista sin salir de la app', async () => {
   await pagina.getByText('Alfa').first().click()
   await expect(pagina.getByRole('button', { name: 'Volver' })).toBeVisible()
+  // Como más abajo: un gesto en el mismo instante en que cambia la pantalla a veces se pierde en el emulador.
+  await pagina.waitForTimeout(600)
   await gestoAtras()
   await expect(pagina.getByRole('button', { name: 'Volver' })).toHaveCount(0)
   expect(await adelante()).toContain(PAQUETE)

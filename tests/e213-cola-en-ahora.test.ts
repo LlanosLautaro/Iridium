@@ -348,6 +348,28 @@ describe('las filas, sin saltar lugares', () => {
     expect(ver(d).filas.pruebas[1]).toMatchObject({ orden: 'todo.bat', desde: T + 2 * MIN })
   })
 
+  it('las pruebas completas de Iridium ocupan su lugar con su nombre, y solas no arman una fila', () => {
+    let d = corre(enFila(cola('a', 'b'), 'E-1', 0), 'E-1')
+    const completa = { turnos: ['pruebas' as const], orden: 'todo.bat', desde: T + MIN }
+    d = { ...d, pedidosChat: [{ ...completa, proyecto: ALFA, foto: true, commit: 'abc' }] }
+    expect(renglones(d)).toEqual([])
+    expect(ver(d).turnos[0]).toMatchObject({ sigue: null, sigueCompleta: true })
+    d = enFila(d, 'E-2', 2)
+    expect(renglones(d)).toEqual([
+      [
+        'pruebas',
+        [
+          [1, 'completa', false],
+          [2, 'E-2', true],
+        ],
+      ],
+    ])
+    // Detener la cola también las detiene: no son lo que sigue.
+    d = bien(detenerCola(d, ALFA, [], 'cambia el plan', T))
+    expect(ver(d).turnos[0]).toMatchObject({ sigue: null })
+    expect(ver(d).turnos[0]?.sigueCompleta).toBeUndefined()
+  })
+
   it('en la del motor se ven los de otros proyectos, sin decir qué corren', () => {
     let d = dejarUno(cola('a', 'b'), 'x', { proyecto: BETA })
     d = dejarUno(d, 'c')

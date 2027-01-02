@@ -68,6 +68,8 @@ export interface TurnoVisto {
   sigue: string | null
   /** Sigue algo que pidió el chat del proyecto. */
   sigueChat?: true
+  /** Siguen las pruebas completas, que corre Iridium sola. */
+  sigueCompleta?: true
 }
 
 /** Una vez que Iridium borró solo copias viejas de su papelera porque faltaba lugar (T-407). */
@@ -107,8 +109,9 @@ export type OrdenDeCola =
 /** Alguien en la fila de un turno (E-213), en el orden en que se reparte. */
 export interface PuestoVisto {
   lugar: number
-  /** `corrida`, unas pruebas que pidió la IA del proyecto sin la carpeta (T-463); `otro`, alguien de otro proyecto. */
-  quien: 'encargo' | 'chat' | 'corrida' | 'otro'
+  /** `corrida`, unas pruebas que pidió la IA del proyecto sin la carpeta (T-463); `completa`, las que corre Iridium sola
+   * (E-195); `otro`, alguien de otro proyecto. */
+  quien: 'encargo' | 'chat' | 'corrida' | 'completa' | 'otro'
   /** El encargo. */
   id?: string
   titulo?: string
@@ -119,6 +122,16 @@ export interface PuestoVisto {
   en?: RecursoVisto
   /** Qué la frena, si no es solo que otro tiene el turno. */
   porque?: string
+}
+
+/** Cuántos encargos van para la próxima completa y cómo salió la última. */
+export interface CompletaVista {
+  titulo: string
+  detalle: string
+  /** Cuándo terminó la última. */
+  cuando?: number
+  /** La última salió en rojo. */
+  mal?: true
 }
 
 export interface AhoraEncargos {
@@ -138,6 +151,8 @@ export interface AhoraEncargos {
   borradas?: VezBorrada[]
   /** La papelera es una sola: puede ser de otro proyecto. Sin esto, no está cerca de su tope. */
   ocupaMas?: OcupaMasVisto
+  /** Las pruebas completas, si el proyecto pide que las corra Iridium (E-195). */
+  completa?: CompletaVista
 }
 
 /** Lo que se usa de a uno: la carpeta es la de cada proyecto; el motor y las pruebas, de toda la PC. */

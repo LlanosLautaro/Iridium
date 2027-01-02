@@ -3,10 +3,12 @@
 import { haceCuanto, ordenCorta } from '../../compartido/encargos-vista'
 import { cierreEnTexto } from './cierre'
 import { colaEnTexto } from './cola'
+import { completaDe, type ReglaCompleta, verCompleta } from './completa'
 import { ENCABEZADO, type Estancado, esperaDeMas, fallaSeguido, NO_LO_ESCRIBIO } from './director'
 import {
   type Aviso,
   type Borrador,
+  COMPLETA,
   CORRIDA,
   type ComoEsta,
   comoEsta,
@@ -111,7 +113,15 @@ export interface DatosMensaje {
   faltan?: readonly string[]
   /** Su copia ya tiene trabajo de antes, de una conversación que se perdió. */
   sigue?: boolean
+  /** Las pruebas completas las corre Iridium (E-195). */
+  completa?: ReglaCompleta | null
 }
+
+/** Qué prueba un encargo en un proyecto donde la suite completa la corre Iridium (E-195). */
+const quePrueba = (r: ReglaCompleta): string =>
+  '## Qué pruebas corres\nLos tipos, el lint y las pruebas de lo que tocaste; cómo se eligen lo dice el `AGENTS.md` del ' +
+  `proyecto. Las completas (\`${r.orden}\`) no: las corre Iridium sola cada ${r.cada} encargos juntados y, si algo falla, ` +
+  'le encarga el arreglo al frente que lo rompió. Al evaluador tampoco se las pidas: díselo en su pedido.'
 
 /** El primer mensaje de la conversación de un encargo. */
 export function mensajeDeEncargo(e: Encargo, m: DatosMensaje): string {
@@ -147,6 +157,7 @@ export function mensajeDeEncargo(e: Encargo, m: DatosMensaje): string {
     )
   if (m.faltan?.length) archivos.push(`- No estaban en el proyecto: ${lista(m.faltan)}`)
   if (archivos.length) partes.push(`## Archivos\n${archivos.join('\n')}`)
+  if (m.completa) partes.push(quePrueba(m.completa))
   partes.push(comoSeTrabaja(m.proyecto, e))
   if (m.sigue)
     partes.push(
@@ -218,12 +229,16 @@ export const mensajeDeParte = (e: Encargo, proyecto: string): string =>
   `${PARTE}${mensajeDeAvisos(e, e.avisos, proyecto)}`
 
 /** El encargo entero, con los turnos y los programas que tiene: lo que recibe otra conversación para seguirlo (D-422). */
-export function mensajeParaSeguir(e: Encargo, d: DatosEncargos): string {
+export function mensajeParaSeguir(
+  e: Encargo,
+  d: DatosEncargos,
+  completa: ReglaCompleta | null = null,
+): string {
   const q = quienEs(e)
   const carpeta = turnosDe(d, q).find((t) => t.que === 'carpeta')
   const seCopian = (e.pesado?.dichas ?? []).filter((r) => !e.arma?.some((a) => estaEn(r, a)))
   return [
-    mensajeDeEncargo(e, { proyecto: e.proyecto }),
+    mensajeDeEncargo(e, { proyecto: e.proyecto, completa }),
     '## Lo que tienes ahora',
     [
       carpeta?.porOrden
@@ -401,7 +416,9 @@ const nombreEnFila = (d: DatosEncargos, id: string) =>
     ? 'el chat del proyecto'
     : id === CORRIDA
       ? 'la corrida que pediste'
-      : `${id} «${d.encargos.find((e) => e.id === id)?.titulo ?? ''}»`
+      : id === COMPLETA
+        ? 'Iridium, para las pruebas completas'
+        : `${id} «${d.encargos.find((e) => e.id === id)?.titulo ?? ''}»`
 
 /** Un estancado, para el mensaje que despierta al Director: qué espera y desde cuándo, quién lo tiene, qué falló y los de atrás. */
 export function detalleDeEstancado(d: DatosEncargos, x: Estancado, s: Situacion, ahora: number): string {
@@ -443,6 +460,7 @@ export function textoDeFrentes(
   s: Situacion,
   frentes: readonly string[],
   ahora = Date.now(),
+  regla: ReglaCompleta | null = null,
 ): string {
   const suyos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto))
   const abiertos = suyos.filter((e) => !terminado(e)).sort((a, b) => a.orden - b.orden)
@@ -505,6 +523,14 @@ export function textoDeFrentes(
       `La corrida que pediste, «${ordenCorta(pedida.orden ?? '')}», está en la fila ${hace(pedida.desde, ahora).replace('hace', 'desde hace')}. ` +
         `${porQueEspera(d, corrida, s) ?? 'Empieza en un momento'}. La retiras con \`turno\` y la acción cancelar.`,
     )
+  const completa = completaDe(d, proyecto)
+  if (regla && completa) {
+    const v = verCompleta(completa, regla)
+    partes.push(
+      `Las pruebas completas (\`${regla.orden}\`) las corre Iridium sola, no las encargues: ${v.titulo.replace(/^[A-Z]/, (x) => x.toLowerCase())}. ` +
+        `${v.detalle}${v.cuando === undefined ? '' : ` (${hace(v.cuando, ahora)})`}.`,
+    )
+  }
   const turnos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
   const QUE = { carpeta: 'La carpeta del proyecto', motor: 'El motor', pruebas: 'Las pruebas pesadas' }
   for (const t of turnos) {

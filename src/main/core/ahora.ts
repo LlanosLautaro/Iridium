@@ -19,6 +19,7 @@ import { niALaFuerza, quienesCorren } from './cola'
 import { sueleSerCorta } from './cortas'
 import { estaAvisado } from './director'
 import {
+  COMPLETA,
   CORRIDA,
   clave,
   colaDetenida,
@@ -282,6 +283,7 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
       )
       .filter(({ quien, pedido }) => pedido.turnos.includes(que) && quien.encargo !== encargo)
       .filter(({ quien }) => !d.encargos.some((e) => e.id === quien.encargo && parado(d, e)))
+      .filter(({ quien }) => quien.encargo !== COMPLETA || !colaDetenida(d, proyecto))
       // Detrás de una corta solo va otra corta.
       .filter(({ pedido }) => !corta || (!pedido.sola && sueleSerCorta(d, proyecto, pedido.orden ?? '')))
   return suyos.flatMap((t): TurnoVisto[] => {
@@ -299,7 +301,11 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
       {
         que: nombreDelTurno(t),
         frente: e?.frente ?? null,
-        quien: deAca ? 'La IA del proyecto' : 'Un frente de otro proyecto',
+        quien: !deAca
+          ? 'Un frente de otro proyecto'
+          : t.encargo === COMPLETA
+            ? 'Iridium, las pruebas completas'
+            : 'La IA del proyecto',
         desde: t.desde,
         ...(p ? { corre: { desde: p.nacio, ...(deAca ? { orden: p.orden } : {}) } } : {}),
         detalle:
@@ -315,7 +321,11 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
                 ? 'sin nadie trabajando'
                 : '',
         sigue: abiertos.find((x) => x.id === sigue?.encargo)?.frente ?? null,
-        ...(sigue && !idDeEncargo(sigue) ? { sigueChat: true as const } : {}),
+        ...(sigue?.encargo === COMPLETA
+          ? { sigueCompleta: true as const }
+          : sigue && !idDeEncargo(sigue)
+            ? { sigueChat: true as const }
+            : {}),
       },
     ]
   })
@@ -368,12 +378,14 @@ function loQueDetiene(d: DatosEncargos, proyecto: string, s: Situacion): Detenid
       quien: 'director',
       desde: detenida.desde,
       por: detenida.por.charAt(0).toUpperCase() + detenida.por.slice(1),
-      faltan: quienesCorren(d, proyecto, s).map(({ e, orden }) =>
-        orden === undefined
-          ? `la IA de «${e?.titulo}»`
-          : e
-            ? `lo que corre «${e.titulo}»`
-            : 'lo que corre la IA del proyecto',
+      faltan: quienesCorren(d, proyecto, s).map(({ e, orden, completa }) =>
+        completa
+          ? 'las pruebas completas, que corre Iridium'
+          : orden === undefined
+            ? `la IA de «${e?.titulo}»`
+            : e
+              ? `lo que corre «${e.titulo}»`
+              : 'lo que corre la IA del proyecto',
       ),
     })
   if (s.porEntrar && s.entrada)
@@ -487,6 +499,9 @@ function porqueEnFila(d: DatosEncargos, x: EnEspera, que: Recurso, s: Situacion)
   return espera && (mide || !ocupado(d, que, x.quien.proyecto)) ? espera : null
 }
 
+const deQuien = ({ encargo }: Quien): PuestoVisto['quien'] =>
+  encargo === COMPLETA ? 'completa' : encargo === CORRIDA ? 'corrida' : 'chat'
+
 /** Cada fila que espera alguien de este proyecto, entera: con los de otros y con lo que pidió su chat (E-213). */
 function verFilas(d: DatosEncargos, proyecto: string, s: Situacion): AhoraEncargos['filas'] {
   const de = (que: Recurso): PuestoVisto[] => {
@@ -498,7 +513,7 @@ function verFilas(d: DatosEncargos, proyecto: string, s: Situacion): AhoraEncarg
       const porque = (x.e && porDetenido(x.e)) ?? porqueEnFila(d, x, que, s)
       return {
         lugar: i + 1,
-        quien: x.e ? 'encargo' : x.quien.encargo === CORRIDA ? 'corrida' : 'chat',
+        quien: x.e ? 'encargo' : deQuien(x.quien),
         ...(x.e ? { id: x.e.id, titulo: x.e.titulo } : {}),
         ...(orden ? { orden } : {}),
         desde,
@@ -507,7 +522,7 @@ function verFilas(d: DatosEncargos, proyecto: string, s: Situacion): AhoraEncarg
       }
     })
     // Con nadie de acá que espere primero este turno, no hay fila que mostrar; los de atrás del último no le importan.
-    const ultimo = puestos.findLastIndex((p) => p.quien !== 'otro' && !p.en)
+    const ultimo = puestos.findLastIndex((p) => p.quien !== 'otro' && p.quien !== 'completa' && !p.en)
     return puestos.slice(0, ultimo + 1)
   }
   return { pruebas: de('pruebas'), motor: de('motor'), carpeta: de('carpeta') }
@@ -544,6 +559,8 @@ function esperanTurno(
   const enFila = todos.flatMap(({ x, i, que, fila }): TurnoEsperado[] => {
     const copia = x.e ? x.e.copia : proyecto
     if (!mismoProyecto(x.quien.proyecto, proyecto) || !copia || suFila(d, x) !== que) return []
+    // Las pruebas completas ocupan su lugar en la fila, pero no las espera ninguna IA.
+    if (x.quien.encargo === COMPLETA) return []
     const espera = (x.e && queEspera(d, x.e.id, s)) ?? SIGUE_YA
     const porque = x.e && porqueEnFila(d, x, que, s)
     return [

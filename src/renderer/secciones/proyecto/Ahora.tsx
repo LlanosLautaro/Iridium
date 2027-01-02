@@ -350,7 +350,9 @@ function FilaDeOtro({ r, x, a }: { r: RecursoVisto; x: RenglonFila; a: AhoraEnca
             ? p.titulo
             : p.quien === 'corrida'
               ? 'Unas pruebas que pidió la IA del proyecto'
-              : 'La IA del proyecto',
+              : p.quien === 'completa'
+                ? 'Las pruebas completas, que corre Iridium sola'
+                : 'La IA del proyecto',
           p.en
             ? `también espera ${QUE_PIDIO[p.en]}, y está en esa fila`
             : `${pidio(r, x)}${cual}${p.quien === 'encargo' && sigue ? ' · su IA todavía trabaja' : ''}`,
@@ -850,11 +852,49 @@ export function VistaAhora({
                     {t.detalle && `, ${t.detalle}`}
                   </span>
                 </span>
-                {(t.sigue || t.sigueChat) && (
-                  <span className="meta">Después, {t.sigue ? f.nombre(t.sigue) : 'la IA del proyecto'}</span>
+                {(t.sigue || t.sigueChat || t.sigueCompleta) && (
+                  <span className="meta">
+                    Después,{' '}
+                    {t.sigue
+                      ? f.nombre(t.sigue)
+                      : t.sigueChat
+                        ? 'la IA del proyecto'
+                        : 'las pruebas completas'}
+                  </span>
                 )}
               </div>
             ))}
+          </div>
+        </Bloque>
+      )}
+      {a.completa && (
+        <Bloque
+          titulo="Pruebas completas"
+          cuenta={
+            <button type="button" className="info" aria-label="Cuándo corren las pruebas completas">
+              <Icono nombre="info" />
+              <span className="globo">
+                Cada encargo prueba solo lo que tocó. Iridium corre todas las pruebas cada tantos encargos
+                juntados y, si algo falla, le encarga el arreglo al frente que lo rompió.
+              </span>
+            </button>
+          }
+        >
+          <div className="filas">
+            <div className="fila con-detalle fila-encargo">
+              <Icono nombre={a.completa.mal ? 'espera' : 'check'} />
+              <span className="principal-fila">
+                <span className="titulo-fila">{a.completa.titulo}</span>
+                <span className="detalle" title={a.completa.detalle}>
+                  {a.completa.detalle}
+                </span>
+              </span>
+              {a.completa.cuando !== undefined && (
+                <span className="meta" title="La última">
+                  {cuandoFue(a.completa.cuando)}
+                </span>
+              )}
+            </div>
           </div>
         </Bloque>
       )}

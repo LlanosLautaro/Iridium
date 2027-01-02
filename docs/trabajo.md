@@ -2557,7 +2557,7 @@ Vistas el 2027-01-01 al hacer T-457: fallan igual con la versión de antes. `tes
 
 ## T-472 — Un turno para el usuario, y cuándo probar
 Estado: en curso · Idea: pedido · Frente: Abrir · Fecha: 2027-01-01
-Evaluada el 2027-01-01: grande, del frente Abrir, con cambios en los turnos, el formato de los scripts, la Bandeja y el celular. Va por partes: primero las reglas y las maquetas, que pide ver el usuario antes de construir; después, la construcción. Las reglas y las maquetas quedaron el 2027-01-01 (`modulos/abrir/turno-usuario.md`); la construcción, en cinco pasos, está aprobada (Q-607, D-490).
+Evaluada el 2027-01-01: grande, del frente Abrir, con cambios en los turnos, el formato de los scripts, la Bandeja y el celular. Va por partes: primero las reglas y las maquetas, que pide ver el usuario antes de construir; después, la construcción. Las reglas y las maquetas quedaron el 2027-01-01 (`modulos/abrir/turno-usuario.md`); la construcción, en cinco pasos, está aprobada (Q-607, D-490). El mismo día se repasaron con lo que sumó el usuario: cada script dice en cuánto se libera, también donde lo cita un pendiente o el chat (E-220).
 Recomendación: aprobar — sabrías cuándo probar sin arruinar una corrida de una hora, y la PC quedaría libre para ti cuando la pidas.
 El usuario pregunta cómo saber cuándo puede correr sus pruebas y scripts sin interrumpir el trabajo, y cómo pedir un turno para él. Hoy los turnos (carpeta, motor, pruebas pesadas) son solo de las IA: el usuario no puede ponerse en la fila, y el botón de un script no dice si es buen momento.
 
@@ -2572,7 +2572,8 @@ Qué tendría que cambiar:
 Detener la cola no alcanza: vale para un solo proyecto, lo tiene que pedir por chat y no le avisa a él.
 
 ## T-473 — Actualizar Iridium no recrea su acceso directo
-Estado: en curso · Idea: pedido · Frente: Compartir · Fecha: 2027-01-01
+Estado: hecho · Idea: pedido · Frente: Compartir · Fecha: 2027-01-01
+Hecho el 2027-01-01: si guardas el acceso de Iridium en una carpeta o lo borras, actualizar ya no lo vuelve a poner suelto en el escritorio. Los proyectos con Tauri reciben una novedad para hacer lo mismo.
 Evaluada el 2027-01-01: chico, del frente Compartir, y puede ir sola. Mirado en el instalador: con Iridium ya puesto y sin su acceso en el escritorio, lo vuelve a crear salvo que se le diga que es una actualización. La novedad para los proyectos con Tauri va incluida: la falla ya les pasa a tres apps.
 Recomendación: aprobar — es un arreglo chico y tu escritorio queda como lo ordenaste.
 Si el usuario guarda el acceso de Iridium en una carpeta del escritorio, puede volver a aparecer suelto cuando la versión nueva se instala con Iridium cerrado. Visto en el código, todavía no ocurrido: `tools/actualizar.ps1` corre el instalador con `/S` sin `--updated`, y `electron-builder.yml` tiene `createDesktopShortcut: always`, que lo recrea si falta. Tendría que pasar `--updated` cuando Iridium ya está instalado. Además, la receta «La app de escritorio se pone al día sola» no cubría Tauri: a tres apps les reaparece el acceso en cada actualización porque falta `/UPDATE`. La receta ya se corrigió; falta decidir si va una novedad del framework para los proyectos con Tauri.
@@ -2617,3 +2618,9 @@ El 2027-01-01, en E-192, la prueba de `tests/e2e/i6-uso.spec.ts` «un proyecto q
 ## T-482 — El otro proyecto pierde un lugar al ordenar
 Estado: pendiente · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-484
 Visto en E-213. Al pasar primero un encargo, el reparto le da el lugar del que estaba antes; cuando ese recibe su turno, los demás se vuelven a acomodar por hora de llegada. Así, en la fila del motor uno de otro proyecto puede quedar un lugar más atrás, y lo mismo la corrida que pidió el chat. D-484 dice que ordenar no le quita el lugar a otro proyecto. La pantalla y `frentes_ver` ya muestran el orden en que de verdad les toca; falta que el reparto respete el lugar. Está en `pedidos` y `conPrioridad`, de `core/encargos.ts`.
+## T-481 — El gesto Atrás que a veces no vuelve
+Estado: pendiente · Frente: Android · Fecha: 2027-01-01 · Origen: E-155
+En el teléfono emulado, el primer gesto Atrás después de emparejar no volvió a la lista dos veces el 2027-01-01 (12:22 y 16:35). A las 16:35 Android aceptó el gesto y la app siguió en el proyecto. Después, 88 gestos seguidos anduvieron. Falta saber si el gesto llegó a la app (`handleOnBackPressed`) o se perdió en el emulador: si llegó, también puede pasar en el celular del usuario. Lo medido, en `modulos/android/estado.md` › Log de iteraciones.
+
+## T-483 — qué tanto control tiene ahora mismo la IA sobre lo que sale en un pendiente? qué partes son de iridium tratando de deducir el output de la IA y qué porcentaje es de que la IA deliberadamente anote las cosa que quiere mandar para el pendiente? porque ahora nos inclinaríamos totalmente para lo segundo creo yo
+Estado: nueva · Idea: usuario · Fecha: 2027-01-01

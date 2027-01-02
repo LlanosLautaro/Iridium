@@ -9,7 +9,7 @@ Para el chat de un proyecto que trabaja por encargos. Dejar un encargo es la mit
 |---|---|
 | Documentos, textos | el control de formatos |
 | Algo chico y acotado | tipos, estilo y las pruebas de lo que toca |
-| Algo que usa toda la app, datos del usuario, lo que no se deshace | además, la suite entera una vez y el evaluador |
+| Algo que usa toda la app, datos del usuario, lo que no se deshace | además, el evaluador y la suite entera una vez; esta no, si la ficha tiene `pruebas`: ahí la corre Iridium (`formatos/ficha.md`) |
 | Una falla que va y viene | repetir esa prueba sola, no la suite entera |
 | Medir tiempo o fluidez | `correr` con `sola: true`: nada corre al lado, tampoco de otro proyecto. Frena a todos: solo lo que mide |
 
