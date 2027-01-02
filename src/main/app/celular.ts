@@ -369,6 +369,7 @@ export function proyectoCelular(
     icono: t.icono && icono ? icono(t.ruta, t.icono) : null,
     trabajando: (a.tuyas ?? []).filter((r) => r === t.ruta).length,
     ...(a.esperan?.includes(t.ruta) || programasEn(t.ruta, a).length > 0 ? { espera: true as const } : {}),
+    ...(t.framework === null || t.framework === 'viejo' ? { sinIdeas: true as const } : {}),
   }
 }
 

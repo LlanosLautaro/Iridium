@@ -67,12 +67,17 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 - **Una idea abierta** (`movil-idea`, T-320, D-389): tocar un renglón la abre entera: la nota con su formato y sus fotos (una alta se ve hasta media pantalla y se agranda al tocarla), lo que recomienda la IA, los comentarios y, abajo fijos, Rechazar y Aprobar. El mismo otra vez la deja sin evaluar. Rechazada, ofrece decir por qué, sin abrir el teclado. Una hecha se lee y se comenta. Lo escrito y no mandado queda en el celular. Si cambió en la PC mientras tanto, queda lo de la PC y se dice. Un enlace para revisar no se abre así.
 - Estados: anotar con foto · la lista · sin la PC (En espera) · una idea sin evaluar · rechazada · aprobada y comentada sin la PC.
 
-### Compartir desde otra app (`movil-compartir`, T-9)
-- Propósito: mandar a un proyecto algo que estás viendo en otra app, sin copiarlo. En el menú Compartir de Android, Iridium abre Anotar con la foto, el enlace o el texto ya puestos; se elige dónde (el último usado, primero) y Guardar la idea.
-- **Un enlace solo** queda para revisar en ese proyecto, y Anotar lo dice antes de guardar; con una foto es una idea que lo nombra. El título que mandó la otra app es el de la idea.
-- Al guardar, un cartel de Android dice dónde quedó («Anotado en Alfa») y se ve en Ideas; Atrás vuelve a la otra app. Si Iridium estaba en algo (una pregunta, el chat, otra idea a medio escribir), se vuelve a eso con lo escrito.
-- Lo que no entra se dice ahí mismo: más de cinco fotos, una que no se pudo abrir, un texto muy largo. Sin emparejar, lo compartido espera a que emparejes.
-- Estados: fotos, más de las que entran · un enlace · sin emparejar.
+### Compartir desde otra app (`movil-compartir`, T-9, T-479)
+- Propósito: mandar algo que estás viendo en otra app a donde tú elijas, sin copiarlo y sabiendo a dónde fue. En el menú Compartir de Android, Iridium abre **Enviar a…**, como WhatsApp.
+- **Lo que traes**, arriba: las fotos (cada una se puede quitar), el enlace con su sitio o el texto con su título; uno largo se corta, con «Ver todo».
+- **A dónde va**, debajo. **Sin proyecto:** Ideas sueltas y Enlaces por revisar. **Tus proyectos:** los últimos usados primero (donde anotaste, enviaste o que abriste). Nada viene elegido.
+- **Cada destino dice cómo queda ahí:** «Queda como idea» o «Queda como enlace por revisar». Un enlace en un proyecto queda por revisar; en Ideas sueltas, como idea que lo nombra; con una foto, siempre como idea. El que no lo puede recibir está apagado y dice por qué: Enlaces por revisar con una foto o sin un enlace, un proyecto sin el framework.
+- **Abajo,** la nota (opcional) y **Enviar a Beta**, apagado hasta elegir. La nota va después de lo compartido; con fotos solas es la idea.
+- **Enviado a Beta:** cómo quedó y dónde está en tu PC. **Ver en Beta** abre ese lugar con lo enviado marcado; **Listo** o Atrás vuelven a lo que estaba abierto en Iridium o, si no había nada, Atrás vuelve a la otra app.
+- Sin la PC dice que queda en espera y que sale solo. Si la PC no lo acepta, dice por qué y **Elegir otro destino** vuelve con todo puesto.
+- Lo que no entra se dice ahí mismo: más de cinco fotos, algo que no se pudo abrir, un texto muy largo. Sin emparejar, lo compartido espera a que emparejes.
+- Estados: un enlace con destino elegido · fotos sin elegir · enviado (dibujados) · en espera · no aceptado · sin emparejar.
+- Lo que elegí sin preguntarte (se mira en la prueba): los dos destinos sin proyecto van arriba, siempre a la vista, porque con muchos proyectos quedarían al final; se elige y después se envía, en vez de enviar con un solo toque, para poder sumar la nota y corregir un toque equivocado.
 
 ### Grabar una idea hablada (`movil-grabar`, `movil-grabada`, T-298)
 - Propósito: hablar un rato largo, sin escribir, y que la IA lo lea. Se entra con **Grabar**, al lado de Anotar, en Ideas y en las Ideas de un proyecto; empieza a grabar al abrir.

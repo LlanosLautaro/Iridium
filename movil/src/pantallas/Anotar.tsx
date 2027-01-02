@@ -1,10 +1,10 @@
 // Anotar una idea (maqueta `movil-ideas` › Anotar, con foto): dónde (un proyecto o suelta, el último elegido primero),
 // lo escrito y fotos de la Cámara o la Galería, achicadas en el celular. Guardar la idea la manda (o la deja en espera)
-// y vuelve a la lista. La primera línea es el título, como en Ideas de la PC. También se abre con lo que comparte otra
-// app (`movil-compartir`, AN-I17): lo escrito queda en su borrador, así otra cosa compartida encima no lo pierde.
+// y vuelve a la lista. La primera línea es el título, como en Ideas de la PC. Lo escrito
+// queda en su borrador, así algo compartido desde otra app encima no lo pierde (AN-I17).
 import { leerAnotado } from '@iridium/src/compartido/anotado'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { MAXIMO_ESCRITO } from '../compartido'
 import type { FotoLista } from '../fotos'
 import { AgregarFotos, Miniaturas, useFotos } from './Fotos'
@@ -15,12 +15,6 @@ export interface BorradorAnotar {
   primero: string
   lugar: string
   texto: string
-  /** Vino de otra app: al guardar se dice dónde quedó. */
-  compartido: boolean
-  /** Lo que no entró de lo compartido. */
-  aviso: string | null
-  /** Las fotos compartidas que todavía no se leyeron: se leen una sola vez. */
-  porSumar: (() => Promise<Blob | null>)[]
 }
 
 export function Anotar({
@@ -45,10 +39,6 @@ export function Anotar({
   const f = useFotos(claveFotos, 'idea')
   const { fotos, achicando } = f
   const enlace = fotos.length === 0 && !achicando && leerAnotado(texto)?.tipo === 'enlace'
-  // biome-ignore lint/correctness/useExhaustiveDependencies: una sola vez, al abrir con lo compartido.
-  useEffect(() => {
-    void f.sumar(borrador.porSumar.splice(0))
-  }, [])
   const listo = !achicando && (texto.trim() !== '' || fotos.length > 0)
 
   return (
@@ -94,7 +84,6 @@ export function Anotar({
               setTexto(e.target.value)
             }}
           />
-          {borrador.aviso && <p className="gris nota">{borrador.aviso}</p>}
           {enlace && (
             <p className="gris nota">Un enlace queda para revisar, con lo que escribas como su nota.</p>
           )}

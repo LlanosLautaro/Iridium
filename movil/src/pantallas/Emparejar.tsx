@@ -147,7 +147,7 @@ export function Emparejar({
             <li>Escanea el código o escríbelo aquí</li>
           </ol>
           <p className="gris">El celular tiene que estar en la misma Wi-Fi que la PC.</p>
-          {hayCompartido && <p>Lo que compartiste te espera: al emparejar, eliges en qué proyecto va.</p>}
+          {hayCompartido && <p>Lo que compartiste te espera: al emparejar, eliges a dónde va.</p>}
           {aviso}
         </div>
         <div className="acciones-cel">

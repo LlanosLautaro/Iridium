@@ -4,13 +4,12 @@
 // proyecto (`movil-proyecto` › Ideas, T-274) es la misma lista con el lugar ya puesto: sin los lugares y con la flecha.
 import type { IdeaCelular, IdeasCelular, ProyectoCelular } from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
+import { useCallback } from 'react'
 import { horaDe } from '../celular'
 import type { DecisionEnEspera, EnEspera } from '../cola'
+import { SUELTAS } from '../compartido'
 import { decisionesDe, estadoConCola } from '../idea-abierta'
 import { SinPc } from './SinPc'
-
-/** Un lugar de ideas: un proyecto (su id) o las sueltas del inicio. */
-export const SUELTAS = 'sueltas'
 
 /** Los lugares para elegir, el último usado primero: los proyectos no archivados y «Sueltas». */
 export function lugares(
@@ -51,14 +50,23 @@ function lineaDe(i: IdeaCelular): string {
 function Fila({
   i,
   decisiones,
+  recien,
   alAbrir,
 }: {
   i: IdeaCelular
   decisiones: DecisionEnEspera[]
+  /** La que se acaba de enviar desde otra app (T-479). */
+  recien: boolean
   alAbrir: (() => void) | null
 }) {
   const estado = estadoConCola(i.estado, decisiones)
-  const clase = estado === 'aprobada' ? 'idea aprobada' : 'idea'
+  const clase = `idea${estado === 'aprobada' ? ' aprobada' : ''}`
+  const aLaVista = useCallback(
+    (e: HTMLElement | null) => {
+      if (recien) e?.scrollIntoView({ block: 'nearest' })
+    },
+    [recien],
+  )
   const adentro = (
     <>
       <span className="ic-idea">
@@ -67,6 +75,7 @@ function Fila({
       <span className="cuerpo-i">
         <span>{i.titulo}</span>
         <span className="linea">
+          {recien && <span className="senal verde">Recién enviado</span>}
           <span>{lineaDe({ ...i, estado })}</span>
           {i.conviene && estado === 'sin-evaluar' && (
             <span className="senal conviene">
@@ -88,11 +97,13 @@ function Fila({
     </>
   )
   return alAbrir ? (
-    <button type="button" className={clase} onClick={alAbrir}>
+    <button ref={aLaVista} type="button" className={clase} onClick={alAbrir}>
       {adentro}
     </button>
   ) : (
-    <div className={clase}>{adentro}</div>
+    <div ref={aLaVista} className={clase}>
+      {adentro}
+    </div>
   )
 }
 
@@ -109,6 +120,7 @@ export function Ideas({
   alDescartar,
   alAbrir,
   proyecto,
+  recien = null,
 }: {
   opciones: { id: string; nombre: string }[]
   lugar: string | null
@@ -118,12 +130,15 @@ export function Ideas({
   sinPc: number | null
   cargando: boolean
   alElegir: (lugar: string) => void
-  alAnotar: () => void
+  /** Sin esto, el lugar se mira y no se anota ahí. */
+  alAnotar?: () => void
   alReintentar: () => void
   alDescartar: (id: string) => void
   alAbrir: (i: IdeaCelular) => void
   /** Dentro de un proyecto: su nombre arriba, la flecha que vuelve a la lista y sin elegir el lugar. */
   proyecto?: { nombre: string; alVolver: () => void }
+  /** El código de lo que se acaba de enviar desde otra app, para marcarlo (T-479). */
+  recien?: string | null
 }) {
   const enCola = cola.filter(
     (e): e is Extract<EnEspera, { tipo: 'idea' }> =>
@@ -151,10 +166,12 @@ export function Ideas({
         ) : (
           <h1>Ideas</h1>
         )}
-        <button type="button" className="boton secundario chico" onClick={alAnotar}>
-          <Icono nombre="mas" />
-          Anotar
-        </button>
+        {alAnotar && (
+          <button type="button" className="boton secundario chico" onClick={alAnotar}>
+            <Icono nombre="mas" />
+            Anotar
+          </button>
+        )}
       </header>
       <div className="cuerpo-cel">
         {sinPc !== null && <SinPc hora={sinPc} ocupado={cargando} alReintentar={alReintentar} enEspera />}
@@ -229,6 +246,7 @@ export function Ideas({
             <Fila
               key={i.codigo}
               i={i}
+              recien={i.codigo === recien}
               decisiones={lugar ? decisionesDe(cola, lugar, i.codigo) : []}
               alAbrir={ideas.seAbren && i.de !== 'enlace' ? () => alAbrir(i) : null}
             />

@@ -74,7 +74,22 @@ export async function guardarEscrito(que: string, texto: string): Promise<void> 
 
 /** El último lugar donde se anotó una idea (un proyecto o `sueltas`): va primero en Dónde y en la lista. */
 export const leerUltimoLugar = () => leer<string>('ultimo-lugar')
-export const guardarUltimoLugar = (lugar: string) => escribir('ultimo-lugar', lugar)
+export async function guardarUltimoLugar(lugar: string): Promise<void> {
+  await guardarReciente(lugar)
+  await escribir('ultimo-lugar', lugar)
+}
+
+/** Los últimos lugares usados, el más nuevo primero (T-479): el orden de los proyectos al compartir. */
+export async function leerRecientes(): Promise<string[]> {
+  const guardados = await leer<string[]>('lugares-recientes')
+  if (guardados) return guardados
+  const ultimo = await leerUltimoLugar()
+  return ultimo ? [ultimo] : []
+}
+export async function guardarReciente(lugar: string): Promise<void> {
+  const antes = await leerRecientes()
+  await escribir('lugares-recientes', [lugar, ...antes.filter((l) => l !== lugar)].slice(0, 20))
+}
 
 /** Se dijo «Ahora no» a los avisos (AN-I3): Proyectos deja de ofrecerlos arriba y los ofrece abajo. */
 export const leerAvisosNo = async () => (await leer<boolean>('avisos-ahora-no')) === true

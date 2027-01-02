@@ -161,6 +161,23 @@
 | AN-I18 | Que se vea todo lo que trabaja: el chat, un proyecto y la lista (T-351) | hecha (probada en Q-581, todo bien; 0.26.0) |
 
 ## Log de iteraciones
+### Al compartir, elegir a dónde va — 2027-01-02 (encargo E-221, T-479)
+- **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-compartir.html`):
+  1. Compartir una foto, varias, un enlace o un texto con Iridium abre una pantalla que muestra lo que traes, con la app cerrada o abierta: las fotos en miniatura, el enlace con su sitio, el texto con su título.
+  2. Debajo está la lista para elegir a dónde va: Ideas sueltas y Enlaces por revisar, que no son de un proyecto, y tus proyectos, los últimos usados primero. Nada se envía hasta elegir uno y tocar Enviar.
+  3. Cada destino dice qué pasa ahí con lo que traes: queda como idea o como enlace por revisar. El que no lo puede recibir está apagado y dice por qué.
+  4. Se puede sumar una nota antes de enviar, y se puede enviar sin ella. La nota llega a la PC con lo compartido.
+  5. Una foto, varias y un texto, cada uno a un proyecto y a Ideas sueltas, llegan a la PC como idea al lugar elegido. Un enlace a un proyecto y a Enlaces por revisar llega como enlace; a Ideas sueltas, como idea.
+  6. Al enviar, una pantalla dice a dónde fue y como qué quedó, también con un enlace, y si ya está en la PC.
+  7. Desde esa pantalla, «Ver en…» abre el lugar elegido con lo recién enviado a la vista y marcado.
+  8. Sin la PC, la pantalla dice que queda en espera; cuando la PC vuelve, llega una sola vez.
+  9. Si la PC no lo acepta, se dice por qué y se puede elegir otro destino sin perder lo compartido.
+  10. Compartir con una pregunta, el chat, una idea u otra cosa compartida a medias no las pierde: al terminar o cerrar, siguen ahí con lo escrito.
+  11. Sin emparejar, la app lo dice y, al emparejar, abre la pantalla con lo compartido.
+  12. De más de cinco fotos entran cinco y lo dice; algo que no se puede abrir también se dice, sin romper la app.
+  13. Sin nada abierto debajo, Atrás después de enviar vuelve a la app desde donde se compartió. Volver a abrir Iridium no trae de nuevo lo ya enviado o cerrado.
+  14. *(tu mundo)* En tu celular, se entiende a dónde va lo que compartes, también un enlace.
+
 ### AN-I18, que se vea todo lo que trabaja — 2026-12-25 (T-351, tu mensaje desde el celular)
 - **Criterios de aceptación:**
   1. En el chat de un proyecto, mientras la IA trabaja sin un paso en curso, el hilo termina en «Trabajando» con el punto que late; con un paso en curso, se ve el paso y no se repite.

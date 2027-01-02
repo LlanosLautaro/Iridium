@@ -46,9 +46,10 @@ export function limpiarTitulo(texto: string): string {
 
 /**
  * Un enlace no lleva fotos: lo escrito con una pasa a ser una idea que lo nombra, sin perder nada. La dirección que
- * abre lo escrito queda «Foto de github.com: https://…»; la que va sola en otro renglón, «Enlace: https://…».
+ * abre lo escrito queda «Foto de github.com: https://…» (o «Enlace de…», si no lleva fotos y se eligió guardarlo como
+ * idea, T-479); la que va sola en otro renglón, «Enlace: https://…».
  */
-export function comoIdea(texto: string): string {
+export function comoIdea(texto: string, que: 'Foto' | 'Enlace' = 'Foto'): string {
   if (leerAnotado(texto)?.tipo !== 'enlace') return texto
   const lineas = lineasDe(texto.trim())
   const sola = lineas.findIndex((l) => DIRECCION.test(l.trim()))
@@ -58,11 +59,30 @@ export function comoIdea(texto: string): string {
   if (cual === 0) {
     const url = /https?:\/\/[^\s<>]+/i.exec(linea)?.[0] ?? ''
     try {
-      antes = `Foto de ${new URL(url).hostname.replace(/^www\./, '')}`
+      antes = `${que} de ${new URL(url).hostname.replace(/^www\./, '')}`
     } catch {
-      antes = 'Foto'
+      antes = que
     }
   }
   lineas[cual] = `${antes}: ${linea}`
   return lineas.join('\n')
+}
+
+/**
+ * Lo escrito como un enlace para revisar (T-479): la dirección que nombra una frase pasa arriba y la frase queda de
+ * descripción. null si no trae una sola dirección.
+ */
+export function comoEnlace(texto: string): string | null {
+  if (leerAnotado(texto)?.tipo === 'enlace') return texto
+  const [cruda, ...mas] = texto.match(/https?:\/\/[^\s<>]+/gi) ?? []
+  if (!cruda || mas.length) return null
+  // El punto o la comilla que cierra la frase no son de la dirección; un paréntesis, solo si se abrió en ella.
+  let url = cruda.replace(/[.,;:!?»"'”’]+$/, '')
+  if (!url.includes('(')) url = url.replace(/\)[.,;:!?»"'”’)]*$/, '')
+  const resto = texto
+    .replace(cruda, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim()
+  const enlace = resto ? `${url}\n${resto}` : url
+  return leerAnotado(enlace)?.tipo === 'enlace' ? enlace : null
 }

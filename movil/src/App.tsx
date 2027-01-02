@@ -9,9 +9,9 @@
 // Un proyecto abierto cambia la barra de abajo por la suya (T-274, D-355): Pendientes, Chat, Ideas y Diseño.
 // Los avisos (AN-I3, D-360): Proyectos los ofrece hasta activarlos o decir «Ahora no»; activados, la app le dice al
 // servicio de Android con quién hablar cada vez que cambia el vínculo, y un aviso tocado abre su pregunta, su proyecto
-// o Apps. Lo que comparte otra app (AN-I17) abre Anotar con eso puesto, encima de lo que haya.
+// o Apps. Lo que comparte otra app (AN-I17) abre Enviar a… con eso, encima de lo que haya.
 
-import { comoIdea } from '@iridium/src/compartido/anotado'
+import { comoIdea, leerAnotado } from '@iridium/src/compartido/anotado'
 import type {
   AnteriorCelular,
   AppDeProyecto,
@@ -77,18 +77,21 @@ import {
   type IdeaDecidida,
   leerCola,
 } from './cola'
-import { Compartir, type ParaAnotar, paraAnotar } from './compartir'
+import { type Destino, ENLACES, proyectosParaEnviar, SUELTAS } from './compartido'
+import { Compartir, type ParaEnviar, paraEnviar } from './compartir'
 import { contarError, mandarErrores, usarVersion, usarVinculo } from './errores'
 import { unaALaVez } from './escucha'
 import type { FotoLista } from './fotos'
 import {
   guardarAvisosNo,
   guardarBorrador,
+  guardarReciente,
   guardarUltimoLugar,
   guardarVinculo,
   guardarVisto,
   leerAvisosNo,
   leerBorrador,
+  leerRecientes,
   leerUltimoLugar,
   leerVinculo,
   leerVisto,
@@ -107,10 +110,11 @@ import type { HojaChat } from './pantallas/ControlesChat'
 import { Conversacion, type ImagenesDelChat } from './pantallas/Conversacion'
 import { Diseno, type ImagenMaqueta, Maqueta, Visor } from './pantallas/Diseno'
 import { Emparejar } from './pantallas/Emparejar'
+import { type BorradorEnviar, Enviado, EnviarA, type Envio, type EstadoEnvio } from './pantallas/EnviarA'
 import { olvidarFotos, olvidarMandadas, recordarFotos } from './pantallas/Fotos'
 import { CaminoFrente, Frentes, olvidarLugar } from './pantallas/Frentes'
 import { type AccionDeIdea, IdeaAbierta } from './pantallas/IdeaAbierta'
-import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
+import { Ideas, lugares } from './pantallas/Ideas'
 import { paraAbrir } from './pantallas/Lugar'
 import { Pregunta } from './pantallas/Pregunta'
 import { Proyecto, preguntasQueFrenan } from './pantallas/Proyecto'
@@ -145,6 +149,12 @@ type Capa =
   | { tipo: 'citada'; archivo: string }
   /** Anotar una idea; `id`, su borrador: otra app puede compartir algo con uno ya abierto (AN-I17). */
   | { tipo: 'anotar'; id: string }
+  /** Elegir a dónde va lo que compartió otra app (T-479); `id`, su borrador. */
+  | { tipo: 'enviar'; id: string }
+  /** A dónde fue, si había algo abierto debajo; sin nada, `enviado` lo muestra sin sumar un Atrás. */
+  | { tipo: 'enviado'; envio: Envio }
+  /** Las ideas o los enlaces sin proyecto, para ver lo recién enviado. */
+  | { tipo: 'generales'; cual: string }
   /** Una idea entera (T-320): su renglón de la lista, para el título mientras llega; `no-esta`, la PC ya no la tiene. */
   | {
       tipo: 'idea'
@@ -264,9 +274,13 @@ export function App() {
   const [avisosOcupado, setAvisosOcupado] = useState(false)
   const [tocado, setTocado] = useState<AbreAviso | null>(null)
   /** Lo que compartieron otras apps y todavía no se abrió, en orden (AN-I17). */
-  const [compartidos, setCompartidos] = useState<ParaAnotar[]>([])
+  const [compartidos, setCompartidos] = useState<ParaEnviar[]>([])
   /** Lo escrito en cada Anotar abierto. */
   const borradores = useRef(new Map<string, BorradorAnotar>())
+  /** Lo de cada Enviar a… abierto, a dónde fue lo último y el código que le dio la PC a cada envío (T-479). */
+  const porEnviar = useRef(new Map<string, BorradorEnviar>())
+  const [enviado, setEnviado] = useState<Envio | null>(null)
+  const [llegadas, setLlegadas] = useState<Record<string, string>>({})
   const appsAhora = useRef({ apps, progresoApps })
   appsAhora.current = { apps, progresoApps }
   const vinculo = estado.tipo === 'emparejado' ? estado.vinculo : null
@@ -296,11 +310,15 @@ export function App() {
         .catch(() => setAvisos(null))
     mirarAvisos()
     // Al volver (de Ajustes, o de otra app), el permiso o el servicio pueden haber cambiado.
-    const alVolver = () => document.visibilityState === 'visible' && mirarAvisos()
+    const alVolver = () => {
+      if (document.visibilityState === 'visible') mirarAvisos()
+      // Se fue a otra app: a dónde fue lo enviado ya se vio.
+      else setEnviado(null)
+    }
     document.addEventListener('visibilitychange', alVolver)
     // Un aviso tocado: lo que abre se atiende cuando haya con quién hablar.
     const escucha = Avisos.addListener('abrir', (a) => setTocado(a))
-    const compartir = Compartir.addListener('recibido', (c) => setCompartidos((ya) => [...ya, paraAnotar(c)]))
+    const compartir = Compartir.addListener('recibido', (c) => setCompartidos((ya) => [...ya, paraEnviar(c)]))
     return () => {
       document.removeEventListener('visibilitychange', alVolver)
       void escucha.then((h) => h.remove())
@@ -321,6 +339,7 @@ export function App() {
     setIdeas({})
     setCola([])
     setCapas([])
+    setEnviado(null)
     setSinPc(null)
     setEstado({ tipo: 'emparejar' })
   }, [])
@@ -437,6 +456,7 @@ export function App() {
         const queda = await leerCola()
         // Juntas: lo decidido no parpadea entre salir de la cola y llegar de la PC.
         setCola(queda)
+        setLlegadas((x) => ({ ...x, ...enviada.llegadas }))
         ponerDecididas(enviada.ideas)
         if (enviada.tipo === 'sin-pc') throw new SinPc()
         const r = await pedirProyectos(v)
@@ -479,6 +499,7 @@ export function App() {
         const abierto = [...capas].reverse().find((c) => c.tipo === 'proyecto')
         if (abierto?.tipo === 'proyecto' && abierto.seccion === 'ideas')
           await traerIdeas(r.vinculo, abierto.fila.id)
+        if (capas.at(-1)?.tipo === 'generales') await traerIdeas(r.vinculo, SUELTAS)
         const idea = capas.at(-1)
         if (idea?.tipo === 'idea') await traerIdea(r.vinculo, idea.lugar, idea.fila.codigo)
       } catch (e) {
@@ -558,8 +579,13 @@ export function App() {
     })
   }, [pestana, lugar, clave, traerIdeas, quitado])
 
-  // Las ideas del proyecto abierto, al entrar en su sección Ideas (T-274).
-  const ideasDeProyecto = arriba?.tipo === 'proyecto' && arriba.seccion === 'ideas' ? arriba.fila.id : null
+  // Las ideas del proyecto abierto, al entrar en su sección Ideas (T-274), o las que no son de un proyecto (T-479).
+  const ideasDeProyecto =
+    arriba?.tipo === 'generales'
+      ? SUELTAS
+      : arriba?.tipo === 'proyecto' && arriba.seccion === 'ideas'
+        ? arriba.fila.id
+        : null
   // biome-ignore lint/correctness/useExhaustiveDependencies: `clave` vuelve a pedirlas al emparejar de nuevo.
   useEffect(() => {
     const v = ultimoVinculo.current
@@ -584,37 +610,47 @@ export function App() {
     setCapas((cs) => [...cs, c])
   }
   const volver = () => history.back()
-  const abrirAnotar = (lugar: string, compartido?: ParaAnotar) => {
+  const abrirAnotar = (lugar: string) => {
     const id = nuevoIdPedido()
-    borradores.current.set(id, {
-      primero: lugar,
-      lugar,
-      texto: compartido?.texto ?? '',
-      compartido: compartido !== undefined,
-      aviso: compartido?.aviso ?? null,
-      porSumar: compartido?.fotos ?? [],
-    })
+    borradores.current.set(id, { primero: lugar, lugar, texto: '' })
     abrirCapa({ tipo: 'anotar', id })
   }
-  // Lo escrito en un Anotar que se cerró (guardado, o con Atrás) no hace falta más.
+  // Lo escrito en un Anotar o un Enviar a… que se cerró (guardado, o con Atrás) no hace falta más.
   useEffect(() => {
-    const abiertos = new Set(capas.flatMap((c) => (c.tipo === 'anotar' ? [c.id] : [])))
+    const abiertos = new Set(capas.flatMap((c) => (c.tipo === 'anotar' || c.tipo === 'enviar' ? [c.id] : [])))
     for (const id of borradores.current.keys())
       if (!abiertos.has(id)) {
         borradores.current.delete(id)
         olvidarFotos(`anotar:${id}`)
       }
+    for (const id of porEnviar.current.keys())
+      if (!abiertos.has(id)) {
+        porEnviar.current.delete(id)
+        olvidarFotos(`enviar:${id}`)
+      }
   }, [capas])
 
-  // Lo compartido desde otra app abre Anotar cuando hay con quién hablar y se sabe qué proyectos hay (los últimos
-  // vistos alcanzan); sin haber visto ninguno y sin la PC, queda suelta.
+  // Lo compartido desde otra app abre Enviar a… cuando hay con quién hablar y se sabe qué proyectos hay (los últimos
+  // vistos alcanzan); sin haber visto ninguno y sin la PC, quedan los destinos sin proyecto.
   const sabeProyectos = proyectos !== null || sinPc !== null
   // biome-ignore lint/correctness/useExhaustiveDependencies: abre con lo que se ve en el momento.
   useEffect(() => {
     const primeroEnLlegar = compartidos[0]
     if (!primeroEnLlegar || !vinculo || !sabeProyectos) return
     setCompartidos((ya) => ya.slice(1))
-    void leerUltimoLugar().then((l) => abrirAnotar(l ?? opciones[0]?.id ?? SUELTAS, primeroEnLlegar))
+    void leerRecientes().then((recientes) => {
+      const id = nuevoIdPedido()
+      porEnviar.current.set(id, {
+        texto: primeroEnLlegar.texto,
+        nota: '',
+        destino: null,
+        aviso: primeroEnLlegar.aviso,
+        porSumar: primeroEnLlegar.fotos,
+        recientes,
+      })
+      setEnviado(null)
+      abrirCapa({ tipo: 'enviar', id })
+    })
   }, [compartidos, vinculo, sabeProyectos])
   /** Vuelve varias capas de una: la historia avisa una sola vez, y ese aviso saca la última. */
   const volverDe = (n: number) => {
@@ -622,15 +658,16 @@ export function App() {
     history.go(-n)
   }
 
-  const abrirProyecto = async (fila: ProyectoCelular) => {
+  const abrirProyecto = async (fila: ProyectoCelular, seccion: SeccionProyecto = 'pendientes') => {
     if (!vinculo) return
+    void guardarReciente(fila.id)
     const visto = await leerVisto<ProyectoAbierto>(`proyecto:${fila.id}`)
     // Abre en Pendientes (D-355): lo que te espera y lo que avanzó.
     abrirCapa({
       tipo: 'proyecto',
       fila,
       datos: visto?.datos ?? null,
-      seccion: 'pendientes',
+      seccion,
       conv: null,
       diseno: null,
     })
@@ -1234,9 +1271,8 @@ export function App() {
     if (vinculo) void actualizar(vinculo)
   }
 
-  const anotar = async (donde: string, escrito: string, fotos: FotoLista[], compartido: boolean) => {
-    // La PC no guarda un enlace con fotos: con una, es una idea que lo nombra.
-    const texto = fotos.length ? comoIdea(escrito) : escrito
+  /** Una idea nueva, a la cola: la manda o la deja en espera. Devuelve su identificador. */
+  const encolarIdea = async (donde: string, texto: string, fotos: FotoLista[]): Promise<string> => {
     const id = nuevoIdPedido()
     const p = donde === SUELTAS ? null : (proyectos?.find((x) => x.id === donde) ?? null)
     await agregarACola({
@@ -1255,13 +1291,50 @@ export function App() {
     void guardarUltimoLugar(donde)
     setLugarIdeas(donde)
     setCola(await leerCola())
-    if (compartido) {
-      void Compartir.avisar({ texto: p ? `Anotado en ${p.nombre}` : 'Anotado en Sueltas' }).catch(() => {})
-      // Sin nada abierto debajo, se ve en la lista; si había algo, se vuelve a eso.
-      if (ahora.current.capas.length === 1) setPestana('ideas')
-    }
+    return id
+  }
+
+  const anotar = async (donde: string, escrito: string, fotos: FotoLista[]) => {
+    // La PC no guarda un enlace con fotos: con una, es una idea que lo nombra.
+    await encolarIdea(donde, fotos.length ? comoIdea(escrito) : escrito, fotos)
     volver()
     if (vinculo) void actualizar(vinculo)
+  }
+
+  /** Envía lo que compartió otra app (T-479) y muestra a dónde fue. */
+  const enviarCompartido = async (
+    borrador: BorradorEnviar,
+    destino: Destino,
+    como: 'idea' | 'enlace',
+    texto: string,
+    fotos: FotoLista[],
+  ) => {
+    const id = await encolarIdea(destino.proyecto ? destino.id : SUELTAS, texto, fotos)
+    const envio: Envio = { id, destino, como, texto, fotos, borrador }
+    if (ahora.current.capas.length > 1)
+      // Había algo abierto debajo: se vuelve a eso.
+      setCapas((cs) => [...cs.slice(0, -1), { tipo: 'enviado', envio }])
+    else {
+      // Sin nada debajo, no suma un paso: Atrás vuelve a la app desde donde se compartió.
+      setEnviado(envio)
+      setPestana('ideas')
+      volver()
+    }
+    if (vinculo) void actualizar(vinculo)
+  }
+
+  /** La PC no lo aceptó: vuelve a Enviar a… con todo puesto. */
+  const elegirOtro = async ({ id: anterior, borrador, fotos }: Envio) => {
+    await sacar(anterior)
+    const id = nuevoIdPedido()
+    porEnviar.current.set(id, { ...borrador, destino: null })
+    recordarFotos(`enviar:${id}`, fotos)
+    if (ahora.current.capas.at(-1)?.tipo === 'enviado')
+      setCapas((cs) => [...cs.slice(0, -1), { tipo: 'enviar', id }])
+    else {
+      setEnviado(null)
+      abrirCapa({ tipo: 'enviar', id })
+    }
   }
 
   /** Abre una idea entera (T-320): lo último visto enseguida y lo de la PC. */
@@ -1473,6 +1546,7 @@ export function App() {
       return
     }
     setCapas([])
+    setEnviado(null)
     setPestana(a.tipo === 'apps' ? 'apps' : 'proyectos')
   }, [tocado, vinculo])
 
@@ -1585,9 +1659,73 @@ export function App() {
         claveFotos={`anotar:${arriba.id}`}
         borrador={borrador}
         alCerrar={volver}
-        alGuardar={(l, t, f) => void anotar(l, t, f, borrador.compartido)}
+        alGuardar={(l, t, f) => void anotar(l, t, f)}
       />
     )
+  const compartiendo = arriba?.tipo === 'enviar' ? porEnviar.current.get(arriba.id) : undefined
+  if (arriba?.tipo === 'enviar' && compartiendo)
+    return (
+      <EnviarA
+        key={arriba.id}
+        proyectos={proyectosParaEnviar(proyectos ?? [], compartiendo.recientes)}
+        claveFotos={`enviar:${arriba.id}`}
+        borrador={compartiendo}
+        alCerrar={volver}
+        alEnviar={(d, como, t, f) => void enviarCompartido(compartiendo, d, como, t, f)}
+      />
+    )
+  const envio = arriba?.tipo === 'enviado' ? arriba.envio : capas.length === 0 ? enviado : null
+  if (envio) {
+    const enLaCola = cola.find((e) => e.id === envio.id)
+    const comoVa: EstadoEnvio = !enLaCola
+      ? 'llego'
+      : enLaCola.problema
+        ? { problema: enLaCola.problema }
+        : sinPc !== null && !cargando
+          ? 'espera'
+          : 'enviando'
+    return (
+      <Enviado
+        envio={envio}
+        estado={comoVa}
+        alVer={() => {
+          const { destino } = envio
+          if (destino.proyecto) void abrirProyecto(destino.proyecto, 'ideas')
+          else abrirCapa({ tipo: 'generales', cual: destino.id })
+        }}
+        alListo={() => (arriba?.tipo === 'enviado' ? volver() : setEnviado(null))}
+        alElegirOtro={() => void elegirOtro(envio)}
+      />
+    )
+  }
+  // Lo recién enviado, marcado en el lugar que se abrió desde Enviado.
+  const origen = capas.at(-2)
+  const desde = origen?.tipo === 'enviado' ? origen.envio : capas.length === 1 ? enviado : null
+  const recien = desde ? (llegadas[desde.id] ?? null) : null
+  if (arriba?.tipo === 'generales') {
+    const esEnlace = arriba.cual === ENLACES
+    const todas = ideas[SUELTAS]
+    return (
+      <Ideas
+        opciones={[]}
+        lugar={SUELTAS}
+        ideas={
+          todas ? { ...todas, ideas: todas.ideas.filter((i) => (i.de === 'enlace') === esEnlace) } : null
+        }
+        cola={cola.filter(
+          (e) => e.tipo !== 'idea' || (leerAnotado(e.pedido.texto)?.tipo === 'enlace') === esEnlace,
+        )}
+        sinPc={sinPc}
+        cargando={cargando}
+        alElegir={() => {}}
+        alReintentar={reintentar}
+        alDescartar={(x) => void sacar(x)}
+        alAbrir={(i) => void abrirIdea(SUELTAS, i)}
+        proyecto={{ nombre: esEnlace ? 'Enlaces por revisar' : 'Ideas sueltas', alVolver: volver }}
+        recien={recien}
+      />
+    )
+  }
   /** Lo que se mira entero sobre el chat (T-322): el chat sigue puesto debajo. */
   const visorDelChat = (nombre: string) => {
     if (!mirando) return null
@@ -1808,6 +1946,7 @@ export function App() {
             alDescartar={(x) => void sacar(x)}
             alAbrir={(i) => void abrirIdea(id, i)}
             proyecto={{ nombre: fila.nombre, alVolver: volver }}
+            recien={recien}
           />
         )
       else if (seccion === 'diseno')

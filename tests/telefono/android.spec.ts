@@ -94,6 +94,8 @@ const enviar = (que: string) =>
     `su shell am start -a android.intent.action.SEND ${que} --grant-read-uri-permission -n ${PAQUETE}/.MainActivity`,
   )
 
+const eligiendo = () => pagina.getByRole('heading', { name: 'Enviar a…' })
+
 test.describe.configure({ mode: 'serial' })
 
 // Atrás falla a veces sin causa encontrada (T-350): queda qué se veía, si Android tomó el gesto (`Gesture […]` y su hora)
@@ -216,7 +218,7 @@ async function alInicio() {
   }
 }
 
-test('compartir una foto con Iridium desde otra app abre Anotar y llega a la PC', async () => {
+test('compartir una foto con Iridium desde otra app deja elegir a dónde va y llega a la PC', async () => {
   await alInicio()
   // Una foto del teléfono, prestada como la presta su galería.
   await captura('test-results/telefono-para-compartir.png')
@@ -228,12 +230,13 @@ test('compartir una foto con Iridium desde otra app abre Anotar y llega a la PC'
   )
   const foto = `content://media/external/images/media/${/_id=(\d+)/.exec(fila)?.[1]}`
   await enviar(`-t image/png -d ${foto} --eu android.intent.extra.STREAM ${foto}`)
-  await expect(pagina.getByRole('heading', { name: 'Anotar una idea' })).toBeVisible()
+  await expect(eligiendo()).toBeVisible()
   await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible({ timeout: 20_000 })
-  await pagina.getByLabel('La idea').fill('Como en el cuaderno')
-  await pagina.getByLabel('Dónde').selectOption({ label: 'Alfa' })
+  await pagina.getByLabel('Nota').fill('Como en el cuaderno')
+  await pagina.locator('.destino', { hasText: 'Alfa' }).click()
   await captura('test-results/telefono-compartir-foto.png')
-  await pagina.getByRole('button', { name: 'Guardar la idea' }).click()
+  await pagina.getByRole('button', { name: 'Enviar a Alfa' }).click()
+  await expect(pagina.getByRole('heading', { name: 'Enviado a Alfa' })).toBeVisible({ timeout: 20_000 })
   const docs = join(raiz, 'Alfa', 'docs')
   await expect
     .poll(() => readFile(join(docs, 'trabajo.md'), 'utf8').catch(() => ''), { timeout: 20_000 })
@@ -252,11 +255,11 @@ test('un archivo de Iridium o por su ruta no se lee aunque otra app lo pida', as
     await expect(pagina.getByText('Algo de lo que compartiste no se pudo abrir')).toBeVisible()
     await expect(pagina.getByRole('img', { name: 'Foto 1' })).toHaveCount(0)
     await gestoAtras()
-    await expect(pagina.getByRole('heading', { name: 'Anotar una idea' })).toHaveCount(0)
+    await expect(eligiendo()).toHaveCount(0)
   }
 })
 
-test('Iridium está en el menú Compartir, y con la app cerrada un enlace abre Anotar una sola vez', async () => {
+test('Iridium está en el menú Compartir, y con la app cerrada un enlace se ofrece una sola vez', async () => {
   const quienes = await adb(
     'shell',
     'cmd package query-activities --brief -a android.intent.action.SEND -t text/plain',
@@ -266,13 +269,14 @@ test('Iridium está en el menú Compartir, y con la app cerrada un enlace abre A
   await adb('shell', 'am', 'force-stop', PAQUETE)
   await enviar("-t text/plain --es android.intent.extra.TEXT 'https://ejemplo.org/guia'")
   ;({ telefono, pagina } = await conectar())
-  await expect(pagina.getByLabel('La idea')).toHaveValue('https://ejemplo.org/guia', { timeout: 20_000 })
-  await expect(pagina.getByLabel('Dónde').locator('option:checked')).toHaveText('Alfa')
+  await expect(pagina.locator('.traes')).toContainText('https://ejemplo.org/guia', { timeout: 20_000 })
+  await pagina.locator('.destino', { hasText: 'Enlaces por revisar' }).click()
   await captura('test-results/telefono-compartir-enlace.png')
-  await pagina.getByRole('button', { name: 'Guardar la idea' }).click()
-  // Anotar ya dice «para revisar» antes de guardar: sin esperar a que se cierre, Atrás la cerraba a ella y no dejaba la app.
-  await expect(pagina.getByRole('heading', { name: 'Anotar una idea' })).toHaveCount(0, { timeout: 20_000 })
-  await expect(pagina.getByText('para revisar')).toBeVisible({ timeout: 20_000 })
+  await pagina.getByRole('button', { name: 'Enviar a Enlaces por revisar' }).click()
+  await expect(pagina.getByRole('heading', { name: 'Enviado a Enlaces por revisar' })).toBeVisible({
+    timeout: 20_000,
+  })
+  await captura('test-results/telefono-compartir-enviado.png')
   // Atrás deja la app. Si Android la saca de la memoria, al abrirla de nuevo no vuelve a ofrecer lo mismo, y otra cosa
   // compartida sí llega.
   await gestoAtras()
@@ -294,9 +298,9 @@ test('Iridium está en el menú Compartir, y con la app cerrada un enlace abre A
   ;({ telefono, pagina } = await conectar())
   await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible({ timeout: 20_000 })
   await pagina.waitForTimeout(1500)
-  await expect(pagina.getByRole('heading', { name: 'Anotar una idea' })).toHaveCount(0)
+  await expect(eligiendo()).toHaveCount(0)
   await enviar("-t text/plain --es android.intent.extra.TEXT 'https://ejemplo.org/guia'")
-  await expect(pagina.getByLabel('La idea')).toHaveValue('https://ejemplo.org/guia')
+  await expect(pagina.locator('.traes')).toContainText('https://ejemplo.org/guia')
 })
 
 test('una foto de la cámara llega a la PC con la respuesta', async () => {

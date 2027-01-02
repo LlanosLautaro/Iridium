@@ -1,7 +1,7 @@
 package ar.iridium.movil;
 
 // Compartir con Iridium desde otra app (frente Android, AN-I17, T-9): Android abre Iridium con un texto, un enlace o
-// fotos, y la página abre Anotar con eso puesto. Acá se lee lo que mandó la otra app y se avisa con el evento
+// fotos, y la página abre Enviar a… con eso (T-479). Acá se lee lo que mandó la otra app y se avisa con el evento
 // `recibido`, que espera si la página todavía no escucha. Las fotos se copian de a una cuando la página las pide
 // (`leer`), a la memoria temporal de la app, y se borran apenas las leyó (`soltar`).
 // Lo que llega es de afuera: solo se leen fotos que la otra app presta (`content://`), nunca un archivo por su ruta ni
@@ -11,7 +11,6 @@ import android.content.ContentResolver;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Parcelable;
-import android.widget.Toast;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -164,14 +163,6 @@ public class CompartirPlugin extends Plugin {
             destino.delete();
             call.reject("No se pudo leer la foto", "no-se-puede", e);
         }
-    }
-
-    /** Dice en un cartel de Android que quedó anotado: { texto }. Se ve también si ya volviste a la otra app. */
-    @PluginMethod
-    public void avisar(PluginCall call) {
-        String texto = call.getString("texto", "");
-        getActivity().runOnUiThread(() -> Toast.makeText(getContext(), texto, Toast.LENGTH_LONG).show());
-        call.resolve();
     }
 
     /** La página ya la leyó: { clave }. */

@@ -106,6 +106,8 @@ export interface ProyectoCelular {
   espera?: true
   /** Es el chat general (la carpeta Ideas), no un proyecto: solo tiene su conversación, sin Continuar (T-320). */
   general?: true
+  /** No sigue el framework: no recibe ideas ni enlaces (T-479). Una PC de antes no lo manda. */
+  sinIdeas?: true
 }
 
 /**

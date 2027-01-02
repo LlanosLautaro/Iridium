@@ -101,7 +101,8 @@ export interface IdeaDecidida {
   idea: IdeaEntera
 }
 
-export type ResultadoCola = { ideas: IdeaDecidida[] } & (
+/** `llegadas`: el código que le dio la PC a cada idea nueva, por el identificador de su envío (T-479). */
+export type ResultadoCola = { ideas: IdeaDecidida[]; llegadas: Record<string, string> } & (
   | { tipo: 'vacia' }
   | { tipo: 'sin-pc'; quedan: number }
   | { tipo: 'enviada' }
@@ -115,9 +116,10 @@ export const enviarCola = (v: Vinculo) =>
   enTurno(async (): Promise<ResultadoCola> => {
     const c = await leerCola()
     const pendientes = c.filter((x) => !x.problema)
-    if (pendientes.length === 0) return { tipo: 'vacia', ideas: [] }
+    if (pendientes.length === 0) return { tipo: 'vacia', ideas: [], llegadas: {} }
     let queda = [...c]
     const ideas: IdeaDecidida[] = []
+    const llegadas: Record<string, string> = {}
     try {
       for (const e of pendientes) {
         // El porqué de un rechazo que la PC no aceptó ya salió de la cola.
@@ -133,7 +135,11 @@ export const enviarCola = (v: Vinculo) =>
             problema = porQueNo(r)
             if (r.tipo === 'no' && r.motivo === 'sin-contar')
               queda = queda.map((y) => (y.id === e.id ? { ...e, sinContar: true } : y))
-          } else problema = porQueNo(await enviarIdea(v, e.pedido))
+          } else {
+            const r = await enviarIdea(v, e.pedido)
+            if (r.tipo === 'anotada') llegadas[e.id] = r.codigo
+            problema = porQueNo(r)
+          }
         } catch (x) {
           if (x instanceof Rechazado) {
             problema = 'La PC no lo aceptó: quizá es de una versión vieja de la app.'
@@ -143,11 +149,11 @@ export const enviarCola = (v: Vinculo) =>
         queda = problema ? conProblema(queda, e.id, problema) : queda.filter((y) => y.id !== e.id)
         await escribir(queda)
       }
-      return { tipo: 'enviada', ideas }
+      return { tipo: 'enviada', ideas, llegadas }
     } catch (x) {
       if (x instanceof SinPc)
-        return { tipo: 'sin-pc', quedan: queda.filter((y) => !y.problema).length, ideas }
+        return { tipo: 'sin-pc', quedan: queda.filter((y) => !y.problema).length, ideas, llegadas }
       if (x instanceof NoEmparejado) throw x
-      return { tipo: 'sin-pc', quedan: queda.filter((y) => !y.problema).length, ideas }
+      return { tipo: 'sin-pc', quedan: queda.filter((y) => !y.problema).length, ideas, llegadas }
     }
   })
