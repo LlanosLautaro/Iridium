@@ -2693,7 +2693,8 @@ export function soltar(
   const abierto = vivos(d, q)[0]
   if (abierto) return no(`Sigue abierto «${abierto.orden}»: ciérralo antes de soltar`)
   const n = structuredClone(d)
-  n.turnos = n.turnos.filter((t) => !esDe(t, q) || !suyos.some((x) => x.que === t.que))
+  // La orden que vuelve a la fila no se queda con el turno de las pruebas que ya tenía: nadie más podría usarlo.
+  n.turnos = n.turnos.filter((t) => !esDe(t, q) || !(vuelve || suyos.some((x) => x.que === t.que)))
   // Si además esperaba el motor para seguir en la carpeta, ya no lo espera.
   const e = n.encargos.find((x) => x.id === q.encargo)
   if (vuelve && e?.pide?.orden)
