@@ -510,8 +510,3 @@
   height: 100%;
   background: var(--texto-2);
 }
-@media (prefers-reduced-motion: reduce) {
-  .tu-panel {
-    animation: none;
-  }
-}
