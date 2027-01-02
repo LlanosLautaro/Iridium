@@ -1433,37 +1433,51 @@ export const pedidos = (d: DatosEncargos): EnFila[] => ordenados(d, porLlegada(d
 /**
  * Los mismos, en el orden en que les va a tocar (E-213): al recibir uno su turno, los que quedan se vuelven a acomodar, y
  * uno del proyecto puede quedar antes que la corrida del chat que se veía primero. Es el orden que se muestra.
+ *
+ * El detenido y, mirando la fila de `que`, el que espera otra cosa no reciben nada, pero guardan su lugar y siguen
+ * contando al acomodar: se ven donde están y no corren a los demás.
  */
-export function filaComoSeDa(d: DatosEncargos): EnFila[] {
+export function filaComoSeDa(d: DatosEncargos, que?: Recurso): EnFila[] {
+  const noRecibe = ({ quien, pedido }: EnFila): boolean => {
+    const e = d.encargos.find((x) => x.id === quien.encargo)
+    if (e && (parado(d, e) || e.estado === 'frenado')) return true
+    if (!que) return false
+    if (!pedido.turnos.includes(que)) return true
+    const tiene = turnosDe(d, quien).map((t) => t.que)
+    return pedido.turnos.some(
+      (r) => r !== que && !tiene.includes(r) && quienLoOcupa(d.turnos, r, quien.proyecto) !== undefined,
+    )
+  }
   let quedan = porLlegada(d)
   const fila: EnFila[] = []
-  while (quedan.length) {
-    const sigue = ordenados(d, quedan)[0] as EnFila
-    fila.push(sigue)
-    quedan = quedan.filter((x) => x !== sigue)
+  for (;;) {
+    const orden = ordenados(d, quedan)
+    const sigue = orden.findIndex((x) => !noRecibe(x))
+    const hasta = sigue < 0 ? orden : orden.slice(0, sigue + 1)
+    fila.push(...hasta.filter((x) => !fila.includes(x)))
+    if (sigue < 0) return fila
+    quedan = quedan.filter((x) => x !== orden[sigue])
   }
-  return fila
 }
 
 /** Su lugar en la fila y de qué turno, contando en la del motor los de otros proyectos; null si no espera ninguno. */
 export function lugarEnLaFila(d: DatosEncargos, e: Encargo): { lugar: number; que: Recurso } | null {
   const tiene = (q: Quien, r: Recurso) => turnosDe(d, q).some((t) => t.que === r)
-  const fila = filaComoSeDa(d)
-  const yo = fila.findIndex((x) => x.quien.encargo === e.id)
-  if (!e.pide || yo < 0) return null
+  if (!e.pide) return null
   const lugares = e.pide.turnos
     .filter((r) => !tiene(quienEs(e), r))
-    .map((que) => ({
-      que,
-      lugar:
-        1 +
-        fila
-          .slice(0, yo)
-          .filter(
-            ({ quien, pedido }) =>
-              pedido.turnos.includes(que) && !tiene(quien, que) && deSuFila(que, quien.proyecto, e.proyecto),
-          ).length,
-    }))
+    .map((que) => {
+      const fila = filaComoSeDa(d, que)
+      const antes = fila.slice(
+        0,
+        fila.findIndex((x) => x.quien.encargo === e.id),
+      )
+      const cuentan = antes.filter(
+        ({ quien, pedido }) =>
+          pedido.turnos.includes(que) && !tiene(quien, que) && deSuFila(que, quien.proyecto, e.proyecto),
+      )
+      return { que, lugar: 1 + cuentan.length }
+    })
   return lugares.sort((a, b) => b.lugar - a.lugar)[0] ?? null
 }
 

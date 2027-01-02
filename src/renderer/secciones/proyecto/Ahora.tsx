@@ -379,7 +379,7 @@ function FilaAMano({ x, f, minuto }: { x: AMano; f: Frentes; minuto: number }) {
           {x.frente ? <DeFrente carpeta={x.frente} f={f} /> : 'Una copia en paralelo'}
         </span>
         <span className="detalle">
-          abierto a mano, sin encargo
+          {x.cerrado ? 'su encargo ya terminó; su IA sigue encendida' : 'abierto a mano, sin encargo'}
           {x.estado.e === 'programa' && ` · ${enMinuscula(detalleDePrograma(x.estado, minuto))}`}
         </span>
         {x.estado.e === 'programa' && <Avance p={x.estado} />}
@@ -412,7 +412,7 @@ function Detenida({ x, conducir }: { x: DetenidaVista; conducir: Conducir }) {
         <span>
           {deVersion
             ? 'Vale para todos los proyectos, y después sigue sola. Si la sueltas, la versión queda para más tarde.'
-            : 'Nadie empieza ni recibe un turno hasta que se suelte. Todos conservan su lugar.'}
+            : 'Ningún encargo empieza ni recibe un turno hasta que se suelte, y todos conservan su lugar. Las pruebas que pida la IA del proyecto sí corren.'}
         </span>
         <div className="acciones-recuadro">
           <button

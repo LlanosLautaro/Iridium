@@ -347,8 +347,8 @@ function filasDe(a: AhoraEncargos, suyos: readonly { e: EncargoVisto; estado: En
   })
 }
 
-/** Una IA de un frente abierto a mano, sin encargo (E-213). */
-export type AMano = IaEnMarcha<Extract<EstadoIA, { e: 'trabaja' }> | Programa>
+/** Una IA sin encargo abierto (E-213): de un frente abierto a mano, o `cerrado`, la de un encargo que ya terminó. */
+export type AMano = IaEnMarcha<Extract<EstadoIA, { e: 'trabaja' }> | Programa> & { cerrado?: true }
 
 /**
  * Las encendidas o con un programa suyo que ningún encargo de «Ahora» muestra. Al arrancar un encargo su IA se ve antes
@@ -369,7 +369,15 @@ export function abiertasAMano(
         (e.copia !== undefined && claveChat(e.copia) === claveChat(x.ruta)) ||
         (copia?.deEncargo && e.frente === copia.frente),
     )
-    return copia && !suyo ? [{ ...x, estado: x.estado, frente: copia.frente }] : []
+    if (!copia || suyo) return []
+    return [
+      {
+        ...x,
+        estado: x.estado,
+        frente: copia.frente,
+        ...(copia.deEncargo ? { cerrado: true as const } : {}),
+      },
+    ]
   })
 }
 

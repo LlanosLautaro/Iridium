@@ -34,6 +34,7 @@ import {
   mismoProyecto,
   motorQueLoFrena,
   ordenDeLaCola,
+  parado,
   paraRetomar,
   pedidoDe,
   porEmpezar,
@@ -273,13 +274,14 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
   const suyos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
   const ids = new Set(abiertos.map((e) => e.id))
   // El motor de otro proyecto solo importa si alguien de este lo espera.
-  const fila = filaComoSeDa(d).filter(
-    ({ quien }) => mismoProyecto(quien.proyecto, proyecto) && (!idDeEncargo(quien) || ids.has(quien.encargo)),
-  )
   const vienen = ({ que, encargo, corta }: Turno) =>
-    fila
+    filaComoSeDa(d, que)
+      .filter(
+        ({ quien }) =>
+          mismoProyecto(quien.proyecto, proyecto) && (!idDeEncargo(quien) || ids.has(quien.encargo)),
+      )
       .filter(({ quien, pedido }) => pedido.turnos.includes(que) && quien.encargo !== encargo)
-      .filter(({ quien }) => !d.encargos.some((e) => e.id === quien.encargo && e.detenido))
+      .filter(({ quien }) => !d.encargos.some((e) => e.id === quien.encargo && parado(d, e)))
       // Detrás de una corta solo va otra corta.
       .filter(({ pedido }) => !corta || (!pedido.sola && sueleSerCorta(d, proyecto, pedido.orden ?? '')))
   return suyos.flatMap((t): TurnoVisto[] => {
@@ -438,13 +440,13 @@ interface EnEspera {
   faltan: Recurso[]
 }
 
-/** Los que no pueden recibirlo no ocupan lugar: con la cola frenada, detenidos o sin poder entregar. */
-function laFila(d: DatosEncargos, s: Situacion): EnEspera[] {
+/** La de un turno. Los que no pueden recibirlo no ocupan lugar: con la cola frenada, detenidos por ti o sin poder entregar. */
+function laFila(d: DatosEncargos, s: Situacion, que: Recurso): EnEspera[] {
   const faltan = (q: Quien, turnos: readonly Recurso[]) => {
     const tiene = turnosDe(d, q).map((t) => t.que)
     return turnos.filter((r) => !tiene.includes(r))
   }
-  return filaComoSeDa(d).flatMap(({ quien, pedido }): EnEspera[] => {
+  return filaComoSeDa(d, que).flatMap(({ quien, pedido }): EnEspera[] => {
     const e = d.encargos.find((x) => x.id === quien.encargo) ?? null
     if (e && (estaFrenada(d, e.proyecto) || necesitaAlUsuario(e) || sinEntregar(d, e, s))) return []
     return [{ quien, e, faltan: faltan(quien, pedido.turnos) }]
@@ -487,9 +489,8 @@ function porqueEnFila(d: DatosEncargos, x: EnEspera, que: Recurso, s: Situacion)
 
 /** Cada fila que espera alguien de este proyecto, entera: con los de otros y con lo que pidió su chat (E-213). */
 function verFilas(d: DatosEncargos, proyecto: string, s: Situacion): AhoraEncargos['filas'] {
-  const fila = laFila(d, s)
   const de = (que: Recurso): PuestoVisto[] => {
-    const puestos = cuentanEn(d, que, proyecto, fila).map((x, i): PuestoVisto => {
+    const puestos = cuentanEn(d, que, proyecto, laFila(d, s, que)).map((x, i): PuestoVisto => {
       const desde = pedidoDe(d, x.quien)?.desde ?? 0
       if (!mismoProyecto(x.quien.proyecto, proyecto)) return { lugar: i + 1, quien: 'otro', desde }
       const suya = suFila(d, x)
@@ -520,7 +521,7 @@ function esperanTurno(
   d: DatosEncargos,
   proyecto: string,
   s: Situacion,
-  fila: readonly EnEspera[],
+  filas: Record<Recurso, EnEspera[]>,
 ): TurnoEsperado[] {
   if (estaFrenada(d, proyecto)) return []
   const frenados = abiertosDe(d, proyecto).flatMap((e): TurnoEsperado[] =>
@@ -537,11 +538,12 @@ function esperanTurno(
         ]
       : [],
   )
-  const enFila = fila.flatMap((x, i): TurnoEsperado[] => {
+  const todos = (['pruebas', 'motor', 'carpeta'] as const).flatMap((que) =>
+    filas[que].map((x, i) => ({ x, i, que, fila: filas[que] })),
+  )
+  const enFila = todos.flatMap(({ x, i, que, fila }): TurnoEsperado[] => {
     const copia = x.e ? x.e.copia : proyecto
-    if (!mismoProyecto(x.quien.proyecto, proyecto) || !copia) return []
-    const que = suFila(d, x)
-    if (!que) return []
+    if (!mismoProyecto(x.quien.proyecto, proyecto) || !copia || suFila(d, x) !== que) return []
     const espera = (x.e && queEspera(d, x.e.id, s)) ?? SIGUE_YA
     const porque = x.e && porqueEnFila(d, x, que, s)
     return [
@@ -567,10 +569,14 @@ export function resumir(
   s: Situacion,
   ahora: number,
 ): ResumenEncargos[] {
-  const fila = laFila(d, s)
+  const filas = {
+    pruebas: laFila(d, s, 'pruebas'),
+    motor: laFila(d, s, 'motor'),
+    carpeta: laFila(d, s, 'carpeta'),
+  }
   return proyectos.flatMap((proyecto) => {
     const v = verAhora(d, proyecto, s, ahora)
-    const turnos = esperanTurno(d, proyecto, s, fila)
+    const turnos = esperanTurno(d, proyecto, s, filas)
     const r = {
       proyecto,
       trabajando: v.trabajando.length,

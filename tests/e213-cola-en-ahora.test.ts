@@ -183,6 +183,54 @@ describe('cambiar el lugar de uno', () => {
     expect(corrieron).toEqual(seVe)
   })
 
+  /** Lo que se ve en la fila de las pruebas, y a quién se las da el reparto cuando quedan libres, hasta `cuantos`. */
+  const comparar = (inicio: DatosEncargos, cuantos: number) => {
+    const seVe = ver(inicio).filas.pruebas.map((p) => p.id ?? CORRIDA)
+    const corrieron: string[] = []
+    let d = inicio
+    while (corrieron.length < cuantos) {
+      const libre = {
+        ...d,
+        turnos: d.turnos.filter((t) => t.que !== 'pruebas'),
+        programas: d.programas.filter((p) => p.turno !== 'pruebas'),
+      }
+      const paso = queToca(libre, situacion()).find((p) => p.que === 'lanzar')
+      if (paso?.que !== 'lanzar') throw new Error('no se lanzó nada')
+      corrieron.push(paso.quien.encargo)
+      d = corre(libre, paso.quien.encargo)
+      // Lo que pidió el chat sale de la fila al lanzarse.
+      if (paso.quien.encargo === CORRIDA) d = { ...d, pedidosChat: [] }
+    }
+    return { seVe, corrieron }
+  }
+  const conCorrida = (d: DatosEncargos, minuto: number) =>
+    bien(pedir(d, { proyecto: ALFA, encargo: CORRIDA }, ['pruebas'], T + minuto * MIN, 'todo.bat'))
+
+  it('con el primero detenido, los de atrás se ven en el orden en que corren', () => {
+    let d = corre(enFila(cola('a', 'b', 'c'), 'E-1', 0), 'E-1')
+    d = enFila(conCorrida(enFila(d, 'E-2', 1), 2), 'E-3', 3)
+    d = mover(d, 'E-3', 'antes', 'E-2')
+    d = bien(detenerCola(d, ALFA, ['E-3'], 'falta un dato', T))
+    expect(comparar(d, 2)).toEqual({ seVe: ['E-3', CORRIDA, 'E-2'], corrieron: [CORRIDA, 'E-2'] })
+    expect(ver(d).turnos.map((t) => t.sigueChat)).toEqual([true])
+  })
+
+  it('uno puesto primero que espera el motor no cambia lo que se ve en la fila de las pruebas', () => {
+    let d = corre(enFila(cola('a', 'b', 'c', 'm'), 'E-1', 0), 'E-1')
+    d = corre(enFila(d, 'E-4', 0, ['motor']), 'E-4', 'motor')
+    d = enFila(conCorrida(enFila(d, 'E-2', 1), 2), 'E-3', 3, ['motor'])
+    d = mover(d, 'E-3', 'antes', 'E-2')
+    expect(comparar(d, 2)).toEqual({ seVe: [CORRIDA, 'E-2'], corrieron: [CORRIDA, 'E-2'] })
+  })
+
+  it('con la cola entera detenida, Turnos nombra lo único que sigue: la corrida del chat', () => {
+    let d = corre(enFila(cola('a', 'b'), 'E-1', 0), 'E-1')
+    d = conCorrida(enFila(d, 'E-2', 1), 2)
+    d = bien(detenerCola(d, ALFA, [], 'cambia el plan', T))
+    expect(ver(d).turnos.map((t) => [t.sigue, t.sigueChat])).toEqual([[null, true]])
+    expect(comparar(d, 1)).toEqual({ seVe: ['E-2', CORRIDA], corrieron: [CORRIDA] })
+  })
+
   it('solo nombra los que hacen falta: los demás siguen por orden de llegada', () => {
     const d = mover(cola('a', 'b', 'c', 'd'), 'E-2', 'antes', 'E-1')
     expect(d.encargos.map((e) => e.prioridad)).toEqual([undefined, 1, undefined, undefined])
@@ -377,8 +425,11 @@ describe('un frente abierto a mano, sin encargo', () => {
     expect(mano(ficha(suya, { estado: 'terminada' }))).toEqual([])
     // E-2 arranca: su IA ya se ve y el encargo todavía no dice cuál es su copia.
     expect(mano(ficha('D:\\E-2'))).toEqual([])
-    // Le escribiste a uno cuyo encargo ya cerró.
+    // Su encargo ya cerró y la IA sigue respondiendo, o le escribiste después: se ve, sin decir que lo abriste tú.
     expect(mano(ficha('D:\\vieja'))).toEqual([['D:\\vieja', 'trabaja']])
+    const [vieja] = abiertasAMano(a, iasEnMarcha([ficha('D:\\vieja')], []), ALFA, copias)
+    const [abierta] = abiertasAMano(a, iasEnMarcha([ficha(suya, { frente: 'mapa' })], []), ALFA, copias)
+    expect([vieja?.cerrado, abierta?.cerrado]).toEqual([true, undefined])
     expect(mano(ficha(suya, { estado: 'terminada', fondo: ['Pruebas'] }))).toEqual([[suya, 'programa']])
   })
 })
