@@ -275,8 +275,12 @@ Criterios, escritos antes de diseñar:
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Preguntas abiertas
-Ninguna.
+- **Q-610 — Reiniciar Iridium para poder cerrar el encargo E-183**
+  Tipo: tarea · frena · Frente: Preguntas
+  Contexto: PR-I10 (cada cosa junto a su casilla) está terminada y probada, pero Iridium no contesta cuando pido la carpeta ni cuando cierro el encargo, y por eso no llega al proyecto. No encontré la causa; reiniciar es lo primero para probar. El trabajo está guardado en git en la copia y no se pierde.
+  - [ ] Cuando no haya pruebas corriendo, cierra Iridium y vuelve a abrirlo: el encargo E-183 sigue en Frentes › Ahora
+  - [ ] Escríbele «sigue» a la conversación del encargo E-183: el encargo se cierra y PR-I10 queda en el proyecto
 
 ## Próximo paso
-Construir PR-I11 (T-401: sonido y video en la tarjeta y en grande) o PR-I13 (la página aislada de una pieza), que no dependen una de la otra; PR-I10 está hecha. Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
+Construir PR-I11 (T-401: sonido y video en la tarjeta y en grande) o PR-I13 (la página aislada de una pieza), que no dependen una de la otra; PR-I10 está hecha; si E-183 sigue abierto, primero cerrarlo con `encargo_cerrar` (Q-610). Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
 **Leer antes:** este archivo; `definicion-piezas.md`; `diseno-tecnico-piezas.md`; `src/main/core/muestra.ts` y `src/main/app/lo-que-se-muestra.ts` (qué se muestra y dónde: una clase nueva de cosa se suma en `cosaDe`), `src/renderer/secciones/pendientes/Junto.tsx` y `movil/src/pantallas/Lugar.tsx` (cómo se muestra).
