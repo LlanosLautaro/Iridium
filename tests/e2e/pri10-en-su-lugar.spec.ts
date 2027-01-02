@@ -225,6 +225,10 @@ test('una de antes, sin la línea: lo que cita, todo arriba, como siempre', asyn
   await expect(q5.locator('.con-suyo .suyo')).toHaveCount(0)
   await expect(q5.locator('.citado-q img')).toHaveCount(2)
   await expect(q5.locator('.scripts-q').getByRole('button', { name: 'Cerrar todo' })).toBeVisible()
+  // Su contexto sigue plegado.
+  await expect(q5.locator('.contexto')).toHaveCount(1)
+  await expect(q5.locator('.detalles.cerrados')).toHaveCount(1)
+  await expect(q5.getByRole('button', { name: /^Mostrar detalles/ })).toBeVisible()
   await q5.screenshot({ path: 'test-results/pri10-de-antes.png' })
 })
 

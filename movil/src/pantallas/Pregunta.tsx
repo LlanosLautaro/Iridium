@@ -318,9 +318,9 @@ export function Pregunta({
   const decision = q.opciones.length > 0 && !esPrueba
   const [renglones, setRenglones] = useState<number | null>(null)
   // Una de antes, sin `Muestra:`, sigue con su contexto plegado (D-491).
-  const deAntes = !q.lugares
-  const plegable = decision || deAntes
-  const contextoCorto = decision && !deAntes && renglones !== null && renglones <= RENGLONES_DECISION
+  const sinLista = !q.lugares
+  const plegable = decision || sinLista
+  const contextoCorto = decision && !sinLista && renglones !== null && renglones <= RENGLONES_DECISION
   const con = {
     imagenes,
     hayPc: sinPc === null,
@@ -368,7 +368,7 @@ export function Pregunta({
           )}
           {q.seDecide && <LoQueSeDecide s={q.seDecide} />}
           {q.contexto && !plegable && <Instrucciones texto={q.contexto} />}
-          {q.contexto && plegable && (deAntes || renglones !== null) && !contextoCorto && (
+          {q.contexto && plegable && (sinLista || renglones !== null) && !contextoCorto && (
             <button
               type="button"
               className="boton sin-fondo chico detalles"
