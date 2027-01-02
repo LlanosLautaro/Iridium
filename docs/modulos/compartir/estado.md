@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (con el hito 9, `09-lanzamiento.md`; portón aprobado en Q-111) | este archivo |
 
 ## En qué estamos ahora
+2027-01-01, T-473 hecho: actualizar con Iridium cerrado ya no vuelve a crear su acceso directo en el escritorio; en una instalación de cero se sigue creando. La novedad del framework se lo pide a los proyectos con Tauri. Vale desde el próximo armado.
+
 2026-12-31, T-412 hecho: el repaso de lo privado ya no toma palabras comunes por nombres de proyectos (D-466) e Iridium avisa si una versión no pudo salir. Ya salen de verdad: la primera fue la 1.20.126 y el 2027-01-01 GitHub ofrece la 1.20.270 como última. Se comprueba en las versiones del repo en GitHub, con `noSalio: null` en `release/publicar-resultado.json` o con «Listo:» al final de `release/publicar.log`.
 
 La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (Q-111, 2026-11-02): el módulo está en uso y sigue con la operación del proyecto (hito 10). Con Q-103, la versión de Iridium pasó a su propia sección, Ajustes › Acerca de, al final.
@@ -42,7 +44,7 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 - [x] La lista de cambios de cada versión (T-38, D-192)
 - [x] Tu Iridium instalado como el de la otra PC (CO-I11, D-198; Q-306)
 - [x] Que las versiones vuelvan a salir a GitHub, y que avise si una no pudo (T-412)
-- [ ] Que actualizar Iridium no vuelva a crear su acceso directo, y avisar a los proyectos con Tauri (T-473, chico, sola)
+- [x] Que actualizar Iridium no vuelva a crear su acceso directo, y avisar a los proyectos con Tauri (T-473)
 - [x] Ver que tu otra PC se actualice sola (Q-606)
 - [ ] Que tocar Esperar no traiga otra vez el cartel de reiniciar (T-478, chico, sola)
 
@@ -73,6 +75,11 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 3. Con un instalador de verdad: si el acceso se guardó en una carpeta del escritorio, actualizar con Iridium cerrado pone la versión nueva, no lo vuelve a crear suelto y deja el guardado como estaba.
 4. Los otros caminos que ponen una versión sobre otra (cerrar Iridium, «Actualizar», el reintento de la ventanita, la otra PC) también le dicen al instalador que es una actualización.
 5. La novedad del framework para Tauri le toca a un proyecto con `tauri.conf.json` (en la raíz o en sus variantes de carpeta) y no a uno sin Tauri, y se entiende qué hay que hacer sin leer otra cosa que la receta que cita.
+
+**Hecho:** `tools/actualizar.ps1` le pasa `--updated` al instalador si Iridium ya está instalado. Era el único camino sin él: al cerrar, con «Actualizar» y en la otra PC lo pasa electron-updater, y el reintento de la ventanita ya lo llevaba; `cambiar-version.ps1` mueve carpetas, no instala. La novedad alcanza a seis lugares de `tauri.conf.json`; en otra carpeta no llega (`Solo si:` no admite comodines).
+**Queda así:** abrir a mano el instalador sobre una versión ya puesta vuelve a crear el acceso.
+**Probado:** un evaluador aparte (`docs/evidencia/T-473.md`); `tests/t473-acceso-directo.test.ts`, que falla sin el arreglo; `tools/probar-acceso-directo.ts`, con instaladores de verdad y un escritorio de prueba: con `/S` solo el acceso vuelve, con `--updated` no.
+**No anduvo:** correr ese ensayo desde la copia de un frente (rutas de más de 260 letras): va con `correr` y `carpeta: true`.
 
 ### T-412 — Las versiones vuelven a salir a GitHub (E-173, 2026-12-31)
 **Criterios de aceptación** (escritos antes de construir):

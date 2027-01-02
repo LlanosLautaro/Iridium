@@ -2572,7 +2572,8 @@ Qué tendría que cambiar:
 Detener la cola no alcanza: vale para un solo proyecto, lo tiene que pedir por chat y no le avisa a él.
 
 ## T-473 — Actualizar Iridium no recrea su acceso directo
-Estado: en curso · Idea: pedido · Frente: Compartir · Fecha: 2027-01-01
+Estado: hecho · Idea: pedido · Frente: Compartir · Fecha: 2027-01-01
+Hecho el 2027-01-01: si guardas el acceso de Iridium en una carpeta o lo borras, actualizar ya no lo vuelve a poner suelto en el escritorio. Los proyectos con Tauri reciben una novedad para hacer lo mismo.
 Evaluada el 2027-01-01: chico, del frente Compartir, y puede ir sola. Mirado en el instalador: con Iridium ya puesto y sin su acceso en el escritorio, lo vuelve a crear salvo que se le diga que es una actualización. La novedad para los proyectos con Tauri va incluida: la falla ya les pasa a tres apps.
 Recomendación: aprobar — es un arreglo chico y tu escritorio queda como lo ordenaste.
 Si el usuario guarda el acceso de Iridium en una carpeta del escritorio, puede volver a aparecer suelto cuando la versión nueva se instala con Iridium cerrado. Visto en el código, todavía no ocurrido: `tools/actualizar.ps1` corre el instalador con `/S` sin `--updated`, y `electron-builder.yml` tiene `createDesktopShortcut: always`, que lo recrea si falta. Tendría que pasar `--updated` cuando Iridium ya está instalado. Además, la receta «La app de escritorio se pone al día sola» no cubría Tauri: a tres apps les reaparece el acceso en cada actualización porque falta `/UPDATE`. La receta ya se corrigió; falta decidir si va una novedad del framework para los proyectos con Tauri.
