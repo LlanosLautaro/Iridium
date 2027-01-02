@@ -1,10 +1,10 @@
-// Cada cosa en su lugar, en el celular (T-401, PR-I10; maqueta `movil-pregunta-piezas`): las imágenes y las maquetas que
-// nombra una casilla, una opción o toda la pregunta, a todo el ancho y con su nombre; un script, por su nombre, porque se
+// Cada cosa en su lugar, en el celular (T-401, D-491; maqueta `movil-pregunta-piezas`): las imágenes y las maquetas que
+// la IA puso en una casilla, una opción o toda la pregunta, a todo el ancho y con su nombre; un script, por su nombre, porque se
 // corre en la PC; y cómo se prueba, a la vista. Tocar una imagen la abre en grande y no marca nada.
-import type { LugarCelular, SitioCelular } from '@iridium/src/compartido/celular'
+import type { LugarCelular, SeDecideCelular, SitioCelular } from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { RENGLONES_INSTRUCCIONES, useRenglones } from '@iridium/src/renderer/ui/renglones'
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { ImagenMaqueta } from './Diseno'
 
 /** Cómo se le pide a la PC una maqueta de un lugar: por su ruta, como lo que nombra el chat, que llega más nítida. */
@@ -109,17 +109,23 @@ export function Sitio({ s }: { s: SitioCelular }) {
   )
 }
 
-/** Lo de una casilla, una opción o toda la pregunta; nada si no nombra nada. */
+/** Lo de una casilla, una opción o toda la pregunta; nada si no tiene nada. */
 export function Lugar({
   l,
   sitios,
   con,
+  seccion,
 }: {
   l: LugarCelular | undefined
+  /** Cómo se muestra un documento o una sección, entero. */
+  seccion: (s: SeDecideCelular, i: number) => ReactNode
   sitios: readonly SitioCelular[]
   con: ConImagenes
 }) {
-  if (!l || l.maquetas.length + l.capturas.length + l.sitios.length + l.scripts.length === 0) return null
+  if (!l) return null
+  const { secciones = [], faltan = [] } = l
+  if ([l.maquetas, l.capturas, l.sitios, l.scripts, secciones, faltan].every((x) => x.length === 0))
+    return null
   return (
     <div className="suyo">
       {l.maquetas.map((m) => (
@@ -152,6 +158,19 @@ export function Lugar({
             <span>Esto se hace en la PC</span>
           </div>
         </div>
+      ))}
+      {secciones.map(seccion)}
+      {faltan.map((f) => (
+        <figure key={f.cita} className="cosa-pz">
+          <div className="mini-pz falta">
+            <Icono nombre="error" />
+            No se encontró.
+          </div>
+          <figcaption className="nombre-pz">
+            {f.nombre && `${f.nombre} · `}
+            <code>{f.cita}</code>
+          </figcaption>
+        </figure>
       ))}
     </div>
   )

@@ -2,40 +2,16 @@
 // en `docs/respuestas/Q-n.md` y guardar a medias. Los documentos de cada proyecto quedan en memoria (lectores del
 // Gestor, D-026): en cada pedido solo se releen los que cambiaron en el disco.
 
-import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { esCaptura } from '../../compartido/captura-juego'
 import type { ImagenPegada } from '../../compartido/notas'
 import type {
-  CitadoAVista,
-  CitaVista,
-  LoJunto,
   PedidoResponder,
   PendientesProyecto,
   PendienteVista,
   ResultadoResponder,
-  SeDecideVista,
 } from '../../compartido/puente'
 import { type Borrador, borradorVacio, PROVISIONAL, tieneAlgo } from '../../compartido/respuestas'
-import { tipoDeFicha } from '../../compartido/tipos-proyecto'
-import type { ContenidoDocumento, ScriptVista } from '../../compartido/visor'
-import { citasDePlugin, sinCitasDePlugin } from '../core/cita-plugin'
-import {
-  capturasCitadas,
-  dibujoDe,
-  loQueSeDecide,
-  maquetasCitadas,
-  nombreDeMaqueta,
-  recortarParaVer,
-  sitioDe,
-  sitiosCitados,
-  TOPE_CAPTURAS_CITADAS,
-  TOPE_DIBUJOS,
-  TOPE_MAQUETAS,
-  TOPE_SITIOS,
-} from '../core/citado'
-import { leerIndice } from '../core/diseno/indice'
-import { claveDeCosa, nombresDeCosas, sinLoQueSeVe, TOPE_JUNTO } from '../core/junto'
+import type { ContenidoDocumento } from '../../compartido/visor'
 import { frenteDeEstado, nombreDeModulo } from '../core/mapa'
 import { leerTipo } from '../core/pendientes'
 import { armarRespuestaDe, borradorDeRespuesta, partesDelContexto } from '../core/responder'
@@ -50,9 +26,9 @@ import {
   rutaRespuesta,
 } from '../core/visor/respuestas'
 import type { ArchivoBorradores } from '../infra/borradores'
-import { listarDiseno } from '../infra/diseno/archivos'
 import { escribirRespuesta, leerSiExiste } from '../infra/documentos'
 import { Documentos } from './documentos'
+import { type DisenoDelProyecto, disenoDe, loQueSeMuestra } from './lo-que-se-muestra'
 import { esImagenEn, guardarImagenPegada, imagenesComoUrl } from './notas'
 import { type DocumentosProyecto, motivo } from './visor'
 
@@ -157,10 +133,6 @@ export class Pendientes {
       borrador = medias.borrador
     }
     const tipo = leerTipo(q.contexto)
-    const seDecide = decide ? seDecideDe(d, decide, documento, q.codigo) : null
-    const lugares = lugaresDe(d, q, { texto, puntos, decide }, tipo.tipo, documento, diseno, seDecide)
-    const { seVe, arriba, junto } = lugares
-    const aLaVista = sinLoQueSeVe(texto, seVe)
     const imagenes = await imagenesComoUrl(
       join(ruta, ...CARPETA_RESPUESTAS.split('/')),
       [...new Set([borrador, escritoAntes?.borrador, correccion].flatMap((b) => b?.imagenes ?? []))],
@@ -171,17 +143,12 @@ export class Pendientes {
       pregunta: q.pregunta,
       ...tipo,
       estado,
-      contextoHtml: contextoHtml(d, aLaVista, documento),
-      decideHtml: decide ? d.enLinea(sinLoQueSeVe(decide, seVe), documento) : '',
-      // Lo citado en «Qué se decide» también va en lo citado (en una línea, D-325).
-      citas: d.citas([decide, texto].join('\n'), documento, q.codigo).map((c) => citaVista(d, c)),
+      contextoHtml: contextoHtml(d, texto, documento),
+      decideHtml: decide ? d.enLinea(decide, documento) : '',
       opciones: q.opciones,
       puntos,
-      puntosHtml: junto.puntos.map((x) => d.enLinea(x.texto, documento)),
-      scripts: arriba.scripts,
-      seDecide,
-      citado: arriba.citado,
-      junto,
+      puntosHtml: puntos.map((punto) => d.enLinea(punto, documento)),
+      ...loQueSeMuestra(d, q, documento, diseno),
       borrador,
       imagenes,
       huella,
@@ -307,272 +274,8 @@ function ajustar(b: Borrador, puntos: number): Borrador {
   }
 }
 
-/** Lo de `docs/diseno/` que hace falta para mostrar las maquetas citadas: qué archivos hay y sus nombres del índice. */
-interface DisenoDelProyecto {
-  archivos: ReadonlySet<string>
-  nombres: ReadonlyMap<string, string>
-  /** Solo en un juego una captura de `app-hoy/` se muestra como una maqueta (T-347). */
-  juego: boolean
-}
-
-async function disenoDe(ruta: string, d: DocumentosProyecto): Promise<DisenoDelProyecto> {
-  const lista = await listarDiseno(ruta).catch(() => null)
-  const readme = d.texto('docs/diseno/README.md')
-  const nombres = new Map<string, string>()
-  if (readme !== null)
-    for (const p of leerIndice(readme).pantallas)
-      if (p.archivo && p.nombre) nombres.set(p.archivo.toLowerCase(), p.nombre)
-  const ficha = await readFile(join(ruta, '.proyecto.json'), 'utf8').catch(() => null)
-  const juego = tipoDeFicha(ficha) === 'juego'
-  return { archivos: new Set((lista ?? []).map((a) => a.toLowerCase())), nombres, juego }
-}
-
 /** El contexto en HTML: en línea, como siempre, o con sus listas si trae pasos numerados o una lista (PR-I10). */
 function contextoHtml(d: DocumentosProyecto, texto: string, documento: string): string {
   const conLista = /^\s*(?:[-*+]|\d{1,2}[.)])\s+\S/m.test(texto)
   return conLista ? d.html(texto, documento) : d.enLinea(texto, documento)
-}
-
-const SIN_CITADO: CitadoAVista = { maquetas: [], capturas: [], plugins: [], dibujos: [], sitios: [] }
-
-/** Lo que se ve de lo citado, por su clave (`core/junto.ts`): su ruta sobra en el texto. */
-function clavesDe(c: CitadoAVista): string[] {
-  return [
-    ...c.maquetas.map((m) => `diseno/${m.archivo}`),
-    ...c.capturas.map((x) => x.ruta),
-    ...c.plugins.flatMap((x) => x.captura?.ruta ?? []),
-  ].map(claveDeCosa)
-}
-
-/** Hasta el tope de una casilla o una opción, todo junto (T-401). Un dibujo de una sección citada va arriba. */
-function hastaElTope(c: CitadoAVista): CitadoAVista {
-  let quedan = TOPE_JUNTO
-  const tomar = <T>(xs: T[]): T[] => {
-    const r = xs.slice(0, quedan)
-    quedan -= r.length
-    return r
-  }
-  return {
-    maquetas: tomar(c.maquetas),
-    capturas: tomar(c.capturas),
-    plugins: tomar(c.plugins),
-    dibujos: [],
-    sitios: tomar(c.sitios),
-  }
-}
-
-/** Un texto en una línea corta, sin sus marcas: cómo se llama en el visor lo que no trae nombre. */
-function enCorto(texto: string): string {
-  const t = sinCitasDePlugin(texto).replace(/[*`]/g, '').replace(/\s+/g, ' ').trim()
-  return t.length > 90 ? `${t.slice(0, 90).replace(/\s+\S*$/, '')}…` : t
-}
-
-/**
- * Cada cosa en su lugar (T-401, PR-I10): lo que nombra una casilla o una opción va junto a ella, y lo demás, arriba, sin
- * repetir lo que ya se ve en otro lado. Con casillas y opciones a la vez se muestran las casillas: lo de las opciones va
- * arriba. En una tarea o un formulario, una imagen que no está no se marca: puede ser la que se pide.
- */
-function lugaresDe(
-  d: DocumentosProyecto,
-  q: PreguntaLeida,
-  partes: { texto: string; puntos: string[]; decide: string },
-  tipo: string,
-  documento: string,
-  diseno: DisenoDelProyecto,
-  seDecide: SeDecideVista | null,
-): {
-  seVe: (clave: string) => boolean
-  arriba: { citado: CitadoAVista; scripts: ScriptVista[] }
-  junto: PendienteVista['junto']
-} {
-  const conFaltas = !/^(tarea|formulario)/i.test(tipo)
-  const citado = (textos: string[], yaSeVe: (ruta: string, ancla: string) => boolean = () => false) =>
-    citadoDe(d, textos, documento, q.codigo, diseno, conFaltas, yaSeVe)
-  const deOpciones = q.opciones.map((o) => `${o.texto}\n${o.cambia ?? ''}`)
-  const opcionesArriba = partes.puntos.length > 0
-  const scripts = d.scriptsQueNombra(
-    [q.pregunta, partes.decide, partes.texto, ...(opcionesArriba ? deOpciones : [])],
-    documento,
-    q.codigo,
-  )
-  const uno = (texto: string, cambia?: string): LoJunto => {
-    const todo = cambia === undefined ? texto : `${texto}\n${cambia}`
-    const suyo = hastaElTope(citado([todo]))
-    const ve = new Set(clavesDe(suyo))
-    const limpio = sinLoQueSeVe(texto, (c) => ve.has(c))
-    const nombres = nombresDeCosas(todo)
-    const [unica] = suyo.capturas
-    const sola = clavesDe(suyo).length === 1 && unica && !nombres.has(claveDeCosa(unica.ruta))
-    return {
-      texto: limpio,
-      ...(cambia === undefined ? {} : { cambia: sinLoQueSeVe(cambia, (c) => ve.has(c)) }),
-      citado: sola ? { ...suyo, capturas: [{ ...unica, nombre: enCorto(limpio), sinPie: true }] } : suyo,
-      scripts: d.scriptsQueNombra([todo], documento, q.codigo).filter((s) => !scripts.includes(s)),
-    }
-  }
-  const junto: PendienteVista['junto'] = {
-    puntos: partes.puntos.map((p) => uno(p)),
-    opciones: q.opciones.map((o) =>
-      opcionesArriba
-        ? {
-            texto: o.texto,
-            ...(o.cambia === undefined ? {} : { cambia: o.cambia }),
-            citado: SIN_CITADO,
-            scripts: [],
-          }
-        : uno(o.texto, o.cambia),
-    ),
-  }
-  const todos = [partes.decide, partes.texto, ...partes.puntos, ...deOpciones]
-  const alLado = [...junto.puntos, ...junto.opciones].map((x) => x.citado)
-  const yaJunto = new Set(alLado.flatMap(clavesDe))
-  const sitios = new Set(alLado.flatMap((c) => c.sitios.map((s) => s.url)))
-  const plugins = new Set(alLado.flatMap((c) => c.plugins.map((p) => `${p.carpeta}/${p.que}`)))
-  const deArriba = citado([partes.decide, partes.texto, ...(opcionesArriba ? deOpciones : [])])
-  const arriba: CitadoAVista = {
-    maquetas: deArriba.maquetas.filter((m) => !yaJunto.has(claveDeCosa(`diseno/${m.archivo}`))),
-    capturas: deArriba.capturas.filter((x) => !yaJunto.has(claveDeCosa(x.ruta))),
-    plugins: deArriba.plugins.filter((p) => !plugins.has(`${p.carpeta}/${p.que}`)),
-    // Los dibujos de todo lo citado van arriba; lo que ya se ve entero en «Qué se decide» no se repite.
-    dibujos: citado(
-      todos,
-      (r, a) => seDecide !== null && r === seDecide.ruta && (seDecide.ancla === null || seDecide.ancla === a),
-    ).dibujos,
-    sitios: deArriba.sitios.filter((s) => !sitios.has(s.url)),
-  }
-  const ve = new Set([...yaJunto, ...clavesDe(arriba)])
-  return { seVe: (c) => ve.has(c), arriba: { citado: arriba, scripts }, junto }
-}
-
-/** Una ruta de adentro del proyecto: de otra no se puede decir que falte. */
-const deAdentro = (ruta: string) => !/^([a-z]:|\/)/i.test(ruta) && !ruta.split('/').includes('..')
-
-/**
- * Lo que cita la pregunta y se mira (T-222, D-332): las maquetas y las imágenes por su ruta, los diagramas y dibujos de las secciones
- * citadas y los sitios, con los topes de la propuesta. Lo que pasa del tope de dibujos queda en la cita plegada.
- * `conFaltas`: una imagen que no está en esta PC también va, para decirlo (T-401).
- */
-function citadoDe(
-  d: DocumentosProyecto,
-  conCitas: string[],
-  documento: string,
-  propio: string,
-  diseno: DisenoDelProyecto,
-  conFaltas: boolean,
-  yaSeVe: (ruta: string, ancla: string) => boolean,
-): CitadoAVista {
-  const nombres = new Map(conCitas.flatMap((t) => [...nombresDeCosas(t)]))
-  // Lo de un plugin va con su captura, que no se repite con las demás (T-369).
-  const plugins: CitadoAVista['plugins'] = []
-  for (const c of conCitas.flatMap(citasDePlugin)) {
-    if (plugins.length >= TOPE_CAPTURAS_CITADAS) break
-    if (plugins.some((x) => x.carpeta === c.carpeta && x.que === c.que)) continue
-    const p = capturasCitadas([c.resto])
-      .map((r) => d.imagenCitada(r))
-      .find((x) => x !== null)
-    plugins.push({
-      carpeta: c.carpeta,
-      que: c.que,
-      nombre: c.nombre,
-      plugin: d.nombreDePlugin(c.carpeta),
-      captura: p ? { ruta: p.ruta, src: p.src } : null,
-    })
-  }
-  const textos = conCitas.map(sinCitasDePlugin)
-  const maquetas = maquetasCitadas(textos)
-    .filter((archivo) => diseno.juego || !esCaptura(archivo))
-    .slice(0, TOPE_MAQUETAS)
-    .map((archivo) => ({
-      archivo,
-      nombre: nombres.get(claveDeCosa(`diseno/${archivo}`)) ?? nombreDeMaqueta(archivo, diseno.nombres),
-      falta: !diseno.archivos.has(archivo.toLowerCase()),
-    }))
-  const capturas: CitadoAVista['capturas'] = []
-  for (const cual of capturasCitadas(textos)) {
-    if (capturas.length >= TOPE_CAPTURAS_CITADAS) break
-    const esta = d.imagenCitada(cual)
-    if (!esta && !(conFaltas && deAdentro(cual))) continue
-    const p = esta ?? { ruta: cual, src: null }
-    if (capturas.some((x) => claveDeCosa(x.ruta) === claveDeCosa(p.ruta))) continue
-    if (plugins.some((x) => x.captura?.ruta === p.ruta)) continue
-    // Una captura del juego ya va con las maquetas (T-347).
-    if (diseno.juego && /^docs\/diseno\/app-hoy\/[^/]+$/i.test(p.ruta)) continue
-    const nombre = nombres.get(claveDeCosa(p.ruta)) ?? p.ruta.split('/').at(-1) ?? p.ruta
-    capturas.push({ ruta: p.ruta, src: p.src, nombre })
-  }
-  const dibujos: CitadoAVista['dibujos'] = []
-  const vistas = new Set<string>()
-  for (const texto of textos)
-    for (const c of d.citas(texto, documento, propio)) {
-      if (dibujos.length >= TOPE_DIBUJOS) break
-      if (c.tipo !== 'seccion' || vistas.has(`${c.ruta}#${c.ancla}`) || yaSeVe(c.ruta, c.ancla)) continue
-      vistas.add(`${c.ruta}#${c.ancla}`)
-      const markdown = d.seccionEntera(c.ruta, c.ancla)
-      const bloque = markdown === null ? null : dibujoDe(markdown)
-      if (!bloque) continue
-      dibujos.push({
-        tipo: bloque.tipo,
-        etiqueta: c.etiqueta,
-        ruta: c.ruta,
-        ancla: c.ancla,
-        html: d.html(bloque.markdown, c.ruta),
-      })
-    }
-  const sitios = sitiosCitados(textos)
-    .slice(0, TOPE_SITIOS)
-    .map((url) => ({ url, sitio: sitioDe(url) }))
-  return { maquetas, capturas, plugins, dibujos, sitios }
-}
-
-/**
- * Lo que se decide, a la vista (T-161, R-119): el primer documento o sección que cita `Decide:`, entero (hasta el tope
- * de líneas) y en su forma. Una `D-n`, una `Q-n`, un `T-n` o un `R-n` no cuentan (D-325). null si no cita nada.
- */
-function seDecideDe(
-  d: DocumentosProyecto,
-  decide: string,
-  documento: string,
-  propio: string,
-): SeDecideVista | null {
-  const c = loQueSeDecide(d.citas(decide, documento, propio))
-  if (!c || c.tipo === 'falta') return null
-  let titulo = ''
-  let markdown: string | null
-  if (c.tipo === 'seccion') {
-    markdown = d.seccionEntera(c.ruta, c.ancla)
-    titulo = d.vistaPrevia(c.ruta, c.ancla)?.titulo ?? ''
-  } else {
-    markdown = d.texto(c.ruta)
-    // El título del documento va arriba, no dentro del cuadro.
-    const primero = markdown === null ? null : /^\s*#\s+(.+)\r?\n?/.exec(markdown)
-    if (markdown !== null && primero?.[1]) {
-      titulo = primero[1].trim()
-      markdown = markdown.slice(primero[0].length)
-    }
-  }
-  if (markdown === null || markdown.trim() === '') return null
-  const visto = recortarParaVer(markdown)
-  return {
-    etiqueta: c.etiqueta,
-    titulo,
-    ruta: c.ruta,
-    ancla: c.tipo === 'seccion' ? c.ancla : null,
-    html: d.html(visto.markdown, c.ruta),
-    cortado: visto.cortado,
-  }
-}
-
-function citaVista(d: DocumentosProyecto, c: ReturnType<DocumentosProyecto['citas']>[number]): CitaVista {
-  if (c.tipo !== 'seccion') return c
-  const previa = d.vistaPrevia(c.ruta, c.ancla)
-  if (!previa) return { tipo: 'falta', etiqueta: c.etiqueta }
-  return {
-    tipo: 'seccion',
-    etiqueta: c.etiqueta,
-    titulo: previa.titulo,
-    ruta: c.ruta,
-    ancla: c.ancla,
-    html: previa.html,
-    cortada: previa.cortada,
-  }
 }

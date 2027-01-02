@@ -14,6 +14,7 @@ import { MaquetaViva, urlDeMaqueta } from '../../ui/MaquetaViva'
 import { SE_AGRANDA } from '../../ui/seAgranda'
 import { useVisor } from '../../ui/Visor'
 import { CosaImagen, FaltaCosa } from './Cosa'
+import { LoQueSeDecide } from './SeDecide'
 
 type Maqueta = CitadoAVista['maquetas'][number]
 
@@ -91,7 +92,7 @@ function Maquetas({ ruta, maquetas }: { ruta: string; maquetas: Maqueta[] }) {
   )
 }
 
-export function Sitio({ url, sitio }: { url: string; sitio: string }) {
+export function Sitio({ url, sitio, nombre }: { url: string; sitio: string; nombre?: string | undefined }) {
   const [vista, setVista] = useState<VistaDeSitio | null>(null)
   useEffect(() => {
     let vale = true
@@ -126,7 +127,7 @@ export function Sitio({ url, sitio }: { url: string; sitio: string }) {
         </span>
       )}
       <div className="vista-texto">
-        <span className="vista-titulo">{ok ? ok.titulo : url}</span>
+        <span className="vista-titulo">{nombre ?? (ok ? ok.titulo : url)}</span>
         {ok?.descripcion && <span className="vista-descripcion">{ok.descripcion}</span>}
         <span className="vista-sitio">{sitio}</span>
       </div>
@@ -189,8 +190,9 @@ export function LoCitado({
   citado: CitadoAVista
   abrirDoc: (d: Destino) => void
 }) {
-  const { maquetas, capturas, plugins, dibujos, sitios } = citado
-  if (maquetas.length + capturas.length + plugins.length + dibujos.length + sitios.length === 0) return null
+  const { maquetas, capturas, plugins, dibujos, sitios, secciones = [], faltan = [] } = citado
+  const cuantas = [maquetas, capturas, plugins, dibujos, sitios, secciones, faltan].map((x) => x.length)
+  if (cuantas.every((n) => n === 0)) return null
   return (
     <div className="citado-q">
       {maquetas.length > 0 && <Maquetas ruta={ruta} maquetas={maquetas} />}
@@ -198,6 +200,12 @@ export function LoCitado({
         <DePlugin key={`${p.carpeta}/${p.que}`} p={p} />
       ))}
       {capturas.length > 0 && <Capturas capturas={capturas} />}
+      {faltan.map((f) => (
+        <FaltaCosa key={f.cita} nombre={f.nombre} ruta={f.cita} que="No se encontró." />
+      ))}
+      {secciones.map((s) => (
+        <LoQueSeDecide key={`${s.ruta}#${s.ancla}`} s={s} abrirDoc={abrirDoc} />
+      ))}
       {dibujos.map((d) => (
         <div key={`${d.ruta}#${d.ancla}`} className="dibujo-citado">
           <div className="cab-citado">
@@ -221,7 +229,7 @@ export function LoCitado({
         </div>
       ))}
       {sitios.map((s) => (
-        <Sitio key={s.url} url={s.url} sitio={s.sitio} />
+        <Sitio key={s.url} {...s} />
       ))}
     </div>
   )

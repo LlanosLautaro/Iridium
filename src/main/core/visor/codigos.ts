@@ -51,8 +51,12 @@ export interface Indice {
 const COD = String.raw`([A-Z]{1,4})-?(\d{1,4})`
 const AL_INICIO = new RegExp(String.raw`^${COD}(?=[\s:.,;—–\-)]|$)`)
 const EN_TABLA = new RegExp(String.raw`^\s*\|\s*(?:\*\*|__)?\`?${COD}\`?(?:\*\*|__)?\s*\|`)
-/** Un código citado en el texto. */
-export const CITA = new RegExp(String.raw`(?<![\w/.#-])${COD}(?![\w-])`, 'g')
+/**
+ * Un código citado en el texto. «F8» sin guion es la tecla (de F1 a F24), no el flujo F-8: la tarjeta de una pregunta
+ * mostraba su dibujo (T-483). Un flujo se cita con su guion.
+ */
+const TECLA = String.raw`(?!F(?:[1-9]|1\d|2[0-4])(?!\d))`
+export const CITA = new RegExp(String.raw`(?<![\w/.#-])${TECLA}${COD}(?![\w-])`, 'g')
 
 export function normalizarCodigo(prefijo: string, numero: string): string {
   return `${prefijo}-${Number(numero)}`

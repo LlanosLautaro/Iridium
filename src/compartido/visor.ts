@@ -12,6 +12,8 @@ export interface OpcionPregunta {
    * Lo que cambia si se elige (D-325): lo que va después de la raya, `A) Espera — sigo con la UX`. Sin raya, no está.
    */
   cambia?: string
+  /** Lo que dicen sus líneas `Muestra:` (D-491), una por línea; sin ninguna, no está. */
+  muestra?: string[]
 }
 
 export interface ImagenRespuesta {

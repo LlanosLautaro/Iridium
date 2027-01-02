@@ -131,6 +131,7 @@ describe('anotar una pregunta', () => {
         '  Tipo: decisión · frena · Frente: Galería',
         '  Decide: cómo se ve la galería. Frena la UX.',
         '  Contexto: La lista entra más; la grilla se ve mejor. Detalle: `04-ux.md` › Pantalla principal.',
+        '  Muestra: nada',
         '  Opciones:',
         '  A) Lista (recomendada: entra más) — sigo con la UX; entran 20',
         '  B) Grilla, con fotos — las fotos se ven mejor',
@@ -167,14 +168,15 @@ describe('anotar una pregunta', () => {
       {
         titulo: 'Prueba la galería',
         tipo: 'prueba',
-        contexto: 'Con `scripts.md` › Abrir.',
+        contexto: 'Con una carpeta con fotos.',
+        muestra: [{ que: '`scripts.md` › Abrir' }],
         casillas: ['Se ven las fotos', '[ ] Se abre una'],
       },
       deps(),
     )
     expect(r.texto).toMatch(/Q-8/)
     expect(await leer('docs/estado.md')).toContain(
-      '  - [ ] Anda\n- **Q-8 — Prueba la galería**\n  Tipo: prueba\n  Contexto: Con `scripts.md` › Abrir.\n  - [ ] Se ven las fotos\n  - [ ] Se abre una\n\n## Próximo paso',
+      '  - [ ] Anda\n- **Q-8 — Prueba la galería**\n  Tipo: prueba\n  Contexto: Con una carpeta con fotos.\n  Muestra: `scripts.md` › Abrir\n  - [ ] Se ven las fotos\n  - [ ] Se abre una\n\n## Próximo paso',
     )
     expect(await avisosDeFormato()).toEqual([])
   })
@@ -272,7 +274,7 @@ describe('anotar una pregunta', () => {
     expect(r.texto).toMatch(/docs\/modulos\/galeria\/estado\.md/)
     expect(await leer('docs/estado.md')).toBe(ESTADO)
     expect(await leer('docs/modulos/galeria/estado.md')).toContain(
-      '- [ ] Ver las fotos (chico, sola)\n\n## Preguntas abiertas\n- **Q-1 — Prueba la galería**\n  Tipo: prueba · Frente: Galería\n  Contexto: x.\n  - [ ] Anda\n\n## Próximo paso',
+      '- [ ] Ver las fotos (chico, sola)\n\n## Preguntas abiertas\n- **Q-1 — Prueba la galería**\n  Tipo: prueba · Frente: Galería\n  Contexto: x.\n  Muestra: nada\n  - [ ] Anda\n\n## Próximo paso',
     )
     expect(await avisosDeFormato()).toEqual([])
   })

@@ -175,6 +175,7 @@ const pendiente = (codigo: string, pregunta: string, o: Partial<PendienteVista> 
   seDecide: null,
   citado: { maquetas: [], capturas: [], plugins: [], dibujos: [], sitios: [] },
   junto: { puntos: [], opciones: [] },
+  aProposito: false,
   borrador: { opcion: null, texto: '', puntos: [] } as unknown as PendienteVista['borrador'],
   imagenes: {},
   huella: '',

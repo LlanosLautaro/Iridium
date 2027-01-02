@@ -103,6 +103,28 @@ const ERRORES = {
   interno: -32603,
 } as const
 
+/** Una cosa de «muestra» en `anotar_pregunta` (D-491). */
+const COSA = {
+  type: 'object',
+  properties: {
+    nombre: {
+      type: 'string',
+      description:
+        'Qué es, en pocas palabras, para leerlo al pie: «Así tiene que quedar», «Antes». Sin él, el de su archivo.',
+    },
+    que: {
+      type: 'string',
+      description:
+        'Una imagen (`evidencia/PR-I4/lista.png`) o una maqueta (`diseno/pantallas/tienda.html`) por su ruta con la ' +
+        'carpeta; un documento o una sección (`04-ux.md` › F-12); un script (`scripts.md` › su nombre exacto); un ' +
+        'enlace https entero; o algo de un plugin (`plugin:modelos/mochila`), con su «captura».',
+    },
+    captura: { type: 'string', description: 'Solo de un plugin: la ruta de su captura.' },
+  },
+  required: ['que'],
+  additionalProperties: false,
+} as const
+
 const INSTRUCCIONES =
   'Las herramientas de Iridium. biblioteca_buscar y biblioteca_leer: lo que sabe Iridium de diseño ' +
   'y desarrollo (recetas probadas, guías, catálogos); busca antes de diseñar una pantalla, armar las pruebas o ' +
@@ -242,17 +264,28 @@ export const HERRAMIENTAS = [
           type: 'string',
           description:
             'Obligatorio en una decisión: qué se decide, en una o dos frases que se entiendan sin abrir nada: qué se ' +
-            'elige, por qué ahora y qué frena. En una aprobación, lo nuevo respecto de lo que el usuario ya eligió, y ' +
-            'lo que se aprueba citado por su sección o su documento (`modulos/alfa/definicion.md` › Alcance): la ' +
-            'tarjeta lo muestra entero, en su forma. Citá aquí solo eso; lo demás va en el contexto. ' +
-            'Una prueba lo lleva solo si cierra algo («si anda, el frente cierra»).',
+            'elige, por qué ahora y qué frena. En una aprobación, lo nuevo respecto de lo que el usuario ya eligió; ' +
+            'lo que se aprueba va en «aprueba». Una prueba lo lleva solo si cierra algo («si anda, el frente cierra»).',
+        },
+        aprueba: {
+          ...COSA,
+          description:
+            'En una aprobación: el documento o la sección que se aprueba («que»: `02-definicion.md` › Alcance). Se ve ' +
+            'entero, en su forma, debajo de «Qué se decide».',
         },
         contexto: {
           type: 'string',
           description:
-            'Una o dos frases: cómo se llegó y dónde está el detalle (`archivo.md` › Título), sin copiarlo. Lo que hay ' +
-            'que mirar, por su ruta con la carpeta (`evidencia/PR-I4/tarjeta.png`, `diseno/pantallas/tienda.html`): la ' +
-            'tarjeta lo muestra. Lo que es de una sola casilla u opción va en ella, no aquí.',
+            'Una o dos frases: cómo se llegó y dónde está el detalle (`archivo.md` › Título), sin copiarlo. Lo que ' +
+            'nombra queda como enlace: lo que el usuario tiene que ver o correr va en «muestra».',
+        },
+        muestra: {
+          type: 'array',
+          items: COSA,
+          description:
+            'Lo que se ve arriba, de toda la pregunta (hasta 6). Lo que es de una sola casilla u opción va en su ' +
+            '«muestra». Solo se muestra lo que está en una de estas listas; la respuesta dice qué se va a ver y qué ' +
+            'no se encontró.',
         },
         comprobado: {
           type: 'string',
@@ -268,9 +301,7 @@ export const HERRAMIENTAS = [
             properties: {
               texto: {
                 type: 'string',
-                description:
-                  'La opción, corta y sin su letra (la pone Iridium). Lo que se mira, al lado: ' +
-                  '«Cónica (`diseno/pantallas/conica.html`)»; la tarjeta lo muestra debajo.',
+                description: 'La opción, corta y sin su letra (la pone Iridium).',
               },
               cambia: {
                 type: 'string',
@@ -281,6 +312,11 @@ export const HERRAMIENTAS = [
               recomendada: {
                 type: 'string',
                 description: 'Solo en la recomendada: por qué, en pocas palabras.',
+              },
+              muestra: {
+                type: 'array',
+                items: COSA,
+                description: 'Lo que se ve debajo de ella (hasta 4): la maqueta o la imagen de esa opción.',
               },
             },
             required: ['texto'],
@@ -296,11 +332,21 @@ export const HERRAMIENTAS = [
         },
         casillas: {
           type: 'array',
-          items: { type: 'string' },
-          description:
-            'Solo en una prueba o una tarea: una corta por cosa, la acción y lo que tiene que pasar. Lo que ilustra a ' +
-            'una va en ella, entre paréntesis y con su nombre: «La lista queda así (así tiene que quedar ' +
-            '`evidencia/PR-I4/lista.png`)»; hasta cuatro, separadas por coma.',
+          items: {
+            type: 'object',
+            properties: {
+              texto: { type: 'string', description: 'Corta: la acción y lo que tiene que pasar.' },
+              muestra: {
+                type: 'array',
+                items: COSA,
+                description:
+                  'Lo que se ve debajo de ella (hasta 4): cómo tiene que quedar, cómo era antes, el script que la abre.',
+              },
+            },
+            required: ['texto'],
+            additionalProperties: false,
+          },
+          description: 'Solo en una prueba o una tarea: una por cosa que hay que mirar o hacer.',
         },
         frena: { type: 'boolean', description: 'Sin la respuesta no puedes hacer el Próximo paso.' },
         frente: { type: 'string', description: 'El frente de la pregunta (su nombre); sin él, del Núcleo.' },

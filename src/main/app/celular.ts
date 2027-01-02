@@ -73,6 +73,7 @@ import {
   type PendientesProyecto,
   type PendienteVista,
   type RenglonArranqueVista,
+  type SeDecideVista,
   type TarjetaProyecto,
   type VistaDeSitio,
 } from '../../compartido/puente'
@@ -606,9 +607,10 @@ export const TOPE_SE_DECIDE_CELULAR = 6000
  * Lo que se aprueba, para el celular (T-161): el texto de la sección o el documento que cita `Decide:`, con las filas
  * de una tabla en renglones y un diagrama como «se ve en la PC». Nada si la pregunta no cita ninguno.
  */
-export function seDecideCelular(q: PendienteVista): SeDecideCelular | null {
-  const s = q.seDecide
-  if (!s) return null
+export const seDecideCelular = (q: PendienteVista): SeDecideCelular | null =>
+  q.seDecide && seccionCelular(q.seDecide)
+
+function seccionCelular(s: SeDecideVista): SeDecideCelular {
   const html = s.html
     .replace(
       /<pre[^>]*>\s*<code[^>]*language-mermaid[^>]*>[\s\S]*?<\/code>\s*<\/pre>/gi,
@@ -681,11 +683,11 @@ export function citadoCelular(q: PendienteVista, vistas: VistasParaCelular): Cit
     ...(capturas.length > 0 ? { capturas } : {}),
     sitios: c.sitios.map((s) => {
       const v = vistas.get(s.url)
-      if (v?.tipo !== 'ok') return { url: s.url, sitio: s.sitio }
+      if (v?.tipo !== 'ok') return { url: s.url, sitio: s.sitio, ...(s.nombre ? { titulo: s.nombre } : {}) }
       return {
         url: s.url,
         sitio: v.sitio || s.sitio,
-        titulo: v.titulo,
+        titulo: s.nombre ?? v.titulo,
         ...(v.descripcion ? { descripcion: v.descripcion } : {}),
         ...(v.imagen ? { imagen: v.imagen } : {}),
       }
@@ -711,20 +713,19 @@ function lugarCelular(c: CitadoAVista, scripts: readonly { nombre: string }[]): 
     ],
     sitios: c.sitios.map((s) => s.url),
     scripts: scripts.map((s) => s.nombre),
+    ...(c.secciones ? { secciones: c.secciones.map(seccionCelular) } : {}),
+    ...(c.faltan ? { faltan: c.faltan } : {}),
   }
 }
 
-/** Cada cosa en su lugar, para el celular (T-401, PR-I10); null si la pregunta no nombra nada. */
+/** Cada cosa en su lugar, para el celular (T-401); null en una pregunta de antes, que se ve con `citado` (D-491). */
 export function lugaresCelular(q: PendienteVista): LugaresCelular | null {
-  if (!q.citado || !q.junto) return null
-  const r = {
+  if (!q.aProposito) return null
+  return {
     arriba: lugarCelular(q.citado, q.scripts),
     puntos: q.junto.puntos.map((x) => lugarCelular(x.citado, x.scripts)),
     opciones: q.junto.opciones.map((x) => lugarCelular(x.citado, x.scripts)),
   }
-  const hay = (l: LugarCelular) =>
-    l.maquetas.length + l.capturas.length + l.sitios.length + l.scripts.length > 0
-  return [r.arriba, ...r.puntos, ...r.opciones].some(hay) ? r : null
 }
 
 /** Las direcciones de los sitios que citan las preguntas que ve el celular, sin repetir (T-250). */
@@ -780,16 +781,13 @@ export function preguntaEntera(
     proyecto: { id: idDeProyecto(t.ruta), nombre: t.nombre },
     contexto: textoPlano(sinRutasDeCitas(q.contextoHtml, seVe)),
     ...(q.decideHtml ? { decide: textoPlano(sinRutasDeCitas(q.decideHtml, seVe)) } : {}),
-    opciones: q.opciones.map((o, i) => {
-      const suya = q.junto?.opciones[i]
-      return {
-        letra: o.letra,
-        texto: suya?.texto ?? o.texto,
-        recomendada: o.recomendada,
-        ...(o.cambia ? { cambia: suya?.cambia ?? o.cambia } : {}),
-      }
-    }),
-    puntos: q.puntos.map((p, i) => sinMarcas(q.junto?.puntos[i]?.texto ?? sinCapturasDeCitas(p, seVe))),
+    opciones: q.opciones.map((o) => ({
+      letra: o.letra,
+      texto: o.texto,
+      recomendada: o.recomendada,
+      ...(o.cambia ? { cambia: o.cambia } : {}),
+    })),
+    puntos: q.puntos.map((p) => sinMarcas(sinCapturasDeCitas(p, seVe))),
     borrador: borradorCelular(q),
     huella: q.huella,
     provisional: q.provisional,

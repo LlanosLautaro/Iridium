@@ -4,7 +4,7 @@
 **Maquetas, para tocarlas:** `diseno/pantallas/pregunta-prueba-a-mano.html`, `pregunta-modelos.html`, `pregunta-sonidos-videos.html`, `pregunta-piezas-fallas.html` y `movil-pregunta-piezas.html`.
 
 ## En pocas palabras
-Una pregunta trae a la vista lo que hace falta para contestarla. La IA nombra un archivo del proyecto junto a la casilla o la opción que lo usa, e Iridium lo muestra ahí con una pieza ya hecha. Un clic sobre eso mismo lo abre en grande. La IA no programa nada por pregunta.
+Una pregunta trae a la vista lo que hace falta para contestarla. La IA pone el archivo en una línea `Muestra:` debajo de la casilla o la opción que lo usa (D-491), e Iridium lo muestra ahí con una pieza ya hecha. Un clic sobre eso mismo lo abre en grande. La IA no programa nada por pregunta.
 
 ## Las reglas
 1. **Menos botones y más ver.** Lo que se mira está en la tarjeta, en chico. Lo que se toca es la miniatura, no un botón al lado.

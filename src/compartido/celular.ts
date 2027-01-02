@@ -297,6 +297,10 @@ export interface LugarCelular {
   sitios: string[]
   /** Los scripts por su nombre: se corren en la PC. */
   scripts: string[]
+  /** Los documentos y las secciones puestos a la vista (D-491), en texto. */
+  secciones?: SeDecideCelular[]
+  /** Lo que se puso y no se encontró. */
+  faltan?: { nombre: string; cita: string }[]
 }
 
 export interface LugaresCelular {

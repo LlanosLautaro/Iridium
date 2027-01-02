@@ -7,9 +7,9 @@ import { citasDePlugin, citasMalEscritas, sinCitasDePlugin } from '../cita-plugi
 import { capturasCitadas, maquetasCitadas, sitiosCitados } from '../citado'
 import { citasDe, citasSinSeccion, type EntornoCitas } from '../citas'
 import { avisosDeInforme, informeCitado, leerInforme, NOVEDAD_GASTO } from '../comprobado'
-import { cuantasCosas, sinSuCarpeta, TOPE_JUNTO } from '../junto'
+import { type Cosa, lineaMuestra, TOPE_ARRIBA, TOPE_JUNTO, tieneMuestra } from '../muestra'
 import { leerTipo, TIPOS_PREGUNTA } from '../pendientes'
-import { partesDelContexto, textosConScripts } from '../responder'
+import { listaDeMuestra, partesDelContexto, textosConScripts } from '../responder'
 import { type Encabezado, encabezadosDe, normalizarCodigo } from '../visor/codigos'
 import { lineasFueraDeCodigo, partirLineas, titulos } from '../visor/lineas'
 import { leerOpciones, leerPreguntas, type PreguntaLeida } from '../visor/preguntas'
@@ -49,11 +49,8 @@ export function alDiaConNovedad(readme: string | null, novedad: { fecha: string;
   const m = /^\s*(?:[-*]\s*)?\*\*Framework:\*\*\s*(\d{4}-\d{2}-\d{2})(.*)$/m.exec(readme ?? '')
   if (!m?.[1]) return false
   if (m[1] > novedad.fecha) return true
-  const titulo = (m[2] ?? '')
-    .replace(/^[\s·—–-]+/, '')
-    .replace(/[`«»"]/g, '')
-    .trim()
-  return m[1] === novedad.fecha && sinAcentos(titulo) === sinAcentos(novedad.titulo)
+  const limpio = (t: string) => sinAcentos(t.replace(/^[\s·—–-]+/, '').replace(/[`«»"]/g, '')).trim()
+  return m[1] === novedad.fecha && limpio(m[2] ?? '') === limpio(novedad.titulo)
 }
 
 /** Las palabras que puede llevar `Tipo:` después del tipo. */
@@ -163,9 +160,12 @@ function avisosDePregunta(
   if (frentePropio?.[1] && !frentes.has(sinAcentos(frentePropio[1].replace(/[*_`.]/g, ''))))
     av(cuerpo[1]?.n ?? n, `el frente «${frentePropio[1]}» no existe`)
   const opciones = cuerpo.find((s) => /(^|[\s.;,])Opciones:/.test(s.texto))
-  // Una opción por renglón (D-325): las líneas `B) …` que siguen a `Opciones:` son parte del tramo.
+  // Una opción por renglón (D-325), con lo que muestra debajo (D-491): las líneas que siguen a `Opciones:` son parte del
+  // tramo.
   const enRenglones = opciones
-    ? cuerpo.filter((s) => s.n > opciones.n).findIndex((s) => !/^\s*[A-Z]\)\s/.test(s.texto))
+    ? cuerpo
+        .filter((s) => s.n > opciones.n)
+        .findIndex((s) => !/^\s*[A-Z]\)\s/.test(s.texto) && lineaMuestra(s.texto) === null)
     : -1
   const tramoOpciones = opciones
     ? [
@@ -249,7 +249,7 @@ export const reglaPreguntas: Regla = (a) => {
     ...citasDePlugins(e, a),
     ...loQueNoSeEncuentra(e, a.documentos ?? []),
     ...loQueNoSeVe(e, a, alDiaConNovedad(readme, NOVEDAD_A_LA_VISTA)),
-    ...loQueVaJunto(e),
+    ...loQueDiceQueMuestra(e, a, alDiaConNovedad(readme, NOVEDAD_MUESTRA)),
   ])
 }
 
@@ -259,17 +259,27 @@ export const NOVEDAD_A_LA_VISTA = {
   titulo: 'Una prueba muestra lo que pide mirar',
 }
 
+/** Lo que dicen las líneas `Muestra:` de una pregunta, en orden. */
+const lineasMuestra = (q: PreguntaLeida): string[] => [
+  ...q.contexto.split('\n').flatMap((l) => lineaMuestra(l) ?? []),
+  ...q.opciones.flatMap((o) => o.muestra ?? []),
+]
+
+/** Todo lo que puede nombrar algo: el contexto trae sus líneas `Muestra:`; las de una opción van aparte. */
 const textosDe = (q: PreguntaLeida) => [
   q.pregunta,
   q.contexto,
-  ...q.opciones.map((o) => `${o.texto} ${o.cambia ?? ''}`),
+  ...q.opciones.flatMap((o) => [`${o.texto} ${o.cambia ?? ''}`, ...(o.muestra ?? [])]),
 ]
 
-/** Las imágenes que cita una pregunta por su ruta; una tarea no cuenta: puede pedir que se dejen ahí. */
+/** Una tarea o un formulario: la ruta de una imagen en su texto puede ser la que el usuario tiene que dejar. */
+const esTarea = (q: PreguntaLeida) => /^(tarea|formulario)/i.test(leerTipo(q.contexto).tipo)
+
+/** Las imágenes que cita una pregunta por su ruta; de una tarea, solo las que dice que muestra. */
 export function imagenesDePregunta(q: PreguntaLeida): string[] {
-  return /^(tarea|formulario)/i.test(leerTipo(q.contexto).tipo)
-    ? []
-    : capturasCitadas(textosDe(q).map(sinCitasDePlugin)).filter((r) => !/(^|\/)diseno\/app-hoy\//i.test(r))
+  return capturasCitadas((esTarea(q) ? lineasMuestra(q) : textosDe(q)).map(sinCitasDePlugin)).filter(
+    (r) => !/(^|\/)diseno\/app-hoy\//i.test(r),
+  )
 }
 
 /**
@@ -290,52 +300,136 @@ function loQueNoSeVe(e: ArchivoLeido, a: ArchivosControl, alDia: boolean): Aviso
       ? (a.documentos ?? []).find((d) => d.ruta.toLowerCase() === `docs/${informe}`.toLowerCase())?.texto
       : null
     if (!texto || !leerInforme(texto).criterios.some((c) => c.capturas.length > 0)) continue
-    const t = textosDe(q).map(sinCitasDePlugin)
+    const t = (listaDeMuestra(q) ? lineasMuestra(q) : textosDe(q)).map(sinCitasDePlugin)
     if (capturasCitadas(t).length + maquetasCitadas(t).length + sitiosCitados(t).length === 0)
       av(
-        `pide mirar algo y no lo muestra: cita en el \`Contexto:\` una o dos capturas de \`${informe}\` por su ruta (\`evidencia/…/x.png\`)`,
+        `pide mirar algo y no lo muestra: suma una o dos capturas de \`${informe}\` a una línea «Muestra:» debajo del \`Contexto:\` o de su casilla, por su ruta (\`evidencia/…/x.png\`)`,
       )
   }
   return avisos
 }
 
+/** La novedad que pide que cada pregunta diga qué muestra (T-483, D-491). */
+export const NOVEDAD_MUESTRA = {
+  fecha: '2027-01-02',
+  titulo: 'Una pregunta muestra solo lo que dice «Muestra:»',
+}
+
 /**
- * Lo que va junto a una casilla o una opción (T-401, PR-I10) y la tarjeta no puede mostrar ahí: más cosas que el tope, o
- * un archivo sin su carpeta. En una tarea o un formulario, un archivo suelto puede ser el que se pide.
+ * La lista `Muestra:` (D-491): que esté (en un proyecto al día), que se entienda, que entre en su lugar y que nada de lo
+ * que se mira quede nombrado en el texto sin mostrarse. Lo que no está en el proyecto lo marcan las demás reglas.
  */
-function loQueVaJunto(e: ArchivoLeido): Aviso[] {
+function loQueDiceQueMuestra(e: ArchivoLeido, a: ArchivosControl, alDia: boolean): Aviso[] {
   const avisos: Aviso[] = []
   for (const q of leerPreguntas(e.texto)) {
-    const seMira = !/^(tarea|formulario)/i.test(leerTipo(q.contexto).tipo)
+    const av = (texto: string) =>
+      avisos.push({ regla: 'preguntas', archivo: e.ruta, linea: q.linea + 1, texto: `${q.codigo}: ${texto}` })
+    const lista = listaDeMuestra(q)
+    if (!lista) {
+      if (alDia && !tieneMuestra(q.contexto, q.opciones))
+        av(
+          'no dice qué muestra: suma debajo de `Contexto:`, de la casilla o de la opción la línea ``Muestra: Nombre: `evidencia/…/x.png` ``, o `Muestra: nada` si no hay nada que mirar ni correr. Si ya estaba abierta antes de la novedad, `Muestra: como antes`',
+        )
+      continue
+    }
     const lugares = [
-      ...partesDelContexto(q.contexto).puntos.map((texto, i) => ({ donde: `la casilla ${i + 1}`, texto })),
-      ...q.opciones.map((o) => ({
-        donde: `la opción ${o.letra}`,
-        texto: `${o.texto}\n${o.cambia ?? ''}`,
+      { donde: 'arriba', cosas: [...lista.decide, ...lista.arriba], tope: TOPE_ARRIBA },
+      ...lista.puntos.map((cosas, i) => ({ donde: `en la casilla ${i + 1}`, cosas, tope: TOPE_JUNTO })),
+      ...lista.opciones.map((cosas, i) => ({
+        donde: `en la opción ${q.opciones[i]?.letra}`,
+        cosas,
+        tope: TOPE_JUNTO,
       })),
     ]
-    for (const { donde, texto } of lugares) {
-      const av = (t: string) =>
-        avisos.push({
-          regla: 'preguntas',
-          archivo: e.ruta,
-          linea: q.linea + 1,
-          texto: `${q.codigo}: ${donde} ${t}`,
-        })
-      const n = cuantasCosas(texto)
-      if (n > TOPE_JUNTO)
+    for (const { donde, cosas, tope } of lugares) {
+      for (const c of cosas)
+        if (c.tipo === 'mal') av(`«Muestra:» ${donde} no se entiende («${c.cita}»): ${c.mal}`)
+      if (cosas.length > tope)
         av(
-          `nombra ${n} cosas para mirar y al lado se ven ${TOPE_JUNTO}: deja las que hacen falta, o repártelas en más casillas`,
+          `«Muestra:» ${donde} trae ${cosas.length} cosas y se ven ${tope}: deja las que hacen falta, o repártelas`,
         )
-      if (seMira)
-        for (const r of sinSuCarpeta(texto))
-          av(
-            `nombra \`${r}\` sin su carpeta y no se puede mostrar: va con su ruta (\`evidencia/…/${r}\`) o, si no es para mirar, sin comillas invertidas`,
-          )
     }
+    if (lineasMuestra(q).some((l) => l === ''))
+      av('tiene una línea «Muestra:» vacía: qué se muestra, o `nada`')
+    // Con varias opciones en un renglón no se sabe de cuál es la línea de abajo.
+    const renglon = partirLineas(e.texto)
+      .slice(q.linea, q.hasta + 1)
+      .find((l) => /(?:^|\s)A\)\s.*\s·\s+B\)\s/.test(l))
+    if (renglon && q.opciones.some((o) => o.muestra))
+      av('lleva «Muestra:» en una opción y las opciones van en un mismo renglón: una opción por renglón')
+    for (const r of nombradoSinMostrar(
+      q,
+      lugares.flatMap((l) => l.cosas),
+      a,
+    ))
+      av(
+        `nombra ${r} en el texto y no lo muestra: súmalo a «Muestra:» debajo de lo que ilustra o, si no hace falta verlo, no lo nombres por su ruta`,
+      )
   }
   return avisos
 }
+
+const claveDeRuta = (r: string) =>
+  r
+    .replace(/\\/g, '/')
+    .replace(/^(?:\.?\/)+/, '')
+    .toLowerCase()
+    .replace(/^docs\//, '')
+
+/** Las imágenes, las maquetas, los scripts y lo de un plugin que nombra el texto y no están en la lista. */
+function nombradoSinMostrar(q: PreguntaLeida, cosas: readonly Cosa[], a: ArchivosControl): string[] {
+  const hay = new Set(
+    cosas.flatMap((c) =>
+      c.tipo === 'maqueta'
+        ? [claveDeRuta(`diseno/${c.archivo}`)]
+        : c.tipo === 'imagen'
+          ? [claveDeRuta(c.ruta)]
+          : c.tipo === 'plugin'
+            ? [c.cita, ...(c.captura ? [claveDeRuta(c.captura)] : [])]
+            : [],
+    ),
+  )
+  const textos = textosConScripts(q)
+  const dePlugin = textos.flatMap(citasDePlugin)
+  const limpios = textos.map(sinCitasDePlugin)
+  // En una tarea, la ruta de una imagen puede ser donde el usuario la tiene que dejar.
+  const imagenes = esTarea(q) ? [] : capturasCitadas(limpios)
+  const r = [
+    ...maquetasCitadas(limpios).map((m) => `diseno/${m}`),
+    ...imagenes.filter((i) => !/(^|\/)diseno\/app-hoy\//i.test(i)),
+  ]
+    .filter((x) => !hay.has(claveDeRuta(x)))
+    .map((x) => `\`${x}\``)
+  for (const c of dePlugin) if (!hay.has(`plugin:${c.carpeta}/${c.que}`)) r.push(`«${c.nombre}» de un plugin`)
+  const scripts = (a.documentos ?? []).find((d) => d.ruta === RUTA_SCRIPTS)
+  if (scripts) {
+    const env = entornoDeScripts(scripts.texto)
+    const de = (ts: readonly string[]) =>
+      ts
+        .flatMap((t) => citasDe(t, env))
+        .flatMap((c) => (c.tipo === 'seccion' && c.ruta === RUTA_SCRIPTS ? [c] : []))
+    const puestos = new Set(de(cosas.map((c) => c.cita)).map((c) => c.ancla))
+    const ejecutables = new Set(leerScripts(scripts.texto).map((s) => s.linea))
+    const titulos = env.indice.encabezados.get(RUTA_SCRIPTS) ?? []
+    for (const c of de(textos))
+      if (!puestos.has(c.ancla) && titulos.some((x) => x.ancla === c.ancla && ejecutables.has(x.n)))
+        r.push(`el script \`scripts.md\` › ${titulos.find((x) => x.ancla === c.ancla)?.texto ?? ''}`)
+  }
+  return [...new Set(r)]
+}
+
+/** Un índice con solo los títulos de `scripts.md`. */
+const entornoDeScripts = (texto: string): EntornoCitas => ({
+  indice: {
+    codigos: new Map(),
+    encabezados: new Map([[RUTA_SCRIPTS, encabezadosDe(texto)]]),
+    filas: new Map(),
+    preguntas: new Map(),
+  },
+  existe: (r) => r === RUTA_SCRIPTS,
+  desde: 'docs/estado.md',
+  propio: '',
+})
 
 /** Un código con el que empieza lo citado (`04-ux.md` › F-12). */
 const CODIGO_CITADO = /^([A-Z]{1,4})-?(\d{1,4})(?![\w-])/
@@ -346,7 +440,10 @@ const CODIGO_CITADO = /^([A-Z]{1,4})-?(\d{1,4})(?![\w-])/
  * tabla, un ítem) sí se encuentra; un documento que no está en `docs/` no se mira: puede ser de la raíz.
  */
 function loQueNoSeEncuentra(e: ArchivoLeido, documentos: readonly ArchivoLeido[]): Aviso[] {
-  const preguntas = leerPreguntas(e.texto).map((q) => ({ q, textos: textosConScripts(q) }))
+  const preguntas = leerPreguntas(e.texto).map((q) => ({
+    q,
+    textos: [...textosConScripts(q), ...lineasMuestra(q)],
+  }))
   if (!preguntas.some(({ textos }) => textos.some((t) => /\.md`|scripts/i.test(t)))) return []
   const textoDe = new Map(documentos.map((d) => [d.ruta, d.texto]))
   const encabezados = new Map<string, Encabezado[]>()
@@ -408,7 +505,7 @@ function loQueNoSeEncuentra(e: ArchivoLeido, documentos: readonly ArchivoLeido[]
 
 /**
  * Lo que una pregunta nombra de un plugin (T-369): la cita mal escrita, el plugin que no está o no recibe qué mostrar, la
- * que va sin su captura y la que está donde no se abre (el título). En una opción sí: va junto a ella (T-401).
+ * que va sin su captura y la que está donde no se abre (el título y, en una pregunta de antes, una opción).
  */
 function citasDePlugins(e: ArchivoLeido, a: ArchivosControl): Aviso[] {
   const avisos: Aviso[] = []
@@ -419,11 +516,16 @@ function citasDePlugins(e: ArchivoLeido, a: ArchivosControl): Aviso[] {
       av(
         `cita mal algo de un plugin (${mal}): va \`[La mochila](plugin:<carpeta del plugin>/<qué mostrar>)\`, con \`<…>\` alrededor del destino si lleva espacios`,
       )
-    if (citasDePlugin(q.pregunta).length > 0)
-      av(
-        'cita algo de un plugin en el título, donde no se puede tocar: va en el `Contexto:`, en su casilla o en su opción',
+    const conLista = listaDeMuestra(q) !== null
+    if (
+      textosDe({ ...q, contexto: '', opciones: conLista ? [] : q.opciones }).some(
+        (t) => citasDePlugin(t).length > 0,
       )
-    for (const c of textosDe({ ...q, pregunta: '' }).flatMap(citasDePlugin)) {
+    )
+      av(
+        `cita algo de un plugin en el título${conLista ? '' : ' o en una opción'}, donde no se puede tocar: va en una línea \`Muestra:\`, debajo de lo que ilustra`,
+      )
+    for (const c of (conLista ? lineasMuestra(q) : [q.contexto]).flatMap(citasDePlugin)) {
       const p = a.plugins?.find((x) => x.carpeta === c.carpeta)
       if (a.plugins && !p)
         av(`cita «${c.nombre}» del plugin \`${c.carpeta}\`, que no está en \`.iridium/plugins/\``)

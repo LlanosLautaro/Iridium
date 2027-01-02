@@ -3,6 +3,7 @@
 // IA (y dice qué falta o qué está mal, en palabras que la IA corrige sola) y arma el texto nuevo de cada documento.
 // Lo que toca el disco (el número, escribir sin pisar a otra IA y pasar por el control) está en `app/anotar.ts`.
 import { rutaEnDocs } from './comprobado'
+import { leerCosas } from './muestra'
 import { TIPOS_PREGUNTA, type TipoPregunta } from './pendientes'
 import { partirLineas, titulos } from './visor/lineas'
 
@@ -17,6 +18,14 @@ export interface OpcionNueva {
   cambia: string | null
   /** Por qué es la recomendada; null si no lo es. */
   recomendada: string | null
+  /** Lo que se ve debajo de ella (D-491), ya escrito como va en «Muestra:». */
+  muestra: string[]
+}
+
+/** Una casilla y lo que se ve debajo de ella. */
+export interface CasillaNueva {
+  texto: string
+  muestra: string[]
 }
 
 export interface PreguntaNueva {
@@ -33,7 +42,11 @@ export interface PreguntaNueva {
   /** El informe del evaluador aparte (D-341), relativo a `docs/` (`evidencia/PR-I4.md`); null si no va. */
   comprobado: string | null
   opciones: OpcionNueva[]
-  casillas: string[]
+  casillas: CasillaNueva[]
+  /** Lo que se aprueba, entero debajo de «Qué se decide» (T-161); null si no va. */
+  aprueba: string | null
+  /** Lo que se ve arriba, de toda la pregunta (D-491). */
+  muestra: string[]
 }
 
 export interface TrabajoNuevo {
@@ -85,6 +98,38 @@ const texto = (v: unknown) => (typeof v === 'string' ? v : '')
 const lista = (v: unknown) => (Array.isArray(v) ? v : [])
 const sinAcentos = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
+/**
+ * La lista `muestra` de un lugar (D-491): `{ nombre, que, captura }` por cosa, escrita como va en la línea «Muestra:».
+ * `donde` es para el error: lo que no se entiende se dice antes de gastar un número.
+ */
+function leerMuestra(v: unknown, donde: string): Leido<string[]> {
+  const r: string[] = []
+  for (const x of Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]) {
+    const c = (x && typeof x === 'object' ? x : { que: x }) as Record<string, unknown>
+    const nombre = dato(texto(c.nombre))
+      .replace(/[`[\]]/g, '')
+      .replace(/[\s:]+$/, '')
+    let que = enUnaLinea(texto(c.que)).replace(/\.$/, '')
+    if (!que)
+      return { error: `Cada cosa de «muestra» (${donde}) lleva «que»: su ruta, su enlace o su script.` }
+    const captura = enUnaLinea(texto(c.captura)).replace(/`/g, '')
+    if (/^plugin:/i.test(que)) {
+      if (!nombre) return { error: `Lo de un plugin en «muestra» (${donde}) lleva su «nombre».` }
+      r.push(`[${nombre}](${/\s/.test(que) ? `<${que}>` : que})${captura ? ` (\`${captura}\`)` : ''}`)
+    } else {
+      if (!/`|^https:|^\[/.test(que)) {
+        const [archivo = '', ...titulo] = que.split(/\s*›\s*/)
+        que = [`\`${archivo.trim()}\``, ...titulo].join(' › ')
+      }
+      r.push(nombre ? `${nombre}: ${que}` : que)
+    }
+    const mal = leerCosas(r.at(-1) ?? '').find((y) => y.tipo === 'mal')
+    if (mal?.tipo === 'mal')
+      return { error: `No se entiende «${mal.cita}» de «muestra» (${donde}): ${mal.mal}.` }
+  }
+  return { ok: r }
+}
+
 /** Lo que manda la IA para `anotar_pregunta`. */
 export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva> {
   const t = titulo(texto(args.titulo))
@@ -100,6 +145,16 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
   const decide = enUnaLinea(texto(args.decide))
   if (decide && tipo !== 'decisión' && tipo !== 'prueba' && tipo !== 'tarea')
     return { error: '«decide» va en una decisión (o en una prueba o una tarea que cierra algo).' }
+  const muestra = leerMuestra(args.muestra, 'arriba')
+  if ('error' in muestra) return muestra
+  const aprueba = leerMuestra(args.aprueba, 'lo que se aprueba')
+  if ('error' in aprueba) return aprueba
+  if (aprueba.ok.length > 1 || (aprueba.ok[0] && leerCosas(aprueba.ok[0])[0]?.tipo !== 'documento'))
+    return {
+      error: '«aprueba» es un solo documento o una de sus secciones: `02-definicion.md` › Alcance.',
+    }
+  if (aprueba.ok.length && !decide)
+    return { error: '«aprueba» va debajo de «decide»: di también qué se decide.' }
   const opciones: OpcionNueva[] = []
   for (const o of lista(args.opciones)) {
     const c = (o && typeof o === 'object' ? o : { texto: o }) as Record<string, unknown>
@@ -116,11 +171,24 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
     const r = c.recomendada
     const porque =
       typeof r === 'string' ? dato(r).replace(/[()]/g, '').replace(/\.$/, '') : r === true ? '' : null
-    opciones.push({ texto: antes.replace(/\s+—\s*$/, ''), cambia, recomendada: porque })
+    const suya = leerMuestra(c.muestra, `la opción ${String.fromCharCode(65 + opciones.length)}`)
+    if ('error' in suya) return suya
+    opciones.push({
+      texto: antes.replace(/\s+—\s*$/, ''),
+      cambia,
+      recomendada: porque,
+      muestra: suya.ok,
+    })
   }
-  const casillas = lista(args.casillas)
-    .map((c) => enUnaLinea(texto(c)).replace(/^\[[ xX]?\]\s*/, ''))
-    .filter(Boolean)
+  const casillas: CasillaNueva[] = []
+  for (const x of lista(args.casillas)) {
+    const c = (x && typeof x === 'object' ? x : { texto: x }) as Record<string, unknown>
+    const ct = enUnaLinea(texto(c.texto)).replace(/^\[[ xX]?\]\s*/, '')
+    if (!ct) continue
+    const suya = leerMuestra(c.muestra, `la casilla ${casillas.length + 1}`)
+    if ('error' in suya) return suya
+    casillas.push({ texto: ct, muestra: suya.ok })
+  }
   // El número lo pone Iridium.
   const pasos = lista(args.pasos)
     .map((c) => enUnaLinea(texto(c)).replace(/^\d{1,2}[.)]\s+/, ''))
@@ -181,6 +249,8 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
       comprobado: comprobado ? rutaEnDocs(comprobado) : null,
       opciones,
       casillas,
+      aprueba: aprueba.ok[0] ?? null,
+      muestra: muestra.ok,
     },
   }
 }
@@ -256,21 +326,29 @@ function finDeLinea(t: string): string {
 /** Las líneas del ítem `- **Q-n — …**` con su sangría; `frente` ya es el nombre del frente. */
 export function lineasDePregunta(codigo: string, p: PreguntaNueva, frente: string | null): string[] {
   const tipo = [p.tipo, ...(p.frena ? ['frena'] : []), ...(frente ? [`Frente: ${frente}`] : [])].join(' · ')
+  const de = (cosas: readonly string[]) => (cosas.length ? [`Muestra: ${cosas.join(' · ')}`] : [])
+  // Sin nada que mostrar también se dice: así no se lee como una de antes (D-491).
+  const alguna = p.aprueba || [p, ...p.opciones, ...p.casillas].some((x) => x.muestra.length > 0)
   const lineas = [
     `- **${codigo} — ${p.titulo}**`,
     `  Tipo: ${tipo}`,
     ...(p.decide ? [`  Decide: ${p.decide}`] : []),
+    ...de(p.aprueba ? [p.aprueba] : []).map((l) => `  ${l}`),
     `  Contexto: ${p.contexto}`,
+    ...(alguna ? de(p.muestra) : ['Muestra: nada']).map((l) => `  ${l}`),
     ...(p.comprobado ? [`  Comprobado: \`${p.comprobado}\``] : []),
   ]
   const opcion = (o: OpcionNueva, i: number) =>
     `${String.fromCharCode(65 + i)}) ${o.texto}${o.recomendada !== null ? ` (recomendada: ${o.recomendada})` : ''}${o.cambia ? ` — ${o.cambia}` : ''}`
   // Con lo que cambia, una opción por renglón (D-325); sin él, en una línea como antes.
-  if (p.opciones.some((o) => o.cambia))
-    lineas.push('  Opciones:', ...p.opciones.map((o, i) => `  ${opcion(o, i)}`))
+  if (p.opciones.some((o) => o.cambia || o.muestra.length > 0))
+    lineas.push(
+      '  Opciones:',
+      ...p.opciones.flatMap((o, i) => [`  ${opcion(o, i)}`, ...de(o.muestra).map((l) => `     ${l}`)]),
+    )
   else if (p.opciones.length) lineas.push(`  Opciones: ${p.opciones.map(opcion).join(' · ')}`)
   for (const [i, c] of p.pasos.entries()) lineas.push(`  ${i + 1}. ${c}`)
-  for (const c of p.casillas) lineas.push(`  - [ ] ${c}`)
+  for (const c of p.casillas) lineas.push(`  - [ ] ${c.texto}`, ...de(c.muestra).map((l) => `    ${l}`))
   return lineas
 }
 

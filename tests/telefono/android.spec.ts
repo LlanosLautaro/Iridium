@@ -334,12 +334,16 @@ test('cada cosa junto a su casilla, y el gesto Atrás cierra la grande sin marca
       '\n\n## Próximo paso',
       `\n- **Q-2 — Prueba la galería nueva**
   Tipo: prueba
-  Contexto: con \`scripts.md\` › Abrir la galería.
+  Contexto: con fotos cargadas.
+  Muestra: \`scripts.md\` › Abrir la galería
   1. Abre la galería.
   2. Achica la ventana.
-  - [ ] La grilla no se corta (así tiene que quedar \`diseno/pantallas/galeria.html\`)
-  - [ ] El fondo es claro (\`capturas/claro.svg\`)
-  - [ ] El pie no tapa nada (el pie \`capturas/no-esta.png\`)
+  - [ ] La grilla no se corta
+    Muestra: Así tiene que quedar: \`diseno/pantallas/galeria.html\`
+  - [ ] El fondo es claro
+    Muestra: \`capturas/claro.svg\`
+  - [ ] El pie no tapa nada
+    Muestra: El pie: \`capturas/no-esta.png\`
 
 ## Próximo paso`,
     ),

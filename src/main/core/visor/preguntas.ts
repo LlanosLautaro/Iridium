@@ -6,6 +6,7 @@
 // Las mismas reglas están en el framework (`formatos/preguntas.md`) y las revisa el control (D-092): si
 // cambian acá, cambian allá en el mismo cambio.
 import type { OpcionPregunta } from '../../../compartido/visor'
+import { lineaMuestra } from '../muestra'
 import { lineasFueraDeCodigo, partirLineas, titulos } from './lineas'
 
 export interface PreguntaLeida {
@@ -111,10 +112,24 @@ export function separarOpciones(contexto: string): { contexto: string; opciones:
 /**
  * `A) 3D (recomendada) · B) plana.` → dos opciones, la primera recomendada. Si una parte no se entiende, ninguna.
  * También acepta una opción por línea (`Opciones:` y debajo `A) …`, `B) …`) y `(recomendada: motivo)`, que deja el motivo.
- * Lo que va después de ` — ` es lo que cambia con esa opción (D-325) y queda aparte, en `cambia`.
+ * Lo que va después de ` — ` es lo que cambia con esa opción (D-325) y queda aparte, en `cambia`; y las líneas `Muestra:`
+ * de debajo, en `muestra` (D-491).
  */
 export function leerOpciones(tramo: string): OpcionPregunta[] {
-  const partes = tramo
+  const muestra = new Map<string, string[]>()
+  const lineas: string[] = []
+  let letra = ''
+  for (const l of tramo.split('\n')) {
+    const dice = lineaMuestra(l)
+    if (dice !== null && letra !== '') {
+      muestra.set(letra, [...(muestra.get(letra) ?? []), dice])
+      continue
+    }
+    letra = [...l.matchAll(/(?:^\s*|\s·\s+)([A-Z])\)\s/g)].at(-1)?.[1] ?? letra
+    lineas.push(l)
+  }
+  const partes = lineas
+    .join('\n')
     .trim()
     .replace(/\.$/, '')
     .split(/\s+·\s+|\n(?=\s*[A-Z]\)\s)/)
@@ -145,7 +160,14 @@ export function leerOpciones(tramo: string): OpcionPregunta[] {
       : ''
     if (raya) texto = texto.slice(0, raya.index).trim()
     if (motivo) texto += ` (${motivo})`
-    opciones.push({ letra: m[1], texto, recomendada, ...(cambia ? { cambia } : {}) })
+    const suya = muestra.get(m[1])
+    opciones.push({
+      letra: m[1],
+      texto,
+      recomendada,
+      ...(cambia ? { cambia } : {}),
+      ...(suya ? { muestra: suya } : {}),
+    })
   }
   return opciones
 }

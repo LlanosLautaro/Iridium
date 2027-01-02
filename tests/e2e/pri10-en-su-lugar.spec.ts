@@ -1,5 +1,5 @@
-// PR-I10 (T-401, E-183) con la app abierta y el motor falso: cada imagen, maqueta o script junto a su casilla o su opción,
-// con su nombre; las instrucciones a la vista; el botón del script en el chat.
+// PR-I10 (T-401, D-491) con la app abierta y el motor falso: lo que dice cada `Muestra:`, junto a su casilla o su opción y
+// con su nombre, y nada más; una pregunta de antes, como siempre; las instrucciones a la vista; el botón del script en el chat.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,20 +11,28 @@ const ESTADO = `# Estado
 ## Preguntas abiertas
 - **Q-1 — Prueba el buscador nuevo del catálogo**
   Tipo: prueba
-  Contexto: con \`scripts.md\` › Abrir el catálogo.
+  Contexto: la lista sale de \`evidencia/conica.svg\`.
+  Muestra: \`scripts.md\` › Abrir el catálogo
   1. Escribe «lám».
   2. Borra letra por letra con Retroceso.
-  - [ ] Con tres letras queda solo lo que buscas (así tiene que quedar la lista \`evidencia/lista.svg\`, antes \`evidencia/antes.svg\`)
-  - [ ] Se ve como la maqueta (\`diseno/pantallas/buscar.html\`)
-  - [ ] La de pie entra en el rincón (lámpara de pie \`evidencia/no-esta.png\`, dañada \`evidencia/danada.png\`)
-  - [ ] Cierra con \`scripts.md\` › Cerrar todo.
+  - [ ] Con tres letras queda solo lo que buscas
+    Muestra: Así tiene que quedar la lista: \`evidencia/lista.svg\` · Antes: \`evidencia/antes.svg\`
+  - [ ] Se ve como la maqueta
+    Muestra: \`diseno/pantallas/buscar.html\`
+  - [ ] La de pie entra en el rincón
+    Muestra: Lámpara de pie: \`evidencia/no-esta.png\` · Dañada: \`evidencia/danada.png\`
+  - [ ] Cierra todo
+    Muestra: \`scripts.md\` › Cerrar todo
 - **Q-2 — ¿Qué pantalla lleva la lámpara de mesa?**
   Tipo: decisión
   Decide: la forma de la pantalla.
+  Muestra: \`02-definicion.md\` › Alcance
   Contexto: las dos entran en el estante.
   Opciones:
-  A) Cónica (\`evidencia/conica.svg\`) (recomendada: gasta menos) — alumbra solo la mesa
-  B) Redonda (\`evidencia/redonda.svg\`) — alumbra parejo todo el cuarto
+  A) Cónica (recomendada: gasta menos) — alumbra solo la mesa
+     Muestra: \`evidencia/conica.svg\`
+  B) Redonda — alumbra parejo todo el cuarto
+     Muestra: \`evidencia/redonda.svg\`
 - **Q-3 — ¿Seguimos con la versión larga?**
   Tipo: decisión
   Decide: si va.
@@ -35,8 +43,13 @@ const ESTADO = `# Estado
 - **Q-4 — Una prueba larga**
   Tipo: prueba
   Contexto: sigue estos pasos.
+  Muestra: nada
 ${Array.from({ length: 12 }, (_, i) => `  ${i + 1}. Paso número ${i + 1}.`).join('\n')}
   - [ ] Anda
+- **Q-5 — Una de antes, sin la línea**
+  Tipo: prueba
+  Contexto: mira \`evidencia/lista.svg\` con \`scripts.md\` › Cerrar todo.
+  - [ ] Se ve como \`evidencia/antes.svg\`
 
 ## Próximo paso
 Seguir.
@@ -55,6 +68,10 @@ test.beforeEach(async () => {
   await mkdir(join(docs, 'evidencia'), { recursive: true })
   await mkdir(join(docs, 'diseno/pantallas'), { recursive: true })
   await writeFile(join(docs, 'estado.md'), ESTADO)
+  await writeFile(
+    join(docs, '02-definicion.md'),
+    '# Definición\n\n## Alcance\nDos lámparas, sin regulador.\n',
+  )
   await writeFile(
     join(docs, 'scripts.md'),
     '# Scripts\n\n## Abrir el catálogo\n**Ejecutar:** `echo catalogo-abierto`\n\n## Cerrar todo\n**Ejecutar:** `echo todo-cerrado`\n\n## Perdido\n**Abrir:** `no-esta`\n',
@@ -122,8 +139,9 @@ test('una prueba: cómo se hace a la vista y cada cosa debajo de su casilla', as
   await expect(casillas.nth(2).locator('.nombre-pz').first()).toHaveText(
     'Lámpara de pie · evidencia/no-esta.png',
   )
-  // Nada se repite arriba.
+  // Nada se repite arriba, y la imagen que solo nombra el contexto queda como enlace.
   await expect(q1.locator('.citado-q')).toHaveCount(0)
+  await expect(q1.locator('.contexto').getByText('conica.svg')).toBeVisible()
   await expect(q1.locator('.scripts-q')).toHaveCount(2)
   await expect(casillas.nth(3).getByRole('button', { name: 'Cerrar todo' })).toBeVisible()
   await q1.screenshot({ path: 'test-results/pri10-prueba.png' })
@@ -164,6 +182,7 @@ test('una decisión: lo de cada opción debajo de ella, y mirar no la elige', as
   const win = await abrir()
   const q2 = win.locator('[data-q="Q-2"]').first()
   const opciones = q2.locator('.con-suyo')
+  await expect(q2.getByText('Dos lámparas, sin regulador.')).toBeVisible()
   await expect(opciones.nth(0).locator('.texto-opcion')).toHaveText(
     'Cónica (gasta menos)alumbra solo la mesa',
   )
@@ -196,8 +215,17 @@ test('una decisión: lo de cada opción debajo de ella, y mirar no la elige', as
   await expect(q2.locator('.resumen-q img.mini-pz')).toHaveCount(1)
   await q2.screenshot({ path: 'test-results/pri10-respondida.png' })
   expect(await readFile(join(raiz, 'Alfa/docs/respuestas/Q-2.md'), 'utf8')).toContain(
-    '**Opción:** B) Redonda (`evidencia/redonda.svg`)',
+    '**Opción:** B) Redonda\n',
   )
+})
+
+test('una de antes, sin la línea: lo que cita, todo arriba, como siempre', async () => {
+  const win = await abrir()
+  const q5 = win.locator('[data-q="Q-5"]').first()
+  await expect(q5.locator('.con-suyo .suyo')).toHaveCount(0)
+  await expect(q5.locator('.citado-q img')).toHaveCount(2)
+  await expect(q5.locator('.scripts-q').getByRole('button', { name: 'Cerrar todo' })).toBeVisible()
+  await q5.screenshot({ path: 'test-results/pri10-de-antes.png' })
 })
 
 test('en el chat, un script nombrado lleva su botón y lo corre', async () => {

@@ -11,6 +11,7 @@
 //   La nota general.
 import { type Borrador, borradorVacio, LINEA_PROVISIONAL } from '../../compartido/respuestas'
 import type { OpcionPregunta } from '../../compartido/visor'
+import { diceQueMuestra, type ListaDeMuestra, leerCosas, lineaMuestra, tieneMuestra } from './muestra'
 import { leerRespuesta, OTRO } from './visor/respuestas'
 
 const PUNTO = /^[-*+]\s+\[([ xX])\]\s+(.+)$/
@@ -27,24 +28,36 @@ const ROTULO = /^\s*[A-ZÁÉÍÓÚÑ][\p{L} ]{0,24}:\s/u
  * Separa el contexto de una pregunta (ya sin el tramo `Opciones:`): quita la línea `Tipo:` y el rótulo
  * `Contexto:`, saca la línea `Decide:` (qué se decide, D-325; con las que la siguen hasta otro rótulo), la línea
  * `Comprobado:` (el informe del evaluador aparte, D-341) y los puntos
- * `- [ ]` de las pruebas y las tareas (D-019), que pasan a ser casillas. Los pasos `1.` son casillas solo si no hay
- * ninguna `- [ ]` (Q-70): con ellas dicen cómo probar y quedan en el contexto (T-401, PR-I10).
+ * `- [ ]` de las pruebas y las tareas (D-019), que pasan a ser casillas. Los pasos `1.` también son casillas (Q-70),
+ * salvo en una pregunta que dice qué muestra (D-491) y tiene alguna `- [ ]`: ahí dicen cómo se hace y quedan en el
+ * contexto. Las líneas `Muestra:` van aparte, en `muestra`, con lo que tienen arriba.
  */
 export function partesDelContexto(contexto: string): {
   texto: string
   puntos: string[]
   decide: string
   comprobado: string
+  /** Solo si tiene alguna línea `Muestra:` (D-491). */
+  muestra?: { decide: string[]; arriba: string[]; puntos: string[][] }
 } {
   const lineas = contexto.split('\n')
   if (/^\s*Tipo:/i.test(lineas[0] ?? '')) lineas.shift()
-  const conCasillas = lineas.some((l) => PUNTO.test(l.trim()))
+  const conInstrucciones = diceQueMuestra(contexto, []) && lineas.some((l) => PUNTO.test(l.trim()))
+  const muestra = { decide: [] as string[], arriba: [] as string[], puntos: [] as string[][] }
   const puntos: string[] = []
   const texto: string[] = []
   const decide: string[] = []
   let comprobado = ''
   let enDecide = false
+  // De quién es la próxima línea `Muestra:`: de lo último que se leyó.
+  let lugar = muestra.arriba
   for (const l of lineas) {
+    const dice = lineaMuestra(l)
+    if (dice !== null) {
+      enDecide = false
+      lugar.push(dice)
+      continue
+    }
     const p = PASO.exec(l.trim())
     const d = /^\s*Decide:\s*(.*)$/i.exec(l)
     const c = /^\s*Comprobado:\s*(.*)$/i.exec(l)
@@ -53,17 +66,27 @@ export function partesDelContexto(contexto: string): {
       comprobado = (c[1] ?? '').trim()
     } else if (d) {
       enDecide = true
+      lugar = muestra.decide
       decide.push(d[1] ?? '')
-    } else if (p?.[1] && !(conCasillas && NUMERADO.test(l.trim()))) {
+    } else if (p?.[1] && !(conInstrucciones && NUMERADO.test(l.trim()))) {
       enDecide = false
+      lugar = []
+      muestra.puntos.push(lugar)
       puntos.push(p[1].trim())
     } else if (enDecide && l.trim() !== '' && !ROTULO.test(l)) decide.push(l.trim())
     else {
       enDecide = false
+      lugar = muestra.arriba
       texto.push(l.replace(/^\s*Contexto:\s*/i, ''))
     }
   }
-  return { texto: texto.join('\n').trim(), puntos, decide: decide.join(' ').trim(), comprobado }
+  return {
+    texto: texto.join('\n').trim(),
+    puntos,
+    decide: decide.join(' ').trim(),
+    comprobado,
+    ...(tieneMuestra(contexto, []) ? { muestra } : {}),
+  }
 }
 
 /** Donde una pregunta puede nombrar un script: lo miran la tarjeta, para su botón, y el control (T-400). */
@@ -153,4 +176,20 @@ export function borradorDeRespuesta(texto: string, q: PreguntaParaResponder): Bo
   b.nota = resto.join('\n').trim()
   b.imagenes = [...leida.imagenes]
   return b
+}
+
+/** La lista de lo que muestra una pregunta (D-491), cada cosa en su lugar; null en una de antes, que no lo dice. */
+export function listaDeMuestra(q: {
+  contexto: string
+  opciones: readonly OpcionPregunta[]
+}): ListaDeMuestra | null {
+  if (!diceQueMuestra(q.contexto, q.opciones)) return null
+  const { muestra } = partesDelContexto(q.contexto)
+  const de = (lineas: readonly string[] = []) => lineas.flatMap(leerCosas)
+  return {
+    decide: de(muestra?.decide),
+    arriba: de(muestra?.arriba),
+    puntos: (muestra?.puntos ?? []).map((x) => de(x)),
+    opciones: q.opciones.map((o) => de(o.muestra)),
+  }
 }

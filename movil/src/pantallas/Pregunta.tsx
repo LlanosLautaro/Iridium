@@ -326,6 +326,7 @@ export function Pregunta({
     alFallar: alFallarImagen,
   }
   const sitios = q.citado?.sitios ?? []
+  const seccion = (s: SeDecideCelular, i: number) => <LoQueSeDecide key={`${s.etiqueta} ${i}`} s={s} />
   // Como en la PC: donde alcanza con escribir algo, alcanza con una imagen.
   const conFotos = Array.from({ length: f.fotos.length + deAntes }, () => '')
   const listo = b !== null && !f.achicando && puedeEnviar({ ...b, imagenes: conFotos }, q)
@@ -379,7 +380,7 @@ export function Pregunta({
             <TextoContexto texto={q.contexto} oculto={!detalles} alMedir={setRenglones} />
           )}
         </div>
-        <Lugar l={q.lugares?.arriba} sitios={sitios} con={con} />
+        <Lugar l={q.lugares?.arriba} sitios={sitios} con={con} seccion={seccion} />
         {q.citado && !q.lugares && (
           <LoCitado
             c={q.citado}
@@ -435,7 +436,7 @@ export function Pregunta({
                     {o.cambia && <span className="cambia">{o.cambia}</span>}
                   </span>
                 </label>
-                <Lugar l={q.lugares?.opciones[i]} sitios={sitios} con={con} />
+                <Lugar l={q.lugares?.opciones[i]} sitios={sitios} con={con} seccion={seccion} />
               </div>
             ))}
             <label className="opcion">
@@ -474,7 +475,7 @@ export function Pregunta({
                   />
                   <span>{p}</span>
                 </label>
-                <Lugar l={q.lugares?.puntos[i]} sitios={sitios} con={con} />
+                <Lugar l={q.lugares?.puntos[i]} sitios={sitios} con={con} seccion={seccion} />
                 <input
                   className="campo chico"
                   aria-label={`Nota de «${p}»`}

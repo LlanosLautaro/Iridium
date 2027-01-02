@@ -124,11 +124,13 @@ function Formulario({
   ruta,
   p,
   b,
+  abrirDoc,
   cambiar,
 }: {
   ruta: string
   p: PendienteVista
   b: Borrador
+  abrirDoc: (d: Destino) => void
   cambiar: (cambio: Partial<Borrador>) => void
 }) {
   // La misma pregunta puede estar a la vez en la Bandeja y en Frentes, y otro proyecto abierto puede tener su Q del
@@ -162,11 +164,11 @@ function Formulario({
                 clase="nota-punto"
                 valor={b.notas[i] ?? ''}
                 placeholder="Nota, si falló"
-                aria-label={`Nota de: ${p.junto.puntos[i]?.texto ?? punto}`}
+                aria-label={`Nota de: ${punto}`}
                 alCambiar={(v) => cambiar({ notas: b.notas.map((n, j) => (j === i ? v : n)) })}
               />
             </div>
-            <Junto ruta={ruta} j={p.junto.puntos[i]} />
+            <Junto ruta={ruta} j={p.junto.puntos[i]} abrirDoc={abrirDoc} />
           </div>
         ))}
       </div>
@@ -189,8 +191,8 @@ function Formulario({
               <span className="letra-q">{o.letra})</span>
               {/* Lo que cambia va debajo del texto, en gris (D-325); la recomendada, al lado, como siempre. */}
               <span className="texto-opcion">
-                <span>{p.junto.opciones[i]?.texto ?? o.texto}</span>
-                {o.cambia && <span className="cambia">{p.junto.opciones[i]?.cambia ?? o.cambia}</span>}
+                <span>{o.texto}</span>
+                {o.cambia && <span className="cambia">{o.cambia}</span>}
               </span>
               {o.recomendada && (
                 <span className="senal recomendada">
@@ -200,7 +202,7 @@ function Formulario({
               )}
             </label>
             {/* Fuera de lo que se marca: mirar una no la elige (T-401). */}
-            <Junto ruta={ruta} j={p.junto.opciones[i]} />
+            <Junto ruta={ruta} j={p.junto.opciones[i]} abrirDoc={abrirDoc} />
           </div>
         ))}
         <label className="fila opcion-q otro">
@@ -276,7 +278,7 @@ function ImagenesQ({
 }
 
 /** Lo que quedó respondido, para leerlo de un vistazo. */
-function Resumen({ ruta, p }: { ruta: string; p: PendienteVista }) {
+function Resumen({ ruta, p, abrirDoc }: { ruta: string; p: PendienteVista; abrirDoc: (d: Destino) => void }) {
   const b = p.borrador
   const cual = p.opciones.findIndex((o) => o.letra === b.opcion)
   const elegida = p.opciones[cual]
@@ -293,12 +295,12 @@ function Resumen({ ruta, p }: { ruta: string; p: PendienteVista }) {
         <span className="r">
           <b>{elegida.letra})</b>
           <span>
-            {suya?.texto ?? elegida.texto}
-            {elegida.cambia && <span className="cambia">{suya?.cambia ?? elegida.cambia}</span>}
+            {elegida.texto}
+            {elegida.cambia && <span className="cambia">{elegida.cambia}</span>}
           </span>
         </span>
       )}
-      {p.puntos.length === 0 && <Junto ruta={ruta} j={suya} />}
+      {p.puntos.length === 0 && <Junto ruta={ruta} j={suya} abrirDoc={abrirDoc} />}
       {b.opcion === OTRO && (
         <span className="r">
           <b>Otro:</b>
@@ -315,7 +317,7 @@ function Resumen({ ruta, p }: { ruta: string; p: PendienteVista }) {
                 {/* biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027). */}
                 <span dangerouslySetInnerHTML={{ __html: p.puntosHtml[i] ?? '' }} />
                 {b.notas[i] ? <span className="nota"> — {b.notas[i]}</span> : null}
-                <Junto ruta={ruta} j={p.junto.puntos[i]} />
+                <Junto ruta={ruta} j={p.junto.puntos[i]} abrirDoc={abrirDoc} />
               </span>
             </li>
           ))}
@@ -668,11 +670,11 @@ export const Pendiente = memo(function Pendiente({
 
           {mostrarFormulario ? (
             <>
-              <Formulario ruta={ruta} p={p} b={b} cambiar={cambiar} />
+              <Formulario ruta={ruta} p={p} b={b} abrirDoc={abrirDoc} cambiar={cambiar} />
               <ImagenesQ rutas={b.imagenes ?? []} urls={{ ...p.imagenes, ...urls }} quitar={quitarImagen} />
             </>
           ) : (
-            <Resumen ruta={ruta} p={p} />
+            <Resumen ruta={ruta} p={p} abrirDoc={abrirDoc} />
           )}
           {contextoCorto && <TextoContexto html={p.contextoHtml} alMedir={setRenglones} />}
 
@@ -712,7 +714,7 @@ export const Pendiente = memo(function Pendiente({
                   {cuenta(cambio.afuera) ? 'Esto es lo que dice ahora:' : porQueNoCuenta(cambio.afuera)}
                 </span>
                 {cuenta(cambio.afuera) ? (
-                  <Resumen ruta={ruta} p={cambio.afuera} />
+                  <Resumen ruta={ruta} p={cambio.afuera} abrirDoc={abrirDoc} />
                 ) : (
                   cambio.afuera.sinContar?.texto.trim() && (
                     <pre className="archivo-q">{cambio.afuera.sinContar.texto.trim()}</pre>

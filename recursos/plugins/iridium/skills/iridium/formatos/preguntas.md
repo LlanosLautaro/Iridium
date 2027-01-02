@@ -11,13 +11,17 @@ Todo lo que esperás del usuario es una `Q-n`: una decisión, una prueba, un mat
   Contexto: `04-ux.md` › Pantalla principal.
   Opciones:
   A) Lista (recomendada: entra más) — sigo con la UX; entran unas 20 notas por pantalla
+     Muestra: `diseno/pantallas/lista.html`
   B) Grilla — las fotos se ven mejor; entran 8 y hay que bajar más
+     Muestra: `diseno/pantallas/grilla.html`
 - **Q-4 — Probá la primera versión**
   Tipo: prueba · Frente: Compartir
-  Contexto: abrila con `scripts.md` › Abrir en modo desarrollo.
+  Contexto: abrila en modo desarrollo.
+  Muestra: `scripts.md` › Abrir en modo desarrollo
   1. Creá una nota con una foto.
   2. Cerrá la app y volvé a abrirla.
-  - [ ] La nota se ve con su foto (así tiene que quedar `evidencia/I-1/nota.png`)
+  - [ ] La nota se ve con su foto
+    Muestra: Así tiene que quedar: `evidencia/I-1/nota.png`
   - [ ] La nota sigue ahí al cerrar y abrir
 ```
 
@@ -25,34 +29,43 @@ Todo lo que esperás del usuario es una `Q-n`: una decisión, una prueba, un mat
 - La primera línea es `Tipo:` con `decisión`, `consulta`, `prueba`, `tarea` o `formulario`, y después, separadas por ` · `, solo estas palabras: `frena` (si sin la respuesta no podés hacer el Próximo paso), `en pausa` (no cuenta ni avisa hasta que se reactive), `provisional` (una prueba que el usuario aprobó provisionalmente: ver Las respuestas) y `Frente: <nombre>` (un frente que existe).
 - **Decisiones: se deciden sin abrir nada** (D-325). La Bandeja y el celular muestran arriba «Qué se decide» y cada opción con lo que cambia debajo; el `Contexto:` y lo citado quedan plegados.
   - El **título** nombra lo que se elige («¿La primera versión trae importar o espera?»); «¿Va así…?» solo, no.
-  - `Decide:`, en la línea que sigue a `Tipo:`: qué se elige, por qué ahora y qué frena, en una o dos frases que se entiendan sin abrir nada. En una **aprobación** (un portón, una definición), lo nuevo respecto de lo que el usuario ya eligió: lo que agregaste y lo que dejaste afuera; si lo que se aprueba es un texto corto (una frase, un nombre, un título), va entero, entre comillas, en `Decide:` o en la opción, nunca solo citado; lo que ya eligió no se repite, se cita (la `D-n`). **Lo que se aprueba va citado en `Decide:`**, por su sección o su documento (`modulos/alfa/definicion.md` › Alcance, o `02-definicion.md` si es entero): la tarjeta lo muestra entero debajo de «Qué se decide», en su forma (el texto con sus tablas, el diagrama dibujado), y el usuario aprueba sin abrir nada. Citá en `Decide:` solo eso; lo demás va en el `Contexto:`. Una maqueta que se aprueba, por su ruta, como dice «Lo que se mira».
+  - `Decide:`, en la línea que sigue a `Tipo:`: qué se elige, por qué ahora y qué frena, en una o dos frases que se entiendan sin abrir nada. En una **aprobación** (un portón, una definición), lo nuevo respecto de lo que el usuario ya eligió: lo que agregaste y lo que dejaste afuera; si lo que se aprueba es un texto corto (una frase, un nombre, un título), va entero, entre comillas, en `Decide:` o en la opción, nunca solo citado; lo que ya eligió no se repite, se cita (la `D-n`). **Lo que se aprueba va en una línea `Muestra:` debajo de `Decide:`**, por su sección o su documento (``Muestra: `modulos/alfa/definicion.md` › Alcance``, o `02-definicion.md` si es entero): la tarjeta lo muestra entero debajo de «Qué se decide», en su forma (el texto con sus tablas, el diagrama dibujado), y el usuario aprueba sin abrir nada.
   - `Opciones:` en una línea propia y debajo **una opción por renglón**: `A) Texto (recomendada: por qué) — lo que cambia`. Lo que va después de la raya es lo que pasa si la elige: lo que hacés después y lo que gana o pierde. La recomendada lleva `(recomendada: por qué)`. Iridium suma siempre **Otro** con texto libre: «contalo en Otro» no es una opción.
   - El `Contexto:` es cómo se llegó y dónde está el detalle, no lo que se decide. Hasta tres renglones se lee debajo de las opciones; más largo queda plegado.
   - Una prueba o una tarea puede llevar `Decide:` cuando cierra algo («Si anda, el frente cierra»).
   - Las decisiones escritas antes de esta regla siguen valiendo sin `Decide:` (`Opciones: A) … · B) …` en una línea también se lee); el control la pide en toda decisión desde que el proyecto se pone al día con su novedad.
-- **Pruebas y tareas:** solo casillas, un `- [ ]` corto por cosa (la acción y lo que tiene que pasar), **sin** `Opciones:`: la casilla sin marcar y su nota ya dicen qué falló. Cómo se hace va en el `Contexto:`, que se ve arriba, y si son varios pasos, en renglones `1.`, `2.`… antes de las casillas (con `anotar_pregunta`, en `pasos`). Sin ningún `- [ ]`, los pasos se leen como casillas.
-- **Consultas y formularios:** el usuario contesta escribiendo, sin nada que marcar. Una `consulta` pide **una** cosa que solo él sabe o quiere contar; un `formulario`, **varios datos** de una vez. Los dos llevan el título, `Tipo:` y `Contexto:`, sin `Decide:` ni casillas:
+- **Pruebas y tareas:** solo casillas, un `- [ ]` corto por cosa (la acción y lo que tiene que pasar), **sin** `Opciones:`: la casilla sin marcar y su nota ya dicen qué falló. Cómo se hace va en el `Contexto:`, que se ve arriba, y si son varios pasos, en renglones `1.`, `2.`… antes de las casillas (con `anotar_pregunta`, en `pasos`). Sin ningún `- [ ]`, o en una pregunta sin `Muestra:`, los pasos se leen como casillas.
+- **Consultas y formularios:** el usuario contesta escribiendo, sin nada que marcar. Una `consulta` pide **una** cosa que solo él sabe o quiere contar; un `formulario`, **varios datos** de una vez. Los dos llevan el título, `Tipo:`, `Contexto:` y `Muestra:`, sin `Decide:` ni casillas:
   ```markdown
   - **Q-5 — ¿Qué te molesta de la app que usás hoy?**
     Tipo: consulta
     Contexto: con eso elijo qué resolver primero (`00-idea.md` › Problema). Unas líneas alcanzan.
+    Muestra: nada
   - **Q-6 — Los datos para la factura**
     Tipo: formulario · frena
     Contexto: van en el encabezado. Contestá con el número de cada uno; el que no sepas, «no sé»: 1) nombre o razón social; 2) dirección; 3) moneda, por ejemplo pesos.
+    Muestra: nada
   ```
   - Los datos de un formulario van seguidos en el `Contexto:`, con `1)`, `2)`…: en renglones propios, Iridium los vuelve casillas. Hay un solo cuadro para contestar, donde también se pega una imagen.
   - Una consulta puede llevar `Opciones:` si ayudan a contestar; la recomendada no hace falta. Si de la respuesta sale un camino u otro, es una decisión.
 - **Lo que ya comprobó otra IA** (D-341): una prueba que pasó por el evaluador aparte lleva, debajo del `Contexto:`, ``Comprobado: `evidencia/PR-I4.md` `` (relativo a `docs/`). La Bandeja y el celular no muestran el informe (D-356): el usuario ve solo sus casillas, que son lo que el evaluador no pudo comprobar, lo que necesita su ojo o su mundo real. El informe queda en `docs/evidencia/` para medir el evaluador. El informe y cómo se hace, en `referencias/evaluador.md`; el control marca un `Comprobado:` cuyo informe no está.
 - **Se acorta el contexto, nunca el formato:** el `Contexto:` cita el detalle (`ux/…` › Q-n) en vez de copiarlo.
-- **Lo que se mira, citalo para que se vea** (D-332, D-424). Una sola forma por cosa, y Iridium la muestra a la vista en la tarjeta, en la PC y en el celular (un dibujo de una sección, solo en la PC):
-  - una **imagen o captura**, por su ruta con la carpeta, entre comillas invertidas, desde `docs/` o desde la raíz del proyecto (`research/capturas/claro.jpg`, `evidencia/PR-I4/tarjeta.png`): hasta 6, png, jpg, webp, gif o svg. Nunca la carpeta sola, ni «ver las capturas del informe»;
-  - una **pantalla**, por la ruta de su maqueta (`diseno/pantallas/tienda.html`): hasta 4;
-  - un **sitio** o algo para bajar, con el enlace entero (`https://…`): hasta 3;
-  - un **recorrido o un wireframe**, por su sección (`04-ux.md` › F-12): hasta 2;
-  - un **script** que tiene que correr, siempre `scripts.md` › y su nombre exacto, seguido de un punto, una coma o un paréntesis: «Abrila con `scripts.md` › Abrir en modo desarrollo.» Sale su botón en la tarjeta de la PC, si ese `##` de `docs/scripts.md` tiene `**Ejecutar:**` o `**Abrir:**`. Nunca el nombre suelto, ni «ve a Scripts»;
-  - un **modelo 3D, un sonido o lo que muestra un plugin**, con su enlace y su captura en el mismo renglón: ``[La mochila](plugin:modelos/mochila) (`evidencia/T-12/mochila.png`)``: hasta 6. La tarjeta muestra la captura con un botón que abre el plugin justo ahí; va en el `Contexto:`, en una casilla o en una opción (`referencias/plugins.md` › Mostrar lo que nombra la IA).
-  **Cada cosa, junto a lo que ilustra** (T-401): la ruta de una imagen o una maqueta va entre paréntesis en la casilla o la opción de la que habla, con su nombre adelante: ``- [ ] La lista queda así (así tiene que quedar `evidencia/PR-I4/lista.png`)``, ``A) Cónica (`diseno/pantallas/conica.html`) (recomendada: …) — …``. La tarjeta la muestra debajo, con ese nombre, y saca el paréntesis del texto. El nombre dice qué es («antes», «con tres letras»), no «ver» ni «captura»; en una opción que se llama igual, sobra. Varias, separadas por coma en el mismo paréntesis (``(antes `a/1.png`, después `a/2.png`)``): hasta 4 por casilla u opción. El script, el sitio o lo de un plugin que es de una sola casilla u opción también se nombra en ella, y su botón sale ahí. En el `Contexto:`, solo lo que sirve a toda la pregunta.
-  Una prueba de algo que se ve lleva siempre una: si pasó por el evaluador, una o dos de sus capturas. El título dice dónde mirar («en la app», «en estas capturas»). El control marca la maqueta, la imagen o el plugin citados que no están (la tarjeta dice «No está en esta PC»), el archivo sin su carpeta y las más de 4 cosas en una casilla u opción, el script que no se reconoce, la sección que no está en el documento citado (vale el comienzo de su título, «Etapa 3» por «Etapa 3. El puente», si es el de uno solo) y la prueba cuyo informe tiene capturas y no muestra ninguna. En una **tarea**, la ruta de una imagen puede ser donde el usuario la tiene que dejar: no se marca.
+- **Lo que se muestra, decilo en `Muestra:`** (D-491). Iridium muestra solo lo que está en una línea `Muestra:`, en la PC y en el celular. Lo que nombra el texto queda como enlace, nada más.
+  - **La línea va debajo de lo que ilustra,** con sangría: del `Contexto:`, lo de toda la pregunta (hasta 6 cosas); de una casilla o de una opción, lo suyo (hasta 4); de `Decide:`, el documento o la sección que se aprueba, que se ve entero. Con opciones que muestran algo, una opción por renglón.
+  - **Cada cosa es `Nombre: cita`,** y varias se separan con ` · `: ``Muestra: Así tiene que quedar: `evidencia/PR-I4/lista.png` · Antes: `evidencia/PR-I4/antes.png` ``. El nombre se lee al pie y dice qué es («Antes», «Con tres letras»), no «captura» ni «ver». Si la casilla o la opción ya lo dice, sobra.
+  - **Las citas,** una forma por cosa:
+    | Qué | Cómo |
+    |---|---|
+    | Una imagen o captura (png, jpg, webp, gif, svg) | su ruta con la carpeta, desde `docs/` o la raíz: `` `evidencia/PR-I4/tarjeta.png` ``. Nunca la carpeta sola |
+    | Una pantalla | la ruta de su maqueta: `` `diseno/pantallas/tienda.html` `` |
+    | Un documento, una sección, un recorrido | `` `02-definicion.md` ``, `` `04-ux.md` › F-12 ``: se ve entero, con sus tablas y su diagrama |
+    | Un script que tiene que correr | `` `scripts.md` › `` y su nombre exacto: sale su botón en la PC, si ese `##` tiene `**Ejecutar:**` o `**Abrir:**`; en el celular dice que se hace en la PC |
+    | Un sitio o algo para bajar | el enlace entero, `https://…` |
+    | Un modelo 3D, un sonido o lo que muestra un plugin | su enlace, que ya trae el nombre, y su captura: ``[La mochila](plugin:modelos/mochila) (`evidencia/T-12/mochila.png`)`` (`referencias/plugins.md` › Mostrar lo que nombra la IA) |
+  - **Si no hay nada que mirar ni correr,** `Muestra: nada` debajo del `Contexto:`. Una pregunta sin ninguna línea, o con `Muestra: como antes`, es de antes de esta regla: se ve lo que cita, como siempre, hasta que se conteste. No la uses en una nueva.
+  - **Una prueba de algo que se ve** muestra siempre algo: si pasó por el evaluador, una o dos de sus capturas, en la casilla de la que hablan. El título dice dónde mirar («en la app», «en estas capturas»).
+  - **El control marca** lo que no está o no se entiende, lo que pasa del tope, la imagen, la maqueta o el script que nombra el texto y no se muestra (sumalo, o no lo nombres por su ruta), la prueba cuyo informe tiene capturas y no muestra ninguna y, en un proyecto al día, la pregunta sin `Muestra:`. En una **tarea**, la ruta de una imagen en el texto puede ser donde el usuario la tiene que dejar: no se marca.
+  - **Con `anotar_pregunta`,** va en `muestra` (arriba, en cada opción y en cada casilla) y en `aprueba`; contesta qué se va a ver, y no la escribe si algo no se encuentra.
 - El número lo da Iridium (`formatos/codigos.md` › Los números); sin él, es el más alto del proyecto + 1 (mirá los `estado.md` y `respuestas/`). Nunca se reutiliza. Si la pregunta cambia (no una errata), lleva otro número: el viejo puede tener respuesta.
 
 ## Las respuestas: `docs/respuestas/Q-n.md`

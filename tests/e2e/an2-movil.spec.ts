@@ -266,12 +266,10 @@ test('lo citado a la vista: las maquetas por su nombre y los sitios con su vista
   await pagina.locator('.q', { hasText: '¿La galería va como en la maqueta?' }).first().click()
   await expect(pagina.getByRole('heading', { name: '¿La galería va como en la maqueta?' })).toBeVisible()
   // Las maquetas, por su nombre del índice; la que no está, avisada.
-  const maquetas = pagina.locator('.cuerpo-cel > .suyo')
-  await expect(maquetas.locator('.nombre-pz')).toHaveText([
-    'La galería',
-    /^vieja · diseno\/pantallas\/vieja\.html$/,
-  ])
-  await expect(maquetas.getByText('No está en la PC.')).toBeVisible()
+  const maquetas = pagina.getByRole('list', { name: 'Maquetas citadas' })
+  await expect(maquetas.getByRole('listitem')).toHaveCount(2)
+  await expect(maquetas.getByText('La galería')).toBeVisible()
+  await expect(maquetas.getByText(/No se encontró la maqueta/)).toBeVisible()
   // El sitio con su vista previa, y el que no la tiene, con la dirección; los dos son enlaces que abren el navegador.
   const sitio = pagina.locator('.sitio-citado', { hasText: 'Descargar Tailscale' })
   await expect(sitio).toHaveAttribute('href', 'https://tailscale.com/download')
@@ -298,18 +296,23 @@ test('cada cosa junto a su casilla o su opción, las instrucciones a la vista y 
       '\n\n## Próximo paso',
       `\n- **Q-12 — Prueba el buscador nuevo**
   Tipo: prueba
-  Contexto: con \`scripts.md\` › Abrir el catálogo.
+  Contexto: con el catálogo abierto.
+  Muestra: \`scripts.md\` › Abrir el catálogo
   1. Escribe «lám».
   2. Borra letra por letra.
-  - [ ] Queda solo lo que buscas (así tiene que quedar \`evidencia/lista.png\`, antes \`evidencia/antes.png\`)
-  - [ ] Entra en el rincón (lámpara de pie \`evidencia/no.png\`)
+  - [ ] Queda solo lo que buscas
+    Muestra: Así tiene que quedar: \`evidencia/lista.png\` · Antes: \`evidencia/antes.png\`
+  - [ ] Entra en el rincón
+    Muestra: Lámpara de pie: \`evidencia/no.png\`
 - **Q-13 — ¿Qué lámpara?**
   Tipo: decisión
   Decide: la forma.
   Contexto: las dos entran.
   Opciones:
-  A) Cónica (\`diseno/pantallas/conica.html\`) (recomendada: gasta menos) — alumbra la mesa
-  B) Redonda (\`evidencia/redonda.png\`) — alumbra todo el cuarto
+  A) Cónica (recomendada: gasta menos) — alumbra la mesa
+     Muestra: \`diseno/pantallas/conica.html\`
+  B) Redonda — alumbra todo el cuarto
+     Muestra: \`evidencia/redonda.png\`
 
 ## Próximo paso`,
     ),
@@ -554,7 +557,7 @@ test('las maquetas citadas se abren ahí mismo y la respuesta lleva fotos (T-320
     await pagina.locator('.q', { hasText: '¿La galería muestra una lista o una grilla?' }).click()
   }
   await abrir()
-  const maquetas = pagina.locator('.cuerpo-cel > .suyo')
+  const maquetas = pagina.getByRole('list', { name: 'Maquetas citadas' })
   await expect(maquetas.locator('img')).toHaveCount(2)
   await pagina.getByLabel(/B\) Grilla/).check()
   await pagina.getByLabel('Nota').fill('Se corta así')
@@ -570,7 +573,7 @@ test('las maquetas citadas se abren ahí mismo y la respuesta lleva fotos (T-320
   const antes = await lugar()
 
   // Entera, encima de la pregunta; abajo se pasa a la otra; Atrás vuelve a donde estaba, con lo escrito.
-  await maquetas.getByRole('button', { name: 'Ver en grande: Fotos, en lista' }).click()
+  await maquetas.getByRole('button', { name: 'Fotos, en lista' }).click()
   await expect(pagina.getByRole('img', { name: 'La maqueta Fotos, en lista' })).toBeVisible()
   await pagina.locator('.encima').getByRole('button', { name: 'Fotos, en grilla' }).click()
   await expect(pagina.getByRole('img', { name: 'La maqueta Fotos, en grilla' })).toBeVisible()

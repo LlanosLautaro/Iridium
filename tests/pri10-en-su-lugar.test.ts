@@ -1,14 +1,19 @@
-// PR-I10 (T-401, E-183): cada cosa junto a su casilla o su opción, en la tarjeta, el celular, el chat y el control.
+// PR-I10 (T-401, T-483, D-491): una pregunta muestra solo lo que dice «Muestra:», cada cosa en su lugar, en la tarjeta, el
+// celular y el control; las de antes, igual que siempre.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { PendienteVista } from '../src/compartido/puente'
+import { anotar } from '../src/main/app/anotar'
 import { htmlParaCelular, preguntaEntera } from '../src/main/app/celular'
 import { controlarProyecto } from '../src/main/app/control'
 import { Documentos } from '../src/main/app/documentos'
 import { Pendientes } from '../src/main/app/pendientes'
 import { leerPregunta, lineasDePregunta } from '../src/main/core/anotar'
+import { NOVEDAD_MUESTRA } from '../src/main/core/control/preguntas'
+import { leerCosas } from '../src/main/core/muestra'
+import { CITA } from '../src/main/core/visor/codigos'
 import { ArchivoBorradores } from '../src/main/infra/borradores'
 import { ImagenesDeDocs } from '../src/main/infra/imagenes-docs'
 
@@ -16,34 +21,53 @@ const ESTADO = `# Estado
 ## Preguntas abiertas
 - **Q-1 — Prueba el buscador**
   Tipo: prueba
-  Contexto: abre el catálogo con \`scripts.md\` › Abrir el catálogo. De base (la portada \`evidencia/portada.png\`).
+  Contexto: abre el catálogo y escribe; sale de \`04-ux.md\` › F-2 y del aviso de la tecla F8.
+  Muestra: La portada: \`evidencia/portada.png\` · \`scripts.md\` › Abrir el catálogo
   1. Escribe «lám».
   2. Borra letra por letra.
-  - [ ] La lista queda así (así tiene que quedar \`evidencia/lista.png\`)
-  - [ ] Se ve como la maqueta (\`diseno/pantallas/buscar.html\`) y como antes (\`evidencia/no.png\`)
-  - [ ] Cierra con \`scripts.md\` › Cerrar todo.
-  - [ ] Sigue igual (\`evidencia/lista.png\`)
+  - [ ] La lista queda así
+    Muestra: Así tiene que quedar: \`evidencia/lista.png\` · Antes: \`docs/evidencia/conica.png\`
+  - [ ] Se ve como la maqueta
+    Muestra: \`diseno/pantallas/buscar.html\` · La de antes: \`evidencia/no.png\`
+  - [ ] Cierra
+    Muestra: \`scripts.md\` › Cerrar todo · Otro: \`scripts.md\` › Nadie
+  - [ ] Sigue igual
+    Muestra: \`evidencia/lista.png\`
 - **Q-2 — ¿Qué lámpara?**
   Tipo: decisión
   Decide: cuál va primero.
-  Contexto: las dos salen de la portada (\`evidencia/portada.png\`).
+  Muestra: El alcance: \`02-definicion.md\` › Alcance
+  Contexto: las dos salen de la portada.
   Opciones:
-  A) Cónica (\`evidencia/conica.png\`) (recomendada: alumbra más) — alumbra la mesa (de noche \`evidencia/noche.png\`)
+  A) Cónica (recomendada: alumbra más) — alumbra la mesa
+     Muestra: \`evidencia/conica.png\` · De noche: \`evidencia/noche.png\`
   B) Redonda — más cara
+     Muestra: La guía: https://ejemplo.org/guia
 - **Q-3 — Muchas**
   Tipo: prueba
-  Contexto: míralas.
-  - [ ] Todas (\`evidencia/m1.png\`, \`evidencia/m2.png\`, \`evidencia/m3.png\`, \`evidencia/m4.png\`, \`evidencia/m5.png\`)
-  - [ ] Suelta (así \`foto.png\`)
+  Contexto: míralas, con \`scripts.md\` › Cerrar todo y \`evidencia/portada.png\`.
+  - [ ] Todas
+    Muestra: \`evidencia/m1.png\` · \`evidencia/m2.png\` · \`evidencia/m3.png\` · \`evidencia/m4.png\` · \`evidencia/m5.png\`
+  - [ ] Suelta
+    Muestra: Así: \`foto.png\`
 - **Q-4 — Deja una foto**
   Tipo: tarea
   Contexto: va en la carpeta.
-  - [ ] Está en \`evidencia/tuya.png\` (o en \`otra.png\`)
+  Muestra: nada
+  - [ ] Está en \`evidencia/tuya.png\`
 - **Q-5 — De antes**
   Tipo: prueba
-  Contexto: mira \`evidencia/portada.png\`.
+  Contexto: mira \`evidencia/portada.png\` y \`04-ux.md\` › F-2. Con F8 se comenta.
   1. Abre la app
-  2. Ciérrala
+  - [ ] Ciérrala
+- **Q-6 — Nada que ver**
+  Tipo: consulta
+  Contexto: cuenta cómo va \`04-ux.md\` › F-2 (D-1).
+  Muestra: nada
+- **Q-7 — De antes, dicho**
+  Tipo: consulta
+  Contexto: mira \`evidencia/portada.png\`.
+  Muestra: como antes
 `
 
 let alfa: string
@@ -67,6 +91,11 @@ beforeAll(async () => {
     '# Scripts\n\n## Abrir el catálogo\n**Abrir:** `docs`\n\n## Cerrar todo\n**Ejecutar:** `cerrar`\n\n## Perdido\n**Abrir:** `no-esta`\n',
   )
   await escribir('docs/diseno/pantallas/buscar.html', '<h1>Buscar</h1>')
+  await escribir(
+    'docs/04-ux.md',
+    '# UX\n\n## F-2 — Buscar\n```mermaid\nflowchart TD\nA-->B\n```\n\n## F-8 — Comentar\n```mermaid\nflowchart TD\nC-->D\n```\n',
+  )
+  await escribir('docs/02-definicion.md', '# Definición\n\n## Alcance\nTres lámparas.\n\n## Otra\nNo va.\n')
   for (const n of ['portada', 'lista', 'conica', 'noche', 'm1', 'm2', 'm3', 'm4', 'm5'])
     await escribir(`docs/evidencia/${n}.png`, 'png')
   p = new Pendientes(new ArchivoBorradores(join(alfa, 'b.json')), () => 1, documentos())
@@ -83,69 +112,108 @@ const nombres = (x: PendienteVista['citado'] | undefined) =>
   [...(x?.maquetas ?? []), ...(x?.capturas ?? [])].map((c) => c.nombre)
 
 describe('en una prueba', () => {
-  it('cada cosa va con su casilla y su nombre, su ruta sale del texto y no se repite arriba', async () => {
+  it('cada cosa va con su casilla y su nombre, solo la que dice «Muestra:»', async () => {
     const x = await q('Q-1')
+    expect(x.aProposito).toBe(true)
     expect(nombres(x.citado)).toEqual(['La portada'])
-    expect(x.junto.puntos.map((j) => j.texto)).toEqual([
-      'La lista queda así',
-      'Se ve como la maqueta y como antes',
-      'Cierra con `scripts.md` › Cerrar todo.',
-      'Sigue igual',
-    ])
-    expect(x.puntosHtml[0]).toBe('La lista queda así')
+    expect(x.puntos).toEqual(['La lista queda así', 'Se ve como la maqueta', 'Cierra', 'Sigue igual'])
     expect(x.junto.puntos.map((j) => nombres(j.citado))).toEqual([
-      ['Así tiene que quedar'],
-      ['buscar', 'no.png'],
+      ['Así tiene que quedar', 'Antes'],
+      ['buscar', 'La de antes'],
       [],
       // Una sola y sin nombre: el de su casilla, sin pie.
       ['Sigue igual'],
     ])
     expect(x.junto.puntos[3]?.citado.capturas[0]?.sinPie).toBe(true)
+    expect(x.contextoHtml).not.toContain('Muestra')
   })
 
-  it('la que no está va igual, sin dirección', async () => {
-    const c = (await q('Q-1')).junto.puntos[1]?.citado.capturas[0]
-    expect(c).toMatchObject({ ruta: 'evidencia/no.png', src: null })
+  it('lo que nombra el texto queda como enlace: ni dibujos ni citas plegadas', async () => {
+    for (const c of ['Q-1', 'Q-6']) {
+      const x = await q(c)
+      expect(x.citado.dibujos).toEqual([])
+      expect(x.citas).toEqual([])
+      expect(x.contextoHtml).toMatch(/<a [^>]*data-doc="docs\/04-ux\.md"/)
+    }
+    expect((await q('Q-6')).citado).toEqual({
+      maquetas: [],
+      capturas: [],
+      plugins: [],
+      dibujos: [],
+      sitios: [],
+    })
+  })
+
+  it('lo que no está lo dice en su lugar, con su nombre y su ruta', async () => {
+    const j = (await q('Q-1')).junto.puntos
+    expect(j[1]?.citado.capturas[0]).toMatchObject({
+      ruta: 'evidencia/no.png',
+      src: null,
+      nombre: 'La de antes',
+    })
+    expect(j[2]?.citado.faltan).toEqual([{ nombre: 'Otro', cita: 'scripts.md › Nadie' }])
+    expect((await q('Q-3')).junto.puntos[1]?.citado.faltan).toHaveLength(1)
   })
 
   it('los pasos van en el contexto como lista, y cada script en su lugar', async () => {
     const x = await q('Q-1')
     expect(x.contextoHtml).toMatch(/<ol>\s*<li>Escribe «lám»\.<\/li>/)
-    expect(x.contextoHtml).not.toContain('portada.png')
-    expect(x.puntos).toHaveLength(4)
     expect(x.scripts.map((s) => s.nombre)).toEqual(['Abrir el catálogo'])
     expect(x.junto.puntos.map((j) => j.scripts.map((s) => s.nombre))).toEqual([[], [], ['Cerrar todo'], []])
   })
 
-  it('pasado el tope se ven cuatro y el paréntesis queda entero', async () => {
-    const j = (await q('Q-3')).junto.puntos[0]
-    expect(nombres(j?.citado)).toEqual(['m1.png', 'm2.png', 'm3.png', 'm4.png'])
-    expect(j?.texto).toContain('`evidencia/m5.png`')
-  })
-
-  it('en una tarea, la que no está no se marca: puede ser la que se pide', async () => {
-    const x = await q('Q-4')
-    expect(nombres(x.junto.puntos[0]?.citado)).toEqual([])
-    expect(x.junto.puntos[0]?.texto).toContain('tuya.png')
-  })
-
-  it('una de antes, sin casillas, sigue con sus pasos como casillas y lo suyo arriba', async () => {
-    const x = await q('Q-5')
-    expect(x.puntos).toEqual(['Abre la app', 'Ciérrala'])
-    expect(nombres(x.citado)).toEqual(['portada.png'])
-    expect(x.contextoHtml).toContain('evidencia/portada.png')
+  it('pasado el tope se ven cuatro', async () => {
+    expect(nombres((await q('Q-3')).junto.puntos[0]?.citado)).toEqual([
+      'm1.png',
+      'm2.png',
+      'm3.png',
+      'm4.png',
+    ])
   })
 })
 
-describe('en una decisión', () => {
-  it('lo de cada opción va con ella, también lo que nombra en lo que cambia', async () => {
-    const [a, b] = (await q('Q-2')).junto.opciones
-    expect(a).toMatchObject({ texto: 'Cónica (alumbra más)', cambia: 'alumbra la mesa' })
-    expect(nombres(a?.citado)).toEqual(['conica.png', 'De noche'])
-    expect(nombres(b?.citado)).toEqual([])
+describe('una de antes, sin «Muestra:» o con «como antes»', () => {
+  it('sigue igual: lo que cita, todo arriba, con sus dibujos, sus citas y sus pasos como casillas', async () => {
+    const x = await q('Q-5')
+    expect(x.aProposito).toBe(false)
+    expect(x.puntos).toEqual(['Abre la app', 'Ciérrala'])
+    expect(nombres(x.citado)).toEqual(['portada.png'])
+    expect(x.junto).toEqual({ puntos: [], opciones: [] })
+    expect(x.contextoHtml).toContain('evidencia/portada.png')
+    expect(nombres((await q('Q-7')).citado)).toEqual(['portada.png'])
+    expect((await q('Q-7')).contextoHtml).not.toContain('como antes')
   })
 
-  it('la respuesta dice lo mismo que antes, con la ruta', async () => {
+  it('la tecla F8 no es el flujo F-8: no muestra su dibujo ni lo cita (T-483)', async () => {
+    const x = await q('Q-5')
+    expect(x.citado.dibujos.map((d) => d.etiqueta)).toEqual(['04-ux.md › F-2'])
+    expect(x.citas.map((c) => c.etiqueta)).toEqual(['04-ux.md › F-2'])
+  })
+})
+
+it('solo F1 a F24 sin guion son teclas; los demás códigos se citan igual con guion o sin él', () => {
+  const t = 'F8, F12 y F24; F-8, F25, F08, H15, D001, R-39, FF8.'
+  expect([...t.matchAll(CITA)].map((m) => m[0])).toEqual(['F-8', 'F25', 'F08', 'H15', 'D001', 'R-39', 'FF8'])
+})
+
+describe('en una decisión', () => {
+  it('lo de cada opción va con ella, y lo que se aprueba, entero debajo de «Qué se decide»', async () => {
+    const x = await q('Q-2')
+    const [a, b] = x.junto.opciones
+    expect(x.opciones.map((o) => [o.texto, o.cambia])).toEqual([
+      ['Cónica (alumbra más)', 'alumbra la mesa'],
+      ['Redonda', 'más cara'],
+    ])
+    expect(nombres(a?.citado)).toEqual(['conica.png', 'De noche'])
+    expect(b?.citado.sitios).toEqual([
+      { url: 'https://ejemplo.org/guia', sitio: 'ejemplo.org', nombre: 'La guía' },
+    ])
+    expect(x.seDecide).toMatchObject({ titulo: 'El alcance', ruta: 'docs/02-definicion.md' })
+    expect(x.seDecide?.html).toContain('Tres lámparas.')
+    expect(x.citado.secciones).toBeUndefined()
+  })
+
+  it('la respuesta dice la opción como está escrita, sin lo que muestra', async () => {
     const x = await q('Q-2')
     await p.responder(alfa, {
       codigo: 'Q-2',
@@ -153,33 +221,43 @@ describe('en una decisión', () => {
       huella: x.huella,
       forzar: false,
     })
-    expect(await readFile(join(alfa, 'docs/respuestas/Q-2.md'), 'utf8')).toContain(
-      '**Opción:** A) Cónica (`evidencia/conica.png`)',
-    )
+    const texto = await readFile(join(alfa, 'docs/respuestas/Q-2.md'), 'utf8')
+    expect(texto).toContain('**Opción:** A) Cónica (alumbra más)\n')
+    expect(texto).not.toContain('Muestra')
     expect((await q('Q-2')).borrador.opcion).toBe('A')
   })
 })
 
 describe('en el celular', () => {
+  const entera = async (codigo: string) =>
+    preguntaEntera({ ruta: alfa, nombre: 'Alfa' } as Parameters<typeof preguntaEntera>[0], await q(codigo))
+
   it('cada cosa en su lugar, los scripts por su nombre y todo junto para una app de antes', async () => {
-    const e = preguntaEntera(
-      { ruta: alfa, nombre: 'Alfa' } as Parameters<typeof preguntaEntera>[0],
-      await q('Q-1'),
-    )
+    const e = await entera('Q-1')
     expect(e.contexto).toContain('\n1. Escribe «lám».\n2. Borra letra por letra.')
-    expect(e.puntos[0]).toBe('La lista queda así')
     expect(e.lugares?.arriba).toMatchObject({
       capturas: [{ ruta: 'docs/evidencia/portada.png', nombre: 'La portada' }],
       scripts: ['Abrir el catálogo'],
     })
     expect(e.lugares?.puntos[1]).toEqual({
       maquetas: [{ nombre: 'buscar', archivo: 'pantallas/buscar.html' }],
-      capturas: [{ ruta: 'evidencia/no.png', nombre: 'no.png', falta: true }],
+      capturas: [{ ruta: 'evidencia/no.png', nombre: 'La de antes', falta: true }],
       sitios: [],
       scripts: [],
     })
-    expect(e.citado?.capturas).toEqual(['docs/evidencia/portada.png', 'docs/evidencia/lista.png'])
-    expect(e.citado?.maquetas.map((m) => m.nombre)).toEqual(['buscar'])
+    expect(e.lugares?.puntos[2]?.faltan).toEqual([{ nombre: 'Otro', cita: 'scripts.md › Nadie' }])
+    expect(e.citado?.capturas).toEqual([
+      'docs/evidencia/portada.png',
+      'docs/evidencia/lista.png',
+      'docs/evidencia/conica.png',
+    ])
+    expect((await entera('Q-2')).citado?.sitios[0]?.titulo).toBe('La guía')
+  })
+
+  it('una de antes no dice lugares: se ve como siempre', async () => {
+    const e = await entera('Q-5')
+    expect(e.lugares).toBeUndefined()
+    expect(e.citado?.capturas).toEqual(['docs/evidencia/portada.png'])
   })
 })
 
@@ -199,32 +277,150 @@ describe('en el chat', () => {
   })
 })
 
-describe('el control y anotar', () => {
-  it('avisa de lo que sobra, lo que no está y lo que va sin su carpeta, y de nada más', async () => {
-    const r = ((await controlarProyecto(alfa)) ?? [])
-      .filter((a) => a.regla === 'preguntas')
-      .map((a) => a.texto)
-    expect(r).toEqual([
-      expect.stringMatching(/^Q-5: una prueba lleva un `- \[ \]`/),
-      expect.stringMatching(/^Q-1: cita la imagen `evidencia\/no\.png`/),
-      expect.stringMatching(/^Q-3: la casilla 1 nombra 5 cosas para mirar y al lado se ven 4/),
-      expect.stringMatching(/^Q-3: la casilla 2 nombra `foto\.png` sin su carpeta/),
+const avisos = async (carpeta = alfa) =>
+  ((await controlarProyecto(carpeta)) ?? []).filter((a) => a.regla === 'preguntas').map((a) => a.texto)
+
+describe('el control', () => {
+  it('avisa de lo que no está, lo que sobra, lo que no se entiende y lo nombrado sin mostrar, y de nada más', async () => {
+    const r = await avisos()
+    expect(r).toHaveLength(6)
+    for (const x of [
+      /^Q-1: cita la imagen `evidencia\/no\.png`, que no está/,
+      /^Q-1: nombra el script «Nadie» y no sale su botón/,
+      /^Q-3: «Muestra:» en la casilla 1 trae 5 cosas y se ven 4/,
+      /^Q-3: «Muestra:» en la casilla 2 no se entiende.*con su carpeta/,
+      /^Q-3: nombra `evidencia\/portada\.png` en el texto y no lo muestra/,
+      /^Q-3: nombra el script `scripts\.md` › Cerrar todo en el texto y no lo muestra/,
+    ])
+      expect(r).toContainEqual(expect.stringMatching(x))
+  })
+
+  it('con el proyecto al día pide la línea en la que no la tiene; la de antes lo dice y no se marca', async () => {
+    await escribir(
+      'docs/README.md',
+      `# Alfa\n\n**Framework:** ${NOVEDAD_MUESTRA.fecha} · ${NOVEDAD_MUESTRA.titulo}\n`,
+    )
+    const r = (await avisos()).filter((t) => t.includes('no dice qué muestra'))
+    expect(r).toEqual([expect.stringMatching(/^Q-5: .*`Muestra: nada`.*`Muestra: como antes`/)])
+    await escribir('docs/README.md', '# Alfa\n\n**Framework:** 2026-12-20 · Otra\n')
+  })
+
+  it('la novedad del framework se llama como la espera el control', async () => {
+    const t = await readFile('recursos/plugins/iridium/skills/iridium/novedades.md', 'utf8')
+    expect(t).toContain(`## ${NOVEDAD_MUESTRA.fecha} — ${NOVEDAD_MUESTRA.titulo}\n`)
+  })
+})
+
+describe('leer la lista', () => {
+  const tipos = (t: string) => leerCosas(t).map((c) => [c.tipo, c.nombre])
+  it('lee cada clase de cosa, con su nombre o sin él, y tolera cómo se suele escribir', () => {
+    expect(
+      tipos(
+        'Así: `a/b.png` · `diseno/pantallas/x.html` · [La mochila](plugin:modelos/mochila) (`a/m.png`) · La guía: https://a.com/b · `04-ux.md` › F-2 · sigue',
+      ),
+    ).toEqual([
+      ['imagen', 'Así'],
+      ['maqueta', ''],
+      ['plugin', 'La mochila'],
+      ['sitio', 'La guía'],
+      ['documento', ''],
+    ])
+    expect(leerCosas('`04-ux.md` › Uno · dos')[0]?.cita).toBe('`04-ux.md` › Uno · dos')
+    expect(tipos('antes evidencia/a.png · [Después](evidencia/b.png)')).toEqual([
+      ['imagen', 'Antes'],
+      ['imagen', 'Después'],
+    ])
+    expect(tipos('nada')).toEqual([])
+    expect(tipos('Nada.')).toEqual([])
+    expect(tipos('la foto nueva')).toEqual([['mal', '']])
+    expect(tipos('`a/b.png` y otra')).toEqual([['mal', '']])
+  })
+})
+
+describe('anotar_pregunta', () => {
+  const proyecto = () => ({ numerar: async () => 'Q-90', frenteDeCopia: async () => null })
+  const prueba = {
+    titulo: 'Prueba la lista',
+    tipo: 'prueba',
+    contexto: 'x.',
+    pasos: ['1. Abre', 'Cierra'],
+    muestra: [{ que: 'scripts.md › Cerrar todo' }],
+    casillas: [
+      { texto: 'Anda', muestra: [{ nombre: 'Así tiene que quedar:', que: 'evidencia/lista.png' }] },
+      'Sigue',
+    ],
+  }
+
+  it('escribe la lista debajo de cada lugar, y «nada» si no hay', () => {
+    const de = (a: Record<string, unknown>) => {
+      const r = leerPregunta(a)
+      if (!('ok' in r)) throw new Error(r.error)
+      return lineasDePregunta('Q-9', r.ok, null).slice(1)
+    }
+    expect(de(prueba)).toEqual([
+      '  Tipo: prueba',
+      '  Contexto: x.',
+      '  Muestra: `scripts.md` › Cerrar todo',
+      '  1. Abre',
+      '  2. Cierra',
+      '  - [ ] Anda',
+      '    Muestra: Así tiene que quedar: `evidencia/lista.png`',
+      '  - [ ] Sigue',
+    ])
+    expect(de({ titulo: 'a', tipo: 'consulta', contexto: 'x' }).at(-1)).toBe('  Muestra: nada')
+    expect(
+      de({
+        titulo: '¿Va el alcance?',
+        tipo: 'decisión',
+        decide: 'el alcance.',
+        aprueba: { que: '02-definicion.md › Alcance' },
+        contexto: 'x',
+        opciones: [
+          {
+            texto: 'Sí',
+            cambia: 'sigo',
+            recomendada: 'alcanza',
+            muestra: [
+              { nombre: 'La mochila', que: 'plugin:modelos/la mochila', captura: 'evidencia/m1.png' },
+            ],
+          },
+          { texto: 'No', cambia: 'espero' },
+        ],
+      }).slice(1),
+    ).toEqual([
+      '  Decide: el alcance.',
+      '  Muestra: `02-definicion.md` › Alcance',
+      '  Contexto: x',
+      '  Opciones:',
+      '  A) Sí (recomendada: alcanza) — sigo',
+      '     Muestra: [La mochila](<plugin:modelos/la mochila>) (`evidencia/m1.png`)',
+      '  B) No — espero',
     ])
   })
 
-  it('anotar_pregunta escribe los pasos con su número, antes de las casillas', () => {
-    const r = leerPregunta({
-      titulo: 'Prueba',
-      tipo: 'prueba',
-      contexto: 'x.',
-      pasos: ['1. Abre', 'Cierra'],
-      casillas: ['Anda (así `evidencia/a.png`)'],
-    })
-    if (!('ok' in r)) throw new Error(r.error)
-    expect(lineasDePregunta('Q-9', r.ok, null).slice(-3)).toEqual([
-      '  1. Abre',
-      '  2. Cierra',
-      '  - [ ] Anda (así `evidencia/a.png`)',
-    ])
+  it('contesta qué se va a ver', async () => {
+    const r = await anotar(alfa, 'pregunta', prueba, proyecto())
+    expect(r.texto).toMatch(
+      /Se va a ver: arriba, `scripts\.md` › Cerrar todo \(script\); en la casilla 1, Así tiene que quedar \(imagen: evidencia\/lista\.png\)\./,
+    )
+    expect(r.ok).toBe(true)
+    await escribir('docs/estado.md', ESTADO)
+  })
+
+  it('no la escribe si algo no está o no se entiende, y dice qué y qué sí se vería', async () => {
+    const r = await anotar(
+      alfa,
+      'pregunta',
+      { ...prueba, muestra: [{ que: 'evidencia/perdida.png' }] },
+      proyecto(),
+    )
+    expect(r.ok).toBe(false)
+    expect(r.texto).toMatch(
+      /`evidencia\/perdida\.png`, que no está en el proyecto.*Lo demás se va a ver: en la casilla 1/,
+    )
+    expect(r.texto).not.toMatch(/arriba, evidencia/)
+    expect(await readFile(join(alfa, 'docs/estado.md'), 'utf8')).toBe(ESTADO)
+    const mal = await anotar(alfa, 'pregunta', { ...prueba, muestra: [{ que: 'la foto' }] }, proyecto())
+    expect(mal.texto).toMatch(/No se entiende.*«muestra» \(arriba\)/)
   })
 })

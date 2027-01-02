@@ -23,6 +23,7 @@ import {
 import { scriptQueArma, scriptQueEjecuta } from '../core/abrir'
 import { type Cita, citasDe } from '../core/citas'
 import { enCurso } from '../core/en-curso'
+import { sinMuestra } from '../core/muestra'
 import { sinApilar } from '../core/salud'
 import {
   construirIndice,
@@ -341,6 +342,23 @@ export class DocumentosProyecto {
     return r
   }
 
+  /**
+   * El documento o la sección de una cita de `Muestra:` (D-491); null si no está. Un código que nace en la fila de una
+   * tabla del documento citado (`04-ux.md` › F-12) también es una sección.
+   */
+  citaDeMuestra(
+    cita: string,
+    documento: string,
+    propio: string,
+  ): Extract<Cita, { tipo: 'seccion' | 'documento' }> | null {
+    const c = this.citas(cita, documento, propio)[0]
+    if (c && c.tipo !== 'falta') return c
+    const [deQue, codigo] = cita.split(/\s*›\s*/, 2)
+    const archivo = (deQue ?? '').replace(/`/g, '').split('/').at(-1) ?? ''
+    const nace = codigo && archivo ? this.citas(codigo, documento, propio)[0] : undefined
+    return nace?.tipo === 'seccion' && nace.ruta.split('/').at(-1) === archivo ? nace : null
+  }
+
   private entorno(ruta: string, preguntas: boolean): EntornoRender {
     return {
       ruta,
@@ -391,7 +409,9 @@ export class DocumentosProyecto {
         r.push({
           codigo: q.codigo,
           pregunta: q.pregunta,
-          contextoHtml: q.contexto ? renderizarEnLinea(q.contexto, this.entorno(documento, false)) : '',
+          contextoHtml: q.contexto
+            ? renderizarEnLinea(sinMuestra(q.contexto), this.entorno(documento, false))
+            : '',
           opciones: q.opciones,
           documento,
           modulo: /^docs\/modulos\/([^/]+)\//.exec(documento)?.[1] ?? null,

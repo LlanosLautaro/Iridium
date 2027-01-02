@@ -1,8 +1,9 @@
-// Lo que va junto a una casilla o a una opción (T-401, PR-I10; pieza «Junto a su casilla» en `piezas.css`): cada imagen o
-// maqueta en chico con su nombre al pie, el botón de cada script y los sitios que nombra. Un clic en la miniatura la abre
+// Lo que la IA puso junto a una casilla o a una opción (T-401, D-491; pieza «Junto a su casilla» en `piezas.css`): cada
+// imagen o maqueta en chico con su nombre al pie, el botón de cada script, los sitios y las secciones. Recibe la lista ya
+// armada (`main/app/lo-que-se-muestra.ts`): acá no se mira el texto. Un clic en la miniatura la abre
 // en el visor y nunca marca: está fuera de lo que se marca. Lo que no está lo dice en su lugar, con su nombre y su ruta.
 import { useRef } from 'react'
-import type { CitadoAVista, LoJunto } from '../../../compartido/puente'
+import type { CitadoAVista, Destino, LoJunto } from '../../../compartido/puente'
 import type { ScriptVista } from '../../../compartido/visor'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
@@ -11,6 +12,7 @@ import { useVisor } from '../../ui/Visor'
 import { Meta, useCorrida } from '../proyecto/Scripts'
 import { DePlugin, Sitio, useBase } from './Citado'
 import { CosaImagen, FaltaCosa } from './Cosa'
+import { LoQueSeDecide } from './SeDecide'
 
 type Maqueta = CitadoAVista['maquetas'][number]
 
@@ -58,17 +60,20 @@ function MaquetasJunto({ ruta, maquetas }: { ruta: string; maquetas: Maqueta[] }
   )
 }
 
-/** Si una casilla o una opción tiene algo al lado. */
-export function tieneAlgoJunto(j: LoJunto | undefined): j is LoJunto {
-  if (!j) return false
-  const { maquetas, capturas, plugins, sitios } = j.citado
-  return maquetas.length + capturas.length + plugins.length + sitios.length + j.scripts.length > 0
-}
-
-/** Lo suyo de una casilla o una opción; nada si no nombra nada que se mire o se corra. */
-export function Junto({ ruta, j }: { ruta: string; j: LoJunto | undefined }) {
-  if (!tieneAlgoJunto(j)) return null
-  const { maquetas, capturas, plugins, sitios } = j.citado
+/** Lo suyo de una casilla o una opción; nada si no tiene nada. */
+export function Junto({
+  ruta,
+  j,
+  abrirDoc,
+}: {
+  ruta: string
+  j: LoJunto | undefined
+  abrirDoc: (d: Destino) => void
+}) {
+  if (!j) return null
+  const { maquetas, capturas, plugins, sitios, secciones = [], faltan = [] } = j.citado
+  if ([maquetas, capturas, plugins, sitios, secciones, faltan, j.scripts].every((x) => x.length === 0))
+    return null
   return (
     <div className="suyo">
       {maquetas.length > 0 && <MaquetasJunto ruta={ruta} maquetas={maquetas} />}
@@ -79,7 +84,13 @@ export function Junto({ ruta, j }: { ruta: string; j: LoJunto | undefined }) {
         <DePlugin key={`${p.carpeta}/${p.que}`} p={p} />
       ))}
       {sitios.map((s) => (
-        <Sitio key={s.url} url={s.url} sitio={s.sitio} />
+        <Sitio key={s.url} {...s} />
+      ))}
+      {secciones.map((s) => (
+        <LoQueSeDecide key={`${s.ruta}#${s.ancla}`} s={s} abrirDoc={abrirDoc} />
+      ))}
+      {faltan.map((f) => (
+        <FaltaCosa key={f.cita} nombre={f.nombre} ruta={f.cita} que="No se encontró." />
       ))}
       {j.scripts.length > 0 && <ScriptsCitados ruta={ruta} scripts={j.scripts} />}
     </div>

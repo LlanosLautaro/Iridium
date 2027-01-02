@@ -76,19 +76,13 @@ describe('las imágenes que cita una pregunta', () => {
       ]),
     ).toEqual(['a/b c.png', 'docs/x.jpg'])
   })
-  it('van a la tarjeta y al celular una vez y con tope; la que no está lo dice (T-401)', async () => {
+  it('van a la tarjeta y al celular una vez, sin la que no está y con tope', async () => {
     const p = new Pendientes(new ArchivoBorradores(join(alfa, 'b.json')), () => 1, documentos())
     const r = await p.proyecto(alfa)
     if (r.tipo !== 'ok') throw new Error(r.mensaje)
     const q = (c: string) => r.pendientes.find((x) => x.codigo === c)
-    expect(q('Q-1')?.citado.capturas).toEqual([
-      {
-        ruta: 'docs/research/capturas/curtidas.jpg',
-        src: expect.stringMatching(/^imagen-doc:/),
-        nombre: 'curtidas.jpg',
-      },
-      { ruta: 'research/capturas/no.jpg', src: null, nombre: 'no.jpg' },
-    ])
+    expect(q('Q-1')?.citado.capturas.map((c) => c.ruta)).toEqual(['docs/research/capturas/curtidas.jpg'])
+    expect(q('Q-1')?.citado.capturas[0]?.src).toMatch(/^imagen-doc:/)
     expect(q('Q-4')?.citado.capturas).toHaveLength(TOPE_CAPTURAS_CITADAS)
     const q1 = q('Q-1')
     expect(q1 && citadoCelular(q1, new Map())?.capturas).toEqual(['docs/research/capturas/curtidas.jpg'])

@@ -302,6 +302,7 @@ describe('la línea Comprobado: de la pregunta', () => {
       '- **Q-9 — Probá lo comprobado**',
       '  Tipo: prueba',
       '  Contexto: con la próxima versión.',
+      '  Muestra: nada',
       '  Comprobado: `evidencia/PR-I4.md`',
       '  - [ ] Se entiende sin explicación',
     ])

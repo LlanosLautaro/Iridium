@@ -91,7 +91,10 @@ export async function leerArchivosControl(ruta: string): Promise<ArchivosControl
 }
 
 /** Las imágenes que citan las preguntas y no están, ni desde la raíz ni desde `docs/` (T-352). */
-async function imagenesQueFaltan(ruta: string, estados: readonly ArchivoLeido[]): Promise<Set<string>> {
+export async function imagenesQueFaltan(
+  ruta: string,
+  estados: readonly ArchivoLeido[],
+): Promise<Set<string>> {
   const citadas = estados.flatMap((e) => leerPreguntas(e.texto)).flatMap(imagenesDePregunta)
   const esta = (r: string) =>
     stat(r).then(

@@ -12,19 +12,22 @@ export function FaltaCosa({
   nombre,
   ruta,
   danada = false,
+  que = 'No está en esta PC.',
 }: {
   nombre: string
   ruta: string
   danada?: boolean
+  que?: string
 }) {
   return (
     <figure className="cosa-pz">
       <div className="mini-pz falta">
         <Icono nombre="error" />
-        {danada ? 'El archivo está dañado: no se pudo abrir.' : 'No está en esta PC.'}
+        {danada ? 'El archivo está dañado: no se pudo abrir.' : que}
       </div>
       <figcaption className="nombre-pz">
-        {nombre} · <code data-copiar={ruta}>{ruta}</code>
+        {nombre && `${nombre} · `}
+        <code data-copiar={ruta}>{ruta}</code>
       </figcaption>
     </figure>
   )

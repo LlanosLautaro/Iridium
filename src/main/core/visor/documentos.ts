@@ -2,6 +2,7 @@
 // Documentos del visor: árbol del explorador, documento inicial y sección para la vista previa de un código.
 import { compararNaturalSinAcentos } from '../../../compartido/orden'
 import type { NodoArbol } from '../../../compartido/visor'
+import { sinMuestra } from '../muestra'
 import type { EntradaCodigo, Indice } from './codigos'
 import { lineasFueraDeCodigo, partirLineas } from './lineas'
 
@@ -93,7 +94,7 @@ export function seccionDe(
   if (entrada.nace === 'pregunta') {
     const q = indice.preguntas.get(entrada.ruta)?.find((x) => x.codigo === entrada.codigo)
     if (!q) return null
-    return { titulo: entrada.titulo, markdown: q.contexto, cortada: false }
+    return { titulo: entrada.titulo, markdown: sinMuestra(q.contexto), cortada: false }
   }
   const e = indice.encabezados.get(entrada.ruta)?.find((x) => x.n === entrada.n)
   if (!e) return null

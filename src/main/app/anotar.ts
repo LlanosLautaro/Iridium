@@ -20,10 +20,13 @@ import {
   lineasDePregunta,
 } from '../core/anotar'
 import { type ArchivosControl, type Aviso, correrControl, tieneFramework } from '../core/control'
+import { type Cosa, TOPE_ARRIBA, TOPE_JUNTO } from '../core/muestra'
 import type { TipoNumero } from '../core/paralelo'
+import { listaDeMuestra } from '../core/responder'
+import { leerPreguntas } from '../core/visor/preguntas'
 import { leerSiExiste } from '../infra/documentos'
 import { cambiarConCuidado } from '../infra/trabajo'
-import { leerArchivosControl } from './control'
+import { imagenesQueFaltan, leerArchivosControl } from './control'
 
 export type QueAnotar = 'pregunta' | 'trabajo' | 'decision'
 
@@ -157,27 +160,75 @@ export async function anotar(
       if ('estado' in ok) return agregarTrabajo(antes, codigo, ok, frente, fecha)
       return agregarDecision(antes, codigo, ok, fecha)
     }
+    // Una imagen que no está se dice ahora, no al terminar el turno (D-491).
+    if ('tipo' in leido.ok) {
+      const sola = lineasDePregunta('Q-0', leido.ok, frente).join('\n')
+      const suyas = await imagenesQueFaltan(carpeta, [{ ruta, texto: `## Preguntas abiertas\n${sola}\n` }])
+      archivos.imagenesQueFaltan = new Set([...(archivos.imagenesQueFaltan ?? []), ...suyas])
+    }
     const codigo = await d.numerar(que === 'pregunta' ? 'Q' : que === 'trabajo' ? 'T' : 'D')
 
+    let seVera = ''
     const r = await enFila(join(carpeta, ruta), () =>
       cambiarConCuidado(carpeta, ruta, (antes) => {
         const despues = armar(antes)
         const avisos = avisosNuevos(archivos, ruta, antes, despues, que, codigo)
         if (avisos.length)
           return {
-            error: `el control de Iridium lo marcaría: ${avisos.map((x) => x.texto).join('; ')}`,
+            error: `el control de Iridium lo marcaría: ${avisos.map((x) => x.texto).join('; ')}${que === 'pregunta' ? ` Lo demás ${loQueSeVera(despues, codigo, avisos)}` : ''}`,
           }
+        if (que === 'pregunta') seVera = loQueSeVera(despues, codigo)
         return { texto: despues, dato: codigo }
       }),
     )
     if (r.tipo === 'error') return mal(`No se anotó: ${r.mensaje}`)
     return {
       ok: true,
-      texto: `${confirmacion(que, codigo, ruta, frente, archivos, leido.ok)} ${guardalo(ruta)}`,
+      texto: `${confirmacion(que, codigo, ruta, frente, archivos, leido.ok)}${seVera && ` ${seVera.charAt(0).toUpperCase()}${seVera.slice(1)}`} ${guardalo(ruta)}`,
     }
   } catch (e) {
     return mal(`No se anotó: ${e instanceof Error ? e.message : String(e)}`)
   }
+}
+
+const QUE_ES: Record<Cosa['tipo'], string> = {
+  maqueta: 'maqueta',
+  imagen: 'imagen',
+  sitio: 'sitio',
+  plugin: 'de un plugin',
+  documento: 'documento',
+  mal: 'no se entiende',
+}
+
+/** Qué va a ver el usuario además del texto (D-491), en palabras; sin lo que nombran los `avisos`: no se encontró. */
+function loQueSeVera(texto: string, codigo: string, avisos: readonly Aviso[] = []): string {
+  const q = leerPreguntas(texto).find((x) => x.codigo === codigo)
+  const l = q ? listaDeMuestra(q) : null
+  if (!q || !l) return ''
+  const de = (donde: string, cosas: readonly Cosa[], tope: number) => {
+    const estan = cosas
+      .slice(0, tope)
+      .filter(
+        (c) => c.tipo !== 'mal' && !avisos.some((a) => a.texto.includes(c.cita.replace(/^`[^`]*` › /, ''))),
+      )
+    return estan.length === 0
+      ? []
+      : [
+          `${donde}, ${estan
+            .map((c) => {
+              const que = /^`(?:docs\/)?scripts\.md`/i.test(c.cita) ? 'script' : QUE_ES[c.tipo]
+              return c.nombre ? `${c.nombre} (${que}: ${c.cita})` : `${c.cita} (${que})`
+            })
+            .join(', ')}`,
+        ]
+  }
+  const todo = [
+    ...de('debajo de «Qué se decide»', l.decide, TOPE_ARRIBA),
+    ...de('arriba', l.arriba, TOPE_ARRIBA),
+    ...l.puntos.flatMap((c, i) => de(`en la casilla ${i + 1}`, c, TOPE_JUNTO)),
+    ...l.opciones.flatMap((c, i) => de(`en la opción ${q.opciones[i]?.letra}`, c, TOPE_JUNTO)),
+  ]
+  return todo.length === 0 ? 'no muestra nada además del texto.' : `se va a ver: ${todo.join('; ')}.`
 }
 
 /** Suelto, frena a los frentes que traen ese mismo archivo (E-185). */

@@ -8,7 +8,7 @@ La IA escribe la ruta de un archivo en la pregunta → `core/citado.ts` reconoce
 Lo que cambia en la base: hoy `pendientes.ts` junta el contexto, las casillas y las opciones en una lista y pierde el origen. Pasa a devolver, por cada cosa, `de: { arriba | casilla n | opción X }`, su nombre, su ruta y su estado.
 
 ## Cómo la escribe la IA
-**Sin formato nuevo** para la primera colección: la ruta entre comillas invertidas, como ya se cita una imagen (D-424), dentro de un paréntesis al lado de lo que ilustra.
+**En una línea `Muestra:`, a propósito** (D-491, Q-609). Este diseño proponía reconocer la ruta escrita en el texto, sin formato nuevo; al construirlo elegiste que salga solo lo que la IA pone en una lista. Cada cosa lleva su nombre y su cita, separadas por ` · `, y la línea va debajo de lo que ilustra: el contexto, «Decide:», una casilla o una opción.
 
 ```markdown
 - **Q-7 — ¿Qué pantalla lleva la lámpara de mesa?**
@@ -16,32 +16,33 @@ Lo que cambia en la base: hoy `pendientes.ts` junta el contexto, las casillas y 
   Decide: con cuál de las tres sigue la lámpara.
   Contexto: salen de `research/lampara.md`.
   Opciones:
-  A) Cónica (`modelos/conica.glb`) (recomendada: gasta menos) — Alumbra solo la mesa
-  B) Redonda (`modelos/redonda.glb`) — Alumbra todo el cuarto
+  A) Cónica (recomendada: gasta menos) — Alumbra solo la mesa
+     Muestra: `modelos/conica.glb`
+  B) Redonda — Alumbra todo el cuarto
+     Muestra: `modelos/redonda.glb`
 - **Q-8 — Prueba el aviso nuevo**
   Tipo: prueba
-  Contexto: abre `scripts.md` › Abrir en modo desarrollo y termina una copia.
-  - [ ] El aviso no sobresalta (solo `sonidos/campana.ogg`, con música `sonidos/campana-musica.ogg`)
+  Contexto: termina una copia.
+  Muestra: `scripts.md` › Abrir en modo desarrollo
+  - [ ] El aviso no sobresalta
+    Muestra: Solo: `sonidos/campana.ogg` · Con música: `sonidos/campana-musica.ogg`
 ```
 
-- **El nombre** es lo que va antes de la ruta dentro del paréntesis («solo», «con música»). Sin eso, el de la opción o la casilla. En el contexto, el del archivo.
-- **La tarjeta saca el paréntesis del texto** cuando muestra la cosa. Si no la puede mostrar, la ruta queda escrita.
+- **El nombre** es lo que va antes de los dos puntos. Sin él, el de la opción o la casilla; arriba, el del archivo.
+- **Qué pieza la muestra** lo dice la cita (la extensión, el enlace): un modelo, un video o un sonido entran sin cambiar el formato, con un caso más en `core/muestra.ts` › `cosaDe`.
+- **El texto no se toca:** lo que nombra queda como enlace. `Muestra: nada` si no hay nada que mirar.
 - **Comparar no se escribe:** si dos o más opciones traen lo mismo, van en columnas. Con varias cosas por opción, la primera de una se compara con la primera de las otras.
-- Sin Iridium se lee igual: una opción y su archivo.
+- **Una pregunta de antes** no tiene la línea, o dice `Muestra: como antes`: se ve lo que cita, todo arriba, hasta que se conteste.
+- **Dos partes** (`app/lo-que-se-muestra.ts`): una lee la pregunta y arma la lista; la tarjeta y el celular la muestran sin mirar el texto.
+- Sin Iridium se lee igual: una opción y, debajo, su archivo.
 
-**Cuándo hace falta una línea `Pieza:`.** Cuando los mismos archivos se pueden mirar de dos maneras o la pieza pide un dato que no es un archivo. La ruta sola no dice eso. Ninguna de las cuatro primeras lo necesita, así que **no se construye ahora**; queda definida para la primera que la pida:
+**Cuándo hace falta una línea `Pieza:`.** Cuando los mismos archivos se pueden mirar de dos maneras o la pieza pide un dato que no es un archivo. La cita sola no dice eso. Ninguna de las cuatro primeras lo necesita, así que **no se construye ahora**; queda definida para la primera que la pida:
 
 ```markdown
   Pieza: antes-y-despues · antes `capturas/hoy.png` · después `capturas/nueva.png`
 ```
 
 Es una línea sola, con el nombre de la pieza y cada dato con su nombre, separados por ` · `. Va en el contexto o debajo de su casilla u opción.
-
-| Camino | A favor | En contra |
-|---|---|---|
-| **A) La ruta, y `Pieza:` solo si no alcanza (recomendado)** | Respeta D-332 y D-424; sirve para preguntas ya escritas; la IA casi no puede equivocarse | La extensión decide la pieza |
-| B) `Pieza:` siempre | Explícito | Otro formato en cada pregunta, y más errores |
-| C) Un bloque de código con JSON | Lo que hacen A2UI y json-render | No se lee sin Iridium y es largo |
 
 ## De dónde sale la miniatura
 Se usa la primera que haya:
@@ -186,7 +187,7 @@ El framework (`formatos/preguntas.md`), el lector, el control, `anotar_pregunta`
 ## En qué orden
 | | Qué queda andando | Depende de |
 |---|---|---|
-| PR-I10 | Cada cosa junto a su casilla u opción, con su nombre; las instrucciones a la vista; el script en el chat y en el celular. Con imágenes y maquetas, que ya se muestran | tu aprobación |
+| PR-I10 | Cada cosa junto a su casilla u opción, con su nombre; las instrucciones a la vista; el script en el chat y en el celular; y solo lo que dice `Muestra:` (D-491). Con imágenes y maquetas, que ya se muestran | tu aprobación (Q-596) |
 | PR-I11 | Sonido y video en la tarjeta y en el visor, con lectura por partes | PR-I10 |
 | PR-I12 | Comparar: columnas, «Todas juntas», el mismo momento y encuadre, elegir desde el visor | PR-I11 |
 | PR-I13 | La página aislada y sus pruebas, con los casos que faltan | tu aprobación |
