@@ -61,6 +61,7 @@ import type { Estado, PlanEliminacion } from './tipos'
 import type { TipoProyecto } from './tipos-proyecto'
 import type { TrabajoProyecto } from './trabajo'
 import type { EstadoTurnoPc } from './turno-pc'
+import type { QueHacerConElTurno, TurnoUsuarioVisto } from './turno-usuario'
 import type { ContenidoDocumento, OpcionPregunta, ScriptVista } from './visor'
 
 /** Lo que la tarjeta de un proyecto necesita para dibujarse (04-ux.md › W-2). La ventana no decide nada. */
@@ -2056,6 +2057,10 @@ export const CANALES = {
   sinArmarCambio: 'app:sin-armar-cambio',
   turnoPc: 'pc:turno',
   turnoPcCambio: 'pc:turno-cambio',
+  turnoUsuario: 'turno-usuario:ver',
+  turnoUsuarioCambio: 'turno-usuario:cambio',
+  turnoUsuarioHacer: 'turno-usuario:hacer',
+  turnoUsuarioAbrir: 'turno-usuario:abrir',
   armar: 'app:armar',
   actualizarSolo: 'app:actualizar-solo',
   segundosSinUso: 'app:segundos-sin-uso',
@@ -2414,6 +2419,12 @@ export interface ApiIridium {
   alCambiarSinArmar(escuchar: (s: SinArmar) => void): () => void
   /** Quién usa la PC y quiénes la esperan (T-166, D-279): una IA por vez. */
   turnoPc(): Promise<EstadoTurnoPc>
+  /** El turno del usuario con la PC, «Quiero probar» (T-472); null si esta copia de Iridium no reparte turnos. */
+  turnoUsuario(): Promise<TurnoUsuarioVisto | null>
+  alCambiarTurnoUsuario(escuchar: (v: TurnoUsuarioVisto) => void): () => void
+  hacerTurnoUsuario(que: QueHacerConElTurno): Promise<void>
+  /** Se tocó el aviso de Windows: la ventana muestra el panel. */
+  alAbrirTurnoUsuario(escuchar: () => void): () => void
   alCambiarTurnoPc(escuchar: (e: EstadoTurnoPc) => void): () => void
   /** Actualizar sin versión lista (R-12): arma la última versión sin consola a la vista; Iridium sigue abierto. */
   armar(): Promise<{ tipo: 'ok'; mensaje: string } | { tipo: 'error'; mensaje: string }>

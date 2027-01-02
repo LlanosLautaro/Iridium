@@ -17,6 +17,7 @@ import { type AvisoTienda, usarInstalar } from '../secciones/tienda/instalar'
 import { useAnchoConversacion } from '../ui/Divisor'
 import { Icono } from '../ui/Icono'
 import { horaCorta, porQueNo, queDejo } from './arranque'
+import { AvisoDelTurnoUsuario, useAvisoDelTurno } from './QuieroProbar'
 
 /**
  * Cuánto queda un aviso a la vista (no mientras el mouse está encima): «terminó» se va rápido (R-106); si dejó
@@ -633,6 +634,7 @@ export function Avisos() {
   const dePlugins = usarPlugins((s) => s.avisos)
   const deTienda = usarInstalar((s) => s.aviso)
   const noSalio = usarEstado((s) => s.noSalio)
+  const turno = useAvisoDelTurno()
   const entrada = usarEstado((s) => (s.entrada?.aviso && !s.reiniciando ? s.entrada : null))
   const apagar = usarEstado((s) => (s.apagar.armado && s.apagar.apagaEn !== null) || !!s.apagar.fallo)
   const cerrar = usarEstado((s) => s.cerrarAlTerminar.armado && s.cerrarAlTerminar.apagaEn !== null)
@@ -667,12 +669,14 @@ export function Avisos() {
     !noSalio &&
     !entrada &&
     dePlugins.length === 0 &&
+    !turno &&
     !apagar &&
     !cerrar
   )
     return null
   return (
     <section className="avisos" aria-label="Avisos de las sesiones" style={{ right: ancho + 12 }}>
+      {turno && <AvisoDelTurnoUsuario />}
       {cerrar && <AvisoCerrar />}
       {apagar && <AvisoApagar />}
       {noSalio && <AvisoDeNoSalio v={noSalio} />}

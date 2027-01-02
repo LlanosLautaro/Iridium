@@ -37,6 +37,8 @@ export interface DependenciasEntrada {
   /** La que pidió el Director no entró, y por qué (T-441): lo que esperaba ya sigue. */
   alNoEntrar?: (motivo: string) => void
   registrar: (texto: string) => void
+  /** El usuario tiene la PC para probar, o la espera (T-472): ni arma ni entra, y sus plazos no corren. */
+  usuarioPrueba?: () => boolean
   ahora?: () => number
 }
 
@@ -59,6 +61,8 @@ export class EntradaVersion {
   /** El commit que se armó solo: si falla, no se reintenta hasta que haya otro. */
   private armado: string | null = null
   private reloj: ReturnType<typeof setInterval> | null = null
+  /** Desde cuándo no corren los plazos porque el usuario prueba. */
+  private quieta: number | null = null
   private readonly ahora: () => number
 
   constructor(private readonly d: DependenciasEntrada) {
@@ -78,7 +82,8 @@ export class EntradaVersion {
 
   /** Si nada que Iridium empiece solo tiene que arrancar ahora: la versión está por entrar. */
   get pausa(): boolean {
-    return this.reiniciando || this.estado.fase === 'entrando'
+    // Con el usuario probando no entra: los encargos se frenan por él, que deja seguir lo liviano.
+    return this.reiniciando || (this.estado.fase === 'entrando' && !this.d.usuarioPrueba?.())
   }
 
   /** Ni así entró: el trabajo sigue un rato sin esperarla. */
@@ -159,6 +164,7 @@ export class EntradaVersion {
     if (this.mirando || this.cerrado) return
     this.mirando = true
     try {
+      if (this.esperaAlUsuario()) return
       this.seguir()
       const accion = queHacerSolo({
         sinArmar: this.d.sinArmar(),
@@ -177,6 +183,27 @@ export class EntradaVersion {
       this.mirando = false
       this.mostrar()
     }
+  }
+
+  /** Mientras el usuario prueba no pasa nada, y al soltar la PC los plazos siguen donde estaban. */
+  private esperaAlUsuario(): boolean {
+    const ahora = this.ahora()
+    if (this.d.usuarioPrueba?.()) {
+      this.quieta ??= ahora
+      return true
+    }
+    if (this.quieta === null) return false
+    const rato = ahora - this.quieta
+    this.quieta = null
+    const { desde, cuando, sinNada } = this.estado
+    this.estado = {
+      ...this.estado,
+      desde: desde === null ? null : desde + rato,
+      cuando: cuando + rato,
+      sinNada: sinNada === null ? null : sinNada + rato,
+    }
+    if (this.pedida?.sinVersion) this.pedida.sinVersion += rato
+    return false
   }
 
   private seguir(): void {
@@ -248,7 +275,13 @@ export class EntradaVersion {
     let salio = false
     try {
       await this.d.quietos()
-      if (!this.cerrado && this.d.version() && !this.usando && this.d.faltan().length === 0) {
+      if (
+        !this.cerrado &&
+        this.d.version() &&
+        !this.usando &&
+        this.d.faltan().length === 0 &&
+        !this.d.usuarioPrueba?.()
+      ) {
         this.d.registrar('Actualizar solo: reinicia con la versión lista')
         this.mostrar()
         salio = await this.d.reiniciar()

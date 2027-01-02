@@ -103,6 +103,12 @@ La copia tiene que estar quieta, salvo que sea su propia IA la que espera la res
 Copia a un nombre provisorio al lado, comprueba la huella y recién ahí lo cambia de nombre: un corte nunca deja uno a medias. Primero compara tamaño y fecha, y lee el archivo entero solo si difieren. Si uno falla, el turno sigue en «dando»: se reintenta una vez y, si no, queda retenido y pasa al chat del proyecto, con la copia de antes a mano.
 
 ### Dar los turnos
+- **El del usuario va antes que todos (T-472, D-490).** Con «Quiero probar» pide la PC: lo que corre termina y desde ahí no empieza nada con el motor ni unas pruebas, tampoco las cortas, en ningún proyecto ni pedidas por un chat (`trabaPorElUsuario`, en `core/turno-usuario.ts`).
+  - **Lo que sigue:** la carpeta sola se da como siempre, y nadie pierde su lugar en la fila. Quien la recibió para una orden pesada la suelta y vuelve a la fila (`vuelveALaFila`).
+  - **La única excepción:** mientras espera, si a lo que corre le falta más de media hora, entra la orden que por sus corridas anteriores termina antes que eso.
+  - **Un motor que quedó abierto:** se le pide una vez a su IA que guarde y lo cierre (`cerrar-motor`). Hasta entonces la PC no es del usuario.
+  - **También esperan** lo que se arma solo, la versión nueva de Iridium, con su plazo quieto, y la que se publica.
+  - Ese rato no cuenta como espera: no hace a nadie estancado (D-487) ni apura a una medida. Las reglas completas, en `../abrir/turno-usuario.md`.
 - Por orden de llegada; el que no puede recibir todo no frena a los demás. Al que se le devuelve para que arregle algo conserva la hora de su primer pedido (D-432).
 - **Lo que pidió con la carpeta se le guarda (D-476).** Mientras Iridium se la prepara, el motor o las pruebas son suyos (hasta 10 minutos), y también si solo le falta terminar de responder, que el chat del proyecto calle o que termine una sincronización (hasta 5 minutos seguidos). Vive en memoria (`Situacion.apartados`, `anotarReservas`): si la preparación se niega, espera o se corta, se suelta sola y sigue el próximo. Quien espera algo largo no guarda nada. Si no se le da lo que le tocaba, el registro dice por qué.
 - **Carpeta** y **pruebas:** uno por proyecto; con las pruebas, hasta dos proyectos a la vez (D-486, `PRUEBAS_A_LA_VEZ`). **Motor:** uno en toda la PC.

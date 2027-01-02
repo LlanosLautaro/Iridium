@@ -12,6 +12,7 @@ import {
   type ResumenEncargos,
 } from '../../compartido/encargos-vista'
 import { comoSacarRepetidos, traerAMano } from '../../compartido/juntar'
+import type { EnLaPc } from '../../compartido/turno-usuario'
 import { resumir, sueleTardar, verAhora, verOcupaMas } from '../core/ahora'
 import {
   type Cierre,
@@ -128,6 +129,7 @@ import {
   paraRetomar,
   pedidoDe,
   pedir,
+  pedirQueCierre,
   pedirQueSuelte,
   pesadoDicho,
   podar,
@@ -207,6 +209,7 @@ import {
 import { conLosEncargos, type ListaPorRepartir, porQueNo } from '../core/repartir'
 import { sinApilarPorClave } from '../core/salud'
 import type { FinDeTrabajo } from '../core/sonido'
+import { trabaPorElUsuario } from '../core/turno-usuario'
 import { carpetaDeArmado, prepararCopia } from '../infra/armados'
 import { cambiadosDesde, commitDe, mismaRuta, sinGuardar } from '../infra/copias'
 import { ArchivoEncargos } from '../infra/encargos'
@@ -352,6 +355,8 @@ export interface DependenciasEncargos {
   ocupadas?: () => { proyecto: string; por: string }[]
   /** Antes de abrir una copia: el proyecto al día con GitHub. */
   alDia?: (proyecto: string) => Promise<unknown>
+  /** Los armados que corren ahora, para el turno del usuario (T-472). */
+  armados?: () => EnLaPc[]
   /** Un aviso de Windows. */
   avisar?: (titulo: string, texto: string) => void
   /** Se soltó la carpeta de un proyecto: lo que esperaba por ella puede seguir. */
@@ -492,6 +497,7 @@ export class Encargos {
   private readonly esperanPrograma = new Set<string>()
   /** Las medidas que no pudieron soltar la carpeta para volver a la fila (T-474): se registra una vez. */
   private readonly noVuelven = new Set<string>()
+  private lanzando = 0
   /** Las carpetas dadas para una sola orden que se están soltando, por quién la tenía (PA-I29). */
   private readonly soltando = new Map<string, { proyecto: string; hecho: Promise<void> }>()
   /** Los proyectos frenados por la papelera: qué se avisó y cuándo toca de nuevo. Al reabrir Iridium empieza de cero. */
@@ -567,6 +573,17 @@ export class Encargos {
       return d
     })
     return falta
+  }
+
+  /** El turno del usuario con la PC vive en el mismo archivo: cambia junto con los que frena (T-472). */
+  readonly datosDelTurno = {
+    leer: (): Promise<DatosEncargos> => this.leer(),
+    cambiar: (f: (d: DatosEncargos) => DatosEncargos): Promise<DatosEncargos> => this.cambiar(f),
+  }
+
+  /** Si se está lanzando una orden que todavía no está anotada: la PC no está libre. */
+  get lanzandoAlgo(): boolean {
+    return this.lanzando > 0
   }
 
   private registrar(texto: string): void {
@@ -1406,6 +1423,7 @@ export class Encargos {
         [...this.reservas].filter(([, desde]) => ahora - desde >= RESERVA_MS).map(([k]) => k),
       ),
       porEntrar: this.d.porEntrar?.() === true,
+      armados: this.d.armados?.() ?? [],
       entrada: this.d.version?.frena() ?? null,
       ahora,
       // Leer el uso puede costar una consulta: solo si alguien de la cola lo espera.
@@ -1653,6 +1671,12 @@ export class Encargos {
         )
         return
       }
+      case 'cerrar-motor':
+        await this.cambiar((d) => pedirQueCierre(d, paso.programa))
+        this.registrar(
+          `${paso.programa.encargo} dejó el motor abierto y el usuario espera la PC: se le pide que lo cierre`,
+        )
+        return
       default:
         return this.aparte(paso)
     }
@@ -1663,7 +1687,7 @@ export class Encargos {
   }
 
   /** Los pasos de un encargo que tardan, sin frenar a los demás. */
-  private aparte(paso: Exclude<Paso, { que: 'dar' | 'lanzar' | 'motor-abierto' }>): void {
+  private aparte(paso: Exclude<Paso, { que: 'dar' | 'lanzar' | 'motor-abierto' | 'cerrar-motor' }>): void {
     const id = paso.encargo
     if (this.enMano.has(id) || this.estaTrabado(id)) return
     this.enMano.add(id)
@@ -2016,11 +2040,24 @@ export class Encargos {
   }
 
   private async lanzar(q: Quien, turno: 'motor' | 'pruebas', orden: string, corta: boolean): Promise<void> {
+    this.lanzando++
+    try {
+      await this.lanzarYa(q, turno, orden, corta)
+    } finally {
+      this.lanzando--
+    }
+  }
+
+  private async lanzarYa(q: Quien, turno: 'motor' | 'pruebas', orden: string, corta: boolean): Promise<void> {
     const d = await this.leer()
     const e = d.encargos.find((x) => x.id === q.encargo)
     const enElProyecto = !e || turnosDe(d, q).some((t) => t.que === 'carpeta')
     const foto = enFoto(q.encargo) ? await this.laFoto(q, orden, corta) : null
     if (enFoto(q.encargo) && !foto) return
+    // El usuario pudo pedir la PC después de que se eligió esta orden: sigue en la fila (T-472).
+    const ahora = await this.leer()
+    const pedido = pedidoDe(ahora, q)
+    if (pedido && trabaPorElUsuario(ahora, q, pedido, this.d.armados?.() ?? [], this.ahora())) return
     const carpeta = foto?.carpeta ?? (enElProyecto ? q.proyecto : (e?.copia ?? q.proyecto))
     try {
       const p = await this.programas.lanzarPrograma(this.d.datos, { orden, carpeta, ...q, turno })

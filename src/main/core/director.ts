@@ -18,6 +18,7 @@ import {
   terminado,
   turnosDe,
 } from './encargos'
+import { esperaSinElUsuario } from './turno-usuario'
 
 /** Con otros en marcha, cuánto se espera después de que uno se frena, para juntar varios en un solo aviso. */
 export const ESPERA_FRENADO_MS = 2 * 60_000
@@ -72,10 +73,10 @@ function sigueSolo(d: DatosEncargos, e: Encargo, vistos: ReadonlySet<string> = n
   )
 }
 
-/** Desde cuándo espera el mismo turno, si es más de una hora; null si no. */
-export function esperaDeMas(e: Encargo, ahora: number): number | null {
+/** Desde cuándo espera el mismo turno, si es más de una hora sin contar los ratos del usuario con la PC; null si no. */
+export function esperaDeMas(d: DatosEncargos, e: Encargo, ahora: number): number | null {
   const desde = e.pide ? (e.pide.pidio ?? e.pide.desde) : null
-  return desde !== null && ahora - desde >= ESPERA_LARGA_MS ? desde : null
+  return desde !== null && esperaSinElUsuario(d, desde, ahora) >= ESPERA_LARGA_MS ? desde : null
 }
 
 /** Las corridas seguidas con error de uno en marcha, si ya son dos; null si no. */
@@ -92,7 +93,7 @@ export function estancados(d: DatosEncargos, proyecto: string, ahora: number): E
       dicho?.de !== de || ahora - dicho.cuando >= RECORDAR_ESTANCADO_MS
     // Si ya se le prepara la carpeta, no espera más.
     const dando = turnosDe(d, { proyecto: e.proyecto, encargo: e.id }).some((t) => t.paso === 'dando')
-    const espera = dando ? null : esperaDeMas(e, ahora)
+    const espera = dando ? null : esperaDeMas(d, e, ahora)
     const fallas = fallaSeguido(e)
     const porEspera = espera !== null && falta(e.dicho?.espera, espera)
     const porFallas = fallas !== null && falta(e.dicho?.fallas, deCuando(fallas))
