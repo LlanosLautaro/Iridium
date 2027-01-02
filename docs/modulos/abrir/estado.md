@@ -1,7 +1,7 @@
 # Estado del módulo: Abrir
 
 **Tipo:** sección (T-80)
-**Última actualización:** 2027-01-01
+**Última actualización:** 2027-01-02
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/app/abrir.ts` · `src/main/core/abrir.ts` · `src/main/infra/armados.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/` · `tests/ab2-armados.test.ts` · `tests/ab3-instalada.test.ts` · `tests/t193-armar-abierta.test.ts` · `tests/t238-armar-en-copia.test.ts` · `tests/t302-instaladas-al-dia.test.ts` · `tools/probar-actualizacion-en-esta-pc.ts`
 
@@ -19,7 +19,9 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.5.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-**2027-01-01, T-472 (E-217, E-220):** las reglas y las maquetas de un turno para ti están aprobadas (Q-607, D-490) y repasadas con lo que sumaste. Cada script dice si puedes abrirlo ahora o en cuánto se libera, según lo que necesita él y lo que corre. Se lee igual en Scripts, en un pendiente, en el chat y en el celular. Está todo en `turno-usuario.md`. No hay código todavía: sigue AB-I4 (E-223).
+**2027-01-02, AB-I4 (E-223):** «Quiero probar» está construido: la PC se pide, se espera, se recibe y se suelta desde la barra de abajo, pregunta si te la olvidas y sobrevive a cerrar Iridium. El evaluador dio por buenos 9 de los 10 criterios; del 3 falta ver el botón con un número y dos proyectos corriendo.
+
+**2027-01-01, T-472 (E-217, E-220):** las reglas y las maquetas de un turno para ti están aprobadas (Q-607, D-490) y repasadas con lo que sumaste. Cada script dice si puedes abrirlo ahora o en cuánto se libera, según lo que necesita él y lo que corre. Se lee igual en Scripts, en un pendiente, en el chat y en el celular. Está todo en `turno-usuario.md`.
 
 **2026-12-22, T-302 (D-386):** ninguna app instalada queda vieja sin avisar. Una fallaba siempre al armarse en la copia aparte porque ahí no estaban las dependencias de cada parte del proyecto ni lo que git ignora. Las dependencias las pone Iridium; lo demás lo dice el proyecto en `**Necesita:**`. La tarjeta dice qué espera la actualización. Ese proyecto ya se puso al día y su versión nueva llega sola (probado en Q-548).
 
