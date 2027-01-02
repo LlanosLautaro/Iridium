@@ -2607,7 +2607,7 @@ Un proyecto cuyo repo va a GitHub tenía en docs/ nombres, carpetas y descripcio
 
 ## T-478 — «Esperar» no trae otra vez el cartel
 Estado: hecho · Frente: Compartir · Fecha: 2027-01-01 · Origen: R-256
-Hecho el 2027-01-02: al tocar Esperar, el cartel se cierra y no vuelve. Abajo dice qué falta que termine, e Iridium se reinicia solo cuando no se corta nada. El cartel sale solo si tocas Actualizar o cierras.
+Hecho el 2027-01-02: al tocar Esperar, el cartel se cierra y no vuelve. Abajo dice qué falta que termine, e Iridium se reinicia solo cuando no se corta nada. El cartel aparece únicamente si tocas Actualizar o cierras.
 El cartel «… están trabajando. Reiniciar las frena» aparece a veces solo y tocar Esperar hace que vuelva a salir; hay que tocar Cancelar. Por confirmar: la ventana cree que ya no trabaja nadie y pide reiniciar, pero el proceso principal cuenta otras conversaciones y pregunta de nuevo. Con Esperar elegido no tiene que volver a preguntar: reinicia cuando de verdad no se corta nada.
 
 ## T-479 — Al compartir, elegir a dónde va

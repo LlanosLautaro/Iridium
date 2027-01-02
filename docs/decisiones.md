@@ -403,7 +403,7 @@
 | D-489 | 2027-01-01 | Frentes | T-474 | Una medida recibe la carpeta y el motor recién cuando puede arrancar, y a su turno nadie empieza otra orden | vigente |
 | D-490 | 2027-01-01 | Abrir | AB-I4 | «Quiero probar» se construye como en las maquetas, tras otra mirada del evaluador | vigente |
 | D-491 | 2027-01-02 | Preguntas | PR-I10 | Un pendiente muestra solo lo que la IA pone a propósito, en una lista por casilla, por opción y arriba | vigente |
-| D-492 | 2027-01-02 | Compartir | 10 (T-478) | Después de «Esperar», Iridium se reinicia solo cuando no se corta nada, sin volver a preguntar; el cartel sale solo al tocar algo | vigente |
+| D-492 | 2027-01-02 | Compartir | 10 (T-478) | Después de «Esperar», Iridium se reinicia solo cuando no se corta nada, sin volver a preguntar; el cartel aparece únicamente al tocar algo | vigente |
 
 ---
 
@@ -8817,7 +8817,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Reemplaza a D-332 y a D-424 en cómo se elige lo que se muestra, y a D-471 en que la primera colección no llevaba formato nuevo; las maquetas de Q-596 siguen iguales. Se construye en PR-I10 (E-183): el formato, el lector, el control, `anotar_pregunta`, la Bandeja y el celular cambian juntos (D-086), con su novedad. Las preguntas ya abiertas se ven como antes hasta que se contesten.
 
-## D-492 — Después de «Esperar», Iridium se reinicia solo cuando no se corta nada, sin volver a preguntar; el cartel sale solo al tocar algo
+## D-492 — Después de «Esperar», Iridium se reinicia solo cuando no se corta nada, sin volver a preguntar; el cartel aparece únicamente al tocar algo
 
 - **Fecha:** 2027-01-02
 - **Ámbito:** Compartir
