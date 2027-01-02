@@ -1,7 +1,7 @@
 # Estado del módulo: Plugins
 
 **Tipo:** sección (el sistema de plugins de cada proyecto)
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-02
 **Nivel de protección:** hereda P2 (con acceso completo como riesgo aceptado, D-262; código de terceros lo subiría)
 **Toca:** `src/main/plugins/` · `src/main/app/plugins.ts` · `src/main/infra/plugins.ts` · `src/compartido/plugins.ts` · `src/compartido/plugins-piezas.ts` · `src/main/core/control/plugins.ts` · `src/renderer/secciones/proyecto/plugins.ts` · `src/preload/plugin.ts` · `src/renderer/marco/ajustes/PluginsProyecto.tsx` · `src/renderer/secciones/proyecto/PanelPlugin.tsx` · `.iridium/plugins/pruebas/` · `tests/plugins.test.ts` · `tests/plugins-codigo.test.ts` · `tests/e2e/pg-calidad.spec.ts` · `tests/e2e/t283-portapapeles.spec.ts` · `tests/plugins-fondo.test.ts` · `tests/e2e/pg4-fondo.spec.ts` · `tests/muestras/plugin-sistema.ts` · `tests/t300-comentar-plugin.test.ts` · `tests/e2e/t300-comentar-plugin.spec.ts` · `src/main/core/cita-plugin.ts` · `tests/t369-ver-en-plugin.test.ts` · `tests/e2e/t369-ver-en-plugin.spec.ts` · `tests/e2e/t356-ocultar-plugin.spec.ts`
 
@@ -68,7 +68,8 @@
 - [x] Avisarle a un plugin cuando su sección se oculta y cuando vuelve (T-356, `evidencia/T-356.md`)
 - [ ] Que guardar el arreglo de un plugin con pantalla propia que no cargó quite su error solo, sin tocar Reintentar (T-411, chico, sola)
 - [x] Ver un modelo 3D de un plugin desde la pregunta o el chat que lo nombra (T-369, D-434, mediano, sola)
-- [ ] Que un plugin pueda mostrar un sonido, como dice el framework (T-416, chico, sola)
+- [ ] Que un plugin lea modelos y muestre sonidos y videos de su proyecto (T-492, T-416, mediano, depende; cuando esté PR-I11 de Preguntas, E-241)
+- [ ] Que un plugin abra otro y deje marcada la opción de un pendiente, que envías tú (T-493, D-494, mediano, depende; cuando estén el paso anterior y T-487)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

@@ -261,6 +261,24 @@ export function textoDeEntrada(v: EntradaVista): { corto: string; largo: string 
 const enumerar = (xs: readonly string[]): string =>
   xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`
 
+/** Después de «Esperar» (T-478): lo que falta que termine para reiniciarse solo. */
+export interface EsperaReinicio {
+  faltan: FaltaParaEntrar[]
+}
+
+/** Lo que dice la barra mientras Iridium espera para reiniciarse, como lo eligió el usuario. */
+export function textoDeEspera(e: EsperaReinicio): { corto: string; largo: string } {
+  const falta = e.faltan.map(textoFalta)
+  const como = 'No pregunta de nuevo ni corta nada. Para no esperar más, toca Actualizar y después Cancelar.'
+  if (falta[0] === undefined)
+    return { corto: 'se reinicia solo en unos segundos', largo: `Iridium está por reiniciarse. ${como}` }
+  const mas = falta.length > 1 ? ` y ${falta.length - 1} más` : ''
+  return {
+    corto: `se reinicia solo: espera ${falta[0]}${mas}`,
+    largo: `Iridium se reinicia solo: espera ${enumerar(falta)}. ${como}`,
+  }
+}
+
 /** El aviso de la hora: qué falta y qué se puede hacer. */
 export function textoDelAvisoDeEntrada(v: EntradaVista): { titulo: string; que: string; hacer: string } {
   return {

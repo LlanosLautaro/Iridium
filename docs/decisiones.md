@@ -404,6 +404,9 @@
 | D-490 | 2027-01-01 | Abrir | AB-I4 | «Quiero probar» se construye como en las maquetas, tras otra mirada del evaluador | vigente |
 | D-493 | 2027-01-02 | preguntas | PR-I10 | Lo que se muestra va en una línea «Muestra:» debajo de lo que ilustra, y una pregunta sin ella se lee como antes | vigente |
 | D-491 | 2027-01-02 | Preguntas | PR-I10 | Un pendiente muestra solo lo que la IA pone a propósito, en una lista por casilla, por opción y arriba | vigente |
+| D-495 | 2027-01-02 | Agentes | 10 (T-323) | Un solo teléfono emulado en la PC para todos los proyectos | vigente |
+| D-492 | 2027-01-02 | Compartir | 10 (T-478) | Después de «Esperar», Iridium se reinicia solo cuando no se corta nada, sin volver a preguntar; el cartel aparece únicamente al tocar algo | vigente |
+| D-494 | 2027-01-02 | Plugins | 10 (T-493) | Un plugin puede marcar la respuesta de un pendiente, nunca enviarla | vigente |
 
 ---
 
@@ -8836,3 +8839,56 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** En el pendiente sale lo que la IA eligió, y deja de aparecer lo que Iridium adivina mal.
 
 **Consecuencias:** Reemplaza a D-332 y a D-424 en cómo se elige lo que se muestra, y a D-471 en que la primera colección no llevaba formato nuevo; las maquetas de Q-596 siguen iguales. Se construye en PR-I10 (E-183): el formato, el lector, el control, `anotar_pregunta`, la Bandeja y el celular cambian juntos (D-086), con su novedad. Las preguntas ya abiertas se ven como antes hasta que se contesten.
+
+## D-495 — Un solo teléfono emulado en la PC para todos los proyectos
+
+- **Fecha:** 2027-01-02
+- **Ámbito:** Agentes
+- **Hito o paso:** 10 (T-323)
+- **Estado:** vigente
+
+**Contexto:** T-323: las IA de varios proyectos van a probar sus apps de Android en la misma PC, a veces a la vez. Cada teléfono ocupa unos 10 GB y unos 3 GB de memoria mientras corre.
+
+**Opciones consideradas:**
+1. Uno solo, con una marca que dice quién lo tiene (elegida): se baja una vez y nadie le apaga el teléfono a otro, pero hay que esperar si está ocupado
+2. Uno por proyecto: nadie espera, pero cada proyecto suma unos 10 GB y dos a la vez hacen lenta la PC
+
+**Decisión:** Hay un teléfono por PC, el mismo que usan las pruebas de Iridium. El que lo prende queda anotado; a los demás les dice OCUPADO y no lo tocan. Si pasa una hora sin usarse, se lo queda el que lo pida. Al apagarlo se sacan las apps instaladas. Bajarlo en una PC que no lo tiene necesita el sí del usuario.
+
+**Motivo:** Cuesta menos disco y memoria, y una prueba del teléfono dura pocos minutos: esperar casi no molesta.
+
+**Consecuencias:** La marca (`uso.json`, en la carpeta del teléfono) la leen el script de la receta `recetas/telefono-emulado.md` y `tools/telefono-uso.ts`: si cambia su forma, el puerto o la hora de espera, cambian los dos. Los proyectos que ya copiaron el script siguen con el suyo.
+
+## D-492 — Después de «Esperar», Iridium se reinicia solo cuando no se corta nada, sin volver a preguntar; el cartel aparece únicamente al tocar algo
+
+- **Fecha:** 2027-01-02
+- **Ámbito:** Compartir
+- **Hito o paso:** 10 (T-478)
+- **Estado:** vigente
+
+**Contexto:** R-256: tocar Esperar en el cartel de reiniciar lo traía otra vez, y a veces salía solo. La ventana decidía cuándo reiniciar contando solo las IA que escribían; el proceso principal contaba además lo que dejaron de fondo y las consolas, y volvía a preguntar. También salía minutos después de tocar Actualizar, al quedar lista la versión.
+
+**Decisión:** La espera la lleva el proceso principal, con la misma lista de lo que se cortaría que usa Actualizar solo (D-468). Con tres miradas seguidas sin nada que cortar, una por segundo, se reinicia sin preguntar. Una versión pedida con Actualizar que queda lista después usa la misma espera en vez del cartel. Tocar Actualizar o «Cerrar cuando termine» reemplaza la espera.
+
+**Motivo:** Dos cuentas distintas de lo mismo se contradicen, y el usuario ya contestó: preguntarle de nuevo no suma nada.
+
+**Consecuencias:** Con una consola que no termina nunca, la espera tampoco termina: la barra dice qué falta. No frena a los encargos: para eso están los plazos de D-468, que no cambian. Lo nuevo que no se pueda cortar se suma en `faltanParaEntrar` (`src/main/ipc/puente.ts`) y vale para las dos. La espera está en `src/main/app/reinicio-esperado.ts`.
+
+## D-494 — Un plugin puede marcar la respuesta de un pendiente, nunca enviarla
+
+- **Fecha:** 2027-01-02
+- **Ámbito:** Plugins
+- **Hito o paso:** 10 (T-493)
+- **Estado:** vigente
+
+**Contexto:** T-493: un proyecto con una galería quiere que el botón «elegir» esté en ella y deje la respuesta escrita en el pendiente. El usuario delegó en la IA evaluar y aprobar los pedidos de ese proyecto (2027-01-02, en el chat).
+
+**Opciones consideradas:**
+1. Que el plugin escriba la respuesta y quede enviada: un clic menos, pero un plugin, que lo escribe la IA, podría contestar por el usuario
+2. Que el plugin deje marcada la opción en la tarjeta y el usuario la envíe desde Pendientes: un clic más, y lo que se envía lo vio el usuario
+
+**Decisión:** El plugin solo deja marcada una opción que ya existe en una pregunta abierta de su mismo proyecto, y solo a partir de un clic del usuario. Iridium lo dice y lleva a la tarjeta; enviar sigue siendo del usuario. No escribe en `docs/respuestas/`, no pisa lo que el usuario ya había marcado o escrito sin avisarle, y no ve las demás respuestas.
+
+**Motivo:** Es la regla que ya vale para las piezas de un pendiente: marcar llena la respuesta y nunca la envía (D-196, D-471).
+
+**Consecuencias:** No depende de Q-552, que es escribir archivos. Si el usuario quiere que elegir en la galería ya envíe, se revisa esta decisión.

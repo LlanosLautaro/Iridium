@@ -162,6 +162,7 @@ import {
   sacar as sacarDeTienda,
   subirVersionNueva,
 } from '../app/publicar-tienda'
+import { ReinicioEsperado } from '../app/reinicio-esperado'
 import { leerParaRepartir } from '../app/repartir'
 import { Comentarios } from '../app/revision/comentarios'
 import { VigiaSincronia } from '../app/sincronia'
@@ -489,6 +490,8 @@ export interface Servicios {
    * lanzado, que sigue al volver a abrir.
    */
   reiniciarSolo?: (enjambre: boolean) => Promise<boolean>
+  /** Después de «Esperar» (T-478): reinicia sin preguntar; false si se cortaría algo y no se cerró. */
+  reiniciarEsperado: () => Promise<boolean>
   /** Cuántos segundos lleva Iridium sin que se toque el teclado ni el mouse en su ventana (T-67). */
   segundosSinUso: () => number
   /** Cambió el proyecto abierto en pantalla (las preferencias): para «el proyecto que usás» (D-229 › 4). */
@@ -1740,6 +1743,8 @@ export function registrarPuente(s: Servicios): Puente {
     if (typeof armado !== 'boolean') throw new Error('ponerCerrarAlTerminar: armado no es sí o no')
     // Desde el botón de la conversación (T-192) espera a que la IA trabaje y termine, como apagar.
     cerrado.poner(armado, alTerminar !== true)
+    // Cerrar cuando termine es lo último que se eligió: no se reinicia antes.
+    if (armado) esperado?.dejar()
   })
 
   /** Lo que trabajaba la última vez que se le avisó al celular (T-240, T-351). */
@@ -2080,6 +2085,8 @@ export function registrarPuente(s: Servicios): Puente {
   // vez y entran de a uno a la carpeta y al motor. Sin ninguno prendido, no hace nada.
   /** Actualizar solo, con su plazo (T-430): se arma más abajo, con lo que mira. */
   let entrada: EntradaVersion | null = null
+  /** «Esperar» en el cartel de reiniciar (T-478): también se arma más abajo. */
+  let esperado: ReinicioEsperado | null = null
   /** Lo último que se le avisó a la ventana de los encargos: los números de Inicio y lo que muestra «Ahora». */
   const avisado: { resumen: string | null; ahora: string | null } = { resumen: null, ahora: null }
   /**
@@ -2159,7 +2166,7 @@ export function registrarPuente(s: Servicios): Puente {
           },
           aLaVez: async () =>
             apagado.estaArmado || cerrado.estaArmado ? 0 : (await s.config.leer()).avanceSolo.aLaVez,
-          porEntrar: () => entrada?.pausa === true,
+          porEntrar: () => entrada?.pausa === true || esperado?.cerrando === true,
           version: {
             pedir: () =>
               entrada
@@ -2721,7 +2728,7 @@ export function registrarPuente(s: Servicios): Puente {
     quieto: () => apagado.estaArmado || cerrado.estaArmado,
     // El enjambre no la espera (se lanzó a mano); el avance de siempre, sí (T-178). Cumplido su plazo, los dos (T-430).
     esperaActualizar,
-    porEntrar: () => entrada?.pausa === true,
+    porEntrar: () => entrada?.pausa === true || esperado?.cerrando === true,
     alEnjambre: (e) => enviar(CANALES.enjambreCambio, e),
     detener: async (lugar) => conversaciones.detener(await conversacionDe(lugar)),
   })
@@ -2975,6 +2982,8 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.versionNueva, () => s.versionNueva?.ultima() ?? null)
   ipcMain.handle(CANALES.reiniciarAhora, () => {
     s.registro.escribir('Actualizar: reinicia con la versión lista')
+    // Se vuelve a decidir: lo que se elija en el cartel, si sale, reemplaza a la espera de antes.
+    esperado?.dejar()
     s.reiniciarAhora()
   })
   s.versionNueva?.vigilar((v) => {
@@ -3010,6 +3019,24 @@ export function registrarPuente(s: Servicios): Puente {
       ...(s.sinArmar?.ultimo().armando ? [{ que: 'armado', nombre: 'la versión que sigue' } as const] : []),
     ]
   }
+  esperado = new ReinicioEsperado({
+    hayVersion: () => !!s.versionNueva?.ultima(),
+    faltan: faltanParaEntrar,
+    quietos: async () => encargos?.quietos(ESPERA_A_MITAD_MS),
+    reiniciar: async () => {
+      const salio = await s.reiniciarEsperado()
+      if (salio) encargos?.cerrando()
+      return salio
+    },
+    alCambiar: (e) => enviar(CANALES.esperaReinicioCambio, e),
+    alSoltar: () => {
+      encargos?.seguir()
+      void avance.mirar()
+    },
+    registrar: (t) => s.registro.escribir(t),
+  })
+  ipcMain.handle(CANALES.esperarReinicio, () => esperado?.esperar())
+  ipcMain.handle(CANALES.esperaReinicio, () => esperado?.ver() ?? null)
   const solo = actualizarSolo(process.env.IRIDIUM_ACTUALIZAR_SOLO)
   void (async () => {
     const { versionNueva, reiniciarSolo } = s
@@ -4757,6 +4784,7 @@ export function registrarPuente(s: Servicios): Puente {
     },
     cerrar() {
       entrada?.cerrar()
+      esperado?.dejar()
       encargos?.cerrando()
       void celular?.cerrar()
       arranque.cerrar()

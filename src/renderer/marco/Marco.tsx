@@ -1,7 +1,7 @@
 // Lo que está siempre (04-ux.md › W-1, D-041), como el marco de las maquetas (DI-I3, tanda 4): arriba el inicio y la
 // barra de proyectos, a la izquierda la de secciones (cambia entre el inicio y el proyecto abierto) y abajo la de estado.
 import { type PointerEvent as EventoPuntero, type ReactNode, useEffect, useRef, useState } from 'react'
-import { estadoActualizar, textoDeEntrada, tiempoArmando } from '../../compartido/actualizar'
+import { estadoActualizar, textoDeEntrada, textoDeEspera, tiempoArmando } from '../../compartido/actualizar'
 import { textoDeCuenta } from '../../compartido/cuentas'
 import { delProyecto, type IaEnMarcha, separar } from '../../compartido/estado-ia'
 import type { ActualizarSolo, EstadoMotor, FichaSesion } from '../../compartido/puente'
@@ -645,14 +645,13 @@ function Actualizar() {
       (f) => sinArmar !== null && f.estado === 'trabajando' && mismaRuta(f.ruta, sinArmar.carpeta),
     ),
   )
-  // Los programas de los encargos no: siguen solos y se retoman al volver a abrir (T-430).
-  const algunaTrabajando = usarEstado((s) => s.fichas.some((f) => f.estado === 'trabajando'))
   const entrada = usarEstado((s) => s.entrada)
   const reiniciando = usarEstado((s) => s.reiniciando)
   const reiniciarAhora = usarEstado((s) => s.reiniciarAhora)
   const pedido = usarEstado((s) => s.actualizarPedido)
   const ponerPedido = usarEstado((s) => s.ponerActualizarPedido)
-  const alTerminar = usarEstado((s) => s.reiniciarAlTerminar)
+  const esperando = usarEstado((s) => s.esperaReinicio)
+  const esperarParaReiniciar = usarEstado((s) => s.esperarParaReiniciar)
   const [error, setError] = useState<string | null>(null)
   const [ahora, setAhora] = useState(() => Date.now())
   const estado = estadoActualizar({ sinArmar, version, iaTrabajando })
@@ -663,18 +662,15 @@ function Actualizar() {
   }, [])
 
   // Pedido con Actualizar: apareció la versión que se armó (una lista distinta de la que había) y el script terminó
-  // (después de dejar la versión lista todavía sube `main`), se reinicia.
+  // (después de dejar la versión lista todavía sube `main`), se reinicia. Pasaron minutos desde que se tocó: si hay algo
+  // trabajando no sale el cartel de la nada, se espera (T-478).
   useEffect(() => {
     if (!pedido) return
     if (version && version.fecha !== pedido.antes && estado.tipo !== 'armando') {
       ponerPedido(null)
-      reiniciarAhora()
+      esperarParaReiniciar()
     } else if (estado.tipo === 'fallo') ponerPedido(null)
-  }, [pedido, version, estado.tipo, ponerPedido, reiniciarAhora])
-  // «Esperar» en F-6: reinicia cuando ninguna sesión trabaja.
-  useEffect(() => {
-    if (alTerminar && !algunaTrabajando && version) reiniciarAhora()
-  }, [alTerminar, algunaTrabajando, version, reiniciarAhora])
+  }, [pedido, version, estado.tipo, ponerPedido, esperarParaReiniciar])
   useEffect(() => {
     if (estado.tipo !== 'armando') return
     const t = setInterval(() => setAhora(Date.now()), 15_000)
@@ -731,9 +727,10 @@ function Actualizar() {
       </span>
     )
   /** Qué espera para entrar sola (T-430). Si elegiste Esperar o ya no entró una vez, eso ya se dice. */
-  const espera = entrada && !alTerminar ? textoDeEntrada(entrada) : null
-  const esperaAdemas =
-    entrada && !alTerminar
+  const espera = esperando ? textoDeEspera(esperando) : entrada ? textoDeEntrada(entrada) : null
+  const esperaAdemas = esperando
+    ? espera
+    : entrada
       ? textoDeEntrada({ ...entrada, faltan: entrada.faltan.filter((f) => f.que !== 'armado') })
       : null
   const motivoEspera = espera && (
@@ -835,11 +832,10 @@ function Actualizar() {
       </button>
       {bloqueado && <span className="motivo">espera a que la IA de Iridium termine</span>}
       {/* Ya se intentó y no entró: sin esto, el botón parece prometer algo que acaba de fallar. */}
-      {estado.tipo === 'disponible' && version?.noEntro && !alTerminar && (
+      {estado.tipo === 'disponible' && version?.noEntro && !esperando && (
         <span className="motivo">la última vez no entró</span>
       )}
       {!bloqueado && motivoEspera}
-      {alTerminar && <span className="motivo">se reinicia cuando terminen las sesiones</span>}
     </span>
   )
 }

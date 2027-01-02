@@ -144,7 +144,19 @@ describe('el lector de novedades.md', () => {
       'El evaluador vuelve a mirar solo cuando hace falta',
       'Actualizar una app Tauri no recrea su acceso directo',
       'Una pregunta muestra solo lo que dice «Muestra:»',
+      'Las apps de Android se prueban en el teléfono emulado de la PC',
     ])
+    // La del teléfono emulado, solo a los que arman un APK (T-323).
+    const conArchivo = (a: string) =>
+      novedadesDelProyecto(novedades, '2027-01-01', (r) => r === a)
+        .filter((x) => x.titulo.startsWith('Las apps de Android'))
+        .map((x) => x.fecha)
+    expect(conArchivo('.iridium/apk')).toEqual(['2027-01-02'])
+    expect(conArchivo('android/app/src/main/AndroidManifest.xml')).toEqual(['2027-01-02'])
+    expect(conArchivo('movil/android/app/src/main/AndroidManifest.xml')).toEqual(['2027-01-02'])
+    // Un programa de escritorio en Java también tiene `app/build.gradle`, y no arma un APK.
+    expect(conArchivo('app/build.gradle')).toEqual([])
+    expect(conArchivo('package.json')).toEqual([])
   })
 })
 
