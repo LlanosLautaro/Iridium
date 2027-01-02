@@ -183,6 +183,7 @@
 - [x] Que Iridium avise al Director cuando un encargo se estanca, y un límite de vueltas (T-463, D-487, mediano, sola)
 - [x] La cola del Director: empezar ya, detenerla, condiciones y un tope de encargos a medias (T-441, D-478, grande, sola)
 - [x] Ordenar la fila y «Empezar ya» desde Frentes › Ahora (T-441, D-477, E-213, mediano, sola)
+- [ ] Que cerrar un encargo no se cuelgue con miles de archivos que git ignora (T-496, chico, sola)
 - [ ] Que ordenar la fila no le quite el lugar a otro proyecto (T-482, chico, sola)
 - [ ] Que el nombre de un paso se lea entero también en «Mientras no estabas» y en la lista para repartir (T-414, chico, sola)
 - [ ] Que al juntar dos PC no queden listas duplicadas (T-413, chico, sola)
