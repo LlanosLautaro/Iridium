@@ -1919,9 +1919,10 @@ Comentario el 2026-12-26: que cualquier IA usada aqui, no solo clude
 Respuesta el 2026-12-26: de acuerdo, vale para cualquier IA que uses en Iridium, Claude o Codex. La prueba del principio mira las dos.
 
 ## T-350 — Los comandos del chat, plegados en el celular
-Estado: pendiente · Idea: usuario · Frente: Android · Fecha: 2026-12-25
+Estado: hecho · Idea: usuario · Frente: Android · Fecha: 2026-12-25
 Evaluada el 2026-12-26: chico, del frente Android, y puede ir sola. Leído en el código: el celular muestra cada comando en su renglón y nunca los junta; en la PC, al terminar la respuesta quedan plegados en «Proceso». Falta hacer lo mismo en el celular: a la vista mientras trabaja, y al terminar, en una línea que se abre al tocarla. Se comprueba en el Android emulado.
 Recomendación: aprobar — en una pantalla chica molesta más que en la PC: hoy hay que pasar por todos los comandos para llegar a la respuesta.
+Hecho el 2027-01-01: en el chat del celular los comandos se ven mientras la IA trabaja y, al terminar, quedan en una línea, «Proceso», que se abre y se cierra al tocarla. Si estabas leyendo más arriba, la pantalla no salta; una conversación vieja llega plegada; y si la IA falló o la frenaste sin respuesta, quedan a la vista. App 0.29.0; para ver enteros los trabajos largos hace falta también la próxima versión de Iridium en la PC. Informe: `evidencia/T-350.md`.
 
 ## T-351 — Ver en el celular todo lo que trabaja
 Estado: hecho · Frente: Android · Fecha: 2026-12-25 · Origen: tu mensaje en el chat
@@ -2621,3 +2622,11 @@ En el teléfono emulado, el primer gesto Atrás después de emparejar no volvió
 
 ## T-483 — qué tanto control tiene ahora mismo la IA sobre lo que sale en un pendiente? qué partes son de iridium tratando de deducir el output de la IA y qué porcentaje es de que la IA deliberadamente anote las cosa que quiere mandar para el pendiente? porque ahora nos inclinaríamos totalmente para lo segundo creo yo
 Estado: nueva · Idea: usuario · Fecha: 2027-01-01
+
+## T-484 — Frenar tras una nota no pliega los comandos
+Estado: pendiente · Frente: Paridad · Fecha: 2027-01-01 · Origen: T-350
+Visto el 2027-01-01 en E-155: en la PC, si frenas a la IA justo después de una nota y sin que haya respondido, los comandos igual quedan plegados en «Proceso». En el celular ya quedan a la vista. Que la PC haga lo mismo.
+
+## T-485 — El color de acento, también en el celular
+Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-350
+El acento que eliges en Ajustes de la PC no llega al celular, que siempre usa el celeste de fábrica. Visto el 2027-01-01 al comparar los dos chats.
