@@ -173,7 +173,7 @@ describe('11. otro trabajo llega con el mismo número antes de guardar', () => {
     await pc.cola.ahora(pc.alfa)
     expect(enGit()).toContain('## T-3 — Poner filtros')
     expect(enGit()).not.toContain('T-2')
-    expect(enGit('docs/ideas/T-3.md')).toMatch(/Con su nota[^]*T-3\/.*png/)
+    expect(enGit('docs/ideas/T-3.md')).toMatch(/Con su nota[\s\S]*T-3\/.*png/)
     expect(await leer()).toContain(ajeno.trim())
     expect(await leer()).toContain('## T-3 — Poner filtros')
     expect(estado()).toBe(' M docs/trabajo.md\n')
