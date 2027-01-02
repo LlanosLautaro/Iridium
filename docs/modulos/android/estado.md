@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2027-01-01, los comandos del chat, plegados (E-155, T-350):** mientras la IA trabaja se ven todos; al terminar quedan en una línea, «Proceso», que se abre al tocarla, como en la PC. Si leías más arriba, no se mueve; si falló o la frenaste sin respuesta, quedan a la vista. Un trabajo largo llega entero, hasta 400 entradas, con la próxima versión de Iridium en la PC. Lo miró otra IA dos veces (`evidencia/T-350.md`): queda un detalle menor, el tiempo de «Proceso» cuando Iridium le hace corregir algo a la IA; lo corregido después de la segunda lo cubren pruebas automáticas. App 0.29.0, publicada en la PC.
 **2027-01-01, el celular avisa del archivo que no cuenta (E-146, T-338):** si una pregunta ya tiene un archivo de respuesta con otro título o vacío, el celular lo muestra con su motivo; Enviar no lo pisa y «Reemplazar con la mía» guarda la tuya. Una app de antes tampoco lo pisa: la frena la PC. De paso, una respuesta En espera que se abre de nuevo conserva sus fotos, y el APK se arma también desde la consola de Windows. Lo comprobó otra IA (`evidencia/T-338.md`, 8 de 8), sin prueba tuya. App 0.28.0. Lo que se vio de paso quedó como idea en T-466.
 **2026-12-23, el chat general desde el celular (avance solo, AN-I16, T-320, D-397):** arriba de la lista de Proyectos, «Chat general» abre la misma conversación que en la PC está al lado de la grilla, con su cola, el reloj, el modelo y el uso; no tiene Continuar. De paso, en la PC y en el celular, un turno cortado ahí ya no nombra Continuar. Lo comprobó otra IA (`evidencia/AN-I16.md`). App 0.23.1, publicada en la PC; la miras en Q-562.
 **2026-12-23, los frentes desde el celular (avance solo, AN-I15, T-320, D-396):** en Pendientes de un proyecto, «Ver los frentes» abre los mismos frentes que la PC, en el mismo orden; cada uno dice qué sigue, si avanza solo y qué te espera. Tocar uno muestra su camino y deja contestar sus preguntas. Lo comprobó otra IA (`evidencia/AN-I15.md`). App 0.22.1, publicada en la PC; la miras en Q-561.
@@ -121,7 +122,7 @@
 - [x] Que se vea todo lo que trabaja: el chat, un proyecto y la lista (T-351, AN-I18)
   - [x] Mirar en tu celular si se entiende qué trabaja (Q-581, chico)
 - [x] Que el celular avise del archivo de respuesta que no cuenta, y no lo pise sin preguntar (T-338)
-- [ ] Los comandos del chat plegados al terminar la respuesta, como en la PC (T-350, chico, sola)
+- [x] Los comandos del chat plegados al terminar la respuesta, como en la PC (T-350)
 - [ ] Buscar por qué el gesto Atrás a veces no vuelve (T-481, chico, sola)
 - [ ] Pedir el informe de avance desde el celular, con de cuándo es el último (T-450, chico, sola)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
@@ -472,13 +473,14 @@
 - **Atrás en el teléfono emulado (2027-01-01), dos fallas distintas en `tests/telefono/android.spec.ts`, con el mismo APK:**
   - **La app no quedó atrás después de compartir un enlace (12:09 y 13:02): era de la prueba.** Esperaba «para revisar», que Anotar ya dice antes de guardar, y el gesto podía cerrar Anotar en vez de dejar la app. Ahora espera a que Anotar se cierre; pasó las dos veces que se corrió.
   - **No volvió a la lista (12:22 y 16:35, «el gesto Atrás vuelve a la lista»): sigue sin causa.** Entre una y otra pasó. A las 16:35 quedó el registro: Android vio el dedo desde el borde y lo aceptó (`Gesture […16:35:42.985], alw=TRUE`), y 7 segundos después la página seguía en el proyecto (`capa proyecto, largo 2`), ya dibujada y con la app adelante. No se sabe si el gesto se soltó sin completarse o si la app lo recibió y no volvió: falta mirar si llegó a `handleOnBackPressed`. Las dos veces fue el primer gesto después de emparejar. Medido ese día: 88 gestos seguidos y los 88 anduvieron (80 desde un proyecto, con el dedo de 120 y de 300 ms, 30 con ocho procesos ocupando la PC; 8 desde la primera pantalla), así que no lo explican el dedo corto ni esa carga. `gestoAtras` quedó como estaba. La medición tuvo un solo arranque: no descarta los primeros gestos con el teléfono recién prendido.
-- **Emparejar en el teléfono emulado falló dos veces (2027-01-01), en puntos distintos:** a las 16:51, «Escribir el código» no estaba a los 15 segundos, y la captura sacada al fallar ya lo muestra; ese primer paso espera ahora 60. A las 17:03 (ya con los 60) emparejó, pero la lista de proyectos no llegó en 20: la captura dice «Tu PC no responde», que la app muestra cuando un pedido tarda más de 5 segundos. Minutos después la PC estaba al 100 %; no se midió en el momento, así que la carga es lo más probable y no está probada. Por eso 8 pruebas de `android.spec.ts` no corrieron todavía con el APK 0.29.0 corregido.
-- **Atrás, lo que cambió la prueba:** «el gesto Atrás vuelve a la lista» espera 600 ms antes del gesto, como las demás. Todavía no se corrió así.
+- **Emparejar en el teléfono emulado falló dos veces (2027-01-01), en puntos distintos:** a las 16:51, «Escribir el código» no estaba a los 15 segundos, y la captura sacada al fallar ya lo muestra; ese primer paso espera ahora 60. A las 17:03 (ya con los 60) emparejó, pero la lista de proyectos no llegó en 20: la captura dice «Tu PC no responde», que la app muestra cuando un pedido tarda más de 5 segundos. Minutos después la PC estaba al 100 %; no se midió en el momento, así que la carga es lo más probable y no está probada.
+- **Atrás, lo que cambió la prueba:** «el gesto Atrás vuelve a la lista» espera 600 ms antes del gesto, como las demás. Pasó la única vez que se corrió así: no prueba que esa fuera la causa (T-481).
+- **Con el APK 0.29.0 final:** las 17 pruebas del teléfono pasan, corridas solas (7,4 min), y las 20 de `tests/e2e/conversacion-movil.spec.ts`.
 - **Si vuelve a fallar:** la prueba deja «Al fallar» en su salida (si Android tomó el gesto, con su hora, y en qué capa estaba la página) y `test-results/telefono-fallo.png`.
 
 ## Preguntas abiertas
 (ninguna)
 
 ## Próximo paso
-Los comandos plegados (T-350). Con tu respuesta a Q-549 se construye la grabación de ideas habladas. Leer los documentos y comentar maquetas quedan en la PC (Q-554). Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559) y la prueba de la voz (Q-543).
+Buscar por qué el gesto Atrás a veces no vuelve (T-481). Con tu respuesta a Q-549 se construye la grabación de ideas habladas. Leer los documentos y comentar maquetas quedan en la PC (Q-554). Compartir con Iridium desde otras apps ya está (AN-I17). Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559) y la prueba de la voz (Q-543).
 **Leer antes:** `paridad.md` › Qué falta, en orden; `diseno-tecnico.md`.
