@@ -76,6 +76,7 @@ describe('la novedad para los proyectos con Tauri', () => {
 
   it('les toca a los que tienen Tauri, en la raíz o en una subcarpeta, y a nadie más', async () => {
     expect(await leToca('src-tauri/tauri.conf.json')).toBe(true)
+    expect(await leToca('tauri.conf.json')).toBe(true)
     expect(await leToca('app/src-tauri/tauri.conf.json')).toBe(true)
     expect(await leToca('apps/desktop/src-tauri/tauri.conf.json')).toBe(true)
     expect(await leToca('package.json', 'electron-builder.yml', 'scripts/actualizar.mjs')).toBe(false)
