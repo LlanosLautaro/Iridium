@@ -2,7 +2,7 @@
 **Quién:** otra IA (un subagente de Claude que no hizo el trabajo)
 **Fecha:** 2027-01-02
 **Cómo:** la app de `out/` abierta con Playwright y el motor falso (ventana oculta), con guiones propios y proyectos de muestra; el control y `anotar_pregunta`, por el conector de la app abierta; el celular, con el APK en el teléfono emulado (estaba libre y quedó apagado). Además, seis pruebas de antes de esta iteración, sin sus cambios: cinco de la Bandeja y la del celular en el navegador
-**Gasto:** sin medir (lo completa quien te llamó)
+**Gasto:** 267 mil tokens en 14 min
 
 - [x] En una prueba, cada imagen o maqueta va debajo de su casilla con su nombre al pie, la línea no sale como texto y nada se repite arriba. Una imagen sola y sin nombre va sin pie, como dice el formato — `evidencia/PR-I10/1-prueba.png`
 - [x] En una decisión, lo de cada opción va debajo de ella; la miniatura se abre en grande y no marca, tampoco al tocar su pie o su borde — `evidencia/PR-I10/2-decision.png`, `evidencia/PR-I10/2-en-grande.png`

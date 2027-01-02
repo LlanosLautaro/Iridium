@@ -132,6 +132,7 @@
 
 - **Formato y lectura:** `Muestra:` con `Nombre: cita`, separadas por ` · ` (`formatos/preguntas.md` › Lo que se muestra). `core/muestra.ts` la lee; `app/lo-que-se-muestra.ts` arma la lista con lo que está y lo que no; la tarjeta (`Junto.tsx`, `Citado.tsx`) y el celular (`Lugar.tsx`) la muestran y no miran el texto. Las de antes tienen su propio lector, igual al que había (D-493).
 - **No anduvo:** primero se construyó reconociendo la ruta escrita entre paréntesis en la casilla, sin formato nuevo; D-491 lo cambió antes de que saliera.
+- **Evaluador** (`evidencia/PR-I10.md`): en la primera vuelta fallaron el 3, el 5, el 11, el 12 y el 13. Corregidos el 3 (los renglones se cuentan de verdad), el 5 y el 13 (un documento que no está se avisa y frena la pregunta) y el 11 (la imagen nombrada es un enlace, en la PC). El 12 queda como se aprobó en T-161: lo largo se recorta con «Mostrar todo» y, pasadas 200 líneas, sigue en Docs.
 - **Novedad del framework:** «Una pregunta muestra solo lo que dice «Muestra:»», del 2027-01-02. A las preguntas ya abiertas se les agrega `Muestra: como antes`.
 
 ### E-161 — El diseño de la colección de piezas (2026-12-31)
