@@ -412,3 +412,106 @@
 .act > .cifra-act.ambar {
   color: var(--espera);
 }
+
+/* Quiero probar (T-472): el botón que está siempre abajo a la izquierda, y su panel */
+.tu-turno {
+  height: 100%;
+  flex: none;
+}
+.tu-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  margin-left: calc(-1 * var(--esp-2));
+  padding: 0 var(--esp-2);
+  color: var(--texto-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tu-boton:hover {
+  color: var(--texto);
+  background: var(--hover);
+}
+.tu-boton:focus-visible {
+  outline: 2px solid var(--texto);
+  outline-offset: -2px;
+}
+.tu-boton svg {
+  width: 14px;
+  height: 14px;
+}
+.tu-boton.mio {
+  color: var(--acento);
+}
+.tu-boton.pregunta-uso {
+  color: var(--espera);
+}
+.tu-panel {
+  position: fixed;
+  left: var(--esp-2);
+  bottom: calc(var(--alto-estado) + var(--esp-2));
+  /* Sobre los avisos: se abre a propósito. */
+  z-index: 45;
+  width: 380px;
+  max-height: calc(100vh - var(--alto-estado) - var(--alto-barra) - var(--esp-5));
+  overflow-y: auto;
+  padding: var(--esp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  font: var(--estilo-cuerpo);
+  background: var(--elevado);
+  border-radius: var(--radio-bloque);
+  box-shadow: var(--sombra-menu);
+  outline: none;
+  animation: entra-menu var(--dur-entrada) var(--sale);
+  transform-origin: bottom left;
+}
+.tu-panel h2 {
+  margin: 0;
+  font: var(--estilo-titulo);
+  color: var(--texto);
+}
+.tu-panel p {
+  margin: 0;
+  color: var(--texto-2);
+}
+.tu-panel .pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+.tu-corren {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+.tu-corre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+.tu-corre .que {
+  color: var(--texto);
+}
+.tu-corre .meta {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.tu-avance {
+  height: 3px;
+  border-radius: var(--radio-pildora);
+  background: var(--borde-fuerte);
+  overflow: hidden;
+}
+.tu-avance > span {
+  display: block;
+  height: 100%;
+  background: var(--texto-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tu-panel {
+    animation: none;
+  }
+}

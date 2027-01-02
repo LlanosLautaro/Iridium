@@ -2,12 +2,22 @@
 // `encargos.json`, qué le falta a un encargo, quién choca con quién, quién tiene cada turno y qué toca hacer.
 // `queToca` mira cómo está todo y contesta los pasos que se pueden dar ya; quien los hace (`app/encargos.ts`) anota lo
 // que pasó con las demás funciones, que devuelven los datos nuevos sin tocar los que reciben, y vuelve a preguntar.
+import type { EnLaPc } from '../../compartido/turno-usuario'
 import { type Cierre, esDeSiempre, leerCierreGuardado } from './cierre'
 import { type Completa, leerCompletas } from './completa'
 import { CORTA_MS, sueleSerCorta } from './cortas'
 import { type Freno, textoDeFreno } from './frenos'
 import { type PapeleraSinLugar, porQueNoEntra } from './papelera'
 import { compartido, noSeMezcla } from './toca'
+import {
+  esperaSinElUsuario,
+  leerDelUsuario,
+  motorQueQuedo,
+  type Pausa,
+  type TardoArmado,
+  type TurnoUsuario,
+  trabaPorElUsuario,
+} from './turno-usuario'
 
 export type EstadoEncargo = 'cola' | 'trabajando' | 'hecho' | 'frenado' | 'cancelado'
 export type FrenadoPor = 'usuario' | 'sin-cerrar' | 'error' | 'colgado'
@@ -37,7 +47,16 @@ export interface Pedido {
 
 /** Por qué hay que volver a escribirle a un frente que quedó quieto. */
 export interface Aviso {
-  por: 'turno' | 'programa' | 'cerrar' | 'negado' | 'soltar' | 'duda' | 'colgado' | 'director'
+  por:
+    | 'turno'
+    | 'programa'
+    | 'cerrar'
+    | 'negado'
+    | 'soltar'
+    | 'cerrar-motor'
+    | 'duda'
+    | 'colgado'
+    | 'director'
   detalle?: string
   /** De un programa colgado o que puede estarlo (T-408): por qué se piensa eso, y lo último que escribió. */
   motivo?: string
@@ -249,6 +268,8 @@ export interface Programa {
   avisado?: number
   /** Iridium lo cortó por colgado: por qué. */
   colgado?: string
+  /** Dejó el motor abierto y el usuario espera la PC: ya se pidió que lo cierren (T-472). */
+  pidioCerrar?: true
 }
 
 /** Lo que esperaron los encargos en la fila un día (T-441), para saber si el tope anda bien. */
@@ -306,6 +327,11 @@ export interface DatosEncargos {
   porContar?: PorContar[]
   /** La cuenta de las pruebas completas de cada proyecto que las pide (E-195). */
   completas?: Completa[]
+  /** El turno del usuario con la PC, pedido o en la mano (T-472). Una versión de antes no lo conoce y no frena por él. */
+  usuario?: TurnoUsuario
+  /** Los ratos en que la tuvo o la esperó: no cuentan como espera de los demás. */
+  pausas?: Pausa[]
+  tardaron?: TardoArmado[]
 }
 
 export const SIN_ENCARGOS: DatosEncargos = {
@@ -456,6 +482,7 @@ function leerEncargo(c: Suelto): Encargo | null {
         'cerrar',
         'negado',
         'soltar',
+        'cerrar-motor',
         'duda',
         'colgado',
         'director',
@@ -562,6 +589,7 @@ export function leerEncargos(contenido: string): DatosEncargos {
       ...(esTexto(p.foto) ? { foto: p.foto } : {}),
       ...(esNumero(p.avisado) ? { avisado: p.avisado } : {}),
       ...(esTexto(p.colgado) ? { colgado: p.colgado } : {}),
+      ...(p.pidioCerrar === true ? { pidioCerrar: true as const } : {}),
     })
   }
   const turnos: Turno[] = []
@@ -623,6 +651,7 @@ export function leerEncargos(contenido: string): DatosEncargos {
     ),
     ...(textos(j.frenadas).length ? { frenadas: textos(j.frenadas) } : {}),
     ...leerCola(j),
+    ...leerDelUsuario(j),
   }
 }
 
@@ -996,6 +1025,8 @@ export interface Situacion {
   porEntrar?: boolean
   /** Con `porEntrar`: desde cuándo, qué falta y si lo pidió el Director (T-441). */
   entrada?: { desde: number; pedida: boolean; faltan: readonly string[] } | null
+  /** Los armados que corren ahora: cuentan para cuánto le falta al usuario que espera la PC (T-472). */
+  armados?: readonly EnLaPc[]
   ahora?: number
   /** Qué porcentaje de la suscripción queda sin usar; null, no se sabe. */
   usoLibre?: number | null
@@ -1013,6 +1044,8 @@ export type Paso =
   | { que: 'abrir'; encargo: string }
   /** El usuario abrió su motor mientras lo usa un frente: avisarle, y a este pedirle que guarde y suelte. */
   | { que: 'motor-abierto'; encargo: string; motor: string }
+  /** El usuario espera la PC y una orden que terminó dejó el motor abierto: pedirle a su IA que lo cierre (T-472). */
+  | { que: 'cerrar-motor'; programa: Programa }
   /** Apartar la rama de uno cancelado y volver su copia a lo último juntado. */
   | { que: 'limpiar-copia'; encargo: string }
   | { que: 'cerrar-copia'; encargo: string; copia: string }
@@ -1234,7 +1267,7 @@ function leTocaMedir(
  */
 function apartarParaMedir(d: DatosEncargos, q: Quien, p: Pedido, s: Situacion): Apartado[] {
   const tiene = turnosDe(d, q).map((t) => t.que)
-  const mucho = (s.ahora ?? Date.now()) - p.desde >= ESPERA_LARGA_MS
+  const mucho = esperaSinElUsuario(d, p.desde, s.ahora ?? Date.now()) >= ESPERA_LARGA_MS
   return [
     { que: 'pruebas', ...q, sola: true },
     ...(mucho
@@ -1266,6 +1299,9 @@ function trabaDelPedido(
   if (enFoto(q.encargo) && s.porEntrar) return POR_ENTRAR
   // El chat del proyecto sí: lo que pide es de su turno, que ya está en marcha.
   if (e && s.porEntrar) return POR_ENTRAR
+  // También al chat del proyecto: lo pesado de cualquiera le molesta a quien prueba (T-472).
+  const usuario = trabaPorElUsuario(d, q, p, s.armados ?? [], ahora)
+  if (usuario) return usuario
   const faltan = p.turnos.filter((r) => !turnosDe(d, q).some((t) => t.que === r))
   // A la medida que le toca, lo que le falta es que termine todo lo que corre, no solo quien tiene un turno suyo.
   const mide = apartados.some((x) => x.sola && esDe(x, q)) ? trabaPorMedir(d, q, p, s, apartados) : null
@@ -1563,6 +1599,10 @@ export function queToca(datos: DatosEncargos, s: Situacion): Paso[] {
   }
   pasos.push(...repartir(datos, s).pasos)
 
+  if (datos.usuario)
+    for (const programa of motorQueQuedo(datos))
+      if (!programa.pidioCerrar) pasos.push({ que: 'cerrar-motor', programa })
+
   if (s.porEntrar) return pasos
 
   for (const e of datos.encargos) {
@@ -1778,7 +1818,7 @@ const diaDe = (ms: number): string => {
 /** Anota lo que esperó un encargo por lo que pidió, en el día en que dejó de esperar (T-441). Cuenta también el rato con
  * Iridium cerrado. */
 function anotarEspera(d: DatosEncargos, e: Encargo, p: Pedido, ahora: number): void {
-  const ms = Math.max(0, ahora - (p.pidio ?? p.desde))
+  const ms = esperaSinElUsuario(d, p.pidio ?? p.desde, ahora)
   const dia = diaDe(ahora)
   const registro = (d.registroFila ?? []).filter(
     (x) => x.dia > diaDe(ahora - DIAS_DE_FILA * 24 * 60 * 60_000),
@@ -2671,11 +2711,13 @@ export function soltar(
 
 /**
  * Una medida que recibió la carpeta y no puede arrancar, porque mientras se la preparaban empezó otra orden (pasó el tope
- * de lo que se le guarda): la suelta y vuelve a la fila en su lugar (T-474).
+ * de lo que se le guarda): la suelta y vuelve a la fila en su lugar (T-474). También cualquiera que la recibió para una
+ * orden pesada cuando el usuario tomó la PC: retenerla no dejaría entrar a nadie (T-472).
  */
 export const vuelveALaFila = (d: DatosEncargos, q: Quien): boolean => {
   const p = pedidoDe(d, q)
-  return p?.sola === true && p.orden !== undefined && lasQueCorren(d).some((x) => !esDe(x, q))
+  if (p?.orden === undefined) return false
+  return d.usuario?.toma !== undefined || (p.sola === true && lasQueCorren(d).some((x) => !esDe(x, q)))
 }
 
 /** Quienes tienen la carpeta por una orden que ya terminó, o que no se llegó a lanzar: hay que soltarla por ellos. */
@@ -2722,6 +2764,24 @@ export function tomarRetenida(d: DatosEncargos, proyecto: string, ahora: number)
       contar(x, ahora, 'la carpeta pasó al chat del proyecto')
     }),
   }
+}
+
+/** Le pide a la IA que dejó el motor abierto que lo cierre, una sola vez: el usuario espera la PC (T-472). */
+export function pedirQueCierre(d: DatosEncargos, p: Programa): DatosEncargos {
+  const n = structuredClone(d)
+  const suyo = n.programas.find((x) => x.pid === p.pid && x.nacio === p.nacio)
+  if (!suyo || suyo.pidioCerrar) return d
+  suyo.pidioCerrar = true
+  const e = n.encargos.find((x) => x.id === p.encargo)
+  if (e?.estado === 'trabajando') {
+    e.avisos.push({ por: 'cerrar-motor', detalle: p.orden })
+    return n
+  }
+  return contarAlChat(n, {
+    proyecto: p.proyecto,
+    corto: 'el usuario espera la PC y quedó un motor abierto',
+    texto: `El usuario pidió la PC para probar y «${p.orden}» dejó el motor abierto. Guarda y ciérralo.`,
+  })
 }
 
 /** Le pide que guarde y suelte, una sola vez: el usuario abrió su motor. */

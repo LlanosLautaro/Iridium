@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { cpus, homedir, tmpdir } from 'node:os'
+import { cpus, homedir, tmpdir, uptime } from 'node:os'
 import { basename, dirname, join, normalize } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
@@ -969,6 +969,7 @@ function crearVentana(puente: Puente, guardada: VentanaGuardada | null, deFondo:
     v.show()
   })
   // Cerrar con sesiones trabajando o consolas corriendo se confirma en la ventana (F-6, I-10); sin nada, se cierra.
+  v.on('session-end', () => puente.alApagarse())
   v.on('close', (e) => {
     guardarVentana(v)
     if (cerrarSinPreguntar) return
@@ -1267,14 +1268,19 @@ if (pasarALaInstalada) {
         // Copiado al abrir: con los valores fijos de `__ARMADO__` a la vista, Rollup 4.65 dejaba `debePublicar` en
         // «nunca» y la versión en uso no se publicaba nunca (2026-11-28; tests/t132-actualizaciones.test.ts).
         const armadoEnUso = JSON.parse(JSON.stringify(__ARMADO__)) as typeof __ARMADO__
-        void publicarSola({
-          codigo: dirname(release),
-          archivo: join(carpetaDatos, 'publicar.json'),
-          version: app.getVersion(),
-          commit: armadoEnUso.commit,
-          sinGuardar: armadoEnUso.sinGuardar,
-          anotar: (t) => registro.escribir(t),
-        })
+        // Armarla carga la PC: si el usuario está probando, espera a que termine (T-472).
+        void puente
+          .sinElUsuario()
+          .then(() =>
+            publicarSola({
+              codigo: dirname(release),
+              archivo: join(carpetaDatos, 'publicar.json'),
+              version: app.getVersion(),
+              commit: armadoEnUso.commit,
+              sinGuardar: armadoEnUso.sinGuardar,
+              anotar: (t) => registro.escribir(t),
+            }),
+          )
           .then((l) => l && registro.escribir(`Publicar: manda ${app.getVersion()} a GitHub`))
           .catch((e) => registro.escribir(`Publicar: no se pudo lanzar (${e})`))
       }, PUBLICAR_DESPUES_MS)
@@ -1421,6 +1427,12 @@ if (pasarALaInstalada) {
         void config.guardar({ abrirDeFondo: null }).catch(() => {})
       },
       segundosSinUso: () => uso.segundosSinUsar(),
+      segundosSinTocarLaPc: () => powerMonitor.getSystemIdleTime(),
+      arrancoLaPc: () => Date.now() - uptime() * 1000,
+      mostrarVentana: () => {
+        if (ventana?.isMinimized()) ventana.restore()
+        ventana?.focus()
+      },
       proyectoAbierto: (ruta) => uso.abrir(ruta),
       usadoEnIridium: (ruta, desde) => uso.usadoEnIridium(ruta, Date.now(), desde ?? null),
       datosInformes: carpetaDatos,

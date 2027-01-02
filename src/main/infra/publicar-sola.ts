@@ -99,12 +99,16 @@ export async function leerResultado(archivo: string): Promise<ResultadoPublicar 
   }
 }
 
+/** Lo que puede tardar en armar lo que publica. No se sabe cuándo termina esa parte: pasado esto, no se la espera. */
+const ARMA_PUBLICAR_MS = 10 * 60 * 1000
+
 /** Mira si la última versión no pudo salir a GitHub, para avisarlo una vez por versión (T-412). */
 export class VigiaPublicar {
   private actual: VersionQueNoSalio | null = null
   private reloj: ReturnType<typeof setInterval> | null = null
   private avisar: ((v: VersionQueNoSalio | null) => void) | null = null
   private fila: Promise<void> = Promise.resolve()
+  private desde: number | null = null
 
   constructor(
     private readonly o: {
@@ -119,6 +123,11 @@ export class VigiaPublicar {
   async ultima(): Promise<VersionQueNoSalio | null> {
     await this.mirar()
     return this.actual
+  }
+
+  /** Desde cuándo se publica la versión, mientras la arma; después solo sube, que no carga la PC (T-472). */
+  get armando(): number | null {
+    return this.desde !== null && Date.now() - this.desde < ARMA_PUBLICAR_MS ? this.desde : null
   }
 
   vigilar(alCambiar: (v: VersionQueNoSalio | null) => void): void {
@@ -147,11 +156,10 @@ export class VigiaPublicar {
   }
 
   private async mirarAhora(): Promise<void> {
-    const v = avisoDeNoSalio({
-      intento: await leerIntento(this.o.archivo),
-      resultado: await leerResultado(this.o.resultado),
-      ahora: Date.now(),
-    })
+    const intento = await leerIntento(this.o.archivo)
+    const resultado = await leerResultado(this.o.resultado)
+    this.desde = intento?.avisa && (resultado?.fecha ?? 0) < intento.fecha ? intento.fecha : null
+    const v = avisoDeNoSalio({ intento, resultado, ahora: Date.now() })
     if (JSON.stringify(v) === JSON.stringify(this.actual)) return
     this.actual = v
     this.avisar?.(v)
