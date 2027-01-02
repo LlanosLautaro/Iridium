@@ -166,6 +166,20 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - **Cambió al repasar:** «Avísame» en un script de `motor libre` guarda solo el motor, para que el tiempo prometido sea cierto; un script que no dice qué necesita no da el turno ni con «Abrir igual»; lo que ya se arruinó no cuenta como interrumpible otra vez.
 - **Evaluador** (`evidencia/T-472.md`): 19 de 20. En la primera vuelta, lo corto prometía una hora sin «si lo pides» y el documento chocaba con las maquetas en tres cosas. En la segunda, faltaba decir qué se lee con la PC tuya y cargada por otro programa. Está corregido, sin otra mirada.
 
+### AB-I4 — Quiero probar en la PC — 2027-01-01 (E-223)
+- **Leer antes:** `turno-usuario.md` entero, D-476, D-485 a D-490 y las dos maquetas.
+- **Criterios** (escritos antes de construir):
+  1. «Quiero probar» está abajo a la izquierda, primero en la barra, en Inicio, en un proyecto y en las demás secciones.
+  2. Con la PC libre, pedirla la da en el momento: el botón dice «Tu turno».
+  3. Con dos proyectos corriendo, el botón dice en cuánto te toca y el panel, qué corre en cada uno y cuánto le falta. Lo que nunca corrió lo dice sin inventar un número.
+  4. Al pedirla ocupada, lo que corre termina y no empieza nada más en ningún proyecto, tampoco unas pruebas cortas. El botón dice cuándo te toca y se puede dejar de esperar.
+  5. Al terminar lo que corría, la PC es tuya sola, con un aviso en Iridium y otro de Windows.
+  6. Mientras es tuya, una IA recibe la carpeta; el motor y las pruebas esperan y dicen que te esperan a ti.
+  7. Al soltarla, la fila sigue en el orden que tenía.
+  8. A los 10 minutos sin abrir nada, si alguien espera, sale «¿Sigues probando?» en la barra, en un aviso y en Windows. Sigo probando la conserva; Soltar la PC la suelta; sin respuesta en 10 minutos se suelta y lo dice. Sin nadie en la fila, no pregunta.
+  9. Cerrar y abrir Iridium conserva el turno, y también el lugar si estabas esperando.
+  10. A 1440×900 y a 1024×700, la barra y el panel se leen enteros, sin nada cortado ni encimado, también con el teclado.
+
 ## Calidad (paso 8, 2026-11-26, el avance solo)
 **Historias.** Cada criterio de AB-1 a AB-4 tiene su prueba (`tests/ab1-ejecutar.test.ts`, `ab2-armados.test.ts`, `ab3-instalada.test.ts` y los Playwright `ab1-ejecutar` y `ab2-actualizacion`); lo que solo se ve con tus apps lo probaste en Q-221 y Q-222.
 
