@@ -1,7 +1,7 @@
 # Estado del módulo: Revisión de la app
 
 **Tipo:** producto hermano (extensión del navegador; la recibe Iridium)
-**Última actualización:** 2027-01-01
+**Última actualización:** 2027-01-02
 **Toca:** `extension/` · `src/main/core/revision/` · `src/main/app/revision/` · `src/main/infra/revision/` · `src/compartido/revision.ts` · `src/renderer/secciones/proyecto/Revision.tsx`
 **Nivel de protección:** hereda P2. Iridium escucha a la extensión solo en `127.0.0.1:47321` y solo con su origen (`diseno-tecnico.md` › Seguridad).
 
@@ -31,6 +31,7 @@ Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108)
 - [x] La prueba de conversaciones que fallaba siempre (T-465, E-212)
 - [x] Que la ventana no pida de más con varias IA trabajando (T-457, E-208)
 - [ ] F8 en juegos y programas sin página web (T-346, mediano, sola)
+- [ ] Comentar un segundo de un video, con una marca sobre la imagen (T-491, mediano, depende; cuando esté PR-I11 de Preguntas, E-241)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

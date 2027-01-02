@@ -1,7 +1,7 @@
 # Estado del módulo: Preguntas
 
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-02
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/` · `src/main/core/comprobado.ts`
 
@@ -81,9 +81,9 @@
 - [x] Diseñar la colección de piezas y la pregunta con todo a mano, con maquetas y el modelo 3D medido (T-401, D-457, grande, sola)
   - [ ] Aprobar las maquetas y la primera colección (Q-596)
 - [ ] Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script también en el chat y en el celular; y que solo salga lo que la IA pone a propósito (T-401, T-483, PR-I10, grande, sola)
-- [ ] Sonido y video, en la tarjeta y en grande (T-401, PR-I11, mediano, depende; cuando esté PR-I10)
-- [ ] Una prueba que también pide elegir o contar algo (T-487, mediano, depende; cuando esté PR-I10)
-- [ ] Comparar: en columnas, todas juntas y elegir desde el visor (T-401, PR-I12, mediano, depende; cuando esté PR-I11)
+- [ ] Sonido y video, en la tarjeta y en grande, con repetir y cuadro por cuadro (T-401, T-490, PR-I11, mediano, depende; cuando esté PR-I10)
+- [ ] Una prueba que también pide elegir o contar algo, con una escala de 1 a 5 (T-487, T-489, mediano, depende; cuando esté PR-I10)
+- [ ] Comparar: en columnas, todas juntas, los sonidos al mismo volumen y elegir desde el visor (T-401, T-490, PR-I12, mediano, depende; cuando esté PR-I11)
 - [ ] La página aislada de una pieza, con los intentos de salir que faltan probar (T-401, PR-I13, mediano, Q-596)
 - [ ] Modelo 3D: su foto, abrirlo, girarlo y soltarlo (T-401, PR-I14, mediano, depende; cuando estén PR-I12 y PR-I13)
 - [ ] La colección en la Biblioteca, con su muestra viva y «Usar» (T-401, PR-I15, mediano, depende; cuando esté PR-I14)

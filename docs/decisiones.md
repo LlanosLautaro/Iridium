@@ -404,6 +404,7 @@
 | D-490 | 2027-01-01 | Abrir | AB-I4 | «Quiero probar» se construye como en las maquetas, tras otra mirada del evaluador | vigente |
 | D-491 | 2027-01-02 | Preguntas | PR-I10 | Un pendiente muestra solo lo que la IA pone a propósito, en una lista por casilla, por opción y arriba | vigente |
 | D-492 | 2027-01-02 | Compartir | 10 (T-478) | Después de «Esperar», Iridium se reinicia solo cuando no se corta nada, sin volver a preguntar; el cartel aparece únicamente al tocar algo | vigente |
+| D-494 | 2027-01-02 | Plugins | 10 (T-493) | Un plugin puede marcar la respuesta de un pendiente, nunca enviarla | vigente |
 
 ---
 
@@ -8831,3 +8832,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Dos cuentas distintas de lo mismo se contradicen, y el usuario ya contestó: preguntarle de nuevo no suma nada.
 
 **Consecuencias:** Con una consola que no termina nunca, la espera tampoco termina: la barra dice qué falta. No frena a los encargos: para eso están los plazos de D-468, que no cambian. Lo nuevo que no se pueda cortar se suma en `faltanParaEntrar` (`src/main/ipc/puente.ts`) y vale para las dos. La espera está en `src/main/app/reinicio-esperado.ts`.
+
+## D-494 — Un plugin puede marcar la respuesta de un pendiente, nunca enviarla
+
+- **Fecha:** 2027-01-02
+- **Ámbito:** Plugins
+- **Hito o paso:** 10 (T-493)
+- **Estado:** vigente
+
+**Contexto:** T-493: un proyecto con una galería quiere que el botón «elegir» esté en ella y deje la respuesta escrita en el pendiente. El usuario delegó en la IA evaluar y aprobar los pedidos de ese proyecto (2027-01-02, en el chat).
+
+**Opciones consideradas:**
+1. Que el plugin escriba la respuesta y quede enviada: un clic menos, pero un plugin, que lo escribe la IA, podría contestar por el usuario
+2. Que el plugin deje marcada la opción en la tarjeta y el usuario la envíe desde Pendientes: un clic más, y lo que se envía lo vio el usuario
+
+**Decisión:** El plugin solo deja marcada una opción que ya existe en una pregunta abierta de su mismo proyecto, y solo a partir de un clic del usuario. Iridium lo dice y lleva a la tarjeta; enviar sigue siendo del usuario. No escribe en `docs/respuestas/`, no pisa lo que el usuario ya había marcado o escrito sin avisarle, y no ve las demás respuestas.
+
+**Motivo:** Es la regla que ya vale para las piezas de un pendiente: marcar llena la respuesta y nunca la envía (D-196, D-471).
+
+**Consecuencias:** No depende de Q-552, que es escribir archivos. Si el usuario quiere que elegir en la galería ya envíe, se revisa esta decisión.
