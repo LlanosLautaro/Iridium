@@ -66,6 +66,14 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 | CO-I11 | El Iridium de esta PC instalado, con el instalador de cada armado (Q-304 A, D-198) | hecho, aprobada (Q-306, 2026-11-26: abre instalado, con sus datos, se actualiza y el navegador anda) |
 
 ## Log de iteraciones
+### T-473 — Actualizar no recrea el acceso directo (E-216, 2027-01-01)
+**Criterios de aceptación** (escritos antes de construir):
+1. Con Iridium ya instalado y cerrado, `tools/actualizar.ps1` le pasa `--updated` y `/S` al instalador.
+2. Sin Iridium instalado, le pasa solo `/S`, y el acceso directo del escritorio se crea.
+3. Con un instalador de verdad: si el acceso se guardó en una carpeta del escritorio, actualizar con Iridium cerrado pone la versión nueva, no lo vuelve a crear suelto y deja el guardado como estaba.
+4. Los otros caminos que ponen una versión sobre otra (cerrar Iridium, «Actualizar», el reintento de la ventanita, la otra PC) también le dicen al instalador que es una actualización.
+5. La novedad del framework para Tauri le toca a un proyecto con `tauri.conf.json` (en la raíz o en sus variantes de carpeta) y no a uno sin Tauri, y se entiende qué hay que hacer sin leer otra cosa que la receta que cita.
+
 ### T-412 — Las versiones vuelven a salir a GitHub (E-173, 2026-12-31)
 **Criterios de aceptación** (escritos antes de construir):
 1. Con un proyecto cuyo nombre es una palabra común («Mi Faro», «Cebra»), una guía de la Biblioteca que la usa como palabra («mi faro», «CEBRA») no frena la publicación.

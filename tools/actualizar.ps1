@@ -192,7 +192,10 @@ if (-not $prueba) {
     if ($deAntes) { Decir '3/3  Instalando Iridium...' 'Cyan' } else { Decir '3/3  Iridium está cerrado: instalando la versión nueva...' 'Cyan' }
     $setup = Get-ChildItem -LiteralPath $instalador -Filter 'Iridium-Setup-*.exe' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $setup) { Fallo "No está el instalador en $instalador." }
-    $proceso = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+    # Sobre un Iridium ya instalado, `--updated`: sin él, el instalador vuelve a crear el acceso directo del escritorio si
+    # el usuario lo guardó en otro lado o lo borró (T-473). En una instalación de cero no va: ahí el acceso se crea.
+    $opciones = if (Test-Path -LiteralPath (Join-Path $instalada 'Iridium.exe')) { @('--updated', '/S') } else { @('/S') }
+    $proceso = Start-Process -FilePath $setup.FullName -ArgumentList $opciones -Wait -PassThru
     if ($proceso.ExitCode -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $instalada 'Iridium.exe'))) {
       Fallo "No se pudo instalar la versión nueva (el instalador terminó con $($proceso.ExitCode))."
     }

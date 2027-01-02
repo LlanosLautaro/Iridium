@@ -142,6 +142,7 @@ describe('el lector de novedades.md', () => {
       'Un plugin se entera de que su sección se ocultó',
       'Los guiones de prueba terminan siempre',
       'El evaluador vuelve a mirar solo cuando hace falta',
+      'Actualizar una app Tauri no recrea su acceso directo',
     ])
   })
 })
