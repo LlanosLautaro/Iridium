@@ -13,11 +13,12 @@ import { Icono } from '../../ui/Icono'
 import { MaquetaViva, urlDeMaqueta } from '../../ui/MaquetaViva'
 import { SE_AGRANDA } from '../../ui/seAgranda'
 import { useVisor } from '../../ui/Visor'
+import { CosaImagen, FaltaCosa } from './Cosa'
 
 type Maqueta = CitadoAVista['maquetas'][number]
 
 /** La base `maqueta://<id>/` del proyecto, pedida una vez por tarjeta. */
-function useBase(ruta: string, hace: boolean): string | null {
+export function useBase(ruta: string, hace: boolean): string | null {
   const [base, setBase] = useState<string | null>(null)
   useEffect(() => {
     if (!hace) return
@@ -65,13 +66,7 @@ function Maquetas({ ruta, maquetas }: { ruta: string; maquetas: Maqueta[] }) {
       <div className="tira-capturas maquetas-citadas" ref={tira}>
         {maquetas.map((m) =>
           m.falta ? (
-            <div key={m.archivo} className="maqueta-citada">
-              <div className="captura falta" title={`diseno/${m.archivo}`}>
-                <Icono nombre="busca" />
-                No se encontró la maqueta: puede que haya cambiado de nombre.
-              </div>
-              <span className="nombre-maqueta">{m.nombre}</span>
-            </div>
+            <FaltaCosa key={m.archivo} nombre={m.nombre} ruta={`diseno/${m.archivo}`} />
           ) : (
             <div key={m.archivo} className="maqueta-citada">
               <button
@@ -96,7 +91,7 @@ function Maquetas({ ruta, maquetas }: { ruta: string; maquetas: Maqueta[] }) {
   )
 }
 
-function Sitio({ url, sitio }: { url: string; sitio: string }) {
+export function Sitio({ url, sitio }: { url: string; sitio: string }) {
   const [vista, setVista] = useState<VistaDeSitio | null>(null)
   useEffect(() => {
     let vale = true
@@ -139,40 +134,24 @@ function Sitio({ url, sitio }: { url: string; sitio: string }) {
   )
 }
 
-/** Las imágenes del proyecto que cita (T-352, R-234); un clic la abre en grande (`marco/ImagenEnGrande.tsx`). */
-function Capturas({ capturas: citadas }: { capturas: CitadoAVista['capturas'] }) {
-  // Una dañada no se cuenta ni se muestra (lo encontró el evaluador).
-  const [danadas, setDanadas] = useState<string[]>([])
-  const capturas = citadas.filter((c) => !danadas.includes(c.src))
-  if (capturas.length === 0) return null
+/** Las imágenes del proyecto que cita (T-352, R-234), con su nombre; la que no está o está dañada lo dice (T-401). */
+function Capturas({ capturas }: { capturas: CitadoAVista['capturas'] }) {
   return (
     <div>
       <div className="cab-citado">
         <span className="que">{capturas.length === 1 ? '1 imagen' : `${capturas.length} imágenes`}</span>
       </div>
       <div className="mirar-chat">
-        {capturas.map((c) => {
-          const nombre = c.ruta.split('/').at(-1) ?? c.ruta
-          return (
-            <img
-              key={c.src}
-              src={c.src}
-              alt={nombre}
-              data-ruta={c.ruta}
-              loading="lazy"
-              onError={() => setDanadas((x) => [...x, c.src])}
-              {...SE_AGRANDA}
-              title={`Ver en grande: ${c.ruta}`}
-            />
-          )
-        })}
+        {capturas.map((c) => (
+          <CosaImagen key={c.ruta} c={c} clase="" />
+        ))}
       </div>
     </div>
   )
 }
 
 /** Lo que cita de un plugin (T-369): su captura y el botón que lo abre ahí (lo atiende la tarjeta, `tocarPlugin`). */
-function DePlugin({ p }: { p: CitadoAVista['plugins'][number] }) {
+export function DePlugin({ p }: { p: CitadoAVista['plugins'][number] }) {
   const [danada, setDanada] = useState(false)
   return (
     <div className="mirar-chat en-plugin">

@@ -28,6 +28,8 @@ export interface PreguntaNueva {
   /** Qué se decide (D-325): obligatorio en una decisión; null si no va. */
   decide: string | null
   contexto: string
+  /** Cómo se hace una prueba o una tarea, paso por paso (T-401); vacío si alcanza con el contexto. */
+  pasos: string[]
   /** El informe del evaluador aparte (D-341), relativo a `docs/` (`evidencia/PR-I4.md`); null si no va. */
   comprobado: string | null
   opciones: OpcionNueva[]
@@ -119,6 +121,13 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
   const casillas = lista(args.casillas)
     .map((c) => enUnaLinea(texto(c)).replace(/^\[[ xX]?\]\s*/, ''))
     .filter(Boolean)
+  // El número lo pone Iridium.
+  const pasos = lista(args.pasos)
+    .map((c) => enUnaLinea(texto(c)).replace(/^\d{1,2}[.)]\s+/, ''))
+    .filter(Boolean)
+  if (pasos.length && tipo !== 'prueba' && tipo !== 'tarea')
+    return { error: 'Los «pasos» van solo en una prueba o una tarea: cómo se hace, antes de las «casillas».' }
+  if (pasos.length > 20) return { error: 'Son demasiados «pasos»: hasta 20; parte la prueba en dos.' }
   if (tipo === 'prueba' || tipo === 'tarea') {
     if (opciones.length)
       return { error: `Una ${tipo} va solo con «casillas» (lo que hay que mirar), sin «opciones».` }
@@ -168,6 +177,7 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
       frente: frente || null,
       decide: decide || null,
       contexto,
+      pasos,
       comprobado: comprobado ? rutaEnDocs(comprobado) : null,
       opciones,
       casillas,
@@ -259,6 +269,7 @@ export function lineasDePregunta(codigo: string, p: PreguntaNueva, frente: strin
   if (p.opciones.some((o) => o.cambia))
     lineas.push('  Opciones:', ...p.opciones.map((o, i) => `  ${opcion(o, i)}`))
   else if (p.opciones.length) lineas.push(`  Opciones: ${p.opciones.map(opcion).join(' · ')}`)
+  for (const [i, c] of p.pasos.entries()) lineas.push(`  ${i + 1}. ${c}`)
   for (const c of p.casillas) lineas.push(`  - [ ] ${c}`)
   return lineas
 }

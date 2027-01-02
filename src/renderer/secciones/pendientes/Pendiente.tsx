@@ -1,8 +1,9 @@
 // Un pendiente de W-5 con las piezas (DI-I3, tanda 6; `docs/diseno/pantallas/bandeja.html`): código, tipo y si frena
 // como Señales; la pregunta, que se pliega desde su título (R-39; abierta salvo que el usuario la haya plegado, R-104); y el formulario para responder (H-10: opciones, Otro
 // y nota; H-11 y W-6: una fila por casilla con su nota). Arriba, «Qué se decide» (D-325), y cada opción con lo que cambia;
-// el contexto y lo que cita van plegados en «Mostrar detalles» (Q-62), lo citado en una línea por cita; lo que se mira
-// (maquetas, diagramas y sitios), a la vista debajo (T-222, `Citado.tsx`). Lo escrito se guarda solo (R-3), sin «Guardar a medias» (T-58). Las respondidas sin procesar muestran lo
+// las instrucciones de una prueba van a la vista y, en una decisión, el contexto corto; el largo y lo que cita, plegados en
+// «Mostrar detalles» (Q-62, `Contexto.tsx`); lo que se mira (maquetas, diagramas y sitios), a la vista debajo (T-222,
+// `Citado.tsx`) o junto a la casilla o la opción que lo nombra (T-401, `Junto.tsx`). Lo escrito se guarda solo (R-3), sin «Guardar a medias» (T-58). Las respondidas sin procesar muestran lo
 // elegido y se pueden corregir hasta que la IA las procesa.
 import { type ClipboardEvent, type MouseEvent, memo, useId, useRef, useState } from 'react'
 import { citaPregunta } from '../../../compartido/citas'
@@ -14,16 +15,16 @@ import {
   PROYECTOS_CON_FILTRO,
 } from '../../../compartido/puente'
 import { type Borrador, borradorVacio, OTRO, puedeEnviar } from '../../../compartido/respuestas'
-import type { ScriptVista } from '../../../compartido/visor'
 import { usarEstado } from '../../estado'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
 import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
+import { RENGLONES_DECISION } from '../../ui/renglones'
 import { SE_AGRANDA } from '../../ui/seAgranda'
 import { tocarPlugin } from '../proyecto/plugins'
-import { Meta, useCorrida } from '../proyecto/Scripts'
 import { LoCitado } from './Citado'
+import { Instrucciones, TextoContexto } from './Contexto'
 import {
   avisoDelArchivo,
   claveBorrador,
@@ -35,6 +36,7 @@ import {
   porQueNoCuenta,
 } from './cambioAfuera'
 import { claseDelTipo } from './filtros'
+import { Junto, ScriptsCitados } from './Junto'
 import { LoQueSeDecide } from './SeDecide'
 
 /** Un Campo (PZ-5) de una línea que crece hacia abajo con lo que se escribe, para leerlo entero. */
@@ -117,51 +119,14 @@ function Cita({ c, abrirDoc }: { c: CitaVista; abrirDoc: (d: Destino) => void })
   )
 }
 
-/**
- * Los scripts de `docs/scripts.md` que cita la pregunta (`scripts.md` › Armar la última versión), como botones que los
- * corren igual que en Scripts (T-169): a la vista, sin abrir los detalles, porque casi siempre son el primer paso.
- */
-function ScriptsCitados({ ruta, scripts }: { ruta: string; scripts: ScriptVista[] }) {
-  const { ultima, correr } = useCorrida(ruta)
-  return (
-    <div className="scripts-q">
-      {scripts.map((s) => {
-        const corrida = ultima?.id === s.id ? ultima.estado : null
-        const corriendo = corrida === 'corriendo'
-        const error = corrida !== null && !corriendo && corrida.tipo === 'error' ? corrida : null
-        const que = s.modo === 'comando' ? `Corre «${s.valor}» en una ventana de consola` : `Abre ${s.valor}`
-        return (
-          <div key={s.id} className="script-q" data-script={s.id}>
-            <button
-              type="button"
-              className="boton secundario chico correr-q"
-              disabled={s.falta !== null || corriendo}
-              title={s.falta ?? que}
-              onClick={() => void correr(s.id)}
-            >
-              <Icono nombre={s.modo === 'abrir' ? 'abrir' : 'play'} />
-              {s.nombre}
-            </button>
-            <Meta s={s} corrida={corrida} />
-            {error && (
-              <div className="recuadro error error-script-q" role="alert">
-                <Icono nombre="error" />
-                <span>{error.mensaje}</span>
-              </div>
-            )}
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
 /** Las casillas y las opciones (Campo, PZ-5, en Filas, PZ-2), o el área de texto libre. La nota general va al pie. */
 function Formulario({
+  ruta,
   p,
   b,
   cambiar,
 }: {
+  ruta: string
   p: PendienteVista
   b: Borrador
   cambiar: (cambio: Partial<Borrador>) => void
@@ -174,30 +139,34 @@ function Formulario({
     return (
       <div className="filas con-lineas puntos-q">
         {p.puntos.map((punto, i) => (
-          <div key={punto} className="fila punto-q">
-            {/* La casilla marca; el texto no (puede tener enlaces): por eso no es un label. */}
-            <span className="casilla por-hacer texto-punto">
-              <input
-                type="checkbox"
-                aria-labelledby={`${id}-p${i}`}
-                checked={b.marcas[i] ?? false}
-                onChange={(e) =>
-                  cambiar({ marcas: b.marcas.map((m, j) => (j === i ? e.target.checked : m)) })
-                }
+          // biome-ignore lint/suspicious/noArrayIndexKey: las casillas no cambian de lugar y dos pueden decir lo mismo.
+          <div key={i} className="con-suyo">
+            <div className="fila punto-q">
+              {/* La casilla marca; el texto no (puede tener enlaces): por eso no es un label. */}
+              <span className="casilla por-hacer texto-punto">
+                <input
+                  type="checkbox"
+                  aria-labelledby={`${id}-p${i}`}
+                  checked={b.marcas[i] ?? false}
+                  onChange={(e) =>
+                    cambiar({ marcas: b.marcas.map((m, j) => (j === i ? e.target.checked : m)) })
+                  }
+                />
+                <span
+                  id={`${id}-p${i}`}
+                  // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027).
+                  dangerouslySetInnerHTML={{ __html: p.puntosHtml[i] ?? '' }}
+                />
+              </span>
+              <CampoCrece
+                clase="nota-punto"
+                valor={b.notas[i] ?? ''}
+                placeholder="Nota, si falló"
+                aria-label={`Nota de: ${p.junto.puntos[i]?.texto ?? punto}`}
+                alCambiar={(v) => cambiar({ notas: b.notas.map((n, j) => (j === i ? v : n)) })}
               />
-              <span
-                id={`${id}-p${i}`}
-                // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027).
-                dangerouslySetInnerHTML={{ __html: p.puntosHtml[i] ?? '' }}
-              />
-            </span>
-            <CampoCrece
-              clase="nota-punto"
-              valor={b.notas[i] ?? ''}
-              placeholder="Nota, si falló"
-              aria-label={`Nota de: ${punto}`}
-              alCambiar={(v) => cambiar({ notas: b.notas.map((n, j) => (j === i ? v : n)) })}
-            />
+            </div>
+            <Junto ruta={ruta} j={p.junto.puntos[i]} />
           </div>
         ))}
       </div>
@@ -205,30 +174,34 @@ function Formulario({
   if (p.opciones.length > 0)
     return (
       <div className="filas con-lineas opciones-q" role="radiogroup" aria-label={`Opciones de ${p.codigo}`}>
-        {p.opciones.map((o) => (
-          <label key={o.letra} className="fila opcion-q">
-            <span className="opcion">
-              <input
-                type="radio"
-                name={id}
-                value={o.letra}
-                checked={b.opcion === o.letra}
-                onChange={() => cambiar({ opcion: o.letra })}
-              />
-            </span>
-            <span className="letra-q">{o.letra})</span>
-            {/* Lo que cambia va debajo del texto, en gris (D-325); la recomendada, al lado, como siempre. */}
-            <span className="texto-opcion">
-              <span>{o.texto}</span>
-              {o.cambia && <span className="cambia">{o.cambia}</span>}
-            </span>
-            {o.recomendada && (
-              <span className="senal recomendada">
-                <Icono nombre="estrella" />
-                recomendada
+        {p.opciones.map((o, i) => (
+          <div key={o.letra} className="con-suyo">
+            <label className="fila opcion-q">
+              <span className="opcion">
+                <input
+                  type="radio"
+                  name={id}
+                  value={o.letra}
+                  checked={b.opcion === o.letra}
+                  onChange={() => cambiar({ opcion: o.letra })}
+                />
               </span>
-            )}
-          </label>
+              <span className="letra-q">{o.letra})</span>
+              {/* Lo que cambia va debajo del texto, en gris (D-325); la recomendada, al lado, como siempre. */}
+              <span className="texto-opcion">
+                <span>{p.junto.opciones[i]?.texto ?? o.texto}</span>
+                {o.cambia && <span className="cambia">{p.junto.opciones[i]?.cambia ?? o.cambia}</span>}
+              </span>
+              {o.recomendada && (
+                <span className="senal recomendada">
+                  <Icono nombre="estrella" />
+                  recomendada
+                </span>
+              )}
+            </label>
+            {/* Fuera de lo que se marca: mirar una no la elige (T-401). */}
+            <Junto ruta={ruta} j={p.junto.opciones[i]} />
+          </div>
         ))}
         <label className="fila opcion-q otro">
           <span className="opcion">
@@ -303,9 +276,11 @@ function ImagenesQ({
 }
 
 /** Lo que quedó respondido, para leerlo de un vistazo. */
-function Resumen({ p }: { p: PendienteVista }) {
+function Resumen({ ruta, p }: { ruta: string; p: PendienteVista }) {
   const b = p.borrador
-  const elegida = p.opciones.find((o) => o.letra === b.opcion)
+  const cual = p.opciones.findIndex((o) => o.letra === b.opcion)
+  const elegida = p.opciones[cual]
+  const suya = p.junto.opciones[cual]
   return (
     <div className="resumen-q">
       {p.provisional && (
@@ -318,11 +293,12 @@ function Resumen({ p }: { p: PendienteVista }) {
         <span className="r">
           <b>{elegida.letra})</b>
           <span>
-            {elegida.texto}
-            {elegida.cambia && <span className="cambia">{elegida.cambia}</span>}
+            {suya?.texto ?? elegida.texto}
+            {elegida.cambia && <span className="cambia">{suya?.cambia ?? elegida.cambia}</span>}
           </span>
         </span>
       )}
+      {p.puntos.length === 0 && <Junto ruta={ruta} j={suya} />}
       {b.opcion === OTRO && (
         <span className="r">
           <b>Otro:</b>
@@ -331,13 +307,15 @@ function Resumen({ p }: { p: PendienteVista }) {
       )}
       {p.puntos.length > 0 && (
         <ul className="r-puntos">
-          {p.puntos.map((punto, i) => (
-            <li key={punto} className={b.marcas[i] ? 'r-punto si' : 'r-punto no'}>
+          {p.puntos.map((_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: las casillas no cambian de lugar y dos pueden decir lo mismo.
+            <li key={i} className={b.marcas[i] ? 'r-punto si' : 'r-punto no'}>
               <Icono nombre={b.marcas[i] ? 'check' : 'error'} etiqueta={b.marcas[i] ? 'Funciona' : 'No'} />
               <span>
                 {/* biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027). */}
                 <span dangerouslySetInnerHTML={{ __html: p.puntosHtml[i] ?? '' }} />
                 {b.notas[i] ? <span className="nota"> — {b.notas[i]}</span> : null}
+                <Junto ruta={ruta} j={p.junto.puntos[i]} />
               </span>
             </li>
           ))}
@@ -415,7 +393,12 @@ export const Pendiente = memo(function Pendiente({
   const abierta = !plegada
   const [detalles, setDetalles] = useState(false)
   const cuerpo = useId()
-  const hayDetalles = p.contextoHtml !== '' || p.citas.length > 0
+  // Una decisión: sus opciones primero. Lo demás (una prueba, una tarea, un formulario) empieza por cómo se hace (T-401).
+  const decision = p.opciones.length > 0 && p.puntos.length === 0
+  const conContexto = p.contextoHtml !== ''
+  const [renglones, setRenglones] = useState<number | null>(null)
+  const contextoCorto = conContexto && decision && renglones !== null && renglones <= RENGLONES_DECISION
+  const hayDetalles = conContexto ? decision && renglones !== null && !contextoCorto : p.citas.length > 0
 
   // Una respondida se corrige cuando tiene algo escrito en memoria.
   const corrigiendo = p.estado === 'respondida' && enMemoria !== undefined
@@ -665,16 +648,13 @@ export const Pendiente = memo(function Pendiente({
               {detalles ? 'Ocultar detalles' : `Mostrar detalles · ${queHay(p)}`}
             </button>
           )}
-          {detalles && (
-            <div className="detalles">
-              {p.contextoHtml !== '' && (
-                <div
-                  className="texto-doc conversacion contexto"
-                  // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027).
-                  dangerouslySetInnerHTML={{ __html: p.contextoHtml }}
-                />
+          {conContexto && !decision && <Instrucciones html={p.contextoHtml} />}
+          {((conContexto && decision && !contextoCorto) || (hayDetalles && detalles)) && (
+            <div className={detalles ? 'detalles' : 'detalles cerrados'}>
+              {conContexto && (
+                <TextoContexto html={p.contextoHtml} oculto={!detalles} alMedir={setRenglones} />
               )}
-              {p.citas.length > 0 && (
+              {detalles && p.citas.length > 0 && (
                 <div className="citas-linea">
                   {p.citas.map((c) => (
                     <Cita key={c.etiqueta} c={c} abrirDoc={abrirDoc} />
@@ -688,12 +668,13 @@ export const Pendiente = memo(function Pendiente({
 
           {mostrarFormulario ? (
             <>
-              <Formulario p={p} b={b} cambiar={cambiar} />
+              <Formulario ruta={ruta} p={p} b={b} cambiar={cambiar} />
               <ImagenesQ rutas={b.imagenes ?? []} urls={{ ...p.imagenes, ...urls }} quitar={quitarImagen} />
             </>
           ) : (
-            <Resumen p={p} />
+            <Resumen ruta={ruta} p={p} />
           )}
+          {contextoCorto && <TextoContexto html={p.contextoHtml} alMedir={setRenglones} />}
 
           {envio.tipo === 'error' && (
             <div className="recuadro error" role="alert">
@@ -731,7 +712,7 @@ export const Pendiente = memo(function Pendiente({
                   {cuenta(cambio.afuera) ? 'Esto es lo que dice ahora:' : porQueNoCuenta(cambio.afuera)}
                 </span>
                 {cuenta(cambio.afuera) ? (
-                  <Resumen p={cambio.afuera} />
+                  <Resumen ruta={ruta} p={cambio.afuera} />
                 ) : (
                   cambio.afuera.sinContar?.texto.trim() && (
                     <pre className="archivo-q">{cambio.afuera.sinContar.texto.trim()}</pre>

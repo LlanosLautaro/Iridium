@@ -111,6 +111,7 @@ import { olvidarFotos, olvidarMandadas, recordarFotos } from './pantallas/Fotos'
 import { CaminoFrente, Frentes, olvidarLugar } from './pantallas/Frentes'
 import { type AccionDeIdea, IdeaAbierta } from './pantallas/IdeaAbierta'
 import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
+import { paraAbrir } from './pantallas/Lugar'
 import { Pregunta } from './pantallas/Pregunta'
 import { Proyecto, preguntasQueFrenan } from './pantallas/Proyecto'
 import { Proyectos } from './pantallas/Proyectos'
@@ -1499,10 +1500,17 @@ export function App() {
     const citada = arriba?.tipo === 'citada' ? arriba.archivo : null
     // La que la PC no pudo mandar, o llegó dañada, no se ofrece: ni en la pregunta ni al elegir otra en grande.
     const capturas = (q.citado?.capturas ?? []).filter((a) => imagenesMaq[`${id}:mini:${a}`] !== null)
-    const maquetas = [
-      ...(q.citado?.maquetas ?? []).flatMap(({ archivo, nombre }) => (archivo ? [{ archivo, nombre }] : [])),
-      ...capturas.map((archivo) => ({ archivo, nombre: archivo.split('/').pop() ?? archivo })),
-    ]
+    const { lugares: suyos } = q
+    const maquetas = suyos
+      ? paraAbrir([suyos.arriba, ...suyos.puntos, ...suyos.opciones]).filter(
+          (x) => imagenesMaq[`${id}:mini:${x.archivo}`] !== null,
+        )
+      : [
+          ...(q.citado?.maquetas ?? []).flatMap(({ archivo, nombre }) =>
+            archivo ? [{ archivo, nombre }] : [],
+          ),
+          ...capturas.map((archivo) => ({ archivo, nombre: archivo.split('/').pop() ?? archivo })),
+        ]
     // La pregunta sigue puesta debajo de la maqueta: al volver está en el mismo lugar y con lo escrito.
     return (
       <div className="con-visor">
@@ -1526,7 +1534,7 @@ export function App() {
         {citada !== null && (
           <div className="encima">
             <Visor
-              que={capturas.includes(citada) ? 'imagen' : 'maqueta'}
+              que={(suyos ? !/\.html?$/i.test(citada) : capturas.includes(citada)) ? 'imagen' : 'maqueta'}
               nombre={maquetas.find((m) => m.archivo === citada)?.nombre ?? citada}
               linea={`${q.proyecto.nombre} · ${q.codigo}`}
               volverA="Volver a la pregunta"

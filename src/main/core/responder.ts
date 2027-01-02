@@ -17,6 +17,9 @@ const PUNTO = /^[-*+]\s+\[([ xX])\]\s+(.+)$/
 /** En el contexto, un punto de la prueba es `- [ ] …` (D-019) o un paso numerado `1. …` (Q-70). */
 const PASO = /^(?:[-*+]\s+\[[ xX]\]|\d{1,2}[.)])\s+(.+)$/
 
+/** Un paso numerado, que puede ser parte de las instrucciones. */
+const NUMERADO = /^\d{1,2}[.)]\s+/
+
 /** Un rótulo al principio de la línea (`Contexto:`, `Decide:`): corta lo que venía de la línea anterior. */
 const ROTULO = /^\s*[A-ZÁÉÍÓÚÑ][\p{L} ]{0,24}:\s/u
 
@@ -24,7 +27,8 @@ const ROTULO = /^\s*[A-ZÁÉÍÓÚÑ][\p{L} ]{0,24}:\s/u
  * Separa el contexto de una pregunta (ya sin el tramo `Opciones:`): quita la línea `Tipo:` y el rótulo
  * `Contexto:`, saca la línea `Decide:` (qué se decide, D-325; con las que la siguen hasta otro rótulo), la línea
  * `Comprobado:` (el informe del evaluador aparte, D-341) y los puntos
- * `- [ ]` (o los pasos `1.`) de las pruebas y las tareas (D-019), que pasan a ser casillas.
+ * `- [ ]` de las pruebas y las tareas (D-019), que pasan a ser casillas. Los pasos `1.` son casillas solo si no hay
+ * ninguna `- [ ]` (Q-70): con ellas dicen cómo probar y quedan en el contexto (T-401, PR-I10).
  */
 export function partesDelContexto(contexto: string): {
   texto: string
@@ -34,6 +38,7 @@ export function partesDelContexto(contexto: string): {
 } {
   const lineas = contexto.split('\n')
   if (/^\s*Tipo:/i.test(lineas[0] ?? '')) lineas.shift()
+  const conCasillas = lineas.some((l) => PUNTO.test(l.trim()))
   const puntos: string[] = []
   const texto: string[] = []
   const decide: string[] = []
@@ -49,7 +54,7 @@ export function partesDelContexto(contexto: string): {
     } else if (d) {
       enDecide = true
       decide.push(d[1] ?? '')
-    } else if (p?.[1]) {
+    } else if (p?.[1] && !(conCasillas && NUMERADO.test(l.trim()))) {
       enDecide = false
       puntos.push(p[1].trim())
     } else if (enDecide && l.trim() !== '' && !ROTULO.test(l)) decide.push(l.trim())

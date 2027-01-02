@@ -22,6 +22,8 @@ import type {
   IdeaEntera,
   IdeasCelular,
   LeidaCelular,
+  LugarCelular,
+  LugaresCelular,
   PasoAvanzado,
   PreguntaEntera,
   ProyectoAbierto,
@@ -59,6 +61,7 @@ import {
 } from '../../compartido/ideas'
 import { claveChat } from '../../compartido/pestanas-chat'
 import {
+  type CitadoAVista,
   type ConversacionAnterior,
   type ConversacionLeida,
   type ConversacionProyecto,
@@ -564,6 +567,11 @@ export const htmlParaCelular = (html: string): string =>
       )
       return `<span class="mirar-chat">${lugares.join('')}</span>`
     })
+    // Un script se corre en la PC (T-401): acá, su nombre.
+    .replace(
+      /<span class="corre-chat"><button\b[^>]*>(?:<svg[\s\S]*?<\/svg>)?([^<]*)<\/button>(?:<span[^>]*>[^<]*<\/span>)?<\/span>/g,
+      (_, nombre: string) => `<span class="corre-chat"> ${nombre} · Esto se hace en la PC</span>`,
+    )
     .replace(IMAGEN_DEL_PROYECTO, (img, ruta: string) => lugarParaVer(img, ruta, `Imagen: ${ruta}`))
     .replace(/<a\b((?=[^>]*\shref="#")[^>]*)>([\s\S]*?)<\/a>/g, (_, datos: string, texto: string) => {
       const sitio = /\sdata-externo="(https?:[^"]*)"/i.exec(datos)?.[1]
@@ -573,6 +581,13 @@ export const htmlParaCelular = (html: string): string =>
 /** El HTML seguro del contexto (el de la Bandeja de la PC) en texto: los párrafos y las listas, en renglones. */
 export function textoPlano(html: string): string {
   return html
+    .replace(
+      /<ol(?:\s+start="(\d+)")?[^>]*>([\s\S]*?)<\/ol>/gi,
+      (_, desde: string | undefined, items: string) => {
+        let n = Number(desde ?? 1)
+        return items.replace(/<li[^>]*>/gi, () => `${n++}. `)
+      },
+    )
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|li|div|h\d|pre|blockquote)>/gi, '\n')
     .replace(/<li[^>]*>/gi, '• ')
@@ -630,11 +645,30 @@ export type VistasParaCelular = ReadonlyMap<string, VistaDeSitio>
  * previa que haya; nada si no cita nada que se mire. Los diagramas y dibujos quedan para la PC.
  */
 export function citadoCelular(q: PendienteVista, vistas: VistasParaCelular): CitadoCelular | null {
-  const c = q.citado
-  if (!c) return null
+  if (!q.citado) return null
+  // Todo junto, también lo de cada casilla y cada opción: una app de antes no sabe ponerlo en su lugar (T-401).
+  const de = [q.citado, ...[...(q.junto?.puntos ?? []), ...(q.junto?.opciones ?? [])].map((x) => x.citado)]
+  const porClave = <T>(xs: T[], clave: (x: T) => string) => [
+    ...new Map(xs.map((x) => [clave(x), x] as const)).values(),
+  ]
+  const c = {
+    maquetas: porClave(
+      de.flatMap((x) => x.maquetas),
+      (m) => m.archivo.toLowerCase(),
+    ),
+    sitios: porClave(
+      de.flatMap((x) => x.sitios),
+      (s) => s.url,
+    ),
+  }
   // Lo de un plugin, solo su captura: el plugin se abre en la PC (T-369).
   const capturas = [
-    ...new Set([...c.plugins.flatMap((p) => p.captura ?? []), ...c.capturas].map((x) => x.ruta)),
+    ...new Set(
+      de
+        .flatMap((x) => [...x.plugins.flatMap((p) => p.captura ?? []), ...x.capturas])
+        .filter((x) => x.src !== null)
+        .map((x) => x.ruta),
+    ),
   ]
   if (c.maquetas.length + capturas.length + c.sitios.length === 0) return null
   return {
@@ -658,12 +692,51 @@ export function citadoCelular(q: PendienteVista, vistas: VistasParaCelular): Cit
   }
 }
 
+function lugarCelular(c: CitadoAVista, scripts: readonly { nombre: string }[]): LugarCelular {
+  return {
+    maquetas: c.maquetas.map((m) => ({
+      nombre: m.nombre,
+      archivo: m.archivo,
+      ...(m.falta ? { falta: true as const } : {}),
+    })),
+    capturas: [
+      ...c.plugins.flatMap((p) => (p.captura ? [{ ruta: p.captura.ruta, nombre: p.nombre }] : [])),
+      ...c.capturas.map((x) => ({
+        ruta: x.ruta,
+        nombre: x.nombre,
+        ...(x.src === null ? { falta: true as const } : {}),
+        ...(x.sinPie ? { sinPie: true as const } : {}),
+      })),
+    ],
+    sitios: c.sitios.map((s) => s.url),
+    scripts: scripts.map((s) => s.nombre),
+  }
+}
+
+/** Cada cosa en su lugar, para el celular (T-401, PR-I10); null si la pregunta no nombra nada. */
+export function lugaresCelular(q: PendienteVista): LugaresCelular | null {
+  if (!q.citado || !q.junto) return null
+  const r = {
+    arriba: lugarCelular(q.citado, q.scripts),
+    puntos: q.junto.puntos.map((x) => lugarCelular(x.citado, x.scripts)),
+    opciones: q.junto.opciones.map((x) => lugarCelular(x.citado, x.scripts)),
+  }
+  const hay = (l: LugarCelular) =>
+    l.maquetas.length + l.capturas.length + l.sitios.length + l.scripts.length > 0
+  return [r.arriba, ...r.puntos, ...r.opciones].some(hay) ? r : null
+}
+
 /** Las direcciones de los sitios que citan las preguntas que ve el celular, sin repetir (T-250). */
 export function sitiosDePreguntas(ps: PendientesProyecto[]): string[] {
   const urls = new Set<string>()
   for (const p of ps)
     if (p.tipo === 'ok')
-      for (const q of p.pendientes.filter(seMuestra)) for (const s of q.citado?.sitios ?? []) urls.add(s.url)
+      for (const q of p.pendientes.filter(seMuestra))
+        for (const c of [
+          q.citado,
+          ...[...(q.junto?.puntos ?? []), ...(q.junto?.opciones ?? [])].map((x) => x.citado),
+        ])
+          for (const s of c?.sitios ?? []) urls.add(s.url)
   return [...urls]
 }
 
@@ -694,6 +767,7 @@ export function preguntaEntera(
   const citado = citadoCelular(q, vistas)
   const seDecide = seDecideCelular(q)
   const sinContar = sinContarCelular(q)
+  const lugares = lugaresCelular(q)
   const seVe = entreLasQueSeVen(citado?.capturas ?? [])
   return {
     codigo: q.codigo,
@@ -705,18 +779,22 @@ export function preguntaEntera(
     proyecto: { id: idDeProyecto(t.ruta), nombre: t.nombre },
     contexto: textoPlano(sinRutasDeCitas(q.contextoHtml, seVe)),
     ...(q.decideHtml ? { decide: textoPlano(sinRutasDeCitas(q.decideHtml, seVe)) } : {}),
-    opciones: q.opciones.map((o) => ({
-      letra: o.letra,
-      texto: o.texto,
-      recomendada: o.recomendada,
-      ...(o.cambia ? { cambia: o.cambia } : {}),
-    })),
-    puntos: q.puntos.map((p) => sinMarcas(sinCapturasDeCitas(p, seVe))),
+    opciones: q.opciones.map((o, i) => {
+      const suya = q.junto?.opciones[i]
+      return {
+        letra: o.letra,
+        texto: suya?.texto ?? o.texto,
+        recomendada: o.recomendada,
+        ...(o.cambia ? { cambia: suya?.cambia ?? o.cambia } : {}),
+      }
+    }),
+    puntos: q.puntos.map((p, i) => sinMarcas(q.junto?.puntos[i]?.texto ?? sinCapturasDeCitas(p, seVe))),
     borrador: borradorCelular(q),
     huella: q.huella,
     provisional: q.provisional,
     ...(seDecide ? { seDecide } : {}),
     ...(citado ? { citado } : {}),
+    ...(lugares ? { lugares } : {}),
     ...(q.borrador.imagenes?.length ? { imagenes: q.borrador.imagenes.length } : {}),
     ...(sinContar ? { sinContar } : {}),
   }

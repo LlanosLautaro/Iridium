@@ -313,11 +313,32 @@ export class DocumentosProyecto {
     return texto.trim() === '' ? '' : renderizar(texto, this.entorno(documento, false))
   }
 
-  /** Un mensaje de la IA: como `html`, con las imágenes y las maquetas que nombra en chico debajo (T-322). */
+  /** Un mensaje de la IA: como `html`, con las imágenes, las maquetas y los scripts que nombra debajo (T-322, T-401). */
   htmlDelChat(texto: string): string {
     return texto.trim() === ''
       ? ''
-      : renderizar(texto, { ...this.entorno('', false), mirar: this.mirar, plugin: this.plugin })
+      : renderizar(texto, {
+          ...this.entorno('', false),
+          mirar: this.mirar,
+          plugin: this.plugin,
+          scriptsDe: (t) => this.scriptsQueNombra([t], '', ''),
+        })
+  }
+
+  /**
+   * Los scripts de `docs/scripts.md` (con su Ejecutar o Abrir) que nombra un texto escrito en `documento`, en el orden en
+   * que aparecen y sin repetir, para correrlos desde ahí (T-169, T-400). Una sección que no es un script, no.
+   */
+  scriptsQueNombra(textos: readonly string[], documento: string, propio: string): ScriptVista[] {
+    const lista = this.scripts()
+    const r: ScriptVista[] = []
+    for (const texto of textos)
+      for (const c of this.citas(texto, documento, propio)) {
+        if (c.tipo !== 'seccion' || c.ruta !== RUTA_SCRIPTS) continue
+        const s = lista.find((x) => x.id === c.ancla)
+        if (s && !r.includes(s)) r.push(s)
+      }
+    return r
   }
 
   private entorno(ruta: string, preguntas: boolean): EntornoRender {

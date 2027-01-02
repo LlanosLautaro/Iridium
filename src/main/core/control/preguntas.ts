@@ -7,6 +7,7 @@ import { citasDePlugin, citasMalEscritas, sinCitasDePlugin } from '../cita-plugi
 import { capturasCitadas, maquetasCitadas, sitiosCitados } from '../citado'
 import { citasDe, citasSinSeccion, type EntornoCitas } from '../citas'
 import { avisosDeInforme, informeCitado, leerInforme, NOVEDAD_GASTO } from '../comprobado'
+import { cuantasCosas, sinSuCarpeta, TOPE_JUNTO } from '../junto'
 import { leerTipo, TIPOS_PREGUNTA } from '../pendientes'
 import { partesDelContexto, textosConScripts } from '../responder'
 import { type Encabezado, encabezadosDe, normalizarCodigo } from '../visor/codigos'
@@ -248,6 +249,7 @@ export const reglaPreguntas: Regla = (a) => {
     ...citasDePlugins(e, a),
     ...loQueNoSeEncuentra(e, a.documentos ?? []),
     ...loQueNoSeVe(e, a, alDiaConNovedad(readme, NOVEDAD_A_LA_VISTA)),
+    ...loQueVaJunto(e),
   ])
 }
 
@@ -293,6 +295,44 @@ function loQueNoSeVe(e: ArchivoLeido, a: ArchivosControl, alDia: boolean): Aviso
       av(
         `pide mirar algo y no lo muestra: cita en el \`Contexto:\` una o dos capturas de \`${informe}\` por su ruta (\`evidencia/…/x.png\`)`,
       )
+  }
+  return avisos
+}
+
+/**
+ * Lo que va junto a una casilla o una opción (T-401, PR-I10) y la tarjeta no puede mostrar ahí: más cosas que el tope, o
+ * un archivo sin su carpeta. En una tarea o un formulario, un archivo suelto puede ser el que se pide.
+ */
+function loQueVaJunto(e: ArchivoLeido): Aviso[] {
+  const avisos: Aviso[] = []
+  for (const q of leerPreguntas(e.texto)) {
+    const seMira = !/^(tarea|formulario)/i.test(leerTipo(q.contexto).tipo)
+    const lugares = [
+      ...partesDelContexto(q.contexto).puntos.map((texto, i) => ({ donde: `la casilla ${i + 1}`, texto })),
+      ...q.opciones.map((o) => ({
+        donde: `la opción ${o.letra}`,
+        texto: `${o.texto}\n${o.cambia ?? ''}`,
+      })),
+    ]
+    for (const { donde, texto } of lugares) {
+      const av = (t: string) =>
+        avisos.push({
+          regla: 'preguntas',
+          archivo: e.ruta,
+          linea: q.linea + 1,
+          texto: `${q.codigo}: ${donde} ${t}`,
+        })
+      const n = cuantasCosas(texto)
+      if (n > TOPE_JUNTO)
+        av(
+          `nombra ${n} cosas para mirar y al lado se ven ${TOPE_JUNTO}: deja las que hacen falta, o repártelas en más casillas`,
+        )
+      if (seMira)
+        for (const r of sinSuCarpeta(texto))
+          av(
+            `nombra \`${r}\` sin su carpeta y no se puede mostrar: va con su ruta (\`evidencia/…/${r}\`) o, si no es para mirar, sin comillas invertidas`,
+          )
+    }
   }
   return avisos
 }
@@ -368,7 +408,7 @@ function loQueNoSeEncuentra(e: ArchivoLeido, documentos: readonly ArchivoLeido[]
 
 /**
  * Lo que una pregunta nombra de un plugin (T-369): la cita mal escrita, el plugin que no está o no recibe qué mostrar, la
- * que va sin su captura y la que está donde no se abre (el título o una opción).
+ * que va sin su captura y la que está donde no se abre (el título). En una opción sí: va junto a ella (T-401).
  */
 function citasDePlugins(e: ArchivoLeido, a: ArchivosControl): Aviso[] {
   const avisos: Aviso[] = []
@@ -379,9 +419,11 @@ function citasDePlugins(e: ArchivoLeido, a: ArchivosControl): Aviso[] {
       av(
         `cita mal algo de un plugin (${mal}): va \`[La mochila](plugin:<carpeta del plugin>/<qué mostrar>)\`, con \`<…>\` alrededor del destino si lleva espacios`,
       )
-    if (textosDe({ ...q, contexto: '' }).some((t) => citasDePlugin(t).length > 0))
-      av('cita algo de un plugin en el título o en una opción, donde no se puede tocar: va en el `Contexto:`')
-    for (const c of citasDePlugin(q.contexto)) {
+    if (citasDePlugin(q.pregunta).length > 0)
+      av(
+        'cita algo de un plugin en el título, donde no se puede tocar: va en el `Contexto:`, en su casilla o en su opción',
+      )
+    for (const c of textosDe({ ...q, pregunta: '' }).flatMap(citasDePlugin)) {
       const p = a.plugins?.find((x) => x.carpeta === c.carpeta)
       if (a.plugins && !p)
         av(`cita «${c.nombre}» del plugin \`${c.carpeta}\`, que no está en \`.iridium/plugins/\``)

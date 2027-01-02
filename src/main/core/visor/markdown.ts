@@ -6,6 +6,7 @@
 // Iridium exporta `documentoCitado` y `seccionCitada` para las citas de Pendientes (core/citas.ts).
 import MarkdownIt, { type StateCore, type Token } from 'markdown-it'
 import { textoDeVer } from '../../../compartido/plugins'
+import type { ScriptVista } from '../../../compartido/visor'
 import { esDePlugin, leerDestino } from '../cita-plugin'
 import { rutasQueSeMiran, TOPE_EN_EL_CHAT } from '../citado'
 import { CITA, type Encabezado, type Indice, normalizarCodigo, resolverCodigo } from './codigos'
@@ -34,6 +35,8 @@ export interface EntornoRender {
   mirar?: (ruta: string) => ParaMirar | null
   /** En el chat (T-369): cómo se llama un plugin del proyecto, por su carpeta; null si no está. */
   plugin?: (carpeta: string) => string | null
+  /** En el chat (T-401): los scripts de `docs/scripts.md` que nombra un renglón; cada uno lleva su botón debajo. */
+  scriptsDe?: (texto: string) => ScriptVista[]
   /** Marcar las preguntas de "Preguntas abiertas" para montar sus tarjetas (solo al mostrar un `estado.md`). */
   preguntas: boolean
   /** Scripts de `docs/scripts.md` (D-039): el cuerpo de cada sección se reemplaza por el lugar de su tarjeta. */
@@ -77,6 +80,7 @@ md.core.ruler.push('gp_enlaces', (state) => {
 md.core.ruler.push('gp_mirar', (state) => {
   const env = state.env.gp as EntornoRender | undefined
   if (env?.mirar) mostrarLoNombrado(state, env.mirar, env.plugin)
+  if (env?.scriptsDe) mostrarScripts(state, env.scriptsDe)
 })
 
 /** Convierte un documento entero. */
@@ -528,6 +532,35 @@ function mostrarLoNombrado(
       ...(html.length > 0 ? [`<span class="mirar-chat">${html.join('')}</span>`] : []),
     ].join('')
     bloque.children = [...hijos, abajo]
+  }
+}
+
+const TRAZO_SCRIPT = {
+  comando: '<path d="M7 5v14l11-7z"/>',
+  abrir:
+    '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+}
+
+/** El botón que corre un script que nombró la IA (T-401); lo atiende la ventana (`tocarScript`). */
+function botonDeScript(s: ScriptVista): string {
+  const abrir = s.modo === 'abrir'
+  const que = s.falta ?? (abrir ? `Abre ${s.valor}` : `Corre «${s.valor}» en una ventana de consola`)
+  const icono = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${TRAZO_SCRIPT[abrir ? 'abrir' : 'comando']}</svg>`
+  const falta = s.falta ? '<span class="senal rojo">No se encuentra</span>' : ''
+  return `<span class="corre-chat"><button type="button" class="boton secundario chico" data-correr="${esc(s.id)}" title="${esc(que)}"${s.falta ? ' disabled' : ''}>${icono}${esc(s.nombre)}</button>${falta}</span>`
+}
+
+/** Debajo de cada renglón, el botón de los scripts que nombra, una vez por mensaje. */
+function mostrarScripts(state: StateCore, scriptsDe: NonNullable<EntornoRender['scriptsDe']>): void {
+  const vistos = new Set<string>()
+  for (const bloque of state.tokens) {
+    if (bloque.type !== 'inline' || !bloque.children || !/scripts/i.test(bloque.content)) continue
+    const nuevos = scriptsDe(bloque.content).filter((s) => !vistos.has(s.id))
+    if (nuevos.length === 0) continue
+    for (const s of nuevos) vistos.add(s.id)
+    const abajo = new state.Token('html_inline', '', 0)
+    abajo.content = nuevos.map(botonDeScript).join('')
+    bloque.children = [...bloque.children, abajo]
   }
 }
 

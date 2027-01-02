@@ -1,10 +1,12 @@
 // Una pregunta (maqueta `movil-bandeja` › una decisión, una prueba): el código, el tipo y si frena; el título; «Qué se
-// decide» (D-325); «Mostrar detalles» con el contexto; y la respuesta, con lo mismo que en la PC: las opciones con la recomendada, Otro
+// decide» (D-325); cómo se hace, en una prueba, y el contexto corto de una decisión, a la vista (el largo, en «Mostrar
+// detalles»); y la respuesta, con lo mismo que en la PC: las opciones con la recomendada, Otro
 // y una nota (cada opción con lo que cambia); las casillas de una prueba con su nota, y Aprobar provisionalmente. El botón de abajo queda fijo. Lo
 // escrito y no mandado se guarda en el celular al volver. Lo que cita y se mira (T-250), entre los detalles y la
 // respuesta: las maquetas con su miniatura, que se abren enteras ahí mismo, y los sitios con su vista previa. La
 // respuesta puede llevar fotos (T-320). Si ya hay un archivo de respuesta que no cuenta (T-338), se muestra con su
-// motivo: Enviar no lo pisa, «Reemplazar con la mía» sí. Lo que ya comprobó otra IA no se muestra
+// motivo. Cada imagen va junto a la casilla o la opción que la nombra (T-401, `Lugar.tsx`); con una PC de antes, todas
+// arriba. Enviar no lo pisa, «Reemplazar con la mía» sí. Lo que ya comprobó otra IA no se muestra
 // (D-356): una prueba con `Comprobado:` trae solo las casillas del usuario.
 import type {
   ArchivoSinContar,
@@ -15,12 +17,14 @@ import type {
 } from '@iridium/src/compartido/celular'
 import { OTRO, puedeEnviar } from '@iridium/src/compartido/respuestas'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
+import { RENGLONES_DECISION } from '@iridium/src/renderer/ui/renglones'
 import { useEffect, useRef, useState } from 'react'
 import { alLlegar } from '../archivo-respuesta'
 import type { FotoLista } from '../fotos'
 import { guardarBorrador, leerBorrador } from '../guardado'
 import { type ImagenMaqueta, Mini } from './Diseno'
 import { AgregarFotos, Miniaturas, useFotos } from './Fotos'
+import { Instrucciones, Lugar, Sitio, TextoContexto } from './Lugar'
 import { SinPc } from './SinPc'
 
 /** El borrador vacío con tantas casillas como la pregunta. */
@@ -181,26 +185,7 @@ function LoCitado({
         </ul>
       )}
       {c.sitios.map((s) => (
-        <a
-          key={s.url}
-          className={s.titulo ? 'nota-vista sitio-citado' : 'nota-vista sitio-citado sin-vista'}
-          href={s.url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {s.imagen ? (
-            <img src={s.imagen} alt="" />
-          ) : (
-            <span className="sin-imagen" aria-hidden="true">
-              {s.titulo ? (s.sitio[0] ?? '?').toUpperCase() : <Icono nombre="abrir" />}
-            </span>
-          )}
-          <div className="vista-texto">
-            <span className="vista-titulo">{s.titulo ?? s.url}</span>
-            {s.descripcion && <span className="vista-descripcion">{s.descripcion}</span>}
-            <span className="vista-sitio">{s.sitio}</span>
-          </div>
-        </a>
+        <Sitio key={s.url} s={s} />
       ))}
     </div>
   )
@@ -330,6 +315,17 @@ export function Pregunta({
     setB((x) => (x ? { ...x, ...c } : x))
   }
   const esPrueba = q.puntos.length > 0
+  const decision = q.opciones.length > 0 && !esPrueba
+  const [renglones, setRenglones] = useState<number | null>(null)
+  const contextoCorto = decision && renglones !== null && renglones <= RENGLONES_DECISION
+  const con = {
+    imagenes,
+    hayPc: sinPc === null,
+    alVer: alVerMaqueta,
+    alAbrir: alAbrirMaqueta,
+    alFallar: alFallarImagen,
+  }
+  const sitios = q.citado?.sitios ?? []
   // Como en la PC: donde alcanza con escribir algo, alcanza con una imagen.
   const conFotos = Array.from({ length: f.fotos.length + deAntes }, () => '')
   const listo = b !== null && !f.achicando && puedeEnviar({ ...b, imagenes: conFotos }, q)
@@ -367,7 +363,8 @@ export function Pregunta({
             </div>
           )}
           {q.seDecide && <LoQueSeDecide s={q.seDecide} />}
-          {q.contexto && (
+          {q.contexto && !decision && <Instrucciones texto={q.contexto} />}
+          {q.contexto && decision && renglones !== null && !contextoCorto && (
             <button
               type="button"
               className="boton sin-fondo chico detalles"
@@ -378,9 +375,12 @@ export function Pregunta({
               {detalles ? 'Ocultar detalles' : 'Mostrar detalles'}
             </button>
           )}
-          {detalles && <p className="contexto">{q.contexto}</p>}
+          {q.contexto && decision && !contextoCorto && (
+            <TextoContexto texto={q.contexto} oculto={!detalles} alMedir={setRenglones} />
+          )}
         </div>
-        {q.citado && (
+        <Lugar l={q.lugares?.arriba} sitios={sitios} con={con} />
+        {q.citado && !q.lugares && (
           <LoCitado
             c={q.citado}
             imagenes={imagenes}
@@ -413,27 +413,30 @@ export function Pregunta({
         )}
         {b && q.opciones.length > 0 && (
           <div className="opciones opciones-cel" role="radiogroup" aria-label="Opciones">
-            {q.opciones.map((o) => (
-              <label key={o.letra} className="opcion">
-                <input
-                  type="radio"
-                  name={`op-${q.codigo}`}
-                  checked={b.opcion === o.letra}
-                  onChange={() => cambiar({ opcion: o.letra })}
-                />
-                <span>
-                  {o.letra}) {o.texto}
-                  {o.recomendada && (
-                    <>
-                      {' '}
-                      <span className="estrella" title="Recomendada">
-                        ★
-                      </span>
-                    </>
-                  )}
-                  {o.cambia && <span className="cambia">{o.cambia}</span>}
-                </span>
-              </label>
+            {q.opciones.map((o, i) => (
+              <div key={o.letra} className="con-suyo">
+                <label className="opcion">
+                  <input
+                    type="radio"
+                    name={`op-${q.codigo}`}
+                    checked={b.opcion === o.letra}
+                    onChange={() => cambiar({ opcion: o.letra })}
+                  />
+                  <span>
+                    {o.letra}) {o.texto}
+                    {o.recomendada && (
+                      <>
+                        {' '}
+                        <span className="estrella" title="Recomendada">
+                          ★
+                        </span>
+                      </>
+                    )}
+                    {o.cambia && <span className="cambia">{o.cambia}</span>}
+                  </span>
+                </label>
+                <Lugar l={q.lugares?.opciones[i]} sitios={sitios} con={con} />
+              </div>
             ))}
             <label className="opcion">
               <input
@@ -455,10 +458,12 @@ export function Pregunta({
             )}
           </div>
         )}
+        {b && q.contexto && contextoCorto && <TextoContexto texto={q.contexto} alMedir={setRenglones} />}
         {b && esPrueba && (
           <div className="casillas-cel">
             {q.puntos.map((p, i) => (
-              <div key={p} className="item-prueba">
+              // biome-ignore lint/suspicious/noArrayIndexKey: las casillas no cambian de lugar y dos pueden decir lo mismo.
+              <div key={i} className="item-prueba">
                 <label className="casilla">
                   <input
                     type="checkbox"
@@ -469,6 +474,7 @@ export function Pregunta({
                   />
                   <span>{p}</span>
                 </label>
+                <Lugar l={q.lugares?.puntos[i]} sitios={sitios} con={con} />
                 <input
                   className="campo chico"
                   aria-label={`Nota de «${p}»`}

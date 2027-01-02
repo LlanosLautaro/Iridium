@@ -248,6 +248,11 @@ export interface PreguntaEntera extends PreguntaCelular {
   seDecide?: SeDecideCelular
   /** Lo que cita y se mira (T-250): las maquetas por su nombre y los sitios con su vista previa; falta si nada. */
   citado?: CitadoCelular
+  /**
+   * Cada cosa en su lugar (T-401, PR-I10): lo de toda la pregunta y lo de cada casilla y cada opción, en su orden. Falta
+   * si no hay nada, o en una PC de antes: ahí se muestra `citado`, que trae todo junto.
+   */
+  lugares?: LugaresCelular
   /** Cuántas imágenes tiene ya la respuesta (pegadas en la PC o mandadas antes, T-320); falta si ninguna. */
   imagenes?: number
   /** La PC sabe recibir fotos en una respuesta (T-320); una de antes no lo dice y no se ofrecen. */
@@ -282,6 +287,22 @@ export interface SeDecideCelular {
   texto: string
   /** Pasó del tope (en la PC o acá): lo demás se lee en la PC. */
   cortado: boolean
+}
+
+/** Lo que se ve en un lugar de la pregunta (T-401). Los sitios, por su dirección: su vista previa está en `citado`. */
+export interface LugarCelular {
+  maquetas: { nombre: string; archivo: string; falta?: true }[]
+  /** `sinPie`: nadie le dio un nombre; va solo al verla entera. */
+  capturas: { ruta: string; nombre: string; falta?: true; sinPie?: true }[]
+  sitios: string[]
+  /** Los scripts por su nombre: se corren en la PC. */
+  scripts: string[]
+}
+
+export interface LugaresCelular {
+  arriba: LugarCelular
+  puntos: LugarCelular[]
+  opciones: LugarCelular[]
 }
 
 export interface CitadoCelular {

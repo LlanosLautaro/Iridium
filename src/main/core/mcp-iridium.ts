@@ -252,7 +252,7 @@ export const HERRAMIENTAS = [
           description:
             'Una o dos frases: cómo se llegó y dónde está el detalle (`archivo.md` › Título), sin copiarlo. Lo que hay ' +
             'que mirar, por su ruta con la carpeta (`evidencia/PR-I4/tarjeta.png`, `diseno/pantallas/tienda.html`): la ' +
-            'tarjeta lo muestra.',
+            'tarjeta lo muestra. Lo que es de una sola casilla u opción va en ella, no aquí.',
         },
         comprobado: {
           type: 'string',
@@ -266,7 +266,12 @@ export const HERRAMIENTAS = [
           items: {
             type: 'object',
             properties: {
-              texto: { type: 'string', description: 'La opción, corta y sin su letra (la pone Iridium).' },
+              texto: {
+                type: 'string',
+                description:
+                  'La opción, corta y sin su letra (la pone Iridium). Lo que se mira, al lado: ' +
+                  '«Cónica (`diseno/pantallas/conica.html`)»; la tarjeta lo muestra debajo.',
+              },
               cambia: {
                 type: 'string',
                 description:
@@ -282,11 +287,20 @@ export const HERRAMIENTAS = [
             additionalProperties: false,
           },
         },
+        pasos: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'Solo en una prueba o una tarea, si hay que hacer varias cosas antes de mirar: una por paso, en orden y ' +
+            'sin su número. Se leen arriba de las casillas.',
+        },
         casillas: {
           type: 'array',
           items: { type: 'string' },
           description:
-            'Solo en una prueba o una tarea: una corta por cosa, la acción y lo que tiene que pasar.',
+            'Solo en una prueba o una tarea: una corta por cosa, la acción y lo que tiene que pasar. Lo que ilustra a ' +
+            'una va en ella, entre paréntesis y con su nombre: «La lista queda así (así tiene que quedar ' +
+            '`evidencia/PR-I4/lista.png`)»; hasta cuatro, separadas por coma.',
         },
         frena: { type: 'boolean', description: 'Sin la respuesta no puedes hacer el Próximo paso.' },
         frente: { type: 'string', description: 'El frente de la pregunta (su nombre); sin él, del Núcleo.' },

@@ -679,7 +679,8 @@ img[data-ruta][role="button"], img[data-agranda] { cursor: zoom-in; } /* la de u
    Grupo: Del dominio
    Para qué: lo que hace que una pregunta de decisión se entienda sin abrir nada (D-325). Arriba, debajo del título,
    «Qué se decide» (.decide): la línea `Decide:` con su rótulo chico, en el blanco del texto. En cada opción, lo que
-   cambia si se elige (.cambia), debajo de su texto y en gris. No para el contexto, que sigue plegado en «Mostrar detalles».
+   cambia si se elige (.cambia), debajo de su texto y en gris. No para el contexto: corto, va debajo de las opciones; largo,
+   plegado en «Mostrar detalles».
    Estados: con lo que se decide, opción con lo que cambia, opción sin él (las preguntas de antes). */
 .decide { display: flex; flex-direction: column; gap: var(--esp-1); max-width: var(--ancho-lectura); }
 .decide .rotulo { font: var(--estilo-rotulo); color: var(--texto-3); }
@@ -742,7 +743,8 @@ img[data-ruta][role="button"], img[data-agranda] { cursor: zoom-in; } /* la de u
    clic la agranda (la maqueta, viva). No para lo que no está en el proyecto: queda su ruta. En la Bandeja, las
    imágenes que cita una pregunta (T-352); lo demás, en lo citado a la vista.
    Lo que muestra un plugin (T-369, .en-plugin): su captura y, debajo, el botón que lo abre ahí.
-   Estados: imagen, maqueta, varias en un renglón, de un plugin, de un plugin sin captura. */
+   Un script (T-401, .corre-chat): su botón, que lo corre; en el celular, su nombre y «Esto se hace en la PC».
+   Estados: imagen, maqueta, varias en un renglón, de un plugin, de un plugin sin captura, un script, uno que no está. */
 .mirar-chat { display: flex; flex-wrap: wrap; gap: var(--esp-2); margin: var(--esp-2) 0; }
 .mirar-chat img[data-ruta] { flex: none; width: auto; min-width: var(--alto-control); height: var(--alto-mirar); margin: 0; object-fit: cover; object-position: top left; background: var(--tarjeta); }
 .mirar-chat img[data-ruta]:hover { border-color: var(--borde-control); }
@@ -750,10 +752,13 @@ img[data-ruta][role="button"], img[data-agranda] { cursor: zoom-in; } /* la de u
 .mirar-chat.en-plugin { flex-direction: column; align-items: flex-start; }
 .mirar-chat.en-plugin img[data-ruta] { max-width: 100%; }
 .mirar-chat.en-plugin .boton { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.corre-chat { display: flex; align-items: center; gap: var(--esp-2); margin: var(--esp-2) 0; font: var(--estilo-meta); color: var(--texto-2); }
+.corre-chat .boton:not(:disabled) .ic { color: var(--bien); }
 
 /* ───────── Lo citado a la vista ─────────
    Grupo: Del dominio
-   Para qué: lo que cita una pregunta y se mira, en su tarjeta entre «Mostrar detalles» y las opciones (T-222, D-332),
+   Para qué: lo que cita una pregunta para toda ella y se mira, en su tarjeta antes de las casillas o las opciones (T-222,
+   D-332; lo de una sola va junto a ella, T-401),
    cada cosa en su cuadro: las maquetas de Diseño vivas y en chico en la Tira de capturas (PZ-19), con su nombre debajo y
    un clic que las agranda vivas sobre la Bandeja; un diagrama o un dibujo en texto de una sección citada, solo el dibujo
    (.cuadro-dibujo), con la cita arriba y «Ver entero»; y los sitios con la Vista previa de un enlace (PZ-17), sin la ✕.
@@ -771,8 +776,28 @@ img[data-ruta][role="button"], img[data-agranda] { cursor: zoom-in; } /* la de u
 .marco-maqueta iframe { display: block; border: 0; transform-origin: 0 0; }
 .cuadro-dibujo { margin: 0; padding: var(--esp-4); border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: var(--tarjeta); overflow-x: auto; }
 .cuadro-dibujo pre { margin: 0; padding: 0; border: 0; background: none; font: var(--estilo-codigo); line-height: 1.35; color: var(--texto-2); }
-.citado-q .nota-vista { margin: 0; text-decoration: none; }
-.citado-q .nota-vista .sin-imagen { width: var(--ancho-vista-imagen); flex: none; display: grid; place-items: center; border-radius: var(--radio-control); background: var(--tarjeta); color: var(--texto-3); font: var(--estilo-titulo); }
+.citado-q .nota-vista, .suyo .nota-vista { margin: 0; text-decoration: none; }
+.nota-vista .sin-imagen { width: var(--ancho-vista-imagen); flex: none; display: grid; place-items: center; border-radius: var(--radio-control); background: var(--tarjeta); color: var(--texto-3); font: var(--estilo-titulo); }
+
+/* ───────── Junto a su casilla ─────────
+   Grupo: Del dominio
+   Para qué: lo que nombra una casilla o una opción de una pregunta, debajo de ella y alineado con su texto (T-401): cada
+   imagen o maqueta en chico (.mini-pz; toda la miniatura se toca y la abre en grande) con su nombre al pie (.nombre-pz), y
+   el botón de un script. Lo que no está o está dañado lo dice en su lugar, con su nombre y su ruta. Arriba de las casillas,
+   cómo se prueba (.instrucciones-pz), hasta ocho renglones. En el celular, a todo el ancho, y un script es su nombre y
+   «Esto se hace en la PC» (.en-la-pc). No para lo que sirve a toda la pregunta, que va arriba, en lo citado a la vista.
+   Estados: imagen, maqueta, varias, sin nombre (una sola), no está, dañada, con un script, instrucciones cortadas. */
+.suyo, .cosas-pz { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--esp-3); min-width: 0; }
+.cosa-pz { display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; margin: 0; }
+.mini-pz { position: relative; display: block; width: calc(var(--alto-mirar) * 1.6); max-width: 100%; aspect-ratio: 16 / 10; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: var(--tarjeta); color: inherit; object-fit: cover; object-position: top left; cursor: zoom-in; transition: border-color var(--dur-hover) var(--sale); }
+.mini-pz:hover { border-color: var(--borde-control); }
+.mini-pz.falta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-1); padding: var(--esp-3); border-style: dashed; background: none; color: var(--texto-2); font: var(--estilo-meta); text-align: center; cursor: default; }
+.nombre-pz { max-width: calc(var(--alto-mirar) * 1.6); font: var(--estilo-meta); color: var(--texto-2); overflow-wrap: anywhere; }
+.instrucciones-pz { max-width: var(--ancho-lectura); }
+.instrucciones-pz.cerrado { max-height: 8lh; overflow: hidden; }
+.en-la-pc { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-3); border: 1px solid var(--borde); border-radius: var(--radio-bloque); }
+.en-la-pc .ic { flex: none; width: 20px; height: 20px; color: var(--texto-2); }
+.en-la-pc span { display: block; font: var(--estilo-meta); color: var(--texto-2); }
 
 /* ───────── El evaluador en la conversación ─────────
    Grupo: Del dominio

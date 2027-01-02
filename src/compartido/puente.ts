@@ -1278,8 +1278,11 @@ export type CitaVista =
 export interface CitadoAVista {
   /** Relativas a `docs/diseno/` (`pantallas/tienda.html`), con su nombre del índice; `falta` si ya no está. */
   maquetas: { archivo: string; nombre: string; falta: boolean }[]
-  /** Las imágenes del proyecto que cita por su ruta y están (T-352, R-234); la relativa a la carpeta y su dirección. */
-  capturas: { ruta: string; src: string }[]
+  /**
+   * Las imágenes del proyecto que cita por su ruta (T-352, R-234): la relativa a la carpeta, su dirección (null si no está
+   * en esta PC) y cómo se llama. `sinPie`: no le dieron nombre y es la única de su lugar; el nombre va solo en el visor.
+   */
+  capturas: { ruta: string; src: string | null; nombre: string; sinPie?: true }[]
   /** Lo que cita de un plugin (T-369): cómo se llama, el plugin (su nombre) y su captura, si la tiene. */
   plugins: {
     carpeta: string
@@ -1292,6 +1295,18 @@ export interface CitadoAVista {
   dibujos: { tipo: 'diagrama' | 'dibujo'; etiqueta: string; ruta: string; ancla: string; html: string }[]
   /** Los enlaces enteros, con su sitio (`tailscale.com`); la vista previa se pide aparte (`vistaDeSitio`). */
   sitios: { url: string; sitio: string }[]
+}
+
+/**
+ * Lo que va junto a una casilla o a una opción (T-401, PR-I10): su texto sin las rutas de lo que ya se ve al lado, lo que
+ * nombra y se mira, y los scripts que se corren desde ahí.
+ */
+export interface LoJunto {
+  texto: string
+  /** Lo que cambia, de una opción; también sin esas rutas. */
+  cambia?: string
+  citado: CitadoAVista
+  scripts: ScriptVista[]
 }
 
 /**
@@ -1338,14 +1353,16 @@ export interface PendienteVista {
   /** Los mismos puntos en HTML seguro, con los códigos y las citas como enlaces (Q-59). */
   puntosHtml: string[]
   /**
-   * Los scripts de `docs/scripts.md` que cita (`scripts.md` › Nombre), en el contexto o en una casilla, en el orden en
-   * que aparecen: se corren desde la pregunta (T-169).
+   * Los scripts de `docs/scripts.md` que cita (`scripts.md` › Nombre) en el título o el contexto, en el orden en que
+   * aparecen: se corren desde la pregunta (T-169). Los de una casilla o una opción van en `junto`.
    */
   scripts: ScriptVista[]
   /** Lo que se decide (el documento o la sección que cita `Decide:`), entero y a la vista (T-161); null si no cita. */
   seDecide: SeDecideVista | null
-  /** Lo que cita y se mira, a la vista entre los detalles y las opciones (T-222, D-332). */
+  /** Lo que cita y se mira, para toda la pregunta: a la vista entre el contexto y las casillas (T-222, D-332). */
   citado: CitadoAVista
+  /** Lo que va junto a cada casilla y a cada opción, en el mismo orden que `puntos` y `opciones` (T-401, PR-I10). */
+  junto: { puntos: LoJunto[]; opciones: LoJunto[] }
   /** Lo que muestra el formulario: la respuesta guardada, lo guardado a medias o vacío. */
   borrador: Borrador
   /** Las imágenes del borrador (R-158) como `data:`, por su ruta (`Q-n/archivo`); la que falta no está. */

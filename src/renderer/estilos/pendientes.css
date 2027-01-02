@@ -148,6 +148,15 @@
 .pregunta .contexto > :last-child {
   margin-bottom: 0;
 }
+/* El contexto largo de una decisión, plegado: no se ve, pero se mide por si la tarjeta cambia de ancho (T-401) */
+.contexto-oculto {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.detalles.cerrados {
+  margin-top: calc(-1 * var(--esp-3));
+}
 
 /* Lo que cita la pregunta, una línea por cita (D-325): una línea gris a la izquierda, sin caja ni texto desplegado */
 .citas-linea {
@@ -246,6 +255,22 @@
 }
 .nota-q {
   flex: 1;
+}
+
+/* Una casilla o una opción con lo suyo debajo, alineado con su texto (T-401) */
+.filas.con-lineas > .con-suyo + .con-suyo,
+.filas.con-lineas > .con-suyo + .fila {
+  border-top: 1px solid var(--borde-suave);
+  border-radius: 0;
+}
+.con-suyo > .suyo {
+  padding: 0 var(--esp-2) var(--esp-3) calc(var(--esp-2) + 16px + var(--esp-3));
+}
+.opciones-q > .con-suyo > .suyo {
+  padding-left: calc(var(--esp-2) + 16px + var(--esp-3) + 2.5ch + var(--esp-3));
+}
+.resumen-q .suyo {
+  padding-block: var(--esp-2);
 }
 
 /* En pausa (OR-6): al final, plegadas y sin contar; va al final porque acomoda lo de arriba */

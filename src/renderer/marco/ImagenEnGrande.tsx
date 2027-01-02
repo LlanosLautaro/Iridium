@@ -20,7 +20,7 @@ function imagenTocada(e: Event): HTMLImageElement | null {
 /** Las que se miran juntas: las del mismo texto o, si no está en uno, las de su fila; la que no se ve, no. */
 function juntas(img: HTMLImageElement): HTMLImageElement[] {
   const grupo =
-    img.closest('.texto-doc') ?? img.closest('.mirar-chat, .imagenes-q, .idp-pegadas, .tira-capturas')
+    img.closest('.texto-doc') ?? img.closest('.suyo, .mirar-chat, .imagenes-q, .idp-pegadas, .tira-capturas')
   const todas = [...(grupo?.querySelectorAll<HTMLImageElement>(SE_ABREN) ?? [])]
   return todas.includes(img)
     ? todas.filter((x) => x === img || (!x.closest('a') && !x.hidden && !(x.complete && !x.naturalWidth)))
@@ -63,7 +63,7 @@ export function ImagenEnGrande() {
     }
     const fallo = (e: Event) => {
       const t = e.target
-      if (t instanceof HTMLImageElement && t.matches('.mirar-chat img')) t.hidden = true
+      if (t instanceof HTMLImageElement && t.matches('.texto-doc .mirar-chat img')) t.hidden = true
     }
     document.addEventListener('click', abrir, true)
     document.addEventListener('keydown', abrir, true)

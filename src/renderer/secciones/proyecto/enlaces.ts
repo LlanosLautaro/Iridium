@@ -20,11 +20,11 @@ export function rutaEntera(carpeta: string, archivo: string): string {
 }
 
 /**
- * Un clic en un enlace: algo de un plugin lo abre ahí (T-369); un código o una cita abren Docs en su sección (un `T-n`, `trabajo.md` en ese ítem: sin Trabajo, D-112); un archivo del proyecto, Archivos; uno de
+ * Un clic en un enlace: algo de un plugin lo abre ahí (T-369); el botón de un script lo corre (T-401); un código o una cita abren Docs en su sección (un `T-n`, `trabajo.md` en ese ítem: sin Trabajo, D-112); un archivo del proyecto, Archivos; uno de
  * internet, el navegador. `arriba`: dónde estaba lo que se lee, para volver ahí con Atrás.
  */
 export function tocarEnlace(e: MouseEvent, ruta: string, arriba?: () => number): void {
-  if (tocarPlugin(e, ruta)) return
+  if (tocarPlugin(e, ruta) || tocarScript(e, ruta)) return
   const a = (e.target as HTMLElement).closest('a')
   if (!a) return
   e.preventDefault()
@@ -35,6 +35,35 @@ export function tocarEnlace(e: MouseEvent, ruta: string, arriba?: () => number):
   if (doc) estado.abrirDoc(ruta, { documento: doc, ancla: a.getAttribute('data-ancla') ?? '' }, arriba?.())
   else if (archivo) estado.abrirArchivo(ruta, archivo)
   else if (externo && /^https?:\/\//i.test(externo)) window.open(externo)
+}
+
+/**
+ * El botón de un script que nombró la IA en el chat (T-401). true si era eso. Como en `tocarPlugin`, en la conversación de
+ * un frente se corre el del proyecto a la vista. Lo que no se pudo correr se dice en un aviso.
+ */
+function tocarScript(e: MouseEvent, ruta: string): boolean {
+  const boton = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-correr]')
+  if (!boton) return false
+  e.preventDefault()
+  const s = usarEstado.getState()
+  const donde = (s.seccion === 'proyecto' ? s.proyectoAbierto : null) ?? ruta
+  const avisar = (detalle: string) =>
+    s.ponerAvisoEjecutar({
+      ruta: donde,
+      titulo: `No se pudo correr «${boton.textContent?.trim()}»`,
+      detalle,
+      error: true,
+      armar: false,
+    })
+  boton.disabled = true
+  void window.iridium
+    .correrScript(donde, boton.dataset.correr ?? '')
+    .then((r) => r.tipo === 'error' && avisar(r.mensaje))
+    .catch((x: unknown) => avisar(x instanceof Error ? x.message : String(x)))
+    .finally(() => {
+      boton.disabled = false
+    })
+  return true
 }
 
 /** Llama a `alCambiar` cada vez que cambia un `.md` del proyecto. */
