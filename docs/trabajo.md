@@ -2427,8 +2427,9 @@ Solo gira la IA encendida. Un programa corriendo, el que está en la fila y el q
 Hecho el 2027-01-01 (E-190): lo único que gira es una IA encendida, en las pestañas, las tarjetas, Frentes, el chat y el celular. El robot cuenta y lista solo esas; los programas y la fila van al lado, en gris. Los de la fila van juntos en el botón «En la fila 3», cada uno con su lugar. Informe: `evidencia/T-440.md`.
 
 ## T-441 — La cola del Director: tope, orden y condiciones
-Estado: en curso · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
-El Director empieza un encargo ya o lo deja en la cola, la ordena y le pone condiciones; Iridium no abre otro mientras haya varios a medias en la fila. Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige. Hecho el 2027-01-01 (E-189, D-485) sin la pantalla: falta ordenar la fila y «Empezar ya» desde Frentes › Ahora, después de T-440.
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+El Director empieza un encargo ya o lo deja en la cola, la ordena y le pone condiciones; Iridium no abre otro mientras haya varios a medias en la fila. Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige.
+Hecho el 2027-01-01 (D-485): la IA del proyecto dirige la cola, y tú también desde Frentes › Ahora. Ahí ves cada fila en el orden en que les toca, cambias el lugar de uno, lo empiezas ya y sueltas lo que esté detenido. Informes: `evidencia/T-441.md` y `evidencia/E-213.md`.
 
 ## T-442 — Las pruebas que fallan solas
 Estado: hecho · Frente: Orden · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
