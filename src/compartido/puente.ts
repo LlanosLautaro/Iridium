@@ -1347,6 +1347,8 @@ export interface PendienteVista {
   decideHtml: string
   citas: CitaVista[]
   opciones: OpcionPregunta[]
+  /** El texto de cada opción en HTML seguro, con sus enlaces; solo en una que dice qué muestra (D-491). */
+  opcionesHtml?: { texto: string; cambia: string }[]
   /** Los puntos de una prueba o una tarea (D-019). */
   puntos: string[]
   /** Los mismos puntos en HTML seguro, con los códigos y las citas como enlaces (Q-59). */

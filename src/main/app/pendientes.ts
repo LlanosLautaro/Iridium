@@ -157,6 +157,14 @@ export class Pendientes {
       puntos,
       puntosHtml: puntos.map((punto) => textoHtml(punto, true)),
       ...muestra,
+      ...(muestra.aProposito
+        ? {
+            opcionesHtml: q.opciones.map((o) => ({
+              texto: textoHtml(o.texto, true),
+              cambia: textoHtml(o.cambia ?? '', true),
+            })),
+          }
+        : {}),
       borrador,
       imagenes,
       huella,

@@ -107,7 +107,7 @@
 | PR-I8 | El evaluador habla en el chat con su burbuja (T-277, D-358) | hecho (comprobada por el evaluador, `evidencia/PR-I8.md`; mirada en Q-515, sigue en T-281) |
 | PR-I9 | El evaluador con su burbuja como la de la IA: lo que dice y sus comandos en orden, con la mascota (T-281) | hecho (comprobada por el evaluador, `evidencia/PR-I9.md`; la miraste en Q-522) |
 | PR-I7 | Lo comprobado sale de la Bandeja y del celular: quedan solo las casillas del usuario (T-277, D-356) | hecho (comprobada por el evaluador, `evidencia/PR-I7.md`, 2026-12-15) |
-| PR-I10 | Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script en el chat y en el celular; solo lo que dice `Muestra:` (T-401, T-483) | hecho (comprobada por el evaluador, `evidencia/PR-I10.md`, 2027-01-02) |
+| PR-I10 | Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script en el chat y en el celular; solo lo que dice `Muestra:` (T-401, T-483) | hecho (mirada dos veces por el evaluador, `evidencia/PR-I10.md`: 14 de 16; un enlace se corrigió después, 2027-01-02) |
 
 ## Log de iteraciones
 
@@ -132,7 +132,7 @@
 
 - **Formato y lectura:** `Muestra:` con `Nombre: cita`, separadas por ` · ` (`formatos/preguntas.md` › Lo que se muestra). `core/muestra.ts` la lee; `app/lo-que-se-muestra.ts` arma la lista con lo que está y lo que no; la tarjeta (`Junto.tsx`, `Citado.tsx`) y el celular (`Lugar.tsx`) la muestran y no miran el texto. Las de antes tienen su propio lector, igual al que había (D-493).
 - **No anduvo:** primero se construyó reconociendo la ruta escrita entre paréntesis en la casilla, sin formato nuevo; D-491 lo cambió antes de que saliera.
-- **Evaluador** (`evidencia/PR-I10.md`): en la primera vuelta fallaron el 3, el 5, el 11, el 12 y el 13. Corregidos el 3 (los renglones se cuentan de verdad), el 5 y el 13 (un documento que no está se avisa y frena la pregunta) y el 11 (la imagen nombrada es un enlace, en la PC). El 12 queda como se aprobó en T-161: lo largo se recorta con «Mostrar todo» y, pasadas 200 líneas, sigue en Docs.
+- **Evaluador** (`evidencia/PR-I10.md`): en la primera vuelta fallaron el 3, el 5, el 11, el 12 y el 13. En la segunda andan el 3, el 5 y el 13 (los renglones se cuentan de verdad; un documento que no está se avisa y frena la pregunta). El 11 seguía mal (el enlace de una imagen no abría nada): se corrigió después, con su prueba, y nadie más lo miró. En el celular lo nombrado sigue como texto (T-495). El 12 queda como se aprobó en T-161: lo largo se recorta con «Mostrar todo» y, pasadas 200 líneas, sigue en Docs.
 - **Novedad del framework:** «Una pregunta muestra solo lo que dice «Muestra:»», del 2027-01-02. A las preguntas ya abiertas se les agrega `Muestra: como antes`.
 
 ### E-161 — El diseño de la colección de piezas (2026-12-31)

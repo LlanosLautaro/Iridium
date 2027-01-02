@@ -31,7 +31,7 @@ const ESTADO = `# Estado
   Opciones:
   A) Cónica (recomendada: gasta menos) — alumbra solo la mesa
      Muestra: \`evidencia/conica.svg\`
-  B) Redonda — alumbra parejo todo el cuarto
+  B) Redonda — alumbra parejo todo el cuarto, no como \`evidencia/antes.svg\`
      Muestra: \`evidencia/redonda.svg\`
 - **Q-3 — ¿Seguimos con la versión larga?**
   Tipo: decisión
@@ -197,6 +197,11 @@ test('una prueba: cómo se hace a la vista y cada cosa debajo de su casilla', as
   await expect(q6.locator('.contexto li')).toHaveCount(7)
   await expect(q6.getByRole('button', { name: 'Mostrar todo' })).toHaveCount(0)
   await q6.screenshot({ path: 'test-results/pri10-ocho.png' })
+
+  // El enlace de la imagen que solo nombra el texto la abre en Archivos.
+  await q1.locator('.contexto').getByRole('link', { name: 'evidencia/conica.svg' }).click()
+  await expect(win.getByRole('heading', { name: /^Archivos/ }).first()).toBeVisible()
+  await expect(win.getByText('conica.svg').first()).toBeVisible()
 })
 
 test('una decisión: lo de cada opción debajo de ella, y mirar no la elige', async () => {
@@ -209,6 +214,14 @@ test('una decisión: lo de cada opción debajo de ella, y mirar no la elige', as
   )
   // Sola y sin nombre: sin pie, y en grande lleva el de su opción.
   await expect(q2.locator('.nombre-pz')).toHaveCount(0)
+  // Lo que nombra una opción es un enlace: sin comillas invertidas, y no se muestra.
+  await expect(opciones.nth(1).locator('.cambia')).toHaveText(
+    'alumbra parejo todo el cuarto, no como evidencia/antes.svg',
+  )
+  await expect(
+    opciones.nth(1).locator('.cambia').getByRole('link', { name: 'evidencia/antes.svg' }),
+  ).toBeVisible()
+  await expect(opciones.nth(1).locator('img.mini-pz')).toHaveCount(1)
   const redonda = opciones.nth(1).locator('img.mini-pz')
   await redonda.scrollIntoViewIfNeeded()
   await expect.poll(() => redonda.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1280)

@@ -2681,3 +2681,7 @@ Estado: pendiente · Idea: pedido · Frente: Plugins · Fecha: 2027-01-02
 Evaluada el 2027-01-02: mediano, del frente Plugins. Con un límite (D-494): el plugin deja marcada la opción y la respuesta la envías tú. Va detrás de E-242 y E-244. Encargada en E-246.
 Recomendación: aprobar — eliges donde estás mirando, sin buscar el mismo nombre en otra pantalla. Aprobada por la IA con ese límite, con tu permiso del chat.
 Una galería de fichas quiere abrir el modelo en la sección que lo muestra en 3D. Y cuando el pendiente dice «elige una», que el botón esté en la galería y deje la respuesta escrita.
+
+## T-495 — Abrir en el celular lo que nombra una pregunta
+Estado: nueva · Idea: IA · Frente: Preguntas · Fecha: 2027-01-02 · Origen: PR-I10
+En la PC, lo que nombra el texto de una pregunta (un documento, una imagen, un sitio) es un enlace que se abre. En el celular es texto, hasta un sitio. Lo vio el evaluador de PR-I10; antes tampoco se abría.

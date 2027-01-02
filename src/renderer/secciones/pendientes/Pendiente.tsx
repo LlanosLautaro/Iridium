@@ -68,7 +68,11 @@ function CampoCrece({
 }
 
 /** Un enlace del HTML de los documentos: a otro documento abre el panel; a internet, el navegador. */
-export function alTocarEnlace(e: MouseEvent, abrirDoc: (d: Destino) => void): void {
+export function alTocarEnlace(
+  e: MouseEvent,
+  abrirDoc: (d: Destino) => void,
+  abrirArchivo?: (archivo: string) => void,
+): void {
   const a = (e.target as HTMLElement).closest('a')
   if (!a) return
   e.preventDefault()
@@ -76,6 +80,14 @@ export function alTocarEnlace(e: MouseEvent, abrirDoc: (d: Destino) => void): vo
   const externo = a.getAttribute('data-externo')
   if (doc) abrirDoc({ documento: doc, ancla: a.getAttribute('data-ancla') ?? '' })
   else if (externo) window.open(externo)
+  else if (a.hasAttribute('data-archivo')) abrirArchivo?.(a.getAttribute('data-archivo') ?? '')
+}
+
+/** El texto de una opción, con lo que nombra como enlaces si la pregunta dice qué muestra (D-491). */
+function TextoDeOpcion({ html, texto, clase }: { html: string | undefined; texto: string; clase?: string }) {
+  if (html === undefined) return <span className={clase}>{texto}</span>
+  // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027).
+  return <span className={clase} dangerouslySetInnerHTML={{ __html: html }} />
 }
 
 /**
@@ -191,8 +203,10 @@ function Formulario({
               <span className="letra-q">{o.letra})</span>
               {/* Lo que cambia va debajo del texto, en gris (D-325); la recomendada, al lado, como siempre. */}
               <span className="texto-opcion">
-                <span>{o.texto}</span>
-                {o.cambia && <span className="cambia">{o.cambia}</span>}
+                <TextoDeOpcion html={p.opcionesHtml?.[i]?.texto} texto={o.texto} />
+                {o.cambia && (
+                  <TextoDeOpcion html={p.opcionesHtml?.[i]?.cambia} texto={o.cambia} clase="cambia" />
+                )}
               </span>
               {o.recomendada && (
                 <span className="senal recomendada">
@@ -547,7 +561,8 @@ export const Pendiente = memo(function Pendiente({
       data-demo={p.estado === 'respondida' ? undefined : /^prueba/i.test(p.tipo) ? 'prueba' : 'pregunta'}
       aria-label={`${p.codigo}: ${p.pregunta}`}
       onClick={(e) => {
-        if (!tocarPlugin(e, ruta)) alTocarEnlace(e, abrirDoc)
+        if (!tocarPlugin(e, ruta))
+          alTocarEnlace(e, abrirDoc, (archivo) => usarEstado.getState().abrirArchivo(ruta, archivo))
       }}
     >
       <div className="cab-q">
