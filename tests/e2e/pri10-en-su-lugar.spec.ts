@@ -210,6 +210,7 @@ test('una decisión: lo de cada opción debajo de ella, y mirar no la elige', as
   // Sola y sin nombre: sin pie, y en grande lleva el de su opción.
   await expect(q2.locator('.nombre-pz')).toHaveCount(0)
   const redonda = opciones.nth(1).locator('img.mini-pz')
+  await redonda.scrollIntoViewIfNeeded()
   await expect.poll(() => redonda.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1280)
   await q2.screenshot({ path: 'test-results/pri10-decision.png' })
   await redonda.click()
