@@ -8,6 +8,7 @@ import {
   type EncargoVisto,
   haceCuanto,
   ordenCorta,
+  type PuestoVisto,
   type RecursoVisto,
   type ResumenEncargos,
   type TurnoEsperado,
@@ -315,10 +316,75 @@ export function estadoDeEncargo(
   return { e: 'espera', porque: e.espera ?? 'Sigue en un momento' }
 }
 
+/** Un renglón de una fila. Con `e`, el encargo que espera ahí; sin él, alguien que solo ocupa su lugar (E-213). */
+export interface RenglonFila {
+  p: PuestoVisto
+  e?: EncargoVisto
+  estado?: EnFila
+}
+
+/** Si espera en esa fila, y no solo ocupa un lugar: un encargo con su IA apagada, o lo que pidió el chat del proyecto. */
+export const esperaAhi = (x: RenglonFila): boolean =>
+  x.e !== undefined || ((x.p.quien === 'chat' || x.p.quien === 'corrida') && !x.p.en)
+
+/** Las filas de los turnos en el orden en que se reparte, sin saltar lugares: con los de otros y lo del chat. */
+function filasDe(a: AhoraEncargos, suyos: readonly { e: EncargoVisto; estado: EnFila }[]) {
+  return RECURSOS.flatMap((r): [RecursoVisto, RenglonFila[]][] => {
+    const faltan = new Map(suyos.filter((x) => x.estado.recurso === r).map((x) => [x.e.id, x]))
+    const renglones = a.filas[r].map((p): RenglonFila => {
+      const x = p.id === undefined ? undefined : faltan.get(p.id)
+      if (x) faltan.delete(x.e.id)
+      return { p, ...x }
+    })
+    // La fila y las marcas llegan por separado: por un momento una puede ir adelante de la otra.
+    for (const x of [...faltan.values()].sort((b, c) => b.estado.lugar - c.estado.lugar))
+      renglones.push({
+        p: { lugar: x.estado.lugar, quien: 'encargo', id: x.e.id, titulo: x.e.titulo, desde: x.e.desde },
+        ...x,
+      })
+    const hasta = renglones.findLastIndex(esperaAhi)
+    return hasta < 0 ? [] : [[r, renglones.slice(0, hasta + 1)]]
+  })
+}
+
+/** Una IA sin encargo abierto (E-213): de un frente abierto a mano, o `cerrado`, la de un encargo que ya terminó. */
+export type AMano = IaEnMarcha<Extract<EstadoIA, { e: 'trabaja' }> | Programa> & { cerrado?: true }
+
+/**
+ * Las encendidas o con un programa suyo que ningún encargo de «Ahora» muestra. Al arrancar un encargo su IA se ve antes
+ * que él: por eso la de una copia de encargo no cuenta mientras su frente tenga uno abierto.
+ */
+export function abiertasAMano(
+  a: AhoraEncargos,
+  ias: readonly IaEnMarcha[],
+  proyecto: string,
+  copias: readonly { carpeta: string; frente: string; deEncargo?: boolean }[],
+): AMano[] {
+  const abiertos = [...a.trabajando, ...a.cola, ...a.necesita.flatMap((n) => n.encargo ?? [])]
+  return delProyecto(ias, proyecto).flatMap((x): AMano[] => {
+    if (!x.enCopia || (x.estado.e !== 'trabaja' && x.estado.e !== 'programa')) return []
+    const copia = copias.find((c) => claveChat(c.carpeta) === claveChat(x.ruta))
+    const suyo = abiertos.some(
+      (e) =>
+        (e.copia !== undefined && claveChat(e.copia) === claveChat(x.ruta)) ||
+        (copia?.deEncargo && e.frente === copia.frente),
+    )
+    if (!copia || suyo) return []
+    return [
+      {
+        ...x,
+        estado: x.estado,
+        frente: copia.frente,
+        ...(copia.deEncargo ? { cerrado: true as const } : {}),
+      },
+    ]
+  })
+}
+
 export interface AhoraRepartido {
   trabajan: EncargoVisto[]
   programas: { e: EncargoVisto; estado: Programa }[]
-  filas: [RecursoVisto, { e: EncargoVisto; estado: EnFila }[]][]
+  filas: [RecursoVisto, RenglonFila[]][]
   frenados: EncargoVisto[]
   /** Empezaron y esperan lugar o uso para seguir. */
   porSeguir: EncargoVisto[]
@@ -345,10 +411,7 @@ export function repartirAhora(a: AhoraEncargos, ias: readonly IaEnMarcha[]): Aho
     else if (estado.e === 'frenado') r.frenados.push(e)
     else r.porSeguir.push(e)
   }
-  r.filas = porRecurso(
-    fila.sort((x, y) => porFila(x.estado, y.estado)),
-    (x) => x.estado.recurso,
-  )
+  r.filas = filasDe(a, fila)
   return r
 }
 

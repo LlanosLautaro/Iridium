@@ -2255,6 +2255,22 @@ export function registrarPuente(s: Servicios): Puente {
       ? encargos?.detenerUno(r, cual)
       : encargos?.queSiga(r, cual))
   })
+  const unEncargo = z.string().max(40)
+  const ordenDeCola = z.discriminatedUnion('que', [
+    z.object({
+      que: z.literal('mover'),
+      id: unEncargo,
+      donde: z.enum(['antes', 'despues']),
+      de: unEncargo,
+    }),
+    z.object({ que: z.literal('empezar'), id: unEncargo, como: z.enum(['ya', 'cola']) }),
+    z.object({ que: z.literal('soltar'), ids: z.array(unEncargo).max(200) }),
+  ])
+  ipcMain.handle(
+    CANALES.conducirEncargos,
+    async (_, ruta: unknown, orden: unknown) =>
+      (await encargos?.conducir(await proyecto(ruta), ordenDeCola.parse(orden))) ?? null,
+  )
   /** Prende o apaga Trabaja por encargos en un proyecto. El avance solo se apaga al prenderlo y vuelve como estaba. */
   const avisarPorEncargos = (cf: Config) => {
     const { porEncargos, encargosEnEspera } = preferenciasDe(cf)
@@ -3017,7 +3033,11 @@ export function registrarPuente(s: Servicios): Puente {
         if (salio) encargos?.cerrando()
         return salio
       },
-      alCambiar: (v) => enviar(CANALES.entradaCambio, v),
+      alCambiar: (v) => {
+        enviar(CANALES.entradaCambio, v)
+        // «Ahora» dice que detiene la cola y qué le falta (E-213).
+        void avisarEncargos().catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`))
+      },
       alSoltar: () => {
         encargos?.seguir()
         void avance.mirar()

@@ -80,7 +80,7 @@
 - [x] Que un script nombrado en una pregunta tenga siempre su botón, y que el control avise cuando no se reconoce (T-400, chico, sola)
 - [x] Diseñar la colección de piezas y la pregunta con todo a mano, con maquetas y el modelo 3D medido (T-401, D-457, grande, sola)
   - [ ] Aprobar las maquetas y la primera colección (Q-596)
-- [ ] Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script también en el chat y en el celular (T-401, PR-I10, mediano, Q-596)
+- [ ] Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script también en el chat y en el celular; y que solo salga lo que la IA pone a propósito (T-401, T-483, PR-I10, grande, sola)
 - [ ] Sonido y video, en la tarjeta y en grande (T-401, PR-I11, mediano, depende; cuando esté PR-I10)
 - [ ] Comparar: en columnas, todas juntas y elegir desde el visor (T-401, PR-I12, mediano, depende; cuando esté PR-I11)
 - [ ] La página aislada de una pieza, con los intentos de salir que faltan probar (T-401, PR-I13, mediano, Q-596)

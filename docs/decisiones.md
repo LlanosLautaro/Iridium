@@ -402,6 +402,7 @@
 | D-487 | 2027-01-01 | En paralelo | T-463 | Lo estancado despierta al Director, la tercera corrida con error lo espera 10 minutos y su corrida usa una foto de git | vigente |
 | D-489 | 2027-01-01 | Frentes | T-474 | Una medida recibe la carpeta y el motor recién cuando puede arrancar, y a su turno nadie empieza otra orden | vigente |
 | D-490 | 2027-01-01 | Abrir | AB-I4 | «Quiero probar» se construye como en las maquetas, tras otra mirada del evaluador | vigente |
+| D-491 | 2027-01-02 | Preguntas | PR-I10 | Un pendiente muestra solo lo que la IA pone a propósito, en una lista por casilla, por opción y arriba | vigente |
 
 ---
 
@@ -5815,7 +5816,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-10
 - **Ámbito:** Preguntas
 - **Hito o paso:** 10
-- **Estado:** vigente
+- **Estado:** reemplazada en parte por D-491 (qué se muestra lo elige la IA)
 
 **Contexto:** Q-468: cómo escribe la IA lo que una pregunta quiere mostrar a la vista (maquetas, diagramas, dibujos y sitios citados). T-222, idea del usuario en R-170; propuesta en `modulos/orden/propuesta-lo-que-cita.md` y la maqueta Diseño › Preguntas › «Una pregunta con lo que cita a la vista».
 
@@ -7561,7 +7562,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-26
 - **Ámbito:** Preguntas
 - **Hito o paso:** 10
-- **Estado:** vigente
+- **Estado:** reemplazada en parte por D-491 (qué se muestra lo elige la IA)
 
 **Contexto:** En R-228 y R-234 una pregunta te mandaba a mirar capturas y solo se leía su ruta. La tarjeta mostraba maquetas, dibujos y sitios, pero no una imagen cualquiera del proyecto. Pediste estandarizar las referencias.
 
@@ -8453,7 +8454,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-31
 - **Ámbito:** Preguntas
 - **Hito o paso:** PR-I10
-- **Estado:** vigente
+- **Estado:** vigente (ajustada por D-491: con formato nuevo)
 
 **Contexto:** T-401 y D-457 pidieron que cada pregunta traiga a mano lo que nombra. Q-596 mostró las maquetas con modelo 3D, video, sonido y comparar.
 
@@ -8794,3 +8795,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Cubre los cuatro puntos del pedido y cada paso ya sirve solo; lo que sumó evita abrir la sección Scripts para saber si es buen momento.
 
 **Consecuencias:** Primero se repasan las reglas y las maquetas con lo que sumó, y las mira otra IA; después se construye AB-I4, y los demás pasos de a uno. AB-I8 va después de PR-I10, que cambia la misma tarjeta.
+
+## D-491 — Un pendiente muestra solo lo que la IA pone a propósito, en una lista por casilla, por opción y arriba
+
+- **Fecha:** 2027-01-02
+- **Ámbito:** Preguntas
+- **Hito o paso:** PR-I10
+- **Estado:** vigente
+
+**Contexto:** Q-609 (T-483): Iridium reconocía en el texto lo que la IA nombraba y decidía mostrarlo. En las últimas 100 preguntas, 72 de las 76 cosas mostradas salieron de algo que la IA escribió, sin saberse si quería mostrarlo, y las 4 que dedujo Iridium estaban mal. Lo medido, en `ideas/T-483.md`.
+
+**Opciones consideradas:**
+1. Solo lo que la IA pone a propósito (elegida): cada cosa sale en su lugar y con su nombre, pero es un formato más
+2. La ruta escrita alcanza, sin dibujos deducidos: sin formato nuevo, pero lo nombrado de paso también aparece
+3. Como está, con el error de la tecla F8 arreglado
+
+**Decisión:** El usuario eligió la opción A. La IA dice qué se muestra en cada casilla, en cada opción y arriba, con el nombre de cada cosa. Lo que solo nombra en el texto queda como enlace. Si nombra algo que se mira y no lo muestra, el control se lo avisa a ella. El tamaño, las columnas y el visor siguen siendo de Iridium.
+
+**Motivo:** En el pendiente sale lo que la IA eligió, y deja de aparecer lo que Iridium adivina mal.
+
+**Consecuencias:** Reemplaza a D-332 y a D-424 en cómo se elige lo que se muestra, y a D-471 en que la primera colección no llevaba formato nuevo; las maquetas de Q-596 siguen iguales. Se construye en PR-I10 (E-183): el formato, el lector, el control, `anotar_pregunta`, la Bandeja y el celular cambian juntos (D-086), con su novedad. Las preguntas ya abiertas se ven como antes hasta que se contesten.

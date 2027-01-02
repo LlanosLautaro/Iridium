@@ -2428,8 +2428,9 @@ Solo gira la IA encendida. Un programa corriendo, el que está en la fila y el q
 Hecho el 2027-01-01 (E-190): lo único que gira es una IA encendida, en las pestañas, las tarjetas, Frentes, el chat y el celular. El robot cuenta y lista solo esas; los programas y la fila van al lado, en gris. Los de la fila van juntos en el botón «En la fila 3», cada uno con su lugar. Informe: `evidencia/T-440.md`.
 
 ## T-441 — La cola del Director: tope, orden y condiciones
-Estado: en curso · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
-El Director empieza un encargo ya o lo deja en la cola, la ordena y le pone condiciones; Iridium no abre otro mientras haya varios a medias en la fila. Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige. Hecho el 2027-01-01 (E-189, D-485) sin la pantalla: falta ordenar la fila y «Empezar ya» desde Frentes › Ahora, después de T-440.
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+El Director empieza un encargo ya o lo deja en la cola, la ordena y le pone condiciones; Iridium no abre otro mientras haya varios a medias en la fila. Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige.
+Hecho el 2027-01-01 (D-485): la IA del proyecto dirige la cola, y tú también desde Frentes › Ahora. Ahí ves cada fila en el orden en que les toca, cambias el lugar de uno, lo empiezas ya y sueltas lo que esté detenido. Informes: `evidencia/T-441.md` y `evidencia/E-213.md`.
 
 ## T-442 — Las pruebas que fallan solas
 Estado: hecho · Frente: Orden · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
@@ -2528,18 +2529,18 @@ Hecho el 2027-01-01: la prueba pasa de nuevo, 10 de 10. Iridium andaba bien: en 
 E-189 vio el 2027-01-01 que «si Iridium se cierra a la mitad de un turno, al volver la conversación no es usada afuera» (`tests/app-conversacion.test.ts`, de T-184) falla siempre, también en `dev` sin sus cambios. E-188 la había arreglado el 2026-12-31 (T-442) y después entraron los cambios de memoria de E-193 (T-455) en el mismo código. Falta saber si se rompió la prueba o lo que mira.
 
 ## T-466 — Ver lo escrito si la PC ganó
-Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-338
+Estado: pendiente · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-338
 Evaluada el 2027-01-01: chico, del frente Android, y puede ir sola. Falta que la pregunta abierta diga que ya se respondió en la PC y que la fila de la Bandeja se abra con lo escrito; el título que asoma se arregla en el mismo paso. Se comprueba en el Android emulado.
 Recomendación: aprobar — hoy no se pierde lo que escribiste, pero nada te dice que sigue ahí y parece perdido.
 Encontrado al comprobar T-338. En el celular, si mientras escribes una respuesta la pregunta queda contestada en la PC, la pantalla no lo dice. Al tocar Enviar no se pisa nada y la Bandeja avisa «Ya la contestaste en la PC: quedó lo de la PC», pero esa fila no se puede tocar: lo que escribiste vuelve a verse recién después de «Descartar», y nada lo cuenta. Propuesta: que la pregunta abierta diga que ya está respondida y que esa fila se abra con lo escrito. De paso, con la Bandeja desplazada asoma un pedacito de su título sobre el encabezado (también en la 0.27.0).
 
 ## T-467 — Las medidas, sin pruebas ajenas al lado
-Estado: nueva · Idea: IA · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-194
+Estado: pendiente · Idea: IA · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-194
 Evaluada el 2027-01-01: chico, del frente Frentes, y puede ir sola. Conviene la primera opción: que el resultado de la medida diga cuánto tiempo hubo otras pruebas al lado. Frenar a quien corre por fuera no se puede asegurar.
 Recomendación: aprobar — sin ese dato se puede decidir con una medida que salió lenta por otra cosa.
 Una medida pedida con `sola: true` solo frena lo que pasa por `correr`. Si otra IA corre pruebas o arma la app por su cuenta, la medida sale más lenta y nadie se entera. En las medidas de T-443 pasó el 26 % y el 8 % del tiempo de dos corridas. Opciones: que Iridium avise en el resultado cuánto tiempo hubo algo por fuera, o que se lo diga a quien lo corre.
 ## T-468 — Las marcas de espera en los Frentes del celular
-Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-440
+Estado: pendiente · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-440
 Evaluada el 2027-01-01: chico, del frente Android, y puede ir sola. La PC ya sabe cómo está cada uno; falta pasárselo al celular y mostrar la misma marca.
 Recomendación: aprobar — desde el celular verías de un vistazo si un frente espera su turno o está quieto de verdad.
 En los Frentes del celular, el que trabaja lleva su ruedita, pero el que corre un programa y el que está en la fila no llevan ninguna marca. En la PC sí, desde T-440. Lo vio el evaluador (`evidencia/T-440.md`).
@@ -2589,7 +2590,7 @@ Una orden de `correr` con `sola: true` recibió la carpeta y el motor, pero no p
 Qué tendría que cambiar: que una orden que mide sola reciba la carpeta y el motor recién cuando puede arrancar. Mientras espera a que no corra nada, los demás usan el motor. Para que no quede relegada siempre, cuando le toca por orden no se empiezan otras órdenes pesadas, y arranca apenas termina lo que ya corre.
 
 ## T-475 — Que una sección no falle si Iridium está ocupado
-Estado: nueva · Idea: pedido · Fecha: 2027-01-01
+Estado: pendiente · Idea: pedido · Fecha: 2027-01-01
 Varias secciones de plugins fallan a veces con «no terminó de cargar en 5 s» o «No respondió en 5 s». Del 26/12 al 1/1 el registro lo anota en cuatro plugins distintos, también en livianos. Los 5 segundos parecen contar también lo que tarda Iridium en entregarles los archivos: el proceso principal es el que los lee y los entrega, y el que lleva el reloj.
 
 Medido en un Iridium escondido, con un plugin que trae un archivo de 764 KB: con el procesador al 100 % queda listo en menos de 1,3 s, siempre. Con el proceso principal trabado de a 600 ms tarda de 2,5 a 3,2 s, y una de cinco veces falló con ese mismo mensaje. No está demostrado que sea la causa de las fallas reales, pero el 27/12, unos 20 segundos antes de una, leer la lista de proyectos tardó 8,9 s; y el 1/1, 10 segundos antes de otra, el registro avisó memoria alta (1100 MB).
@@ -2597,7 +2598,7 @@ Medido en un Iridium escondido, con un plugin que trae un archivo de 764 KB: con
 Qué tendría que cambiar: que el reloj de la carga no cuente el tiempo en que Iridium mismo estuvo trabado, o que reintente solo una vez antes de mostrar la falla y de contarla para apagar el plugin. Y que el registro anote cuánto estuvo trabado el proceso principal cuando un plugin falla por tiempo, para confirmar la causa.
 
 ## T-476 — Soltar la carpeta contesta aunque tarde
-Estado: nueva · Idea: pedido · Fecha: 2027-01-01
+Estado: pendiente · Idea: pedido · Fecha: 2027-01-01
 El 2027-01-01, un encargo que había entregado una carpeta de unos 14 mil archivos pidió soltar la carpeta del proyecto y la herramienta agotó su tiempo sin contestar, cinco veces. Mientras tanto seguía trabajando: un par de minutos después la carpeta ya estaba suelta. Sin respuesta, la IA no sabe si la soltó y vuelve a pedirlo. Tendría que contestar enseguida «se está soltando, termina tu respuesta» y avisar al terminar, como ya hace al pedirla.
 
 ## T-477 — No nombrar otros proyectos en documentación compartida
@@ -2616,12 +2617,17 @@ Compartir desde otra app es más rápido que anotar a mano, pero no se entiende 
 Estado: pendiente · Fecha: 2027-01-01 · Origen: E-192 · Tamaño: chico, sola
 El 2027-01-01, en E-192, la prueba de `tests/e2e/i6-uso.spec.ts` «un proyecto que no está a la vista avisa cuando termina» (H-13) se colgó una vez al correr con otras, sin que fallara ninguna comprobación. Repetida tres veces, pasó. No se encontró la causa. Puede ir en el mismo encargo que T-471.
 
+## T-482 — El otro proyecto pierde un lugar al ordenar
+Estado: pendiente · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-484
+Visto en E-213. Al pasar primero un encargo, el reparto le da el lugar del que estaba antes; cuando ese recibe su turno, los demás se vuelven a acomodar por hora de llegada. Así, en la fila del motor uno de otro proyecto puede quedar un lugar más atrás, y lo mismo la corrida que pidió el chat. D-484 dice que ordenar no le quita el lugar a otro proyecto. La pantalla y `frentes_ver` ya muestran el orden en que de verdad les toca; falta que el reparto respete el lugar. Está en `pedidos` y `conPrioridad`, de `core/encargos.ts`.
 ## T-481 — El gesto Atrás que a veces no vuelve
 Estado: pendiente · Frente: Android · Fecha: 2027-01-01 · Origen: E-155
 En el teléfono emulado, el primer gesto Atrás después de emparejar no volvió a la lista dos veces el 2027-01-01 (12:22 y 16:35). A las 16:35 Android aceptó el gesto y la app siguió en el proyecto. Después, 88 gestos seguidos anduvieron. Falta saber si el gesto llegó a la app (`handleOnBackPressed`) o se perdió en el emulador: si llegó, también puede pasar en el celular del usuario. Lo medido, en `modulos/android/estado.md` › Log de iteraciones.
 
-## T-483 — qué tanto control tiene ahora mismo la IA sobre lo que sale en un pendiente? qué partes son de iridium tratando de deducir el output de la IA y qué porcentaje es de que la IA deliberadamente anote las cosa que quiere mandar para el pendiente? porque ahora nos inclinaríamos totalmente para lo segundo creo yo
-Estado: nueva · Idea: usuario · Fecha: 2027-01-01
+## T-483 — La IA decide qué muestra un pendiente
+Estado: en curso · Idea: usuario · Frente: Preguntas · Fecha: 2027-01-01
+Evaluada el 2027-01-02: mediano, del frente Preguntas, y conviene hacerlo dentro de PR-I10 (E-183), que ya empezó por lo que no depende de esto. Cambia D-332 y D-424, por eso la forma se elige en Q-609. Lo medido y las reglas de hoy, en su nota.
+Recomendación: aprobar — en el pendiente sale lo que la IA eligió, en su lugar y con su nombre, y deja de aparecer lo que Iridium adivina mal.
 
 ## T-484 — Frenar tras una nota no pliega los comandos
 Estado: pendiente · Frente: Paridad · Fecha: 2027-01-01 · Origen: T-350
@@ -2630,3 +2636,7 @@ Visto el 2027-01-01 en E-155: en la PC, si frenas a la IA justo después de una 
 ## T-485 — El color de acento, también en el celular
 Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-350
 El acento que eliges en Ajustes de la PC no llega al celular, que siempre usa el celeste de fábrica. Visto el 2027-01-01 al comparar los dos chats.
+
+## T-486 — Una carpeta temporal para cada frente
+Estado: pendiente · Frente: Frentes · Fecha: 2027-01-02 · Origen: E-213
+Visto en E-213 el 2027-01-01: dos IA usaron los mismos nombres de archivo en la carpeta temporal y un guion de un frente corrió en la copia de otro; se deshizo sin que quedara nada. Que cada copia abra su IA con una carpeta temporal propia. Además, el 2027-01-02 un cierre anormal dejó viva unos 10 minutos la prueba que un evaluador había lanzado directo desde su consola, al lado de una medida de otro proyecto: al reabrir, cerrar lo que quedó huérfano en las copias.

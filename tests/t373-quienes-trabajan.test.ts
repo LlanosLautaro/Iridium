@@ -190,6 +190,7 @@ describe('los bloques de Ahora', () => {
         encargo('E-6', 'C:\\c\\f', { espera: 'Espera lugar' }),
         encargo('E-7', 'C:\\c\\g', { frenado: true, espera: 'La papelera está llena' }),
       ],
+      filas: { pruebas: [], motor: [], carpeta: [] },
     } as unknown as AhoraEncargos
     const ias = iasEnMarcha(
       [ficha(ARMAS, { deProyecto: ALFA })],
@@ -197,7 +198,7 @@ describe('los bloques de Ahora', () => {
       [turno('C:\\c\\c', 'c', 2), turno('C:\\c\\d', 'd', 1)],
     )
     const r = repartirAhora(a, ias)
-    const ids = (xs: { e: EncargoVisto }[]) => xs.map((x) => x.e.id)
+    const ids = (xs: { e?: EncargoVisto }[]) => xs.map((x) => x.e?.id)
     expect(r.trabajan.map((e) => e.id)).toEqual(['E-1'])
     expect(ids(r.programas)).toEqual(['E-2'])
     expect(r.filas.map(([que, xs]) => [que, ids(xs)])).toEqual([['pruebas', ['E-4', 'E-3']]])

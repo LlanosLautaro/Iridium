@@ -108,7 +108,7 @@ function decide(pide, e) {
   const pedido = e.turno === 'espera' && (e.toma === 'pc' || pide === 'motor')
   const tuya = e.turno === 'mio' && e.toma === 'pc'
   const teToca = n == null ? 'Te toca cuando termine' : `Te toca en ${unos(n)}`
-  const botones = { igual: true, avisame: !pedido && !tuya }
+  const botones = { igual: true, pideAviso: !pedido && !tuya }
   if (pide === null) return { ic: 'info', fuerte: 'No dice qué necesita', resto: `. ${mayus(cs.map((c) => c.ahora).join(' y '))}: ${pedido ? teToca[0].toLowerCase() + teToca.slice(1) : n == null ? 'no se sabe cuánto falta' : `faltan ${unos(n)}`}`, corta: 'No dice qué necesita', ...botones }
   const frena = cs.filter((c) => c.tipo === 'motor' && !c.arruinada)
   const lentas = cs.filter((c) => !frena.includes(c)).map((c) => (c.arruinada ? `sigue ${c.corto}, que ya se va a repetir` : c.ahora)).join('; también ')
@@ -183,7 +183,7 @@ const boton = ([t, va, clase = 'sin-fondo']) => `<button type="button" class="bo
 /** Un script citado: aquí no se abre, pero se sabe si es buen momento y se puede pedir el aviso. */
 const citado = (i) => {
   const d = momento(i)
-  return `<div class="en-la-pc">${icono('scripts')}<div>${SCRIPTS[i].n}${renglon(d.clase, d.ic, `<b>${d.fuerte}</b>${d.resto}`)}<span>Esto se hace en la PC</span>${d.avisame ? boton(['Avísame cuando se pueda', `espera${SCRIPTS[i].pide === 'motor' ? 'motor' : 'ndo'}-${clave}`, 'secundario chico']) : ''}</div></div>`
+  return `<div class="en-la-pc">${icono('scripts')}<div>${SCRIPTS[i].n}${renglon(d.clase, d.ic, `<b>${d.fuerte}</b>${d.resto}`)}<span>Esto se hace en la PC</span>${d.pideAviso ? boton(['Avísame cuando se pueda', `espera${SCRIPTS[i].pide === 'motor' ? 'motor' : 'ndo'}-${clave}`, 'secundario chico']) : ''}</div></div>`
 }
 const abajo = (cual) => `<nav class="abajo-cel">${[['grilla', 'Proyectos'], ['bandeja', 'Bandeja'], ['ideas', 'Ideas']].map(([ic, n]) => `<a href="#"${n === cual ? ' class="elegida"' : ''}>${icono(ic)}${n}${n === 'Bandeja' ? '<span class="cuenta frena">2</span>' : ''}</a>`).join('')}</nav>`
 const celular = (que, cuerpo) => `<figure class="estado-cel"><div class="celular"><div class="sistema" aria-hidden="true"></div>${cuerpo}</div><figcaption>${que}</figcaption></figure>`

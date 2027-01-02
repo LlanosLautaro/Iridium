@@ -2,24 +2,29 @@
 // `hilos`, `hilos-te-necesita`, `hilos-frenado` y `hilos-hilo`): qué te necesita, qué trabaja, qué espera y por qué, quién
 // tiene los turnos y lo que terminó hoy; el encargo de cada frente; y Frenar todo. Qué va en cada lista lo dice
 // `main/core/ahora.ts`.
-import { type ReactNode, useCallback, useState, useSyncExternalStore } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   type AhoraEncargos,
+  type DetenidaVista,
   type EncargoVisto,
   haceCuanto,
   type NecesitaVisto,
   type OcupaMasVisto,
+  type OrdenDeCola,
   ordenCorta,
+  type RecursoVisto,
   type VezBorrada,
 } from '../../../compartido/encargos-vista'
 import {
+  type AMano,
   detalleDePrograma,
   dicho,
-  type EnFila,
   type EstadoIA,
+  esperaAhi,
   estadoDeEncargo,
   nombreDeFila,
   type Programa,
+  type RenglonFila,
   repartirAhora,
 } from '../../../compartido/estado-ia'
 import { tamanoLegible } from '../../../compartido/tamanos'
@@ -168,10 +173,89 @@ function Avance({ p }: { p: Programa }) {
 }
 
 const QUE_PIDIO = { pruebas: 'las pruebas', motor: 'el motor', carpeta: 'la carpeta' } as const
+const enMinuscula = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 /** Cuándo pidió su turno; y lo que la frena, si no es solo que otro lo tiene. */
-const pidio = (e: EncargoVisto, estado: EnFila) =>
-  `${estado.cerrado ? 'terminado, falta juntarlo: ' : ''}pidió ${QUE_PIDIO[estado.recurso]} a las ${hora(e.desde)}` +
-  (estado.porque ? ` · ${estado.porque.charAt(0).toLowerCase()}${estado.porque.slice(1)}` : '')
+function pidio(r: RecursoVisto, { p, estado }: RenglonFila): string {
+  const porque = p.porque ?? estado?.porque
+  return (
+    `${estado?.cerrado ? 'terminado, falta juntarlo: ' : ''}pidió ${QUE_PIDIO[r]} a las ${hora(p.desde)}` +
+    (porque ? ` · ${enMinuscula(porque)}` : '')
+  )
+}
+
+/** Cambia la cola con las reglas del Director (E-213); `quedo`, lo que se le dice a quien no ve la pantalla. */
+type Conducir = (orden: OrdenDeCola, quedo: string) => void
+
+/** Entre quiénes de su lista se puede mover un encargo: sin uno, ya está en esa punta. */
+interface Vecinos {
+  antes?: EncargoVisto | undefined
+  despues?: EncargoVisto | undefined
+}
+function vecinosDe(lista: readonly (EncargoVisto | undefined)[], e: EncargoVisto): Vecinos | undefined {
+  if (!e.ordena) return undefined
+  const suya = lista.filter((x) => x?.ordena === e.ordena)
+  const i = suya.indexOf(e)
+  return suya.length > 1 ? { antes: suya[i - 1], despues: suya[i + 1] } : undefined
+}
+
+/** Pasar antes o después. En la punta el botón queda, apagado: si se fuera, el teclado perdería dónde estaba. */
+function Mover({ e, entre, conducir }: { e: EncargoVisto; entre: Vecinos; conducir: Conducir }) {
+  return (['antes', 'despues'] as const).map((donde) => {
+    const de = entre[donde]
+    const dice = donde === 'antes' ? 'antes' : 'después'
+    return (
+      <button
+        key={donde}
+        type="button"
+        className={`boton solo-icono chico pasar-${donde}${de ? '' : ' apagado'}`}
+        title={`Pasar ${dice}`}
+        aria-label={`Pasar ${dice} «${e.titulo}»`}
+        aria-disabled={!de}
+        onClick={() =>
+          de &&
+          conducir(
+            { que: 'mover', id: e.id, donde, de: de.id },
+            `«${e.titulo}» quedó ${dice} de «${de.titulo}»`,
+          )
+        }
+      >
+        <Icono nombre="flecha" />
+      </button>
+    )
+  })
+}
+
+/** Empezarlo a la fuerza o devolverlo a la cola, para uno que no empezó. */
+function ComoEmpieza({ e, conducir }: { e: EncargoVisto; conducir: Conducir }) {
+  return (
+    <>
+      {e.arranque !== 'ya' && (
+        <button
+          type="button"
+          className="boton sin-fondo chico"
+          title="No espera al tope, al orden ni a sus condiciones"
+          aria-label={`Empezar ya «${e.titulo}»`}
+          onClick={() => conducir({ que: 'empezar', id: e.id, como: 'ya' }, '')}
+        >
+          Empezar ya
+        </button>
+      )}
+      {e.arranque && (
+        <button
+          type="button"
+          className="boton sin-fondo chico"
+          title="Empieza solo, cuando le toque"
+          aria-label={`Pasar a la cola «${e.titulo}»`}
+          onClick={() =>
+            conducir({ que: 'empezar', id: e.id, como: 'cola' }, `«${e.titulo}» empieza cuando le toque`)
+          }
+        >
+          Pasar a la cola
+        </button>
+      )}
+    </>
+  )
+}
 
 function FilaEncargo({
   ruta,
@@ -181,6 +265,8 @@ function FilaEncargo({
   orden,
   detalle = e.detalle,
   detener = false,
+  entre,
+  conducir,
   children,
 }: {
   ruta: string
@@ -192,9 +278,15 @@ function FilaEncargo({
   orden?: number
   detalle?: string
   detener?: boolean
+  entre?: Vecinos | undefined
+  conducir: Conducir
   children?: ReactNode
 }) {
   const citar = useCitar(ruta)
+  // Lo que se viene a hacer está siempre a la vista; lo demás, al pasar el mouse o con el foco.
+  const empieza = !estado && !e.empezo
+  // Encendida o con su programa: lo que hace no dice que está detenida. Los demás ya lo llevan en su detalle.
+  const ademas = e.detenido && (estado?.e === 'trabaja' || estado?.e === 'programa') ? e.detenido.por : null
   return (
     <div className="fila con-detalle fila-encargo">
       {orden === undefined && estado ? (
@@ -206,10 +298,12 @@ function FilaEncargo({
         <span className="titulo-fila">{e.titulo}</span>
         <span className="detalle" title={e.programa ?? e.espera}>
           <DeFrente carpeta={e.frente} f={f} /> · {detalle}
+          {ademas && ` · termina esto y espera, lo detuvo la IA del proyecto: ${ademas}`}
         </span>
         {children}
       </span>
       <span className="acciones">
+        {entre && <Mover e={e} entre={entre} conducir={conducir} />}
         <button
           type="button"
           className="boton solo-icono chico"
@@ -221,9 +315,117 @@ function FilaEncargo({
         </button>
         {detener && <BotonDetener ruta={ruta} e={e} />}
       </span>
+      {(empieza || e.detenido) && (
+        <span className="acciones siempre">
+          {empieza && <ComoEmpieza e={e} conducir={conducir} />}
+          {e.detenido && (
+            <button
+              type="button"
+              className="boton sin-fondo chico"
+              aria-label={`Soltar «${e.titulo}»`}
+              onClick={() => conducir({ que: 'soltar', ids: [e.id] }, `«${e.titulo}» ya no está detenido`)}
+            >
+              Soltar
+            </button>
+          )}
+        </span>
+      )}
       <span className="meta" title={`Desde las ${hora(e.desde)}`}>
         {haceCuanto(e.desde, Date.now())}
       </span>
+    </div>
+  )
+}
+
+/** Alguien que está en la fila y no es un encargo que espera ahí: por él la lista no salta un lugar (E-213). */
+function FilaDeOtro({ r, x, a }: { r: RecursoVisto; x: RenglonFila; a: AhoraEncargos }) {
+  const { p } = x
+  const cual = p.orden ? `: ${ordenCorta(p.orden)}` : ''
+  const sigue = a.trabajando.some((e) => e.id === p.id)
+  const [titulo, detalle] =
+    p.quien === 'otro'
+      ? ['Un frente de otro proyecto', `pidió ${QUE_PIDIO[r]} a las ${hora(p.desde)}`]
+      : [
+          p.quien === 'encargo'
+            ? p.titulo
+            : p.quien === 'corrida'
+              ? 'Unas pruebas que pidió la IA del proyecto'
+              : p.quien === 'completa'
+                ? 'Las pruebas completas, que corre Iridium sola'
+                : 'La IA del proyecto',
+          p.en
+            ? `también espera ${QUE_PIDIO[p.en]}, y está en esa fila`
+            : `${pidio(r, x)}${cual}${p.quien === 'encargo' && sigue ? ' · su IA todavía trabaja' : ''}`,
+        ]
+  return (
+    <div className={`fila con-detalle fila-encargo${esperaAhi(x) ? '' : ' de-paso'}`}>
+      <span className="orden">{p.lugar}</span>
+      <span className="principal-fila">
+        <span className="titulo-fila">{titulo}</span>
+        <span className="detalle" title={p.orden}>
+          {detalle}
+        </span>
+      </span>
+      <span className="meta">{haceCuanto(p.desde, Date.now())}</span>
+    </div>
+  )
+}
+
+/** Una IA de un frente abierto a mano, sin encargo: trabaja o corre algo suyo, y se va al apagarse. */
+function FilaAMano({ x, f, minuto }: { x: AMano; f: Frentes; minuto: number }) {
+  return (
+    <div className="fila con-detalle fila-encargo">
+      <Icono nombre={ICONO_ESTADO[x.estado.e]} gira={x.estado.e === 'trabaja'} />
+      <span className="principal-fila">
+        <span className="titulo-fila">
+          {x.frente ? <DeFrente carpeta={x.frente} f={f} /> : 'Una copia en paralelo'}
+        </span>
+        <span className="detalle">
+          {x.cerrado ? 'su encargo ya terminó; su IA sigue encendida' : 'abierto a mano, sin encargo'}
+          {x.estado.e === 'programa' && ` · ${enMinuscula(detalleDePrograma(x.estado, minuto))}`}
+        </span>
+        {x.estado.e === 'programa' && <Avance p={x.estado} />}
+      </span>
+    </div>
+  )
+}
+
+/** La cola detenida por la IA del proyecto o por una versión que está por entrar (T-441): por qué, y soltarla. */
+function Detenida({ x, conducir }: { x: DetenidaVista; conducir: Conducir }) {
+  const hace = haceCuanto(x.desde, Date.now()).replace('recién', 'un momento')
+  const deVersion = x.quien === 'version'
+  return (
+    <div className="recuadro cola-detenida">
+      <Icono nombre="pausa" />
+      <div className="cuerpo-recuadro">
+        <strong>
+          {deVersion
+            ? `La cola está detenida hace ${hace}: entra una versión nueva de Iridium`
+            : `La IA del proyecto detuvo la cola hace ${hace}`}
+        </strong>
+        <span>
+          {x.por.replace(/\.$/, '')}.{' '}
+          {x.faltan.length > 0
+            ? `Falta que termine: ${x.faltan.join('; ')}.`
+            : deVersion
+              ? 'Ya no falta nada.'
+              : 'Ya no corre nada.'}
+        </span>
+        <span>
+          {deVersion
+            ? 'Vale para todos los proyectos, y después sigue sola. Si la sueltas, la versión queda para más tarde.'
+            : 'Ningún encargo empieza ni recibe un turno hasta que se suelte, y todos conservan su lugar. Las pruebas que pida la IA del proyecto sí corren.'}
+        </span>
+        <div className="acciones-recuadro">
+          <button
+            type="button"
+            className="boton secundario chico"
+            onClick={() => conducir({ que: 'soltar', ids: [] }, 'La cola sigue')}
+          >
+            Soltar la cola
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
@@ -390,13 +592,84 @@ function Papelera({ veces, ocupa }: { veces: VezBorrada[]; ocupa: OcupaMasVisto 
   )
 }
 
-export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: Frentes }) {
+export function VistaAhora({
+  ruta,
+  a,
+  f,
+  aMano,
+}: {
+  ruta: string
+  a: AhoraEncargos
+  f: Frentes
+  aMano: readonly AMano[]
+}) {
   const [verHechos, setVerHechos] = useState(false)
+  const [quedo, setQuedo] = useState('')
+  const [error, setError] = useState('')
+  // De a uno: cada cambio se dice respecto de lo que se ve, y dos toques seguidos hablarían de la lista de antes. Sigue
+  // al llegar la lista nueva; si nada cambió, al ratito.
+  const yendo = useRef<AhoraEncargos | null>(null)
+  useEffect(() => {
+    if (yendo.current !== a) yendo.current = null
+  }, [a])
   const r = repartirAhora(a, useIas())
   const minuto = useMinutos()
-  const nada = a.trabajando.length + a.cola.length + a.necesita.length === 0
+  const conducir: Conducir = (orden, alQuedar) => {
+    if (yendo.current) return
+    yendo.current = a
+    setError('')
+    void window.iridium
+      .conducirEncargos(ruta, orden)
+      .then((falta) => {
+        setError(falta ?? '')
+        setQuedo(falta ? '' : alQuedar)
+      })
+      .catch(() => setError('No se pudo cambiar la cola.'))
+      .finally(() => {
+        lectura.releer(ruta)
+        setTimeout(() => {
+          if (yendo.current === a) yendo.current = null
+        }, 1000)
+      })
+  }
+  const manoTrabajan = aMano.filter((x) => x.estado.e === 'trabaja')
+  const manoPrograma = aMano.filter((x) => x.estado.e === 'programa')
+  const sueltos = [...a.trabajando, ...a.cola].filter((e) => e.detenido)
+  const nada = a.trabajando.length + a.cola.length + a.necesita.length + aMano.length + r.filas.length === 0
   return (
     <section className="frente-mapa" aria-label="Ahora">
+      <span className="solo-lector" role="status">
+        {quedo}
+      </span>
+      {(a.detenida ?? []).map((x) => (
+        <Detenida key={x.quien} x={x} conducir={conducir} />
+      ))}
+      {sueltos.length > 1 && (
+        <div className="recuadro cola-detenida">
+          <Icono nombre="pausa" />
+          <div className="cuerpo-recuadro">
+            <strong>La IA del proyecto detuvo {sueltos.length} encargos</strong>
+            <span>Cada uno dice por qué. Los demás siguen.</span>
+            <div className="acciones-recuadro">
+              <button
+                type="button"
+                className="boton secundario chico"
+                onClick={() =>
+                  conducir({ que: 'soltar', ids: sueltos.map((e) => e.id) }, 'Ya no están detenidos')
+                }
+              >
+                Soltarlos
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {error && (
+        <div className="recuadro error" role="alert">
+          <Icono nombre="error" />
+          <div className="cuerpo-recuadro">{error}</div>
+        </div>
+      )}
       {a.necesita.length > 0 && (
         <Bloque titulo="Te necesita" cuenta={<span className="cuenta frena">{a.necesita.length}</span>}>
           <div className="filas con-lineas">
@@ -413,17 +686,34 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
             : 'No hay nada trabajando ni en cola. Cuéntale a la IA qué quieres y ella lo reparte.'}
         </p>
       )}
-      {r.trabajan.length > 0 && (
-        <Bloque titulo="Trabajando" cuenta={<span className="cuenta">{r.trabajan.length}</span>}>
+      {r.trabajan.length + manoTrabajan.length > 0 && (
+        <Bloque
+          titulo="Trabajando"
+          cuenta={<span className="cuenta">{r.trabajan.length + manoTrabajan.length}</span>}
+        >
           <div className="filas">
             {r.trabajan.map((e) => (
-              <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} estado={{ e: 'trabaja' }} detener />
+              <FilaEncargo
+                key={e.id}
+                ruta={ruta}
+                e={e}
+                f={f}
+                estado={{ e: 'trabaja' }}
+                conducir={conducir}
+                detener
+              />
+            ))}
+            {manoTrabajan.map((x) => (
+              <FilaAMano key={x.ruta} x={x} f={f} minuto={minuto} />
             ))}
           </div>
         </Bloque>
       )}
-      {r.programas.length > 0 && (
-        <Bloque titulo="Corre un programa" cuenta={<span className="cuenta">{r.programas.length}</span>}>
+      {r.programas.length + manoPrograma.length > 0 && (
+        <Bloque
+          titulo="Corre un programa"
+          cuenta={<span className="cuenta">{r.programas.length + manoPrograma.length}</span>}
+        >
           <div className="filas">
             {r.programas.map(({ e, estado }) => (
               <FilaEncargo
@@ -433,10 +723,14 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
                 f={f}
                 estado={estado}
                 detalle={detalleDePrograma(estado, minuto)}
+                conducir={conducir}
                 detener
               >
                 <Avance p={estado} />
               </FilaEncargo>
+            ))}
+            {manoPrograma.map((x) => (
+              <FilaAMano key={x.ruta} x={x} f={f} minuto={minuto} />
             ))}
           </div>
         </Bloque>
@@ -445,21 +739,32 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
         <Bloque
           key={recurso}
           titulo={nombreDeFila(recurso)}
-          cuenta={<span className="cuenta">{lista.length}</span>}
+          cuenta={<span className="cuenta">{lista.filter(esperaAhi).length}</span>}
         >
-          <p className="nota-fila">Su IA está apagada. Vuelve sola cuando le toca.</p>
+          {lista.some((x) => x.e) && (
+            <p className="nota-fila">Su IA está apagada. Vuelve sola cuando le toca.</p>
+          )}
           <div className="filas">
-            {lista.map(({ e, estado }) => (
-              <FilaEncargo
-                key={e.id}
-                ruta={ruta}
-                e={e}
-                f={f}
-                estado={estado}
-                orden={estado.lugar}
-                detalle={pidio(e, estado)}
-              />
-            ))}
+            {lista.map((x) =>
+              x.e && x.estado ? (
+                <FilaEncargo
+                  key={x.e.id}
+                  ruta={ruta}
+                  e={x.e}
+                  f={f}
+                  estado={x.estado}
+                  orden={x.p.lugar}
+                  detalle={pidio(recurso, x)}
+                  entre={vecinosDe(
+                    lista.map((y) => y.e),
+                    x.e,
+                  )}
+                  conducir={conducir}
+                />
+              ) : (
+                <FilaDeOtro key={x.p.id ?? `${x.p.quien}|${x.p.lugar}`} r={recurso} x={x} a={a} />
+              ),
+            )}
           </div>
         </Bloque>
       ))}
@@ -473,6 +778,7 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
                 e={e}
                 f={f}
                 estado={{ e: 'frenado', porque: e.detalle }}
+                conducir={conducir}
                 detener
               />
             ))}
@@ -483,7 +789,14 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
         <Bloque titulo="Por seguir" cuenta={<span className="cuenta">{r.porSeguir.length}</span>}>
           <div className="filas">
             {r.porSeguir.map((e) => (
-              <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} estado={{ e: 'espera', porque: e.detalle }} />
+              <FilaEncargo
+                key={e.id}
+                ruta={ruta}
+                e={e}
+                f={f}
+                estado={{ e: 'espera', porque: e.detalle }}
+                conducir={conducir}
+              />
             ))}
           </div>
         </Bloque>
@@ -495,7 +808,15 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
         >
           <div className="filas">
             {r.porEmpezar.map((e, i) => (
-              <FilaEncargo key={e.id} ruta={ruta} e={e} f={f} orden={i + 1} />
+              <FilaEncargo
+                key={e.id}
+                ruta={ruta}
+                e={e}
+                f={f}
+                orden={i + 1}
+                entre={vecinosDe(r.porEmpezar, e)}
+                conducir={conducir}
+              />
             ))}
           </div>
         </Bloque>
@@ -531,7 +852,16 @@ export function VistaAhora({ ruta, a, f }: { ruta: string; a: AhoraEncargos; f: 
                     {t.detalle && `, ${t.detalle}`}
                   </span>
                 </span>
-                {t.sigue && <span className="meta">Después, {f.nombre(t.sigue)}</span>}
+                {(t.sigue || t.sigueChat || t.sigueCompleta) && (
+                  <span className="meta">
+                    Después,{' '}
+                    {t.sigue
+                      ? f.nombre(t.sigue)
+                      : t.sigueChat
+                        ? 'la IA del proyecto'
+                        : 'las pruebas completas'}
+                  </span>
+                )}
               </div>
             ))}
           </div>
