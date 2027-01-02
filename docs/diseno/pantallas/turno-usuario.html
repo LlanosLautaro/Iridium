@@ -124,7 +124,7 @@ function decide(pide, e) {
   const pedido = e.turno === 'espera' && (e.toma === 'pc' || pide === 'motor')
   const tuya = e.turno === 'mio' && e.toma === 'pc'
   const teToca = n == null ? 'Te toca cuando termine' : `Te toca en ${unos(n)}`
-  const botones = { igual: true, avisame: !pedido && !tuya }
+  const botones = { igual: true, pideAviso: !pedido && !tuya }
   if (pide === null) return { ic: 'info', fuerte: 'No dice qué necesita', resto: `. ${mayus(cs.map((c) => c.ahora).join(' y '))}: ${pedido ? teToca[0].toLowerCase() + teToca.slice(1) : n == null ? 'no se sabe cuánto falta' : `faltan ${unos(n)}`}`, corta: 'No dice qué necesita', ...botones }
   const frena = cs.filter((c) => c.tipo === 'motor' && !c.arruinada)
   const lentas = cs.filter((c) => !frena.includes(c)).map((c) => (c.arruinada ? `sigue ${c.corto}, que ya se va a repetir` : c.ahora)).join('; también ')
@@ -192,7 +192,7 @@ function momento(i) {
   const abierto = E.abiertos.includes(i)
   if (abierto && s.pide === 'nada') return { puede: true, dice: renglon('ya', 'ok', '<b>Se abrió</b>') }
   if (abierto) return { abierto, dice: renglon('ya', 'seguir', s.pide ? '<b>Abierto</b>' : '<b>Abierto</b>, sin guardarte la PC: no dice qué necesita') }
-  return { puede: d.puede, dice: dice(d), corta: d, botones: (d.avisame ? btn('Avísame cuando se pueda', `espera${s.pide === 'motor' ? 'motor' : 'ndo'}-${clave}`) : '') + (d.igual ? btn('Abrir igual', `igual-${i}-${clave}`, 'sin-fondo chico') : '') }
+  return { puede: d.puede, dice: dice(d), corta: d, botones: (d.pideAviso ? btn('Avísame cuando se pueda', `espera${s.pide === 'motor' ? 'motor' : 'ndo'}-${clave}`) : '') + (d.igual ? btn('Abrir igual', `igual-${i}-${clave}`, 'sin-fondo chico') : '') }
 }
 /** El script citado en un pendiente o en el chat: su botón y, al lado, si es buen momento. */
 const citado = (i) => {

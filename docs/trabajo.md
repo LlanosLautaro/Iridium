@@ -2634,3 +2634,7 @@ Visto el 2027-01-01 en E-155: en la PC, si frenas a la IA justo después de una 
 ## T-485 — El color de acento, también en el celular
 Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-350
 El acento que eliges en Ajustes de la PC no llega al celular, que siempre usa el celeste de fábrica. Visto el 2027-01-01 al comparar los dos chats.
+
+## T-486 — Una carpeta temporal para cada frente
+Estado: pendiente · Frente: Frentes · Fecha: 2027-01-02 · Origen: E-213
+Visto en E-213 el 2027-01-01: dos IA usaron los mismos nombres de archivo en la carpeta temporal y un guion de un frente corrió en la copia de otro; se deshizo sin que quedara nada. Que cada copia abra su IA con una carpeta temporal propia. Además, el 2027-01-02 un cierre anormal dejó viva unos 10 minutos la prueba que un evaluador había lanzado directo desde su consola, al lado de una medida de otro proyecto: al reabrir, cerrar lo que quedó huérfano en las copias.

@@ -119,6 +119,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que las pruebas cortas no esperen detrás de las largas (T-443, D-488)
 - [ ] Que `correr` avise si una orden no anda o si el resultado es de otra corrida (T-470, chico, sola)
 - [x] Que una medida no retenga la carpeta ni el motor mientras espera (T-474, D-489)
+- [ ] Una carpeta temporal para cada frente, y cerrar lo huérfano tras un corte (T-486, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
