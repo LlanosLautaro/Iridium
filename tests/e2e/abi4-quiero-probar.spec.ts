@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import type { ApiIridium } from '../../src/compartido/puente'
 import { Mundo } from './t430-ayuda'
 
 const RAPIDO = { IRIDIUM_TURNO_RAPIDO: '60', IRIDIUM_ACTUALIZAR_SOLO: 'no' }
@@ -62,9 +63,19 @@ const foto = async (win: Page, nombre: string) => {
   const en = process.env.ABI4_FOTOS
   if (!en) return
   await mkdir(en, { recursive: true })
+  // Que termine de entrar el panel o el aviso.
+  await win.waitForTimeout(400)
   await win.screenshot({ path: join(en, `${nombre}.png`) })
 }
-/** Corre con 120 s de antes: así la app sabe cuánto suele tardar. */
+/** Con un encargo en marcha, Iridium pregunta antes de cerrarse: se cierra igual. */
+const cerrar = async ({ app, win }: { app: ElectronApplication; win: Page }) => {
+  const cerro = app.waitForEvent('close')
+  await win
+    .evaluate(() => (window as unknown as { iridium: ApiIridium }).iridium.cerrarIgual())
+    .catch(() => {})
+  await cerro
+}
+/** Una corrida de ayer: así la app sabe cuánto suele tardar. */
 const conCorridaDeAntes = async (proyecto: string, n: string, minutos: number) => {
   const archivo = join(m.datos, 'encargos.json')
   const d = JSON.parse(await readFile(archivo, 'utf8').catch(() => '{"version":1,"proximo":1}'))
@@ -109,53 +120,53 @@ const entra = async (win: Page, cual: string) => {
 test('pedirla con dos proyectos corriendo: no empieza nada más, avisa al liberarse y la fila sigue en su orden', async () => {
   test.setTimeout(150_000)
   await conCorridaDeAntes(m.alfa, 'uno', 20)
+  await conCorridaDeAntes(beta, 'dos', 6)
   const { app, win } = await m.abrir(RAPIDO)
   await expect(boton(win)).toHaveText('Quiero probar')
-  const [c1, c2, c3, c4] = [
-    await dejar(app, m.alfa, 'armas', 'Las armas de mano'),
-    await dejar(app, beta, 'mapa', 'El mapa del bosque'),
-    await dejar(app, m.alfa, 'mapa', 'Las calles'),
-    await dejar(app, beta, 'armas', 'El arco'),
-  ]
+  // Cada uno corre apenas tiene su copia: una IA de mentira que no pide nada queda frenada enseguida.
+  const c1 = await dejar(app, m.alfa, 'armas', 'Las armas de mano')
   await correr(app, c1, 'uno')
-  await expect.poll(() => empezo('uno'), { timeout: 20_000 }).toBe(true)
+  await correr(app, await dejar(app, beta, 'mapa', 'El mapa del bosque'), 'dos')
+  await expect.poll(() => empezo('uno') && empezo('dos'), { timeout: 20_000 }).toBe(true)
   await expect(boton(win)).toHaveText('Quiero probar · te toca en unos 20 min')
   await boton(win).click()
   await expect(panel(win)).toContainText('La PC está ocupada')
   await expect(panel(win)).toContainText('Las armas de mano')
   await expect(panel(win)).toContainText('Alfa · faltan unos 20 min')
+  await expect(panel(win)).toContainText('El mapa del bosque')
+  await expect(panel(win)).toContainText('Beta · faltan unos 6 min')
   await foto(win, '1-ocupada')
 
-  // Otra que espera desde antes y, con la PC pedida, dos más: ninguna empieza.
-  await correr(app, c2, 'dos')
+  // Con la PC pedida, otras dos de los dos proyectos: ninguna empieza.
   await panel(win).getByRole('button', { name: 'Quiero probar' }).click()
-  await expect(boton(win)).toContainText('Te toca')
+  await expect(boton(win)).toHaveText('Te toca en unos 20 min')
   await expect(panel(win).getByRole('button', { name: 'Dejar de esperar' })).toBeVisible()
   await foto(win, '2-espera')
-  const r = await correr(app, c3, 'tres')
-  expect(r).toContain('a que el usuario termine de probar')
-  await correr(app, c4, 'cuatro')
+  const c3 = await dejar(app, m.alfa, 'mapa', 'Las calles')
+  expect(await correr(app, c3, 'tres')).toContain('a que el usuario termine de probar')
+  await correr(app, await dejar(app, beta, 'armas', 'El arco'), 'cuatro')
   await win.keyboard.press('Escape')
   await expect(panel(win)).toHaveCount(0)
   await expect(boton(win)).toBeFocused()
 
+  await termina('dos')
+  await win.waitForTimeout(2_000)
+  expect(empezo('cuatro')).toBe(false)
+  await expect(boton(win)).toContainText('Te toca')
   await termina('uno')
-  if (empezo('dos')) await termina('dos')
   await expect(boton(win)).toContainText('Tu turno', { timeout: 30_000 })
   await expect(aviso(win)).toContainText('La PC es tuya')
   expect((await avisos(app)).filter((a) => a.titulo === 'La PC es tuya')).toHaveLength(1)
   await foto(win, '3-te-toca')
-  const quienes = ['dos', 'tres', 'cuatro'].filter((n) => !empezo(n))
-  expect(quienes).toContain('tres')
   // La carpeta se sigue dando.
   expect(await m.usar(app, c1, 'turno', { accion: 'pedir' })).toContain('Tienes la carpeta')
-  await m.usar(app, c1, 'turno', { accion: 'soltar' })
   await win.waitForTimeout(2_000)
-  expect(quienes.filter(empezo)).toEqual([])
+  expect(['tres', 'cuatro'].filter(empezo)).toEqual([])
+  await m.usar(app, c1, 'turno', { accion: 'soltar' })
 
   await aviso(win).getByRole('button', { name: 'Soltar la PC' }).click()
   await expect(boton(win)).toContainText('Quiero probar')
-  for (const n of quienes) {
+  for (const n of ['tres', 'cuatro']) {
     await expect.poll(() => empezo(n), { timeout: 30_000 }).toBe(true)
     await termina(n)
   }
@@ -201,7 +212,7 @@ test('cerrar y abrir Iridium conserva el turno, y también el lugar de quien esp
   await panel(uno.win).getByRole('button', { name: 'Quiero probar' }).click()
   await expect(boton(uno.win)).toHaveText('Tu turno')
   await correr(uno.app, copia, 'uno')
-  await uno.app.close()
+  await cerrar(uno)
 
   const dos = await m.abrir(normal)
   await expect(boton(dos.win)).toHaveText(/^Tu turno/)
@@ -213,7 +224,7 @@ test('cerrar y abrir Iridium conserva el turno, y también el lugar de quien esp
   await expect(boton(dos.win)).toContainText('no se sabe cuánto falta')
   await panel(dos.win).getByRole('button', { name: 'Quiero probar' }).click()
   await expect(boton(dos.win)).toHaveText('Te toca cuando termine')
-  await dos.app.close()
+  await cerrar(dos)
 
   const tres = await m.abrir(normal)
   await expect(boton(tres.win)).toHaveText('Te toca cuando termine')
