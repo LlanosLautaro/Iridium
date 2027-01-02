@@ -402,7 +402,7 @@
 | D-487 | 2027-01-01 | En paralelo | T-463 | Lo estancado despierta al Director, la tercera corrida con error lo espera 10 minutos y su corrida usa una foto de git | vigente |
 | D-489 | 2027-01-01 | Frentes | T-474 | Una medida recibe la carpeta y el motor recién cuando puede arrancar, y a su turno nadie empieza otra orden | vigente |
 | D-490 | 2027-01-01 | Abrir | AB-I4 | «Quiero probar» se construye como en las maquetas, tras otra mirada del evaluador | vigente |
-| D-493 | 2027-01-02 | preguntas | PR-I10 | Cada cosa nombrada va debajo de su casilla o su opción, y en una prueba con casillas los pasos numerados son las instrucciones | vigente |
+| D-493 | 2027-01-02 | preguntas | PR-I10 | Lo que se muestra va en una línea «Muestra:» debajo de lo que ilustra, y una pregunta sin ella se lee como antes | vigente |
 | D-491 | 2027-01-02 | Preguntas | PR-I10 | Un pendiente muestra solo lo que la IA pone a propósito, en una lista por casilla, por opción y arriba | vigente |
 
 ---
@@ -8797,20 +8797,26 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Consecuencias:** Primero se repasan las reglas y las maquetas con lo que sumó, y las mira otra IA; después se construye AB-I4, y los demás pasos de a uno. AB-I8 va después de PR-I10, que cambia la misma tarjeta.
 
-## D-493 — Cada cosa nombrada va debajo de su casilla o su opción, y en una prueba con casillas los pasos numerados son las instrucciones
+## D-493 — Lo que se muestra va en una línea «Muestra:» debajo de lo que ilustra, y una pregunta sin ella se lee como antes
 
 - **Fecha:** 2027-01-02
 - **Ámbito:** preguntas
 - **Hito o paso:** PR-I10
 - **Estado:** vigente
 
-**Contexto:** Al construir lo aprobado en Q-596 (D-471) había que fijar dónde se lee cada cosa sin inventar un formato nuevo, y qué pasa con las preguntas ya escritas.
+**Contexto:** D-491 pide que la IA diga qué se muestra arriba, en cada casilla y en cada opción. Había que fijar cómo se escribe, que se lea bien en el `.md` sin Iridium, y cómo se distingue una pregunta de antes de una nueva que no muestra nada.
 
-**Decisión:** Técnica: la imagen, la maqueta, el script o lo de un plugin que se nombra en una casilla o una opción se muestra debajo de ella, hasta cuatro, y la ruta sale del texto que se ve; el nombre al pie es lo escrito antes de la ruta dentro del paréntesis. Los pasos «1.» de una prueba que también tiene casillas «- [ ]» son sus instrucciones; sin casillas, siguen siendo las casillas. Lo que falta se muestra como falta, con su nombre y su ruta.
+**Opciones consideradas:**
+1. Una línea `Muestra:` debajo de lo que ilustra, con `Nombre: cita` separadas por ` · ` (elegida): el lugar lo dice dónde está escrita
+2. Una sola lista al final de la pregunta, que diga a qué casilla u opción va cada cosa: se desfasa al cambiar una casilla
+3. Una marca en la cita dentro del texto: repite la confusión que D-491 quiere sacar
 
-**Motivo:** La IA ya escribía así las rutas: las preguntas viejas mejoran solas y no hay otra forma que aprender ni que controlar.
+**Decisión:** Técnica: la opción 1. Debajo de `Decide:` va lo que se aprueba. Qué clase de cosa es lo dice la cita (su extensión o su enlace), así que un video o un modelo entran sin cambiar el formato. `Muestra: nada` dice que no hay nada que mirar. Una pregunta sin ninguna línea, o con `Muestra: como antes`, es de antes y se lee con las reglas que tenía. En una nueva con casillas, los pasos «1.» son las instrucciones. Una pieza arma la lista y otra la muestra, sin mirar el texto.
 
-**Consecuencias:** La respuesta se guarda con el texto entero, con las rutas, como antes. Cambia lo que decía el framework de los plugins (ahora pueden ir en una opción). El sonido, el video y los modelos 3D (PR-I11 a PR-I16) se suman en el mismo lugar.
+**Motivo:** Está junto a lo que ilustra, como cualquier renglón de un `.md`, y `anotar_pregunta` la escribe sola. Distinguir por la línea no necesita fechas ni guardar nada aparte.
+
+**Consecuencias:** El control la pide en los proyectos al día con la novedad del 2027-01-02, que también pide poner `Muestra: como antes` en las ya abiertas. La respuesta se guarda con la opción como está escrita, sin lo que muestra. El lector de antes se puede borrar cuando no queden preguntas sin la línea.
+
 ## D-491 — Un pendiente muestra solo lo que la IA pone a propósito, en una lista por casilla, por opción y arriba
 
 - **Fecha:** 2027-01-02

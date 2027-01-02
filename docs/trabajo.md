@@ -2625,9 +2625,10 @@ Estado: pendiente · Frente: Android · Fecha: 2027-01-01 · Origen: E-155
 En el teléfono emulado, el primer gesto Atrás después de emparejar no volvió a la lista dos veces el 2027-01-01 (12:22 y 16:35). A las 16:35 Android aceptó el gesto y la app siguió en el proyecto. Después, 88 gestos seguidos anduvieron. Falta saber si el gesto llegó a la app (`handleOnBackPressed`) o se perdió en el emulador: si llegó, también puede pasar en el celular del usuario. Lo medido, en `modulos/android/estado.md` › Log de iteraciones.
 
 ## T-483 — La IA decide qué muestra un pendiente
-Estado: en curso · Idea: usuario · Frente: Preguntas · Fecha: 2027-01-01
+Estado: hecho · Idea: usuario · Frente: Preguntas · Fecha: 2027-01-01
 Evaluada el 2027-01-02: mediano, del frente Preguntas, y conviene hacerlo dentro de PR-I10 (E-183), que ya empezó por lo que no depende de esto. Cambia D-332 y D-424, por eso la forma se elige en Q-609. Lo medido y las reglas de hoy, en su nota.
 Recomendación: aprobar — en el pendiente sale lo que la IA eligió, en su lugar y con su nombre, y deja de aparecer lo que Iridium adivina mal.
+Hecho el 2027-01-02: la IA dice qué se ve arriba, en cada casilla y en cada opción, y solo eso aparece; al anotarla, Iridium le contesta qué se va a ver y qué no encontró. Las preguntas ya abiertas se ven como antes hasta que las contestes (PR-I10).
 
 ## T-484 — Frenar tras una nota no pliega los comandos
 Estado: pendiente · Frente: Paridad · Fecha: 2027-01-01 · Origen: T-350

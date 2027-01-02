@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
-**2027-01-02, cada cosa junto a su casilla o su opción** (T-401, D-457, D-471; PR-I10, E-183): una imagen, una maqueta o un script que la IA nombra en una casilla o en una opción se ve debajo de ella, con su nombre, y la ruta ya no aparece en el texto. Al abrir una prueba, sus instrucciones están a la vista. Lo que falta se dice («No está en esta PC») en vez de quedar un hueco. Un script nombrado en el chat también lleva su botón; en el celular dice «Esto se hace en la PC». El control avisa de lo que no está, de lo que va sin su carpeta y de más de cuatro cosas juntas. Las preguntas de antes se ven bien sin tocarlas. Informe: `evidencia/PR-I10.md`. Lo del celular llega con la próxima versión de su app. Siguen el sonido y el video (PR-I11).
+**2027-01-02, cada cosa junto a su casilla o su opción, y solo lo que la IA pone a propósito** (T-401, T-483, D-457, D-471, D-491; PR-I10, E-183): la IA escribe una línea `Muestra:` debajo de lo que ilustra, y eso es lo que se ve ahí, con su nombre: una imagen, una maqueta, un sitio, una sección, un script con su botón. Lo que solo nombra en el texto queda como enlace, y ya no aparecen dibujos adivinados. Al abrir una prueba, sus instrucciones están a la vista; lo que se aprueba va entero debajo de «Qué se decide». Lo que falta se dice («No está en esta PC»). Al anotar la pregunta, Iridium le contesta a la IA qué se va a ver, y el control le avisa si nombra algo que se mira y no lo muestra. Las preguntas ya abiertas se ven como antes hasta que se contesten. Un script nombrado en el chat también lleva su botón; en el celular dice «Esto se hace en la PC». Informe: `evidencia/PR-I10.md`. Lo del celular llega con la próxima versión de su app. Siguen el sonido y el video (PR-I11).
 
 **2026-12-31, el diseño de la colección de piezas** (T-401, D-457, E-161): hay maquetas que se tocan (una prueba con todo en su lugar, una lámpara 3D por opción, sonidos y videos para comparar, qué pasa cuando algo falta, y el celular), la definición (`definicion-piezas.md`) y el diseño técnico (`diseno-tecnico-piezas.md`). Primero van modelo 3D, video, sonido y comparar, sin formato nuevo para la IA. Un modelo real de 17 MB se abre en 0,6 s y suelta la memoria al cerrar. Una pieza maliciosa de prueba no pudo leer el disco ni salir a la red; faltan casos, que se prueban al construir. Lo aprobaste en Q-596 (D-471).
 
@@ -82,7 +82,7 @@
 - [x] Que un script nombrado en una pregunta tenga siempre su botón, y que el control avise cuando no se reconoce (T-400, chico, sola)
 - [x] Diseñar la colección de piezas y la pregunta con todo a mano, con maquetas y el modelo 3D medido (T-401, D-457, grande, sola)
   - [x] Aprobar las maquetas y la primera colección (Q-596)
-- [ ] Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script también en el chat y en el celular; y que solo salga lo que la IA pone a propósito (T-401, T-483, PR-I10, grande, sola)
+- [x] Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script también en el chat y en el celular; y que solo salga lo que la IA pone a propósito (T-401, T-483, PR-I10, grande, sola)
 - [ ] Sonido y video, en la tarjeta y en grande (T-401, PR-I11, mediano, sola)
 - [ ] Comparar: en columnas, todas juntas y elegir desde el visor (T-401, PR-I12, mediano, depende; cuando esté PR-I11)
 - [ ] La página aislada de una pieza, con los intentos de salir que faltan probar (T-401, PR-I13, mediano, sola)
@@ -106,22 +106,32 @@
 | PR-I8 | El evaluador habla en el chat con su burbuja (T-277, D-358) | hecho (comprobada por el evaluador, `evidencia/PR-I8.md`; mirada en Q-515, sigue en T-281) |
 | PR-I9 | El evaluador con su burbuja como la de la IA: lo que dice y sus comandos en orden, con la mascota (T-281) | hecho (comprobada por el evaluador, `evidencia/PR-I9.md`; la miraste en Q-522) |
 | PR-I7 | Lo comprobado sale de la Bandeja y del celular: quedan solo las casillas del usuario (T-277, D-356) | hecho (comprobada por el evaluador, `evidencia/PR-I7.md`, 2026-12-15) |
-| PR-I10 | Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script en el chat y en el celular (T-401) | hecho (comprobada por el evaluador, `evidencia/PR-I10.md`, 2027-01-02) |
+| PR-I10 | Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script en el chat y en el celular; solo lo que dice `Muestra:` (T-401, T-483) | hecho (comprobada por el evaluador, `evidencia/PR-I10.md`, 2027-01-02) |
 
 ## Log de iteraciones
 
 ### PR-I10 — Cada cosa junto a su casilla (E-183, 2027-01-02)
-**Criterios** (escritos antes de construir):
-1. En una prueba con una imagen y una maqueta nombradas entre paréntesis en sus casillas, cada una se ve debajo de la suya, con su nombre al pie, y la casilla no repite la ruta. Lo mostrado ahí no se repite arriba.
-2. En una decisión, lo que cita cada opción se ve debajo de ella. Tocar la miniatura la abre en grande y no marca la opción.
+**Criterios** (escritos antes de construir; con D-491 cambiaron el 1, el 5, el 6, el 9 y el 10, y se sumaron del 11 al 16, antes de rehacerlo):
+1. En una prueba con una línea `Muestra:` debajo de sus casillas, cada imagen o maqueta se ve debajo de la suya, con su nombre al pie, y la línea no aparece como texto. Nada se repite arriba.
+2. En una decisión, lo de cada opción se ve debajo de ella. Tocar la miniatura la abre en grande y no marca la opción.
 3. Las instrucciones de una prueba están a la vista al abrirla, con sus pasos numerados; si pasan de 8 renglones se recortan, con «Mostrar todo». En una decisión, el contexto de hasta 3 renglones está a la vista debajo de las opciones; uno más largo sigue en «Mostrar detalles».
 4. Una imagen o una maqueta que no está dice «No está en esta PC», con su nombre y su ruta. En ningún lugar queda un hueco ni una imagen rota.
-5. Más de cuatro cosas en una casilla o una opción: se ven cuatro y el control lo avisa. También avisa de la que no está y de la que va sin su carpeta. Una pregunta bien escrita no da avisos.
-6. Un script nombrado en una casilla o una opción tiene su botón ahí mismo, y uno del contexto, arriba. Uno que no está en la PC lo dice.
+5. Más de cuatro cosas en una casilla o una opción, o más de seis arriba: se ven las del tope y el control lo avisa. También avisa de la que no está y de la que no se entiende. Una pregunta bien escrita no da avisos.
+6. Un script puesto en una casilla o una opción tiene su botón ahí mismo, y uno de toda la pregunta, arriba. Uno que no está lo dice.
 7. En el chat, un script nombrado por la IA lleva su botón debajo del renglón, que lo corre o lo abre; si no se puede, lo dice. Repetido en el mismo mensaje, un solo botón.
 8. En el celular, las instrucciones, cada miniatura debajo de su casilla u opción a todo el ancho y con su nombre, y un script con su nombre y «Esto se hace en la PC», sin botón.
-9. Lo que se marca llena la respuesta y no la envía, y el archivo de la respuesta dice lo mismo que antes, con las rutas.
-10. Una pregunta escrita antes se ve bien sin tocarla, en la PC y en el celular: una sin nada que mirar, una con pasos `1.` como casillas y una con las rutas en el contexto.
+9. Lo que se marca llena la respuesta y no la envía, y el archivo de la respuesta dice la opción como está escrita, sin lo que muestra.
+10. Una pregunta de antes (sin ninguna línea `Muestra:`, o con `Muestra: como antes`) se ve como siempre, en la PC y en el celular: lo que cita, arriba; sus dibujos; y los pasos `1.` como casillas.
+11. En una pregunta con `Muestra:`, una imagen, una maqueta, un script, un código o una sección que solo nombra el texto queda como enlace: no sale ninguna miniatura, botón ni dibujo por nombrarla. Con `Muestra: nada` no sale nada.
+12. Lo que se aprueba (`Muestra:` debajo de `Decide:`) se ve entero, debajo de «Qué se decide».
+13. `anotar_pregunta` recibe la lista (arriba, por casilla, por opción y lo que se aprueba), escribe las líneas y contesta qué se va a ver. Si algo de la lista no está, dice qué y no escribe la pregunta.
+14. El control avisa si el texto nombra una imagen, una maqueta o un script que la pregunta no muestra y, en un proyecto al día con la novedad, si una pregunta no dice qué muestra.
+15. La tecla F8 (y de F1 a F24) no se lee como un código; F-8, H15 o R-39 sí.
+16. El formato se entiende leído sin Iridium, en el `.md`; y sumar un modelo, un video o un sonido no lo cambia.
+
+- **Formato y lectura:** `Muestra:` con `Nombre: cita`, separadas por ` · ` (`formatos/preguntas.md` › Lo que se muestra). `core/muestra.ts` la lee; `app/lo-que-se-muestra.ts` arma la lista con lo que está y lo que no; la tarjeta (`Junto.tsx`, `Citado.tsx`) y el celular (`Lugar.tsx`) la muestran y no miran el texto. Las de antes tienen su propio lector, igual al que había (D-493).
+- **No anduvo:** primero se construyó reconociendo la ruta escrita entre paréntesis en la casilla, sin formato nuevo; D-491 lo cambió antes de que saliera.
+- **Novedad del framework:** «Una pregunta muestra solo lo que dice «Muestra:»», del 2027-01-02. A las preguntas ya abiertas se les agrega `Muestra: como antes`.
 
 ### E-161 — El diseño de la colección de piezas (2026-12-31)
 Criterios, escritos antes de diseñar:
@@ -267,4 +277,4 @@ Ninguna.
 
 ## Próximo paso
 Construir PR-I11 (T-401: sonido y video en la tarjeta y en grande) o PR-I13 (la página aislada de una pieza), que no dependen una de la otra; PR-I10 está hecha. Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
-**Leer antes:** este archivo; `definicion-piezas.md`; `diseno-tecnico-piezas.md`; `src/main/core/junto.ts` y `src/main/app/pendientes.ts` (qué va junto a cada casilla u opción), `src/renderer/secciones/pendientes/Junto.tsx` y `movil/src/pantallas/Lugar.tsx` (cómo se muestra).
+**Leer antes:** este archivo; `definicion-piezas.md`; `diseno-tecnico-piezas.md`; `src/main/core/muestra.ts` y `src/main/app/lo-que-se-muestra.ts` (qué se muestra y dónde: una clase nueva de cosa se suma en `cosaDe`), `src/renderer/secciones/pendientes/Junto.tsx` y `movil/src/pantallas/Lugar.tsx` (cómo se muestra).
