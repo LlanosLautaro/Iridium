@@ -68,6 +68,15 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 | CO-I11 | El Iridium de esta PC instalado, con el instalador de cada armado (Q-304 A, D-198) | hecho, aprobada (Q-306, 2026-11-26: abre instalado, con sus datos, se actualiza y el navegador anda) |
 
 ## Log de iteraciones
+### T-478 — «Esperar» no trae otra vez el cartel (E-222, 2027-01-02)
+**Criterios de aceptación** (escritos antes de construir):
+1. Con frentes trabajando y una versión lista, Actualizar muestra el cartel; al tocar Esperar se cierra y no vuelve a salir por esa espera, aunque una IA termine su turno y deje algo de fondo, o termine una y empiece otra.
+2. Iridium se reinicia solo, con la versión nueva, cuando ninguna IA trabaja ni espera algo de fondo y no corre ninguna consola; antes no, y no corta nada.
+3. Mientras espera, la barra de abajo dice que se reinicia solo y qué falta que termine.
+4. El cartel no sale sin que el usuario toque algo: si pidió Actualizar y la versión queda lista un rato después con una IA trabajando, la espera sin preguntar.
+5. Cancelar sigue como hoy: cierra el cartel y no reinicia. Después de Esperar, Actualizar vuelve a preguntar, y Cancelar ahí deja de esperar.
+6. Cerrar con la X con una IA trabajando pregunta como siempre.
+
 ### T-473 — Actualizar no recrea el acceso directo (E-216, 2027-01-01)
 **Criterios de aceptación** (escritos antes de construir):
 1. Con Iridium ya instalado y cerrado, `tools/actualizar.ps1` le pasa `--updated` y `/S` al instalador.

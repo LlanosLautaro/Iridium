@@ -105,7 +105,9 @@ test('con frentes trabajando, Esperar cierra el cartel y no vuelve; reinicia cua
   await expect(cartel(win)).toHaveCount(0)
 
   // Terminó su turno y espera lo de fondo: reiniciar la cortaría. No se pregunta de nuevo; la barra dice qué espera.
-  await expect(win.locator('.trabajando-barra')).toContainText(/esperando/i, { timeout: 30_000 })
+  await expect(win.locator('.trabajando-barra')).toContainText('Ninguna IA está trabajando', {
+    timeout: 30_000,
+  })
   await win.waitForTimeout(1500)
   expect(visto.veces).toBe(1)
   await expect(barra(win)).toContainText('se reinicia solo: espera', { timeout: 10_000 })
