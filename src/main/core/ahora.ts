@@ -3,32 +3,43 @@
 // (`core/encargos.ts`), así lo que se ve es lo que va a pasar.
 import {
   type AhoraEncargos,
+  type DetenidaVista,
   type EncargoVisto,
   type NecesitaVisto,
   type OcupaMasVisto,
   ordenCorta,
   type ParteEncargo,
+  type PuestoVisto,
   type ResumenEncargos,
   type TurnoEsperado,
   type TurnoVisto,
 } from '../../compartido/encargos-vista'
 import { tamanoLegible } from '../../compartido/tamanos'
+import { niALaFuerza, quienesCorren } from './cola'
 import { sueleSerCorta } from './cortas'
 import { estaAvisado } from './director'
 import {
   COMPLETA,
+  CORRIDA,
   clave,
+  colaDetenida,
   conLosDeAtras,
   corriendo,
   type DatosEncargos,
   type Encargo,
+  esDelChat,
   estaFrenada,
+  filaComoSeDa,
   frenadosPorPapelera,
   loQueCambia,
   mismoProyecto,
   motorQueLoFrena,
+  ordenDeLaCola,
+  parado,
   paraRetomar,
-  pedidos,
+  pedidoDe,
+  porEmpezar,
+  porQueEspera,
   programaDelTurno,
   type Quien,
   queEspera,
@@ -36,6 +47,7 @@ import {
   quienLoOcupa,
   type Recurso,
   type Situacion,
+  seOrdenaEn,
   sinJuntarse,
   sinPapelera,
   type Turno,
@@ -71,6 +83,16 @@ const avanza = (d: DatosEncargos, e: Encargo, s: Situacion): boolean =>
   trabaja(d, e, s) && !sinEntregar(d, e, s)
 
 const necesitaAlUsuario = (e: Encargo) => e.estado === 'frenado' && !paraRetomar(e)
+
+/** Cómo se dice que el Director lo detuvo solo a él (T-441); null si no. */
+const porDetenido = (e: Encargo): string | null =>
+  e.detenido ? `La IA del proyecto lo detuvo: ${e.detenido.por.replace(/\.$/, '')}` : null
+
+/** Lo que le falta a uno que no empezó, con las palabras que lee el Director. */
+function loQueLeFalta(e: Encargo, espera: string): string {
+  if (e.arranque === 'mano') return 'Para empezar a mano: no arranca solo'
+  return e.arranque === 'ya' ? niALaFuerza(espera) : espera
+}
 
 const yaEmpezo = (e: Encargo) => e.historia.some((h) => h.que === 'trabajando')
 
@@ -120,20 +142,31 @@ function ver(d: DatosEncargos, e: Encargo, s: Situacion): EncargoVisto {
       : !conCarpeta && e.pide?.turnos.includes('carpeta')
         ? 'pidió la carpeta del proyecto'
         : `trabaja ${donde}`
-  else if (frenada) detalle = yaEmpezo(e) ? 'a medias' : 'todavía no empezó'
+  else if (frenada)
+    detalle =
+      porEmpezar(e) && e.arranque
+        ? minuscula(loQueLeFalta(e, 'Espera a que reanudes la cola'))
+        : yaEmpezo(e)
+          ? 'a medias'
+          : 'todavía no empezó'
   else {
     espera = queEspera(d, e.id, s)
-    detalle = espera
-      ? minuscula(espera)
+    const dicho = espera && (porDetenido(e) ?? (porEmpezar(e) ? loQueLeFalta(e, espera) : espera))
+    detalle = dicho
+      ? minuscula(dicho)
       : e.estado === 'hecho'
         ? 'terminado, falta juntarlo'
         : minuscula(SIGUE_YA)
   }
+  const ordena = seOrdenaEn(e)
   return {
     id: e.id,
     titulo: e.titulo,
     frente: e.frente,
     detalle,
+    ...(porEmpezar(e) && e.arranque ? { arranque: e.arranque } : {}),
+    ...(ordena ? { ordena } : {}),
+    ...(e.detenido ? { detenido: { desde: e.detenido.desde, por: e.detenido.por } } : {}),
     desde: desdeCuando(d, e, anda),
     ...(programa ? { programa: programa.orden } : {}),
     empezo: yaEmpezo(e),
@@ -236,18 +269,26 @@ function loQueNecesita(
   return salen
 }
 
+const idDeEncargo = (q: Quien): boolean => !esDelChat(q.encargo)
+
 function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encargo[], s: Situacion) {
   const suyos = d.turnos.filter((t) => t.que !== 'carpeta' || mismoProyecto(t.proyecto, proyecto))
+  const ids = new Set(abiertos.map((e) => e.id))
   // El motor de otro proyecto solo importa si alguien de este lo espera.
   const vienen = ({ que, encargo, corta }: Turno) =>
-    abiertos
-      .filter((e) => e.pide?.turnos.includes(que) && e.id !== encargo)
+    filaComoSeDa(d, que)
+      .filter(
+        ({ quien }) =>
+          mismoProyecto(quien.proyecto, proyecto) && (!idDeEncargo(quien) || ids.has(quien.encargo)),
+      )
+      .filter(({ quien, pedido }) => pedido.turnos.includes(que) && quien.encargo !== encargo)
+      .filter(({ quien }) => !d.encargos.some((e) => e.id === quien.encargo && parado(d, e)))
+      .filter(({ quien }) => quien.encargo !== COMPLETA || !colaDetenida(d, proyecto))
       // Detrás de una corta solo va otra corta.
-      .filter((e) => !corta || (!e.pide?.sola && sueleSerCorta(d, e.proyecto, e.pide?.orden ?? '')))
-      .sort((a, b) => (a.pide?.desde ?? 0) - (b.pide?.desde ?? 0))
+      .filter(({ pedido }) => !corta || (!pedido.sola && sueleSerCorta(d, proyecto, pedido.orden ?? '')))
   return suyos.flatMap((t): TurnoVisto[] => {
     const deAca = mismoProyecto(t.proyecto, proyecto)
-    const sigue = vienen(t)[0]
+    const sigue = vienen(t)[0]?.quien
     if (!deAca && !sigue) return []
     // Las pruebas de otro proyecto no frenan las de este, salvo que llenen el tope (D-486).
     if (!deAca && !t.corta && quienLoOcupa(suyos, t.que, proyecto) !== t) return []
@@ -279,7 +320,12 @@ function losTurnos(d: DatosEncargos, proyecto: string, abiertos: readonly Encarg
               : quieto
                 ? 'sin nadie trabajando'
                 : '',
-        sigue: sigue?.frente ?? null,
+        sigue: abiertos.find((x) => x.id === sigue?.encargo)?.frente ?? null,
+        ...(sigue?.encargo === COMPLETA
+          ? { sigueCompleta: true as const }
+          : sigue && !idDeEncargo(sigue)
+            ? { sigueChat: true as const }
+            : {}),
       },
     ]
   })
@@ -306,19 +352,62 @@ export function verOcupaMas(d: DatosEncargos, proyecto: string, o: OcupaMas): Oc
 const abiertosDe = (d: DatosEncargos, proyecto: string) =>
   d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto) && !terminado(e))
 
-/** Quién va primero: lo que ya empezó y después la cola, como los reparte `queToca`. */
-const porTurno = (a: Encargo, b: Encargo) =>
-  Number(yaEmpezo(b)) - Number(yaEmpezo(a)) ||
-  Number(b.delUsuario ?? false) - Number(a.delUsuario ?? false) ||
-  a.orden - b.orden
+/** En el orden en que se reparte (`queToca`): lo que ya empezó, con la fila en el suyo, y después la cola. */
+function enOrden(d: DatosEncargos, abiertos: readonly Encargo[]): Encargo[] {
+  const fila = filaComoSeDa(d).map((x) => x.quien.encargo)
+  const cola = ordenDeLaCola(d)
+  const empezaron = abiertos
+    .filter((e) => !cola.includes(e))
+    .sort((a, b) => Number(b.delUsuario ?? false) - Number(a.delUsuario ?? false) || a.orden - b.orden)
+  const enFila = empezaron
+    .filter((e) => fila.includes(e.id))
+    .sort((a, b) => fila.indexOf(a.id) - fila.indexOf(b.id))
+  return [
+    // Los de la fila, en su orden, dentro de los lugares que ya ocupaban entre los que empezaron.
+    ...empezaron.map((e) => (fila.includes(e.id) ? (enFila.shift() ?? e) : e)),
+    ...cola.filter((e) => abiertos.includes(e)),
+  ]
+}
+
+/** Lo que detiene la cola sin que la haya frenado el usuario (T-441). */
+function loQueDetiene(d: DatosEncargos, proyecto: string, s: Situacion): DetenidaVista[] {
+  const salen: DetenidaVista[] = []
+  const detenida = colaDetenida(d, proyecto)
+  if (detenida)
+    salen.push({
+      quien: 'director',
+      desde: detenida.desde,
+      por: detenida.por.charAt(0).toUpperCase() + detenida.por.slice(1),
+      faltan: quienesCorren(d, proyecto, s).map(({ e, orden, completa }) =>
+        completa
+          ? 'las pruebas completas, que corre Iridium'
+          : orden === undefined
+            ? `la IA de «${e?.titulo}»`
+            : e
+              ? `lo que corre «${e.titulo}»`
+              : 'lo que corre la IA del proyecto',
+      ),
+    })
+  if (s.porEntrar && s.entrada)
+    salen.push({
+      quien: 'version',
+      desde: s.entrada.desde,
+      por: s.entrada.pedida ? 'La pidió la IA de un proyecto' : 'Está lista',
+      faltan: [...s.entrada.faltan],
+    })
+  return salen
+}
 
 /** Todo lo de un proyecto. `ahora`: lo terminado se muestra solo si es de ese día. */
 export function verAhora(d: DatosEncargos, proyecto: string, s: Situacion, ahora: number): AhoraEncargos {
-  const abiertos = abiertosDe(d, proyecto).sort(porTurno)
+  const abiertos = enOrden(d, abiertosDe(d, proyecto))
+  const detenida = loQueDetiene(d, proyecto, s)
   const deLaCola = abiertos.filter((e) => !necesitaAlUsuario(e))
   const hoy = new Date(ahora).toDateString()
   return {
     frenada: estaFrenada(d, proyecto),
+    ...(detenida.length ? { detenida } : {}),
+    filas: verFilas(d, proyecto, s),
     necesita: loQueNecesita(d, proyecto, abiertos, s),
     trabajando: deLaCola.filter((e) => avanza(d, e, s)).map((e) => ver(d, e, s)),
     cola: deLaCola.filter((e) => !avanza(d, e, s)).map((e) => ver(d, e, s)),
@@ -363,13 +452,13 @@ interface EnEspera {
   faltan: Recurso[]
 }
 
-/** Los que no pueden recibirlo no ocupan lugar: con la cola frenada, detenidos o sin poder entregar. */
-function laFila(d: DatosEncargos, s: Situacion): EnEspera[] {
+/** La de un turno. Los que no pueden recibirlo no ocupan lugar: con la cola frenada, detenidos por ti o sin poder entregar. */
+function laFila(d: DatosEncargos, s: Situacion, que: Recurso): EnEspera[] {
   const faltan = (q: Quien, turnos: readonly Recurso[]) => {
     const tiene = turnosDe(d, q).map((t) => t.que)
     return turnos.filter((r) => !tiene.includes(r))
   }
-  return pedidos(d).flatMap(({ quien, pedido }): EnEspera[] => {
+  return filaComoSeDa(d, que).flatMap(({ quien, pedido }): EnEspera[] => {
     const e = d.encargos.find((x) => x.id === quien.encargo) ?? null
     if (e && (estaFrenada(d, e.proyecto) || necesitaAlUsuario(e) || sinEntregar(d, e, s))) return []
     return [{ quien, e, faltan: faltan(quien, pedido.turnos) }]
@@ -379,19 +468,64 @@ function laFila(d: DatosEncargos, s: Situacion): EnEspera[] {
 const ocupado = (d: DatosEncargos, r: Recurso, proyecto: string): boolean =>
   quienLoOcupa(d.turnos, r, proyecto) !== undefined
 
+/** Le falta más de un turno: está en la fila del primero que tiene otro, como lo mira el reparto. */
+const suFila = (d: DatosEncargos, x: EnEspera): Recurso | undefined =>
+  x.faltan.find((r) => ocupado(d, r, x.quien.proyecto)) ?? x.faltan[0]
+
 /**
- * Cuántos van antes de uno de `proyecto`: del motor, todos; de la carpeta y las pruebas, los suyos. Si son otros
- * proyectos los que llenan el tope de pruebas (D-486), también uno por cada proyecto que espera desde antes ese lugar.
+ * Los que cuentan en la fila de un turno, mirada desde `proyecto`: del motor, todos; de la carpeta y las pruebas, los
+ * suyos. Si son otros proyectos los que llenan el tope de pruebas (D-486), también el primero de cada proyecto que espera
+ * ese lugar.
  */
-function vanAntes(d: DatosEncargos, que: Recurso, proyecto: string, antes: readonly EnEspera[]): number {
-  const piden = antes.filter((o) => o.faltan.includes(que)).map((o) => o.quien.proyecto)
-  if (que === 'motor') return piden.length
-  const suyos = piden.filter((p) => mismoProyecto(p, proyecto)).length
+function cuentanEn(d: DatosEncargos, que: Recurso, proyecto: string, fila: readonly EnEspera[]): EnEspera[] {
+  const piden = fila.filter((o) => o.faltan.includes(que))
+  if (que === 'motor') return piden
   const ocupa = quienLoOcupa(d.turnos, que, proyecto)
-  if (!ocupa || mismoProyecto(ocupa.proyecto, proyecto)) return suyos
-  const corren = d.turnos.filter((t) => t.que === que).map((t) => t.proyecto)
-  const otros = piden.filter((p) => ![proyecto, ...corren].some((x) => mismoProyecto(x, p)))
-  return suyos + new Set(otros.map(clave)).size
+  const llenan = ocupa && !mismoProyecto(ocupa.proyecto, proyecto)
+  const vistos = new Set(d.turnos.filter((t) => t.que === que).map((t) => clave(t.proyecto)))
+  return piden.filter((o) => {
+    if (mismoProyecto(o.quien.proyecto, proyecto)) return true
+    const k = clave(o.quien.proyecto)
+    if (!llenan || vistos.has(k)) return false
+    vistos.add(k)
+    return true
+  })
+}
+
+/** Qué más la frena, para decirlo en su renglón: si solo es que otro tiene el turno, ya lo dicen los Turnos. */
+function porqueEnFila(d: DatosEncargos, x: EnEspera, que: Recurso, s: Situacion): string | null {
+  const espera = porQueEspera(d, x.quien, s)
+  const mide = pedidoDe(d, x.quien)?.sola === true
+  return espera && (mide || !ocupado(d, que, x.quien.proyecto)) ? espera : null
+}
+
+const deQuien = ({ encargo }: Quien): PuestoVisto['quien'] =>
+  encargo === COMPLETA ? 'completa' : encargo === CORRIDA ? 'corrida' : 'chat'
+
+/** Cada fila que espera alguien de este proyecto, entera: con los de otros y con lo que pidió su chat (E-213). */
+function verFilas(d: DatosEncargos, proyecto: string, s: Situacion): AhoraEncargos['filas'] {
+  const de = (que: Recurso): PuestoVisto[] => {
+    const puestos = cuentanEn(d, que, proyecto, laFila(d, s, que)).map((x, i): PuestoVisto => {
+      const desde = pedidoDe(d, x.quien)?.desde ?? 0
+      if (!mismoProyecto(x.quien.proyecto, proyecto)) return { lugar: i + 1, quien: 'otro', desde }
+      const suya = suFila(d, x)
+      const orden = pedidoDe(d, x.quien)?.orden
+      const porque = (x.e && porDetenido(x.e)) ?? porqueEnFila(d, x, que, s)
+      return {
+        lugar: i + 1,
+        quien: x.e ? 'encargo' : deQuien(x.quien),
+        ...(x.e ? { id: x.e.id, titulo: x.e.titulo } : {}),
+        ...(orden ? { orden } : {}),
+        desde,
+        ...(suya && suya !== que ? { en: suya } : {}),
+        ...(porque ? { porque } : {}),
+      }
+    })
+    // Con nadie de acá que espere primero este turno, no hay fila que mostrar; los de atrás del último no le importan.
+    const ultimo = puestos.findLastIndex((p) => p.quien !== 'otro' && p.quien !== 'completa' && !p.en)
+    return puestos.slice(0, ultimo + 1)
+  }
+  return { pruebas: de('pruebas'), motor: de('motor'), carpeta: de('carpeta') }
 }
 
 /**
@@ -402,7 +536,7 @@ function esperanTurno(
   d: DatosEncargos,
   proyecto: string,
   s: Situacion,
-  fila: readonly EnEspera[],
+  filas: Record<Recurso, EnEspera[]>,
 ): TurnoEsperado[] {
   if (estaFrenada(d, proyecto)) return []
   const frenados = abiertosDe(d, proyecto).flatMap((e): TurnoEsperado[] =>
@@ -419,25 +553,26 @@ function esperanTurno(
         ]
       : [],
   )
-  const enFila = fila.flatMap((x, i): TurnoEsperado[] => {
+  const todos = (['pruebas', 'motor', 'carpeta'] as const).flatMap((que) =>
+    filas[que].map((x, i) => ({ x, i, que, fila: filas[que] })),
+  )
+  const enFila = todos.flatMap(({ x, i, que, fila }): TurnoEsperado[] => {
     const copia = x.e ? x.e.copia : proyecto
+    if (!mismoProyecto(x.quien.proyecto, proyecto) || !copia || suFila(d, x) !== que) return []
     // Las pruebas completas ocupan su lugar en la fila, pero no las espera ninguna IA.
-    if (!mismoProyecto(x.quien.proyecto, proyecto) || !copia || x.quien.encargo === COMPLETA) return []
-    // Le falta más de uno: está en la fila del primero que tiene otro, como lo mira el reparto.
-    const que = x.faltan.find((r) => ocupado(d, r, proyecto)) ?? x.faltan[0]
-    if (!que) return []
+    if (x.quien.encargo === COMPLETA) return []
     const espera = (x.e && queEspera(d, x.e.id, s)) ?? SIGUE_YA
-    const loTieneOtro = ocupado(d, que, proyecto)
+    const porque = x.e && porqueEnFila(d, x, que, s)
     return [
       {
         proyecto,
         copia,
         frente: x.e?.frente ?? null,
         recurso: que,
-        lugar: vanAntes(d, que, proyecto, fila.slice(0, i)) + 1,
+        lugar: cuentanEn(d, que, proyecto, fila.slice(0, i)).length + 1,
         espera,
         ...(x.e?.estado === 'hecho' ? { cerrado: true as const } : {}),
-        ...(!loTieneOtro && espera !== SIGUE_YA ? { porque: espera } : {}),
+        ...(porque ? { porque } : {}),
       },
     ]
   })
@@ -451,10 +586,14 @@ export function resumir(
   s: Situacion,
   ahora: number,
 ): ResumenEncargos[] {
-  const fila = laFila(d, s)
+  const filas = {
+    pruebas: laFila(d, s, 'pruebas'),
+    motor: laFila(d, s, 'motor'),
+    carpeta: laFila(d, s, 'carpeta'),
+  }
   return proyectos.flatMap((proyecto) => {
     const v = verAhora(d, proyecto, s, ahora)
-    const turnos = esperanTurno(d, proyecto, s, fila)
+    const turnos = esperanTurno(d, proyecto, s, filas)
     const r = {
       proyecto,
       trabajando: v.trabajando.length,

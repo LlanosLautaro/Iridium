@@ -898,7 +898,7 @@ describe('quien mide no retiene el motor esperando (T-474)', () => {
     let d = fila(corre(conCarpeta(cinco(), quien('E-5'), true), 'E-5', 100, 'motor'))
     expect(toca(d)).toEqual(['lanzar E-4'])
     d = corre(d, 'E-4', 101)
-    expect(queEspera(d, 'E-2', s())).toBe('Espera el motor: lo tiene «Lo de y»')
+    expect(queEspera(d, 'E-2', s())).toBe('Espera el motor, para medir sin nada al lado: lo tiene «Lo de y»')
     // Suelta el motor con las pruebas de Beta en marcha: no empieza otra orden, y al terminar arranca.
     d = bien(soltar(termina(d, 100), quien('E-5'), 'todo', 501))
     expect(toca(d)).toEqual([])

@@ -27,6 +27,12 @@ export interface EncargoVisto {
   copia?: string
   /** Qué espera, si no trabaja y sigue cuando se dé: el motor, la carpeta, las pruebas. */
   espera?: string
+  /** Cómo empieza uno de la cola, si no es cuando le toque: a la fuerza, o cuando alguien lo empiece. */
+  arranque?: 'ya' | 'mano'
+  /** En qué lista se puede cambiar su lugar (E-213); sin esto, su lugar no se elige. */
+  ordena?: 'fila' | 'cola'
+  /** La IA del proyecto lo detuvo solo a él, y por qué. */
+  detenido?: { desde: number; por: string }
   /** No sigue hasta que haya lugar en la papelera de las copias, aunque su IA todavía escriba (T-407). */
   frenado?: true
   partes: ParteEncargo[]
@@ -60,6 +66,10 @@ export interface TurnoVisto {
   detalle: string
   /** El frente que sigue en la fila. */
   sigue: string | null
+  /** Sigue algo que pidió el chat del proyecto. */
+  sigueChat?: true
+  /** Siguen las pruebas completas, que corre Iridium sola. */
+  sigueCompleta?: true
 }
 
 /** Una vez que Iridium borró solo copias viejas de su papelera porque faltaba lugar (T-407). */
@@ -79,6 +89,41 @@ export interface OcupaMasVisto {
   detalle: string
 }
 
+/** La cola detenida sin que la frenara el usuario (T-441): nadie empieza ni recibe un turno, y se puede soltar. */
+export interface DetenidaVista {
+  /** `director`, la IA del proyecto; `version`, está por entrar una versión nueva de Iridium: vale para todos. */
+  quien: 'director' | 'version'
+  desde: number
+  por: string
+  /** Lo que todavía tiene que terminar. */
+  faltan: string[]
+}
+
+/** Lo que el usuario cambia de la cola desde «Ahora» (E-213): el lugar de uno, cómo empieza, o soltar lo detenido. */
+export type OrdenDeCola =
+  | { que: 'mover'; id: string; donde: 'antes' | 'despues'; de: string }
+  | { que: 'empezar'; id: string; como: 'ya' | 'cola' }
+  /** Sin ninguno, la cola entera. */
+  | { que: 'soltar'; ids: string[] }
+
+/** Alguien en la fila de un turno (E-213), en el orden en que se reparte. */
+export interface PuestoVisto {
+  lugar: number
+  /** `corrida`, unas pruebas que pidió la IA del proyecto sin la carpeta (T-463); `completa`, las que corre Iridium sola
+   * (E-195); `otro`, alguien de otro proyecto. */
+  quien: 'encargo' | 'chat' | 'corrida' | 'completa' | 'otro'
+  /** El encargo. */
+  id?: string
+  titulo?: string
+  /** Lo que va a correr, si lo dijo y es de este proyecto. */
+  orden?: string
+  desde: number
+  /** Espera primero este otro turno, y está en esa fila: acá solo ocupa su lugar. */
+  en?: RecursoVisto
+  /** Qué la frena, si no es solo que otro tiene el turno. */
+  porque?: string
+}
+
 /** Cuántos encargos van para la próxima completa y cómo salió la última. */
 export interface CompletaVista {
   titulo: string
@@ -92,8 +137,12 @@ export interface CompletaVista {
 export interface AhoraEncargos {
   /** El usuario frenó la cola (PA-20). */
   frenada: boolean
+  detenida?: DetenidaVista[]
+  /** La fila de cada turno que alguien de este proyecto espera. */
+  filas: Record<RecursoVisto, PuestoVisto[]>
   necesita: NecesitaVisto[]
   trabajando: EncargoVisto[]
+  /** Los que no trabajan, en el orden en que se reparte: primero los que ya empezaron. */
   cola: EncargoVisto[]
   turnos: TurnoVisto[]
   /** Los que terminaron hoy, el último primero. */

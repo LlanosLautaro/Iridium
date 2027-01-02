@@ -23,7 +23,7 @@ import type { CapacidadesMotor, ComandoMotor, ListaComandos } from './comandos'
 import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from './consolas'
 import type { EstadoDemo, ModoDemo } from './demo'
 import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
-import type { AhoraEncargos, ResumenEncargos } from './encargos-vista'
+import type { AhoraEncargos, OrdenDeCola, ResumenEncargos } from './encargos-vista'
 import type {
   CambioEnlace,
   ClaseEtiqueta,
@@ -1907,6 +1907,7 @@ export const CANALES = {
   encargosCambio: 'encargos:cambio',
   frenarEncargos: 'encargos:frenar',
   moverEncargo: 'encargos:mover',
+  conducirEncargos: 'encargos:conducir',
   conversacionElegida: 'conversacion:elegida',
   estadoMotor: 'motor:estado',
   motorCambio: 'motor:cambio',
@@ -2260,6 +2261,8 @@ export interface ApiIridium {
   frenarEncargos(ruta: string, frenar: boolean): Promise<void>
   /** Detiene un encargo sin borrarlo, o hace que siga uno detenido. */
   moverEncargo(ruta: string, id: string, que: 'detener' | 'seguir'): Promise<void>
+  /** Cambia la cola de un proyecto (E-213); dice por qué no se pudo, o null si quedó. */
+  conducirEncargos(ruta: string, orden: OrdenDeCola): Promise<string | null>
   /** Los estilos de respuesta de Claude Code para el tono (AJ-3), sin gastar uso. */
   estilosDeRespuesta(): Promise<EstilosRespuesta>
   /** Elegir con Windows la imagen de perfil de la IA (T-72): las preferencias nuevas, o null si se canceló. */

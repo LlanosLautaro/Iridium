@@ -2428,8 +2428,9 @@ Solo gira la IA encendida. Un programa corriendo, el que está en la fila y el q
 Hecho el 2027-01-01 (E-190): lo único que gira es una IA encendida, en las pestañas, las tarjetas, Frentes, el chat y el celular. El robot cuenta y lista solo esas; los programas y la fila van al lado, en gris. Los de la fila van juntos en el botón «En la fila 3», cada uno con su lugar. Informe: `evidencia/T-440.md`.
 
 ## T-441 — La cola del Director: tope, orden y condiciones
-Estado: en curso · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
-El Director empieza un encargo ya o lo deja en la cola, la ordena y le pone condiciones; Iridium no abre otro mientras haya varios a medias en la fila. Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige. Hecho el 2027-01-01 (E-189, D-485) sin la pantalla: falta ordenar la fila y «Empezar ya» desde Frentes › Ahora, después de T-440.
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
+El Director empieza un encargo ya o lo deja en la cola, la ordena y le pone condiciones; Iridium no abre otro mientras haya varios a medias en la fila. Detalle: `modulos/paralelo/auditoria-esperas.md` › 2. Una cola que se dirige.
+Hecho el 2027-01-01 (D-485): la IA del proyecto dirige la cola, y tú también desde Frentes › Ahora. Ahí ves cada fila en el orden en que les toca, cambias el lugar de uno, lo empiezas ya y sueltas lo que esté detenido. Informes: `evidencia/T-441.md` y `evidencia/E-213.md`.
 
 ## T-442 — Las pruebas que fallan solas
 Estado: hecho · Frente: Orden · Fecha: 2026-12-31 · Origen: la auditoría de las esperas del 2026-12-31
@@ -2616,6 +2617,9 @@ Compartir desde otra app es más rápido que anotar a mano, pero no se entiende 
 Estado: pendiente · Fecha: 2027-01-01 · Origen: E-192 · Tamaño: chico, sola
 El 2027-01-01, en E-192, la prueba de `tests/e2e/i6-uso.spec.ts` «un proyecto que no está a la vista avisa cuando termina» (H-13) se colgó una vez al correr con otras, sin que fallara ninguna comprobación. Repetida tres veces, pasó. No se encontró la causa. Puede ir en el mismo encargo que T-471.
 
+## T-482 — El otro proyecto pierde un lugar al ordenar
+Estado: pendiente · Frente: En paralelo · Fecha: 2027-01-01 · Origen: D-484
+Visto en E-213. Al pasar primero un encargo, el reparto le da el lugar del que estaba antes; cuando ese recibe su turno, los demás se vuelven a acomodar por hora de llegada. Así, en la fila del motor uno de otro proyecto puede quedar un lugar más atrás, y lo mismo la corrida que pidió el chat. D-484 dice que ordenar no le quita el lugar a otro proyecto. La pantalla y `frentes_ver` ya muestran el orden en que de verdad les toca; falta que el reparto respete el lugar. Está en `pedidos` y `conPrioridad`, de `core/encargos.ts`.
 ## T-481 — El gesto Atrás que a veces no vuelve
 Estado: pendiente · Frente: Android · Fecha: 2027-01-01 · Origen: E-155
 En el teléfono emulado, el primer gesto Atrás después de emparejar no volvió a la lista dos veces el 2027-01-01 (12:22 y 16:35). A las 16:35 Android aceptó el gesto y la app siguió en el proyecto. Después, 88 gestos seguidos anduvieron. Falta saber si el gesto llegó a la app (`handleOnBackPressed`) o se perdió en el emulador: si llegó, también puede pasar en el celular del usuario. Lo medido, en `modulos/android/estado.md` › Log de iteraciones.
