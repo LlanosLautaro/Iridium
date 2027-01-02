@@ -589,7 +589,8 @@ export function textoPlano(html: string): string {
       },
     )
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|li|div|h\d|pre|blockquote)>/gi, '\n')
+    .replace(/<\/li>\s*/gi, '\n')
+    .replace(/<\/(p|div|h\d|pre|blockquote)>/gi, '\n')
     .replace(/<li[^>]*>/gi, '• ')
     .replace(/<[^>]+>/g, '')
     .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, e: string) => ENTIDADES[e] ?? '')

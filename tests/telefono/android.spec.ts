@@ -320,3 +320,45 @@ test('una foto de la cámara llega a la PC con la respuesta', async () => {
     .toContain('A)')
   expect(await readdir(join(respuestas, 'Q-1'))).toHaveLength(1)
 })
+
+test('cada cosa junto a su casilla, y el gesto Atrás cierra la grande sin marcar nada (T-401)', async () => {
+  const estado = join(raiz, 'Alfa', 'docs', 'estado.md')
+  await writeFile(
+    join(raiz, 'Alfa', 'docs', 'scripts.md'),
+    '# Scripts\n\n## Abrir la galería\n**Ejecutar:** `echo`\n',
+  )
+  const antes = await readFile(estado, 'utf8')
+  await writeFile(
+    estado,
+    antes.replace(
+      '\n\n## Próximo paso',
+      `\n- **Q-2 — Prueba la galería nueva**
+  Tipo: prueba
+  Contexto: con \`scripts.md\` › Abrir la galería.
+  1. Abre la galería.
+  2. Achica la ventana.
+  - [ ] La grilla no se corta (así tiene que quedar \`diseno/pantallas/galeria.html\`)
+  - [ ] El fondo es claro (\`capturas/claro.svg\`)
+  - [ ] El pie no tapa nada (el pie \`capturas/no-esta.png\`)
+
+## Próximo paso`,
+    ),
+  )
+  await alInicio()
+  await pagina.getByRole('button', { name: /Bandeja/ }).click()
+  await pagina.getByText('Prueba la galería nueva').click({ timeout: 30_000 })
+  const casillas = pagina.locator('.item-prueba')
+  await expect(casillas.nth(0).locator('.mini-pz img')).toBeVisible({ timeout: 20_000 })
+  await expect(pagina.locator('.en-la-pc')).toContainText('Esto se hace en la PC')
+  await captura('test-results/telefono-junto.png')
+  await casillas.nth(2).scrollIntoViewIfNeeded()
+  await expect(casillas.nth(2).locator('.mini-pz.falta')).toHaveText('No está en la PC.')
+  await captura('test-results/telefono-junto-abajo.png')
+  await casillas.nth(0).getByRole('button', { name: 'Ver en grande: Así tiene que quedar' }).click()
+  await expect(pagina.getByRole('dialog')).toBeVisible()
+  await captura('test-results/telefono-junto-grande.png')
+  await pagina.waitForTimeout(600)
+  await gestoAtras()
+  await expect(pagina.getByRole('dialog')).toHaveCount(0)
+  await expect(casillas.nth(0).getByRole('checkbox')).not.toBeChecked()
+})

@@ -11,11 +11,13 @@ import { extname, join, normalize, resolve } from 'node:path'
 import { type Browser, chromium, expect, type Page, test } from '@playwright/test'
 import type { TarjetaProyecto } from '../../src/compartido/puente'
 import { vistaDiseno } from '../../src/main/app/diseno'
+import { Documentos } from '../../src/main/app/documentos'
 import { anotarIdea, ideasDeProyecto, lugarDeSueltas } from '../../src/main/app/ideas'
 import { Pendientes } from '../../src/main/app/pendientes'
 import { ArchivoBorradores } from '../../src/main/infra/borradores'
 import { archivoCelular } from '../../src/main/infra/celular'
 import { ArchivoVistos } from '../../src/main/infra/diseno/vistos'
+import { ImagenesDeDocs } from '../../src/main/infra/imagenes-docs'
 import { redFalsa } from '../../src/main/infra/red-local'
 import { Celular } from '../../src/main/puente/celular'
 import { CONTEXTO_CIFRADO, certificadoDeLaPrueba, verCertificado } from './certificado-movil'
@@ -57,6 +59,7 @@ let celular: Celular | null = null
 let pagina: Page
 let puerto: number
 let pendientes: Pendientes
+const imagenes = new ImagenesDeDocs()
 
 const ruta = (nombre: string) => join(base, nombre)
 const respuesta = (codigo: string) => join(ruta('Alfa'), 'docs', 'respuestas', `${codigo}.md`)
@@ -113,6 +116,13 @@ async function prenderPc(): Promise<Celular> {
           `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900"><rect width="1440" height="900" fill="${archivo.includes('lista') ? 'teal' : 'indigo'}"/></svg>`,
         ).toString('base64')}`,
     },
+    // Lo que nombra una pregunta, en su lugar, se pide por su ruta como lo del chat (T-401).
+    conversacion: {
+      imagen: async (_r: string, cual: string) =>
+        `data:image/svg+xml;base64,${Buffer.from(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900"><rect width="1440" height="900" fill="${cual.includes('lista') ? 'teal' : 'indigo'}"/></svg>`,
+        ).toString('base64')}`,
+    } as unknown as NonNullable<ConstructorParameters<typeof Celular>[0]['conversacion']>,
     ideas: (r) => ideasDeProyecto(r ?? lugarDeSueltas(join(base, 'Ideas'))),
     anotar: (r, escrito, imagenes) =>
       anotarIdea(r ?? lugarDeSueltas(join(base, 'Ideas')), escrito, undefined, imagenes),
@@ -256,19 +266,106 @@ test('lo citado a la vista: las maquetas por su nombre y los sitios con su vista
   await pagina.locator('.q', { hasText: '¿La galería va como en la maqueta?' }).first().click()
   await expect(pagina.getByRole('heading', { name: '¿La galería va como en la maqueta?' })).toBeVisible()
   // Las maquetas, por su nombre del índice; la que no está, avisada.
-  const maquetas = pagina.getByRole('list', { name: 'Maquetas citadas' })
-  await expect(maquetas.getByRole('listitem')).toHaveCount(2)
-  await expect(maquetas.getByText('La galería')).toBeVisible()
-  await expect(maquetas.getByText(/No se encontró la maqueta/)).toBeVisible()
+  const maquetas = pagina.locator('.cuerpo-cel > .suyo')
+  await expect(maquetas.locator('.nombre-pz')).toHaveText([
+    'La galería',
+    /^vieja · diseno\/pantallas\/vieja\.html$/,
+  ])
+  await expect(maquetas.getByText('No está en la PC.')).toBeVisible()
   // El sitio con su vista previa, y el que no la tiene, con la dirección; los dos son enlaces que abren el navegador.
   const sitio = pagina.locator('.sitio-citado', { hasText: 'Descargar Tailscale' })
   await expect(sitio).toHaveAttribute('href', 'https://tailscale.com/download')
   await expect(sitio.getByText('Una red privada entre tus equipos.')).toBeVisible()
   await expect(sitio.locator('img')).toBeVisible()
   await expect(pagina.locator('.sitio-citado.sin-vista')).toContainText('https://ejemplo.org/sin-vista')
-  // Todo antes de las opciones y sin abrir los detalles.
+  // Todo antes de las opciones; el contexto pasa de tres renglones y queda plegado.
   await expect(pagina.getByRole('button', { name: 'Mostrar detalles' })).toBeVisible()
+  await expect(pagina.locator('.contexto')).toBeHidden()
   await pagina.screenshot({ path: 'test-results/t250-movil-citado.png', fullPage: true })
+})
+
+test('cada cosa junto a su casilla o su opción, las instrucciones a la vista y el script en la PC (T-401)', async () => {
+  const docs = join(ruta('Alfa'), 'docs')
+  await mkdir(join(docs, 'evidencia'), { recursive: true })
+  await mkdir(join(docs, 'diseno', 'pantallas'), { recursive: true })
+  for (const n of ['lista', 'antes', 'redonda']) await writeFile(join(docs, 'evidencia', `${n}.png`), 'png')
+  await writeFile(join(docs, 'diseno', 'pantallas', 'conica.html'), '<!doctype html><p>Cónica</p>')
+  await writeFile(join(docs, 'scripts.md'), '# Scripts\n\n## Abrir el catálogo\n**Ejecutar:** `echo`\n')
+  const estado = await readFile(join(docs, 'estado.md'), 'utf8')
+  await writeFile(
+    join(docs, 'estado.md'),
+    estado.replace(
+      '\n\n## Próximo paso',
+      `\n- **Q-12 — Prueba el buscador nuevo**
+  Tipo: prueba
+  Contexto: con \`scripts.md\` › Abrir el catálogo.
+  1. Escribe «lám».
+  2. Borra letra por letra.
+  - [ ] Queda solo lo que buscas (así tiene que quedar \`evidencia/lista.png\`, antes \`evidencia/antes.png\`)
+  - [ ] Entra en el rincón (lámpara de pie \`evidencia/no.png\`)
+- **Q-13 — ¿Qué lámpara?**
+  Tipo: decisión
+  Decide: la forma.
+  Contexto: las dos entran.
+  Opciones:
+  A) Cónica (\`diseno/pantallas/conica.html\`) (recomendada: gasta menos) — alumbra la mesa
+  B) Redonda (\`evidencia/redonda.png\`) — alumbra todo el cuarto
+
+## Próximo paso`,
+    ),
+  )
+  pendientes = new Pendientes(
+    new ArchivoBorradores(join(base, '.datos', 'borradores.json')),
+    Date.now,
+    new Documentos(
+      (c) => imagenes.de(c),
+      (c) => imagenes.mirar(c),
+    ),
+  )
+  await verLoNuevo()
+  const irA = async (titulo: string) => {
+    await pagina
+      .getByRole('navigation', { name: 'Secciones' })
+      .getByRole('button', { name: /Bandeja/ })
+      .click()
+    await pagina.locator('.q', { hasText: titulo }).first().click()
+  }
+  await irA('Prueba el buscador nuevo')
+  await expect(pagina.locator('.contexto')).toContainText('1. Escribe «lám».')
+  await expect(pagina.locator('.en-la-pc')).toHaveText('Abrir el catálogoEsto se hace en la PC')
+  const casillas = pagina.locator('.item-prueba')
+  await expect(casillas.nth(0).locator('.casilla')).toHaveText('Queda solo lo que buscas')
+  await expect(casillas.nth(0).locator('.nombre-pz')).toHaveText(['Así tiene que quedar', 'Antes'])
+  await expect(casillas.nth(0).locator('.mini-pz img')).toHaveCount(2)
+  await expect(casillas.nth(1).locator('.mini-pz.falta')).toHaveText('No está en la PC.')
+  await expect(casillas.nth(1).locator('.nombre-pz')).toHaveText('Lámpara de pie · evidencia/no.png')
+  // A todo el ancho, una debajo de la otra.
+  const [a, b] = await casillas
+    .nth(0)
+    .locator('.mini-pz')
+    .evaluateAll((xs) => xs.map((x) => x.getBoundingClientRect()))
+  expect(a?.width).toBeGreaterThan(330)
+  expect(b?.top).toBeGreaterThan(a?.bottom ?? 0)
+  await pagina.locator('.cuerpo-cel').screenshot({ path: 'test-results/pri10-movil-prueba.png' })
+  await casillas.nth(0).getByRole('button', { name: 'Ver en grande: Antes' }).click()
+  await expect(pagina.getByRole('img', { name: 'La imagen Antes' })).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/pri10-movil-visor.png' })
+  await pagina.goBack()
+  await expect(casillas.nth(0).getByRole('checkbox')).not.toBeChecked()
+  await pagina.getByRole('button', { name: 'Volver' }).click()
+
+  await irA('¿Qué lámpara?')
+  const opciones = pagina.locator('.opciones-cel .con-suyo')
+  await expect(opciones.nth(0).locator('.opcion')).toContainText('A) Cónica')
+  await expect(opciones.nth(0).locator('.nombre-pz')).toHaveText('conica')
+  await expect(opciones.nth(1).locator('.mini-pz img')).toHaveCount(1)
+  await expect(opciones.nth(1).locator('.nombre-pz')).toHaveCount(0)
+  await expect(pagina.locator('.contexto')).toBeVisible()
+  await expect(pagina.getByRole('button', { name: 'Mostrar detalles' })).toHaveCount(0)
+  await opciones.nth(1).getByRole('button', { name: 'Ver en grande: Redonda' }).click()
+  await pagina.goBack()
+  await expect(opciones.nth(1).getByRole('radio')).not.toBeChecked()
+  await pagina.locator('.cuerpo-cel').screenshot({ path: 'test-results/pri10-movil-decision.png' })
 })
 
 test('lo que se aprueba, en texto, debajo de «Qué se decide» (T-161)', async () => {
@@ -404,7 +501,8 @@ test('contestar una decisión y una prueba desde la Bandeja', async () => {
     'las fotos se ven mejor; entran 8',
   ])
   await expect(pagina.getByText('Decide:')).toHaveCount(0)
-  await pagina.getByRole('button', { name: 'Mostrar detalles' }).click()
+  // El contexto corto, a la vista (T-401).
+  await expect(pagina.getByRole('button', { name: 'Mostrar detalles' })).toHaveCount(0)
   await expect(pagina.getByText('la grilla se ve mejor con fotos')).toBeVisible()
   await pagina.getByLabel(/A\) Lista/).check()
   await pagina.getByRole('textbox', { name: 'Nota' }).fill('La lista, por ahora')
@@ -456,7 +554,7 @@ test('las maquetas citadas se abren ahí mismo y la respuesta lleva fotos (T-320
     await pagina.locator('.q', { hasText: '¿La galería muestra una lista o una grilla?' }).click()
   }
   await abrir()
-  const maquetas = pagina.getByRole('list', { name: 'Maquetas citadas' })
+  const maquetas = pagina.locator('.cuerpo-cel > .suyo')
   await expect(maquetas.locator('img')).toHaveCount(2)
   await pagina.getByLabel(/B\) Grilla/).check()
   await pagina.getByLabel('Nota').fill('Se corta así')
@@ -472,7 +570,7 @@ test('las maquetas citadas se abren ahí mismo y la respuesta lleva fotos (T-320
   const antes = await lugar()
 
   // Entera, encima de la pregunta; abajo se pasa a la otra; Atrás vuelve a donde estaba, con lo escrito.
-  await maquetas.getByRole('button', { name: 'Fotos, en lista' }).click()
+  await maquetas.getByRole('button', { name: 'Ver en grande: Fotos, en lista' }).click()
   await expect(pagina.getByRole('img', { name: 'La maqueta Fotos, en lista' })).toBeVisible()
   await pagina.locator('.encima').getByRole('button', { name: 'Fotos, en grilla' }).click()
   await expect(pagina.getByRole('img', { name: 'La maqueta Fotos, en grilla' })).toBeVisible()

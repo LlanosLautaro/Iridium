@@ -32,7 +32,7 @@ const estado = (preguntas: string) =>
 const ALFA = `- **Q-7 — ¿La miniatura muestra el modelo 3D o la textura plana?**
   Tipo: decisión · frena
   Decide: cómo se ve cada modelo en la galería. Frena la galería.
-  Contexto: D-032 (miniaturas), \`04-ux.md\` › W-14. Opciones: A) 3D (recomendada) — tarda un poco más en cargar · B) plana.
+  Contexto: D-032 (miniaturas), \`04-ux.md\` › W-14. ${'Cómo se llegó a las dos formas, contado entero. '.repeat(12)}Opciones: A) 3D (recomendada) — tarda un poco más en cargar · B) plana.
 - **Q-8 — ¿I-4 (clasificar) funciona como esperabas?**
   Tipo: prueba
   Contexto: instalá la última versión (\`scripts.md\` › Abrir Iridium).
@@ -110,7 +110,7 @@ test('los pendientes del proyecto con lo que citan y «Ver entero» en Docs (H-9
   await expect(q7.locator('.decide p')).toHaveText('cómo se ve cada modelo en la galería. Frena la galería.')
   await expect(q7.locator('.opcion-q').first().locator('.cambia')).toHaveText('tarda un poco más en cargar')
   await expect(q7.locator('.opcion-q').nth(1).locator('.cambia')).toHaveCount(0)
-  // El contexto y las citas, plegados en «Mostrar detalles» (Q-62); lo citado, una línea por cita, sin su texto.
+  // El contexto largo y las citas, plegados en «Mostrar detalles» (Q-62); lo citado, una línea por cita, sin su texto.
   await expect(q7.locator('.cab-cita')).toHaveCount(0)
   await q7.getByRole('button', { name: 'Mostrar detalles · contexto y 2 citas' }).click()
   await expect(q7.locator('.cab-cita .ref')).toHaveText(['D-032', '04-ux.md › W-14'])

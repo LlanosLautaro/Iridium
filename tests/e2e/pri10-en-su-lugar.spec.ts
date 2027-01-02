@@ -1,0 +1,224 @@
+// PR-I10 (T-401, E-183) con la app abierta y el motor falso: cada imagen, maqueta o script junto a su casilla o su opción,
+// con su nombre; las instrucciones a la vista; el botón del script en el chat.
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { expect, type Page, test } from '@playwright/test'
+import { cerrarAbiertas, electron } from '../../tools/abiertas'
+
+const ESTADO = `# Estado
+
+## Preguntas abiertas
+- **Q-1 — Prueba el buscador nuevo del catálogo**
+  Tipo: prueba
+  Contexto: con \`scripts.md\` › Abrir el catálogo.
+  1. Escribe «lám».
+  2. Borra letra por letra con Retroceso.
+  - [ ] Con tres letras queda solo lo que buscas (así tiene que quedar la lista \`evidencia/lista.svg\`, antes \`evidencia/antes.svg\`)
+  - [ ] Se ve como la maqueta (\`diseno/pantallas/buscar.html\`)
+  - [ ] La de pie entra en el rincón (lámpara de pie \`evidencia/no-esta.png\`, dañada \`evidencia/danada.png\`)
+  - [ ] Cierra con \`scripts.md\` › Cerrar todo.
+- **Q-2 — ¿Qué pantalla lleva la lámpara de mesa?**
+  Tipo: decisión
+  Decide: la forma de la pantalla.
+  Contexto: las dos entran en el estante.
+  Opciones:
+  A) Cónica (\`evidencia/conica.svg\`) (recomendada: gasta menos) — alumbra solo la mesa
+  B) Redonda (\`evidencia/redonda.svg\`) — alumbra parejo todo el cuarto
+- **Q-3 — ¿Seguimos con la versión larga?**
+  Tipo: decisión
+  Decide: si va.
+  Contexto: ${'un contexto largo que no entra en tres renglones de la tarjeta porque cuenta cómo se llegó; '.repeat(6)}fin.
+  Opciones:
+  A) Sí (recomendada: está lista) — sigo
+  B) No — la saco
+- **Q-4 — Una prueba larga**
+  Tipo: prueba
+  Contexto: sigue estos pasos.
+${Array.from({ length: 12 }, (_, i) => `  ${i + 1}. Paso número ${i + 1}.`).join('\n')}
+  - [ ] Anda
+
+## Próximo paso
+Seguir.
+`
+
+const svg = (color: string, texto: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800"><rect width="1280" height="800" fill="${color}"/><text x="60" y="160" font-size="96" fill="white">${texto}</text></svg>`
+
+let raiz: string
+let datos: string
+test.beforeEach(async () => {
+  raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
+  datos = await mkdtemp(join(tmpdir(), 'iridium-e2e-datos-'))
+  await writeFile(join(datos, 'config.json'), JSON.stringify({ version: 1, raiz }))
+  const docs = join(raiz, 'Alfa/docs')
+  await mkdir(join(docs, 'evidencia'), { recursive: true })
+  await mkdir(join(docs, 'diseno/pantallas'), { recursive: true })
+  await writeFile(join(docs, 'estado.md'), ESTADO)
+  await writeFile(
+    join(docs, 'scripts.md'),
+    '# Scripts\n\n## Abrir el catálogo\n**Ejecutar:** `echo catalogo-abierto`\n\n## Cerrar todo\n**Ejecutar:** `echo todo-cerrado`\n\n## Perdido\n**Abrir:** `no-esta`\n',
+  )
+  for (const [n, color] of Object.entries({
+    lista: 'teal',
+    antes: 'slategray',
+    conica: 'indigo',
+    redonda: 'sienna',
+  }))
+    await writeFile(join(docs, `evidencia/${n}.svg`), svg(color, n))
+  await writeFile(join(docs, 'evidencia/danada.png'), 'no es una imagen')
+  await writeFile(
+    join(docs, 'diseno/pantallas/buscar.html'),
+    '<!doctype html><body style="background:rgb(20,60,90);color:white"><h1>Buscar</h1>',
+  )
+})
+test.afterEach(async () => {
+  await cerrarAbiertas()
+  for (const c of [raiz, datos])
+    await rm(c, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+})
+
+async function abrir(): Promise<Page> {
+  const env = {
+    ...process.env,
+    IRIDIUM_DATOS: datos,
+    IRIDIUM_MOTOR: 'falso',
+    IRIDIUM_FALSO_PASO_MS: '40',
+    IRIDIUM_REVISION: 'no',
+    IRIDIUM_OCULTA: '1',
+  } as Record<string, string>
+  delete env.ELECTRON_RUN_AS_NODE
+  const win = await (await electron.launch({ args: ['.'], env })).firstWindow()
+  await win.setViewportSize({ width: 1440, height: 1100 })
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  await win
+    .getByRole('navigation', { name: 'Secciones del proyecto' })
+    .getByRole('button', { name: /^Bandeja/ })
+    .click()
+  return win
+}
+
+test('una prueba: cómo se hace a la vista y cada cosa debajo de su casilla', async () => {
+  const win = await abrir()
+  const q1 = win.locator('[data-q="Q-1"]').first()
+  // Las instrucciones y su script, arriba y sin abrir nada.
+  await expect(q1.locator('.contexto li')).toHaveText([
+    'Escribe «lám».',
+    'Borra letra por letra con Retroceso.',
+  ])
+  await expect(q1.getByRole('button', { name: /detalles|Mostrar todo/ })).toHaveCount(0)
+  const casillas = q1.locator('.con-suyo')
+  await expect(casillas).toHaveCount(4)
+  await expect(casillas.nth(0).locator('.texto-punto')).toHaveText('Con tres letras queda solo lo que buscas')
+  await expect(casillas.nth(0).locator('.nombre-pz')).toHaveText(['Así tiene que quedar la lista', 'Antes'])
+  await expect(casillas.nth(1).locator('.nombre-pz')).toHaveText(['buscar'])
+  await expect(casillas.nth(1).frameLocator('iframe').getByRole('heading', { name: 'Buscar' })).toBeVisible()
+  // La que no está y la dañada lo dicen, con su nombre y su ruta; ninguna imagen rota.
+  await casillas.nth(2).scrollIntoViewIfNeeded()
+  await expect(casillas.nth(2).locator('.mini-pz.falta')).toHaveText([
+    'No está en esta PC.',
+    'El archivo está dañado: no se pudo abrir.',
+  ])
+  await expect(casillas.nth(2).locator('.nombre-pz').first()).toHaveText(
+    'Lámpara de pie · evidencia/no-esta.png',
+  )
+  // Nada se repite arriba.
+  await expect(q1.locator('.citado-q')).toHaveCount(0)
+  await expect(q1.locator('.scripts-q')).toHaveCount(2)
+  await expect(casillas.nth(3).getByRole('button', { name: 'Cerrar todo' })).toBeVisible()
+  await q1.screenshot({ path: 'test-results/pri10-prueba.png' })
+
+  // Con el teclado: se abre en grande, se pasa a la otra de su casilla y el foco vuelve; la casilla no se marca.
+  await casillas.nth(0).getByRole('button', { name: 'Así tiene que quedar la lista' }).focus()
+  await win.keyboard.press('Enter')
+  await expect(win.getByRole('dialog', { name: 'Así tiene que quedar la lista' })).toBeVisible()
+  await win.keyboard.press('ArrowRight')
+  await expect(win.getByRole('dialog', { name: 'Antes' })).toBeVisible()
+  await win.screenshot({ path: 'test-results/pri10-visor.png' })
+  await win.keyboard.press('Escape')
+  await expect(win.getByRole('dialog')).toHaveCount(0)
+  await expect(casillas.nth(0).getByRole('button', { name: 'Antes' })).toBeFocused()
+  await expect(casillas.nth(0).getByRole('checkbox')).not.toBeChecked()
+  await casillas.nth(1).getByRole('button', { name: 'Agrandar la maqueta buscar' }).click()
+  await expect(win.getByRole('dialog', { name: 'buscar' })).toBeVisible()
+  await win.keyboard.press('Escape')
+
+  await casillas.nth(3).getByRole('button', { name: 'Cerrar todo' }).click()
+  await expect(win.getByRole('region', { name: 'Consolas' }).locator('.pantalla-consola')).toContainText(
+    'todo-cerrado',
+  )
+
+  // La larga se corta a ocho renglones, con «Mostrar todo».
+  const q4 = win.locator('[data-q="Q-4"]').first()
+  const texto = q4.locator('.contexto')
+  const alto = () => texto.evaluate((e) => e.clientHeight / Number.parseFloat(getComputedStyle(e).lineHeight))
+  expect(await alto()).toBeCloseTo(8, 0)
+  await q4.screenshot({ path: 'test-results/pri10-larga.png' })
+  await q4.getByRole('button', { name: 'Mostrar todo' }).click()
+  expect(await alto()).toBeGreaterThan(11)
+  await q4.getByRole('button', { name: 'Mostrar menos' }).click()
+  expect(await alto()).toBeCloseTo(8, 0)
+})
+
+test('una decisión: lo de cada opción debajo de ella, y mirar no la elige', async () => {
+  const win = await abrir()
+  const q2 = win.locator('[data-q="Q-2"]').first()
+  const opciones = q2.locator('.con-suyo')
+  await expect(opciones.nth(0).locator('.texto-opcion')).toHaveText(
+    'Cónica (gasta menos)alumbra solo la mesa',
+  )
+  // Sola y sin nombre: sin pie, y en grande lleva el de su opción.
+  await expect(q2.locator('.nombre-pz')).toHaveCount(0)
+  const redonda = opciones.nth(1).locator('img.mini-pz')
+  await expect.poll(() => redonda.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1280)
+  await q2.screenshot({ path: 'test-results/pri10-decision.png' })
+  await redonda.click()
+  await expect(win.getByRole('dialog', { name: 'Redonda' })).toBeVisible()
+  await win.keyboard.press('Escape')
+  await expect(opciones.nth(1).getByRole('radio')).not.toBeChecked()
+  // El contexto corto, a la vista debajo de las opciones; el largo, plegado.
+  await expect(q2.locator('.contexto')).toBeVisible()
+  const debajo = await q2.locator('.contexto').evaluate((e) => e.getBoundingClientRect().top)
+  expect(debajo).toBeGreaterThan(
+    await q2.locator('.opcion-q.otro').evaluate((e) => e.getBoundingClientRect().bottom - 1),
+  )
+  await expect(q2.getByRole('button', { name: /detalles/ })).toHaveCount(0)
+  const q3 = win.locator('[data-q="Q-3"]').first()
+  await expect(q3.locator('.contexto')).toBeHidden()
+  await q3.getByRole('button', { name: 'Mostrar detalles · contexto' }).click()
+  await expect(q3.locator('.contexto')).toBeVisible()
+  await q3.screenshot({ path: 'test-results/pri10-decision-larga.png' })
+
+  // Marcar llena la respuesta; enviar la escribe como siempre, con la ruta.
+  await opciones.nth(1).getByRole('radio').check()
+  await q2.getByRole('button', { name: 'Enviar' }).click()
+  await expect(q2.locator('.resumen-q')).toContainText('Redonda')
+  await expect(q2.locator('.resumen-q img.mini-pz')).toHaveCount(1)
+  await q2.screenshot({ path: 'test-results/pri10-respondida.png' })
+  expect(await readFile(join(raiz, 'Alfa/docs/respuestas/Q-2.md'), 'utf8')).toContain(
+    '**Opción:** B) Redonda (`evidencia/redonda.svg`)',
+  )
+})
+
+test('en el chat, un script nombrado lleva su botón y lo corre', async () => {
+  const win = await abrir()
+  const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
+  await campo.fill(
+    '/mi-skill Con Scripts › «Abrir el catálogo». Y `scripts.md` › Perdido, otra vez `scripts.md` › Perdido.',
+  )
+  await campo.press('Enter')
+  const boton = win.locator('.hilo').getByRole('button', { name: 'Abrir el catálogo' })
+  await expect(boton).toBeVisible({ timeout: 20_000 })
+  await expect(win.locator('.hilo .corre-chat')).toHaveCount(2)
+  await expect(win.locator('.hilo').getByRole('button', { name: 'Perdido' })).toBeDisabled()
+  await win.locator('.hilo').screenshot({ path: 'test-results/pri10-chat.png' })
+  await boton.click()
+  await expect(win.getByRole('region', { name: 'Consolas' }).locator('.pantalla-consola')).toContainText(
+    'catalogo-abierto',
+  )
+  // Uno que ya no está: lo dice un aviso.
+  await writeFile(join(raiz, 'Alfa/docs/scripts.md'), '# Scripts\n')
+  await boton.click()
+  await expect(win.getByRole('alert')).toContainText('No se pudo correr «Abrir el catálogo»')
+  await win.screenshot({ path: 'test-results/pri10-chat-aviso.png' })
+})

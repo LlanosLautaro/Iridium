@@ -177,7 +177,7 @@ La IA puede nombrar en el chat o en una pregunta algo que muestra un plugin (un 
 
 - Lo de los corchetes es el nombre que lee el usuario. `<qué mostrar>` es el id con el que el plugin conoce esa cosa (miralo en su código o en sus datos), hasta 300 letras, y puede llevar `/`. Con espacios, el destino va entre `<…>`.
 - La captura es un archivo del proyecto y la sacás vos: Iridium no la hace. En el chat, sin captura queda solo el botón; en una pregunta va siempre.
-- En una pregunta va en el `Contexto:` o en una casilla, nunca en el título ni en una opción, donde no se puede tocar.
+- En una pregunta va junto a su casilla o su opción, o en el `Contexto:` si es de toda la pregunta; nunca en el título, donde no se puede tocar.
 
 **Cómo lo recibe el plugin:** con el evento `ver`. No lleva nada en la ficha ni pide permisos.
 

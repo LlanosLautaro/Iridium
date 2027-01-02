@@ -147,6 +147,9 @@ describe('lo citado en la tarjeta (Pendientes)', () => {
     const ps = await leer()
     expect(ps.find((p) => p.codigo === 'Q-2')?.citado.sitios).toEqual([
       { url: 'https://tailscale.com/download', sitio: 'tailscale.com' },
+    ])
+    // El de una casilla, junto a ella (T-401).
+    expect(ps.find((p) => p.codigo === 'Q-2')?.junto.puntos.flatMap((x) => x.citado.sitios)).toEqual([
       { url: 'https://ejemplo.org/guia', sitio: 'ejemplo.org' },
     ])
     expect(ps.find((p) => p.codigo === 'Q-3')?.citado).toEqual({

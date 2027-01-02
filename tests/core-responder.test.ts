@@ -44,6 +44,20 @@ describe('partesDelContexto', () => {
     })
   })
 
+  it('con casillas, los pasos numerados son cómo se hace y quedan en el contexto (T-401)', () => {
+    const contexto = [
+      'Tipo: prueba',
+      'Contexto: la versión nueva.',
+      '1. Abre.',
+      '2. Cierra.',
+      '- [ ] Sigue',
+    ].join('\n')
+    expect(partesDelContexto(contexto)).toMatchObject({
+      texto: 'la versión nueva.\n1. Abre.\n2. Cierra.',
+      puntos: ['Sigue'],
+    })
+  })
+
   it('sin Tipo ni puntos, el contexto queda igual', () => {
     expect(partesDelContexto('D-32 (miniaturas), `04-ux.md` › W-14.')).toEqual({
       texto: 'D-32 (miniaturas), `04-ux.md` › W-14.',

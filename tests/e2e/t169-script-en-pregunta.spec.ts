@@ -118,7 +118,8 @@ test('un script citado en una pregunta es un botón que lo corre, como en Script
   await panel.getByRole('button', { name: 'Cerrar Saludar' }).click()
   await expect(panel).toHaveCount(0)
 
-  // Los detalles siguen mostrando las dos citas.
-  await q4.getByRole('button', { name: /Mostrar detalles/ }).click()
-  await expect(q4.locator('.cab-cita .ref')).toHaveText(['scripts.md › Saludar', 'scripts.md › Notas'])
+  // El contexto de una prueba va a la vista, con sus dos citas como enlaces (T-401).
+  await expect(q4.getByRole('button', { name: /Mostrar detalles/ })).toHaveCount(0)
+  await expect(q4.locator('.contexto a[data-ancla=""]')).toHaveCount(2)
+  await expect(q4.locator('.contexto')).toContainText('Saludar). Lo de antes está en scripts.md › Notas')
 })

@@ -244,6 +244,7 @@ describe('anotar una pregunta', () => {
       [{ titulo: 'a', tipo: 'prueba', contexto: 'x', opciones: [{ texto: 'A' }] }, /solo con «casillas»/],
       [{ titulo: 'a', tipo: 'tarea', contexto: 'x' }, /lleva «casillas»/],
       [{ titulo: 'a', tipo: 'consulta', contexto: 'x', casillas: ['b'] }, /solo en una prueba o una tarea/],
+      [{ titulo: 'a', tipo: 'consulta', contexto: 'x', pasos: ['b'] }, /«pasos» van solo en una prueba/],
       [
         { titulo: 'a', tipo: 'consulta', contexto: 'x', frente: 'Cocina' },
         /el frente «Cocina» no existe.*Galería/,

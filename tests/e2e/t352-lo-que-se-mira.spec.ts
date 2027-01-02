@@ -57,9 +57,9 @@ test('la imagen citada se ve, se maximiza y se acerca; la de Archivos también',
       .first()
       .getByRole('button', { name: 'curtida.svg' })
     await expect.poll(() => citada.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(2000)
-    // Una dañada no se cuenta ni deja el rótulo solo (lo encontró el evaluador).
-    await expect(win.locator('[data-q="Q-1"] .citado-q .que')).toHaveText('1 imagen')
-    await expect(win.locator('[data-q="Q-2"] .citado-q .que')).toHaveCount(0)
+    // Una dañada lo dice en su lugar, con su nombre y su ruta (T-401).
+    await expect(win.locator('[data-q="Q-1"] .citado-q .mini-pz.falta')).toContainText('está dañado')
+    await expect(win.locator('[data-q="Q-2"] .citado-q .nombre-pz')).toContainText('danada.png')
     await win.screenshot({ path: 'test-results/t352-pregunta.png' })
     await citada.click()
 

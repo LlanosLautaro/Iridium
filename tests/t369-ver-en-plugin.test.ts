@@ -167,7 +167,7 @@ it('en una pregunta: la captura con su botón, sin repetirla; en el celular, la 
   ])
 })
 
-it('el control marca la mal escrita, sin captura, del plugin que no está o no recibe, y en una opción', async () => {
+it('el control marca la mal escrita, sin captura, y del plugin que no está o no recibe; en una opción vale (T-401)', async () => {
   const r = ((await controlarProyecto(alfa)) ?? []).map((a) => a.texto).filter((t) => /plugin/.test(t))
   expect(r.filter((t) => t.startsWith('Q-1'))).toEqual([])
   const q2 = r.filter((t) => t.startsWith('Q-2'))
@@ -175,7 +175,7 @@ it('el control marca la mal escrita, sin captura, del plugin que no está o no r
   expect(q2.filter((t) => /sin su captura/.test(t))).toHaveLength(1)
   expect(q2.some((t) => /«La nube».*no está en/.test(t))).toBe(true)
   expect(q2.some((t) => /«Una vieja».*no recibe/.test(t))).toBe(true)
-  expect(r.filter((t) => t.startsWith('Q-3'))).toEqual([expect.stringContaining('en una opción')])
+  expect(r.filter((t) => t.startsWith('Q-3'))).toEqual([expect.stringContaining('sin su captura')])
 })
 
 describe('cómo le llega al plugin', () => {

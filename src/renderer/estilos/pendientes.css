@@ -258,11 +258,6 @@
 }
 
 /* Una casilla o una opción con lo suyo debajo, alineado con su texto (T-401) */
-.filas.con-lineas > .con-suyo + .con-suyo,
-.filas.con-lineas > .con-suyo + .fila {
-  border-top: 1px solid var(--borde-suave);
-  border-radius: 0;
-}
 .con-suyo > .suyo {
   padding: 0 var(--esp-2) var(--esp-3) calc(var(--esp-2) + 16px + var(--esp-3));
 }

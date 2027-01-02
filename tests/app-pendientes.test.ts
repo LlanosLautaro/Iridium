@@ -96,10 +96,13 @@ describe('Pendientes', () => {
       ),
     )
     const q9 = (await leer()).find((p) => p.codigo === 'Q-9')
-    // En el orden en que aparecen, sin repetir el que se cita dos veces.
+    // El del contexto, arriba; el de una casilla, en ella, sin repetir el que ya está arriba (T-401).
     expect(q9?.scripts).toMatchObject([
       { nombre: 'Armar la app', modo: 'comando', valor: 'pnpm armar', falta: null },
-      { nombre: 'Ver la salida', modo: 'abrir', valor: 'salida' },
+    ])
+    expect(q9?.junto.puntos.map((x) => x.scripts)).toMatchObject([
+      [{ nombre: 'Ver la salida', modo: 'abrir', valor: 'salida' }],
+      [],
     ])
     // Las citas del contexto siguen igual, con Notas y la que no está.
     expect(q9?.citas.map((c) => c.etiqueta)).toEqual([
@@ -130,7 +133,8 @@ describe('Pendientes', () => {
     ]) {
       await escribir('docs/estado.md', `## Preguntas abiertas\n- **Q-9 — Mira**\n  Tipo: prueba\n${cuerpo}\n`)
       const q9 = (await leer()).find((p) => p.codigo === 'Q-9')
-      expect(q9?.scripts.map((s) => s.nombre)).toEqual(sale ? ['Ver la salida'] : [])
+      const suyos = [...(q9?.scripts ?? []), ...(q9?.junto.puntos ?? []).flatMap((x) => x.scripts)]
+      expect(suyos.map((s) => s.nombre)).toEqual(sale ? ['Ver la salida'] : [])
     }
   })
 
