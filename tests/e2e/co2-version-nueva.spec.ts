@@ -145,7 +145,9 @@ test('con Esperar, Iridium se reinicia solo cuando la sesión termina (F-6, R-12
   const cerrada = a.waitForEvent('close')
   await dialogo.getByRole('button', { name: 'Esperar' }).click()
   await expect(dialogo).toHaveCount(0)
-  await expect(win.locator('.actualizar-it')).toContainText('se reinicia cuando terminen las sesiones')
+  await expect(win.locator('.actualizar-it')).toContainText(
+    'se reinicia solo: espera que termine la IA de Alfa',
+  )
   await win.screenshot({ path: 'test-results/r12-esperar.png' })
   // La sesión termina sola: Iridium se cierra sin volver a preguntar y abre la versión nueva.
   await cerrada

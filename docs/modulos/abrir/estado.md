@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.5.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-**2027-01-02, AB-I4 (E-223):** «Quiero probar» está construido: la PC se pide, se espera, se recibe y se suelta desde la barra de abajo, pregunta si te la olvidas y sobrevive a cerrar Iridium. El evaluador dio por buenos 9 de los 10 criterios; del 3 falta ver el botón con un número y dos proyectos corriendo.
+**2027-01-02, AB-I4 (E-223):** «Quiero probar» está construido: la PC se pide, se espera, se recibe y se suelta desde la barra de abajo, pregunta si te la olvidas y sobrevive a cerrar Iridium. El evaluador dio por buenos los 10 criterios (`evidencia/AB-I4.md`). Sigue AB-I5: que cada script diga si se puede abrir.
 
 **2027-01-01, T-472 (E-217, E-220):** las reglas y las maquetas de un turno para ti están aprobadas (Q-607, D-490) y repasadas con lo que sumaste. Cada script dice si puedes abrirlo ahora o en cuánto se libera, según lo que necesita él y lo que corre. Se lee igual en Scripts, en un pendiente, en el chat y en el celular. Está todo en `turno-usuario.md`.
 
@@ -55,7 +55,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Ver con tu app que la versión nueva llega aunque la IA trabaje (Q-548)
 - [x] Las reglas y las maquetas de un turno para el usuario y de cuándo probar (T-472)
 - [x] Repasar la idea con cuándo se libera cada script, también en los pendientes, y que la mire otra IA (T-472)
-- [ ] Pedir la PC con «Quiero probar», ver cuánto falta, recibir el aviso y soltarla, con la pregunta si te la olvidas (T-472, AB-I4, grande, sola)
+- [x] Pedir la PC con «Quiero probar», ver cuánto falta, recibir el aviso y soltarla, con la pregunta si te la olvidas (T-472, AB-I4, grande, sola)
 - [ ] Que cada script diga si se puede abrir o en cuánto se libera, también en los pendientes y en el chat, con «Avísame cuando se pueda» y «Abrir igual» (T-472, AB-I5, grande, sola)
 - [ ] Pedir y soltar la PC desde el celular, con sus avisos (T-472, AB-I6, mediano, sola)
 - [ ] Que la PC se suelte sola al cerrar lo que abriste, también si lo abriste por fuera (T-472, AB-I7, mediano, sola)
@@ -82,7 +82,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 | AB-I1 | Abrir: la marca en `scripts.md` (framework, lector y control) y el botón en la tarjeta y en el proyecto | hecho (probada en Q-221) |
 | AB-I2 | Actualización automática: armar solas, sin IA, las apps de escritorio con cambios, cerradas y sin IA trabajando | hecho (probada en Q-221) |
 | AB-I3 | La app que se usa instalada: abrirla y actualizarla sola, con la ruta de su `.exe` desde una variable de Windows | hecho (probada en Q-222; la otra PC, T-87) |
-| AB-I4 | Quiero probar en la PC: pedirla, esperar, recibirla, soltarla y la pregunta si se olvida | en curso |
+| AB-I4 | Quiero probar en la PC: pedirla, esperar, recibirla, soltarla y la pregunta si se olvida | hecho (2027-01-02, E-223) |
 | AB-I5 | Cada script dice si se puede abrir o en cuánto se libera, en Scripts, en los pendientes y en el chat | pendiente |
 | AB-I6 | El turno desde el celular | pendiente |
 | AB-I7 | Se suelta sola al cerrar lo que se abrió, y se reconoce lo abierto por fuera | pendiente |
@@ -184,6 +184,8 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - **Hecho:** el botón es lo primero de la barra de abajo, con su panel: qué corre en cada proyecto, cuánto le falta y quién espera. Las reglas están en `core/turno-usuario.ts`, sin disco, y quien las hace andar en `app/turno-usuario.ts`; lo guardado va en `encargos.json` (`usuario`, `pausas`, `tardaron`). Frena en el mismo lugar que `porEntrar`, y esperan también los armados de las apps y la versión nueva de Iridium.
 - **Se encontró al probar:** si tomabas la PC justo cuando a un encargo se le preparaba la carpeta, ese encargo se quedaba con el turno de las pruebas. Corregido, con su prueba en `tests/pa16-encargos.partes.ts`.
 - **Queda para otros pasos:** si abres un juego por fuera de Iridium y alguien espera, a los 10 minutos pregunta igual; reconocerlo es de AB-I7.
+- **Evaluador** (`evidencia/AB-I4.md`): los 10 criterios andan. Para tener en cuenta: con Ajustes abierto el botón se ve pero no se toca; si a lo que corre le falta más de media hora, entra lo que termina antes, como dicen las reglas; y al contestar «Sigo probando» con Enter se pierde el foco, aunque el Tab siguiente cae bien.
+- **Con «Esperar» de Actualizar (T-478):** si elegiste que Iridium se reinicie solo apenas no se corte nada, lo hace también con la PC tuya: lo pediste tú, y el turno sigue al volver a abrir.
 - **Para repetir la prueba con la app abierta:** `tests/e2e/abi4-quiero-probar.spec.ts`. `IRIDIUM_TURNO_RAPIDO=60` hace de 10 minutos, 10 segundos. La IA de mentira termina enseguida y su encargo queda frenado: el programa se pide apenas el encargo tiene su copia.
 
 ## Calidad (paso 8, 2026-11-26, el avance solo)
@@ -207,4 +209,4 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 Ninguna.
 
 ## Próximo paso
-Construir AB-I4 (Quiero probar en la PC; E-223). Leer `turno-usuario.md` entero, las dos maquetas que cita y `../paralelo/encargos.md` › Dar los turnos.
+Construir AB-I5 (cada script dice si se puede abrir o en cuánto se libera, con «Avísame cuando se pueda» y «Abrir igual»), cuando el chat del proyecto lo encargue. Leer `turno-usuario.md` entero, sus dos maquetas y el registro de AB-I4 en este archivo.

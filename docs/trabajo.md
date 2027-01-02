@@ -1733,7 +1733,8 @@ Criterios de aceptación:
 Hecho el 2026-12-23: la captura o la maqueta que nombra la IA se ve en chico debajo de su renglón y se abre al tocarla, en la PC y en el celular (app 0.25.1, D-402); la que no está o está dañada queda como su ruta. De paso, las miniaturas de Diseño ya no salen a mitad de una animación de entrada. Comprobado por otra IA (`evidencia/T-322.md`); el tamaño lo miras en Q-567.
 
 ## T-323 — El teléfono emulado para tus otras apps
-Estado: pendiente · Idea: IA · Fecha: 2026-12-23 · Frente: Agentes
+Estado: hecho · Idea: IA · Fecha: 2026-12-23 · Frente: Agentes
+Hecho el 2027-01-02: la IA de cualquier proyecto prueba su app de Android en el teléfono emulado de esta PC, sin ventanas ni sonido, y te quedan menos pruebas en tu celular. Es uno solo para todos: si lo usa otro proyecto, espera (D-495). En una PC que no lo tiene, te pregunta antes de bajarlo. Comprobado por otra IA (`evidencia/T-323.md`).
 Las apps de Android de otros proyectos también se prueban solo en el celular del usuario. Pasar `tools/telefono.ts` a una receta de la biblioteca, para que su evaluador use el mismo teléfono emulado de esta PC, y sumarlo a la guía del evaluador, que hoy da el celular por inalcanzable. Lleva su novedad del framework, solo para los proyectos que arman un APK.
 Evaluada el 2026-12-23: mediano, del Núcleo (el framework y la biblioteca), y puede ir sola. El teléfono ya está armado y probado con Iridium; falta que sirva para cualquier APK.
 Recomendación: aprobar — en Iridium encontró en su primer uso un error que cinco revisiones en el navegador no vieron, y a ti te quedan menos pruebas a mano.
@@ -2606,7 +2607,8 @@ Estado: nueva · Idea: pedido · Fecha: 2027-01-01
 Un proyecto cuyo repo va a GitHub tenía en docs/ nombres, carpetas y descripciones de otros proyectos locales del usuario. Para compartirlo hubo que limpiar los documentos y, como el historial conserva las versiones viejas, armar una copia sin historial. Pedido del usuario: que el framework diga, para todos los proyectos, que la documentación que va al repo (docs/, README, AGENTS.md, la ficha) y los mensajes de commit no nombran otros proyectos del usuario, ni sus carpetas ni lo que guardan; si hace falta, «un intento anterior» u «otra herramienta». Así GitHub nunca se entera de los demás proyectos locales. Excepción: Iridium sí se puede nombrar, porque es el marco de trabajo (como nombrar React). Ayudaría que el control avise cuando un documento del repo nombra otra carpeta de PROYECTOS, sin escribir esa lista dentro del repo, y que la regla valga también para las respuestas del usuario que se guardan en docs/respuestas/. Los chats no van al repo: ahí se puede hablar de todo.
 
 ## T-478 — «Esperar» no trae otra vez el cartel
-Estado: pendiente · Frente: Compartir · Fecha: 2027-01-01 · Origen: R-256
+Estado: hecho · Frente: Compartir · Fecha: 2027-01-01 · Origen: R-256
+Hecho el 2027-01-02: al tocar Esperar, el cartel se cierra y no vuelve. Abajo dice qué falta que termine, e Iridium se reinicia solo cuando no se corta nada. El cartel aparece únicamente si tocas Actualizar o cierras.
 El cartel «… están trabajando. Reiniciar las frena» aparece a veces solo y tocar Esperar hace que vuelva a salir; hay que tocar Cancelar. Por confirmar: la ventana cree que ya no trabaja nadie y pide reiniciar, pero el proceso principal cuenta otras conversaciones y pregunta de nuevo. Con Esperar elegido no tiene que volver a preguntar: reinicia cuando de verdad no se corta nada.
 
 ## T-479 — Al compartir, elegir a dónde va
@@ -2648,3 +2650,33 @@ Hoy una Q-n es una prueba (solo casillas) o una decisión (solo opciones). Si ha
 ## T-488 — Quién encierra el mouse
 Estado: pendiente · Fecha: 2027-01-02 · Origen: el chat del 2027-01-02 · Tamaño: chico
 A veces el mouse queda atrapado en un cuadrado invisible. En el código de Iridium no hay nada que lo encierre; la sospecha, sin confirmar, es un programa que se abre sin verse, como el motor de un juego. Hay una trampa (`tools/trampa-mouse.ps1`) que anota quién es en `tools/salida/trampa-mouse.log`. Cuando haya un caso, leer ese registro y arreglar la causa.
+
+## T-489 — Una prueba puede mezclar opciones, casillas y notas
+Estado: pendiente · Idea: pedido · Frente: Preguntas · Fecha: 2027-01-02
+Evaluada el 2027-01-02: mediano, del frente Preguntas. Es lo mismo que T-487, que salió de tu R-257, más la escala de 1 a 5 y elegir varias. Va en el mismo encargo, E-242.
+Recomendación: aprobar — hoy contestas en una nota lo que debería ser un clic. Aprobada por la IA, con tu permiso del chat.
+Hoy una prueba solo lleva casillas. Cuando lo que se pregunta es «¿con cuál de las cuatro te quedas?», la IA escribe «Una me gusta: ¿cuál?» y el usuario contesta en una nota. Haría falta que cada punto elija su forma: sí o no, una de varias, varias, una escala de 1 a 5 («le falta» a «le sobra») o texto. Ya hay trabajo en marcha sobre qué muestra un pendiente; esto es lo que le falta a un proyecto con cosas que se ven y se oyen.
+
+## T-490 — Videos y sonidos a la vista en un pendiente
+Estado: pendiente · Idea: pedido · Frente: Preguntas · Fecha: 2027-01-02
+Evaluada el 2027-01-02: mediano, del frente Preguntas. Casi todo ya estaba aprobado en Q-596 (T-401). Lo nuevo: repetir y pasar cuadro por cuadro, que va en E-241 (PR-I11), y las versiones de un sonido al mismo volumen, que va con Comparar (PR-I12).
+Recomendación: aprobar — suma poco a lo que ya se construye y es lo que hace falta para juzgar una animación o un sonido. Aprobada por la IA, con tu permiso del chat.
+La IA cita un video y el usuario tiene que ir a buscarlo. Que se vea en la tarjeta, al lado del punto que lo nombra, con repetir, cámara lenta y cuadro por cuadro. Dos videos a la vez, sincronizados, para comparar. Un sonido, con su botón, y las versiones de un mismo sonido al mismo volumen.
+
+## T-491 — Comentar un segundo de un video
+Estado: pendiente · Idea: pedido · Frente: Revisión de la app · Fecha: 2027-01-02
+Evaluada el 2027-01-02: mediano, del frente Revisión. Necesita que los videos se vean en Iridium, así que va detrás de E-241. Encargada en E-245.
+Recomendación: aprobar — un comentario con el momento exacto le ahorra a la IA adivinar de qué cuadro hablas. Aprobada por la IA, con tu permiso del chat.
+Con F8 sobre un video, que el comentario lleve el segundo y el cuadro, y una marca sobre la imagen. «Acá la muñeca se quiebra» vale mucho más con el momento exacto.
+
+## T-492 — Los plugins leen modelos, sonidos y videos
+Estado: pendiente · Idea: pedido · Frente: Plugins · Fecha: 2027-01-02
+Evaluada el 2027-01-02: mediano, del frente Plugins. No es un permiso nuevo: lee solo lo que ya aprobaste en su ficha. Incluye T-416. Encargada en E-244.
+Recomendación: aprobar — partir un modelo en veinte textos es un rodeo por un límite de Iridium, y el framework ya prometía mostrar un sonido. Aprobada por la IA, con tu permiso del chat.
+Un plugin solo lee textos de hasta 2 MB. Un modelo 3D de 30 MB se parte en veinte textos para poder mostrarlo, y un sonido no se puede mostrar. Que lea archivos de cualquier tipo del proyecto, dentro de lo que el usuario aprobó, y que su página reproduzca audio y video.
+
+## T-493 — Un plugin abre otro y contesta un pendiente
+Estado: pendiente · Idea: pedido · Frente: Plugins · Fecha: 2027-01-02
+Evaluada el 2027-01-02: mediano, del frente Plugins. Con un límite (D-494): el plugin deja marcada la opción y la respuesta la envías tú. Va detrás de E-242 y E-244. Encargada en E-246.
+Recomendación: aprobar — eliges donde estás mirando, sin buscar el mismo nombre en otra pantalla. Aprobada por la IA con ese límite, con tu permiso del chat.
+Una galería de fichas quiere abrir el modelo en la sección que lo muestra en 3D. Y cuando el pendiente dice «elige una», que el botón esté en la galería y deje la respuesta escrita.

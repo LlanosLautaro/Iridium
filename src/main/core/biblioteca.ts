@@ -127,6 +127,7 @@ export const ORDEN_DE_ENTRADAS: readonly string[] = [
   'recetas/pruebas-sin-ventanas.md',
   'recetas/actualizacion-en-esta-pc.md',
   'recetas/apk-al-celular.md',
+  'recetas/telefono-emulado.md',
   'recetas/actualizacion-sola.md',
   'diseno/direccion.md',
   'diseno/estilos.md',

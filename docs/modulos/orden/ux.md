@@ -120,7 +120,7 @@ Cada pantalla con su wireframe y sus estados. Los wireframes dicen qué va y dó
 | Armando después de tocar Actualizar | «Actualizando… · 1 min», con el ícono girando, y **Cancelar** | La app se sigue usando; al terminar, reinicia sola |
 | Reiniciando | «Actualizando…» | Se cierra y la ventanita de T-128 sigue |
 | La versión lista ya no entró una vez | **Actualizar** y, al lado, «la última vez no entró» (el motivo en el título) | Se reintenta al tocarlo o al cerrar |
-| Hay sesiones trabajando al reiniciar | La confirmación de F-6, con **Esperar** y **Reiniciar igual** | Esperar deja la versión lista y reinicia sola cuando terminan |
+| Hay sesiones trabajando al reiniciar | La confirmación de F-6, con **Esperar** y **Reiniciar igual** | Esperar cierra el cartel y no vuelve a salir: la barra dice qué falta, e Iridium se reinicia solo cuando no se corta ninguna IA, nada de fondo ni ninguna consola. Una versión pedida que queda lista después espera igual, sin preguntar (D-492) |
 | Falló el armado | chip rojo «No se pudo actualizar», el motivo en el título, **Reintentar** y **Ver la consola** | — |
 | La IA de Iridium está trabajando | **Actualizar** deshabilitado: «Espera a que la IA de Iridium termine» | No arma a mitad de camino (como hoy) |
 
