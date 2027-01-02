@@ -317,7 +317,10 @@ export function Pregunta({
   const esPrueba = q.puntos.length > 0
   const decision = q.opciones.length > 0 && !esPrueba
   const [renglones, setRenglones] = useState<number | null>(null)
-  const contextoCorto = decision && renglones !== null && renglones <= RENGLONES_DECISION
+  // Una de antes, sin `Muestra:`, sigue con su contexto plegado (D-491).
+  const deAntes = !q.lugares
+  const plegable = decision || deAntes
+  const contextoCorto = decision && !deAntes && renglones !== null && renglones <= RENGLONES_DECISION
   const con = {
     imagenes,
     hayPc: sinPc === null,
@@ -364,8 +367,8 @@ export function Pregunta({
             </div>
           )}
           {q.seDecide && <LoQueSeDecide s={q.seDecide} />}
-          {q.contexto && !decision && <Instrucciones texto={q.contexto} />}
-          {q.contexto && decision && renglones !== null && !contextoCorto && (
+          {q.contexto && !plegable && <Instrucciones texto={q.contexto} />}
+          {q.contexto && plegable && (deAntes || renglones !== null) && !contextoCorto && (
             <button
               type="button"
               className="boton sin-fondo chico detalles"
@@ -376,7 +379,7 @@ export function Pregunta({
               {detalles ? 'Ocultar detalles' : 'Mostrar detalles'}
             </button>
           )}
-          {q.contexto && decision && !contextoCorto && (
+          {q.contexto && plegable && !contextoCorto && (
             <TextoContexto texto={q.contexto} oculto={!detalles} alMedir={setRenglones} />
           )}
         </div>

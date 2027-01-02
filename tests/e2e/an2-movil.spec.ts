@@ -276,7 +276,7 @@ test('lo citado a la vista: las maquetas por su nombre y los sitios con su vista
   await expect(sitio.getByText('Una red privada entre tus equipos.')).toBeVisible()
   await expect(sitio.locator('img')).toBeVisible()
   await expect(pagina.locator('.sitio-citado.sin-vista')).toContainText('https://ejemplo.org/sin-vista')
-  // Todo antes de las opciones; el contexto pasa de tres renglones y queda plegado.
+  // Todo antes de las opciones y sin abrir los detalles.
   await expect(pagina.getByRole('button', { name: 'Mostrar detalles' })).toBeVisible()
   await expect(pagina.locator('.contexto')).toBeHidden()
   await pagina.screenshot({ path: 'test-results/t250-movil-citado.png', fullPage: true })
@@ -504,8 +504,7 @@ test('contestar una decisión y una prueba desde la Bandeja', async () => {
     'las fotos se ven mejor; entran 8',
   ])
   await expect(pagina.getByText('Decide:')).toHaveCount(0)
-  // El contexto corto, a la vista (T-401).
-  await expect(pagina.getByRole('button', { name: 'Mostrar detalles' })).toHaveCount(0)
+  await pagina.getByRole('button', { name: 'Mostrar detalles' }).click()
   await expect(pagina.getByText('la grilla se ve mejor con fotos')).toBeVisible()
   await pagina.getByLabel(/A\) Lista/).check()
   await pagina.getByRole('textbox', { name: 'Nota' }).fill('La lista, por ahora')

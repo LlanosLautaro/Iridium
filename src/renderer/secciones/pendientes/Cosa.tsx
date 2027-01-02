@@ -27,14 +27,23 @@ export function FaltaCosa({
       </div>
       <figcaption className="nombre-pz">
         {nombre && `${nombre} · `}
-        <code data-copiar={ruta}>{ruta}</code>
+        <code data-copiar={ruta}>{ruta.replace(/^docs\//, '')}</code>
       </figcaption>
     </figure>
   )
 }
 
 /** Una imagen del proyecto con su nombre; un clic la abre en grande (`marco/ImagenEnGrande.tsx`). */
-export function CosaImagen({ c, clase = 'mini-pz' }: { c: Captura; clase?: string }) {
+export function CosaImagen({
+  c,
+  clase = 'mini-pz',
+  alFallar,
+}: {
+  c: Captura
+  clase?: string
+  /** Si la dañada no se muestra, en vez de decirlo en su lugar. */
+  alFallar?: (() => void) | undefined
+}) {
   const [danada, setDanada] = useState<string | null>(null)
   if (c.src === null || danada === c.src)
     return <FaltaCosa nombre={c.nombre} ruta={c.ruta} danada={c.src !== null} />
@@ -46,7 +55,7 @@ export function CosaImagen({ c, clase = 'mini-pz' }: { c: Captura; clase?: strin
         alt={c.nombre}
         data-ruta={c.ruta}
         loading="lazy"
-        onError={() => setDanada(c.src)}
+        onError={() => (alFallar ? alFallar() : setDanada(c.src))}
         {...SE_AGRANDA}
         title={`Ver en grande: ${c.ruta}`}
       />

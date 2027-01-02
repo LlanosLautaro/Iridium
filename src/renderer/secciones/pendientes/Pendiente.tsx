@@ -396,11 +396,15 @@ export const Pendiente = memo(function Pendiente({
   const [detalles, setDetalles] = useState(false)
   const cuerpo = useId()
   // Una decisión: sus opciones primero. Lo demás (una prueba, una tarea, un formulario) empieza por cómo se hace (T-401).
+  // Una de antes, sin `Muestra:`, sigue con todo su contexto plegado (D-491).
   const decision = p.opciones.length > 0 && p.puntos.length === 0
   const conContexto = p.contextoHtml !== ''
   const [renglones, setRenglones] = useState<number | null>(null)
-  const contextoCorto = conContexto && decision && renglones !== null && renglones <= RENGLONES_DECISION
-  const hayDetalles = conContexto ? decision && renglones !== null && !contextoCorto : p.citas.length > 0
+  const plegable = conContexto && (decision || !p.aProposito)
+  const contextoCorto = plegable && p.aProposito && renglones !== null && renglones <= RENGLONES_DECISION
+  const hayDetalles = conContexto
+    ? plegable && !contextoCorto && (!p.aProposito || renglones !== null)
+    : p.citas.length > 0
 
   // Una respondida se corrige cuando tiene algo escrito en memoria.
   const corrigiendo = p.estado === 'respondida' && enMemoria !== undefined
@@ -650,8 +654,8 @@ export const Pendiente = memo(function Pendiente({
               {detalles ? 'Ocultar detalles' : `Mostrar detalles · ${queHay(p)}`}
             </button>
           )}
-          {conContexto && !decision && <Instrucciones html={p.contextoHtml} />}
-          {((conContexto && decision && !contextoCorto) || (hayDetalles && detalles)) && (
+          {conContexto && !plegable && <Instrucciones html={p.contextoHtml} />}
+          {((plegable && !contextoCorto) || (hayDetalles && detalles)) && (
             <div className={detalles ? 'detalles' : 'detalles cerrados'}>
               {conContexto && (
                 <TextoContexto html={p.contextoHtml} oculto={!detalles} alMedir={setRenglones} />
@@ -665,7 +669,7 @@ export const Pendiente = memo(function Pendiente({
               )}
             </div>
           )}
-          <LoCitado ruta={ruta} citado={p.citado} abrirDoc={abrirDoc} />
+          <LoCitado ruta={ruta} citado={p.citado} deAntes={!p.aProposito} abrirDoc={abrirDoc} />
           {p.scripts.length > 0 && <ScriptsCitados ruta={ruta} scripts={p.scripts} />}
 
           {mostrarFormulario ? (

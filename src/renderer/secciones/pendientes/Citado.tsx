@@ -135,8 +135,12 @@ export function Sitio({ url, sitio, nombre }: { url: string; sitio: string; nomb
   )
 }
 
-/** Las imágenes del proyecto que cita (T-352, R-234), con su nombre; la que no está o está dañada lo dice (T-401). */
-function Capturas({ capturas }: { capturas: CitadoAVista['capturas'] }) {
+/** Las imágenes del proyecto que muestra (T-352, R-234), con su nombre; la que no está o está dañada lo dice (T-401). En
+ * una pregunta de antes, una dañada no se cuenta ni se muestra, como siempre (D-491). */
+function Capturas({ capturas: todas, deAntes }: { capturas: CitadoAVista['capturas']; deAntes: boolean }) {
+  const [danadas, setDanadas] = useState<string[]>([])
+  const capturas = todas.filter((c) => !danadas.includes(c.ruta))
+  if (capturas.length === 0) return null
   return (
     <div>
       <div className="cab-citado">
@@ -144,7 +148,12 @@ function Capturas({ capturas }: { capturas: CitadoAVista['capturas'] }) {
       </div>
       <div className="mirar-chat">
         {capturas.map((c) => (
-          <CosaImagen key={c.ruta} c={c} clase="" />
+          <CosaImagen
+            key={c.ruta}
+            c={c}
+            clase=""
+            alFallar={deAntes ? () => setDanadas((x) => [...x, c.ruta]) : undefined}
+          />
         ))}
       </div>
     </div>
@@ -184,10 +193,12 @@ export function DePlugin({ p }: { p: CitadoAVista['plugins'][number] }) {
 export function LoCitado({
   ruta,
   citado,
+  deAntes,
   abrirDoc,
 }: {
   ruta: string
   citado: CitadoAVista
+  deAntes: boolean
   abrirDoc: (d: Destino) => void
 }) {
   const { maquetas, capturas, plugins, dibujos, sitios, secciones = [], faltan = [] } = citado
@@ -199,7 +210,7 @@ export function LoCitado({
       {plugins.map((p) => (
         <DePlugin key={`${p.carpeta}/${p.que}`} p={p} />
       ))}
-      {capturas.length > 0 && <Capturas capturas={capturas} />}
+      {capturas.length > 0 && <Capturas capturas={capturas} deAntes={deAntes} />}
       {faltan.map((f) => (
         <FaltaCosa key={f.cita} nombre={f.nombre} ruta={f.cita} que="No se encontró." />
       ))}
