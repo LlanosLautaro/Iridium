@@ -54,7 +54,9 @@ describe('esperar para reiniciarse', () => {
     m.faltan = []
     await mirar(10)
     expect(m.reinicios).toBe(1)
-    expect(m.vistas).toEqual([{ faltan: [ia('Alfa')] }, { faltan: [fondo] }, { faltan: [] }, null])
+    expect(m.vistas).toEqual([{ faltan: [ia('Alfa')] }, { faltan: [fondo] }, { faltan: [] }])
+    // Mientras se cierra, la barra sigue diciendo que se reinicia.
+    expect(r.ver()).toEqual({ faltan: [] })
   })
 
   it('el instante entre una IA que termina y otra que empieza no alcanza', async () => {
@@ -85,7 +87,7 @@ describe('esperar para reiniciarse', () => {
     expect([m.reinicios, m.sueltas]).toEqual([1, 2])
     m.sale = true
     await mirar(3)
-    expect([m.reinicios, r.cerrando, r.ver()]).toEqual([2, true, null])
+    expect([m.reinicios, r.cerrando]).toEqual([2, true])
   })
 
   it('dejar de esperar vale también en el último momento, y sin versión lista no reinicia', async () => {

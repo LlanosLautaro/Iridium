@@ -73,7 +73,9 @@ export class ReinicioEsperado {
     }
     if (salio) {
       this.d.registrar('Actualizar: ya no se corta nada, reinicia con la versión lista')
-      this.dejar()
+      // Sin avisar a la ventana: hasta que se cierra, la barra sigue diciendo que se reinicia.
+      if (this.reloj) clearInterval(this.reloj)
+      this.reloj = null
       return
     }
     this.cerrandose = false
