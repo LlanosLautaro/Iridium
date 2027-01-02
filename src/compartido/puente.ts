@@ -1,7 +1,7 @@
 // El puente entre la ventana y el proceso principal (05-arquitectura.md › Componentes): una lista cerrada de
 // pedidos y eventos. Los tipos los ven los dos lados; lo que llega desde la ventana se valida en `main/ipc/`.
 
-import type { EntradaVista, VersionQueNoSalio } from './actualizar'
+import type { EntradaVista, EsperaReinicio, VersionQueNoSalio } from './actualizar'
 import type { AdjuntoPedido, AdjuntoVista } from './adjuntos'
 import type { AgenteTrabajo } from './agentes'
 import type { AnchosConversacion } from './ancho-conversacion'
@@ -2025,6 +2025,9 @@ export const CANALES = {
   versionNueva: 'app:version-nueva',
   versionNuevaCambio: 'app:version-nueva-cambio',
   reiniciarAhora: 'app:reiniciar-ahora',
+  esperaReinicio: 'app:espera-reinicio',
+  esperarReinicio: 'app:esperar-reinicio',
+  esperaReinicioCambio: 'app:espera-reinicio-cambio',
   zoom: 'ventana:zoom',
   noSalio: 'app:no-salio',
   noSalioCambio: 'app:no-salio-cambio',
@@ -2372,6 +2375,11 @@ export interface ApiIridium {
   alCambiarVersionNueva(escuchar: (v: VersionNueva | null) => void): () => void
   /** Actualizar con una versión lista (CO-I2, R-12): cierra como siempre (con F-6 si hay sesiones trabajando) y abre la versión nueva. */
   reiniciarAhora(): Promise<void>
+  /** «Esperar» (T-478): se reinicia solo, sin preguntar, cuando no se corta nada. */
+  esperarReinicio(): Promise<void>
+  /** Qué falta que termine para eso; null si no se está esperando. */
+  esperaReinicio(): Promise<EsperaReinicio | null>
+  alCambiarEsperaReinicio(escuchar: (e: EsperaReinicio | null) => void): () => void
   /** Ctrl+= / Ctrl+- / Ctrl+0 (Defecto 17): agranda (1), achica (-1) o vuelve al tamaño normal (0); se recuerda. */
   zoom(paso: 1 | -1 | 0): Promise<void>
   /** La versión que no pudo salir a GitHub y todavía no se vio (T-412); null si no hay nada que avisar. */

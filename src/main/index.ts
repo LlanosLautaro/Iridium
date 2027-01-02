@@ -1416,6 +1416,19 @@ if (pasarALaInstalada) {
           .catch(() => {})
           .finally(() => ventana?.close())
       },
+      // Después de «Esperar» (T-478): como Actualizar solo, nunca pregunta ni corta; se mira justo antes de cerrar.
+      reiniciarEsperado: async () => {
+        const deFondo = !!ventana && !ventana.isFocused() && !oculta
+        await config.guardar({ abrirDeFondo: deFondo ? Date.now() : null })
+        if (!ventana || puente.enMarcha(true).length > 0 || consolas.corriendo() > 0) {
+          await config.guardar({ abrirDeFondo: null }).catch(() => {})
+          return false
+        }
+        reiniciar = true
+        cerrarSinPreguntar = true
+        ventana.close()
+        return true
+      },
       cancelarCierre: () => {
         reiniciar = false
         void config.guardar({ abrirDeFondo: null }).catch(() => {})

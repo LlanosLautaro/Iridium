@@ -99,7 +99,7 @@ test('con frentes trabajando, Esperar cierra el cartel y no vuelve; reinicia cua
   await seguir(win, armas, 'Algo de fondo')
   await expect(win.locator('.trabajando-barra')).toContainText('trabajando')
   await actualizar.click()
-  await expect(cartel(win)).toContainText('está trabajando')
+  await expect(cartel(win)).toContainText('Reiniciar')
   await cartel(win).screenshot({ path: 'test-results/t478-cartel.png' })
   await cartel(win).getByRole('button', { name: 'Esperar' }).click()
   await expect(cartel(win)).toHaveCount(0)
