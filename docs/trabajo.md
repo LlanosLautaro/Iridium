@@ -2649,3 +2649,15 @@ Hoy una Q-n es una prueba (solo casillas) o una decisión (solo opciones). Si ha
 ## T-488 — Quién encierra el mouse
 Estado: pendiente · Fecha: 2027-01-02 · Origen: el chat del 2027-01-02 · Tamaño: chico
 A veces el mouse queda atrapado en un cuadrado invisible. En el código de Iridium no hay nada que lo encierre; la sospecha, sin confirmar, es un programa que se abre sin verse, como el motor de un juego. Hay una trampa (`tools/trampa-mouse.ps1`) que anota quién es en `tools/salida/trampa-mouse.log`. Cuando haya un caso, leer ese registro y arreglar la causa.
+
+## T-489 — Una prueba puede mezclar opciones, casillas y notas
+Estado: nueva · Idea: pedido · Fecha: 2027-01-02
+Hoy una prueba solo lleva casillas. Cuando lo que se pregunta es «¿con cuál de las cuatro te quedas?», la IA escribe «Una me gusta: ¿cuál?» y el usuario contesta en una nota. Haría falta que cada punto elija su forma: sí o no, una de varias, varias, una escala de 1 a 5 («le falta» a «le sobra») o texto. Ya hay trabajo en marcha sobre qué muestra un pendiente; esto es lo que le falta a un proyecto con cosas que se ven y se oyen.
+
+## T-490 — Videos y sonidos a la vista en un pendiente
+Estado: nueva · Idea: pedido · Fecha: 2027-01-02
+La IA cita un video y el usuario tiene que ir a buscarlo. Que se vea en la tarjeta, al lado del punto que lo nombra, con repetir, cámara lenta y cuadro por cuadro. Dos videos a la vez, sincronizados, para comparar. Un sonido, con su botón, y las versiones de un mismo sonido al mismo volumen.
+
+## T-491 — Comentar un segundo de un video
+Estado: nueva · Idea: pedido · Fecha: 2027-01-02
+Con F8 sobre un video, que el comentario lleve el segundo y el cuadro, y una marca sobre la imagen. «Acá la muñeca se quiebra» vale mucho más con el momento exacto.
