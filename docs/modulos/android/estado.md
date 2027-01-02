@@ -132,6 +132,7 @@
 - [ ] Registrar la app con tu cuenta de Google (T-331, chico, depende; cuando la verificación de Android llegue a Argentina, en 2027)
 - [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543, chico)
 - [ ] Hablar con Claude y manejar Iridium por voz, si la prueba anda y decides abrir la PC a internet (T-310, Q-543, grande)
+- [ ] Que los tipos de `movil/` no den error y algo lo mire (T-497, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
