@@ -70,9 +70,9 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 | El framework y Scripts | Una ruta que empieza con una variable de Windows, para la app instalada; el control marca una ruta fija | D-158 | sí (2026-11-19, AB-I3) |
 | El framework, la biblioteca y Scripts | La receta «La app de escritorio se pone al día sola», su novedad y la marca `armar · abierta` (lector y control) | D-282 | sí (2026-12-06, T-193) |
 | El framework (`formatos/scripts.md`), su lector, su control y una novedad | La línea `**Para abrirlo:**` en cada script | Q-607 | no (AB-I5) |
-| `../paralelo/encargos.md` › Dar los turnos | El turno del usuario, que va antes que todos | Q-607 | no (AB-I4) |
-| `05-arquitectura.md` › Modelo de datos | `usuario` en `encargos.json` | Q-607 | no (AB-I4) |
-| `04-ux.md` › la Bandeja y la barra de abajo | «Quiero probar» y los dos grupos de pruebas | Q-607 | no (AB-I4, AB-I8) |
+| `../paralelo/encargos.md` › Dar los turnos | El turno del usuario, que va antes que todos | Q-607 | sí (2027-01-02, AB-I4) |
+| `05-arquitectura.md` › Modelo de datos | `usuario` en `encargos.json` | Q-607 | sí (2027-01-02, AB-I4) |
+| `04-ux.md` › la Bandeja y la barra de abajo | «Quiero probar» y los dos grupos de pruebas | Q-607 | «Quiero probar», sí (2027-01-02, AB-I4); los dos grupos, no (AB-I8) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -80,7 +80,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 | AB-I1 | Abrir: la marca en `scripts.md` (framework, lector y control) y el botón en la tarjeta y en el proyecto | hecho (probada en Q-221) |
 | AB-I2 | Actualización automática: armar solas, sin IA, las apps de escritorio con cambios, cerradas y sin IA trabajando | hecho (probada en Q-221) |
 | AB-I3 | La app que se usa instalada: abrirla y actualizarla sola, con la ruta de su `.exe` desde una variable de Windows | hecho (probada en Q-222; la otra PC, T-87) |
-| AB-I4 | Quiero probar en la PC: pedirla, esperar, recibirla, soltarla y la pregunta si se olvida | pendiente |
+| AB-I4 | Quiero probar en la PC: pedirla, esperar, recibirla, soltarla y la pregunta si se olvida | en curso |
 | AB-I5 | Cada script dice si se puede abrir o en cuánto se libera, en Scripts, en los pendientes y en el chat | pendiente |
 | AB-I6 | El turno desde el celular | pendiente |
 | AB-I7 | Se suelta sola al cerrar lo que se abrió, y se reconoce lo abierto por fuera | pendiente |
@@ -179,6 +179,10 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
   8. A los 10 minutos sin abrir nada, si alguien espera, sale «¿Sigues probando?» en la barra, en un aviso y en Windows. Sigo probando la conserva; Soltar la PC la suelta; sin respuesta en 10 minutos se suelta y lo dice. Sin nadie en la fila, no pregunta.
   9. Cerrar y abrir Iridium conserva el turno, y también el lugar si estabas esperando.
   10. A 1440×900 y a 1024×700, la barra y el panel se leen enteros, sin nada cortado ni encimado, también con el teclado.
+- **Hecho:** el botón es lo primero de la barra de abajo, con su panel: qué corre en cada proyecto, cuánto le falta y quién espera. Las reglas están en `core/turno-usuario.ts`, sin disco, y quien las hace andar en `app/turno-usuario.ts`; lo guardado va en `encargos.json` (`usuario`, `pausas`, `tardaron`). Frena en el mismo lugar que `porEntrar`, y esperan también los armados de las apps y la versión nueva de Iridium.
+- **Se encontró al probar:** si tomabas la PC justo cuando a un encargo se le preparaba la carpeta, ese encargo se quedaba con el turno de las pruebas. Corregido, con su prueba en `tests/pa16-encargos.partes.ts`.
+- **Queda para otros pasos:** si abres un juego por fuera de Iridium y alguien espera, a los 10 minutos pregunta igual; reconocerlo es de AB-I7.
+- **Para repetir la prueba con la app abierta:** `tests/e2e/abi4-quiero-probar.spec.ts`. `IRIDIUM_TURNO_RAPIDO=60` hace de 10 minutos, 10 segundos. La IA de mentira termina enseguida y su encargo queda frenado: el programa se pide apenas el encargo tiene su copia.
 
 ## Calidad (paso 8, 2026-11-26, el avance solo)
 **Historias.** Cada criterio de AB-1 a AB-4 tiene su prueba (`tests/ab1-ejecutar.test.ts`, `ab2-armados.test.ts`, `ab3-instalada.test.ts` y los Playwright `ab1-ejecutar` y `ab2-actualizacion`); lo que solo se ve con tus apps lo probaste en Q-221 y Q-222.
