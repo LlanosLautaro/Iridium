@@ -35,3 +35,7 @@ Los instaladores que deja cada armado. Con Iridium cerrado, el más nuevo se ins
 ## Instalar la extensión de Revisión
 Una vez, en Edge o Chrome. Deja la extensión al día en su carpeta, la abre y copia su ruta. En Edge escribí `edge://extensions` en la barra de direcciones (Edge no deja abrirla desde un script), prendé **Modo de desarrollador**, tocá **Cargar descomprimida** y pegá la ruta o elegí la carpeta que se abrió. Edge avisa que puede leer datos de todos los sitios: lo pide solo para la captura y solo corre en las apps de tu PC (D-050). Si un día Iridium dice «Hay una versión nueva de la extensión», ejecutá esto otra vez y tocá **Recargar** en esa página. Las apps Electron (Iridium, otras apps) la cargan solas en modo desarrollo.
 **Ejecutar:** `pnpm extension`
+
+## Poner la trampa del mouse
+Anota qué programa encierra el mouse en una parte de la pantalla (T-488). Queda esperando sin ventana hasta que apagues la PC; si ya estaba puesta, no hace nada. Con ella puesta, **Ctrl+Alt+M** suelta el mouse y anota el momento.
+**Ejecutar:** `powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File tools/trampa-mouse.ps1'"`
