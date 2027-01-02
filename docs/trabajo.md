@@ -2640,3 +2640,11 @@ El acento que eliges en Ajustes de la PC no llega al celular, que siempre usa el
 ## T-486 — Una carpeta temporal para cada frente
 Estado: pendiente · Frente: Frentes · Fecha: 2027-01-02 · Origen: E-213
 Visto en E-213 el 2027-01-01: dos IA usaron los mismos nombres de archivo en la carpeta temporal y un guion de un frente corrió en la copia de otro; se deshizo sin que quedara nada. Que cada copia abra su IA con una carpeta temporal propia. Además, el 2027-01-02 un cierre anormal dejó viva unos 10 minutos la prueba que un evaluador había lanzado directo desde su consola, al lado de una medida de otro proyecto: al reabrir, cerrar lo que quedó huérfano en las copias.
+
+## T-487 — Una prueba que también pide elegir
+Estado: pendiente · Frente: Preguntas · Fecha: 2027-01-02 · Origen: R-257
+Hoy una Q-n es una prueba (solo casillas) o una decisión (solo opciones). Si hay que probar algo y después elegir, la IA escribe la elección como una casilla («¿lo prefieres con o sin cada uno?»), que solo se puede marcar o no. Que una misma pregunta lleve las casillas de lo que se prueba y, aparte, lo que se elige o se cuenta, en la PC y en el celular.
+
+## T-488 — Quién encierra el mouse
+Estado: pendiente · Fecha: 2027-01-02 · Origen: el chat del 2027-01-02 · Tamaño: chico
+A veces el mouse queda atrapado en un cuadrado invisible. En el código de Iridium no hay nada que lo encierre; la sospecha, sin confirmar, es un programa que se abre sin verse, como el motor de un juego. Hay una trampa (`tools/trampa-mouse.ps1`) que anota quién es en `tools/salida/trampa-mouse.log`. Cuando haya un caso, leer ese registro y arreglar la causa.
