@@ -60,6 +60,7 @@ function useConexion() {
     void api.versionNueva().then(ponerVersionNueva)
     void api.noSalio().then(ponerNoSalio)
     void api.entrada().then((entrada) => usarEstado.setState({ entrada }))
+    void api.esperaReinicio().then((esperaReinicio) => usarEstado.setState({ esperaReinicio }))
     void api.sinArmar().then(ponerSinArmar)
     void api.tema().then(ponerTema)
     void api
@@ -107,6 +108,7 @@ function useConexion() {
       api.alCambiarVersionNueva(ponerVersionNueva),
       api.alCambiarNoSalio(ponerNoSalio),
       api.alCambiarEntrada((entrada) => usarEstado.setState({ entrada })),
+      api.alCambiarEsperaReinicio((esperaReinicio) => usarEstado.setState({ esperaReinicio })),
       api.alCambiarSinArmar(ponerSinArmar),
     ]
     return () => {

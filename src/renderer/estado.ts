@@ -2,7 +2,7 @@
 // proyecto no recarga nada (D-020, H-6).
 
 import { create } from 'zustand'
-import type { EntradaVista, VersionQueNoSalio } from '../compartido/actualizar'
+import type { EntradaVista, EsperaReinicio, VersionQueNoSalio } from '../compartido/actualizar'
 import type { AdjuntoPedido } from '../compartido/adjuntos'
 import { SIN_ANCHOS } from '../compartido/ancho-conversacion'
 import type { ProgramaEnMarcha } from '../compartido/avanzando'
@@ -392,8 +392,8 @@ interface EstadoApp {
    */
   actualizarPedido: { antes: string | null } | null
   ponerActualizarPedido(p: { antes: string | null } | null): void
-  /** «Esperar» en la confirmación de F-6 al reiniciar: reinicia sola cuando ninguna sesión trabaja. */
-  reiniciarAlTerminar: boolean
+  /** Se eligió «Esperar» (T-478): qué falta para reiniciarse solo. Lo decide el proceso principal; null = no se espera. */
+  esperaReinicio: EsperaReinicio | null
   esperarParaReiniciar(): void
   /** Escribe en el campo de la conversación del proyecto; no lo envía. */
   escribirEnCampo(ruta: string, texto: string): void
@@ -679,15 +679,15 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     })),
   reiniciando: false,
   reiniciarAhora: () => {
-    set({ reiniciando: true, reiniciarAlTerminar: false })
+    set({ reiniciando: true })
     void window.iridium.reiniciarAhora()
   },
   actualizarPedido: null,
   ponerActualizarPedido: (actualizarPedido) => set({ actualizarPedido }),
-  reiniciarAlTerminar: false,
+  esperaReinicio: null,
   esperarParaReiniciar: () => {
     get().ponerCierre(null)
-    set({ reiniciarAlTerminar: true })
+    void window.iridium.esperarReinicio()
   },
   escribirEnCampo: (ruta, texto) => set((s) => ({ paraElCampo: { ...s.paraElCampo, [ruta]: texto } })),
   soltarCampo: (ruta) =>
