@@ -125,6 +125,8 @@
 - [x] Los comandos del chat plegados al terminar la respuesta, como en la PC (T-350)
 - [ ] Cerrar lo que quedó de los comandos plegados: el tiempo del segundo «Proceso» y otra mirada a los trabajos largos (T-350, chico, sola)
 - [ ] Buscar por qué el gesto Atrás a veces no vuelve (T-481, chico, sola)
+- [ ] Ver que la PC ya contestó y abrir lo que habías escrito (T-466, chico, sola)
+- [ ] Las marcas de espera en los Frentes, como en la PC (T-468, chico, sola)
 - [ ] Pedir el informe de avance desde el celular, con de cuándo es el último (T-450, chico, sola)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 - [ ] Registrar la app con tu cuenta de Google (T-331, chico, depende; cuando la verificación de Android llegue a Argentina, en 2027)
