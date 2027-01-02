@@ -2661,3 +2661,11 @@ La IA cita un video y el usuario tiene que ir a buscarlo. Que se vea en la tarje
 ## T-491 — Comentar un segundo de un video
 Estado: nueva · Idea: pedido · Fecha: 2027-01-02
 Con F8 sobre un video, que el comentario lleve el segundo y el cuadro, y una marca sobre la imagen. «Acá la muñeca se quiebra» vale mucho más con el momento exacto.
+
+## T-492 — Los plugins leen modelos, sonidos y videos
+Estado: nueva · Idea: pedido · Fecha: 2027-01-02
+Un plugin solo lee textos de hasta 2 MB. Un modelo 3D de 30 MB se parte en veinte textos para poder mostrarlo, y un sonido no se puede mostrar. Que lea archivos de cualquier tipo del proyecto, dentro de lo que el usuario aprobó, y que su página reproduzca audio y video.
+
+## T-493 — Un plugin abre otro y contesta un pendiente
+Estado: nueva · Idea: pedido · Fecha: 2027-01-02
+Una galería de fichas quiere abrir el modelo en la sección que lo muestra en 3D. Y cuando el pendiente dice «elige una», que el botón esté en la galería y deje la respuesta escrita.
