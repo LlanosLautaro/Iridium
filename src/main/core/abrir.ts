@@ -80,7 +80,15 @@ export interface SituacionArmado {
   enCopia?: boolean
 }
 
-export type PorQueNoArma = 'sin-git' | 'al-dia' | 'apagada' | 'ya-fallo' | 'a-medias' | 'ia' | 'abierta'
+export type PorQueNoArma =
+  | 'sin-git'
+  | 'al-dia'
+  | 'apagada'
+  | 'ya-fallo'
+  | 'a-medias'
+  | 'ia'
+  | 'abierta'
+  | 'usuario'
 
 /** Qué espera un armado, para el registro (T-238): lo que no deja armar solo, dicho para quien lo lea. */
 export const QUE_ESPERA: Record<PorQueNoArma, string> = {
@@ -91,6 +99,7 @@ export const QUE_ESPERA: Record<PorQueNoArma, string> = {
   'a-medias': 'espera que no haya archivos a medio cambiar',
   ia: 'espera que la IA termine',
   abierta: 'espera que cierren la app',
+  usuario: 'espera a que el usuario termine de probar',
 }
 
 /** Lo que frena un armado y el usuario puede querer saber (T-302): la tarjeta lo dice. Lo demás tiene su Señal o no espera nada. */

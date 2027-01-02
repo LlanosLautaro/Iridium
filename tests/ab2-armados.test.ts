@@ -348,6 +348,26 @@ describe('el vigía de los armados (AB-3, AB-4)', () => {
     await expect(espera).resolves.toBe('ok')
   })
 
+  it('mientras el usuario prueba no arma solo, y Actualizar ahora sí; al soltarla sigue (T-472)', async () => {
+    const m = await mundo(['A', 'B'])
+    let prueba = true
+    m.d.usuarioPrueba = () => prueba
+    await m.mirar()
+    expect(m.lanzados).toEqual([])
+    const fin = m.vigia.armarYa('B')
+    await m.mirar()
+    expect(m.lanzados.map((l) => l.ruta)).toEqual(['B'])
+    expect(m.vigia.enMarcha()).toEqual([{ ruta: 'B', desde: 10_000 }])
+    m.fines.set('B', 'ok')
+    await m.mirar()
+    await expect(fin).resolves.toBe('ok')
+    expect(m.vigia.enMarcha()).toEqual([])
+    expect(m.lanzados).toHaveLength(1)
+    prueba = false
+    await m.mirar()
+    expect(m.lanzados.map((l) => l.ruta)).toEqual(['B', 'A'])
+  })
+
   it('la carpeta del código de Iridium queda afuera (D-122)', async () => {
     const m = await mundo(['A'])
     m.d.excluida = 'A'

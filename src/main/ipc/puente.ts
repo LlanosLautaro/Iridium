@@ -72,6 +72,7 @@ import {
 import type { PlanEliminacion } from '../../compartido/tipos'
 import { leerTipo, TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
 import { TURNO_PC_LIBRE } from '../../compartido/turno-pc'
+import { COSAS_DEL_TURNO } from '../../compartido/turno-usuario'
 import { planDeArmado, VigiaArmados } from '../app/abrir'
 import { ApagarAlTerminar } from '../app/apagar'
 import { Arranque, candidatosDe } from '../app/arranque'
@@ -182,6 +183,7 @@ import {
 } from '../app/tienda'
 import { trabajoDelProyecto } from '../app/trabajo'
 import type { TurnoPc } from '../app/turno-pc'
+import { type Armado, TurnoDelUsuario } from '../app/turno-usuario'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
 import type { VistasDeSitios } from '../app/vista-de-sitio'
@@ -226,6 +228,7 @@ import { sonidoAlTerminar } from '../core/sonido'
 import { planDeClaude, planDeCodex } from '../core/tamanos'
 import { ARCHIVO_TEMA, cssDelTema } from '../core/tema'
 import { instaladaDeLaFicha, paqueteDe, partesDeLaInstalada } from '../core/tienda'
+import { plazosDelTurnoRapidos } from '../core/turno-usuario'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import { leerVistaPrevia } from '../core/vista-previa'
 import { lectorApks } from '../infra/apk-proyectos'
@@ -474,6 +477,8 @@ export interface Servicios {
     ultima(): Promise<VersionQueNoSalio | null>
     vigilar(alCambiar: (v: VersionQueNoSalio | null) => void): void
     visto(version: string): Promise<void>
+    /** Desde cuándo la arma; null si no está armando ninguna. */
+    readonly armando: number | null
   } | null
   /** Los cambios sin armar (CO-I6); null en desarrollo. */
   sinArmar: {
@@ -494,6 +499,12 @@ export interface Servicios {
   reiniciarEsperado: () => Promise<boolean>
   /** Cuántos segundos lleva Iridium sin que se toque el teclado ni el mouse en su ventana (T-67). */
   segundosSinUso: () => number
+  /** Lo mismo de toda la PC, en cualquier programa (T-472). */
+  segundosSinTocarLaPc?: () => number
+  /** Cuándo arrancó la PC. */
+  arrancoLaPc?: () => number
+  /** Trae la ventana adelante, si se tocó un aviso de Windows. */
+  mostrarVentana?: () => void
   /** Cambió el proyecto abierto en pantalla (las preferencias): para «el proyecto que usás» (D-229 › 4). */
   proyectoAbierto?: (ruta: string | null) => void
   /** Si el usuario tocó ese proyecto en Iridium en los últimos 10 minutos: el avance solo no lo toma. */
@@ -623,6 +634,10 @@ export interface Puente {
   /** Windows avisó que la PC se suspende o que volvió (`powerMonitor`): el arranque no ve el tiempo dormido. */
   alSuspender(): void
   alDespertar(): void
+  /** Windows se apaga o cierra la sesión. */
+  alApagarse(): void
+  /** Se cumple cuando el usuario no está probando (T-472): para armar algo por fuera de los encargos. */
+  sinElUsuario(): Promise<void>
   /** Duerme a todos los plugins: sus ventanas escondidas no dejan que la app se cierre con la suya (PG-I2). */
   cerrarPlugins(): void
   /** La vista propia de un plugin (D-268): qué `webview` se acepta y adoptarlo al adjuntarse. */
@@ -1570,6 +1585,7 @@ export function registrarPuente(s: Servicios): Puente {
             )
         },
         registrar: (t) => s.registro.escribir(t),
+        usuarioPrueba: () => turno?.activo === true,
       })
     : null
 
@@ -1577,6 +1593,8 @@ export function registrarPuente(s: Servicios): Puente {
   // cambia archivos (mandarle algo a la IA, Arranque, Commit) espera a que su proyecto esté al día (D-172).
   /** Los encargos (T-339, D-414): los proyectos que trabajan por encargos. Se arma más abajo, con En paralelo. */
   let encargos: Encargos | null = null
+  /** «Quiero probar» (T-472): mientras el usuario tiene o espera la PC, nada pesado empieza. */
+  let turno: TurnoDelUsuario | null = null
   // La carpeta también está en uso si la tiene un encargo, aunque su IA no esté respondiendo en este momento.
   const iaEnMarcha = (ruta: string) =>
     conversaciones.enMarcha().includes(ruta) || encargos?.tomada(ruta) === true
@@ -2206,6 +2224,7 @@ export function registrarPuente(s: Servicios): Puente {
           ...(process.env.IRIDIUM_TOPE_PAPELERA
             ? { topePapelera: Number(process.env.IRIDIUM_TOPE_PAPELERA) }
             : {}),
+          armados: () => turno?.armados() ?? [],
           avisar: (titulo, texto) => {
             avisarEnWindows(titulo, texto, (t) => s.registro.escribir(t))
             // El celular pide sus avisos cuando algo cambia.
@@ -2226,11 +2245,83 @@ export function registrarPuente(s: Servicios): Puente {
             cerrado.revisar()
             avisarSiCambioLoQueTrabaja()
           },
-          alCambiar: () =>
-            void avisarEncargos().catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`)),
+          alCambiar: () => {
+            void avisarEncargos().catch((e: unknown) => s.registro.escribir(`Encargos: ${motivo(e)}`))
+            void turno?.mirar()
+          },
           registrar: (t) => s.registro.escribir(t),
         })
       : null
+  /** Lo que arma Iridium por fuera de los encargos: las apps de los proyectos, su propia versión y la que publica. */
+  const loQueArma = (): Armado[] => {
+    const suya = s.sinArmar?.ultimo()
+    const publica = s.publicar?.armando ?? null
+    return [
+      ...(armados?.enMarcha() ?? []).map(({ ruta, desde }) => ({
+        clave: ruta.toLowerCase(),
+        que: 'Armar la app',
+        de: basename(ruta),
+        desde,
+      })),
+      ...(suya?.armando
+        ? [
+            {
+              clave: 'iridium',
+              que: 'Armar la versión nueva',
+              de: 'Iridium',
+              desde: suya.desde ?? Date.now(),
+            },
+          ]
+        : []),
+      ...(publica === null
+        ? []
+        : [
+            {
+              clave: 'publicar',
+              que: 'Preparar la versión para tus otras PC',
+              de: 'Iridium',
+              desde: publica,
+            },
+          ]),
+    ]
+  }
+  const conEncargosAndando = encargos
+  if (conEncargosAndando && s.copias) {
+    // Los tiempos de «Quiero probar», divididos por eso: 60 hace de 10 minutos, diez segundos. Solo pruebas.
+    const rapido = Number(process.env.IRIDIUM_TURNO_RAPIDO) || 1
+    turno = new TurnoDelUsuario({
+      datos: s.copias,
+      ...conEncargosAndando.datosDelTurno,
+      lanzando: () => conEncargosAndando.lanzandoAlgo,
+      armados: loQueArma,
+      sinTocar: () => (s.segundosSinTocarLaPc?.() ?? 0) * 1000,
+      ...(s.arrancoLaPc ? { arranco: s.arrancoLaPc } : {}),
+      avisar: (titulo, texto, botones) =>
+        avisarEnWindows(titulo, texto, (t) => s.registro.escribir(t), {
+          botones,
+          alTocar: () => {
+            s.mostrarVentana?.()
+            enviar(CANALES.turnoUsuarioAbrir, null)
+          },
+        }),
+      alCambiar: (v) => enviar(CANALES.turnoUsuarioCambio, v),
+      alPedir: () => conEncargosAndando.seguir(),
+      alSoltar: () => {
+        conEncargosAndando.seguir()
+        void armados?.mirar()
+        void entrada?.mirar()
+        void avance.mirar()
+      },
+      registrar: (t) => s.registro.escribir(t),
+      plazos: plazosDelTurnoRapidos(rapido),
+      cadaMs: Math.max(500, 10_000 / rapido),
+    })
+    void turno.iniciar()
+  }
+  ipcMain.handle(CANALES.turnoUsuario, () => turno?.ver() ?? null)
+  ipcMain.handle(CANALES.turnoUsuarioHacer, (_, que: unknown) =>
+    turno?.[z.enum(COSAS_DEL_TURNO).parse(que)](),
+  )
   void paraleloListo.then(async () => {
     await encargos?.iniciar()
     await contarVersionPedida()
@@ -2634,6 +2725,8 @@ export function registrarPuente(s: Servicios): Puente {
     actualizarSoloPrendido &&
     // Si ni así pudo entrar, Actualizar soltó el trabajo por un rato (T-430).
     !entrada?.suelta &&
+    // Mientras el usuario prueba no se arma ni entra: esperarla dejaría quietas a las IA que solo escriben (T-472).
+    !turno?.activo &&
     avanceEsperaActualizar({
       separada: entrada?.separada === true,
       sinArmar: s.sinArmar?.ultimo() ?? null,
@@ -3071,6 +3164,7 @@ export function registrarPuente(s: Servicios): Puente {
       },
       alNoEntrar: (m) => void encargos?.versionNoEntro(m),
       registrar: (t) => s.registro.escribir(t),
+      usuarioPrueba: () => turno?.activo === true,
     })
     entrada.iniciar()
     // El enjambre que estaba lanzado cuando se reinició solo sigue, una vez que se sabe si la IA tiene sesión.
@@ -3260,12 +3354,14 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.correrScript, async (_, ruta: unknown, id: unknown) => {
     const carpeta = await proyecto(ruta)
     const d = await docs.de(carpeta)
-    return ejecutarPlan(
+    const r = await ejecutarPlan(
       await d.prepararScript(IdScript.parse(id)),
       (r) => shell.openPath(r),
       abrirEnNavegador,
       enConsola(carpeta),
     )
+    if (r.tipo === 'ok') void turno?.abrio()
+    return r
   })
   // Los plugins del proyecto (frente Plugins, PG-I1): la ventana nombra la carpeta y el botón; lo demás se busca de nuevo.
   ipcMain.handle(CANALES.plugins, async (_, ruta: unknown) =>
@@ -3393,7 +3489,9 @@ export function registrarPuente(s: Servicios): Puente {
   const ejecutar = async (carpeta: string): Promise<ResultadoEjecutar> => {
     const plan = await (await docs.de(carpeta)).prepararEjecutar()
     if (plan.tipo === 'sin-armar') return plan
-    return ejecutarPlan(plan, (r) => shell.openPath(r), abrirEnNavegador, enConsola(carpeta))
+    const r = await ejecutarPlan(plan, (r) => shell.openPath(r), abrirEnNavegador, enConsola(carpeta))
+    if (r.tipo === 'ok') void turno?.abrio()
+    return r
   }
   /** Al terminar de armarse, la abre (AB-2): con la versión nueva o, si falló, con la anterior que haya. */
   const abriendo = new Set<string>()
@@ -4665,6 +4763,7 @@ export function registrarPuente(s: Servicios): Puente {
   avance.iniciar()
   armados?.vigilar()
   sincronia.vigilar()
+  let durmioDesde: number | null = null
 
   return {
     comentarios,
@@ -4701,8 +4800,19 @@ export function registrarPuente(s: Servicios): Puente {
         new Promise((r) => setTimeout(r, 3000)),
       ])
     },
-    alSuspender: () => arranque.alSuspender(),
-    alDespertar: () => void arranque.alDespertar(),
+    alSuspender: () => {
+      durmioDesde = Date.now()
+      arranque.alSuspender()
+    },
+    alDespertar: () => {
+      void arranque.alDespertar()
+      if (durmioDesde !== null) void turno?.desperto(Date.now() - durmioDesde)
+      durmioDesde = null
+    },
+    alApagarse: () => turno?.seApaga(),
+    async sinElUsuario() {
+      while (turno?.activo) await new Promise((r) => setTimeout(r, 30_000))
+    },
     cerrarPlugins: () => {
       for (const r of confirmaciones.values()) r(false)
       confirmaciones.clear()
@@ -4784,6 +4894,7 @@ export function registrarPuente(s: Servicios): Puente {
     },
     cerrar() {
       entrada?.cerrar()
+      turno?.cerrar()
       esperado?.dejar()
       encargos?.cerrando()
       void celular?.cerrar()

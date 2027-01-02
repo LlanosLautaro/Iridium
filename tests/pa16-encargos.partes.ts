@@ -22,6 +22,7 @@ import { HERRAMIENTAS_ENCARGOS } from '../src/main/core/mcp-encargos'
 import { type ContextoMcp, HERRAMIENTAS, responderMensaje } from '../src/main/core/mcp-iridium'
 import type { Proceso } from '../src/main/core/programas'
 import type { FinDeTrabajo } from '../src/main/core/sonido'
+import { mirarElTurno, pedirLaPc, soltarLaPc } from '../src/main/core/turno-usuario'
 import { mismaRuta } from '../src/main/infra/copias'
 import { enPapelera } from '../src/main/infra/papelera'
 import type { EstadoPrograma } from '../src/main/infra/programas'
@@ -772,6 +773,71 @@ describe('los encargos andando', { timeout: 120_000 }, () => {
     })
     await terminaPrograma(100)
     await corre('medir.bat')
+  })
+
+  /** El usuario pide la PC; si nada corre, es suya. */
+  const laPide = (toma: boolean) =>
+    m.encargos.datosDelTurno.cambiar((d) => {
+      const n = pedirLaPc(d, m.ahora)
+      return toma ? mirarElTurno(n, { corre: false, espera: false, sinTocar: 0, ahora: m.ahora }).datos : n
+    })
+
+  it('con la PC en manos del usuario, la carpeta se da, lo pesado espera y al soltarla sigue la fila (T-472)', async () => {
+    m.ahora = 0
+    for (const f of ['armas', 'mapa']) await m.usar(m.alfa, 'encargo', pedido(f))
+    const [c1, c2] = [await m.copiaDe('E-1'), await m.copiaDe('E-2')]
+    await laPide(true)
+    const r = await m.usar(c1, 'correr', { orden: 'uno.bat', con: 'pruebas' })
+    expect(r.texto).toMatch(/Todavía no[\s\S]*a que el usuario termine de probar/)
+    await m.termina(c1)
+    expect((await m.usar(c2, 'turno', { accion: 'pedir' })).texto).toContain('Tienes la carpeta')
+    await m.usar(c2, 'turno', { accion: 'soltar' })
+    await m.usar(c2, 'correr', { orden: 'dos.bat', con: 'pruebas' })
+    await m.termina(c2)
+    m.ahora += 60_000
+    await m.encargos.mirar()
+    expect(await corrieron()).toEqual([])
+    await m.encargos.datosDelTurno.cambiar((d) => soltarLaPc(d, m.ahora))
+    await corre('uno.bat')
+    await terminaPrograma(100)
+    await corre('dos.bat')
+  })
+
+  it('si el usuario la toma mientras a otro se le prepara la carpeta para correr, no la retiene (T-472)', async () => {
+    m.ahora = 0
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c1 = await m.copiaDe('E-1')
+    const p = frenarPreparacion()
+    const pide = m.usar(c1, 'correr', { orden: 'uno.bat', con: 'pruebas', carpeta: true })
+    await p.empezo()
+    await laPide(true)
+    p.soltar()
+    expect((await pide).texto).toContain('Todavía no')
+    await m.termina(c1)
+    await vi.waitFor(async () => expect((await m.leer()).turnos).toEqual([]), 10_000)
+    expect(await corrieron()).toEqual([])
+    await m.encargos.datosDelTurno.cambiar((d) => soltarLaPc(d, m.ahora))
+    await corre('uno.bat')
+  })
+
+  it('a quien dejó el motor abierto se le pide una vez que lo cierre cuando el usuario espera la PC (T-472)', async () => {
+    m.ahora = 0
+    await m.usar(m.alfa, 'encargo', pedido('armas'))
+    const c1 = await m.copiaDe('E-1')
+    await m.usar(c1, 'correr', { orden: 'abrir.bat', con: 'motor', carpeta: true })
+    m.ahora += 60_000
+    m.programas.set(100, { abierto: true, ordenTermino: true, codigo: 0, hijos: [], quedan: [] })
+    await m.encargos.mirar()
+    await laPide(false)
+    await m.encargos.mirar()
+    await m.termina(c1)
+    await vi.waitFor(
+      () => expect(m.mensajes(c1).join(' ')).toContain('El usuario espera la PC para probar'),
+      10_000,
+    )
+    await m.encargos.mirar()
+    await m.termina(c1)
+    expect(m.mensajes(c1).filter((t) => t.includes('espera la PC para probar'))).toHaveLength(1)
   })
 
   it('a quien pide medir con la carpeta en la mano se le dice que la suelte (T-474)', async () => {

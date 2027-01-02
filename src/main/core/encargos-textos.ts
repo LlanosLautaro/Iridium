@@ -206,6 +206,11 @@ function avisoEnTexto(a: Aviso, e: Encargo, proyecto: string): string {
         `El usuario abrió ${a.detalle ?? 'su motor'} en la PC. Guarda lo tuyo, cierra lo que abriste y suelta la carpeta ` +
         'con `turno` cuanto antes; después la vuelves a pedir.'
       )
+    case 'cerrar-motor':
+      return (
+        `El usuario espera la PC para probar y «${a.detalle ?? 'tu orden'}» dejó el motor abierto. Guarda lo tuyo y ciérralo ` +
+        'ahora (`correr` con `cerrar: true` lo cierra a la fuerza). Conservas tu lugar: lo que pidas corre cuando él termine.'
+      )
     case 'cerrar':
       return (
         `Terminaste de responder sin cerrar el encargo ${e.id} ni decir qué esperas. Si está hecho, ciérralo con ` +
@@ -382,8 +387,8 @@ const lasFallas = (fallas: readonly Falla[], ahora: number) =>
   fallas.map((f) => `«${ordenCorta(f.orden)}» (código ${f.codigo}, ${hace(f.cuando, ahora)})`).join(' y ')
 
 /** Lo que tiene estancado a uno (T-463), para quien lo mira; vacío si nada. */
-function loEstancado(e: Encargo, ahora: number): string {
-  const espera = esperaDeMas(e, ahora)
+function loEstancado(d: DatosEncargos, e: Encargo, ahora: number): string {
+  const espera = esperaDeMas(d, e, ahora)
   const fallas = fallaSeguido(e)
   const partes = [
     espera === null ? '' : ' Estancado: lleva más de una hora esperando el mismo turno.',
@@ -441,7 +446,7 @@ export function detalleDeEstancado(d: DatosEncargos, x: Estancado, s: Situacion,
 }
 
 /** Desde cuándo espera, qué va a correr, cuántas corridas le fallaron y si el Director lo adelantó (T-463). */
-function comoViene(e: Encargo, ahora: number): string {
+function comoViene(d: DatosEncargos, e: Encargo, ahora: number): string {
   const { corridas, fallaron } = corridasDe(e)
   return [
     e.pide ? ` Lo pidió hace ${haceCuanto(e.pide.desde, ahora).replace('recién', 'un momento')}` : '',
@@ -449,7 +454,7 @@ function comoViene(e: Encargo, ahora: number): string {
     e.pide ? '.' : '',
     corridas ? ` Corridas: ${corridas}${fallaron ? `, ${fallaron} con error` : ''}.` : '',
     e.prioridad ? ` Lo pusiste ${e.prioridad}.º en el orden.` : '',
-    loEstancado(e, ahora),
+    loEstancado(d, e, ahora),
   ].join('')
 }
 
@@ -486,7 +491,7 @@ export function textoDeFrentes(
                 ? `${espera?.replace(/^F/, 'f')}.`
                 : `${estado}.${espera ? ` ${espera}.` : ''}`
             return (
-              `- ${e.id} «${e.titulo}» (${e.frente}): ${como}${comoViene(e, ahora)}` +
+              `- ${e.id} «${e.titulo}» (${e.frente}): ${como}${comoViene(d, e, ahora)}` +
               `${cambia.length ? ` Cambia ${corta(cambia, 6)}.` : ''}`
             )
           })

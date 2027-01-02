@@ -1,7 +1,7 @@
 # Estado del módulo: Abrir
 
 **Tipo:** sección (T-80)
-**Última actualización:** 2027-01-01
+**Última actualización:** 2027-01-02
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/app/abrir.ts` · `src/main/core/abrir.ts` · `src/main/infra/armados.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/` · `tests/ab2-armados.test.ts` · `tests/ab3-instalada.test.ts` · `tests/t193-armar-abierta.test.ts` · `tests/t238-armar-en-copia.test.ts` · `tests/t302-instaladas-al-dia.test.ts` · `tools/probar-actualizacion-en-esta-pc.ts`
 
@@ -19,7 +19,9 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.5.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-**2027-01-01, T-472 (E-217, E-220):** las reglas y las maquetas de un turno para ti están aprobadas (Q-607, D-490) y repasadas con lo que sumaste. Cada script dice si puedes abrirlo ahora o en cuánto se libera, según lo que necesita él y lo que corre. Se lee igual en Scripts, en un pendiente, en el chat y en el celular. Está todo en `turno-usuario.md`. No hay código todavía: sigue AB-I4 (E-223).
+**2027-01-02, AB-I4 (E-223):** «Quiero probar» está construido: la PC se pide, se espera, se recibe y se suelta desde la barra de abajo, pregunta si te la olvidas y sobrevive a cerrar Iridium. El evaluador dio por buenos los 10 criterios (`evidencia/AB-I4.md`). Sigue AB-I5: que cada script diga si se puede abrir.
+
+**2027-01-01, T-472 (E-217, E-220):** las reglas y las maquetas de un turno para ti están aprobadas (Q-607, D-490) y repasadas con lo que sumaste. Cada script dice si puedes abrirlo ahora o en cuánto se libera, según lo que necesita él y lo que corre. Se lee igual en Scripts, en un pendiente, en el chat y en el celular. Está todo en `turno-usuario.md`.
 
 **2026-12-22, T-302 (D-386):** ninguna app instalada queda vieja sin avisar. Una fallaba siempre al armarse en la copia aparte porque ahí no estaban las dependencias de cada parte del proyecto ni lo que git ignora. Las dependencias las pone Iridium; lo demás lo dice el proyecto en `**Necesita:**`. La tarjeta dice qué espera la actualización. Ese proyecto ya se puso al día y su versión nueva llega sola (probado en Q-548).
 
@@ -53,7 +55,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Ver con tu app que la versión nueva llega aunque la IA trabaje (Q-548)
 - [x] Las reglas y las maquetas de un turno para el usuario y de cuándo probar (T-472)
 - [x] Repasar la idea con cuándo se libera cada script, también en los pendientes, y que la mire otra IA (T-472)
-- [ ] Pedir la PC con «Quiero probar», ver cuánto falta, recibir el aviso y soltarla, con la pregunta si te la olvidas (T-472, AB-I4, grande, sola)
+- [x] Pedir la PC con «Quiero probar», ver cuánto falta, recibir el aviso y soltarla, con la pregunta si te la olvidas (T-472, AB-I4, grande, sola)
 - [ ] Que cada script diga si se puede abrir o en cuánto se libera, también en los pendientes y en el chat, con «Avísame cuando se pueda» y «Abrir igual» (T-472, AB-I5, grande, sola)
 - [ ] Pedir y soltar la PC desde el celular, con sus avisos (T-472, AB-I6, mediano, sola)
 - [ ] Que la PC se suelte sola al cerrar lo que abriste, también si lo abriste por fuera (T-472, AB-I7, mediano, sola)
@@ -70,9 +72,9 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 | El framework y Scripts | Una ruta que empieza con una variable de Windows, para la app instalada; el control marca una ruta fija | D-158 | sí (2026-11-19, AB-I3) |
 | El framework, la biblioteca y Scripts | La receta «La app de escritorio se pone al día sola», su novedad y la marca `armar · abierta` (lector y control) | D-282 | sí (2026-12-06, T-193) |
 | El framework (`formatos/scripts.md`), su lector, su control y una novedad | La línea `**Para abrirlo:**` en cada script | Q-607 | no (AB-I5) |
-| `../paralelo/encargos.md` › Dar los turnos | El turno del usuario, que va antes que todos | Q-607 | no (AB-I4) |
-| `05-arquitectura.md` › Modelo de datos | `usuario` en `encargos.json` | Q-607 | no (AB-I4) |
-| `04-ux.md` › la Bandeja y la barra de abajo | «Quiero probar» y los dos grupos de pruebas | Q-607 | no (AB-I4, AB-I8) |
+| `../paralelo/encargos.md` › Dar los turnos | El turno del usuario, que va antes que todos | Q-607 | sí (2027-01-02, AB-I4) |
+| `05-arquitectura.md` › Modelo de datos | `usuario` en `encargos.json` | Q-607 | sí (2027-01-02, AB-I4) |
+| `04-ux.md` › la Bandeja y la barra de abajo | «Quiero probar» y los dos grupos de pruebas | Q-607 | «Quiero probar», sí (2027-01-02, AB-I4); los dos grupos, no (AB-I8) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -80,7 +82,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 | AB-I1 | Abrir: la marca en `scripts.md` (framework, lector y control) y el botón en la tarjeta y en el proyecto | hecho (probada en Q-221) |
 | AB-I2 | Actualización automática: armar solas, sin IA, las apps de escritorio con cambios, cerradas y sin IA trabajando | hecho (probada en Q-221) |
 | AB-I3 | La app que se usa instalada: abrirla y actualizarla sola, con la ruta de su `.exe` desde una variable de Windows | hecho (probada en Q-222; la otra PC, T-87) |
-| AB-I4 | Quiero probar en la PC: pedirla, esperar, recibirla, soltarla y la pregunta si se olvida | pendiente |
+| AB-I4 | Quiero probar en la PC: pedirla, esperar, recibirla, soltarla y la pregunta si se olvida | hecho (2027-01-02, E-223) |
 | AB-I5 | Cada script dice si se puede abrir o en cuánto se libera, en Scripts, en los pendientes y en el chat | pendiente |
 | AB-I6 | El turno desde el celular | pendiente |
 | AB-I7 | Se suelta sola al cerrar lo que se abrió, y se reconoce lo abierto por fuera | pendiente |
@@ -166,6 +168,26 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - **Cambió al repasar:** «Avísame» en un script de `motor libre` guarda solo el motor, para que el tiempo prometido sea cierto; un script que no dice qué necesita no da el turno ni con «Abrir igual»; lo que ya se arruinó no cuenta como interrumpible otra vez.
 - **Evaluador** (`evidencia/T-472.md`): 19 de 20. En la primera vuelta, lo corto prometía una hora sin «si lo pides» y el documento chocaba con las maquetas en tres cosas. En la segunda, faltaba decir qué se lee con la PC tuya y cargada por otro programa. Está corregido, sin otra mirada.
 
+### AB-I4 — Quiero probar en la PC — 2027-01-01 (E-223)
+- **Leer antes:** `turno-usuario.md` entero, D-476, D-485 a D-490 y las dos maquetas.
+- **Criterios** (escritos antes de construir):
+  1. «Quiero probar» está abajo a la izquierda, primero en la barra, en Inicio, en un proyecto y en las demás secciones.
+  2. Con la PC libre, pedirla la da en el momento: el botón dice «Tu turno».
+  3. Con dos proyectos corriendo, el botón dice en cuánto te toca y el panel, qué corre en cada uno y cuánto le falta. Lo que nunca corrió lo dice sin inventar un número.
+  4. Al pedirla ocupada, lo que corre termina y no empieza nada más en ningún proyecto, tampoco unas pruebas cortas. El botón dice cuándo te toca y se puede dejar de esperar.
+  5. Al terminar lo que corría, la PC es tuya sola, con un aviso en Iridium y otro de Windows.
+  6. Mientras es tuya, una IA recibe la carpeta; el motor y las pruebas esperan y dicen que te esperan a ti.
+  7. Al soltarla, la fila sigue en el orden que tenía.
+  8. A los 10 minutos sin abrir nada, si alguien espera, sale «¿Sigues probando?» en la barra, en un aviso y en Windows. Sigo probando la conserva; Soltar la PC la suelta; sin respuesta en 10 minutos se suelta y lo dice. Sin nadie en la fila, no pregunta.
+  9. Cerrar y abrir Iridium conserva el turno, y también el lugar si estabas esperando.
+  10. A 1440×900 y a 1024×700, la barra y el panel se leen enteros, sin nada cortado ni encimado, también con el teclado.
+- **Hecho:** el botón es lo primero de la barra de abajo, con su panel: qué corre en cada proyecto, cuánto le falta y quién espera. Las reglas están en `core/turno-usuario.ts`, sin disco, y quien las hace andar en `app/turno-usuario.ts`; lo guardado va en `encargos.json` (`usuario`, `pausas`, `tardaron`). Frena en el mismo lugar que `porEntrar`, y esperan también los armados de las apps y la versión nueva de Iridium.
+- **Se encontró al probar:** si tomabas la PC justo cuando a un encargo se le preparaba la carpeta, ese encargo se quedaba con el turno de las pruebas. Corregido, con su prueba en `tests/pa16-encargos.partes.ts`.
+- **Queda para otros pasos:** si abres un juego por fuera de Iridium y alguien espera, a los 10 minutos pregunta igual; reconocerlo es de AB-I7.
+- **Evaluador** (`evidencia/AB-I4.md`): los 10 criterios andan. Para tener en cuenta: con Ajustes abierto el botón se ve pero no se toca; si a lo que corre le falta más de media hora, entra lo que termina antes, como dicen las reglas; y al contestar «Sigo probando» con Enter se pierde el foco, aunque el Tab siguiente cae bien.
+- **Con «Esperar» de Actualizar (T-478):** si elegiste que Iridium se reinicie solo apenas no se corte nada, lo hace también con la PC tuya: lo pediste tú, y el turno sigue al volver a abrir.
+- **Para repetir la prueba con la app abierta:** `tests/e2e/abi4-quiero-probar.spec.ts`. `IRIDIUM_TURNO_RAPIDO=60` hace de 10 minutos, 10 segundos. La IA de mentira termina enseguida y su encargo queda frenado: el programa se pide apenas el encargo tiene su copia.
+
 ## Calidad (paso 8, 2026-11-26, el avance solo)
 **Historias.** Cada criterio de AB-1 a AB-4 tiene su prueba (`tests/ab1-ejecutar.test.ts`, `ab2-armados.test.ts`, `ab3-instalada.test.ts` y los Playwright `ab1-ejecutar` y `ab2-actualizacion`); lo que solo se ve con tus apps lo probaste en Q-221 y Q-222.
 
@@ -187,4 +209,4 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 Ninguna.
 
 ## Próximo paso
-Construir AB-I4 (Quiero probar en la PC; E-223). Leer `turno-usuario.md` entero, las dos maquetas que cita y `../paralelo/encargos.md` › Dar los turnos.
+Construir AB-I5 (cada script dice si se puede abrir o en cuánto se libera, con «Avísame cuando se pueda» y «Abrir igual»), cuando el chat del proyecto lo encargue. Leer `turno-usuario.md` entero, sus dos maquetas y el registro de AB-I4 en este archivo.

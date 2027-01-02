@@ -1733,7 +1733,8 @@ Criterios de aceptación:
 Hecho el 2026-12-23: la captura o la maqueta que nombra la IA se ve en chico debajo de su renglón y se abre al tocarla, en la PC y en el celular (app 0.25.1, D-402); la que no está o está dañada queda como su ruta. De paso, las miniaturas de Diseño ya no salen a mitad de una animación de entrada. Comprobado por otra IA (`evidencia/T-322.md`); el tamaño lo miras en Q-567.
 
 ## T-323 — El teléfono emulado para tus otras apps
-Estado: pendiente · Idea: IA · Fecha: 2026-12-23 · Frente: Agentes
+Estado: hecho · Idea: IA · Fecha: 2026-12-23 · Frente: Agentes
+Hecho el 2027-01-02: la IA de cualquier proyecto prueba su app de Android en el teléfono emulado de esta PC, sin ventanas ni sonido, y te quedan menos pruebas en tu celular. Es uno solo para todos: si lo usa otro proyecto, espera (D-495). En una PC que no lo tiene, te pregunta antes de bajarlo. Comprobado por otra IA (`evidencia/T-323.md`).
 Las apps de Android de otros proyectos también se prueban solo en el celular del usuario. Pasar `tools/telefono.ts` a una receta de la biblioteca, para que su evaluador use el mismo teléfono emulado de esta PC, y sumarlo a la guía del evaluador, que hoy da el celular por inalcanzable. Lleva su novedad del framework, solo para los proyectos que arman un APK.
 Evaluada el 2026-12-23: mediano, del Núcleo (el framework y la biblioteca), y puede ir sola. El teléfono ya está armado y probado con Iridium; falta que sirva para cualquier APK.
 Recomendación: aprobar — en Iridium encontró en su primer uso un error que cinco revisiones en el navegador no vieron, y a ti te quedan menos pruebas a mano.

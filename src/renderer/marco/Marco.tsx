@@ -26,6 +26,7 @@ import { GuiaDemo } from './demo/GuiaDemo'
 import { GuiaSeccion } from './demo/GuiaSeccion'
 import { RetomarDemo } from './demo/RetomarDemo'
 import { queMuestra, SenalProyecto, useIas } from './MarcaIA'
+import { QuieroProbar, useEscucharTurno } from './QuieroProbar'
 import { TrabajandoEnLaBarra } from './Trabajando'
 import { UsoEnLaBarra } from './Uso'
 
@@ -841,13 +842,14 @@ function Actualizar() {
 }
 
 /**
- * La barra de abajo sin ruido (D-108): Claude solo cuando falla, las IA que trabajan (T-373), lo de la sección,
+ * La barra de abajo sin ruido (D-108): Quiero probar, que está siempre (T-472), Claude solo cuando falla, las IA que trabajan (T-373), lo de la sección,
  * Actualizar y, a la derecha, el uso. Lo que no pasa no ocupa lugar.
  */
 function BarraEstado() {
   const motor = usarEstado((s) => s.motor)
   return (
     <footer className="estado-barra">
+      <QuieroProbar />
       <span className="it claude" data-motor={motor.tipo}>
         <SenalClaude motor={motor} />
       </span>
@@ -875,6 +877,7 @@ function ConsolasDelInicio() {
 export function Marco({ children }: { children: ReactNode }) {
   useEscucharPlugins()
   useEscucharDemo()
+  useEscucharTurno()
   // Las novedades de Iridium (NV-I1): una vez al arrancar, para el punto del ⚙.
   const cargarNovedades = usarNovedades((s) => s.cargar)
   useEffect(() => {

@@ -43,6 +43,7 @@ function armar(mas: { ultimoReinicio?: number | null } = {}) {
     reinicios: 0,
     sueltas: 0,
     alAquietar: () => {},
+    prueba: false,
     registro: [] as string[],
     noEntro: [] as string[],
     entrada: null as unknown as EntradaVersion,
@@ -76,6 +77,7 @@ function armar(mas: { ultimoReinicio?: number | null } = {}) {
     alNoEntrar: (motivo) => m.noEntro.push(motivo),
     registrar: (t) => m.registro.push(t),
     ahora: () => m.ahora,
+    usuarioPrueba: () => m.prueba,
   })
   return m
 }
@@ -87,6 +89,29 @@ describe('el plazo de una versión lista', () => {
     await m.pasar(1)
     expect(m.reinicios).toBe(1)
     expect(m.entrada.ver()?.reiniciando).toBe(true)
+  })
+
+  it('con el usuario probando no entra, y sus 40 minutos no corren (T-472)', async () => {
+    const m = armar()
+    m.prueba = true
+    m.version = version('aaa1111')
+    await m.pasar(50)
+    expect(m.reinicios).toBe(0)
+    m.prueba = false
+    await m.pasar(1)
+    expect(m.reinicios).toBe(1)
+
+    const n = armar()
+    n.faltan = [IA]
+    n.version = version('aaa1111')
+    await n.pasar(20)
+    n.prueba = true
+    await n.pasar(60)
+    n.prueba = false
+    await n.pasar(9)
+    expect(n.entrada.pausa).toBe(false)
+    await n.pasar(3)
+    expect(n.entrada.pausa).toBe(true)
   })
 
   it('cuenta desde la primera: una más nueva no lo vuelve a empezar', async () => {

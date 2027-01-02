@@ -107,6 +107,8 @@ export interface DependenciasArmados {
   alTerminar?(ruta: string, ultimo: UltimoArmado): void
   registrar(texto: string): void
   limiteMs?: number
+  /** El usuario tiene la PC para probar, o la espera (T-472): nada se arma solo. Lo que él pide a mano, sí. */
+  usuarioPrueba?(): boolean
 }
 
 /** El commit con que falló el último armado (y no se vuelve a intentar), o null. El de la copia se intenta en el proyecto. */
@@ -139,7 +141,15 @@ export class VigiaArmados {
   /** Lo último anotado en el registro de lo que espera cada proyecto (T-238): se anota solo cuando cambia. */
   private esperas = new Map<string, PorQueNoArma | null>()
 
+  /** Los que se arman ahora, desde que se empiezan a preparar. */
+  private marchan = new Map<string, number>()
+
   constructor(private readonly d: DependenciasArmados) {}
+
+  /** Lo que se arma ahora: cuánto falta para que la PC sea del usuario (T-472). */
+  enMarcha(): { ruta: string; desde: number }[] {
+    return [...this.marchan].map(([ruta, desde]) => ({ ruta, desde }))
+  }
 
   /** Mira ya y después cada minuto (cada pocos segundos mientras arma). */
   vigilar(): void {
@@ -220,14 +230,17 @@ export class VigiaArmados {
       if (plan) planes.set(ruta, plan)
     }
     this.pedidos = this.pedidos.filter((r) => planes.has(r))
+    for (const r of this.marchan.keys()) if (!planes.has(r)) this.marchan.delete(r)
 
     const commits = new Map<string, string | null>()
     let alguno = false
     for (const [ruta, plan] of planes) {
       let anotado = await this.d.archivo.de(ruta)
       if (anotado.enCurso) anotado = await this.revisarEnCurso(ruta, plan, anotado)
-      if (anotado.enCurso) alguno = true
-      else if (anotado.ultimo?.resultado === 'lista' && !(await this.d.abierta(plan.exe)))
+      if (anotado.enCurso) {
+        alguno = true
+        this.marchan.set(ruta, this.marchan.get(ruta) ?? anotado.enCurso.desde)
+      } else if (anotado.ultimo?.resultado === 'lista' && !(await this.d.abierta(plan.exe)))
         // La cerraron: la app puso la versión nueva al cerrarse (la receta, T-193).
         await this.d.archivo.cambiar(ruta, { ultimo: { ...anotado.ultimo, resultado: 'ok' } })
     }
@@ -260,7 +273,9 @@ export class VigiaArmados {
     if (!alguno) {
       const pedido = this.pedidos.find((r) => situaciones.has(r))
       const elegido = pedido ?? (await this.elegir(situaciones, planes))
-      if (elegido) {
+      // Se mira justo antes de empezar: elegir tarda, y la pudo pedir en el medio.
+      if (elegido && !pedido && this.d.usuarioPrueba?.()) this.anotarEspera(elegido, 'usuario')
+      else if (elegido) {
         const plan = planes.get(elegido)
         // Lo pedido a mano (Ejecutar, Actualizar ahora) se arma en el proyecto, con lo que tenga.
         const enCopia = !pedido && situaciones.get(elegido)?.enCopia === true
@@ -323,6 +338,7 @@ export class VigiaArmados {
     commit: string | null,
     enCopia = false,
   ): Promise<void> {
+    this.marchan.set(ruta, this.d.ahora())
     const carpeta = this.d.carpeta(ruta)
     const enLaCopia = enCopia && commit !== null && this.d.copia ? this.d.copia.bind(this.d) : null
     try {
@@ -446,6 +462,7 @@ export class VigiaArmados {
     const cambio: Partial<ArmadoProyecto> = { enCurso: null, ultimo }
     if (resultado === 'ok' || resultado === 'lista') cambio.commit = commit
     const nuevo = await this.d.archivo.cambiar(ruta, cambio)
+    this.marchan.delete(ruta)
     this.d.registrar(`Abrir: ${ruta} terminó de armar: ${resultado}${motivo ? ` — ${motivo}` : ''}`)
     this.d.alTerminar?.(ruta, ultimo)
     const esperan = this.esperando.get(ruta) ?? []
