@@ -1,7 +1,7 @@
 # Estado del módulo: Compartir
 
 **Tipo:** sección
-**Última actualización:** 2027-01-01
+**Última actualización:** 2027-01-02
 **Nivel de protección:** hereda P2; el repo es público desde el 2026-11-16 (D-132).
 **Toca:** `tools/publicar.ts` · `tools/repaso.ts` · `tools/instalador.ts` · `src/main/core/repaso.ts` · `src/main/infra/publicar-sola.ts` · `src/main/infra/actualizador.ts` · `src/compartido/actualizar.ts`
 
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (con el hito 9, `09-lanzamiento.md`; portón aprobado en Q-111) | este archivo |
 
 ## En qué estamos ahora
+2027-01-02, T-478 hecho: tocar Esperar en el cartel de reiniciar ya no lo trae otra vez, y el cartel no sale solo. La barra dice qué falta e Iridium se reinicia cuando no se corta nada. Vale desde el próximo armado.
+
 2027-01-01, T-473 hecho: actualizar con Iridium cerrado ya no vuelve a crear su acceso directo en el escritorio; en una instalación de cero se sigue creando. La novedad del framework se lo pide a los proyectos con Tauri. Vale desde el próximo armado.
 
 2026-12-31, T-412 hecho: el repaso de lo privado ya no toma palabras comunes por nombres de proyectos (D-466) e Iridium avisa si una versión no pudo salir. Ya salen de verdad: la primera fue la 1.20.126 y el 2027-01-01 GitHub ofrece la 1.20.270 como última. Se comprueba en las versiones del repo en GitHub, con `noSalio: null` en `release/publicar-resultado.json` o con «Listo:» al final de `release/publicar.log`.
@@ -46,7 +48,7 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 - [x] Que las versiones vuelvan a salir a GitHub, y que avise si una no pudo (T-412)
 - [x] Que actualizar Iridium no vuelva a crear su acceso directo, y avisar a los proyectos con Tauri (T-473)
 - [x] Ver que tu otra PC se actualice sola (Q-606)
-- [ ] Que tocar Esperar no traiga otra vez el cartel de reiniciar (T-478, chico, sola)
+- [x] Que tocar Esperar no traiga otra vez el cartel de reiniciar (T-478)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -76,6 +78,11 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 4. El cartel no sale sin que el usuario toque algo: si pidió Actualizar y la versión queda lista un rato después con una IA trabajando, la espera sin preguntar.
 5. Cancelar sigue como hoy: cierra el cartel y no reinicia. Después de Esperar, Actualizar vuelve a preguntar, y Cancelar ahí deja de esperar.
 6. Cerrar con la X con una IA trabajando pregunta como siempre.
+
+**La causa** (reproducida con el código de antes): la ventana pedía reiniciar cuando ninguna IA escribía, pero el proceso principal contaba además lo que dejaron de fondo y las consolas, y volvía a preguntar. El que salía solo era ese mismo, un rato después de Esperar, o el de una versión pedida con Actualizar que quedaba lista minutos más tarde.
+**Hecho:** la espera la lleva `src/main/app/reinicio-esperado.ts` en el proceso principal, con la lista de lo que se cortaría de Actualizar solo; la versión pedida usa la misma. Los plazos de T-430 no cambian.
+**Queda así:** con una consola que no termina nunca, espera hasta que la cierres; la barra la nombra.
+**Probado:** `tests/t478-esperar.test.ts` (6) y `tests/e2e/t478-esperar.spec.ts` (4): el caso de los frentes, el de la consola y el de la versión pedida fallan con el código de antes, con el cartel de más. Las de cerrar, las consolas, actualizar y los plazos de T-430 pasan. Un evaluador aparte: `docs/evidencia/T-478.md`.
 
 ### T-473 — Actualizar no recrea el acceso directo (E-216, 2027-01-01)
 **Criterios de aceptación** (escritos antes de construir):

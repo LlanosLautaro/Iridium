@@ -403,6 +403,7 @@
 | D-489 | 2027-01-01 | Frentes | T-474 | Una medida recibe la carpeta y el motor recién cuando puede arrancar, y a su turno nadie empieza otra orden | vigente |
 | D-490 | 2027-01-01 | Abrir | AB-I4 | «Quiero probar» se construye como en las maquetas, tras otra mirada del evaluador | vigente |
 | D-491 | 2027-01-02 | Preguntas | PR-I10 | Un pendiente muestra solo lo que la IA pone a propósito, en una lista por casilla, por opción y arriba | vigente |
+| D-492 | 2027-01-02 | Compartir | 10 (T-478) | Después de «Esperar», Iridium se reinicia solo cuando no se corta nada, sin volver a preguntar; el cartel sale solo al tocar algo | vigente |
 
 ---
 
@@ -8815,3 +8816,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** En el pendiente sale lo que la IA eligió, y deja de aparecer lo que Iridium adivina mal.
 
 **Consecuencias:** Reemplaza a D-332 y a D-424 en cómo se elige lo que se muestra, y a D-471 en que la primera colección no llevaba formato nuevo; las maquetas de Q-596 siguen iguales. Se construye en PR-I10 (E-183): el formato, el lector, el control, `anotar_pregunta`, la Bandeja y el celular cambian juntos (D-086), con su novedad. Las preguntas ya abiertas se ven como antes hasta que se contesten.
+
+## D-492 — Después de «Esperar», Iridium se reinicia solo cuando no se corta nada, sin volver a preguntar; el cartel sale solo al tocar algo
+
+- **Fecha:** 2027-01-02
+- **Ámbito:** Compartir
+- **Hito o paso:** 10 (T-478)
+- **Estado:** vigente
+
+**Contexto:** R-256: tocar Esperar en el cartel de reiniciar lo traía otra vez, y a veces salía solo. La ventana decidía cuándo reiniciar contando solo las IA que escribían; el proceso principal contaba además lo que dejaron de fondo y las consolas, y volvía a preguntar. También salía minutos después de tocar Actualizar, al quedar lista la versión.
+
+**Decisión:** La espera la lleva el proceso principal, con la misma lista de lo que se cortaría que usa Actualizar solo (D-468). Con tres miradas seguidas sin nada que cortar, una por segundo, se reinicia sin preguntar. Una versión pedida con Actualizar que queda lista después usa la misma espera en vez del cartel. Tocar Actualizar o «Cerrar cuando termine» reemplaza la espera.
+
+**Motivo:** Dos cuentas distintas de lo mismo se contradicen, y el usuario ya contestó: preguntarle de nuevo no suma nada.
+
+**Consecuencias:** Con una consola que no termina nunca, la espera tampoco termina: la barra dice qué falta. No frena a los encargos: para eso están los plazos de D-468, que no cambian. Lo nuevo que no se pueda cortar se suma en `faltanParaEntrar` (`src/main/ipc/puente.ts`) y vale para las dos. La espera está en `src/main/app/reinicio-esperado.ts`.

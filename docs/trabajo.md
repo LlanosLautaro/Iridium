@@ -2606,7 +2606,8 @@ Estado: nueva · Idea: pedido · Fecha: 2027-01-01
 Un proyecto cuyo repo va a GitHub tenía en docs/ nombres, carpetas y descripciones de otros proyectos locales del usuario. Para compartirlo hubo que limpiar los documentos y, como el historial conserva las versiones viejas, armar una copia sin historial. Pedido del usuario: que el framework diga, para todos los proyectos, que la documentación que va al repo (docs/, README, AGENTS.md, la ficha) y los mensajes de commit no nombran otros proyectos del usuario, ni sus carpetas ni lo que guardan; si hace falta, «un intento anterior» u «otra herramienta». Así GitHub nunca se entera de los demás proyectos locales. Excepción: Iridium sí se puede nombrar, porque es el marco de trabajo (como nombrar React). Ayudaría que el control avise cuando un documento del repo nombra otra carpeta de PROYECTOS, sin escribir esa lista dentro del repo, y que la regla valga también para las respuestas del usuario que se guardan en docs/respuestas/. Los chats no van al repo: ahí se puede hablar de todo.
 
 ## T-478 — «Esperar» no trae otra vez el cartel
-Estado: pendiente · Frente: Compartir · Fecha: 2027-01-01 · Origen: R-256
+Estado: hecho · Frente: Compartir · Fecha: 2027-01-01 · Origen: R-256
+Hecho el 2027-01-02: al tocar Esperar, el cartel se cierra y no vuelve. Abajo dice qué falta que termine, e Iridium se reinicia solo cuando no se corta nada. El cartel sale solo si tocas Actualizar o cierras.
 El cartel «… están trabajando. Reiniciar las frena» aparece a veces solo y tocar Esperar hace que vuelva a salir; hay que tocar Cancelar. Por confirmar: la ventana cree que ya no trabaja nadie y pide reiniciar, pero el proceso principal cuenta otras conversaciones y pregunta de nuevo. Con Esperar elegido no tiene que volver a preguntar: reinicia cuando de verdad no se corta nada.
 
 ## T-479 — Al compartir, elegir a dónde va
