@@ -22,6 +22,11 @@ test.beforeEach(async () => {
     join(beta(), 'docs', 'scripts.md'),
     '# Scripts\n\n## Quedarse corriendo\nComo un servidor.\n**Ejecutar:** `ping -t 127.0.0.1`\n',
   )
+  for (const f of ['armas', 'mapa'])
+    await writeFile(
+      join(beta(), 'docs', 'modulos', f, 'estado.md'),
+      `# Estado del módulo: ${f}\n\n**Toca:** \`src/${f}/\`\n\n## Ruta\n- [ ] Lo que sigue (chico, sola)\n`,
+    )
   git(beta(), 'add', '-A')
   git(beta(), 'commit', '-qm', 'sin framework')
 })
@@ -92,7 +97,7 @@ test('con frentes trabajando, Esperar cierra el cartel y no vuelve; reinicia cua
   await expect(actualizar).toBeVisible({ timeout: 15_000 })
   const visto = await vigilar(win)
   await seguir(win, armas, 'Algo de fondo')
-  await expect(win.locator('.trabajando-barra')).toContainText('Trabajando')
+  await expect(win.locator('.trabajando-barra')).toContainText('trabajando')
   await actualizar.click()
   await expect(cartel(win)).toContainText('está trabajando')
   await cartel(win).screenshot({ path: 'test-results/t478-cartel.png' })
@@ -100,7 +105,9 @@ test('con frentes trabajando, Esperar cierra el cartel y no vuelve; reinicia cua
   await expect(cartel(win)).toHaveCount(0)
 
   // Terminó su turno y espera lo de fondo: reiniciar la cortaría. No se pregunta de nuevo; la barra dice qué espera.
-  await expect(win.locator('.trabajando-barra')).toContainText('Esperando', { timeout: 30_000 })
+  await expect(win.locator('.trabajando-barra')).toContainText(/esperando/i, { timeout: 30_000 })
+  await win.waitForTimeout(1500)
+  expect(visto.veces).toBe(1)
   await expect(barra(win)).toContainText('se reinicia solo: espera', { timeout: 10_000 })
   await win.locator('.estado-barra').screenshot({ path: 'test-results/t478-espera.png' })
   // Mientras esa termina, empieza otra.
@@ -125,14 +132,14 @@ test('con una consola abierta, Esperar la espera: no pregunta de nuevo ni la cor
   await win.getByRole('button', { name: 'Ejecutar «Quedarse corriendo»' }).click()
   await expect(win.locator('.senal-consolas')).toHaveText('1 corriendo', { timeout: 15_000 })
   await seguir(win, beta(), 'Algo')
-  await expect(win.locator('.trabajando-barra')).toContainText('Trabajando')
+  await expect(win.locator('.trabajando-barra')).toContainText('trabajando')
   await barra(win).getByRole('button', { name: 'Actualizar' }).click()
   await cartel(win).getByRole('button', { name: 'Esperar' }).click()
   await expect(win.locator('.trabajando-barra')).toHaveCount(0, { timeout: 30_000 })
-  await expect(barra(win)).toContainText('espera que termine la consola', { timeout: 10_000 })
   await win.waitForTimeout(5000)
-  expect(m.seCerro(app)).toBe(false)
   expect(visto.veces).toBe(1)
+  expect(m.seCerro(app)).toBe(false)
+  await expect(barra(win)).toContainText('espera que termine la consola')
 
   const id = await win.evaluate(async () => {
     const { iridium } = window as unknown as Ventana
@@ -152,9 +159,11 @@ test('el cartel no sale solo: la versión que se pidió armar está lista con un
   await barra(win).getByRole('button', { name: 'Actualizar' }).click({ timeout: 20_000 })
   await expect(barra(win)).toContainText('Actualizando…')
   await seguir(win, beta(), 'Algo lento')
-  await expect(win.locator('.trabajando-barra')).toContainText('Trabajando')
+  await expect(win.locator('.trabajando-barra')).toContainText('trabajando')
   await m.versionLista(git(m.codigo, 'rev-parse', '--short', 'HEAD'))
-  await expect(barra(win)).toContainText('espera que termine la IA de Beta', { timeout: 70_000 })
+  const espera = async () =>
+    visto.veces > 0 || (await barra(win).innerText()).includes('espera que termine la IA de Beta')
+  await expect.poll(espera, { timeout: 70_000 }).toBe(true)
   await win.waitForTimeout(3000)
   expect(visto.veces).toBe(0)
   expect(m.seCerro(app)).toBe(false)
@@ -170,7 +179,7 @@ test('después de Esperar, Actualizar vuelve a preguntar y Cancelar deja de espe
   const actualizar = barra(win).getByRole('button', { name: 'Actualizar' })
   await expect(actualizar).toBeVisible({ timeout: 15_000 })
   await seguir(win, beta(), 'Algo lento')
-  await expect(win.locator('.trabajando-barra')).toContainText('Trabajando')
+  await expect(win.locator('.trabajando-barra')).toContainText('trabajando')
   await actualizar.click()
   await cartel(win).getByRole('button', { name: 'Esperar' }).click()
   await expect(barra(win)).toContainText('se reinicia solo: espera')
