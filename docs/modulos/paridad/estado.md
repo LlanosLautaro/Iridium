@@ -90,6 +90,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Un interruptor para usar la memoria completa del modelo en una conversación (T-448, D-481)
 - [ ] La prueba de un mouse propio para la IA, con Claude y con Codex (T-349, mediano, sola)
 - [ ] Usar en un proyecto un conector instalado en la app de Claude, como el de Blender (T-330, mediano, sola)
+- [ ] Si frenas a la IA después de una nota, los comandos quedan a la vista también en la PC (T-484, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
