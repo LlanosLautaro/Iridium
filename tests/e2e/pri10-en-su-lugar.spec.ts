@@ -201,7 +201,8 @@ test('una prueba: cómo se hace a la vista y cada cosa debajo de su casilla', as
   // El enlace de la imagen que solo nombra el texto la abre en Archivos.
   await q1.locator('.contexto').getByRole('link', { name: 'evidencia/conica.svg' }).click()
   await expect(win.getByRole('heading', { name: /^Archivos/ }).first()).toBeVisible()
-  await expect(win.getByText('conica.svg').first()).toBeVisible()
+  await expect(win.getByText('docs/evidencia/conica.svg', { exact: true })).toBeVisible()
+  await expect(win.locator('.archivos-visor .imagen img')).toBeVisible()
 })
 
 test('una decisión: lo de cada opción debajo de ella, y mirar no la elige', async () => {
