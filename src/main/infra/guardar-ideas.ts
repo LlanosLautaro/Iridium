@@ -349,7 +349,8 @@ async function planear(
     const [itemGit, itemDisco] = [itemDe(enGit, codigo), itemDe(disco, codigo)]
     // Que la propia siga en la carpeta no dice nada: descartar los cambios no se lleva un archivo nuevo.
     const enDisco = notaDisco === 'otra' ? notaDisco : 'sin'
-    if (esDeOtro(itemGit, cambios, notaGit) || esDeOtro(itemDisco, cambios, enDisco)) {
+    const guardado = itemGit !== null
+    if (esDeOtro(itemGit, cambios, notaGit) || esDeOtro(itemDisco, cambios, enDisco, guardado)) {
       // Otro trabajo tiene su número, en git o en la carpeta. Si ya se había borrado, no queda nada que guardar.
       if (cambios.at(-1)?.despues === null) continue
       plan.esperan.push(codigo)

@@ -163,6 +163,27 @@ describe('11. otro trabajo llega con el mismo número antes de guardar', () => {
     expect(estado()).toBe(' M docs/trabajo.md\n')
   })
 
+  it('otro escribe uno parecido y no lo guarda: la idea vuelve con otro número, con lo suyo', async () => {
+    await anotarIdea(lugar(), 'Poner filtros\nCon su nota', new Date(), [
+      { mime: 'image/png', base64: 'iVBORw0KGgo=' },
+    ])
+    const ajeno = (await leer()).replace('Poner filtros', 'Filtros de la cámara')
+    git(pc.alfa, 'checkout', '--', '.')
+    await escribir(pc.alfa, 'docs/trabajo.md', ajeno)
+    await pc.cola.ahora(pc.alfa)
+    expect(enGit()).toContain('## T-3 — Poner filtros')
+    expect(enGit()).not.toContain('T-2')
+    expect(enGit('docs/ideas/T-3.md')).toMatch(/Con su nota[^]*T-3\/.*png/)
+    expect(await leer()).toContain(ajeno.trim())
+    expect(await leer()).toContain('## T-3 — Poner filtros')
+    expect(estado()).toBe(' M docs/trabajo.md\n')
+    // Cuando el otro guarda lo suyo, quedan los dos.
+    git(pc.alfa, 'commit', '-qm', 'lo del otro', 'docs/trabajo.md')
+    await pc.cola.ahora(pc.alfa)
+    for (const c of ['T-2', 'T-3']) expect(veces(enGit(), c)).toBe(1)
+    expect(estado()).toBe('')
+  })
+
   it('si otro le cambia el título y la guarda, no se repite', async () => {
     const retitular = async (codigo: string, titulo: string) => {
       const t = (await leer()).replace(new RegExp(`## ${codigo} — .*`), `## ${codigo} — ${titulo}`)

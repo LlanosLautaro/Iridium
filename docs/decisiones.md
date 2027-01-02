@@ -8887,6 +8887,6 @@ evision-cola-electron.json` y sale cuando Iridium está.
 2. Mirar si la nota propia sigue en la carpeta para distinguirlos: no sirve, porque `git checkout` no se lleva los archivos nuevos y la nota queda en los dos casos
 3. Volver a escribirla siempre (elegida): a lo sumo aparece una idea de más, que se borra desde Ideas
 
-**Decisión:** Si llega otro trabajo con el mismo número y el mismo título, pero con otra nota u otra imagen, lo del otro no se toca y la idea propia toma otro número con las suyas. Una idea borrada a mano de trabajo.md antes de guardarse se vuelve a escribir, como hasta ahora.
+**Decisión:** Si llega otro trabajo con el mismo número y el mismo título, pero con otra nota u otra imagen, lo del otro no se toca y la idea propia toma otro número con las suyas. Una idea borrada a mano de trabajo.md antes de guardarse se vuelve a escribir, como hasta ahora. Si otro trabajo sin guardar tiene el número de la idea y solo se le parece en el título, se toma por otro: la idea vuelve con otro número. Ya guardado en git, se toma por la misma con el título cambiado.
 
-**Consecuencias:** Para borrar una idea recién anotada se usa Borrar en Ideas, que sí lo anota; borrarla a mano del archivo antes de que se guarde no alcanza. Si algún día Iridium pudiera saber quién cambió el archivo, se revisa.
+**Consecuencias:** Para borrar una idea recién anotada se usa Borrar en Ideas, que sí lo anota; borrarla a mano del archivo antes de que se guarde no alcanza. Si alguien le cambia el título a una idea y Iridium la guarda antes que él, puede quedar repetida; y si un trabajo ajeno parecido se guarda antes de que Iridium alcance a mirar, se toma por la idea. Si algún día Iridium pudiera saber quién cambió el archivo, se revisa.

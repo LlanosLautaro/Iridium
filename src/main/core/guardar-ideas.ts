@@ -114,13 +114,14 @@ const origenDe = (item: string) => /(?:^|· )Idea: ([^·]*)/.exec(item.split('\n
 
 /**
  * Si parecen la misma idea aunque le hayan cambiado el título: comparten su texto o, con el mismo origen, la mitad de
- * las palabras.
+ * las palabras. Eso último, solo si ya está `guardado` en git: sin guardar también puede ser otro trabajo, escrito
+ * después de descartar la idea, y darlo por la misma la perdería (D-496).
  */
-function seParecen(a: string, b: string): boolean {
+function seParecen(a: string, b: string, guardado: boolean): boolean {
   if (tituloDe(a) === tituloDe(b)) return true
   const cuerpo = new Set(b.split('\n').slice(2))
   if (a.split('\n').some((l, i) => i > 1 && l.trim().length > 10 && cuerpo.has(l))) return true
-  if (origenDe(a) !== origenDe(b)) return false
+  if (!guardado || origenDe(a) !== origenDe(b)) return false
   const [x, y] = [palabrasDe(a), palabrasDe(b)]
   const comunes = [...x].filter((p) => y.has(p)).length
   return comunes > 0 && comunes * 2 >= Math.min(x.size, y.size)
@@ -155,11 +156,16 @@ export function sigueEn(texto: string, cambios: readonly CambioItem[], ajeno: bo
 }
 
 /** Si lo que hay con ese número es otro trabajo, no el nuevo de Iridium (llegó de otra PC, o lo escribió otra IA). */
-export function esDeOtro(actual: string | null, cambios: readonly CambioItem[], nota: NotaAlLado): boolean {
+export function esDeOtro(
+  actual: string | null,
+  cambios: readonly CambioItem[],
+  nota: NotaAlLado,
+  guardado = true,
+): boolean {
   if (!cambios[0] || cambios[0].antes !== null) return false
   // La nota dice más que el título: con otra, es otro trabajo aunque se llame igual.
   if (nota !== 'sin') return nota === 'otra'
-  return actual !== null && !cambios.some((c) => c.despues !== null && seParecen(c.despues, actual))
+  return actual !== null && !cambios.some((c) => c.despues !== null && seParecen(c.despues, actual, guardado))
 }
 
 /** El texto de un ítem con otro número. */
