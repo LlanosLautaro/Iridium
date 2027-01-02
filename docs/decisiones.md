@@ -407,6 +407,7 @@
 | D-495 | 2027-01-02 | Agentes | 10 (T-323) | Un solo teléfono emulado en la PC para todos los proyectos | vigente |
 | D-492 | 2027-01-02 | Compartir | 10 (T-478) | Después de «Esperar», Iridium se reinicia solo cuando no se corta nada, sin volver a preguntar; el cartel aparece únicamente al tocar algo | vigente |
 | D-494 | 2027-01-02 | Plugins | 10 (T-493) | Un plugin puede marcar la respuesta de un pendiente, nunca enviarla | vigente |
+| D-496 | 2027-01-02 | ideas | T-469 | Ante la duda, una idea de más antes que una perdida | vigente |
 
 ---
 
@@ -8892,3 +8893,21 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es la regla que ya vale para las piezas de un pendiente: marcar llena la respuesta y nunca la envía (D-196, D-471).
 
 **Consecuencias:** No depende de Q-552, que es escribir archivos. Si el usuario quiere que elegir en la galería ya envíe, se revisa esta decisión.
+
+## D-496 — Ante la duda, una idea de más antes que una perdida
+
+- **Fecha:** 2027-01-02
+- **Ámbito:** ideas
+- **Hito o paso:** T-469
+- **Estado:** vigente
+
+**Contexto:** D-474 dejó casos raros al guardar ideas solas en git: otro trabajo con el mismo número y el mismo título perdía su nota, y una idea borrada a mano de trabajo.md antes de guardarse vuelve a aparecer.
+
+**Opciones consideradas:**
+1. Dar por borrada la idea que falta de trabajo.md: no volvería a aparecer, pero descartar los cambios con git deja el archivo exactamente igual que borrar a mano la idea más nueva, y se perderían ideas
+2. Mirar si la nota propia sigue en la carpeta para distinguirlos: no sirve, porque `git checkout` no se lleva los archivos nuevos y la nota queda en los dos casos
+3. Volver a escribirla siempre (elegida): a lo sumo aparece una idea de más, que se borra desde Ideas
+
+**Decisión:** Si llega otro trabajo con el mismo número y el mismo título, pero con otra nota u otra imagen, lo del otro no se toca y la idea propia toma otro número con las suyas. Una idea borrada a mano de trabajo.md antes de guardarse se vuelve a escribir, como hasta ahora. Si otro trabajo sin guardar tiene el número de la idea y solo se le parece en el título, se toma por otro: la idea vuelve con otro número. Ya guardado en git, se toma por la misma con el título cambiado.
+
+**Consecuencias:** Para borrar una idea recién anotada se usa Borrar en Ideas, que sí lo anota; borrarla a mano del archivo antes de que se guarde no alcanza. Si alguien le cambia el título a una idea y Iridium la guarda antes que él, puede quedar repetida; y si un trabajo ajeno parecido se guarda antes de que Iridium alcance a mirar, se toma por la idea. Si algún día Iridium pudiera saber quién cambió el archivo, se revisa.

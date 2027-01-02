@@ -110,24 +110,62 @@ const palabrasDe = (item: string) =>
       .match(/[\p{L}\d]{4,}/gu) ?? [],
   )
 
-/** Si parecen la misma idea aunque le hayan cambiado el título: comparten su texto o la mitad de las palabras. */
-function seParecen(a: string, b: string): boolean {
+const origenDe = (item: string) => /(?:^|· )Idea: ([^·]*)/.exec(item.split('\n')[1] ?? '')?.[1]?.trim()
+
+/**
+ * Si parecen la misma idea aunque le hayan cambiado el título: comparten su texto o, con el mismo origen, la mitad de
+ * las palabras. Eso último, solo si ya está `guardado` en git: sin guardar también puede ser otro trabajo, escrito
+ * después de descartar la idea, y darlo por la misma la perdería (D-496).
+ */
+function seParecen(a: string, b: string, guardado: boolean): boolean {
   if (tituloDe(a) === tituloDe(b)) return true
   const cuerpo = new Set(b.split('\n').slice(2))
   if (a.split('\n').some((l, i) => i > 1 && l.trim().length > 10 && cuerpo.has(l))) return true
+  if (!guardado || origenDe(a) !== origenDe(b)) return false
   const [x, y] = [palabrasDe(a), palabrasDe(b)]
   const comunes = [...x].filter((p) => y.has(p)).length
   return comunes > 0 && comunes * 2 >= Math.min(x.size, y.size)
 }
 
-/** Si la idea nueva de Iridium sigue en ese texto con su título, aunque haya otro ítem con su número. */
-export const sigueEn = (texto: string, cambios: readonly CambioItem[]) =>
-  cambios.some((c) => c.despues !== null && lineasDe(texto).includes(tituloDe(c.despues)))
+/**
+ * Cómo es la nota que hay en un lugar al lado de la que escribió Iridium: la misma, esa con más, esa a medio escribir, o
+ * de otro trabajo. `sin`: falta una de las dos.
+ */
+export type NotaAlLado = 'sin' | 'misma' | 'con más' | 'a medias' | 'otra'
 
-/** Si ese ítem es otro trabajo con el número de uno nuevo de Iridium (llegó de otra PC). Su nota la mira quien llama. */
-export function esDeOtro(actual: string | null, cambios: readonly CambioItem[]): boolean {
-  if (actual === null || !cambios[0] || cambios[0].antes !== null) return false
-  return !cambios.some((c) => c.despues !== null && seParecen(c.despues, actual))
+/** Ante la duda, `otra`: una idea repetida es mejor que una nota perdida. */
+export function compararNotas(propia: string, hay: string): NotaAlLado {
+  const de = (t: string) =>
+    lineasDe(t)
+      .map((l) => l.trim())
+      .filter(Boolean)
+  const [a, b] = [de(propia), de(hay)]
+  // Una línea corta tiene que ser igual: «Sí» está en cualquier texto.
+  const esta = (l: string, xs: readonly string[]) =>
+    xs.some((x) => x === l || (l.length > 10 && x.includes(l)))
+  const [todaEnHay, todaEnPropia] = [a.every((l) => esta(l, b)), b.every((l) => esta(l, a))]
+  if (todaEnHay) return todaEnPropia ? 'misma' : 'con más'
+  return todaEnPropia ? 'a medias' : 'otra'
+}
+
+/** Si la idea nueva de Iridium sigue en ese texto con su título. `ajeno`: el ítem con su número es de otro, no cuenta. */
+export function sigueEn(texto: string, cambios: readonly CambioItem[], ajeno: boolean): boolean {
+  const codigo = cambios[0]?.codigo ?? ''
+  const resto = ajeno ? (conCambio(texto, { codigo, antes: null, despues: null }) ?? texto) : texto
+  return cambios.some((c) => c.despues !== null && lineasDe(resto).includes(tituloDe(c.despues)))
+}
+
+/** Si lo que hay con ese número es otro trabajo, no el nuevo de Iridium (llegó de otra PC, o lo escribió otra IA). */
+export function esDeOtro(
+  actual: string | null,
+  cambios: readonly CambioItem[],
+  nota: NotaAlLado,
+  guardado = true,
+): boolean {
+  if (!cambios[0] || cambios[0].antes !== null) return false
+  // La nota dice más que el título: con otra, es otro trabajo aunque se llame igual.
+  if (nota !== 'sin') return nota === 'otra'
+  return actual !== null && !cambios.some((c) => c.despues !== null && seParecen(c.despues, actual, guardado))
 }
 
 /** El texto de un ítem con otro número. */

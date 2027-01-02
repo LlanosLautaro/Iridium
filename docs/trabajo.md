@@ -2547,8 +2547,9 @@ Recomendación: aprobar — desde el celular verías de un vistazo si un frente 
 En los Frentes del celular, el que trabaja lleva su ruedita, pero el que corre un programa y el que está en la fila no llevan ninguna marca. En la PC sí, desde T-440. Lo vio el evaluador (`evidencia/T-440.md`).
 
 ## T-469 — Lo que faltó mirar al guardar ideas
-Estado: pendiente · Frente: Ideas · Fecha: 2027-01-01 · Origen: T-435
+Estado: hecho · Frente: Ideas · Fecha: 2027-01-01 · Origen: T-435
 Los dos últimos arreglos de T-435 (la idea repetida si otro le cambia el título antes de guardarse y la perdida si otro usa su mismo número sin guardarlo) tienen pruebas, pero nadie más los miró. Quedan además casos raros: otro trabajo con el mismo número y el mismo título pisa la nota ajena; un corte justo al cambiar el número deja sueltas la nota y las imágenes viejas; y una idea borrada a mano antes de guardarse vuelve a aparecer.
+Hecho el 2027-01-02: si de otra PC llega otro trabajo con el mismo número, no se pierde la nota de nadie; un corte al cambiar el número no deja restos; y una idea vuelve aunque otro haya usado su número con un título parecido sin guardarlo. Borrar a mano una idea recién anotada sigue sin alcanzar: se borra desde Ideas (D-496). Informe: `evidencia/T-469.md`.
 
 ## T-470 — Correr avisa cuando una orden no anda
 Estado: pendiente · Frente: Frentes · Fecha: 2027-01-01 · Origen: E-181
