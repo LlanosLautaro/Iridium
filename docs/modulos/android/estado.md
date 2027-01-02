@@ -123,6 +123,7 @@
   - [x] Mirar en tu celular si se entiende qué trabaja (Q-581, chico)
 - [x] Que el celular avise del archivo de respuesta que no cuenta, y no lo pise sin preguntar (T-338)
 - [x] Los comandos del chat plegados al terminar la respuesta, como en la PC (T-350)
+- [ ] Cerrar lo que quedó de los comandos plegados: el tiempo del segundo «Proceso» y otra mirada a los trabajos largos (T-350, chico, sola)
 - [ ] Buscar por qué el gesto Atrás a veces no vuelve (T-481, chico, sola)
 - [ ] Pedir el informe de avance desde el celular, con de cuándo es el último (T-450, chico, sola)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)

@@ -2622,3 +2622,11 @@ En el teléfono emulado, el primer gesto Atrás después de emparejar no volvió
 
 ## T-483 — qué tanto control tiene ahora mismo la IA sobre lo que sale en un pendiente? qué partes son de iridium tratando de deducir el output de la IA y qué porcentaje es de que la IA deliberadamente anote las cosa que quiere mandar para el pendiente? porque ahora nos inclinaríamos totalmente para lo segundo creo yo
 Estado: nueva · Idea: usuario · Fecha: 2027-01-01
+
+## T-484 — Frenar tras una nota no pliega los comandos
+Estado: pendiente · Frente: Paridad · Fecha: 2027-01-01 · Origen: T-350
+Visto el 2027-01-01 en E-155: en la PC, si frenas a la IA justo después de una nota y sin que haya respondido, los comandos igual quedan plegados en «Proceso». En el celular ya quedan a la vista. Que la PC haga lo mismo.
+
+## T-485 — El color de acento, también en el celular
+Estado: nueva · Idea: IA · Frente: Android · Fecha: 2027-01-01 · Origen: T-350
+El acento que eliges en Ajustes de la PC no llega al celular, que siempre usa el celeste de fábrica. Visto el 2027-01-01 al comparar los dos chats.
