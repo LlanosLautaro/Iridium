@@ -402,6 +402,7 @@
 | D-487 | 2027-01-01 | En paralelo | T-463 | Lo estancado despierta al Director, la tercera corrida con error lo espera 10 minutos y su corrida usa una foto de git | vigente |
 | D-489 | 2027-01-01 | Frentes | T-474 | Una medida recibe la carpeta y el motor recién cuando puede arrancar, y a su turno nadie empieza otra orden | vigente |
 | D-490 | 2027-01-01 | Abrir | AB-I4 | «Quiero probar» se construye como en las maquetas, tras otra mirada del evaluador | vigente |
+| D-493 | 2027-01-02 | preguntas | PR-I10 | Cada cosa nombrada va debajo de su casilla o su opción, y en una prueba con casillas los pasos numerados son las instrucciones | vigente |
 
 ---
 
@@ -8794,3 +8795,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Cubre los cuatro puntos del pedido y cada paso ya sirve solo; lo que sumó evita abrir la sección Scripts para saber si es buen momento.
 
 **Consecuencias:** Primero se repasan las reglas y las maquetas con lo que sumó, y las mira otra IA; después se construye AB-I4, y los demás pasos de a uno. AB-I8 va después de PR-I10, que cambia la misma tarjeta.
+
+## D-493 — Cada cosa nombrada va debajo de su casilla o su opción, y en una prueba con casillas los pasos numerados son las instrucciones
+
+- **Fecha:** 2027-01-02
+- **Ámbito:** preguntas
+- **Hito o paso:** PR-I10
+- **Estado:** vigente
+
+**Contexto:** Al construir lo aprobado en Q-596 (D-471) había que fijar dónde se lee cada cosa sin inventar un formato nuevo, y qué pasa con las preguntas ya escritas.
+
+**Decisión:** Técnica: la imagen, la maqueta, el script o lo de un plugin que se nombra en una casilla o una opción se muestra debajo de ella, hasta cuatro, y la ruta sale del texto que se ve; el nombre al pie es lo escrito antes de la ruta dentro del paréntesis. Los pasos «1.» de una prueba que también tiene casillas «- [ ]» son sus instrucciones; sin casillas, siguen siendo las casillas. Lo que falta se muestra como falta, con su nombre y su ruta.
+
+**Motivo:** La IA ya escribía así las rutas: las preguntas viejas mejoran solas y no hay otra forma que aprender ni que controlar.
+
+**Consecuencias:** La respuesta se guarda con el texto entero, con las rutas, como antes. Cambia lo que decía el framework de los plugins (ahora pueden ir en una opción). El sonido, el video y los modelos 3D (PR-I11 a PR-I16) se suman en el mismo lugar.

@@ -38,7 +38,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Bandeja de entrada | Bandeja | pantallas/bandeja.html | 2026-11-15 00:00 |
 | Una pregunta con lo que cita a la vista: maquetas, un diagrama, un dibujo y un sitio | Bandeja | pantallas/pregunta-citas.html | 2026-12-10 17:48 |
 | Una pregunta que se entiende sola: la de hoy y la propuesta, con Qué se decide y lo que cambia cada opción | Bandeja | pantallas/pregunta-clara.html | 2026-12-09 20:46 |
-| Una prueba con todo en su lugar | Bandeja | pantallas/pregunta-prueba-a-mano.html | — |
+| Una prueba con todo en su lugar | Bandeja | pantallas/pregunta-prueba-a-mano.html | 2027-01-02 01:28 |
 | Una decisión con un modelo 3D por opción, que se gira | Bandeja | pantallas/pregunta-modelos.html | — |
 | Comparar sonidos y videos | Bandeja | pantallas/pregunta-sonidos-videos.html | — |
 | Una pregunta cuando algo no se puede mostrar | Bandeja | pantallas/pregunta-piezas-fallas.html | — |

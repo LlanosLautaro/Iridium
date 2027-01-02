@@ -1,7 +1,7 @@
 # Estado del módulo: Preguntas
 
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-02
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/` · `src/main/core/comprobado.ts`
 
@@ -19,7 +19,9 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-31, el diseño de la colección de piezas** (T-401, D-457, E-161): hay maquetas que se tocan (una prueba con todo en su lugar, una lámpara 3D por opción, sonidos y videos para comparar, qué pasa cuando algo falta, y el celular), la definición (`definicion-piezas.md`) y el diseño técnico (`diseno-tecnico-piezas.md`). Primero van modelo 3D, video, sonido y comparar, sin formato nuevo para la IA. Un modelo real de 17 MB se abre en 0,6 s y suelta la memoria al cerrar. Una pieza maliciosa de prueba no pudo leer el disco ni salir a la red; faltan casos, que se prueban al construir. No se construye nada hasta tu respuesta en Q-596.
+**2027-01-02, cada cosa junto a su casilla o su opción** (T-401, D-457, D-471; PR-I10, E-183): una imagen, una maqueta o un script que la IA nombra en una casilla o en una opción se ve debajo de ella, con su nombre, y la ruta ya no aparece en el texto. Al abrir una prueba, sus instrucciones están a la vista. Lo que falta se dice («No está en esta PC») en vez de quedar un hueco. Un script nombrado en el chat también lleva su botón; en el celular dice «Esto se hace en la PC». El control avisa de lo que no está, de lo que va sin su carpeta y de más de cuatro cosas juntas. Las preguntas de antes se ven bien sin tocarlas. Informe: `evidencia/PR-I10.md`. Lo del celular llega con la próxima versión de su app. Siguen el sonido y el video (PR-I11).
+
+**2026-12-31, el diseño de la colección de piezas** (T-401, D-457, E-161): hay maquetas que se tocan (una prueba con todo en su lugar, una lámpara 3D por opción, sonidos y videos para comparar, qué pasa cuando algo falta, y el celular), la definición (`definicion-piezas.md`) y el diseño técnico (`diseno-tecnico-piezas.md`). Primero van modelo 3D, video, sonido y comparar, sin formato nuevo para la IA. Un modelo real de 17 MB se abre en 0,6 s y suelta la memoria al cerrar. Una pieza maliciosa de prueba no pudo leer el disco ni salir a la red; faltan casos, que se prueban al construir. Lo aprobaste en Q-596 (D-471).
 
 **2026-12-30, un script nombrado lleva su botón** (T-400, E-160): la tarjeta lo muestra también cuando la IA escribe «Nombre» (`scripts.md`), Scripts › Nombre (`docs/scripts.md`) o Scripts › «Nombre», esté en el título, en «Qué se decide», en el contexto, en una casilla o en una opción. Solo con el nombre exacto de uno que se ejecuta o se abre. El control avisa del que no se reconoce y de la sección citada que no existe, y `anotar_pregunta` no escribe esa pregunta hasta que se corrige. Informe: `evidencia/T-400.md`.
 
@@ -79,11 +81,11 @@
 - [x] Que un frente que solo tiene preguntas en pausa, o para probar, también se pueda filtrar (T-390, R-243)
 - [x] Que un script nombrado en una pregunta tenga siempre su botón, y que el control avise cuando no se reconoce (T-400, chico, sola)
 - [x] Diseñar la colección de piezas y la pregunta con todo a mano, con maquetas y el modelo 3D medido (T-401, D-457, grande, sola)
-  - [ ] Aprobar las maquetas y la primera colección (Q-596)
-- [ ] Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script también en el chat y en el celular (T-401, PR-I10, mediano, Q-596)
-- [ ] Sonido y video, en la tarjeta y en grande (T-401, PR-I11, mediano, depende; cuando esté PR-I10)
+  - [x] Aprobar las maquetas y la primera colección (Q-596)
+- [x] Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script también en el chat y en el celular (T-401, PR-I10)
+- [ ] Sonido y video, en la tarjeta y en grande (T-401, PR-I11, mediano, sola)
 - [ ] Comparar: en columnas, todas juntas y elegir desde el visor (T-401, PR-I12, mediano, depende; cuando esté PR-I11)
-- [ ] La página aislada de una pieza, con los intentos de salir que faltan probar (T-401, PR-I13, mediano, Q-596)
+- [ ] La página aislada de una pieza, con los intentos de salir que faltan probar (T-401, PR-I13, mediano, sola)
 - [ ] Modelo 3D: su foto, abrirlo, girarlo y soltarlo (T-401, PR-I14, mediano, depende; cuando estén PR-I12 y PR-I13)
 - [ ] La colección en la Biblioteca, con su muestra viva y «Usar» (T-401, PR-I15, mediano, depende; cuando esté PR-I14)
 - [ ] En el celular: videos, sonidos y el modelo que se gira con el dedo (T-401, PR-I16, mediano, depende; cuando esté PR-I14)
@@ -104,6 +106,7 @@
 | PR-I8 | El evaluador habla en el chat con su burbuja (T-277, D-358) | hecho (comprobada por el evaluador, `evidencia/PR-I8.md`; mirada en Q-515, sigue en T-281) |
 | PR-I9 | El evaluador con su burbuja como la de la IA: lo que dice y sus comandos en orden, con la mascota (T-281) | hecho (comprobada por el evaluador, `evidencia/PR-I9.md`; la miraste en Q-522) |
 | PR-I7 | Lo comprobado sale de la Bandeja y del celular: quedan solo las casillas del usuario (T-277, D-356) | hecho (comprobada por el evaluador, `evidencia/PR-I7.md`, 2026-12-15) |
+| PR-I10 | Cada cosa junto a su casilla o su opción, con su nombre; las instrucciones a la vista; el script en el chat y en el celular (T-401) | hecho (comprobada por el evaluador, `evidencia/PR-I10.md`, 2027-01-02) |
 
 ## Log de iteraciones
 
@@ -263,5 +266,5 @@ Criterios, escritos antes de diseñar:
 Ninguna.
 
 ## Próximo paso
-Construir PR-I10 (T-401, aprobado en Q-596, D-471): lo hace el encargo E-183. Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
-**Leer antes:** este archivo; `definicion-piezas.md`; `diseno-tecnico-piezas.md`; `src/main/core/citado.ts` y `src/main/app/pendientes.ts` (qué reconoce y muestra una pregunta).
+Construir PR-I11 (T-401: sonido y video en la tarjeta y en grande) o PR-I13 (la página aislada de una pieza), que no dependen una de la otra; PR-I10 está hecha. Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
+**Leer antes:** este archivo; `definicion-piezas.md`; `diseno-tecnico-piezas.md`; `src/main/core/junto.ts` y `src/main/app/pendientes.ts` (qué va junto a cada casilla u opción), `src/renderer/secciones/pendientes/Junto.tsx` y `movil/src/pantallas/Lugar.tsx` (cómo se muestra).

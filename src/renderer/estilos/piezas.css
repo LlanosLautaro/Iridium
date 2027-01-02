@@ -680,7 +680,7 @@ img[data-ruta][role="button"], img[data-agranda] { cursor: zoom-in; } /* la de u
 .instrucciones-pz { max-width: var(--ancho-lectura); }
 .instrucciones-pz.cerrado { max-height: 8lh; overflow: hidden; }
 .en-la-pc { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-3); border: 1px solid var(--borde); border-radius: var(--radio-bloque); }
-.en-la-pc .ic { flex: none; width: 20px; height: 20px; color: var(--texto-2); }
+.en-la-pc .ic { flex: none; width: 18px; height: 18px; color: var(--texto-2); }
 .en-la-pc span { display: block; font: var(--estilo-meta); color: var(--texto-2); }
 
 /* ───────── El evaluador en la conversación ─────────
