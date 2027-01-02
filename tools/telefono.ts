@@ -208,6 +208,9 @@ export async function prender(): Promise<boolean> {
   // El cartel «System UI isn't responding» del emulador, recién prendido, tapaba la app y se comía los toques.
   await adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
   await adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '2147483647')
+  // Chrome sin su bienvenida, que en un teléfono recién armado se queda con la pantalla al abrir un enlace.
+  await adb('shell', "echo '_ --disable-fre --no-first-run' > /data/local/tmp/chrome-command-line")
+  await adb('shell', 'am', 'set-debug-app', '--persistent', 'com.android.chrome')
   return true
 }
 
