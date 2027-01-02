@@ -5,7 +5,12 @@ import { existsSync } from 'node:fs'
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import type { ProgramaEnMarcha } from '../../compartido/avanzando'
-import { type AhoraEncargos, haceCuanto, type ResumenEncargos } from '../../compartido/encargos-vista'
+import {
+  type AhoraEncargos,
+  haceCuanto,
+  type OrdenDeCola,
+  type ResumenEncargos,
+} from '../../compartido/encargos-vista'
 import { comoSacarRepetidos, traerAMano } from '../../compartido/juntar'
 import { resumir, sueleTardar, verAhora, verOcupaMas } from '../core/ahora'
 import {
@@ -16,7 +21,7 @@ import {
   leerCierre,
   preguntasQueNombra,
 } from '../core/cierre'
-import { encargoDeLaLista, leerCondiciones, loQueCorre, registroEnTexto } from '../core/cola'
+import { encargoDeLaLista, leerCondiciones, loQueCorre, niALaFuerza, registroEnTexto } from '../core/cola'
 import {
   anotarArreglo,
   anotarPaso,
@@ -112,6 +117,7 @@ import {
   MAXIMO_VUELTAS,
   mismoFrente,
   mismoProyecto,
+  moverEnLaFila,
   olvidarChat,
   olvidarProyecto,
   ordenarFila,
@@ -230,6 +236,12 @@ const esDeUnaIdea = (r: string) => /^docs\/ideas\/T-\d+(\.md$|\/)/.test(r)
 const VUELTA_PROGRAMAS_MS = 15_000
 /** Cuánto se juntan los cambios antes de avisarle a la ventana. */
 const AVISO_CAMBIO_MS = 200
+/** Para el registro: cómo dejó alguien a uno que no empezó. */
+const COMO_QUEDA = {
+  ya: 'empieza a la fuerza',
+  cola: 'deja en la cola',
+  mano: 'deja para empezar a mano',
+} as const
 /** Cuánto espera una herramienta antes de contestar: Codex corta al minuto. */
 const ESPERA_HERRAMIENTA_MS = 40_000
 /** Cuánto se mira lo pesado al dejar un encargo: si tarda más, se le dice a su IA al darle la carpeta (T-431). */
@@ -785,6 +797,33 @@ export class Encargos {
     await this.cambiar((d) => queSiga(d, id, this.ahora()))
     this.registrar(`${id}: el usuario pidió que siga`)
     await this.mirar()
+  }
+
+  /**
+   * Lo que el usuario cambia de la cola desde Frentes › Ahora (E-213), con las reglas de las herramientas del Director:
+   * su lugar, cómo empieza uno y soltar lo detenido. Devuelve por qué no se pudo; null si quedó.
+   */
+  async conducir(proyecto: string, orden: OrdenDeCola): Promise<string | null> {
+    await this.iniciar()
+    let falta: string[] | null
+    if (orden.que === 'mover') {
+      const { id, donde, de } = orden
+      falta = await this.intentar((d) => moverEnLaFila(d, proyecto, id, donde, de))
+      if (!falta)
+        this.registrar(`${id}: el usuario lo pasó ${donde === 'antes' ? 'antes' : 'después'} de ${de}`)
+    } else if (orden.que === 'empezar') {
+      const e = await this.elDe(proyecto, orden.id)
+      if (!e) return 'Ese encargo ya no está.'
+      falta = await this.ponerComo(e, orden.como)
+      if (!falta) this.registrar(`${e.id}: el usuario lo ${COMO_QUEDA[orden.como]}`)
+    } else {
+      falta = (await this.soltarLoDetenido(proyecto, orden.ids)).falta
+      if (!falta)
+        this.registrar(`${basename(proyecto)}: el usuario soltó ${orden.ids.join(', ') || 'la cola'}`)
+    }
+    if (falta) return `${falta.join('. ')}.`
+    void this.mirar()
+    return null
   }
 
   private async elDe(proyecto: string, id: string): Promise<Encargo | undefined> {
@@ -2385,23 +2424,24 @@ export class Encargos {
     })
   }
 
+  private async ponerComo(e: Encargo, como: Arranque | 'cola'): Promise<string[] | null> {
+    const falta = await this.enLaFila(e.id, (d) => ponerArranque(d, e.id, como, this.ahora()))
+    if (!falta && como === 'ya') this.trabados.delete(e.id)
+    return falta
+  }
+
   private async empezarUno(e: Encargo, args: Record<string, unknown>): Promise<Respuesta> {
     const como = args.como === undefined ? null : comoEmpieza(args.como)
     if (!como) return no('Falta `como`: ya, cola o mano.')
-    const falta = await this.enLaFila(e.id, (d) => ponerArranque(d, e.id, como, this.ahora()))
+    const falta = await this.ponerComo(e, como)
     if (falta) return no(`No se cambió. ${falta.join('. ')}.`)
-    if (como === 'ya') this.trabados.delete(e.id)
-    this.registrar(`${e.id}: el Director lo ${como === 'ya' ? 'empieza a la fuerza' : `deja: ${como}`}`)
+    this.registrar(`${e.id}: el Director lo ${COMO_QUEDA[como]}`)
     await this.mirar()
     if (como === 'mano') return si(`${e.id} no arranca hasta que lo empieces.`)
     const d = await this.leer()
     const motivo = queEspera(d, e.id, await this.situacion(d, null))
     if (!motivo) return si(`${e.id} arranca ahora.`)
-    return si(
-      como === 'ya'
-        ? `${e.id} todavía no puede arrancar, ni a la fuerza. ${motivo}. Queda primero y arranca apenas pueda.`
-        : `${e.id} está en la cola. ${motivo}.`,
-    )
+    return si(como === 'ya' ? `${e.id} ${niALaFuerza(motivo)}.` : `${e.id} está en la cola. ${motivo}.`)
   }
 
   private async cola(proyecto: string, args: Record<string, unknown>): Promise<Respuesta> {
@@ -2450,15 +2490,23 @@ export class Encargos {
     )
   }
 
-  private async soltarLaCola(proyecto: string, ids: string[]): Promise<Respuesta> {
+  /** Suelta la cola, también si la detiene una versión por entrar, o solo esos encargos. */
+  private async soltarLoDetenido(
+    proyecto: string,
+    ids: readonly string[],
+  ): Promise<{ falta: string[] | null; deVersion: boolean }> {
     const entrada = ids.length ? null : (this.d.version?.frena() ?? null)
     const deVersion = entrada !== null && this.d.version?.soltar() === true
     if (deVersion) await this.cambiar((d) => anotarVersionPedida(d, null))
     const falta = await this.intentar((d) => soltarCola(d, proyecto, ids))
-    if (falta && !deVersion)
-      return no(
-        `No se soltó. ${falta.join('. ')}.${entrada ? ' Iridium ya se está reiniciando con la versión nueva: la cola sigue sola después.' : ''}`,
-      )
+    if (!falta || deVersion) return { falta: null, deVersion }
+    const yendo = 'Iridium ya se está reiniciando con la versión nueva: la cola sigue sola después'
+    return { falta: entrada ? [...falta, yendo] : falta, deVersion }
+  }
+
+  private async soltarLaCola(proyecto: string, ids: string[]): Promise<Respuesta> {
+    const { falta, deVersion } = await this.soltarLoDetenido(proyecto, ids)
+    if (falta) return no(`No se soltó. ${falta.join('. ')}.`)
     this.registrar(`${basename(proyecto)}: el Director soltó ${ids.length ? ids.join(', ') : 'la cola'}`)
     void this.mirar()
     const d = await this.leer()

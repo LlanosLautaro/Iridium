@@ -11,6 +11,7 @@ import {
   colaDetenida,
   corriendo,
   type DatosEncargos,
+  type Encargo,
   estaFrenada,
   mismoProyecto,
   quienEs,
@@ -63,18 +64,45 @@ export function leerCondiciones(
 
 const hace = (desde: number, ahora: number) => haceCuanto(desde, ahora).replace('recién', 'un momento')
 
-/** Lo que todavía corre en un proyecto: las IA que responden y los programas. */
-export function loQueCorre(d: DatosEncargos, proyecto: string, s: Pick<Situacion, 'respondiendo'>): string[] {
+/** Lo que todavía corre en un proyecto: las IA que responden (sin `orden`) y los programas. `e`, null si es de su chat o de las
+ * pruebas completas. */
+export function quienesCorren(
+  d: DatosEncargos,
+  proyecto: string,
+  s: Pick<Situacion, 'respondiendo'>,
+): { e: Encargo | null; orden?: string; completa?: true }[] {
   const suyos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto) && !terminado(e))
   return [
-    ...suyos.filter((e) => s.respondiendo.has(e.id)).map((e) => `la IA de ${e.id}`),
-    ...suyos.flatMap((e) => corriendo(d, quienEs(e)).map((p) => `«${p.orden}», de ${e.id}`)),
+    ...suyos.filter((e) => s.respondiendo.has(e.id)).map((e) => ({ e })),
+    ...suyos.flatMap((e) => corriendo(d, quienEs(e)).map((p) => ({ e, orden: p.orden }))),
     ...['chat', CORRIDA].flatMap((encargo) =>
-      corriendo(d, { proyecto, encargo }).map((p) => `«${p.orden}», que lanzaste tú`),
+      corriendo(d, { proyecto, encargo }).map((p) => ({ e: null, orden: p.orden })),
     ),
-    ...corriendo(d, { proyecto, encargo: COMPLETA }).map(() => 'las pruebas completas, que corre Iridium'),
+    ...corriendo(d, { proyecto, encargo: COMPLETA }).map((p) => ({
+      e: null,
+      orden: p.orden,
+      completa: true as const,
+    })),
   ]
 }
+
+/** Lo mismo, dicho para su chat. */
+export const loQueCorre = (
+  d: DatosEncargos,
+  proyecto: string,
+  s: Pick<Situacion, 'respondiendo'>,
+): string[] =>
+  quienesCorren(d, proyecto, s).map(({ e, orden, completa }) =>
+    completa
+      ? 'las pruebas completas, que corre Iridium'
+      : orden === undefined
+        ? `la IA de ${e?.id}`
+        : `«${orden}», ${e ? `de ${e.id}` : 'que lanzaste tú'}`,
+  )
+
+/** Uno que se empezó a la fuerza y no puede: se le dice igual al Director y al usuario (D-485). */
+export const niALaFuerza = (motivo: string): string =>
+  `todavía no puede arrancar, ni a la fuerza. ${motivo}. Queda primero y arranca apenas pueda`
 
 /** Cómo está la cola, para `frentes_ver`: lo que la detiene, qué falta que termine y el tope. */
 export function colaEnTexto(d: DatosEncargos, proyecto: string, s: Situacion, ahora: number): string[] {

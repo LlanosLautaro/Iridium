@@ -286,8 +286,8 @@
 .fila-encargo.necesita > .ic {
   color: var(--espera);
 }
-.fila-encargo.necesita .titulo-fila,
-.fila-encargo.ocupa-mas .titulo-fila {
+.fila-encargo .titulo-fila,
+.tarjeta-frente[data-clave=":ahora"] .detalle {
   white-space: normal;
 }
 /* Cuánto lleva un programa de lo que suele tardar, y lo que se dice de la fila (T-440) */
@@ -309,6 +309,20 @@
   margin: calc(var(--esp-1) * -1) 0 var(--esp-1);
   font: var(--estilo-meta);
   color: var(--texto-3);
+}
+.titulo-fila > .de-frente {
+  color: var(--texto);
+}
+/* Quien solo ocupa un lugar en la fila: sin él, la lista saltaría un número (E-213) */
+.fila-encargo.de-paso .titulo-fila {
+  color: var(--texto-3);
+}
+.pasar-despues > .ic {
+  transform: rotate(180deg);
+}
+/* Por qué está detenida la cola y cómo soltarla (E-213) */
+.cola-detenida {
+  margin-bottom: var(--esp-5);
 }
 /* Las copias que Iridium borró solo de su papelera (T-407) */
 .copias-borradas {

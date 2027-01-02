@@ -27,6 +27,7 @@ import {
   loQueCambia,
   lugarEnLaFila,
   mismoProyecto,
+  ordenDeLaCola,
   pedidoDe,
   porQueEspera,
   programaDelTurno,
@@ -463,6 +464,9 @@ export function textoDeFrentes(
 ): string {
   const suyos = d.encargos.filter((e) => mismoProyecto(e.proyecto, proyecto))
   const abiertos = suyos.filter((e) => !terminado(e)).sort((a, b) => a.orden - b.orden)
+  // Los que no empezaron, en el orden en que arrancan: lo pudo cambiar el usuario desde Frentes (E-213).
+  const cola = ordenDeLaCola(d).filter((e) => abiertos.includes(e))
+  const enOrden = [...abiertos.filter((e) => !cola.includes(e)), ...cola]
   const partes: string[] = []
   if (estaFrenada(d, proyecto))
     partes.push(
@@ -471,7 +475,7 @@ export function textoDeFrentes(
   partes.push(...colaEnTexto(d, proyecto, s, ahora))
   partes.push(
     abiertos.length
-      ? `Encargos abiertos:\n${abiertos
+      ? `Encargos abiertos${cola.length > 1 ? ' (los que no empezaron, en el orden en que arrancan)' : ''}:\n${enOrden
           .map((e) => {
             const espera = queEspera(d, e.id, s)
             const cambia = loQueCambia(e)
