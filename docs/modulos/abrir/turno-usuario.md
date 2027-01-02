@@ -171,7 +171,19 @@ Nunca hay un número que no salga de corridas de verdad.
 - **Cuánto trabaja la PC:** la diferencia de `os.cpus()` en 10 segundos, solo con Scripts, la Bandeja o el panel a la vista. Cargada, desde 70 %. Sin tocar la PC: `powerMonitor.getSystemIdleTime()`. Los dos números se afinan al probar.
 
 ### Los datos
-En `encargos.json`, porque cambia junto con los turnos:
+**Lo que guarda AB-I4,** en `encargos.json`, porque cambia junto con los turnos:
+```
+usuario?   { pide?: 'pc', toma?: 'pc', pidio, dio?, abrio?, pregunto?: { cuando, por }, sigueHasta?, visto }
+pausas?    [{ desde, hasta }]     los últimos ratos del usuario con la PC: no cuentan como espera de los demás
+tardaron?  [{ clave, ms: [] }]    lo que tardaron los últimos armados de cada app, que no pasan por los encargos
+```
+`pide` es la espera y `toma`, el turno: nunca los dos. `visto` es la última vez que Iridium estuvo abierto, para las 2 horas. Cuándo se apagó la PC va aparte (`pc-apagada`), porque Windows no espera a que se guarde lo demás. Las pruebas acortan los tiempos con `IRIDIUM_TURNO_RAPIDO` (60: diez minutos son diez segundos).
+
+Hasta AB-I7 no se sabe qué abriste ni cuándo lo cierras:
+- **La pregunta de los 10 minutos** mira solo lo abierto desde Iridium. Si juegas desde un acceso directo y alguien espera, pregunta igual. Desde que abres algo en Iridium, pregunta a los 15 minutos sin tocar la PC.
+- **Al reabrir Iridium** con el turno tomado, el turno sigue, sin mirar si lo que abriste sigue abierto.
+
+**Lo que suman los pasos que siguen:**
 ```
 usuario?  { pidio?, dio?, toma?: 'pc' | 'motor', pide?: 'pc' | 'motor', para?: { proyecto, script },
             abiertos: [{ pid, nacio, proyecto, script }], cerro?, pregunto?, sigueHasta?, arruino?: [orden] }
