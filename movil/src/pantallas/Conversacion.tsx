@@ -501,8 +501,9 @@ export function Conversacion({
     const corrido = e ? e.getBoundingClientRect().top - h.getBoundingClientRect().top - a.alto : 0
     if (Math.abs(corrido) >= 1) h.scrollTop += corrido
   }, [c])
+  // Antes de que se vea: si no, al irse lo más viejo el navegador corre el hilo, y parecía que habías subido.
   // biome-ignore lint/correctness/useExhaustiveDependencies: baja con cada entrada nueva.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const h = hilo.current
     // Lo que acabas de mandar se ve siempre.
     if (c?.entradas.at(-1)?.tipo === 'yo') abajo.current = true

@@ -635,16 +635,25 @@ describe('el reloj: las conversaciones anteriores en el celular (T-267)', () => 
     expect(conv.detenidas).toBe(0)
   })
 
-  it('una larga trae las últimas 80 y avisa que lo anterior se lee en la PC', () => {
-    const entradas: Entrada[] = Array.from({ length: 100 }, (_, i) => ({
-      tipo: 'ia' as const,
-      id: `i${i}`,
-      html: `<p>${i}</p>`,
-      cuando: i,
-    }))
-    const l = leidaCelular({ id: 'x', titulo: 'Larga', modificada: 1, entradas, deCopia: 'Tablero' })
-    expect(l.entradas).toHaveLength(80)
-    expect(l.entradas[0]).toMatchObject({ id: 'i20' })
+  it('una larga trae las últimas 80, desde el mensaje que empezó ese turno, y hasta 400; avisa que lo anterior se lee en la PC', () => {
+    const larga = (pasos: number) => {
+      const entradas: Entrada[] = ['a', 'b'].flatMap((t) => [
+        { tipo: 'usuario' as const, id: t, texto: t, cuando: 1 },
+        ...Array.from({ length: pasos }, (_, i) => ({
+          tipo: 'herramienta' as const,
+          id: `${t}${i}`,
+          accion: 'Leyó',
+          objeto: null,
+        })),
+      ])
+      return leidaCelular({ id: 'x', titulo: 'Larga', modificada: 1, entradas, deCopia: 'Tablero' })
+    }
+    // El turno entero, aunque pase las 80: sus comandos se cuentan todos.
+    expect(larga(96).entradas).toHaveLength(97)
+    expect(larga(50).entradas).toHaveLength(102)
+    expect(larga(900).entradas).toHaveLength(400)
+    const l = larga(96)
+    expect(l.entradas[0]).toMatchObject({ id: 'b' })
     expect(l).toMatchObject({ hayAnteriores: true, paralelo: 'Tablero', quien: 'Claude' })
     expect(anterioresCelular([], null)).toEqual([])
   })
