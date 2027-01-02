@@ -107,6 +107,19 @@
 
 ## Log de iteraciones
 
+### PR-I10 — Cada cosa junto a su casilla (E-183, 2027-01-02)
+**Criterios** (escritos antes de construir):
+1. En una prueba con una imagen y una maqueta nombradas entre paréntesis en sus casillas, cada una se ve debajo de la suya, con su nombre al pie, y la casilla no repite la ruta. Lo mostrado ahí no se repite arriba.
+2. En una decisión, lo que cita cada opción se ve debajo de ella. Tocar la miniatura la abre en grande y no marca la opción.
+3. Las instrucciones de una prueba están a la vista al abrirla, con sus pasos numerados; si pasan de 8 renglones se recortan, con «Mostrar todo». En una decisión, el contexto de hasta 3 renglones está a la vista debajo de las opciones; uno más largo sigue en «Mostrar detalles».
+4. Una imagen o una maqueta que no está dice «No está en esta PC», con su nombre y su ruta. En ningún lugar queda un hueco ni una imagen rota.
+5. Más de cuatro cosas en una casilla o una opción: se ven cuatro y el control lo avisa. También avisa de la que no está y de la que va sin su carpeta. Una pregunta bien escrita no da avisos.
+6. Un script nombrado en una casilla o una opción tiene su botón ahí mismo, y uno del contexto, arriba. Uno que no está en la PC lo dice.
+7. En el chat, un script nombrado por la IA lleva su botón debajo del renglón, que lo corre o lo abre; si no se puede, lo dice. Repetido en el mismo mensaje, un solo botón.
+8. En el celular, las instrucciones, cada miniatura debajo de su casilla u opción a todo el ancho y con su nombre, y un script con su nombre y «Esto se hace en la PC», sin botón.
+9. Lo que se marca llena la respuesta y no la envía, y el archivo de la respuesta dice lo mismo que antes, con las rutas.
+10. Una pregunta escrita antes se ve bien sin tocarla, en la PC y en el celular: una sin nada que mirar, una con pasos `1.` como casillas y una con las rutas en el contexto.
+
 ### E-161 — El diseño de la colección de piezas (2026-12-31)
 Criterios, escritos antes de diseñar:
 - De ocho o más preguntas reales del historial, de tipos distintos, la definición dice con cuál pieza se contesta cada una sin salir de la tarjeta, y cuál no.
